@@ -10,6 +10,12 @@ All notable changes to Orion are recorded here. The format follows [Keep a Chang
 
 Rounds 0059 to 0066 (decisions 0067 to 0085: dial values, one accent job, the lean bundle, the name Orion, window controls, the two QA passes, versions and upgrades, selecting several, a softer glow, real requests and headroom, a neutral Ink Track, tables at common widths, getting past the chrome). The release is dated after round 0066 B and the finish line in `docs/PLAN.md`; no git tag is needed (decision 0075).
 
+Fixes found by an app's end-to-end tests (patch-level, no public API change).
+
+- Fixed: `S4.table(...).setRows(rows)` threw ("Cannot read properties of undefined (reading 'id')") when the new list was shorter than the index of the row that was current, and never finished (a caller that then marked its state ready left the table on its skeleton). The current row's key is now read before the rows are replaced (also for `remove()`); the row stays current when it still exists and is clamped into the new list when it does not. `redraw()` is guarded the same way.
+- Fixed: Back asked for (`S4.pages.back`, asynchronous) and then `S4.app.go` to a view before the popstate arrived left two views visible, because the popstate re-showed the page's old view beside the new one. A page that closes while another view is showing now just closes and leaves that view; at most one view is ever visible, and focus lands on it.
+- Added: `tests/regress.mjs` (`npm run test:regress`, in `npm test`): both cases above, each failing without its fix.
+
 Review 5's items 2, 4, 5, 6 and 9 (round 0066 B, decisions 0082 to 0085, issues 111 to 117).
 
 - Changed: the Ink Track's selected option is neutral (decision 0082, the owner's "Neutral fill"): `on-surface` at the new `--s4-selection-neutral-opacity` (0.12) over the track, an `on-surface` label; on glass `on-surface` at the selected-fill opacity. Motion, trailing copy, multi fusing and the glass track unchanged. `check-glass` and `check-accent` prove the new pairs (worst label 6.84:1).

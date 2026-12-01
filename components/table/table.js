@@ -419,6 +419,8 @@
     },
     /* ---------- the data ---------- */
     setRows: function (rows) {
+      /* the current row's key is read from the rows it was an index into, before they are replaced (a shorter list used to throw) */
+      this.keepKey = this.keepKey !== undefined ? this.keepKey : this.curKey();
       this.rows = (rows || []).slice(); this.loaded = true;
       this.index = {}; for (var i = 0; i < this.rows.length; i++) this.index[this.id(this.rows[i], i)] = i;
       var ids = this.index; this.selected.forEach(function (id) { if (!(id in ids)) this.selected.delete(id); }, this);
@@ -462,7 +464,7 @@
     },
     draw: function (columns) {
       if (!this.rows) return;
-      var keep = this.items[this.current] && this.keyOf(this.items[this.current]);
+      var keep = this.keepKey !== undefined ? this.keepKey : this.curKey(); this.keepKey = undefined;
       this.compute();
       this.estimate();
       this.heights = new Float64Array(this.items.length);
@@ -476,6 +478,11 @@
       this.paint();
       this.announce();
       if (columns !== true) S4.util.emit(this.table, 's4-change', { type: 'view', count: this.view.length, total: this.rows.length });
+    },
+    /* the key of the current item, or null when there is none or its row is gone (items index the rows of the last draw) */
+    curKey: function () {
+      var it = this.items[this.current];
+      return it && (it.t === 'g' || this.rows[it.i]) ? this.keyOf(it) : null;
     },
     keyOf: function (it) { return it.t === 'g' ? 'g' + it.key : it.t + this.id(this.rows[it.i], it.i); },
     find: function (key) { for (var i = 0; i < this.items.length; i++) if (this.keyOf(this.items[i]) === key) return i; return -1; },
@@ -773,7 +780,7 @@
     },
     /* recompute the items but keep every drawn row (no flash, nothing re-inserted that did not move) */
     redraw: function () {
-      var keep = this.items[this.current] && this.keyOf(this.items[this.current]);
+      var keep = this.curKey();
       var old = this.heights, oldItems = this.items, oldKeys = {}, self = this;
       oldItems.forEach(function (it, i) { oldKeys[self.keyOf(it)] = old[i]; });
       this.compute();
@@ -817,6 +824,7 @@
     remove: function (ids) {
       var gone = {}; (ids || []).forEach(function (id) { gone[String(id)] = true; });
       var self = this, removed = [], at = [], had = this.focusedRow();
+      this.keepKey = this.curKey();   /* before the rows change under the items */
       this.rows = this.rows.filter(function (r, i) { var g = gone[self.id(r, i)]; if (g) { removed.push(r); at.push(i); } return !g; });
       ids.forEach(function (id) { self.selected.delete(String(id)); self.expanded.delete(String(id)); });
       this.setRows(this.rows); this.selectionChanged();

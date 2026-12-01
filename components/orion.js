@@ -1628,7 +1628,13 @@ S4.register('fab', function (scope) {
     if (!entry.el) { if (entry.close) entry.close(); chrome(app); setScroll(app, entry.scroll || 0); refocus(app, entry, null); return; }
     S4.util.emit(entry.el, 's4-close', { id: entry.id });
     /* the view must be showing (and tall again) before its scroll can come back: the swap runs before it unhides */
-    var to = entry.from, swap = function () { if (to) to.hidden = false; chrome(app); setScroll(app, entry.scroll || 0); refocus(app, entry, to); };
+    var to = entry.from;
+    /* a view was switched to (S4.app.go) after Back was asked for and before its popstate arrived: that view stays, the page just closes, so at most one view shows */
+    if (to) {
+      var other = Array.prototype.slice.call(app.querySelectorAll('.s4-view[data-view]')).some(function (v) { return v !== to && !v.hidden; });
+      if (other) { entry.el.hidden = true; chrome(app); refocus(app, entry, null); return; }
+    }
+    var swap = function () { if (to) to.hidden = false; chrome(app); setScroll(app, entry.scroll || 0); refocus(app, entry, to); };
     if (!animate || !to) { entry.el.hidden = true; if (to) to.hidden = false; swap(); }
     else S4.transition.sharedAxis(entry.el, to, -1, s.axis, swap);
   }
@@ -4755,6 +4761,8 @@ S4.register('accordion', function (scope) {
     },
     /* ---------- the data ---------- */
     setRows: function (rows) {
+      /* the current row's key is read from the rows it was an index into, before they are replaced (a shorter list used to throw) */
+      this.keepKey = this.keepKey !== undefined ? this.keepKey : this.curKey();
       this.rows = (rows || []).slice(); this.loaded = true;
       this.index = {}; for (var i = 0; i < this.rows.length; i++) this.index[this.id(this.rows[i], i)] = i;
       var ids = this.index; this.selected.forEach(function (id) { if (!(id in ids)) this.selected.delete(id); }, this);
@@ -4798,7 +4806,7 @@ S4.register('accordion', function (scope) {
     },
     draw: function (columns) {
       if (!this.rows) return;
-      var keep = this.items[this.current] && this.keyOf(this.items[this.current]);
+      var keep = this.keepKey !== undefined ? this.keepKey : this.curKey(); this.keepKey = undefined;
       this.compute();
       this.estimate();
       this.heights = new Float64Array(this.items.length);
@@ -4812,6 +4820,11 @@ S4.register('accordion', function (scope) {
       this.paint();
       this.announce();
       if (columns !== true) S4.util.emit(this.table, 's4-change', { type: 'view', count: this.view.length, total: this.rows.length });
+    },
+    /* the key of the current item, or null when there is none or its row is gone (items index the rows of the last draw) */
+    curKey: function () {
+      var it = this.items[this.current];
+      return it && (it.t === 'g' || this.rows[it.i]) ? this.keyOf(it) : null;
     },
     keyOf: function (it) { return it.t === 'g' ? 'g' + it.key : it.t + this.id(this.rows[it.i], it.i); },
     find: function (key) { for (var i = 0; i < this.items.length; i++) if (this.keyOf(this.items[i]) === key) return i; return -1; },
@@ -5109,7 +5122,7 @@ S4.register('accordion', function (scope) {
     },
     /* recompute the items but keep every drawn row (no flash, nothing re-inserted that did not move) */
     redraw: function () {
-      var keep = this.items[this.current] && this.keyOf(this.items[this.current]);
+      var keep = this.curKey();
       var old = this.heights, oldItems = this.items, oldKeys = {}, self = this;
       oldItems.forEach(function (it, i) { oldKeys[self.keyOf(it)] = old[i]; });
       this.compute();
@@ -5153,6 +5166,7 @@ S4.register('accordion', function (scope) {
     remove: function (ids) {
       var gone = {}; (ids || []).forEach(function (id) { gone[String(id)] = true; });
       var self = this, removed = [], at = [], had = this.focusedRow();
+      this.keepKey = this.curKey();   /* before the rows change under the items */
       this.rows = this.rows.filter(function (r, i) { var g = gone[self.id(r, i)]; if (g) { removed.push(r); at.push(i); } return !g; });
       ids.forEach(function (id) { self.selected.delete(String(id)); self.expanded.delete(String(id)); });
       this.setRows(this.rows); this.selectionChanged();
