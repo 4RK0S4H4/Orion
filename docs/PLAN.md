@@ -28,7 +28,8 @@ The owner, 2026-11-25: "let's be realistic, I don't want this to be a never endi
   numbered steps, a screenshot and one line per problem) and never hold a score down.
 - **The remaining stages, and nothing more:**
   1. Round 0066 A and B (review 5's Top 10). Both built; WebKit and Firefox now run in CI (job `browsers`, non-blocking).
-  2. Round 0067: fixes from the WebKit and Firefox CI run and from the owner's device session.
+  2. Round 0067 (in progress): fixes from the WebKit and Firefox CI run and from the owner's device session. The iPhone fixes are done
+     (issues 118 to 121, 2026-12-01); the WebKit and Firefox CI triage and the Desktop Check are still to come.
   3. Review 6, fixes, then review 7.
 - **The hard cap.** An area still under 10 after review 7 has its leftover items written down as known limits, and 1.2.0 (or
   2.0) ships anyway.
@@ -146,7 +147,7 @@ accessibility, so some scores fell although nothing got worse. Review 5 is [`his
      fixtures (0073). **Pass 2 next**, on what pass 1 did not exercise: field typing and blur errors, table resize/edit/undo, board moves, swipe and
      reorder keyboard alternatives, snackbar Undo, the palette, each dial alone, 360 and 430 wide, WebKit and Firefox where installable.
    - Exit: no open issue from the passes; then re-grade (review 5), then the dated 1.2.0 release: date the CHANGELOG entry and `migrations/1.2.0.json`, `node scripts/release.mjs` (writes `releases/1.2.0/`, decision 0075), `npm run build`, re-package the skill.
-6e. **Round 0066 — current stage** (the finish line's stage 1): review 5's Top 10 in two workstreams.
+6e. **Round 0066** (the finish line's stage 1, built): review 5's Top 10 in two workstreams.
    - **A** (built, decision 0081; branch `round66/a`, worktree `r66-a`, owns shared docs): one fetch per file proven on the network
      (`test:network`), headroom in every budget (`scripts/budgets.mjs`), the app icon pack `icons-app.js`, `S4.theme` never silent,
      drift (outlined, the CHANGELOG, NEXT, PLAN, migrations) and a quieter upgrade report; issues 107 to 110.
@@ -155,6 +156,9 @@ accessibility, so some scores fell although nothing got worse. Review 5 is [`his
      side, `ringAudit`), 6 (a skip link in every app shell, F6 regions in desktop apps), 9 (Parley's accent text, the selection bar,
      no resting selection on a phone); setup: the non-blocking `browsers` CI job and `docs/device-check.md`; issues 111 to 117.
    - Then round 0067, review 6, fixes, review 7, the dated 1.2.0 (`node scripts/release.mjs`), maintenance.
+6f. **Round 0067 — current stage** (the finish line's stage 2): the owner's iPhone check is fixed (issues 118 to 121: the fused
+   option's press layer, the board scrolling edge to edge, step 7's link, step 4's note checked). Still to come: triage the first
+   `browsers` run (WebKit, Firefox) and make it blocking, and the owner's Desktop Check.
 7. **After the 10s**: Horizon 1 in `ROADMAP.md` (real apps built end to end with the skill), skill evals, a dated
    release 1.2 (`scripts/release.mjs`, no git tag needed, decision 0075) and a re-packaged skill.
 
@@ -182,3 +186,4 @@ action now. The owner can overrule any of these; otherwise they stand.
 - 2026-11-23 (round 0063, upgrade path): decision 0075 built (one version from package.json, `<meta name="orion">` stamps and the mismatch warning, `orion.json`, `migrations/` 1.1.0 and 1.2.0, `scripts/api.mjs` + `check:api`, `releases/1.0.0` and `1.1.0` backfilled with `scripts/release.mjs`, `skill/orion/scripts/upgrade.mjs`, the skill's "Update to latest Orion", `test:upgrade`; issue 83 Done). Next: publish with the round; cut `releases/1.2.0` when 1.2.0 is dated.
 - 2026-11-25 (round 0066, workstream B): decisions 0082 to 0085 built (issues 111 to 117), the `browsers` CI job (WebKit and Firefox, non-blocking) and the owner's `device-check.md`. Next: merge with A's docs and publish (the main session), then round 0067: triage the first `browsers` run, the owner's device session, then make `browsers` blocking.
 - 2026-11-25 (round 0066, workstream A): decision 0081 built (one fetch per file and `tests/network.mjs`; budgets in `scripts/budgets.mjs` with headroom: site 141.2/150, core 42.2 + 37.7, lean pages at most 162; `icons-app.js` for apps; `S4.theme` keys and warnings; outlined drift and `check:words` on component pages; a quieter upgrade report; issues 107 to 110). The owner's finish line written above. Next: workstream B, then round 0067.
+- 2026-12-01 (round 0067, iPhone fixes): issues 118 to 121 from the owner's iPhone check (press layer on fused Ink Track options with the new `sharp` rule and `bad-press-seam.html`, the board bleeding to the screen edge, step 7 opening a note's Share panel, step 4's duplicate note checked: no leak). Next: the WebKit and Firefox CI triage, then the Desktop Check.

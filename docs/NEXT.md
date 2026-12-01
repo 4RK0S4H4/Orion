@@ -1,11 +1,21 @@
 # Where Orion stands (resume here)
 
-**The plan, the owner's finish line (what a 10 means, the stages left, the hard cap after review 7, maintenance after the release), the current stage (round 0066) and how sessions work are in [`PLAN.md`](PLAN.md). Read it next.**
+**The plan, the owner's finish line (what a 10 means, the stages left, the hard cap after review 7, maintenance after the release), the current stage (round 0067) and how sessions work are in [`PLAN.md`](PLAN.md). Read it next.**
 
 Read [`framework.md`](framework.md) for how the system fits together and [`decisions/README.md`](decisions/README.md)
 for what applies today. The full log up to 2026-11-13 is in [`history/NEXT-2026-10-to-11-13.md`](history/NEXT-2026-10-to-11-13.md).
 
-## Now (2026-11-25, round 0066, branch `round66/a`): review 5's items 1, 3, 8 and 10 (decision 0081, issues 107 to 110)
+## Now (2026-12-01, round 0067, branch `round67/iphone`): fixes from the owner's iPhone check (issues 118 to 121)
+
+The owner answered [`explore/device-iphone.html`](../explore/device-iphone.html): 8 of 11 steps Looked Right. Fixed: a fused multi-select
+option's press layer had square corners at the seam (118; the layer keeps the option's round corner, and the page checker and suite now fail any
+button, chip or FAB state layer with a square corner, `tests/fixtures/bad-press-seam.html`); the board on a phone was cut 16px from each edge
+while scrolling sideways (119; a board in a view bleeds into the margins and pads them back); step 7 pointed at Controls for a panel that lives in
+Forms (121; it now opens a note and says Share). Step 4's note matching step 1's was not a bug in the review kit (120). **Next in round 0067:** triage
+the first WebKit and Firefox `browsers` CI run and make it blocking, then the owner's Desktop Check ([`explore/device-desktop.html`](../explore/device-desktop.html)).
+**Needs the owner:** a second look on the iPhone at steps 1 (Controls' Formatting group, press Photos with Links selected; the Board scrolled sideways) and 7.
+
+## Before (2026-11-25, round 0066, branch `round66/a`): review 5's items 1, 3, 8 and 10 (decision 0081, issues 107 to 110)
 
 Review 5 ([`history/round-0065/regrade-5.md`](history/round-0065/regrade-5.md)) scored 9 / 9.5 / 9 / 9 / 9 / 9 / 9 / 9.5. Workstream A built:
 **one fetch per file** (the `@font-face` url carries the font's `?v=`; `m3color.js` loads once; `npm run test:network` loads every template, the

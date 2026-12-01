@@ -10,6 +10,12 @@ All notable changes to Orion are recorded here. The format follows [Keep a Chang
 
 Rounds 0059 to 0066 (decisions 0067 to 0085: dial values, one accent job, the lean bundle, the name Orion, window controls, the two QA passes, versions and upgrades, selecting several, a softer glow, real requests and headroom, a neutral Ink Track, tables at common widths, getting past the chrome). The release is dated after round 0066 B and the finish line in `docs/PLAN.md`; no git tag is needed (decision 0075).
 
+Fixes from the owner's iPhone check (round 0067, issues 118 to 121).
+
+- Fixed: a fused option in a multi-select Ink Track lit a press layer with square corners at the seam (issue 118); the hover, focus and press layer keeps the option's own round corner. The page checker and suite now fail a button, icon button, chip or FAB whose state layer has a square corner (`silentAudit` `sharp`, `tests/fixtures/bad-press-seam.html`).
+- Fixed: a board straight in a view scrolls edge to edge on a phone (issue 119): the scroller bleeds into the content's margins and pads them back (`scroll-padding-inline` too), so lanes slide off the screen's edge instead of vanishing 16px in; LTR and RTL.
+- Fixed: the iPhone check's step 7 sent the owner to Controls for a Floating Panel that lives in Forms (issue 121); it now opens a note and says to tap Share. Step 4's note matching step 1's was checked: no note leaks between steps (issue 120).
+
 Review 5's items 2, 4, 5, 6 and 9 (round 0066 B, decisions 0082 to 0085, issues 111 to 117).
 
 - Changed: the Ink Track's selected option is neutral (decision 0082, the owner's "Neutral fill"): `on-surface` at the new `--s4-selection-neutral-opacity` (0.12) over the track, an `on-surface` label; on glass `on-surface` at the selected-fill opacity. Motion, trailing copy, multi fusing and the glass track unchanged. `check-glass` and `check-accent` prove the new pairs (worst label 6.84:1).

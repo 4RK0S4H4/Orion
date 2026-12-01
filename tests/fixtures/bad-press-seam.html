@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Known Bad: Square Press Layer</title>
+<!-- Known-bad fixture (round 0067, issue 118). tests/checker.mjs expects the page checker to FAIL this page with the
+     message named in tests/checker.mjs. Never "fix" it: it exists to prove the rule fires.
+     A multi-select Ink Track with two neighbours selected, its options' state layer following the fused fill (what the
+     Showcase drew until 2026-12-01): pressing Photos lit a layer with a square corner at the seam. -->
+<link rel="stylesheet" href="../../components/orion.css">
+<style>
+  .s4-button-group[data-connected] > .s4-icon-button::before { border-radius: inherit; }
+</style>
+</head>
+<body>
+<main style="padding: 16px">
+  <div class="s4-button-group" data-connected data-select="multi" data-fit="content" aria-label="Formatting">
+    <button class="s4-icon-button" data-variant="tonal" type="button" aria-pressed="true" aria-label="Photos"><span class="s4-icon" data-icon="image"></span></button>
+    <button class="s4-icon-button" data-variant="tonal" type="button" aria-pressed="true" aria-label="Links"><span class="s4-icon" data-icon="link"></span></button>
+    <button class="s4-icon-button" data-variant="tonal" type="button" aria-pressed="false" aria-label="Places"><span class="s4-icon" data-icon="location"></span></button>
+  </div>
+</main>
+<script src="../../components/assets/icons.js"></script>
+<script src="../../components/orion.js"></script>
+</body>
+</html>

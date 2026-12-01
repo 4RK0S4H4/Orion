@@ -103,6 +103,10 @@
     border-start-start-radius: 0;
     border-end-start-radius: 0;
   }
+  /* the hover, focus and press layer is the option's own rounded shape, never the fused fill's square seam (issue 118,
+     decisions 0025 and 0052): it has the fill's corners on the free side and the same corner at the seam, so a pressed
+     option is a pill lit inside the fused pill */
+  .s4-button-group[data-connected] > :is(.s4-button, .s4-icon-button)::before { border-radius: var(--_r); }
   /* … with one choice, the ink is one pill behind the options that slides to the selected one (button-group.js) */
   .s4-button-group[data-connected][data-s4-ink] > [aria-pressed="true"] { --_bg: transparent; }
   .s4-button-group-ink {

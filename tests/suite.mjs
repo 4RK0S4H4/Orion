@@ -1612,6 +1612,7 @@ async function runPage(browser, bname, rel, mode, reduced) {
       quiet.container.forEach((x) => add(x));
       quiet.loud.forEach((x) => add(`${x} (decision 0065: a status is a tint)`));
       (quiet.overfull || []).forEach((x) => add(`control content outside its box: ${x} (decision 0073)`));
+      (quiet.sharp || []).forEach((x) => add(`${x} (decision 0025, issue 118: no sharp corner on a hover or press layer)`));
       (quiet.nav || []).forEach((x) => add(`${x} (round 0061: the highlight holds icon and label)`));
       (quiet.select || []).forEach((x) => add(`${x} (decision 0078)`));
       (await page.evaluate(glowAudit)).forEach(add);                       /* the glass glow scales with the surface (decision 0080) */

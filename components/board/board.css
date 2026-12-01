@@ -28,6 +28,15 @@
     scroll-snap-type: x proximity;
     scrollbar-width: thin;
   }
+  /* a board straight in a view scrolls edge to edge (issue 119): the scroller bleeds into the content's margins and
+     pads them back, so the first lane starts at the margin at rest, snaps back to it, and a lane scrolling sideways
+     slides off the screen's edge instead of vanishing at an invisible line 16 in. Inside a pane or a card the board
+     keeps its own box (the margin there is someone else's). */
+  :is(.s4-content, .s4-view, .s4-subpage) > .s4-board {
+    margin-inline: calc(-1 * var(--_margin, 0px));
+    padding-inline: var(--_margin, 0px);
+    scroll-padding-inline: var(--_margin, 0px);
+  }
   .s4-lane {
     display: flex;
     flex-direction: column;
