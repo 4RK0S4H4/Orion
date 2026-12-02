@@ -374,7 +374,16 @@ async function use(page, add, phone) {
           const d = document.getElementById(id);
           if (typeof Touch === 'undefined' || typeof TouchEvent === 'undefined' || d.matches('.s4-palette, [data-fullscreen]')) return null;
           const t = d.querySelector('.s4-dialog-headline, .s4-sheet-title') || d, r = t.getBoundingClientRect(), x = r.left + 4, y0 = r.top + r.height / 2;
-          const fire = (type, y) => { const touch = new Touch({ identifier: 1, target: t, clientX: x, clientY: y }); const now = type === 'touchend' ? [] : [touch]; t.dispatchEvent(new TouchEvent(type, { bubbles: true, cancelable: true, touches: now, targetTouches: now, changedTouches: [touch] })); };
+          /* WebKit has Touch and TouchEvent but no public constructor for them ("Illegal constructor"): there the same
+             event is an Event carrying the same touch lists, which is all the swipe reads (touches, target, timeStamp) */
+          let real = true; try { new Touch({ identifier: 1, target: t, clientX: 0, clientY: 0 }); } catch (e) { real = false; }
+          const fire = (type, y) => {
+            const touch = real ? new Touch({ identifier: 1, target: t, clientX: x, clientY: y }) : { identifier: 1, target: t, clientX: x, clientY: y, pageX: x, pageY: y, screenX: x, screenY: y };
+            const now = type === 'touchend' ? [] : [touch], lists = { touches: now, targetTouches: now, changedTouches: [touch] };
+            let ev; if (real) ev = new TouchEvent(type, { bubbles: true, cancelable: true, ...lists });
+            else { ev = new Event(type, { bubbles: true, cancelable: true }); for (const k in lists) Object.defineProperty(ev, k, { value: lists[k] }); }
+            t.dispatchEvent(ev);
+          };
           fire('touchstart', y0);
           for (let i = 1; i <= 8; i++) { fire('touchmove', y0 + i * 40); await new Promise((f) => requestAnimationFrame(f)); }
           fire('touchend', y0 + 320);
@@ -1632,7 +1641,7 @@ async function runPage(browser, bname, rel, mode, reduced) {
     if (!reduced && !mode.phone && bname === 'chromium' && !rel.startsWith('explore/')) await qa2Audit(ctx, rel, add);
     if (!reduced && !mode.phone && bname === 'chromium' && !rel.startsWith('explore/')) await selectAudit(ctx, rel, add);
     if (!reduced) (await page.evaluate(audit, { phone: false })).filter((m) => /sideways|icon not drawn|duplicate id/.test(m)).forEach((m) => add('after use: ' + m));
-  } catch (e) { add('suite could not finish: ' + String(e.message).split('\n')[0].slice(0, 160)); }
+  } catch (e) { add('suite could not finish: ' + String(e.message).split('\n')[0].slice(0, 160)); if (process.env.SUITE_DEBUG) console.error(`${label}: ${e.stack || e.message}`); }
   if (found.size && SHOTS) { mkdirSync(join(root, 'tests/out'), { recursive: true }); await page.screenshot({ path: join(root, 'tests/out', label.replace(/[^\w.-]+/g, '_') + '.png') }).catch(() => {}); }
   await ctx.close();
   ran++;
@@ -1768,7 +1777,7 @@ async function runDialPage(browser, preset, rel, mode) {
         }
       }
     }
-  } catch (e) { add('suite could not finish: ' + String(e.message).split('\n')[0].slice(0, 160)); }
+  } catch (e) { add('suite could not finish: ' + String(e.message).split('\n')[0].slice(0, 160)); if (process.env.SUITE_DEBUG) console.error(`${label}: ${e.stack || e.message}`); }
   if (found.size && SHOTS) { mkdirSync(join(root, 'tests/out'), { recursive: true }); await page.screenshot({ path: join(root, 'tests/out', label.replace(/[^\w.-]+/g, '_') + '.png') }).catch(() => {}); }
   await ctx.close();
   ran++;
