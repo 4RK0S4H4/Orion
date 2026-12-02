@@ -116,7 +116,13 @@
     if (!entry.el) { if (entry.close) entry.close(); chrome(app); setScroll(app, entry.scroll || 0); refocus(app, entry, null); return; }
     S4.util.emit(entry.el, 's4-close', { id: entry.id });
     /* the view must be showing (and tall again) before its scroll can come back: the swap runs before it unhides */
-    var to = entry.from, swap = function () { if (to) to.hidden = false; chrome(app); setScroll(app, entry.scroll || 0); refocus(app, entry, to); };
+    var to = entry.from;
+    /* a view was switched to (S4.app.go) after Back was asked for and before its popstate arrived: that view stays, the page just closes, so at most one view shows */
+    if (to) {
+      var other = Array.prototype.slice.call(app.querySelectorAll('.s4-view[data-view]')).some(function (v) { return v !== to && !v.hidden; });
+      if (other) { entry.el.hidden = true; chrome(app); refocus(app, entry, null); return; }
+    }
+    var swap = function () { if (to) to.hidden = false; chrome(app); setScroll(app, entry.scroll || 0); refocus(app, entry, to); };
     if (!animate || !to) { entry.el.hidden = true; if (to) to.hidden = false; swap(); }
     else S4.transition.sharedAxis(entry.el, to, -1, s.axis, swap);
   }

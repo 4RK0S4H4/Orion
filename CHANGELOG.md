@@ -16,6 +16,12 @@ Fixes from the owner's iPhone check (round 0067, issues 118 to 121).
 - Fixed: a board straight in a view scrolls edge to edge on a phone (issue 119): the scroller bleeds into the content's margins and pads them back (`scroll-padding-inline` too), so lanes slide off the screen's edge instead of vanishing 16px in; LTR and RTL.
 - Fixed: the iPhone check's step 7 sent the owner to Controls for a Floating Panel that lives in Forms (issue 121); it now opens a note and says to tap Share. Step 4's note matching step 1's was checked: no note leaks between steps (issue 120).
 
+Fixes found by an app's end-to-end tests (patch-level, no public API change; issue 122).
+
+- Fixed: `S4.table(...).setRows(rows)` threw ("Cannot read properties of undefined (reading 'id')") when the new list was shorter than the index of the row that was current, and never finished (a caller that then marked its state ready left the table on its skeleton). The current row's key is now read before the rows are replaced (also for `remove()`); the row stays current when it still exists and is clamped into the new list when it does not. `redraw()` is guarded the same way.
+- Fixed: Back asked for (`S4.pages.back`, asynchronous) and then `S4.app.go` to a view before the popstate arrived left two views visible, because the popstate re-showed the page's old view beside the new one. A page that closes while another view is showing now just closes and leaves that view; at most one view is ever visible, and focus lands on it.
+- Added: `tests/regress.mjs` (`npm run test:regress`, in `npm test`): both cases above, each failing without its fix.
+
 Review 5's items 2, 4, 5, 6 and 9 (round 0066 B, decisions 0082 to 0085, issues 111 to 117).
 
 - Changed: the Ink Track's selected option is neutral (decision 0082, the owner's "Neutral fill"): `on-surface` at the new `--s4-selection-neutral-opacity` (0.12) over the track, an `on-surface` label; on glass `on-surface` at the selected-fill opacity. Motion, trailing copy, multi fusing and the glass track unchanged. `check-glass` and `check-accent` prove the new pairs (worst label 6.84:1).
