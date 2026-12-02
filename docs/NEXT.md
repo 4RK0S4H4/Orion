@@ -5,7 +5,18 @@
 Read [`framework.md`](framework.md) for how the system fits together and [`decisions/README.md`](decisions/README.md)
 for what applies today. The full log up to 2026-11-13 is in [`history/NEXT-2026-10-to-11-13.md`](history/NEXT-2026-10-to-11-13.md).
 
-## Now (2026-12-02, round 0067, branch `round67/desktop`): fixes from the owner's Desktop Check (decision 0086, issues 130 to 133)
+## Now (2026-12-02, round 0067, branch `round67/motion`): Parley's motion, a motion sweep, search takes the cursor (decision 0087, issues 134 to 140)
+
+The owner's Parley notes are fixed: the tree's guide line reveals with its folder (Reveal clips only the growing axis); the rail's rows,
+main action and highlight shrink with the edge and stay round, the grip's accent line no longer lights while the rail moves, and the
+Languages and Files trees (and the account name) fade with the labels instead of vanishing late. A sweep with the mid-motion check
+extended to four glitches (`late`, `snap`, `shape`, `affordance`; four known-bad pages) found and fixed the page switch swapping the bar's
+title, Back and the phone nav bar at once and pinned FABs leaving the screen mid-switch, and the site kit page's FAQ snapping. A search
+button now puts the cursor in its search field (0087; `cursor.mjs` in the page checker). **Next:** merge with the WebKit and Firefox
+triage (`round67/browsers`), publish. **Needs the owner:** collapse and expand Parley's rail and open a folder on Windows; tap search on
+the iPhone (the keyboard should rise at once).
+
+## Before (2026-12-02, round 0067, branch `round67/desktop`): fixes from the owner's Desktop Check (decision 0086, issues 130 to 133)
 
 The owner ran the Desktop Check in the Electron shell on Windows. Fixed: the window controls' marks were far bigger than other Windows
 programs' (now 10px across with a 1px stroke, as Windows 11's caption glyphs), Close hovered in a light pink in dark mode (now Windows'

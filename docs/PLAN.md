@@ -30,7 +30,7 @@ The owner, 2026-11-25: "let's be realistic, I don't want this to be a never endi
   1. Round 0066 A and B (review 5's Top 10). Both built; WebKit and Firefox now run in CI (job `browsers`, non-blocking).
   2. Round 0067 (in progress): fixes from the WebKit and Firefox CI run and from the owner's device session. The iPhone fixes are done
      (issues 118 to 121, 2026-12-01); the Desktop Check's window controls, rail, resize and switch fixes are built (decision 0086,
-     issues 130 to 133, 2026-12-02); the WebKit and Firefox CI triage and the rail collapse motion are in other workstreams.
+     issues 130 to 133, 2026-12-02); the rail and tree motion, a motion sweep with four new mid-motion proofs and search taking the cursor are built (decision 0087, issues 134 to 140, branch `round67/motion`); the WebKit and Firefox CI triage is in its own workstream.
   3. Review 6, fixes, then review 7.
 - **The hard cap.** An area still under 10 after review 7 has its leftover items written down as known limits, and 1.2.0 (or
   2.0) ships anyway.

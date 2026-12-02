@@ -12,8 +12,8 @@
      bad-nav-hover.html / bad-nav-hover-box.html  a tab's hover layer that is the icon chip, or narrower than the selected highlight (issue 81)
      bad-rail-motion.html  a rail whose labels follow its moving edge and wrap mid-motion (issue 70)
      bad-motion-late.html / -snap / -shape / -grip  a rail's tree dropped after the collapse, a name dropped before it moves,
-                        rows cut square by the moving edge, a grip lit mid-motion (round 0067, issues 134 to 136)
-     bad-cursor.html    an expand that puts the cursor in its reply field when it opens (decisions 0049, 0087)
+                        rows cut square by the moving edge, a grip lit mid-motion (round 0067, issues 135, 136, 138)
+     bad-cursor.html    an expand that puts the cursor in its reply field when it opens (decisions 0049, 0087, issue 137)
      bad-window-controls.html  small window controls with a gap to the window's top and end edges (decision 0072)
      bad-window-inset.html     Close's layer nearer the window's end edge than its top edge, Minimize inset differently (decision 0077)
      bad-clipboard.html a bare clipboard.writeText (page checker and npm run check:clipboard; decision 0073)
