@@ -1579,7 +1579,7 @@ S4.register('fab', function (scope) {
   /* what changes in the chrome with a page: the title and Back, and on a phone the nav bar when the first page opens or
      the last one closes; they fade with the views (round 0067) */
   function along(app, edge) {
-    var b = bar(app), list = b ? [b.querySelector('.s4-app-bar-title'), backButton(app)] : [];   /* Back is made on the first page */
+    var b = bar(app), list = b ? [b.querySelector('.s4-app-bar-title-group') || b.querySelector('.s4-app-bar-title'), backButton(app)] : [];   /* Back is made on the first page */
     var nav = edge && app.querySelector(':scope > .s4-nav-bar');
     if (nav) list.push(nav);
     return list;

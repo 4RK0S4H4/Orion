@@ -34,6 +34,8 @@ export const MOVES = [
   { kind: 'expand', open: '[data-expand]', back: 'again' },
   { kind: 'accordion', open: '.s4-accordion summary, details.s4-accordion-item > summary', back: 'again' },
   { kind: 'page', open: '[data-page-open]', back: 'back' },
+  { kind: 'tree folder', open: '.s4-tree-item[aria-expanded="true"] > .s4-tree-row > .s4-tree-toggle', back: 'again', words: ['closing', 'opening'] },
+  { kind: 'rail section', open: '.s4-nav-rail[data-expanded] .s4-nav-rail-group > button.s4-nav-rail-title[aria-expanded="true"]', back: 'again', words: ['closing', 'opening'] },
 ];
 const FRACTIONS = [0.25, 0.5, 0.75];
 
@@ -143,7 +145,7 @@ function scrolls() {
 /* in the page: the box of what has the focus, with room for its ring (focus moving to an opener is not a glitch) */
 function focusBox() {
   const f = document.activeElement;
-  if (!f || f === document.body || f === document.documentElement) return null;
+  if (!f || f === document.body || f === document.documentElement || !f.matches(':focus-visible')) return null;   /* no ring shows for a click */
   const r = f.getBoundingClientRect();
   return { x: r.left - 6, y: r.top - 6, r: r.right + 6, b: r.bottom + 6 };
 }
@@ -175,8 +177,7 @@ function shapes() {
       for (let n = el.parentElement; n && n !== document.documentElement; n = n.parentElement) {
         const ns = getComputedStyle(n); if (ns.overflowX === 'visible') continue;
         const q = n.getBoundingClientRect(), left = q.left + n.clientLeft, right = left + n.clientWidth;
-        if ((r.right > right + 1 || r.left < left - 1) && r.right > left + 4 && r.left < right - 4 && !moving(el, n)) cut.push(`"${label(el)}" (${path(el)}) loses its round ${r.right > right + 1 ? 'end' : 'start'}: cut by the edge of ${path(n)}`);
-        break;
+        if ((r.right > right + 1 || r.left < left - 1) && r.right > left + 4 && r.left < right - 4 && !moving(el, n)) { cut.push(`"${label(el)}" (${path(el)}) loses its round ${r.right > right + 1 ? 'end' : 'start'}: cut by the edge of ${path(n)}`); break; }
       }
     }
   }
@@ -215,13 +216,16 @@ async function report(page, out, what, at, list, text) {
 export async function midMotion(page, { moves = MOVES, glitches = true } = {}) {
   const out = [];
   const startY = await page.evaluate(() => scrollY);
-  let pointer = null;
+  let pointer = null, opened = null;
   for (const m of moves) {
+    opened = null;
     const steps = [['open'], [m.back]];
     for (const [step] of steps) {
       let r, rest, A, rest0, fbA = null, sigA = '';
       try {
-        const h = await page.evaluateHandle(find, m.open), el = h.asElement();
+        /* the motion back presses the same thing again (a folder closed first is the one opened next) */
+        const h = step === 'again' && opened ? opened : await page.evaluateHandle(find, m.open), el = h.asElement();
+        if (step === 'open') opened = h;
         if (!el && (step === 'open' || step === 'again')) break;
         rest = new Set((await page.evaluate(silentAudit)).broken);   /* broken at rest is the rest audit's to report */
         if (glitches) {
@@ -236,7 +240,7 @@ export async function midMotion(page, { moves = MOVES, glitches = true } = {}) {
         r = await page.evaluate(collect);
       } catch (e) { break; }
       if (typeof process !== "undefined" && process.env.S4_MID_DEBUG) console.log(`    ${m.kind} ${step}: ${r.count} animations, ${Math.round(r.end)}ms`);
-      const what = `${m.kind} ${step === 'open' ? (m.kind === 'rail' ? 'expanding or collapsing' : 'opening') : (m.kind === 'rail' ? 'moving back' : 'closing')}`;
+      const what = `${m.kind} ${m.words ? m.words[step === 'open' ? 0 : 1] : step === 'open' ? (m.kind === 'rail' ? 'expanding or collapsing' : 'opening') : (m.kind === 'rail' ? 'moving back' : 'closing')}`;
       const mid = [];
       let last = A, E = null, lastSig = sigA, fb0 = A ? fbA : null, Esig = '';
       /* a motion can come in halves (Switch: the old view leaves, then the new one comes in): each half is held and

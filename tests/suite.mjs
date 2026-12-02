@@ -496,19 +496,25 @@ async function use(page, add, phone) {
         else if (!kept.same) add(`page "${name}": Back put focus on ${kept.at}, not on the item that opened the page`);
       }
     }
-    /* the command palette: opens from its button without focusing its box, corners nest, Escape closes */
+    /* the command palette: its search button puts the cursor in the box (decision 0087: the person's own click on a search
+       button), corners nest, Escape closes; opened by a script it does not (0049) */
     const pal = (await visible('[data-palette]'))[0];
     if (pal && await click(pal, 'command palette button')) {
       await settle(520);
       const ps = await page.evaluate(() => { const d = document.querySelector('.s4-palette'); return { open: !!d && d.open, field: !!document.activeElement && document.activeElement.matches('input, textarea'), rows: d ? d.querySelectorAll('[data-i]').length : 0 }; });
       if (!ps.open) add('the command palette did not open'); else {
-        if (ps.field) add('the command palette put the cursor in its box when opened by a click (decision 0049)');
+        if (!ps.field) add('the search button opened the command palette without the cursor in its box (decision 0087: a click on a search button puts it there)');
         if (!ps.rows) add('the command palette has no commands');
         (await page.evaluate(nestAudit)).forEach(add);
         await page.keyboard.press('Escape'); await settle(420);
         if (!(await until(() => !document.querySelector('.s4-palette').open))) add('the command palette did not close with Escape');
-        /* decision 0067: the one place a script may put the cursor in a field is a palette the person's own shortcut opened
-           (they are already typing). The same palette opened by a click above must not; opened by mod+K the box has it. */
+        /* decisions 0067 and 0087: a script may put the cursor in a field only for the person's own act, their shortcut or
+           their click on a search button. Opened by a script (S4.palette.open()) the box does not get it; by mod+K it does. */
+        await page.evaluate(() => document.activeElement && document.activeElement.blur && document.activeElement.blur());
+        await page.evaluate(() => S4.palette.open()); await settle(520);
+        if (await page.evaluate(() => { const d = document.querySelector('.s4-palette'); return !!d && d.open && d.contains(document.activeElement) && document.activeElement.matches('input'); })) add('the command palette opened by a script put the cursor in its box (decision 0049: only the person\'s own shortcut or search button does)');
+        await page.keyboard.press('Escape'); await settle(420);
+        await until(() => !document.querySelector('.s4-palette').open);
         await page.evaluate(() => document.activeElement && document.activeElement.blur && document.activeElement.blur());
         await page.keyboard.press('Control+k'); await settle(520);
         const ks = await page.evaluate(() => { const d = document.querySelector('.s4-palette'); return { open: !!d && d.open, inBox: !!d && d.contains(document.activeElement) && document.activeElement.matches('input') }; });

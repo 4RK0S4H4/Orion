@@ -11,6 +11,7 @@
   /* what the rail did before issue 70: its contents follow the moving edge, so the labels wrap as it widens */
   .bad-rail[data-s4-moving] > * { min-inline-size: 0; }
   .bad-rail .s4-nav-label { white-space: normal; overflow-wrap: anywhere; }
+  .bad-rail[data-s4-moving] .s4-nav-label { inline-size: auto; flex: 1 1 auto; }   /* round 0067 holds the label itself */
 </style>
 </head>
 <body>

@@ -44,7 +44,8 @@ navigation or buttons; everything in it must also be reachable on screen.
 - Don't open the palette by itself, and don't use mod+K for anything else.
 
 **Accessibility:** a modal dialog with a combobox and a listbox; Arrow keys move, Enter runs, Escape closes, focus
-returns to where it was. Opened with the keyboard, the cursor is in the box; opened by tap or click it is not, so no
-keyboard jumps up on a phone (decision 0049), and the first key you press goes into the box.
+returns to where it was. Opened with the keyboard (mod+K, decision 0067) or by the person's own click or tap on its
+search button (`[data-palette]`, decision 0087), the cursor is in the box, on a phone too, so they type at once. Opened by
+a script (`S4.palette.open()`) it is not (decision 0049); the first key pressed goes into the box anyway.
 
 **Motion:** Pop. **Tokens:** the dialog's glass, list and search tokens; `--s4-space-*`.

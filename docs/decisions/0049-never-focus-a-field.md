@@ -21,6 +21,10 @@ pages, the command palette, validation errors, and anything built later.
 A palette or search that the person's own keyboard shortcut opens (mod+K, mod+comma into the palette) may put the cursor in its
 search field: that is the person's own action, the same as tapping it. By tap or click it still never does. Nothing else changes.
 
+## Amended by 0087
+The person's own click or tap on a search button (the search icon in the bar, `[data-palette]`) puts the cursor in its
+search field, on a phone too ([0087](0087-a-search-button-puts-the-cursor-in-search.md)). Nothing else changes.
+
 ## Checked by
 The production suite fails if a text field holds the cursor after a dialog, panel, expand or page opens.
 

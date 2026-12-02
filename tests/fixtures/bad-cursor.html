@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Known Bad: Cursor On Open</title>
+<!-- Known-bad fixture (decisions 0049 and 0087). tests/checker.mjs expects the page checker to FAIL this page with the
+     message named in tests/checker.mjs. Never "fix" it: it exists to prove the rule fires. -->
+<link rel="stylesheet" href="../../components/orion.css">
+</head>
+<body>
+<main class="s4-content" style="max-inline-size: 640px; margin: auto; padding: 24px">
+  <h1 class="s4-title-large">Messages</h1>
+  <div class="s4-row"><button class="s4-button" type="button" data-expand="bc-reply" id="bc-open">Reply</button></div>
+  <div class="s4-expand" id="bc-reply" data-variant="inset" hidden>
+    <form class="s4-expand-body">
+      <div class="s4-text-field"><textarea id="bc-text" rows="3"></textarea><label for="bc-text">Reply To Maya Chen</label></div>
+      <div class="s4-expand-actions"><button class="s4-button" data-variant="text" type="button" data-expand-close="cancel">Cancel</button><button class="s4-button" type="submit">Send</button></div>
+    </form>
+  </div>
+</main>
+<script src="../../components/assets/icons.js"></script>
+<script src="../../components/orion.js"></script>
+<script>
+  /* the bug: an app that puts the cursor in the reply field as soon as Reply opens it (the phone keyboard jumps up) */
+  document.getElementById('bc-open').addEventListener('click', function () { setTimeout(function () { document.getElementById('bc-text').focus(); }, 60); });
+</script>
+</body>
+</html>
