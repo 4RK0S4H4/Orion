@@ -30,13 +30,13 @@ const menuState = (id) => { const m = document.getElementById(id); if (!m) retur
 const words = () => { const out = []; const range = document.createRange(); const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, { acceptNode: (n) => /[A-Za-z]{4}/.test(n.nodeValue) ? 1 : 2 }); for (let t; (t = w.nextNode());) { const el = t.parentElement; if (!el || !el.getClientRects().length) continue; for (const m of t.nodeValue.matchAll(/[A-Za-z]{4,14}/g)) { range.setStart(t, m.index); range.setEnd(t, m.index + m[0].length); const rs = [...range.getClientRects()].filter((r) => r.width > 0); if (new Set(rs.map((r) => Math.round(r.top / 3))).size > 1) { const chain = []; for (let n = el; n && n !== document.body && chain.length < 5; n = n.parentElement) { const c = getComputedStyle(n); chain.push(`${n.tagName}.${n.className}`.slice(0, 40) + ` w=${n.getBoundingClientRect().width.toFixed(2)} ff=${c.fontFamily.slice(0, 25)} fs=${c.fontSize} fw=${c.fontWeight} ls=${c.letterSpacing} ow=${c.overflowWrap}`); } out.push({ word: m[0], rects: rs.map((r) => [+r.left.toFixed(2), +r.top.toFixed(2), +r.width.toFixed(2)]), chain, fonts: document.fonts.status }); } } } return out; };
 for (const [rel, vw, vh, opts, css, waits] of [
   ['templates/sign-in.html', 320, 640, {}, 'html { font-size: 200% !important; }', [500, 450]],
-  ['templates/sign-in.html', 320, 640, {}, 'html { font-size: 200% !important; }', [2000, 1500]],
   ['templates/blog.html', 390, 844, { colorScheme: 'dark', hasTouch: BROWSER !== 'firefox' }, '', [1000, 0]],
-  ['templates/blog.html', 390, 844, { colorScheme: 'dark', hasTouch: BROWSER !== 'firefox' }, '', [3000, 0]],
   ['components/breadcrumbs/breadcrumbs.html', 1280, 800, { colorScheme: 'light' }, '', [800, 0]],
-  ['components/breadcrumbs/breadcrumbs.html', 1280, 800, { colorScheme: 'light' }, '.s4-breadcrumbs li { letter-spacing: 0 !important; }', [800, 300]],
-  ['components/breadcrumbs/breadcrumbs.html', 1280, 800, { colorScheme: 'light' }, '.s4-breadcrumbs li { letter-spacing: 0.2px !important; }', [800, 300]],
-  ['components/breadcrumbs/breadcrumbs.html', 1280, 800, { colorScheme: 'light' }, '.s4-breadcrumbs li { overflow-wrap: normal !important; }', [800, 300]],
+  ['components/breadcrumbs/breadcrumbs.html', 1280, 800, { colorScheme: 'light' }, '.s4-breadcrumbs li { letter-spacing: -0.1px !important; }', [800, 300]],
+  ['components/breadcrumbs/breadcrumbs.html', 1280, 800, { colorScheme: 'light' }, '.s4-breadcrumbs li { overflow-wrap: break-word !important; }', [800, 300]],
+  ['templates/docs.html', 1280, 800, { colorScheme: 'light' }, '.s4-breadcrumbs li { overflow-wrap: break-word !important; }', [800, 300]],
+  ['components/breadcrumbs/breadcrumbs.html', 1280, 800, { colorScheme: 'light' }, '.s4-breadcrumbs ol { display: block !important; } .s4-breadcrumbs li { display: inline-flex !important; }', [800, 300]],
+  ['components/breadcrumbs/breadcrumbs.html', 1280, 800, { colorScheme: 'light' }, '.s4-breadcrumb-link, .s4-breadcrumbs li[aria-current] { display: inline-block !important; line-height: 32px !important; }', [800, 300]],
 ]) {
   try {
     const { ctx, p } = await open(rel, vw, vh, opts);
@@ -53,6 +53,7 @@ try {
   await p.goto(O + '/templates/data-table.html'); await p.waitForTimeout(1500);
   log('E errors', await p.evaluate(() => window.__err));
   log('E size', await p.evaluate(() => document.documentElement.scrollHeight));
+  log('E ro', await p.evaluate(() => window.__roLog.map((x) => [x[0], x[1].slice(0, 70), x[2].slice(0, 3)])));
   await ctx.close();
 } catch (e) { log('E failed', e.stack); }
 
