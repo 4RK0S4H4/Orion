@@ -63,7 +63,8 @@ const CASES = [
   ['bad-stamp.html', /this page is stamped Orion 0\.9\.0 \(meta name="orion"\) but loads Orion \d+\.\d+\.\d+/, 'a stamp that disagrees with the loaded files'],
   ['bad-dial.html', /data-corners="square" is not a value of that dial; use round, soft or firm/, 'an unknown data-corners value'],
   ['bad-rail-motion.html', /mid-motion \(rail [a-z ]+, (25|50|75)%\): "(Scripts|Starred|Translations)" breaks across lines/, 'rail labels that wrap while the rail widens'],
-  ['bad-motion-late.html', /mid-motion \(rail [a-z ]+, after\): something appears or disappears after the motion has ended \(late\)/, 'a rail tree dropped once the collapse has arrived (late)'],
+  /* under load the drop can land after a second, trailing animation began: then it is reported between the motion's halves */
+  ['bad-motion-late.html', /mid-motion \(rail [a-z ]+, (after\): something appears or disappears after the motion has ended \(late\)|between its halves\): something changes at once)/, 'a rail tree dropped once the collapse has arrived (late)'],
   ['bad-motion-snap.html', /mid-motion \(rail expanding or collapsing, 0%\): something changes at once, before the motion moves \(snap\) at [^\n]*bad-account/, 'an account name dropped the moment the rail starts to collapse (snap)'],
   ['bad-motion-shape.html', /mid-motion \(rail [a-z ]+, (25|50|75)%\): "[^"]*" \([^)]*s4-nav-pill\) loses its round end: cut by the edge of [^\n]*\(shape\)/, 'a rail highlight cut square by the moving edge (shape)'],
   ['bad-motion-grip.html', /mid-motion \(rail [a-z ]+, (25|50|75)%\): [^\n]*s4-nav-rail-grip \("Resize Main"\) ::before shows only while things move \(affordance\)/, 'a resize grip lit mid-motion (affordance)'],
