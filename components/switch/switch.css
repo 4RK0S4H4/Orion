@@ -3,8 +3,9 @@
    data-icons on the label shows a check (on) / close (off) icon in the handle. Put the label text before the track to
    end-align the switch (settings rows).
    The native checkbox sits invisibly over the 48dp target, so keyboard, forms and screen readers work as usual.
-   Track 52x32. Off: surface-container-highest track, 2dp outline border, 16dp outline handle (24 with icons).
-   On: primary track, 24dp on-primary handle. Pressed: 28dp handle. The handle slides on the fast-spatial spring.
+   Track 52x32 (--s4-size-switch-width x --s4-size-switch; compact density 40x20, Windows 11's toggle, decision 0086). Every
+   other size follows the track's height h: off, an outline handle h/2 (3h/4 with icons); on, primary track and a 3h/4
+   on-primary handle; hover adds h/16, press makes it 7h/8; the handle's center sits h/2 from either end. The handle slides on the fast-spatial spring.
    No state-layer halo: the handle grows a little on hover and more on press (decision 0043). */
 @layer s4.components {
   .s4-switch:dir(rtl) { --_dir: -1; }   /* the handle travels from the inline start */
@@ -13,12 +14,12 @@
     --_track: var(--md-sys-color-surface-container-highest);
     --_border: var(--md-sys-color-outline);
     --_handle: var(--md-sys-color-outline);
-    --_handle-size: var(--s4-space-4);
+    --_w: var(--s4-size-switch-width);
+    --_h: var(--s4-size-switch);
+    --_handle-size: calc(var(--_h) / 2);
     --_icon-color: var(--md-sys-color-surface-container-highest);
     --_state: var(--md-sys-color-on-surface);
-    --_x: var(--s4-space-4);
-    --_w: calc(var(--s4-space-12) + var(--s4-space-1));
-    --_h: var(--s4-space-8);
+    --_x: calc(var(--_h) / 2);
 
     display: inline-flex;
     align-items: center;
@@ -82,8 +83,8 @@
   /* icons drawn with a mask so they take the handle's content color */
   .s4-switch-handle::after {
     content: "";
-    width: var(--s4-space-4);
-    height: var(--s4-space-4);
+    width: calc(var(--_h) / 2);
+    height: calc(var(--_h) / 2);
     background: currentColor;
     mask: var(--_mask) center / contain no-repeat;
     opacity: 0;
@@ -95,27 +96,27 @@
     --_track: var(--md-sys-color-primary);
     --_border: var(--md-sys-color-primary);
     --_handle: var(--md-sys-color-on-primary);
-    --_handle-size: var(--s4-space-6);
+    --_handle-size: calc(var(--_h) * 3 / 4);
     --_icon-color: var(--md-sys-color-primary);   /* M3 says on-primary-container; primary always contrasts with the on-primary handle, also in monochrome */
     --_state: var(--md-sys-color-primary);
-    --_x: calc(var(--_w) - var(--s4-space-4));
+    --_x: calc(var(--_w) - var(--_h) / 2);
   }
 
   /* ---------- icons ---------- */
-  .s4-switch[data-icons] { --_handle-size: var(--s4-space-6); --_mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6.4 19 5 17.6 10.6 12 5 6.4 6.4 5 12 10.6 17.6 5 19 6.4 13.4 12 19 17.6 17.6 19 12 13.4Z'/%3E%3C/svg%3E"); }
+  .s4-switch[data-icons] { --_handle-size: calc(var(--_h) * 3 / 4); --_mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6.4 19 5 17.6 10.6 12 5 6.4 6.4 5 12 10.6 17.6 5 19 6.4 13.4 12 19 17.6 17.6 19 12 13.4Z'/%3E%3C/svg%3E"); }
   .s4-switch[data-icons]:has(> input:checked) { --_mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9.55 18 3.85 12.3 5.275 10.875 9.55 15.15 18.725 5.975 20.15 7.4Z'/%3E%3C/svg%3E"); }
   .s4-switch[data-icons] .s4-switch-handle::after { opacity: 1; }
 
   /* ---------- hover, focus, pressed: the handle answers by growing a little; no halo, no color change (decision 0043) ---------- */
   @media (hover: hover) {
-    .s4-switch:hover:not(:has(> input:disabled)) { --_handle-size: calc(var(--s4-space-4) + var(--s4-space-1) / 2); }
-    .s4-switch:hover:not(:has(> input:disabled)):is(:has(> input:checked), [data-icons]) { --_handle-size: calc(var(--s4-space-6) + var(--s4-space-1) / 2); }
+    .s4-switch:hover:not(:has(> input:disabled)) { --_handle-size: calc(var(--_h) / 2 + var(--_h) / 16); }
+    .s4-switch:hover:not(:has(> input:disabled)):is(:has(> input:checked), [data-icons]) { --_handle-size: calc(var(--_h) * 3 / 4 + var(--_h) / 16); }
   }
   .s4-switch:has(> input:focus-visible) .s4-switch-track {
     outline: var(--s4-focus-ring-width) solid var(--s4-focus-ring-color);
     outline-offset: var(--s4-focus-ring-offset);
   }
-  .s4-switch:active:not(:has(> input:disabled)) { --_handle-size: calc(var(--s4-space-6) + var(--s4-space-1)); }
+  .s4-switch:active:not(:has(> input:disabled)) { --_handle-size: calc(var(--_h) * 7 / 8); }
 
   /* ---------- disabled ---------- */
   .s4-switch:has(> input:disabled) {

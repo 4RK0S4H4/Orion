@@ -216,10 +216,13 @@
     --s4-size-nav-row: 48px;
     --s4-size-titlebar: 40px;
     --s4-size-window-control: 46px;
-    --s4-size-window-control-icon: 24px;
+    --s4-size-window-control-icon: 10px;
+    --s4-size-window-control-stroke: 1px;
     --s4-size-statusbar: 28px;
     --s4-size-menubar-item: 28px;
     --s4-size-doc-tab: 40px;
+    --s4-size-switch: 32px;
+    --s4-size-switch-width: 52px;
     --s4-size-tree-row: 48px;
     --s4-size-tree-indent: 20px;
     --s4-size-inspector: 288px;
@@ -267,6 +270,8 @@
     --s4-density-compact-layout-margin: 20px;
     --s4-density-compact-layout-gap: 12px;
     --s4-density-compact-doc-tab: 32px;
+    --s4-density-compact-switch: 20px;
+    --s4-density-compact-switch-width: 40px;
     --s4-density-compact-tree-row: 28px;
     --s4-density-compact-tree-indent: 14px;
     --s4-density-roomy-layout-margin: 40px;
@@ -292,6 +297,8 @@
     --s4-color-on-info-container: #0a376f;
     --s4-color-badge: #d93025;
     --s4-color-on-badge: #ffffff;
+    --s4-color-window-close: #c42b1c;
+    --s4-color-on-window-close: #ffffff;
     --s4-color-control: #858585;
     --s4-syntax-keyword: #7140b0;
     --s4-syntax-string: #06691b;
@@ -542,6 +549,8 @@
       --s4-color-on-info-container: #d5e4ff;
       --s4-color-badge: #d93025;
       --s4-color-on-badge: #ffffff;
+      --s4-color-window-close: #c42b1c;
+      --s4-color-on-window-close: #ffffff;
       --s4-color-control: #787878;
       --s4-syntax-keyword: #bb93fe;
       --s4-syntax-string: #65b969;
@@ -634,6 +643,8 @@
       --s4-color-on-info-container: #d5e4ff;
       --s4-color-badge: #d93025;
       --s4-color-on-badge: #ffffff;
+      --s4-color-window-close: #c42b1c;
+      --s4-color-on-window-close: #ffffff;
       --s4-color-control: #787878;
       --s4-syntax-keyword: #bb93fe;
       --s4-syntax-string: #65b969;
@@ -725,6 +736,8 @@
     --s4-color-on-info-container: #0a376f;
     --s4-color-badge: #d93025;
     --s4-color-on-badge: #ffffff;
+    --s4-color-window-close: #c42b1c;
+    --s4-color-on-window-close: #ffffff;
     --s4-color-control: #858585;
     --s4-syntax-keyword: #7140b0;
     --s4-syntax-string: #06691b;
@@ -1100,6 +1113,8 @@
       --s4-color-on-info-container: #d5e4ff;
       --s4-color-badge: #d93025;
       --s4-color-on-badge: #ffffff;
+      --s4-color-window-close: #c42b1c;
+      --s4-color-on-window-close: #ffffff;
       --s4-color-control: #ababab;
       --s4-syntax-keyword: #e4d9fd;
       --s4-syntax-string: #9df29f;
@@ -1202,6 +1217,8 @@
       --s4-color-on-info-container: #d5e4ff;
       --s4-color-badge: #d93025;
       --s4-color-on-badge: #ffffff;
+      --s4-color-window-close: #c42b1c;
+      --s4-color-on-window-close: #ffffff;
       --s4-color-control: #ababab;
       --s4-syntax-keyword: #e4d9fd;
       --s4-syntax-string: #9df29f;
@@ -1304,6 +1321,8 @@
       --s4-color-on-info-container: #d5e4ff;
       --s4-color-badge: #d93025;
       --s4-color-on-badge: #ffffff;
+      --s4-color-window-close: #c42b1c;
+      --s4-color-on-window-close: #ffffff;
       --s4-color-control: #ababab;
       --s4-syntax-keyword: #e4d9fd;
       --s4-syntax-string: #9df29f;
@@ -1406,6 +1425,8 @@
       --s4-color-on-info-container: #d5e4ff;
       --s4-color-badge: #d93025;
       --s4-color-on-badge: #ffffff;
+      --s4-color-window-close: #c42b1c;
+      --s4-color-on-window-close: #ffffff;
       --s4-color-control: #ababab;
       --s4-syntax-keyword: #e4d9fd;
       --s4-syntax-string: #9df29f;
@@ -1982,6 +2003,8 @@
     --s4-size-avatar: var(--s4-density-compact-avatar);
     --s4-size-icon: var(--s4-density-compact-icon);
     --s4-size-doc-tab: var(--s4-density-compact-doc-tab);
+    --s4-size-switch: var(--s4-density-compact-switch);
+    --s4-size-switch-width: var(--s4-density-compact-switch-width);
     --s4-size-tree-row: var(--s4-density-compact-tree-row);
     --s4-size-tree-indent: var(--s4-density-compact-tree-indent);
     --s4-layout-margin: var(--s4-density-compact-layout-margin);
@@ -2015,6 +2038,8 @@
       --s4-size-avatar: var(--s4-density-compact-avatar);
       --s4-size-icon: var(--s4-density-compact-icon);
       --s4-size-doc-tab: var(--s4-density-compact-doc-tab);
+      --s4-size-switch: var(--s4-density-compact-switch);
+      --s4-size-switch-width: var(--s4-density-compact-switch-width);
       --s4-size-tree-row: var(--s4-density-compact-tree-row);
       --s4-size-tree-indent: var(--s4-density-compact-tree-indent);
       --s4-layout-margin: var(--s4-density-compact-layout-margin);
@@ -4123,6 +4148,23 @@
   }
   .s4-nav-rail-header { gap: var(--s4-space-3); }
   .s4-nav-rail-footer { margin-block-start: auto; }
+  /* the items scroll between a fixed header and footer (issue 131, the owner's Desktop Check): with the whole rail scrolling, a
+     window resized from its top or bottom edge carried Settings and the account along the bottom until the items no longer fit,
+     then dropped them out of sight below, so what sat at the bottom of the screen moved and vanished as the edge moved. Now the
+     header (menu button, main action) and the footer stay put at every height and only the items scroll; the rail itself
+     still scrolls when even the header and footer do not fit. The items' block padding (negative margin) keeps the first and
+     last row's ring and hover inside the scrolling box. */
+  .s4-nav-rail-items {
+    flex: 0 1 auto;
+    min-block-size: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    padding-block: var(--s4-space-1);
+    margin-block: calc(-1 * var(--s4-space-1));
+  }
+  .s4-nav-rail-items > * { flex-shrink: 0; }   /* the box scrolls; its rows and sections never squeeze to fit it */
   /* the menu button's icon lines up with the item icons */
   .s4-nav-rail-header > [data-rail-toggle] { align-self: flex-start; margin-inline-start: calc((var(--_row) - var(--s4-size-icon-button)) / 2); }
 
@@ -4818,7 +4860,8 @@
      window's end edge and all of them its top edge with no gap, so a pointer thrown into the top corner hits Close and
      one thrown at the top edge hits the control below it (Fitts's law; the title bar keeps no end padding for them).
      What is drawn inside stays Orion: a firm filled layer that fills most of the cell (State), Orion's Line Duotone window
-     icons written in by desktop.js (decisions 0074, 0079; any other icon inside the button is hidden), Close turning error only on hover and press (never red at rest), the
+     icons written in by desktop.js (decisions 0074, 0079; any other icon inside the button is hidden) drawn at Windows' 10px with a
+     1px stroke, Close turning Windows' red only on hover and press (never red at rest; decision 0086), the
      Restore icon and label while the window is maximized. In right-to-left they mirror to the start with Close at the
      far start, as Windows mirrors a right-to-left window. They step out where the system draws its own buttons: a
      Mac shell (traffic lights), the window controls overlay of an installed web app, full screen. */
@@ -4854,8 +4897,12 @@
     app-region: no-drag;
     transition: color var(--s4-motion-state);
   }
-  /* the icon is Orion's own (decision 0074): desktop.js writes one .s4-icon[data-window-icon] in each control, at
-     --s4-size-window-control-icon (24, a step above the bar's other icons); anything else written inside is hidden, so apps built with older markup get the same icons */
+  /* the icon is Orion's own (decision 0074): desktop.js writes one .s4-icon[data-window-icon] in each control; anything else written
+     inside is hidden, so apps built with older markup get the same icons. Its size (decision 0086, the owner's Desktop Check: the 24
+     box read far bigger than any other Windows program's): each mark spans --s4-size-window-control-icon (10, Windows 11's caption
+     glyphs) whatever the padding inside its 24 box, so the box is that size times 24 over the mark's own span (--_span, from the
+     Solar paths: Minimize 16, Maximize and Restore 20, Close 14), and the stroke stays --s4-size-window-control-stroke (1px) at
+     any box size, as Windows draws its glyphs. */
   .s4-window-control > :not([data-window-icon]) { display: none; }
   /* the drawn layer: firm (8, never sharp, never a pill), one inset on every side (decision 0077), so Close's layer is as
      far from the window's top edge as from its end edge and neighbours stay apart by twice it. Close's outer corner is
@@ -4866,18 +4913,31 @@
      zero at any rounded one. */
   .s4-window-controls { --_inset: var(--s4-space-1); --_corner: var(--s4-window-corner, 0px); }
   :root[data-shell][data-platform="windows"]:not([data-window-state~="maximized"], [data-window-state~="fullscreen"]) { --s4-window-corner: var(--md-sys-shape-corner-small); }
+  /* The layer keeps its fill and fades with opacity (State), never by animating its color to transparent: on Windows at a
+     fractional scale, Chromium's partial repaint of a rounded layer whose color was animating left stray pixels of it behind at
+     rest (two red dots over Close, decision 0086). Its own compositing layer fades as a whole and is never repainted in parts. */
+  .s4-window-control {
+    --_fill: color-mix(in srgb, var(--md-sys-color-on-surface) calc(var(--md-sys-state-hover-state-layer-opacity) * 150%), transparent);
+    --_on: 0;
+  }
+  .s4-window-control[data-window-action="close"] { --_fill: var(--s4-color-window-close); }
   .s4-window-control::before {
     content: "";
     position: absolute;
     inset: var(--_inset);
     border-radius: var(--md-sys-shape-corner-small);
     background: var(--_fill);
-    transition: background-color var(--s4-motion-state);
+    opacity: var(--_on);
+    will-change: opacity;
+    transition: opacity var(--s4-motion-state);
   }
   .s4-window-control[data-window-action="close"]::before {
     border-start-end-radius: max(0px, var(--_corner) - var(--_inset), var(--md-sys-shape-corner-small) - var(--_corner) * 100);
   }
-  .s4-window-control > [data-window-icon] { position: relative; --s4-icon-size: var(--s4-size-window-control-icon); }
+  .s4-window-control > [data-window-icon] { position: relative; --_span: 20; --s4-icon-size: calc(var(--s4-size-window-control-icon) * 24 / var(--_span)); }
+  .s4-window-control > [data-window-icon][data-icon="window-minimize"] { --_span: 16; }
+  .s4-window-control > [data-window-icon][data-icon="window-close"] { --_span: 14; }
+  .s4-window-control > [data-window-icon] svg * { vector-effect: non-scaling-stroke; stroke-width: var(--s4-size-window-control-stroke); }
   /* Maximize and Restore point along the window's corner: they mirror with the window in right-to-left, as Windows' do */
   .s4-window-control[data-window-action="maximize"]:dir(rtl) > [data-window-icon] > svg { transform: scaleX(-1); }
   /* the icons are Solar Line Duotone (decision 0079): strokes in the first tone and a second tone at one token, the same at
@@ -4885,13 +4945,15 @@
      3:1 or more on the bar and on the red in light, dark and high contrast. Stroke width stays Solar's own (1.5 at 24). */
   .s4-window-control > [data-window-icon] { --s4-icon-duo-opacity: var(--s4-window-control-tone); }
   @media (hover: hover) {
-    .s4-window-control:hover { --_fill: color-mix(in srgb, var(--md-sys-color-on-surface) calc(var(--md-sys-state-hover-state-layer-opacity) * 150%), transparent); }
-    .s4-window-control[data-window-action="close"]:hover { --_fill: var(--md-sys-color-error); color: var(--md-sys-color-on-error); }
+    .s4-window-control:hover { --_on: 1; }
+    .s4-window-control[data-window-action="close"]:hover { color: var(--s4-color-on-window-close); }
   }
-  .s4-window-control:active { --_fill: color-mix(in srgb, var(--md-sys-color-on-surface) calc(var(--md-sys-state-dragged-state-layer-opacity) * 100%), transparent); }
-  .s4-window-control[data-window-action="close"]:active { --_fill: color-mix(in srgb, var(--md-sys-color-error), var(--md-sys-color-on-error) calc(var(--md-sys-state-pressed-state-layer-opacity) * 100%)); color: var(--md-sys-color-on-error); }
+  .s4-window-control:active { --_on: 1; --_fill: color-mix(in srgb, var(--md-sys-color-on-surface) calc(var(--md-sys-state-dragged-state-layer-opacity) * 100%), transparent); }
+  /* pressed, Close is the same red a step lighter, as Windows' is (its red at 90% over the bar) */
+  .s4-window-control[data-window-action="close"]:active { --_fill: color-mix(in srgb, var(--s4-color-window-close), var(--s4-color-on-window-close) calc(var(--md-sys-state-pressed-state-layer-opacity) * 100%)); color: var(--s4-color-on-window-close); }
   /* the ring follows the drawn layer, not the square cell */
   .s4-window-control:focus-visible { outline: none; }
+  .s4-window-control:focus-visible:not(:hover, :active) { --_on: 1; --_fill: transparent; }   /* the layer carries the ring; only the ring shows */
   .s4-window-control:focus-visible::before { outline: var(--s4-focus-ring-width) solid var(--s4-focus-ring-color); outline-offset: calc(var(--s4-focus-ring-width) * -1); }
   :root[data-window-blurred] .s4-window-control:not(:hover, :active) { color: var(--md-sys-color-on-surface-variant); }
 
@@ -10938,8 +11000,9 @@
    data-icons on the label shows a check (on) / close (off) icon in the handle. Put the label text before the track to
    end-align the switch (settings rows).
    The native checkbox sits invisibly over the 48dp target, so keyboard, forms and screen readers work as usual.
-   Track 52x32. Off: surface-container-highest track, 2dp outline border, 16dp outline handle (24 with icons).
-   On: primary track, 24dp on-primary handle. Pressed: 28dp handle. The handle slides on the fast-spatial spring.
+   Track 52x32 (--s4-size-switch-width x --s4-size-switch; compact density 40x20, Windows 11's toggle, decision 0086). Every
+   other size follows the track's height h: off, an outline handle h/2 (3h/4 with icons); on, primary track and a 3h/4
+   on-primary handle; hover adds h/16, press makes it 7h/8; the handle's center sits h/2 from either end. The handle slides on the fast-spatial spring.
    No state-layer halo: the handle grows a little on hover and more on press (decision 0043). */
 @layer s4.components {
   .s4-switch:dir(rtl) { --_dir: -1; }   /* the handle travels from the inline start */
@@ -10948,12 +11011,12 @@
     --_track: var(--md-sys-color-surface-container-highest);
     --_border: var(--md-sys-color-outline);
     --_handle: var(--md-sys-color-outline);
-    --_handle-size: var(--s4-space-4);
+    --_w: var(--s4-size-switch-width);
+    --_h: var(--s4-size-switch);
+    --_handle-size: calc(var(--_h) / 2);
     --_icon-color: var(--md-sys-color-surface-container-highest);
     --_state: var(--md-sys-color-on-surface);
-    --_x: var(--s4-space-4);
-    --_w: calc(var(--s4-space-12) + var(--s4-space-1));
-    --_h: var(--s4-space-8);
+    --_x: calc(var(--_h) / 2);
 
     display: inline-flex;
     align-items: center;
@@ -11017,8 +11080,8 @@
   /* icons drawn with a mask so they take the handle's content color */
   .s4-switch-handle::after {
     content: "";
-    width: var(--s4-space-4);
-    height: var(--s4-space-4);
+    width: calc(var(--_h) / 2);
+    height: calc(var(--_h) / 2);
     background: currentColor;
     mask: var(--_mask) center / contain no-repeat;
     opacity: 0;
@@ -11030,27 +11093,27 @@
     --_track: var(--md-sys-color-primary);
     --_border: var(--md-sys-color-primary);
     --_handle: var(--md-sys-color-on-primary);
-    --_handle-size: var(--s4-space-6);
+    --_handle-size: calc(var(--_h) * 3 / 4);
     --_icon-color: var(--md-sys-color-primary);   /* M3 says on-primary-container; primary always contrasts with the on-primary handle, also in monochrome */
     --_state: var(--md-sys-color-primary);
-    --_x: calc(var(--_w) - var(--s4-space-4));
+    --_x: calc(var(--_w) - var(--_h) / 2);
   }
 
   /* ---------- icons ---------- */
-  .s4-switch[data-icons] { --_handle-size: var(--s4-space-6); --_mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6.4 19 5 17.6 10.6 12 5 6.4 6.4 5 12 10.6 17.6 5 19 6.4 13.4 12 19 17.6 17.6 19 12 13.4Z'/%3E%3C/svg%3E"); }
+  .s4-switch[data-icons] { --_handle-size: calc(var(--_h) * 3 / 4); --_mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6.4 19 5 17.6 10.6 12 5 6.4 6.4 5 12 10.6 17.6 5 19 6.4 13.4 12 19 17.6 17.6 19 12 13.4Z'/%3E%3C/svg%3E"); }
   .s4-switch[data-icons]:has(> input:checked) { --_mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9.55 18 3.85 12.3 5.275 10.875 9.55 15.15 18.725 5.975 20.15 7.4Z'/%3E%3C/svg%3E"); }
   .s4-switch[data-icons] .s4-switch-handle::after { opacity: 1; }
 
   /* ---------- hover, focus, pressed: the handle answers by growing a little; no halo, no color change (decision 0043) ---------- */
   @media (hover: hover) {
-    .s4-switch:hover:not(:has(> input:disabled)) { --_handle-size: calc(var(--s4-space-4) + var(--s4-space-1) / 2); }
-    .s4-switch:hover:not(:has(> input:disabled)):is(:has(> input:checked), [data-icons]) { --_handle-size: calc(var(--s4-space-6) + var(--s4-space-1) / 2); }
+    .s4-switch:hover:not(:has(> input:disabled)) { --_handle-size: calc(var(--_h) / 2 + var(--_h) / 16); }
+    .s4-switch:hover:not(:has(> input:disabled)):is(:has(> input:checked), [data-icons]) { --_handle-size: calc(var(--_h) * 3 / 4 + var(--_h) / 16); }
   }
   .s4-switch:has(> input:focus-visible) .s4-switch-track {
     outline: var(--s4-focus-ring-width) solid var(--s4-focus-ring-color);
     outline-offset: var(--s4-focus-ring-offset);
   }
-  .s4-switch:active:not(:has(> input:disabled)) { --_handle-size: calc(var(--s4-space-6) + var(--s4-space-1)); }
+  .s4-switch:active:not(:has(> input:disabled)) { --_handle-size: calc(var(--_h) * 7 / 8); }
 
   /* ---------- disabled ---------- */
   .s4-switch:has(> input:disabled) {

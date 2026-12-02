@@ -29,7 +29,8 @@ The owner, 2026-11-25: "let's be realistic, I don't want this to be a never endi
 - **The remaining stages, and nothing more:**
   1. Round 0066 A and B (review 5's Top 10). Both built; WebKit and Firefox now run in CI (job `browsers`, non-blocking).
   2. Round 0067 (in progress): fixes from the WebKit and Firefox CI run and from the owner's device session. The iPhone fixes are done
-     (issues 118 to 121, 2026-12-01); the WebKit and Firefox CI triage and the Desktop Check are still to come.
+     (issues 118 to 121, 2026-12-01); the Desktop Check's window controls, rail, resize and switch fixes are built (decision 0086,
+     issues 130 to 133, 2026-12-02); the WebKit and Firefox CI triage and the rail collapse motion are in other workstreams.
   3. Review 6, fixes, then review 7.
 - **The hard cap.** An area still under 10 after review 7 has its leftover items written down as known limits, and 1.2.0 (or
   2.0) ships anyway.
@@ -158,7 +159,9 @@ accessibility, so some scores fell although nothing got worse. Review 5 is [`his
    - Then round 0067, review 6, fixes, review 7, the dated 1.2.0 (`node scripts/release.mjs`), maintenance.
 6f. **Round 0067 — current stage** (the finish line's stage 2): the owner's iPhone check is fixed (issues 118 to 121: the fused
    option's press layer, the board scrolling edge to edge, step 7's link, step 4's note checked). Still to come: triage the first
-   `browsers` run (WebKit, Firefox) and make it blocking, and the owner's Desktop Check.
+   `browsers` run (WebKit, Firefox) and make it blocking. The Desktop Check (Electron on Windows) is fixed for the window controls
+   (10px marks, Windows' red Close, no stray pixels), the rail's footer during a resize and a 40x20 compact switch (decision 0086,
+   issues 130 to 133); the rail's collapse motion and the tree's guide line go to the motion sweep.
 7. **After the 10s**: Horizon 1 in `ROADMAP.md` (real apps built end to end with the skill), skill evals, a dated
    release 1.2 (`scripts/release.mjs`, no git tag needed, decision 0075) and a re-packaged skill.
 
@@ -186,4 +189,5 @@ action now. The owner can overrule any of these; otherwise they stand.
 - 2026-11-23 (round 0063, upgrade path): decision 0075 built (one version from package.json, `<meta name="orion">` stamps and the mismatch warning, `orion.json`, `migrations/` 1.1.0 and 1.2.0, `scripts/api.mjs` + `check:api`, `releases/1.0.0` and `1.1.0` backfilled with `scripts/release.mjs`, `skill/orion/scripts/upgrade.mjs`, the skill's "Update to latest Orion", `test:upgrade`; issue 83 Done). Next: publish with the round; cut `releases/1.2.0` when 1.2.0 is dated.
 - 2026-11-25 (round 0066, workstream B): decisions 0082 to 0085 built (issues 111 to 117), the `browsers` CI job (WebKit and Firefox, non-blocking) and the owner's `device-check.md`. Next: merge with A's docs and publish (the main session), then round 0067: triage the first `browsers` run, the owner's device session, then make `browsers` blocking.
 - 2026-11-25 (round 0066, workstream A): decision 0081 built (one fetch per file and `tests/network.mjs`; budgets in `scripts/budgets.mjs` with headroom: site 141.2/150, core 42.2 + 37.7, lean pages at most 162; `icons-app.js` for apps; `S4.theme` keys and warnings; outlined drift and `check:words` on component pages; a quieter upgrade report; issues 107 to 110). The owner's finish line written above. Next: workstream B, then round 0067.
+- 2026-12-02 (round 0067, Desktop Check, branch `round67/desktop`): decision 0086 (issues 130 to 133): window control marks at Windows' 10px with a 1px stroke, Close in Windows' red (`--s4-color-window-close`, both modes), the control's layer fades with opacity (the stray red pixels), a rail's items scroll between a fixed header and footer, `--s4-size-switch` with a 40x20 compact switch. Unverified on real Windows: the stray pixels and the native top-edge resize lag.
 - 2026-12-01 (round 0067, iPhone fixes): issues 118 to 121 from the owner's iPhone check (press layer on fused Ink Track options with the new `sharp` rule and `bad-press-seam.html`, the board bleeding to the screen edge, step 7 opening a note's Share panel, step 4's duplicate note checked: no leak). Next: the WebKit and Firefox CI triage, then the Desktop Check.

@@ -5,7 +5,18 @@
 Read [`framework.md`](framework.md) for how the system fits together and [`decisions/README.md`](decisions/README.md)
 for what applies today. The full log up to 2026-11-13 is in [`history/NEXT-2026-10-to-11-13.md`](history/NEXT-2026-10-to-11-13.md).
 
-## Now (2026-12-01, round 0067, branch `round67/iphone`): fixes from the owner's iPhone check (issues 118 to 121)
+## Now (2026-12-02, round 0067, branch `round67/desktop`): fixes from the owner's Desktop Check (decision 0086, issues 130 to 133)
+
+The owner ran the Desktop Check in the Electron shell on Windows. Fixed: the window controls' marks were far bigger than other Windows
+programs' (now 10px across with a 1px stroke, as Windows 11's caption glyphs), Close hovered in a light pink in dark mode (now Windows'
+red `--s4-color-window-close` with a white mark in both modes), two stray red pixels showed over Close at rest (the layer now fades with
+opacity instead of animating its color); resizing from the top edge made Settings and the account at the bottom of Parley's rail ride
+the edge and then vanish (the rail's items now scroll between a fixed header and footer); switches were too big (`--s4-size-switch`,
+40x20 in compact density). The flat glass edge lab ([`explore/review-flat-glass.html`](../explore/review-flat-glass.html)) is open.
+**Next:** the motion sweep (Parley's rail collapse, the tree's guide line), the WebKit and Firefox triage. **Needs the owner:** a second
+look on Windows at Close (the stray pixels could not be reproduced here) and at a top-edge resize; the flat glass lab's answers.
+
+## Before (2026-12-01, round 0067, branch `round67/iphone`): fixes from the owner's iPhone check (issues 118 to 121)
 
 The owner answered [`explore/device-iphone.html`](../explore/device-iphone.html): 8 of 11 steps Looked Right. Fixed: a fused multi-select
 option's press layer had square corners at the seam (118; the layer keeps the option's round corner, and the page checker and suite now fail any

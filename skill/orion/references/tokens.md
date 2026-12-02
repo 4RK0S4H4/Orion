@@ -262,10 +262,13 @@ Light values are shown; a second value is dark mode. Color roles also change wit
 | `--s4-size-nav-row` | 48px |  | A navigation row in the rail: icon and label side by side. |
 | `--s4-size-titlebar` | 40px |  | Desktop app title bar (window controls overlay, Electron, Tauri). |
 | `--s4-size-window-control` | 46px |  | Width of one window control cell (Minimize, Maximize, Close) in a frameless window's title bar: the bar's full height, as Windows draws them (decision 0072). |
-| `--s4-size-window-control-icon` | 24px |  | Icon size in a window control: the standard icon size, a step above the title bar's other icons, so Minimize, Maximize, Restore and Close read at a glance (decision 0074). |
+| `--s4-size-window-control-icon` | 10px |  | How big the mark in a window control is drawn: Windows 11's caption glyphs are 10 wide in their cell, so Minimize, Maximize, Restore and Close each span 10px whatever the padding inside their 24 box (desktop.css sizes each icon from it; decision 0086, was the 24 box of 0074). |
+| `--s4-size-window-control-stroke` | 1px |  | Stroke of a window control's mark, kept at this width whatever the icon's size, as Windows draws its caption glyphs (decision 0086). |
 | `--s4-size-statusbar` | 28px |  | Desktop window status bar (desktop only, from 840). |
 | `--s4-size-menubar-item` | 28px |  | A top-level item of the in-window menu bar. |
 | `--s4-size-doc-tab` | 40px |  | A document tab (open files, records) in a desktop window. |
+| `--s4-size-switch` | 32px |  | A switch's track height (M3's 52x32); its handle and travel follow it (decision 0086). |
+| `--s4-size-switch-width` | 52px |  | A switch's track width (M3). |
 | `--s4-size-tree-row` | 48px |  | A tree view row: touch size; compact density takes it to 28. |
 | `--s4-size-tree-indent` | 20px |  | How far each tree level steps in (compact 14); deep levels step in by half. |
 | `--s4-size-inspector` | 288px |  | Default width of the desktop inspector pane at the window end. |

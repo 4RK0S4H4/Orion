@@ -326,6 +326,55 @@
           }
         }
       },
+      "window-close": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.7686,
+            0.1686,
+            0.1098
+          ],
+          "hex": "#c42b1c"
+        },
+        "$extensions": {
+          "com.s4.modes": {
+            "dark": {
+              "colorSpace": "srgb",
+              "components": [
+                0.7686,
+                0.1686,
+                0.1098
+              ],
+              "hex": "#c42b1c"
+            }
+          }
+        },
+        "$description": "Close in a frameless window's own controls, on hover and press: Windows' own Close red, the same in both modes with a white mark (decision 0086). Never at rest."
+      },
+      "on-window-close": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "hex": "#ffffff"
+        },
+        "$extensions": {
+          "com.s4.modes": {
+            "dark": {
+              "colorSpace": "srgb",
+              "components": [
+                1.0,
+                1.0,
+                1.0
+              ],
+              "hex": "#ffffff"
+            }
+          }
+        }
+      },
       "control": {
         "$value": {
           "colorSpace": "srgb",
