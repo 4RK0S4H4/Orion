@@ -150,6 +150,11 @@ function focusBox() {
   const r = f.getBoundingClientRect();
   return { x: r.left - 6, y: r.top - 6, r: r.right + 6, b: r.bottom + 6 };
 }
+/* in the page: tooltips that show (a tooltip rising after its delay under a pointer that stayed put is not a glitch) */
+function tips() {
+  return [...document.querySelectorAll('[role="tooltip"], .s4-tooltip')].filter((t) => t.getClientRects().length && t.checkVisibility({ opacityProperty: true })).map((t) => { const r = t.getBoundingClientRect(); return { x: r.left - 2, y: r.top - 2, r: r.right + 2, b: r.bottom + 2 }; });
+}
+const touches = (b, list) => list.some((t) => b.x < t.r && b.x + b.w > t.x && b.y < t.b && b.y + b.h > t.y);
 const inside = (b, f) => !!f && b.x >= f.x && b.y >= f.y && b.x + b.w <= f.r && b.y + b.h <= f.b;
 function nameAt(r) {
   const el = document.elementFromPoint(r.x + r.w / 2, r.y + r.h / 2);
@@ -195,14 +200,15 @@ function shapes() {
   return { cut, shown };
 }
 
-let shots = 0;
+let shots = 0, tipsSeen = [];
 async function shot(page, tag = '') {
+  tipsSeen = tipsSeen.concat(await page.evaluate(tips));
   await page.evaluate(freezeLoops, true);
   /* a held animation runs on the compositor: two frames let the picture catch up with where it was put */
   await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
   const dir = typeof process !== 'undefined' && process.env.S4_MID_SHOTS;
   if (dir) console.log(`    shot ${shots + 1} ${tag}`);
-  const b = await page.screenshot({ caret: 'hide', ...(dir ? { path: `${dir}/mid-${String(++shots).padStart(3, '0')}.png` } : {}) });
+  const b = await page.screenshot({ caret: 'hide', scale: 'css', ...(dir ? { path: `${dir}/mid-${String(++shots).padStart(3, '0')}.png` } : {}) });
   await page.evaluate(freezeLoops, false);
   return b;
 }
@@ -223,6 +229,7 @@ export async function midMotion(page, { moves = MOVES, glitches = true } = {}) {
     const steps = [['open'], [m.back]];
     for (const [step] of steps) {
       let r, rest, A, rest0, fbA = null, sigA = '', pressed = null;
+      tipsSeen = [];
       try {
         /* the motion back presses the same thing again (a folder closed first is the one opened next) */
         const h = step === 'again' && opened ? opened : await page.evaluateHandle(find, m.open), el = h.asElement();
@@ -251,7 +258,7 @@ export async function midMotion(page, { moves = MOVES, glitches = true } = {}) {
         if (glitches) {
           await page.evaluate(seek, 0);
           const B = await shot(page, `${m.kind} ${step} ${half} 0%`), fb = await page.evaluate(focusBox), sig = await page.evaluate(scrolls);
-          if (sig === lastSig) await report(page, out, what, half ? 'between its halves' : '0%', blocks(last, B).filter((x) => !inside(x, fb) && !inside(x, fb0) && !(half === 0 && inside(x, pressed))), 'something changes at once, before the motion moves (snap)');
+          if (sig === lastSig) await report(page, out, what, half ? 'between its halves' : '0%', blocks(last, B).filter((x) => !inside(x, fb) && !inside(x, fb0) && !(half === 0 && inside(x, pressed)) && !touches(x, tipsSeen)), 'something changes at once, before the motion moves (snap)');
         }
         for (const f of FRACTIONS) {
           const wide = await page.evaluate(seek, f * r.end);
@@ -269,7 +276,8 @@ export async function midMotion(page, { moves = MOVES, glitches = true } = {}) {
       await page.waitForTimeout(350);
       if (glitches && E) {
         const rest1 = await page.evaluate(shapes), F = await shot(page, `${m.kind} ${step} after`), fb = await page.evaluate(focusBox);
-        if (Esig === await page.evaluate(scrolls)) await report(page, out, what, 'after', blocks(E, F).filter((x) => !inside(x, fb) && !inside(x, fb0)), 'something appears or disappears after the motion has ended (late)');
+        const tp = tipsSeen.concat(await page.evaluate(tips));
+        if (Esig === await page.evaluate(scrolls)) await report(page, out, what, 'after', blocks(E, F).filter((x) => !inside(x, fb) && !inside(x, fb0) && !touches(x, tp)), 'something appears or disappears after the motion has ended (late)');
         const cut0 = new Set([...rest0.cut, ...rest1.cut]), shown0 = new Set([...rest0.shown, ...rest1.shown]);
         for (const [f, q] of mid) {
           for (const x of q.cut) if (!cut0.has(x)) out.push(`mid-motion (${what}, ${Math.round(f * 100)}%): ${x}; shrink it with the box so it stays round (shape)`);
