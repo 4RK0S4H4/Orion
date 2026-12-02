@@ -140,7 +140,7 @@
       /* laid out in the next frame, not inside the observer: a layout that changes the wrap's size from within its own
          notification looped WebKit's ResizeObserver on paper (issue 124) */
       var raf = 0;
-      if (window.ResizeObserver) new ResizeObserver(function () { if (!raf) raf = requestAnimationFrame(function () { raf = 0; self.layout(); }); }).observe(this.wrap);
+      if (window.ResizeObserver) new ResizeObserver(function () { if (!raf) raf = requestAnimationFrame(function () { raf = 0; self.layout(); self.edges(); }); }).observe(this.wrap);   /* the cue reads the widths just laid out */
     }
     requestAnimationFrame(function () { self.layout(); });
   }
