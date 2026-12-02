@@ -1659,7 +1659,7 @@ for (const bname of want) {
     continue;
   }
   const jobs = [];
-  for (const rel of targets) { for (const mode of MODES) jobs.push([rel, mode, false]); if (bname === 'chromium' && /^(demo|templates)\//.test(rel)) jobs.push([rel, MODES[0], true]); }
+  for (const rel of targets) { for (const mode of MODES) jobs.push([rel, mode, false]); if (/^(demo|templates)\//.test(rel)) jobs.push([rel, MODES[0], true]); }   /* reduced motion in every engine (Safari's setting is the one most people turn on) */
   let i = 0;
   /* a browser that dies mid-run (a renderer or GPU crash, seen once after about 3 minutes of contexts) is relaunched and the page
      it was on is run again; a page that kills the browser twice is a failure, not a hang or a crash of the suite */

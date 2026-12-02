@@ -115,7 +115,9 @@
     c.toBlob(function (b) { cb(new File([b], 'storefront-receipt.png', { type: 'image/png' })); });
   }
   var states = document.getElementById('up-states');
-  picture(function (img) {
+  /* after Orion has set the field up (it boots on DOMContentLoaded): a canvas's toBlob can call back before that in Firefox */
+  var ready = function (fn) { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(fn); }); else setTimeout(fn); };
+  ready(function () { picture(function (img) {
     var files = [img, new File([new Uint8Array(2400000)], 'march-utilities.pdf', { type: 'application/pdf' }),
       new File([new Uint8Array(830000)], 'taxi-fail.pdf', { type: 'application/pdf' }),
       new File([new Uint8Array(14900000)], 'scan-of-everything.pdf', { type: 'application/pdf' }),
@@ -125,7 +127,7 @@
     S4.upload.done(states, list[0].id);
     S4.upload.progress(states, list[1].id, 0.62);
     S4.upload.fail(states, list[2].id, 'Couldn’t upload. The connection dropped.');
-  });
+  }); });
   document.getElementById('up-form').addEventListener('s4-submit', function (e) { e.preventDefault(); S4.form.saved(e.target, 'Sent'); });
 </script>
 </body>

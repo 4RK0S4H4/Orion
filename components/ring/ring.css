@@ -24,8 +24,11 @@
     justify-items: center;
     flex: none;
     box-sizing: border-box;
-    inline-size: var(--s4-ring-size);
-    block-size: var(--s4-ring-size);
+    /* the ring is its size, or grows round its words when they need more (larger text, a long label): the value never
+       spills past the ring into its neighbours */
+    inline-size: max-content;
+    min-inline-size: var(--s4-ring-size);
+    aspect-ratio: 1;
     padding: var(--s4-space-5);
     text-align: center;
   }
