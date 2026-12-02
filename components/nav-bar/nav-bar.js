@@ -33,7 +33,7 @@ S4.navPill = function (box) {
   function geometry(it, b) {
     var r = it.getBoundingClientRect();
     var vertical = getComputedStyle(it).flexDirection === 'column';
-    var x = r.left - b.left - box.clientLeft, y = r.top - b.top - box.clientTop, w = r.width, h = r.height, ix = 0, iy = 0;
+    var x = r.left - b.left - box.clientLeft, y = r.top - b.top - box.clientTop + box.scrollTop, w = r.width, h = r.height, ix = 0, iy = 0;   /* + scrollTop: the rail's items scroll inside themselves and the pill scrolls with them (issue 131) */
     if (vertical) {
       /* the label keeps a gap of padX inside the highlight where the cell has room; a label as wide as the cell gets the
          whole cell (a highlight narrower than its label is what round 0061 fixed) */

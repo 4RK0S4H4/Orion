@@ -307,10 +307,17 @@
       },
       "window-control-icon": {
         "$value": {
-          "value": 24,
+          "value": 10,
           "unit": "px"
         },
-        "$description": "Icon size in a window control: the standard icon size, a step above the title bar's other icons, so Minimize, Maximize, Restore and Close read at a glance (decision 0074)."
+        "$description": "How big the mark in a window control is drawn: Windows 11's caption glyphs are 10 wide in their cell, so Minimize, Maximize, Restore and Close each span 10px whatever the padding inside their 24 box (desktop.css sizes each icon from it; decision 0086, was the 24 box of 0074)."
+      },
+      "window-control-stroke": {
+        "$value": {
+          "value": 1,
+          "unit": "px"
+        },
+        "$description": "Stroke of a window control's mark, kept at this width whatever the icon's size, as Windows draws its caption glyphs (decision 0086)."
       },
       "statusbar": {
         "$value": {
@@ -332,6 +339,20 @@
           "unit": "px"
         },
         "$description": "A document tab (open files, records) in a desktop window."
+      },
+      "switch": {
+        "$value": {
+          "value": 32,
+          "unit": "px"
+        },
+        "$description": "A switch's track height (M3's 52x32); its handle and travel follow it (decision 0086)."
+      },
+      "switch-width": {
+        "$value": {
+          "value": 52,
+          "unit": "px"
+        },
+        "$description": "A switch's track width (M3)."
       },
       "tree-row": {
         "$value": {
@@ -591,6 +612,19 @@
         "doc-tab": {
           "$value": {
             "value": 32,
+            "unit": "px"
+          }
+        },
+        "switch": {
+          "$value": {
+            "value": 20,
+            "unit": "px"
+          },
+          "$description": "Compact switch track height: Windows 11's toggle is 40x20 (decision 0086, the owner's Desktop Check: the 52x32 touch switch was far too big in a desktop window)."
+        },
+        "switch-width": {
+          "$value": {
+            "value": 40,
             "unit": "px"
           }
         },

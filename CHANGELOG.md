@@ -10,6 +10,15 @@ All notable changes to Orion are recorded here. The format follows [Keep a Chang
 
 Rounds 0059 to 0066 (decisions 0067 to 0085: dial values, one accent job, the lean bundle, the name Orion, window controls, the two QA passes, versions and upgrades, selecting several, a softer glow, real requests and headroom, a neutral Ink Track, tables at common widths, getting past the chrome). The release is dated after round 0066 B and the finish line in `docs/PLAN.md`; no git tag is needed (decision 0075).
 
+Fixes from the owner's Desktop Check in the Electron shell on Windows (round 0067, decision 0086, issues 130 to 133).
+
+- Changed: a window control's mark is 10px across with a 1px stroke, as Windows 11 draws its caption glyphs (issue 130). `--s4-size-window-control-icon` is now the mark's span (10, was the 24 box); the new `--s4-size-window-control-stroke` (1px) holds the stroke at any size.
+- Changed: Close hovers in Windows' red, the new `--s4-color-window-close` (#c42b1c) with `--s4-color-on-window-close` (white), the same in both modes, a step lighter on press (issue 130; `error` was a light pink in dark mode). Never red at rest.
+- Fixed: two stray red pixels could stay over Close at rest on Windows (issue 132). The control's layer keeps its fill and fades with opacity on its own compositing layer, instead of animating its color to transparent.
+- Fixed: resizing a window from its top or bottom edge carried the rail's Settings and account along the bottom and then dropped them out of sight (issue 131). A rail's items now scroll between a fixed header and footer; the sliding highlight follows them.
+- Added: `--s4-size-switch` and `--s4-size-switch-width` (52x32); compact density makes the switch 40x20, Windows 11's toggle (issue 133). The handle, its travel, hover and press follow the height.
+- Added: `explore/review-flat-glass.html`, a review lab for a flatter glass edge (one even line all round floating glass).
+
 Fixes from the owner's iPhone check (round 0067, issues 118 to 121).
 
 - Fixed: a fused option in a multi-select Ink Track lit a press layer with square corners at the seam (issue 118); the hover, focus and press layer keeps the option's own round corner. The page checker and suite now fail a button, icon button, chip or FAB whose state layer has a square corner (`silentAudit` `sharp`, `tests/fixtures/bad-press-seam.html`).

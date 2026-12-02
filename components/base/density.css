@@ -27,6 +27,8 @@
     --s4-size-avatar: var(--s4-density-compact-avatar);
     --s4-size-icon: var(--s4-density-compact-icon);
     --s4-size-doc-tab: var(--s4-density-compact-doc-tab);
+    --s4-size-switch: var(--s4-density-compact-switch);
+    --s4-size-switch-width: var(--s4-density-compact-switch-width);
     --s4-size-tree-row: var(--s4-density-compact-tree-row);
     --s4-size-tree-indent: var(--s4-density-compact-tree-indent);
     --s4-layout-margin: var(--s4-density-compact-layout-margin);
@@ -60,6 +62,8 @@
       --s4-size-avatar: var(--s4-density-compact-avatar);
       --s4-size-icon: var(--s4-density-compact-icon);
       --s4-size-doc-tab: var(--s4-density-compact-doc-tab);
+      --s4-size-switch: var(--s4-density-compact-switch);
+      --s4-size-switch-width: var(--s4-density-compact-switch-width);
       --s4-size-tree-row: var(--s4-density-compact-tree-row);
       --s4-size-tree-indent: var(--s4-density-compact-tree-indent);
       --s4-layout-margin: var(--s4-density-compact-layout-margin);

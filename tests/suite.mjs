@@ -1944,22 +1944,22 @@ if (want.includes('chromium') && !arg('preset', '') && targets.includes('templat
         (await page.evaluate(windowAudit)).forEach(add);
         const corner = await page.evaluate((d) => { const h = document.elementFromPoint(d === 'rtl' ? 0 : innerWidth - 1, 0); const c = h && h.closest('.s4-window-control'); return c ? c.dataset.windowAction : (h ? h.tagName.toLowerCase() + '.' + [...h.classList].join('.') : 'nothing'); }, dir);
         if (corner !== 'close') add(`the window's top ${dir === 'rtl' ? 'left' : 'right'} corner pixel hits ${corner}, not Close`);
-        const fill = (sel) => page.evaluate((q) => getComputedStyle(document.querySelector(q), '::before').backgroundColor, sel);
-        const probe = await page.evaluate(() => { const i = document.createElement('i'); i.style.cssText = 'position:absolute;background:var(--md-sys-color-error)'; document.body.appendChild(i); const c = getComputedStyle(i).backgroundColor; i.remove(); return c; });
+        const fill = (sel) => page.evaluate((q) => { const s = getComputedStyle(document.querySelector(q), '::before'); return parseFloat(s.opacity) > 0.5 ? s.backgroundColor : 'hidden'; }, sel);   /* the layer fades with opacity (decision 0086) */
+        const probe = await page.evaluate(() => { const i = document.createElement('i'); i.style.cssText = 'position:absolute;background:var(--s4-color-window-close)'; document.body.appendChild(i); const c = getComputedStyle(i).backgroundColor; i.remove(); return c; });
         const closeSel = '.s4-titlebar [data-window-action="close"]';
         await page.mouse.move(640, 400); await page.waitForTimeout(300);   /* the pointer starts at 0,0: in right-to-left that is over Close */
-        if (await fill(closeSel) === probe) add('Close is red at rest (decision 0072: error only on hover and press)');
+        if (await fill(closeSel) === probe) add('Close is red at rest (decisions 0072, 0086: red only on hover and press)');
         const box = await (await page.$(closeSel)).boundingBox();
         await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2); await page.waitForTimeout(400);
-        if (await fill(closeSel) !== probe) add(`Close does not turn error on hover (${await fill(closeSel)})`);
+        if (await fill(closeSel) !== probe) add(`Close does not turn Windows' red (--s4-color-window-close) on hover (${await fill(closeSel)}, decision 0086)`);
         /* decision 0077: hovered, Close's layer is as far from the window's top edge as from its end edge (within 1px), and
            its outer corner is concentric with the window's (a restored Windows 11 window is rounded at 8) */
         const inset = await page.evaluate(([q, d]) => { const c = document.querySelector(q), r = c.getBoundingClientRect(), s = getComputedStyle(c, '::before'); const n = (v) => parseFloat(v) || 0; return { top: r.top + n(s.top), end: d === 'rtl' ? r.left + n(s.left) : innerWidth - (r.right - n(s.right)), corner: n(s.borderStartEndRadius), window: n(getComputedStyle(c).getPropertyValue('--s4-window-corner')) }; }, [closeSel, dir]);
         if (Math.abs(inset.top - inset.end) > 1) add(`hovered, Close's layer is ${inset.top.toFixed(1)}px from the window's top edge and ${inset.end.toFixed(1)}px from its ${dir === 'rtl' ? 'left' : 'right'} edge: they must be equal (decision 0077)`);
         if (inset.window > 0 && Math.abs(inset.corner - (inset.window - inset.top)) > 0.5) add(`Close's outer corner is ${inset.corner}px inside a ${inset.window}px window corner ${inset.top}px away: concentric is ${inset.window - inset.top}px (decisions 0052, 0077)`);
-        const maxSel = '.s4-titlebar [data-window-action="maximize"]', glyph = () => page.evaluate((q) => { const i = document.querySelector(q + ' > .s4-icon[data-window-icon]'); return i && i.querySelector('svg') && i.getBoundingClientRect().width >= 16 ? i.getAttribute('data-icon') : 'none'; }, maxSel);
-        const drawn = await page.evaluate(() => [...document.querySelectorAll('.s4-titlebar .s4-window-control')].map((b) => { const i = b.querySelector(':scope > .s4-icon[data-window-icon]'), r = i && i.getBoundingClientRect(); return i && i.querySelector('svg') && r.width >= 16 ? i.getAttribute('data-icon') : b.dataset.windowAction + ' (no icon)'; }).join(' '));
-        if (drawn !== 'window-minimize window-maximize window-close') add(`the window controls draw ${drawn}, not the window-minimize, window-maximize and window-close icons at 16px or more (decision 0074)`);
+        const maxSel = '.s4-titlebar [data-window-action="maximize"]', glyph = () => page.evaluate((q) => { const i = document.querySelector(q + ' > .s4-icon[data-window-icon]'); return i && i.querySelector('svg') && i.getBoundingClientRect().width >= 8 ? i.getAttribute('data-icon') : 'none'; }, maxSel);
+        const drawn = await page.evaluate(() => [...document.querySelectorAll('.s4-titlebar .s4-window-control')].map((b) => { const i = b.querySelector(':scope > .s4-icon[data-window-icon]'), svg = i && i.querySelector('svg'); if (!svg) return b.dataset.windowAction + ' (no icon)'; const g = svg.getBBox(), k = svg.getBoundingClientRect().width / 24, span = Math.max(g.width, g.height) * k; return span >= 9 && span <= 11 ? i.getAttribute('data-icon') : `${i.getAttribute('data-icon')} (${span.toFixed(1)}px)`; }).join(' '));
+        if (drawn !== 'window-minimize window-maximize window-close') add(`the window controls draw ${drawn}, not the window-minimize, window-maximize and window-close marks at Windows' 10px (decisions 0074, 0086)`);
         const g1 = await glyph();
         await page.evaluate(() => window.__state({ focused: true, fullscreen: false, maximized: true, controls: 'own' })); await page.waitForTimeout(200);
         const lab = await page.evaluate((q) => document.querySelector(q).getAttribute('aria-label'), maxSel);

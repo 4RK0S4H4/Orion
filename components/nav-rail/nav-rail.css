@@ -69,6 +69,23 @@
   }
   .s4-nav-rail-header { gap: var(--s4-space-3); }
   .s4-nav-rail-footer { margin-block-start: auto; }
+  /* the items scroll between a fixed header and footer (issue 131, the owner's Desktop Check): with the whole rail scrolling, a
+     window resized from its top or bottom edge carried Settings and the account along the bottom until the items no longer fit,
+     then dropped them out of sight below, so what sat at the bottom of the screen moved and vanished as the edge moved. Now the
+     header (menu button, main action) and the footer stay put at every height and only the items scroll; the rail itself
+     still scrolls when even the header and footer do not fit. The items' block padding (negative margin) keeps the first and
+     last row's ring and hover inside the scrolling box. */
+  .s4-nav-rail-items {
+    flex: 0 1 auto;
+    min-block-size: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    padding-block: var(--s4-space-1);
+    margin-block: calc(-1 * var(--s4-space-1));
+  }
+  .s4-nav-rail-items > * { flex-shrink: 0; }   /* the box scrolls; its rows and sections never squeeze to fit it */
   /* the menu button's icon lines up with the item icons */
   .s4-nav-rail-header > [data-rail-toggle] { align-self: flex-start; margin-inline-start: calc((var(--_row) - var(--s4-size-icon-button)) / 2); }
 
