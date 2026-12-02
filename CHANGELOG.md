@@ -10,6 +10,15 @@ All notable changes to Orion are recorded here. The format follows [Keep a Chang
 
 Rounds 0059 to 0066 (decisions 0067 to 0085: dial values, one accent job, the lean bundle, the name Orion, window controls, the two QA passes, versions and upgrades, selecting several, a softer glow, real requests and headroom, a neutral Ink Track, tables at common widths, getting past the chrome). The release is dated after round 0066 B and the finish line in `docs/PLAN.md`; no git tag is needed (decision 0075).
 
+Fixes from the first WebKit and Firefox CI run (round 0067, issues 123 to 129; no public API change).
+
+- Fixed: in WebKit a closed menu could stay on the page as a small glass box when its `popover` attribute was added by script (issue 123); `.s4-menu` and `.s4-rich-tooltip` now hide themselves when closed.
+- Fixed: printing a virtual data table drew every row (a page about a million pixels tall, blank sheets from the spacers, a ResizeObserver loop in WebKit); paper keeps the rows that are drawn and hides the spacers, and a table's columns are laid out in the frame after a resize (issue 124).
+- Fixed: in Firefox one-word breadcrumbs split across two lines; crumbs set no letter spacing of their own, which Firefox sizes exactly (issue 125).
+- Fixed: a ring grows round its value and label when they need more room (text at 200%), instead of spilling into its neighbour (issue 127).
+- Fixed: the upload reference page's example ran before Orion booted in Firefox (issue 126); the blog's covers, sign-in's hero word and Proof's total fit their boxes in wider fallback faces and at large text (issue 128).
+- Changed (tests): the suite's swipe check works in WebKit, the reduced-motion pass runs in every engine (the `browsers` job now does 236 page runs per engine), `SUITE_DEBUG=1` prints a whole error, and the scroll-edge cue is read where it settles (issue 129).
+
 Fixes from the owner's Desktop Check in the Electron shell on Windows (round 0067, decision 0086, issues 130 to 133).
 
 - Changed: a window control's mark is 10px across with a 1px stroke, as Windows 11 draws its caption glyphs (issue 130). `--s4-size-window-control-icon` is now the mark's span (10, was the 24 box); the new `--s4-size-window-control-stroke` (1px) holds the stroke at any size.
