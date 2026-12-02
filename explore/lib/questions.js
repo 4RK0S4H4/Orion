@@ -338,5 +338,14 @@ window.S4_REVIEW_DEMOS = [
       { id: 'depth', label: 'Depth on short surfaces', options: [{ v: 'A', label: 'Today\u2019s Fixed Depth' }, { v: 'B', label: 'Scaled To Height' }, { v: 'C', label: 'Thinner Fixed' }, { v: 'Other', label: 'Describe in notes' }] },
       { id: 'combo', label: 'Combined pick', options: [{ v: 'A', label: 'Softer' }, { v: 'B', label: 'Calm' }, { v: 'C', label: 'Hint' }, { v: 'Other', label: 'Describe in notes' }] }
     ]
+  },
+  {
+    id: 'flat-glass', title: 'Flat Glass Edge', href: 'explore/review-flat-glass.html',
+    questions: [
+      { id: 'edge', label: 'The edge', help: 'Same glass; only the edge of floating glass changes.',
+        options: [{ v: 'A', label: 'Today' }, { v: 'B', label: 'Hairline All Round' }, { v: 'C', label: 'Firmer Line All Round' }, { v: 'D', label: 'Hairline And Today\u2019s Glow' }, { v: 'Other', label: 'Describe in notes' }] },
+      { id: 'line', label: 'Line color', options: [{ v: 'A', label: 'Docked Bar Line' }, { v: 'B', label: 'Tinted From The Accent' }, { v: 'Other', label: 'Describe in notes' }] },
+      { id: 'where', label: 'Where the line goes', options: [{ v: 'A', label: 'Floating Glass Only' }, { v: 'B', label: 'Same Line Everywhere' }, { v: 'Other', label: 'Describe in notes' }] }
+    ]
   }
 ];
