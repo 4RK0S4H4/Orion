@@ -9,7 +9,21 @@
    freezes every animation and transition it started at 25%, 50% and 75% of the longest one (the shorter ones keep their
    place in time, as the scrubber does), and fails a word split across lines, a box one glyph wide or the page scrolling
    sideways in any of those frames. Loops (infinite animations) and motion that was already running are left alone. It
-   changes the page (things open and close), so run it last. */
+   changes the page (things open and close), so run it last.
+
+   Round 0067 (the owner's rail and tree notes) adds four kinds of motion glitch, each with a known-bad page:
+     late       something appears or disappears after the motion has ended: the last frame of the motion (every animation
+                held at its end) and the page a moment later differ by a block of pixels (a folder's guide line that
+                showed only once the reveal let go of its clip, a tree dropped from a collapsed rail after the edge arrived)
+     snap       something changes at once, before the motion has moved at all: the page before and the first frame of
+                the motion differ by a block of pixels (an account name dropped the moment the rail starts to collapse)
+     shape      a filled thing with round corners is cut sideways by the edge of a box that is changing size, so its
+                round end turns square mid-motion (a rail row held at its expanded width and cut by the moving edge)
+     affordance a grip, a divider or a focus ring shows mid-motion and neither before nor after (a resize grip lit by a
+                pointer that never touched it)
+   Pixel blocks: a pixel counts when a channel moves by more than 40 of 255 (a hover, focus or press layer, 8 to 12%, does
+   not), and a block is at least 60 such pixels joined together. */
+import { inflateSync } from 'node:zlib';
 import { silentAudit } from './silent.mjs';
 
 export const MOVES = [
@@ -28,13 +42,16 @@ function find(sel) {
   return [...document.querySelectorAll(sel)].find((e) => e.getClientRects().length && e.checkVisibility() && !e.closest('[hidden], [inert], dialog:not([open]), [popover]:not(:popover-open)')) || null;
 }
 function before() { window.__s4before = new Set(document.getAnimations()); }
-async function collect() {
+async function collect(frames = 20) {
   const old = window.__s4before || new Set();
   let list = [];
-  for (let i = 0; i < 20 && !list.length; i++) {
+  for (let i = 0; i < frames && !list.length; i++) {
     list = document.getAnimations().filter((a) => !old.has(a) && a.playState !== 'finished' && a.effect && a.effect.getComputedTiming().endTime !== Infinity);
     if (!list.length) await new Promise((r) => requestAnimationFrame(() => r()));
   }
+  /* one frame first: an animation paused before it has started on the compositor keeps playing there, and the pictures
+     show a time the page does not (round 0067) */
+  if (list.length) await new Promise((r) => requestAnimationFrame(() => r()));
   list.forEach((a) => { try { a.pause(); } catch (e) { /* gone */ } });
   window.__s4mid = list;
   return { count: list.length, end: list.reduce((m, a) => Math.max(m, a.effect.getComputedTiming().endTime || 0), 0) };
@@ -47,35 +64,212 @@ function seek(t) {
 }
 function finish() { for (const a of window.__s4mid || []) { try { a.finish(); } catch (e) { try { a.play(); } catch (e2) { /* gone */ } } } window.__s4mid = []; }
 
-export async function midMotion(page, { moves = MOVES } = {}) {
+/* ---------- pixels: a small PNG reader (8-bit RGB or RGBA, as Playwright writes them) and joined blocks of change ---------- */
+function png(buf) {
+  let p = 8, w = 0, h = 0, type = 6; const idat = [];
+  while (p < buf.length) {
+    const len = buf.readUInt32BE(p), kind = buf.toString('ascii', p + 4, p + 8), data = buf.subarray(p + 8, p + 8 + len);
+    if (kind === 'IHDR') { w = data.readUInt32BE(0); h = data.readUInt32BE(4); type = data[9]; }
+    else if (kind === 'IDAT') idat.push(data);
+    else if (kind === 'IEND') break;
+    p += 12 + len;
+  }
+  const bpp = type === 2 ? 3 : 4, raw = inflateSync(Buffer.concat(idat)), stride = w * bpp, out = new Uint8Array(w * h * bpp);
+  for (let y = 0; y < h; y++) {
+    const f = raw[y * (stride + 1)], src = y * (stride + 1) + 1, row = y * stride;
+    for (let x = 0; x < stride; x++) {
+      const a = x >= bpp ? out[row + x - bpp] : 0, b = y ? out[row - stride + x] : 0, c = x >= bpp && y ? out[row - stride + x - bpp] : 0;
+      let v = raw[src + x];
+      if (f === 1) v += a; else if (f === 2) v += b; else if (f === 3) v += (a + b) >> 1;
+      else if (f === 4) { const pp = a + b - c, pa = Math.abs(pp - a), pb = Math.abs(pp - b), pc = Math.abs(pp - c); v += pa <= pb && pa <= pc ? a : pb <= pc ? b : c; }
+      out[row + x] = v & 255;
+    }
+  }
+  return { w, h, bpp, px: out };
+}
+export function blocks(bufA, bufB, { delta = 40, min = 60 } = {}) {
+  const A = png(bufA), B = png(bufB);
+  if (A.w !== B.w || A.h !== B.h) return [];
+  const { w, h } = A, on = new Uint8Array(w * h);
+  /* a pixel counts only when nothing within one pixel of it in the other picture is close: text that lands a fraction of a
+     pixel away (a box that ends at 72.0001) is the same picture */
+  const near = (P, Q, x, y) => {
+    const p = (y * w + x) * P.bpp;
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+      const xx = x + dx, yy = y + dy; if (xx < 0 || yy < 0 || xx >= w || yy >= h) continue;
+      const q = (yy * w + xx) * Q.bpp;
+      if (Math.abs(P.px[p] - Q.px[q]) <= delta && Math.abs(P.px[p + 1] - Q.px[q + 1]) <= delta && Math.abs(P.px[p + 2] - Q.px[q + 2]) <= delta) return true;
+    }
+    return false;
+  };
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const i = y * w + x, a = i * A.bpp, b = i * B.bpp;
+    if (Math.abs(A.px[a] - B.px[b]) <= delta && Math.abs(A.px[a + 1] - B.px[b + 1]) <= delta && Math.abs(A.px[a + 2] - B.px[b + 2]) <= delta) continue;
+    if (!near(A, B, x, y) || !near(B, A, x, y)) on[i] = 1;
+  }
+  const out = [], stack = [];
+  for (let i = 0; i < w * h; i++) {
+    if (on[i] !== 1) continue;
+    let n = 0, x0 = w, y0 = h, x1 = 0, y1 = 0; on[i] = 2; stack.push(i);
+    while (stack.length) {
+      const j = stack.pop(), x = j % w, y = (j - x) / w; n++;
+      if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+      /* joined across a gap of one pixel: the strokes of a word are one block */
+      for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) {
+        const xx = x + dx, yy = y + dy; if (xx < 0 || yy < 0 || xx >= w || yy >= h) continue;
+        const k = yy * w + xx; if (on[k] === 1) { on[k] = 2; stack.push(k); }
+      }
+    }
+    if (n >= min) out.push({ x: x0, y: y0, w: x1 - x0 + 1, h: y1 - y0 + 1, n });
+  }
+  return out;
+}
+
+/* in the page: loops hold still for a picture (a spinner or a skeleton wave is not a glitch) */
+function freezeLoops(on) {
+  for (const a of document.getAnimations()) {
+    if (!a.effect || a.effect.getComputedTiming().endTime !== Infinity) continue;
+    try { if (on) { a.pause(); a.currentTime = 0; } else a.play(); } catch (e) { /* gone */ }
+  }
+}
+/* in the page: what sits at the middle of a block */
+/* in the page: where everything that scrolls stands (two pictures taken at different scroll positions are not compared:
+   a scroll is not a glitch, and every pixel would differ) */
+function scrolls() {
+  const parts = [scrollX, scrollY];
+  for (const el of document.querySelectorAll('main, .s4-app-body, .s4-content, .s4-split-pane, .s4-nav-rail-items, [data-s4-scroll]')) parts.push(el.scrollTop, el.scrollLeft);
+  return parts.join(',');
+}
+/* in the page: the box of what has the focus, with room for its ring (focus moving to an opener is not a glitch) */
+function focusBox() {
+  const f = document.activeElement;
+  if (!f || f === document.body || f === document.documentElement) return null;
+  const r = f.getBoundingClientRect();
+  return { x: r.left - 6, y: r.top - 6, r: r.right + 6, b: r.bottom + 6 };
+}
+const inside = (b, f) => !!f && b.x >= f.x && b.y >= f.y && b.x + b.w <= f.r && b.y + b.h <= f.b;
+function nameAt(r) {
+  const el = document.elementFromPoint(r.x + r.w / 2, r.y + r.h / 2);
+  if (!el) return 'nothing';
+  const bits = []; for (let n = el; n && n !== document.body && bits.length < 3; n = n.parentElement) { let s = n.tagName.toLowerCase(); if (n.id) s += '#' + n.id; else if (n.classList.length) s += '.' + [...n.classList].slice(0, 2).join('.'); bits.unshift(s); }
+  const t = (el.getAttribute('aria-label') || el.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 24);
+  return bits.join(' > ') + (t ? ` ("${t}")` : '');
+}
+
+/* in the page: round, filled things cut sideways by the edge of a box (shape), and grips, dividers and focus rings that show
+   (affordance). Returns { cut: [...], shown: [...] } as keys; the caller compares them with the page at rest. */
+function shapes() {
+  const path = (e) => { const bits = []; for (let n = e; n && n !== document.body && bits.length < 3; n = n.parentElement) { let s = n.tagName.toLowerCase(); if (n.id) s += '#' + n.id; else if (n.classList.length) s += '.' + [...n.classList].slice(0, 2).join('.'); bits.unshift(s); } return bits.join(' > '); };
+  const label = (e) => (e.getAttribute('aria-label') || e.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 24);
+  const seen = (c) => !/^(transparent|rgba\(0, 0, 0, 0\))$/.test(c.backgroundColor);
+  const alpha = (e) => { let o = 1; for (let n = e; n && n.nodeType === 1; n = n.parentElement) { const cs = getComputedStyle(n); if (cs.display === 'none' || cs.visibility === 'hidden') return 0; o *= parseFloat(cs.opacity); } return o; };
+  const moving = (e, stop) => { for (let n = e; n && n !== stop; n = n.parentElement) if (n.getAnimations().some((a) => a.playState !== 'finished' && (/transform|translate/.test(a.transitionProperty || '') || (a.effect && a.effect.getKeyframes && a.effect.getKeyframes().some((k) => 'transform' in k || 'translate' in k))))) return true; return false; };
+  const cut = [], shown = [];
+  for (const el of document.querySelectorAll('body *')) {
+    if (el.closest('svg, [hidden], [inert], template')) continue;
+    const r = el.getBoundingClientRect(); if (r.width < 8 || r.height < 8) continue;
+    const cs = getComputedStyle(el), b = getComputedStyle(el, '::before');
+    const round = (c) => (parseFloat(c.borderTopRightRadius) || 0) >= 4 || (parseFloat(c.borderTopLeftRadius) || 0) >= 4;
+    const filled = (seen(cs) && round(cs)) || (b.content !== 'none' && b.position === 'absolute' && seen(b) && round(b) && parseFloat(b.opacity) > 0.05);
+    if (filled && alpha(el) > 0.05) {
+      for (let n = el.parentElement; n && n !== document.documentElement; n = n.parentElement) {
+        const ns = getComputedStyle(n); if (ns.overflowX === 'visible') continue;
+        const q = n.getBoundingClientRect(), left = q.left + n.clientLeft, right = left + n.clientWidth;
+        if ((r.right > right + 1 || r.left < left - 1) && r.right > left + 4 && r.left < right - 4 && !moving(el, n)) cut.push(`"${label(el)}" (${path(el)}) loses its round ${r.right > right + 1 ? 'end' : 'start'}: cut by the edge of ${path(n)}`);
+        break;
+      }
+    }
+  }
+  const pseudo = (el, ps) => { const c = getComputedStyle(el, ps); if (ps && c.content === 'none') return 0; if (c.display === 'none' || c.visibility === 'hidden') return 0; return parseFloat(c.opacity); };
+  for (const el of document.querySelectorAll('[role="separator"], hr, .s4-divider, [class*="-grip"]')) {
+    if (el.closest('[hidden], [inert]') || !el.getClientRects().length) continue;
+    const a = alpha(el), name = `${path(el)} ("${el.getAttribute('aria-label') || label(el)}")`;
+    for (const ps of [null, '::before', '::after']) if (a * pseudo(el, ps) > 0.05) shown.push(`${name}${ps ? ' ' + ps : ''}`);
+    /* a grip under a pointer that stayed still lights as soon as the page notices it is there */
+    if (a > 0.05 && el.matches(':hover') && /grip|resize/.test(el.className + ' ' + getComputedStyle(el).cursor)) shown.push(`${name} under the pointer`);
+  }
+  const f = document.activeElement;
+  if (f && f !== document.body && f.getClientRects().length) { const c = getComputedStyle(f); if (c.outlineStyle !== 'none' && parseFloat(c.outlineWidth) > 0 && alpha(f) > 0.05) shown.push(`the focus ring of ${path(f)} ("${label(f)}")`); }
+  return { cut, shown };
+}
+
+let shots = 0;
+async function shot(page, tag = '') {
+  await page.evaluate(freezeLoops, true);
+  /* a held animation runs on the compositor: two frames let the picture catch up with where it was put */
+  await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+  const dir = typeof process !== 'undefined' && process.env.S4_MID_SHOTS;
+  if (dir) console.log(`    shot ${shots + 1} ${tag}`);
+  const b = await page.screenshot({ caret: 'hide', ...(dir ? { path: `${dir}/mid-${String(++shots).padStart(3, '0')}.png` } : {}) });
+  await page.evaluate(freezeLoops, false);
+  return b;
+}
+
+/* one line per kind of glitch per motion: how many blocks, and the largest, named by what sits there */
+async function report(page, out, what, at, list, text) {
+  if (!list.length) return;
+  const big = list.slice().sort((a, b) => b.n - a.n)[0];
+  out.push(`mid-motion (${what}, ${at}): ${text} at ${big.x},${big.y} ${big.w}x${big.h} (${await page.evaluate(nameAt, big)})${list.length > 1 ? ` and ${list.length - 1} more place${list.length > 2 ? 's' : ''}` : ''}`);
+}
+
+export async function midMotion(page, { moves = MOVES, glitches = true } = {}) {
   const out = [];
   const startY = await page.evaluate(() => scrollY);
+  let pointer = null;
   for (const m of moves) {
     const steps = [['open'], [m.back]];
     for (const [step] of steps) {
-      let r, rest;
+      let r, rest, A, rest0, fbA = null, sigA = '';
       try {
         const h = await page.evaluateHandle(find, m.open), el = h.asElement();
         if (!el && (step === 'open' || step === 'again')) break;
         rest = new Set((await page.evaluate(silentAudit)).broken);   /* broken at rest is the rest audit's to report */
+        if (glitches) {
+          /* the click scrolls what it presses into view: do it first, so the picture before is the page the click sees */
+          if (step === 'open' || step === 'again') { await el.scrollIntoViewIfNeeded({ timeout: 3000 }); await page.waitForTimeout(100); }
+          rest0 = await page.evaluate(shapes); A = await shot(page, `${m.kind} ${step} before`); fbA = await page.evaluate(focusBox); sigA = await page.evaluate(scrolls);
+        }
         await page.evaluate(before);
-        if (step === 'open' || step === 'again') await el.click({ timeout: 3000 });
+        if (step === 'open' || step === 'again') { const bb = await el.boundingBox(); if (bb) pointer = { x: bb.x + bb.width / 2, y: bb.y + bb.height / 2 }; await el.click({ timeout: 3000 }); }
         else if (step === 'escape') await page.keyboard.press('Escape');
         else if (step === 'back') await page.evaluate(() => history.back());
         r = await page.evaluate(collect);
       } catch (e) { break; }
       if (typeof process !== "undefined" && process.env.S4_MID_DEBUG) console.log(`    ${m.kind} ${step}: ${r.count} animations, ${Math.round(r.end)}ms`);
       const what = `${m.kind} ${step === 'open' ? (m.kind === 'rail' ? 'expanding or collapsing' : 'opening') : (m.kind === 'rail' ? 'moving back' : 'closing')}`;
-      if (r.count) {
+      const mid = [];
+      let last = A, E = null, lastSig = sigA, fb0 = A ? fbA : null, Esig = '';
+      /* a motion can come in halves (Switch: the old view leaves, then the new one comes in): each half is held and
+         looked at in turn, and the next half is whatever starts within a few frames of the last one's end */
+      for (let half = 0; r.count && half < 3; half++) {
+        if (glitches) {
+          await page.evaluate(seek, 0);
+          const B = await shot(page, `${m.kind} ${step} ${half} 0%`), fb = await page.evaluate(focusBox), sig = await page.evaluate(scrolls);
+          if (sig === lastSig) await report(page, out, what, half ? 'between its halves' : '0%', blocks(last, B).filter((x) => !inside(x, fb) && !inside(x, fb0)), 'something changes at once, before the motion moves (snap)');
+        }
         for (const f of FRACTIONS) {
           const wide = await page.evaluate(seek, f * r.end);
           if (wide) out.push(`mid-motion (${what}, ${Math.round(f * 100)}%): ${wide}`);
           const q = await page.evaluate(silentAudit);
           for (const x of q.broken) if (!rest.has(x)) out.push(`mid-motion (${what}, ${Math.round(f * 100)}%): ${x}`);
+          if (glitches) { if (pointer) await page.mouse.move(pointer.x, pointer.y); mid.push([f, await page.evaluate(shapes)]); }
         }
+        if (glitches) { await page.evaluate(seek, r.end); E = last = await shot(page, `${m.kind} ${step} ${half} end`); Esig = lastSig = await page.evaluate(scrolls); fb0 = await page.evaluate(focusBox); }
+        await page.evaluate(before);
+        await page.evaluate(finish);
+        r = await page.evaluate(collect, 4);
       }
       await page.evaluate(finish);
       await page.waitForTimeout(350);
+      if (glitches && E) {
+        const rest1 = await page.evaluate(shapes), F = await shot(page, `${m.kind} ${step} after`), fb = await page.evaluate(focusBox);
+        if (Esig === await page.evaluate(scrolls)) await report(page, out, what, 'after', blocks(E, F).filter((x) => !inside(x, fb) && !inside(x, fb0)), 'something appears or disappears after the motion has ended (late)');
+        const cut0 = new Set([...rest0.cut, ...rest1.cut]), shown0 = new Set([...rest0.shown, ...rest1.shown]);
+        for (const [f, q] of mid) {
+          for (const x of q.cut) if (!cut0.has(x)) out.push(`mid-motion (${what}, ${Math.round(f * 100)}%): ${x}; shrink it with the box so it stays round (shape)`);
+          for (const x of q.shown) if (!shown0.has(x)) out.push(`mid-motion (${what}, ${Math.round(f * 100)}%): ${x} shows only while things move (affordance)`);
+        }
+      }
     }
   }
   await page.evaluate((y) => scrollTo(0, y), startY);

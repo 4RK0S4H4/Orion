@@ -46,6 +46,14 @@
       else if (s.base != null) { t.textContent = s.base; s.base = null; }
     }
   }
+  /* what changes in the chrome with a page: the title and Back, and on a phone the nav bar when the first page opens or
+     the last one closes; they fade with the views (round 0067) */
+  function along(app, edge) {
+    var b = bar(app), list = b ? [b.querySelector('.s4-app-bar-title'), backButton(app)] : [];   /* Back is made on the first page */
+    var nav = edge && app.querySelector(':scope > .s4-nav-bar');
+    if (nav) list.push(nav);
+    return list;
+  }
   function shown(app) {
     var s = st(app);
     for (var i = s.stack.length - 1; i >= 0; i--) if (s.stack[i].el) return s.stack[i].el;
@@ -101,7 +109,7 @@
     }
     var swap = function () { chrome(app); setScroll(app, 0); if (!page.hasAttribute('tabindex')) page.setAttribute('tabindex', '-1'); Promise.resolve().then(function () { page.focus({ preventScroll: true }); }); };
     if (opts.instant || from === page) { if (entry.from && entry.from !== page) entry.from.hidden = true; page.hidden = false; swap(); }
-    else S4.transition.sharedAxis(entry.from, page, 1, s.axis, swap);
+    else S4.transition.sharedAxis(entry.from, page, 1, s.axis, swap, along(app, s.stack.length === 1));
     return true;
   }
   /* something that swaps its own content (the split on a phone) borrows the chrome and the Back gesture */
@@ -124,7 +132,7 @@
     }
     var swap = function () { if (to) to.hidden = false; chrome(app); setScroll(app, entry.scroll || 0); refocus(app, entry, to); };
     if (!animate || !to) { entry.el.hidden = true; if (to) to.hidden = false; swap(); }
-    else S4.transition.sharedAxis(entry.el, to, -1, s.axis, swap);
+    else S4.transition.sharedAxis(entry.el, to, -1, s.axis, swap, along(app, s.stack.length === 0));
   }
   function popTo(app, depth, animate) {
     var s = st(app);

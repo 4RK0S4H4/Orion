@@ -40,8 +40,8 @@
      it for the length of the rail's motion, decision 0072) */
   .pl-account > span:last-child { transition: opacity var(--s4-motion-state); }
   .s4-nav-rail:not([data-expanded]) .pl-account > span:last-child { opacity: 0; }
-  .s4-nav-rail:not([data-expanded], [data-s4-moving]) .pl-account > span:last-child { display: none; }
-  @starting-style { .s4-nav-rail[data-s4-moving] .pl-account > span:last-child { opacity: 0; } }
+  /* collapsed at rest it keeps its lines (so the account row, and Settings above it, never move) and takes no width */
+  .s4-nav-rail:not([data-expanded], [data-s4-moving]) .pl-account > span:last-child { inline-size: 0; overflow: hidden; white-space: nowrap; visibility: hidden; }
   .pl-lang-pct { color: var(--md-sys-color-on-surface-variant); }
 
   /* the strings view fills the window's body: list and detail each scroll on their own */
@@ -373,8 +373,8 @@
 </div>
 
 <script src="../components/assets/icons-app.js?v=c66d69f"></script>
-<script src="../components/orion.core.min.js?v=1a74611"></script>
-<script src="../components/orion.commands.min.js?v=1261dd8"></script>
+<script src="../components/orion.core.min.js?v=a5f1de6"></script>
+<script src="../components/orion.commands.min.js?v=b1423d9"></script>
 <script src="../components/orion.desktop.min.js?v=8ac635d"></script>
 <script src="../components/orion.direct.min.js?v=b1e5886"></script>
 <script src="../components/orion.inputs.min.js?v=aab2bb9"></script>

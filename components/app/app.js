@@ -16,7 +16,7 @@
      script (location.hash = '#forms') changes it; any open page closes first. */
 (function () {
   /* shared axis lives in motion/motion.js (S4.transition.sharedAxis) */
-  function sharedAxis(from, to, dir, state, onSwap) { return S4.transition.sharedAxis(from, to, dir, state, onSwap); }
+  function sharedAxis(from, to, dir, state, onSwap, along) { return S4.transition.sharedAxis(from, to, dir, state, onSwap, along); }
 
   function views(app) { return Array.prototype.slice.call(app.querySelectorAll('.s4-view[data-view]')); }
 
@@ -43,7 +43,10 @@
       if (title && bar) bar.textContent = title;
       window.scrollTo({ top: 0, behavior: 'instant' });
       var body = app.querySelector(':scope > .s4-app-body'); if (body) body.scrollTop = 0;   /* data-window: the body scrolls, not the page */
-    });
+    }, (function () {   /* a title that changes fades with the views (round 0067) */
+      var bar = app.querySelector('.s4-top-app-bar .s4-app-bar-title');
+      return bar && to.dataset.title && to.dataset.title !== bar.textContent ? [bar] : [];
+    })());
     S4.util.emit(app, 's4-change', { view: name, previous: from ? from.dataset.view : null });
     return true;
   }

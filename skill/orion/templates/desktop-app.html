@@ -40,8 +40,8 @@
      it for the length of the rail's motion, decision 0072) */
   .pl-account > span:last-child { transition: opacity var(--s4-motion-state); }
   .s4-nav-rail:not([data-expanded]) .pl-account > span:last-child { opacity: 0; }
-  .s4-nav-rail:not([data-expanded], [data-s4-moving]) .pl-account > span:last-child { display: none; }
-  @starting-style { .s4-nav-rail[data-s4-moving] .pl-account > span:last-child { opacity: 0; } }
+  /* collapsed at rest it keeps its lines (so the account row, and Settings above it, never move) and takes no width */
+  .s4-nav-rail:not([data-expanded], [data-s4-moving]) .pl-account > span:last-child { inline-size: 0; overflow: hidden; white-space: nowrap; visibility: hidden; }
   .pl-lang-pct { color: var(--md-sys-color-on-surface-variant); }
 
   /* the strings view fills the window's body: list and detail each scroll on their own */
