@@ -6585,7 +6585,9 @@
    Links are pills with the shared state layer; the current page is plain text. Long trails wrap. */
 @layer s4.components {
   .s4-breadcrumbs ol { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s4-space-1); margin: 0; padding: 0; list-style: none; }
-  .s4-breadcrumbs li { display: inline-flex; align-items: center; gap: var(--s4-space-1); min-width: 0; font-family: var(--md-sys-typescale-label-large-font); font-size: var(--md-sys-typescale-label-large-size); line-height: var(--md-sys-typescale-label-large-line-height); font-weight: var(--md-sys-typescale-label-large-weight); color: var(--md-sys-color-on-surface); }
+  /* break-word, not base.css's anywhere: in Firefox a crumb's shrink-to-fit width came out a fraction of a pixel short of its
+     word (the negative tracking), and anywhere then split a one-word label (issue 125); a word too long for the line still breaks */
+  .s4-breadcrumbs li { overflow-wrap: break-word; display: inline-flex; align-items: center; gap: var(--s4-space-1); min-width: 0; font-family: var(--md-sys-typescale-label-large-font); font-size: var(--md-sys-typescale-label-large-size); line-height: var(--md-sys-typescale-label-large-line-height); font-weight: var(--md-sys-typescale-label-large-weight); color: var(--md-sys-color-on-surface); }
   .s4-breadcrumbs li + li::before { content: "\203A" / ""; color: var(--md-sys-color-on-surface-variant); }
   .s4-breadcrumb-link, .s4-breadcrumbs li[aria-current] { display: inline-flex; align-items: center; min-height: var(--s4-space-8); padding: 0 var(--s4-space-3); border-radius: var(--s4-shape-chip); }
   /* the current page has no pill, so its chevron sits the same 4px from the previous pill as the others and its text starts

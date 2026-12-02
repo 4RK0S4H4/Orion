@@ -4479,7 +4479,10 @@ S4.register('accordion', function (scope) {
     table.setAttribute('data-s4-cols', '');
     if (this.wrap) {
       this.wrap.addEventListener('scroll', function () { self.edges(); }, { passive: true });
-      if (window.ResizeObserver) new ResizeObserver(function () { self.layout(); }).observe(this.wrap);
+      /* laid out in the next frame, not inside the observer: a layout that changes the wrap's size from within its own
+         notification looped WebKit's ResizeObserver on paper (issue 124) */
+      var raf = 0;
+      if (window.ResizeObserver) new ResizeObserver(function () { if (!raf) raf = requestAnimationFrame(function () { raf = 0; self.layout(); }); }).observe(this.wrap);
     }
     requestAnimationFrame(function () { self.layout(); });
   }
