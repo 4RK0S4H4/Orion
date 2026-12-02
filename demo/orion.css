@@ -4135,8 +4135,29 @@
   /* issue 70: while the edge moves (data-s4-moving, set by nav-rail.js for the length of the Morph), the contents keep
      the expanded layout and the edge clips them: labels never wrap or reflow mid-motion, they fade (State) and are
      revealed or covered by the edge */
-  .s4-nav-rail[data-s4-moving] > * { min-inline-size: var(--s4-nav-rail-expanded-width, var(--s4-size-nav-rail-expanded)); }
-  .s4-nav-rail[data-s4-moving] > :is(.s4-fab, .s4-nav-item, .s4-nav-rail-title) { min-inline-size: calc(var(--s4-nav-rail-expanded-width, var(--s4-size-nav-rail-expanded)) - var(--s4-size-nav-rail) + var(--s4-size-nav-row)); }
+  /* round 0067 (the owner: rows lost their round ends, the grip's line showed, the trees vanished late): the rows themselves
+     (the main action, the items, the titles) and the sliding highlight shrink with the edge, so their pills stay round the
+     whole way; only what a row holds keeps its expanded width (clipped by the row and fading). Anything else in the rail
+     (an app's own block) keeps the expanded width and is clipped by the edge. The grip is never held: held, it
+     was as wide as the rail and lit its line under the pointer that pressed the menu button. */
+  .s4-nav-rail {
+    --_xw: var(--s4-nav-rail-expanded-width, var(--s4-size-nav-rail-expanded));
+    --_xin: calc(var(--_xw) - 2 * var(--_pad));                      /* a row's width, expanded (worked out here: a FAB or a tree names its own --_pad) */
+    --_xlabel: calc(var(--_xin) - var(--_row) - var(--s4-space-3));  /* a row's label beside its icon, expanded */
+  }
+  .s4-nav-rail[data-s4-moving] :is(.s4-nav-item > .s4-nav-label, .s4-fab > :not(.s4-icon)) {
+    flex: none;
+    inline-size: var(--_xlabel);
+    max-inline-size: none;
+  }
+  .s4-nav-rail[data-s4-moving] > :not(.s4-nav-rail-header, .s4-nav-rail-items, .s4-nav-rail-footer, .s4-nav-rail-grip, .s4-fab, .s4-nav-item, .s4-nav-rail-title) { min-inline-size: var(--_xw); }
+  .s4-nav-rail[data-s4-moving] :is(.s4-nav-rail-header, .s4-nav-rail-items, .s4-nav-rail-footer, .s4-nav-rail-group-items) > :not(.s4-fab, .s4-nav-item, .s4-nav-rail-title, .s4-nav-rail-group, .s4-nav-rail-group-items, .s4-nav-pill, .s4-tree, [data-rail-toggle]) {
+    min-inline-size: var(--_xin);
+  }
+  /* a tree's rows shrink with the edge too (their round ends stay); a label and its count keep one line and are cut by
+     the row's round end while the tree fades */
+  .s4-nav-rail[data-s4-moving] .s4-tree-row { overflow: hidden; }
+  .s4-nav-rail[data-s4-moving] .s4-tree-row > :is(.s4-tree-label, .s4-tree-trailing) { flex: none; max-inline-size: none; white-space: nowrap; }
 
   .s4-nav-rail-header,
   .s4-nav-rail-items,
@@ -4294,7 +4315,11 @@
   .s4-nav-rail:not([data-expanded]) button.s4-nav-rail-title { pointer-events: none; }
   /* a tree in the rail lines its icons up with the items' icons; collapsed it steps out (a tree is not icons) */
   .s4-nav-rail .s4-tree { --_pad: calc((var(--_row) - var(--s4-size-icon)) / 2 - var(--s4-size-icon-small) + var(--s4-space-1)); }
+  /* it fades with the labels (State) as the rail collapses and expands, and steps out once a collapse has arrived */
+  .s4-nav-rail .s4-tree { transition: opacity var(--s4-motion-state); }
+  .s4-nav-rail:not([data-expanded]) .s4-tree { opacity: 0; }
   .s4-nav-rail:not([data-expanded], [data-s4-moving]) .s4-tree { display: none; }
+  @starting-style { .s4-nav-rail[data-s4-moving] .s4-tree { opacity: 0; } }
   /* one accent fill per region (decision 0068): the rail marks where you are once. While one of its items is current,
      a tree's selection in the rail (the open file, the current language) is a setting of that place, so it is marked
      neutral: the highest container and the heavier label. A rail with no current item leaves the tree its accent fill. */

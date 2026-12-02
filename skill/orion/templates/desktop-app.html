@@ -32,11 +32,16 @@
 <style>
   /* Parley's own elements and layout: tokens only; nothing here restyles an Orion component */
   .pl-mono { font-family: var(--md-ref-typeface-mono); font-size: var(--md-sys-typescale-label-medium-size); letter-spacing: 0; }
-  .pl-account { display: flex; align-items: center; gap: var(--s4-space-3); padding: var(--s4-space-2) calc((var(--s4-size-nav-row) - var(--s4-size-avatar)) / 2); min-inline-size: 0; }
+  .pl-account { display: flex; align-items: center; gap: var(--s4-space-3); padding: var(--s4-space-2) calc((var(--s4-size-nav-row) - var(--s4-size-avatar)) / 2); }
   .pl-account > span:last-child { display: flex; flex-direction: column; min-inline-size: 0; }
   .pl-account b { font-weight: var(--md-sys-typescale-emphasized-label-large-weight); color: var(--md-sys-color-on-surface); }
   .pl-account small { color: var(--md-sys-color-on-surface-variant); font-size: var(--md-sys-typescale-label-small-size); }
-  .s4-nav-rail:not([data-expanded]) .pl-account > span:last-child { display: none; }
+  /* the account's name fades with the rail's labels (State) and steps out once a collapse has arrived (data-s4-moving holds
+     it for the length of the rail's motion, decision 0072) */
+  .pl-account > span:last-child { transition: opacity var(--s4-motion-state); }
+  .s4-nav-rail:not([data-expanded]) .pl-account > span:last-child { opacity: 0; }
+  .s4-nav-rail:not([data-expanded], [data-s4-moving]) .pl-account > span:last-child { display: none; }
+  @starting-style { .s4-nav-rail[data-s4-moving] .pl-account > span:last-child { opacity: 0; } }
   .pl-lang-pct { color: var(--md-sys-color-on-surface-variant); }
 
   /* the strings view fills the window's body: list and detail each scroll on their own */

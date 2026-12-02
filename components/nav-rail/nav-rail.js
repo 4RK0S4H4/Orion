@@ -42,13 +42,26 @@ S4.register('nav-rail', function (scope) {
       var going = rail.getAnimations ? rail.getAnimations().some(function (a) { return /^(width|inline-size)$/.test(a.transitionProperty) && a.playState !== 'finished'; }) : false;
       if (going) moving = setTimeout(check, 200); else settle();
     }
-    new MutationObserver(function () {
+    /* hold() goes on before data-expanded flips (flip() below), so no style is ever worked out with the rail in neither
+       state: a style read in between used to drop the trees (display: none) for that moment, and they came back at once
+       instead of fading (round 0067). The observer is the fallback for an app that flips data-expanded itself. */
+    function hold() {
       if (rail.hasAttribute('data-resizing')) return;
+      rail.setAttribute('data-s4-moving', '');
       var ms = Math.max.apply(null, getComputedStyle(rail).transitionDuration.split(',').map(function (d) { return (parseFloat(d) || 0) * 1000; }));
       if (!ms) { settle(); return; }
-      rail.setAttribute('data-s4-moving', '');
       clearTimeout(moving);
       moving = setTimeout(check, ms + 120);
+    }
+    function flip(on) {
+      if (on === rail.hasAttribute('data-expanded')) return;
+      hold(); flipping = true;
+      rail.toggleAttribute('data-expanded', on);
+    }
+    var flipping = false;
+    new MutationObserver(function () {
+      if (flipping) { flipping = false; return; }
+      hold();
     }).observe(rail, { attributes: true, attributeFilter: ['data-expanded'] });
     rail.addEventListener('transitionend', function (e) { if (e.target === rail && e.propertyName === 'inline-size' && moving) settle(); });
 
@@ -71,7 +84,7 @@ S4.register('nav-rail', function (scope) {
       new ResizeObserver(function () {
         if (chosen) return;
         var wide = host.clientWidth >= (parseFloat(S4.util.css('--s4-breakpoint-large')) || 1200);
-        if (wide !== rail.hasAttribute('data-expanded')) { rail.toggleAttribute('data-expanded', wide); sync(); }
+        if (wide !== rail.hasAttribute('data-expanded')) { flip(wide); sync(); }
       }).observe(host);
     }
 
@@ -79,7 +92,7 @@ S4.register('nav-rail', function (scope) {
       if (e.defaultPrevented) return;
       if (toggle && e.target.closest('[data-rail-toggle]') === toggle) {
         chosen = true;
-        rail.toggleAttribute('data-expanded');
+        flip(!rail.hasAttribute('data-expanded'));
         sync();
         S4.util.emit(rail, 's4-toggle', { expanded: rail.hasAttribute('data-expanded') });
         return;
@@ -129,7 +142,7 @@ S4.register('nav-rail', function (scope) {
     grip.setAttribute('aria-valuemin', String(MIN)); grip.setAttribute('aria-valuemax', String(MAX));
     rail.appendChild(grip);
     function now() { return Math.round(rail.getBoundingClientRect().width); }
-    function setOpen(on) { chosen = true; rail.toggleAttribute('data-expanded', on); sync(); S4.util.emit(rail, 's4-toggle', { expanded: on }); }
+    function setOpen(on) { chosen = true; flip(on); sync(); S4.util.emit(rail, 's4-toggle', { expanded: on }); }
     function size(px) {
       px = Math.round(Math.max(MIN, Math.min(MAX, px)));
       rail.style.setProperty('--s4-nav-rail-expanded-width', px + 'px');

@@ -131,7 +131,9 @@
     var running = (el._s4anims || []).some(function (a) { return a.playState === 'running'; });
     var r = el.getBoundingClientRect(), from = running || !open ? (x ? r.width : r.height) : 0;
     begin(el);
-    el.style.overflow = 'hidden';
+    /* clipped only along the axis that grows: a folder's guide line, a focus ring or a row's round end that sits a little
+       outside the box sideways shows from the first frame, not when the motion ends (round 0067) */
+    el.style.overflow = x ? 'clip visible' : 'visible clip';
     var anims = [], kids = Array.prototype.slice.call(el.children.length ? el.children : []);
     if (x) {
       var cs = getComputedStyle(el), gap = opts.gap || 0;
