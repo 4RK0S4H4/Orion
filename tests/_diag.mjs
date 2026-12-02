@@ -27,71 +27,33 @@ async function open(rel, vw, vh, extra = {}) {
 }
 const menuState = (id) => { const m = document.getElementById(id); if (!m) return 'missing'; const cs = getComputedStyle(m); return { pop: m.getAttribute('popover'), open: m.matches(':popover-open'), dataOpen: m.hasAttribute('data-open'), display: cs.display, h: m.offsetHeight, kids: m.children.length, rects: m.getClientRects().length, vis: cs.visibility, bf: cs.backdropFilter || cs.webkitBackdropFilter }; };
 
-try {
-  /* A: the glow on 16px menus */
-  for (const [rel, btn, ids] of [['templates/data-table.html', '[data-menu="ln-views"]', ['ln-views', 'ln-table-column-menu']], ['templates/data-table.html', '[data-menu="ln-table-column-menu"]', ['ln-views', 'ln-table-column-menu']], ['components/doc-tabs/doc-tabs.html', '[data-menu="dt-a-all"]', ['dt-a-all', 'dt-b-all']], ['components/table/table.html', '[data-menu="specimens-column-menu"]', ['specimens-column-menu']]]) {
-    const { ctx, p } = await open(rel, 1280, 800, { colorScheme: 'light' });
-    await p.goto(O + '/' + rel); await p.waitForTimeout(800);
-    log(`A ${rel} before`, await p.evaluate(([src, ids]) => { const f = new Function('return ' + src)(); return ids.map((id) => [id, f(id)]); }, [menuState.toString(), ids]).catch((e) => e.message));
-    const l = p.locator(btn).first();
-    log(`A ${rel} btn`, await l.evaluate((x) => ({ vis: x.getBoundingClientRect().width, hidden: x.hidden })).catch((e) => e.message));
-    try { await l.scrollIntoViewIfNeeded({ timeout: 3000 }); await l.click({ timeout: 3000 }); } catch (e) { log('A click', e.message.split('\n')[0]); }
-    await p.waitForTimeout(500);
-    log(`A ${rel} after ${btn}`, await p.evaluate(([src, ids]) => { const f = new Function('return ' + src)(); return ids.map((id) => [id, f(id)]); }, [menuState.toString(), ids]).catch((e) => e.message));
+const words = () => { const out = []; const range = document.createRange(); const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, { acceptNode: (n) => /[A-Za-z]{4}/.test(n.nodeValue) ? 1 : 2 }); for (let t; (t = w.nextNode());) { const el = t.parentElement; if (!el || !el.getClientRects().length) continue; for (const m of t.nodeValue.matchAll(/[A-Za-z]{4,14}/g)) { range.setStart(t, m.index); range.setEnd(t, m.index + m[0].length); const rs = [...range.getClientRects()].filter((r) => r.width > 0); if (new Set(rs.map((r) => Math.round(r.top / 3))).size > 1) { const chain = []; for (let n = el; n && n !== document.body && chain.length < 5; n = n.parentElement) { const c = getComputedStyle(n); chain.push(`${n.tagName}.${n.className}`.slice(0, 40) + ` w=${n.getBoundingClientRect().width.toFixed(2)} ff=${c.fontFamily.slice(0, 25)} fs=${c.fontSize} fw=${c.fontWeight} ls=${c.letterSpacing} ow=${c.overflowWrap}`); } out.push({ word: m[0], rects: rs.map((r) => [+r.left.toFixed(2), +r.top.toFixed(2), +r.width.toFixed(2)]), chain, fonts: document.fonts.status }); } } } return out; };
+for (const [rel, vw, vh, opts, css, waits] of [
+  ['templates/sign-in.html', 320, 640, {}, 'html { font-size: 200% !important; }', [500, 450]],
+  ['templates/sign-in.html', 320, 640, {}, 'html { font-size: 200% !important; }', [2000, 1500]],
+  ['templates/blog.html', 390, 844, { colorScheme: 'dark', hasTouch: BROWSER !== 'firefox' }, '', [1000, 0]],
+  ['templates/blog.html', 390, 844, { colorScheme: 'dark', hasTouch: BROWSER !== 'firefox' }, '', [3000, 0]],
+  ['components/breadcrumbs/breadcrumbs.html', 1280, 800, { colorScheme: 'light' }, '', [800, 0]],
+  ['components/breadcrumbs/breadcrumbs.html', 1280, 800, { colorScheme: 'light' }, '.s4-breadcrumbs li { letter-spacing: 0 !important; }', [800, 300]],
+  ['components/breadcrumbs/breadcrumbs.html', 1280, 800, { colorScheme: 'light' }, '.s4-breadcrumbs li { letter-spacing: 0.2px !important; }', [800, 300]],
+  ['components/breadcrumbs/breadcrumbs.html', 1280, 800, { colorScheme: 'light' }, '.s4-breadcrumbs li { overflow-wrap: normal !important; }', [800, 300]],
+]) {
+  try {
+    const { ctx, p } = await open(rel, vw, vh, opts);
+    await p.goto(O + '/' + rel, { waitUntil: 'load' }); await p.waitForTimeout(waits[0]);
+    if (css) { await p.addStyleTag({ content: css }); await p.evaluate(() => window.dispatchEvent(new Event('resize'))); await p.waitForTimeout(waits[1]); }
+    log(`G ${rel} ${waits}`, await p.evaluate(words));
     await ctx.close();
-  }
-} catch (e) { log('A failed', e.stack); }
+  } catch (e) { log('G failed', e.stack); }
+}
 
 try {
-  /* B: breadcrumbs words */
-  for (const rel of ['components/breadcrumbs/breadcrumbs.html', 'templates/docs.html']) {
-    const { ctx, p } = await open(rel, 1280, 800);
-    await p.goto(O + '/' + rel); await p.waitForTimeout(800);
-    log(`B ${rel}`, await p.evaluate(() => [...document.querySelectorAll('.s4-breadcrumbs li')].slice(0, 6).map((li) => { const a = li.querySelector('a') || li; const t = [...a.childNodes].find((n) => n.nodeType === 3 && n.nodeValue.trim()); if (!t) return a.outerHTML.slice(0, 80); const r = document.createRange(); r.selectNodeContents(t); const cs = getComputedStyle(a); return { text: t.nodeValue, rects: [...r.getClientRects()].map((x) => [+x.left.toFixed(1), +x.top.toFixed(1), +x.width.toFixed(1), +x.height.toFixed(1)]), box: a.getBoundingClientRect().toJSON(), disp: cs.display, lh: cs.lineHeight, mh: cs.minHeight, ai: cs.alignItems }; })));
-    await ctx.close();
-  }
-} catch (e) { log('B failed', e.stack); }
-
-try {
-  /* C, D: fallback faces */
-  const fam = (sel) => (s) => { const e = document.querySelector(s); if (!e) return 'missing'; const r = document.createRange(); r.selectNodeContents(e); const out = { stack: getComputedStyle(e).fontFamily, box: e.getBoundingClientRect().width, parentBox: e.parentElement.clientWidth, text: r.getBoundingClientRect().width, size: getComputedStyle(e).fontSize }; for (const f of ['DejaVu Serif', 'DejaVu Sans', 'Liberation Serif', 'Liberation Sans', 'serif', 'sans-serif', 'Inter']) { e.style.fontFamily = f; out[f] = +r.getBoundingClientRect().width.toFixed(1); } e.style.fontFamily = ''; return out; };
-  for (const [rel, vw, sel, css] of [['templates/blog.html', 390, '.tw-back li:nth-child(2) .tw-back-theme > span:first-child', ''], ['templates/sign-in.html', 320, '#oh-name', 'html { font-size: 200% !important; }'], ['templates/tool.html', 320, '#total', ''], ['components/ring/ring.html', 1280, '.s4-ring[data-size="l"] .s4-ring-value', '']]) {
-    const { ctx, p } = await open(rel, vw, 800);
-    await p.goto(O + '/' + rel); await p.waitForTimeout(800);
-    if (css) { await p.addStyleTag({ content: css }); await p.waitForTimeout(300); }
-    log(`C ${rel}`, await p.evaluate(fam(), sel).catch((e) => e.message));
-    await ctx.close();
-  }
-} catch (e) { log('C failed', e.stack); }
-
-try {
-  /* E: ResizeObserver loop in print */
   const { ctx, p } = await open('templates/data-table.html', 794, 1123, { colorScheme: 'dark', hasTouch: BROWSER !== 'firefox' });
   await p.emulateMedia({ media: 'print' });
   await p.goto(O + '/templates/data-table.html'); await p.waitForTimeout(1500);
   log('E errors', await p.evaluate(() => window.__err));
-  log('E ro', await p.evaluate(() => window.__roLog.slice(-25)));
+  log('E size', await p.evaluate(() => document.documentElement.scrollHeight));
   await ctx.close();
 } catch (e) { log('E failed', e.stack); }
-
-try {
-  /* F: upload in Firefox */
-  const { ctx, p } = await open('components/upload/upload.html', 1280, 800, { colorScheme: 'light' });
-  await p.goto(O + '/components/upload/upload.html'); await p.waitForTimeout(800);
-  const f = p.locator('.s4-upload:not([data-variant]):not([data-disabled])').first();
-  log('F which', await f.evaluate((x) => x.id));
-  const zone = f.locator('.s4-upload-zone');
-  const [ch] = await Promise.all([p.waitForEvent('filechooser', { timeout: 10000 }), zone.click({ timeout: 10000 })]);
-  await ch.setFiles({ name: 'suite-receipt.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4 suite') });
-  await p.waitForTimeout(400);
-  const st = await f.evaluate((x) => { const l = S4.upload.files(x); return l[l.length - 1].id; });
-  await f.evaluate((x, id) => S4.upload.fail(x, id, 'nope'), st);
-  const row = f.locator(`.s4-upload-item[data-id="${st}"]`);
-  log('F row', await row.evaluate((r) => ({ html: r.outerHTML.slice(0, 400), anims: document.getAnimations().length })));
-  try { await row.locator('.s4-upload-retry').click({ timeout: 5000 }); log('F retry', 'ok'); } catch (e) { log('F retry', e.message.slice(0, 1500)); }
-  await p.waitForTimeout(300);
-  try { await row.locator('.s4-upload-remove').click({ timeout: 5000 }); log('F remove', 'ok'); } catch (e) { log('F remove', e.message.slice(0, 1500)); }
-  await ctx.close();
-} catch (e) { log('F failed', e.stack); }
 
 await b.close(); server.close();

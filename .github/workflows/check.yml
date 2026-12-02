@@ -60,11 +60,11 @@ jobs:
       - name: DIAG (temporary)
         run: node tests/_diag.mjs --browser=${{ matrix.browser }}
         continue-on-error: true
-      - name: DIAG suite (temporary)
-        run: SUITE_DEBUG=1 node tests/suite.mjs --browser=${{ matrix.browser }} --no-dials --only=upload
+      - name: Production suite (${{ matrix.browser }})
+        run: SUITE_DEBUG=1 node tests/suite.mjs --browser=${{ matrix.browser }} --no-dials --shots
         continue-on-error: true
-      - name: DIAG suite 2 (temporary)
-        run: SUITE_DEBUG=1 node tests/suite.mjs --browser=${{ matrix.browser }} --no-dials --only=dialog
+      - name: Reach passes (${{ matrix.browser }})
+        run: node tests/reach.mjs --browser=${{ matrix.browser }}
         continue-on-error: true
       - uses: actions/upload-artifact@v4
         if: always()
