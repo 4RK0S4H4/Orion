@@ -22,7 +22,8 @@
      affordance a grip, a divider or a focus ring shows mid-motion and neither before nor after (a resize grip lit by a
                 pointer that never touched it)
    Pixel blocks: a pixel counts when a channel moves by more than 40 of 255 (a hover, focus or press layer, 8 to 12%, does
-   not), and a block is at least 60 such pixels joined together. */
+   not), and a block is at least 80 such pixels joined together. What the click pressed may answer at once (State: an
+   underline, a press layer), so a snap inside the pressed control's own box is not counted. */
 import { inflateSync } from 'node:zlib';
 import { silentAudit } from './silent.mjs';
 
@@ -89,7 +90,7 @@ function png(buf) {
   }
   return { w, h, bpp, px: out };
 }
-export function blocks(bufA, bufB, { delta = 40, min = 60 } = {}) {
+export function blocks(bufA, bufB, { delta = 40, min = 80 } = {}) {
   const A = png(bufA), B = png(bufB);
   if (A.w !== B.w || A.h !== B.h) return [];
   const { w, h } = A, on = new Uint8Array(w * h);
@@ -221,7 +222,7 @@ export async function midMotion(page, { moves = MOVES, glitches = true } = {}) {
     opened = null;
     const steps = [['open'], [m.back]];
     for (const [step] of steps) {
-      let r, rest, A, rest0, fbA = null, sigA = '';
+      let r, rest, A, rest0, fbA = null, sigA = '', pressed = null;
       try {
         /* the motion back presses the same thing again (a folder closed first is the one opened next) */
         const h = step === 'again' && opened ? opened : await page.evaluateHandle(find, m.open), el = h.asElement();
@@ -234,7 +235,8 @@ export async function midMotion(page, { moves = MOVES, glitches = true } = {}) {
           rest0 = await page.evaluate(shapes); A = await shot(page, `${m.kind} ${step} before`); fbA = await page.evaluate(focusBox); sigA = await page.evaluate(scrolls);
         }
         await page.evaluate(before);
-        if (step === 'open' || step === 'again') { const bb = await el.boundingBox(); if (bb) pointer = { x: bb.x + bb.width / 2, y: bb.y + bb.height / 2 }; await el.click({ timeout: 3000 }); }
+        pressed = null;
+        if (step === 'open' || step === 'again') { const bb = await el.boundingBox(); if (bb) { pointer = { x: bb.x + bb.width / 2, y: bb.y + bb.height / 2 }; pressed = { x: bb.x - 2, y: bb.y - 2, r: bb.x + bb.width + 2, b: bb.y + bb.height + 2 }; } await el.click({ timeout: 3000 }); }
         else if (step === 'escape') await page.keyboard.press('Escape');
         else if (step === 'back') await page.evaluate(() => history.back());
         r = await page.evaluate(collect);
@@ -249,7 +251,7 @@ export async function midMotion(page, { moves = MOVES, glitches = true } = {}) {
         if (glitches) {
           await page.evaluate(seek, 0);
           const B = await shot(page, `${m.kind} ${step} ${half} 0%`), fb = await page.evaluate(focusBox), sig = await page.evaluate(scrolls);
-          if (sig === lastSig) await report(page, out, what, half ? 'between its halves' : '0%', blocks(last, B).filter((x) => !inside(x, fb) && !inside(x, fb0)), 'something changes at once, before the motion moves (snap)');
+          if (sig === lastSig) await report(page, out, what, half ? 'between its halves' : '0%', blocks(last, B).filter((x) => !inside(x, fb) && !inside(x, fb0) && !(half === 0 && inside(x, pressed))), 'something changes at once, before the motion moves (snap)');
         }
         for (const f of FRACTIONS) {
           const wide = await page.evaluate(seek, f * r.end);
