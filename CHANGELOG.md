@@ -16,7 +16,7 @@ Fixes from the first WebKit and Firefox CI run (round 0067, issues 123 to 129; n
 - Fixed: printing a virtual data table drew every row (a page about a million pixels tall, blank sheets from the spacers, a ResizeObserver loop in WebKit); paper keeps the rows that are drawn and hides the spacers, and a table's columns are laid out in the frame after a resize (issue 124).
 - Fixed: in Firefox one-word breadcrumbs split across two lines; crumbs set no letter spacing of their own, which Firefox sizes exactly (issue 125).
 - Fixed: a ring grows round its value and label when they need more room (text at 200%), instead of spilling into its neighbour (issue 127).
-- Fixed: the upload reference page's example ran before Orion booted in Firefox (issue 126); the blog's covers, sign-in's hero word and Proof's total fit their boxes in wider fallback faces and at large text (issue 128).
+- Fixed: the upload reference page's example ran before Orion booted in Firefox, and its pretend server kept reporting progress after a file failed (issue 126); the blog's covers, sign-in's hero word and Proof's total fit their boxes in wider fallback faces and at large text (issue 128).
 - Changed (tests): the suite's swipe check works in WebKit, the reduced-motion pass runs in every engine (the `browsers` job now does 236 page runs per engine), `SUITE_DEBUG=1` prints a whole error, and the scroll-edge cue is read where it settles (issue 129).
 
 Fixes from the owner's Desktop Check in the Electron shell on Windows (round 0067, decision 0086, issues 130 to 133).

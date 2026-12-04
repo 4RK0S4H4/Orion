@@ -95,6 +95,9 @@
     var p = 0;
     S4.upload.progress(field, id, 0);
     var t = setInterval(function () {
+      /* a request that failed or was removed stops reporting (the suite fails a file by hand while this runs) */
+      var e = S4.upload.files(field).filter(function (x) { return x.id === id; })[0];
+      if (!e || e.state !== 'uploading') { clearInterval(t); return; }
       p += 0.08 + Math.random() * 0.12;
       if (/fail/i.test(file.name) && p > 0.5 && !file._retried) { clearInterval(t); S4.upload.fail(field, id, 'Couldn’t upload. The connection dropped.'); return; }
       if (stopAt && p >= stopAt) { clearInterval(t); S4.upload.progress(field, id, stopAt); return; }
