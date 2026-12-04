@@ -66,7 +66,9 @@
     font-size: var(--md-sys-typescale-body-large-size);
     line-height: var(--md-sys-typescale-body-large-line-height);
   }
-  .s4-accordion-body { box-sizing: border-box; }
+  /* the body holds its children's margins (flow-root): Reveal grows it from nothing, and a paragraph's margins that passed
+     through a box of no height pushed what is below at the first frame of an open and dropped at the end of a close (round 0067) */
+  .s4-accordion-body { box-sizing: border-box; display: flow-root; }
   /* without the script, the body still fades in */
   .s4-accordion:not([data-s4accordion]) .s4-accordion-item[open] > .s4-accordion-body { animation: s4-accordion-in var(--s4-motion-reveal-content); }
   @keyframes s4-accordion-in { from { opacity: 0; } }

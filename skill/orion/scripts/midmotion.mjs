@@ -54,7 +54,11 @@ async function collect(frames = 20) {
   }
   /* one frame first: an animation paused before it has started on the compositor keeps playing there, and the pictures
      show a time the page does not (round 0067) */
-  if (list.length) await new Promise((r) => requestAnimationFrame(() => r()));
+  if (list.length) {
+    await new Promise((r) => requestAnimationFrame(() => r()));
+    /* and what started in that frame belongs to the same motion (a panel's pop a frame after its scrim): held too */
+    list = document.getAnimations().filter((a) => !old.has(a) && a.playState !== 'finished' && a.effect && a.effect.getComputedTiming().endTime !== Infinity);
+  }
   list.forEach((a) => { try { a.pause(); } catch (e) { /* gone */ } });
   window.__s4mid = list;
   return { count: list.length, end: list.reduce((m, a) => Math.max(m, a.effect.getComputedTiming().endTime || 0), 0) };
