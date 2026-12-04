@@ -1611,9 +1611,19 @@ async function runPage(browser, bname, rel, mode, reduced) {
   try {
     await page.goto(ORIGIN + '/' + rel, { waitUntil: 'load', timeout: 30000 });
     await page.waitForTimeout(450);
-    /* the scroll-edge cue is measured where it settles: two frames for its observers, then its State fade to the end (on a
-       loaded CI runner the 450ms above could end mid-fade, read as no cue) */
-    await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => Promise.all([...document.querySelectorAll('.s4-table-cue > span')].flatMap((c) => c.getAnimations().map((a) => a.finished.catch(() => {})))).then(done))))).catch(() => {});
+    /* the scroll-edge cue is measured where it settles: its observers lay the table out in one frame and set the cue in a
+       later one, so wait until every wrap's cue state has held for three frames (at most about 60), then let its State fade
+       end (on a loaded CI runner the 450ms above could end before the cue was set, or mid-fade, read as no cue) */
+    await page.evaluate(() => new Promise((done) => {
+      const state = () => [...document.querySelectorAll('.s4-table-wrap')].map((w) => [w.scrollWidth, w.clientWidth, w.hasAttribute('data-scrolled-start'), w.hasAttribute('data-scrolled-end')].join()).join('|');
+      let last = state(), same = 0, frames = 0;
+      const tick = () => {
+        const now = state(); same = now === last ? same + 1 : 0; last = now;
+        if (same < 3 && ++frames < 60) return requestAnimationFrame(tick);
+        Promise.all([...document.querySelectorAll('.s4-table-cue > span')].flatMap((c) => c.getAnimations().map((a) => a.finished.catch(() => {})))).then(done);
+      };
+      requestAnimationFrame(tick);
+    })).catch(() => {});
     if (!reduced) {
       (await page.evaluate(audit, { phone: mode.phone })).forEach(add);
       /* silent failures (decision 0065): unknown s4- classes, words split across lines, parts outside their component */
