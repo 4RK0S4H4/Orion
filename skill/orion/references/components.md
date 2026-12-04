@@ -501,7 +501,7 @@ screen where the title deserves weight (Budget, Reports). They collapse into the
 
 **Behaviour:** sticky at the top of its scroll container (the window, or the nearest scrolling ancestor). At rest the
 bar is `surface`; once content scrolls under it, `data-scrolled` switches it to `surface-container` (and glass.css turns
-that into glass: docked glass, tint and blur with one hairline along its bottom edge and no rim or glow, decision 0064). Medium and large stick with a negative `top`, so only the 64dp row stays; the JS slides that row down
+that into glass: docked glass, tint and blur with the glass line along its bottom edge, decisions 0064 and 0088). Medium and large stick with a negative `top`, so only the 64dp row stays; the JS slides that row down
 as the headline scrolls away, clips and fades the headline, and fades a small copy of the title (`aria-hidden`) into the
 row. Changing `.s4-app-bar-title` text updates the copy.
 
@@ -555,8 +555,8 @@ Expressive horizontal items from 600 wide.
 **Layout:** 80dp on surface-container. Under 600 the icon sits over the label; from 600 (the bar is its own container)
 the icon and label sit side by side inside a 40dp pill. Inside `.s4-app` the bar is sticky at the bottom, pads for the
 home indicator and hides from 840, where the [nav rail](#nav-rail) takes over. glass.css makes it docked glass
-(decision 0064): the tint and the blur with one device-pixel hairline along its top edge, and no rim or glow, like the
-iPhone tab bar.
+(decisions 0064, 0088): the tint and the blur with one device-pixel line along its top edge, like the iPhone tab bar. It is
+the reference: floating glass draws the same line, the same token and width, all the way round.
 
 **Behaviour (`nav-bar.js`):** clicking an item moves `aria-current` to it and fires `s4-change { item, index, value }`
 on the bar (`value` = `data-view`, else `href`). `preventDefault()` in a click handler vetoes it. The new pill expands
@@ -761,7 +761,7 @@ Actions for the current page or selection. M3 Expressive floating and docked too
 |---|---|---|
 | `data-color` | `vibrant` (primary-container) | standard (surface-container) |
 | `data-orientation` | `vertical` | horizontal |
-| `data-type` | `docked`: full width, 64dp, square corners, no shadow, home-indicator padding; docked glass (one hairline on its top edge, no rim or glow, decision 0064) | floating: 64dp pill, glass with the full edge |
+| `data-type` | `docked`: full width, 64dp, square corners, no shadow, home-indicator padding; docked glass (the glass line on its top edge, decisions 0064, 0088) | floating: 64dp pill, glass with the line all the way round (0088) |
 | `.s4-toolbar-divider` | a separator between groups | — |
 | `.s4-toolbar-dock` | toolbar + FAB in a row; `data-position="bottom"` floats the pair centered above the bottom (and above the nav bar in an app shell) | — |
 

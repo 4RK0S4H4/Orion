@@ -19,7 +19,7 @@ window.S4_DEVICE_CHECKS = [
         look: 'The highlight moves to the tab you tapped and holds both its icon and label, the screen changes, and nothing jumps.' },
       { id: 'tooltip', title: 'A Tooltip and a Snackbar', open: { href: 'demo/index.html#controls', label: 'Open Controls' },
         todo: 'In Controls, press and hold an icon button until its tip shows. Then open a note on Home and tap Archive, which offers Undo at the bottom.',
-        look: 'Both are glass and easy to read, with a soft light inside the edge, not a bright band.' },
+        look: 'Both are glass and easy to read, and end in one thin even line all round: no light inside the edge, no bright band.' },
       { id: 'dialog', title: 'A Dialog as a Bottom Card', open: { href: 'demo/index.html#settings', label: 'Open Settings' },
         todo: 'In Settings, tap Delete All Notes.',
         look: 'A card rises at the bottom, inset from the edges, its bottom corners follow the phone’s corners, and its buttons fill its width.' },
@@ -40,13 +40,16 @@ window.S4_DEVICE_CHECKS = [
         look: 'Each record reads as one row with its values, and selecting one says it is selected.' },
       { id: 'site', title: 'A Website on the Phone', open: { href: 'templates/landing.html', label: 'Open Sprig' },
         todo: 'Scroll to the bottom and back up, then tap the menu button in the header.',
-        look: 'The header turns to glass as you scroll, the menu opens a floating glass panel, pictures are framed drawings, and nothing scrolls sideways.' }
+        look: 'The header turns to glass as you scroll, the menu opens a floating glass panel, pictures are framed drawings, and nothing scrolls sideways.' },
+      { id: 'flat-glass', title: 'Flat Glass', open: { href: 'demo/index.html#home', label: 'Open Home' },
+        todo: 'Open the menu (the three dots in the top bar), then archive a note so a snackbar shows, and look at the New Note button and the tab bar.',
+        look: 'Each ends in the same thin, even line all the way round (the tab bar only along its top), with no bright rim, glow or shaded band, and the line is as thin on the round ends as on the sides.' }
     ]
   },
   {
     id: 'device-desktop', title: 'Desktop Check', href: 'explore/device-desktop.html',
     intro: 'Use your own app built on Orion in its desktop window (Electron or Tauri), or Parley through the Electron example. The window should have no Windows title bar of its own: Orion draws the title bar and its three buttons. About 8 minutes.',
-    setup: { text: 'To run Parley in a window: in the repository, open examples/electron, run npm install, then npm start. Steps 5 and 6 also work in a desktop browser.', href: 'https://github.com/4RK0S4H4/Orion/tree/main/examples/electron', label: 'The Electron Example' },
+    setup: { text: 'To run Parley in a window: in the repository, open examples/electron, run npm install, then npm start. Steps 5 to 7 also work in a desktop browser.', href: 'https://github.com/4RK0S4H4/Orion/tree/main/examples/electron', label: 'The Electron Example' },
     steps: [
       { id: 'controls', title: 'The Window Buttons',
         todo: 'Look at Minimize, Maximize and Close in the top right corner, then hover each one.',
@@ -65,7 +68,10 @@ window.S4_DEVICE_CHECKS = [
         look: 'Each place is read with its name and “selected” for the current one, Enter opens it, and the next F6 says you are in the main area.' },
       { id: 'skip', title: 'The Skip Link', open: { href: 'templates/desktop-app.html', label: 'Open Parley in the Browser' },
         todo: 'Reload the app and press Tab once, then press Enter.',
-        look: 'A dark “Skip to Content” pill appears in the top left, and after Enter the next Tab lands on something in the main area, not on the rail.' }
+        look: 'A dark “Skip to Content” pill appears in the top left, and after Enter the next Tab lands on something in the main area, not on the rail.' },
+      { id: 'flat-glass-desktop', title: 'Flat Glass at Desktop Size', open: { href: 'demo/index.html#home', label: 'Open the Showcase in the Browser' },
+        todo: 'In light mode, 1280 wide or more: open a menu, hover an icon until its tooltip shows, and archive a note so a snackbar shows.',
+        look: 'Each ends in one thin even line all the way round, the same gray as the line under the top bar once you scroll; no rim, glow or shade, also on a 1080p monitor at 100% scale.' }
     ]
   }
 ];

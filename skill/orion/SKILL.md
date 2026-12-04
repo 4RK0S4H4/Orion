@@ -315,8 +315,9 @@ app's own stylesheet (decision 0053). A custom corner is `--s4-shape-control` on
 **Glass** (read `references/glass.md` before adding any)
 - Only floating chrome and overlays get glass, and the components already have it. Content is never glass.
 - Text on glass is `on-surface`; at most two glass layers overlap; `data-glass="off"` keeps one element solid.
-- Docked bars (nav bar, scrolled top bar, site header, docked toolbar) are glass with one hairline and no edge glow
-  (0064); never add a rim, glow, border or shadow to them. Floating glass keeps the full edge.
+- Every glass surface ends in one neutral device-pixel line, `--s4-glass-edge-line` (0088, flat glass): floating glass all
+  the way round, docked bars (nav bar, scrolled top bar, site header, docked toolbar) only on the content-facing edge.
+  Never add a rim, glow, shade, border or shadow to glass, and never color its line.
 - A custom floating panel can opt in with `class="s4-glass"`; a card can't.
 
 **Type and writing**

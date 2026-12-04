@@ -28,8 +28,8 @@ Hold the phone upright. The pages are made for a 390-wide screen, which is most 
 3. **The navigation bar.** Tap each tab at the bottom. Look: the highlight moves to the tab you tapped and holds both the
    icon and its label; the screen changes; nothing jumps.
 4. **A tooltip and a snackbar.** In Controls, press and hold an icon button until its tip appears, then do something that
-   shows a message at the bottom (for example archive a note, which offers Undo). Look: both are glass, readable, with a
-   soft light inside the edge (not a bright band).
+   shows a message at the bottom (for example archive a note, which offers Undo). Look: both are glass, readable, and end
+   in one thin even line all round (no light inside the edge, no bright band).
 5. **A dialog as a bottom card.** In Settings, tap Delete All Notes. Look: a card rises at the bottom of the screen, inset
    from the edges, with rounded bottom corners that follow the phone's corners, and its buttons fill its width.
 6. **Close it three ways.** Open it again and tap outside it; then again and swipe it down; then again and tap Cancel.
@@ -47,29 +47,37 @@ Hold the phone upright. The pages are made for a 390-wide screen, which is most 
 11. **A website on the phone.** Open Sprig (hub, Templates, Landing). Scroll to the bottom and back. Look: the header turns
     to glass as you scroll, the menu button opens a floating glass panel, pictures are framed drawings (no gray boxes), and
     nothing scrolls sideways.
+12. **Flat glass.** On Home, open the menu (the three dots in the top bar), then archive a note so a snackbar shows, and look
+    at the New Note button and the tab bar. Look: each one ends in the same thin, even line all the way round (the tab bar only
+    along its top), light gray in dark mode and dark gray in light mode; no bright rim, no glow, no shaded band, and the
+    line is just as thin on the round ends as on the straight sides.
 
 ## Part 2: your Windows desktop app (about 8 minutes)
 
 Use your own app built on Orion, in its desktop window (Electron or Tauri), or Parley through the Electron example in
 `examples/`. The window should have no Windows title bar of its own: Orion draws the title bar and the three buttons.
 
-12. **The window buttons.** Look at Minimize, Maximize and Close in the top right corner: thin line icons, evenly spaced,
+13. **The window buttons.** Look at Minimize, Maximize and Close in the top right corner: thin line icons, evenly spaced,
     the full height of the title bar, touching the window's top and right edges. Hover each: a soft gray layer, and red only
     under Close.
-13. **The corner.** Move the mouse into the very top right corner pixel of the window (push it against the corner of the
+14. **The corner.** Move the mouse into the very top right corner pixel of the window (push it against the corner of the
     screen when the window is maximized) and click. Look: the window closes (Close is hit even at the outermost pixel).
-14. **Double-click to maximize.** Open the app again. Double-click an empty part of the title bar: the window fills the
+15. **Double-click to maximize.** Open the app again. Double-click an empty part of the title bar: the window fills the
     screen and the middle button changes to Restore. Double-click again: it comes back to its size.
-15. **Resize from the top edge.** With the window not maximized, move the mouse to the top edge above the title text until
+16. **Resize from the top edge.** With the window not maximized, move the mouse to the top edge above the title text until
     the pointer becomes a two-way arrow, then drag up and down. Look: the window resizes; it does not start moving or
     selecting text.
-16. **Narrator on the rail.** Turn Narrator on (Ctrl+Windows+Enter). Press F6 until you reach the side rail, then use the
+17. **Narrator on the rail.** Turn Narrator on (Ctrl+Windows+Enter). Press F6 until you reach the side rail, then use the
     arrow keys or Tab. Listen: each place is read with its name and "selected" for the current one; Enter opens it. Press
     F6 again: Narrator says you are in the main area. Turn Narrator off with Ctrl+Windows+Enter.
-17. **Skip link.** Reload the app and press Tab once. Look: a dark "Skip to Content" pill appears in the top left. Press
+18. **Skip link.** Reload the app and press Tab once. Look: a dark "Skip to Content" pill appears in the top left. Press
     Enter: the focus moves into the main area (the next Tab lands on something there, not on the rail).
+19. **Flat glass at desktop size.** In the app (or the Showcase in a desktop browser, 1280 wide or more, light mode), open a
+    menu, hover an icon until its tooltip shows, and make a snackbar (archive a note). Look: each ends in one thin even line
+    all the way round, the same gray as the line under the top bar once you scroll; no rim, glow or shade, also on a 1080p
+    monitor at 100% scale.
 
 ## Part 3: done
 
-18. Send the screenshots and lines in chat. Anything you found becomes an issue in round 0067; anything you could not try
+20. Send the screenshots and lines in chat. Anything you found becomes an issue in round 0067; anything you could not try
     (no Windows machine at hand, for example) just say so and we will note it as not checked.

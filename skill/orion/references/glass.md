@@ -28,11 +28,9 @@ above content. Content itself is always solid.
 ```css
 background-color: color-mix(in srgb, var(--s4-glass-tint-float) 75%, transparent);   /* surface-container */
 backdrop-filter: blur(8px) saturate(1.5);                                            /* no backdrop dimming needed at 75% */
-box-shadow: inset 0 var(--_hair) 0 var(--_edge-hi),                         /* floating glass: a thin rim along the top */
-            inset 0 calc(-1 * var(--_hair)) 0 var(--_edge-hi);              /* and the bottom, lit equally; none on the sides */
-            /* plus the soft glow (or the edge shade on a light surface) just inside it, 15% of the
-               surface's height deep (3 to 12px); no shadow.
-               Docked glass draws only one hairline, var(--s4-glass-edge-line), on the edge that faces the content */
+box-shadow: inset 0 0 0 var(--_hair) var(--s4-glass-edge-line);   /* floating glass: one device-pixel line all round */
+/* docked glass draws the same line only on the edge that faces the content, e.g. the nav bar:
+   box-shadow: inset 0 var(--_hair) 0 0 var(--s4-glass-edge-line);   no rim, no glow, no shade, no shadow */
 ```
 
 Components don't write this: `glass.css` applies it to the listed components in its own cascade layer. To make something
@@ -42,7 +40,7 @@ else glass (a custom floating panel), add `class="s4-glass"`. To keep one elemen
 
 | Situation | Glass becomes |
 |---|---|
-| `prefers-contrast: more` or contrast level high | Solid (`surface-container`), no blur, no edge light |
+| `prefers-contrast: more` or contrast level high | Solid (`surface-container`), no blur, no edge line |
 | `prefers-reduced-transparency: reduce` or `data-glass="off"` on `<html>` | Solid |
 | Browser without `backdrop-filter` | Solid |
 | Contrast level medium | 80% tint |
@@ -50,22 +48,29 @@ else glass (a custom floating panel), add `class="s4-glass"`. To keep one elemen
 | `prefers-reduced-motion` | Unchanged (glass doesn't move); transitions into it follow the motion rules |
 
 ## Edge and depth
-Glass has **no shadow**: the transparency itself says what is in front. **Floating** glass (menus, FABs, the floating toolbar, tooltips, floating panels, dialogs) has the edge light (decisions 0021, 0034): a thin rim along the top and the bottom in the surface's own color lifted toward white, with a soft glow (or, on a light surface, an edge shade) just inside it. It is drawn with inset shadows, so it follows the corners and stays put when a menu or dialog scrolls.
+Glass has **no shadow**: the transparency itself says what is in front. Every glass surface ends in **one even line**
+(decision 0088, flat glass, replacing the lit rim and glow of 0034, 0036, 0037 and 0080): `--s4-glass-edge-line`, ink at 20%
+on light glass and white at 16% on dark, one device pixel wide on every screen (`--_hair`: 1px, 0.5px at 2x, a third at 3x).
+The line is neutral, never the accent, in both color modes. Nothing else is drawn at the edge: no rim, no glow, no shade, no
+lit top or bottom, and no lightness flip.
 
-**Docked** glass (decision 0064, replacing 0039 and 0040) is a bar that sits against the screen edge: the top app bar once content scrolls under it, the site header, the nav bar, a docked toolbar. It keeps the tint and the blur but has no rim, no glow and no shade: a glowing rim reads as the edge of a raised slab, and a bar that runs off the screen on three sides is not an object you could hold. It draws one device-pixel hairline (`--s4-glass-edge-line`: ink 20% in light mode, white 16% in dark) on the edge that faces the content, as the iPhone tab bar and toolbar do, and nothing else. Over plain white content in light mode the glass can look flat; that is accepted.
+**Floating** glass (menus, tooltips, snackbars, FABs, the floating toolbar, floating panels, dialogs, the palette, an app's own
+`.s4-glass`) draws the line all the way round. It is an inset ring, so it follows the corners and stays put when a menu or
+dialog scrolls. A FAB's line is the same neutral line, whatever its color.
+
+**Docked** glass (decisions 0064, 0088) is a bar that sits against the screen edge: the top app bar once content scrolls under
+it, the site header, the nav bar (the tab bar), a docked toolbar, an overlay rail. It runs off the screen on three sides, so it
+draws the same line, the same color and weight, only on the edge that faces the content. The tab bar stays docked (0038) and is
+the reference every glass surface matches: one token and one rule for both, so a later change to the line changes them all.
+Over plain white content in light mode the glass can look flat; that is accepted.
+
+The page checker and the suite (`edgeAudit`, `tests/fixtures/bad-edge.html`) fail floating glass that draws a rim, a glow,
+a shade or a line on only some sides, and a docked bar with more than its one line.
 
 **Modal** glass (decision 0064): a dialog or a modal floating panel sits over a scrim that already sets it apart, so the page showing through it is only noise behind its question or form. It is tinted `--s4-glass-tint-opacity-modal` (90%) instead of 75%. A tool panel (`data-modeless`, decision 0054) leaves the page live and keeps the float tint. The scrim is `--s4-scrim-opacity`: 16% in light mode (half of M3's 32%: a gray page was the loudest thing about a dialog), 32% in dark mode and in high contrast.
 
 ## Items on glass
-The edge color depends on the surface (decision 0031): `--_edge-hi` is the surface color (glass tint, or a floating button's own color) moved toward white by `--s4-glass-edge-lift` (0.5), the top and the bottom edge are lit the same (decision 0033: an unevenly lit edge made pale surfaces look like raised buttons); the alphas `--s4-glass-edge-top-alpha`, `-side-alpha`, `-bottom-alpha` set the strengths. A dark floating button therefore gets a soft lighter version of itself, never a hard white line.
-
-The edge width scales with the screen (decision 0029): the token `--s4-glass-edge-width` (1px) is the retina and phone width; standard-density monitors multiply it by `--s4-glass-edge-scale-standard` (1.5) and large ones by `--s4-glass-edge-scale-large` (2).
-
-The glow flips on light surfaces (decisions 0036, 0037): a surface below OKLCH lightness `--s4-glass-glow-flip` (0.6) gets a white glow (`--s4-glass-glow-alpha`), a surface at or above it an ink edge shade (`--s4-glass-glow-shade-alpha`), a hard step so mid grays always get one. Both follow the edge light's top/bottom/side distribution and are the same in light and dark mode.
-
-The glow is soft and scales with the surface (decision 0080, the owner's "Softer"): the glow is 0.144 and the shade 0.168 (60% of 0034's), and they reach `--s4-glass-glow-ratio` (15%) of the surface's height inward, never less than a quarter of `--s4-glass-glow-size` (3px) or more than it (12px). That is about 4px on a tooltip, 8 on a snackbar, 8 on a FAB, 10 on the glass toolbar and the full 12 on menus, panels and dialogs (80px and taller), so a short thing is never mostly glow. `box-shadow` takes no percentages, so each short component names its least height in a private `--_glass-h` from the size tokens that size it (density and the scale dial carry through with no script); an element of your own with `class="s4-glass"`, and a snackbar, are measured by `glass.js` once laid out. Never set `--s4-glass-glow-ratio` or `-size` in an app: the page checker fails a glow deeper than 15% of its surface plus 1px.
-
-Floating action buttons are glass too (decisions 0025, 0028): tinted with their own color at `--s4-glass-tint-opacity-fab` (75%); the default monochrome FAB keeps 3:1 or better over any backdrop (`scripts/check-glass.mjs` prints the seeded worst case). The brighter-near-the-edges surface (decision 0030) is `--s4-glass-glow-alpha` (0 = off) at the depth above; each side glows with its own edge light, so a stronger bottom edge gives a stronger bottom glow.
+Floating action buttons are glass too (decisions 0025, 0028): tinted with their own color at `--s4-glass-tint-opacity-fab` (75%); the default monochrome FAB keeps 3:1 or better over any backdrop (`scripts/check-glass.mjs` prints the seeded worst case).
 
 Controls inside a glass surface (a dialog's fields, a menu's chips) stay your UI: they keep their own color at full fill (`--s4-glass-item-fill: 1`; lower it to let the blurred backdrop tint them), so the glass supplies the depth and the items stay clean (decisions 0015, 0023, 0043).
 - Nothing on glass is outlined, as nowhere in Orion: fields, chips and buttons are filled; items on glass are tints, never solid patches (`check-glass` proves them). The focus ring is the only line.
@@ -77,5 +82,5 @@ Controls inside a glass surface (a dialog's fields, a menu's chips) stay your UI
 - **Do** keep chrome light: a title, a few icon buttons, navigation.
 - **Don't** put glass on cards to make a page feel "glassy". It hurts legibility and performance.
 - **Don't** stack a sheet on a dialog on an app bar.
-- **Don't** add a rim, a glow or a shadow to a docked bar; its one hairline is all it needs (decision 0064).
+- **Don't** add a rim, a glow, a shade or a shadow to any glass, or color its line; one even line is all it needs (decision 0088).
 - **Don't** add blooms or gradients behind the page to give glass "something to show". The backdrop is flat (decision 0004).
