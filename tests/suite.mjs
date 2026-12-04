@@ -374,7 +374,16 @@ async function use(page, add, phone) {
           const d = document.getElementById(id);
           if (typeof Touch === 'undefined' || typeof TouchEvent === 'undefined' || d.matches('.s4-palette, [data-fullscreen]')) return null;
           const t = d.querySelector('.s4-dialog-headline, .s4-sheet-title') || d, r = t.getBoundingClientRect(), x = r.left + 4, y0 = r.top + r.height / 2;
-          const fire = (type, y) => { const touch = new Touch({ identifier: 1, target: t, clientX: x, clientY: y }); const now = type === 'touchend' ? [] : [touch]; t.dispatchEvent(new TouchEvent(type, { bubbles: true, cancelable: true, touches: now, targetTouches: now, changedTouches: [touch] })); };
+          /* WebKit has Touch and TouchEvent but no public constructor for them ("Illegal constructor"): there the same
+             event is an Event carrying the same touch lists, which is all the swipe reads (touches, target, timeStamp) */
+          let real = true; try { new Touch({ identifier: 1, target: t, clientX: 0, clientY: 0 }); } catch (e) { real = false; }
+          const fire = (type, y) => {
+            const touch = real ? new Touch({ identifier: 1, target: t, clientX: x, clientY: y }) : { identifier: 1, target: t, clientX: x, clientY: y, pageX: x, pageY: y, screenX: x, screenY: y };
+            const now = type === 'touchend' ? [] : [touch], lists = { touches: now, targetTouches: now, changedTouches: [touch] };
+            let ev; if (real) ev = new TouchEvent(type, { bubbles: true, cancelable: true, ...lists });
+            else { ev = new Event(type, { bubbles: true, cancelable: true }); for (const k in lists) Object.defineProperty(ev, k, { value: lists[k] }); }
+            t.dispatchEvent(ev);
+          };
           fire('touchstart', y0);
           for (let i = 1; i <= 8; i++) { fire('touchmove', y0 + i * 40); await new Promise((f) => requestAnimationFrame(f)); }
           fire('touchend', y0 + 320);
@@ -1608,6 +1617,19 @@ async function runPage(browser, bname, rel, mode, reduced) {
   try {
     await page.goto(ORIGIN + '/' + rel, { waitUntil: 'load', timeout: 30000 });
     await page.waitForTimeout(450);
+    /* the scroll-edge cue is measured where it settles: its observers lay the table out in one frame and set the cue in a
+       later one, so wait until every wrap's cue state has held for three frames (at most about 60), then let its State fade
+       end (on a loaded CI runner the 450ms above could end before the cue was set, or mid-fade, read as no cue) */
+    await page.evaluate(() => new Promise((done) => {
+      const state = () => [...document.querySelectorAll('.s4-table-wrap')].map((w) => [w.scrollWidth, w.clientWidth, w.hasAttribute('data-scrolled-start'), w.hasAttribute('data-scrolled-end')].join()).join('|');
+      let last = state(), same = 0, frames = 0;
+      const tick = () => {
+        const now = state(); same = now === last ? same + 1 : 0; last = now;
+        if (same < 3 && ++frames < 60) return requestAnimationFrame(tick);
+        Promise.all([...document.querySelectorAll('.s4-table-cue > span')].flatMap((c) => c.getAnimations().map((a) => a.finished.catch(() => {})))).then(done);
+      };
+      requestAnimationFrame(tick);
+    })).catch(() => {});
     if (!reduced) {
       (await page.evaluate(audit, { phone: mode.phone })).forEach(add);
       /* silent failures (decision 0065): unknown s4- classes, words split across lines, parts outside their component */
@@ -1638,7 +1660,7 @@ async function runPage(browser, bname, rel, mode, reduced) {
     if (!reduced && !mode.phone && bname === 'chromium' && !rel.startsWith('explore/')) await qa2Audit(ctx, rel, add);
     if (!reduced && !mode.phone && bname === 'chromium' && !rel.startsWith('explore/')) await selectAudit(ctx, rel, add);
     if (!reduced) (await page.evaluate(audit, { phone: false })).filter((m) => /sideways|icon not drawn|duplicate id/.test(m)).forEach((m) => add('after use: ' + m));
-  } catch (e) { add('suite could not finish: ' + String(e.message).split('\n')[0].slice(0, 160)); }
+  } catch (e) { add('suite could not finish: ' + String(e.message).split('\n')[0].slice(0, 160)); if (process.env.SUITE_DEBUG) console.error(`${label}: ${e.stack || e.message}`); }
   if (found.size && SHOTS) { mkdirSync(join(root, 'tests/out'), { recursive: true }); await page.screenshot({ path: join(root, 'tests/out', label.replace(/[^\w.-]+/g, '_') + '.png') }).catch(() => {}); }
   await ctx.close();
   ran++;
@@ -1656,7 +1678,7 @@ for (const bname of want) {
     continue;
   }
   const jobs = [];
-  for (const rel of targets) { for (const mode of MODES) jobs.push([rel, mode, false]); if (bname === 'chromium' && /^(demo|templates)\//.test(rel)) jobs.push([rel, MODES[0], true]); }
+  for (const rel of targets) { for (const mode of MODES) jobs.push([rel, mode, false]); if (/^(demo|templates)\//.test(rel)) jobs.push([rel, MODES[0], true]); }   /* reduced motion in every engine (Safari's setting is the one most people turn on) */
   let i = 0;
   /* a browser that dies mid-run (a renderer or GPU crash, seen once after about 3 minutes of contexts) is relaunched and the page
      it was on is run again; a page that kills the browser twice is a failure, not a hang or a crash of the suite */
@@ -1778,7 +1800,7 @@ async function runDialPage(browser, preset, rel, mode) {
         }
       }
     }
-  } catch (e) { add('suite could not finish: ' + String(e.message).split('\n')[0].slice(0, 160)); }
+  } catch (e) { add('suite could not finish: ' + String(e.message).split('\n')[0].slice(0, 160)); if (process.env.SUITE_DEBUG) console.error(`${label}: ${e.stack || e.message}`); }
   if (found.size && SHOTS) { mkdirSync(join(root, 'tests/out'), { recursive: true }); await page.screenshot({ path: join(root, 'tests/out', label.replace(/[^\w.-]+/g, '_') + '.png') }).catch(() => {}); }
   await ctx.close();
   ran++;

@@ -58,7 +58,7 @@ phone runs are a narrow window with a mouse.
 
 CI (`.github/workflows/check.yml`): the blocking job `pages` runs the suite in **Chromium** (dial presets and the Chromium-only audits
 included), the page checker and the other tests. The job **`browsers`** installs WebKit and Firefox on Ubuntu and runs, once per
-engine, the whole suite without the dial presets (`--no-dials --shots`, every page at 390 dark, 1280 light and reduced motion) and
+engine, the whole suite without the dial presets (`--no-dials --shots`, every page at 390 dark, 1280 light and reduced motion) (236 page runs per engine; Chromium's 1,499 add the dial presets, about 1,260 runs, and its own audits) and
 every reach pass. It is **non-blocking** (`continue-on-error: true`): a failure shows as a red step and uploads `tests/out` as
 `suite-output-<browser>`, but does not stop publishing. Round 0067 triages what it finds and then makes the job blocking. Locally,
 install the engines with `npx playwright install webkit firefox`.
@@ -66,7 +66,7 @@ install the engines with `npx playwright install webkit firefox`.
 Options: `node tests/suite.mjs --browser=chromium --only=list-detail --shots --workers=4`. Screenshots of failing
 pages go to `tests/out/` (not committed).
 A full run takes about 20 minutes and prints its problems only at the end: `SUITE_PROGRESS=1` writes one `run <browser> <mode>  <page>` line
-to stderr per page run (the dial-preset phase is the long one), so a stall shows as a line that does not change. A browser that dies
+to stderr per page run (the dial-preset phase is the long one), so a stall shows as a line that does not change. `SUITE_DEBUG=1` also prints the whole error (stack included) of a page that could not finish. A browser that dies
 mid-run is relaunched and the page it was on is run again; a page that kills it twice is reported as a failure.
 
 Needs Playwright (`npm i --no-save playwright && npx playwright install chromium webkit`). CI runs it on every push

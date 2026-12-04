@@ -158,8 +158,9 @@ accessibility, so some scores fell although nothing got worse. Review 5 is [`his
      no resting selection on a phone); setup: the non-blocking `browsers` CI job and `docs/device-check.md`; issues 111 to 117.
    - Then round 0067, review 6, fixes, review 7, the dated 1.2.0 (`node scripts/release.mjs`), maintenance.
 6f. **Round 0067 — current stage** (the finish line's stage 2): the owner's iPhone check is fixed (issues 118 to 121: the fused
-   option's press layer, the board scrolling edge to edge, step 7's link, step 4's note checked). Still to come: triage the first
-   `browsers` run (WebKit, Firefox) and make it blocking. The Desktop Check (Electron on Windows) is fixed for the window controls
+   option's press layer, the board scrolling edge to edge, step 7's link, step 4's note checked). The first `browsers` run (WebKit,
+   Firefox) is triaged and green (issues 123 to 129, branch `round67/browsers`); making that job blocking waits for the owner's
+   go-ahead (proposal in `NEXT.md`). The Desktop Check (Electron on Windows) is fixed for the window controls
    (10px marks, Windows' red Close, no stray pixels), the rail's footer during a resize and a 40x20 compact switch (decision 0086,
    issues 130 to 133); the rail's collapse motion and the tree's guide line go to the motion sweep.
 7. **After the 10s**: Horizon 1 in `ROADMAP.md` (real apps built end to end with the skill), skill evals, a dated
