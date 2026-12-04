@@ -2769,6 +2769,7 @@
     .s4-table tbody { display: table-row-group; }
     .s4-table tfoot { display: table-footer-group; }
     .s4-table tr { display: table-row; position: static; padding: 0; border: 0; }
+    .s4-table tr.s4-table-spacer { display: none; }   /* a data table's rows not drawn leave no blank sheets (issue 124) */
     .s4-table thead tr { display: table-row; padding: 0; border: 0; }
     .s4-table th, .s4-table td, .s4-table thead th, .s4-table :is(tbody, tfoot) :is(td, th) {
       display: table-cell;
@@ -6673,7 +6674,9 @@
    Links are pills with the shared state layer; the current page is plain text. Long trails wrap. */
 @layer s4.components {
   .s4-breadcrumbs ol { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s4-space-1); margin: 0; padding: 0; list-style: none; }
-  .s4-breadcrumbs li { display: inline-flex; align-items: center; gap: var(--s4-space-1); min-width: 0; font-family: var(--md-sys-typescale-label-large-font); font-size: var(--md-sys-typescale-label-large-size); line-height: var(--md-sys-typescale-label-large-line-height); font-weight: var(--md-sys-typescale-label-large-weight); color: var(--md-sys-color-on-surface); }
+  /* no letter spacing on crumbs: with the inherited negative tracking Firefox made a crumb's shrink-to-fit width a fraction
+     of a pixel shorter than its word, and base.css's overflow-wrap: anywhere then split one-word labels (issue 125) */
+  .s4-breadcrumbs li { letter-spacing: 0; display: inline-flex; align-items: center; gap: var(--s4-space-1); min-width: 0; font-family: var(--md-sys-typescale-label-large-font); font-size: var(--md-sys-typescale-label-large-size); line-height: var(--md-sys-typescale-label-large-line-height); font-weight: var(--md-sys-typescale-label-large-weight); color: var(--md-sys-color-on-surface); }
   .s4-breadcrumbs li + li::before { content: "\203A" / ""; color: var(--md-sys-color-on-surface-variant); }
   .s4-breadcrumb-link, .s4-breadcrumbs li[aria-current] { display: inline-flex; align-items: center; min-height: var(--s4-space-8); padding: 0 var(--s4-space-3); border-radius: var(--s4-shape-chip); }
   /* the current page has no pill, so its chevron sits the same 4px from the previous pill as the others and its text starts
@@ -7627,8 +7630,11 @@
     justify-items: center;
     flex: none;
     box-sizing: border-box;
-    inline-size: var(--s4-ring-size);
-    block-size: var(--s4-ring-size);
+    /* the ring is its size, or grows round its words when they need more (larger text, a long label): the value never
+       spills past the ring into its neighbours */
+    inline-size: max-content;
+    min-inline-size: var(--s4-ring-size);
+    aspect-ratio: 1;
     padding: var(--s4-space-5);
     text-align: center;
   }
@@ -12625,6 +12631,10 @@
     flex-direction: column;
     gap: 2px;
   }
+  /* closed is hidden in Orion's own words, not only by the browser's popover rule: WebKit does not restyle an element whose
+     popover attribute script adds after its style was first worked out (menu.js adds it), so a closed menu stayed on the
+     page as a small glass box (issue 123) */
+  .s4-menu:not(:popover-open):not([data-open]) { display: none; }
   .s4-menu:popover-open, .s4-menu[data-open] { display: flex; }
   .s4-menu:not(:has(> * + *)) { --_glass-h: calc(2 * var(--s4-space-2) + var(--s4-size-touch-target)); }   /* one item: its height for the glass glow's depth; two or more are tall (decision 0080) */
   .s4-menu[data-color="vibrant"] { background: var(--md-sys-color-tertiary-container); color: var(--md-sys-color-on-tertiary-container); }
@@ -13033,6 +13043,7 @@
     flex-direction: column;
     gap: var(--s4-space-1);
   }
+  .s4-rich-tooltip:not(:popover-open) { display: none; }   /* tooltip.js may add the popover attribute: see menu.css (issue 123) */
   .s4-rich-tooltip:popover-open { display: flex; }
   /* the least height for the glass glow's depth (decision 0080): one line of text; with actions it is tall (full depth) */
   .s4-rich-tooltip:not(:has(> .s4-rich-tooltip-actions)) { --_glass-h: calc(var(--s4-space-4) + var(--s4-space-3) + var(--md-sys-typescale-body-medium-line-height)); }

@@ -47,6 +47,7 @@
     .s4-table tbody { display: table-row-group; }
     .s4-table tfoot { display: table-footer-group; }
     .s4-table tr { display: table-row; position: static; padding: 0; border: 0; }
+    .s4-table tr.s4-table-spacer { display: none; }   /* a data table's rows not drawn leave no blank sheets (issue 124) */
     .s4-table thead tr { display: table-row; padding: 0; border: 0; }
     .s4-table th, .s4-table td, .s4-table thead th, .s4-table :is(tbody, tfoot) :is(td, th) {
       display: table-cell;

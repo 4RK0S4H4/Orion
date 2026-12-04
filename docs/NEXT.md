@@ -16,6 +16,16 @@ button now puts the cursor in its search field (0087; `cursor.mjs` in the page c
 triage (`round67/browsers`), publish. **Needs the owner:** collapse and expand Parley's rail and open a folder on Windows; tap search on
 the iPhone (the keyboard should rise at once).
 
+## Now (2026-12-04, round 0067, branch `round67/browsers`): the first WebKit and Firefox CI run (issues 123 to 129)
+
+The non-blocking `browsers` job's first run found 21 problems in WebKit and 10 in Firefox (suite), 5 and 9 (reach). Fixed in Orion:
+a closed menu or rich tooltip could stay on the page as a small glass box in WebKit (123), a virtual table printed every row and looped
+WebKit's ResizeObserver (124), Firefox sized one-word breadcrumbs short by their letter spacing and split them (125), the upload page's example
+raced Orion's boot and the suite (126), a ring's value spilled past its ring at 200% text (127), the blog's covers, sign-in's hero word and
+Proof's total in wider fallback faces (128). Fixed in the suite (129): a swipe without `Touch` in WebKit, the scroll-edge cue read before it
+settled, the reduced-motion pass in every engine (236 page runs per engine; Chromium's 1,499 add the dial presets and its own audits).
+**Proposal (needs the owner):** make `browsers` blocking once two runs in a row pass, which they now have. **Next:** the motion sweep.
+
 ## Before (2026-12-02, round 0067, branch `round67/desktop`): fixes from the owner's Desktop Check (decision 0086, issues 130 to 133)
 
 The owner ran the Desktop Check in the Electron shell on Windows. Fixed: the window controls' marks were far bigger than other Windows
@@ -24,7 +34,7 @@ red `--s4-color-window-close` with a white mark in both modes), two stray red pi
 opacity instead of animating its color); resizing from the top edge made Settings and the account at the bottom of Parley's rail ride
 the edge and then vanish (the rail's items now scroll between a fixed header and footer); switches were too big (`--s4-size-switch`,
 40x20 in compact density). The flat glass edge lab ([`explore/review-flat-glass.html`](../explore/review-flat-glass.html)) is open.
-**Next:** the motion sweep (Parley's rail collapse, the tree's guide line), the WebKit and Firefox triage. **Needs the owner:** a second
+**Next:** the motion sweep (Parley's rail collapse, the tree's guide line), the WebKit and Firefox triage (done, above). **Needs the owner:** a second
 look on Windows at Close (the stray pixels could not be reproduced here) and at a top-edge resize; the flat glass lab's answers.
 
 ## Before (2026-12-01, round 0067, branch `round67/iphone`): fixes from the owner's iPhone check (issues 118 to 121)

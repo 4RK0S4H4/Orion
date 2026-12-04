@@ -32,6 +32,10 @@
     flex-direction: column;
     gap: 2px;
   }
+  /* closed is hidden in Orion's own words, not only by the browser's popover rule: WebKit does not restyle an element whose
+     popover attribute script adds after its style was first worked out (menu.js adds it), so a closed menu stayed on the
+     page as a small glass box (issue 123) */
+  .s4-menu:not(:popover-open):not([data-open]) { display: none; }
   .s4-menu:popover-open, .s4-menu[data-open] { display: flex; }
   .s4-menu:not(:has(> * + *)) { --_glass-h: calc(2 * var(--s4-space-2) + var(--s4-size-touch-target)); }   /* one item: its height for the glass glow's depth; two or more are tall (decision 0080) */
   .s4-menu[data-color="vibrant"] { background: var(--md-sys-color-tertiary-container); color: var(--md-sys-color-on-tertiary-container); }

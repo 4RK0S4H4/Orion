@@ -78,13 +78,13 @@
   /* back issues: small covers set in type, each in its own tone */
   .tw-back { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, max(calc(50% - var(--s4-space-2)), 9em)), 1fr)); gap: var(--s4-space-4); margin: 0; padding: 0; list-style: none; }
   @container s4-site-section (width >= 840px) { .tw-back { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-  .tw-back a { display: grid; align-content: space-between; gap: var(--s4-space-4); aspect-ratio: 4 / 5; padding: var(--s4-space-5); border-radius: var(--md-sys-shape-corner-large); background: var(--md-sys-color-surface-container-high); color: var(--md-sys-color-on-surface); text-decoration: none; transition: background-color var(--s4-motion-state); }
+  .tw-back a { container-type: inline-size; display: grid; align-content: space-between; gap: var(--s4-space-4); aspect-ratio: 4 / 5; padding: var(--s4-space-5); border-radius: var(--md-sys-shape-corner-large); background: var(--md-sys-color-surface-container-high); color: var(--md-sys-color-on-surface); text-decoration: none; transition: background-color var(--s4-motion-state); }
   .tw-back a:hover { background: var(--md-sys-color-surface-container-highest); }
   .tw-back li:nth-child(2) a { background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }
   .tw-back li:nth-child(4) a { background: var(--md-sys-color-inverse-surface); color: var(--md-sys-color-inverse-on-surface); }
   .tw-back-n { font-family: var(--s4-site-hero-font); font-size: var(--s4-site-title-size); line-height: 1; font-variant-numeric: oldstyle-nums; }
   .tw-back-theme { display: grid; gap: var(--s4-space-1); }
-  .tw-back-theme > span:first-child { font-family: var(--md-sys-typescale-title-large-font); font-size: var(--md-sys-typescale-title-large-size); line-height: var(--md-sys-typescale-title-large-line-height); font-style: italic; }
+  .tw-back-theme > span:first-child { font-family: var(--md-sys-typescale-title-large-font); font-size: min(var(--md-sys-typescale-title-large-size), 15cqi);   /* scales down with a narrow cover so a long one-word theme fits its face (Lighthouses split in WebKit's serif at 390) */ line-height: var(--md-sys-typescale-title-large-line-height); font-style: italic; }
   .tw-back-theme > span:last-child { font-size: var(--md-sys-typescale-label-large-size); line-height: var(--md-sys-typescale-label-large-line-height); font-variant: small-caps; letter-spacing: 0.06em; font-variant-numeric: oldstyle-nums; }
   .tw-mark { display: inline-grid; place-items: center; inline-size: var(--s4-space-8); block-size: var(--s4-space-8); border-radius: var(--md-sys-shape-corner-full); background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); font-family: var(--s4-site-hero-font); font-size: var(--md-sys-typescale-title-large-size); font-style: italic; line-height: 1; }
 </style>

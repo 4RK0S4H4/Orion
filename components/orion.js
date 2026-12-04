@@ -4518,7 +4518,10 @@ S4.register('accordion', function (scope) {
     table.setAttribute('data-s4-cols', '');
     if (this.wrap) {
       this.wrap.addEventListener('scroll', function () { self.edges(); }, { passive: true });
-      if (window.ResizeObserver) new ResizeObserver(function () { self.layout(); }).observe(this.wrap);
+      /* laid out in the next frame, not inside the observer: a layout that changes the wrap's size from within its own
+         notification looped WebKit's ResizeObserver on paper (issue 124) */
+      var raf = 0;
+      if (window.ResizeObserver) new ResizeObserver(function () { if (!raf) raf = requestAnimationFrame(function () { raf = 0; self.layout(); self.edges(); }); }).observe(this.wrap);   /* the cue reads the widths just laid out */
     }
     requestAnimationFrame(function () { self.layout(); });
   }
@@ -4908,8 +4911,13 @@ S4.register('accordion', function (scope) {
       if (!this.wrap || !this.heights) return;
       this.offsets();
       var n = this.items.length, w = this.wrap;
+      /* on paper the wrap is not a scroller and grows to hold every row: drawing for that height drew them all (the page a
+         million pixels tall, and WebKit's ResizeObserver looping). Paper prints the rows that are drawn (README), so the drawn
+         rows stay; a page opened straight into print draws one screenful (issue 124) */
+      var paper = window.matchMedia && matchMedia('print').matches;
+      if (paper && this.rendered.size) return;
       /* the one read per frame: where the scroller is and how tall it is (and where the body starts in it) */
-      var top = w.scrollTop, h = this.viewport || (this.viewport = w.clientHeight), headH = this.headH != null ? this.headH : (this.headH = this.body.offsetTop);
+      var top = w.scrollTop, h = this.viewport || (this.viewport = paper ? innerHeight : w.clientHeight), headH = this.headH != null ? this.headH : (this.headH = this.body.offsetTop);
       var y0 = Math.max(0, top - headH), over = 6;
       var first = n ? Math.max(0, this.at(y0) - over) : 0, last = n ? Math.min(n - 1, this.at(y0 + h) + over) : -1;
       /* keep the focused row on the page while it is close, so the keyboard never loses its place */
