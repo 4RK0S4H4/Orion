@@ -10,6 +10,15 @@ All notable changes to Orion are recorded here. The format follows [Keep a Chang
 
 Rounds 0059 to 0066 (decisions 0067 to 0085: dial values, one accent job, the lean bundle, the name Orion, window controls, the two QA passes, versions and upgrades, selecting several, a softer glow, real requests and headroom, a neutral Ink Track, tables at common widths, getting past the chrome). The release is dated after round 0066 B and the finish line in `docs/PLAN.md`; no git tag is needed (decision 0075).
 
+Motion fixes from Parley and a motion sweep, and a search that takes the cursor (round 0067, decision 0087, issues 134 to 140).
+
+- Fixed: a folder's guide line in a tree showed only after its reveal had ended (issue 134). Reveal clips only the axis that grows, so what sits beside the box (a guide line, a focus ring, a round end) shows from the first frame.
+- Fixed: the rail's resize grip lit its accent line while the rail collapsed or expanded (issue 135); rows, the main action and the highlight lost their round ends to the moving edge (issue 136); the trees in the rail (Languages, Files) stayed fully shown and dropped out after the collapse, and came back at once on expand (issue 138). Rows now shrink with the edge and stay pills, only a label keeps its expanded width; trees fade with the labels and step out after the motion; the grip is never held.
+- Fixed: opening or closing a page swapped the bar's title, Back and a phone's nav bar at once at the crossover, and a view's pinned FAB left the screen for the length of the motion (issue 139). They now fade with the views; `S4.transition.sharedAxis` takes a sixth argument (`along`), and a view that holds a `[data-fixed]` FAB is moved by its parts.
+- Fixed: the website kit's component page did not load the accordion's script, so its FAQ snapped (issue 140).
+- Changed: the person's own click or tap on a search button (`[data-palette]`) puts the cursor in the palette's box, on a phone too (decision 0087, amends 0049; issue 137). A script's `S4.palette.open()` still does not.
+- Added: the mid-motion check (`skill/orion/scripts/midmotion.mjs`, page checker and suite) catches four more glitches: something that appears or disappears after the motion (`late`), something that changes at once before it moves (`snap`), a round fill cut square by a moving edge (`shape`) and a grip, divider or focus ring that shows only mid-motion (`affordance`); tree folders and rail sections join the motions it drives; known-bad pages `bad-motion-late`, `-snap`, `-shape`, `-grip`. `skill/orion/scripts/cursor.mjs` (page checker) fails a field that takes the cursor when anything but a search button opens it, and a search button that does not (`bad-cursor.html`).
+
 Fixes from the owner's Desktop Check in the Electron shell on Windows (round 0067, decision 0086, issues 130 to 133).
 
 - Changed: a window control's mark is 10px across with a 1px stroke, as Windows 11 draws its caption glyphs (issue 130). `--s4-size-window-control-icon` is now the mark's span (10, was the 24 box); the new `--s4-size-window-control-stroke` (1px) holds the stroke at any size.

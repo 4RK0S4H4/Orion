@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Known Bad: Rail Tree That Leaves Late</title>
+<!-- Known-bad fixture (round 0067). tests/checker.mjs expects the page checker to FAIL this page with the message named
+     in tests/checker.mjs. Never "fix" it: it exists to prove the rule fires. -->
+<link rel="stylesheet" href="../../components/orion.css">
+<style>
+  /* what the rail did before round 0067: its tree stays fully shown while the edge moves and drops out (display: none)
+     once the collapse has arrived */
+  .bad-rail:not([data-expanded]) .s4-tree { opacity: 1; }
+</style>
+</head>
+<body>
+<div class="s4-app">
+  <nav class="s4-nav-rail bad-rail" aria-label="Main" data-expanded data-expand="off">
+    <div class="s4-nav-rail-header"><button class="s4-icon-button" type="button" data-rail-toggle aria-expanded="true" aria-label="Collapse Navigation"><span class="s4-icon" data-icon="menu"></span></button></div>
+    <div class="s4-nav-rail-items">
+      <a class="s4-nav-item" href="#scripts" aria-current="page"><span class="s4-nav-indicator"><span class="s4-icon" data-icon="home"></span></span><span class="s4-nav-label">Scripts</span></a>
+      <a class="s4-nav-item" href="#starred"><span class="s4-nav-indicator"><span class="s4-icon" data-icon="star"></span></span><span class="s4-nav-label">Starred</span></a>
+      <div class="s4-nav-rail-group">
+        <button class="s4-nav-rail-title" type="button" aria-expanded="true">Files</button>
+        <div class="s4-nav-rail-group-items">
+          <ul class="s4-tree" role="tree" aria-label="Files">
+            <li class="s4-tree-item" role="treeitem" aria-level="1" aria-selected="false" tabindex="0"><div class="s4-tree-row"><span class="s4-icon" data-icon="folder"></span><span class="s4-tree-label">Chapters</span><span class="s4-tree-trailing"><span class="s4-tree-count">12</span></span></div></li>
+            <li class="s4-tree-item" role="treeitem" aria-level="1" aria-selected="false" tabindex="-1"><div class="s4-tree-row"><span class="s4-icon" data-icon="folder"></span><span class="s4-tree-label">Notes</span><span class="s4-tree-trailing"><span class="s4-tree-count">4</span></span></div></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </nav>
+  <div class="s4-app-body"><main class="s4-content"><h1 class="s4-title-large">Scripts</h1><p>A page with a rail whose motion is broken on purpose.</p></main></div>
+</div>
+<script src="../../components/assets/icons.js"></script>
+<script src="../../components/orion.js"></script>
+
+</body>
+</html>

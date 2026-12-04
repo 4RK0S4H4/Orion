@@ -11,8 +11,10 @@
    - Type to filter (every word must match), Arrow keys move (Home, End, PageUp and PageDown too, when the box is empty or the
      focus is on the list), Enter runs, Escape closes; clearing the box (Escape, the cross) shows every command again.
    - S4.palette.open() / close(). Fires s4-open and s4-close on the dialog and s4-command { command } on document.
-   Focus (decision 0049): opened with the keyboard, the cursor is in the box (you are already typing). Opened by tap or
-   click it is not, so no keyboard jumps up on a phone; the first key you press goes into the box anyway.
+   Focus (decisions 0049, 0067, 0087): opened with the person's own shortcut (mod+K) or their own click or tap on a search
+   button ([data-palette]: the search icon in the bar), the cursor is in the box, on a phone too, so they type at once
+   instead of tapping twice. S4.palette.open() from a script (anything else) leaves the cursor where it was; the first key
+   pressed goes into the box anyway.
    Motion: Pop. */
 (function () {
   var S4 = window.S4, dlg, input, list, empty, shown = [], active = -1;
@@ -106,7 +108,9 @@
     build(); if (dlg.open) return;
     render('');
     S4.dialog.open(dlg, { from: opts && opts.from });
-    if (opts && opts.keyboard) input.focus({ preventScroll: true });   /* you opened it by typing: keep typing */
+    /* you opened it by typing, or by pressing its search button: the cursor goes into the box. Still in the click's own
+       turn, so a phone brings its keyboard up (it only does for a focus inside the person's gesture) */
+    if (opts && (opts.keyboard || opts.search)) input.focus({ preventScroll: true });
   }
   function close() { return dlg && dlg.open ? Promise.resolve(S4.dialog.close(dlg, '')) : Promise.resolve(); }
   S4.palette = {
@@ -123,6 +127,6 @@
   });
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('[data-palette]');
-    if (b) { e.preventDefault(); open({ from: b }); }
+    if (b) { e.preventDefault(); open({ from: b, search: e.isTrusted !== false }); }   /* the person's own click (decision 0087); a script's .click() is not */
   });
 })();

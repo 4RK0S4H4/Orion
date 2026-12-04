@@ -912,7 +912,9 @@
     var running = (el._s4anims || []).some(function (a) { return a.playState === 'running'; });
     var r = el.getBoundingClientRect(), from = running || !open ? (x ? r.width : r.height) : 0;
     begin(el);
-    el.style.overflow = 'hidden';
+    /* clipped only along the axis that grows: a folder's guide line, a focus ring or a row's round end that sits a little
+       outside the box sideways shows from the first frame, not when the motion ends (round 0067) */
+    el.style.overflow = x ? 'clip visible' : 'visible clip';
     var anims = [], kids = Array.prototype.slice.call(el.children.length ? el.children : []);
     if (x) {
       var cs = getComputedStyle(el), gap = opts.gap || 0;
@@ -963,8 +965,19 @@
      The old view slides 30px away and fades out, then the new one slides in from the side you're heading and fades in.
      onSwap (optional) runs at the moment of the swap. dir 1 = forward, -1 = back. state: kept per container so an
      interrupted switch is cancelled cleanly. */
-  function sharedAxis(from, to, dir, state, onSwap) {
+  /* a view that holds something pinned to the window (a [data-fixed] FAB) is moved by its parts: a transform on the view
+     would pin them to the view instead, so they left the screen at the first frame and came back after the motion (round 0067) */
+  function movers(el) {
+    if (!el.querySelector('[data-fixed]')) return [el];
+    var out = [];
+    Array.prototype.forEach.call(el.children, function (c) { out = out.concat(c.matches('[data-fixed]') || !c.querySelector('[data-fixed]') ? [c] : movers(c)); });
+    return out;
+  }
+  /* along: what changes with the view outside it (the bar's title and Back, a nav bar that steps aside): it fades out with
+     the old view and back in with the new one, so nothing in the chrome swaps at once at the crossover (round 0067) */
+  function sharedAxis(from, to, dir, state, onSwap, along) {
     state = state || {};
+    along = (along || []).filter(Boolean);
     (state.anims || []).forEach(function (a) { a.cancel(); });
     state.anims = [];
     var dist = travel(to || from, parseFloat(S4.util.css('--s4-motion-pattern-shared-axis-distance')) || 0, 'switch');
@@ -973,18 +986,20 @@
       var enter = function () {
         if (from && from !== to) from.hidden = true;
         if (onSwap) onSwap();
+        along.forEach(function (e) { fade(e, true); });
         if (!to) return resolve();
         to.hidden = false;
-        var move = M.animate(to, [{ transform: 'translateX(' + d + 'px)' }, { transform: 'none' }], spring(to, 'spatial', 'switch'));
+        var moves = movers(to).map(function (m) { return M.animate(m, [{ transform: 'translateX(' + d + 'px)' }, { transform: 'none' }], spring(to, 'spatial', 'switch')); });
         var show = M.animate(to, [{ opacity: 0 }, { opacity: 1 }], 'effects');
-        state.anims = [move, show];
-        Promise.all([move.finished, show.finished]).then(function () { move.cancel(); show.cancel(); resolve(); }, resolve);
+        state.anims = moves.concat(show);
+        Promise.all(state.anims.map(function (a) { return a.finished; })).then(function () { state.anims.forEach(function (a) { a.cancel(); }); resolve(); }, resolve);
       };
       if (!from || from.hidden || from === to) return enter();
-      var out = M.animate(from, [{ transform: 'none' }, { transform: 'translateX(' + (-d) + 'px)' }], 'fast-effects');
+      var outs = movers(from).map(function (m) { return M.animate(m, [{ transform: 'none' }, { transform: 'translateX(' + (-d) + 'px)' }], 'fast-effects'); });
       var hide = M.animate(from, [{ opacity: 1 }, { opacity: 0 }], 'fast-effects');
-      state.anims = [out, hide];
-      hide.finished.then(function () { out.cancel(); hide.cancel(); enter(); }, resolve);
+      along.forEach(function (e) { fade(e, false); });
+      state.anims = outs.concat(hide);
+      hide.finished.then(function () { outs.forEach(function (a) { a.cancel(); }); hide.cancel(); enter(); }, resolve);
     });
   }
 
@@ -1250,7 +1265,7 @@ S4.register('fab', function (scope) {
      script (location.hash = '#forms') changes it; any open page closes first. */
 (function () {
   /* shared axis lives in motion/motion.js (S4.transition.sharedAxis) */
-  function sharedAxis(from, to, dir, state, onSwap) { return S4.transition.sharedAxis(from, to, dir, state, onSwap); }
+  function sharedAxis(from, to, dir, state, onSwap, along) { return S4.transition.sharedAxis(from, to, dir, state, onSwap, along); }
 
   function views(app) { return Array.prototype.slice.call(app.querySelectorAll('.s4-view[data-view]')); }
 
@@ -1277,7 +1292,10 @@ S4.register('fab', function (scope) {
       if (title && bar) bar.textContent = title;
       window.scrollTo({ top: 0, behavior: 'instant' });
       var body = app.querySelector(':scope > .s4-app-body'); if (body) body.scrollTop = 0;   /* data-window: the body scrolls, not the page */
-    });
+    }, (function () {   /* a title that changes fades with the views (round 0067) */
+      var bar = app.querySelector('.s4-top-app-bar .s4-app-bar-title');
+      return bar && to.dataset.title && to.dataset.title !== bar.textContent ? [bar] : [];
+    })());
     S4.util.emit(app, 's4-change', { view: name, previous: from ? from.dataset.view : null });
     return true;
   }
@@ -1558,6 +1576,14 @@ S4.register('fab', function (scope) {
       else if (s.base != null) { t.textContent = s.base; s.base = null; }
     }
   }
+  /* what changes in the chrome with a page: the title and Back, and on a phone the nav bar when the first page opens or
+     the last one closes; they fade with the views (round 0067) */
+  function along(app, edge) {
+    var b = bar(app), list = b ? [b.querySelector('.s4-app-bar-title-group') || b.querySelector('.s4-app-bar-title'), backButton(app)] : [];   /* Back is made on the first page */
+    var nav = edge && app.querySelector(':scope > .s4-nav-bar');
+    if (nav) list.push(nav);
+    return list;
+  }
   function shown(app) {
     var s = st(app);
     for (var i = s.stack.length - 1; i >= 0; i--) if (s.stack[i].el) return s.stack[i].el;
@@ -1613,7 +1639,7 @@ S4.register('fab', function (scope) {
     }
     var swap = function () { chrome(app); setScroll(app, 0); if (!page.hasAttribute('tabindex')) page.setAttribute('tabindex', '-1'); Promise.resolve().then(function () { page.focus({ preventScroll: true }); }); };
     if (opts.instant || from === page) { if (entry.from && entry.from !== page) entry.from.hidden = true; page.hidden = false; swap(); }
-    else S4.transition.sharedAxis(entry.from, page, 1, s.axis, swap);
+    else S4.transition.sharedAxis(entry.from, page, 1, s.axis, swap, along(app, s.stack.length === 1));
     return true;
   }
   /* something that swaps its own content (the split on a phone) borrows the chrome and the Back gesture */
@@ -1636,7 +1662,7 @@ S4.register('fab', function (scope) {
     }
     var swap = function () { if (to) to.hidden = false; chrome(app); setScroll(app, entry.scroll || 0); refocus(app, entry, to); };
     if (!animate || !to) { entry.el.hidden = true; if (to) to.hidden = false; swap(); }
-    else S4.transition.sharedAxis(entry.el, to, -1, s.axis, swap);
+    else S4.transition.sharedAxis(entry.el, to, -1, s.axis, swap, along(app, s.stack.length === 0));
   }
   function popTo(app, depth, animate) {
     var s = st(app);
@@ -1867,13 +1893,26 @@ S4.register('nav-rail', function (scope) {
       var going = rail.getAnimations ? rail.getAnimations().some(function (a) { return /^(width|inline-size)$/.test(a.transitionProperty) && a.playState !== 'finished'; }) : false;
       if (going) moving = setTimeout(check, 200); else settle();
     }
-    new MutationObserver(function () {
+    /* hold() goes on before data-expanded flips (flip() below), so no style is ever worked out with the rail in neither
+       state: a style read in between used to drop the trees (display: none) for that moment, and they came back at once
+       instead of fading (round 0067). The observer is the fallback for an app that flips data-expanded itself. */
+    function hold() {
       if (rail.hasAttribute('data-resizing')) return;
+      rail.setAttribute('data-s4-moving', '');
       var ms = Math.max.apply(null, getComputedStyle(rail).transitionDuration.split(',').map(function (d) { return (parseFloat(d) || 0) * 1000; }));
       if (!ms) { settle(); return; }
-      rail.setAttribute('data-s4-moving', '');
       clearTimeout(moving);
       moving = setTimeout(check, ms + 120);
+    }
+    function flip(on) {
+      if (on === rail.hasAttribute('data-expanded')) return;
+      hold(); flipping = true;
+      rail.toggleAttribute('data-expanded', on);
+    }
+    var flipping = false;
+    new MutationObserver(function () {
+      if (flipping) { flipping = false; return; }
+      hold();
     }).observe(rail, { attributes: true, attributeFilter: ['data-expanded'] });
     rail.addEventListener('transitionend', function (e) { if (e.target === rail && e.propertyName === 'inline-size' && moving) settle(); });
 
@@ -1896,7 +1935,7 @@ S4.register('nav-rail', function (scope) {
       new ResizeObserver(function () {
         if (chosen) return;
         var wide = host.clientWidth >= (parseFloat(S4.util.css('--s4-breakpoint-large')) || 1200);
-        if (wide !== rail.hasAttribute('data-expanded')) { rail.toggleAttribute('data-expanded', wide); sync(); }
+        if (wide !== rail.hasAttribute('data-expanded')) { flip(wide); sync(); }
       }).observe(host);
     }
 
@@ -1904,7 +1943,7 @@ S4.register('nav-rail', function (scope) {
       if (e.defaultPrevented) return;
       if (toggle && e.target.closest('[data-rail-toggle]') === toggle) {
         chosen = true;
-        rail.toggleAttribute('data-expanded');
+        flip(!rail.hasAttribute('data-expanded'));
         sync();
         S4.util.emit(rail, 's4-toggle', { expanded: rail.hasAttribute('data-expanded') });
         return;
@@ -1954,7 +1993,7 @@ S4.register('nav-rail', function (scope) {
     grip.setAttribute('aria-valuemin', String(MIN)); grip.setAttribute('aria-valuemax', String(MAX));
     rail.appendChild(grip);
     function now() { return Math.round(rail.getBoundingClientRect().width); }
-    function setOpen(on) { chosen = true; rail.toggleAttribute('data-expanded', on); sync(); S4.util.emit(rail, 's4-toggle', { expanded: on }); }
+    function setOpen(on) { chosen = true; flip(on); sync(); S4.util.emit(rail, 's4-toggle', { expanded: on }); }
     function size(px) {
       px = Math.round(Math.max(MIN, Math.min(MAX, px)));
       rail.style.setProperty('--s4-nav-rail-expanded-width', px + 'px');
@@ -9805,8 +9844,10 @@ S4.register('skeleton', function (scope) {
    - Type to filter (every word must match), Arrow keys move (Home, End, PageUp and PageDown too, when the box is empty or the
      focus is on the list), Enter runs, Escape closes; clearing the box (Escape, the cross) shows every command again.
    - S4.palette.open() / close(). Fires s4-open and s4-close on the dialog and s4-command { command } on document.
-   Focus (decision 0049): opened with the keyboard, the cursor is in the box (you are already typing). Opened by tap or
-   click it is not, so no keyboard jumps up on a phone; the first key you press goes into the box anyway.
+   Focus (decisions 0049, 0067, 0087): opened with the person's own shortcut (mod+K) or their own click or tap on a search
+   button ([data-palette]: the search icon in the bar), the cursor is in the box, on a phone too, so they type at once
+   instead of tapping twice. S4.palette.open() from a script (anything else) leaves the cursor where it was; the first key
+   pressed goes into the box anyway.
    Motion: Pop. */
 (function () {
   var S4 = window.S4, dlg, input, list, empty, shown = [], active = -1;
@@ -9900,7 +9941,9 @@ S4.register('skeleton', function (scope) {
     build(); if (dlg.open) return;
     render('');
     S4.dialog.open(dlg, { from: opts && opts.from });
-    if (opts && opts.keyboard) input.focus({ preventScroll: true });   /* you opened it by typing: keep typing */
+    /* you opened it by typing, or by pressing its search button: the cursor goes into the box. Still in the click's own
+       turn, so a phone brings its keyboard up (it only does for a focus inside the person's gesture) */
+    if (opts && (opts.keyboard || opts.search)) input.focus({ preventScroll: true });
   }
   function close() { return dlg && dlg.open ? Promise.resolve(S4.dialog.close(dlg, '')) : Promise.resolve(); }
   S4.palette = {
@@ -9917,7 +9960,7 @@ S4.register('skeleton', function (scope) {
   });
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('[data-palette]');
-    if (b) { e.preventDefault(); open({ from: b }); }
+    if (b) { e.preventDefault(); open({ from: b, search: e.isTrusted !== false }); }   /* the person's own click (decision 0087); a script's .click() is not */
   });
 })();
 

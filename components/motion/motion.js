@@ -131,7 +131,9 @@
     var running = (el._s4anims || []).some(function (a) { return a.playState === 'running'; });
     var r = el.getBoundingClientRect(), from = running || !open ? (x ? r.width : r.height) : 0;
     begin(el);
-    el.style.overflow = 'hidden';
+    /* clipped only along the axis that grows: a folder's guide line, a focus ring or a row's round end that sits a little
+       outside the box sideways shows from the first frame, not when the motion ends (round 0067) */
+    el.style.overflow = x ? 'clip visible' : 'visible clip';
     var anims = [], kids = Array.prototype.slice.call(el.children.length ? el.children : []);
     if (x) {
       var cs = getComputedStyle(el), gap = opts.gap || 0;
@@ -182,8 +184,19 @@
      The old view slides 30px away and fades out, then the new one slides in from the side you're heading and fades in.
      onSwap (optional) runs at the moment of the swap. dir 1 = forward, -1 = back. state: kept per container so an
      interrupted switch is cancelled cleanly. */
-  function sharedAxis(from, to, dir, state, onSwap) {
+  /* a view that holds something pinned to the window (a [data-fixed] FAB) is moved by its parts: a transform on the view
+     would pin them to the view instead, so they left the screen at the first frame and came back after the motion (round 0067) */
+  function movers(el) {
+    if (!el.querySelector('[data-fixed]')) return [el];
+    var out = [];
+    Array.prototype.forEach.call(el.children, function (c) { out = out.concat(c.matches('[data-fixed]') || !c.querySelector('[data-fixed]') ? [c] : movers(c)); });
+    return out;
+  }
+  /* along: what changes with the view outside it (the bar's title and Back, a nav bar that steps aside): it fades out with
+     the old view and back in with the new one, so nothing in the chrome swaps at once at the crossover (round 0067) */
+  function sharedAxis(from, to, dir, state, onSwap, along) {
     state = state || {};
+    along = (along || []).filter(Boolean);
     (state.anims || []).forEach(function (a) { a.cancel(); });
     state.anims = [];
     var dist = travel(to || from, parseFloat(S4.util.css('--s4-motion-pattern-shared-axis-distance')) || 0, 'switch');
@@ -192,18 +205,20 @@
       var enter = function () {
         if (from && from !== to) from.hidden = true;
         if (onSwap) onSwap();
+        along.forEach(function (e) { fade(e, true); });
         if (!to) return resolve();
         to.hidden = false;
-        var move = M.animate(to, [{ transform: 'translateX(' + d + 'px)' }, { transform: 'none' }], spring(to, 'spatial', 'switch'));
+        var moves = movers(to).map(function (m) { return M.animate(m, [{ transform: 'translateX(' + d + 'px)' }, { transform: 'none' }], spring(to, 'spatial', 'switch')); });
         var show = M.animate(to, [{ opacity: 0 }, { opacity: 1 }], 'effects');
-        state.anims = [move, show];
-        Promise.all([move.finished, show.finished]).then(function () { move.cancel(); show.cancel(); resolve(); }, resolve);
+        state.anims = moves.concat(show);
+        Promise.all(state.anims.map(function (a) { return a.finished; })).then(function () { state.anims.forEach(function (a) { a.cancel(); }); resolve(); }, resolve);
       };
       if (!from || from.hidden || from === to) return enter();
-      var out = M.animate(from, [{ transform: 'none' }, { transform: 'translateX(' + (-d) + 'px)' }], 'fast-effects');
+      var outs = movers(from).map(function (m) { return M.animate(m, [{ transform: 'none' }, { transform: 'translateX(' + (-d) + 'px)' }], 'fast-effects'); });
       var hide = M.animate(from, [{ opacity: 1 }, { opacity: 0 }], 'fast-effects');
-      state.anims = [out, hide];
-      hide.finished.then(function () { out.cancel(); hide.cancel(); enter(); }, resolve);
+      along.forEach(function (e) { fade(e, false); });
+      state.anims = outs.concat(hide);
+      hide.finished.then(function () { outs.forEach(function (a) { a.cancel(); }); hide.cancel(); enter(); }, resolve);
     });
   }
 

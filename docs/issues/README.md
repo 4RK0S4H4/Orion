@@ -45,6 +45,39 @@ Chromium at 1280 (scale 1.25 for the window controls), dark and light.
 - **132.** Done 2026-12-02 (round 0067, decision 0086). Step 1: "sometimes the close button shows two red pixels above it" (`img/2026-12-02-close-red-pixels.png`: two red dots on the top edge of Close's hover layer, exactly where its straight top edge meets its corners, with faint dots at the same points on its left edge). Leftovers of the hover layer after it went back to transparent: Chromium repainting only part of a rounded layer whose color was animating, at Windows' 125% scale. The layer now keeps its fill and fades with opacity on its own compositing layer, so it is never repainted in parts. Not reproducible in headless Chromium; needs the owner's second look on Windows.
 - **133.** Done 2026-12-02 (round 0067, decision 0086). General: "toggles look way too big." The switch was M3's 52x32 at every density. Its size is now two tokens, `--s4-size-switch` and `--s4-size-switch-width`, that density sets: 40x20 in compact (Windows 11's toggle), 52x32 for touch; the handle, its travel, hover and press follow the height.
 
+## Motion in Parley and the motion sweep (2026-12-02, round 0067, decision 0087 for 137)
+
+The owner's notes from Parley (`templates/desktop-app.html`), then a sweep of every template, the Showcase and the 80 component
+pages with the mid-motion check extended to four kinds of glitch. Before and after frames (25, 50, 75%, the held end and the page a
+moment later, and a 20x slowed real playback) are in the round's scratch folder; the proofs are below each item.
+
+- **134.** Done 2026-12-02. "When expanding the quests folder the left most line shows up a second later" (`img/2026-12-02-tree-guide-late.png`). In the rail the
+  tree's outermost guide line sits 2px outside its folder's box, and Reveal clipped the box on both axes while it grew, so the line showed only once the reveal
+  let go. Reveal now clips only the axis that grows (`overflow: visible clip`; `clip visible` for a sideways close): a guide line, a focus ring or a row's round
+  end beside the box shows from the first frame. Proof: the new `late` check (the held end against the page a moment later) catches it on the old build.
+- **135.** Done 2026-12-02. "This accent line shows up for no reason, the one for resizing the side bar" (`img/2026-12-02-rail-collapsing.png`). While the rail
+  moved, every child was held at the expanded width, the grip too: 240 wide, it lay under the pointer that pressed the menu button and lit its line. The grip is
+  never held now. Proof: the `affordance` check (a grip, divider or focus ring that shows only mid-motion), `tests/fixtures/bad-motion-grip.html`.
+- **136.** Done 2026-12-02. "The tab buttons don't stay round like the side bar edge is becoming smaller faster than the buttons" (`img/2026-12-02-rail-expanded.png`).
+  The rows and the sliding highlight kept the expanded width and the moving edge cut their round ends square. Now the rows, the main action and the highlight
+  shrink with the edge and stay pills; only a row's label keeps its expanded width (so nothing re-wraps, decision 0072), cut by the row's own round end while it
+  fades. A tree's rows shrink too, their label and count on one line. Proof: the `shape` check (a round fill cut sideways by a box's edge mid-motion),
+  `tests/fixtures/bad-motion-shape.html`.
+- **137.** Done 2026-12-02 (decision 0087). Request: "search should automatically focus the search bar so I don't have to click twice then type." The person's own
+  click or tap on a search button (`[data-palette]`) puts the cursor in the palette's box, on a phone too; nothing else that opens does. Proof:
+  `skill/orion/scripts/cursor.mjs` in the page checker (`tests/fixtures/bad-cursor.html`) and the suite's palette check.
+- **138.** Done 2026-12-02. "The other items on the side bar like languages and files look very strange when collapsing, they just disappear a second later too late
+  and disappear sharply" (`img/2026-12-02-rail-sections.png`). The trees stayed fully shown while the edge moved and dropped out with `display: none` once the
+  collapse had arrived (and came back at once on expand); a style read between the two attributes could also drop them for a moment. They now fade with the
+  labels (State) and step out after the motion (`@starting-style` brings them back from 0); `data-s4-moving` goes on before `data-expanded` flips. Parley's
+  account name, which vanished the moment the rail started to collapse and shrank its row at the end (Settings jumped 8px), fades the same way and keeps its
+  row's height. Proof: the `late` and `snap` checks, `tests/fixtures/bad-motion-late.html` and `bad-motion-snap.html`.
+- **139.** Done 2026-12-02, found by the sweep. Opening or closing a page (Switch): the bar's title, Back and (on a phone) the nav bar changed at once at the
+  crossover, and a view's pinned FAB (`[data-fixed]`) left the screen at the first frame and popped back after the motion, because a transform on the view pinned
+  it to the view. The chrome now fades out with the old view and in with the new one (`S4.transition.sharedAxis(..., along)`), and a view that holds a pinned FAB
+  is moved by its parts. Seen in the Showcase, Calendar, Linnea, the editor, Stock, the kanban and the gallery.
+- **140.** Done 2026-12-02, found by the sweep. The website kit's component page did not load `accordion.js`, so its FAQ snapped open and shut natively.
+
 ## Found by review 5 (2026-11-25, round 0066 workstream B, decisions 0082 to 0085)
 
 - **111.** Done 2026-11-25 (round 0066, decision 0082). The Ink Track's selected option was a full accent fill, so Larkline, the Showcase's Settings, Tally, Mallet, Proof and Spool showed several accent selections at rest and the checker counted none (review 5 N2). The owner chose "Neutral fill": the ink is `on-surface` over the track; the page checker now warns on more than one accent selection fill (`tests/fixtures/loud-selection.html`).
