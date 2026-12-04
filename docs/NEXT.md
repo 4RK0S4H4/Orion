@@ -13,7 +13,7 @@ bars (the tab bar is the reference; one rule and one token). The rim, glow, shad
 edge and glow tokens are retired aliases until 1.3.0 (`migrations/1.2.0.json`). `edgeAudit` in the page checker and suite
 (`tests/fixtures/bad-edge.html`) replaces `glowAudit`. Core CSS 42.8 to 42.0 KB gzip. The flaky dial-pass contrast on the rail's
 "New Note" was the audit measuring the rail action's step-down crossfade; the dial pass now waits for motion to settle. **Next:** merge
-with `round67/motion` and `round67/browsers`, publish. **Needs the owner:** the Flat Glass steps in the iPhone and Desktop checks
+(already merged with `round67/browsers`), publish. **Needs the owner:** the Flat Glass steps in the iPhone and Desktop checks
 (the line on a menu, a snackbar, the FAB and the tab bar, light and dark).
 
 ## Before (2026-12-02, round 0067, branch `round67/motion`): Parley's motion, a motion sweep, search takes the cursor (decision 0087, issues 134 to 140)
@@ -27,7 +27,7 @@ button now puts the cursor in its search field (0087; `cursor.mjs` in the page c
 triage (`round67/browsers`), publish. **Needs the owner:** collapse and expand Parley's rail and open a folder on Windows; tap search on
 the iPhone (the keyboard should rise at once).
 
-## Now (2026-12-04, round 0067, branch `round67/browsers`): the first WebKit and Firefox CI run (issues 123 to 129)
+## Also (2026-12-04, round 0067, branch `round67/browsers`): the first WebKit and Firefox CI run (issues 123 to 129)
 
 The non-blocking `browsers` job's first run found 21 problems in WebKit and 10 in Firefox (suite), 5 and 9 (reach). Fixed in Orion:
 a closed menu or rich tooltip could stay on the page as a small glass box in WebKit (123), a virtual table printed every row and looped
