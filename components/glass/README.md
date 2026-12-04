@@ -11,13 +11,15 @@ into very clear glass; components never write it themselves. The full rules, num
 
 | What | Gets |
 |---|---|
-| Floating: menus, FABs, the floating toolbar, tooltips, snackbars, rich tooltips, floating panels, dialogs, the palette, `.s4-glass` | tint 75% (modal 90%, 96% on a phone), blur 8, saturate 150%, and one device-pixel line all the way round in `--s4-glass-edge-line`, following the corners (0088) |
+| Floating: menus, FABs, the floating toolbar, tooltips, snackbars, rich tooltips, floating panels, dialogs, the palette, `.s4-glass` | tint 75% (modal 90%, 96% on a phone), blur 8, saturate 150%, and one 1px line all the way round in `--s4-glass-edge-line` (the glass's own text color at 24%), following the corners (0088) |
 | Docked: the top app bar once content scrolls under it, the site header, the nav bar (the tab bar), a docked toolbar, an overlay rail | the tint and the blur and the same line, only on the edge that faces the content (0064, 0088) |
 | High contrast, reduced transparency, no `backdrop-filter`, `data-glass="off"` | solid |
 
-**One line, flat glass** (decision 0088): the line is neutral, never the accent (dark ink at 20% on light glass, white at 16%
-on dark), one device pixel wide on every screen, and the only thing at the edge: no rim, no glow, no shade, no lit top or
-bottom. The tab bar is the reference every glass surface matches; floating and docked glass share one token and one rule.
+**One line, flat glass** (decision 0088, amended 2026-12-04, issue 141): the line is one CSS pixel wide and drawn in the
+glass's own text color at 24% (`color-mix(in srgb, currentColor 24%, transparent)`: on-surface on surface glass, the FAB's
+on-color on a FAB), so dark glass gets a light line, light glass a dark one, and a light FAB in dark mode a dark one. It is never
+the accent, and it is the only thing at the edge: no rim, no glow, no shade, no lit top or bottom. The page checker proves it
+shows: at least 1.3:1 between the line on the glass and the glass (`tests/fixtures/bad-edge-color.html`). The tab bar is the reference every glass surface matches; floating and docked glass share one token and one rule.
 
 **Do**
 - Use `class="s4-glass"` for something of your own that floats over content; it gets the line by itself.
@@ -25,7 +27,7 @@ bottom. The tab bar is the reference every glass surface matches; floating and d
 **Don't**
 - Don't draw a rim, a glow, a shade or a line on only some sides of floating glass in an app: the page checker and the
   suite fail it (`tests/fixtures/bad-edge.html`).
-- Don't color the line with the accent, and don't put glass on content (cards, lists, panes, fields).
+- Don't set `--s4-glass-edge-line` to a fixed white or ink (it cannot show on glass of the same lightness), don't color it with the accent, and don't put glass on content (cards, lists, panes, fields).
 
 **Accessibility:** text on glass is `on-surface`, proven at 4.5:1 over any backdrop for every seed by
 `scripts/check-glass.mjs`, and FAB labels likewise; the line sits outside the text, so the proof is unchanged.
