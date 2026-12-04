@@ -21,7 +21,7 @@ import { resolve, dirname, basename, join, parse, sep } from 'node:path';
 import { createServer } from 'node:http';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
-import { knownClasses, silentAudit, windowAudit, glowAudit, ringAudit } from './silent.mjs';
+import { knownClasses, silentAudit, windowAudit, edgeAudit, ringAudit } from './silent.mjs';
 import { midMotion } from './midmotion.mjs';
 import { cursorAudit } from './cursor.mjs';
 
@@ -347,7 +347,7 @@ for (const page of pages) {
       r.roles.forEach((x) => errors.add(`${at} ${x}`));
       (r.dials || []).forEach((x) => errors.add(`${at} ${x}`));
       (r.windows || []).forEach((x) => errors.add(`${at} ${x}`));
-      (r.glow || []).forEach((x) => errors.add(`${at} ${x}`));   /* the glow scales with the surface (decision 0080) */   /* window controls are full cells to the window's edges (decision 0072) */   /* a dial attribute with a value Orion has no rule for (decision 0067) */
+      (r.edge || []).forEach((x) => errors.add(`${at} ${x}`));   /* flat glass: one even line (decision 0088) */   /* window controls are full cells to the window's edges (decision 0072) */   /* a dial attribute with a value Orion has no rule for (decision 0067) */
       (r.unknown || []).forEach((x) => errors.add(`${at} unknown class ${x}: nothing in Orion or the page defines it (check the name in the component's README)`));
       (r.broken || []).forEach((x) => errors.add(`${at} ${x}: the box is too narrow for its words (a fixed width, a column that cannot stack, or a part outside its component)`));
       (r.container || []).forEach((x) => errors.add(`${at} ${x}: put it inside its component (see its README)`));
@@ -363,7 +363,7 @@ for (const page of pages) {
       r.caseWarn.forEach((x) => warnings.add(`label may not be Title Case: ${x}`));
     };
     await p.evaluate(knownClasses);
-    const audited = async () => Object.assign(await p.evaluate(audit), await p.evaluate(silentAudit), { dials: await p.evaluate(() => (window.S4 && S4.theme && S4.theme.audit ? S4.theme.audit() : [])), windows: await p.evaluate(windowAudit), glow: await p.evaluate(glowAudit) });
+    const audited = async () => Object.assign(await p.evaluate(audit), await p.evaluate(silentAudit), { dials: await p.evaluate(() => (window.S4 && S4.theme && S4.theme.audit ? S4.theme.audit() : [])), windows: await p.evaluate(windowAudit), edge: await p.evaluate(edgeAudit) });
     report(await audited());
     /* a focused table row's ring shows on all four sides, over pinned cells and the scroll-edge cue (issue 113) */
     if (!v.isMobile) { await p.keyboard.press('Shift'); (await p.evaluate(ringAudit)).forEach((x) => errors.add(`[${v.name}] ${x}`)); }

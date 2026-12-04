@@ -45,19 +45,7 @@
     --s4-glass-max-stack: 2;
     --s4-glass-item-fill: 1;
     --s4-glass-item-outline: rgb(255 255 255 / 0.28);
-    --s4-glass-edge-width: 1px;
     --s4-glass-edge-line: rgb(23 23 26 / 0.2);
-    --s4-glass-edge-scale-standard: 1.5;
-    --s4-glass-edge-scale-large: 2;
-    --s4-glass-edge-top-alpha: 0.46;
-    --s4-glass-edge-side-alpha: 0;
-    --s4-glass-edge-bottom-alpha: 0.46;
-    --s4-glass-edge-lift: 1;
-    --s4-glass-glow-alpha: 0.144;
-    --s4-glass-glow-shade-alpha: 0.168;
-    --s4-glass-glow-flip: 0.6;
-    --s4-glass-glow-size: 12px;
-    --s4-glass-glow-ratio: 0.15;
     --s4-glass-fill-opacity: 0.07;
     --s4-glass-fill-selected-opacity: 0.14;
     --s4-icon-duo-opacity: 0.42;
@@ -528,9 +516,6 @@
       --s4-glass-backdrop-brightness-float: 1;
       --s4-glass-item-outline: rgb(255 255 255 / 0.28);
       --s4-glass-edge-line: rgb(255 255 255 / 0.16);
-      --s4-glass-edge-top-alpha: 0.12;
-      --s4-glass-edge-side-alpha: 0;
-      --s4-glass-edge-bottom-alpha: 0.12;
       --s4-glass-fill-opacity: 0.06;
       --s4-glass-fill-selected-opacity: 0.07;
       --s4-icon-duo-opacity: 0.38;
@@ -622,9 +607,6 @@
       --s4-glass-backdrop-brightness-float: 1;
       --s4-glass-item-outline: rgb(255 255 255 / 0.28);
       --s4-glass-edge-line: rgb(255 255 255 / 0.16);
-      --s4-glass-edge-top-alpha: 0.12;
-      --s4-glass-edge-side-alpha: 0;
-      --s4-glass-edge-bottom-alpha: 0.12;
       --s4-glass-fill-opacity: 0.06;
       --s4-glass-fill-selected-opacity: 0.07;
       --s4-icon-duo-opacity: 0.38;
@@ -715,9 +697,6 @@
     --s4-glass-backdrop-brightness-float: 1;
     --s4-glass-item-outline: rgb(255 255 255 / 0.28);
     --s4-glass-edge-line: rgb(23 23 26 / 0.2);
-    --s4-glass-edge-top-alpha: 0.46;
-    --s4-glass-edge-side-alpha: 0;
-    --s4-glass-edge-bottom-alpha: 0.46;
     --s4-glass-fill-opacity: 0.07;
     --s4-glass-fill-selected-opacity: 0.14;
     --s4-icon-duo-opacity: 0.42;
@@ -910,9 +889,6 @@
       --s4-glass-blur-float: 0px;
       --s4-glass-item-outline: rgb(255 255 255 / 0);
       --s4-glass-edge-line: rgb(255 255 255 / 0);
-      --s4-glass-edge-top-alpha: 0;
-      --s4-glass-edge-side-alpha: 0;
-      --s4-glass-edge-bottom-alpha: 0;
       --s4-scrim-opacity: 0.32;
       --s4-color-success: #0b4429;
       --s4-color-warning: #4d3200;
@@ -992,9 +968,6 @@
     --s4-glass-blur-float: 0px;
     --s4-glass-item-outline: rgb(255 255 255 / 0);
     --s4-glass-edge-line: rgb(255 255 255 / 0);
-    --s4-glass-edge-top-alpha: 0;
-    --s4-glass-edge-side-alpha: 0;
-    --s4-glass-edge-bottom-alpha: 0;
     --s4-scrim-opacity: 0.32;
     --s4-color-success: #0b4429;
     --s4-color-warning: #4d3200;
@@ -1092,9 +1065,6 @@
       --s4-glass-backdrop-brightness-float: 1;
       --s4-glass-item-outline: rgb(255 255 255 / 0);
       --s4-glass-edge-line: rgb(255 255 255 / 0);
-      --s4-glass-edge-top-alpha: 0;
-      --s4-glass-edge-side-alpha: 0;
-      --s4-glass-edge-bottom-alpha: 0;
       --s4-glass-fill-opacity: 0.06;
       --s4-glass-fill-selected-opacity: 0.07;
       --s4-icon-duo-opacity: 0.38;
@@ -1196,9 +1166,6 @@
       --s4-glass-backdrop-brightness-float: 1;
       --s4-glass-item-outline: rgb(255 255 255 / 0);
       --s4-glass-edge-line: rgb(255 255 255 / 0);
-      --s4-glass-edge-top-alpha: 0;
-      --s4-glass-edge-side-alpha: 0;
-      --s4-glass-edge-bottom-alpha: 0;
       --s4-glass-fill-opacity: 0.06;
       --s4-glass-fill-selected-opacity: 0.07;
       --s4-icon-duo-opacity: 0.38;
@@ -1300,9 +1267,6 @@
       --s4-glass-backdrop-brightness-float: 1;
       --s4-glass-item-outline: rgb(255 255 255 / 0);
       --s4-glass-edge-line: rgb(255 255 255 / 0);
-      --s4-glass-edge-top-alpha: 0;
-      --s4-glass-edge-side-alpha: 0;
-      --s4-glass-edge-bottom-alpha: 0;
       --s4-glass-fill-opacity: 0.06;
       --s4-glass-fill-selected-opacity: 0.07;
       --s4-icon-duo-opacity: 0.38;
@@ -1404,9 +1368,6 @@
       --s4-glass-backdrop-brightness-float: 1;
       --s4-glass-item-outline: rgb(255 255 255 / 0);
       --s4-glass-edge-line: rgb(255 255 255 / 0);
-      --s4-glass-edge-top-alpha: 0;
-      --s4-glass-edge-side-alpha: 0;
-      --s4-glass-edge-bottom-alpha: 0;
       --s4-glass-fill-opacity: 0.06;
       --s4-glass-fill-selected-opacity: 0.07;
       --s4-icon-duo-opacity: 0.38;
@@ -1558,9 +1519,6 @@
       --s4-glass-blur-float: 0px;
       --s4-glass-item-outline: rgb(255 255 255 / 0);
       --s4-glass-edge-line: rgb(255 255 255 / 0);
-      --s4-glass-edge-top-alpha: 0;
-      --s4-glass-edge-side-alpha: 0;
-      --s4-glass-edge-bottom-alpha: 0;
     }
     }
   :where(:root[data-glass="off"], :root[data-glass="off"] [data-theme]) {
@@ -1579,9 +1537,6 @@
     --s4-glass-blur-float: 0px;
     --s4-glass-item-outline: rgb(255 255 255 / 0);
     --s4-glass-edge-line: rgb(255 255 255 / 0);
-    --s4-glass-edge-top-alpha: 0;
-    --s4-glass-edge-side-alpha: 0;
-    --s4-glass-edge-bottom-alpha: 0;
   }
   @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
     :where(:root, [data-theme]) {
@@ -1600,9 +1555,6 @@
       --s4-glass-blur-float: 0px;
       --s4-glass-item-outline: rgb(255 255 255 / 0);
       --s4-glass-edge-line: rgb(255 255 255 / 0);
-      --s4-glass-edge-top-alpha: 0;
-      --s4-glass-edge-side-alpha: 0;
-      --s4-glass-edge-bottom-alpha: 0;
     }
     }
 }

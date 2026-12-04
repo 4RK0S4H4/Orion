@@ -23,7 +23,7 @@
      bad-overfull.html  a control whose label is wider than its box (decision 0073)
      bad-row-ring.html  a focused data-table row drawn with the row's own outline, under its pinned cells (issue 113)
      bad-press-seam.html  a fused multi-select option whose press layer keeps the fill's square seam (issue 118, decision 0025)
-     bad-glow.html      a glass glow turned up to 40% of the surface's height on a FAB and a toolbar (decision 0080)
+     bad-edge.html      a FAB with the old lit rim and glow, a floating toolbar with a line on its top only (decision 0088)
      bad-nav-200.html, bad-dirflip.html, bad-long-slot.html  proofs for the reach passes reflowz, dirflip and long320 (decision 0073)
      bad-stamp.html     <meta name="orion"> says 0.9.0 but the page loads this version (decision 0075)
      loud-screen.html   two filled actions and a pressed "All" chip on one screen (a warning, decision 0070)
@@ -56,8 +56,8 @@ const CASES = [
   ['bad-select.html', /table\.bs-grid: a collection that selects several that Orion's selection model does not drive/, 'a hand-made grid that says aria-multiselectable'],
   ['bad-grip.html', /the column grip is covered at \d+% of its width by [^\n]*, so the border cannot be grabbed/, 'a column grip that overhangs under the next header'],
   ['bad-overfull.html', /button\.s4-button\.bf-day holds \d+px of content in a 28px box, \d+px past its (start|end) edge \("1000"\)/, 'a button whose label is wider than its box'],
-  ['bad-glow.html', /the glass glow on [^\n]*button\.s4-fab reaches 12\.0px into a 56px surface, more than 15% of its height[^\n]*decision 0080/, 'a glow deeper than 15% of a FAB'],
-  ['bad-glow.html', /the glass glow on [^\n]*div\.s4-toolbar reaches 12\.0px into a 64px surface/, 'a glow deeper than 15% of a toolbar'],
+  ['bad-edge.html', /the floating glass [^\n]*button\.s4-fab draws 3 edge layers [^\n]*a rim, a glow or a shade[^\n]*decision 0088/, 'floating glass with a lit rim and a glow (decision 0088)'],
+  ['bad-edge.html', /the floating glass [^\n]*div\.s4-toolbar draws a line on only some sides[^\n]*decision 0088/, 'floating glass with a line on only some sides'],
   ['bad-icons.html', /lean bundle: the page loads icons\.js \(every icon set\) but never switches sets; load icons-app\.js/, 'a lean page that loads every icon set (issue 109)'],
   ['bad-dial.html', /data-scale="roomy" is not a value of that dial; use default, compact or large/, 'an unknown data-scale value'],
   ['bad-stamp.html', /this page is stamped Orion 0\.9\.0 \(meta name="orion"\) but loads Orion \d+\.\d+\.\d+/, 'a stamp that disagrees with the loaded files'],

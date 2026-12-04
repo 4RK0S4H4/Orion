@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Known Bad: Glass With A Lit Edge</title>
+<!-- Known-bad fixture (decision 0088). tests/checker.mjs expects the page checker to FAIL this page: the app drew the old lit
+     edge back on its glass. The FAB has a rim top and bottom with a glow inside it, and the floating toolbar has a line along
+     its top only. Glass draws one even device-pixel line all the way round (a docked bar only on its content-facing edge),
+     and nothing else. Never "fix" it. -->
+<link rel="stylesheet" href="../../components/orion.css">
+<style>
+  .be-fab.s4-fab { box-shadow: inset 0 1px 1px 0 color-mix(in srgb, white 46%, transparent), inset 0 -1px 1px 0 color-mix(in srgb, white 46%, transparent), inset 0 8px 8px -8px color-mix(in srgb, white 14%, transparent); }
+  .be-tools.s4-toolbar { box-shadow: inset 0 1px 0 0 var(--s4-glass-edge-line); }
+</style>
+</head>
+<body>
+<main style="padding: 16px; display: grid; gap: 16px; justify-items: start">
+  <h1>Notes</h1>
+  <button class="s4-fab be-fab" type="button" aria-label="New Note"><span class="s4-icon" data-icon="add"></span></button>
+  <div class="s4-toolbar be-tools" role="toolbar" aria-label="Note Actions">
+    <button class="s4-icon-button" type="button" aria-label="Edit"><span class="s4-icon" data-icon="edit"></span></button>
+    <button class="s4-icon-button" type="button" aria-label="Share"><span class="s4-icon" data-icon="share"></span></button>
+  </div>
+</main>
+<script src="../../components/assets/icons.js"></script>
+<script src="../../components/orion.js"></script>
+</body>
+</html>

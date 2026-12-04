@@ -19,7 +19,8 @@
                       data-selectable) that Orion's selection model does not drive (no data-s4-multiselect, which only the
                       model writes): Shift+click, Shift with the arrows, Ctrl+A and Escape do nothing there (decision 0078).
                       A combobox's popup listbox is not one: focus stays in its field, typing and Enter pick
-     glowAudit()      the glass glow deeper than 15% of its surface's height plus 1px (decision 0080), as a list of problems
+     edgeAudit()      glass whose edge is not one even line (decision 0088): floating glass with a rim, a glow, a shade or a
+                      line on only some sides; a docked bar with more than its one line on the content-facing edge
      ringAudit()      a focused table row whose ring is missing on a side, under a pinned cell or the scroll-edge cue (issue 113)
    Words that may truncate (decision 0058: the timeline label, top app bar title, title bar title, text field value and date
    value) never count as split: they stay on one line behind an ellipsis. */
@@ -315,30 +316,40 @@ export function windowAudit() {
   return out;
 }
 
-/* Glow depth (decision 0080): the glow or shade inside a glass edge reaches at most 15% of the surface's height (3 to
-   12px), so a tooltip or a snackbar is not mostly glow. For every shown element with a backdrop filter, the depth is read
-   from its computed box-shadow (the inset layers whose blur equals their offset and whose spread is minus the offset)
-   and must not pass 15% of its layout height (offsetHeight: transforms of a pop or a rise do not count) plus 1px.
-   Returns a list of problems. */
-export function glowAudit() {
+/* Flat glass (decision 0088): every glass surface ends in one even device-pixel line and nothing else. For every shown glass
+   surface whose backdrop filter is on (Orion's glass classes, an app's own .s4-glass and FABs), the visible inset layers of
+   its computed box-shadow are read. Floating glass draws exactly one: no offset, no blur, a spread of at most 1px (a ring all
+   the way round, following the corners). A docked bar (the scrolled top bar, the site header, the nav bar, a docked toolbar,
+   an overlay rail) draws exactly one too, offset on one axis only, with no blur and no spread (its content-facing edge).
+   Anything else is a rim, a glow, a shade or a line on only some sides. Returns a list of problems. */
+export function edgeAudit() {
   const out = [];
+  const GLASS = '.s4-glass, .s4-top-app-bar[data-scrolled], .s4-site-header[data-scrolled], .s4-site-panel[data-open], .s4-nav-bar, .s4-nav-rail:is([data-modal], [data-overlay]), .s4-toolbar, .s4-menu, .s4-dialog, .s4-bottom-sheet, .s4-side-sheet, .s4-rich-tooltip, .s4-tooltip, .s4-snackbar, .s4-fab';
+  const DOCKED = '.s4-top-app-bar, .s4-site-header, .s4-nav-bar, .s4-toolbar[data-type="docked"], .s4-nav-rail';
   const path = (e) => { const bits = []; for (let n = e; n && n !== document.body && bits.length < 3; n = n.parentElement) { let s = n.tagName.toLowerCase(); if (n.id) s += '#' + n.id; else if (n.classList.length) s += '.' + [...n.classList].slice(0, 2).join('.'); bits.unshift(s); } return bits.join(' > '); };
   const layers = (v) => { const o = []; let d = 0, cur = ''; for (const ch of v) { if (ch === '(') d++; if (ch === ')') d--; if (ch === ',' && !d) { o.push(cur); cur = ''; } else cur += ch; } if (cur.trim()) o.push(cur); return o; };
-  for (const el of document.querySelectorAll('[class*="s4-"]')) {
+  for (const el of document.querySelectorAll(GLASS)) {
     const cs = getComputedStyle(el), bf = cs.backdropFilter || cs.webkitBackdropFilter;
-    if (!bf || bf === 'none' || cs.boxShadow === 'none' || !el.getClientRects().length || cs.visibility === 'hidden') continue;
-    const h = el.offsetHeight; if (!h) continue;
-    let depth = 0;
-    for (const l of layers(cs.boxShadow)) {
+    if (!bf || bf === 'none' || !el.getClientRects().length || cs.visibility === 'hidden' || !el.offsetHeight) continue;
+    const seen = [];
+    for (const l of cs.boxShadow === 'none' ? [] : layers(cs.boxShadow)) {
       if (!/\binset\b/.test(l)) continue;
       const color = (l.match(/(?:rgba?|oklch|oklab|color|hsla?)\([^)]*\)|transparent/) || [''])[0];
-      if (color === 'transparent' || /[,/]\s*0\s*\)$/.test(color)) continue;   /* a glow at strength 0 draws nothing */
-      const n = l.replace(color, '').match(/-?[\d.]+px/g); if (!n || n.length < 4) continue;
-      const [x, y, b, s] = n.map(parseFloat);
-      if (x === 0 && y !== 0 && Math.abs(b - Math.abs(y)) < 0.01 && Math.abs(s + Math.abs(y)) < 0.01) depth = Math.max(depth, Math.abs(y));
-      if (y === 0 && x !== 0 && Math.abs(b - Math.abs(x)) < 0.01 && Math.abs(s + Math.abs(x)) < 0.01) depth = Math.max(depth, Math.abs(x));
+      if (color === 'transparent' || /[,/]\s*0\s*\)$/.test(color)) continue;   /* a layer at strength 0 draws nothing */
+      const n = l.replace(color, '').match(/-?[\d.]+px/g); if (!n || n.length < 2) continue;
+      const [x, y, b = 0, s = 0] = n.map(parseFloat);
+      if (!x && !y && !s) continue;   /* draws nothing */
+      seen.push({ x, y, b, s });
     }
-    if (depth > 0.15 * h + 1) out.push(`the glass glow on ${path(el)} reaches ${depth.toFixed(1)}px into a ${h}px surface, more than 15% of its height (${(0.15 * h).toFixed(1)}px): the glow scales with the surface (decision 0080: leave --s4-glass-glow-ratio and -size as they are; glass of the app's own takes the .s4-glass class, which measures its height)`);
+    const docked = el.matches(DOCKED), what = docked ? 'the docked bar' : 'the floating glass';
+    const tell = seen.map((v) => `${v.x} ${v.y} ${v.b} ${v.s}`).join('; ');
+    if (seen.length > 1) { out.push(`${what} ${path(el)} draws ${seen.length} edge layers (${tell}): a rim, a glow or a shade; glass draws one even line and nothing else (decision 0088)`); continue; }
+    const v = seen[0];
+    if (!v) { if (!docked) out.push(`the floating glass ${path(el)} draws no edge line: floating glass draws one device-pixel line all the way round in --s4-glass-edge-line (decision 0088)`); continue; }
+    if (v.b > 0.01) out.push(`${what} ${path(el)} draws a blurred edge (${tell}): a glow or a soft rim; glass draws one sharp line (decision 0088)`);
+    else if (docked && (v.s || (v.x && v.y) || Math.max(Math.abs(v.x), Math.abs(v.y)) > 1.01)) out.push(`the docked bar ${path(el)} draws its line as ${tell}: a docked bar draws one device-pixel line only on the edge that faces the content (decision 0088)`);
+    else if (!docked && (v.x || v.y)) out.push(`the floating glass ${path(el)} draws a line on only some sides (${tell}): floating glass draws one line all the way round (decision 0088)`);
+    else if (!docked && v.s > 1.01) out.push(`the floating glass ${path(el)} draws a ${v.s}px edge: the line is one device pixel (decision 0088)`);
   }
   return out;
 }
