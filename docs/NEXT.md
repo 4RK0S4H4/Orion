@@ -5,7 +5,18 @@
 Read [`framework.md`](framework.md) for how the system fits together and [`decisions/README.md`](decisions/README.md)
 for what applies today. The full log up to 2026-11-13 is in [`history/NEXT-2026-10-to-11-13.md`](history/NEXT-2026-10-to-11-13.md).
 
-## Now (2026-12-02, round 0067, branch `round67/motion`): Parley's motion, a motion sweep, search takes the cursor (decision 0087, issues 134 to 140)
+## Now (2026-12-04, round 0067, branch `round67/glass`): flat glass, one even line (decision 0088)
+
+The owner's Flat Glass Edge lab picks (Q1 B Hairline All Round, Q2 A neutral line, Q3 B same line on docked bars) are built: every glass
+surface draws one neutral device-pixel `--s4-glass-edge-line`, all the way round on floating glass, on the content-facing edge of docked
+bars (the tab bar is the reference; one rule and one token). The rim, glow, shade, flip, `--_glass-h` and `glass.js` are gone; twelve
+edge and glow tokens are retired aliases until 1.3.0 (`migrations/1.2.0.json`). `edgeAudit` in the page checker and suite
+(`tests/fixtures/bad-edge.html`) replaces `glowAudit`. Core CSS 42.8 to 42.0 KB gzip. The flaky dial-pass contrast on the rail's
+"New Note" was the audit measuring the rail action's step-down crossfade; the dial pass now waits for motion to settle. **Next:** merge
+with `round67/motion` and `round67/browsers`, publish. **Needs the owner:** the Flat Glass steps in the iPhone and Desktop checks
+(the line on a menu, a snackbar, the FAB and the tab bar, light and dark).
+
+## Before (2026-12-02, round 0067, branch `round67/motion`): Parley's motion, a motion sweep, search takes the cursor (decision 0087, issues 134 to 140)
 
 The owner's Parley notes are fixed: the tree's guide line reveals with its folder (Reveal clips only the growing axis); the rail's rows,
 main action and highlight shrink with the edge and stay round, the grip's accent line no longer lights while the rail moves, and the

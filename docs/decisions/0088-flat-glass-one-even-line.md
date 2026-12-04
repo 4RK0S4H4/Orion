@@ -33,3 +33,10 @@ likes, costs nothing to compute, and frees core CSS and script budget.
 
 ## Rules bullet (for CLAUDE.md)
 - Decision 0088 (flat glass, replaces the edge of 0034/0036/0037/0080): every glass surface draws one neutral device-pixel line, `--s4-glass-edge-line`: floating glass all the way round (following its corners), docked bars (top bar scrolled, site header, the tab bar, docked toolbar, overlay rail) only on the edge facing the content; no rim, glow, shade or lit top; the glass itself is unchanged; the tab bar stays docked and is the reference.
+
+## Built (2026-12-04, round 0067, branch `round67/glass`)
+`components/glass/glass.css` draws `inset 0 0 0 var(--_hair) var(--s4-glass-edge-line)` on every floating glass surface and the
+one-edge version on docked bars, from the same `--_hair` and token; the rim, glow, shade, flip, `--_glass-h` and `glass.js` are
+gone, and the twelve retired tokens are aliases with no effect until 1.3.0 (`migrations/1.2.0.json`). Proof: `edgeAudit`
+(`skill/orion/scripts/silent.mjs`) in the page checker and the suite fails floating glass with a rim, a glow, a shade or a line
+on only some sides, and a docked bar with more than its one line (`tests/fixtures/bad-edge.html`, `npm run test:checker`).

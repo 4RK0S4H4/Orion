@@ -8,7 +8,16 @@ All notable changes to Orion are recorded here. The format follows [Keep a Chang
 
 ## [1.2.0] - Unreleased
 
-Rounds 0059 to 0066 (decisions 0067 to 0085: dial values, one accent job, the lean bundle, the name Orion, window controls, the two QA passes, versions and upgrades, selecting several, a softer glow, real requests and headroom, a neutral Ink Track, tables at common widths, getting past the chrome). The release is dated after round 0066 B and the finish line in `docs/PLAN.md`; no git tag is needed (decision 0075).
+Rounds 0059 to 0066 (decisions 0067 to 0085: dial values, one accent job, the lean bundle, the name Orion, window controls, the two QA passes, versions and upgrades, selecting several, a softer glow (since replaced by flat glass, 0088), real requests and headroom, a neutral Ink Track, tables at common widths, getting past the chrome). The release is dated after round 0066 B and the finish line in `docs/PLAN.md`; no git tag is needed (decision 0075).
+
+Flat glass: one even line (round 0067, decision 0088, the owner's answers to the Flat Glass Edge lab).
+
+- Changed: every glass surface ends in one neutral device-pixel line, `--s4-glass-edge-line` (ink 20% on light glass, white 16% on dark). Floating glass (menus, tooltips, snackbars, FABs, floating toolbars, panels, dialogs, the palette, an app's own `.s4-glass`) draws it all the way round, following the corners; docked bars (the scrolled top bar, the site header, the nav bar, a docked toolbar, an overlay rail) draw the same line on the edge that faces the content, from one rule. The lit rim top and bottom, the glow, the edge shade and the lightness flip are gone (replaces the edge of decisions 0029 to 0031, 0033, 0034, 0036, 0037 and 0080). The tint, blur and color boost do not change.
+- Removed: `components/glass/glass.js` (it only measured heights for the glow) and the per-component `--_glass-h`. Retired, kept as aliases with no effect until 1.3.0 (`migrations/1.2.0.json`): `--s4-glass-edge-width`, `-edge-scale-standard`, `-edge-scale-large`, `-edge-top-alpha`, `-edge-side-alpha`, `-edge-bottom-alpha`, `-edge-lift`, `--s4-glass-glow-alpha`, `-glow-shade-alpha`, `-glow-flip`, `-glow-size`, `-glow-ratio`.
+- Changed: the page checker and the suite run `edgeAudit` (floating glass with a rim, a glow, a shade or a line on only some sides fails; a docked bar with more than its one line fails) instead of `glowAudit`; `tests/fixtures/bad-edge.html` replaces `bad-glow.html`. Core CSS is 0.8 KB smaller gzipped (42.8 to 42.0), core JS 0.15 KB (38.2 to 38.1), the site CSS 0.8 KB (42.9 to 42.1).
+- Added: a Flat Glass step to the iPhone and Desktop checks.
+- Fixed: the dial pass measured contrast mid-crossfade when a view change stepped the rail's action down or up (a flaky 2.67:1 on "New Note"); it now waits for every finite motion to arrive before measuring a view or an open overlay.
+- Fixed: `upgrade.mjs --write` failed on the unescaped `sharedAxis(` pattern in `migrations/1.2.0.json`.
 
 Motion fixes from Parley and a motion sweep, and a search that takes the cursor (round 0067, decision 0087, issues 134 to 140).
 

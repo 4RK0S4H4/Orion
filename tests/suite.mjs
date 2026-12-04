@@ -1755,6 +1755,9 @@ async function runDialPage(browser, preset, rel, mode) {
       for (const v of views) {
         await page.evaluate((v) => { const a = document.querySelector('.s4-app'); if (window.S4 && S4.app && a) S4.app.go(a, v); }, v);
         await page.waitForTimeout(450);
+        /* switching views can step the rail's action down or up (decision 0070), a State crossfade of its fill and its label:
+           measured mid-crossfade under load, "New Note" read 2.67:1 (round 0067). Measure once every finite motion has arrived. */
+        await page.waitForFunction(() => !document.getAnimations().some((a) => { try { return (a.playState === 'running' || a.pending) && a.effect.getComputedTiming().iterations !== Infinity; } catch (e) { return false; } }), null, { timeout: 4000 }).catch(() => {});
         await checks(`view ${v}`);
         if (preset.dial && (v === 'controls' || v === 'home')) await pressAudit(page, add);
       }
@@ -1766,6 +1769,7 @@ async function runDialPage(browser, preset, rel, mode) {
         for (const l of b) {
           if (!(await l.isVisible().catch(() => false))) continue;
           try { await l.scrollIntoViewIfNeeded({ timeout: 1000 }); await l.click({ timeout: 1500 }); await page.waitForTimeout(380); } catch (e) { continue; }
+          await page.waitForFunction(() => !document.getAnimations().some((a) => { try { return (a.playState === 'running' || a.pending) && a.effect.getComputedTiming().iterations !== Infinity; } catch (e) { return false; } }), null, { timeout: 4000 }).catch(() => {});
           (await page.evaluate(nestAudit, 8)).forEach((m) => add('open overlay: ' + m));
           (await page.evaluate(dialAudit, { dial: true })).forEach((m) => add('open overlay: ' + m));
           (await page.evaluate(contrastAudit)).forEach((m) => add('open overlay: ' + m));
