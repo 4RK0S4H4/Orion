@@ -347,5 +347,12 @@ window.S4_REVIEW_DEMOS = [
       { id: 'line', label: 'Line color', options: [{ v: 'A', label: 'Docked Bar Line' }, { v: 'B', label: 'Tinted From The Accent' }, { v: 'Other', label: 'Describe in notes' }] },
       { id: 'where', label: 'Where the line goes', options: [{ v: 'A', label: 'Floating Glass Only' }, { v: 'B', label: 'Same Line Everywhere' }, { v: 'Other', label: 'Describe in notes' }] }
     ]
+  },
+  {
+    id: 'glass-clarity', title: 'Glass Clarity', href: 'explore/review-glass-clarity.html',
+    questions: [
+      { id: 'tint', label: 'Glass clarity', help: 'The glass with the new line (issue 141); only the tint changes. Blur and color boost stay.',
+        options: [{ v: 'A', label: 'Today (75%)' }, { v: 'B', label: 'Clearer (65%)' }, { v: 'C', label: 'Clearest (55%)' }, { v: 'Other', label: 'Describe in notes' }] }
+    ]
   }
 ];
