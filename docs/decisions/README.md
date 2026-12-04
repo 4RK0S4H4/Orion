@@ -18,7 +18,7 @@ reasoning. A decision isn't reopened without the owner; a new one gets the next 
 | Repo, build, generated files | 0002, 0041 |
 | Glass: where it goes (chrome and overlays only, two layers max, solid fallbacks, AA floor) | 0004 |
 | Glass: the look (tint 75%, blur 8px, saturate 150%, no shadow) | 0021, 0028, 0035, 0017 |
-| Glass: the edge (one neutral device-pixel line, all round on floating glass, on the content-facing edge of docked bars) | 0088, 0064 |
+| Glass: the edge (one 1px line in the glass's own text color at 24%, all round on floating glass, on the content-facing edge of docked bars) | 0088, 0064 |
 | Items on glass are tints, not solid patches | 0043 (replaces 0015) |
 | Motion: pop, drop, slide, rise, shared axis; only transform and opacity | 0022, amended by 0042 (liquid ink) |
 | Shape and fill: nothing outlined, small things are pills, no sharp corners, inputs medium-rounded | 0023, 0024, 0025 |
@@ -60,9 +60,9 @@ reasoning. A decision isn't reopened without the owner; a new one gets the next 
 | 0026 | Joined Capsule button groups | Superseded by 0059 (the Ink Track); its glass lab part stands |
 | 0027 | Glass edge matches the playground | Refined by 0028–0037 |
 | 0028 | Owner's glass numbers, edge glow and sheen | Refined by 0034–0037 |
-| 0029 | Edge width follows the screen density | Replaced by 0088 (edge: one device pixel on every screen) |
+| 0029 | Edge width follows the screen density | Replaced by 0088 (edge: one CSS pixel on every screen) |
 | 0030 | Glow follows the edge light | Replaced by 0088 (edge) |
-| 0031 | Edge light color from the surface | Replaced by 0088 (edge: the line is neutral) |
+| 0031 | Edge light color from the surface | Replaced by 0088 (edge: the line is the glass's own text color) |
 | 0032 | Colored FABs at 90% tint | Active |
 | 0033 | Top and bottom lit equally | Replaced by 0088 (edge) |
 | 0034 | Edge calibrated to the iOS tab bar | Replaced by 0088 (edge) |
@@ -119,6 +119,6 @@ reasoning. A decision isn't reopened without the owner; a new one gets the next 
 | 0085 | Quieter accents and selection polish (refines 0070; issue 115): `.s4-button[data-color="neutral"]`, the rail's stepped-down action neutral, app scores `on-surface-variant`, the selection bar spans the top app bar with words from 840, no resting selection while a list is the only pane | Active (round 0066 B, under the owner's handover) |
 | 0086 | Window controls at Windows' size, Close in Windows' red, a compact switch, a rail whose items scroll (amends 0072, 0074, 0079; issues 130 to 133): marks 10px across with a 1px stroke, Close `--s4-color-window-close` in both modes, state layers fade with opacity, `--s4-size-switch` (compact 40x20), the rail's items scroll between a fixed header and footer | Active (round 0067, the owner's Desktop Check) |
 | 0087 | A search button puts the cursor in its search field (amends 0049; issue 137): the person's own click or tap on a search button (`[data-palette]`) puts the cursor in its box, on a phone too; nothing else that opens does; `cursor.mjs` in the page checker and the suite prove both sides | Active (round 0067, the owner's request) |
-| 0088 | Flat glass: one even line all round (replaces the edge of 0034, 0036, 0037, 0080; keeps 0064's docked hairline): floating glass draws one neutral device-pixel `--s4-glass-edge-line` all round, docked bars the same line on the content-facing edge, no rim, glow or shade; the tab bar stays docked and is the reference | Accepted (owner, 2026-12-04; being built in round 0067) |
+| 0088 | Flat glass: one even line all round (replaces the edge of 0034, 0036, 0037, 0080; keeps 0064's docked hairline): floating glass draws one `--s4-glass-edge-line` all round, docked bars the same line on the content-facing edge, no rim, glow or shade; the tab bar stays docked and is the reference. Amended 2026-12-04 (issue 141): the line is 1 CSS px in the glass's own text color at 24% | Accepted (owner, 2026-12-04; built in round 0067, amended for issue 141) |
 
 Round 0061 also fixed two iPhone bugs with no decision of their own (issues 71, 72 in `docs/issues/README.md`; notes `docs/history/round-0061/mobile.md`): a place-holding container rings only for the keyboard (`data-s4-input`), and the nav bar's highlight is a rounded rectangle holding its label again.

@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Orion: Glass Clarity</title>
+<link rel="stylesheet" href="../components/orion.css">
+<style>
+/* The quiz around the previews: layout only (decision 0048). Looks come from Orion. */
+body { margin: 0; background: var(--md-sys-color-surface); color: var(--md-sys-color-on-surface); }
+.lab { max-inline-size: var(--s4-layout-content-wide, 1200px); margin: 0 auto; padding: var(--s4-space-6) var(--s4-space-4) var(--s4-space-16); display: flex; flex-direction: column; gap: var(--s4-space-10); }
+.lab h1, .lab h2, .lab p { margin: 0; }
+.lab-intro { display: flex; flex-direction: column; gap: var(--s4-space-3); max-inline-size: 72ch; }
+.lab-intro p, .lab-sec > p { color: var(--md-sys-color-on-surface-variant); }
+.lab-sec { display: flex; flex-direction: column; gap: var(--s4-space-2); }
+.lab-sec > .rv-group { --rv-min: 720px; margin-block-start: var(--s4-space-3); }
+
+/* ================= what is being judged: everything below lives inside the previews ================= */
+.pv { display: flex; flex-direction: column; gap: var(--s4-space-3); padding: var(--s4-space-3); }
+.pv-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: var(--s4-space-3); justify-items: center; }
+.pv-mode { display: flex; flex-direction: column; gap: var(--s4-space-1); inline-size: 100%; max-inline-size: 390px; min-inline-size: 0; }
+.pv-cap { font-size: var(--md-sys-typescale-label-medium-size); line-height: var(--md-sys-typescale-label-medium-line-height); font-weight: var(--md-sys-typescale-label-medium-weight); color: var(--md-sys-color-on-surface-variant); }
+.slot { inline-size: 100%; block-size: 640px; }
+
+/* ---- the phone scene: busy solid content (a photo made of shapes, a vivid record sleeve, a card, dark, light and colored tiles)
+        under real Orion glass with the line as it ships (1px, the glass's own text color at 24%, decision 0088 amended): a menu,
+        a snackbar, two FABs and the nav bar (the tab bar, docked). Its colors are Orion's chart and fixed tokens. Only the tint
+        changes between options (--s4-glass-tint-opacity-float and -fab, set on the scene by the script); blur 8 and color boost
+        150% stay as they are. ---- */
+.sc { position: relative; inline-size: 100%; overflow: hidden; border-radius: var(--md-sys-shape-corner-extra-large); background: var(--md-sys-color-surface); color: var(--md-sys-color-on-surface); font-family: var(--md-sys-typescale-body-medium-font); }
+.sc:not(.zm-in) { block-size: 640px; }
+.sc-photo { position: absolute; inset: 0 0 auto 0; block-size: 230px; overflow: hidden; background: linear-gradient(180deg, color-mix(in oklab, var(--s4-chart-1) 55%, var(--md-sys-color-on-secondary-fixed)) 0%, var(--s4-chart-5) 45%, var(--s4-chart-2) 72%, var(--s4-chart-4) 100%); }
+.sc-photo i { position: absolute; display: block; }
+.sc-sun { inline-size: 96px; block-size: 96px; inset-inline-start: 22%; inset-block-start: 100px; border-radius: 50%; background: radial-gradient(circle at 50% 45%, var(--md-sys-color-secondary-fixed) 0 30%, var(--s4-chart-4) 60%, var(--s4-chart-2) 100%); }
+.sc-hill-1 { inline-size: 70%; block-size: 160px; inset-inline-start: -10%; inset-block-start: 170px; border-radius: 50% 50% 0 0; background: var(--s4-chart-3); }
+.sc-hill-2 { inline-size: 80%; block-size: 150px; inset-inline-end: -20%; inset-block-start: 160px; border-radius: 50% 50% 0 0; background: color-mix(in oklab, var(--s4-chart-1) 60%, var(--md-sys-color-on-secondary-fixed)); }
+.sc-hill-3 { inline-size: 120%; block-size: 120px; inset-inline-start: -10%; inset-block-start: 205px; border-radius: 50% 50% 0 0; background: var(--md-sys-color-on-secondary-fixed); }
+.sc-art { position: absolute; inset-block-start: 244px; inset-inline-start: 16px; inline-size: 120px; block-size: 120px; border-radius: 20px; overflow: hidden; background: color-mix(in oklab, var(--s4-chart-1), var(--s4-chart-5)); }
+.sc-art::before { content: ""; position: absolute; inset: 20px; border-radius: 50%; background: radial-gradient(circle, transparent 0 16%, color-mix(in oklab, var(--s4-chart-5) 70%, var(--md-sys-color-secondary-fixed)) 17% 36%, transparent 37% 52%, color-mix(in oklab, color-mix(in oklab, var(--s4-chart-1), var(--s4-chart-5)) 75%, var(--md-sys-color-on-secondary-fixed)) 53% 100%); }
+.sc-art::after { content: ""; position: absolute; inset: 54px; border-radius: 50%; background: var(--md-sys-color-secondary-fixed); }
+.sc-card { position: absolute; inset-block-start: 244px; inset-inline: 148px 12px; margin: 0; }
+.sc-card b { display: block; font-size: var(--md-sys-typescale-title-medium-size); line-height: var(--md-sys-typescale-title-medium-line-height); font-weight: 600; }
+.sc-card span { display: block; font-size: var(--md-sys-typescale-body-small-size); line-height: var(--md-sys-typescale-body-small-line-height); color: var(--md-sys-color-on-surface-variant); }
+.sc-tiles { position: absolute; inset-block-start: 400px; inset-inline: 12px; block-size: 236px; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+.sc-tiles i { display: block; border-radius: 16px; background: var(--md-sys-color-on-secondary-fixed); }
+.sc-tiles i:nth-child(2) { background: var(--md-sys-color-secondary-fixed); }
+.sc-tiles i:nth-child(3) { background: var(--s4-chart-2); }
+
+/* placing the real components in the scene (their looks are Orion's own) */
+.sc .g-menu { position: absolute; inset-block-start: 132px; inset-inline-end: 12px; inline-size: 168px; }
+.sc .g-fab { position: absolute; inset-block-start: 330px; inset-inline-start: 104px; }
+.sc .g-xfab { position: absolute; inset-block-start: 430px; inset-inline-end: 16px; }
+.sc .g-snack { position: absolute; inset-block-end: 92px; inset-inline: 12px; inline-size: auto; min-inline-size: 0; max-inline-size: none; }
+.sc .g-nav { position: absolute; inset: auto 0 0 0; }
+
+/* ---- the zoomed FAB edge ---- */
+.zm-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr)); gap: var(--s4-space-3); }
+.zm-cell { display: flex; flex-direction: column; gap: var(--s4-space-1); min-inline-size: 0; }
+.zm-win { position: relative; block-size: 220px; overflow: hidden; border-radius: var(--md-sys-shape-corner-large); background: var(--md-sys-color-surface); }
+.zm-in.sc { position: absolute; inset-block-start: 0; inset-inline-start: 0; inline-size: 260px; block-size: 140px; border-radius: 0; transform-origin: 0 0; transform: translate(calc(var(--zw, 160px) / 2 - 4 * 92px), calc(110px - 4 * 58px)) scale(4); }
+.zm-art { position: absolute; inset-block-start: 10px; inset-inline-start: 10px; inline-size: 100px; block-size: 110px; border-radius: 16px; background: color-mix(in oklab, var(--s4-chart-1), var(--s4-chart-5)); }
+.zm-in .zm-fab { position: absolute; inset-block-start: 40px; inset-inline-start: 80px; }
+</style>
+</head>
+<body>
+<main class="lab">
+  <header class="lab-intro">
+    <h1 class="s4-headline-small">Glass Clarity</h1>
+    <p class="s4-body-large">You said the glass no longer looks transparent. The line is fixed already: it is one point wide and drawn in the glass’s own text color at 24%, so a light FAB gets a dark line and dark glass a light one. This lab asks the other half: should the glass itself be clearer?</p>
+    <p class="s4-body-large">Each preview is a phone over busy content (a photo, a record sleeve, a card, dark, light and orange tiles) with the real menu, a snackbar, two FABs and the tab bar, all with the new line. Only the tint changes: how much of the glass’s own color covers what is behind it. Blur 8 and color boost 150% stay as they are. Each option says whether text on the glass still reads over the worst content in the preview. Tap a card’s header to pick it; tapping a preview never answers.</p>
+  </header>
+
+  <section class="lab-sec" aria-labelledby="q0">
+    <h2 class="s4-title-large" id="q0">At A Glance</h2>
+    <p>The FAB’s edge where it crosses the purple sleeve, four times bigger: today’s tint (75%) and the clearest option (55%).</p>
+    <div class="rv-preview pv" id="zoom"></div>
+  </section>
+
+  <section class="lab-sec" aria-labelledby="q1">
+    <h2 class="s4-title-large" id="q1">1. Glass Clarity</h2>
+    <p>Monochrome (the shipped accent), light and dark.</p>
+    <div class="rv-group" role="radiogroup" aria-label="Glass clarity" id="g-tint"></div>
+  </section>
+</main>
+<footer></footer>
+<script src="../components/assets/icons.js"></script>
+<script src="../components/orion.js"></script>
+<script src="lib/questions.js"></script>
+<script src="lib/review.js"></script>
+<script>
+(function () {
+  /* ---- contrast of text on the glass over the worst content in the preview (WCAG 2) ---- */
+  var probeBox = document.createElement('div'); probeBox.setAttribute('aria-hidden', 'true'); probeBox.setAttribute('data-s4-skip', '');
+  probeBox.style.cssText = 'position:absolute;inline-size:1px;block-size:1px;overflow:hidden;opacity:0;pointer-events:none';
+  document.body.appendChild(probeBox);
+  function rgbOf(css, theme) {
+    var p = document.createElement('i'); p.setAttribute('data-theme', theme); p.style.background = css; probeBox.appendChild(p);
+    var m = getComputedStyle(p).backgroundColor.match(/[\d.]+/g); p.remove();
+    return m ? [+m[0], +m[1], +m[2]] : [0, 0, 0];
+  }
+  function lum(c) { return c.map(function (v) { v = Math.min(255, Math.max(0, v)) / 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }).reduce(function (s, v, i) { return s + v * [0.2126, 0.7152, 0.0722][i]; }, 0); }
+  function ratio(a, b) { var x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); }
+  function mix(a, b, t) { return a.map(function (v, i) { return v * t + b[i] * (1 - t); }); }
+  /* the glass's color boost (CSS saturate(1.5)) on what shows through */
+  function sat(c) {
+    var s = 1.5, r = c[0], g = c[1], b = c[2];
+    return [(0.213 + 0.787 * s) * r + (0.715 - 0.715 * s) * g + (0.072 - 0.072 * s) * b,
+            (0.213 - 0.213 * s) * r + (0.715 + 0.285 * s) * g + (0.072 - 0.072 * s) * b,
+            (0.213 - 0.213 * s) * r + (0.715 - 0.715 * s) * g + (0.072 + 0.928 * s) * b];
+  }
+  /* the solid colors the scene is painted with; blur only averages them, so the worst is one of them */
+  var CONTENT = ['var(--s4-chart-1)', 'var(--s4-chart-2)', 'var(--s4-chart-3)', 'var(--s4-chart-4)', 'var(--s4-chart-5)', 'var(--md-sys-color-secondary-fixed)', 'var(--md-sys-color-on-secondary-fixed)', 'var(--md-sys-color-surface)', 'var(--md-sys-color-surface-container-highest)'];
+  function worst(theme, tint) {
+    var glass = rgbOf('var(--s4-glass-tint-float)', theme), text = rgbOf('var(--md-sys-color-on-surface)', theme);
+    var fab = rgbOf('var(--md-sys-color-primary-container)', theme), fabText = rgbOf('var(--s4-color-on-fab, var(--md-sys-color-on-primary-container))', theme);
+    var back = CONTENT.map(function (c) { return sat(rgbOf(c, theme)); });
+    var w = { text: Infinity, fab: Infinity };
+    back.forEach(function (b) {
+      w.text = Math.min(w.text, ratio(text, mix(glass, b, tint)));
+      w.fab = Math.min(w.fab, ratio(fabText, mix(fab, b, tint)));
+    });
+    return w;
+  }
+  function verdict(tint) {
+    var d = worst('dark', tint), l = worst('light', tint), bits = [], low = [];
+    bits.push('Text on the menu, snackbar and tab bar: worst ' + d.text.toFixed(1) + ':1 dark, ' + l.text.toFixed(1) + ':1 light');
+    bits.push('FAB label: ' + d.fab.toFixed(1) + ':1 dark, ' + l.fab.toFixed(1) + ':1 light');
+    if (d.text < 4.5) low.push('menu text in dark mode'); if (l.text < 4.5) low.push('menu text in light mode');
+    if (d.fab < 4.5) low.push('the FAB label in dark mode'); if (l.fab < 4.5) low.push('the FAB label in light mode');
+    return bits.join('. ') + (low.length ? '. Below 4.5:1 over the worst content here: ' + low.join(', ') + '; Orion would raise those surfaces’ tint only as far as their text needs.' : '. All at 4.5:1 or better.');
+  }
+
+  /* ---- the scene ---- */
+  function scene(theme, tint) {
+    return '<div class="sc" data-theme="' + theme + '" style="--s4-glass-tint-opacity-float:' + tint + ';--s4-glass-tint-opacity-fab:' + tint + '" inert>' +
+      '<div class="sc-photo"><i class="sc-sun"></i><i class="sc-hill-1"></i><i class="sc-hill-2"></i><i class="sc-hill-3"></i></div>' +
+      '<div class="sc-art"></div>' +
+      '<div class="s4-card sc-card" data-variant="filled"><b>Night Orchard</b><span>Lumen Vale, 2026</span><span>11 Songs, 42 Min</span></div>' +
+      '<div class="sc-tiles"><i></i><i></i><i></i></div>' +
+      '<div class="s4-menu g-menu" data-open role="menu" aria-label="Album"><button class="s4-menu-item" type="button" role="menuitem"><span class="s4-icon" data-icon="share"></span>Share</button><button class="s4-menu-item" type="button" role="menuitem"><span class="s4-icon" data-icon="download"></span>Download</button><button class="s4-menu-item" type="button" role="menuitem"><span class="s4-icon" data-icon="bookmark"></span>Save</button></div>' +
+      '<button class="s4-fab g-fab" type="button" aria-label="Add To Library"><span class="s4-icon" data-icon="add"></span></button>' +
+      '<button class="s4-fab g-xfab" type="button"><span class="s4-icon" data-icon="play"></span><span class="s4-fab-label">Play All</span></button>' +
+      '<div class="s4-snackbar g-snack"><span class="s4-snackbar-text">Saved to your library</span><button class="s4-button" data-variant="text" type="button">Undo</button></div>' +
+      '<nav class="s4-nav-bar g-nav" aria-label="Example navigation">' +
+        '<button class="s4-nav-item" type="button" aria-current="page"><span class="s4-nav-indicator"><span class="s4-icon" data-icon="home"></span></span><span class="s4-nav-label">Listen</span></button>' +
+        '<button class="s4-nav-item" type="button"><span class="s4-nav-indicator"><span class="s4-icon" data-icon="compass"></span></span><span class="s4-nav-label">Browse</span></button>' +
+        '<button class="s4-nav-item" type="button"><span class="s4-nav-indicator"><span class="s4-icon" data-icon="search"></span></span><span class="s4-nav-label">Search</span></button>' +
+      '</nav></div>';
+  }
+  /* The slot is data-s4-skip so Orion's scripts leave the scene as drawn; only the icons are drawn here. */
+  function icons(s) { s.querySelectorAll('.s4-icon[data-icon]').forEach(function (i) { S4.icon.set(i, i.getAttribute('data-icon')); }); }
+  /* To stay light on a phone, a scene exists only while it is near the screen. */
+  var io = 'IntersectionObserver' in window ? new IntersectionObserver(function (es) {
+    es.forEach(function (e) {
+      var s = e.target;
+      if (e.isIntersecting && !s.firstChild) { s.innerHTML = scene(s.dataset.theme, s.dataset.tint); icons(s); }
+      else if (!e.isIntersecting && s.firstChild) s.textContent = '';
+    });
+  }, { rootMargin: '300px 0px' }) : null;
+  function slot(theme, tint) {
+    var s = document.createElement('div'); s.className = 'slot'; s.dataset.theme = theme; s.dataset.tint = tint; s.setAttribute('data-s4-skip', '');
+    if (io) io.observe(s); else { s.innerHTML = scene(theme, tint); icons(s); }
+    return s;
+  }
+  function phones(tint) {
+    var el = document.createElement('div'); el.className = 'pv';
+    var g = document.createElement('div'); g.className = 'pv-grid';
+    ['dark', 'light'].forEach(function (t) {
+      var m = document.createElement('div'); m.className = 'pv-mode';
+      m.innerHTML = '<span class="pv-cap">' + (t === 'light' ? 'Light' : 'Dark') + '</span>'; m.appendChild(slot(t, tint)); g.appendChild(m);
+    });
+    el.appendChild(g); return el;
+  }
+  var box = document.getElementById('g-tint');
+  [
+    { k: 'A', title: 'Today (75%)', tag: 'Today', t: 0.75, desc: 'The glass as it ships, with the new line.' },
+    { k: 'B', title: 'Clearer (65%)', t: 0.65, desc: 'A little more of the content shows through.' },
+    { k: 'C', title: 'Clearest (55%)', t: 0.55, desc: 'Close to half and half: the content reads as color and shape under the glass.' }
+  ].forEach(function (x) {
+    box.appendChild(S4Review.card({ pick: 'tint:' + x.k, letter: x.k, title: x.title, tag: x.tag || '', desc: x.desc + ' ' + verdict(x.t), preview: phones(x.t) }));
+  });
+
+  /* ---- the zoomed FAB edge ---- */
+  function zcell(theme, tint, cap) {
+    return '<div class="zm-cell"><span class="pv-cap">' + cap + '</span><div class="zm-win" inert data-theme="' + theme + '">' +
+      '<div class="zm-in sc" data-theme="' + theme + '" style="--s4-glass-tint-opacity-float:' + tint + ';--s4-glass-tint-opacity-fab:' + tint + '"><div class="zm-art"></div>' +
+      '<button class="s4-fab zm-fab" type="button" tabindex="-1" aria-label="Add"><span class="s4-icon" data-icon="add"></span></button></div></div></div>';
+  }
+  var zoom = document.getElementById('zoom');
+  zoom.innerHTML = '<div class="zm-grid">' + zcell('dark', 0.75, 'Today (75%), dark') + zcell('dark', 0.55, '55%, dark') +
+    zcell('light', 0.75, 'Today (75%), light') + zcell('light', 0.55, '55%, light') + '</div>';
+  zoom.setAttribute('data-s4-skip', ''); icons(zoom);
+  function fit() { zoom.querySelectorAll('.zm-win').forEach(function (w) { w.style.setProperty('--zw', w.clientWidth + 'px'); }); }
+  fit(); window.addEventListener('resize', fit);
+
+  S4Review.page('glass-clarity');
+})();
+</script>
+</body>
+</html>

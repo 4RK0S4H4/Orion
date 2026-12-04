@@ -40,3 +40,31 @@ one-edge version on docked bars, from the same `--_hair` and token; the rim, glo
 gone, and the twelve retired tokens are aliases with no effect until 1.3.0 (`migrations/1.2.0.json`). Proof: `edgeAudit`
 (`skill/orion/scripts/silent.mjs`) in the page checker and the suite fails floating glass with a rim, a glow, a shade or a line
 on only some sides, and a docked bar with more than its one line (`tests/fixtures/bad-edge.html`, `npm run test:checker`).
+
+## Amended 2026-12-04 (issue 141)
+**What the owner saw** on the iPhone, once this shipped: "the glass is no longer transparent and I don't see an edge line"
+(`docs/issues/img/2026-12-04-flat-glass-faint.png`: old left, new right; dark top, light bottom). The glass numbers had not
+changed. The line had: one device pixel is a third of a point on a 3x phone, and in white at 16% or ink at 20% it vanished; on
+the light FAB in dark mode a white line could not show at all. Without the old glow, the glass read as a flat solid patch.
+
+**The fix, inside this decision's intent** ("a thin uniform line similar to the tab bar"):
+1. **The line is one CSS pixel**, not a device pixel (two or three device pixels on a phone, one on a 1x monitor), on floating
+   glass and on docked bars alike (`--_hair` is 1px everywhere).
+2. **Its color comes from the surface it sits on, not from the page's mode**: the glass's own text color at 24%. `glass.css`
+   defines the public token `--s4-glass-edge-line` as `color-mix(in srgb, currentColor 24%, transparent)` on `:root` and on every
+   glass surface, so it resolves where the line is drawn: on-surface on surface glass (a light line on dark glass, a dark one on
+   light glass) and the FAB's own on-color on a FAB (a dark line on a light FAB in dark mode, a light one on a dark FAB). It is
+   still never the accent. Where glass is solid it is transparent. 24% was tuned by eye on screenshots at 390 (3x) and 1280: a
+   dark menu over dark content, a light menu over light content, the light FAB in dark mode, the dark FAB in light mode, primary,
+   secondary and tertiary FABs, the snackbar and the tooltip.
+3. **Docked bars draw the same 1px line, by the same color rule**, on their content-facing edge, so every glass surface still
+   matches the tab bar.
+4. **Proof**: `edgeAudit` also fails floating glass whose line, laid over its own glass (the tint over the page behind it), is
+   less than 1.3:1 from the glass (`tests/fixtures/bad-edge-color.html`: a fixed white line on a light FAB and on light glass);
+   in the Showcase the line measures 1.42 to 2.05:1 across monochrome, blue and orange seeds, dark and light.
+
+The tint (75%) is unchanged. Whether the glass should be clearer is a separate question for the owner, asked in
+`explore/review-glass-clarity.html` (75%, 65%, 55%, with the new line).
+
+### Rules bullet, amended (for CLAUDE.md)
+- Decision 0088 (flat glass, replaces the edge of 0034/0036/0037/0080; amended 2026-12-04, issue 141): every glass surface draws one 1px line, `--s4-glass-edge-line`, in the glass's own text color at 24% (`color-mix(in srgb, currentColor 24%, transparent)`: on-surface on surface glass, the FAB's on-color on a FAB; never the accent, never a fixed white or ink): floating glass all the way round (following its corners), docked bars (top bar scrolled, site header, the tab bar, docked toolbar, overlay rail) only on the edge facing the content; no rim, glow, shade or lit top; the glass itself is unchanged; the tab bar stays docked and is the reference. `edgeAudit` fails a line under 1.3:1 from its own glass (`tests/fixtures/bad-edge-color.html`).

@@ -78,6 +78,21 @@ moment later, and a 20x slowed real playback) are in the round's scratch folder;
   is moved by its parts. Seen in the Showcase, Calendar, Linnea, the editor, Stock, the kanban and the gallery.
 - **140.** Done 2026-12-02, found by the sweep. The website kit's component page did not load `accordion.js`, so its FAQ snapped open and shut natively.
 
+## Flat glass on the iPhone (2026-12-04, round 0067, decision 0088 amended)
+
+- **141.** Line done 2026-12-04; the tint is waiting for the owner in the Glass Clarity lab. After 0088 shipped: "the glass is no
+  longer transparent and I don't see an edge line" (`img/2026-12-04-flat-glass-faint.png`: old left, new right; dark top, light
+  bottom). The glass numbers had not changed (tint 75%, blur 8, saturate 150%), but the line was `inset 0 0 0 var(--_hair)`, a
+  device pixel (a third of a point at 3x) in white 16% or ink 20% by page mode: on a phone it vanished, and on the light FAB in
+  dark mode a white line could not show at all, so without the old glow the glass read as a flat solid patch. The line is now
+  one CSS pixel on every glass surface, floating and docked, in the glass's own text color at 24%
+  (`--s4-glass-edge-line: color-mix(in srgb, currentColor 24%, transparent)`, defined in `glass.css`), so dark glass gets a light
+  line, light glass and a light FAB a dark one. Proof: `edgeAudit` (page checker and suite) fails floating glass whose line on
+  its glass is under 1.3:1 from it (`tests/fixtures/bad-edge-color.html`); measured 1.42 to 2.05:1 in the Showcase across
+  monochrome, blue and orange seeds, dark and light. Whether the glass should be clearer (tint 75%, 65% or 55%) is the one
+  question of [`explore/review-glass-clarity.html`](../../explore/review-glass-clarity.html); the tint is unchanged until the
+  owner answers.
+
 ## The first WebKit and Firefox CI run (2026-12-02, round 0067, job `browsers`, run 46798332560 on 6440796)
 
 Found by the non-blocking `browsers` job (WebKit 26.6 and Firefox in Playwright 1.63 on Ubuntu 24.04); no screenshots (the

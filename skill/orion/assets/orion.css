@@ -13012,23 +13012,31 @@
      floating actions FABs (tinted with their own color)
 
    Values (decision 0021, from the owner's Glass Playground): tint 75%, blur 8px, color boost 150%, no sheen.
-   The edge (decision 0088, flat glass): one neutral device-pixel line, --s4-glass-edge-line, all the way round floating glass
-   and only on the content-facing edge of a docked bar. No rim, no glow, no shade, no lit top.
+   The edge (decision 0088, flat glass, amended 2026-12-04): one 1px line, --s4-glass-edge-line, drawn in the glass's own text
+   color at 24% (so a light FAB gets a dark line and dark glass a light one), all the way round floating glass and only on the
+   content-facing edge of a docked bar. No rim, no glow, no shade, no lit top.
    Guarantee: the backdrop filter compresses what shows through (contrast, brightness) so on-surface text on the glass meets
    WCAG AA over any backdrop for every seed (scripts/check-glass.mjs proves it). To keep that true, every glass surface
    redefines on-surface-variant as on-surface: secondary text on glass is drawn in the main text color.
    High contrast, reduced transparency, data-glass="off" and browsers without backdrop-filter make the tokens solid. */
 @layer s4.glass {
-  /* THE LINE (decision 0088): one device pixel wide on every screen (the width the docked bars drew since 0064), so it is as
-     thin on a phone as on a 1080p monitor. Every glass surface reads it from --_hair and --s4-glass-edge-line, so the tab bar
-     and a menu always draw the same line. */
-  :root { --_hair: 1px; }
+  /* THE LINE (decision 0088, amended 2026-12-04, issue 141): one CSS pixel wide on every screen, in the color of the surface it
+     sits on: the glass's own text color (on-surface on surface glass, the FAB's on-color on a FAB) at --_line-strength. A
+     device pixel (a third of a point on a phone) in a fixed white or ink vanished on an iPhone and could not show at all on a
+     light FAB in dark mode. --s4-glass-edge-line stays the public token: it is defined here through that rule, so it resolves
+     against the element that draws it (currentColor is kept as a keyword until the line is drawn). Every glass surface reads it
+     from --_hair and --s4-glass-edge-line, so the tab bar and a menu always draw the same line. */
+  :root { --_hair: 1px; --_line-strength: 24%; }
+  :where(:root, [data-theme], .s4-glass, .s4-top-app-bar, .s4-site-header, .s4-site-panel, .s4-nav-bar, .s4-nav-rail, .s4-toolbar, .s4-menu, .s4-dialog, .s4-bottom-sheet, .s4-side-sheet, .s4-rich-tooltip, .s4-tooltip, .s4-snackbar, .s4-fab) {
+    --s4-glass-edge-line: color-mix(in srgb, currentColor var(--_line-strength), transparent);
+  }
+  /* where glass is solid the line is gone (the surface keeps its own solid look), as the token always said */
+  :where(:root[data-contrast="high"]) { --_line-strength: 0%; }
+  @media (prefers-reduced-transparency: reduce) { :root { --_line-strength: 0%; } }
   /* Retired with the lit edge (decision 0088; migrations/1.2.0.json): still defined so an app that reads one keeps a value,
      but nothing in Orion reads them and every strength is 0. They go in 1.3.0. */
   :root { --s4-glass-edge-width: 1px; --s4-glass-edge-scale-standard: 1; --s4-glass-edge-scale-large: 1; --s4-glass-edge-top-alpha: 0; --s4-glass-edge-side-alpha: 0; --s4-glass-edge-bottom-alpha: 0; --s4-glass-edge-lift: 1;
     --s4-glass-glow-alpha: 0; --s4-glass-glow-shade-alpha: 0; --s4-glass-glow-flip: .6; --s4-glass-glow-size: 0px; --s4-glass-glow-ratio: 0; }
-  @media (resolution >= 2dppx) { :root { --_hair: .5px; } }
-  @media (resolution >= 3dppx) { :root { --_hair: calc(1px / 3); } }
   :where(.s4-glass,
          .s4-top-app-bar[data-scrolled],
          .s4-site-header[data-scrolled],
@@ -13055,7 +13063,7 @@
   }
   /* FLOATING ACTION BUTTONS (decision 0025): glass too, tinted with the FAB's own color (--_bg) instead of the surface color, so
      it keeps its identity (primary-container by default, or the data-color it sets). Its icon and label keep the FAB's own
-     on-color; scripts/check-glass.mjs proves that pair too. Its line is the same neutral line as every glass surface (0088). */
+     on-color; scripts/check-glass.mjs proves that pair too. Its line follows the same rule as every glass surface (0088, amended): the FAB's own on-color at 24%, so a light FAB gets a dark line. */
   :where(.s4-fab:not([data-glass="off"], .s4-nav-rail *)) {
     --_glass-tint: var(--s4-glass-tint-opacity-fab);
     background-color: color-mix(in srgb, var(--_bg) calc(var(--_glass-tint) * 100%), transparent);
@@ -13093,7 +13101,7 @@
   }
   /* DOCKED GLASS (decisions 0064, 0088): a bar that sits against the screen edge (the top bar once content scrolls under it,
      the site header, the nav bar, a docked toolbar, an overlay rail) runs off the screen on three sides, so it draws the same
-     line as floating glass (same token, same width) only on the edge that faces the content. The tab bar is the reference
+     line as floating glass (same token, same width, its own text color) only on the edge that faces the content. The tab bar is the reference
      every glass surface matches. */
   :where(.s4-top-app-bar[data-scrolled], .s4-site-header[data-scrolled]) { box-shadow: inset 0 calc(-1 * var(--_hair)) 0 0 var(--s4-glass-edge-line); }
   :where(.s4-nav-bar, .s4-toolbar[data-type="docked"]) { box-shadow: inset 0 var(--_hair) 0 0 var(--s4-glass-edge-line); }

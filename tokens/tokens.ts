@@ -283,7 +283,7 @@ export const tokens = {
   "--s4-glass-edge-line": {
     "type": "color",
     "value": "rgb(23 23 26 / 0.2)",
-    "description": "Decision 0088 (flat glass): the one line every glass surface draws, one device pixel wide, neutral (never the accent): all the way round floating glass (menus, tooltips, snackbars, FABs, floating toolbars, panels, dialogs, the palette), following its corners, and only on the content-facing edge of a docked bar (top app bar once content scrolls under it, site header, nav bar, docked toolbar, overlay rail; decision 0064). No rim, glow or shade. Zero where glass is solid (the surface keeps its own solid look).",
+    "description": "Decision 0088 (flat glass, amended 2026-12-04, issue 141): the one line every glass surface draws, one CSS pixel wide, never the accent. components/glass/glass.css defines it on :root and on every glass surface as the glass's own text color at 24% (color-mix with currentColor: on-surface on surface glass, the FAB's on-color on a FAB), so a light FAB gets a dark line and dark glass a light one; the values here are only the fallback for a page that loads the tokens without the glass layer. It is drawn all the way round floating glass (menus, tooltips, snackbars, FABs, floating toolbars, panels, dialogs, the palette), following its corners, and only on the content-facing edge of a docked bar (top app bar once content scrolls under it, site header, nav bar, docked toolbar, overlay rail; decision 0064). No rim, glow or shade. Zero where glass is solid (the surface keeps its own solid look).",
     "modes": {
       "dark": "rgb(255 255 255 / 0.16)",
       "high-contrast": "rgb(255 255 255 / 0)",

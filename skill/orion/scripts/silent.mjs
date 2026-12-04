@@ -316,18 +316,41 @@ export function windowAudit() {
   return out;
 }
 
-/* Flat glass (decision 0088): every glass surface ends in one even device-pixel line and nothing else. For every shown glass
+/* Flat glass (decision 0088): every glass surface ends in one even 1px line and nothing else. For every shown glass
    surface whose backdrop filter is on (Orion's glass classes, an app's own .s4-glass and FABs), the visible inset layers of
    its computed box-shadow are read. Floating glass draws exactly one: no offset, no blur, a spread of at most 1px (a ring all
    the way round, following the corners). A docked bar (the scrolled top bar, the site header, the nav bar, a docked toolbar,
    an overlay rail) draws exactly one too, offset on one axis only, with no blur and no spread (its content-facing edge).
-   Anything else is a rim, a glow, a shade or a line on only some sides. Returns a list of problems. */
+   Anything else is a rim, a glow, a shade or a line on only some sides. The line is at most one CSS pixel (amended
+   2026-12-04, issue 141: a device pixel vanished on a phone). And the line must show on its own glass: on floating glass the
+   line laid over the glass must differ from the glass by at least 1.3:1 (the glass is its tint over the page behind it), so
+   a fixed white line on a light FAB, or ink on dark glass, fails (the line is the glass's own text color at 24%). Returns a
+   list of problems. */
 export function edgeAudit() {
   const out = [];
   const GLASS = '.s4-glass, .s4-top-app-bar[data-scrolled], .s4-site-header[data-scrolled], .s4-site-panel[data-open], .s4-nav-bar, .s4-nav-rail:is([data-modal], [data-overlay]), .s4-toolbar, .s4-menu, .s4-dialog, .s4-bottom-sheet, .s4-side-sheet, .s4-rich-tooltip, .s4-tooltip, .s4-snackbar, .s4-fab';
   const DOCKED = '.s4-top-app-bar, .s4-site-header, .s4-nav-bar, .s4-toolbar[data-type="docked"], .s4-nav-rail';
   const path = (e) => { const bits = []; for (let n = e; n && n !== document.body && bits.length < 3; n = n.parentElement) { let s = n.tagName.toLowerCase(); if (n.id) s += '#' + n.id; else if (n.classList.length) s += '.' + [...n.classList].slice(0, 2).join('.'); bits.unshift(s); } return bits.join(' > '); };
   const layers = (v) => { const o = []; let d = 0, cur = ''; for (const ch of v) { if (ch === '(') d++; if (ch === ')') d--; if (ch === ',' && !d) { o.push(cur); cur = ''; } else cur += ch; } if (cur.trim()) o.push(cur); return o; };
+  /* colors as [r, g, b, a] in 0..1: rgb()/rgba() and color(srgb ...) as browsers compute them, anything else through a probe */
+  const rgba = (str) => {
+    let m = /^rgba?\(\s*([\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)(?:\s*[,/]\s*([\d.]+%?))?\s*\)$/.exec(str.trim());
+    if (m) return [m[1] / 255, m[2] / 255, m[3] / 255, m[4] == null ? 1 : m[4].endsWith('%') ? parseFloat(m[4]) / 100 : +m[4]];
+    m = /^color\(srgb\s+([-\d.e]+)\s+([-\d.e]+)\s+([-\d.e]+)(?:\s*\/\s*([\d.]+%?))?\s*\)$/.exec(str.trim());
+    if (m) return [+m[1], +m[2], +m[3], m[4] == null ? 1 : m[4].endsWith('%') ? parseFloat(m[4]) / 100 : +m[4]];
+    try { const c = document.createElement('canvas'); c.width = c.height = 1; const x = c.getContext('2d', { willReadFrequently: true }); x.fillStyle = str; x.fillRect(0, 0, 1, 1); const d = x.getImageData(0, 0, 1, 1).data; return [d[0] / 255, d[1] / 255, d[2] / 255, d[3] / 255]; } catch (e) { return null; }
+  };
+  const over = (top, under) => [0, 1, 2].map((i) => top[i] * top[3] + under[i] * (1 - top[3]));
+  const lum = (c) => { const f = (v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4); const [r, g, b] = c.map((v) => f(Math.min(1, Math.max(0, v)))); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+  const ratio = (a, b) => { const x = lum(a) + 0.05, y = lum(b) + 0.05; return Math.max(x, y) / Math.min(x, y); };
+  /* what shows behind an element: the backgrounds of its ancestors laid over each other, down to the page (white if none) */
+  const behind = (el) => {
+    const stack = [];
+    for (let n = el.parentElement; n; n = n.parentElement) { const c = rgba(getComputedStyle(n).backgroundColor); if (c && c[3] > 0) { stack.push(c); if (c[3] >= 0.999) break; } }
+    let under = [1, 1, 1];
+    for (const c of stack.reverse()) under = over(c, under);
+    return under;
+  };
   for (const el of document.querySelectorAll(GLASS)) {
     const cs = getComputedStyle(el), bf = cs.backdropFilter || cs.webkitBackdropFilter;
     if (!bf || bf === 'none' || !el.getClientRects().length || cs.visibility === 'hidden' || !el.offsetHeight) continue;
@@ -339,17 +362,24 @@ export function edgeAudit() {
       const n = l.replace(color, '').match(/-?[\d.]+px/g); if (!n || n.length < 2) continue;
       const [x, y, b = 0, s = 0] = n.map(parseFloat);
       if (!x && !y && !s) continue;   /* draws nothing */
-      seen.push({ x, y, b, s });
+      seen.push({ x, y, b, s, color });
     }
     const docked = el.matches(DOCKED), what = docked ? 'the docked bar' : 'the floating glass';
     const tell = seen.map((v) => `${v.x} ${v.y} ${v.b} ${v.s}`).join('; ');
     if (seen.length > 1) { out.push(`${what} ${path(el)} draws ${seen.length} edge layers (${tell}): a rim, a glow or a shade; glass draws one even line and nothing else (decision 0088)`); continue; }
     const v = seen[0];
-    if (!v) { if (!docked) out.push(`the floating glass ${path(el)} draws no edge line: floating glass draws one device-pixel line all the way round in --s4-glass-edge-line (decision 0088)`); continue; }
+    if (!v) { if (!docked) out.push(`the floating glass ${path(el)} draws no edge line: floating glass draws one 1px line all the way round in --s4-glass-edge-line (decision 0088)`); continue; }
     if (v.b > 0.01) out.push(`${what} ${path(el)} draws a blurred edge (${tell}): a glow or a soft rim; glass draws one sharp line (decision 0088)`);
-    else if (docked && (v.s || (v.x && v.y) || Math.max(Math.abs(v.x), Math.abs(v.y)) > 1.01)) out.push(`the docked bar ${path(el)} draws its line as ${tell}: a docked bar draws one device-pixel line only on the edge that faces the content (decision 0088)`);
+    else if (docked && (v.s || (v.x && v.y) || Math.max(Math.abs(v.x), Math.abs(v.y)) > 1.01)) out.push(`the docked bar ${path(el)} draws its line as ${tell}: a docked bar draws one 1px line only on the edge that faces the content (decision 0088)`);
     else if (!docked && (v.x || v.y)) out.push(`the floating glass ${path(el)} draws a line on only some sides (${tell}): floating glass draws one line all the way round (decision 0088)`);
-    else if (!docked && v.s > 1.01) out.push(`the floating glass ${path(el)} draws a ${v.s}px edge: the line is one device pixel (decision 0088)`);
+    else if (!docked && v.s > 1.01) out.push(`the floating glass ${path(el)} draws a ${v.s}px edge: the line is one CSS pixel (decision 0088)`);
+    else if (!docked) {
+      const line = rgba(v.color), tint = rgba(cs.backgroundColor);
+      if (line && tint && tint[3] > 0) {
+        const glass = over(tint, behind(el)), r = ratio(over(line, glass), glass);
+        if (r < 1.3) out.push(`the floating glass ${path(el)} draws its line in ${v.color}, which is ${r.toFixed(2)}:1 from its own glass: the line is the glass's own text color at 24% (--s4-glass-edge-line) so it shows on light and dark glass, at least 1.3:1 (decision 0088, issue 141)`);
+      }
+    }
   }
   return out;
 }
