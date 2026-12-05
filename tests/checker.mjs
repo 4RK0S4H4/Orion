@@ -25,6 +25,7 @@
      bad-press-seam.html  a fused multi-select option whose press layer keeps the fill's square seam (issue 118, decision 0025)
      bad-edge.html      a FAB with the old lit rim and glow, a floating toolbar with a line on its top only (decision 0088)
      bad-edge-color.html  a fixed white glass line on a light FAB (dark mode) and a light panel: the line cannot show (issue 141)
+     bad-edge-solid.html  a glass line drawn round glass that is solid (data-glass="off"): the line goes with the glass (issue 142)
      bad-nav-200.html, bad-dirflip.html, bad-long-slot.html  proofs for the reach passes reflowz, dirflip and long320 (decision 0073)
      bad-stamp.html     <meta name="orion"> says 0.9.0 but the page loads this version (decision 0075)
      loud-screen.html   two filled actions and a pressed "All" chip on one screen (a warning, decision 0070)
@@ -60,6 +61,7 @@ const CASES = [
   ['bad-edge.html', /the floating glass [^\n]*button\.s4-fab\.be-fab draws 3 edge layers [^\n]*a rim, a glow or a shade[^\n]*decision 0088/, 'floating glass with a lit rim and a glow (decision 0088)'],
   ['bad-edge.html', /the floating glass [^\n]*div\.s4-toolbar\.be-tools draws a line on only some sides[^\n]*decision 0088/, 'floating glass with a line on only some sides'],
   ['bad-edge-color.html', /the floating glass [^\n]*button\.s4-fab\.bl-fab draws its line in [^\n]*:1 from its own glass[^\n]*issue 141/, 'a white glass line on a light FAB (issue 141)'],
+  ['bad-edge-solid.html', /div\.s4-glass\.bs-panel is solid here [^\n]*still draws its glass line[^\n]*issue 142/, 'a glass line on solid glass (issue 142)'],
   ['bad-edge-color.html', /the floating glass [^\n]*div\.s4-glass\.bl-panel draws its line in [^\n]*:1 from its own glass[^\n]*issue 141/, 'a white glass line on light glass (issue 141)'],
   ['bad-icons.html', /lean bundle: the page loads icons\.js \(every icon set\) but never switches sets; load icons-app\.js/, 'a lean page that loads every icon set (issue 109)'],
   ['bad-dial.html', /data-scale="roomy" is not a value of that dial; use default, compact or large/, 'an unknown data-scale value'],

@@ -353,7 +353,10 @@ export function edgeAudit() {
   };
   for (const el of document.querySelectorAll(GLASS)) {
     const cs = getComputedStyle(el), bf = cs.backdropFilter || cs.webkitBackdropFilter;
-    if (!bf || bf === 'none' || !el.getClientRects().length || cs.visibility === 'hidden' || !el.offsetHeight) continue;
+    if (!el.getClientRects().length || cs.visibility === 'hidden' || !el.offsetHeight) continue;
+    /* where the glass is solid (high contrast asked by the page or by the system, reduced transparency, data-glass="off",
+       no backdrop-filter) it draws no line either (issue 142) */
+    const tint0 = rgba(cs.backgroundColor), solid = !bf || bf === 'none' || /blur\(0(px)?\)/.test(bf) || (tint0 && tint0[3] >= 0.999);
     const seen = [];
     for (const l of cs.boxShadow === 'none' ? [] : layers(cs.boxShadow)) {
       if (!/\binset\b/.test(l)) continue;
@@ -365,6 +368,11 @@ export function edgeAudit() {
       seen.push({ x, y, b, s, color });
     }
     const docked = el.matches(DOCKED), what = docked ? 'the docked bar' : 'the floating glass';
+    if (solid) {
+      const line = seen.find((v) => v.b <= 0.01 && (v.s || v.x || v.y) && (rgba(v.color) || [0, 0, 0, 0])[3] > 0.01);
+      if (line) out.push(`${what} ${path(el)} is solid here (${tint0 && tint0[3] >= 0.999 ? 'an opaque tint' : 'no backdrop blur'}) and still draws its glass line in ${line.color}: where glass turns solid (high contrast, reduced transparency, data-glass="off") the line goes too (decision 0088, issue 142)`);
+      continue;
+    }
     const tell = seen.map((v) => `${v.x} ${v.y} ${v.b} ${v.s}`).join('; ');
     if (seen.length > 1) { out.push(`${what} ${path(el)} draws ${seen.length} edge layers (${tell}): a rim, a glow or a shade; glass draws one even line and nothing else (decision 0088)`); continue; }
     const v = seen[0];

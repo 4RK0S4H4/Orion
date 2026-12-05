@@ -13026,12 +13026,15 @@
      light FAB in dark mode. --s4-glass-edge-line stays the public token: it is defined here through that rule, so it resolves
      against the element that draws it (currentColor is kept as a keyword until the line is drawn). Every glass surface reads it
      from --_hair and --s4-glass-edge-line, so the tab bar and a menu always draw the same line. */
-  :root { --_hair: 1px; --_line-strength: 24%; }
+  :where(:root) { --_hair: 1px; --_line-strength: 24%; }   /* no weight of its own, so every rule below that turns the line off wins (issue 142) */
   :where(:root, [data-theme], .s4-glass, .s4-top-app-bar, .s4-site-header, .s4-site-panel, .s4-nav-bar, .s4-nav-rail, .s4-toolbar, .s4-menu, .s4-dialog, .s4-bottom-sheet, .s4-side-sheet, .s4-rich-tooltip, .s4-tooltip, .s4-snackbar, .s4-fab) {
     --s4-glass-edge-line: color-mix(in srgb, currentColor var(--_line-strength), transparent);
   }
   /* where glass is solid the line is gone (the surface keeps its own solid look), as the token always said */
-  :where(:root[data-contrast="high"]) { --_line-strength: 0%; }
+  :where(:root[data-contrast="high"], :root[data-glass="off"]) { --_line-strength: 0%; }
+  /* the system's own high contrast (Increase Contrast on an iPhone) makes the glass solid through the tokens, as
+     data-contrast="high" does, so it drops the line too (issue 142: a line on solid glass in one way of asking, none in the other) */
+  @media (prefers-contrast: more) { :where(:root:not([data-contrast])) { --_line-strength: 0%; } }
   @media (prefers-reduced-transparency: reduce) { :root { --_line-strength: 0%; } }
   /* Retired with the lit edge (decision 0088; migrations/1.2.0.json): still defined so an app that reads one keeps a value,
      but nothing in Orion reads them and every strength is 0. They go in 1.3.0. */

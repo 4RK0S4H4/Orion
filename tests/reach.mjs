@@ -17,6 +17,8 @@
                highlight sit under their selected option again (issue 77)
      long320   50-character phrases and unbroken words injected into every trailing, meta and supporting slot at 320: the page
                must not scroll sideways (issue 79)
+     contrast  the system asks for more contrast (Increase Contrast on an iPhone): the glass is solid and draws no line, at rest
+               and with every menu and panel open (issue 142)
      motion    reduced motion: no looping animation keeps running
      keys      Tab through the page: everything reachable, a focus ring of at least 3:1 against what is behind it,
                focus order follows the visual order
@@ -32,11 +34,12 @@ import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, extname, resolve } from 'node:path';
+import { edgeAudit } from '../skill/orion/scripts/silent.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const arg = (n, d) => { const a = process.argv.find((x) => x.startsWith('--' + n + '=')); return a ? a.split('=')[1] : d; };
 const ONLY = arg('only', ''), WORKERS = +arg('workers', 4), SHOTS = arg('shots', '');
-const PASSES = arg('pass', 'rtl,print,zoom,reflow,reflowz,dirflip,long320,longtext,forced,motion,keys').split(',');
+const PASSES = arg('pass', 'rtl,print,zoom,reflow,reflowz,dirflip,long320,longtext,forced,contrast,motion,keys').split(',');
 const BROWSER = arg('browser', 'chromium');
 if (!['chromium', 'webkit', 'firefox'].includes(BROWSER)) { console.error(`--browser=${BROWSER}: use chromium, webkit or firefox`); process.exit(2); }
 const FILE = arg('file', '');   /* run the named page(s) only (tests/checker.mjs proves a rule on a known-bad fixture this way) */
@@ -116,7 +119,7 @@ function rtlAudit() {
 }
 
 /* open every menu, dialog, panel and tooltip the page has and check it fits the screen */
-async function overlays(page, add, tooltips = true) {
+async function overlays(page, add, tooltips = true, during = null) {
   const settle = () => page.waitForTimeout(480);
   const fit = (id) => page.evaluate((id) => { const e = document.getElementById(id); if (!e) return ''; const r = e.getBoundingClientRect(); if (!r.width) return ''; return (r.left < -1 || r.top < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1) ? 'opens outside the screen (' + [r.left, r.top, r.right, r.bottom].map(Math.round).join(', ') + ')' : ''; }, id);
   const ids = await page.evaluate(() => {
@@ -129,6 +132,7 @@ async function overlays(page, add, tooltips = true) {
     try { if (!(await b.isVisible())) continue; await b.scrollIntoViewIfNeeded({ timeout: 2000 }); await b.click({ timeout: 3000 }); } catch (e) { continue; }
     await settle();
     const f = await fit(id); if (f) add(`${kind} "${id}" ${f}`);
+    if (during) await during(id);
     await page.keyboard.press('Escape'); await settle();
     await page.evaluate(() => document.querySelectorAll('dialog[open]').forEach((d) => d.close && d.close()));
   }
@@ -471,6 +475,7 @@ async function runOne(browser, pass, rel, mode) {
   const opts = { viewport: mode.viewport, colorScheme: mode.colorScheme, hasTouch: mode.phone && BROWSER !== 'firefox', deviceScaleFactor: 1 };   /* Firefox takes no touch emulation */
   if (pass === 'rtl') opts.locale = 'ar';
   if (pass === 'forced') opts.forcedColors = 'active';
+  if (pass === 'contrast') opts.contrast = 'more';
   if (pass === 'motion') opts.reducedMotion = 'reduce';
   if (pass === 'reflow' || pass === 'reflowz' || pass === 'long320') opts.viewport = { width: 320, height: 640 };
   if (pass === 'dirflip') opts.viewport = { width: 390, height: 844 };
@@ -540,6 +545,10 @@ async function runOne(browser, pass, rel, mode) {
     } else if (pass === 'forced') {
       await shot();
       (await page.evaluate(forcedAudit)).forEach(add);
+    } else if (pass === 'contrast') {
+      if (!(await page.evaluate(() => matchMedia('(prefers-contrast: more)').matches))) add('contrast: the browser did not report prefers-contrast: more');
+      (await page.evaluate(edgeAudit)).forEach((m) => add('contrast: ' + m));
+      await overlays(page, () => {}, false, async (id) => { (await page.evaluate(edgeAudit)).forEach((m) => add(`contrast: with "${id}" open: ${m}`)); });
     } else if (pass === 'motion') {
       await page.waitForTimeout(600);
       (await page.evaluate(motionAudit)).forEach(add);
@@ -559,7 +568,7 @@ const jobs = [];
 for (const pass of PASSES) for (const rel of targets) {
   if (pass === 'print' || pass === 'reflow' || pass === 'dirflip' || pass === 'long320') { jobs.push([pass, rel, MODES[0]]); continue; }
   if (pass === 'reflowz') { jobs.push([pass, rel, { key: 'rem' }], [pass, rel, { key: 'x2' }]); continue; }
-  if (pass === 'forced' || pass === 'motion') { jobs.push([pass, rel, MODES[isApp(rel) ? 0 : 1]]); continue; }
+  if (pass === 'forced' || pass === 'motion' || pass === 'contrast') { jobs.push([pass, rel, MODES[isApp(rel) ? 0 : 1]]); continue; }
   for (const mode of MODES) { if (pass === 'keys' && !isApp(rel) && mode.phone) continue; jobs.push([pass, rel, mode]); }
 }
 let i = 0;

@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Known Bad: A Line on Solid Glass</title>
+<!-- Known-bad fixture (decision 0088, issue 142). tests/checker.mjs expects the page checker to FAIL this page: the panel's
+     glass is turned solid (data-glass="off", as high contrast, reduced transparency and Increase Contrast on an iPhone do)
+     but the app still draws a glass line round it. Where glass turns solid the line goes too. Never "fix" it. -->
+<link rel="stylesheet" href="../../components/orion.css">
+<style>
+  .bs-panel { padding: 16px; border-radius: 28px; box-shadow: inset 0 0 0 1px rgb(128 128 128 / 0.5); }
+</style>
+</head>
+<body>
+<main style="padding: 16px; display: grid; gap: 16px; justify-items: start">
+  <h1>Notes</h1>
+  <div class="s4-glass bs-panel" data-glass="off"><p>Filters for these notes.</p></div>
+</main>
+<script src="../../components/assets/icons.js"></script>
+<script src="../../components/orion.js"></script>
+</body>
+</html>
