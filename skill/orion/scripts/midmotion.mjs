@@ -90,6 +90,15 @@ function seek(t) {
   const de = document.documentElement;
   return de.scrollWidth > de.clientWidth + 1 ? `the page is ${de.scrollWidth}px wide in a ${de.clientWidth}px window` : '';
 }
+/* in the page: what the pointer set off while the motion is held (a hover fade under it) is put at its end at once, so the
+   frame shows what the pointer does there, whatever the runner's speed (issue 143) */
+function settleNew() {
+  const held = new Set(window.__s4mid || []), old = window.__s4before || new Set();
+  for (const a of document.getAnimations()) {
+    if (held.has(a) || old.has(a)) continue;
+    try { const t = a.effect && a.effect.getComputedTiming(); if (t && t.endTime !== Infinity && a.playState === 'running') a.finish(); } catch (e) { /* gone */ }
+  }
+}
 function finish() { for (const a of window.__s4mid || []) { try { a.finish(); } catch (e) { try { a.play(); } catch (e2) { /* gone */ } } } window.__s4mid = []; }
 
 /* ---------- pixels: a small PNG reader (8-bit RGB or RGBA, as Playwright writes them) and joined blocks of change ---------- */
@@ -324,7 +333,7 @@ export async function midMotion(page, { moves = MOVES, glitches = true } = {}) {
           if (wide) out.push(`mid-motion (${what}, ${Math.round(f * 100)}%): ${wide}`);
           const q = await page.evaluate(silentAudit);
           for (const x of q.broken) if (!rest.has(x)) out.push(`mid-motion (${what}, ${Math.round(f * 100)}%): ${x}`);
-          if (glitches) { if (pointer) await page.mouse.move(pointer.x, pointer.y); mid.push([f, await page.evaluate(shapes)]); }
+          if (glitches) { if (pointer) { await page.mouse.move(pointer.x + 1, pointer.y); await page.mouse.move(pointer.x, pointer.y); await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => r()))); await page.evaluate(settleNew); } mid.push([f, await page.evaluate(shapes)]); }
         }
         if (glitches) { await page.evaluate(seek, r.end); E = last = await shot(page, `${m.kind} ${step} ${half} end`);   /* at once: held at its end, the page's own timers still run, and what they drop is what this looks for */ Esig = lastSig = await page.evaluate(scrolls); fb0 = await page.evaluate(focusBox); }
         await page.evaluate(before);
