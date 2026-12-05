@@ -22,7 +22,7 @@ import { createServer } from 'node:http';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import { knownClasses, silentAudit, windowAudit, edgeAudit, ringAudit } from './silent.mjs';
-import { midMotion } from './midmotion.mjs';
+import { midMotion, launchOptions } from './midmotion.mjs';
 import { cursorAudit } from './cursor.mjs';
 
 const argv = process.argv.slice(2);
@@ -270,7 +270,7 @@ async function serve(dir) {
   await new Promise((ok) => srv.listen(0, '127.0.0.1', ok));
   const base = `http://127.0.0.1:${srv.address().port}`; servers.set(dir, { srv, base }); return servers.get(dir);
 }
-const browser = await chromium.launch();
+const browser = await chromium.launch(launchOptions('chromium'));   /* LCD text off: text is drawn alike at rest and mid-motion (issue 143) */
 let errorCount = 0, warnCount = 0;
 for (const page of pages) {
   /* serve from the filesystem root so ../ links resolve as they do on disk (localhost only, for this run) */

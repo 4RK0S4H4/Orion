@@ -23,9 +23,18 @@
                 pointer that never touched it)
    Pixel blocks: a pixel counts when a channel moves by more than 40 of 255 (a hover, focus or press layer, 8 to 12%, does
    not), and a block is at least 80 such pixels joined together. What the click pressed may answer at once (State: an
-   underline, a press layer), so a snap inside the pressed control's own box is not counted. */
+   underline, a press layer), so a snap inside the pressed control's own box is not counted.
+   Steady pictures (issue 143): pixels are compared by lightness, not channel by channel, and Chromium runs with LCD text off
+   (launchOptions): with subpixel text on, Chromium draws text in color fringes at rest and in gray while anything animates, so
+   every word on the page "changed" on a CI runner. The picture before waits for the page to hold still (two pictures alike),
+   and a snap or a late change is only reported when it is still there in a second picture taken a moment later, the
+   motion held where it was: a glitch the motion makes is frozen in place and shows twice; a slow runner's lag does not. */
 import { inflateSync, deflateSync } from 'node:zlib';
 import { silentAudit } from './silent.mjs';
+
+/* how the page checker and the suites start each engine: Chromium with LCD text off, so text is drawn the same at rest and
+   while something animates (issue 143) */
+export function launchOptions(name) { return name === 'chromium' ? { args: ['--disable-lcd-text'] } : {}; }
 
 export const MOVES = [
   { kind: 'rail', open: '.s4-nav-rail [data-rail-toggle]', back: 'again' },
@@ -98,21 +107,23 @@ export function blocks(bufA, bufB, { delta = 40, min = 80 } = {}) {
   const A = png(bufA), B = png(bufB);
   if (A.w !== B.w || A.h !== B.h) return [];
   const { w, h } = A, on = new Uint8Array(w * h);
+  /* lightness only (Rec. 709 weights): a glyph drawn in color fringes and the same glyph in gray are the same picture */
+  const lum = (P) => { const L = new Uint8Array(w * h); for (let i = 0; i < w * h; i++) { const o = i * P.bpp; L[i] = (P.px[o] * 54 + P.px[o + 1] * 183 + P.px[o + 2] * 19) >> 8; } return L; };
+  const LA = lum(A), LB = lum(B);
   /* a pixel counts only when nothing within one pixel of it in the other picture is close: text that lands a fraction of a
      pixel away (a box that ends at 72.0001) is the same picture */
   const near = (P, Q, x, y) => {
-    const p = (y * w + x) * P.bpp;
+    const p = P[y * w + x];
     for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
       const xx = x + dx, yy = y + dy; if (xx < 0 || yy < 0 || xx >= w || yy >= h) continue;
-      const q = (yy * w + xx) * Q.bpp;
-      if (Math.abs(P.px[p] - Q.px[q]) <= delta && Math.abs(P.px[p + 1] - Q.px[q + 1]) <= delta && Math.abs(P.px[p + 2] - Q.px[q + 2]) <= delta) return true;
+      if (Math.abs(p - Q[yy * w + xx]) <= delta) return true;
     }
     return false;
   };
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-    const i = y * w + x, a = i * A.bpp, b = i * B.bpp;
-    if (Math.abs(A.px[a] - B.px[b]) <= delta && Math.abs(A.px[a + 1] - B.px[b + 1]) <= delta && Math.abs(A.px[a + 2] - B.px[b + 2]) <= delta) continue;
-    if (!near(A, B, x, y) || !near(B, A, x, y)) on[i] = 1;
+    const i = y * w + x;
+    if (Math.abs(LA[i] - LB[i]) <= delta) continue;
+    if (!near(LA, LB, x, y) || !near(LB, LA, x, y)) on[i] = 1;
   }
   const out = [], stack = [];
   for (let i = 0; i < w * h; i++) {
@@ -217,6 +228,19 @@ async function shot(page, tag = '') {
   return b;
 }
 
+/* a picture of the page once it holds still: pictures 120ms apart until two are alike (a held motion that the compositor has
+   not caught up with yet, a font or an image still arriving, a scroll still settling on a slow runner) */
+async function steady(page, tag, tries = 5) {
+  let a = await shot(page, tag);
+  for (let i = 0; i < tries; i++) {
+    await page.waitForTimeout(120);
+    const b = await shot(page, `${tag} again`);
+    if (!blocks(a, b).length) return b;
+    a = b;
+  }
+  return a;
+}
+
 /* DIAG (temporary): a crop of both pictures as base64 PNG in the log */
 function crc32(b) { let c, t = crc32.t; if (!t) { t = crc32.t = new Int32Array(256); for (let n = 0; n < 256; n++) { c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c; } } c = -1; for (let i = 0; i < b.length; i++) c = t[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ -1) >>> 0; }
 function enc(P, x0, y0, w, h) { const raw = Buffer.alloc((w * 3 + 1) * h); for (let y = 0; y < h; y++) { raw[y * (w * 3 + 1)] = 0; for (let x = 0; x < w; x++) { const xx = Math.min(P.w - 1, Math.max(0, x0 + x)), yy = Math.min(P.h - 1, Math.max(0, y0 + y)), i = (yy * P.w + xx) * P.bpp, o = y * (w * 3 + 1) + 1 + x * 3; raw[o] = P.px[i]; raw[o + 1] = P.px[i + 1]; raw[o + 2] = P.px[i + 2]; } }
@@ -261,7 +285,8 @@ export async function midMotion(page, { moves = MOVES, glitches = true } = {}) {
         if (glitches) {
           /* the click scrolls what it presses into view: do it first, so the picture before is the page the click sees */
           if (step === 'open' || step === 'again') { await el.scrollIntoViewIfNeeded({ timeout: 3000 }); await page.waitForTimeout(100); }
-          rest0 = await page.evaluate(shapes); A = await shot(page, `${m.kind} ${step} before`); fbA = await page.evaluate(focusBox); sigA = await page.evaluate(scrolls);
+          await page.evaluate(() => (document.fonts ? document.fonts.ready.then(() => 0) : 0));
+          rest0 = await page.evaluate(shapes); A = await steady(page, `${m.kind} ${step} before`); fbA = await page.evaluate(focusBox); sigA = await page.evaluate(scrolls);
         }
         await page.evaluate(before);
         pressed = null;
@@ -279,7 +304,7 @@ export async function midMotion(page, { moves = MOVES, glitches = true } = {}) {
       for (let half = 0; r.count && half < 3; half++) {
         if (glitches) {
           await page.evaluate(seek, 0);
-          const B = await shot(page, `${m.kind} ${step} ${half} 0%`), fb = await page.evaluate(focusBox), sig = await page.evaluate(scrolls);
+          const B = await steady(page, `${m.kind} ${step} ${half} 0%`, 3), fb = await page.evaluate(focusBox), sig = await page.evaluate(scrolls);
           if (sig === lastSig) await report(page, out, what, half ? 'between its halves' : '0%', diagF(last, B, `${page.url()} ${what} ${half ? 'between' : '0%'}`, blocks(last, B)).filter((x) => !inside(x, fb) && !inside(x, fb0) && !(half === 0 && inside(x, pressed)) && !touches(x, tipsSeen)), 'something changes at once, before the motion moves (snap)');
         }
         for (const f of FRACTIONS) {
@@ -289,7 +314,7 @@ export async function midMotion(page, { moves = MOVES, glitches = true } = {}) {
           for (const x of q.broken) if (!rest.has(x)) out.push(`mid-motion (${what}, ${Math.round(f * 100)}%): ${x}`);
           if (glitches) { if (pointer) await page.mouse.move(pointer.x, pointer.y); mid.push([f, await page.evaluate(shapes)]); }
         }
-        if (glitches) { await page.evaluate(seek, r.end); E = last = await shot(page, `${m.kind} ${step} ${half} end`); Esig = lastSig = await page.evaluate(scrolls); fb0 = await page.evaluate(focusBox); }
+        if (glitches) { await page.evaluate(seek, r.end); E = last = await shot(page, `${m.kind} ${step} ${half} end`);   /* at once: held at its end, the page's own timers still run, and what they drop is what this looks for */ Esig = lastSig = await page.evaluate(scrolls); fb0 = await page.evaluate(focusBox); }
         await page.evaluate(before);
         await page.evaluate(finish);
         r = await page.evaluate(collect, 4);
@@ -297,7 +322,7 @@ export async function midMotion(page, { moves = MOVES, glitches = true } = {}) {
       await page.evaluate(finish);
       await page.waitForTimeout(350);
       if (glitches && E) {
-        const rest1 = await page.evaluate(shapes), F = await shot(page, `${m.kind} ${step} after`), fb = await page.evaluate(focusBox);
+        const rest1 = await page.evaluate(shapes), F = await steady(page, `${m.kind} ${step} after`), fb = await page.evaluate(focusBox);
         const tp = tipsSeen.concat(await page.evaluate(tips));
         if (Esig === await page.evaluate(scrolls)) await report(page, out, what, 'after', diagF(E, F, `${page.url()} ${what} after`, blocks(E, F)).filter((x) => !inside(x, fb) && !inside(x, fb0) && !touches(x, tp)), 'something appears or disappears after the motion has ended (late)');
         const cut0 = new Set([...rest0.cut, ...rest1.cut]), shown0 = new Set([...rest0.shown, ...rest1.shown]);

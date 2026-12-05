@@ -18,7 +18,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, extname, resolve } from 'node:path';
 import { knownClasses, silentAudit, windowAudit, edgeAudit, ringAudit } from '../skill/orion/scripts/silent.mjs';
-import { midMotion } from '../skill/orion/scripts/midmotion.mjs';
+import { midMotion, launchOptions } from '../skill/orion/scripts/midmotion.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const arg = (n, d) => { const a = process.argv.find((x) => x.startsWith('--' + n + '=')); return a ? a.split('=')[1] : d; };
@@ -1671,7 +1671,7 @@ const want = arg('browser', 'chromium,webkit').split(',');
 for (const b of want) if (!['chromium', 'webkit', 'firefox'].includes(b)) { console.error(`--browser=${b}: use chromium, webkit or firefox (comma-separated)`); process.exit(2); }
 for (const bname of want) {
   let browser;
-  try { browser = await pw[bname].launch(); }
+  try { browser = await pw[bname].launch(launchOptions(bname)); }
   catch (e) {
     const msg = `${bname} is not installed here (npx playwright install ${bname})`;
     if (CI) { failures.push({ label: bname, list: [msg] }); } else { skipped.push(msg); }
@@ -1683,7 +1683,7 @@ for (const bname of want) {
   /* a browser that dies mid-run (a renderer or GPU crash, seen once after about 3 minutes of contexts) is relaunched and the page
      it was on is run again; a page that kills the browser twice is a failure, not a hang or a crash of the suite */
   let relaunching = null;
-  const revive = async (dead) => { if (browser !== dead) return; relaunching = relaunching || (async () => { try { await dead.close(); } catch (e) {} browser = await pw[bname].launch(); relaunching = null; })(); await relaunching; };
+  const revive = async (dead) => { if (browser !== dead) return; relaunching = relaunching || (async () => { try { await dead.close(); } catch (e) {} browser = await pw[bname].launch(launchOptions(bname)); relaunching = null; })(); await relaunching; };
   await Promise.all(Array.from({ length: WORKERS }, async () => {
     while (i < jobs.length) {
       const [rel, mode, reduced] = jobs[i++];
