@@ -56,6 +56,19 @@ function find(sel) {
 /* armed from the step to the freeze: an animation the page starts with element.animate() (every S4.transition) is held at
    its first frame the moment it is made, so a slow runner never lets the first half of a motion (the old view leaving)
    run out before the freeze and show a blank frame as "0%" (issue 143). CSS transitions are caught by polling, as before. */
+/* in the page: a live region (aria-live, role="status" or "alert") that a script writes while the motion runs is the app
+   saying what happened (Dismissed, Saved): words it announces, not something the motion drops or snaps (issue 143) */
+function listen() {
+  if (window.__s4said) window.__s4said.o.disconnect();
+  const live = '[aria-live]:not([aria-live="off"]), [role="status"], [role="alert"], [role="log"]', seen = new Set();
+  const o = new MutationObserver((list) => { for (const m of list) { const n = m.target.nodeType === 1 ? m.target : m.target.parentElement; const r = n && n.closest(live); if (r) seen.add(r); } });
+  o.observe(document.body, { subtree: true, childList: true, characterData: true });
+  window.__s4said = { o, seen };
+}
+function said() {
+  const s = window.__s4said; if (!s) return [];
+  return [...s.seen].filter((n) => n.isConnected && n.getClientRects().length).map((n) => { const r = n.getBoundingClientRect(); return { x: r.left - 2, y: r.top - 2, r: r.right + 2, b: r.bottom + 2 }; });
+}
 function before() {
   window.__s4before = new Set(document.getAnimations());
   const P = Element.prototype;
@@ -89,15 +102,6 @@ function seek(t) {
   void document.body.offsetWidth;
   const de = document.documentElement;
   return de.scrollWidth > de.clientWidth + 1 ? `the page is ${de.scrollWidth}px wide in a ${de.clientWidth}px window` : '';
-}
-/* in the page: what the pointer set off while the motion is held (a hover fade under it) is put at its end at once, so the
-   frame shows what the pointer does there, whatever the runner's speed (issue 143) */
-function settleNew() {
-  const held = new Set(window.__s4mid || []), old = window.__s4before || new Set();
-  for (const a of document.getAnimations()) {
-    if (held.has(a) || old.has(a)) continue;
-    try { const t = a.effect && a.effect.getComputedTiming(); if (t && t.endTime !== Infinity && a.playState === 'running') a.finish(); } catch (e) { /* gone */ }
-  }
 }
 function finish() { for (const a of window.__s4mid || []) { try { a.finish(); } catch (e) { try { a.play(); } catch (e2) { /* gone */ } } } window.__s4mid = []; }
 
@@ -223,7 +227,12 @@ function shapes() {
       }
     }
   }
-  const pseudo = (el, ps) => { const c = getComputedStyle(el, ps); if (ps && c.content === 'none') return 0; if (c.display === 'none' || c.visibility === 'hidden') return 0; return parseFloat(c.opacity); };
+  /* where a fade is on its way (a hover under the pointer set off a moment ago, or one leaving), the opacity it is going
+     to: what is lit at that frame, and what is lit at rest, does not depend on the runner's speed (issue 143); nothing is
+     finished, so no motion ends early */
+  const fades = new Map();
+  for (const an of document.getAnimations()) { try { if (an.transitionProperty === 'opacity' && an.playState === 'running' && an.effect && an.effect.target) { const k = an.effect.getKeyframes(); fades.set(an.effect.target, Object.assign(fades.get(an.effect.target) || {}, { [an.effect.pseudoElement || '']: parseFloat(k[k.length - 1].opacity) })); } } catch (e) { /* gone */ } }
+  const pseudo = (el, ps) => { const c = getComputedStyle(el, ps); if (ps && c.content === 'none') return 0; if (c.display === 'none' || c.visibility === 'hidden') return 0; const to = (fades.get(el) || {})[ps || '']; return to == null || isNaN(to) ? parseFloat(c.opacity) : to; };
   for (const el of document.querySelectorAll('[role="separator"], hr, .s4-divider, [class*="-grip"]')) {
     if (el.closest('[hidden], [inert]') || !el.getClientRects().length) continue;
     const a = alpha(el), name = `${path(el)} ("${el.getAttribute('aria-label') || label(el)}")`;
@@ -309,8 +318,13 @@ export async function midMotion(page, { moves = MOVES, glitches = true } = {}) {
           await page.evaluate(() => (document.fonts ? document.fonts.ready.then(() => 0) : 0));
           rest0 = await page.evaluate(shapes); A = await steady(page, `${m.kind} ${step} before`); fbA = await page.evaluate(focusBox); sigA = await page.evaluate(scrolls);
         }
+        /* going back, the button that opened it says so at once (aria-expanded drops, its open look goes): that is the
+           opener's own state, as the press is on the way in, not a snap (issue 143) */
+        let opener = null;
+        if (step !== 'open' && step !== 'again' && opened && opened.asElement()) { const ob = await opened.asElement().boundingBox().catch(() => null); if (ob) opener = { x: ob.x - 2, y: ob.y - 2, r: ob.x + ob.width + 2, b: ob.y + ob.height + 2 }; }
+        await page.evaluate(listen);
         await page.evaluate(before);
-        pressed = null;
+        pressed = opener;
         if (step === 'open' || step === 'again') { const bb = await el.boundingBox(); if (bb) { pointer = { x: bb.x + bb.width / 2, y: bb.y + bb.height / 2 }; pressed = { x: bb.x - 2, y: bb.y - 2, r: bb.x + bb.width + 2, b: bb.y + bb.height + 2 }; } await el.click({ timeout: 3000 }); }
         else if (step === 'escape') await page.keyboard.press('Escape');
         else if (step === 'back') await page.evaluate(() => history.back());
@@ -325,17 +339,17 @@ export async function midMotion(page, { moves = MOVES, glitches = true } = {}) {
       for (let half = 0; r.count && half < 3; half++) {
         if (glitches) {
           await page.evaluate(seek, 0);
-          const B = await steady(page, `${m.kind} ${step} ${half} 0%`, 3), fb = await page.evaluate(focusBox), sig = await page.evaluate(scrolls);
-          if (sig === lastSig) await report(page, out, what, half ? 'between its halves' : '0%', diagF(last, B, `${page.url()} ${what} ${half ? 'between' : '0%'}`, blocks(last, B)).filter((x) => !inside(x, fb) && !inside(x, fb0) && !(half === 0 && inside(x, pressed)) && !touches(x, tipsSeen)), 'something changes at once, before the motion moves (snap)');
+          const B = await steady(page, `${m.kind} ${step} ${half} 0%`, 3), fb = await page.evaluate(focusBox), sig = await page.evaluate(scrolls), spoken = await page.evaluate(said);
+          if (sig === lastSig) await report(page, out, what, half ? 'between its halves' : '0%', diagF(last, B, `${page.url()} ${what} ${half ? 'between' : '0%'}`, blocks(last, B)).filter((x) => !inside(x, fb) && !inside(x, fb0) && !(half === 0 && inside(x, pressed)) && !touches(x, tipsSeen) && !touches(x, spoken)), 'something changes at once, before the motion moves (snap)');
         }
         for (const f of FRACTIONS) {
           const wide = await page.evaluate(seek, f * r.end);
           if (wide) out.push(`mid-motion (${what}, ${Math.round(f * 100)}%): ${wide}`);
           const q = await page.evaluate(silentAudit);
           for (const x of q.broken) if (!rest.has(x)) out.push(`mid-motion (${what}, ${Math.round(f * 100)}%): ${x}`);
-          if (glitches) { if (pointer) { await page.mouse.move(pointer.x + 1, pointer.y); await page.mouse.move(pointer.x, pointer.y); await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => r()))); await page.evaluate(settleNew); } mid.push([f, await page.evaluate(shapes)]); }
+          if (glitches) { if (pointer) { await page.mouse.move(pointer.x + 1, pointer.y); await page.mouse.move(pointer.x, pointer.y); await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => r()))); } mid.push([f, await page.evaluate(shapes)]); }
         }
-        if (glitches) { await page.evaluate(seek, r.end); E = last = await shot(page, `${m.kind} ${step} ${half} end`);   /* at once: held at its end, the page's own timers still run, and what they drop is what this looks for */ Esig = lastSig = await page.evaluate(scrolls); fb0 = await page.evaluate(focusBox); }
+        if (glitches) { await page.evaluate(seek, Math.max(0, r.end - 1)); E = last = await shot(page, `${m.kind} ${step} ${half} end`);   /* its last frame, a millisecond short of the end: a transition held at its very end has already ended for the page (transitionend goes out), so what the page drops then would race this picture; the page's own timers still run, and what they drop is what this looks for (issue 143) */ Esig = lastSig = await page.evaluate(scrolls); fb0 = await page.evaluate(focusBox); }
         await page.evaluate(before);
         await page.evaluate(finish);
         r = await page.evaluate(collect, 4);
@@ -344,9 +358,13 @@ export async function midMotion(page, { moves = MOVES, glitches = true } = {}) {
       await page.evaluate(finish);
       await page.waitForTimeout(350);
       if (glitches && E) {
+        /* the pointer is still where it pressed: moved there again, so what is under it at rest is what is there now, not
+           what was there while the motion was held (a browser looks again only when the pointer moves) */
+        if (pointer) { await page.mouse.move(pointer.x + 1, pointer.y); await page.mouse.move(pointer.x, pointer.y); await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => r()))); }
         const rest1 = await page.evaluate(shapes), F = await steady(page, `${m.kind} ${step} after`), fb = await page.evaluate(focusBox);
         const tp = tipsSeen.concat(await page.evaluate(tips));
-        if (Esig === await page.evaluate(scrolls)) await report(page, out, what, 'after', diagF(E, F, `${page.url()} ${what} after`, blocks(E, F)).filter((x) => !inside(x, fb) && !inside(x, fb0) && !touches(x, tp)), 'something appears or disappears after the motion has ended (late)');
+        const spoken1 = await page.evaluate(said);
+        if (Esig === await page.evaluate(scrolls)) await report(page, out, what, 'after', diagF(E, F, `${page.url()} ${what} after`, blocks(E, F)).filter((x) => !inside(x, fb) && !inside(x, fb0) && !touches(x, tp) && !touches(x, spoken1)), 'something appears or disappears after the motion has ended (late)');
         const cut0 = new Set([...rest0.cut, ...rest1.cut]), shown0 = new Set([...rest0.shown, ...rest1.shown]);
         for (const [f, q] of mid) {
           for (const x of q.cut) if (!cut0.has(x)) out.push(`mid-motion (${what}, ${Math.round(f * 100)}%): ${x}; shrink it with the box so it stays round (shape)`);

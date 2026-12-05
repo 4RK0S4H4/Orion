@@ -10,10 +10,12 @@ jobs:
         with:
           node-version: 22
       - run: npm install --no-save playwright@1.63.0
-      - run: npx playwright install --with-deps firefox
+      - run: npx playwright install --with-deps firefox webkit
+      - run: S4_MID_DIAG=1 S4_MID_DEBUG=1 node tests/suite.mjs --browser=firefox --no-dials --workers=1 --only=demo/index.html
+        continue-on-error: true
       - run: S4_MID_DIAG=1 S4_MID_DEBUG=1 node tests/suite.mjs --browser=firefox --no-dials --workers=1 --only=components/dialog/dialog.html
         continue-on-error: true
       - run: S4_MID_DIAG=1 S4_MID_DEBUG=1 node tests/suite.mjs --browser=firefox --no-dials --workers=1 --only=components/statusbar/statusbar.html
         continue-on-error: true
-      - run: for i in 1 2 3; do node skill/orion/scripts/check.mjs tests/fixtures/bad-motion-grip.html 2>&1 | grep -c affordance; done
+      - run: for i in 1 2 3; do S4_MID_DIAG=1 node tests/suite.mjs --browser=webkit --no-dials --workers=1 --only=templates/gallery.html; done
         continue-on-error: true
