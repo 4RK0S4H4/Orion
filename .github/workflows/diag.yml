@@ -15,11 +15,7 @@ jobs:
           node-version: 22
       - run: npm install --no-save playwright@1.63.0
       - run: npx playwright install --with-deps ${{ matrix.browser }}
-      - run: node tests/diag-glass.mjs ${{ matrix.browser }}
+      - run: S4_MID_DIAG=1 node tests/suite.mjs --browser=${{ matrix.browser }} --no-dials --only=templates/
         continue-on-error: true
-      - run: S4_MID_DIAG=1 node tests/suite.mjs --browser=${{ matrix.browser }} --no-dials --workers=1 --only=components/menu/menu.html
-        continue-on-error: true
-      - run: S4_MID_DIAG=1 node tests/suite.mjs --browser=${{ matrix.browser }} --no-dials --workers=1 --only=components/page/page.html
-        continue-on-error: true
-      - run: S4_MID_DIAG=1 node tests/suite.mjs --browser=${{ matrix.browser }} --no-dials --workers=4 --only=components/
+      - run: S4_MID_DIAG=1 node tests/suite.mjs --browser=${{ matrix.browser }} --no-dials --only=components/
         continue-on-error: true
