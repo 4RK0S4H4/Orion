@@ -48,11 +48,11 @@
   .oh-art .tape { fill: var(--md-sys-color-on-surface); }
   .oh-art .tape-text { fill: var(--md-sys-color-surface-container-lowest); font-family: var(--md-sys-typescale-label-small-font); font-size: var(--md-sys-typescale-label-small-size); font-weight: 700; }
 
-  .oh-mark { display: grid; gap: var(--s4-space-2); }
-  .oh-word { margin: 0; font-family: var(--md-sys-typescale-display-large-font); font-size: min(var(--md-sys-typescale-display-medium-size), 12.5vw); line-height: .9; font-weight: 700; letter-spacing: 0; text-transform: uppercase; }
+  .oh-mark { container-type: inline-size; display: grid; gap: var(--s4-space-2); }
+  .oh-word { margin: 0; font-family: var(--md-sys-typescale-display-large-font); font-size: min(var(--md-sys-typescale-display-medium-size), 12.5vw, 15cqi);   /* the word fits its column in a wide fallback face too (DejaVu Sans Bold split it at 320 in WebKit and Firefox) */ line-height: .9; font-weight: 700; letter-spacing: 0; text-transform: uppercase; }
   .oh-word span { color: var(--md-sys-color-primary); }
   .oh-where { margin: 0; color: var(--md-sys-color-on-surface-variant); font-size: var(--md-sys-typescale-label-large-size); line-height: var(--md-sys-typescale-label-large-line-height); font-weight: var(--md-sys-typescale-emphasized-label-large-weight, 600); }
-  @container s4-app (width >= 840px) { .oh-word { font-size: var(--md-sys-typescale-display-large-size); } }
+  @container s4-app (width >= 840px) { .oh-word { font-size: min(var(--md-sys-typescale-display-large-size), 15cqi); } }
   .oh-problem { display: grid; gap: var(--s4-space-1); justify-self: start; max-inline-size: min(17rem, 62%); padding: var(--s4-space-3) var(--s4-space-4); border-radius: var(--md-sys-shape-corner-large); background: var(--md-sys-color-surface-container-highest); }
   .oh-problem strong { display: flex; align-items: center; gap: var(--s4-space-2); font-size: var(--md-sys-typescale-title-small-size); line-height: var(--md-sys-typescale-title-small-line-height); font-weight: var(--md-sys-typescale-emphasized-title-small-weight, 600); }
   .oh-problem strong i { inline-size: var(--s4-space-3); block-size: var(--s4-space-3); border-radius: var(--md-sys-shape-corner-full); background: var(--md-sys-color-primary); }
