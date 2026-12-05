@@ -4232,8 +4232,11 @@
   }
 
   /* ---------- source list: groups that fold, a tree, a grip (issue 60) ---------- */
-  .s4-nav-rail-group { display: flex; flex-direction: column; gap: calc(var(--s4-space-1) / 2); }
-  .s4-nav-rail-group-items { display: flex; flex-direction: column; gap: calc(var(--s4-space-1) / 2); }
+  .s4-nav-rail-group { display: flex; flex-direction: column; }
+  /* the space under the title is the items' own padding, not the group's gap: a gap arrived whole on the first frame of a
+     section opening (and left on the last of a closing), so everything below jumped 2px; padding opens and closes with the
+     reveal (issue 143) */
+  .s4-nav-rail-group-items { display: flex; flex-direction: column; gap: calc(var(--s4-space-1) / 2); padding-block-start: calc(var(--s4-space-1) / 2); }
   .s4-nav-rail[data-expanded] .s4-nav-rail-group[data-collapsed] > .s4-nav-rail-group-items { display: none; }
   button.s4-nav-rail-title {
     position: relative;

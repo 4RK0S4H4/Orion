@@ -53,7 +53,18 @@ const FRACTIONS = [0.25, 0.5, 0.75];
 function find(sel) {
   return [...document.querySelectorAll(sel)].find((e) => e.getClientRects().length && e.checkVisibility() && !e.closest('[hidden], [inert], dialog:not([open]), [popover]:not(:popover-open)')) || null;
 }
-function before() { window.__s4before = new Set(document.getAnimations()); }
+/* armed from the step to the freeze: an animation the page starts with element.animate() (every S4.transition) is held at
+   its first frame the moment it is made, so a slow runner never lets the first half of a motion (the old view leaving)
+   run out before the freeze and show a blank frame as "0%" (issue 143). CSS transitions are caught by polling, as before. */
+function before() {
+  window.__s4before = new Set(document.getAnimations());
+  const P = Element.prototype;
+  if (!P.__s4animate) {
+    const own = P.animate; P.__s4animate = own;
+    P.animate = function () { const a = own.apply(this, arguments); if (window.__s4arm) { try { a.pause(); } catch (e) { /* gone */ } } return a; };
+  }
+  window.__s4arm = true;
+}
 async function collect(frames = 20) {
   const old = window.__s4before || new Set();
   let list = [];
@@ -69,6 +80,7 @@ async function collect(frames = 20) {
     list = document.getAnimations().filter((a) => !old.has(a) && a.playState !== 'finished' && a.effect && a.effect.getComputedTiming().endTime !== Infinity);
   }
   list.forEach((a) => { try { a.pause(); } catch (e) { /* gone */ } });
+  window.__s4arm = false;
   window.__s4mid = list;
   return { count: list.length, end: list.reduce((m, a) => Math.max(m, a.effect.getComputedTiming().endTime || 0), 0) };
 }
@@ -294,7 +306,7 @@ export async function midMotion(page, { moves = MOVES, glitches = true } = {}) {
         else if (step === 'escape') await page.keyboard.press('Escape');
         else if (step === 'back') await page.evaluate(() => history.back());
         r = await page.evaluate(collect);
-      } catch (e) { break; }
+      } catch (e) { await page.evaluate(() => { window.__s4arm = false; }).catch(() => {}); break; }
       if (typeof process !== "undefined" && process.env.S4_MID_DEBUG) console.log(`    ${m.kind} ${step}: ${r.count} animations, ${Math.round(r.end)}ms`);
       const what = `${m.kind} ${m.words ? m.words[step === 'open' ? 0 : 1] : step === 'open' ? (m.kind === 'rail' ? 'expanding or collapsing' : 'opening') : (m.kind === 'rail' ? 'moving back' : 'closing')}`;
       const mid = [];
@@ -319,6 +331,7 @@ export async function midMotion(page, { moves = MOVES, glitches = true } = {}) {
         await page.evaluate(finish);
         r = await page.evaluate(collect, 4);
       }
+      await page.evaluate(() => { window.__s4arm = false; });
       await page.evaluate(finish);
       await page.waitForTimeout(350);
       if (glitches && E) {

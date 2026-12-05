@@ -40,8 +40,11 @@
      it for the length of the rail's motion, decision 0072) */
   .pl-account > span:last-child { transition: opacity var(--s4-motion-state); }
   .s4-nav-rail:not([data-expanded]) .pl-account > span:last-child { opacity: 0; }
-  /* collapsed at rest it keeps its lines (so the account row, and Settings above it, never move) and takes no width */
-  .s4-nav-rail:not([data-expanded], [data-s4-moving]) .pl-account > span:last-child { inline-size: 0; overflow: hidden; white-space: nowrap; visibility: hidden; }
+  /* collapsed at rest the account keeps its expanded width, as it does while the rail moves (the rail clips it), so the name
+     and role keep their lines and the account row, and Settings above it, never move: in a wider fallback face the role
+     wraps to a second line, and dropping it made both jump at the end of a collapse (issue 143) */
+  .s4-nav-rail:not([data-expanded], [data-s4-moving]) .pl-account { min-inline-size: var(--_xin); }
+  .s4-nav-rail:not([data-expanded], [data-s4-moving]) .pl-account > span:last-child { visibility: hidden; }
   .pl-lang-pct { color: var(--md-sys-color-on-surface-variant); }
 
   /* the strings view fills the window's body: list and detail each scroll on their own */
