@@ -69,6 +69,25 @@ function said() {
   const s = window.__s4said; if (!s) return [];
   return [...s.seen].filter((n) => n.isConnected && n.getClientRects().length).map((n) => { const r = n.getBoundingClientRect(); return { x: r.left - 2, y: r.top - 2, r: r.right + 2, b: r.bottom + 2 }; });
 }
+/* in the page: while on, the end events of transitions and animations wait (the page has not heard the motion end); off,
+   they go out as they came, in order */
+function hold(on) {
+  if (!window.__s4hold) {
+    window.__s4hold = { on: false, list: [] };
+    const take = (e) => { if (window.__s4hold.on && e.isTrusted) { e.stopImmediatePropagation(); window.__s4hold.list.push(e); } };
+    for (const t of ['transitionend', 'transitioncancel', 'animationend', 'animationcancel']) window.addEventListener(t, take, true);
+  }
+  const h = window.__s4hold; h.on = on;
+  if (on) return;
+  const list = h.list.splice(0);
+  for (const e of list) {
+    try {
+      const E = e.type.startsWith('transition') ? new TransitionEvent(e.type, { bubbles: true, cancelable: e.cancelable, propertyName: e.propertyName, elapsedTime: e.elapsedTime, pseudoElement: e.pseudoElement })
+        : new AnimationEvent(e.type, { bubbles: true, cancelable: e.cancelable, animationName: e.animationName, elapsedTime: e.elapsedTime, pseudoElement: e.pseudoElement });
+      if (e.target && e.target.isConnected !== false) e.target.dispatchEvent(E);
+    } catch (x) { /* gone */ }
+  }
+}
 function before() {
   window.__s4before = new Set(document.getAnimations());
   const P = Element.prototype;
@@ -349,7 +368,7 @@ export async function midMotion(page, { moves = MOVES, glitches = true } = {}) {
           for (const x of q.broken) if (!rest.has(x)) out.push(`mid-motion (${what}, ${Math.round(f * 100)}%): ${x}`);
           if (glitches) { if (pointer) { await page.mouse.move(pointer.x + 1, pointer.y); await page.mouse.move(pointer.x, pointer.y); await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => r()))); } mid.push([f, await page.evaluate(shapes)]); }
         }
-        if (glitches) { await page.evaluate(seek, Math.max(0, r.end - 1)); E = last = await shot(page, `${m.kind} ${step} ${half} end`);   /* its last frame, a millisecond short of the end: a transition held at its very end has already ended for the page (transitionend goes out), so what the page drops then would race this picture; the page's own timers still run, and what they drop is what this looks for (issue 143) */ Esig = lastSig = await page.evaluate(scrolls); fb0 = await page.evaluate(focusBox); }
+        if (glitches) { await page.evaluate(hold, true); await page.evaluate(seek, r.end); E = last = await shot(page, `${m.kind} ${step} ${half} end`); await page.evaluate(hold, false);   /* held at its end: a transition held there has ended for the page and transitionend goes out, so what the page drops then would race this picture; the end events wait until it is taken and then go out as they came. The page's own timers still run, and what they drop is what this looks for (issue 143) */ Esig = lastSig = await page.evaluate(scrolls); fb0 = await page.evaluate(focusBox); }
         await page.evaluate(before);
         await page.evaluate(finish);
         r = await page.evaluate(collect, 4);
