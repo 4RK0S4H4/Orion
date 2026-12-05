@@ -93,6 +93,41 @@ moment later, and a 20x slowed real playback) are in the round's scratch folder;
   question of [`explore/review-glass-clarity.html`](../../explore/review-glass-clarity.html); the tint is unchanged until the
   owner answers.
 
+## The iPhone glass and CI's motion pictures (2026-12-05, round 0067)
+
+- **142.** Done 2026-12-05 (decision 0088 amended). The owner's iPhone, dark mode, the Showcase's Board with ⋮ open
+  (`img/2026-12-05-iphone-glass-broken.png`): "the glass is no longer transparent and I don't see an edge line… It looks
+  bugged to me." Measured on the screenshot: the menu and the tab bar are one flat 48/255 over a black card, over the lane
+  and over the page (nothing shows through), with no line; the page is 19, the lanes 31, the cards 0 and the secondary text
+  white. Those are, pixel for pixel, Orion's high contrast colors (normal dark: page 14, lanes 24, cards 9, secondary text
+  189, menu 22 over black and 86 over white), and Chromium emulating `prefers-contrast: more` draws the same picture. So the
+  iPhone has **Increase Contrast** on (Settings, Accessibility, Display & Text Size), and Orion turns all glass solid in high
+  contrast, by design since 0004 and the same before 0088. Not an engine bug: WebKit 26.6 (Playwright's iPhone 13 profile in
+  CI, diagnostic run 47455849141 on ab95122) draws the glass exactly as Chromium does (25% of a white or black patch shows through the menu and the
+  tab bar: 86 over white, 22 over black; the 1px line 74 over black, 122 over white), `currentColor` in the custom property
+  resolves on the element that draws the line, and WebKit does not report `prefers-reduced-transparency` at all. What was
+  wrong: solid glass still drew the line in some ways of asking for it. The rule that set the line strength had more weight
+  (`:root`) than the ones that turn it off (`:where(...)`), so `data-contrast="high"` and `data-glass="off"` kept the line,
+  and the system's own `prefers-contrast: more` never turned it off. The default now has no weight of its own, and the
+  system's high contrast turns the line off too. `edgeAudit` fails glass that is solid (an opaque tint or no backdrop blur)
+  and still draws a line (`tests/fixtures/bad-edge-solid.html`), and the reach suite has a `contrast` pass
+  (`prefers-contrast: more`, every menu and panel open). Whether glass should stay glass (firmer, like medium contrast's 86%)
+  under Increase Contrast is the owner's call.
+- **143.** Done 2026-12-05 (tests and two motion glitches). CI was red on s4-orion and main at 78c91d5: 136 problems in the
+  blocking Chromium suite, nearly all mid-motion "snap" and "late" on menus, panels, dialogs, pages and the rail, and a few in
+  WebKit and Firefox. Pictures logged from CI (crops as base64) showed three causes. (1) CI's Chromium draws text with LCD
+  color fringes at rest and in gray while anything animates, so every word on the page "changed"; the suite and the page
+  checker now start Chromium with LCD text off (`launchOptions` in `midmotion.mjs`) and pixels compare by lightness. (2) On a
+  slow runner the first half of a motion could run out before the freeze (a blank "0%" in WebKit); every `element.animate()`
+  made between the step and the freeze is now held at its first frame, the picture before waits for the page to hold still
+  and the after picture waits too. (3) Two real glitches that only CI's fonts showed (DejaVu Sans for `system-ui`; locally
+  Inter is installed as a system font): Parley's account role wrapped to a second line, so dropping it at the end of a
+  collapse moved Settings 20px (the account now keeps its expanded width collapsed, clipped by the rail), and a rail section's
+  2px gap arrived whole on the first frame of opening (it is now the items' padding, which the reveal opens). Reproduce CI's
+  fonts locally with a fontconfig that rejects Inter and maps `sans-serif` and `system-ui` to DejaVu Sans. The known-bad
+  motion fixtures still fail. A merge had also undone issue 128's template fixes (sign-in's hero word, the tool's total, the
+  blog's back-issue themes); restored.
+
 ## The first WebKit and Firefox CI run (2026-12-02, round 0067, job `browsers`, run 46798332560 on 6440796)
 
 Found by the non-blocking `browsers` job (WebKit 26.6 and Firefox in Playwright 1.63 on Ubuntu 24.04); no screenshots (the

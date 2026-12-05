@@ -66,5 +66,20 @@ the light FAB in dark mode a white line could not show at all. Without the old g
 The tint (75%) is unchanged. Whether the glass should be clearer is a separate question for the owner, asked in
 `explore/review-glass-clarity.html` (75%, 65%, 55%, with the new line).
 
+## Amended 2026-12-05 (issue 142)
+The owner's iPhone showed solid glass with no line (`docs/issues/img/2026-12-05-iphone-glass-broken.png`). Measured, it is
+Orion's high contrast palette: the phone has Increase Contrast on, and high contrast makes all glass solid (unchanged, by
+design). WebKit draws the glass and the line as Chromium does. The amendment is to the "where glass is solid it is
+transparent" part of the line rule, which did not hold everywhere:
+1. **The line strength's default has no weight of its own** (`:where(:root)`), so `data-contrast="high"`, `data-glass="off"` and
+   reduced transparency turn it off; before, the plain `:root` default outweighed the first two.
+2. **The system's own high contrast turns it off too** (`@media (prefers-contrast: more)` on a root with no `data-contrast`),
+   as it already made the glass solid through the tokens.
+3. **Proof**: `edgeAudit` fails glass that is solid (an opaque tint or no backdrop blur) and still draws a line
+   (`tests/fixtures/bad-edge-solid.html`); `tests/reach.mjs` has a `contrast` pass (`prefers-contrast: more`, at rest and with
+   every menu and panel open).
+
+Open for the owner: whether glass should stay glass (firmer) under Increase Contrast instead of turning solid.
+
 ### Rules bullet, amended (for CLAUDE.md)
 - Decision 0088 (flat glass, replaces the edge of 0034/0036/0037/0080; amended 2026-12-04, issue 141): every glass surface draws one 1px line, `--s4-glass-edge-line`, in the glass's own text color at 24% (`color-mix(in srgb, currentColor 24%, transparent)`: on-surface on surface glass, the FAB's on-color on a FAB; never the accent, never a fixed white or ink): floating glass all the way round (following its corners), docked bars (top bar scrolled, site header, the tab bar, docked toolbar, overlay rail) only on the edge facing the content; no rim, glow, shade or lit top; the glass itself is unchanged; the tab bar stays docked and is the reference. `edgeAudit` fails a line under 1.3:1 from its own glass (`tests/fixtures/bad-edge-color.html`).
