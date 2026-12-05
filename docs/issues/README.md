@@ -119,8 +119,16 @@ moment later, and a 20x slowed real playback) are in the round's scratch folder;
   color fringes at rest and in gray while anything animates, so every word on the page "changed"; the suite and the page
   checker now start Chromium with LCD text off (`launchOptions` in `midmotion.mjs`) and pixels compare by lightness. (2) On a
   slow runner the first half of a motion could run out before the freeze (a blank "0%" in WebKit); every `element.animate()`
-  made between the step and the freeze is now held at its first frame, the picture before waits for the page to hold still
-  and the after picture waits too. (3) Two real glitches that only CI's fonts showed (DejaVu Sans for `system-ui`; locally
+  made between the step and the freeze is now held at its first frame (a CSS transition or animation as soon as the page
+  hears it start, `transitionrun`, so a label's short State fade cannot run out first; proved under 6x CPU throttling), the picture before waits for the page to hold still
+  and the after picture waits too; the picture at a motion's end is taken with the page's `transitionend` and
+  `animationend` held back until it is taken (a transition held at its end has already ended for the page, so what the page
+  dropped then raced the picture: the known-bad late rail passed now and then), and those events then go out as they came.
+  A hover fade under the pointer is read at the opacity it is going to, and the pointer is moved again before the picture at
+  rest (a browser only looks under a still pointer when it moves), so the known-bad lit grip fails on every runner. Two
+  things that are not motion are no longer counted: the opener's own open look dropping as what it opened closes (as the
+  press is on the way in), and words a script writes into a live region (`aria-live`, `role="status"`), the app saying what
+  happened ("Dismissed"); Firefox showed both. (3) Two real glitches that only CI's fonts showed (DejaVu Sans for `system-ui`; locally
   Inter is installed as a system font): Parley's account role wrapped to a second line, so dropping it at the end of a
   collapse moved Settings 20px (the account now keeps its expanded width collapsed, clipped by the rail), and a rail section's
   2px gap arrived whole on the first frame of opening (it is now the items' padding, which the reveal opens). Reproduce CI's

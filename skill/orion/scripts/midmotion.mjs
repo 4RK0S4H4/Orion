@@ -29,7 +29,7 @@
    every word on the page "changed" on a CI runner. The picture before waits for the page to hold still (two pictures alike),
    and a snap or a late change is only reported when it is still there in a second picture taken a moment later, the
    motion held where it was: a glitch the motion makes is frozen in place and shows twice; a slow runner's lag does not. */
-import { inflateSync, deflateSync } from 'node:zlib';
+import { inflateSync } from 'node:zlib';
 import { silentAudit } from './silent.mjs';
 
 /* how the page checker and the suites start each engine: Chromium with LCD text off, so text is drawn the same at rest and
@@ -94,6 +94,18 @@ function before() {
   if (!P.__s4animate) {
     const own = P.animate; P.__s4animate = own;
     P.animate = function () { const a = own.apply(this, arguments); if (window.__s4arm) { try { a.pause(); } catch (e) { /* gone */ } } return a; };
+    /* a CSS transition or animation is held as soon as the page hears it start (one frame at most), not when the picture
+       taker next asks: a short fade (a label's State) would otherwise run out on a slow runner first (issue 143) */
+    const grab = (e) => {
+      if (!window.__s4arm || !e.target || !e.target.getAnimations) return;
+      for (const a of e.target.getAnimations()) {
+        const ps = (a.effect && a.effect.pseudoElement) || '';
+        if (ps !== (e.pseudoElement || '')) continue;
+        if (e.type === 'transitionrun' ? a.transitionProperty === e.propertyName : a.animationName === e.animationName) { try { a.pause(); } catch (x) { /* gone */ } }
+      }
+    };
+    window.addEventListener('transitionrun', grab, true);
+    window.addEventListener('animationstart', grab, true);
   }
   window.__s4arm = true;
 }
@@ -107,6 +119,9 @@ async function collect(frames = 20) {
   /* one frame first: an animation paused before it has started on the compositor keeps playing there, and the pictures
      show a time the page does not (round 0067) */
   if (list.length) {
+    /* held now, so a short fade that started with the motion (a label's State fade) has not run out by the next frame on
+       a slow runner, and is still there to hold (issue 143); a time set by seek reaches the compositor too */
+    list.forEach((a) => { try { a.pause(); } catch (e) { /* gone */ } });
     await new Promise((r) => requestAnimationFrame(() => r()));
     /* and what started in that frame belongs to the same motion (a panel's pop a frame after its scrim): held too */
     list = document.getAnimations().filter((a) => !old.has(a) && a.playState !== 'finished' && a.effect && a.effect.getComputedTiming().endTime !== Infinity);
@@ -290,23 +305,6 @@ async function steady(page, tag, tries = 5) {
   return a;
 }
 
-/* DIAG (temporary): a crop of both pictures as base64 PNG in the log */
-function crc32(b) { let c, t = crc32.t; if (!t) { t = crc32.t = new Int32Array(256); for (let n = 0; n < 256; n++) { c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c; } } c = -1; for (let i = 0; i < b.length; i++) c = t[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ -1) >>> 0; }
-function enc(P, x0, y0, w, h) { const raw = Buffer.alloc((w * 3 + 1) * h); for (let y = 0; y < h; y++) { raw[y * (w * 3 + 1)] = 0; for (let x = 0; x < w; x++) { const xx = Math.min(P.w - 1, Math.max(0, x0 + x)), yy = Math.min(P.h - 1, Math.max(0, y0 + y)), i = (yy * P.w + xx) * P.bpp, o = y * (w * 3 + 1) + 1 + x * 3; raw[o] = P.px[i]; raw[o + 1] = P.px[i + 1]; raw[o + 2] = P.px[i + 2]; } }
-  const chunk = (k, d) => { const l = Buffer.alloc(4); l.writeUInt32BE(d.length); const kd = Buffer.concat([Buffer.from(k), d]); const c = Buffer.alloc(4); c.writeUInt32BE(crc32(kd)); return Buffer.concat([l, kd, c]); };
-  const ih = Buffer.alloc(13); ih.writeUInt32BE(w, 0); ih.writeUInt32BE(h, 4); ih[8] = 8; ih[9] = 2; return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', ih), chunk('IDAT', deflateSync(raw)), chunk('IEND', Buffer.alloc(0))]).toString('base64'); }
-function diag(bufA, bufB, list, tag) {
-  if (typeof process === 'undefined' || !process.env.S4_MID_DIAG || !bufA || !bufB) return;
-  const A = png(bufA), B = png(bufB), big = list.slice().sort((a, b) => b.n - a.n)[0];
-  const x0 = Math.max(0, big.x - 30), y0 = Math.max(0, big.y - 20), w = Math.min(A.w - x0, big.w + 60, 400), h = Math.min(A.h - y0, big.h + 40, 200);
-  console.log(`DIAG ${tag} blocks=${list.length} big=${JSON.stringify(big)} all=${JSON.stringify(list.slice(0, 12).map((b) => [b.x, b.y, b.w, b.h, b.n]))}`);
-  console.log(`DIAGPNG A ${x0},${y0} ${enc(A, x0, y0, w, h)}`);
-  console.log(`DIAGPNG B ${x0},${y0} ${enc(B, x0, y0, w, h)}`);
-  /* whole pictures, scaled down 4x, to see what changed where */
-  const sm = (P) => { const W = Math.floor(P.w / 4), H = Math.floor(P.h / 4), Q = { w: W, h: H, bpp: 3, px: new Uint8Array(W * H * 3) }; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = ((y * 4) * P.w + x * 4) * P.bpp, o = (y * W + x) * 3; Q.px[o] = P.px[i]; Q.px[o + 1] = P.px[i + 1]; Q.px[o + 2] = P.px[i + 2]; } return Q; };
-  const a = sm(A), b = sm(B); console.log(`DIAGPNG AS 0,0 ${enc(a, 0, 0, a.w, a.h)}`); console.log(`DIAGPNG BS 0,0 ${enc(b, 0, 0, b.w, b.h)}`);
-}
-
 /* one line per kind of glitch per motion: how many blocks, and the largest, named by what sits there */
 async function report(page, out, what, at, list, text) {
   if (!list.length) return;
@@ -314,7 +312,6 @@ async function report(page, out, what, at, list, text) {
   out.push(`mid-motion (${what}, ${at}): ${text} at ${big.x},${big.y} ${big.w}x${big.h} (${await page.evaluate(nameAt, big)})${list.length > 1 ? ` and ${list.length - 1} more place${list.length > 2 ? 's' : ''}` : ''}`);
 }
 
-function diagF(a, b, tag, list) { if (list.length) diag(a, b, list, tag); return list; }
 export async function midMotion(page, { moves = MOVES, glitches = true } = {}) {
   const out = [];
   const startY = await page.evaluate(() => scrollY);
@@ -359,7 +356,7 @@ export async function midMotion(page, { moves = MOVES, glitches = true } = {}) {
         if (glitches) {
           await page.evaluate(seek, 0);
           const B = await steady(page, `${m.kind} ${step} ${half} 0%`, 3), fb = await page.evaluate(focusBox), sig = await page.evaluate(scrolls), spoken = await page.evaluate(said);
-          if (sig === lastSig) await report(page, out, what, half ? 'between its halves' : '0%', diagF(last, B, `${page.url()} ${what} ${half ? 'between' : '0%'}`, blocks(last, B)).filter((x) => !inside(x, fb) && !inside(x, fb0) && !(half === 0 && inside(x, pressed)) && !touches(x, tipsSeen) && !touches(x, spoken)), 'something changes at once, before the motion moves (snap)');
+          if (sig === lastSig) await report(page, out, what, half ? 'between its halves' : '0%', blocks(last, B).filter((x) => !inside(x, fb) && !inside(x, fb0) && !(half === 0 && inside(x, pressed)) && !touches(x, tipsSeen) && !touches(x, spoken)), 'something changes at once, before the motion moves (snap)');
         }
         for (const f of FRACTIONS) {
           const wide = await page.evaluate(seek, f * r.end);
@@ -383,7 +380,7 @@ export async function midMotion(page, { moves = MOVES, glitches = true } = {}) {
         const rest1 = await page.evaluate(shapes), F = await steady(page, `${m.kind} ${step} after`), fb = await page.evaluate(focusBox);
         const tp = tipsSeen.concat(await page.evaluate(tips));
         const spoken1 = await page.evaluate(said);
-        if (Esig === await page.evaluate(scrolls)) await report(page, out, what, 'after', diagF(E, F, `${page.url()} ${what} after`, blocks(E, F)).filter((x) => !inside(x, fb) && !inside(x, fb0) && !touches(x, tp) && !touches(x, spoken1)), 'something appears or disappears after the motion has ended (late)');
+        if (Esig === await page.evaluate(scrolls)) await report(page, out, what, 'after', blocks(E, F).filter((x) => !inside(x, fb) && !inside(x, fb0) && !touches(x, tp) && !touches(x, spoken1)), 'something appears or disappears after the motion has ended (late)');
         const cut0 = new Set([...rest0.cut, ...rest1.cut]), shown0 = new Set([...rest0.shown, ...rest1.shown]);
         for (const [f, q] of mid) {
           for (const x of q.cut) if (!cut0.has(x)) out.push(`mid-motion (${what}, ${Math.round(f * 100)}%): ${x}; shrink it with the box so it stays round (shape)`);
