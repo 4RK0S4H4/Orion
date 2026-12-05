@@ -128,7 +128,8 @@ moment later, and a 20x slowed real playback) are in the round's scratch folder;
   rest (a browser only looks under a still pointer when it moves), so the known-bad lit grip fails on every runner. Two
   things that are not motion are no longer counted: the opener's own open look dropping as what it opened closes (as the
   press is on the way in), and words a script writes into a live region (`aria-live`, `role="status"`), the app saying what
-  happened ("Dismissed"); Firefox showed both. (3) Two real glitches that only CI's fonts showed (DejaVu Sans for `system-ui`; locally
+  happened ("Dismissed"); Firefox showed both. A focus ring given back to the opener is left out pixel by pixel (the
+  focus box), so a ring that touches something else no longer hides or makes a change. (3) Two real glitches that only CI's fonts showed (DejaVu Sans for `system-ui`; locally
   Inter is installed as a system font): Parley's account role wrapped to a second line, so dropping it at the end of a
   collapse moved Settings 20px (the account now keeps its expanded width collapsed, clipped by the rail), and a rail section's
   2px gap arrived whole on the first frame of opening (it is now the items' padding, which the reveal opens). Reproduce CI's

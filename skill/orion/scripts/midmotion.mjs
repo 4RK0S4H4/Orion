@@ -162,7 +162,7 @@ function png(buf) {
   }
   return { w, h, bpp, px: out };
 }
-export function blocks(bufA, bufB, { delta = 40, min = 80 } = {}) {
+export function blocks(bufA, bufB, { delta = 40, min = 80, skip = [] } = {}) {
   const A = png(bufA), B = png(bufB);
   if (A.w !== B.w || A.h !== B.h) return [];
   const { w, h } = A, on = new Uint8Array(w * h);
@@ -183,6 +183,12 @@ export function blocks(bufA, bufB, { delta = 40, min = 80 } = {}) {
     const i = y * w + x;
     if (Math.abs(LA[i] - LB[i]) <= delta) continue;
     if (!near(LA, LB, x, y) || !near(LB, LA, x, y)) on[i] = 1;
+  }
+  /* a focus ring that came or went (focus is given back to the opener) is said by the focus box: those pixels are left out,
+     so a ring that touches something else is not counted as part of it, and the something else still is (issue 143) */
+  for (const f of skip) {
+    if (!f) continue;
+    for (let y = Math.max(0, Math.floor(f.y)); y < Math.min(h, Math.ceil(f.b)); y++) for (let x = Math.max(0, Math.floor(f.x)); x < Math.min(w, Math.ceil(f.r)); x++) on[y * w + x] = 0;
   }
   const out = [], stack = [];
   for (let i = 0; i < w * h; i++) {
@@ -356,7 +362,7 @@ export async function midMotion(page, { moves = MOVES, glitches = true } = {}) {
         if (glitches) {
           await page.evaluate(seek, 0);
           const B = await steady(page, `${m.kind} ${step} ${half} 0%`, 3), fb = await page.evaluate(focusBox), sig = await page.evaluate(scrolls), spoken = await page.evaluate(said);
-          if (sig === lastSig) await report(page, out, what, half ? 'between its halves' : '0%', blocks(last, B).filter((x) => !inside(x, fb) && !inside(x, fb0) && !(half === 0 && inside(x, pressed)) && !touches(x, tipsSeen) && !touches(x, spoken)), 'something changes at once, before the motion moves (snap)');
+          if (sig === lastSig) await report(page, out, what, half ? 'between its halves' : '0%', blocks(last, B, { skip: [fb, fb0] }).filter((x) => !inside(x, fb) && !inside(x, fb0) && !(half === 0 && inside(x, pressed)) && !touches(x, tipsSeen) && !touches(x, spoken)), 'something changes at once, before the motion moves (snap)');
         }
         for (const f of FRACTIONS) {
           const wide = await page.evaluate(seek, f * r.end);
@@ -380,7 +386,7 @@ export async function midMotion(page, { moves = MOVES, glitches = true } = {}) {
         const rest1 = await page.evaluate(shapes), F = await steady(page, `${m.kind} ${step} after`), fb = await page.evaluate(focusBox);
         const tp = tipsSeen.concat(await page.evaluate(tips));
         const spoken1 = await page.evaluate(said);
-        if (Esig === await page.evaluate(scrolls)) await report(page, out, what, 'after', blocks(E, F).filter((x) => !inside(x, fb) && !inside(x, fb0) && !touches(x, tp) && !touches(x, spoken1)), 'something appears or disappears after the motion has ended (late)');
+        if (Esig === await page.evaluate(scrolls)) await report(page, out, what, 'after', blocks(E, F, { skip: [fb, fb0] }).filter((x) => !inside(x, fb) && !inside(x, fb0) && !touches(x, tp) && !touches(x, spoken1)), 'something appears or disappears after the motion has ended (late)');
         const cut0 = new Set([...rest0.cut, ...rest1.cut]), shown0 = new Set([...rest0.shown, ...rest1.shown]);
         for (const [f, q] of mid) {
           for (const x of q.cut) if (!cut0.has(x)) out.push(`mid-motion (${what}, ${Math.round(f * 100)}%): ${x}; shrink it with the box so it stays round (shape)`);
