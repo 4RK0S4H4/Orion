@@ -1,0 +1,25 @@
+name: Diag (temporary)
+on: push
+jobs:
+  diag:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save playwright@1.63.0
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - run: node tests/diag-glass.mjs ${{ matrix.browser }}
+        continue-on-error: true
+      - run: S4_MID_DIAG=1 node tests/suite.mjs --browser=${{ matrix.browser }} --no-dials --workers=1 --only=components/menu/menu.html
+        continue-on-error: true
+      - run: S4_MID_DIAG=1 node tests/suite.mjs --browser=${{ matrix.browser }} --no-dials --workers=1 --only=components/page/page.html
+        continue-on-error: true
+      - run: S4_MID_DIAG=1 node tests/suite.mjs --browser=${{ matrix.browser }} --no-dials --workers=4 --only=components/
+        continue-on-error: true

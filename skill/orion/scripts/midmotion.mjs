@@ -24,7 +24,7 @@
    Pixel blocks: a pixel counts when a channel moves by more than 40 of 255 (a hover, focus or press layer, 8 to 12%, does
    not), and a block is at least 80 such pixels joined together. What the click pressed may answer at once (State: an
    underline, a press layer), so a snap inside the pressed control's own box is not counted. */
-import { inflateSync } from 'node:zlib';
+import { inflateSync, deflateSync } from 'node:zlib';
 import { silentAudit } from './silent.mjs';
 
 export const MOVES = [
@@ -217,6 +217,23 @@ async function shot(page, tag = '') {
   return b;
 }
 
+/* DIAG (temporary): a crop of both pictures as base64 PNG in the log */
+function crc32(b) { let c, t = crc32.t; if (!t) { t = crc32.t = new Int32Array(256); for (let n = 0; n < 256; n++) { c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c; } } c = -1; for (let i = 0; i < b.length; i++) c = t[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ -1) >>> 0; }
+function enc(P, x0, y0, w, h) { const raw = Buffer.alloc((w * 3 + 1) * h); for (let y = 0; y < h; y++) { raw[y * (w * 3 + 1)] = 0; for (let x = 0; x < w; x++) { const xx = Math.min(P.w - 1, Math.max(0, x0 + x)), yy = Math.min(P.h - 1, Math.max(0, y0 + y)), i = (yy * P.w + xx) * P.bpp, o = y * (w * 3 + 1) + 1 + x * 3; raw[o] = P.px[i]; raw[o + 1] = P.px[i + 1]; raw[o + 2] = P.px[i + 2]; } }
+  const chunk = (k, d) => { const l = Buffer.alloc(4); l.writeUInt32BE(d.length); const kd = Buffer.concat([Buffer.from(k), d]); const c = Buffer.alloc(4); c.writeUInt32BE(crc32(kd)); return Buffer.concat([l, kd, c]); };
+  const ih = Buffer.alloc(13); ih.writeUInt32BE(w, 0); ih.writeUInt32BE(h, 4); ih[8] = 8; ih[9] = 2; return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', ih), chunk('IDAT', deflateSync(raw)), chunk('IEND', Buffer.alloc(0))]).toString('base64'); }
+function diag(bufA, bufB, list, tag) {
+  if (typeof process === 'undefined' || !process.env.S4_MID_DIAG || !bufA || !bufB) return;
+  const A = png(bufA), B = png(bufB), big = list.slice().sort((a, b) => b.n - a.n)[0];
+  const x0 = Math.max(0, big.x - 30), y0 = Math.max(0, big.y - 20), w = Math.min(A.w - x0, big.w + 60, 400), h = Math.min(A.h - y0, big.h + 40, 200);
+  console.log(`DIAG ${tag} blocks=${list.length} big=${JSON.stringify(big)} all=${JSON.stringify(list.slice(0, 12).map((b) => [b.x, b.y, b.w, b.h, b.n]))}`);
+  console.log(`DIAGPNG A ${x0},${y0} ${enc(A, x0, y0, w, h)}`);
+  console.log(`DIAGPNG B ${x0},${y0} ${enc(B, x0, y0, w, h)}`);
+  /* whole pictures, scaled down 4x, to see what changed where */
+  const sm = (P) => { const W = Math.floor(P.w / 4), H = Math.floor(P.h / 4), Q = { w: W, h: H, bpp: 3, px: new Uint8Array(W * H * 3) }; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = ((y * 4) * P.w + x * 4) * P.bpp, o = (y * W + x) * 3; Q.px[o] = P.px[i]; Q.px[o + 1] = P.px[i + 1]; Q.px[o + 2] = P.px[i + 2]; } return Q; };
+  const a = sm(A), b = sm(B); console.log(`DIAGPNG AS 0,0 ${enc(a, 0, 0, a.w, a.h)}`); console.log(`DIAGPNG BS 0,0 ${enc(b, 0, 0, b.w, b.h)}`);
+}
+
 /* one line per kind of glitch per motion: how many blocks, and the largest, named by what sits there */
 async function report(page, out, what, at, list, text) {
   if (!list.length) return;
@@ -224,6 +241,7 @@ async function report(page, out, what, at, list, text) {
   out.push(`mid-motion (${what}, ${at}): ${text} at ${big.x},${big.y} ${big.w}x${big.h} (${await page.evaluate(nameAt, big)})${list.length > 1 ? ` and ${list.length - 1} more place${list.length > 2 ? 's' : ''}` : ''}`);
 }
 
+function diagF(a, b, tag, list) { if (list.length) diag(a, b, list, tag); return list; }
 export async function midMotion(page, { moves = MOVES, glitches = true } = {}) {
   const out = [];
   const startY = await page.evaluate(() => scrollY);
@@ -262,7 +280,7 @@ export async function midMotion(page, { moves = MOVES, glitches = true } = {}) {
         if (glitches) {
           await page.evaluate(seek, 0);
           const B = await shot(page, `${m.kind} ${step} ${half} 0%`), fb = await page.evaluate(focusBox), sig = await page.evaluate(scrolls);
-          if (sig === lastSig) await report(page, out, what, half ? 'between its halves' : '0%', blocks(last, B).filter((x) => !inside(x, fb) && !inside(x, fb0) && !(half === 0 && inside(x, pressed)) && !touches(x, tipsSeen)), 'something changes at once, before the motion moves (snap)');
+          if (sig === lastSig) await report(page, out, what, half ? 'between its halves' : '0%', diagF(last, B, `${page.url()} ${what} ${half ? 'between' : '0%'}`, blocks(last, B)).filter((x) => !inside(x, fb) && !inside(x, fb0) && !(half === 0 && inside(x, pressed)) && !touches(x, tipsSeen)), 'something changes at once, before the motion moves (snap)');
         }
         for (const f of FRACTIONS) {
           const wide = await page.evaluate(seek, f * r.end);
@@ -281,7 +299,7 @@ export async function midMotion(page, { moves = MOVES, glitches = true } = {}) {
       if (glitches && E) {
         const rest1 = await page.evaluate(shapes), F = await shot(page, `${m.kind} ${step} after`), fb = await page.evaluate(focusBox);
         const tp = tipsSeen.concat(await page.evaluate(tips));
-        if (Esig === await page.evaluate(scrolls)) await report(page, out, what, 'after', blocks(E, F).filter((x) => !inside(x, fb) && !inside(x, fb0) && !touches(x, tp)), 'something appears or disappears after the motion has ended (late)');
+        if (Esig === await page.evaluate(scrolls)) await report(page, out, what, 'after', diagF(E, F, `${page.url()} ${what} after`, blocks(E, F)).filter((x) => !inside(x, fb) && !inside(x, fb0) && !touches(x, tp)), 'something appears or disappears after the motion has ended (late)');
         const cut0 = new Set([...rest0.cut, ...rest1.cut]), shown0 = new Set([...rest0.shown, ...rest1.shown]);
         for (const [f, q] of mid) {
           for (const x of q.cut) if (!cut0.has(x)) out.push(`mid-motion (${what}, ${Math.round(f * 100)}%): ${x}; shrink it with the box so it stays round (shape)`);
