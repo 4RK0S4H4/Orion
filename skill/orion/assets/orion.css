@@ -13015,23 +13015,39 @@
      floating actions FABs (tinted with their own color)
 
    Values (decision 0021, from the owner's Glass Playground): tint 75%, blur 8px, color boost 150%, no sheen.
-   The edge (decision 0088, flat glass, amended 2026-12-04): one 1px line, --s4-glass-edge-line, drawn in the glass's own text
-   color at 24% (so a light FAB gets a dark line and dark glass a light one), all the way round floating glass and only on the
-   content-facing edge of a docked bar. No rim, no glow, no shade, no lit top.
+   The edge (decision 0088, flat glass, amended 2026-12-04 and 2026-12-05): one device-pixel line, --s4-glass-edge-line, drawn
+   in the glass's own text color (20% on light glass, 17% on dark glass, by the glass's own lightness, so a light FAB gets a
+   dark line and dark glass a light one), all the way round floating glass and only on the content-facing edge of a docked
+   bar. No rim, no glow, no shade, no lit top.
    Guarantee: the backdrop filter compresses what shows through (contrast, brightness) so on-surface text on the glass meets
    WCAG AA over any backdrop for every seed (scripts/check-glass.mjs proves it). To keep that true, every glass surface
    redefines on-surface-variant as on-surface: secondary text on glass is drawn in the main text color.
    High contrast, reduced transparency, data-glass="off" and browsers without backdrop-filter make the tokens solid. */
 @layer s4.glass {
-  /* THE LINE (decision 0088, amended 2026-12-04, issue 141): one CSS pixel wide on every screen, in the color of the surface it
-     sits on: the glass's own text color (on-surface on surface glass, the FAB's on-color on a FAB) at --_line-strength. A
-     device pixel (a third of a point on a phone) in a fixed white or ink vanished on an iPhone and could not show at all on a
-     light FAB in dark mode. --s4-glass-edge-line stays the public token: it is defined here through that rule, so it resolves
-     against the element that draws it (currentColor is kept as a keyword until the line is drawn). Every glass surface reads it
-     from --_hair and --s4-glass-edge-line, so the tab bar and a menu always draw the same line. */
-  :where(:root) { --_hair: 1px; --_line-strength: 24%; }   /* no weight of its own, so every rule below that turns the line off wins (issue 142) */
+  /* THE LINE (decision 0088, amended 2026-12-04 and 2026-12-05, issues 141 and 144): one device pixel wide on every screen
+     (1px, half a pixel at 2x, a third at 3x: the width the tab bar drew since 0064), so it is as thin on a phone as on a 1080p
+     monitor; in the color of the surface it sits on: the glass's own text color (on-surface on surface glass, the FAB's
+     on-color on a FAB) at --_line-strength (20%), a little less on dark glass (17%, below), which read as the 20% ink and
+     16% white 0088 first drew. The color from the surface is the one real fix of issue 141 (a white line cannot show
+     on a light FAB in dark mode); the 1 CSS px and 24% of 141 were a reaction to the Claude app's in-app browser, not to
+     Safari, and are undone (issue 144). --s4-glass-edge-line stays the public token: it is defined here through that rule, so
+     it resolves against the element that draws it (currentColor is kept as a keyword until the line is drawn). Every glass
+     surface reads it from --_hair and --s4-glass-edge-line, so the tab bar and a menu always draw the same line. */
+  :where(:root) { --_hair: 1px; --_line-strength: 20%; }   /* no weight of its own, so every rule below that turns the line off wins (issue 142) */
+  @media (resolution >= 2dppx) { :where(:root) { --_hair: .5px; } }
+  @media (resolution >= 3dppx) { :where(:root) { --_hair: calc(1px / 3); } }
   :where(:root, [data-theme], .s4-glass, .s4-top-app-bar, .s4-site-header, .s4-site-panel, .s4-nav-bar, .s4-nav-rail, .s4-toolbar, .s4-menu, .s4-dialog, .s4-bottom-sheet, .s4-side-sheet, .s4-rich-tooltip, .s4-tooltip, .s4-snackbar, .s4-fab) {
     --s4-glass-edge-line: color-mix(in srgb, currentColor var(--_line-strength), transparent);
+  }
+  /* by the glass's own lightness: a light line (dark glass) takes a little less, so that it reads as the 16% white 0088 first
+     drew and a dark line (light glass) as its 20% ink. The strength is scaled by the line color's own oklch lightness l:
+     min(1, 1.03 - .18 l), so on-surface in dark mode (l .95) is drawn at 17% and in light mode (l .2) at 20%, a FAB's dark on-color
+     on a light FAB at 19 to 20% and a light one on a dark FAB at 17%, in either mode and in a scoped data-theme. Browsers
+     without relative colors from currentColor draw 20% everywhere. */
+  @supports (color: oklch(from currentColor l c h / calc(alpha * min(1, 1.03 - .18 * l)))) {
+    :where(:root, [data-theme], .s4-glass, .s4-top-app-bar, .s4-site-header, .s4-site-panel, .s4-nav-bar, .s4-nav-rail, .s4-toolbar, .s4-menu, .s4-dialog, .s4-bottom-sheet, .s4-side-sheet, .s4-rich-tooltip, .s4-tooltip, .s4-snackbar, .s4-fab) {
+      --s4-glass-edge-line: oklch(from color-mix(in srgb, currentColor var(--_line-strength), transparent) l c h / calc(alpha * min(1, 1.03 - .18 * l)));
+    }
   }
   /* where glass is solid the line is gone (the surface keeps its own solid look), as the token always said */
   :where(:root[data-contrast="high"], :root[data-glass="off"]) { --_line-strength: 0%; }
@@ -13069,7 +13085,8 @@
   }
   /* FLOATING ACTION BUTTONS (decision 0025): glass too, tinted with the FAB's own color (--_bg) instead of the surface color, so
      it keeps its identity (primary-container by default, or the data-color it sets). Its icon and label keep the FAB's own
-     on-color; scripts/check-glass.mjs proves that pair too. Its line follows the same rule as every glass surface (0088, amended): the FAB's own on-color at 24%, so a light FAB gets a dark line. */
+     on-color; scripts/check-glass.mjs proves that pair too. Its line follows the same rule as every glass surface (0088, amended): the FAB's own
+     on-color (20% on a light FAB, 17% on a dark one), so a light FAB gets a dark line. */
   :where(.s4-fab:not([data-glass="off"], .s4-nav-rail *)) {
     --_glass-tint: var(--s4-glass-tint-opacity-fab);
     background-color: color-mix(in srgb, var(--_bg) calc(var(--_glass-tint) * 100%), transparent);

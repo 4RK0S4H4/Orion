@@ -27,10 +27,11 @@ above content. Content itself is always solid.
 ```css
 background-color: color-mix(in srgb, var(--s4-glass-tint-float) 75%, transparent);   /* surface-container */
 backdrop-filter: blur(8px) saturate(1.5);                                            /* no backdrop dimming needed at 75% */
---s4-glass-edge-line: color-mix(in srgb, currentColor 24%, transparent);   /* the glass's own text color at 24% */
-box-shadow: inset 0 0 0 1px var(--s4-glass-edge-line);   /* floating glass: one 1px line all round */
+--s4-glass-edge-line: color-mix(in srgb, currentColor 20%, transparent);   /* the glass's own text color: 20%, 17% on dark glass */
+--_hair: 1px;   /* one device pixel: .5px at 2x, 1px / 3 at 3x */
+box-shadow: inset 0 0 0 var(--_hair) var(--s4-glass-edge-line);   /* floating glass: one device-pixel line all round */
 /* docked glass draws the same line only on the edge that faces the content, e.g. the nav bar:
-   box-shadow: inset 0 1px 0 0 var(--s4-glass-edge-line);   no rim, no glow, no shade, no shadow */
+   box-shadow: inset 0 var(--_hair) 0 0 var(--s4-glass-edge-line);   no rim, no glow, no shade, no shadow */
 ```
 
 Components don't write this: `glass.css` applies it to the listed components in its own cascade layer. To make something
@@ -49,17 +50,19 @@ else glass (a custom floating panel), add `class="s4-glass"`. To keep one elemen
 
 ## Edge and depth
 Glass has **no shadow**: the transparency itself says what is in front. Every glass surface ends in **one even line**
-(decision 0088, flat glass, replacing the lit rim and glow of 0034, 0036, 0037 and 0080): `--s4-glass-edge-line`, one CSS
-pixel wide, in the glass's own text color at 24% (amended 2026-12-04, issue 141). The color comes from the surface the line
-sits on, not from the page's mode: on-surface on surface glass, so dark glass gets a light line and light glass a dark one,
-and the FAB's own on-color on a FAB, so a light FAB in dark mode gets a dark line. It is never the accent. The first build drew
-one device pixel (a third of a point on an iPhone) in a fixed white or ink; on a phone it vanished, and a white line could not
-show on a light FAB at all, so the glass read as a flat solid patch. Nothing else is drawn at the edge: no rim, no glow, no
-shade, no lit top or bottom, and no lightness flip. Where glass is solid the line is gone.
+(decision 0088, flat glass, replacing the lit rim and glow of 0034, 0036, 0037 and 0080): `--s4-glass-edge-line`, one
+device pixel wide (1px, half a pixel at 2x, a third at 3x), in the glass's own text color at 20% on light glass and 17% on
+dark glass (by the line color's own lightness), which reads as the 20% ink and 16% white the first build drew. The color comes
+from the surface the line sits on, not from the page's mode (amended 2026-12-04, issue 141): on-surface on surface glass, so
+dark glass gets a light line and light glass a dark one, and the FAB's own on-color on a FAB, so a light FAB in dark mode gets
+a dark line, where a fixed white line could not show. It is never the accent. Issue 141 also made the line 1 CSS pixel at
+24%, after a report that turned out to be the Claude app's in-app browser, not Safari; that read as too prominent and was
+undone on 2026-12-05 (issue 144). Nothing else is drawn at the edge: no rim, no glow, no shade, no lit top or bottom, and no
+lightness flip. Where glass is solid the line is gone.
 
 **Floating** glass (menus, tooltips, snackbars, FABs, the floating toolbar, floating panels, dialogs, the palette, an app's own
 `.s4-glass`) draws the line all the way round. It is an inset ring, so it follows the corners and stays put when a menu or
-dialog scrolls. A FAB's line follows the same rule: its own on-color at 24%, whatever its color.
+dialog scrolls. A FAB's line follows the same rule: its own on-color, 20% on a light FAB and 17% on a dark one, whatever its color.
 
 **Docked** glass (decisions 0064, 0088) is a bar that sits against the screen edge: the top app bar once content scrolls under
 it, the site header, the nav bar (the tab bar), a docked toolbar, an overlay rail. It runs off the screen on three sides, so it
@@ -68,9 +71,9 @@ the reference every glass surface matches: one token and one rule for both, so a
 Over plain white content in light mode the glass can look flat; that is accepted.
 
 The page checker and the suite (`edgeAudit`, `tests/fixtures/bad-edge.html`) fail floating glass that draws a rim, a glow,
-a shade or a line on only some sides, a line wider than 1px, and a docked bar with more than its one line; they also fail
-floating glass whose line, laid over its own glass, is less than 1.3:1 from it (`tests/fixtures/bad-edge-color.html`: a fixed
-white line on a light FAB and on light glass).
+a shade or a line on only some sides, a line wider than one CSS pixel, and a docked bar with more than its one line; they also fail
+floating glass whose line, laid over its own glass, is less than 1.2:1 from it (`tests/fixtures/bad-edge-color.html`: a fixed
+white line on a light FAB and on light glass, about 1.1:1; Orion's own line reads 1.27 to 1.64:1, the same at 1x and 3x).
 
 **Modal** glass (decision 0064): a dialog or a modal floating panel sits over a scrim that already sets it apart, so the page showing through it is only noise behind its question or form. It is tinted `--s4-glass-tint-opacity-modal` (90%) instead of 75%. A tool panel (`data-modeless`, decision 0054) leaves the page live and keeps the float tint. The scrim is `--s4-scrim-opacity`: 16% in light mode (half of M3's 32%: a gray page was the loudest thing about a dialog), 32% in dark mode and in high contrast.
 

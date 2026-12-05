@@ -11,15 +11,16 @@ into very clear glass; components never write it themselves. The full rules, num
 
 | What | Gets |
 |---|---|
-| Floating: menus, FABs, the floating toolbar, tooltips, snackbars, rich tooltips, floating panels, dialogs, the palette, `.s4-glass` | tint 75% (modal 90%, 96% on a phone), blur 8, saturate 150%, and one 1px line all the way round in `--s4-glass-edge-line` (the glass's own text color at 24%), following the corners (0088) |
+| Floating: menus, FABs, the floating toolbar, tooltips, snackbars, rich tooltips, floating panels, dialogs, the palette, `.s4-glass` | tint 75% (modal 90%, 96% on a phone), blur 8, saturate 150%, and one device-pixel line all the way round in `--s4-glass-edge-line` (the glass's own text color at 20%, 17% on dark glass), following the corners (0088) |
 | Docked: the top app bar once content scrolls under it, the site header, the nav bar (the tab bar), a docked toolbar, an overlay rail | the tint and the blur and the same line, only on the edge that faces the content (0064, 0088) |
 | High contrast, reduced transparency, no `backdrop-filter`, `data-glass="off"` | solid |
 
-**One line, flat glass** (decision 0088, amended 2026-12-04, issue 141): the line is one CSS pixel wide and drawn in the
-glass's own text color at 24% (`color-mix(in srgb, currentColor 24%, transparent)`: on-surface on surface glass, the FAB's
-on-color on a FAB), so dark glass gets a light line, light glass a dark one, and a light FAB in dark mode a dark one. It is never
+**One line, flat glass** (decision 0088, amended 2026-12-04 and 2026-12-05, issues 141 and 144): the line is one device
+pixel wide (`--_hair`: 1px, .5px at 2x, a third at 3x) and drawn in the glass's own text color at 20% on light glass and 17% on
+dark glass (`color-mix(in srgb, currentColor 20%, transparent)`, scaled by the line color's lightness: on-surface on surface
+glass, the FAB's on-color on a FAB), so dark glass gets a light line, light glass a dark one, and a light FAB in dark mode a dark one. It is never
 the accent, and it is the only thing at the edge: no rim, no glow, no shade, no lit top or bottom. The page checker proves it
-shows: at least 1.3:1 between the line on the glass and the glass (`tests/fixtures/bad-edge-color.html`). The tab bar is the reference every glass surface matches; floating and docked glass share one token and one rule.
+shows: at least 1.2:1 between the line on the glass and the glass (Orion's own line reads 1.27 to 1.64:1) (`tests/fixtures/bad-edge-color.html`). The tab bar is the reference every glass surface matches; floating and docked glass share one token and one rule.
 
 **Do**
 - Use `class="s4-glass"` for something of your own that floats over content; it gets the line by itself.

@@ -321,11 +321,15 @@ export function windowAudit() {
    its computed box-shadow are read. Floating glass draws exactly one: no offset, no blur, a spread of at most 1px (a ring all
    the way round, following the corners). A docked bar (the scrolled top bar, the site header, the nav bar, a docked toolbar,
    an overlay rail) draws exactly one too, offset on one axis only, with no blur and no spread (its content-facing edge).
-   Anything else is a rim, a glow, a shade or a line on only some sides. The line is at most one CSS pixel (amended
-   2026-12-04, issue 141: a device pixel vanished on a phone). And the line must show on its own glass: on floating glass the
-   line laid over the glass must differ from the glass by at least 1.3:1 (the glass is its tint over the page behind it), so
-   a fixed white line on a light FAB, or ink on dark glass, fails (the line is the glass's own text color at 24%). Returns a
-   list of problems. */
+   Anything else is a rim, a glow, a shade or a line on only some sides. The line is at most one CSS pixel (Orion draws one
+   device pixel, --_hair: 1px, .5px at 2x, a third at 3x; issue 144 undid the 1 CSS px of issue 141). And the line must show
+   on its own glass: on floating glass the line laid over the glass must differ from the glass by at least 1.2:1 (the glass
+   is its tint over the page behind it), so a fixed white line on a light FAB, or on light glass, fails (it reads 1.0 to
+   1.11:1; the line is the glass's own text color at 17 to 20%). Why 1.2 (issue 144, measured 2026-12-05 in the Showcase at
+   390 wide at 3x and 1280 at 1x, which read the same: one device pixel is drawn at its full alpha at either density): the
+   restored line reads 1.50:1 on light glass, 1.64:1 on dark glass, 1.58:1 on the light FAB in dark mode, and 1.27:1 at the
+   least (a tertiary FAB with a seed on tinted surfaces in dark mode), so the floor sits just below what Orion draws and well
+   above a line that cannot be seen. Returns a list of problems. */
 export function edgeAudit() {
   const out = [];
   const GLASS = '.s4-glass, .s4-top-app-bar[data-scrolled], .s4-site-header[data-scrolled], .s4-site-panel[data-open], .s4-nav-bar, .s4-nav-rail:is([data-modal], [data-overlay]), .s4-toolbar, .s4-menu, .s4-dialog, .s4-bottom-sheet, .s4-side-sheet, .s4-rich-tooltip, .s4-tooltip, .s4-snackbar, .s4-fab';
@@ -376,16 +380,16 @@ export function edgeAudit() {
     const tell = seen.map((v) => `${v.x} ${v.y} ${v.b} ${v.s}`).join('; ');
     if (seen.length > 1) { out.push(`${what} ${path(el)} draws ${seen.length} edge layers (${tell}): a rim, a glow or a shade; glass draws one even line and nothing else (decision 0088)`); continue; }
     const v = seen[0];
-    if (!v) { if (!docked) out.push(`the floating glass ${path(el)} draws no edge line: floating glass draws one 1px line all the way round in --s4-glass-edge-line (decision 0088)`); continue; }
+    if (!v) { if (!docked) out.push(`the floating glass ${path(el)} draws no edge line: floating glass draws one device-pixel line all the way round in --s4-glass-edge-line (decision 0088)`); continue; }
     if (v.b > 0.01) out.push(`${what} ${path(el)} draws a blurred edge (${tell}): a glow or a soft rim; glass draws one sharp line (decision 0088)`);
-    else if (docked && (v.s || (v.x && v.y) || Math.max(Math.abs(v.x), Math.abs(v.y)) > 1.01)) out.push(`the docked bar ${path(el)} draws its line as ${tell}: a docked bar draws one 1px line only on the edge that faces the content (decision 0088)`);
+    else if (docked && (v.s || (v.x && v.y) || Math.max(Math.abs(v.x), Math.abs(v.y)) > 1.01)) out.push(`the docked bar ${path(el)} draws its line as ${tell}: a docked bar draws one device-pixel line only on the edge that faces the content (decision 0088)`);
     else if (!docked && (v.x || v.y)) out.push(`the floating glass ${path(el)} draws a line on only some sides (${tell}): floating glass draws one line all the way round (decision 0088)`);
-    else if (!docked && v.s > 1.01) out.push(`the floating glass ${path(el)} draws a ${v.s}px edge: the line is one CSS pixel (decision 0088)`);
+    else if (!docked && v.s > 1.01) out.push(`the floating glass ${path(el)} draws a ${v.s}px edge: the line is one device pixel, never more than one CSS pixel (decision 0088)`);
     else if (!docked) {
       const line = rgba(v.color), tint = rgba(cs.backgroundColor);
       if (line && tint && tint[3] > 0) {
         const glass = over(tint, behind(el)), r = ratio(over(line, glass), glass);
-        if (r < 1.3) out.push(`the floating glass ${path(el)} draws its line in ${v.color}, which is ${r.toFixed(2)}:1 from its own glass: the line is the glass's own text color at 24% (--s4-glass-edge-line) so it shows on light and dark glass, at least 1.3:1 (decision 0088, issue 141)`);
+        if (r < 1.2) out.push(`the floating glass ${path(el)} draws its line in ${v.color}, which is ${r.toFixed(2)}:1 from its own glass: the line is the glass's own text color at 17 to 20% (--s4-glass-edge-line) so it shows on light and dark glass, at least 1.2:1 (decision 0088, issue 141; the floor from issue 144)`);
       }
     }
   }

@@ -5,7 +5,18 @@
 Read [`framework.md`](framework.md) for how the system fits together and [`decisions/README.md`](decisions/README.md)
 for what applies today. The full log up to 2026-11-13 is in [`history/NEXT-2026-10-to-11-13.md`](history/NEXT-2026-10-to-11-13.md).
 
-## Now (2026-12-04, round 0067, branch `round67/glass`): flat glass, one even line (decision 0088)
+## Now (2026-12-05, round 0067, branch `round67/hairline`): the thin glass line restored (issue 144, decision 0088 amended), `browsers` blocking
+
+The owner found that 141's report ("no edge line") was the Claude iOS app's in-app browser, not Safari, and that 141's line (one CSS
+pixel at 24%) was too prominent. The line is one device pixel again (`--_hair`: 1px, .5px at 2x, a third at 3x) at 20% on light glass and
+17% on dark glass (scaled by the line color's own lightness), reading as the first build's 20% ink and 16% white (1.50 and 1.64:1); the
+color still comes from the surface (`currentColor`), so the light FAB in dark mode keeps a dark line (1.58:1). `edgeAudit`'s floor is
+1.2:1 (Orion's faintest line reads 1.27:1; the fixed white line of `bad-edge-color.html` about 1.1:1). Issue 142's solid-glass rules
+are unchanged. Comparison: `docs/issues/img/2026-12-05-glass-line-restored.png` (first build, 141, now). The `browsers` CI job (WebKit,
+Firefox) is now blocking (owner approved). **Next:** merge `round67/hairline`, publish; update CLAUDE.md's Glass, 0088 and CI lines
+(wording in the 0088 amendment). **Needs the owner:** a look at the line in Safari on the iPhone (not the Claude app's browser).
+
+## Before (2026-12-04, round 0067, branch `round67/glass`): flat glass, one even line (decision 0088)
 
 The owner's Flat Glass Edge lab picks (Q1 B Hairline All Round, Q2 A neutral line, Q3 B same line on docked bars) are built: every glass
 surface draws one neutral device-pixel `--s4-glass-edge-line`, all the way round on floating glass, on the content-facing edge of docked

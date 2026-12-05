@@ -83,3 +83,28 @@ Open for the owner: whether glass should stay glass (firmer) under Increase Cont
 
 ### Rules bullet, amended (for CLAUDE.md)
 - Decision 0088 (flat glass, replaces the edge of 0034/0036/0037/0080; amended 2026-12-04, issue 141): every glass surface draws one 1px line, `--s4-glass-edge-line`, in the glass's own text color at 24% (`color-mix(in srgb, currentColor 24%, transparent)`: on-surface on surface glass, the FAB's on-color on a FAB; never the accent, never a fixed white or ink): floating glass all the way round (following its corners), docked bars (top bar scrolled, site header, the tab bar, docked toolbar, overlay rail) only on the edge facing the content; no rim, glow, shade or lit top; the glass itself is unchanged; the tab bar stays docked and is the reference. `edgeAudit` fails a line under 1.3:1 from its own glass (`tests/fixtures/bad-edge-color.html`).
+
+## Amended 2026-12-05 (issue 144): the thin line restored
+**What the owner found**: the report behind issue 141 ("no edge line, glass not transparent") was the Claude iOS app's in-app
+browser; in Safari the first build of this decision showed as intended. With 141's line (one CSS pixel at 24%, three device
+pixels on a phone) the owner said: "I feel like the edge line is too prominent. Maybe you made a change by mistake due to the bug."
+
+**The amendment** (it replaces points 1 and 3 of the 2026-12-04 amendment and the 24% of its point 2; point 2's color rule stays):
+1. **The line is one device pixel again**, on floating glass and docked bars alike (`--_hair`: 1px, .5px at 2x, `1px / 3` at
+   3x), the width the tab bar drew since 0064.
+2. **Its color still comes from the surface** (the one real fix of 141): the glass's own text color, so a light FAB in dark
+   mode gets a dark line. Its strength is the first build's: 20% on light glass and 17% on dark glass, which reads as the 16%
+   white (on-surface is a touch under white). `glass.css` scales `color-mix(in srgb, currentColor 20%, transparent)` by the
+   line color's own oklch lightness (`1.03 - .18 l`), so it follows the glass's lightness, not the page's mode (a dark FAB in
+   dark mode, a scoped `data-theme`); a browser without relative colors from `currentColor` draws 20% everywhere.
+3. **Proof**: measured in the Showcase at 390 wide at 3x and at 1280 at 1x (one device pixel is drawn at its full alpha at
+   either density, so they read the same): 1.50:1 on a light menu and the tab bar, 1.64:1 on dark ones (the first build: 1.50
+   and 1.64; 141: 1.65 and 2.04 over three device pixels), 1.58:1 on the light FAB in dark mode (first build 1.11, 141 1.72),
+   and 1.27:1 at the least across seven seeds, neutral and tinted surfaces and every FAB color. `edgeAudit`'s floor is 1.2:1,
+   just below that, and still fails the fixed white line of `tests/fixtures/bad-edge-color.html` (about 1.1:1).
+4. Issue 142's rules (the line goes wherever glass is solid; the `:where(:root)` default) are unchanged.
+
+Comparison: `docs/issues/img/2026-12-05-glass-line-restored.png` (first build, issue 141, now).
+
+### Rules bullet, amended 2026-12-05 (for CLAUDE.md)
+- Decision 0088 (flat glass, replaces the edge of 0034/0036/0037/0080; amended 2026-12-04 and 2026-12-05, issues 141, 142, 144): every glass surface draws one device-pixel line (`--_hair`: 1px, .5px at 2x, a third at 3x), `--s4-glass-edge-line`, in the glass's own text color (`color-mix(in srgb, currentColor 20%, transparent)`, scaled by the line color's lightness to 17% on dark glass: on-surface on surface glass, the FAB's on-color on a FAB; never the accent, never a fixed white or ink): floating glass all the way round (following its corners), docked bars (top bar scrolled, site header, the tab bar, docked toolbar, overlay rail) only on the edge facing the content; no rim, glow, shade or lit top; the glass itself is unchanged; the tab bar stays docked and is the reference. `edgeAudit` fails a line under 1.2:1 from its own glass (`tests/fixtures/bad-edge-color.html`). Where glass turns solid (high contrast by `data-contrast` or `prefers-contrast: more`, reduced transparency, `data-glass="off"`) the line goes too (`tests/fixtures/bad-edge-solid.html`, the reach suite's `contrast` pass; issue 142).

@@ -137,6 +137,21 @@ moment later, and a 20x slowed real playback) are in the round's scratch folder;
   motion fixtures still fail. A merge had also undone issue 128's template fixes (sign-in's hero word, the tool's total, the
   blog's back-issue themes); restored.
 
+## The glass line, restored (2026-12-05, round 0067)
+
+- **144.** Done 2026-12-05 (decision 0088 amended). Glass line too prominent after 141; 141's report was the Claude app's
+  in-app browser. The owner: "I feel like the edge line is too prominent. Maybe you made a change by mistake due to the bug."
+  The report behind 141 ("no edge line, glass not transparent") came from opening the Pages link inside the Claude iOS app;
+  in Safari the first 0088 line showed as intended. So 141's thickening (one CSS pixel at 24%, three device pixels at 3x,
+  2.0:1 from dark glass) answered a false bug. Restored: the line is one device pixel again (`--_hair`: 1px, .5px at 2x, a
+  third at 3x, as the tab bar drew it since 0064), at 20% on light glass and 17% on dark glass, scaled by the line color's own
+  oklch lightness, which reads as the first build's 20% ink and 16% white (1.50:1 on a light menu, 1.64:1 on a dark one, the
+  same at 1x and 3x). Kept from 141: the color comes from the surface (`currentColor`), so the light FAB in dark mode still
+  gets a dark line (1.58:1; the first build's white line read 1.11:1 there). `edgeAudit`'s floor moves from 1.3 to 1.2:1, just
+  under the faintest line Orion draws (1.27:1, a tertiary FAB with a seed on tinted surfaces in dark mode) and above the
+  fixed white line of `tests/fixtures/bad-edge-color.html` (about 1.1:1). Before and after, with the pre-141 look:
+  `img/2026-12-05-glass-line-restored.png` (rows: first 0088, issue 141, now).
+
 ## The first WebKit and Firefox CI run (2026-12-02, round 0067, job `browsers`, run 46798332560 on 6440796)
 
 Found by the non-blocking `browsers` job (WebKit 26.6 and Firefox in Playwright 1.63 on Ubuntu 24.04); no screenshots (the
