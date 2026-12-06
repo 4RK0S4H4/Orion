@@ -398,8 +398,12 @@ function markdown() {
   for (const u of report.urls) L.push(`- URL ${u}`);
   for (const p of report.packs) L.push(`- ${p}`);
   L.push('', '## Removals to do by hand', '');
-  if (!report.removals.length) L.push('- None.');
-  for (const r of report.removals) L.push(`- **${r.kind} ${r.name}** (${r.version || TO}${r.decision ? ', decision ' + decisionLink(r.decision) : ''}): ${r.what}${r.where.length ? `. Found at ${r.where.slice(0, 12).join(', ')}` : '. Not used by this app.'}`);
+  /* issue 166: only a name the app uses is work to do; retired names it never wrote (the twelve glass tokens of 0088, still
+     aliases) go on one line, so a small app's report does not ask it to remove what it does not have */
+  const used = report.removals.filter((r) => r.where.length), unused = report.removals.filter((r) => !r.where.length);
+  if (!used.length) L.push('- None in this app.');
+  for (const r of used) L.push(`- **${r.kind} ${r.name}** (${r.version || TO}${r.decision ? ', decision ' + decisionLink(r.decision) : ''}): ${r.what}. Found at ${r.where.slice(0, 12).join(', ')}`);
+  if (unused.length) L.push(`- Also retired, not used by this app (${unused.length}): ${unused.map((r) => '`' + r.name + '`').join(', ')}. Nothing to do; do not start using them.`);
   L.push('', '## Review (judgment items)', '', 'Each is a rule or behaviour that changed. Read the decision, look at the places listed (and the screens at 390 and 1280), and change the app where it no longer follows the rule. Tick each one off.', '');
   /* issue 110: list the items that matched something in the app, and items with no search (they always need a look); every
      item whose search found nothing goes on one line at the end, so a small app's report is not a page of "nothing matched" */

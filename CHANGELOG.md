@@ -8,7 +8,15 @@ All notable changes to Orion are recorded here. The format follows [Keep a Chang
 
 ## [1.2.0] - Unreleased
 
-Rounds 0059 to 0066 (decisions 0067 to 0085: dial values, one accent job, the lean bundle, the name Orion, window controls, the two QA passes, versions and upgrades, selecting several, a softer glow (since replaced by flat glass, 0088), real requests and headroom, a neutral Ink Track, tables at common widths, getting past the chrome). The release is dated after round 0066 B and the finish line in `docs/PLAN.md`; no git tag is needed (decision 0075).
+Rounds 0059 to 0068 (decisions 0067 to 0088: dial values, one accent job, the lean bundle, the name Orion, window controls, the two QA passes, versions and upgrades, selecting several, a softer glow (since replaced by flat glass, 0088), real requests and headroom, a neutral Ink Track, tables at common widths, getting past the chrome, quieter accents, the Desktop Check, a search button that takes the cursor, flat glass) and the fixes from reviews 5 and 6. The release is dated at the finish line in `docs/PLAN.md` (after review 7); no git tag is needed (decision 0075).
+
+Review 6's items, workstream B (round 0068, issues 160 to 166).
+
+- Fixed: the hub passes its own page checker (issue 160): one filled action on the first screen (See the Templates and the preview's Share neutral, Plan a Run elevated, no chip pressed at rest), Title Case group names ("Navigation and Shell", "Containment and Data") and component titles ("Expand in Place", "Direct Manipulation", "Small Rewards", "Command Palette"). `npm run test:pages` now checks `index.html` and `components/index.html` too.
+- Added: a page-checker warning for an accent tonal, elevated or text button in the filled main action's own row or bar (decision 0085; `tests/fixtures/loud-beside.html`). Fixed with it (issue 161): Relay's Add Note and Customer, the Sign In of the pricing and blog headers, the docs header's GitHub link, the landing header's Your Plants, the second buttons of the blog, landing, pricing and site heroes and contact rows, sign-in's Forgot Password?, the brand trial's Skip and the Showcase's button row take `data-color="neutral"`.
+- Fixed: Parley on a phone reaches every command (issue 162): under 600 its top app bar shows Search And Commands (the palette) and More Options (Next Untranslated, Language and Files submenus, Save, Export), built from the same `S4.commands`; from 600 the title bar, menu bar and sidebar hold them.
+- Changed: `S4.theme({ density: 'roomy' })` warns and writes nothing on an app (roomy is for `body.s4-site`, decision 0056), and `save` takes a storage key, `true` or `false`; anything else warns and saves nothing (issue 164).
+- Fixed: the upgrade report lists under "Removals to do by hand" only names the app uses; retired names it never wrote share one line (issue 166). The 1.2.0 migration describes the glass line in the glass's own text color, not "neutral", and `npm run check:words` bans the old wording in `migrations/` too (issue 165). NEXT, PLAN, the README phase table and this intro caught up with round 0067 (issue 163).
 
 Flat glass: one even line (round 0067, decision 0088, the owner's answers to the Flat Glass Edge lab).
 

@@ -24,6 +24,39 @@ labelled `from-app` (form `.github/ISSUE_TEMPLATE/from-app.yml`) or as entries i
 `issues/<app>-<date>`. Every round starts by moving each of them here, numbered, with its image in `img/` (the Triage step
 in [`../PLAN.md`](../PLAN.md)).
 
+## Found by review 6 (2026-12-06, round 0068 workstream B, branch `round68/b`; workstream A has 145 to 159)
+
+- **160.** Done 2026-12-06 (round 0068, review 6 H1). The hub failed its own page checker with 7 warnings: four accent fills at
+  rest (Open the Showcase, a pressed Trails chip, Plan a Run, beside the header's Open Showcase) and five labels in sentence
+  case ("Navigation and shell", "Containment and data", "Expand in place", "Direct manipulation", "Small rewards", "Command
+  palette"). The hero's See the Templates and the preview's Share are neutral (0085), no chip is pressed at rest (0070), Plan
+  a Run is elevated, the group names in `scripts/build.mjs` and the four READMEs' titles are Title Case. `index.html` and
+  `components/index.html` joined `npm run test:pages`, so the front page stays at 0 warnings.
+- **161.** Done 2026-12-06 (round 0068, review 6 A1, decision 0085). Relay's Add Note (accent tonal) and Customer (accent text)
+  beside the filled Reply, and the pricing header's Sign In beside Start Free (`img/2026-12-06-relay-accents.png`). They take
+  `data-color="neutral"`. The page checker now warns on an accent tonal, elevated or text button in the filled main action's
+  own row or bar (`tests/fixtures/loud-beside.html`, `npm run test:checker`); the sweep found the same in the blog, docs and
+  landing headers, five site hero and contact rows, sign-in's Forgot Password?, the brand trial's Skip and the Showcase's
+  button row, all neutral now.
+- **162.** Done 2026-12-06 (round 0068, review 6 A2). Parley at 390 had no way to Search and Commands, Next Untranslated, the
+  languages or the files (the title bar, menu bar, sidebar and document tabs step out on a phone). Under 600 the top app bar
+  shows Search And Commands (the palette, `data-palette`) and More Options, a menu built from the same commands: Next
+  Untranslated, Language and Files submenus (radio items, one per language and file), Save and Export
+  (`img/2026-12-06-parley-phone-more.png`). From 600 the two buttons hide; the title bar, menu bar and sidebar hold them.
+- **163.** Done 2026-12-06 (round 0068, review 6 F3). Round-0067 drift: NEXT.md's "Now" still asked to merge
+  `round67/hairline`, PLAN.md said flat glass "is built on `round67/glass`", the CHANGELOG 1.2.0 intro stopped at 0085 and the
+  README's phase table at round 0067. All brought to round 0068.
+- **164.** Done 2026-12-06 (round 0068, review 6 C1, decisions 0056, 0067, 0081). `S4.theme({ density: 'roomy' })` wrote
+  roomy on an app without a word, and `S4.theme({ save: 'yes' })` passed silently. Roomy is taken only on `body.s4-site` (not in
+  or beside an `.s4-app`); `save` takes a storage key, `true` (the key in use) or `false` (this change is not saved), and
+  anything else warns and saves nothing. Proven in `tests/checker.mjs`'s dial and theme proofs.
+- **165.** Done 2026-12-06 (round 0068, review 6 F3). `migrations/1.2.0.json` and SKILL.md still called the glass line
+  "neutral" (since issue 141 it is the glass's own text color), and `upgrade.mjs` quotes the migration to apps. Reworded;
+  `npm run check:words` now bans "neutral device-pixel line" and reads `migrations/`.
+- **166.** Done 2026-12-06 (round 0068, review 6 F4). The upgrade report listed all twelve retired glass tokens under
+  "Removals to do by hand" for an app that uses none of them. Only names the app uses are listed; the rest share one line
+  ("Also retired, not used by this app (12)"); `npm run test:upgrade` proves both.
+
 ## The owner's iPhone check (2026-12-01, round 0067, `explore/device-iphone.html`)
 
 Answered on the iPhone Check page; steps 2, 3, 5, 6, 8 to 11 Looked Right. No screenshots were sent; the before and after

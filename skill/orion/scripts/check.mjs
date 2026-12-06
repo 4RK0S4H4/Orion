@@ -14,7 +14,8 @@
                 a nav bar highlight drawn as a circle or narrower than its label (round 0061), a focused table row
                 whose ring is missing on a side or covered by a pinned cell or the scroll-edge cue (issue 113)
      warnings – more than one filled button in one area, more than one filled accent action or more than one accent
-                selection fill on the first screen (decisions 0070, 0082), labels that look sentence case
+                selection fill on the first screen (decisions 0070, 0082), an accent tonal, elevated or text button in
+                the filled main action's row or bar (decision 0085), labels that look sentence case
    Saves a full-page screenshot per viewport in --out (default ./s4-check). Exit code 1 when there are errors. */
 import { readFileSync, mkdirSync, existsSync } from 'node:fs';
 import { resolve, dirname, basename, join, parse, sep } from 'node:path';
@@ -212,6 +213,25 @@ function audit() {
     const primary = getComputedStyle(probe).backgroundColor; probe.remove();
     return getComputedStyle(b).backgroundColor === primary;
   });
+  /* quieter accents (decision 0085): the actions beside the filled main action, in its own row or bar, take
+     data-color="neutral" (or error); an accent tonal, elevated or text button there is a second accent job */
+  issues.beside = [];
+  const mains = [...document.querySelectorAll('.s4-button')].filter((b) => {
+    if (hidden(b) || !b.getClientRects().length || b.closest('dialog, [popover], .s4-menu, .s4-button-group, .s4-sheet')) return false;
+    const probe = document.createElement('i'); probe.style.cssText = 'position:absolute;background:var(--md-sys-color-primary)'; b.parentElement.appendChild(probe);
+    const primary = getComputedStyle(probe).backgroundColor; probe.remove();
+    return getComputedStyle(b).backgroundColor === primary;
+  });
+  const quietDefault = document.documentElement.getAttribute('data-buttons') === 'tonal';
+  for (const m of mains) {
+    const row = m.parentElement;
+    for (const o of row.querySelectorAll('.s4-button')) {
+      if (o === m || mains.includes(o) || o.hasAttribute('data-color') || hidden(o) || !o.getClientRects().length || o.disabled || o.closest('.s4-button-group, dialog, [popover], .s4-menu') || o.closest('nav') !== m.closest('nav')) continue;
+      const v = o.getAttribute('data-variant') || (quietDefault ? 'tonal' : '');
+      if (!['tonal', 'text', 'elevated'].includes(v)) continue;
+      issues.beside.push(`an accent ${v} button "${o.textContent.trim().slice(0, 30)}" beside the filled main action "${m.textContent.trim().slice(0, 30)}" in ${path(row)}`);
+    }
+  }
   if (loudFills.length > 1) issues.screenFilled = [`${loudFills.length} accent fills: ${loudFills.map((b) => '"' + b.textContent.trim().slice(0, 30) + '"').join(', ')}`];
   /* one accent selection per screen (decisions 0070, 0082): at rest the first screen shows at most one selection drawn in
      an accent fill (primary, primary-container or the selection tone, secondary-container, each in its own scope), and it
@@ -360,6 +380,7 @@ for (const page of pages) {
       r.filled.forEach((x) => warnings.add(`more than one filled button in an area: ${x}`));
       (r.screenSelected || []).forEach((x) => warnings.add(`${at} more than one accent selection on one screen at rest (decisions 0070, 0082: the navigation's selection is the one accent selection; others are neutral, as the Ink Track is): ${x}`));
       (r.screenFilled || []).forEach((x) => warnings.add(`${at} more than one filled action on one screen at rest (decision 0070: one filled main action; step the others down to elevated, no "All" chip pressed): ${x}`));
+      (r.beside || []).forEach((x) => warnings.add(`${at} ${x} (decision 0085: the other actions in the main action's row or bar take data-color="neutral")`));
       r.caseWarn.forEach((x) => warnings.add(`label may not be Title Case: ${x}`));
     };
     await p.evaluate(knownClasses);

@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Known Loud: Accent Beside the Main Action</title>
+<!-- Known-loud fixture (round 0068, issue 161, decision 0085). tests/checker.mjs expects the page checker to WARN on this
+     page: beside the filled Reply, Add Note is an accent tonal button and Customer accent text; a site header's Sign In
+     is accent text beside Start Free. The other actions in the main action's row take data-color="neutral". Never "fix" it. -->
+<link rel="stylesheet" href="../../components/orion.css">
+</head>
+<body>
+<header style="display: flex; gap: 8px; padding: 16px" aria-label="Site">
+  <a class="s4-button" data-variant="text" href="#sign-in">Sign In</a>
+  <a class="s4-button" data-variant="filled" href="#start">Start Free</a>
+</header>
+<main style="padding: 16px; display: grid; gap: 16px">
+  <h1>Ticket 4021</h1>
+  <div class="s4-row">
+    <button class="s4-button" data-variant="filled" type="button">Reply</button>
+    <button class="s4-button" data-variant="tonal" type="button">Add Note</button>
+    <button class="s4-button" data-variant="text" type="button">Customer</button>
+  </div>
+  <div class="s4-row">
+    <button class="s4-button" data-variant="tonal" data-color="neutral" type="button">Quiet Tonal</button>
+    <button class="s4-button" data-variant="text" data-color="neutral" type="button">Quiet Text</button>
+  </div>
+</main>
+<script src="../../components/assets/icons.js"></script>
+<script src="../../components/orion.js"></script>
+</body>
+</html>

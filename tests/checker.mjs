@@ -30,6 +30,7 @@
      bad-stamp.html     <meta name="orion"> says 0.9.0 but the page loads this version (decision 0075)
      loud-screen.html   two filled actions and a pressed "All" chip on one screen (a warning, decision 0070)
      loud-selection.html  the rail's place, an accent list row and an Ink Track painted back in the accent (a warning, decision 0082)
+     loud-beside.html   accent tonal and text buttons beside a filled main action, and in a site header (a warning, decision 0085)
    Usage: node tests/checker.mjs */
 import { spawnSync } from 'node:child_process';
 import { createServer } from 'node:http';
@@ -93,11 +94,16 @@ for (const [file, re, what] of CASES) {
 const WARN_CASES = [
   ['loud-screen.html', /more than one filled action on one screen at rest \(decision 0070[^\n]*3 accent fills: "All", "Next Untranslated", "Approve"/, 'two filled actions and a pressed All chip'],
   ['loud-selection.html', /more than one accent selection on one screen at rest \(decisions 0070, 0082[^\n]*3 accent selections: "Notes", "Month", "Shopping"/, 'three accent selections, an Ink Track among them'],
+  ['loud-beside.html', /an accent tonal button "Add Note" beside the filled main action "Reply"[^\n]*decision 0085/, 'an accent tonal button beside the filled main action (issue 161)'],
+  ['loud-beside.html', /an accent text button "Customer" beside the filled main action "Reply"/, 'an accent text button beside the filled main action'],
+  ['loud-beside.html', /an accent text button "Sign In" beside the filled main action "Start Free" in header/, 'a site header\'s accent text beside its filled action'],
 ];
+const warned = {};
 for (const [file, re, what] of WARN_CASES) {
-  const r = spawnSync(process.execPath, [join(root, 'skill/orion/scripts/check.mjs'), join(root, 'tests/fixtures', file), '--out', join(root, 'tests/out/checker')], { encoding: 'utf8', timeout: 120000 });
+  const r = warned[file] || (warned[file] = spawnSync(process.execPath, [join(root, 'skill/orion/scripts/check.mjs'), join(root, 'tests/fixtures', file), '--out', join(root, 'tests/out/checker')], { encoding: 'utf8', timeout: 120000 }));
   expect(re.test(r.stdout), `${file}: ${what} is a warning (exit ${r.status})`);
 }
+expect(warned['loud-beside.html'] && !/"Quiet (Tonal|Text)"/.test(warned['loud-beside.html'].stdout), 'loud-beside.html: neutral buttons are not warned about');
 
 /* 1c. the repo-wide clipboard lint, and the reach passes that need a known-bad page (decision 0073) */
 console.log('clipboard lint and reach passes fail known-bad pages');
@@ -155,6 +161,7 @@ for (const [key, val] of Object.entries(BAD)) {
     const w = []; const real = console.warn; console.warn = (m) => w.push(String(m));
     const K = S4.theme.keys, D = S4.theme.dials, h = document.documentElement, out = { missing: [], refused: [], unwritten: [], unread: [] };
     for (const a of Object.keys(D)) if (!Object.values(K).includes(a)) out.missing.push(a);
+    const site = document.body.classList.contains('s4-site'); document.body.classList.add('s4-site');   /* roomy density is a site's (issue 164) */
     const reset = { mode: 'system', contrast: 0, corners: 'round', gray: 'pure', page: 'plain', energy: 'standard', scale: 'default', headings: 'default', density: 'comfortable', buttons: 'filled', cards: 'elevated', lists: 'plain', rail: 'auto', displayWeight: 'semibold', display: 'inter', text: 'inter', variant: 'auto', surfaces: 'neutral' };
     for (const [key, attr] of Object.entries(K)) {
       if (key === 'seed') continue;
@@ -169,14 +176,42 @@ for (const [key, val] of Object.entries(BAD)) {
       }
       S4.theme(reset);
     }
+    if (!site) document.body.classList.remove('s4-site');
     console.warn = real; return out;
   });
   expect(r.missing.length === 0, `every dial in S4.theme.dials is a key of S4.theme (missing: ${r.missing.join(', ') || 'none'})`);
   expect(r.refused.length === 0, `every listed value of every key is accepted (refused: ${r.refused.join(', ') || 'none'})`);
   expect(r.unwritten.length === 0, `every listed value is written to <html> (${r.unwritten.join('; ') || 'all written'})`);
   expect(r.unread.length === 0, `S4.theme() reads every value back (${r.unread.join('; ') || 'all read'})`);
-  const density = await page.evaluate(() => { S4.theme({ density: 'roomy' }); const a = document.documentElement.getAttribute('data-density'); S4.theme({ density: 'comfortable' }); return [a, document.documentElement.getAttribute('data-density')]; });
-  expect(density[0] === 'roomy' && density[1] === null, `density roomy is written and comfortable removes it (${density.join(', ')})`);
+  /* issue 164: roomy density is for content sites (decision 0056); on an app it warns and writes nothing */
+  warns.length = 0;
+  const density = await page.evaluate(() => {
+    const b = document.body, h = document.documentElement, r = {};
+    b.classList.remove('s4-site'); S4.theme({ density: 'roomy' }); r.app = h.getAttribute('data-density');
+    const app = document.createElement('div'); app.className = 's4-app'; b.appendChild(app); b.classList.add('s4-site');
+    S4.theme({ density: 'roomy' }, app); r.inApp = app.getAttribute('data-density'); S4.theme({ density: 'roomy' }); r.siteWithApp = h.getAttribute('data-density'); app.remove();
+    S4.theme({ density: 'roomy' }); r.site = h.getAttribute('data-density');
+    S4.theme({ density: 'comfortable' }); r.reset = h.getAttribute('data-density'); b.classList.remove('s4-site');
+    return r;
+  });
+  expect(density.app === null && density.inApp === null && density.siteWithApp === null, `density roomy is not written on an app page, an .s4-app or a page holding one (${JSON.stringify(density)})`);
+  expect(warns.some((w) => /^S4: theme density "roomy" ignored \(not written\); roomy is for body\.s4-site/.test(w)), 'density roomy on an app warns (issue 164)');
+  expect(density.site === 'roomy' && density.reset === null, `density roomy is written on body.s4-site and comfortable removes it (${density.site}, ${density.reset})`);
+  /* issue 164: save takes a storage key, true or false; anything else warns and saves nothing (decisions 0067, 0081) */
+  warns.length = 0;
+  const saved = await page.evaluate(() => {
+    const before = Object.keys(localStorage).sort().join(); const r = {};
+    S4.theme({ corners: 'soft', save: 'yes' }); r.yes = Object.keys(localStorage).sort().join() === before && !localStorage.getItem('yes');
+    r.applied = document.documentElement.getAttribute('data-corners');
+    S4.theme({ corners: 'round', save: 7 }); r.num = Object.keys(localStorage).sort().join() === before;
+    S4.theme({ corners: 'firm', save: 's4-proof-theme' }); r.key = JSON.parse(localStorage.getItem('s4-proof-theme') || '{}').corners;
+    S4.theme({ corners: 'soft', save: false }); r.no = JSON.parse(localStorage.getItem('s4-proof-theme') || '{}').corners;
+    S4.theme({ corners: 'round', save: true }); r.yesKey = JSON.parse(localStorage.getItem('s4-proof-theme') || '{}').corners;
+    localStorage.removeItem('s4-proof-theme'); S4.theme.key = null; return r;
+  });
+  expect(saved.yes && saved.num && saved.applied === 'soft', `save "yes" and save 7 save nothing; the dials still apply (${JSON.stringify(saved)})`);
+  for (const v of ['"yes"', '"7"']) expect(warns.some((w) => w.startsWith(`S4: theme save ${v} ignored (not saved); use a storage key, true or false`)), `save ${v} warns (issue 164)`);
+  expect(saved.key === 'firm' && saved.no === 'firm' && saved.yesKey === 'round', `a key saves, false skips one change, true keeps the key (${saved.key}, ${saved.no}, ${saved.yesKey})`);
   const CASES = [
     [{ density: 'tight' }, /density "tight" ignored .*use comfortable, compact, auto or roomy/, 'data-density'],
     [{ seed: 'notacolor' }, /seed "notacolor" ignored .*#rrggbb or an accent name: mono, blue/, null],

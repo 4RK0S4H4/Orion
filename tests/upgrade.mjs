@@ -70,6 +70,14 @@ expect(/\*\*Nothing is outlined\*\*[^\n]*Places: index\.html:29/.test(md), 'the 
   expect(ticks === matched.length && ticks < items.length, `only the ${matched.length} items that matched get a tick box (${ticks} of ${items.length})`);
   expect(line.length === 1 && line[0].includes(`(${quiet.length})`) && quiet.every((j) => line[0].includes(j.title)), `the ${quiet.length} unmatched items share one line that names each`);
 }
+/* issue 166: removals the app does not use are not work to do by hand; they share one line */
+{
+  const sec = (md.split('## Removals to do by hand')[1] || '').split('\n## ')[0];
+  const unusedR = (R.removals || []).filter((r) => !r.where.length), line = sec.split('\n').filter((l) => /^- Also retired, not used by this app \(\d+\): /.test(l));
+  expect(unusedR.some((r) => r.name === '--s4-glass-edge-width') && !/\*\*token --s4-glass-edge-width\*\*/.test(md), 'a retired glass token the app never wrote is not listed as a removal to do');
+  expect(line.length === 1 && line[0].includes(`(${unusedR.length})`) && unusedR.every((r) => line[0].includes('`' + r.name + '`')), `the ${unusedR.length} retired names the app does not use share one line`);
+  expect(!/^- \*\*/m.test(sec) && /^- None in this app\./m.test(sec), 'with nothing used, the by-hand list says so');
+}
 expect(/app\.css:6: [^\n]*Orion issue #70[^\n]*Issue 70 is fixed in 1\.2\.0: this workaround may now be unnecessary/.test(md), 'the report flags the workaround whose issue is fixed, and leaves it in place');
 if (R.check && /Playwright is not installed/.test(R.check)) console.log('  ! Playwright is not installed: the page checker part is skipped');
 else expect(/0 error\(s\)/.test(R.check || '') && R.checkStatus === 0, `the page checker is clean after the upgrade (${(R.check || 'not run').split('\n')[0]})`);
@@ -87,6 +95,7 @@ for (const f of ['index.html', 'app.css', 'app.js', 'orion.json', 'vendor/orion.
 const md2 = text(join(app2, 'orion-upgrade.md'));
 expect(/\*\*Major version 3\.0\.0: how things should look changed\.\*\*[^\n]*decision 0053/.test(md2), 'a major version says to redraw and keep every screen (decision 0053)');
 expect(/\*\*class s4-skeleton\*\*[^\n]*Found at index\.html:24/.test(md2), 'a removal is listed with its place, never applied');
+expect(!/Also retired, not used by this app/.test(md2) || !/s4-skeleton`/.test(md2.split('Also retired')[1] || ''), 'a removal the app uses is not folded into the unused line');
 expect(/\[ \] \*\*Cards are drawn flat\*\*[^\n]*Places: index\.html:25/.test(md2), 'the judgment item is listed with its place');
 expect(/Issue 101 is fixed in 3\.0\.0/.test(md2) && /issue 7: not marked fixed/.test(md2), 'workarounds: the fixed one is flagged, the open one kept');
 
