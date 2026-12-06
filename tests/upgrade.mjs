@@ -134,7 +134,7 @@ const c3 = ck(['--base', join(out, 'api-gone.json'), '--migrations', migs]);
 expect(c3.status === 1 && /renames class s4-gone to s4-nowhere, which this build does not have/.test(c3.stderr) && !/token --s4-gone is in/.test(c3.stderr), 'a rename to a missing name fails; a rename to a real one passes');
 m12.renames = m12.renames.filter((r) => r.kind !== 'skill' && !/gone/.test(r.from));
 writeFileSync(join(migs, `${version}.json`), JSON.stringify(m12));
-const c4 = ck(['--migrations', migs]);
+const c4 = ck(['--base', join(root, 'releases/1.1.0/api.json'), '--migrations', migs]);
 expect(c4.status === 1 && /skill s4-orion is in the 1\.1\.0 API/.test(c4.stderr), 'the real 1.2.0 skill rename is required: dropping its entry fails');
 
 console.log(fails.length ? `\n${fails.length} upgrade proof(s) failed.` : '\nAll upgrade proofs hold.');

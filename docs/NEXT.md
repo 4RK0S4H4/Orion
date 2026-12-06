@@ -5,7 +5,12 @@
 Read [`framework.md`](framework.md) for how the system fits together and [`decisions/README.md`](decisions/README.md)
 for what applies today. The full log up to 2026-11-13 is in [`history/NEXT-2026-10-to-11-13.md`](history/NEXT-2026-10-to-11-13.md).
 
-## Now (2026-12-06, round 0068, branch `round68/b`): review 6's items H1, A1, A2, F3, F4 and C1 (issues 160 to 166)
+## Now (2026-12-06): Orion 1.2.0 is released; Orion is in maintenance
+
+1.2.0 is dated 2026-12-06 (CHANGELOG, `migrations/1.2.0.json`), cut with `node scripts/release.mjs` (`releases/1.2.0/`, immutable), built twice with no diff, the skill re-packaged (`skill/dist/orion.skill`). The owner decided on no review 7 and no chasing 10s; what is still open is the CHANGELOG's "Known limits" (budgets within 5% of their limit and the full Inter for apps, issue 148; the device-only checks: Safari on the iPhone, Windows Electron, screen readers, a real Tauri shell). `tests/upgrade.mjs` now pins its base to `releases/1.1.0/api.json`, because the default base is the latest release. From here work comes only from issues logged by app sessions (`from-app`) and the owner's own requests. **Next:** build the owner's WGU degree tracker with the skill (tinted mode), ROADMAP Horizon 1 item 2, and fix or log whatever the skill gets wrong.
+
+## Before (2026-12-06, round 0068, branch `round68/b`): review 6's items H1, A1, A2, F3, F4 and C1 (issues 160 to 166)
+
 
 Review 6 (`history/round-0067/regrade-6.md`, at eeaf005) graded every area 9.5. Round 0068 fixes its items in two workstreams:
 A (B1 Back closes an open modal, F1 deterministic motion proofs, E1 the dial presets in WebKit, F2 headroom; issues 145 to 159)
@@ -13,7 +18,7 @@ and B (this branch). B: the hub passes its own checker and joins `test:pages` wi
 accent tonal, elevated or text button beside the filled main action, `tests/fixtures/loud-beside.html`, and every template, the
 Showcase and the brand trial swept to `data-color="neutral"` (161); Parley at 390 has Search And Commands and a More Options
 menu (Next Untranslated, Language, Files, Save, Export) in its top app bar (162); round-0067 drift (163, 165); roomy density and
-`save` validated by `S4.theme` (164); the upgrade report lists only removals the app uses (166). **Merged** (A and B, 2026-12-06; 0089 accepted; CLAUDE.md updated). **The owner's calls (2026-12-06):** the Restore mark stays as it is (D1); no review 7 and no chasing 10s: release 1.2.0 next with the leftovers as known limits (F2 budget headroom and an Inter subset for apps, issue 148). **Next:** date the CHANGELOG and `migrations/1.2.0.json`, `node scripts/release.mjs`, build, re-package the skill; then maintenance (build the owner's degree tracker with the skill, fix what it gets wrong).
+`save` validated by `S4.theme` (164); the upgrade report lists only removals the app uses (166). **Merged** (A and B, 2026-12-06; 0089 accepted; CLAUDE.md updated). **The owner's calls (2026-12-06):** the Restore mark stays as it is (D1); no review 7 and no chasing 10s: release 1.2.0 next with the leftovers as known limits (F2 budget headroom and an Inter subset for apps, issue 148). **Next:** (done, see Now above).
 
 ## Before (2026-12-05, round 0067, branch `round67/hairline`): the thin glass line restored (issue 144, decision 0088 amended), `browsers` blocking
 

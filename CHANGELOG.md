@@ -6,9 +6,9 @@ All notable changes to Orion are recorded here. The format follows [Keep a Chang
 - **Minor**: new tokens, components, variants or skill guidance that existing apps can ignore.
 - **Patch**: fixes that bring output back in line with the documented rules (contrast, bugs, docs).
 
-## [1.2.0] - Unreleased
+## [1.2.0] - 2026-12-06
 
-Rounds 0059 to 0068 (decisions 0067 to 0088: dial values, one accent job, the lean bundle, the name Orion, window controls, the two QA passes, versions and upgrades, selecting several, a softer glow (since replaced by flat glass, 0088), real requests and headroom, a neutral Ink Track, tables at common widths, getting past the chrome, quieter accents, the Desktop Check, a search button that takes the cursor, flat glass) and the fixes from reviews 5 and 6. The release is dated at the finish line in `docs/PLAN.md` (after review 7); no git tag is needed (decision 0075).
+Rounds 0059 to 0068 (decisions 0067 to 0088: dial values, one accent job, the lean bundle, the name Orion, window controls, the two QA passes, versions and upgrades, selecting several, a softer glow (since replaced by flat glass, 0088), real requests and headroom, a neutral Ink Track, tables at common widths, getting past the chrome, quieter accents, the Desktop Check, a search button that takes the cursor, flat glass) and the fixes from reviews 5 and 6. Released 2026-12-06 with no review 7 (owner's call); what is still open is under Known limits below. No git tag is needed (decision 0075).
 
 Review 6's items, workstream B (round 0068, issues 160 to 166).
 
@@ -195,6 +195,19 @@ Workstream B, hierarchy, wide windows and site weight (decision 0068):
 - Changed: Parley's list column is wider (`clamp(320px, 52%, 640px)`, resizable) and each line reads in one or two rows; one accent fill per job in a region: Parley loses its "All" chip, Copy Source is `elevated`; a tree's selection in a rail with a current item is neutral; Mallet docs' modifier keys are neutral and the held layer key is `inverse-surface`.
 - Changed: wide windows get more real content, not a capped shell: Tally's Coming Up covers thirty days with a foot and a new Where It Sits pane, Owed By Age has a supporting line, the grid areas at 840 and 1400 leave nothing empty; the Showcase gains Shared With You and a Folders pane (opens All Notes filtered to the folder).
 - Added: `icons-site.js`, the 37 icons the site templates draw (11 KB gzip, was 37); the five site templates and the hub load it, and `core.js` fetches `icons-solar.js` once for a name outside the subset. Budgets: icons 12 KB, the site bundle 150 KB in all (was 180; it measures 147 KB). The check fails a site page that loads another icon file.
+
+### Known limits
+
+What is still open at this release (owner decided 2026-12-06: release now, no review 7, no chasing 10s).
+
+- Six budgets stay within 5% of their limit (commands, the lean pages, core CSS, data, core JS, direct); decision 0081 says to win room back first (issue 148).
+- Apps load the full variable Inter (161 KB, more than their own bundle); there is no Latin subset for apps yet (issue 148).
+- Review 5's N9 (headroom) is only partly fixed: the same budget and font items as above.
+- Review 5's N13 (the device pass) is only partly done: the owner's iPhone Check and Desktop Check in Electron on Windows are in, the rest below is not.
+- Waiting for the owner, on an iPhone in Safari: the glass line on a menu, a snackbar, the FAB and the tab bar in light and dark, the search button raising the keyboard at once, and the Back swipe with a dialog open.
+- Waiting for the owner, on Windows in Electron: Close's stray red pixels (issue 132), a top-edge resize of Parley (issue 131), the rail collapse and folder open (issues 134 to 138), and the window controls at 100%, 125% and 150%.
+- Never checked with a screen reader: Narrator or NVDA on Linnea's grid and the selection announcements.
+- Never checked in a real Tauri shell.
 
 ## [1.1.0] - 2026-11-22
 

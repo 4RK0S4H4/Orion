@@ -33,8 +33,10 @@ The owner, 2026-11-25: "let's be realistic, I don't want this to be a never endi
      mid-motion proofs and search taking the cursor (decision 0087, issues 134 to 140), the WebKit and Firefox triage (issues 123 to
      129, the `browsers` job blocking since round 0067) and flat glass (decision 0088: one device-pixel line in the glass's own text
      color on every glass surface, the glow machinery gone; issues 141, 142, 144) are all merged.
-  3. Review 6 (done: `history/round-0067/regrade-6.md`, every area 9.5), round 0068 (under way: review 6's items in two
-     workstreams, A for B1, F1, E1 and F2, B for H1, A1, A2, F3, F4 and C1), then review 7.
+  3. Review 6 (done: `history/round-0067/regrade-6.md`, every area 9.5) and round 0068 (done: review 6's items in two
+     workstreams). Review 7 was skipped by the owner's call (2026-12-06).
+  4. **Release 1.2.0: done 2026-12-06.** Dated, cut (`releases/1.2.0/`), skill re-packaged; the leftovers are the CHANGELOG's Known limits.
+     **Orion is now in maintenance.**
 - **The hard cap.** An area still under 10 after review 7 has its leftover items written down as known limits, and 1.2.0 (or
   2.0) ships anyway.
 - **After the release, Orion is in maintenance.** Work comes only from issues logged by app sessions (`from-app`) and from the
@@ -42,16 +44,16 @@ The owner, 2026-11-25: "let's be realistic, I don't want this to be a never endi
 
 ## Status
 
-| Area | Review 1 (11-16) | Review 2 (11-21, 8ca40e5) | Review 3 (11-22, c089ade) | Review 4 (11-22, 032c225) | Review 5 (11-25, 4081644) | Target |
-|---|---|---|---|---|---|---|
-| Foundations | 9 | 8.5 | 9 | 9 | 9 | 10 (by review 7, or known limits) |
-| Behaviour | 9 | 8 | 8.5 | 9 | 9.5 | 10 (by review 7, or known limits) |
-| Accessibility | 8 | 7.5 | 8.5 | 8.5 | 9 | 10 (by review 7, or known limits) |
-| App Components | 8 | 8.5 | 9 | 9 | 9 | 10 (by review 7, or known limits) |
-| Visual Hierarchy | 6 | 7.5 | 8.5 | 8.5 | 9 | 10 (by review 7, or known limits) |
-| Desktop Apps | 6 | 7.5 | 8.5 | 8.5 | 9 | 10 (by review 7, or known limits) |
-| Websites | 4 | 7.5 | 8.5 | 9 | 9 | 10 (by review 7, or known limits) |
-| Per-App Customization | 4 | 8 | 9 | 9.5 | 9.5 | 10 (by review 7, or known limits) |
+| Area | Review 1 (11-16) | Review 2 (11-21, 8ca40e5) | Review 3 (11-22, c089ade) | Review 4 (11-22, 032c225) | Review 5 (11-25, 4081644) | Review 6 (12-06, eeaf005) | Target |
+|---|---|---|---|---|---|---|---|
+| Foundations | 9 | 8.5 | 9 | 9 | 9 | 9.5 | 9.5 at release; leftovers are known limits |
+| Behaviour | 9 | 8 | 8.5 | 9 | 9.5 | 9.5 | 9.5 at release; leftovers are known limits |
+| Accessibility | 8 | 7.5 | 8.5 | 8.5 | 9 | 9.5 | 9.5 at release; leftovers are known limits |
+| App Components | 8 | 8.5 | 9 | 9 | 9 | 9.5 | 9.5 at release; leftovers are known limits |
+| Visual Hierarchy | 6 | 7.5 | 8.5 | 8.5 | 9 | 9.5 | 9.5 at release; leftovers are known limits |
+| Desktop Apps | 6 | 7.5 | 8.5 | 8.5 | 9 | 9.5 | 9.5 at release; leftovers are known limits |
+| Websites | 4 | 7.5 | 8.5 | 9 | 9 | 9.5 | 9.5 at release; leftovers are known limits |
+| Per-App Customization | 4 | 8 | 9 | 9.5 | 9.5 | 9.5 | 9.5 at release; leftovers are known limits |
 
 Review 1 is `explore/design-review.html` (issues 51-60). Review 2, with every blocker ranked and tagged, is
 [`history/round-0058/regrade-2.md`](history/round-0058/regrade-2.md). Review 3 is [`history/round-0058/regrade-3.md`](history/round-0058/regrade-3.md); its Top 10 plans round 0059. Review 2 was stricter on behaviour and
