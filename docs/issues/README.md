@@ -37,7 +37,7 @@ in [`../PLAN.md`](../PLAN.md)).
   `data-color="neutral"`. The page checker now warns on an accent tonal, elevated or text button in the filled main action's
   own row or bar (`tests/fixtures/loud-beside.html`, `npm run test:checker`); the sweep found the same in the blog, docs and
   landing headers, five site hero and contact rows, sign-in's Forgot Password?, the brand trial's Skip and the Showcase's
-  button row, all neutral now.
+  button row, all neutral now. A neutral tonal or elevated button inside an accent band (`data-tone="accent"`, a featured plan) read 1.01:1 (the band remaps `on-surface` but not the neutral fill); `site.css` now gives it the page's neutral fill with the inverse surface's text there.
 - **162.** Done 2026-12-06 (round 0068, review 6 A2). Parley at 390 had no way to Search and Commands, Next Untranslated, the
   languages or the files (the title bar, menu bar, sidebar and document tabs step out on a phone). Under 600 the top app bar
   shows Search And Commands (the palette, `data-palette`) and More Options, a menu built from the same commands: Next

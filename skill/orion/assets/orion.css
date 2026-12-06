@@ -8976,6 +8976,14 @@
     background: var(--md-sys-color-primary-container);
     color: var(--md-sys-color-on-primary-container);
   }
+  /* a neutral button on the accent (decision 0085, issue 161): the band remaps on-surface but not the neutral fills, so a
+     neutral tonal or elevated button keeps the page's neutral fill with the page's own dark-on-light (light-on-dark) text,
+     read from the inverse surface, which the band does not remap; never the band's text on the page's gray */
+  :is(.s4-site-section, .s4-bento-cell, .s4-cta, .s4-media-box, .s4-site-stage)[data-tone="accent"] .s4-button[data-color="neutral"]:where([data-variant="tonal"], [data-variant="elevated"]),
+  .s4-plan[data-featured] .s4-button[data-color="neutral"]:where([data-variant="tonal"], [data-variant="elevated"]) {
+    --_bg: var(--md-sys-color-surface-container-highest);
+    --_fg: var(--md-sys-color-inverse-surface);
+  }
   /* a ring drawn on the accent stays 3:1 there; the accent element's own ring is drawn on the page, so it keeps the page's */
   :is(.s4-site-section, .s4-bento-cell, .s4-cta, .s4-media-box, .s4-site-stage)[data-tone="accent"] > *,
   .s4-plan[data-featured] > * { --s4-focus-ring-color: var(--md-sys-color-on-primary-container); }
