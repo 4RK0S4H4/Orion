@@ -9726,6 +9726,7 @@ S4.register('skeleton', function (scope) {
     d._s4modeless = modeless(d);
     /* the attribute, not show(): show() would put the cursor in the panel's first field (decision 0049) */
     if (d._s4modeless) { d.setAttribute('open', ''); d.setAttribute('aria-modal', 'false'); } else { d.removeAttribute('aria-modal'); d.showModal(); }
+    mark(d);
     initialFocus(d).focus({ preventScroll: true });
     S4.transition.restore(d);
     if (!d._s4modeless) S4.transition.scrim(d, true);
@@ -9807,6 +9808,40 @@ S4.register('skeleton', function (scope) {
       S4.util.emit(d, 's4-close', { value: value || '' });
     });
   }
+  /* Back puts the open layer away (issue 145, decision 0089): with a dialog, the palette or a panel open, the browser's Back,
+     a phone's Back gesture or a mouse's back button closes the topmost one as Cancel (focus goes back as on Escape) and
+     nothing else moves: the address and the view behind it stay where they were. The entry a layer opened on carries a
+     mark; the step away is undone (Forward to the mark, or Back if the step was Forward) and the views, pages and splits
+     never hear it. Android's Back reaches a modal dialog as cancel first and needs none of this. */
+  var seq = 0, undo = null;
+  function top() {
+    var list = Array.prototype.filter.call(document.querySelectorAll('dialog[open]'), function (d) { return d.matches('.s4-dialog, .s4-bottom-sheet, .s4-side-sheet') && !d._s4closing; });
+    return list.sort(function (a, b) { return (b._s4at || 0) - (a._s4at || 0); })[0] || null;
+  }
+  function mark(d) {
+    d._s4at = ++seq;
+    var st = history.state, m = st && st.s4layer;
+    if (!m) { m = 'L' + Date.now() + '.' + seq; try { history.replaceState(Object.assign({}, st, { s4layer: m }), ''); } catch (e) { m = null; } }   /* state that cannot be copied: Back moves as before */
+    d._s4mark = m;
+  }
+  window.addEventListener('popstate', function (e) {
+    var st = e.state && e.state.s4layer;
+    if (undo) {
+      e.stopImmediatePropagation();
+      if (st === undo.mark) undo = null;
+      else if (!undo.tried++) history.go(-2);   /* the step was Forward: back past the mark */
+      else undo = null;
+      return;
+    }
+    var d = top();
+    if (!d || !d._s4mark || st === d._s4mark) return;   /* back on the entry the layer opened on: nothing to undo */
+    e.stopImmediatePropagation();
+    undo = { mark: d._s4mark, tried: 0 };
+    close(d, '');
+    history.go(1);
+  }, true);
+  window.addEventListener('hashchange', function (e) { if (undo) e.stopImmediatePropagation(); }, true);
+
   S4.dialog = { open: open, close: close };
   S4.sheet = { open: open, close: close };
 

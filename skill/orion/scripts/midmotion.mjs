@@ -69,16 +69,27 @@ function said() {
   const s = window.__s4said; if (!s) return [];
   return [...s.seen].filter((n) => n.isConnected && n.getClientRects().length).map((n) => { const r = n.getBoundingClientRect(); return { x: r.left - 2, y: r.top - 2, r: r.right + 2, b: r.bottom + 2 }; });
 }
-/* in the page: while on, the end events of transitions and animations wait (the page has not heard the motion end); off,
-   they go out as they came, in order */
+/* in the page: while on, the end events of transitions and animations wait (the page has not heard the motion end), and so
+   do the page's own timers that come due (issue 145: the rail's fallback timer, which looks for a width still on its way,
+   found the width held at its end and dropped the tree during the end picture on some runs, so the picture already showed
+   the drop and "late" was missed). Off, they go out as they came, in order: the events first, then the timers. The picture
+   is then always the motion's last frame as the motion left it, before the page did anything about its end. */
 function hold(on) {
   if (!window.__s4hold) {
-    window.__s4hold = { on: false, list: [] };
+    window.__s4hold = { on: false, list: [], timers: [] };
     const take = (e) => { if (window.__s4hold.on && e.isTrusted) { e.stopImmediatePropagation(); window.__s4hold.list.push(e); } };
     for (const t of ['transitionend', 'transitioncancel', 'animationend', 'animationcancel']) window.addEventListener(t, take, true);
+    const set = window.setTimeout, clear = window.clearTimeout, waiting = window.__s4hold.timers;
+    window.setTimeout = function (fn, ms, ...args) {
+      if (typeof fn !== 'function') return set.apply(window, arguments);
+      const id = set.call(window, function () { if (window.__s4hold.on) waiting.push({ id, fn, args }); else fn.apply(window, args); }, ms);
+      return id;
+    };
+    window.clearTimeout = function (id) { const i = waiting.findIndex((t) => t.id === id); if (i >= 0) waiting.splice(i, 1); return clear.call(window, id); };
   }
   const h = window.__s4hold; h.on = on;
   if (on) return;
+  const due = h.timers.splice(0);
   const list = h.list.splice(0);
   for (const e of list) {
     try {
@@ -87,6 +98,7 @@ function hold(on) {
       if (e.target && e.target.isConnected !== false) e.target.dispatchEvent(E);
     } catch (x) { /* gone */ }
   }
+  for (const t of due) { try { t.fn.apply(window, t.args); } catch (x) { setTimeout(() => { throw x; }); } }   /* an error in the page's own timer is still the page's */
 }
 function before() {
   window.__s4before = new Set(document.getAnimations());
@@ -345,6 +357,7 @@ export async function midMotion(page, { moves = MOVES, glitches = true } = {}) {
         let opener = null;
         if (step !== 'open' && step !== 'again' && opened && opened.asElement()) { const ob = await opened.asElement().boundingBox().catch(() => null); if (ob) opener = { x: ob.x - 2, y: ob.y - 2, r: ob.x + ob.width + 2, b: ob.y + ob.height + 2 }; }
         await page.evaluate(listen);
+        await page.evaluate(hold, false);   /* in place before the click, so every timer the motion sets can be held at its end */
         await page.evaluate(before);
         pressed = opener;
         if (step === 'open' || step === 'again') { const bb = await el.boundingBox(); if (bb) { pointer = { x: bb.x + bb.width / 2, y: bb.y + bb.height / 2 }; pressed = { x: bb.x - 2, y: bb.y - 2, r: bb.x + bb.width + 2, b: bb.y + bb.height + 2 }; } await el.click({ timeout: 3000 }); }

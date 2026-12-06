@@ -40,8 +40,8 @@ jobs:
           path: tests/out
           if-no-files-found: ignore
   # Safari's engine (WebKit) and Firefox (round 0066, issue 116): the production suite (every page, 390 dark, 1280
-  # light, reduced motion; the dial presets and the Chromium-only audits stay in "pages") and the reach passes, once
-  # per engine. Blocking since round 0067 (the owner approved it once both engines ran green): a failure fails the run.
+  # light, reduced motion; the Chromium-only audits stay in "pages") and the reach passes, once per engine, and in
+  # WebKit the dial presets at 390 dark. Blocking since round 0067 (the owner approved it once both engines ran green): a failure fails the run.
   browsers:
     runs-on: ubuntu-24.04
     timeout-minutes: 90
@@ -60,6 +60,10 @@ jobs:
         run: node tests/suite.mjs --browser=${{ matrix.browser }} --no-dials --shots
       - name: Reach passes (${{ matrix.browser }})
         run: node tests/reach.mjs --browser=${{ matrix.browser }}
+      # Safari is the owner's browser: the dial presets at 390 dark in WebKit too (round 0068, E1)
+      - name: Dial presets at 390 dark (webkit)
+        if: matrix.browser == 'webkit'
+        run: node tests/suite.mjs --browser=webkit --dials-only --dial-modes=phone-dark --shots
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -111,6 +111,42 @@ for (const file of ['demo/index.html', 'examples/brand-trial/index.html']) for (
   await page.evaluate((n) => { location.hash = '#' + n; }, seq[1]); await agree(`location.hash = #${seq[1]}`, seq[1]);
   await ctx.close();
 }
+/* issue 145 (decision 0089): Back with a layer open puts the layer away and nothing else. On the Showcase, after going to a
+   view from Home: open a dialog ("Delete all notes?" in Settings), the palette, a modal panel and a tool panel (modeless from
+   600 wide), then Back. The layer closes, the address and the view stay, focus is back on what opened it (never <body>, never
+   a field); then Forward does not reopen anything strange and a second Back still goes to Home (the history was not eaten). */
+const LAYERS = [
+  { view: 'settings', open: '[data-dialog="confirm-delete"]', box: '#confirm-delete', what: 'the dialog "Delete all notes?"' },
+  { view: 'settings', open: '.s4-top-app-bar [data-palette]', box: 'dialog.s4-palette', what: 'the palette' },
+  { view: 'forms', open: '[data-sheet="share-note"]', box: '#share-note', what: 'a modal panel' },
+  { view: 'forms', open: '[data-sheet="filters"]', box: '#filters', what: 'a tool panel (modeless from 600)' },
+];
+for (const v of VIEWS) for (const L of LAYERS) {
+  const ctx = await browser.newContext(v), page = await ctx.newPage();
+  const errs = []; page.on('pageerror', (e) => errs.push(e.message));
+  console.log(`demo/index.html: Back with ${L.what} open at ${v.name} (issue 145)`);
+  await page.goto(`${ORIGIN}/demo/index.html`, { waitUntil: 'load' }); await page.waitForTimeout(700);
+  await page.locator(`.s4-app .s4-nav-item[data-view="${L.view}"]:visible`).first().click(); await page.waitForTimeout(800);
+  const opener = page.locator(`.s4-app .s4-view[data-view="${L.view}"] ${L.open}:visible, ${L.open}:visible`).first();
+  await opener.scrollIntoViewIfNeeded(); await opener.click(); await page.waitForTimeout(700);
+  const isOpen = () => page.evaluate((s) => { const d = document.querySelector(s); return !!d && d.open; }, L.box);
+  say(await isOpen(), `${L.what} opens`);
+  const at = await page.evaluate(() => location.hash);
+  await page.goBack(); await page.waitForTimeout(1000);
+  const r = await page.evaluate((view) => {
+    const a = document.activeElement, shown = [...document.querySelectorAll('.s4-app .s4-view')].filter((x) => !x.hidden).map((x) => x.dataset.view).join();
+    return { hash: location.hash, shown, onBody: !a || a === document.body, field: !!a && a.matches('input:not([type="checkbox"]):not([type="radio"]), textarea, select'), at: a ? a.tagName.toLowerCase() + (a.getAttribute('aria-label') ? `[${a.getAttribute('aria-label')}]` : '') + ' "' + (a.textContent || '').trim().slice(0, 24) + '"' : '' };
+  }, L.view);
+  say(!(await isOpen()), `Back closes ${L.what}`);
+  say(r.hash === at && r.shown === L.view, `the address and the view stay (${at} -> ${r.hash}, view "${r.shown}")`);
+  const onOpener = await opener.evaluate((o) => document.activeElement === o || o.contains(document.activeElement));
+  say(!r.onBody && !r.field && onOpener, `focus is back on the opener (it is on ${r.onBody ? '<body>' : r.at})`);
+  await page.goBack(); await page.waitForTimeout(900);
+  const home = await page.evaluate(() => [...document.querySelectorAll('.s4-app .s4-view')].filter((x) => !x.hidden).map((x) => x.dataset.view).join());
+  say(home === 'home' && !(await isOpen()), `a second Back goes to Home (view "${home}")`);
+  say(!errs.length, `no script errors${errs.length ? ': ' + errs[0] : ''}`);
+  await ctx.close();
+}
 /* round 0061: a place-holder that takes focus on the way (a view, the main landmark) rings only for the keyboard. On an
    iPhone a tap focuses no link, so the view takes focus after every switch, and WebKit counts a script's focus as
    :focus-visible: the whole screen was outlined. The tap is replayed as iOS does it (pointerdown, then a click that moves

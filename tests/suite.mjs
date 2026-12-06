@@ -9,7 +9,7 @@
      use       it then uses the page: opens and closes every dialog, panel, menu, expand, page, inline confirm, accordion,
                tab, date picker and select, visits every view, hovers a tooltip. Each overlay must fit the screen, close
                with Escape and give focus back; nothing may be left open, stuck mid-animation or throw.
-   Usage: node tests/suite.mjs [--browser=chromium|webkit|firefox] [--only=text] [--shots] [--workers=4]
+   Usage: node tests/suite.mjs [--browser=chromium|webkit|firefox] [--only=text] [--shots] [--workers=4] [--dials-only --dial-modes=phone-dark]
    Without --browser both run; a browser that is not installed fails the run in CI and is skipped (loudly) elsewhere.
    Playwright is the only dependency (npm i -D playwright && npx playwright install chromium webkit). */
 import { readFileSync, readdirSync, existsSync, statSync, mkdirSync } from 'node:fs';
@@ -1668,6 +1668,10 @@ async function runPage(browser, bname, rel, mode, reduced) {
 }
 
 const want = arg('browser', 'chromium,webkit').split(',');
+/* the dial presets run in Chromium with the rest; with --dials-only they run in the browser named (E1, round 0068: WebKit at
+   390 dark in CI, --dial-modes=phone-dark) */
+const DIAL_BROWSER = want.includes('chromium') ? 'chromium' : DIALS_ONLY ? want[0] : null;
+const DIAL_MODES = MODES.filter((m) => !arg('dial-modes', '') || arg('dial-modes', '').split(',').includes(m.key));
 for (const b of want) if (!['chromium', 'webkit', 'firefox'].includes(b)) { console.error(`--browser=${b}: use chromium, webkit or firefox (comma-separated)`); process.exit(2); }
 for (const bname of want) {
   let browser;
@@ -1750,7 +1754,7 @@ async function pressAudit(page, add) {
 }
 
 async function runDialPage(browser, preset, rel, mode) {
-  const label = `chromium dials ${preset.key} ${mode.key}  ${rel}`;
+  const label = `${DIAL_BROWSER} dials ${preset.key} ${mode.key}  ${rel}`;
   if (process.env.SUITE_PROGRESS) console.error('run ' + label);
   const ctx = await browser.newContext({ viewport: mode.viewport, colorScheme: mode.colorScheme, hasTouch: false, deviceScaleFactor: 1 });
   const page = await ctx.newPage();
@@ -1806,12 +1810,12 @@ async function runDialPage(browser, preset, rel, mode) {
   ran++;
   if (found.size) failures.push({ label, list: [...found] });
 }
-if (!process.argv.includes('--no-dials') && want.includes('chromium')) {
+if (!process.argv.includes('--no-dials') && DIAL_BROWSER) {
   let b2;
-  try { b2 = await pw.chromium.launch(); } catch (e) { b2 = null; }
+  try { b2 = await pw[DIAL_BROWSER].launch(launchOptions(DIAL_BROWSER)); } catch (e) { b2 = null; if (DIALS_ONLY) failures.push({ label: DIAL_BROWSER + ' dials', list: ['the browser would not start: ' + String(e.message).split('\n')[0]] }); }
   if (b2) {
     const jobs = [];
-    for (const preset of PRESETS) if (!arg('preset', '') || preset.key.includes(arg('preset', ''))) for (const rel of dialPages) for (const mode of MODES) if (!preset.modes || preset.modes.includes(mode.key)) jobs.push([preset, rel, mode]);
+    for (const preset of PRESETS) if (!arg('preset', '') || preset.key.includes(arg('preset', ''))) for (const rel of dialPages) for (const mode of DIAL_MODES) if (!preset.modes || preset.modes.includes(mode.key)) jobs.push([preset, rel, mode]);
     let i = 0;
     await Promise.all(Array.from({ length: WORKERS }, async () => { while (i < jobs.length) { const [pr, rel, mode] = jobs[i++]; await runDialPage(b2, pr, rel, mode); } }));
     await b2.close();
@@ -2005,4 +2009,4 @@ if (failures.length) {
   for (const f of failures.sort((a, b) => a.label.localeCompare(b.label))) console.error(f.label + '\n' + f.list.map((m) => '  x ' + m).join('\n'));
   process.exit(1);
 }
-console.log(`Production suite passed: ${targets.length} pages, ${ran} page runs (${want.filter((b) => !skipped.some((s) => s.startsWith(b))).join(' + ')}; 390 dark, 1280 light, reduced motion), nothing wrong. Dial presets: ${PRESETS.length} presets x ${dialPages.length} pages (showcase in every view, every template, ${DIAL_COMPONENTS.length} component pages) x 390 dark and 1280 light, Chromium.`);
+console.log(`Production suite passed: ${targets.length} pages, ${ran} page runs (${want.filter((b) => !skipped.some((s) => s.startsWith(b))).join(' + ')}; 390 dark, 1280 light, reduced motion), nothing wrong. Dial presets: ${PRESETS.length} presets x ${dialPages.length} pages (showcase in every view, every template, ${DIAL_COMPONENTS.length} component pages) x ${DIAL_MODES.map((m) => m.key).join(' and ')}, ${DIAL_BROWSER || 'not run'}.`);
