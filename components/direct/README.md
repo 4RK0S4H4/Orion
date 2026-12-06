@@ -1,4 +1,4 @@
-# Direct manipulation
+# Direct Manipulation
 
 Move things with your hand instead of through a menu: **reorder** by dragging, **swipe** a row for its actions,
 **select several** and act on all of them. All three work with mouse, finger and keyboard.

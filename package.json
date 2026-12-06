@@ -32,7 +32,7 @@
     "test:regress": "node tests/regress.mjs",
     "test:lean": "node tests/lean.mjs",
     "test:network": "node tests/network.mjs",
-    "test:pages": "node skill/orion/scripts/check.mjs templates/*.html demo/index.html --out tests/out/pages",
+    "test:pages": "node skill/orion/scripts/check.mjs templates/*.html demo/index.html index.html components/index.html --out tests/out/pages",
     "check:scopes": "node scripts/check-scopes.mjs",
     "check:words": "node scripts/check-words.mjs",
     "check:clipboard": "node scripts/check-clipboard.mjs",

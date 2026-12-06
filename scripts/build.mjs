@@ -351,8 +351,8 @@ for (const f of Object.keys(outputs).filter((f) => /^templates\/brand\//.test(f)
 const refs = {};
 const GROUPS = [
   ['Actions', ['button', 'icon-button', 'button-group', 'fab']],
-  ['Navigation and shell', ['app', 'layout', 'page', 'top-app-bar', 'nav-bar', 'nav-rail', 'tabs', 'toolbar', 'search', 'desktop', 'menubar', 'doc-tabs', 'statusbar', 'commands', 'breadcrumbs', 'pagination', 'stepper']],
-  ['Containment and data', ['card', 'pane', 'list', 'table', 'stat', 'meter', 'board', 'description-list', 'divider', 'avatar', 'accordion', 'expand', 'empty-state', 'states', 'direct', 'filter', 'tree', 'chart', 'ring', 'milestones', 'timeline', 'month']],
+  ['Navigation and Shell', ['app', 'layout', 'page', 'top-app-bar', 'nav-bar', 'nav-rail', 'tabs', 'toolbar', 'search', 'desktop', 'menubar', 'doc-tabs', 'statusbar', 'commands', 'breadcrumbs', 'pagination', 'stepper']],
+  ['Containment and Data', ['card', 'pane', 'list', 'table', 'stat', 'meter', 'board', 'description-list', 'divider', 'avatar', 'accordion', 'expand', 'empty-state', 'states', 'direct', 'filter', 'tree', 'chart', 'ring', 'milestones', 'timeline', 'month']],
   ['Content', ['prose', 'message', 'code']],
   ['Websites', ['site']],
   ['Inputs', ['form', 'text-field', 'combobox', 'tag-input', 'number-field', 'code-field', 'upload', 'time-field', 'rating', 'date-picker', 'chip', 'switch', 'checkbox', 'radio', 'slider', 'swatches', 'color-field', 'password', 'inline-edit']],

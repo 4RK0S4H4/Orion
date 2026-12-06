@@ -1,4 +1,4 @@
-# Command palette
+# Command Palette
 
 Search everything and run any action from one box. Opens with **mod+K** (⌘K or Ctrl K) anywhere, or from a button.
 The desktop counterpart of the navigation bar; it works on a phone too.

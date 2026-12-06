@@ -1,4 +1,4 @@
-# Expand in place
+# Expand in Place
 
 Content that opens right where you asked for it and pushes the rest of the page down. The first rung of the placement
 ladder (decision 0047): reach for this before a menu, a panel or a dialog.

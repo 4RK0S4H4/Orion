@@ -1,4 +1,4 @@
-# Small rewards
+# Small Rewards
 
 The small moments that make finishing something feel good. Each is an existing motion pattern, so fun never breaks
 consistency.
