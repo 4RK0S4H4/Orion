@@ -460,8 +460,25 @@
     warnOnce('S4: theme ' + key + ' "' + v + '" ignored (not written); use ' + sayList(ok) + '.');
     return false;
   }
+  /* roomy density is for content sites only (decision 0056): on an app (an .s4-app in the page, or a body that is not
+     body.s4-site) S4.theme({ density: 'roomy' }) warns and writes nothing (round 0068, issue 164). Before <body> exists
+     nothing can tell, so it is taken. */
+  function onSite(el) {
+    var b = document.body;
+    return !b || (!(el ? el.closest('.s4-app') : document.querySelector('.s4-app')) && b.classList.contains('s4-site'));
+  }
   /* a typeface dial also takes a font-family value, so it is never checked as a preset */
-  function brandOk(d, v) { return d.prop ? true : dialOk(d.attr, d.key, v); }
+  function brandOk(d, v, el) {
+    if (d.key === 'density' && v === 'roomy' && !onSite(el)) { warnOnce('S4: theme density "roomy" ignored (not written); roomy is for body.s4-site (decision 0056).'); return false; }
+    return d.prop ? true : dialOk(d.attr, d.key, v);
+  }
+  /* save (decisions 0067, 0081): a storage key ('app-theme'), true (keep saving under the key in use) or false or null
+     (this change is not saved). Anything else (save: 'yes', save: 1) warns and the change is not saved (issue 164). */
+  function saveOk(v) {
+    if (v == null || typeof v === 'boolean' || (/^[a-z][\w.:-]*$/i.test(v) && !/^(yes|no|true|false|on|off)$/i.test(v))) return true;
+    warnOnce('S4: theme save "' + v + '" ignored (not saved); use a storage key, true or false.');
+    return false;
+  }
   /* S4.theme never fails silently (issue 108): a seed that is not a color, a surfaces value off its list and a key S4.theme
      does not know each warn, say what is expected, and change nothing. A seed is #rrggbb or a name in S4.theme.accents;
      null, '' or 'mono' goes back to monochrome. */
@@ -512,7 +529,7 @@
       BRAND.forEach(function (d) {
         if (!(d.key in opts)) return;
         var v = opts[d.key];
-        if (!brandOk(d, v)) return;
+        if (!brandOk(d, v, el)) return;
         if (d.key === 'page' && v === 'plain') v = null;   /* page tone only adds: a plain region inside a soft page is not a dial */
         if (!d.prop || !v || v === d.base || FACES.indexOf(v) >= 0) { attr(d.attr, v); if (d.prop) el.style.removeProperty(d.prop); return; }
         attr(d.attr, 'custom'); el.style.setProperty(d.prop, v);
@@ -539,6 +556,7 @@
     var cw = DIALS['data-contrast'].indexOf(opts.contrast); if (cw >= 0) opts.contrast = cw / 2;
     if ('contrast' in opts && opts.contrast !== '' && opts.contrast != null && !(+opts.contrast >= 0 && +opts.contrast <= 1)) { warnOnce('S4: theme contrast "' + opts.contrast + '" ignored (not written); use standard, medium or high.'); delete opts.contrast; }
     BRAND.forEach(function (d) { if (d.key in opts && !brandOk(d, opts[d.key])) delete opts[d.key]; });
+    var saveBad = 'save' in opts && !saveOk(opts.save);
     if ('seed' in opts) {
       var seed = opts.seed && S4.theme.accents[String(opts.seed).toLowerCase()] || opts.seed;
       state.seed = seed && String(seed).toLowerCase() !== '#000000' ? seed : null; colorChanged = true;
@@ -565,7 +583,7 @@
       if (preset) root.style.removeProperty(d.prop); else root.style.setProperty(d.prop, v);
     });
     if (colorChanged) { writeColor(); writeScoped(); } else { metaThemeColor(); S4.util.emit(document, 's4-theme', S4.theme()); }
-    var key = opts.save || S4.theme.key;
+    var key = saveBad || opts.save === false || (('save' in opts) && opts.save === null) ? null : typeof opts.save === 'string' ? opts.save : S4.theme.key;
     if (key) { S4.theme.key = key; save(key); }
     return S4.theme();
   };

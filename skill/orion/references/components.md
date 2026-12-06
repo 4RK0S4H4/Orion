@@ -6,8 +6,8 @@ Every component has a live reference page at https://4rk0s4h4.github.io/Orion/co
 ## Contents
 
 - **Actions:** [button](#button), [icon-button](#icon-button), [button-group](#button-group), [fab](#fab)
-- **Navigation and shell:** [app](#app), [layout](#layout), [page](#page), [top-app-bar](#top-app-bar), [nav-bar](#nav-bar), [nav-rail](#nav-rail), [tabs](#tabs), [toolbar](#toolbar), [search](#search), [desktop](#desktop), [menubar](#menubar), [doc-tabs](#doc-tabs), [statusbar](#statusbar), [commands](#commands), [breadcrumbs](#breadcrumbs), [pagination](#pagination), [stepper](#stepper)
-- **Containment and data:** [card](#card), [pane](#pane), [list](#list), [table](#table), [stat](#stat), [meter](#meter), [board](#board), [description-list](#description-list), [divider](#divider), [avatar](#avatar), [accordion](#accordion), [expand](#expand), [empty-state](#empty-state), [states](#states), [direct](#direct), [filter](#filter), [tree](#tree), [chart](#chart), [ring](#ring), [milestones](#milestones), [timeline](#timeline), [month](#month)
+- **Navigation and Shell:** [app](#app), [layout](#layout), [page](#page), [top-app-bar](#top-app-bar), [nav-bar](#nav-bar), [nav-rail](#nav-rail), [tabs](#tabs), [toolbar](#toolbar), [search](#search), [desktop](#desktop), [menubar](#menubar), [doc-tabs](#doc-tabs), [statusbar](#statusbar), [commands](#commands), [breadcrumbs](#breadcrumbs), [pagination](#pagination), [stepper](#stepper)
+- **Containment and Data:** [card](#card), [pane](#pane), [list](#list), [table](#table), [stat](#stat), [meter](#meter), [board](#board), [description-list](#description-list), [divider](#divider), [avatar](#avatar), [accordion](#accordion), [expand](#expand), [empty-state](#empty-state), [states](#states), [direct](#direct), [filter](#filter), [tree](#tree), [chart](#chart), [ring](#ring), [milestones](#milestones), [timeline](#timeline), [month](#month)
 - **Content:** [prose](#prose), [message](#message), [code](#code)
 - **Websites:** [site](#site)
 - **Inputs:** [form](#form), [text-field](#text-field), [combobox](#combobox), [tag-input](#tag-input), [number-field](#number-field), [code-field](#code-field), [upload](#upload), [time-field](#time-field), [rating](#rating), [date-picker](#date-picker), [chip](#chip), [switch](#switch), [checkbox](#checkbox), [radio](#radio), [slider](#slider), [swatches](#swatches), [color-field](#color-field), [password](#password), [inline-edit](#inline-edit)
@@ -2118,7 +2118,7 @@ Sections that open and close. Built on native `<details>`, so it needs no JavaSc
 
 <a id="expand"></a>
 
-## Expand in place
+## Expand in Place
 
 Content that opens right where you asked for it and pushes the rest of the page down. The first rung of the placement
 ladder (decision 0047): reach for this before a menu, a panel or a dialog.
@@ -2270,7 +2270,7 @@ Event: `s4-state { state, previous }`.
 
 <a id="direct"></a>
 
-## Direct manipulation
+## Direct Manipulation
 
 Move things with your hand instead of through a menu: **reorder** by dragging, **swipe** a row for its actions,
 **select several** and act on all of them. All three work with mouse, finger and keyboard.
@@ -4261,7 +4261,7 @@ A quiet placeholder while content loads. Same shape and size as what will replac
 
 <a id="reward"></a>
 
-## Small rewards
+## Small Rewards
 
 The small moments that make finishing something feel good. Each is an existing motion pattern, so fun never breaks
 consistency.
@@ -4499,7 +4499,7 @@ panel; open a panel for something that fits in place (`.s4-expand`) or for a lon
 
 <a id="palette"></a>
 
-## Command palette
+## Command Palette
 
 Search everything and run any action from one box. Opens with **mod+K** (⌘K or Ctrl K) anywhere, or from a button.
 The desktop counterpart of the navigation bar; it works on a phone too.

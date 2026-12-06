@@ -1,8 +1,7 @@
-# 0089: Back puts the open layer away, and nothing else (2026-12-06, draft)
+# 0089: Back puts the open layer away, and nothing else (2026-12-06)
 
-**Status:** draft, round 0068 workstream A (issue 145, review 6's B1). Clarifies [0050](0050-pages.md),
-[0064](0064-calm-dialogs-docked-glass.md) and [0065](0065-place-focus-and-silent-failures.md); waits for the orchestrating
-session to accept it and give it its final number.
+**Status:** accepted (round 0068, issue 145, review 6's B1; it carries out 0064's "dismissed by Back" on every platform). Clarifies [0050](0050-pages.md),
+[0064](0064-calm-dialogs-docked-glass.md) and [0065](0065-place-focus-and-silent-failures.md).
 
 ## What was wrong
 0064 says a dialog or a modal panel on a phone is dismissed by "a tap outside, a swipe down, Escape or Back", and 0050 gives pages

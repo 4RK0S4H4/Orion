@@ -21,6 +21,8 @@ const BANNED = [
   [/\boutlined,? (and |or )?(elevated|text|filled)\b/i, 'nothing is outlined: name filled, tonal, elevated or text (decision 0023)'],
   [/\*\*outlined\*\*|<b>outlined<\/b>/i, 'nothing is outlined: the old variant name is only an alias (decision 0023)'],
   [/class="s4-(button|card)\b[^"]*"[^>]*data-variant="outlined"/, 'write the variant the markup means (elevated, tonal or text for a button, filled for a card); "outlined" is only an alias (decision 0023, migration 1.1.0-outlined)'],
+  /* issue 165: the line took the glass's own text color in issue 141; the migration still called it neutral */
+  [/neutral device-pixel (line|hairline)|one neutral (glass |device-pixel )?line|neutral line on every glass/i, 'the glass line is drawn in the glass\'s own text color (on-surface, a FAB\'s on-color), never a neutral, fixed white or ink line (decision 0088 as amended, issue 141)'],
   [/S4 Orion/, 'the product is called Orion (decision 0071); the s4 prefix is only a technical namespace (s4- classes, --s4- tokens, S4.theme)'],
 ];
 const SKIP_DIRS = new Set(['decisions', 'history', 'issues', 'dist', 'node_modules', 'out', 'img']);
@@ -36,10 +38,11 @@ function walk(dir, pick, out = []) {
 }
 /* where the old product name may still stand (decision 0071): the changelog's past releases, and the skill's description, which names
    "formerly S4 Orion" and keeps the old name as a trigger word so earlier requests still find the skill */
-const ORION_OK = (rel, line, lines, i) => (rel === 'CHANGELOG.md' && i >= lines.findIndex((l) => /^## \[1\.1\.0\]/.test(l))) || (rel === 'skill/orion/SKILL.md' && /^description: /.test(line)) || /formerly (named )?S4 Orion/.test(line);
+const ORION_OK = (rel, line, lines, i) => rel.startsWith('migrations/') || (rel === 'CHANGELOG.md' && i >= lines.findIndex((l) => /^## \[1\.1\.0\]/.test(l))) || (rel === 'skill/orion/SKILL.md' && /^description: /.test(line)) || /formerly (named )?S4 Orion/.test(line);
 const files = [
   ...walk(join(root, 'docs'), (p) => /\.(md|html)$/.test(p)),
   ...walk(join(root, 'skill'), (p) => /\.(md|mjs|html)$/.test(p)),
+  ...walk(join(root, 'migrations'), (p) => /\.json$/.test(p)),   /* upgrade.mjs quotes them to apps (issue 165) */
 ].filter((p) => !p.endsWith('check-words.mjs'));
 /* the component reference pages, their READMEs and the gallery describe today's look too (issue 110) */
 files.push(...walk(join(root, 'components'), (p) => /\/README\.md$/.test(p) || /components\/([^/]+)\/\1\.html$/.test(p) || /components\/(index\.html|CONVENTIONS\.md)$/.test(p)),

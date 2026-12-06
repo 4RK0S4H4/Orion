@@ -1,11 +1,21 @@
 # Where Orion stands (resume here)
 
-**The plan, the owner's finish line (what a 10 means, the stages left, the hard cap after review 7, maintenance after the release), the current stage (round 0067) and how sessions work are in [`PLAN.md`](PLAN.md). Read it next.**
+**The plan, the owner's finish line (what a 10 means, the stages left, the hard cap after review 7, maintenance after the release), the current stage (round 0068) and how sessions work are in [`PLAN.md`](PLAN.md). Read it next.**
 
 Read [`framework.md`](framework.md) for how the system fits together and [`decisions/README.md`](decisions/README.md)
 for what applies today. The full log up to 2026-11-13 is in [`history/NEXT-2026-10-to-11-13.md`](history/NEXT-2026-10-to-11-13.md).
 
-## Now (2026-12-05, round 0067, branch `round67/hairline`): the thin glass line restored (issue 144, decision 0088 amended), `browsers` blocking
+## Now (2026-12-06, round 0068, branch `round68/b`): review 6's items H1, A1, A2, F3, F4 and C1 (issues 160 to 166)
+
+Review 6 (`history/round-0067/regrade-6.md`, at eeaf005) graded every area 9.5. Round 0068 fixes its items in two workstreams:
+A (B1 Back closes an open modal, F1 deterministic motion proofs, E1 the dial presets in WebKit, F2 headroom; issues 145 to 159)
+and B (this branch). B: the hub passes its own checker and joins `test:pages` with the gallery (160); a page-checker warning for an
+accent tonal, elevated or text button beside the filled main action, `tests/fixtures/loud-beside.html`, and every template, the
+Showcase and the brand trial swept to `data-color="neutral"` (161); Parley at 390 has Search And Commands and a More Options
+menu (Next Untranslated, Language, Files, Save, Export) in its top app bar (162); round-0067 drift (163, 165); roomy density and
+`save` validated by `S4.theme` (164); the upgrade report lists only removals the app uses (166). **Merged** (A and B, 2026-12-06; 0089 accepted; CLAUDE.md updated). **The owner's calls (2026-12-06):** the Restore mark stays as it is (D1); no review 7 and no chasing 10s: release 1.2.0 next with the leftovers as known limits (F2 budget headroom and an Inter subset for apps, issue 148). **Next:** date the CHANGELOG and `migrations/1.2.0.json`, `node scripts/release.mjs`, build, re-package the skill; then maintenance (build the owner's degree tracker with the skill, fix what it gets wrong).
+
+## Before (2026-12-05, round 0067, branch `round67/hairline`): the thin glass line restored (issue 144, decision 0088 amended), `browsers` blocking
 
 The owner found that 141's report ("no edge line") was the Claude iOS app's in-app browser, not Safari, and that 141's line (one CSS
 pixel at 24%) was too prominent. The line is one device pixel again (`--_hair`: 1px, .5px at 2x, a third at 3x) at 20% on light glass and
@@ -13,8 +23,8 @@ pixel at 24%) was too prominent. The line is one device pixel again (`--_hair`: 
 color still comes from the surface (`currentColor`), so the light FAB in dark mode keeps a dark line (1.58:1). `edgeAudit`'s floor is
 1.2:1 (Orion's faintest line reads 1.27:1; the fixed white line of `bad-edge-color.html` about 1.1:1). Issue 142's solid-glass rules
 are unchanged. Comparison: `docs/issues/img/2026-12-05-glass-line-restored.png` (first build, 141, now). The `browsers` CI job (WebKit,
-Firefox) is now blocking (owner approved). **Next:** merge `round67/hairline`, publish; update CLAUDE.md's Glass, 0088 and CI lines
-(wording in the 0088 amendment). **Needs the owner:** a look at the line in Safari on the iPhone (not the Claude app's browser).
+Firefox) is now blocking (owner approved). Merged and published at eeaf005, with CLAUDE.md's Glass, 0088 and CI lines updated.
+**Needs the owner:** a look at the line in Safari on the iPhone (not the Claude app's browser).
 
 ## Before (2026-12-04, round 0067, branch `round67/glass`): flat glass, one even line (decision 0088)
 

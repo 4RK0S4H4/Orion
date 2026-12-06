@@ -89,7 +89,7 @@ from `landing.html`, `site.html`, `pricing.html`, `blog.html` (+ `article.html` 
   is fluid, app type is not. Start-aligned; center only short blocks (a short hero, the pricing heading, a closing band).
 - **One accent a page:** the featured plan, the call-to-action band, one bento cell or a cover. Toned bands are inset
   rounded blocks, never full-bleed stripes. Bento spans add up to 12 per row; equal grids use `data-columns`.
-- **One accent job per screen (decision 0070):** one filled action and one accent selection (the navigation's) at rest; other selections neutral, other actions `elevated`, `tonal` or `text` (`data-color="neutral"` beside the main action, 0085); no pressed chip at rest; a connected button group's selection is neutral by itself (0082). The checker warns on a second filled action or accent selection. A site header's action does not count (it is the hero's, kept in reach as the page scrolls).
+- **One accent job per screen (decision 0070):** one filled action and one accent selection (the navigation's) at rest; other selections neutral, other actions `elevated`, `tonal` or `text` (`data-color="neutral"` beside the main action, 0085); no pressed chip at rest; a connected button group's selection is neutral by itself (0082). The checker warns on a second filled action or accent selection, and on an accent tonal, elevated or text button in the filled main action's row or bar. A site header's action does not count (it is the hero's, kept in reach as the page scrolls).
   docs sidebar) is quieter. A site header never opens with a nav item selected.
 - **Pictures:** no network fetches, no gray boxes, no gradients. Show real Orion components in a phone or browser frame
   (`inert`, `role="img"`, an `aria-label`), covers set in type on a tone, or the media empty state. Real images get
@@ -126,7 +126,7 @@ S4.theme.restore('my-app-theme', { seed: '#a33a12', gray: 'warm', corners: 'soft
 | `headings` | `tight`, `editorial` | tight: bold, tracked in (product, tool); editorial: regular weight, open leading (magazine, studio). Use it instead of weight or tracking on headings; pair editorial with a serif display, tight with Inter |
 | `density` | `comfortable` (default), `compact`, `auto`, `roomy` | auto or compact: desktop tools; roomy: content sites only |
 
-A value that is not in this table is a mistake, not a variation (decision 0067): `S4.theme({ scale: 'roomy' })` logs a warning naming the allowed values and writes nothing, and the page checker fails `data-scale="roomy"` in markup. The same goes for a seed that is no color (`'#zzz'`) and a key `S4.theme` does not know (`accent`, `icons`): a warning, nothing written (issue 108). `S4.theme.keys` lists every key and the attribute it writes.
+A value that is not in this table is a mistake, not a variation (decision 0067): `S4.theme({ scale: 'roomy' })` logs a warning naming the allowed values and writes nothing, and the page checker fails `data-scale="roomy"` in markup. The same goes for a seed that is no color (`'#zzz'`) and a key `S4.theme` does not know (`accent`, `icons`): a warning, nothing written (issue 108). `S4.theme.keys` lists every key and the attribute it writes. `density: 'roomy'` is refused the same way on an app (only `body.s4-site` takes it), and `save` takes a storage key, `true` or `false`.
 
 Pick at most three dials beyond the accent; an app that turns every dial stops looking designed. Pair them with intent:
 editorial = warm + serif display + soft; pro tool = cool + firm + compact (+ mono display for numbers); friendly
@@ -315,7 +315,7 @@ app's own stylesheet (decision 0053). A custom corner is `--s4-shape-control` on
 **Glass** (read `references/glass.md` before adding any)
 - Only floating chrome and overlays get glass, and the components already have it. Content is never glass.
 - Text on glass is `on-surface`; at most two glass layers overlap; `data-glass="off"` keeps one element solid.
-- Every glass surface ends in one neutral device-pixel line, `--s4-glass-edge-line` (0088, flat glass): floating glass all
+- Every glass surface ends in one device-pixel line in its own text color, `--s4-glass-edge-line` (0088, flat glass): floating glass all
   the way round, docked bars (nav bar, scrolled top bar, site header, docked toolbar) only on the content-facing edge.
   Never add a rim, glow, shade, border or shadow to glass, and never color its line.
 - A custom floating panel can opt in with `class="s4-glass"`; a card can't.

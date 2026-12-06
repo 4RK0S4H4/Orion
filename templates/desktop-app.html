@@ -127,6 +127,8 @@
   .pl-box-text[data-measure] { display: block; -webkit-line-clamp: unset; overflow: visible; }
   /* only the strings view has open files */
   .s4-app:has(.s4-view[data-view="strings"][hidden]) :is(.pl-files, .s4-inspector) { display: none; }
+  /* the phone's way to the commands lives in the top app bar; from 600 the title bar, menu bar and sidebar hold them */
+  @container s4-app (width >= 600px) { .pl-phone { display: none; } }
 </style>
 </head>
 <body>
@@ -178,7 +180,13 @@
     </div>
     <header class="s4-top-app-bar">
       <div class="s4-app-bar-title-group"><h1 class="s4-app-bar-title">Strings</h1></div>
-      <!-- no search button here on a phone: the filter field under the title is the search (decision 0063) -->
+      <!-- on a phone the title bar, menu bar, sidebar and document tabs step out, so the bar keeps a way to every command
+           (round 0068, issue 162): Search And Commands opens the palette, More holds Next Untranslated, the languages and
+           the files (submenus from the same commands). The filter field under the title still narrows the lines. -->
+      <div class="s4-app-bar-actions pl-phone">
+        <button class="s4-icon-button" type="button" aria-label="Search And Commands" data-tooltip="Search And Commands" data-palette><span class="s4-icon" data-icon="search"></span></button>
+        <button class="s4-icon-button" type="button" aria-label="More Options" data-tooltip="More Options" data-menu="phone-more"><span class="s4-icon" data-icon="more-vert"></span></button>
+      </div>
     </header>
     <main class="s4-content" data-width="full">
       <section class="s4-view pl-strings" data-view="strings" data-title="Strings" id="strings-panel">
@@ -376,7 +384,7 @@
 </div>
 
 <script src="../components/assets/icons-app.js?v=c66d69f"></script>
-<script src="../components/orion.core.min.js?v=cfbbe9a"></script>
+<script src="../components/orion.core.min.js?v=1d6a737"></script>
 <script src="../components/orion.commands.min.js?v=b1423d9"></script>
 <script src="../components/orion.desktop.min.js?v=8ac635d"></script>
 <script src="../components/orion.direct.min.js?v=b1e5886"></script>
@@ -604,6 +612,10 @@ S4.commands.menu('parley', [
 S4.commands.menu('row-menu', ['string.approve', 'string.review', '-', 'string.copyKey', 'string.copySource']);
 S4.commands.menu('string-more', ['string.review', 'string.copyKey', '-', 'file.export']);
 S4.commands.menu('lang-menu', LANGS.map(function (L) { return 'lang.' + L.code; }));
+/* the phone's More menu (round 0068): what the sidebar, the menu bar and the document tabs hold on a wide window */
+S4.commands.add(FILES.map(function (f) { return { id: 'open.' + f.id, label: f.name, type: 'radio', radio: 'file', palette: false, checked: function () { return file === f.id; }, run: function () { S4.app.go(app, 'strings'); openFile(f.id); } }; }));
+S4.commands.menu('phone-more', ['string.next', '-', { label: 'Language', icon: 'globe', items: LANGS.map(function (L) { return 'lang.' + L.code; }) }, { label: 'Files', icon: 'folder', items: FILES.map(function (f) { return 'open.' + f.id; }) }, '-', 'file.save', 'file.export']);
+document.getElementById('phone-more').dataset.align = 'end';
 document.getElementById('row-menu').addEventListener('s4-context', function (e) { var l = rowLine({ target: e.detail.target }); if (l && l !== current) select(l); });
 document.getElementById('lang-menu').dataset.align = 'end';
 
