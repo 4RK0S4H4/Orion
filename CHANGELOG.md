@@ -10,6 +10,13 @@ All notable changes to Orion are recorded here. The format follows [Keep a Chang
 
 Rounds 0059 to 0066 (decisions 0067 to 0085: dial values, one accent job, the lean bundle, the name Orion, window controls, the two QA passes, versions and upgrades, selecting several, a softer glow (since replaced by flat glass, 0088), real requests and headroom, a neutral Ink Track, tables at common widths, getting past the chrome). The release is dated after round 0066 B and the finish line in `docs/PLAN.md`; no git tag is needed (decision 0075).
 
+Review 6, workstream A (round 0068, issues 145 to 148).
+
+- Fixed: Back (the browser's Back, a phone's Back gesture, a mouse's back button) with a dialog, the palette or a panel open moved the view behind it and left the layer up (issue 145). It now closes the topmost layer as Cancel, focus goes back to its opener, and the address and the view stay; Forward does the same. Built once in `dialog.js`; a layer adds no history entry. Draft decision 0089; `tests/back.mjs` proves it on the Showcase at 390 and 1280.
+- Fixed: the mid-motion proofs `bad-motion-late` and `bad-motion-grip` were not caught every time (issue 146): the rail's fallback timer could drop the tree while the end picture was being taken, so the picture already showed the drop. While the end picture is taken the page's own timers wait with the end events, then run in order. Proven by 10 runs of `test:checker` beside two busy loops, and by 4x CPU throttling.
+- Changed: CI runs the dial presets in WebKit at 390 dark too (issue 147): `tests/suite.mjs --dials-only --dial-modes=phone-dark --browser=webkit`.
+- Known limit: six budgets stay within 5% of their limit and apps load the full Inter (issue 148); see the issue log.
+
 Flat glass: one even line (round 0067, decision 0088, the owner's answers to the Flat Glass Edge lab).
 
 - Changed: every glass surface ends in one line, `--s4-glass-edge-line` (first a neutral device pixel, ink 20% on light glass and white 16% on dark; see the fix below). Floating glass (menus, tooltips, snackbars, FABs, floating toolbars, panels, dialogs, the palette, an app's own `.s4-glass`) draws it all the way round, following the corners; docked bars (the scrolled top bar, the site header, the nav bar, a docked toolbar, an overlay rail) draw the same line on the edge that faces the content, from one rule. The lit rim top and bottom, the glow, the edge shade and the lightness flip are gone (replaces the edge of decisions 0029 to 0031, 0033, 0034, 0036, 0037 and 0080). The tint, blur and color boost do not change.

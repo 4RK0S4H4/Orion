@@ -13,7 +13,9 @@
    - Phones (decision 0064): dialogs and panels sit in the bottom of the screen (dialog.css, sheet.css), and a swipe down
      puts one away: it follows the finger, and past a quarter of its height (or after a flick) it leaves from where the
      finger let go; otherwise it settles back. data-persistent only settles back. Never the only way out: Cancel,
-     Escape, Back (Android's Back closes a modal dialog natively, through the cancel event) and a tap outside work too. */
+     Escape, Back and a tap outside work too.
+   - Back (issue 145): the browser's Back, a phone's Back gesture or a mouse's back button closes the topmost dialog, palette
+     or panel and nothing else: the address and the view behind it stay (below). */
 (function () {
   var S4 = window.S4;
   var FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
@@ -121,15 +123,16 @@
       S4.util.emit(d, 's4-close', { value: value || '' });
     });
   }
-  /* Back puts the open layer away (issue 145, decision 0089): with a dialog, the palette or a panel open, the browser's Back,
+  /* Back puts the open layer away (issue 145; decisions 0050, 0064, 0065): with a dialog, the palette or a panel open, the browser's Back,
      a phone's Back gesture or a mouse's back button closes the topmost one as Cancel (focus goes back as on Escape) and
      nothing else moves: the address and the view behind it stay where they were. The entry a layer opened on carries a
      mark; the step away is undone (Forward to the mark, or Back if the step was Forward) and the views, pages and splits
      never hear it. Android's Back reaches a modal dialog as cancel first and needs none of this. */
   var seq = 0, undo = null;
   function top() {
-    var list = Array.prototype.filter.call(document.querySelectorAll('dialog[open]'), function (d) { return d.matches('.s4-dialog, .s4-bottom-sheet, .s4-side-sheet') && !d._s4closing; });
-    return list.sort(function (a, b) { return (b._s4at || 0) - (a._s4at || 0); })[0] || null;
+    var t = null;
+    document.querySelectorAll('dialog[open]').forEach(function (d) { if (d.matches('.s4-dialog, .s4-bottom-sheet, .s4-side-sheet') && !d._s4closing && (!t || d._s4at > t._s4at)) t = d; });
+    return t;
   }
   function mark(d) {
     d._s4at = ++seq;
@@ -137,13 +140,19 @@
     if (!m) { m = 'L' + Date.now() + '.' + seq; try { history.replaceState(Object.assign({}, st, { s4layer: m }), ''); } catch (e) { m = null; } }   /* state that cannot be copied: Back moves as before */
     d._s4mark = m;
   }
+  /* the step is undone by going Forward to the mark; when that finds no mark (the step was Forward), Back past it; a step
+     that finds nothing to go to says so by no popstate at all, so each try has a moment, then the next one */
+  function retry(by) {
+    clearTimeout(undo.t);
+    if (undo.tried++ > 1) { undo = null; return; }
+    history.go(by);
+    undo.t = setTimeout(function () { if (undo) retry(-1); }, 1000);
+  }
   window.addEventListener('popstate', function (e) {
     var st = e.state && e.state.s4layer;
     if (undo) {
       e.stopImmediatePropagation();
-      if (st === undo.mark) undo = null;
-      else if (!undo.tried++) history.go(-2);   /* the step was Forward: back past the mark */
-      else undo = null;
+      if (st === undo.mark) { clearTimeout(undo.t); undo = null; } else retry(-2);
       return;
     }
     var d = top();
@@ -151,7 +160,7 @@
     e.stopImmediatePropagation();
     undo = { mark: d._s4mark, tried: 0 };
     close(d, '');
-    history.go(1);
+    retry(1);
   }, true);
   window.addEventListener('hashchange', function (e) { if (undo) e.stopImmediatePropagation(); }, true);
 

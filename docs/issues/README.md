@@ -152,6 +152,33 @@ moment later, and a 20x slowed real playback) are in the round's scratch folder;
   fixed white line of `tests/fixtures/bad-edge-color.html` (about 1.1:1). Before and after, with the pre-141 look:
   `img/2026-12-05-glass-line-restored.png` (rows: first 0088, issue 141, now).
 
+## Found by review 6 (2026-12-06, round 0068 workstream A; workstream B logs from 160)
+
+No images: `docs/history/round-0067/regrade-6.md` describes each, with the reviewer's probes.
+
+- **145.** Done 2026-12-06 (draft decision 0089). Back with a dialog, the palette or a panel open moved the view behind it
+  (review 6, B1): Showcase at 390, Settings, Delete All Notes, then Back: the address went from `#settings` to `#`, Home showed
+  behind the scrim and "Delete all notes?" stayed up. `dialog.js` relied on Android's Back sending `cancel`. Now the entry a
+  layer opens on carries a mark in `history.state`; Back or Forward away from it with a layer open closes the topmost layer as
+  Cancel and undoes the step before the views, pages and splits hear it (a capture listener for `popstate` and `hashchange`),
+  so the address and the view stay and focus goes back to the opener. `tests/back.mjs` adds the dialog, the palette, a modal
+  panel and a tool panel at 390 and 1280, a second Back that still reaches Home, and Forward with the palette open.
+- **146.** Done 2026-12-06. The known-bad mid-motion pages were not caught every time (review 6, F1): `bad-motion-late` slipped
+  through 2 of 5 idle runs here and under load in CI; `bad-motion-grip` once in CI. Cause, traced with a stack on the attribute's
+  removal: the rail's fallback timer (`check`, which waits while the width is on its way) saw the width held at its end and
+  dropped the tree during the end picture, so the end picture already showed the drop and "after" found nothing. The end events
+  were already held for that picture; now the page's own timers that come due then wait too, and run in order once it is taken.
+  Proof: the rail move alone 8 of 8 idle and 6 of 6 at 4x CPU throttling beside four busy loops for each fixture (it was 3 of 5
+  idle); `npm run test:checker` 10 times in a row beside two busy loops, every run green.
+- **147.** Done 2026-12-06. WebKit ran a smaller suite than Chromium (review 6, E1). The dial presets now run in WebKit at 390
+  dark in CI (`--dials-only --dial-modes=phone-dark`); Firefox stays as it was.
+- **148.** Known limit (review 6, F2). Six budgets sit within 5% of their limit (commands 11.7 of 12, lean pages 164 of 170,
+  core css 42.2 of 44, data 42.2 of 44, core js 38.4 of 40 after issue 145, direct 9.5 of 10). The minifier already leaves
+  almost nothing to win (merging layer blocks, units on zero and spaces around `/` save under 0.1 KB together); room comes only
+  from moving or cutting code, which the owner asked not to start in this round. No budget was raised (0081). Apps still load
+  the full variable Inter (161 KB) while sites load a 63 KB subset; a Latin app subset needs the characters apps use (arrows,
+  math, tabular and slashed figures, the languages the reach suite tries) checked first, so it is left for maintenance.
+
 ## The first WebKit and Firefox CI run (2026-12-02, round 0067, job `browsers`, run 46798332560 on 6440796)
 
 Found by the non-blocking `browsers` job (WebKit 26.6 and Firefox in Playwright 1.63 on Ubuntu 24.04); no screenshots (the

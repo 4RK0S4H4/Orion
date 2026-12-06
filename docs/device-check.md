@@ -33,7 +33,7 @@ Hold the phone upright. The pages are made for a 390-wide screen, which is most 
 5. **A dialog as a bottom card.** In Settings, tap Delete All Notes. Look: a card rises at the bottom of the screen, inset
    from the edges, with rounded bottom corners that follow the phone's corners, and its buttons fill its width.
 6. **Close it three ways.** Open it again and tap outside it; then again and swipe it down; then again and tap Cancel.
-   Look: each time it closes, nothing is deleted, and the page underneath is where you left it.
+   Look: each time it closes, nothing is deleted, and the page underneath is where you left it. Then open it once more and swipe from the left edge as if going back (issue 145). Look: the card goes away and you are still in Settings.
 7. **A panel you can drag.** Open a note on Home (Design review notes) and tap Share: the Share Note panel rises. Drag the small bar at its top down slowly: the dimming behind
    follows your finger. Let go a little way down: it settles back. Drag further and let go: it closes.
 8. **The Back gesture.** Open a note, then swipe from the left edge of the screen to go back. Look: you are back on the list
