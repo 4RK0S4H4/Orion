@@ -112,14 +112,14 @@ Orion looks finished with no settings. When an app has a character of its own, g
 one call before first paint, and never by restyling components (decision 0055):
 
 ```js
-S4.theme.restore('my-app-theme', { seed: '#a33a12', gray: 'warm', corners: 'soft', display: 'serif' });
+S4.theme.restore('my-app-theme', { seed: '#a33a12', corners: 'soft', display: 'serif' });
 ```
 
 | Dial | Values | Reach for it when |
 |---|---|---|
 | `seed` (+ `variant`) | any color, or a named accent; variant `auto` (default) keeps a muted or deep seed's own color | the app has a brand color |
 | `surfaces` | `neutral` (default), `tinted` | the app should be colored all over, Material You style |
-| `gray` | `pure` (default), `warm`, `cool` | a light-mode temperature: dark mode stays neutral (only `surfaces: 'tinted'` colors dark surfaces). warm: editorial, food, craft, personal. cool: only when the brand itself is cool; pure suits most tools |
+| `gray` | `pure` (default), `warm`, `cool` | only when the person asks for a warmer or cooler gray: never pick it yourself, whatever the kind of app. Light and dark are neutral by default apart from the accent; warm and cool tint light mode only (dark stays neutral) |
 | `page` | `plain` (default), `soft` | dashboards and card-heavy screens: white cards on a soft gray page |
 | `corners` | `round` (default), `soft`, `firm` | soft: friendly but less playful. firm: dense professional tools. Never sharper |
 | `display` | `inter` (default), `serif`, `rounded`, `mono`, `system`, `geometric`, `humanist`, or a font-family | headings and big numbers carry the brand |
@@ -132,8 +132,9 @@ S4.theme.restore('my-app-theme', { seed: '#a33a12', gray: 'warm', corners: 'soft
 A value that is not in this table is a mistake, not a variation (decision 0067): `S4.theme({ scale: 'roomy' })` logs a warning naming the allowed values and writes nothing, and the page checker fails `data-scale="roomy"` in markup. The same goes for a seed that is no color (`'#zzz'`) and a key `S4.theme` does not know (`accent`, `icons`): a warning, nothing written (issue 108). `S4.theme.keys` lists every key and the attribute it writes. `density: 'roomy'` is refused the same way on an app (only `body.s4-site` takes it), and `save` takes a storage key, `true` or `false`.
 
 Pick at most three dials beyond the accent; an app that turns every dial stops looking designed. Pair them with intent:
-editorial = warm + serif display + soft; pro tool = firm + compact (+ mono display for numbers), on pure gray (cool only for a brand that is cool); friendly
-consumer = tinted + rounded display + round. A danger zone is the last pane of settings, neutral, with `<button class="s4-button" data-variant="tonal" data-color="error" data-dialog="confirm">`: never `data-color="error"` on the pane, never a filled red button. What an app can never change: filled (no outlines), no shadows, glass only
+editorial = serif display + soft + `headings: 'editorial'`; pro tool = firm + compact (+ mono display for numbers); friendly
+consumer = tinted + rounded display + round. Every pairing is on pure gray: `gray` is never part of a pairing, and a template's
+`gray` belongs to its sample brand, so drop it when you start an app from that template unless the person asked for it. A danger zone is the last pane of settings, neutral, with `<button class="s4-button" data-variant="tonal" data-color="error" data-dialog="confirm">`: never `data-color="error"` on the pane, never a filled red button. What an app can never change: filled (no outlines), no shadows, glass only
 on floating chrome, the motion patterns, the behaviours. Elements only this app has are drawn from Orion's rules in the
 app's own stylesheet (decision 0053). A custom corner is `--s4-shape-control` on `:root`, 10px or more.
 

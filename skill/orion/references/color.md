@@ -17,8 +17,8 @@ accessible scheme and no component changes.
 - **Gray temperature** (decision 0055): `S4.theme({ gray: 'warm' })` or `'cool'` gives the grays a little color at the
   same lightness (white stays white, black stays black; `npm run check:gray` proves contrast is unchanged). It is a
   light-mode temperature: dark mode stays neutral under warm and cool (every dark role is the pure gray, GitHub #17);
-  only the accent's tinted surfaces mode (`surfaces: 'tinted'`) colors dark surfaces. Use warm for editorial, food, craft and personal apps; cool only when the brand itself is
-  cool; pure for most tools and whenever unsure.
+  only the accent's tinted surfaces mode (`surfaces: 'tinted'`) colors dark surfaces. Pure is the answer unless the person asks for a
+  warmer or cooler gray: never pick warm or cool for a kind of app (owner, 2026-12-09, GitHub #17).
 - **Page tone** (decision 0055): `S4.theme({ page: 'soft' })` puts white cards on a soft gray page in light mode. Use it
   for dashboards and card-heavy screens that read flat; leave it off for reading and forms.
 - **Status is fixed:** `--s4-color-success|warning|info` and the error roles never change with the accent.
