@@ -141,7 +141,7 @@
 
   /* modal surfaces (decision 0064): over a scrim, the page showing through a dialog or a modal panel is only noise, so they
      are firmer glass (90%); tool panels that leave the page live (0054) keep the float tint */
-  :where(.s4-dialog:modal, .s4-bottom-sheet:modal, .s4-side-sheet:modal) { --_glass-tint: var(--s4-glass-tint-opacity-modal); }
+  :where(.s4-dialog:modal:not([data-s4-anchored]), .s4-bottom-sheet:modal, .s4-side-sheet:modal) { --_glass-tint: var(--s4-glass-tint-opacity-modal); }   /* an anchored question has no scrim (0090): the float tint, like a menu */
   /* on a phone the modal card sits over the button that opened it: firmer still, so a saturated button never shows
      through as a smudge (decision 0066) */
   @media (max-width: 599.98px) {

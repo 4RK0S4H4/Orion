@@ -250,7 +250,7 @@ S4.theme.restore('fetch-theme', { mode: 'system', seed: '#c8e021', variant: 'fid
     var li = document.createElement('li'); li.className = 's4-message'; if (mine) li.dataset.from = 'me';
     var p = document.createElement('p'); p.textContent = text; li.appendChild(p);
     var m = document.createElement('span'); m.className = 's4-message-meta'; m.textContent = (mine ? '' : 'Jess · ') + now(); li.appendChild(m);
-    thread.appendChild(li); S4.transition.rise(li, { open: true });
+    thread.appendChild(li); S4.transition.emerge(li, { from: 'bottom' });
     window.scrollTo({ top: document.body.scrollHeight });
   }
   /* Jess answers (a stand-in for the real conversation): the typing dots first, then her reply */

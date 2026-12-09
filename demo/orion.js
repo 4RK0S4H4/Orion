@@ -114,6 +114,32 @@
     all: function (scope, sel) { var out = Array.prototype.slice.call(scope.querySelectorAll ? scope.querySelectorAll(sel) : []); if (scope.matches && scope.matches(sel)) out.unshift(scope); return out; }
   };
 
+  /* ---------- placing ---------- */
+  /* place popup next to anchor (menus, tooltips, pickers, anchored questions): below (or above if it doesn't fit), start- or end-aligned, kept inside the viewport */
+  S4.position = function (popup, anchor, opts) {
+    opts = opts || {};
+    var gap = opts.gap != null ? opts.gap : 4, m = 8, a = anchor.getBoundingClientRect(), p = popup.getBoundingClientRect();
+    var vw = document.documentElement.clientWidth, vh = document.documentElement.clientHeight;
+    if (opts.side) {   /* beside the anchor (a submenu): at its inline end, flipped to the other side when there is no room */
+      var rtl = getComputedStyle(anchor).direction === 'rtl', pad = opts.inset || 0;
+      var after = rtl ? a.left - gap - p.width >= m : a.right + gap + p.width <= vw - m;
+      var x = (rtl ? !after : after) ? a.right + gap : a.left - gap - p.width;
+      var y = Math.max(m, Math.min(a.top - pad, vh - m - p.height));
+      popup.style.left = Math.max(m, Math.min(x, vw - m - p.width)) + 'px'; popup.style.top = y + 'px';
+      return 'top';
+    }
+    var below = a.bottom + gap + p.height <= vh - m || a.top - gap - p.height < m;
+    var top = below ? a.bottom + gap : a.top - gap - p.height;
+    /* start and end are inline: in right-to-left the start edge is the right one */
+    var rtl = getComputedStyle(anchor && anchor.nodeType === 1 ? anchor : document.documentElement).direction === 'rtl';   /* the anchor may be a plain rectangle (date picker) */
+    var end = opts.align === 'end' || (opts.align !== 'start' && (rtl ? a.right - p.width < m : a.left + p.width > vw - m));
+    var left = end !== rtl ? a.right - p.width : a.left;
+    left = Math.max(m, Math.min(left, vw - m - p.width));
+    top = Math.max(m, Math.min(top, vh - m - p.height));
+    popup.style.left = left + 'px'; popup.style.top = top + 'px';
+    return below ? 'top' : 'bottom';
+  };
+
   /* ---------- motion ---------- */
   var reduce = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
   /* M3 springs live under --md-sys-motion-spring-*; Orion's own (the -calm ones and decision 0042's ink, rise, settle, tip,
@@ -797,14 +823,13 @@
 })();
 
 /* ---- motion/motion.js ---- */
-/* Orion motion patterns in script (decision 0046, one motion philosophy; builds on 0022 and 0042).
+/* Orion motion patterns in script (decision 0046, one motion philosophy; 0091, one liquid material for glass and ink).
    Components never call element.animate or pick a spring themselves: they name a pattern here (npm run check:motion).
      Reveal   S4.transition.reveal(el, { open })               content opens in place and pushes what is below; what is inside follows
-     Follow   S4.transition.follow(menu, { open })             anchored glass (menus, pickers): fades in where it sits, items follow
-     Pop      S4.transition.pop(surface, { open, from })       floating glass (dialogs, panels): rises 16px and fades in; from: px a finger pulled it down
+     Emerge   S4.transition.emerge(el, { open, from })         glass comes out of its cause: menus, pickers, tooltips, snackbars,
+                                                               questions, panels. from: the element that caused it, or the edge
+                                                               it lives at ('bottom', 'top', 'start', 'end')
               S4.transition.scrim(dialog, open, { from })      the dimmed page behind a modal fades with it (from: its opacity now)
-     Rise     S4.transition.rise(el, { open })                 notices (snackbars, a new message): rise 14px and fade in
-              S4.transition.tip(el, { open })                  the small rise (tooltips): 4px
      Switch   S4.transition.sharedAxis(outView, inView, dir)   sibling views (tabs, destinations, steps)
               S4.transition.enter(view, dir)                   one view arriving on its own (a pane, a month)
      Morph    S4.transition.move(el, dx, dy)                   a thing lands in a new place (rows after a sort)
@@ -813,37 +838,42 @@
    Rules that keep it robust in every browser:
      - surfaces that appear only move (transform) and fade (opacity); reveal is the one pattern that sizes a box, and
        only the box being opened;
+     - Emerge grows the glass layer, never the content: while it runs the surface's tint, blur and line are drawn by a
+       layer behind its content (::after, motion.css) that grows by transform from the cause's side; the content fades
+       in behind it, rising 4px; at rest the surface draws its own glass again, the same pixels;
      - nothing is cloned; glass is glass from the first frame;
      - each element runs one transition at a time: a new one starts from where the old one was showing;
      - under reduced motion everything that moves takes 0ms and only fades remain.
    Each returns a Promise (true when it finished, false when a newer transition replaced it).
-   drop(), slide(), containerTransform() and unfold() are old names kept so existing apps keep working. */
+   follow(), pop(), rise() and tip() (decision 0046) are old names for Emerge, kept until 1.4.0 so existing apps keep
+   working; drop(), slide(), containerTransform() and unfold() are gone (migrations/1.3.0.json). */
 (function () {
   var S4 = window.S4, M = S4.motion;
 
   /* Motion energy: data-energy="calm | lively" on <html> or the nearest container (S4.theme({ energy })). The same
-     patterns; only the amounts change. travel scales how far a surface moves; spring swaps a pattern's spring for its
-     calm (no overshoot, a little quicker) or lively (a little more overshoot) twin. Lively touches only Pop and Rise
-     here (Ink, Morph and Bend are in motion.css). Reduced motion still wins: travel is 0 and spatial springs take 0ms. */
+     patterns; only the amounts change. Springs come from the pattern tokens (motion.css remaps Ink, Emerge, Morph and Bend
+     per energy, so Emerge and Switch follow them); travel scales how far a surface moves. Reduced motion still wins:
+     travel is 0 and spatial springs take 0ms. */
   var ENERGY = {
-    calm: { travel: 0.6, spring: { spatial: 'pop-calm', rise: 'rise-calm', tip: 'tip' } },
-    lively: { travel: 1.25, spring: { spatial: 'spatial-lively', rise: 'rise-lively' } }
+    calm: { travel: 0.6 },
+    lively: { travel: 1.25 }
   };
   function energy(el) {
     var host = el && el.closest ? el.closest('[data-energy]') : null;
     return ENERGY[(host || document.documentElement).getAttribute('data-energy')] || null;
   }
-  /* how far a pattern moves: px at standard energy, scaled by the element's energy (calm also on Follow, Switch, Reveal, tip) */
-  function travel(el, px, pattern) {
+  /* how far a pattern moves: px at standard energy, scaled by the element's energy */
+  function travel(el, px) {
     if (M.reduced()) return 0;
     var e = energy(el);
-    if (!e || (e.travel > 1 && pattern !== 'pop' && pattern !== 'rise')) return px;
-    return Math.round(px * e.travel * 10) / 10;
+    return e ? Math.round(px * e.travel * 10) / 10 : px;
   }
-  function spring(el, name, pattern) {
-    var e = energy(el);
-    if (!e || (e === ENERGY.lively && pattern !== 'pop' && pattern !== 'rise')) return name;
-    return e.spring[name] || name;
+  /* a pattern token ("<duration> <easing>") as WAAPI timing, read where the element is (so its energy applies) */
+  function timing(el, name, opts) {
+    var v = S4.util.css('--s4-motion-' + name, el), i = v.indexOf(' ');
+    var o = { duration: parseFloat(v) || 0, easing: v.slice(i + 1) || 'ease', fill: 'both' };   /* spatial springs are 0ms under reduced motion (tokens.css) */
+    for (var k in opts) o[k] = opts[k];
+    return o;
   }
 
   /* end what an element is running and report what it shows right now, so the next transition starts from there */
@@ -862,54 +892,86 @@
       return true;
     }, function () { return false; });
   }
-  /* move + fade on two springs: movement on a spatial spring, opacity on an effects spring (never overshoots) */
-  function moveFade(el, open, offTransform, springs, from) {
-    var now = begin(el);
-    var shown = { opacity: '1', transform: 'none' }, hidden = { opacity: '0', transform: offTransform };
-    var start = from || now || (open ? hidden : shown), end = open ? shown : hidden;
-    var t = track(el, M.animate(el, [{ transform: start.transform }, { transform: end.transform }], springs[0]));
-    var o = track(el, M.animate(el, [{ opacity: start.opacity }, { opacity: end.opacity }], springs[1]));
-    return settle(el, [t, o], !open);
+  /* ---------- emerge (decision 0091): glass comes out of what caused it ----------
+     The glass layer grows by transform from the edge that touches its cause: the far edge leads on the Emerge spring (the
+     ink spring, with ink's small overshoot), the near edge holds. How far it grows scales with the surface (14% of its
+     size, 4 to 44px), so a tooltip and a panel land in the same time. Its content never scales: it fades in just behind,
+     rising 4px once the glass is most of the way there (80ms; a menu's items one after another). Leaving: the content goes first, then the layer shrinks back toward
+     the cause on the calm spring and fades. A surface that paints nothing (a chat message) only brings its content in. */
+  var KEEP = ['background-color', 'box-shadow', 'backdrop-filter', '-webkit-backdrop-filter', 'overflow', 'position'], ON = 'data-s4-emerge';
+  /* which edge of el faces its cause, and the point the layer grows from (el's own px) */
+  function cause(el, from) {
+    var r = el.getBoundingClientRect(), w = r.width, h = r.height, cs = getComputedStyle(el), s = 'bottom', x = w / 2, y = h / 2, k, out, near;
+    if (from && from.getBoundingClientRect) {
+      var a = from.getBoundingClientRect(), ax = a.left + a.width / 2, ay = a.top + a.height / 2;
+      /* the side the cause's middle lies furthest outside of; under the surface (a FAB under the card it opened): the nearest edge */
+      out = { top: r.top - ay, bottom: ay - r.bottom, left: r.left - ax, right: ax - r.right };
+      for (k in out) if (out[k] > out[s]) s = k;
+      if (out[s] <= 0) { near = { top: ay - r.top, bottom: r.bottom - ay, left: ax - r.left, right: r.right - ax }; s = 'bottom'; for (k in near) if (near[k] < near[s]) s = k; }
+      x = ax - r.left; y = ay - r.top;
+    } else if (from === 'top') s = from;
+    else if (from === 'start' || from === 'end') s = (from === 'start') === (cs.direction === 'rtl') ? 'right' : 'left';
+    var c = Math.min(parseFloat(cs.borderTopLeftRadius) || 0, w / 2, h / 2), v = s === 'top' || s === 'bottom';
+    x = v ? Math.max(c, Math.min(w - c, x)) : s === 'left' ? 0 : w; y = v ? (s === 'top' ? 0 : h) : Math.max(c, Math.min(h - c, y));
+    var d = v ? h : w, m = d ? Math.max(0, 1 - travel(el, Math.max(4, Math.min(44, d * 0.14))) / d) : 1, n = (1 + m) / 2;
+    return { side: s, origin: x + 'px ' + y + 'px', small: 'scale(' + (v ? n + ', ' + m : m + ', ' + n) + ')' };
   }
-
-  /* ---------- pop: dialogs and the phone sheet card ---------- */
-  function pop(el, opts) {
-    var open = !opts || opts.open !== false, d = travel(el, 16, 'pop');
-    /* axis 'x': a floating panel at the side arrives from its side (decision 0043); sign follows the writing direction */
-    var x = opts && opts.axis === 'x', sign = x && getComputedStyle(el).direction === 'rtl' ? -1 : 1;
-    /* from (closing only): a finger dragged the surface this far down and let go (decision 0064); it leaves from there */
-    var pulled = !open && opts && typeof opts.from === 'number' && !x ? opts.from : 0;
-    return moveFade(el, open, (x ? 'translateX(' : 'translateY(') + (pulled + sign * (open ? d : d / 2)) + 'px)', open ? [spring(el, 'spatial', 'pop'), 'effects'] : ['fast-effects', 'fast-effects'],
-      pulled ? { opacity: '1', transform: 'translateY(' + pulled + 'px)' } : null);
+  /* the surface hands its glass (tint, blur, line, read from itself) to the layer behind its content, or takes it back */
+  function hand(el, on) {
+    var st = el.style, cs;
+    if (el.hasAttribute(ON)) { if (on) return true; el.removeAttribute(ON); KEEP.forEach(function (p) { st.setProperty(p, el._s4keep[p]); }); return; }
+    if (!on) return;
+    cs = getComputedStyle(el);
+    var bf = cs.backdropFilter || cs.webkitBackdropFilter || 'none';
+    if (/^(transparent|rgba\(0, 0, 0, 0\))$/.test(cs.backgroundColor) && bf === 'none') return false;
+    el._s4keep = {}; KEEP.forEach(function (p) { el._s4keep[p] = st.getPropertyValue(p); });
+    st.setProperty('--_emerge-bg', cs.backgroundColor); st.setProperty('--_emerge-line', cs.boxShadow); st.setProperty('--_emerge-filter', bf);
+    /* the overshoot runs past the box: a box that clips (a menu that can scroll) lets it show while nothing in it overflows */
+    if (el.scrollHeight <= el.clientHeight + 1 && el.scrollWidth <= el.clientWidth + 1) st.overflow = 'visible';
+    if (cs.position === 'static') st.position = 'relative';
+    KEEP.slice(0, 4).forEach(function (p, i) { st.setProperty(p, i ? 'none' : 'transparent'); });
+    el.setAttribute(ON, '');
+    return true;
   }
-
-  /* ---------- drop: menus (0042: not out of the button; the glass fades in place, the items follow) ---------- */
-  function drop(el, opts) {
+  function emerge(el, opts) {
     opts = opts || {};
-    var open = opts.open !== false, now = begin(el);
-    var items = Array.prototype.slice.call(el.querySelectorAll(':scope > .s4-menu-item, :scope > .s4-menu-label, :scope > .s4-menu-divider, :scope > hr'));
-    items.forEach(function (it) { it.getAnimations().forEach(function (a) { a.cancel(); }); });
-    var o = track(el, M.animate(el, [{ opacity: now ? now.opacity : (open ? 0 : 1) }, { opacity: open ? 1 : 0 }], open ? 'slow-effects' : 'fast-effects'));
-    var anims = [o];
-    if (open && !now) {
-      var d = travel(el, 4, 'follow');
-      items.forEach(function (it, i) {
-        anims.push(track(el, M.animate(it, [{ opacity: 0, transform: 'translateY(' + d + 'px)' }, { opacity: 1, transform: 'none' }], 'settle', { fill: 'backwards', delay: 30 + i * 25 })));
-      });
+    var open = opts.open !== false, list = el._s4parts || [], anims = [];
+    var running = (el._s4anims || []).some(function (a) { return a.playState === 'running'; });
+    var ls = running && el.hasAttribute(ON) && getComputedStyle(el, '::after'), seen = list.map(function (p) { return running ? getComputedStyle(p).opacity : null; });
+    begin(el);
+    list.forEach(function (p) { p.getAnimations().forEach(function (a) { a.cancel(); }); });
+    if (!ls) hand(el, false);
+    /* a finger dragged the surface down and let go (decision 0064): it leaves from there, down and fading, as it was going */
+    if (!open && opts.pulled) {
+      hand(el, false);
+      var y = 'translateY(' + opts.pulled + 'px)';
+      return settle(el, [track(el, M.animate(el, [{ transform: y, opacity: 1 }, { transform: 'translateY(' + (opts.pulled + travel(el, 8)) + 'px)', opacity: 0 }], 'fast-effects'))], true);
     }
-    return settle(el, anims, !open);
+    /* what fades in behind the glass: a menu's items in turn, else the surface's children (loose text wrapped once) */
+    list = el.querySelectorAll(':scope > :is(.s4-menu-item, .s4-menu-label, .s4-menu-divider, hr)');
+    var step = list.length ? 25 : 0;
+    if (!step) {
+      el.childNodes.forEach(function (n) { if (n.nodeType === 3 && n.nodeValue.trim()) { var w = document.createElement('span'); el.insertBefore(w, n); w.appendChild(n); } });
+      list = el.children;
+    }
+    list = el._s4parts = Array.prototype.slice.call(list);
+    var glass = hand(el, true), c = el._s4cause = open || !el._s4cause ? cause(el, opts.from) : el._s4cause, wait = open || ls ? 0 : 1;
+    var lay = function (frames, name, delay) { anims.push(track(el, el.animate(frames, timing(el, name, { pseudoElement: '::after', delay: delay * wait })))); };
+    if (glass) {
+      el.style.setProperty('--_emerge-origin', c.origin);
+      if (!M.reduced()) lay([{ transform: ls ? ls.transform : open ? c.small : 'none' }, { transform: open ? 'none' : c.small }], open ? 'emerge' : 'emerge-calm', 40);
+      lay([{ opacity: ls ? ls.opacity : +!open }, { opacity: +open }], 'state', 120);
+    }
+    list.forEach(function (p, i) {
+      var o = seen[i] != null ? seen[i] : +!open;
+      anims.push(track(el, p.animate([{ opacity: o, transform: open && seen[i] == null ? 'translateY(' + travel(el, 4) + 'px)' : 'none' }, { opacity: +open, transform: 'none' }],
+        timing(el, open ? 'emerge-content' : 'state', { delay: open ? (glass && !ls ? 80 : 0) + Math.min(i, 8) * step : 0 }))));
+    });
+    return settle(el, anims, !open).then(function (done) { if (done && open) hand(el, false); return done; });
   }
-
-  /* ---------- rise: snackbars (0042) ---------- */
-  function rise(el, opts) {
-    var open = !opts || opts.open !== false, d = travel(el, open ? 14 : 10, 'rise');
-    return moveFade(el, open, 'translateY(' + d + 'px)', open ? [spring(el, 'rise', 'rise'), 'effects'] : ['fast-effects', 'fast-effects']);
-  }
-
-  /* ---------- tip: tooltips (0042) ---------- */
-  function tip(el, opts) {
-    var open = !opts || opts.open !== false, d = travel(el, 4, 'tip');
-    return moveFade(el, open, 'translateY(' + (opts && opts.from === 'bottom' ? -d : d) + 'px)', open ? [spring(el, 'tip', 'tip'), 'fast-effects'] : ['fast-effects', 'fast-effects']);
+  /* old names (decisions 0042, 0046; until 1.4.0): every glass entrance is Emerge, with the meaning each `from` had */
+  function alias(edge) {
+    return function (el, o) { o = o || {}; return emerge(el, { open: o.open, pulled: typeof o.from === 'number' && o.from, from: edge(o) }); };
   }
 
   /* ---------- fade ---------- */
@@ -947,7 +1009,7 @@
       var start = open ? (running ? { height: from + 'px', paddingTop: vs.paddingTop, paddingBottom: vs.paddingBottom } : shut) : { height: from + 'px', paddingTop: vs.paddingTop, paddingBottom: vs.paddingBottom };
       anims.push(track(el, M.animate(el, [start, open ? full : shut], 'reveal')));
       if (open && !running) kids.forEach(function (c) {
-        anims.push(track(el, M.animate(c, [{ opacity: 0, transform: 'translateY(' + -travel(el, 4, 'reveal') + 'px)' }, { opacity: 1, transform: 'none' }], 'settle', { fill: 'backwards', delay: 40 })));
+        anims.push(track(el, M.animate(c, [{ opacity: 0, transform: 'translateY(' + -travel(el, 4) + 'px)' }, { opacity: 1, transform: 'none' }], 'settle', { fill: 'backwards', delay: 40 })));
       });
     }
     return settle(el, anims, !open).then(function (done) { if (done && open) el.style.overflow = ''; return done; });
@@ -964,9 +1026,9 @@
   /* ---------- enter: one view arriving on its own (the second half of a switch) ---------- */
   function enter(el, dir, opts) {
     var now = begin(el);
-    var dist = !dir ? 0 : travel(el, (opts && opts.distance) || parseFloat(S4.util.css('--s4-motion-pattern-shared-axis-distance')) || 30, 'switch');
+    var dist = !dir ? 0 : travel(el, (opts && opts.distance) || parseFloat(S4.util.css('--s4-motion-pattern-shared-axis-distance')) || 30);
     var d = dist * (dir < 0 ? -1 : 1) * (getComputedStyle(el).direction === 'rtl' ? -1 : 1);
-    var t = track(el, M.animate(el, [{ transform: now ? now.transform : 'translateX(' + d + 'px)' }, { transform: 'none' }], spring(el, 'spatial', 'switch')));
+    var t = track(el, el.animate([{ transform: now ? now.transform : 'translateX(' + d + 'px)' }, { transform: 'none' }], timing(el, 'ink')));   /* Switch rides the ink spring (0091) */
     var o = track(el, M.animate(el, [{ opacity: now ? now.opacity : 0 }, { opacity: 1 }], 'effects'));
     return settle(el, [t, o], false);
   }
@@ -998,7 +1060,7 @@
     along = (along || []).filter(Boolean);
     (state.anims || []).forEach(function (a) { a.cancel(); });
     state.anims = [];
-    var dist = travel(to || from, parseFloat(S4.util.css('--s4-motion-pattern-shared-axis-distance')) || 0, 'switch');
+    var dist = travel(to || from, parseFloat(S4.util.css('--s4-motion-pattern-shared-axis-distance')) || 0);
     var d = dist * (dir < 0 ? -1 : 1) * (to && getComputedStyle(to).direction === 'rtl' ? -1 : 1);
     return new Promise(function (resolve) {
       var enter = function () {
@@ -1007,7 +1069,7 @@
         along.forEach(function (e) { fade(e, true); });
         if (!to) return resolve();
         to.hidden = false;
-        var moves = movers(to).map(function (m) { return M.animate(m, [{ transform: 'translateX(' + d + 'px)' }, { transform: 'none' }], spring(to, 'spatial', 'switch')); });
+        var moves = movers(to).map(function (m) { return m.animate([{ transform: 'translateX(' + d + 'px)' }, { transform: 'none' }], timing(to, 'ink')); });
         var show = M.animate(to, [{ opacity: 0 }, { opacity: 1 }], 'effects');
         state.anims = moves.concat(show);
         Promise.all(state.anims.map(function (a) { return a.finished; })).then(function () { state.anims.forEach(function (a) { a.cancel(); }); resolve(); }, resolve);
@@ -1024,6 +1086,8 @@
   /* after a surface is hidden: drop any held end state so the next open starts clean */
   function restore(surface, source) {
     begin(surface);
+    (surface._s4parts || []).forEach(function (p) { p.getAnimations().forEach(function (a) { a.cancel(); }); });
+    hand(surface, false);
     surface.style.visibility = ''; surface.style.overflow = '';
     if (source) source.style.visibility = '';
   }
@@ -1041,13 +1105,12 @@
 
   S4.transition = {
     duration: duration, shift: shift, energy: function (el) { var e = energy(el); return e === ENERGY.calm ? 'calm' : e === ENERGY.lively ? 'lively' : 'standard'; },
-    reveal: reveal, follow: drop, pop: pop, scrim: scrim, rise: rise, tip: tip, sharedAxis: sharedAxis, enter: enter, move: move, fade: fade,
-    restore: restore,
-    /* old names, same behavior as the patterns that replaced them (sheets no longer slide from an edge, decision 0043) */
-    drop: drop,
-    slide: function (el, opts) { return pop(el, opts); },
-    containerTransform: function (surface, source, opts) { return pop(surface, opts); },
-    unfold: drop
+    reveal: reveal, emerge: emerge, scrim: scrim, sharedAxis: sharedAxis, enter: enter, move: move, fade: fade, restore: restore,
+    /* old names for Emerge (decision 0091; migrations/1.3.0.json): the same arguments as before */
+    follow: alias(function (o) { return o.from === 'bottom' ? 'bottom' : 'top'; }),
+    pop: alias(function (o) { return o.axis === 'x' ? 'end' : 'bottom'; }),
+    rise: alias(function () { return 'bottom'; }),
+    tip: alias(function (o) { return o.from === 'bottom' ? 'top' : 'bottom'; })
   };
 })();
 
@@ -6658,7 +6721,7 @@ S4.register('site', function (scope) {
       if (isOpen()) return;
       el.setAttribute('data-open', '');
       button.setAttribute('aria-expanded', 'true');
-      S4.transition.pop(el, { open: true });
+      S4.transition.emerge(el, { from: button });
       var first = el.querySelector('[aria-current]:not([aria-current="false"]), a[href], button:not([disabled])');
       if (first && !S4.util.typable(first)) first.focus({ preventScroll: true });
       document.addEventListener('pointerdown', outside, true);
@@ -6670,7 +6733,7 @@ S4.register('site', function (scope) {
       document.removeEventListener('pointerdown', outside, true);
       document.removeEventListener('keydown', key);
       if (returnFocus) button.focus({ preventScroll: true });
-      S4.transition.pop(el, { open: false }).then(function (done) {
+      S4.transition.emerge(el, { open: false }).then(function (done) {
         if (done && button.getAttribute('aria-expanded') === 'false') el.removeAttribute('data-open');
       });
     }
@@ -7049,7 +7112,7 @@ S4.register('text-field', function (scope) {
       }
       input.setAttribute('aria-expanded', 'true');
       if (openLists.indexOf(api) < 0) openLists.push(api);
-      S4.transition.follow(pop, { from: pop.dataset.side === 'above' ? 'bottom' : 'top' });
+      S4.transition.emerge(pop, { from: field });
       S4.util.emit(field, 's4-open', {});
     }
     function close() {
@@ -7059,7 +7122,7 @@ S4.register('text-field', function (scope) {
       openLists = openLists.filter(function (x) { return x !== api; });
       if (!pop.matches(':popover-open') || closing) return;
       closing = true;
-      S4.transition.follow(pop, { open: false }).then(function () {
+      S4.transition.emerge(pop, { open: false }).then(function () {
         if (!closing) return;
         closing = false;
         try { pop.hidePopover(); } catch (e) {}
@@ -8419,7 +8482,7 @@ S4.register('text-field', function (scope) {
 /* ---- date-picker/date-picker.js ---- */
 /* Date picker: upgrades every .s4-text-field > input[type="date"]. The native input stays in the DOM (form value, min, max,
    required, the no-JS fallback) but is hidden like text-field.js hides a select; a .s4-text-field-select button shows the
-   formatted date and opens a glass calendar (popover="manual", placed with S4.position, opened with S4.transition.drop).
+   formatted date and opens a glass calendar (popover="manual", placed with S4.position, opened with S4.transition.emerge out of its field).
    - data-range-end="id" on the input: one picker fills this input (start) and the input with that id (end).
    - data-disabled-dates="2026-11-26,2026-12-25": days that can't be picked. min / max come from the native attributes.
    - data-placeholder="Select Date", data-week-start="0-6" (0 = Sunday; default: the locale's first day).
@@ -8804,7 +8867,7 @@ S4.register('text-field', function (scope) {
       p.from = place();
       if (open.indexOf(p) < 0) open.push(p);
       btn.setAttribute('aria-expanded', 'true');
-      S4.transition.follow(popup, { from: p.from });
+      S4.transition.emerge(popup, { from: btn });
       var cell = cellFor(focus); (cell || title).focus({ preventScroll: true });
       S4.util.emit(popup, 's4-open', {});
     }
@@ -8813,7 +8876,7 @@ S4.register('text-field', function (scope) {
       if (!isOpen(p) || p.closing) return;
       p.closing = true;
       var i = open.indexOf(p); if (i >= 0) open.splice(i, 1);
-      S4.transition.follow(popup, { open: false, from: p.from }).then(function () {
+      S4.transition.emerge(popup, { open: false }).then(function () {
         if (!p.closing) return;   /* reopened meanwhile */
         p.closing = false;
         try { popup.hidePopover(); } catch (e) {} popup.removeAttribute('data-open');
@@ -9228,7 +9291,7 @@ S4.register('theme-controls', function (scope) {
         try { panel.showPopover(); } catch (e) { return; }
         place();
         sw.setAttribute('aria-expanded', 'true');
-        S4.transition.follow(panel, { from: panel.dataset.side === 'above' ? 'bottom' : 'top' });
+        S4.transition.emerge(panel, { from: sw });
         var first = group.querySelector('.s4-swatch[tabindex="0"]'); if (first) first.focus({ preventScroll: true });
         openPanel = close;
       }
@@ -9237,7 +9300,7 @@ S4.register('theme-controls', function (scope) {
         if (!panel.matches(':popover-open') || closing) return;
         closing = true; sw.setAttribute('aria-expanded', 'false');
         if (openPanel === close) openPanel = null;
-        S4.transition.follow(panel, { open: false }).then(function () { closing = false; try { panel.hidePopover(); } catch (e) {} S4.transition.restore && S4.transition.restore(panel); });
+        S4.transition.emerge(panel, { open: false }).then(function () { closing = false; try { panel.hidePopover(); } catch (e) {} S4.transition.restore && S4.transition.restore(panel); });
         if (back !== false) sw.focus({ preventScroll: true });
       }
       sw.addEventListener('click', function () { if (input.disabled) return; panel.matches(':popover-open') && !closing ? close() : open(); });
@@ -9543,7 +9606,7 @@ S4.register('skeleton', function (scope) {
 })();
 
 /* ---- menu/menu.js ---- */
-/* Menus: [data-menu="id"] opens <div class="s4-menu" id popover role="menu">. Unfold motion (decision 0001), positioning
+/* Menus: [data-menu="id"] opens <div class="s4-menu" id popover role="menu">. Emerge motion out of its button (decision 0091), positioning
    against the anchor (flips above when there's no room), keyboard (arrows, Home/End, Escape, typeahead), radio/checkbox
    items, and light dismiss from the popover API. Choosing an item fires s4-select { value, item } on the menu and closes it.
    Submenus (issue 60): an item with data-submenu="id" opens that menu beside it (on click, Enter, Space, the arrow
@@ -9554,30 +9617,7 @@ S4.register('skeleton', function (scope) {
   var S4 = window.S4;
   function items(menu) { return Array.prototype.filter.call(menu.querySelectorAll('.s4-menu-item'), function (i) { return !i.disabled && i.getAttribute('aria-disabled') !== 'true'; }); }
 
-  /* place popup next to anchor: below (or above if it doesn't fit), start- or end-aligned, kept inside the viewport */
-  S4.position = function (popup, anchor, opts) {
-    opts = opts || {};
-    var gap = opts.gap != null ? opts.gap : 4, m = 8, a = anchor.getBoundingClientRect(), p = popup.getBoundingClientRect();
-    var vw = document.documentElement.clientWidth, vh = document.documentElement.clientHeight;
-    if (opts.side) {   /* beside the anchor (a submenu): at its inline end, flipped to the other side when there is no room */
-      var rtl = getComputedStyle(anchor).direction === 'rtl', pad = opts.inset || 0;
-      var after = rtl ? a.left - gap - p.width >= m : a.right + gap + p.width <= vw - m;
-      var x = (rtl ? !after : after) ? a.right + gap : a.left - gap - p.width;
-      var y = Math.max(m, Math.min(a.top - pad, vh - m - p.height));
-      popup.style.left = Math.max(m, Math.min(x, vw - m - p.width)) + 'px'; popup.style.top = y + 'px';
-      return 'top';
-    }
-    var below = a.bottom + gap + p.height <= vh - m || a.top - gap - p.height < m;
-    var top = below ? a.bottom + gap : a.top - gap - p.height;
-    /* start and end are inline: in right-to-left the start edge is the right one */
-    var rtl = getComputedStyle(anchor && anchor.nodeType === 1 ? anchor : document.documentElement).direction === 'rtl';   /* the anchor may be a plain rectangle (date picker) */
-    var end = opts.align === 'end' || (opts.align !== 'start' && (rtl ? a.right - p.width < m : a.left + p.width > vw - m));
-    var left = end !== rtl ? a.right - p.width : a.left;
-    left = Math.max(m, Math.min(left, vw - m - p.width));
-    top = Math.max(m, Math.min(top, vh - m - p.height));
-    popup.style.left = left + 'px'; popup.style.top = top + 'px';
-    return below ? 'top' : 'bottom';
-  };
+  /* S4.position (placing a popup next to its anchor) lives in core.js: menus, tooltips, pickers and questions use it */
 
   function isOpen(menu) { return menu.matches(':popover-open') || menu.hasAttribute('data-open'); }
   /* a submenu's chain: the menus it was opened from */
@@ -9595,7 +9635,7 @@ S4.register('skeleton', function (scope) {
     var keep = ancestors(menu);
     Array.prototype.forEach.call(document.querySelectorAll('.s4-menu'), function (o) { if (o !== menu && isOpen(o) && keep.indexOf(o) < 0) close(o, false); });
     if (anchor) anchor.setAttribute('aria-expanded', 'true');
-    S4.transition.follow(menu, { from: from });
+    S4.transition.emerge(menu, { from: anchor && anchor.getBoundingClientRect ? anchor : from });   /* out of its button (0091) */
     var first = menu.querySelector('.s4-menu-item[aria-checked="true"]') || items(menu)[0];
     if (first) first.focus({ preventScroll: true });
     S4.util.emit(menu, 's4-open', {});
@@ -9606,7 +9646,7 @@ S4.register('skeleton', function (scope) {
     if (!isOpen(menu) || menu._s4closing) return;
     openChildren(menu).forEach(function (c) { close(c, false); });
     menu._s4closing = true;
-    S4.transition.follow(menu, { open: false, from: menu._s4from }).then(function () {
+    S4.transition.emerge(menu, { open: false }).then(function () {
       if (!menu._s4closing) return;   /* reopened meanwhile */
       menu._s4closing = false;
       try { menu.hidePopover(); } catch (e) {} menu.removeAttribute('data-open');
@@ -9704,10 +9744,16 @@ S4.register('skeleton', function (scope) {
 
 /* ---- dialog/dialog.js ---- */
 /* Dialogs and sheets share the opening machinery here.
-   - [data-dialog="id"] opens <dialog class="s4-dialog" id> modally with a container transform from the opener
-     (decision 0001: the opener becomes the dialog). [data-close="value"] or Escape closes it, collapsing back into the opener.
-   - S4.dialog.open(id | el, { from: element }) / S4.dialog.close(id | el, value). The dialog fires s4-open and s4-close
-     { value } (value is "" for Escape or a click on the scrim).
+   - [data-dialog="id"] opens <dialog class="s4-dialog" id> modally; it emerges out of its opener and goes back into it
+     (decision 0091). [data-close="value"] or Escape closes it.
+   - S4.dialog.open(id | el, { from: element, anchor: element }) / S4.dialog.close(id | el, value). The dialog fires s4-open
+     and s4-close { value } (value is "" for Escape or a click outside).
+   - Questions hang from what asked them (decision 0090): a question (.s4-dialog) a button asked is anchored to that button
+     like a menu (below it, flipping to stay on screen, aligned to it; no arrow): the data-dialog button, the anchor or from
+     given to open(), or the button whose click is opening it (a menu item's question hangs from the menu's button). From
+     600 wide there is no scrim; it still holds focus, and Escape, Back or a click outside is Cancel, focus back on the
+     button. Under 600, and on every width for a question nothing on screen asked, it is the bottom card (0064), centred
+     along the bottom, inset, with the scrim. Never centred in the window.
    - Focus: the dialog itself, never a text field (decisions 0043 and 0049: there is no opt-in for fields any more);
      [data-autofocus] on a button picks that button.
      Focus returns to the opener, else to what had it, else to the main landmark (S4.util.land, decision 0069), never <body>.
@@ -9736,28 +9782,52 @@ S4.register('skeleton', function (scope) {
     return d;
   }
   function narrow() { return window.matchMedia && window.matchMedia('(max-width: 599.98px)').matches; }
+  function question(d) { return d.matches('.s4-dialog:not(.s4-palette, [data-fullscreen])'); }
+  function shown(x) { return x && x.isConnected && x.getClientRects && x.getClientRects().length && !x.closest('[hidden]'); }
+  /* decision 0090: anchored to its button from 600 wide (like a menu, S4.position), else the bottom card */
+  function place(d) {
+    var on = question(d) && shown(d._s4anchor) && !narrow() && S4.position;
+    d.toggleAttribute('data-s4-anchored', !!on);
+    d.style.left = d.style.top = '';
+    if (on) S4.position(d, d._s4anchor, { gap: 8 });
+    return on;
+  }
+  /* what it comes out of (0091): its button when anchored; the bottom edge for the bottom card; a panel out of its button,
+     on a phone up from the bottom unless its button is under it (the FAB); the palette from the top */
+  function cause(d) {
+    var a = d._s4anchor || d._s4from, r = d.getBoundingClientRect(), b = shown(a) && a.getBoundingClientRect();
+    return d.hasAttribute('data-s4-anchored') || (b && !question(d) && !(narrow() && b.top + b.height / 2 < r.top)) ? a
+      : d.matches('.s4-palette') ? 'top' : d.matches('.s4-side-sheet') && !narrow() ? 'end' : 'bottom';
+  }
+  window.addEventListener('resize', function () { document.querySelectorAll('dialog.s4-dialog[open]').forEach(function (d) { if (!d._s4closing) place(d); }); });
   function modeless(d) { return d.hasAttribute('data-modeless') && !d.classList.contains('s4-dialog') && !narrow(); }
   function open(id, opts) {
     var d = el(id); if (!d || d.open) return;
     opts = opts || {};
-    var from = opts.from || null;
+    /* the button that asked: given, or the one whose click is opening it (decision 0090: a question never floats free of
+       it); a menu item's question hangs from the menu's own button (the item is going away) */
+    var ev = window.event, a = opts.anchor || opts.from || (ev && ev.isTrusted && ev.type === 'click' && ev.target.closest && ev.target.closest('button, a[href], [role="button"], [role="menuitem"]'));
+    for (var i = 0, m; a && i < 4 && (m = a.closest('.s4-menu')) && m._s4anchor; i++) a = m._s4anchor;
+    var from = opts.from || a || null;
+    d._s4anchor = a || null;
     d._s4from = from; d.style.visibility = '';
     d._s4prev = document.activeElement && document.activeElement !== document.body ? document.activeElement : null;   /* what had focus, for the way back */
     d._s4modeless = modeless(d);
     /* the attribute, not show(): show() would put the cursor in the panel's first field (decision 0049) */
     if (d._s4modeless) { d.setAttribute('open', ''); d.setAttribute('aria-modal', 'false'); } else { d.removeAttribute('aria-modal'); d.showModal(); }
     mark(d);
-    initialFocus(d).focus({ preventScroll: true });
     S4.transition.restore(d);
-    if (!d._s4modeless) S4.transition.scrim(d, true);
+    var hung = place(d);
+    initialFocus(d).focus({ preventScroll: true });
+    d._s4scrim = !d._s4modeless && !hung;
+    if (d._s4scrim) S4.transition.scrim(d, true);
     var p = motion(d, true);
     S4.util.emit(d, 's4-open', { from: from });
     return p;
   }
-  /* decision 0043: sheets are floating panels; like dialogs they pop in (rise or step in from their side, and fade) */
+  /* decision 0091: dialogs and panels emerge out of what opened them and go back into it */
   function motion(d, open, pulled) {
-    if (d.classList.contains('s4-side-sheet') && !narrow()) return S4.transition.pop(d, { open: open, axis: 'x' });
-    return S4.transition.pop(d, { open: open, from: pulled });   /* pulled: how far a finger dragged it down (swipe) */
+    return S4.transition.emerge(d, { open: open, from: open ? cause(d) : null, pulled: pulled });   /* pulled: how far a finger dragged it down (swipe) */
   }
 
   /* swipe down to put it away (phones, decision 0064). Starts only where nothing else wants the finger: not on a field,
@@ -9811,7 +9881,7 @@ S4.register('skeleton', function (scope) {
     d._s4closing = true;
     var from = d._s4from;
     var drag = parseFloat(d.style.getPropertyValue('--s4-sheet-drag')) || 0;
-    if (!d._s4modeless) S4.transition.scrim(d, false, drag ? { from: 1 - drag } : undefined);   /* from where the finger left it */
+    if (d._s4scrim) S4.transition.scrim(d, false, drag ? { from: 1 - drag } : undefined);   /* from where the finger left it */
     var p = motion(d, false, opts && opts.pulled);
     return p.then(function () {
       d.close(value || '');
@@ -9819,6 +9889,7 @@ S4.register('skeleton', function (scope) {
       d.getAnimations({ subtree: true }).forEach(function (a) { a.cancel(); });
       d.style.transform = '';
       d.style.removeProperty('--s4-sheet-drag');
+      d.removeAttribute('data-s4-anchored'); d.style.left = d.style.top = '';
       d._s4closing = false;
       /* focus goes back to the opener; with none (opened by a shortcut with nothing focused) to what had focus; with neither
          to the main landmark, never <body> (decisions 0065 and 0069) */
@@ -10093,7 +10164,7 @@ S4.register('sheet', function () {});
       el.appendChild(c); S4.init(c);
     }
     ensureHost().appendChild(el);
-    S4.transition.rise(el, { open: true });
+    S4.transition.emerge(el, { from: 'bottom' });   /* out of the bottom edge it lives at (0091) */
     var ms = o.duration != null ? o.duration : (o.action ? 6000 : 4000), timer = null, held = false;
     function arm() { clearTimeout(timer); if (ms && !held) timer = setTimeout(function () { api.dismiss(false, true); }, ms); }
     el.addEventListener('pointerenter', function () { held = true; clearTimeout(timer); });
@@ -10107,7 +10178,7 @@ S4.register('sheet', function () {});
         if (gone) return; gone = true; clearTimeout(timer); if (current === api) current = null;
         if (letGo) waiting.length = 0;
         S4.util.release(el, back(opener));
-        if (instant) el.remove(); else S4.transition.rise(el, { open: false }).then(function () { el.remove(); });
+        if (instant) el.remove(); else S4.transition.emerge(el, { open: false }).then(function () { el.remove(); });
       }
     };
     current = api; arm();
@@ -10148,14 +10219,14 @@ S4.register('sheet', function () {});
     var top = a.top - gap - r.height < m ? a.bottom + gap : a.top - gap - r.height;
     var left = Math.max(m, Math.min(a.left + a.width / 2 - r.width / 2, document.documentElement.clientWidth - m - r.width));
     t.style.top = top + 'px'; t.style.left = left + 'px';
-    S4.transition.tip(t, { open: true, from: top > a.top ? 'bottom' : 'top' });
+    S4.transition.emerge(t, { from: el });   /* out of what it names (0091) */
   }
   function hide(now) {
     clearTimeout(showTimer); clearTimeout(hideTimer);
     hideTimer = setTimeout(function () {
       if (owner) { describe(owner, false); owner = null; }
       if (!tip || tip.hidden) return;
-      S4.transition.tip(tip, { open: false }).then(function (done) { if (done && !owner) tip.hidden = true; });
+      S4.transition.emerge(tip, { open: false }).then(function (done) { if (done && !owner) tip.hidden = true; });
     }, now ? 0 : 100);
   }
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && tip && !tip.hidden) hide(true); });
@@ -10178,7 +10249,7 @@ S4.register('sheet', function () {});
       if (!rt.hasAttribute('popover')) rt.setAttribute('popover', '');
       anchor.setAttribute('aria-expanded', 'false'); anchor.setAttribute('aria-controls', rt.id);
       var pinned = false, t = null;
-      function open() { if (rt.matches(':popover-open')) return; rt.showPopover(); S4.position(rt, anchor, { gap: 4 }); anchor.setAttribute('aria-expanded', 'true'); S4.transition.tip(rt, { open: true, from: rt.getBoundingClientRect().top > anchor.getBoundingClientRect().top ? 'bottom' : 'top' }); }
+      function open() { if (rt.matches(':popover-open')) return; rt.showPopover(); S4.position(rt, anchor, { gap: 4 }); anchor.setAttribute('aria-expanded', 'true'); S4.transition.emerge(rt, { from: anchor }); }
       function close() { if (!rt.matches(':popover-open')) return; rt.hidePopover(); anchor.setAttribute('aria-expanded', 'false'); pinned = false; }
       anchor.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') { clearTimeout(t); t = setTimeout(open, DELAY); } });
       anchor.addEventListener('pointerleave', function () { clearTimeout(t); if (!pinned) t = setTimeout(close, 300); });

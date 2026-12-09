@@ -35,7 +35,7 @@ S4.register('site', function (scope) {
       if (isOpen()) return;
       el.setAttribute('data-open', '');
       button.setAttribute('aria-expanded', 'true');
-      S4.transition.pop(el, { open: true });
+      S4.transition.emerge(el, { from: button });
       var first = el.querySelector('[aria-current]:not([aria-current="false"]), a[href], button:not([disabled])');
       if (first && !S4.util.typable(first)) first.focus({ preventScroll: true });
       document.addEventListener('pointerdown', outside, true);
@@ -47,7 +47,7 @@ S4.register('site', function (scope) {
       document.removeEventListener('pointerdown', outside, true);
       document.removeEventListener('keydown', key);
       if (returnFocus) button.focus({ preventScroll: true });
-      S4.transition.pop(el, { open: false }).then(function (done) {
+      S4.transition.emerge(el, { open: false }).then(function (done) {
         if (done && button.getAttribute('aria-expanded') === 'false') el.removeAttribute('data-open');
       });
     }

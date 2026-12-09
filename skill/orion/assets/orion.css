@@ -12664,10 +12664,13 @@
      </div>
    </dialog>
    A dialog is the last rung of the placement ladder (decision 0047): only a question the app cannot go on without.
-   Wide windows: a modest card in the middle, no wider than its question needs. Phones (under 600): the same card sits in
-   the bottom of the screen, inset by the margin and within thumb reach, its bottom corners parallel to the screen's,
-   with its answers side by side (three or more stacked, Cancel nearest the thumb). It pops (rises and fades in) over a
-   light scrim; a tap outside, a swipe down, Escape or Back puts it away (dialog.js).
+   Questions hang from what asked them (decision 0090). From 600 wide a question a button asked is a small card anchored to
+   that button like a menu (dialog.js places it: below, flipping to stay on screen; no arrow), with no scrim; it still
+   holds focus, and a click outside, Escape or Back is Cancel. Phones (under 600), and every width for a question nothing on
+   screen asked: the bottom card, centred along the bottom and inset by the margin, over a light scrim; on a phone its
+   bottom corners run parallel to the screen's and its answers sit side by side (three or more stacked, Cancel nearest the
+   thumb). Never centred in the window. It emerges out of its button or the bottom edge (decision 0091); a tap outside, a
+   swipe down, Escape or Back puts it away (dialog.js).
    Solid surface-container-high here; glass.css makes it glass. */
 @layer s4.components {
   .s4-dialog {
@@ -12695,6 +12698,11 @@
   }
   .s4-dialog[open] { display: flex; }
   .s4-dialog::backdrop { background: color-mix(in srgb, var(--md-sys-color-scrim) calc(var(--s4-scrim-opacity) * 100%), transparent); }
+  /* decision 0090: a question nothing on screen asked sits centred along the bottom, inset, on every width */
+  .s4-dialog:not(.s4-palette, [data-fullscreen]) { inset: auto 0 max(var(--_inset), env(safe-area-inset-bottom, 0px)); margin: 0 auto; }
+  /* anchored to the button that asked it (dialog.js writes left and top); the page stays in view: no scrim */
+  .s4-dialog[data-s4-anchored] { inset: auto; margin: 0; max-block-size: calc(100dvh - 2 * var(--_inset)); }
+  .s4-dialog[data-s4-anchored]::backdrop { background: none; }
   /* the icon names the kind of question; it sits with the headline, not above it like a poster */
   .s4-dialog-icon { align-self: flex-start; color: var(--md-sys-color-secondary); }
   .s4-dialog-headline {
@@ -13157,7 +13165,7 @@
 
   /* modal surfaces (decision 0064): over a scrim, the page showing through a dialog or a modal panel is only noise, so they
      are firmer glass (90%); tool panels that leave the page live (0054) keep the float tint */
-  :where(.s4-dialog:modal, .s4-bottom-sheet:modal, .s4-side-sheet:modal) { --_glass-tint: var(--s4-glass-tint-opacity-modal); }
+  :where(.s4-dialog:modal:not([data-s4-anchored]), .s4-bottom-sheet:modal, .s4-side-sheet:modal) { --_glass-tint: var(--s4-glass-tint-opacity-modal); }   /* an anchored question has no scrim (0090): the float tint, like a menu */
   /* on a phone the modal card sits over the button that opened it: firmer still, so a saturated button never shows
      through as a smudge (decision 0066) */
   @media (max-width: 599.98px) {
@@ -13232,10 +13240,11 @@
 }
 
 /* ---- motion/motion.css ---- */
-/* The motion patterns (decision 0046). Every transition in Orion names one of these; nothing else may set a duration
+/* The motion patterns (decisions 0046, 0091). Every transition in Orion names one of these; nothing else may set a duration
    or an easing (npm run check:motion rejects it). Each token is a "<duration> <easing>" pair for the transition and
    animation shorthands: `transition: transform var(--s4-motion-ink), background-color var(--s4-motion-state);`
-   The patterns that make a surface appear (reveal, follow, pop, rise, switch) live in motion.js as S4.transition.*.
+   The patterns that make a surface appear (reveal, emerge, switch) live in motion.js as S4.transition.*, which reads
+   its timings from these tokens.
    Reduced motion comes with the springs underneath: everything that moves takes 0ms, fades stay. See docs/foundations/motion.md. */
 @layer s4.motion {
   :where(:root) {
@@ -13251,6 +13260,11 @@
     --s4-motion-morph-calm: var(--s4-motion-spring-settle-duration) var(--s4-motion-spring-settle);
     /* Bend: an icon turns into its next state (chevrons, sort arrows). */
     --s4-motion-bend: var(--s4-motion-spring-bend-duration) var(--s4-motion-spring-bend);
+    /* Emerge (decision 0091): glass comes out of its cause. The glass layer grows on the ink spring (ink's own small
+       overshoot), shrinks back on the calm one, and its content fades in behind it. S4.transition.emerge reads them. */
+    --s4-motion-emerge: var(--s4-motion-spring-ink-duration) var(--s4-motion-spring-ink);
+    --s4-motion-emerge-calm: var(--s4-motion-spring-fast-spatial-calm-duration) var(--s4-motion-spring-fast-spatial-calm);
+    --s4-motion-emerge-content: var(--md-sys-motion-spring-effects-duration) var(--md-sys-motion-spring-effects);
     /* Reveal: content opens in place and pushes what is below it (S4.transition.reveal sizes the box); without the
        script, what is inside still fades in on reveal-content. */
     --s4-motion-reveal-content: var(--md-sys-motion-spring-effects-duration) var(--md-sys-motion-spring-effects);
@@ -13263,21 +13277,43 @@
 
   /* Motion energy: data-energy="calm | standard | lively" on <html> or any container (or S4.theme({ energy })).
      The same patterns, only their amounts change. Calm: no overshoot, a little quicker, shorter travel. Lively: a little
-     more overshoot on Ink, Morph and Bend here (Pop and Rise in motion.js). Reduced motion still wins: these springs
+     more overshoot on Ink, Emerge, Morph and Bend (Switch reads Ink; travel is in motion.js). Reduced motion still wins: these springs
      take 0ms under it like every other spatial spring. State, Reveal, Loop and the -calm patterns never change. */
   :where([data-energy="calm"]) {
     --s4-motion-ink: var(--s4-motion-spring-fast-spatial-calm-duration) var(--s4-motion-spring-fast-spatial-calm);
+    --s4-motion-emerge: var(--s4-motion-spring-fast-spatial-calm-duration) var(--s4-motion-spring-fast-spatial-calm);
     --s4-motion-morph: var(--s4-motion-spring-fast-spatial-calm-duration) var(--s4-motion-spring-fast-spatial-calm);
     --s4-motion-bend: var(--s4-motion-spring-bend-calm-duration) var(--s4-motion-spring-bend-calm);
   }
   :where([data-energy="lively"]) {
     --s4-motion-ink: var(--s4-motion-spring-ink-lively-duration) var(--s4-motion-spring-ink-lively);
+    --s4-motion-emerge: var(--s4-motion-spring-ink-lively-duration) var(--s4-motion-spring-ink-lively);
     --s4-motion-morph: var(--s4-motion-spring-fast-spatial-lively-duration) var(--s4-motion-spring-fast-spatial-lively);
     --s4-motion-bend: var(--s4-motion-spring-bend-lively-duration) var(--s4-motion-spring-bend-lively);
   }
   :where([data-energy="standard"]:not(:root)) {
     --s4-motion-ink: var(--s4-motion-spring-ink-duration) var(--s4-motion-spring-ink);
+    --s4-motion-emerge: var(--s4-motion-spring-ink-duration) var(--s4-motion-spring-ink);
     --s4-motion-morph: var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial);
     --s4-motion-bend: var(--s4-motion-spring-bend-duration) var(--s4-motion-spring-bend);
+  }
+
+  /* Emerge's glass layer (decision 0091). While S4.transition.emerge runs, the surface hands its glass (tint, blur, the
+     one-device-pixel line, read from the surface itself) to this layer behind its content, which grows by transform from
+     the cause's side; the content never scales. At rest the attribute is gone and the surface draws its own glass, the
+     same pixels, so every rule of glass.css (0088, solid glass, the guarantee) holds as before. */
+  [data-s4-emerge] { isolation: isolate; }
+  [data-s4-emerge]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background-color: var(--_emerge-bg);
+    box-shadow: var(--_emerge-line);
+    -webkit-backdrop-filter: var(--_emerge-filter);
+    backdrop-filter: var(--_emerge-filter);
+    transform-origin: var(--_emerge-origin, 50% 100%);
+    pointer-events: none;
   }
 }

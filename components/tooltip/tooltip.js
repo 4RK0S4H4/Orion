@@ -29,14 +29,14 @@
     var top = a.top - gap - r.height < m ? a.bottom + gap : a.top - gap - r.height;
     var left = Math.max(m, Math.min(a.left + a.width / 2 - r.width / 2, document.documentElement.clientWidth - m - r.width));
     t.style.top = top + 'px'; t.style.left = left + 'px';
-    S4.transition.tip(t, { open: true, from: top > a.top ? 'bottom' : 'top' });
+    S4.transition.emerge(t, { from: el });   /* out of what it names (0091) */
   }
   function hide(now) {
     clearTimeout(showTimer); clearTimeout(hideTimer);
     hideTimer = setTimeout(function () {
       if (owner) { describe(owner, false); owner = null; }
       if (!tip || tip.hidden) return;
-      S4.transition.tip(tip, { open: false }).then(function (done) { if (done && !owner) tip.hidden = true; });
+      S4.transition.emerge(tip, { open: false }).then(function (done) { if (done && !owner) tip.hidden = true; });
     }, now ? 0 : 100);
   }
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && tip && !tip.hidden) hide(true); });
@@ -59,7 +59,7 @@
       if (!rt.hasAttribute('popover')) rt.setAttribute('popover', '');
       anchor.setAttribute('aria-expanded', 'false'); anchor.setAttribute('aria-controls', rt.id);
       var pinned = false, t = null;
-      function open() { if (rt.matches(':popover-open')) return; rt.showPopover(); S4.position(rt, anchor, { gap: 4 }); anchor.setAttribute('aria-expanded', 'true'); S4.transition.tip(rt, { open: true, from: rt.getBoundingClientRect().top > anchor.getBoundingClientRect().top ? 'bottom' : 'top' }); }
+      function open() { if (rt.matches(':popover-open')) return; rt.showPopover(); S4.position(rt, anchor, { gap: 4 }); anchor.setAttribute('aria-expanded', 'true'); S4.transition.emerge(rt, { from: anchor }); }
       function close() { if (!rt.matches(':popover-open')) return; rt.hidePopover(); anchor.setAttribute('aria-expanded', 'false'); pinned = false; }
       anchor.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') { clearTimeout(t); t = setTimeout(open, DELAY); } });
       anchor.addEventListener('pointerleave', function () { clearTimeout(t); if (!pinned) t = setTimeout(close, 300); });

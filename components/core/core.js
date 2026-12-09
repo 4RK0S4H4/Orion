@@ -111,6 +111,32 @@
     all: function (scope, sel) { var out = Array.prototype.slice.call(scope.querySelectorAll ? scope.querySelectorAll(sel) : []); if (scope.matches && scope.matches(sel)) out.unshift(scope); return out; }
   };
 
+  /* ---------- placing ---------- */
+  /* place popup next to anchor (menus, tooltips, pickers, anchored questions): below (or above if it doesn't fit), start- or end-aligned, kept inside the viewport */
+  S4.position = function (popup, anchor, opts) {
+    opts = opts || {};
+    var gap = opts.gap != null ? opts.gap : 4, m = 8, a = anchor.getBoundingClientRect(), p = popup.getBoundingClientRect();
+    var vw = document.documentElement.clientWidth, vh = document.documentElement.clientHeight;
+    if (opts.side) {   /* beside the anchor (a submenu): at its inline end, flipped to the other side when there is no room */
+      var rtl = getComputedStyle(anchor).direction === 'rtl', pad = opts.inset || 0;
+      var after = rtl ? a.left - gap - p.width >= m : a.right + gap + p.width <= vw - m;
+      var x = (rtl ? !after : after) ? a.right + gap : a.left - gap - p.width;
+      var y = Math.max(m, Math.min(a.top - pad, vh - m - p.height));
+      popup.style.left = Math.max(m, Math.min(x, vw - m - p.width)) + 'px'; popup.style.top = y + 'px';
+      return 'top';
+    }
+    var below = a.bottom + gap + p.height <= vh - m || a.top - gap - p.height < m;
+    var top = below ? a.bottom + gap : a.top - gap - p.height;
+    /* start and end are inline: in right-to-left the start edge is the right one */
+    var rtl = getComputedStyle(anchor && anchor.nodeType === 1 ? anchor : document.documentElement).direction === 'rtl';   /* the anchor may be a plain rectangle (date picker) */
+    var end = opts.align === 'end' || (opts.align !== 'start' && (rtl ? a.right - p.width < m : a.left + p.width > vw - m));
+    var left = end !== rtl ? a.right - p.width : a.left;
+    left = Math.max(m, Math.min(left, vw - m - p.width));
+    top = Math.max(m, Math.min(top, vh - m - p.height));
+    popup.style.left = left + 'px'; popup.style.top = top + 'px';
+    return below ? 'top' : 'bottom';
+  };
+
   /* ---------- motion ---------- */
   var reduce = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
   /* M3 springs live under --md-sys-motion-spring-*; Orion's own (the -calm ones and decision 0042's ink, rise, settle, tip,

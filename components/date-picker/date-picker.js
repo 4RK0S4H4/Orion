@@ -1,6 +1,6 @@
 /* Date picker: upgrades every .s4-text-field > input[type="date"]. The native input stays in the DOM (form value, min, max,
    required, the no-JS fallback) but is hidden like text-field.js hides a select; a .s4-text-field-select button shows the
-   formatted date and opens a glass calendar (popover="manual", placed with S4.position, opened with S4.transition.drop).
+   formatted date and opens a glass calendar (popover="manual", placed with S4.position, opened with S4.transition.emerge out of its field).
    - data-range-end="id" on the input: one picker fills this input (start) and the input with that id (end).
    - data-disabled-dates="2026-11-26,2026-12-25": days that can't be picked. min / max come from the native attributes.
    - data-placeholder="Select Date", data-week-start="0-6" (0 = Sunday; default: the locale's first day).
@@ -385,7 +385,7 @@
       p.from = place();
       if (open.indexOf(p) < 0) open.push(p);
       btn.setAttribute('aria-expanded', 'true');
-      S4.transition.follow(popup, { from: p.from });
+      S4.transition.emerge(popup, { from: btn });
       var cell = cellFor(focus); (cell || title).focus({ preventScroll: true });
       S4.util.emit(popup, 's4-open', {});
     }
@@ -394,7 +394,7 @@
       if (!isOpen(p) || p.closing) return;
       p.closing = true;
       var i = open.indexOf(p); if (i >= 0) open.splice(i, 1);
-      S4.transition.follow(popup, { open: false, from: p.from }).then(function () {
+      S4.transition.emerge(popup, { open: false }).then(function () {
         if (!p.closing) return;   /* reopened meanwhile */
         p.closing = false;
         try { popup.hidePopover(); } catch (e) {} popup.removeAttribute('data-open');
