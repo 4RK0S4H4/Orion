@@ -30,12 +30,19 @@ for (const mode of ['light', 'dark']) {
   const t = val('--s4-glass-tint-opacity-float', mode), c = val('--s4-glass-backdrop-contrast-float', mode), b = val('--s4-glass-backdrop-brightness-float', mode);
   const filt = (v) => Math.min(255, Math.max(0, ((v - 127.5) * c + 127.5) * b));   /* CSS contrast() then brightness() on sRGB */
   const lo = filt(0), hi = filt(255);
-  let worst = { r: Infinity };
+  let worst = { r: Infinity }, denseWorst = Infinity;
+  /* dense glass (GitHub #10): menus with supporting lines and data-glass="dense" take the dense tint (and a firmer one on a
+     phone); the text on it, and on the selected and filled items inside it, is proven at each of them as at the float tint */
+  const td = val('--s4-glass-tint-opacity-dense', mode), tdp = val('--s4-glass-tint-opacity-dense-phone', mode);
+  if (!(td >= t && tdp >= td)) { failures++; console.error(`  x ${mode}: dense glass (${td}, phone ${tdp}) must be at least the float tint ${t}`); }
   for (const [seed, variants] of seeds) for (const v of variants) {
     const s = schemeOf(seed, v, mode), tint = rgb(s['surface-container']), text = rgb(s['on-surface']);
-    const r = Math.min(ratio(text, mix(tint, [lo, lo, lo], t)), ratio(text, mix(tint, [hi, hi, hi], t)));
+    const at = (tt) => Math.min(ratio(text, mix(tint, [lo, lo, lo], tt)), ratio(text, mix(tint, [hi, hi, hi], tt)));
+    const r = at(t), rd = Math.min(at(td), at(tdp));
     if (r < worst.r) worst = { r, seed, v };
+    denseWorst = Math.min(denseWorst, rd);
     if (r < 4.5) { failures++; console.error(`  x ${mode}: ${seed} ${v}: on-surface on glass is ${r.toFixed(2)}:1`); }
+    if (rd < 4.5) { failures++; console.error(`  x ${mode}: ${seed} ${v}: on-surface on dense glass is ${rd.toFixed(2)}:1`); }
   }
   worstAll = Math.min(worstAll, worst.r);
   /* items on glass (decision 0043): on-surface text on a filled control (ink tint), on a selected item (accent tint) and on a
@@ -48,8 +55,8 @@ for (const mode of ['light', 'dark']) {
     const s = schemeOf(seed, v, mode);
     for (const surf of [mono, s]) {
       const tint = rgb(surf['surface-container']), text = rgb(surf['on-surface']), accent = rgb(s.primary);
-      for (const back of [lo, hi]) {
-        const glass = mix(tint, [back, back, back], t);
+      for (const back of [lo, hi]) for (const gt of [t, td, tdp]) {
+        const glass = mix(tint, [back, back, back], gt);
         const r = Math.min(ratio(text, mix(text, glass, fo)), ratio(text, mix(accent, glass, so)), ratio(text, mix(text, glass, so)));   /* the last: a neutral selection on glass (the Ink Track's ink, decision 0082) */
         if (r < fillWorst.r) fillWorst = { r, seed, v, surfaces: surf === mono ? 'neutral' : 'tinted' };
         if (r < 4.5) { failures++; console.error(`  x ${mode}: ${seed} ${v} (${surf === mono ? 'neutral' : 'tinted'} surfaces): on-surface on a fill on glass is ${r.toFixed(2)}:1`); }
@@ -113,6 +120,6 @@ for (const mode of ['light', 'dark']) {
     }
   }
   console.log(`FAB glass ${mode} (tint ${tfDefault}, other colors ${tfColor}): monochrome default FAB label ${fabMonoDefault.toFixed(2)}:1, every other monochrome label ${monoLabel.r.toFixed(2)}:1 or more at its own tint (worst: ${monoLabel.what}; raised by the build: ${monoRaised.join(', ') || 'none'}). With a seed, over ${seededSchemes} schemes (neutral and tinted) every label reaches 4.5:1: the default FAB's tint rises to at most ${fabSeeded.t.toFixed(2)} (${fabSeeded.seed} ${fabSeeded.v}, ${fabSeeded.surfaces}), a colored FAB's to ${fabSeededColor.t.toFixed(2)} (${fabSeededColor.seed} ${fabSeededColor.v} ${fabSeededColor.pair}, ${fabSeededColor.surfaces}); the vibrant toolbar's to ${toolbarWorst.t.toFixed(2)} (${toolbarWorst.seed} ${toolbarWorst.v}, ${toolbarWorst.surfaces}); default FAB tint at most per variant: ${Object.entries(fabTints).map(([k, t]) => k + ' ' + t.toFixed(2)).join(', ')}`);
-  console.log(`Glass ${mode}: tint ${t}, backdrop contrast ${c} brightness ${b} -> worst ${worst.r.toFixed(2)}:1 (${worst.seed} ${worst.v}) over 97 schemes`);
+  console.log(`Glass ${mode}: tint ${t}, backdrop contrast ${c} brightness ${b} -> worst ${worst.r.toFixed(2)}:1 (${worst.seed} ${worst.v}) over 97 schemes; dense glass ${td} (phone ${tdp}) -> worst ${denseWorst.toFixed(2)}:1`);
 }
 if (failures) { console.error(`${failures} scheme(s) below 4.5:1. Raise the tint or the backdrop compression in tokens/src/glass.tokens.json.`); process.exit(1); }

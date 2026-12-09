@@ -3,7 +3,7 @@
    the page (pass it to page.evaluate); none of them changes the page.
      knownClasses()   async: every s4- name the page's stylesheets and scripts know (Orion's and the app's own), kept on
                       window.__s4known for the audit below
-     silentAudit()    { unknown: [...], broken: [...], container: [...], loud: [...], nav: [...], overfull: [...], reach: [...], select: [...], sharp: [...] }
+     silentAudit()    { unknown: [...], broken: [...], container: [...], loud: [...], nav: [...], overfull: [...], reach: [...], select: [...], sharp: [...], shape: [...] }
        unknown        an s4- class nothing defines (a misremembered name such as .s4-card-content styles nothing)
        broken         a word split across lines, or a box one glyph wide (a column too narrow for its words: a table
                       that cannot stack, a FAB squeezed into a rail)
@@ -39,7 +39,7 @@ export async function knownClasses() {
 }
 
 export function silentAudit() {
-  const out = { unknown: [], broken: [], container: [], loud: [], nav: [], overfull: [], reach: [], select: [], sharp: [] };
+  const out = { unknown: [], broken: [], container: [], loud: [], nav: [], overfull: [], reach: [], select: [], sharp: [], shape: [] };
   const TRUNCATES = '.s4-timeline-label, .s4-app-bar-title, .s4-app-bar-collapsed-title, .s4-titlebar-title, .s4-date-picker-value';   /* the five places (decision 0058) */
   const known = new Set(window.__s4known || []);
   const skip = (e) => !!e.closest('[data-s4-skip], iframe, template, pre, code, .s4-code, svg, [hidden], [inert], [aria-hidden="true"], .s4-visually-hidden');
@@ -55,6 +55,17 @@ export function silentAudit() {
     if (b.content === 'none' || b.display === 'none') continue;
     const corners = ['borderTopLeftRadius', 'borderTopRightRadius', 'borderBottomRightRadius', 'borderBottomLeftRadius'].map((k) => parseFloat(b[k]) || 0);
     if (Math.max(...corners) > 0.5 && Math.min(...corners) < 0.5) out.sharp.push(`the hover and press layer of ${path(el)} ("${(el.getAttribute('aria-label') || el.textContent).trim().replace(/\s+/g, ' ').slice(0, 20)}") has a square corner (${corners.map((c) => Math.round(c)).join(' ')}px)`);
+  }
+
+  /* a checkbox is a rounded square and only a radio is round (GitHub #8): a box whose corner reaches 40% of its size reads
+     as a radio, and one with a corner under 1px is sharp. Measured on its layout size (a table's quiet dot is scaled). */
+  for (const el of document.querySelectorAll('.s4-checkbox-box')) {
+    if (skip(el) || !el.offsetWidth) continue;
+    const cs = getComputedStyle(el), size = Math.min(el.offsetWidth, el.offsetHeight);
+    const r = Math.min(...['borderTopLeftRadius', 'borderTopRightRadius', 'borderBottomRightRadius', 'borderBottomLeftRadius'].map((k) => parseFloat(cs[k]) || 0));
+    const at = path(el.closest('.s4-checkbox') || el), name = ((el.closest('.s4-checkbox') || el).textContent || '').trim().replace(/\s+/g, ' ').slice(0, 20) || (el.parentElement.querySelector('input') || el).getAttribute('aria-label') || '';
+    if (r >= size * 0.4) out.shape.push(`the checkbox ${at}${name ? ` ("${name}")` : ''} is drawn round (corner ${Math.round(r)}px on a ${Math.round(size)}px box): a checkbox is a rounded square, only a radio is round`);
+    else if (r < 1) out.shape.push(`the checkbox ${at}${name ? ` ("${name}")` : ''} has sharp corners (${r}px): a checkbox is a rounded square, never sharp`);
   }
 
   /* unknown s4- classes */

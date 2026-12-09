@@ -324,7 +324,7 @@ if (src.packs && targetFiles.has('packs.json')) {
 
 /* the app's own workarounds: listed, never edited */
 const fixedIn = {};
-for (const v of steps) for (const n of migrations[v].fixed || []) fixedIn[n] = v;
+for (const v of steps) for (const n of (migrations[v].fixed || []).concat(migrations[v].fixed_github || [])) fixedIn[n] = v;   /* an app's "Orion issue #N" names a GitHub issue since 1.3.0 (fixed_github) */
 const overrideNotes = [];
 for (const o of (orionJson && orionJson.overrides) || []) { const n = Number(String(o.issue || '').match(/(\d+)\s*$/)?.[1]); overrideNotes.push({ where: 'orion.json', what: o.what || o.note || JSON.stringify(o), issue: n || o.issue, fixed: n ? fixedIn[n] || null : null }); }
 for (const rel of textFiles.filter((r) => ctxOf(r) !== 'md')) {

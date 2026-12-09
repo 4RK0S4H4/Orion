@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Minified Copy Helper</title>
+<link rel="stylesheet" href="../../components/orion.css">
+</head>
+<body>
+<!-- GitHub #13: a known-GOOD page. An app's one copy helper, minified onto one line with the rest of its bundle; the
+     marker is a legal comment, /*! s4-clipboard-helper */, which minifiers keep. Exempt once; a second call would fail. -->
+<main class="s4-content">
+  <h1>Statement</h1>
+  <button class="s4-button" id="copy" type="button">Copy Reference</button>
+</main>
+<script src="../../components/orion.js"></script>
+<script>!function(){function c(t){return navigator.clipboard.writeText(t)/*! s4-clipboard-helper */.then(function(){return!0},function(){return!1})}var b=document.getElementById("copy");b&&b.addEventListener("click",function(){c("REF-1240")})}();</script>
+</body>
+</html>

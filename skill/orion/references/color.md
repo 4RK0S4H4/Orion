@@ -15,8 +15,10 @@ accessible scheme and no component changes.
   progress), selection and the focus ring, nothing else. Monochrome is one accent, and the one the stylesheet ships
   with; it is not the language. `npm run check:accent` proves 216 accent schemes against the neutral base.
 - **Gray temperature** (decision 0055): `S4.theme({ gray: 'warm' })` or `'cool'` gives the grays a little color at the
-  same lightness (white stays white, black stays black; `npm run check:gray` proves contrast is unchanged). Use warm for
-  editorial, food, craft and personal apps; cool for technical and data tools; pure when unsure.
+  same lightness (white stays white, black stays black; `npm run check:gray` proves contrast is unchanged). It is a hint
+  of temperature, not a recolor: the dark surfaces (OKLab L under 0.35) get a third of it, so dark mode stays a
+  near-neutral dark (GitHub #17). Use warm for editorial, food, craft and personal apps; cool only when the brand itself is
+  cool; pure for most tools and whenever unsure.
 - **Page tone** (decision 0055): `S4.theme({ page: 'soft' })` puts white cards on a soft gray page in light mode. Use it
   for dashboards and card-heavy screens that read flat; leave it off for reading and forms.
 - **Status is fixed:** `--s4-color-success|warning|info` and the error roles never change with the accent.

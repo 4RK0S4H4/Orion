@@ -28,6 +28,12 @@
      bad-edge-solid.html  a glass line drawn round glass that is solid (data-glass="off"): the line goes with the glass (issue 142)
      bad-nav-200.html, bad-dirflip.html, bad-long-slot.html  proofs for the reach passes reflowz, dirflip and long320 (decision 0073)
      bad-stamp.html     <meta name="orion"> says 0.9.0 but the page loads this version (decision 0075)
+     bad-checkbox-round.html  checkboxes drawn as circles beside a radio (GitHub #8)
+     single-file.src.html  a framework app's single-file build: orion.core.min.css and a brand file inlined with no banner,
+                        #0000 for transparent, a library's .writeText( and a minified marked copy helper; only the app's one
+                        hand-written transition may be reported (GitHub #4, #13)
+     ok-clipboard-library.html, ok-clipboard-minified.html  known-good: a library's own writeText method, and a copy helper
+                        marked with the legal-comment marker, minified onto one line (GitHub #13)
      loud-screen.html   two filled actions and a pressed "All" chip on one screen (a warning, decision 0070)
      loud-selection.html  the rail's place, an accent list row and an Ink Track painted back in the accent (a warning, decision 0082)
      loud-beside.html   accent tonal and text buttons beside a filled main action, and in a site header (a warning, decision 0085)
@@ -81,6 +87,7 @@ const CASES = [
   ['bad-row-ring.html', /the focused row's ring in #br-records "Records" is missing on its left side: the row's outline is under the pinned cell/, 'a focused row whose ring sits under its pinned cells (issue 113)'],
   ['bad-window-inset.html', /Close's hover layer is 4\.0px from the title bar's top edge and 2\.0px from its right edge/, 'Close\'s layer nearer the end edge than the top edge'],
   ['bad-window-inset.html', /the hover layer of window control "Minimize" is inset differently from Close's/, 'a control inset differently from Close'],  ['bad-press-seam.html', /the hover and press layer of .*"Photos"\) has a square corner/, 'a fused option\'s press layer with a square seam (issue 118)'],
+  ['bad-checkbox-round.html', /the checkbox [^\n]*\("Email Alerts"\) is drawn round \(corner \d+px on a 20px box\): a checkbox is a rounded square, only a radio is round/, 'a checkbox drawn as a circle (GitHub #8)'],
 ];
 const ran = {};
 console.log('known-bad pages fail the page checker');
@@ -88,6 +95,27 @@ for (const [file, re, what] of CASES) {
   if (!ran[file]) ran[file] = spawnSync(process.execPath, [join(root, 'skill/orion/scripts/check.mjs'), join(root, 'tests/fixtures', file), '--out', join(root, 'tests/out/checker')], { encoding: 'utf8', timeout: 120000 });
   const r = ran[file];
   expect(r.status === 1 && re.test(r.stdout), `${file}: ${what} is an error (exit ${r.status})`);
+}
+
+/* 1a. a framework app's single-file build (GitHub #4): Orion's own CSS inlined with no banner is not linted, #0000 is
+   transparent, a library's .writeText( and a minified marked helper are not clipboard calls (#13); the one app error is */
+console.log('a single-file build reports only the app\'s own error');
+{
+  const { readFileSync: rd, writeFileSync: wr, mkdirSync: mk, readdirSync: ls } = await import('node:fs');
+  const strip = (t) => t.replace(/\/\*[\s\S]*?\*\//g, '');   /* a minifier drops the banner and every comment */
+  const brand = ls(join(root, 'templates/brand')).filter((f) => f.endsWith('.css'))[0];
+  const css = strip(rd(join(root, 'components/orion.core.min.css'), 'utf8')).replace(/url\("assets\//g, 'url("../../../components/assets/');
+  const out = join(root, 'tests/out/checker'); mk(out, { recursive: true });
+  const page = rd(join(root, 'tests/fixtures/single-file.src.html'), 'utf8').replace('/*@ORION@*/', () => css).replace('/*@BRAND@*/', () => strip(rd(join(root, 'templates/brand', brand), 'utf8')))
+    .replace('/*@INPUT@*/', () => strip(rd(join(root, 'components/orion.input.min.js'), 'utf8')));
+  wr(join(out, 'single-file.html'), page);
+  const r = spawnSync(process.execPath, [join(root, 'skill/orion/scripts/check.mjs'), join(out, 'single-file.html'), '--out', out], { encoding: 'utf8', timeout: 180000 });
+  const errs = r.stdout.split('\n').filter((l) => l.startsWith('  ✗'));
+  expect(r.status === 1 && errs.length === 1 && /recon-total → transition: opacity \.2s ease/.test(errs[0]), `single-file.html: only the app's own transition is an error (exit ${r.status}; ${errs.length} errors${errs.length !== 1 ? ': ' + errs.slice(0, 4).join(' | ') : ''})`);
+  for (const ok of ['ok-clipboard-library.html', 'ok-clipboard-minified.html']) {
+    const g = spawnSync(process.execPath, [join(root, 'skill/orion/scripts/check.mjs'), join(root, 'tests/fixtures', ok), '--out', out], { encoding: 'utf8', timeout: 120000 });
+    expect(!/clipboard\.writeText/.test(g.stdout), `${ok}: no clipboard error from the page checker (exit ${g.status})`);
+  }
 }
 
 /* 1b. known-loud pages pass but warn with the right message */
@@ -111,6 +139,8 @@ const clip = spawnSync(process.execPath, [join(root, 'scripts/check-clipboard.mj
 expect(clip.status === 1 && /bad-clipboard\.html:\d+: .*writeText/.test(clip.stderr), `check:clipboard fails a bare writeText (exit ${clip.status})`);
 const clipMark = spawnSync(process.execPath, [join(root, 'scripts/check-clipboard.mjs'), join(root, 'tests/fixtures/bad-clipboard-marker.html')], { encoding: 'utf8' });
 expect(clipMark.status === 1 && /bad-clipboard-marker\.html:19/.test(clipMark.stderr), `check:clipboard exempts only the first marked call, in one file (exit ${clipMark.status})`);
+const clipGood = spawnSync(process.execPath, [join(root, 'scripts/check-clipboard.mjs'), join(root, 'tests/fixtures/ok-clipboard-library.html'), join(root, 'tests/fixtures/ok-clipboard-minified.html')], { encoding: 'utf8' });
+expect(clipGood.status === 0, `check:clipboard passes a library's own writeText and a minified marked helper (GitHub #13; exit ${clipGood.status})`);
 const clipOk = spawnSync(process.execPath, [join(root, 'scripts/check-clipboard.mjs')], { encoding: 'utf8' });
 expect(clipOk.status === 0, `check:clipboard passes the repo (exit ${clipOk.status})`);
 const REACH = [
@@ -258,6 +288,40 @@ const audit = await page.evaluate(() => { const d = document.createElement('sect
 expect(audit.some((m) => /data-energy="frantic"/.test(m) && /calm, standard or lively/.test(m)), 'S4.theme.audit lists an unknown data-energy in the markup');
 await page.waitForTimeout(100);
 expect(warns.some((m) => /data-energy="frantic"/.test(m)), 'an unknown dial attribute set on an element warns');
+
+/* 3. a framework app on the tokens file (GitHub #5, #6, #11, #12) and dense glass (GitHub #10) */
+console.log('the base layer leaves an app\'s own markup alone; the input script; dense glass');
+{
+  const p2 = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+  /* count the focus-modality listeners that get installed, to prove orion.input.min.js and core.js never both install them */
+  await p2.addInitScript(() => { window.__s4count = 0; const add = EventTarget.prototype.addEventListener; EventTarget.prototype.addEventListener = function (t, f, o) { if (t === 'focusin' && f && /data-s4-focus/.test(String(f))) window.__s4count++; return add.call(this, t, f, o); }; });
+  const at = `http://127.0.0.1:${server.address().port}/tests/fixtures/app-tokens.html`;
+  await p2.goto(at, { waitUntil: 'load' });
+  const base = await p2.evaluate(() => { const cs = (id) => getComputedStyle(document.getElementById(id)); return { svg: cs('ap-svg').display, td: cs('ap-td').overflowWrap, h: cs('ap-h').overflowWrap, inside: cs('ap-in').overflowWrap, tdNum: cs('ap-td').fontVariantNumeric, num: cs('ap-num').fontVariantNumeric, field: cs('ap-field').fontVariantNumeric, layers: [...document.styleSheets].some((s) => [...s.cssRules].some((r) => r.name === 's4.components' && r.cssRules && r.cssRules.length)) }; });
+  expect(base.svg === 'inline', `an inline <svg> in the app's text stays inline (GitHub #5; ${base.svg})`);
+  expect(base.td === 'normal' && base.h === 'normal', `the app's own table cells and headings keep the browser's wrapping (GitHub #5; td ${base.td}, h1 ${base.h})`);
+  expect(base.inside === 'anywhere', `a heading inside an s4- component still wraps anywhere (${base.inside})`);
+  expect(base.tdNum === 'normal' && base.field === 'normal' && base.num === 'tabular-nums', `tabular figures on .s4-num only, not on a text cell or a text field (GitHub #11; td ${base.tdNum}, field ${base.field}, .s4-num ${base.num})`);
+  expect(!base.layers, 'orion.tokens.min.css carries no component rules (GitHub #6)');
+  await p2.keyboard.press('Tab');
+  const key = await p2.evaluate(() => [document.documentElement.getAttribute('data-s4-input'), document.documentElement.getAttribute('data-s4-focus')]);
+  await p2.evaluate(() => document.activeElement && document.activeElement.blur());   /* Tab focused the field; a click must focus it afresh */
+  await p2.click('#ap-field');
+  const ptr = await p2.evaluate(() => [document.documentElement.getAttribute('data-s4-input'), document.documentElement.getAttribute('data-s4-focus')]);
+  expect(key.join() === 'key,key' && ptr.join() === 'pointer,pointer', `orion.input.min.js sets data-s4-input and data-s4-focus without orion.js (GitHub #12; key ${key}, click ${ptr})`);
+  const once = await p2.evaluate(() => new Promise((ok) => { const s = document.createElement('script'); s.src = '../../components/orion.core.min.js'; s.onload = () => ok([window.__s4count, !!window.S4]); document.head.appendChild(s); }));
+  expect(once[1] && once[0] === 1, `with orion.js loaded too, the listeners are installed once (GitHub #12; ${once[0]})`);
+  /* and core.js alone still installs them */
+  await p2.goto(`http://127.0.0.1:${server.address().port}/components/base/themes.html`, { waitUntil: 'load' });
+  expect(await p2.evaluate(() => window.__s4count) === 1, 'core.js alone installs the listeners once');
+  /* dense glass: a menu with supporting lines and data-glass="dense" take the dense tint; a plain menu keeps the float tint */
+  const tint = await p2.evaluate(() => {
+    const mk = (html, attrs) => { const m = document.createElement('div'); m.className = 's4-menu'; Object.entries(attrs || {}).forEach(([k, v]) => m.setAttribute(k, v)); m.innerHTML = html; document.body.appendChild(m); const t = getComputedStyle(m).getPropertyValue('--_glass-tint').trim(); m.remove(); return t; };
+    return { two: mk('<button class="s4-menu-item"><span class="s4-menu-item-text">Match<span class="s4-menu-item-supporting">Pair the line with a statement entry</span></span></button>'), dense: mk('<button class="s4-menu-item">Match</button>', { 'data-glass': 'dense' }), plain: mk('<button class="s4-menu-item">Match</button>') };
+  });
+  expect(tint.two === '0.9' && tint.dense === '0.9' && tint.plain === '0.75', `dense glass on two-line menus and data-glass="dense", float tint otherwise (GitHub #10; ${JSON.stringify(tint)})`);
+  await p2.close();
+}
 await browser.close(); server.close();
 
 console.log(fails.length ? `\n${fails.length} checker proof(s) failed.` : '\nChecker proofs passed.');

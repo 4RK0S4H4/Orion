@@ -9,6 +9,19 @@ for what applies today. The full log up to 2026-11-13 is in [`history/NEXT-2026-
 
 1.2.0 is dated 2026-12-06 (CHANGELOG, `migrations/1.2.0.json`), cut with `node scripts/release.mjs` (`releases/1.2.0/`, immutable), built twice with no diff, the skill re-packaged (`skill/dist/orion.skill`). The owner decided on no review 7 and no chasing 10s; what is still open is the CHANGELOG's "Known limits" (budgets within 5% of their limit and the full Inter for apps, issue 148; the device-only checks: Safari on the iPhone, Windows Electron, screen readers, a real Tauri shell). `tests/upgrade.mjs` now pins its base to `releases/1.1.0/api.json`, because the default base is the latest release. From here work comes only from issues logged by app sessions (`from-app`) and the owner's own requests. **Next:** build the owner's WGU degree tracker with the skill (tinted mode), ROADMAP Horizon 1 item 2, and fix or log whatever the skill gets wrong.
 
+## Also (2026-12-09, round 0069, branch `round69/apps`): framework apps are first class (GitHub #4 to #6, #8 to #13, #17; issues 180 to 189)
+
+The Bank Reconciliation app (React, single-file Vite build, `orion.core.min.css` and a brand file, no orion.js) filed ten
+`from-app` issues; the owner delegated the design calls. Built for 1.3.0 (CHANGELOG `[1.3.0] - Unreleased`,
+`migrations/1.3.0.json` `fixed` and `fixed_github`): `orion.tokens.min.css` (#6) and `orion.input.min.js` (#12) for apps that
+draw their own elements; a base layer that leaves app markup alone (#5, #11); a rounded-square checkbox (#8, a change to
+0023's circle for the checkbox); `secondary-container` selected chips (#9); dense glass on two-line menus and
+`data-glass="dense"` (#10); a gray dial that is only a hint in dark mode (#17); the page checker on single-file builds,
+any Chromium and minified clipboard helpers (#4, #13). Each has a fixture or a test in `npm run test:checker`.
+**Next:** merge with `round69/liquid` (both add `migrations/1.3.0.json` and a 1.3.0 CHANGELOG heading: keep both sets of
+entries), then close the GitHub issues. **Needs the owner:** whether the checkbox change should be its own decision record
+(it amends 0023 for checkboxes), and a look at cool and warm gray in dark mode.
+
 ## Before (2026-12-06, round 0068, branch `round68/b`): review 6's items H1, A1, A2, F3, F4 and C1 (issues 160 to 166)
 
 

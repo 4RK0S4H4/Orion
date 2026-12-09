@@ -35,8 +35,13 @@
   }
   :where([data-type-text]:not(:root)) { font-family: var(--md-sys-typescale-body-large-font); letter-spacing: var(--md-sys-typescale-body-large-tracking); }
   :where(button, input, select, textarea) { font: inherit; color: inherit; letter-spacing: inherit; }
-  :where(img, svg, video) { display: block; max-width: 100%; }
-  :where(table, input, select, output, time) { font-variant-numeric: tabular-nums; }
+  /* pictures fill their frame as blocks; an inline <svg> (an app's icon in a line of text or a button) stays inline
+     (GitHub #5): Orion's own drawings set their display in their component */
+  :where(img, video) { display: block; max-width: 100%; }
+  :where(svg) { max-width: 100%; }
+  /* tabular figures only where figures are compared (GitHub #11): .s4-num (below), number fields, outputs and times. On a
+     whole table or field Inter's tabular hyphen spaced words such as "Pre-authorized" */
+  :where(output, time, input:is([type="number"], [inputmode="numeric"], [inputmode="decimal"])) { font-variant-numeric: tabular-nums; }
   [hidden] { display: none !important; }   /* otherwise a component's display rule would beat the attribute */
 
   /* Keyboard focus: M3's 3dp secondary ring, 2dp outside. Components with an inner ring set their own offset. */
@@ -166,8 +171,11 @@
   .s4-emphasized { font-weight: var(--_emphasized, 700); }
 
   /* ---------- numbers ---------- */
-  /* long words and names never push a layout wider than the screen */
-  :where(h1, h2, h3, h4, h5, h6, p, li, dt, dd, th, td, caption, figcaption, legend, label, summary, blockquote) { overflow-wrap: anywhere; }
+  /* long words and names never push a layout wider than the screen: inside Orion's own components, the app shell and a
+     site (anything with an s4- class, GitHub #5); an app's own markup outside them keeps the browser's wrapping, and a
+     table that is not .s4-table keeps its columns as the browser sizes them */
+  :where([class^="s4-"], [class*=" s4-"]) :where(h1, h2, h3, h4, h5, h6, p, li, dt, dd, caption, figcaption, legend, label, summary, blockquote),
+  :where(h1, h2, h3, h4, h5, h6, p, li, dt, dd, caption, figcaption, legend, label, summary, blockquote):where([class^="s4-"], [class*=" s4-"]) { overflow-wrap: anywhere; }
   /* a table that does not stack keeps words whole: a column is at least as wide as its longest word and the wrap scrolls
      sideways, instead of "Exhibition" split over three lines (decision 0065); stacked, a cell has the whole width */
   :where(.s4-table) :where(th, td) { overflow-wrap: break-word; }

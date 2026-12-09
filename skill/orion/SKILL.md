@@ -32,6 +32,9 @@ Everything ships in this skill's `assets/` folder: `orion.css` (tokens, every co
   Icons: a lean page loads `icons-app.js` (25 KB, the icons the templates draw; copy `icons-solar.js` beside it, fetched
   once for any other name), never `icons.js` (every set, 60 KB) unless it switches sets with `S4.icon.use` (decision 0081).
   Most templates already use it (see their header comment). Prototypes and one-file pages keep `orion.css`/`orion.js`.
+- **An app that brings its own elements** (a framework app moving to Orion in steps, GitHub #6, #12): `orion.tokens.min.css`
+  (tokens, modes, dials and base only, about 16 KB gzip) and `orion.input.min.js` (the keyboard-or-pointer attributes
+  focus rings read, for a page without orion.js); core replaces the tokens file once components arrive (see Decision rules).
 - **One self-contained HTML file** (only when asked for a single file): build the page with the normal links, then run
   `node <skill>/scripts/inline.mjs page.html` to inline the CSS, JS, icons and font. Run it again after edits.
 - **A fixed brand color** (decision 0063): write its brand file once, `node <skill>/scripts/brand.mjs --seed '#4c7a2a'
@@ -116,7 +119,7 @@ S4.theme.restore('my-app-theme', { seed: '#a33a12', gray: 'warm', corners: 'soft
 |---|---|---|
 | `seed` (+ `variant`) | any color, or a named accent; variant `auto` (default) keeps a muted or deep seed's own color | the app has a brand color |
 | `surfaces` | `neutral` (default), `tinted` | the app should be colored all over, Material You style |
-| `gray` | `pure` (default), `warm`, `cool` | warm: editorial, food, craft, personal. cool: technical, data, developer tools |
+| `gray` | `pure` (default), `warm`, `cool` | a hint of temperature, not a recolor (dark surfaces get a third of it). warm: editorial, food, craft, personal. cool: only when the brand itself is cool; pure suits most tools |
 | `page` | `plain` (default), `soft` | dashboards and card-heavy screens: white cards on a soft gray page |
 | `corners` | `round` (default), `soft`, `firm` | soft: friendly but less playful. firm: dense professional tools. Never sharper |
 | `display` | `inter` (default), `serif`, `rounded`, `mono`, `system`, `geometric`, `humanist`, or a font-family | headings and big numbers carry the brand |
@@ -129,7 +132,7 @@ S4.theme.restore('my-app-theme', { seed: '#a33a12', gray: 'warm', corners: 'soft
 A value that is not in this table is a mistake, not a variation (decision 0067): `S4.theme({ scale: 'roomy' })` logs a warning naming the allowed values and writes nothing, and the page checker fails `data-scale="roomy"` in markup. The same goes for a seed that is no color (`'#zzz'`) and a key `S4.theme` does not know (`accent`, `icons`): a warning, nothing written (issue 108). `S4.theme.keys` lists every key and the attribute it writes. `density: 'roomy'` is refused the same way on an app (only `body.s4-site` takes it), and `save` takes a storage key, `true` or `false`.
 
 Pick at most three dials beyond the accent; an app that turns every dial stops looking designed. Pair them with intent:
-editorial = warm + serif display + soft; pro tool = cool + firm + compact (+ mono display for numbers); friendly
+editorial = warm + serif display + soft; pro tool = firm + compact (+ mono display for numbers), on pure gray (cool only for a brand that is cool); friendly
 consumer = tinted + rounded display + round. A danger zone is the last pane of settings, neutral, with `<button class="s4-button" data-variant="tonal" data-color="error" data-dialog="confirm">`: never `data-color="error"` on the pane, never a filled red button. What an app can never change: filled (no outlines), no shadows, glass only
 on floating chrome, the motion patterns, the behaviours. Elements only this app has are drawn from Orion's rules in the
 app's own stylesheet (decision 0053). A custom corner is `--s4-shape-control` on `:root`, 10px or more.
@@ -211,6 +214,7 @@ app's own stylesheet (decision 0053). A custom corner is `--s4-shape-control` on
 
 **The app is the app** (decision 0053). Orion is a language, not a kit of parts: design the app from what it does, then draw it in Orion.
 - **Restyling or adapting an existing app:** keep its screens, their order and its own elements (its calendar, its progress road, its hero). Redraw each in Orion's style. Never drop one, and never swap one for the nearest stock component (a chart is not a calendar, a stepper is not a road). Take Orion's way only where Orion already says how a thing is done (navigation, lists, forms, the placement ladder, Undo).
+- **An app on its own framework (React, Vue, Svelte; no orion.js) migrates in steps:** first `orion.tokens.min.css` (tokens, modes, dials, base: about 16 KB gzip), its brand file and `orion.input.min.js` (fields ring after keyboard use only), mapping the app's own aliases to Orion's roles; then `orion.core.min.css` plus packs as it adopts components (core includes the tokens file). The base layer leaves the app's own markup alone (inline `<svg>`, word wrapping outside `s4-` elements, tabular figures only on `.s4-num` and number fields). The page checker lints only the app's CSS, a single-file build too, and takes `--chromium=<path>` for any installed Chromium.
 - **When the app needs an element Orion lacks, make it** in the app's own stylesheet from Orion's rules: tokens only, filled never outlined, round and concentric, a named motion pattern or none, the fact in text beside the picture, both color modes, 390px. Look first: `.s4-ring` (a share of a whole with the value in the middle), `.s4-milestones` (a road of steps with a "you are here" marker), `.s4-month` (a month with marks on days: today, dot, band, flag, and a key), `.s4-timeline` (bars along one span of time) were all made this way.
 
 **Color**

@@ -2,7 +2,8 @@
      <html data-gray="warm">   or   S4.theme({ gray: 'warm' })
    This script reads the standard-contrast light and dark blocks of tokens/tokens.css, takes every pure gray color role
    and gives it a little chroma at the same OKLCH lightness, and writes components/base/gray.css. White and black stay
-   white and black (chroma falls to zero at both ends), so the page is still "Crisper" (0045).
+   white and black (chroma falls to zero at both ends), so the page is still "Crisper" (0045), and the dark surfaces get a third
+   of it (GitHub #17: a hint of temperature, not a recolor of dark mode).
    Proof: the script fails if any color's luminance, as a contrast ratio sees it (L + 0.05), moves by more than 1%, so every contrast pair the
    token check proved for the pure grays still holds. High-contrast modes keep the pure grays.
    node scripts/build-gray.mjs [--check] */
@@ -32,7 +33,11 @@ let worst = 0;
 function tint(gray, t) {
   const v = parseInt(gray.slice(1, 3), 16) / 255;
   const L = Math.cbrt(lin(v));                                  /* OKLab lightness of a pure gray */
-  const C = t.chroma * Math.min(1, (1 - L) * 14, L * 9);        /* none at white and black, full in between */
+  /* none at white and black, full in between; and a hint, not a recolor, on dark surfaces (GitHub #17): below OKLab L 0.35
+     (every dark-mode surface and container) a third of the chroma, rising back to the full amount by L 0.5, so dark mode
+     stays a near-neutral dark under warm and cool instead of turning blue-gray or brown */
+  const dark = L <= 0.35 ? 1 / 3 : L >= 0.5 ? 1 : 1 / 3 + (2 / 3) * ((L - 0.35) / 0.15);
+  const C = t.chroma * Math.min(1, (1 - L) * 14, L * 9) * dark;
   /* hold the WCAG luminance: nudge L until the tinted color is as bright as the gray it replaces */
   let lo = 0, hi = 1, rgb;
   for (let i = 0; i < 30; i++) { const mid = (lo + hi) / 2; rgb = oklchToRgb(mid, C, t.hue); if (lum(rgb) < lin(v)) lo = mid; else hi = mid; }

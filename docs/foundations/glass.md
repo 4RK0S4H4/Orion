@@ -77,6 +77,8 @@ white line on a light FAB and on light glass, about 1.1:1; Orion's own line read
 
 **Modal** glass (decision 0064): a dialog or a modal floating panel sits over a scrim that already sets it apart, so the page showing through it is only noise behind its question or form. It is tinted `--s4-glass-tint-opacity-modal` (90%) instead of 75%. A tool panel (`data-modeless`, decision 0054) leaves the page live and keeps the float tint. The scrim is `--s4-scrim-opacity`: 16% in light mode (half of M3's 32%: a gray page was the loudest thing about a dialog), 32% in dark mode and in high contrast.
 
+**Dense** glass (GitHub #10): glass that carries sentences over a busy page takes the modal tint without being modal: `--s4-glass-tint-opacity-dense` (90%, 96% on a phone under 600 wide). A menu whose items have a supporting line (`.s4-menu-item-supporting`) gets it by itself; an app marks any other glass `data-glass="dense"` (a menu or panel over a list of rows or tinted tiles, where the text behind read through its own lines at 75%). `check-glass` proves text and items on it as at the float tint. Medium contrast keeps the firmer of the two; high contrast, reduced transparency and `data-glass="off"` stay solid.
+
 ## Items on glass
 Floating action buttons are glass too (decisions 0025, 0028): tinted with their own color at `--s4-glass-tint-opacity-fab` (75%); the default monochrome FAB keeps 3:1 or better over any backdrop (`scripts/check-glass.mjs` prints the seeded worst case).
 

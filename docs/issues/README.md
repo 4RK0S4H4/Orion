@@ -24,6 +24,47 @@ labelled `from-app` (form `.github/ISSUE_TEMPLATE/from-app.yml`) or as entries i
 `issues/<app>-<date>`. Every round starts by moving each of them here, numbered, with its image in `img/` (the Triage step
 in [`../PLAN.md`](../PLAN.md)).
 
+## From the Bank Reconciliation app (2026-12-09, round 0069, branch `round69/apps`; GitHub `from-app` issues)
+
+The owner's React app (a single-file Vite build, `orion.core.min.css` and a brand file, no orion.js) filed these. The
+design calls were delegated by the owner; a framework app with no orion.js is first class. Fixed for 1.3.0 (unreleased);
+`migrations/1.3.0.json` lists them under `fixed` and their GitHub numbers under `fixed_github`.
+
+- **180.** Done 2026-12-09 (GitHub #4). The page checker reported 1233 errors on a single-file build, nearly all on Orion's own
+  inlined CSS, flagged `#0000` and needed the exact Playwright browser. It now takes Orion's `@layer s4.*` blocks out before
+  linting (banner or not), reads a fully transparent hex as transparent, and loads `playwright` or `playwright-core` with
+  Playwright's Chromium or any installed one (`skill/orion/scripts/browser.mjs`, `--chromium=<path>`). Proof:
+  `tests/fixtures/single-file.src.html`, built into a single file by `npm run test:checker`, reports only its one app error.
+- **181.** Done 2026-12-09 (GitHub #5). Base side effects: `display: block` on every inline `svg` (now only `img` and `video`;
+  no Orion component relied on it, checked on every template, the Showcase and every component page) and
+  `overflow-wrap: anywhere` on every heading, cell and label (now only inside elements with an `s4-` class; `.s4-table`
+  keeps its own rule). Reach (long320, reflowz) still finds no split word; `tests/fixtures/app-tokens.html` proves an app's
+  own icon and table are left alone.
+- **182.** Done 2026-12-09 (GitHub #6). `orion.tokens.min.css`: tokens, modes, dials and base, 15.6 KB gzip (core is 42 KB),
+  budget 17 KB (`TOKENS_BUDGET`), the first step in `docs/framework.md` and the skill for migrating an app.
+- **183.** Done 2026-12-09 (GitHub #8). A round checkbox read as a radio. It is a rounded square: 28% of the box on round,
+  a third of the control's corner on soft and firm, never sharp. The page checker (`silentAudit` shape) and the suite's dial
+  pass fail a round or sharp box; `tests/fixtures/bad-checkbox-round.html`. This changes decision 0023's "filled circle"
+  for the checkbox (owner delegated).
+- **184.** Done 2026-12-09 (GitHub #9). A selected filter chip was the primary fill, louder than the main action. It is
+  `secondary-container` / `on-secondary-container`; the page checker counts a pressed chip in any accent fill, so
+  `loud-screen.html` still warns on the pressed "All".
+- **185.** Done 2026-12-09 (GitHub #10). A 75% menu let sentences behind read through. Menus with supporting lines take the
+  dense tint (90%, 96% on a phone) by themselves; `data-glass="dense"` opts any glass in. `check-glass` proves the dense
+  tints; `npm run test:checker` reads the tint on a two-line, a marked and a plain menu.
+- **186.** Done 2026-12-09 (GitHub #11). Tabular figures on every table, input and select spaced "Pre-authorized". Now on
+  `.s4-num`, number cells, number, date and time fields, `output` and `time` only.
+- **187.** Done 2026-12-09 (GitHub #12). Without core.js fields rang on every click. `orion.input.min.js` (718 bytes) sets
+  `data-s4-input` and `data-s4-focus`; core.js and it never both install their listeners (`window.__s4input`), proven in
+  `npm run test:checker`.
+- **188.** Done 2026-12-09 (GitHub #13). The clipboard rule matched any `.writeText(` (ExcelJS's XML writer) and its marker
+  did not survive minification. It matches only calls on the clipboard and accepts `/*! s4-clipboard-helper */`; the exempt
+  call is the one nearest the marker. `ok-clipboard-library.html`, `ok-clipboard-minified.html` and the single-file fixture
+  prove no false error; `bad-clipboard*.html` still fail.
+- **189.** Done 2026-12-09 (GitHub #17). Cool gray turned dark mode blue-gray (`surface` `#0b0e13`). Dark surfaces get a third
+  of the chroma (`#0d0e10`); the pro-tool pairing no longer pushes cool. Before and after:
+  `img/2026-12-09-cool-gray-dark.png`.
+
 ## Found by review 6 (2026-12-06, round 0068 workstream B, branch `round68/b`; workstream A has 145 to 159)
 
 - **160.** Done 2026-12-06 (round 0068, review 6 H1). The hub failed its own page checker with 7 warnings: four accent fills at

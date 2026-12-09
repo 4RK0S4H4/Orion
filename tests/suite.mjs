@@ -256,6 +256,13 @@ function dialAudit(opts) {
       if (have > dial + 0.5 && have >= Math.min(r.width, r.height) / 2 - 1) { const k = tag(el).replace(/ ".*/, ''); if (!seen.has(k)) { seen.add(k); out.push(`corners ${dial}px: ${tag(el)} is still a pill (${Math.round(have)}px${sq ? ', square box' : ''}); route its radius through --s4-shape-control`); } }
     }
   }
+  /* (b) under every corner dial a checkbox stays a rounded square: never a circle (it would read as a radio), never sharp,
+     and no rounder than the controls' own corner (GitHub #8) */
+  for (const el of document.querySelectorAll('.s4-checkbox-box')) {
+    if (!el.offsetWidth || el.closest('[hidden], [inert], [data-s4-skip]')) continue;
+    const size = Math.min(el.offsetWidth, el.offsetHeight), have = rad(getComputedStyle(el));
+    if (have >= size * 0.4 || have < 1 || have > dial + 0.5) { out.push(`corners ${dial}px: checkbox ${tag(el.closest('.s4-checkbox') || el)} has a ${have.toFixed(1)}px corner on a ${size}px box (a rounded square, under 40% of its size, never sharp, no rounder than --s4-shape-control)`); break; }
+  }
   /* (d) a label must not be clipped or run past its control */
   const LABELS = '.s4-button, .s4-chip, .s4-tab, .s4-nav-label, .s4-menu-item, .s4-segment, .s4-pagination a, .s4-breadcrumbs a, .s4-app-bar-title, .s4-card-title, .s4-dialog-title, .s4-stat-value';
   const seenL = new Set();
@@ -1640,6 +1647,7 @@ async function runPage(browser, bname, rel, mode, reduced) {
       quiet.container.forEach((x) => add(x));
       quiet.loud.forEach((x) => add(`${x} (decision 0065: a status is a tint)`));
       (quiet.overfull || []).forEach((x) => add(`control content outside its box: ${x} (decision 0073)`));
+      (quiet.shape || []).forEach((x) => add(`${x} (GitHub #8)`));
       (quiet.sharp || []).forEach((x) => add(`${x} (decision 0025, issue 118: no sharp corner on a hover or press layer)`));
       (quiet.nav || []).forEach((x) => add(`${x} (round 0061: the highlight holds icon and label)`));
       (quiet.select || []).forEach((x) => add(`${x} (decision 0078)`));

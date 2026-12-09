@@ -16,7 +16,7 @@ Picks any number of options, or confirms one thing before submitting. M3 checkbo
 | `input.indeterminate = true`, or `data-indeterminate` on the label | dash mark (checkbox.js sets the property; the first click clears it) |
 | `data-error` on the label, or `aria-invalid="true"` on the input | error color |
 
-A 20dp filled circle, no outline (decisions 0023, 0025): empty it is `--s4-color-control` (3:1 against its surface,
+A 20dp filled rounded square, no outline (decisions 0023, 0025; GitHub #8): only a radio is round, so a set of independent ticks never reads as a one-of choice. Its corner follows the corner dial (`--s4-shape-control`) and stops well short of a circle: 28% of the box on round, a third of the control's corner on soft and firm, never sharp (the page checker and the dial pass fail a round or sharp box). Empty it is `--s4-color-control` (3:1 against its surface,
 decision 0044), checked or indeterminate it is the primary fill with a thin on-primary mark that settles in on the ink
 spring. No state-layer halo: on hover the box grows a touch, on press it dips (decision 0043); 48dp touch target. In a
 table's check column an empty box at rest is a quiet dot until the row is hovered or focused (decision 0063).

@@ -98,13 +98,15 @@
   .s4-chip:has(> .s4-chip-remove) { --_pad-end: var(--s4-space-2); }
   .s4-chip:has(> .s4-chip-avatar:first-child) { --_pad-start: var(--s4-space-1); }
 
-  /* ---------- filter: selected = the accent fill (primary). A chip never changes size (decision 0043): nothing slides
-     in, so its neighbours never move. .s4-chip-check is kept in the markup for older pages and draws nothing. ---------- */
+  /* ---------- filter: selected = the quiet accent, secondary-container (GitHub #9): in a row of many chips the primary
+     fill was the loudest thing on the screen and fought the one filled main action (decisions 0068, 0070, 0082). A chip
+     never changes size (decision 0043): nothing slides in, so its neighbours never move. .s4-chip-check is kept in the
+     markup for older pages and draws nothing. ---------- */
   .s4-chip-check { display: none; }
   .s4-chip[aria-pressed="true"] {
-    --_bg: var(--md-sys-color-primary);
-    --_fg: var(--md-sys-color-on-primary);
-    --_icon-color: var(--md-sys-color-on-primary);
+    --_bg: var(--md-sys-color-secondary-container);
+    --_fg: var(--md-sys-color-on-secondary-container);
+    --_icon-color: var(--md-sys-color-on-secondary-container);
   }
 
   /* ---------- avatar and remove button ---------- */

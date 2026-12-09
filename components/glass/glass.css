@@ -148,6 +148,18 @@
     :where(.s4-dialog:modal, .s4-bottom-sheet:modal, .s4-side-sheet:modal) { --_glass-tint: var(--s4-glass-tint-opacity-modal-phone); }
   }
 
+  /* dense glass (GitHub #10): a menu whose items carry a supporting line, and any glass marked data-glass="dense" (an app's
+     menu or panel over a busy pane), take the modal tint: at 75% the sentences behind read through its own lines. Medium
+     contrast keeps whichever is firmer; high contrast is solid through the tokens. */
+  :where(.s4-menu:has(.s4-menu-item-supporting), .s4-glass[data-glass="dense"], .s4-menu[data-glass="dense"], .s4-toolbar[data-glass="dense"], .s4-rich-tooltip[data-glass="dense"], .s4-side-sheet[data-glass="dense"], .s4-bottom-sheet[data-glass="dense"]) {
+    --_glass-tint: var(--s4-glass-tint-opacity-dense);
+  }
+  @media (max-width: 599.98px) {
+    :where(.s4-menu:has(.s4-menu-item-supporting), .s4-glass[data-glass="dense"], .s4-menu[data-glass="dense"], .s4-toolbar[data-glass="dense"], .s4-rich-tooltip[data-glass="dense"], .s4-side-sheet[data-glass="dense"], .s4-bottom-sheet[data-glass="dense"]) {
+      --_glass-tint: var(--s4-glass-tint-opacity-dense-phone);
+    }
+  }
+
   /* at most two glass layers: a third glass surface nested inside two others is solid */
   :where(.s4-glass, .s4-menu, .s4-dialog, .s4-bottom-sheet, .s4-side-sheet, .s4-rich-tooltip, .s4-toolbar)
   :where(.s4-glass, .s4-menu, .s4-dialog, .s4-bottom-sheet, .s4-side-sheet, .s4-rich-tooltip, .s4-toolbar)
