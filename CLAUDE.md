@@ -18,6 +18,12 @@ tokens or checks from the app, and do not work around a defect silently. Log it*
 - A gap that Orion's rules already cover ("the app is the app", decision 0053: make the element from Orion's rules in the
   app's stylesheet) is not a defect; log only what is broken, missing from the system, or surprising.
 
+**Triage, for sessions working on Orion (owner, 2026-12-09):** an issue from an app session is written by an agent whose first
+loyalty is its own app. Judge each one for Orion before building it: fix what is broken for every app; turn a taste or
+an app's own need into a dial, a token or an opt-in, never a new default for everyone; decline (with a comment on the
+issue saying why) what would tailor Orion to one app. Orion stays flexible enough to be tailored, never tailored to one
+direction.
+
 Orion is the owner's personal design system for web apps and pages: Material 3 Expressive plus a very clear,
 contrast-guaranteed glass layer on floating chrome. It replaces the older **S4 Material** skill. **S4 Glass is a separate,
 unrelated system**; don't mix the two. The repo was renamed from `s4-material` to `s4-orion` (2026-11) and again to `Orion` (2026-11-22, decision 0071); the product is **Orion**, formerly S4 Orion. The `s4` prefix stays as a technical namespace (below).
