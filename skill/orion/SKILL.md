@@ -119,7 +119,7 @@ S4.theme.restore('my-app-theme', { seed: '#a33a12', gray: 'warm', corners: 'soft
 |---|---|---|
 | `seed` (+ `variant`) | any color, or a named accent; variant `auto` (default) keeps a muted or deep seed's own color | the app has a brand color |
 | `surfaces` | `neutral` (default), `tinted` | the app should be colored all over, Material You style |
-| `gray` | `pure` (default), `warm`, `cool` | a hint of temperature, not a recolor (dark surfaces get a third of it). warm: editorial, food, craft, personal. cool: only when the brand itself is cool; pure suits most tools |
+| `gray` | `pure` (default), `warm`, `cool` | a light-mode temperature: dark mode stays neutral (only `surfaces: 'tinted'` colors dark surfaces). warm: editorial, food, craft, personal. cool: only when the brand itself is cool; pure suits most tools |
 | `page` | `plain` (default), `soft` | dashboards and card-heavy screens: white cards on a soft gray page |
 | `corners` | `round` (default), `soft`, `firm` | soft: friendly but less playful. firm: dense professional tools. Never sharper |
 | `display` | `inter` (default), `serif`, `rounded`, `mono`, `system`, `geometric`, `humanist`, or a font-family | headings and big numbers carry the brand |

@@ -314,12 +314,12 @@ console.log('the base layer leaves an app\'s own markup alone; the input script;
   /* and core.js alone still installs them */
   await p2.goto(`http://127.0.0.1:${server.address().port}/components/base/themes.html`, { waitUntil: 'load' });
   expect(await p2.evaluate(() => window.__s4count) === 1, 'core.js alone installs the listeners once');
-  /* dense glass: a menu with supporting lines and data-glass="dense" take the dense tint; a plain menu keeps the float tint */
+  /* dense glass is opt-in: data-glass="dense" takes the dense tint; a two-line menu without it and a plain menu keep the float tint */
   const tint = await p2.evaluate(() => {
     const mk = (html, attrs) => { const m = document.createElement('div'); m.className = 's4-menu'; Object.entries(attrs || {}).forEach(([k, v]) => m.setAttribute(k, v)); m.innerHTML = html; document.body.appendChild(m); const t = getComputedStyle(m).getPropertyValue('--_glass-tint').trim(); m.remove(); return t; };
     return { two: mk('<button class="s4-menu-item"><span class="s4-menu-item-text">Match<span class="s4-menu-item-supporting">Pair the line with a statement entry</span></span></button>'), dense: mk('<button class="s4-menu-item">Match</button>', { 'data-glass': 'dense' }), plain: mk('<button class="s4-menu-item">Match</button>') };
   });
-  expect(tint.two === '0.9' && tint.dense === '0.9' && tint.plain === '0.75', `dense glass on two-line menus and data-glass="dense", float tint otherwise (GitHub #10; ${JSON.stringify(tint)})`);
+  expect(tint.two === '0.75' && tint.dense === '0.9' && tint.plain === '0.75', `dense glass only with data-glass="dense", float tint otherwise, two-line menus included (GitHub #10; ${JSON.stringify(tint)})`);
   await p2.close();
 }
 await browser.close(); server.close();

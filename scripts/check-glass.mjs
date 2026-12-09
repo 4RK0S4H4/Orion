@@ -31,7 +31,7 @@ for (const mode of ['light', 'dark']) {
   const filt = (v) => Math.min(255, Math.max(0, ((v - 127.5) * c + 127.5) * b));   /* CSS contrast() then brightness() on sRGB */
   const lo = filt(0), hi = filt(255);
   let worst = { r: Infinity }, denseWorst = Infinity;
-  /* dense glass (GitHub #10): menus with supporting lines and data-glass="dense" take the dense tint (and a firmer one on a
+  /* dense glass (GitHub #10): glass an app marks data-glass="dense" (opt-in) takes the dense tint (and a firmer one on a
      phone); the text on it, and on the selected and filled items inside it, is proven at each of them as at the float tint */
   const td = val('--s4-glass-tint-opacity-dense', mode), tdp = val('--s4-glass-tint-opacity-dense-phone', mode);
   if (!(td >= t && tdp >= td)) { failures++; console.error(`  x ${mode}: dense glass (${td}, phone ${tdp}) must be at least the float tint ${t}`); }

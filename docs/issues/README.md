@@ -45,13 +45,14 @@ design calls were delegated by the owner; a framework app with no orion.js is fi
 - **183.** Done 2026-12-09 (GitHub #8). A round checkbox read as a radio. It is a rounded square: 28% of the box on round,
   a third of the control's corner on soft and firm, never sharp. The page checker (`silentAudit` shape) and the suite's dial
   pass fail a round or sharp box; `tests/fixtures/bad-checkbox-round.html`. This changes decision 0023's "filled circle"
-  for the checkbox (owner delegated).
+  for the checkbox (owner approved, 2026-12-09).
 - **184.** Done 2026-12-09 (GitHub #9). A selected filter chip was the primary fill, louder than the main action. It is
   `secondary-container` / `on-secondary-container`; the page checker counts a pressed chip in any accent fill, so
   `loud-screen.html` still warns on the pressed "All".
-- **185.** Done 2026-12-09 (GitHub #10). A 75% menu let sentences behind read through. Menus with supporting lines take the
-  dense tint (90%, 96% on a phone) by themselves; `data-glass="dense"` opts any glass in. `check-glass` proves the dense
-  tints; `npm run test:checker` reads the tint on a two-line, a marked and a plain menu.
+- **185.** Done 2026-12-09 (GitHub #10). A 75% menu let sentences behind read through. Opt-in only (the owner keeps 75%):
+  `data-glass="dense"` gives a menu or popup whose items are sentences, over busy text, the dense tint (90%, 96% on a
+  phone); nothing turns dense by itself. `check-glass` proves the dense tints; `npm run test:checker` reads the tint on a
+  two-line (75%), a marked (90%) and a plain (75%) menu.
 - **186.** Done 2026-12-09 (GitHub #11). Tabular figures on every table, input and select spaced "Pre-authorized". Now on
   `.s4-num`, number cells, number, date and time fields, `output` and `time` only.
 - **187.** Done 2026-12-09 (GitHub #12). Without core.js fields rang on every click. `orion.input.min.js` (718 bytes) sets
@@ -61,9 +62,11 @@ design calls were delegated by the owner; a framework app with no orion.js is fi
   did not survive minification. It matches only calls on the clipboard and accepts `/*! s4-clipboard-helper */`; the exempt
   call is the one nearest the marker. `ok-clipboard-library.html`, `ok-clipboard-minified.html` and the single-file fixture
   prove no false error; `bad-clipboard*.html` still fail.
-- **189.** Done 2026-12-09 (GitHub #17). Cool gray turned dark mode blue-gray (`surface` `#0b0e13`). Dark surfaces get a third
-  of the chroma (`#0d0e10`); the pro-tool pairing no longer pushes cool. Before and after:
-  `img/2026-12-09-cool-gray-dark.png`.
+- **189.** Done 2026-12-09 (GitHub #17). Cool gray turned dark mode blue-gray (`surface` `#0b0e13`). The owner: "I don't want
+  cool gray as the default for dark mode, preferably neutral unless of course the app's accent takes over." The gray dial is
+  now a light-mode temperature: under warm and cool every dark role is its pure gray (`surface` `#0e0e0e`), and
+  `check:gray` fails a dark role with a hue; only the accent's tinted surfaces mode colors dark surfaces. The pro-tool
+  pairing no longer pushes cool. Before and after: `img/2026-12-09-cool-gray-dark.png`.
 
 ## Found by review 6 (2026-12-06, round 0068 workstream B, branch `round68/b`; workstream A has 145 to 159)
 

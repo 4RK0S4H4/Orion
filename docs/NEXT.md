@@ -15,12 +15,13 @@ The Bank Reconciliation app (React, single-file Vite build, `orion.core.min.css`
 `from-app` issues; the owner delegated the design calls. Built for 1.3.0 (CHANGELOG `[1.3.0] - Unreleased`,
 `migrations/1.3.0.json` `fixed` and `fixed_github`): `orion.tokens.min.css` (#6) and `orion.input.min.js` (#12) for apps that
 draw their own elements; a base layer that leaves app markup alone (#5, #11); a rounded-square checkbox (#8, a change to
-0023's circle for the checkbox); `secondary-container` selected chips (#9); dense glass on two-line menus and
-`data-glass="dense"` (#10); a gray dial that is only a hint in dark mode (#17); the page checker on single-file builds,
+0023's circle for the checkbox); `secondary-container` selected chips (#9); opt-in dense glass,
+`data-glass="dense"` (#10); a gray dial that is a light-mode temperature, dark mode neutral (#17, owner); the page checker on single-file builds,
 any Chromium and minified clipboard helpers (#4, #13). Each has a fixture or a test in `npm run test:checker`.
 **Next:** merge with `round69/liquid` (both add `migrations/1.3.0.json` and a 1.3.0 CHANGELOG heading: keep both sets of
-entries), then close the GitHub issues. **Needs the owner:** whether the checkbox change should be its own decision record
-(it amends 0023 for checkboxes), and a look at cool and warm gray in dark mode.
+entries), then close the GitHub issues. The owner approved #8 and #9 as built and chose
+#17's neutral dark mode and #10's opt-in dense glass (2026-12-09). **Needs the owner:** whether the checkbox change should
+be its own decision record (it amends 0023 for checkboxes).
 
 ## Before (2026-12-06, round 0068, branch `round68/b`): review 6's items H1, A1, A2, F3, F4 and C1 (issues 160 to 166)
 
