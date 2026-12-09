@@ -47,7 +47,8 @@ const R = JSON.parse(wr.stdout || '{}');
 expect(wr.status === 0, `--write exits 0 (exit ${wr.status}${wr.stderr ? ': ' + wr.stderr.trim().split('\n').pop() : ''})`);
 const orig = (f) => text(join(fx, 'app-1.0', f));
 const want = {
-  'app.js': orig('app.js').replace('S4.transition.drop(', 'S4.transition.follow(').replace('S4.transition.slide(', 'S4.transition.pop(').replace('S4.transition.unfold(', 'S4.transition.follow('),
+  /* 1.2.0 renamed drop and unfold to follow and slide to pop; 1.3.0 renames those to emerge (decision 0091) */
+  'app.js': orig('app.js').replace('S4.transition.drop(', 'S4.transition.emerge(').replace('S4.transition.slide(', 'S4.transition.emerge(').replace('S4.transition.unfold(', 'S4.transition.emerge('),
   'README.md': orig('README.md').replace('skill/s4-orion/', 'skill/orion/').replace('`s4-orion.skill`', '`orion.skill`').replace('https://4rk0s4h4.github.io/s4-orion/', 'https://4rk0s4h4.github.io/Orion/').replace('https://github.com/4RK0S4H4/s4-orion', 'https://github.com/4RK0S4H4/Orion'),
   'index.html': orig('index.html').replace('<meta charset="utf-8">', `<meta charset="utf-8">\n<meta name="orion" content="${version}">`),
   'app.css': orig('app.css'),
@@ -76,7 +77,9 @@ expect(/\*\*Nothing is outlined\*\*[^\n]*Places: index\.html:29/.test(md), 'the 
   const unusedR = (R.removals || []).filter((r) => !r.where.length), line = sec.split('\n').filter((l) => /^- Also retired, not used by this app \(\d+\): /.test(l));
   expect(unusedR.some((r) => r.name === '--s4-glass-edge-width') && !/\*\*token --s4-glass-edge-width\*\*/.test(md), 'a retired glass token the app never wrote is not listed as a removal to do');
   expect(line.length === 1 && line[0].includes(`(${unusedR.length})`) && unusedR.every((r) => line[0].includes('`' + r.name + '`')), `the ${unusedR.length} retired names the app does not use share one line`);
-  expect(!/^- \*\*/m.test(sec) && /^- None in this app\./m.test(sec), 'with nothing used, the by-hand list says so');
+  /* the one removal this app uses is containerTransform (gone in 1.3.0, decision 0091): only it is listed by hand */
+  const byHand = sec.split('\n').filter((l) => /^- \*\*/.test(l));
+  expect(byHand.length === 1 && /\*\*api S4\.transition\.containerTransform\*\*/.test(byHand[0]), `only the removal the app uses is listed by hand (${byHand.length})`);
 }
 expect(/app\.css:6: [^\n]*Orion issue #70[^\n]*Issue 70 is fixed in 1\.2\.0: this workaround may now be unnecessary/.test(md), 'the report flags the workaround whose issue is fixed, and leaves it in place');
 if (R.check && /Playwright is not installed/.test(R.check)) console.log('  ! Playwright is not installed: the page checker part is skipped');
@@ -132,8 +135,12 @@ m12.removals = []; m12.renames.push({ kind: 'class', from: 's4-gone', to: 's4-no
 writeFileSync(join(migs, `${version}.json`), JSON.stringify(m12));
 const c3 = ck(['--base', join(out, 'api-gone.json'), '--migrations', migs]);
 expect(c3.status === 1 && /renames class s4-gone to s4-nowhere, which this build does not have/.test(c3.stderr) && !/token --s4-gone is in/.test(c3.stderr), 'a rename to a missing name fails; a rename to a real one passes');
-m12.renames = m12.renames.filter((r) => r.kind !== 'skill' && !/gone/.test(r.from));
+m12.renames = m12.renames.filter((r) => !/gone/.test(r.from));
 writeFileSync(join(migs, `${version}.json`), JSON.stringify(m12));
+/* the skill's rename is in 1.2.0's file, whatever version this build is */
+const m120 = JSON.parse(text(join(migs, '1.2.0.json')));
+m120.renames = m120.renames.filter((r) => r.kind !== 'skill');
+writeFileSync(join(migs, '1.2.0.json'), JSON.stringify(m120));
 const c4 = ck(['--base', join(root, 'releases/1.1.0/api.json'), '--migrations', migs]);
 expect(c4.status === 1 && /skill s4-orion is in the 1\.1\.0 API/.test(c4.stderr), 'the real 1.2.0 skill rename is required: dropping its entry fails');
 
