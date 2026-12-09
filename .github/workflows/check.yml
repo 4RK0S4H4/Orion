@@ -27,6 +27,8 @@ jobs:
       - run: npm install --no-save playwright@1.63.0
       - run: npx playwright install --with-deps chromium
       - run: npm run test:suite -- --browser=chromium
+        env:
+          S4_MID_LATE: tests/out/late   # temporary: pictures of a late change (round 0069)
       - run: npm run test:pages
       - run: npm run test:checker
       - run: npm run test:back
