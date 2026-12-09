@@ -31,7 +31,7 @@ rejects it. Live, with the scrubber: [motion page](https://4rk0s4h4.github.io/Or
 | | **Bend** | An icon turns into its next state: chevrons, sort arrows | The icon turns over. 200ms | `--s4-motion-bend` |
 | **Appear** | **Reveal** | Content opens in the page, where you asked for it: accordion, inline expand, a composer under a message, a row's details | The box grows on a calm 300ms spring and pushes what is below; what is inside fades in just behind, rising 4px | `S4.transition.reveal(el, { open })` (the script sizes the box); `--s4-motion-reveal-content` for the fade without script |
 | | **Emerge** | Glass that appears out of its cause: menus, selects, the date picker, tooltips and rich tooltips, snackbars, questions (0090), floating panels (from a button or the FAB), the palette | The glass layer (its tint, blur and line) grows by transform from the edge that touches its cause: the far edge leads on the ink spring with ink's own small overshoot, the near edge holds. How far it grows scales with its size (14%, 4 to 44px), so every surface lands in the same 250ms. Its content never scales: it fades in once the glass is most of the way there, rising 4px, a menu's items one after another. Leaving: the content goes first, then the glass shrinks back toward its cause on the calm spring (200ms) and fades. A modal's page dims with `S4.transition.scrim(dialog, open)` | `S4.transition.emerge(el, { open, from })`: `from` is the element that caused it, or the edge it lives at (`'bottom'`, `'top'`, `'start'`, `'end'`). Tokens: `--s4-motion-emerge` (growing), `--s4-motion-emerge-calm` (leaving), `--s4-motion-emerge-content` (the content's fade) |
-| **Change view** | **Switch** | Sibling views: tabs, destinations, steps, a pane on a phone, the next month | The old view slides 30px away and fades, the new one comes in from the side you are heading, on the ink spring, so a tab's ink and the view it brings arrive together | `S4.transition.sharedAxis(from, to, dir)`; one view on its own: `S4.transition.enter(view, dir)` |
+| **Change view** | **Switch** | Sibling views: tabs, destinations, steps, a pane on a phone, the next month | The old view slides 30px away and fades, the new one comes in from the side you are heading, on the ink spring, so a tab's ink and the view it brings arrive together | `--s4-motion-switch` (the slide), `--s4-motion-switch-fade` (the fade in), `--s4-travel-switch`; `S4.transition.sharedAxis(from, to, dir)`; one view on its own: `S4.transition.enter(view, dir)` |
 | **Wait** | **Loop** | Loading: skeleton wave, progress | The only motion that repeats. One slow cycle; still under reduced motion | `animation: <name> var(--s4-…-cycle) var(--s4-motion-loop) infinite`; an app's own loop uses `--s4-loop-cycle` |
 
 A plain fade with no movement (`S4.transition.fade(el, open)`) is State applied to something that appears, such as
@@ -52,6 +52,50 @@ transition: transform var(--s4-motion-ink), background-color var(--s4-motion-sta
 Each pattern only takes the properties it is for (State: colors, opacity, shadow; Ink: transform, position, size of a
 fill; Morph: corners, padding, width; Bend: transform; Emerge: transform and opacity, never a size). Never `transition: all`, never a raw duration,
 `cubic-bezier()` or a spring token in a component. Don't add a reduced-motion query: the tokens handle it.
+
+Every pattern has its tokens, so an app that draws its own surfaces without `orion.js` (React, a CSS-only page) can follow
+them (GitHub #3, #14):
+
+| Token | What it is |
+|---|---|
+| `--s4-motion-emerge`, `--s4-motion-emerge-calm` | Emerge's glass layer growing (ink spring) and going back (calm spring) |
+| `--s4-motion-emerge-content`, `--s4-motion-emerge-delay` | the content fading in behind the glass, after a short wait (80ms) |
+| `--s4-motion-switch`, `--s4-motion-switch-fade` | Switch: the views sliding (ink spring) and fading in |
+| `--s4-travel-emerge`, `--s4-travel-emerge-cross` | the scale the glass layer starts at along and across the axis it grows on (0.86 and 0.93 at standard energy) |
+| `--s4-travel-emerge-content` | how far the content rises as it fades in (4px) |
+| `--s4-travel-switch` | how far a view slides (30px) |
+| `--s4-motion-hover-delay` | how long a pointer rests before a tooltip shows (350ms); an app's own hover hint waits the same (GitHub #16) |
+
+The travel tokens follow `data-energy` (calm 0.6, lively 1.25 of the amount) and are "no movement" under reduced motion
+(the system setting or `data-motion="reduced"`), so only the fades remain; the spatial springs take 0ms there too.
+
+**Emerge without the script**, for a surface whose cause is on a known side (a menu under its button, a toast at the
+bottom). Its glass is a layer of its own behind the content, Orion's glass for that layer alone
+(`class="s4-glass" data-glass-scope="self"`, GitHub #15: tint, blur, edge line and every solid fallback, with nothing
+inside remapped), and only that layer grows, from the side that touches the cause; the content never scales:
+
+```html
+<div class="my-menu" data-open>
+  <span class="my-menu-glass s4-glass" data-glass-scope="self" aria-hidden="true"></span>
+  …the items…
+</div>
+```
+
+```css
+.my-menu { position: fixed; isolation: isolate; }
+.my-menu-glass { position: absolute; inset: 0; z-index: -1; border-radius: inherit; transform-origin: top; }
+.my-menu[data-open] > .my-menu-glass { animation: my-emerge var(--s4-motion-emerge) both; }
+.my-menu[data-open] > :not(.my-menu-glass) {
+  animation: my-emerge-content var(--s4-motion-emerge-content) var(--s4-motion-emerge-delay) both;
+}
+@keyframes my-emerge { from { transform: scale(var(--s4-travel-emerge-cross), var(--s4-travel-emerge)); opacity: 0; } }
+@keyframes my-emerge-content { from { transform: translateY(var(--s4-travel-emerge-content)); opacity: 0; } }
+```
+
+From the start or end edge, swap the two scales (`scale(var(--s4-travel-emerge), var(--s4-travel-emerge-cross))`) and
+set `transform-origin` to that side. Leaving runs the other way on `--s4-motion-emerge-calm`, the content first.
+`--s4-motion-emerge-delay` (80ms) is how long the content waits for the glass. A surface that does not need Emerge
+takes `class="s4-glass" data-glass-scope="self"` itself.
 
 ## In script
 

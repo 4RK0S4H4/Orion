@@ -24,6 +24,28 @@ labelled `from-app` (form `.github/ISSUE_TEMPLATE/from-app.yml`) or as entries i
 `issues/<app>-<date>`. Every round starts by moving each of them here, numbered, with its image in `img/` (the Triage step
 in [`../PLAN.md`](../PLAN.md)).
 
+## From the Bank Reconciliation app (2026-12-09, round 0069, branch `round69/liquid`; GitHub `from-app` issues)
+
+The owner's React app (a single-file Vite build, `orion.core.min.css` without `orion.js`) logged these. The other from-app
+issues of that app (GitHub #4 to #6, #8 to #13, #17) are handled in a parallel workstream.
+
+- **170.** Done 2026-12-09 (round 0069, GitHub #3, decision 0091). No CSS motion tokens for the patterns that were script
+  only (Pop, Rise, Follow, Switch). Emerge has `--s4-motion-emerge`, `-emerge-calm`, `-emerge-content` and
+  `-emerge-delay`; Switch has `--s4-motion-switch` and `-switch-fade` (both follow `data-energy`). A CSS-only recipe for
+  Emerge from a known side is in `docs/foundations/motion.md` (and the skill's `references/motion.md`).
+- **171.** Done 2026-12-09 (round 0069, GitHub #14). No travel tokens, and reduced motion had to be handled by hand:
+  `--s4-travel-emerge`, `-emerge-cross`, `-emerge-content` and `--s4-travel-switch` follow `data-energy` and are "no movement"
+  under `prefers-reduced-motion` and `data-motion="reduced"` (`tests/checker.mjs` proves both).
+- **172.** Done 2026-12-09 (round 0069, GitHub #16). `--s4-motion-hover-delay` (350ms) is the tooltip's own delay, read
+  by `tooltip.js`, for an app's own hover hints.
+- **173.** Done 2026-12-09 (round 0069, GitHub #7, decision 0088). The device-pixel width of the glass line is public as
+  `--s4-size-hairline` (1px, .5px at 2x, a third at 3x); `--_hair` stays as its alias. Documented beside
+  `--s4-glass-edge-line` in `docs/foundations/glass.md`.
+- **174.** Done 2026-12-09 (round 0069, GitHub #15). `.s4-glass` also remaps the roles inside (fields, wells, on-surface-variant),
+  so an app's own floating chrome could not take glass alone. `class="s4-glass" data-glass-scope="self"` is the surface alone
+  (tint, blur, edge line, solid fallbacks, the two-layer limit) with nothing inside remapped; the page checker counts it as
+  glass like any `.s4-glass` (`tests/checker.mjs` proves both sides).
+
 ## Found by review 6 (2026-12-06, round 0068 workstream B, branch `round68/b`; workstream A has 145 to 159)
 
 - **160.** Done 2026-12-06 (round 0068, review 6 H1). The hub failed its own page checker with 7 warnings: four accent fills at

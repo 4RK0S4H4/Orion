@@ -270,6 +270,33 @@ const audit = await page.evaluate(() => { const d = document.createElement('sect
 expect(audit.some((m) => /data-energy="frantic"/.test(m) && /calm, standard or lively/.test(m)), 'S4.theme.audit lists an unknown data-energy in the markup');
 await page.waitForTimeout(100);
 expect(warns.some((m) => /data-energy="frantic"/.test(m)), 'an unknown dial attribute set on an element warns');
+/* GitHub #3, #14, #7, #15: the tokens an app without orion.js draws from */
+console.log('tokens for apps without the script');
+const tok = await page.evaluate(() => {
+  const v = (n, e = document.documentElement) => getComputedStyle(e).getPropertyValue(n).trim();
+  const g = document.createElement('div'); g.className = 's4-glass'; g.setAttribute('data-glass-scope', 'self'); g.style.cssText = 'position:fixed;top:8px;left:8px;padding:8px';
+  const f = document.createElement('div'); g.appendChild(f); document.body.appendChild(g);
+  const a = document.createElement('div'); a.className = 's4-glass'; a.style.cssText = 'position:fixed;top:8px;left:200px'; const af = document.createElement('div'); a.appendChild(af); document.body.appendChild(a);
+  const cs = getComputedStyle(g), r = {
+    self: v('--md-sys-color-surface-container', f) === v('--md-sys-color-surface-container') && v('--md-sys-color-on-surface-variant', f) === v('--md-sys-color-on-surface-variant'),
+    remapped: v('--md-sys-color-surface-container', af) !== v('--md-sys-color-surface-container'),
+    glass: (cs.backdropFilter || cs.webkitBackdropFilter || 'none') !== 'none' && /inset/.test(cs.boxShadow),
+    tokens: ['--s4-motion-emerge', '--s4-motion-emerge-calm', '--s4-motion-emerge-content', '--s4-motion-emerge-delay', '--s4-motion-switch', '--s4-motion-switch-fade', '--s4-motion-hover-delay', '--s4-size-hairline'].filter((n) => !v(n)),
+    travel: [v('--s4-travel-emerge'), v('--s4-travel-switch')]
+  };
+  const t = document.createElement('div'); t.style.cssText = 'width:calc(100px * var(--s4-travel-emerge));height:var(--s4-travel-switch)'; document.body.appendChild(t);
+  r.standard = [t.getBoundingClientRect().width, t.getBoundingClientRect().height];
+  document.documentElement.setAttribute('data-motion', 'reduced');
+  r.reduced = [t.getBoundingClientRect().width, t.getBoundingClientRect().height];
+  document.documentElement.removeAttribute('data-motion');
+  g.remove(); a.remove(); t.remove();
+  return r;
+});
+expect(tok.self && tok.remapped, `.s4-glass[data-glass-scope="self"] leaves the roles inside alone; plain .s4-glass remaps them (${tok.self}, ${tok.remapped})`);
+expect(tok.glass, '.s4-glass[data-glass-scope="self"] is still glass: blur and its edge line');
+expect(!tok.tokens.length, `the Emerge, Switch, hover-delay and hairline tokens are defined (${tok.tokens.join(', ') || 'all'})`);
+expect(Math.abs(tok.standard[0] - 86) < 0.6 && Math.abs(tok.standard[1] - 30) < 0.6, `travel at standard energy: Emerge scale .86, Switch 30px (${tok.standard})`);
+expect(tok.reduced[0] === 100 && tok.reduced[1] === 0, `travel under data-motion="reduced": no movement (${tok.reduced})`);
 await browser.close(); server.close();
 
 console.log(fails.length ? `\n${fails.length} checker proof(s) failed.` : '\nChecker proofs passed.');

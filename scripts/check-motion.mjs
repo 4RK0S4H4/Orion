@@ -28,7 +28,12 @@ export const PATTERNS = {
   emerge: ['transform', 'opacity'],
   'emerge-calm': ['transform', 'opacity'],
   'emerge-content': ['opacity', 'transform'],
+  /* Switch (sibling views): the views slide on the ink spring and fade in (GitHub #3: a token for CSS-only apps). */
+  switch: ['transform', 'translate'],
+  'switch-fade': ['opacity'],
 };
+/* tokens in motion.css that are not a pattern: Loop's easing and the hover delay (GitHub #16), each read by its owner */
+const NOT_PATTERNS = { loop: null, 'hover-delay': 'components/tooltip/tooltip.js', 'emerge-delay': 'components/motion/motion.js' };
 const LOOP_EASING = ['linear', 'ease-in-out', 'var(--s4-motion-loop)'];
 const problems = [];
 const bad = (file, line, msg) => problems.push(`${file}:${line}  ${msg}`);
@@ -126,7 +131,8 @@ const doc = readFileSync(join(root, 'docs/foundations/motion.md'), 'utf8');
 const engine = readFileSync(join(root, 'components/motion/motion.js'), 'utf8');
 for (const p of defined) if (new RegExp(`timing\\([^)]*'${p}'|'${p}' : '|: '${p}'`).test(engine)) used.add(p);   /* read by S4.transition (Emerge, Switch) */
 for (const p of defined) {
-  if (p !== 'loop' && !PATTERNS[p]) bad('components/motion/motion.css', 1, `--s4-motion-${p} is not in the checker's pattern list`);
+  if (p in NOT_PATTERNS) { if (NOT_PATTERNS[p] && !readFileSync(join(root, NOT_PATTERNS[p]), 'utf8').includes('--s4-motion-' + p)) bad('components/motion/motion.css', 1, `--s4-motion-${p} is not read by ${NOT_PATTERNS[p]}`); if (!doc.includes('--s4-motion-' + p)) bad('docs/foundations/motion.md', 1, `--s4-motion-${p} is not described`); continue; }
+  if (!PATTERNS[p]) bad('components/motion/motion.css', 1, `--s4-motion-${p} is not in the checker's pattern list`);
   if (!doc.includes('--s4-motion-' + p)) bad('docs/foundations/motion.md', 1, `--s4-motion-${p} is not described`);
   if (!used.has(p)) bad('components/motion/motion.css', 1, `--s4-motion-${p} is not used by any component: remove it or use it`);
 }
@@ -148,7 +154,7 @@ for (const m of tokenCss.matchAll(/:where\(\[data-energy="(\w+)"\][^)]*\)\s*\{([
   const [, level, body] = m;
   for (const d of body.matchAll(/--s4-motion-([a-z-]+):\s*var\((--[\w-]+)-duration\) var\((--[\w-]+)\)/g)) {
     const [, pat, durOf, spring] = d;
-    if (!['ink', 'emerge', 'morph', 'bend'].includes(pat)) bad('components/motion/motion.css', 1, `energy ${level} may not change --s4-motion-${pat} (only ink, emerge, morph, bend)`);
+    if (!['ink', 'emerge', 'switch', 'morph', 'bend'].includes(pat)) bad('components/motion/motion.css', 1, `energy ${level} may not change --s4-motion-${pat} (only ink, emerge, switch, morph, bend)`);
     if (durOf !== spring) bad('components/motion/motion.css', 1, `energy ${level}: --s4-motion-${pat} mixes ${durOf} with ${spring}`);
     const o = overshoot(spring);
     if (o === null) { bad('components/motion/motion.css', 1, `energy ${level}: ${spring} is not a spring token`); continue; }
@@ -164,7 +170,7 @@ for (const [name, t] of Object.entries(T)) {
   if (/-calm-/.test(name) && o > 0) bad('tokens/src/motion.tokens.json', 1, `${name.replace(/-duration$/, '')} is calm but overshoots ${o}%`);
   if (/-lively-/.test(name) && o > 7) bad('tokens/src/motion.tokens.json', 1, `${name.replace(/-duration$/, '')} overshoots ${o}% (7% at most)`);
 }
-const table = api.match(/var ENERGY = \{([\s\S]*?)\n  \};/);
+const table = api.match(/var ENERGY = \{([\s\S]*?)\};/);
 if (!table) bad('components/motion/motion.js', 1, 'the ENERGY table is missing');
 else {
   const lively = table[1].match(/lively:[^\n]*spring: \{([^}]*)\}/);

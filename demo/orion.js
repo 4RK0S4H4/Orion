@@ -957,10 +957,11 @@
       if (!M.reduced()) lay([{ transform: ls ? ls.transform : open ? c.small : 'none' }, { transform: open ? 'none' : c.small }], open ? 'emerge' : 'emerge-calm', 40);
       lay([{ opacity: ls ? ls.opacity : +!open }, { opacity: +open }], 'state', 120);
     }
+    var wait80 = parseFloat(S4.util.css('--s4-motion-emerge-delay', el)) || 80;
     list.forEach(function (p, i) {
       var o = seen[i] != null ? seen[i] : +!open;
       anims.push(track(el, p.animate([{ opacity: o, transform: open && seen[i] == null ? 'translateY(' + travel(el, 4) + 'px)' : 'none' }, { opacity: +open, transform: 'none' }],
-        timing(el, open ? 'emerge-content' : 'state', { delay: open ? (glass && !ls ? 80 : 0) + Math.min(i, 8) * step : 0 }))));
+        timing(el, open ? 'emerge-content' : 'state', { delay: open ? (glass && !ls ? wait80 : 0) + Math.min(i, 8) * step : 0 }))));
     });
     return settle(el, anims, !open).then(function (done) { if (done && open) hand(el, false); return done; });
   }
@@ -1022,8 +1023,8 @@
     var now = begin(el);
     var dist = !dir ? 0 : travel(el, (opts && opts.distance) || parseFloat(S4.util.css('--s4-motion-pattern-shared-axis-distance')) || 30);
     var d = dist * (dir < 0 ? -1 : 1) * (getComputedStyle(el).direction === 'rtl' ? -1 : 1);
-    var t = track(el, el.animate([{ transform: now ? now.transform : 'translateX(' + d + 'px)' }, { transform: 'none' }], timing(el, 'ink')));   /* Switch rides the ink spring (0091) */
-    var o = track(el, M.animate(el, [{ opacity: now ? now.opacity : 0 }, { opacity: 1 }], 'effects'));
+    var t = track(el, el.animate([{ transform: now ? now.transform : 'translateX(' + d + 'px)' }, { transform: 'none' }], timing(el, 'switch')));   /* Switch rides the ink spring (0091) */
+    var o = track(el, el.animate([{ opacity: now ? now.opacity : 0 }, { opacity: 1 }], timing(el, 'switch-fade')));
     return settle(el, [t, o], false);
   }
 
@@ -1062,8 +1063,8 @@
         along.forEach(function (e) { fade(e, true); });
         if (!to) return resolve();
         to.hidden = false;
-        var moves = movers(to).map(function (m) { return m.animate([{ transform: 'translateX(' + d + 'px)' }, { transform: 'none' }], timing(to, 'ink')); });
-        var show = M.animate(to, [{ opacity: 0 }, { opacity: 1 }], 'effects');
+        var moves = movers(to).map(function (m) { return m.animate([{ transform: 'translateX(' + d + 'px)' }, { transform: 'none' }], timing(to, 'switch')); });
+        var show = to.animate([{ opacity: 0 }, { opacity: 1 }], timing(to, 'switch-fade'));
         state.anims = moves.concat(show);
         Promise.all(state.anims.map(function (a) { return a.finished; })).then(function () { state.anims.forEach(function (a) { a.cancel(); }); resolve(); }, resolve);
       };
@@ -10188,7 +10189,8 @@ S4.register('sheet', function () {});
    (light dismiss closes it). */
 (function () {
   var S4 = window.S4, tip = null, owner = null, showTimer = null, hideTimer = null, uid = 0;
-  var DELAY = 350, LONG_PRESS = 1500;   /* 0042: a little quicker to appear */
+  var DELAY = 350, LONG_PRESS = 1500;   /* 0042: a little quicker to appear; --s4-motion-hover-delay (motion.css) when set */
+  function delay() { return parseFloat(S4.util.css('--s4-motion-hover-delay')) || DELAY; }
   function ensureTip() {
     if (tip && tip.isConnected) return tip;
     tip = document.createElement('div'); tip.className = 's4-tooltip'; tip.id = 's4-tooltip'; tip.setAttribute('role', 'tooltip'); tip.hidden = true; tip.setAttribute('data-s4-skip', '');
@@ -10228,11 +10230,11 @@ S4.register('sheet', function () {});
     S4.util.all(scope, '[data-tooltip]').forEach(function (el) {
       if (!S4.util.once(el, 'tooltip')) return;
       var press = null;
-      el.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') { clearTimeout(showTimer); showTimer = setTimeout(function () { show(el); }, DELAY); } });
+      el.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') { clearTimeout(showTimer); showTimer = setTimeout(function () { show(el); }, delay()); } });
       el.addEventListener('pointerleave', function () { hide(); });
       el.addEventListener('focus', function () { if (el.matches(':focus-visible')) show(el); });
       el.addEventListener('blur', function () { hide(true); });
-      el.addEventListener('pointerdown', function (e) { if (e.pointerType !== 'mouse') press = setTimeout(function () { show(el); setTimeout(function () { hide(true); }, LONG_PRESS); }, DELAY); });
+      el.addEventListener('pointerdown', function (e) { if (e.pointerType !== 'mouse') press = setTimeout(function () { show(el); setTimeout(function () { hide(true); }, LONG_PRESS); }, delay()); });
       el.addEventListener('pointerup', function () { clearTimeout(press); });
       el.addEventListener('click', function () { hide(true); });
     });
@@ -10244,7 +10246,7 @@ S4.register('sheet', function () {});
       var pinned = false, t = null;
       function open() { if (rt.matches(':popover-open')) return; rt.showPopover(); S4.position(rt, anchor, { gap: 4 }); anchor.setAttribute('aria-expanded', 'true'); S4.transition.emerge(rt, { from: anchor }); }
       function close() { if (!rt.matches(':popover-open')) return; rt.hidePopover(); anchor.setAttribute('aria-expanded', 'false'); pinned = false; }
-      anchor.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') { clearTimeout(t); t = setTimeout(open, DELAY); } });
+      anchor.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') { clearTimeout(t); t = setTimeout(open, delay()); } });
       anchor.addEventListener('pointerleave', function () { clearTimeout(t); if (!pinned) t = setTimeout(close, 300); });
       rt.addEventListener('pointerenter', function () { clearTimeout(t); });
       rt.addEventListener('pointerleave', function () { if (!pinned) t = setTimeout(close, 300); });

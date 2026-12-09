@@ -28,6 +28,7 @@ shows: at least 1.2:1 between the line on the glass and the glass (Orion's own l
 **Don't**
 - Don't draw a rim, a glow, a shade or a line on only some sides of floating glass in an app: the page checker and the
   suite fail it (`tests/fixtures/bad-edge.html`).
+- `class="s4-glass" data-glass-scope="self"` gives an app's own floating chrome the glass surface alone (tint, blur, edge line, solid fallbacks) without remapping the roles inside (GitHub #15). `--s4-size-hairline` is the line's public width, one device pixel (GitHub #7).
 - Don't set `--s4-glass-edge-line` to a fixed white or ink (it cannot show on glass of the same lightness), don't color it with the accent, and don't put glass on content (cards, lists, panes, fields).
 
 **Accessibility:** text on glass is `on-surface`, proven at 4.5:1 over any backdrop for every seed by

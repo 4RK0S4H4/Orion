@@ -30,13 +30,21 @@ background-color: color-mix(in srgb, var(--s4-glass-tint-float) 75%, transparent
 backdrop-filter: blur(8px) saturate(1.5);                                            /* no backdrop dimming needed at 75% */
 --s4-glass-edge-line: color-mix(in srgb, currentColor 20%, transparent);   /* the glass's own text color: 20%, 17% on dark glass */
 --_hair: 1px;   /* one device pixel: .5px at 2x, 1px / 3 at 3x */
-box-shadow: inset 0 0 0 var(--_hair) var(--s4-glass-edge-line);   /* floating glass: one device-pixel line all round */
+box-shadow: inset 0 0 0 var(--s4-size-hairline) var(--s4-glass-edge-line);   /* floating glass: one device-pixel line all round */
 /* docked glass draws the same line only on the edge that faces the content, e.g. the nav bar:
-   box-shadow: inset 0 var(--_hair) 0 0 var(--s4-glass-edge-line);   no rim, no glow, no shade, no shadow */
+   box-shadow: inset 0 var(--s4-size-hairline) 0 0 var(--s4-glass-edge-line);   no rim, no glow, no shade, no shadow */
 ```
 
 Components don't write this: `glass.css` applies it to the listed components in its own cascade layer. To make something
 else glass (a custom floating panel), add `class="s4-glass"`. To keep one element solid, add `data-glass="off"`.
+`.s4-glass` also turns the roles inside into tints on glass (fields, chips, wells; decision 0043). For an app's own
+floating chrome whose contents keep their own roles, add `data-glass-scope="self"`: the surface alone is glass (tint, blur,
+the edge line, the solid fallbacks and the two-layer limit), nothing inside is remapped, and the page checker counts it as
+glass on floating chrome like any `.s4-glass` (GitHub #15). Text on it is still `on-surface`.
+
+The line's width is public: `--s4-size-hairline` is one device pixel (1px, .5px at 2x, a third of a pixel at 3x), so an
+app's own glass draws `box-shadow: inset 0 0 0 var(--s4-size-hairline) var(--s4-glass-edge-line)` and matches Orion's
+exactly (GitHub #7). `--_hair` is its old private name.
 
 ## Accessibility and fallbacks
 

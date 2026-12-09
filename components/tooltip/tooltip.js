@@ -5,7 +5,8 @@
    (light dismiss closes it). */
 (function () {
   var S4 = window.S4, tip = null, owner = null, showTimer = null, hideTimer = null, uid = 0;
-  var DELAY = 350, LONG_PRESS = 1500;   /* 0042: a little quicker to appear */
+  var DELAY = 350, LONG_PRESS = 1500;   /* 0042: a little quicker to appear; --s4-motion-hover-delay (motion.css) when set */
+  function delay() { return parseFloat(S4.util.css('--s4-motion-hover-delay')) || DELAY; }
   function ensureTip() {
     if (tip && tip.isConnected) return tip;
     tip = document.createElement('div'); tip.className = 's4-tooltip'; tip.id = 's4-tooltip'; tip.setAttribute('role', 'tooltip'); tip.hidden = true; tip.setAttribute('data-s4-skip', '');
@@ -45,11 +46,11 @@
     S4.util.all(scope, '[data-tooltip]').forEach(function (el) {
       if (!S4.util.once(el, 'tooltip')) return;
       var press = null;
-      el.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') { clearTimeout(showTimer); showTimer = setTimeout(function () { show(el); }, DELAY); } });
+      el.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') { clearTimeout(showTimer); showTimer = setTimeout(function () { show(el); }, delay()); } });
       el.addEventListener('pointerleave', function () { hide(); });
       el.addEventListener('focus', function () { if (el.matches(':focus-visible')) show(el); });
       el.addEventListener('blur', function () { hide(true); });
-      el.addEventListener('pointerdown', function (e) { if (e.pointerType !== 'mouse') press = setTimeout(function () { show(el); setTimeout(function () { hide(true); }, LONG_PRESS); }, DELAY); });
+      el.addEventListener('pointerdown', function (e) { if (e.pointerType !== 'mouse') press = setTimeout(function () { show(el); setTimeout(function () { hide(true); }, LONG_PRESS); }, delay()); });
       el.addEventListener('pointerup', function () { clearTimeout(press); });
       el.addEventListener('click', function () { hide(true); });
     });
@@ -61,7 +62,7 @@
       var pinned = false, t = null;
       function open() { if (rt.matches(':popover-open')) return; rt.showPopover(); S4.position(rt, anchor, { gap: 4 }); anchor.setAttribute('aria-expanded', 'true'); S4.transition.emerge(rt, { from: anchor }); }
       function close() { if (!rt.matches(':popover-open')) return; rt.hidePopover(); anchor.setAttribute('aria-expanded', 'false'); pinned = false; }
-      anchor.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') { clearTimeout(t); t = setTimeout(open, DELAY); } });
+      anchor.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') { clearTimeout(t); t = setTimeout(open, delay()); } });
       anchor.addEventListener('pointerleave', function () { clearTimeout(t); if (!pinned) t = setTimeout(close, 300); });
       rt.addEventListener('pointerenter', function () { clearTimeout(t); });
       rt.addEventListener('pointerleave', function () { if (!pinned) t = setTimeout(close, 300); });
