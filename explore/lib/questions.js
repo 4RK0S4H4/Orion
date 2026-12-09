@@ -354,5 +354,15 @@ window.S4_REVIEW_DEMOS = [
       { id: 'tint', label: 'Glass clarity', help: 'The glass with the new line (issue 141); only the tint changes. Blur and color boost stay.',
         options: [{ v: 'A', label: 'Today (75%)' }, { v: 'B', label: 'Clearer (65%)' }, { v: 'C', label: 'Clearest (55%)' }, { v: 'Other', label: 'Describe in notes' }] }
     ]
+  },
+  {
+    id: 'dialogs-motion', title: 'Dialogs and Motion', href: 'explore/review-dialogs-motion.html',
+    answersIntro: 'Pick one option per question. Question 3 is saved here as your notes. Answers save in this browser as you go, together with your answers from the other demos. Copy them here or from the hub, then paste them to Claude.',
+    questions: [
+      { id: 'where', label: 'Where a question appears', help: 'Tapping Delete on a bill, on a phone and in a wide window.',
+        options: [{ v: 'Today', label: 'Today' }, { v: 'A', label: 'Anchored' }, { v: 'B', label: 'Bottom Card Everywhere' }, { v: 'C', label: 'In Place First' }, { v: 'D', label: 'Grows From Its Source' }, { v: 'Other', label: 'Describe in notes' }] },
+      { id: 'motion', label: 'One motion style for everything', help: 'A menu, a dialog, a snackbar, a tab switch and a FAB opening into a panel.',
+        options: [{ v: 'Today', label: 'Today' }, { v: '1', label: 'One Spring, From the Source' }, { v: '2', label: 'One Spring, No Scaling' }, { v: '3', label: 'Liquid Everywhere' }, { v: 'Other', label: 'Describe in notes' }] }
+    ]
   }
 ];

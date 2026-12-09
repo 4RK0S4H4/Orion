@@ -1,0 +1,570 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Orion: Dialogs and Motion</title>
+<link rel="stylesheet" href="../components/orion.css?v=9b0b9f3">
+<style>
+/* The quiz around the previews: layout only (decision 0048). Looks come from Orion. */
+body { margin: 0; background: var(--md-sys-color-surface); color: var(--md-sys-color-on-surface); }
+.lab { max-inline-size: var(--s4-layout-content-wide, 1200px); margin: 0 auto; padding: var(--s4-space-6) var(--s4-space-4) var(--s4-space-16); display: flex; flex-direction: column; gap: var(--s4-space-10); }
+.lab h1, .lab h2, .lab p { margin: 0; }
+.lab-intro { display: flex; flex-direction: column; gap: var(--s4-space-3); max-inline-size: 72ch; }
+.lab-intro p, .lab-sec > p { color: var(--md-sys-color-on-surface-variant); }
+.lab-sec { display: flex; flex-direction: column; gap: var(--s4-space-2); }
+.lab-sec > .rv-group { --rv-min: 720px; margin-block-start: var(--s4-space-3); }
+.lab-more { margin-block-start: var(--s4-space-3); max-inline-size: 72ch; }
+
+/* ================= what is being judged: everything below lives inside the previews ================= */
+.pv { display: flex; flex-direction: column; gap: var(--s4-space-4); padding: var(--s4-space-3); }
+.ml-mo { display: flex; flex-direction: column; gap: var(--s4-space-2); padding: var(--s4-space-2); border-radius: var(--md-sys-shape-corner-large); background: var(--md-sys-color-surface-container); min-inline-size: 0; }
+.ml-mo-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s4-space-2) var(--s4-space-3); padding: var(--s4-space-1) var(--s4-space-1) 0; }
+.ml-mo-titles { display: flex; flex-direction: column; flex: 1 1 12rem; min-inline-size: 0; }
+.ml-mo-title { font-size: var(--md-sys-typescale-title-small-size); line-height: var(--md-sys-typescale-title-small-line-height); font-weight: 600; }
+.ml-mo-note { font-size: var(--md-sys-typescale-body-small-size); line-height: var(--md-sys-typescale-body-small-line-height); color: var(--md-sys-color-on-surface-variant); }
+.ml-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--ml-min, 300px)), 1fr)); gap: var(--s4-space-2); justify-items: center; }
+.ml-pair[data-kind="desktop"] { --ml-min: 420px; }
+.ml-side { display: flex; flex-direction: column; gap: var(--s4-space-1); inline-size: 100%; min-inline-size: 0; align-items: center; }
+.ml-cap { align-self: flex-start; font-size: var(--md-sys-typescale-label-medium-size); line-height: var(--md-sys-typescale-label-medium-line-height); font-weight: var(--md-sys-typescale-label-medium-weight); color: var(--md-sys-color-on-surface-variant); }
+
+/* a screen drawn at its real size (390 phone, 1280 window, 360 stage) and scaled to fit the preview */
+.ml-fit { position: relative; inline-size: 100%; max-inline-size: var(--w); block-size: calc(var(--h) * var(--k, 1)); }
+.ml-screen { position: absolute; inset-block-start: 0; inset-inline-start: 0; inline-size: var(--w); block-size: var(--h); transform-origin: 0 0; transform: scale(var(--k, 1)); overflow: hidden; background: var(--md-sys-color-surface); color: var(--md-sys-color-on-surface); font-family: var(--md-sys-typescale-body-medium-font); border-radius: var(--md-sys-shape-corner-large); }
+.ml-screen[data-kind="phone"] { border-radius: var(--s4-shape-screen); }
+.ml-screen [hidden] { display: none; }
+
+/* ---- the bills app (Q1) ---- */
+.ml-bar { display: flex; align-items: center; gap: var(--s4-space-2); block-size: 64px; padding: 0 var(--s4-space-4); box-sizing: border-box; }
+.ml-bar-t { font-size: var(--md-sys-typescale-title-large-size); line-height: var(--md-sys-typescale-title-large-line-height); font-weight: 600; }
+.ml-body { display: flex; flex-direction: column; gap: var(--s4-space-3); padding: 0 var(--s4-space-4); }
+.ml-screen[data-kind="desktop"] .ml-body { display: grid; grid-template-columns: minmax(0, 1fr) 360px; align-items: start; gap: var(--s4-space-6); padding: var(--s4-space-2) var(--s4-space-6); }
+.ml-sum { display: flex; flex-direction: column; gap: var(--s4-space-3); padding: var(--s4-space-4); border-radius: var(--md-sys-shape-corner-large); background: var(--md-sys-color-surface-container-high); }
+.ml-sum b { font-size: var(--md-sys-typescale-headline-small-size); line-height: var(--md-sys-typescale-headline-small-line-height); font-weight: 600; }
+.ml-sum span { font-size: var(--md-sys-typescale-body-small-size); color: var(--md-sys-color-on-surface-variant); }
+.ml-bars { display: grid; grid-template-columns: repeat(5, 1fr); gap: var(--s4-space-2); block-size: 64px; align-items: end; }
+.ml-bars i { display: block; border-radius: var(--md-sys-shape-corner-small); }
+.ml-bars i:nth-child(1) { block-size: 70%; background: var(--s4-chart-1); }
+.ml-bars i:nth-child(2) { block-size: 100%; background: var(--s4-chart-2); }
+.ml-bars i:nth-child(3) { block-size: 45%; background: var(--s4-chart-3); }
+.ml-bars i:nth-child(4) { block-size: 85%; background: var(--s4-chart-4); }
+.ml-bars i:nth-child(5) { block-size: 60%; background: var(--s4-chart-5); }
+.ml-screen[data-kind="desktop"] .ml-sum { grid-column: 2; grid-row: 1; }
+.ml-screen[data-kind="desktop"] .ml-sum .ml-bars { block-size: 200px; }
+.ml-list { margin: 0; }
+.ml-list > li { position: relative; }
+.ml-screen .s4-list-item { transition: opacity var(--s4-motion-state); }
+.ml-cf { position: absolute; inset: 0; display: flex; flex-wrap: nowrap; align-items: center; gap: var(--s4-space-2); padding: 0 var(--s4-space-3) 0 var(--s4-space-4); box-sizing: border-box; border-radius: var(--md-sys-shape-corner-large); background: var(--md-sys-color-surface-container-highest); }
+.ml-cf .s4-confirm-text { flex: 1; min-inline-size: 0; font-weight: 600; }
+.ml-form { display: flex; flex-direction: column; gap: var(--s4-space-2); }
+.ml-form > div { display: flex; justify-content: space-between; gap: var(--s4-space-3); padding: var(--s4-space-3) var(--s4-space-4); border-radius: var(--md-sys-shape-corner-medium); background: var(--md-sys-color-surface-container-high); }
+.ml-form > div span { color: var(--md-sys-color-on-surface-variant); }
+.ml-form > div b { font-weight: 600; }
+
+/* ---- the scrim and the question ---- */
+.ml-scrim { position: absolute; inset: 0; z-index: 2; background: color-mix(in srgb, var(--md-sys-color-scrim) calc(var(--s4-scrim-opacity) * 100%), transparent); }
+.ml-q { position: absolute; z-index: 3; box-sizing: border-box; border-radius: var(--s4-shape-dialog); overflow: clip; color: var(--md-sys-color-on-surface); --_glass-tint: var(--s4-glass-tint-opacity-modal); }
+.ml-q .ml-in { display: flex; flex-direction: column; gap: var(--s4-space-3); padding: var(--s4-space-6); box-sizing: border-box; }
+.ml-q-h { margin: 0; font-size: var(--md-sys-typescale-title-large-size); line-height: var(--md-sys-typescale-title-large-line-height); font-weight: 600; }
+.ml-q-p { margin: 0; font-size: var(--md-sys-typescale-body-medium-size); line-height: var(--md-sys-typescale-body-medium-line-height); }
+.ml-q-acts { display: flex; justify-content: flex-end; gap: var(--s4-space-2); padding-block-start: var(--s4-space-3); }
+.ml-q[data-at="phone"] { inset: auto var(--s4-space-4) var(--s4-space-4); --_glass-tint: var(--s4-glass-tint-opacity-modal-phone);
+  border-end-start-radius: max(var(--s4-shape-dialog), calc(var(--s4-shape-screen) - var(--s4-space-4)));
+  border-end-end-radius: max(var(--s4-shape-dialog), calc(var(--s4-shape-screen) - var(--s4-space-4))); }
+.ml-q[data-at="phone"] .ml-q-acts > .s4-button { flex: 1; min-block-size: var(--s4-size-touch-target); }
+.ml-q[data-at="center"] { inset: 0; margin: auto; inline-size: min(28rem, calc(100% - 2 * var(--s4-space-4))); block-size: fit-content; }
+.ml-q[data-at="bottom"] { inset: auto 0 var(--s4-space-4); margin-inline: auto; inline-size: min(28rem, calc(100% - 2 * var(--s4-space-4))); }
+.ml-q[data-at="anchor"] { inline-size: 20rem; border-radius: var(--md-sys-shape-corner-extra-large); --_glass-tint: var(--s4-glass-tint-opacity-float); }
+.ml-q[data-at="anchor"] .ml-in { padding: var(--s4-space-5); }
+.ml-ptw { position: absolute; z-index: 3; inline-size: 24px; block-size: 9px; overflow: hidden; }
+.ml-pt { position: absolute; inset-inline-start: 5px; inset-block-start: 3px; inline-size: 14px; block-size: 14px; border-radius: 3px; transform: rotate(45deg); }
+
+/* ---- the stage (Q2): busy content under real glass ---- */
+.ml-bg { position: absolute; inset: 0; display: grid; grid-template-columns: 1fr 1fr 1fr; grid-auto-rows: 1fr; gap: var(--s4-space-2); padding: var(--s4-space-3); box-sizing: border-box; }
+.ml-bg i { display: block; border-radius: var(--md-sys-shape-corner-medium); background: var(--md-sys-color-surface-container-high); }
+.ml-bg i:nth-child(2) { background: var(--s4-chart-1); }
+.ml-bg i:nth-child(4) { background: var(--md-sys-color-on-secondary-fixed); }
+.ml-bg i:nth-child(6) { background: var(--s4-chart-4); }
+.ml-bg i:nth-child(7) { background: var(--md-sys-color-secondary-fixed); }
+.ml-bg i:nth-child(8) { background: var(--s4-chart-2); }
+.ml-bg i:nth-child(9) { background: var(--s4-chart-5); }
+.ml-open { position: absolute; z-index: 1; }
+.ml-open[data-at="tl"] { inset-block-start: var(--s4-space-4); inset-inline-start: var(--s4-space-4); }
+.ml-open[data-at="mid"] { inset-block-start: 96px; inset-inline: 0; margin-inline: auto; inline-size: fit-content; }
+.ml-m { position: absolute; z-index: 3; inset: 64px auto auto var(--s4-space-4); inline-size: 200px; overflow: clip; }
+.ml-m .s4-menu-item { white-space: nowrap; }
+.ml-sn { position: absolute; z-index: 3; inset: auto var(--s4-space-3) var(--s4-space-3); inline-size: auto; min-inline-size: 0; max-inline-size: none; overflow: clip; }
+.ml-sn .s4-snackbar-text { white-space: nowrap; }
+.ml-screen[data-kind="desktop"] .ml-sn { inset-inline: 0; margin-inline: auto; inline-size: fit-content; min-inline-size: 344px; }
+.ml-fab { position: absolute; z-index: 1; inset: auto var(--s4-space-4) var(--s4-space-4) auto; }
+.ml-pn { position: absolute; z-index: 3; inset: auto var(--s4-space-4) var(--s4-space-4) auto; inline-size: 248px; box-sizing: border-box; border-radius: var(--md-sys-shape-corner-extra-large); overflow: clip; color: var(--md-sys-color-on-surface); }
+.ml-pn .ml-in { display: flex; flex-direction: column; gap: var(--s4-space-1); padding: var(--s4-space-3); box-sizing: border-box; }
+.ml-pn-h { display: flex; align-items: center; justify-content: space-between; padding: 0 0 0 var(--s4-space-3); font-size: var(--md-sys-typescale-title-medium-size); line-height: var(--md-sys-typescale-title-medium-line-height); font-weight: 600; }
+.ml-pn-row { display: flex; align-items: center; gap: var(--s4-space-3); min-block-size: 48px; padding: 0 var(--s4-space-3); border: 0; border-radius: var(--md-sys-shape-corner-large); background: var(--md-sys-color-surface-container); color: inherit; font: inherit; font-size: var(--md-sys-typescale-label-large-size); font-weight: var(--md-sys-typescale-label-large-weight); text-align: start; white-space: nowrap; cursor: pointer; }
+.ml-tabs { position: absolute; inset: var(--s4-space-3) var(--s4-space-3) auto; display: flex; gap: var(--s4-space-1); isolation: isolate; }
+.ml-tab { position: relative; flex: 1; min-block-size: 40px; border: 0; border-radius: var(--s4-shape-control, var(--md-sys-shape-corner-full)); background: transparent; color: var(--md-sys-color-on-surface-variant); font: inherit; font-size: var(--md-sys-typescale-label-large-size); font-weight: var(--md-sys-typescale-label-large-weight); cursor: pointer; }
+.ml-tab[aria-selected="true"] { color: var(--md-sys-color-on-secondary-container); font-weight: 700; }
+.ml-ink { position: absolute; z-index: -1; inset-block: 0; border-radius: var(--md-sys-shape-corner-full); background: var(--md-sys-color-secondary-container); }
+.ml-tp { position: absolute; inset: 64px var(--s4-space-3) var(--s4-space-3); display: flex; flex-direction: column; gap: var(--s4-space-1); padding: var(--s4-space-2); border-radius: var(--md-sys-shape-corner-large); background: var(--md-sys-color-surface-container-low); overflow: hidden; }
+.ml-tp > div { display: flex; justify-content: space-between; gap: var(--s4-space-3); align-items: center; min-block-size: 44px; padding: 0 var(--s4-space-3); border-radius: var(--md-sys-shape-corner-medium); background: var(--md-sys-color-surface-container-high); }
+.ml-tp > div span { color: var(--md-sys-color-on-surface-variant); }
+</style>
+</head>
+<body>
+<main class="lab">
+  <header class="lab-intro">
+    <h1 class="s4-headline-small">Dialogs and Motion</h1>
+    <p class="s4-body-large">You said dialogs feel awkward, and so does where they pop up, and that you want one consistent way of moving for everything, glass included. This lab asks two big questions: where a question should appear, and one motion style for all of Orion.</p>
+    <p class="s4-body-large">Every moment has a Replay button and plays in dark and light at once. The screens are real Orion parts drawn at their real size (a 390 phone, a 1280 window) and scaled to fit. To look at one instant, tap Freeze in the bar at the bottom, tap Replay, then drag along the bar. With Reduce Motion on, every option only fades. Tap a card’s header to pick it; tapping inside a preview never answers.</p>
+  </header>
+
+  <section class="lab-sec" aria-labelledby="q1">
+    <h2 class="s4-title-large" id="q1">1. Where a Question Appears</h2>
+    <p>The same moment each time: you tap Delete on the Electric bill, and the app needs to know you mean it. Tap any row’s delete button to try it, and Cancel to put it away.</p>
+    <div class="rv-group" role="radiogroup" aria-label="Where a question appears" id="g-where"></div>
+  </section>
+
+  <section class="lab-sec" aria-labelledby="q2">
+    <h2 class="s4-title-large" id="q2">2. One Motion Style for Everything</h2>
+    <p>The same five moments in each option: a menu from its button, a dialog, a snackbar, a tab switch with its ink, and a FAB opening into a panel. Tap the buttons inside a preview to open and close them.</p>
+    <div class="rv-group" role="radiogroup" aria-label="One motion style" id="g-motion"></div>
+  </section>
+
+  <section class="lab-sec" aria-labelledby="q3">
+    <h2 class="s4-title-large" id="q3">3. Anything Else?</h2>
+    <p>Anything about dialogs or motion that the options miss: a mix of two, something you saw in another app, a moment that still feels wrong.</p>
+    <div class="s4-text-field lab-more"><textarea id="ml-more" rows="3"></textarea><label for="ml-more">Anything else about dialogs or motion?</label><div class="s4-text-field-supporting">Saved with your answers as your notes.</div></div>
+  </section>
+</main>
+<footer></footer>
+<script src="lib/scrub.js?v=8a3290f"></script>
+<script src="../components/assets/icons.js?v=c9ee223"></script>
+<script src="../components/orion.js?v=447d4f3"></script>
+<script src="lib/questions.js?v=5c7e45e"></script>
+<script src="lib/review.js?v=d0148e9"></script>
+<script>
+(function () {
+  'use strict';
+  var M = S4.motion, T = S4.transition;
+  var ms = function (name) { return M.spring(name).duration; };
+  var lag = function (n) { return M.reduced() ? 0 : n; };
+
+  /* ---------- one transition per element at a time (0022): what an element runs, so a new one starts from where it is ---------- */
+  function running(el) { return (el._ml || []).some(function (a) { return a.playState === 'running' || a.playState === 'paused'; }); }
+  function stop(el) { (el._ml || []).forEach(function (a) { a.cancel(); }); el._ml = []; }
+  function anim(el, kf, spring, o) { var a = M.animate(el, kf, spring, o); (el._ml = el._ml || []).push(a); return a; }
+  function done(list) { return Promise.all(list.map(function (a) { return a.finished; })).then(function () { return true; }, function () { return false; }); }
+  function now(el) { if (!running(el)) return null; var cs = getComputedStyle(el); return { opacity: cs.opacity, transform: cs.transform, t: parseFloat(cs.top), l: parseFloat(cs.left), r: parseFloat(cs.right), b: parseFloat(cs.bottom) }; }
+  function fade(el, open, spring) {
+    var n = now(el); stop(el);
+    var a = anim(el, [{ opacity: n ? n.opacity : (open ? 0 : 1) }, { opacity: open ? 1 : 0 }], spring || (open ? 'effects' : 'fast-effects'));
+    return done([a]);
+  }
+
+  /* ---------- where things are, in the screen's own (unscaled) pixels ---------- */
+  function box(el, screen) {
+    var x = 0, y = 0, n = el;
+    while (n && n !== screen) { x += n.offsetLeft; y += n.offsetTop; n = n.offsetParent; }
+    return { x: x, y: y, w: el.offsetWidth, h: el.offsetHeight };
+  }
+  function insets(b, screen) { return { t: b.y, l: b.x, r: screen.offsetWidth - b.x - b.w, b: screen.offsetHeight - b.y - b.h }; }
+  var FREE = ['top', 'left', 'right', 'bottom', 'inlineSize', 'blockSize', 'minInlineSize', 'minBlockSize', 'margin', 'transformOrigin', 'borderRadius'];
+  function clearPlace(el) { FREE.forEach(function (p) { el.style[p] = ''; }); var inn = el.querySelector(':scope > .ml-in'); if (inn) inn.style.inlineSize = ''; }
+  function pin(el, e) {
+    el.style.top = e.t + 'px'; el.style.left = e.l + 'px'; el.style.right = e.r + 'px'; el.style.bottom = e.b + 'px';
+    el.style.inlineSize = 'auto'; el.style.blockSize = 'auto'; el.style.minInlineSize = '0px'; el.style.minBlockSize = '0px'; el.style.margin = '0px';
+  }
+
+  /* show and hide: a menu opens with data-open (Orion's own rule), everything else with hidden */
+  function show(el) { if (el.classList.contains('s4-menu')) el.setAttribute('data-open', ''); else el.hidden = false; }
+  function hide(el) { if (el.classList.contains('s4-menu')) el.removeAttribute('data-open'); else el.hidden = true; }
+  function isOpen(el) { return el.classList.contains('s4-menu') ? el.hasAttribute('data-open') : !el.hidden; }
+  function reset(el) {
+    stop(el); T.restore(el); clearPlace(el); el.style.opacity = '';
+    Array.prototype.forEach.call(el.querySelectorAll('*'), function (c) { if (c._ml) stop(c); c.getAnimations && c.getAnimations().forEach(function (a) { a.cancel(); }); });
+    hide(el);
+  }
+
+  /* ---------- edges: each edge of a box on its own spring (the box changes size; its contents keep their end layout and are clipped) ---------- */
+  function edges(el, from, to, springOf, delayOf) {
+    pin(el, to);
+    return ['t', 'l', 'r', 'b'].map(function (k) {
+      var prop = { t: 'top', l: 'left', r: 'right', b: 'bottom' }[k], a = {}, b = {};
+      a[prop] = from[k] + 'px'; b[prop] = to[k] + 'px';
+      return anim(el, [a, b], springOf(k), { delay: delayOf ? delayOf(k) : 0 });
+    });
+  }
+  /* the edge that travels further leads on the ink spring (it overshoots a little); the other trails on calm ink and lands exactly */
+  function leadTrail(from, to) {
+    var d = function (k) { return Math.abs(to[k] - from[k]); };
+    var lead = { t: d('t') >= d('b'), b: d('b') > d('t'), l: d('l') >= d('r'), r: d('r') > d('l') };
+    return { spring: function (k) { return lead[k] ? 'ink' : 'fast-spatial-calm'; }, delay: function (k) { return lead[k] ? 0 : lag(40); } };
+  }
+  function kids(el) { var inn = el.querySelector(':scope > .ml-in'); return inn ? [inn] : Array.prototype.slice.call(el.children); }
+  function holdWidth(el) { var inn = el.querySelector(':scope > .ml-in'); if (inn) inn.style.inlineSize = inn.offsetWidth + 'px'; }
+
+  /* ================= the four ways of moving in Q2 (and the pieces Q1 reuses) ================= */
+  /* c = { kind: 'menu' | 'dialog' | 'snack' | 'panel', screen, src: { x, y, w, h } (what caused it), s0 (option 1's start scale) } */
+  var STYLE = {
+    /* today: the patterns as they ship (Follow, Pop, Rise), straight from Orion's own S4.transition */
+    today: function (el, open, c) {
+      if (c.kind === 'menu') return T.follow(el, { open: open });
+      if (c.kind === 'snack') return T.rise(el, { open: open });
+      return T.pop(el, { open: open });
+    },
+    /* 1: out of its source: the box scales from the point that caused it, on the ink spring, and fades */
+    scale: function (el, open, c) {
+      var n = now(el); stop(el);
+      if (!n) { var f = box(el, c.screen), s = c.src; el.style.transformOrigin = (s.x + s.w / 2 - f.x) + 'px ' + (s.y + s.h / 2 - f.y) + 'px'; }
+      var small = 'scale(' + c.s0 + ')';
+      var t = anim(el, [{ transform: n ? n.transform : (open ? small : 'none') }, { transform: open ? 'none' : small }], 'ink');
+      var o = anim(el, [{ opacity: n ? n.opacity : (open ? 0 : 1) }, { opacity: open ? 1 : 0 }], open ? 'effects' : 'fast-effects');
+      return done([t, o]);
+    },
+    /* 2: one short rise and fade, the same distance for everything, on the ink spring */
+    rise: function (el, open) {
+      var n = now(el); stop(el);
+      var t = anim(el, [{ transform: n ? n.transform : (open ? 'translateY(8px)' : 'none') }, { transform: open ? 'none' : 'translateY(4px)' }], 'ink');
+      var o = anim(el, [{ opacity: n ? n.opacity : (open ? 0 : 1) }, { opacity: open ? 1 : 0 }], open ? 'effects' : 'fast-effects');
+      return done([t, o]);
+    },
+    /* 3: liquid: the glass grows out of its source like ink, the far edges leading and the near ones trailing */
+    liquid: function (el, open, c) {
+      var n = now(el), screen = c.screen; stop(el);
+      var cur = n ? { t: n.t, l: n.l, r: n.r, b: n.b } : null;
+      clearPlace(el);
+      var fin = insets(box(el, screen), screen), src = insets(c.src, screen);
+      holdWidth(el);
+      var from = cur || (open ? src : fin), to = open ? fin : src, lt = leadTrail(from, to);
+      var list = edges(el, from, to, lt.spring, lt.delay);
+      list.push(anim(el, [{ opacity: n ? n.opacity : (open ? 0 : 1) }, { opacity: open ? 1 : 0 }], 'fast-effects', { delay: open ? 0 : lag(ms('ink') * 0.6) }));
+      kids(el).forEach(function (k) { list.push(anim(k, [{ opacity: open ? 0 : 1 }, { opacity: open ? 1 : 0 }], open ? 'effects' : 'fast-effects', { delay: open ? lag(ms('ink') * 0.35) : 0 })); (el._ml = el._ml || []).push(list[list.length - 1]); });
+      return done(list).then(function (ok) { if (ok && open) { stop(el); clearPlace(el); } return ok; });
+    }
+  };
+
+  /* open or close a surface with a style, then tidy up */
+  function play(style, el, open, c) {
+    if (open) show(el);
+    var p = STYLE[style](el, open, c);
+    return p.then(function (ok) { if (ok && !open) { stop(el); T.restore(el); clearPlace(el); hide(el); } else if (ok && style !== 'liquid' && style !== 'today') stop(el); return ok; });
+  }
+
+  /* ================= frames ================= */
+  var ICON = function (n) { return '<span class="s4-icon" data-icon="' + n + '"></span>'; };
+  function icons(root) { root.querySelectorAll('.s4-icon[data-icon]').forEach(function (i) { S4.icon.set(i, i.getAttribute('data-icon')); }); }
+  var SIZES = { phone: [390, 600], desktop: [1280, 720], stage: [360, 300] };
+  var fits = [];
+  function fitAll() { fits.forEach(function (f) { var w = f.clientWidth; if (w) f.style.setProperty('--k', Math.min(1, w / f._w)); }); }
+  var ro = 'ResizeObserver' in window ? new ResizeObserver(fitAll) : null;
+  if (!ro) window.addEventListener('resize', fitAll);
+  function frame(kind, theme) {
+    var sz = SIZES[kind];
+    var fit = document.createElement('div'); fit.className = 'ml-fit'; fit._w = sz[0];
+    fit.style.setProperty('--w', sz[0] + 'px'); fit.style.setProperty('--h', sz[1] + 'px');
+    var screen = document.createElement('div'); screen.className = 'ml-screen'; screen.dataset.kind = kind; screen.setAttribute('data-theme', theme);
+    screen.setAttribute('data-s4-skip', '');   /* drawn as written: Orion's scripts leave the scene alone, the lab moves it */
+    fit.appendChild(screen); fits.push(fit); if (ro) ro.observe(fit);
+    return { fit: fit, screen: screen };
+  }
+  /* one moment: a Replay button and the same scene in dark and light, built when it comes near the screen */
+  var io = 'IntersectionObserver' in window ? new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { io.unobserve(e.target); e.target._build(); } }); }, { rootMargin: '600px 0px' }) : null;
+  function moment(title, note, kind, make, label) {
+    var mo = document.createElement('div'); mo.className = 'ml-mo';
+    mo.innerHTML = '<div class="ml-mo-head"><div class="ml-mo-titles"><span class="ml-mo-title"></span><span class="ml-mo-note"></span></div><button class="s4-button" data-variant="tonal" data-size="s" type="button">' + ICON('refresh') + 'Replay</button></div><div class="ml-pair"></div>';
+    mo.querySelector('.ml-mo-title').textContent = title; mo.querySelector('.ml-mo-note').textContent = note || '';
+    var pair = mo.querySelector('.ml-pair'); pair.dataset.kind = kind;
+    var btn = mo.querySelector('button'); btn.setAttribute('aria-label', 'Replay ' + title + (label ? ', ' + label : ''));
+    var ctl = [], built = false;
+    mo._build = function () {
+      if (built) return; built = true;
+      ['dark', 'light'].forEach(function (theme) {
+        var side = document.createElement('div'); side.className = 'ml-side';
+        side.innerHTML = '<span class="ml-cap">' + (theme === 'dark' ? 'Dark' : 'Light') + '</span>';
+        var f = frame(kind, theme); side.appendChild(f.fit); pair.appendChild(side);
+        ctl.push(make(f.screen));
+        icons(f.screen);
+      });
+      fitAll();
+    };
+    btn.addEventListener('click', function () { mo._build(); ctl.forEach(function (c) { c.reset(); }); ctl.forEach(function (c) { c.play(); }); });
+    if (io) io.observe(mo); else mo._build();
+    return mo;
+  }
+
+  /* ================= Q1: where a question appears ================= */
+  var BILLS = [['Electric', 'Due Dec 12', '$84.20'], ['Water', 'Due Dec 15', '$31.75'], ['Internet', 'Due Dec 18', '$59.99'], ['Phone', 'Due Dec 21', '$42.00'], ['Rent', 'Due Jan 1', '$1,450.00']];
+  function billsHTML(withConfirm) {
+    return '<div class="ml-bar"><span class="ml-bar-t">Bills</span></div><div class="ml-body">' +
+      '<div class="ml-sum"><span>December</span><b>$1,667.94 Due</b><div class="ml-bars"><i></i><i></i><i></i><i></i><i></i></div></div>' +
+      '<ul class="s4-list ml-list">' + BILLS.map(function (b) {
+        return '<li><div class="s4-list-item"><span class="s4-list-content"><span class="s4-list-headline">' + b[0] + '</span><span class="s4-list-supporting">' + b[1] + ' · ' + b[2] + '</span></span>' +
+          '<span class="s4-list-trailing"><button class="s4-icon-button" type="button" data-del="' + b[0] + '" aria-label="Delete ' + b[0] + '">' + ICON('delete') + '</button></span></div>' +
+          (withConfirm ? '<span class="s4-confirm ml-cf" hidden><span class="s4-confirm-text">Delete ' + b[0] + '?</span><button class="s4-button" data-variant="tonal" data-size="s" type="button" data-keep>Keep</button><button class="s4-button" data-variant="tonal" data-color="error" data-size="s" type="button" data-go>Delete</button></span>' : '') + '</li>';
+      }).join('') + '</ul></div>';
+  }
+  function questionHTML(at, h, p, no, yes) {
+    return '<div class="ml-scrim" hidden></div><div class="s4-glass ml-q" data-at="' + at + '" role="dialog" aria-label="' + h + '" hidden><div class="ml-in"><p class="ml-q-h">' + h + '</p><p class="ml-q-p">' + p + '</p>' +
+      '<div class="ml-q-acts"><button class="s4-button" data-variant="tonal" type="button" data-no>' + no + '</button><button class="s4-button" data-variant="tonal" data-color="error" type="button" data-yes>' + yes + '</button></div></div></div>';
+  }
+  /* how the question arrives: pop (today), follow (anchored, wide), grow (from its button) */
+  function popQ(q, scrim, open) {
+    if (open) { show(q); show(scrim); }
+    var ps = [T.pop(q, { open: open })]; if (scrim) ps.push(fade(scrim, open));
+    return Promise.all(ps).then(function (r) { if (r[0] && !open) { T.restore(q); stop(scrim); hide(q); hide(scrim); } });
+  }
+  function followQ(q, pt, open) {
+    if (open) { show(q); show(pt.parentNode); }
+    var n = now(q); stop(q); stop(pt);
+    var list = [anim(q, [{ opacity: n ? n.opacity : (open ? 0 : 1) }, { opacity: open ? 1 : 0 }], open ? 'slow-effects' : 'fast-effects'),
+      anim(pt, [{ opacity: n ? n.opacity : (open ? 0 : 1) }, { opacity: open ? 1 : 0 }], open ? 'slow-effects' : 'fast-effects')];
+    if (open && !n) Array.prototype.forEach.call(q.querySelector('.ml-in').children, function (k, i) {
+      var a = M.animate(k, [{ opacity: 0, transform: 'translateY(4px)' }, { opacity: 1, transform: 'none' }], 'settle', { fill: 'backwards', delay: 30 + i * 25 }); q._ml.push(a); list.push(a);
+    });
+    return done(list).then(function (ok) { if (ok && !open) { stop(q); stop(pt); hide(q); hide(pt.parentNode); } else if (ok) { stop(q); stop(pt); } });
+  }
+  function growQ(q, scrim, src, screen, open) {
+    var n = now(q); stop(q); var inn = q.querySelector('.ml-in');
+    if (open) { show(q); show(scrim); }
+    var cur = n ? { t: n.t, l: n.l, r: n.r, b: n.b } : null;
+    clearPlace(q);
+    var cs = getComputedStyle(q), radius = [cs.borderTopLeftRadius, cs.borderTopRightRadius, cs.borderBottomRightRadius, cs.borderBottomLeftRadius].join(' ');
+    var fin = insets(box(q, screen), screen), s = box(src, screen), from0 = insets(s, screen), pill = (s.h / 2) + 'px';
+    holdWidth(q);
+    var from = cur || (open ? from0 : fin), to = open ? fin : from0, sp = ms('spatial');
+    var list = edges(q, from, to, function () { return 'spatial'; });
+    list.push(anim(q, [{ borderRadius: open ? pill : radius }, { borderRadius: open ? radius : pill }], 'spatial'));
+    list.push(anim(q, [{ opacity: n ? n.opacity : (open ? 0 : 1) }, { opacity: open ? 1 : 0 }], 'fast-effects', { delay: open ? 0 : lag(sp * 0.7) }));
+    var c = M.animate(inn, [{ opacity: open ? 0 : 1 }, { opacity: open ? 1 : 0 }], open ? 'effects' : 'fast-effects', { delay: open ? lag(sp * 0.35) : 0 }); q._ml.push(c); list.push(c);
+    stop(src); anim(src, [{ opacity: open ? 1 : 0 }, { opacity: open ? 0 : 1 }], 'fast-effects', { delay: open ? 0 : lag(sp * 0.7) });
+    fade(scrim, open);
+    return done(list).then(function (ok) {
+      if (!ok) return;
+      if (open) { stop(q); clearPlace(q); } else { stop(q); clearPlace(q); stop(src); hide(q); hide(scrim); }
+    });
+  }
+
+  /* a bills screen with one way of asking. how: 'pop' | 'follow' | 'grow' | 'inplace'; at: where the card sits */
+  function billsScreen(how, at) {
+    return function (screen) {
+      screen.innerHTML = billsHTML(how === 'inplace') + (how === 'inplace' ? '<div class="s4-snackbar ml-sn" role="status" hidden><span class="s4-snackbar-text"></span><button class="s4-button" data-variant="text" type="button" data-undo>Undo</button></div>' :
+        questionHTML(at, 'Delete this bill?', '<span class="ml-what">Electric, $84.20</span>. It goes from every device and can’t be undone.', 'Cancel', 'Delete') + (how === 'follow' ? '<div class="ml-ptw" hidden><span class="s4-glass ml-pt"></span></div>' : ''));
+      var q = screen.querySelector('.ml-q'), scrim = screen.querySelector('.ml-scrim'), pt = screen.querySelector('.ml-pt'), src = null, openRow = null, gone = null;
+      if (how === 'follow') scrim = null;
+      function place(btn) {   /* anchored: under the button, its pointer on the button's middle */
+        var b = box(btn, screen), w = q.offsetWidth || 320, x = Math.max(16, b.x + b.w / 2 + 24 - w);
+        q.style.left = x + 'px'; q.style.top = (b.y + b.h + 8) + 'px';
+        var ptw = pt.parentNode; ptw.style.left = (b.x + b.w / 2 - 12) + 'px'; ptw.style.top = (b.y + b.h) + 'px';
+      }
+      function ask(btn) {
+        if (how === 'inplace') return confirmRow(btn);
+        src = btn; q.querySelector('.ml-what').textContent = btn.dataset.del + ', ' + BILLS.filter(function (b) { return b[0] === btn.dataset.del; })[0][2];
+        if (how === 'pop') return popQ(q, scrim, true);
+        if (how === 'follow') { show(q); place(btn); return followQ(q, pt, true); }
+        return growQ(q, scrim, btn, screen, true);
+      }
+      function close() {
+        if (how === 'pop') return popQ(q, scrim, false);
+        if (how === 'follow') return followQ(q, pt, false);
+        return growQ(q, scrim, src, screen, false);
+      }
+      /* in place (C): the row itself asks, Delete takes the row away and offers Undo */
+      var sn = screen.querySelector('.ml-sn');
+      function confirmRow(btn) {
+        var li = btn.closest('li'), cf = li.querySelector('.ml-cf'), item = li.querySelector('.s4-list-item');
+        if (openRow && openRow !== li) keep(openRow);
+        openRow = li; item.style.opacity = '0'; show(cf);
+        var list = [anim(cf, [{ opacity: 0 }, { opacity: 1 }], 'effects')];
+        Array.prototype.forEach.call(cf.children, function (k, i) { var a = M.animate(k, [{ opacity: 0, transform: 'translateY(4px)' }, { opacity: 1, transform: 'none' }], 'settle', { fill: 'backwards', delay: 20 + i * 25 }); cf._ml.push(a); });
+        return done(list);
+      }
+      function keep(li) { var cf = li.querySelector('.ml-cf'); li.querySelector('.s4-list-item').style.opacity = ''; fade(cf, false).then(function (ok) { if (ok) { stop(cf); hide(cf); } }); if (openRow === li) openRow = null; }
+      function remove(li) {
+        openRow = null; gone = li;
+        T.reveal(li, { open: false }).then(function (ok) {
+          if (!ok) return; li.hidden = true; T.restore(li); li.querySelector('.s4-list-item').style.opacity = ''; reset(li.querySelector('.ml-cf'));
+          sn.querySelector('.s4-snackbar-text').textContent = li.querySelector('.s4-list-headline').textContent + ' deleted';
+          show(sn); T.rise(sn, { open: true });
+        });
+      }
+      function undo() {
+        if (!gone) return; var li = gone; gone = null; li.hidden = false; T.reveal(li, { open: true });
+        T.rise(sn, { open: false }).then(function (ok) { if (ok) { T.restore(sn); hide(sn); } });
+      }
+      screen.addEventListener('click', function (e) {
+        var t = e.target.closest('button, .ml-scrim');
+        if (!t) { if (how === 'follow' && !q.hidden && !e.target.closest('.ml-q')) close(); return; }
+        if (t.dataset.del) return ask(t);
+        if (t.matches('[data-no], [data-yes], .ml-scrim')) return close();
+        if (t.matches('[data-keep]')) return keep(t.closest('li'));
+        if (t.matches('[data-go]')) return remove(t.closest('li'));
+        if (t.matches('[data-undo]')) return undo();
+      });
+      return {
+        play: function () { ask(screen.querySelector('[data-del="Electric"]')); },
+        reset: function () {
+          openRow = null; gone = null;
+          screen.querySelectorAll('.ml-list > li').forEach(function (li) { T.restore(li); li.hidden = false; li.style.height = ''; li.querySelector('.s4-list-item').style.opacity = ''; var cf = li.querySelector('.ml-cf'); if (cf) reset(cf); });
+          screen.querySelectorAll('[data-del]').forEach(function (b) { stop(b); });
+          [q, scrim, sn, pt].forEach(function (el) { if (el) reset(el); });
+          if (pt) hide(pt.parentNode);
+        }
+      };
+    };
+  }
+  /* leaving with unsaved work (C keeps this one as a true dialog: a card at the bottom on every screen) */
+  function unsavedScreen(at) {
+    return function (screen) {
+      screen.innerHTML = '<div class="ml-bar"><button class="s4-icon-button" type="button" data-back aria-label="Back">' + ICON('back') + '</button><span class="ml-bar-t">Edit Bill</span></div>' +
+        '<div class="ml-body"><div class="ml-form"><div><span>Name</span><b>Electric</b></div><div><span>Amount</span><b>$91.40</b></div><div><span>Due</span><b>Dec 12</b></div><div><span>Repeats</span><b>Monthly</b></div></div></div>' +
+        questionHTML(at, 'Discard your changes?', 'You changed the amount. Leaving now drops that change.', 'Keep Editing', 'Discard');
+      var q = screen.querySelector('.ml-q'), scrim = screen.querySelector('.ml-scrim');
+      screen.addEventListener('click', function (e) {
+        var t = e.target.closest('button, .ml-scrim'); if (!t) return;
+        if (t.matches('[data-back]')) popQ(q, scrim, true);
+        else if (t.matches('[data-no], [data-yes], .ml-scrim')) popQ(q, scrim, false);
+      });
+      return { play: function () { popQ(q, scrim, true); }, reset: function () { reset(q); reset(scrim); } };
+    };
+  }
+
+  var WHERE = [
+    { k: 'Today', title: 'Today', desc: 'Phone: a card in the bottom of the screen. Wider: a card in the middle that pops (rises 16px and fades in) over a dimmed page.',
+      m: [['Phone', 'The card in the bottom of the screen, popping in.', 'phone', billsScreen('pop', 'phone')], ['Desktop', 'A card in the middle of the window.', 'desktop', billsScreen('pop', 'center')]] },
+    { k: 'A', title: 'Anchored', desc: 'The question hangs from the button that asked: a small glass card beside it, pointing at it, with no dimmed page. On a phone it is still the bottom card. Changes 0064: a wide-screen dialog stops being centred and moves like a menu (Follow), with a pointer Orion has nowhere today.',
+      m: [['Phone', 'Still the bottom card.', 'phone', billsScreen('pop', 'phone')], ['Desktop', 'A card under the delete button, pointing at it; it fades in where it sits and its lines follow.', 'desktop', billsScreen('follow', 'anchor')]] },
+    { k: 'B', title: 'Bottom Card Everywhere', desc: 'On a wide window too, the question rises at the bottom edge, centred and inset, like the phone card. Changes 0064: wide screens no longer centre a dialog.',
+      m: [['Phone', 'The bottom card, as today.', 'phone', billsScreen('pop', 'phone')], ['Desktop', 'The same card at the bottom of the window.', 'desktop', billsScreen('pop', 'bottom')]] },
+    { k: 'C', title: 'In Place First', desc: 'The row itself turns into the question (Keep or Delete), then Delete takes the row away and a snackbar offers Undo. A true dialog stays only for leaving unsaved work and permissions, and it is a bottom card on every screen. Changes 0064 and 0047: deleting for good no longer asks in a dialog, and wide screens no longer centre one.',
+      m: [['Phone: Delete', 'The row asks; Delete closes the row and offers Undo.', 'phone', billsScreen('inplace')], ['Desktop: Delete', 'The same, in the window.', 'desktop', billsScreen('inplace')],
+          ['Phone: Leaving Unsaved Work', 'Back with a changed amount: the one kind of question left.', 'phone', unsavedScreen('phone')], ['Desktop: Leaving Unsaved Work', 'At the bottom of the window.', 'desktop', unsavedScreen('bottom')]] },
+    { k: 'D', title: 'Grows From Its Source', desc: 'The dialog grows out of the button you tapped and shrinks back into it; its words fade in once it has room. On a phone it grows into the bottom card. Changes 0022 and the motion page: it is the container transform 0022 took out (the box changes size and grows from a button).',
+      m: [['Phone', 'Grows from the delete button into the bottom card.', 'phone', billsScreen('grow', 'phone')], ['Desktop', 'Grows from the delete button into the middle of the window.', 'desktop', billsScreen('grow', 'center')]] }
+  ];
+  var gWhere = document.getElementById('g-where');
+  WHERE.forEach(function (o) {
+    var pv = document.createElement('div'); pv.className = 'pv';
+    o.m.forEach(function (m) { pv.appendChild(moment(m[0], m[1], m[2], m[3], o.title)); });
+    gWhere.appendChild(S4Review.card({ pick: 'where:' + o.k, letter: o.k === 'Today' ? '' : o.k, title: o.title, tag: o.tag || '', desc: o.desc, preview: pv }));
+  });
+
+  /* ================= Q2: one motion style ================= */
+  var BG = '<div class="ml-bg" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>';
+  function stage(style, kind) {
+    return function (screen) {
+      var W = screen.offsetWidth, H = screen.offsetHeight, c = { kind: kind, screen: screen }, el, opener, scrim = null, fab = null;
+      if (kind === 'menu') {
+        screen.innerHTML = BG + '<button class="s4-button ml-open" data-at="tl" data-variant="tonal" type="button">' + ICON('sort') + 'Sort</button>' +
+          '<div class="s4-menu ml-m" role="menu" aria-label="Sort By">' + [['calendar', 'Due Date'], ['wallet', 'Amount'], ['tag', 'Name']].map(function (i) { return '<button class="s4-menu-item" type="button" role="menuitem">' + ICON(i[0]) + i[1] + '</button>'; }).join('') + '</div>';
+        el = screen.querySelector('.ml-m'); c.s0 = 0.7;
+      } else if (kind === 'dialog') {
+        screen.innerHTML = BG + '<button class="s4-button ml-open" data-at="mid" data-variant="tonal" data-color="error" type="button">' + ICON('delete') + 'Delete Bill</button>' +
+          questionHTML('center', 'Delete this bill?', 'Electric, $84.20. It can’t be undone.', 'Cancel', 'Delete');
+        el = screen.querySelector('.ml-q'); scrim = screen.querySelector('.ml-scrim'); c.s0 = 0.5;
+      } else if (kind === 'snack') {
+        screen.innerHTML = BG + '<button class="s4-button ml-open" data-at="mid" data-variant="tonal" type="button">' + ICON('archive') + 'Archive</button>' +
+          '<div class="s4-snackbar ml-sn" role="status" hidden><span class="s4-snackbar-text">Electric archived</span><button class="s4-button" data-variant="text" type="button" data-no>Undo</button></div>';
+        el = screen.querySelector('.ml-sn'); c.s0 = 0.8;
+      } else {
+        screen.innerHTML = BG + '<button class="s4-fab ml-fab" type="button" aria-label="Add Bill">' + ICON('add') + '</button>' +
+          '<div class="s4-glass ml-pn" role="dialog" aria-label="Add a Bill" hidden><div class="ml-in"><div class="ml-pn-h">Add a Bill<button class="s4-icon-button" type="button" data-no aria-label="Close">' + ICON('close') + '</button></div>' +
+          [['camera', 'Scan a Receipt'], ['edit', 'Type It In'], ['download', 'Import a Statement']].map(function (r) { return '<button class="ml-pn-row" type="button" data-no>' + ICON(r[0]) + r[1] + '</button>'; }).join('') + '</div></div>';
+        el = screen.querySelector('.ml-pn'); fab = screen.querySelector('.ml-fab'); c.kind = 'panel';
+      }
+      opener = screen.querySelector('.ml-open') || fab;
+      function src() {
+        if (kind === 'snack') return { x: W / 2 - 24, y: H - 12, w: 48, h: 0 };   /* the bottom edge */
+        return box(opener, screen);
+      }
+      function set(open) {
+        if (open === isOpen(el) && !running(el)) return;
+        c.src = src();
+        if (fab) { c.s0 = Math.max(0.2, fab.offsetWidth / 248); fade(fab, !open, 'fast-effects'); }
+        if (scrim) { if (open) show(scrim); fade(scrim, open).then(function (ok) { if (ok && !open) { stop(scrim); hide(scrim); } }); }
+        return play(style, el, open, c);
+      }
+      screen.addEventListener('click', function (e) {
+        var t = e.target.closest('button, .ml-scrim'); if (!t) return;
+        if (t === opener) return set(!isOpen(el) || false);
+        if (t.matches('.s4-menu-item, [data-no], [data-yes], .ml-scrim')) return set(false);
+      });
+      return {
+        play: function () { set(true); },
+        reset: function () { reset(el); if (scrim) reset(scrim); if (fab) { stop(fab); fab.style.opacity = ''; } }
+      };
+    };
+  }
+  /* the tab switch: ink with its liquid edges, and the view that comes with it */
+  function tabStage(style) {
+    return function (screen) {
+      var names = ['Due', 'Paid', 'Overdue'], rows = [[['Electric', '$84.20'], ['Water', '$31.75'], ['Internet', '$59.99']], [['Phone', '$42.00'], ['Gym', '$29.00']], [['Rent', '$1,450.00']]];
+      screen.innerHTML = '<div class="ml-tabs" role="tablist" aria-label="Bill Status"><span class="ml-ink" aria-hidden="true"></span>' +
+        names.map(function (n, i) { return '<button class="ml-tab" type="button" role="tab" aria-selected="' + (i === 0) + '">' + n + '</button>'; }).join('') + '</div>' +
+        rows.map(function (r, i) { return '<div class="ml-tp" role="tabpanel" aria-label="' + names[i] + '"' + (i ? ' hidden' : '') + '>' + r.map(function (x) { return '<div><b>' + x[0] + '</b><span>' + x[1] + '</span></div>'; }).join('') + '</div>'; }).join('');
+      var bar = screen.querySelector('.ml-tabs'), ink = screen.querySelector('.ml-ink'), tabs = Array.prototype.slice.call(screen.querySelectorAll('.ml-tab')), panels = Array.prototype.slice.call(screen.querySelectorAll('.ml-tp')), cur = 0, sa = {};
+      function spot(i) { var t = tabs[i]; return { l: t.offsetLeft, r: bar.offsetWidth - t.offsetLeft - t.offsetWidth }; }
+      function setInk(i) { var s = spot(i); ink.style.left = s.l + 'px'; ink.style.right = s.r + 'px'; }
+      function go(i) {
+        if (i === cur) return; var dir = i > cur ? 1 : -1, n = now(ink), from = n ? { l: n.l, r: n.r } : spot(cur), to = spot(i), old = panels[cur], nu = panels[i];
+        stop(ink); setInk(i);
+        tabs[cur].setAttribute('aria-selected', 'false'); tabs[i].setAttribute('aria-selected', 'true'); cur = i;
+        /* the front edge leads on the ink spring; the back edge trails: on calm ink today and in option 3, on the same spring a beat later in 1 and 2 */
+        var trail = style === 'scale' || style === 'rise' ? 'ink' : 'fast-spatial-calm', front = dir > 0 ? 'right' : 'left', back = dir > 0 ? 'left' : 'right';
+        var a = {}, b = {}; a[front] = from[front[0]] + 'px'; b[front] = to[front[0]] + 'px'; anim(ink, [a, b], 'ink');
+        var c2 = {}, d = {}; c2[back] = from[back[0]] + 'px'; d[back] = to[back[0]] + 'px'; anim(ink, [c2, d], trail, { delay: lag(40) });
+        if (style === 'today' || style === 'liquid') return T.sharedAxis(old, nu, dir, sa);
+        panels.forEach(function (p) { if (p !== old && p !== nu) { stop(p); p.hidden = true; } });
+        stop(old); fade(old, false).then(function (ok) { if (ok) { stop(old); old.hidden = true; } });
+        stop(nu); nu.hidden = false; nu.style.zIndex = '1';
+        if (style === 'scale') { nu.style.transformOrigin = (tabs[i].offsetLeft + tabs[i].offsetWidth / 2 - nu.offsetLeft + bar.offsetLeft) + 'px 0px'; anim(nu, [{ transform: 'scale(0.96)' }, { transform: 'none' }], 'ink'); }
+        else anim(nu, [{ transform: 'translateY(8px)' }, { transform: 'none' }], 'ink');
+        done([anim(nu, [{ opacity: 0 }, { opacity: 1 }], 'effects')]).then(function (ok) { if (ok) { stop(nu); nu.style.zIndex = ''; } });
+      }
+      requestAnimationFrame(function () { setInk(0); });
+      tabs.forEach(function (t, i) { t.addEventListener('click', function () { go(i); }); });
+      return {
+        play: function () { go(1); },
+        reset: function () {
+          stop(ink); panels.forEach(function (p, i) { stop(p); p.getAnimations().forEach(function (a) { a.cancel(); }); p.hidden = i !== 0; p.style.zIndex = ''; p.style.transformOrigin = ''; });
+          (sa.anims || []).forEach(function (a) { a.cancel(); }); sa.anims = [];
+          tabs.forEach(function (t, i) { t.setAttribute('aria-selected', String(i === 0)); }); cur = 0; setInk(0);
+        }
+      };
+    };
+  }
+  var NOTES = {
+    today: { menu: 'Follow: the glass fades in where it sits, its items rise 4px one after another.', dialog: 'Pop: rises 16px and fades in over a dimmed page.', snack: 'Rise: 14px and a fade.', tabs: 'The ink’s front edge leads, its back edge trails on calm ink; the list slides 30px sideways (Switch).', fab: 'Pop: the panel rises 16px and fades in; the FAB fades out.' },
+    scale: { menu: 'Scales out of the Sort button and fades in.', dialog: 'Scales out of the Delete Bill button.', snack: 'Scales up from the bottom edge.', tabs: 'Ink on the same spring, its back edge a beat behind; the list scales up a little from the tab.', fab: 'The panel scales out of the FAB.' },
+    rise: { menu: 'Rises 8px and fades in.', dialog: 'Rises 8px and fades in.', snack: 'Rises 8px and fades in.', tabs: 'Ink on the same spring, its back edge a beat behind; the list rises 8px and fades in.', fab: 'The panel rises 8px and fades in.' },
+    liquid: { menu: 'The glass pours out of the button: the far edge leads and overshoots, the near edge trails and settles.', dialog: 'The glass pours out of the button and settles into the dialog.', snack: 'The glass spreads from the bottom edge, its leading edges overshooting.', tabs: 'Ink as today; the list slides as today (views are not glass).', fab: 'The glass pours out of the FAB into the panel.' }
+  };
+  var MOTION = [
+    { k: 'Today', style: 'today', title: 'Today', desc: 'Three entrances for glass: menus Follow (fade where they sit), dialogs and panels Pop (16px), snackbars Rise (14px). Tabs slide 30px sideways. Only ink is liquid, on its own spring.' },
+    { k: '1', style: 'scale', title: 'One Spring, From the Source', desc: 'Everything that appears scales and fades out of what caused it (a menu from its button, a panel from the FAB, a snackbar from the bottom edge), all on Orion’s ink spring; ink keeps its liquid edges on that spring. Changes 0022 and the motion page (no scaling, nothing grows out of a button) and 0046 (Follow, Pop, Rise and Switch become one pattern).' },
+    { k: '2', style: 'rise', title: 'One Spring, No Scaling', desc: 'Every entrance is the same short rise and fade (8px), for all glass and for views, on Orion’s ink spring; ink keeps its liquid edges on that spring. Changes 0046: Follow, Pop, Rise and Switch become one pattern, and views stop sliding sideways. 0022 and 0042 stay as they are.' },
+    { k: '3', style: 'liquid', title: 'Liquid Everywhere', desc: 'Glass arrives like ink: it pours out of what caused it, a leading edge overshooting and a trailing edge settling, so glass and ink feel like one material. Changes 0042 (liquid is for ink only) and 0022 (only transform and opacity animate; here the glass changes size).' }
+  ];
+  var gMotion = document.getElementById('g-motion');
+  MOTION.forEach(function (o) {
+    var pv = document.createElement('div'), n = NOTES[o.style]; pv.className = 'pv';
+    pv.appendChild(moment('Menu', n.menu, 'stage', stage(o.style, 'menu'), o.title));
+    pv.appendChild(moment('Dialog', n.dialog, 'stage', stage(o.style, 'dialog'), o.title));
+    pv.appendChild(moment('Snackbar', n.snack, 'stage', stage(o.style, 'snack'), o.title));
+    pv.appendChild(moment('Tabs', n.tabs, 'stage', tabStage(o.style), o.title));
+    pv.appendChild(moment('FAB to Panel', n.fab, 'stage', stage(o.style, 'fab'), o.title));
+    gMotion.appendChild(S4Review.card({ pick: 'motion:' + o.k, letter: o.k === 'Today' ? '' : o.k, title: o.title, tag: o.tag || '', desc: o.desc, preview: pv }));
+  });
+
+  S4Review.page('dialogs-motion');
+
+  /* Q3 is the page's notes: what is typed here is saved and copied with the answers */
+  var more = document.getElementById('ml-more'), note = document.getElementById('rv-note');
+  if (more && note) {
+    more.value = note.value;
+    more.addEventListener('input', function () { note.value = more.value; note.dispatchEvent(new Event('input')); });
+    note.addEventListener('input', function (e) { if (e.isTrusted) more.value = note.value; });
+  }
+})();
+</script>
+</body>
+</html>
