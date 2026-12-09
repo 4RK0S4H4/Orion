@@ -9,7 +9,7 @@
   'use strict';
   if (window.S4 && window.S4.version) return;
   var root = document.documentElement;
-  var S4 = window.S4 = { version: '1.2.0' };   /* written by scripts/build.mjs from package.json; never edit by hand */
+  var S4 = window.S4 = { version: '1.3.0' };   /* written by scripts/build.mjs from package.json; never edit by hand */
   var scriptSrc = (document.currentScript && document.currentScript.src) || '';
 
   /* ---------- registry and auto-init ---------- */

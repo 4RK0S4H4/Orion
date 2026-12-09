@@ -2,7 +2,7 @@
 
 A short task without leaving the screen (decision 0043; these replace bottom and side sheets and keep their class
 names). A panel is a glass surface that floats inside the window: inset from every edge, all four corners round, and it
-pops in like a dialog. Nothing slides up the screen and nothing docks to an edge. **On a phone (under 600) every panel
+emerges out of what opened it (the FAB, a button) or up from the bottom edge (Emerge, decision 0091). Nothing slides up the screen and nothing docks to an edge. **On a phone (under 600) every panel
 sits in the bottom of the screen** within reach of the thumb (decision 0064): its bottom corners run parallel to the
 screen's own corners, its actions fill the width (two side by side, three or more stacked with the first at the
 bottom), and a tap outside, a **swipe down**, Escape or Back puts it away. A modal panel is firmer glass (90%) over a

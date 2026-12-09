@@ -1,5 +1,7 @@
 # 0022: Simpler motion (accepted, 2026-11-11)
 
+> **Amended by [0091](0091-one-liquid-material.md) (2026-12-09):** glass no longer pops, drops or rises a few pixels; it grows out of its cause by transform (Emerge). Only transform and opacity still animate, and content still never scales.
+
 **Status:** accepted. The owner asked to simplify the animations and make them less bug prone ("for sure"), while keeping
 Orion an M3 Expressive theme. Replaces the container transform (0001, 0004), the menu emerge (0018) and the extra menu
 styles; supersedes the QA notes about clip-path over glass in Safari.

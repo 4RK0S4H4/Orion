@@ -13,6 +13,10 @@
      bad-rail-motion.html  a rail whose labels follow its moving edge and wrap mid-motion (issue 70)
      bad-motion-late.html / -snap / -shape / -grip  a rail's tree dropped after the collapse, a name dropped before it moves,
                         rows cut square by the moving edge, a grip lit mid-motion (round 0067, issues 135, 136, 138)
+     bad-emerge-scale / -size / -side / -plain.html  a menu whose words scale, whose glass opens with its height, whose
+                        glass grows from the side away from its button, and that only fades (decision 0091)
+     bad-question.html  a question a button opened that sits at the bottom of a wide window, not by its button (decision 0090)
+     bad-question-centre.html  a question centred in the window (decision 0090)
      bad-cursor.html    an expand that puts the cursor in its reply field when it opens (decisions 0049, 0087, issue 137)
      bad-window-controls.html  small window controls with a gap to the window's top and end edges (decision 0072)
      bad-window-inset.html     Close's layer nearer the window's end edge than its top edge, Minimize inset differently (decision 0077)
@@ -74,6 +78,12 @@ const CASES = [
   ['bad-motion-snap.html', /mid-motion \(rail expanding or collapsing, 0%\): something changes at once, before the motion moves \(snap\) at [^\n]*bad-account/, 'an account name dropped the moment the rail starts to collapse (snap)'],
   ['bad-motion-shape.html', /mid-motion \(rail [a-z ]+, (25|50|75)%\): "[^"]*" \([^)]*s4-nav-pill\) loses its round end: cut by the edge of [^\n]*\(shape\)/, 'a rail highlight cut square by the moving edge (shape)'],
   ['bad-motion-grip.html', /mid-motion \(rail [a-z ]+, (25|50|75)%\): [^\n]*s4-nav-rail-grip \("Resize Main"\) ::before shows only while things move \(affordance\)/, 'a resize grip lit mid-motion (affordance)'],
+  ['bad-emerge-scale.html', /mid-motion \(menu opening, (25|50|75)%\): text scales: [^\n]*div#bm-sort[^\n]*\(text scales\)/, 'a menu whose words scale as it appears (decision 0091)'],
+  ['bad-emerge-size.html', /mid-motion \(menu opening, (25|50|75)%\): size animated: the glass [^\n]*div#bm-sort animates [^\n]*height/, 'a menu whose glass opens by its height (decision 0091)'],
+  ['bad-emerge-side.html', /mid-motion \(menu opening, (25|50|75)%\): wrong side: the glass of [^\n]*div#bm-sort grows from its bottom edge, away from what caused it \(top\)/, 'a menu whose glass grows from the side away from its button (decision 0091)'],
+  ['bad-emerge-plain.html', /mid-motion \(menu opening, (25|50|75)%\): not Emerge: the glass [^\n]*div#bm-sort moves or fades by itself/, 'a menu that only fades in, not with Emerge (decision 0091)'],
+  ['bad-question.html', /the question "Delete this note\?" that "Delete Note" opened sits \d+px from it[^\n]*decision 0090/, 'a question a button opened that does not hang from it (decision 0090)'],
+  ['bad-question-centre.html', /the question "Leave without saving\?" is centred in the window[^\n]*decision 0090/, 'a question centred in the window (decision 0090)'],
   ['bad-cursor.html', /the expand opened by "Reply" put the cursor in a field \([^\n]*textarea#bc-text\) \(decision 0049/, 'an expand that puts the cursor in its field (decision 0049)'],
   ['bad-window-controls.html', /window control "Close" is 32x28, \d+px below the top of a 40px title bar/, 'a window control smaller than a full cell'],
   ['bad-window-controls.html', /Close stops 12px short of the title bar's right edge/, 'Close short of the window edge'],
@@ -111,6 +121,8 @@ const clip = spawnSync(process.execPath, [join(root, 'scripts/check-clipboard.mj
 expect(clip.status === 1 && /bad-clipboard\.html:\d+: .*writeText/.test(clip.stderr), `check:clipboard fails a bare writeText (exit ${clip.status})`);
 const clipMark = spawnSync(process.execPath, [join(root, 'scripts/check-clipboard.mjs'), join(root, 'tests/fixtures/bad-clipboard-marker.html')], { encoding: 'utf8' });
 expect(clipMark.status === 1 && /bad-clipboard-marker\.html:19/.test(clipMark.stderr), `check:clipboard exempts only the first marked call, in one file (exit ${clipMark.status})`);
+const oldName = spawnSync(process.execPath, [join(root, 'scripts/check-motion.mjs'), join(root, 'tests/fixtures/bad-emerge-plain.html')], { encoding: 'utf8' });
+expect(oldName.status === 1 && /bad-emerge-plain\.html:\d+  a glass entrance that is not Emerge: S4\.transition\.pop is an old name/.test(oldName.stderr), `check:motion fails a glass entrance by an old name (exit ${oldName.status}, decision 0091)`);
 const clipOk = spawnSync(process.execPath, [join(root, 'scripts/check-clipboard.mjs')], { encoding: 'utf8' });
 expect(clipOk.status === 0, `check:clipboard passes the repo (exit ${clipOk.status})`);
 const REACH = [

@@ -362,6 +362,12 @@ async function use(page, add, phone) {
       (await page.evaluate(nestAudit)).forEach(add);
       (await page.evaluate(windowAudit)).forEach(add);                    /* window controls are full cells (decision 0072) */
       (await page.evaluate(edgeAudit)).forEach(add);                      /* decision 0088 */
+      /* decision 0090: a question hangs from the button that asked it (from 600 wide), never centred */
+      const hang = await page.evaluate(([id, open]) => { const d = document.getElementById(id), btn = document.querySelector(open); if (!d.matches('.s4-dialog:not(.s4-palette, [data-fullscreen])') || !btn) return ''; const q = d.getBoundingClientRect(), r = btn.getBoundingClientRect();
+        if (Math.abs((q.left + q.right) / 2 - innerWidth / 2) < 24 && Math.abs((q.top + q.bottom) / 2 - innerHeight / 2) < 24 && q.bottom < innerHeight - 48) return 'is centred in the window (decision 0090: a question hangs from its button, or is the bottom card)';
+        if (innerWidth < 600 || !r.width) return ''; const dx = Math.max(0, r.left - q.right, q.left - r.right), dy = Math.max(0, r.top - q.bottom, q.top - r.bottom);
+        return Math.min(dx ? 1e9 : dy, dy ? 1e9 : dx) > 24 ? `sits ${Math.round(Math.max(dx, dy))}px from the button that opened it (decision 0090: from 600 wide a question hangs from its button)` : ''; }, [id, `[data-dialog="${id}"]`]);
+      if (hang) add(`dialog "${id}" ${hang}`);
       const fieldFocused = await page.evaluate((id) => { const a = document.activeElement, d = document.getElementById(id); return d.contains(a) && a.matches('input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), textarea, select, [contenteditable]'); }, id);
       if (fieldFocused) add(`dialog "${id}" put the cursor in a text field when it opened (decision 0049)`);
       /* decision 0064: on a phone a dialog or panel sits in the bottom of the screen, in reach of the thumb, and a swipe

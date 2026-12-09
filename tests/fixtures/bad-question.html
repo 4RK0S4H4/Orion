@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Known Bad: A Question Far From Its Button</title>
+<!-- Known-bad fixture (decision 0090). tests/checker.mjs expects the page checker to FAIL this page: the Delete Note button
+     opens its question by hand (showModal, not S4.dialog), so on a wide window the question sits at the bottom of the
+     window, far from the button that asked it. A question a button asked hangs from that button. Never "fix" it. -->
+<link rel="stylesheet" href="../../components/orion.css">
+</head>
+<body>
+<main style="padding: 16px; display: grid; gap: 16px; justify-items: start">
+  <h1>Notes</h1>
+  <button class="s4-button" data-variant="tonal" data-color="error" type="button" aria-haspopup="dialog" id="bq-open">Delete Note</button>
+  <dialog class="s4-dialog" id="bq" aria-labelledby="bq-h">
+    <h2 class="s4-dialog-headline" id="bq-h">Delete this note?</h2>
+    <div class="s4-dialog-content">It goes from every device and can’t be undone.</div>
+    <div class="s4-dialog-actions">
+      <button class="s4-button" data-variant="tonal" data-close="cancel" type="button">Cancel</button>
+      <button class="s4-button" data-variant="tonal" data-color="error" data-close="delete" type="button">Delete</button>
+    </div>
+  </dialog>
+</main>
+<script src="../../components/assets/icons.js"></script>
+<script src="../../components/orion.js"></script>
+<script>
+  document.getElementById('bq-open').addEventListener('click', function () { document.getElementById('bq').showModal(); });
+</script>
+</body>
+</html>

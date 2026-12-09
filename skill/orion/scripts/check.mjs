@@ -10,7 +10,10 @@
                 defines, a word split across lines or a box one glyph wide, a part outside its component, a status drawn as a fill,
                 a dial attribute (data-scale, data-corners, data-energy …) with a value that is not on its list (decision 0067),
                 window controls that are not full cells to the window's top and end edges (decision 0072), and a
-                word split or a page scrolling sideways in the middle of a motion (issue 70, midmotion.mjs),
+                word split or a page scrolling sideways in the middle of a motion (issue 70, midmotion.mjs), glass that
+                appears without Emerge, grows from the wrong side, scales its words or animates its size (decision 0091),
+                a question a button opened that does not hang from it, or a question centred in the window (decision 0090,
+                question.mjs),
                 a nav bar highlight drawn as a circle or narrower than its label (round 0061), a focused table row
                 whose ring is missing on a side or covered by a pinned cell or the scroll-edge cue (issue 113)
      warnings – more than one filled button in one area, more than one filled accent action or more than one accent
@@ -25,6 +28,7 @@ import { createRequire } from 'node:module';
 import { knownClasses, silentAudit, windowAudit, edgeAudit, ringAudit } from './silent.mjs';
 import { midMotion, launchOptions } from './midmotion.mjs';
 import { cursorAudit } from './cursor.mjs';
+import { questionAudit } from './question.mjs';
 
 const argv = process.argv.slice(2);
 const outIdx = argv.indexOf('--out');
@@ -399,7 +403,9 @@ for (const page of pages) {
       report(await audited(), `view "${name}"`);
     }
     /* mid-motion (issue 70): the rail, dialogs, panels, menus, expands, accordions and pages frozen at 25, 50 and 75% */
-    (await midMotion(p)).forEach((x) => errors.add(`[${v.name}] ${x}${/\((snap|late|shape|affordance)\)/.test(x) ? ' (round 0067: what moves, moves with its motion)' : ': nothing may wrap or reflow while it moves (lay it out at its end size and clip or fade it)'}`));
+    (await midMotion(p)).forEach((x) => errors.add(`[${v.name}] ${x}${/\((snap|late|shape|affordance)\)/.test(x) ? ' (round 0067: what moves, moves with its motion)' : /\((text scales|size animated|not Emerge|wrong side)\)/.test(x) ? ' (decision 0091: glass comes out of its cause with Emerge; only its glass layer grows)' : ': nothing may wrap or reflow while it moves (lay it out at its end size and clip or fade it)'}`));
+    /* where a question appears: by its button, else the bottom card, never centred (decision 0090) */
+    (await questionAudit(p)).forEach((x) => errors.add(`[${v.name}] ${x}`));
     /* where the cursor goes when something opens (decisions 0049, 0087) */
     (await cursorAudit(p)).forEach((x) => errors.add(`[${v.name}] ${x}`));
     await ctx.close();

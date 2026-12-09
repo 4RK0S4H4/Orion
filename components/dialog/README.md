@@ -2,11 +2,18 @@
 
 > **A dialog is the last rung of the placement ladder (decision 0047).** Use it only for a question the app cannot go on without: deleting something for good, leaving with unsaved work, a permission. A reply, a comment, an add form, a rename or a filter opens in place with [expand](../expand/) or in a [floating panel](../sheet/); a reversible action just happens and offers Undo in a snackbar; something to read is a [page](../page/). Expect one or two dialogs in a whole app.
 
-Asks one question with two (rarely three) answers. On a wide window it is a modest card in the middle, no wider than its
-question needs. **On a phone (under 600) it sits in the bottom of the screen** (decision 0064): inset by the margin, within
-reach of the thumb, its bottom corners parallel to the screen's own corners, its answers filling the width. It **pops**
-in (rises 16px and fades in; Pop, decision 0046) over a light scrim, on firmer glass than menus (90%), and a tap
-outside, a **swipe down**, Escape or Back puts it away.
+Asks one question with two (rarely three) answers. **It hangs from what asked it** (decision 0090): from 600 wide, a
+question a button asked is a small glass card anchored to that button like a menu (below it, flipping above to stay on
+screen, aligned to it; no arrow), with **no scrim**, so the thing you are deciding about stays in view. It still holds
+focus (Tab stays inside), and Escape, Back or a click outside answers Cancel, with focus back on the button. `S4.dialog`
+anchors it by itself: to the `data-dialog` button, to `S4.dialog.open(el, { anchor })`, or to the button whose click is
+opening it (a menu item's question hangs from the menu's button). **On a phone (under 600), and on every width for a
+question nothing on screen asked** (leaving unsaved work by Back, a permission, something the app starts itself), it is
+the bottom card (decision 0064): centred along the bottom, inset by the margin, over a light scrim, on firmer glass than
+menus (90%); on a phone its bottom corners run parallel to the screen's own corners and its answers fill the width.
+**Never centred in the window**: the page checker and suite fail a centred question and an unanchored question a button
+opened. It **emerges** out of its button, or up from the bottom edge (Emerge, decision 0091), and a tap outside, a
+**swipe down** (phones), Escape or Back puts it away, back into where it came from.
 
 ```html
 <button class="s4-button" data-color="error" data-dialog="confirm-delete">Delete Bill</button>
@@ -27,7 +34,8 @@ outside, a **swipe down**, Escape or Back puts it away.
 | `[data-close="value"]` | Closes it; the value comes back in `s4-close { value }` |
 | `data-persistent` | A tap on the scrim or a swipe down doesn't close it (Escape and its answers still do) |
 | `data-fullscreen="compact"` | Old: full screen on phones. A task that needs the whole screen is a [page](../page/) (decision 0050); kept so older markup works |
-| JS | `S4.dialog.open(id, { from })`, `S4.dialog.close(id, value)`; events `s4-open`, `s4-close` |
+| JS | `S4.dialog.open(id, { anchor, from })` (anchor: the button it hangs from; from: where focus goes back, the anchor by default), `S4.dialog.close(id, value)`; events `s4-open`, `s4-close` |
+| `data-s4-anchored` | Set by `dialog.js` while a question hangs from its button (read only; never position a question by hand) |
 
 **The answers:** Cancel first, `data-variant="tonal"`; the answer last, named by what it does ("Delete", "Discard",
 "Allow", never "OK"). A destructive answer is `data-variant="tonal" data-color="error"` (clear, not shouting); any other

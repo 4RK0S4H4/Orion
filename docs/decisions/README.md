@@ -20,7 +20,8 @@ reasoning. A decision isn't reopened without the owner; a new one gets the next 
 | Glass: the look (tint 75%, blur 8px, saturate 150%, no shadow) | 0021, 0028, 0035, 0017 |
 | Glass: the edge (one device-pixel line in the glass's own text color, 20% on light glass and 17% on dark, all round on floating glass, on the content-facing edge of docked bars) | 0088, 0064 |
 | Items on glass are tints, not solid patches | 0043 (replaces 0015) |
-| Motion: pop, drop, slide, rise, shared axis; only transform and opacity | 0022, amended by 0042 (liquid ink) |
+| Motion: eight patterns; glass emerges out of its cause (Emerge), shared axis between views; only transform and opacity, content never scales | 0046, 0091, 0022 (amended by 0042 and 0091) |
+| Dialogs: where a question appears (hangs from its button from 600 wide, else the bottom card; never centred) | 0090, 0064 |
 | Shape and fill: nothing outlined, small things are pills, no sharp corners, inputs medium-rounded | 0023, 0024, 0025 |
 | Button groups (the Ink Track) and tabs (the navigation family): which is which | 0059 |
 | FAB: glass tinted with its own color | 0025, 0032 |
@@ -53,7 +54,7 @@ reasoning. A decision isn't reopened without the owner; a new one gets the next 
 | 0019 | Liquid glass through a mirror | Abandoned |
 | 0020 | Orion as its own flat language | Not adopted, except the glass (0021) |
 | 0021 | Glass from the playground | Active (numbers refined by 0028, 0035) |
-| 0022 | Simpler motion | Active |
+| 0022 | Simpler motion | Active (amended by 0091: glass grows out of its cause by transform; only its content never scales) |
 | 0023 | Filled and pills; the Orion Showcase demo | Active |
 | 0024 | Tray groups, squarer inputs, glass drop-downs | Active (tray groups replaced by 0026, then 0059) |
 | 0025 | No sharp corners, glass FAB, eight more components | Active |
@@ -73,11 +74,11 @@ reasoning. A decision isn't reopened without the owner; a new one gets the next 
 | 0039 | Docked glass gets the full edge | Superseded by 0040 |
 | 0040 | Docked glass lights only its free edge | Active, awaiting the owner's iPhone check |
 | 0041 | Orion as a framework: layouts, templates, content components | Proposed (built, awaiting the owner's review) |
-| 0042 | Liquid motion for ink, plain motion for glass | Active (row hover settled in 0044) |
+| 0042 | Liquid motion for ink, plain motion for glass | Active (row hover settled in 0044; amended by 0091: liquid motion is no longer ink-only) |
 | 0043 | The overhaul: neutral color, density, side navigation, items on glass, floating panels, date picker, desktop apps | Active (accepted in 0044) |
 | 0044 | Overhaul accepted; row hover Edges Lean; base palette contrast (control color, placeholders) | Active |
 | 0045 | Crisper base grays; any accent color, monochrome is one choice; list dividers between rows | Active |
-| 0046 | One motion philosophy: ten named patterns, pattern tokens, `check:motion` | Active (built; owner to look at the motion page) |
+| 0046 | One motion philosophy: ten named patterns, pattern tokens, `check:motion` | Active (amended by 0091: Follow, Pop and Rise replaced by Emerge, eight patterns) |
 | 0047 | The placement ladder: expand in place before a menu, pane, panel or dialog | Active (built; owner to look) |
 | 0048 | Orion on every page, quizzes included (reverses "review blue") | Active (built; owner to look) |
 | 0049 | Nothing puts the cursor in a text field by itself | Active (owner's rule) |
@@ -95,7 +96,7 @@ reasoning. A decision isn't reopened without the owner; a new one gets the next 
 | 0061 | Data at scale: virtual data tables (one Tab stop, pinned and resizable columns, column menus, groups, editing in place with Undo), filters and saved views in the address, code blocks with fixed syntax colors, chart ranges | Active (our call, owner can overrule; built in round 0056) |
 | 0062 | Desktop anatomy: one list of commands feeds menus, the menu bar, shortcuts, buttons, the palette and a shell's native menu; menu bar, document tabs, tree, source-list rail, inspector, status bar, settings as a view, shell examples | Active (our call, owner can overrule; built in round 0056) |
 | 0063 | The eleven calls: brand files (no late paint), `.s4-kicker` and `figure.s4-figure`, the meter, the board, quiet table checkboxes (amends 0044 there), one label rule for FABs and the vibrant toolbar, `data-dense` maps, calmer selection in vivid accents; Inter stays the only bundled face; rename, tab ellipsis and centred wide content kept | Active (our call; the owner handed us the lead 2026-11-21) |
-| 0064 | Calm dialogs and docked glass: a dialog only asks a question the app cannot go on without, two or three named answers, never a form; on a phone dialogs and modal panels are a card in the bottom with swipe-down dismissal; scrim 16% light; modal glass 90%; docked bars drop rim and glow for one hairline (replaces 0039/0040, amends 0043) | Active (owner's notes 2026-11-21, issues 67 and 68; built; owner to look on an iPhone) |
+| 0064 | Calm dialogs and docked glass: a dialog only asks a question the app cannot go on without, two or three named answers, never a form; on a phone dialogs and modal panels are a card in the bottom with swipe-down dismissal; scrim 16% light; modal glass 90%; docked bars drop rim and glow for one hairline (replaces 0039/0040, amends 0043) | Active (owner's notes 2026-11-21, issues 67 and 68; built; placement amended by 0090: a question hangs from its button from 600 wide; its entrance by 0091) |
 | 0065 | Your place and focus are kept (Back restores scroll and focus, board drafts, mod+comma, menu bar Escape; focus never on `<body>`), data tables follow the grid pattern (one header and one body Tab stop), silent failures fail (unknown classes, broken words, parts outside their component), bare tables and rail FABs render right, `.s4-num` right-aligns, statuses are tints, one tonal tool per toolbar, banned-phrase check | Active (our call; the owner handed us the lead 2026-11-21; round 0058 A) |
 | 0066 | Light sites and a wide Showcase: a site bundle (`orion.site.min.*`, Latin Inter, size budget), the Showcase and hub for wide windows, quiet danger zones, grabber and following scrim on modal panels, firm corners reach containers, `scale` and `headings` dials, one filled selection per screen | Active (our call, owner can overrule; built in round 0058) |
 | 0067 | Dial values are validated (`S4.theme` warns and writes nothing for a value off a dial's list; the page checker fails bad `data-*` dial values), the grid's header keys are said (`aria-description`, a hint line, README), 0049 allows the cursor in a palette or search the person's own shortcut opened, the one-glyph-box rule is proven on known-bad pages, Back is tested on its own | Active (our call, owner can overrule; built in round 0059)
@@ -121,5 +122,7 @@ reasoning. A decision isn't reopened without the owner; a new one gets the next 
 | 0087 | A search button puts the cursor in its search field (amends 0049; issue 137): the person's own click or tap on a search button (`[data-palette]`) puts the cursor in its box, on a phone too; nothing else that opens does; `cursor.mjs` in the page checker and the suite prove both sides | Active (round 0067, the owner's request) |
 | 0088 | Flat glass: one even line all round (replaces the edge of 0034, 0036, 0037, 0080; keeps 0064's docked hairline): floating glass draws one `--s4-glass-edge-line` all round, docked bars the same line on the content-facing edge, no rim, glow or shade; the tab bar stays docked and is the reference. Amended 2026-12-04 (issue 141): the line's color comes from the surface (`currentColor`); 2026-12-05 (issue 144): one device pixel again at 20% on light glass and 17% on dark, as first built | Accepted (owner, 2026-12-04; built in round 0067, amended for issues 141, 142 and 144) |
 | 0089 | Back puts the open layer away (clarifies 0050, 0064, 0065; issue 145): Back or Forward with a dialog, the palette or a panel open closes the topmost one as Cancel and nothing else; the address and the view stay; a layer never adds a history entry; `tests/back.mjs` proves it. | Accepted (round 0068) |
+| 0090 | Questions hang from what asked them (amends 0064): from 600 wide a question a button asked is anchored to it like a menu, with no scrim, focus held, Escape, Back or a click outside as Cancel with focus back on the button; under 600, and on every width for a question nothing on screen asked, it is the bottom card; never centred; `question.mjs` in the page checker and the suite prove it | Accepted (round 0069; built) |
+| 0091 | One liquid material for glass and ink (replaces Follow, Pop and Rise of 0046; amends 0022, 0042): `Emerge` grows glass out of its cause by transform, the far edge leading on the ink spring with ink's small overshoot; content never scales and fades in behind, rising 4px; leaving on the calm spring, content first; eight patterns; `midmotion.mjs` and `check:motion` fail text scaling, a size animated, the wrong side and a glass entrance that is not Emerge | Accepted (round 0069; built) |
 
 Round 0061 also fixed two iPhone bugs with no decision of their own (issues 71, 72 in `docs/issues/README.md`; notes `docs/history/round-0061/mobile.md`): a place-holding container rings only for the keyboard (`data-s4-input`), and the nav bar's highlight is a rounded rectangle holding its label again.

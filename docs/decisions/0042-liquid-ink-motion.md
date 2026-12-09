@@ -1,5 +1,7 @@
 # 0042: Liquid motion for ink, plain motion for glass (accepted, 2026-11-14)
 
+> **Amended by [0091](0091-one-liquid-material.md) (2026-12-09):** liquid motion is no longer for ink only. Glass arrives the same way (Emerge), its far edge leading with ink's overshoot; its content never scales.
+
 **Status:** accepted by the owner in the [Liquid Motion Lab](../../explore/motion-liquid.html) and
 [Lab 2](../../explore/motion-liquid-2.html) (2026-11-14); built the same day. Amends 0022 (simpler motion). **Open:**
 the row hover (issue 7), which the owner wants to review on a computer.

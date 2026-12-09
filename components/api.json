@@ -1,5 +1,5 @@
 {
- "version": "1.2.0",
+ "version": "1.3.0",
  "skill": [
   "orion"
  ],
@@ -1050,6 +1050,8 @@
   "data-row-expand",
   "data-row-menu",
   "data-rows",
+  "data-s4-anchored",
+  "data-s4-emerge",
   "data-s4-focus",
   "data-s4-moving",
   "data-scale",
@@ -1382,6 +1384,7 @@
   "desktop.inspector",
   "desktop.matches",
   "desktop.platform",
+  "dialog",
   "dialog.close",
   "dialog.open",
   "docTabs.add",

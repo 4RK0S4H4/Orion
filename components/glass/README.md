@@ -33,6 +33,11 @@ shows: at least 1.2:1 between the line on the glass and the glass (Orion's own l
 **Accessibility:** text on glass is `on-surface`, proven at 4.5:1 over any backdrop for every seed by
 `scripts/check-glass.mjs`, and FAB labels likewise; the line sits outside the text, so the proof is unchanged.
 
-**Retired names** (decision 0088, aliases with no effect until 1.3.0): `--s4-glass-edge-width`, `-edge-top-alpha`,
+**Removed in 1.3.0** (decision 0088; retired in 1.2.0, `migrations/1.3.0.json`): `--s4-glass-edge-width`, `-edge-top-alpha`,
 `-edge-side-alpha`, `-edge-bottom-alpha`, `-edge-lift`, `-edge-scale-standard`, `-edge-scale-large`, `--s4-glass-glow-alpha`,
 `-glow-shade-alpha`, `-glow-flip`, `-glow-size`, `-glow-ratio`.
+
+**Motion:** glass appears with Emerge (decision 0091, `docs/foundations/motion.md`): while it runs, the surface hands its
+glass to a layer behind its content (`[data-s4-emerge]::after` in `components/motion/motion.css`) that grows by
+transform from the cause's side; at rest the surface draws its own glass, so the line and the guarantee above are
+unchanged. Docked bars never emerge.

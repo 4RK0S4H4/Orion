@@ -1,5 +1,7 @@
 # 0046: One motion philosophy, ten named patterns, a check (2026-11-14)
 
+> **Amended by [0091](0091-one-liquid-material.md) (2026-12-09):** Follow, Pop and Rise are replaced by one pattern, Emerge, so there are eight patterns: State, Ink, Morph, Bend, Reveal, Emerge, Switch, Loop. `S4.transition.follow|pop|rise|tip` stay as aliases through 1.3.
+
 **Status:** built; awaiting the owner's look at the [motion page](../../components/motion/motion.html). Issue 40.
 
 ## Why

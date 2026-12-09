@@ -29,19 +29,14 @@
      patterns; only the amounts change. Springs come from the pattern tokens (motion.css remaps Ink, Emerge, Morph and Bend
      per energy, so Emerge and Switch follow them); travel scales how far a surface moves. Reduced motion still wins:
      travel is 0 and spatial springs take 0ms. */
-  var ENERGY = {
-    calm: { travel: 0.6 },
-    lively: { travel: 1.25 }
-  };
+  var ENERGY = { calm: 0.6, lively: 1.25 };
   function energy(el) {
-    var host = el && el.closest ? el.closest('[data-energy]') : null;
-    return ENERGY[(host || document.documentElement).getAttribute('data-energy')] || null;
+    var e = ((el && el.closest && el.closest('[data-energy]')) || document.documentElement).getAttribute('data-energy');
+    return ENERGY[e] ? e : 'standard';
   }
   /* how far a pattern moves: px at standard energy, scaled by the element's energy */
   function travel(el, px) {
-    if (M.reduced()) return 0;
-    var e = energy(el);
-    return e ? Math.round(px * e.travel * 10) / 10 : px;
+    return M.reduced() ? 0 : Math.round(px * (ENERGY[energy(el)] || 1) * 10) / 10;
   }
   /* a pattern token ("<duration> <easing>") as WAAPI timing, read where the element is (so its energy applies) */
   function timing(el, name, opts) {
@@ -180,9 +175,8 @@
       var to = open ? el.scrollHeight : 0, vs = getComputedStyle(el);
       /* the box's own padding closes with it: a border-box cannot be shorter than its padding, so without this the
          last few pixels stall and then snap shut */
-      var shut = { height: '0px', paddingTop: '0px', paddingBottom: '0px' }, full = { height: to + 'px', paddingTop: vs.paddingTop, paddingBottom: vs.paddingBottom };
-      var start = open ? (running ? { height: from + 'px', paddingTop: vs.paddingTop, paddingBottom: vs.paddingBottom } : shut) : { height: from + 'px', paddingTop: vs.paddingTop, paddingBottom: vs.paddingBottom };
-      anims.push(track(el, M.animate(el, [start, open ? full : shut], 'reveal')));
+      var box = function (h) { return h ? { height: h + 'px', paddingTop: vs.paddingTop, paddingBottom: vs.paddingBottom } : { height: '0px', paddingTop: '0px', paddingBottom: '0px' }; };
+      anims.push(track(el, M.animate(el, [box(open && !running ? 0 : from), box(to)], 'reveal')));
       if (open && !running) kids.forEach(function (c) {
         anims.push(track(el, M.animate(c, [{ opacity: 0, transform: 'translateY(' + -travel(el, 4) + 'px)' }, { opacity: 1, transform: 'none' }], 'settle', { fill: 'backwards', delay: 40 })));
       });
@@ -210,10 +204,9 @@
 
   /* ---------- move: a thing lands in a new place (FLIP). dx, dy: where it was, measured from where it is now ---------- */
   function move(el, dx, dy) {
+    if (dx || dy) return shift(el, 'translate(' + (dx || 0) + 'px, ' + (dy || 0) + 'px)', 'none');
     begin(el);
-    if (!dx && !dy) return Promise.resolve(true);
-    var a = track(el, M.animate(el, [{ transform: 'translate(' + (dx || 0) + 'px, ' + (dy || 0) + 'px)' }, { transform: 'none' }], 'settle'));
-    return settle(el, [a], false);
+    return Promise.resolve(true);
   }
 
   /* ---------- shared axis: switching sibling views ----------
@@ -279,7 +272,7 @@
   function duration(name) { return M.spring(name || 'reveal').duration; }
 
   S4.transition = {
-    duration: duration, shift: shift, energy: function (el) { var e = energy(el); return e === ENERGY.calm ? 'calm' : e === ENERGY.lively ? 'lively' : 'standard'; },
+    duration: duration, shift: shift, energy: energy,
     reveal: reveal, emerge: emerge, scrim: scrim, sharedAxis: sharedAxis, enter: enter, move: move, fade: fade, restore: restore,
     /* old names for Emerge (decision 0091; migrations/1.3.0.json): the same arguments as before */
     follow: alias(function (o) { return o.from === 'bottom' ? 'bottom' : 'top'; }),

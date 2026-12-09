@@ -1,5 +1,7 @@
 # 0064: Calm dialogs, phone cards and docked glass (2026-11-21)
 
+> **Amended by [0090](0090-questions-hang-from-what-asked.md) and [0091](0091-one-liquid-material.md) (2026-12-09):** from 600 wide a question a button asked hangs from that button, with no scrim; the bottom card stays for phones and for questions nothing on screen asked (never centred). Dialogs and panels emerge out of their cause instead of popping.
+
 **Status:** built; awaiting the owner's look on an iPhone ([review page](../../explore/calm-dialogs.html)). Issues 67
 (docked glass edge glow looks weird) and 68 (dialogs overused, in your face, weird on mobile).
 

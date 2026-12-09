@@ -22,7 +22,7 @@
 <body>
 <header class="ex-bar"><h1><a href="../">Components</a> / Motion</h1></header>
 <main class="ex-main">
-  <p>Every transition in Orion is one of ten named patterns. Nothing else is allowed: <code>npm run check</code> rejects it. Use the bar at the bottom to freeze any of them and drag through it.</p>
+  <p>Every transition in Orion is one of eight named patterns. Nothing else is allowed: <code>npm run check</code> rejects it. Use the bar at the bottom to freeze any of them and drag through it.</p>
 
   <section class="ex-sec">
     <h2>The Philosophy</h2>
@@ -69,15 +69,9 @@
           <div class="s4-expand" id="mo-reply" data-variant="inset" hidden><div class="s4-expand-body"><div class="s4-text-field"><textarea id="mo-reply-t" rows="2"></textarea><label for="mo-reply-t">Reply</label></div><div class="s4-expand-actions"><button class="s4-button" data-variant="text" type="button" data-expand-close="">Cancel</button><button class="s4-button" type="button" data-expand-close="send">Send</button></div></div></div>
           <p class="s4-body-medium s4-on-surface-variant" style="margin:0">This line is pushed down.</p></div>
         <code>S4.transition.reveal(el, { open })</code></div>
-      <div class="mo-card"><h3>Follow</h3><p>Anchored glass fades in where it sits; its items follow one after another.</p>
-        <div class="mo-stage"><button class="s4-button" data-variant="tonal" data-menu="mo-menu" type="button">Sort By<span class="s4-icon" data-icon="chevron-down"></span></button></div>
-        <code>S4.transition.follow(menu, { open })</code></div>
-      <div class="mo-card"><h3>Pop</h3><p>Floating glass that takes over rises 16px and fades in. The page dims with it.</p>
-        <div class="mo-stage"><button class="s4-button" data-variant="tonal" data-dialog="mo-dialog" type="button">Open Dialog</button></div>
-        <code>S4.transition.pop(el, { open })</code></div>
-      <div class="mo-card"><h3>Rise</h3><p>A notice rises into place. Tooltips are the small rise.</p>
-        <div class="mo-stage"><button class="s4-button" data-variant="tonal" type="button" id="mo-snack">Show Snackbar</button><button class="s4-icon-button" aria-label="Copy" data-tooltip="Copy" type="button"><span class="s4-icon" data-icon="copy"></span></button></div>
-        <code>S4.transition.rise(el, { open }) · S4.transition.tip(el, { open })</code></div>
+      <div class="mo-card"><h3>Emerge</h3><p>Glass comes out of what caused it: a button, the FAB, the bottom edge. Its glass grows from that side, the far edge leading with a small overshoot; the words never scale, they fade in behind once the glass is there.</p>
+        <div class="mo-stage"><button class="s4-button" data-variant="tonal" data-menu="mo-menu" type="button">Sort By<span class="s4-icon" data-icon="chevron-down"></span></button><button class="s4-button" data-variant="tonal" data-dialog="mo-dialog" type="button">Discard</button><button class="s4-button" data-variant="tonal" type="button" id="mo-snack">Show Snackbar</button><button class="s4-icon-button" aria-label="Copy" data-tooltip="Copy" type="button"><span class="s4-icon" data-icon="copy"></span></button></div>
+        <code>S4.transition.emerge(el, { open, from })</code></div>
     </div>
   </section>
 

@@ -300,17 +300,19 @@ app's own stylesheet (decision 0053). A custom corner is `--s4-shape-control` on
   then `.s4-dialog-actions` with Cancel (`data-variant="tonal"`, `data-close="cancel"`) and the answer
   (`data-variant="tonal" data-color="error"` when it destroys, filled otherwise). Never one answer, never "OK", never a
   form (the page checker fails all three); a form goes in place, in a floating panel or on a page.
-- On a phone, dialogs and panels sit in the bottom of the screen with full-width answers and swipe-down dismissal by
-  themselves; never position or size them. `data-persistent` blocks tap-outside and swipe. A filter or inspector panel
+- A question hangs from the button that asked it (decision 0090): open it with `data-dialog="id"` on the button, or
+  `S4.dialog.open(id, { anchor })` from script; from 600 wide it sits by the button with no scrim. On a phone, and on
+  every width for a question nothing on screen asked, it is the bottom card. Never centred, never positioned or sized
+  by hand (the page checker fails both). Panels sit in the bottom of a phone screen with swipe-down by themselves. `data-persistent` blocks tap-outside and swipe. A filter or inspector panel
   is `data-modeless` with no Apply button.
 - Confirmation after an action: **snackbar** with Undo. Naming an icon: **tooltip**.
 - Confirm only what can't be undone. Prefer Undo in a snackbar. Before hiding what may hold focus, `S4.util.release(box, to)`; restore removed table rows with `table.restore` (see patterns.md, decision 0076).
 
-**Motion** (decision 0046: ten named patterns, nothing else; full table in `references/motion.md`)
+**Motion** (decision 0046, 0091: eight named patterns, State, Ink, Morph, Bend, Reveal, Emerge, Switch, Loop, nothing else; full table in `references/motion.md`)
 - In CSS a transition names a pattern token: `transition: transform var(--s4-motion-ink), background-color var(--s4-motion-state);` State (color, opacity), Ink (a state fill moving), Morph (a control's own shape or size), Bend (an icon turning). Never a raw duration, easing, spring token or `transition: all`.
-- In script call the pattern, never `element.animate()`: `S4.transition.reveal(el, { open })` (content opening in place), `follow` (menus), `pop` (dialogs, panels), `rise` / `tip` (snackbars, tooltips), `sharedAxis` / `enter` (switching views), `move` (reorder). Most are built into the components.
+- In script call the pattern, never `element.animate()`: `S4.transition.reveal(el, { open })` (content opening in place), `emerge(el, { open, from })` (every glass entrance: menus, dialogs, panels, snackbars, tooltips; `from` is the button or an edge; `follow`/`pop`/`rise`/`tip` are 1.3 aliases), `sharedAxis` / `enter` (switching views), `move` (reorder). Most are built into the components.
 - Decision 0049: nothing ever puts the cursor in a text field by itself: no `autofocus`, no `.focus()` on an input when a dialog, panel, expand or page opens. The person taps the field. Two exceptions, both the person's own act: a palette or search their keyboard shortcut opens (decision 0067: mod+K, mod+comma into the palette), and a search their own click or tap on a search button opens (decision 0087: `[data-palette]`, the search icon in the bar; on a phone too, so they type at once instead of tapping twice): the cursor goes into its search field. Never for anything else that opens, never on load, never from a script's `S4.palette.open()`. Decision 0043: date fields are plain `<input type="date">` in a text field (the glass calendar is automatic; `data-range-end="id"` for a range); errors are `data-error="Message"` on the field, never a red fill; a selected chip is `aria-pressed="true"` and never gets a check icon.
-- Liquid motion (overshoot, leading edges) only for ink, the solid fills that show state; glass moves plainly (a few pixels and a fade). Never scale a surface to make it appear, never slide from a screen edge, never clone elements.
+- Emerge (decision 0091): glass grows out of its cause by transform, its far edge leading with ink's small overshoot; its content never scales and fades in behind. Never scale text or content, never animate a size, never grow from the wrong side, never slide from a screen edge, never clone elements (the page checker fails each).
 
 **Glass** (read `references/glass.md` before adding any)
 - Only floating chrome and overlays get glass, and the components already have it. Content is never glass.

@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Known Bad: A Centred Question</title>
+<!-- Known-bad fixture (decision 0090). tests/checker.mjs expects the page checker to FAIL this page: the app's own CSS puts
+     its question back in the middle of the window. A question hangs from the button that asked it, or sits in the bottom
+     card when nothing on screen asked; never centred. Never "fix" it. -->
+<link rel="stylesheet" href="../../components/orion.css">
+<style>
+  .bc-centre { inset: 0; margin: auto; block-size: fit-content; }
+</style>
+</head>
+<body>
+<main style="padding: 16px; display: grid; gap: 16px; justify-items: start">
+  <h1>Draft</h1>
+  <p>Your draft has changes that are not saved.</p>
+  <dialog class="s4-dialog bc-centre" id="bc" aria-labelledby="bc-h">
+    <h2 class="s4-dialog-headline" id="bc-h">Leave without saving?</h2>
+    <div class="s4-dialog-content">Your changes to this draft will be lost.</div>
+    <div class="s4-dialog-actions">
+      <button class="s4-button" data-variant="tonal" data-close="cancel" type="button">Keep Editing</button>
+      <button class="s4-button" data-variant="tonal" data-color="error" data-close="leave" type="button">Leave</button>
+    </div>
+  </dialog>
+</main>
+<script src="../../components/assets/icons.js"></script>
+<script src="../../components/orion.js"></script>
+<script>
+  window.addEventListener('load', function () { S4.dialog.open('bc'); });
+</script>
+</body>
+</html>
