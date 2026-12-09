@@ -67,12 +67,20 @@ export function emergeFrame([cause, floating]) {
   const SIZE = /^(width|height|inlineSize|blockSize|maxHeight|maxWidth|minHeight|minWidth|maxInlineSize|maxBlockSize|clipPath|inset|top|left|right|bottom|insetInlineStart|insetInlineEnd|insetBlockStart|insetBlockEnd|padding|paddingTop|paddingBottom|paddingLeft|paddingRight|paddingBlock|paddingInline)$/;
   const scaleOf = (cs) => { const m = new DOMMatrix(cs.transform === 'none' ? undefined : cs.transform); let x = Math.hypot(m.a, m.b), y = Math.hypot(m.c, m.d); if (cs.scale && cs.scale !== 'none') { const p = cs.scale.split(' ').map(parseFloat); x *= p[0]; y *= p.length > 1 ? p[1] : p[0]; } return [x, y]; };
   const words = (e) => e.getClientRects().length && (e.innerText || '').trim() && parseFloat(getComputedStyle(e).opacity) > 0.05;
+  const fresh = new Set();
   for (const a of window.__s4mid || []) {
     const t = a.effect && a.effect.target; if (!t || !t.closest) continue;
+    /* the scrim (WebKit reports its ::backdrop as the dialog itself) and the content of a surface that is emerging (its
+       parts fade in behind the glass layer) are not glass moving by itself */
+    if (a.id === 's4-scrim') continue;
+    const inside = t.parentElement && t.parentElement.closest('[data-s4-emerge]');
     const ps = a.effect.pseudoElement, kf = a.effect.getKeyframes ? a.effect.getKeyframes() : [];
+    /* an opening this step started (it grows from small); a surface going away because of this step (a menu light-dismissed
+       by the click) goes back to its own cause, not to what this step pressed */
+    if (ps === '::after' && t.hasAttribute('data-s4-emerge') && kf[0] && kf[0].transform && kf[0].transform !== 'none') fresh.add(t);
     const props = new Set(kf.flatMap((k) => Object.keys(k)));
     if (a.transitionProperty) props.add(a.transitionProperty.replace(/-([a-z])/g, (m, c) => c.toUpperCase()));
-    const glass = t.matches(floating);
+    const glass = t.matches(floating) && !inside;
     if (!ps && (props.has('transform') || props.has('scale'))) {
       const [x, y] = scaleOf(getComputedStyle(t));
       if ((Math.abs(x - 1) > 0.005 || Math.abs(y - 1) > 0.005) && words(t)) out.push(`text scales: ${path(t)} ("${t.innerText.trim().replace(/\s+/g, ' ').slice(0, 24)}") is drawn at ${x.toFixed(3)} x ${y.toFixed(3)}; only the glass layer grows, its words fade in at their size (text scales)`);
@@ -81,7 +89,7 @@ export function emergeFrame([cause, floating]) {
     else if (glass && !ps && (props.has('opacity') || props.has('transform') || props.has('translate'))) out.push(`not Emerge: the glass ${path(t)} moves or fades by itself; glass appears with S4.transition.emerge, out of its cause (not Emerge)`);
   }
   for (const el of document.querySelectorAll('[data-s4-emerge]')) {
-    if (!el.getClientRects().length) continue;
+    if (!el.getClientRects().length || !fresh.has(el)) continue;   /* only what this step made emerge: its cause is this step's */
     const ls = getComputedStyle(el, '::after'), r = el.getBoundingClientRect();
     const m = new DOMMatrix(ls.transform === 'none' ? undefined : ls.transform);
     if (Math.abs(m.a - 1) < 0.004 && Math.abs(m.d - 1) < 0.004) continue;   /* landed (or not grown at all) */

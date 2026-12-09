@@ -951,11 +951,12 @@
     }
     list = el._s4parts = Array.prototype.slice.call(list);
     var glass = hand(el, true), c = el._s4cause = open || !el._s4cause ? cause(el, opts.from) : el._s4cause, wait = open || ls ? 0 : 1;
-    var lay = function (frames, name, delay) { anims.push(track(el, el.animate(frames, timing(el, name, { pseudoElement: '::after', delay: delay * wait })))); };
+    var lay = function (frames, name, delay, pe) { anims.push(track(el, el.animate(frames, timing(el, name, { pseudoElement: pe || '::after', delay: delay * wait })))); };
     if (glass) {
       el.style.setProperty('--_emerge-origin', c.origin);
       if (!M.reduced()) lay([{ transform: ls ? ls.transform : open ? c.small : 'none' }, { transform: open ? 'none' : c.small }], open ? 'emerge' : 'emerge-calm', 40);
-      lay([{ opacity: ls ? ls.opacity : +!open }, { opacity: +open }], 'state', 120);
+      var f = [{ opacity: ls ? ls.opacity : +!open }, { opacity: +open }]; lay(f, 'state', 120);
+      if (getComputedStyle(el, '::before').content !== 'none') lay(f, 'state', 120, '::before');   /* a panel's grabber comes and goes with its glass */
     }
     var wait80 = parseFloat(S4.util.css('--s4-motion-emerge-delay', el)) || 80;
     list.forEach(function (p, i) {
@@ -1015,7 +1016,9 @@
     open = open !== false;
     var s = M.spring(open ? 'effects' : 'fast-effects');
     var from = opts && typeof opts.from === 'number' ? opts.from : (open ? 0 : 1);   /* the scrim of a dragged panel leaves from where the finger left it */
-    return dialog.animate([{ opacity: from }, { opacity: open ? 1 : 0 }], { duration: s.duration, easing: s.easing, pseudoElement: '::backdrop', fill: open ? 'none' : 'forwards' });
+    var a = dialog.animate([{ opacity: from }, { opacity: open ? 1 : 0 }], { duration: s.duration, easing: s.easing, pseudoElement: '::backdrop', fill: open ? 'none' : 'forwards' });
+    a.id = 's4-scrim';
+    return a;
   }
 
   /* ---------- enter: one view arriving on its own (the second half of a switch) ---------- */

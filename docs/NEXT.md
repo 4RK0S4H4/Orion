@@ -13,7 +13,9 @@ overshoot, content fades in behind and never scales; eight patterns; follow/pop/
 anchored questions** (from 600 wide a question hangs from its button with no scrim; otherwise the bottom card; never centred).
 Proofs: `midmotion.mjs` (`emergeFrame`), `check:motion`, `question.mjs`, six new fixtures in `npm run test:checker`, and a
 placement check in the suite's dialog pass. Frames at 390 3x and 1280, light and dark, 25/50/75/100%:
-`docs/issues/img/2026-12-09-emerge-frames.png`. **Needs the owner:** merge and publish (`round69/liquid`), a look on the iPhone
+`docs/issues/img/2026-12-09-emerge-frames.png`. Also issues 170 to 174 from the Bank Reconciliation app (GitHub #3, #14,
+#16, #7, #15): pattern and travel tokens for apps without `orion.js`, `--s4-motion-hover-delay`, a public `--s4-size-hairline`
+and `.s4-glass[data-glass-scope="self"]`. **Needs the owner:** merge and publish (`round69/liquid`), a look on the iPhone
 (the overshoot should read small and quick; the content waits for the glass), CLAUDE.md's motion and dialog lines, and when to
 date 1.3.0.
 
