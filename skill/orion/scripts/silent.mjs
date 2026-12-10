@@ -154,9 +154,12 @@ export function silentAudit() {
   for (const row of document.querySelectorAll('[data-swipe]')) {
     const b = row.querySelector(':scope > .s4-swipe-actions button, :scope > .s4-swipe-actions a[href]');
     if (!b || skip(row) || !row.getClientRects().length) continue;
-    b.focus({ preventScroll: true });
-    if (document.activeElement !== b) out.reach.push(`${path(b)}: a swipe action that cannot take focus (visibility: hidden or display: none until swiped): there is no keyboard path to it`);
-    b.blur();
+    /* asked without moving focus where the browser can say (focusing it would open and close the row, a motion of the
+       checker's own that the mid-motion pictures then caught, and would leave focus on <body>) */
+    let can;
+    if (b.checkVisibility) can = b.checkVisibility({ visibilityProperty: true }) && !b.closest('[inert]') && !b.disabled;
+    else { const had = document.activeElement; b.focus({ preventScroll: true }); can = document.activeElement === b; b.blur(); if (had && had.focus) had.focus({ preventScroll: true }); }
+    if (!can) out.reach.push(`${path(b)}: a swipe action that cannot take focus (visibility: hidden or display: none until swiped): there is no keyboard path to it`);
   }
   for (const g of document.querySelectorAll('.s4-table-grip')) {
     if (skip(g)) continue;
