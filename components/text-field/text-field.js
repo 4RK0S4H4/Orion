@@ -40,7 +40,7 @@ S4.register('text-field', function (scope) {
           if (o.disabled) b.disabled = true;
           menu.appendChild(b);
         });
-        var sel = c.options[c.selectedIndex]; trigger.textContent = sel ? sel.textContent : '';
+        var sel = c.options[c.selectedIndex]; S4.transition.swap(trigger, sel ? sel.textContent : '');   /* the chosen option cross-fades in (decision 0093) */
         trigger.setAttribute('aria-label', (label ? label.textContent + ': ' : '') + trigger.textContent);
       };
       build();

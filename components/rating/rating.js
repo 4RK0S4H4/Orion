@@ -61,7 +61,7 @@
       row.after(words);
       var current = function () { var c = radios.find(function (x) { return x.checked; }); return c ? +c.value : 0; };
       var paint = function (n) { radios.forEach(function (x, k) { x.parentElement.toggleAttribute('data-on', k < n); }); };
-      var say = function (n) { words.textContent = n ? (labels[n - 1] || n + ' of ' + max) : (r.dataset.emptyText || 'Not rated'); words.toggleAttribute('data-empty', !n); };
+      var say = function (n) { S4.transition.swap(words, n ? (labels[n - 1] || n + ' of ' + max) : (r.dataset.emptyText || 'Not rated')); words.toggleAttribute('data-empty', !n); };
       var set = function (n, events) {
         radios.forEach(function (x) { x.checked = +x.value === n; });
         paint(n); say(n);

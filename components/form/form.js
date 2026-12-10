@@ -43,7 +43,7 @@
   function values(form) { var o = {}; new FormData(form).forEach(function (v, k) { if (k in o) o[k] = [].concat(o[k], v); else o[k] = v; }); return o; }
   function status(form, text, done) {
     var s = form.querySelector('.s4-form-status'); if (!s) return;
-    s.textContent = text; s.toggleAttribute('data-done', !!done); s.toggleAttribute('data-on', !!text);
+    S4.transition.swap(s, text); s.toggleAttribute('data-done', !!done); s.toggleAttribute('data-on', !!text);
     if (!s.hasAttribute('role')) s.setAttribute('role', 'status');
   }
   function save(form) {

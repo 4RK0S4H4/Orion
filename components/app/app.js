@@ -40,7 +40,7 @@
     sharedAxis(from, to, dir || 1, state, function () {
       if (move) { to.hidden = false; focusView(to); }   /* the swap runs just before the view unhides */
       var title = to.dataset.title, bar = app.querySelector('.s4-top-app-bar .s4-app-bar-title');
-      if (title && bar) bar.textContent = title;
+      if (title && bar) S4.transition.swap(bar, title);
       window.scrollTo({ top: 0, behavior: 'instant' });
       var body = app.querySelector(':scope > .s4-app-body'); if (body) body.scrollTop = 0;   /* data-window: the body scrolls, not the page */
     }, (function () {   /* a title that changes fades with the views (round 0067) */
@@ -116,7 +116,7 @@
         cur = app.querySelector('.s4-nav-item[aria-current="page"][data-view]');
         var t = list.filter(function (v) { return v.dataset.view === hash; })[0].dataset.title;
         var bar = app.querySelector('.s4-top-app-bar .s4-app-bar-title');
-        if (t && bar) bar.textContent = t;
+        if (t && bar) S4.transition.swap(bar, t);
         deep = hash;
       }
       if (list.length) {

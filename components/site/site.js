@@ -122,7 +122,7 @@ S4.register('site', function (scope) {
     if (!S4.util.once(group, 'period')) return;
     function show(value) {
       var root = group.closest('[data-period-scope], .s4-site-section, main') || document;
-      root.querySelectorAll('[data-period-' + value + ']').forEach(function (el) { el.textContent = el.getAttribute('data-period-' + value); });
+      root.querySelectorAll('[data-period-' + value + ']').forEach(function (el) { S4.transition.roll(el, el.getAttribute('data-period-' + value)); });   /* prices roll (decision 0093) */
     }
     group.addEventListener('s4-change', function (e) { if (e.detail && typeof e.detail.value === 'string') show(e.detail.value); });
     var on = group.querySelector('[aria-pressed="true"][value]');

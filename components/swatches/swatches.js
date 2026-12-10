@@ -39,7 +39,7 @@ S4.register('swatches', function (scope) {
         nameEl = id && document.getElementById(id);
         if (!nameEl) { nameEl = document.createElement('span'); nameEl.className = 's4-swatches-name'; nameEl.setAttribute('aria-hidden', 'true'); g.appendChild(nameEl); }
       }
-      nameEl.textContent = hit ? (hit.getAttribute('aria-label') || hit.title || '').trim() : '';
+      S4.transition.swap(nameEl, hit ? (hit.getAttribute('aria-label') || hit.title || '').trim() : '');
     }
     var theme = g.hasAttribute('data-theme-seed');
     if (theme) {

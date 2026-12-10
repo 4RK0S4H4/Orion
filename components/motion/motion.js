@@ -311,15 +311,15 @@
       return;
     }
     to = String(to); from = from == null ? el.textContent : from;
-    if (from === to || off) { el._s4to = to; el.textContent = to; return; }
+    if (from === to || !from || off) { el._s4to = to; el.textContent = to; return; }   /* words appearing from none are not a swap */
     el.removeAttribute('data-s4-rolling'); el.textContent = ''; el.appendChild(part('s4-swap', from, to));
     land(el, to, t.duration);
   }
   var NUM = /(\d(?:[\d.,]*\d)?)/;
   function roll(el, value) {
     var to = String(value), from = el._s4to != null ? el._s4to : el.textContent, a = from.split(NUM), b = to.split(NUM), n = function (x) { return parseFloat(x.replace(/[^\d.-]/g, '')); };
+    if (from !== to && (a.length !== b.length || a.some(function (p, i) { return !(i % 2) && p !== b[i]; }))) return swap(el, to, from);
     if (from === to || M.reduced() || !el.getClientRects().length) { el._s4to = to; el.textContent = to; return; }
-    if (a.length !== b.length || a.some(function (p, i) { return !(i % 2) && p !== b[i]; })) return swap(el, to, from);
     var dir = n(to) < n(from) ? 'down' : 'up', f = document.createDocumentFragment(), q = '';
     b.forEach(function (p, i) {
       var o = i % 2 ? a[i] : p, k = Math.max(o.length, p.length), x, y;

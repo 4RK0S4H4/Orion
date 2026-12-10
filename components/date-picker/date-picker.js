@@ -265,7 +265,7 @@
       var first = make(view.y, view.m, 1), t = today();
       popup.setAttribute('data-view', mode);
       title.setAttribute('aria-expanded', String(mode === 'months'));
-      titleText.textContent = (mode === 'months' ? F.year : F.title).format(first);
+      S4.transition.swap(titleText, (mode === 'months' ? F.year : F.title).format(first));
       title.setAttribute('aria-label', mode === 'months' ? 'Choose Day, ' + F.year.format(first) : 'Choose Month and Year, ' + F.title.format(first));
       prev.setAttribute('aria-label', mode === 'months' ? 'Previous Year' : 'Previous Month');
       next.setAttribute('aria-label', mode === 'months' ? 'Next Year' : 'Next Month');

@@ -246,7 +246,7 @@
       this.activeEl.hidden = !html;
       S4.init(this.activeEl);
       var badge = this.$('[data-filter-panel] .s4-badge'), n = Object.keys(clean(this.state).f).length;
-      if (badge) { badge.textContent = n ? String(n) : ''; badge.hidden = !n; }
+      if (badge) { badge.hidden = !n; S4.transition.roll(badge, n ? String(n) : ''); }
       var pb = this.$('[data-filter-panel]'); if (pb) pb.setAttribute('aria-label', n ? 'All Filters, ' + n + ' active' : 'All Filters');
     },
     drawViews: function () {
@@ -314,7 +314,7 @@
       clearTimeout(this.sayT);
       var text = n === total ? nf(total) + ' ' + (total === 1 ? this.noun : this.nouns) : nf(n) + ' of ' + nf(total) + ' ' + this.nouns;
       /* the number on screen changes at once; screen readers hear it when typing pauses */
-      this.countEl.setAttribute('aria-live', 'off'); this.countEl.textContent = text;
+      this.countEl.setAttribute('aria-live', 'off'); S4.transition.roll(this.countEl, text);   /* it rolls (decision 0093) */
       this.sayT = setTimeout(function () { self.countEl.setAttribute('aria-live', 'polite'); self.countEl.textContent = ''; self.countEl.textContent = text; }, 450);
     },
     /* ---------- views ---------- */

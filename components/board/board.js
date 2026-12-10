@@ -22,7 +22,7 @@ S4.register('board', function (scope) {
     lane.toggleAttribute('data-over', has && n > limit);
     if (!out) return;
     var text = has ? n + ' / ' + limit : String(n);
-    if (out.textContent !== text) out.textContent = text;
+    if (out.textContent !== text) S4.transition.roll(out, text);
     out.setAttribute('aria-label', n + (n === 1 ? ' card' : ' cards') + (has ? ', limit ' + limit + (n > limit ? ', over the limit' : '') : ''));
   }
   S4.util.all(scope, '.s4-board').forEach(function (board) {

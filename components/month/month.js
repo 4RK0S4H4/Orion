@@ -35,7 +35,7 @@ S4.register('month', function (scope) {
     next.setAttribute('aria-label', el.getAttribute('data-label-next') || 'Next Month');
     prev.disabled = !!el.getAttribute('data-min') && key <= el.getAttribute('data-min');
     next.disabled = !!el.getAttribute('data-max') && key >= el.getAttribute('data-max');
-    el.querySelector('.s4-month-title').textContent = fmt(el, { month: 'long', year: 'numeric' }, first);
+    S4.transition.swap(el.querySelector('.s4-month-title'), fmt(el, { month: 'long', year: 'numeric' }, first));
     for (i = 0; i < 7; i++) html += '<span class="s4-month-weekday" aria-hidden="true">' + fmt(el, { weekday: 'narrow' }, new Date(2023, 0, 1 + start + i)) + '</span>';   /* Jan 1 2023 was a Sunday */
     for (i = 0; i < lead; i++) html += '<span></span>';
     function has(d, mark) { return d >= 1 && d <= days && (' ' + (marks[iso(at.y, at.m, d)] || '') + ' ').indexOf(' ' + mark + ' ') >= 0; }

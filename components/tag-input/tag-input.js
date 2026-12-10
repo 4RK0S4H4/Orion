@@ -59,7 +59,7 @@
       function has(v) { var n = norm(v).trim(); return chipEls().some(function (c) { return norm(c.dataset.label).trim() === n || norm(c.dataset.value).trim() === n; }); }
       function sync(fireEvents) {
         var n = chipEls().length;
-        if (counter) counter.textContent = n + ' / ' + max;
+        if (counter) S4.transition.roll(counter, n + ' / ' + max);
         f.toggleAttribute('data-full', !!max && n >= max);
         f.toggleAttribute('data-filled', n > 0);
         input.setCustomValidity(required && !n ? (input.dataset.msgRequired || f.dataset.msgRequired || 'Add at least one.') : '');
