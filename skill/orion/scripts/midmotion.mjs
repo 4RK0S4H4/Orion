@@ -467,9 +467,7 @@ export async function midMotion(page, { moves = MOVES, glitches = true } = {}) {
         const rest1 = await page.evaluate(shapes), F = await steady(page, `${m.kind} ${step} after`), fb = await page.evaluate(focusBox);
         const tp = tipsSeen.concat(await page.evaluate(tips));
         const spoken1 = await page.evaluate(said);
-        const lateList = Esig === await page.evaluate(scrolls) ? blocks(E, F, { skip: [fb, fb0] }).filter((x) => !inside(x, fb) && !inside(x, fb0) && !touches(x, tp) && !touches(x, spoken1)) : [];
-        if (lateList.length && typeof process !== 'undefined' && process.env.S4_MID_LATE) { const fs = await import('node:fs'); fs.mkdirSync(process.env.S4_MID_LATE, { recursive: true }); const n = Date.now(); fs.writeFileSync(`${process.env.S4_MID_LATE}/late-${n}-E.png`, E); fs.writeFileSync(`${process.env.S4_MID_LATE}/late-${n}-F.png`, F); console.log(`    late pictures: late-${n}`, JSON.stringify(lateList.slice(0, 3)), JSON.stringify(fb), JSON.stringify(fb0)); }
-        await report(page, out, what, 'after', lateList, 'something appears or disappears after the motion has ended (late)');
+        if (Esig === await page.evaluate(scrolls)) await report(page, out, what, 'after', blocks(E, F, { skip: [fb, fb0] }).filter((x) => !inside(x, fb) && !inside(x, fb0) && !touches(x, tp) && !touches(x, spoken1)), 'something appears or disappears after the motion has ended (late)');
         const cut0 = new Set([...rest0.cut, ...rest1.cut]), shown0 = new Set([...rest0.shown, ...rest1.shown]);
         for (const [f, q] of mid) {
           for (const x of q.cut) if (!cut0.has(x)) out.push(`mid-motion (${what}, ${Math.round(f * 100)}%): ${x}; shrink it with the box so it stays round (shape)`);
