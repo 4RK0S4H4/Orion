@@ -107,7 +107,8 @@
     opts = opts || {};
     var open = opts.open !== false, list = el._s4parts || [], anims = [];
     var running = (el._s4anims || []).some(function (a) { return a.playState === 'running'; });
-    var ls = running && el.hasAttribute(ON) && getComputedStyle(el, '::after'), seen = list.map(function (p) { return running ? getComputedStyle(p).opacity : null; });
+    /* where its glass layer stands; with no layer (its content was leaving on its own glass, issue 202) it reads whole */
+    var ls = running && getComputedStyle(el, '::after'), seen = list.map(function (p) { return running ? getComputedStyle(p).opacity : null; });
     begin(el);
     list.forEach(function (p) { p.getAnimations().forEach(function (a) { a.cancel(); }); });
     if (!ls) hand(el, false);
@@ -124,22 +125,35 @@
       el.childNodes.forEach(function (n) { if (n.nodeType === 3 && n.nodeValue.trim()) { var w = document.createElement('span'); el.insertBefore(w, n); w.appendChild(n); } });
       list = el.children;
     }
-    list = el._s4parts = Array.prototype.slice.call(list);
-    var glass = hand(el, true), c = el._s4cause = open || !el._s4cause ? cause(el, opts.from) : el._s4cause, wait = open || ls ? 0 : 1;
-    var lay = function (frames, name, delay, pe) { anims.push(track(el, el.animate(frames, timing(el, name, { pseudoElement: pe || '::after', delay: delay * wait })))); };
-    if (glass) {
-      el.style.setProperty('--_emerge-origin', c.origin);
-      if (!M.reduced()) lay([{ transform: ls ? ls.transform : open ? c.small : 'none' }, { transform: open ? 'none' : c.small }], open ? 'emerge' : 'emerge-calm', 40);
-      var f = [{ opacity: ls ? ls.opacity : +!open }, { opacity: +open }]; lay(f, 'state', 120);
-      if (getComputedStyle(el, '::before').content !== 'none') lay(f, 'state', 120, '::before');   /* a panel's grabber comes and goes with its glass */
+    list = el._s4parts = [].slice.call(list);
+    var wait80 = parseFloat(S4.util.css('--s4-motion-emerge-delay', el)) || 80, glass, both = open || ls;
+    /* the glass layer: opening, it grows at once and the content waits for it; leaving (issue 202), the surface keeps drawing
+       its own glass, standing still, until every word of it has faded, and only then hands it to the layer that shrinks and
+       fades: in WebKit a layer with a backdrop filter that moves or fades stopped drawing at once, and the words were left
+       on the page without their glass */
+    function layer() {
+      var c = el._s4cause = open || !el._s4cause ? cause(el, opts.from) : el._s4cause;
+      var lay = function (frames, name, delay, pe) { anims.push(track(el, el.animate(frames, timing(el, name, { pseudoElement: pe || '::after', delay: delay })))); };
+      glass = hand(el, true);
+      if (glass) {
+        el.style.setProperty('--_emerge-origin', c.origin);
+        if (!M.reduced()) lay([{ transform: ls ? ls.transform : open ? c.small : 'none' }, { transform: open ? 'none' : c.small }], open ? 'emerge' : 'emerge-calm', 0);
+        var f = [{ opacity: ls ? ls.opacity : +!open }, { opacity: +open }], d = both ? 0 : wait80; lay(f, 'state', d);
+        if (getComputedStyle(el, '::before').content !== 'none') lay(f, 'state', d, '::before');   /* a panel's grabber comes and goes with its glass */
+      }
+      return anims;
     }
-    var wait80 = parseFloat(S4.util.css('--s4-motion-emerge-delay', el)) || 80;
+    if (both) layer();
     list.forEach(function (p, i) {
       var o = seen[i] != null ? seen[i] : +!open;
       anims.push(track(el, p.animate([{ opacity: o, transform: open && seen[i] == null ? 'translateY(' + travel(el, 4) + 'px)' : 'none' }, { opacity: +open, transform: 'none' }],
         timing(el, open ? 'emerge-content' : 'state', { delay: open ? (glass && !ls ? wait80 : 0) + Math.min(i, 8) * step : 0 }))));
     });
-    return settle(el, anims, !open).then(function (done) { if (done && open) hand(el, false); return done; });
+    return settle(el, anims, !both || !open).then(function (done) {
+      if (done && !both) { anims = []; return settle(el, layer(), true); }
+      if (done && open) hand(el, false);
+      return done;
+    });
   }
   /* old names (decisions 0042, 0046; until 1.4.0): every glass entrance is Emerge, with the meaning each `from` had */
   function alias(edge) {
@@ -168,7 +182,7 @@
        outside the box sideways shows from the first frame, not when the motion ends (round 0067) */
     el.style.overflow = x ? 'clip visible' : 'visible clip';
     if (x) el.style.whiteSpace = 'nowrap';   /* closing sideways, its words keep their line and are cut, never re-wrapped (issue 190) */
-    var anims = [], kids = Array.prototype.slice.call(el.children.length ? el.children : []);
+    var anims = [], kids = [].slice.call(el.children.length ? el.children : []);
     if (x) {
       var cs = getComputedStyle(el), gap = opts.gap || 0;
       anims.push(track(el, M.animate(el, [

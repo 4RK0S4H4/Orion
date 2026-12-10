@@ -1263,6 +1263,7 @@
   "data-rows=2",
   "data-s4-focus=pointer",
   "data-s4-input=key",
+  "data-s4-input=pointer",
   "data-scale=compact",
   "data-scale=default",
   "data-scale=large",

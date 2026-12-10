@@ -5,7 +5,8 @@
    break, so automatic semicolon insertion is exactly as in the source, and inside a line keeps a space only where two tokens
    would otherwise join (two words, + +, - -, a slash before / or *, a number before a dot). Issue 109 checked it by parsing
    the source and the output of every bundle with a full JavaScript parser: the same syntax tree; the build compiles every
-   output too (node:vm), so a tokenizer mistake can never ship. A semicolon right before } is dropped (round 0070). */
+   output too (node:vm), so a tokenizer mistake can never ship. A semicolon right before } is dropped (round 0070); a line break after ), ], } or a quoted string before a word goes
+   wherever the script still compiles (round 0072). */
 import { Script } from 'node:vm';
 
 export function minCss(css) {
@@ -43,7 +44,7 @@ const PUNCT = /^(>>>=|\.\.\.|===|!==|\*\*=|<<=|>>=|>>>|\?\?=|&&=|\|\|=|=>|==|!=|
 
 /* one line-preserving pass over a script; throws on anything it cannot read (the build then fails) */
 const JOIN = true;
-export function squeezeJs(src) {
+export function squeezeJs(src, words = false) {
   let out = '', i = 0, last = '', lastKind = '', space = false;
   const n = src.length;
   const regexAllowed = () => {
@@ -69,6 +70,10 @@ export function squeezeJs(src) {
       /* a line that ends in a punctuator no statement can end with joins the next one: no line break there can be a
          semicolon (never after ), ], }, ++, --, a word, a string, a template or a regular expression) */
       if (JOIN && lastKind === 'p' && /^(?:[;{,([=:?!~^&|<*%]|=>|&&|\|\||\?\?|===?|!==?|<=|>=|\+=|-=|\*=|%=|&=|\|=|\^=|<<|>>>?)$/.test(last)) { space = true; i++; continue; }
+      /* round 0072: ), ], } or a quoted string, then a line that starts with a word, join too. Where that line break stood
+         for a semicolon (the word could not follow), the joined script does not compile and minJs squeezes it again without
+         this; where it compiles, the syntax tree is the same (no restricted production follows these tokens) */
+      if (words && ((lastKind === 'p' && /^[)\]}]$/.test(last)) || (lastKind === 's' && /^['"]/.test(last))) && /^[ \t]*[A-Za-z_$]/.test(src.slice(i + 1, i + 40))) { i++; continue; }
       out = out.replace(/[ \t]+$/, ''); if (out.length && out[out.length - 1] !== '\n') out += '\n'; space = false; i++; continue;
     }
     if (c === ' ' || c === '\t' || c === '\r' || c === '\f' || c === '\v') { space = true; i++; continue; }
@@ -107,6 +112,7 @@ export function squeezeJs(src) {
 }
 
 export function minJs(src) {
+  try { const out = squeezeJs(src, true).trimEnd() + '\n'; new Script(out); return out; } catch (e) { /* a line break that was a semicolon: squeezed again below, keeping it */ }
   const out = squeezeJs(src).trimEnd() + '\n';
   new Script(out);   /* compiles, or the build stops here */
   return out;

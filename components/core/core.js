@@ -35,25 +35,20 @@
      keyboard shows the full ring. Typing never changes it; only the next focus does. No script, no attribute: the ring. */
   /* The same listeners ship on their own as orion.input.min.js (components/core/input.js, GitHub #12) for apps that load no
      orion.js; whichever runs first installs them (window.__s4input), so a page that loads both never doubles them. */
-  var inputOwned = !window.__s4input;
-  window.__s4input = 1;
-  var lastPointer = -1e9;
-  if (inputOwned) {
-    document.addEventListener('pointerdown', function () { lastPointer = Date.now(); }, true);
-    document.addEventListener('focusin', function () { root.setAttribute('data-s4-focus', Date.now() - lastPointer < 800 ? 'pointer' : 'key'); }, true);
-  }
-
   /* ---------- how the person is getting around (round 0061) ----------
      data-s4-input on <html> is "key" from the first key press that navigates (Tab, arrows, Escape, Enter…) until the next
      tap or click, "pointer" after a tap or a click, and absent until either happens. A container that takes focus only to
      hold the place (main, a view, a page, a dialog's own box: anything with tabindex="-1" that is not a control) draws its
      ring only while it is "key" (base.css). WebKit counts a script's focus after a tap as :focus-visible (a tap focuses no
      link or button there), so without this every view switch, Back or closed panel outlined the whole screen on an iPhone. */
-  var NAV_KEY = /^(Tab|Escape|Enter| |Arrow\w+|Home|End|PageUp|PageDown|F6)$/;
-  function input(kind) { if (root.getAttribute('data-s4-input') !== kind) root.setAttribute('data-s4-input', kind); }
-  if (inputOwned) {
-    document.addEventListener('keydown', function (e) { if (NAV_KEY.test(e.key) || ((e.metaKey || e.ctrlKey) && e.key.length === 1)) input('key'); }, true);
-    document.addEventListener('pointerdown', function () { input('pointer'); }, true);
+  /* one set of listeners for both (round 0072 won its bytes back here: they were two sets, each with its own pointerdown) */
+  var NAV_KEY = /^(Tab|Escape|Enter| |Arrow\w+|Home|End|PageUp|PageDown|F6)$/, lastPointer = -1e9;
+  function input(k, v) { if (root.getAttribute(k) !== v) root.setAttribute(k, v); }
+  if (!window.__s4input) {
+    window.__s4input = 1;
+    document.addEventListener('keydown', function (e) { if (NAV_KEY.test(e.key) || ((e.metaKey || e.ctrlKey) && e.key.length === 1)) input('data-s4-input', 'key'); }, true);
+    document.addEventListener('pointerdown', function () { lastPointer = Date.now(); input('data-s4-input', 'pointer'); }, true);
+    document.addEventListener('focusin', function () { input('data-s4-focus', Date.now() - lastPointer < 800 ? 'pointer' : 'key'); }, true);
   }
 
   var layoutFns = [], layoutQueued = false;
@@ -61,7 +56,10 @@
     if (layoutQueued) return; layoutQueued = true;
     requestAnimationFrame(function () { layoutQueued = false; layoutFns.slice().forEach(function (f) { try { f(); } catch (e) { /* one script's failure never stops the rest */ } }); });
   }
-  if (window.MutationObserver) new MutationObserver(layoutChanged).observe(root, { attributes: true, subtree: true, attributeFilter: ['dir', 'lang', 'data-scale', 'data-density', 'data-headings', 'data-corners', 'data-type-display', 'data-type-text', 'data-type-display-weight'] });
+  new MutationObserver(layoutChanged).observe(root, { attributes: true, subtree: true, attributeFilter: ['dir', 'lang', 'data-scale', 'data-density', 'data-headings', 'data-corners', 'data-type-display', 'data-type-text', 'data-type-display-weight'] });
+  /* and when a face arrives (issue 200): Safari laid a FAB's label out in a narrower face first, measured it there, and
+     kept the measure after Inter came */
+  document.fonts.ready.then(layoutChanged); document.fonts.addEventListener('loadingdone', layoutChanged);
 
   /* ---------- small utilities ---------- */
   S4.util = {
@@ -112,11 +110,11 @@
     },
     /* Decision 0073 (issue 77): a script that measures the layout once (the sliding ink and highlights) calls this to measure again
        when something changes that no ResizeObserver sees: dir flipped on <html> or an ancestor (a live language switch), the
-       language, a type or density dial, or a theme change. fn runs once per frame at most, after the change has been laid out. */
+       language, a type or density dial, a theme change, or a font that has loaded. fn runs once per frame at most, after the change has been laid out. */
     onLayoutChange: function (fn) { layoutFns.push(fn); },
     /* each component instance is wired once */
     once: function (el, key) { var k = 's4' + key; if (el.dataset[k]) return false; el.dataset[k] = '1'; return true; },
-    all: function (scope, sel) { var out = Array.prototype.slice.call(scope.querySelectorAll ? scope.querySelectorAll(sel) : []); if (scope.matches && scope.matches(sel)) out.unshift(scope); return out; }
+    all: function (scope, sel) { var out = [].slice.call(scope.querySelectorAll ? scope.querySelectorAll(sel) : []); if (scope.matches && scope.matches(sel)) out.unshift(scope); return out; }
   };
 
   /* ---------- placing ---------- */
@@ -150,7 +148,7 @@
   };
 
   /* ---------- motion ---------- */
-  var reduce = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
+  var reduce = matchMedia('(prefers-reduced-motion: reduce)');
   /* M3 springs live under --md-sys-motion-spring-*; Orion's own (the -calm ones and decision 0042's ink, rise, settle, tip,
      reveal, bend) under --s4-motion-spring-* */
   var S4_SPRINGS = /-calm$|-lively$|^(ink|rise|settle|tip|reveal|bend)$/;
@@ -159,8 +157,7 @@
     /* { duration (ms), easing } for a spring name: fast-spatial, spatial, slow-spatial, fast-effects, effects, slow-effects, *-calm */
     spring: function (name) {
       var t = SPRING_TOKEN(name), d = parseFloat(S4.util.css(t + '-duration')) || 0;
-      var spatial = !/effects/.test(name);
-      if (spatial && (reduce.matches || root.dataset.motion === 'reduced')) d = 0;
+      if (!/effects/.test(name) && S4.motion.reduced()) d = 0;
       return { duration: d, easing: S4.util.css(t) || 'ease' };
     },
     reduced: function () { return reduce.matches || root.dataset.motion === 'reduced'; },
@@ -168,7 +165,6 @@
     animate: function (el, keyframes, name, opts) {
       var s = S4.motion.spring(name), o = { duration: s.duration, easing: s.easing, fill: 'both' };
       for (var k in opts) o[k] = opts[k];
-      if (!o.duration) { o.duration = 0; }
       return el.animate(keyframes, o);
     }
   };
@@ -256,7 +252,8 @@
        scripts/check-accent.mjs reads AUTO_VARIANT, so the proof follows this rule. */
     var AUTO_VARIANT = { chroma: 60, tone: 35 };
     function variantFor(seed) { var h = M.hct(seed); return h.chroma < AUTO_VARIANT.chroma || h.tone < AUTO_VARIANT.tone ? 'fidelity' : 'vibrant'; }
-    function rolesCss(scheme) { return Object.keys(scheme).map(function (k) { return (k.charAt(0) === '-' ? k : '--md-sys-color-' + k) + ':' + scheme[k]; }).join(';'); }
+    function role(k) { return k.charAt(0) === '-' ? k : '--md-sys-color-' + k; }
+    function rolesCss(scheme) { return Object.keys(scheme).map(function (k) { return role(k) + ':' + scheme[k]; }).join(';'); }
     /* Decision 0043: by default a seed colors only the accents (primary and its container, the FAB, selection, focus);
        surfaces, text, outlines and status keep the neutral values in tokens.css. surfaces: 'tinted' is stock M3 (every
        role from the seed). */
@@ -317,7 +314,7 @@
     function rolesLD(L, D) {
       var css = Object.keys(L).map(function (k) {
         if (typeof L[k] === 'number') return k + ':' + Math.max(L[k], D[k]);   /* a glass tint is a number: light-dark() takes colors only, so the larger one serves both */
-        return (k.charAt(0) === '-' ? k : '--md-sys-color-' + k) + ':light-dark(' + L[k] + ',' + D[k] + ')';
+        return role(k) + ':light-dark(' + L[k] + ',' + D[k] + ')';
       }).join(';');
       /* tinted: the glass tints follow the tinted surfaces (a light or dark scope gets them as plain values in tokens.css) */
       if (L['surface-container']) css += ';--s4-glass-tint-float:light-dark(' + L['surface-container'] + ',' + D['surface-container'] + ')' +
@@ -413,7 +410,7 @@
     return { seed: seed, variant: v || 'auto', variantSet: !!v && v !== 'auto', surfaces: node.getAttribute('data-surfaces') === 'tinted' ? 'tinted' : 'neutral' };
   }
   function writeScoped() {
-    var nodes = Array.prototype.slice.call(document.querySelectorAll('[data-accent]:not(html)'));
+    var nodes = [].slice.call(document.querySelectorAll('[data-accent]:not(html)'));
     if (!nodes.length && !document.getElementById('s4-scoped-color')) return;
     loadColor(function () {
       var c = state.contrast >= 1 ? 1 : state.contrast, css = '';

@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Known Bad: A Ring After a Tap</title>
+<!-- Known-bad fixture (issue 201). tests/checker.mjs expects the page checker to FAIL this page: the menu's items ring
+     whenever they have focus, so the item the menu focuses when a finger opens it draws a thick ring, as Safari drew one
+     round a select's first option. Never "fix" it. -->
+<link rel="stylesheet" href="../../components/orion.css">
+<style>
+  .bt-menu .s4-menu-item:focus { outline: var(--s4-focus-ring-width) solid var(--s4-focus-ring-color); }
+</style>
+</head>
+<body>
+<main style="padding: 16px; display: grid; gap: 16px; justify-items: start">
+  <h1>Notes</h1>
+  <button class="s4-button" data-variant="tonal" type="button" data-menu="bt-sort">Sort Notes</button>
+  <div class="s4-menu bt-menu" id="bt-sort" popover role="menu">
+    <button class="s4-menu-item" role="menuitem" type="button">Newest First</button>
+    <button class="s4-menu-item" role="menuitem" type="button">Oldest First</button>
+    <button class="s4-menu-item" role="menuitem" type="button">By Title</button>
+  </div>
+</main>
+<script src="../../components/assets/icons.js"></script>
+<script src="../../components/orion.js"></script>
+</body>
+</html>
