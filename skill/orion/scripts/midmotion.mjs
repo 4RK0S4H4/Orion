@@ -54,6 +54,16 @@ export const MOVES = [
   { kind: 'page', open: '[data-page-open]', back: 'back' },
   { kind: 'tree folder', open: '.s4-tree-item[aria-expanded="true"] > .s4-tree-row > .s4-tree-toggle', back: 'again', words: ['closing', 'opening'] },
   { kind: 'rail section', open: '.s4-nav-rail[data-expanded] .s4-nav-rail-group > button.s4-nav-rail-title[aria-expanded="true"]', back: 'again', words: ['closing', 'opening'] },
+  /* round 0070 (issues 190, 192): what changes size or switches without an opener. An extended FAB folds and unfolds
+     (data-collapsed, as a page does while it scrolls); a tab switches its panel and back; a chip leaves its set; and a
+     button marked data-s4-moves starts a motion of the page's own (a lab's demo, an app's own Next: "again" presses it
+     again to go back, anything else does not go back) */
+  { kind: 'FAB', open: '.s4-fab:has(> .s4-fab-label):not(.s4-nav-rail .s4-fab)', toggle: 'data-collapsed', back: 'again', words: ['folding or unfolding', 'moving back'] },
+  { kind: 'tab', open: '.s4-tabs > .s4-tab[aria-selected="false"][aria-controls]:not(:disabled)', back: 'prev', prev: '.s4-tab[aria-selected="true"]', words: ['switching', 'switching back'] },
+  { kind: 'chip', open: '.s4-chip .s4-chip-remove', back: 'none', words: ['leaving', ''] },
+  { kind: 'own motion', open: '[data-s4-moves]', back: 'own', words: ['moving', 'moving back'] },
+  /* issue 193: a select's glass list, placed against its field when it lands (place) */
+  { kind: 'select', open: '.s4-text-field > .s4-text-field-select', back: 'escape', place: true },
 ];
 const FRACTIONS = [0.25, 0.5, 0.75];
 /* floating glass (decision 0091): what appears over the page and must appear with Emerge. Docked bars, toolbars and FABs move with
@@ -110,6 +120,86 @@ export function emergeFrame([cause, floating]) {
     if (!held.length) out.push(`wrong side: the glass of ${path(el)} grows from its middle, not out of what caused it (wrong side)`);
     else if (!held.some((k) => want.includes(k)) && want.some((k) => (k === 'top' || k === 'bottom') === vertical)) out.push(`wrong side: the glass of ${path(el)} grows from its ${held[0]} edge, away from what caused it (${want.join(' or ')}) (wrong side)`);
   }
+  return out;
+}
+
+/* in the page, at a held frame (issue 192): Switch clips its views to the box they switch in. A view that is sliding
+   (an animation S4.transition names "s4-switch"; its box is marked data-s4-switching) may not paint words or pictures past the box's sides:
+   what shows of it, after every clip above it, stays inside the box. */
+export function switchFrame() {
+  const out = [], seen = new Set();
+  const path = (e) => { const bits = []; for (let n = e; n && n !== document.body && bits.length < 3; n = n.parentElement) { let s = n.tagName.toLowerCase(); if (n.id) s += '#' + n.id; else if (n.classList.length) s += '.' + [...n.classList].slice(0, 2).join('.'); bits.unshift(s); } return bits.join(' > '); };
+  for (const a of window.__s4mid || []) {
+    const t = a.effect && a.effect.target;
+    /* named by S4.transition, or any script animation that only slides a view sideways (an older Orion, an app's own) */
+    const kf = a.effect && a.effect.getKeyframes ? a.effect.getKeyframes() : [];
+    const slides = !a.transitionProperty && !a.animationName && kf.length && kf.every((k) => Object.keys(k).every((p) => /^(offset|easing|composite|computedOffset|transform)$/.test(p)) && /^(none|translateX\(.*\))$/.test(k.transform || 'none')) && kf.some((k) => /^translateX/.test(k.transform || ''));
+    const box = t && t.parentElement && (t.parentElement.closest('[data-s4-switching]') || (slides && t.parentElement));
+    if ((a.id !== 's4-switch' && !slides) || !t || !box || !box.isConnected || seen.has(box)) continue;
+    /* what shows: cut by every box above the view that clips sideways, and by the window */
+    let L = 0, R = innerWidth;
+    for (let n = t.parentElement; n && n !== document.documentElement; n = n.parentElement) {
+      const cs = getComputedStyle(n);
+      if (cs.overflowX === 'visible') continue;
+      const q = n.getBoundingClientRect(); L = Math.max(L, q.left + n.clientLeft); R = Math.min(R, q.left + n.clientLeft + n.clientWidth);
+    }
+    const b = box.getBoundingClientRect();
+    let worst = 0, what = '';
+    const look = (r, name) => { const l = Math.max(r.left, L), rr = Math.min(r.right, R); if (rr - l < 1 || r.height < 1) return; const o = Math.max(b.left - l, rr - b.right); if (o > worst) { worst = o; what = name; } };
+    const w = document.createTreeWalker(t, NodeFilter.SHOW_TEXT);
+    for (let n = w.nextNode(); n; n = w.nextNode()) {
+      if (!n.nodeValue.trim() || !n.parentElement || !n.parentElement.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
+      const rg = document.createRange(); rg.selectNodeContents(n);
+      for (const r of rg.getClientRects()) look(r, `"${n.nodeValue.trim().replace(/\s+/g, ' ').slice(0, 24)}"`);
+    }
+    for (const e of t.querySelectorAll('img, svg, canvas, video')) if (e.checkVisibility({ opacityProperty: true })) look(e.getBoundingClientRect(), path(e));
+    if (worst > 1) { seen.add(box); out.push(`switch outside its box: ${what} paints ${Math.round(worst)}px outside ${path(box)}, the box its view switches in; clip the views to it (switch clip)`); }
+  }
+  return out;
+}
+
+/* in the page, at the end of a select opening (issue 193): its list hangs from the whole field: its start edge on the
+   field's start edge, at least as wide, below the field's box (or above it when there is no room) and never over it, with
+   no transform left on it. A list the window pushed in from an edge (8px) is not counted against its start. */
+export function placeFrame() {
+  const out = [];
+  for (const m of document.querySelectorAll('.s4-menu[data-field-menu]')) {
+    if (!m.matches(':popover-open, [data-open]') || !m.getClientRects().length) continue;
+    const t = document.querySelector(`[aria-controls="${m.id}"]`) || [...document.querySelectorAll('.s4-text-field-select[aria-expanded="true"]')][0];
+    const f = t && t.closest('.s4-text-field'); if (!f) continue;
+    const r = m.getBoundingClientRect(), F = f.getBoundingClientRect(), T = t.getBoundingClientRect(), vw = document.documentElement.clientWidth;
+    const rtl = getComputedStyle(f).direction === 'rtl', name = (f.querySelector('label') || t).textContent.trim().slice(0, 24);
+    const start = rtl ? Math.abs(r.right - F.right) : Math.abs(r.left - F.left), pushed = rtl ? r.right >= vw - 9 : r.left <= 9;
+    if (start > 1.5 && !pushed) out.push(`the list of the select "${name}" starts ${Math.round(start)}px from the field's ${rtl ? 'right' : 'left'} (start) edge; it hangs from the field's start edge (place)`);
+    if (r.width < F.width - 1.5) out.push(`the list of the select "${name}" is ${Math.round(F.width - r.width)}px narrower than its field (place)`);
+    if (r.top < T.bottom - 0.5 && r.bottom > T.top + 0.5) out.push(`the list of the select "${name}" covers its field (place)`);
+    const tf = getComputedStyle(m).transform, tr = getComputedStyle(m).translate;
+    if ((tf && tf !== 'none') || (tr && tr !== 'none')) out.push(`the list of the select "${name}" keeps a transform (${tf !== 'none' ? tf : tr}) once it has landed (place)`);
+  }
+  return out;
+}
+
+/* in the page (issue 190): words keep the lines they have at rest while their box changes size. lines('before') counts
+   the lines of every text on the page; lines('mid') the lines of the text inside what moves, keeping the most each had;
+   lines('end') fails a text that took more lines mid-motion than both before and at the end (an extended FAB unfolding
+   "New Note" as "Ne / w / No / te"): lay it out at its end size and clip or fade it. */
+export function lines(when) {
+  const count = (n) => { const rg = document.createRange(); rg.selectNodeContents(n); return new Set([...rg.getClientRects()].filter((r) => r.width > 0.5).map((r) => Math.round(r.top + r.height / 2))).size; };
+  const texts = (root) => { const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), out = []; for (let n = w.nextNode(); n && out.length < 6000; n = w.nextNode()) if (n.nodeValue.trim()) out.push(n); return out; };
+  if (when === 'before') { window.__s4lines = new Map(texts(document.body).map((n) => [n, count(n)])); window.__s4most = new Map(); return []; }
+  const most = window.__s4most || new Map(), roots = new Set();
+  for (const a of window.__s4mid || []) { const t = a.effect && a.effect.target; if (t && t.isConnected) roots.add(t); }
+  if (when === 'mid') {
+    for (const r of roots) for (const n of texts(r)) { const c = count(n), m = most.get(n); if (!m || c > m.c) most.set(n, { c, at: when }); }
+    return [];
+  }
+  const out = [], was = window.__s4lines || new Map();
+  for (const [n, m] of most) {
+    if (!n.isConnected) continue;
+    const end = count(n), before = was.has(n) ? was.get(n) : 0;
+    if (m.c > Math.max(end, before, 1)) out.push(`words re-wrap: "${n.nodeValue.trim().replace(/\s+/g, ' ').slice(0, 24)}" in ${n.parentElement.className || n.parentElement.tagName.toLowerCase()} takes ${m.c} lines while its box changes size and ${Math.max(end, before)} at rest; lay it out at its end size and clip or fade it (re-wrap)`);
+  }
+  window.__s4most = new Map();
   return out;
 }
 
@@ -303,7 +393,7 @@ function scrolls() {
 function focusBox() {
   const f = document.activeElement;
   if (!f || f === document.body || f === document.documentElement || !f.matches(':focus-visible')) return null;   /* no ring shows for a click */
-  const r = f.getBoundingClientRect();
+  const r = (f.closest('.s4-text-field') || f).getBoundingClientRect();   /* a field draws the ring of the control inside it round its whole box */
   return { x: r.left - 6, y: r.top - 6, r: r.right + 6, b: r.bottom + 6 };
 }
 /* in the page: tooltips that show (a tooltip rising after its delay under a pointer that stayed put is not a glitch) */
@@ -397,22 +487,25 @@ async function report(page, out, what, at, list, text) {
 export async function midMotion(page, { moves = MOVES, glitches = true } = {}) {
   const out = [];
   const startY = await page.evaluate(() => scrollY);
-  let pointer = null, opened = null;
+  let pointer = null, opened = null, prevH = null;
   for (const m of moves) {
     opened = null;
     const steps = [['open'], [m.back]];
-    for (const [step] of steps) {
+    let own = null;
+    for (let [step] of steps) {
+      if (step === 'own') step = own === 'again' ? 'again' : 'none';
+      if (step === 'none') break;
       let r, rest, A, rest0, fbA = null, sigA = '', pressed = null;
       tipsSeen = [];
       try {
         /* the motion back presses the same thing again (a folder closed first is the one opened next) */
-        const h = step === 'again' && opened ? opened : await page.evaluateHandle(find, m.open), el = h.asElement();
-        if (step === 'open') opened = h;
-        if (!el && (step === 'open' || step === 'again')) break;
+        const h = step === 'again' && opened ? opened : step === 'prev' ? prevH : await page.evaluateHandle(find, m.open), el = h && h.asElement();
+        if (step === 'open') { opened = h; if (el && m.prev) prevH = await el.evaluateHandle((e, sel) => e.parentElement.querySelector(sel), m.prev); if (el && m.back === 'own') own = await el.getAttribute('data-s4-moves'); }
+        if (!el && (step === 'open' || step === 'again' || step === 'prev')) break;
         rest = new Set((await page.evaluate(silentAudit)).broken);   /* broken at rest is the rest audit's to report */
         if (glitches) {
           /* the click scrolls what it presses into view: do it first, so the picture before is the page the click sees */
-          if (step === 'open' || step === 'again') { await el.scrollIntoViewIfNeeded({ timeout: 3000 }); await page.waitForTimeout(100); }
+          if (step === 'open' || step === 'again' || step === 'prev') { await el.scrollIntoViewIfNeeded({ timeout: 3000 }); await page.waitForTimeout(100); }
           await page.evaluate(() => (document.fonts ? document.fonts.ready.then(() => 0) : 0));
           rest0 = await page.evaluate(shapes); A = await steady(page, `${m.kind} ${step} before`); fbA = await page.evaluate(focusBox); sigA = await page.evaluate(scrolls);
         }
@@ -423,8 +516,10 @@ export async function midMotion(page, { moves = MOVES, glitches = true } = {}) {
         await page.evaluate(listen);
         await page.evaluate(hold, false);   /* in place before the click, so every timer the motion sets can be held at its end */
         await page.evaluate(before);
+        await page.evaluate(lines, 'before');
         pressed = opener;
-        if (step === 'open' || step === 'again') { const bb = await el.boundingBox(); if (bb) { pointer = { x: bb.x + bb.width / 2, y: bb.y + bb.height / 2 }; pressed = { x: bb.x - 2, y: bb.y - 2, r: bb.x + bb.width + 2, b: bb.y + bb.height + 2 }; } await el.click({ timeout: 3000 }); }
+        if (m.toggle && (step === 'open' || step === 'again')) await el.evaluate((e, a) => e.toggleAttribute(a), m.toggle);   /* nothing is pressed: the page does it (a FAB folding as the page scrolls) */
+        else if (step === 'open' || step === 'again' || step === 'prev') { const bb = await el.boundingBox(); if (bb) { pointer = { x: bb.x + bb.width / 2, y: bb.y + bb.height / 2 }; pressed = { x: bb.x - 2, y: bb.y - 2, r: bb.x + bb.width + 2, b: bb.y + bb.height + 2 }; } await el.click({ timeout: 3000 }); }
         else if (step === 'escape') await page.keyboard.press('Escape');
         else if (step === 'back') await page.evaluate(() => history.back());
         r = await page.evaluate(collect);
@@ -439,7 +534,10 @@ export async function midMotion(page, { moves = MOVES, glitches = true } = {}) {
         if (glitches) {
           await page.evaluate(seek, 0);
           const B = await steady(page, `${m.kind} ${step} ${half} 0%`, 3), fb = await page.evaluate(focusBox), sig = await page.evaluate(scrolls), spoken = await page.evaluate(said);
-          if (sig === lastSig) await report(page, out, what, half ? 'between its halves' : '0%', blocks(last, B, { skip: [fb, fb0] }).filter((x) => !inside(x, fb) && !inside(x, fb0) && !(half === 0 && inside(x, pressed)) && !touches(x, tipsSeen) && !touches(x, spoken)), 'something changes at once, before the motion moves (snap)');
+          /* between Switch's halves the new view takes the box at once (Switch moves no size): what sits below the box moves
+             with its height, and is not a snap (issue 192) */
+          const below = half ? await page.evaluate(() => { const b = document.querySelector('[data-s4-switching]'); if (!b) return null; const r = b.getBoundingClientRect(); return { x: 0, y: r.top, r: 1e6, b: 1e6 }; }) : null;
+          if (sig === lastSig) await report(page, out, what, half ? 'between its halves' : '0%', blocks(last, B, { skip: [fb, fb0] }).filter((x) => !inside(x, fb) && !inside(x, fb0) && !(half === 0 && inside(x, pressed)) && !inside(x, below) && !touches(x, tipsSeen) && !touches(x, spoken)), 'something changes at once, before the motion moves (snap)');
         }
         for (const f of FRACTIONS) {
           const wide = await page.evaluate(seek, f * r.end);
@@ -447,11 +545,16 @@ export async function midMotion(page, { moves = MOVES, glitches = true } = {}) {
           const q = await page.evaluate(silentAudit);
           for (const x of q.broken) if (!rest.has(x)) out.push(`mid-motion (${what}, ${Math.round(f * 100)}%): ${x}`);
           for (const x of await page.evaluate(emergeFrame, [pressed, FLOATING])) out.push(`mid-motion (${what}, ${Math.round(f * 100)}%): ${x}`);
+          for (const x of await page.evaluate(switchFrame)) out.push(`mid-motion (${what}, ${Math.round(f * 100)}%): ${x}`);
+          await page.evaluate(lines, 'mid');
           if (glitches) { if (pointer) { await page.mouse.move(pointer.x + 1, pointer.y); await page.mouse.move(pointer.x, pointer.y); await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => r()))); } mid.push([f, await page.evaluate(shapes)]); }
         }
         /* the pointer is looked at again at the end too, so a hover that the motion brought under it (an opener sliding back
            under the pointer that pressed it) is in the end picture, not counted as late */
-        if (glitches) { await page.evaluate(hold, true); await page.evaluate(seek, r.end); }   /* held first: the end the seek reaches is not heard before the picture */
+        await page.evaluate(hold, true); await page.evaluate(seek, r.end);   /* held first: the end the seek reaches is not heard before the picture */
+        for (const x of await page.evaluate(lines, 'end')) out.push(`mid-motion (${what}): ${x}`);
+        if (m.place && step === 'open') for (const x of await page.evaluate(placeFrame)) out.push(`mid-motion (${what}, landed): ${x}`);
+        if (!glitches) await page.evaluate(hold, false);
         if (glitches && pointer) { await page.mouse.move(pointer.x + 1, pointer.y); await page.mouse.move(pointer.x, pointer.y); await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => r()))); }
         if (glitches) { E = last = await shot(page, `${m.kind} ${step} ${half} end`); await page.evaluate(hold, false);   /* held at its end: a transition held there has ended for the page and transitionend goes out, so what the page drops then would race this picture; the end events wait until it is taken and then go out as they came. The page's own timers still run, and what they drop is what this looks for (issue 143) */ Esig = lastSig = await page.evaluate(scrolls); fb0 = await page.evaluate(focusBox); }
         await page.evaluate(before);

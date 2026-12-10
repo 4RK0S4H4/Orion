@@ -5,7 +5,7 @@
    break, so automatic semicolon insertion is exactly as in the source, and inside a line keeps a space only where two tokens
    would otherwise join (two words, + +, - -, a slash before / or *, a number before a dot). Issue 109 checked it by parsing
    the source and the output of every bundle with a full JavaScript parser: the same syntax tree; the build compiles every
-   output too (node:vm), so a tokenizer mistake can never ship. */
+   output too (node:vm), so a tokenizer mistake can never ship. A semicolon right before } is dropped (round 0070). */
 import { Script } from 'node:vm';
 
 export function minCss(css) {
@@ -57,6 +57,9 @@ export function squeezeJs(src) {
       const a = out[out.length - 1], b = t[0];
       if (a !== '\n' && ((WORD.test(a) && WORD.test(b)) || (a === '+' && b === '+') || (a === '-' && b === '-') || (a === '/' && (b === '/' || b === '*')) || (/[0-9]/.test(a) && b === '.'))) out += ' ';
     }
+    /* round 0070: a semicolon just before } goes (automatic semicolon insertion puts it back, the same syntax tree); an
+       empty statement there (if (a);}) would not compile, and the build would stop */
+    if (t === '}' && last === ';' && out[out.length - 1] === ';') out = out.slice(0, -1);
     space = false; out += t; last = t; lastKind = kind || 'p';
   };
   const skipString = (j, q) => { j++; while (j < n && src[j] !== q) { if (src[j] === '\\') j++; if (src[j] === '\n' && q !== '`') throw new Error('unterminated string at ' + j); j++; } return j; };

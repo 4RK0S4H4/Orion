@@ -7,6 +7,7 @@
           - @keyframes may only change what their pattern allows.
      JS   - components never call element.animate(), pick a spring or write a transition by hand: they call
             S4.transition.<pattern>() (only core.js and motion.js may animate).
+          - nothing turns over flat (rotateX, rotateY, perspective, an upside-down scale; scaleX(-1) for right-to-left stays): Bend turns in the plane (issue 191);
      Docs - every pattern token is described in docs/foundations/motion.md and used somewhere.
    Covers components/, demo/, templates/, the hub and the review lab kit (the tokens page plays raw springs on purpose). No dependencies. */
 import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
@@ -79,6 +80,9 @@ function checkCss(file, raw, offset = 0) {
   }
   for (const m of css.matchAll(/var\(--(md-sys|s4)-motion-spring-[a-z-]+\)/g)) bad(file, at(m.index), `${m[0]}: components use pattern tokens (--s4-motion-<pattern>), not springs`);
   for (const m of css.matchAll(/\bcubic-bezier\(|\bsteps\(/g)) bad(file, at(m.index), `${m[0]}…): no hand-made easings`);
+  /* Bend (issue 191): an icon turns in the plane; a flip that flattens it (rotateX, rotateY, a vertical scale of -1, a
+     perspective) reads as a sheet of paper turning edge-on. Chevrons swing their arms at the hinge (--s4-bend). */
+  for (const m of css.matchAll(/\b(rotateX|rotateY|perspective)\(|\bscaleY\(\s*-|\bscale\(\s*-?[\d.]+\s*,\s*-|\bscale\s*:\s*-?[\d.]+\s+-/g)) bad(file, at(m.index), `${m[0]}…: an icon that turns never flattens (no rotateX, rotateY, perspective or an upside-down scale); a chevron bends at its hinge with --s4-bend: 1 (Bend, issue 191)`);
 }
 function checkJs(file, raw, offset = 0) {
   const js = raw.replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, ' ')).replace(/(^|[^:'"])\/\/[^\n]*/g, '$1');

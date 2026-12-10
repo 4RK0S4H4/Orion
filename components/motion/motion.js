@@ -167,6 +167,7 @@
     /* clipped only along the axis that grows: a folder's guide line, a focus ring or a row's round end that sits a little
        outside the box sideways shows from the first frame, not when the motion ends (round 0067) */
     el.style.overflow = x ? 'clip visible' : 'visible clip';
+    if (x) el.style.whiteSpace = 'nowrap';   /* closing sideways, its words keep their line and are cut, never re-wrapped (issue 190) */
     var anims = [], kids = Array.prototype.slice.call(el.children.length ? el.children : []);
     if (x) {
       var cs = getComputedStyle(el), gap = opts.gap || 0;
@@ -203,7 +204,8 @@
     var d = dist * (dir < 0 ? -1 : 1) * (getComputedStyle(el).direction === 'rtl' ? -1 : 1);
     var t = track(el, el.animate([{ transform: now ? now.transform : 'translateX(' + d + 'px)' }, { transform: 'none' }], timing(el, 'switch')));   /* Switch rides the ink spring (0091) */
     var o = track(el, el.animate([{ opacity: now ? now.opacity : 0 }, { opacity: 1 }], timing(el, 'switch-fade')));
-    return settle(el, [t, o], false);
+    clip(el, !!d);
+    return settle(el, [t, o], false).then(function (x) { clip(el, false); return x; });
   }
 
   /* ---------- move: a thing lands in a new place (FLIP). dx, dy: where it was, measured from where it is now ---------- */
@@ -211,6 +213,14 @@
     if (dx || dy) return shift(el, 'translate(' + (dx || 0) + 'px, ' + (dy || 0) + 'px)', 'none');
     begin(el);
     return Promise.resolve(true);
+  }
+
+  /* Switch clips the views to the box they switch in (issue 192): while a view slides, its box (marked data-s4-switching,
+     base.css) cuts it at its sides and round corners, so nothing slides past the card or pane it sits in; a box that
+     scrolls keeps its own overflow. */
+  function clip(view, on) {
+    var p = view && view.parentElement;
+    if (p && p !== document.body) p.toggleAttribute('data-s4-switching', on);
   }
 
   /* ---------- shared axis: switching sibling views ----------
@@ -236,19 +246,21 @@
     var d = dist * (dir < 0 ? -1 : 1) * (to && getComputedStyle(to).direction === 'rtl' ? -1 : 1);
     return new Promise(function (resolve) {
       var enter = function () {
-        if (from && from !== to) from.hidden = true;
+        if (from && from !== to) { from.hidden = true; clip(from, false); }
         if (onSwap) onSwap();
         along.forEach(function (e) { fade(e, true); });
         if (!to) return resolve();
         to.hidden = false;
         var moves = movers(to).map(function (m) { return m.animate([{ transform: 'translateX(' + d + 'px)' }, { transform: 'none' }], timing(to, 'switch')); });
         var show = to.animate([{ opacity: 0 }, { opacity: 1 }], timing(to, 'switch-fade'));
+        clip(to, !!d);
         state.anims = moves.concat(show);
-        Promise.all(state.anims.map(function (a) { return a.finished; })).then(function () { state.anims.forEach(function (a) { a.cancel(); }); resolve(); }, resolve);
+        Promise.all(state.anims.map(function (a) { return a.finished; })).then(function () { state.anims.forEach(function (a) { a.cancel(); }); clip(to, false); resolve(); }, resolve);
       };
       if (!from || from.hidden || from === to) return enter();
       var outs = movers(from).map(function (m) { return M.animate(m, [{ transform: 'none' }, { transform: 'translateX(' + (-d) + 'px)' }], 'fast-effects'); });
       var hide = M.animate(from, [{ opacity: 1 }, { opacity: 0 }], 'fast-effects');
+      clip(from, !!d);
       along.forEach(function (e) { fade(e, false); });
       state.anims = outs.concat(hide);
       hide.finished.then(function () { outs.forEach(function (a) { a.cancel(); }); hide.cancel(); enter(); }, resolve);

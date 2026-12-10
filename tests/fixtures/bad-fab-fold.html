@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Known Bad: FAB Fold</title>
+<!-- Known-bad fixture (issue 190, decision 0072). tests/checker.mjs expects the page checker to FAIL this page with
+     the message named in tests/checker.mjs. Never "fix" it: it exists to prove the rule fires. -->
+<link rel="stylesheet" href="../../components/orion.css">
+<style>
+  /* what the extended FAB did before issue 190: the label is a plain box whose width animates, so its words re-wrap to
+     the moving width ("Ne / w / No / te") and the FAB grows tall while it unfolds */
+  .bf-fab > .s4-fab-label { display: inline-block; white-space: normal; }
+</style>
+</head>
+<body>
+<main class="s4-content" style="padding: 24px">
+  <h1 class="s4-title-large">Notes</h1>
+  <button class="s4-fab bf-fab" type="button" data-collapsed><span class="s4-icon" data-icon="add"></span><span class="s4-fab-label">New Note</span></button>
+</main>
+<script src="../../components/assets/icons.js"></script>
+<script src="../../components/orion.js"></script>
+</body>
+</html>

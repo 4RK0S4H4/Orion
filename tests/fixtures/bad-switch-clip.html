@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Known Bad: Switch Clip</title>
+<!-- Known-bad fixture (issue 192). tests/checker.mjs expects the page checker to FAIL this page with the message named in
+     tests/checker.mjs. Never "fix" it: it exists to prove the rule fires. -->
+<link rel="stylesheet" href="../../components/orion.css">
+<style>
+  /* a card whose panels will not be clipped while they switch: the old panel's words slide past the card's edge */
+  .bw-card { margin: 24px; padding: 16px; border-radius: var(--md-sys-shape-corner-large); background: var(--md-sys-color-surface-container-low); }
+  .bw-panels { overflow: visible; }   /* unlayered: wins over the clip Orion puts on it while it switches */
+</style>
+</head>
+<body>
+<main class="s4-content">
+  <div class="bw-card">
+    <div class="s4-tabs" role="tablist" aria-label="Steps">
+      <button class="s4-tab" role="tab" type="button" id="bw-t0" aria-selected="true" aria-controls="bw-p0">Details</button>
+      <button class="s4-tab" role="tab" type="button" id="bw-t1" aria-selected="false" aria-controls="bw-p1">Payment</button>
+    </div>
+    <div class="bw-panels">
+      <div class="s4-tab-panel" role="tabpanel" id="bw-p0" aria-labelledby="bw-t0"><p class="s4-title-medium" style="margin:0">Step 1: Your Details</p></div>
+      <div class="s4-tab-panel" role="tabpanel" id="bw-p1" aria-labelledby="bw-t1" hidden><p class="s4-title-medium" style="margin:0">Step 2: Payment</p></div>
+    </div>
+  </div>
+</main>
+<script src="../../components/assets/icons.js"></script>
+<script src="../../components/orion.js"></script>
+</body>
+</html>

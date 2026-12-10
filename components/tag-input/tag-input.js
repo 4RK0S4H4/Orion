@@ -109,7 +109,10 @@
         var label = c.dataset.label;
         sync(true);
         if (lb) lb.say('Removed ' + label + '.');
-        var gap = parseFloat(getComputedStyle(chips).columnGap) || 0;
+        /* the gap of the box that lays the chips out (the chips' own box is display: contents), so the next chip does not
+           jump by it when this one goes (issue 190) */
+        var box = chips; while (box.parentElement && getComputedStyle(box).display === 'contents') box = box.parentElement;
+        var gap = parseFloat(getComputedStyle(box).columnGap) || 0;
         var done = function () { c.remove(); };
         if (fromButton && document.activeElement === c.querySelector('.s4-chip-remove') && next) next.querySelector('.s4-chip-remove').focus();
         S4.transition.reveal(c, { open: false, axis: 'x', gap: gap }).then(done, done);

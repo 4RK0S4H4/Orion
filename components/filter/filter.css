@@ -22,7 +22,7 @@
   .s4-filter-bar .s4-badge { margin-inline-start: var(--s4-space-1); }
   .s4-filter-bar .s4-badge[hidden] { display: none; }
   .s4-filter-sort-label { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .s4-filter-bar .s4-icon[data-descending] { transform: scaleY(-1); }
+  .s4-filter-bar .s4-icon[data-descending] { transform: rotate(180deg); }   /* turns in the plane, never flattened (issue 191) */
   .s4-filter-bar .s4-icon { transition: transform var(--s4-motion-bend); }
 
   /* the filters in force: input chips, then Clear All */

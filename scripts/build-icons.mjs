@@ -23,11 +23,29 @@ function minPath(d) {
   return out;
 }
 const minSvg = (body) => body.replace(/\sd="([^"]+)"/g, (m, d) => ` d="${minPath(d)}"`);
+/* Bend (issue 191): a chevron that turns over is two arms hinged where they meet, so its strokes keep their thickness and
+   length all the way. chevron-down and chevron-up are drawn as two strokes from the hinge (the set's own centre line and
+   weight); --_o is the hinge, --_lift how far it travels to the other chevron's hinge, --_turn how far the second arm
+   swings (the first swings back the same). With --s4-bend: 1 on the icon or any parent, base.css swings the arms in the
+   plane, through a straight line at halfway, and the hinge travels, so the end is exactly the other chevron. */
+const ARMS = {   /* per set: stroke weight and the centre line of chevron-down (hinge, start-side end, end-side end); up is the mirror */
+  solar: { w: 2, down: [[12, 15], [5, 9], [19, 9]], up: [[12, 9], [5, 15], [19, 15]] },
+  'phosphor-duotone': { w: 16, down: [[128, 176], [48, 96], [208, 96]], up: [[128, 80], [48, 160], [208, 160]] },
+  'phosphor-bold-duotone': { w: 24, down: [[128, 176], [48, 96], [208, 96]], up: [[128, 80], [48, 160], [208, 160]] },
+};
+function arms(set, name) {
+  if (!/^chevron-(down|up)$/.test(name)) return null;
+  const a = ARMS[set], from = a && a[name === 'chevron-down' ? 'down' : 'up'], to = a && a[name === 'chevron-down' ? 'up' : 'down'];
+  if (!from) return null;
+  const ang = (p, h) => Math.atan2(p[1] - h[1], p[0] - h[0]) * 180 / Math.PI;
+  const turn = ang(to[2], to[0]) - ang(from[2], from[0]), [h, s, e] = from;
+  return `<g class="s4-arms" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="${a.w}" style="--_o:${h[0]}px ${h[1]}px;--_lift:${to[0][1] - h[1]}px;--_turn:${num(turn.toFixed(2))}deg"><path d="M${h[0]} ${h[1]}L${s[0]} ${s[1]}"/><path d="M${h[0]} ${h[1]}L${e[0]} ${e[1]}"/></g>`;
+}
 const sets = {}, missing = [];
 for (const [id, set] of Object.entries(cfg.sets)) {
   const source = JSON.parse(readFileSync(join(root, set.source), 'utf8'));
   const icons = {};
-  for (const [name, iconId] of Object.entries(set.names)) source[iconId] ? (icons[name] = minSvg(source[iconId])) : missing.push(`${id}: ${name} -> ${iconId}`);
+  for (const [name, iconId] of Object.entries(set.names)) source[iconId] ? (icons[name] = arms(id, name) || minSvg(source[iconId])) : missing.push(`${id}: ${name} -> ${iconId}`);
   sets[id] = { label: set.label, viewBox: set.viewBox, credit: set.credit, icons };
 }
 if (missing.length) { console.error('Missing icons:\n  ' + missing.join('\n  ')); process.exit(1); }

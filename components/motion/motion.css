@@ -16,8 +16,9 @@
     --s4-motion-morph: var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial);
     /* Morph that must land exactly (the rail's edge, rows moving to a new order). */
     --s4-motion-morph-calm: var(--s4-motion-spring-settle-duration) var(--s4-motion-spring-settle);
-    /* Bend: an icon turns into its next state (chevrons, sort arrows). */
-    --s4-motion-bend: var(--s4-motion-spring-bend-duration) var(--s4-motion-spring-bend);
+    /* Bend: an icon turns into its next state (chevrons, sort arrows). Its arms swing at their hinge on the ink spring
+       (issue 191), so a chevron lands with ink's small overshoot, in step with the panel it opens. */
+    --s4-motion-bend: var(--s4-motion-spring-ink-duration) var(--s4-motion-spring-ink);
     /* Emerge (decision 0091): glass comes out of its cause. The glass layer grows on the ink spring (ink's own small
        overshoot), shrinks back on the calm one, and its content fades in behind it. S4.transition.emerge reads them. */
     --s4-motion-emerge: var(--s4-motion-spring-ink-duration) var(--s4-motion-spring-ink);
@@ -70,21 +71,21 @@
     --s4-motion-switch: var(--s4-motion-spring-fast-spatial-calm-duration) var(--s4-motion-spring-fast-spatial-calm);
     --s4-motion-emerge: var(--s4-motion-spring-fast-spatial-calm-duration) var(--s4-motion-spring-fast-spatial-calm);
     --s4-motion-morph: var(--s4-motion-spring-fast-spatial-calm-duration) var(--s4-motion-spring-fast-spatial-calm);
-    --s4-motion-bend: var(--s4-motion-spring-bend-calm-duration) var(--s4-motion-spring-bend-calm);
+    --s4-motion-bend: var(--s4-motion-spring-fast-spatial-calm-duration) var(--s4-motion-spring-fast-spatial-calm);
   }
   :where([data-energy="lively"]) {
     --s4-motion-ink: var(--s4-motion-spring-ink-lively-duration) var(--s4-motion-spring-ink-lively);
     --s4-motion-switch: var(--s4-motion-spring-ink-lively-duration) var(--s4-motion-spring-ink-lively);
     --s4-motion-emerge: var(--s4-motion-spring-ink-lively-duration) var(--s4-motion-spring-ink-lively);
     --s4-motion-morph: var(--s4-motion-spring-fast-spatial-lively-duration) var(--s4-motion-spring-fast-spatial-lively);
-    --s4-motion-bend: var(--s4-motion-spring-bend-lively-duration) var(--s4-motion-spring-bend-lively);
+    --s4-motion-bend: var(--s4-motion-spring-ink-lively-duration) var(--s4-motion-spring-ink-lively);
   }
   :where([data-energy="standard"]:not(:root)) {
     --s4-motion-ink: var(--s4-motion-spring-ink-duration) var(--s4-motion-spring-ink);
     --s4-motion-switch: var(--s4-motion-spring-ink-duration) var(--s4-motion-spring-ink);
     --s4-motion-emerge: var(--s4-motion-spring-ink-duration) var(--s4-motion-spring-ink);
     --s4-motion-morph: var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial);
-    --s4-motion-bend: var(--s4-motion-spring-bend-duration) var(--s4-motion-spring-bend);
+    --s4-motion-bend: var(--s4-motion-spring-ink-duration) var(--s4-motion-spring-ink);
   }
 
   /* Emerge's glass layer (decision 0091). While S4.transition.emerge runs, the surface hands its glass (tint, blur, the

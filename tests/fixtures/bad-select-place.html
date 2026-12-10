@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Known Bad: Select Place</title>
+<!-- Known-bad fixture (issue 193). tests/checker.mjs expects the page checker to FAIL this page with the message named in
+     tests/checker.mjs. Never "fix" it: it exists to prove the rule fires. -->
+<link rel="stylesheet" href="../../components/orion.css">
+<style>
+  /* what the select's list did before issue 193: it hung from the text inside the field, 12px in from the field's start
+     edge, and stuck out past its end */
+  .s4-menu[data-field-menu] { margin-inline-start: 12px; }
+</style>
+</head>
+<body>
+<main class="s4-content" style="padding: 24px; max-inline-size: 480px">
+  <h1 class="s4-title-large">New Note</h1>
+  <div class="s4-text-field"><label for="bp-kind">Category</label><select id="bp-kind"><option>Personal</option><option>Work</option><option>Travel</option></select></div>
+</main>
+<script src="../../components/assets/icons.js"></script>
+<script src="../../components/orion.js"></script>
+</body>
+</html>

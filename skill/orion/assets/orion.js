@@ -127,6 +127,10 @@
   S4.position = function (popup, anchor, opts) {
     opts = opts || {};
     var gap = opts.gap != null ? opts.gap : 4, m = 8, a = anchor.getBoundingClientRect(), p = popup.getBoundingClientRect();
+    /* a select's list hangs from the whole field, not from the text inside it: its start edge, its width, below its box
+       (issue 193: it started 12px in, stuck out past the end) */
+    var f = anchor._s4field && anchor._s4field.getBoundingClientRect();   /* text-field.js names the field */
+    if (f) a = { left: f.left, right: f.right, top: a.top, bottom: a.bottom };
     var vw = document.documentElement.clientWidth, vh = document.documentElement.clientHeight;
     if (opts.side) {   /* beside the anchor (a submenu): at its inline end, flipped to the other side when there is no room */
       var rtl = getComputedStyle(anchor).direction === 'rtl', pad = opts.inset || 0;
@@ -1000,6 +1004,7 @@
     /* clipped only along the axis that grows: a folder's guide line, a focus ring or a row's round end that sits a little
        outside the box sideways shows from the first frame, not when the motion ends (round 0067) */
     el.style.overflow = x ? 'clip visible' : 'visible clip';
+    if (x) el.style.whiteSpace = 'nowrap';   /* closing sideways, its words keep their line and are cut, never re-wrapped (issue 190) */
     var anims = [], kids = Array.prototype.slice.call(el.children.length ? el.children : []);
     if (x) {
       var cs = getComputedStyle(el), gap = opts.gap || 0;
@@ -1036,7 +1041,8 @@
     var d = dist * (dir < 0 ? -1 : 1) * (getComputedStyle(el).direction === 'rtl' ? -1 : 1);
     var t = track(el, el.animate([{ transform: now ? now.transform : 'translateX(' + d + 'px)' }, { transform: 'none' }], timing(el, 'switch')));   /* Switch rides the ink spring (0091) */
     var o = track(el, el.animate([{ opacity: now ? now.opacity : 0 }, { opacity: 1 }], timing(el, 'switch-fade')));
-    return settle(el, [t, o], false);
+    clip(el, !!d);
+    return settle(el, [t, o], false).then(function (x) { clip(el, false); return x; });
   }
 
   /* ---------- move: a thing lands in a new place (FLIP). dx, dy: where it was, measured from where it is now ---------- */
@@ -1044,6 +1050,14 @@
     if (dx || dy) return shift(el, 'translate(' + (dx || 0) + 'px, ' + (dy || 0) + 'px)', 'none');
     begin(el);
     return Promise.resolve(true);
+  }
+
+  /* Switch clips the views to the box they switch in (issue 192): while a view slides, its box (marked data-s4-switching,
+     base.css) cuts it at its sides and round corners, so nothing slides past the card or pane it sits in; a box that
+     scrolls keeps its own overflow. */
+  function clip(view, on) {
+    var p = view && view.parentElement;
+    if (p && p !== document.body) p.toggleAttribute('data-s4-switching', on);
   }
 
   /* ---------- shared axis: switching sibling views ----------
@@ -1069,19 +1083,21 @@
     var d = dist * (dir < 0 ? -1 : 1) * (to && getComputedStyle(to).direction === 'rtl' ? -1 : 1);
     return new Promise(function (resolve) {
       var enter = function () {
-        if (from && from !== to) from.hidden = true;
+        if (from && from !== to) { from.hidden = true; clip(from, false); }
         if (onSwap) onSwap();
         along.forEach(function (e) { fade(e, true); });
         if (!to) return resolve();
         to.hidden = false;
         var moves = movers(to).map(function (m) { return m.animate([{ transform: 'translateX(' + d + 'px)' }, { transform: 'none' }], timing(to, 'switch')); });
         var show = to.animate([{ opacity: 0 }, { opacity: 1 }], timing(to, 'switch-fade'));
+        clip(to, !!d);
         state.anims = moves.concat(show);
-        Promise.all(state.anims.map(function (a) { return a.finished; })).then(function () { state.anims.forEach(function (a) { a.cancel(); }); resolve(); }, resolve);
+        Promise.all(state.anims.map(function (a) { return a.finished; })).then(function () { state.anims.forEach(function (a) { a.cancel(); }); clip(to, false); resolve(); }, resolve);
       };
       if (!from || from.hidden || from === to) return enter();
       var outs = movers(from).map(function (m) { return M.animate(m, [{ transform: 'none' }, { transform: 'translateX(' + (-d) + 'px)' }], 'fast-effects'); });
       var hide = M.animate(from, [{ opacity: 1 }, { opacity: 0 }], 'fast-effects');
+      clip(from, !!d);
       along.forEach(function (e) { fade(e, false); });
       state.anims = outs.concat(hide);
       hide.finished.then(function () { outs.forEach(function (a) { a.cancel(); }); hide.cancel(); enter(); }, resolve);
@@ -1311,23 +1327,24 @@ S4.register('button-group', function (scope) {
 });
 
 /* ---- fab/fab.js ---- */
-/* Extended FAB: the label folds with data-collapsed by animating max-width. A fixed cap (20em) made the fold wait while
+/* Extended FAB: the label folds with data-collapsed by animating the max-width of its clip; its words stay laid out at
+   the full width (a grid column of --_label-w), so they are cut and faded, never re-wrapped (issue 190). A fixed cap (20em) made the fold wait while
    the cap shrank down to the label's real width and then snap shut (and open the same way backwards), so the real width
    is measured and handed to the CSS as --_label-w. Re-measured when fonts load, when the label's text changes, and when a label first measured hidden is shown. */
 S4.register('fab', function (scope) {
   S4.util.all(scope, '.s4-fab-label').forEach(function (label) {
     if (!S4.util.once(label, 'fabLabel')) return;
     function measure() {
-      label.style.setProperty('--_label-w', 'none');
+      /* folded, its clip is 0 wide: the words are read on one line (as they fold), never by unfolding it mid-fold */
+      label.style.setProperty('--_label-w', label.closest('.s4-fab[data-collapsed]') ? 'max-content' : 'none');
       var w = Math.max(label.scrollWidth, label.getBoundingClientRect().width);   /* scrollWidth rounds: a label 81.4 wide read as 81 and wrapped */
       if (w) label.style.setProperty('--_label-w', Math.ceil(w) + 'px'); else label.style.removeProperty('--_label-w');
     }
     measure();
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
-    /* ready may already have resolved before this face was asked for (lazy font load): every later load re-measures */
+    /* every font load re-measures (a face asked for after this ran: lazy font load); fonts already loaded are in the measure above */
     if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', measure);
     new MutationObserver(measure).observe(label, { childList: true, characterData: true, subtree: true });
-    var t; window.addEventListener('resize', function () { clearTimeout(t); t = setTimeout(function () { var f = label.closest('.s4-fab'); if (!f || !f.hasAttribute('data-collapsed')) measure(); }, 100); });   /* text size or window changed */
+    var t; window.addEventListener('resize', function () { clearTimeout(t); t = setTimeout(measure, 100); });   /* text size or window changed */
     if (window.ResizeObserver) new ResizeObserver(function () { if (!label.style.getPropertyValue('--_label-w')) measure(); }).observe(label);   /* first shown (it was in a hidden view) */
   });
 });
@@ -6905,7 +6922,7 @@ S4.register('text-field', function (scope) {
     if (isSelect && S4.menu) {
       var menu = document.createElement('div'); menu.className = 's4-menu'; menu.setAttribute('role', 'listbox'); menu.dataset.fieldMenu = '';
       menu.id = 's4-select-' + Math.random().toString(36).slice(2, 8);
-      trigger = document.createElement('button'); trigger.type = 'button'; trigger.className = 's4-text-field-select';
+      trigger = document.createElement('button'); trigger.type = 'button'; trigger._s4field = f; trigger.className = 's4-text-field-select';
       trigger.setAttribute('aria-haspopup', 'listbox'); trigger.setAttribute('aria-expanded', 'false');
       trigger.id = (c.id || menu.id) + '-button';
       if (label) { label.htmlFor = trigger.id; }
@@ -6928,7 +6945,7 @@ S4.register('text-field', function (scope) {
       trigger.addEventListener('click', function () {
         if (c.disabled) return;
         build();   /* the picker always shows the select as it is now */
-        menu.style.minWidth = f.querySelector(':scope > .s4-text-field-select').closest('.s4-text-field').getBoundingClientRect().width + 'px';
+        menu.style.minWidth = f.getBoundingClientRect().width + 'px';   /* at least the field's width; core's S4.position hangs it from the field */
         menu.hasAttribute('data-open') || menu.matches(':popover-open') ? S4.menu.close(menu) : S4.menu.open(menu, trigger);
       });
       /* the select-only combobox keys (decision 0076): Down, Up and Alt+Down open the list on the chosen option; Home, End and a letter
@@ -7507,7 +7524,10 @@ S4.register('text-field', function (scope) {
         var label = c.dataset.label;
         sync(true);
         if (lb) lb.say('Removed ' + label + '.');
-        var gap = parseFloat(getComputedStyle(chips).columnGap) || 0;
+        /* the gap of the box that lays the chips out (the chips' own box is display: contents), so the next chip does not
+           jump by it when this one goes (issue 190) */
+        var box = chips; while (box.parentElement && getComputedStyle(box).display === 'contents') box = box.parentElement;
+        var gap = parseFloat(getComputedStyle(box).columnGap) || 0;
         var done = function () { c.remove(); };
         if (fromButton && document.activeElement === c.querySelector('.s4-chip-remove') && next) next.querySelector('.s4-chip-remove').focus();
         S4.transition.reveal(c, { open: false, axis: 'x', gap: gap }).then(done, done);

@@ -5,7 +5,19 @@
 Read [`framework.md`](framework.md) for how the system fits together and [`decisions/README.md`](decisions/README.md)
 for what applies today. The full log up to 2026-11-13 is in [`history/NEXT-2026-10-to-11-13.md`](history/NEXT-2026-10-to-11-13.md).
 
-## Now (2026-12-09, round 0069 merged, branch `round69/merge`): both workstreams on one branch, 1.3.0 unreleased
+## Now (2026-12-10, round 0070, branch `round70/motion-fixes`): four motion fixes from the owner's iPhone review, 1.3.0 unreleased
+
+The owner reviewed 1.3.0's motion on the iPhone and found four bugs, now issues 190 to 193 (images in `issues/img/2026-12-10-*`):
+the FAB's label re-wrapped letter by letter as it unfolded (190), Bend flipped the chevron like paper (191; now two arms
+hinged at the joint that swing in the plane, on the ink spring), Switch slid views outside their card (192; the box clips
+while it runs) and a select's list sat 12px in from its field (193). Each has a page-checker rule with a known-bad fixture
+(`bad-fab-fold`, `bad-switch-clip`, `bad-select-place`; `check:motion` fails `bad-bend-flat`). The checker's moves now take
+extended FABs, every tab, chips leaving, selects and controls marked `data-s4-moves`. Core JS is 39.98 of 40 KB after the
+minifier dropped `;}`: the next round wins room back before it adds to core. WebKit frames of the four fixes:
+`issues/img/2026-12-10-motion-fixes.png`. **Next:** the owner checks the four on the iPhone, then merge `round70/motion-fixes`
+into `s4-orion` and `main` and carry on with the round 0069 steps below (close GitHub #3 to #17, cut 1.3.0).
+
+## Before (2026-12-09, round 0069 merged, branch `round69/merge`): both workstreams on one branch, 1.3.0 unreleased
 
 `round69/apps` and `round69/liquid` are merged on `round69/merge` (a fast-forward of `s4-orion`), built twice, all checks and
 CI green. One 1.3.0 (unreleased) CHANGELOG section holds both sets of entries; `migrations/1.3.0.json` is the union

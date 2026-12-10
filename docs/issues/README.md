@@ -24,6 +24,37 @@ labelled `from-app` (form `.github/ISSUE_TEMPLATE/from-app.yml`) or as entries i
 `issues/<app>-<date>`. Every round starts by moving each of them here, numbered, with its image in `img/` (the Triage step
 in [`../PLAN.md`](../PLAN.md)).
 
+## The owner's 1.3.0 motion review on the iPhone (2026-12-10, round 0070, Safari 390 dark)
+
+- **190.** Done 2026-12-10 (round 0070, decision 0072). Things that change size re-wrapped their words on the way: the
+  extended FAB's "New Note" broke letter by letter while it unfolded ([0%](img/2026-12-10-fab-rewrap-0.jpg),
+  [12%](img/2026-12-10-fab-rewrap-12.jpg), [20%](img/2026-12-10-fab-rewrap-20.jpg), [63%](img/2026-12-10-fab-rewrap-63.jpg)).
+  Cause: unfolding dropped the label's `nowrap` at once while its `max-width` grew from 0, so the words wrapped to the
+  moving width. Now the label is a one-column grid at its full measured width (`--_label-w`, `fab.js`), clipped by the
+  width that animates; a chip leaving keeps its line (`motion.js` reveal), and a tag field's chip takes its gap with it (the sweep found the next
+  chip jumping 8px once the motion ended: `tag-input.js` read the gap from a `display: contents` box). Missed because the mid-motion checker had no
+  FAB move and no rule for more lines mid-motion than at either end: it now folds and unfolds every extended FAB and
+  fails a text with more lines mid-motion than before and after (`tests/fixtures/bad-fab-fold.html`).
+- **191.** Done 2026-12-10 (round 0070). Bend flipped the chevron over like a sheet of paper (`perspective rotateX(180deg)`),
+  flat at halfway ([1](img/2026-12-10-bend-1.jpg), [2](img/2026-12-10-bend-2.jpg)). Now a chevron is two arms hinged at
+  their joint (`build-icons.mjs` draws `chevron-down`/`-up` as `.s4-arms`): each swings in the plane about the joint as
+  the joint lifts, they pass through a straight line halfway and land exactly on the up chevron, strokes constant;
+  `--s4-bend: 1` sets it (accordion, select, combobox, table sort and expand). `--s4-motion-bend` rides the ink spring.
+  `check:motion` fails `rotateX`, `rotateY`, `perspective` and an upside-down scale (`tests/fixtures/bad-bend-flat.html`).
+- **192.** Done 2026-12-10 (round 0070). Switch slid views outside their container: a step's content painted over the
+  card's edge ([image](img/2026-12-10-switch-overflow.jpg)). Cause: `sharedAxis` and `enter` translate the views with
+  nothing clipping them. Now the box they switch in clips sideways while they move (`data-s4-switching`, `overflow-x:
+  clip`). Missed because the checker never pressed a tab or a Next (tabs were not among its moves, the motion page's own
+  buttons were not), and had no rule for paint outside the box; it now switches every tab and presses `[data-s4-moves]`
+  controls, and fails text or a picture painted outside the switch box at 25/50/75% (`tests/fixtures/bad-switch-clip.html`).
+- **193.** Done 2026-12-10 (round 0070). A select's list sat about 12px in from the field's start and stuck out past its
+  end ([image](img/2026-12-10-select-offset.jpg)). Cause: `S4.position` placed the menu against the inner trigger (the
+  field's fourth grid column, 12px in) while its least width was the whole field's. Now the trigger names its field
+  (`_s4field`) and the menu hangs from the field's start edge, at least its width, below with the standard gap or above
+  when there is no room, with no transform left when it lands. The checker opens every select and fails a list off its
+  field's start, narrower than it, over it or still moved (`tests/fixtures/bad-select-place.html`); checked at 390 and
+  1280, left to right and right to left.
+
 ## From the Bank Reconciliation app, motion and glass (2026-12-09, round 0069, GitHub `from-app` issues)
 
 The owner's React app (a single-file Vite build, `orion.core.min.css` without `orion.js`) logged these. The other from-app

@@ -127,7 +127,7 @@
   .s4-table-sort .s4-icon {
     opacity: 0;
     transition:
-      opacity var(--s4-motion-state), transform var(--s4-motion-bend);
+      opacity var(--s4-motion-state);
   }
   @media (hover: hover) {
     .s4-table-sort:hover { color: var(--md-sys-color-on-surface); }
@@ -138,7 +138,7 @@
   .s4-table-sort:focus-visible { outline-offset: calc(var(--s4-focus-ring-width) * -1); }
   .s4-table th:is([aria-sort="ascending"], [aria-sort="descending"]) { color: var(--md-sys-color-on-surface); }
   .s4-table th:is([aria-sort="ascending"], [aria-sort="descending"]) .s4-table-sort .s4-icon { opacity: 1; }
-  .s4-table th[aria-sort="ascending"] .s4-table-sort .s4-icon { transform: rotate(180deg); }
+  .s4-table th[aria-sort="ascending"] .s4-table-sort .s4-icon { --s4-bend: 1; }   /* Bend: the chevron's arms swing at their hinge (base.css, issue 191) */
 
   /* ---------- selectable rows: a checkbox column ---------- */
   .s4-table :is(th, td)[data-check] {
@@ -415,7 +415,7 @@
   /* ---------- rows: expand, actions, editing ---------- */
   .s4-table :is(th, td):is([data-row-expand], [data-row-actions]) { inline-size: var(--s4-size-touch-target); padding-inline: var(--s4-space-2); text-align: center; }
   .s4-table-expand .s4-icon, .s4-table-group-toggle .s4-icon { transition: transform var(--s4-motion-bend); }
-  .s4-table-expand[aria-expanded="true"] .s4-icon { transform: rotate(180deg); }
+  .s4-table-expand[aria-expanded="true"] .s4-icon { --s4-bend: 1; }
   .s4-table-group-toggle[aria-expanded="false"] .s4-icon { transform: rotate(-90deg); }
   .s4-table-group-toggle[aria-expanded="false"] .s4-icon:dir(rtl) { transform: rotate(90deg); }
 

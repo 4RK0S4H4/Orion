@@ -17,6 +17,10 @@
                         glass grows from the side away from its button, and that only fades (decision 0091)
      bad-question.html  a question a button opened that sits at the bottom of a wide window, not by its button (decision 0090)
      bad-question-centre.html  a question centred in the window (decision 0090)
+     bad-fab-fold.html  an extended FAB whose label wraps letter by letter as it unfolds (issue 190)
+     bad-switch-clip.html  tabs whose panels slide outside their card during Switch (issue 192)
+     bad-select-place.html  a select whose list starts 12px in from its field (issue 193)
+     bad-bend-flat.html  (check:motion) a chevron that flips over flat with rotateX (issue 191)
      bad-cursor.html    an expand that puts the cursor in its reply field when it opens (decisions 0049, 0087, issue 137)
      bad-window-controls.html  small window controls with a gap to the window's top and end edges (decision 0072)
      bad-window-inset.html     Close's layer nearer the window's end edge than its top edge, Minimize inset differently (decision 0077)
@@ -97,6 +101,9 @@ const CASES = [
   ['bad-row-ring.html', /the focused row's ring in #br-records "Records" is missing on its left side: the row's outline is under the pinned cell/, 'a focused row whose ring sits under its pinned cells (issue 113)'],
   ['bad-window-inset.html', /Close's hover layer is 4\.0px from the title bar's top edge and 2\.0px from its right edge/, 'Close\'s layer nearer the end edge than the top edge'],
   ['bad-window-inset.html', /the hover layer of window control "Minimize" is inset differently from Close's/, 'a control inset differently from Close'],  ['bad-press-seam.html', /the hover and press layer of .*"Photos"\) has a square corner/, 'a fused option\'s press layer with a square seam (issue 118)'],
+  ['bad-fab-fold.html', /mid-motion \(FAB (folding or unfolding|moving back), (25|50|75)%\): ("Note" breaks across lines in [^\n]*span\.s4-fab-label|words re-wrap: [^\n]*New Note)/, 'an extended FAB whose label re-wraps as it unfolds (issue 190)'],
+  ['bad-switch-clip.html', /mid-motion \(tab switching( back)?, (25|50|75)%\): switch outside its box: "Step 1: Your Details" paints \d+px outside [^\n]*div\.bw-panels/, 'a Switch whose views paint outside the box they switch in (issue 192)'],
+  ['bad-select-place.html', /mid-motion \(select opening, landed\): the list of the select "Category" starts 12px from the field's left \(start\) edge/, 'a select whose list is offset from its field (issue 193)'],
   ['bad-checkbox-round.html', /the checkbox [^\n]*\("Email Alerts"\) is drawn round \(corner \d+px on a 20px box\): a checkbox is a rounded square, only a radio is round/, 'a checkbox drawn as a circle (GitHub #8)'],
 ];
 const ran = {};
@@ -151,6 +158,8 @@ const clipMark = spawnSync(process.execPath, [join(root, 'scripts/check-clipboar
 expect(clipMark.status === 1 && /bad-clipboard-marker\.html:19/.test(clipMark.stderr), `check:clipboard exempts only the first marked call, in one file (exit ${clipMark.status})`);
 const oldName = spawnSync(process.execPath, [join(root, 'scripts/check-motion.mjs'), join(root, 'tests/fixtures/bad-emerge-plain.html')], { encoding: 'utf8' });
 expect(oldName.status === 1 && /bad-emerge-plain\.html:\d+  a glass entrance that is not Emerge: S4\.transition\.pop is an old name/.test(oldName.stderr), `check:motion fails a glass entrance by an old name (exit ${oldName.status}, decision 0091)`);
+const flat = spawnSync(process.execPath, [join(root, 'scripts/check-motion.mjs'), join(root, 'tests/fixtures/bad-bend-flat.html')], { encoding: 'utf8' });
+expect(flat.status === 1 && /bad-bend-flat\.html:\d+  rotateX\(…: an icon that turns never flattens/.test(flat.stderr), `check:motion fails a chevron that flips flat (exit ${flat.status}, issue 191)`);
 const clipGood = spawnSync(process.execPath, [join(root, 'scripts/check-clipboard.mjs'), join(root, 'tests/fixtures/ok-clipboard-library.html'), join(root, 'tests/fixtures/ok-clipboard-minified.html')], { encoding: 'utf8' });
 expect(clipGood.status === 0, `check:clipboard passes a library's own writeText and a minified marked helper (GitHub #13; exit ${clipGood.status})`);
 const clipOk = spawnSync(process.execPath, [join(root, 'scripts/check-clipboard.mjs')], { encoding: 'utf8' });

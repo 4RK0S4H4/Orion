@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Known Bad: Bend Flat</title>
+<!-- Known-bad fixture (issue 191). tests/checker.mjs expects npm run check:motion to FAIL this page. Never "fix" it: it
+     exists to prove the rule fires. -->
+<link rel="stylesheet" href="../../components/orion.css">
+<style>
+  /* what the accordion's chevron did before issue 191: it flipped round its horizontal middle like a sheet of paper, flat
+     at halfway */
+  .bb-item > summary > .s4-icon { transform: perspective(60px) rotateX(0deg); transition: transform var(--s4-motion-bend); }
+  .bb-item[open] > summary > .s4-icon { transform: perspective(60px) rotateX(180deg); }
+</style>
+</head>
+<body>
+<main class="s4-content" style="padding: 24px">
+  <div class="s4-accordion"><details class="s4-accordion-item bb-item"><summary>Open Me<span class="s4-icon" data-icon="chevron-down"></span></summary><div class="s4-accordion-body">Body.</div></details></div>
+</main>
+<script src="../../components/assets/icons.js"></script>
+<script src="../../components/orion.js"></script>
+</body>
+</html>

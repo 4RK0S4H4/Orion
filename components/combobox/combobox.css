@@ -68,9 +68,8 @@
   .s4-combobox-note[data-kind="error"] { color: var(--md-sys-color-error); }
   .s4-combobox-note > .s4-button { margin-inline-start: auto; }
 
-  /* the trailing Show Options / Clear button: the chevron turns over while the list is open (Bend) */
-  .s4-combobox-toggle > .s4-icon { transition: rotate var(--s4-motion-bend); }
-  .s4-combobox-toggle[aria-expanded="true"] > .s4-icon { rotate: 180deg; }
+  /* the trailing Show Options / Clear button: the chevron bends to point up while the list is open (Bend) */
+  .s4-combobox-toggle[aria-expanded="true"] > .s4-icon { --s4-bend: 1; }   /* the arms swing at their hinge (base.css, issue 191) */
 
   @media (forced-colors: active) {
     .s4-combobox-menu { border: 1px solid CanvasText; }

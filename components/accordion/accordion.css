@@ -9,7 +9,7 @@
    Items are filled rounded rows 2dp apart (surface-container-low); the open one rises to surface-container. Give every
    <details> the same name="…" for "only one open at a time". Decision 0042: the section opens and closes on the calm
    reveal spring (accordion.js animates the body's height; without JS it just opens), its text fades in just behind, and
-   the chevron bends over like a page turned backward (a flip around its horizontal middle), not a spin. */
+   the chevron's two arms swing at their joint (Bend, issue 191: base.css .s4-arms), never a flip or a spin. */
 @layer s4.components {
   .s4-accordion { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
   .s4-accordion-item {
@@ -55,10 +55,11 @@
   .s4-accordion-item > summary:active::before { opacity: var(--md-sys-state-pressed-state-layer-opacity); }
   .s4-accordion-item > summary > .s4-icon {
     color: var(--md-sys-color-on-surface-variant);
-    transform: perspective(calc(var(--s4-size-icon) * 2.5)) rotateX(0deg);
-    transition: transform var(--s4-motion-bend);
+    transition: rotate var(--s4-motion-bend);
   }
-  .s4-accordion-item[open]:not([data-closing]) > summary > .s4-icon { transform: perspective(calc(var(--s4-size-icon) * 2.5)) rotateX(180deg); }
+  /* Bend (issue 191): the chevron's arms swing at their hinge to point up (base.css); another icon turns over in the plane */
+  .s4-accordion-item[open]:not([data-closing]) > summary > .s4-icon { --s4-bend: 1; }
+  .s4-accordion-item[open]:not([data-closing]) > summary > .s4-icon:not(:has(.s4-arms)) { rotate: 180deg; }
   .s4-accordion-body {
     padding: 0 var(--s4-space-4) var(--s4-space-4);
     color: var(--md-sys-color-on-surface-variant);

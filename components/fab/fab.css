@@ -3,7 +3,7 @@
    <button class="s4-fab" type="button"><span class="s4-icon" data-icon="add"></span><span class="s4-fab-label">Add Bill</span></button>
    data-size: (default) 56 · m 80 · l 96. data-color: primary-container (default), secondary-container,
    tertiary-container, primary, secondary, tertiary. Extended FABs add .s4-fab-label; data-collapsed hides the label
-   (e.g. while the page scrolls) with a width animation. data-fixed pins the FAB to the bottom end corner.
+   (e.g. while the page scrolls): the label's clip narrows while its words keep their place. data-fixed pins the FAB to the bottom end corner.
    Elevation level 3, level 4 on hover. Always has an icon; icon-only FABs need aria-label. */
 @layer s4.components {
   .s4-fab {
@@ -57,12 +57,18 @@
 
   /* ---------- extended FAB: icon + label ---------- */
   .s4-fab:has(> .s4-fab-label) { max-inline-size: 100%; padding-inline: var(--_pad); }
+  /* The label is a clip over its own text, laid out once at the label's full width (fab.js measures it into --_label-w):
+     the text sits in a grid column that keeps that width while the label's box narrows and widens, so folding and
+     unfolding clip and fade the words, never re-wrap them (issue 190, decision 0072). A long label or larger text wraps
+     at rest and the button grows; it keeps those lines while it folds. */
   .s4-fab-label {
-    display: inline-block;
+    display: inline-grid;
+    grid-template-columns: var(--_label-w, auto);
+    justify-content: start;
     overflow: hidden;
     overflow-wrap: anywhere;
-    white-space: normal;                 /* a long label or larger text wraps and the button grows; while it folds it stays on one line */
-    max-width: var(--_label-w, 20em);   /* fab.js measures the label so the fold starts at once */
+    white-space: normal;
+    max-width: var(--_label-w, 20em);
     margin-inline-start: var(--_gap);
     transition:
       max-width var(--s4-motion-morph),
@@ -70,7 +76,7 @@
       opacity var(--s4-motion-state);
   }
   .s4-fab[data-collapsed] { padding-inline: calc((var(--_h) - var(--_icon)) / 2); }
-  .s4-fab[data-collapsed] > .s4-fab-label { white-space: nowrap; max-width: 0; margin-inline-start: 0; opacity: 0; }
+  .s4-fab[data-collapsed] > .s4-fab-label { max-width: 0; margin-inline-start: 0; opacity: 0; }
 
   /* ---------- sizes (M3 Expressive: 56 / medium 80 / large 96) ---------- */
   .s4-fab[data-size="m"] {

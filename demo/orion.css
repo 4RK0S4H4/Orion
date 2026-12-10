@@ -1667,6 +1667,10 @@
   .s4-skip-link:focus { transform: none; }
   .s4-skip-link:not(:focus) { pointer-events: none; }
 
+  /* Switch (issue 192): while views switch, the box they switch in clips them at its sides (motion.js marks it); a box
+     with its own overflow (a scroller) keeps it */
+  :where([data-s4-switching]) { overflow-x: clip; }
+
   /* ---------- icons: <span class="s4-icon" data-icon="search"></span>, drawn by orion.js from the icon registry ---------- */
   .s4-icon {
     display: inline-grid;
@@ -1678,6 +1682,18 @@
   }
   .s4-icon > svg { width: 100%; height: 100%; }
   .s4-icon > svg [opacity] { opacity: var(--s4-icon-duo-opacity); }
+  /* Bend (issue 191): chevron-down and chevron-up are two arms hinged where they meet (scripts/build-icons.mjs). Set
+     --s4-bend: 1 on the icon or a parent to turn one into the other: each arm swings in the plane about the hinge, through
+     a straight line at halfway, while the hinge travels to the other chevron's, so the strokes keep their thickness and
+     length all the way and the end is exactly the other chevron. Transform only, on the Bend pattern. */
+  .s4-arms > path {
+    --_b: var(--s4-bend, 0);
+    transform-box: view-box;
+    transform-origin: var(--_o);
+    transform: translateY(calc(var(--_b) * var(--_lift))) rotate(calc(var(--_b) * var(--_turn) * -1));
+    transition: transform var(--s4-motion-bend);
+  }
+  .s4-arms > path + path { transform: translateY(calc(var(--_b) * var(--_lift))) rotate(calc(var(--_b) * var(--_turn))); }
   /* icons that point along the reading direction (back, next, send, undo) mirror in right-to-left; the rest never do.
      Add data-mirror to any other icon that points a way, data-mirror="off" to keep one as drawn. */
   .s4-icon:where([data-icon="back"], [data-icon="forward"], [data-icon="chevron-left"], [data-icon="chevron-right"],
@@ -3276,7 +3292,7 @@
    <button class="s4-fab" type="button"><span class="s4-icon" data-icon="add"></span><span class="s4-fab-label">Add Bill</span></button>
    data-size: (default) 56 · m 80 · l 96. data-color: primary-container (default), secondary-container,
    tertiary-container, primary, secondary, tertiary. Extended FABs add .s4-fab-label; data-collapsed hides the label
-   (e.g. while the page scrolls) with a width animation. data-fixed pins the FAB to the bottom end corner.
+   (e.g. while the page scrolls): the label's clip narrows while its words keep their place. data-fixed pins the FAB to the bottom end corner.
    Elevation level 3, level 4 on hover. Always has an icon; icon-only FABs need aria-label. */
 @layer s4.components {
   .s4-fab {
@@ -3330,12 +3346,18 @@
 
   /* ---------- extended FAB: icon + label ---------- */
   .s4-fab:has(> .s4-fab-label) { max-inline-size: 100%; padding-inline: var(--_pad); }
+  /* The label is a clip over its own text, laid out once at the label's full width (fab.js measures it into --_label-w):
+     the text sits in a grid column that keeps that width while the label's box narrows and widens, so folding and
+     unfolding clip and fade the words, never re-wrap them (issue 190, decision 0072). A long label or larger text wraps
+     at rest and the button grows; it keeps those lines while it folds. */
   .s4-fab-label {
-    display: inline-block;
+    display: inline-grid;
+    grid-template-columns: var(--_label-w, auto);
+    justify-content: start;
     overflow: hidden;
     overflow-wrap: anywhere;
-    white-space: normal;                 /* a long label or larger text wraps and the button grows; while it folds it stays on one line */
-    max-width: var(--_label-w, 20em);   /* fab.js measures the label so the fold starts at once */
+    white-space: normal;
+    max-width: var(--_label-w, 20em);
     margin-inline-start: var(--_gap);
     transition:
       max-width var(--s4-motion-morph),
@@ -3343,7 +3365,7 @@
       opacity var(--s4-motion-state);
   }
   .s4-fab[data-collapsed] { padding-inline: calc((var(--_h) - var(--_icon)) / 2); }
-  .s4-fab[data-collapsed] > .s4-fab-label { white-space: nowrap; max-width: 0; margin-inline-start: 0; opacity: 0; }
+  .s4-fab[data-collapsed] > .s4-fab-label { max-width: 0; margin-inline-start: 0; opacity: 0; }
 
   /* ---------- sizes (M3 Expressive: 56 / medium 80 / large 96) ---------- */
   .s4-fab[data-size="m"] {
@@ -6286,7 +6308,7 @@
    Items are filled rounded rows 2dp apart (surface-container-low); the open one rises to surface-container. Give every
    <details> the same name="…" for "only one open at a time". Decision 0042: the section opens and closes on the calm
    reveal spring (accordion.js animates the body's height; without JS it just opens), its text fades in just behind, and
-   the chevron bends over like a page turned backward (a flip around its horizontal middle), not a spin. */
+   the chevron's two arms swing at their joint (Bend, issue 191: base.css .s4-arms), never a flip or a spin. */
 @layer s4.components {
   .s4-accordion { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
   .s4-accordion-item {
@@ -6332,10 +6354,11 @@
   .s4-accordion-item > summary:active::before { opacity: var(--md-sys-state-pressed-state-layer-opacity); }
   .s4-accordion-item > summary > .s4-icon {
     color: var(--md-sys-color-on-surface-variant);
-    transform: perspective(calc(var(--s4-size-icon) * 2.5)) rotateX(0deg);
-    transition: transform var(--s4-motion-bend);
+    transition: rotate var(--s4-motion-bend);
   }
-  .s4-accordion-item[open]:not([data-closing]) > summary > .s4-icon { transform: perspective(calc(var(--s4-size-icon) * 2.5)) rotateX(180deg); }
+  /* Bend (issue 191): the chevron's arms swing at their hinge to point up (base.css); another icon turns over in the plane */
+  .s4-accordion-item[open]:not([data-closing]) > summary > .s4-icon { --s4-bend: 1; }
+  .s4-accordion-item[open]:not([data-closing]) > summary > .s4-icon:not(:has(.s4-arms)) { rotate: 180deg; }
   .s4-accordion-body {
     padding: 0 var(--s4-space-4) var(--s4-space-4);
     color: var(--md-sys-color-on-surface-variant);
@@ -6927,7 +6950,7 @@
   .s4-table-sort .s4-icon {
     opacity: 0;
     transition:
-      opacity var(--s4-motion-state), transform var(--s4-motion-bend);
+      opacity var(--s4-motion-state);
   }
   @media (hover: hover) {
     .s4-table-sort:hover { color: var(--md-sys-color-on-surface); }
@@ -6938,7 +6961,7 @@
   .s4-table-sort:focus-visible { outline-offset: calc(var(--s4-focus-ring-width) * -1); }
   .s4-table th:is([aria-sort="ascending"], [aria-sort="descending"]) { color: var(--md-sys-color-on-surface); }
   .s4-table th:is([aria-sort="ascending"], [aria-sort="descending"]) .s4-table-sort .s4-icon { opacity: 1; }
-  .s4-table th[aria-sort="ascending"] .s4-table-sort .s4-icon { transform: rotate(180deg); }
+  .s4-table th[aria-sort="ascending"] .s4-table-sort .s4-icon { --s4-bend: 1; }   /* Bend: the chevron's arms swing at their hinge (base.css, issue 191) */
 
   /* ---------- selectable rows: a checkbox column ---------- */
   .s4-table :is(th, td)[data-check] {
@@ -7215,7 +7238,7 @@
   /* ---------- rows: expand, actions, editing ---------- */
   .s4-table :is(th, td):is([data-row-expand], [data-row-actions]) { inline-size: var(--s4-size-touch-target); padding-inline: var(--s4-space-2); text-align: center; }
   .s4-table-expand .s4-icon, .s4-table-group-toggle .s4-icon { transition: transform var(--s4-motion-bend); }
-  .s4-table-expand[aria-expanded="true"] .s4-icon { transform: rotate(180deg); }
+  .s4-table-expand[aria-expanded="true"] .s4-icon { --s4-bend: 1; }
   .s4-table-group-toggle[aria-expanded="false"] .s4-icon { transform: rotate(-90deg); }
   .s4-table-group-toggle[aria-expanded="false"] .s4-icon:dir(rtl) { transform: rotate(90deg); }
 
@@ -7503,7 +7526,7 @@
   .s4-filter-bar .s4-badge { margin-inline-start: var(--s4-space-1); }
   .s4-filter-bar .s4-badge[hidden] { display: none; }
   .s4-filter-sort-label { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .s4-filter-bar .s4-icon[data-descending] { transform: scaleY(-1); }
+  .s4-filter-bar .s4-icon[data-descending] { transform: rotate(180deg); }   /* turns in the plane, never flattened (issue 191) */
   .s4-filter-bar .s4-icon { transition: transform var(--s4-motion-bend); }
 
   /* the filters in force: input chips, then Clear All */
@@ -10043,7 +10066,7 @@
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  .s4-text-field:has(> .s4-text-field-select[aria-expanded="true"]) .s4-text-field-chevron { rotate: 180deg; }
+  .s4-text-field:has(> .s4-text-field-select[aria-expanded="true"]) .s4-text-field-chevron { --s4-bend: 1; }   /* Bend: the arms swing at their hinge (base.css, issue 191) */
   .s4-text-field > select > option { background: var(--md-sys-color-surface-container); color: var(--md-sys-color-on-surface); }
   .s4-text-field > :is(input, textarea)::placeholder { color: var(--md-sys-color-on-surface-variant); opacity: 0.85; }   /* 0.85 keeps 4.5:1 on the field's fill (decision 0044) */
   /* text-field.js sets placeholder=" " on fields without one: keep that invisible */
@@ -10056,7 +10079,7 @@
   .s4-text-field > .s4-icon-button:has(~ :is(input, select, textarea)) { margin-inline: calc(var(--s4-space-2) * -1) var(--s4-space-1); }
   .s4-text-field > :is(input, select, textarea) ~ :is(.s4-icon, .s4-icon-button) { grid-column: 6; margin-inline: var(--s4-space-3) 0; }
   .s4-text-field > :is(input, select, textarea) ~ .s4-icon-button { margin-inline: var(--s4-space-1) calc(var(--s4-space-2) * -1); }
-  .s4-text-field-chevron { pointer-events: none; transition: rotate var(--s4-motion-bend); }
+  .s4-text-field-chevron { pointer-events: none; }
 
   .s4-text-field-affix {
     grid-row: 2;
@@ -10225,9 +10248,8 @@
   .s4-combobox-note[data-kind="error"] { color: var(--md-sys-color-error); }
   .s4-combobox-note > .s4-button { margin-inline-start: auto; }
 
-  /* the trailing Show Options / Clear button: the chevron turns over while the list is open (Bend) */
-  .s4-combobox-toggle > .s4-icon { transition: rotate var(--s4-motion-bend); }
-  .s4-combobox-toggle[aria-expanded="true"] > .s4-icon { rotate: 180deg; }
+  /* the trailing Show Options / Clear button: the chevron bends to point up while the list is open (Bend) */
+  .s4-combobox-toggle[aria-expanded="true"] > .s4-icon { --s4-bend: 1; }   /* the arms swing at their hinge (base.css, issue 191) */
 
   @media (forced-colors: active) {
     .s4-combobox-menu { border: 1px solid CanvasText; }
@@ -13351,8 +13373,9 @@
     --s4-motion-morph: var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial);
     /* Morph that must land exactly (the rail's edge, rows moving to a new order). */
     --s4-motion-morph-calm: var(--s4-motion-spring-settle-duration) var(--s4-motion-spring-settle);
-    /* Bend: an icon turns into its next state (chevrons, sort arrows). */
-    --s4-motion-bend: var(--s4-motion-spring-bend-duration) var(--s4-motion-spring-bend);
+    /* Bend: an icon turns into its next state (chevrons, sort arrows). Its arms swing at their hinge on the ink spring
+       (issue 191), so a chevron lands with ink's small overshoot, in step with the panel it opens. */
+    --s4-motion-bend: var(--s4-motion-spring-ink-duration) var(--s4-motion-spring-ink);
     /* Emerge (decision 0091): glass comes out of its cause. The glass layer grows on the ink spring (ink's own small
        overshoot), shrinks back on the calm one, and its content fades in behind it. S4.transition.emerge reads them. */
     --s4-motion-emerge: var(--s4-motion-spring-ink-duration) var(--s4-motion-spring-ink);
@@ -13405,21 +13428,21 @@
     --s4-motion-switch: var(--s4-motion-spring-fast-spatial-calm-duration) var(--s4-motion-spring-fast-spatial-calm);
     --s4-motion-emerge: var(--s4-motion-spring-fast-spatial-calm-duration) var(--s4-motion-spring-fast-spatial-calm);
     --s4-motion-morph: var(--s4-motion-spring-fast-spatial-calm-duration) var(--s4-motion-spring-fast-spatial-calm);
-    --s4-motion-bend: var(--s4-motion-spring-bend-calm-duration) var(--s4-motion-spring-bend-calm);
+    --s4-motion-bend: var(--s4-motion-spring-fast-spatial-calm-duration) var(--s4-motion-spring-fast-spatial-calm);
   }
   :where([data-energy="lively"]) {
     --s4-motion-ink: var(--s4-motion-spring-ink-lively-duration) var(--s4-motion-spring-ink-lively);
     --s4-motion-switch: var(--s4-motion-spring-ink-lively-duration) var(--s4-motion-spring-ink-lively);
     --s4-motion-emerge: var(--s4-motion-spring-ink-lively-duration) var(--s4-motion-spring-ink-lively);
     --s4-motion-morph: var(--s4-motion-spring-fast-spatial-lively-duration) var(--s4-motion-spring-fast-spatial-lively);
-    --s4-motion-bend: var(--s4-motion-spring-bend-lively-duration) var(--s4-motion-spring-bend-lively);
+    --s4-motion-bend: var(--s4-motion-spring-ink-lively-duration) var(--s4-motion-spring-ink-lively);
   }
   :where([data-energy="standard"]:not(:root)) {
     --s4-motion-ink: var(--s4-motion-spring-ink-duration) var(--s4-motion-spring-ink);
     --s4-motion-switch: var(--s4-motion-spring-ink-duration) var(--s4-motion-spring-ink);
     --s4-motion-emerge: var(--s4-motion-spring-ink-duration) var(--s4-motion-spring-ink);
     --s4-motion-morph: var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial);
-    --s4-motion-bend: var(--s4-motion-spring-bend-duration) var(--s4-motion-spring-bend);
+    --s4-motion-bend: var(--s4-motion-spring-ink-duration) var(--s4-motion-spring-ink);
   }
 
   /* Emerge's glass layer (decision 0091). While S4.transition.emerge runs, the surface hands its glass (tint, blur, the

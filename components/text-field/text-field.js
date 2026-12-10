@@ -26,7 +26,7 @@ S4.register('text-field', function (scope) {
     if (isSelect && S4.menu) {
       var menu = document.createElement('div'); menu.className = 's4-menu'; menu.setAttribute('role', 'listbox'); menu.dataset.fieldMenu = '';
       menu.id = 's4-select-' + Math.random().toString(36).slice(2, 8);
-      trigger = document.createElement('button'); trigger.type = 'button'; trigger.className = 's4-text-field-select';
+      trigger = document.createElement('button'); trigger.type = 'button'; trigger._s4field = f; trigger.className = 's4-text-field-select';
       trigger.setAttribute('aria-haspopup', 'listbox'); trigger.setAttribute('aria-expanded', 'false');
       trigger.id = (c.id || menu.id) + '-button';
       if (label) { label.htmlFor = trigger.id; }
@@ -49,7 +49,7 @@ S4.register('text-field', function (scope) {
       trigger.addEventListener('click', function () {
         if (c.disabled) return;
         build();   /* the picker always shows the select as it is now */
-        menu.style.minWidth = f.querySelector(':scope > .s4-text-field-select').closest('.s4-text-field').getBoundingClientRect().width + 'px';
+        menu.style.minWidth = f.getBoundingClientRect().width + 'px';   /* at least the field's width; core's S4.position hangs it from the field */
         menu.hasAttribute('data-open') || menu.matches(':popover-open') ? S4.menu.close(menu) : S4.menu.open(menu, trigger);
       });
       /* the select-only combobox keys (decision 0076): Down, Up and Alt+Down open the list on the chosen option; Home, End and a letter

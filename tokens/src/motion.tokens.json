@@ -394,7 +394,7 @@
           }
         },
         "bend": {
-          "$description": "Decision 0042: icons turning over (the accordion chevron bends like a page turned backward).",
+          "$description": "Decision 0042, issue 191: icons turning into their next state (a chevron's arms swing at their hinge). The pattern token now rides the ink spring.",
           "$extensions": {
             "com.s4.spring": true
           },

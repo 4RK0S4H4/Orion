@@ -124,6 +124,10 @@
   S4.position = function (popup, anchor, opts) {
     opts = opts || {};
     var gap = opts.gap != null ? opts.gap : 4, m = 8, a = anchor.getBoundingClientRect(), p = popup.getBoundingClientRect();
+    /* a select's list hangs from the whole field, not from the text inside it: its start edge, its width, below its box
+       (issue 193: it started 12px in, stuck out past the end) */
+    var f = anchor._s4field && anchor._s4field.getBoundingClientRect();   /* text-field.js names the field */
+    if (f) a = { left: f.left, right: f.right, top: a.top, bottom: a.bottom };
     var vw = document.documentElement.clientWidth, vh = document.documentElement.clientHeight;
     if (opts.side) {   /* beside the anchor (a submenu): at its inline end, flipped to the other side when there is no room */
       var rtl = getComputedStyle(anchor).direction === 'rtl', pad = opts.inset || 0;
