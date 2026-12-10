@@ -26,7 +26,7 @@ rejects it. Live, with the scrubber: [motion page](https://4rk0s4h4.github.io/Or
 
 | | Pattern | When | What moves | How to use it |
 |---|---|---|---|---|
-| **In place** | **State** | A control answers: hover, press, focus, selected, disabled | Color, opacity, shadow. 90ms, no overshoot | `--s4-motion-state` |
+| **In place** | **State** | A control answers: hover, press, focus, selected, disabled; words or an icon a control swaps cross-fade (0093) | Color, opacity, shadow. 90ms, no overshoot | `--s4-motion-state`; `S4.transition.swap(el, text)` for words, `S4.icon.set` for an icon |
 | | **Ink** | A state fill moves or grows: nav and tab pill, the button group's ink (front edge on Ink, back edge on calm Ink), switch handle, check and radio fill, slider label, the row lean | Position and size of the fill. 250ms, a subtle liquid overshoot | `--s4-motion-ink`; `--s4-motion-ink-calm` when it must land exactly (progress fills, ink leaving) |
 | | **Morph** | A control changes its own shape or size: press to square, a segment widening, the FAB's label, the rail's edge | Corner, padding, width. 220ms, a small overshoot | `--s4-motion-morph`; `--s4-motion-morph-calm` when it must land exactly (the rail, rows after a sort: `S4.transition.move(el, dx, dy)`) |
 | | **Bend** | An icon turns into its next state: chevrons, sort arrows | A chevron is two arms hinged at their joint: each swings in the plane about it (the joint lifts as they swing), the arms pass through a straight line halfway and land exactly on the opposite chevron, strokes the same width throughout; set `--s4-bend: 1` on the icon or its row. Another two-stroke icon turns in the plane. Never `rotateX`, `rotateY`, a perspective or an upside-down scale (`check:motion` fails them, issue 191). On the ink spring | `--s4-motion-bend` |
@@ -44,6 +44,19 @@ moving edge; its words never wrap to fit a box on its way. The FAB's label is a 
 width (`--_label-w`) inside the width that animates. The page checker freezes each motion at 25, 50 and 75% and fails a
 word broken across lines or a text that has more lines mid-motion than before and after (`tests/fixtures/bad-fab-fold.html`).
 A control whose own script moves something (a step's Next) carries `data-s4-moves` so the checker presses it too.
+
+**Nothing just changes** (decision [0093](../decisions/0093-nothing-just-changes.md)). Every visible change on a person's
+action names a pattern: words a control swaps in place cross-fade (State: `S4.transition.swap(el, text)`; the new words are
+the element's text at once, the old ones fade out over them), an icon that changes state bends if it is a chevron
+(`--s4-bend`) and otherwise cross-fades (`S4.icon.set` does it for an icon already drawn), and a number that changes in
+place **rolls** per digit like an odometer: up when it rises, down when it falls, only the digits that changed. Rolling is
+Switch at digit size (`S4.transition.roll(el, value)`): each changed digit slides away and its new digit comes in from the
+side the value is heading, on the Switch spring, clipped to the digit's box, in tabular figures; instant under reduced
+motion; the text is always the final value, so a screen reader hears only that. Words that are not the same around new
+numbers cross-fade instead. Instant on purpose: typing (and what each keystroke updates), reduced motion (except fades), a
+page's first drawing and large data refreshes. A discrete slider (`data-stops`) glides its thumb, fill and gap to the nearest
+stop on the ink spring, the one thing Orion animates under a finger (0093 amends 0052); a continuous slider stays under the
+finger. The page checker presses every toggle and fails one whose words or icon change with nothing moving (`swap.mjs`).
 
 **Picking one:** did a control change (State, Ink, Morph, Bend)? Did something new show up (Reveal in the page, Emerge
 if it floats over it, out of whatever caused it)? Did the view change (Switch)? Is the app
@@ -109,7 +122,7 @@ takes `class="s4-glass" data-glass-scope="self"` itself.
 
 Components never call `element.animate()` or pick a spring. They call the pattern: `S4.transition.reveal`,
 `S4.transition.emerge`, `S4.transition.scrim`, `S4.transition.sharedAxis`, `S4.transition.enter`, `S4.transition.move`,
-`S4.transition.fade`. Each returns a Promise (true when it finished, false when a newer transition replaced it); after
+`S4.transition.fade`, `S4.transition.swap` (State, words or an icon) and `S4.transition.roll` (Switch at digit size). Each but swap and roll returns a Promise (true when it finished, false when a newer transition replaced it); after
 hiding something that closed, call `S4.transition.restore(el)`. The old names `follow`, `pop`, `rise` and `tip` are
 aliases for Emerge until 1.4.0 (`npm run check:motion` refuses them in Orion's own code); `drop`, `slide`,
 `containerTransform` and `unfold` are gone (migrations/1.3.0.json).

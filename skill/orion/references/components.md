@@ -40,6 +40,8 @@ Starts an action. M3 Expressive buttons: five variants, five sizes, round or squ
 action; **elevated** or **text** for the rest (decisions 0068, 0070); **elevated** when a button needs to read as raised: its fill is one step above whatever it sits on (the page, a card, a
 pane, a menu), a tenth of the text color mixed into that surface, so it works in light and dark and on both a page and a card (Orion has no shadows).
 
+**Changing words (decision 0093):** a toggle's label never just changes. `data-label-on` labels and the copy button cross-fade by themselves; an app that changes a button's words calls `S4.transition.swap(label, 'New Words')`, and an icon changed with `S4.icon.set` cross-fades by itself. The page checker fails a toggle whose words change with nothing moving.
+
 **Do**
 - Use Title Case labels that say what happens: "Save Changes", "Export to Excel".
 - Put the icon before the label.
@@ -1815,6 +1817,8 @@ optional change or note. The loudest thing on a dashboard should be the numbers,
 | `data-size="small"` | value on headline-small, for dense dashboards | — |
 | `data-size="hero"` | value on display-medium: the one number the screen exists for (cash on hand, a calculator's result). One a screen; the layout pass lets it outrank the page title | — |
 | `.s4-stat-row` | as many stats per row as fit, at least two on a phone; `--s4-stat-min` sets the column floor | 160 |
+
+**Changing values (decision 0093):** a value that changes while it is on screen rolls: `S4.transition.roll(valueEl, '$4,210')` rolls only the digits that change; if the words around the number change it cross-fades instead. A full data refresh may set values at once.
 
 **Do**
 - Put several stats in one pane with an `.s4-stat-row`, not one pane per number.
@@ -3817,9 +3821,27 @@ Picks a value from a range. M3 Expressive slider on a native `<input type="range
 while pressed); outer track corners round, inner corners 2dp; a stop indicator at the end of the track (primary on the
 inactive track, secondary-container on the active one). The value label is an inverse-surface pill.
 
-**Behaviour** (`slider.js`): adds the handle, label and stops; keeps `--_value` (0–1) and `--_steps` in sync; fires
+**Behaviour** (`slider.js`): adds the track (`.s4-slider-track`, its active and inactive parts as `::before` and
+`::after`), the thumb (`.s4-slider-thumb`, holding the handle and its label) and the stops; keeps `--_value` (0–1) and `--_steps` in sync; fires
 `s4-change { value }` on `.s4-slider` for every change (native `input` / `change` still fire). The native thumb is sized
 to match the drawing, so the handle stays exactly under the pointer.
+
+### Motion (decision 0093)
+
+The value label and a heading's value roll digit by digit as the value changes (`S4.transition.roll`, Switch at digit
+size, tabular figures; reduced motion sets it at once; screen readers hear the final value). A discrete slider
+(`data-stops`) glides to the nearest stop on the ink spring, its thumb and both track parts together: the one place
+something moves under the finger (an exception to 0052(4), for discrete sliders only). A continuous slider follows the
+finger exactly.
+
+### Glass thumb drafts (decision 0093, in review)
+
+`components/slider/slider-glass.css` (not in the bundle) holds the drafts for a glass thumb while dragging, picked by
+`data-thumb` on `.s4-slider`: `lens` (a clear round lens, tint 20%, blur 2), `pill` (a frosted pill at the standard
+glass, 64 by 32) and `carry` (a frosted lens that carries the value inside it). Each shows only while held
+(`data-dragging` or the input active), has a ring proven at 3:1 by `check-glass`, and is the plain bar in high contrast,
+reduced transparency, `data-glass="off"` and forced colors. Review lab: `explore/review-slider-glass.html`. Not a
+default until the owner picks one.
 
 ### Value as a heading (decision 0063)
 
@@ -4067,6 +4089,8 @@ Outside a host the badge sits inline, e.g. after a label in a list item or tab.
 
 **When to use what:** the **small** dot when the count doesn't matter ("something new"); the **large** badge for a count.
 Cap counts at "999+" (write the capped text yourself).
+
+**Changing counts (decision 0093):** set a count that changes in place with `S4.transition.roll(badge, 12)`: its digits roll up or down (tabular figures, never re-wraps; reduced motion sets it at once).
 
 **Do**
 - Wrap the icon itself, not a 40dp icon button, so the offsets land on the icon.
