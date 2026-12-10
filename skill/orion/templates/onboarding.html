@@ -23,7 +23,7 @@
 <script>(function (k) { try { var c = localStorage.getItem(k + ':color'); if (c) { var s = document.createElement('style'); s.id = 's4-dynamic-color'; s.textContent = c; document.head.appendChild(s); } } catch (e) {} })('puck-theme');</script>   <!-- the visitor's own color, before the first paint (decision 0063) -->
 <style>
   /* the app's own layout: tokens only */
-  .ob { min-block-size: 100dvh; display: grid; grid-template-rows: auto 1fr auto; background: var(--md-sys-color-surface); color: var(--md-sys-color-on-surface); container-type: inline-size; overflow-wrap: anywhere; }   /* the app's own markup wraps a long name itself (Orion's base does it only inside s4- elements, GitHub #5) */
+  .ob { min-block-size: 100dvh; display: grid; grid-template-rows: auto 1fr auto; background: var(--md-sys-color-surface); color: var(--md-sys-color-on-surface); container-type: inline-size; }
   .ob-top { display: flex; align-items: center; justify-content: space-between; gap: var(--s4-space-3); padding: var(--s4-space-3) var(--s4-space-4); padding-block-start: calc(var(--s4-space-3) + env(safe-area-inset-top, 0px)); }
   .pk-mark { display: inline-flex; align-items: center; gap: var(--s4-space-2); margin: 0; font-family: var(--md-sys-typescale-title-large-font); font-size: var(--md-sys-typescale-title-large-size); line-height: var(--md-sys-typescale-title-large-line-height); font-weight: var(--md-sys-typescale-emphasized-title-large-weight); }
   .pk-mark svg { inline-size: var(--s4-space-8); block-size: var(--s4-space-8); }

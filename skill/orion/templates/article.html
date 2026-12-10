@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-energy="calm" data-type-display="custom" style="--md-ref-typeface-brand: Didot, 'Bodoni 72', 'Bodoni Moda', 'Noto Serif Display', 'Playfair Display', 'Bodoni MT', Georgia, serif">
+<html lang="en" data-gray="cool" data-energy="calm" data-type-display="custom" style="--md-ref-typeface-brand: Didot, 'Bodoni 72', 'Bodoni Moda', 'Noto Serif Display', 'Playfair Display', 'Bodoni MT', Georgia, serif">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -9,7 +9,7 @@
      the sky; this is one of its guides, on where to watch the total eclipse of 2 August 2027. For help centers, docs,
      blogs, release notes and anything people read: breadcrumbs, a title and byline, prose at reading width, the
      pictures the text needs inside it, and related reading in a supporting pane (after the text on a phone).
-     Brand through the dials: a corona-gold accent (fidelity, so it stays ochre, not yellow), pure grays, a Didone
+     Brand through the dials: a corona-gold accent (fidelity, so it stays ochre, not yellow), cool grays, a Didone
      display face (a system stack: Didot on Apple devices) with Inter for reading, calm motion, stock round corners.
      Every sky is a scoped dark region (data-theme="dark"), so the eclipse is night in light mode too.
      Its own elements, drawn from Orion's rules: the eclipse over Luxor's temple (shapes in color roles), totality by
@@ -203,7 +203,7 @@
 <script>
 /* Penumbra's brand, under its own key: corona gold over the dials set on <html>. */
 var DIDONE = getComputedStyle(document.documentElement).getPropertyValue('--md-ref-typeface-brand').trim();
-S4.theme.restore('penumbra-theme', { mode: 'system', seed: '#94680a', variant: 'fidelity', energy: 'calm', display: DIDONE });
+S4.theme.restore('penumbra-theme', { mode: 'system', seed: '#94680a', variant: 'fidelity', gray: 'cool', energy: 'calm', display: DIDONE });
 
 var $ = function (id) { return document.getElementById(id); };
 

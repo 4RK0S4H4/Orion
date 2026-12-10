@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-corners="firm" data-energy="calm" data-type-display="custom" style="--md-ref-typeface-brand: Futura, 'Futura PT', 'Century Gothic', 'Avenir Next', Avenir, system-ui, sans-serif">
+<html lang="en" data-gray="warm" data-corners="firm" data-energy="calm" data-type-display="custom" style="--md-ref-typeface-brand: Futura, 'Futura PT', 'Century Gothic', 'Avenir Next', Avenir, system-ui, sans-serif">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -8,7 +8,7 @@
 <!-- Orion template (copy orion.site.min.css, orion.site.min.js, icons-site.js, icons-solar.js and inter-site.woff2 next to it: the site bundle, decision 0066; icons-site.js holds the icons the site templates draw and fetches icons-solar.js for any other, decision 0068). Site. A studio or portfolio site from the website kit (components/site): a statement hero over a large
      drawing, selected work as figures with captions, an index of every project, a dark band for the job on site now,
      a film slot with a poster, how the practice works, a quote and numbers, and a contact band with a map.
-     Brand: Hollis & Vane, a small architecture practice. Terracotta accent on pure grays, firm corners, a geometric
+     Brand: Hollis & Vane, a small architecture practice. Terracotta accent on warm grays, firm corners, a geometric
      display face (Futura where the system has it), calm motion. Drawings are plans made of filled shapes (walls are
      the text color, so a plan prints as poché in light mode and as a negative in dark), inline SVG, never image files.
      Use it for a studio, a portfolio or an about page; swap the drawings for your own work. -->
@@ -426,9 +426,9 @@
 <script src="orion.site.min.js" defer></script>
 <script>
 addEventListener('DOMContentLoaded', function () {
-  /* the practice's brand: terracotta on pure grays, firm corners, a geometric display face, calm motion (0055, 0056).
+  /* the practice's brand: terracotta on warm grays, firm corners, a geometric display face, calm motion (0055, 0056).
      The face and the dials are also on <html>, so the first paint already has them; this call adds the accent and keeps saving. */
-  S4.theme.restore('hollis-vane-theme', { mode: 'system', seed: '#a3482a', variant: 'fidelity', corners: 'firm', energy: 'calm',
+  S4.theme.restore('hollis-vane-theme', { mode: 'system', seed: '#a3482a', variant: 'fidelity', gray: 'warm', corners: 'firm', energy: 'calm',
     display: "Futura, 'Futura PT', 'Century Gothic', 'Avenir Next', Avenir, system-ui, sans-serif" });
 });
 </script>

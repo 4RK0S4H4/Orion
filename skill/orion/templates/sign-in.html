@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-energy="lively" data-type-display="custom" style="--md-ref-typeface-brand: 'DIN Condensed', 'DIN Alternate', 'Avenir Next Condensed', 'Roboto Condensed', 'Arial Narrow', 'Liberation Sans Narrow', sans-serif">
+<html lang="en" data-gray="cool" data-energy="lively" data-type-display="custom" style="--md-ref-typeface-brand: 'DIN Condensed', 'DIN Alternate', 'Avenir Next Condensed', 'Roboto Condensed', 'Arial Narrow', 'Liberation Sans Narrow', sans-serif">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -9,7 +9,7 @@
      to book a slot, check their pass and log the problems they climb. For sign-in, sign-up and any one-task screen
      with no navigation: the brand's picture on one side (on top on a phone), one short form, and what is useful before
      signing in (how busy the gym is right now).
-     Brand through the dials: a chalk-bag magenta accent, pure grays, a condensed display face (a system stack: DIN
+     Brand through the dials: a chalk-bag magenta accent, cool grays, a condensed display face (a system stack: DIN
      Condensed on Apple devices), stock round corners, lively motion. The wall is a scoped dark region
      (data-theme="dark"): the gym at night, in light mode too.
      Its own elements, drawn from Orion's rules: the wall (panels, bolt holes and holds drawn from shapes; this week's
@@ -156,7 +156,7 @@
 <script>
 /* Overhang's brand, under its own key: magenta over the dials set on <html>. */
 var CONDENSED = getComputedStyle(document.documentElement).getPropertyValue('--md-ref-typeface-brand').trim();
-S4.theme.restore('overhang-theme', { mode: 'system', seed: '#c8236b', energy: 'lively', display: CONDENSED });
+S4.theme.restore('overhang-theme', { mode: 'system', seed: '#c8236b', gray: 'cool', energy: 'lively', display: CONDENSED });
 
 var $ = function (id) { return document.getElementById(id); };
 

@@ -5,7 +5,18 @@
 Read [`framework.md`](framework.md) for how the system fits together and [`decisions/README.md`](decisions/README.md)
 for what applies today. The full log up to 2026-11-13 is in [`history/NEXT-2026-10-to-11-13.md`](history/NEXT-2026-10-to-11-13.md).
 
-## Now (2026-12-09, round 0069, branch `round69/liquid`): Emerge and anchored questions (decisions 0090, 0091), 1.3.0 unreleased
+## Now (2026-12-09, round 0069 merged, branch `round69/merge`): both workstreams on one branch, 1.3.0 unreleased
+
+`round69/apps` and `round69/liquid` are merged on `round69/merge` (a fast-forward of `s4-orion`), built twice, all checks and
+CI green. One 1.3.0 (unreleased) CHANGELOG section holds both sets of entries; `migrations/1.3.0.json` is the union
+(`fixed` 170 to 174 and 180 to 189, `fixed_github` #3 to #17). The checkbox change is its own decision now,
+[0092](decisions/0092-checkbox-rounded-square.md) (a rounded square, only a radio round; the selected filter chip
+`secondary-container`), and CLAUDE.md's rules carry 0090, 0091 and 0092. **Next:** the owner reviews Emerge and anchored
+questions (on the iPhone: the overshoot small and quick, the content waiting for the glass; frames in
+`docs/issues/img/2026-12-09-emerge-frames.png`), publish to `s4-orion` and `main`, close GitHub #3 to #17 on `4RK0S4H4/Orion`,
+then date and cut 1.3.0 (`node scripts/release.mjs`, build, re-package).
+
+## Before (2026-12-09, round 0069, branch `round69/liquid`): Emerge and anchored questions (decisions 0090, 0091), 1.3.0 unreleased
 
 The owner's Dialogs and Motion lab picks are built on 1.3.0 (`package.json`, `migrations/1.3.0.json`, CHANGELOG `[1.3.0] - Unreleased`):
 **0091 Emerge** (`S4.transition.emerge`; glass grows out of its cause on a layer behind its content, far edge leading with ink's
@@ -23,7 +34,7 @@ date 1.3.0.
 
 1.2.0 is dated 2026-12-06 (CHANGELOG, `migrations/1.2.0.json`), cut with `node scripts/release.mjs` (`releases/1.2.0/`, immutable), built twice with no diff, the skill re-packaged (`skill/dist/orion.skill`). The owner decided on no review 7 and no chasing 10s; what is still open is the CHANGELOG's "Known limits" (budgets within 5% of their limit and the full Inter for apps, issue 148; the device-only checks: Safari on the iPhone, Windows Electron, screen readers, a real Tauri shell). `tests/upgrade.mjs` now pins its base to `releases/1.1.0/api.json`, because the default base is the latest release. From here work comes only from issues logged by app sessions (`from-app`) and the owner's own requests. **Next:** build the owner's WGU degree tracker with the skill (tinted mode), ROADMAP Horizon 1 item 2, and fix or log whatever the skill gets wrong.
 
-## Also (2026-12-09, round 0069, branch `round69/apps`): framework apps are first class (GitHub #4 to #6, #8 to #13, #17; issues 180 to 189)
+## Before (2026-12-09, round 0069, branch `round69/apps`): framework apps are first class (GitHub #4 to #6, #8 to #13, #17; issues 180 to 189)
 
 The Bank Reconciliation app (React, single-file Vite build, `orion.core.min.css` and a brand file, no orion.js) filed ten
 `from-app` issues; the owner delegated the design calls. Built for 1.3.0 (CHANGELOG `[1.3.0] - Unreleased`,
@@ -34,8 +45,7 @@ draw their own elements; a base layer that leaves app markup alone (#5, #11); a 
 any Chromium and minified clipboard helpers (#4, #13). Each has a fixture or a test in `npm run test:checker`.
 **Next:** merge with `round69/liquid` (both add `migrations/1.3.0.json` and a 1.3.0 CHANGELOG heading: keep both sets of
 entries), then close the GitHub issues. The owner approved #8 and #9 as built and chose
-#17's neutral dark mode and #10's opt-in dense glass (2026-12-09). **Needs the owner:** whether the checkbox change should
-be its own decision record (it amends 0023 for checkboxes).
+#17's neutral dark mode and #10's opt-in dense glass (2026-12-09). The checkbox change is decision 0092 (owner, 2026-12-09).
 
 ## Before (2026-12-06, round 0068, branch `round68/b`): review 6's items H1, A1, A2, F3, F4 and C1 (issues 160 to 166)
 
