@@ -24,6 +24,8 @@ Outside a host the badge sits inline, e.g. after a label in a list item or tab.
 **When to use what:** the **small** dot when the count doesn't matter ("something new"); the **large** badge for a count.
 Cap counts at "999+" (write the capped text yourself).
 
+**Changing counts (decision 0093):** set a count that changes in place with `S4.transition.roll(badge, 12)`: its digits roll up or down (tabular figures, never re-wraps; reduced motion sets it at once).
+
 **Do**
 - Wrap the icon itself, not a 40dp icon button, so the offsets land on the icon.
 - Put the count in the control's accessible name ("Bills, 6 due") and hide the badge itself with `aria-hidden`.

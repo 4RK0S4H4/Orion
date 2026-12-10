@@ -22,6 +22,8 @@ Starts an action. M3 Expressive buttons: five variants, five sizes, round or squ
 action; **elevated** or **text** for the rest (decisions 0068, 0070); **elevated** when a button needs to read as raised: its fill is one step above whatever it sits on (the page, a card, a
 pane, a menu), a tenth of the text color mixed into that surface, so it works in light and dark and on both a page and a card (Orion has no shadows).
 
+**Changing words (decision 0093):** a toggle's label never just changes. `data-label-on` labels and the copy button cross-fade by themselves; an app that changes a button's words calls `S4.transition.swap(label, 'New Words')`, and an icon changed with `S4.icon.set` cross-fades by itself. The page checker fails a toggle whose words change with nothing moving.
+
 **Do**
 - Use Title Case labels that say what happens: "Save Changes", "Export to Excel".
 - Put the icon before the label.

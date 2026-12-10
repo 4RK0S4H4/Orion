@@ -231,6 +231,18 @@
      "s4-clipboard-helper"
     ]
    }
+  },
+  {
+   "id": "1.3.0-nothing-just-changes",
+   "decision": "0093",
+   "title": "Nothing just changes",
+   "what": "Words, icons and numbers an app changes in place on a person's action should move: words and icons cross-fade with S4.transition.swap(el, to) or S4.icon.set (which cross-fades by itself once an icon is drawn), numbers roll with S4.transition.roll(el, value). Typing, reduced motion and large data refreshes stay instant. The page checker fails a toggle whose words change with nothing moving. A slider's tracks moved from .s4-slider::before and ::after into .s4-slider-track, and its handle into .s4-slider-thumb: move any app CSS that restyled those pseudo-elements.",
+   "find": {
+    "text": [
+     "\\.s4-slider::(before|after)",
+     "aria-pressed[^\\n]*textContent\\s*="
+    ]
+   }
   }
  ],
  "fixed": [

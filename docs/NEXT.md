@@ -5,7 +5,18 @@
 Read [`framework.md`](framework.md) for how the system fits together and [`decisions/README.md`](decisions/README.md)
 for what applies today. The full log up to 2026-11-13 is in [`history/NEXT-2026-10-to-11-13.md`](history/NEXT-2026-10-to-11-13.md).
 
-## Now (2026-12-10, round 0070, branch `round70/motion-fixes`): four motion fixes from the owner's iPhone review, 1.3.0 unreleased
+## Now (2026-12-10, round 0071, branch `round71/nothing-just-changes`): nothing just changes (decision 0093), 1.3.0 unreleased
+
+Decision 0093 (owner approved 2026-12-10): words and icons cross-fade (`S4.transition.swap`, `S4.icon.set`), numbers roll
+(`S4.transition.roll`), a discrete slider glides to its stop on the ink spring, and the slider's value label rolls. A
+sweep moved every instant swap in the components onto them; `swap.mjs` in the page checker and suite fails a toggle whose
+words change with nothing moving (`tests/fixtures/bad-swap.html`). The color kit moved from core into `m3color.js` (now
+generated from `components/core/m3color.vendor.js` and `components/core/color-kit.js`), winning core JS back to about
+39.3 of 40 KB. Part 1, a glass slider thumb while dragging, is in review: three drafts behind `data-thumb` in
+`components/slider/slider-glass.css`, lab `explore/review-slider-glass.html`. **Next:** the owner answers the lab; the
+picked draft moves into `slider.css` (or the plain bar stays); then merge with round 0070 and cut 1.3.0.
+
+## Before (2026-12-10, round 0070, branch `round70/motion-fixes`): four motion fixes from the owner's iPhone review, 1.3.0 unreleased
 
 The owner reviewed 1.3.0's motion on the iPhone and found four bugs, now issues 190 to 193 (images in `issues/img/2026-12-10-*`):
 the FAB's label re-wrapped letter by letter as it unfolded (190), Bend flipped the chevron like paper (191; now two arms

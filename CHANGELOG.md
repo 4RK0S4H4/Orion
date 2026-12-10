@@ -8,6 +8,15 @@ All notable changes to Orion are recorded here. The format follows [Keep a Chang
 
 ## [1.3.0] - Unreleased
 
+Round 0071 (decision 0093, nothing just changes, owner approved 2026-12-10, branch `round71/nothing-just-changes`).
+
+- Added: `S4.transition.swap(el, to)` cross-fades words or an icon in place (State), and `S4.transition.roll(el, value)` rolls the digits of a number that change, up or down (Switch at digit size, tabular figures, clipped so nothing re-wraps; reduced motion and off-screen elements are set at once; the final text is what screen readers read). `S4.icon.set` cross-fades by itself once an icon is drawn. No new motion pattern.
+- Changed: nothing just changes (decision 0093). Button toggle labels, the copy button, chart and table toggles, selection counts (tables, lists, direct), filter badges and counts, board lane counts, the tag field's counter, the pricing period, month and date picker titles, the top bar's title, form status, rating words, the select's trigger, swatch names and every icon swapped through `S4.icon.set` (password, code copy, combobox, maximize) now cross-fade or roll. Typing, reduced motion and large data refreshes stay instant.
+- Changed: a slider's value label rolls, and a discrete slider (`data-stops`) glides to the nearest stop on the ink spring (the one exception to 0052(4)). Its tracks moved into `.s4-slider-track` and its handle into `.s4-slider-thumb` (`migrations/1.3.0.json`).
+- Added: three glass thumb drafts for a slider while dragging (`data-thumb="lens|pill|carry"`, `components/slider/slider-glass.css`, not bundled), their ring proven at 3:1 by `check-glass`, in review in `explore/review-slider-glass.html`.
+- Added: the page checker and suite fail a toggle whose words change with nothing moving (`skill/orion/scripts/swap.mjs`; `tests/fixtures/bad-swap.html`).
+- Size: the color kit moved out of core into `m3color.js` (loaded only with a seed), so core JS is about 39.3 of 40 KB gzip with the new motion; core CSS 42.9 of 44.
+
 Round 0069 (decisions 0090 and 0091, the owner's picks in the Dialogs and Motion lab, 2026-12-09).
 
 - Changed: one liquid material for glass and ink (decision 0091). A new pattern, **Emerge** (`S4.transition.emerge(el, { open, from })`, tokens `--s4-motion-emerge`, `-emerge-calm`, `-emerge-content`), replaces Follow, Pop and Rise: glass grows out of its cause (a button, the FAB, or the edge it lives at) by transform, on a layer behind its content, the far edge leading on the ink spring with ink's small overshoot; its content never scales and fades in behind, rising 4px (a menu's items in turn); leaving runs on the calm spring, content first. How far it grows scales with its size (14%, 4 to 44px); `data-energy` and reduced motion (fades only) apply. Menus, selects, the date picker, combobox, color field, tooltips, rich tooltips, snackbars, dialogs, panels (including from the FAB), the site's phone panel and chat messages use it. At rest the surface draws its own glass and its one device-pixel line (0088) again. Switch rides the ink spring. Eight patterns now: State, Ink, Morph, Bend, Reveal, Emerge, Switch, Loop (`docs/foundations/motion.md`).

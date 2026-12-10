@@ -23,9 +23,27 @@ Picks a value from a range. M3 Expressive slider on a native `<input type="range
 while pressed); outer track corners round, inner corners 2dp; a stop indicator at the end of the track (primary on the
 inactive track, secondary-container on the active one). The value label is an inverse-surface pill.
 
-**Behaviour** (`slider.js`): adds the handle, label and stops; keeps `--_value` (0–1) and `--_steps` in sync; fires
+**Behaviour** (`slider.js`): adds the track (`.s4-slider-track`, its active and inactive parts as `::before` and
+`::after`), the thumb (`.s4-slider-thumb`, holding the handle and its label) and the stops; keeps `--_value` (0–1) and `--_steps` in sync; fires
 `s4-change { value }` on `.s4-slider` for every change (native `input` / `change` still fire). The native thumb is sized
 to match the drawing, so the handle stays exactly under the pointer.
+
+## Motion (decision 0093)
+
+The value label and a heading's value roll digit by digit as the value changes (`S4.transition.roll`, Switch at digit
+size, tabular figures; reduced motion sets it at once; screen readers hear the final value). A discrete slider
+(`data-stops`) glides to the nearest stop on the ink spring, its thumb and both track parts together: the one place
+something moves under the finger (an exception to 0052(4), for discrete sliders only). A continuous slider follows the
+finger exactly.
+
+## Glass thumb drafts (decision 0093, in review)
+
+`components/slider/slider-glass.css` (not in the bundle) holds the drafts for a glass thumb while dragging, picked by
+`data-thumb` on `.s4-slider`: `lens` (a clear round lens, tint 20%, blur 2), `pill` (a frosted pill at the standard
+glass, 64 by 32) and `carry` (a frosted lens that carries the value inside it). Each shows only while held
+(`data-dragging` or the input active), has a ring proven at 3:1 by `check-glass`, and is the plain bar in high contrast,
+reduced transparency, `data-glass="off"` and forced colors. Review lab: `explore/review-slider-glass.html`. Not a
+default until the owner picks one.
 
 ## Value as a heading (decision 0063)
 
