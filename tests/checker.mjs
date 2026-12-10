@@ -21,6 +21,7 @@
      bad-switch-clip.html  tabs whose panels slide outside their card during Switch (issue 192)
      bad-select-place.html  a select whose list starts 12px in from its field (issue 193)
      bad-bend-flat.html  (check:motion) a chevron that flips over flat with rotateX (issue 191)
+     bad-swap.html      a toggle whose label changes with nothing moving (decision 0093)
      bad-cursor.html    an expand that puts the cursor in its reply field when it opens (decisions 0049, 0087, issue 137)
      bad-window-controls.html  small window controls with a gap to the window's top and end edges (decision 0072)
      bad-window-inset.html     Close's layer nearer the window's end edge than its top edge, Minimize inset differently (decision 0077)
@@ -94,6 +95,7 @@ const CASES = [
   ['bad-emerge-plain.html', /mid-motion \(menu opening, (25|50|75)%\): not Emerge: the glass [^\n]*div#bm-sort moves or fades by itself/, 'a menu that only fades in, not with Emerge (decision 0091)'],
   ['bad-question.html', /the question "Delete this note\?" that "Delete Note" opened sits \d+px from it[^\n]*decision 0090/, 'a question a button opened that does not hang from it (decision 0090)'],
   ['bad-question-centre.html', /the question "Leave without saving\?" is centred in the window[^\n]*decision 0090/, 'a question centred in the window (decision 0090)'],
+  ['bad-swap.html', /the control "Follow" swapped its words "Follow" to "Following" with nothing moving \(decision 0093/, 'a toggle whose label just changes (decision 0093)'],
   ['bad-cursor.html', /the expand opened by "Reply" put the cursor in a field \([^\n]*textarea#bc-text\) \(decision 0049/, 'an expand that puts the cursor in its field (decision 0049)'],
   ['bad-window-controls.html', /window control "Close" is 32x28, \d+px below the top of a 40px title bar/, 'a window control smaller than a full cell'],
   ['bad-window-controls.html', /Close stops 12px short of the title bar's right edge/, 'Close short of the window edge'],

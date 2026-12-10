@@ -1034,15 +1034,15 @@
       return;
     }
     to = String(to); from = from == null ? el.textContent : from;
-    if (from === to || off) { el._s4to = to; el.textContent = to; return; }
+    if (from === to || !from || off) { el._s4to = to; el.textContent = to; return; }   /* words appearing from none are not a swap */
     el.removeAttribute('data-s4-rolling'); el.textContent = ''; el.appendChild(part('s4-swap', from, to));
     land(el, to, t.duration);
   }
   var NUM = /(\d(?:[\d.,]*\d)?)/;
   function roll(el, value) {
     var to = String(value), from = el._s4to != null ? el._s4to : el.textContent, a = from.split(NUM), b = to.split(NUM), n = function (x) { return parseFloat(x.replace(/[^\d.-]/g, '')); };
+    if (from !== to && (a.length !== b.length || a.some(function (p, i) { return !(i % 2) && p !== b[i]; }))) return swap(el, to, from);
     if (from === to || M.reduced() || !el.getClientRects().length) { el._s4to = to; el.textContent = to; return; }
-    if (a.length !== b.length || a.some(function (p, i) { return !(i % 2) && p !== b[i]; })) return swap(el, to, from);
     var dir = n(to) < n(from) ? 'down' : 'up', f = document.createDocumentFragment(), q = '';
     b.forEach(function (p, i) {
       var o = i % 2 ? a[i] : p, k = Math.max(o.length, p.length), x, y;
@@ -1073,22 +1073,23 @@
 
 /* ---- button/button.js ---- */
 /* Button behaviour: toggle buttons. <button class="s4-button" data-toggle aria-pressed="false">
-   Click flips aria-pressed and fires s4-toggle { pressed }. Optional data-label-on / data-label-off swap the text label;
+   Click flips aria-pressed and fires s4-toggle { pressed }. Optional data-label-on / data-label-off swap the text label (a cross-fade, decision 0093);
    data-icon-on / data-icon-off swap the icon. Buttons in a connected group are handled by button-group.js. */
 S4.register('button', function (scope) {
   S4.util.all(scope, '.s4-button[data-toggle]').forEach(function (b) {
     if (!S4.util.once(b, 'button')) return;
     if (!b.hasAttribute('aria-pressed')) b.setAttribute('aria-pressed', 'false');
-    var sync = function () {
+    var sync = function (by) {
       var on = b.getAttribute('aria-pressed') === 'true';
       var icon = b.querySelector('.s4-icon'), label = b.querySelector('.s4-button-label');
       if (icon && b.dataset.iconOn) S4.icon.set(icon, on ? b.dataset.iconOn : b.dataset.iconOff || icon.dataset.icon);
-      if (label && b.dataset.labelOn) label.textContent = on ? b.dataset.labelOn : b.dataset.labelOff || label.textContent;
+      /* the label cross-fades when the person toggles it (decision 0093) */
+      if (label && b.dataset.labelOn) { var t = on ? b.dataset.labelOn : b.dataset.labelOff || label.textContent; if (by) S4.transition.swap(label, t); else label.textContent = t; }
     };
     b.addEventListener('click', function () {
       if (b.closest('.s4-button-group')) return;
       b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true');
-      sync();
+      sync(1);
       S4.util.emit(b, 's4-toggle', { pressed: b.getAttribute('aria-pressed') === 'true' });
     });
     sync();
@@ -1328,7 +1329,7 @@ S4.register('fab', function (scope) {
     sharedAxis(from, to, dir || 1, state, function () {
       if (move) { to.hidden = false; focusView(to); }   /* the swap runs just before the view unhides */
       var title = to.dataset.title, bar = app.querySelector('.s4-top-app-bar .s4-app-bar-title');
-      if (title && bar) bar.textContent = title;
+      if (title && bar) S4.transition.swap(bar, title);
       window.scrollTo({ top: 0, behavior: 'instant' });
       var body = app.querySelector(':scope > .s4-app-body'); if (body) body.scrollTop = 0;   /* data-window: the body scrolls, not the page */
     }, (function () {   /* a title that changes fades with the views (round 0067) */
@@ -1404,7 +1405,7 @@ S4.register('fab', function (scope) {
         cur = app.querySelector('.s4-nav-item[aria-current="page"][data-view]');
         var t = list.filter(function (v) { return v.dataset.view === hash; })[0].dataset.title;
         var bar = app.querySelector('.s4-top-app-bar .s4-app-bar-title');
-        if (t && bar) bar.textContent = t;
+        if (t && bar) S4.transition.swap(bar, t);
         deep = hash;
       }
       if (list.length) {
@@ -3943,7 +3944,7 @@ S4.register('accordion', function (scope) {
     el.toggleAttribute('data-selecting', n > 0);
     sItems(el).forEach(function (x) { if (el.hasAttribute('data-selecting')) x.setAttribute('aria-checked', String(x.hasAttribute('data-picked'))); else x.removeAttribute('aria-checked'); });
     if (b) {
-      var c = b.querySelector('[data-selection-count]'); if (c) c.textContent = n + ' Selected';
+      var c = b.querySelector('[data-selection-count]'); if (c) S4.transition.roll(c, n + ' Selected');
       var was = !b.hidden;
       if (!n && was) S4.util.release(b, (function (a) { return a && (a.querySelector('button, a[href], [tabindex]') || a); })(el._s4anchor && el._s4anchor.isConnected ? el._s4anchor : sItems(el)[0]));   /* its action had focus (decision 0076) */
       b.hidden = !n;
@@ -4260,7 +4261,7 @@ S4.register('accordion', function (scope) {
       btn = document.createElement('button'); btn.type = 'button'; btn.className = 's4-button s4-chart-toggle'; btn.dataset.variant = 'text'; btn.dataset.size = 'xs'; btn.setAttribute('aria-expanded', 'false'); btn.setAttribute('aria-controls', id); btn.textContent = 'Table';
       wrap = document.createElement('div'); wrap.className = 's4-chart-table'; wrap.id = id; wrap.hidden = true;
       el.appendChild(btn); el.appendChild(wrap);
-      btn.addEventListener('click', function () { var on = wrap.hidden; wrap.hidden = !on; btn.setAttribute('aria-expanded', String(on)); btn.textContent = on ? 'Chart' : 'Table'; el.toggleAttribute('data-table', on); });
+      btn.addEventListener('click', function () { var on = wrap.hidden; wrap.hidden = !on; btn.setAttribute('aria-expanded', String(on)); S4.transition.swap(btn, on ? 'Chart' : 'Table'); el.toggleAttribute('data-table', on); });
     }
     var heads = d.series.length > 1 || d.series[0].name ? d.series.map(function (s) { return s.name || 'Value'; }) : ['Value'];
     wrap.innerHTML = '<table class="s4-table"><caption class="s4-visually-hidden">' + esc(name) + '</caption><thead><tr><th scope="col"></th>' + heads.map(function (h) { return '<th scope="col" class="s4-num">' + esc(h) + '</th>'; }).join('') + '</tr></thead><tbody>' +
@@ -5160,7 +5161,7 @@ S4.register('accordion', function (scope) {
       if (a) { a.checked = n > 0 && n === this.view.length; a.indeterminate = n > 0 && n < this.view.length; }
       var count = this.selected.size, hidden = count - n;
       if (this.bar) {
-        var c = this.bar.querySelector('[data-selection-count]'); if (c) c.textContent = count.toLocaleString() + ' Selected' + (hidden ? ', ' + hidden.toLocaleString() + ' Not Shown' : '');
+        var c = this.bar.querySelector('[data-selection-count]'); if (c) S4.transition.roll(c, count.toLocaleString() + ' Selected' + (hidden ? ', ' + hidden.toLocaleString() + ' Not Shown' : ''));
         var was = !this.bar.hidden;
         if (!count && was) S4.util.release(this.bar, this.tabRow && this.tabRow.isConnected ? this.tabRow : this.row(Math.max(0, Math.min(this.current, this.items.length - 1))));   /* its Delete or Clear had focus */
         this.bar.hidden = !count;
@@ -6004,7 +6005,7 @@ S4.register('table', function (scope) {
       this.activeEl.hidden = !html;
       S4.init(this.activeEl);
       var badge = this.$('[data-filter-panel] .s4-badge'), n = Object.keys(clean(this.state).f).length;
-      if (badge) { badge.textContent = n ? String(n) : ''; badge.hidden = !n; }
+      if (badge) { badge.hidden = !n; S4.transition.roll(badge, n ? String(n) : ''); }
       var pb = this.$('[data-filter-panel]'); if (pb) pb.setAttribute('aria-label', n ? 'All Filters, ' + n + ' active' : 'All Filters');
     },
     drawViews: function () {
@@ -6072,7 +6073,7 @@ S4.register('table', function (scope) {
       clearTimeout(this.sayT);
       var text = n === total ? nf(total) + ' ' + (total === 1 ? this.noun : this.nouns) : nf(n) + ' of ' + nf(total) + ' ' + this.nouns;
       /* the number on screen changes at once; screen readers hear it when typing pauses */
-      this.countEl.setAttribute('aria-live', 'off'); this.countEl.textContent = text;
+      this.countEl.setAttribute('aria-live', 'off'); S4.transition.roll(this.countEl, text);   /* it rolls (decision 0093) */
       this.sayT = setTimeout(function () { self.countEl.setAttribute('aria-live', 'polite'); self.countEl.textContent = ''; self.countEl.textContent = text; }, 450);
     },
     /* ---------- views ---------- */
@@ -6267,7 +6268,7 @@ S4.register('board', function (scope) {
     lane.toggleAttribute('data-over', has && n > limit);
     if (!out) return;
     var text = has ? n + ' / ' + limit : String(n);
-    if (out.textContent !== text) out.textContent = text;
+    if (out.textContent !== text) S4.transition.roll(out, text);
     out.setAttribute('aria-label', n + (n === 1 ? ' card' : ' cards') + (has ? ', limit ' + limit + (n > limit ? ', over the limit' : '') : ''));
   }
   S4.util.all(scope, '.s4-board').forEach(function (board) {
@@ -6430,7 +6431,7 @@ S4.register('month', function (scope) {
     next.setAttribute('aria-label', el.getAttribute('data-label-next') || 'Next Month');
     prev.disabled = !!el.getAttribute('data-min') && key <= el.getAttribute('data-min');
     next.disabled = !!el.getAttribute('data-max') && key >= el.getAttribute('data-max');
-    el.querySelector('.s4-month-title').textContent = fmt(el, { month: 'long', year: 'numeric' }, first);
+    S4.transition.swap(el.querySelector('.s4-month-title'), fmt(el, { month: 'long', year: 'numeric' }, first));
     for (i = 0; i < 7; i++) html += '<span class="s4-month-weekday" aria-hidden="true">' + fmt(el, { weekday: 'narrow' }, new Date(2023, 0, 1 + start + i)) + '</span>';   /* Jan 1 2023 was a Sunday */
     for (i = 0; i < lead; i++) html += '<span></span>';
     function has(d, mark) { return d >= 1 && d <= days && (' ' + (marks[iso(at.y, at.m, d)] || '') + ' ').indexOf(' ' + mark + ' ') >= 0; }
@@ -6766,7 +6767,7 @@ S4.register('site', function (scope) {
     if (!S4.util.once(group, 'period')) return;
     function show(value) {
       var root = group.closest('[data-period-scope], .s4-site-section, main') || document;
-      root.querySelectorAll('[data-period-' + value + ']').forEach(function (el) { el.textContent = el.getAttribute('data-period-' + value); });
+      root.querySelectorAll('[data-period-' + value + ']').forEach(function (el) { S4.transition.roll(el, el.getAttribute('data-period-' + value)); });   /* prices roll (decision 0093) */
     }
     group.addEventListener('s4-change', function (e) { if (e.detail && typeof e.detail.value === 'string') show(e.detail.value); });
     var on = group.querySelector('[aria-pressed="true"][value]');
@@ -6872,7 +6873,7 @@ S4.register('text-field', function (scope) {
           if (o.disabled) b.disabled = true;
           menu.appendChild(b);
         });
-        var sel = c.options[c.selectedIndex]; trigger.textContent = sel ? sel.textContent : '';
+        var sel = c.options[c.selectedIndex]; S4.transition.swap(trigger, sel ? sel.textContent : '');   /* the chosen option cross-fades in (decision 0093) */
         trigger.setAttribute('aria-label', (label ? label.textContent + ': ' : '') + trigger.textContent);
       };
       build();
@@ -7410,7 +7411,7 @@ S4.register('text-field', function (scope) {
       function has(v) { var n = norm(v).trim(); return chipEls().some(function (c) { return norm(c.dataset.label).trim() === n || norm(c.dataset.value).trim() === n; }); }
       function sync(fireEvents) {
         var n = chipEls().length;
-        if (counter) counter.textContent = n + ' / ' + max;
+        if (counter) S4.transition.roll(counter, n + ' / ' + max);
         f.toggleAttribute('data-full', !!max && n >= max);
         f.toggleAttribute('data-filled', n > 0);
         input.setCustomValidity(required && !n ? (input.dataset.msgRequired || f.dataset.msgRequired || 'Add at least one.') : '');
@@ -8290,7 +8291,7 @@ S4.register('text-field', function (scope) {
       row.after(words);
       var current = function () { var c = radios.find(function (x) { return x.checked; }); return c ? +c.value : 0; };
       var paint = function (n) { radios.forEach(function (x, k) { x.parentElement.toggleAttribute('data-on', k < n); }); };
-      var say = function (n) { words.textContent = n ? (labels[n - 1] || n + ' of ' + max) : (r.dataset.emptyText || 'Not rated'); words.toggleAttribute('data-empty', !n); };
+      var say = function (n) { S4.transition.swap(words, n ? (labels[n - 1] || n + ' of ' + max) : (r.dataset.emptyText || 'Not rated')); words.toggleAttribute('data-empty', !n); };
       var set = function (n, events) {
         radios.forEach(function (x) { x.checked = +x.value === n; });
         paint(n); say(n);
@@ -8374,7 +8375,7 @@ S4.register('text-field', function (scope) {
   function values(form) { var o = {}; new FormData(form).forEach(function (v, k) { if (k in o) o[k] = [].concat(o[k], v); else o[k] = v; }); return o; }
   function status(form, text, done) {
     var s = form.querySelector('.s4-form-status'); if (!s) return;
-    s.textContent = text; s.toggleAttribute('data-done', !!done); s.toggleAttribute('data-on', !!text);
+    S4.transition.swap(s, text); s.toggleAttribute('data-done', !!done); s.toggleAttribute('data-on', !!text);
     if (!s.hasAttribute('role')) s.setAttribute('role', 'status');
   }
   function save(form) {
@@ -8708,7 +8709,7 @@ S4.register('text-field', function (scope) {
       var first = make(view.y, view.m, 1), t = today();
       popup.setAttribute('data-view', mode);
       title.setAttribute('aria-expanded', String(mode === 'months'));
-      titleText.textContent = (mode === 'months' ? F.year : F.title).format(first);
+      S4.transition.swap(titleText, (mode === 'months' ? F.year : F.title).format(first));
       title.setAttribute('aria-label', mode === 'months' ? 'Choose Day, ' + F.year.format(first) : 'Choose Month and Year, ' + F.title.format(first));
       prev.setAttribute('aria-label', mode === 'months' ? 'Previous Year' : 'Previous Month');
       next.setAttribute('aria-label', mode === 'months' ? 'Next Year' : 'Next Month');
@@ -9074,7 +9075,7 @@ S4.register('swatches', function (scope) {
         nameEl = id && document.getElementById(id);
         if (!nameEl) { nameEl = document.createElement('span'); nameEl.className = 's4-swatches-name'; nameEl.setAttribute('aria-hidden', 'true'); g.appendChild(nameEl); }
       }
-      nameEl.textContent = hit ? (hit.getAttribute('aria-label') || hit.title || '').trim() : '';
+      S4.transition.swap(nameEl, hit ? (hit.getAttribute('aria-label') || hit.title || '').trim() : '');
     }
     var theme = g.hasAttribute('data-theme-seed');
     if (theme) {

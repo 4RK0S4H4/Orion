@@ -120,6 +120,24 @@ for (const mode of ['light', 'dark']) {
     }
   }
   console.log(`FAB glass ${mode} (tint ${tfDefault}, other colors ${tfColor}): monochrome default FAB label ${fabMonoDefault.toFixed(2)}:1, every other monochrome label ${monoLabel.r.toFixed(2)}:1 or more at its own tint (worst: ${monoLabel.what}; raised by the build: ${monoRaised.join(', ') || 'none'}). With a seed, over ${seededSchemes} schemes (neutral and tinted) every label reaches 4.5:1: the default FAB's tint rises to at most ${fabSeeded.t.toFixed(2)} (${fabSeeded.seed} ${fabSeeded.v}, ${fabSeeded.surfaces}), a colored FAB's to ${fabSeededColor.t.toFixed(2)} (${fabSeededColor.seed} ${fabSeededColor.v} ${fabSeededColor.pair}, ${fabSeededColor.surfaces}); the vibrant toolbar's to ${toolbarWorst.t.toFixed(2)} (${toolbarWorst.seed} ${toolbarWorst.v}, ${toolbarWorst.surfaces}); default FAB tint at most per variant: ${Object.entries(fabTints).map(([k, t]) => k + ' ' + t.toFixed(2)).join(', ')}`);
+  /* the held slider thumb as glass (decision 0093 part 1, drafts in components/slider/slider-glass.css): its edge is a
+     two-tone ring, on-surface outside and surface inside, and must meet 3:1 (WCAG 1.4.11) against whatever the lens sits
+     on: the page and its containers, the fill (primary), the rest of the track (secondary-container) and its own glass
+     over each of them, at the clear (20%) and the standard tint. One line of the two is always the one that shows. */
+  let lensWorst = { r: Infinity };
+  for (const [seed, variants] of seeds) for (const v of variants) {
+    const s = schemeOf(seed, v, mode);
+    for (const surf of [mono, s]) {
+      const out = rgb(surf['on-surface']), inn = rgb(surf.surface), tint = rgb(surf['surface-container']);
+      const backs = ['surface', 'surface-container-low', 'surface-container', 'surface-container-high'].map((k) => rgb(surf[k])).concat([rgb(s.primary), rgb(s['secondary-container'])]);
+      for (const bg of backs) for (const lt of [0, 0.2, t]) {
+        const under = mix(tint, bg, lt), r = Math.max(ratio(out, under), ratio(inn, under));
+        if (r < lensWorst.r) lensWorst = { r, seed, v, surfaces: surf === mono ? 'neutral' : 'tinted' };
+        if (r < 3) { failures++; console.error(`  x ${mode}: ${seed} ${v}: the glass slider thumb's edge is ${r.toFixed(2)}:1 from what it sits on`); }
+      }
+    }
+  }
+  console.log(`Glass slider thumb ${mode} (drafts, two-tone ring): its edge is at least ${lensWorst.r.toFixed(2)}:1 from what it sits on (${lensWorst.seed} ${lensWorst.v}, ${lensWorst.surfaces} surfaces)`);
   console.log(`Glass ${mode}: tint ${t}, backdrop contrast ${c} brightness ${b} -> worst ${worst.r.toFixed(2)}:1 (${worst.seed} ${worst.v}) over 97 schemes; dense glass ${td} (phone ${tdp}) -> worst ${denseWorst.toFixed(2)}:1`);
 }
 if (failures) { console.error(`${failures} scheme(s) below 4.5:1. Raise the tint or the backdrop compression in tokens/src/glass.tokens.json.`); process.exit(1); }

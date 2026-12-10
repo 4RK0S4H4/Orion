@@ -340,6 +340,14 @@ window.S4_REVIEW_DEMOS = [
     ]
   },
   {
+    id: 'slider-glass', title: 'Slider Glass Thumb', href: 'explore/review-slider-glass.html',
+    questions: [
+      { id: 'thumb', label: 'The held thumb', help: 'Press and hold (or tap Hold) on each slider. At rest every draft is today\u2019s bar.',
+        options: [{ v: 'A', label: 'Clear Lens' }, { v: 'B', label: 'Frosted Pill' }, { v: 'C', label: 'Lens Carries the Value' }, { v: 'D', label: 'Keep the Solid Bar' }, { v: 'Other', label: 'Describe in notes' }] },
+      { id: 'where', label: 'Which sliders', options: [{ v: 'A', label: 'Every Slider' }, { v: 'B', label: 'Only Sliders With Stops' }, { v: 'Other', label: 'Describe in notes' }] }
+    ]
+  },
+  {
     id: 'flat-glass', title: 'Flat Glass Edge', href: 'explore/review-flat-glass.html',
     questions: [
       { id: 'edge', label: 'The edge', help: 'Same glass; only the edge of floating glass changes.',

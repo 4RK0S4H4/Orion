@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Orion: Slider Glass Thumb</title>
+<link rel="stylesheet" href="../components/orion.css">
+<link rel="stylesheet" href="../components/slider/slider-glass.css">
+<style>
+/* The quiz around the previews: layout only (decision 0048). Looks come from Orion. */
+body { margin: 0; background: var(--md-sys-color-surface); color: var(--md-sys-color-on-surface); }
+.lab { max-inline-size: var(--s4-layout-content-wide, 1200px); margin: 0 auto; padding: var(--s4-space-6) var(--s4-space-4) var(--s4-space-16); display: flex; flex-direction: column; gap: var(--s4-space-10); }
+.lab h1, .lab h2, .lab p { margin: 0; }
+.lab-intro { display: flex; flex-direction: column; gap: var(--s4-space-3); max-inline-size: 72ch; }
+.lab-intro p, .lab-sec > p { color: var(--md-sys-color-on-surface-variant); }
+.lab-sec { display: flex; flex-direction: column; gap: var(--s4-space-2); }
+.lab-sec > .rv-group { --rv-min: 720px; margin-block-start: var(--s4-space-3); }
+
+/* ================= what is being judged: everything below lives inside the previews ================= */
+.pv { display: flex; flex-direction: column; gap: var(--s4-space-3); padding: var(--s4-space-3); }
+.pv-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: var(--s4-space-3); justify-items: center; }
+.pv-mode { display: flex; flex-direction: column; gap: var(--s4-space-2); inline-size: 100%; max-inline-size: 390px; min-inline-size: 0; padding: var(--s4-space-6) var(--s4-space-4) var(--s4-space-4); box-sizing: border-box; border-radius: var(--md-sys-shape-corner-extra-large); background: var(--md-sys-color-surface); color: var(--md-sys-color-on-surface); }
+.pv-cap { font-size: var(--md-sys-typescale-label-medium-size); line-height: var(--md-sys-typescale-label-medium-line-height); font-weight: var(--md-sys-typescale-label-medium-weight); color: var(--md-sys-color-on-surface-variant); }
+.pv-mode .s4-slider { margin-block-start: var(--s4-space-16); }
+.pv-row { display: flex; justify-content: flex-end; }
+</style>
+</head>
+<body>
+<script src="lib/scrub.js"></script>
+<main class="lab">
+  <header class="lab-intro">
+    <h1 class="s4-headline-small">Slider Glass Thumb</h1>
+    <p class="s4-body-large">A held thumb is lifted off the track, so it floats, and floating things may be glass. Each draft grows the thumb out of today's bar into a small glass lens while you hold it, so the fill, the track and its stops show through it blurred; when you let go it settles back into the bar. Every draft keeps an edge that meets 3:1 against anything under it.</p>
+    <p class="s4-body-large">Press and hold a thumb and drag (or tap Hold to keep it lifted). These sliders have stops, so the thumb also glides to the nearest stop, and the value above it rolls digit by digit. The bar at the bottom freezes a motion so you can drag through it.</p>
+  </header>
+
+  <section class="lab-sec" aria-labelledby="q1">
+    <h2 class="s4-title-large" id="q1">1. The Held Thumb</h2>
+    <p>Monochrome (the shipped accent) on the left, blue on the right; light and dark.</p>
+    <div class="rv-group" role="radiogroup" aria-label="The held thumb" id="g-thumb"></div>
+  </section>
+
+  <section class="lab-sec" aria-labelledby="q2">
+    <h2 class="s4-title-large" id="q2">2. Which Sliders</h2>
+    <p>Whichever thumb you picked: every slider, or only the ones with stops (a continuous slider's thumb stays a thin bar under your finger).</p>
+    <div class="rv-group" role="radiogroup" aria-label="Which sliders" id="g-where"></div>
+  </section>
+</main>
+<footer></footer>
+<script src="../components/assets/icons.js"></script>
+<script src="../components/orion.js"></script>
+<script src="lib/questions.js"></script>
+<script src="lib/review.js"></script>
+<script>
+(function () {
+  var n = 0;
+  function one(theme, accent, thumb, stops) {
+    var id = 'sg-' + (++n);
+    return '<div class="pv-mode" data-theme="' + theme + '"' + (accent ? ' data-accent="' + accent + '"' : '') + '>' +
+      '<span class="pv-cap">' + (theme === 'light' ? 'Light' : 'Dark') + (accent ? ', blue' : ', monochrome') + '</span>' +
+      '<label class="s4-label-large" for="' + id + '">Brightness</label>' +
+      '<div class="s4-slider" data-label' + (stops ? ' data-stops' : '') + ' data-suffix="%"' + (thumb ? ' data-thumb="' + thumb + '"' : '') + '>' +
+        '<input type="range" id="' + id + '" min="0" max="100" step="' + (stops ? 10 : 1) + '" value="' + (stops ? 60 : 47) + '"></div>' +
+      '<div class="pv-row"><button class="s4-button" data-variant="text" data-color="neutral" type="button" data-toggle data-label-on="Let Go" data-hold><span class="s4-button-label">Hold</span></button></div>' +
+      '</div>';
+  }
+  function phones(thumb, stops) {
+    var el = document.createElement('div'); el.className = 'pv';
+    el.innerHTML = '<div class="pv-grid">' + one('light', '', thumb, stops) + one('dark', '', thumb, stops) + one('light', 'blue', thumb, stops) + one('dark', 'blue', thumb, stops) + '</div>';
+    return el;
+  }
+  /* Hold keeps the thumb lifted (data-dragging, as slider.js sets it while a finger is down) */
+  document.addEventListener('s4-toggle', function (e) {
+    if (!e.target.matches('[data-hold]')) return;
+    var s = e.target.closest('.pv-mode').querySelector('.s4-slider');
+    s.toggleAttribute('data-dragging', e.detail.pressed);
+  });
+  function group(id, qid, opts) {
+    var box = document.getElementById(id);
+    opts.forEach(function (x) { box.appendChild(S4Review.card({ pick: qid + ':' + x.k, letter: x.k, title: x.title, desc: x.desc, tag: x.tag || '', preview: phones(x.thumb, x.stops !== false) })); });
+  }
+  group('g-thumb', 'thumb', [
+    { k: 'A', title: 'Clear Lens', desc: 'The bar swells into a round lens 40 across, nearly clear (tint 20%, blur 2px): the edge of the fill reads through it.', thumb: 'lens' },
+    { k: 'B', title: 'Frosted Pill', desc: 'The bar widens sideways into a 64 by 32 pill of standard glass (tint 75%, blur 8px): only the colors come through.', thumb: 'pill' },
+    { k: 'C', title: 'Lens Carries the Value', desc: 'A 64 by 36 frosted pill with the value written inside it, so your eye follows one thing; no bubble above the thumb.', thumb: 'carry' },
+    { k: 'D', title: 'Keep the Solid Bar', tag: 'Today', desc: 'Today: the bar narrows a little while held, and a bubble shows the value above it.', thumb: '' }
+  ]);
+  group('g-where', 'where', [
+    { k: 'A', title: 'Every Slider', desc: 'A continuous slider (no stops) lifts its thumb into glass too; here the Clear Lens.', thumb: 'lens', stops: false },
+    { k: 'B', title: 'Only Sliders With Stops', desc: 'A continuous slider keeps the thin bar, so the exact spot under your finger stays visible.', thumb: '', stops: false }
+  ]);
+  S4Review.page('slider-glass');
+})();
+</script>
+</body>
+</html>

@@ -13,7 +13,7 @@
 const SEL = 'button[aria-pressed], [role="button"][aria-pressed], .s4-button[data-toggle], .s4-icon-button[data-toggle], button[aria-expanded]:not([aria-haspopup]), button[data-copy], .s4-code-copy, .s4-chart-toggle';
 const MAX = 12;
 
-function pick(sel, max) {
+function pick([sel, max]) {
   const shown = (e) => e.getClientRects().length && e.checkVisibility() && !e.closest('[hidden], [inert], dialog:not([open]), [popover]:not(:popover-open), .s4-button-group, [aria-disabled="true"], :disabled');
   const out = [];
   for (const e of document.querySelectorAll(sel)) {

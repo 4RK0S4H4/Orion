@@ -27,6 +27,7 @@ import { fileURLToPath } from 'node:url';
 import { knownClasses, silentAudit, windowAudit, edgeAudit, ringAudit } from './silent.mjs';
 import { midMotion, launchOptions } from './midmotion.mjs';
 import { cursorAudit } from './cursor.mjs';
+import { swapAudit } from './swap.mjs';
 import { loadPlaywright, launchChromium } from './browser.mjs';
 import { questionAudit } from './question.mjs';
 
@@ -436,6 +437,8 @@ for (const page of pages) {
     (await questionAudit(p)).forEach((x) => errors.add(`[${v.name}] ${x}`));
     /* where the cursor goes when something opens (decisions 0049, 0087) */
     (await cursorAudit(p)).forEach((x) => errors.add(`[${v.name}] ${x}`));
+    /* nothing just changes: a toggle that swaps its words or icon moves with a pattern (decision 0093) */
+    (await swapAudit(p)).forEach((x) => errors.add(`[${v.name}] ${x}`));
     await ctx.close();
   }
 
