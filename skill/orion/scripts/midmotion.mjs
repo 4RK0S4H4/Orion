@@ -451,8 +451,9 @@ export async function midMotion(page, { moves = MOVES, glitches = true } = {}) {
         }
         /* the pointer is looked at again at the end too, so a hover that the motion brought under it (an opener sliding back
            under the pointer that pressed it) is in the end picture, not counted as late */
-        if (glitches && pointer) { await page.evaluate(seek, r.end); await page.mouse.move(pointer.x + 1, pointer.y); await page.mouse.move(pointer.x, pointer.y); await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => r()))); }
-        if (glitches) { await page.evaluate(hold, true); await page.evaluate(seek, r.end); E = last = await shot(page, `${m.kind} ${step} ${half} end`); await page.evaluate(hold, false);   /* held at its end: a transition held there has ended for the page and transitionend goes out, so what the page drops then would race this picture; the end events wait until it is taken and then go out as they came. The page's own timers still run, and what they drop is what this looks for (issue 143) */ Esig = lastSig = await page.evaluate(scrolls); fb0 = await page.evaluate(focusBox); }
+        if (glitches) { await page.evaluate(hold, true); await page.evaluate(seek, r.end); }   /* held first: the end the seek reaches is not heard before the picture */
+        if (glitches && pointer) { await page.mouse.move(pointer.x + 1, pointer.y); await page.mouse.move(pointer.x, pointer.y); await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => r()))); }
+        if (glitches) { E = last = await shot(page, `${m.kind} ${step} ${half} end`); await page.evaluate(hold, false);   /* held at its end: a transition held there has ended for the page and transitionend goes out, so what the page drops then would race this picture; the end events wait until it is taken and then go out as they came. The page's own timers still run, and what they drop is what this looks for (issue 143) */ Esig = lastSig = await page.evaluate(scrolls); fb0 = await page.evaluate(focusBox); }
         await page.evaluate(before);
         await page.evaluate(finish);
         r = await page.evaluate(collect, 4);
