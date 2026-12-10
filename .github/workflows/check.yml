@@ -18,7 +18,7 @@ jobs:
   # job "browsers" below, which blocks too (round 0067, owner).
   pages:
     runs-on: ubuntu-24.04   # a release Playwright ships browser builds for
-    timeout-minutes: 30
+    timeout-minutes: 45   # both round 0069 workstreams' rules together run past 30 (round 0069 merge)
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
