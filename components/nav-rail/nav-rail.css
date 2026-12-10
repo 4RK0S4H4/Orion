@@ -143,7 +143,8 @@
     --_bg: color-mix(in srgb, var(--md-sys-color-on-surface) 10%, var(--md-sys-color-surface-container-low));
     --_fg: var(--md-sys-color-on-surface);
   }
-  .s4-nav-rail .s4-fab > :not(.s4-icon) { margin: 0; max-width: none; }
+  /* the rail sizes its FAB, not data-collapsed: the label's column is free (fab.css fixes it to the measured width, issue 190) */
+  .s4-nav-rail .s4-fab > :not(.s4-icon) { margin: 0; max-width: none; grid-template-columns: auto; }
   /* collapsed, the hidden label must not wrap into a tall column */
   .s4-nav-rail:not([data-expanded], [data-s4-moving]) .s4-fab > :not(.s4-icon) { white-space: nowrap; }
   .s4-nav-rail:is([data-expanded], [data-s4-moving]) .s4-fab { white-space: normal; overflow-wrap: anywhere; text-align: start; }
