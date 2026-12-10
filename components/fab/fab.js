@@ -18,10 +18,10 @@ S4.register('fab', function (scope) {
       label.removeAttribute(R);
       label.style.setProperty(W, 'max-content');
       rg.selectNodeContents(label);
-      w = Math.ceil(rg.getBoundingClientRect().width);
+      w = rg.getBoundingClientRect().width;
       /* unfolded and narrower than its words: the FAB is at its widest, so the label wraps at that width */
-      if (open && label.getBoundingClientRect().width < w - 0.5) { label.setAttribute(R, ''); label.style.setProperty(W, 'none'); w = Math.ceil(label.getBoundingClientRect().width); }
-      w ? label.style.setProperty(W, w + 'px') : label.style.removeProperty(W);
+      if (open && label.getBoundingClientRect().width < w - 0.5) { label.setAttribute(R, ''); label.style.setProperty(W, 'none'); w = label.getBoundingClientRect().width; }
+      w ? label.style.setProperty(W, Math.ceil(w) + 'px') : label.style.removeProperty(W);
     }
     measure();
     new MutationObserver(measure).observe(label, { childList: true, characterData: true, subtree: true });

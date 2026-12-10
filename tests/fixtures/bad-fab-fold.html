@@ -10,7 +10,7 @@
 <style>
   /* what the extended FAB did before issue 190: the label is a plain box whose width animates, so its words re-wrap to
      the moving width ("Ne / w / No / te") and the FAB grows tall while it unfolds */
-  .bf-fab > .s4-fab-label { display: inline-block; white-space: normal; }
+  .bf-fab > .s4-fab-label { display: inline-block; white-space: normal; overflow-wrap: anywhere; }   /* the label before issue 190, which broke anywhere */
 </style>
 </head>
 <body>

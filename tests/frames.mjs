@@ -1,9 +1,14 @@
 #!/usr/bin/env node
 /* Motion frames (round 0070): a contact sheet of the moves the owner checks on the iPhone, each held at 25, 50 and 75% and
    landed, at 390 dark: the extended FAB unfolding (issue 190), the accordion chevron's Bend (191), a Switch in its card
-   (192) and a select's list hanging from its field (193). For review, not a test: it fails only if a move does not run.
-     node tests/frames.mjs [--browser=webkit|chromium|firefox] [--out=tests/out/frames/motion-fixes.png]
-   CI's webkit job writes it into its suite-output artifact. */
+   (192) and a select's list hanging from its field (193). Round 0072 adds the three Safari fixes, with real taps (the
+   context has touch): the FAB at rest after folding and unfolding (issue 200), a select opened by a tap and the option it
+   focused (201), and the select closing, its words leaving before its glass (202); and prints what it measured (the FAB
+   label's width against its words before and after the fonts, the ring on the focused option).
+   For review, not a test: it fails only if a move does not run.
+     node tests/frames.mjs [--browser=webkit|chromium|firefox] [--out=tests/out/frames/motion-fixes.png] [--log]
+   CI's webkit job writes it into its suite-output artifact, and with --log also prints the sheet (a JPEG, base64, lines
+   starting "FRAMES-JPEG ") into the job's log, which can be read where the artifact cannot be downloaded. */
 import { createServer } from 'node:http';
 import { readFileSync, existsSync, statSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join, extname, dirname, resolve } from 'node:path';
@@ -63,21 +68,55 @@ const SCENES = [
     act: (p) => p.click('#mo-next'), halves: 2 },
   { name: 'Select: the list from its field (issue 193)', url: 'demo/index.html#forms', box: '.s4-text-field:has(> .s4-text-field-select)', pad: [16, 200],
     act: (p) => p.click('.s4-text-field > .s4-text-field-select') },
+  { name: 'FAB at rest after folding and unfolding (issue 200)', url: 'components/motion/motion.html', box: '#mo-fab', pad: [24, 24], rest: true,
+    setup: async (p) => { await p.$eval('#mo-fab', (f) => f.setAttribute('data-collapsed', '')); await p.waitForTimeout(700); await p.$eval('#mo-fab', (f) => f.removeAttribute('data-collapsed')); },
+    act: async () => {} },
+  { name: 'Select opened by a tap: no ring on its option (issue 201)', url: 'demo/index.html#forms', box: '.s4-text-field:has(> .s4-text-field-select)', pad: [16, 200], rest: true,
+    act: (p) => p.tap('.s4-text-field > .s4-text-field-select') },
+  { name: 'Select closing: its words leave before its glass (issue 202)', url: 'demo/index.html#forms', box: '.s4-text-field:has(> .s4-text-field-select)', pad: [16, 200], halves: 2, halfWords: ['its words leaving ', 'its glass leaving '],
+    setup: async (p) => { await p.tap('.s4-text-field > .s4-text-field-select'); },
+    act: (p) => p.tap('.s4-text-field > .s4-text-field-select') },
 ];
 const FR = [0.25, 0.5, 0.75, 1];
+/* in the page: what the round 0072 checks look at */
+function facts() {
+  const out = [], f = document.querySelector('#mo-fab .s4-fab-label');
+  if (f) { const r = document.createRange(); r.selectNodeContents(f); out.push(`FAB label: --_label-w ${f.style.getPropertyValue('--_label-w') || '(none)'}, words ${r.getBoundingClientRect().width.toFixed(2)}px on ${new Set([...r.getClientRects()].map((x) => Math.round(x.top))).size} line(s), box ${f.getBoundingClientRect().width.toFixed(2)}px, white-space ${getComputedStyle(f).whiteSpace}, Inter ${document.fonts.check('16px Inter') ? 'loaded' : 'not loaded'} (${document.fonts.status})`); }
+  const a = document.activeElement;
+  if (a && a.closest && a.closest('.s4-menu')) { const c = getComputedStyle(a); out.push(`focused option "${a.textContent.trim()}": outline ${c.outlineStyle} ${c.outlineWidth}, :focus-visible ${a.matches(':focus-visible')}, data-s4-input ${document.documentElement.getAttribute('data-s4-input')}`); }
+  return out;
+}
 
 const browser = await pw[browserName].launch();
-const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, colorScheme: 'dark' });
+const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, colorScheme: 'dark', hasTouch: browserName !== 'firefox' });
+const notes = [];
+/* the FAB's label before the fonts have loaded, as Safari met it (issue 200) */
+{
+  const page = await ctx.newPage();
+  await page.goto(base + 'components/motion/motion.html', { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => document.querySelector('#mo-fab .s4-fab-label') && document.querySelector('#mo-fab .s4-fab-label').dataset.s4fabLabel, null, { timeout: 10000 }).catch(() => {});
+  notes.push(...(await page.evaluate(facts)).map((x) => 'at load: ' + x));
+  await page.evaluate(() => document.fonts.ready.then(() => new Promise((r) => setTimeout(r, 300))));
+  notes.push(...(await page.evaluate(facts)).map((x) => 'fonts ready: ' + x));
+  await page.close();
+}
 const rows = [];
 for (const s of SCENES) {
   const page = await ctx.newPage();
   await page.goto(base + s.url, { waitUntil: 'networkidle' });
   await page.evaluate(() => document.fonts.ready.then(() => 0));
-  if (s.setup) { await s.setup(page); await page.waitForTimeout(800); }
   await page.locator(s.box).first().scrollIntoViewIfNeeded();
   await page.waitForTimeout(300);
+  if (s.setup) { await s.setup(page); await page.waitForTimeout(800); }
   const bb = await page.locator(s.box).first().boundingBox();
   const clip = { x: 0, y: Math.max(0, bb.y - s.pad[0]), width: 390, height: Math.min(844, bb.height + s.pad[0] + s.pad[1] + 16) };
+  if (s.rest) {
+    /* a picture of the page at rest after the act (the FAB landed, a select open on a tap) */
+    await s.act(page); await page.waitForTimeout(900);
+    notes.push(...(await page.evaluate(facts)).map((x) => `${s.name}: ${x}`));
+    rows.push({ name: s.name, shots: [[(await page.screenshot({ clip })).toString('base64'), 'at rest']], ms: 0 });
+    await page.close(); continue;
+  }
   await page.evaluate(arm);
   await s.act(page);
   const end = await page.evaluate(take);
@@ -90,7 +129,7 @@ for (const s of SCENES) {
     const last = half === (s.halves || 1) - 1;
     for (const f of last ? FR : [0.5]) {
       await page.evaluate(seek, f * len); await page.evaluate(() => new Promise((r) => requestAnimationFrame(r)));
-      shots.push([(await page.screenshot({ clip })).toString('base64'), (s.halves ? (half ? 'coming in ' : 'leaving ') : '') + (f < 1 ? Math.round(f * 100) + '%' : 'landed')]);
+      shots.push([(await page.screenshot({ clip })).toString('base64'), (s.halves ? (s.halfWords || ['leaving ', 'coming in '])[half] : '') + (f < 1 ? Math.round(f * 100) + '%' : 'landed')]);
     }
   }
   rows.push({ name: s.name, shots, ms: Math.round(ms) });
@@ -107,4 +146,9 @@ ${rows.map((r) => `<h2>${r.name} (${r.ms}ms)</h2><div>${r.shots.map(([b, cap]) =
 mkdirSync(dirname(outFile), { recursive: true });
 writeFileSync(outFile, await page.screenshot({ fullPage: true }));
 console.log(`frames: ${rows.map((r) => `${r.name} ${r.ms}ms`).join('; ')} -> ${outFile}`);
+for (const n of notes) console.log('  ' + n);
+if (process.argv.includes('--log')) {
+  const b = (await page.screenshot({ fullPage: true, type: 'jpeg', quality: 60, scale: 'css' })).toString('base64');
+  for (let i = 0; i < b.length; i += 8000) console.log('FRAMES-JPEG ' + b.slice(i, i + 8000));
+}
 await browser.close(); server.close();

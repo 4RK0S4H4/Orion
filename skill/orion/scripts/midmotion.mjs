@@ -83,7 +83,8 @@ export function emergeFrame([cause, floating]) {
     /* the scrim (WebKit reports its ::backdrop as the dialog itself) and the content of a surface that is emerging (its
        parts fade in behind the glass layer) are not glass moving by itself */
     if (a.id === 's4-scrim') continue;
-    const inside = t.parentElement && t.parentElement.closest('[data-s4-emerge]');
+    /* (issue 202: leaving, a surface's parts fade first on its own glass, before it is marked data-s4-emerge) */
+    const inside = t.parentElement && (t.parentElement.closest('[data-s4-emerge]') || (t.parentElement._s4parts || []).includes(t));
     const ps = a.effect.pseudoElement, kf = a.effect.getKeyframes ? a.effect.getKeyframes() : [];
     /* an opening this step started (it grows from small); a surface going away because of this step (a menu light-dismissed
        by the click) goes back to its own cause, not to what this step pressed */
@@ -156,6 +157,20 @@ export function leaveFrame(floating) {
       out.push(`words outlive their glass: "${n.nodeValue.trim().replace(/\s+/g, ' ').slice(0, 24)}" in ${tag} still shows (${o.toFixed(2)}) while its glass ${how || `is at ${glass.toFixed(2)}`}; the words go first, then the glass (leave order)`);
       break;
     }
+  }
+  return out;
+}
+
+/* in the page, at rest (issue 200): an extended FAB is a normal extended FAB, icon, gap and its words on one line. Safari laid
+   "New Note" out in a column measured before Inter loaded and wrapped it, centred, with a gap after the icon. Fails a label
+   on more than one line that fab.js did not mark data-s4-wrap (a label too long for the room it has). */
+export function fabRest() {
+  const out = [];
+  for (const l of document.querySelectorAll('.s4-fab:not([data-collapsed]) > .s4-fab-label:not([data-s4-wrap])')) {
+    if (!l.getClientRects().length || l.closest('.s4-nav-rail') || l.getAnimations().length) continue;
+    const r = document.createRange(); r.selectNodeContents(l);
+    const lines = new Set([...r.getClientRects()].filter((x) => x.width > 0.5).map((x) => Math.round(x.top + x.height / 2))).size;
+    if (lines > 1) out.push(`the extended FAB "${l.textContent.trim().replace(/\s+/g, ' ').slice(0, 24)}" lays its label on ${lines} lines at rest though it fits on one; an extended FAB is its icon, the gap and its words on one line (fab rest)`);
   }
   return out;
 }
