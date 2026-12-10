@@ -19,6 +19,7 @@ A short list of choices opened from a button. **Drops** 8px out of the side of i
 | `.s4-menu[data-align="end"]` | Align the menu's end edge with the opener (for overflow menus at the right) |
 | `.s4-menu[data-color="vibrant"]` | Tertiary-container menu |
 | `.s4-menu-item` + `.s4-menu-item-text`, `.s4-menu-item-supporting`, `.s4-menu-item-trailing` | Item, with optional second line and a shortcut or value at the end |
+| `data-glass="dense"` on the menu | dense glass (90%, 96% on a phone), opt-in only: for a menu or popup whose items are sentences, over busy text. Two-line items alone do not make a menu dense; every other menu keeps the 75% float tint (GitHub #10) |
 | `role="menuitemradio|menuitemcheckbox"` + `aria-checked` | Choice items; checked items use secondary-container |
 | `.s4-menu-label`, `.s4-menu-divider` | Group label, separator |
 | `data-submenu="menu-id"` on an item | Opens that menu beside it (click, Enter, Space, the arrow toward it, or resting the pointer on it); the arrow back or Escape closes only the submenu, choosing in it closes them all. Add a trailing `<span class="s4-icon s4-menu-item-sub" data-icon="chevron-right"></span>` |

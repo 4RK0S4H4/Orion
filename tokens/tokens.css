@@ -36,6 +36,8 @@
     --s4-glass-tint-opacity-fab-color: 0.9;
     --s4-glass-tint-opacity-modal: 0.9;
     --s4-glass-tint-opacity-modal-phone: 0.96;
+    --s4-glass-tint-opacity-dense: 0.9;
+    --s4-glass-tint-opacity-dense-phone: 0.96;
     --s4-glass-tint-float: var(--md-sys-color-surface-container);
     --s4-glass-tint-fill: var(--md-sys-color-surface-container-highest);
     --s4-glass-blur-float: 8px;
@@ -886,6 +888,8 @@
       --s4-glass-tint-opacity-fab-color: 1;
       --s4-glass-tint-opacity-modal: 1;
       --s4-glass-tint-opacity-modal-phone: 1;
+      --s4-glass-tint-opacity-dense: 1;
+      --s4-glass-tint-opacity-dense-phone: 1;
       --s4-glass-blur-float: 0px;
       --s4-glass-item-outline: rgb(255 255 255 / 0);
       --s4-glass-edge-line: rgb(255 255 255 / 0);
@@ -965,6 +969,8 @@
     --s4-glass-tint-opacity-fab-color: 1;
     --s4-glass-tint-opacity-modal: 1;
     --s4-glass-tint-opacity-modal-phone: 1;
+    --s4-glass-tint-opacity-dense: 1;
+    --s4-glass-tint-opacity-dense-phone: 1;
     --s4-glass-blur-float: 0px;
     --s4-glass-item-outline: rgb(255 255 255 / 0);
     --s4-glass-edge-line: rgb(255 255 255 / 0);
@@ -1060,6 +1066,8 @@
       --s4-glass-tint-opacity-fab-color: 1;
       --s4-glass-tint-opacity-modal: 1;
       --s4-glass-tint-opacity-modal-phone: 1;
+      --s4-glass-tint-opacity-dense: 1;
+      --s4-glass-tint-opacity-dense-phone: 1;
       --s4-glass-blur-float: 0px;
       --s4-glass-backdrop-contrast-float: 1;
       --s4-glass-backdrop-brightness-float: 1;
@@ -1161,6 +1169,8 @@
       --s4-glass-tint-opacity-fab-color: 1;
       --s4-glass-tint-opacity-modal: 1;
       --s4-glass-tint-opacity-modal-phone: 1;
+      --s4-glass-tint-opacity-dense: 1;
+      --s4-glass-tint-opacity-dense-phone: 1;
       --s4-glass-blur-float: 0px;
       --s4-glass-backdrop-contrast-float: 1;
       --s4-glass-backdrop-brightness-float: 1;
@@ -1262,6 +1272,8 @@
       --s4-glass-tint-opacity-fab-color: 1;
       --s4-glass-tint-opacity-modal: 1;
       --s4-glass-tint-opacity-modal-phone: 1;
+      --s4-glass-tint-opacity-dense: 1;
+      --s4-glass-tint-opacity-dense-phone: 1;
       --s4-glass-blur-float: 0px;
       --s4-glass-backdrop-contrast-float: 1;
       --s4-glass-backdrop-brightness-float: 1;
@@ -1363,6 +1375,8 @@
       --s4-glass-tint-opacity-fab-color: 1;
       --s4-glass-tint-opacity-modal: 1;
       --s4-glass-tint-opacity-modal-phone: 1;
+      --s4-glass-tint-opacity-dense: 1;
+      --s4-glass-tint-opacity-dense-phone: 1;
       --s4-glass-blur-float: 0px;
       --s4-glass-backdrop-contrast-float: 1;
       --s4-glass-backdrop-brightness-float: 1;
@@ -1516,6 +1530,8 @@
       --s4-glass-tint-opacity-fab-color: 1;
       --s4-glass-tint-opacity-modal: 1;
       --s4-glass-tint-opacity-modal-phone: 1;
+      --s4-glass-tint-opacity-dense: 1;
+      --s4-glass-tint-opacity-dense-phone: 1;
       --s4-glass-blur-float: 0px;
       --s4-glass-item-outline: rgb(255 255 255 / 0);
       --s4-glass-edge-line: rgb(255 255 255 / 0);
@@ -1534,6 +1550,8 @@
     --s4-glass-tint-opacity-fab-color: 1;
     --s4-glass-tint-opacity-modal: 1;
     --s4-glass-tint-opacity-modal-phone: 1;
+    --s4-glass-tint-opacity-dense: 1;
+    --s4-glass-tint-opacity-dense-phone: 1;
     --s4-glass-blur-float: 0px;
     --s4-glass-item-outline: rgb(255 255 255 / 0);
     --s4-glass-edge-line: rgb(255 255 255 / 0);
@@ -1552,6 +1570,8 @@
       --s4-glass-tint-opacity-fab-color: 1;
       --s4-glass-tint-opacity-modal: 1;
       --s4-glass-tint-opacity-modal-phone: 1;
+      --s4-glass-tint-opacity-dense: 1;
+      --s4-glass-tint-opacity-dense-phone: 1;
       --s4-glass-blur-float: 0px;
       --s4-glass-item-outline: rgb(255 255 255 / 0);
       --s4-glass-edge-line: rgb(255 255 255 / 0);

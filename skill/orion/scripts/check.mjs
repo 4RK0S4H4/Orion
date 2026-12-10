@@ -21,10 +21,10 @@ import { readFileSync, mkdirSync, existsSync } from 'node:fs';
 import { resolve, dirname, basename, join, parse, sep } from 'node:path';
 import { createServer } from 'node:http';
 import { fileURLToPath } from 'node:url';
-import { createRequire } from 'node:module';
 import { knownClasses, silentAudit, windowAudit, edgeAudit, ringAudit } from './silent.mjs';
 import { midMotion, launchOptions } from './midmotion.mjs';
 import { cursorAudit } from './cursor.mjs';
+import { loadPlaywright, launchChromium } from './browser.mjs';
 
 const argv = process.argv.slice(2);
 const outIdx = argv.indexOf('--out');
@@ -32,12 +32,31 @@ const OUT = resolve(outIdx >= 0 ? argv.splice(outIdx, 2)[1] : 's4-check');
 const pages = argv.filter((a) => !a.startsWith('--'));
 if (!pages.length) { console.error('Usage: node check.mjs page.html [--out dir]'); process.exit(2); }
 
-let chromium;
-try { ({ chromium } = await import('playwright')); }
-catch { try { ({ chromium } = createRequire(resolve('x.js'))('playwright')); } catch { try { ({ chromium } = createRequire(import.meta.url)('playwright')); } catch {} } }
-if (!chromium) { console.error('Playwright is not installed: npm i -D playwright && npx playwright install chromium'); process.exit(2); }
+/* playwright or playwright-core, and Playwright's own Chromium or any other installed one (GitHub #4; browser.mjs) */
+const pw = await loadPlaywright();
+if (!pw) { console.error('Playwright is not installed: npm i -D playwright && npx playwright install chromium (playwright-core with any installed Chromium works too: --chromium=<path>)'); process.exit(2); }
+const { chromium } = pw;
 
-const SYSTEM_CSS = /(^|\/)orion(\.(site|core|data|commands|desktop|direct|inputs|sitekit))?(\.min)?\.css$/;
+const SYSTEM_CSS = /(^|\/)orion(\.(site|core|tokens|data|commands|desktop|direct|inputs|sitekit))?(\.min)?\.css$/;
+
+/* Orion's own rules in a stylesheet the app built (GitHub #4): a single-file build inlines orion.core.min.css and the brand
+   file into the app's own <style>, and its minifier may drop the banner. Everything Orion writes is in an @layer s4.*
+   block (plus the Inter @font-face), so those blocks are taken out and only the rest, the app's own CSS, is linted. */
+function appCss(css) {
+  css = css.replace(/\/\*[\s\S]*?\*\//g, '');
+  let out = '', i = 0;
+  const open = /@layer\s+s4(?:\.[\w-]+)*\s*\{/y, list = /@layer\s+s4(?:\.[\w-]+)*(?:\s*,\s*s4(?:\.[\w-]+)*)*\s*;/y;
+  while (i < css.length) {
+    if (css[i] === '@') {
+      open.lastIndex = i;
+      if (open.exec(css)) { let depth = 1, j = open.lastIndex, q = ''; for (; j < css.length && depth; j++) { const c = css[j]; if (q) { if (c === q && css[j - 1] !== '\\') q = ''; } else if (c === '"' || c === "'") q = c; else if (c === '{') depth++; else if (c === '}') depth--; } i = j; continue; }
+      list.lastIndex = i;
+      if (list.exec(css)) { i = list.lastIndex; continue; }
+    }
+    out += css[i++];
+  }
+  return out.replace(/@font-face\s*\{[^}]*font-family:\s*["']?Inter["']?;[^}]*inter-(?:variable|site)\.woff2[^}]*\}/g, '');
+}
 const SAFE_SELECTOR = /^(html|body|:root|\*|::?[a-z-]+|from|to|\d+(\.\d+)?%)$/;
 
 /* ---------------- static lint of the app's own CSS ---------------- */
@@ -56,7 +75,9 @@ function lintCss(css, where) {
       if (prop.startsWith('--') && /^--_/.test(prop)) continue;
       const val = raw.replace(/var\([^()]*(\([^()]*\))*[^()]*\)/g, 'VAR');
       if (/!important/.test(raw)) out.push(`${at} → ${prop}: !important (override with tokens or attributes instead)`);
-      if (/#[0-9a-f]{3,8}\b|\b(rgba?|hsla?|hwb|oklch|oklab|lab|lch)\(/i.test(val) && !/^(content|src|grid-template-areas)$/.test(prop))
+      /* a fully transparent hex (#0000, #00000000, any #rgb0 or #rrggbb00) is a minifier's spelling of transparent (GitHub #4) */
+      const opaque = val.replace(/#(?:[0-9a-f]{3}0|[0-9a-f]{6}00)\b/gi, 'transparent');
+      if (/#[0-9a-f]{3,8}\b|\b(rgba?|hsla?|hwb|oklch|oklab|lab|lch)\(/i.test(opaque) && !/^(content|src|grid-template-areas)$/.test(prop))
         out.push(`${at} → ${prop}: ${raw} (use a --md-sys-color-* role)`);
       if (/\b(white|black)\b/i.test(val) && /color|background|border|fill|stroke|shadow|outline/.test(prop))
         out.push(`${at} → ${prop}: ${raw} (use a --md-sys-color-* role)`);
@@ -209,9 +230,12 @@ function audit() {
   const onScreen = (e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth; };
   const loudFills = [...document.querySelectorAll('.s4-button, .s4-fab, .s4-chip[aria-pressed="true"]')].filter((b) => {
     if (hidden(b) || !b.getClientRects().length || !onScreen(b) || b.closest('dialog, [popover], .s4-menu, .s4-button-group, .s4-sheet, .s4-site-header')) return false;
-    const probe = document.createElement('i'); probe.style.cssText = 'position:absolute;background:var(--md-sys-color-primary)'; b.parentElement.appendChild(probe);
-    const primary = getComputedStyle(probe).backgroundColor; probe.remove();
-    return getComputedStyle(b).backgroundColor === primary;
+    /* a pressed chip counts in any accent fill: since GitHub #9 a selected filter chip is secondary-container, quieter
+       than the main action but still a pressed chip at rest (decision 0070) */
+    const roles = b.matches('.s4-chip') ? ['primary', 'primary-container', 'secondary-container'] : ['primary'];
+    const probe = document.createElement('i'); b.parentElement.appendChild(probe);
+    const fills = roles.map((r) => { probe.style.cssText = `position:absolute;background:var(--md-sys-color-${r})`; return getComputedStyle(probe).backgroundColor; }); probe.remove();
+    return fills.includes(getComputedStyle(b).backgroundColor);
   });
   /* quieter accents (decision 0085): the actions beside the filled main action, in its own row or bar, take
      data-color="neutral" (or error); an accent tonal, elevated or text button there is a second accent job */
@@ -290,7 +314,7 @@ async function serve(dir) {
   await new Promise((ok) => srv.listen(0, '127.0.0.1', ok));
   const base = `http://127.0.0.1:${srv.address().port}`; servers.set(dir, { srv, base }); return servers.get(dir);
 }
-const browser = await chromium.launch(launchOptions('chromium'));   /* LCD text off: text is drawn alike at rest and mid-motion (issue 143) */
+const browser = await launchChromium(chromium, launchOptions('chromium'));   /* LCD text off: text is drawn alike at rest and mid-motion (issue 143) */
 let errorCount = 0, warnCount = 0;
 for (const page of pages) {
   /* serve from the filesystem root so ../ links resolve as they do on disk (localhost only, for this run) */
@@ -304,20 +328,17 @@ for (const page of pages) {
     const html = readFileSync(resolve(page), 'utf8');
     let n = 0;
     for (const m of html.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/gi)) {
-      n++; if (/^\s*\/\* Orion [\d.]+ stylesheet|^\s*\/\* Orion brand: /.test(m[1])) continue;     /* orion.css or a brand file inlined by inline.mjs */
-      lintCss(m[1], `<style> #${n}`).forEach((e) => errors.add(e));
+      n++; lintCss(appCss(m[1]), `<style> #${n}`).forEach((e) => errors.add(e));     /* Orion's own layers (orion.css, a brand file, a bundle inlined by a build) are taken out */
     }
     for (const m of html.matchAll(/<link[^>]+rel=["']?stylesheet[^>]*>/gi)) {
       const href = (/href=["']?([^"'\s>]+)/.exec(m[0]) || [])[1];
       if (!href || /^(https?:)?\/\//.test(href) || SYSTEM_CSS.test(href.split('?')[0])) continue;
       const f = resolve(dirname(resolve(page)), href.split('?')[0]);
       if (!existsSync(f)) continue;
-      const text = readFileSync(f, 'utf8');
-      if (/^\s*\/\* Orion brand: /.test(text)) continue;   /* a brand file from brand.mjs (decision 0063) is Orion's own generated scheme, not app CSS */
-      lintCss(text, href).forEach((e) => errors.add(e));
+      lintCss(appCss(readFileSync(f, 'utf8')), href).forEach((e) => errors.add(e));   /* a brand file from brand.mjs (decision 0063) or a bundle the app's build made: only the app's own rules */
     }
     /* the lean app bundle (decision 0069): a page that links orion.core.min.* links exactly the packs it uses */
-    if (/orion\.core\.min\.(css|js)/.test(html)) {
+    if (/<(?:link|script)\b[^>]*orion\.core\.min\.(css|js)/.test(html.replace(/<!--[\s\S]*?-->/g, ''))) {   /* a page that links the lean bundle (a build that inlines it links nothing) */
       try {
         const { needsOf, linkedPacks, iconsOf } = await import('./packs.mjs');
         const ic = iconsOf(html); if (ic.problem) errors.add(`lean bundle: the page ${ic.problem} (issue 109)`);
@@ -336,10 +357,16 @@ for (const page of pages) {
       const f = resolve(dirname(resolve(page)), href); if (existsSync(f)) scripts.push([href, readFileSync(f, 'utf8')]);
     }
     for (const [where, rawCode] of scripts) {
-      /* S4.util.copy's own call carries a marker and is exempt, once per file (decision 0076; scripts/check-clipboard.mjs) */
-      let seen = 0; const code = rawCode.split('\n').filter((l) => !(l.includes('/* s4-clipboard-helper */') && !seen++)).join('\n');
-      if (/\bwriteText\s*\(|\[\s*['"]writeText['"]\s*\]/.test(code.replace(/\/\*[\s\S]*?\*\/|(^|\n)\s*\/\/[^\n]*/g, '')))
-      errors.add(`${where}: calls clipboard.writeText directly; use S4.util.copy(text, { done: 'Copied', fail: '…' }) (it never rejects, and says when the browser refuses; decision 0073)`);
+      /* only a call on the clipboard counts (navigator.clipboard.writeText, clipboard?.writeText, clipboard['writeText']): a
+         library's own .writeText( is something else (GitHub #13). The helper's own call carries a marker and is exempt,
+         once per script: /*! s4-clipboard-helper *\/ survives a minifier, /* s4-clipboard-helper *\/ still counts, and the
+         call exempt is the one nearest the first marker, so a minified one-line bundle works (decision 0076;
+         scripts/check-clipboard.mjs reads it the same way) */
+      const blank = rawCode.replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, ' ')).replace(/(^|\n)([ \t]*\/\/[^\n]*)/g, (m, a, b) => a + ' '.repeat(b.length));
+      const calls = [...blank.matchAll(/\bclipboard\s*(?:\?\.|\.)\s*writeText\s*(?:\?\.\s*)?\(|\bclipboard\s*(?:\?\.)?\[\s*['"]writeText['"]\s*\]\s*(?:\?\.\s*)?\(/g)].map((m) => m.index);
+      const mark = rawCode.search(/\/\*!?\s*s4-clipboard-helper\s*\*\//);
+      if (calls.length > (mark >= 0 ? 1 : 0))
+        errors.add(`${where}: calls clipboard.writeText directly; use S4.util.copy(text, { done: 'Copied', fail: '…' }) (it never rejects, and says when the browser refuses; decision 0073)`);
     }
     for (const m of html.matchAll(/\sstyle="([^"]*)"/gi)) lintCss(`.x{${m[1]}}`, `style=""`).forEach((e) => errors.add(e.replace(/: \.x → /, " → ")));
   }
@@ -374,6 +401,7 @@ for (const page of pages) {
       (r.overfull || []).forEach((x) => errors.add(`${at} control content outside its box: ${x}: size the control to what it holds (min-inline-size, padding or a shorter label); a ring or outline at the edge would clip it (decision 0073)`));
       (r.reach || []).forEach((x) => errors.add(`${at} ${x} (decision 0076: nothing is gesture-only, a handle is hit where it is drawn)`));
       (r.select || []).forEach((x) => errors.add(`${at} ${x} (decision 0078)`));
+      (r.shape || []).forEach((x) => errors.add(`${at} ${x} (GitHub #8; checkbox.css follows the corner dial and stops short of a circle)`));
       (r.sharp || []).forEach((x) => errors.add(`${at} ${x}: no sharp corner where a hover or press layer shows (decision 0025); a joined fill keeps the option's own round corner on its layer (button-group.css)`));
       (r.nav || []).forEach((x) => errors.add(`${at} ${x}: the highlight is a rounded rectangle that holds the icon and the label (nav-bar.css; never give .s4-nav-pill its own corner)`));
       (r.loud || []).forEach((x) => errors.add(`${at} ${x}: a status is a tint (no data-tone, or success, warning, info, error; the accent tones draw as a wash); only the state that needs action now is warm`));

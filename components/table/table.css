@@ -45,8 +45,7 @@
     line-height: var(--md-sys-typescale-body-medium-line-height);
     letter-spacing: var(--md-sys-typescale-body-medium-tracking);
     font-weight: var(--md-sys-typescale-body-medium-weight);
-    font-variant-numeric: tabular-nums;
-    color: var(--md-sys-color-on-surface);
+    color: var(--md-sys-color-on-surface);   /* figures are tabular in .s4-num cells only (GitHub #11) */
   }
   .s4-table caption {
     padding: var(--s4-space-4) var(--s4-space-4) var(--s4-space-2);
@@ -67,7 +66,7 @@
     vertical-align: middle;
     overflow-wrap: break-word;   /* a word is never split to squeeze a column (issue 78): the column keeps its longest word and the table scrolls in its wrap */
   }
-  .s4-table :is(th, td):is(.s4-num, .num) { white-space: nowrap; }
+  .s4-table :is(th, td):is(.s4-num, .num) { white-space: nowrap; font-variant-numeric: tabular-nums; }
   .s4-table th {
     height: var(--s4-size-table-header);
     color: var(--md-sys-color-on-surface-variant);
@@ -436,7 +435,6 @@
     font: inherit;
     letter-spacing: inherit;
     text-align: inherit;
-    font-variant-numeric: tabular-nums;
     text-overflow: ellipsis;
     transition: background-color var(--s4-motion-state);
   }

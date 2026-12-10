@@ -3,7 +3,7 @@
    Bare in a table cell: <label class="s4-checkbox"><input type="checkbox" aria-label="Select Electric Co."><span class="s4-checkbox-box"></span></label>
    States: checked, indeterminate (input.indeterminate, or data-indeterminate on the label, set by checkbox.js),
    data-error on the label, disabled. The native input sits invisibly on top, so keyboard, forms and screen readers work.
-   Soft Square (decision 0009): 20dp box, 6dp corners, 1.5dp outline border; checked = primary fill with an on-primary mark
+   Soft Square (decision 0009, GitHub #8): 20dp box, a rounded square whose corner follows the corner dial (never a circle); checked = primary fill with an on-primary mark
    (ink in a monochrome app); the mark wipes in and fades out.
    No state-layer halo: on hover the box grows a touch, on press it dips (decision 0043). 48dp touch target. */
 @layer s4.components {
@@ -51,7 +51,10 @@
     height: var(--_box);
     margin: calc((var(--_layer) - var(--_box)) / 2);
     border: 0;
-    border-radius: var(--md-sys-shape-corner-full);   /* decision 0023: a filled circle, no outline */
+    /* a rounded square, never a circle (GitHub #8): only a radio is round. Its corner follows the controls' corner dial
+       (--s4-shape-control) but stops well short of a circle: 28% of the box on round (5.6 of 20), a third of the control's
+       corner on soft (4.7) and firm (3.3). Never sharp. Filled, no outline (decision 0023). */
+    border-radius: min(calc(var(--_box) * 0.28), calc(var(--s4-shape-control) / 3));
     background: var(--_fill);
     transition: background-color var(--s4-motion-state), border-color var(--s4-motion-state);
   }

@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>App on the Tokens File</title>
+<!-- Known-good page (GitHub #5, #6, #11, #12): a framework app's own markup on orion.tokens.min.css and orion.input.min.js,
+     no orion.js. tests/checker.mjs reads it: an inline icon stays inline, the app's own table keeps the browser's word
+     wrapping and proportional figures, .s4-num is tabular, and the input script sets data-s4-input and data-s4-focus. -->
+<link rel="stylesheet" href="../../components/orion.tokens.min.css">
+<script src="../../components/orion.input.min.js"></script>
+</head>
+<body>
+<main class="ap-main">
+  <h1 id="ap-h">Reconciliation</h1>
+  <p id="ap-p">Matched <svg id="ap-svg" class="ic" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="6"/></svg> today.</p>
+  <table id="ap-table"><tr><td id="ap-td">Pre-authorized ACH Debit</td><td id="ap-num" class="s4-num">$1,240.00</td></tr></table>
+  <label for="ap-field">Memo</label> <input id="ap-field" type="text">
+  <div class="s4-card"><h2 id="ap-in">Inside Orion</h2></div>
+</main>
+</body>
+</html>

@@ -12,8 +12,9 @@ import { fileURLToPath } from 'node:url';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SKIP_DIRS = new Set(['node_modules', 'out', 'dist', 'explore', 'docs', 'history', '.git', '.claude', 'fixtures']);
 const GENERATED = /(^|\/)orion([.-][a-z]+)*(\.min)?\.js$|(^|\/)icons[\w.-]*\.js$|skill\/orion\/(assets|templates)\//;
-/* a call, with whatever sits between the dots (optional chaining, brackets, a variable that holds the clipboard) */
-export const WRITE = /(\bwriteText\s*\(|\[\s*['"]writeText['"]\s*\])/;
+/* a call on the clipboard itself: navigator.clipboard.writeText(…), clipboard?.writeText, clipboard['writeText'] (GitHub #13:
+   any other object's .writeText, such as a spreadsheet library's XML writer, is not the clipboard) */
+export const WRITE = /\bclipboard\s*(?:\?\.|\.)\s*writeText\s*(?:\?\.\s*)?\(|\bclipboard\s*(?:\?\.)?\[\s*['"]writeText['"]\s*\]\s*(?:\?\.\s*)?\(/;
 
 function walk(dir, out = []) {
   for (const name of readdirSync(dir)) {
@@ -23,13 +24,20 @@ function walk(dir, out = []) {
   }
   return out;
 }
-/* The helper's own call carries this marker; it is exempt, once per file, so a second marked call still fails (the page checker reads it too). */
+/* The helper's own call carries this marker and is exempt, once per file, so a second marked call still fails (the page
+   checker reads it too). The legal-comment form, /*! s4-clipboard-helper *\/, survives a minifier (GitHub #13); the old
+   form still counts. The one call exempt is the call nearest the first marker, so it works on one minified line too. */
 export const MARKER = '/* s4-clipboard-helper */';
+export const MARKERS = /\/\*!?\s*s4-clipboard-helper\s*\*\//;
 export function scan(text, file) {
-  const hits = [];
-  let marked = 0;
-  text.split('\n').forEach((line, i) => { if (line.includes(MARKER) && !marked++) return; if (WRITE.test(line.replace(/\/\*.*?\*\//g, '').replace(/^\s*\/\/.*$/, ''))) hits.push(`${file}:${i + 1}: ${line.trim().slice(0, 100)}`); });
-  return hits;
+  /* comments blanked to spaces (lengths and line breaks kept), except whole-line // comments, so a URL in a string never hides code */
+  const blank = text.replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, ' ')).replace(/(^|\n)([ \t]*\/\/[^\n]*)/g, (m, a, b) => a + ' '.repeat(b.length));
+  const calls = [...blank.matchAll(new RegExp(WRITE.source, 'g'))].map((m) => m.index);
+  const mark = text.search(MARKERS);
+  let exempt = -1;
+  if (mark >= 0 && calls.length) exempt = calls.reduce((best, c) => (Math.abs(c - mark) < Math.abs(best - mark) ? c : best), calls[0]);
+  const lines = text.split('\n');
+  return calls.filter((c) => c !== exempt).map((c) => { const n = text.slice(0, c).split('\n').length; return `${file}:${n}: ${lines[n - 1].trim().slice(0, 100)}`; });
 }
 
 const given = process.argv.slice(2).filter((a) => !a.startsWith('--'));

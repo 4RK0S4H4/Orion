@@ -3657,9 +3657,14 @@ chips in a chip set.
 | `.s4-chip-set[data-select="single"][data-clearable]` | at most one pressed: pressing the pressed chip clears it and none pressed means everything, so a set that narrows a collection needs no "All" chip and shows no accent fill at rest (decision 0070) | — |
 | `.s4-chip-set[data-scroll]` | one horizontally scrolling row | wraps |
 
-32dp, corner `--s4-shape-chip`, label-large, 1dp outline-variant outline, 18dp icons. Selected filter chips are
-secondary-container / on-secondary-container with no outline, and a check slides in (fast-spatial width animation),
-replacing a leading icon if there is one. Assist icons are primary.
+32dp, corner `--s4-shape-chip`, label-large, filled (no outline), 18dp icons. A selected filter chip is
+`secondary-container` with `on-secondary-container` text (GitHub #9): the quiet accent, never the primary fill, so in a
+row or grid of many chips it is never louder than the one filled main action (decisions 0068, 0070, 0082). A chip never
+changes size: no check slides in (decision 0043). Assist icons are primary.
+
+**When a chip is selected at rest:** a set that narrows a collection shows none pressed at rest (`data-clearable`, no
+"All" chip, decision 0070); a chip the person pressed stays pressed, in the quiet accent. The page checker still warns on
+a pressed chip on the first screen at rest beside a filled main action (it counts any accent fill, not only primary).
 
 **Behaviour** (`chip.js`): filter chips toggle `aria-pressed` and fire `s4-change { pressed }` on the chip. Input chips:
 `.s4-chip-remove` gets a close icon; a click (or Delete / Backspace on it) fires a cancelable `s4-remove { chip }`
@@ -3735,7 +3740,7 @@ Picks any number of options, or confirms one thing before submitting. M3 checkbo
 | `input.indeterminate = true`, or `data-indeterminate` on the label | dash mark (checkbox.js sets the property; the first click clears it) |
 | `data-error` on the label, or `aria-invalid="true"` on the input | error color |
 
-A 20dp filled circle, no outline (decisions 0023, 0025): empty it is `--s4-color-control` (3:1 against its surface,
+A 20dp filled rounded square, no outline (decisions 0023, 0025; GitHub #8): only a radio is round, so a set of independent ticks never reads as a one-of choice. Its corner follows the corner dial (`--s4-shape-control`) and stops well short of a circle: 28% of the box on round, a third of the control's corner on soft and firm, never sharp (the page checker and the dial pass fail a round or sharp box). Empty it is `--s4-color-control` (3:1 against its surface,
 decision 0044), checked or indeterminate it is the primary fill with a thin on-primary mark that settles in on the ink
 spring. No state-layer halo: on hover the box grows a touch, on press it dips (decision 0043); 48dp touch target. In a
 table's check column an empty box at rest is a quiet dot until the row is hovered or focused (decision 0063).
@@ -4368,6 +4373,7 @@ A short list of choices opened from a button. **Drops** 8px out of the side of i
 | `.s4-menu[data-align="end"]` | Align the menu's end edge with the opener (for overflow menus at the right) |
 | `.s4-menu[data-color="vibrant"]` | Tertiary-container menu |
 | `.s4-menu-item` + `.s4-menu-item-text`, `.s4-menu-item-supporting`, `.s4-menu-item-trailing` | Item, with optional second line and a shortcut or value at the end |
+| `data-glass="dense"` on the menu | dense glass (90%, 96% on a phone), opt-in only: for a menu or popup whose items are sentences, over busy text. Two-line items alone do not make a menu dense; every other menu keeps the 75% float tint (GitHub #10) |
 | `role="menuitemradio|menuitemcheckbox"` + `aria-checked` | Choice items; checked items use secondary-container |
 | `.s4-menu-label`, `.s4-menu-divider` | Group label, separator |
 | `data-submenu="menu-id"` on an item | Opens that menu beside it (click, Enter, Space, the arrow toward it, or resting the pointer on it); the arrow back or Escape closes only the submenu, choosing in it closes them all. Add a trailing `<span class="s4-icon s4-menu-item-sub" data-icon="chevron-right"></span>` |

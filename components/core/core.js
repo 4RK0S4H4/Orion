@@ -33,9 +33,15 @@
      data-s4-focus on <html> is "pointer" when the last focus came from a tap or a click and "key" otherwise. A text input
      matches :focus-visible on a click as well, so things you type into read this: a tap shows their quiet state, the
      keyboard shows the full ring. Typing never changes it; only the next focus does. No script, no attribute: the ring. */
+  /* The same listeners ship on their own as orion.input.min.js (components/core/input.js, GitHub #12) for apps that load no
+     orion.js; whichever runs first installs them (window.__s4input), so a page that loads both never doubles them. */
+  var inputOwned = !window.__s4input;
+  window.__s4input = 1;
   var lastPointer = -1e9;
-  document.addEventListener('pointerdown', function () { lastPointer = Date.now(); }, true);
-  document.addEventListener('focusin', function () { root.setAttribute('data-s4-focus', Date.now() - lastPointer < 800 ? 'pointer' : 'key'); }, true);
+  if (inputOwned) {
+    document.addEventListener('pointerdown', function () { lastPointer = Date.now(); }, true);
+    document.addEventListener('focusin', function () { root.setAttribute('data-s4-focus', Date.now() - lastPointer < 800 ? 'pointer' : 'key'); }, true);
+  }
 
   /* ---------- how the person is getting around (round 0061) ----------
      data-s4-input on <html> is "key" from the first key press that navigates (Tab, arrows, Escape, Enter…) until the next
@@ -45,8 +51,10 @@
      link or button there), so without this every view switch, Back or closed panel outlined the whole screen on an iPhone. */
   var NAV_KEY = /^(Tab|Escape|Enter| |Arrow\w+|Home|End|PageUp|PageDown|F6)$/;
   function input(kind) { if (root.getAttribute('data-s4-input') !== kind) root.setAttribute('data-s4-input', kind); }
-  document.addEventListener('keydown', function (e) { if (NAV_KEY.test(e.key) || ((e.metaKey || e.ctrlKey) && e.key.length === 1)) input('key'); }, true);
-  document.addEventListener('pointerdown', function () { input('pointer'); }, true);
+  if (inputOwned) {
+    document.addEventListener('keydown', function (e) { if (NAV_KEY.test(e.key) || ((e.metaKey || e.ctrlKey) && e.key.length === 1)) input('key'); }, true);
+    document.addEventListener('pointerdown', function () { input('pointer'); }, true);
+  }
 
   var layoutFns = [], layoutQueued = false;
   function layoutChanged() {
@@ -99,7 +107,7 @@
       var cb = null;
       try { cb = navigator.clipboard; } catch (e) { /* a sandboxed frame throws on access */ }
       if (!cb || !cb.writeText) return Promise.resolve(say(false));
-      var p; try { p = cb.writeText(String(text)); /* s4-clipboard-helper */ } catch (e) { return Promise.resolve(say(false)); }
+      var p; try { p = navigator.clipboard.writeText(String(text)); /*! s4-clipboard-helper */ } catch (e) { return Promise.resolve(say(false)); }
       return Promise.resolve(p).then(function () { return say(true); }, function () { return say(false); });
     },
     /* Decision 0073 (issue 77): a script that measures the layout once (the sliding ink and highlights) calls this to measure again

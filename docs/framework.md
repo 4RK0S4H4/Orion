@@ -54,6 +54,20 @@ touch laptop keeps touch sizes in a wide layout, a narrow desktop window keeps p
 | Settings for any of the above | `settings.html` | — |
 | A desktop app | `desktop-app.html` | the views of whichever template fits its content |
 
+**An existing app with its own framework** (React, Vue, Svelte: the framework owns the DOM and no orion.js loads) moves
+to Orion in steps, and each step is first class:
+
+1. `orion.tokens.min.css` (tokens and their modes, the dials, the base layer; about 16 KB gzip, GitHub #6), the brand file
+   if it has one, and `orion.input.min.js` (a few hundred bytes: `data-s4-input` and `data-s4-focus` from the last key or
+   pointer, so fields ring after keyboard use only, GitHub #12). The app maps its own colors, type and corners to Orion's
+   roles and draws its own elements from Orion's rules (decision 0053). The base layer leaves the app's markup alone:
+   an inline `<svg>` stays inline, words wrap as the browser wraps them outside Orion's own components, and tabular
+   figures are only on `.s4-num`, number fields, `output` and `time` (GitHub #5, #11).
+2. `orion.core.min.css` (it includes everything in step 1, so drop `orion.tokens.min.css` then) and the packs it uses, as
+   it starts using Orion's components. Without orion.js a component's look is complete and its behaviour is the app's.
+3. Check it with the page checker on the built page, a single-file build included: Orion's own layers are recognised and
+   only the app's CSS is linted (GitHub #4); `--chromium=<path>` or `S4_CHROMIUM` points it at any installed Chromium.
+
 Screen by screen: plain views for siblings (bar/rail destinations), `.s4-split` for pick-one-then-act, the supporting
 layout for one main thing with context. Page width by content: `reading` for text, forms and settings; default for
 dashboards; `wide` for tables and editors.

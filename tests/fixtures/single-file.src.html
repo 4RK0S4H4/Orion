@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Single File Build</title>
+<!-- GitHub #4, #12, #13: what a framework app's single-file build (Vite and vite-plugin-singlefile) hands the page checker.
+     tests/checker.mjs fills the placeholders with orion.core.min.css and a brand file, their comments stripped as a
+     minifier does (no banner left), and orion.input.min.js, writes tests/out/checker/single-file.html and expects exactly
+     ONE error: the app's own hand-written transition. Orion's inlined layers, the minifier's #0000 for transparent, a
+     library's own .writeText( and a minified copy helper marked /*! s4-clipboard-helper */ must not be reported. -->
+<style>/*@ORION@*//*@BRAND@*/.recon{max-inline-size:60rem;margin-inline:auto;padding:16px;border:1px solid #0000}.recon-card{background:#00000000;border-radius:var(--md-sys-shape-corner-medium);padding:16px}.recon-total{transition:opacity .2s ease}</style>
+<script>/*@INPUT@*/</script>
+</head>
+<body>
+<main class="recon">
+  <h1>Reconciliation</h1>
+  <div class="recon-card">
+    <p>Pre-authorized ACH Debit, matched to the statement.</p>
+    <p class="recon-total">Total <span class="s4-num">$1,240.00</span></p>
+    <button class="s4-button" type="button" id="copy">Copy Total</button>
+  </div>
+</main>
+<script>!function(){var X={};X.writeText=function(n,t){return n+t};function W(e){this.x=[];this.writeText=function(t){this.x.push(t)}}var w=new W;w.writeText("<v>1240</v>");function c(t){return navigator.clipboard.writeText(t)/*! s4-clipboard-helper */.then(function(){return!0},function(){return!1})}document.getElementById("copy").addEventListener("click",function(){c("$1,240.00")})}();</script>
+</body>
+</html>

@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Known Bad: Round Checkbox</title>
+<!-- Known-bad fixture (GitHub #8). tests/checker.mjs expects the page checker to FAIL this page: the app draws its
+     checkboxes as circles, so beside a radio they read as a one-of choice. A checkbox is a rounded square; only a radio
+     is round. Never "fix" it: it exists to prove the rule fires. -->
+<link rel="stylesheet" href="../../components/orion.css">
+<style>
+  .bc-settings .s4-checkbox-box { border-radius: var(--md-sys-shape-corner-full); }
+</style>
+</head>
+<body>
+<main class="s4-content bc-settings" style="padding: 16px">
+  <h1>Settings</h1>
+  <label class="s4-checkbox"><input type="checkbox" checked><span class="s4-checkbox-box"></span>Email Alerts</label>
+  <label class="s4-radio"><input type="radio" name="bc-sync" checked><span class="s4-radio-ring"></span>Daily</label>
+</main>
+<script src="../../components/assets/icons.js"></script>
+<script src="../../components/orion.js"></script>
+</body>
+</html>

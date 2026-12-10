@@ -86,6 +86,28 @@
             }
           },
           "$description": "Decision 0066: on a phone a modal dialog or panel is a card in the bottom of the screen, often over the very button that opened it; at 90% a saturated button (a red Delete) showed through as a smudge. 96% keeps it glass (blur, a hint of the page) without show-through."
+        },
+        "dense": {
+          "$value": 0.9,
+          "$extensions": {
+            "com.s4.modes": {
+              "high-contrast": 1,
+              "dark-high-contrast": 1,
+              "reduced-transparency": 1
+            }
+          },
+          "$description": "GitHub #10: dense glass, the modal tint (90%) on glass that is not modal. A menu whose items carry a supporting line gets it by itself, and an app's own glass with data-glass=\"dense\" (a menu or panel over a busy pane): at 75% the sentences behind read through its own lines."
+        },
+        "dense-phone": {
+          "$value": 0.96,
+          "$extensions": {
+            "com.s4.modes": {
+              "high-contrast": 1,
+              "dark-high-contrast": 1,
+              "reduced-transparency": 1
+            }
+          },
+          "$description": "GitHub #10: dense glass on a phone (under 600 wide), as a modal card there (96%)."
         }
       },
       "blur": {

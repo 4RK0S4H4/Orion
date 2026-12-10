@@ -5,6 +5,9 @@ export const SITE_BUDGET = { css: 44, js: 30, font: 70, icons: 12, total: 150 };
 /* core js 38 -> 40 and data 42 -> 44 for the shared selection model and the keyboard of static tables (decision 0078) */
 /* icons: the app icon pack, icons-app.js (issue 109; apps loaded icons.js, every set, 103 KB) */
 export const APP_BUDGET = { core: { css: 44, js: 40 }, packs: { data: 44, commands: 12, desktop: 13, direct: 10, inputs: 35, sitekit: 10 }, leanTemplate: 170, icons: 28 };
+/* GitHub #6, #12: the tokens-and-base stylesheet for apps that draw their own elements (sized to it plus 10%), and the
+   standalone input modality script (a few hundred bytes) */
+export const TOKENS_BUDGET = { css: 17, input: 0.5 };   /* css: 15.6 KB at 1.3.0, plus 10% */
 export const FULL_BUDGET = { css: 66, js: 124 };   /* js 120 -> 124: selecting several with the keyboard and the mouse (decision 0078) */
 /* what a page fetches over the network, by kind (tests/network.mjs): a site page is held to the site total; a lean app page to
    its bundle (leanTemplate) plus the full Inter and the icons; a page on the full bundle (the Showcase, prototypes) to that */

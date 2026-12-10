@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Library Write Text</title>
+<link rel="stylesheet" href="../../components/orion.css">
+</head>
+<body>
+<!-- GitHub #13: a known-GOOD page. A bundled spreadsheet library has its own writer whose method is named writeText; it
+     is not the clipboard, so neither the page checker nor npm run check:clipboard may report it. -->
+<main class="s4-content">
+  <h1>Export</h1>
+  <button class="s4-button" id="export" type="button">Export Sheet</button>
+</main>
+<script src="../../components/orion.js"></script>
+<script>
+function XmlStream() { this.parts = []; }
+XmlStream.prototype.writeText = function (text) { this.parts.push(text); };
+document.getElementById('export').addEventListener('click', function () {
+  var xml = new XmlStream(); xml.writeText('<sheet/>'); xml['writeText']('<row/>');
+});
+</script>
+</body>
+</html>
