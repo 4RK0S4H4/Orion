@@ -67,7 +67,8 @@ design calls were delegated by the owner; a framework app with no orion.js is fi
   now a light-mode temperature: under warm and cool every dark role is its pure gray (`surface` `#0e0e0e`), and
   `check:gray` fails a dark role with a hue; only the accent's tinted surfaces mode colors dark surfaces. The skill never
   picks warm or cool itself (owner: light and dark are neutral by default apart from the accent): `pure` unless the
-  person asks; the dial row, the pairings and the example no longer steer by kind of app. Before and after: `img/2026-12-09-cool-gray-dark.png`.
+  person asks; the dial row, the pairings and the example no longer steer by kind of app, and
+  every template (and the hub's template cards) is on pure gray. Before and after: `img/2026-12-09-cool-gray-dark.png`.
 
 ## Found by review 6 (2026-12-06, round 0068 workstream B, branch `round68/b`; workstream A has 145 to 159)
 

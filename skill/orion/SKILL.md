@@ -133,8 +133,8 @@ A value that is not in this table is a mistake, not a variation (decision 0067):
 
 Pick at most three dials beyond the accent; an app that turns every dial stops looking designed. Pair them with intent:
 editorial = serif display + soft + `headings: 'editorial'`; pro tool = firm + compact (+ mono display for numbers); friendly
-consumer = tinted + rounded display + round. Every pairing is on pure gray: `gray` is never part of a pairing, and a template's
-`gray` belongs to its sample brand, so drop it when you start an app from that template unless the person asked for it. A danger zone is the last pane of settings, neutral, with `<button class="s4-button" data-variant="tonal" data-color="error" data-dialog="confirm">`: never `data-color="error"` on the pane, never a filled red button. What an app can never change: filled (no outlines), no shadows, glass only
+consumer = tinted + rounded display + round. Every pairing is on pure gray: `gray` is never part of a pairing, and no template
+sets it, so an app keeps pure gray unless the person asks for a warmer or cooler one. A danger zone is the last pane of settings, neutral, with `<button class="s4-button" data-variant="tonal" data-color="error" data-dialog="confirm">`: never `data-color="error"` on the pane, never a filled red button. What an app can never change: filled (no outlines), no shadows, glass only
 on floating chrome, the motion patterns, the behaviours. Elements only this app has are drawn from Orion's rules in the
 app's own stylesheet (decision 0053). A custom corner is `--s4-shape-control` on `:root`, 10px or more.
 
