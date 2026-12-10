@@ -1,18 +1,20 @@
 <!-- GENERATED copy of docs/foundations/motion.md (scripts/build.mjs). Edit the original. -->
 # Motion
 
-**One page, ten named patterns** (decision [0046](../decisions/0046-one-motion-philosophy.md)). Every transition and
-animation in Orion is one of the patterns below. Nothing else may set a duration or an easing: `npm run check:motion`
+**One page, eight named patterns** (decisions [0046](../decisions/0046-one-motion-philosophy.md) and
+[0091](../decisions/0091-one-liquid-material.md)). Every transition and animation in Orion is one of the patterns below. Nothing else may set a duration or an easing: `npm run check:motion`
 rejects it. Live, with the scrubber: [motion page](https://4rk0s4h4.github.io/Orion/components/motion/motion.html).
 
 ## The philosophy
 
 1. **Motion says what happened, nothing more.** A thing moves because it changed state, arrived, left or went
    somewhere. No motion for decoration.
-2. **Subtle but liquid.** Quick enough to never be in the way, never instant. The small interesting moments (a fill
-   that flows, an icon that bends into the next one) belong to **ink**, the solid fills that show state.
-3. **Glass moves plainly.** Glass and other surfaces only move a few pixels and fade. They never stretch, scale,
-   change shape or slide in from a screen edge.
+2. **Subtle but liquid.** Quick enough to never be in the way, never instant. Glass and ink are one material (decision
+   0091): a fill that flows and a menu that pours out of its button move on the same springs, a leading edge running a
+   little past and settling.
+3. **Everything that appears comes out of its cause.** A menu, a picker, a tooltip, a question or a panel comes out of
+   the button that asked for it; a snackbar, the phone's bottom card or a question nothing on screen asked comes out
+   of the screen edge it lives at. Only the glass grows; text never stretches.
 4. **What you touched answers where you touched it.** A control changes in place; new content opens where you asked
    for it and pushes its neighbors away (reveal) before anything is allowed to float over the page.
 5. **One pattern per situation, the same everywhere.** If two things do the same job, they move the same way. A new
@@ -29,17 +31,15 @@ rejects it. Live, with the scrubber: [motion page](https://4rk0s4h4.github.io/Or
 | | **Morph** | A control changes its own shape or size: press to square, a segment widening, the FAB's label, the rail's edge | Corner, padding, width. 220ms, a small overshoot | `--s4-motion-morph`; `--s4-motion-morph-calm` when it must land exactly (the rail, rows after a sort: `S4.transition.move(el, dx, dy)`) |
 | | **Bend** | An icon turns into its next state: chevrons, sort arrows | The icon turns over. 200ms | `--s4-motion-bend` |
 | **Appear** | **Reveal** | Content opens in the page, where you asked for it: accordion, inline expand, a composer under a message, a row's details | The box grows on a calm 300ms spring and pushes what is below; what is inside fades in just behind, rising 4px | `S4.transition.reveal(el, { open })` (the script sizes the box); `--s4-motion-reveal-content` for the fade without script |
-| | **Follow** | Anchored glass: menus, selects, the date picker | The glass fades in where it sits (never out of the button); its items follow one after another, each rising 4px | `S4.transition.follow(menu, { open })` |
-| | **Pop** | Floating glass that takes over: dialogs, floating panels | Rises 16px and fades in; leaves with a quick 8px drop and fade. The page behind dims with `S4.transition.scrim(dialog, open)` | `S4.transition.pop(el, { open })` |
-| | **Rise** | A notice arrives: snackbars, a new message; tooltips are the small rise | Rises 14px (tooltips 4px) and fades in | `S4.transition.rise(el, { open })`, `S4.transition.tip(el, { open })` |
-| **Change view** | **Switch** | Sibling views: tabs, destinations, steps, a pane on a phone, the next month | The old view slides 30px away and fades, the new one comes in from the side you are heading | `S4.transition.sharedAxis(from, to, dir)`; one view on its own: `S4.transition.enter(view, dir)` |
+| | **Emerge** | Glass that appears out of its cause: menus, selects, the date picker, tooltips and rich tooltips, snackbars, questions (0090), floating panels (from a button or the FAB), the palette | The glass layer (its tint, blur and line) grows by transform from the edge that touches its cause: the far edge leads on the ink spring with ink's own small overshoot, the near edge holds. How far it grows scales with its size (14%, 4 to 44px), so every surface lands in the same 250ms. Its content never scales: it fades in once the glass is most of the way there, rising 4px, a menu's items one after another. Leaving: the content goes first, then the glass shrinks back toward its cause on the calm spring (200ms) and fades. A modal's page dims with `S4.transition.scrim(dialog, open)` | `S4.transition.emerge(el, { open, from })`: `from` is the element that caused it, or the edge it lives at (`'bottom'`, `'top'`, `'start'`, `'end'`). Tokens: `--s4-motion-emerge` (growing), `--s4-motion-emerge-calm` (leaving), `--s4-motion-emerge-content` (the content's fade) |
+| **Change view** | **Switch** | Sibling views: tabs, destinations, steps, a pane on a phone, the next month | The old view slides 30px away and fades, the new one comes in from the side you are heading, on the ink spring, so a tab's ink and the view it brings arrive together | `--s4-motion-switch` (the slide), `--s4-motion-switch-fade` (the fade in), `--s4-travel-switch`; `S4.transition.sharedAxis(from, to, dir)`; one view on its own: `S4.transition.enter(view, dir)` |
 | **Wait** | **Loop** | Loading: skeleton wave, progress | The only motion that repeats. One slow cycle; still under reduced motion | `animation: <name> var(--s4-…-cycle) var(--s4-motion-loop) infinite`; an app's own loop uses `--s4-loop-cycle` |
 
 A plain fade with no movement (`S4.transition.fade(el, open)`) is State applied to something that appears, such as
 a scrim.
 
-**Picking one:** did a control change (State, Ink, Morph, Bend)? Did something new show up (Reveal in the page, Follow
-if it hangs from a control, Pop if it must take over, Rise if it is a notice)? Did the view change (Switch)? Is the app
+**Picking one:** did a control change (State, Ink, Morph, Bend)? Did something new show up (Reveal in the page, Emerge
+if it floats over it, out of whatever caused it)? Did the view change (Switch)? Is the app
 waiting (Loop)? Where new content should go is the placement ladder (decision 0047): in place first.
 
 ## In CSS
@@ -51,16 +51,67 @@ transition: transform var(--s4-motion-ink), background-color var(--s4-motion-sta
 ```
 
 Each pattern only takes the properties it is for (State: colors, opacity, shadow; Ink: transform, position, size of a
-fill; Morph: corners, padding, width; Bend: transform). Never `transition: all`, never a raw duration,
+fill; Morph: corners, padding, width; Bend: transform; Emerge: transform and opacity, never a size). Never `transition: all`, never a raw duration,
 `cubic-bezier()` or a spring token in a component. Don't add a reduced-motion query: the tokens handle it.
+
+Every pattern has its tokens, so an app that draws its own surfaces without `orion.js` (React, a CSS-only page) can follow
+them (GitHub #3, #14):
+
+| Token | What it is |
+|---|---|
+| `--s4-motion-emerge`, `--s4-motion-emerge-calm` | Emerge's glass layer growing (ink spring) and going back (calm spring) |
+| `--s4-motion-emerge-content`, `--s4-motion-emerge-delay` | the content fading in behind the glass, after a short wait (80ms) |
+| `--s4-motion-switch`, `--s4-motion-switch-fade` | Switch: the views sliding (ink spring) and fading in |
+| `--s4-travel-emerge`, `--s4-travel-emerge-cross` | the scale the glass layer starts at along and across the axis it grows on (0.86 and 0.93 at standard energy) |
+| `--s4-travel-emerge-content` | how far the content rises as it fades in (4px) |
+| `--s4-travel-switch` | how far a view slides (30px) |
+| `--s4-motion-hover-delay` | how long a pointer rests before a tooltip shows (350ms); an app's own hover hint waits the same (GitHub #16) |
+
+The travel tokens follow `data-energy` (calm 0.6, lively 1.25 of the amount) and are "no movement" under reduced motion
+(the system setting or `data-motion="reduced"`), so only the fades remain; the spatial springs take 0ms there too.
+
+**Emerge without the script**, for a surface whose cause is on a known side (a menu under its button, a toast at the
+bottom). Its glass is a layer of its own behind the content, Orion's glass for that layer alone
+(`class="s4-glass" data-glass-scope="self"`, GitHub #15: tint, blur, edge line and every solid fallback, with nothing
+inside remapped), and only that layer grows, from the side that touches the cause; the content never scales:
+
+```html
+<div class="my-menu" data-open>
+  <span class="my-menu-glass s4-glass" data-glass-scope="self" aria-hidden="true"></span>
+  …the items…
+</div>
+```
+
+```css
+.my-menu { position: fixed; isolation: isolate; }
+.my-menu-glass { position: absolute; inset: 0; z-index: -1; border-radius: inherit; transform-origin: top; }
+.my-menu[data-open] > .my-menu-glass { animation: my-emerge var(--s4-motion-emerge) both; }
+.my-menu[data-open] > :not(.my-menu-glass) {
+  animation: my-emerge-content var(--s4-motion-emerge-content) var(--s4-motion-emerge-delay) both;
+}
+@keyframes my-emerge { from { transform: scale(var(--s4-travel-emerge-cross), var(--s4-travel-emerge)); opacity: 0; } }
+@keyframes my-emerge-content { from { transform: translateY(var(--s4-travel-emerge-content)); opacity: 0; } }
+```
+
+From the start or end edge, swap the two scales (`scale(var(--s4-travel-emerge), var(--s4-travel-emerge-cross))`) and
+set `transform-origin` to that side. Leaving runs the other way on `--s4-motion-emerge-calm`, the content first.
+`--s4-motion-emerge-delay` (80ms) is how long the content waits for the glass. A surface that does not need Emerge
+takes `class="s4-glass" data-glass-scope="self"` itself.
 
 ## In script
 
 Components never call `element.animate()` or pick a spring. They call the pattern: `S4.transition.reveal`,
-`S4.transition.follow`, `S4.transition.pop`, `S4.transition.scrim`, `S4.transition.rise`, `S4.transition.tip`,
-`S4.transition.sharedAxis`, `S4.transition.enter`, `S4.transition.move`, `S4.transition.fade`. Each returns a Promise
-(true when it finished, false when a newer transition replaced it); after hiding something that closed, call
-`S4.transition.restore(el)`. Old names (`drop`, `slide`, `containerTransform`, `unfold`) still work.
+`S4.transition.emerge`, `S4.transition.scrim`, `S4.transition.sharedAxis`, `S4.transition.enter`, `S4.transition.move`,
+`S4.transition.fade`. Each returns a Promise (true when it finished, false when a newer transition replaced it); after
+hiding something that closed, call `S4.transition.restore(el)`. The old names `follow`, `pop`, `rise` and `tip` are
+aliases for Emerge until 1.4.0 (`npm run check:motion` refuses them in Orion's own code); `drop`, `slide`,
+`containerTransform` and `unfold` are gone (migrations/1.3.0.json).
+
+**How Emerge grows glass without growing text.** While it runs, the surface hands its glass (the tint, blur and
+one-device-pixel line it computes for itself) to a layer behind its content (`::after`, `[data-s4-emerge]` in
+`motion.css`), and that layer grows by transform. When it lands the surface draws its own glass again, the same pixels,
+so every glass rule (decision 0088, solid glass, the contrast guarantee) holds at rest exactly as before. A surface that
+paints nothing (a chat message) only brings its content in.
 
 ## The springs underneath
 
@@ -72,17 +123,20 @@ its function in `motion.js`: every component follows.
 
 ## Never
 
-- Scale a surface or its content to make it appear, or grow it out of a button (it stretches text).
-- Slide anything in from a screen edge, or dock it (decision 0043).
-- Animate clip-path, blur or backdrop-filter; clone an element to animate it.
-- Use liquid motion (overshoot, leading and trailing edges) on glass: it is for ink only (decision 0042).
+- Scale a surface's content, or the whole surface with its content, to make it appear: only the glass layer grows
+  (Emerge); text never stretches.
+- Grow glass from anywhere but its cause: the edge that touches its button, or the screen edge it lives at.
+- Animate a surface's size (width, height, inset, padding) or clip-path, blur or backdrop-filter; clone an element to
+  animate it. Reveal sizes a box in the page, never glass.
+- Make a docked bar emerge: the tab bar, the top bar and the site header are always there.
+- Slide anything in from a screen edge as a sheet, or dock it (decision 0043).
 - Run two transitions on one element, or a transition longer than 300ms outside Loop.
 
 ## Energy
 `data-energy="calm|standard|lively"` on `<html>` or any container (or `S4.theme({ energy })`) changes the amounts of
-the patterns, never the patterns. **Calm**: Ink, Morph, Bend, Pop, Rise and Switch take critically damped springs that
-are a little quicker (`*-calm`, no overshoot) and surfaces travel 60% as far. **Lively**: Ink, Morph, Bend, Pop and Rise
-only take `*-lively` springs with a little more overshoot (7% at most) and Pop and Rise travel 25% further. State,
+the patterns, never the patterns, and the same for all of them alike. **Calm**: Ink, Emerge, Morph, Bend and Switch take
+critically damped springs that are a little quicker (`*-calm`, no overshoot) and surfaces grow or travel 60% as far.
+**Lively**: they take `*-lively` springs with a little more overshoot (7% at most) and grow or travel 25% further. State,
 Reveal, Loop and the `-calm` patterns never change. Reduced motion still wins: every energy spring is 0ms under it.
 CSS gets the energy through the pattern tokens (`motion.css`), script through `S4.transition.*` (`S4.transition.energy(el)`
 reports it); `npm run check:motion` checks the bounds.

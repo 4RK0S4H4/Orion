@@ -13,6 +13,10 @@
      bad-rail-motion.html  a rail whose labels follow its moving edge and wrap mid-motion (issue 70)
      bad-motion-late.html / -snap / -shape / -grip  a rail's tree dropped after the collapse, a name dropped before it moves,
                         rows cut square by the moving edge, a grip lit mid-motion (round 0067, issues 135, 136, 138)
+     bad-emerge-scale / -size / -side / -plain.html  a menu whose words scale, whose glass opens with its height, whose
+                        glass grows from the side away from its button, and that only fades (decision 0091)
+     bad-question.html  a question a button opened that sits at the bottom of a wide window, not by its button (decision 0090)
+     bad-question-centre.html  a question centred in the window (decision 0090)
      bad-cursor.html    an expand that puts the cursor in its reply field when it opens (decisions 0049, 0087, issue 137)
      bad-window-controls.html  small window controls with a gap to the window's top and end edges (decision 0072)
      bad-window-inset.html     Close's layer nearer the window's end edge than its top edge, Minimize inset differently (decision 0077)
@@ -80,6 +84,12 @@ const CASES = [
   ['bad-motion-snap.html', /mid-motion \(rail expanding or collapsing, 0%\): something changes at once, before the motion moves \(snap\) at [^\n]*bad-account/, 'an account name dropped the moment the rail starts to collapse (snap)'],
   ['bad-motion-shape.html', /mid-motion \(rail [a-z ]+, (25|50|75)%\): "[^"]*" \([^)]*s4-nav-pill\) loses its round end: cut by the edge of [^\n]*\(shape\)/, 'a rail highlight cut square by the moving edge (shape)'],
   ['bad-motion-grip.html', /mid-motion \(rail [a-z ]+, (25|50|75)%\): [^\n]*s4-nav-rail-grip \("Resize Main"\) ::before shows only while things move \(affordance\)/, 'a resize grip lit mid-motion (affordance)'],
+  ['bad-emerge-scale.html', /mid-motion \(menu opening, (25|50|75)%\): text scales: [^\n]*div#bm-sort[^\n]*\(text scales\)/, 'a menu whose words scale as it appears (decision 0091)'],
+  ['bad-emerge-size.html', /mid-motion \(menu opening, (25|50|75)%\): size animated: the glass [^\n]*div#bm-sort animates [^\n]*height/, 'a menu whose glass opens by its height (decision 0091)'],
+  ['bad-emerge-side.html', /mid-motion \(menu opening, (25|50|75)%\): wrong side: the glass of [^\n]*div#bm-sort grows from its bottom edge, away from what caused it \(top\)/, 'a menu whose glass grows from the side away from its button (decision 0091)'],
+  ['bad-emerge-plain.html', /mid-motion \(menu opening, (25|50|75)%\): not Emerge: the glass [^\n]*div#bm-sort moves or fades by itself/, 'a menu that only fades in, not with Emerge (decision 0091)'],
+  ['bad-question.html', /the question "Delete this note\?" that "Delete Note" opened sits \d+px from it[^\n]*decision 0090/, 'a question a button opened that does not hang from it (decision 0090)'],
+  ['bad-question-centre.html', /the question "Leave without saving\?" is centred in the window[^\n]*decision 0090/, 'a question centred in the window (decision 0090)'],
   ['bad-cursor.html', /the expand opened by "Reply" put the cursor in a field \([^\n]*textarea#bc-text\) \(decision 0049/, 'an expand that puts the cursor in its field (decision 0049)'],
   ['bad-window-controls.html', /window control "Close" is 32x28, \d+px below the top of a 40px title bar/, 'a window control smaller than a full cell'],
   ['bad-window-controls.html', /Close stops 12px short of the title bar's right edge/, 'Close short of the window edge'],
@@ -139,6 +149,8 @@ const clip = spawnSync(process.execPath, [join(root, 'scripts/check-clipboard.mj
 expect(clip.status === 1 && /bad-clipboard\.html:\d+: .*writeText/.test(clip.stderr), `check:clipboard fails a bare writeText (exit ${clip.status})`);
 const clipMark = spawnSync(process.execPath, [join(root, 'scripts/check-clipboard.mjs'), join(root, 'tests/fixtures/bad-clipboard-marker.html')], { encoding: 'utf8' });
 expect(clipMark.status === 1 && /bad-clipboard-marker\.html:19/.test(clipMark.stderr), `check:clipboard exempts only the first marked call, in one file (exit ${clipMark.status})`);
+const oldName = spawnSync(process.execPath, [join(root, 'scripts/check-motion.mjs'), join(root, 'tests/fixtures/bad-emerge-plain.html')], { encoding: 'utf8' });
+expect(oldName.status === 1 && /bad-emerge-plain\.html:\d+  a glass entrance that is not Emerge: S4\.transition\.pop is an old name/.test(oldName.stderr), `check:motion fails a glass entrance by an old name (exit ${oldName.status}, decision 0091)`);
 const clipGood = spawnSync(process.execPath, [join(root, 'scripts/check-clipboard.mjs'), join(root, 'tests/fixtures/ok-clipboard-library.html'), join(root, 'tests/fixtures/ok-clipboard-minified.html')], { encoding: 'utf8' });
 expect(clipGood.status === 0, `check:clipboard passes a library's own writeText and a minified marked helper (GitHub #13; exit ${clipGood.status})`);
 const clipOk = spawnSync(process.execPath, [join(root, 'scripts/check-clipboard.mjs')], { encoding: 'utf8' });
@@ -288,6 +300,33 @@ const audit = await page.evaluate(() => { const d = document.createElement('sect
 expect(audit.some((m) => /data-energy="frantic"/.test(m) && /calm, standard or lively/.test(m)), 'S4.theme.audit lists an unknown data-energy in the markup');
 await page.waitForTimeout(100);
 expect(warns.some((m) => /data-energy="frantic"/.test(m)), 'an unknown dial attribute set on an element warns');
+/* GitHub #3, #14, #7, #15: the tokens an app without orion.js draws from */
+console.log('tokens for apps without the script');
+const tok = await page.evaluate(() => {
+  const v = (n, e = document.documentElement) => getComputedStyle(e).getPropertyValue(n).trim();
+  const g = document.createElement('div'); g.className = 's4-glass'; g.setAttribute('data-glass-scope', 'self'); g.style.cssText = 'position:fixed;top:8px;left:8px;padding:8px';
+  const f = document.createElement('div'); g.appendChild(f); document.body.appendChild(g);
+  const a = document.createElement('div'); a.className = 's4-glass'; a.style.cssText = 'position:fixed;top:8px;left:200px'; const af = document.createElement('div'); a.appendChild(af); document.body.appendChild(a);
+  const cs = getComputedStyle(g), r = {
+    self: v('--md-sys-color-surface-container', f) === v('--md-sys-color-surface-container') && v('--md-sys-color-on-surface-variant', f) === v('--md-sys-color-on-surface-variant'),
+    remapped: v('--md-sys-color-surface-container', af) !== v('--md-sys-color-surface-container'),
+    glass: (cs.backdropFilter || cs.webkitBackdropFilter || 'none') !== 'none' && /inset/.test(cs.boxShadow),
+    tokens: ['--s4-motion-emerge', '--s4-motion-emerge-calm', '--s4-motion-emerge-content', '--s4-motion-emerge-delay', '--s4-motion-switch', '--s4-motion-switch-fade', '--s4-motion-hover-delay', '--s4-size-hairline'].filter((n) => !v(n)),
+    travel: [v('--s4-travel-emerge'), v('--s4-travel-switch')]
+  };
+  const t = document.createElement('div'); t.style.cssText = 'width:calc(100px * var(--s4-travel-emerge));height:var(--s4-travel-switch)'; document.body.appendChild(t);
+  r.standard = [t.getBoundingClientRect().width, t.getBoundingClientRect().height];
+  document.documentElement.setAttribute('data-motion', 'reduced');
+  r.reduced = [t.getBoundingClientRect().width, t.getBoundingClientRect().height];
+  document.documentElement.removeAttribute('data-motion');
+  g.remove(); a.remove(); t.remove();
+  return r;
+});
+expect(tok.self && tok.remapped, `.s4-glass[data-glass-scope="self"] leaves the roles inside alone; plain .s4-glass remaps them (${tok.self}, ${tok.remapped})`);
+expect(tok.glass, '.s4-glass[data-glass-scope="self"] is still glass: blur and its edge line');
+expect(!tok.tokens.length, `the Emerge, Switch, hover-delay and hairline tokens are defined (${tok.tokens.join(', ') || 'all'})`);
+expect(Math.abs(tok.standard[0] - 86) < 0.6 && Math.abs(tok.standard[1] - 30) < 0.6, `travel at standard energy: Emerge scale .86, Switch 30px (${tok.standard})`);
+expect(tok.reduced[0] === 100 && tok.reduced[1] === 0, `travel under data-motion="reduced": no movement (${tok.reduced})`);
 
 /* 3. a framework app on the tokens file (GitHub #5, #6, #11, #12) and dense glass (GitHub #10) */
 console.log('the base layer leaves an app\'s own markup alone; the input script; dense glass');

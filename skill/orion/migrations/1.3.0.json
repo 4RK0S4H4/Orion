@@ -3,17 +3,268 @@
  "from": "1.2.0",
  "date": null,
  "major": false,
- "summary": "Framework apps are first class (round 0069, the Bank Reconciliation app's issues, GitHub #4 to #6, #8 to #13 and #17): orion.tokens.min.css (tokens, modes, dials and base only) and orion.input.min.js (focus modality without orion.js) for apps that draw their own elements; a base layer that leaves an app's own markup alone (inline svg stays inline, word wrapping and tabular figures only where Orion draws); a checkbox that is a rounded square; a quiet selected filter chip; opt-in dense glass for menus that carry sentences; a gray dial that is a light-mode temperature, with dark mode neutral; and a page checker that lints only the app's CSS in a single-file build, finds any installed Chromium and reads the clipboard rule the way a minifier leaves it.",
- "renames": [],
- "removals": [],
- "judgment": [
-  { "id": "1.3.0-base-side-effects", "decision": "GitHub #5, #11", "title": "The base layer leaves the app's own markup alone", "what": "An inline <svg> is no longer made a block, overflow-wrap: anywhere applies only inside elements with an s4- class, and tabular figures are only on .s4-num, number fields, output and time (no longer on every table, input and select, nor on .s4-table or .s4-text-field as a whole). Remove app CSS that undid these (display: inline on svg, overflow-wrap: normal on cells, font-variant-numeric: normal on tables); give number cells .s4-num.", "find": { "text": ["font-variant-numeric", "overflow-wrap", "svg\\s*\\{[^}]*display"] } },
-  { "id": "1.3.0-checkbox-shape", "decision": "GitHub #8", "title": "A checkbox is a rounded square", "what": "Only a radio is round. The checkbox's corner follows the corners dial and stops short of a circle (28% of the box on round, a third of the control's corner on soft and firm). Remove app CSS that squared or rounded .s4-checkbox-box; the page checker fails a round or sharp checkbox.", "find": { "classes": ["s4-checkbox-box"] } },
-  { "id": "1.3.0-chip-selected", "decision": "GitHub #9", "title": "A selected filter chip is secondary-container", "what": "A pressed filter chip draws secondary-container with on-secondary-container, never the primary fill, so it is never louder than the one filled main action (0068, 0070, 0082). Remove app CSS that recolored pressed chips for the same reason.", "find": { "text": ["s4-chip\\[aria-pressed"] } },
-  { "id": "1.3.0-dense-glass", "decision": "GitHub #10", "title": "Dense glass for menus that carry sentences, opt-in", "what": "Mark a menu or popup whose items are sentences, over busy text, data-glass=\"dense\" for the dense tint (90%, 96% on a phone); nothing turns dense by itself. Replace app CSS that raised a menu's tint by hand with the attribute.", "find": { "text": ["--_glass-tint", "s4-menu-item-supporting"] } },
-  { "id": "1.3.0-gray-dark", "decision": "GitHub #17", "title": "Warm and cool grays are a light-mode temperature", "what": "Dark mode keeps the pure grays under warm and cool; only surfaces: 'tinted' colors dark surfaces. An app that dropped data-gray to keep dark mode neutral may set it again; cool is for a brand that is cool, pure suits most tools.", "find": { "attrs": ["data-gray"] } },
-  { "id": "1.3.0-framework-apps", "decision": "GitHub #6, #12", "title": "An app that draws its own elements loads the tokens file", "what": "An app on its own framework with no orion.js links orion.tokens.min.css (or core once it uses components) and orion.input.min.js, and removes its own copy of the key-or-pointer tracking. The page checker accepts a copy helper marked /*! s4-clipboard-helper */ (it survives minifiers) and ignores a library's own .writeText(.", "find": { "text": ["data-s4-input", "data-s4-focus", "s4-clipboard-helper"] } }
+ "summary": "One liquid material (decision 0091): glass comes out of its cause with one motion pattern, Emerge, which replaces Follow, Pop and Rise (eight patterns now; the old script names are aliases until 1.4.0), and questions hang from what asked them (decision 0090): S4.dialog anchors a question to the button that opened it from 600 wide, with no scrim, and every other question is the bottom card on every width, never centred. The glass edge and glow tokens retired in 1.2.0 and the motion names deprecated in 1.2.0 (drop, unfold, slide, containerTransform) are removed. Framework apps are first class (round 0069, the Bank Reconciliation app's issues, GitHub #4 to #6, #8 to #13 and #17): orion.tokens.min.css (tokens, modes, dials and base only) and orion.input.min.js (focus modality without orion.js) for apps that draw their own elements; a base layer that leaves an app's own markup alone (inline svg stays inline, word wrapping and tabular figures only where Orion draws); a checkbox that is a rounded square; a quiet selected filter chip; opt-in dense glass for menus that carry sentences; a gray dial that is a light-mode temperature, with dark mode neutral; and a page checker that lints only the app's CSS in a single-file build, finds any installed Chromium and reads the clipboard rule the way a minifier leaves it.",
+ "renames": [
+  {
+   "kind": "api",
+   "from": "S4.transition.follow",
+   "to": "S4.transition.emerge",
+   "alias": true,
+   "decision": "0091",
+   "note": "Every glass entrance is Emerge (decision 0091); the old name is an alias until 1.4.0. Menus and pickers: pass the button as from (S4.transition.emerge(menu, { from: button })); an old from of 'top' or 'bottom' still names the edge."
+  },
+  {
+   "kind": "api",
+   "from": "S4.transition.pop",
+   "to": "S4.transition.emerge",
+   "alias": true,
+   "decision": "0091",
+   "note": "Every glass entrance is Emerge (decision 0091); the old name is an alias until 1.4.0. Dialogs and panels: pass the opener as from; from as a number (px a finger pulled it down) is pulled now; axis 'x' is from: 'end'."
+  },
+  {
+   "kind": "api",
+   "from": "S4.transition.rise",
+   "to": "S4.transition.emerge",
+   "alias": true,
+   "decision": "0091",
+   "note": "Every glass entrance is Emerge (decision 0091); the old name is an alias until 1.4.0. Snackbars and notices: from: 'bottom'."
+  },
+  {
+   "kind": "api",
+   "from": "S4.transition.tip",
+   "to": "S4.transition.emerge",
+   "alias": true,
+   "decision": "0091",
+   "note": "Every glass entrance is Emerge (decision 0091); the old name is an alias until 1.4.0. Tooltips: pass the element the tooltip names as from."
+  }
  ],
- "fixed": [180, 181, 182, 183, 184, 185, 186, 187, 188, 189],
- "fixed_github": [4, 5, 6, 8, 9, 10, 11, 12, 13, 17]
+ "removals": [
+  {
+   "kind": "token",
+   "name": "--s4-glass-edge-width",
+   "decision": "0088",
+   "what": "Removed (retired in 1.2.0). Glass has no lit rim or glow: it ends in one device-pixel line, --s4-glass-edge-line, in the glass's own text color. Delete the declaration or the var() that reads it."
+  },
+  {
+   "kind": "token",
+   "name": "--s4-glass-edge-scale-standard",
+   "decision": "0088",
+   "what": "Removed (retired in 1.2.0). Glass has no lit rim or glow: it ends in one device-pixel line, --s4-glass-edge-line, in the glass's own text color. Delete the declaration or the var() that reads it."
+  },
+  {
+   "kind": "token",
+   "name": "--s4-glass-edge-scale-large",
+   "decision": "0088",
+   "what": "Removed (retired in 1.2.0). Glass has no lit rim or glow: it ends in one device-pixel line, --s4-glass-edge-line, in the glass's own text color. Delete the declaration or the var() that reads it."
+  },
+  {
+   "kind": "token",
+   "name": "--s4-glass-edge-top-alpha",
+   "decision": "0088",
+   "what": "Removed (retired in 1.2.0). Glass has no lit rim or glow: it ends in one device-pixel line, --s4-glass-edge-line, in the glass's own text color. Delete the declaration or the var() that reads it."
+  },
+  {
+   "kind": "token",
+   "name": "--s4-glass-edge-side-alpha",
+   "decision": "0088",
+   "what": "Removed (retired in 1.2.0). Glass has no lit rim or glow: it ends in one device-pixel line, --s4-glass-edge-line, in the glass's own text color. Delete the declaration or the var() that reads it."
+  },
+  {
+   "kind": "token",
+   "name": "--s4-glass-edge-bottom-alpha",
+   "decision": "0088",
+   "what": "Removed (retired in 1.2.0). Glass has no lit rim or glow: it ends in one device-pixel line, --s4-glass-edge-line, in the glass's own text color. Delete the declaration or the var() that reads it."
+  },
+  {
+   "kind": "token",
+   "name": "--s4-glass-edge-lift",
+   "decision": "0088",
+   "what": "Removed (retired in 1.2.0). Glass has no lit rim or glow: it ends in one device-pixel line, --s4-glass-edge-line, in the glass's own text color. Delete the declaration or the var() that reads it."
+  },
+  {
+   "kind": "token",
+   "name": "--s4-glass-glow-alpha",
+   "decision": "0088",
+   "what": "Removed (retired in 1.2.0). Glass has no lit rim or glow: it ends in one device-pixel line, --s4-glass-edge-line, in the glass's own text color. Delete the declaration or the var() that reads it."
+  },
+  {
+   "kind": "token",
+   "name": "--s4-glass-glow-shade-alpha",
+   "decision": "0088",
+   "what": "Removed (retired in 1.2.0). Glass has no lit rim or glow: it ends in one device-pixel line, --s4-glass-edge-line, in the glass's own text color. Delete the declaration or the var() that reads it."
+  },
+  {
+   "kind": "token",
+   "name": "--s4-glass-glow-flip",
+   "decision": "0088",
+   "what": "Removed (retired in 1.2.0). Glass has no lit rim or glow: it ends in one device-pixel line, --s4-glass-edge-line, in the glass's own text color. Delete the declaration or the var() that reads it."
+  },
+  {
+   "kind": "token",
+   "name": "--s4-glass-glow-size",
+   "decision": "0088",
+   "what": "Removed (retired in 1.2.0). Glass has no lit rim or glow: it ends in one device-pixel line, --s4-glass-edge-line, in the glass's own text color. Delete the declaration or the var() that reads it."
+  },
+  {
+   "kind": "token",
+   "name": "--s4-glass-glow-ratio",
+   "decision": "0088",
+   "what": "Removed (retired in 1.2.0). Glass has no lit rim or glow: it ends in one device-pixel line, --s4-glass-edge-line, in the glass's own text color. Delete the declaration or the var() that reads it."
+  },
+  {
+   "kind": "api",
+   "name": "S4.transition.drop",
+   "decision": "0091",
+   "what": "Removed (an alias since 1.2.0). Call S4.transition.emerge(el, { open, from }) with the element that opened it (from: the button) or the edge it lives at ('bottom', 'top', 'start', 'end')."
+  },
+  {
+   "kind": "api",
+   "name": "S4.transition.unfold",
+   "decision": "0091",
+   "what": "Removed (an alias since 1.2.0). Call S4.transition.emerge(el, { open, from }) with the element that opened it (from: the button) or the edge it lives at ('bottom', 'top', 'start', 'end')."
+  },
+  {
+   "kind": "api",
+   "name": "S4.transition.slide",
+   "decision": "0091",
+   "what": "Removed (an alias since 1.2.0). Call S4.transition.emerge(el, { open, from }) with the element that opened it (from: the button) or the edge it lives at ('bottom', 'top', 'start', 'end')."
+  },
+  {
+   "kind": "api",
+   "name": "S4.transition.containerTransform",
+   "decision": "0091",
+   "what": "Removed (an alias since 1.2.0). Call S4.transition.emerge(el, { open, from }) with the element that opened it (from: the button) or the edge it lives at ('bottom', 'top', 'start', 'end')."
+  }
+ ],
+ "judgment": [
+  {
+   "id": "1.3.0-emerge",
+   "decision": "0091",
+   "title": "Glass comes out of its cause (Emerge)",
+   "what": "Every menu, picker, tooltip, snackbar, question and panel an app opens itself should call S4.transition.emerge(el, { open, from }) with the button that opened it as from (or the edge it lives at). Remove app CSS or script that scales a surface with its text, animates a surface's width, height or clip-path, or fades glass in without Emerge: the page checker's mid-motion check fails all three, and a surface growing from the side away from its cause.",
+   "find": {
+    "text": [
+     "S4\\.transition\\.(follow|pop|rise|tip|drop|unfold|slide|containerTransform)\\(",
+     "@keyframes[^{]*\\{[^}]*scale\\("
+    ]
+   }
+  },
+  {
+   "id": "1.3.0-anchored-questions",
+   "decision": "0090",
+   "title": "Questions hang from what asked them",
+   "what": "A question (.s4-dialog) opened by a button is anchored to it from 600 wide with no scrim; S4.dialog does this by itself for data-dialog buttons, for S4.dialog.open(el, { anchor }) and for open() called during a click. A question opened with no button (unsaved work on leaving, a permission) is the bottom card on every width. Remove app CSS that centres a dialog (inset: 0; margin: auto) or positions one by hand, and open hand-made dialogs through S4.dialog; the page checker fails a centred question and an unanchored question a button opened.",
+   "find": {
+    "text": [
+     "showModal\\(",
+     "\\.s4-dialog[^{]*\\{[^}]*margin:\\s*auto"
+    ]
+   }
+  },
+  {
+   "id": "1.3.0-base-side-effects",
+   "decision": "GitHub #5, #11",
+   "title": "The base layer leaves the app's own markup alone",
+   "what": "An inline <svg> is no longer made a block, overflow-wrap: anywhere applies only inside elements with an s4- class, and tabular figures are only on .s4-num, number fields, output and time (no longer on every table, input and select, nor on .s4-table or .s4-text-field as a whole). Remove app CSS that undid these (display: inline on svg, overflow-wrap: normal on cells, font-variant-numeric: normal on tables); give number cells .s4-num.",
+   "find": {
+    "text": [
+     "font-variant-numeric",
+     "overflow-wrap",
+     "svg\\s*\\{[^}]*display"
+    ]
+   }
+  },
+  {
+   "id": "1.3.0-checkbox-shape",
+   "decision": "GitHub #8",
+   "title": "A checkbox is a rounded square",
+   "what": "Only a radio is round. The checkbox's corner follows the corners dial and stops short of a circle (28% of the box on round, a third of the control's corner on soft and firm). Remove app CSS that squared or rounded .s4-checkbox-box; the page checker fails a round or sharp checkbox.",
+   "find": {
+    "classes": [
+     "s4-checkbox-box"
+    ]
+   }
+  },
+  {
+   "id": "1.3.0-chip-selected",
+   "decision": "GitHub #9",
+   "title": "A selected filter chip is secondary-container",
+   "what": "A pressed filter chip draws secondary-container with on-secondary-container, never the primary fill, so it is never louder than the one filled main action (0068, 0070, 0082). Remove app CSS that recolored pressed chips for the same reason.",
+   "find": {
+    "text": [
+     "s4-chip\\[aria-pressed"
+    ]
+   }
+  },
+  {
+   "id": "1.3.0-dense-glass",
+   "decision": "GitHub #10",
+   "title": "Dense glass for menus that carry sentences, opt-in",
+   "what": "Mark a menu or popup whose items are sentences, over busy text, data-glass=\"dense\" for the dense tint (90%, 96% on a phone); nothing turns dense by itself. Replace app CSS that raised a menu's tint by hand with the attribute.",
+   "find": {
+    "text": [
+     "--_glass-tint",
+     "s4-menu-item-supporting"
+    ]
+   }
+  },
+  {
+   "id": "1.3.0-gray-dark",
+   "decision": "GitHub #17",
+   "title": "Warm and cool grays are a light-mode temperature",
+   "what": "Dark mode keeps the pure grays under warm and cool; only surfaces: 'tinted' colors dark surfaces. An app that dropped data-gray to keep dark mode neutral may set it again; cool is for a brand that is cool, pure suits most tools.",
+   "find": {
+    "attrs": [
+     "data-gray"
+    ]
+   }
+  },
+  {
+   "id": "1.3.0-framework-apps",
+   "decision": "GitHub #6, #12",
+   "title": "An app that draws its own elements loads the tokens file",
+   "what": "An app on its own framework with no orion.js links orion.tokens.min.css (or core once it uses components) and orion.input.min.js, and removes its own copy of the key-or-pointer tracking. The page checker accepts a copy helper marked /*! s4-clipboard-helper */ (it survives minifiers) and ignores a library's own .writeText(.",
+   "find": {
+    "text": [
+     "data-s4-input",
+     "data-s4-focus",
+     "s4-clipboard-helper"
+    ]
+   }
+  }
+ ],
+ "fixed": [
+  170,
+  171,
+  172,
+  173,
+  174,
+  180,
+  181,
+  182,
+  183,
+  184,
+  185,
+  186,
+  187,
+  188,
+  189
+ ],
+ "fixed_github": [
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  14,
+  15,
+  16,
+  17
+ ]
 }

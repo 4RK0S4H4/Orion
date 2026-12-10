@@ -36,7 +36,8 @@ The owner, 2026-11-25: "let's be realistic, I don't want this to be a never endi
   3. Review 6 (done: `history/round-0067/regrade-6.md`, every area 9.5) and round 0068 (done: review 6's items in two
      workstreams). Review 7 was skipped by the owner's call (2026-12-06).
   4. **Release 1.2.0: done 2026-12-06.** Dated, cut (`releases/1.2.0/`), skill re-packaged; the leftovers are the CHANGELOG's Known limits.
-     **Orion is now in maintenance.**
+     **Orion is now in maintenance.** Round 0069 (2026-12-09) builds the owner's own request from the Dialogs and Motion lab:
+     decisions 0090 (anchored questions) and 0091 (Emerge) as 1.3.0, unreleased.
 - **The hard cap.** An area still under 10 after review 7 has its leftover items written down as known limits, and 1.2.0 (or
   2.0) ships anyway.
 - **After the release, Orion is in maintenance.** Work comes only from issues logged by app sessions (`from-app`) and from the
@@ -204,3 +205,4 @@ action now. The owner can overrule any of these; otherwise they stand.
 - 2026-12-02 (round 0067, Desktop Check, branch `round67/desktop`): decision 0086 (issues 130 to 133): window control marks at Windows' 10px with a 1px stroke, Close in Windows' red (`--s4-color-window-close`, both modes), the control's layer fades with opacity (the stray red pixels), a rail's items scroll between a fixed header and footer, `--s4-size-switch` with a 40x20 compact switch. Unverified on real Windows: the stray pixels and the native top-edge resize lag.
 - 2026-12-01 (round 0067, iPhone fixes): issues 118 to 121 from the owner's iPhone check (press layer on fused Ink Track options with the new `sharp` rule and `bad-press-seam.html`, the board bleeding to the screen edge, step 7 opening a note's Share panel, step 4's duplicate note checked: no leak). Next: the WebKit and Firefox CI triage, then the Desktop Check.
 - 2026-12-06 (round 0068, workstream B, branch `round68/b`): review 6's H1, A1, A2, F3, F4 and C1 (issues 160 to 166): the hub at 0 warnings and in `test:pages` with the gallery, a checker warning for accent buttons beside the filled main action (`loud-beside.html`) and a sweep, Parley's commands on a phone, drift, an upgrade report that lists only used removals, roomy and `save` validated. Next: merge with workstream A, publish, review 7.
+- 2026-12-09 (round 0069, branch `round69/liquid`): decisions 0090 and 0091 built as 1.3.0 (Emerge, anchored questions), with checker and suite rules and six fixtures; frames in `docs/issues/img/2026-12-09-emerge-frames.png`. Next: the owner merges, looks on the iPhone, dates 1.3.0.

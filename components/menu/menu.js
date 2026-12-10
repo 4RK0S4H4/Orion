@@ -1,4 +1,4 @@
-/* Menus: [data-menu="id"] opens <div class="s4-menu" id popover role="menu">. Unfold motion (decision 0001), positioning
+/* Menus: [data-menu="id"] opens <div class="s4-menu" id popover role="menu">. Emerge motion out of its button (decision 0091), positioning
    against the anchor (flips above when there's no room), keyboard (arrows, Home/End, Escape, typeahead), radio/checkbox
    items, and light dismiss from the popover API. Choosing an item fires s4-select { value, item } on the menu and closes it.
    Submenus (issue 60): an item with data-submenu="id" opens that menu beside it (on click, Enter, Space, the arrow
@@ -9,30 +9,7 @@
   var S4 = window.S4;
   function items(menu) { return Array.prototype.filter.call(menu.querySelectorAll('.s4-menu-item'), function (i) { return !i.disabled && i.getAttribute('aria-disabled') !== 'true'; }); }
 
-  /* place popup next to anchor: below (or above if it doesn't fit), start- or end-aligned, kept inside the viewport */
-  S4.position = function (popup, anchor, opts) {
-    opts = opts || {};
-    var gap = opts.gap != null ? opts.gap : 4, m = 8, a = anchor.getBoundingClientRect(), p = popup.getBoundingClientRect();
-    var vw = document.documentElement.clientWidth, vh = document.documentElement.clientHeight;
-    if (opts.side) {   /* beside the anchor (a submenu): at its inline end, flipped to the other side when there is no room */
-      var rtl = getComputedStyle(anchor).direction === 'rtl', pad = opts.inset || 0;
-      var after = rtl ? a.left - gap - p.width >= m : a.right + gap + p.width <= vw - m;
-      var x = (rtl ? !after : after) ? a.right + gap : a.left - gap - p.width;
-      var y = Math.max(m, Math.min(a.top - pad, vh - m - p.height));
-      popup.style.left = Math.max(m, Math.min(x, vw - m - p.width)) + 'px'; popup.style.top = y + 'px';
-      return 'top';
-    }
-    var below = a.bottom + gap + p.height <= vh - m || a.top - gap - p.height < m;
-    var top = below ? a.bottom + gap : a.top - gap - p.height;
-    /* start and end are inline: in right-to-left the start edge is the right one */
-    var rtl = getComputedStyle(anchor && anchor.nodeType === 1 ? anchor : document.documentElement).direction === 'rtl';   /* the anchor may be a plain rectangle (date picker) */
-    var end = opts.align === 'end' || (opts.align !== 'start' && (rtl ? a.right - p.width < m : a.left + p.width > vw - m));
-    var left = end !== rtl ? a.right - p.width : a.left;
-    left = Math.max(m, Math.min(left, vw - m - p.width));
-    top = Math.max(m, Math.min(top, vh - m - p.height));
-    popup.style.left = left + 'px'; popup.style.top = top + 'px';
-    return below ? 'top' : 'bottom';
-  };
+  /* S4.position (placing a popup next to its anchor) lives in core.js: menus, tooltips, pickers and questions use it */
 
   function isOpen(menu) { return menu.matches(':popover-open') || menu.hasAttribute('data-open'); }
   /* a submenu's chain: the menus it was opened from */
@@ -50,7 +27,7 @@
     var keep = ancestors(menu);
     Array.prototype.forEach.call(document.querySelectorAll('.s4-menu'), function (o) { if (o !== menu && isOpen(o) && keep.indexOf(o) < 0) close(o, false); });
     if (anchor) anchor.setAttribute('aria-expanded', 'true');
-    S4.transition.follow(menu, { from: from });
+    S4.transition.emerge(menu, { from: anchor && anchor.getBoundingClientRect ? anchor : from });   /* out of its button (0091) */
     var first = menu.querySelector('.s4-menu-item[aria-checked="true"]') || items(menu)[0];
     if (first) first.focus({ preventScroll: true });
     S4.util.emit(menu, 's4-open', {});
@@ -61,7 +38,7 @@
     if (!isOpen(menu) || menu._s4closing) return;
     openChildren(menu).forEach(function (c) { close(c, false); });
     menu._s4closing = true;
-    S4.transition.follow(menu, { open: false, from: menu._s4from }).then(function () {
+    S4.transition.emerge(menu, { open: false }).then(function () {
       if (!menu._s4closing) return;   /* reopened meanwhile */
       menu._s4closing = false;
       try { menu.hidePopover(); } catch (e) {} menu.removeAttribute('data-open');

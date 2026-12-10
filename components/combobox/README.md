@@ -47,7 +47,7 @@ several values (the [tag input](../tag-input/)); a command (the [palette](../pal
 list, open it on page load or move the cursor into the field from script (decision 0049). Don't add a trailing icon to
 the field: that place belongs to the Show Options / Clear button.
 
-**Placement:** an anchored list (Follow), never a dialog. Inside a dialog the list stays inside the dialog's top layer.
+**Placement:** an anchored list (Emerge), never a dialog. Inside a dialog the list stays inside the dialog's top layer.
 
 **Accessibility:** `role="combobox"`, `aria-autocomplete="list"`, `aria-expanded`, `aria-controls`,
 `aria-activedescendant` on the input; the list is a `listbox` labelled by the field's label, groups are `group`s named by
@@ -55,4 +55,4 @@ their heading, each option has `aria-selected`. The number of results, Searching
 Inside `.s4-form` it is validated like any field (on blur, `aria-invalid`, the message in the supporting text).
 
 **Tokens:** `--s4-shape-menu`, `--s4-shape-menu-item` (follows the corner dial), `--s4-focus-ring-*`, glass tokens,
-`--md-sys-color-secondary-container`. **Motion:** Follow for the list, Bend for the chevron.
+`--md-sys-color-secondary-container`. **Motion:** Emerge for the list, Bend for the chevron.

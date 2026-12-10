@@ -5,7 +5,21 @@
 Read [`framework.md`](framework.md) for how the system fits together and [`decisions/README.md`](decisions/README.md)
 for what applies today. The full log up to 2026-11-13 is in [`history/NEXT-2026-10-to-11-13.md`](history/NEXT-2026-10-to-11-13.md).
 
-## Now (2026-12-06): Orion 1.2.0 is released; Orion is in maintenance
+## Now (2026-12-09, round 0069, branch `round69/liquid`): Emerge and anchored questions (decisions 0090, 0091), 1.3.0 unreleased
+
+The owner's Dialogs and Motion lab picks are built on 1.3.0 (`package.json`, `migrations/1.3.0.json`, CHANGELOG `[1.3.0] - Unreleased`):
+**0091 Emerge** (`S4.transition.emerge`; glass grows out of its cause on a layer behind its content, far edge leading with ink's
+overshoot, content fades in behind and never scales; eight patterns; follow/pop/rise/tip are aliases until 1.4.0) and **0090
+anchored questions** (from 600 wide a question hangs from its button with no scrim; otherwise the bottom card; never centred).
+Proofs: `midmotion.mjs` (`emergeFrame`), `check:motion`, `question.mjs`, six new fixtures in `npm run test:checker`, and a
+placement check in the suite's dialog pass. Frames at 390 3x and 1280, light and dark, 25/50/75/100%:
+`docs/issues/img/2026-12-09-emerge-frames.png`. Also issues 170 to 174 from the Bank Reconciliation app (GitHub #3, #14,
+#16, #7, #15): pattern and travel tokens for apps without `orion.js`, `--s4-motion-hover-delay`, a public `--s4-size-hairline`
+and `.s4-glass[data-glass-scope="self"]`. **Needs the owner:** merge and publish (`round69/liquid`), a look on the iPhone
+(the overshoot should read small and quick; the content waits for the glass), CLAUDE.md's motion and dialog lines, and when to
+date 1.3.0.
+
+## Before (2026-12-06): Orion 1.2.0 is released; Orion is in maintenance
 
 1.2.0 is dated 2026-12-06 (CHANGELOG, `migrations/1.2.0.json`), cut with `node scripts/release.mjs` (`releases/1.2.0/`, immutable), built twice with no diff, the skill re-packaged (`skill/dist/orion.skill`). The owner decided on no review 7 and no chasing 10s; what is still open is the CHANGELOG's "Known limits" (budgets within 5% of their limit and the full Inter for apps, issue 148; the device-only checks: Safari on the iPhone, Windows Electron, screen readers, a real Tauri shell). `tests/upgrade.mjs` now pins its base to `releases/1.1.0/api.json`, because the default base is the latest release. From here work comes only from issues logged by app sessions (`from-app`) and the owner's own requests. **Next:** build the owner's WGU degree tracker with the skill (tinted mode), ROADMAP Horizon 1 item 2, and fix or log whatever the skill gets wrong.
 

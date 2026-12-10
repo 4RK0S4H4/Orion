@@ -41,7 +41,7 @@ When two good ideas conflict, the earlier line wins.
 | Layer | State |
 |---|---|
 | Tokens, color, type, shape, glass | Settled (0003 to 0045). Open only: the owner's iPhone looks for 0037, 0040. |
-| Motion | Settled: ten patterns, enforced (0046). |
+| Motion | Settled: eight patterns, enforced (0046, 0091). |
 | Places | Settled in principle: views, pages (0050), the placement ladder (0047). Tool panels (0054) settle modal versus live. A desktop window's parts (menu bar, document tabs, tree, inspector, status bar, settings as a view) are settled by 0062. |
 | Components | 79. The website kit (0057); themes on any container (0056); rich inputs; data at scale (data tables, filters and saved views, code; 0061); desktop anatomy (commands, menu bar, status bar, document tabs, tree; 0062). The app-level set is there (palette, states, forms, direct manipulation, charts); the first four made for a real app (ring, milestones, month, timeline; 0053). |
 | Templates | 20: 15 app archetypes (Data Table added) and five site templates (landing, pricing, blog, docs, site), each its own product with its own brand (issue 66); their lessons became 0060. |

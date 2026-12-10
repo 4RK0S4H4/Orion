@@ -28,7 +28,15 @@
    (launchOptions): with subpixel text on, Chromium draws text in color fringes at rest and in gray while anything animates, so
    every word on the page "changed" on a CI runner. The picture before waits for the page to hold still (two pictures alike),
    and a snap or a late change is only reported when it is still there in a second picture taken a moment later, the
-   motion held where it was: a glitch the motion makes is frozen in place and shows twice; a slow runner's lag does not. */
+   motion held where it was: a glitch the motion makes is frozen in place and shows twice; a slow runner's lag does not.
+
+   Decision 0091 (one liquid material) adds four rules about how glass appears, checked in the same 25/50/75% frames:
+     text scales        something with words in it is scaled while it moves (only the glass layer may grow; text never stretches)
+     size animated      a glass surface's width, height, inset, padding or clip-path is animated (Emerge grows by transform)
+     not Emerge         a floating glass surface is moved or faded by itself, not by Emerge's glass layer
+     wrong side         Emerge's glass layer grows from the edge away from what caused it (the button pressed, or the screen
+                        edge a bottom card sits at), or from its middle
+   Each has a known-bad page in tests/fixtures (bad-emerge-*.html). */
 import { inflateSync } from 'node:zlib';
 import { silentAudit } from './silent.mjs';
 
@@ -48,6 +56,62 @@ export const MOVES = [
   { kind: 'rail section', open: '.s4-nav-rail[data-expanded] .s4-nav-rail-group > button.s4-nav-rail-title[aria-expanded="true"]', back: 'again', words: ['closing', 'opening'] },
 ];
 const FRACTIONS = [0.25, 0.5, 0.75];
+/* floating glass (decision 0091): what appears over the page and must appear with Emerge. Docked bars, toolbars and FABs move with
+   their views and are not here. */
+export const FLOATING = '.s4-menu, .s4-dialog, .s4-bottom-sheet, .s4-side-sheet, .s4-tooltip, .s4-rich-tooltip, .s4-snackbar, .s4-site-panel, .s4-glass:not(.s4-toolbar, .s4-fab)';
+
+/* in the page, at a held frame: the four Emerge rules (decision 0091). cause: the box of what was pressed, or null */
+export function emergeFrame([cause, floating]) {
+  const out = [];
+  const path = (e) => { const bits = []; for (let n = e; n && n !== document.body && bits.length < 3; n = n.parentElement) { let s = n.tagName.toLowerCase(); if (n.id) s += '#' + n.id; else if (n.classList.length) s += '.' + [...n.classList].slice(0, 2).join('.'); bits.unshift(s); } return bits.join(' > '); };
+  const SIZE = /^(width|height|inlineSize|blockSize|maxHeight|maxWidth|minHeight|minWidth|maxInlineSize|maxBlockSize|clipPath|inset|top|left|right|bottom|insetInlineStart|insetInlineEnd|insetBlockStart|insetBlockEnd|padding|paddingTop|paddingBottom|paddingLeft|paddingRight|paddingBlock|paddingInline)$/;
+  const scaleOf = (cs) => { const m = new DOMMatrix(cs.transform === 'none' ? undefined : cs.transform); let x = Math.hypot(m.a, m.b), y = Math.hypot(m.c, m.d); if (cs.scale && cs.scale !== 'none') { const p = cs.scale.split(' ').map(parseFloat); x *= p[0]; y *= p.length > 1 ? p[1] : p[0]; } return [x, y]; };
+  const words = (e) => e.getClientRects().length && (e.innerText || '').trim() && parseFloat(getComputedStyle(e).opacity) > 0.05;
+  const fresh = new Set();
+  for (const a of window.__s4mid || []) {
+    const t = a.effect && a.effect.target; if (!t || !t.closest) continue;
+    /* the scrim (WebKit reports its ::backdrop as the dialog itself) and the content of a surface that is emerging (its
+       parts fade in behind the glass layer) are not glass moving by itself */
+    if (a.id === 's4-scrim') continue;
+    const inside = t.parentElement && t.parentElement.closest('[data-s4-emerge]');
+    const ps = a.effect.pseudoElement, kf = a.effect.getKeyframes ? a.effect.getKeyframes() : [];
+    /* an opening this step started (it grows from small); a surface going away because of this step (a menu light-dismissed
+       by the click) goes back to its own cause, not to what this step pressed */
+    if (ps === '::after' && t.hasAttribute('data-s4-emerge') && kf[0] && kf[0].transform && kf[0].transform !== 'none') fresh.add(t);
+    const props = new Set(kf.flatMap((k) => Object.keys(k)));
+    if (a.transitionProperty) props.add(a.transitionProperty.replace(/-([a-z])/g, (m, c) => c.toUpperCase()));
+    const glass = t.matches(floating) && !inside;
+    if (!ps && (props.has('transform') || props.has('scale'))) {
+      const [x, y] = scaleOf(getComputedStyle(t));
+      if ((Math.abs(x - 1) > 0.005 || Math.abs(y - 1) > 0.005) && words(t)) out.push(`text scales: ${path(t)} ("${t.innerText.trim().replace(/\s+/g, ' ').slice(0, 24)}") is drawn at ${x.toFixed(3)} x ${y.toFixed(3)}; only the glass layer grows, its words fade in at their size (text scales)`);
+    }
+    if (glass && !ps && [...props].some((p) => SIZE.test(p))) out.push(`size animated: the glass ${path(t)} animates ${[...props].filter((p) => SIZE.test(p)).join(', ')}; glass grows by transform with Emerge, never by its size (size animated)`);
+    else if (glass && !ps && (props.has('opacity') || props.has('transform') || props.has('translate'))) out.push(`not Emerge: the glass ${path(t)} moves or fades by itself; glass appears with S4.transition.emerge, out of its cause (not Emerge)`);
+  }
+  for (const el of document.querySelectorAll('[data-s4-emerge]')) {
+    if (!el.getClientRects().length || !fresh.has(el)) continue;   /* only what this step made emerge: its cause is this step's */
+    const ls = getComputedStyle(el, '::after'), r = el.getBoundingClientRect();
+    const m = new DOMMatrix(ls.transform === 'none' ? undefined : ls.transform);
+    if (Math.abs(m.a - 1) < 0.004 && Math.abs(m.d - 1) < 0.004) continue;   /* landed (or not grown at all) */
+    const [ox, oy] = ls.transformOrigin.split(' ').map(parseFloat);
+    const L = { top: r.top + oy + (0 - oy) * m.d + m.f, bottom: r.top + oy + (r.height - oy) * m.d + m.f, left: r.left + ox + (0 - ox) * m.a + m.e, right: r.left + ox + (r.width - ox) * m.a + m.e };
+    const vertical = Math.abs(1 - m.d) >= Math.abs(1 - m.a);
+    const held = (vertical ? ['top', 'bottom'] : ['left', 'right']).filter((k) => Math.abs(L[k] - r[k]) < 0.75);
+    let want = [];
+    if (cause) {
+      const cx = (cause.x + cause.r) / 2, cy = (cause.y + cause.b) / 2;
+      const o = { top: r.top - cy, bottom: cy - r.bottom, left: r.left - cx, right: cx - r.right };
+      let s = 'bottom'; for (const k in o) if (o[k] > o[s]) s = k;
+      if (o[s] > 0) want.push(s);
+      else { const n = { top: cy - r.top, bottom: r.bottom - cy, left: cx - r.left, right: r.right - cx }; s = 'bottom'; for (const k in n) if (n[k] < n[s]) s = k; want.push(s); }
+    }
+    if (r.bottom > innerHeight - 48) want.push('bottom');   /* a bottom card comes up from the screen's bottom edge */
+    if (!want.length) continue;
+    if (!held.length) out.push(`wrong side: the glass of ${path(el)} grows from its middle, not out of what caused it (wrong side)`);
+    else if (!held.some((k) => want.includes(k)) && want.some((k) => (k === 'top' || k === 'bottom') === vertical)) out.push(`wrong side: the glass of ${path(el)} grows from its ${held[0]} edge, away from what caused it (${want.join(' or ')}) (wrong side)`);
+  }
+  return out;
+}
 
 /* in the page: the first one shown; the motion already running; then, after the step, the motion it started, frozen */
 function find(sel) {
@@ -382,9 +446,14 @@ export async function midMotion(page, { moves = MOVES, glitches = true } = {}) {
           if (wide) out.push(`mid-motion (${what}, ${Math.round(f * 100)}%): ${wide}`);
           const q = await page.evaluate(silentAudit);
           for (const x of q.broken) if (!rest.has(x)) out.push(`mid-motion (${what}, ${Math.round(f * 100)}%): ${x}`);
+          for (const x of await page.evaluate(emergeFrame, [pressed, FLOATING])) out.push(`mid-motion (${what}, ${Math.round(f * 100)}%): ${x}`);
           if (glitches) { if (pointer) { await page.mouse.move(pointer.x + 1, pointer.y); await page.mouse.move(pointer.x, pointer.y); await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => r()))); } mid.push([f, await page.evaluate(shapes)]); }
         }
-        if (glitches) { await page.evaluate(hold, true); await page.evaluate(seek, r.end); E = last = await shot(page, `${m.kind} ${step} ${half} end`); await page.evaluate(hold, false);   /* held at its end: a transition held there has ended for the page and transitionend goes out, so what the page drops then would race this picture; the end events wait until it is taken and then go out as they came. The page's own timers still run, and what they drop is what this looks for (issue 143) */ Esig = lastSig = await page.evaluate(scrolls); fb0 = await page.evaluate(focusBox); }
+        /* the pointer is looked at again at the end too, so a hover that the motion brought under it (an opener sliding back
+           under the pointer that pressed it) is in the end picture, not counted as late */
+        if (glitches) { await page.evaluate(hold, true); await page.evaluate(seek, r.end); }   /* held first: the end the seek reaches is not heard before the picture */
+        if (glitches && pointer) { await page.mouse.move(pointer.x + 1, pointer.y); await page.mouse.move(pointer.x, pointer.y); await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => r()))); }
+        if (glitches) { E = last = await shot(page, `${m.kind} ${step} ${half} end`); await page.evaluate(hold, false);   /* held at its end: a transition held there has ended for the page and transitionend goes out, so what the page drops then would race this picture; the end events wait until it is taken and then go out as they came. The page's own timers still run, and what they drop is what this looks for (issue 143) */ Esig = lastSig = await page.evaluate(scrolls); fb0 = await page.evaluate(focusBox); }
         await page.evaluate(before);
         await page.evaluate(finish);
         r = await page.evaluate(collect, 4);

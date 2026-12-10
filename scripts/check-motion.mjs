@@ -24,7 +24,16 @@ export const PATTERNS = {
   'morph-calm': ['inline-size', 'width', 'transform', 'grid-template-columns'],
   bend: ['transform', 'rotate'],
   'reveal-content': ['opacity', 'transform'],
+  /* Emerge (decision 0091): the glass layer grows by transform and fades; its content fades in rising. Never a size. */
+  emerge: ['transform', 'opacity'],
+  'emerge-calm': ['transform', 'opacity'],
+  'emerge-content': ['opacity', 'transform'],
+  /* Switch (sibling views): the views slide on the ink spring and fade in (GitHub #3: a token for CSS-only apps). */
+  switch: ['transform', 'translate'],
+  'switch-fade': ['opacity'],
 };
+/* tokens in motion.css that are not a pattern: Loop's easing and the hover delay (GitHub #16), each read by its owner */
+const NOT_PATTERNS = { loop: null, 'hover-delay': 'components/tooltip/tooltip.js', 'emerge-delay': 'components/motion/motion.js' };
 const LOOP_EASING = ['linear', 'ease-in-out', 'var(--s4-motion-loop)'];
 const problems = [];
 const bad = (file, line, msg) => problems.push(`${file}:${line}  ${msg}`);
@@ -78,8 +87,10 @@ function checkJs(file, raw, offset = 0) {
     [/S4\.motion\.spring\(/g, 'picking a spring by hand: call S4.transition.<pattern>() instead'],
     [/\.style\.(transition|animation)\w*\s*=(?!\s*['"](none)?['"])/g, 'a transition written in script: use a pattern token in the stylesheet'],
     [/requestAnimationFrame\([^)]*\)[^\n]*(opacity|transform)/g, 'hand-rolled animation frame motion'],
+    /* decision 0091: every glass entrance is Emerge, out of its cause; the old names are aliases for apps only */
+    [/S4\.transition\.(pop|follow|rise|tip|drop|unfold|slide|containerTransform)\(/g, 'a glass entrance that is not Emerge: S4.transition.$1 is an old name; call S4.transition.emerge(el, { open, from }) with the element or edge it comes out of (decision 0091)'],
   ];
-  for (const [re, msg] of rules) for (const m of js.matchAll(re)) bad(file, lineOf(js, m.index) + offset, msg);
+  for (const [re, msg] of rules) for (const m of js.matchAll(re)) bad(file, lineOf(js, m.index) + offset, msg.replace('$1', m[1] || ''));
 }
 function checkHtml(file, html) {
   for (const m of html.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)) checkCss(file, m[1], lineOf(html, m.index) - 1);
@@ -101,6 +112,13 @@ function walk(dir, out = []) {
 const KIT = ['explore/lib/review.css', 'explore/lib/review.js', 'explore/lib/scrub.js', 'explore/lib/phone-review.js'].filter((f) => existsSync(join(root, f)));
 const files = ['index.html'].concat(walk('components'), walk('demo'), walk('templates'), KIT)
   .filter((f) => !GENERATED.test(f) && !ENGINE.includes(f) && f !== 'components/motion/motion.css');
+/* node scripts/check-motion.mjs page.html …: only those files (the checker proofs run it on tests/fixtures) */
+const only = process.argv.slice(2).filter((a) => !a.startsWith('--'));
+if (only.length) {
+  for (const f of only) { const t = readFileSync(f, 'utf8'); if (f.endsWith('.css')) checkCss(f, t); else if (f.endsWith('.js')) checkJs(f, t); else checkHtml(f, t); }
+  if (problems.length) { console.error('Motion check failed:\n' + problems.map((p) => '  x ' + p).join('\n')); process.exit(1); }
+  console.log(`Motion on pattern: ${only.length} file(s).`); process.exit(0);
+}
 let n = 0;
 for (const f of files) {
   const t = () => readFileSync(join(root, f), 'utf8');
@@ -110,22 +128,25 @@ for (const f of files) {
 const tokenCss = readFileSync(join(root, 'components/motion/motion.css'), 'utf8');
 const defined = [...tokenCss.matchAll(/^\s*--s4-motion-([a-z-]+):/gm)].map((m) => m[1]);
 const doc = readFileSync(join(root, 'docs/foundations/motion.md'), 'utf8');
+const engine = readFileSync(join(root, 'components/motion/motion.js'), 'utf8');
+for (const p of defined) if (new RegExp(`timing\\([^)]*'${p}'|'${p}' : '|: '${p}'`).test(engine)) used.add(p);   /* read by S4.transition (Emerge, Switch) */
 for (const p of defined) {
-  if (p !== 'loop' && !PATTERNS[p]) bad('components/motion/motion.css', 1, `--s4-motion-${p} is not in the checker's pattern list`);
+  if (p in NOT_PATTERNS) { if (NOT_PATTERNS[p] && !readFileSync(join(root, NOT_PATTERNS[p]), 'utf8').includes('--s4-motion-' + p)) bad('components/motion/motion.css', 1, `--s4-motion-${p} is not read by ${NOT_PATTERNS[p]}`); if (!doc.includes('--s4-motion-' + p)) bad('docs/foundations/motion.md', 1, `--s4-motion-${p} is not described`); continue; }
+  if (!PATTERNS[p]) bad('components/motion/motion.css', 1, `--s4-motion-${p} is not in the checker's pattern list`);
   if (!doc.includes('--s4-motion-' + p)) bad('docs/foundations/motion.md', 1, `--s4-motion-${p} is not described`);
   if (!used.has(p)) bad('components/motion/motion.css', 1, `--s4-motion-${p} is not used by any component: remove it or use it`);
 }
 for (const p of Object.keys(PATTERNS)) if (!defined.includes(p)) bad('scripts/check-motion.mjs', 1, `pattern ${p} has no token in components/motion/motion.css`);
 const api = readFileSync(join(root, 'components/motion/motion.js'), 'utf8');
-for (const fn of ['reveal', 'follow', 'pop', 'scrim', 'rise', 'tip', 'sharedAxis', 'enter', 'move', 'fade']) {
+for (const fn of ['reveal', 'emerge', 'scrim', 'sharedAxis', 'enter', 'move', 'fade']) {
   if (!new RegExp('\\b' + fn + ':').test(api)) bad('components/motion/motion.js', 1, `S4.transition.${fn} is missing`);
   if (!doc.includes('S4.transition.' + fn)) bad('docs/foundations/motion.md', 1, `S4.transition.${fn} is not described`);
 }
 
 /* Motion energy (data-energy, S4.theme({ energy })): the same patterns with other amounts, never a new pattern.
-   - motion.css energy blocks re-declare only Ink, Morph and Bend, and only with springs of their own energy;
+   - motion.css energy blocks re-declare only Ink, Emerge, Morph and Bend, and only with springs of their own energy;
    - calm springs never overshoot, lively ones overshoot a little (at most 7%), and every one is 0ms under reduced motion;
-   - in motion.js lively touches only Pop and Rise. */
+   - in motion.js energy only scales travel (Emerge and Switch read their springs from the tokens). */
 const T = JSON.parse(readFileSync(join(root, 'tokens/tokens.json'), 'utf8')).tokens;
 const overshoot = (name) => { const m = (T[name]?.description || '').match(/overshoot ([\d.]+)%/); return m ? +m[1] : null; };
 let energySprings = 0;
@@ -133,7 +154,7 @@ for (const m of tokenCss.matchAll(/:where\(\[data-energy="(\w+)"\][^)]*\)\s*\{([
   const [, level, body] = m;
   for (const d of body.matchAll(/--s4-motion-([a-z-]+):\s*var\((--[\w-]+)-duration\) var\((--[\w-]+)\)/g)) {
     const [, pat, durOf, spring] = d;
-    if (!['ink', 'morph', 'bend'].includes(pat)) bad('components/motion/motion.css', 1, `energy ${level} may not change --s4-motion-${pat} (only ink, morph, bend)`);
+    if (!['ink', 'emerge', 'switch', 'morph', 'bend'].includes(pat)) bad('components/motion/motion.css', 1, `energy ${level} may not change --s4-motion-${pat} (only ink, emerge, switch, morph, bend)`);
     if (durOf !== spring) bad('components/motion/motion.css', 1, `energy ${level}: --s4-motion-${pat} mixes ${durOf} with ${spring}`);
     const o = overshoot(spring);
     if (o === null) { bad('components/motion/motion.css', 1, `energy ${level}: ${spring} is not a spring token`); continue; }
@@ -149,7 +170,7 @@ for (const [name, t] of Object.entries(T)) {
   if (/-calm-/.test(name) && o > 0) bad('tokens/src/motion.tokens.json', 1, `${name.replace(/-duration$/, '')} is calm but overshoots ${o}%`);
   if (/-lively-/.test(name) && o > 7) bad('tokens/src/motion.tokens.json', 1, `${name.replace(/-duration$/, '')} overshoots ${o}% (7% at most)`);
 }
-const table = api.match(/var ENERGY = \{([\s\S]*?)\n  \};/);
+const table = api.match(/var ENERGY = \{([\s\S]*?)\};/);
 if (!table) bad('components/motion/motion.js', 1, 'the ENERGY table is missing');
 else {
   const lively = table[1].match(/lively:[^\n]*spring: \{([^}]*)\}/);

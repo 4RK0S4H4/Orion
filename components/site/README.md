@@ -175,4 +175,4 @@ below the first screen.
 `--s4-site-section-gap`, `--s4-site-margin`, `--s4-site-width`, `--s4-site-measure(-wide)`; surfaces
 `surface-container-low|high|highest`, the accent `primary-container` / `on-primary-container`, selection
 `secondary-container`; shapes `corner-extra-large`, `corner-extra-extra-large`, `--s4-shape-control`, `--s4-shape-sheet`;
-motion `--s4-motion-state`, `--s4-motion-bend`, `S4.transition.pop`.
+motion `--s4-motion-state`, `--s4-motion-bend`, `S4.transition.emerge` (the phone panel comes out of its button).

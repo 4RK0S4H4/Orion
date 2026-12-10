@@ -10,10 +10,13 @@
      </div>
    </dialog>
    A dialog is the last rung of the placement ladder (decision 0047): only a question the app cannot go on without.
-   Wide windows: a modest card in the middle, no wider than its question needs. Phones (under 600): the same card sits in
-   the bottom of the screen, inset by the margin and within thumb reach, its bottom corners parallel to the screen's,
-   with its answers side by side (three or more stacked, Cancel nearest the thumb). It pops (rises and fades in) over a
-   light scrim; a tap outside, a swipe down, Escape or Back puts it away (dialog.js).
+   Questions hang from what asked them (decision 0090). From 600 wide a question a button asked is a small card anchored to
+   that button like a menu (dialog.js places it: below, flipping to stay on screen; no arrow), with no scrim; it still
+   holds focus, and a click outside, Escape or Back is Cancel. Phones (under 600), and every width for a question nothing on
+   screen asked: the bottom card, centred along the bottom and inset by the margin, over a light scrim; on a phone its
+   bottom corners run parallel to the screen's and its answers sit side by side (three or more stacked, Cancel nearest the
+   thumb). Never centred in the window. It emerges out of its button or the bottom edge (decision 0091); a tap outside, a
+   swipe down, Escape or Back puts it away (dialog.js).
    Solid surface-container-high here; glass.css makes it glass. */
 @layer s4.components {
   .s4-dialog {
@@ -41,6 +44,11 @@
   }
   .s4-dialog[open] { display: flex; }
   .s4-dialog::backdrop { background: color-mix(in srgb, var(--md-sys-color-scrim) calc(var(--s4-scrim-opacity) * 100%), transparent); }
+  /* decision 0090: a question nothing on screen asked sits centred along the bottom, inset, on every width */
+  .s4-dialog:not(.s4-palette, [data-fullscreen]) { inset: auto 0 max(var(--_inset), env(safe-area-inset-bottom, 0px)); margin: 0 auto; }
+  /* anchored to the button that asked it (dialog.js writes left and top); the page stays in view: no scrim */
+  .s4-dialog[data-s4-anchored] { inset: auto; margin: 0; max-block-size: calc(100dvh - 2 * var(--_inset)); }
+  .s4-dialog[data-s4-anchored]::backdrop { background: none; }
   /* the icon names the kind of question; it sits with the headline, not above it like a poster */
   .s4-dialog-icon { align-self: flex-start; color: var(--md-sys-color-secondary); }
   .s4-dialog-headline {

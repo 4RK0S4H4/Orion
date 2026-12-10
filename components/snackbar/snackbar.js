@@ -50,7 +50,7 @@
       el.appendChild(c); S4.init(c);
     }
     ensureHost().appendChild(el);
-    S4.transition.rise(el, { open: true });
+    S4.transition.emerge(el, { from: 'bottom' });   /* out of the bottom edge it lives at (0091) */
     var ms = o.duration != null ? o.duration : (o.action ? 6000 : 4000), timer = null, held = false;
     function arm() { clearTimeout(timer); if (ms && !held) timer = setTimeout(function () { api.dismiss(false, true); }, ms); }
     el.addEventListener('pointerenter', function () { held = true; clearTimeout(timer); });
@@ -64,7 +64,7 @@
         if (gone) return; gone = true; clearTimeout(timer); if (current === api) current = null;
         if (letGo) waiting.length = 0;
         S4.util.release(el, back(opener));
-        if (instant) el.remove(); else S4.transition.rise(el, { open: false }).then(function () { el.remove(); });
+        if (instant) el.remove(); else S4.transition.emerge(el, { open: false }).then(function () { el.remove(); });
       }
     };
     current = api; arm();

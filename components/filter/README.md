@@ -82,6 +82,6 @@ Script: `S4.filter(el, options)` returns the controller: `.state` (`{ q, f, sort
 groups; each chip's remove button names the filter (“Remove Family Strigidae”) and focus moves to the next chip when one
 goes; facets are sections headed by their name, choices are real checkboxes with their count; the count is a polite
 status that waits for typing to pause.
-**Motion:** Reveal for renaming a view in place; Follow for the menus; Pop for the panel; State elsewhere.
+**Motion:** Reveal for renaming a view in place; Emerge for the menus and the panel; State elsewhere.
 **Tokens:** chip, search, list and floating panel tokens; label-large for the count and option counts, title-small for
 facet titles; `--s4-space-*`.

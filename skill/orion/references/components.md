@@ -2426,7 +2426,7 @@ Script: `S4.filter(el, options)` returns the controller: `.state` (`{ q, f, sort
 groups; each chip's remove button names the filter (“Remove Family Strigidae”) and focus moves to the next chip when one
 goes; facets are sections headed by their name, choices are real checkboxes with their count; the count is a polite
 status that waits for typing to pause.
-**Motion:** Reveal for renaming a view in place; Follow for the menus; Pop for the panel; State elsewhere.
+**Motion:** Reveal for renaming a view in place; Emerge for the menus and the panel; State elsewhere.
 **Tokens:** chip, search, list and floating panel tokens; label-large for the count and option counts, title-small for
 facet titles; `--s4-space-*`.
 
@@ -3091,7 +3091,7 @@ below the first screen.
 `--s4-site-section-gap`, `--s4-site-margin`, `--s4-site-width`, `--s4-site-measure(-wide)`; surfaces
 `surface-container-low|high|highest`, the accent `primary-container` / `on-primary-container`, selection
 `secondary-container`; shapes `corner-extra-large`, `corner-extra-extra-large`, `--s4-shape-control`, `--s4-shape-sheet`;
-motion `--s4-motion-state`, `--s4-motion-bend`, `S4.transition.pop`.
+motion `--s4-motion-state`, `--s4-motion-bend`, `S4.transition.emerge` (the phone panel comes out of its button).
 
 ---
 
@@ -3253,7 +3253,7 @@ several values (the [tag input](#tag-input)); a command (the [palette](#palette)
 list, open it on page load or move the cursor into the field from script (decision 0049). Don't add a trailing icon to
 the field: that place belongs to the Show Options / Clear button.
 
-**Placement:** an anchored list (Follow), never a dialog. Inside a dialog the list stays inside the dialog's top layer.
+**Placement:** an anchored list (Emerge), never a dialog. Inside a dialog the list stays inside the dialog's top layer.
 
 **Accessibility:** `role="combobox"`, `aria-autocomplete="list"`, `aria-expanded`, `aria-controls`,
 `aria-activedescendant` on the input; the list is a `listbox` labelled by the field's label, groups are `group`s named by
@@ -3261,7 +3261,7 @@ their heading, each option has `aria-selected`. The number of results, Searching
 Inside `.s4-form` it is validated like any field (on blur, `aria-invalid`, the message in the supporting text).
 
 **Tokens:** `--s4-shape-menu`, `--s4-shape-menu-item` (follows the corner dial), `--s4-focus-ring-*`, glass tokens,
-`--md-sys-color-secondary-container`. **Motion:** Follow for the list, Bend for the chevron.
+`--md-sys-color-secondary-container`. **Motion:** Emerge for the list, Bend for the chevron.
 
 ---
 
@@ -4298,9 +4298,9 @@ it an `aria-label`. Under reduced motion both show their end state at once.
 
 ## Snackbar
 
-A short message after an action, often with Undo. **Rises a few pixels into place near the bottom** (it never slides in from the screen's edge), above a nav bar, docked toolbar or FAB.
+A short message after an action, often with Undo. **Emerges up out of the bottom edge** (Emerge, decision 0091: its glass grows from the bottom, its words fade in behind; it never slides in from the screen's edge), above a nav bar, docked toolbar or FAB.
 Glass (decision 0042): a notification is a raised object. Text and the action are `on-surface` (the action in the
-emphasized weight), which the glass guarantee keeps at AA. Rises 14px into place on the `rise` spring.
+emphasized weight), which the glass guarantee keeps at AA. Leaves on the calm spring, words first.
 
 ```js
 S4.snackbar({ text: 'Bill archived', action: 'Undo', onAction: restore });
@@ -4354,7 +4354,7 @@ only in a tooltip, or put interactive content in a plain one.
 
 ## Menu
 
-A short list of choices opened from a button. **Drops** 8px out of the side of its button and fades in, on glass from the first frame (decision 0022), positioned by `orion.js` (flips above when there's no room below).
+A short list of choices opened from a button. **Emerges** out of the side of its button (Emerge, decision 0091): its glass grows from that edge with the far edge leading, and the items fade in behind it in turn, never scaled, positioned by `orion.js` (flips above when there's no room below).
 
 ```html
 <button class="s4-button" data-variant="tonal" data-menu="sort-menu">Sort By</button>
@@ -4396,11 +4396,18 @@ opener; Tab closes (a submenu and its parents together). Submenu items say `aria
 
 > **A dialog is the last rung of the placement ladder (decision 0047).** Use it only for a question the app cannot go on without: deleting something for good, leaving with unsaved work, a permission. A reply, a comment, an add form, a rename or a filter opens in place with [expand](#expand) or in a [floating panel](#sheet); a reversible action just happens and offers Undo in a snackbar; something to read is a [page](#page). Expect one or two dialogs in a whole app.
 
-Asks one question with two (rarely three) answers. On a wide window it is a modest card in the middle, no wider than its
-question needs. **On a phone (under 600) it sits in the bottom of the screen** (decision 0064): inset by the margin, within
-reach of the thumb, its bottom corners parallel to the screen's own corners, its answers filling the width. It **pops**
-in (rises 16px and fades in; Pop, decision 0046) over a light scrim, on firmer glass than menus (90%), and a tap
-outside, a **swipe down**, Escape or Back puts it away.
+Asks one question with two (rarely three) answers. **It hangs from what asked it** (decision 0090): from 600 wide, a
+question a button asked is a small glass card anchored to that button like a menu (below it, flipping above to stay on
+screen, aligned to it; no arrow), with **no scrim**, so the thing you are deciding about stays in view. It still holds
+focus (Tab stays inside), and Escape, Back or a click outside answers Cancel, with focus back on the button. `S4.dialog`
+anchors it by itself: to the `data-dialog` button, to `S4.dialog.open(el, { anchor })`, or to the button whose click is
+opening it (a menu item's question hangs from the menu's button). **On a phone (under 600), and on every width for a
+question nothing on screen asked** (leaving unsaved work by Back, a permission, something the app starts itself), it is
+the bottom card (decision 0064): centred along the bottom, inset by the margin, over a light scrim, on firmer glass than
+menus (90%); on a phone its bottom corners run parallel to the screen's own corners and its answers fill the width.
+**Never centred in the window**: the page checker and suite fail a centred question and an unanchored question a button
+opened. It **emerges** out of its button, or up from the bottom edge (Emerge, decision 0091), and a tap outside, a
+**swipe down** (phones), Escape or Back puts it away, back into where it came from.
 
 ```html
 <button class="s4-button" data-color="error" data-dialog="confirm-delete">Delete Bill</button>
@@ -4421,7 +4428,8 @@ outside, a **swipe down**, Escape or Back puts it away.
 | `[data-close="value"]` | Closes it; the value comes back in `s4-close { value }` |
 | `data-persistent` | A tap on the scrim or a swipe down doesn't close it (Escape and its answers still do) |
 | `data-fullscreen="compact"` | Old: full screen on phones. A task that needs the whole screen is a [page](#page) (decision 0050); kept so older markup works |
-| JS | `S4.dialog.open(id, { from })`, `S4.dialog.close(id, value)`; events `s4-open`, `s4-close` |
+| JS | `S4.dialog.open(id, { anchor, from })` (anchor: the button it hangs from; from: where focus goes back, the anchor by default), `S4.dialog.close(id, value)`; events `s4-open`, `s4-close` |
+| `data-s4-anchored` | Set by `dialog.js` while a question hangs from its button (read only; never position a question by hand) |
 
 **The answers:** Cancel first, `data-variant="tonal"`; the answer last, named by what it does ("Delete", "Discard",
 "Allow", never "OK"). A destructive answer is `data-variant="tonal" data-color="error"` (clear, not shouting); any other
@@ -4454,7 +4462,7 @@ fades. Reduced transparency and high contrast: solid, with the 32% scrim. Forced
 
 A short task without leaving the screen (decision 0043; these replace bottom and side sheets and keep their class
 names). A panel is a glass surface that floats inside the window: inset from every edge, all four corners round, and it
-pops in like a dialog. Nothing slides up the screen and nothing docks to an edge. **On a phone (under 600) every panel
+emerges out of what opened it (the FAB, a button) or up from the bottom edge (Emerge, decision 0091). Nothing slides up the screen and nothing docks to an edge. **On a phone (under 600) every panel
 sits in the bottom of the screen** within reach of the thumb (decision 0064): its bottom corners run parallel to the
 screen's own corners, its actions fill the width (two side by side, three or more stacked with the first at the
 bottom), and a tap outside, a **swipe down**, Escape or Back puts it away. A modal panel is firmer glass (90%) over a

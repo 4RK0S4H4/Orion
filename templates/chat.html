@@ -1,22 +1,22 @@
 <!doctype html>
-<html lang="en-GB" data-type-display="rounded" data-energy="lively">
+<html lang="en-GB" data-gray="cool" data-type-display="rounded" data-energy="lively">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="orion" content="1.2.0">
+<meta name="orion" content="1.3.0">
 <title>Fetch · Jess Okafor</title>
 <meta name="description" content="Fetch: chat with the person walking your dog, follow today’s walk as it happens and read the walk report when they’re home.">
 <!-- Template: Chat, as a product (issue 66). For messaging, support, comments and AI assistants: a thread of bubbles with
      a glass composer stuck above the nav bar. Fetch is a dog walking app for Bristol: the owner and their walker talk
      here, today’s walk is followed live in the thread, and every walk ends with a report.
      Brand through the dials only: a tennis-ball chartreuse accent (variant fidelity, so the ball keeps its color: a
-     dark olive accent in light mode, the ball itself in dark mode), pure grays, the rounded display face, lively
+     dark olive accent in light mode, the ball itself in dark mode), cool grays, the rounded display face, lively
      motion, and Phosphor Bold icons (icons-phosphor-bold-duotone.js instead of icons.js).
      Its own elements, drawn from Orion's rules: the live walk card (a drawn route with where the dog is now), a photo
      drawn from shapes, the walk report, the typing dots (Loop), and the walker beside the thread on wide screens. -->
 <script>(function (k) { try { var t = JSON.parse(localStorage.getItem(k) || 'null'); if (t && t.mode && t.mode !== 'system') document.documentElement.dataset.theme = t.mode; } catch (e) {} })('fetch-theme');</script>
 <link rel="preload" href="../components/assets/inter-variable.woff2?v=2edaa7b" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../components/orion.core.min.css?v=cdbbafa">
+<link rel="stylesheet" href="../components/orion.core.min.css?v=667340e">
 <link rel="stylesheet" href="brand/chat.css?v=f69d232">
 <style>
   /* Fetch's own layout and elements: tokens only, nothing restyles an Orion component */
@@ -237,10 +237,10 @@
   </nav>
 </div>
 <script src="../components/assets/icons-phosphor-bold-duotone.js?v=2af4f67"></script>
-<script src="../components/orion.core.min.js?v=aab2bf7"></script>
+<script src="../components/orion.core.min.js?v=a50d193"></script>
 <script>
-/* Fetch's brand: the tennis ball (fidelity keeps it chartreuse), pure grays, rounded display, lively motion (decisions 0055, 0056) */
-S4.theme.restore('fetch-theme', { mode: 'system', seed: '#c8e021', variant: 'fidelity', display: 'rounded', energy: 'lively' });
+/* Fetch's brand: the tennis ball (fidelity keeps it chartreuse), cool grays, rounded display, lively motion (decisions 0055, 0056) */
+S4.theme.restore('fetch-theme', { mode: 'system', seed: '#c8e021', variant: 'fidelity', gray: 'cool', display: 'rounded', energy: 'lively' });
 
 (function () {
   var thread = document.getElementById('thread'), box = document.getElementById('msg'), typing = document.getElementById('ft-typing');
@@ -250,7 +250,7 @@ S4.theme.restore('fetch-theme', { mode: 'system', seed: '#c8e021', variant: 'fid
     var li = document.createElement('li'); li.className = 's4-message'; if (mine) li.dataset.from = 'me';
     var p = document.createElement('p'); p.textContent = text; li.appendChild(p);
     var m = document.createElement('span'); m.className = 's4-message-meta'; m.textContent = (mine ? '' : 'Jess · ') + now(); li.appendChild(m);
-    thread.appendChild(li); S4.transition.rise(li, { open: true });
+    thread.appendChild(li); S4.transition.emerge(li, { from: 'bottom' });
     window.scrollTo({ top: document.body.scrollHeight });
   }
   /* Jess answers (a stand-in for the real conversation): the typing dots first, then her reply */

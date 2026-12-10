@@ -106,7 +106,7 @@
       }
       input.setAttribute('aria-expanded', 'true');
       if (openLists.indexOf(api) < 0) openLists.push(api);
-      S4.transition.follow(pop, { from: pop.dataset.side === 'above' ? 'bottom' : 'top' });
+      S4.transition.emerge(pop, { from: field });
       S4.util.emit(field, 's4-open', {});
     }
     function close() {
@@ -116,7 +116,7 @@
       openLists = openLists.filter(function (x) { return x !== api; });
       if (!pop.matches(':popover-open') || closing) return;
       closing = true;
-      S4.transition.follow(pop, { open: false }).then(function () {
+      S4.transition.emerge(pop, { open: false }).then(function () {
         if (!closing) return;
         closing = false;
         try { pop.hidePopover(); } catch (e) {}

@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Known Bad: A Menu Grown From the Wrong Side</title>
+<!-- Known-bad fixture (decision 0091). tests/checker.mjs expects the page checker to FAIL this page: the menu sits below its button but its glass grows from its bottom edge, away from the button. Never "fix" it. -->
+<link rel="stylesheet" href="../../components/orion.css">
+<style>
+
+</style>
+</head>
+<body>
+<main style="padding: 16px; display: grid; gap: 16px; justify-items: start">
+  <h1>Notes</h1>
+  <button class="s4-button" data-variant="tonal" type="button" data-menu="bm-sort">Sort Notes</button>
+  <div class="s4-menu bm-menu" id="bm-sort" popover role="menu">
+    <button class="s4-menu-item" role="menuitem" type="button">Newest First</button>
+    <button class="s4-menu-item" role="menuitem" type="button">Oldest First</button>
+    <button class="s4-menu-item" role="menuitem" type="button">By Title</button>
+  </div>
+</main>
+<script src="../../components/assets/icons.js"></script>
+<script src="../../components/orion.js"></script>
+<script>
+  document.getElementById('bm-sort').addEventListener('s4-open', function (e) { var m = e.currentTarget; S4.transition.emerge(m, { from: 'bottom' }); });
+</script>
+</body>
+</html>

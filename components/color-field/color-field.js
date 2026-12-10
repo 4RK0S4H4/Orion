@@ -121,7 +121,7 @@
         try { panel.showPopover(); } catch (e) { return; }
         place();
         sw.setAttribute('aria-expanded', 'true');
-        S4.transition.follow(panel, { from: panel.dataset.side === 'above' ? 'bottom' : 'top' });
+        S4.transition.emerge(panel, { from: sw });
         var first = group.querySelector('.s4-swatch[tabindex="0"]'); if (first) first.focus({ preventScroll: true });
         openPanel = close;
       }
@@ -130,7 +130,7 @@
         if (!panel.matches(':popover-open') || closing) return;
         closing = true; sw.setAttribute('aria-expanded', 'false');
         if (openPanel === close) openPanel = null;
-        S4.transition.follow(panel, { open: false }).then(function () { closing = false; try { panel.hidePopover(); } catch (e) {} S4.transition.restore && S4.transition.restore(panel); });
+        S4.transition.emerge(panel, { open: false }).then(function () { closing = false; try { panel.hidePopover(); } catch (e) {} S4.transition.restore && S4.transition.restore(panel); });
         if (back !== false) sw.focus({ preventScroll: true });
       }
       sw.addEventListener('click', function () { if (input.disabled) return; panel.matches(':popover-open') && !closing ? close() : open(); });

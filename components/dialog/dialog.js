@@ -1,8 +1,14 @@
 /* Dialogs and sheets share the opening machinery here.
-   - [data-dialog="id"] opens <dialog class="s4-dialog" id> modally with a container transform from the opener
-     (decision 0001: the opener becomes the dialog). [data-close="value"] or Escape closes it, collapsing back into the opener.
-   - S4.dialog.open(id | el, { from: element }) / S4.dialog.close(id | el, value). The dialog fires s4-open and s4-close
-     { value } (value is "" for Escape or a click on the scrim).
+   - [data-dialog="id"] opens <dialog class="s4-dialog" id> modally; it emerges out of its opener and goes back into it
+     (decision 0091). [data-close="value"] or Escape closes it.
+   - S4.dialog.open(id | el, { from: element, anchor: element }) / S4.dialog.close(id | el, value). The dialog fires s4-open
+     and s4-close { value } (value is "" for Escape or a click outside).
+   - Questions hang from what asked them (decision 0090): a question (.s4-dialog) a button asked is anchored to that button
+     like a menu (below it, flipping to stay on screen, aligned to it; no arrow): the data-dialog button, the anchor or from
+     given to open(), or the button whose click is opening it (a menu item's question hangs from the menu's button). From
+     600 wide there is no scrim; it still holds focus, and Escape, Back or a click outside is Cancel, focus back on the
+     button. Under 600, and on every width for a question nothing on screen asked, it is the bottom card (0064), centred
+     along the bottom, inset, with the scrim. Never centred in the window.
    - Focus: the dialog itself, never a text field (decisions 0043 and 0049: there is no opt-in for fields any more);
      [data-autofocus] on a button picks that button.
      Focus returns to the opener, else to what had it, else to the main landmark (S4.util.land, decision 0069), never <body>.
@@ -31,28 +37,52 @@
     return d;
   }
   function narrow() { return window.matchMedia && window.matchMedia('(max-width: 599.98px)').matches; }
+  function question(d) { return d.matches('.s4-dialog:not(.s4-palette, [data-fullscreen])'); }
+  function shown(x) { return x && x.isConnected && x.getClientRects && x.getClientRects().length && !x.closest('[hidden]'); }
+  /* decision 0090: anchored to its button from 600 wide (like a menu, S4.position), else the bottom card */
+  function place(d) {
+    var on = question(d) && shown(d._s4anchor) && !narrow() && S4.position;
+    d.toggleAttribute('data-s4-anchored', !!on);
+    d.style.left = d.style.top = '';
+    if (on) S4.position(d, d._s4anchor, { gap: 8 });
+    return on;
+  }
+  /* what it comes out of (0091): its button when anchored; the bottom edge for the bottom card; a panel out of its button,
+     on a phone up from the bottom unless its button is under it (the FAB); the palette from the top */
+  function cause(d) {
+    var a = d._s4anchor || d._s4from, r = d.getBoundingClientRect(), b = shown(a) && a.getBoundingClientRect();
+    return d.hasAttribute('data-s4-anchored') || (b && !question(d) && !(narrow() && b.top + b.height / 2 < r.top)) ? a
+      : d.matches('.s4-palette') ? 'top' : d.matches('.s4-side-sheet') && !narrow() ? 'end' : 'bottom';
+  }
+  window.addEventListener('resize', function () { document.querySelectorAll('dialog.s4-dialog[open]').forEach(function (d) { if (!d._s4closing) place(d); }); });
   function modeless(d) { return d.hasAttribute('data-modeless') && !d.classList.contains('s4-dialog') && !narrow(); }
   function open(id, opts) {
     var d = el(id); if (!d || d.open) return;
     opts = opts || {};
-    var from = opts.from || null;
+    /* the button that asked: given, or the one whose click is opening it (decision 0090: a question never floats free of
+       it); a menu item's question hangs from the menu's own button (the item is going away) */
+    var ev = window.event, a = opts.anchor || opts.from || (ev && ev.isTrusted && ev.type === 'click' && ev.target.closest && ev.target.closest('button, a[href], [role="button"], [role="menuitem"]'));
+    for (var i = 0, m; a && i < 4 && (m = a.closest('.s4-menu')) && m._s4anchor; i++) a = m._s4anchor;
+    var from = opts.from || a || null;
+    d._s4anchor = a || null;
     d._s4from = from; d.style.visibility = '';
     d._s4prev = document.activeElement && document.activeElement !== document.body ? document.activeElement : null;   /* what had focus, for the way back */
     d._s4modeless = modeless(d);
     /* the attribute, not show(): show() would put the cursor in the panel's first field (decision 0049) */
     if (d._s4modeless) { d.setAttribute('open', ''); d.setAttribute('aria-modal', 'false'); } else { d.removeAttribute('aria-modal'); d.showModal(); }
     mark(d);
-    initialFocus(d).focus({ preventScroll: true });
     S4.transition.restore(d);
-    if (!d._s4modeless) S4.transition.scrim(d, true);
+    var hung = place(d);
+    initialFocus(d).focus({ preventScroll: true });
+    d._s4scrim = !d._s4modeless && !hung;
+    if (d._s4scrim) S4.transition.scrim(d, true);
     var p = motion(d, true);
     S4.util.emit(d, 's4-open', { from: from });
     return p;
   }
-  /* decision 0043: sheets are floating panels; like dialogs they pop in (rise or step in from their side, and fade) */
+  /* decision 0091: dialogs and panels emerge out of what opened them and go back into it */
   function motion(d, open, pulled) {
-    if (d.classList.contains('s4-side-sheet') && !narrow()) return S4.transition.pop(d, { open: open, axis: 'x' });
-    return S4.transition.pop(d, { open: open, from: pulled });   /* pulled: how far a finger dragged it down (swipe) */
+    return S4.transition.emerge(d, { open: open, from: open ? cause(d) : null, pulled: pulled });   /* pulled: how far a finger dragged it down (swipe) */
   }
 
   /* swipe down to put it away (phones, decision 0064). Starts only where nothing else wants the finger: not on a field,
@@ -106,7 +136,7 @@
     d._s4closing = true;
     var from = d._s4from;
     var drag = parseFloat(d.style.getPropertyValue('--s4-sheet-drag')) || 0;
-    if (!d._s4modeless) S4.transition.scrim(d, false, drag ? { from: 1 - drag } : undefined);   /* from where the finger left it */
+    if (d._s4scrim) S4.transition.scrim(d, false, drag ? { from: 1 - drag } : undefined);   /* from where the finger left it */
     var p = motion(d, false, opts && opts.pulled);
     return p.then(function () {
       d.close(value || '');
@@ -114,6 +144,7 @@
       d.getAnimations({ subtree: true }).forEach(function (a) { a.cancel(); });
       d.style.transform = '';
       d.style.removeProperty('--s4-sheet-drag');
+      d.removeAttribute('data-s4-anchored'); d.style.left = d.style.top = '';
       d._s4closing = false;
       /* focus goes back to the opener; with none (opened by a shortcut with nothing focused) to what had focus; with neither
          to the main landmark, never <body> (decisions 0065 and 0069) */

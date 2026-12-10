@@ -1,7 +1,8 @@
-/* The motion patterns (decision 0046). Every transition in Orion names one of these; nothing else may set a duration
+/* The motion patterns (decisions 0046, 0091). Every transition in Orion names one of these; nothing else may set a duration
    or an easing (npm run check:motion rejects it). Each token is a "<duration> <easing>" pair for the transition and
    animation shorthands: `transition: transform var(--s4-motion-ink), background-color var(--s4-motion-state);`
-   The patterns that make a surface appear (reveal, follow, pop, rise, switch) live in motion.js as S4.transition.*.
+   The patterns that make a surface appear (reveal, emerge, switch) live in motion.js as S4.transition.*, which reads
+   its timings from these tokens.
    Reduced motion comes with the springs underneath: everything that moves takes 0ms, fades stay. See docs/foundations/motion.md. */
 @layer s4.motion {
   :where(:root) {
@@ -17,6 +18,17 @@
     --s4-motion-morph-calm: var(--s4-motion-spring-settle-duration) var(--s4-motion-spring-settle);
     /* Bend: an icon turns into its next state (chevrons, sort arrows). */
     --s4-motion-bend: var(--s4-motion-spring-bend-duration) var(--s4-motion-spring-bend);
+    /* Emerge (decision 0091): glass comes out of its cause. The glass layer grows on the ink spring (ink's own small
+       overshoot), shrinks back on the calm one, and its content fades in behind it. S4.transition.emerge reads them. */
+    --s4-motion-emerge: var(--s4-motion-spring-ink-duration) var(--s4-motion-spring-ink);
+    --s4-motion-emerge-calm: var(--s4-motion-spring-fast-spatial-calm-duration) var(--s4-motion-spring-fast-spatial-calm);
+    --s4-motion-emerge-content: var(--md-sys-motion-spring-effects-duration) var(--md-sys-motion-spring-effects);
+    --s4-motion-emerge-delay: 80ms;   /* how long the content waits for the glass (not a pattern: a delay) */
+    /* Switch: sibling views. The views move on the ink spring and fade in on switch-fade (out on state). */
+    --s4-motion-switch: var(--s4-motion-spring-ink-duration) var(--s4-motion-spring-ink);
+    --s4-motion-switch-fade: var(--md-sys-motion-spring-effects-duration) var(--md-sys-motion-spring-effects);
+    /* How long a pointer rests on something before its tooltip shows; app-made hover hints wait the same (GitHub #16). */
+    --s4-motion-hover-delay: 350ms;
     /* Reveal: content opens in place and pushes what is below it (S4.transition.reveal sizes the box); without the
        script, what is inside still fades in on reveal-content. */
     --s4-motion-reveal-content: var(--md-sys-motion-spring-effects-duration) var(--md-sys-motion-spring-effects);
@@ -27,23 +39,70 @@
     --s4-loop-cycle: 1600ms;
   }
 
+  /* Travel (GitHub #3, #14): how far the patterns move, for an app that draws them in its own CSS without orion.js.
+     --_travel is the energy's amount (calm .6, lively 1.25) and turns 0 under reduced motion (the system setting or
+     data-motion="reduced" on <html>), so every travel below becomes "no movement" there and only the fades remain.
+       --s4-travel-emerge          the scale Emerge's glass layer starts at along the axis it grows on (1 = none)
+       --s4-travel-emerge-cross    the scale across that axis (it grows half as much)
+       --s4-travel-emerge-content  how far the content rises as it fades in behind the glass
+       --s4-travel-switch          how far a view slides as views switch
+     They are declared again on every data-energy container, so they follow a scoped energy. The recipe is in
+     docs/foundations/motion.md (Emerge without the script). */
+  :where(:root) { --_travel-on: 1; }
+  @media (prefers-reduced-motion: reduce) { :where(:root) { --_travel-on: 0; } }
+  :where(:root[data-motion="reduced"]) { --_travel-on: 0; }
+  :where(:root, [data-energy]) {
+    --_travel: 1;
+    --s4-travel-emerge: calc(1 - 0.14 * var(--_travel) * var(--_travel-on));
+    --s4-travel-emerge-cross: calc(1 - 0.07 * var(--_travel) * var(--_travel-on));
+    --s4-travel-emerge-content: calc(4px * var(--_travel) * var(--_travel-on));
+    --s4-travel-switch: calc(var(--s4-motion-pattern-shared-axis-distance, 30px) * var(--_travel) * var(--_travel-on));
+  }
+  :where([data-energy="calm"]) { --_travel: 0.6; }
+  :where([data-energy="lively"]) { --_travel: 1.25; }
+
   /* Motion energy: data-energy="calm | standard | lively" on <html> or any container (or S4.theme({ energy })).
      The same patterns, only their amounts change. Calm: no overshoot, a little quicker, shorter travel. Lively: a little
-     more overshoot on Ink, Morph and Bend here (Pop and Rise in motion.js). Reduced motion still wins: these springs
+     more overshoot on Ink, Emerge, Morph and Bend (and Switch with Ink; travel is --_travel above). Reduced motion still wins: these springs
      take 0ms under it like every other spatial spring. State, Reveal, Loop and the -calm patterns never change. */
   :where([data-energy="calm"]) {
     --s4-motion-ink: var(--s4-motion-spring-fast-spatial-calm-duration) var(--s4-motion-spring-fast-spatial-calm);
+    --s4-motion-switch: var(--s4-motion-spring-fast-spatial-calm-duration) var(--s4-motion-spring-fast-spatial-calm);
+    --s4-motion-emerge: var(--s4-motion-spring-fast-spatial-calm-duration) var(--s4-motion-spring-fast-spatial-calm);
     --s4-motion-morph: var(--s4-motion-spring-fast-spatial-calm-duration) var(--s4-motion-spring-fast-spatial-calm);
     --s4-motion-bend: var(--s4-motion-spring-bend-calm-duration) var(--s4-motion-spring-bend-calm);
   }
   :where([data-energy="lively"]) {
     --s4-motion-ink: var(--s4-motion-spring-ink-lively-duration) var(--s4-motion-spring-ink-lively);
+    --s4-motion-switch: var(--s4-motion-spring-ink-lively-duration) var(--s4-motion-spring-ink-lively);
+    --s4-motion-emerge: var(--s4-motion-spring-ink-lively-duration) var(--s4-motion-spring-ink-lively);
     --s4-motion-morph: var(--s4-motion-spring-fast-spatial-lively-duration) var(--s4-motion-spring-fast-spatial-lively);
     --s4-motion-bend: var(--s4-motion-spring-bend-lively-duration) var(--s4-motion-spring-bend-lively);
   }
   :where([data-energy="standard"]:not(:root)) {
     --s4-motion-ink: var(--s4-motion-spring-ink-duration) var(--s4-motion-spring-ink);
+    --s4-motion-switch: var(--s4-motion-spring-ink-duration) var(--s4-motion-spring-ink);
+    --s4-motion-emerge: var(--s4-motion-spring-ink-duration) var(--s4-motion-spring-ink);
     --s4-motion-morph: var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial);
     --s4-motion-bend: var(--s4-motion-spring-bend-duration) var(--s4-motion-spring-bend);
+  }
+
+  /* Emerge's glass layer (decision 0091). While S4.transition.emerge runs, the surface hands its glass (tint, blur, the
+     one-device-pixel line, read from the surface itself) to this layer behind its content, which grows by transform from
+     the cause's side; the content never scales. At rest the attribute is gone and the surface draws its own glass, the
+     same pixels, so every rule of glass.css (0088, solid glass, the guarantee) holds as before. */
+  [data-s4-emerge] { isolation: isolate; }
+  [data-s4-emerge]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background-color: var(--_emerge-bg);
+    box-shadow: var(--_emerge-line);
+    -webkit-backdrop-filter: var(--_emerge-filter);
+    backdrop-filter: var(--_emerge-filter);
+    transform-origin: var(--_emerge-origin, 50% 100%);
+    pointer-events: none;
   }
 }

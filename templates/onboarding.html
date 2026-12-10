@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="orion" content="1.2.0">
+<meta name="orion" content="1.3.0">
 <title>Puck · Welcome</title>
 <meta name="description" content="Puck, an espresso dial-in coach: log every shot, change one thing at a time by taste, and know when your beans are at their best.">
 <!-- Template: Onboarding, as a product (issue 66). The first minute of an app: three short screens that say what it
@@ -17,13 +17,13 @@
      from 960 each step is a split: the picture on a big tinted tile, the words and controls beside it. -->
 <script>(function (k) { try { var t = JSON.parse(localStorage.getItem(k) || 'null'); if (t && t.mode && t.mode !== 'system') document.documentElement.dataset.theme = t.mode; } catch (e) {} })('puck-theme');</script>
 <link rel="preload" href="../components/assets/inter-variable.woff2?v=2edaa7b" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../components/orion.core.min.css?v=cdbbafa">
-<link rel="stylesheet" href="../components/orion.data.min.css?v=510a5e9">
+<link rel="stylesheet" href="../components/orion.core.min.css?v=667340e">
+<link rel="stylesheet" href="../components/orion.data.min.css?v=a0c6ca7">
 <link rel="stylesheet" href="brand/onboarding.css?v=0b55f98">
 <script>(function (k) { try { var c = localStorage.getItem(k + ':color'); if (c) { var s = document.createElement('style'); s.id = 's4-dynamic-color'; s.textContent = c; document.head.appendChild(s); } } catch (e) {} })('puck-theme');</script>   <!-- the visitor's own color, before the first paint (decision 0063) -->
 <style>
   /* the app's own layout: tokens only */
-  .ob { min-block-size: 100dvh; display: grid; grid-template-rows: auto 1fr auto; background: var(--md-sys-color-surface); color: var(--md-sys-color-on-surface); container-type: inline-size; overflow-wrap: anywhere; }   /* the app's own markup wraps a long name itself (Orion's base does it only inside s4- elements, GitHub #5) */
+  .ob { min-block-size: 100dvh; display: grid; grid-template-rows: auto 1fr auto; background: var(--md-sys-color-surface); color: var(--md-sys-color-on-surface); container-type: inline-size; }
   .ob-top { display: flex; align-items: center; justify-content: space-between; gap: var(--s4-space-3); padding: var(--s4-space-3) var(--s4-space-4); padding-block-start: calc(var(--s4-space-3) + env(safe-area-inset-top, 0px)); }
   .pk-mark { display: inline-flex; align-items: center; gap: var(--s4-space-2); margin: 0; font-family: var(--md-sys-typescale-title-large-font); font-size: var(--md-sys-typescale-title-large-size); line-height: var(--md-sys-typescale-title-large-line-height); font-weight: var(--md-sys-typescale-emphasized-title-large-weight); }
   .pk-mark svg { inline-size: var(--s4-space-8); block-size: var(--s4-space-8); }
@@ -218,8 +218,8 @@
   </div>
 </main>
 <script src="../components/assets/icons-phosphor-duotone.js?v=1c570d1"></script>
-<script src="../components/orion.core.min.js?v=aab2bf7"></script>
-<script src="../components/orion.data.min.js?v=fe5978c"></script>
+<script src="../components/orion.core.min.js?v=a50d193"></script>
+<script src="../components/orion.data.min.js?v=82c0772"></script>
 <script>
 /* Puck's brand: tinted from an espresso brown (fidelity keeps it coffee), a humanist display face (decisions 0052, 0055) */
 S4.theme.restore('puck-theme', { mode: 'system', seed: '#6f4e37', variant: 'fidelity', surfaces: 'tinted', display: "'Gill Sans', 'Gill Sans MT', Seravek, Candara, 'Trebuchet MS', sans-serif" });
