@@ -10,6 +10,8 @@
      Morph    S4.transition.move(el, dx, dy)                   a thing lands in a new place (rows after a sort)
               S4.transition.shift(el, from, to)                a dragged thing settles at an offset (a swiped row)
      State    S4.transition.fade(el, open)                     a plain fade, when nothing moves
+              S4.transition.swap(el, text)                     words or an icon swapped in place cross-fade (0093)
+     Switch   S4.transition.roll(el, value)                    a number rolls per digit, at digit size (0093)
    Rules that keep it robust in every browser:
      - surfaces that appear only move (transform) and fade (opacity); reveal is the one pattern that sizes a box, and
        only the box being opened;
@@ -284,11 +286,59 @@
     return settle(el, [a], false);
   }
 
+  /* ---------- nothing just changes (decision 0093) ----------
+     swap(el, text): words a person's action swaps in place (a toggled label, Copy to Copied) cross-fade: State. The new
+     words are the element's text at once (read back, or heard by a screen reader); the old ones fade out over them from a
+     ::before (.s4-swap in motion.css). swap(icon, name) cross-fades an .s4-icon's picture (S4.icon.set calls it).
+     roll(el, value): a number that changes in place rolls per digit, up when it rises and down when it falls, and only
+     the digits that changed (49 to 50 rolls both, 41 to 42 the last): Switch at digit size (.s4-roll). New text that is
+     not the same words around new numbers swaps instead. Both land as plain text; out of sight, or under reduced motion
+     for roll, the text is simply written. */
+  function land(el, to, ms) {
+    el._s4to = to;
+    clearTimeout(el._s4land); el._s4land = setTimeout(function () { if (el._s4to === to) { el.textContent = to; el.removeAttribute('data-s4-rolling'); } }, ms + 40);
+  }
+  function part(cls, from, to, inner) { var s = document.createElement('span'), i = s.appendChild(document.createElement('span')); s.className = cls; s.setAttribute('data-s4-skip', ''); i.textContent = to; (inner ? i : s).setAttribute('data-from', from); return s; }
+  function swap(el, to, from) {
+    var t = timing(el, 'state'), off = !el.getClientRects().length || !t.duration;
+    if (el.classList.contains('s4-icon')) {
+      var reg = window.S4_ICONS, old = el.querySelector('svg:not([data-s4-out])');
+      el.setAttribute('data-icon', to); el.dataset.s4Drawn = to;
+      el.querySelectorAll('[data-s4-out]').forEach(function (o) { o.remove(); });
+      el.insertAdjacentHTML('beforeend', '<svg viewBox="' + reg.viewBox + '" aria-hidden="true" focusable="false">' + reg.icons[to] + '</svg>');
+      if (old && off) old.remove();
+      else if (old) { old.setAttribute('data-s4-out', ''); old.animate([{ opacity: 1 }, { opacity: 0 }], t).finished.then(function () { old.remove(); }, function () {}); el.lastChild.animate([{ opacity: 0 }, { opacity: 1 }], t); }
+      return;
+    }
+    to = String(to); from = from == null ? el.textContent : from;
+    if (from === to || off) { el._s4to = to; el.textContent = to; return; }
+    el.removeAttribute('data-s4-rolling'); el.textContent = ''; el.appendChild(part('s4-swap', from, to));
+    land(el, to, t.duration);
+  }
+  var NUM = /(\d(?:[\d.,]*\d)?)/;
+  function roll(el, value) {
+    var to = String(value), from = el._s4to != null ? el._s4to : el.textContent, a = from.split(NUM), b = to.split(NUM), n = function (x) { return parseFloat(x.replace(/[^\d.-]/g, '')); };
+    if (from === to || M.reduced() || !el.getClientRects().length) { el._s4to = to; el.textContent = to; return; }
+    if (a.length !== b.length || a.some(function (p, i) { return !(i % 2) && p !== b[i]; })) return swap(el, to, from);
+    var dir = n(to) < n(from) ? 'down' : 'up', f = document.createDocumentFragment(), q = '';
+    b.forEach(function (p, i) {
+      var o = i % 2 ? a[i] : p, k = Math.max(o.length, p.length), x, y;
+      for (var j = 0; j < k; j++) {
+        x = o.charAt(o.length - k + j); y = p.charAt(p.length - k + j);
+        if (x === y) { q += y; continue; }
+        f.append(q, part('s4-roll', x, y, 1)); f.lastChild.setAttribute('data-dir', dir); q = '';
+      }
+    });
+    f.append(q);
+    el.setAttribute('data-s4-rolling', ''); el.textContent = ''; el.appendChild(f);
+    land(el, to, timing(el, 'switch').duration);
+  }
+
   /* how long a named spring runs, for things that are timed but are not a transition (a number counting up) */
   function duration(name) { return M.spring(name || 'reveal').duration; }
 
   S4.transition = {
-    duration: duration, shift: shift, energy: energy,
+    duration: duration, shift: shift, energy: energy, swap: swap, roll: roll,
     reveal: reveal, emerge: emerge, scrim: scrim, sharedAxis: sharedAxis, enter: enter, move: move, fade: fade, restore: restore,
     /* old names for Emerge (decision 0091; migrations/1.3.0.json): the same arguments as before */
     follow: alias(function (o) { return o.from === 'bottom' ? 'bottom' : 'top'; }),

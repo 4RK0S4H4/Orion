@@ -95,7 +95,7 @@
     height: var(--s4-icon-size, var(--s4-size-icon));
     color: inherit;
   }
-  .s4-icon > svg { width: 100%; height: 100%; }
+  .s4-icon > svg { grid-area: 1 / 1; width: 100%; height: 100%; }   /* one cell: a swapped icon cross-fades over the last (decision 0093) */
   .s4-icon > svg [opacity] { opacity: var(--s4-icon-duo-opacity); }
   /* Bend (issue 191): chevron-down and chevron-up are two arms hinged where they meet (scripts/build-icons.mjs). Set
      --s4-bend: 1 on the icon or a parent to turn one into the other: each arm swings in the plane about the hinge, through

@@ -8,8 +8,8 @@
      <link rel="stylesheet" href="brand.css">
 
    core.js reads the names the file answers to (--s4-brand) and, when the page's S4.theme seed, variant and surfaces
-   match, generates nothing, loads nothing and repaints nothing. It runs the color engine from core.js itself (the block
-   between "color-kit:begin" and "color-kit:end"), so the file is exactly what the browser would have written.
+   match, generates nothing, loads nothing and repaints nothing. It runs the color engine the browser runs (Orion's color kit,
+   inside m3color.js since round 0071), so the file is exactly what the browser would have written.
    Regenerate it when the brand color changes or after updating Orion.
 
    Usage: node brand.mjs --seed '#4c7a2a' [--variant auto|fidelity|vibrant|tonal|expressive|…] [--surfaces neutral|tinted] --out brand.css
@@ -28,23 +28,23 @@ const SRC = {
   css: first('../tokens/tokens.css', '../assets/orion.css'),
 };
 
-let engine = null;
+let engine = null, m3Text = null;
+/* the build hands over the m3color.js it is about to write, so a brand always follows the kit being built */
+export function useM3(text) { m3Text = text; engine = null; }
 function load() {
   if (engine) return engine;
-  for (const [k, v] of Object.entries(SRC)) if (!v) throw new Error(`brand.mjs: cannot find ${k} next to ${here}`);
+  for (const [k, v] of Object.entries(SRC)) if (!v && !(k === 'm3' && m3Text)) throw new Error(`brand.mjs: cannot find ${k} next to ${here}`);
   const core = readFileSync(SRC.core, 'utf8');
-  const block = core.slice(core.indexOf('/* color-kit:begin'), core.indexOf('/* color-kit:end'));
-  if (!block) throw new Error('brand.mjs: no color-kit block in ' + SRC.core);
   const sandbox = { window: {} };
-  vm.runInNewContext(readFileSync(SRC.m3, 'utf8'), sandbox);
-  vm.runInNewContext(block + '\nthis.colorKit = colorKit;', sandbox);
+  vm.runInNewContext(m3Text || readFileSync(SRC.m3, 'utf8'), sandbox);   /* the color utilities and Orion's color kit after them (window.S4ColorKit) */
+  if (!sandbox.window.S4ColorKit) throw new Error('brand.mjs: no color kit in ' + SRC.m3 + ' (rebuild Orion, or use the m3color.js of the same version)');
   const css = readFileSync(SRC.css, 'utf8');
   const num = (name, d) => { const m = css.match(new RegExp(name + ':\\s*([\\d.]+)')); return m ? +m[1] : d; };   /* the first match is the base (light, standard contrast) value */
   const k = num('--s4-glass-backdrop-contrast-float', 1), br = num('--s4-glass-backdrop-brightness-float', 1);
   const filt = (v) => Math.min(255, Math.max(0, ((v - 127.5) * k + 127.5) * br));
   const glass = { fab: num('--s4-glass-tint-opacity-fab', 0.75), color: num('--s4-glass-tint-opacity-fab-color', 0.9), lo: filt(0), hi: filt(255) };
   const accents = JSON.parse((core.match(/S4\.theme\.accents = (\{[^}]+\})/) || [, '{}'])[1].replace(/'/g, '"').replace(/(\w+):/g, '"$1":'));
-  engine = { kit: sandbox.colorKit(sandbox.window.M3Color, glass), glass, accents };
+  engine = { kit: sandbox.window.S4ColorKit(sandbox.window.M3Color, glass), glass, accents };
   return engine;
 }
 

@@ -34,33 +34,37 @@
     -webkit-tap-highlight-color: transparent;
   }
   .s4-slider:dir(rtl) { --_dir: -1; --_to: left; }
-  /* tracks */
-  .s4-slider::before,
-  .s4-slider::after {
-    content: "";
+  /* tracks: two bars in a clip that is the whole track (its ends round), each placed by transform so the handle, the fill
+     and the gap beside it always move together (decision 0093: a discrete slider glides them to the next stop) */
+  .s4-slider-track {
     position: absolute;
+    inset-inline: 0;
     top: var(--_mid, 50%);
     height: var(--_track-h);
+    border-radius: var(--_round);
+    overflow: clip;
     transform: translateY(-50%);
     pointer-events: none;
   }
-  .s4-slider::before {
+  .s4-slider-track::before,
+  .s4-slider-track::after {
+    content: "";
+    position: absolute;
+    inset-block: 0;
     inset-inline-start: 0;
-    inline-size: max(0px, calc(var(--_x) - var(--_handle-w) / 2 - var(--_gap)));
-    border-start-start-radius: var(--_round);
+    inline-size: 100%;
+  }
+  .s4-slider-track::before {
     border-start-end-radius: var(--_inner);
     border-end-end-radius: var(--_inner);
-    border-end-start-radius: var(--_round);
     background: var(--_active);
+    transform: translateX(calc(var(--_dir) * (var(--_x) - var(--_handle-w) / 2 - var(--_gap) - 100%)));
   }
-  .s4-slider::after {
-    inset-inline-end: 0;
-    inline-size: max(0px, calc(100% - var(--_x) - var(--_handle-w) / 2 - var(--_gap)));
+  .s4-slider-track::after {
     border-start-start-radius: var(--_inner);
-    border-start-end-radius: var(--_round);
-    border-end-end-radius: var(--_round);
     border-end-start-radius: var(--_inner);
     background: var(--_inactive);
+    transform: translateX(calc(var(--_dir) * (var(--_x) + var(--_handle-w) / 2 + var(--_gap))));
   }
   /* stop indicators: the end stop always; every step with data-stops. Dots take the color of the track they sit on. */
   .s4-slider-stops {
@@ -95,19 +99,35 @@
     -webkit-mask-composite: source-in;
     background: linear-gradient(to var(--_to), var(--_stop-on-active) var(--_hx), var(--_stop-on-inactive) 0);
   }
-  .s4-slider-handle {
+  /* the thumb: as wide as the slider and placed by transform so its inline-end edge is the value (it reaches past the
+     slider only toward the inline start, which never scrolls); the handle sits on that edge */
+  .s4-slider-thumb {
     position: absolute;
-    inset-inline-start: var(--_x);
+    inset-inline-start: 0;
     top: var(--_mid, 50%);
     z-index: 1;
+    inline-size: 100%;
+    height: 0;
+    transform: translateX(calc(var(--_dir) * (var(--_x) - 100%)));
+    pointer-events: none;
+  }
+  .s4-slider-handle {
+    position: absolute;
+    inset-inline-end: 0;
+    top: 0;
     width: var(--_handle-w);
     height: var(--_handle-h);
     border-radius: var(--md-sys-shape-corner-full);
     background: var(--_handle);
-    transform: translate(calc(-50% * var(--_dir)), -50%);
-    pointer-events: none;
+    transform: translate(calc(50% * var(--_dir)), -50%);
     transition: width var(--s4-motion-morph);
   }
+  /* a discrete slider (data-stops) glides its handle, fill and gap to the nearest stop on the ink spring, with its small
+     settle, even under the finger (decision 0093, an exception to 0052's rule for dragged things); a continuous slider
+     stays exactly under the finger. Under reduced motion the spring is 0ms. */
+  .s4-slider[data-stops] .s4-slider-thumb,
+  .s4-slider[data-stops] .s4-slider-track::before,
+  .s4-slider[data-stops] .s4-slider-track::after { transition: transform var(--s4-motion-ink); }
   /* ---------- data-value="heading" (decision 0063): the label and the value on one row above the track ----------
      <div class="s4-slider" data-value="heading" data-suffix="%"><label for="hyd">Water</label><input type="range" id="hyd" …></div>
      slider.js puts the label and an <output> (the formatted value) in a .s4-slider-head; an <input type="number"> in the
@@ -229,8 +249,8 @@
   /* on paper the value is what matters; the stop layer reaches half a step past the track and widened the sheet */
   @media print { .s4-slider[data-stops] .s4-slider-stops { display: none; } }
   @media (forced-colors: active) {
-    .s4-slider::before { background: Highlight; forced-color-adjust: none; }
-    .s4-slider::after { background: GrayText; forced-color-adjust: none; }
+    .s4-slider-track::before { background: Highlight; forced-color-adjust: none; }
+    .s4-slider-track::after { background: GrayText; forced-color-adjust: none; }
     .s4-slider-handle { background: CanvasText; forced-color-adjust: none; }
     .s4-slider-stops { display: none; }
   }

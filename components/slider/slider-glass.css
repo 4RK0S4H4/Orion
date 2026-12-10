@@ -1,0 +1,89 @@
+/* Slider: the held thumb as glass (decision 0093 part 1, IN REVIEW). Drafts only: this file is not in orion.css or any
+   bundle; the review lab explore/review-slider-glass.html links it. The owner picks one, and that one moves into
+   slider.css as the default; the rest are deleted.
+
+   A held thumb is lifted off the track, so it floats and may be glass (0004: glass is for what floats). On press the
+   4dp bar grows out of itself (Emerge: transform only, from the bar's own footprint, on the ink spring with its small
+   overshoot) into a small glass lens, and the track, the fill and the stops show through it blurred; on release it
+   settles back to the solid bar. Its edge always meets 3:1 (WCAG 1.4.11): a two-tone ring, an on-surface line outside an
+   inner surface line, so one of the two is at least 3:1 from whatever the lens sits on (scripts/check-glass.mjs proves it
+   for every scheme). Where glass is solid (high contrast, reduced transparency, data-glass="off", no backdrop-filter)
+   there is no lens: the bar stays as it is.
+
+     <div class="s4-slider" data-stops data-label data-thumb="lens">…</div>
+       lens   A, Clear Lens: a round lens 40 across, nearly clear (tint 20%, blur 2px): the fill's edge reads through it
+       pill   B, Frosted Pill: the bar widens sideways into a 64 x 32 pill of standard glass (tint 75%, blur 8px)
+       carry  C, Lens Carries the Value: a 64 x 36 frosted pill with the value inside it, so the eye watches one thing;
+              the value bubble above the thumb is not drawn */
+@layer s4.components {
+  .s4-slider[data-thumb] {
+    --_lens-w: calc(var(--s4-space-10));
+    --_lens-h: var(--_lens-w);
+    --_lens-tint: .2;
+    --_lens-blur: 2px;
+    --_lens-ring: 1px;
+  }
+  .s4-slider[data-thumb="pill"],
+  .s4-slider[data-thumb="carry"] {
+    --_lens-w: var(--s4-space-16);
+    --_lens-h: var(--s4-space-8);
+    --_lens-tint: var(--s4-glass-tint-opacity-float);
+    --_lens-blur: var(--s4-glass-blur-float);
+  }
+  .s4-slider[data-thumb="carry"] { --_lens-h: calc(var(--s4-space-8) + var(--s4-space-1)); }
+
+  .s4-slider[data-thumb] .s4-slider-handle { transition: width var(--s4-motion-morph), background-color var(--s4-motion-state); }
+  .s4-slider[data-thumb] .s4-slider-handle::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: var(--_lens-w);
+    height: var(--_lens-h);
+    border-radius: var(--md-sys-shape-corner-full);
+    background-color: color-mix(in srgb, var(--s4-glass-tint-float) calc(var(--_lens-tint) * 100%), transparent);
+    box-shadow: inset 0 0 0 var(--_lens-ring) var(--md-sys-color-surface), 0 0 0 var(--_lens-ring) var(--md-sys-color-on-surface);
+    -webkit-backdrop-filter: blur(var(--_lens-blur)) saturate(var(--s4-glass-saturation-float));
+    backdrop-filter: blur(var(--_lens-blur)) saturate(var(--s4-glass-saturation-float));
+    /* at rest it is the bar's own footprint (4 x 44), so it grows out of the bar, never out of nowhere */
+    transform: translate(-50%, -50%) scale(calc(var(--s4-space-1) / var(--_lens-w)), calc(var(--_handle-h) / var(--_lens-h)));
+    opacity: 0;
+    transition: transform var(--s4-motion-emerge), opacity var(--s4-motion-state);
+  }
+  /* held: the bar keeps its width (it does not narrow as the plain slider's does) and gives way to the lens */
+  .s4-slider[data-thumb]:is([data-dragging], :has(> input:active)) { --_handle-w: var(--s4-space-1); }
+  .s4-slider[data-thumb]:is([data-dragging], :has(> input:active)) .s4-slider-handle { background-color: transparent; }
+  .s4-slider[data-thumb]:is([data-dragging], :has(> input:active)) .s4-slider-handle::before { transform: translate(-50%, -50%); opacity: 1; }
+
+  /* C: the value rides inside the lens, in the glass's own text color (on-surface on 75% glass: the glass guarantee) */
+  .s4-slider[data-thumb="carry"] .s4-slider-label {
+    bottom: auto;
+    top: 50%;
+    z-index: 1;
+    min-width: 0;
+    padding: 0;
+    background: transparent;
+    color: var(--md-sys-color-on-surface);
+    transform: translate(-50%, -50%) scale(.5);
+    transform-origin: 50% 50%;
+  }
+  .s4-slider[data-thumb="carry"]:is([data-dragging], :has(> input:active)) .s4-slider-label { opacity: 1; transform: translate(-50%, -50%); }
+  .s4-slider[data-thumb="carry"]:not([data-dragging]):not(:has(> input:active)) .s4-slider-label { opacity: 0; }
+
+  /* where glass is solid there is no lens: the bar stays */
+  :root:is([data-contrast="high"], [data-glass="off"]) .s4-slider[data-thumb] .s4-slider-handle::before { display: none; }
+  :root:is([data-contrast="high"], [data-glass="off"]) .s4-slider[data-thumb] .s4-slider-handle { background-color: var(--_handle); }
+  @media (prefers-contrast: more) {
+    :root:not([data-contrast]) .s4-slider[data-thumb] .s4-slider-handle::before { display: none; }
+    :root:not([data-contrast]) .s4-slider[data-thumb] .s4-slider-handle { background-color: var(--_handle); }
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    .s4-slider[data-thumb] .s4-slider-handle::before { display: none; }
+    :root:root .s4-slider[data-thumb] .s4-slider-handle { background-color: var(--_handle); }
+  }
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .s4-slider[data-thumb] .s4-slider-handle::before { display: none; }
+    :root:root .s4-slider[data-thumb] .s4-slider-handle { background-color: var(--_handle); }
+  }
+  @media (forced-colors: active) { .s4-slider[data-thumb] .s4-slider-handle::before { display: none; } }
+}

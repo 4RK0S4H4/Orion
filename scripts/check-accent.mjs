@@ -23,7 +23,7 @@ const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p);
 const hue = (h) => { const s = 0.7, l = 0.45, k = (n) => (n + h / 30) % 12, a = s * Math.min(l, 1 - l), f = (n) => l - a * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1)); return '#' + [f(0), f(8), f(4)].map((v) => Math.round(v * 255).toString(16).padStart(2, '0')).join(''); };
 /* decision 0060: a seed with no variant gets 'fidelity' when muted or deep, else 'vibrant' (core.js AUTO_VARIANT); the named
    accents are proven in vibrant and in the variant they get by default */
-const AUTO = JSON.parse((core.match(/AUTO_VARIANT = (\{[^}]+\})/) || [, '{"chroma":60,"tone":35}'])[1].replace(/(\w+):/g, '"$1":'));
+const AUTO = JSON.parse((readFileSync(join(root, 'components/core/color-kit.js'), 'utf8').match(/AUTO_VARIANT = (\{[^}]+\})/) || [, '{"chroma":60,"tone":35}'])[1].replace(/(\w+):/g, '"$1":'));
 const auto = (seed) => { const h = M3.hct(seed); return h.chroma < AUTO.chroma || h.tone < AUTO.tone ? 'fidelity' : 'vibrant'; };
 const seeds = [...Array.from({ length: 24 }, (_, i) => [hue(i * 15), ['vibrant', 'tonal', 'fidelity', 'expressive']]),
   ...Object.entries(ACCENTS).filter(([, v]) => v && v !== '#000000').map(([, v]) => [v, [...new Set(['vibrant', auto(v)])]])];

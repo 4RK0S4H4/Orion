@@ -1,4 +1,4 @@
-/* Slider behaviour: draws the handle, value label and stops for .s4-slider > input[type=range], keeps --_value (0..1)
+/* Slider behaviour: draws the track, handle, value label and stops for .s4-slider > input[type=range], keeps --_value (0..1)
    and --_steps in sync, and fires s4-change { value } on the slider for every change (the native input and change
    events still fire as usual). data-prefix / data-suffix format the value label and aria-valuetext.
    data-value="heading": the label and the value (or a paired number field) on one row above the track. */
@@ -8,10 +8,10 @@ S4.register('slider', function (scope) {
     var input = s.querySelector(':scope > input[type="range"]');
     if (!input) return;
     var mk = function (cls, parent) { var e = document.createElement('span'); e.className = cls; e.setAttribute('aria-hidden', 'true'); (parent || s).appendChild(e); return e; };
-    var stops = mk('s4-slider-stops');
-    var handle = mk('s4-slider-handle');
+    var track = mk('s4-slider-track'), stops = mk('s4-slider-stops'), thumb = mk('s4-slider-thumb');
+    var handle = mk('s4-slider-handle', thumb);
     var label = mk('s4-slider-label', handle);
-    s.insertBefore(stops, input); s.insertBefore(handle, input);   /* the input stays last, on top */
+    [track, stops, thumb].forEach(function (e) { s.insertBefore(e, input); });   /* the input stays last, on top */
     /* data-value="heading" (decision 0063): the label and the value on one row above the track, and an optional paired
        number field for an exact value; both stay in step with the range */
     var out = null, exact = null;
@@ -50,8 +50,8 @@ S4.register('slider', function (scope) {
       var v = parseFloat(input.value);
       s.style.setProperty('--_value', max > min ? (v - min) / (max - min) : 0);
       s.style.setProperty('--_steps', Math.max(1, Math.round((max - min) / step)));
-      label.textContent = fmt(v);
-      if (out) out.textContent = fmt(v);
+      /* the value rolls per digit as it changes (decision 0093); the first drawing is plain */
+      [label, out].forEach(function (e) { if (e && S4.transition && e._s4to != null) S4.transition.roll(e, fmt(v)); else if (e) e.textContent = e._s4to = fmt(v); });
       if (exact && document.activeElement !== exact) exact.value = exact.type === 'number' ? input.value : Number(input.value).toLocaleString();
       if (s.dataset.prefix || s.dataset.suffix) input.setAttribute('aria-valuetext', fmt(v));
     };
