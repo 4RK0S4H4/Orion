@@ -489,6 +489,10 @@ function focusBox() {
 function tips() {
   return [...document.querySelectorAll('[role="tooltip"], .s4-tooltip')].filter((t) => t.getClientRects().length && t.checkVisibility({ opacityProperty: true })).map((t) => { const r = t.getBoundingClientRect(); return { x: r.left - 2, y: r.top - 2, r: r.right + 2, b: r.bottom + 2 }; });
 }
+/* in the page: the box a pressed control draws its own state in. A field draws the hover, press and focus of the control
+   inside it round its whole box (as focusBox reads it), so a date or select field's own hover layer, which Firefox can
+   finish before the first held frame, is the opener's state and not a snap (round 0076) */
+function ownBox(e) { const r = (e.closest('.s4-text-field') || e).getBoundingClientRect(); return { x: r.left, y: r.top, width: r.width, height: r.height }; }
 const touches = (b, list) => list.some((t) => b.x < t.r && b.x + b.w > t.x && b.y < t.b && b.y + b.h > t.y);
 const inside = (b, f) => !!f && b.x >= f.x && b.y >= f.y && b.x + b.w <= f.r && b.y + b.h <= f.b;
 function nameAt(r) {
@@ -601,14 +605,14 @@ export async function midMotion(page, { moves = MOVES, glitches = true } = {}) {
         /* going back, the button that opened it says so at once (aria-expanded drops, its open look goes): that is the
            opener's own state, as the press is on the way in, not a snap (issue 143) */
         let opener = null;
-        if (step !== 'open' && step !== 'again' && opened && opened.asElement()) { const ob = await opened.asElement().boundingBox().catch(() => null); if (ob) opener = { x: ob.x - 2, y: ob.y - 2, r: ob.x + ob.width + 2, b: ob.y + ob.height + 2 }; }
+        if (step !== 'open' && step !== 'again' && opened && opened.asElement()) { const ob = await opened.asElement().evaluate(ownBox).catch(() => null); if (ob) opener = { x: ob.x - 2, y: ob.y - 2, r: ob.x + ob.width + 2, b: ob.y + ob.height + 2 }; }
         await page.evaluate(listen);
         await page.evaluate(hold, false);   /* in place before the click, so every timer the motion sets can be held at its end */
         await page.evaluate(before);
         await page.evaluate(lines, 'before');
         pressed = opener;
         if (m.toggle && (step === 'open' || step === 'again')) await el.evaluate((e, a) => e.toggleAttribute(a), m.toggle);   /* nothing is pressed: the page does it (a FAB folding as the page scrolls) */
-        else if (step === 'open' || step === 'again' || step === 'prev') { const bb = await el.boundingBox(); if (bb) { pointer = { x: bb.x + bb.width / 2, y: bb.y + bb.height / 2 }; pressed = { x: bb.x - 2, y: bb.y - 2, r: bb.x + bb.width + 2, b: bb.y + bb.height + 2 }; } await el.click({ timeout: 3000 }); }
+        else if (step === 'open' || step === 'again' || step === 'prev') { const bb = await el.boundingBox(), ob = await el.evaluate(ownBox); if (bb) { pointer = { x: bb.x + bb.width / 2, y: bb.y + bb.height / 2 }; pressed = { x: ob.x - 2, y: ob.y - 2, r: ob.x + ob.width + 2, b: ob.y + ob.height + 2 }; } await el.click({ timeout: 3000 }); }
         else if (step === 'escape') await page.keyboard.press('Escape');
         else if (step === 'back') await page.evaluate(() => history.back());
         r = await page.evaluate(collect);
