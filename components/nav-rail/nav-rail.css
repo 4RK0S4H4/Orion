@@ -56,11 +56,8 @@
   /* issue 70: while the edge moves (data-s4-moving, set by nav-rail.js for the length of the Morph), the contents keep
      the expanded layout and the edge clips them: labels never wrap or reflow mid-motion, they fade (State) and are
      revealed or covered by the edge */
-  /* round 0067 (the owner: rows lost their round ends, the grip's line showed, the trees vanished late): the rows themselves
-     (the main action, the items, the titles) and the sliding highlight shrink with the edge, so their pills stay round the
-     whole way; only what a row holds keeps its expanded width (clipped by the row and fading). Anything else in the rail
-     (an app's own block) keeps the expanded width and is clipped by the edge. The grip is never held: held, it
-     was as wide as the rail and lit its line under the pointer that pressed the menu button. */
+  /* round 0067: the rows and the sliding highlight shrink with the edge, so their pills stay round; what a row holds
+     keeps its expanded width (clipped and fading), as does an app's own block. The grip is never held. */
   .s4-nav-rail {
     --_xw: var(--s4-nav-rail-expanded-width, var(--s4-size-nav-rail-expanded));
     --_xin: calc(var(--_xw) - 2 * var(--_pad));                      /* a row's width, expanded (worked out here: a FAB or a tree names its own --_pad) */
@@ -90,12 +87,8 @@
   }
   .s4-nav-rail-header { gap: var(--s4-space-3); }
   .s4-nav-rail-footer { margin-block-start: auto; }
-  /* the items scroll between a fixed header and footer (issue 131, the owner's Desktop Check): with the whole rail scrolling, a
-     window resized from its top or bottom edge carried Settings and the account along the bottom until the items no longer fit,
-     then dropped them out of sight below, so what sat at the bottom of the screen moved and vanished as the edge moved. Now the
-     header (menu button, main action) and the footer stay put at every height and only the items scroll; the rail itself
-     still scrolls when even the header and footer do not fit. The items' block padding (negative margin) keeps the first and
-     last row's ring and hover inside the scrolling box. */
+  /* only the items scroll, between a fixed header and footer, so nothing at the bottom moves as a window's edge moves
+     (issue 131); the rail scrolls when even those do not fit. The negative margin keeps the end rows' ring inside. */
   .s4-nav-rail-items {
     flex: 0 1 auto;
     min-block-size: 0;
@@ -144,7 +137,7 @@
     --_fg: var(--md-sys-color-on-surface);
   }
   /* the rail sizes its FAB, not data-collapsed: the label's column is free (fab.css fixes it to the measured width, issue 190) */
-  .s4-nav-rail .s4-fab > :not(.s4-icon) { margin: 0; max-width: none; grid-template-columns: auto; }
+  .s4-nav-rail .s4-fab > :not(.s4-icon) { margin: 0; max-width: none; grid-template-columns: auto; white-space: normal; }
   /* collapsed, the hidden label must not wrap into a tall column */
   .s4-nav-rail:not([data-expanded], [data-s4-moving]) .s4-fab > :not(.s4-icon) { white-space: nowrap; }
   .s4-nav-rail:is([data-expanded], [data-s4-moving]) .s4-fab { white-space: normal; overflow-wrap: anywhere; text-align: start; }

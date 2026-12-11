@@ -10,10 +10,10 @@ import { fileURLToPath } from 'node:url';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* phrase -> what is true now */
 const BANNED = [
-  [/slides? from (the )?edge/i, 'nothing slides in from a screen edge: panels pop (decisions 0043, 0046)'],
+  [/slides? from (the )?edge/i, 'nothing slides in from a screen edge: panels emerge out of their cause (decisions 0043, 0091)'],
   [/outlined buttons?/i, 'nothing is outlined: buttons are filled, tonal or text (decision 0023)'],
   [/thin outline/i, 'fields are filled, never outlined (decisions 0023, 0024)'],
-  [/side rim/i, 'the glass edge has no side rim: top and bottom only (decision 0034)'],
+  [/side rim/i, 'glass has no rim at all: one device-pixel line all round, only the content-facing edge on docked bars (decision 0088)'],
   [/outlined (chips?|text fields?|cards?)/i, 'nothing is outlined (decision 0023)'],
   [/drop for menus/i, 'menus fade in place (decision 0042)'],
   /* issue 110: the gallery and the button README still listed "outlined" as a look; these catch a variant list that names it */

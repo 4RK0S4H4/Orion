@@ -1702,12 +1702,14 @@
     transition: transform var(--s4-motion-bend);
   }
   .s4-arms > path + path { transform: translateY(calc(var(--_b) * var(--_lift))) rotate(calc(var(--_b) * var(--_turn))); }
-  /* icons that point along the reading direction (back, next, send, undo) mirror in right-to-left; the rest never do.
+  /* icons that point along the reading direction (back, next, send, undo, redo, indent, align start and end, the lists) mirror in right-to-left; the rest never do.
      Add data-mirror to any other icon that points a way, data-mirror="off" to keep one as drawn. */
   .s4-icon:where([data-icon="back"], [data-icon="forward"], [data-icon="chevron-left"], [data-icon="chevron-right"],
                  [data-icon="send"], [data-icon="undo"], [data-icon="redo"], [data-icon="login"], [data-icon="logout"],
                  [data-icon="sidebar"], [data-icon="reply"], [data-icon="arrow-left"], [data-icon="arrow-right"],
-                 [data-icon="skip-back"], [data-icon="skip-forward"], [data-mirror]:not([data-mirror="off"])):dir(rtl) > svg { transform: scaleX(-1); }
+                 [data-icon="skip-back"], [data-icon="skip-forward"],
+                 [data-icon="indent"], [data-icon="outdent"], [data-icon="align-start"], [data-icon="align-end"],
+                 [data-icon="list-bulleted"], [data-icon="list-numbered"], [data-icon="checklist"], [data-mirror]:not([data-mirror="off"])):dir(rtl) > svg { transform: scaleX(-1); }
 
   /* ---------- the shared state layer (M3): a content-colored overlay at the state-layer opacity ----------
      Every interactive S4 component is listed here once, so hover, focus and press look identical everywhere.
@@ -1815,6 +1817,15 @@
       border: 1px solid ButtonText;
     }
     :where(.s4-text-field, .s4-date-picker-field) { border: 1px solid ButtonText; }
+  }
+}
+
+/* Issue 201: inside a popup a tap opened, the item script focused draws no ring (WebKit counts it as :focus-visible);
+   the first navigation key brings it back. In s4.utilities so it beats a component's own ring. */
+@layer s4.utilities {
+  @media (forced-colors: none) {
+    :where([data-s4-input="pointer"]) :where(.s4-menu, [role="menu"], [role="listbox"], [popover]) :focus-visible,
+    :where([data-s4-input="pointer"]) .s4-combobox-option[data-active] { outline: none; }
   }
 }
 
@@ -3354,17 +3365,16 @@
 
   /* ---------- extended FAB: icon + label ---------- */
   .s4-fab:has(> .s4-fab-label) { max-inline-size: 100%; padding-inline: var(--_pad); }
-  /* The label is a clip over its own text, laid out once at the label's full width (fab.js measures it into --_label-w):
-     the text sits in a grid column that keeps that width while the label's box narrows and widens, so folding and
-     unfolding clip and fade the words, never re-wrap them (issue 190, decision 0072). A long label or larger text wraps
-     at rest and the button grows; it keeps those lines while it folds. */
+  /* The label is a clip over its own text, laid out once on one line at its full width (fab.js measures it into --_label-w,
+     rounded up): the words keep that line while the label's box narrows and widens, so folding and unfolding clip and fade
+     them, never re-wrap them (issue 190, decision 0072). A block, not a grid: a grid made the words and a count span beside
+     them two rows. The words never wrap at rest or
+     mid-motion (issue 200: Safari measured them before Inter loaded and wrapped "New Note" at rest); only a label too long
+     for the room it has (fab.js marks it data-s4-wrap) wraps at rest, and the button grows; it keeps those lines while it folds. */
   .s4-fab-label {
-    display: inline-grid;
-    grid-template-columns: var(--_label-w, auto);
-    justify-content: start;
+    display: inline-block;
     overflow: hidden;
-    overflow-wrap: anywhere;
-    white-space: normal;
+    white-space: nowrap;
     max-width: var(--_label-w, 20em);
     margin-inline-start: var(--_gap);
     transition:
@@ -3372,6 +3382,7 @@
       margin var(--s4-motion-morph),
       opacity var(--s4-motion-state);
   }
+  .s4-fab-label[data-s4-wrap] { display: inline-grid; grid-template-columns: var(--_label-w); justify-content: start; white-space: normal; overflow-wrap: anywhere; }
   .s4-fab[data-collapsed] { padding-inline: calc((var(--_h) - var(--_icon)) / 2); }
   .s4-fab[data-collapsed] > .s4-fab-label { max-width: 0; margin-inline-start: 0; opacity: 0; }
 
@@ -4194,11 +4205,8 @@
   /* issue 70: while the edge moves (data-s4-moving, set by nav-rail.js for the length of the Morph), the contents keep
      the expanded layout and the edge clips them: labels never wrap or reflow mid-motion, they fade (State) and are
      revealed or covered by the edge */
-  /* round 0067 (the owner: rows lost their round ends, the grip's line showed, the trees vanished late): the rows themselves
-     (the main action, the items, the titles) and the sliding highlight shrink with the edge, so their pills stay round the
-     whole way; only what a row holds keeps its expanded width (clipped by the row and fading). Anything else in the rail
-     (an app's own block) keeps the expanded width and is clipped by the edge. The grip is never held: held, it
-     was as wide as the rail and lit its line under the pointer that pressed the menu button. */
+  /* round 0067: the rows and the sliding highlight shrink with the edge, so their pills stay round; what a row holds
+     keeps its expanded width (clipped and fading), as does an app's own block. The grip is never held. */
   .s4-nav-rail {
     --_xw: var(--s4-nav-rail-expanded-width, var(--s4-size-nav-rail-expanded));
     --_xin: calc(var(--_xw) - 2 * var(--_pad));                      /* a row's width, expanded (worked out here: a FAB or a tree names its own --_pad) */
@@ -4228,12 +4236,8 @@
   }
   .s4-nav-rail-header { gap: var(--s4-space-3); }
   .s4-nav-rail-footer { margin-block-start: auto; }
-  /* the items scroll between a fixed header and footer (issue 131, the owner's Desktop Check): with the whole rail scrolling, a
-     window resized from its top or bottom edge carried Settings and the account along the bottom until the items no longer fit,
-     then dropped them out of sight below, so what sat at the bottom of the screen moved and vanished as the edge moved. Now the
-     header (menu button, main action) and the footer stay put at every height and only the items scroll; the rail itself
-     still scrolls when even the header and footer do not fit. The items' block padding (negative margin) keeps the first and
-     last row's ring and hover inside the scrolling box. */
+  /* only the items scroll, between a fixed header and footer, so nothing at the bottom moves as a window's edge moves
+     (issue 131); the rail scrolls when even those do not fit. The negative margin keeps the end rows' ring inside. */
   .s4-nav-rail-items {
     flex: 0 1 auto;
     min-block-size: 0;
@@ -4282,7 +4286,7 @@
     --_fg: var(--md-sys-color-on-surface);
   }
   /* the rail sizes its FAB, not data-collapsed: the label's column is free (fab.css fixes it to the measured width, issue 190) */
-  .s4-nav-rail .s4-fab > :not(.s4-icon) { margin: 0; max-width: none; grid-template-columns: auto; }
+  .s4-nav-rail .s4-fab > :not(.s4-icon) { margin: 0; max-width: none; grid-template-columns: auto; white-space: normal; }
   /* collapsed, the hidden label must not wrap into a tall column */
   .s4-nav-rail:not([data-expanded], [data-s4-moving]) .s4-fab > :not(.s4-icon) { white-space: nowrap; }
   .s4-nav-rail:is([data-expanded], [data-s4-moving]) .s4-fab { white-space: normal; overflow-wrap: anywhere; text-align: start; }
@@ -11686,15 +11690,8 @@
 }
 
 /* ---- slider/slider.css ---- */
-/* Slider (M3 Expressive)
-   <div class="s4-slider" data-label data-stops data-prefix="$">
-     <input type="range" min="0" max="2000" step="50" value="1240" aria-label="Monthly Budget">
-   </div>
-   The native range input stays on top (invisible) so dragging, keys, forms and screen readers are native. slider.js adds
-   the handle, value label and stops, and keeps --_value (0..1) in sync. 16dp track: active primary, inactive
-   secondary-container, with a 6dp gap each side of a 4dp x 44dp handle; data-stops adds a
-   dot for each step (there is no stop at the end of the track); data-label shows the value above the handle while dragging or focused (data-prefix / data-suffix
-   format it). Held, the handle is glass in place (0093). */
+/* Slider (M3 Expressive): the native range input stays on top, invisible; slider.js draws the track, handle, label and
+   stops and keeps --_value (0..1) in sync. README.md has the anatomy. */
 @layer s4.components {
   .s4-slider {
     --_value: 0;
@@ -11702,16 +11699,16 @@
     --_handle-w: var(--s4-space-1);
     --_handle-h: calc(var(--s4-space-10) + var(--s4-space-1));
     --_gap: calc(var(--s4-space-1) * 1.5);
-    --_inset: var(--s4-space-hairline);                    /* the handle travels the whole track: at 0% and 100% it sits on the very end, so no sliver of track is left beyond it (decision 0043) */
+    --_inset: var(--s4-space-hairline);                    /* the handle reaches both ends (0043) */
     --_round: calc(var(--_track-h) / 2);
     --_inner: calc(var(--md-sys-shape-corner-extra-small) / 2);
     --_active: var(--md-sys-color-primary);
     --_inactive: var(--md-sys-color-secondary-container);
     --_handle: var(--md-sys-color-primary);
-    --_stop-on-active: var(--md-sys-color-secondary-container);   /* M3 Expressive stop indicator colors */
+    --_stop-on-active: var(--md-sys-color-secondary-container);
     --_stop-on-inactive: var(--md-sys-color-primary);
-    --_x: calc(var(--_inset) + var(--_value) * (100% - 2 * var(--_inset)));   /* handle centre, measured from the inline start */
-    --_dir: 1;                                                /* -1 in right-to-left: the slider fills from the inline start */
+    --_x: calc(var(--_inset) + var(--_value) * (100% - 2 * var(--_inset)));
+    --_dir: 1;
     --_to: right;
     --_tint: color-mix(in srgb, var(--s4-glass-tint-float) calc(var(--s4-glass-tint-opacity-float) * 100%), transparent);
     --_blur: blur(var(--s4-glass-blur-float)) saturate(var(--s4-glass-saturation-float)) contrast(var(--s4-glass-backdrop-contrast-float)) brightness(var(--s4-glass-backdrop-brightness-float));
@@ -11724,8 +11721,7 @@
     -webkit-tap-highlight-color: transparent;
   }
   .s4-slider:dir(rtl) { --_dir: -1; --_to: left; }
-  /* tracks: two bars in a clip that is the whole track (its ends round), each placed by transform so the handle, the fill
-     and the gap beside it always move together (decision 0093: a discrete slider glides them to the next stop) */
+  /* two bars in a clip, placed by transform, so handle, fill and gap move together (0093) */
   .s4-slider-track {
     position: absolute;
     inset-inline: 0;
@@ -11756,7 +11752,7 @@
     background: var(--_inactive);
     transform: translateX(calc(var(--_dir) * (var(--_x) + var(--_handle-w) / 2 + var(--_gap))));
   }
-  /* stop indicators: the end stop always; every step with data-stops. Dots take the color of the track they sit on. */
+  /* stop dots take the color of the track they sit on */
   .s4-slider-stops {
     position: absolute;
     left: 0;
@@ -11768,29 +11764,27 @@
     pointer-events: none;
     background: linear-gradient(to var(--_to), var(--_stop-on-active) var(--_x), var(--_stop-on-inactive) var(--_x));
     --_dot: radial-gradient(circle closest-side, var(--_handle) 100%, transparent 100%);   /* mask: only alpha matters */
-    display: none;   /* only with data-stops: a dot at the end of the track looks odd, most of all with the handle on it */
+    display: none;
   }
-  /* data-stops: the layer is the handle's travel (inset to inset); the dot pattern is one tile per step, shifted half a
-     tile, so dot k sits on value position k. It never reaches past the slider, so it adds no sideways overflow (0066). */
+  /* one dot tile per step, shifted half a tile; never wider than the slider (0066) */
   .s4-slider[data-stops] .s4-slider-stops {
     display: block;
-    --_p: calc(100% / var(--_steps, 10));   /* one step, in this layer's own width */
+    --_p: calc(100% / var(--_steps, 10));
     inset-inline-start: var(--_inset);
     inset-inline-end: auto;
     width: calc(100% - 2 * var(--_inset));
-    /* dots, minus a window around the handle: a dot the handle covers or sits beside is hidden, never half shown */
+    /* no dot beside the handle */
     --_hx: calc(var(--_value) * 100%);
     --_cut: calc(var(--_handle-w) / 2 + var(--_gap) + var(--s4-space-1));
     mask:
-      var(--_dot) calc(-50% / max(var(--_steps, 10) - 1, 1)) 50% / var(--_p) var(--s4-space-1) repeat-x,   /* half a tile back: a position percentage counts (box - tile) */
+      var(--_dot) calc(-50% / max(var(--_steps, 10) - 1, 1)) 50% / var(--_p) var(--s4-space-1) repeat-x,
       linear-gradient(to var(--_to), var(--_handle) calc(var(--_hx) - var(--_cut)), transparent 0, transparent calc(var(--_hx) + var(--_cut)), var(--_handle) 0),
-      linear-gradient(to var(--_to), transparent calc(var(--_p) / 2), var(--_handle) 0, var(--_handle) calc(100% - var(--_p) / 2), transparent 0);   /* the two ends need no dot */
+      linear-gradient(to var(--_to), transparent calc(var(--_p) / 2), var(--_handle) 0, var(--_handle) calc(100% - var(--_p) / 2), transparent 0);
     mask-composite: intersect;
     -webkit-mask-composite: source-in;
     background: linear-gradient(to var(--_to), var(--_stop-on-active) var(--_hx), var(--_stop-on-inactive) 0);
   }
-  /* the thumb: as wide as the slider and placed by transform so its inline-end edge is the value (it reaches past the
-     slider only toward the inline start, which never scrolls); the handle sits on that edge */
+  /* the thumb: slider-wide, placed by transform; the handle sits on its inline-end edge */
   .s4-slider-thumb {
     position: absolute;
     inset-inline-start: 0;
@@ -11849,16 +11843,11 @@
     transition: transform var(--s4-motion-emerge), opacity var(--s4-motion-state);
   }
   .s4-slider:is([data-dragging], :has(> input:active)) .s4-slider-handle::after { opacity: calc(1 - var(--_glass)); }
-  /* a discrete slider (data-stops) glides its handle, fill and gap to the nearest stop on the ink spring, with its small
-     settle, even under the finger (decision 0093, an exception to 0052's rule for dragged things); a continuous slider
-     stays exactly under the finger. Under reduced motion the spring is 0ms. */
+  /* data-stops glides to the nearest stop on the ink spring (0093, an exception to 0052) */
   .s4-slider[data-stops] .s4-slider-thumb,
   .s4-slider[data-stops] .s4-slider-track::before,
   .s4-slider[data-stops] .s4-slider-track::after { transition: transform var(--s4-motion-ink); }
-  /* ---------- data-value="heading" (decision 0063): the label and the value on one row above the track ----------
-     <div class="s4-slider" data-value="heading" data-suffix="%"><label for="hyd">Water</label><input type="range" id="hyd" …></div>
-     slider.js puts the label and an <output> (the formatted value) in a .s4-slider-head; an <input type="number"> in the
-     slider is a paired exact-value field (big numbers), kept in step both ways. */
+  /* data-value="heading" (0063): label and value on one row above the track */
   .s4-slider[data-value="heading"] {
     --_mid: calc(100% - var(--s4-size-touch-target) / 2);
     height: auto;
@@ -11890,7 +11879,7 @@
     font-weight: var(--md-sys-typescale-emphasized-title-large-weight);
     font-variant-numeric: tabular-nums;
   }
-  /* the paired exact-value field: something you type into, so medium corners (decision 0024), filled, never outlined */
+  /* the exact-value field: medium corners (0024), filled */
   .s4-slider-head > :is(input[type="number"], input[inputmode]) {
     box-sizing: border-box;
     inline-size: calc(var(--s4-space-16) * 2);
@@ -11909,7 +11898,7 @@
     appearance: textfield;
   }
   .s4-slider-head > input[type="number"]::-webkit-inner-spin-button { appearance: none; }
-  /* a tap into the field is quiet (the caret shows it); the keyboard gets the full ring (issues 62, 64) */
+  /* quiet on tap, full ring on keys (issues 62, 64) */
   :root:not([data-s4-focus="pointer"]) .s4-slider-head > :is(input[type="number"], input[inputmode]):focus-visible { outline: var(--s4-focus-ring-width) solid var(--s4-focus-ring-color); outline-offset: var(--s4-focus-ring-offset); }
   @media (forced-colors: active) { .s4-slider-head > :is(input[type="number"], input[inputmode]) { border: 1px solid CanvasText; } }
 
@@ -11949,6 +11938,7 @@
     transform: scale(var(--s4-travel-emerge-cross), var(--s4-travel-emerge));
     opacity: 0;
     transition: transform var(--s4-motion-emerge-calm), opacity var(--s4-motion-state);
+    transition-delay: var(--s4-motion-emerge-delay);   /* leaving, the number goes first (issue 202) */
   }
   .s4-slider-value {
     display: inline-block;
@@ -11960,6 +11950,7 @@
     transform: none;
     opacity: 1;
     transition: transform var(--s4-motion-emerge), opacity var(--s4-motion-state);
+    transition-delay: 0s;
   }
   .s4-slider[data-label]:is([data-dragging], :has(> input:is(:active, :focus-visible))) .s4-slider-value {
     transform: none;
@@ -11968,7 +11959,7 @@
     transition-delay: var(--s4-motion-emerge-delay);
   }
 
-  /* the native input: on top, invisible, thumb as wide as the travel inset so pointer positions match the drawing */
+  /* the native input: on top, invisible, its thumb matching the drawing */
   .s4-slider > input[type="range"] {
     position: absolute;
     inset: 0;
@@ -12000,7 +11991,7 @@
   }
   .s4-slider > input:disabled { cursor: default; }
 
-  /* on paper the value is what matters; the stop layer reaches half a step past the track and widened the sheet */
+  /* print: no stop layer */
   @media print { .s4-slider[data-stops] .s4-slider-stops { display: none; } }
   @media (forced-colors: active) {
     .s4-slider-track::before { background: Highlight; forced-color-adjust: none; }
@@ -13239,16 +13230,12 @@
    redefines on-surface-variant as on-surface: secondary text on glass is drawn in the main text color.
    High contrast, reduced transparency, data-glass="off" and browsers without backdrop-filter make the tokens solid. */
 @layer s4.glass {
-  /* THE LINE (decision 0088, amended 2026-12-04 and 2026-12-05, issues 141 and 144): one device pixel wide on every screen
-     (1px, half a pixel at 2x, a third at 3x: the width the tab bar drew since 0064), so it is as thin on a phone as on a 1080p
-     monitor; in the color of the surface it sits on: the glass's own text color (on-surface on surface glass, the FAB's
-     on-color on a FAB) at --_line-strength (20%), a little less on dark glass (17%, below), which read as the 20% ink and
-     16% white 0088 first drew. The color from the surface is the one real fix of issue 141 (a white line cannot show
-     on a light FAB in dark mode); the 1 CSS px and 24% of 141 were a reaction to the Claude app's in-app browser, not to
-     Safari, and are undone (issue 144). --s4-glass-edge-line stays the public token: it is defined here through that rule, so
-     it resolves against the element that draws it (currentColor is kept as a keyword until the line is drawn). Every glass
-     surface reads it from --_hair and --s4-glass-edge-line, so the tab bar and a menu always draw the same line. */
-  /* --s4-size-hairline is the public width (GitHub #7): an app's own glass draws its line as
+  /* THE LINE (decision 0088; issues 141, 144): one device pixel (1px, .5px at 2x, a third at 3x) in the glass's own text
+     color (on-surface on surface glass, the FAB's on-color on a FAB) at --_line-strength, 20% (17% on dark glass, below).
+     --s4-glass-edge-line is defined here so it resolves against the element that draws it; every glass surface reads it
+     with --_hair, so the tab bar and a menu draw the same line. */
+  /* --s4-size-hairline is the public width of the glass line, one device pixel (GitHub #7; not --s4-space-hairline, the
+     2px seam between joined shapes, decision 0060): an app's own glass draws its line as
      `box-shadow: inset 0 0 0 var(--s4-size-hairline) var(--s4-glass-edge-line)`; --_hair is its old private name. */
   :where(:root) { --s4-size-hairline: 1px; --_hair: var(--s4-size-hairline); --_line-strength: 20%; }   /* no weight of its own, so every rule below that turns the line off wins (issue 142) */
   @media (resolution >= 2dppx) { :where(:root) { --s4-size-hairline: .5px; } }

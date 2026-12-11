@@ -40,7 +40,7 @@ export async function knownClasses() {
 
 export function silentAudit() {
   const out = { unknown: [], broken: [], container: [], loud: [], nav: [], overfull: [], reach: [], select: [], sharp: [], shape: [] };
-  const TRUNCATES = '.s4-timeline-label, .s4-app-bar-title, .s4-app-bar-collapsed-title, .s4-titlebar-title, .s4-date-picker-value';   /* the five places (decision 0058) */
+  const TRUNCATES = '.s4-timeline-label, .s4-app-bar-title, .s4-app-bar-collapsed-title, .s4-titlebar-title, .s4-date-picker-value';   /* the five places of decision 0058 (a doc tab's label, the sixth, 0062, ends in an ellipsis on one line and is never split) */
   const known = new Set(window.__s4known || []);
   const skip = (e) => !!e.closest('[data-s4-skip], iframe, template, pre, code, .s4-code, svg, [hidden], [inert], [aria-hidden="true"], .s4-visually-hidden');
   const shown = (e) => { const r = e.getBoundingClientRect(); if (!(r.width > 0 && r.height > 0)) return false; return e.checkVisibility ? e.checkVisibility({ opacityProperty: true, visibilityProperty: true }) : getComputedStyle(e).visibility !== 'hidden'; };

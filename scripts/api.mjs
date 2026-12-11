@@ -56,11 +56,38 @@ const cssClasses = (css) => uniq(words(css.replace(/\/\*[\s\S]*?\*\//g, '').repl
 const cssValues = (css) => uniq(words(css, /\[(data-[a-z0-9-]+="[^"]*")\]/g).map((p) => p.replace('="', '=').slice(0, -1)));
 const kebab = (s) => s.replace(/[A-Z]/g, (c) => '-' + c.toLowerCase());
 
-/* S4.a, S4.a.b and S4.a.b/c/d as the docs write them */
-function docNames(text) {
+/* the members the code gives S4.a: the top-level keys of its object literal (S4.util = { copy: …, release: … }) and every
+   S4.a.b = assignment, so a name defined either way is recorded (round 0076) */
+function members(js, a) {
+  const out = words(js, new RegExp(`\\bS4\\.${a}\\.([a-zA-Z]+)\\s*=[^=]`, 'g'));
+  for (const m of js.matchAll(new RegExp(`\\bS4\\.${a}\\s*=\\s*\\{`, 'g'))) {
+    let depth = 1, i = m.index + m[0].length, key = '', q = null, start = true;
+    for (; i < js.length && depth; i++) {
+      const c = js[i];
+      if (q) { if (c === '\\') i++; else if (c === q) q = null; continue; }
+      if (c === '/' && js[i + 1] === '*') { i = js.indexOf('*/', i + 2) + 1; continue; }
+      if (c === '/' && js[i + 1] === '/') { i = js.indexOf('\n', i); continue; }
+      if (c === "'" || c === '"' || c === '`') { q = c; start = false; continue; }
+      if ('{(['.includes(c)) { depth++; start = false; continue; }
+      if ('})]'.includes(c)) { depth--; continue; }
+      if (depth !== 1) continue;
+      if (c === ',') { start = true; key = ''; continue; }
+      if (!start) continue;
+      if (/[A-Za-z0-9_$]/.test(c)) key += c;
+      else if (c === ':' && key) { out.push(key); start = false; key = ''; }
+      else if (!/\s/.test(c)) { start = false; key = ''; }
+      else if (key && /[A-Za-z]/.test(js[i + 1] || '')) start = false;   /* "get x" or "async f": not a plain key */
+    }
+  }
+  return uniq(out);
+}
+/* S4.a, S4.a.b, S4.a.b/c/d and S4.a.* as the docs write them (S4.a.* names every member the code gives S4.a) */
+function docNames(text, js = '') {
   const out = [];
-  for (const m of (text || '').matchAll(/\bS4\.([a-zA-Z]+)(?:\.([a-zA-Z][a-zA-Z/]*))?/g)) {
-    if (!m[2]) out.push(m[1]); else for (const b of m[2].split('/')) if (b) out.push(m[1] + '.' + b);
+  for (const m of (text || '').matchAll(/\bS4\.([a-zA-Z]+)(?:\.([a-zA-Z][a-zA-Z/]*|\*))?/g)) {
+    if (!m[2]) out.push(m[1]);
+    else if (m[2] === '*') { out.push(m[1]); for (const b of members(js, m[1])) out.push(m[1] + '.' + b); }
+    else for (const b of m[2].split('/')) if (b) out.push(m[1] + '.' + b);
   }
   return uniq(out);
 }
@@ -83,7 +110,7 @@ export function snapshot(reader) {
   const attrs = uniq(words(s.readmes + s.framework, /\b(data-[a-z0-9-]+)/g).filter((a) => codeAttrs.has(a)).concat(Object.keys(D)));
   const attrSet = new Set(attrs);
   const values = uniq(cssValues(s.css).filter((p) => attrSet.has(p.split('=')[0])).concat(Object.entries(D).flatMap(([a, vs]) => vs.map((v) => `${a}=${v}`))));
-  const api = docNames(s.readmes + '\n' + s.framework).filter((n) => defines(s.js, n));
+  const api = docNames(s.readmes + '\n' + s.framework, s.js).filter((n) => defines(s.js, n));
   const evLine = (s.framework.match(/\*\*Events\*\*[^\n]*/) || [''])[0];
   const events = uniq(words(evLine, /`(s4-[a-z-]+)`/g).filter((e) => s.js.includes(`'${e}'`) || s.js.includes(`"${e}"`)));
   let icons = [];
@@ -103,7 +130,7 @@ export function present(reader) {
   out.tokens = uniq(snap.tokens.concat(words(s.css, /(--(?:s4|md)-[a-z0-9-]+)\s*:/g)));
   out.attrs = uniq(words(s.css + s.js, /\b(data-[a-z0-9-]+)/g).concat(words(s.js, /\bdataset\.([a-zA-Z]+)/g).map((x) => 'data-' + kebab(x))));
   out.values = uniq(cssValues(s.css).concat(Object.entries(D).flatMap(([a, vs]) => vs.map((v) => `${a}=${v}`)), words(s.readmes, /\b(data-[a-z0-9-]+="[^"]*")/g).map((p) => p.replace('="', '=').slice(0, -1))));
-  out.api = uniq(docNames(s.js + '\n' + s.readmes + '\n' + s.framework).filter((n) => defines(s.js, n)));
+  out.api = uniq(docNames(s.js + '\n' + s.readmes + '\n' + s.framework, s.js).filter((n) => defines(s.js, n)));
   out.events = uniq(words(s.js, /['"](s4-[a-z-]+)['"]/g));
   return out;
 }

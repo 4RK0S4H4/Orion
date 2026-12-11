@@ -14,7 +14,8 @@ function colorKit(M, glass) {
      scripts/check-accent.mjs reads AUTO_VARIANT, so the proof follows this rule. */
   var AUTO_VARIANT = { chroma: 60, tone: 35 };
   function variantFor(seed) { var h = M.hct(seed); return h.chroma < AUTO_VARIANT.chroma || h.tone < AUTO_VARIANT.tone ? 'fidelity' : 'vibrant'; }
-  function rolesCss(scheme) { return Object.keys(scheme).map(function (k) { return (k.charAt(0) === '-' ? k : '--md-sys-color-' + k) + ':' + scheme[k]; }).join(';'); }
+  function role(k) { return k.charAt(0) === '-' ? k : '--md-sys-color-' + k; }
+  function rolesCss(scheme) { return Object.keys(scheme).map(function (k) { return role(k) + ':' + scheme[k]; }).join(';'); }
   /* Decision 0043: by default a seed colors only the accents (primary and its container, the FAB, selection, focus);
      surfaces, text, outlines and status keep the neutral values in tokens.css. surfaces: 'tinted' is stock M3 (every
      role from the seed). */
@@ -75,7 +76,7 @@ function colorKit(M, glass) {
   function rolesLD(L, D) {
     var css = Object.keys(L).map(function (k) {
       if (typeof L[k] === 'number') return k + ':' + Math.max(L[k], D[k]);   /* a glass tint is a number: light-dark() takes colors only, so the larger one serves both */
-      return (k.charAt(0) === '-' ? k : '--md-sys-color-' + k) + ':light-dark(' + L[k] + ',' + D[k] + ')';
+      return role(k) + ':light-dark(' + L[k] + ',' + D[k] + ')';
     }).join(';');
     /* tinted: the glass tints follow the tinted surfaces (a light or dark scope gets them as plain values in tokens.css) */
     if (L['surface-container']) css += ';--s4-glass-tint-float:light-dark(' + L['surface-container'] + ',' + D['surface-container'] + ')' +

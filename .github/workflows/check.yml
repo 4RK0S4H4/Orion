@@ -68,10 +68,11 @@ jobs:
       - name: Dial presets at 390 dark (webkit)
         if: matrix.browser == 'webkit'
         run: node tests/suite.mjs --browser=webkit --dials-only --dial-modes=phone-dark --shots
-      # Motion frames at 390 dark in WebKit, for review (round 0070): tests/out/frames in the artifact
+      # Motion frames at 390 dark in WebKit, for review (round 0070; round 0072 adds the three Safari fixes, with real taps):
+      # tests/out/frames in the artifact, and the sheet in the log
       - name: Motion frames (webkit)
-        if: matrix.browser == 'webkit'
-        run: node tests/frames.mjs --browser=webkit
+        if: always() && matrix.browser == 'webkit'
+        run: node tests/frames.mjs --browser=webkit --log   # --log: the sheet as base64 in the log too (round 0072)
       - uses: actions/upload-artifact@v4
         if: always()
         with:

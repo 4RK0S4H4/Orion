@@ -14,7 +14,7 @@ and deliberate:
 - **Any accent color on a neutral base.** Surfaces, text and outlines are neutral gray; one accent colors the main button, FAB, selection, switches and focus (decisions 0043, 0045). The accent can be any color; black and white (`mono`, what the stylesheet ships with) is one choice, not the rule. Status uses the fixed tones `success`, `warning`, `info`, `error`.
 - **Very clear glass on floating chrome only** (app bars over scrolled content, nav bar, toolbars, menus, dialogs, sheets),
   with a contrast floor that keeps text WCAG AA over any backdrop. Content is always solid.
-- **Simple, sturdy motion:** dialogs and floating panels pop in, menus fade in place with their items following, ink (state fills) moves with a subtle liquid spring, shared axis between views; only movement and fades, on M3 Expressive springs.
+- **Simple, sturdy motion:** glass (menus, dialogs, panels, snackbars, tooltips) emerges out of what caused it, its content fading in behind (Emerge), ink (state fills) moves with a subtle liquid spring, shared axis between views; only movement and fades, on M3 Expressive springs.
 
 When a question isn't answered here or in the references, do what stock Material 3 Expressive does. That keeps every app
 predictable and lets M3 guidance apply directly. Inventing new components, colors or radii is how a design system drifts.
@@ -31,6 +31,12 @@ Everything ships in this skill's `assets/` folder: `orion.css` (tokens, every co
   prints the tags; the page checker fails a lean page that links too few. Core is about 80 KB gzip, everything 180 KB.
   Icons: a lean page loads `icons-app.js` (25 KB, the icons the templates draw; copy `icons-solar.js` beside it, fetched
   once for any other name), never `icons.js` (every set, 60 KB) unless it switches sets with `S4.icon.use` (decision 0081).
+  A text editor's toolbar names (`bold`, `italic`, `underline`, `strikethrough`, `heading`, `quote`, `code`, `code-block`, `link`,
+  `unlink`, `list-bulleted`, `list-numbered`, `checklist`, `indent`, `outdent`, `align-start|center|end|justify`, `text-color`,
+  `highlight`, `clear-formatting`, `image`, `table`, `horizontal-rule`, `undo`, `redo`, `comment`, `mention`, `emoji`, `attach`) load
+  from `icons-solar.js` the first time a page draws one; the directional ones mirror in right-to-left by themselves (decision 0094).
+  Font: a lean page preloads `inter-app.woff2` (Inter's Latin and Latin Extended subset, 109 KB against 161 KB, tabular and lining
+  figures and small caps kept); an app that needs a character it lacks follows `typography.md` ("Inter for apps") and loads `inter-variable.woff2`.
   Most templates already use it (see their header comment). Prototypes and one-file pages keep `orion.css`/`orion.js`.
 - **An app that brings its own elements** (a framework app moving to Orion in steps, GitHub #6, #12): `orion.tokens.min.css`
   (tokens, modes, dials and base only, about 16 KB gzip) and `orion.input.min.js` (the keyboard-or-pointer attributes

@@ -19,7 +19,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join, extname, resolve } from 'node:path';
 import { sliderAudit } from '../skill/orion/scripts/slider.mjs';
 import { knownClasses, silentAudit, windowAudit, edgeAudit, ringAudit } from '../skill/orion/scripts/silent.mjs';
-import { midMotion, launchOptions } from '../skill/orion/scripts/midmotion.mjs';
+import { midMotion, launchOptions, tapRing, fabRest } from '../skill/orion/scripts/midmotion.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const arg = (n, d) => { const a = process.argv.find((x) => x.startsWith('--' + n + '=')); return a ? a.split('=')[1] : d; };
@@ -1129,7 +1129,9 @@ async function openerAudit(page, add) {
     const opened = await l.evaluate((e, b) => e.getAttribute('aria-expanded') === 'true' || document.querySelectorAll('[popover]:popover-open, dialog[open]').length > b, before.popups);
     if (!opened) { await page.keyboard.press('Escape'); await page.waitForTimeout(300); continue; }
     await page.keyboard.press('Escape');
-    await page.waitForTimeout(650);
+    /* wait for what Escape promises (the opener says closed, the popup has gone) rather than a fixed time: the popup leaves on
+       its exit motion, which a loaded WebKit runner stretched past 650ms (issue 210); 2s is the limit, not the wait */
+    await page.waitForFunction(([k, b]) => { const e = document.querySelector(`[data-qa-opener="${k}"]`); return !e || (e.getAttribute('aria-expanded') !== 'true' && document.querySelectorAll('[popover]:popover-open, dialog[open]').length <= b); }, [i, before.popups], { timeout: 2000, polling: 50 }).catch(() => {});
     const after = await l.evaluate((e, b) => ({ expanded: e.getAttribute('aria-expanded'), popups: document.querySelectorAll('[popover]:popover-open, dialog[open]').length, focus: document.activeElement === e || e.contains(document.activeElement), body: document.activeElement === document.body }), before.popups);
     if (after.expanded === 'true' || after.popups > before.popups) { add(`opener "${name}": Escape did not close what it opened (decision 0073)`); await page.mouse.click(2, 2).catch(() => {}); await page.waitForTimeout(300); }
     else if (!after.focus) add(`opener "${name}": after Escape focus is ${after.body ? 'on <body>' : 'not on the button'} (it goes back to the opener; decision 0073)`);
@@ -1667,6 +1669,10 @@ async function runPage(browser, bname, rel, mode, reduced) {
       await page.evaluate(() => { if (document.activeElement) document.activeElement.blur(); window.scrollTo(0, 0); });
       /* mid-motion (issue 70): rail, dialog, panel, menu, expand, accordion and page frozen at 25, 50 and 75% */
       (await midMotion(page)).forEach(add);
+      (await page.evaluate(fabRest)).forEach((x) => add(`${x} (issue 200)`));   /* after midMotion folded and unfolded every extended FAB */
+      /* real taps where the engine has touch: WebKit draws :focus-visible for script focus after one (issue 201). On a page of
+         its own, so what the taps pick or toggle never reaches the audits below */
+      if (mode.phone) { const tp = await ctx.newPage(); try { await tp.goto(ORIGIN + '/' + rel, { waitUntil: 'load', timeout: 30000 }); await tp.waitForTimeout(450); (await tapRing(tp)).forEach((x) => add(`${x} (issue 201)`)); } finally { await tp.close(); } }
       await page.evaluate(() => { if (document.activeElement) document.activeElement.blur(); window.scrollTo(0, 0); });
     }
     await use(page, add, mode.phone);

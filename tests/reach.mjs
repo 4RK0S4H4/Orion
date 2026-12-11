@@ -12,7 +12,7 @@
      forced    forced-colors: active: every interactive control keeps a visible boundary (border or outline)
      reflowz   320 CSS px wide with text at 200%, two ways (the browser's text size, html { font-size: 200% }; and every element's
                text doubled, as textZoom does): no sideways scroll; with the browser's text size also no word split across lines and
-               no control whose content sticks out of its box, the five truncation places of decision 0058 excepted (decision 0073)
+               no control whose content sticks out of its box, the truncation places of decisions 0058 and 0062 excepted (decision 0073)
      dirflip   dir flipped from ltr to rtl after load (a live language switch): the Ink Track pill, the tabs indicator and the nav
                highlight sit under their selected option again (issue 77)
      long320   50-character phrases and unbroken words injected into every trailing, meta and supporting slot at 320: the page

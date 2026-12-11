@@ -12,15 +12,8 @@
      State    S4.transition.fade(el, open)                     a plain fade, when nothing moves
               S4.transition.swap(el, text)                     words or an icon swapped in place cross-fade (0093)
      Switch   S4.transition.roll(el, value)                    a number rolls per digit, at digit size, calm (0093)
-   Rules that keep it robust in every browser:
-     - surfaces that appear only move (transform) and fade (opacity); reveal is the one pattern that sizes a box, and
-       only the box being opened;
-     - Emerge grows the glass layer, never the content: while it runs the surface's tint, blur and line are drawn by a
-       layer behind its content (::after, motion.css) that grows by transform from the cause's side; the content fades
-       in behind it, rising 4px; at rest the surface draws its own glass again, the same pixels;
-     - nothing is cloned; glass is glass from the first frame;
-     - each element runs one transition at a time: a new one starts from where the old one was showing;
-     - under reduced motion everything that moves takes 0ms and only fades remain.
+   The rules every pattern keeps (transform and opacity only, Emerge grows the glass layer and never the content, nothing
+   cloned, one transition per element, reduced motion) are in docs/foundations/motion.md.
    Each returns a Promise (true when it finished, false when a newer transition replaced it).
    follow(), pop(), rise() and tip() (decision 0046) are old names for Emerge, kept until 1.4.0 so existing apps keep
    working; drop(), slide(), containerTransform() and unfold() are gone (migrations/1.3.0.json). */
@@ -58,28 +51,33 @@
     return now;
   }
   function track(el, anim) { el._s4anims.push(anim); return anim; }
+  /* done when every animation reaches its end by the clock (false once one was cancelled), not on finished promises,
+     which WebKit can settle half a second late (issue 210) */
   function settle(el, anims, keep) {
-    return Promise.all(anims.map(function (a) { return a.finished; })).then(function () {
-      if (!keep) anims.forEach(function (a) { a.cancel(); });   /* opened: the styles of the element take over */
-      return true;
-    }, function () { return false; });
+    return new Promise(function c(r, l) {
+      l = 0;
+      anims.forEach(function (a, p, t) {
+        p = a.playState; t = a.effect.getComputedTiming().endTime - a.currentTime;
+        l = p == 'idle' || l < 0 ? -1 : p == 'finished' ? l : Math.max(l, t > 1 ? t : 1);
+      });
+      /* running or held: look again when the last should end; done: drop the held end state unless kept */
+      l > 0 ? setTimeout(c, l + 16, r) : r(!l && (keep || anims.forEach(function (a) { a.cancel(); }), true));
+    });
   }
   /* ---------- emerge (decision 0091): glass comes out of what caused it ----------
-     The glass layer grows by transform from the edge that touches its cause: the far edge leads on the Emerge spring (the
-     ink spring, with ink's small overshoot), the near edge holds. How far it grows scales with the surface (14% of its
-     size, 4 to 44px), so a tooltip and a panel land in the same time. Its content never scales: it fades in just behind,
-     rising 4px once the glass is most of the way there (80ms; a menu's items one after another). Leaving: the content goes first, then the layer shrinks back toward
-     the cause on the calm spring and fades. A surface that paints nothing (a chat message) only brings its content in. */
+     The glass layer grows by transform from the edge touching its cause (14% of its size, 4 to 44px; the far edge leads on
+     the Emerge spring); the content never scales and fades in just behind. Leaving: the content first, then the layer
+     shrinks back on the calm spring and fades (docs/foundations/motion.md). */
   var KEEP = ['background-color', 'box-shadow', 'backdrop-filter', '-webkit-backdrop-filter', 'overflow', 'position'], ON = 'data-s4-emerge';
   /* which edge of el faces its cause, and the point the layer grows from (el's own px) */
   function cause(el, from) {
-    var r = el.getBoundingClientRect(), w = r.width, h = r.height, cs = getComputedStyle(el), s = 'bottom', x = w / 2, y = h / 2, k, out, near;
+    var r = el.getBoundingClientRect(), w = r.width, h = r.height, cs = getComputedStyle(el), s = 'bottom', x = w / 2, y = h / 2, k, out;
     if (from && from.getBoundingClientRect) {
       var a = from.getBoundingClientRect(), ax = a.left + a.width / 2, ay = a.top + a.height / 2;
-      /* the side the cause's middle lies furthest outside of; under the surface (a FAB under the card it opened): the nearest edge */
+      /* the side the cause's middle lies furthest outside of; under the surface (a FAB under the card it opened) that is the
+         nearest edge, since how far inside an edge it lies is the same number negated */
       out = { top: r.top - ay, bottom: ay - r.bottom, left: r.left - ax, right: ax - r.right };
       for (k in out) if (out[k] > out[s]) s = k;
-      if (out[s] <= 0) { near = { top: ay - r.top, bottom: r.bottom - ay, left: ax - r.left, right: r.right - ax }; s = 'bottom'; for (k in near) if (near[k] < near[s]) s = k; }
       x = ax - r.left; y = ay - r.top;
     } else if (from === 'top') s = from;
     else if (from === 'start' || from === 'end') s = (from === 'start') === (cs.direction === 'rtl') ? 'right' : 'left';
@@ -109,7 +107,8 @@
     opts = opts || {};
     var open = opts.open !== false, list = el._s4parts || [], anims = [];
     var running = (el._s4anims || []).some(function (a) { return a.playState === 'running'; });
-    var ls = running && el.hasAttribute(ON) && getComputedStyle(el, '::after'), seen = list.map(function (p) { return running ? getComputedStyle(p).opacity : null; });
+    /* where its glass layer stands; with no layer (its content was leaving on its own glass, issue 202) it reads whole */
+    var ls = running && getComputedStyle(el, '::after'), seen = list.map(function (p) { return running ? getComputedStyle(p).opacity : null; });
     begin(el);
     list.forEach(function (p) { p.getAnimations().forEach(function (a) { a.cancel(); }); });
     if (!ls) hand(el, false);
@@ -126,22 +125,34 @@
       el.childNodes.forEach(function (n) { if (n.nodeType === 3 && n.nodeValue.trim()) { var w = document.createElement('span'); el.insertBefore(w, n); w.appendChild(n); } });
       list = el.children;
     }
-    list = el._s4parts = Array.prototype.slice.call(list);
-    var glass = hand(el, true), c = el._s4cause = open || !el._s4cause ? cause(el, opts.from) : el._s4cause, wait = open || ls ? 0 : 1;
-    var lay = function (frames, name, delay, pe) { anims.push(track(el, el.animate(frames, timing(el, name, { pseudoElement: pe || '::after', delay: delay * wait })))); };
-    if (glass) {
-      el.style.setProperty('--_emerge-origin', c.origin);
-      if (!M.reduced()) lay([{ transform: ls ? ls.transform : open ? c.small : 'none' }, { transform: open ? 'none' : c.small }], open ? 'emerge' : 'emerge-calm', 40);
-      var f = [{ opacity: ls ? ls.opacity : +!open }, { opacity: +open }]; lay(f, 'state', 120);
-      if (getComputedStyle(el, '::before').content !== 'none') lay(f, 'state', 120, '::before');   /* a panel's grabber comes and goes with its glass */
+    list = el._s4parts = [].slice.call(list);
+    var wait80 = parseFloat(S4.util.css('--s4-motion-emerge-delay', el)) || 80, glass, both = open || ls;
+    /* opening, the layer grows at once and the content waits; leaving, the surface keeps its own glass, standing still,
+       until its words have faded, then hands it to the layer (issue 202: in WebKit a moving backdrop-filter layer stopped
+       drawing and left the words on the page) */
+    function layer() {
+      var c = el._s4cause = open || !el._s4cause ? cause(el, opts.from) : el._s4cause;
+      var lay = function (frames, name, delay, pe) { anims.push(track(el, el.animate(frames, timing(el, name, { pseudoElement: pe || '::after', delay: delay })))); };
+      glass = hand(el, true);
+      if (glass) {
+        el.style.setProperty('--_emerge-origin', c.origin);
+        if (!M.reduced()) lay([{ transform: ls ? ls.transform : open ? c.small : 'none' }, { transform: open ? 'none' : c.small }], open ? 'emerge' : 'emerge-calm', 0);
+        var f = [{ opacity: ls ? ls.opacity : +!open }, { opacity: +open }], d = both ? 0 : wait80; lay(f, 'state', d);
+        if (getComputedStyle(el, '::before').content !== 'none') lay(f, 'state', d, '::before');   /* a panel's grabber comes and goes with its glass */
+      }
+      return anims;
     }
-    var wait80 = parseFloat(S4.util.css('--s4-motion-emerge-delay', el)) || 80;
+    if (both) layer();
     list.forEach(function (p, i) {
       var o = seen[i] != null ? seen[i] : +!open;
       anims.push(track(el, p.animate([{ opacity: o, transform: open && seen[i] == null ? 'translateY(' + travel(el, 4) + 'px)' : 'none' }, { opacity: +open, transform: 'none' }],
         timing(el, open ? 'emerge-content' : 'state', { delay: open ? (glass && !ls ? wait80 : 0) + Math.min(i, 8) * step : 0 }))));
     });
-    return settle(el, anims, !open).then(function (done) { if (done && open) hand(el, false); return done; });
+    return settle(el, anims, !both || !open).then(function (done) {
+      if (done && !both) { anims = []; return settle(el, layer(), true); }
+      if (done && open) hand(el, false);
+      return done;
+    });
   }
   /* old names (decisions 0042, 0046; until 1.4.0): every glass entrance is Emerge, with the meaning each `from` had */
   function alias(edge) {
@@ -152,8 +163,7 @@
   function fade(el, open) {
     open = open !== false;
     var now = begin(el);
-    var a = track(el, M.animate(el, [{ opacity: now ? now.opacity : (open ? 0 : 1) }, { opacity: open ? 1 : 0 }], open ? 'effects' : 'fast-effects'));
-    return settle(el, [a], !open);
+    return settle(el, [track(el, M.animate(el, [{ opacity: now ? now.opacity : +!open }, { opacity: +open }], open ? 'effects' : 'fast-effects'))], !open);
   }
 
   /* ---------- reveal: content opens in place (accordion, inline expand, disclosure, a chip leaving its set) ----------
@@ -170,7 +180,7 @@
        outside the box sideways shows from the first frame, not when the motion ends (round 0067) */
     el.style.overflow = x ? 'clip visible' : 'visible clip';
     if (x) el.style.whiteSpace = 'nowrap';   /* closing sideways, its words keep their line and are cut, never re-wrapped (issue 190) */
-    var anims = [], kids = Array.prototype.slice.call(el.children.length ? el.children : []);
+    var anims = [], kids = [].slice.call(el.children.length ? el.children : []);
     if (x) {
       var cs = getComputedStyle(el), gap = opts.gap || 0;
       anims.push(track(el, M.animate(el, [
@@ -193,8 +203,8 @@
   function scrim(dialog, open, opts) {
     open = open !== false;
     var s = M.spring(open ? 'effects' : 'fast-effects');
-    var from = opts && typeof opts.from === 'number' ? opts.from : (open ? 0 : 1);   /* the scrim of a dragged panel leaves from where the finger left it */
-    var a = dialog.animate([{ opacity: from }, { opacity: open ? 1 : 0 }], { duration: s.duration, easing: s.easing, pseudoElement: '::backdrop', fill: open ? 'none' : 'forwards' });
+    var from = opts && typeof opts.from === 'number' ? opts.from : +!open;   /* the scrim of a dragged panel leaves from where the finger left it */
+    var a = dialog.animate([{ opacity: from }, { opacity: +open }], { duration: s.duration, easing: s.easing, pseudoElement: '::backdrop', fill: open ? 'none' : 'forwards' });
     a.id = 's4-scrim';
     return a;
   }
@@ -207,7 +217,7 @@
     var t = track(el, el.animate([{ transform: now ? now.transform : 'translateX(' + d + 'px)' }, { transform: 'none' }], timing(el, 'switch')));   /* Switch rides the ink spring (0091) */
     var o = track(el, el.animate([{ opacity: now ? now.opacity : 0 }, { opacity: 1 }], timing(el, 'switch-fade')));
     clip(el, !!d);
-    return settle(el, [t, o], false).then(function (x) { clip(el, false); return x; });
+    return settle(el, [t, o]).then(function (x) { clip(el, false); return x; });
   }
 
   /* ---------- move: a thing lands in a new place (FLIP). dx, dy: where it was, measured from where it is now ---------- */
@@ -234,7 +244,7 @@
   function movers(el) {
     if (!el.querySelector('[data-fixed]')) return [el];
     var out = [];
-    Array.prototype.forEach.call(el.children, function (c) { out = out.concat(c.matches('[data-fixed]') || !c.querySelector('[data-fixed]') ? [c] : movers(c)); });
+    [].forEach.call(el.children, function (c) { out = out.concat(c.matches('[data-fixed]') || !c.querySelector('[data-fixed]') ? [c] : movers(c)); });
     return out;
   }
   /* along: what changes with the view outside it (the bar's title and Back, a nav bar that steps aside): it fades out with
@@ -274,7 +284,7 @@
     begin(surface);
     (surface._s4parts || []).forEach(function (p) { p.getAnimations().forEach(function (a) { a.cancel(); }); });
     hand(surface, false);
-    surface.style.visibility = ''; surface.style.overflow = '';
+    surface.style.visibility = surface.style.overflow = '';
     if (source) source.style.visibility = '';
   }
 
@@ -282,8 +292,7 @@
      The caller has already set the element's own transform to `to`; this plays the way there from `from`. */
   function shift(el, from, to) {
     begin(el);
-    var a = track(el, M.animate(el, [{ transform: from }, { transform: to }], 'settle'));
-    return settle(el, [a], false);
+    return settle(el, [track(el, M.animate(el, [{ transform: from }, { transform: to }], 'settle'))]);
   }
 
   /* ---------- nothing just changes (decision 0093) ----------

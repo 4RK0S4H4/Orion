@@ -52,7 +52,7 @@ exactly (GitHub #7). `--_hair` is its old private name.
 | `prefers-contrast: more` or contrast level high | Solid (`surface-container`), no blur, no edge line |
 | `prefers-reduced-transparency: reduce` or `data-glass="off"` on `<html>` | Solid |
 | Browser without `backdrop-filter` | Solid |
-| Contrast level medium | 80% tint |
+| Contrast level medium | 86% tint (`--s4-glass-tint-opacity-medium-contrast`) |
 | Forced colors | Solid with a real border |
 | `prefers-reduced-motion` | Unchanged (glass doesn't move); transitions into it follow the motion rules |
 
@@ -88,7 +88,7 @@ white line on a light FAB and on light glass, about 1.1:1; Orion's own line read
 **Dense** glass (GitHub #10): glass that carries sentences over a busy page takes the modal tint without being modal: `--s4-glass-tint-opacity-dense` (90%, 96% on a phone under 600 wide). It is opt-in only: nothing turns dense by itself, and every other glass keeps 75%. Mark `data-glass="dense"` on a menu or popup whose items are sentences, over busy text (a list of rows or tinted tiles, where the text behind reads through its own lines at 75%); a menu with short two-line items stays at 75%. `check-glass` proves text and items on it as at the float tint. Medium contrast keeps the firmer of the two; high contrast, reduced transparency and `data-glass="off"` stay solid.
 
 ## Items on glass
-Floating action buttons are glass too (decisions 0025, 0028): tinted with their own color at `--s4-glass-tint-opacity-fab` (75%); the default monochrome FAB keeps 3:1 or better over any backdrop (`scripts/check-glass.mjs` prints the seeded worst case).
+Floating action buttons are glass too (decisions 0025, 0028): tinted with their own color. The default FAB is `--s4-glass-tint-opacity-fab` (75%); a FAB in any other color reads its per-color tint token, `--s4-glass-tint-opacity-fab-color` (90%; decision 0032, `tertiary-container` 0.99 in light, decision 0063); and with a seed `core.js` raises a FAB's tint only as far as its label needs (decision 0060). The default monochrome FAB keeps 3:1 or better over any backdrop (`scripts/check-glass.mjs` proves every color and prints the seeded worst case).
 
 Controls inside a glass surface (a dialog's fields, a menu's chips) stay your UI: they keep their own color at full fill (`--s4-glass-item-fill: 1`; lower it to let the blurred backdrop tint them), so the glass supplies the depth and the items stay clean (decisions 0015, 0023, 0043).
 - Nothing on glass is outlined, as nowhere in Orion: fields, chips and buttons are filled; items on glass are tints, never solid patches (`check-glass` proves them). The focus ring is the only line.

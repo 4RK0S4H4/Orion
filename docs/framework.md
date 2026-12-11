@@ -89,9 +89,9 @@ inside of `orion.js`) can change at any time.
 - **Tokens**: every `--md-sys-*` and `--s4-*` custom property in `tokens/tokens.css` (not `--_*`).
 - **Public knobs**: `--s4-content-max`, `--s4-gap`, `--s4-min`, `--s4-split-list`, `--s4-split-support`, `--s4-stat-min`,
   `--s4-pane-padding`, `--s4-app-inset-bottom` (read only), `--s4-nav-rail-expanded-width`, `--s4-inspector-width`, `--s4-tree-guides`.
-- **JavaScript**: `S4.theme(…)`, `S4.theme(options, element)` (a scoped theme), `S4.theme.restore(key, defaults)`, `S4.transition.energy(el)`, `S4.snackbar(…)`, `S4.app.go(app, view)`,
-  `S4.split.open(split, on)`, `S4.transition.*`, `S4.motion.animate/spring/reduced`, `S4.icon.add/use/names`,
-  `S4.init(scope)`, `S4.register(name, fn)`, `S4.util.css/emit`, `S4.desktop.platform/format/matches/inspector`,
+- **JavaScript**: `S4.theme(…)`, `S4.theme(options, element)` (a scoped theme), `S4.theme.restore(key, defaults)`, `S4.theme.audit()`, `S4.theme.dials/keys`, `S4.transition.energy(el)`, `S4.snackbar(…)`, `S4.app.go(app, view)`,
+  `S4.split.open(split, on)`, `S4.transition.*`, `S4.motion.animate/spring/reduced`, `S4.icon.add/use/names/set`,
+  `S4.init(scope)`, `S4.register(name, fn)`, `S4.util.css/emit/copy/release/land/onLayoutChange/say/multiselect`, `S4.desktop.platform/format/matches/inspector/regions`,
   `S4.commands.add/remove/run/get/list/enabled/checked/menu/refresh/native/accelerator`, `S4.menubar.render/focus`,
   `S4.docTabs.add/select/close/reopen/move/modified/tabs/current`, `S4.tree.render/load/select/open/rename/selected/cut/paste/reveal/focus`,
   `S4.menu.open/close` (with submenus: `data-submenu`), `S4.palette.*`.

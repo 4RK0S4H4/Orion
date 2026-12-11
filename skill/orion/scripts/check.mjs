@@ -25,7 +25,7 @@ import { resolve, dirname, basename, join, parse, sep } from 'node:path';
 import { createServer } from 'node:http';
 import { fileURLToPath } from 'node:url';
 import { knownClasses, silentAudit, windowAudit, edgeAudit, ringAudit } from './silent.mjs';
-import { midMotion, launchOptions } from './midmotion.mjs';
+import { midMotion, launchOptions, tapRing, fabRest } from './midmotion.mjs';
 import { cursorAudit } from './cursor.mjs';
 import { swapAudit } from './swap.mjs';
 import { sliderAudit } from './slider.mjs';
@@ -433,7 +433,10 @@ for (const page of pages) {
       report(await audited(), `view "${name}"`);
     }
     /* mid-motion (issue 70): the rail, dialogs, panels, menus, expands, accordions and pages frozen at 25, 50 and 75% */
-    (await midMotion(p)).forEach((x) => errors.add(`[${v.name}] ${x}${/\((snap|late|shape|affordance)\)/.test(x) ? ' (round 0067: what moves, moves with its motion)' : /\((text scales|size animated|not Emerge|wrong side)\)/.test(x) ? ' (decision 0091: glass comes out of its cause with Emerge; only its glass layer grows)' : /\(place\)/.test(x) ? ' (issue 193: a select\'s list hangs from its field)' : /\(re-wrap\)/.test(x) ? ' (decision 0072, issue 190: what changes size keeps its words where they are)' : /\(switch clip\)/.test(x) ? ' (issue 192: Switch clips its views to the box they switch in)' : ': nothing may wrap or reflow while it moves (lay it out at its end size and clip or fade it)'}`));
+    (await midMotion(p)).forEach((x) => errors.add(`[${v.name}] ${x}${/\((snap|late|shape|affordance)\)/.test(x) ? ' (round 0067: what moves, moves with its motion)' : /\((text scales|size animated|not Emerge|wrong side)\)/.test(x) ? ' (decision 0091: glass comes out of its cause with Emerge; only its glass layer grows)' : /\(place\)/.test(x) ? ' (issue 193: a select\'s list hangs from its field)' : /\(re-wrap\)/.test(x) ? ' (decision 0072, issue 190: what changes size keeps its words where they are)' : /\(switch clip\)/.test(x) ? ' (issue 192: Switch clips its views to the box they switch in)' : /\(leave order\)/.test(x) ? ' (issue 202, decision 0091: leaving, the words go first, then the glass)' : ': nothing may wrap or reflow while it moves (lay it out at its end size and clip or fade it)'}`));
+    /* a popup a finger opens draws no ring on what it focuses (issue 201) */
+    (await tapRing(p)).forEach((x) => errors.add(`[${v.name}] ${x} (issue 201, round 0061)`));
+    (await p.evaluate(fabRest)).forEach((x) => errors.add(`[${v.name}] ${x} (issue 200)`));   /* after the FAB folded and unfolded */
     /* where a question appears: by its button, else the bottom card, never centred (decision 0090) */
     (await questionAudit(p)).forEach((x) => errors.add(`[${v.name}] ${x}`));
     /* where the cursor goes when something opens (decisions 0049, 0087) */

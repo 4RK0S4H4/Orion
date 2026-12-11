@@ -1,12 +1,5 @@
-/* Slider (M3 Expressive)
-   <div class="s4-slider" data-label data-stops data-prefix="$">
-     <input type="range" min="0" max="2000" step="50" value="1240" aria-label="Monthly Budget">
-   </div>
-   The native range input stays on top (invisible) so dragging, keys, forms and screen readers are native. slider.js adds
-   the handle, value label and stops, and keeps --_value (0..1) in sync. 16dp track: active primary, inactive
-   secondary-container, with a 6dp gap each side of a 4dp x 44dp handle; data-stops adds a
-   dot for each step (there is no stop at the end of the track); data-label shows the value above the handle while dragging or focused (data-prefix / data-suffix
-   format it). Held, the handle is glass in place (0093). */
+/* Slider (M3 Expressive): the native range input stays on top, invisible; slider.js draws the track, handle, label and
+   stops and keeps --_value (0..1) in sync. README.md has the anatomy. */
 @layer s4.components {
   .s4-slider {
     --_value: 0;
@@ -14,16 +7,16 @@
     --_handle-w: var(--s4-space-1);
     --_handle-h: calc(var(--s4-space-10) + var(--s4-space-1));
     --_gap: calc(var(--s4-space-1) * 1.5);
-    --_inset: var(--s4-space-hairline);                    /* the handle travels the whole track: at 0% and 100% it sits on the very end, so no sliver of track is left beyond it (decision 0043) */
+    --_inset: var(--s4-space-hairline);                    /* the handle reaches both ends (0043) */
     --_round: calc(var(--_track-h) / 2);
     --_inner: calc(var(--md-sys-shape-corner-extra-small) / 2);
     --_active: var(--md-sys-color-primary);
     --_inactive: var(--md-sys-color-secondary-container);
     --_handle: var(--md-sys-color-primary);
-    --_stop-on-active: var(--md-sys-color-secondary-container);   /* M3 Expressive stop indicator colors */
+    --_stop-on-active: var(--md-sys-color-secondary-container);
     --_stop-on-inactive: var(--md-sys-color-primary);
-    --_x: calc(var(--_inset) + var(--_value) * (100% - 2 * var(--_inset)));   /* handle centre, measured from the inline start */
-    --_dir: 1;                                                /* -1 in right-to-left: the slider fills from the inline start */
+    --_x: calc(var(--_inset) + var(--_value) * (100% - 2 * var(--_inset)));
+    --_dir: 1;
     --_to: right;
     --_tint: color-mix(in srgb, var(--s4-glass-tint-float) calc(var(--s4-glass-tint-opacity-float) * 100%), transparent);
     --_blur: blur(var(--s4-glass-blur-float)) saturate(var(--s4-glass-saturation-float)) contrast(var(--s4-glass-backdrop-contrast-float)) brightness(var(--s4-glass-backdrop-brightness-float));
@@ -36,8 +29,7 @@
     -webkit-tap-highlight-color: transparent;
   }
   .s4-slider:dir(rtl) { --_dir: -1; --_to: left; }
-  /* tracks: two bars in a clip that is the whole track (its ends round), each placed by transform so the handle, the fill
-     and the gap beside it always move together (decision 0093: a discrete slider glides them to the next stop) */
+  /* two bars in a clip, placed by transform, so handle, fill and gap move together (0093) */
   .s4-slider-track {
     position: absolute;
     inset-inline: 0;
@@ -68,7 +60,7 @@
     background: var(--_inactive);
     transform: translateX(calc(var(--_dir) * (var(--_x) + var(--_handle-w) / 2 + var(--_gap))));
   }
-  /* stop indicators: the end stop always; every step with data-stops. Dots take the color of the track they sit on. */
+  /* stop dots take the color of the track they sit on */
   .s4-slider-stops {
     position: absolute;
     left: 0;
@@ -80,29 +72,27 @@
     pointer-events: none;
     background: linear-gradient(to var(--_to), var(--_stop-on-active) var(--_x), var(--_stop-on-inactive) var(--_x));
     --_dot: radial-gradient(circle closest-side, var(--_handle) 100%, transparent 100%);   /* mask: only alpha matters */
-    display: none;   /* only with data-stops: a dot at the end of the track looks odd, most of all with the handle on it */
+    display: none;
   }
-  /* data-stops: the layer is the handle's travel (inset to inset); the dot pattern is one tile per step, shifted half a
-     tile, so dot k sits on value position k. It never reaches past the slider, so it adds no sideways overflow (0066). */
+  /* one dot tile per step, shifted half a tile; never wider than the slider (0066) */
   .s4-slider[data-stops] .s4-slider-stops {
     display: block;
-    --_p: calc(100% / var(--_steps, 10));   /* one step, in this layer's own width */
+    --_p: calc(100% / var(--_steps, 10));
     inset-inline-start: var(--_inset);
     inset-inline-end: auto;
     width: calc(100% - 2 * var(--_inset));
-    /* dots, minus a window around the handle: a dot the handle covers or sits beside is hidden, never half shown */
+    /* no dot beside the handle */
     --_hx: calc(var(--_value) * 100%);
     --_cut: calc(var(--_handle-w) / 2 + var(--_gap) + var(--s4-space-1));
     mask:
-      var(--_dot) calc(-50% / max(var(--_steps, 10) - 1, 1)) 50% / var(--_p) var(--s4-space-1) repeat-x,   /* half a tile back: a position percentage counts (box - tile) */
+      var(--_dot) calc(-50% / max(var(--_steps, 10) - 1, 1)) 50% / var(--_p) var(--s4-space-1) repeat-x,
       linear-gradient(to var(--_to), var(--_handle) calc(var(--_hx) - var(--_cut)), transparent 0, transparent calc(var(--_hx) + var(--_cut)), var(--_handle) 0),
-      linear-gradient(to var(--_to), transparent calc(var(--_p) / 2), var(--_handle) 0, var(--_handle) calc(100% - var(--_p) / 2), transparent 0);   /* the two ends need no dot */
+      linear-gradient(to var(--_to), transparent calc(var(--_p) / 2), var(--_handle) 0, var(--_handle) calc(100% - var(--_p) / 2), transparent 0);
     mask-composite: intersect;
     -webkit-mask-composite: source-in;
     background: linear-gradient(to var(--_to), var(--_stop-on-active) var(--_hx), var(--_stop-on-inactive) 0);
   }
-  /* the thumb: as wide as the slider and placed by transform so its inline-end edge is the value (it reaches past the
-     slider only toward the inline start, which never scrolls); the handle sits on that edge */
+  /* the thumb: slider-wide, placed by transform; the handle sits on its inline-end edge */
   .s4-slider-thumb {
     position: absolute;
     inset-inline-start: 0;
@@ -161,16 +151,11 @@
     transition: transform var(--s4-motion-emerge), opacity var(--s4-motion-state);
   }
   .s4-slider:is([data-dragging], :has(> input:active)) .s4-slider-handle::after { opacity: calc(1 - var(--_glass)); }
-  /* a discrete slider (data-stops) glides its handle, fill and gap to the nearest stop on the ink spring, with its small
-     settle, even under the finger (decision 0093, an exception to 0052's rule for dragged things); a continuous slider
-     stays exactly under the finger. Under reduced motion the spring is 0ms. */
+  /* data-stops glides to the nearest stop on the ink spring (0093, an exception to 0052) */
   .s4-slider[data-stops] .s4-slider-thumb,
   .s4-slider[data-stops] .s4-slider-track::before,
   .s4-slider[data-stops] .s4-slider-track::after { transition: transform var(--s4-motion-ink); }
-  /* ---------- data-value="heading" (decision 0063): the label and the value on one row above the track ----------
-     <div class="s4-slider" data-value="heading" data-suffix="%"><label for="hyd">Water</label><input type="range" id="hyd" …></div>
-     slider.js puts the label and an <output> (the formatted value) in a .s4-slider-head; an <input type="number"> in the
-     slider is a paired exact-value field (big numbers), kept in step both ways. */
+  /* data-value="heading" (0063): label and value on one row above the track */
   .s4-slider[data-value="heading"] {
     --_mid: calc(100% - var(--s4-size-touch-target) / 2);
     height: auto;
@@ -202,7 +187,7 @@
     font-weight: var(--md-sys-typescale-emphasized-title-large-weight);
     font-variant-numeric: tabular-nums;
   }
-  /* the paired exact-value field: something you type into, so medium corners (decision 0024), filled, never outlined */
+  /* the exact-value field: medium corners (0024), filled */
   .s4-slider-head > :is(input[type="number"], input[inputmode]) {
     box-sizing: border-box;
     inline-size: calc(var(--s4-space-16) * 2);
@@ -221,7 +206,7 @@
     appearance: textfield;
   }
   .s4-slider-head > input[type="number"]::-webkit-inner-spin-button { appearance: none; }
-  /* a tap into the field is quiet (the caret shows it); the keyboard gets the full ring (issues 62, 64) */
+  /* quiet on tap, full ring on keys (issues 62, 64) */
   :root:not([data-s4-focus="pointer"]) .s4-slider-head > :is(input[type="number"], input[inputmode]):focus-visible { outline: var(--s4-focus-ring-width) solid var(--s4-focus-ring-color); outline-offset: var(--s4-focus-ring-offset); }
   @media (forced-colors: active) { .s4-slider-head > :is(input[type="number"], input[inputmode]) { border: 1px solid CanvasText; } }
 
@@ -261,6 +246,7 @@
     transform: scale(var(--s4-travel-emerge-cross), var(--s4-travel-emerge));
     opacity: 0;
     transition: transform var(--s4-motion-emerge-calm), opacity var(--s4-motion-state);
+    transition-delay: var(--s4-motion-emerge-delay);   /* leaving, the number goes first (issue 202) */
   }
   .s4-slider-value {
     display: inline-block;
@@ -272,6 +258,7 @@
     transform: none;
     opacity: 1;
     transition: transform var(--s4-motion-emerge), opacity var(--s4-motion-state);
+    transition-delay: 0s;
   }
   .s4-slider[data-label]:is([data-dragging], :has(> input:is(:active, :focus-visible))) .s4-slider-value {
     transform: none;
@@ -280,7 +267,7 @@
     transition-delay: var(--s4-motion-emerge-delay);
   }
 
-  /* the native input: on top, invisible, thumb as wide as the travel inset so pointer positions match the drawing */
+  /* the native input: on top, invisible, its thumb matching the drawing */
   .s4-slider > input[type="range"] {
     position: absolute;
     inset: 0;
@@ -312,7 +299,7 @@
   }
   .s4-slider > input:disabled { cursor: default; }
 
-  /* on paper the value is what matters; the stop layer reaches half a step past the track and widened the sheet */
+  /* print: no stop layer */
   @media print { .s4-slider[data-stops] .s4-slider-stops { display: none; } }
   @media (forced-colors: active) {
     .s4-slider-track::before { background: Highlight; forced-color-adjust: none; }

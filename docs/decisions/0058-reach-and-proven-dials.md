@@ -18,7 +18,7 @@ And did the brand dials (0055) hold everywhere?
    hides chrome, uses the full sheet and prints link addresses in prose only. `data-s4-print="hide"` hides anything else.
 3. **Text grows, it is not cut**: buttons, chips and FABs are `block-size: max-content; min-block-size: <height>`;
    list headlines and nav labels wrap; button groups wrap; tabs scroll; long words break anywhere. Truncation is by
-   design only for the timeline label, top app bar title, title bar title, text field value and date value. Avatars clip
+   design only for the timeline label, top app bar title, title bar title, text field value and date value (and, from decision 0062, a document tab's label: six places). Avatars clip
    initials inside the disc. Never fix a height on a control that holds text.
 4. **Forced colors**: buttons, icon buttons and fields get a system-color border; checkboxes and radios are visible.
 5. **Keyboard**: every focusable thing shows the focus ring at 3:1 or more (date fields and the vibrant toolbar fixed).
