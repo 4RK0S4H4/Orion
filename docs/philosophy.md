@@ -17,7 +17,7 @@ The personal layer is short and deliberate:
 - **Title Case** for labels; sentences stay sentence case.
 - **Any accent on a neutral base.** Surfaces stay neutral gray; one accent color, any color, marks actions and selection (decisions 0043, 0045). Black and white is the owner's favorite accent and what the stylesheet ships with, but it is a choice, not the language.
 - **Glass on floating chrome** and nowhere else.
-- **Simple, sturdy motion**: dialogs and floating panels pop, menus fade in place, shared axis between views; controls answer where they are (decisions 0022, 0042, 0043).
+- **Simple, sturdy motion**: glass (menus, dialogs, panels, snackbars, tooltips) emerges out of what caused it, shared axis between views; controls answer where they are (decisions 0022, 0043, 0091).
 - **Normal before expressive** (decision 0043): where Material decorates (tinted surfaces, halos, sheets that slide up the screen), Orion does the plain thing.
 - **Brand dials** (decision 0055): an app makes Orion its own with a short list of checked settings (accent, gray temperature, page tone, corners, typefaces), never by restyling components.
 - **One language, three places**: phones, desktop windows and desktop apps share the components; density and the window layer adapt them.
@@ -38,8 +38,9 @@ reduced transparency, or a browser without backdrop blur all turn it solid.
 
 ## 4. Motion that never gets in the way
 
-Motion says where something came from and keeps out of the way. Dialogs and floating panels pop (rise 16px and fade), menus fade in
-place with their items following, nothing slides in from a screen edge, snackbars rise, and sibling views move along a shared axis. Only
+Motion says where something came from and keeps out of the way. Glass emerges out of its cause (decision 0091): a menu, a
+dialog, a panel, a snackbar or a tooltip grows from the side that touches the button or edge it came from, its content fading in behind and
+never scaling; nothing slides in from a screen edge, and sibling views move along a shared axis. Only
 transform and opacity animate, one transition per element at a time, so fast taps can never leave anything half-open.
 Movement uses M3 Expressive springs; fades use effects springs that never overshoot. Reduced motion makes movement
 instant. (Decision 0022 replaced the earlier container transform and menu emerge.)

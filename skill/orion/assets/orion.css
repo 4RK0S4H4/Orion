@@ -13185,7 +13185,8 @@
      Safari, and are undone (issue 144). --s4-glass-edge-line stays the public token: it is defined here through that rule, so
      it resolves against the element that draws it (currentColor is kept as a keyword until the line is drawn). Every glass
      surface reads it from --_hair and --s4-glass-edge-line, so the tab bar and a menu always draw the same line. */
-  /* --s4-size-hairline is the public width (GitHub #7): an app's own glass draws its line as
+  /* --s4-size-hairline is the public width of the glass line, one device pixel (GitHub #7; not --s4-space-hairline, the
+     2px seam between joined shapes, decision 0060): an app's own glass draws its line as
      `box-shadow: inset 0 0 0 var(--s4-size-hairline) var(--s4-glass-edge-line)`; --_hair is its old private name. */
   :where(:root) { --s4-size-hairline: 1px; --_hair: var(--s4-size-hairline); --_line-strength: 20%; }   /* no weight of its own, so every rule below that turns the line off wins (issue 142) */
   @media (resolution >= 2dppx) { :where(:root) { --s4-size-hairline: .5px; } }

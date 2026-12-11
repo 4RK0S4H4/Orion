@@ -6,9 +6,10 @@ from in brackets, e.g. [0088]. A rule that a later decision replaced is not stat
 stale: fix this page. Where this page and the code disagree, see [Discrepancies](#appendix-b-discrepancies).
 
 - **Version:** 1.3.0, unreleased (`package.json`; 1.2.0 is the last release, 2026-12-06). Written 2026-12-11 against
-  `s4-orion` at `ce39edd` (round 0070 merged).
-- **In progress:** decision 0093 and round 0072 are built on branches not yet merged. Their rules are marked
-  **(in progress)** where they appear and gathered in [Appendix A](#appendix-a-in-progress).
+  `s4-orion` at `ce39edd` (round 0070 merged); brought up to date in round 0076 (rounds 0071 to 0075 merged: decisions
+  0093 and 0094, issues 200 to 202 and 210 to 212).
+- **In review:** only part 1 of decision 0093, a glass slider thumb, waits for the owner; it is marked **(in review)** and
+  described in [Appendix A](#appendix-a-in-review).
 - **Numbers** below were read from `tokens/src/*.tokens.json` (via `tokens/tokens.css`), `components/*/*.css`,
   `components/core/core.js` and `scripts/budgets.mjs`, not copied from older prose.
 - Words: Title Case for labels (buttons, tabs, headings, column headers, menu items), sentence case for sentences (helper
@@ -34,7 +35,7 @@ stale: fix this page. Where this page and the code disagree, see [Discrepancies]
 16. [Versions and upgrades](#16-versions-and-upgrades)
 17. [Checks: what is proven](#17-checks-what-is-proven)
 18. [Writing Orion's own code](#18-writing-orions-own-code)
-- [Appendix A: in progress](#appendix-a-in-progress)
+- [Appendix A: in review](#appendix-a-in-review)
 - [Appendix B: discrepancies](#appendix-b-discrepancies)
 
 ---
@@ -122,8 +123,13 @@ stale: fix this page. Where this page and the code disagree, see [Discrepancies]
 
 ## 3. Type
 
-- **Inter** is the default and the only bundled face (`inter-variable.woff2` for apps, `inter-site.woff2`, a Latin
-  subset, for sites); load it from the bundle so `tnum`, `case`, `zero` and `frac` work. [0007, 0063, 0066]
+- **Inter** is the default and the only bundled face; load it from the bundle so `tnum`, `case`, `zero` and `frac` work.
+  Three cuts: `inter-variable.woff2` (the whole font) for `orion.css`, `orion.min.css` and `orion.tokens.min.css`;
+  `inter-app.woff2` for the lean bundle (`orion.core.min.css`: Latin and Latin Extended, punctuation and symbols, weights
+  400 to 900, the features Orion uses; budget 118 KB); `inter-site.woff2` (Latin and Latin-1) for sites. An app that needs
+  a character the app cut lacks, or a weight under 400, loads `inter-variable.woff2` with its own `@font-face` after
+  Orion's. `npm run check:font` fails a template or runtime script that uses a character its cut lacks
+  (`tests/fixtures/bad-glyph.html`). [0007, 0063, 0066, 0094]
 - The 15 M3 roles with M3 sizes and line heights; **letter spacing tuned for Inter**, not Roboto. [0055]
 - Display, headline and title-large are weight 600; titles and labels 500; body 400; emphasized (700) for the one moment
   that needs more. [0055]
@@ -307,8 +313,9 @@ dial value in markup (`S4.theme.audit()`). Never invent a value. [0055, 0067, 00
 - **Nothing re-wraps mid-motion**: whatever changes size keeps its contents laid out at their end size and is clipped or
   faded by its moving edge (the FAB's label is a one-column grid at its full measured width, `--_label-w`). The page
   checker freezes every motion at 25, 50 and 75%. [0072, issue 190]
-- Never re-insert an element while it is touched; never animate it under the finger. [0052] (A discrete slider's glide is
-  an exception **in progress**, 0093.)
+- Never re-insert an element while it is touched; never animate it under the finger. [0052] The one exception: a
+  discrete slider (`data-stops`) glides its thumb, fill and gap to the nearest stop on the ink spring (the native input
+  under the finger never moves); continuous sliders stay under the finger. [0093]
 - **Reduced motion**: every spatial spring takes 0ms and the travel tokens go to 0; only fades remain. Loop is still.
   [0046, 0091]
 - Nothing slides in from a screen edge as a sheet; nothing docks. Docked bars never emerge. [0043, 0091]
@@ -336,7 +343,12 @@ dial value in markup (`S4.theme.audit()`). Never invent a value. [0055, 0067, 00
   energy), so every surface lands in the same time.
 - **Text never stretches**: the content fades in behind once the glass is most of the way there (after
   `--s4-motion-emerge-delay`), rising 4px (`--s4-travel-emerge-content`), a menu's items one after another.
-- Leaving is the reverse on the calm spring, the content first, with no overshoot.
+- Leaving is the reverse on the calm spring, with no overshoot, **content first**: the words fade on the surface's own
+  glass, standing still, and only then does the layer take the glass and shrink and fade (in WebKit a moving layer with a
+  backdrop filter stopped drawing at once and left the words on the page). The mid-motion checker fails a word that shows
+  while its glass shrinks or fades (`tests/fixtures/bad-leave-glass.html`). [0091, issue 202]
+- A transition is done when its animations reach their end **by the clock** (`settle` in `components/motion/motion.js`),
+  not when the browser settles their `finished` promises, which WebKit can put off for half a second. [issue 210]
 - While it runs, the surface hands its glass to a `::after` layer (`[data-s4-emerge]`); at rest it draws its own glass
   again, so every glass rule holds at rest.
 - A modal's page dims with `S4.transition.scrim(dialog, open)`.
@@ -361,10 +373,19 @@ dial value in markup (`S4.theme.audit()`). Never invent a value. [0055, 0067, 00
   springs and 60% of the travel; lively a little more overshoot (7% at most) and 125% of the travel. State, Reveal, Loop
   and the `-calm` patterns never change. Reduced motion still wins.
 
-### Nothing just changes (in progress, 0093)
+### Nothing just changes [0093]
 - Every visible change on a person's action names a pattern: words a control swaps cross-fade (State,
-  `S4.transition.swap(el, text)`); icons bend (chevrons) or cross-fade (`S4.icon.set` does it); numbers roll per digit
-  (Switch at digit size, `S4.transition.roll(el, value)`). See [Appendix A](#appendix-a-in-progress).
+  `S4.transition.swap(el, text)`); icons bend (chevrons) or cross-fade (`S4.icon.set` does it); numbers roll per digit,
+  only the digits that changed, up or down with the value (Switch at digit size, `S4.transition.roll(el, value)`; tabular
+  figures; the element's text is always the final value). Used by toggle labels, the copy button, chart and table toggles,
+  selection counts, filter badges and counts, board lane counts, the tag counter, slider values and site pricing.
+- Instant only for typing (and what follows each keystroke), under reduced motion (except fades), on a page's first
+  drawing and for large data refreshes.
+- A discrete slider glides to its stop (above). The track is two bars in a clip (`.s4-slider-track`), the handle rides
+  `.s4-slider-thumb`.
+- Proof: `skill/orion/scripts/swap.mjs` (page checker and suite) presses every toggle and fails words that change with
+  nothing moving (`tests/fixtures/bad-swap.html`).
+- **(In review)** a glass slider thumb while dragging: [Appendix A](#appendix-a-in-review).
 
 ## 8. Placement and places
 
@@ -421,7 +442,9 @@ Do, then offer Undo, instead of "Are you sure?".
 - **Connected button groups are the Ink Track**: a filled track, the neutral selection slides on Ink with a calm-Ink
   trailing copy; multi-select fills in place and fuses neighbours; on glass the glass is the track. [0059, 0082]
 - One tonal tool per toolbar. [0065]
-- FABs are glass in their own color (§6). The rail's FAB label sizes freely. [0025, round 0070]
+- FABs are glass in their own color (§6). The rail's FAB label sizes freely. [0025, round 0070] An extended FAB's label is
+  one line at rest: its words never wrap, their width is read with a Range and read again when a face loads, the text or
+  the room changes; only a label too long for its room wraps (`data-s4-wrap`). [round 0072, issue 200]
 - No hover halos: controls answer in place. [0043]
 
 ### Navigation and shell (app, layout, page, top-app-bar, nav-bar, nav-rail, tabs, toolbar, search, desktop, menubar, doc-tabs, statusbar, commands, breadcrumbs, pagination, stepper)
@@ -561,6 +584,10 @@ Do, then offer Undo, instead of "Are you sure?".
 - A container that takes focus only to hold the place (`tabindex="-1"` on main, a view, a page, a dialog's box) rings only
   while `<html data-s4-input="key">` (set by `core.js`, or `orion.input.min.js` without it). Never write a ring on `:focus`
   alone or rely on `:focus-visible` for such containers. [round 0061, 0069]
+- **Inside a popup a finger opened, nothing rings**: a menu, a select's list, a listbox or a popover puts focus on its
+  first or chosen item from script, and WebKit counts that as `:focus-visible`; while `data-s4-input` is `pointer` nothing
+  inside them (and no combobox's active option) draws a ring, and the first navigation key brings it back. The page checker
+  and suite tap every popup opener and fail a ring (`tests/fixtures/bad-tap-ring.html`). [round 0072, issue 201]
 - Every focusable thing shows the focus ring at 3:1 or more. [0058]
 - Grid tables, selection keys, F6 regions: §10 and §11.
 
@@ -570,9 +597,9 @@ Do, then offer Undo, instead of "Are you sure?".
   `data-mirror="off"`); charts keep their physical axes. [0058]
 - **Print is light**: dark is screen-only; `components/base/print.css` gives a white page and hides chrome;
   `data-s4-print="hide"` hides anything else. [0058]
-- **Text grows, it is not cut**: controls use `min-block-size`; labels wrap; tabs scroll. **Truncation only in five
-  places**: the timeline label, the top app bar title, the title bar title, a text field's value, the date value (and
-  doc-tab labels, 0062; see Appendix B). A truncated name gets a `title` or shows in full somewhere. [0058, 0062]
+- **Text grows, it is not cut**: controls use `min-block-size`; labels wrap; tabs scroll. **Truncation only in six
+  places**: the timeline label, the top app bar title, the title bar title, a text field's value, the date value and a
+  document tab's label (0062). A truncated name gets a `title` or shows in full somewhere. [0058, 0062]
 - **A word is never split to fit a box** outside those places: wrap between words, move under, scroll inside a wrap, or
   scale. Trailing, meta and status text wraps and is not a truncation place. No sideways page scroll at 320 wide with text
   at 200%. [0073]
@@ -608,7 +635,11 @@ Do, then offer Undo, instead of "Are you sure?".
   once components arrive) and `orion.input.min.js` (sets `data-s4-input` / `data-s4-focus`). The base layer leaves an app's
   own markup alone. [0069; GitHub #5, #6, #11, #12]
 - Icons: a lean app page loads `icons-app.js` (any other name fetches `icons-solar.js` once); `icons.js` only if the app
-  switches icon sets. Sites: `icons-site.js`. [0068, 0081]
+  switches icon sets. Sites: `icons-site.js`. [0068, 0081] The 26 writing-tool icons (a text editor's toolbar: `bold`,
+  `italic`, `heading`, the lists, `indent`, the alignments, `text-color`, `table`, `redo`, `comment`, `mention`, `emoji` and
+  the rest) are in all three sets but not in `icons-app.js`: the first one a page draws fetches `icons-solar.js` once.
+  Those that point along the text mirror in right-to-left; alignment is named by text direction (`align-start`,
+  `align-end`), never left or right. [0094]
 - **Budgets** live in `scripts/budgets.mjs` (KB, gzip level 9) and are never raised to fit; within 5% of one, win room
   back first. A raise needs a decision. [0081]
 
@@ -617,7 +648,7 @@ Do, then offer Undo, instead of "Are you sure?".
   | Site | css 44, js 30, font 70, icons 12, total 150 |
   | App core | css 44, js 40 |
   | Packs | data 44, commands 12, desktop 13, direct 10, inputs 35, sitekit 10 |
-  | Lean template | 170; app icons 28 |
+  | Lean template | 170; app icons 28; app font 118 |
   | Tokens-only / input script | css 17 / 0.5 |
   | Full bundle | css 66, js 124 |
 
@@ -645,9 +676,11 @@ Do, then offer Undo, instead of "Are you sure?".
 `check:glass` (97 schemes a mode, dense glass, items on glass, FAB labels over 192 seeded schemes, the vibrant toolbar),
 `check:accent` (216 accent schemes, syntax colors on 282 tinted schemes, the neutral Ink Track label), `check:scopes`
 (scoped dials), `check:motion` (pattern tokens and `S4.transition.*` only; Emerge for glass; no flat Bend; energy bounds),
-`check:words` (banned old-look phrases, and the old product name outside records), `check:clipboard`, `check:bundle` (stale
+`check:words` (banned old-look phrases, and the old product name outside records), `check:font` (every character a
+template or runtime uses is in its Inter cut) [0094], `check:clipboard`, `check:bundle` (stale
 generated output, budgets, packs per page, site templates on the site bundle), `check:api` (public names against the last
-release).
+release; the snapshot records every `S4.*` name the docs list, including members of object literals such as
+`S4.util = { copy: … }` and everything under a documented `S4.x.*`).
 
 ### The page checker (`node skill/orion/scripts/check.mjs page.html`)
 Each page at 390 dark and 1280 light. **Fails:** console errors, failed requests, unknown icons, sideways scroll, text below
@@ -662,7 +695,9 @@ centred question [0090]; a cursor put in a field by anything but the person [004
 row ring missing a side [0083]; a glass line that is a rim, glow, partial, too wide, too faint or on solid glass [0088]; a
 round or sharp checkbox [0092]; a square state-layer corner; a multi-select collection without the model [0078]; any direct
 `clipboard.writeText` [0073]; too few or too many packs [0069]; an extended FAB's label that re-wraps as it unfolds, a view
-painted outside its box while Switch runs, a select's list off its field [round 0070]. **Warns:** a second filled action or accent selection on the first screen, an
+painted outside its box while Switch runs, a select's list off its field [round 0070]; an extended FAB's label on two
+lines at rest that fits on one, a ring inside a popup a tap opened, a word still showing while its glass leaves [round
+0072]. **Warns:** a second filled action or accent selection on the first screen, an
 accent button beside the main action, labels that look sentence case [0070, 0082, 0085].
 
 ### `npm test`
@@ -684,7 +719,10 @@ accent button beside the main action, labels that look sentence case [0070, 0082
 
 - CSS: tokens only (no hex/rgb, raw ms, `cubic-bezier`); everything in `@layer s4.*`; mode blocks wrapped in `:where()`.
 - Generated files are never edited by hand: `tokens/tokens.*`, `components/orion.*`, `components/base/gray.css`,
-  `components/assets/icons*.js`, `skill/orion/assets/*`, `skill/orion/references/*` except `patterns.md`; `npm run build`
+  `components/assets/icons*.js`, `components/assets/m3color.js` (from `components/core/m3color.vendor.js` and
+  `color-kit.js`; the color engine loads only when a page sets a seed, round 0071), `components/assets/inter-app.woff2`
+  and `inter-site.woff2` (`scripts/font-subset.mjs`), `components/api.json`, `skill/orion/assets/*`,
+  `skill/orion/references/*` except `patterns.md`; `npm run build`
   stamps every local asset's `?v=`.
 - A new clickable component reads `--s4-shape-control` and joins `dialAudit`. [0058]
 - Before naming a class or attribute, grep for it.
@@ -693,80 +731,24 @@ accent button beside the main action, labels that look sentence case [0070, 0082
 
 ---
 
-## Appendix A: in progress
+## Appendix A: in review
 
-Built on branches not yet merged into `s4-orion`; not current until merged.
+Built and merged, but waiting for the owner's pick; not a rule until picked.
 
-### Decision 0093, Nothing just changes (branch `round71/nothing-just-changes`; accepted 2026-12-10, part 1 in review)
-1. **Glass slider thumb (in review):** a held thumb may grow into a small glass lens (Emerge), edge a two-tone ring proven
-   3:1 by `check-glass`; three drafts behind `data-thumb="lens|pill|carry"` in `components/slider/slider-glass.css` (in no
-   bundle), lab `explore/review-slider-glass.html`. No lens where glass is solid.
-2. **Numbers roll** per digit, only the digits that changed, up or down with the value: Switch at digit size,
-  `S4.transition.roll(el, value)`; tabular figures; instant under reduced motion; the element's text is always the final
-   value. Used by slider values, filter badges and counts, selection counts, board lane counts, the tag counter and site
-   pricing.
-3. **A discrete slider glides** (`data-stops`): thumb, fill and gap glide to the nearest stop on the ink spring; an
-   exception to 0052 (4) for discrete sliders only (the native input under the finger never moves); continuous sliders stay
-   under the finger. The track is two bars in a clip (`.s4-slider-track`), the handle rides `.s4-slider-thumb`.
-4. **Nothing just changes:** words a control swaps cross-fade (State, `S4.transition.swap(el, text)`); icons bend
-   (chevrons) or cross-fade (`S4.icon.set`); counts roll. Instant only for typing (and what follows each keystroke),
-   reduced motion except fades, a page's first drawing, and large data refreshes. Proof: `skill/orion/scripts/swap.mjs`
-   presses every toggle and fails an instant swap (`tests/fixtures/bad-swap.html`).
-- Also: the color engine (`colorKit`) moves out of core into `m3color.js`, loaded only when a page sets a seed.
-
-### Round 0072, Safari fixes (branch `round72/safari-fixes`; issues 200 to 202)
-- A FAB label stays on one line at rest; no ring after a tap in popups; glass leaves after its words. Page-checker rules
-  with fixtures for each.
+### Decision 0093, part 1: a glass slider thumb (lab `explore/review-slider-glass.html`)
+- A held thumb may grow into a small glass lens (Emerge), its edge a two-tone ring proven 3:1 by `check-glass`; three
+  drafts behind `data-thumb="lens|pill|carry"` in `components/slider/slider-glass.css` (in no bundle). No lens where glass
+  is solid. The picked draft moves into `slider.css`, or the plain thumb stays.
 
 ---
 
 ## Appendix B: discrepancies
 
-Places where CLAUDE.md, a decision record or its index, the skill, the foundations docs and the code disagree, found while
-writing this page (2026-12-11, `ce39edd`). Nothing here was changed; each is for the main session.
-
-**The code against the docs**
-1. **Medium-contrast glass tint.** `docs/foundations/glass.md` (and its generated copy `skill/orion/references/glass.md`)
-   says "Contrast level medium: 80% tint"; the token `--s4-glass-tint-opacity-medium-contrast` is 0.86.
-2. **FAB tint.** `glass.md` ("tinted with their own color at `--s4-glass-tint-opacity-fab` (75%)") and CLAUDE.md's 0025
-   line ("FABs are glass tinted with their own color (tint 75%)") describe only the default FAB. Colored FABs read the
-   per-color tokens at 0.9 (`tertiary-container` 0.99 in light) and `core.js` raises them per seed (0032, 0060, 0063).
-3. **The public API snapshot misses names decisions require.** `components/api.json` (what `check:api` guards) has no
-   `S4.util.copy`, `util.release`, `util.land`, `util.onLayoutChange`, `util.say`, `util.multiselect`, `S4.theme.audit`,
-   `S4.transition.scrim`, `transition.restore`, `S4.icon.set` or `S4.desktop.regions`, although they exist in the code and
-   0067, 0069, 0073, 0076, 0078, 0084 name them. Their removal would pass `check:api`. (`scripts/api.mjs` seems to miss
-   names declared inside object literals such as `S4.util = { copy: … }` and some `S4.x.y =` assignments.)
-4. **Truncation places.** 0058 and `docs/foundations/accessibility.md` list five truncation places; 0062 (and CLAUDE.md's
-   0062 line) also lets `.s4-doc-tabs` labels truncate. Either the list is six or 0062 needs a note.
-5. **Banned-phrase reasons in `scripts/check-words.mjs` are stale**: the reason given for the screen-edge phrase says panels "pop
-   (decisions 0043, 0046)" (now Emerge, 0091), and the one given for the rim phrase says the edge is lit "top and bottom
-   only (decision 0034)" (0034's edge is replaced by 0088).
-   The phrases banned are still right; the explanations printed are not.
-
-**Prose that still describes a replaced rule**
-6. `skill/orion/SKILL.md` line 17: "dialogs and floating panels pop in, menus fade in place with their items following":
-   replaced by Emerge (0091).
-7. `docs/philosophy.md` lines 20 and 41: "dialogs and floating panels pop (rise 16px and fade)": replaced by Emerge (0091).
-
-**CLAUDE.md's "Rules that are easy to break"**
-8. 0043 line: "sheets are floating glass panels that pop": now Emerge (0091).
-9. 0057 line: "Site pages load `orion.min.css`, `orion.min.js`": replaced by 0066's site bundle (stated correctly two
-   lines later).
-10. 0064 line: docked bars draw "one 1px … line": 0088 (2026-12-05) made it one device pixel.
-11. 0072 line: window-control icons "at 24": 0086 set the mark to span 10px with a 1px stroke (the 0086 line says so).
-12. 0055 line: lists "icon set" among the dials "set by `S4.theme`": the icon set is `S4.icon.use(…)`; `S4.theme` warns on
-    `icons`/`iconSet` and points there, and it is not in `S4.theme.dials`.
-13. Component counts drift between lines (0061 "79 components, 20 templates"; 0063 "78 components (81 folders …)"); today
-    the hub counts 78 components (in `GROUPS`) and there are 85 folders under `components/` (78 plus `_example`, `assets`,
-    `base`, `core`, `glass`, `icons`, `motion`), 20 templates (15 app, 5 site).
-
-**The decisions index (`docs/decisions/README.md`) status column lags amendments**
-14. 0023 and 0025 say "Active" with no note that 0092 amends them (the checkbox, the selected filter chip).
-15. 0072 and 0074 say "Active" with no note of 0077, 0079 and 0086 (0074's row still describes the 0.5 second tone and the
-    24px Bold Duotone tiles, both replaced); 0079's row does not note 0086's 10px marks.
-16. 0049 does not note its amendments by 0067 and 0087; 0057 does not note 0066 (the site bundle) or 0084; 0059 does not
-    note 0082 (the neutral Ink Track).
-
-**Wording**
-17. Two hairline tokens with similar names: `--s4-space-hairline` (2px, seams, 0060) and `--s4-size-hairline` (one device
-    pixel, the glass line, GitHub #7). Easy to confuse; worth a line in `tokens/README.md` or the skill's tokens reference.
+Places where CLAUDE.md, a decision record or its index, the skill, the foundations docs and the code disagree. **None open.**
+The 17 found while writing this page (2026-12-11) were fixed at their source in round 0076: the medium-contrast tint and the
+FAB tints in `glass.md`; `scripts/api.mjs` now records names defined in object literals and under a documented `S4.x.*`,
+and `docs/framework.md` lists the `S4.util`, `S4.theme`, `S4.icon` and `S4.desktop` names decisions require, so
+`components/api.json` holds them (`check:api` guards them from the 1.3.0 release on); the sixth truncation place (a doc
+tab's label, 0062) in 0058 and `accessibility.md`; the reasons `check-words.mjs` prints; Emerge wording in `SKILL.md` and
+`philosophy.md`; CLAUDE.md's rules section replaced by a short list that points here; later amendments noted in the
+decisions index's status column; and the two hairline tokens described apart. Add a new item here when one turns up.

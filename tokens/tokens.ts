@@ -884,7 +884,7 @@ export const tokens = {
   "--s4-space-hairline": {
     "type": "dimension",
     "value": "2px",
-    "description": "Decision 0060: the 2dp gap, half a grid step: the seam between joined or paired shapes (paired bars, segmented bars, keys on a drawn keyboard), a hairline inset. Never a layout gap."
+    "description": "Decision 0060: the 2dp gap, half a grid step: the seam between joined or paired shapes (paired bars, segmented bars, keys on a drawn keyboard), a hairline inset. Never a layout gap. Not the glass line: that is --s4-size-hairline (one device pixel, glass.css)."
   },
   "--s4-size-touch-target": {
     "type": "dimension",

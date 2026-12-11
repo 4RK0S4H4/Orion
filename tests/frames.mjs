@@ -76,6 +76,16 @@ const SCENES = [
   { name: 'Select closing: its words leave before its glass (issue 202)', url: 'demo/index.html#forms', box: '.s4-text-field:has(> .s4-text-field-select)', pad: [16, 200], halves: 2, halfWords: ['its words leaving ', 'its glass leaving '],
     setup: async (p) => { await p.tap('.s4-text-field > .s4-text-field-select'); },
     act: (p) => p.tap('.s4-text-field > .s4-text-field-select') },
+  /* round 0076: two things seen in a WebKit sheet. A select closed by a tap on an option draws no ring on its field (only
+     after a key), and its menu at rest has the glass's blur (the facts print the computed backdrop filter) */
+  { name: 'Select open at rest: its glass blur (round 0076)', url: 'demo/index.html#forms', box: '.s4-text-field:has(> .s4-text-field-select)', pad: [16, 200], rest: true,
+    act: (p) => p.tap('.s4-text-field > .s4-text-field-select') },
+  { name: 'Select closed by a tap on an option: no ring on its field (round 0076)', url: 'demo/index.html#forms', box: '.s4-text-field:has(> .s4-text-field-select)', pad: [16, 200], rest: true,
+    setup: async (p) => { await p.tap('.s4-text-field > .s4-text-field-select'); },
+    act: (p) => p.locator('.s4-menu-item:visible').nth(1).tap() },
+  { name: 'Select closed with keys: its field rings (round 0076)', url: 'demo/index.html#forms', box: '.s4-text-field:has(> .s4-text-field-select)', pad: [16, 200], rest: true,
+    setup: async (p) => { await p.tap('.s4-text-field > .s4-text-field-select'); },
+    act: async (p) => { await p.keyboard.press('ArrowDown'); await p.keyboard.press('Enter'); } },
 ];
 const FR = [0.25, 0.5, 0.75, 1];
 /* in the page: what the round 0072 checks look at */
@@ -84,6 +94,8 @@ function facts() {
   if (f) { const r = document.createRange(); r.selectNodeContents(f); out.push(`FAB label: --_label-w ${f.style.getPropertyValue('--_label-w') || '(none)'}, words ${r.getBoundingClientRect().width.toFixed(2)}px on ${new Set([...r.getClientRects()].map((x) => Math.round(x.top))).size} line(s), box ${f.getBoundingClientRect().width.toFixed(2)}px, white-space ${getComputedStyle(f).whiteSpace}, Inter ${document.fonts.check('16px Inter') ? 'loaded' : 'not loaded'} (${document.fonts.status})`); }
   const a = document.activeElement;
   if (a && a.closest && a.closest('.s4-menu')) { const c = getComputedStyle(a); out.push(`focused option "${a.textContent.trim()}": outline ${c.outlineStyle} ${c.outlineWidth}, :focus-visible ${a.matches(':focus-visible')}, data-s4-input ${document.documentElement.getAttribute('data-s4-input')}`); }
+  if (a && a.matches && a.matches('.s4-text-field-select')) { const c = getComputedStyle(a.parentElement, '::before'); out.push(`focused field: ring ${c.outlineStyle} ${c.outlineWidth}, :focus-visible ${a.matches(':focus-visible')}, data-s4-focus ${document.documentElement.getAttribute('data-s4-focus')}, data-s4-input ${document.documentElement.getAttribute('data-s4-input')}`); }
+  for (const m of document.querySelectorAll('.s4-menu')) { if (!m.checkVisibility || !m.checkVisibility()) continue; const c = getComputedStyle(m); out.push(`open menu: backdrop-filter ${c.backdropFilter || '(none)'}, -webkit-backdrop-filter ${c.webkitBackdropFilter || '(none)'}, background ${c.backgroundColor}, emerging ${m.hasAttribute('data-s4-emerge')}`); }
   return out;
 }
 

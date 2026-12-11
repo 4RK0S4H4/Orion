@@ -41,5 +41,5 @@ ring contrast, order). New components are covered by selectors, not by edits to 
 - Don't convey status by color alone: use a [status](../../components/status/) label or text.
 - Put text over photos on a scrim or a solid chip, never on glass.
 - Keep `html[lang]` set and don't disable zoom. Set `dir="rtl"` (and `lang`) together for right-to-left languages.
-- Give a truncated name a `title` or show it in full somewhere; only the timeline label, the top app bar title, the title bar, field values and the date value truncate by design.
+- Give a truncated name a `title` or show it in full somewhere; only the timeline label, the top app bar title, the title bar, field values, the date value and a document tab's label (decision 0062, the sixth place) truncate by design.
 - Put your own screen-only chrome behind `data-s4-print="hide"`, and give your own buttons a border in `@media (forced-colors: active)`.

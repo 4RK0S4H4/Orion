@@ -14,7 +14,7 @@ and deliberate:
 - **Any accent color on a neutral base.** Surfaces, text and outlines are neutral gray; one accent colors the main button, FAB, selection, switches and focus (decisions 0043, 0045). The accent can be any color; black and white (`mono`, what the stylesheet ships with) is one choice, not the rule. Status uses the fixed tones `success`, `warning`, `info`, `error`.
 - **Very clear glass on floating chrome only** (app bars over scrolled content, nav bar, toolbars, menus, dialogs, sheets),
   with a contrast floor that keeps text WCAG AA over any backdrop. Content is always solid.
-- **Simple, sturdy motion:** dialogs and floating panels pop in, menus fade in place with their items following, ink (state fills) moves with a subtle liquid spring, shared axis between views; only movement and fades, on M3 Expressive springs.
+- **Simple, sturdy motion:** glass (menus, dialogs, panels, snackbars, tooltips) emerges out of what caused it, its content fading in behind (Emerge), ink (state fills) moves with a subtle liquid spring, shared axis between views; only movement and fades, on M3 Expressive springs.
 
 When a question isn't answered here or in the references, do what stock Material 3 Expressive does. That keeps every app
 predictable and lets M3 guidance apply directly. Inventing new components, colors or radii is how a design system drifts.
