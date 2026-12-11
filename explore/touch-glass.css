@@ -131,7 +131,7 @@
 /* E: Clear Bar over the Edge. A slim track with no gap under the thumb: the fill's edge is at the thumb's centre. At rest a
    4 by 44 solid bar (today's); held it grows into a 22 by 48 clear glass pill, the number rides in a glass bubble above. */
 .tg-sl[data-opt="e"] { --_h: 48px; --_th: 16px; --kw: 22px; --kh: 48px; --_tint: var(--tg-clear); }
-.tg-field:has(> .tg-sl[data-opt="e"]) { gap: 28px; }   /* the label row sits where the bubble will cover it */
+.tg-field:has(> .tg-sl[data-opt="e"]) { gap: 14px; padding-block-start: 48px; }   /* room above the label row for the bubble, which rides above the label's words */
 .tg-sl[data-opt="e"] .tg-glass {
   opacity: 0;
   -webkit-backdrop-filter: var(--tg-blur-e);
@@ -146,7 +146,7 @@
 .tg-bar { position: absolute; left: 0; top: 0; inline-size: 4px; block-size: 44px; border-radius: var(--md-sys-shape-corner-full); background: var(--md-sys-color-primary); transform: translate(-50%, -50%); transition: opacity var(--s4-motion-state); }
 .tg-sl[data-opt="e"]:is([data-held], :has(> input:focus-visible)) .tg-bar { opacity: 0; }
 /* the bubble: standard glass, 28 above the pill's top, so a fingertip on the pill never covers it */
-.tg-sl[data-opt="e"] .tg-bub { bottom: calc(var(--kh) / 2 + 28px); }
+.tg-sl[data-opt="e"] .tg-bub { bottom: calc(var(--kh) / 2 + 40px); }   /* 40 above the pill's top: clear of a fingertip and of the label row */
 .tg-sl[data-opt="e"] .tg-bub-glass, .tg-sl[data-opt="e"] .tg-bub-num { inline-size: 64px; block-size: 40px; }
 /* the row's own value fades while the bubble shows it, keeping its place */
 .tg-out { transition: opacity var(--s4-motion-state); }
@@ -206,56 +206,105 @@
 .tg-scene[data-v="2"] .s-mid { fill: var(--s4-chart-5); }
 .tg-scene[data-v="3"] .s-sky { fill: color-mix(in srgb, var(--s4-chart-3) 30%, var(--md-sys-color-surface-bright)); }
 
-/* a desktop window at up to 1280 (it reflows on a phone) */
-.tg-desk { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4-space-4); inline-size: 100%; max-inline-size: 1280px; padding: var(--s4-space-4); box-sizing: border-box; border-radius: var(--md-sys-shape-corner-extra-large); background: var(--md-sys-color-surface); color: var(--md-sys-color-on-surface); }
-.tg-desk-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s4-space-2); }
-.tg-desk-bar b { flex: 1; font-size: var(--md-sys-typescale-title-large-size); font-weight: 600; }
-.tg-desk-body { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: var(--s4-space-4); align-items: start; }
-.tg-desk .tg-feed { grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); grid-column: 1 / -1; }
+/* ================= Question 2: what you move turns to glass while you move it ================= */
+.tg-phone.tq-phone { block-size: 790px; }
+.tq-btns { display: flex; gap: var(--s4-space-1); }
+.tq-body { flex: 1; min-block-size: 0; display: flex; flex-direction: column; gap: var(--s4-space-3); padding: 0 var(--s4-space-4); overflow: hidden; }
+.tq-card { display: flex; flex-direction: column; gap: var(--s4-space-2); padding: var(--s4-space-3) var(--s4-space-4); flex: none; }
+.tq-row { display: flex; align-items: center; justify-content: space-between; gap: var(--s4-space-3); }
+.tq-lab { display: flex; flex-direction: column; font-size: var(--md-sys-typescale-label-large-size); line-height: var(--md-sys-typescale-label-large-line-height); font-weight: 600; }
+.tq-lab small { font-weight: 400; font-size: var(--md-sys-typescale-body-small-size); color: var(--md-sys-color-on-surface-variant); }
+.tq-out { font-size: var(--md-sys-typescale-label-large-size); font-variant-numeric: tabular-nums; color: var(--md-sys-color-on-surface-variant); }
+.tq-hero { flex: 1; min-block-size: 140px; aspect-ratio: auto; border-end-start-radius: 0; border-end-end-radius: 0; margin-inline: calc(-1 * var(--s4-space-4)); border-radius: 0; }
+.tq-solid-sample { align-items: flex-start; }
+.tq-solid-sample .tq-group { inline-size: 100%; max-inline-size: 320px; }
 
-/* every element you can touch in a Preview */
-.tg [data-tg-t] { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
-.tg [data-tg-t][data-tg-held], .tg [data-tg-t][data-tg-hover] { z-index: 2; }
-
-/* 1. Lift: the element rises toward you and its own fill turns into glass of its own color */
-.tg [data-tg="lift"] [data-tg-t] { transition: transform var(--s4-motion-emerge-calm), background-color var(--s4-motion-state); }
-.tg [data-tg="lift"] [data-tg-t][data-tg-held] { transform: translateY(calc(-1 * var(--s4-space-1))); background-color: transparent; transition: transform var(--s4-motion-emerge), background-color var(--s4-motion-state); }
-.tg-lift, .tg-plate {
-  position: absolute; z-index: -1; pointer-events: none;
-  color: inherit;
-  background-color: color-mix(in srgb, var(--tg-own) calc(var(--tg-tint) * 100%), transparent);
-  box-shadow: inset 0 0 0 var(--s4-size-hairline) var(--tg-line);
-  opacity: 0;
-  transition: opacity var(--s4-motion-state);
+/* the engine: a piece that swells (transform) and hands over to a glass layer (opacity). Held pieces carry [data-held]. */
+.tq {
+  --tq-k: 1.5; --tq-lift: 0px; --tq-rx: 1; --tq-ry: 1; --tq-sk: var(--tq-k);
+  --tq-ke: calc(1 + (var(--tq-k) - 1) * var(--tg-on) + .12 * (1 - var(--tg-on)));      /* solid where glass is off: a small swell only */
+  --tq-le: calc(var(--tq-lift) * var(--tg-on));
+  position: relative;
+  isolation: isolate;
+  -webkit-user-select: none; user-select: none; touch-action: pan-y; -webkit-tap-highlight-color: transparent; cursor: pointer;
+  --_thumb: var(--md-sys-color-primary);
 }
-.tg-lift { inset: 0; border-radius: inherit; }
-[data-tg-held] > .tg-lift { opacity: 1; }
-
-/* 2. Droplet: a clear glass bead forms at the finger, blurs what is under it, follows it, and spreads on release */
-.tg-dclip { position: absolute; inset: 0; z-index: 1; border-radius: inherit; overflow: hidden; pointer-events: none; }
-.tg-dpos { position: absolute; left: 0; top: 0; inline-size: 0; block-size: 0; }
-.tg-drop {
-  position: absolute; left: calc(var(--tg-d) / -2); top: calc(var(--tg-d) / -2);
-  inline-size: var(--tg-d); block-size: var(--tg-d); border-radius: 50%;
-  /* glass: the element's own color at 35%; solid: a plain 12% state layer, so the label never hides */
-  background-color: color-mix(in srgb, var(--tg-own) calc(35% * var(--tg-on)), color-mix(in srgb, currentColor calc(12% * (1 - var(--tg-on))), transparent));
-  box-shadow: inset 0 0 0 var(--s4-size-hairline) var(--tg-line);
-  opacity: 0;
+:is(.tq-phone, .tq-solid-sample)[data-mode="lift"] .tq { --tq-lift: 7px; }
+:is(.tq-phone, .tq-solid-sample)[data-mode="lift"] .tq:not(.tq-range) { --tq-k: 1.4; }
+.tq-bg { position: absolute; inset: 0; z-index: -1; border-radius: var(--md-sys-shape-corner-full); background: var(--md-sys-color-surface); }
+.tq-thumb { position: absolute; left: 0; top: var(--_top, 4px); block-size: var(--_h, 24px); z-index: 2; pointer-events: none; }
+.tq-solid, .tq-swell, .tq-lean, .tq-glass { position: absolute; inset: 0; border-radius: var(--md-sys-shape-corner-full); }
+.tq-solid { background: var(--_thumb); transition: opacity var(--s4-motion-state), transform var(--s4-motion-emerge-calm); }
+.tq-swell { transform: scale(var(--tq-rx), var(--tq-ry)); transition: transform var(--s4-motion-emerge-calm); }
+.tq-glass {
+  color: var(--md-sys-color-on-surface);
+  background-color: color-mix(in srgb, var(--s4-glass-tint-float) calc(var(--tg-clear) * 100%), transparent);
+  -webkit-backdrop-filter: var(--tg-blur-e); backdrop-filter: var(--tg-blur-e);
+  box-shadow: inset 0 0 0 var(--s4-size-hairline) var(--tg-line-e);
+  opacity: 0; transition: opacity var(--s4-motion-state);
 }
+.tq-thumb[data-held] .tq-swell { transform: translateY(calc(-1 * var(--tq-le))) scale(var(--tq-ke)); transition: transform var(--s4-motion-emerge); }
+.tq-thumb[data-held] .tq-glass { opacity: var(--tg-on); }
+.tq-thumb[data-held] .tq-solid { opacity: calc(1 - var(--tg-on)); transform: translateY(calc(-1 * var(--tq-le))) scale(var(--tq-sk)); transition: opacity var(--s4-motion-state), transform var(--s4-motion-emerge); }
+.tq-thumb:focus-visible { outline: none; }
+.tq:focus-visible { outline: var(--s4-focus-ring-width) solid var(--s4-focus-ring-color); outline-offset: var(--s4-focus-ring-offset); }
 
-/* 3. Pull: a glass plate rises out from under the element, a little bigger than it, and leans toward the finger or pointer;
-   the element's own fill gives way to it, and its words stay crisp on top */
-.tg [data-tg="pull"] [data-tg-t] { transition: background-color var(--s4-motion-state); }
-.tg [data-tg="pull"] [data-tg-t]:is([data-tg-held], [data-tg-hover]) { background-color: transparent; }
-.tg-plate {
-  inset: calc(-1 * var(--tg-grow));
-  border-radius: var(--tg-pr);
-  transform: translate(var(--tg-lx, 0px), var(--tg-ly, 0px)) scale(var(--tg-sx, 1), var(--tg-sy, 1));
-  transition: transform var(--s4-motion-emerge-calm), opacity var(--s4-motion-state);
+/* switch (52 by 32, as Orion's): the knob over a track with two marks under it */
+.tq-switch { --tq-p: 0; inline-size: var(--s4-size-switch-width, 52px); block-size: var(--s4-size-switch, 32px); border: 0; padding: 0; background: none; flex: none; --_top: 4px; --_h: 24px; --_thumb: color-mix(in srgb, var(--md-sys-color-on-primary) calc(var(--tq-p) * 100%), var(--md-sys-color-outline)); }
+.tq-bgon { position: absolute; inset: 0; z-index: -1; border-radius: var(--md-sys-shape-corner-full); background: var(--md-sys-color-primary); opacity: var(--tq-p); }
+.tq-m { position: absolute; top: 50%; transform: translate(-50%, -50%); pointer-events: none; }
+.tq-bar { inset-inline-start: 16px; inline-size: 2px; block-size: 12px; border-radius: var(--md-sys-shape-corner-full); }
+.tq-ring { inset-inline-start: calc(100% - 16px); inline-size: 10px; block-size: 10px; border-radius: 50%; box-sizing: border-box; border: 2px solid; }
+.tq-bar.tq-a { background: var(--md-sys-color-on-primary); opacity: var(--tq-p); }
+.tq-bar.tq-b { background: var(--md-sys-color-outline); opacity: calc(1 - var(--tq-p)); }
+.tq-ring.tq-a { color: var(--md-sys-color-on-primary); opacity: var(--tq-p); }
+.tq-ring.tq-b { color: var(--md-sys-color-outline); opacity: calc(1 - var(--tq-p)); }
+
+/* connected button group (the Ink Track): a neutral selection indicator gliding over the labels */
+.tq-group { --tq-k: 1.35; display: flex; block-size: 40px; --_top: 4px; --_h: 32px; --_thumb: color-mix(in srgb, var(--md-sys-color-on-surface) calc(var(--s4-selection-neutral-opacity, .12) * 100%), transparent); }
+.tq-item { position: relative; z-index: 1; flex: 1; min-inline-size: 0; border: 0; background: none; color: var(--md-sys-color-on-surface-variant); font: inherit; font-size: var(--md-sys-typescale-label-large-size); font-weight: 600; cursor: pointer; padding: 0; }
+.tq-item[data-on] { color: var(--md-sys-color-on-surface); z-index: 3; }   /* the chosen label stays above the glass, crisp */
+.tq-item:focus-visible { outline: var(--s4-focus-ring-width) solid var(--s4-focus-ring-color); outline-offset: calc(-1 * var(--s4-focus-ring-width)); border-radius: var(--md-sys-shape-corner-full); }
+
+/* range: a slim track, two bar thumbs that become glass pills (as option E) */
+.tq-range { block-size: 44px; --tq-k: 1; --tq-rx: .1818; --tq-ry: .7273; --tq-sk: 1; --_top: 0; --_h: 44px; }
+.tq-range .tq-solid { inset: 6px 9px; transform: none; }
+.tq-track { position: absolute; inset-inline: 0; top: 50%; block-size: 16px; transform: translateY(-50%); border-radius: var(--md-sys-shape-corner-full); overflow: clip; }
+.tq-track .tq-bg { z-index: 0; background: var(--md-sys-color-surface); }
+.tq-fill { position: absolute; inset-block: 0; inset-inline-start: 0; inline-size: 100%; transform-origin: 0 50%; background: var(--md-sys-color-primary); transform: scaleX(0); }
+
+/* nav bar: a docked glass bar over the page; the indicator slides across icons and labels */
+.tq-nav { --tq-k: 1.4; position: absolute; inset-inline: 0; bottom: 0; block-size: 84px; display: flex; z-index: 4; border-radius: 0; box-shadow: inset 0 var(--s4-size-hairline) 0 var(--s4-glass-edge-line); --_top: 12px; --_h: 32px; --_thumb: var(--md-sys-color-secondary-container); touch-action: pan-y; }
+.tq-nav .tq-item { display: flex; flex-direction: column; align-items: center; gap: var(--s4-space-1); padding-block-start: 12px; }
+.tq-ic { display: grid; place-items: center; block-size: 32px; }
+.tq-lb { font-size: var(--md-sys-typescale-label-medium-size); line-height: 1; font-weight: 600; }
+
+/* reordering: rows in 56px slots, moved by transform; the dragged row is a clear glass slab over the rows it passes */
+.tq-reorder { position: relative; block-size: 168px; touch-action: pan-y; -webkit-user-select: none; user-select: none; }
+.tq-rrow { position: absolute; inset-inline: 0; top: 0; block-size: 52px; z-index: 1; cursor: grab; }
+.tq-rrow[data-held] { z-index: 3; cursor: grabbing; }
+.tq-rr-base, .tq-rr-swell, .tq-rr-lean, .tq-rr-glass { position: absolute; inset: 0; border-radius: var(--md-sys-shape-corner-large); }
+.tq-rr-base { background: var(--md-sys-color-surface); transition: opacity var(--s4-motion-state); }
+.tq-rr-swell { transition: transform var(--s4-motion-emerge-calm); }
+.tq-rr-glass {
+  color: var(--md-sys-color-on-surface);
+  background-color: color-mix(in srgb, var(--s4-glass-tint-float) calc(var(--tg-clear) * 100%), transparent);
+  -webkit-backdrop-filter: var(--tg-blur-e); backdrop-filter: var(--tg-blur-e);
+  box-shadow: inset 0 0 0 var(--s4-size-hairline) var(--tg-line-e);
+  opacity: 0; transition: opacity var(--s4-motion-state);
 }
-[data-tg-hover] > .tg-plate { opacity: 1; transition: transform var(--s4-motion-ink), opacity var(--s4-motion-state); }
-[data-tg-held] > .tg-plate { opacity: 1; transform: translate(var(--tg-lx, 0px), var(--tg-ly, 0px)); transition: transform var(--s4-motion-emerge), opacity var(--s4-motion-state); }
+.tq-rrow[data-held] .tq-rr-swell { transform: translateY(calc(-1 * var(--tq-le))) scale(1.04, 1.06); transition: transform var(--s4-motion-emerge); }
+.tq-rrow[data-held] .tq-rr-glass { opacity: var(--tg-on); }
+.tq-rrow[data-held] .tq-rr-base { opacity: calc(1 - var(--tg-on)); }
+:is(.tq-phone, .tq-solid-sample)[data-mode="lift"] .tq-reorder { --tq-lift: 7px; }
+.tq-reorder { --tq-lift: 0px; --tq-le: calc(var(--tq-lift) * var(--tg-on)); }
+.tq-rr-body { position: absolute; inset: 0; z-index: 1; display: flex; align-items: center; gap: var(--s4-space-3); padding-inline: var(--s4-space-3) var(--s4-space-4); pointer-events: none; color: var(--md-sys-color-on-surface); }   /* the row's words stay crisp above its own glass */
+.tq-handle { display: grid; place-items: center; inline-size: 32px; block-size: 32px; color: var(--md-sys-color-on-surface-variant); }
+.tq-rr-text { display: flex; flex-direction: column; min-inline-size: 0; }
+.tq-rr-text b { font-size: var(--md-sys-typescale-body-large-size); font-weight: 600; }
+.tq-rr-text small { font-size: var(--md-sys-typescale-body-small-size); color: var(--md-sys-color-on-surface-variant); }
 
 @media (forced-colors: active) {
-  .tg-lift, .tg-plate, .tg-drop { display: none; }
+  .tq-glass, .tq-rr-glass { forced-color-adjust: none; background: Canvas; box-shadow: none; border: 2px solid CanvasText; }
+  .tq-solid { forced-color-adjust: none; background: CanvasText; }
 }

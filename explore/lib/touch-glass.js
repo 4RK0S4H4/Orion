@@ -176,7 +176,7 @@
       degrade: '' }
   ];
 
-  /* ================= Question 2: touch glass ================= */
+  /* the picture behind the nav bar: a drawing that stands in for a photo */
   function scene(v, cls) {
     var sx = [262, 96, 300, 150][v % 4];
     return '<svg class="tg-scene' + (cls ? ' ' + cls : '') + '" data-v="' + v + '" viewBox="0 0 360 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">' +
@@ -187,162 +187,252 @@
       '<path class="s-tree" d="M28 168 l10 -30 l10 30z M52 172 l8 -24 l8 24z M300 160 l11 -32 l11 32z M326 164 l8 -22 l8 22z"/>' +
       '<path class="s-path" d="M120 200 Q170 176 212 150" stroke-width="7" stroke-linecap="round"/></svg>';
   }
-  var ROWS = [['route', 'Lisbon Coast', 'Three nights, from Friday'], ['hike', 'Dolomites Loop', 'Six days, 82 km'], ['water', 'Lake Bled', 'A weekend, by train']];
-  var FEED = [['Sunrise Ridge', '2.4 km · Easy'], ['Cliff Path', '6.1 km · Moderate'], ['Pine Valley', '4.0 km · Easy']];
-  function rows() { return ROWS.map(function (r) { return '<li><button class="s4-list-item" type="button" data-tg-t><span class="s4-list-leading">' + ICON(r[0]) + '</span><span class="s4-list-content"><span class="s4-list-headline">' + r[1] + '</span><span class="s4-list-supporting">' + r[2] + '</span></span><span class="s4-list-trailing">' + ICON('chevron-right') + '</span></button></li>'; }).join(''); }
-  function feed() { return FEED.map(function (f, i) { return '<button class="s4-card" type="button" data-tg-t><div class="s4-card-media tg-media">' + scene(i + 1) + '</div><div class="s4-card-body"><span class="s4-card-title">' + f[0] + '</span><span class="s4-card-subtitle">' + f[1] + '</span></div></button>'; }).join(''); }
-  function chips() { return '<div class="s4-chip-set" aria-label="Kinds of Trip">' + ['Coast', 'Hills', 'Lakes'].map(function (c) { return '<button class="s4-chip" data-type="filter" data-elevated type="button" aria-pressed="false" data-tg-t>' + c + '</button>'; }).join('') + '</div>'; }
-  function phoneHTML() {
-    return '<div class="tg-phone-top">Trips</div><div class="tg-scroll">' +
-      '<figure class="tg-hero">' + scene(0) + chips() + '</figure>' +
-      '<section class="s4-card" data-variant="filled" aria-label="Saved Trips"><ul class="s4-list tg-list">' + rows() + '</ul></section>' +
-      '<div class="tg-acts-row"><button class="s4-button" data-variant="tonal" data-color="neutral" type="button" data-tg-t>' + ICON('share') + 'Share</button><button class="s4-button" data-variant="filled" type="button" data-tg-t>Book Trip</button></div>' +
-      '<h3 class="tg-h">Nearby</h3><div class="tg-feed">' + feed() + '</div></div>' +
-      '<button class="s4-fab" type="button" aria-label="New Trip" data-tg-t>' + ICON('add') + '</button>';
+  /* ================= Question 2: what you move turns to glass while you move it =================
+     One engine for every moving part: a switch's knob, a button group's indicator, the nav indicator, a range's two thumbs
+     and a row being reordered. Each is a solid piece that, while held, swells (transform) and hands over to a clear glass
+     layer (opacity); the labels and marks under it blur because they really are under it. Nothing is cloned or magnified. */
+  var THUMB = '<span class="tq-thumb"><span class="tq-solid"></span><span class="tq-swell"><span class="tq-lean"><span class="tq-glass s4-glass" data-glass-scope="self"></span></span></span></span>';
+  function tqSwitch(label) {
+    return '<button class="tq tq-switch" type="button" role="switch" aria-checked="false" aria-label="' + label + '" data-kind="switch"><span class="tq-bg"></span><span class="tq-bgon"></span>' +
+      '<span class="tq-m tq-bar tq-a"></span><span class="tq-m tq-bar tq-b"></span><span class="tq-m tq-ring tq-a"></span><span class="tq-m tq-ring tq-b"></span>' + THUMB + '</button>';
   }
-  function deskHTML() {
-    return '<div class="tg-desk-bar"><b>Trips</b><button class="s4-button" data-variant="text" data-color="neutral" type="button" data-tg-t>' + ICON('filter') + 'Filter</button><button class="s4-button" data-variant="tonal" data-color="neutral" type="button" data-tg-t>' + ICON('share') + 'Share</button><button class="s4-button" data-variant="filled" type="button" data-tg-t>Book Trip</button></div>' +
-      '<div class="tg-desk-body"><section class="s4-card" data-variant="filled" aria-label="Saved Trips"><ul class="s4-list tg-list">' + rows() + '</ul></section>' +
-      '<figure class="tg-hero">' + scene(0) + chips() + '</figure><div class="tg-feed">' + feed() + '</div></div>';
+  function tqGroup(label, names) {
+    return '<div class="tq tq-group" role="radiogroup" aria-label="' + label + '" data-kind="group"><span class="tq-bg"></span>' +
+      names.map(function (n, i) { return '<button class="tq-item" type="button" role="radio" aria-checked="' + (i === 0) + '"' + (i === 0 ? ' data-on' : '') + '>' + n + '</button>'; }).join('') + THUMB + '</div>';
   }
-
-  /* ---------- the touch engine: one per screen, one live glass at a time (Hold may hold several, for screenshots) ---------- */
-  var probe = document.createElement('canvas'); probe.width = probe.height = 1; var pctx = probe.getContext('2d', { willReadFrequently: true });
-  function rgba(css) { pctx.clearRect(0, 0, 1, 1); pctx.fillStyle = '#000'; pctx.fillStyle = css; pctx.fillRect(0, 0, 1, 1); return pctx.getImageData(0, 0, 1, 1).data; }
-  /* the element's own color: its fill, or the first filled thing behind it, made opaque */
-  function ownColor(el) {
-    for (var n = el; n && n.nodeType === 1; n = n.parentElement) {
-      var c = getComputedStyle(n).backgroundColor, d = rgba(c);
-      if (d[3] > 40) return 'rgb(' + d[0] + ' ' + d[1] + ' ' + d[2] + ')';
-    }
-    return 'var(--md-sys-color-surface)';
+  function tqRange(label) {
+    return '<div class="tq tq-range" role="group" aria-label="' + label + '" data-kind="range"><span class="tq-track"><span class="tq-bg"></span><span class="tq-fill"></span></span>' + THUMB + THUMB + '</div>';
   }
-  function engine(root, mode) {
-    var held = new Map(), active = null, hover = null, GROW = 6;
-    function prep(el) {
-      if (el._tg) return el._tg;
-      var cs = getComputedStyle(el); if (cs.position === 'static') el.style.position = 'relative'; el.style.isolation = 'isolate';
-      el.style.setProperty('--tg-own', ownColor(el));
-      var st = { r: parseFloat(cs.borderTopLeftRadius) || 0 };
-      if (mode === 'lift') { st.layer = document.createElement('span'); st.layer.className = 'tg-lift s4-glass'; st.layer.setAttribute('data-glass-scope', 'self'); el.insertBefore(st.layer, el.firstChild); }
-      if (mode === 'pull') {
-        st.layer = document.createElement('span'); st.layer.className = 'tg-plate s4-glass'; st.layer.setAttribute('data-glass-scope', 'self'); el.insertBefore(st.layer, el.firstChild);
-        var w = el.offsetWidth, h = el.offsetHeight;
-        el.style.setProperty('--tg-grow', GROW + 'px'); el.style.setProperty('--tg-pr', (Math.min(st.r, h / 2) + GROW) + 'px');   /* concentric: its radius plus the gap */
-        el.style.setProperty('--tg-sx', (w / (w + 2 * GROW)).toFixed(4)); el.style.setProperty('--tg-sy', (h / (h + 2 * GROW)).toFixed(4));
-      }
-      if (mode === 'drop') { st.clip = document.createElement('span'); st.clip.className = 'tg-dclip'; st.clip.innerHTML = '<span class="tg-dpos"><span class="tg-drop s4-glass" data-glass-scope="self"></span></span>'; el.appendChild(st.clip); st.pos = st.clip.firstChild; st.drop = st.pos.firstChild; }
-      if (el.closest('[data-glass="off"]')) el.querySelectorAll('.s4-glass').forEach(function (g) { g.setAttribute('data-glass', 'off'); });
-      el._tg = st; return st;
+  function tqNav() {
+    var it = [['home', 'Home'], ['search', 'Search'], ['heart', 'Saved'], ['person', 'Profile']];
+    return '<nav class="tq tq-nav s4-glass" data-glass-scope="self" aria-label="Sections" data-kind="nav">' +
+      it.map(function (x, i) { return '<button class="tq-item" type="button"' + (i === 0 ? ' data-on aria-current="page"' : '') + '><span class="tq-ic">' + ICON(x[0]) + '</span><span class="tq-lb">' + x[1] + '</span></button>'; }).join('') + THUMB + '</nav>';
+  }
+  function tqReorder() {
+    var rr = [['Lisbon Coast', 'Three nights'], ['Dolomites Loop', 'Six days'], ['Lake Bled', 'A weekend']];
+    return '<div class="tq-reorder" data-kind="reorder" role="list" aria-label="Trip Order">' + rr.map(function (r, i) {
+      return '<div class="tq-rrow" role="listitem" data-i="' + i + '"><span class="tq-rr-base"></span><span class="tq-rr-swell"><span class="tq-rr-lean"><span class="tq-rr-glass s4-glass" data-glass-scope="self"></span></span></span>' +
+        '<span class="tq-rr-body"><span class="tq-handle" aria-hidden="true">' + ICON('menu') + '</span><span class="tq-rr-text"><b>' + r[0] + '</b><small>' + r[1] + '</small></span></span></div>';
+    }).join('') + '</div>';
+  }
+  function tqPhone() {
+    return '<div class="tg-phone-top">Trip Settings</div><div class="tq-body">' +
+      '<section class="s4-card tq-card" data-variant="filled"><div class="tq-row"><span class="tq-lab">Trip Alerts<small>Switch: drag the knob</small></span>' + tqSwitch('Trip Alerts') + '</div></section>' +
+      '<section class="s4-card tq-card" data-variant="filled"><span class="tq-lab">View<small>Button group: drag or tap</small></span>' + tqGroup('View', ['Day', 'Week', 'Month']) + '</section>' +
+      '<section class="s4-card tq-card" data-variant="filled"><div class="tq-row"><span class="tq-lab">Nights<small>Range: two thumbs</small></span><output class="tq-out">2 to 8</output></div>' + tqRange('Nights') + '</section>' +
+      '<section class="s4-card tq-card" data-variant="filled"><span class="tq-lab">Order<small>Reorder: drag a row by its handle</small></span>' + tqReorder() + '</section>' +
+      '<figure class="tg-hero tq-hero">' + scene(1) + '</figure></div>' + tqNav();
+  }
+  function tx(x) { return 'translateX(' + x + 'px)'; }
+  function wireCtl(ctl, mode) {
+    var kind = ctl.dataset.kind, thumbs = [].map.call(ctl.querySelectorAll('.tq-thumb'), function (el) { return { el: el, lean: el.querySelector('.tq-lean'), x: 0, s: 0, vx: 0, raf: 0 }; });
+    var items = [].slice.call(ctl.querySelectorAll('.tq-item')), fill = ctl.querySelector('.tq-fill'), out = ctl.parentNode.querySelector('.tq-out');
+    var sel = 0, w = 24, lo = 0, hi = 0, cx = [], W = 0, act = null, leans = mode === 'stretch';
+    var vals = [.2, .75];
+    function measure() {
+      W = ctl.offsetWidth;
+      if (kind === 'switch') { w = 24; cx = [16, W - 16]; }
+      else if (kind === 'range') { w = 22; cx = [16, W - 16]; }
+      else { cx = items.map(function (i) { return i.offsetLeft + i.offsetWidth / 2; }); w = kind === 'group' ? items[0].offsetWidth - 8 : 64; }
+      lo = cx[0]; hi = cx[cx.length - 1];
+      thumbs.forEach(function (t) { t.el.style.inlineSize = w + 'px'; });
     }
-    function local(el, x, y) { var r = el.getBoundingClientRect(), k = r.width / (el.offsetWidth || 1); return { x: (x - r.left) / k, y: (y - r.top) / k, w: el.offsetWidth, h: el.offsetHeight }; }
-    function lean(el, p) { var dx = clamp((p.x - p.w / 2) * .06, -5, 5), dy = clamp((p.y - p.h / 2) * .1, -4, 4); el.style.setProperty('--tg-lx', dx.toFixed(1) + 'px'); el.style.setProperty('--tg-ly', dy.toFixed(1) + 'px'); }
-    function placeDrop(st, p, touch) { var lift = touch ? 14 : 0; st.pos.style.transform = 'translate(' + clamp(p.x, 0, p.w) + 'px,' + clamp(p.y - lift, 0, p.h) + 'px)'; }
-    function press(el, p, touch) {
-      var st = prep(el); held.set(el, st);
-      if (mode === 'drop') {
-        (st.anims || []).forEach(function (a) { a.cancel(); });
-        el.style.setProperty('--tg-d', (touch ? 60 : 36) + 'px'); placeDrop(st, p, touch);
-        st.anims = [M.animate(st.drop, [{ transform: 'scale(.3)' }, { transform: 'none' }], 'ink'), M.animate(st.drop, [{ opacity: 0 }, { opacity: 1 }], 'fast-effects')];
-      }
-      if (mode === 'pull') lean(el, p);
-      el.setAttribute('data-tg-held', '');
+    function place(t, c) { t.x = c - w / 2; t.el.style.transform = tx(t.x); }
+    function nearest(c) { var b = 0; cx.forEach(function (v, i) { if (Math.abs(v - c) < Math.abs(cx[b] - c)) b = i; }); return b; }
+    function derive(cs) {
+      if (kind === 'switch') ctl.style.setProperty('--tq-p', clamp((cs[0] - lo) / (hi - lo), 0, 1).toFixed(3));
+      else if (kind === 'range') {
+        var a = Math.min(cs[0], cs[1]), b = Math.max(cs[0], cs[1]);
+        fill.style.transform = tx(a) + ' scaleX(' + ((b - a) / W).toFixed(4) + ')';
+        if (out) out.textContent = Math.round(1 + (a - lo) / (hi - lo) * 9) + ' to ' + Math.round(1 + (b - lo) / (hi - lo) * 9);
+      } else { var n = nearest(cs[0]); items.forEach(function (it, i) { it.toggleAttribute('data-on', i === n); if (kind === 'group') it.setAttribute('aria-checked', i === n); else it.toggleAttribute('aria-current', i === n); }); }
     }
-    function move(el, p, touch) {
-      var st = el._tg; if (!st) return;
-      if (mode === 'drop') placeDrop(st, p, touch);
-      if (mode === 'pull') lean(el, p);
+    function centres() { return thumbs.map(function (t) { return t.x + w / 2; }); }
+    function choose(i, anim) {
+      sel = i; var from = thumbs[0].x; place(thumbs[0], cx[i]); derive([cx[i]]);
+      if (kind === 'switch') ctl.setAttribute('aria-checked', i === 1);
+      if (anim && !M.reduced()) M.animate(thumbs[0].el, [{ transform: tx(from) }, { transform: tx(thumbs[0].x) }], 'ink', { fill: 'none' });
     }
-    function release(el, p) {
-      var st = held.get(el); if (!st) return; held.delete(el); el.removeAttribute('data-tg-held');
-      if (mode === 'drop') {
-        var d = parseFloat(el.style.getPropertyValue('--tg-d')) || 48, q = p || { x: el.offsetWidth / 2, y: el.offsetHeight / 2 };
-        var far = Math.max(Math.hypot(q.x, q.y), Math.hypot(el.offsetWidth - q.x, q.y), Math.hypot(q.x, el.offsetHeight - q.y), Math.hypot(el.offsetWidth - q.x, el.offsetHeight - q.y));
-        (st.anims || []).forEach(function (a) { a.cancel(); });
-        /* the bead spreads to the element's edges on the ink spring and fades: the press, answered where it happened */
-        st.anims = [M.animate(st.drop, [{ transform: 'none' }, { transform: 'scale(' + (2 * far / d).toFixed(2) + ')' }], 'ink'), M.animate(st.drop, [{ opacity: 1 }, { opacity: 0 }], 'effects', { delay: M.reduced() ? 0 : 60 })];
-        Promise.all(st.anims.map(function (a) { return a.finished; })).then(function () { st.anims.forEach(function (a) { a.cancel(); }); st.anims = []; }, function () {});
-      }
-      if (mode === 'pull') { el.style.removeProperty('--tg-lx'); el.style.removeProperty('--tg-ly'); }
+    function setup() {
+      measure();
+      if (kind === 'range') { place(thumbs[0], lo + vals[0] * (hi - lo)); place(thumbs[1], lo + vals[1] * (hi - lo)); derive(centres()); }
+      else choose(sel, false);
     }
-    function target(e) { var t = e.target.closest && e.target.closest('[data-tg-t]'); return t && root.contains(t) ? t : null; }
-    root.addEventListener('pointerdown', function (e) {
-      var t = target(e); if (!t || e.button > 0) return;
-      held.forEach(function (st, el) { release(el); });   /* one live glass at a time */
-      if (hover) { hover.removeAttribute('data-tg-hover'); hover = null; }
-      active = { id: e.pointerId, el: t, touch: e.pointerType !== 'mouse' };
-      press(t, local(t, e.clientX, e.clientY), active.touch);
+    /* the leading edge runs ahead and the trailing edge holds (Ink), then it settles with the ink spring's small overshoot */
+    function stretchFrame(t) {
+      t.raf = 0; if (!leans || M.reduced()) return;
+      t.vx *= .82; var target = clamp(Math.abs(t.vx) * .45, 0, .3); t.s += (target - t.s) * .35;
+      var d = t.vx >= 0 ? 1 : -1;
+      t.lean.style.transform = 'translateX(' + (d * t.s * w / 2).toFixed(2) + 'px) scale(' + (1 + t.s * 1.1).toFixed(3) + ',' + (1 - t.s * .12).toFixed(3) + ')';
+      if (act || t.s > .002) t.raf = requestAnimationFrame(function () { stretchFrame(t); }); else t.lean.style.transform = '';
+    }
+    function settle(t, wobble) {
+      if (!leans) return;
+      var from = t.lean.style.transform || 'none'; t.lean.style.transform = ''; t.s = 0;
+      if (M.reduced()) return;
+      M.animate(t.lean, wobble ? [{ transform: from }, { transform: 'scale(1.1, .9)' }, { transform: 'scale(.97, 1.03)' }, { transform: 'none' }] : [{ transform: from }, { transform: 'none' }], 'ink', { fill: 'none' });
+    }
+    ctl.addEventListener('pointerdown', function (e) {
+      if (e.button > 0 || act) return;
+      measure(); var r = ctl.getBoundingClientRect(), k = r.width / (ctl.offsetWidth || 1), px = (e.clientX - r.left) / k;
+      var ti = kind === 'range' && Math.abs(px - (thumbs[1].x + w / 2)) < Math.abs(px - (thumbs[0].x + w / 2)) ? 1 : 0, t = thumbs[ti], c = t.x + w / 2;
+      var on = Math.abs(px - c) <= w / 2 + 10;
+      act = { id: e.pointerId, t: t, r: r, k: k, off: on ? px - c : 0, from: px, moved: false, lastX: e.clientX, lastT: e.timeStamp };
+      try { ctl.setPointerCapture(e.pointerId); } catch (x) {}
+      t.el.setAttribute('data-held', '');
+      if (!on) { var to = clamp(px, lo, hi), was = t.x; place(t, to); if (!M.reduced()) M.animate(t.el, [{ transform: tx(was) }, { transform: tx(t.x) }], 'ink', { fill: 'none' }); derive(centres()); act.moved = true; }
     });
-    window.addEventListener('pointermove', function (e) {
-      if (active && e.pointerId === active.id) return move(active.el, local(active.el, e.clientX, e.clientY), active.touch);
-      if (mode !== 'pull' || e.pointerType !== 'mouse' || e.buttons) return;
-      /* desktop: the plate leans toward the pointer while it rests on something */
-      var t = root.contains(e.target) ? target(e) : null;
-      if (t !== hover) { if (hover) { hover.removeAttribute('data-tg-hover'); hover.style.removeProperty('--tg-lx'); hover.style.removeProperty('--tg-ly'); } hover = t; if (t) { prep(t); t.setAttribute('data-tg-hover', ''); } }
-      if (t) lean(t, local(t, e.clientX, e.clientY));
+    ctl.addEventListener('pointermove', function (e) {
+      if (!act || e.pointerId !== act.id) return;
+      var t = act.t, px = (e.clientX - act.r.left) / act.k;
+      if (Math.abs(px - act.from) > 4) act.moved = true;
+      var dt = Math.max(1, e.timeStamp - act.lastT); t.vx = t.vx * .5 + ((e.clientX - act.lastX) / dt) * .5; act.lastX = e.clientX; act.lastT = e.timeStamp;
+      place(t, clamp(px - act.off, lo, hi)); derive(centres()); if (!t.raf) t.raf = requestAnimationFrame(function () { stretchFrame(t); });
     });
-    function end(e) { if (!active || e.pointerId !== active.id) return; var el = active.el; active = null; release(el, local(el, e.clientX, e.clientY)); }
-    window.addEventListener('pointerup', end); window.addEventListener('pointercancel', end);
+    function up(e) {
+      if (!act || e.pointerId !== act.id) return;
+      var t = act.t, moved = act.moved; act = null; t.el.removeAttribute('data-held');
+      if (t.raf) cancelAnimationFrame(t.raf); t.raf = 0;
+      if (kind !== 'range') choose(kind === 'switch' && !moved ? 1 - sel : nearest(t.x + w / 2), true);
+      settle(t, true);
+    }
+    ctl.addEventListener('pointerup', up); ctl.addEventListener('pointercancel', up);
+    /* keys: a click with no pointer chooses (switch toggles, an item is picked) */
+    ctl.addEventListener('click', function (e) {
+      if (e.detail !== 0 || kind === 'range') return;
+      var it = e.target.closest && e.target.closest('.tq-item'); choose(kind === 'switch' ? 1 - sel : items.indexOf(it), true);
+    });
+    setup(); new ResizeObserver(function () { if (!act) setup(); }).observe(ctl);
     return {
-      hold: function (on) {
-        root.querySelectorAll('[data-tg-t]').forEach(function (el) {
-          if (on) { var p = { x: el.offsetWidth * .62, y: el.offsetHeight * .45, w: el.offsetWidth, h: el.offsetHeight }; press(el, p, true); }
-          else release(el);
-        });
+      hold: function (on) { thumbs.forEach(function (t) { t.el.toggleAttribute('data-held', on); }); },
+      play: function () {
+        var t = thumbs[kind === 'range' ? 1 : 0], from = t.x + w / 2, to = kind === 'range' ? lo + .3 * (hi - lo) : (sel === cx.length - 1 ? lo : hi), d = to > from ? 1 : -1, dur = 1400, list = [];
+        thumbs.forEach(function (x) { x.el.setAttribute('data-held', ''); });
+        list.push(t.el.animate([{ transform: tx(from - w / 2) }, { transform: tx(to - w / 2) }], { duration: dur, easing: 'ease-in-out' }));
+        if (leans && !M.reduced()) { var st = function (k) { return 'translateX(' + (d * k * w / 2) + 'px) scale(' + (1 + k * 1.1) + ',' + (1 - k * .12) + ')'; };
+          list.push(t.lean.animate([{ transform: st(0), offset: 0 }, { transform: st(.3), offset: .35 }, { transform: st(.18), offset: .7 }, { transform: 'scale(1.1,.9)', offset: .92 }, { transform: 'none', offset: 1 }], { duration: dur })); }
+        var tick = function () {
+          if (list[0].playState === 'finished' || list[0].playState === 'idle') return;
+          var r = ctl.getBoundingClientRect(), k = r.width / (ctl.offsetWidth || 1), b = t.el.getBoundingClientRect(), c = (b.left - r.left) / k + w / 2;
+          var cs = centres(); cs[kind === 'range' ? 1 : 0] = c; derive(cs); requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+        list[0].finished.then(function () { list.forEach(function (a) { a.cancel(); }); thumbs.forEach(function (x) { x.el.removeAttribute('data-held'); });
+          if (kind === 'range') { place(t, to); derive(centres()); } else choose(nearest(to), false); }, function () {});
       }
     };
   }
-  function touchPreview(mode, notes) {
+  /* reordering: rows sit in 56px slots, each moved by transform only; the dragged row is a clear glass slab over the rows it passes */
+  function wireReorder(box, mode) {
+    var rows = [].slice.call(box.querySelectorAll('.tq-rrow')), P = 56, order = rows.slice(), act = null, leans = mode === 'stretch';
+    var ty = function (y) { return 'translateY(' + y + 'px)'; };
+    function slotY(r) { return order.indexOf(r) * P; }
+    function put(r, y) { r._y = y; r.style.transform = ty(y); }
+    function glide(r, y) { var from = r._y; put(r, y); if (!M.reduced() && from !== y) M.animate(r, [{ transform: ty(from) }, { transform: ty(y) }], 'ink', { fill: 'none' }); }
+    function layout(skip) { rows.forEach(function (r) { if (r !== skip) put(r, slotY(r)); }); }
+    layout();
+    var s = 0, vy = 0, raf = 0;
+    function frame(r) {
+      raf = 0; if (!leans || M.reduced()) return;
+      vy *= .82; s += (clamp(Math.abs(vy) * .22, 0, .25) - s) * .35; var d = vy >= 0 ? 1 : -1, lean = r.querySelector('.tq-rr-lean');
+      lean.style.transform = 'translateY(' + (d * s * 26).toFixed(2) + 'px) scale(' + (1 - s * .05).toFixed(3) + ',' + (1 + s * 1.2).toFixed(3) + ')';
+      if (act || s > .002) raf = requestAnimationFrame(function () { frame(r); }); else lean.style.transform = '';
+    }
+    box.addEventListener('pointerdown', function (e) {
+      var r = e.target.closest && e.target.closest('.tq-rrow'); if (!r || e.button > 0 || act) return;
+      var b = box.getBoundingClientRect(), k = b.height / (box.offsetHeight || 1);
+      act = { id: e.pointerId, r: r, k: k, top: b.top, off: (e.clientY - b.top) / k - r._y, lastY: e.clientY, lastT: e.timeStamp };
+      try { box.setPointerCapture(e.pointerId); } catch (x) {}
+      r.setAttribute('data-held', ''); vy = 0; s = 0;
+    });
+    box.addEventListener('pointermove', function (e) {
+      if (!act || e.pointerId !== act.id) return;
+      var r = act.r, y = clamp((e.clientY - act.top) / act.k - act.off, 0, (rows.length - 1) * P);
+      var dt = Math.max(1, e.timeStamp - act.lastT); vy = vy * .5 + ((e.clientY - act.lastY) / dt) * .5; act.lastY = e.clientY; act.lastT = e.timeStamp;
+      put(r, y);
+      var slot = clamp(Math.round(y / P), 0, rows.length - 1);
+      if (slot !== order.indexOf(r)) { order.splice(order.indexOf(r), 1); order.splice(slot, 0, r); rows.forEach(function (o) { if (o !== r && o._y !== slotY(o)) glide(o, slotY(o)); }); }
+      if (!raf) raf = requestAnimationFrame(function () { frame(r); });
+    });
+    function up(e) {
+      if (!act || e.pointerId !== act.id) return; var r = act.r; act = null; r.removeAttribute('data-held');
+      if (raf) cancelAnimationFrame(raf); raf = 0; var lean = r.querySelector('.tq-rr-lean'), from = lean.style.transform || 'none'; lean.style.transform = ''; s = 0;
+      glide(r, slotY(r));
+      if (leans && !M.reduced()) M.animate(lean, [{ transform: from }, { transform: 'scale(.98, 1.04)' }, { transform: 'none' }], 'ink', { fill: 'none' });
+    }
+    box.addEventListener('pointerup', up); box.addEventListener('pointercancel', up);
+    return {
+      hold: function (on) { var r = rows[0]; r.toggleAttribute('data-held', on); if (!act) put(r, on ? 40 : slotY(r)); },
+      play: function () {
+        var r = order[0], dur = 1400, o1 = order[1], o2 = order[2], lean = r.querySelector('.tq-rr-lean'), list = [];
+        r.setAttribute('data-held', '');
+        list.push(r.animate([{ transform: ty(0) }, { transform: ty(112) }], { duration: dur, easing: 'ease-in-out' }));
+        list.push(o1.animate([{ transform: ty(P), offset: 0 }, { transform: ty(P), offset: .25 }, { transform: ty(0), offset: .4 }, { transform: ty(0), offset: 1 }], { duration: dur }));
+        list.push(o2.animate([{ transform: ty(2 * P), offset: 0 }, { transform: ty(2 * P), offset: .6 }, { transform: ty(P), offset: .75 }, { transform: ty(P), offset: 1 }], { duration: dur }));
+        if (leans && !M.reduced()) list.push(lean.animate([{ transform: 'none', offset: 0 }, { transform: 'translateY(6px) scale(.99, 1.25)', offset: .35 }, { transform: 'translateY(3px) scale(.99, 1.14)', offset: .7 }, { transform: 'scale(.98, 1.04)', offset: .92 }, { transform: 'none', offset: 1 }], { duration: dur }));
+        list[0].finished.then(function () { list.forEach(function (a) { a.cancel(); }); r.removeAttribute('data-held'); order = [o1, o2, r]; layout(); }, function () {});
+      }
+    };
+  }
+  function tqSide(theme, accent, mode) {
+    var side = document.createElement('div'); side.className = 'tg-side';
+    var label = (theme === 'light' ? 'Light' : 'Dark') + (accent ? ', blue' : ', monochrome');
+    side.innerHTML = '<div class="tg-side-head"><span class="tg-cap">' + label + '</span><span class="tq-btns">' + holdButton('Hold, ' + label) +
+      '<button class="s4-button" data-variant="text" data-color="neutral" data-size="s" type="button" data-play>' + ICON('play') + 'Play Drag</button></span></div>';
+    var ph = document.createElement('div'); ph.className = 'tg-phone tq-phone'; ph.setAttribute('data-theme', theme); if (accent) ph.setAttribute('data-accent', accent); ph.setAttribute('data-mode', mode);
+    ph.innerHTML = tqPhone(); var dev = document.createElement('div'); dev.className = 'tg-device'; dev.appendChild(ph); side.appendChild(dev);
+    return { side: side, ph: ph };
+  }
+  function wirePhone(ph, mode) {
+    var ctl = [].map.call(ph.querySelectorAll('.tq[data-kind]'), function (c) { return wireCtl(c, mode); }).concat([wireReorder(ph.querySelector('.tq-reorder'), mode)]);
+    return { hold: function (on) { ctl.forEach(function (c) { c.hold(on); }); }, play: function () { ctl.forEach(function (c) { c.play(); }); } };
+  }
+  function moverPreview(mode, notes) {
     var pv = document.createElement('div'); pv.className = 'tg tg-pv';
     lazy(pv, function () {
       var pair = document.createElement('div'); pair.className = 'tg-pair';
-      ['light', 'dark'].forEach(function (theme) {
-        var side = document.createElement('div'); side.className = 'tg-side';
-        var label = (theme === 'light' ? 'Light' : 'Dark') + ', phone';
-        side.innerHTML = '<div class="tg-side-head"><span class="tg-cap">' + label + '</span>' + holdButton('Hold, ' + label) + '</div>';
-        var ph = document.createElement('div'); ph.className = 'tg-phone'; ph.setAttribute('data-theme', theme); ph.setAttribute('data-tg', mode);
-        ph.innerHTML = phoneHTML(); var dev = document.createElement('div'); dev.className = 'tg-device'; dev.appendChild(ph); side.appendChild(dev); pair.appendChild(side);
-        var eng = engine(ph, mode);
-        side.addEventListener('s4-toggle', function (e) { eng.hold(e.detail.pressed); });
+      [['light', ''], ['dark', 'blue']].forEach(function (m) {
+        var s = tqSide(m[0], m[1], mode), eng = wirePhone(s.ph, mode);
+        s.side.addEventListener('s4-toggle', function (e) { if (e.target.matches('[data-toggle]')) eng.hold(e.detail.pressed); });
+        s.side.querySelector('[data-play]').addEventListener('click', function () { eng.play(); });
+        pair.appendChild(s.side);
       });
       pv.appendChild(pair);
-      var deskSide = document.createElement('div'); deskSide.className = 'tg-side'; deskSide.style.maxInlineSize = '1280px';
-      deskSide.innerHTML = '<div class="tg-side-head"><span class="tg-cap">Desktop, with a mouse or trackpad (light, blue)</span>' + holdButton('Hold, desktop') + '</div>';
-      var dk = document.createElement('div'); dk.className = 'tg-desk'; dk.setAttribute('data-theme', 'light'); dk.setAttribute('data-accent', 'blue'); dk.setAttribute('data-tg', mode);
-      dk.innerHTML = deskHTML(); deskSide.appendChild(dk); pv.appendChild(deskSide);
-      var de = engine(dk, mode); deskSide.addEventListener('s4-toggle', function (e) { de.hold(e.detail.pressed); });
-      var so = document.createElement('div'); so.className = 'tg-solid'; so.setAttribute('data-glass', 'off'); so.setAttribute('data-tg', mode);
-      so.innerHTML = '<span class="tg-cap">Solid (reduced transparency, high contrast, no blur): press these</span><div class="tg-acts-row"><button class="s4-button" data-variant="tonal" data-color="neutral" type="button" data-tg-t>Share</button><button class="s4-button" data-variant="filled" type="button" data-tg-t>Book Trip</button></div>';
-      engine(so, mode); pv.appendChild(so);
+      var so = document.createElement('div'); so.className = 'tg-solid tq-solid-sample'; so.setAttribute('data-glass', 'off'); so.setAttribute('data-mode', mode);
+      so.innerHTML = '<span class="tg-cap">Solid (reduced transparency, high contrast, no blur): the part still swells a little, nothing blurs, labels stay readable</span><div class="tq-row">' + tqSwitch('Trip Alerts, solid') + '</div>' + tqGroup('View, solid', ['Day', 'Week', 'Month']) + '<div class="tq-btns">' + holdButton('Hold, solid') + '</div>';
+      so.querySelectorAll('.s4-glass').forEach(function (g) { g.setAttribute('data-glass', 'off'); });
+      var sc = [].map.call(so.querySelectorAll('.tq[data-kind]'), function (c) { return wireCtl(c, mode); });
+      so.addEventListener('s4-toggle', function (e) { if (e.target.matches('[data-toggle]')) sc.forEach(function (c) { c.hold(e.detail.pressed); }); });
+      pv.appendChild(so);
       var n = document.createElement('p'); n.className = 'tg-note'; n.textContent = notes; pv.appendChild(n);
     });
     return pv;
   }
   var TOUCH = [
-    { k: '1', mode: 'lift', title: 'Lift',
-      desc: 'What you press rises 4px toward you (Emerge’s ink spring, back on the calm one) and its own fill turns into glass of its own color: 75% of its color, the blur, and the held line, so it lightens a little and shows what is under it. Over the picture the chips visibly frost what is behind them; the FAB, already glass, rises; on a flat card the row and the button show it by the rise, the line and the clearing fill, since there is nothing behind them to blur. Words never move apart from the element and never scale. Rule changes: glass on content while it is pressed (0004 keeps content solid; this says pressed content floats), and a press may move a control 4px.',
-      notes: 'Reduced motion: no rise, the fill changes with the State fade. Reduced transparency or high contrast: no glass at all, it stays today’s press. Cost: one blur, on the pressed element only.' },
-    { k: '2', mode: 'drop', title: 'Droplet',
-      desc: 'A bead of clear glass forms where your finger lands (just above the fingertip, so it peeks out round it; under a pointer it is smaller and centered), blurs whatever is under it, the label included, and follows your finger inside the element. When you let go it spreads to the element’s edges on the ink spring and fades: the press answered where it happened, a glass version of the ripple. It always shows, because a label or an icon is always under it. Rule changes: glass over content and its words while pressed, and a clearer glass (35% of the element’s color) for a bead that holds no text; it replaces the state layer on press (0043’s no-halo rule is kept: nothing outside the element).',
-      notes: 'Reduced motion: the bead appears and fades in place, no spread. Reduced transparency or high contrast: a plain 12% press layer, never a solid blob over the label. Cost: one small blur that moves with the finger; the heaviest of the three while dragging.' },
-    { k: '3', mode: 'pull', title: 'Pull',
-      desc: 'The element stays where it is; a plate of glass rises out from under it, 6px bigger on every side (its corners concentric with the element’s), and leans toward your finger or pointer, up to 5px. The element’s own fill gives way to the plate and its words stay crisp on top, so the blur shows in the plate’s rim, over the neighbours, the card’s edge and the picture. On a desktop the plate leans after the pointer as it rests on something, then grows out on press. Rule changes: glass under content while pressed, a press that reaches 6px outside the element (0043 says no hover halos; this is a press halo, and with a pointer a lean on hover), and a chip whose glass grows though the chip itself never changes size.',
-      notes: 'Reduced motion: the plate appears in place, no lean or growth. Reduced transparency or high contrast: the plate is the element’s own solid fill, so only the lean shows; forced colors: nothing. Cost: one blur, a little bigger than the element.' }
+    { k: '1', mode: 'swell', title: 'Swell',
+      desc: 'The part you are moving swells in place, about 1.5 times its size (Emerge, transform only), and its solid fill hands over to clear glass: tint 45%, blur 6, the one device-pixel line made stronger so it keeps 3:1. The labels, marks and neighbouring rows under it blur because they really are under it; the chosen option’s own label stays on top of the glass, crisp. On release it sinks back into its solid self. Shown on the strong fits only: a switch’s knob (over the track’s marks), a button group’s indicator (gliding over the labels), the nav indicator (sliding over icons and labels, with the page under the bar), a range’s two thumbs, and a row being reordered (a slab of glass over the rows beneath). Plain buttons, rows at rest, cards, fields and chips are left out on purpose: nothing in them moves and nothing detailed is behind them, so their touch stays today’s ink fill. Nothing is cloned or magnified: the glass is blur and scale of its own layer, never a copy of what is under it. Proposed amendment: a held moving part may be clearer than standard glass (45% instead of 75%).',
+      notes: 'Reduced motion: it swells at once. Reduced transparency or high contrast: no glass; the solid part swells a little and stays solid, no blur, no line (the sample above). Cost: one blur, on the part you hold, only while you hold it.' },
+    { k: '2', mode: 'stretch', title: 'Swell and Stretch',
+      desc: 'As Swell, and while you drag it also elongates along your direction: the leading edge runs ahead on the ink spring and the trailing edge holds (liquid, transform only), then it lands with a small wobble. A switch’s knob and the thumbs stretch sideways, a reordered row stretches up or down. The more liquid of the three; it asks for the most motion.',
+      notes: 'Reduced motion: no stretch, no wobble, only the swell at once. Reduced transparency or high contrast: solid, as in Swell. Cost: as Swell; the stretch is a transform and adds none.' },
+    { k: '3', mode: 'lift', title: 'Lift Off',
+      desc: 'As Swell (a little smaller, 1.4), and the part also rises 7px off its track, as if pulled toward your finger, so a clear gap shows the track and its marks under the glass; it drops back in on release. The most layered, and the clearest blur, because the track is seen both through the glass and beside it. A reordered row rises off its slot, leaving an empty slot behind it.',
+      notes: 'Reduced motion: it rises at once, no travel. Reduced transparency or high contrast: no rise (a solid part stays in its place), no blur. Cost: as Swell.' }
   ];
 
   /* ================= Question 3 ================= */
   var WHERE = [
-    { k: 'A', title: 'Everything You Can Press', desc: 'Buttons, chips, list rows, cards, the FAB, tabs, menu items, switches, sliders. One material everywhere you touch; the most consistent and the most glass on screen.' },
-    { k: 'B', title: 'Only Big Targets', desc: 'The FAB, cards, list rows and the slider: things big enough for the glass to read. Small controls (chips, switches, icon buttons) keep today’s press.' },
-    { k: 'C', title: 'Only What Moves With Your Finger', desc: 'The slider, the switch handle, drag handles, rows you swipe or reorder: glass means “you are holding this”. A plain tap keeps today’s press.' },
-    { k: 'D', title: 'Nowhere', desc: 'Keep today’s fills and press layers everywhere; only question 1’s slider (if any) changes.' }
+    { k: 'A', title: 'Everything That Moves (recommended)', desc: 'What you move turns to glass while you move it: slider, range, switch, button groups, the tab and nav indicator, reordering. One idea, one rule, and glass only ever on the part under your finger. Recommended: it is the one place glass has something to blur and a reason to show.' },
+    { k: 'B', title: 'Only Things You Drag', desc: 'Slider, range and reordering: the parts you hold and slide. Switch knobs, button groups and the nav indicator keep today’s ink fill.' },
+    { k: 'C', title: 'Only the Slider', desc: 'Slider (option E in question 1) and nothing else.' },
+    { k: 'D', title: 'Nowhere', desc: 'Keep today’s fills and press layers everywhere; question 1’s slider is the only change, if any.' }
   ];
 
   /* ================= build the page ================= */
   var gs = document.getElementById('g-slider');
   SLIDERS.forEach(function (o) { gs.appendChild(S4Review.card({ pick: 'slider:' + o.k, letter: o.k, title: o.title, tag: o.k === 'D' ? 'Today' : o.k === 'E' ? 'New' : '', desc: o.desc, preview: o.opt === 'd' ? todayPreview() : sliderPreview(o.opt, o.degrade) })); });
   var gt = document.getElementById('g-touch');
-  TOUCH.forEach(function (o) { gt.appendChild(S4Review.card({ pick: 'touch:' + o.k, letter: o.k, title: o.title, desc: o.desc, preview: touchPreview(o.mode, o.notes) })); });
+  TOUCH.forEach(function (o) { gt.appendChild(S4Review.card({ pick: 'touch:' + o.k, letter: o.k, title: o.title, tag: o.k === '1' ? '' : '', desc: o.desc, preview: moverPreview(o.mode, o.notes) })); });
   var gw = document.getElementById('g-where');
   WHERE.forEach(function (o) { gw.appendChild(S4Review.card({ pick: 'where:' + o.k, letter: o.k, title: o.title, desc: o.desc })); });
 
