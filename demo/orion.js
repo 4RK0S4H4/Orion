@@ -893,11 +893,17 @@
     return now;
   }
   function track(el, anim) { el._s4anims.push(anim); return anim; }
+  /* done when every animation has reached its end by the clock (false once a newer transition cancelled one). Not their
+     finished promises: WebKit settles those only at its next animation update, which a busy machine put off for half a
+     second (issue 210), and a list put away with Escape stayed open, faded to nothing, over the page */
   function settle(el, anims, keep) {
-    return Promise.all(anims.map(function (a) { return a.finished; })).then(function () {
-      if (!keep) anims.forEach(function (a) { a.cancel(); });   /* opened: the styles of the element take over */
-      return true;
-    }, function () { return false; });
+    return new Promise(function c(r, l) {
+      l = 0;
+      anims.forEach(function (a) { l = a.playState == 'idle' || l < 0 ? -1 : Math.max(l, a.effect.getComputedTiming().endTime - a.currentTime); });
+      /* still running: look again when the last one should end; ended: true, after dropping the held end state unless
+         asked to keep it (opened: the styles of the element take over); one cancelled: false */
+      l > 0 ? setTimeout(c, l + 16, r) : r(!l && (keep || anims.forEach(function (a) { a.cancel(); }), true));
+    });
   }
   /* ---------- emerge (decision 0091): glass comes out of what caused it ----------
      The glass layer grows by transform from the edge that touches its cause: the far edge leads on the Emerge spring (the
@@ -987,8 +993,7 @@
   function fade(el, open) {
     open = open !== false;
     var now = begin(el);
-    var a = track(el, M.animate(el, [{ opacity: now ? now.opacity : (open ? 0 : 1) }, { opacity: open ? 1 : 0 }], open ? 'effects' : 'fast-effects'));
-    return settle(el, [a], !open);
+    return settle(el, [track(el, M.animate(el, [{ opacity: now ? now.opacity : +!open }, { opacity: +open }], open ? 'effects' : 'fast-effects'))], !open);
   }
 
   /* ---------- reveal: content opens in place (accordion, inline expand, disclosure, a chip leaving its set) ----------
@@ -1042,7 +1047,7 @@
     var t = track(el, el.animate([{ transform: now ? now.transform : 'translateX(' + d + 'px)' }, { transform: 'none' }], timing(el, 'switch')));   /* Switch rides the ink spring (0091) */
     var o = track(el, el.animate([{ opacity: now ? now.opacity : 0 }, { opacity: 1 }], timing(el, 'switch-fade')));
     clip(el, !!d);
-    return settle(el, [t, o], false).then(function (x) { clip(el, false); return x; });
+    return settle(el, [t, o]).then(function (x) { clip(el, false); return x; });
   }
 
   /* ---------- move: a thing lands in a new place (FLIP). dx, dy: where it was, measured from where it is now ---------- */
@@ -1092,7 +1097,7 @@
         var show = to.animate([{ opacity: 0 }, { opacity: 1 }], timing(to, 'switch-fade'));
         clip(to, !!d);
         state.anims = moves.concat(show);
-        Promise.all(state.anims.map(function (a) { return a.finished; })).then(function () { state.anims.forEach(function (a) { a.cancel(); }); clip(to, false); resolve(); }, resolve);
+        settle(to, state.anims).then(function (ok) { if (ok) clip(to, false); resolve(); });
       };
       if (!from || from.hidden || from === to) return enter();
       var outs = movers(from).map(function (m) { return M.animate(m, [{ transform: 'none' }, { transform: 'translateX(' + (-d) + 'px)' }], 'fast-effects'); });
@@ -1100,7 +1105,7 @@
       clip(from, !!d);
       along.forEach(function (e) { fade(e, false); });
       state.anims = outs.concat(hide);
-      hide.finished.then(function () { outs.forEach(function (a) { a.cancel(); }); hide.cancel(); enter(); }, resolve);
+      settle(from, state.anims).then(function (ok) { ok ? enter() : resolve(); });
     });
   }
 
@@ -1117,8 +1122,7 @@
      The caller has already set the element's own transform to `to`; this plays the way there from `from`. */
   function shift(el, from, to) {
     begin(el);
-    var a = track(el, M.animate(el, [{ transform: from }, { transform: to }], 'settle'));
-    return settle(el, [a], false);
+    return settle(el, [track(el, M.animate(el, [{ transform: from }, { transform: to }], 'settle'))]);
   }
 
   /* how long a named spring runs, for things that are timed but are not a transition (a number counting up) */
