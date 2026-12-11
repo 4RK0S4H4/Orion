@@ -11,7 +11,7 @@
               S4.transition.shift(el, from, to)                a dragged thing settles at an offset (a swiped row)
      State    S4.transition.fade(el, open)                     a plain fade, when nothing moves
               S4.transition.swap(el, text)                     words or an icon swapped in place cross-fade (0093)
-     Switch   S4.transition.roll(el, value)                    a number rolls per digit, at digit size (0093)
+     Switch   S4.transition.roll(el, value)                    a number rolls per digit, at digit size, calm (0093)
    Rules that keep it robust in every browser:
      - surfaces that appear only move (transform) and fade (opacity); reveal is the one pattern that sizes a box, and
        only the box being opened;
@@ -291,7 +291,8 @@
      words are the element's text at once (read back, or heard by a screen reader); the old ones fade out over them from a
      ::before (.s4-swap in motion.css). swap(icon, name) cross-fades an .s4-icon's picture (S4.icon.set calls it).
      roll(el, value): a number that changes in place rolls per digit, up when it rises and down when it falls, and only
-     the digits that changed (49 to 50 rolls both, 41 to 42 the last): Switch at digit size (.s4-roll). New text that is
+     the digits that changed (49 to 50 rolls both, 41 to 42 the last): Switch at digit size, calm (.s4-roll: a third of a
+     line, fade first, on Switch's fade). Not under a finger: a slider sets its number directly while held. New text that is
      not the same words around new numbers swaps instead. Both land as plain text; out of sight, or under reduced motion
      for roll, the text is simply written. */
   function land(el, to, ms) {
@@ -328,12 +329,12 @@
       for (var j = 0; j < k; j++) {
         x = o.charAt(o.length - k + j); y = p.charAt(p.length - k + j);
         if (x === y) { q += y; continue; }
-        f.append(q, part('s4-roll', x, y, 1)); f.lastChild.setAttribute('data-dir', dir); q = '';
+        f.append(q, part('s4-roll', x, y)); f.lastChild.setAttribute('data-dir', dir); q = '';
       }
     });
     f.append(q);
     el.setAttribute('data-s4-rolling', ''); el.textContent = ''; el.appendChild(f);
-    land(el, to, timing(el, 'switch').duration);
+    land(el, to, timing(el, 'switch-fade').duration);
   }
 
   /* how long a named spring runs, for things that are timed but are not a transition (a number counting up) */

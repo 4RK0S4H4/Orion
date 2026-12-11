@@ -6,7 +6,8 @@
    the handle, value label and stops, and keeps --_value (0..1) in sync. 16dp track: active primary, inactive
    secondary-container, with a 6dp gap each side of a 4dp x 44dp handle; data-stops adds a
    dot for each step (there is no stop at the end of the track); data-label shows the value above the handle while dragging or focused (data-prefix / data-suffix
-   format it). The handle narrows to 2dp while pressed. */
+   format it). While held (a finger or the mouse on it) the handle is glass in place (decision 0093): the bar grows into
+   its own slot in the track as a bar of standard floating glass, and the value label above it is glass too. */
 @layer s4.components {
   .s4-slider {
     --_value: 0;
@@ -25,6 +26,8 @@
     --_x: calc(var(--_inset) + var(--_value) * (100% - 2 * var(--_inset)));   /* handle centre, measured from the inline start */
     --_dir: 1;                                                /* -1 in right-to-left: the slider fills from the inline start */
     --_to: right;
+    --_tint: color-mix(in srgb, var(--s4-glass-tint-float) calc(var(--s4-glass-tint-opacity-float) * 100%), transparent);   /* the held thumb's and the value bubble's glass: standard floating glass */
+    --_blur: blur(var(--s4-glass-blur-float)) saturate(var(--s4-glass-saturation-float)) contrast(var(--s4-glass-backdrop-contrast-float)) brightness(var(--s4-glass-backdrop-brightness-float));
 
     position: relative;
     display: block;
@@ -118,10 +121,54 @@
     width: var(--_handle-w);
     height: var(--_handle-h);
     border-radius: var(--md-sys-shape-corner-full);
-    background: var(--_handle);
     transform: translate(calc(50% * var(--_dir)), -50%);
-    transition: width var(--s4-motion-morph);
   }
+  /* the held thumb is glass (decision 0093 part 1, owner 2026-12-11): every slider, continuous or with stops. The solid
+     bar (::after) and a bar of standard floating glass (::before: tint 75%, blur 8, saturate 150%, one device-pixel line
+     in its own text color) share the handle. At rest the glass is the bar's own footprint and hidden; held, it grows out
+     of the bar (Emerge: transform only, on the ink spring, back on the calm one) into the slot the bar already owns in the
+     track (the handle and both gaps, 16 wide, 8 taller), so it stays a bar and never covers the fill or the track, and
+     the solid bar fades (State). Its line is drawn at --s4-glass-held-line-opacity, the least that lets it read at 3:1
+     against the fill, the track and the page (scripts/check-glass.mjs). Where glass is solid it stays the solid bar. */
+  .s4-slider-handle::before,
+  .s4-slider-handle::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    border-radius: var(--md-sys-shape-corner-full);
+    pointer-events: none;
+  }
+  .s4-slider-handle::after {
+    width: 100%;
+    height: 100%;
+    background: var(--_handle);
+    transform: translate(-50%, -50%);
+    transition: opacity var(--s4-motion-state);
+  }
+  .s4-slider-handle::before {
+    --_held-w: calc(var(--_handle-w) + 2 * var(--_gap));
+    --_held-h: calc(var(--_handle-h) + var(--s4-space-2));
+    width: var(--_held-w);
+    height: var(--_held-h);
+    color: var(--md-sys-color-on-surface);
+    background-color: var(--_tint);
+    box-shadow: inset 0 0 0 var(--_hair) color-mix(in srgb, currentColor calc(var(--s4-glass-held-line-opacity) * 100%), transparent);
+    -webkit-backdrop-filter: var(--_blur);
+    backdrop-filter: var(--_blur);
+    transform: translate(-50%, -50%) scale(.25, .85);   /* the bar's own footprint: 4 of 16 wide, 44 of 52 tall */
+    opacity: 0;
+    transition: transform var(--s4-motion-emerge-calm), opacity var(--s4-motion-state);
+  }
+  /* where glass is solid (high contrast, reduced transparency, data-glass="off", no backdrop-filter: the tokens turn the
+     tint to 1) --_glass is 0, so the held thumb stays the plain solid bar; forced colors below */
+  .s4-slider { --_glass: min(1, (1 - var(--s4-glass-tint-opacity-float)) * 100); }
+  .s4-slider:is([data-dragging], :has(> input:active)) .s4-slider-handle::before {
+    transform: translate(-50%, -50%);
+    opacity: var(--_glass);
+    transition: transform var(--s4-motion-emerge), opacity var(--s4-motion-state);
+  }
+  .s4-slider:is([data-dragging], :has(> input:active)) .s4-slider-handle::after { opacity: calc(1 - var(--_glass)); }
   /* a discrete slider (data-stops) glides its handle, fill and gap to the nearest stop on the ink spring, with its small
      settle, even under the finger (decision 0093, an exception to 0052's rule for dragged things); a continuous slider
      stays exactly under the finger. Under reduced motion the spring is 0ms. */
@@ -186,16 +233,20 @@
   :root:not([data-s4-focus="pointer"]) .s4-slider-head > :is(input[type="number"], input[inputmode]):focus-visible { outline: var(--s4-focus-ring-width) solid var(--s4-focus-ring-color); outline-offset: var(--s4-focus-ring-offset); }
   @media (forced-colors: active) { .s4-slider-head > :is(input[type="number"], input[inputmode]) { border: 1px solid CanvasText; } }
 
-  /* value label */
+  /* value label: a bubble of standard floating glass above the thumb (decision 0093), its number in the glass's own text
+     color. It comes out of the thumb by Emerge: the glass (::before) grows from its edge on the thumb's side, the number
+     (.s4-slider-value) fades in behind it, rising, and never scales; it leaves the other way, the number first. It rides
+     the thumb, so it follows it. Where glass is solid the glass tokens make it a solid bubble and drop its line. */
   .s4-slider-label {
     position: absolute;
     left: 50%;
-    bottom: calc(100% + var(--s4-space-1));
+    bottom: calc(100% + var(--s4-space-2));
+    isolation: isolate;
+    box-sizing: border-box;
     min-width: var(--s4-size-touch-target);
     padding: var(--s4-space-3) var(--s4-space-4);
     border-radius: var(--md-sys-shape-corner-full);
-    background: var(--md-sys-color-inverse-surface);
-    color: var(--md-sys-color-inverse-on-surface);
+    color: var(--md-sys-color-on-surface);
     font-family: var(--md-sys-typescale-label-large-font);
     font-size: var(--md-sys-typescale-label-large-size);
     line-height: var(--md-sys-typescale-label-large-line-height);
@@ -204,14 +255,40 @@
     font-variant-numeric: tabular-nums;
     text-align: center;
     white-space: nowrap;
-    opacity: 0;
-    transform: translateX(-50%) scale(0.5);
-    transform-origin: 50% 100%;
-    transition:
-      opacity var(--s4-motion-state), transform var(--s4-motion-ink);
+    transform: translateX(-50%);
+    pointer-events: none;
   }
-  .s4-slider[data-label]:has(> input:is(:active, :focus-visible)) .s4-slider-label,
-  .s4-slider[data-label][data-dragging] .s4-slider-label { opacity: 1; transform: translateX(-50%) scale(1); }
+  .s4-slider-label::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background-color: var(--_tint);
+    box-shadow: inset 0 0 0 var(--_hair) var(--s4-glass-edge-line);
+    -webkit-backdrop-filter: var(--_blur);
+    backdrop-filter: var(--_blur);
+    transform-origin: 50% 100%;
+    transform: scale(var(--s4-travel-emerge-cross), var(--s4-travel-emerge));
+    opacity: 0;
+    transition: transform var(--s4-motion-emerge-calm), opacity var(--s4-motion-state);
+  }
+  .s4-slider-value {
+    display: inline-block;
+    opacity: 0;
+    transform: translateY(var(--s4-travel-emerge-content));
+    transition: transform var(--s4-motion-state), opacity var(--s4-motion-state);
+  }
+  .s4-slider[data-label]:is([data-dragging], :has(> input:is(:active, :focus-visible))) .s4-slider-label::before {
+    transform: none;
+    opacity: 1;
+    transition: transform var(--s4-motion-emerge), opacity var(--s4-motion-state);
+  }
+  .s4-slider[data-label]:is([data-dragging], :has(> input:is(:active, :focus-visible))) .s4-slider-value {
+    transform: none;
+    opacity: 1;
+    transition: transform var(--s4-motion-emerge-content) var(--s4-motion-emerge-delay), opacity var(--s4-motion-emerge-content) var(--s4-motion-emerge-delay);
+  }
 
   /* the native input: on top, invisible, thumb as wide as the travel inset so pointer positions match the drawing */
   .s4-slider > input[type="range"] {
@@ -229,8 +306,7 @@
   .s4-slider > input[type="range"]::-webkit-slider-thumb { appearance: none; width: var(--s4-space-1); height: var(--_handle-h); }
   .s4-slider > input[type="range"]::-moz-range-thumb { width: var(--s4-space-1); height: var(--_handle-h); border: 0; }
 
-  /* pressed and focus */
-  .s4-slider:has(> input:active) { --_handle-w: var(--s4-space-hairline); }
+  /* focus */
   .s4-slider:has(> input:focus-visible) .s4-slider-handle {
     outline: var(--s4-focus-ring-width) solid var(--s4-focus-ring-color);
     outline-offset: var(--s4-focus-ring-offset);
@@ -251,7 +327,9 @@
   @media (forced-colors: active) {
     .s4-slider-track::before { background: Highlight; forced-color-adjust: none; }
     .s4-slider-track::after { background: GrayText; forced-color-adjust: none; }
-    .s4-slider-handle { background: CanvasText; forced-color-adjust: none; }
+    .s4-slider { --_glass: 0; }   /* the held thumb stays the solid bar */
+    .s4-slider-handle::after { background: CanvasText; forced-color-adjust: none; }
+    .s4-slider-label::before { border: 1px solid CanvasText; }
     .s4-slider-stops { display: none; }
   }
 }

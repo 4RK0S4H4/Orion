@@ -621,6 +621,7 @@
   "--s4-glass-edge-line",
   "--s4-glass-fill-opacity",
   "--s4-glass-fill-selected-opacity",
+  "--s4-glass-held-line-opacity",
   "--s4-glass-item-fill",
   "--s4-glass-item-outline",
   "--s4-glass-max-stack",

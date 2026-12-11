@@ -13,6 +13,7 @@ const T = JSON.parse(readFileSync(join(root, 'tokens/tokens.json'), 'utf8')).tok
 const sandbox = { window: {} };
 vm.runInNewContext(readFileSync(join(root, 'components/assets/m3color.js'), 'utf8'), sandbox);
 const M3 = sandbox.window.M3Color;
+const ACCENTS = JSON.parse((readFileSync(join(root, 'components/core/core.js'), 'utf8').match(/S4\.theme\.accents = (\{[^}]+\})/) || [, '{}'])[1].replace(/'/g, '"').replace(/(\w+):/g, '"$1":'));
 
 const val = (name, mode) => parseFloat(mode === 'light' ? T[name].value : (T[name].modes?.[mode] ?? T[name].value));
 const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
@@ -120,24 +121,32 @@ for (const mode of ['light', 'dark']) {
     }
   }
   console.log(`FAB glass ${mode} (tint ${tfDefault}, other colors ${tfColor}): monochrome default FAB label ${fabMonoDefault.toFixed(2)}:1, every other monochrome label ${monoLabel.r.toFixed(2)}:1 or more at its own tint (worst: ${monoLabel.what}; raised by the build: ${monoRaised.join(', ') || 'none'}). With a seed, over ${seededSchemes} schemes (neutral and tinted) every label reaches 4.5:1: the default FAB's tint rises to at most ${fabSeeded.t.toFixed(2)} (${fabSeeded.seed} ${fabSeeded.v}, ${fabSeeded.surfaces}), a colored FAB's to ${fabSeededColor.t.toFixed(2)} (${fabSeededColor.seed} ${fabSeededColor.v} ${fabSeededColor.pair}, ${fabSeededColor.surfaces}); the vibrant toolbar's to ${toolbarWorst.t.toFixed(2)} (${toolbarWorst.seed} ${toolbarWorst.v}, ${toolbarWorst.surfaces}); default FAB tint at most per variant: ${Object.entries(fabTints).map(([k, t]) => k + ' ' + t.toFixed(2)).join(', ')}`);
-  /* the held slider thumb as glass (decision 0093 part 1, drafts in components/slider/slider-glass.css): its edge is a
-     two-tone ring, on-surface outside and surface inside, and must meet 3:1 (WCAG 1.4.11) against whatever the lens sits
-     on: the page and its containers, the fill (primary), the rest of the track (secondary-container) and its own glass
-     over each of them, at the clear (20%) and the standard tint. One line of the two is always the one that shows. */
-  let lensWorst = { r: Infinity };
-  for (const [seed, variants] of seeds) for (const v of variants) {
+  /* the held slider thumb is glass (decision 0093 part 1, accepted 2026-12-11): while a finger or the mouse holds it, the
+     bar becomes standard floating glass (this tint, blur and backdrop filter) in its own slot in the track, its sides
+     against the fill (primary) on one side and the rest of the track (secondary-container) on the other, the page above
+     and below it. Its edge is the one device-pixel line in its own text color (on-surface), at the strength
+     --s4-glass-held-line-opacity: the standard 20% line reads only about 1.2:1, so this is the least it takes for the thumb
+     to read at 3:1 (WCAG 1.4.11): the line against its own glass, or the line or the glass against what is beside it, for
+     every page and container surface, in neutral and tinted surfaces, over these schemes and every named accent. */
+  const held = val('--s4-glass-held-line-opacity', mode), named = Object.values(ACCENTS).filter((x) => x && x !== '#000000').map((x) => [x, ['vibrant', 'fidelity', 'tonal', 'expressive']]);
+  let heldWorst = { r: Infinity }, heldSchemes = 0, heldLeast = 0;
+  for (const [seed, variants] of [...seeds, ...named]) for (const v of variants) {
     const s = schemeOf(seed, v, mode);
-    for (const surf of [mono, s]) {
-      const out = rgb(surf['on-surface']), inn = rgb(surf.surface), tint = rgb(surf['surface-container']);
-      const backs = ['surface', 'surface-container-low', 'surface-container', 'surface-container-high'].map((k) => rgb(surf[k])).concat([rgb(s.primary), rgb(s['secondary-container'])]);
-      for (const bg of backs) for (const lt of [0, 0.2, t]) {
-        const under = mix(tint, bg, lt), r = Math.max(ratio(out, under), ratio(inn, under));
-        if (r < lensWorst.r) lensWorst = { r, seed, v, surfaces: surf === mono ? 'neutral' : 'tinted' };
-        if (r < 3) { failures++; console.error(`  x ${mode}: ${seed} ${v}: the glass slider thumb's edge is ${r.toFixed(2)}:1 from what it sits on`); }
+    for (const surf of seed === '#000000' ? [mono] : [mono, s]) {
+      heldSchemes++;
+      const acc = seed === '#000000' ? mono : surf === mono ? accentRoles(seed, v, mode === 'dark') : s, on = rgb(surf['on-surface']);
+      const beside = [rgb(acc.primary), rgb(acc['secondary-container'])];
+      for (const page of ['surface', 'surface-container-lowest', 'surface-container-low', 'surface-container', 'surface-container-high']) {
+        const P = rgb(surf[page]), G = mix(rgb(surf['surface-container']), P.map(filt), t);
+        const reads = (p) => { const L = mix(on, G, p); return Math.min(...[P, ...beside].map((A) => Math.max(ratio(L, G), ratio(L, A), ratio(G, A)))); };
+        const r = reads(held);
+        if (r < heldWorst.r) heldWorst = { r, seed, v, page, surfaces: surf === mono ? 'neutral' : 'tinted' };
+        let p = 0; while (p < 1 && reads(p) < 3) p = Math.round((p + 0.01) * 100) / 100; heldLeast = Math.max(heldLeast, p);
+        if (r < 3) { failures++; console.error(`  x ${mode}: ${seed} ${v} (${surf === mono ? 'neutral' : 'tinted'}, on ${page}): the held slider thumb reads ${r.toFixed(2)}:1, needs 3:1`); }
       }
     }
   }
-  console.log(`Glass slider thumb ${mode} (drafts, two-tone ring): its edge is at least ${lensWorst.r.toFixed(2)}:1 from what it sits on (${lensWorst.seed} ${lensWorst.v}, ${lensWorst.surfaces} surfaces)`);
+  console.log(`Held slider thumb ${mode} (glass, line at ${held}): reads at least ${heldWorst.r.toFixed(2)}:1 against the fill, the track and the page over ${heldSchemes} schemes (${heldWorst.seed} ${heldWorst.v}, ${heldWorst.surfaces}, on ${heldWorst.page}); the least line that reaches 3:1 is ${heldLeast}`);
   console.log(`Glass ${mode}: tint ${t}, backdrop contrast ${c} brightness ${b} -> worst ${worst.r.toFixed(2)}:1 (${worst.seed} ${worst.v}) over 97 schemes; dense glass ${td} (phone ${tdp}) -> worst ${denseWorst.toFixed(2)}:1`);
 }
 if (failures) { console.error(`${failures} scheme(s) below 4.5:1. Raise the tint or the backdrop compression in tokens/src/glass.tokens.json.`); process.exit(1); }

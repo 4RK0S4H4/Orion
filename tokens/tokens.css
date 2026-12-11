@@ -50,6 +50,7 @@
     --s4-glass-edge-line: rgb(23 23 26 / 0.2);
     --s4-glass-fill-opacity: 0.07;
     --s4-glass-fill-selected-opacity: 0.14;
+    --s4-glass-held-line-opacity: 0.55;
     --s4-icon-duo-opacity: 0.42;
     --s4-window-control-tone: 0.65;
     --s4-motion-spring-fast-spatial-calm-stiffness: 1400;
@@ -520,6 +521,7 @@
       --s4-glass-edge-line: rgb(255 255 255 / 0.16);
       --s4-glass-fill-opacity: 0.06;
       --s4-glass-fill-selected-opacity: 0.07;
+      --s4-glass-held-line-opacity: 0.4;
       --s4-icon-duo-opacity: 0.38;
       --s4-scrim-opacity: 0.32;
       --s4-color-success: #62d39b;
@@ -611,6 +613,7 @@
       --s4-glass-edge-line: rgb(255 255 255 / 0.16);
       --s4-glass-fill-opacity: 0.06;
       --s4-glass-fill-selected-opacity: 0.07;
+      --s4-glass-held-line-opacity: 0.4;
       --s4-icon-duo-opacity: 0.38;
       --s4-scrim-opacity: 0.32;
       --s4-color-success: #62d39b;
@@ -701,6 +704,7 @@
     --s4-glass-edge-line: rgb(23 23 26 / 0.2);
     --s4-glass-fill-opacity: 0.07;
     --s4-glass-fill-selected-opacity: 0.14;
+    --s4-glass-held-line-opacity: 0.55;
     --s4-icon-duo-opacity: 0.42;
     --s4-scrim-opacity: 0.16;
     --s4-color-success: #146c40;
@@ -1075,6 +1079,7 @@
       --s4-glass-edge-line: rgb(255 255 255 / 0);
       --s4-glass-fill-opacity: 0.06;
       --s4-glass-fill-selected-opacity: 0.07;
+      --s4-glass-held-line-opacity: 0.4;
       --s4-icon-duo-opacity: 0.38;
       --s4-scrim-opacity: 0.32;
       --s4-color-success: #b9f0d2;
@@ -1178,6 +1183,7 @@
       --s4-glass-edge-line: rgb(255 255 255 / 0);
       --s4-glass-fill-opacity: 0.06;
       --s4-glass-fill-selected-opacity: 0.07;
+      --s4-glass-held-line-opacity: 0.4;
       --s4-icon-duo-opacity: 0.38;
       --s4-scrim-opacity: 0.32;
       --s4-color-success: #b9f0d2;
@@ -1281,6 +1287,7 @@
       --s4-glass-edge-line: rgb(255 255 255 / 0);
       --s4-glass-fill-opacity: 0.06;
       --s4-glass-fill-selected-opacity: 0.07;
+      --s4-glass-held-line-opacity: 0.4;
       --s4-icon-duo-opacity: 0.38;
       --s4-scrim-opacity: 0.32;
       --s4-color-success: #b9f0d2;
@@ -1384,6 +1391,7 @@
       --s4-glass-edge-line: rgb(255 255 255 / 0);
       --s4-glass-fill-opacity: 0.06;
       --s4-glass-fill-selected-opacity: 0.07;
+      --s4-glass-held-line-opacity: 0.4;
       --s4-icon-duo-opacity: 0.38;
       --s4-scrim-opacity: 0.32;
       --s4-color-success: #b9f0d2;

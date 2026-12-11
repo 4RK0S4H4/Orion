@@ -10,7 +10,7 @@ S4.register('slider', function (scope) {
     var mk = function (cls, parent) { var e = document.createElement('span'); e.className = cls; e.setAttribute('aria-hidden', 'true'); (parent || s).appendChild(e); return e; };
     var track = mk('s4-slider-track'), stops = mk('s4-slider-stops'), thumb = mk('s4-slider-thumb');
     var handle = mk('s4-slider-handle', thumb);
-    var label = mk('s4-slider-label', handle);
+    var label = mk('s4-slider-value', mk('s4-slider-label', handle));
     [track, stops, thumb].forEach(function (e) { s.insertBefore(e, input); });   /* the input stays last, on top */
     /* data-value="heading" (decision 0063): the label and the value on one row above the track, and an optional paired
        number field for an exact value; both stay in step with the range */
@@ -50,8 +50,10 @@ S4.register('slider', function (scope) {
       var v = parseFloat(input.value);
       s.style.setProperty('--_value', max > min ? (v - min) / (max - min) : 0);
       s.style.setProperty('--_steps', Math.max(1, Math.round((max - min) / step)));
-      /* the value rolls per digit as it changes (decision 0093); the first drawing is plain */
-      [label, out].forEach(function (e) { if (e && S4.transition && e._s4to != null) S4.transition.roll(e, fmt(v)); else if (e) e.textContent = e._s4to = fmt(v); });
+      /* the number follows a held thumb directly, as the thumb does; it rolls (decision 0093) only for a change not under the
+         finger: keys, the exact field. The first drawing is plain. */
+      var held = s.hasAttribute('data-dragging');
+      [label, out].forEach(function (e) { if (!e) return; if (S4.transition && e._s4to != null && !held) S4.transition.roll(e, fmt(v)); else { e.removeAttribute('data-s4-rolling'); e.textContent = e._s4to = fmt(v); } });
       if (exact && document.activeElement !== exact) exact.value = exact.type === 'number' ? input.value : Number(input.value).toLocaleString();
       if (s.dataset.prefix || s.dataset.suffix) input.setAttribute('aria-valuetext', fmt(v));
     };

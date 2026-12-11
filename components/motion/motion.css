@@ -109,27 +109,29 @@
   /* Nothing just changes (decision 0093). Text a person's action swaps in place cross-fades (State): S4.transition.swap
      wraps the new words in .s4-swap, whose ::before draws the old ones (attr(data-from), with empty alternative text so a
      screen reader hears only the new words, which are the element's real text) fading out over them. A number rolls per
-     digit like an odometer (Switch at digit size): S4.transition.roll wraps each changed character in .s4-roll; the new
-     digit is the real text, the old one its ::before, and the pair slides up when the value rises, down when it falls,
-     clipped to the digit's own box. Both go back to plain text when they land. Transform and opacity only. */
-  .s4-swap, .s4-roll > span { position: relative; }
-  .s4-swap::before, .s4-roll > span::before {
+     digit (Switch at digit size, calm: owner, 2026-12-11): S4.transition.roll wraps each changed character in .s4-roll;
+     the new digit is the real text, the old one the roll's ::before. The fade leads: the old digit fades out on State
+     while it moves a third of a line away, and the new one fades in on Switch's fade, coming the same third of a line from
+     the side the value is heading (up when it rises, down when it falls), clipped to the digit's own box. Both go back to
+     plain text when they land. Transform and opacity only. */
+  .s4-swap, .s4-roll { position: relative; }
+  .s4-swap::before, .s4-roll::before {
     content: attr(data-from);
     content: attr(data-from) / "";
     position: absolute;
     inset-inline-start: 0;
+    inset-block-start: 0;
     white-space: pre;
   }
-  .s4-swap::before { inset-block-start: 0; animation: s4-swap-out var(--s4-motion-state) both; }
+  .s4-swap::before { animation: s4-swap-out var(--s4-motion-state) both; }
   .s4-swap > span { animation: s4-swap-in var(--s4-motion-state) both; }
   [data-s4-rolling] { white-space: nowrap; font-variant-numeric: tabular-nums; }
-  .s4-roll { display: inline-block; clip-path: inset(0 -.25em); }
-  .s4-roll > span { display: inline-block; animation: s4-roll-up var(--s4-motion-switch) both; }
-  .s4-roll > span::before { inset-block-end: 100%; }
-  .s4-roll[data-dir="down"] > span { animation-name: s4-roll-down; }
-  .s4-roll[data-dir="down"] > span::before { inset-block: 100% auto; }
+  .s4-roll { --_roll: -33%; display: inline-block; clip-path: inset(0 -.25em); }
+  .s4-roll[data-dir="down"] { --_roll: 33%; }
+  .s4-roll > span { display: inline-block; animation: s4-roll-in var(--s4-motion-switch-fade) both; }
+  .s4-roll::before { animation: s4-roll-out var(--s4-motion-state) both; }
   @keyframes s4-swap-in { from { opacity: 0; } }
   @keyframes s4-swap-out { to { opacity: 0; } }
-  @keyframes s4-roll-up { from { transform: translateY(100%); } }
-  @keyframes s4-roll-down { from { transform: translateY(-100%); } }
+  @keyframes s4-roll-in { from { opacity: 0; transform: translateY(calc(-1 * var(--_roll))); } }
+  @keyframes s4-roll-out { to { opacity: 0; transform: translateY(var(--_roll)); } }
 }

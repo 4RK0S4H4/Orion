@@ -311,6 +311,16 @@
           }
         },
         "$description": "Decision 0043: a selected item on glass (nav pill, checked menu item, tonal button) is a tint of the accent at this opacity; its text is on-surface."
+      },
+      "held-line-opacity": {
+        "$type": "number",
+        "$value": 0.55,
+        "$extensions": {
+          "com.s4.modes": {
+            "dark": 0.4
+          }
+        },
+        "$description": "Decision 0093 (part 1, accepted 2026-12-11): a held slider thumb is standard floating glass, and its one device-pixel line in its own text color (on-surface) is drawn at this strength instead of the standard 20% (17% dark), the least that lets the thumb read at 3:1 (WCAG 1.4.11) against its own glass, the fill, the track and the page for every scheme and named accent, in neutral and tinted surfaces (scripts/check-glass.mjs proves it and reports the least that would do). Where glass is solid the thumb is the plain solid bar, so the line is not drawn."
       }
     }
   }
