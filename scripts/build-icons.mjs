@@ -44,6 +44,7 @@ function arms(set, name) {
 const sets = {}, missing = [];
 for (const [id, set] of Object.entries(cfg.sets)) {
   const source = JSON.parse(readFileSync(join(root, set.source), 'utf8'));
+  if (set.extra) Object.assign(source, JSON.parse(readFileSync(join(root, set.extra), 'utf8')));   /* glyphs the set lacks, drawn in its style (components/icons/README.md) */
   const icons = {};
   for (const [name, iconId] of Object.entries(set.names)) source[iconId] ? (icons[name] = arms(id, name) || minSvg(source[iconId])) : missing.push(`${id}: ${name} -> ${iconId}`);
   sets[id] = { label: set.label, viewBox: set.viewBox, credit: set.credit, icons };
