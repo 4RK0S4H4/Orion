@@ -11,7 +11,9 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const cfg = JSON.parse(readFileSync(join(root, 'components/icons/names.json'), 'utf8'));
 /* issue 109: path data at two decimals (a hundredth of a 24-unit box, a fiftieth of a pixel on a 48px icon) and written
    compactly (no leading zero, no space before a minus); the sources in components/icons/*.json stay as drawn */
-const num = (v) => { const s = String(+(+v).toFixed(3)); return s === '-0' ? '0' : s.replace(/^(-?)0\./, '$1.'); };
+/* precision by box: a hundredth of a 24-unit box, a tenth of a 256-unit box (round 0075: the writing tools needed the room) */
+let PREC = 2;
+const num = (v) => { const s = String(+(+v).toFixed(PREC)); return s === '-0' ? '0' : s.replace(/^(-?)0\./, '$1.'); };
 function minPath(d) {
   let out = '', last = '';
   for (const t of d.match(/[a-zA-Z]|[-+]?(?:\d*\.\d+|\d+\.?)(?:[eE][-+]?\d+)?/g) || []) {
@@ -43,6 +45,7 @@ function arms(set, name) {
 }
 const sets = {}, missing = [];
 for (const [id, set] of Object.entries(cfg.sets)) {
+  PREC = /^0 0 256 /.test(set.viewBox) ? 1 : 2;
   const source = JSON.parse(readFileSync(join(root, set.source), 'utf8'));
   if (set.extra) Object.assign(source, JSON.parse(readFileSync(join(root, set.extra), 'utf8')));   /* glyphs the set lacks, drawn in its style (components/icons/README.md) */
   const icons = {};
