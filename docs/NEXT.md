@@ -11,7 +11,9 @@ One branch on top of round 0071 (`s4-orion` at 0230db8) with, in order, round 00
 round 0075 (26 writing-tool icons, `inter-app.woff2`, `check:font`; its decision record renumbered 0099 -> **0094**), round
 0074 (`docs/spec.md`) and round 0073 (the WebKit Escape flake, issues 210 to 212: transitions settle by the clock; Emerge's
 content-first leave from 0072 settles both phases that way). The color kit stays in `m3color.js` (round 0071) with round
-0072's compaction moved into `components/core/color-kit.js`; core JS 39.3 of 40 KB gzip. CLAUDE.md's "Rules that are easy to
+0072's compaction moved into `components/core/color-kit.js`; core JS 39.3 of 40 KB gzip. The merges took the Showcase and brand trial
+(`orion.css` + `orion.js` as written) to 325.4 KB against 325; shorter history comments (motion.js, fab.js, base.css,
+glass.css, nav-rail.css) bring them to 324.1, still within 5% of the budget, so the next growth there must win room first. CLAUDE.md's "Rules that are easy to
 break" is now round 0074's short list plus a line for 0093, pointing to `spec.md`; the decision list in "How the owner
 works" points to the decisions index. `spec.md` is current (0093 and 0094 in; only 0093's glass slider thumb in review) and
 its Appendix B is empty: all 17 discrepancies fixed at their sources (glass.md tints, `scripts/api.mjs` now records
