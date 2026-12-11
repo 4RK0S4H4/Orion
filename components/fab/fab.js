@@ -23,6 +23,8 @@ S4.register('fab', function (scope) {
     measure();
     new MutationObserver(measure).observe(label, { childList: true, characterData: true, subtree: true });
     S4.util.onLayoutChange(measure);   /* a type dial, or a face that has loaded (core.js) */
-    new ResizeObserver(measure).observe(fab.parentElement);
+    /* the room is the parent's width: only a new width measures again, in the next frame, so a label that wraps or unwraps
+       (and changes the parent's height) never loops the observer (reach's reflowz, WebKit) */
+    var pw; new ResizeObserver(function (e) { var w = e[0].contentRect.width; if (w !== pw) { pw = w; requestAnimationFrame(measure); } }).observe(fab.parentElement);
   });
 });
