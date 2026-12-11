@@ -77,13 +77,13 @@
   var KEEP = ['background-color', 'box-shadow', 'backdrop-filter', '-webkit-backdrop-filter', 'overflow', 'position'], ON = 'data-s4-emerge';
   /* which edge of el faces its cause, and the point the layer grows from (el's own px) */
   function cause(el, from) {
-    var r = el.getBoundingClientRect(), w = r.width, h = r.height, cs = getComputedStyle(el), s = 'bottom', x = w / 2, y = h / 2, k, out, near;
+    var r = el.getBoundingClientRect(), w = r.width, h = r.height, cs = getComputedStyle(el), s = 'bottom', x = w / 2, y = h / 2, k, out;
     if (from && from.getBoundingClientRect) {
       var a = from.getBoundingClientRect(), ax = a.left + a.width / 2, ay = a.top + a.height / 2;
-      /* the side the cause's middle lies furthest outside of; under the surface (a FAB under the card it opened): the nearest edge */
+      /* the side the cause's middle lies furthest outside of; under the surface (a FAB under the card it opened) that is the
+         nearest edge, since how far inside an edge it lies is the same number negated */
       out = { top: r.top - ay, bottom: ay - r.bottom, left: r.left - ax, right: ax - r.right };
       for (k in out) if (out[k] > out[s]) s = k;
-      if (out[s] <= 0) { near = { top: ay - r.top, bottom: r.bottom - ay, left: ax - r.left, right: r.right - ax }; s = 'bottom'; for (k in near) if (near[k] < near[s]) s = k; }
       x = ax - r.left; y = ay - r.top;
     } else if (from === 'top') s = from;
     else if (from === 'start' || from === 'end') s = (from === 'start') === (cs.direction === 'rtl') ? 'right' : 'left';
@@ -196,8 +196,8 @@
   function scrim(dialog, open, opts) {
     open = open !== false;
     var s = M.spring(open ? 'effects' : 'fast-effects');
-    var from = opts && typeof opts.from === 'number' ? opts.from : (open ? 0 : 1);   /* the scrim of a dragged panel leaves from where the finger left it */
-    var a = dialog.animate([{ opacity: from }, { opacity: open ? 1 : 0 }], { duration: s.duration, easing: s.easing, pseudoElement: '::backdrop', fill: open ? 'none' : 'forwards' });
+    var from = opts && typeof opts.from === 'number' ? opts.from : +!open;   /* the scrim of a dragged panel leaves from where the finger left it */
+    var a = dialog.animate([{ opacity: from }, { opacity: +open }], { duration: s.duration, easing: s.easing, pseudoElement: '::backdrop', fill: open ? 'none' : 'forwards' });
     a.id = 's4-scrim';
     return a;
   }
@@ -237,7 +237,7 @@
   function movers(el) {
     if (!el.querySelector('[data-fixed]')) return [el];
     var out = [];
-    Array.prototype.forEach.call(el.children, function (c) { out = out.concat(c.matches('[data-fixed]') || !c.querySelector('[data-fixed]') ? [c] : movers(c)); });
+    [].forEach.call(el.children, function (c) { out = out.concat(c.matches('[data-fixed]') || !c.querySelector('[data-fixed]') ? [c] : movers(c)); });
     return out;
   }
   /* along: what changes with the view outside it (the bar's title and Back, a nav bar that steps aside): it fades out with
@@ -260,7 +260,7 @@
         var show = to.animate([{ opacity: 0 }, { opacity: 1 }], timing(to, 'switch-fade'));
         clip(to, !!d);
         state.anims = moves.concat(show);
-        settle(to, state.anims).then(function (ok) { if (ok) clip(to, false); resolve(); });
+        Promise.all(state.anims.map(function (a) { return a.finished; })).then(function () { state.anims.forEach(function (a) { a.cancel(); }); clip(to, false); resolve(); }, resolve);
       };
       if (!from || from.hidden || from === to) return enter();
       var outs = movers(from).map(function (m) { return M.animate(m, [{ transform: 'none' }, { transform: 'translateX(' + (-d) + 'px)' }], 'fast-effects'); });
@@ -268,7 +268,7 @@
       clip(from, !!d);
       along.forEach(function (e) { fade(e, false); });
       state.anims = outs.concat(hide);
-      settle(from, state.anims).then(function (ok) { ok ? enter() : resolve(); });
+      hide.finished.then(function () { outs.forEach(function (a) { a.cancel(); }); hide.cancel(); enter(); }, resolve);
     });
   }
 
@@ -277,7 +277,7 @@
     begin(surface);
     (surface._s4parts || []).forEach(function (p) { p.getAnimations().forEach(function (a) { a.cancel(); }); });
     hand(surface, false);
-    surface.style.visibility = ''; surface.style.overflow = '';
+    surface.style.visibility = surface.style.overflow = '';
     if (source) source.style.visibility = '';
   }
 

@@ -24,6 +24,22 @@ labelled `from-app` (form `.github/ISSUE_TEMPLATE/from-app.yml`) or as entries i
 `issues/<app>-<date>`. Every round starts by moving each of them here, numbered, with its image in `img/` (the Triage step
 in [`../PLAN.md`](../PLAN.md)).
 
+## The WebKit Escape flake (2026-12-11, round 0073, found by CI)
+
+- **210.** Done 2026-12-11 (round 0073, decision 0073 (1)). CI's `browsers (webkit)` job failed now and then with
+  `opener "...": Escape did not close what it opened` (time field "slot", "meet-time", "Show Times"; tag field "share";
+  combobox "country"; runs 48545315449, 48597184659 twice, 48674904284). A trace of the events in WebKit showed Escape
+  closing the list at once (`aria-expanded="false"`, `s4-close`) and the exit motion's animations all `finished`, yet the
+  popover still open 650ms later: WebKit settles an animation's `finished` promise only at its next animation update,
+  which the loaded runner put off by half a second or more, and the list hid only on that promise. Transitions now settle
+  by the clock (`settle` in `components/motion/motion.js`), and the suite waits for the closed state instead of a fixed
+  time. No image: a CI log.
+- **211.** Done 2026-12-11 (round 0073). With the cursor in a time field, a click on Show Times opened the list and the
+  field's blur closed it in the same moment; the blur now keeps a list whose field or list holds focus, as the combobox's
+  does.
+- **212.** Done 2026-12-11 (round 0073). `S4.listbox`: opening a list while it was still going away threw in
+  `showPopover` and left it on screen with nothing to put it away; it now turns round from where it is.
+
 ## The owner's 1.3.0 motion review on the iPhone (2026-12-10, round 0070, Safari 390 dark)
 
 - **190.** Done 2026-12-10 (round 0070, decision 0072). Things that change size re-wrapped their words on the way: the
