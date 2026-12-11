@@ -30,9 +30,9 @@
       '<div class="tg-sl" data-opt="' + opt + '"' + (o.stops ? ' data-stops' : '') + '>' +
         '<input type="range" id="' + id + '" min="0" max="100" step="' + (o.stops ? 10 : 1) + '" value="' + o.value + '">' +
         '<div class="tg-track" aria-hidden="true"><span class="tg-marks">' + marks(opt, o.stops) + '</span><span class="tg-fill"><span class="tg-fill-in">' + marks(opt, o.stops, true) + '</span></span></div>' +
-        '<div class="tg-rail" aria-hidden="true"><div class="tg-pos"><div class="tg-knob"><span class="tg-swell"><span class="tg-glass s4-glass" data-glass-scope="self"></span></span>' +
+        '<div class="tg-rail" aria-hidden="true"><div class="tg-pos"><div class="tg-knob">' + (opt === 'e' ? '<span class="tg-bar"></span>' : '') + '<span class="tg-swell"><span class="tg-glass s4-glass" data-glass-scope="self"></span></span>' +
           (opt === 'a' ? '<span class="tg-num"></span>' : '') +
-          (opt === 'b' ? '<span class="tg-bub"><span class="tg-bub-glass s4-glass" data-glass-scope="self"></span><span class="tg-bub-num"></span></span>' : '') +
+          (opt === 'b' || opt === 'e' ? '<span class="tg-bub"><span class="tg-bub-glass s4-glass" data-glass-scope="self"></span><span class="tg-bub-num"></span></span>' : '') +
         '</div></div></div>' +
       '</div></div>';
   }
@@ -51,16 +51,23 @@
       input.dispatchEvent(new Event('input', { bubbles: true }));
     }
     /* C: the drop's leading edge leads as you drag: it stretches the way you move and its trailing edge holds */
+    var leans = opt === 'c' || opt === 'e';
+    /* the transform of a lean of strength k toward d (+1 right, -1 left): C stretches its edge, E also tips its top the way it travels */
+    function lean(d, k, w) {
+      return opt === 'e'
+        ? 'translate(-50%, -50%) translateX(' + (d * k * w / 2) + 'px) skewX(' + (-d * k * 30) + 'deg) scale(' + (1 + k * .6) + ',' + (1 - k * .12) + ')'
+        : 'translate(-50%, -50%) translateX(' + (d * k * w / 2) + 'px) scale(' + (1 + k) + ',' + (1 - k * .3) + ')';
+    }
     function stretch() {
-      raf = 0; if (opt !== 'c' || M.reduced()) return;
+      raf = 0; if (!leans || M.reduced()) return;
       vx *= .82; var target = clamp(Math.abs(vx) * .5, 0, .38); s += (target - s) * .35;
       var dir = vx >= 0 ? 1 : -1, w = glass.offsetWidth;
-      glass.style.transform = 'translate(-50%, -50%) translateX(' + (dir * s * w / 2).toFixed(2) + 'px) scale(' + (1 + s).toFixed(3) + ',' + (1 - s * .3).toFixed(3) + ')';
+      glass.style.transform = lean(dir, s, w);
       if (active || s > .002) raf = requestAnimationFrame(stretch);
       else glass.style.transform = '';
     }
     function settle() {
-      if (opt !== 'c' || !glass.style.transform) return;
+      if (!leans || !glass.style.transform) return;
       var from = glass.style.transform; glass.style.transform = ''; s = 0;
       M.animate(glass, [{ transform: from }, { transform: 'translate(-50%, -50%)' }], 'ink', { fill: 'none' });
     }
@@ -88,8 +95,8 @@
         var kf = function (i) { return [from, mid, to].map(function (p, n) { var k = at(p)[i]; k.offset = [0, .45, 1][n]; return k; }); };
         sl.setAttribute('data-held', '');
         list.push(pos.animate(kf(0), { duration: dur, easing: 'ease-in-out' }), fill.animate(kf(1), { duration: dur, easing: 'ease-in-out' }), fin.animate(kf(2), { duration: dur, easing: 'ease-in-out' }));
-        if (opt === 'c' && !M.reduced()) {
-          var d = to > from ? 1 : -1, w = glass.offsetWidth, st = function (k) { return 'translate(-50%, -50%) translateX(' + (d * k * w / 2) + 'px) scale(' + (1 + k) + ',' + (1 - k * .3) + ')'; };
+        if (leans && !M.reduced()) {
+          var d = to > from ? 1 : -1, w = glass.offsetWidth, st = function (k) { return lean(d, k, w); };
           list.push(glass.animate([{ transform: st(0), offset: 0 }, { transform: st(.34), offset: .35 }, { transform: st(.2), offset: .7 }, { transform: st(-.06), offset: .9 }, { transform: st(0), offset: 1 }], { duration: dur }));
         }
         /* the number follows the knob, read back from where it is drawn (so it follows the scrubber too) */
@@ -106,7 +113,7 @@
   function sliderMode(opt, theme, accent) {
     var el = document.createElement('div'); el.className = 'tg-mode'; el.setAttribute('data-theme', theme); if (accent) el.setAttribute('data-accent', accent);
     var name = (theme === 'light' ? 'Light' : 'Dark') + (accent ? ', blue' : ', monochrome');
-    el.innerHTML = '<span class="tg-cap">' + name + '</span>' + sliderHTML(opt, { label: 'Volume', value: 38 }) + sliderHTML(opt, { label: 'Brightness', value: 60, stops: true }) +
+    el.innerHTML = '<span class="tg-cap">' + name + '</span>' + sliderHTML(opt, { label: 'Volume', value: opt === 'e' ? 10 : 38 }) + sliderHTML(opt, { label: 'Brightness', value: 60, stops: true }) +
       '<div class="tg-acts">' + holdButton('Hold, ' + name) + '<button class="s4-button" data-variant="text" data-color="neutral" data-size="s" type="button" data-play>' + ICON('play') + 'Play Drag</button></div>';
     var ctl = Array.prototype.map.call(el.querySelectorAll('.tg-field'), wireSlider);
     el.addEventListener('s4-toggle', function (e) { if (e.target.matches('[data-toggle]')) ctl.forEach(function (c) { c.hold(e.detail.pressed); }); });
@@ -152,8 +159,11 @@
     return pv;
   }
   var SLIDERS = [
+    { k: 'E', opt: 'e', title: 'Clear Bar over the Edge',
+      desc: 'Orion’s slim slider, with the gap closed. Today the track opens a gap either side of the thumb, so there is nothing under the glass. Here, while you hold, the track runs on without a gap and the line between the accent fill and the empty track sits exactly at the thumb’s centre. The thumb is a vertical bar like today’s (4 by 44, solid at rest). Held, it grows (Emerge, transform only) into a tall glass pill, 22 by 48, twice the track’s height, so the hard fill edge (and any stop dot passing under it) visibly softens inside it, and the page shows above and below the track. Clearer than standard: tint 45% instead of 75%, blur 6 instead of 8 (a 22-wide pill blurred at 8 to 10 only averages to a flat grey and the hard edge survives; 6 softens it into a gradient), saturate 150%, plus the one device-pixel line made stronger (70% light, 55% dark) so the control keeps 3:1 (a proposed amendment: held controls may be clearer than standard glass). The value is a standard glass bubble, 28 above the pill’s top (a fingertip covers the pill, not the number), over the label row so the label blurs behind it; the number changes directly, never under your finger and never in the pill; the row’s own value fades while it shows. Dragging, the pill leans the way you move on the ink spring (its leading edge runs ahead, its top tips forward) and settles when you stop. Light and dark, monochrome and blue, continuous and with stops.',
+      degrade: 'Reduced motion: the pill and bubble appear at once, no lean. Reduced transparency or high contrast: a solid accent pill and a solid bubble, no blur and no line (the sample above).' },
     { k: 'A', opt: 'a', title: 'Lens on the Edge',
-      desc: 'The knob is a glass capsule (48 by 32) that sits on the boundary where the accent fill meets the track, so the hard edge between them smears inside it: half the lens is tinted by the fill, half by the track, with a soft seam where your value is. The value lives in the lens. Held, the lens grows by a third (Emerge, from its own footprint); with stops it glides between dots that blur as it passes. Standard glass (75%, 8px blur); the line is the held thumb’s proven line. Rule change: a slider’s knob is glass at rest too, not only while held (amends 0093 part 1).',
+      desc: 'The knob is a glass capsule (48 by 32) that sits on the boundary where the accent fill meets the track, so the hard edge between them smears inside it: half the lens is tinted by the fill, half by the track, with a soft seam where your value is. The value lives in the lens, so the number sits under your finger (you dislike that, so it stays here only for comparison). Held, the lens grows by a third (Emerge, from its own footprint); with stops it glides between dots that blur as it passes. Standard glass (75%, 8px blur); the line is the held thumb’s proven line. Rule change: a slider’s knob is glass at rest too, not only while held (amends 0093 part 1).',
       degrade: 'Reduced motion: the lens jumps to its held size. Reduced transparency or high contrast: a solid accent capsule with the value in it (the sample above), no blur and no line.' },
     { k: 'B', opt: 'b', title: 'Scale in a Tube',
       desc: 'The track becomes a 36-high tube with its own scale printed in it (ticks, and numbers every 25, or every 20 with stops), white on the fill and quiet on the rest. A tall glass bar, Orion’s bar thumb grown into glass, glides over it: the numbers and ticks under it go soft and slide through it as you drag, which is the clearest blur of the three. Held, the bar grows a little and a glass bubble with the value comes out of it (Emerge). Standard glass. Rule change: the knob is glass at rest too (amends 0093 part 1); the track may carry its scale (new).',
@@ -330,7 +340,7 @@
 
   /* ================= build the page ================= */
   var gs = document.getElementById('g-slider');
-  SLIDERS.forEach(function (o) { gs.appendChild(S4Review.card({ pick: 'slider:' + o.k, letter: o.k, title: o.title, tag: o.k === 'D' ? 'Today' : '', desc: o.desc, preview: o.opt === 'd' ? todayPreview() : sliderPreview(o.opt, o.degrade) })); });
+  SLIDERS.forEach(function (o) { gs.appendChild(S4Review.card({ pick: 'slider:' + o.k, letter: o.k, title: o.title, tag: o.k === 'D' ? 'Today' : o.k === 'E' ? 'New' : '', desc: o.desc, preview: o.opt === 'd' ? todayPreview() : sliderPreview(o.opt, o.degrade) })); });
   var gt = document.getElementById('g-touch');
   TOUCH.forEach(function (o) { gt.appendChild(S4Review.card({ pick: 'touch:' + o.k, letter: o.k, title: o.title, desc: o.desc, preview: touchPreview(o.mode, o.notes) })); });
   var gw = document.getElementById('g-where');

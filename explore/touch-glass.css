@@ -14,11 +14,14 @@
   --tg-clear: calc(1 - .55 * var(--tg-on));                                         /* a clear lens with no text on it: 45% (a proposal) */
   --tg-blur: blur(var(--s4-glass-blur-float)) saturate(var(--s4-glass-saturation-float));
   --tg-line: color-mix(in srgb, currentColor calc(var(--s4-glass-held-line-opacity) * 100% * var(--tg-on)), transparent);
+  /* E's held pill: clearer than standard (a proposal), a narrower blur (6, the pill is only 22 wide: at 8 to 10 it averages to flat grey and the fill edge stays a hard step), a stronger line so it stays 3:1 */
+  --tg-blur-e: blur(calc(var(--s4-glass-blur-float) * .75)) saturate(var(--s4-glass-saturation-float));
+  --tg-line-e: color-mix(in srgb, currentColor calc(var(--s4-glass-held-line-opacity) * 127% * var(--tg-on)), transparent);
 }
-.tg [data-glass="off"], .tg[data-glass="off"] { --tg-on: 0; --tg-blur: none; }
-:root[data-contrast="high"] .tg { --tg-blur: none; }
-@media (prefers-reduced-transparency: reduce) { .tg { --tg-blur: none; } }
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .tg { --tg-on: 0; --tg-blur: none; } }
+.tg [data-glass="off"], .tg[data-glass="off"] { --tg-on: 0; --tg-blur: none; --tg-blur-e: none; }
+:root[data-contrast="high"] .tg { --tg-blur: none; --tg-blur-e: none; }
+@media (prefers-reduced-transparency: reduce) { .tg { --tg-blur: none; --tg-blur-e: none; } }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .tg { --tg-on: 0; --tg-blur: none; --tg-blur-e: none; } }
 
 /* ---------- the quiz frames inside a Preview ---------- */
 .tg-pv { display: flex; flex-direction: column; gap: var(--s4-space-3); padding: var(--s4-space-3); }
@@ -125,8 +128,34 @@
 .tg-sl[data-opt="c"] { --_th: 8px; --kw: 32px; --kh: 32px; --k-held: 1.7; --_tint: var(--tg-clear); }
 .tg-sl[data-opt="c"] .tg-glass { will-change: transform; }
 
+/* E: Clear Bar over the Edge. A slim track with no gap under the thumb: the fill's edge is at the thumb's centre. At rest a
+   4 by 44 solid bar (today's); held it grows into a 22 by 48 clear glass pill, the number rides in a glass bubble above. */
+.tg-sl[data-opt="e"] { --_h: 48px; --_th: 16px; --kw: 22px; --kh: 48px; --_tint: var(--tg-clear); }
+.tg-field:has(> .tg-sl[data-opt="e"]) { gap: 28px; }   /* the label row sits where the bubble will cover it */
+.tg-sl[data-opt="e"] .tg-glass {
+  opacity: 0;
+  -webkit-backdrop-filter: var(--tg-blur-e);
+  backdrop-filter: var(--tg-blur-e);
+  box-shadow: inset 0 0 0 var(--s4-size-hairline) var(--tg-line-e);
+  transition: opacity var(--s4-motion-state);
+}
+.tg-sl[data-opt="e"] .tg-swell { transform: scale(.18, .92); transition: transform var(--s4-motion-emerge-calm); }
+.tg-sl[data-opt="e"]:is([data-held], :has(> input:focus-visible)) .tg-swell { transform: none; transition: transform var(--s4-motion-emerge); }
+.tg-sl[data-opt="e"]:is([data-held], :has(> input:focus-visible)) .tg-glass { opacity: 1; }
+/* the solid bar at rest; where glass is off the held pill is solid accent, so the bar simply gives way to it */
+.tg-bar { position: absolute; left: 0; top: 0; inline-size: 4px; block-size: 44px; border-radius: var(--md-sys-shape-corner-full); background: var(--md-sys-color-primary); transform: translate(-50%, -50%); transition: opacity var(--s4-motion-state); }
+.tg-sl[data-opt="e"]:is([data-held], :has(> input:focus-visible)) .tg-bar { opacity: 0; }
+/* the bubble: standard glass, 28 above the pill's top, so a fingertip on the pill never covers it */
+.tg-sl[data-opt="e"] .tg-bub { bottom: calc(var(--kh) / 2 + 28px); }
+.tg-sl[data-opt="e"] .tg-bub-glass, .tg-sl[data-opt="e"] .tg-bub-num { inline-size: 64px; block-size: 40px; }
+/* the row's own value fades while the bubble shows it, keeping its place */
+.tg-out { transition: opacity var(--s4-motion-state); }
+.tg-field:has(> .tg-sl[data-opt="e"]:is([data-held], :has(> input:focus-visible))) .tg-out { opacity: 0; }
+.tg-sl[data-opt="e"] .tg-num { display: none; }
+
 /* forced colors: a plain knob the system draws */
 @media (forced-colors: active) {
+  .tg-bar { forced-color-adjust: none; background: CanvasText; }
   .tg-glass, .tg-bub-glass { forced-color-adjust: none; background: Canvas; box-shadow: none; border: 2px solid CanvasText; }
   .tg-fill { forced-color-adjust: none; background: Highlight; }
   .tg-num, .tg-bub-num { forced-color-adjust: none; color: CanvasText; }
