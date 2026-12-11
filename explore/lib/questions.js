@@ -340,6 +340,17 @@ window.S4_REVIEW_DEMOS = [
     ]
   },
   {
+    id: 'touch-glass', title: 'Touch Glass', href: 'explore/review-touch-glass.html',
+    questions: [
+      { id: 'slider', label: 'A slider of our own', help: 'Press and drag each slider; Hold and Play Drag help with screenshots.',
+        options: [{ v: 'A', label: 'Lens on the Edge' }, { v: 'B', label: 'Scale in a Tube' }, { v: 'C', label: 'Liquid Drop' }, { v: 'D', label: 'Keep Today\u2019s' }, { v: 'Other', label: 'Describe in notes' }] },
+      { id: 'touch', label: 'Touch lifts into glass', help: 'Press the button, rows, chips, feed cards and FAB in each phone.',
+        options: [{ v: '1', label: 'Lift' }, { v: '2', label: 'Droplet' }, { v: '3', label: 'Pull' }, { v: 'Other', label: 'Describe in notes' }] },
+      { id: 'where', label: 'Where touch glass goes',
+        options: [{ v: 'A', label: 'Everything You Can Press' }, { v: 'B', label: 'Only Big Targets' }, { v: 'C', label: 'Only What Moves With Your Finger' }, { v: 'D', label: 'Nowhere' }, { v: 'Other', label: 'Describe in notes' }] }
+    ]
+  },
+  {
     id: 'slider-glass', title: 'Slider Glass Thumb', href: 'explore/review-slider-glass.html',
     /* answered 2026-12-11: bar-shaped standard glass on every slider (decision 0093); the page now shows what shipped */
     questions: [

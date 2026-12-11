@@ -1,0 +1,314 @@
+/* Touch Glass lab drafts (explore/review-touch-glass.html). Not part of Orion: nothing in components/ reads this.
+   Unlayered on purpose, so a draft wins over the bundle inside a Preview. Tokens only; motion on the named patterns
+   (Emerge, Ink, State); transform and opacity only. Everything is scoped to .tg. */
+
+/* ---------- the glass every draft uses, and how it turns solid ----------
+   Each glass layer is Orion's own surface-only glass (class="s4-glass" data-glass-scope="self"), so the blur and every
+   solid fallback come from the bundle; the drafts set only its tint and line here.
+   --tg-on is 1 where glass is glass and 0 where Orion makes it solid (high contrast, reduced transparency, the tokens'
+   own fallbacks, data-glass="off", no backdrop-filter). Derived values are declared again on [data-glass="off"] so a
+   solid sample inside a Preview resolves them with --tg-on at 0. */
+.tg, .tg [data-theme], .tg [data-accent], .tg [data-glass="off"] {
+  --tg-on: min(1, (1 - var(--s4-glass-tint-opacity-float)) * 100);
+  --tg-tint: calc(1 - (1 - var(--s4-glass-tint-opacity-float)) * var(--tg-on));   /* standard floating glass: 75% */
+  --tg-clear: calc(1 - .55 * var(--tg-on));                                         /* a clear lens with no text on it: 45% (a proposal) */
+  --tg-b: var(--s4-glass-blur-float);   /* the bundle's blur, read here so a held part can take a fraction of it (a token override, not a new filter) */
+  --tg-blur: blur(var(--s4-glass-blur-float)) saturate(var(--s4-glass-saturation-float));
+  --tg-line: color-mix(in srgb, currentColor calc(var(--s4-glass-held-line-opacity) * 100% * var(--tg-on)), transparent);
+  /* E's held pill: clearer than standard (a proposal), a narrower blur (6, the pill is only 22 wide: at 8 to 10 it averages to flat grey and the fill edge stays a hard step), a stronger line so it stays 3:1 */
+  --tg-line-e: color-mix(in srgb, currentColor calc(var(--s4-glass-held-line-opacity) * 127% * var(--tg-on)), transparent);
+}
+.tg [data-glass="off"], .tg[data-glass="off"] { --tg-on: 0; --tg-blur: none;   }
+:root[data-contrast="high"] .tg { --tg-blur: none;   }
+@media (prefers-reduced-transparency: reduce) { .tg { --tg-blur: none;   } }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .tg { --tg-on: 0; --tg-blur: none;   } }
+
+/* ---------- the quiz frames inside a Preview ---------- */
+.tg-pv { display: flex; flex-direction: column; gap: var(--s4-space-3); padding: var(--s4-space-3); }
+.tg-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: var(--s4-space-3); justify-items: center; }
+.tg-mode { display: flex; flex-direction: column; gap: var(--s4-space-4); inline-size: 100%; max-inline-size: 390px; min-inline-size: 0; padding: var(--s4-space-4); box-sizing: border-box; border-radius: var(--md-sys-shape-corner-extra-large); background: var(--md-sys-color-surface); color: var(--md-sys-color-on-surface); }
+.tg-cap { font-size: var(--md-sys-typescale-label-medium-size); line-height: var(--md-sys-typescale-label-medium-line-height); font-weight: var(--md-sys-typescale-label-medium-weight); color: var(--md-sys-color-on-surface-variant); }
+.tg-acts { display: flex; flex-wrap: wrap; gap: var(--s4-space-2); justify-content: flex-end; }
+.tg-note { margin: 0; font-size: var(--md-sys-typescale-body-small-size); line-height: var(--md-sys-typescale-body-small-line-height); color: var(--md-sys-color-on-surface-variant); }
+.tg-solid { display: flex; flex-direction: column; gap: var(--s4-space-2); padding: var(--s4-space-3) var(--s4-space-4); border-radius: var(--md-sys-shape-corner-large); background: var(--md-sys-color-surface-container); }
+
+/* ================= Question 1: sliders ================= */
+.tg-field { display: flex; flex-direction: column; gap: var(--s4-space-1); }
+.tg-head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s4-space-3); }
+.tg-head label { font-size: var(--md-sys-typescale-label-large-size); line-height: var(--md-sys-typescale-label-large-line-height); font-weight: var(--md-sys-typescale-label-large-weight); }
+.tg-out { font-size: var(--md-sys-typescale-label-large-size); line-height: var(--md-sys-typescale-label-large-line-height); font-variant-numeric: tabular-nums; color: var(--md-sys-color-on-surface-variant); }
+
+.tg-sl {
+  --p: .5;
+  --_pad: var(--s4-space-8);
+  position: relative;
+  block-size: var(--_h, 56px);
+  touch-action: pan-y;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  cursor: pointer;
+}
+.tg-field { overflow-x: clip; }
+.tg-sl > input { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; margin: 0; opacity: 0; pointer-events: none; }
+.tg-track {
+  position: absolute;
+  inset-inline: var(--_pad);
+  top: 50%;
+  block-size: var(--_th);
+  transform: translateY(-50%);
+  border-radius: var(--md-sys-shape-corner-full);
+  overflow: hidden;
+  background: var(--md-sys-color-surface-container-highest);
+  color: var(--md-sys-color-on-surface-variant);
+}
+/* the fill is a full-width bar slid into place (transform only); what is printed in it is slid back, so it stays put */
+.tg-fill, .tg-fill-in, .tg-marks { position: absolute; inset: 0; }
+.tg-fill { overflow: hidden; background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); transform: translateX(calc(var(--p) * 100% - 100%)); }
+.tg-fill-in { transform: translateX(calc(100% - var(--p) * 100%)); }
+.tg-rail { position: absolute; inset-inline: var(--_pad); top: 50%; block-size: 0; pointer-events: none; }
+.tg-pos { position: absolute; inset-inline-start: 0; top: 0; inline-size: 100%; block-size: 0; transform: translateX(calc(var(--p) * 100%)); }
+.tg-knob { position: absolute; left: 0; top: 0; inline-size: 0; block-size: 0; color: var(--md-sys-color-on-surface); }
+.tg-swell { position: absolute; left: 0; top: 0; inline-size: 0; block-size: 0; transition: transform var(--s4-motion-emerge-calm); }
+.tg-glass {
+  position: absolute;
+  left: 0;
+  top: 0;
+  inline-size: var(--kw);
+  block-size: var(--kh);
+  border-radius: var(--md-sys-shape-corner-full);
+  transform: translate(-50%, -50%);
+  /* glass where glass is on; Orion's solid bar color where it is not */
+  background-color: color-mix(in srgb, var(--s4-glass-tint-float) calc(var(--_tint) * 100% * var(--tg-on)), color-mix(in srgb, var(--md-sys-color-primary) calc(100% * (1 - var(--tg-on))), transparent));
+  box-shadow: inset 0 0 0 var(--s4-size-hairline) var(--tg-line);
+}
+.tg-sl:has(> input:focus-visible) .tg-glass { outline: var(--s4-focus-ring-width) solid var(--s4-focus-ring-color); outline-offset: var(--s4-focus-ring-offset); }
+.tg-sl[data-held] .tg-swell { transform: scale(var(--k-held)); transition: transform var(--s4-motion-emerge); }
+/* a slider with stops glides to the stop on the ink spring (0093); continuous stays under the finger */
+.tg-sl[data-stops] :is(.tg-fill, .tg-fill-in, .tg-pos) { transition: transform var(--s4-motion-ink); }
+
+/* marks printed in the track: dots for stops, a scale in the tube */
+.tg-dot { position: absolute; top: 50%; inline-size: 4px; block-size: 4px; border-radius: var(--md-sys-shape-corner-full); background: currentColor; transform: translate(-50%, -50%); }
+.tg-tick { position: absolute; top: 50%; inline-size: 2px; block-size: var(--_tick, 10px); border-radius: var(--md-sys-shape-corner-full); background: currentColor; transform: translate(-50%, -50%); }
+.tg-tick[data-minor] { --_tick: 6px; opacity: .7; }
+.tg-n { position: absolute; top: 50%; transform: translate(-50%, -50%); font-size: var(--md-sys-typescale-label-small-size); line-height: 1; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/* A: a glass lens over the fill's edge, the value in it */
+.tg-sl[data-opt="a"] { --_th: 14px; --kw: 48px; --kh: 32px; --k-held: 1.3; --_tint: var(--tg-tint); }
+.tg-num {
+  position: absolute; left: 0; top: 0; transform: translate(-50%, -50%);
+  font-size: var(--md-sys-typescale-label-large-size); line-height: 1; font-weight: 600; font-variant-numeric: tabular-nums;
+  color: color-mix(in srgb, var(--md-sys-color-on-surface) calc(100% * var(--tg-on)), var(--md-sys-color-on-primary));
+  white-space: nowrap;
+}
+
+/* B: a tube with its scale printed in it; a tall glass bar glides over the numbers */
+.tg-sl[data-opt="b"] { --_h: 64px; --_th: 36px; --kw: 26px; --kh: 54px; --k-held: 1.18; --_tint: var(--tg-tint); }
+.tg-bub { position: absolute; left: 0; bottom: calc(var(--kh) / 2 * var(--k-held) + var(--s4-space-2)); inline-size: 0; block-size: 0; }
+.tg-bub-glass, .tg-bub-num { position: absolute; left: 0; bottom: 0; }
+.tg-bub-glass {
+  inline-size: 56px; block-size: 36px; border-radius: var(--md-sys-shape-corner-full);
+  color: var(--md-sys-color-on-surface);
+  background-color: color-mix(in srgb, var(--s4-glass-tint-float) calc(var(--tg-tint) * 100%), transparent);
+  box-shadow: inset 0 0 0 var(--s4-size-hairline) color-mix(in srgb, currentColor calc(20% * var(--tg-on)), transparent);
+  transform: translateX(-50%) scale(var(--s4-travel-emerge-cross), var(--s4-travel-emerge)); transform-origin: 50% 100%;
+  opacity: 0;
+  transition: transform var(--s4-motion-emerge-calm), opacity var(--s4-motion-state);
+}
+.tg-bub-num {
+  inline-size: 56px; block-size: 36px; display: grid; place-items: center;
+  font-size: var(--md-sys-typescale-label-large-size); font-weight: 600; font-variant-numeric: tabular-nums; color: var(--md-sys-color-on-surface);
+  transform: translate(-50%, var(--s4-travel-emerge-content)); opacity: 0;
+  transition: transform var(--s4-motion-emerge-calm), opacity var(--s4-motion-state);
+}
+.tg-sl:is([data-held], :has(> input:focus-visible)) .tg-bub-glass { transform: translateX(-50%); opacity: 1; transition: transform var(--s4-motion-emerge), opacity var(--s4-motion-state); }
+.tg-sl:is([data-held], :has(> input:focus-visible)) .tg-bub-num { transform: translate(-50%, 0); opacity: 1; transition: transform var(--s4-motion-emerge-content) var(--s4-motion-emerge-delay), opacity var(--s4-motion-emerge-content) var(--s4-motion-emerge-delay); }
+
+/* C: a clear glass drop the track runs through; it swells while held and its leading edge leads as you drag */
+.tg-sl[data-opt="c"] { --_th: 8px; --kw: 32px; --kh: 32px; --k-held: 1.7; --_tint: var(--tg-clear); }
+.tg-sl[data-opt="c"] .tg-glass { will-change: transform; }
+
+/* E: Clear Bar over the Edge. A slim track with no gap under the thumb: the fill's edge is at the thumb's centre. At rest a
+   4 by 44 solid bar (today's); held it grows into a 22 by 48 clear glass pill, the number rides in a glass bubble above. */
+.tg-sl[data-opt="e"] { --_h: 48px; --_th: 16px; --kw: 22px; --kh: 48px; --_tint: var(--tg-clear); }
+.tg-field:has(> .tg-sl[data-opt="e"]) { gap: 14px; padding-block-start: 48px; }   /* room above the label row for the bubble, which rides above the label's words */
+.tg-sl[data-opt="e"] .tg-glass {
+  --s4-glass-blur-float: calc(var(--tg-b) * .75);   /* 6, not 8 */
+  opacity: 0;
+  box-shadow: inset 0 0 0 var(--s4-size-hairline) var(--tg-line-e);
+  transition: opacity var(--s4-motion-state);
+}
+.tg-sl[data-opt="e"] .tg-swell { transform: scale(.18, .92); transition: transform var(--s4-motion-emerge-calm); }
+.tg-sl[data-opt="e"]:is([data-held], :has(> input:focus-visible)) .tg-swell { transform: none; transition: transform var(--s4-motion-emerge); }
+.tg-sl[data-opt="e"]:is([data-held], :has(> input:focus-visible)) .tg-glass { opacity: 1; }
+/* the solid bar at rest; where glass is off the held pill is solid accent, so the bar simply gives way to it */
+.tg-bar { position: absolute; left: 0; top: 0; inline-size: 4px; block-size: 44px; border-radius: var(--md-sys-shape-corner-full); background: var(--md-sys-color-primary); transform: translate(-50%, -50%); transition: opacity var(--s4-motion-state); }
+.tg-sl[data-opt="e"]:is([data-held], :has(> input:focus-visible)) .tg-bar { opacity: 0; }
+/* the bubble: standard glass, 28 above the pill's top, so a fingertip on the pill never covers it */
+.tg-sl[data-opt="e"] .tg-bub { bottom: calc(var(--kh) / 2 + 40px); }   /* 40 above the pill's top: clear of a fingertip and of the label row */
+.tg-sl[data-opt="e"] .tg-bub-glass, .tg-sl[data-opt="e"] .tg-bub-num { inline-size: 64px; block-size: 40px; }
+/* the row's own value fades while the bubble shows it, keeping its place */
+.tg-out { transition: opacity var(--s4-motion-state); }
+.tg-field:has(> .tg-sl[data-opt="e"]:is([data-held], :has(> input:focus-visible))) .tg-out { opacity: 0; }
+.tg-sl[data-opt="e"] .tg-num { display: none; }
+
+/* forced colors: a plain knob the system draws */
+@media (forced-colors: active) {
+  .tg-bar { forced-color-adjust: none; background: CanvasText; }
+  .tg-glass, .tg-bub-glass { forced-color-adjust: none; background: Canvas; box-shadow: none; border: 2px solid CanvasText; }
+  .tg-fill { forced-color-adjust: none; background: Highlight; }
+  .tg-num, .tg-bub-num { forced-color-adjust: none; color: CanvasText; }
+}
+
+/* ================= Question 2: touch glass ================= */
+.tg-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); gap: var(--s4-space-3); justify-items: center; }
+.tg-side { display: flex; flex-direction: column; gap: var(--s4-space-1); inline-size: 100%; max-inline-size: 390px; min-inline-size: 0; }
+.tg-side-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s4-space-2); }
+
+/* a phone screen at its real width (up to 390), drawn in Orion, in a plain device band so its edge shows on any well */
+.tg-device { padding: var(--s4-space-1); border-radius: calc(var(--s4-shape-screen, 40px) + var(--s4-space-1)); background: var(--md-sys-color-surface-container-highest); }
+.tg-phone {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  inline-size: 100%;
+  block-size: 620px;
+  overflow: hidden;
+  border-radius: var(--s4-shape-screen, 40px);
+  background: var(--md-sys-color-surface);
+  color: var(--md-sys-color-on-surface);
+}
+.tg-phone-top { display: flex; align-items: center; block-size: 56px; flex: none; padding: 0 var(--s4-space-4); font-size: var(--md-sys-typescale-title-large-size); line-height: var(--md-sys-typescale-title-large-line-height); font-weight: 600; }
+.tg-scroll { flex: 1; min-block-size: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: var(--s4-space-4); padding: var(--s4-space-1) var(--s4-space-4) 96px; }
+.tg-h { margin: var(--s4-space-2) 0 0; font-size: var(--md-sys-typescale-title-medium-size); line-height: var(--md-sys-typescale-title-medium-line-height); font-weight: 600; }
+.tg-hero { position: relative; margin: 0; border-radius: var(--md-sys-shape-corner-extra-large); overflow: hidden; aspect-ratio: 16 / 11; flex: none; }
+.tg-hero > svg, .tg-media > svg { display: block; inline-size: 100%; block-size: 100%; }
+.tg-hero .s4-chip-set { position: absolute; inset-inline: var(--s4-space-3); bottom: var(--s4-space-3); flex-wrap: nowrap; overflow: visible; }
+.tg-acts-row { display: flex; gap: var(--s4-space-2); }
+.tg-acts-row > .s4-button { flex: 1; }
+.tg-list { margin: 0; }
+.tg-feed { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4-space-3); }
+.tg-media { aspect-ratio: 16 / 7; overflow: hidden; }
+.tg-phone > .s4-fab { position: absolute; inset-inline-end: var(--s4-space-4); bottom: var(--s4-space-4); z-index: 3; }
+
+/* the picture: a drawing that stands in for a photo (fixed chart hues, so it reads the same in every accent) */
+.tg-scene .s-sky { fill: color-mix(in srgb, var(--s4-chart-1) 38%, var(--md-sys-color-surface-bright)); }
+.tg-scene .s-sun { fill: var(--s4-chart-4); }
+.tg-scene .s-far { fill: color-mix(in srgb, var(--s4-chart-1) 70%, var(--md-sys-color-on-surface)); }
+.tg-scene .s-mid { fill: var(--s4-chart-3); }
+.tg-scene .s-near { fill: var(--s4-chart-6); }
+.tg-scene .s-tree { fill: color-mix(in srgb, var(--s4-chart-6) 60%, var(--md-sys-color-on-surface)); }
+.tg-scene .s-path { stroke: var(--s4-chart-2); fill: none; }
+.tg-scene[data-v="1"] .s-sky { fill: color-mix(in srgb, var(--s4-chart-2) 30%, var(--md-sys-color-surface-bright)); }
+.tg-scene[data-v="1"] .s-sun { fill: var(--s4-chart-2); }
+.tg-scene[data-v="2"] .s-sky { fill: color-mix(in srgb, var(--s4-chart-5) 30%, var(--md-sys-color-surface-bright)); }
+.tg-scene[data-v="2"] .s-mid { fill: var(--s4-chart-5); }
+.tg-scene[data-v="3"] .s-sky { fill: color-mix(in srgb, var(--s4-chart-3) 30%, var(--md-sys-color-surface-bright)); }
+
+/* ================= Question 2: what you move turns to glass while you move it ================= */
+.tg-phone.tq-phone { block-size: 790px; }
+.tq-btns { display: flex; gap: var(--s4-space-1); }
+.tq-body { flex: 1; min-block-size: 0; display: flex; flex-direction: column; gap: var(--s4-space-3); padding: 0 var(--s4-space-4); overflow: hidden; }
+.tq-card { display: flex; flex-direction: column; gap: var(--s4-space-2); padding: var(--s4-space-3) var(--s4-space-4); flex: none; }
+.tq-row { display: flex; align-items: center; justify-content: space-between; gap: var(--s4-space-3); }
+.tq-lab { display: flex; flex-direction: column; font-size: var(--md-sys-typescale-label-large-size); line-height: var(--md-sys-typescale-label-large-line-height); font-weight: 600; }
+.tq-lab small { font-weight: 400; font-size: var(--md-sys-typescale-body-small-size); color: var(--md-sys-color-on-surface-variant); }
+.tq-out { font-size: var(--md-sys-typescale-label-large-size); font-variant-numeric: tabular-nums; color: var(--md-sys-color-on-surface-variant); }
+.tq-hero { flex: 1; min-block-size: 140px; aspect-ratio: auto; border-end-start-radius: 0; border-end-end-radius: 0; margin-inline: calc(-1 * var(--s4-space-4)); border-radius: 0; }
+.tq-solid-sample { align-items: flex-start; }
+.tq-solid-sample .tq-group { inline-size: 100%; max-inline-size: 320px; }
+
+/* the engine: a piece that swells (transform) and hands over to a glass layer (opacity). Held pieces carry [data-held]. */
+.tq {
+  --tq-k: 1.5; --tq-kx: var(--tq-k); --tq-ky: var(--tq-k); --tq-lift: 0px; --tq-rx: 1; --tq-ry: 1; --tq-sk: 1;
+  --tq-kxe: calc(1 + (var(--tq-kx) - 1) * var(--tg-on) + .06 * (1 - var(--tg-on)));      /* solid where glass is off: a small swell only */
+  --tq-kye: calc(1 + (var(--tq-ky) - 1) * var(--tg-on) + .06 * (1 - var(--tg-on)));
+  --tq-le: calc(var(--tq-lift) * var(--tg-on));
+  position: relative;
+  isolation: isolate;
+  -webkit-user-select: none; user-select: none; touch-action: pan-y; -webkit-tap-highlight-color: transparent; cursor: pointer;
+  --_thumb: var(--md-sys-color-primary);
+}
+:is(.tq-phone, .tq-solid-sample)[data-mode="lift"] .tq { --tq-lift: 7px; }
+:is(.tq-phone, .tq-solid-sample)[data-mode="lift"] .tq:not(.tq-range) { --tq-k: 1.4; }
+/* the rule: a group's or nav bar's indicator never leaves its container. Lift Off does not rise there; it clears (tint 35%) and its line firms up instead */
+:is(.tq-phone, .tq-solid-sample)[data-mode="lift"] :is(.tq-group, .tq-nav) { --tq-lift: 0px; --tq-ky: 1.25; }
+:is(.tq-phone, .tq-solid-sample)[data-mode="lift"] :is(.tq-group, .tq-nav) .tq-glass { background-color: color-mix(in srgb, var(--s4-glass-tint-float) calc((1 - .65 * var(--tg-on)) * 100%), transparent); box-shadow: inset 0 0 0 var(--s4-size-hairline) color-mix(in srgb, currentColor calc(var(--s4-glass-held-line-opacity) * 165% * var(--tg-on)), transparent); }
+.tq-bg { position: absolute; inset: 0; z-index: -1; border-radius: var(--md-sys-shape-corner-full); background: var(--md-sys-color-surface); }
+.tq-thumb { position: absolute; left: 0; top: var(--_top, 4px); block-size: var(--_h, 24px); z-index: 2; pointer-events: none; }
+.tq-solid, .tq-swell, .tq-lean, .tq-glass { position: absolute; inset: 0; border-radius: var(--md-sys-shape-corner-full); }
+.tq-solid { background: var(--_thumb); transition: opacity var(--s4-motion-state), transform var(--s4-motion-emerge-calm); }
+.tq-swell { transform: scale(var(--tq-rx), var(--tq-ry)); transition: transform var(--s4-motion-emerge-calm); }
+.tq-glass {
+  --s4-glass-blur-float: calc(var(--tg-b) * .75);   /* 6, not 8: these parts are narrow, and at 8 a 22 wide pill averages to flat grey */
+  color: var(--md-sys-color-on-surface);
+  background-color: color-mix(in srgb, var(--s4-glass-tint-float) calc(var(--tg-clear) * 100%), transparent);
+  box-shadow: inset 0 0 0 var(--s4-size-hairline) var(--tg-line-e);
+  opacity: 0; transition: opacity var(--s4-motion-state);
+}
+.tq-thumb[data-held] .tq-swell { transform: translateY(calc(-1 * var(--tq-le))) scale(var(--tq-kxe), var(--tq-kye)); transition: transform var(--s4-motion-emerge); }
+.tq-thumb[data-held] .tq-glass { opacity: var(--tg-on); }
+.tq-thumb[data-held] .tq-solid { opacity: calc(1 - var(--tg-on)); transform: translateY(calc(-1 * var(--tq-le))) scale(var(--tq-kxe), var(--tq-kye)); transition: opacity var(--s4-motion-state), transform var(--s4-motion-emerge); }
+.tq-switch .tq-glass { --s4-glass-blur-float: calc(var(--tg-b) * .4); background-color: color-mix(in srgb, var(--s4-glass-tint-float) calc((1 - .7 * var(--tg-on)) * 100%), transparent); }   /* clearer still (30%): a 36px bubble has little to show but the track's edge */
+.tq:focus-visible { outline: var(--s4-focus-ring-width) solid var(--s4-focus-ring-color); outline-offset: var(--s4-focus-ring-offset); }
+
+/* switch (52 by 32, as Orion's): the knob over a track with two marks under it */
+.tq-switch { --tq-p: 0; inline-size: var(--s4-size-switch-width, 52px); block-size: var(--s4-size-switch, 32px); border: 0; padding: 0; background: none; flex: none; --_top: 4px; --_h: 24px; --_thumb: color-mix(in srgb, var(--md-sys-color-on-primary) calc(var(--tq-p) * 100%), var(--md-sys-color-outline)); }
+.tq-bgon { position: absolute; inset: 0; z-index: -1; border-radius: var(--md-sys-shape-corner-full); background: var(--md-sys-color-primary); opacity: var(--tq-p); }
+.tq-m { position: absolute; top: 50%; transform: translate(-50%, -50%); pointer-events: none; }
+.tq-bar { inset-inline-start: 16px; inline-size: 2px; block-size: 12px; border-radius: var(--md-sys-shape-corner-full); }
+.tq-ring { inset-inline-start: calc(100% - 16px); inline-size: 10px; block-size: 10px; border-radius: 50%; box-sizing: border-box; border: 2px solid; }
+.tq-bar.tq-a { background: var(--md-sys-color-on-primary); opacity: var(--tq-p); }
+.tq-bar.tq-b { background: var(--md-sys-color-outline); opacity: calc(1 - var(--tq-p)); }
+.tq-ring.tq-a { color: var(--md-sys-color-on-primary); opacity: var(--tq-p); }
+.tq-ring.tq-b { color: var(--md-sys-color-outline); opacity: calc(1 - var(--tq-p)); }
+
+/* connected button group (the Ink Track): a neutral selection indicator gliding over the labels */
+.tq-group { --tq-kx: 1.08; --tq-ky: 1.2; display: flex; block-size: 40px; border-radius: var(--md-sys-shape-corner-full); overflow: clip; --_top: 6px; --_h: 28px; --_thumb: color-mix(in srgb, var(--md-sys-color-on-surface) calc(var(--s4-selection-neutral-opacity, .12) * 100%), transparent); }
+.tq-item { position: relative; z-index: 1; flex: 1; min-inline-size: 0; border: 0; background: none; color: var(--md-sys-color-on-surface-variant); font: inherit; font-size: var(--md-sys-typescale-label-large-size); font-weight: 600; cursor: pointer; padding: 0; }
+.tq-item[data-on] { color: var(--md-sys-color-on-surface); z-index: 3; }   /* the chosen label stays above the glass, crisp */
+.tq-item:focus-visible { outline: var(--s4-focus-ring-width) solid var(--s4-focus-ring-color); outline-offset: calc(-1 * var(--s4-focus-ring-width)); border-radius: var(--md-sys-shape-corner-full); }
+
+/* range: a slim track, two bar thumbs that become glass pills (as option E) */
+.tq-range { block-size: 44px; --tq-k: 1; --tq-rx: .1818; --tq-ry: .7273; --_top: 0; --_h: 44px; }
+.tq-range .tq-solid { inset: 6px 9px; transform: none; }
+.tq-track { position: absolute; inset-inline: 0; top: 50%; block-size: 16px; transform: translateY(-50%); border-radius: var(--md-sys-shape-corner-full); overflow: clip; }
+.tq-track .tq-bg { z-index: 0; background: var(--md-sys-color-surface); }
+.tq-fill { position: absolute; inset-block: 0; inset-inline-start: 0; inline-size: 100%; transform-origin: 0 50%; background: var(--md-sys-color-primary); transform: scaleX(0); }
+
+/* nav bar: a docked glass bar over the page; the indicator slides across icons and labels */
+.tq-nav { --tq-kx: 1.3; --tq-ky: 1.4; overflow: clip; padding-inline: var(--s4-space-4); box-sizing: border-box; position: absolute; inset-inline: 0;   /* inset, so the swollen indicator stays inside the bar and clear of the frame's corner */
+  bottom: 0; block-size: 84px; display: flex; z-index: 4; border-radius: 0; box-shadow: inset 0 var(--s4-size-hairline) 0 var(--s4-glass-edge-line); --_top: 12px; --_h: 32px; --_thumb: var(--md-sys-color-secondary-container); touch-action: pan-y; }
+.tq-nav .tq-item { display: flex; flex-direction: column; align-items: center; gap: var(--s4-space-1); padding-block-start: 12px; }
+.tq-ic { display: grid; place-items: center; block-size: 32px; }
+.tq-lb { font-size: var(--md-sys-typescale-label-medium-size); line-height: 1; font-weight: 600; }
+
+/* reordering: rows in 56px slots, moved by transform; the dragged row is a clear glass slab over the rows it passes */
+.tq-reorder { position: relative; block-size: 168px; touch-action: pan-y; -webkit-user-select: none; user-select: none; }
+.tq-rrow { position: absolute; inset-inline: 0; top: 0; block-size: 52px; z-index: 1; cursor: grab; }
+.tq-rrow[data-held] { z-index: 3; cursor: grabbing; }
+.tq-rr-base, .tq-rr-swell, .tq-rr-lean, .tq-rr-glass { position: absolute; inset: 0; border-radius: var(--md-sys-shape-corner-large); }
+.tq-rr-base { background: var(--md-sys-color-surface); transition: opacity var(--s4-motion-state); }
+.tq-rr-swell { transition: transform var(--s4-motion-emerge-calm); }
+.tq-rr-glass {
+  --s4-glass-blur-float: calc(var(--tg-b) * .75);
+  color: var(--md-sys-color-on-surface);
+  background-color: color-mix(in srgb, var(--s4-glass-tint-float) calc(var(--tg-clear) * 100%), transparent);
+  box-shadow: inset 0 0 0 var(--s4-size-hairline) var(--tg-line-e);
+  opacity: 0; transition: opacity var(--s4-motion-state);
+}
+.tq-rrow[data-held] .tq-rr-swell { transform: translateY(calc(-1 * var(--tq-le))) scale(1.04, 1.06); transition: transform var(--s4-motion-emerge); }
+.tq-rrow[data-held] .tq-rr-glass { opacity: var(--tg-on); }
+.tq-rrow[data-held] .tq-rr-base { opacity: calc(1 - var(--tg-on)); }
+:is(.tq-phone, .tq-solid-sample)[data-mode="lift"] .tq-reorder { --tq-lift: 7px; }
+.tq-reorder { --tq-lift: 0px; --tq-le: calc(var(--tq-lift) * var(--tg-on)); }
+.tq-rr-body { position: absolute; inset: 0; z-index: 1; display: flex; align-items: center; gap: var(--s4-space-3); padding-inline: var(--s4-space-3) var(--s4-space-4); pointer-events: none; color: var(--md-sys-color-on-surface); }   /* the row's words stay crisp above its own glass */
+.tq-handle { display: grid; place-items: center; inline-size: 32px; block-size: 32px; color: var(--md-sys-color-on-surface-variant); }
+.tq-rr-text { display: flex; flex-direction: column; min-inline-size: 0; }
+.tq-rr-text b { font-size: var(--md-sys-typescale-body-large-size); font-weight: 600; }
+.tq-rr-text small { font-size: var(--md-sys-typescale-body-small-size); color: var(--md-sys-color-on-surface-variant); }
+
+@media (forced-colors: active) {
+  .tq-glass, .tq-rr-glass { forced-color-adjust: none; background: Canvas; box-shadow: none; border: 2px solid CanvasText; }
+  .tq-solid { forced-color-adjust: none; background: CanvasText; }
+}

@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Orion: Touch Glass</title>
+<link rel="stylesheet" href="../components/orion.css?v=016259c">
+<link rel="stylesheet" href="touch-glass.css?v=9629985">
+<style>
+/* The quiz around the previews: layout only (decision 0048). Looks come from Orion; the drafts live in touch-glass.css. */
+body { margin: 0; background: var(--md-sys-color-surface); color: var(--md-sys-color-on-surface); }
+.lab { max-inline-size: var(--s4-layout-content-wide, 1200px); margin: 0 auto; padding: var(--s4-space-6) var(--s4-space-4) var(--s4-space-16); display: flex; flex-direction: column; gap: var(--s4-space-10); }
+.lab h1, .lab h2, .lab p { margin: 0; }
+.lab-intro { display: flex; flex-direction: column; gap: var(--s4-space-3); max-inline-size: 72ch; }
+.lab-intro p, .lab-sec > p { color: var(--md-sys-color-on-surface-variant); max-inline-size: 72ch; }
+.lab-sec { display: flex; flex-direction: column; gap: var(--s4-space-2); }
+.lab-sec > .rv-group { --rv-min: 720px; margin-block-start: var(--s4-space-3); }
+.lab-sec > .rv-group[data-narrow] { --rv-min: 300px; }
+.lab-more { margin-block-start: var(--s4-space-3); max-inline-size: 72ch; }
+</style>
+</head>
+<body>
+<script src="lib/scrub.js?v=8a3290f"></script>
+<main class="lab">
+  <header class="lab-intro">
+    <h1 class="s4-headline-small">Touch Glass</h1>
+    <p class="s4-body-large">You asked for a cool glass effect you can see, a slider of Orion’s own, and glass where you touch. One thing drives every draft here: <strong>blur only shows when there is detail behind the glass.</strong> A thin bar over a flat track has nothing to blur, so each draft gives the glass something to read through and makes the glass big enough to see it.</p>
+    <p>Everything in a Preview is live: press and drag with your finger. Hold keeps a touch lifted for a screenshot; the bar at the bottom freezes a motion so you can drag through it (tap Freeze, then press or tap Hold). Drafts only: nothing here is in Orion yet.</p>
+    <p>Cost on an iPhone: blur is the heavy part, so each draft keeps one live glass at a time (only what you touch turns to glass), and the sliders build only when they scroll near.</p>
+  </header>
+
+  <section class="lab-sec" aria-labelledby="q1">
+    <h2 class="s4-title-large" id="q1">1. A Slider of Our Own</h2>
+    <p>E is the new lead, built from what you said: a vertical pill thumb, the number above and clear of your finger, no thick numbered track, and a glass you can see. A to D stay below for comparison (B is the numbered tube you disliked; A puts its number under the finger). Each shows light and dark, monochrome and blue, continuous and with stops. Play Drag runs a drag you can freeze. E’s lower glass tint (45%) is a proposed amendment for held controls: standard glass stays 75% everywhere else.</p>
+    <div class="rv-group" id="g-slider"></div>
+  </section>
+
+  <section class="lab-sec" aria-labelledby="q2">
+    <h2 class="s4-title-large" id="q2">2. Touch Lifts Into Glass</h2>
+    <p>The broader idea: what you press rises toward your finger as liquid glass. Three ways, each on a filled button, list rows in a card, chips over a picture, cards in a scrolling feed and the FAB, then on a desktop with a pointer. Honest note: an element on a flat card has nothing behind it, so there the glass shows only as its line, its lift and its fill clearing; over the picture and the feed it blurs for real.</p>
+    <div class="rv-group" id="g-touch"></div>
+  </section>
+
+  <section class="lab-sec" aria-labelledby="q3">
+    <h2 class="s4-title-large" id="q3">3. Where Touch Glass Goes</h2>
+    <p>If touch glass comes in (any of question 2’s three), how far should it reach?</p>
+    <div class="rv-group" id="g-where" data-narrow></div>
+  </section>
+
+  <section class="lab-sec" aria-labelledby="q4">
+    <h2 class="s4-title-large" id="q4">4. Anything Else</h2>
+    <p>A mix of options, a detail you liked or hated, another place you want glass. Saved and copied with your answers.</p>
+    <div class="s4-text-field lab-more"><textarea id="tg-more" rows="4"></textarea><label for="tg-more">Notes</label></div>
+  </section>
+</main>
+<footer></footer>
+<script src="../components/assets/icons.js?v=26e2185"></script>
+<script src="../components/orion.js?v=5b6769c"></script>
+<script src="lib/questions.js?v=e716f46"></script>
+<script src="lib/review.js?v=d0148e9"></script>
+<script src="lib/touch-glass.js?v=baf609a"></script>
+</body>
+</html>
