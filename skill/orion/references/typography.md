@@ -6,6 +6,16 @@
 
 - **Typeface:** Inter by default (variable, all OpenType features), bundled as `inter-variable.woff2`. Load it from the bundle, not
   Google Fonts, so `tnum`, `case`, `zero` and `frac` work. Inter plays with its default glyphs.
+- **Inter for apps** (decision 0099): the lean bundle (`orion.core.min.css`) draws with `inter-app.woff2`, Inter cut to Latin, Latin-1,
+  Latin Extended-A, -B and Additional (Vietnamese included), combining marks, punctuation, currency, super and subscripts, fractions,
+  arrows, math, the keyboard marks (⌘ ⌥ ⇧ ⌫), box drawing and geometric shapes, weights 400 to 900, with the features Orion's CSS
+  reaches (`tnum`, `pnum`, `lnum`, `onum`, `smcp`, `c2sc`, ligatures) plus `case`, `zero` and `frac`: 109 KB instead of 161 KB.
+  Preload `inter-app.woff2`, not `inter-variable.woff2`. A character outside the subset draws in the system face, so an app that
+  needs one (Roman numerals, letterlike signs, weights lighter than 400) loads the full font: copy `inter-variable.woff2`, preload
+  it, and write `@font-face { font-family: "Inter"; font-weight: 100 900; font-display: swap; src: url(inter-variable.woff2)
+  format("woff2"); }` after Orion's stylesheet (same family name, the later rule wins). `orion.css`, `orion.min.css` and
+  `orion.tokens.min.css` keep the full font; sites use `inter-site.woff2` (decision 0066). `npm run check:font` fails a template
+  that uses a character its subset lacks.
 - **Scale:** the 15 M3 roles (display, headline, title, body, label × large/medium/small) with M3's sizes and line
   heights. **Letter spacing is tuned for Inter** (decision 0055), not Material's Roboto values: about -0.01em at text
   sizes, tighter as size grows, slightly open at 11px.
