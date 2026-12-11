@@ -39,8 +39,7 @@ pages.push('components/base/themes.html');   /* themes on any container (issue 5
 for (const f of readdirSync(join(root, 'templates'))) if (f.endsWith('.html')) pages.push('templates/' + f);
 pages.push('explore/ideas.html', 'explore/degree-tracker.html');   /* the current quiz, in the Orion quiz UI (decision 0048) */
 const DIALS_ONLY = process.argv.includes('--dials-only');
-const targets0 = DIALS_ONLY ? [] : pages.filter((p) => !ONLY || ONLY.split(',').some((o) => p.includes(o)));   /* DIAG */
-const targets = [].concat(...Array.from({ length: +(process.env.SUITE_REPEAT || 1) }, () => targets0));   /* DIAG */
+const targets = DIALS_ONLY ? [] : pages.filter((p) => !ONLY || p.includes(ONLY));
 
 /* ---------- static server ---------- */
 const MIME = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.png': 'image/png', '.jpg': 'image/jpeg' };
@@ -1129,10 +1128,11 @@ async function openerAudit(page, add) {
     const opened = await l.evaluate((e, b) => e.getAttribute('aria-expanded') === 'true' || document.querySelectorAll('[popover]:popover-open, dialog[open]').length > b, before.popups);
     if (!opened) { await page.keyboard.press('Escape'); await page.waitForTimeout(300); continue; }
     await page.keyboard.press('Escape');
-    await page.waitForTimeout(650);
+    /* wait for what Escape promises (the opener says closed, the popup has gone) rather than a fixed time: the popup leaves on
+       its exit motion, which a loaded WebKit runner stretched past 650ms (issue 210); 2s is the limit, not the wait */
+    await page.waitForFunction(([k, b]) => { const e = document.querySelector(`[data-qa-opener="${k}"]`); return !e || (e.getAttribute('aria-expanded') !== 'true' && document.querySelectorAll('[popover]:popover-open, dialog[open]').length <= b); }, [i, before.popups], { timeout: 2000, polling: 50 }).catch(() => {});
     const after = await l.evaluate((e, b) => ({ expanded: e.getAttribute('aria-expanded'), popups: document.querySelectorAll('[popover]:popover-open, dialog[open]').length, focus: document.activeElement === e || e.contains(document.activeElement), body: document.activeElement === document.body }), before.popups);
-    if (after.expanded === 'true' || after.popups > before.popups) { add(`opener "${name}": Escape did not close what it opened (decision 0073)`);
-      if (process.env.OPENER_TRACE) { const d = await page.evaluate(() => ({ trace: window.__trace || [], pops: [...document.querySelectorAll('[popover]:popover-open, dialog[open]')].map((p) => p.className + ' emerge=' + p.hasAttribute('data-s4-emerge') + ' anims=' + (p._s4anims || []).map((a) => a.playState + '@' + Math.round(a.currentTime || 0)).join(',')) })); add(`DIAG ${name} before=${JSON.stringify(before)} after=${JSON.stringify(after)} pops=${JSON.stringify(d.pops)}\n      ` + d.trace.join('\n      ')); }   /* DIAG */ await page.mouse.click(2, 2).catch(() => {}); await page.waitForTimeout(300); }
+    if (after.expanded === 'true' || after.popups > before.popups) { add(`opener "${name}": Escape did not close what it opened (decision 0073)`); await page.mouse.click(2, 2).catch(() => {}); await page.waitForTimeout(300); }
     else if (!after.focus) add(`opener "${name}": after Escape focus is ${after.body ? 'on <body>' : 'not on the button'} (it goes back to the opener; decision 0073)`);
   }
 }
@@ -1626,12 +1626,6 @@ async function runPage(browser, bname, rel, mode, reduced) {
   /* decision 0073: every page runs with the clipboard refusing writes (headless, an insecure origin, an iframe): a button that
      calls writeText bare is an uncaught rejection (a script error above), and one that says "copied" anyway fails copyAudit */
   await page.addInitScript(() => { try { Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: () => { window.__copyTries = (window.__copyTries || 0) + 1; return Promise.reject(new DOMException('Write permission denied', 'NotAllowedError')); }, readText: () => Promise.reject(new DOMException('Read permission denied', 'NotAllowedError')) } }); } catch (e) { /* already fixed */ } });
-  if (process.env.OPENER_TRACE) await page.addInitScript(() => { /* DIAG */
-    const t0 = performance.now(), T = window.__trace = [];
-    const who = (e) => !e ? '-' : e === document ? 'doc' : e === document.body ? 'body' : (e.id || e.getAttribute && (e.getAttribute('aria-label') || e.className) || e.nodeName || '?').toString().slice(0, 28);
-    const log = (s) => { T.push((performance.now() - t0).toFixed(0) + ' ' + s + ' @' + who(document.activeElement)); if (T.length > 80) T.shift(); };
-    ['pointerdown', 'mousedown', 'touchstart', 'focusin', 'focusout', 'mouseup', 'click', 'keydown', 'keyup', 'input', 's4-open', 's4-close', 'beforetoggle', 'toggle'].forEach((t) => document.addEventListener(t, (e) => log(t + (e.key ? ':' + e.key : '') + (e.newState ? ':' + e.newState : '') + ' ' + who(e.target) + (e.defaultPrevented ? ' (dp)' : '')), true));
-  });
   page.on('console', (m) => { if (m.type() === 'error' && !QUIET.some((q) => q.test(m.text()))) add('console error: ' + m.text().slice(0, 160)); });
   page.on('requestfailed', (r) => { if (!QUIET.some((q) => q.test(r.url())) && !/ERR_ABORTED|cancelled|Load cannot follow/.test(r.failure() ? r.failure().errorText : '')) add('request failed: ' + r.url().replace(ORIGIN, '')); });
   page.on('response', (r) => { if (r.status() >= 400 && !QUIET.some((q) => q.test(r.url()))) add(`request ${r.status()}: ` + r.url().replace(ORIGIN, '')); });
@@ -1782,12 +1776,6 @@ async function runDialPage(browser, preset, rel, mode) {
   const page = await ctx.newPage();
   const found = new Set(), add = (m) => found.add(m);
   page.on('pageerror', (e) => add('script error: ' + String(e.message).split('\n')[0]));
-  if (process.env.OPENER_TRACE) await page.addInitScript(() => { /* DIAG */
-    const t0 = performance.now(), T = window.__trace = [];
-    const who = (e) => !e ? '-' : e === document ? 'doc' : e === document.body ? 'body' : (e.id || e.getAttribute && (e.getAttribute('aria-label') || e.className) || e.nodeName || '?').toString().slice(0, 28);
-    const log = (s) => { T.push((performance.now() - t0).toFixed(0) + ' ' + s + ' @' + who(document.activeElement)); if (T.length > 80) T.shift(); };
-    ['pointerdown', 'mousedown', 'touchstart', 'focusin', 'focusout', 'mouseup', 'click', 'keydown', 'keyup', 'input', 's4-open', 's4-close', 'beforetoggle', 'toggle'].forEach((t) => document.addEventListener(t, (e) => log(t + (e.key ? ':' + e.key : '') + (e.newState ? ':' + e.newState : '') + ' ' + who(e.target) + (e.defaultPrevented ? ' (dp)' : '')), true));
-  });
   page.on('console', (m) => { if (m.type() === 'error' && !QUIET.some((q) => q.test(m.text()))) add('console error: ' + m.text().slice(0, 160)); });
   try {
     await page.goto(ORIGIN + '/' + rel, { waitUntil: 'load', timeout: 30000 });
