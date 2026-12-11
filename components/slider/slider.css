@@ -258,7 +258,6 @@
     transform: none;
     opacity: 1;
     transition: transform var(--s4-motion-emerge), opacity var(--s4-motion-state);
-    transition-delay: 0s;
   }
   .s4-slider[data-label]:is([data-dragging], :has(> input:is(:active, :focus-visible))) .s4-slider-value {
     transform: none;
