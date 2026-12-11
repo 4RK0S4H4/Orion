@@ -38,25 +38,20 @@
      keyboard shows the full ring. Typing never changes it; only the next focus does. No script, no attribute: the ring. */
   /* The same listeners ship on their own as orion.input.min.js (components/core/input.js, GitHub #12) for apps that load no
      orion.js; whichever runs first installs them (window.__s4input), so a page that loads both never doubles them. */
-  var inputOwned = !window.__s4input;
-  window.__s4input = 1;
-  var lastPointer = -1e9;
-  if (inputOwned) {
-    document.addEventListener('pointerdown', function () { lastPointer = Date.now(); }, true);
-    document.addEventListener('focusin', function () { root.setAttribute('data-s4-focus', Date.now() - lastPointer < 800 ? 'pointer' : 'key'); }, true);
-  }
-
   /* ---------- how the person is getting around (round 0061) ----------
      data-s4-input on <html> is "key" from the first key press that navigates (Tab, arrows, Escape, Enter…) until the next
      tap or click, "pointer" after a tap or a click, and absent until either happens. A container that takes focus only to
      hold the place (main, a view, a page, a dialog's own box: anything with tabindex="-1" that is not a control) draws its
      ring only while it is "key" (base.css). WebKit counts a script's focus after a tap as :focus-visible (a tap focuses no
      link or button there), so without this every view switch, Back or closed panel outlined the whole screen on an iPhone. */
-  var NAV_KEY = /^(Tab|Escape|Enter| |Arrow\w+|Home|End|PageUp|PageDown|F6)$/;
-  function input(kind) { if (root.getAttribute('data-s4-input') !== kind) root.setAttribute('data-s4-input', kind); }
-  if (inputOwned) {
-    document.addEventListener('keydown', function (e) { if (NAV_KEY.test(e.key) || ((e.metaKey || e.ctrlKey) && e.key.length === 1)) input('key'); }, true);
-    document.addEventListener('pointerdown', function () { input('pointer'); }, true);
+  /* one set of listeners for both (round 0072 won its bytes back here: they were two sets, each with its own pointerdown) */
+  var NAV_KEY = /^(Tab|Escape|Enter| |Arrow\w+|Home|End|PageUp|PageDown|F6)$/, lastPointer = -1e9;
+  function input(k, v) { if (root.getAttribute(k) !== v) root.setAttribute(k, v); }
+  if (!window.__s4input) {
+    window.__s4input = 1;
+    document.addEventListener('keydown', function (e) { if (NAV_KEY.test(e.key) || ((e.metaKey || e.ctrlKey) && e.key.length === 1)) input('data-s4-input', 'key'); }, true);
+    document.addEventListener('pointerdown', function () { lastPointer = Date.now(); input('data-s4-input', 'pointer'); }, true);
+    document.addEventListener('focusin', function () { input('data-s4-focus', Date.now() - lastPointer < 800 ? 'pointer' : 'key'); }, true);
   }
 
   var layoutFns = [], layoutQueued = false;
@@ -64,7 +59,10 @@
     if (layoutQueued) return; layoutQueued = true;
     requestAnimationFrame(function () { layoutQueued = false; layoutFns.slice().forEach(function (f) { try { f(); } catch (e) { /* one script's failure never stops the rest */ } }); });
   }
-  if (window.MutationObserver) new MutationObserver(layoutChanged).observe(root, { attributes: true, subtree: true, attributeFilter: ['dir', 'lang', 'data-scale', 'data-density', 'data-headings', 'data-corners', 'data-type-display', 'data-type-text', 'data-type-display-weight'] });
+  new MutationObserver(layoutChanged).observe(root, { attributes: true, subtree: true, attributeFilter: ['dir', 'lang', 'data-scale', 'data-density', 'data-headings', 'data-corners', 'data-type-display', 'data-type-text', 'data-type-display-weight'] });
+  /* and when a face arrives (issue 200): Safari laid a FAB's label out in a narrower face first, measured it there, and
+     kept the measure after Inter came */
+  document.fonts.ready.then(layoutChanged); document.fonts.addEventListener('loadingdone', layoutChanged);
 
   /* ---------- small utilities ---------- */
   S4.util = {
@@ -115,11 +113,11 @@
     },
     /* Decision 0073 (issue 77): a script that measures the layout once (the sliding ink and highlights) calls this to measure again
        when something changes that no ResizeObserver sees: dir flipped on <html> or an ancestor (a live language switch), the
-       language, a type or density dial, or a theme change. fn runs once per frame at most, after the change has been laid out. */
+       language, a type or density dial, a theme change, or a font that has loaded. fn runs once per frame at most, after the change has been laid out. */
     onLayoutChange: function (fn) { layoutFns.push(fn); },
     /* each component instance is wired once */
     once: function (el, key) { var k = 's4' + key; if (el.dataset[k]) return false; el.dataset[k] = '1'; return true; },
-    all: function (scope, sel) { var out = Array.prototype.slice.call(scope.querySelectorAll ? scope.querySelectorAll(sel) : []); if (scope.matches && scope.matches(sel)) out.unshift(scope); return out; }
+    all: function (scope, sel) { var out = [].slice.call(scope.querySelectorAll ? scope.querySelectorAll(sel) : []); if (scope.matches && scope.matches(sel)) out.unshift(scope); return out; }
   };
 
   /* ---------- placing ---------- */
@@ -153,7 +151,7 @@
   };
 
   /* ---------- motion ---------- */
-  var reduce = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
+  var reduce = matchMedia('(prefers-reduced-motion: reduce)');
   /* M3 springs live under --md-sys-motion-spring-*; Orion's own (the -calm ones and decision 0042's ink, rise, settle, tip,
      reveal, bend) under --s4-motion-spring-* */
   var S4_SPRINGS = /-calm$|-lively$|^(ink|rise|settle|tip|reveal|bend)$/;
@@ -162,8 +160,7 @@
     /* { duration (ms), easing } for a spring name: fast-spatial, spatial, slow-spatial, fast-effects, effects, slow-effects, *-calm */
     spring: function (name) {
       var t = SPRING_TOKEN(name), d = parseFloat(S4.util.css(t + '-duration')) || 0;
-      var spatial = !/effects/.test(name);
-      if (spatial && (reduce.matches || root.dataset.motion === 'reduced')) d = 0;
+      if (!/effects/.test(name) && S4.motion.reduced()) d = 0;
       return { duration: d, easing: S4.util.css(t) || 'ease' };
     },
     reduced: function () { return reduce.matches || root.dataset.motion === 'reduced'; },
@@ -171,7 +168,6 @@
     animate: function (el, keyframes, name, opts) {
       var s = S4.motion.spring(name), o = { duration: s.duration, easing: s.easing, fill: 'both' };
       for (var k in opts) o[k] = opts[k];
-      if (!o.duration) { o.duration = 0; }
       return el.animate(keyframes, o);
     }
   };
@@ -302,7 +298,7 @@
     return { seed: seed, variant: v || 'auto', variantSet: !!v && v !== 'auto', surfaces: node.getAttribute('data-surfaces') === 'tinted' ? 'tinted' : 'neutral' };
   }
   function writeScoped() {
-    var nodes = Array.prototype.slice.call(document.querySelectorAll('[data-accent]:not(html)'));
+    var nodes = [].slice.call(document.querySelectorAll('[data-accent]:not(html)'));
     if (!nodes.length && !document.getElementById('s4-scoped-color')) return;
     loadColor(function () {
       var c = state.contrast >= 1 ? 1 : state.contrast, css = '';
@@ -832,7 +828,8 @@
     opts = opts || {};
     var open = opts.open !== false, list = el._s4parts || [], anims = [];
     var running = (el._s4anims || []).some(function (a) { return a.playState === 'running'; });
-    var ls = running && el.hasAttribute(ON) && getComputedStyle(el, '::after'), seen = list.map(function (p) { return running ? getComputedStyle(p).opacity : null; });
+    /* where its glass layer stands; with no layer (its content was leaving on its own glass, issue 202) it reads whole */
+    var ls = running && getComputedStyle(el, '::after'), seen = list.map(function (p) { return running ? getComputedStyle(p).opacity : null; });
     begin(el);
     list.forEach(function (p) { p.getAnimations().forEach(function (a) { a.cancel(); }); });
     if (!ls) hand(el, false);
@@ -849,22 +846,35 @@
       el.childNodes.forEach(function (n) { if (n.nodeType === 3 && n.nodeValue.trim()) { var w = document.createElement('span'); el.insertBefore(w, n); w.appendChild(n); } });
       list = el.children;
     }
-    list = el._s4parts = Array.prototype.slice.call(list);
-    var glass = hand(el, true), c = el._s4cause = open || !el._s4cause ? cause(el, opts.from) : el._s4cause, wait = open || ls ? 0 : 1;
-    var lay = function (frames, name, delay, pe) { anims.push(track(el, el.animate(frames, timing(el, name, { pseudoElement: pe || '::after', delay: delay * wait })))); };
-    if (glass) {
-      el.style.setProperty('--_emerge-origin', c.origin);
-      if (!M.reduced()) lay([{ transform: ls ? ls.transform : open ? c.small : 'none' }, { transform: open ? 'none' : c.small }], open ? 'emerge' : 'emerge-calm', 40);
-      var f = [{ opacity: ls ? ls.opacity : +!open }, { opacity: +open }]; lay(f, 'state', 120);
-      if (getComputedStyle(el, '::before').content !== 'none') lay(f, 'state', 120, '::before');   /* a panel's grabber comes and goes with its glass */
+    list = el._s4parts = [].slice.call(list);
+    var wait80 = parseFloat(S4.util.css('--s4-motion-emerge-delay', el)) || 80, glass, both = open || ls;
+    /* the glass layer: opening, it grows at once and the content waits for it; leaving (issue 202), the surface keeps drawing
+       its own glass, standing still, until every word of it has faded, and only then hands it to the layer that shrinks and
+       fades: in WebKit a layer with a backdrop filter that moves or fades stopped drawing at once, and the words were left
+       on the page without their glass */
+    function layer() {
+      var c = el._s4cause = open || !el._s4cause ? cause(el, opts.from) : el._s4cause;
+      var lay = function (frames, name, delay, pe) { anims.push(track(el, el.animate(frames, timing(el, name, { pseudoElement: pe || '::after', delay: delay })))); };
+      glass = hand(el, true);
+      if (glass) {
+        el.style.setProperty('--_emerge-origin', c.origin);
+        if (!M.reduced()) lay([{ transform: ls ? ls.transform : open ? c.small : 'none' }, { transform: open ? 'none' : c.small }], open ? 'emerge' : 'emerge-calm', 0);
+        var f = [{ opacity: ls ? ls.opacity : +!open }, { opacity: +open }], d = both ? 0 : wait80; lay(f, 'state', d);
+        if (getComputedStyle(el, '::before').content !== 'none') lay(f, 'state', d, '::before');   /* a panel's grabber comes and goes with its glass */
+      }
+      return anims;
     }
-    var wait80 = parseFloat(S4.util.css('--s4-motion-emerge-delay', el)) || 80;
+    if (both) layer();
     list.forEach(function (p, i) {
       var o = seen[i] != null ? seen[i] : +!open;
       anims.push(track(el, p.animate([{ opacity: o, transform: open && seen[i] == null ? 'translateY(' + travel(el, 4) + 'px)' : 'none' }, { opacity: +open, transform: 'none' }],
         timing(el, open ? 'emerge-content' : 'state', { delay: open ? (glass && !ls ? wait80 : 0) + Math.min(i, 8) * step : 0 }))));
     });
-    return settle(el, anims, !open).then(function (done) { if (done && open) hand(el, false); return done; });
+    return settle(el, anims, !both || !open).then(function (done) {
+      if (done && !both) { anims = []; return settle(el, layer(), true); }
+      if (done && open) hand(el, false);
+      return done;
+    });
   }
   /* old names (decisions 0042, 0046; until 1.4.0): every glass entrance is Emerge, with the meaning each `from` had */
   function alias(edge) {
@@ -893,7 +903,7 @@
        outside the box sideways shows from the first frame, not when the motion ends (round 0067) */
     el.style.overflow = x ? 'clip visible' : 'visible clip';
     if (x) el.style.whiteSpace = 'nowrap';   /* closing sideways, its words keep their line and are cut, never re-wrapped (issue 190) */
-    var anims = [], kids = Array.prototype.slice.call(el.children.length ? el.children : []);
+    var anims = [], kids = [].slice.call(el.children.length ? el.children : []);
     if (x) {
       var cs = getComputedStyle(el), gap = opts.gap || 0;
       anims.push(track(el, M.animate(el, [
@@ -1266,25 +1276,35 @@ S4.register('button-group', function (scope) {
 });
 
 /* ---- fab/fab.js ---- */
-/* Extended FAB: the label folds with data-collapsed by animating the max-width of its clip; its words stay laid out at
-   the full width (a grid column of --_label-w), so they are cut and faded, never re-wrapped (issue 190). A fixed cap (20em) made the fold wait while
-   the cap shrank down to the label's real width and then snap shut (and open the same way backwards), so the real width
-   is measured and handed to the CSS as --_label-w. Re-measured when fonts load, when the label's text changes, and when a label first measured hidden is shown. */
+/* Extended FAB: the label folds with data-collapsed by animating the max-width of its clip; its words stay laid out on one
+   line at their full width (white-space: nowrap, --_label-w wide), so they are cut and faded, never re-wrapped
+   (issue 190). The one-line width of the words is measured (a Range over the text, which a clip or a fold does not change)
+   and handed to the CSS as --_label-w, rounded up, so the clip shuts and opens exactly over the words. Only a label too long
+   for the room the FAB has at rest wraps (data-s4-wrap); it keeps those lines while it folds.
+   Issue 200 (Safari): the width was read once, before Inter had loaded, from a narrower face, and only a "loadingdone" event
+   re-read it, so "New Note" landed in a column narrower than its words and wrapped. Now it is read again when the fonts are
+   ready, on every font load, when the text, the room (the FAB's parent: shown at last, a window or pane resized) or a type
+   dial changes; and since the words never wrap, a stale width can only clip, never break a line. */
 S4.register('fab', function (scope) {
   S4.util.all(scope, '.s4-fab-label').forEach(function (label) {
     if (!S4.util.once(label, 'fabLabel')) return;
+    var fab = label.parentElement, W = '--_label-w', R = 'data-s4-wrap';
     function measure() {
-      /* folded, its clip is 0 wide: the words are read on one line (as they fold), never by unfolding it mid-fold */
-      label.style.setProperty('--_label-w', label.closest('.s4-fab[data-collapsed]') ? 'max-content' : 'none');
-      var w = Math.max(label.scrollWidth, label.getBoundingClientRect().width);   /* scrollWidth rounds: a label 81.4 wide read as 81 and wrapped */
-      if (w) label.style.setProperty('--_label-w', Math.ceil(w) + 'px'); else label.style.removeProperty('--_label-w');
+      var open = !fab.hasAttribute('data-collapsed'), rg = document.createRange(), w;
+      /* mid-fold the room it lands in measures again; folded, a wrapping label keeps the lines it had at rest */
+      if (label.getAnimations().length || (!open && label.hasAttribute(R))) return;
+      label.removeAttribute(R);
+      label.style.setProperty(W, 'max-content');
+      rg.selectNodeContents(label);
+      w = rg.getBoundingClientRect().width;
+      /* unfolded and narrower than its words: the FAB is at its widest, so the label wraps at that width */
+      if (open && label.getBoundingClientRect().width < w - 0.5) { label.setAttribute(R, ''); label.style.setProperty(W, 'none'); w = label.getBoundingClientRect().width; }
+      w ? label.style.setProperty(W, Math.ceil(w) + 'px') : label.style.removeProperty(W);
     }
     measure();
-    /* every font load re-measures (a face asked for after this ran: lazy font load); fonts already loaded are in the measure above */
-    if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', measure);
     new MutationObserver(measure).observe(label, { childList: true, characterData: true, subtree: true });
-    var t; window.addEventListener('resize', function () { clearTimeout(t); t = setTimeout(measure, 100); });   /* text size or window changed */
-    if (window.ResizeObserver) new ResizeObserver(function () { if (!label.style.getPropertyValue('--_label-w')) measure(); }).observe(label);   /* first shown (it was in a hidden view) */
+    S4.util.onLayoutChange(measure);   /* a type dial, or a face that has loaded (core.js) */
+    new ResizeObserver(measure).observe(fab.parentElement);
   });
 });
 

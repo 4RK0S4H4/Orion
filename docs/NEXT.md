@@ -16,6 +16,18 @@ generated from `components/core/m3color.vendor.js` and `components/core/color-ki
 `components/slider/slider-glass.css`, lab `explore/review-slider-glass.html`. **Next:** the owner answers the lab; the
 picked draft moves into `slider.css` (or the plain bar stays); then merge with round 0070 and cut 1.3.0.
 
+## Before (2026-12-10, round 0072, branch `round72/safari-fixes`): three Safari fixes from the owner's iPhone, 1.3.0 unreleased
+
+The owner checked the published build (ce39edd) in Safari at 390 dark and found three WebKit-only bugs, now issues 200 to 202
+(images `issues/img/2026-12-10-fab-label-wraps.jpg`, `-select-tap-ring.jpg`, `-select-leave-text.jpg`): the FAB's label on two
+lines at rest (measured before Inter loaded; now one line always, re-measured on font loads), a ring round a select's first
+option after a tap (WebKit's `:focus-visible` for script focus; popups now ring only for the keyboard) and a select's words left
+on the page after its glass had gone (Emerge now fades the words first, then the glass). Each has a page-checker rule with a
+known-bad fixture (`bad-fab-rest`, `bad-tap-ring`, `bad-leave-glass`); CI's WebKit job runs them with real taps and prints the
+frames sheet in its log (`tests/frames.mjs --log`). Built in parallel with round 0071 (`round71/nothing-just-changes`): merge
+both (generated files: rebuild after merging). Core JS stays inside 40 KB after winning room back (core.js input listeners,
+motion helpers, the minifier). **Next:** the owner checks the three on the iPhone, then merge.
+
 ## Before (2026-12-10, round 0070, branch `round70/motion-fixes`): four motion fixes from the owner's iPhone review, 1.3.0 unreleased
 
 The owner reviewed 1.3.0's motion on the iPhone and found four bugs, now issues 190 to 193 (images in `issues/img/2026-12-10-*`):

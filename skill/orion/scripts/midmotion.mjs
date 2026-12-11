@@ -83,7 +83,8 @@ export function emergeFrame([cause, floating]) {
     /* the scrim (WebKit reports its ::backdrop as the dialog itself) and the content of a surface that is emerging (its
        parts fade in behind the glass layer) are not glass moving by itself */
     if (a.id === 's4-scrim') continue;
-    const inside = t.parentElement && t.parentElement.closest('[data-s4-emerge]');
+    /* (issue 202: leaving, a surface's parts fade first on its own glass, before it is marked data-s4-emerge) */
+    const inside = t.parentElement && (t.parentElement.closest('[data-s4-emerge]') || (t.parentElement._s4parts || []).includes(t));
     const ps = a.effect.pseudoElement, kf = a.effect.getKeyframes ? a.effect.getKeyframes() : [];
     /* an opening this step started (it grows from small); a surface going away because of this step (a menu light-dismissed
        by the click) goes back to its own cause, not to what this step pressed */
@@ -120,6 +121,94 @@ export function emergeFrame([cause, floating]) {
     if (!held.length) out.push(`wrong side: the glass of ${path(el)} grows from its middle, not out of what caused it (wrong side)`);
     else if (!held.some((k) => want.includes(k)) && want.some((k) => (k === 'top' || k === 'bottom') === vertical)) out.push(`wrong side: the glass of ${path(el)} grows from its ${held[0]} edge, away from what caused it (${want.join(' or ')}) (wrong side)`);
   }
+  return out;
+}
+
+/* in the page, at a held frame of a surface leaving (issue 202, decision 0091: leaving is calm, content first): no word of a
+   glass surface outlives its glass. While any of its text still shows, the glass stays whole: the surface draws its own
+   glass, or Emerge's layer stands at full size and full strength. A layer that has started to shrink or fade under words
+   that still show fails (in WebKit a moving layer with a backdrop filter stopped drawing at once, and "Personal, Work,
+   Travel" were left painted over the field below without their glass). */
+export function leaveFrame(floating) {
+  const out = [], gone = new Set();
+  for (const a of window.__s4mid || []) {
+    const t = a.effect && a.effect.target, kf = a.effect && a.effect.getKeyframes ? a.effect.getKeyframes() : [];
+    const end = kf[kf.length - 1];
+    if (!t || !t.closest || !end || !('opacity' in end) || parseFloat(end.opacity) > 0.01) continue;
+    const s = t.matches(floating) ? t : t.parentElement && t.parentElement.closest(floating);
+    if (s && s.isConnected) gone.add(s);
+  }
+  for (const s of gone) {
+    const own = parseFloat(getComputedStyle(s).opacity);
+    let glass = own, how = '';
+    if (s.hasAttribute('data-s4-emerge')) {
+      const ls = getComputedStyle(s, '::after'), m = new DOMMatrix(ls.transform === 'none' ? undefined : ls.transform), k = Math.min(Math.hypot(m.a, m.b), Math.hypot(m.c, m.d));
+      glass = own * parseFloat(ls.opacity) * Math.min(1, k);
+      if (k < 0.995) how = `shrinks to ${k.toFixed(2)}`; else if (parseFloat(ls.opacity) < 0.995) how = `fades to ${parseFloat(ls.opacity).toFixed(2)}`;
+    }
+    if (!how && glass > 0.995) continue;
+    const w = document.createTreeWalker(s, NodeFilter.SHOW_TEXT);
+    for (let n = w.nextNode(); n; n = w.nextNode()) {
+      if (!n.nodeValue.trim() || !n.parentElement || !n.parentElement.getClientRects().length) continue;
+      let o = 1;
+      for (let e = n.parentElement; e && e !== s.parentElement; e = e.parentElement) { const cs = getComputedStyle(e); if (cs.visibility === 'hidden' || cs.display === 'none') { o = 0; break; } o *= parseFloat(cs.opacity); }
+      if (o <= 0.05) continue;
+      const tag = s.tagName.toLowerCase() + (s.id ? '#' + s.id : s.classList.length ? '.' + [...s.classList].slice(0, 2).join('.') : '');
+      out.push(`words outlive their glass: "${n.nodeValue.trim().replace(/\s+/g, ' ').slice(0, 24)}" in ${tag} still shows (${o.toFixed(2)}) while its glass ${how || `is at ${glass.toFixed(2)}`}; the words go first, then the glass (leave order)`);
+      break;
+    }
+  }
+  return out;
+}
+
+/* in the page, at rest (issue 200): an extended FAB is a normal extended FAB, icon, gap and its words on one line. Safari laid
+   "New Note" out in a column measured before Inter loaded and wrapped it, centred, with a gap after the icon. Fails a label
+   on more than one line that fab.js did not mark data-s4-wrap (a label too long for the room it has). */
+export function fabRest() {
+  const out = [];
+  for (const l of document.querySelectorAll('.s4-fab:not([data-collapsed]) > .s4-fab-label:not([data-s4-wrap])')) {
+    if (!l.getClientRects().length || l.closest('.s4-nav-rail') || l.getAnimations().length) continue;
+    const r = document.createRange(); r.selectNodeContents(l);
+    const lines = new Set([...r.getClientRects()].filter((x) => x.width > 0.5).map((x) => Math.round(x.top + x.height / 2))).size;
+    if (lines > 1) out.push(`the extended FAB "${l.textContent.trim().replace(/\s+/g, ' ').slice(0, 24)}" lays its label on ${lines} lines at rest though it fits on one; an extended FAB is its icon, the gap and its words on one line (fab rest)`);
+  }
+  return out;
+}
+
+/* Issue 201: a popup a finger opens (a select's list, a menu, a listbox) puts focus on its first or chosen item from
+   script; WebKit counts that focus as :focus-visible, and a thick ring sat round the first option. Taps (a real touch where
+   the context has one, else a click) each opener shown, up to limit, and fails a ring on what got focus inside the popup.
+   A ring keys off data-s4-input="key" (core.js), never :focus-visible alone. Runs in every engine; CI's WebKit job is the
+   one where the browser itself would draw the ring. */
+export const TAP_OPENERS = '.s4-text-field > .s4-text-field-select, [data-menu]:not(.s4-menubar-item), [aria-haspopup="menu"]:not(.s4-menubar-item), [aria-haspopup="listbox"]';
+export async function tapRing(page, { limit = 6 } = {}) {
+  const out = [];
+  const list = await page.$$(TAP_OPENERS);
+  let n = 0;
+  for (const h of list) {
+    if (n >= limit) break;
+    const ok = await h.evaluate((e) => e.getClientRects().length && e.checkVisibility() && !e.disabled && !e.closest('[hidden], [inert], dialog:not([open]), [popover]:not(:popover-open), .s4-nav-rail:not([data-expanded])')).catch(() => false);
+    if (!ok) continue;
+    n++;
+    try {
+      await h.scrollIntoViewIfNeeded({ timeout: 2000 });
+      try { await h.tap({ timeout: 2000 }); } catch (e) { await h.click({ timeout: 2000 }); }
+      await page.waitForTimeout(450);
+      const r = await page.evaluate(() => {
+        const a = document.activeElement, pop = a && a.closest && a.closest('.s4-menu, [role="menu"], [role="listbox"], [popover]');
+        if (!pop || a === pop) return null;
+        const cs = getComputedStyle(a);
+        if (cs.outlineStyle === 'none' || parseFloat(cs.outlineWidth) <= 0 || !a.getClientRects().length) return null;
+        const bits = []; for (let x = a; x && x !== document.body && bits.length < 2; x = x.parentElement) { let t = x.tagName.toLowerCase(); if (x.id) t += '#' + x.id; else if (x.classList.length) t += '.' + [...x.classList].slice(0, 2).join('.'); bits.unshift(t); }
+        return { name: (a.getAttribute('aria-label') || a.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 24), path: bits.join(' > '), input: document.documentElement.getAttribute('data-s4-input') || 'none' };
+      });
+      const what = await h.evaluate((e) => (e.getAttribute('aria-label') || e.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 24));
+      if (r) out.push(`ring after a tap: "${r.name}" (${r.path}) draws a focus ring when a tap on "${what}" opened its popup (input ${r.input}); in a popup a ring shows only for the keyboard, data-s4-input="key" (tap ring)`);
+      await page.keyboard.press('Escape');
+      await page.waitForTimeout(350);
+    } catch (e) { /* gone or covered: the next one */ }
+  }
+  await page.evaluate(() => { if (document.activeElement) document.activeElement.blur(); });
   return out;
 }
 
@@ -546,6 +635,7 @@ export async function midMotion(page, { moves = MOVES, glitches = true } = {}) {
           for (const x of q.broken) if (!rest.has(x)) out.push(`mid-motion (${what}, ${Math.round(f * 100)}%): ${x}`);
           for (const x of await page.evaluate(emergeFrame, [pressed, FLOATING])) out.push(`mid-motion (${what}, ${Math.round(f * 100)}%): ${x}`);
           for (const x of await page.evaluate(switchFrame)) out.push(`mid-motion (${what}, ${Math.round(f * 100)}%): ${x}`);
+          if (step !== 'open') for (const x of await page.evaluate(leaveFrame, FLOATING)) out.push(`mid-motion (${what}, ${Math.round(f * 100)}%): ${x}`);
           await page.evaluate(lines, 'mid');
           if (glitches) { if (pointer) { await page.mouse.move(pointer.x + 1, pointer.y); await page.mouse.move(pointer.x, pointer.y); await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => r()))); } mid.push([f, await page.evaluate(shapes)]); }
         }

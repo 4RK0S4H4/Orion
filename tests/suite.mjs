@@ -18,7 +18,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, extname, resolve } from 'node:path';
 import { knownClasses, silentAudit, windowAudit, edgeAudit, ringAudit } from '../skill/orion/scripts/silent.mjs';
-import { midMotion, launchOptions } from '../skill/orion/scripts/midmotion.mjs';
+import { midMotion, launchOptions, tapRing, fabRest } from '../skill/orion/scripts/midmotion.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const arg = (n, d) => { const a = process.argv.find((x) => x.startsWith('--' + n + '=')); return a ? a.split('=')[1] : d; };
@@ -1665,6 +1665,10 @@ async function runPage(browser, bname, rel, mode, reduced) {
       await page.evaluate(() => { if (document.activeElement) document.activeElement.blur(); window.scrollTo(0, 0); });
       /* mid-motion (issue 70): rail, dialog, panel, menu, expand, accordion and page frozen at 25, 50 and 75% */
       (await midMotion(page)).forEach(add);
+      (await page.evaluate(fabRest)).forEach((x) => add(`${x} (issue 200)`));   /* after midMotion folded and unfolded every extended FAB */
+      /* real taps where the engine has touch: WebKit draws :focus-visible for script focus after one (issue 201). On a page of
+         its own, so what the taps pick or toggle never reaches the audits below */
+      if (mode.phone) { const tp = await ctx.newPage(); try { await tp.goto(ORIGIN + '/' + rel, { waitUntil: 'load', timeout: 30000 }); await tp.waitForTimeout(450); (await tapRing(tp)).forEach((x) => add(`${x} (issue 201)`)); } finally { await tp.close(); } }
       await page.evaluate(() => { if (document.activeElement) document.activeElement.blur(); window.scrollTo(0, 0); });
     }
     await use(page, add, mode.phone);

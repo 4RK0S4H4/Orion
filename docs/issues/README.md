@@ -24,6 +24,33 @@ labelled `from-app` (form `.github/ISSUE_TEMPLATE/from-app.yml`) or as entries i
 `issues/<app>-<date>`. Every round starts by moving each of them here, numbered, with its image in `img/` (the Triage step
 in [`../PLAN.md`](../PLAN.md)).
 
+## Safari on the owner's iPhone, published build ce39edd (2026-12-10, round 0072, Safari 390 dark)
+
+Seen only in WebKit, which the local environment cannot run (its download is blocked); CI's `browsers (webkit)` job now runs
+the rules below with real taps, and `tests/frames.mjs --log` prints its WebKit contact sheet into the job's log.
+
+- **200.** Done 2026-12-10 (round 0072). The Morph demo's FAB at rest after unfolding showed "New / Note" on two lines,
+  centred, with a big gap after the icon ([image](img/2026-12-10-fab-label-wraps.jpg)): "Is the FAB intended to be like
+  this? Looks off." Cause: round 0070 laid the label out in a column of its measured width (`--_label-w`), measured once,
+  before Inter had loaded, from a narrower face; Safari kept that width (only a `loadingdone` event re-measured), so the
+  words wrapped in it. Now the words never wrap (`nowrap` at rest and mid-motion), their one-line width is read with a Range
+  and rounded up, and read again when the fonts are ready or a face loads (`S4.util.onLayoutChange` now runs on font loads),
+  when the text, the room or a type dial changes; only a label too long for its room wraps (`data-s4-wrap`). The page
+  checker and suite fail a label on two lines at rest that fits on one (`tests/fixtures/bad-fab-rest.html`).
+- **201.** Done 2026-12-10 (round 0072). A select opened by a tap showed a thick ring round its first option
+  ([image](img/2026-12-10-select-tap-ring.jpg)): "When I click on drop down this weird selection effect happens." Cause:
+  the menu puts focus on its chosen item from script, and WebKit counts a script's focus after a tap as `:focus-visible`
+  (round 0061's rule covered only place-holding containers). Now, while `data-s4-input` is `pointer`, nothing inside a menu,
+  listbox or popover rings (and a combobox's active option neither); the first navigation key brings the ring back. The page
+  checker and the suite tap every popup opener and fail a ring on what got focus (`tests/fixtures/bad-tap-ring.html`).
+- **202.** Done 2026-12-10 (round 0072). Closing the select, the glass was gone while "Personal, Work, Travel" and the
+  selected highlight were still painted over the Notes field ([image](img/2026-12-10-select-leave-text.jpg)): "visual glitch
+  where the text remains". Cause: Emerge handed the glass to its `::after` layer the moment leaving began and shrank and faded
+  it while the words were still fading; in WebKit a layer with a backdrop filter that moves or fades stops drawing (and the
+  owner saw only the words). Now the words fade first on the surface's own glass, which stands still, and only then does the
+  layer take the glass and shrink and fade (decision 0091: content first). The mid-motion checker fails a word that still
+  shows while its glass shrinks or fades (`leaveFrame`, `tests/fixtures/bad-leave-glass.html`).
+
 ## The owner's 1.3.0 motion review on the iPhone (2026-12-10, round 0070, Safari 390 dark)
 
 - **190.** Done 2026-12-10 (round 0070, decision 0072). Things that change size re-wrapped their words on the way: the

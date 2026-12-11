@@ -57,17 +57,16 @@
 
   /* ---------- extended FAB: icon + label ---------- */
   .s4-fab:has(> .s4-fab-label) { max-inline-size: 100%; padding-inline: var(--_pad); }
-  /* The label is a clip over its own text, laid out once at the label's full width (fab.js measures it into --_label-w):
-     the text sits in a grid column that keeps that width while the label's box narrows and widens, so folding and
-     unfolding clip and fade the words, never re-wrap them (issue 190, decision 0072). A long label or larger text wraps
-     at rest and the button grows; it keeps those lines while it folds. */
+  /* The label is a clip over its own text, laid out once on one line at its full width (fab.js measures it into --_label-w,
+     rounded up): the words keep that line while the label's box narrows and widens, so folding and unfolding clip and fade
+     them, never re-wrap them (issue 190, decision 0072). A block, not a grid: a grid made the words and a count span beside
+     them two rows. The words never wrap at rest or
+     mid-motion (issue 200: Safari measured them before Inter loaded and wrapped "New Note" at rest); only a label too long
+     for the room it has (fab.js marks it data-s4-wrap) wraps at rest, and the button grows; it keeps those lines while it folds. */
   .s4-fab-label {
-    display: inline-grid;
-    grid-template-columns: var(--_label-w, auto);
-    justify-content: start;
+    display: inline-block;
     overflow: hidden;
-    overflow-wrap: anywhere;
-    white-space: normal;
+    white-space: nowrap;
     max-width: var(--_label-w, 20em);
     margin-inline-start: var(--_gap);
     transition:
@@ -75,6 +74,7 @@
       margin var(--s4-motion-morph),
       opacity var(--s4-motion-state);
   }
+  .s4-fab-label[data-s4-wrap] { display: inline-grid; grid-template-columns: var(--_label-w); justify-content: start; white-space: normal; overflow-wrap: anywhere; }
   .s4-fab[data-collapsed] { padding-inline: calc((var(--_h) - var(--_icon)) / 2); }
   .s4-fab[data-collapsed] > .s4-fab-label { max-width: 0; margin-inline-start: 0; opacity: 0; }
 
