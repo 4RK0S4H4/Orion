@@ -1,0 +1,10 @@
+{
+ "align-start": "<g fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"1.5\"><path d=\"M4 7H20\"/><path d=\"M4 12H14\" opacity=\".5\"/><path d=\"M4 17H17\"/></g>",
+ "align-center": "<g fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"1.5\"><path d=\"M4 7H20\"/><path d=\"M7 12H17\" opacity=\".5\"/><path d=\"M5.5 17H18.5\"/></g>",
+ "align-end": "<g fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"1.5\"><path d=\"M4 7H20\"/><path d=\"M10 12H20\" opacity=\".5\"/><path d=\"M7 17H20\"/></g>",
+ "align-justify": "<g fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"1.5\"><path d=\"M4 6H20\"/><path d=\"M4 10H20\" opacity=\".5\"/><path d=\"M4 14H20\"/><path d=\"M4 18H14\" opacity=\".5\"/></g>",
+ "list-bullets": "<g fill=\"currentColor\"><circle cx=\"5\" cy=\"7\" r=\"1.25\"/><circle cx=\"5\" cy=\"12\" r=\"1.25\" opacity=\".5\"/><circle cx=\"5\" cy=\"17\" r=\"1.25\"/></g><g fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"1.5\"><path d=\"M9.5 7H20\"/><path d=\"M9.5 12H20\" opacity=\".5\"/><path d=\"M9.5 17H20\"/></g>",
+ "text-indent": "<g fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"1.5\"><path d=\"M4 5H20\"/><path d=\"M12 9.5H20\" opacity=\".5\"/><path d=\"M12 14.5H20\" opacity=\".5\"/><path d=\"M4 19H20\"/><path d=\"M4.5 9.5L7.5 12L4.5 14.5\"/></g>",
+ "text-outdent": "<g fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"1.5\"><path d=\"M4 5H20\"/><path d=\"M12 9.5H20\" opacity=\".5\"/><path d=\"M12 14.5H20\" opacity=\".5\"/><path d=\"M4 19H20\"/><path d=\"M7.5 9.5L4.5 12L7.5 14.5\"/></g>",
+ "text-color": "<g fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"1.5\"><path d=\"M6.5 15.5L12 4.5L17.5 15.5\"/><path d=\"M8.6 11.5H15.4\" opacity=\".5\"/><path d=\"M5 20H19\"/></g>"
+}

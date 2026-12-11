@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="orion" content="1.3.0">
 <title>Larkline · Settings</title>
-<!-- Orion template, lean bundle (decision 0069; copy orion.core.min.css and .js, icons-app.js and icons-solar.js (the app icons, and the full set it fetches for any other name), m3color.js and inter-variable.woff2 next to it; add a pack only when the page uses it: node scripts/packs.mjs page.html). Settings, as a product (issue 66). Larkline records a bird's song on your phone and tells you who sang
+<!-- Orion template, lean bundle (decision 0069; copy orion.core.min.css and .js, icons-app.js and icons-solar.js (the app icons, and the full set it fetches for any other name), m3color.js and inter-app.woff2 next to it; add a pack only when the page uses it: node scripts/packs.mjs page.html). Settings, as a product (issue 66). Larkline records a bird's song on your phone and tells you who sang
      it; this is its settings screen. For any app's settings: grouped switches and choices, the app's theme controls as
      a designed Appearance section with a live preview, storage, account, and a danger zone last.
      Brand through the dials: an umber accent (a wren's brown), tinted surfaces (the whole app is the color of a field
@@ -15,7 +15,7 @@
      Its own elements, drawn from Orion's rules: the field card preview (a bird drawn from shapes in the color roles,
      its song as a sonogram), the notebook header and the storage bar. -->
 <script>(function (k) { try { var t = JSON.parse(localStorage.getItem(k) || 'null'); if (t && t.mode && t.mode !== 'system') document.documentElement.dataset.theme = t.mode; } catch (e) {} })('larkline-theme');</script>
-<link rel="preload" href="inter-variable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="inter-app.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="orion.core.min.css">
 <link rel="stylesheet" href="brand/settings.css?v=a0a0659">
 <script>(function (k) { try { var c = localStorage.getItem(k + ':color'); if (c) { var s = document.createElement('style'); s.id = 's4-dynamic-color'; s.textContent = c; document.head.appendChild(s); } } catch (e) {} })('larkline-theme');</script>   <!-- the visitor's own color, before the first paint (decision 0063) -->

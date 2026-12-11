@@ -31,6 +31,12 @@ Everything ships in this skill's `assets/` folder: `orion.css` (tokens, every co
   prints the tags; the page checker fails a lean page that links too few. Core is about 80 KB gzip, everything 180 KB.
   Icons: a lean page loads `icons-app.js` (25 KB, the icons the templates draw; copy `icons-solar.js` beside it, fetched
   once for any other name), never `icons.js` (every set, 60 KB) unless it switches sets with `S4.icon.use` (decision 0081).
+  A text editor's toolbar names (`bold`, `italic`, `underline`, `strikethrough`, `heading`, `quote`, `code`, `code-block`, `link`,
+  `unlink`, `list-bulleted`, `list-numbered`, `checklist`, `indent`, `outdent`, `align-start|center|end|justify`, `text-color`,
+  `highlight`, `clear-formatting`, `image`, `table`, `horizontal-rule`, `undo`, `redo`, `comment`, `mention`, `emoji`, `attach`) load
+  from `icons-solar.js` the first time a page draws one; the directional ones mirror in right-to-left by themselves (decision 0094).
+  Font: a lean page preloads `inter-app.woff2` (Inter's Latin and Latin Extended subset, 109 KB against 161 KB, tabular and lining
+  figures and small caps kept); an app that needs a character it lacks follows `typography.md` ("Inter for apps") and loads `inter-variable.woff2`.
   Most templates already use it (see their header comment). Prototypes and one-file pages keep `orion.css`/`orion.js`.
 - **An app that brings its own elements** (a framework app moving to Orion in steps, GitHub #6, #12): `orion.tokens.min.css`
   (tokens, modes, dials and base only, about 16 KB gzip) and `orion.input.min.js` (the keyboard-or-pointer attributes

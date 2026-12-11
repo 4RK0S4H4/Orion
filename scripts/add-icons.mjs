@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* Add semantic icon names to every icon set in one go.
    Usage: node scripts/add-icons.mjs <phosphor-core-package-dir> name=solarId:phosphorId [name=solarId:phosphorId …]
-   - Solar: the id must exist in components/icons/solar.json (the full Solar set is vendored).
+   - Solar: the id must exist in components/icons/solar.json (the full Solar set is vendored) or components/icons/solar-text.json (Orion-drawn text glyphs).
    - Phosphor: read from @phosphor-icons/core (npm pack @phosphor-icons/core@2.1.1 and untar it; pass the package dir).
      phosphor-duotone       = the duotone SVG as is (fill="currentColor" on each path)
      phosphor-bold-duotone  = the duotone tint (opacity .25) under the bold outline
@@ -16,7 +16,7 @@ if (!pkg || !pairs.length) { console.error('usage: add-icons.mjs <phosphor-core-
 const read = (p) => JSON.parse(readFileSync(join(root, p), 'utf8'));
 const write = (p, o, indent) => writeFileSync(join(root, p), JSON.stringify(o, null, indent) + (indent ? '\n' : ''));
 const names = read('components/icons/names.json');
-const solar = read('components/icons/solar.json');
+const solar = { ...read('components/icons/solar.json'), ...read('components/icons/solar-text.json') };   /* solar-text.json: text-editing glyphs Solar lacks, drawn in its linear duotone style (issue: writing tools) */
 const duo = read('components/icons/phosphor-duotone.json');
 const boldDuo = read('components/icons/phosphor-bold-duotone.json');
 const inner = (svg) => svg.replace(/^[\s\S]*?<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '').replace(/<path /g, '<path fill="currentColor" ');

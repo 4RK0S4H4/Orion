@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="orion" content="1.3.0">
 <title>Pressroom · Story Board</title>
-<!-- Orion template, lean bundle (decision 0069; copy orion.core.min.css and .js, orion.commands.min.css and .js, orion.data.min.css and .js, orion.direct.min.css and .js, icons-app.js and icons-solar.js (the app icons, and the full set it fetches for any other name), m3color.js and inter-variable.woff2 next to it; add a pack only when the page uses it: node scripts/packs.mjs page.html). Board (kanban), as a product (issue 66). Pressroom is the story board of a city newsroom: the night editor
+<!-- Orion template, lean bundle (decision 0069; copy orion.core.min.css and .js, orion.commands.min.css and .js, orion.data.min.css and .js, orion.direct.min.css and .js, icons-app.js and icons-solar.js (the app icons, and the full set it fetches for any other name), m3color.js and inter-app.woff2 next to it; add a pack only when the page uses it: node scripts/packs.mjs page.html). Board (kanban), as a product (issue 66). Pressroom is the story board of a city newsroom: the night editor
      moves tonight's stories from pitch to published and watches one clock, the edition's close. Brand through the
      dials: a press orange accent on the stock neutral page, round corners, a monospaced display face (the wire, the
      typewriter), tonal buttons by default, and one scoped dark band for the edition (data-theme="dark" on a region).
@@ -13,7 +13,7 @@
      (always with their name), a word count meter per story and a limit on the Editing lane. Cards move with a mouse,
      a finger (hold, then drag) or the keyboard; a story opens as a page; a new pitch is typed in place. -->
 <script>(function (k) { try { var t = JSON.parse(localStorage.getItem(k) || 'null'); if (t && t.mode && t.mode !== 'system') document.documentElement.dataset.theme = t.mode; } catch (e) {} })('orion-template-theme');</script>
-<link rel="preload" href="inter-variable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="inter-app.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="orion.core.min.css">
 <link rel="stylesheet" href="orion.commands.min.css">
 <link rel="stylesheet" href="orion.data.min.css">
