@@ -12,7 +12,7 @@
   var io = 'IntersectionObserver' in window ? new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { io.unobserve(e.target); e.target._build(); } }); }, { rootMargin: '800px 0px' }) : null;
   function lazy(el, build) { var done = false; el._build = function () { if (done) return; done = true; build(); S4.init(el); icons(el); }; if (io) io.observe(el); else el._build(); }
   function holdButton(label) {
-    return '<button class="s4-button" data-variant="tonal" data-color="neutral" data-size="s" type="button" data-toggle data-label-on="Let Go" aria-pressed="false" aria-label="' + label + '"><span class="s4-button-label">Hold</span></button>';
+    return '<button class="s4-button" data-variant="text" data-color="neutral" data-size="s" type="button" data-toggle data-label-on="Let Go" aria-pressed="false" aria-label="' + label + '"><span class="s4-button-label">Hold</span></button>';
   }
 
   /* ================= Question 1: the sliders ================= */
@@ -30,9 +30,9 @@
       '<div class="tg-sl" data-opt="' + opt + '"' + (o.stops ? ' data-stops' : '') + '>' +
         '<input type="range" id="' + id + '" min="0" max="100" step="' + (o.stops ? 10 : 1) + '" value="' + o.value + '">' +
         '<div class="tg-track" aria-hidden="true"><span class="tg-marks">' + marks(opt, o.stops) + '</span><span class="tg-fill"><span class="tg-fill-in">' + marks(opt, o.stops, true) + '</span></span></div>' +
-        '<div class="tg-rail" aria-hidden="true"><div class="tg-pos"><div class="tg-knob"><span class="tg-swell"><span class="tg-glass"></span></span>' +
+        '<div class="tg-rail" aria-hidden="true"><div class="tg-pos"><div class="tg-knob"><span class="tg-swell"><span class="tg-glass s4-glass" data-glass-scope="self"></span></span>' +
           (opt === 'a' ? '<span class="tg-num"></span>' : '') +
-          (opt === 'b' ? '<span class="tg-bub"><span class="tg-bub-glass"></span><span class="tg-bub-num"></span></span>' : '') +
+          (opt === 'b' ? '<span class="tg-bub"><span class="tg-bub-glass s4-glass" data-glass-scope="self"></span><span class="tg-bub-num"></span></span>' : '') +
         '</div></div></div>' +
       '</div></div>';
   }
@@ -116,6 +116,7 @@
   function solidSample(opt) {
     var el = document.createElement('div'); el.className = 'tg-solid'; el.setAttribute('data-glass', 'off');
     el.innerHTML = '<span class="tg-cap">Solid (reduced transparency, high contrast, no blur)</span>' + sliderHTML(opt, { label: 'Volume', value: 38 });
+    el.querySelectorAll('.s4-glass').forEach(function (g) { g.setAttribute('data-glass', 'off'); });
     wireSlider(el.querySelector('.tg-field'));
     return el;
   }
@@ -213,14 +214,15 @@
       var cs = getComputedStyle(el); if (cs.position === 'static') el.style.position = 'relative'; el.style.isolation = 'isolate';
       el.style.setProperty('--tg-own', ownColor(el));
       var st = { r: parseFloat(cs.borderTopLeftRadius) || 0 };
-      if (mode === 'lift') { st.layer = document.createElement('span'); st.layer.className = 'tg-lift'; el.insertBefore(st.layer, el.firstChild); }
+      if (mode === 'lift') { st.layer = document.createElement('span'); st.layer.className = 'tg-lift s4-glass'; st.layer.setAttribute('data-glass-scope', 'self'); el.insertBefore(st.layer, el.firstChild); }
       if (mode === 'pull') {
-        st.layer = document.createElement('span'); st.layer.className = 'tg-plate'; el.insertBefore(st.layer, el.firstChild);
+        st.layer = document.createElement('span'); st.layer.className = 'tg-plate s4-glass'; st.layer.setAttribute('data-glass-scope', 'self'); el.insertBefore(st.layer, el.firstChild);
         var w = el.offsetWidth, h = el.offsetHeight;
         el.style.setProperty('--tg-grow', GROW + 'px'); el.style.setProperty('--tg-pr', (Math.min(st.r, h / 2) + GROW) + 'px');   /* concentric: its radius plus the gap */
         el.style.setProperty('--tg-sx', (w / (w + 2 * GROW)).toFixed(4)); el.style.setProperty('--tg-sy', (h / (h + 2 * GROW)).toFixed(4));
       }
-      if (mode === 'drop') { st.clip = document.createElement('span'); st.clip.className = 'tg-dclip'; st.clip.innerHTML = '<span class="tg-dpos"><span class="tg-drop"></span></span>'; el.appendChild(st.clip); st.pos = st.clip.firstChild; st.drop = st.pos.firstChild; }
+      if (mode === 'drop') { st.clip = document.createElement('span'); st.clip.className = 'tg-dclip'; st.clip.innerHTML = '<span class="tg-dpos"><span class="tg-drop s4-glass" data-glass-scope="self"></span></span>'; el.appendChild(st.clip); st.pos = st.clip.firstChild; st.drop = st.pos.firstChild; }
+      if (el.closest('[data-glass="off"]')) el.querySelectorAll('.s4-glass').forEach(function (g) { g.setAttribute('data-glass', 'off'); });
       el._tg = st; return st;
     }
     function local(el, x, y) { var r = el.getBoundingClientRect(), k = r.width / (el.offsetWidth || 1); return { x: (x - r.left) / k, y: (y - r.top) / k, w: el.offsetWidth, h: el.offsetHeight }; }
@@ -289,7 +291,7 @@
         var label = (theme === 'light' ? 'Light' : 'Dark') + ', phone';
         side.innerHTML = '<div class="tg-side-head"><span class="tg-cap">' + label + '</span>' + holdButton('Hold, ' + label) + '</div>';
         var ph = document.createElement('div'); ph.className = 'tg-phone'; ph.setAttribute('data-theme', theme); ph.setAttribute('data-tg', mode);
-        ph.innerHTML = phoneHTML(); side.appendChild(ph); pair.appendChild(side);
+        ph.innerHTML = phoneHTML(); var dev = document.createElement('div'); dev.className = 'tg-device'; dev.appendChild(ph); side.appendChild(dev); pair.appendChild(side);
         var eng = engine(ph, mode);
         side.addEventListener('s4-toggle', function (e) { eng.hold(e.detail.pressed); });
       });

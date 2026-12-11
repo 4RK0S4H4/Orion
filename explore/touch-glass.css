@@ -3,6 +3,8 @@
    (Emerge, Ink, State); transform and opacity only. Everything is scoped to .tg. */
 
 /* ---------- the glass every draft uses, and how it turns solid ----------
+   Each glass layer is Orion's own surface-only glass (class="s4-glass" data-glass-scope="self"), so the blur and every
+   solid fallback come from the bundle; the drafts set only its tint and line here.
    --tg-on is 1 where glass is glass and 0 where Orion makes it solid (high contrast, reduced transparency, the tokens'
    own fallbacks, data-glass="off", no backdrop-filter). Derived values are declared again on [data-glass="off"] so a
    solid sample inside a Preview resolves them with --tg-on at 0. */
@@ -35,7 +37,7 @@
 
 .tg-sl {
   --p: .5;
-  --_pad: var(--s4-space-6);
+  --_pad: var(--s4-space-8);
   position: relative;
   block-size: var(--_h, 56px);
   touch-action: pan-y;
@@ -44,6 +46,7 @@
   -webkit-tap-highlight-color: transparent;
   cursor: pointer;
 }
+.tg-field { overflow-x: clip; }
 .tg-sl > input { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; margin: 0; opacity: 0; pointer-events: none; }
 .tg-track {
   position: absolute;
@@ -74,8 +77,6 @@
   transform: translate(-50%, -50%);
   /* glass where glass is on; Orion's solid bar color where it is not */
   background-color: color-mix(in srgb, var(--s4-glass-tint-float) calc(var(--_tint) * 100% * var(--tg-on)), color-mix(in srgb, var(--md-sys-color-primary) calc(100% * (1 - var(--tg-on))), transparent));
-  -webkit-backdrop-filter: var(--tg-blur);
-  backdrop-filter: var(--tg-blur);
   box-shadow: inset 0 0 0 var(--s4-size-hairline) var(--tg-line);
 }
 .tg-sl:has(> input:focus-visible) .tg-glass { outline: var(--s4-focus-ring-width) solid var(--s4-focus-ring-color); outline-offset: var(--s4-focus-ring-offset); }
@@ -106,7 +107,6 @@
   inline-size: 56px; block-size: 36px; border-radius: var(--md-sys-shape-corner-full);
   color: var(--md-sys-color-on-surface);
   background-color: color-mix(in srgb, var(--s4-glass-tint-float) calc(var(--tg-tint) * 100%), transparent);
-  -webkit-backdrop-filter: var(--tg-blur); backdrop-filter: var(--tg-blur);
   box-shadow: inset 0 0 0 var(--s4-size-hairline) color-mix(in srgb, currentColor calc(20% * var(--tg-on)), transparent);
   transform: translateX(-50%) scale(var(--s4-travel-emerge-cross), var(--s4-travel-emerge)); transform-origin: 50% 100%;
   opacity: 0;
@@ -127,7 +127,7 @@
 
 /* forced colors: a plain knob the system draws */
 @media (forced-colors: active) {
-  .tg-glass, .tg-bub-glass { forced-color-adjust: none; background: Canvas; box-shadow: none; border: 2px solid CanvasText; backdrop-filter: none; -webkit-backdrop-filter: none; }
+  .tg-glass, .tg-bub-glass { forced-color-adjust: none; background: Canvas; box-shadow: none; border: 2px solid CanvasText; }
   .tg-fill { forced-color-adjust: none; background: Highlight; }
   .tg-num, .tg-bub-num { forced-color-adjust: none; color: CanvasText; }
 }
@@ -137,7 +137,8 @@
 .tg-side { display: flex; flex-direction: column; gap: var(--s4-space-1); inline-size: 100%; max-inline-size: 390px; min-inline-size: 0; }
 .tg-side-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s4-space-2); }
 
-/* a phone screen at its real width (up to 390), drawn in Orion */
+/* a phone screen at its real width (up to 390), drawn in Orion, in a plain device band so its edge shows on any well */
+.tg-device { padding: var(--s4-space-1); border-radius: calc(var(--s4-shape-screen, 40px) + var(--s4-space-1)); background: var(--md-sys-color-surface-container-highest); }
 .tg-phone {
   position: relative;
   display: flex;
@@ -189,12 +190,11 @@
 
 /* 1. Lift: the element rises toward you and its own fill turns into glass of its own color */
 .tg [data-tg="lift"] [data-tg-t] { transition: transform var(--s4-motion-emerge-calm), background-color var(--s4-motion-state); }
-.tg [data-tg="lift"] [data-tg-t][data-tg-held] { transform: translateY(calc(-1 * var(--s4-space-1))); background-color: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; transition: transform var(--s4-motion-emerge), background-color var(--s4-motion-state); }
+.tg [data-tg="lift"] [data-tg-t][data-tg-held] { transform: translateY(calc(-1 * var(--s4-space-1))); background-color: transparent; transition: transform var(--s4-motion-emerge), background-color var(--s4-motion-state); }
 .tg-lift, .tg-plate {
   position: absolute; z-index: -1; pointer-events: none;
   color: inherit;
   background-color: color-mix(in srgb, var(--tg-own) calc(var(--tg-tint) * 100%), transparent);
-  -webkit-backdrop-filter: var(--tg-blur); backdrop-filter: var(--tg-blur);
   box-shadow: inset 0 0 0 var(--s4-size-hairline) var(--tg-line);
   opacity: 0;
   transition: opacity var(--s4-motion-state);
@@ -210,7 +210,6 @@
   inline-size: var(--tg-d); block-size: var(--tg-d); border-radius: 50%;
   /* glass: the element's own color at 35%; solid: a plain 12% state layer, so the label never hides */
   background-color: color-mix(in srgb, var(--tg-own) calc(35% * var(--tg-on)), color-mix(in srgb, currentColor calc(12% * (1 - var(--tg-on))), transparent));
-  -webkit-backdrop-filter: var(--tg-blur); backdrop-filter: var(--tg-blur);
   box-shadow: inset 0 0 0 var(--s4-size-hairline) var(--tg-line);
   opacity: 0;
 }
@@ -218,7 +217,7 @@
 /* 3. Pull: a glass plate rises out from under the element, a little bigger than it, and leans toward the finger or pointer;
    the element's own fill gives way to it, and its words stay crisp on top */
 .tg [data-tg="pull"] [data-tg-t] { transition: background-color var(--s4-motion-state); }
-.tg [data-tg="pull"] [data-tg-t]:is([data-tg-held], [data-tg-hover]) { background-color: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.tg [data-tg="pull"] [data-tg-t]:is([data-tg-held], [data-tg-hover]) { background-color: transparent; }
 .tg-plate {
   inset: calc(-1 * var(--tg-grow));
   border-radius: var(--tg-pr);
