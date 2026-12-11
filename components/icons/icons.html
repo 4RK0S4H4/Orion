@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Icons · Orion</title>
+<link rel="stylesheet" href="../index.css">
+<link rel="stylesheet" href="../_example/example.css">
+<style>
+  .ic-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: var(--s4-space-2); }
+  .ic-tile { display: flex; flex-direction: column; align-items: center; gap: var(--s4-space-2); padding: var(--s4-space-4) var(--s4-space-2); border-radius: var(--md-sys-shape-corner-large); background: var(--md-sys-color-surface-container); color: var(--md-sys-color-on-surface); text-align: center; min-inline-size: 0; }
+  .ic-tile code { font-size: var(--md-sys-typescale-label-small-size); overflow-wrap: anywhere; }
+  .ic-tile small { font-size: var(--md-sys-typescale-label-small-size); color: var(--md-sys-color-on-surface-variant); }
+  .ic-tile .s4-icon { --s4-icon-size: 28px; }
+</style>
+</head>
+<body>
+<header class="ex-bar"><h1><a href="../">Components</a> / Icons</h1>
+  <div class="ex-ctl"><button class="s4-button" data-variant="tonal" data-size="xs" type="button" id="rtl" aria-pressed="false">Right To Left</button></div>
+</header>
+<main class="ex-main">
+  <p>Every icon is drawn by name: <code>&lt;span class="s4-icon" data-icon="bold"&gt;&lt;/span&gt;</code>. The names are the vocabulary in <code>components/icons/names.json</code>; each set (Solar Bold Duotone by default, Phosphor Duotone and Bold Duotone) maps them to its own glyphs. Icons that point along the reading direction mirror in right-to-left (marked below); turn on <b>Right To Left</b> to see them turn. The writing tools below are not in the app icon pack: the first one a page draws loads <code>icons-solar.js</code> beside it once (see the README).</p>
+  <section class="ex-sec" id="writing"><h2>Writing Tools</h2><p>A text editor's toolbar: marks, blocks, lists, alignment, insert and history.</p><div class="ic-grid" data-group="writing"></div></section>
+  <section class="ex-sec" id="rest"><h2>Everything Else</h2><p>The rest of the vocabulary.</p><div class="ic-grid" data-group="rest"></div></section>
+  <p class="ex-foot">Source: <code>components/icons/</code> · Solar icons by 480 Design (CC BY 4.0)</p>
+</main>
+<script src="../assets/icons.js"></script>
+<script src="../core/core.js"></script>
+<script src="../button/button.js"></script>
+<script src="../_example/example.js"></script>
+<script>
+(function () {
+  var writing = ['bold', 'italic', 'underline', 'strikethrough', 'heading', 'quote', 'code', 'code-block', 'link', 'unlink', 'list-bulleted', 'list-numbered', 'checklist',
+    'indent', 'outdent', 'align-start', 'align-center', 'align-end', 'align-justify', 'text-color', 'highlight', 'clear-formatting', 'image', 'table', 'horizontal-rule',
+    'undo', 'redo', 'comment', 'mention', 'emoji', 'attach'];
+  var names = Object.keys(window.S4_ICONS.icons), groups = { writing: writing.filter(function (n) { return names.indexOf(n) >= 0; }), rest: names.filter(function (n) { return writing.indexOf(n) < 0; }) };
+  var probe = document.createElement('div'); probe.setAttribute('dir', 'rtl'); probe.style.cssText = 'position:absolute;inline-size:0;block-size:0;overflow:hidden';
+  document.body.appendChild(probe);
+  function mirrors(n) {
+    probe.innerHTML = '<span class="s4-icon" data-icon="' + n + '"></span>';
+    var svg = probe.querySelector('svg'); return !!svg && /^matrix\(-1/.test(getComputedStyle(svg).transform);
+  }
+  document.querySelectorAll('[data-group]').forEach(function (host) {
+    host.innerHTML = groups[host.dataset.group].map(function (n) {
+      return '<div class="ic-tile"><span class="s4-icon" data-icon="' + n + '" aria-hidden="true"></span><code>' + n + '</code><small data-mirror-note="' + n + '"></small></div>';
+    }).join('');
+  });
+  document.querySelectorAll('[data-mirror-note]').forEach(function (el) { if (mirrors(el.dataset.mirrorNote)) el.textContent = 'Mirrors in RTL'; });
+  probe.remove();
+  var btn = document.getElementById('rtl');
+  btn.addEventListener('click', function () {
+    var on = btn.getAttribute('aria-pressed') !== 'true';
+    btn.setAttribute('aria-pressed', String(on));
+    document.querySelector('.ex-main').setAttribute('dir', on ? 'rtl' : 'ltr');
+  });
+})();
+</script>
+</body>
+</html>

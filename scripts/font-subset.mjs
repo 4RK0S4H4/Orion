@@ -16,7 +16,7 @@
      unkept glyphs map to HVAR's empty first row, in the same nothing-moves way as GPOS.
    - Output: WOFF2 with null transforms (glyf and loca stored as plain tables, allowed by WOFF2 1.0 section 5.1),
      Brotli quality 11.
-   Usage: node scripts/font-subset.mjs in.woff2 out.woff2   (the build calls subsetInter() itself) */
+   Usage: node scripts/font-subset.mjs in.woff2 out.woff2 [site|app]   (the build calls subsetInter() itself) */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { brotliDecompressSync, brotliCompressSync, constants as Z } from 'node:zlib';
 import { fileURLToPath } from 'node:url';
@@ -179,7 +179,7 @@ function components(g) {
 }
 
 /* ---------------- cmap ---------------- */
-function readCmap(t) {
+export function readCmap(t) {
   const r = new R(t); r.u16(); const n = r.u16(); const map = new Map(); let best = null;
   for (let i = 0; i < n; i++) { const pid = r.u16(), eid = r.u16(), off = r.u32(); const fmt = t.readUInt16BE(off); if (pid === 3 || pid === 0) { if (fmt === 12) best = { off, fmt }; else if (fmt === 4 && (!best || best.fmt !== 12)) best = { off, fmt }; } }
   if (!best) throw new Error('no Unicode cmap');
@@ -549,12 +549,23 @@ export const SITE_RANGES = [[0x20, 0x7e], [0xa0, 0xff], [0x131, 0x131], [0x152, 
   [0x2c6, 0x2c6], [0x2da, 0x2da], [0x2dc, 0x2dc], [0x2000, 0x206f], [0x20ac, 0x20ac], [0x20b9, 0x20b9], [0x2113, 0x2113], [0x2122, 0x2122], [0x2190, 0x2193],
   [0x2212, 0x2212], [0x2215, 0x2215], [0x2248, 0x2248], [0x2260, 0x2260], [0x2264, 0x2265], [0x25cf, 0x25cf], [0xfeff, 0xfeff], [0xfffd, 0xfffd]];
 
-export function subsetTables(tables, ranges = SITE_RANGES, { minWeight = 400 } = {}) {
+/* the characters an app needs (decision 0090): everything the site set has, plus Latin Extended-A and -B and Extended Additional
+   (Vietnamese and the rest of Latin script), spacing and combining marks, super and subscripts, currency, arrows, mathematical
+   operators, miscellaneous technical (the keyboard's command, option, shift and delete marks), box drawing, geometric shapes,
+   stars, the check, fractions and a few letterlike signs. No Roman numerals, circled or enclosed forms and the like: an app that needs a character
+   outside this list loads the full inter-variable.woff2 (the opt-out is in docs/foundations/typography.md). */
+export const APP_RANGES = [...SITE_RANGES, [0x100, 0x24f], [0x2b0, 0x36f], [0x1e00, 0x1eff], [0x2070, 0x209f], [0x20a0, 0x20bf],
+  [0x2116, 0x2116], [0x2126, 0x2126], [0x212a, 0x212b], [0x2150, 0x215f], [0x2190, 0x21ff], [0x2200, 0x22ff], [0x2300, 0x23ff], [0x2500, 0x25ff],
+  [0x2605, 0x2606], [0x2713, 0x2713]];
+
+/* an app also keeps the three features typography.md names for Inter beyond Orion's own CSS: case-sensitive forms, slashed zero, fractions */
+export const APP_FEATURES = [...SITE_FEATURES, 'case', 'zero', 'frac'];
+export function subsetTables(tables, ranges = SITE_RANGES, { minWeight = 400, features = SITE_FEATURES } = {}) {
   const t = new Map(tables);
   const cmap = readCmap(t.get('cmap')); const map = new Map();
   for (const [a, b] of ranges) for (let c = a; c <= b; c++) if (cmap.has(c)) map.set(c, cmap.get(c));
   const keep = new Set([0, ...map.values()]);
-  gsubClosure(t.get('GSUB'), keep);
+  gsubClosure(t.get('GSUB'), keep, features);
   const { glyphs, fmt } = readGlyphs(t);
   for (let grew = true; grew;) { grew = false; for (const g of [...keep]) for (const c of components(glyphs[g] || Buffer.alloc(0))) if (!keep.has(c)) { keep.add(c); grew = true; } }
   const { glyf, loca, indexFormat } = buildGlyfLoca(glyphs.map((g, i) => (keep.has(i) ? g : Buffer.alloc(0))), fmt);
@@ -594,16 +605,16 @@ export function sfnt(flavor, tables) {
 }
 
 /* the build's entry: Inter for websites */
-export function subsetInter(src) {
+export function subsetInter(src, ranges = SITE_RANGES, features = SITE_FEATURES) {
   const { flavor, tables } = decodeWoff2(src);
-  const s = subsetTables(tables);
+  const s = subsetTables(tables, ranges, { features });
   return { woff2: encodeWoff2(flavor, s.tables), tables: s.tables, glyphs: s.glyphs, chars: s.chars };
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const [, , inp, out] = process.argv;
-  if (!inp || !out) { console.error('usage: node scripts/font-subset.mjs in.woff2 out.woff2'); process.exit(2); }
-  const src = readFileSync(inp); const r = subsetInter(src);
+  const [, , inp, out, kind] = process.argv;
+  if (!inp || !out) { console.error('usage: node scripts/font-subset.mjs in.woff2 out.woff2 [site|app]'); process.exit(2); }
+  const src = readFileSync(inp); const r = subsetInter(src, kind === 'app' ? APP_RANGES : SITE_RANGES, kind === 'app' ? APP_FEATURES : SITE_FEATURES);
   writeFileSync(out, r.woff2);
   console.log(`${inp} ${(src.length / 1024).toFixed(1)} KB -> ${out} ${(r.woff2.length / 1024).toFixed(1)} KB (${r.chars} characters, ${r.glyphs} glyphs)`);
 }
