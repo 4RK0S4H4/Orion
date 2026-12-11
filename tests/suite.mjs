@@ -1128,7 +1128,9 @@ async function openerAudit(page, add) {
     const opened = await l.evaluate((e, b) => e.getAttribute('aria-expanded') === 'true' || document.querySelectorAll('[popover]:popover-open, dialog[open]').length > b, before.popups);
     if (!opened) { await page.keyboard.press('Escape'); await page.waitForTimeout(300); continue; }
     await page.keyboard.press('Escape');
-    await page.waitForTimeout(650);
+    /* wait for what Escape promises (the opener says closed, the popup has gone) rather than a fixed time: the popup leaves on
+       its exit motion, which a loaded WebKit runner stretched past 650ms (issue 210); 2s is the limit, not the wait */
+    await page.waitForFunction(([k, b]) => { const e = document.querySelector(`[data-qa-opener="${k}"]`); return !e || (e.getAttribute('aria-expanded') !== 'true' && document.querySelectorAll('[popover]:popover-open, dialog[open]').length <= b); }, [i, before.popups], { timeout: 2000, polling: 50 }).catch(() => {});
     const after = await l.evaluate((e, b) => ({ expanded: e.getAttribute('aria-expanded'), popups: document.querySelectorAll('[popover]:popover-open, dialog[open]').length, focus: document.activeElement === e || e.contains(document.activeElement), body: document.activeElement === document.body }), before.popups);
     if (after.expanded === 'true' || after.popups > before.popups) { add(`opener "${name}": Escape did not close what it opened (decision 0073)`); await page.mouse.click(2, 2).catch(() => {}); await page.waitForTimeout(300); }
     else if (!after.focus) add(`opener "${name}": after Escape focus is ${after.body ? 'on <body>' : 'not on the button'} (it goes back to the opener; decision 0073)`);

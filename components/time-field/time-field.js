@@ -141,7 +141,7 @@
       });
       input.addEventListener('click', function () { if (!lb.isOpen() && !input.readOnly) open(true); });
       input.addEventListener('blur', function () {
-        setTimeout(function () { if (document.activeElement !== input) lb.close(); }, 0);
+        setTimeout(function () { var a = document.activeElement; if (a !== input && !f.contains(a) && !lb.pop.contains(a)) lb.close(); }, 0);   /* focus on Show Times keeps the list it opened */
         var v = parse(input.value);
         if (typeof v === 'number' && !isNaN(v) && !message(v)) set(v, true);
         sync();

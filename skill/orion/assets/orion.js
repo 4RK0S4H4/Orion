@@ -777,11 +777,21 @@
     return now;
   }
   function track(el, anim) { el._s4anims.push(anim); return anim; }
+  /* done when every animation has reached its end by the clock (false once a newer transition cancelled one). Not their
+     finished promises: WebKit settles those only at its next animation update, which a busy machine put off for half a
+     second (issue 210), and a list put away with Escape stayed open, faded to nothing, over the page */
   function settle(el, anims, keep) {
-    return Promise.all(anims.map(function (a) { return a.finished; })).then(function () {
-      if (!keep) anims.forEach(function (a) { a.cancel(); });   /* opened: the styles of the element take over */
-      return true;
-    }, function () { return false; });
+    return new Promise(function c(r, l) {
+      l = 0;
+      anims.forEach(function (a, p, t) {
+        p = a.playState; t = a.effect.getComputedTiming().endTime - a.currentTime;
+        l = p == 'idle' || l < 0 ? -1 : p == 'finished' ? l : Math.max(l, t > 1 ? t : 1);
+      });
+      /* still running (or held, as the page checker holds a motion at its end): look again when the last one should end;
+         all finished: true, after dropping the held end state unless asked to keep it (opened: the styles of the element
+         take over); one cancelled: false */
+      l > 0 ? setTimeout(c, l + 16, r) : r(!l && (keep || anims.forEach(function (a) { a.cancel(); }), true));
+    });
   }
   /* ---------- emerge (decision 0091): glass comes out of what caused it ----------
      The glass layer grows by transform from the edge that touches its cause: the far edge leads on the Emerge spring (the
@@ -792,13 +802,13 @@
   var KEEP = ['background-color', 'box-shadow', 'backdrop-filter', '-webkit-backdrop-filter', 'overflow', 'position'], ON = 'data-s4-emerge';
   /* which edge of el faces its cause, and the point the layer grows from (el's own px) */
   function cause(el, from) {
-    var r = el.getBoundingClientRect(), w = r.width, h = r.height, cs = getComputedStyle(el), s = 'bottom', x = w / 2, y = h / 2, k, out, near;
+    var r = el.getBoundingClientRect(), w = r.width, h = r.height, cs = getComputedStyle(el), s = 'bottom', x = w / 2, y = h / 2, k, out;
     if (from && from.getBoundingClientRect) {
       var a = from.getBoundingClientRect(), ax = a.left + a.width / 2, ay = a.top + a.height / 2;
-      /* the side the cause's middle lies furthest outside of; under the surface (a FAB under the card it opened): the nearest edge */
+      /* the side the cause's middle lies furthest outside of; under the surface (a FAB under the card it opened) that is the
+         nearest edge, since how far inside an edge it lies is the same number negated */
       out = { top: r.top - ay, bottom: ay - r.bottom, left: r.left - ax, right: ax - r.right };
       for (k in out) if (out[k] > out[s]) s = k;
-      if (out[s] <= 0) { near = { top: ay - r.top, bottom: r.bottom - ay, left: ax - r.left, right: r.right - ax }; s = 'bottom'; for (k in near) if (near[k] < near[s]) s = k; }
       x = ax - r.left; y = ay - r.top;
     } else if (from === 'top') s = from;
     else if (from === 'start' || from === 'end') s = (from === 'start') === (cs.direction === 'rtl') ? 'right' : 'left';
@@ -885,8 +895,7 @@
   function fade(el, open) {
     open = open !== false;
     var now = begin(el);
-    var a = track(el, M.animate(el, [{ opacity: now ? now.opacity : (open ? 0 : 1) }, { opacity: open ? 1 : 0 }], open ? 'effects' : 'fast-effects'));
-    return settle(el, [a], !open);
+    return settle(el, [track(el, M.animate(el, [{ opacity: now ? now.opacity : +!open }, { opacity: +open }], open ? 'effects' : 'fast-effects'))], !open);
   }
 
   /* ---------- reveal: content opens in place (accordion, inline expand, disclosure, a chip leaving its set) ----------
@@ -926,8 +935,8 @@
   function scrim(dialog, open, opts) {
     open = open !== false;
     var s = M.spring(open ? 'effects' : 'fast-effects');
-    var from = opts && typeof opts.from === 'number' ? opts.from : (open ? 0 : 1);   /* the scrim of a dragged panel leaves from where the finger left it */
-    var a = dialog.animate([{ opacity: from }, { opacity: open ? 1 : 0 }], { duration: s.duration, easing: s.easing, pseudoElement: '::backdrop', fill: open ? 'none' : 'forwards' });
+    var from = opts && typeof opts.from === 'number' ? opts.from : +!open;   /* the scrim of a dragged panel leaves from where the finger left it */
+    var a = dialog.animate([{ opacity: from }, { opacity: +open }], { duration: s.duration, easing: s.easing, pseudoElement: '::backdrop', fill: open ? 'none' : 'forwards' });
     a.id = 's4-scrim';
     return a;
   }
@@ -940,7 +949,7 @@
     var t = track(el, el.animate([{ transform: now ? now.transform : 'translateX(' + d + 'px)' }, { transform: 'none' }], timing(el, 'switch')));   /* Switch rides the ink spring (0091) */
     var o = track(el, el.animate([{ opacity: now ? now.opacity : 0 }, { opacity: 1 }], timing(el, 'switch-fade')));
     clip(el, !!d);
-    return settle(el, [t, o], false).then(function (x) { clip(el, false); return x; });
+    return settle(el, [t, o]).then(function (x) { clip(el, false); return x; });
   }
 
   /* ---------- move: a thing lands in a new place (FLIP). dx, dy: where it was, measured from where it is now ---------- */
@@ -967,7 +976,7 @@
   function movers(el) {
     if (!el.querySelector('[data-fixed]')) return [el];
     var out = [];
-    Array.prototype.forEach.call(el.children, function (c) { out = out.concat(c.matches('[data-fixed]') || !c.querySelector('[data-fixed]') ? [c] : movers(c)); });
+    [].forEach.call(el.children, function (c) { out = out.concat(c.matches('[data-fixed]') || !c.querySelector('[data-fixed]') ? [c] : movers(c)); });
     return out;
   }
   /* along: what changes with the view outside it (the bar's title and Back, a nav bar that steps aside): it fades out with
@@ -1007,7 +1016,7 @@
     begin(surface);
     (surface._s4parts || []).forEach(function (p) { p.getAnimations().forEach(function (a) { a.cancel(); }); });
     hand(surface, false);
-    surface.style.visibility = ''; surface.style.overflow = '';
+    surface.style.visibility = surface.style.overflow = '';
     if (source) source.style.visibility = '';
   }
 
@@ -1015,8 +1024,7 @@
      The caller has already set the element's own transform to `to`; this plays the way there from `from`. */
   function shift(el, from, to) {
     begin(el);
-    var a = track(el, M.animate(el, [{ transform: from }, { transform: to }], 'settle'));
-    return settle(el, [a], false);
+    return settle(el, [track(el, M.animate(el, [{ transform: from }, { transform: to }], 'settle'))]);
   }
 
   /* ---------- nothing just changes (decision 0093) ----------
@@ -7082,8 +7090,11 @@ S4.register('text-field', function (scope) {
     }
     function open() {
       if (isOpen()) { place(); return; }
+      /* opened again while it was still going away (a quick tap or key right after a close): it turns round from where it
+         is; showPopover on a popover that is still open throws, which left it on screen with nothing to put it away */
+      var back = closing && pop.matches(':popover-open');
       closing = false;
-      try { pop.showPopover(); } catch (e) { return; }
+      if (!back) { try { pop.showPopover(); } catch (e) { return; } }
       place();
       /* on a phone with the keyboard up, neither side may have room: bring the field to the top of what is visible */
       var vv = window.visualViewport;
@@ -8232,7 +8243,7 @@ S4.register('text-field', function (scope) {
       });
       input.addEventListener('click', function () { if (!lb.isOpen() && !input.readOnly) open(true); });
       input.addEventListener('blur', function () {
-        setTimeout(function () { if (document.activeElement !== input) lb.close(); }, 0);
+        setTimeout(function () { var a = document.activeElement; if (a !== input && !f.contains(a) && !lb.pop.contains(a)) lb.close(); }, 0);   /* focus on Show Times keeps the list it opened */
         var v = parse(input.value);
         if (typeof v === 'number' && !isNaN(v) && !message(v)) set(v, true);
         sync();
