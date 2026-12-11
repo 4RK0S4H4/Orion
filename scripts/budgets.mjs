@@ -4,7 +4,7 @@
 export const SITE_BUDGET = { css: 44, js: 30, font: 70, icons: 12, total: 150 };   /* icons: the site set (decision 0068; was the whole set, 37 KB, and a 180 total) */
 /* core js 38 -> 40 and data 42 -> 44 for the shared selection model and the keyboard of static tables (decision 0078) */
 /* icons: the app icon pack, icons-app.js (issue 109; apps loaded icons.js, every set, 103 KB) */
-export const APP_BUDGET = { core: { css: 44, js: 40 }, packs: { data: 44, commands: 12, desktop: 13, direct: 10, inputs: 35, sitekit: 10 }, leanTemplate: 170, icons: 28, font: 118 };   /* font: inter-app.woff2, the lean core's Inter subset (decision 0090; the full Inter was 161 KB) */
+export const APP_BUDGET = { core: { css: 44, js: 40 }, packs: { data: 44, commands: 12, desktop: 13, direct: 10, inputs: 35, sitekit: 10 }, leanTemplate: 170, icons: 28, font: 118 };   /* font: inter-app.woff2, the lean core's Inter subset (decision 0094; the full Inter was 161 KB) */
 /* GitHub #6, #12: the tokens-and-base stylesheet for apps that draw their own elements (sized to it plus 10%), and the
    standalone input modality script (a few hundred bytes) */
 export const TOKENS_BUDGET = { css: 17, input: 0.5 };   /* css: 15.6 KB at 1.3.0, plus 10% */
