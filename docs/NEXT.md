@@ -2,8 +2,19 @@
 
 **The plan, the owner's finish line (what a 10 means, the stages left, the hard cap after review 7, maintenance after the release), the current stage (round 0068) and how sessions work are in [`PLAN.md`](PLAN.md). Read it next.**
 
-Read [`framework.md`](framework.md) for how the system fits together and [`decisions/README.md`](decisions/README.md)
-for what applies today. The full log up to 2026-11-13 is in [`history/NEXT-2026-10-to-11-13.md`](history/NEXT-2026-10-to-11-13.md).
+Read [`spec.md`](spec.md) for every rule that holds today, by topic (round 0074), [`framework.md`](framework.md) for how the
+system fits together and [`decisions/README.md`](decisions/README.md) for where each rule came from. The full log up to 2026-11-13 is in [`history/NEXT-2026-10-to-11-13.md`](history/NEXT-2026-10-to-11-13.md).
+
+## Also (2026-12-11, round 0074, branch `round74/spec`, docs only): one current spec
+
+[`spec.md`](spec.md) states Orion as it is today, by topic (principles, color, type, shape, dials, glass, motion, places,
+components, behaviours, desktop, focus, reach, sites, bundles, versions, checks), each rule with its decision number and
+replaced rules left out; numbers were read from the tokens and code. Decision 0093 and round 0072 (unmerged branches) are
+marked in progress (Appendix A). Appendix B lists 17 places where CLAUDE.md, the decisions index, the skill, the
+foundations docs and the code disagree (none fixed). A short "Rules that are easy to break" for CLAUDE.md is proposed in
+[`history/round-0074/claude-md-proposal.md`](history/round-0074/claude-md-proposal.md). The hub links the spec.
+**Next:** the main session merges it, decides on the proposal and fixes or files Appendix B; whoever adds a decision
+updates `spec.md` in the same commit.
 
 ## Now (2026-12-10, round 0071, branch `round71/nothing-just-changes`): nothing just changes (decision 0093), 1.3.0 unreleased
 

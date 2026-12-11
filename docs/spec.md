@@ -1,0 +1,772 @@
+# Orion: the current spec
+
+The one current statement of Orion, by topic. Each rule says only what holds today, with the decision record(s) it comes
+from in brackets, e.g. [0088]. A rule that a later decision replaced is not stated at all; the history lives in
+[`decisions/`](decisions/README.md). Where this page and a decision disagree, the decision is the source and this page is
+stale: fix this page. Where this page and the code disagree, see [Discrepancies](#appendix-b-discrepancies).
+
+- **Version:** 1.3.0, unreleased (`package.json`; 1.2.0 is the last release, 2026-12-06). Written 2026-12-11 against
+  `s4-orion` at `ce39edd` (round 0070 merged).
+- **In progress:** decision 0093 and round 0072 are built on branches not yet merged. Their rules are marked
+  **(in progress)** where they appear and gathered in [Appendix A](#appendix-a-in-progress).
+- **Numbers** below were read from `tokens/src/*.tokens.json` (via `tokens/tokens.css`), `components/*/*.css`,
+  `components/core/core.js` and `scripts/budgets.mjs`, not copied from older prose.
+- Words: Title Case for labels (buttons, tabs, headings, column headers, menu items), sentence case for sentences (helper
+  text, toasts, questions, empty states).
+
+## Contents
+
+1. [Principles](#1-principles)
+2. [Color](#2-color)
+3. [Type](#3-type)
+4. [Shape and corners](#4-shape-and-corners)
+5. [Space, density and the dials](#5-space-density-and-the-dials)
+6. [Glass](#6-glass)
+7. [Motion](#7-motion)
+8. [Placement and places](#8-placement-and-places)
+9. [Components by family](#9-components-by-family)
+10. [Behaviours](#10-behaviours)
+11. [Desktop apps](#11-desktop-apps)
+12. [Focus and keyboard](#12-focus-and-keyboard)
+13. [Reach](#13-reach)
+14. [Sites](#14-sites)
+15. [Bundles, packs and budgets](#15-bundles-packs-and-budgets)
+16. [Versions and upgrades](#16-versions-and-upgrades)
+17. [Checks: what is proven](#17-checks-what-is-proven)
+18. [Writing Orion's own code](#18-writing-orions-own-code)
+- [Appendix A: in progress](#appendix-a-in-progress)
+- [Appendix B: discrepancies](#appendix-b-discrepancies)
+
+---
+
+## 1. Principles
+
+- **A language, not a kit.** Adapting an app keeps its screens and its own elements and redraws each in Orion's style;
+  never drop one or swap it for the nearest stock component (a chart is not a calendar). An element Orion lacks is made
+  from Orion's rules (tokens, filled, round, a named motion pattern or none, text beside the picture, both color modes),
+  first in the app's stylesheet, then in `components/` once it is general. [0053]
+- **Material 3 Expressive plus one personal layer**: M3 color roles from one seed, M3 type and shape scales, springs;
+  and clear, contrast-guaranteed glass on what floats. Content is always solid. [0004, 0020, 0021]
+- **Filled, never outlined.** Buttons, fields, chips and cards are filled; the focus ring is the only line. [0023, 0024]
+- **No shadows.** Depth on glass comes from the transparency; solid things sit flat. [0013, 0017]
+- **Round where you click, medium-round where you type, never sharp.** [0023, 0024, 0025, 0055, 0092]
+- **Any accent on a neutral base.** A seed colors only the accents; surfaces stay neutral unless the app picks the tinted
+  mode. Monochrome is one accent (the shipped one), never "the" look: nothing may work only in black and white. [0043,
+  0045, 0052]
+- **One accent job per screen.** At rest a window shows one filled action and one accent selection. [0068, 0070, 0082, 0085]
+- **Motion says what happened.** Every transition is one of eight named patterns; glass comes out of its cause. [0046, 0091]
+- **In place first.** New content goes where it was asked for; a dialog only when the app cannot go on without an answer;
+  do, then offer Undo. [0047]
+- **Behaviours are part of the language**: states, forms, direct manipulation, selection, tables at scale, filters,
+  commands. [0051, 0061, 0062, 0078]
+- **A rule is a rule once a check fails a known-bad page for it** (`tests/fixtures`, `npm run test:checker`). [0067]
+- **Fixed in every app** (no dial changes them): filled, no shadows, glass only on what floats, concentric corners, the
+  motion patterns, the behaviours. [0055]
+
+## 2. Color
+
+### Accent and seed
+- One seed (`S4.theme({ seed })`, `data-accent`) colors only the accents: primary, the selection, focus. Surfaces stay
+  neutral (the default) or are tinted on request. [0043, 0052]
+- A seed is `#rrggbb` or an accent name: `mono` (`#000000`, the default), `blue`, `indigo`, `violet`, `pink`, `red`,
+  `orange`, `amber`, `green`, `teal` (`S4.theme.accents`). Anything else warns and writes nothing. [0081]
+- A seed with no variant is `auto`: fidelity for a muted or deep seed, vibrant for a vivid one. Name `vibrant` only to
+  ask for a brighter version. Variants (`data-accent-variant`): `auto`, `tonal`, `vibrant`, `fidelity`, `expressive`,
+  `content`, `neutral`, `monochrome`, `rainbow`, `fruit-salad`. [0060]
+- The selection a seed writes is never more colorful than its tonal palette. [0063]
+- `npm run check:accent` proves 216 accent schemes on the neutral base: text on accent fills at 4.5:1 or more, accent on
+  neutral surfaces at 3:1 or more. [0045]
+
+### Two color modes
+- **Neutral** (default) and **tinted** (`S4.theme({ seed, surfaces: 'tinted' })`, `data-surfaces="tinted"`, the M3E
+  everything-is-colored look) are both first class. Never design for only one; keep an already tinted app tinted. [0052]
+
+### Base grays
+- Base grays are "Crisper": a white page, a deep black; set by hand in `scripts/generate-color.mjs`. [0045]
+- The `gray` dial (`pure`, `warm`, `cool`) is a light-mode temperature only: dark mode keeps pure grays under any gray
+  (`npm run check:gray` fails a dark role with a hue). The skill and templates never pick `warm` or `cool`; only the
+  person does. `components/base/gray.css` is generated (`scripts/build-gray.mjs`). [0055, 0056]
+- `page`: `plain` or `soft` (a toned page). [0055]
+
+### Status, categories, charts, code
+- Status colors are fixed tokens, not seed roles: `--s4-color-success`, `-warning`, `-info` (each with a `-container`)
+  and `--s4-color-badge`. [0043]
+- A status is a tint, never a loud fill: no more than 2:1 from its surface; accent tones are washes; only the state that
+  needs action now is warm. [0065]
+- Kinds of things take `--s4-category-1…6`, always named in words too; drawings of real objects take the fixed roles;
+  seams `--s4-space-hairline` (2px). [0060]
+- Charts: one series is the accent; several take `--s4-chart-1…6`; a table view always. [0051]
+- Code is `.s4-code` with the fixed `--s4-syntax-*` colors, never colored by hand (proven on 282 tinted schemes). [0061]
+- An empty checkbox or radio uses `--s4-color-control` (3:1). Placeholders are `on-surface-variant` at 85%. [0044]
+
+### Selection and accent jobs
+- **One accent job per screen** [0070, refining 0066 and 0068]: at rest the window shows **one filled action** (the next
+  act on the work in front of you) and **one accent selection**, the navigation's.
+  - The rail's main action steps down to `elevated` (and neutral) by itself while the open view shows a filled button.
+    [0070, 0085]
+  - The open row beside its detail and the picked day beside its pane are neutral; `data-split-open` rows do it by
+    themselves. Under 840 a list beside a closed detail shows no resting selection. [0070, 0085]
+  - In any region (rail, pane, card, header) at most one accent selection fill and one filled main action; other
+    selections neutral; other buttons `elevated` or `text`; a tree's selection in a rail with a current item is neutral.
+    [0068]
+  - Other actions in a row or bar with the main action take `data-color="neutral"` (text `on-surface-variant`; elevated
+    and tonal `on-surface`). Inside an accent band a neutral button keeps the page's neutral pair. An app's own scores
+    are `on-surface-variant`. [0085]
+  - No pressed chip at rest: no "All" chip; use `data-select="single" data-clearable`. [0070]
+  - A connected button group's selected option is a neutral selection: `on-surface` at `--s4-selection-neutral-opacity`
+    (0.12) over the track, `on-surface` label; on glass `on-surface` at the selected-fill opacity. [0082]
+  - A selected filter chip is `secondary-container` / `on-secondary-container`, never the primary fill. [0092]
+  - Readings are not selections and are not counted: today, the current step or time, chart marks. [0082]
+- The page checker warns on a second filled action, or more than one accent selection fill, on the first screen, and on
+  an accent tonal, elevated or text button in the filled main action's row or bar. [0070, 0082, 0085]
+
+## 3. Type
+
+- **Inter** is the default and the only bundled face (`inter-variable.woff2` for apps, `inter-site.woff2`, a Latin
+  subset, for sites); load it from the bundle so `tnum`, `case`, `zero` and `frac` work. [0007, 0063, 0066]
+- The 15 M3 roles with M3 sizes and line heights; **letter spacing tuned for Inter**, not Roboto. [0055]
+- Display, headline and title-large are weight 600; titles and labels 500; body 400; emphasized (700) for the one moment
+  that needs more. [0055]
+- Body text is 16px (`body-large`); `body-medium` (14px) for dense secondary content. Tabular figures on anything compared
+  or scanned; figures are `.s4-num` (right-aligned in tables). [0065]
+- Faces: `S4.theme({ display, text })` with `inter`, `serif`, `rounded`, `mono`, `system`, `geometric`, `humanist` or a
+  font-family value (written as `custom`). The display face covers display, headline and title-large; the text face
+  the rest. Any face but Inter and system drops Inter's letter spacing. [0055, 0060]
+- `displayWeight` (`semibold` default, `medium`, `regular`) draws the display face lighter, for faces drawn lighter than
+  Inter. [0060]
+- A fixed brand links its brand file (`scripts/brand.mjs`, generated for templates) right after the Orion stylesheet, so
+  it never paints monochrome first. [0063]
+- `.s4-kicker`: the label above an editorial title, real small caps where the face has them, never faked; `figure.s4-figure`
+  for editorial figures. No old-style figures dial. [0063]
+- Dials `scale` (`default`, `compact`, `large`: type and spacing together) and `headings` (`default`, `tight`,
+  `editorial`), on any element. [0066]
+- Fluid site type only on sites (`body.s4-site`). [0057]
+
+## 4. Shape and corners
+
+- **Things you click are round; things you type into are medium-rounded (12, `--s4-shape-text-field`), never pills or
+  squared.** [0024]
+- Everything you click reads `--s4-shape-control` (full on `round`), clamped to half its height; never write a pill as
+  `corner-full` on a control. [0055]
+- **No sharp corners anywhere a hover or press layer shows** (list segments 12, `--s4-shape-list-segment`; list groups 20,
+  `--s4-shape-list-group`). A state layer never has a square corner, including a fused multi-select option's seam. [0025,
+  round 0067]
+- **Nested corners are concentric**: inner radius = outer radius minus the gap, or a full pill (the suite fails a
+  mismatch). Press-to-square never inside a rounded container. [0043, 0052]
+- **A checkbox is a rounded square**: `min(box × 0.28, --s4-shape-control / 3)`, so 28% of the box on `round` and a third
+  of the control corner on `soft` and `firm`; never sharp, never a circle. **Only a radio is round.** [0092]
+- The **corners** dial: `round` (default), `soft`, `firm`; never sharp. It reaches containers too, computed from the steps
+  `small` (8) and `extra-small` (4), which never change [0055, 0066]:
+
+  | | control | medium | large | large-increased | extra-large | extra-large-increased | extra-extra-large |
+  |---|---|---|---|---|---|---|---|
+  | `round` | full | 12 | 16 | 20 | 28 | 32 | 48 |
+  | `soft` | 14 | 10 | 14 | 18 | 20 | 28 | 40 |
+  | `firm` | 10 | 8 | 12 | 16 | 20 | 24 | 32 |
+
+  On `firm` the text field and a pressed button are 8. Toolbars and snackbars are the control corner plus their gap.
+- Role corners at `round`: card 12, pane 16, menu, dialog and sheet 28, search 16, snackbar and toolbar full,
+  `--s4-shape-screen` 48. [token file]
+- The nav bar's highlight is never given its own corner: under 600 it is the 32dp pill's rounded rectangle holding its
+  label. [round 0061]
+
+## 5. Space, density and the dials
+
+### Density
+- `comfortable` (default; 48px targets, `--s4-size-touch-target`), `compact` (pointer-first, 32px targets, 14px body;
+  opt-in, never the default), `auto` (compact only where the main pointer is fine), `roomy` (content sites only: wider
+  margins, gaps and reading column, body 18/28; controls unchanged). `S4.theme({ density: 'roomy' })` warns and writes
+  nothing outside `body.s4-site`. Only tokens change. [0043, 0044, 0056]
+- Controls that hold text use `min-block-size`, never a fixed height. [0058]
+- The switch is 52×32 (`--s4-size-switch-width` × `--s4-size-switch`), 40×20 in compact density. [0086]
+- `data-dense` only on maps of real things (seats, keys, calendar cells): each target drawn at least 18px and at least
+  24px from its nearest neighbour's centre, arrow keys between them. Never on ordinary controls. [0063]
+
+### Breakpoints that carry rules
+- **Under 600:** a phone. Dialogs and modal panels are the bottom card; every panel is modal; the nav bar.
+- **From 600:** a question a button asked hangs from it; tool panels are modeless (no scrim). [0054, 0090]
+- **From 840:** the selection bar spans the top app bar with words beside its icons (`.s4-button-label`). [0085]
+- **Wide windows** get more real content, not a capped shell. [0068]
+
+### The dials
+What an app may change is a short list of attributes, set by `S4.theme` (or written in markup), each with a fixed list of
+values (`S4.theme.dials`; every dial is an `S4.theme` key, `S4.theme.keys`). A value off the list, a seed that is not
+`#rrggbb` or an accent name, or an unknown key **warns in the console and writes nothing**; the page checker fails a bad
+dial value in markup (`S4.theme.audit()`). Never invent a value. [0055, 0067, 0076, 0081]
+
+| Key | Attribute | Values (default first) |
+|---|---|---|
+| `mode` | `data-theme` | `light`, `dark`, `system` |
+| `contrast` | `data-contrast` | `standard`, `medium`, `high` |
+| `seed` | `data-accent` | `#rrggbb` or an accent name |
+| `variant` | `data-accent-variant` | `auto`, `tonal`, `vibrant`, `fidelity`, `expressive`, `content`, `neutral`, `monochrome`, `rainbow`, `fruit-salad` |
+| `surfaces` | `data-surfaces` | `neutral`, `tinted` |
+| `gray` | `data-gray` | `pure`, `warm`, `cool` |
+| `page` | `data-page` | `plain`, `soft` |
+| `corners` | `data-corners` | `round`, `soft`, `firm` |
+| `display` / `text` | `data-type-display` / `-text` | `inter`, `serif`, `rounded`, `mono`, `system`, `geometric`, `humanist`, `custom` |
+| `displayWeight` | `data-type-display-weight` | `semibold`, `regular`, `medium` |
+| `energy` | `data-energy` | `standard`, `calm`, `lively` |
+| `scale` | `data-scale` | `default`, `compact`, `large` |
+| `headings` | `data-headings` | `default`, `tight`, `editorial` |
+| `density` | `data-density` | `comfortable`, `compact`, `auto`, `roomy` |
+| `buttons` | `data-buttons` | `filled`, `tonal` |
+| `cards` | `data-cards` | `elevated`, `filled` |
+| `lists` | `data-lists` | `plain`, `segmented` |
+| `rail` | `data-rail` | `auto`, `expanded`, `collapsed` |
+
+- The icon set is not an `S4.theme` dial: switch it with `S4.icon.use(…)` (Solar is the default; Phosphor duotone sets
+  exist). [0007, 0079, 0081]
+- **Every dial works on any element and nests** (`S4.theme(opts, el)`); scoped themes are for regions (a dark sidebar, a
+  band), never one component. Contrast and reduced motion / transparency stay page-wide (`npm run check:scopes`). [0056]
+- `data-energy` is for the app or a region, never per component. [0056]
+- **App defaults** on `<html>` (`buttons`, `cards`, `lists`, `rail`) only pick the unmarked variant; the main action still
+  names `data-variant="filled"`. [0056]
+- `S4.theme`'s `save` takes a storage key, `true` or `false`; anything else warns and saves nothing. A fixed brand is
+  restored with `S4.theme.restore(key, brand, { only: ['mode'] })`, never hand-written. [0056, 0060]
+- Other page-wide switches (not dials): `data-motion="reduced"`, `data-glass="off"`.
+
+## 6. Glass
+
+### Where
+- **Only on what floats over content**: floating chrome and overlays. Floating glass: menus (and selects' lists, the date
+  picker), tooltips and rich tooltips, snackbars, FABs, floating toolbars, floating panels, dialogs, the palette, the site
+  header's phone panel, and an app's own `.s4-glass`. Docked glass: the top app bar once content scrolls under it, the
+  site header once scrolled, the nav bar (tab bar), a docked toolbar, a modal or overlay rail. [0004, 0043, 0064]
+- **Never** on cards, panes, lists, fields, tables, body text, or anything in the page flow; a toolbar in the page flow is
+  a solid joined button group. [0004, 0052]
+- **Two layers at most**; a third nested glass surface turns solid (`--s4-glass-max-stack: 2`). [0004]
+- Text on glass is `on-surface` (glass redefines `on-surface-variant` as `on-surface`). Text over a photo is not glass:
+  it gets a scrim or a solid chip. [0004]
+- Glass is a surface, not a state: primary actions on glass stay solid. [0004]
+
+### The numbers
+| | Value | Token |
+|---|---|---|
+| Tint (floating and docked) | 75% of `surface-container` | `--s4-glass-tint-opacity-float` |
+| Blur / saturate | 8px / 150% | `--s4-glass-blur-float`, `--s4-glass-saturation-float` |
+| Shadow | none | |
+| Modal (dialog or modal panel over a scrim) | 90%, 96% on a phone | `--s4-glass-tint-opacity-modal`, `-modal-phone` |
+| Dense (opt-in, `data-glass="dense"`) | 90%, 96% under 600 | `--s4-glass-tint-opacity-dense`, `-dense-phone` |
+| Medium contrast | 86% | `--s4-glass-tint-opacity-medium-contrast` |
+| Default FAB | 75% of its own color | `--s4-glass-tint-opacity-fab` |
+| Colored FABs, vibrant toolbar | 90% (tertiary-container 99% light) | `--s4-glass-tint-opacity-fab-<color>`, `-toolbar-vibrant` |
+| Scrim | 16% light, 32% dark and high contrast | `--s4-scrim-opacity` |
+
+[0021, 0025, 0032, 0060, 0063, 0064, 0066; dense: GitHub #10]
+
+- The 75% tint keeps text at 4.5:1 or more over any backdrop and any seed: `npm run check:glass` proves 97 schemes per
+  mode. Never lower it. [0004, 0021]
+- An anchored question (no scrim) and a tool panel (`data-modeless`) keep the float tint. [0054, 0090]
+- Dense glass is opt-in only, for a menu or popup whose items are sentences over busy text; nothing turns dense by itself.
+- **Glass FAB labels are proven for every seed**: `core.js` picks the label and raises the tint only as far as needed
+  (`check-glass`: 192 seeded schemes). Never switch a FAB's color for contrast. Every FAB color and the vibrant toolbar
+  follow one label rule (per-color tint tokens, no exemptions). [0060, 0063]
+- **Items on glass are tints, never solid patches**: inside glass the neutral containers become `on-surface` at
+  `--s4-glass-fill-opacity` (0.07 light, 0.06 dark) and the selection the accent at `--s4-glass-fill-selected-opacity`
+  (0.14 light, 0.07 dark), with `on-surface` text; `check-glass` proves them. Error keeps the field's normal fill. [0043]
+- `.s4-glass` makes an app's own floating panel glass (and remaps the roles inside); `.s4-glass[data-glass-scope="self"]`
+  is glass for the surface alone (nothing inside remapped). `data-glass="off"` keeps one element solid. [0043; GitHub #15]
+
+### The edge: one line
+- Every glass surface draws **one device-pixel line** and nothing else: no rim, glow, shade, lit top or bottom, lightness
+  flip, or shadow. [0088]
+- Width `--s4-size-hairline` (public; `--_hair` is its old name): 1px, .5px at 2x, `1px / 3` at 3x.
+- Color `--s4-glass-edge-line`: the glass's **own text color** at 20%, scaled by that color's oklch lightness
+  (`min(1, 1.03 − .18 l)`) to about 17% on dark glass. On surface glass that is `on-surface` (light glass gets a dark
+  line, dark glass a light one); on a FAB it is the FAB's own on-color. Never the accent, never a fixed white or ink. A
+  browser without relative colors from `currentColor` draws 20% everywhere. [0088 as amended 2026-12-04 and 2026-12-05]
+- **Floating** glass draws it all the way round as an inset ring that follows the corners
+  (`box-shadow: inset 0 0 0 var(--s4-size-hairline) var(--s4-glass-edge-line)`). **Docked** bars draw the same line only on
+  the edge facing the content (top bar and site header at their bottom, nav bar and docked toolbar at their top, an
+  overlay rail at its end, mirrored in right-to-left). The tab bar stays docked and is the reference. [0064, 0088]
+- It reads 1.27 to 1.64:1 from its own glass; `edgeAudit` fails a line under 1.2:1, a rim, a glow, a line on only some
+  sides, a line wider than one CSS pixel, and a docked bar with more than its one line. [0088]
+
+### Solid fallbacks
+| Situation | Glass becomes |
+|---|---|
+| High contrast (`data-contrast="high"` or the system's `prefers-contrast: more` with no `data-contrast`) | Solid, no blur, **no line** |
+| `prefers-reduced-transparency: reduce`, or `data-glass="off"` | Solid, no line |
+| No `backdrop-filter` support | Solid |
+| Forced colors | Solid with a real 1px system-color border |
+| Reduced motion | Unchanged (glass does not move; its entrance follows the motion rules) |
+
+`edgeAudit` fails a line on solid glass; the reach suite's `contrast` pass proves it. [0088, issue 142]
+
+## 7. Motion
+
+### The rules every pattern keeps
+- **Eight named patterns, nothing else**: State, Ink, Morph, Bend, Reveal, Emerge, Switch, Loop. CSS uses only pattern
+  tokens (`--s4-motion-<pattern>`); script only `S4.transition.<pattern>()`; components never call `element.animate()` or
+  pick a spring. `npm run check:motion` rejects anything else. Never add a pattern without the owner. [0046, 0091]
+- **Only transform and opacity animate** a surface: never its size (width, height, inset, padding), clip-path, blur or
+  backdrop-filter; nothing is cloned. [0022, 0091]
+- One transition per element at a time; a new one starts from where the old one was. Nothing longer than 300ms outside
+  Loop. [0022, 0046]
+- **Nothing re-wraps mid-motion**: whatever changes size keeps its contents laid out at their end size and is clipped or
+  faded by its moving edge (the FAB's label is a one-column grid at its full measured width, `--_label-w`). The page
+  checker freezes every motion at 25, 50 and 75%. [0072, issue 190]
+- Never re-insert an element while it is touched; never animate it under the finger. [0052] (A discrete slider's glide is
+  an exception **in progress**, 0093.)
+- **Reduced motion**: every spatial spring takes 0ms and the travel tokens go to 0; only fades remain. Loop is still.
+  [0046, 0091]
+- Nothing slides in from a screen edge as a sheet; nothing docks. Docked bars never emerge. [0043, 0091]
+
+### The patterns
+| Pattern | When | Timing (standard energy) | Use |
+|---|---|---|---|
+| **State** | a control answers in place: hover, press, focus, selected, disabled; a plain fade (a scrim) | color, opacity; 90ms, no overshoot | `--s4-motion-state`; `S4.transition.fade(el, open)` |
+| **Ink** | a state fill moves or grows: nav and tab pill, the Ink Track, switch handle, check and radio fill, slider label, the row lean | ink spring 250ms, small overshoot; calm 200ms to land exactly | `--s4-motion-ink`, `--s4-motion-ink-calm` |
+| **Morph** | a control changes its own shape or size: press to square, a segment widening, the FAB's label, the rail's edge | 220ms; calm (settle) 220ms | `--s4-motion-morph`, `--s4-motion-morph-calm`; `S4.transition.move(el, dx, dy)` for rows after a sort |
+| **Bend** | an icon turns into its next state: chevrons, sort arrows | on the ink spring | `--s4-motion-bend`; `--s4-bend: 1` on the icon or its row |
+| **Reveal** | content opens in the page and pushes what is below: accordion, expand, a composer, a row's details | box on a calm 300ms spring; content fades in behind, rising 4px | `S4.transition.reveal(el, { open })`; `--s4-motion-reveal-content` without script |
+| **Emerge** | glass appears out of its cause: menus, selects, date picker, tooltips, snackbars, questions, floating panels, the palette | ink spring 250ms in; calm 200ms out | `S4.transition.emerge(el, { open, from })`; `--s4-motion-emerge`, `-emerge-calm`, `-emerge-content`, `-emerge-delay` (80ms) |
+| **Switch** | sibling views: tabs, destinations, steps, a pane on a phone, the next month | slide 30px on the ink spring, fade in | `--s4-motion-switch`, `--s4-motion-switch-fade`; `S4.transition.sharedAxis(from, to, dir)`, `enter(view, dir)` |
+| **Loop** | waiting: skeleton wave, progress | one slow cycle (`--s4-loop-cycle` 1600ms for an app's own loop) | `--s4-motion-loop` |
+
+[0046, 0091; timings from `components/motion/motion.css` and `tokens/src/motion.tokens.json`]
+
+### Emerge in detail [0091]
+- Everything that appears comes out of its cause: its button (menus, selects, the date picker, tooltips, anchored
+  questions, a panel from a button or the FAB), or the screen edge it lives at (snackbars, the phone's bottom card, a
+  question nothing on screen asked).
+- Only the glass layer (tint, blur, line) grows, by transform, from the edge touching its cause: the far edge leads on the
+  ink spring with ink's small overshoot, the near edge holds. Growth scales with size (14% of it, 4 to 44px, times
+  energy), so every surface lands in the same time.
+- **Text never stretches**: the content fades in behind once the glass is most of the way there (after
+  `--s4-motion-emerge-delay`), rising 4px (`--s4-travel-emerge-content`), a menu's items one after another.
+- Leaving is the reverse on the calm spring, the content first, with no overshoot.
+- While it runs, the surface hands its glass to a `::after` layer (`[data-s4-emerge]`); at rest it draws its own glass
+  again, so every glass rule holds at rest.
+- A modal's page dims with `S4.transition.scrim(dialog, open)`.
+- An app without `orion.js` uses the travel tokens (`--s4-travel-emerge` 0.86, `--s4-travel-emerge-cross` 0.93,
+  `--s4-travel-emerge-content` 4px, `--s4-travel-switch` 30px at standard energy) and the recipe in
+  `docs/foundations/motion.md`. `--s4-motion-hover-delay` (350ms) is how long a pointer rests before a tooltip. [GitHub #3,
+  #14, #16]
+- `S4.transition.follow`, `pop`, `rise` and `tip` are aliases for Emerge until 1.4.0; Orion's own code may not use them.
+
+### Bend is a hinge [round 0070, issue 191]
+- A chevron (`chevron-down`, `chevron-up`) is drawn as two arms (`.s4-arms`, every icon set) hinged at their joint: each
+  swings in the plane, they pass through a straight line halfway and land on the opposite chevron, strokes constant. Any
+  other two-stroke icon turns in the plane. Never `rotateX`, `rotateY`, a perspective or an upside-down scale
+  (`check:motion` fails them; `tests/fixtures/bad-bend-flat.html`).
+
+### Switch clips [round 0070, issue 192]
+- While Switch runs, the box the views switch in clips them sideways (`data-s4-switching`), so nothing slides out past its
+  card or pane.
+
+### Energy [0056]
+- `data-energy="calm|standard|lively"` changes amounts, never patterns: calm takes critically damped, slightly quicker
+  springs and 60% of the travel; lively a little more overshoot (7% at most) and 125% of the travel. State, Reveal, Loop
+  and the `-calm` patterns never change. Reduced motion still wins.
+
+### Nothing just changes (in progress, 0093)
+- Every visible change on a person's action names a pattern: words a control swaps cross-fade (State,
+  `S4.transition.swap(el, text)`); icons bend (chevrons) or cross-fade (`S4.icon.set` does it); numbers roll per digit
+  (Switch at digit size, `S4.transition.roll(el, value)`). See [Appendix A](#appendix-a-in-progress).
+
+## 8. Placement and places
+
+### The placement ladder [0047]
+1. In place: `.s4-expand`, an inline `.s4-confirm`, add in place.
+2. A menu.
+3. A pane.
+4. A floating panel.
+5. A dialog, only when the app cannot go on without an answer.
+
+Do, then offer Undo, instead of "Are you sure?".
+
+### Three kinds of place [0050]
+- A **view** (`.s4-view`) is a destination.
+- A **page** (`.s4-subpage`, `data-page-open`, `S4.pages`) is going into one thing: Back in the bar, a title, a URL
+  `#view/page/id`, the Back gesture. A page for an id that is not there calls `preventDefault()` in `s4-open`, so the URL
+  never names what is not shown. [0050, 0076]
+- **Acting without leaving** is the placement ladder. Never a dialog for reading.
+
+### Layers: dialogs, questions, panels
+- **A dialog only asks a question the app cannot go on without** (delete for good, leave unsaved work, a permission), with
+  two or three named answers: Cancel tonal, a destructive answer tonal `error`. Never one answer, never a form. [0064]
+- **A question a button asked hangs from that button** from 600 wide: a small floating glass card aligned like a menu
+  (`S4.position`, gap 8), flipping to stay on screen, no arrow, no scrim, float tint; focus held inside; Escape, Back or a
+  click outside is Cancel, with focus back on the button. The anchor is `opts.anchor`, `opts.from` or the trusted click
+  that opened it (a menu item's question hangs from the menu's button). [0090]
+- **Under 600, and on every width for a question nothing on screen asked**, it is the **bottom card**: inset 16, bottom
+  corners `--s4-shape-screen` minus the inset, answers filling the width, over the scrim, dismissed by a tap outside, a
+  swipe down, Escape or Back. Automatic; never position a question by hand. **Never centred in the window.** [0064, 0090]
+- Modal panels on a phone have a grabber and a scrim that follows the drag; dialogs do not. [0066]
+- **Sheets are floating glass panels** that emerge; nothing slides from a screen edge, nothing docks. [0043, 0091]
+- **Tool panels** (filters, an inspector) take `data-modeless`: from 600 wide no scrim, the page stays live, controls act
+  at once, no Apply. Task panels (a form you save or cancel) and all dialogs are modal; on a phone every panel is modal.
+  [0054]
+- **Danger zones** are neutral panes with a `tonal` + `error` button; the dialog carries the weight. [0066]
+
+### Back
+- Back restores the view's scroll and focuses what opened the page. Back and Forward change the screen. [0065, 0076]
+- **Back or Forward with a layer open** (dialog, palette, modal or tool panel) closes the topmost one as Cancel and nothing
+  else; the address and the view stay. A layer never adds a history entry. Built once in `dialog.js` for every layer
+  opened through `S4.dialog`, `S4.sheet`, `S4.palette`. [0089]
+
+## 9. Components by family
+
+78 components in eight families (the hub's count, from `GROUPS` in `scripts/build.mjs`), plus `core`, `base`, `glass`,
+`motion` and `icons`. Each folder has `.css`, `.js` where needed, a reference page and a README (rules in
+`components/CONVENTIONS.md`). Key rules per family:
+
+### Actions (button, icon-button, button-group, fab)
+- Buttons are filled, tonal, elevated or text; one filled main action per screen (see §2). [0023, 0070]
+- **Button group or tabs or chips** [0059]: swaps what is on the screen = tabs; changes a value or how the same thing is
+  shown = a button group; narrows a collection with possibly many options = chips. The page checker fails a group that
+  swaps panels and tabs without panels.
+- **Connected button groups are the Ink Track**: a filled track, the neutral selection slides on Ink with a calm-Ink
+  trailing copy; multi-select fills in place and fuses neighbours; on glass the glass is the track. [0059, 0082]
+- One tonal tool per toolbar. [0065]
+- FABs are glass in their own color (§6). The rail's FAB label sizes freely. [0025, round 0070]
+- No hover halos: controls answer in place. [0043]
+
+### Navigation and shell (app, layout, page, top-app-bar, nav-bar, nav-rail, tabs, toolbar, search, desktop, menubar, doc-tabs, statusbar, commands, breadcrumbs, pagination, stepper)
+- The rail is rows with a hamburger and a solid main action; its items scroll between a fixed header and footer. [0043, 0086]
+- Tabs are the navigation family: no tray, labels on the surface, the indicator in `secondary-container`, a heavier
+  selected label, every tab has a panel. A nav tab's hover, focus and press layer is exactly the selected highlight's box.
+  [0059, 0073]
+- A site header never opens with a nav item selected. [0066]
+- An app grid names its column (`minmax(0, 1fr)`); children of `.s4-stack` and `.s4-split-pane` may shrink. [0073]
+- `data-resizable` splits. [0051]
+
+### Containment and data (card, pane, list, table, stat, meter, board, description-list, divider, avatar, accordion, expand, empty-state, states, direct, filter, tree, chart, ring, milestones, timeline, month)
+- Lists are inset on every side; table rows are flat bands. [0043]
+- List rows hover with **Edges Lean** (own box per row, scale from `--_lean`), never a travelling highlight. [0044]
+- List dividers sit in the gap between rows, inset, and fade beside a hovered or selected row. [0045]
+- `.s4-meter` is a labelled track; `.s4-board` is lanes of cards (Alt+arrows, add in place, never drag-only). [0063]
+- In tables an empty resting checkbox is a quiet dot. [0063]
+- Charts: one series accent, several `--s4-chart-1…6`, a table view always, columns at most 16 wide. [0051, 0070]
+- Made from Orion's rules for apps: `.s4-ring`, `.s4-milestones`, `.s4-month` (marks: today, dot, band, flag),
+  `.s4-timeline`. [0053]
+- Tables at scale, filters, tree, selection: §10.
+
+### Content (prose, message, code)
+- `.s4-code` with fixed `--s4-syntax-*` colors. [0061]
+
+### Websites (site): §14.
+
+### Inputs (form, text-field, combobox, tag-input, number-field, code-field, upload, time-field, rating, date-picker, chip, switch, checkbox, radio, slider, swatches, color-field, password, inline-edit)
+- Fields are filled, corner 12 (8 on `firm`); errors keep the field's normal fill and say so in words. [0024, 0043]
+- **Selects open the glass menu**; the list hangs from its field's start edge, at least its width, below with the standard
+  gap or above when there is no room. [0024, issue 193]
+- A chip never changes size. Small things are pills, except the checkbox (§4). [0023, 0043, 0092]
+- A number a person types is refused with `aria-invalid` and a message, never coerced. [0076]
+- No script ever puts the cursor in a field (§12). [0049]
+
+### Feedback (badge, status, progress, banner, skeleton, reward, snackbar, tooltip)
+- Statuses are tints (§2). Snackbars and tooltips are glass and emerge. `S4.snackbar` gives focus back to what had it.
+  [0042, 0065, 0076, 0091]
+- Small rewards. [0051]
+
+### Overlays (menu, dialog, sheet, palette)
+- Menus emerge from their button, items following in turn. [0091]
+- Dialogs and sheets: §8. The palette: §10.
+
+## 10. Behaviours
+
+### States and forms [0051]
+- `.s4-states`: loading, empty, error, offline for every list and pane.
+- `.s4-form`: errors on blur, autosave, Undo.
+
+### Direct manipulation [0051, 0052, 0076]
+- `components/direct/`: reorder with a finger, swipe, select several. **Never the only way to do a thing**; every
+  direct-manipulation action has a keyboard path (swipe actions take Tab; Shift+Space starts selecting).
+- Undo restores an item at its original index (`table.remove` then `table.restore`); several pending Undos each stay
+  undoable. [0076]
+
+### Selecting several [0078]
+- One selection model (`components/core/select.js`, `S4.util.multiselect`) drives every collection that selects several:
+  `S4.table` and static `.s4-table`s with a select column, multi-select `.s4-tree`s and `.s4-list` listboxes,
+  `data-selectable`. Never hand-roll selection; the page checker fails a multi-select collection without
+  `data-s4-multiselect`.
+- Click selects one; Shift+click the range from the anchor (replacing the last range); Ctrl/⌘+click one more;
+  Ctrl+Shift+click another range; a row's checkbox one more. Shift with Up, Down, Home, End, Page extends; Ctrl with them
+  moves only. Space, Shift+Space, Ctrl/⌘+A (every row the filter shows); Escape clears when nothing else took it. Touch is
+  unchanged; single select ignores range keys. Rows, never cell ranges.
+- Selection is data (ids): it survives virtual rows, sorting and filtering; hidden selected rows are counted ("N Not
+  Shown"). A mouse click on a data-table row selects it (open by its link, Enter or double-click). Every change is said
+  through `S4.util.say`.
+
+### Data at scale [0061, 0065, 0067, 0083]
+- More than about 50 rows, or rows from data: `S4.table(el, opts).setRows(rows)` (virtual rows, a real `<table>`, the
+  identifying column `data-pin`ned; `data-resizable`, `data-key`, `data-column-menu` for daily tools; `data-edit` only for
+  short values, with Undo).
+- Data tables are the grid pattern: one Tab stop for the header and one for the body. They say their header keys (Up from
+  the first row, then arrows) in an `aria-description` and a `p.s4-table-hint`; keep both. On a touch screen the hint shows
+  after the first navigation key.
+- Phones stack rows; `data-layout="scroll"` only for numbers compared across a row.
+- Low-priority columns fold away when the window is too narrow (`th[data-priority="1…5"]`, highest folds first; the
+  scanned column has none); folded columns are unticked "Folded to Fit" in the Columns menu and shown in a row's details.
+- A table that hides columns to one side fades that side into its surface inside the pinned columns (`.s4-table-cue`,
+  never a shadow). A focused row's ring is drawn by its cells, visible on all four sides over pinned cells.
+
+### Filters [0061, 0070]
+- Narrowing a collection is `.s4-filter`: views and filters as chips, a tool panel with counts, state in the address
+  query, never an Apply button. No pressed chip at rest.
+
+### Commands and the palette [0051, 0062, 0067, 0087]
+- A desktop app writes every action once in `S4.commands`: menus, the menu bar, shortcuts, `data-cmd` buttons, the palette
+  and a shell's native menu all read it.
+- `S4.palette` opens with mod+K. The cursor goes into its search field only for the person's own act: the shortcut, or
+  their own trusted click on a search button (§12).
+
+### The clipboard and layout [0073, 0076]
+- The clipboard is `S4.util.copy(text, { done, fail })` only: it never rejects and says when it could not. Any other
+  `clipboard.writeText` fails `check:clipboard` and the page checker; only the call marked `/* s4-clipboard-helper */` or
+  `/*! s4-clipboard-helper */` is exempt.
+- A script that measures layout once re-measures through `S4.util.onLayoutChange(fn)` (dir, lang, type and density dials).
+
+## 11. Desktop apps
+
+- Desktop apps use `data-window` and `.s4-titlebar` (`components/desktop/`); shells start from `examples/`. [0043, 0062]
+- Add `.s4-menubar`, `.s4-doc-tabs` (only for things opened and closed; labels may truncate), `.s4-tree`, `.s4-inspector`
+  (solid, in the layout) and `.s4-statusbar` only for the jobs the app has; the rail is the source list. [0062]
+- Settings is a view with search and instant changes plus Undo, never a dialog. [0062]
+- F6 / Shift+F6 (and Ctrl+F6) move between regions (menu bar, rail, main, inspector, status bar), each to what last had
+  focus in it (`desktop.js`, `S4.desktop.regions()`). [0084]
+
+### Window controls [0072, 0074, 0077, 0079, 0086]
+- Only in a frameless Windows or Linux shell, never beside the system's own buttons.
+- Full cells like Windows': 46 wide (`--s4-size-window-control`), the bar's height, no gap to the window's top and end
+  edges, so the corner pixel hits Close; mirrored to the start in right-to-left.
+- Marks: Orion's Line Duotone icons `window-minimize`, `window-maximize`, `window-restore`, `window-close`, written in by
+  `desktop.js`, spanning 10px (`--s4-size-window-control-icon`) with a 1px stroke (`--s4-size-window-control-stroke`);
+  second tone `--s4-window-control-tone` (0.65). Restore while maximized. A script names an icon whole, never
+  `'window-' + action`. [0081]
+- Hover and press: a firm 8 layer inset 4 on every side, so Close's is as far from the top edge as from the end edge;
+  Close's outer corner is the window's corner (`--s4-window-corner`) minus 4. A state layer fades with opacity, never by
+  animating its color.
+- Close hovers in Windows' red `--s4-color-window-close` (#c42b1c) with `--s4-color-on-window-close` in both modes, a step
+  lighter on press, never red at rest, never `error`.
+
+## 12. Focus and keyboard
+
+- **No script ever puts the cursor in a text field, textarea or select**: no `autofocus`, no `.focus()` on a field when
+  anything opens, not even after a validation error. [0049] The person's own act is the exception:
+  - a palette or search their own keyboard shortcut opened (mod+K; mod+comma when it ends in the palette) [0067];
+  - their own trusted click or tap on a search button (`[data-palette]`, the search icon in the bar, an expanding search
+    field), inside the click's own turn, on desktop and phone; never from `S4.palette.open()` or for another field. [0087]
+- Dialogs never focus a text field. [0043]
+- **No flow leaves focus on `<body>`**: Back, Escape, close, add in place, `S4.app.go`, a commit, cancel, Undo, a hidden
+  bar, a removed row, a closed tab, a command. Call `S4.util.release(box, to)` before hiding what may hold focus. Closing
+  a dialog, sheet or palette with no opener returns focus to what had it, else to main (`S4.util.land()`). [0065, 0069,
+  0076]
+- **Escape** closes whatever an opener opened and leaves focus on the opener, from any of its buttons. [0073]
+- **Skip link**: every app shell gets "Skip to Content" as its first Tab stop from `app.js` (hidden until focused, an
+  Orion pill; Enter focuses main and never changes the address); never write one by hand. [0084]
+- A container that takes focus only to hold the place (`tabindex="-1"` on main, a view, a page, a dialog's box) rings only
+  while `<html data-s4-input="key">` (set by `core.js`, or `orion.input.min.js` without it). Never write a ring on `:focus`
+  alone or rely on `:focus-visible` for such containers. [round 0061, 0069]
+- Every focusable thing shows the focus ring at 3:1 or more. [0058]
+- Grid tables, selection keys, F6 regions: §10 and §11.
+
+## 13. Reach
+
+- **Right-to-left**: `dir="rtl"` mirrors everything; logical properties only; directional icons flip (`data-mirror`,
+  `data-mirror="off"`); charts keep their physical axes. [0058]
+- **Print is light**: dark is screen-only; `components/base/print.css` gives a white page and hides chrome;
+  `data-s4-print="hide"` hides anything else. [0058]
+- **Text grows, it is not cut**: controls use `min-block-size`; labels wrap; tabs scroll. **Truncation only in five
+  places**: the timeline label, the top app bar title, the title bar title, a text field's value, the date value (and
+  doc-tab labels, 0062; see Appendix B). A truncated name gets a `title` or shows in full somewhere. [0058, 0062]
+- **A word is never split to fit a box** outside those places: wrap between words, move under, scroll inside a wrap, or
+  scale. Trailing, meta and status text wraps and is not a truncation place. No sideways page scroll at 320 wide with text
+  at 200%. [0073]
+- A button, link, tab, chip or day whose content (not its `::after` hit area) sticks out of its box fails. [0073]
+- **Forced colors**: controls and fields get a system-color border; checkboxes and radios stay visible; glass gets a real
+  border. [0058]
+- Contrast: WCAG AA as rendered (text 4.5:1, controls and their boundaries 3:1); the glass guarantee (§6). [0004, 0044]
+- `data-dense` maps keep WCAG 2.5.8 spacing (§5). [0063]
+
+## 14. Sites
+
+- A site is a document (`body.s4-site`, no app shell). [0057]
+- Fluid site type only on sites; section rhythm tokens; toned bands are inset rounded blocks; one accent a page;
+  start-aligned; bento spans add to 12. [0057]
+- Header solid, then glass once scrolled, with a floating glass phone panel; it never opens with a nav item selected.
+  [0057, 0066]
+- Pictures are real components in frames, never gray boxes or gradients. [0057]
+- Sites load the site bundle: `orion.site.min.css`, `orion.site.min.js`, `inter-site.woff2`, `icons-site.js` (defer; any
+  other icon name fetches `icons-solar.js` once), never the app bundle unless they need a part it leaves out (`npm run
+  check` fails a site template that uses one). [0066, 0068]
+- `data-density="roomy"` is for sites only (§5). [0056]
+- Five site templates: landing, pricing, blog, docs, site (studio). [0057]
+
+## 15. Bundles, packs and budgets
+
+- **Lean app pages** link `orion.core.min.css/js` plus only the packs they use, core first: `data` (table, filter, chart,
+  month, timeline, code), `commands` (commands, desktop, palette), `desktop` (menubar, statusbar, doc-tabs, tree; needs
+  `commands`), `direct` (direct, board), `inputs` (date-picker, combobox, tag-input, upload, color-field, number-field,
+  code-field, time-field, rating, password, inline-edit), `sitekit` (site). A pack never relies on another except through
+  core. `node scripts/packs.mjs page.html` lists them; the page checker and `npm run check` fail too few or too many. [0069]
+- `orion.css`/`orion.js` and `orion.min.*` load everything: prototypes and the Showcase. [0069]
+- **Framework apps** with no `orion.js` link `orion.tokens.min.css` (tokens, modes, dials and base only; core replaces it
+  once components arrive) and `orion.input.min.js` (sets `data-s4-input` / `data-s4-focus`). The base layer leaves an app's
+  own markup alone. [0069; GitHub #5, #6, #11, #12]
+- Icons: a lean app page loads `icons-app.js` (any other name fetches `icons-solar.js` once); `icons.js` only if the app
+  switches icon sets. Sites: `icons-site.js`. [0068, 0081]
+- **Budgets** live in `scripts/budgets.mjs` (KB, gzip level 9) and are never raised to fit; within 5% of one, win room
+  back first. A raise needs a decision. [0081]
+
+  | Bundle | Budget |
+  |---|---|
+  | Site | css 44, js 30, font 70, icons 12, total 150 |
+  | App core | css 44, js 40 |
+  | Packs | data 44, commands 12, desktop 13, direct 10, inputs 35, sitekit 10 |
+  | Lean template | 170; app icons 28 |
+  | Tokens-only / input script | css 17 / 0.5 |
+  | Full bundle | css 66, js 124 |
+
+- **One fetch per file**: the build stamps the `@font-face` URL with the font's `?v=`; `npm run test:network` fails a file
+  fetched twice, a failed request, or a transfer over budget. [0081]
+
+## 16. Versions and upgrades [0075]
+
+- `package.json` is the one version: the build writes `S4.version`, banners and every template's `<meta name="orion">`;
+  never edit them by hand.
+- Every public rename or removal has an entry in `migrations/<version>.json` (renames, removals, judgment items with their
+  decision, `fixed` issues, `fixed_github` numbers); an old name stays an alias for at least one minor version
+  (`"alias": true`). `npm run check:api` fails a public name gone without an entry and any change under `releases/`.
+- `releases/<version>/` is immutable, cut with `node scripts/release.mjs` once the CHANGELOG entry is dated; then build
+  and re-package the skill.
+- Apps keep `orion.json` and upgrade with `skill/orion/scripts/upgrade.mjs` (`docs/upgrading.md`); `npm run test:upgrade`
+  proves it.
+- The product is **Orion**; the `s4` prefix (classes, tokens, `data-s4-*`, `S4.*`, `s4-` storage keys) is a technical
+  namespace that never changes. Repo `4RK0S4H4/Orion`, Pages `https://4rk0s4h4.github.io/Orion/`. [0071]
+
+## 17. Checks: what is proven
+
+### `npm run check` (no browser)
+`check:tokens` (validation and WCAG pairs), `check:gray` (generated grays; no hue in dark roles), `check:icons`,
+`check:glass` (97 schemes a mode, dense glass, items on glass, FAB labels over 192 seeded schemes, the vibrant toolbar),
+`check:accent` (216 accent schemes, syntax colors on 282 tinted schemes, the neutral Ink Track label), `check:scopes`
+(scoped dials), `check:motion` (pattern tokens and `S4.transition.*` only; Emerge for glass; no flat Bend; energy bounds),
+`check:words` (banned old-look phrases, and the old product name outside records), `check:clipboard`, `check:bundle` (stale
+generated output, budgets, packs per page, site templates on the site bundle), `check:api` (public names against the last
+release).
+
+### The page checker (`node skill/orion/scripts/check.mjs page.html`)
+Each page at 390 dark and 1280 light. **Fails:** console errors, failed requests, unknown icons, sideways scroll, text below
+AA as rendered (on glass against the worst backdrop), nameless icon-only controls; a button group that swaps panels and
+tabs without panels [0059]; a dialog with one answer or a form [0064]; app CSS with hex/rgb colors, `!important`,
+hand-written durations or easings, glass on content, bare element selectors; an unknown `s4-` class, a split word or a box
+one glyph wide, a part outside its component, a status drawn as a fill [0065]; a bad dial value [0067]; window controls that
+are not full cells or whose layers are not inset evenly [0072, 0077]; a split word or sideways scroll mid-motion, glass
+that does not Emerge, grows from the wrong side, scales its words or animates its size [0072, 0091]; an unanchored or
+centred question [0090]; a cursor put in a field by anything but the person [0049, 0087]; a round nav-bar highlight
+[round 0061]; a nav tab hover layer that is not the highlight's box [0073]; a control whose content sticks out [0073]; a
+row ring missing a side [0083]; a glass line that is a rim, glow, partial, too wide, too faint or on solid glass [0088]; a
+round or sharp checkbox [0092]; a square state-layer corner; a multi-select collection without the model [0078]; any direct
+`clipboard.writeText` [0073]; too few or too many packs [0069]; an extended FAB's label that re-wraps as it unfolds, a view
+painted outside its box while Switch runs, a select's list off its field [round 0070]. **Warns:** a second filled action or accent selection on the first screen, an
+accent button beside the main action, labels that look sentence case [0070, 0082, 0085].
+
+### `npm test`
+- `test:suite`: every page in Chromium (and WebKit and Firefox in CI's blocking `browsers` job): openers and Escape,
+  focus never on `<body>`, `qa2Audit`, `selectAudit`, `dialAudit` and the dial presets, concentric corners (`nestAudit`),
+  skip link and F6, the clipboard refusing.
+- `test:reach`: `rtl`, `print`, `zoom`, `reflow`, `reflowz`, `longtext`, `long320`, `dirflip`, `forced`, `motion`, `keys`,
+  `contrast` (`prefers-contrast: more`).
+- `test:pages` (the page checker over templates, the Showcase, the hub and the gallery), `test:layout`, `test:checker`
+  (every rule fails its known-bad page in `tests/fixtures`), `test:back` (Back restores scroll and focus; Back with a layer
+  open), `test:regress`, `test:lean` (a lean page equals the full bundle), `test:upgrade`, `test:network`.
+- CI (`.github/workflows/check.yml`): `pages` (Chromium) and `browsers` (WebKit and Firefox, plus the dial presets in WebKit
+  at 390 dark) are both blocking. Mid-motion pictures hold every motion from its start (`transitionrun`) and take the end
+  picture before the page hears the end; the page's own timers wait with the end events. [rounds 0066, 0067; issues 143,
+  146]
+- Device-only checks are the owner's `docs/device-check.md`.
+
+## 18. Writing Orion's own code
+
+- CSS: tokens only (no hex/rgb, raw ms, `cubic-bezier`); everything in `@layer s4.*`; mode blocks wrapped in `:where()`.
+- Generated files are never edited by hand: `tokens/tokens.*`, `components/orion.*`, `components/base/gray.css`,
+  `components/assets/icons*.js`, `skill/orion/assets/*`, `skill/orion/references/*` except `patterns.md`; `npm run build`
+  stamps every local asset's `?v=`.
+- A new clickable component reads `--s4-shape-control` and joins `dialAudit`. [0058]
+- Before naming a class or attribute, grep for it.
+- Icons: Solar (Bold Duotone; Linear arrows; window controls Line Duotone) behind semantic names in
+  `components/icons/names.json`. [0007, 0079]
+
+---
+
+## Appendix A: in progress
+
+Built on branches not yet merged into `s4-orion`; not current until merged.
+
+### Decision 0093, Nothing just changes (branch `round71/nothing-just-changes`; accepted 2026-12-10, part 1 in review)
+1. **Glass slider thumb (in review):** a held thumb may grow into a small glass lens (Emerge), edge a two-tone ring proven
+   3:1 by `check-glass`; three drafts behind `data-thumb="lens|pill|carry"` in `components/slider/slider-glass.css` (in no
+   bundle), lab `explore/review-slider-glass.html`. No lens where glass is solid.
+2. **Numbers roll** per digit, only the digits that changed, up or down with the value: Switch at digit size,
+  `S4.transition.roll(el, value)`; tabular figures; instant under reduced motion; the element's text is always the final
+   value. Used by slider values, filter badges and counts, selection counts, board lane counts, the tag counter and site
+   pricing.
+3. **A discrete slider glides** (`data-stops`): thumb, fill and gap glide to the nearest stop on the ink spring; an
+   exception to 0052 (4) for discrete sliders only (the native input under the finger never moves); continuous sliders stay
+   under the finger. The track is two bars in a clip (`.s4-slider-track`), the handle rides `.s4-slider-thumb`.
+4. **Nothing just changes:** words a control swaps cross-fade (State, `S4.transition.swap(el, text)`); icons bend
+   (chevrons) or cross-fade (`S4.icon.set`); counts roll. Instant only for typing (and what follows each keystroke),
+   reduced motion except fades, a page's first drawing, and large data refreshes. Proof: `skill/orion/scripts/swap.mjs`
+   presses every toggle and fails an instant swap (`tests/fixtures/bad-swap.html`).
+- Also: the color engine (`colorKit`) moves out of core into `m3color.js`, loaded only when a page sets a seed.
+
+### Round 0072, Safari fixes (branch `round72/safari-fixes`; issues 200 to 202)
+- A FAB label stays on one line at rest; no ring after a tap in popups; glass leaves after its words. Page-checker rules
+  with fixtures for each.
+
+---
+
+## Appendix B: discrepancies
+
+Places where CLAUDE.md, a decision record or its index, the skill, the foundations docs and the code disagree, found while
+writing this page (2026-12-11, `ce39edd`). Nothing here was changed; each is for the main session.
+
+**The code against the docs**
+1. **Medium-contrast glass tint.** `docs/foundations/glass.md` (and its generated copy `skill/orion/references/glass.md`)
+   says "Contrast level medium: 80% tint"; the token `--s4-glass-tint-opacity-medium-contrast` is 0.86.
+2. **FAB tint.** `glass.md` ("tinted with their own color at `--s4-glass-tint-opacity-fab` (75%)") and CLAUDE.md's 0025
+   line ("FABs are glass tinted with their own color (tint 75%)") describe only the default FAB. Colored FABs read the
+   per-color tokens at 0.9 (`tertiary-container` 0.99 in light) and `core.js` raises them per seed (0032, 0060, 0063).
+3. **The public API snapshot misses names decisions require.** `components/api.json` (what `check:api` guards) has no
+   `S4.util.copy`, `util.release`, `util.land`, `util.onLayoutChange`, `util.say`, `util.multiselect`, `S4.theme.audit`,
+   `S4.transition.scrim`, `transition.restore`, `S4.icon.set` or `S4.desktop.regions`, although they exist in the code and
+   0067, 0069, 0073, 0076, 0078, 0084 name them. Their removal would pass `check:api`. (`scripts/api.mjs` seems to miss
+   names declared inside object literals such as `S4.util = { copy: … }` and some `S4.x.y =` assignments.)
+4. **Truncation places.** 0058 and `docs/foundations/accessibility.md` list five truncation places; 0062 (and CLAUDE.md's
+   0062 line) also lets `.s4-doc-tabs` labels truncate. Either the list is six or 0062 needs a note.
+5. **Banned-phrase reasons in `scripts/check-words.mjs` are stale**: the reason given for the screen-edge phrase says panels "pop
+   (decisions 0043, 0046)" (now Emerge, 0091), and the one given for the rim phrase says the edge is lit "top and bottom
+   only (decision 0034)" (0034's edge is replaced by 0088).
+   The phrases banned are still right; the explanations printed are not.
+
+**Prose that still describes a replaced rule**
+6. `skill/orion/SKILL.md` line 17: "dialogs and floating panels pop in, menus fade in place with their items following":
+   replaced by Emerge (0091).
+7. `docs/philosophy.md` lines 20 and 41: "dialogs and floating panels pop (rise 16px and fade)": replaced by Emerge (0091).
+
+**CLAUDE.md's "Rules that are easy to break"**
+8. 0043 line: "sheets are floating glass panels that pop": now Emerge (0091).
+9. 0057 line: "Site pages load `orion.min.css`, `orion.min.js`": replaced by 0066's site bundle (stated correctly two
+   lines later).
+10. 0064 line: docked bars draw "one 1px … line": 0088 (2026-12-05) made it one device pixel.
+11. 0072 line: window-control icons "at 24": 0086 set the mark to span 10px with a 1px stroke (the 0086 line says so).
+12. 0055 line: lists "icon set" among the dials "set by `S4.theme`": the icon set is `S4.icon.use(…)`; `S4.theme` warns on
+    `icons`/`iconSet` and points there, and it is not in `S4.theme.dials`.
+13. Component counts drift between lines (0061 "79 components, 20 templates"; 0063 "78 components (81 folders …)"); today
+    the hub counts 78 components (in `GROUPS`) and there are 85 folders under `components/` (78 plus `_example`, `assets`,
+    `base`, `core`, `glass`, `icons`, `motion`), 20 templates (15 app, 5 site).
+
+**The decisions index (`docs/decisions/README.md`) status column lags amendments**
+14. 0023 and 0025 say "Active" with no note that 0092 amends them (the checkbox, the selected filter chip).
+15. 0072 and 0074 say "Active" with no note of 0077, 0079 and 0086 (0074's row still describes the 0.5 second tone and the
+    24px Bold Duotone tiles, both replaced); 0079's row does not note 0086's 10px marks.
+16. 0049 does not note its amendments by 0067 and 0087; 0057 does not note 0066 (the site bundle) or 0084; 0059 does not
+    note 0082 (the neutral Ink Track).
+
+**Wording**
+17. Two hairline tokens with similar names: `--s4-space-hairline` (2px, seams, 0060) and `--s4-size-hairline` (one device
+    pixel, the glass line, GitHub #7). Easy to confuse; worth a line in `tokens/README.md` or the skill's tokens reference.
