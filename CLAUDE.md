@@ -115,4 +115,4 @@ are touching before you change it, and update it in the same commit as any new d
 - **Text grows, it is not cut:** `min-block-size`, never a fixed height on a control; no word split to fit a box; truncation only in the listed places; logical properties only (right-to-left mirrors) (0058, 0073).
 - **Bundles and budgets:** lean apps link core plus only the packs they use, sites the site bundle; budgets in `scripts/budgets.mjs` are never raised to fit; a public rename or removal needs a migration entry; `package.json` is the one version (0066, 0069, 0075, 0081).
 - **A rule is only a rule once a known-bad page in `tests/fixtures` fails it** (`npm run test:checker`); never weaken a check to pass (0067).
-- **The name is Orion;** never write "S4 Orion" outside records; the `s4` prefix is a technical namespace (0071).
+- **The name is Orion;** never put the `S4` prefix before the name outside records (`npm run check:words`); the `s4` prefix is a technical namespace (0071).
