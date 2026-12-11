@@ -28,6 +28,7 @@ import { knownClasses, silentAudit, windowAudit, edgeAudit, ringAudit } from './
 import { midMotion, launchOptions } from './midmotion.mjs';
 import { cursorAudit } from './cursor.mjs';
 import { swapAudit } from './swap.mjs';
+import { sliderAudit } from './slider.mjs';
 import { loadPlaywright, launchChromium } from './browser.mjs';
 import { questionAudit } from './question.mjs';
 
@@ -439,6 +440,8 @@ for (const page of pages) {
     (await cursorAudit(p)).forEach((x) => errors.add(`[${v.name}] ${x}`));
     /* nothing just changes: a toggle that swaps its words or icon moves with a pattern (decision 0093) */
     (await swapAudit(p)).forEach((x) => errors.add(`[${v.name}] ${x}`));
+    /* the held slider thumb: a glass bar, solid where glass is solid, its number never rolling while held (decision 0093) */
+    (await sliderAudit(p)).forEach((x) => errors.add(`[${v.name}] ${x}`));
     await ctx.close();
   }
 

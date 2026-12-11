@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Known Bad: Round Slider Thumb</title>
+<!-- Known-bad fixture (decision 0093 part 1). tests/checker.mjs expects the page checker to FAIL this page with the message
+     named in tests/checker.mjs. Never "fix" it: it exists to prove the rule fires. -->
+<link rel="stylesheet" href="../../components/orion.css">
+<style>
+  /* the bug: the held thumb's glass grows into a round lens instead of staying a bar */
+  .bsr-slider .s4-slider-handle::before { --_held-w: 44px; --_held-h: 44px; }
+</style>
+</head>
+<body>
+<main class="s4-content" style="max-inline-size: 640px; margin: auto; padding: 96px 24px 24px">
+  <label class="s4-label-large" for="bsr-volume">Volume</label>
+  <div class="s4-slider bsr-slider" data-label><input type="range" id="bsr-volume" min="0" max="100" value="60"></div>
+</main>
+<script src="../../components/assets/icons.js"></script>
+<script src="../../components/orion.js"></script>
+</body>
+</html>

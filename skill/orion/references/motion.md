@@ -50,13 +50,17 @@ action names a pattern: words a control swaps in place cross-fade (State: `S4.tr
 the element's text at once, the old ones fade out over them), an icon that changes state bends if it is a chevron
 (`--s4-bend`) and otherwise cross-fades (`S4.icon.set` does it for an icon already drawn), and a number that changes in
 place **rolls** per digit like an odometer: up when it rises, down when it falls, only the digits that changed. Rolling is
-Switch at digit size (`S4.transition.roll(el, value)`): each changed digit slides away and its new digit comes in from the
-side the value is heading, on the Switch spring, clipped to the digit's box, in tabular figures; instant under reduced
-motion; the text is always the final value, so a screen reader hears only that. Words that are not the same around new
+Switch at digit size, and calm (`S4.transition.roll(el, value)`, owner 2026-12-11): the fade leads and the travel is a
+third of a line: each changed digit fades out on State moving a third of a line away, and its new digit fades in on
+Switch's fade from the same third of a line on the side the value is heading, clipped to the digit's box, in tabular
+figures; digits that did not change stay still; instant under reduced motion; the text is always the final value, so a
+screen reader hears only that. Never under a finger: while a slider's thumb is held its number follows it directly (direct
+manipulation, like the thumb); it rolls only for keys, an exact field or a change the app makes. Words that are not the same around new
 numbers cross-fade instead. Instant on purpose: typing (and what each keystroke updates), reduced motion (except fades), a
 page's first drawing and large data refreshes. A discrete slider (`data-stops`) glides its thumb, fill and gap to the nearest
 stop on the ink spring, the one thing Orion animates under a finger (0093 amends 0052); a continuous slider stays under the
-finger. The page checker presses every toggle and fails one whose words or icon change with nothing moving (`swap.mjs`).
+finger. A held slider thumb is glass in place (Emerge from the bar's own footprint, keeping its bar shape; the solid bar
+fades with State), and its value bubble comes out of it by Emerge. The page checker presses every toggle and fails one whose words or icon change with nothing moving (`swap.mjs`).
 
 **Picking one:** did a control change (State, Ink, Morph, Bend)? Did something new show up (Reveal in the page, Emerge
 if it floats over it, out of whatever caused it)? Did the view change (Switch)? Is the app
