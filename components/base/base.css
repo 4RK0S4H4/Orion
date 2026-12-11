@@ -227,10 +227,8 @@
   }
 }
 
-/* Issue 201 (round 0061 for popups): a menu, a select's list, a listbox or any popover opened by a tap puts focus on its
-   first or chosen item from script, and WebKit counts that as :focus-visible, so a thick ring sat round the first option
-   of a select opened by a finger. While the last input was a pointer (data-s4-input, core.js), what is inside a popup
-   draws no ring; the first navigation key brings it back. Lives in s4.utilities so it beats a component's own ring. */
+/* Issue 201: inside a popup a tap opened, the item script focused draws no ring (WebKit counts it as :focus-visible);
+   the first navigation key brings it back. In s4.utilities so it beats a component's own ring. */
 @layer s4.utilities {
   @media (forced-colors: none) {
     :where([data-s4-input="pointer"]) :where(.s4-menu, [role="menu"], [role="listbox"], [popover]) :focus-visible,

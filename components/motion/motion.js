@@ -12,15 +12,8 @@
      State    S4.transition.fade(el, open)                     a plain fade, when nothing moves
               S4.transition.swap(el, text)                     words or an icon swapped in place cross-fade (0093)
      Switch   S4.transition.roll(el, value)                    a number rolls per digit, at digit size (0093)
-   Rules that keep it robust in every browser:
-     - surfaces that appear only move (transform) and fade (opacity); reveal is the one pattern that sizes a box, and
-       only the box being opened;
-     - Emerge grows the glass layer, never the content: while it runs the surface's tint, blur and line are drawn by a
-       layer behind its content (::after, motion.css) that grows by transform from the cause's side; the content fades
-       in behind it, rising 4px; at rest the surface draws its own glass again, the same pixels;
-     - nothing is cloned; glass is glass from the first frame;
-     - each element runs one transition at a time: a new one starts from where the old one was showing;
-     - under reduced motion everything that moves takes 0ms and only fades remain.
+   The rules every pattern keeps (transform and opacity only, Emerge grows the glass layer and never the content, nothing
+   cloned, one transition per element, reduced motion) are in docs/foundations/motion.md.
    Each returns a Promise (true when it finished, false when a newer transition replaced it).
    follow(), pop(), rise() and tip() (decision 0046) are old names for Emerge, kept until 1.4.0 so existing apps keep
    working; drop(), slide(), containerTransform() and unfold() are gone (migrations/1.3.0.json). */
@@ -58,9 +51,8 @@
     return now;
   }
   function track(el, anim) { el._s4anims.push(anim); return anim; }
-  /* done when every animation has reached its end by the clock (false once a newer transition cancelled one). Not their
-     finished promises: WebKit settles those only at its next animation update, which a busy machine put off for half a
-     second (issue 210), and a list put away with Escape stayed open, faded to nothing, over the page */
+  /* done when every animation reaches its end by the clock (false once one was cancelled), not on finished promises,
+     which WebKit can settle half a second late (issue 210) */
   function settle(el, anims, keep) {
     return new Promise(function c(r, l) {
       l = 0;
@@ -68,18 +60,14 @@
         p = a.playState; t = a.effect.getComputedTiming().endTime - a.currentTime;
         l = p == 'idle' || l < 0 ? -1 : p == 'finished' ? l : Math.max(l, t > 1 ? t : 1);
       });
-      /* still running (or held, as the page checker holds a motion at its end): look again when the last one should end;
-         all finished: true, after dropping the held end state unless asked to keep it (opened: the styles of the element
-         take over); one cancelled: false */
+      /* running or held: look again when the last should end; done: drop the held end state unless kept */
       l > 0 ? setTimeout(c, l + 16, r) : r(!l && (keep || anims.forEach(function (a) { a.cancel(); }), true));
     });
   }
   /* ---------- emerge (decision 0091): glass comes out of what caused it ----------
-     The glass layer grows by transform from the edge that touches its cause: the far edge leads on the Emerge spring (the
-     ink spring, with ink's small overshoot), the near edge holds. How far it grows scales with the surface (14% of its
-     size, 4 to 44px), so a tooltip and a panel land in the same time. Its content never scales: it fades in just behind,
-     rising 4px once the glass is most of the way there (80ms; a menu's items one after another). Leaving: the content goes first, then the layer shrinks back toward
-     the cause on the calm spring and fades. A surface that paints nothing (a chat message) only brings its content in. */
+     The glass layer grows by transform from the edge touching its cause (14% of its size, 4 to 44px; the far edge leads on
+     the Emerge spring); the content never scales and fades in just behind. Leaving: the content first, then the layer
+     shrinks back on the calm spring and fades (docs/foundations/motion.md). */
   var KEEP = ['background-color', 'box-shadow', 'backdrop-filter', '-webkit-backdrop-filter', 'overflow', 'position'], ON = 'data-s4-emerge';
   /* which edge of el faces its cause, and the point the layer grows from (el's own px) */
   function cause(el, from) {
@@ -139,10 +127,9 @@
     }
     list = el._s4parts = [].slice.call(list);
     var wait80 = parseFloat(S4.util.css('--s4-motion-emerge-delay', el)) || 80, glass, both = open || ls;
-    /* the glass layer: opening, it grows at once and the content waits for it; leaving (issue 202), the surface keeps drawing
-       its own glass, standing still, until every word of it has faded, and only then hands it to the layer that shrinks and
-       fades: in WebKit a layer with a backdrop filter that moves or fades stopped drawing at once, and the words were left
-       on the page without their glass */
+    /* opening, the layer grows at once and the content waits; leaving, the surface keeps its own glass, standing still,
+       until its words have faded, then hands it to the layer (issue 202: in WebKit a moving backdrop-filter layer stopped
+       drawing and left the words on the page) */
     function layer() {
       var c = el._s4cause = open || !el._s4cause ? cause(el, opts.from) : el._s4cause;
       var lay = function (frames, name, delay, pe) { anims.push(track(el, el.animate(frames, timing(el, name, { pseudoElement: pe || '::after', delay: delay })))); };

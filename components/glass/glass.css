@@ -16,15 +16,10 @@
    redefines on-surface-variant as on-surface: secondary text on glass is drawn in the main text color.
    High contrast, reduced transparency, data-glass="off" and browsers without backdrop-filter make the tokens solid. */
 @layer s4.glass {
-  /* THE LINE (decision 0088, amended 2026-12-04 and 2026-12-05, issues 141 and 144): one device pixel wide on every screen
-     (1px, half a pixel at 2x, a third at 3x: the width the tab bar drew since 0064), so it is as thin on a phone as on a 1080p
-     monitor; in the color of the surface it sits on: the glass's own text color (on-surface on surface glass, the FAB's
-     on-color on a FAB) at --_line-strength (20%), a little less on dark glass (17%, below), which read as the 20% ink and
-     16% white 0088 first drew. The color from the surface is the one real fix of issue 141 (a white line cannot show
-     on a light FAB in dark mode); the 1 CSS px and 24% of 141 were a reaction to the Claude app's in-app browser, not to
-     Safari, and are undone (issue 144). --s4-glass-edge-line stays the public token: it is defined here through that rule, so
-     it resolves against the element that draws it (currentColor is kept as a keyword until the line is drawn). Every glass
-     surface reads it from --_hair and --s4-glass-edge-line, so the tab bar and a menu always draw the same line. */
+  /* THE LINE (decision 0088; issues 141, 144): one device pixel (1px, .5px at 2x, a third at 3x) in the glass's own text
+     color (on-surface on surface glass, the FAB's on-color on a FAB) at --_line-strength, 20% (17% on dark glass, below).
+     --s4-glass-edge-line is defined here so it resolves against the element that draws it; every glass surface reads it
+     with --_hair, so the tab bar and a menu draw the same line. */
   /* --s4-size-hairline is the public width of the glass line, one device pixel (GitHub #7; not --s4-space-hairline, the
      2px seam between joined shapes, decision 0060): an app's own glass draws its line as
      `box-shadow: inset 0 0 0 var(--s4-size-hairline) var(--s4-glass-edge-line)`; --_hair is its old private name. */

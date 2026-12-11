@@ -3,10 +3,7 @@
    (issue 190). The one-line width of the words is measured (a Range over the text, which a clip or a fold does not change)
    and handed to the CSS as --_label-w, rounded up, so the clip shuts and opens exactly over the words. Only a label too long
    for the room the FAB has at rest wraps (data-s4-wrap); it keeps those lines while it folds.
-   Issue 200 (Safari): the width was read once, before Inter had loaded, from a narrower face, and only a "loadingdone" event
-   re-read it, so "New Note" landed in a column narrower than its words and wrapped. Now it is read again when the fonts are
-   ready, on every font load, when the text, the room (the FAB's parent: shown at last, a window or pane resized) or a type
-   dial changes; and since the words never wrap, a stale width can only clip, never break a line. */
+   Read again on every font load, when the text, the room or a type dial changes (issue 200). */
 S4.register('fab', function (scope) {
   S4.util.all(scope, '.s4-fab-label').forEach(function (label) {
     if (!S4.util.once(label, 'fabLabel')) return;
