@@ -341,6 +341,7 @@ window.S4_REVIEW_DEMOS = [
   },
   {
     id: 'slider-glass', title: 'Slider Glass Thumb', href: 'explore/review-slider-glass.html',
+    /* answered 2026-12-11: bar-shaped standard glass on every slider (decision 0093); the page now shows what shipped */
     questions: [
       { id: 'thumb', label: 'The held thumb', help: 'Press and hold (or tap Hold) on each slider. At rest every draft is today\u2019s bar.',
         options: [{ v: 'A', label: 'Clear Lens' }, { v: 'B', label: 'Frosted Pill' }, { v: 'C', label: 'Lens Carries the Value' }, { v: 'D', label: 'Keep the Solid Bar' }, { v: 'Other', label: 'Describe in notes' }] },

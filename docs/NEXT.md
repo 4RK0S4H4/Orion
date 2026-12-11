@@ -5,6 +5,14 @@
 Read [`framework.md`](framework.md) for how the system fits together and [`decisions/README.md`](decisions/README.md)
 for what applies today. The full log up to 2026-11-13 is in [`history/NEXT-2026-10-to-11-13.md`](history/NEXT-2026-10-to-11-13.md).
 
+## Round 0077 (2026-12-11, branch `round77/slider-glass`): the slider lab answered, 1.3.0 unreleased
+
+The owner answered the slider glass lab: a held thumb on every slider is bar-shaped standard floating glass in place (its
+line at `--s4-glass-held-line-opacity`, the least that reads 3:1, proven by `check-glass`), its value bubble glass too; the
+number follows a held thumb with no roll, and the roll is calmer everywhere (a third of a line, fade first). Decision 0093
+part 1 is accepted; the drafts are gone. Sheet: `node tests/frames-slider.mjs` (CI WebKit logs it). **Next:** merge
+with the round 0076 integration, then cut 1.3.0.
+
 ## Now (2026-12-10, round 0071, branch `round71/nothing-just-changes`): nothing just changes (decision 0093), 1.3.0 unreleased
 
 Decision 0093 (owner approved 2026-12-10): words and icons cross-fade (`S4.transition.swap`, `S4.icon.set`), numbers roll

@@ -19,31 +19,38 @@ Picks a value from a range. M3 Expressive slider on a native `<input type="range
 | `data-prefix`, `data-suffix` | format the label and `aria-valuetext` ("$1,240", "15%") |
 | `min`, `max`, `step`, `value`, `disabled` on the input | native |
 
-16dp track: active primary, inactive secondary-container, 6dp gaps either side of a 4dp × 44dp primary handle (2dp
-while pressed); outer track corners round, inner corners 2dp; a stop indicator at the end of the track (primary on the
-inactive track, secondary-container on the active one). The value label is an inverse-surface pill.
+16dp track: active primary, inactive secondary-container, 6dp gaps either side of a 4dp × 44dp primary handle; outer
+track corners round, inner corners 2dp; stop dots with `data-stops` (primary on the inactive track, secondary-container
+on the active one). While held the handle is glass (below); the value label is a bubble of standard floating glass.
 
 **Behaviour** (`slider.js`): adds the track (`.s4-slider-track`, its active and inactive parts as `::before` and
 `::after`), the thumb (`.s4-slider-thumb`, holding the handle and its label) and the stops; keeps `--_value` (0–1) and `--_steps` in sync; fires
-`s4-change { value }` on `.s4-slider` for every change (native `input` / `change` still fire). The native thumb is sized
+`s4-change { value }` on `.s4-slider` for every change; the label's number is in `.s4-slider-value` inside `.s4-slider-label` (native `input` / `change` still fire). The native thumb is sized
 to match the drawing, so the handle stays exactly under the pointer.
+
+## The held thumb is glass (decision 0093, owner 2026-12-11)
+
+On every slider, continuous or with stops, a held thumb (a finger or the mouse on it: `data-dragging` or the input
+`:active`) becomes standard floating glass in place and keeps its bar shape: the 4 × 44 bar grows into the slot it
+already owns in the track (the handle and both gaps, 16 × 52), so it never covers the fill or the track (Emerge:
+transform only, on the ink spring, back on the calm one; the solid bar fades with State). Tint 75%, blur 8, saturate
+150%, and the one device-pixel line in its own text color, drawn at `--s4-glass-held-line-opacity` (55% light, 40% dark)
+instead of the standard 20%: the standard line reads only about 1.2:1, and that is the least that lets the thumb read at
+3:1 against its own glass, the fill, the track and the page in every scheme and accent (`scripts/check-glass.mjs`). The
+value label (`data-label`) is a bubble of the same glass whenever it shows (held, or keyboard focus): it comes out of the
+thumb by Emerge (its glass grows from the thumb's side, the number fades in behind it and never scales), rides the thumb,
+and goes on release, the number first. Where glass is solid (high contrast, reduced transparency, `data-glass="off"`, no
+backdrop-filter, forced colors) the held thumb is the plain solid bar and the bubble solid.
 
 ## Motion (decision 0093)
 
-The value label and a heading's value roll digit by digit as the value changes (`S4.transition.roll`, Switch at digit
-size, tabular figures; reduced motion sets it at once; screen readers hear the final value). A discrete slider
+While a thumb is held, the label's and a heading's number follow it directly, as the thumb does: no roll (direct
+manipulation). The number rolls (`S4.transition.roll`, calm: a third of a line, fade first, tabular figures; reduced
+motion sets it at once; screen readers hear the final value) only for a change not under the finger: arrow keys, Page
+keys, Home and End, the paired exact field. A discrete slider
 (`data-stops`) glides to the nearest stop on the ink spring, its thumb and both track parts together: the one place
 something moves under the finger (an exception to 0052(4), for discrete sliders only). A continuous slider follows the
 finger exactly.
-
-## Glass thumb drafts (decision 0093, in review)
-
-`components/slider/slider-glass.css` (not in the bundle) holds the drafts for a glass thumb while dragging, picked by
-`data-thumb` on `.s4-slider`: `lens` (a clear round lens, tint 20%, blur 2), `pill` (a frosted pill at the standard
-glass, 64 by 32) and `carry` (a frosted lens that carries the value inside it). Each shows only while held
-(`data-dragging` or the input active), has a ring proven at 3:1 by `check-glass`, and is the plain bar in high contrast,
-reduced transparency, `data-glass="off"` and forced colors. Review lab: `explore/review-slider-glass.html`. Not a
-default until the owner picks one.
 
 ## Value as a heading (decision 0063)
 
@@ -74,5 +81,5 @@ are valid.
 **Accessibility:** the native range input is on top (invisible), so drag, click, arrow keys / Page Up / Home / End and
 screen readers are native; focus ring on the handle; 48dp tall target.
 
-**Tokens:** `--md-sys-color-primary`, `secondary-container`, `inverse-surface`, `inverse-on-surface`, `--s4-space-*`,
+**Tokens:** `--md-sys-color-primary`, `secondary-container`, `on-surface`, the float glass tokens (`--s4-glass-tint-float`, `-tint-opacity-float`, `-blur-float`, `-saturation-float`), `--s4-glass-held-line-opacity`, `--s4-space-*`,
 `--md-sys-typescale-label-large-*`, `--md-sys-motion-spring-fast-spatial`.
