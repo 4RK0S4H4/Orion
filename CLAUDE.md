@@ -48,6 +48,9 @@ something, so the next session can pick up cold.
   has a reference image you can't open or see, stop and ask the owner for the image (or explain why it can't be seen and
   how to fix that) before continuing.**
 - Keep replies short and plain; lead with links and what needs a decision.
+- **Show work in progress** (owner, 2026-12-11): send screenshots while building (first rough look, each option, then the
+  finished piece), not only at the end, so the owner can steer early. Subagents save 390-wide screenshots and message
+  the main session, which sends them to the owner.
 - **Subagents do the building** (owner, 2026-11-16): the main session orchestrates and reviews; give building, running builds and tests, and bulk edits to Opus or Sonnet subagents (Sonnet for mechanical work, Opus for design-sensitive work), so the main model's usage is not spent on execution.
 - Recorded decisions live in `docs/decisions/`; [`docs/decisions/README.md`](docs/decisions/README.md) lists every one with
   its status and what later amended it. Don't reopen a decision without the owner; add a new numbered record for new ones.
