@@ -16,12 +16,13 @@
   --tg-line: color-mix(in srgb, currentColor calc(var(--s4-glass-held-line-opacity) * 100% * var(--tg-on)), transparent);
   /* E's held pill: clearer than standard (a proposal), a narrower blur (6, the pill is only 22 wide: at 8 to 10 it averages to flat grey and the fill edge stays a hard step), a stronger line so it stays 3:1 */
   --tg-blur-e: blur(calc(var(--s4-glass-blur-float) * .75)) saturate(var(--s4-glass-saturation-float));
+  --tg-blur-s: blur(calc(var(--s4-glass-blur-float) * .4)) saturate(var(--s4-glass-saturation-float));   /* the switch knob is small: a light blur keeps the track's edge readable through it */
   --tg-line-e: color-mix(in srgb, currentColor calc(var(--s4-glass-held-line-opacity) * 127% * var(--tg-on)), transparent);
 }
-.tg [data-glass="off"], .tg[data-glass="off"] { --tg-on: 0; --tg-blur: none; --tg-blur-e: none; }
-:root[data-contrast="high"] .tg { --tg-blur: none; --tg-blur-e: none; }
-@media (prefers-reduced-transparency: reduce) { .tg { --tg-blur: none; --tg-blur-e: none; } }
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .tg { --tg-on: 0; --tg-blur: none; --tg-blur-e: none; } }
+.tg [data-glass="off"], .tg[data-glass="off"] { --tg-on: 0; --tg-blur: none; --tg-blur-e: none; --tg-blur-s: none; }
+:root[data-contrast="high"] .tg { --tg-blur: none; --tg-blur-e: none; --tg-blur-s: none; }
+@media (prefers-reduced-transparency: reduce) { .tg { --tg-blur: none; --tg-blur-e: none; --tg-blur-s: none; } }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .tg { --tg-on: 0; --tg-blur: none; --tg-blur-e: none; --tg-blur-s: none; } }
 
 /* ---------- the quiz frames inside a Preview ---------- */
 .tg-pv { display: flex; flex-direction: column; gap: var(--s4-space-3); padding: var(--s4-space-3); }
@@ -246,7 +247,7 @@
 .tq-thumb[data-held] .tq-swell { transform: translateY(calc(-1 * var(--tq-le))) scale(var(--tq-ke)); transition: transform var(--s4-motion-emerge); }
 .tq-thumb[data-held] .tq-glass { opacity: var(--tg-on); }
 .tq-thumb[data-held] .tq-solid { opacity: calc(1 - var(--tg-on)); transform: translateY(calc(-1 * var(--tq-le))) scale(var(--tq-sk)); transition: opacity var(--s4-motion-state), transform var(--s4-motion-emerge); }
-.tq-thumb:focus-visible { outline: none; }
+.tq-switch .tq-glass { -webkit-backdrop-filter: var(--tg-blur-s); backdrop-filter: var(--tg-blur-s); background-color: color-mix(in srgb, var(--s4-glass-tint-float) calc((1 - .7 * var(--tg-on)) * 100%), transparent); }   /* clearer still (30%): a 36px bubble has little to show but the track's edge */
 .tq:focus-visible { outline: var(--s4-focus-ring-width) solid var(--s4-focus-ring-color); outline-offset: var(--s4-focus-ring-offset); }
 
 /* switch (52 by 32, as Orion's): the knob over a track with two marks under it */
@@ -274,7 +275,8 @@
 .tq-fill { position: absolute; inset-block: 0; inset-inline-start: 0; inline-size: 100%; transform-origin: 0 50%; background: var(--md-sys-color-primary); transform: scaleX(0); }
 
 /* nav bar: a docked glass bar over the page; the indicator slides across icons and labels */
-.tq-nav { --tq-k: 1.4; position: absolute; inset-inline: 0; bottom: 0; block-size: 84px; display: flex; z-index: 4; border-radius: 0; box-shadow: inset 0 var(--s4-size-hairline) 0 var(--s4-glass-edge-line); --_top: 12px; --_h: 32px; --_thumb: var(--md-sys-color-secondary-container); touch-action: pan-y; }
+.tq-nav { --tq-k: 1.4; padding-inline: var(--s4-space-4); box-sizing: border-box; position: absolute; inset-inline: 0;   /* inset, so the swollen indicator stays inside the bar and clear of the frame's corner */
+  bottom: 0; block-size: 84px; display: flex; z-index: 4; border-radius: 0; box-shadow: inset 0 var(--s4-size-hairline) 0 var(--s4-glass-edge-line); --_top: 12px; --_h: 32px; --_thumb: var(--md-sys-color-secondary-container); touch-action: pan-y; }
 .tq-nav .tq-item { display: flex; flex-direction: column; align-items: center; gap: var(--s4-space-1); padding-block-start: 12px; }
 .tq-ic { display: grid; place-items: center; block-size: 32px; }
 .tq-lb { font-size: var(--md-sys-typescale-label-medium-size); line-height: 1; font-weight: 600; }
