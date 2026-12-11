@@ -5,7 +5,24 @@
 Read [`spec.md`](spec.md) for every rule that holds today, by topic (round 0074), [`framework.md`](framework.md) for how the
 system fits together and [`decisions/README.md`](decisions/README.md) for where each rule came from. The full log up to 2026-11-13 is in [`history/NEXT-2026-10-to-11-13.md`](history/NEXT-2026-10-to-11-13.md).
 
-## Also (2026-12-11, round 0074, branch `round74/spec`, docs only): one current spec
+## Now (2026-12-11, round 0076, branch `round76/integrate`): rounds 0072 to 0075 integrated, 1.3.0 unreleased
+
+One branch on top of round 0071 (`s4-orion` at 0230db8) with, in order, round 0072 (three Safari fixes, issues 200 to 202),
+round 0075 (26 writing-tool icons, `inter-app.woff2`, `check:font`; its decision record renumbered 0099 -> **0094**), round
+0074 (`docs/spec.md`) and round 0073 (the WebKit Escape flake, issues 210 to 212: transitions settle by the clock; Emerge's
+content-first leave from 0072 settles both phases that way). The color kit stays in `m3color.js` (round 0071) with round
+0072's compaction moved into `components/core/color-kit.js`; core JS 39.3 of 40 KB gzip. CLAUDE.md's "Rules that are easy to
+break" is now round 0074's short list plus a line for 0093, pointing to `spec.md`; the decision list in "How the owner
+works" points to the decisions index. `spec.md` is current (0093 and 0094 in; only 0093's glass slider thumb in review) and
+its Appendix B is empty: all 17 discrepancies fixed at their sources (glass.md tints, `scripts/api.mjs` now records
+object-literal members so `components/api.json` lists `S4.util.copy` and the rest, the sixth truncation place, check-words
+reasons, Emerge wording, amendments in the decisions index, the two hairline tokens). `tests/frames.mjs` now also shows a
+select closed by a tap (no ring on its field), closed with keys (its field rings) and its menu's blur at rest.
+**Next:** the owner picks the slider thumb in [`explore/review-slider-glass.html`](../explore/review-slider-glass.html) (the
+pick moves into `slider.css`, or the plain thumb stays); then cut the 1.3.0 release (date the CHANGELOG, `node
+scripts/release.mjs`, build, re-package). Whoever adds a decision updates `spec.md` in the same commit.
+
+## Before (2026-12-11, round 0074, branch `round74/spec`, docs only): one current spec
 
 [`spec.md`](spec.md) states Orion as it is today, by topic (principles, color, type, shape, dials, glass, motion, places,
 components, behaviours, desktop, focus, reach, sites, bundles, versions, checks), each rule with its decision number and
@@ -16,7 +33,7 @@ foundations docs and the code disagree (none fixed). A short "Rules that are eas
 **Next:** the main session merges it, decides on the proposal and fixes or files Appendix B; whoever adds a decision
 updates `spec.md` in the same commit.
 
-## Now (2026-12-10, round 0071, branch `round71/nothing-just-changes`): nothing just changes (decision 0093), 1.3.0 unreleased
+## Before (2026-12-10, round 0071, branch `round71/nothing-just-changes`): nothing just changes (decision 0093), 1.3.0 unreleased
 
 Decision 0093 (owner approved 2026-12-10): words and icons cross-fade (`S4.transition.swap`, `S4.icon.set`), numbers roll
 (`S4.transition.roll`), a discrete slider glides to its stop on the ink spring, and the slider's value label rolls. A

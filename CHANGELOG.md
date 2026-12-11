@@ -8,6 +8,13 @@ All notable changes to Orion are recorded here. The format follows [Keep a Chang
 
 ## [1.3.0] - Unreleased
 
+Round 0076: rounds 0072 to 0075 integrated, and the spec made current.
+
+- Changed: `docs/spec.md` is the one current rulebook (0093 and 0094 in; only 0093's glass slider thumb in review); CLAUDE.md's "Rules that are easy to break" is a short list that points to it.
+- Fixed: the public API snapshot (`components/api.json`, which `check:api` guards from the next release) now records names defined in object literals and under a documented `S4.x.*`: `S4.util.copy`, `release`, `land`, `onLayoutChange`, `say`, `multiselect`, `S4.theme.audit`, `S4.transition.scrim`, `restore`, `S4.icon.set`, `S4.desktop.regions` and the rest (`scripts/api.mjs`, `docs/framework.md`).
+- Fixed: docs that disagreed with the code: the medium-contrast glass tint (86%) and the FAB tints in `glass.md`; a doc tab's label as the sixth truncation place (0058, `accessibility.md`); the reasons `check:words` prints; Emerge, not "pop", in `SKILL.md` and `philosophy.md`; later amendments in the decisions index; the two hairline tokens described apart.
+- Added: `tests/frames.mjs` shows a select closed by a tap (no ring on its field) and with keys (its field rings), and prints its menu's backdrop filter at rest.
+
 Round 0071 (decision 0093, nothing just changes, owner approved 2026-12-10, branch `round71/nothing-just-changes`).
 
 - Added: `S4.transition.swap(el, to)` cross-fades words or an icon in place (State), and `S4.transition.roll(el, value)` rolls the digits of a number that change, up or down (Switch at digit size, tabular figures, clipped so nothing re-wraps; reduced motion and off-screen elements are set at once; the final text is what screen readers read). `S4.icon.set` cross-fades by itself once an icon is drawn. No new motion pattern.
