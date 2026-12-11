@@ -1339,7 +1339,7 @@ S4.register('button-group', function (scope) {
 
 /* ---- fab/fab.js ---- */
 /* Extended FAB: the label folds with data-collapsed by animating the max-width of its clip; its words stay laid out on one
-   line at their full width (a grid column of --_label-w, white-space: nowrap), so they are cut and faded, never re-wrapped
+   line at their full width (white-space: nowrap, --_label-w wide), so they are cut and faded, never re-wrapped
    (issue 190). The one-line width of the words is measured (a Range over the text, which a clip or a fold does not change)
    and handed to the CSS as --_label-w, rounded up, so the clip shuts and opens exactly over the words. Only a label too long
    for the room the FAB has at rest wraps (data-s4-wrap); it keeps those lines while it folds.
