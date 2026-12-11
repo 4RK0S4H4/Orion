@@ -11965,7 +11965,7 @@
     display: inline-block;
     opacity: 0;
     transform: translateY(var(--s4-travel-emerge-content));
-    transition: transform var(--s4-motion-state), opacity var(--s4-motion-state);
+    transition: transform var(--s4-motion-emerge-calm), opacity var(--s4-motion-state);
   }
   .s4-slider[data-label]:is([data-dragging], :has(> input:is(:active, :focus-visible))) .s4-slider-label::before {
     transform: none;
@@ -11975,7 +11975,8 @@
   .s4-slider[data-label]:is([data-dragging], :has(> input:is(:active, :focus-visible))) .s4-slider-value {
     transform: none;
     opacity: 1;
-    transition: transform var(--s4-motion-emerge-content) var(--s4-motion-emerge-delay), opacity var(--s4-motion-emerge-content) var(--s4-motion-emerge-delay);
+    transition: transform var(--s4-motion-emerge-content), opacity var(--s4-motion-emerge-content);
+    transition-delay: var(--s4-motion-emerge-delay);   /* the number waits for its glass */
   }
 
   /* the native input: on top, invisible, thumb as wide as the travel inset so pointer positions match the drawing */
