@@ -7123,8 +7123,11 @@ S4.register('text-field', function (scope) {
     }
     function open() {
       if (isOpen()) { place(); return; }
+      /* opened again while it was still going away (a quick tap or key right after a close): it turns round from where it
+         is; showPopover on a popover that is still open throws, which left it on screen with nothing to put it away */
+      var back = closing && pop.matches(':popover-open');
       closing = false;
-      try { pop.showPopover(); } catch (e) { return; }
+      if (!back) { try { pop.showPopover(); } catch (e) { return; } }
       place();
       /* on a phone with the keyboard up, neither side may have room: bring the field to the top of what is visible */
       var vv = window.visualViewport;
@@ -8273,7 +8276,7 @@ S4.register('text-field', function (scope) {
       });
       input.addEventListener('click', function () { if (!lb.isOpen() && !input.readOnly) open(true); });
       input.addEventListener('blur', function () {
-        setTimeout(function () { if (document.activeElement !== input) lb.close(); }, 0);
+        setTimeout(function () { var a = document.activeElement; if (a !== input && !f.contains(a) && !lb.pop.contains(a)) lb.close(); }, 0);   /* focus on Show Times keeps the list it opened */
         var v = parse(input.value);
         if (typeof v === 'number' && !isNaN(v) && !message(v)) set(v, true);
         sync();
