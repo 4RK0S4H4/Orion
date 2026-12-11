@@ -62,9 +62,13 @@
   function settle(el, anims, keep) {
     return new Promise(function c(r, l) {
       l = 0;
-      anims.forEach(function (a) { l = a.playState == 'idle' || l < 0 ? -1 : Math.max(l, a.effect.getComputedTiming().endTime - a.currentTime); });
-      /* still running: look again when the last one should end; ended: true, after dropping the held end state unless
-         asked to keep it (opened: the styles of the element take over); one cancelled: false */
+      anims.forEach(function (a, p, t) {
+        p = a.playState; t = a.effect.getComputedTiming().endTime - a.currentTime;
+        l = p == 'idle' || l < 0 ? -1 : p == 'finished' ? l : Math.max(l, t > 1 ? t : 1);
+      });
+      /* still running (or held, as the page checker holds a motion at its end): look again when the last one should end;
+         all finished: true, after dropping the held end state unless asked to keep it (opened: the styles of the element
+         take over); one cancelled: false */
       l > 0 ? setTimeout(c, l + 16, r) : r(!l && (keep || anims.forEach(function (a) { a.cancel(); }), true));
     });
   }
