@@ -233,7 +233,7 @@
       W = ctl.offsetWidth;
       if (kind === 'switch') { w = 24; cx = [16, W - 16]; }
       else if (kind === 'range') { w = 22; cx = [16, W - 16]; }
-      else { cx = items.map(function (i) { return i.offsetLeft + i.offsetWidth / 2; }); w = kind === 'group' ? items[0].offsetWidth - 8 : 64; }
+      else { cx = items.map(function (i) { return i.offsetLeft + i.offsetWidth / 2; }); w = kind === 'group' ? items[0].offsetWidth - 16 : 64; }
       lo = cx[0]; hi = cx[cx.length - 1];
       thumbs.forEach(function (t) { t.el.style.inlineSize = w + 'px'; });
     }
@@ -261,7 +261,7 @@
     /* the leading edge runs ahead and the trailing edge holds (Ink), then it settles with the ink spring's small overshoot */
     function stretchFrame(t) {
       t.raf = 0; if (!leans || M.reduced()) return;
-      t.vx *= .82; var target = clamp(Math.abs(t.vx) * .45, 0, .3); t.s += (target - t.s) * .35;
+      t.vx *= .82; var target = clamp(Math.abs(t.vx) * .45, 0, kind === 'group' || kind === 'nav' ? .14 : .3); t.s += (target - t.s) * .35;
       var d = t.vx >= 0 ? 1 : -1;
       t.lean.style.transform = 'translateX(' + (d * t.s * w / 2).toFixed(2) + 'px) scale(' + (1 + t.s * 1.1).toFixed(3) + ',' + (1 - t.s * .12).toFixed(3) + ')';
       if (act || t.s > .002) t.raf = requestAnimationFrame(function () { stretchFrame(t); }); else t.lean.style.transform = '';
@@ -410,13 +410,13 @@
   }
   var TOUCH = [
     { k: '1', mode: 'swell', title: 'Swell',
-      desc: 'The part you are moving swells in place, about 1.5 times its size (Emerge, transform only), and its solid fill hands over to clear glass: tint 45%, blur 6, the one device-pixel line made stronger so it keeps 3:1. The labels, marks and neighbouring rows under it blur because they really are under it; the chosen option’s own label stays on top of the glass, crisp. On release it sinks back into its solid self. Shown on the strong fits only: a switch’s knob (over the track’s marks), a button group’s indicator (gliding over the labels), the nav indicator (sliding over icons and labels, with the page under the bar), a range’s two thumbs, and a row being reordered (a slab of glass over the rows beneath). Plain buttons, rows at rest, cards, fields and chips are left out on purpose: nothing in them moves and nothing detailed is behind them, so their touch stays today’s ink fill. Nothing is cloned or magnified: the glass is blur and scale of its own layer, never a copy of what is under it. Proposed amendment: a held moving part may be clearer than standard glass (45% instead of 75%).',
+      desc: 'The part you are moving swells in place, about 1.5 times its size (Emerge, transform only), and its solid fill hands over to clear glass: tint 45%, blur 6, the one device-pixel line made stronger so it keeps 3:1. The labels, marks and neighbouring rows under it blur because they really are under it; the chosen option’s own label stays on top of the glass, crisp. On release it sinks back into its solid self. Shown on the strong fits only: a switch’s knob (over the track’s marks), a button group’s indicator (gliding over the labels), the nav indicator (sliding over icons and labels, with the page under the bar), a range’s two thumbs, and a row being reordered (a slab of glass over the rows beneath). The rule for every variant: the indicator of a button group, tab bar or nav bar always stays inside its bar, at rest, held and mid-slide: it never grows taller or wider than the bar’s inner box and never crosses its edge (iOS lets it; Orion does not). The switch knob and the range thumbs sit on a slim track by nature and may grow past it. Plain buttons, rows at rest, cards, fields and chips are left out on purpose: nothing in them moves and nothing detailed is behind them, so their touch stays today’s ink fill. Nothing is cloned or magnified: the glass is blur and scale of its own layer, never a copy of what is under it. Proposed amendment: a held moving part may be clearer than standard glass (45% instead of 75%).',
       notes: 'Reduced motion: it swells at once. Reduced transparency or high contrast: no glass; the solid part swells a little and stays solid, no blur, no line (the sample above). Cost: one blur, on the part you hold, only while you hold it.' },
     { k: '2', mode: 'stretch', title: 'Swell and Stretch',
-      desc: 'As Swell, and while you drag it also elongates along your direction: the leading edge runs ahead on the ink spring and the trailing edge holds (liquid, transform only), then it lands with a small wobble. A switch’s knob and the thumbs stretch sideways, a reordered row stretches up or down. The more liquid of the three; it asks for the most motion.',
+      desc: 'As Swell, and while you drag it also elongates along your direction: the leading edge runs ahead on the ink spring and the trailing edge holds (liquid, transform only), then it lands with a small wobble. A switch’s knob and the thumbs stretch sideways, a reordered row stretches up or down; in a button group or the nav bar it stretches only along the bar, a little, and is clipped by it. The more liquid of the three; it asks for the most motion.',
       notes: 'Reduced motion: no stretch, no wobble, only the swell at once. Reduced transparency or high contrast: solid, as in Swell. Cost: as Swell; the stretch is a transform and adds none.' },
     { k: '3', mode: 'lift', title: 'Lift Off',
-      desc: 'As Swell (a little smaller, 1.4), and the part also rises 7px off its track, as if pulled toward your finger, so a clear gap shows the track and its marks under the glass; it drops back in on release. The most layered, and the clearest blur, because the track is seen both through the glass and beside it. A reordered row rises off its slot, leaving an empty slot behind it.',
+      desc: 'As Swell (a little smaller, 1.4), and the part also rises 7px off its track, as if pulled toward your finger, so a clear gap shows the track and its marks under the glass; it drops back in on release. The most layered, and the clearest blur, because the track is seen both through the glass and beside it. A reordered row rises off its slot, leaving an empty slot behind it. A button group’s or nav bar’s indicator does not rise (the rule above): it clears to 35% tint and its line firms up instead.',
       notes: 'Reduced motion: it rises at once, no travel. Reduced transparency or high contrast: no rise (a solid part stays in its place), no blur. Cost: as Swell.' }
   ];
 
