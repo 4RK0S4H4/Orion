@@ -645,7 +645,7 @@ Do, then offer Undo, instead of "Are you sure?".
 `check:glass` (97 schemes a mode, dense glass, items on glass, FAB labels over 192 seeded schemes, the vibrant toolbar),
 `check:accent` (216 accent schemes, syntax colors on 282 tinted schemes, the neutral Ink Track label), `check:scopes`
 (scoped dials), `check:motion` (pattern tokens and `S4.transition.*` only; Emerge for glass; no flat Bend; energy bounds),
-`check:words` (banned old-look phrases and "S4 Orion" outside records), `check:clipboard`, `check:bundle` (stale
+`check:words` (banned old-look phrases, and the old product name outside records), `check:clipboard`, `check:bundle` (stale
 generated output, budgets, packs per page, site templates on the site bundle), `check:api` (public names against the last
 release).
 
@@ -738,8 +738,9 @@ writing this page (2026-12-11, `ce39edd`). Nothing here was changed; each is for
    names declared inside object literals such as `S4.util = { copy: … }` and some `S4.x.y =` assignments.)
 4. **Truncation places.** 0058 and `docs/foundations/accessibility.md` list five truncation places; 0062 (and CLAUDE.md's
    0062 line) also lets `.s4-doc-tabs` labels truncate. Either the list is six or 0062 needs a note.
-5. **Banned-phrase reasons in `scripts/check-words.mjs` are stale**: "panels pop (decisions 0043, 0046)" (now Emerge,
-   0091) and "the glass edge has no side rim: top and bottom only (decision 0034)" (0034's edge is replaced by 0088).
+5. **Banned-phrase reasons in `scripts/check-words.mjs` are stale**: the reason given for the screen-edge phrase says panels "pop
+   (decisions 0043, 0046)" (now Emerge, 0091), and the one given for the rim phrase says the edge is lit "top and bottom
+   only (decision 0034)" (0034's edge is replaced by 0088).
    The phrases banned are still right; the explanations printed are not.
 
 **Prose that still describes a replaced rule**
