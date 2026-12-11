@@ -39,7 +39,7 @@ instead of the standard 20%: the standard line reads only about 1.2:1, and that 
 3:1 against its own glass, the fill, the track and the page in every scheme and accent (`scripts/check-glass.mjs`). The
 value label (`data-label`) is a bubble of the same glass whenever it shows (held, or keyboard focus): it comes out of the
 thumb by Emerge (its glass grows from the thumb's side, the number fades in behind it and never scales), rides the thumb,
-and goes on release, the number first. Where glass is solid (high contrast, reduced transparency, `data-glass="off"`, no
+and goes on release, the number first. While the bubble shows the value, the row's own value (a heading's `<output>`, or an `<output for>` the input) fades with State and keeps its place, so the value never shows twice; it comes back on release with the final value (screen readers read the output; the bubble is hidden from them). Where glass is solid (high contrast, reduced transparency, `data-glass="off"`, no
 backdrop-filter, forced colors) the held thumb is the plain solid bar and the bubble solid.
 
 ## Motion (decision 0093)

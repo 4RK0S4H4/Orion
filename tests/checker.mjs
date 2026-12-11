@@ -27,6 +27,7 @@
      bad-swap.html      a toggle whose label changes with nothing moving (decision 0093)
      bad-slider-round.html  a held slider thumb that turns round (decision 0093 part 1)
      bad-slider-roll.html   a slider readout that rolls while the thumb is dragged (decision 0093)
+     bad-slider-twice.html  a slider value shown in its row and its glass bubble at once (decision 0093)
      bad-cursor.html    an expand that puts the cursor in its reply field when it opens (decisions 0049, 0087, issue 137)
      bad-window-controls.html  small window controls with a gap to the window's top and end edges (decision 0072)
      bad-window-inset.html     Close's layer nearer the window's end edge than its top edge, Minimize inset differently (decision 0077)
@@ -103,6 +104,7 @@ const CASES = [
   ['bad-swap.html', /the control "Follow" swapped its words "Follow" to "Following" with nothing moving \(decision 0093/, 'a toggle whose label just changes (decision 0093)'],
   ['bad-slider-round.html', /the held thumb of "Volume" turns round \(press (25|50|75)%\)[^\n]*\(round\)/, 'a held slider thumb that turns round (decision 0093)'],
   ['bad-slider-roll.html', /the number of the slider "Monthly Budget" rolls while its thumb is dragged[^\n]*\(rolls while dragging\)/, 'a slider readout that rolls while dragging (decision 0093)'],
+  ['bad-slider-twice.html', /the slider's value shows twice while its thumb is held[^\n]*\(twice\)/, 'a slider value shown twice while held (decision 0093)'],
   ['bad-cursor.html', /the expand opened by "Reply" put the cursor in a field \([^\n]*textarea#bc-text\) \(decision 0049/, 'an expand that puts the cursor in its field (decision 0049)'],
   ['bad-window-controls.html', /window control "Close" is 32x28, \d+px below the top of a 40px title bar/, 'a window control smaller than a full cell'],
   ['bad-window-controls.html', /Close stops 12px short of the title bar's right edge/, 'Close short of the window edge'],

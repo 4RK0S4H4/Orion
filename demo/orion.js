@@ -9047,8 +9047,11 @@ S4.register('slider', function (scope) {
     };
     input.addEventListener('input', function () { sync(); S4.util.emit(s, 's4-change', { value: input.valueAsNumber }); });
     /* keep the label up while a touch drag is in progress (no :active on some touch browsers) */
-    input.addEventListener('pointerdown', function () { s.setAttribute('data-dragging', ''); });
-    ['pointerup', 'pointercancel', 'blur'].forEach(function (t) { input.addEventListener(t, function () { s.removeAttribute('data-dragging'); }); });
+    /* while the glass bubble shows the value, the row's own value (a heading's, an <output for>) fades, keeping its place */
+    var rows = function (v) { if (!('label' in s.dataset)) return; [out].concat([].slice.call(input.id ? document.querySelectorAll('output[for~="' + input.id + '"]') : [])).forEach(function (o) { if (o) o.setAttribute('data-s4-slider-for', v); }); };
+    rows('');
+    input.addEventListener('pointerdown', function () { s.setAttribute('data-dragging', ''); rows('held'); });
+    ['pointerup', 'pointercancel', 'blur'].forEach(function (t) { input.addEventListener(t, function () { s.removeAttribute('data-dragging'); rows(''); }); });
     sync();
   });
 });

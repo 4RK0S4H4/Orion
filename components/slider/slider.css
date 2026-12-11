@@ -283,6 +283,9 @@
   .s4-slider > input[type="range"]::-webkit-slider-thumb { appearance: none; width: var(--s4-space-1); height: var(--_handle-h); }
   .s4-slider > input[type="range"]::-moz-range-thumb { width: var(--s4-space-1); height: var(--_handle-h); border: 0; }
 
+  /* the row's own value hides while the bubble shows it (slider.js) */
+  [data-s4-slider-for] { transition: opacity var(--s4-motion-state); }
+  [data-s4-slider-for="held"] { opacity: 0; }
   /* focus */
   .s4-slider:has(> input:focus-visible) .s4-slider-handle {
     outline: var(--s4-focus-ring-width) solid var(--s4-focus-ring-color);

@@ -392,11 +392,12 @@ dial value in markup (`S4.theme.audit()`). Never invent a value. [0055, 0067, 00
   standard floating glass (tint 75%, blur 8, saturate 150%), its one device-pixel line in on-surface at
   `--s4-glass-held-line-opacity` (0.55 light, 0.40 dark; the standard 20% line reads about 1.2:1, this is the least that
   reads 3:1 against its glass, the fill, the track and the page, proven by `check-glass`: worst 3.03:1 light, 3.14:1
-  dark). The value label is a bubble of standard glass that comes out of the thumb (Emerge; the number never scales).
+  dark). The value label is a bubble of standard glass that comes out of the thumb (Emerge; the number never scales);
+  while it shows, the row's own value (a heading's output, an `<output for>`) fades and keeps its place.
   Solid where glass is solid and in forced colors. Proof: `skill/orion/scripts/slider.mjs` (page checker and suite) holds
   each slider, freezes press and release at 25/50/75%, and fails a thumb that turns round, a held thumb that is not glass,
-  glass where glass is solid, and a number that rolls while dragging (`tests/fixtures/bad-slider-round.html`,
-  `bad-slider-roll.html`).
+  glass where glass is solid, a number that rolls while dragging and a value shown twice
+  (`tests/fixtures/bad-slider-round.html`, `bad-slider-roll.html`, `bad-slider-twice.html`).
 
 ## 8. Placement and places
 

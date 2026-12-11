@@ -11,7 +11,8 @@
      - a value bubble whose words wrap while it moves (re-wrap, decision 0072);
      - glass where glass is solid: with data-glass="off" the held thumb is the solid bar and the bubble solid (solid);
    and drags the first slider with the mouse: its number (the label, a heading's output, or an <output for> it) never rolls
-   while the thumb is held; it follows it directly (rolls while dragging). It puts each slider's value back. */
+   while the thumb is held; it follows it directly (rolls while dragging); with data-label the row's own value is hidden
+   while the bubble shows it (twice). It puts each slider's value back. */
 const MAX = 3;
 
 function mark(max) {
@@ -96,7 +97,15 @@ export async function sliderAudit(page) {
         await page.mouse.move(at(0.7), y); await page.mouse.down();
         let rolled = false;
         for (let k = 1; k <= 8 && !rolled; k++) { await page.mouse.move(at(0.7 - 0.05 * k), y); rolled = await page.evaluate(rolling, 0); }
+        await page.waitForTimeout(300);
+        const twice = await page.evaluate((i) => {   /* the bubble shows the value: the row's own value is hidden (twice) */
+          const s = document.querySelector(`[data-s4-slider-audit="${i}"]`), inp = s.querySelector('input');
+          if (!s.hasAttribute('data-label')) return '';
+          const o = [...s.querySelectorAll('.s4-slider-head > output'), ...(inp.id ? document.querySelectorAll(`output[for~="${CSS.escape(inp.id)}"]`) : [])].find((x) => x.getClientRects().length && parseFloat(getComputedStyle(x).opacity) > 0.05);
+          return o ? (o.textContent || '').trim() : '';
+        }, 0);
         await page.mouse.up();
+        if (twice) out.push(`the slider's value shows twice while its thumb is held: in the glass bubble and in its row ("${twice.slice(0, 20)}"); the row's value hides while the bubble shows (decision 0093) (twice)`);
         if (rolled) {
           const name = await page.$eval(sel + ' > input', (x) => (x.getAttribute('aria-label') || (x.labels[0] || {}).textContent || 'slider').trim().slice(0, 30));
           out.push(`the number of the slider "${name}" rolls while its thumb is dragged (decision 0093: while held it follows the finger directly; roll only for keys and changes not under the finger) (rolls while dragging)`);

@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Known Bad: Slider Value Shown Twice</title>
+<!-- Known-bad fixture (decision 0093). tests/checker.mjs expects the page checker to FAIL this page with the message
+     named in tests/checker.mjs. Never "fix" it: it exists to prove the rule fires. -->
+<link rel="stylesheet" href="../../components/orion.css">
+<style>
+  /* the bug: the row's value is forced to stay while the glass bubble shows the same number */
+  #bst-out { opacity: 1 !important; }
+</style>
+</head>
+<body>
+<main class="s4-content" style="max-inline-size: 640px; margin: auto; padding: 96px 24px 24px">
+  <div class="s4-row" style="justify-content: space-between"><label class="s4-label-large" for="bst-budget">Monthly Budget</label><output class="s4-label-large s4-num" for="bst-budget" id="bst-out">$1,240</output></div>
+  <div class="s4-slider" data-label data-prefix="$"><input type="range" id="bst-budget" min="0" max="2000" step="10" value="1240"></div>
+</main>
+<script src="../../components/assets/icons.js"></script>
+<script src="../../components/orion.js"></script>
+<script>
+  document.querySelector('.s4-slider').addEventListener('s4-change', function (e) { document.getElementById('bst-out').textContent = '$' + e.detail.value.toLocaleString(); });
+</script>
+</body>
+</html>

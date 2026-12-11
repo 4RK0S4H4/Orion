@@ -30,7 +30,8 @@ and never turns round; **standard floating glass**, not a clear lens.
   `scripts/check-glass.mjs` proves it and reports the least line that would do.
 - **The value label** (`data-label`) is a bubble of the same standard glass whenever it shows (held, or keyboard focus), its
   number in on-surface: it comes out of the thumb by Emerge (the glass grows from its edge on the thumb's side, the number
-  fades in behind it, rising, and never scales), rides the thumb, and settles away on release, the number first.
+  fades in behind it, rising, and never scales), rides the thumb, and settles away on release, the number first. While it shows the value, the row's own value (a
+  heading's output, an `<output for>` the input) fades with State and keeps its place, so the value never shows twice.
 - **Solid fallbacks.** Where glass is solid (high contrast, reduced transparency, `data-glass="off"`, no backdrop-filter:
   the tokens turn the tint to 1) and in forced colors the held thumb is the plain solid bar and the bubble solid, with no
   line.
