@@ -106,14 +106,8 @@
     transform-origin: var(--_emerge-origin, 50% 100%);
     pointer-events: none;
   }
-  /* Nothing just changes (decision 0093). Text a person's action swaps in place cross-fades (State): S4.transition.swap
-     wraps the new words in .s4-swap, whose ::before draws the old ones (attr(data-from), with empty alternative text so a
-     screen reader hears only the new words, which are the element's real text) fading out over them. A number rolls per
-     digit (Switch at digit size, calm: owner, 2026-12-11): S4.transition.roll wraps each changed character in .s4-roll;
-     the new digit is the real text, the old one the roll's ::before. The fade leads: the old digit fades out on State
-     while it moves a third of a line away, and the new one fades in on Switch's fade, coming the same third of a line from
-     the side the value is heading (up when it rises, down when it falls), clipped to the digit's own box. Both go back to
-     plain text when they land. Transform and opacity only. */
+  /* Nothing just changes (0093). swap: the old words (::before, attr(data-from), silent) fade over the new. roll: each
+     changed digit, the old one its ::before; both move a third of a line with the value, the fade leading. */
   .s4-swap, .s4-roll { position: relative; }
   .s4-swap::before, .s4-roll::before {
     content: attr(data-from);

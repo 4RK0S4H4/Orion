@@ -50,8 +50,7 @@ S4.register('slider', function (scope) {
       var v = parseFloat(input.value);
       s.style.setProperty('--_value', max > min ? (v - min) / (max - min) : 0);
       s.style.setProperty('--_steps', Math.max(1, Math.round((max - min) / step)));
-      /* the number follows a held thumb directly, as the thumb does; it rolls (decision 0093) only for a change not under the
-         finger: keys, the exact field. The first drawing is plain. */
+      /* the number follows a held thumb; it rolls (0093) only for keys and the exact field; the first drawing is plain */
       var held = s.hasAttribute('data-dragging');
       [label, out].forEach(function (e) { if (!e) return; if (S4.transition && e._s4to != null && !held) S4.transition.roll(e, fmt(v)); else { e.removeAttribute('data-s4-rolling'); e.textContent = e._s4to = fmt(v); } });
       if (exact && document.activeElement !== exact) exact.value = exact.type === 'number' ? input.value : Number(input.value).toLocaleString();

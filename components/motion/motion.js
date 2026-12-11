@@ -291,8 +291,7 @@
      words are the element's text at once (read back, or heard by a screen reader); the old ones fade out over them from a
      ::before (.s4-swap in motion.css). swap(icon, name) cross-fades an .s4-icon's picture (S4.icon.set calls it).
      roll(el, value): a number that changes in place rolls per digit, up when it rises and down when it falls, and only
-     the digits that changed (49 to 50 rolls both, 41 to 42 the last): Switch at digit size, calm (.s4-roll: a third of a
-     line, fade first, on Switch's fade). Not under a finger: a slider sets its number directly while held. New text that is
+     the digits that changed (49 to 50 rolls both, 41 to 42 the last): Switch at digit size, calm (.s4-roll). New text that is
      not the same words around new numbers swaps instead. Both land as plain text; out of sight, or under reduced motion
      for roll, the text is simply written. */
   function land(el, to, ms) {

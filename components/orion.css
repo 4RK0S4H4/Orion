@@ -11694,8 +11694,7 @@
    the handle, value label and stops, and keeps --_value (0..1) in sync. 16dp track: active primary, inactive
    secondary-container, with a 6dp gap each side of a 4dp x 44dp handle; data-stops adds a
    dot for each step (there is no stop at the end of the track); data-label shows the value above the handle while dragging or focused (data-prefix / data-suffix
-   format it). While held (a finger or the mouse on it) the handle is glass in place (decision 0093): the bar grows into
-   its own slot in the track as a bar of standard floating glass, and the value label above it is glass too. */
+   format it). Held, the handle is glass in place (0093). */
 @layer s4.components {
   .s4-slider {
     --_value: 0;
@@ -11714,7 +11713,7 @@
     --_x: calc(var(--_inset) + var(--_value) * (100% - 2 * var(--_inset)));   /* handle centre, measured from the inline start */
     --_dir: 1;                                                /* -1 in right-to-left: the slider fills from the inline start */
     --_to: right;
-    --_tint: color-mix(in srgb, var(--s4-glass-tint-float) calc(var(--s4-glass-tint-opacity-float) * 100%), transparent);   /* the held thumb's and the value bubble's glass: standard floating glass */
+    --_tint: color-mix(in srgb, var(--s4-glass-tint-float) calc(var(--s4-glass-tint-opacity-float) * 100%), transparent);
     --_blur: blur(var(--s4-glass-blur-float)) saturate(var(--s4-glass-saturation-float)) contrast(var(--s4-glass-backdrop-contrast-float)) brightness(var(--s4-glass-backdrop-brightness-float));
 
     position: relative;
@@ -11811,13 +11810,7 @@
     border-radius: var(--md-sys-shape-corner-full);
     transform: translate(calc(50% * var(--_dir)), -50%);
   }
-  /* the held thumb is glass (decision 0093 part 1, owner 2026-12-11): every slider, continuous or with stops. The solid
-     bar (::after) and a bar of standard floating glass (::before: tint 75%, blur 8, saturate 150%, one device-pixel line
-     in its own text color) share the handle. At rest the glass is the bar's own footprint and hidden; held, it grows out
-     of the bar (Emerge: transform only, on the ink spring, back on the calm one) into the slot the bar already owns in the
-     track (the handle and both gaps, 16 wide, 8 taller), so it stays a bar and never covers the fill or the track, and
-     the solid bar fades (State). Its line is drawn at --s4-glass-held-line-opacity, the least that lets it read at 3:1
-     against the fill, the track and the page (scripts/check-glass.mjs). Where glass is solid it stays the solid bar. */
+  /* held (0093): the solid bar (::after) fades and a glass bar (::before) grows out of it into its slot (Emerge) */
   .s4-slider-handle::before,
   .s4-slider-handle::after {
     content: "";
@@ -11844,12 +11837,11 @@
     box-shadow: inset 0 0 0 var(--_hair) color-mix(in srgb, currentColor calc(var(--s4-glass-held-line-opacity) * 100%), transparent);
     -webkit-backdrop-filter: var(--_blur);
     backdrop-filter: var(--_blur);
-    transform: translate(-50%, -50%) scale(.25, .85);   /* the bar's own footprint: 4 of 16 wide, 44 of 52 tall */
+    transform: translate(-50%, -50%) scale(.25, .85);
     opacity: 0;
     transition: transform var(--s4-motion-emerge-calm), opacity var(--s4-motion-state);
   }
-  /* where glass is solid (high contrast, reduced transparency, data-glass="off", no backdrop-filter: the tokens turn the
-     tint to 1) --_glass is 0, so the held thumb stays the plain solid bar; forced colors below */
+  /* --_glass is 0 where the tokens make glass solid: the held thumb stays the solid bar */
   .s4-slider { --_glass: min(1, (1 - var(--s4-glass-tint-opacity-float)) * 100); }
   .s4-slider:is([data-dragging], :has(> input:active)) .s4-slider-handle::before {
     transform: translate(-50%, -50%);
@@ -11921,10 +11913,7 @@
   :root:not([data-s4-focus="pointer"]) .s4-slider-head > :is(input[type="number"], input[inputmode]):focus-visible { outline: var(--s4-focus-ring-width) solid var(--s4-focus-ring-color); outline-offset: var(--s4-focus-ring-offset); }
   @media (forced-colors: active) { .s4-slider-head > :is(input[type="number"], input[inputmode]) { border: 1px solid CanvasText; } }
 
-  /* value label: a bubble of standard floating glass above the thumb (decision 0093), its number in the glass's own text
-     color. It comes out of the thumb by Emerge: the glass (::before) grows from its edge on the thumb's side, the number
-     (.s4-slider-value) fades in behind it, rising, and never scales; it leaves the other way, the number first. It rides
-     the thumb, so it follows it. Where glass is solid the glass tokens make it a solid bubble and drop its line. */
+  /* value label: a glass bubble that comes out of the thumb (Emerge: its glass grows, its number fades in behind) */
   .s4-slider-label {
     position: absolute;
     left: 50%;
@@ -11976,7 +11965,7 @@
     transform: none;
     opacity: 1;
     transition: transform var(--s4-motion-emerge-content), opacity var(--s4-motion-emerge-content);
-    transition-delay: var(--s4-motion-emerge-delay);   /* the number waits for its glass */
+    transition-delay: var(--s4-motion-emerge-delay);
   }
 
   /* the native input: on top, invisible, thumb as wide as the travel inset so pointer positions match the drawing */
@@ -12016,7 +12005,7 @@
   @media (forced-colors: active) {
     .s4-slider-track::before { background: Highlight; forced-color-adjust: none; }
     .s4-slider-track::after { background: GrayText; forced-color-adjust: none; }
-    .s4-slider { --_glass: 0; }   /* the held thumb stays the solid bar */
+    .s4-slider { --_glass: 0; }
     .s4-slider-handle::after { background: CanvasText; forced-color-adjust: none; }
     .s4-slider-label::before { border: 1px solid CanvasText; }
     .s4-slider-stops { display: none; }
@@ -13571,14 +13560,8 @@
     transform-origin: var(--_emerge-origin, 50% 100%);
     pointer-events: none;
   }
-  /* Nothing just changes (decision 0093). Text a person's action swaps in place cross-fades (State): S4.transition.swap
-     wraps the new words in .s4-swap, whose ::before draws the old ones (attr(data-from), with empty alternative text so a
-     screen reader hears only the new words, which are the element's real text) fading out over them. A number rolls per
-     digit (Switch at digit size, calm: owner, 2026-12-11): S4.transition.roll wraps each changed character in .s4-roll;
-     the new digit is the real text, the old one the roll's ::before. The fade leads: the old digit fades out on State
-     while it moves a third of a line away, and the new one fades in on Switch's fade, coming the same third of a line from
-     the side the value is heading (up when it rises, down when it falls), clipped to the digit's own box. Both go back to
-     plain text when they land. Transform and opacity only. */
+  /* Nothing just changes (0093). swap: the old words (::before, attr(data-from), silent) fade over the new. roll: each
+     changed digit, the old one its ::before; both move a third of a line with the value, the fade leading. */
   .s4-swap, .s4-roll { position: relative; }
   .s4-swap::before, .s4-roll::before {
     content: attr(data-from);

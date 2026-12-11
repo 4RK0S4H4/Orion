@@ -1014,8 +1014,7 @@
      words are the element's text at once (read back, or heard by a screen reader); the old ones fade out over them from a
      ::before (.s4-swap in motion.css). swap(icon, name) cross-fades an .s4-icon's picture (S4.icon.set calls it).
      roll(el, value): a number that changes in place rolls per digit, up when it rises and down when it falls, and only
-     the digits that changed (49 to 50 rolls both, 41 to 42 the last): Switch at digit size, calm (.s4-roll: a third of a
-     line, fade first, on Switch's fade). Not under a finger: a slider sets its number directly while held. New text that is
+     the digits that changed (49 to 50 rolls both, 41 to 42 the last): Switch at digit size, calm (.s4-roll). New text that is
      not the same words around new numbers swaps instead. Both land as plain text; out of sight, or under reduced motion
      for roll, the text is simply written. */
   function land(el, to, ms) {
@@ -9023,8 +9022,7 @@ S4.register('slider', function (scope) {
       var v = parseFloat(input.value);
       s.style.setProperty('--_value', max > min ? (v - min) / (max - min) : 0);
       s.style.setProperty('--_steps', Math.max(1, Math.round((max - min) / step)));
-      /* the number follows a held thumb directly, as the thumb does; it rolls (decision 0093) only for a change not under the
-         finger: keys, the exact field. The first drawing is plain. */
+      /* the number follows a held thumb; it rolls (0093) only for keys and the exact field; the first drawing is plain */
       var held = s.hasAttribute('data-dragging');
       [label, out].forEach(function (e) { if (!e) return; if (S4.transition && e._s4to != null && !held) S4.transition.roll(e, fmt(v)); else { e.removeAttribute('data-s4-rolling'); e.textContent = e._s4to = fmt(v); } });
       if (exact && document.activeElement !== exact) exact.value = exact.type === 'number' ? input.value : Number(input.value).toLocaleString();
