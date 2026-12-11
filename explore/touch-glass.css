@@ -12,17 +12,16 @@
   --tg-on: min(1, (1 - var(--s4-glass-tint-opacity-float)) * 100);
   --tg-tint: calc(1 - (1 - var(--s4-glass-tint-opacity-float)) * var(--tg-on));   /* standard floating glass: 75% */
   --tg-clear: calc(1 - .55 * var(--tg-on));                                         /* a clear lens with no text on it: 45% (a proposal) */
+  --tg-b: var(--s4-glass-blur-float);   /* the bundle's blur, read here so a held part can take a fraction of it (a token override, not a new filter) */
   --tg-blur: blur(var(--s4-glass-blur-float)) saturate(var(--s4-glass-saturation-float));
   --tg-line: color-mix(in srgb, currentColor calc(var(--s4-glass-held-line-opacity) * 100% * var(--tg-on)), transparent);
   /* E's held pill: clearer than standard (a proposal), a narrower blur (6, the pill is only 22 wide: at 8 to 10 it averages to flat grey and the fill edge stays a hard step), a stronger line so it stays 3:1 */
-  --tg-blur-e: blur(calc(var(--s4-glass-blur-float) * .75)) saturate(var(--s4-glass-saturation-float));
-  --tg-blur-s: blur(calc(var(--s4-glass-blur-float) * .4)) saturate(var(--s4-glass-saturation-float));   /* the switch knob is small: a light blur keeps the track's edge readable through it */
   --tg-line-e: color-mix(in srgb, currentColor calc(var(--s4-glass-held-line-opacity) * 127% * var(--tg-on)), transparent);
 }
-.tg [data-glass="off"], .tg[data-glass="off"] { --tg-on: 0; --tg-blur: none; --tg-blur-e: none; --tg-blur-s: none; }
-:root[data-contrast="high"] .tg { --tg-blur: none; --tg-blur-e: none; --tg-blur-s: none; }
-@media (prefers-reduced-transparency: reduce) { .tg { --tg-blur: none; --tg-blur-e: none; --tg-blur-s: none; } }
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .tg { --tg-on: 0; --tg-blur: none; --tg-blur-e: none; --tg-blur-s: none; } }
+.tg [data-glass="off"], .tg[data-glass="off"] { --tg-on: 0; --tg-blur: none;   }
+:root[data-contrast="high"] .tg { --tg-blur: none;   }
+@media (prefers-reduced-transparency: reduce) { .tg { --tg-blur: none;   } }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .tg { --tg-on: 0; --tg-blur: none;   } }
 
 /* ---------- the quiz frames inside a Preview ---------- */
 .tg-pv { display: flex; flex-direction: column; gap: var(--s4-space-3); padding: var(--s4-space-3); }
@@ -134,9 +133,8 @@
 .tg-sl[data-opt="e"] { --_h: 48px; --_th: 16px; --kw: 22px; --kh: 48px; --_tint: var(--tg-clear); }
 .tg-field:has(> .tg-sl[data-opt="e"]) { gap: 14px; padding-block-start: 48px; }   /* room above the label row for the bubble, which rides above the label's words */
 .tg-sl[data-opt="e"] .tg-glass {
+  --s4-glass-blur-float: calc(var(--tg-b) * .75);   /* 6, not 8 */
   opacity: 0;
-  -webkit-backdrop-filter: var(--tg-blur-e);
-  backdrop-filter: var(--tg-blur-e);
   box-shadow: inset 0 0 0 var(--s4-size-hairline) var(--tg-line-e);
   transition: opacity var(--s4-motion-state);
 }
@@ -238,16 +236,16 @@
 .tq-solid { background: var(--_thumb); transition: opacity var(--s4-motion-state), transform var(--s4-motion-emerge-calm); }
 .tq-swell { transform: scale(var(--tq-rx), var(--tq-ry)); transition: transform var(--s4-motion-emerge-calm); }
 .tq-glass {
+  --s4-glass-blur-float: calc(var(--tg-b) * .75);   /* 6, not 8: these parts are narrow, and at 8 a 22 wide pill averages to flat grey */
   color: var(--md-sys-color-on-surface);
   background-color: color-mix(in srgb, var(--s4-glass-tint-float) calc(var(--tg-clear) * 100%), transparent);
-  -webkit-backdrop-filter: var(--tg-blur-e); backdrop-filter: var(--tg-blur-e);
   box-shadow: inset 0 0 0 var(--s4-size-hairline) var(--tg-line-e);
   opacity: 0; transition: opacity var(--s4-motion-state);
 }
 .tq-thumb[data-held] .tq-swell { transform: translateY(calc(-1 * var(--tq-le))) scale(var(--tq-ke)); transition: transform var(--s4-motion-emerge); }
 .tq-thumb[data-held] .tq-glass { opacity: var(--tg-on); }
 .tq-thumb[data-held] .tq-solid { opacity: calc(1 - var(--tg-on)); transform: translateY(calc(-1 * var(--tq-le))) scale(var(--tq-sk)); transition: opacity var(--s4-motion-state), transform var(--s4-motion-emerge); }
-.tq-switch .tq-glass { -webkit-backdrop-filter: var(--tg-blur-s); backdrop-filter: var(--tg-blur-s); background-color: color-mix(in srgb, var(--s4-glass-tint-float) calc((1 - .7 * var(--tg-on)) * 100%), transparent); }   /* clearer still (30%): a 36px bubble has little to show but the track's edge */
+.tq-switch .tq-glass { --s4-glass-blur-float: calc(var(--tg-b) * .4); background-color: color-mix(in srgb, var(--s4-glass-tint-float) calc((1 - .7 * var(--tg-on)) * 100%), transparent); }   /* clearer still (30%): a 36px bubble has little to show but the track's edge */
 .tq:focus-visible { outline: var(--s4-focus-ring-width) solid var(--s4-focus-ring-color); outline-offset: var(--s4-focus-ring-offset); }
 
 /* switch (52 by 32, as Orion's): the knob over a track with two marks under it */
@@ -289,9 +287,9 @@
 .tq-rr-base { background: var(--md-sys-color-surface); transition: opacity var(--s4-motion-state); }
 .tq-rr-swell { transition: transform var(--s4-motion-emerge-calm); }
 .tq-rr-glass {
+  --s4-glass-blur-float: calc(var(--tg-b) * .75);
   color: var(--md-sys-color-on-surface);
   background-color: color-mix(in srgb, var(--s4-glass-tint-float) calc(var(--tg-clear) * 100%), transparent);
-  -webkit-backdrop-filter: var(--tg-blur-e); backdrop-filter: var(--tg-blur-e);
   box-shadow: inset 0 0 0 var(--s4-size-hairline) var(--tg-line-e);
   opacity: 0; transition: opacity var(--s4-motion-state);
 }
