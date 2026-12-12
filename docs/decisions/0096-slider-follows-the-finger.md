@@ -12,10 +12,12 @@ at about 67 stops a second the thumb was always starting out and never caught up
 across ten stops, arriving only after the finger stopped.
 
 ## The rule
-While a `data-stops` thumb is held and the finger has moved, thumb, fill and gap glide to each new stop on
-`--s4-motion-ink-follow`: an Ink variant (transform only), a 35ms critically damped spring, like `ink-calm` is Ink that
-lands exactly. Retargeting starts from where the thumb is now, never queued. A tap and the keys keep the full ink glide.
-Thumb, fill and gap move as one: the fill and the gap are placed by the handle at rest (`--_bar-w`), not by its pressed width, because the press changing that width started a second, slower glide on the fill that had it ahead of the thumb for its first frames (the gap between the fill's end and the thumb's edge may not drift by more than 1px in any frame). Under that moving finger the value bubble's glass and its number have no transition either: they are simply there, the number the value of the stop the thumb is on, at full opacity in every frame (the Emerge belongs to the press; a number never fades in behind a finger that is already moving). Reduced motion makes it 0ms with the other springs. Measured: lag 1.1 stops (the finger itself moves a stop a frame) and
+While a `data-stops` thumb is held and the finger has moved, `slider.js` chases the drawn position (`--_vis`: thumb, fill,
+gap and stop dots) each frame with `S4.transition.chase`: one frame loop on the `follow` spring (35ms, critically damped),
+retargeted from where it is with the speed it has, never queued, ending exactly on the stop. Not a CSS transition,
+because in WebKit a transform transition whose last change is still pending restarts from its start: changing the value
+every frame (a finger) it never moved (found in CI: the thumb stayed on stop 0 through a whole drag). A tap and the keys keep the full ink glide.
+Thumb, fill and gap move as one: the fill and the gap are placed by the handle at rest (`--_bar-w`), not by its pressed width, because the press changing that width started a second, slower glide on the fill that had it ahead of the thumb for its first frames (the gap between the fill's end and the thumb's edge may not drift by more than 1px in any frame). Under that moving finger the value bubble's glass and its number have no transition either: they are simply there, the number the value of the stop the thumb is on, at full opacity in every frame (the Emerge belongs to the press; a number never fades in behind a finger that is already moving). Reduced motion lands at once (the spring is 0ms with the others). Measured: lag 1.1 stops (the finger itself moves a stop a frame) and
 on the last stop 25ms after release.
 
 ## Proof

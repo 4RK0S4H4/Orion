@@ -121,8 +121,8 @@ async function fastDrag(page) {
         requestAnimationFrame(f); }; f();
     });
     await page.mouse.move(at(0), y); await page.mouse.down();
-    const N = 9;   /* nine moves a frame apart: every stop in about 150ms */
-    for (let k = 1; k <= N; k++) await page.mouse.move(at(k / N), y);
+    const N = 6;   /* six moves a frame apart: every stop in about 150ms */
+    for (let k = 1; k <= N; k++) { await page.evaluate(() => new Promise((r) => requestAnimationFrame(r))); await page.mouse.move(at(k / N), y); }   /* a move a frame, in every engine */
     const up = await page.evaluate(() => performance.now()); await page.mouse.up();
     await page.waitForTimeout(400);
     const d = await page.evaluate(() => { window.__s4f.on = false; return { pts: window.__s4f.pts, rec: window.__s4f.rec, chip: window.__s4f.chip, gap: window.__s4f.gap, rtl: getComputedStyle(document.querySelector('[data-s4-slider-fast]')).direction === 'rtl', moved: document.querySelector('[data-s4-slider-fast] > input').value === document.querySelector('[data-s4-slider-fast] > input').max, lo: parseFloat(document.querySelector('[data-s4-slider-fast] > input').min || 0), step: parseFloat(document.querySelector('[data-s4-slider-fast] > input').step) || 1 }; });
@@ -136,7 +136,7 @@ async function fastDrag(page) {
     for (const [t, x] of d.rec) {
       if (t < first + 20 || t > up) continue;   /* the first frame after a press is the thumb's first move */
       const p = d.pts.filter((q) => q[0] <= t - fi).pop(); if (!p) continue;   /* the pointer as of a frame ago: no frame can show it sooner */
-      worst = Math.max(worst, Math.abs(Math.min(Math.max(p[1], r.x + 1), r.x + r.width - 1) - x) / stop);
+      worst = Math.max(worst, (Math.min(Math.max(p[1], r.x + 1), r.x + r.width - 1) - x) / stop);   /* behind it, towards where the drag goes */
     }
     /* the bubble's number is the value of the stop the thumb is on (or the one beside it), at full opacity, at every frame while held */
     let bad = null;
@@ -150,7 +150,7 @@ async function fastDrag(page) {
     if (!d.rtl) for (const [t, g] of d.gap) { if (t < first || t > up + 100) continue; if (Math.abs(g) > 1) { gapBad = Math.abs(g); break; } }
     if (gapBad != null) out.push(`the fill of the slider with stops is not in step with its thumb while it is dragged: the gap between them is ${gapBad.toFixed(1)}px off its size; thumb, fill and gap glide together, from the same start, for the same time (decision 0093) (fill leads or trails thumb)`);
     if (bad) out.push(`the value bubble of the slider with stops is not showing the thumb's value while it is dragged: ${bad}; under the finger the number is at full opacity in every frame, never fading in or across (decision 0093) (bubble lags a fast drag)`);
-    if (worst > 2) out.push(`the thumb of the slider with stops lags a fast drag: ${worst.toFixed(1)} stops behind the pointer (at most 2); while the thumb is held it retargets each new stop on the short ink-follow glide (decision 0096) (lags a fast drag)`);
+    if (worst > 2) out.push(`the thumb of the slider with stops lags a fast drag: ${worst.toFixed(1)} stops behind the pointer (at most 2); while a finger moves it the thumb is chased each frame (S4.transition.chase, decision 0096) (lags a fast drag)`);
     const end = at(1), landed = d.rec.find(([t, x]) => t >= up && Math.abs(x - end) <= 1.5);
     if (!landed || landed[0] - up > 120) out.push(`the thumb of the slider with stops is not on its last stop ${landed ? Math.round(landed[0] - up) + 'ms' : 'at all'} after release (at most 120ms) (lags a fast drag)`);
     await page.$eval(sel, (x, v) => { x.value = v; x.dispatchEvent(new Event('input', { bubbles: true })); x.blur(); }, old);

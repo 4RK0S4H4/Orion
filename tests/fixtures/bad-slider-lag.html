@@ -8,10 +8,11 @@
      named in tests/checker.mjs. Never "fix" it: it exists to prove the rule fires. -->
 <link rel="stylesheet" href="../../components/orion.css">
 <style>
-  /* the bug: every stop restarts the full glide, held or not, so a fast drag leaves the thumb behind the finger */
+  /* the bug: no frame loop chases the thumb; every stop restarts a long glide, so a fast drag leaves the thumb behind the finger */
+  .bsl-slider { --_vv: var(--_value) !important; }
   .bsl-slider[data-stops] .s4-slider-thumb,
   .bsl-slider[data-stops] .s4-slider-track::before,
-  .bsl-slider[data-stops] .s4-slider-track::after { transition: transform var(--s4-motion-ink) !important; }
+  .bsl-slider[data-stops] .s4-slider-track::after { transition: transform 400ms ease !important; }
 </style>
 </head>
 <body>

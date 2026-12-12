@@ -1,6 +1,7 @@
 /* Orion motion patterns in script (decision 0046, one motion philosophy; 0091, one liquid material for glass and ink).
    Components never call element.animate or pick a spring themselves: they name a pattern here (npm run check:motion).
-     Reveal   S4.transition.reveal(el, { open })               content opens in place and pushes what is below; what is inside follows
+     Ink      S4.transition.chase({ from, write, rest })       a number a finger keeps moving is chased on the follow spring (0096)
+   Reveal   S4.transition.reveal(el, { open })               content opens in place and pushes what is below; what is inside follows
      Emerge   S4.transition.emerge(el, { open, from })         glass comes out of its cause: menus, pickers, tooltips, snackbars,
                                                                questions, panels. from: the element that caused it, or the edge
                                                                it lives at ('bottom', 'top', 'start', 'end')
@@ -348,8 +349,24 @@
   /* how long a named spring runs, for things that are timed but are not a transition (a number counting up) */
   function duration(name) { return M.spring(name || 'reveal').duration; }
 
+  /* Ink that follows a finger (decision 0096): a frame loop that chases a number the finger keeps moving (a discrete slider's
+     displayed position) on the follow spring, critically damped and retargeted from where it is with the speed it has,
+     ending exactly on its target. A CSS transition cannot do it: WebKit restarts a transform transition from its start
+     while its last change is still pending, so a change every frame never moves. write(x) draws a frame, rest() is called
+     each time it comes to rest on the target. to(t) retargets. Reduced motion lands at once. */
+  function chase(o) {
+    var x = o.from, v = 0, t = x, raf = 0, last = 0;
+    function land() { raf = 0; v = 0; o.write(x = t); o.rest(); }
+    function frame(now) {
+      var dt = Math.min((now - last) / 1000, 0.05), w = 5.5e3 / duration('follow'), h = .004;
+      for (last = now; dt > 0; dt -= h) { v += (w * w * (t - x) - 2 * w * v) * h; x += v * h; }
+      Math.abs(t - x) < 5e-4 && Math.abs(v) < 0.05 ? land() : (o.write(x), raf = requestAnimationFrame(frame));
+    }
+    return { to: function (n) { t = n; if (!duration('follow')) return land(); raf || (last = performance.now(), raf = requestAnimationFrame(frame)); } };
+  }
+
   S4.transition = {
-    duration: duration, shift: shift, energy: energy, swap: swap, roll: roll,
+    chase: chase, duration: duration, shift: shift, energy: energy, swap: swap, roll: roll,
     reveal: reveal, emerge: emerge, scrim: scrim, sharedAxis: sharedAxis, enter: enter, move: move, fade: fade, restore: restore,
     /* old names for Emerge (decision 0091; migrations/1.3.0.json): the same arguments as before */
     follow: alias(function (o) { return o.from === 'bottom' ? 'bottom' : 'top'; }),

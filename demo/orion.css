@@ -11707,11 +11707,12 @@
     --_handle: var(--md-sys-color-primary);
     --_stop-on-active: var(--md-sys-color-secondary-container);
     --_stop-on-inactive: var(--md-sys-color-primary);
-    --_x: calc(var(--_inset) + var(--_value) * (100% - 2 * var(--_inset)));
+    --_vv: var(--_vis, var(--_value));                      /* what is drawn: the value, or where slider.js has chased the thumb to */
+    --_x: calc(var(--_inset) + var(--_vv) * (100% - 2 * var(--_inset)));
     --_dir: 1;
     /* the value bubble keeps a margin from the screen's edge (slider.js measures --_vl, --_vw, --_sw, --_vh): a slider in its gutters never moves it */
     --_vl: 0px; --_vw: 100vw; --_sw: 0px; --_vh: 0px; --_vm: var(--s4-space-2);
-    --_xv: calc(var(--_vl) + var(--_sw) * (1 - var(--_dir)) / 2 + var(--_dir) * (var(--_inset) + var(--_value) * (var(--_sw) - 2 * var(--_inset))));
+    --_xv: calc(var(--_vl) + var(--_sw) * (1 - var(--_dir)) / 2 + var(--_dir) * (var(--_inset) + var(--_vv) * (var(--_sw) - 2 * var(--_inset))));
     --_sh: calc(max(0px, var(--_vm) + var(--_vh) - var(--_xv)) - max(0px, var(--_xv) + var(--_vh) - var(--_vw) + var(--_vm)));
     --_to: right;
     --_tint: color-mix(in srgb, var(--s4-glass-tint-float) calc(var(--s4-glass-tint-opacity-float) * 100%), transparent);
@@ -11778,7 +11779,7 @@
     inset-inline-end: auto;
     width: calc(100% - 2 * var(--_inset));
     /* no dot beside the handle */
-    --_hx: calc(var(--_value) * 100%);
+    --_hx: calc(var(--_vv) * 100%);
     --_cut: calc(var(--_handle-w) / 2 + var(--_gap) + var(--s4-space-1));
     mask:
       var(--_dot) calc(-50% / max(var(--_steps, 10) - 1, 1)) 50% / var(--_p) var(--s4-space-1) repeat-x,
@@ -11814,10 +11815,11 @@
   .s4-slider[data-stops] .s4-slider-thumb,
   .s4-slider[data-stops] .s4-slider-track::before,
   .s4-slider[data-stops] .s4-slider-track::after { transition: transform var(--s4-motion-ink); }
-  /* a finger moving across stops retargets every frame: a short glide (ink-follow, 0096) keeps the thumb with it; a tap and keys glide fully */
+  /* while a finger moves it, slider.js chases the thumb itself each frame (--_vis, S4.transition.chase, 0096): a transition
+     that is retargeted every frame does not move in WebKit */
   .s4-slider[data-stops][data-s4-following] .s4-slider-thumb,
   .s4-slider[data-stops][data-s4-following] .s4-slider-track::before,
-  .s4-slider[data-stops][data-s4-following] .s4-slider-track::after { transition: transform var(--s4-motion-ink-follow); }
+  .s4-slider[data-stops][data-s4-following] .s4-slider-track::after { transition: none; }
   /* data-value="heading" (0063): label and value on one row above the track */
   .s4-slider[data-value="heading"] {
     --_mid: calc(100% - var(--s4-size-touch-target) / 2);
@@ -13429,8 +13431,6 @@
     --s4-motion-ink: var(--s4-motion-spring-ink-duration) var(--s4-motion-spring-ink);
     /* Ink that must land exactly (progress fills, ink leaving). */
     --s4-motion-ink-calm: var(--s4-motion-spring-fast-spatial-calm-duration) var(--s4-motion-spring-fast-spatial-calm);
-    /* Ink that follows a finger (0096): a held discrete slider retargets to every stop it passes, so the glide is short. */
-    --s4-motion-ink-follow: var(--s4-motion-spring-follow-duration) var(--s4-motion-spring-follow);
     /* Morph: a control changes its own shape or size (press to square, a segment widening, the FAB's label). */
     --s4-motion-morph: var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial);
     /* Morph that must land exactly (the rail's edge, rows moving to a new order). */

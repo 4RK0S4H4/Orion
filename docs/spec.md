@@ -403,8 +403,10 @@ dial value in markup (`S4.theme.audit()`). Never invent a value. [0055, 0067, 00
   solid, a number that rolls while dragging and a value shown twice (`tests/fixtures/bad-slider-glass.html`,
   `bad-slider-chip-off.html`, `bad-slider-chip-cut.html`, `bad-slider-roll.html`, `bad-slider-twice.html`).
 - **A held discrete slider keeps up with the finger** (0096): a finger that moves while a `data-stops` thumb is held sets
-  `data-s4-following`, and thumb, fill and gap retarget each new stop on `--s4-motion-ink-follow` (35ms, critically
-  damped; an Ink variant like ink-calm) instead of restarting the 250ms ink glide per stop (and the value bubble's glass and number stop transitioning, so the number is there in every frame, never fading in behind a moving finger), which left the thumb up to six
+  `data-s4-following` and `slider.js` chases the displayed position each frame (`--_vis`, `S4.transition.chase`: one frame
+  loop on the follow spring, 35ms, critically damped, retargeted with the speed it has, ending exactly on the stop; thumb,
+  fill, gap and the stop dots all read it) instead of restarting the 250ms ink glide per stop, which in WebKit never moved
+  at all while the change came every frame (and the value bubble's glass and number stop transitioning, so the number is there in every frame, never fading in behind a moving finger), which left the thumb up to six
   stops behind a fast drag. A tap and the keys glide on ink. Proof: the same audit drags the first slider with stops across
   all of them in about 150ms and fails a thumb more than 2 stops behind the pointer or not on the last stop 120ms after
   release (`tests/fixtures/bad-slider-lag.html`).

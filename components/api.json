@@ -1491,6 +1491,7 @@
   "timeField.set",
   "timeField.value",
   "transition",
+  "transition.chase",
   "transition.duration",
   "transition.emerge",
   "transition.energy",
