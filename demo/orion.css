@@ -6528,9 +6528,7 @@
   [data-selectable] > * { -webkit-touch-callout: none; }
   [data-selectable][data-selecting] > * { user-select: none; -webkit-user-select: none; }
 
-  /* The selection bar (decisions 0085, 0097): a floating glass bar near the bottom, at its own fixed size, in the app body after
-     the content (never in the top app bar). It sticks above the nav bar on a phone and is centred over the content pane,
-     at most --s4-selection-bar-max wide, on a wide window. Glass comes from glass.css; its words sit beside its icons from 840. */
+  /* The selection bar (0085, 0097): floating glass near the bottom, fixed size, after the content in .s4-app-body. See README. */
   .s4-selection-bar {
     display: flex;
     align-items: center;
@@ -6552,7 +6550,6 @@
     margin-block: var(--s4-space-4);
   }
   .s4-selection-bar[hidden] { display: none; }
-  /* the bar takes the pinned FAB's place while it shows: two glass layers never stack in one corner */
   .s4-app-body:has(> .s4-selection-bar:not([hidden])) .s4-fab[data-fixed] { visibility: hidden; }
   .s4-selection-count {
     flex: 1;
@@ -6567,9 +6564,7 @@
     overflow: hidden;
     text-overflow: ellipsis;
   }
-  /* actions as words beside their icons (decision 0085): <button class="s4-button" data-variant="text"><span class="s4-icon"
-     data-icon="export"></span><span class="s4-button-label">Export</span></button>; under 840 the words go and the icon
-     stays, the label still the button's name */
+  /* words beside icons from 840 (0085) */
   .s4-selection-bar > .s4-button { --_fg: var(--md-sys-color-on-secondary-container); }
   @container s4-app (width < 840px) {
     .s4-selection-bar > .s4-button { --_pad: var(--s4-space-2); }
@@ -11133,18 +11128,9 @@
 }
 
 /* ---- switch/switch.css ---- */
-/* Switch (M3)
-   <label class="s4-switch"><input type="checkbox" role="switch"><span class="s4-switch-track"><span class="s4-switch-handle"></span></span>Autopay</label>
-   data-icons on the label shows a check (on) / close (off) icon in the handle. Put the label text before the track to
-   end-align the switch (settings rows).
-   The native checkbox sits invisibly over the 48dp target, so keyboard, forms and screen readers work as usual.
-   Track 52x32 (--s4-size-switch-width x --s4-size-switch; compact density 40x20, Windows 11's toggle, decision 0086). Every
-   other size follows the track's height h: off, an outline handle h/2 (3h/4 with icons); on, primary track and a 3h/4
-   on-primary handle; hover adds h/16; the handle's center sits h/2 from either end. The handle is one 3h/4 box that scales (Morph) and travels (Ink).
-   While touched or travelling (:active, data-s4-moving) it is the on size and small clear glass, tinted with its own color; it
-   turns solid, and an on handle shrinks to the off size, only when it has settled (decision 0097). No state-layer halo (0043). */
+/* Switch (M3). Handle: one 3h/4 box, scaled (Morph), travelling (Ink); glass while held (0097). See README. */
 @layer s4.components {
-  .s4-switch:dir(rtl) { --_dir: -1; }   /* the handle travels from the inline start */
+  .s4-switch:dir(rtl) { --_dir: -1; } 
   .s4-switch {
     position: relative;
     --_track: var(--md-sys-color-surface-container-highest);
@@ -11152,8 +11138,8 @@
     --_handle: var(--md-sys-color-outline);
     --_w: var(--s4-size-switch-width);
     --_h: var(--s4-size-switch);
-    --_k: calc(2 / 3);   /* the off handle: h/2 of a 3h/4 box */
-    --_knob: var(--md-sys-color-on-surface);   /* the held knob's glass tint (decision 0097) */
+    --_k: calc(2 / 3);
+    --_knob: var(--md-sys-color-on-surface);
     --_icon-color: var(--md-sys-color-surface-container-highest);
     --_state: var(--md-sys-color-on-surface);
     --_x: calc(var(--_h) / 2);
@@ -11199,8 +11185,6 @@
     height: var(--s4-size-touch-target);
     transform: translateY(-50%);
   }
-  /* The handle's box is always the on size (3h/4); every other size is a scale of it, so a size never animates a layout
-     property (decision 0097). The travel is the translate property (Ink), the size the transform's scale (Morph). */
   .s4-switch-handle {
     --_hs: calc(var(--_h) * 3 / 4);
     position: absolute;
@@ -11220,8 +11204,6 @@
       transform var(--s4-motion-morph),
       background-color var(--s4-motion-state);
   }
-  /* The held knob (decision 0097): while a switch is touched or travelling, the knob is clear glass at the on size, tinted
-     with its own color, in this layer; at rest it is the solid knob. Its numbers are the knob glass tokens. */
   .s4-switch-handle::before {
     content: "";
     position: absolute;
@@ -11272,7 +11254,6 @@
     outline: var(--s4-focus-ring-width) solid var(--s4-focus-ring-color);
     outline-offset: var(--s4-focus-ring-offset);
   }
-  /* touched or travelling (data-s4-moving is set by core.js from the change until the travel ends): the on size, as glass */
   .s4-switch.s4-switch:is(:active, :has(> input:active), [data-s4-moving]):not(:has(> input:disabled)) { --_k: 1; }
   @media not (forced-colors: active) {
     .s4-switch.s4-switch:is(:active, :has(> input:active), [data-s4-moving]):not(:has(> input:disabled)) .s4-switch-handle { background-color: transparent; }
@@ -11297,7 +11278,6 @@
 
   @media (forced-colors: active) {
     .s4-switch-track { border: 2px solid CanvasText; forced-color-adjust: none; background: Canvas; }
-    .s4-switch-handle::before { display: none; }
     .s4-switch-handle { forced-color-adjust: none; background: CanvasText; color: Canvas; }
     .s4-switch:has(> input:checked) .s4-switch-track { background: Highlight; border-color: Highlight; }
     .s4-switch:has(> input:checked) .s4-switch-handle { background: HighlightText; color: Highlight; }
@@ -13188,12 +13168,7 @@
 }
 
 /* ---- jump-pill/jump-pill.css ---- */
-/* Jump pill (decision 0097): "New Items" or "Back to Top" over a scrolling list. A glass pill at its own fixed size that
-   Emerges out of the edge it lives at.
-   <button class="s4-jump-pill" type="button" data-jump="top" hidden><span class="s4-icon" data-icon="arrow-up"></span>Back to Top</button>
-   data-place="top|bottom" (bottom is the default), data-contained keeps it inside its positioned frame instead of the window.
-   Glass comes from glass.css; it never grows, so a label that changes (a count) stays the same pill and the box is as wide as
-   its longest words. */
+/* Jump pill (0097): glass "New Items" / "Back to Top" pill, fixed size, Emerges. See README. */
 @layer s4.components {
   .s4-jump-pill {
     position: fixed;
@@ -13209,36 +13184,19 @@
     box-sizing: border-box;
     min-block-size: var(--s4-size-touch-target);
     padding-inline: var(--s4-space-4);
-    border: 0;
     border-radius: calc(var(--s4-size-touch-target) / 2);
     background: var(--md-sys-color-surface-container);
     color: var(--md-sys-color-on-surface);
-    font: inherit;
-    font-size: var(--md-sys-typescale-label-large-size);
-    font-weight: var(--md-sys-typescale-label-large-weight);
+    font: var(--md-sys-typescale-label-large-weight) var(--md-sys-typescale-label-large-size) var(--md-sys-typescale-label-large-font);
     white-space: nowrap;
-    cursor: pointer;
-    -webkit-tap-highlight-color: transparent;
   }
   .s4-jump-pill[data-place="top"] { inset-block: calc(var(--s4-size-top-app-bar, var(--s4-space-16)) + var(--s4-space-3)) auto; }
   .s4-jump-pill[data-contained] { position: absolute; }
-  .s4-jump-pill[hidden] { display: none; }
   .s4-jump-pill > .s4-icon { inline-size: var(--s4-space-5); block-size: var(--s4-space-5); }
-  .s4-jump-pill:focus-visible { outline: var(--s4-focus-ring-width) solid var(--s4-focus-ring-color); outline-offset: var(--s4-focus-ring-offset); }
-  @media (hover: hover) { .s4-jump-pill:hover { background-color: color-mix(in srgb, var(--md-sys-color-on-surface) calc(var(--md-sys-state-hover-opacity) * 100%), var(--md-sys-color-surface-container)); } }
 }
 
 /* ---- media-overlay/media-overlay.css ---- */
-/* Media overlay (decision 0097): labels and controls laid over a photo or video frame are glass, at fixed sizes.
-   <figure class="s4-media-overlay">
-     <img src="…" alt="…">
-     <span class="s4-media-chip" data-place="top-end">2 / 8</span>
-     <figcaption class="s4-media-chip" data-place="bottom-start">Harbour at Dusk</figcaption>
-     <div class="s4-media-bar"><button class="s4-icon-button" type="button" aria-label="Play">…</button><input type="range" …><span class="s4-media-time">0:42</span></div>
-   </figure>
-   data-place on a chip: top-start, top-end, bottom-start, bottom-end. The chips and the bar are glass (glass.css), never solid
-   scrims, with their text in on-surface; glass never grows, so a counter keeps the width of its longest value
-   (tabular figures). The frame clips its picture to its corners; the parts sit a space-3 inside it. */
+/* Media overlay (0097): glass chips and a play strip over a picture. See README. */
 @layer s4.components {
   .s4-media-overlay {
     position: relative;
@@ -13262,18 +13220,14 @@
     border-radius: var(--md-sys-shape-corner-full);
     background: var(--md-sys-color-surface-container);
     color: var(--md-sys-color-on-surface);
-    font-family: var(--md-sys-typescale-label-large-font);
-    font-size: var(--md-sys-typescale-label-large-size);
-    line-height: var(--md-sys-typescale-label-large-line-height);
-    font-weight: var(--md-sys-typescale-label-large-weight);
+    font: var(--md-sys-typescale-label-large-weight) var(--md-sys-typescale-label-large-size)/var(--md-sys-typescale-label-large-line-height) var(--md-sys-typescale-label-large-font);
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
   }
   .s4-media-chip > .s4-icon { inline-size: var(--s4-space-5); block-size: var(--s4-space-5); }
-  .s4-media-chip:not([data-place]), .s4-media-chip[data-place="bottom-start"] { inset-block-end: var(--s4-space-3); inset-inline-start: var(--s4-space-3); }
-  .s4-media-chip[data-place="bottom-end"] { inset-block-end: var(--s4-space-3); inset-inline-end: var(--s4-space-3); }
-  .s4-media-chip[data-place="top-start"] { inset-block-start: var(--s4-space-3); inset-inline-start: var(--s4-space-3); }
-  .s4-media-chip[data-place="top-end"] { inset-block-start: var(--s4-space-3); inset-inline-end: var(--s4-space-3); }
+  .s4-media-chip { inset-block-end: var(--s4-space-3); inset-inline-start: var(--s4-space-3); }
+  .s4-media-chip[data-place$="end"] { inset-inline: auto var(--s4-space-3); }
+  .s4-media-chip[data-place^="top"] { inset-block: var(--s4-space-3) auto; }
   .s4-media-bar {
     position: absolute;
     inset-inline: var(--s4-space-3);
@@ -13289,27 +13243,16 @@
     color: var(--md-sys-color-on-surface);
   }
   .s4-media-bar > .s4-slider { flex: 1; min-inline-size: 0; }
-  .s4-media-bar .s4-icon { --s4-icon-duo-opacity: 1; }   /* the play icon in one solid on-surface tone, not duotone-faded */
+  .s4-media-bar .s4-icon { --s4-icon-duo-opacity: 1; }
   .s4-media-time {
-    font-family: var(--md-sys-typescale-label-large-font);
     font-size: var(--md-sys-typescale-label-medium-size);
-    font-weight: var(--md-sys-typescale-label-large-weight);
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
   }
-  .s4-media-overlay :is(.s4-media-chip, .s4-media-bar)[hidden] { display: none; }
-  @media (forced-colors: active) { .s4-media-chip, .s4-media-bar { border: 1px solid CanvasText; } }
 }
 
 /* ---- fast-index/fast-index.css ---- */
-/* Fast-scroll index (decision 0097): a rail of letters (or any short labels) at the end edge of a long list. While a finger or
-   the pointer is on it, a glass bubble the shape of the slider's value chip names the letter under it; the list jumps there.
-   <div class="s4-index" role="group" aria-label="Jump to Letter" data-index-for="#contacts">
-     <a href="#sec-a" class="s4-index-letter">A</a> …  <span class="s4-index-bubble" aria-hidden="true"></span>
-   </div>
-   Each letter is a real link to a section of the list (so keys and screen readers have a way); the script adds the touch and
-   mouse drag. The bubble is glass (glass.css) at its own fixed size and Emerges only while held. Letters with nothing under
-   them can be left out. Put the rail in a positioned frame or a sticky column; it is as tall as the room it is given. */
+/* Fast-scroll index (0097): letter rail and a glass bubble. See README. */
 @layer s4.components {
   .s4-index {
     --_w: calc(var(--s4-space-6) + var(--s4-space-1));
@@ -13325,7 +13268,6 @@
     touch-action: none;
     user-select: none;
     -webkit-user-select: none;
-    -webkit-touch-callout: none;
   }
   .s4-index-letter {
     display: grid;
@@ -13337,13 +13279,8 @@
     font-family: var(--md-sys-typescale-label-medium-font);
     font-size: var(--md-sys-typescale-label-small-size);
     font-weight: var(--md-sys-typescale-label-large-weight);
-    line-height: 1;
     text-decoration: none;
-    -webkit-tap-highlight-color: transparent;
   }
-  .s4-index-letter[aria-current="true"] { color: var(--md-sys-color-primary); }
-  .s4-index-letter:focus-visible { outline: var(--s4-focus-ring-width) solid var(--s4-focus-ring-color); outline-offset: calc(-1 * var(--s4-focus-ring-width)); border-radius: var(--md-sys-shape-corner-small); }
-  /* the bubble: the slider chip's shape (a pill, label size, 12 by 16 padding, 48 wide at least) at the letter's height */
   .s4-index-bubble {
     position: absolute;
     inset-inline-end: calc(var(--_w) + var(--s4-space-2));
@@ -13355,20 +13292,16 @@
     border-radius: var(--md-sys-shape-corner-full);
     background: var(--md-sys-color-surface-container);
     color: var(--md-sys-color-on-surface);
-    font-family: var(--md-sys-typescale-label-large-font);
-    font-size: var(--md-sys-typescale-label-large-size);
-    line-height: var(--md-sys-typescale-label-large-line-height);
-    font-weight: var(--md-sys-typescale-label-large-weight);
+    font: var(--md-sys-typescale-label-large-weight) var(--md-sys-typescale-label-large-size)/var(--md-sys-typescale-label-large-line-height) var(--md-sys-typescale-label-large-font);
     text-align: center;
     white-space: nowrap;
     pointer-events: none;
     opacity: 0;
     transform: translateX(calc(var(--s4-space-3) * var(--_dir, 1)));
-    transition: transform var(--s4-motion-emerge-calm), opacity var(--s4-motion-state);
+    transition: transform var(--s4-motion-emerge), opacity var(--s4-motion-state);
   }
   .s4-index:dir(rtl) { --_dir: -1; }
-  .s4-index[data-held] .s4-index-bubble { opacity: 1; transform: none; transition: transform var(--s4-motion-emerge), opacity var(--s4-motion-state); }
-  @media (forced-colors: active) { .s4-index-bubble { border: 1px solid CanvasText; } }
+  .s4-index[data-held] .s4-index-bubble { opacity: 1; transform: none; }
 }
 
 /* ---- tooltip/tooltip.css ---- */
@@ -13426,42 +13359,21 @@
 }
 
 /* ---- glass/glass.css ---- */
-/* Orion glass layer (decision 0004). Loaded after components, so it only changes how floating chrome is painted:
-   components give these surfaces a solid M3 role; this layer turns them into very clear glass.
-
-   Where glass goes: floating chrome and overlays only. Never content (cards, panes, lists, fields, tables).
-     chrome   top app bar once content scrolls under it, nav bar, modal or expanded nav rail, floating and docked toolbars
-     overlays menus, dialogs, bottom and side sheets, rich tooltips, plain tooltips and snackbars (decision 0042)
-     floating actions FABs (tinted with their own color)
-
-   Values (decision 0021, from the owner's Glass Playground): tint 75%, blur 8px, color boost 150%, no sheen.
-   The edge (decision 0088, flat glass, amended 2026-12-04 and 2026-12-05): one device-pixel line, --s4-glass-edge-line, drawn
-   in the glass's own text color (20% on light glass, 17% on dark glass, by the glass's own lightness, so a light FAB gets a
-   dark line and dark glass a light one), all the way round floating glass and only on the content-facing edge of a docked
-   bar. No rim, no glow, no shade, no lit top.
-   Guarantee: the backdrop filter compresses what shows through (contrast, brightness) so on-surface text on the glass meets
-   WCAG AA over any backdrop for every seed (scripts/check-glass.mjs proves it). To keep that true, every glass surface
-   redefines on-surface-variant as on-surface: secondary text on glass is drawn in the main text color.
-   High contrast, reduced transparency, data-glass="off" and browsers without backdrop-filter make the tokens solid. */
+/* Orion glass layer (decisions 0004, 0021, 0088, 0097). Loaded after components; it only paints floating chrome as very clear glass.
+   Where: floating chrome and overlays only (docked bars, menus, dialogs, sheets, tooltips, snackbars, FABs, and what lies over content, 0097). Never content.
+   Values: tint 75%, blur 8px, color boost 150%; the edge is one device-pixel line in the glass's own text color (0088).
+   Guarantee: on-surface text meets WCAG AA over any backdrop for every seed (scripts/check-glass.mjs), so glass redefines
+   on-surface-variant as on-surface. High contrast, reduced transparency, data-glass="off" and no backdrop-filter make it solid. */
 @layer s4.glass {
-  /* THE LINE (decision 0088; issues 141, 144): one device pixel (1px, .5px at 2x, a third at 3x) in the glass's own text
-     color (on-surface on surface glass, the FAB's on-color on a FAB) at --_line-strength, 20% (17% on dark glass, below).
-     --s4-glass-edge-line is defined here so it resolves against the element that draws it; every glass surface reads it
-     with --_hair, so the tab bar and a menu draw the same line. */
-  /* --s4-size-hairline is the public width of the glass line, one device pixel (GitHub #7; not --s4-space-hairline, the
-     2px seam between joined shapes, decision 0060): an app's own glass draws its line as
-     `box-shadow: inset 0 0 0 var(--s4-size-hairline) var(--s4-glass-edge-line)`; --_hair is its old private name. */
+  /* THE LINE (0088): one device pixel in the glass's own text color at --_line-strength, read by every glass surface with
+     --_hair. --s4-size-hairline is its public width (not --s4-space-hairline, 0060). */
   :where(:root) { --s4-size-hairline: 1px; --_hair: var(--s4-size-hairline); --_line-strength: 20%; }   /* no weight of its own, so every rule below that turns the line off wins (issue 142) */
   @media (resolution >= 2dppx) { :where(:root) { --s4-size-hairline: .5px; } }
   @media (resolution >= 3dppx) { :where(:root) { --s4-size-hairline: calc(1px / 3); } }
   :where(:root, [data-theme], .s4-glass, .s4-top-app-bar, .s4-site-header, .s4-site-panel, .s4-nav-bar, .s4-nav-rail, .s4-toolbar, .s4-menu, .s4-dialog, .s4-bottom-sheet, .s4-side-sheet, .s4-rich-tooltip, .s4-tooltip, .s4-snackbar, .s4-selection-bar, .s4-jump-pill, .s4-media-chip, .s4-media-bar, .s4-index-bubble, .s4-chart-tip, .s4-fab) {
     --s4-glass-edge-line: color-mix(in srgb, currentColor var(--_line-strength), transparent);
   }
-  /* by the glass's own lightness: a light line (dark glass) takes a little less, so that it reads as the 16% white 0088 first
-     drew and a dark line (light glass) as its 20% ink. The strength is scaled by the line color's own oklch lightness l:
-     min(1, 1.03 - .18 l), so on-surface in dark mode (l .95) is drawn at 17% and in light mode (l .2) at 20%, a FAB's dark on-color
-     on a light FAB at 19 to 20% and a light one on a dark FAB at 17%, in either mode and in a scoped data-theme. Browsers
-     without relative colors from currentColor draw 20% everywhere. */
+  /* strength scaled by the line color's lightness l: min(1, 1.03 - .18 l), 17% on dark glass, 20% on light; plain 20% without relative colors */
   @supports (color: oklch(from currentColor l c h / calc(alpha * min(1, 1.03 - .18 * l)))) {
     :where(:root, [data-theme], .s4-glass, .s4-top-app-bar, .s4-site-header, .s4-site-panel, .s4-nav-bar, .s4-nav-rail, .s4-toolbar, .s4-menu, .s4-dialog, .s4-bottom-sheet, .s4-side-sheet, .s4-rich-tooltip, .s4-tooltip, .s4-snackbar, .s4-selection-bar, .s4-jump-pill, .s4-media-chip, .s4-media-bar, .s4-index-bubble, .s4-chart-tip, .s4-fab) {
       --s4-glass-edge-line: oklch(from color-mix(in srgb, currentColor var(--_line-strength), transparent) l c h / calc(alpha * min(1, 1.03 - .18 * l)));

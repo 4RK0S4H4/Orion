@@ -551,15 +551,12 @@
     return K().variantFor(seed);
   };
   if (window.matchMedia) matchMedia('(prefers-color-scheme: dark)').addEventListener('change', metaThemeColor);
-  /* a switch's knob is glass while it travels (decision 0097): data-s4-moving from the change until its transitions have ended */
+  /* 0097: data-s4-moving keeps a switch knob glass until its travel ends */
   document.addEventListener('change', function (e) {
-    var l = e.target.closest && e.target.matches('.s4-switch > input') && e.target.parentNode, h = l && l.querySelector('.s4-switch-handle');
+    var l = e.target.matches('.s4-switch > input') && e.target.parentNode, h = l && l.querySelector('.s4-switch-handle'), d = function () { l.removeAttribute('data-s4-moving'); };
     if (!h) return;
     l.setAttribute('data-s4-moving', '');
-    requestAnimationFrame(function () { requestAnimationFrame(function () {
-      var done = function () { l.removeAttribute('data-s4-moving'); };
-      Promise.all(h.getAnimations().map(function (a) { return a.finished; })).then(done, done);
-    }); });
+    requestAnimationFrame(function () { requestAnimationFrame(function () { Promise.all(h.getAnimations().map(function (a) { return a.finished; })).then(d, d); }); });
   });
   /* declarative scoped accents: data-accent on any element added to the page, and (decision 0060) a data-accent,
      data-accent-variant or data-surfaces changed later with setAttribute, so a region's color follows its markup */

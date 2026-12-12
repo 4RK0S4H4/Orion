@@ -285,7 +285,7 @@
       var was = !b.hidden;
       if (!n && was) S4.util.release(b, (function (a) { return a && (a.querySelector('button, a[href], [tabindex]') || a); })(el._s4anchor && el._s4anchor.isConnected ? el._s4anchor : sItems(el)[0]));   /* its action had focus (decision 0076) */
       b.hidden = !n;
-      if (n && !was) S4.transition.emerge(b, { from: 'bottom' });   /* floating glass comes out of the bottom edge it lives at (0097) */
+      if (n && !was) S4.transition.emerge(b, { from: 'bottom' });
     }
     S4.util.emit(el, 's4-selection', { items: items, count: n });
   }

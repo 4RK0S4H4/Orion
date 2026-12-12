@@ -1,9 +1,4 @@
-/* Jump pill (decision 0097): "New Items" or "Back to Top" over a scrolling list. A glass pill at its own fixed size that
-   Emerges out of the edge it lives at.
-   <button class="s4-jump-pill" type="button" data-jump="top" hidden><span class="s4-icon" data-icon="arrow-up"></span>Back to Top</button>
-   data-place="top|bottom" (bottom is the default), data-contained keeps it inside its positioned frame instead of the window.
-   Glass comes from glass.css; it never grows, so a label that changes (a count) stays the same pill and the box is as wide as
-   its longest words. */
+/* Jump pill (0097): glass "New Items" / "Back to Top" pill, fixed size, Emerges. See README. */
 @layer s4.components {
   .s4-jump-pill {
     position: fixed;
@@ -19,21 +14,13 @@
     box-sizing: border-box;
     min-block-size: var(--s4-size-touch-target);
     padding-inline: var(--s4-space-4);
-    border: 0;
     border-radius: calc(var(--s4-size-touch-target) / 2);
     background: var(--md-sys-color-surface-container);
     color: var(--md-sys-color-on-surface);
-    font: inherit;
-    font-size: var(--md-sys-typescale-label-large-size);
-    font-weight: var(--md-sys-typescale-label-large-weight);
+    font: var(--md-sys-typescale-label-large-weight) var(--md-sys-typescale-label-large-size) var(--md-sys-typescale-label-large-font);
     white-space: nowrap;
-    cursor: pointer;
-    -webkit-tap-highlight-color: transparent;
   }
   .s4-jump-pill[data-place="top"] { inset-block: calc(var(--s4-size-top-app-bar, var(--s4-space-16)) + var(--s4-space-3)) auto; }
   .s4-jump-pill[data-contained] { position: absolute; }
-  .s4-jump-pill[hidden] { display: none; }
   .s4-jump-pill > .s4-icon { inline-size: var(--s4-space-5); block-size: var(--s4-space-5); }
-  .s4-jump-pill:focus-visible { outline: var(--s4-focus-ring-width) solid var(--s4-focus-ring-color); outline-offset: var(--s4-focus-ring-offset); }
-  @media (hover: hover) { .s4-jump-pill:hover { background-color: color-mix(in srgb, var(--md-sys-color-on-surface) calc(var(--md-sys-state-hover-opacity) * 100%), var(--md-sys-color-surface-container)); } }
 }

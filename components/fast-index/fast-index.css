@@ -1,11 +1,4 @@
-/* Fast-scroll index (decision 0097): a rail of letters (or any short labels) at the end edge of a long list. While a finger or
-   the pointer is on it, a glass bubble the shape of the slider's value chip names the letter under it; the list jumps there.
-   <div class="s4-index" role="group" aria-label="Jump to Letter" data-index-for="#contacts">
-     <a href="#sec-a" class="s4-index-letter">A</a> …  <span class="s4-index-bubble" aria-hidden="true"></span>
-   </div>
-   Each letter is a real link to a section of the list (so keys and screen readers have a way); the script adds the touch and
-   mouse drag. The bubble is glass (glass.css) at its own fixed size and Emerges only while held. Letters with nothing under
-   them can be left out. Put the rail in a positioned frame or a sticky column; it is as tall as the room it is given. */
+/* Fast-scroll index (0097): letter rail and a glass bubble. See README. */
 @layer s4.components {
   .s4-index {
     --_w: calc(var(--s4-space-6) + var(--s4-space-1));
@@ -21,7 +14,6 @@
     touch-action: none;
     user-select: none;
     -webkit-user-select: none;
-    -webkit-touch-callout: none;
   }
   .s4-index-letter {
     display: grid;
@@ -33,13 +25,8 @@
     font-family: var(--md-sys-typescale-label-medium-font);
     font-size: var(--md-sys-typescale-label-small-size);
     font-weight: var(--md-sys-typescale-label-large-weight);
-    line-height: 1;
     text-decoration: none;
-    -webkit-tap-highlight-color: transparent;
   }
-  .s4-index-letter[aria-current="true"] { color: var(--md-sys-color-primary); }
-  .s4-index-letter:focus-visible { outline: var(--s4-focus-ring-width) solid var(--s4-focus-ring-color); outline-offset: calc(-1 * var(--s4-focus-ring-width)); border-radius: var(--md-sys-shape-corner-small); }
-  /* the bubble: the slider chip's shape (a pill, label size, 12 by 16 padding, 48 wide at least) at the letter's height */
   .s4-index-bubble {
     position: absolute;
     inset-inline-end: calc(var(--_w) + var(--s4-space-2));
@@ -51,18 +38,14 @@
     border-radius: var(--md-sys-shape-corner-full);
     background: var(--md-sys-color-surface-container);
     color: var(--md-sys-color-on-surface);
-    font-family: var(--md-sys-typescale-label-large-font);
-    font-size: var(--md-sys-typescale-label-large-size);
-    line-height: var(--md-sys-typescale-label-large-line-height);
-    font-weight: var(--md-sys-typescale-label-large-weight);
+    font: var(--md-sys-typescale-label-large-weight) var(--md-sys-typescale-label-large-size)/var(--md-sys-typescale-label-large-line-height) var(--md-sys-typescale-label-large-font);
     text-align: center;
     white-space: nowrap;
     pointer-events: none;
     opacity: 0;
     transform: translateX(calc(var(--s4-space-3) * var(--_dir, 1)));
-    transition: transform var(--s4-motion-emerge-calm), opacity var(--s4-motion-state);
+    transition: transform var(--s4-motion-emerge), opacity var(--s4-motion-state);
   }
   .s4-index:dir(rtl) { --_dir: -1; }
-  .s4-index[data-held] .s4-index-bubble { opacity: 1; transform: none; transition: transform var(--s4-motion-emerge), opacity var(--s4-motion-state); }
-  @media (forced-colors: active) { .s4-index-bubble { border: 1px solid CanvasText; } }
+  .s4-index[data-held] .s4-index-bubble { opacity: 1; transform: none; }
 }

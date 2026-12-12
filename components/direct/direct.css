@@ -93,9 +93,7 @@
   [data-selectable] > * { -webkit-touch-callout: none; }
   [data-selectable][data-selecting] > * { user-select: none; -webkit-user-select: none; }
 
-  /* The selection bar (decisions 0085, 0097): a floating glass bar near the bottom, at its own fixed size, in the app body after
-     the content (never in the top app bar). It sticks above the nav bar on a phone and is centred over the content pane,
-     at most --s4-selection-bar-max wide, on a wide window. Glass comes from glass.css; its words sit beside its icons from 840. */
+  /* The selection bar (0085, 0097): floating glass near the bottom, fixed size, after the content in .s4-app-body. See README. */
   .s4-selection-bar {
     display: flex;
     align-items: center;
@@ -117,7 +115,6 @@
     margin-block: var(--s4-space-4);
   }
   .s4-selection-bar[hidden] { display: none; }
-  /* the bar takes the pinned FAB's place while it shows: two glass layers never stack in one corner */
   .s4-app-body:has(> .s4-selection-bar:not([hidden])) .s4-fab[data-fixed] { visibility: hidden; }
   .s4-selection-count {
     flex: 1;
@@ -132,9 +129,7 @@
     overflow: hidden;
     text-overflow: ellipsis;
   }
-  /* actions as words beside their icons (decision 0085): <button class="s4-button" data-variant="text"><span class="s4-icon"
-     data-icon="export"></span><span class="s4-button-label">Export</span></button>; under 840 the words go and the icon
-     stays, the label still the button's name */
+  /* words beside icons from 840 (0085) */
   .s4-selection-bar > .s4-button { --_fg: var(--md-sys-color-on-secondary-container); }
   @container s4-app (width < 840px) {
     .s4-selection-bar > .s4-button { --_pad: var(--s4-space-2); }

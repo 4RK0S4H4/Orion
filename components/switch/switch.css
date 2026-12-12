@@ -1,15 +1,6 @@
-/* Switch (M3)
-   <label class="s4-switch"><input type="checkbox" role="switch"><span class="s4-switch-track"><span class="s4-switch-handle"></span></span>Autopay</label>
-   data-icons on the label shows a check (on) / close (off) icon in the handle. Put the label text before the track to
-   end-align the switch (settings rows).
-   The native checkbox sits invisibly over the 48dp target, so keyboard, forms and screen readers work as usual.
-   Track 52x32 (--s4-size-switch-width x --s4-size-switch; compact density 40x20, Windows 11's toggle, decision 0086). Every
-   other size follows the track's height h: off, an outline handle h/2 (3h/4 with icons); on, primary track and a 3h/4
-   on-primary handle; hover adds h/16; the handle's center sits h/2 from either end. The handle is one 3h/4 box that scales (Morph) and travels (Ink).
-   While touched or travelling (:active, data-s4-moving) it is the on size and small clear glass, tinted with its own color; it
-   turns solid, and an on handle shrinks to the off size, only when it has settled (decision 0097). No state-layer halo (0043). */
+/* Switch (M3). Handle: one 3h/4 box, scaled (Morph), travelling (Ink); glass while held (0097). See README. */
 @layer s4.components {
-  .s4-switch:dir(rtl) { --_dir: -1; }   /* the handle travels from the inline start */
+  .s4-switch:dir(rtl) { --_dir: -1; } 
   .s4-switch {
     position: relative;
     --_track: var(--md-sys-color-surface-container-highest);
@@ -17,8 +8,8 @@
     --_handle: var(--md-sys-color-outline);
     --_w: var(--s4-size-switch-width);
     --_h: var(--s4-size-switch);
-    --_k: calc(2 / 3);   /* the off handle: h/2 of a 3h/4 box */
-    --_knob: var(--md-sys-color-on-surface);   /* the held knob's glass tint (decision 0097) */
+    --_k: calc(2 / 3);
+    --_knob: var(--md-sys-color-on-surface);
     --_icon-color: var(--md-sys-color-surface-container-highest);
     --_state: var(--md-sys-color-on-surface);
     --_x: calc(var(--_h) / 2);
@@ -64,8 +55,6 @@
     height: var(--s4-size-touch-target);
     transform: translateY(-50%);
   }
-  /* The handle's box is always the on size (3h/4); every other size is a scale of it, so a size never animates a layout
-     property (decision 0097). The travel is the translate property (Ink), the size the transform's scale (Morph). */
   .s4-switch-handle {
     --_hs: calc(var(--_h) * 3 / 4);
     position: absolute;
@@ -85,8 +74,6 @@
       transform var(--s4-motion-morph),
       background-color var(--s4-motion-state);
   }
-  /* The held knob (decision 0097): while a switch is touched or travelling, the knob is clear glass at the on size, tinted
-     with its own color, in this layer; at rest it is the solid knob. Its numbers are the knob glass tokens. */
   .s4-switch-handle::before {
     content: "";
     position: absolute;
@@ -137,7 +124,6 @@
     outline: var(--s4-focus-ring-width) solid var(--s4-focus-ring-color);
     outline-offset: var(--s4-focus-ring-offset);
   }
-  /* touched or travelling (data-s4-moving is set by core.js from the change until the travel ends): the on size, as glass */
   .s4-switch.s4-switch:is(:active, :has(> input:active), [data-s4-moving]):not(:has(> input:disabled)) { --_k: 1; }
   @media not (forced-colors: active) {
     .s4-switch.s4-switch:is(:active, :has(> input:active), [data-s4-moving]):not(:has(> input:disabled)) .s4-switch-handle { background-color: transparent; }
@@ -162,7 +148,6 @@
 
   @media (forced-colors: active) {
     .s4-switch-track { border: 2px solid CanvasText; forced-color-adjust: none; background: Canvas; }
-    .s4-switch-handle::before { display: none; }
     .s4-switch-handle { forced-color-adjust: none; background: CanvasText; color: Canvas; }
     .s4-switch:has(> input:checked) .s4-switch-track { background: Highlight; border-color: Highlight; }
     .s4-switch:has(> input:checked) .s4-switch-handle { background: HighlightText; color: Highlight; }

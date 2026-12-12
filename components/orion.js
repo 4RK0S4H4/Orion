@@ -554,15 +554,12 @@
     return K().variantFor(seed);
   };
   if (window.matchMedia) matchMedia('(prefers-color-scheme: dark)').addEventListener('change', metaThemeColor);
-  /* a switch's knob is glass while it travels (decision 0097): data-s4-moving from the change until its transitions have ended */
+  /* 0097: data-s4-moving keeps a switch knob glass until its travel ends */
   document.addEventListener('change', function (e) {
-    var l = e.target.closest && e.target.matches('.s4-switch > input') && e.target.parentNode, h = l && l.querySelector('.s4-switch-handle');
+    var l = e.target.matches('.s4-switch > input') && e.target.parentNode, h = l && l.querySelector('.s4-switch-handle'), d = function () { l.removeAttribute('data-s4-moving'); };
     if (!h) return;
     l.setAttribute('data-s4-moving', '');
-    requestAnimationFrame(function () { requestAnimationFrame(function () {
-      var done = function () { l.removeAttribute('data-s4-moving'); };
-      Promise.all(h.getAnimations().map(function (a) { return a.finished; })).then(done, done);
-    }); });
+    requestAnimationFrame(function () { requestAnimationFrame(function () { Promise.all(h.getAnimations().map(function (a) { return a.finished; })).then(d, d); }); });
   });
   /* declarative scoped accents: data-accent on any element added to the page, and (decision 0060) a data-accent,
      data-accent-variant or data-surfaces changed later with setAttribute, so a region's color follows its markup */
@@ -3974,7 +3971,7 @@ S4.register('accordion', function (scope) {
       var was = !b.hidden;
       if (!n && was) S4.util.release(b, (function (a) { return a && (a.querySelector('button, a[href], [tabindex]') || a); })(el._s4anchor && el._s4anchor.isConnected ? el._s4anchor : sItems(el)[0]));   /* its action had focus (decision 0076) */
       b.hidden = !n;
-      if (n && !was) S4.transition.emerge(b, { from: 'bottom' });   /* floating glass comes out of the bottom edge it lives at (0097) */
+      if (n && !was) S4.transition.emerge(b, { from: 'bottom' });
     }
     S4.util.emit(el, 's4-selection', { items: items, count: n });
   }
@@ -5190,7 +5187,7 @@ S4.register('accordion', function (scope) {
         var was = !this.bar.hidden;
         if (!count && was) S4.util.release(this.bar, this.tabRow && this.tabRow.isConnected ? this.tabRow : this.row(Math.max(0, Math.min(this.current, this.items.length - 1))));   /* its Delete or Clear had focus */
         this.bar.hidden = !count;
-        if (count && !was) S4.transition.emerge(this.bar, { from: 'bottom' });   /* floating glass (decision 0097) */
+        if (count && !was) S4.transition.emerge(this.bar, { from: 'bottom' });
       }
       /* a filter that hides selected rows says so once (they are still selected: the bar's actions include them) */
       if (hidden !== (this.saidHidden || 0)) { if (hidden && this.loaded) S4.util.say(hidden.toLocaleString() + ' of ' + count.toLocaleString() + ' selected not shown by the filter'); this.saidHidden = hidden; }
@@ -10181,51 +10178,42 @@ S4.register('sheet', function () {});
 })();
 
 /* ---- jump-pill/jump-pill.js ---- */
-/* Jump pill (decision 0097). data-jump="top" scrolls the window (or data-jump-in="#list", that scroller) to its start and shows
-   itself once the person is a screen down. S4.jumpPill(el, show) shows or hides any pill, glass emerging out of its edge. */
-(function () {
-  var S4 = window.S4;
-  S4.jumpPill = function (el, show) {
-    show = show !== false;
-    if (show === !el.hidden) return;
-    if (show) { el.hidden = false; S4.transition.emerge(el, { from: el.getAttribute('data-place') === 'top' ? 'top' : 'bottom' }); }
-    else { S4.util.release(el); S4.transition.emerge(el, { open: false }).then(function () { el.hidden = true; }); }
-  };
-  S4.register('jump-pill', function (scope) {
-    S4.util.all(scope, '.s4-jump-pill[data-jump]').forEach(function (el) {
-      if (!S4.util.once(el, 'jump')) return;
-      var box = el.getAttribute('data-jump-in') && document.querySelector(el.getAttribute('data-jump-in')), src = box || window;
-      var top = function () { return box ? box.scrollTop : window.scrollY; }, view = function () { return box ? box.clientHeight : innerHeight; };
-      var sync = function () { S4.jumpPill(el, top() > view()); };
-      src.addEventListener('scroll', sync, { passive: true });
-      el.addEventListener('click', function () { (box || window).scrollTo({ top: 0, behavior: S4.motion && S4.motion.reduced() ? 'auto' : 'smooth' }); });
-      sync();
-    });
+/* Jump pill (0097): data-jump, S4.jumpPill(el, show). See README. */
+S4.jumpPill = function (el, show) {
+  show = show !== false;
+  if (show === !el.hidden) return;
+  if (show) { el.hidden = false; S4.transition.emerge(el, { from: el.getAttribute('data-place') === 'top' ? 'top' : 'bottom' }); }
+  else { S4.util.release(el); S4.transition.emerge(el, { open: false }).then(function () { el.hidden = true; }); }
+};
+S4.register('jump-pill', function (scope) {
+  S4.util.all(scope, '.s4-jump-pill[data-jump]').forEach(function (el) {
+    if (!S4.util.once(el, 'jump')) return;
+    var box = document.querySelector(el.getAttribute('data-jump-in')), sc = box || window, y = function () { return box ? box.scrollTop : scrollY; };
+    var sync = function () { S4.jumpPill(el, y() > (box ? box.clientHeight : innerHeight)); };
+    sc.addEventListener('scroll', sync, { passive: true });
+    el.addEventListener('click', function () { sc.scrollTo({ top: 0, behavior: S4.motion.reduced() ? 'auto' : 'smooth' }); });
+    sync();
   });
-})();
+});
 
 /* ---- fast-index/fast-index.js ---- */
-/* Fast-scroll index (decision 0097): drag along .s4-index and the list jumps to the section whose letter is under the finger,
-   a glass bubble (.s4-index-bubble) naming it. Each letter is a link to its section, so the keyboard and a tap work without
-   this script. The jump is instant while dragging (nothing animates under the finger, decision 0052). */
+/* Fast-scroll index (0097): drag along .s4-index to jump. See README. */
 S4.register('fast-index', function (scope) {
   S4.util.all(scope, '.s4-index').forEach(function (rail) {
     if (!S4.util.once(rail, 'index')) return;
-    var bubble = rail.querySelector('.s4-index-bubble'), down = false, now = null;
+    var bubble = rail.querySelector('.s4-index-bubble'), down, now;
     function at(e) {
-      var ls = [].slice.call(rail.querySelectorAll('.s4-index-letter')), r = rail.getBoundingClientRect(), i = 0;
-      ls.forEach(function (l, k) { var b = l.getBoundingClientRect(); if (e.clientY >= b.top) i = k; });
-      var l = ls[i]; if (!l || l === now) return; now = l;
-      ls.forEach(function (x) { x.removeAttribute('aria-current'); }); l.setAttribute('aria-current', 'true');
-      if (bubble) { bubble.textContent = l.textContent; var b = l.getBoundingClientRect(); rail.style.setProperty('--_y', (b.top + b.height / 2 - r.top) + 'px'); }
+      var ls = [].slice.call(rail.querySelectorAll('.s4-index-letter')), i = 0, l, b;
+      ls.forEach(function (x, k) { if (e.clientY >= x.getBoundingClientRect().top) i = k; });
+      if (!(l = ls[i]) || l === now) return;
+      now = l; b = l.getBoundingClientRect();
+      bubble.textContent = l.textContent; rail.style.setProperty('--_y', b.top + b.height / 2 - rail.getBoundingClientRect().top + 'px');
       var to = document.querySelector(l.getAttribute('href')); if (to) to.scrollIntoView({ block: 'start', behavior: 'instant' });
-      S4.util.say(l.textContent);
     }
-    rail.addEventListener('pointerdown', function (e) { if (e.button) return; down = true; now = null; rail.setPointerCapture(e.pointerId); rail.setAttribute('data-held', ''); e.preventDefault(); at(e); });
+    function up() { down = 0; rail.removeAttribute('data-held'); }
+    rail.addEventListener('pointerdown', function (e) { if (e.button) return; down = 1; now = 0; rail.setPointerCapture(e.pointerId); rail.setAttribute('data-held', ''); e.preventDefault(); at(e); });
     rail.addEventListener('pointermove', function (e) { if (down) at(e); });
-    function up() { down = false; rail.removeAttribute('data-held'); }
     rail.addEventListener('pointerup', up); rail.addEventListener('pointercancel', up);
-    rail.addEventListener('click', function (e) { if (e.detail && e.target.closest('.s4-index-letter')) e.preventDefault(); });   /* the drag already went there */
   });
 });
 
