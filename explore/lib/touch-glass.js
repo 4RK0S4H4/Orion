@@ -37,7 +37,13 @@
     var sl = field.querySelector('.tg-sl'), input = sl.querySelector('input'), out = field.querySelector('output'), rail = sl.querySelector('.tg-rail');
     var bub = sl.querySelector('.tg-bub-num'), stops = sl.hasAttribute('data-stops'), step = +input.step || 1;
     var active = null;
-    function text(v) { var t = String(Math.round(v)); out.textContent = t + '%'; if (bub) bub.textContent = t + '%'; }
+    var label = field.querySelector('label');
+    /* the chip stays clear of the label's words: near the start it slides inward along the track, never under the finger (it stays above the thumb's row) */
+    function nudge(v) {
+      var half = (parseFloat(getComputedStyle(sl).getPropertyValue('--cw')) || 56) / 2, r = rail.getBoundingClientRect(), l = label.getBoundingClientRect(), tx = r.left + (v - +input.min) / ((+input.max - +input.min) || 1) * r.width;
+      sl.style.setProperty('--nx', (r.width ? Math.max(0, l.right + 8 + half - tx) : 0).toFixed(1) + 'px');
+    }
+    function text(v) { var t = String(Math.round(v)); out.textContent = t + '%'; if (bub) bub.textContent = t + '%'; nudge(v); }
     function paint(p) { sl.style.setProperty('--p', p); }
     function set(v) { input.value = v; text(v); paint((v - input.min) / (input.max - input.min)); }
     function fromX(x) {
@@ -60,14 +66,14 @@
     /* Hold, and Play Drag: a scripted drag you can freeze with the scrubber (it stands in for a finger, so it has its own timing) */
     return {
       put: set,
-      hold: function (on) { sl.toggleAttribute('data-held', on); },
+      hold: function (on) { nudge(+input.value); sl.toggleAttribute('data-held', on); },
       play: function () {
         var from = +input.value / 100, to = from < .5 ? 1 : 0, mid = from + (to - from) * .55, dur = 1800, list = [];
         var pos = sl.querySelector('.tg-pos'), fill = sl.querySelector('.tg-fill'), fin = sl.querySelector('.tg-fill-in'), hw = getComputedStyle(sl).getPropertyValue('--hw').trim();
         var at = function (p) { return [
           'translateX(' + p * 100 + '%)',
-          'translateX(calc(' + hw + ' + ' + p + ' * (100% - 2 * ' + hw + ') - 100%))',
-          'translateX(calc(100% - ' + hw + ' - ' + p + ' * (100% - 2 * ' + hw + ')))']; };
+          'translateX(calc(' + hw + ' + ' + p + ' * (100% - 2 * ' + hw + ') - 100% + var(--held) * var(--dx) * ' + (1 - 2 * p) + '))',
+          'translateX(calc(100% - ' + hw + ' - ' + p + ' * (100% - 2 * ' + hw + ') - var(--held) * var(--dx) * ' + (1 - 2 * p) + '))']; };
         var kf = function (i) { return [from, mid, to].map(function (p, n) { return { transform: at(p)[i], offset: [0, .45, 1][n] }; }); };
         sl.setAttribute('data-held', '');
         list.push(pos.animate(kf(0), { duration: dur, easing: 'ease-in-out' }), fill.animate(kf(1), { duration: dur, easing: 'ease-in-out' }), fin.animate(kf(2), { duration: dur, easing: 'ease-in-out' }));
@@ -75,7 +81,7 @@
         var tick = function () {
           if (!list.length || list[0].playState === 'finished' || list[0].playState === 'idle') return;
           var r = rail.getBoundingClientRect(), k = pos.getBoundingClientRect();
-          text(clamp((k.left - r.left) / r.width, 0, 1) * 100); requestAnimationFrame(tick);
+          var q = clamp((k.left - r.left) / r.width, 0, 1); paint(q); text(q * 100); requestAnimationFrame(tick);
         };
         requestAnimationFrame(tick);
         list[0].finished.then(function () { list.forEach(function (a) { a.cancel(); }); sl.removeAttribute('data-held'); set(Math.round(to * 100)); }, function () {});

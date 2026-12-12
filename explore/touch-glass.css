@@ -64,11 +64,11 @@
 }
 /* the fill is a full-width bar slid into place (transform only); what is printed in it is slid back, so it stays put */
 .tg-fill, .tg-fill-in, .tg-marks { position: absolute; inset: 0; }
-.tg-fill { overflow: hidden; background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); transform: translateX(calc(var(--hw) + var(--p) * (100% - 2 * var(--hw)) - 100%)); }
-.tg-fill-in { transform: translateX(calc(100% - var(--hw) - var(--p) * (100% - 2 * var(--hw)))); }
+.tg-fill { overflow: hidden; background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); transform: translateX(calc(var(--hw) + var(--p) * (100% - 2 * var(--hw)) - 100% + var(--sh))); }
+.tg-fill-in { transform: translateX(calc(100% - var(--hw) - var(--p) * (100% - 2 * var(--hw)) - var(--sh))); }
 .tg-rail { position: absolute; inset-inline: calc(var(--_pad) + var(--hw)); top: 50%; block-size: 0; pointer-events: none; }
 .tg-pos { position: absolute; inset-inline-start: 0; top: 0; inline-size: 100%; block-size: 0; transform: translateX(calc(var(--p) * 100%)); }
-.tg-knob { position: absolute; left: 0; top: 0; inline-size: 0; block-size: 0; color: var(--md-sys-color-on-surface); }
+.tg-knob { position: absolute; left: 0; top: 0; inline-size: 0; block-size: 0; color: var(--md-sys-color-on-surface); transform: translateX(var(--sh)); }
 .tg-swell { position: absolute; left: 0; top: 0; inline-size: 0; block-size: 0; transition: transform var(--s4-motion-emerge-calm); }
 .tg-glass {
   position: absolute;
@@ -90,6 +90,7 @@
    outer edge lines up with the track's end at 0 and at the maximum), so a dot sits at the same inset-and-scale as the thumb. */
 .tg-dot { position: absolute; top: 50%; left: calc(var(--hw) + var(--k) * (100% - 2 * var(--hw))); inline-size: 4px; block-size: 4px; border-radius: var(--md-sys-shape-corner-full); background: currentColor; transform: translate(-50%, -50%); }
 
+@property --held { syntax: '<number>'; inherits: true; initial-value: 0; }
 /* ---------- the three drafts (round 0079): the original slim slider, a glass you can see ----------
    Shared: a 16 track, a slim vertical bar thumb, and the fill's edge exactly at the thumb's centre. At rest the track opens a gap
    either side of the bar (--gap), as the published slider does; the gap is a patch in the surface's own colour (--tg-surface)
@@ -97,7 +98,9 @@
    (--chip-gap), over the label row if need be: its glass blurs the label, and it follows the thumb. */
 .tg-sl {
   --_h: 56px; --_th: 16px;
-  --hw: 5px;                 /* how far the thumb's centre stays in from each end of the track: half the widest the thumb gets, so it never overhangs */
+  --hw: 2px;                 /* how far the resting thumb's centre stays in from each end of the track: half its width, so it sits flush at 0 and at the maximum */
+  --dx: 3px;                 /* how much more the held thumb's half-width is: while held the whole thumb shifts that far inward at the ends (and not at all in the middle), so the grown thumb is flush too */
+  --sh: calc(var(--held) * var(--dx) * (1 - 2 * var(--p)));
   --gap: 6px;                /* the published slider's gap */
   --bw: 4px; --bh: 44px;     /* the solid bar at rest */
   --kw: 10px; --kh: 48px;    /* the glass bar, held */
@@ -106,6 +109,8 @@
   --_tint: var(--tg-clear);
 }
 .tg-field:has(> .tg-sl) { gap: 4px; padding-block-start: 24px; }   /* room above the label row: the chip may reach past it */
+.tg-sl { transition: --held var(--s4-motion-emerge-calm); }
+.tg-sl:is([data-held], :has(> input:focus-visible)) { --held: 1; transition: --held var(--s4-motion-emerge); }
 .tg-sl .tg-swell { transform: scale(.4, .917); transition: transform var(--s4-motion-emerge-calm); }
 .tg-sl:is([data-held], :has(> input:focus-visible)) .tg-swell { transform: none; transition: transform var(--s4-motion-emerge); }
 .tg-glass {
@@ -117,7 +122,7 @@
 .tg-bar { position: absolute; left: 0; top: 0; inline-size: var(--bw); block-size: var(--bh); border-radius: var(--md-sys-shape-corner-full); background: var(--md-sys-color-primary); transform: translate(-50%, -50%); transition: transform var(--s4-motion-emerge-calm), opacity var(--s4-motion-state); }
 .tg-cut { position: absolute; left: 0; top: 0; inline-size: calc(var(--bw) + 2 * var(--gap)); block-size: var(--_th); background: var(--tg-surface, var(--md-sys-color-surface)); transform: translate(-50%, -50%); transition: transform var(--s4-motion-emerge-calm); }
 /* the chip: standard glass (75%), the number in it; it rises out of the thumb and sits --chip-gap above the held thumb's top */
-.tg-bub { position: absolute; left: 0; bottom: calc(var(--kh) / 2 + var(--chip-gap)); inline-size: 0; block-size: 0; }
+.tg-bub { position: absolute; left: 0; bottom: calc(var(--kh) / 2 + var(--chip-gap)); inline-size: 0; block-size: 0; transform: translateX(var(--nx, 0px)); }   /* --nx: the chip moves inward along the track just far enough to keep clear of the label's words (script) */
 .tg-bub-glass, .tg-bub-num { position: absolute; left: 0; bottom: 0; inline-size: var(--cw); block-size: var(--ch); }
 .tg-bub-glass {
   border-radius: var(--md-sys-shape-corner-full);
@@ -147,13 +152,13 @@
 
 /* G, Original with a Glass Chip: today's slider as it is (gaps stay open, the bar stays solid and only grows a little, 4 by 44 to
    6 by 50); the glass lives in the chip, a little larger, which rises 8 above the thumb over the label row. */
-.tg-sl[data-opt="g"] { --hw: 3px; --kw: 6px; --kh: 50px; --chip-gap: 8px; --cw: 64px; --ch: 36px; }
+.tg-sl[data-opt="g"] { --hw: 2px; --dx: 1px; --kw: 6px; --kh: 50px; --chip-gap: 8px; --cw: 64px; --ch: 36px; }
 .tg-sl[data-opt="g"] .tg-swell { display: none; }
 .tg-sl[data-opt="g"]:is([data-held], :has(> input:focus-visible)) .tg-bar { transform: translate(-50%, -50%) scale(1.5, 1.136); transition: transform var(--s4-motion-emerge); }
 
 /* H, Glass in Place: the held thumb keeps exactly its rest size. The rest bar is a touch wider (8 by 44) so its glass can read;
    held it turns to clear glass in the same box (no growth) and the gap closes under it. Chip 10 above. */
-.tg-sl[data-opt="h"] { --hw: 4px; --bw: 8px; --bh: 44px; --kw: 8px; --kh: 44px; }
+.tg-sl[data-opt="h"] { --hw: 4px; --dx: 0px; --bw: 8px; --bh: 44px; --kw: 8px; --kh: 44px; }
 .tg-sl[data-opt="h"] .tg-swell { transform: none; }
 .tg-sl[data-opt="h"]:is([data-held], :has(> input:focus-visible)) .tg-cut { transform: translate(-50%, -50%) scaleX(0); transition: transform var(--s4-motion-emerge); }
 .tg-sl[data-opt="h"]:is([data-held], :has(> input:focus-visible)) .tg-bar { opacity: 0; }
