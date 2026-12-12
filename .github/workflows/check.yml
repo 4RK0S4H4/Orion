@@ -297,8 +297,9 @@ jobs:
           path: tests/out
           if-no-files-found: ignore
 
-  # Aggregates. Their names are what branch protection and status checks look for. Each passes when everything behind it
-  # passed; a job skipped on the quick path counts as passed only there (on the full path a skipped job is a failure).
+  # Aggregates. Their names are what branch protection and status checks look for. Each passes only when the path's own jobs
+  # passed: on the full path every heavy job must be success (and "labs" skipped); on the quick path the heavy jobs must be
+  # skipped on purpose and "labs" success. Anything else (failure, cancelled, a skip that was not planned) fails.
   pages:
     needs: [plan, suite-chromium, site-pages, site-checker, site-misc, labs]
     if: always()
@@ -306,13 +307,15 @@ jobs:
     steps:
       - env:
           FULL: ${{ needs.plan.outputs.full }}
-          RESULTS: ${{ join(needs.*.result, ' ') }}
+          PLAN: ${{ needs.plan.result }}
+          HEAVY: ${{ needs.suite-chromium.result }} ${{ needs.site-pages.result }} ${{ needs.site-checker.result }} ${{ needs.site-misc.result }}
+          LABS: ${{ needs.labs.result }}
         run: |
-          echo "full path: $FULL; results: $RESULTS"
-          for r in $RESULTS; do
-            if [ "$r" = success ] || { [ "$r" = skipped ] && [ "$FULL" = false ]; }; then continue; fi
-            echo "::error::a job behind \"pages\" ended $r"; exit 1
-          done
+          echo "plan $PLAN, full path: $FULL, heavy: $HEAVY, labs: $LABS"
+          [ "$PLAN" = success ] || { echo "::error::plan ended $PLAN"; exit 1; }
+          if [ "$FULL" = true ]; then want_heavy=success; want_labs=skipped; else want_heavy=skipped; want_labs=success; fi
+          for r in $HEAVY; do [ "$r" = "$want_heavy" ] || { echo "::error::a job behind pages ended $r, expected $want_heavy"; exit 1; }; done
+          [ "$LABS" = "$want_labs" ] || { echo "::error::labs ended $LABS, expected $want_labs"; exit 1; }
   browsers-webkit:
     name: browsers (webkit)
     needs: [plan, suite-webkit, webkit-extras]
@@ -321,13 +324,13 @@ jobs:
     steps:
       - env:
           FULL: ${{ needs.plan.outputs.full }}
-          RESULTS: ${{ join(needs.*.result, ' ') }}
+          PLAN: ${{ needs.plan.result }}
+          HEAVY: ${{ needs.suite-webkit.result }} ${{ needs.webkit-extras.result }}
         run: |
-          echo "full path: $FULL; results: $RESULTS"
-          for r in $RESULTS; do
-            if [ "$r" = success ] || { [ "$r" = skipped ] && [ "$FULL" = false ]; }; then continue; fi
-            echo "::error::a job behind \"browsers (webkit)\" ended $r"; exit 1
-          done
+          echo "plan $PLAN, full path: $FULL, jobs: $HEAVY"
+          [ "$PLAN" = success ] || { echo "::error::plan ended $PLAN"; exit 1; }
+          if [ "$FULL" = true ]; then want=success; else want=skipped; fi
+          for r in $HEAVY; do [ "$r" = "$want" ] || { echo "::error::a job behind browsers (webkit) ended $r, expected $want"; exit 1; }; done
   browsers-firefox:
     name: browsers (firefox)
     needs: [plan, suite-firefox]
@@ -336,10 +339,10 @@ jobs:
     steps:
       - env:
           FULL: ${{ needs.plan.outputs.full }}
-          RESULTS: ${{ join(needs.*.result, ' ') }}
+          PLAN: ${{ needs.plan.result }}
+          HEAVY: ${{ needs.suite-firefox.result }}
         run: |
-          echo "full path: $FULL; results: $RESULTS"
-          for r in $RESULTS; do
-            if [ "$r" = success ] || { [ "$r" = skipped ] && [ "$FULL" = false ]; }; then continue; fi
-            echo "::error::a job behind \"browsers (firefox)\" ended $r"; exit 1
-          done
+          echo "plan $PLAN, full path: $FULL, jobs: $HEAVY"
+          [ "$PLAN" = success ] || { echo "::error::plan ended $PLAN"; exit 1; }
+          if [ "$FULL" = true ]; then want=success; else want=skipped; fi
+          for r in $HEAVY; do [ "$r" = "$want" ] || { echo "::error::a job behind browsers (firefox) ended $r, expected $want"; exit 1; }; done
