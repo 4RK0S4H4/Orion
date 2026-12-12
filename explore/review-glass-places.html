@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Orion: Glass Places</title>
+<link rel="stylesheet" href="../components/orion.css?v=7056cfe">
+<link rel="stylesheet" href="glass-places.css?v=68eee17">
+<style>
+/* The quiz around the previews: layout only (decision 0048). Looks come from Orion; the drafts live in glass-places.css. */
+body { margin: 0; background: var(--md-sys-color-surface); color: var(--md-sys-color-on-surface); }
+.lab { max-inline-size: var(--s4-layout-content-wide, 1200px); margin: 0 auto; padding: var(--s4-space-6) var(--s4-space-4) 200px;   /* room under the last demo for the answers pill */ display: flex; flex-direction: column; gap: var(--s4-space-10); }
+.lab h1, .lab h2, .lab p { margin: 0; }
+.lab-intro { display: flex; flex-direction: column; gap: var(--s4-space-3); max-inline-size: 72ch; }
+.lab-intro p, .lab-sec > p { color: var(--md-sys-color-on-surface-variant); max-inline-size: 72ch; }
+.lab-sec { display: flex; flex-direction: column; gap: var(--s4-space-2); }
+.lab-sec > .rv-group { --rv-min: 840px; margin-block-start: var(--s4-space-3); }
+.lab-sec > .rv-group[data-narrow] { --rv-min: 300px; }
+.lab-more { margin-block-start: var(--s4-space-3); max-inline-size: 72ch; }
+</style>
+</head>
+<body>
+<main class="lab">
+  <header class="lab-intro">
+    <h1 class="s4-headline-small">Glass Places</h1>
+    <p class="s4-body-large">Where should glass go? Pick per place.</p>
+    <p>Each place shows the real element over real, busy content, light and dark. Glass uses Orion’s own numbers (tint 75%, blur 8, saturate 150%, one hairline) and never grows. Drafts only: nothing here is in Orion yet.</p>
+  </header>
+
+  <section class="lab-sec" aria-labelledby="q1">
+    <h2 class="s4-title-large" id="q1">1. The Switch Knob While Held</h2>
+    <p>You liked glass on small things you hold. The switch stays the one you have (a small knob off, bigger on, bigger again pressed). Should the held knob turn to clear glass?</p>
+    <div class="rv-group" id="g-knob"></div>
+  </section>
+
+  <section class="lab-sec" aria-labelledby="q2">
+    <h2 class="s4-title-large" id="q2">2. A “New Items” or “Back to Top” Pill</h2>
+    <p>It floats over a scrolling list, so the rows pass under it. Scroll the list in either phone.</p>
+    <div class="rv-group" id="g-pill"></div>
+  </section>
+
+  <section class="lab-sec" aria-labelledby="q3">
+    <h2 class="s4-title-large" id="q3">3. Labels and Controls Over Pictures</h2>
+    <p>A photo card’s caption, a video’s play button and scrub strip, and an image counter. Today’s rule says text over a photo is not glass.</p>
+    <div class="rv-group" id="g-pics"></div>
+  </section>
+
+  <section class="lab-sec" aria-labelledby="q4">
+    <h2 class="s4-title-large" id="q4">4. The Selection Bar</h2>
+    <p>What appears when you select several things.</p>
+    <div class="rv-group" id="g-sel"></div>
+  </section>
+
+  <section class="lab-sec" aria-labelledby="q5">
+    <h2 class="s4-title-large" id="q5">5. The Fast-Scroll Index Letter</h2>
+    <p>Drag the letters at the edge of the list; the letter you are on shows beside your finger.</p>
+    <div class="rv-group" id="g-index"></div>
+  </section>
+
+  <section class="lab-sec" aria-labelledby="q6">
+    <h2 class="s4-title-large" id="q6">6. A Chart Readout While You Scrub</h2>
+    <p>Drag across the chart; the value follows your finger.</p>
+    <div class="rv-group" id="g-read"></div>
+  </section>
+
+  <section class="lab-sec" aria-labelledby="q7">
+    <h2 class="s4-title-large" id="q7">7. Map Overlays</h2>
+    <p>Zoom and locate buttons and a “Search This Area” pill over a map.</p>
+    <div class="rv-group" id="g-map"></div>
+  </section>
+
+  <section class="lab-sec" aria-labelledby="q8">
+    <h2 class="s4-title-large" id="q8">8. Rule You’d Like</h2>
+    <p>Looking at all of it, which rule do you want?</p>
+    <div class="rv-group" id="g-rule" data-narrow></div>
+  </section>
+
+  <section class="lab-sec" aria-labelledby="q9">
+    <h2 class="s4-title-large" id="q9">9. Anything Else</h2>
+    <p>Another place for glass, a place you want solid, a detail you liked or hated. Saved and copied with your answers.</p>
+    <div class="s4-text-field lab-more"><textarea id="gp-more" rows="4"></textarea><label for="gp-more">Notes</label></div>
+  </section>
+</main>
+<footer></footer>
+<script src="../components/assets/icons.js?v=26e2185"></script>
+<script src="../components/orion.js?v=b60c38a"></script>
+<script src="lib/questions.js?v=248770b"></script>
+<script src="lib/review.js?v=d0148e9"></script>
+<script src="lib/glass-places.js?v=edaace3"></script>
+</body>
+</html>

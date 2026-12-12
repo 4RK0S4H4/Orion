@@ -5,7 +5,15 @@
 Read [`spec.md`](spec.md) for every rule that holds today, by topic (round 0074), [`framework.md`](framework.md) for how the
 system fits together and [`decisions/README.md`](decisions/README.md) for where each rule came from. The full log up to 2026-11-13 is in [`history/NEXT-2026-10-to-11-13.md`](history/NEXT-2026-10-to-11-13.md).
 
-## Now (2026-12-12, round 0080, branch `round80/slider-revert`, on round 0076): touch glass scaled back, 1.3.0 unreleased
+## Now (2026-12-12, round 0081, branch `round81/glass-places`): the Glass Places lab, waiting for the owner
+
+[`explore/review-glass-places.html`](../explore/review-glass-places.html) asks where glass should go, one place per question
+(the held switch knob, a New Items pill, labels and controls over pictures, the selection bar, the fast-scroll index letter,
+a chart readout, map overlays, and the rule). Drafts only: no component or token changed. The held knob's own numbers
+(tint 65%, blur 5, line 70%) were measured at 3.35:1 (light) and 3.86:1 (dark) at worst over monochrome and 12 accents.
+**Next:** wait for the owner's answers; then a decision record and the components.
+
+## Before (2026-12-12, round 0080, branch `round80/slider-revert`, on round 0076): touch glass scaled back, 1.3.0 unreleased
 
 The owner answered the Touch Glass lab ([`explore/review-touch-glass.html`](../explore/review-touch-glass.html)):
 decision [0095](decisions/0095-touch-glass-scaled-back.md). The slider is the round 0071 slider again (solid thumb, held or not);

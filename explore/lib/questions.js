@@ -376,6 +376,27 @@ window.S4_REVIEW_DEMOS = [
     ]
   },
   {
+    id: 'glass-places', title: 'Glass Places', href: 'explore/review-glass-places.html',
+    questions: [
+      { id: 'knob', label: 'The switch knob while held', help: 'The switch stays as it is; only the held knob changes.',
+        options: [{ v: 'A', label: 'Solid (Today)' }, { v: 'B', label: 'Glass While Held' }, { v: 'Other', label: 'Describe in notes' }] },
+      { id: 'pill', label: 'A New Items or Back to Top pill',
+        options: [{ v: 'A', label: 'Solid Tonal Pill (Today)' }, { v: 'B', label: 'Glass Pill' }, { v: 'Other', label: 'Describe in notes' }] },
+      { id: 'pictures', label: 'Labels and controls over pictures', help: 'A caption, a video\u2019s controls and an image counter.',
+        options: [{ v: 'A', label: 'Solid Scrim Chips' }, { v: 'B', label: 'Glass Chips' }, { v: 'Other', label: 'Describe in notes' }] },
+      { id: 'selection', label: 'The selection bar',
+        options: [{ v: 'A', label: 'Docked Into the Top Bar (Today)' }, { v: 'B', label: 'Floating Glass Bar Near the Bottom' }, { v: 'Other', label: 'Describe in notes' }] },
+      { id: 'index', label: 'The fast-scroll index letter',
+        options: [{ v: 'A', label: 'Solid Bubble' }, { v: 'B', label: 'Glass Bubble, Chip Shape' }, { v: 'Other', label: 'Describe in notes' }] },
+      { id: 'readout', label: 'A chart readout while you scrub',
+        options: [{ v: 'A', label: 'Solid Readout' }, { v: 'B', label: 'Glass Readout' }, { v: 'Other', label: 'Describe in notes' }] },
+      { id: 'map', label: 'Map overlays',
+        options: [{ v: 'A', label: 'Solid' }, { v: 'B', label: 'Glass' }, { v: 'Other', label: 'Describe in notes' }] },
+      { id: 'rule', label: 'Rule You\u2019d Like',
+        options: [{ v: 'A', label: 'Floating, Plus Small Things You Hold' }, { v: 'B', label: 'Also Anything Laid Over Pictures or Maps' }, { v: 'C', label: 'Keep It as Today' }, { v: 'Other', label: 'Describe in notes' }] }
+    ]
+  },
+  {
     id: 'dialogs-motion', title: 'Dialogs and Motion', href: 'explore/review-dialogs-motion.html',
     answersIntro: 'Pick one option per question. Question 3 is saved here as your notes. Answers save in this browser as you go, together with your answers from the other demos. Copy them here or from the hub, then paste them to Claude.',
     questions: [

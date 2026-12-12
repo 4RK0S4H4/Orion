@@ -1,0 +1,188 @@
+/* Glass Places lab drafts (explore/review-glass-places.html). Not part of Orion: nothing in components/ reads this.
+   Unlayered on purpose, so a draft wins over the bundle inside a Preview. Tokens only; every glass surface is Orion's own
+   (class s4-glass through the glass tokens), so its tint, blur, saturate, line and every solid fallback come from the bundle.
+   The one exception is the held switch knob (its numbers are the three custom properties below). Glass never changes size. */
+
+/* ---------- the quiz frames ---------- */
+.gp-pv { display: flex; flex-direction: column; gap: var(--s4-space-3); padding: var(--s4-space-3); }
+.gp-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 390px), 1fr)); gap: var(--s4-space-4); justify-items: center; }
+.gp-side { display: flex; flex-direction: column; gap: var(--s4-space-1); inline-size: 100%; max-inline-size: 390px; min-inline-size: 0; }
+.gp-side-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s4-space-2); min-block-size: 40px; }
+.gp-cap { font-size: var(--md-sys-typescale-label-medium-size); line-height: var(--md-sys-typescale-label-medium-line-height); font-weight: var(--md-sys-typescale-label-medium-weight); color: var(--md-sys-color-on-surface-variant); }
+.gp-note { margin: 0; font-size: var(--md-sys-typescale-body-small-size); line-height: var(--md-sys-typescale-body-small-line-height); color: var(--md-sys-color-on-surface-variant); }
+.gp-device { padding: var(--s4-space-1); border-radius: calc(var(--s4-shape-screen, 40px) + var(--s4-space-1)); background: var(--md-sys-color-surface-container-highest); }
+.gp-phone {
+  position: relative; display: flex; flex-direction: column; inline-size: 100%; block-size: var(--gp-h, 640px); overflow: hidden; isolation: isolate;
+  border-radius: var(--s4-shape-screen, 40px); background: var(--md-sys-color-surface); color: var(--md-sys-color-on-surface);
+}
+.gp-phone > .s4-top-app-bar { flex: none; }
+.gp-scroll { flex: 1; min-block-size: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: var(--s4-space-4); padding: var(--s4-space-2) var(--s4-space-4) var(--s4-space-6); }
+.gp-scroll.gp-flush { padding: 0; gap: 0; }
+.gp-card { margin: 0; padding: 0; list-style: none; border-radius: var(--md-sys-shape-corner-extra-large); background: var(--md-sys-color-surface-container); overflow: clip; }
+.gp-hint { margin: 0; font-size: var(--md-sys-typescale-body-small-size); color: var(--md-sys-color-on-surface-variant); }
+.gp-hero { position: relative; margin: 0; flex: none; aspect-ratio: 16 / 10; border-radius: var(--md-sys-shape-corner-extra-large); overflow: hidden; }
+.gp-hero.gp-short { aspect-ratio: 16 / 7; }
+.gp-hero > svg, .gp-photo > svg, .gp-thumb > svg { display: block; inline-size: 100%; block-size: 100%; }
+.gp-list { margin: 0; }
+.gp-thumb { position: relative; display: block; inline-size: 56px; block-size: 56px; border-radius: var(--md-sys-shape-corner-medium); overflow: hidden; }
+.gp-list .s4-list-leading > .gp-thumb { margin-inline: calc(-1 * var(--s4-space-2)) 0; }
+.gp-check { position: absolute; inset-block-end: 4px; inset-inline-end: 4px; display: grid; place-items: center; inline-size: 22px; block-size: 22px; border-radius: 50%; background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); }
+.gp-check .s4-icon { --s4-icon-size: 16px; inline-size: 16px; block-size: 16px; }
+
+/* ---------- the pictures: drawings that stand in for photos (fixed chart hues, so they read the same in every accent) ---------- */
+.gp-scene .s-sky { fill: color-mix(in srgb, var(--s4-chart-1) 38%, var(--md-sys-color-surface-bright)); }
+.gp-scene .s-sun { fill: var(--s4-chart-4); }
+.gp-scene .s-far { fill: color-mix(in srgb, var(--s4-chart-1) 70%, var(--md-sys-color-on-surface)); }
+.gp-scene .s-snow { fill: color-mix(in srgb, var(--md-sys-color-surface-bright) 90%, var(--s4-chart-1)); }
+.gp-scene .s-mid { fill: var(--s4-chart-3); }
+.gp-scene .s-near { fill: var(--s4-chart-6); }
+.gp-scene .s-tree { fill: color-mix(in srgb, var(--s4-chart-6) 60%, var(--md-sys-color-on-surface)); }
+.gp-scene .s-water { fill: color-mix(in srgb, var(--s4-chart-1) 62%, var(--md-sys-color-surface-bright)); }
+.gp-scene .s-ripple { fill: color-mix(in srgb, var(--md-sys-color-surface-bright) 70%, var(--s4-chart-1)); }
+.gp-scene .s-wave { stroke: color-mix(in srgb, var(--md-sys-color-surface-bright) 75%, var(--s4-chart-1)); }
+.gp-scene .s-sail { fill: var(--md-sys-color-surface-bright); }
+.gp-scene .s-hull { fill: var(--s4-chart-2); }
+.gp-scene .s-bld { fill: color-mix(in srgb, var(--s4-chart-1) 55%, var(--md-sys-color-on-surface)); }
+.gp-scene .s-b1 { fill: color-mix(in srgb, var(--s4-chart-5) 38%, var(--md-sys-color-on-surface)); }
+.gp-scene .s-b2 { fill: color-mix(in srgb, var(--s4-chart-3) 40%, var(--md-sys-color-on-surface)); }
+.gp-scene .s-win { fill: var(--s4-chart-4); }
+.gp-scene[data-v="1"] .s-sky { fill: color-mix(in srgb, var(--s4-chart-5) 40%, var(--md-sys-color-surface-bright)); }
+.gp-scene[data-v="2"] .s-sky { fill: color-mix(in srgb, var(--s4-chart-4) 32%, var(--md-sys-color-surface-bright)); }
+.gp-scene[data-v="3"] .s-sky { fill: color-mix(in srgb, var(--s4-chart-3) 32%, var(--md-sys-color-surface-bright)); }
+.gp-scene .s-row { stroke: color-mix(in srgb, var(--s4-chart-4) 60%, var(--s4-chart-3)); }
+.gp-scene .s-barn { fill: var(--s4-chart-2); }
+.gp-scene .s-roof { fill: color-mix(in srgb, var(--s4-chart-2) 60%, var(--md-sys-color-on-surface)); }
+.gp-scene .s-door { fill: color-mix(in srgb, var(--md-sys-color-surface-bright) 80%, var(--s4-chart-2)); }
+.gp-scene .s-bush { fill: var(--s4-chart-6); }
+
+/* ---------- rows ---------- */
+.gp-row { display: flex; align-items: center; gap: var(--s4-space-3); min-block-size: 72px; padding: var(--s4-space-2) var(--s4-space-4); }
+.gp-row + .gp-row { border-block-start: var(--s4-space-hairline) solid transparent; }
+.gp-row-ic { display: grid; place-items: center; inline-size: 40px; block-size: 40px; border-radius: 50%; background: var(--md-sys-color-surface-container-highest); color: var(--md-sys-color-on-surface-variant); flex: none; }
+.gp-row-text { display: flex; flex-direction: column; flex: 1; min-inline-size: 0; }
+.gp-row-text b { font-size: var(--md-sys-typescale-body-large-size); font-weight: 600; }
+.gp-row-text small { font-size: var(--md-sys-typescale-body-medium-size); color: var(--md-sys-color-on-surface-variant); }
+
+/* ================= 1. the switch knob ================= */
+/* A and B: a held switch is the pressed switch of today (the knob is 7/8 of the track's height), so the size is the same either way. */
+.gp-phone .s4-switch[data-held] { --_handle-size: calc(var(--_h) * 7 / 8); }
+/* B only: two marks on the track, a bar and a ring where the knob rests, so a clear knob has something under it to show. */
+.gp-mk { position: absolute; top: 50%; transform: translate(-50%, -50%); pointer-events: none; }
+.gp-mk-bar { inset-inline-start: calc(var(--s4-size-switch, 32px) / 2); inline-size: 2px; block-size: 12px; border-radius: var(--md-sys-shape-corner-full); background: var(--md-sys-color-outline); }
+.gp-mk-ring { inset-inline-start: calc(100% - var(--s4-size-switch, 32px) / 2); inline-size: 12px; block-size: 12px; box-sizing: border-box; border-radius: 50%; border: 2px solid var(--md-sys-color-outline); }
+.s4-switch:has(> input:checked) .gp-mk { background-color: var(--md-sys-color-on-primary); border-color: var(--md-sys-color-on-primary); }
+.s4-switch:has(> input:checked) .gp-mk-ring { background: none; }
+/* The held knob's own numbers: clearer than standard glass because the knob is small (28). These three are the only custom glass numbers in the lab. */
+.gp-phone { --gp-knob-tint: .65; --gp-knob-blur: 5px; --gp-knob-line: .7; }
+.s4-switch-handle.s4-glass {
+  --_glass-tint: var(--gp-knob-tint);
+  --s4-glass-blur-float: var(--gp-knob-blur);
+  --_line-strength: calc(var(--gp-knob-line) * 100%);
+  color: var(--md-sys-color-on-surface);
+}
+.s4-switch-handle.s4-glass::after { display: none; }
+
+/* ================= 2. the pill ================= */
+.gp-phone > .gp-pill { position: absolute; inset-block-start: calc(var(--s4-size-top-app-bar, 64px) + var(--s4-space-3)); inset-inline-start: 50%; transform: translateX(-50%); z-index: 3; }
+:root[dir="rtl"] .gp-phone > .gp-pill, .gp-phone:dir(rtl) > .gp-pill { transform: translateX(50%); }
+.gp-pill .s4-icon { margin-inline-end: var(--s4-space-2); }
+.gp-pill-glass {
+  display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; min-block-size: 40px; padding-inline: var(--s4-space-4); border: 0; border-radius: var(--md-sys-shape-corner-full); cursor: pointer;
+  color: var(--md-sys-color-on-surface); font: inherit; font-size: var(--md-sys-typescale-label-large-size); font-weight: var(--md-sys-typescale-label-large-weight); white-space: nowrap;
+}
+.gp-pill-label { white-space: nowrap; }
+
+/* ================= 3. over pictures ================= */
+.gp-pics { gap: var(--s4-space-3); }
+.gp-pics > .gp-photo { flex: 1 1 0; aspect-ratio: auto; min-block-size: 120px; }
+.gp-photo { position: relative; margin: 0; flex: none; aspect-ratio: 16 / 9; border-radius: var(--md-sys-shape-corner-extra-large); overflow: hidden; }
+.gp-chip, .gp-play, .gp-ctl, .gp-readout, .gp-bubble { box-sizing: border-box; color: var(--md-sys-color-on-surface); }
+.gp-solid { background: var(--md-sys-color-surface-container-highest); }
+/* a scrim chip over a picture: solid, the inverse of the page (dark in light mode), so it reads on any photo */
+.gp-chip.gp-scrim, .gp-play.gp-scrim, .gp-ctl.gp-scrim { background: var(--md-sys-color-inverse-surface); color: var(--md-sys-color-inverse-on-surface); }
+.gp-chip { position: absolute; display: inline-flex; align-items: center; gap: var(--s4-space-2); min-block-size: 36px; padding-inline: var(--s4-space-3); border-radius: var(--md-sys-shape-corner-full); font-size: var(--md-sys-typescale-label-large-size); font-weight: var(--md-sys-typescale-label-large-weight); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.gp-chip .s4-icon { inline-size: 20px; block-size: 20px; }
+.gp-pos-bl { inset-block-end: var(--s4-space-3); inset-inline-start: var(--s4-space-3); }
+.gp-pos-tr { inset-block-start: var(--s4-space-3); inset-inline-end: var(--s4-space-3); }
+.gp-play { position: absolute; inset-block-start: 50%; inset-inline-start: 50%; transform: translate(-50%, -62%); display: grid; place-items: center; inline-size: 56px; block-size: 56px; border-radius: 50%; }
+:root[dir="rtl"] .gp-play { transform: translate(50%, -62%); }
+.gp-ctl { position: absolute; inset-inline: var(--s4-space-3); inset-block-end: var(--s4-space-3); display: flex; align-items: center; gap: var(--s4-space-3); block-size: 40px; padding-inline: var(--s4-space-4); border-radius: var(--md-sys-shape-corner-full); }
+.gp-time { font-size: var(--md-sys-typescale-label-medium-size); font-variant-numeric: tabular-nums; font-weight: 600; }
+.gp-scrub { position: relative; flex: 1; block-size: 6px; border-radius: var(--md-sys-shape-corner-full); background: color-mix(in srgb, currentColor 28%, transparent); }
+.gp-scrub-fill { position: absolute; inset-block: 0; inset-inline-start: 0; inline-size: 22%; border-radius: inherit; background: currentColor; }
+.gp-scrub-dot { position: absolute; inset-block-start: 50%; inset-inline-start: 22%; inline-size: 14px; block-size: 14px; border-radius: 50%; background: currentColor; transform: translate(-50%, -50%); }
+
+/* ================= 4. selection ================= */
+.gp-phone > .gp-selbar {
+  position: absolute; inset-inline: var(--s4-space-4); inset-block-end: var(--s4-space-4); z-index: 3; box-sizing: border-box; inline-size: calc(100% - 2 * var(--s4-space-4)); block-size: 56px;
+  display: flex; align-items: center; gap: var(--s4-space-1); padding-inline: var(--s4-space-2); border-radius: var(--md-sys-shape-corner-full); color: var(--md-sys-color-on-surface);
+}
+.gp-selcount { flex: 1; min-inline-size: 0; margin-inline: var(--s4-space-2); font-size: var(--md-sys-typescale-title-medium-size); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gp-selbar .s4-icon-button { --_fg: var(--md-sys-color-on-surface); }
+.gp-under { padding-block-end: 88px; }
+
+/* ================= 5. the index letter ================= */
+.gp-sec { position: sticky; top: 0; z-index: 1; padding: var(--s4-space-1) var(--s4-space-4); background: var(--md-sys-color-surface-container-low); color: var(--md-sys-color-primary); font-weight: 600; font-size: var(--md-sys-typescale-label-large-size); list-style: none; }
+.gp-rail { position: absolute; inset-block: calc(var(--s4-size-top-app-bar, 64px) + var(--s4-space-2)) var(--s4-space-6); inset-inline-end: 0; inline-size: 28px; z-index: 3; display: flex; flex-direction: column; justify-content: space-between; align-items: center; touch-action: none; cursor: pointer; font-size: 10px; line-height: 1; font-weight: 600; color: var(--md-sys-color-on-surface-variant); }
+.gp-rail > span[data-on] { color: var(--md-sys-color-primary); }
+.gp-bubble {
+  position: absolute; z-index: 4; inset-inline-end: 40px; inset-block-start: calc(var(--s4-size-top-app-bar, 64px) + var(--s4-space-2) + var(--y, 40%)); transform: translateY(-50%);
+  display: grid; place-items: center; inline-size: 64px; block-size: 44px; border-radius: var(--md-sys-shape-corner-full);   /* the slider chip's shape: a pill, 44 tall */
+  font-size: var(--md-sys-typescale-title-large-size); font-weight: 600; pointer-events: none;
+  opacity: 0; transition: opacity var(--s4-motion-state);
+}
+.gp-phone[data-held] .gp-bubble { opacity: 1; }
+
+/* ================= 6. chart readout ================= */
+.gp-chartcard { padding: var(--s4-space-4); display: flex; flex-direction: column; gap: var(--s4-space-3); overflow: visible; }
+.gp-chart-head { display: flex; flex-direction: column; }
+.gp-chart-head b { font-size: var(--md-sys-typescale-title-medium-size); }
+.gp-chart-head small { color: var(--md-sys-color-on-surface-variant); font-size: var(--md-sys-typescale-body-small-size); }
+.gp-chart { --x: 60%; --y: 40%; --shift: 60%; position: relative; block-size: 210px; touch-action: pan-y; cursor: crosshair; margin-block-start: 24px; }
+.gp-chart > svg { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; overflow: visible; }
+.c-grid { stroke: var(--md-sys-color-outline-variant); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.c-line { vector-effect: non-scaling-stroke; }
+.c-l0 { stroke: var(--s4-chart-1); } .c-l1 { stroke: var(--s4-chart-2); } .c-l2 { stroke: var(--s4-chart-3); }
+.c-area { fill: color-mix(in srgb, var(--s4-chart-1) 16%, transparent); }
+.gp-cursor { position: absolute; inset-block: 0; inset-inline-start: var(--x); inline-size: 2px; margin-inline-start: -1px; background: var(--md-sys-color-on-surface-variant); opacity: .55; pointer-events: none; }
+.gp-dotmark { position: absolute; inset-inline-start: var(--x); inset-block-start: var(--y); inline-size: 12px; block-size: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background: var(--s4-chart-1); box-shadow: 0 0 0 3px var(--md-sys-color-surface-container); pointer-events: none; }
+.gp-readout { position: absolute; inset-block-start: var(--y); inset-inline-start: var(--shift); transform: translate(-50%, calc(-100% - 8px)); display: flex; flex-direction: column; align-items: center; justify-content: center; inline-size: 96px; block-size: 52px; border-radius: var(--md-sys-shape-corner-large); pointer-events: none; }
+.gp-readout b { font-size: var(--md-sys-typescale-title-medium-size); line-height: 1.2; font-variant-numeric: tabular-nums; }
+.gp-readout small { font-size: var(--md-sys-typescale-label-small-size); line-height: 1.2; }
+.gp-legend { display: flex; gap: var(--s4-space-4); margin: 0; padding: 0; list-style: none; font-size: var(--md-sys-typescale-label-medium-size); color: var(--md-sys-color-on-surface-variant); }
+.gp-legend i { display: inline-block; inline-size: 10px; block-size: 10px; border-radius: 50%; margin-inline-end: var(--s4-space-1); }
+.c-k0 { background: var(--s4-chart-1); } .c-k1 { background: var(--s4-chart-2); } .c-k2 { background: var(--s4-chart-3); }
+.gp-phone:not([data-held]) .gp-readout, .gp-phone:not([data-held]) .gp-cursor, .gp-phone:not([data-held]) .gp-dotmark { opacity: 0; }
+.gp-readout, .gp-cursor, .gp-dotmark { transition: opacity var(--s4-motion-state); }
+
+/* ================= 7. map ================= */
+.gp-mapwrap { position: relative; flex: 1; min-block-size: 0; overflow: hidden; }
+.gp-map { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; display: block; }
+.m-land { fill: color-mix(in srgb, var(--s4-chart-4) 10%, var(--md-sys-color-surface-container-low)); }
+.m-block { fill: color-mix(in srgb, var(--md-sys-color-on-surface) 7%, var(--md-sys-color-surface-container-low)); }
+.m-water { fill: color-mix(in srgb, var(--s4-chart-1) 55%, var(--md-sys-color-surface-bright)); }
+.m-park { fill: color-mix(in srgb, var(--s4-chart-3) 40%, var(--md-sys-color-surface-container-low)); }
+.m-tree { fill: color-mix(in srgb, var(--s4-chart-6) 70%, var(--md-sys-color-surface-container-low)); }
+.m-road { stroke-linecap: round; }
+.m-major { stroke: color-mix(in srgb, var(--s4-chart-4) 60%, var(--md-sys-color-surface-bright)); stroke-width: 9; }
+.m-minor { stroke: var(--md-sys-color-surface-bright); stroke-width: 5; }
+.m-route { stroke: var(--s4-chart-1); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+.m-label { fill: var(--md-sys-color-on-surface-variant); font-size: 12px; font-weight: 500; font-family: var(--md-sys-typescale-label-large-font); }
+.m-pin { fill: var(--s4-chart-2); } .m-pin-on { fill: var(--s4-chart-5); }
+.m-dot { fill: var(--md-sys-color-surface-bright); }
+.gp-mappill { position: absolute; inset-block-start: var(--s4-space-4); inset-inline-start: 50%; transform: translateX(-50%); z-index: 2; }
+.gp-mappill.s4-glass { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; min-block-size: 40px; padding-inline: var(--s4-space-4); border: 0; border-radius: var(--md-sys-shape-corner-full); cursor: pointer; color: var(--md-sys-color-on-surface); font: inherit; font-size: var(--md-sys-typescale-label-large-size); font-weight: var(--md-sys-typescale-label-large-weight); }
+.gp-mappill .s4-icon { margin-inline-end: var(--s4-space-2); }
+.gp-zoom { position: absolute; inset-inline-end: var(--s4-space-4); inset-block-start: 38%; z-index: 2; display: flex; flex-direction: column; inline-size: 48px; border-radius: var(--md-sys-shape-corner-large); overflow: clip; }
+.gp-zoom > button { all: unset; box-sizing: border-box; display: grid; place-items: center; inline-size: 48px; block-size: 48px; cursor: pointer; color: var(--md-sys-color-on-surface); }
+.gp-zoom > button:focus-visible { outline: var(--s4-focus-ring-width) solid var(--s4-focus-ring-color); outline-offset: calc(-1 * var(--s4-focus-ring-width)); }
+.gp-zoom-div { block-size: var(--s4-size-hairline); background: var(--md-sys-color-on-surface); opacity: .18; flex: none; }
+.gp-locate { all: unset; box-sizing: border-box; position: absolute; inset-inline-end: var(--s4-space-4); inset-block-start: calc(38% + 48px + 48px + 1px + var(--s4-space-3)); z-index: 2; display: grid; place-items: center; inline-size: 48px; block-size: 48px; border-radius: 50%; cursor: pointer; color: var(--md-sys-color-on-surface); }
+.gp-locate.gp-solid { background: var(--md-sys-color-surface-container-highest); }
+/* a scrim chip over a picture: solid, the inverse of the page (dark in light mode), so it reads on any photo */
+.gp-chip.gp-scrim, .gp-play.gp-scrim, .gp-ctl.gp-scrim { background: var(--md-sys-color-inverse-surface); color: var(--md-sys-color-inverse-on-surface); }
+.gp-locate:focus-visible { outline: var(--s4-focus-ring-width) solid var(--s4-focus-ring-color); outline-offset: var(--s4-focus-ring-offset); }
+
+@media (forced-colors: active) {
+  .gp-solid { forced-color-adjust: none; background: Canvas; border: 1px solid CanvasText; }
+}
