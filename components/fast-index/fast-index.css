@@ -27,6 +27,8 @@
     font-weight: var(--md-sys-typescale-label-large-weight);
     text-decoration: none;
   }
+  .s4-index-letter { position: relative; }
+  .s4-index-letter::after { content: ""; position: absolute; inset-block: -4px; inset-inline: 0; }
   .s4-index-letter:focus-visible { outline-offset: calc(-1 * var(--s4-focus-ring-width)); }
   .s4-index-bubble {
     position: absolute;
