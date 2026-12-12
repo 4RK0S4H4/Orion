@@ -7,8 +7,8 @@ stale: fix this page. Where this page and the code disagree, see [Discrepancies]
 
 - **Version:** 1.3.0, unreleased (`package.json`; 1.2.0 is the last release, 2026-12-06). Written 2026-12-11 against
   `s4-orion` at `ce39edd` (round 0070 merged); brought up to date in round 0076 (rounds 0071 to 0075 merged: decisions
-  0093 and 0094, issues 200 to 202 and 210 to 212); round 0077 adds 0093 part 1 (the glass slider thumb, accepted
-  2026-12-11).
+  0093 and 0094, issues 200 to 202 and 210 to 212); round 0077 adds 0093 part 1 (a glass slider thumb, accepted
+  2026-12-11), which round 0080's decision 0095 scales back (the thumb is solid, only the value chip is glass).
 - **In review:** nothing ([Appendix A](#appendix-a-in-review) is empty).
 - **Numbers** below were read from `tokens/src/*.tokens.json` (via `tokens/tokens.css`), `components/*/*.css`,
   `components/core/core.js` and `scripts/budgets.mjs`, not copied from older prose.
@@ -237,7 +237,7 @@ dial value in markup (`S4.theme.audit()`). Never invent a value. [0055, 0067, 00
 ### Where
 - **Only on what floats over content**: floating chrome and overlays. Floating glass: menus (and selects' lists, the date
   picker), tooltips and rich tooltips, snackbars, FABs, floating toolbars, floating panels, dialogs, the palette, the site
-  header's phone panel, a held slider thumb and its value bubble, and an app's own `.s4-glass`. Docked glass: the top app bar once content scrolls under it, the
+  header's phone panel, a slider's value chip, and an app's own `.s4-glass`. Docked glass: the top app bar once content scrolls under it, the
   site header once scrolled, the nav bar (tab bar), a docked toolbar, a modal or overlay rail. [0004, 0043, 0064]
 - **Never** on cards, panes, lists, fields, tables, body text, or anything in the page flow; a toolbar in the page flow is
   a solid joined button group. [0004, 0052]
@@ -387,17 +387,18 @@ dial value in markup (`S4.theme.audit()`). Never invent a value. [0055, 0067, 00
   `.s4-slider-thumb`.
 - Proof: `skill/orion/scripts/swap.mjs` (page checker and suite) presses every toggle and fails words that change with
   nothing moving (`tests/fixtures/bad-swap.html`).
-- **A held slider thumb is glass** (part 1, owner 2026-12-11), on every slider, continuous and with stops: the bar keeps
-  its shape and grows into its own slot in the track (16 x 52; Emerge, transform only; the solid bar fades with State) as
-  standard floating glass (tint 75%, blur 8, saturate 150%), its one device-pixel line in on-surface at
-  `--s4-glass-held-line-opacity` (0.55 light, 0.40 dark; the standard 20% line reads about 1.2:1, this is the least that
-  reads 3:1 against its glass, the fill, the track and the page, proven by `check-glass`: worst 3.03:1 light, 3.14:1
-  dark). The value label is a bubble of standard glass that comes out of the thumb (Emerge; the number never scales);
-  while it shows, the row's own value (a heading's output, an `<output for>`) fades and keeps its place.
-  Solid where glass is solid and in forced colors. Proof: `skill/orion/scripts/slider.mjs` (page checker and suite) holds
-  each slider, freezes press and release at 25/50/75%, and fails a thumb that turns round, a held thumb that is not glass,
-  glass where glass is solid, a number that rolls while dragging and a value shown twice
-  (`tests/fixtures/bad-slider-round.html`, `bad-slider-roll.html`, `bad-slider-twice.html`).
+- **The slider thumb is solid, its value chip is glass** (0095, owner 2026-12-12, amending 0093 part 1): the thumb is the
+  solid bar, narrowing to 2dp while pressed, held or not; never glass. The value chip (`data-label`) is standard floating
+  glass (tint 75%, blur 8, saturate 150%, one `--s4-glass-edge-line` hairline, `on-surface` text, through the glass
+  tokens) that comes out of the thumb by Emerge (the number never scales), sits close above the thumb, never under the
+  finger, and slides along the track just far enough to stay inside the slider's row at both ends (`--_cs`, set by
+  `slider.js`). While it shows (held, or keyboard focus) the row's own value (a heading's output, an `<output for>`) fades
+  and keeps its place, so the value never shows twice. Solid where glass is solid and in forced colors. No moving part
+  (thumb, switch knob, nav tab, button group, dragged row) turns to glass; where glass goes next waits for a later lab.
+  Proof: `skill/orion/scripts/slider.mjs` (page checker and suite) holds each slider, freezes press and release at
+  25/50/75%, and fails a thumb that turns to glass, a chip that is not glass, wraps, leaves its row at either end or is
+  see-through where glass is solid, a number that rolls while dragging and a value shown twice
+  (`tests/fixtures/bad-slider-glass.html`, `bad-slider-chip-out.html`, `bad-slider-roll.html`, `bad-slider-twice.html`).
 
 ## 8. Placement and places
 
@@ -746,7 +747,7 @@ accent button beside the main action, labels that look sentence case [0070, 0082
 ## Appendix A: in review
 
 Built and merged, but waiting for the owner's pick; not a rule until picked. **None:** decision 0093 part 1 (the glass
-slider thumb) was accepted on 2026-12-11 and is in section 7.
+slider thumb) was accepted on 2026-12-11 and scaled back by 0095 on 2026-12-12 (section 7).
 
 ---
 

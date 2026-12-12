@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Known Bad: Slider Bubble Out Of Its Row</title>
+<!-- Known-bad fixture (decision 0095). tests/checker.mjs expects the page checker to FAIL this page with the message
+     named in tests/checker.mjs. Never "fix" it: it exists to prove the rule fires. -->
+<link rel="stylesheet" href="../../components/orion.css">
+<style>
+  /* the bug: the bubble is pinned over the handle, so at the ends of the track it sticks out of the slider's row */
+  .bsc-slider .s4-slider-label { transform: translateX(-50%) !important; }
+</style>
+</head>
+<body>
+<main class="s4-content" style="max-inline-size: 640px; margin: auto; padding: 96px 24px 24px">
+  <label class="s4-label-large" for="bsc-volume">Volume</label>
+  <div class="s4-slider bsc-slider" data-label><input type="range" id="bsc-volume" min="0" max="100" value="60"></div>
+</main>
+<script src="../../components/assets/icons.js"></script>
+<script src="../../components/orion.js"></script>
+</body>
+</html>

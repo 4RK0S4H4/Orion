@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Known Bad: Round Slider Thumb</title>
-<!-- Known-bad fixture (decision 0093 part 1). tests/checker.mjs expects the page checker to FAIL this page with the message
+<title>Known Bad: Glass Slider Thumb</title>
+<!-- Known-bad fixture (decision 0095). tests/checker.mjs expects the page checker to FAIL this page with the message
      named in tests/checker.mjs. Never "fix" it: it exists to prove the rule fires. -->
 <link rel="stylesheet" href="../../components/orion.css">
 <style>
-  /* the bug: the held thumb's glass grows into a round lens instead of staying a bar */
-  .bsr-slider .s4-slider-handle::before { --_held-w: 44px; --_held-h: 44px; }
+  /* the bug: the held thumb turns to glass instead of staying the solid bar */
+  .bsr-slider .s4-slider-handle::before { content: ""; position: absolute; inset: 0; backdrop-filter: blur(8px); background: color-mix(in srgb, canvas 40%, transparent); }
 </style>
 </head>
 <body>

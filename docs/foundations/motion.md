@@ -58,8 +58,7 @@ manipulation, like the thumb); it rolls only for keys, an exact field or a chang
 numbers cross-fade instead. Instant on purpose: typing (and what each keystroke updates), reduced motion (except fades), a
 page's first drawing and large data refreshes. A discrete slider (`data-stops`) glides its thumb, fill and gap to the nearest
 stop on the ink spring, the one thing Orion animates under a finger (0093 amends 0052); a continuous slider stays under the
-finger. A held slider thumb is glass in place (Emerge from the bar's own footprint, keeping its bar shape; the solid bar
-fades with State), and its value bubble comes out of it by Emerge. The page checker presses every toggle and fails one whose words or icon change with nothing moving (`swap.mjs`).
+finger. A held slider thumb stays the solid bar; its glass value chip comes out of it by Emerge (0095). The page checker presses every toggle and fails one whose words or icon change with nothing moving (`swap.mjs`).
 
 **Picking one:** did a control change (State, Ink, Morph, Bend)? Did something new show up (Reveal in the page, Emerge
 if it floats over it, out of whatever caused it)? Did the view change (Switch)? Is the app

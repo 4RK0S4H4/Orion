@@ -10,10 +10,9 @@ S4.register('slider', function (scope) {
     var mk = function (cls, parent) { var e = document.createElement('span'); e.className = cls; e.setAttribute('aria-hidden', 'true'); (parent || s).appendChild(e); return e; };
     var track = mk('s4-slider-track'), stops = mk('s4-slider-stops'), thumb = mk('s4-slider-thumb');
     var handle = mk('s4-slider-handle', thumb);
-    var label = mk('s4-slider-value', mk('s4-slider-label', handle));
+    var label = mk('s4-slider-value', mk('s4-slider-label', handle)), bubble = label.parentNode;
     [track, stops, thumb].forEach(function (e) { s.insertBefore(e, input); });   /* the input stays last, on top */
-    /* data-value="heading" (decision 0063): the label and the value on one row above the track, and an optional paired
-       number field for an exact value; both stay in step with the range */
+    /* data-value="heading" (0063): label and value on one row above the track, and an optional paired number field */
     var out = null, exact = null;
     if (s.dataset.value === 'heading') {
       var head = s.querySelector(':scope > .s4-slider-head');
@@ -29,7 +28,6 @@ S4.register('slider', function (scope) {
         head.appendChild(exact);
         ['min', 'max', 'step'].forEach(function (a) { if (!exact.hasAttribute(a) && input.hasAttribute(a)) exact.setAttribute(a, input.getAttribute(a)); });
         if (!exact.getAttribute('aria-label') && !exact.labels.length) exact.setAttribute('aria-label', ((head.querySelector('label') || {}).textContent || 'Value').trim() + ', Exact');
-        /* a text field with inputmode shows the number grouped ("2,400,000") while it is not being typed in */
         var grouped = exact.type !== 'number';
         exact.addEventListener('focus', function () { if (grouped) exact.value = input.value; });
         exact.addEventListener('blur', function () { if (grouped) exact.value = Number(input.value).toLocaleString(); });
@@ -50,18 +48,20 @@ S4.register('slider', function (scope) {
       var v = parseFloat(input.value);
       s.style.setProperty('--_value', max > min ? (v - min) / (max - min) : 0);
       s.style.setProperty('--_steps', Math.max(1, Math.round((max - min) / step)));
-      /* the number follows a held thumb; it rolls (0093) only for keys and the exact field; the first drawing is plain */
+      /* the number follows a held thumb; it rolls (0093, calm) only for keys and the exact field; the first drawing is plain */
       var held = s.hasAttribute('data-dragging');
       [label, out].forEach(function (e) { if (!e) return; if (S4.transition && e._s4to != null && !held) S4.transition.roll(e, fmt(v)); else { e.removeAttribute('data-s4-rolling'); e.textContent = e._s4to = fmt(v); } });
+      /* --_cs: how far (px, inline) the bubble slides in to stay inside the row at the ends */
+      if ('label' in s.dataset) { var w = s.clientWidth, x = 1 + (max > min ? (v - min) / (max - min) : 0) * (w - 2), h = bubble.offsetWidth / 2; s.style.setProperty('--_cs', Math.max(0, h - x) - Math.max(0, x + h - w) + 'px'); }
       if (exact && document.activeElement !== exact) exact.value = exact.type === 'number' ? input.value : Number(input.value).toLocaleString();
       if (s.dataset.prefix || s.dataset.suffix) input.setAttribute('aria-valuetext', fmt(v));
     };
     input.addEventListener('input', function () { sync(); S4.util.emit(s, 's4-change', { value: input.valueAsNumber }); });
-    /* keep the label up while a touch drag is in progress (no :active on some touch browsers) */
-    /* while the glass bubble shows the value, the row's own value (a heading's, an <output for>) fades, keeping its place */
+    /* label up during a touch drag (no :active on some touch browsers); the row's own value hides while it shows (0095) */
     var rows = function (v) { if (!('label' in s.dataset)) return; [out].concat([].slice.call(input.id ? document.querySelectorAll('output[for~="' + input.id + '"]') : [])).forEach(function (o) { if (o) o.setAttribute('data-s4-slider-for', v); }); };
     rows('');
-    input.addEventListener('pointerdown', function () { s.setAttribute('data-dragging', ''); rows('held'); });
+    input.addEventListener('pointerdown', function () { s.setAttribute('data-dragging', ''); rows('held'); sync(); });
+    input.addEventListener('focus', function () { if (input.matches(':focus-visible')) { rows('held'); sync(); } });
     ['pointerup', 'pointercancel', 'blur'].forEach(function (t) { input.addEventListener(t, function () { s.removeAttribute('data-dragging'); rows(''); }); });
     sync();
   });

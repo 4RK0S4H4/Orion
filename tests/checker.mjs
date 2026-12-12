@@ -25,7 +25,8 @@
      bad-tap-ring.html  a menu item that draws a ring when a tap opened its menu (issue 201)
      bad-bend-flat.html  (check:motion) a chevron that flips over flat with rotateX (issue 191)
      bad-swap.html      a toggle whose label changes with nothing moving (decision 0093)
-     bad-slider-round.html  a held slider thumb that turns round (decision 0093 part 1)
+     bad-slider-glass.html  a held slider thumb that turns to glass (decision 0095)
+     bad-slider-chip-out.html  a slider's value bubble that sticks out of its row at the ends of the track (decision 0095)
      bad-slider-roll.html   a slider readout that rolls while the thumb is dragged (decision 0093)
      bad-slider-twice.html  a slider value shown in its row and its glass bubble at once (decision 0093)
      bad-cursor.html    an expand that puts the cursor in its reply field when it opens (decisions 0049, 0087, issue 137)
@@ -102,7 +103,8 @@ const CASES = [
   ['bad-question.html', /the question "Delete this note\?" that "Delete Note" opened sits \d+px from it[^\n]*decision 0090/, 'a question a button opened that does not hang from it (decision 0090)'],
   ['bad-question-centre.html', /the question "Leave without saving\?" is centred in the window[^\n]*decision 0090/, 'a question centred in the window (decision 0090)'],
   ['bad-swap.html', /the control "Follow" swapped its words "Follow" to "Following" with nothing moving \(decision 0093/, 'a toggle whose label just changes (decision 0093)'],
-  ['bad-slider-round.html', /the held thumb of "Volume" turns round \(press (25|50|75)%\)[^\n]*\(round\)/, 'a held slider thumb that turns round (decision 0093)'],
+  ['bad-slider-glass.html', /the held thumb of "Volume" turns to glass \(press (25|50|75)%\)[^\n]*\(glass thumb\)/, 'a held slider thumb that turns to glass (decision 0095)'],
+  ['bad-slider-chip-out.html', /the value bubble of "Volume" sticks out of its slider's row at the (start|end) of the track \(out of the row\)/, 'a slider value bubble that leaves its row at the ends (decision 0095)'],
   ['bad-slider-roll.html', /the number of the slider "Monthly Budget" rolls while its thumb is dragged[^\n]*\(rolls while dragging\)/, 'a slider readout that rolls while dragging (decision 0093)'],
   ['bad-slider-twice.html', /the slider's value shows twice while its thumb is held[^\n]*\(twice\)/, 'a slider value shown twice while held (decision 0093)'],
   ['bad-cursor.html', /the expand opened by "Reply" put the cursor in a field \([^\n]*textarea#bc-text\) \(decision 0049/, 'an expand that puts the cursor in its field (decision 0049)'],

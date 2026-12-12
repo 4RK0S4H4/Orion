@@ -5,13 +5,15 @@
 Read [`spec.md`](spec.md) for every rule that holds today, by topic (round 0074), [`framework.md`](framework.md) for how the
 system fits together and [`decisions/README.md`](decisions/README.md) for where each rule came from. The full log up to 2026-11-13 is in [`history/NEXT-2026-10-to-11-13.md`](history/NEXT-2026-10-to-11-13.md).
 
-## Now (2026-12-11, round 0077, branch `round77/slider-glass`, on round 0076): the slider lab answered, 1.3.0 unreleased
+## Now (2026-12-12, round 0080, branch `round80/slider-revert`, on round 0076): touch glass scaled back, 1.3.0 unreleased
 
-The owner answered the slider glass lab: a held thumb on every slider is bar-shaped standard floating glass in place (its
-line at `--s4-glass-held-line-opacity`, the least that reads 3:1, proven by `check-glass`), its value bubble glass too; the
-number follows a held thumb with no roll, and the roll is calmer everywhere (a third of a line, fade first). Decision 0093
-part 1 is accepted; the drafts are gone. Sheet: `node tests/frames-slider.mjs` (CI WebKit logs it). **Next:** cut 1.3.0 (date the
-CHANGELOG, `node scripts/release.mjs`, build, re-package).
+The owner answered the Touch Glass lab ([`explore/review-touch-glass.html`](../explore/review-touch-glass.html)):
+decision [0095](decisions/0095-touch-glass-scaled-back.md). The slider is the round 0071 slider again (solid thumb, held or not);
+only its value chip is glass (close above the thumb, kept inside the slider's row at both ends, the row's own value hides
+while it shows, no roll while held, the calmer roll elsewhere). No component gets touch glass: the switch, nav tabs, button
+groups, range thumbs and reorder rows are as they were. The token `--s4-glass-held-line-opacity` and the glass thumb's proof
+are gone. **Next:** where glass goes next is for a later lab; cut 1.3.0 when the owner says (date the CHANGELOG, `node
+scripts/release.mjs`, build, re-package).
 
 ## Before (2026-12-11, round 0076, branch `round76/integrate`): rounds 0072 to 0075 integrated, 1.3.0 unreleased
 
@@ -23,13 +25,12 @@ content-first leave from 0072 settles both phases that way). The color kit stays
 (`orion.css` + `orion.js` as written) to 325.4 KB against 325; shorter history comments (motion.js, fab.js, base.css,
 glass.css, nav-rail.css) bring them to 324.1, still within 5% of the budget, so the next growth there must win room first. CLAUDE.md's "Rules that are easy to
 break" is now round 0074's short list plus a line for 0093, pointing to `spec.md`; the decision list in "How the owner
-works" points to the decisions index. `spec.md` is current (0093 and 0094 in; only 0093's glass slider thumb in review) and
+works" points to the decisions index. `spec.md` is current (0093 and 0094 in; nothing in review) and
 its Appendix B is empty: all 17 discrepancies fixed at their sources (glass.md tints, `scripts/api.mjs` now records
 object-literal members so `components/api.json` lists `S4.util.copy` and the rest, the sixth truncation place, check-words
 reasons, Emerge wording, amendments in the decisions index, the two hairline tokens). `tests/frames.mjs` now also shows a
 select closed by a tap (no ring on its field), closed with keys (its field rings) and its menu's blur at rest.
-**Next:** the owner picks the slider thumb in [`explore/review-slider-glass.html`](../explore/review-slider-glass.html) (the
-pick moves into `slider.css`, or the plain thumb stays); then cut the 1.3.0 release (date the CHANGELOG, `node
+**Next (then):** cut the 1.3.0 release (date the CHANGELOG, `node
 scripts/release.mjs`, build, re-package). Whoever adds a decision updates `spec.md` in the same commit.
 
 ## Before (2026-12-11, round 0074, branch `round74/spec`, docs only): one current spec

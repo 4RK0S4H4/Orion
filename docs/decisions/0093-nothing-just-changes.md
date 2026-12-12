@@ -11,33 +11,13 @@ other change in Orion already names a motion pattern (0046); these were the last
 
 ## The rules
 
-### 1. A held slider thumb is glass (accepted 2026-12-11)
-A held thumb is lifted off the track, so it floats, and what floats may be glass (0004). The owner's answers from the lab
-(2026-12-11): **every slider**, continuous and with stops, by default (no attribute); the thumb **keeps its bar shape**
-and never turns round; **standard floating glass**, not a clear lens.
-
-- **The thumb.** While held (a finger or the mouse on it: `data-dragging` or the input `:active`) the 4 x 44 bar becomes a
-  bar of glass in place: it grows into the slot it already owns in the track, the handle and both gaps (16 x 52), so it
-  never covers the fill or the track (Emerge: transform only, from the bar's own footprint, on the ink spring with its
-  small overshoot, back on the calm one; the solid bar fades with State). It no longer narrows while pressed, so the
-  track's gap never jumps.
-- **The glass.** Tint 75%, blur 8px, saturate 150% and the backdrop filter of all floating glass, and 0088's one
-  device-pixel line in its own text color (on-surface), with no second ring. The standard line (20%, 17% on dark glass)
-  reads only about 1.2:1, so the thumb's line is drawn at `--s4-glass-held-line-opacity`, 55% light and 40% dark: the
-  least that lets the held thumb read at 3:1 (WCAG 1.4.11), the line against its own glass or the line or the glass
-  against the fill, the track or the page, over the 97 schemes of `check-glass` and every named accent, in neutral and
-  tinted surfaces (265 schemes a mode; worst 3.03:1 light, 3.14:1 dark; the least that would do: 0.55 and 0.39).
-  `scripts/check-glass.mjs` proves it and reports the least line that would do.
-- **The value label** (`data-label`) is a bubble of the same standard glass whenever it shows (held, or keyboard focus), its
-  number in on-surface: it comes out of the thumb by Emerge (the glass grows from its edge on the thumb's side, the number
-  fades in behind it, rising, and never scales), rides the thumb, and settles away on release, the number first. While it shows the value, the row's own value (a
-  heading's output, an `<output for>` the input) fades with State and keeps its place, so the value never shows twice.
-- **Solid fallbacks.** Where glass is solid (high contrast, reduced transparency, `data-glass="off"`, no backdrop-filter:
-  the tokens turn the tint to 1) and in forced colors the held thumb is the plain solid bar and the bubble solid, with no
-  line.
-
-The drafts (`slider-glass.css`, `data-thumb="lens|pill|carry"`) are gone; they were never in a bundle or a release, so
-there is no migration.
+### 1. A held slider thumb is glass (accepted 2026-12-11; amended by [0095](0095-touch-glass-scaled-back.md): the thumb is solid again)
+Round 0077 made a held thumb standard floating glass (a 16 x 52 bar in its slot, its line at a new token). The owner
+reversed that on 2026-12-12 after the Touch Glass lab: the slider is the round 0071 slider, the thumb is the solid bar, and
+only the **value chip** stays glass (standard floating glass; comes out of the thumb by Emerge; the row's own value hides
+while it shows, so the value never shows twice; kept inside the slider's row at the ends). See 0095 for the rules and the
+proof. The token `--s4-glass-held-line-opacity` and the drafts (`slider-glass.css`, `data-thumb`) are gone; none was ever
+released, so there is no migration.
 
 **The number on a slider (owner 2026-12-11).** The owner found rolling digits on a slider distracting. While a thumb is
 held, its label's and a heading's number follow it directly, with no roll: it is direct manipulation, like the thumb (a

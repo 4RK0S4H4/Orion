@@ -1,18 +1,18 @@
-/* The held slider thumb (decision 0093 part 1, owner 2026-12-11). Shared by the page checker (check.mjs) and the suite
+/* The slider's thumb and value bubble (decisions 0093 and 0095). Shared by the page checker (check.mjs) and the suite
    (tests/suite.mjs). Runs in Node with a Playwright page:
 
      const problems = await sliderAudit(page);
 
    For each shown slider (up to three) it holds the thumb (data-dragging, as slider.js sets it on a pointer press), freezes
    the press at 25, 50 and 75% and landed, then the release the same way, and fails:
-     - a thumb that turns round: while it shows, the held thumb's glass (the handle's ::before, as drawn, its transform
-       counted) must stay a bar, at least twice as tall as it is wide (round);
-     - a held thumb that is not glass where glass is on (not glass);
+     - a thumb that turns to glass: the handle, and anything drawn on it, stays the solid bar while held (glass thumb);
+     - a value bubble (data-label) that is not glass where glass is on (not glass);
      - a value bubble whose words wrap while it moves (re-wrap, decision 0072);
-     - glass where glass is solid: with data-glass="off" the held thumb is the solid bar and the bubble solid (solid);
+     - a value bubble that sticks out of its slider's row at either end (out of the row);
+     - glass where glass is solid: with data-glass="off" the bubble is solid (solid);
    and drags the first slider with the mouse: its number (the label, a heading's output, or an <output for> it) never rolls
-   while the thumb is held; it follows it directly (rolls while dragging); with data-label the row's own value is hidden
-   while the bubble shows it (twice). It puts each slider's value back. */
+   while the thumb is held (rolls while dragging); with data-label the row's own value is hidden while the bubble shows it
+   (twice). It puts each slider's value back. */
 const MAX = 3;
 
 function mark(max) {
@@ -32,11 +32,9 @@ async function frames(i) {
   const solid = parseFloat(getComputedStyle(s).getPropertyValue('--s4-glass-tint-opacity-float')) >= 1;
   const out = [];
   const look = (when) => {
-    const cs = getComputedStyle(h, '::before');
-    if (cs.display !== 'none' && parseFloat(cs.opacity) > 0.05) {
-      const m = new DOMMatrix(cs.transform === 'none' ? undefined : cs.transform);
-      const w = parseFloat(cs.width) * Math.hypot(m.a, m.b), ht = parseFloat(cs.height) * Math.hypot(m.c, m.d);
-      if (ht < 2 * w) out.push(`the held thumb of "${name}" turns round (${when}): ${w.toFixed(0)}x${ht.toFixed(0)}, not a bar (decision 0093: it keeps its bar shape while it is glass) (round)`);
+    for (const el of [h, ...h.querySelectorAll('*')].filter((e) => !(lab && lab.contains(e)))) for (const ps of [null, '::before', '::after']) {
+      const cs = getComputedStyle(el, ps);
+      if (cs.display !== 'none' && /blur\(/.test((cs.backdropFilter || cs.webkitBackdropFilter || '').replace('blur(0px)', ''))) { out.push(`the held thumb of "${name}" turns to glass (${when}): the thumb stays the solid bar, only the value bubble is glass (decision 0095) (glass thumb)`); return; }
     }
     if (lab && parseFloat(getComputedStyle(lab, '::before').opacity) > 0.05) {
       const r = document.createRange(); r.selectNodeContents(lab);
@@ -57,17 +55,26 @@ async function frames(i) {
       void s.offsetWidth; look(`${verb} ${f < 1 ? Math.round(f * 100) + '%' : 'landed'}`);
     }
     list.forEach((a) => a.finish());
-    if (state && !solid) {
-      const cs = getComputedStyle(h, '::before');
-      if (parseFloat(cs.opacity) < 0.5 || !/blur\([1-9]/.test(cs.backdropFilter || cs.webkitBackdropFilter || '')) out.push(`the held thumb of "${name}" is not glass (decision 0093: a held thumb is standard floating glass on every slider) (not glass)`);
+    if (state && !solid && lab && s.hasAttribute('data-label')) {
+      const cs = getComputedStyle(lab, '::before');
+      if (parseFloat(cs.opacity) < 0.5 || !/blur\([1-9]/.test(cs.backdropFilter || cs.webkitBackdropFilter || '')) out.push(`the value bubble of "${name}" is not glass (decision 0095: the value bubble is standard floating glass) (not glass)`);
+    }
+    /* at both ends of the track the held bubble stays inside the slider's row */
+    if (state && lab && s.hasAttribute('data-label')) {
+      const inp = s.querySelector('input'), old = inp.value;
+      for (const [end, v] of [['start', inp.min || 0], ['end', inp.max || 100]]) {
+        inp.value = v; inp.dispatchEvent(new Event('input', { bubbles: true }));
+        s.getAnimations({ subtree: true }).forEach((a) => a.finish()); void s.offsetWidth;
+        const b = lab.getBoundingClientRect(), r = s.getBoundingClientRect();
+        if (b.left < r.left - 1.5 || b.right > r.right + 1.5) out.push(`the value bubble of "${name}" sticks out of its slider's row at the ${end} of the track (out of the row)`);
+      }
+      inp.value = old; inp.dispatchEvent(new Event('input', { bubbles: true }));
     }
   }
   /* where glass is solid: the solid bar and a solid bubble */
   const root = document.documentElement, had = root.getAttribute('data-glass');
   root.setAttribute('data-glass', 'off'); s.setAttribute('data-dragging', ''); await raf();
   s.getAnimations({ subtree: true }).forEach((a) => a.finish());
-  const g = getComputedStyle(h, '::before'), bar = getComputedStyle(h, '::after');
-  if ((g.display !== 'none' && parseFloat(g.opacity) > 0.05) || parseFloat(bar.opacity) < 0.95) out.push(`the held thumb of "${name}" stays glass where glass is solid (data-glass="off"): it must be the solid bar (solid)`);
   if (lab && s.hasAttribute('data-label')) { const bg = getComputedStyle(lab, '::before').backgroundColor, a = /\/\s*([\d.]+)\)|rgba\([^)]*,\s*([\d.]+)\)/.exec(bg); if (a && parseFloat(a[1] || a[2]) < 1) out.push(`the value bubble of "${name}" stays see-through where glass is solid (data-glass="off") (solid)`); }
   s.removeAttribute('data-dragging');
   if (had == null) root.removeAttribute('data-glass'); else root.setAttribute('data-glass', had);

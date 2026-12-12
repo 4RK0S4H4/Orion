@@ -19,38 +19,36 @@ Picks a value from a range. M3 Expressive slider on a native `<input type="range
 | `data-prefix`, `data-suffix` | format the label and `aria-valuetext` ("$1,240", "15%") |
 | `min`, `max`, `step`, `value`, `disabled` on the input | native |
 
-16dp track: active primary, inactive secondary-container, 6dp gaps either side of a 4dp × 44dp primary handle; outer
-track corners round, inner corners 2dp; stop dots with `data-stops` (primary on the inactive track, secondary-container
-on the active one). While held the handle is glass (below); the value label is a bubble of standard floating glass.
+16dp track: active primary, inactive secondary-container, 6dp gaps either side of a 4dp × 44dp primary handle (2dp
+while pressed); outer track corners round, inner corners 2dp; stop dots with `data-stops` (primary on the inactive
+track, secondary-container on the active one). The handle is always the solid bar. The value label is a bubble of
+standard floating glass.
 
 **Behaviour** (`slider.js`): adds the track (`.s4-slider-track`, its active and inactive parts as `::before` and
 `::after`), the thumb (`.s4-slider-thumb`, holding the handle and its label) and the stops; keeps `--_value` (0–1) and `--_steps` in sync; fires
 `s4-change { value }` on `.s4-slider` for every change; the label's number is in `.s4-slider-value` inside `.s4-slider-label` (native `input` / `change` still fire). The native thumb is sized
 to match the drawing, so the handle stays exactly under the pointer.
 
-## The held thumb is glass (decision 0093, owner 2026-12-11)
+## The value bubble is glass (decision 0095, owner 2026-12-12)
 
-On every slider, continuous or with stops, a held thumb (a finger or the mouse on it: `data-dragging` or the input
-`:active`) becomes standard floating glass in place and keeps its bar shape: the 4 × 44 bar grows into the slot it
-already owns in the track (the handle and both gaps, 16 × 52), so it never covers the fill or the track (Emerge:
-transform only, on the ink spring, back on the calm one; the solid bar fades with State). Tint 75%, blur 8, saturate
-150%, and the one device-pixel line in its own text color, drawn at `--s4-glass-held-line-opacity` (55% light, 40% dark)
-instead of the standard 20%: the standard line reads only about 1.2:1, and that is the least that lets the thumb read at
-3:1 against its own glass, the fill, the track and the page in every scheme and accent (`scripts/check-glass.mjs`). The
-value label (`data-label`) is a bubble of the same glass whenever it shows (held, or keyboard focus): it comes out of the
-thumb by Emerge (its glass grows from the thumb's side, the number fades in behind it and never scales), rides the thumb,
-and goes on release, the number first. While the bubble shows the value, the row's own value (a heading's `<output>`, or an `<output for>` the input) fades with State and keeps its place, so the value never shows twice; it comes back on release with the final value (screen readers read the output; the bubble is hidden from them). Where glass is solid (high contrast, reduced transparency, `data-glass="off"`, no
-backdrop-filter, forced colors) the held thumb is the plain solid bar and the bubble solid.
+The thumb is never glass: it is the solid bar when held too. Only the value label (`data-label`) is: standard floating
+glass (tint 75%, blur 8, saturate 150%, the one device-pixel line `--s4-glass-edge-line`, `on-surface` text) through the
+glass tokens, whenever it shows (held, or keyboard focus). It comes out of the handle by Emerge (its glass grows from the
+handle's side, the number fades in behind it and never scales), sits close above the handle (never under the finger),
+rides the handle, and goes on release, the number first. At the ends of the track it slides along just far enough to stay
+inside the slider's row (`slider.js` sets `--_cs`). While the bubble shows the value, the row's own value (a heading's
+`<output>`, or an `<output for>` the input) fades with State and keeps its place, so the value never shows twice; it
+comes back on release with the final value (screen readers read the output; the bubble is hidden from them). Where glass
+is solid (high contrast, reduced transparency, `data-glass="off"`, no backdrop-filter, forced colors) the bubble is solid.
 
-## Motion (decision 0093)
+## Motion (decision 0093, 0095)
 
 While a thumb is held, the label's and a heading's number follow it directly, as the thumb does: no roll (direct
 manipulation). The number rolls (`S4.transition.roll`, calm: a third of a line, fade first, tabular figures; reduced
 motion sets it at once; screen readers hear the final value) only for a change not under the finger: arrow keys, Page
-keys, Home and End, the paired exact field. A discrete slider
-(`data-stops`) glides to the nearest stop on the ink spring, its thumb and both track parts together: the one place
-something moves under the finger (an exception to 0052(4), for discrete sliders only). A continuous slider follows the
-finger exactly.
+keys, Home and End, the paired exact field. A discrete slider (`data-stops`) glides to the nearest stop on the ink
+spring, its thumb and both track parts together: the one place something moves under the finger (an exception to
+0052(4), for discrete sliders only). A continuous slider follows the finger exactly.
 
 ## Value as a heading (decision 0063)
 
@@ -81,5 +79,5 @@ are valid.
 **Accessibility:** the native range input is on top (invisible), so drag, click, arrow keys / Page Up / Home / End and
 screen readers are native; focus ring on the handle; 48dp tall target.
 
-**Tokens:** `--md-sys-color-primary`, `secondary-container`, `on-surface`, the float glass tokens (`--s4-glass-tint-float`, `-tint-opacity-float`, `-blur-float`, `-saturation-float`), `--s4-glass-held-line-opacity`, `--s4-space-*`,
+**Tokens:** `--md-sys-color-primary`, `secondary-container`, `on-surface`, the float glass tokens (`--s4-glass-tint-float`, `-tint-opacity-float`, `-blur-float`, `-saturation-float`), `--s4-glass-edge-line`, `--s4-space-*`,
 `--md-sys-typescale-label-large-*`, `--md-sys-motion-spring-fast-spatial`.

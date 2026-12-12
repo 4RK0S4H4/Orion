@@ -8,6 +8,7 @@
    --tg-on is 1 where glass is glass and 0 where Orion makes it solid (high contrast, reduced transparency, the tokens'
    own fallbacks, data-glass="off", no backdrop-filter). Derived values are declared again on [data-glass="off"] so a
    solid sample inside a Preview resolves them with --tg-on at 0. */
+.tg { --s4-glass-held-line-opacity: .55; }   /* the lab's own: the token left the bundle with decision 0095 */
 .tg, .tg [data-theme], .tg [data-accent], .tg [data-glass="off"] {
   --tg-on: min(1, (1 - var(--s4-glass-tint-opacity-float)) * 100);
   --tg-tint: calc(1 - (1 - var(--s4-glass-tint-opacity-float)) * var(--tg-on));   /* standard floating glass: 75% */
