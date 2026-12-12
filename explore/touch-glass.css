@@ -15,8 +15,8 @@
   --tg-b: var(--s4-glass-blur-float);   /* the bundle's blur, read here so a held part can take a fraction of it (a token override, not a new filter) */
   --tg-blur: blur(var(--s4-glass-blur-float)) saturate(var(--s4-glass-saturation-float));
   --tg-line: color-mix(in srgb, currentColor calc(var(--s4-glass-held-line-opacity) * 100% * var(--tg-on)), transparent);
-  /* E's held pill: clearer than standard (a proposal), a narrower blur (6, the pill is only 22 wide: at 8 to 10 it averages to flat grey and the fill edge stays a hard step), a stronger line so it stays 3:1 */
-  --tg-line-e: color-mix(in srgb, currentColor calc(var(--s4-glass-held-line-opacity) * 127% * var(--tg-on)), transparent);
+  /* the held glass: clearer than standard (a proposal, tint 45%), a narrower blur (5: the parts are slim and at 8 they average to flat grey), a stronger line (77%: the least that keeps 3:1 against the fill and the track for every accent; 73% light and 76% dark were needed, proven over 24 hues in four variants plus monochrome) */
+  --tg-line-e: color-mix(in srgb, currentColor calc(var(--s4-glass-held-line-opacity) * 140% * var(--tg-on)), transparent);
 }
 .tg [data-glass="off"], .tg[data-glass="off"] { --tg-on: 0; --tg-blur: none;   }
 :root[data-contrast="high"] .tg { --tg-blur: none;   }

@@ -178,7 +178,7 @@
     return '<div class="tq tq-range" role="group" aria-label="' + label + '" data-kind="range"><span class="tq-track"><span class="tq-bg"></span><span class="tq-fill"></span></span>' + THUMB + THUMB + '</div>';
   }
   function tqNav() {
-    var it = [['home', 'Home'], ['search', 'Search'], ['heart', 'Saved'], ['person', 'Profile']];
+    var it = [['home', 'Home'], ['search', 'Search'], ['favorite', 'Saved'], ['person', 'Profile']];
     return '<nav class="tq tq-nav s4-glass" data-glass-scope="self" aria-label="Sections" data-kind="nav">' +
       it.map(function (x, i) { return '<button class="tq-item" type="button"' + (i === 0 ? ' data-on aria-current="page"' : '') + '><span class="tq-ic">' + ICON(x[0]) + '</span><span class="tq-lb">' + x[1] + '</span></button>'; }).join('') + THUMB + '</nav>';
   }
