@@ -58,7 +58,7 @@ screen reader hears only that. Never under a finger: while a slider's thumb is h
 manipulation, like the thumb); it rolls only for keys, an exact field or a change the app makes. Words that are not the same around new
 numbers cross-fade instead. Instant on purpose: typing (and what each keystroke updates), reduced motion (except fades), a
 page's first drawing and large data refreshes. A discrete slider (`data-stops`) glides its thumb, fill and gap to the nearest
-stop on the ink spring, the one thing Orion animates under a finger (0093 amends 0052); a continuous slider stays under the
+stop on the ink spring (on `--s4-motion-ink-follow` while a finger moves it, 0096), the one thing Orion animates under a finger (0093 amends 0052); a continuous slider stays under the
 finger. A held slider thumb stays the solid bar; its glass value chip comes out of it by Emerge (0095). The page checker presses every toggle and fails one whose words or icon change with nothing moving (`swap.mjs`).
 
 **Picking one:** did a control change (State, Ink, Morph, Bend)? Did something new show up (Reveal in the page, Emerge
@@ -82,6 +82,7 @@ them (GitHub #3, #14):
 
 | Token | What it is |
 |---|---|
+| `--s4-motion-ink-follow` | Ink that follows a finger (0096): a held discrete slider's thumb, fill and gap retarget each stop they pass on a 35ms critically damped spring, so a fast drag is never left behind; transform only |
 | `--s4-motion-emerge`, `--s4-motion-emerge-calm` | Emerge's glass layer growing (ink spring) and going back (calm spring) |
 | `--s4-motion-emerge-content`, `--s4-motion-emerge-delay` | the content fading in behind the glass, after a short wait (80ms) |
 | `--s4-motion-switch`, `--s4-motion-switch-fade` | Switch: the views sliding (ink spring) and fading in |

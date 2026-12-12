@@ -610,6 +610,9 @@ Published as one quiz in the new Orion quiz UI: [`explore/ideas.html`](../../exp
 
 ## Done
 
+- **213.** The slider's value chip was pushed inward at the ends ("$2,000" sat left of the thumb at 100%; owner, 2026-12-12, `img/2026-12-12-slider-chip-clamped.jpg`): fixed in round 0082. The round 0080 clamp is removed, the chip is always centred over the thumb and may reach past the row or card; only the screen's edge holds it in (decision 0095, amended). Audit and known-bad pages in `slider.mjs`.
+- **214.** A slider with stops lagged a fast drag ("there is a delay when dragging it fast. It should be responsive", owner, 2026-12-12, no screenshot): fixed in round 0082. Each stop restarted a 250ms glide, leaving the thumb up to six stops behind; held, it now retargets on a 35ms Ink variant (decision 0096), at most about a stop behind and on the last stop 25ms after release.
+
 - **45.** The command palette's search box was squarer than the palette's corners; "make sure similar visual issues don't occur throughout the design language" (owner, 2026-11-15, no screenshot): done (concentric corners as a rule and a suite check on every page, decision 0052).
 - **46.** Swipe a row and reorder were "very glitchy" on the owner's iPhone (no screenshot): reworked 2026-11-15 (the dragged element is never re-inserted mid-touch; swipe settles from where the finger left it, decision 0052). **Needs the owner's iPhone look to close.**
 - **50.** Accordions were "glitchy when collapsing" (owner, 2026-11-16, no screenshot): fixed 2026-11-16. The body could not shrink below its own padding, so the last 16px stalled and then snapped shut; Reveal now closes the padding with the height (this also smooths `.s4-expand`).

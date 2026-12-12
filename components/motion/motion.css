@@ -12,6 +12,8 @@
     --s4-motion-ink: var(--s4-motion-spring-ink-duration) var(--s4-motion-spring-ink);
     /* Ink that must land exactly (progress fills, ink leaving). */
     --s4-motion-ink-calm: var(--s4-motion-spring-fast-spatial-calm-duration) var(--s4-motion-spring-fast-spatial-calm);
+    /* Ink that follows a finger (0096): a held discrete slider retargets to every stop it passes, so the glide is short. */
+    --s4-motion-ink-follow: var(--s4-motion-spring-follow-duration) var(--s4-motion-spring-follow);
     /* Morph: a control changes its own shape or size (press to square, a segment widening, the FAB's label). */
     --s4-motion-morph: var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial);
     /* Morph that must land exactly (the rail's edge, rows moving to a new order). */

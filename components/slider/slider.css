@@ -1,11 +1,12 @@
 /* Slider (M3 Expressive): the native range input stays on top, invisible; slider.js draws the track, handle, label and
    stops and keeps --_value (0..1) in sync (README.md has the anatomy). The handle is always the solid bar (decision 0095);
-   the value label is a bubble of standard floating glass, kept inside the slider's row at the ends (--_cs, slider.js). */
+   the value label is a bubble of standard floating glass, centred over the handle, reaching past the row at the ends, and held back only by the screen's edge (--_sh). */
 @layer s4.components {
   .s4-slider {
     --_value: 0;
     --_track-h: var(--s4-space-4);
     --_handle-w: var(--s4-space-1);
+    --_bar-w: var(--s4-space-1);                           /* the handle at rest: the fill and the gap are placed by it, so a press never starts a second glide on the fill (0096) */
     --_handle-h: calc(var(--s4-space-10) + var(--s4-space-1));
     --_gap: calc(var(--s4-space-1) * 1.5);
     --_inset: var(--s4-space-hairline);                    /* the handle reaches both ends (0043) */
@@ -18,6 +19,10 @@
     --_stop-on-inactive: var(--md-sys-color-primary);
     --_x: calc(var(--_inset) + var(--_value) * (100% - 2 * var(--_inset)));
     --_dir: 1;
+    /* the value bubble keeps a margin from the screen's edge (slider.js measures --_vl, --_vw, --_sw, --_vh): a slider in its gutters never moves it */
+    --_vl: 0px; --_vw: 100vw; --_sw: 0px; --_vh: 0px; --_vm: var(--s4-space-2);
+    --_xv: calc(var(--_vl) + var(--_sw) * (1 - var(--_dir)) / 2 + var(--_dir) * (var(--_inset) + var(--_value) * (var(--_sw) - 2 * var(--_inset))));
+    --_sh: calc(max(0px, var(--_vm) + var(--_vh) - var(--_xv)) - max(0px, var(--_xv) + var(--_vh) - var(--_vw) + var(--_vm)));
     --_to: right;
     --_tint: color-mix(in srgb, var(--s4-glass-tint-float) calc(var(--s4-glass-tint-opacity-float) * 100%), transparent);
     --_blur: blur(var(--s4-glass-blur-float)) saturate(var(--s4-glass-saturation-float)) contrast(var(--s4-glass-backdrop-contrast-float)) brightness(var(--s4-glass-backdrop-brightness-float));
@@ -53,13 +58,13 @@
     border-start-end-radius: var(--_inner);
     border-end-end-radius: var(--_inner);
     background: var(--_active);
-    transform: translateX(calc(var(--_dir) * (var(--_x) - var(--_handle-w) / 2 - var(--_gap) - 100%)));
+    transform: translateX(calc(var(--_dir) * (var(--_x) - var(--_bar-w) / 2 - var(--_gap) - 100%)));
   }
   .s4-slider-track::after {
     border-start-start-radius: var(--_inner);
     border-end-start-radius: var(--_inner);
     background: var(--_inactive);
-    transform: translateX(calc(var(--_dir) * (var(--_x) + var(--_handle-w) / 2 + var(--_gap))));
+    transform: translateX(calc(var(--_dir) * (var(--_x) + var(--_bar-w) / 2 + var(--_gap))));
   }
   /* stop dots take the color of the track they sit on */
   .s4-slider-stops {
@@ -119,6 +124,10 @@
   .s4-slider[data-stops] .s4-slider-thumb,
   .s4-slider[data-stops] .s4-slider-track::before,
   .s4-slider[data-stops] .s4-slider-track::after { transition: transform var(--s4-motion-ink); }
+  /* a finger moving across stops retargets every frame: a short glide (ink-follow, 0096) keeps the thumb with it; a tap and keys glide fully */
+  .s4-slider[data-stops][data-s4-following] .s4-slider-thumb,
+  .s4-slider[data-stops][data-s4-following] .s4-slider-track::before,
+  .s4-slider[data-stops][data-s4-following] .s4-slider-track::after { transition: transform var(--s4-motion-ink-follow); }
   /* data-value="heading" (0063): label and value on one row above the track */
   .s4-slider[data-value="heading"] {
     --_mid: calc(100% - var(--s4-size-touch-target) / 2);
@@ -174,7 +183,7 @@
   :root:not([data-s4-focus="pointer"]) .s4-slider-head > :is(input[type="number"], input[inputmode]):focus-visible { outline: var(--s4-focus-ring-width) solid var(--s4-focus-ring-color); outline-offset: var(--s4-focus-ring-offset); }
   @media (forced-colors: active) { .s4-slider-head > :is(input[type="number"], input[inputmode]) { border: 1px solid CanvasText; } }
 
-  /* value label (0095): glass that comes out of the handle (Emerge); --_cs slides it in at the ends */
+  /* value label (0095): glass that comes out of the handle (Emerge), centred over it; --_sh only keeps it on the screen */
   .s4-slider-label {
     position: absolute;
     left: 50%;
@@ -193,10 +202,9 @@
     font-variant-numeric: tabular-nums;
     text-align: center;
     white-space: nowrap;
-    transform: translateX(calc(-50% + var(--_cs, 0px) * var(--_dir)));
+    transform: translateX(calc(-50% + var(--_sh)));
     pointer-events: none;
   }
-  .s4-slider[data-stops] .s4-slider-label { transition: transform var(--s4-motion-ink); }
   .s4-slider-label::before {
     content: "";
     position: absolute;
@@ -230,6 +238,9 @@
     transition: transform var(--s4-motion-emerge-content), opacity var(--s4-motion-emerge-content);
     transition-delay: var(--s4-motion-emerge-delay);
   }
+  /* under a moving finger the bubble and its number are simply there, in step with the thumb (a fast drag never waits for the Emerge) */
+  .s4-slider[data-label][data-s4-following][data-dragging] .s4-slider-label::before,
+  .s4-slider[data-label][data-s4-following][data-dragging] .s4-slider-value { transition: none; }
   /* the row's own value hides while the bubble shows it (slider.js) */
   [data-s4-slider-for] { transition: opacity var(--s4-motion-state); }
   [data-s4-slider-for="held"] { opacity: 0; }

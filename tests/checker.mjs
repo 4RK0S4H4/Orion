@@ -26,7 +26,11 @@
      bad-bend-flat.html  (check:motion) a chevron that flips over flat with rotateX (issue 191)
      bad-swap.html      a toggle whose label changes with nothing moving (decision 0093)
      bad-slider-glass.html  a held slider thumb that turns to glass (decision 0095)
-     bad-slider-chip-out.html  a slider's value bubble that sticks out of its row at the ends of the track (decision 0095)
+     bad-slider-chip-off.html  a slider's value bubble that is not centred over its thumb (decision 0095)
+     bad-slider-chip-cut.html  a slider flush to the screen whose value bubble is cut by its edge (decision 0095)
+     bad-slider-chip-late.html  a slider bubble whose number fades in behind a moving finger (decision 0093)
+     bad-slider-fill.html   a slider fill that is not in step with its thumb while dragged (decision 0093)
+     bad-slider-lag.html    a slider with stops whose thumb lags a fast drag (decision 0096)
      bad-slider-roll.html   a slider readout that rolls while the thumb is dragged (decision 0093)
      bad-slider-twice.html  a slider value shown in its row and its glass bubble at once (decision 0093)
      bad-cursor.html    an expand that puts the cursor in its reply field when it opens (decisions 0049, 0087, issue 137)
@@ -104,7 +108,11 @@ const CASES = [
   ['bad-question-centre.html', /the question "Leave without saving\?" is centred in the window[^\n]*decision 0090/, 'a question centred in the window (decision 0090)'],
   ['bad-swap.html', /the control "Follow" swapped its words "Follow" to "Following" with nothing moving \(decision 0093/, 'a toggle whose label just changes (decision 0093)'],
   ['bad-slider-glass.html', /the held thumb of "Volume" turns to glass \(press (25|50|75)%\)[^\n]*\(glass thumb\)/, 'a held slider thumb that turns to glass (decision 0095)'],
-  ['bad-slider-chip-out.html', /the value bubble of "Volume" sticks out of its slider's row at the (start|end) of the track \(out of the row\)/, 'a slider value bubble that leaves its row at the ends (decision 0095)'],
+  ['bad-slider-chip-off.html', /the value bubble of "Volume" sits [\d.]+px left of its thumb at the (start|middle|end) of the track[^\n]*\(off the thumb\)/, 'a slider value bubble that is not centred over its thumb (decision 0095)'],
+  ['bad-slider-chip-cut.html', /the value bubble of "Volume" is cut off by the edge of the screen at the (start|middle|end) of the track[^\n]*\(off screen\)/, 'a slider value bubble cut by the screen\'s edge (decision 0095)'],
+  ['bad-slider-chip-late.html', /the value bubble of the slider with stops is not showing the thumb's value while it is dragged: [^\n]*\(bubble lags a fast drag\)/, 'a slider bubble whose number fades in while dragging (decision 0093)'],
+  ['bad-slider-fill.html', /the fill of the slider with stops is not in step with its thumb while it is dragged: the gap between them is [\d.]+px off its size[^\n]*\(fill leads or trails thumb\)/, 'a slider fill that glides out of step with its thumb (decision 0093)'],
+  ['bad-slider-lag.html', /the thumb of the slider with stops lags a fast drag: [\d.]+ stops behind the pointer[^\n]*\(lags a fast drag\)/, 'a slider with stops whose thumb lags a fast drag (decision 0096)'],
   ['bad-slider-roll.html', /the number of the slider "Monthly Budget" rolls while its thumb is dragged[^\n]*\(rolls while dragging\)/, 'a slider readout that rolls while dragging (decision 0093)'],
   ['bad-slider-twice.html', /the slider's value shows twice while its thumb is held[^\n]*\(twice\)/, 'a slider value shown twice while held (decision 0093)'],
   ['bad-cursor.html', /the expand opened by "Reply" put the cursor in a field \([^\n]*textarea#bc-text\) \(decision 0049/, 'an expand that puts the cursor in its field (decision 0049)'],
@@ -145,6 +153,9 @@ console.log('a single-file build reports only the app\'s own error');
   const r = spawnSync(process.execPath, [join(root, 'skill/orion/scripts/check.mjs'), join(out, 'single-file.html'), '--out', out], { encoding: 'utf8', timeout: 180000 });
   const errs = r.stdout.split('\n').filter((l) => l.startsWith('  ✗'));
   expect(r.status === 1 && errs.length === 1 && /recon-total → transition: opacity \.2s ease/.test(errs[0]), `single-file.html: only the app's own transition is an error (exit ${r.status}; ${errs.length} errors${errs.length !== 1 ? ': ' + errs.slice(0, 4).join(' | ') : ''})`);
+  /* a slider flush to both screen edges: its bubble stays fully on screen at both ends (decision 0095) */
+  const edge = spawnSync(process.execPath, [join(root, 'skill/orion/scripts/check.mjs'), join(root, 'tests/fixtures/ok-slider-edge.html'), '--out', out], { encoding: 'utf8', timeout: 120000 });
+  expect(!/value bubble/.test(edge.stdout), `ok-slider-edge.html: the bubble of a slider flush to the screen stays on screen (exit ${edge.status}): ${(edge.stdout.match(/.*value bubble.*/) || [''])[0].slice(0, 120)}`);
   for (const ok of ['ok-clipboard-library.html', 'ok-clipboard-minified.html']) {
     const g = spawnSync(process.execPath, [join(root, 'skill/orion/scripts/check.mjs'), join(root, 'tests/fixtures', ok), '--out', out], { encoding: 'utf8', timeout: 120000 });
     expect(!/clipboard\.writeText/.test(g.stdout), `${ok}: no clipboard error from the page checker (exit ${g.status})`);

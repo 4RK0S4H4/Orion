@@ -21,6 +21,7 @@ export const PATTERNS = {
   state: COLOR,
   ink: PLACE,
   'ink-calm': PLACE.concat('stroke-dasharray', 'stroke-dashoffset'),
+  'ink-follow': ['transform'],
   morph: ['border-radius', 'padding', 'margin', 'width', 'inline-size', 'max-width', 'transform', 'gap'],
   'morph-calm': ['inline-size', 'width', 'transform', 'grid-template-columns'],
   bend: ['transform', 'rotate'],
