@@ -391,14 +391,25 @@ dial value in markup (`S4.theme.audit()`). Never invent a value. [0055, 0067, 00
   solid bar, narrowing to 2dp while pressed, held or not; never glass. The value chip (`data-label`) is standard floating
   glass (tint 75%, blur 8, saturate 150%, one `--s4-glass-edge-line` hairline, `on-surface` text, through the glass
   tokens) that comes out of the thumb by Emerge (the number never scales), sits close above the thumb, never under the
-  finger, and slides along the track just far enough to stay inside the slider's row at both ends (`--_cs`, set by
-  `slider.js`). While it shows (held, or keyboard focus) the row's own value (a heading's output, an `<output for>`) fades
+  finger, always centred over it, also at both ends, where it may reach past the slider's row or card (round 0082, owner,
+  amending the round 0080 clamp). Only the screen's edge holds it back: if centred it would cross the visual viewport's
+  edge it shifts in just enough to keep `--s4-space-2` from it (`--_sh`, from four lengths `slider.js` measures on hold and
+  through `S4.util.onLayoutChange`; a slider in its gutters never shifts). While it shows (held, or keyboard focus) the row's own value (a heading's output, an `<output for>`) fades
   and keeps its place, so the value never shows twice. Solid where glass is solid and in forced colors. No moving part
   (thumb, switch knob, nav tab, button group, dragged row) turns to glass; where glass goes next waits for a later lab.
   Proof: `skill/orion/scripts/slider.mjs` (page checker and suite) holds each slider, freezes press and release at
-  25/50/75%, and fails a thumb that turns to glass, a chip that is not glass, wraps, leaves its row at either end or is
-  see-through where glass is solid, a number that rolls while dragging and a value shown twice
-  (`tests/fixtures/bad-slider-glass.html`, `bad-slider-chip-out.html`, `bad-slider-roll.html`, `bad-slider-twice.html`).
+  25/50/75%, and fails a thumb that turns to glass, a chip that is not glass, wraps, is more than 1px off its thumb's centre at the start,
+  middle or end (unless the screen's edge holds it in; a chip cut by the screen fails) or is see-through where glass is
+  solid, a number that rolls while dragging and a value shown twice (`tests/fixtures/bad-slider-glass.html`,
+  `bad-slider-chip-off.html`, `bad-slider-chip-cut.html`, `bad-slider-roll.html`, `bad-slider-twice.html`).
+- **A held discrete slider keeps up with the finger** (0096): a finger that moves while a `data-stops` thumb is held sets
+  `data-s4-following` and `slider.js` chases the displayed position each frame (`--_vis`, `S4.transition.chase`: one frame
+  loop on the follow spring, 35ms, critically damped, retargeted with the speed it has, ending exactly on the stop; thumb,
+  fill, gap and the stop dots all read it) instead of restarting the 250ms ink glide per stop, which in WebKit never moved
+  at all while the change came every frame (and the value bubble's glass and number stop transitioning, so the number is there in every frame, never fading in behind a moving finger), which left the thumb up to six
+  stops behind a fast drag. A tap and the keys glide on ink. Proof: the same audit drags the first slider with stops across
+  all of them in about 150ms and fails a thumb more than 2 stops behind the pointer or not on the last stop 120ms after
+  release (`tests/fixtures/bad-slider-lag.html`).
 
 ## 8. Placement and places
 

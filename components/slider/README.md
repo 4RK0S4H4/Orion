@@ -35,8 +35,9 @@ The thumb is never glass: it is the solid bar when held too. Only the value labe
 glass (tint 75%, blur 8, saturate 150%, the one device-pixel line `--s4-glass-edge-line`, `on-surface` text) through the
 glass tokens, whenever it shows (held, or keyboard focus). It comes out of the handle by Emerge (its glass grows from the
 handle's side, the number fades in behind it and never scales), sits close above the handle (never under the finger),
-rides the handle, and goes on release, the number first. At the ends of the track it slides along just far enough to stay
-inside the slider's row (`slider.js` sets `--_cs`). While the bubble shows the value, the row's own value (a heading's
+rides the handle, and goes on release, the number first. It is always centred over the handle, also at the ends, where it may reach past the row or card
+(a parent with `overflow: hidden` clips it); only the screen's edge holds it back: it shifts in just enough to keep
+`--s4-space-2` from it (`--_sh`, measured by `slider.js` on hold and on layout changes). While the bubble shows the value, the row's own value (a heading's
 `<output>`, or an `<output for>` the input) fades with State and keeps its place, so the value never shows twice; it
 comes back on release with the final value (screen readers read the output; the bubble is hidden from them). Where glass
 is solid (high contrast, reduced transparency, `data-glass="off"`, no backdrop-filter, forced colors) the bubble is solid.

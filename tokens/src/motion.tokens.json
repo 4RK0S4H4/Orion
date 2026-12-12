@@ -364,6 +364,35 @@
             }
           }
         },
+        "follow": {
+          "$description": "Decision 0096: Ink that follows a finger. A discrete slider's thumb, fill and gap retarget to each new stop while the thumb is held, so the spring is short and critically damped: the thumb is never more than about a stop behind a fast drag.",
+          "$extensions": {
+            "com.s4.spring": true
+          },
+          "stiffness": {
+            "$type": "number",
+            "$value": 16000
+          },
+          "damping": {
+            "$type": "number",
+            "$value": 1
+          },
+          "duration": {
+            "$type": "duration",
+            "$value": {
+              "value": 35,
+              "unit": "ms"
+            },
+            "$extensions": {
+              "com.s4.modes": {
+                "reduced-motion": {
+                  "value": 0,
+                  "unit": "ms"
+                }
+              }
+            }
+          }
+        },
         "reveal": {
           "$description": "Decision 0042: sections opening and closing (accordion height), calm and never instant.",
           "$extensions": {
