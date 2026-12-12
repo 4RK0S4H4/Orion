@@ -1,7 +1,5 @@
-/* Slider behaviour: draws the track, handle, value label and stops for .s4-slider > input[type=range], keeps --_value (0..1)
-   and --_steps in sync, and fires s4-change { value } on the slider for every change (the native input and change
-   events still fire as usual). data-prefix / data-suffix format the value label and aria-valuetext.
-   data-value="heading": the label and the value (or a paired number field) on one row above the track. */
+/* Slider: draws track, handle, label and stops for .s4-slider > input[type=range], keeps --_value and --_steps, fires
+   s4-change { value }. data-prefix / data-suffix format the label and aria-valuetext; data-value="heading": label and value above. */
 S4.register('slider', function (scope) {
   S4.util.all(scope, '.s4-slider').forEach(function (s) {
     if (!S4.util.once(s, 'slider')) return;
@@ -44,13 +42,13 @@ S4.register('slider', function (scope) {
       var txt = n.toLocaleString(undefined, { minimumFractionDigits: dec, maximumFractionDigits: dec });
       return (s.dataset.prefix || '') + txt + (s.dataset.suffix || '');
     };
-    /* the bubble stays on the screen: measured on hold and on layout changes only (the CSS does the rest, --_sh) */
+    /* the bubble stays on screen: measured on hold and layout changes (--_sh) */
     var fit = function () {
       if (!('label' in s.dataset)) return;
       var r = s.getBoundingClientRect(), vv = window.visualViewport, l = vv ? vv.offsetLeft : 0;
       css('--_vl', r.left - l + 'px'); css('--_vw', (vv ? vv.width : innerWidth) + 'px');
       css('--_sw', r.width + 'px');
-      var k = label.textContent;   /* half the bubble at the end value, usually its widest */
+      var k = label.textContent;
       label.textContent = fmt(input.max || 100);
       css('--_vh', label.parentNode.offsetWidth / 2 + 'px'); label.textContent = k;
     };
@@ -70,8 +68,7 @@ S4.register('slider', function (scope) {
     var rows = function (v) { if (!('label' in s.dataset)) return; [out].concat([].slice.call(input.id ? document.querySelectorAll('output[for~="' + input.id + '"]') : [])).forEach(function (o) { if (o) o.setAttribute('data-s4-slider-for', v); }); };
     rows('');
     input.addEventListener('pointerdown', function () { s.setAttribute('data-dragging', ''); rows('held'); fit(); sync(); });
-    /* a finger that moves while held: the thumb is chased each frame (S4.transition.chase), never left behind by a glide that
-       restarts at every stop (0096); a tap and the keys still glide to their stop on the ink spring */
+    /* a moving finger: chase the thumb each frame (0096); a tap and keys glide */
     var chase = null;
     var endFollow = function () { if (s.hasAttribute('data-dragging')) return; s.removeAttribute('data-s4-following'); s.style.removeProperty('--_vis'); chase = null; };
     input.addEventListener('pointermove', function () {

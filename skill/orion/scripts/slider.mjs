@@ -126,12 +126,12 @@ async function fastDrag(page) {
     const up = await page.evaluate(() => performance.now()); await page.mouse.up();
     await page.waitForTimeout(400);
     const d = await page.evaluate(() => { window.__s4f.on = false; return { pts: window.__s4f.pts, rec: window.__s4f.rec, chip: window.__s4f.chip, gap: window.__s4f.gap, rtl: getComputedStyle(document.querySelector('[data-s4-slider-fast]')).direction === 'rtl', moved: document.querySelector('[data-s4-slider-fast] > input').value === document.querySelector('[data-s4-slider-fast] > input').max, lo: parseFloat(document.querySelector('[data-s4-slider-fast] > input').min || 0), step: parseFloat(document.querySelector('[data-s4-slider-fast] > input').step) || 1 }; });
-    /* only where the drag took and frames came at 30 a second or better (a slow software renderer cannot show a 150ms drag) */
-    const iv = d.rec.filter((z) => z[0] > (d.pts[0] || [0])[0] && z[0] < up).map((z, k, all) => k ? z[0] - all[k - 1][0] : 0).slice(1).sort((x, y) => x - y);
-    if (!d.moved || !iv.length || iv[Math.floor(iv.length * 0.9)] > 34) { await page.$eval(sel, (x, v) => { x.value = v; x.dispatchEvent(new Event('input', { bubbles: true })); x.blur(); }, old); throw new Error('not measurable here'); }
+    /* only where the drag took and the renderer drew a frame at least every 100ms from the first move to just after the landing (a software renderer that stalls on the glass cannot show a 150ms drag) */
+    const iv = d.rec.filter((z) => z[0] > (d.pts[0] || [0])[0] && z[0] < up + 130).map((z, k, all) => k ? z[0] - all[k - 1][0] : 0).slice(1);
+    if (!d.moved || !iv.length || Math.max(...iv) > 100) { await page.$eval(sel, (x, v) => { x.value = v; x.dispatchEvent(new Event('input', { bubbles: true })); x.blur(); }, old); throw new Error('not measurable here'); }
     const stop = (r.width - 2) / steps, first = d.pts[0] ? d.pts[0][0] : 0;
     const rec = (t) => { const q = d.rec.filter((z) => z[0] <= t).pop(); return q ? q[1] : r.x + 1; };
-    const fi = iv[Math.floor(iv.length / 2)] || 16;
+    const fi = [...iv].sort((x, y) => x - y)[Math.floor(iv.length / 2)] || 16;
     let worst = 0;
     for (const [t, x] of d.rec) {
       if (t < first + 20 || t > up) continue;   /* the first frame after a press is the thumb's first move */

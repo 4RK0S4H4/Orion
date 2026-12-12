@@ -11688,15 +11688,13 @@
 }
 
 /* ---- slider/slider.css ---- */
-/* Slider (M3 Expressive): the native range input stays on top, invisible; slider.js draws the track, handle, label and
-   stops and keeps --_value (0..1) in sync (README.md has the anatomy). The handle is always the solid bar (decision 0095);
-   the value label is a bubble of standard floating glass, centred over the handle, reaching past the row at the ends, and held back only by the screen's edge (--_sh). */
+/* Slider (M3E): the native input stays on top, invisible; slider.js draws the rest (README.md). Solid handle, glass label (0095). */
 @layer s4.components {
   .s4-slider {
     --_value: 0;
     --_track-h: var(--s4-space-4);
     --_handle-w: var(--s4-space-1);
-    --_bar-w: var(--s4-space-1);                           /* the handle at rest: the fill and the gap are placed by it, so a press never starts a second glide on the fill (0096) */
+    --_bar-w: var(--s4-space-1);    /* the handle at rest places fill and gap (a press must not glide the fill alone) */
     --_handle-h: calc(var(--s4-space-10) + var(--s4-space-1));
     --_gap: calc(var(--s4-space-1) * 1.5);
     --_inset: var(--s4-space-hairline);                    /* the handle reaches both ends (0043) */
@@ -11707,13 +11705,13 @@
     --_handle: var(--md-sys-color-primary);
     --_stop-on-active: var(--md-sys-color-secondary-container);
     --_stop-on-inactive: var(--md-sys-color-primary);
-    --_vv: var(--_vis, var(--_value));                      /* what is drawn: the value, or where slider.js has chased the thumb to */
+    --_vv: var(--_vis, var(--_value));   /* drawn: the value, or the chased position */
     --_x: calc(var(--_inset) + var(--_vv) * (100% - 2 * var(--_inset)));
     --_dir: 1;
-    /* the value bubble keeps a margin from the screen's edge (slider.js measures --_vl, --_vw, --_sw, --_vh): a slider in its gutters never moves it */
-    --_vl: 0px; --_vw: 100vw; --_sw: 0px; --_vh: 0px; --_vm: var(--s4-space-2);
+    /* slider.js measures these for the bubble's margin from the screen's edge */
+    --_vl: 0px; --_vw: 100vw; --_sw: 0px; --_vh: 0px;
     --_xv: calc(var(--_vl) + var(--_sw) * (1 - var(--_dir)) / 2 + var(--_dir) * (var(--_inset) + var(--_vv) * (var(--_sw) - 2 * var(--_inset))));
-    --_sh: calc(max(0px, var(--_vm) + var(--_vh) - var(--_xv)) - max(0px, var(--_xv) + var(--_vh) - var(--_vw) + var(--_vm)));
+    --_sh: calc(max(0px, var(--s4-space-2) + var(--_vh) - var(--_xv)) - max(0px, var(--_xv) + var(--_vh) - var(--_vw) + var(--s4-space-2)));
     --_to: right;
     --_tint: color-mix(in srgb, var(--s4-glass-tint-float) calc(var(--s4-glass-tint-opacity-float) * 100%), transparent);
     --_blur: blur(var(--s4-glass-blur-float)) saturate(var(--s4-glass-saturation-float)) contrast(var(--s4-glass-backdrop-contrast-float)) brightness(var(--s4-glass-backdrop-brightness-float));
@@ -11726,7 +11724,7 @@
     -webkit-tap-highlight-color: transparent;
   }
   .s4-slider:dir(rtl) { --_dir: -1; --_to: left; }
-  /* two bars in a clip, placed by transform, so handle, fill and gap move together (0093) */
+  /* two bars in a clip, placed by transform (0093) */
   .s4-slider-track {
     position: absolute;
     inset-inline: 0;
@@ -11771,7 +11769,7 @@
     --_dot: radial-gradient(circle closest-side, var(--_handle) 100%, transparent 100%);   /* mask: only alpha matters */
     display: none;
   }
-  /* one dot tile per step, shifted half a tile; never wider than the slider (0066) */
+  /* one dot tile per step (0066) */
   .s4-slider[data-stops] .s4-slider-stops {
     display: block;
     --_p: calc(100% / var(--_steps, 10));
@@ -11815,8 +11813,7 @@
   .s4-slider[data-stops] .s4-slider-thumb,
   .s4-slider[data-stops] .s4-slider-track::before,
   .s4-slider[data-stops] .s4-slider-track::after { transition: transform var(--s4-motion-ink); }
-  /* while a finger moves it, slider.js chases the thumb itself each frame (--_vis, S4.transition.chase, 0096): a transition
-     that is retargeted every frame does not move in WebKit */
+  /* a moving finger: slider.js chases the thumb (--_vis, 0096), not a transition */
   .s4-slider[data-stops][data-s4-following] .s4-slider-thumb,
   .s4-slider[data-stops][data-s4-following] .s4-slider-track::before,
   .s4-slider[data-stops][data-s4-following] .s4-slider-track::after { transition: none; }
@@ -11875,7 +11872,7 @@
   :root:not([data-s4-focus="pointer"]) .s4-slider-head > :is(input[type="number"], input[inputmode]):focus-visible { outline: var(--s4-focus-ring-width) solid var(--s4-focus-ring-color); outline-offset: var(--s4-focus-ring-offset); }
   @media (forced-colors: active) { .s4-slider-head > :is(input[type="number"], input[inputmode]) { border: 1px solid CanvasText; } }
 
-  /* value label (0095): glass that comes out of the handle (Emerge), centred over it; --_sh only keeps it on the screen */
+  /* value label (0095): glass out of the handle (Emerge) */
   .s4-slider-label {
     position: absolute;
     left: 50%;
@@ -11930,7 +11927,7 @@
     transition: transform var(--s4-motion-emerge-content), opacity var(--s4-motion-emerge-content);
     transition-delay: var(--s4-motion-emerge-delay);
   }
-  /* under a moving finger the bubble and its number are simply there, in step with the thumb (a fast drag never waits for the Emerge) */
+  /* under a moving finger the bubble is simply there */
   .s4-slider[data-label][data-s4-following][data-dragging] .s4-slider-label::before,
   .s4-slider[data-label][data-s4-following][data-dragging] .s4-slider-value { transition: none; }
   /* the row's own value hides while the bubble shows it (slider.js) */
