@@ -376,6 +376,13 @@ window.S4_REVIEW_DEMOS = [
     ]
   },
   {
+    id: 'stop-glide', title: 'Glide Between Stops', href: 'explore/review-stop-glide.html',
+    questions: [
+      { id: 'glide', label: 'Glide between stops', help: 'How a slider with stops follows a held finger.',
+        options: [{ v: 'A', label: 'Today (35ms)' }, { v: 'B', label: 'Soft Glide' }, { v: 'C', label: 'Springy Glide' }, { v: 'D', label: 'Magnetic' }, { v: 'Other', label: 'Describe in notes' }] }
+    ]
+  },
+  {
     id: 'glass-places', title: 'Glass Places', href: 'explore/review-glass-places.html',
     questions: [
       { id: 'knob', label: 'The switch knob while held', help: 'The switch stays as it is; only the held knob changes.',

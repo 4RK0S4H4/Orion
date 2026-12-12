@@ -2,7 +2,7 @@
 /* A review lab's answers (round 0079): every option card on the page can be picked by a tap at 390 wide (touch), shows as picked, is
    saved, and Copy Answers names the option by its current label. It fails when a card's pick has no entry in explore/lib/questions.js
    (the lab and questions.js out of step: the owner's tap on E came out as A) and when a questions.js option has no card.
-     node tests/lab-answers.mjs [explore/review-touch-glass.html ...]   (default: the Touch Glass and Glass Places labs) */
+     node tests/lab-answers.mjs [explore/review-touch-glass.html ...]   (default: the Touch Glass, Glass Places and Glide Between Stops labs) */
 import { createServer } from 'node:http';
 import { readFileSync, existsSync, statSync } from 'node:fs';
 import { join, extname, resolve, dirname } from 'node:path';
@@ -11,7 +11,7 @@ import { createRequire } from 'node:module';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 let pw; try { pw = await import('playwright'); } catch { pw = createRequire(join(root, 'x.js'))('playwright'); }
-const pages = process.argv.slice(2).filter((a) => !a.startsWith('--')); if (!pages.length) pages.push('explore/review-touch-glass.html', 'explore/review-glass-places.html');
+const pages = process.argv.slice(2).filter((a) => !a.startsWith('--')); if (!pages.length) pages.push('explore/review-touch-glass.html', 'explore/review-glass-places.html', 'explore/review-stop-glide.html');
 const MIME = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.woff2': 'font/woff2', '.json': 'application/json', '.svg': 'image/svg+xml' };
 const server = createServer((req, res) => { const f = join(root, decodeURIComponent(new URL(req.url, 'http://x').pathname)); if (!f.startsWith(root) || !existsSync(f) || statSync(f).isDirectory()) { res.writeHead(404); return res.end(); } res.writeHead(200, { 'content-type': MIME[extname(f)] || 'application/octet-stream' }); res.end(readFileSync(f)); });
 await new Promise((r) => server.listen(0, r));
