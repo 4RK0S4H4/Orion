@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Map Overlays · Orion</title>
+<link rel="stylesheet" href="../index.css">
+<link rel="stylesheet" href="../_example/example.css">
+<style>
+  /* the pattern only: a map is the app's own (Orion has no map component); this stands one in with a drawn canvas */
+  .mp-frame { position: relative; max-inline-size: 390px; block-size: 520px; border-radius: var(--s4-shape-screen, 40px); overflow: hidden; background: var(--md-sys-color-surface-container-low); isolation: isolate; }
+  .mp-frame > svg { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; }
+  .mp-pill { inset-block-start: var(--s4-space-4); }
+  .mp-zoom { position: absolute; inset-inline-end: var(--s4-space-4); inset-block-start: 38%; display: flex; flex-direction: column; border-radius: var(--md-sys-shape-corner-large); overflow: clip; }
+  .mp-zoom > hr { margin: 0; border: 0; block-size: var(--s4-size-hairline); background: var(--md-sys-color-on-surface); opacity: .18; }
+  .mp-locate { position: absolute; inset-inline-end: var(--s4-space-4); inset-block-start: calc(38% + 2 * var(--s4-size-touch-target) + var(--s4-space-4)); }
+</style>
+</head>
+<body>
+<header class="ex-bar"><h1><a href="../">Components</a> / Map Overlays</h1></header>
+<main class="ex-main">
+  <p>A pattern, not a component. Controls laid over a map or any canvas (zoom, locate, a <b>Search This Area</b> pill) use <b>glass</b> buttons and a glass pill at fixed sizes, so they stay readable on any tiles. Orion has no map; your map library draws the map and you place these on top.</p>
+  <section class="ex-sec"><h2>The recipe</h2>
+    <div class="mp-frame" id="mp">
+      <button class="s4-jump-pill mp-pill" data-place="top" data-contained type="button"><span class="s4-icon" data-icon="refresh"></span>Search This Area</button>
+      <div class="s4-glass mp-zoom" role="group" aria-label="Zoom" data-glass-scope="self"><button class="s4-icon-button" type="button" aria-label="Zoom In"><span class="s4-icon" data-icon="plus"></span></button><hr><button class="s4-icon-button" type="button" aria-label="Zoom Out"><span class="s4-icon" data-icon="minus"></span></button></div>
+      <button class="s4-icon-button mp-locate s4-glass" type="button" aria-label="My Location" data-glass-scope="self"><span class="s4-icon" data-icon="location"></span></button>
+    </div>
+  </section>
+  <p class="ex-foot">Source: <code>components/map-overlay/</code> · Solar icons by 480 Design (CC BY 4.0)</p>
+</main>
+<script src="../assets/icons.js"></script>
+<script src="../orion.js"></script>
+<script src="../_example/scene.js"></script>
+<script src="../_example/example.js"></script>
+<script>document.getElementById('mp').insertAdjacentHTML('afterbegin', exScene(1));</script>
+</body>
+</html>

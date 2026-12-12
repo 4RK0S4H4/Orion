@@ -68,7 +68,7 @@ export const MOVES = [
 const FRACTIONS = [0.25, 0.5, 0.75];
 /* floating glass (decision 0091): what appears over the page and must appear with Emerge. Docked bars, toolbars and FABs move with
    their views and are not here. */
-export const FLOATING = '.s4-menu, .s4-dialog, .s4-bottom-sheet, .s4-side-sheet, .s4-tooltip, .s4-rich-tooltip, .s4-snackbar, .s4-site-panel, .s4-glass:not(.s4-toolbar, .s4-fab)';
+export const FLOATING = '.s4-menu, .s4-dialog, .s4-bottom-sheet, .s4-side-sheet, .s4-tooltip, .s4-rich-tooltip, .s4-snackbar, .s4-jump-pill, .s4-site-panel, .s4-glass:not(.s4-toolbar, .s4-fab)';
 
 /* in the page, at a held frame: the four Emerge rules (decision 0091). cause: the box of what was pressed, or null */
 export function emergeFrame([cause, floating]) {

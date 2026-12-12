@@ -9,7 +9,7 @@
 (function (k) { try { var t = JSON.parse(localStorage.getItem(k) || 'null'); if (t && t.mode && t.mode !== 'system') document.documentElement.dataset.theme = t.mode; } catch (e) {} })('orion-showcase-theme');
 </script>
 <link rel="preload" href="inter-variable.woff2?v=2edaa7b" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="orion.css?v=e702f40">
+<link rel="stylesheet" href="orion.css?v=901c55e">
 <link rel="stylesheet" href="demo.css">
 </head>
 <body>
@@ -33,15 +33,7 @@
 
   <div class="s4-app-body">
     <header class="s4-top-app-bar">
-      <div class="s4-app-bar-title-group"><h1 class="s4-app-bar-title">Home</h1></div>
-      <!-- picking several notes (hold one, or tap its picture) swaps the bar for this one -->
-      <div class="s4-selection-bar" id="note-bar" hidden>
-        <button class="s4-icon-button" type="button" aria-label="Clear Selection" data-selection-clear><span class="s4-icon" data-icon="close"></span></button>
-        <span class="s4-selection-count" data-selection-count></span>
-        <button class="s4-icon-button" type="button" aria-label="Star Selected" id="star-selected"><span class="s4-icon" data-icon="star"></span></button>
-        <button class="s4-icon-button" type="button" aria-label="Archive Selected" id="archive-selected"><span class="s4-icon" data-icon="archive"></span></button>
-      </div>
-      <div class="s4-app-bar-actions">
+      <div class="s4-app-bar-title-group"><h1 class="s4-app-bar-title">Home</h1></div>      <div class="s4-app-bar-actions">
         <button class="s4-icon-button" type="button" data-palette aria-label="Search And Commands" data-tooltip="Search and Commands (Ctrl K)"><span class="s4-icon" data-icon="search"></span></button>
         <button class="s4-icon-button" type="button" aria-label="Notifications, 3 new" data-tooltip="Notifications" id="notify-btn">
           <span class="s4-badge-host"><span class="s4-icon" data-icon="notifications"></span><span class="s4-badge" aria-hidden="true">3</span></span>
@@ -664,6 +656,13 @@
       </section>
 
     </main>
+    <!-- picking several notes (hold one, or tap its picture) brings up this floating bar near the bottom (decision 0097) -->
+    <div class="s4-selection-bar" id="note-bar" hidden>
+      <button class="s4-icon-button" type="button" aria-label="Clear Selection" data-selection-clear><span class="s4-icon" data-icon="close"></span></button>
+      <span class="s4-selection-count" data-selection-count></span>
+      <button class="s4-icon-button" type="button" aria-label="Star Selected" id="star-selected"><span class="s4-icon" data-icon="star"></span></button>
+      <button class="s4-icon-button" type="button" aria-label="Archive Selected" id="archive-selected"><span class="s4-icon" data-icon="archive"></span></button>
+    </div>
   </div>
 
   <nav class="s4-nav-bar" aria-label="Main">
@@ -744,7 +743,7 @@
 
 <script src="icons.js"></script>
 <script>if (/[?&]scrub\b/.test(location.search)) document.write('<script src="../explore/lib/scrub.js"><\/script>');</script>
-<script src="orion.js?v=ff2fa21"></script>
+<script src="orion.js?v=69693e9"></script>
 <script>S4.theme.restore('orion-showcase-theme', { mode: 'system' }); S4.icon.restore('orion-showcase-icons');</script>
 <script src="demo.js"></script>
 </body>

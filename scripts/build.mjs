@@ -116,7 +116,7 @@ const PACKS = {
   commands: ['commands', 'desktop', 'palette'],
   desktop: ['menubar', 'statusbar', 'doc-tabs', 'tree'],
   direct: ['direct', 'board'],
-  inputs: ['date-picker', 'combobox', 'tag-input', 'upload', 'color-field', 'number-field', 'code-field', 'time-field', 'rating', 'password', 'inline-edit'],
+  inputs: ['date-picker', 'combobox', 'tag-input', 'upload', 'color-field', 'number-field', 'code-field', 'time-field', 'rating', 'password', 'inline-edit', 'jump-pill', 'media-overlay', 'fast-index'],
   sitekit: ['site'],
 };
 const PACK_NEEDS = { desktop: ['commands'] };   /* a pack whose script calls another pack's: a page that links it links that one too */
@@ -374,7 +374,7 @@ const GROUPS = [
   ['Websites', ['site']],
   ['Inputs', ['form', 'text-field', 'combobox', 'tag-input', 'number-field', 'code-field', 'upload', 'time-field', 'rating', 'date-picker', 'chip', 'switch', 'checkbox', 'radio', 'slider', 'swatches', 'color-field', 'password', 'inline-edit']],
   ['Feedback', ['badge', 'status', 'progress', 'banner', 'skeleton', 'reward', 'snackbar', 'tooltip']],
-  ['Overlays', ['menu', 'dialog', 'sheet', 'palette']],
+  ['Overlays', ['jump-pill', 'media-overlay', 'fast-index', 'map-overlay', 'menu', 'dialog', 'sheet', 'palette']],
 ];
 {
   const toc = [], body = [];

@@ -17,10 +17,10 @@
      state in the address, the filters tool panel (decision 0054), pages for a record (decision 0050), states, charts. -->
 <script>(function (k) { try { var t = JSON.parse(localStorage.getItem(k) || 'null'); if (t && t.mode && t.mode !== 'system') document.documentElement.dataset.theme = t.mode; } catch (e) {} })('orion-template-theme');</script>
 <link rel="preload" href="../components/assets/inter-app.woff2?v=2c7b6d7" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../components/orion.core.min.css?v=be7ea37">
-<link rel="stylesheet" href="../components/orion.data.min.css?v=15a5640">
-<link rel="stylesheet" href="../components/orion.direct.min.css?v=59204af">
-<link rel="stylesheet" href="../components/orion.inputs.min.css?v=e6eafc8">
+<link rel="stylesheet" href="../components/orion.core.min.css?v=dd771d5">
+<link rel="stylesheet" href="../components/orion.data.min.css?v=ea72221">
+<link rel="stylesheet" href="../components/orion.direct.min.css?v=ed3530b">
+<link rel="stylesheet" href="../components/orion.inputs.min.css?v=18dc270">
 <link rel="stylesheet" href="brand/data-table.css?v=a9ebee5">
 <style>
   /* Linnea's own layout and elements: tokens only, nothing restyles an Orion component */
@@ -88,15 +88,7 @@
   </nav>
   <div class="s4-app-body">
     <header class="s4-top-app-bar">
-      <div class="s4-app-bar-title-group"><h1 class="s4-app-bar-title">Linnea</h1></div>
-      <div class="s4-selection-bar" id="ln-bar" hidden>
-        <button class="s4-icon-button" type="button" aria-label="Clear Selection" data-selection-clear><span class="s4-icon" data-icon="close"></span></button>
-        <span class="s4-selection-count" data-selection-count>0 Selected</span>
-        <button class="s4-button" data-variant="text" type="button" aria-label="Send Selected to Conservation" id="ln-conserve"><span class="s4-icon" data-icon="archive"></span><span class="s4-button-label">Send to Conservation</span></button>
-        <button class="s4-button" data-variant="text" type="button" aria-label="Export Selected" id="ln-export"><span class="s4-icon" data-icon="export"></span><span class="s4-button-label">Export</span></button>
-        <button class="s4-button" data-variant="text" type="button" aria-label="Delete Selected" id="ln-delete"><span class="s4-icon" data-icon="delete"></span><span class="s4-button-label">Delete</span></button>
-      </div>
-      <div class="s4-app-bar-actions">
+      <div class="s4-app-bar-title-group"><h1 class="s4-app-bar-title">Linnea</h1></div>      <div class="s4-app-bar-actions">
         <button class="s4-icon-button" type="button" aria-label="Help" data-tooltip="Help"><span class="s4-icon" data-icon="help"></span></button>
       </div>
     </header>
@@ -275,6 +267,14 @@
         </div>
       </section>
     </main>
+    <!-- floating glass bar near the bottom while rows are picked (decision 0097) -->
+    <div class="s4-selection-bar" id="ln-bar" hidden>
+      <button class="s4-icon-button" type="button" aria-label="Clear Selection" data-selection-clear><span class="s4-icon" data-icon="close"></span></button>
+      <span class="s4-selection-count" data-selection-count>0 Selected</span>
+      <button class="s4-button" data-variant="text" type="button" aria-label="Send Selected to Conservation" id="ln-conserve"><span class="s4-icon" data-icon="archive"></span><span class="s4-button-label">Send to Conservation</span></button>
+      <button class="s4-button" data-variant="text" type="button" aria-label="Export Selected" id="ln-export"><span class="s4-icon" data-icon="export"></span><span class="s4-button-label">Export</span></button>
+      <button class="s4-button" data-variant="text" type="button" aria-label="Delete Selected" id="ln-delete"><span class="s4-icon" data-icon="delete"></span><span class="s4-button-label">Delete</span></button>
+    </div>
   </div>
   <nav class="s4-nav-bar" aria-label="Main">
     <a class="s4-nav-item" href="#records" data-view="records" aria-current="page"><span class="s4-nav-indicator"><span class="s4-icon" data-icon="folder"></span></span><span class="s4-nav-label">Records</span></a>
@@ -311,9 +311,9 @@
 
 <script src="../components/assets/icons-app.js?v=2cf1407"></script>
 <script src="../components/orion.core.min.js?v=44a0f24"></script>
-<script src="../components/orion.data.min.js?v=ddb6943"></script>
-<script src="../components/orion.direct.min.js?v=ad354d1"></script>
-<script src="../components/orion.inputs.min.js?v=196869d"></script>
+<script src="../components/orion.data.min.js?v=6bc508e"></script>
+<script src="../components/orion.direct.min.js?v=5553c0e"></script>
+<script src="../components/orion.inputs.min.js?v=2a738be"></script>
 <script>
 S4.theme.restore('orion-template-theme', { mode: 'system', seed: '#24573f', variant: 'fidelity' }, { only: ['mode'] });   /* the brand is fixed; only the visitor's light or dark choice is kept (a key the templates share) */
 

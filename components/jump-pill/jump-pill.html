@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Jump Pill · Orion</title>
+<link rel="stylesheet" href="../index.css">
+<link rel="stylesheet" href="../_example/example.css">
+<style>
+  .jp-frame { position: relative; max-inline-size: 390px; block-size: 420px; border-radius: var(--s4-shape-screen, 40px); overflow: hidden; background: var(--md-sys-color-surface); }
+  .jp-list { block-size: 100%; overflow: auto; margin: 0; padding: var(--s4-space-2) var(--s4-space-3); list-style: none; }
+  .jp-list li { display: flex; align-items: center; gap: var(--s4-space-3); padding: var(--s4-space-3); border-radius: var(--md-sys-shape-corner-large); }
+  .jp-list li:nth-child(odd) { background: var(--md-sys-color-surface-container-low); }
+  .jp-dot { inline-size: 40px; block-size: 40px; border-radius: 50%; flex: none; background: var(--md-sys-color-primary-container); }
+  .jp-list b { display: block; } .jp-list small { color: var(--md-sys-color-on-surface-variant); }
+</style>
+</head>
+<body>
+<header class="ex-bar"><h1><a href="../">Components</a> / Jump Pill</h1></header>
+<main class="ex-main">
+  <p>A jump pill floats over a scrolling list to say something new landed (<b>New Items</b>) or to take you back (<b>Back to Top</b>). It is <b>glass</b> at a fixed size and <b>emerges</b> out of the edge it lives at; the rows blur as they pass under it.</p>
+  <section class="ex-sec"><h2>Back to Top</h2><p>Scroll the list a screen down: the pill emerges. Tap it to go back to the start.</p>
+    <div class="jp-frame">
+      <ul class="jp-list" id="jp-list"></ul>
+      <button class="s4-jump-pill" type="button" data-jump="top" data-jump-in="#jp-list" data-contained hidden><span class="s4-icon" data-icon="chevron-up"></span>Back to Top</button>
+    </div>
+  </section>
+  <section class="ex-sec"><h2>New Items</h2><p>From the top edge, under the app bar; your app shows it with <code>S4.jumpPill(el, true)</code> when new rows arrive and hides it when they are seen.</p>
+    <div class="jp-frame">
+      <ul class="jp-list" id="jp-list2"></ul>
+      <button class="s4-jump-pill" type="button" data-place="top" data-contained id="jp-new" style="inset-block-start: var(--s4-space-3)"><span class="s4-icon" data-icon="chevron-up"></span>3 New Items</button>
+    </div>
+  </section>
+  <p class="ex-foot">Source: <code>components/jump-pill/</code> · Solar icons by 480 Design (CC BY 4.0)</p>
+</main>
+<script src="../assets/icons.js"></script>
+<script src="../orion.js"></script>
+<script src="../_example/example.js"></script>
+<script>
+['jp-list', 'jp-list2'].forEach(function (id) { document.getElementById(id).innerHTML = Array.from({ length: 24 }, function (_, i) { return '<li><span class="jp-dot"></span><span><b>Message ' + (i + 1) + '</b><small>Tap the pill to jump</small></span></li>'; }).join(''); });
+document.getElementById('jp-new').addEventListener('click', function () { document.getElementById('jp-list2').scrollTo({ top: 0 }); S4.jumpPill(this, false); });
+</script>
+</body>
+</html>

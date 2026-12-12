@@ -93,16 +93,28 @@
   [data-selectable] > * { -webkit-touch-callout: none; }
   [data-selectable][data-selecting] > * { user-select: none; -webkit-user-select: none; }
 
+  /* The selection bar (decisions 0085, 0097): a floating glass bar near the bottom, at its own fixed size, in the app body after
+     the content (never in the top app bar). It sticks above the nav bar on a phone and is centred over the content pane,
+     at most --s4-selection-bar-max wide, on a wide window. Glass comes from glass.css; its words sit beside its icons from 840. */
   .s4-selection-bar {
     display: flex;
     align-items: center;
     gap: var(--s4-space-1);
-    min-block-size: var(--s4-size-top-app-bar, var(--s4-space-16));
-    padding-inline: var(--s4-space-2) var(--s4-space-2);
-    border-radius: var(--s4-shape-control);
-    background: var(--md-sys-color-secondary-container);
-    color: var(--md-sys-color-on-secondary-container);
+    box-sizing: border-box;
+    inline-size: min(calc(100% - 2 * var(--s4-space-4)), var(--s4-selection-bar-max, 640px));
+    min-block-size: var(--s4-size-toolbar);
+    margin-inline: auto;
+    padding-inline: var(--s4-space-2);
+    border-radius: var(--s4-shape-toolbar);
+    background: var(--md-sys-color-surface-container);
+    color: var(--md-sys-color-on-surface);
     min-inline-size: 0;
+  }
+  .s4-app-body > .s4-selection-bar, .s4-selection-bar[data-float] {
+    position: sticky;
+    inset-block-end: calc(var(--s4-app-inset-bottom, env(safe-area-inset-bottom, 0px)) + var(--s4-space-4));
+    z-index: var(--s4-z-fab);
+    margin-block: var(--s4-space-4);
   }
   .s4-selection-bar[hidden] { display: none; }
   .s4-selection-count {
@@ -118,8 +130,6 @@
     overflow: hidden;
     text-overflow: ellipsis;
   }
-  /* inside the top app bar it takes the bar's place while anything is selected */
-  .s4-top-app-bar > .s4-selection-bar { flex: 1; grid-column: 1 / -1; min-block-size: 0; align-self: center; }   /* the whole bar, not the lead slot (decision 0085) */
   /* actions as words beside their icons (decision 0085): <button class="s4-button" data-variant="text"><span class="s4-icon"
      data-icon="export"></span><span class="s4-button-label">Export</span></button>; under 840 the words go and the icon
      stays, the label still the button's name */
@@ -128,6 +138,5 @@
     .s4-selection-bar > .s4-button { --_pad: var(--s4-space-2); }
     .s4-selection-bar > .s4-button > .s4-button-label { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   }
-  .s4-top-app-bar[data-selecting] > :not(.s4-selection-bar) { display: none; }
   @media (forced-colors: active) { .s4-selection-bar, [data-selectable] > [data-picked] > .s4-list-item { outline: 1px solid Highlight; } }
 }

@@ -34,7 +34,7 @@ Script: `S4.chart(el, { labels, series })` draws or redraws. Charts redraw when 
 | One number | not a chart: a [stat](../stat/) |
 
 **What every chart gets:** round axis ticks, hairline gridlines, thin marks with rounded data ends (columns 16 wide at most; a wide pane spaces them, decision 0070), a legend when
-there are two or more series (none for one: the title names it), one value label on what matters, a tooltip on hover,
+there are two or more series (none for one: the title names it), one value label on what matters, a tooltip on hover (`.s4-chart-tip`, glass while it reads a point, decision 0097),
 tap or arrow keys, and a **Table** button with the same numbers as rows.
 
 **Color:** one series wears the accent (`primary`), so the chart follows the app. Several wear `--s4-chart-1 … 6` in

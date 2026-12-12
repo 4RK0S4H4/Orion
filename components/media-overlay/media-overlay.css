@@ -1,0 +1,70 @@
+/* Media overlay (decision 0097): labels and controls laid over a photo or video frame are glass, at fixed sizes.
+   <figure class="s4-media-overlay">
+     <img src="…" alt="…">
+     <span class="s4-media-chip" data-place="top-end">2 / 8</span>
+     <figcaption class="s4-media-chip" data-place="bottom-start">Harbour at Dusk</figcaption>
+     <div class="s4-media-bar"><button class="s4-icon-button" type="button" aria-label="Play">…</button><input type="range" …><span class="s4-media-time">0:42</span></div>
+   </figure>
+   data-place on a chip: top-start, top-end, bottom-start, bottom-end. The chips and the bar are glass (glass.css), never solid
+   scrims, with their text in on-surface; glass never grows, so a counter keeps the width of its longest value
+   (tabular figures). The frame clips its picture to its corners; the parts sit a space-3 inside it. */
+@layer s4.components {
+  .s4-media-overlay {
+    position: relative;
+    isolation: isolate;
+    margin: 0;
+    overflow: hidden;
+    border-radius: var(--md-sys-shape-corner-extra-large);
+    background: var(--md-sys-color-surface-container-highest);
+    min-inline-size: 0;
+  }
+  .s4-media-overlay > :is(img, video, picture, canvas, svg) { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; }
+  .s4-media-chip {
+    position: absolute;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s4-space-2);
+    box-sizing: border-box;
+    max-inline-size: calc(100% - 2 * var(--s4-space-3));
+    min-block-size: calc(var(--s4-space-8) + var(--s4-space-1));
+    padding-inline: var(--s4-space-3);
+    border-radius: var(--md-sys-shape-corner-full);
+    background: var(--md-sys-color-surface-container);
+    color: var(--md-sys-color-on-surface);
+    font-family: var(--md-sys-typescale-label-large-font);
+    font-size: var(--md-sys-typescale-label-large-size);
+    line-height: var(--md-sys-typescale-label-large-line-height);
+    font-weight: var(--md-sys-typescale-label-large-weight);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .s4-media-chip > .s4-icon { inline-size: var(--s4-space-5); block-size: var(--s4-space-5); }
+  .s4-media-chip:not([data-place]), .s4-media-chip[data-place="bottom-start"] { inset-block-end: var(--s4-space-3); inset-inline-start: var(--s4-space-3); }
+  .s4-media-chip[data-place="bottom-end"] { inset-block-end: var(--s4-space-3); inset-inline-end: var(--s4-space-3); }
+  .s4-media-chip[data-place="top-start"] { inset-block-start: var(--s4-space-3); inset-inline-start: var(--s4-space-3); }
+  .s4-media-chip[data-place="top-end"] { inset-block-start: var(--s4-space-3); inset-inline-end: var(--s4-space-3); }
+  .s4-media-bar {
+    position: absolute;
+    inset-inline: var(--s4-space-3);
+    inset-block-end: var(--s4-space-3);
+    display: flex;
+    align-items: center;
+    gap: var(--s4-space-2);
+    box-sizing: border-box;
+    min-block-size: var(--s4-size-touch-target);
+    padding-inline: var(--s4-space-1) var(--s4-space-4);
+    border-radius: var(--md-sys-shape-corner-full);
+    background: var(--md-sys-color-surface-container);
+    color: var(--md-sys-color-on-surface);
+  }
+  .s4-media-bar > .s4-slider { flex: 1; min-inline-size: 0; }
+  .s4-media-time {
+    font-family: var(--md-sys-typescale-label-large-font);
+    font-size: var(--md-sys-typescale-label-medium-size);
+    font-weight: var(--md-sys-typescale-label-large-weight);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .s4-media-overlay :is(.s4-media-chip, .s4-media-bar)[hidden] { display: none; }
+  @media (forced-colors: active) { .s4-media-chip, .s4-media-bar { border: 1px solid CanvasText; } }
+}

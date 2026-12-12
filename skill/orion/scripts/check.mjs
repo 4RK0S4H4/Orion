@@ -30,6 +30,7 @@ import { cursorAudit } from './cursor.mjs';
 import { swapAudit } from './swap.mjs';
 import { sliderAudit } from './slider.mjs';
 import { switchAudit } from './switch.mjs';
+import { floatAudit } from './floating.mjs';
 import { loadPlaywright, launchChromium } from './browser.mjs';
 import { questionAudit } from './question.mjs';
 
@@ -448,6 +449,8 @@ for (const page of pages) {
     (await sliderAudit(p)).forEach((x) => errors.add(`[${v.name}] ${x}`));
     /* the held switch knob: on-size glass from press to arrival, solid at rest (decision 0097) */
     (await switchAudit(p)).forEach((x) => errors.add(`[${v.name}] ${x}`));
+    /* what lies over content is glass: the selection bar floats, never docked (decision 0097) */
+    (await floatAudit(p)).forEach((x) => errors.add(`[${v.name}] ${x}`));
     await ctx.close();
   }
 
