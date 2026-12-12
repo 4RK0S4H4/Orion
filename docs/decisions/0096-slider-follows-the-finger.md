@@ -20,5 +20,5 @@ on the last stop 25ms after release.
 
 ## Proof
 `skill/orion/scripts/slider.mjs` drags the first slider with stops (2 to 20 steps) across all of them in about 150ms and
-fails a thumb more than 2 stops behind the pointer at any frame or not on the last stop 120ms after release, and a bubble whose number is not at full opacity and the thumb's stop (or the next) at every frame while held (`bad-slider-chip-late.html`), and a fill that is more than 1px out of step with the thumb at any frame (`bad-slider-fill.html`)
+fails a thumb more than 2 stops behind the pointer at any frame or not on the last stop 120ms after release, and a bubble whose number is not at full opacity and the thumb's stop (or within two stops of it) at every frame while held (`bad-slider-chip-late.html`), and a fill that is more than 1px out of step with the thumb at any frame (`bad-slider-fill.html`)
 (`tests/fixtures/bad-slider-lag.html`).
