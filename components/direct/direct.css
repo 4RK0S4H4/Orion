@@ -117,6 +117,8 @@
     margin-block: var(--s4-space-4);
   }
   .s4-selection-bar[hidden] { display: none; }
+  /* the bar takes the pinned FAB's place while it shows: two glass layers never stack in one corner */
+  .s4-app-body:has(> .s4-selection-bar:not([hidden])) .s4-fab[data-fixed] { visibility: hidden; }
   .s4-selection-count {
     flex: 1;
     min-inline-size: 0;

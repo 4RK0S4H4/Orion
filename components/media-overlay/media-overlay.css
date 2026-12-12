@@ -49,7 +49,7 @@
     inset-block-end: var(--s4-space-3);
     display: flex;
     align-items: center;
-    gap: var(--s4-space-2);
+    gap: var(--s4-space-1);
     box-sizing: border-box;
     min-block-size: var(--s4-size-touch-target);
     padding-inline: var(--s4-space-1) var(--s4-space-4);
@@ -58,6 +58,7 @@
     color: var(--md-sys-color-on-surface);
   }
   .s4-media-bar > .s4-slider { flex: 1; min-inline-size: 0; }
+  .s4-media-bar .s4-icon { --s4-icon-duo-opacity: 1; }   /* the play icon in one solid on-surface tone, not duotone-faded */
   .s4-media-time {
     font-family: var(--md-sys-typescale-label-large-font);
     font-size: var(--md-sys-typescale-label-medium-size);
