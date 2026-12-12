@@ -22,18 +22,15 @@ for (const [name, opts] of [['desktop', { viewport: { width: 1280, height: 800 }
     const s = document.querySelector('#s-days').parentNode, th = s.querySelector('.s4-slider-thumb'), i = s.querySelector('input'); const L = (window.__L = []);
     const t0 = performance.now(); const T = () => Math.round(performance.now() - t0);
     for (const ev of ['pointerdown', 'pointermove', 'pointerup', 'touchstart', 'touchmove', 'mousemove', 'input']) i.addEventListener(ev, (e) => L.push([T(), ev, ev === 'input' ? i.value : Math.round(e.clientX || 0), s.hasAttribute('data-s4-following') ? 'F' : '-']), true);
+    setInterval(() => L.push([T(), 'tick']), 25);
     const f = () => { const a = th.getAnimations().map((x) => (x.transitionProperty || '?') + ':' + Math.round(x.currentTime || 0) + '/' + Math.round(x.effect.getComputedTiming().duration) + x.playState[0]).join(','); L.push([T(), 'frame', new DOMMatrix(getComputedStyle(th).transform).m41.toFixed(1), s.hasAttribute('data-s4-following') ? 'F' : '-', i.value, getComputedStyle(th).transitionDuration, a]); window.__raf = requestAnimationFrame(f); }; f();
   });
-  if (name === 'phone') {
-    await pg.touchscreen.tap(at(0), y).catch(() => {});
-    await pg.waitForTimeout(300);
-  }
   await pg.mouse.move(at(0), y); await pg.mouse.down();
-  for (let k = 1; k <= 9; k++) await pg.mouse.move(at(k / 9), y);
+  for (let k = 1; k <= 9; k++) { await pg.evaluate(() => new Promise((r) => requestAnimationFrame(r))); await pg.mouse.move(at(k / 9), y); }
   await pg.mouse.up(); await pg.waitForTimeout(500);
   const L = await pg.evaluate(() => { cancelAnimationFrame(window.__raf); return window.__L; });
   console.log(`DIAG ${name} stop=${((r.width - 2) / 10).toFixed(1)}px`);
-  for (const l of L) console.log('DIAG', JSON.stringify(l));
+  for (const l of L) if (l[1] !== 'tick' || true) console.log('DIAG', JSON.stringify(l));
   await pg.close();
 }
 await b.close(); server.close();
