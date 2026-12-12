@@ -1,0 +1,22 @@
+name: Playwright
+description: Node, Playwright and one browser engine, with the browser download cached (round 0084).
+inputs:
+  browser:
+    description: chromium, webkit or firefox
+    required: true
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: 22
+    - run: npm install --no-save playwright@1.63.0
+      shell: bash
+    # The browser download is cached by Playwright version and engine. install --with-deps still runs: it installs the system
+    # libraries (apt, never cached) and finds the browser already in place, so it downloads nothing on a cache hit.
+    - uses: actions/cache@v4
+      with:
+        path: ~/.cache/ms-playwright
+        key: playwright-1.63.0-${{ runner.os }}-${{ inputs.browser }}
+    - run: npx playwright install --with-deps ${{ inputs.browser }}
+      shell: bash

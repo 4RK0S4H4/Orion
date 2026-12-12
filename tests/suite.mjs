@@ -25,10 +25,19 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const arg = (n, d) => { const a = process.argv.find((x) => x.startsWith('--' + n + '=')); return a ? a.split('=')[1] : d; };
 const ONLY = arg('only', ''), WORKERS = +arg('workers', 4), SHOTS = process.argv.includes('--shots');
 const CI = !!process.env.CI;
+/* --shard=i/n runs every n-th unit of work (a page run, a dial-preset run, a one-off check), counted in one fixed order, so n
+   machines together run exactly the whole suite once (round 0084). --list prints the units a shard would run, one per line,
+   and runs nothing: tests/shard.mjs proves the shards cover the whole list with no gap and no duplicate. */
+const SHARD = (arg('shard', '1/1').match(/^(\d+)\/(\d+)$/) || []).slice(1).map(Number);
+if (SHARD.length !== 2 || SHARD[0] < 1 || SHARD[0] > SHARD[1]) { console.error('--shard=i/n: i from 1 to n, e.g. --shard=2/4'); process.exit(2); }
+const LIST = process.argv.includes('--list'), listed = [];
+let unitNo = 0;
+const mine = (label) => { const m = unitNo++ % SHARD[1] === SHARD[0] - 1; if (m && LIST) listed.push(label); return m && !LIST; };
+const fakeBrowser = { close() {} };   /* --list walks the same code with nothing to launch */
 
 let pw;
 try { pw = await import('playwright'); } catch { try { pw = createRequire(resolve('x.js'))('playwright'); } catch { try { pw = createRequire(import.meta.url)('playwright'); } catch {} } }
-if (!pw) { console.error('Playwright is not installed: npm i -D playwright && npx playwright install chromium webkit'); process.exit(2); }
+if (!pw && !LIST) { console.error('Playwright is not installed: npm i -D playwright && npx playwright install chromium webkit'); process.exit(2); }
 
 /* ---------- pages ---------- */
 const pages = ['index.html', 'tokens/index.html', 'components/index.html', 'demo/index.html'];
@@ -1696,15 +1705,17 @@ const DIAL_BROWSER = want.includes('chromium') ? 'chromium' : DIALS_ONLY ? want[
 const DIAL_MODES = MODES.filter((m) => !arg('dial-modes', '') || arg('dial-modes', '').split(',').includes(m.key));
 for (const b of want) if (!['chromium', 'webkit', 'firefox'].includes(b)) { console.error(`--browser=${b}: use chromium, webkit or firefox (comma-separated)`); process.exit(2); }
 for (const bname of want) {
+  const jobs = [];
+  for (const rel of targets) { for (const mode of MODES) jobs.push([rel, mode, false]); if (/^(demo|templates)\//.test(rel)) jobs.push([rel, MODES[0], true]); }
+  jobs.splice(0, jobs.length, ...jobs.filter(([rel, mode, reduced]) => mine(`${bname} ${reduced ? 'reduced-motion' : mode.key}  ${rel}`)));
+  if (LIST || !jobs.length) continue;
   let browser;
   try { browser = await pw[bname].launch(launchOptions(bname)); }
   catch (e) {
     const msg = `${bname} is not installed here (npx playwright install ${bname})`;
     if (CI) { failures.push({ label: bname, list: [msg] }); } else { skipped.push(msg); }
     continue;
-  }
-  const jobs = [];
-  for (const rel of targets) { for (const mode of MODES) jobs.push([rel, mode, false]); if (/^(demo|templates)\//.test(rel)) jobs.push([rel, MODES[0], true]); }   /* reduced motion in every engine (Safari's setting is the one most people turn on) */
+  }   /* reduced motion in every engine (Safari's setting is the one most people turn on) */
   let i = 0;
   /* a browser that dies mid-run (a renderer or GPU crash, seen once after about 3 minutes of contexts) is relaunched and the page
      it was on is run again; a page that kills the browser twice is a failure, not a hang or a crash of the suite */
@@ -1834,10 +1845,10 @@ async function runDialPage(browser, preset, rel, mode) {
 }
 if (!process.argv.includes('--no-dials') && DIAL_BROWSER) {
   let b2;
-  try { b2 = await pw[DIAL_BROWSER].launch(launchOptions(DIAL_BROWSER)); } catch (e) { b2 = null; if (DIALS_ONLY) failures.push({ label: DIAL_BROWSER + ' dials', list: ['the browser would not start: ' + String(e.message).split('\n')[0]] }); }
+  const jobs = [];
+  for (const preset of PRESETS) if (!arg('preset', '') || preset.key.includes(arg('preset', ''))) for (const rel of dialPages) for (const mode of DIAL_MODES) if (!preset.modes || preset.modes.includes(mode.key)) if (mine(`${DIAL_BROWSER} dials ${preset.key} ${mode.key}  ${rel}`)) jobs.push([preset, rel, mode]);
+  if (!LIST && jobs.length) try { b2 = await pw[DIAL_BROWSER].launch(launchOptions(DIAL_BROWSER)); } catch (e) { b2 = null; if (DIALS_ONLY) failures.push({ label: DIAL_BROWSER + ' dials', list: ['the browser would not start: ' + String(e.message).split('\n')[0]] }); }
   if (b2) {
-    const jobs = [];
-    for (const preset of PRESETS) if (!arg('preset', '') || preset.key.includes(arg('preset', ''))) for (const rel of dialPages) for (const mode of DIAL_MODES) if (!preset.modes || preset.modes.includes(mode.key)) jobs.push([preset, rel, mode]);
     let i = 0;
     await Promise.all(Array.from({ length: WORKERS }, async () => { while (i < jobs.length) { const [pr, rel, mode] = jobs[i++]; await runDialPage(b2, pr, rel, mode); } }));
     await b2.close();
@@ -1845,8 +1856,8 @@ if (!process.argv.includes('--no-dials') && DIAL_BROWSER) {
 }
 /* decision 0069: a touch screen with a keyboard. The grid-keys hint stays collapsed on a coarse pointer until the first
    navigation key is pressed inside the table, then shows like anywhere else. */
-if (want.includes('chromium') && !arg('preset', '') && targets.includes('templates/data-table.html')) {
-  let b3 = null; try { b3 = await pw.chromium.launch(); } catch (e) {}
+if (want.includes('chromium') && !arg('preset', '') && targets.includes('templates/data-table.html') && (mine('touch keyboard  templates/data-table.html') || LIST)) {
+  let b3 = null; if (!LIST) try { b3 = await pw.chromium.launch(); } catch (e) {}
   if (b3) {
     const ctx = await b3.newContext({ viewport: { width: 820, height: 1000 }, hasTouch: true, isMobile: true, colorScheme: 'light' }), page = await ctx.newPage(), add = (m) => failures.push({ label: 'touch keyboard  templates/data-table.html', list: [m] });
     try {
@@ -1871,8 +1882,8 @@ if (want.includes('chromium') && !arg('preset', '') && targets.includes('templat
    desktop app (the desktop pack loaded) F6 visits every region on screen in order and comes back round, Shift+F6 goes back
    and Ctrl+F6 moves too. */
 if (want.includes('chromium') && !arg('preset', '')) {
-  const shells = targets.filter((t) => /^(templates\/(?!index)|demo\/)/.test(t) && /class="s4-app"/.test(readFileSync(join(root, t), 'utf8')));
-  let b6 = null; if (shells.length) try { b6 = await pw.chromium.launch(); } catch (e) {}
+  const shells = targets.filter((t) => /^(templates\/(?!index)|demo\/)/.test(t) && /class="s4-app"/.test(readFileSync(join(root, t), 'utf8'))).filter((t) => mine(`skip link and F6  ${t}`));
+  let b6 = null; if (shells.length && !LIST) try { b6 = await pw.chromium.launch(); } catch (e) {}
   for (const rel of b6 ? shells : []) {
     const label = `skip link and F6  ${rel}`, add = (m) => failures.push({ label, list: [m] });
     const ctx = await b6.newContext({ viewport: { width: 1280, height: 800 }, colorScheme: 'light' }), page = await ctx.newPage();
@@ -1917,10 +1928,11 @@ if (want.includes('chromium') && !arg('preset', '')) {
    a column the person keeps makes the table scroll, and then the side with more shows the scroll-edge cue (and the other
    side once scrolled to the end). */
 if (want.includes('chromium') && !arg('preset', '') && targets.includes('templates/data-table.html')) {
-  let b5 = null; try { b5 = await pw.chromium.launch(); } catch (e) {}
+  let b5 = null; try { b5 = LIST ? fakeBrowser : await pw.chromium.launch(); } catch (e) {}
   if (b5) {
     for (const width of [1024, 1280, 1600]) {
       const label = `column priority at ${width}  templates/data-table.html`, add = (m) => failures.push({ label, list: [m] });
+      if (!mine(label)) continue;
       const ctx = await b5.newContext({ viewport: { width, height: 900 }, colorScheme: 'light' }), page = await ctx.newPage();
       try {
         await page.goto(ORIGIN + '/templates/data-table.html', { waitUntil: 'load', timeout: 30000 }); await page.waitForTimeout(900);
@@ -1956,6 +1968,7 @@ if (want.includes('chromium') && !arg('preset', '') && targets.includes('templat
     /* issue 113: the focused row's ring shows on all four sides over the pinned cells, left to right and right to left, light and dark */
     for (const [dir, scheme] of [['ltr', 'dark'], ['rtl', 'light'], ['rtl', 'dark']]) {
       const label = `row ring (${dir}, ${scheme})  templates/data-table.html`, add = (m) => failures.push({ label, list: [m] });
+      if (!mine(label)) continue;
       const ctx = await b5.newContext({ viewport: { width: 1280, height: 900 }, colorScheme: scheme }), page = await ctx.newPage();
       try {
         await page.goto(ORIGIN + '/templates/data-table.html', { waitUntil: 'load', timeout: 30000 }); await page.waitForTimeout(700);
@@ -1976,11 +1989,12 @@ if (want.includes('chromium') && !arg('preset', '') && targets.includes('templat
    hover, Maximize says Restore and draws the Restore icon while maximized (each control draws its duotone icon, 0074), a click reaches the shell, and a Mac shell
    shows none of them. */
 if (want.includes('chromium') && !arg('preset', '') && targets.includes('templates/desktop-app.html')) {
-  let b4 = null; try { b4 = await pw.chromium.launch(); } catch (e) {}
+  let b4 = null; try { b4 = LIST ? fakeBrowser : await pw.chromium.launch(); } catch (e) {}
   if (b4) {
     const bridge = readFileSync(join(root, 'examples/shell-bridge.js'), 'utf8');
     for (const [platform, dir] of [['windows', 'ltr'], ['windows', 'rtl'], ['mac', 'ltr']]) {
       const label = `window controls (${platform}, ${dir})  templates/desktop-app.html`, add = (m) => failures.push({ label, list: [m] });
+      if (!mine(label)) continue;
       const ctx = await b4.newContext({ viewport: { width: 1280, height: 800 }, colorScheme: 'light' }), page = await ctx.newPage();
       await page.addInitScript((pf) => { window.__acts = []; window.orionShell = { name: 'electron', platform: pf, setMenu() {}, windowAction(a) { window.__acts.push(a); }, onMenu() {}, onWindowState(fn) { window.__state = fn; } }; }, platform);
       try {
@@ -2024,6 +2038,7 @@ if (want.includes('chromium') && !arg('preset', '') && targets.includes('templat
 }
 server.close();
 
+if (LIST) { process.stdout.write(listed.join('\n') + '\n', () => process.exit(0)); await new Promise(() => {}); }   /* exit once the pipe has drained, never mid-write */
 skipped.forEach((s) => console.warn('! skipped: ' + s));
 if (failures.length) {
   const total = failures.reduce((n, f) => n + f.list.length, 0);
