@@ -342,12 +342,12 @@ window.S4_REVIEW_DEMOS = [
   {
     id: 'touch-glass', title: 'Touch Glass', href: 'explore/review-touch-glass.html',
     questions: [
-      { id: 'slider', label: 'A slider of our own', help: 'Press and drag each slider; Hold and Play Drag help with screenshots.',
-        options: [{ v: 'A', label: 'Lens on the Edge' }, { v: 'B', label: 'Scale in a Tube' }, { v: 'C', label: 'Liquid Drop' }, { v: 'D', label: 'Keep Today\u2019s' }, { v: 'Other', label: 'Describe in notes' }] },
-      { id: 'touch', label: 'Touch lifts into glass', help: 'Press the button, rows, chips, feed cards and FAB in each phone.',
-        options: [{ v: '1', label: 'Lift' }, { v: '2', label: 'Droplet' }, { v: '3', label: 'Pull' }, { v: 'Other', label: 'Describe in notes' }] },
+      { id: 'slider', label: 'A slider of our own', help: 'Press and drag each slider; Hold, Show Ends and Play Drag help with screenshots.',
+        options: [{ v: 'F', label: 'Slim Glass Bar' }, { v: 'G', label: 'Original, Glass Chip' }, { v: 'H', label: 'Glass in Place' }, { v: 'Today', label: 'Keep Today\u2019s Slider' }, { v: 'Other', label: 'Describe in notes' }] },
+      { id: 'touch', label: 'What you move turns to glass', help: 'Press and drag the switch, button group, range, nav bar and the reorder rows in each phone.',
+        options: [{ v: '1', label: 'Glass in Place (recommended)' }, { v: '2', label: 'Glass Only While Moving' }, { v: 'Other', label: 'Describe in notes' }] },
       { id: 'where', label: 'Where touch glass goes',
-        options: [{ v: 'A', label: 'Everything You Can Press' }, { v: 'B', label: 'Only Big Targets' }, { v: 'C', label: 'Only What Moves With Your Finger' }, { v: 'D', label: 'Nowhere' }, { v: 'Other', label: 'Describe in notes' }] }
+        options: [{ v: 'A', label: 'Everything That Moves (recommended)' }, { v: 'B', label: 'Only Things You Drag' }, { v: 'C', label: 'Only the Slider' }, { v: 'D', label: 'Nowhere' }, { v: 'Other', label: 'Describe in notes' }] }
     ]
   },
   {

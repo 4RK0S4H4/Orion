@@ -29,6 +29,7 @@
     "test:layout": "node tests/layout.mjs",
     "test:checker": "node tests/checker.mjs",
     "test:back": "node tests/back.mjs",
+    "test:labs": "node tests/lab-answers.mjs",
     "test:regress": "node tests/regress.mjs",
     "test:lean": "node tests/lean.mjs",
     "test:network": "node tests/network.mjs",
