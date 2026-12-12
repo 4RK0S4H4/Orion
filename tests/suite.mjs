@@ -18,6 +18,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, extname, resolve } from 'node:path';
 import { sliderAudit } from '../skill/orion/scripts/slider.mjs';
+import { switchAudit } from '../skill/orion/scripts/switch.mjs';
 import { knownClasses, silentAudit, windowAudit, edgeAudit, ringAudit } from '../skill/orion/scripts/silent.mjs';
 import { midMotion, launchOptions, tapRing, fabRest } from '../skill/orion/scripts/midmotion.mjs';
 
@@ -1662,6 +1663,7 @@ async function runPage(browser, bname, rel, mode, reduced) {
       (quiet.select || []).forEach((x) => add(`${x} (decision 0078)`));
       (await page.evaluate(edgeAudit)).forEach(add);                       /* flat glass: one even line (decision 0088) */
       (await sliderAudit(page)).forEach(add);                              /* the held slider thumb (decision 0093) */
+      (await switchAudit(page)).forEach(add);                              /* the held switch knob (decision 0097) */
       (await page.evaluate(nestAudit)).forEach(add);
       await page.keyboard.press('Tab');                                   /* keyboard modality, so rings show */
       (await page.evaluate(focusAudit)).forEach(add);
