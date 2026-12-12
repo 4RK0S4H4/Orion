@@ -17,3 +17,4 @@ jobs:
       - run: npm install --no-save playwright@1.63.0
       - run: npx playwright install --with-deps ${{ matrix.browser }}
       - run: node tests/diag-slider.mjs --browser=${{ matrix.browser }}
+      - run: node tests/diag-slider.mjs --browser=${{ matrix.browser }} --nolabel=1

@@ -15,7 +15,7 @@ const b = await (pw.default || pw)[arg('browser', 'chromium')].launch();
 for (const [name, opts] of [['desktop', { viewport: { width: 1280, height: 800 } }], ['phone', { viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true }]]) {
   const pg = await (await b.newContext(opts)).newPage();
   await pg.goto(`http://localhost:${server.address().port}/components/slider/slider.html`); await pg.waitForTimeout(800);
-  const sel = '#s-days';
+  const sel = '#s-days'; if (arg('nolabel', '')) await pg.$eval(sel, (x) => x.parentNode.removeAttribute('data-label'));
   await pg.$eval(sel, (x) => { x.scrollIntoView({ block: 'center' }); x.value = 0; x.dispatchEvent(new Event('input', { bubbles: true })); }); await pg.waitForTimeout(600);
   const r = await pg.$eval(sel, (x) => x.getBoundingClientRect().toJSON()), y = r.y + r.height / 2, at = (f) => r.x + 1 + f * (r.width - 2);
   await pg.evaluate(() => {
@@ -30,7 +30,7 @@ for (const [name, opts] of [['desktop', { viewport: { width: 1280, height: 800 }
   await pg.mouse.up(); await pg.waitForTimeout(500);
   const L = await pg.evaluate(() => { cancelAnimationFrame(window.__raf); return window.__L; });
   console.log(`DIAG ${name} stop=${((r.width - 2) / 10).toFixed(1)}px`);
-  for (const l of L) if (l[1] !== 'tick' || true) console.log('DIAG', JSON.stringify(l));
+  for (const l of L) if (l[1] !== 'tick') console.log('DIAG', JSON.stringify(l));
   await pg.close();
 }
 await b.close(); server.close();
