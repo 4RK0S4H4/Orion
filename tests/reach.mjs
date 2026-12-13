@@ -48,7 +48,12 @@ import { silentAudit } from '../skill/orion/scripts/silent.mjs';
 
 let pw;
 try { pw = await import('playwright'); } catch { try { pw = createRequire(resolve('x.js'))('playwright'); } catch { try { pw = createRequire(import.meta.url)('playwright'); } catch {} } }
-if (!pw) { console.error('Playwright is not installed'); process.exit(2); }
+/* --shard=i/n runs every n-th job in the fixed job order below (n machines together run each job once); --list prints the jobs
+   this shard would run and nothing else (tests/shard.mjs proves the shards cover the whole list; round 0084) */
+const SHARD = (arg('shard', '1/1').match(/^(\d+)\/(\d+)$/) || []).slice(1).map(Number);
+if (SHARD.length !== 2 || SHARD[0] < 1 || SHARD[0] > SHARD[1]) { console.error('--shard=i/n: i from 1 to n, e.g. --shard=2/3'); process.exit(2); }
+const LIST = process.argv.includes('--list');
+if (!pw && !LIST) { console.error('Playwright is not installed'); process.exit(2); }
 
 /* ---------- pages: the showcase, every template, every component reference page ---------- */
 const pages = ['demo/index.html'];
@@ -562,8 +567,6 @@ async function runOne(browser, pass, rel, mode) {
   if (found.size) failures.push({ label, list: [...found] });
 }
 
-let browser;
-try { browser = await pw[BROWSER].launch(); } catch (e) { console.error(`${BROWSER} is not installed (npx playwright install ${BROWSER})`); process.exit(2); }
 const jobs = [];
 for (const pass of PASSES) for (const rel of targets) {
   if (pass === 'print' || pass === 'reflow' || pass === 'dirflip' || pass === 'long320') { jobs.push([pass, rel, MODES[0]]); continue; }
@@ -571,6 +574,10 @@ for (const pass of PASSES) for (const rel of targets) {
   if (pass === 'forced' || pass === 'motion' || pass === 'contrast') { jobs.push([pass, rel, MODES[isApp(rel) ? 0 : 1]]); continue; }
   for (const mode of MODES) { if (pass === 'keys' && !isApp(rel) && mode.phone) continue; jobs.push([pass, rel, mode]); }
 }
+jobs.splice(0, jobs.length, ...jobs.filter((_, n) => n % SHARD[1] === SHARD[0] - 1));
+if (LIST) { process.stdout.write(jobs.map(([pass, rel, mode]) => `${pass} ${mode.key}  ${rel}`).join('\n') + '\n', () => process.exit(0)); await new Promise(() => {}); }
+let browser;
+try { browser = await pw[BROWSER].launch(); } catch (e) { console.error(`${BROWSER} is not installed (npx playwright install ${BROWSER})`); process.exit(2); }
 let i = 0;
 await Promise.all(Array.from({ length: WORKERS }, async () => { while (i < jobs.length) { const [pass, rel, mode] = jobs[i++]; await runOne(browser, pass, rel, mode); } }));
 await browser.close();

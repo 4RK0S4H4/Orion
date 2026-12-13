@@ -2,7 +2,99 @@ name: Check
 on:
   push:
   pull_request:
+
+# A newer push to the same branch cancels the run it supersedes. Never on main: every commit on main runs to the end, so its
+# group is the commit itself, not the branch.
+concurrency:
+  group: check-${{ github.ref == 'refs/heads/main' && github.sha || github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+permissions:
+  contents: read
+  actions: read   # "plan" reads whether the previous commit's run went green
+
+# Round 0084: the same checks, as strict as before, run in parallel.
+#   plan                                   decides the path: full, or the quick path for lab and docs-only pushes
+#   tokens                                 npm run check (always)
+#   suite-chromium (1..4)                  the production suite in Chromium, a quarter each (tests/suite.mjs --shard=i/4)
+#   site-pages, site-checker, site-misc    test:pages, test:checker, then back, regress, upgrade, network
+#   suite-webkit (1..3), suite-firefox     the production suite and the reach passes, a third each
+#   webkit-extras                          slider frames, dial presets, motion frames (WebKit only)
+#   labs                                   the quick path's own checks (changed lab pages and the lab answers)
+#   pages, browsers (webkit), browsers (firefox)   aggregates: one name each for branch protection; they pass only when
+#                                          everything behind them passed (or, on the quick path, was skipped on purpose)
 jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      full: ${{ steps.plan.outputs.full }}
+      reason: ${{ steps.plan.outputs.reason }}
+      lab_pages: ${{ steps.plan.outputs.lab_pages }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # the whole history (about 11 MB), enough for any diff base
+      - id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          REF: ${{ github.ref }}
+          BEFORE: ${{ github.event.before }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          # THE RULE. The quick path runs only when every changed file is one of:
+          #   explore/**   docs/** (but not docs/foundations/**, which the build copies into the skill)   *.md   .github/ISSUE_TEMPLATE/**
+          #   index.html, but only when every changed line of it is the build's own list of labs (<!-- HUB:LABS -->: each lab page's
+          #   ?v= stamp, so any edit to a lab changes it)
+          # Anything else runs everything. A push to main runs everything. So does a push whose previous commit has no green run
+          # (a cancelled or failed run proved nothing, and the quick path must not skip over what it should have checked).
+          hub_labs_only() {   # every added or removed line of index.html is the HUB:LABS line
+            ! git diff -U0 "$BASE" "$HEAD" -- index.html | grep -E '^[-+]' | grep -vE '^(\+\+\+|---) ' | grep -qv 'HUB:LABS'
+          }
+          quick_file() {
+            case "$1" in
+              docs/foundations/*) return 1 ;;
+              index.html) hub_labs_only; return ;;
+              explore/*|docs/*|*.md|.github/ISSUE_TEMPLATE/*) return 0 ;;
+              *) return 1 ;;
+            esac
+          }
+          decide() {   # decide <full|quick> <why>
+            echo "full=$([ "$1" = full ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+            echo "reason=$2" >> "$GITHUB_OUTPUT"
+            echo "lab_pages=$LAB_PAGES" >> "$GITHUB_OUTPUT"
+            echo "PATH CHOSEN: $1 path. $2"
+            printf '### Path: %s\n%s\n' "$1" "$2" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          }
+          LAB_PAGES=""
+          [ "$REF" = refs/heads/main ] && decide full "push to main always runs everything"
+
+          if [ "$EVENT" = pull_request ]; then
+            BASE="$PR_BASE"; HEAD="${{ github.event.pull_request.head.sha }}"; SINCE="the pull request's base"
+          else
+            HEAD="$GITHUB_SHA"
+            if [ "$BEFORE" != 0000000000000000000000000000000000000000 ] && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+              BASE="$BEFORE"; SINCE="the previous commit ${BEFORE:0:7}"
+              green=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/check.yml/runs?head_sha=$BEFORE&per_page=50" --jq '[.workflow_runs[] | select(.conclusion == "success")] | length')
+              [ "${green:-0}" -gt 0 ] || decide full "the previous commit ${BEFORE:0:7} has no green run, so everything runs again"
+            else
+              git fetch --no-tags origin main
+              BASE=$(git merge-base origin/main "$HEAD") || decide full "no merge base with main, so everything runs"
+              SINCE="the merge base with main ${BASE:0:7}"
+            fi
+          fi
+
+          git diff --name-only "$BASE" "$HEAD" > changed.txt
+          echo "Changed since $SINCE:"; sed 's/^/  /' changed.txt
+          [ -s changed.txt ] || decide full "no changed files found since $SINCE, so everything runs"
+          while IFS= read -r f; do
+            quick_file "$f" || decide full "$f is not a lab, docs or markdown file, so everything runs"
+          done < changed.txt
+          LAB_PAGES=$(git diff --name-only --diff-filter=AM "$BASE" "$HEAD" -- 'explore/*.html' | tr '\n' ' ')
+          git diff --quiet "$BASE" "$HEAD" -- index.html || LAB_PAGES="$LAB_PAGES index.html"   # the hub too: the page checker runs on it
+          decide quick "only labs, docs and markdown changed since $SINCE ($(wc -l < changed.txt) files): npm run check, the page checker on changed lab pages and the lab answers run; the browser suites are skipped"
+
   tokens:
     runs-on: ubuntu-latest
     steps:
@@ -13,22 +105,81 @@ jobs:
       # Fails if a token is invalid, an alias is broken, a color pair drops below WCAG AA,
       # or tokens.css / tokens.ts / tokens.json were edited by hand or not rebuilt.
       - run: npm run check
+      # The suite's shards cover every page run exactly once (no browser needed)
+      - run: npm run test:shard
+
   # The production suite (issue 41): every component page, template and the showcase, used like a person would,
-  # in Chromium, phone and desktop. Then the page checker (contrast as rendered, lint). WebKit and Firefox run in the
-  # job "browsers" below, which blocks too (round 0067, owner).
-  pages:
+  # in Chromium, phone and desktop, in four shards that together run exactly what one run did (tests/shard.mjs proves it).
+  suite-chromium:
+    needs: plan
+    if: needs.plan.outputs.full == 'true'
+    name: suite chromium (${{ matrix.shard }}/4)
     runs-on: ubuntu-24.04   # a release Playwright ships browser builds for
-    timeout-minutes: 45   # both round 0069 workstreams' rules together run past 30 (round 0069 merge)
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: ./.github/actions/playwright
         with:
-          node-version: 22
-      - run: npm install --no-save playwright@1.63.0
-      - run: npx playwright install --with-deps chromium
-      - run: npm run test:suite -- --browser=chromium
+          browser: chromium
+      - run: node tests/suite.mjs --browser=chromium --shard=${{ matrix.shard }}/4
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: suite-output-chromium-${{ matrix.shard }}
+          path: tests/out
+          if-no-files-found: ignore
+
+  # The rest of the old "pages" job, three jobs side by side (the page checker alone takes minutes).
+  site-pages:
+    needs: plan
+    if: needs.plan.outputs.full == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/playwright
+        with:
+          browser: chromium
       - run: npm run test:pages
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: output-site-pages
+          path: tests/out
+          if-no-files-found: ignore
+
+  site-checker:
+    needs: plan
+    if: needs.plan.outputs.full == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/playwright
+        with:
+          browser: chromium
       - run: npm run test:checker
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: output-site-checker
+          path: tests/out
+          if-no-files-found: ignore
+
+  site-misc:
+    needs: plan
+    if: needs.plan.outputs.full == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/playwright
+        with:
+          browser: chromium
       - run: npm run test:back
       - run: npm run test:regress
       - run: npm run test:upgrade
@@ -36,46 +187,169 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
-          name: suite-output
+          name: output-site-misc
           path: tests/out
           if-no-files-found: ignore
-  # Safari's engine (WebKit) and Firefox (round 0066, issue 116): the production suite (every page, 390 dark, 1280
-  # light, reduced motion; the Chromium-only audits stay in "pages") and the reach passes, once per engine, and in
-  # WebKit the dial presets at 390 dark. Blocking since round 0067 (the owner approved it once both engines ran green): a failure fails the run.
-  browsers:
+
+  # The quick path (labs, docs and markdown only): the checks that can fail on such a change. "npm run check" is the
+  # job "tokens", which always runs.
+  labs:
+    needs: plan
+    if: needs.plan.outputs.full == 'false'
     runs-on: ubuntu-24.04
-    timeout-minutes: 90
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/playwright
+        with:
+          browser: chromium
+      - name: Page checker on the changed lab pages
+        env:
+          LAB_PAGES: ${{ needs.plan.outputs.lab_pages }}
+        run: |
+          if [ -n "${LAB_PAGES// /}" ]; then node skill/orion/scripts/check.mjs $LAB_PAGES --out tests/out/labs
+          else echo "no lab page changed: nothing for the page checker"; fi
+      - run: npm run test:labs
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: output-labs
+          path: tests/out
+          if-no-files-found: ignore
+
+  # Safari's engine (WebKit) and Firefox (round 0066, issue 116): the production suite (every page, 390 dark, 1280
+  # light, reduced motion; the Chromium-only audits stay in Chromium) and the reach passes, once per engine, a third each.
+  # Blocking since round 0067 (the owner approved it once both engines ran green): a failure fails the run.
+  suite-webkit:
+    needs: plan
+    if: needs.plan.outputs.full == 'true'
+    name: suite webkit (${{ matrix.shard }}/3)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
-        browser: [webkit, firefox]
+        shard: [1, 2, 3]
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: ./.github/actions/playwright
         with:
-          node-version: 22
-      - run: npm install --no-save playwright@1.63.0
-      - run: npx playwright install --with-deps ${{ matrix.browser }}
-      - name: Production suite (${{ matrix.browser }})
-        run: node tests/suite.mjs --browser=${{ matrix.browser }} --no-dials --shots
-      - name: Reach passes (${{ matrix.browser }})
-        run: node tests/reach.mjs --browser=${{ matrix.browser }}
+          browser: webkit
+      - name: Production suite (webkit)
+        run: node tests/suite.mjs --browser=webkit --no-dials --shots --shard=${{ matrix.shard }}/3
+      - name: Reach passes (webkit)
+        if: always()
+        run: node tests/reach.mjs --browser=webkit --shard=${{ matrix.shard }}/3
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: suite-output-webkit-${{ matrix.shard }}
+          path: tests/out
+          if-no-files-found: ignore
+
+  suite-firefox:
+    needs: plan
+    if: needs.plan.outputs.full == 'true'
+    name: suite firefox (${{ matrix.shard }}/3)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/playwright
+        with:
+          browser: firefox
+      - name: Production suite (firefox)
+        run: node tests/suite.mjs --browser=firefox --no-dials --shots --shard=${{ matrix.shard }}/3
+      - name: Reach passes (firefox)
+        if: always()
+        run: node tests/reach.mjs --browser=firefox --shard=${{ matrix.shard }}/3
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: suite-output-firefox-${{ matrix.shard }}
+          path: tests/out
+          if-no-files-found: ignore
+
+  # The WebKit-only steps, in one job.
+  webkit-extras:
+    needs: plan
+    if: needs.plan.outputs.full == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/playwright
+        with:
+          browser: webkit
       # The held slider at 390 dark in WebKit, for review (round 0077, decision 0093): press, held, drag, release, in the log too
       - name: Slider frames (webkit)
-        if: always() && matrix.browser == 'webkit'
         run: node tests/frames-slider.mjs --browser=webkit --log
       # Safari is the owner's browser: the dial presets at 390 dark in WebKit too (round 0068, E1)
       - name: Dial presets at 390 dark (webkit)
-        if: matrix.browser == 'webkit'
+        if: always()
         run: node tests/suite.mjs --browser=webkit --dials-only --dial-modes=phone-dark --shots
       # Motion frames at 390 dark in WebKit, for review (round 0070; round 0072 adds the three Safari fixes, with real taps):
       # tests/out/frames in the artifact, and the sheet in the log
       - name: Motion frames (webkit)
-        if: always() && matrix.browser == 'webkit'
+        if: always()
         run: node tests/frames.mjs --browser=webkit --log   # --log: the sheet as base64 in the log too (round 0072)
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: suite-output-${{ matrix.browser }}
+          name: suite-output-webkit-extras
           path: tests/out
           if-no-files-found: ignore
+
+  # Aggregates. Their names are what branch protection and status checks look for. Each passes only when the path's own jobs
+  # passed: on the full path every heavy job must be success (and "labs" skipped); on the quick path the heavy jobs must be
+  # skipped on purpose and "labs" success. Anything else (failure, cancelled, a skip that was not planned) fails.
+  pages:
+    needs: [plan, suite-chromium, site-pages, site-checker, site-misc, labs]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          FULL: ${{ needs.plan.outputs.full }}
+          PLAN: ${{ needs.plan.result }}
+          HEAVY: ${{ needs.suite-chromium.result }} ${{ needs.site-pages.result }} ${{ needs.site-checker.result }} ${{ needs.site-misc.result }}
+          LABS: ${{ needs.labs.result }}
+        run: |
+          echo "plan $PLAN, full path: $FULL, heavy: $HEAVY, labs: $LABS"
+          [ "$PLAN" = success ] || { echo "::error::plan ended $PLAN"; exit 1; }
+          if [ "$FULL" = true ]; then want_heavy=success; want_labs=skipped; else want_heavy=skipped; want_labs=success; fi
+          for r in $HEAVY; do [ "$r" = "$want_heavy" ] || { echo "::error::a job behind pages ended $r, expected $want_heavy"; exit 1; }; done
+          [ "$LABS" = "$want_labs" ] || { echo "::error::labs ended $LABS, expected $want_labs"; exit 1; }
+  browsers-webkit:
+    name: browsers (webkit)
+    needs: [plan, suite-webkit, webkit-extras]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          FULL: ${{ needs.plan.outputs.full }}
+          PLAN: ${{ needs.plan.result }}
+          HEAVY: ${{ needs.suite-webkit.result }} ${{ needs.webkit-extras.result }}
+        run: |
+          echo "plan $PLAN, full path: $FULL, jobs: $HEAVY"
+          [ "$PLAN" = success ] || { echo "::error::plan ended $PLAN"; exit 1; }
+          if [ "$FULL" = true ]; then want=success; else want=skipped; fi
+          for r in $HEAVY; do [ "$r" = "$want" ] || { echo "::error::a job behind browsers (webkit) ended $r, expected $want"; exit 1; }; done
+  browsers-firefox:
+    name: browsers (firefox)
+    needs: [plan, suite-firefox]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          FULL: ${{ needs.plan.outputs.full }}
+          PLAN: ${{ needs.plan.result }}
+          HEAVY: ${{ needs.suite-firefox.result }}
+        run: |
+          echo "plan $PLAN, full path: $FULL, jobs: $HEAVY"
+          [ "$PLAN" = success ] || { echo "::error::plan ended $PLAN"; exit 1; }
+          if [ "$FULL" = true ]; then want=success; else want=skipped; fi
+          for r in $HEAVY; do [ "$r" = "$want" ] || { echo "::error::a job behind browsers (firefox) ended $r, expected $want"; exit 1; }; done
