@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Copy · Orion</title>
+<link rel="stylesheet" href="../index.css">
+<link rel="stylesheet" href="../_example/example.css">
+<style>@layer s4.components { .ex-sub { margin: var(--s4-space-4) 0 var(--s4-space-2); } .ex-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s4-space-2) var(--s4-space-4); margin-block: var(--s4-space-3); } }</style>
+</head>
+<body>
+<header class="ex-bar"><h1><a href="../">Components</a> / Copy</h1></header>
+<main class="ex-main">
+  <p>Values that are very easy to copy, for moving data from one app into another. The whole box is one button: tap it, click it, or press Enter or Space. It flashes once and its icon turns to a check. Paste anywhere to see what went.</p>
+
+  <section class="ex-sec" aria-labelledby="h-box">
+    <h2 id="h-box">Copy Boxes</h2>
+    <p>Long values such as links and IDs wrap, never cut. With the keyboard, focus a box and press Ctrl+C (⌘C on a Mac); while text is selected on the page, Ctrl+C copies that text as usual.</p>
+    <div class="s4-stack" id="shipment">
+      <button class="s4-copy" type="button"><span class="s4-copy-label">Order Number</span><span class="s4-copy-value">A-20418-77</span></button>
+      <button class="s4-copy" type="button"><span class="s4-copy-label">Tracking Link</span><span class="s4-copy-value" data-mono>https://track.example.com/1Z4F9W820311842296</span></button>
+      <button class="s4-copy" type="button"><span class="s4-copy-label">Ship To</span><span class="s4-copy-value">Dana Whitfield, 418 Alder Lane, Apt 3, Portland, OR 97214</span></button>
+    </div>
+  </section>
+
+  <section class="ex-sec" aria-labelledby="h-field">
+    <h2 id="h-field">Fields You Type In</h2>
+    <p>A field with <code>data-copy</code> gets a Copy button at its end once it has text. Type in RMA Number to see it come.</p>
+    <form class="s4-stack" id="return-form" aria-labelledby="h-field">
+      <div class="s4-text-field" data-copy><input id="cp-email" type="email" inputmode="email" value="dana.whitfield@example.com"><label for="cp-email">Customer Email</label></div>
+      <div class="s4-text-field" data-copy><input id="cp-rma"><label for="cp-rma">RMA Number</label></div>
+      <div class="s4-text-field" data-copy><textarea id="cp-notes" rows="2">Strap torn at the buckle. Customer wants a replacement, not a refund.</textarea><label for="cp-notes">Notes</label></div>
+      <div class="ex-row"><button class="s4-button" type="button" data-copy-all="#return-form"><span class="s4-icon" data-icon="copy"></span>Copy All</button></div>
+    </form>
+  </section>
+
+  <section class="ex-sec" aria-labelledby="h-all">
+    <h2 id="h-all">Copy All, One Format</h2>
+    <p>Copy All puts the values one per line. An app picks another single format with <code>data-copy-format</code> (here <code>labels</code>: “Label: value” lines). A menu of formats, <code>data-copy-formats</code>, is a rare opt-in, shown last.</p>
+    <div class="s4-stack" id="details">
+      <button class="s4-copy" type="button"><span class="s4-copy-label">Customer</span><span class="s4-copy-value">Dana Whitfield</span></button>
+      <button class="s4-copy" type="button"><span class="s4-copy-label">SKU</span><span class="s4-copy-value" data-mono>WB-1042-BLK-L</span></button>
+      <button class="s4-copy" type="button"><span class="s4-copy-label">Reason</span><span class="s4-copy-value">Damaged in transit</span></button>
+    </div>
+    <h3 class="s4-title-small ex-sub">One Format: Label and Value Lines</h3>
+    <div class="ex-row"><button class="s4-button" type="button" data-variant="tonal" data-color="neutral" data-copy-all="#details" data-copy-format="labels"><span class="s4-icon" data-icon="copy"></span>Copy All</button></div>
+    <h3 class="s4-title-small ex-sub">Rare Opt-In: a Menu of Formats</h3>
+    <div class="ex-row"><button class="s4-button" type="button" data-variant="tonal" data-color="neutral" data-copy-all="#details" data-copy-formats><span class="s4-icon" data-icon="copy"></span>Copy All As</button></div>
+  </section>
+
+  <section class="ex-sec" aria-labelledby="h-batch">
+    <h2 id="h-batch">A Batch</h2>
+    <p>Copy any one, or Copy All (one per line, ready to paste into a column).</p>
+    <div class="ex-row"><span class="s4-title-small">8 Tracking Numbers</span><button class="s4-button" type="button" data-variant="tonal" data-color="neutral" data-copy-all="#batch"><span class="s4-icon" data-icon="copy"></span>Copy All</button></div>
+    <ul class="s4-copy-list" id="batch">
+      <li><button class="s4-copy" type="button"><span class="s4-copy-label">Order A-20431</span><span class="s4-copy-value">1Z 4F9 W82 03 1184 2296</span></button></li>
+      <li><button class="s4-copy" type="button"><span class="s4-copy-label">Order A-20432</span><span class="s4-copy-value">1Z 4F9 W82 03 7720 5513</span></button></li>
+      <li><button class="s4-copy" type="button"><span class="s4-copy-label">Order A-20433</span><span class="s4-copy-value">1Z 4F9 W82 03 0458 9901</span></button></li>
+      <li><button class="s4-copy" type="button"><span class="s4-copy-label">Order A-20434</span><span class="s4-copy-value">1Z 4F9 W82 03 6612 0347</span></button></li>
+    </ul>
+  </section>
+
+  <section class="ex-sec" aria-labelledby="h-gen">
+    <h2 id="h-gen">Generated Text</h2>
+    <p>New, beside the box, makes another; the new value cross-fades in.</p>
+    <div class="s4-stack">
+      <div class="s4-copy-gen">
+        <button class="s4-copy" type="button" data-generate="password"><span class="s4-copy-label">Password</span><span class="s4-copy-value" data-mono></span></button>
+        <button class="s4-icon-button" type="button" data-copy-new aria-label="New Password"><span class="s4-icon" data-icon="refresh"></span></button>
+      </div>
+      <div class="s4-copy-gen">
+        <button class="s4-copy" type="button" data-generate="id"><span class="s4-copy-label">Customer ID</span><span class="s4-copy-value" data-mono></span></button>
+        <button class="s4-icon-button" type="button" data-copy-new aria-label="New Customer ID"><span class="s4-icon" data-icon="refresh"></span></button>
+      </div>
+      <div class="s4-copy-gen">
+        <button class="s4-copy" type="button" data-generate="code"><span class="s4-copy-label">Coupon Code</span><span class="s4-copy-value" data-mono></span></button>
+        <button class="s4-icon-button" type="button" data-copy-new aria-label="New Coupon Code"><span class="s4-icon" data-icon="refresh"></span></button>
+      </div>
+    </div>
+  </section>
+
+  <section class="ex-sec" aria-labelledby="h-table">
+    <h2 id="h-table">A Table That Copies</h2>
+    <p>Opt-in (<code>data-copy-cells data-copy-range</code>). Tap any cell to copy it. Drag across cells, Shift+click, or Shift with the arrow keys to select a block, then Ctrl+C: it pastes as a table in Excel, Google Sheets and Numbers. Tick rows: Ctrl+C, or Copy Selected (it shows while rows are ticked), copies whole rows. Headers never copy.</p>
+    <div class="ex-row"><button class="s4-button" type="button" data-variant="tonal" data-color="neutral" data-copy-selection="#orders" hidden><span class="s4-icon" data-icon="copy"></span>Copy Selected</button></div>
+    <div class="s4-table-wrap" data-layout="scroll">
+      <table class="s4-table" id="orders" data-copy-cells data-copy-range>
+        <caption>Today’s Orders</caption>
+        <thead><tr>
+          <th scope="col" data-check><label class="s4-checkbox"><input type="checkbox" aria-label="Select All Orders"><span class="s4-checkbox-box"></span></label></th>
+          <th scope="col" data-primary>Order</th><th scope="col">SKU</th><th scope="col" class="s4-num">Qty</th><th scope="col">Email</th><th scope="col">Ship To</th>
+        </tr></thead>
+        <tbody>
+          <tr><td data-check><label class="s4-checkbox"><input type="checkbox" aria-label="Select Order A-20431"><span class="s4-checkbox-box"></span></label></td><td>A-20431</td><td>WB-1042-BLK-L</td><td class="s4-num">2</td><td>li.mendez@example.com</td><td>Austin, TX</td></tr>
+          <tr><td data-check><label class="s4-checkbox"><input type="checkbox" aria-label="Select Order A-20432"><span class="s4-checkbox-box"></span></label></td><td>A-20432</td><td>TS-2210-NVY-M</td><td class="s4-num">1</td><td>r.okafor@example.org</td><td>Columbus, OH</td></tr>
+          <tr><td data-check><label class="s4-checkbox"><input type="checkbox" aria-label="Select Order A-20433"><span class="s4-checkbox-box"></span></label></td><td>A-20433</td><td>CP-0081-GRN</td><td class="s4-num">4</td><td>mia.tanaka@example.com</td><td>Seattle, WA</td></tr>
+          <tr><td data-check><label class="s4-checkbox"><input type="checkbox" aria-label="Select Order A-20434"><span class="s4-checkbox-box"></span></label></td><td>A-20434</td><td>BK-7730-BRN</td><td class="s4-num">1</td><td>j.alvarez@example.net</td><td>Miami, FL</td></tr>
+          <tr><td data-check><label class="s4-checkbox"><input type="checkbox" aria-label="Select Order A-20435"><span class="s4-checkbox-box"></span></label></td><td>A-20435</td><td>WB-1042-RED-S</td><td class="s4-num">3</td><td>sam.becker@example.com</td><td>Denver, CO</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+  <p class="ex-foot">Source: <code>components/copy/</code> · Solar icons by 480 Design (CC BY 4.0)</p>
+</main>
+<script src="../assets/icons.js"></script>
+<script src="../orion.js"></script>
+<script src="../_example/example.js"></script>
+</body>
+</html>

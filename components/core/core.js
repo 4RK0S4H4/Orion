@@ -93,8 +93,10 @@
     /* Decision 0073: the one way to put text on the clipboard. Returns a promise of true or false that never rejects (a
        refused write, an insecure page, an iframe or a browser with no clipboard is "false", not an uncaught error), and says
        what happened in a snackbar: opts.done on success (default "Copied"), opts.fail on refusal (default says to copy it by
-       hand), opts.silent to say nothing (the caller shows its own state). Nothing else calls clipboard.writeText
-       (npm run check:clipboard and the page checker fail it). No hidden field is selected: a script never puts the cursor in one. */
+       hand), opts.silent to say nothing (the caller shows its own state). Decision 0098: opts.items, [a ClipboardItem] (S4.copy.write
+       makes one with text/plain and text/html, so a table pastes as a table in Excel, Sheets and Numbers), is written in
+       place of the text; S4.copy.write passes the text alone where the browser has no ClipboardItem. Nothing else writes to the clipboard (npm run check:clipboard
+       and the page checker fail it). No hidden field is selected: a script never puts the cursor in one. */
     copy: function (text, opts) {
       opts = opts || {};
       var say = function (ok) {
@@ -102,10 +104,10 @@
         try { S4.snackbar(ok ? (opts.done || 'Copied') : (opts.fail || 'Couldn\u2019t copy. Select the text and copy it yourself.')); } catch (e) { /* the message is a courtesy */ }
         return ok;
       };
-      var cb = null;
+      var cb;
       try { cb = navigator.clipboard; } catch (e) { /* a sandboxed frame throws on access */ }
-      if (!cb || !cb.writeText) return Promise.resolve(say(false));
-      var p; try { p = navigator.clipboard.writeText(String(text)); /*! s4-clipboard-helper */ } catch (e) { return Promise.resolve(say(false)); }
+      if (!cb) return Promise.resolve(say(false));   /* no clipboard; one without write or writeText throws below */
+      var p; try { p = cb[opts.items ? 'write' : 'writeText'](opts.items || String(text)); /*! s4-clipboard-helper */ } catch (e) { return Promise.resolve(say(false)); }
       return Promise.resolve(p).then(function () { return say(true); }, function () { return say(false); });
     },
     /* Decision 0073 (issue 77): a script that measures the layout once (the sliding ink and highlights) calls this to measure again

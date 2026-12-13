@@ -625,6 +625,18 @@
       tr.querySelectorAll('a[href], button, input, select, textarea, [tabindex]:not([tabindex="-1"])').forEach(function (x) { x.tabIndex = -1; });
       return tr;
     },
+    /* decision 0098: a row's values as plain text, one per column shown (null for the select, details and actions columns),
+       as its cells read; the copy pack copies rows and ranges from it, drawn or not */
+    plain: function (row) {
+      var self = this, d = document.createElement('div');
+      return this.c.visible().map(function (c) {
+        if (c.kind !== 'field') return null;
+        var v = row[c.field], custom = self.opts.cell && self.opts.cell[c.field];
+        if (!custom) return formatter(c.th.getAttribute('data-format'))(v);
+        var h = custom(v, row); if (typeof h === 'string') d.innerHTML = h; else { d.textContent = ''; if (h) d.appendChild(h); }
+        return d.textContent.trim();
+      });
+    },
     name: function (row) {
       var p = this.c.cols.filter(function (c) { return c.th.hasAttribute('data-primary'); })[0] || this.fields()[0];
       return p ? String(row[p.field] == null ? '' : row[p.field]) : '';
@@ -903,6 +915,7 @@
         if (box) { if (self.multi()) { if (e.shiftKey) self.sel.extend(n, e.ctrlKey || e.metaKey, 'range'); else self.sel.toggle(n, box.checked, 'toggle'); } return; }
         if (e.target.closest('[data-check]')) return;
         if (e.target.closest('a, button, input, label, select, textarea')) return;
+        if (e.s4Handled) return;   /* a cell the copy pack copied (data-copy-cells, decision 0098) */
         if (self.multi()) {
           /* decision 0078: a mouse click selects the row (Shift, Ctrl and both as in a file manager; double-click or Enter
              opens it); a finger opens it, and while rows are picked a tap picks (select several on touch, unchanged) */
@@ -1267,7 +1280,7 @@ S4.register('table', function (scope) {
       var pointer = 'mouse';
       table.addEventListener('pointerdown', function (e) { pointer = e.pointerType; }, true);
       table.addEventListener('click', function (e) {
-        if (table._s4data) return;
+        if (table._s4data || e.s4Handled) return;   /* s4Handled: a cell the copy pack copied (decision 0098) */
         var tr = e.target.closest('tbody tr'), i = rows().indexOf(tr); if (i < 0) return;
         var box = e.target.closest('[data-check] input[type="checkbox"]');
         if (box) { if (e.shiftKey) sel.extend(i, e.ctrlKey || e.metaKey, 'range'); else sel.toggle(i, box.checked, 'toggle'); rove(tr); return; }
