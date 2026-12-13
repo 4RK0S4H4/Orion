@@ -1071,8 +1071,8 @@
     function frame(now) {
       var dt = Math.min((now - last) / 1000, .05), f = o.at(), a = t, s = Math.round(f * o.n) / o.n;
       if (f == null) fs = 0; else { a = s + .3 * (f - s); fs += (Math.abs(f - f0) / (dt || 1) * o.n - fs) * .3; f0 = f; }
-      var w = Math.min(260, Math.max(w0 + 140 * (Math.abs(a - x) * o.n - (f != null)), 1.8 * fs, w0));
-      for (last = now; dt > 0; dt -= .004) { v += (w * w * (a - x) - 2 * w * v) * .004; x += v * .004; }
+      var w = Math.min(200, Math.max(w0 + 140 * (Math.abs(a - x) * o.n - (f != null)), 1.8 * fs, w0));
+      for (last = now; dt > 0; dt -= .004) { v += (w * w * (a - x) - 2 * w * v) * .004; x = Math.min(1, Math.max(0, x + v * .004)); }
       f == null && Math.hypot(t - x, v / 100) < 5e-4 ? (raf = v = 0, o.write(x = t, 1)) : (o.write(x), raf = requestAnimationFrame(frame));
     }
     return { to: function (n) { t = n; if (w0 == Infinity) return o.write(x = t, 1); raf || (last = performance.now(), raf = requestAnimationFrame(frame)); } };

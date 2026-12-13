@@ -24,6 +24,8 @@ every stop at once. The picker now takes the `--s4-motion-spring-<name>` token w
 critically damped). `npm run check:springs` runs core's own picker against the tokens and fails any spring name that resolves to 0ms with
 reduced motion off (known bad: `tests/fixtures/bad-spring-token.js`).
 
+The loop's stiffness is capped at 200 (1/s) and the drawn fraction stays within 0 to 1: at 260 the 4ms step was unstable (CI: WebKit's slow frames threw the thumb off; Firefox: an overshoot past the last stop made the page 2px wider).
+
 ## Proof
 `skill/orion/scripts/slider.mjs` keeps every 0096 threshold (lag within 2 stops, on the last stop 120ms after release, the chip, the fill)
 and adds: held still 0.4 of a stop past a stop, the drawn thumb must be 12% to 55% of the way from the stop to the finger (about 30%), not on
