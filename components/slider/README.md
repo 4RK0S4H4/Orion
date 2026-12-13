@@ -47,7 +47,7 @@ is solid (high contrast, reduced transparency, `data-glass="off"`, no backdrop-f
 While a thumb is held, the label's and a heading's number follow it directly, as the thumb does: no roll (direct
 manipulation). The number rolls (`S4.transition.roll`, calm: a third of a line, fade first, tabular figures; reduced
 motion sets it at once; screen readers hear the final value) only for a change not under the finger: arrow keys, Page
-keys, Home and End, the paired exact field. A discrete slider (`data-stops`) glides to the nearest stop on the ink
+keys, Home and End, the paired exact field. While a finger holds a discrete slider (`data-stops`) the thumb, fill, gap and dots are Magnetic (0098): drawn at the finger's stop plus 30% of its offset, gliding on at the midpoints, landing exactly on release. A discrete slider (`data-stops`) otherwise glides to the nearest stop on the ink
 spring, its thumb and both track parts together: the one place something moves under the finger (an exception to
 0052(4), for discrete sliders only). A continuous slider follows the finger exactly.
 

@@ -1,6 +1,6 @@
 # 0096: A held discrete slider follows the finger (2026-12-12)
 
-**Status:** accepted (round 0082; the owner reported it on an iPhone). Refines [0093](0093-nothing-just-changes.md) (a
+**Status:** accepted (round 0082; the owner reported it on an iPhone). Amended by [0098](0098-magnetic-slider.md): the held thumb is drawn Magnetic, and the `follow` spring now really runs. Refines [0093](0093-nothing-just-changes.md) (a
 discrete slider glides to its stop).
 
 ## What the owner said

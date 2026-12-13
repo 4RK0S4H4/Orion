@@ -52,32 +52,32 @@ S4.register('slider', function (scope) {
       label.textContent = fmt(input.max || 100);
       css('--_vh', label.parentNode.offsetWidth / 2 + 'px'); label.textContent = k;
     };
-    var fv = 0, sync = function () {
-      var min = parseFloat(input.min || 0), max = parseFloat(input.max || 100), step = parseFloat(input.step) || 1;
-      var v = parseFloat(input.value);
+    var fv = 0, steps = 1, sync = function () {
+      var min = +input.min || 0, max = input.max ? +input.max : 100, step = +input.step || 1, v = +input.value;
       css('--_value', fv = max > min ? (v - min) / (max - min) : 0);
-      css('--_steps', Math.max(1, Math.round((max - min) / step)));
+      css('--_steps', steps = Math.max(1, Math.round((max - min) / step)));
       /* the number follows a held thumb; it rolls (0093, calm) only for keys and the exact field; the first drawing is plain */
-      var held = s.hasAttribute('data-dragging');
-      [label, out].forEach(function (e) { if (!e) return; if (S4.transition && e._s4to != null && !held) S4.transition.roll(e, fmt(v)); else { e.removeAttribute('data-s4-rolling'); e.textContent = e._s4to = fmt(v); } });
+      [label, out].forEach(function (e) { if (!e) return; if (e._s4to != null && !s.hasAttribute('data-dragging')) S4.transition.roll(e, fmt(v)); else { e.removeAttribute('data-s4-rolling'); e.textContent = e._s4to = fmt(v); } });
       if (exact && document.activeElement !== exact) exact.value = exact.type === 'number' ? input.value : Number(input.value).toLocaleString();
       if (s.dataset.prefix || s.dataset.suffix) input.setAttribute('aria-valuetext', fmt(v));
     };
     input.addEventListener('input', function () { sync(); if (chase) chase.to(fv); S4.util.emit(s, 's4-change', { value: input.valueAsNumber }); });
     /* label up during a touch drag (no :active on some touch browsers); the row's own value hides while it shows (0095) */
-    var rows = function (v) { if (!('label' in s.dataset)) return; [out].concat([].slice.call(input.id ? document.querySelectorAll('output[for~="' + input.id + '"]') : [])).forEach(function (o) { if (o) o.setAttribute('data-s4-slider-for', v); }); };
+    var rows = function (v) { if ('label' in s.dataset) [out].concat(input.id ? [].slice.call(document.querySelectorAll('output[for~="' + input.id + '"]')) : []).forEach(function (o) { o && o.setAttribute('data-s4-slider-for', v); }); };
     rows('');
     input.addEventListener('pointerdown', function () { s.setAttribute('data-dragging', ''); rows('held'); fit(); sync(); });
-    /* a moving finger: chase the thumb each frame (0096); a tap and keys glide */
-    var chase = null;
-    var endFollow = function () { if (s.hasAttribute('data-dragging')) return; s.removeAttribute('data-s4-following'); s.style.removeProperty('--_vis'); chase = null; };
-    input.addEventListener('pointermove', function () {
-      if (!('stops' in s.dataset) || !s.hasAttribute('data-dragging') || chase || !S4.transition) return;
+    /* Magnetic (0098): a held finger on stops draws --_vis via S4.transition.chase */
+    var chase = null, fin = 0;
+    input.addEventListener('pointermove', function (e) {
+      if (!('stops' in s.dataset) || !s.hasAttribute('data-dragging')) return;
+      var r = input.getBoundingClientRect(), x = (e.clientX - r.left) / r.width;
+      fin = Math.min(1, Math.max(0, getComputedStyle(s).direction === 'rtl' ? 1 - x : x));
+      if (chase) return;
       s.setAttribute('data-s4-following', ''); css('--_vis', fv);
-      chase = S4.transition.chase({ from: fv, write: function (x) { css('--_vis', x); }, rest: endFollow });
+      (chase = S4.transition.chase({ from: fv, n: steps, write: function (x, end) { css('--_vis', x); if (end && !s.hasAttribute('data-dragging')) { s.removeAttribute('data-s4-following'); s.style.removeProperty('--_vis'); chase = null; } }, at: function () { return s.hasAttribute('data-dragging') ? fin : null; } })).to(fv);
     });
     input.addEventListener('focus', function () { if (input.matches(':focus-visible')) { rows('held'); fit(); sync(); } });
-    ['pointerup', 'pointercancel', 'blur'].forEach(function (t) { input.addEventListener(t, function () { s.removeAttribute('data-dragging'); if (chase) chase.to(fv); rows(''); }); });
+    ['pointerup', 'pointercancel', 'blur'].forEach(function (t) { input.addEventListener(t, function () { s.removeAttribute('data-dragging'); rows(''); }); });
     fit(); sync(); S4.util.onLayoutChange(fit);
   });
 });

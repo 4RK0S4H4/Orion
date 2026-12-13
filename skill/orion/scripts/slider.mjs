@@ -14,7 +14,7 @@
    while the thumb is held (rolls while dragging); with data-label the row's own value is hidden while the bubble shows it
    (twice). Then it drags the first slider with stops (data-stops, up to 20 steps) across all its stops in about 150ms with
    the mouse and fails a thumb more than 2 stops behind the pointer of a frame ago, a bubble (data-label) whose number is not at full opacity and the value of the thumb's stop (or within two stops of it) at every frame while held (bubble lags a fast drag), or one that is not exactly on the final stop
-   120ms after release (lags a fast drag, decision 0096), and a fill whose end plus the gap is more than 1px from the thumb's leading edge at any frame (fill leads or trails thumb). It puts each slider's value back. */
+   120ms after release (lags a fast drag, decision 0096), and a thumb that, held with the finger a bit past a stop (and still), is not drawn a share of the way (0.12 to 0.55 of it; Magnetic pulls about 0.3) from the stop to the finger: on the stop (no pull) or on the finger (follows the finger, decision 0098), and a fill whose end plus the gap is more than 1px from the thumb's leading edge at any frame (fill leads or trails thumb). It puts each slider's value back. */
 const MAX = 3;
 
 function mark(max) {
@@ -160,6 +160,37 @@ async function fastDrag(page) {
   await page.evaluate(() => { if (window.__s4f) window.__s4f.on = false; document.querySelectorAll('[data-s4-slider-probe]').forEach((e) => e.remove()); document.querySelectorAll('[data-s4-slider-fast]').forEach((e) => e.removeAttribute('data-s4-slider-fast')); }).catch(() => {});
   return out;
 }
+/* Magnetic (decision 0098): held between two stops, the drawn thumb sits between the stop and the finger, about 30% of the way */
+async function magnetDrag(page) {
+  const out = [], steps = await page.evaluate(markStops).catch(() => 0);
+  if (!steps) return out;
+  const sel = '[data-s4-slider-fast] > input', cx = () => page.evaluate(() => { const b = document.querySelector('[data-s4-slider-fast] .s4-slider-handle').getBoundingClientRect(); return (b.left + b.right) / 2; });
+  try {
+    await page.$eval(sel, (x) => x.scrollIntoView({ block: 'center' }));
+    const old = await page.$eval(sel, (x) => x.value), set = (v) => page.$eval(sel, (x, w) => { x.value = w; x.dispatchEvent(new Event('input', { bubbles: true })); }, v);
+    const mx = await page.$eval(sel, (x) => ({ lo: parseFloat(x.min || 0), hi: parseFloat(x.max || 100), step: parseFloat(x.step) || 1 }));
+    await set(mx.lo); await page.waitForTimeout(500); const c0 = await cx();
+    await set(mx.hi); await page.waitForTimeout(500); const c1 = await cx();
+    await set(mx.lo); await page.waitForTimeout(500);
+    const r = await page.$eval(sel, (x) => x.getBoundingClientRect().toJSON()), y = r.y + r.height / 2;
+    const k = Math.max(1, Math.floor(steps / 2) - 1), sx = (c1 - c0) / steps, stopC = c0 + k * sx;
+    const fingerX = stopC + 0.4 * sx;
+    await page.mouse.move(c0 + 0.01, y); await page.mouse.down();
+    const N = 14;
+    for (let j = 1; j <= N; j++) { await page.evaluate(() => new Promise((q) => requestAnimationFrame(q))); await page.mouse.move(c0 + (fingerX - c0) * j / N, y); }
+    await page.waitForTimeout(700);
+    const drawn = await cx(), v = await page.$eval(sel, (x) => parseFloat(x.value));
+    await page.mouse.up(); await page.waitForTimeout(300);
+    if (v === mx.lo + k * mx.step && Math.abs(fingerX - stopC) > 2) {
+      const pull = (drawn - stopC) / (fingerX - stopC);
+      if (pull < 0.12) out.push(`the thumb of the slider with stops snaps to its stop while it is held between two stops: with the finger ${(0.4).toFixed(1)} of a stop past it the thumb is ${Math.round(pull * 100)}% of the way to the finger (about 30%); while held it follows the finger, drawn pulled toward the nearest stop (Magnetic, decision 0098) (no pull)`);
+      else if (pull > 0.55) out.push(`the thumb of the slider with stops follows the finger exactly while it is held between two stops: with the finger ${(0.4).toFixed(1)} of a stop past a stop the thumb is ${Math.round(pull * 100)}% of the way to it (about 30%); while held it is drawn pulled toward the nearest stop (Magnetic, decision 0098) (follows the finger)`);
+    }
+    await set(old); await page.$eval(sel, (x) => x.blur());
+  } catch (e) { /* not draggable here */ }
+  await page.evaluate(() => document.querySelectorAll('[data-s4-slider-fast]').forEach((e) => e.removeAttribute('data-s4-slider-fast'))).catch(() => {});
+  return out;
+}
 export async function sliderAudit(page) {
   const out = [];
   const n = await page.evaluate(mark, MAX).catch(() => 0);
@@ -196,6 +227,7 @@ export async function sliderAudit(page) {
     } catch (e) { /* not draggable here */ }
   }
   out.push(...(await fastDrag(page)));
+  out.push(...(await magnetDrag(page)));
   await page.evaluate(() => document.querySelectorAll('[data-s4-slider-audit]').forEach((e) => e.removeAttribute('data-s4-slider-audit'))).catch(() => {});
   return out;
 }

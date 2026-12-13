@@ -8,6 +8,12 @@ All notable changes to Orion are recorded here. The format follows [Keep a Chang
 
 ## [1.3.0] - Unreleased
 
+Round 0086 (decision 0098, the owner's answer to the Glide Between Stops lab, branch `round86/magnetic-slider`): a held slider with stops is Magnetic.
+
+- Changed: while a finger holds a slider with stops, the thumb, fill, gap and dots are drawn at the finger's stop plus 30% of its offset, gliding to the next stop at each midpoint and landing exactly on release; `S4.transition.chase` takes `n` and `at` for it. The page checker holds the pull (`bad-slider-snap.html`, `bad-slider-follow.html`).
+- Fixed: `S4.motion.spring('follow')` was 0ms (the picker did not know Orion's own `follow` spring), so the 0096 chase was instant. `follow` is now 140ms; `npm run check:springs` fails any spring name that reads 0ms.
+- Build: the minifier joins more line breaks, so the core script stays inside its 40 KB budget.
+
 Round 0082 (decisions 0095 amended and 0096, branch `round82/slider-fixes`): two slider bugs from the owner's iPhone.
 
 - Fixed: the slider's value chip is centred over the thumb again, also at 100% (it was pushed inward and sat left of the thumb); it may reach past its row or card. Only the screen's edge holds it back: it shifts in to keep `--s4-space-2` from the visual viewport (`--_sh`). The `--_cs` clamp is removed from `slider.js` and `slider.css`. The page checker and suite fail a chip more than 1px off its thumb at the start, middle or end (`tests/fixtures/bad-slider-chip-off.html`) or cut by the screen (`bad-slider-chip-cut.html`, with `ok-slider-edge.html` proving a slider flush to the screen stays on it); `bad-slider-chip-out.html` is gone with the withdrawn rule.

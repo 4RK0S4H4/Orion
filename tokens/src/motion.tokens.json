@@ -365,13 +365,13 @@
           }
         },
         "follow": {
-          "$description": "Decision 0096: Ink that follows a finger. A discrete slider's thumb, fill and gap retarget to each new stop while the thumb is held, so the spring is short and critically damped: the thumb is never more than about a stop behind a fast drag.",
+          "$description": "Decision 0096: Ink that follows a finger. A discrete slider's thumb, fill and gap retarget to each new stop while the thumb is held, so the spring is critically damped and settles in 140ms; slider.js stiffens it with the finger's speed (decision 0098), so the thumb is never more than about a stop behind a fast drag.",
           "$extensions": {
             "com.s4.spring": true
           },
           "stiffness": {
             "$type": "number",
-            "$value": 16000
+            "$value": 1540
           },
           "damping": {
             "$type": "number",
@@ -380,7 +380,7 @@
           "duration": {
             "$type": "duration",
             "$value": {
-              "value": 35,
+              "value": 140,
               "unit": "ms"
             },
             "$extensions": {
