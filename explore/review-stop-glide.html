@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Orion: Glide Between Stops</title>
+<link rel="stylesheet" href="../components/orion.css">
+<style>
+/* The quiz around the previews: layout only (decision 0048). Looks come from Orion. */
+body { margin: 0; background: var(--md-sys-color-surface); color: var(--md-sys-color-on-surface); }
+.lab { max-inline-size: var(--s4-layout-content-wide, 1200px); margin: 0 auto; padding: var(--s4-space-6) var(--s4-space-4) 200px; display: flex; flex-direction: column; gap: var(--s4-space-10); }
+.lab h1, .lab h2, .lab p { margin: 0; }
+.lab-intro { display: flex; flex-direction: column; gap: var(--s4-space-3); max-inline-size: 72ch; }
+.lab-intro p, .lab-sec > p { color: var(--md-sys-color-on-surface-variant); max-inline-size: 72ch; }
+.lab-sec { display: flex; flex-direction: column; gap: var(--s4-space-2); }
+.lab-sec > .rv-group { --rv-min: 420px; margin-block-start: var(--s4-space-3); }
+.lab-more { margin-block-start: var(--s4-space-3); max-inline-size: 72ch; }
+
+/* ================= what is being judged: everything below lives inside the previews ================= */
+.pv { display: flex; flex-direction: column; gap: var(--s4-space-4); padding: var(--s4-space-3); }
+.pv-set { display: flex; flex-direction: column; gap: var(--s4-space-4); padding: var(--s4-space-6) var(--s4-space-4) var(--s4-space-6); border-radius: var(--md-sys-shape-corner-extra-large); background: var(--md-sys-color-surface-container-low); }
+.pv-set .s4-slider { margin: var(--s4-space-16) 0 0; }   /* room above the thumb for the value chip */
+.pv-read { display: flex; flex-direction: column; gap: var(--s4-space-1); color: var(--md-sys-color-on-surface-variant); }
+.pv-read b { color: var(--md-sys-color-on-surface); font-weight: 600; }
+.pv-row { display: flex; align-items: center; gap: var(--s4-space-3); flex-wrap: wrap; }
+</style>
+</head>
+<body>
+<script src="lib/scrub.js"></script>
+<main class="lab">
+  <header class="lab-intro">
+    <h1 class="s4-headline-small">Glide Between Stops</h1>
+    <p class="s4-body-large">Drag fast and slow on each. Pick the one that feels attached to your finger and still glides between stops.</p>
+  </header>
+
+  <section class="lab-sec" aria-labelledby="q1">
+    <h2 class="s4-title-large" id="q1">1. Glide Between Stops</h2>
+    <p>Each card has two real sliders with ten stops. The number always shows the stop your finger is on; the fill, gap and thumb move as one. Measure runs a synthetic drag across all ten stops (fast: 150ms; slow: 1.2s) and reads off how far the thumb trails your finger and how soon it lands once you let go. Lag is in stops; the finger itself is not snapped, so half a stop of it is only the stops being steps.</p>
+    <div class="rv-group" id="g-glide"></div>
+  </section>
+
+  <section class="lab-sec" aria-labelledby="q2">
+    <h2 class="s4-title-large" id="q2">2. Anything Else</h2>
+    <p>A feel you want between these, a number to change, a card you liked for one slider and not another. Saved and copied with your answers.</p>
+    <div class="s4-text-field lab-more"><textarea id="sg-more" rows="4"></textarea><label for="sg-more">Notes</label></div>
+  </section>
+</main>
+<footer></footer>
+<script src="../components/assets/icons.js"></script>
+<script src="../components/orion.js"></script>
+<script src="lib/questions.js"></script>
+<script src="lib/review.js"></script>
+<script src="lib/stop-glide.js"></script>
+<script>
+(function () {
+  var N = 0;
+  var OPTS = [
+    { v: 'A', title: 'Today (35ms)', desc: 'What ships now: the chase from decision 0096, whose 35ms spring currently resolves to 0, so the thumb lands on each stop at once. Follows closely, with no glide to see.' },
+    { v: 'B', title: 'Soft Glide', desc: 'One critically damped spring, about 140ms to settle, that keeps its speed when the target moves. It stiffens only as your finger speeds up, so it trails by little more than a stop.' },
+    { v: 'C', title: 'Springy Glide', desc: 'A slightly underdamped spring (about 5% overshoot of a stop, about 220ms to settle). It lands on each stop with a tiny settle.' },
+    { v: 'D', title: 'Magnetic', desc: 'The thumb follows your finger continuously but is pulled toward the nearest stop (drawn at the stop plus 30% of your offset from it). Past the midpoint it glides to the next stop on a 140ms spring.' }
+  ];
+  function slider(id, label, max, step, suffix) {
+    return '<div><label class="s4-label-large" for="' + id + '">' + label + '</label><div class="s4-slider" data-label data-stops' + (suffix ? ' data-suffix="' + suffix + '"' : '') + '><input type="range" id="' + id + '" min="0" max="' + max + '" step="' + step + '" value="' + Math.round(max / 2 / step) * step + '"></div></div>';
+  }
+  function preview(v) {
+    var el = document.createElement('div'); el.className = 'pv'; var k = ++N;
+    el.innerHTML = '<div class="pv-set">' + slider('sg' + k + 'a', 'Zero to Ten', 10, 1) + slider('sg' + k + 'b', 'Zero to a Hundred', 100, 10, '%') + '</div>' +
+      '<div class="pv-read" aria-live="polite"><span data-r="fast">Fast drag: not measured yet</span><span data-r="slow">Slow drag: not measured yet</span><span data-r="mid">Release on stop 5: not measured yet</span></div>' +
+      '<div class="pv-row"><button class="s4-button" data-variant="tonal" data-color="neutral" type="button" data-measure><span class="s4-button-label">Measure</span></button></div>';
+    S4.init(el);
+    el.querySelectorAll('.s4-slider').forEach(function (s) { S4Glide.attach(s, v); });
+    var first = el.querySelector('.s4-slider');
+    function fmt(r) { return 'max lag <b>' + r.lag.toFixed(1) + '</b> stops, lands <b>' + r.land + '</b> ms after release' + (r.over > 0.1 ? ', overshoot ' + r.over.toFixed(2) + ' stop' : ''); }
+    var wait = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
+    el._measure = async function () {
+      var out = {};
+      for (var m of [['fast', 150, 1], ['slow', 1200, 1], ['mid', 400, 0.5]]) {
+        el.querySelector('[data-r="' + m[0] + '"]').textContent = m[0] + ' drag: measuring';
+        await wait(450); var r = await S4Glide.drag(first, m[1], m[2]); out[m[0]] = r;
+        el.querySelector('[data-r="' + m[0] + '"]').innerHTML = ({ fast: 'Fast drag (150ms): ', slow: 'Slow drag (1.2s): ', mid: 'Release on stop 5 (0.4s): ' })[m[0]] + fmt(r);
+      }
+      await wait(450); return out;
+    };
+    el.querySelector('[data-measure]').addEventListener('click', function () { el._measure(); });
+    return el;
+  }
+  var g = document.getElementById('g-glide'), previews = [];
+  OPTS.forEach(function (o) {
+    var pv = preview(o.v); previews.push(pv);
+    g.appendChild(S4Review.card({ pick: 'glide:' + o.v, letter: o.v, title: o.title, desc: o.desc, preview: pv }));
+  });
+  S4Review.page('stop-glide');
+  /* headless measurement only: a script-driven browser opened with ?measure measures every card once on load; a person's device never does */
+  if (navigator.webdriver && /[?&]measure/.test(location.search)) {
+    window.S4GlideResults = null;
+    (async function () { var all = {}; for (var i = 0; i < previews.length; i++) all[OPTS[i].v] = await previews[i]._measure(); window.S4GlideResults = all; })();
+  }
+})();
+</script>
+</body>
+</html>
