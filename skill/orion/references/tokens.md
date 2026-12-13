@@ -385,7 +385,7 @@ Light values are shown; a second value is dark mode. Color roles also change wit
 | `--s4-motion-spring-rise-duration` | 180ms |  |  |
 | `--s4-motion-spring-settle-duration` | 220ms |  |  |
 | `--s4-motion-spring-tip-duration` | 120ms |  |  |
-| `--s4-motion-spring-follow-duration` | 35ms |  |  |
+| `--s4-motion-spring-follow-duration` | 140ms |  |  |
 | `--s4-motion-spring-reveal-duration` | 300ms |  |  |
 | `--s4-motion-spring-bend-duration` | 200ms |  |  |
 | `--s4-motion-spring-bend-calm-duration` | 170ms |  |  |
@@ -409,7 +409,7 @@ Light values are shown; a second value is dark mode. Color roles also change wit
 | `--s4-motion-spring-rise` | linear(…) spring easing |  | Spring: stiffness 1060, damping 0.9, 180ms, overshoot 0%. |
 | `--s4-motion-spring-settle` | linear(…) spring easing |  | Spring: stiffness 1490, damping 1, 220ms, overshoot 0%. |
 | `--s4-motion-spring-tip` | linear(…) spring easing |  | Spring: stiffness 2240, damping 0.9, 120ms, overshoot 0%. |
-| `--s4-motion-spring-follow` | linear(…) spring easing |  | Spring: stiffness 16000, damping 1, 35ms, overshoot 0%. |
+| `--s4-motion-spring-follow` | linear(…) spring easing |  | Spring: stiffness 1540, damping 1, 140ms, overshoot 0%. |
 | `--s4-motion-spring-reveal` | linear(…) spring easing |  | Spring: stiffness 775, damping 1, 300ms, overshoot 0%. |
 | `--s4-motion-spring-bend` | linear(…) spring easing |  | Spring: stiffness 860, damping 0.9, 200ms, overshoot 0%. |
 | `--s4-motion-spring-bend-calm` | linear(…) spring easing |  | Spring: stiffness 1100, damping 1, 170ms, overshoot 0%. |

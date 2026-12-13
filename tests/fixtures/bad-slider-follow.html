@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Known Bad: Slider Follows The Finger Exactly</title>
+<!-- Known-bad fixture (decision 0098). tests/checker.mjs expects the page checker to FAIL this page with the message
+     named in tests/checker.mjs. Never "fix" it: it exists to prove the rule fires. -->
+<link rel="stylesheet" href="../../components/orion.css">
+</head>
+<body>
+<main class="s4-content" style="max-inline-size: 640px; margin: auto; padding: 96px 24px 24px">
+  <label class="s4-label-large" for="bsm-days">Days</label>
+  <div class="s4-slider" data-stops data-label><input type="range" id="bsm-days" min="0" max="10" step="1" value="3"></div>
+</main>
+<script src="../../components/assets/icons.js"></script>
+<script src="../../components/orion.js"></script>
+<script>
+/* the bug: the thumb is drawn on the finger, not pulled toward the nearest stop */
+S4.transition.chase = function (o) {
+  var t = 0, run = 0;
+  function f() { var a = o.at(); if (a == null) { run = 0; return o.write(t, true); } o.write(a); requestAnimationFrame(f); }
+  return { to: function (n) { t = n; if (!run) { run = 1; f(); } } };
+};
+</script>
+</body>
+</html>

@@ -31,6 +31,8 @@
      bad-slider-chip-late.html  a slider bubble whose number fades in behind a moving finger (decision 0093)
      bad-slider-fill.html   a slider fill that is not in step with its thumb while dragged (decision 0093)
      bad-slider-lag.html    a slider with stops whose thumb lags a fast drag (decision 0096)
+     bad-slider-snap.html   a slider with stops that snaps to its stop while held, with no pull toward the finger (decision 0098)
+     bad-slider-follow.html a slider with stops whose thumb sits on the finger between stops (decision 0098)
      bad-switch-knob-size.html / -solid.html  a switch knob that changes size mid-travel, and one that is solid while it travels (decision 0097)
      bad-selection-docked.html  a selection bar docked in the top app bar (decision 0097)
      bad-slider-roll.html   a slider readout that rolls while the thumb is dragged (decision 0093)
@@ -118,6 +120,8 @@ const CASES = [
   ['bad-slider-chip-late.html', /the value bubble of the slider with stops is not showing the thumb's value while it is dragged: [^\n]*\(bubble lags a fast drag\)/, 'a slider bubble whose number fades in while dragging (decision 0093)'],
   ['bad-slider-fill.html', /the fill of the slider with stops is not in step with its thumb while it is dragged: the gap between them is [\d.]+px off its size[^\n]*\(fill leads or trails thumb\)/, 'a slider fill that glides out of step with its thumb (decision 0093)'],
   ['bad-slider-lag.html', /the thumb of the slider with stops lags a fast drag: [\d.]+ stops behind the pointer[^\n]*\(lags a fast drag\)/, 'a slider with stops whose thumb lags a fast drag (decision 0096)'],
+  ['bad-slider-snap.html', /the thumb of the slider with stops snaps to its stop while it is held between two stops[^\n]*\(no pull\)/, 'a slider with stops that snaps while held, with no pull (decision 0098)'],
+  ['bad-slider-follow.html', /the thumb of the slider with stops follows the finger exactly while it is held between two stops[^\n]*\(follows the finger\)/, 'a slider with stops whose thumb sits on the finger (decision 0098)'],
   ['bad-slider-roll.html', /the number of the slider "Monthly Budget" rolls while its thumb is dragged[^\n]*\(rolls while dragging\)/, 'a slider readout that rolls while dragging (decision 0093)'],
   ['bad-slider-twice.html', /the slider's value shows twice while its thumb is held[^\n]*\(twice\)/, 'a slider value shown twice while held (decision 0093)'],
   ['bad-cursor.html', /the expand opened by "Reply" put the cursor in a field \([^\n]*textarea#bc-text\) \(decision 0049/, 'an expand that puts the cursor in its field (decision 0049)'],

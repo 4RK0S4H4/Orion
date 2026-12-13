@@ -348,16 +348,18 @@
   /* how long a named spring runs, for things that are timed but are not a transition (a number counting up) */
   function duration(name) { return M.spring(name || 'reveal').duration; }
 
-  /* Ink that follows a finger (0096): chase({ from, write, rest }).to(n) runs a frame loop on the follow spring (critically damped, keeps its speed on retarget, ends on n). WebKit never moves a transition changed every frame. */
+  /* Ink that follows a finger (0096, 0098): chase({ from, write, n, at }).to(x), a frame loop on the follow spring; at() is the finger (0 to 1) over n stops while held, then null; land() ends it on the stop (write(x, true)). */
   function chase(o) {
-    var x = o.from, v = 0, t = x, raf = 0, last = 0;
-    function land() { raf = 0; v = 0; o.write(x = t); o.rest(); }
+    var w0 = 5.5e3 / duration('follow'), x = o.from, v = 0, t = x, raf = 0, last = 0, f0 = o.at(), fs = 0;
+    function land() { cancelAnimationFrame(raf); raf = v = 0; o.write(x = t, 1); }
     function frame(now) {
-      var dt = Math.min((now - last) / 1000, 0.05), w = 5.5e3 / duration('follow'), h = .004;
-      for (last = now; dt > 0; dt -= h) { v += (w * w * (t - x) - 2 * w * v) * h; x += v * h; }
-      Math.abs(t - x) < 5e-4 && Math.abs(v) < 0.05 ? land() : (o.write(x), raf = requestAnimationFrame(frame));
+      var dt = Math.min((now - last) / 1000, .05), f = o.at(), s = Math.round(f * o.n) / o.n, a, w;
+      a = s + .3 * (f - s); fs = Math.max(fs * .8, Math.abs(f - f0) / (dt || 1) * o.n); f0 = f;
+      w = Math.min(360, Math.max(w0 + 300 * (Math.abs(a - x) * o.n - 1), 1.8 * fs, w0));
+      for (last = now; dt > 0; dt -= .002) { v += (w * w * (a - x) - 2 * w * v) * .002; x = Math.min(1, Math.max(0, x + v * .002)); }
+      o.write(x); raf = requestAnimationFrame(frame);
     }
-    return { to: function (n) { t = n; if (!duration('follow')) return land(); raf || (last = performance.now(), raf = requestAnimationFrame(frame)); } };
+    return { land: land, to: function (n) { t = n; if (w0 == Infinity) return land(); raf || (last = performance.now(), raf = requestAnimationFrame(frame)); } };
   }
 
   S4.transition = {

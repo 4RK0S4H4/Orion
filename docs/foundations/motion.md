@@ -57,7 +57,7 @@ screen reader hears only that. Never under a finger: while a slider's thumb is h
 manipulation, like the thumb); it rolls only for keys, an exact field or a change the app makes. Words that are not the same around new
 numbers cross-fade instead. Instant on purpose: typing (and what each keystroke updates), reduced motion (except fades), a
 page's first drawing and large data refreshes. A discrete slider (`data-stops`) glides its thumb, fill and gap to the nearest
-stop on the ink spring (while a finger moves it the thumb, fill and gap are chased each frame, `S4.transition.chase`, on the follow spring, 0096), the one thing Orion animates under a finger (0093 amends 0052); a continuous slider stays under the
+stop on the ink spring (while a finger moves it the thumb, fill and gap are chased each frame, `S4.transition.chase`, on the follow spring, 140ms, 0096; drawn Magnetic: the finger's stop plus 30% of its offset, 0098), the one thing Orion animates under a finger (0093 amends 0052); a continuous slider stays under the
 finger. A held slider thumb stays the solid bar; its glass value chip comes out of it by Emerge (0095). The page checker presses every toggle and fails one whose words or icon change with nothing moving (`swap.mjs`).
 
 **Picking one:** did a control change (State, Ink, Morph, Bend)? Did something new show up (Reveal in the page, Emerge

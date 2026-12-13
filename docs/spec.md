@@ -407,7 +407,7 @@ dial value in markup (`S4.theme.audit()`). Never invent a value. [0055, 0067, 00
   middle or end (unless the screen's edge holds it in; a chip cut by the screen fails) or is see-through where glass is
   solid, a number that rolls while dragging and a value shown twice (`tests/fixtures/bad-slider-glass.html`,
   `bad-slider-chip-off.html`, `bad-slider-chip-cut.html`, `bad-slider-roll.html`, `bad-slider-twice.html`).
-- **A held discrete slider keeps up with the finger** (0096): a finger that moves while a `data-stops` thumb is held sets
+- **A held discrete slider is Magnetic** (0098, amends 0096): the drawn position (`--_vis`: thumb, fill, gap, dots) is the finger's stop plus 30% of the finger's offset from it, gliding to the next stop when the finger crosses the midpoint (the `follow` spring, 140ms, critically damped, keeps position and speed on retarget, stiffer with finger speed), landing exactly on release; reduced motion sits on the stop with no pull; proof: `slider.mjs` and `bad-slider-snap.html`, `bad-slider-follow.html`; every spring name must resolve above 0ms (`npm run check:springs`). Before that, **a held discrete slider keeps up with the finger** (0096): a finger that moves while a `data-stops` thumb is held sets
   `data-s4-following` and `slider.js` chases the displayed position each frame (`--_vis`, `S4.transition.chase`: one frame
   loop on the follow spring, 35ms, critically damped, retargeted with the speed it has, ending exactly on the stop; thumb,
   fill, gap and the stop dots all read it) instead of restarting the 250ms ink glide per stop, which in WebKit never moved

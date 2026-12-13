@@ -41,6 +41,8 @@ a chart readout, map overlays, and the rule). Drafts only: no component or token
 
 The owner answered the Touch Glass lab ([`explore/review-touch-glass.html`](../explore/review-touch-glass.html)):
 decision [0095](decisions/0095-touch-glass-scaled-back.md). The slider is the round 0071 slider again (solid thumb, held or not);
+Round 0086 (branch `round86/magnetic-slider`, decision 0098): the owner's answer to the Glide Between Stops lab is built: a held slider with stops is Magnetic (30% pull toward the nearest stop, glides at midpoints, lands on release), and the `follow` spring no longer reads 0ms (`npm run check:springs`). Check it on the iPhone.
+
 Round 0082 (branch `round82/slider-fixes`, decision 0096 and 0095 amended, issues 213 and 214): the slider's value chip is centred over the thumb again (held back only by the screen's edge), and a slider with stops follows a fast drag (`--s4-motion-ink-follow`); both proven in `skill/orion/scripts/slider.mjs`.
 only its value chip is glass (close above the thumb, centred over it, held back only by the screen's edge, the row's own value hides
 while it shows, no roll while held, the calmer roll elsewhere). No component gets touch glass: the switch, nav tabs, button

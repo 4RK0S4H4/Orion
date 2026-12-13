@@ -44,6 +44,7 @@ const PUNCT = /^(>>>=|\.\.\.|===|!==|\*\*=|<<=|>>=|>>>|\?\?=|&&=|\|\|=|=>|==|!=|
 
 /* one line-preserving pass over a script; throws on anything it cannot read (the build then fails) */
 const JOIN = true;
+const JOINS = /^(?:[;{,([=:?!~^&|<*%]|=>|&&|\|\||\?\?|===?|!==?|<=|>=|\+=|-=|\*=|%=|&=|\|=|\^=|<<|>>>?)$/;   /* a line that ends in one of these cannot end a statement: its line break goes (also a multi-line comment after it) */
 export function squeezeJs(src, words = false) {
   let out = '', i = 0, last = '', lastKind = '', space = false;
   const n = src.length;
@@ -69,7 +70,9 @@ export function squeezeJs(src, words = false) {
     if (c === '\n') {
       /* a line that ends in a punctuator no statement can end with joins the next one: no line break there can be a
          semicolon (never after ), ], }, ++, --, a word, a string, a template or a regular expression) */
-      if (JOIN && lastKind === 'p' && /^(?:[;{,([=:?!~^&|<*%]|=>|&&|\|\||\?\?|===?|!==?|<=|>=|\+=|-=|\*=|%=|&=|\|=|\^=|<<|>>>?)$/.test(last)) { space = true; i++; continue; }
+      if (JOIN && lastKind === 'p' && JOINS.test(last)) { space = true; i++; continue; }
+      /* a line that starts with ) ] } , : ? or a dot is the same script joined to the one before it (a statement cannot start there, and automatic semicolon insertion adds nothing before it) */
+      if (JOIN && /^[ \t]*(?:[)\]},:?]|\.(?!\d))/.test(src.slice(i + 1, i + 12))) { i++; continue; }
       /* round 0072: ), ], } or a quoted string, then a line that starts with a word, join too. Where that line break stood
          for a semicolon (the word could not follow), the joined script does not compile and minJs squeezes it again without
          this; where it compiles, the syntax tree is the same (no restricted production follows these tokens) */
@@ -78,7 +81,7 @@ export function squeezeJs(src, words = false) {
     }
     if (c === ' ' || c === '\t' || c === '\r' || c === '\f' || c === '\v') { space = true; i++; continue; }
     if (c === '/' && src[i + 1] === '/') { while (i < n && src[i] !== '\n') i++; continue; }
-    if (c === '/' && src[i + 1] === '*') { const e = src.indexOf('*/', i + 2); if (e < 0) throw new Error('unterminated comment at ' + i); if (src.slice(i, e).includes('\n')) { if (out.length && out[out.length - 1] !== '\n') out += '\n'; space = false; } else space = true; i = e + 2; continue; }
+    if (c === '/' && src[i + 1] === '*') { const e = src.indexOf('*/', i + 2); if (e < 0) throw new Error('unterminated comment at ' + i); if (src.slice(i, e).includes('\n') && !(JOIN && lastKind === 'p' && JOINS.test(last))) { if (out.length && out[out.length - 1] !== '\n') out += '\n'; space = false; } else space = true; i = e + 2; continue; }
     if (c === '"' || c === "'") { const j = skipString(i, c); emit(src.slice(i, j + 1), 's'); i = j + 1; continue; }
     if (c === '`') {
       /* a template literal, with ${ … } that may hold strings, braces and templates of their own */
