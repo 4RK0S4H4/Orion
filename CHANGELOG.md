@@ -11,6 +11,8 @@ All notable changes to Orion are recorded here. The format follows [Keep a Chang
 Owner review, 2026-12-13: the switch settles faster on release.
 
 - Fixed: a switch knob turned solid only after every animation's `finished` promise, which WebKit settles late (issue 210), so on an iPhone it stayed glass and waited to shrink. It now turns solid by the clock, at 70% of the Ink travel, as the spring's tail starts.
+- Build: round 0088 won the core script back to 39.7 KB of its 40 KB budget (no behavior change): `S4.theme()` and a container's `S4.theme(…, el)` read their dials from the shared lists, the dial checks of `mode`, `variant` and `surfaces` run once, scoped accents are collected in one pass, `S4.position` reads the direction once, and an unused parameter left `S4.transition`'s swap and roll parts.
+- Tests: the suite parks the pointer in the corner before the mid-motion pass (the slider audit left it over a slider), so a hover left behind is never what the first rail motion's picture differs by.
 
 Round 0086 (decision 0098, the owner's answer to the Glide Between Stops lab, branch `round86/magnetic-slider`): a held slider with stops is Magnetic.
 

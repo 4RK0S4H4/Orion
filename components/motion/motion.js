@@ -307,7 +307,7 @@
     el._s4to = to;
     clearTimeout(el._s4land); el._s4land = setTimeout(function () { if (el._s4to === to) { el.textContent = to; el.removeAttribute('data-s4-rolling'); } }, ms + 40);
   }
-  function part(cls, from, to, inner) { var s = document.createElement('span'), i = s.appendChild(document.createElement('span')); s.className = cls; s.setAttribute('data-s4-skip', ''); i.textContent = to; (inner ? i : s).setAttribute('data-from', from); return s; }
+  function part(cls, from, to) { var s = document.createElement('span'); s.appendChild(document.createElement('span')).textContent = to; s.className = cls; s.setAttribute('data-s4-skip', ''); s.setAttribute('data-from', from); return s; }
   function swap(el, to, from) {
     var t = timing(el, 'state'), off = !el.getClientRects().length || !t.duration;
     if (el.classList.contains('s4-icon')) {

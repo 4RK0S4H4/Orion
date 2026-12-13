@@ -130,8 +130,9 @@
     var f = anchor._s4field && anchor._s4field.getBoundingClientRect();   /* text-field.js names the field */
     if (f) a = { left: f.left, right: f.right, top: a.top, bottom: a.bottom };
     var vw = document.documentElement.clientWidth, vh = document.documentElement.clientHeight;
+    var rtl = getComputedStyle(anchor.nodeType === 1 ? anchor : document.documentElement).direction === 'rtl';   /* the anchor may be a plain rectangle (date picker) */
     if (opts.side) {   /* beside the anchor (a submenu): at its inline end, flipped to the other side when there is no room */
-      var rtl = getComputedStyle(anchor).direction === 'rtl', pad = opts.inset || 0;
+      var pad = opts.inset || 0;
       var after = rtl ? a.left - gap - p.width >= m : a.right + gap + p.width <= vw - m;
       var x = (rtl ? !after : after) ? a.right + gap : a.left - gap - p.width;
       var y = Math.max(m, Math.min(a.top - pad, vh - m - p.height));
@@ -141,7 +142,6 @@
     var below = a.bottom + gap + p.height <= vh - m || a.top - gap - p.height < m;
     var top = below ? a.bottom + gap : a.top - gap - p.height;
     /* start and end are inline: in right-to-left the start edge is the right one */
-    var rtl = getComputedStyle(anchor && anchor.nodeType === 1 ? anchor : document.documentElement).direction === 'rtl';   /* the anchor may be a plain rectangle (date picker) */
     var end = opts.align === 'end' || (opts.align !== 'start' && (rtl ? a.right - p.width < m : a.left + p.width > vw - m));
     var left = end !== rtl ? a.right - p.width : a.left;
     left = Math.max(m, Math.min(left, vw - m - p.width));
@@ -212,7 +212,7 @@
       document.dispatchEvent(new CustomEvent('s4-icon-set', { detail: { set: id } }));
       return id;
     },
-    restore: function (key) { try { var id = localStorage.getItem(key); if (id) S4.icon.use(id); } catch (e) {} },
+    restore: function (key) { try { S4.icon.use(localStorage.getItem(key)); } catch (e) {} },
     sets: function () { var r = window.S4_ICONS || {}; return Object.keys(r.sets || {}).map(function (k) { return { id: k, label: r.sets[k].label }; }); },
     add: function (map) { window.S4_ICONS = window.S4_ICONS || { viewBox: '0 0 24 24', icons: {} }; for (var k in map) window.S4_ICONS.icons[k] = map[k]; drawIcons(document); },
     names: function () { return Object.keys((window.S4_ICONS || {}).icons || {}); }
@@ -291,7 +291,7 @@
   var scoped = {};
   function accentCfg(node) {
     var raw = node.getAttribute('data-accent'), seed = raw && (S4.theme.accents[raw.toLowerCase()] || raw);
-    if (!seed || !/^#[0-9a-f]{6}$/i.test(seed)) return null;
+    if (!seed || !HEX.test(seed)) return null;
     var v = node.getAttribute('data-accent-variant');
     return { seed: seed, variant: v || 'auto', variantSet: !!v && v !== 'auto', surfaces: node.getAttribute('data-surfaces') === 'tinted' ? 'tinted' : 'neutral' };
   }
@@ -299,7 +299,7 @@
     var nodes = [].slice.call(document.querySelectorAll('[data-accent]:not(html)'));
     if (!nodes.length && !document.getElementById('s4-scoped-color')) return;
     loadColor(function () {
-      var c = state.contrast >= 1 ? 1 : state.contrast, css = '';
+      var c = state.contrast >= 1 ? 1 : state.contrast, css = '', used = {};
       nodes.forEach(function (node) {
         var cfg = accentCfg(node);
         if (!cfg) { node.removeAttribute('data-s4-accent-id'); return; }
@@ -307,8 +307,8 @@
         node.setAttribute('data-s4-accent-id', key);
         if (!scoped[key]) scoped[key] = K().scopedCss('[data-s4-accent-id="' + key + '"]', [':scope', ':scope [data-theme]', ':scope [data-gray]'],
           schemeFor(false, c, cfg), schemeFor(true, c, cfg), schemeFor(false, 1, cfg), schemeFor(true, 1, cfg));
+        used[key] = scoped[key];
       });
-      var used = {}; nodes.forEach(function (n) { var k = n.getAttribute('data-s4-accent-id'); if (k) used[k] = scoped[k]; });
       Object.keys(used).forEach(function (k) { css += used[k]; });
       var el = document.getElementById('s4-scoped-color');
       if (!el) { el = document.createElement('style'); el.id = 's4-scoped-color'; document.head.appendChild(el); }
@@ -353,8 +353,8 @@
     'data-corners': ['round', 'soft', 'firm'],
     'data-gray': ['pure', 'warm', 'cool'],
     'data-page': ['plain', 'soft'],
-    'data-type-display': ['inter'].concat(FACES, ['custom']),
-    'data-type-text': ['inter'].concat(FACES, ['custom']),
+    'data-type-display': ['inter'].concat(FACES, 'custom'),
+    'data-type-text': ['inter'].concat(FACES, 'custom'),
     'data-type-display-weight': ['semibold', 'regular', 'medium'],
     'data-energy': ['calm', 'standard', 'lively'],
     'data-scale': ['default', 'compact', 'large'],
@@ -422,7 +422,7 @@
       delete opts[k];
     });
     if ('seed' in opts && !seedOk(opts.seed)) delete opts.seed;
-    if ('surfaces' in opts && opts.surfaces != null && opts.surfaces !== '' && !dialOk('data-surfaces', 'surfaces', opts.surfaces)) delete opts.surfaces;
+    [['mode', 'data-theme'], ['variant', 'data-accent-variant'], ['surfaces', 'data-surfaces']].forEach(function (p) { if (p[0] in opts && !dialOk(p[1], p[0], opts[p[0]])) delete opts[p[0]]; });
     return opts;
   }
   function auditDials(scope) {
@@ -443,10 +443,7 @@
     var attr = function (name, v) { if (v == null || v === '' || v === 'system') el.removeAttribute(name); else el.setAttribute(name, v); };
     if (opts) {
       opts = keysOk(Object.assign({}, opts), el);
-      if ('mode' in opts && dialOk('data-theme', 'mode', opts.mode)) attr('data-theme', opts.mode);
-      if ('seed' in opts) attr('data-accent', opts.seed);
-      if ('variant' in opts && dialOk('data-accent-variant', 'variant', opts.variant)) attr('data-accent-variant', opts.variant);
-      if ('surfaces' in opts) attr('data-surfaces', opts.surfaces === 'tinted' ? 'tinted' : null);
+      ['mode', 'seed', 'variant', 'surfaces'].forEach(function (k) { if (k in opts) attr(S4.theme.keys[k], k === 'surfaces' && opts[k] !== 'tinted' ? null : opts[k]); });
       BRAND.forEach(function (d) {
         if (!(d.key in opts)) return;
         var v = opts[d.key];
@@ -458,24 +455,19 @@
       if ('seed' in opts || 'variant' in opts || 'surfaces' in opts) writeScoped();
       S4.util.emit(el, 's4-theme', themeElement(el));
     }
-    var o = { mode: el.getAttribute('data-theme') || null, seed: el.getAttribute('data-accent') || null,
-      variant: el.getAttribute('data-accent-variant') || null, surfaces: el.getAttribute('data-surfaces') || null };
+    var o = {};
+    ['mode', 'seed', 'variant', 'surfaces'].forEach(function (k) { o[k] = el.getAttribute(S4.theme.keys[k]) || null; });
     BRAND.forEach(function (d) { var v = el.getAttribute(d.attr); o[d.key] = v === 'custom' ? el.style.getPropertyValue(d.prop).trim() : v; });
     return o;
   }
   S4.theme = function (opts, el) {
     if (el && el !== root) return themeElement(el, opts);
-    if (!opts) return { seed: state.seed, variant: state.variantSet ? state.variant : 'auto', mode: state.mode, contrast: state.contrast, surfaces: state.surfaces,
-      corners: state.corners || 'round', gray: state.gray || 'pure', page: state.page || 'plain', display: state.display || 'inter', text: state.text || 'inter', energy: state.energy || 'standard', displayWeight: state.displayWeight || 'semibold',
-      scale: state.scale || 'default', headings: state.headings || 'default', density: state.density || 'comfortable',
-      buttons: state.buttons || 'filled', cards: state.cards || 'elevated', lists: state.lists || 'plain', rail: state.rail || 'auto' };
+    if (!opts) { var o = { seed: state.seed, variant: state.variantSet ? state.variant : 'auto', mode: state.mode, contrast: state.contrast, surfaces: state.surfaces }; BRAND.forEach(function (d) { o[d.key] = state[d.key] || d.base; }); return o; }
     var colorChanged = false;
     opts = keysOk(Object.assign({}, opts));   /* a value off the dial's list, a seed that is no color and an unknown key are dropped, with a warning, never written (decisions 0067, 0076; issue 108) */
-    if ('mode' in opts && !dialOk('data-theme', 'mode', opts.mode)) delete opts.mode;
-    if ('variant' in opts && !dialOk('data-accent-variant', 'variant', opts.variant)) delete opts.variant;
     /* the dial's own words (S4.theme.dials) are accepted too (decision 0076) */
     var cw = DIALS['data-contrast'].indexOf(opts.contrast); if (cw >= 0) opts.contrast = cw / 2;
-    if ('contrast' in opts && opts.contrast !== '' && opts.contrast != null && !(+opts.contrast >= 0 && +opts.contrast <= 1)) { warnOnce('S4: theme contrast "' + opts.contrast + '" ignored (not written); use standard, medium or high.'); delete opts.contrast; }
+    if (opts.contrast !== '' && opts.contrast != null && !(+opts.contrast >= 0 && +opts.contrast <= 1)) { warnOnce('S4: theme contrast "' + opts.contrast + '" ignored (not written); use standard, medium or high.'); delete opts.contrast; }
     BRAND.forEach(function (d) { if (d.key in opts && !brandOk(d, opts[d.key])) delete opts[d.key]; });
     var saveBad = 'save' in opts && !saveOk(opts.save);
     if ('seed' in opts) {
@@ -487,9 +479,7 @@
     if (opts.mode) { state.mode = opts.mode; if (opts.mode === 'system') root.removeAttribute('data-theme'); else root.setAttribute('data-theme', opts.mode); }
     if ('contrast' in opts) {
       state.contrast = +opts.contrast || 0; colorChanged = true;
-      if (state.contrast >= 1) root.setAttribute('data-contrast', 'high');
-      else if (state.contrast >= 0.5) root.setAttribute('data-contrast', 'medium');
-      else root.setAttribute('data-contrast', 'standard');
+      root.setAttribute('data-contrast', DIALS['data-contrast'][state.contrast >= 1 ? 2 : state.contrast >= 0.5 ? 1 : 0]);
     }
     /* Brand dials (decision 0055): corners, gray temperature, page tone and typefaces are attributes on <html>
        (base/brand.css, base/gray.css). A typeface is a preset name (serif, rounded, mono, system) or a font-family
@@ -504,7 +494,7 @@
       if (preset) root.style.removeProperty(d.prop); else root.style.setProperty(d.prop, v);
     });
     if (colorChanged) { writeColor(); writeScoped(); } else { metaThemeColor(); S4.util.emit(document, 's4-theme', S4.theme()); }
-    var key = saveBad || opts.save === false || (('save' in opts) && opts.save === null) ? null : typeof opts.save === 'string' ? opts.save : S4.theme.key;
+    var key = saveBad || opts.save === false || opts.save === null ? null : typeof opts.save === 'string' ? opts.save : S4.theme.key;
     if (key) { S4.theme.key = key; save(key); }
     return S4.theme();
   };
@@ -532,11 +522,8 @@
   S4.theme.restore = function (key, defaults, opts) {
     var saved = read(key), only = opts && opts.only ? [].concat(opts.only) : null;
     S4.theme.key = key; S4.theme.only = only;
-    var o = {}, k;
-    if (only) {
-      for (k in defaults) o[k] = defaults[k];
-      if (saved) only.forEach(function (n) { if (n in saved) o[n] = saved[n]; });
-    } else { var t = saved || defaults || {}; for (k in t) o[k] = t[k]; }
+    var o = Object.assign({}, only ? defaults : saved || defaults);
+    if (only && saved) only.forEach(function (n) { if (n in saved) o[n] = saved[n]; });
     S4.theme(o);
     return !!saved;
   };
@@ -548,8 +535,7 @@
   }
   /* the variant a seed gets when none is named (see AUTO_VARIANT); needs m3color.js, so it answers 'vibrant' until that has loaded */
   S4.theme.variantFor = function (seed) {
-    if (!window.M3Color || !seed) return 'vibrant';
-    return K().variantFor(seed);
+    return window.M3Color && seed ? K().variantFor(seed) : 'vibrant';
   };
   if (window.matchMedia) matchMedia('(prefers-color-scheme: dark)').addEventListener('change', metaThemeColor);
   /* 0097: data-s4-moving keeps a switch knob glass until its travel ends */
@@ -1030,7 +1016,7 @@
     el._s4to = to;
     clearTimeout(el._s4land); el._s4land = setTimeout(function () { if (el._s4to === to) { el.textContent = to; el.removeAttribute('data-s4-rolling'); } }, ms + 40);
   }
-  function part(cls, from, to, inner) { var s = document.createElement('span'), i = s.appendChild(document.createElement('span')); s.className = cls; s.setAttribute('data-s4-skip', ''); i.textContent = to; (inner ? i : s).setAttribute('data-from', from); return s; }
+  function part(cls, from, to) { var s = document.createElement('span'); s.appendChild(document.createElement('span')).textContent = to; s.className = cls; s.setAttribute('data-s4-skip', ''); s.setAttribute('data-from', from); return s; }
   function swap(el, to, from) {
     var t = timing(el, 'state'), off = !el.getClientRects().length || !t.duration;
     if (el.classList.contains('s4-icon')) {

@@ -1678,7 +1678,10 @@ async function runPage(browser, bname, rel, mode, reduced) {
       (await page.evaluate(focusAudit)).forEach(add);
       if (!mode.phone) (await page.evaluate(ringAudit)).forEach(add);     /* a focused table row's ring shows on every side (issue 113) */
       await page.evaluate(() => { if (document.activeElement) document.activeElement.blur(); window.scrollTo(0, 0); });
-      /* mid-motion (issue 70): rail, dialog, panel, menu, expand, accordion and page frozen at 25, 50 and 75% */
+      /* mid-motion (issue 70): rail, dialog, panel, menu, expand, accordion and page frozen at 25, 50 and 75%. The pointer starts
+         from the same neutral corner on every page: the slider audit above leaves it over a slider, and a hover it leaves behind
+         must never be what the first motion's picture before and its first frame differ by (rounds 83 and 88, Firefox) */
+      await page.mouse.move(1, 1); await page.waitForTimeout(200);
       (await midMotion(page)).forEach(add);
       (await page.evaluate(fabRest)).forEach((x) => add(`${x} (issue 200)`));   /* after midMotion folded and unfolded every extended FAB */
       /* after the mid-motion pass: the held-knob audit presses with the mouse and leaves it parked, which the motion pass must not see */
