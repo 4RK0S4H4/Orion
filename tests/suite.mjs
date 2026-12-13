@@ -1671,6 +1671,7 @@ async function runPage(browser, bname, rel, mode, reduced) {
       (quiet.sharp || []).forEach((x) => add(`${x} (decision 0025, issue 118: no sharp corner on a hover or press layer)`));
       (quiet.nav || []).forEach((x) => add(`${x} (round 0061: the highlight holds icon and label)`));
       (quiet.select || []).forEach((x) => add(`${x} (decision 0078)`));
+      (quiet.copy || []).forEach((x) => add(`${x} (decision 0098)`));
       (await page.evaluate(edgeAudit)).forEach(add);                       /* flat glass: one even line (decision 0088) */
       (await sliderAudit(page)).forEach(add);                              /* the held slider thumb (decision 0093) */
       (await page.evaluate(nestAudit)).forEach(add);

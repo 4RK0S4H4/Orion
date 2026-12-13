@@ -9,7 +9,7 @@
 (function (k) { try { var t = JSON.parse(localStorage.getItem(k) || 'null'); if (t && t.mode && t.mode !== 'system') document.documentElement.dataset.theme = t.mode; } catch (e) {} })('orion-showcase-theme');
 </script>
 <link rel="preload" href="inter-variable.woff2?v=2edaa7b" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="orion.css?v=fda0d85">
+<link rel="stylesheet" href="orion.css?v=5f35183">
 <link rel="stylesheet" href="demo.css">
 </head>
 <body>
@@ -436,6 +436,32 @@
             </div>
           </section>
 
+          <section class="s4-pane" aria-labelledby="h-copy">
+            <h2 class="s4-pane-title" id="h-copy">Copy</h2>
+            <p class="s4-pane-supporting">Tap a box to copy it. Fields copy once they have text; tap a cell, or drag across cells and press Ctrl+C.</p>
+            <div class="s4-stack" id="demo-copy">
+              <button class="s4-copy" type="button"><span class="s4-copy-label">Share Link</span><span class="s4-copy-value" data-mono>https://notes.example.com/s/garden-plan-7Q4X</span></button>
+              <div class="s4-copy-gen">
+                <button class="s4-copy" type="button" data-generate="code"><span class="s4-copy-label">Invite Code</span><span class="s4-copy-value" data-mono></span></button>
+                <button class="s4-icon-button" type="button" data-copy-new aria-label="New Invite Code"><span class="s4-icon" data-icon="refresh"></span></button>
+              </div>
+              <div class="s4-text-field" data-copy><label for="dc-title">Note Title</label><input id="dc-title" autocomplete="off" value="Community Garden Plan"></div>
+              <div class="s4-row"><button class="s4-button" data-variant="tonal" data-color="neutral" type="button" data-copy-all="#demo-copy"><span class="s4-icon" data-icon="copy"></span>Copy All</button></div>
+            </div>
+            <div class="s4-table-wrap" data-layout="scroll">
+              <table class="s4-table" id="demo-copy-table" data-copy-cells data-copy-range>
+                <caption>Garden Beds</caption>
+                <thead><tr><th scope="col" data-primary>Bed</th><th scope="col">Crop</th><th scope="col" class="s4-num">Plants</th><th scope="col">Sown</th></tr></thead>
+                <tbody>
+                  <tr><td>B-01</td><td>Tomatoes</td><td class="s4-num">12</td><td>Apr 14</td></tr>
+                  <tr><td>B-02</td><td>Runner Beans</td><td class="s4-num">24</td><td>May 2</td></tr>
+                  <tr><td>B-03</td><td>Lettuce</td><td class="s4-num">40</td><td>Apr 20</td></tr>
+                  <tr><td>B-04</td><td>Squash</td><td class="s4-num">6</td><td>May 9</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
           <section class="s4-pane" aria-labelledby="h-over">
             <h2 class="s4-pane-title" id="h-over">Overlays</h2>
             <p class="s4-pane-supporting">Each button opens one overlay.</p>
@@ -743,7 +769,7 @@
 
 <script src="icons.js"></script>
 <script>if (/[?&]scrub\b/.test(location.search)) document.write('<script src="../explore/lib/scrub.js"><\/script>');</script>
-<script src="orion.js?v=8793556"></script>
+<script src="orion.js?v=c947f31"></script>
 <script>S4.theme.restore('orion-showcase-theme', { mode: 'system' }); S4.icon.restore('orion-showcase-icons');</script>
 <script src="demo.js"></script>
 </body>

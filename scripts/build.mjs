@@ -118,6 +118,7 @@ const PACKS = {
   direct: ['direct', 'board'],
   inputs: ['date-picker', 'combobox', 'tag-input', 'upload', 'color-field', 'number-field', 'code-field', 'time-field', 'rating', 'password', 'inline-edit', 'jump-pill', 'media-overlay', 'fast-index'],
   sitekit: ['site'],
+  copy: ['copy'],   /* decision 0098: copy boxes, a field's Copy, Copy All, batches, generated text, tables that copy */
 };
 const PACK_NEEDS = { desktop: ['commands'] };   /* a pack whose script calls another pack's: a page that links it links that one too */
 /* the attributes that switch a pack's behaviour on (a page that writes one needs the pack); the build fails if a pack no longer knows one */
@@ -128,6 +129,7 @@ const PACK_ATTRS = {
   direct: ['data-reorder', 'data-selectable', 'data-swipe', 'data-select-item', 'data-lane-add'],
   inputs: [],
   sitekit: ['data-site-panel'],
+  copy: ['data-copy', 'data-copy-all', 'data-copy-cells', 'data-copy-range', 'data-copy-rows', 'data-copy-selection', 'data-copy-new', 'data-generate'],
 };
 const packOf = {};
 for (const [pk, dirs] of Object.entries(PACKS)) for (const d of dirs) { if (!imports.some((f) => f.split('/')[0] === d)) problems.push(`packs: ${d} is not a component stylesheet`); packOf[d] = pk; }
@@ -370,7 +372,7 @@ const GROUPS = [
   ['Actions', ['button', 'icon-button', 'button-group', 'fab']],
   ['Navigation and Shell', ['app', 'layout', 'page', 'top-app-bar', 'nav-bar', 'nav-rail', 'tabs', 'toolbar', 'search', 'desktop', 'menubar', 'doc-tabs', 'statusbar', 'commands', 'breadcrumbs', 'pagination', 'stepper']],
   ['Containment and Data', ['card', 'pane', 'list', 'table', 'stat', 'meter', 'board', 'description-list', 'divider', 'avatar', 'accordion', 'expand', 'empty-state', 'states', 'direct', 'filter', 'tree', 'chart', 'ring', 'milestones', 'timeline', 'month']],
-  ['Content', ['prose', 'message', 'code']],
+  ['Content', ['prose', 'message', 'code', 'copy']],
   ['Websites', ['site']],
   ['Inputs', ['form', 'text-field', 'combobox', 'tag-input', 'number-field', 'code-field', 'upload', 'time-field', 'rating', 'date-picker', 'chip', 'switch', 'checkbox', 'radio', 'slider', 'swatches', 'color-field', 'password', 'inline-edit']],
   ['Feedback', ['badge', 'status', 'progress', 'banner', 'skeleton', 'reward', 'snackbar', 'tooltip']],

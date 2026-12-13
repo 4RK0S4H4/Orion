@@ -27,7 +27,7 @@ gzip for core alone against 178 KB for everything (`orion.min.css` and `orion.mi
 Packs, each one css and one js file (gzip, css plus js): `data` (table at scale, filter, chart, month, timeline, code; 40 KB),
 `commands` (commands, palette, desktop platform helpers; 10 KB), `desktop` (menu bar, status bar, document tabs, tree; 12 KB,
 needs `commands`), `direct` (reorder, swipe, select several, board; 9 KB), `inputs` (date and time pickers, combobox, tags,
-upload, color, number, code field, rating, password, inline edit, jump pill, media overlay, fast-scroll index; 34 KB) and `sitekit` (the website kit inside an app; 9 KB).
+upload, color, number, code field, rating, password, inline edit, jump pill, media overlay, fast-scroll index; 34 KB), `sitekit` (the website kit inside an app; 9 KB) and `copy` (copy boxes, a field's Copy, Copy All, batches, generated text and tables that copy, decision 0098; 7.4 KB).
 Core first, then each pack once. `node scripts/packs.mjs page.html` (shipped in the skill as `scripts/packs.mjs`) reads a page and
 prints the packs it needs and the tags to paste; the page checker and `npm run check` fail a lean page that links too few
 or too many, and `npm run test:lean` proves a lean page's computed styles and runtime match the full bundle. Websites load

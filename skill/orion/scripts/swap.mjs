@@ -10,7 +10,7 @@
    digits, the icon cross-fade of S4.icon.set). A swap with nothing moving is an instant swap and fails.
    Scoped on purpose: only the control the person pressed, so typing (fields are never pressed here), data loads and
    live-region messages elsewhere are not judged. It presses each control again to put the page back. */
-const SEL = 'button[aria-pressed], [role="button"][aria-pressed], .s4-button[data-toggle], .s4-icon-button[data-toggle], button[aria-expanded]:not([aria-haspopup]), button[data-copy], .s4-code-copy, .s4-chart-toggle';
+const SEL = 'button[aria-pressed], [role="button"][aria-pressed], .s4-button[data-toggle], .s4-icon-button[data-toggle], button[aria-expanded]:not([aria-haspopup]), button[data-copy], .s4-code-copy, .s4-copy, .s4-chart-toggle';
 const MAX = 12;
 
 function pick([sel, max]) {

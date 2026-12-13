@@ -5,7 +5,21 @@
 Read [`spec.md`](spec.md) for every rule that holds today, by topic (round 0074), [`framework.md`](framework.md) for how the
 system fits together and [`decisions/README.md`](decisions/README.md) for where each rule came from. The full log up to 2026-11-13 is in [`history/NEXT-2026-10-to-11-13.md`](history/NEXT-2026-10-to-11-13.md).
 
-## Now (2026-12-13, round 0087, branch `round87/copy-boxes`): the Copy Boxes lab, waiting for the owner
+## Now (2026-12-13, round 0088, branch `round88/copy`): copy boxes and tables that copy, built, waiting for the owner
+
+The owner answered the Copy Boxes lab (round 0087): decision [0098](decisions/0098-copy-boxes.md). Built as the **copy pack**
+(`components/copy/`, reference page [`components/copy/copy.html`](../components/copy/copy.html), a Copy pane in the Showcase's
+Forms view): `button.s4-copy` (the whole box is one button; it flashes and its icon cross-fades to a check), a field's trailing
+Copy once it has text (`data-copy`), Copy All one format by default (`data-copy-all`, `data-copy-format`, a rare
+`data-copy-formats` menu), batches (`.s4-copy-list`), generated text with New (`data-copy-new`, `data-generate`), and tables
+that opt in to copying (`data-copy-cells`, `data-copy-range`, `data-copy-rows`, `[data-copy-selection]`), rows and ranges as TSV
+and an HTML table. `S4.util.copy` takes `opts.items`; `S4.table` gains `plain(row)`. Checks: `check:clipboard` and the page
+checker fail `clipboard.write` too, the page checker fails a copy box that is not a button; `npm run test:copy` in CI.
+**Budgets raised, for the owner to confirm:** full bundle css 66 -> 67, js 124 -> 127 KB, network 325 -> 340 KB (the full
+bundle holds every component); core, site and the other packs unchanged. **Next:** the owner reviews the copy page and the
+Showcase; merge `round88/copy` into `s4-orion`; then cut 1.3.0 when the owner says.
+
+## Before (2026-12-13, round 0087, branch `round87/copy-boxes`): the Copy Boxes lab, answered (decision 0098)
 
 The owner asked for copy boxes: values that are very easy to copy, of several kinds (a value, what you typed in a field,
 table columns, generated text), for helper apps where batches of data go from one app into another.

@@ -371,10 +371,11 @@ for (const page of pages) {
          call exempt is the one nearest the first marker, so a minified one-line bundle works (decision 0076;
          scripts/check-clipboard.mjs reads it the same way) */
       const blank = rawCode.replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, ' ')).replace(/(^|\n)([ \t]*\/\/[^\n]*)/g, (m, a, b) => a + ' '.repeat(b.length));
-      const calls = [...blank.matchAll(/\bclipboard\s*(?:\?\.|\.)\s*writeText\s*(?:\?\.\s*)?\(|\bclipboard\s*(?:\?\.)?\[\s*['"]writeText['"]\s*\]\s*(?:\?\.\s*)?\(/g)].map((m) => m.index);
+      const found = [...blank.matchAll(/\bclipboard\s*(?:\?\.|\.)\s*write(?:Text)?\s*(?:\?\.\s*)?\(|\bclipboard\s*(?:\?\.)?\[\s*['"]write(?:Text)?['"]\s*\]\s*(?:\?\.\s*)?\(/g)], calls = found.map((m) => m.index);   /* decision 0098: clipboard.write too */
       const mark = rawCode.search(/\/\*!?\s*s4-clipboard-helper\s*\*\//);
       if (calls.length > (mark >= 0 ? 1 : 0))
-        errors.add(`${where}: calls clipboard.writeText directly; use S4.util.copy(text, { done: 'Copied', fail: '…' }) (it never rejects, and says when the browser refuses; decision 0073)`);
+        errors.add(found.some((m) => /writeText/.test(m[0])) ? `${where}: calls clipboard.writeText directly; use S4.util.copy(text, { done: 'Copied', fail: '…' }) (it never rejects, and says when the browser refuses; decision 0073)`
+          : `${where}: calls clipboard.write directly; use S4.copy.write(text, { html }) or S4.copy.write(null, { rows }) (through S4.util.copy, which never rejects; decisions 0073, 0098)`);
     }
     for (const m of html.matchAll(/\sstyle="([^"]*)"/gi)) lintCss(`.x{${m[1]}}`, `style=""`).forEach((e) => errors.add(e.replace(/: \.x → /, " → ")));
   }
@@ -409,6 +410,7 @@ for (const page of pages) {
       (r.overfull || []).forEach((x) => errors.add(`${at} control content outside its box: ${x}: size the control to what it holds (min-inline-size, padding or a shorter label); a ring or outline at the edge would clip it (decision 0073)`));
       (r.reach || []).forEach((x) => errors.add(`${at} ${x} (decision 0076: nothing is gesture-only, a handle is hit where it is drawn)`));
       (r.select || []).forEach((x) => errors.add(`${at} ${x} (decision 0078)`));
+      (r.copy || []).forEach((x) => errors.add(`${at} ${x} (decision 0098)`));
       (r.shape || []).forEach((x) => errors.add(`${at} ${x} (GitHub #8; checkbox.css follows the corner dial and stops short of a circle)`));
       (r.sharp || []).forEach((x) => errors.add(`${at} ${x}: no sharp corner where a hover or press layer shows (decision 0025); a joined fill keeps the option's own round corner on its layer (button-group.css)`));
       (r.nav || []).forEach((x) => errors.add(`${at} ${x}: the highlight is a rounded rectangle that holds the icon and the label (nav-bar.css; never give .s4-nav-pill its own corner)`));
