@@ -44,6 +44,7 @@
   /* one set of listeners for both (round 0072 won its bytes back here: they were two sets, each with its own pointerdown) */
   var NAV_KEY = /^(Tab|Escape|Enter| |Arrow\w+|Home|End|PageUp|PageDown|F6)$/, lastPointer = -1e9;
   function input(k, v) { if (root.getAttribute(k) !== v) root.setAttribute(k, v); }
+  function put(k, v) { if (v) root.setAttribute(k, v); else root.removeAttribute(k); }   /* an attribute on <html>, or none */
   if (!window.__s4input) {
     window.__s4input = 1;
     document.addEventListener('keydown', function (e) { if (NAV_KEY.test(e.key) || ((e.metaKey || e.ctrlKey) && e.key.length === 1)) input('data-s4-input', 'key'); }, true);
@@ -104,10 +105,8 @@
         try { S4.snackbar(ok ? (opts.done || 'Copied') : (opts.fail || 'Couldn\u2019t copy. Select the text and copy it yourself.')); } catch (e) { /* the message is a courtesy */ }
         return ok;
       };
-      var cb;
-      try { cb = navigator.clipboard; } catch (e) { /* a sandboxed frame throws on access */ }
-      if (!cb) return Promise.resolve(say(false));   /* no clipboard; one without write or writeText throws below */
-      var p; try { p = cb[opts.items ? 'write' : 'writeText'](opts.items || String(text)); /*! s4-clipboard-helper */ } catch (e) { return Promise.resolve(say(false)); }
+      /* a sandboxed frame throws on access; no clipboard, or one without write or writeText, throws on the call: all "false" */
+      var p; try { p = navigator.clipboard[opts.items ? 'write' : 'writeText'](opts.items || String(text)); /*! s4-clipboard-helper */ } catch (e) { p = Promise.reject(e); }
       return Promise.resolve(p).then(function () { return say(true); }, function () { return say(false); });
     },
     /* Decision 0073 (issue 77): a script that measures the layout once (the sliding ink and highlights) calls this to measure again
@@ -128,7 +127,7 @@
        (issue 193: it started 12px in, stuck out past the end) */
     var f = anchor._s4field && anchor._s4field.getBoundingClientRect();   /* text-field.js names the field */
     if (f) a = { left: f.left, right: f.right, top: a.top, bottom: a.bottom };
-    var vw = document.documentElement.clientWidth, vh = document.documentElement.clientHeight;
+    var vw = root.clientWidth, vh = root.clientHeight;
     if (opts.side) {   /* beside the anchor (a submenu): at its inline end, flipped to the other side when there is no room */
       var rtl = getComputedStyle(anchor).direction === 'rtl', pad = opts.inset || 0;
       var after = rtl ? a.left - gap - p.width >= m : a.right + gap + p.width <= vw - m;
@@ -140,7 +139,7 @@
     var below = a.bottom + gap + p.height <= vh - m || a.top - gap - p.height < m;
     var top = below ? a.bottom + gap : a.top - gap - p.height;
     /* start and end are inline: in right-to-left the start edge is the right one */
-    var rtl = getComputedStyle(anchor && anchor.nodeType === 1 ? anchor : document.documentElement).direction === 'rtl';   /* the anchor may be a plain rectangle (date picker) */
+    var rtl = getComputedStyle(anchor && anchor.nodeType === 1 ? anchor : root).direction === 'rtl';   /* the anchor may be a plain rectangle (date picker) */
     var end = opts.align === 'end' || (opts.align !== 'start' && (rtl ? a.right - p.width < m : a.left + p.width > vw - m));
     var left = end !== rtl ? a.right - p.width : a.left;
     left = Math.max(m, Math.min(left, vw - m - p.width));
@@ -485,12 +484,10 @@
     }
     if (opts.variant) { state.variant = opts.variant; state.variantSet = opts.variant !== 'auto'; colorChanged = true; }
     if (opts.surfaces) { state.surfaces = opts.surfaces === 'tinted' ? 'tinted' : 'neutral'; colorChanged = true; }
-    if (opts.mode) { state.mode = opts.mode; if (opts.mode === 'system') root.removeAttribute('data-theme'); else root.setAttribute('data-theme', opts.mode); }
+    if (opts.mode) { state.mode = opts.mode; put('data-theme', opts.mode !== 'system' && opts.mode); }
     if ('contrast' in opts) {
       state.contrast = +opts.contrast || 0; colorChanged = true;
-      if (state.contrast >= 1) root.setAttribute('data-contrast', 'high');
-      else if (state.contrast >= 0.5) root.setAttribute('data-contrast', 'medium');
-      else root.setAttribute('data-contrast', 'standard');
+      put('data-contrast', state.contrast >= 1 ? 'high' : state.contrast >= .5 ? 'medium' : 'standard');
     }
     /* Brand dials (decision 0055): corners, gray temperature, page tone and typefaces are attributes on <html>
        (base/brand.css, base/gray.css). A typeface is a preset name (serif, rounded, mono, system) or a font-family
@@ -499,9 +496,9 @@
       if (!(d.key in opts)) return;
       var v = opts[d.key]; if (v === d.base || !v) v = null;
       state[d.key] = v;
-      if (!d.prop) { if (v) root.setAttribute(d.attr, v); else root.removeAttribute(d.attr); return; }
+      if (!d.prop) return put(d.attr, v);
       var preset = !v || FACES.indexOf(v) >= 0;
-      if (v) root.setAttribute(d.attr, preset ? v : 'custom'); else root.removeAttribute(d.attr);
+      put(d.attr, v && (preset ? v : 'custom'));
       if (preset) root.style.removeProperty(d.prop); else root.style.setProperty(d.prop, v);
     });
     if (colorChanged) { writeColor(); writeScoped(); } else { metaThemeColor(); S4.util.emit(document, 's4-theme', S4.theme()); }
@@ -533,11 +530,8 @@
   S4.theme.restore = function (key, defaults, opts) {
     var saved = read(key), only = opts && opts.only ? [].concat(opts.only) : null;
     S4.theme.key = key; S4.theme.only = only;
-    var o = {}, k;
-    if (only) {
-      for (k in defaults) o[k] = defaults[k];
-      if (saved) only.forEach(function (n) { if (n in saved) o[n] = saved[n]; });
-    } else { var t = saved || defaults || {}; for (k in t) o[k] = t[k]; }
+    var o = Object.assign({}, only ? defaults : saved || defaults);
+    if (only && saved) only.forEach(function (n) { if (n in saved) o[n] = saved[n]; });
     S4.theme(o);
     return !!saved;
   };

@@ -19,6 +19,13 @@ checker fail `clipboard.write` too, the page checker fails a copy box that is no
 bundle holds every component); core, site and the other packs unchanged. **Next:** the owner reviews the copy page and the
 Showcase; merge `round88/copy` into `s4-orion`; then cut 1.3.0 when the owner says.
 
+Merged with `s4-orion` on `round88/merge` (the switch knob turning solid by the clock, dffe4178). Together they put core JS
+4 bytes over 40 KB; room won back in `core.js` with no change in behaviour (`S4.util.copy` one try, a `put()` for attributes
+on `<html>`, `S4.theme.restore` with `Object.assign`, `root` for `document.documentElement`): core JS 39.94 KB. The next
+round that adds to core wins room first. The suite's selection audit clicked a value cell of the copy page's `#orders` table,
+which copies and selects nothing there (0098); in a table with `data-copy-cells` or `data-copy-range` it now clicks the
+row's check cell (round88/copy's CI failed on this).
+
 ## Before (2026-12-13, round 0087, branch `round87/copy-boxes`): the Copy Boxes lab, answered (decision 0098)
 
 The owner asked for copy boxes: values that are very easy to copy, of several kinds (a value, what you typed in a field,
