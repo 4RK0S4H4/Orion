@@ -44,6 +44,8 @@
      bad-swipe.html, bad-grip.html  a swipe action nothing can focus, a column grip covered by the next header (decision 0076)
      bad-select.html                a multi-select listbox and grid that the selection model does not drive (decision 0078)
      bad-clipboard-marker.html  a second call under the helper's exemption marker (decision 0076)
+     bad-clipboard-write.html  rows written as a ClipboardItem by hand, not through S4.copy.write (decision 0099)
+     bad-copy-box.html  a copy box drawn as a div, and one with no value to copy (decision 0099)
      bad-overfull.html  a control whose label is wider than its box (decision 0073)
      bad-row-ring.html  a focused data-table row drawn with the row's own outline, under its pinned cells (issue 113)
      bad-press-seam.html  a fused multi-select option whose press layer keeps the fill's square seam (issue 118, decision 0025)
@@ -84,6 +86,9 @@ const CASES = [
   ['bad-nav-hover-box.html', /the hover layer of "Settings" is \d+x\d+ at -?\d+,-?\d+ from the selected highlight/, 'a nav tab hover layer narrower than the selected highlight'],
   ['bad-clipboard.html', /calls clipboard\.writeText directly; use S4\.util\.copy/, 'a bare clipboard.writeText call'],
   ['bad-clipboard-marker.html', /calls clipboard\.writeText directly; use S4\.util\.copy/, 'a second call under the helper\'s exemption marker'],
+  ['bad-clipboard-write.html', /calls clipboard\.write directly; use S4\.copy\.write[^\n]*decisions 0073, 0099/, 'a ClipboardItem written by hand (decision 0099)'],
+  ['bad-copy-box.html', /div\.s4-copy: a copy box that is a <div>, not a <button>[^\n]*decision 0099/, 'a copy box drawn as a div (decision 0099)'],
+  ['bad-copy-box.html', /button\.s4-copy: a copy box with no value[^\n]*decision 0099/, 'a copy box with nothing to copy (decision 0099)'],
   ['bad-swipe.html', /a swipe action that cannot take focus[^\n]*decision 0076/, 'a swipe action hidden until swiped (no keyboard path)'],
   ['bad-select.html', /div#bs-tags: a collection that selects several that Orion's selection model does not drive[^\n]*decision 0078/, 'a multi-select listbox written by hand (no Shift, Ctrl+A or Escape)'],
   ['bad-select.html', /table\.bs-grid: a collection that selects several that Orion's selection model does not drive/, 'a hand-made grid that says aria-multiselectable'],
@@ -190,6 +195,8 @@ expect(warned['loud-beside.html'] && !/"Quiet (Tonal|Text)"/.test(warned['loud-b
 console.log('clipboard lint and reach passes fail known-bad pages');
 const clip = spawnSync(process.execPath, [join(root, 'scripts/check-clipboard.mjs'), join(root, 'tests/fixtures/bad-clipboard.html')], { encoding: 'utf8' });
 expect(clip.status === 1 && /bad-clipboard\.html:\d+: .*writeText/.test(clip.stderr), `check:clipboard fails a bare writeText (exit ${clip.status})`);
+const clipWrite = spawnSync(process.execPath, [join(root, 'scripts/check-clipboard.mjs'), join(root, 'tests/fixtures/bad-clipboard-write.html')], { encoding: 'utf8' });
+expect(clipWrite.status === 1 && /bad-clipboard-write\.html:\d+: .*clipboard\.write\(/.test(clipWrite.stderr), `check:clipboard fails a hand-written clipboard.write (decision 0099; exit ${clipWrite.status})`);
 const clipMark = spawnSync(process.execPath, [join(root, 'scripts/check-clipboard.mjs'), join(root, 'tests/fixtures/bad-clipboard-marker.html')], { encoding: 'utf8' });
 expect(clipMark.status === 1 && /bad-clipboard-marker\.html:19/.test(clipMark.stderr), `check:clipboard exempts only the first marked call, in one file (exit ${clipMark.status})`);
 const oldName = spawnSync(process.execPath, [join(root, 'scripts/check-motion.mjs'), join(root, 'tests/fixtures/bad-emerge-plain.html')], { encoding: 'utf8' });

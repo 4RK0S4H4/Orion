@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bad Clipboard Write</title>
+<link rel="stylesheet" href="../../components/orion.css">
+</head>
+<body>
+<!-- Decision 0099: rows go to the clipboard as a ClipboardItem written by hand, not through S4.copy.write / S4.util.copy, so a refusal is an uncaught rejection -->
+<main class="s4-content">
+  <h1>Orders</h1>
+  <button class="s4-button" id="rows" type="button">Copy Rows</button>
+</main>
+<script src="../../components/orion.js"></script>
+<script>
+document.getElementById('rows').addEventListener('click', function () {
+  var html = '<table><tr><td>A-20431</td><td>2</td></tr></table>';
+  navigator.clipboard.write([new ClipboardItem({ 'text/html': new Blob([html], { type: 'text/html' }), 'text/plain': new Blob(['A-20431\t2'], { type: 'text/plain' }) })]);
+});
+</script>
+</body>
+</html>

@@ -163,7 +163,7 @@ model of Windows Explorer and the macOS Finder, the same in every Orion collecti
 | Ctrl+A (⌘A) | every row the filter shows, the ones not drawn too |
 | Escape | clears, when nothing else took the Escape first (a cell goes back to its row first, an edit is cancelled first, an open menu closes first) |
 
-Key conflicts, settled: rows are what is selected, never cell ranges, so Shift with Up or Down extends the rows from a
+Key conflicts, settled: rows are what is selected, never cell ranges (except a table that opts in to `data-copy-range`, above), so Shift with Up or Down extends the rows from a
 cell too (focus moves to the row); Shift with Left and Right is not a selection key (in the header it resizes a column);
 plain Home and End stay the start and end of the row, so only Shift+Home and Shift+End reach the first and last row with
 the selection. Space on a row selects; on a control in a cell it presses the control. The selection is the data (ids),
@@ -172,6 +172,16 @@ says so (`12 Selected, 3 Not Shown`, said once in the live region); Select All a
 Every change is said in a polite live region ("12 selected"). The table is `role="grid"` with
 `aria-multiselectable="true"` and every drawn row carries `aria-selected`. Text in cells is still selectable with a plain
 drag; a Shift+click never selects text. A table without a select column has no selection: a click opens the row.
+
+**Copying (opt-in, decision 0099; the [copy](../copy/) pack):** `data-copy-cells` on the table makes a tap or click on a
+value cell copy its plain text (it flashes; a polite live region says "Order copied"); `data-copy-range` adds a rectangle of
+cells (Shift+click, a mouse drag across cells, or Shift with the arrows; Ctrl/⌘+C copies it); `data-copy-rows` lets the
+selected rows copy with Ctrl/⌘+C without cell taps; a `[data-copy-selection]` button (in the selection bar, or naming the
+table) copies the selected rows. Rows and ranges go as TSV and an HTML table, so they paste as a table in Excel, Sheets and
+Numbers. Headers never copy. In such a table a plain click on a cell copies instead of selecting or opening the row (rows:
+checkbox, Space, the selection keys, Ctrl/⌘+click; open: the row's link, Enter, double-click); Right from a row enters its
+cells (Enter copies, Escape returns; a cell that edits keeps Enter). Without these attributes nothing here changes. The full
+gesture table is in the [copy README](../copy/).
 
 **Header keys, said out loud (decision 0067):** the header's sort, options and resize controls have no Tab stop, so
 nothing on screen shows how to reach them: the way is **Up from the first row**, then Left and Right, then Down to come

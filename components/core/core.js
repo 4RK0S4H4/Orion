@@ -44,6 +44,7 @@
   /* one set of listeners for both (round 0072 won its bytes back here: they were two sets, each with its own pointerdown) */
   var NAV_KEY = /^(Tab|Escape|Enter| |Arrow\w+|Home|End|PageUp|PageDown|F6)$/, lastPointer = -1e9;
   function input(k, v) { if (root.getAttribute(k) !== v) root.setAttribute(k, v); }
+  function put(k, v) { if (v) root.setAttribute(k, v); else root.removeAttribute(k); }   /* an attribute on <html>, or none */
   if (!window.__s4input) {
     window.__s4input = 1;
     document.addEventListener('keydown', function (e) { if (NAV_KEY.test(e.key) || ((e.metaKey || e.ctrlKey) && e.key.length === 1)) input('data-s4-input', 'key'); }, true);
@@ -93,8 +94,10 @@
     /* Decision 0073: the one way to put text on the clipboard. Returns a promise of true or false that never rejects (a
        refused write, an insecure page, an iframe or a browser with no clipboard is "false", not an uncaught error), and says
        what happened in a snackbar: opts.done on success (default "Copied"), opts.fail on refusal (default says to copy it by
-       hand), opts.silent to say nothing (the caller shows its own state). Nothing else calls clipboard.writeText
-       (npm run check:clipboard and the page checker fail it). No hidden field is selected: a script never puts the cursor in one. */
+       hand), opts.silent to say nothing (the caller shows its own state). Decision 0099: opts.items, [a ClipboardItem] (S4.copy.write
+       makes one with text/plain and text/html, so a table pastes as a table in Excel, Sheets and Numbers), is written in
+       place of the text; S4.copy.write passes the text alone where the browser has no ClipboardItem. Nothing else writes to the clipboard (npm run check:clipboard
+       and the page checker fail it). No hidden field is selected: a script never puts the cursor in one. */
     copy: function (text, opts) {
       opts = opts || {};
       var say = function (ok) {
@@ -102,10 +105,8 @@
         try { S4.snackbar(ok ? (opts.done || 'Copied') : (opts.fail || 'Couldn\u2019t copy. Select the text and copy it yourself.')); } catch (e) { /* the message is a courtesy */ }
         return ok;
       };
-      var cb = null;
-      try { cb = navigator.clipboard; } catch (e) { /* a sandboxed frame throws on access */ }
-      if (!cb || !cb.writeText) return Promise.resolve(say(false));
-      var p; try { p = navigator.clipboard.writeText(String(text)); /*! s4-clipboard-helper */ } catch (e) { return Promise.resolve(say(false)); }
+      /* a sandboxed frame throws on access; no clipboard, or one without write or writeText, throws on the call: all "false" */
+      var p; try { p = navigator.clipboard[opts.items ? 'write' : 'writeText'](opts.items || String(text)); /*! s4-clipboard-helper */ } catch (e) { p = Promise.reject(e); }
       return Promise.resolve(p).then(function () { return say(true); }, function () { return say(false); });
     },
     /* Decision 0073 (issue 77): a script that measures the layout once (the sliding ink and highlights) calls this to measure again
@@ -126,8 +127,8 @@
        (issue 193: it started 12px in, stuck out past the end) */
     var f = anchor._s4field && anchor._s4field.getBoundingClientRect();   /* text-field.js names the field */
     if (f) a = { left: f.left, right: f.right, top: a.top, bottom: a.bottom };
-    var vw = document.documentElement.clientWidth, vh = document.documentElement.clientHeight;
-    var rtl = getComputedStyle(anchor.nodeType === 1 ? anchor : document.documentElement).direction === 'rtl';   /* the anchor may be a plain rectangle (date picker) */
+    var vw = root.clientWidth, vh = root.clientHeight;
+    var rtl = getComputedStyle(anchor.nodeType === 1 ? anchor : root).direction === 'rtl';   /* the anchor may be a plain rectangle (date picker) */
     if (opts.side) {   /* beside the anchor (a submenu): at its inline end, flipped to the other side when there is no room */
       var pad = opts.inset || 0;
       var after = rtl ? a.left - gap - p.width >= m : a.right + gap + p.width <= vw - m;
@@ -473,10 +474,10 @@
     }
     if (opts.variant) { state.variant = opts.variant; state.variantSet = opts.variant !== 'auto'; colorChanged = true; }
     if (opts.surfaces) { state.surfaces = opts.surfaces === 'tinted' ? 'tinted' : 'neutral'; colorChanged = true; }
-    if (opts.mode) { state.mode = opts.mode; if (opts.mode === 'system') root.removeAttribute('data-theme'); else root.setAttribute('data-theme', opts.mode); }
+    if (opts.mode) { state.mode = opts.mode; put('data-theme', opts.mode !== 'system' && opts.mode); }
     if ('contrast' in opts) {
       state.contrast = +opts.contrast || 0; colorChanged = true;
-      root.setAttribute('data-contrast', DIALS['data-contrast'][state.contrast >= 1 ? 2 : state.contrast >= 0.5 ? 1 : 0]);
+      put('data-contrast', DIALS['data-contrast'][state.contrast >= 1 ? 2 : state.contrast >= .5 ? 1 : 0]);
     }
     /* Brand dials (decision 0055): corners, gray temperature, page tone and typefaces are attributes on <html>
        (base/brand.css, base/gray.css). A typeface is a preset name (serif, rounded, mono, system) or a font-family
@@ -485,9 +486,9 @@
       if (!(d.key in opts)) return;
       var v = opts[d.key]; if (v === d.base || !v) v = null;
       state[d.key] = v;
-      if (!d.prop) { if (v) root.setAttribute(d.attr, v); else root.removeAttribute(d.attr); return; }
+      if (!d.prop) return put(d.attr, v);
       var preset = !v || FACES.indexOf(v) >= 0;
-      if (v) root.setAttribute(d.attr, preset ? v : 'custom'); else root.removeAttribute(d.attr);
+      put(d.attr, v && (preset ? v : 'custom'));
       if (preset) root.style.removeProperty(d.prop); else root.style.setProperty(d.prop, v);
     });
     if (colorChanged) { writeColor(); writeScoped(); } else { metaThemeColor(); S4.util.emit(document, 's4-theme', S4.theme()); }

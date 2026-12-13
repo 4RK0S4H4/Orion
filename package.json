@@ -24,7 +24,7 @@
     "check:accent": "node scripts/check-accent.mjs",
     "check:motion": "node scripts/check-motion.mjs",
     "check:springs": "node scripts/check-springs.mjs --self-test",
-    "test": "npm run test:suite && npm run test:pages && npm run test:reach && npm run test:layout && npm run test:checker && npm run test:back && npm run test:regress && npm run test:lean && npm run test:upgrade && npm run test:network",
+    "test": "npm run test:suite && npm run test:pages && npm run test:reach && npm run test:layout && npm run test:checker && npm run test:back && npm run test:regress && npm run test:lean && npm run test:upgrade && npm run test:network && npm run test:copy",
     "test:suite": "node tests/suite.mjs",
     "test:shard": "node tests/shard.mjs",
     "test:reach": "node tests/reach.mjs",
@@ -42,6 +42,7 @@
     "check:clipboard": "node scripts/check-clipboard.mjs",
     "check:api": "node scripts/check-api.mjs",
     "release": "node scripts/release.mjs",
-    "test:upgrade": "node tests/upgrade.mjs"
+    "test:upgrade": "node tests/upgrade.mjs",
+    "test:copy": "node tests/copy.mjs"
   }
 }

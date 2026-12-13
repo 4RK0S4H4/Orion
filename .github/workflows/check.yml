@@ -184,6 +184,7 @@ jobs:
       - run: npm run test:regress
       - run: npm run test:upgrade
       - run: npm run test:network   # one fetch per file, transfers inside the budgets (issue 107)
+      - run: npm run test:copy      # copy boxes, TSV and HTML, tables that copy and that do not (decision 0099)
       - uses: actions/upload-artifact@v4
         if: failure()
         with:

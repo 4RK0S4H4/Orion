@@ -1,0 +1,68 @@
+/* Orion copy (decision 0099): copy boxes, a field's Copy, Copy All, a batch list, generated text, and tables that copy.
+   <button class="s4-copy" type="button">
+     <span class="s4-copy-label">Order Number</span>
+     <span class="s4-copy-value">A-20418-77</span>          data-mono on the value for codes and IDs
+   </button>                                                copy.js adds the copy icon and "Copy " for the name
+   The box is solid content in the neutral fill, never glass; the whole box is one button. Long unbroken values (links,
+   IDs) wrap between their parts, never truncated. After a copy the box flashes once (a layer on State) and its icon
+   cross-fades to a check (Morph of the icon, S4.icon.set). Its shared hover, focus and press layer is base.css's. */
+@layer s4.components {
+  .s4-copy {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 var(--s4-space-3);
+    inline-size: 100%; min-block-size: var(--s4-size-touch-target); margin: 0; padding: var(--s4-space-3) var(--s4-space-4);
+    border: 0; border-radius: var(--md-sys-shape-corner-large);
+    background: var(--md-sys-color-surface-container-high); color: var(--md-sys-color-on-surface);
+    font: inherit; text-align: start; cursor: pointer;
+  }
+  .s4-copy-label {
+    font-size: var(--md-sys-typescale-label-medium-size); line-height: var(--md-sys-typescale-label-medium-line-height);
+    font-weight: var(--md-sys-typescale-label-medium-weight); letter-spacing: var(--md-sys-typescale-label-medium-tracking);
+    color: var(--md-sys-color-on-surface-variant);
+  }
+  .s4-copy-value {
+    min-inline-size: 0; overflow-wrap: anywhere; font-variant-numeric: tabular-nums;
+    font-size: var(--md-sys-typescale-body-large-size); line-height: var(--md-sys-typescale-body-large-line-height);
+  }
+  .s4-copy-value[data-mono] { font-family: var(--md-ref-typeface-mono); font-size: var(--md-sys-typescale-body-medium-size); }
+  .s4-copy > :is(.s4-copy-label, .s4-copy-value) { grid-column: 1; }
+  .s4-copy > .s4-icon { grid-area: 1 / 2 / span 2; color: var(--md-sys-color-on-surface-variant); }
+
+  /* the flash after a copy: one layer over the box, in and out on State */
+  .s4-copy::after {
+    content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
+    background: var(--md-sys-color-on-surface); opacity: 0; transition: opacity var(--s4-motion-state);
+  }
+  .s4-copy[data-s4-flash]::after { opacity: var(--md-sys-state-dragged-state-layer-opacity); }
+
+  /* a batch: copy boxes in a list */
+  .s4-copy-list { display: flex; flex-direction: column; gap: var(--s4-space-1); margin: 0; padding: 0; list-style: none; }
+  /* generated text: the box and its New button beside it */
+  .s4-copy-gen { display: flex; align-items: center; gap: var(--s4-space-1); }
+  .s4-copy-gen > .s4-copy { flex: 1; min-inline-size: 0; }
+
+  /* a field's Copy (.s4-text-field[data-copy]): it keeps its place while the field is empty, so the text never shifts */
+  .s4-copy-field { transition: opacity var(--s4-motion-state); }
+  .s4-copy-field[data-s4-empty] { opacity: 0; pointer-events: none; }
+
+  /* tables that copy (opt-in): a value cell answers the pointer and flashes; a range of cells is a quiet layer. Drawn as
+     the cell's own fill over the row's (a table's ::before and ::after are its labels and its focus ring) */
+  .s4-table:is([data-copy-cells], [data-copy-range]) tbody td {
+    --_cell: 0;
+    background-color: color-mix(in srgb, currentColor calc((var(--_state, 0) + var(--_cell)) * 100%), transparent);
+    transition: background-color var(--s4-motion-state);
+  }
+  .s4-table:is([data-copy-cells], [data-copy-range]) td[tabindex]:not([data-edit]) { cursor: copy; }
+  @media (hover: hover) { .s4-table:is([data-copy-cells], [data-copy-range]) td[tabindex]:hover { --_cell: var(--md-sys-state-hover-state-layer-opacity); } }
+  .s4-table:is([data-copy-cells], [data-copy-range]) tbody td[tabindex][data-s4-in-range] { --_cell: var(--md-sys-state-pressed-state-layer-opacity); }
+  .s4-table:is([data-copy-cells], [data-copy-range]) tbody td[tabindex][data-s4-flash] { --_cell: var(--md-sys-state-dragged-state-layer-opacity); }
+  .s4-table[data-s4-ranging] { user-select: none; }
+  /* a value (an ID, a SKU) stays on one line in a table that copies; the table scrolls sideways (data-wrap lets a column wrap) */
+  .s4-table:is([data-copy-cells], [data-copy-range]) td:not([data-wrap]) { white-space: nowrap; }
+  .s4-table:is([data-copy-cells], [data-copy-range]) td:focus-visible { outline-offset: calc(var(--s4-focus-ring-width) * -1); }
+
+  @media (forced-colors: active) {
+    .s4-copy { border: 1px solid ButtonText; }
+    .s4-copy::after { display: none; }
+    .s4-table td[data-s4-in-range] { background: Highlight; color: HighlightText; }
+  }
+}

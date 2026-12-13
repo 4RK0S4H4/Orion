@@ -3,7 +3,7 @@
    the page (pass it to page.evaluate); none of them changes the page.
      knownClasses()   async: every s4- name the page's stylesheets and scripts know (Orion's and the app's own), kept on
                       window.__s4known for the audit below
-     silentAudit()    { unknown: [...], broken: [...], container: [...], loud: [...], nav: [...], overfull: [...], reach: [...], select: [...], sharp: [...], shape: [...] }
+     silentAudit()    { unknown: [...], broken: [...], container: [...], loud: [...], nav: [...], overfull: [...], reach: [...], select: [...], copy: [...], sharp: [...], shape: [...] }
        unknown        an s4- class nothing defines (a misremembered name such as .s4-card-content styles nothing)
        broken         a word split across lines, or a box one glyph wide (a column too narrow for its words: a table
                       that cannot stack, a FAB squeezed into a rail)
@@ -39,7 +39,7 @@ export async function knownClasses() {
 }
 
 export function silentAudit() {
-  const out = { unknown: [], broken: [], container: [], loud: [], nav: [], overfull: [], reach: [], select: [], sharp: [], shape: [] };
+  const out = { unknown: [], broken: [], container: [], loud: [], nav: [], overfull: [], reach: [], select: [], copy: [], sharp: [], shape: [] };
   const TRUNCATES = '.s4-timeline-label, .s4-app-bar-title, .s4-app-bar-collapsed-title, .s4-titlebar-title, .s4-date-picker-value';   /* the five places of decision 0058 (a doc tab's label, the sixth, 0062, ends in an ellipsis on one line and is never split) */
   const known = new Set(window.__s4known || []);
   const skip = (e) => !!e.closest('[data-s4-skip], iframe, template, pre, code, .s4-code, svg, [hidden], [inert], [aria-hidden="true"], .s4-visually-hidden');
@@ -194,6 +194,17 @@ export function silentAudit() {
     if (c.closest('.s4-combobox-menu') || (c.id && document.querySelector(`[role="combobox"][aria-controls="${c.id}"]`))) continue;
     if (skip(c) || c.hasAttribute('data-s4-multiselect')) continue;
     out.select.push(`${path(c)}: a collection that selects several that Orion's selection model does not drive, so Shift+click, Shift with the arrows, Ctrl+A and Escape do nothing there (build it from S4.table, a .s4-table with a select column, a .s4-list listbox, a .s4-tree or data-selectable, on the app bundle)`);
+  }
+
+  /* a copy box (decision 0099) is one real button that names what it copies: a <button> (Enter, Space and a tap copy it),
+     with a value to copy and an accessible name; never a div, a link or a box with nothing in it */
+  for (const b of document.querySelectorAll('.s4-copy')) {
+    if (skip(b)) continue;
+    const name = (b.getAttribute('aria-label') || '').trim() || (b.getAttribute('aria-labelledby') ? 'x' : '') || (b.innerText || b.textContent || '').replace(/\bCopy\b/, '').trim();
+    const value = b.hasAttribute('data-copy-value') || ((b.querySelector('.s4-copy-value') || {}).textContent || '').trim() || b.hasAttribute('data-generate');
+    if (b.tagName !== 'BUTTON') out.copy.push(`${path(b)}: a copy box that is a <${b.tagName.toLowerCase()}>, not a <button>, so the keyboard cannot copy it (the whole box is one button)`);
+    else if (!value) out.copy.push(`${path(b)}: a copy box with no value (.s4-copy-value or data-copy-value)`);
+    else if (!name) out.copy.push(`${path(b)}: a copy box with no accessible name (a .s4-copy-label, its value, or aria-label)`);
   }
 
   /* the nav bar's highlight (round 0061): where the icon sits over the label it holds both, so it is a rounded rectangle

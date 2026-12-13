@@ -459,7 +459,7 @@ Do, then offer Undo, instead of "Are you sure?".
 
 ## 9. Components by family
 
-78 components in eight families (the hub's count, from `GROUPS` in `scripts/build.mjs`), plus `core`, `base`, `glass`,
+83 components in eight families (the hub's count, from `GROUPS` in `scripts/build.mjs`), plus `core`, `base`, `glass`,
 `motion` and `icons`. Each folder has `.css`, `.js` where needed, a reference page and a README (rules in
 `components/CONVENTIONS.md`). Key rules per family:
 
@@ -496,8 +496,17 @@ Do, then offer Undo, instead of "Are you sure?".
   `.s4-timeline`. [0053]
 - Tables at scale, filters, tree, selection: §10.
 
-### Content (prose, message, code)
+### Content (prose, message, code, copy)
 - `.s4-code` with fixed `--s4-syntax-*` colors. [0061]
+- **Copy [0099]:** a copy box (`button.s4-copy`: label, value, icon) is one button: tap, click, Enter, Space or (focused,
+  nothing selected on the page) Ctrl/⌘ C copies; solid, neutral (`surface-container-high`), never glass, no control inside.
+  After a copy it flashes once (State, opacity) and its icon cross-fades to a check and back; a polite live region says what
+  went. Long unbroken values wrap between their parts, never truncated. A field with `data-copy` gets a trailing Copy once it
+  has text (its place kept while empty, so nothing shifts). Copy All (`data-copy-all`): one format by default (values one per
+  line), another single one by `data-copy-format` (`labels`, `row`), a format menu (`data-copy-formats`) only as a rare
+  opt-in; **the same rule for any export (CSV, Excel): one format by default, a format menu only as a rare opt-in.** A batch is
+  `.s4-copy-list` with Copy All; generated text has a neutral New beside the box (`.s4-copy-gen`, `data-copy-new`,
+  `data-generate`). The page checker fails a `.s4-copy` that is not a button or has no value or name.
 
 ### Websites (site): §14.
 
@@ -556,6 +565,14 @@ Do, then offer Undo, instead of "Are you sure?".
 - Selection is data (ids): it survives virtual rows, sorting and filtering; hidden selected rows are counted ("N Not
   Shown"). A mouse click on a data-table row selects it (open by its link, Enter or double-click). Every change is said
   through `S4.util.say`.
+- **Tables that copy (opt-in) [0099]:** without `data-copy-cells`, `data-copy-range` or `data-copy-rows` a table is unchanged.
+  `data-copy-cells`: a tap or click on a value cell copies its plain text and flashes it, and neither selects nor opens the
+  row (rows: checkbox, Space, selection keys, Ctrl/⌘+click; open: link, Enter, double-click); a click ending a text
+  selection, on a control, or with Ctrl, ⌘ or Alt never copies; Right from a row enters the cells, Enter copies, Escape
+  returns. `data-copy-range`: a rectangle by Shift+click, a mouse drag across cells or Shift with the arrows (never
+  drag-only); there cell ranges are allowed (amends "rows, never cell ranges"). Ctrl/⌘ C (no text selected): the range, else
+  the selected rows, else the focused cell; `[data-copy-selection]` copies the selected rows. Rows and ranges go as TSV
+  (Excel quoting) and an HTML table, so they paste as a table in Excel, Sheets and Numbers. Headers never copy.
 
 ### The selection bar [0085, 0097]
 - When rows are picked, `.s4-selection-bar` is a floating glass bar near the bottom at its own fixed size (56 tall, at most
@@ -589,8 +606,10 @@ Do, then offer Undo, instead of "Are you sure?".
 
 ### The clipboard and layout [0073, 0076]
 - The clipboard is `S4.util.copy(text, { done, fail })` only: it never rejects and says when it could not. Any other
-  `clipboard.writeText` fails `check:clipboard` and the page checker; only the call marked `/* s4-clipboard-helper */` or
-  `/*! s4-clipboard-helper */` is exempt.
+  `clipboard.writeText` or `clipboard.write` fails `check:clipboard` and the page checker; only the call marked
+  `/* s4-clipboard-helper */` or `/*! s4-clipboard-helper */` is exempt. `opts.items` (a ClipboardItem list) is written in
+  place of the text: `S4.copy.write(text, { html, rows })` builds one with text/plain and text/html where the browser has
+  ClipboardItem (rows and ranges paste as tables). [0073, 0099]
 - A script that measures layout once re-measures through `S4.util.onLayoutChange(fn)` (dir, lang, type and density dials).
 
 ## 11. Desktop apps
@@ -678,7 +697,8 @@ Do, then offer Undo, instead of "Are you sure?".
 - **Lean app pages** link `orion.core.min.css/js` plus only the packs they use, core first: `data` (table, filter, chart,
   month, timeline, code), `commands` (commands, desktop, palette), `desktop` (menubar, statusbar, doc-tabs, tree; needs
   `commands`), `direct` (direct, board), `inputs` (date-picker, combobox, tag-input, upload, color-field, number-field,
-  code-field, time-field, rating, password, inline-edit, jump-pill, media-overlay, fast-index), `sitekit` (site). A pack never relies on another except through
+  code-field, time-field, rating, password, inline-edit, jump-pill, media-overlay, fast-index), `sitekit` (site), `copy`
+  (copy boxes, a field's Copy, Copy All, batches, generated text, tables that copy; 0099). A pack never relies on another except through
   core. `node scripts/packs.mjs page.html` lists them; the page checker and `npm run check` fail too few or too many. [0069]
 - `orion.css`/`orion.js` and `orion.min.*` load everything: prototypes and the Showcase. [0069]
 - **Framework apps** with no `orion.js` link `orion.tokens.min.css` (tokens, modes, dials and base only; core replaces it
@@ -697,10 +717,10 @@ Do, then offer Undo, instead of "Are you sure?".
   |---|---|
   | Site | css 44, js 30, font 70, icons 12, total 150 |
   | App core | css 44, js 40 |
-  | Packs | data 44, commands 12, desktop 13, direct 10, inputs 35, sitekit 10 |
+  | Packs | data 44, commands 12, desktop 13, direct 10, inputs 35, sitekit 10, copy 8 [0099] |
   | Lean template | 170; app icons 28; app font 118 |
   | Tokens-only / input script | css 17 / 0.5 |
-  | Full bundle | css 66, js 124 |
+  | Full bundle | css 67, js 127 (66/124 until the copy pack, 0099) |
 
 - **One fetch per file**: the build stamps the `@font-face` URL with the font's `?v=`; `npm run test:network` fails a file
   fetched twice, a failed request, or a transfer over budget. [0081]

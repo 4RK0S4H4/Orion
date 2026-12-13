@@ -1530,7 +1530,10 @@ const SEL_KIT = `window.__qs = (() => {
     said: [...document.querySelectorAll('[role="status"], [aria-live]')].map((e) => e.textContent).join(' | ') }; };
   /* where to click an item: a cell or a part that is not a control of its own (a table cell with no button or link) */
   const hit = (c, i) => { const k = kind(c), x = items(c)[i]; let t = x;
-    if (k === 'table') t = [...x.cells].find((td) => !td.matches('[data-check], [data-row-expand], [data-row-actions], [data-edit]') && !td.querySelector('a, button, input, select, textarea') && td.getBoundingClientRect().width > 24) || x;
+    /* decision 0099: in a table whose cells copy (data-copy-cells, data-copy-range) a click on a value cell copies it and
+       selects nothing, so the row is selected through its check cell */
+    if (k === 'table' && c.matches('[data-copy-cells], [data-copy-range]')) t = x.querySelector(':scope > [data-check]') || x;
+    else if (k === 'table') t = [...x.cells].find((td) => !td.matches('[data-check], [data-row-expand], [data-row-actions], [data-edit]') && !td.querySelector('a, button, input, select, textarea') && td.getBoundingClientRect().width > 24) || x;
     else if (k === 'tree') t = x.querySelector(':scope > .s4-tree-row .s4-tree-label') || x;
     else if (k === 'direct') t = x.querySelector('.s4-list-headline, .s4-list-content') || x.querySelector('button, a[href]') || x;
     t.scrollIntoView({ block: 'center' });
@@ -1671,6 +1674,7 @@ async function runPage(browser, bname, rel, mode, reduced) {
       (quiet.sharp || []).forEach((x) => add(`${x} (decision 0025, issue 118: no sharp corner on a hover or press layer)`));
       (quiet.nav || []).forEach((x) => add(`${x} (round 0061: the highlight holds icon and label)`));
       (quiet.select || []).forEach((x) => add(`${x} (decision 0078)`));
+      (quiet.copy || []).forEach((x) => add(`${x} (decision 0099)`));
       (await page.evaluate(edgeAudit)).forEach(add);                       /* flat glass: one even line (decision 0088) */
       (await sliderAudit(page)).forEach(add);                              /* the held slider thumb (decision 0093) */
       (await page.evaluate(nestAudit)).forEach(add);

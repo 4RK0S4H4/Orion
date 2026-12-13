@@ -8,6 +8,14 @@ All notable changes to Orion are recorded here. The format follows [Keep a Chang
 
 ## [1.3.0] - Unreleased
 
+Round 0088 (decision 0099, the owner's answers to the Copy Boxes lab, 2026-12-13, branch `round88/copy`): copy boxes, and tables that copy.
+
+- Added: the copy pack (`components/copy/`, `orion.copy.min.css` and `.js`, budget 8 KB, 7.5 KB built). `button.s4-copy` is a copy box (label, value, icon; the whole box is one button: tap, click, Enter, Space, or Ctrl/⌘ C while it has focus and nothing is selected); after a copy it flashes once and its icon cross-fades to a check; long values wrap between their parts. `.s4-text-field[data-copy]` gets a trailing Copy once it has text (its place kept, so nothing shifts). `data-copy-all` copies a form or list one value per line, `data-copy-format="labels|row"` picks another single format, `data-copy-formats` (a rare opt-in) a menu of formats. `.s4-copy-list` (a batch), `.s4-copy-gen` with `data-copy-new` and `data-generate="password|id|code"` (generated text). API `S4.copy.text`, `toTSV`, `toHTML`, `write`, `copy`, `all`, `set`, `generate`, `renew`, `rows`, `formats`; event `s4-copy { text, ok, kind }`.
+- Added: tables that copy, opt-in only: `data-copy-cells` (a tap on a value cell copies it, and neither selects nor opens the row), `data-copy-range` (a rectangle of cells by Shift+click, a mouse drag or Shift with the arrows), `data-copy-rows`, and `[data-copy-selection]` (copy the selected rows). Rows and ranges go as TSV and an HTML table, so they paste as a table in Excel, Google Sheets and Numbers. A table without these attributes is unchanged. `S4.table` gains `plain(row)` so rows that are not drawn copy too.
+- Changed: `S4.util.copy(text, opts)` takes `opts.items` (a ClipboardItem list) and writes it in place of the text; still one call site, still never rejects. `check:clipboard` and the page checker also fail a direct `clipboard.write` (`tests/fixtures/bad-clipboard-write.html`); the page checker fails a copy box that is not a button or has no value or name (`bad-copy-box.html`). New `npm run test:copy` (`tests/copy.mjs`, in CI).
+- Changed: full bundle budget css 66 -> 67 KB and js 124 -> 127 KB, and its network budget 325 -> 340 KB (it holds the new pack; decision 0099). Core, site and the other packs are unchanged and within their budgets.
+- Added: the rule for exports (decision 0099): one format by default, a format menu only as a rare opt-in (no export built yet).
+
 Owner review, 2026-12-13: the switch settles faster on release.
 
 - Fixed: a switch knob turned solid only after every animation's `finished` promise, which WebKit settles late (issue 210), so on an iPhone it stayed glass and waited to shrink. It now turns solid by the clock, at 70% of the Ink travel, as the spring's tail starts.

@@ -426,6 +426,29 @@
     "data-site-panel"
    ],
    "names": []
+  },
+  "copy": {
+   "classes": [
+    "s4-copy",
+    "s4-copy-field",
+    "s4-copy-gen",
+    "s4-copy-label",
+    "s4-copy-list",
+    "s4-copy-value"
+   ],
+   "attrs": [
+    "data-copy",
+    "data-copy-all",
+    "data-copy-cells",
+    "data-copy-range",
+    "data-copy-rows",
+    "data-copy-selection",
+    "data-copy-new",
+    "data-generate"
+   ],
+   "names": [
+    "copy"
+   ]
   }
  }
 }

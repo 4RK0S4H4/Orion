@@ -95,7 +95,7 @@ inside of `orion.js`) can change at any time.
   `S4.commands.add/remove/run/get/list/enabled/checked/menu/refresh/native/accelerator`, `S4.menubar.render/focus`,
   `S4.docTabs.add/select/close/reopen/move/modified/tabs/current`, `S4.tree.render/load/select/open/rename/selected/cut/paste/reveal/focus`,
   `S4.menu.open/close` (with submenus: `data-submenu`), `S4.palette.*`.
-- **Events** (bubbling `CustomEvent`s): `s4-change`, `s4-select`, `s4-toggle`, `s4-open`, `s4-close`, `s4-theme`, `s4-context`, `s4-window`, `s4-command`, `s4-commands`, `s4-reorder`, `s4-resize`, `s4-rename`, `s4-move`.
+- **Events** (bubbling `CustomEvent`s): `s4-change`, `s4-select`, `s4-toggle`, `s4-open`, `s4-close`, `s4-theme`, `s4-context`, `s4-window`, `s4-command`, `s4-commands`, `s4-reorder`, `s4-resize`, `s4-rename`, `s4-move`, `s4-copy` (the code block's Copy and the copy pack, decision 0099).
 - **Icon names** in `components/icons/names.json`.
 - **The version** (decision 0075): `S4.version`, the bundle banners and the app's `<meta name="orion" content="…">` stamp,
   all from `package.json`; the shipped file names and pack names. `components/api.json` is this list as built
@@ -133,7 +133,7 @@ files disagree. The policy:
 **Bundles (decisions 0066 and 0069).** Three ways to load Orion, all built from the same folders and held by budgets in
 `scripts/build.mjs`: the full bundle (`orion.css`/`orion.js`, or `.min` for lighter copies; prototypes and the Showcase), the
 site bundle (`orion.site.min.*`, one document with no app shell) and the lean app bundle: `orion.core.min.*` plus packs
-(`data`, `commands`, `desktop`, `direct`, `inputs`, `sitekit`) listed in `components/README.md`. A pack never depends on
+(`data`, `commands`, `desktop`, `direct`, `inputs`, `sitekit`, `copy`) listed in `components/README.md`. A pack never depends on
 another except through core, apart from `desktop` calling `commands` (declared in `PACK_NEEDS`); every cross-pack call in
 a script is guarded, so a missing pack loses a feature and never throws. `components/packs.json` (generated) says which
 classes, attributes and `S4.` names belong to which pack; `scripts/packs.mjs` and the page checker read pages with it. Re-package the skill (`skill/dist/orion.skill`) on every release.
