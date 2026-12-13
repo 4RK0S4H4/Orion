@@ -47,10 +47,7 @@
     -webkit-backdrop-filter: blur(var(--s4-glass-blur-float)) saturate(var(--s4-glass-saturation-float)) contrast(var(--s4-glass-backdrop-contrast-float)) brightness(var(--s4-glass-backdrop-brightness-float));
     backdrop-filter: blur(var(--s4-glass-blur-float)) saturate(var(--s4-glass-saturation-float)) contrast(var(--s4-glass-backdrop-contrast-float)) brightness(var(--s4-glass-backdrop-brightness-float));
   }
-  /* FLOATING ACTION BUTTONS (decision 0025): glass too, tinted with the FAB's own color (--_bg) instead of the surface color, so
-     it keeps its identity (primary-container by default, or the data-color it sets). Its icon and label keep the FAB's own
-     on-color; scripts/check-glass.mjs proves that pair too. Its line follows the same rule as every glass surface (0088, amended): the FAB's own
-     on-color (20% on a light FAB, 17% on a dark one), so a light FAB gets a dark line. */
+  /* FLOATING ACTION BUTTONS (0025): glass tinted with the FAB's own color (--_bg). */
   :where(.s4-fab:not([data-glass="off"], .s4-nav-rail *)) {
     --_glass-tint: var(--s4-glass-tint-opacity-fab);
     background-color: color-mix(in srgb, var(--_bg) calc(var(--_glass-tint) * 100%), transparent);
@@ -58,13 +55,7 @@
     -webkit-backdrop-filter: blur(var(--s4-glass-blur-float)) saturate(var(--s4-glass-saturation-float)) contrast(var(--s4-glass-backdrop-contrast-float)) brightness(var(--s4-glass-backdrop-brightness-float));
     backdrop-filter: blur(var(--s4-glass-blur-float)) saturate(var(--s4-glass-saturation-float)) contrast(var(--s4-glass-backdrop-contrast-float)) brightness(var(--s4-glass-backdrop-brightness-float));
   }
-  /* ITEMS ON GLASS (decision 0043, replaces 0015): a filled thing on glass is a tint, not an opaque patch. Inside a glass
-     surface the neutral container roles become the text color at a low opacity and the selection role becomes the accent
-     at a low opacity (its text is on-surface), so fields, chips, neutral and tonal buttons, the nav pill and checked menu
-     items all read as part of the glass. Primary actions stay solid. scripts/check-glass.mjs proves on-surface text on
-     both tints. Where glass turns solid (high contrast, reduced transparency) the tints simply sit on the solid surface.
-     .s4-glass[data-glass-scope="self"] (GitHub #15) is glass for the surface alone: its tint, blur and line, with none of
-     these remaps reaching inside, for an app's own floating chrome whose contents keep their own roles. */
+  /* ITEMS ON GLASS (0043, replaces 0015): a filled thing on glass is a tint, never an opaque patch; check-glass proves each. */
   :where(.s4-glass:not([data-glass-scope="self"]),
          .s4-top-app-bar[data-scrolled],
          .s4-site-header[data-scrolled],
@@ -89,10 +80,7 @@
     --md-sys-color-secondary-container: color-mix(in srgb, var(--md-sys-color-primary) calc(var(--s4-glass-fill-selected-opacity) * 100%), transparent);
     --md-sys-color-on-secondary-container: var(--md-sys-color-on-surface);
   }
-  /* DOCKED GLASS (decisions 0064, 0088): a bar that sits against the screen edge (the top bar once content scrolls under it,
-     the site header, the nav bar, a docked toolbar, an overlay rail) runs off the screen on three sides, so it draws the same
-     line as floating glass (same token, same width, its own text color) only on the edge that faces the content. The tab bar is the reference
-     every glass surface matches. */
+  /* DOCKED GLASS (0064, 0088): a bar against the screen edge draws one hairline on its content-facing edge, no rim, glow or shade. */
   :where(.s4-top-app-bar[data-scrolled], .s4-site-header[data-scrolled]) { box-shadow: inset 0 calc(-1 * var(--_hair)) 0 0 var(--s4-glass-edge-line); }
   :where(.s4-nav-bar, .s4-toolbar[data-type="docked"]) { box-shadow: inset 0 var(--_hair) 0 0 var(--s4-glass-edge-line); }
   :where(.s4-nav-rail:is([data-modal], [data-overlay])) { box-shadow: inset calc(-1 * var(--_hair)) 0 0 0 var(--s4-glass-edge-line); }
@@ -123,10 +111,7 @@
     :where(.s4-dialog:modal, .s4-bottom-sheet:modal, .s4-side-sheet:modal) { --_glass-tint: var(--s4-glass-tint-opacity-modal-phone); }
   }
 
-  /* dense glass (GitHub #10), opt-in only: glass an app marks data-glass="dense" (a menu or popup whose items are sentences,
-     over busy text) takes the modal tint, so the sentences behind do not read through its own lines. Nothing turns dense by
-     itself: every other glass keeps the owner's 75%. Medium contrast keeps whichever is firmer; high contrast is solid
-     through the tokens. */
+  /* dense glass (GitHub #10), opt-in: data-glass="dense" for a menu or popup of sentences, firmer tint. */
   :where(.s4-glass[data-glass="dense"], .s4-menu[data-glass="dense"], .s4-toolbar[data-glass="dense"], .s4-rich-tooltip[data-glass="dense"], .s4-side-sheet[data-glass="dense"], .s4-bottom-sheet[data-glass="dense"]) {
     --_glass-tint: var(--s4-glass-tint-opacity-dense);
   }
@@ -146,9 +131,7 @@
     backdrop-filter: none;
   }
 
-  /* Text on glass is proven for on-surface only (decision 0043). Accent or error colored text is not, so a text button
-     or error item on a glass panel mixes its color toward on-surface until it clears 4.5:1 against the worst backdrop
-     (found by the dial presets pass with a seeded accent, round 0056). Colored FABs are the recorded exception (0028, 0032). */
+  /* Text on glass is proven for on-surface only (0043): accent or error text is not, so it reads on-surface here. */
   :where(.s4-menu, .s4-dialog, .s4-bottom-sheet, .s4-side-sheet, .s4-rich-tooltip, .s4-toolbar, .s4-snackbar, .s4-selection-bar, .s4-jump-pill, .s4-media-chip, .s4-media-bar, .s4-index-bubble, .s4-chart-tip, .s4-glass:not([data-glass-scope="self"]))
   :is(.s4-menu-item[data-color="error"], .s4-button[data-variant="text"][data-color="error"]):not([data-glass="off"]) {
     --_fg: color-mix(in srgb, var(--md-sys-color-error) 35%, var(--md-sys-color-on-surface));
@@ -172,13 +155,7 @@
     :where(.s4-glass, .s4-top-app-bar[data-scrolled], .s4-site-header[data-scrolled], .s4-site-panel[data-open], .s4-nav-bar, .s4-nav-rail:is([data-modal], [data-overlay]), .s4-toolbar, .s4-menu, .s4-dialog, .s4-bottom-sheet, .s4-side-sheet, .s4-rich-tooltip, .s4-tooltip, .s4-snackbar, .s4-selection-bar, .s4-jump-pill, .s4-media-chip, .s4-media-bar, .s4-index-bubble, .s4-chart-tip) { box-shadow: revert-layer; }
   }
 
-  /* ITEMS ON GLASS (decision 0015). The app's own UI stays the main thing on the depth the glass gives:
-     - buttons, chips and text fields draw their own color at --s4-glass-item-fill (1 = fully; lower lets the blurred backdrop tint them);
-     - no outlines at rest: text fields and the switch lose theirs (focus, error and disabled keep theirs, they carry meaning; hover adds none);
-     - nothing is outlined (decision 0023); should an unselected chip or the old data-variant="outlined" still draw an --_outline
-       (older markup), it is the frost line, never a dark line on glass.
-     Skipped wherever the glass is solid: high contrast and data-glass="off" are excluded in the selector, the two blocks after it
-     hand everything back to the components for reduced transparency and for browsers without backdrop-filter. */
+  /* ITEMS ON GLASS (0015): the app's own UI stays the main thing on the depth the glass gives. */
   :where(:root:not([data-contrast="high"])) :where(.s4-glass:not([data-glass-scope="self"]), .s4-top-app-bar[data-scrolled], .s4-site-header[data-scrolled], .s4-site-panel[data-open], .s4-nav-bar, .s4-nav-rail:is([data-modal], [data-overlay]), .s4-toolbar, .s4-menu, .s4-dialog, .s4-bottom-sheet, .s4-side-sheet, .s4-rich-tooltip, .s4-tooltip, .s4-snackbar, .s4-selection-bar, .s4-jump-pill, .s4-media-chip, .s4-media-bar, .s4-index-bubble, .s4-chart-tip):not([data-glass="off"]) :where(.s4-chip, .s4-button:not([data-variant="text"])) { background: color-mix(in srgb, var(--_bg) calc(var(--s4-glass-item-fill) * 100%), transparent); }
   :where(:root:not([data-contrast="high"])) :where(.s4-glass:not([data-glass-scope="self"]), .s4-top-app-bar[data-scrolled], .s4-site-header[data-scrolled], .s4-site-panel[data-open], .s4-nav-bar, .s4-nav-rail:is([data-modal], [data-overlay]), .s4-toolbar, .s4-menu, .s4-dialog, .s4-bottom-sheet, .s4-side-sheet, .s4-rich-tooltip, .s4-tooltip, .s4-snackbar, .s4-selection-bar, .s4-jump-pill, .s4-media-chip, .s4-media-bar, .s4-index-bubble, .s4-chart-tip):not([data-glass="off"]) :where(.s4-text-field)::before { background: color-mix(in srgb, var(--_bg) calc(var(--s4-glass-item-fill) * 100%), transparent); }
   :where(:root:not([data-contrast="high"])) :where(.s4-glass:not([data-glass-scope="self"]), .s4-top-app-bar[data-scrolled], .s4-site-header[data-scrolled], .s4-site-panel[data-open], .s4-nav-bar, .s4-nav-rail:is([data-modal], [data-overlay]), .s4-toolbar, .s4-menu, .s4-dialog, .s4-bottom-sheet, .s4-side-sheet, .s4-rich-tooltip, .s4-tooltip, .s4-snackbar, .s4-selection-bar, .s4-jump-pill, .s4-media-chip, .s4-media-bar, .s4-index-bubble, .s4-chart-tip):not([data-glass="off"]) :where(.s4-text-field:not(:focus-within, [data-error], :has([aria-invalid="true"]), :has(> :is(input, select, textarea):disabled))) { --_outline: transparent; }

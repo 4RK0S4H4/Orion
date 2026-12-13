@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Slider Flush To The Screen</title>
+<!-- Not a bad page: a slider flush to both edges of the screen. tests/checker.mjs expects the page checker to find
+     nothing wrong with its bubble (it stays fully on screen at both ends of the track, decision 0095). -->
+<link rel="stylesheet" href="../../components/orion.css">
+</head>
+<body>
+<main class="s4-content" style="max-inline-size: none; margin: 0; padding: 96px 0 24px">
+  <label class="s4-label-large" for="ok-volume" style="padding-inline: 24px">Volume</label>
+  <div class="s4-slider" data-label style="display: block; inline-size: 100%"><input type="range" id="ok-volume" min="0" max="100" value="60"></div>
+</main>
+<script src="../../components/assets/icons.js"></script>
+<script src="../../components/orion.js"></script>
+</body>
+</html>

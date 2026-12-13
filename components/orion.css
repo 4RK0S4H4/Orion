@@ -79,6 +79,9 @@
     --s4-motion-spring-tip-stiffness: 2240;
     --s4-motion-spring-tip-damping: 0.9;
     --s4-motion-spring-tip-duration: 120ms;
+    --s4-motion-spring-follow-stiffness: 16000;
+    --s4-motion-spring-follow-damping: 1;
+    --s4-motion-spring-follow-duration: 35ms;
     --s4-motion-spring-reveal-stiffness: 775;
     --s4-motion-spring-reveal-damping: 1;
     --s4-motion-spring-reveal-duration: 300ms;
@@ -492,6 +495,7 @@
     --s4-motion-spring-rise: linear(0, 0.01 2.5%, 0.036 5%, 0.074 7.5%, 0.121 10%, 0.174 12.5%, 0.23 15%, 0.287 17.5%, 0.345 20%, 0.401 22.5%, 0.456 25%, 0.508 27.5%, 0.558 30%, 0.604 32.5%, 0.647 35%, 0.687 37.5%, 0.723 40%, 0.756 42.5%, 0.786 45%, 0.814 47.5%, 0.838 50%, 0.86 52.5%, 0.879 55%, 0.896 57.5%, 0.911 60%, 0.925 62.5%, 0.936 65%, 0.946 67.5%, 0.955 70%, 0.963 72.5%, 0.969 75%, 0.975 77.5%, 0.98 80%, 0.984 82.5%, 0.987 85%, 0.99 87.5%, 0.992 90%, 0.994 92.5%, 0.996 95%, 0.997 97.5%, 1);
     --s4-motion-spring-settle: linear(0, 0.02 2.5%, 0.068 5%, 0.134 7.5%, 0.209 10%, 0.287 12.5%, 0.364 15%, 0.438 17.5%, 0.506 20%, 0.569 22.5%, 0.626 25%, 0.677 27.5%, 0.722 30%, 0.762 32.5%, 0.797 35%, 0.827 37.5%, 0.853 40%, 0.875 42.5%, 0.894 45%, 0.911 47.5%, 0.925 50%, 0.937 52.5%, 0.947 55%, 0.955 57.5%, 0.963 60%, 0.969 62.5%, 0.974 65%, 0.978 67.5%, 0.982 70%, 0.985 72.5%, 0.987 75%, 0.989 77.5%, 0.991 80%, 0.993 82.5%, 0.994 85%, 0.995 87.5%, 0.996 90%, 0.997 92.5%, 0.997 95%, 0.998 97.5%, 1);
     --s4-motion-spring-tip: linear(0, 0.009 2.5%, 0.034 5%, 0.07 7.5%, 0.115 10%, 0.165 12.5%, 0.219 15%, 0.275 17.5%, 0.33 20%, 0.386 22.5%, 0.439 25%, 0.491 27.5%, 0.54 30%, 0.586 32.5%, 0.629 35%, 0.669 37.5%, 0.706 40%, 0.739 42.5%, 0.77 45%, 0.798 47.5%, 0.823 50%, 0.846 52.5%, 0.866 55%, 0.884 57.5%, 0.9 60%, 0.914 62.5%, 0.927 65%, 0.938 67.5%, 0.948 70%, 0.956 72.5%, 0.963 75%, 0.97 77.5%, 0.975 80%, 0.98 82.5%, 0.984 85%, 0.987 87.5%, 0.99 90%, 0.992 92.5%, 0.994 95%, 0.996 97.5%, 1);
+    --s4-motion-spring-follow: linear(0, 0.006 2.5%, 0.021 5%, 0.044 7.5%, 0.073 10%, 0.107 12.5%, 0.143 15%, 0.182 17.5%, 0.222 20%, 0.263 22.5%, 0.303 25%, 0.344 27.5%, 0.383 30%, 0.421 32.5%, 0.459 35%, 0.494 37.5%, 0.528 40%, 0.561 42.5%, 0.592 45%, 0.621 47.5%, 0.649 50%, 0.675 52.5%, 0.699 55%, 0.722 57.5%, 0.743 60%, 0.763 62.5%, 0.782 65%, 0.799 67.5%, 0.815 70%, 0.83 72.5%, 0.844 75%, 0.857 77.5%, 0.868 80%, 0.879 82.5%, 0.889 85%, 0.899 87.5%, 0.907 90%, 0.915 92.5%, 0.922 95%, 0.929 97.5%, 1);
     --s4-motion-spring-reveal: linear(0, 0.019 2.5%, 0.066 5%, 0.131 7.5%, 0.204 10%, 0.28 12.5%, 0.356 15%, 0.429 17.5%, 0.497 20%, 0.56 22.5%, 0.617 25%, 0.668 27.5%, 0.714 30%, 0.754 32.5%, 0.789 35%, 0.82 37.5%, 0.846 40%, 0.869 42.5%, 0.889 45%, 0.906 47.5%, 0.92 50%, 0.933 52.5%, 0.943 55%, 0.952 57.5%, 0.96 60%, 0.966 62.5%, 0.972 65%, 0.976 67.5%, 0.98 70%, 0.983 72.5%, 0.986 75%, 0.988 77.5%, 0.99 80%, 0.992 82.5%, 0.993 85%, 0.994 87.5%, 0.995 90%, 0.996 92.5%, 0.997 95%, 0.997 97.5%, 1);
     --s4-motion-spring-bend: linear(0, 0.01 2.5%, 0.036 5%, 0.074 7.5%, 0.121 10%, 0.174 12.5%, 0.23 15%, 0.287 17.5%, 0.345 20%, 0.402 22.5%, 0.456 25%, 0.509 27.5%, 0.558 30%, 0.604 32.5%, 0.647 35%, 0.687 37.5%, 0.724 40%, 0.757 42.5%, 0.787 45%, 0.814 47.5%, 0.838 50%, 0.86 52.5%, 0.879 55%, 0.896 57.5%, 0.912 60%, 0.925 62.5%, 0.936 65%, 0.947 67.5%, 0.955 70%, 0.963 72.5%, 0.969 75%, 0.975 77.5%, 0.98 80%, 0.984 82.5%, 0.987 85%, 0.99 87.5%, 0.992 90%, 0.994 92.5%, 0.996 95%, 0.997 97.5%, 1);
     --s4-motion-spring-bend-calm: linear(0, 0.009 2.5%, 0.033 5%, 0.068 7.5%, 0.11 10%, 0.157 12.5%, 0.208 15%, 0.259 17.5%, 0.311 20%, 0.362 22.5%, 0.411 25%, 0.459 27.5%, 0.504 30%, 0.547 32.5%, 0.587 35%, 0.624 37.5%, 0.659 40%, 0.691 42.5%, 0.72 45%, 0.747 47.5%, 0.772 50%, 0.795 52.5%, 0.815 55%, 0.834 57.5%, 0.851 60%, 0.867 62.5%, 0.881 65%, 0.893 67.5%, 0.904 70%, 0.915 72.5%, 0.924 75%, 0.932 77.5%, 0.939 80%, 0.946 82.5%, 0.952 85%, 0.957 87.5%, 0.962 90%, 0.966 92.5%, 0.97 95%, 0.973 97.5%, 1);
@@ -1506,6 +1510,7 @@
       --s4-motion-spring-rise-duration: 0ms;
       --s4-motion-spring-settle-duration: 0ms;
       --s4-motion-spring-tip-duration: 0ms;
+      --s4-motion-spring-follow-duration: 0ms;
       --s4-motion-spring-reveal-duration: 0ms;
       --s4-motion-spring-bend-duration: 0ms;
       --s4-motion-spring-bend-calm-duration: 0ms;
@@ -1529,6 +1534,7 @@
     --s4-motion-spring-rise-duration: 0ms;
     --s4-motion-spring-settle-duration: 0ms;
     --s4-motion-spring-tip-duration: 0ms;
+    --s4-motion-spring-follow-duration: 0ms;
     --s4-motion-spring-reveal-duration: 0ms;
     --s4-motion-spring-bend-duration: 0ms;
     --s4-motion-spring-bend-calm-duration: 0ms;
@@ -11729,14 +11735,13 @@
 }
 
 /* ---- slider/slider.css ---- */
-/* Slider (M3 Expressive): the native range input stays on top, invisible; slider.js draws the track, handle, label and
-   stops and keeps --_value (0..1) in sync (README.md has the anatomy). The handle is always the solid bar (decision 0095);
-   the value label is a bubble of standard floating glass, kept inside the slider's row at the ends (--_cs, slider.js). */
+/* Slider (M3E): the native input stays on top, invisible; slider.js draws the rest (README.md). Solid handle, glass label (0095). */
 @layer s4.components {
   .s4-slider {
     --_value: 0;
     --_track-h: var(--s4-space-4);
     --_handle-w: var(--s4-space-1);
+    --_bar-w: var(--s4-space-1);    /* the handle at rest places fill and gap (a press must not glide the fill alone) */
     --_handle-h: calc(var(--s4-space-10) + var(--s4-space-1));
     --_gap: calc(var(--s4-space-1) * 1.5);
     --_inset: var(--s4-space-hairline);                    /* the handle reaches both ends (0043) */
@@ -11747,8 +11752,13 @@
     --_handle: var(--md-sys-color-primary);
     --_stop-on-active: var(--md-sys-color-secondary-container);
     --_stop-on-inactive: var(--md-sys-color-primary);
-    --_x: calc(var(--_inset) + var(--_value) * (100% - 2 * var(--_inset)));
+    --_vv: var(--_vis, var(--_value));   /* drawn: the value, or the chased position */
+    --_x: calc(var(--_inset) + var(--_vv) * (100% - 2 * var(--_inset)));
     --_dir: 1;
+    /* slider.js measures these for the bubble's margin from the screen's edge */
+    --_vl: 0px; --_vw: 100vw; --_sw: 0px; --_vh: 0px;
+    --_xv: calc(var(--_vl) + var(--_sw) * (1 - var(--_dir)) / 2 + var(--_dir) * (var(--_inset) + var(--_vv) * (var(--_sw) - 2 * var(--_inset))));
+    --_sh: calc(max(0px, var(--s4-space-2) + var(--_vh) - var(--_xv)) - max(0px, var(--_xv) + var(--_vh) - var(--_vw) + var(--s4-space-2)));
     --_to: right;
     --_tint: color-mix(in srgb, var(--s4-glass-tint-float) calc(var(--s4-glass-tint-opacity-float) * 100%), transparent);
     --_blur: blur(var(--s4-glass-blur-float)) saturate(var(--s4-glass-saturation-float)) contrast(var(--s4-glass-backdrop-contrast-float)) brightness(var(--s4-glass-backdrop-brightness-float));
@@ -11761,7 +11771,7 @@
     -webkit-tap-highlight-color: transparent;
   }
   .s4-slider:dir(rtl) { --_dir: -1; --_to: left; }
-  /* two bars in a clip, placed by transform, so handle, fill and gap move together (0093) */
+  /* two bars in a clip, placed by transform (0093) */
   .s4-slider-track {
     position: absolute;
     inset-inline: 0;
@@ -11784,13 +11794,13 @@
     border-start-end-radius: var(--_inner);
     border-end-end-radius: var(--_inner);
     background: var(--_active);
-    transform: translateX(calc(var(--_dir) * (var(--_x) - var(--_handle-w) / 2 - var(--_gap) - 100%)));
+    transform: translateX(calc(var(--_dir) * (var(--_x) - var(--_bar-w) / 2 - var(--_gap) - 100%)));
   }
   .s4-slider-track::after {
     border-start-start-radius: var(--_inner);
     border-end-start-radius: var(--_inner);
     background: var(--_inactive);
-    transform: translateX(calc(var(--_dir) * (var(--_x) + var(--_handle-w) / 2 + var(--_gap))));
+    transform: translateX(calc(var(--_dir) * (var(--_x) + var(--_bar-w) / 2 + var(--_gap))));
   }
   /* stop dots take the color of the track they sit on */
   .s4-slider-stops {
@@ -11806,7 +11816,7 @@
     --_dot: radial-gradient(circle closest-side, var(--_handle) 100%, transparent 100%);   /* mask: only alpha matters */
     display: none;
   }
-  /* one dot tile per step, shifted half a tile; never wider than the slider (0066) */
+  /* one dot tile per step (0066) */
   .s4-slider[data-stops] .s4-slider-stops {
     display: block;
     --_p: calc(100% / var(--_steps, 10));
@@ -11814,7 +11824,7 @@
     inset-inline-end: auto;
     width: calc(100% - 2 * var(--_inset));
     /* no dot beside the handle */
-    --_hx: calc(var(--_value) * 100%);
+    --_hx: calc(var(--_vv) * 100%);
     --_cut: calc(var(--_handle-w) / 2 + var(--_gap) + var(--s4-space-1));
     mask:
       var(--_dot) calc(-50% / max(var(--_steps, 10) - 1, 1)) 50% / var(--_p) var(--s4-space-1) repeat-x,
@@ -11850,6 +11860,10 @@
   .s4-slider[data-stops] .s4-slider-thumb,
   .s4-slider[data-stops] .s4-slider-track::before,
   .s4-slider[data-stops] .s4-slider-track::after { transition: transform var(--s4-motion-ink); }
+  /* a moving finger: slider.js chases the thumb (--_vis, 0096), not a transition */
+  .s4-slider[data-stops][data-s4-following] .s4-slider-thumb,
+  .s4-slider[data-stops][data-s4-following] .s4-slider-track::before,
+  .s4-slider[data-stops][data-s4-following] .s4-slider-track::after { transition: none; }
   /* data-value="heading" (0063): label and value on one row above the track */
   .s4-slider[data-value="heading"] {
     --_mid: calc(100% - var(--s4-size-touch-target) / 2);
@@ -11905,7 +11919,7 @@
   :root:not([data-s4-focus="pointer"]) .s4-slider-head > :is(input[type="number"], input[inputmode]):focus-visible { outline: var(--s4-focus-ring-width) solid var(--s4-focus-ring-color); outline-offset: var(--s4-focus-ring-offset); }
   @media (forced-colors: active) { .s4-slider-head > :is(input[type="number"], input[inputmode]) { border: 1px solid CanvasText; } }
 
-  /* value label (0095): glass that comes out of the handle (Emerge); --_cs slides it in at the ends */
+  /* value label (0095): glass out of the handle (Emerge) */
   .s4-slider-label {
     position: absolute;
     left: 50%;
@@ -11924,10 +11938,9 @@
     font-variant-numeric: tabular-nums;
     text-align: center;
     white-space: nowrap;
-    transform: translateX(calc(-50% + var(--_cs, 0px) * var(--_dir)));
+    transform: translateX(calc(-50% + var(--_sh)));
     pointer-events: none;
   }
-  .s4-slider[data-stops] .s4-slider-label { transition: transform var(--s4-motion-ink); }
   .s4-slider-label::before {
     content: "";
     position: absolute;
@@ -11961,6 +11974,9 @@
     transition: transform var(--s4-motion-emerge-content), opacity var(--s4-motion-emerge-content);
     transition-delay: var(--s4-motion-emerge-delay);
   }
+  /* under a moving finger the bubble is simply there */
+  .s4-slider[data-label][data-s4-following][data-dragging] .s4-slider-label::before,
+  .s4-slider[data-label][data-s4-following][data-dragging] .s4-slider-value { transition: none; }
   /* the row's own value hides while the bubble shows it (slider.js) */
   [data-s4-slider-for] { transition: opacity var(--s4-motion-state); }
   [data-s4-slider-for="held"] { opacity: 0; }
@@ -13407,10 +13423,7 @@
     -webkit-backdrop-filter: blur(var(--s4-glass-blur-float)) saturate(var(--s4-glass-saturation-float)) contrast(var(--s4-glass-backdrop-contrast-float)) brightness(var(--s4-glass-backdrop-brightness-float));
     backdrop-filter: blur(var(--s4-glass-blur-float)) saturate(var(--s4-glass-saturation-float)) contrast(var(--s4-glass-backdrop-contrast-float)) brightness(var(--s4-glass-backdrop-brightness-float));
   }
-  /* FLOATING ACTION BUTTONS (decision 0025): glass too, tinted with the FAB's own color (--_bg) instead of the surface color, so
-     it keeps its identity (primary-container by default, or the data-color it sets). Its icon and label keep the FAB's own
-     on-color; scripts/check-glass.mjs proves that pair too. Its line follows the same rule as every glass surface (0088, amended): the FAB's own
-     on-color (20% on a light FAB, 17% on a dark one), so a light FAB gets a dark line. */
+  /* FLOATING ACTION BUTTONS (0025): glass tinted with the FAB's own color (--_bg). */
   :where(.s4-fab:not([data-glass="off"], .s4-nav-rail *)) {
     --_glass-tint: var(--s4-glass-tint-opacity-fab);
     background-color: color-mix(in srgb, var(--_bg) calc(var(--_glass-tint) * 100%), transparent);
@@ -13418,13 +13431,7 @@
     -webkit-backdrop-filter: blur(var(--s4-glass-blur-float)) saturate(var(--s4-glass-saturation-float)) contrast(var(--s4-glass-backdrop-contrast-float)) brightness(var(--s4-glass-backdrop-brightness-float));
     backdrop-filter: blur(var(--s4-glass-blur-float)) saturate(var(--s4-glass-saturation-float)) contrast(var(--s4-glass-backdrop-contrast-float)) brightness(var(--s4-glass-backdrop-brightness-float));
   }
-  /* ITEMS ON GLASS (decision 0043, replaces 0015): a filled thing on glass is a tint, not an opaque patch. Inside a glass
-     surface the neutral container roles become the text color at a low opacity and the selection role becomes the accent
-     at a low opacity (its text is on-surface), so fields, chips, neutral and tonal buttons, the nav pill and checked menu
-     items all read as part of the glass. Primary actions stay solid. scripts/check-glass.mjs proves on-surface text on
-     both tints. Where glass turns solid (high contrast, reduced transparency) the tints simply sit on the solid surface.
-     .s4-glass[data-glass-scope="self"] (GitHub #15) is glass for the surface alone: its tint, blur and line, with none of
-     these remaps reaching inside, for an app's own floating chrome whose contents keep their own roles. */
+  /* ITEMS ON GLASS (0043, replaces 0015): a filled thing on glass is a tint, never an opaque patch; check-glass proves each. */
   :where(.s4-glass:not([data-glass-scope="self"]),
          .s4-top-app-bar[data-scrolled],
          .s4-site-header[data-scrolled],
@@ -13449,10 +13456,7 @@
     --md-sys-color-secondary-container: color-mix(in srgb, var(--md-sys-color-primary) calc(var(--s4-glass-fill-selected-opacity) * 100%), transparent);
     --md-sys-color-on-secondary-container: var(--md-sys-color-on-surface);
   }
-  /* DOCKED GLASS (decisions 0064, 0088): a bar that sits against the screen edge (the top bar once content scrolls under it,
-     the site header, the nav bar, a docked toolbar, an overlay rail) runs off the screen on three sides, so it draws the same
-     line as floating glass (same token, same width, its own text color) only on the edge that faces the content. The tab bar is the reference
-     every glass surface matches. */
+  /* DOCKED GLASS (0064, 0088): a bar against the screen edge draws one hairline on its content-facing edge, no rim, glow or shade. */
   :where(.s4-top-app-bar[data-scrolled], .s4-site-header[data-scrolled]) { box-shadow: inset 0 calc(-1 * var(--_hair)) 0 0 var(--s4-glass-edge-line); }
   :where(.s4-nav-bar, .s4-toolbar[data-type="docked"]) { box-shadow: inset 0 var(--_hair) 0 0 var(--s4-glass-edge-line); }
   :where(.s4-nav-rail:is([data-modal], [data-overlay])) { box-shadow: inset calc(-1 * var(--_hair)) 0 0 0 var(--s4-glass-edge-line); }
@@ -13483,10 +13487,7 @@
     :where(.s4-dialog:modal, .s4-bottom-sheet:modal, .s4-side-sheet:modal) { --_glass-tint: var(--s4-glass-tint-opacity-modal-phone); }
   }
 
-  /* dense glass (GitHub #10), opt-in only: glass an app marks data-glass="dense" (a menu or popup whose items are sentences,
-     over busy text) takes the modal tint, so the sentences behind do not read through its own lines. Nothing turns dense by
-     itself: every other glass keeps the owner's 75%. Medium contrast keeps whichever is firmer; high contrast is solid
-     through the tokens. */
+  /* dense glass (GitHub #10), opt-in: data-glass="dense" for a menu or popup of sentences, firmer tint. */
   :where(.s4-glass[data-glass="dense"], .s4-menu[data-glass="dense"], .s4-toolbar[data-glass="dense"], .s4-rich-tooltip[data-glass="dense"], .s4-side-sheet[data-glass="dense"], .s4-bottom-sheet[data-glass="dense"]) {
     --_glass-tint: var(--s4-glass-tint-opacity-dense);
   }
@@ -13506,9 +13507,7 @@
     backdrop-filter: none;
   }
 
-  /* Text on glass is proven for on-surface only (decision 0043). Accent or error colored text is not, so a text button
-     or error item on a glass panel mixes its color toward on-surface until it clears 4.5:1 against the worst backdrop
-     (found by the dial presets pass with a seeded accent, round 0056). Colored FABs are the recorded exception (0028, 0032). */
+  /* Text on glass is proven for on-surface only (0043): accent or error text is not, so it reads on-surface here. */
   :where(.s4-menu, .s4-dialog, .s4-bottom-sheet, .s4-side-sheet, .s4-rich-tooltip, .s4-toolbar, .s4-snackbar, .s4-selection-bar, .s4-jump-pill, .s4-media-chip, .s4-media-bar, .s4-index-bubble, .s4-chart-tip, .s4-glass:not([data-glass-scope="self"]))
   :is(.s4-menu-item[data-color="error"], .s4-button[data-variant="text"][data-color="error"]):not([data-glass="off"]) {
     --_fg: color-mix(in srgb, var(--md-sys-color-error) 35%, var(--md-sys-color-on-surface));
@@ -13532,13 +13531,7 @@
     :where(.s4-glass, .s4-top-app-bar[data-scrolled], .s4-site-header[data-scrolled], .s4-site-panel[data-open], .s4-nav-bar, .s4-nav-rail:is([data-modal], [data-overlay]), .s4-toolbar, .s4-menu, .s4-dialog, .s4-bottom-sheet, .s4-side-sheet, .s4-rich-tooltip, .s4-tooltip, .s4-snackbar, .s4-selection-bar, .s4-jump-pill, .s4-media-chip, .s4-media-bar, .s4-index-bubble, .s4-chart-tip) { box-shadow: revert-layer; }
   }
 
-  /* ITEMS ON GLASS (decision 0015). The app's own UI stays the main thing on the depth the glass gives:
-     - buttons, chips and text fields draw their own color at --s4-glass-item-fill (1 = fully; lower lets the blurred backdrop tint them);
-     - no outlines at rest: text fields and the switch lose theirs (focus, error and disabled keep theirs, they carry meaning; hover adds none);
-     - nothing is outlined (decision 0023); should an unselected chip or the old data-variant="outlined" still draw an --_outline
-       (older markup), it is the frost line, never a dark line on glass.
-     Skipped wherever the glass is solid: high contrast and data-glass="off" are excluded in the selector, the two blocks after it
-     hand everything back to the components for reduced transparency and for browsers without backdrop-filter. */
+  /* ITEMS ON GLASS (0015): the app's own UI stays the main thing on the depth the glass gives. */
   :where(:root:not([data-contrast="high"])) :where(.s4-glass:not([data-glass-scope="self"]), .s4-top-app-bar[data-scrolled], .s4-site-header[data-scrolled], .s4-site-panel[data-open], .s4-nav-bar, .s4-nav-rail:is([data-modal], [data-overlay]), .s4-toolbar, .s4-menu, .s4-dialog, .s4-bottom-sheet, .s4-side-sheet, .s4-rich-tooltip, .s4-tooltip, .s4-snackbar, .s4-selection-bar, .s4-jump-pill, .s4-media-chip, .s4-media-bar, .s4-index-bubble, .s4-chart-tip):not([data-glass="off"]) :where(.s4-chip, .s4-button:not([data-variant="text"])) { background: color-mix(in srgb, var(--_bg) calc(var(--s4-glass-item-fill) * 100%), transparent); }
   :where(:root:not([data-contrast="high"])) :where(.s4-glass:not([data-glass-scope="self"]), .s4-top-app-bar[data-scrolled], .s4-site-header[data-scrolled], .s4-site-panel[data-open], .s4-nav-bar, .s4-nav-rail:is([data-modal], [data-overlay]), .s4-toolbar, .s4-menu, .s4-dialog, .s4-bottom-sheet, .s4-side-sheet, .s4-rich-tooltip, .s4-tooltip, .s4-snackbar, .s4-selection-bar, .s4-jump-pill, .s4-media-chip, .s4-media-bar, .s4-index-bubble, .s4-chart-tip):not([data-glass="off"]) :where(.s4-text-field)::before { background: color-mix(in srgb, var(--_bg) calc(var(--s4-glass-item-fill) * 100%), transparent); }
   :where(:root:not([data-contrast="high"])) :where(.s4-glass:not([data-glass-scope="self"]), .s4-top-app-bar[data-scrolled], .s4-site-header[data-scrolled], .s4-site-panel[data-open], .s4-nav-bar, .s4-nav-rail:is([data-modal], [data-overlay]), .s4-toolbar, .s4-menu, .s4-dialog, .s4-bottom-sheet, .s4-side-sheet, .s4-rich-tooltip, .s4-tooltip, .s4-snackbar, .s4-selection-bar, .s4-jump-pill, .s4-media-chip, .s4-media-bar, .s4-index-bubble, .s4-chart-tip):not([data-glass="off"]) :where(.s4-text-field:not(:focus-within, [data-error], :has([aria-invalid="true"]), :has(> :is(input, select, textarea):disabled))) { --_outline: transparent; }

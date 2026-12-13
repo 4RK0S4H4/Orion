@@ -22,7 +22,7 @@
     /* the app's stamp (decision 0075): <meta name="orion" content="1.2.0"> says which Orion the markup was written for;
        loading another version's files is a half-done upgrade, so say so (the page checker fails S4: warnings) */
     var stamp = document.querySelector('meta[name="orion"]'), said = stamp && (stamp.getAttribute('content') || '').trim();
-    if (said && said !== S4.version) console.warn('S4: this page is stamped Orion ' + said + ' (meta name="orion") but loads Orion ' + S4.version + '; finish the upgrade (node <skill>/scripts/upgrade.mjs <app-dir> --write) or load the ' + said + ' files.');
+    if (said && said !== S4.version) console.warn('S4: this page is stamped Orion ' + said + ' (meta name="orion") but loads Orion ' + S4.version + '; run <skill>/scripts/upgrade.mjs or load ' + said);
     new MutationObserver(function (list) {
       list.forEach(function (m) { m.addedNodes.forEach(function (n) { if (n.nodeType === 1 && !n.closest('[data-s4-skip]')) S4.init(n); }); });
     }).observe(document.body, { childList: true, subtree: true });
@@ -180,7 +180,7 @@
       var r = window.S4_ICONS; if (r && pack && r !== pack) for (var k in pack.icons) if (!(k in r.icons)) r.icons[k] = pack.icons[k];
       drawIcons(document);
     };
-    fullIcons.onerror = function () { console.warn('S4: could not load the full icon set from ' + url); };
+    fullIcons.onerror = function () { console.warn('S4: no full icon set at ' + url); };
     document.head.appendChild(fullIcons);
   }
   function drawIcons(scope) {
@@ -239,7 +239,7 @@
     colorWaiting = [cb];
     var s = document.createElement('script'); s.src = m3src;
     s.onload = function () { var w = colorWaiting; colorWaiting = null; w.forEach(function (f) { f(); }); };
-    s.onerror = function () { colorWaiting = null; console.error('S4: could not load ' + m3src + ' (set data-m3color on the orion.js script tag)'); };
+    s.onerror = function () { colorWaiting = null; console.error('S4: could not load ' + m3src + ' (see data-m3color)'); };
     document.head.appendChild(s);
   }
   /* the pure part of the color engine (colorKit) ships inside m3color.js, which loads only when a seed is set: its source
@@ -553,10 +553,8 @@
   if (window.matchMedia) matchMedia('(prefers-color-scheme: dark)').addEventListener('change', metaThemeColor);
   /* 0097: data-s4-moving keeps a switch knob glass until its travel ends */
   document.addEventListener('change', function (e) {
-    var l = e.target.matches('.s4-switch > input') && e.target.parentNode, h = l && l.querySelector('.s4-switch-handle'), d = function () { l.removeAttribute('data-s4-moving'); };
-    if (!h) return;
-    l.setAttribute('data-s4-moving', '');
-    requestAnimationFrame(function () { requestAnimationFrame(function () { Promise.all(h.getAnimations().map(function (a) { return a.finished; })).then(d, d); }); });
+    var l = e.target.closest('.s4-switch');
+    if (l) { l.dataset.s4Moving = ''; Promise.allSettled(l.getAnimations({ subtree: true }).map(function (a) { return a.finished; })).then(function () { delete l.dataset.s4Moving; }); }
   });
   /* declarative scoped accents: data-accent on any element added to the page, and (decision 0060) a data-accent,
      data-accent-variant or data-surfaces changed later with setAttribute, so a region's color follows its markup */

@@ -27,7 +27,8 @@ a chart readout, map overlays, and the rule). Drafts only: no component or token
 
 The owner answered the Touch Glass lab ([`explore/review-touch-glass.html`](../explore/review-touch-glass.html)):
 decision [0095](decisions/0095-touch-glass-scaled-back.md). The slider is the round 0071 slider again (solid thumb, held or not);
-only its value chip is glass (close above the thumb, kept inside the slider's row at both ends, the row's own value hides
+Round 0082 (branch `round82/slider-fixes`, decision 0096 and 0095 amended, issues 213 and 214): the slider's value chip is centred over the thumb again (held back only by the screen's edge), and a slider with stops follows a fast drag (`--s4-motion-ink-follow`); both proven in `skill/orion/scripts/slider.mjs`.
+only its value chip is glass (close above the thumb, centred over it, held back only by the screen's edge, the row's own value hides
 while it shows, no roll while held, the calmer roll elsewhere). No component gets touch glass: the switch, nav tabs, button
 groups, range thumbs and reorder rows are as they were. The token `--s4-glass-held-line-opacity` and the glass thumb's proof
 are gone. **Next:** where glass goes next is for a later lab; cut 1.3.0 when the owner says (date the CHANGELOG, `node

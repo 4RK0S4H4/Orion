@@ -25,7 +25,7 @@
     /* the app's stamp (decision 0075): <meta name="orion" content="1.2.0"> says which Orion the markup was written for;
        loading another version's files is a half-done upgrade, so say so (the page checker fails S4: warnings) */
     var stamp = document.querySelector('meta[name="orion"]'), said = stamp && (stamp.getAttribute('content') || '').trim();
-    if (said && said !== S4.version) console.warn('S4: this page is stamped Orion ' + said + ' (meta name="orion") but loads Orion ' + S4.version + '; finish the upgrade (node <skill>/scripts/upgrade.mjs <app-dir> --write) or load the ' + said + ' files.');
+    if (said && said !== S4.version) console.warn('S4: this page is stamped Orion ' + said + ' (meta name="orion") but loads Orion ' + S4.version + '; run <skill>/scripts/upgrade.mjs or load ' + said);
     new MutationObserver(function (list) {
       list.forEach(function (m) { m.addedNodes.forEach(function (n) { if (n.nodeType === 1 && !n.closest('[data-s4-skip]')) S4.init(n); }); });
     }).observe(document.body, { childList: true, subtree: true });
@@ -183,7 +183,7 @@
       var r = window.S4_ICONS; if (r && pack && r !== pack) for (var k in pack.icons) if (!(k in r.icons)) r.icons[k] = pack.icons[k];
       drawIcons(document);
     };
-    fullIcons.onerror = function () { console.warn('S4: could not load the full icon set from ' + url); };
+    fullIcons.onerror = function () { console.warn('S4: no full icon set at ' + url); };
     document.head.appendChild(fullIcons);
   }
   function drawIcons(scope) {
@@ -242,7 +242,7 @@
     colorWaiting = [cb];
     var s = document.createElement('script'); s.src = m3src;
     s.onload = function () { var w = colorWaiting; colorWaiting = null; w.forEach(function (f) { f(); }); };
-    s.onerror = function () { colorWaiting = null; console.error('S4: could not load ' + m3src + ' (set data-m3color on the orion.js script tag)'); };
+    s.onerror = function () { colorWaiting = null; console.error('S4: could not load ' + m3src + ' (see data-m3color)'); };
     document.head.appendChild(s);
   }
   /* the pure part of the color engine (colorKit) ships inside m3color.js, which loads only when a seed is set: its source
@@ -556,10 +556,8 @@
   if (window.matchMedia) matchMedia('(prefers-color-scheme: dark)').addEventListener('change', metaThemeColor);
   /* 0097: data-s4-moving keeps a switch knob glass until its travel ends */
   document.addEventListener('change', function (e) {
-    var l = e.target.matches('.s4-switch > input') && e.target.parentNode, h = l && l.querySelector('.s4-switch-handle'), d = function () { l.removeAttribute('data-s4-moving'); };
-    if (!h) return;
-    l.setAttribute('data-s4-moving', '');
-    requestAnimationFrame(function () { requestAnimationFrame(function () { Promise.all(h.getAnimations().map(function (a) { return a.finished; })).then(d, d); }); });
+    var l = e.target.closest('.s4-switch');
+    if (l) { l.dataset.s4Moving = ''; Promise.allSettled(l.getAnimations({ subtree: true }).map(function (a) { return a.finished; })).then(function () { delete l.dataset.s4Moving; }); }
   });
   /* declarative scoped accents: data-accent on any element added to the page, and (decision 0060) a data-accent,
      data-accent-variant or data-surfaces changed later with setAttribute, so a region's color follows its markup */
@@ -726,7 +724,7 @@
 /* ---- motion/motion.js ---- */
 /* Orion motion patterns in script (decision 0046, one motion philosophy; 0091, one liquid material for glass and ink).
    Components never call element.animate or pick a spring themselves: they name a pattern here (npm run check:motion).
-     Reveal   S4.transition.reveal(el, { open })               content opens in place and pushes what is below; what is inside follows
+   Reveal   S4.transition.reveal(el, { open })               content opens in place and pushes what is below; what is inside follows
      Emerge   S4.transition.emerge(el, { open, from })         glass comes out of its cause: menus, pickers, tooltips, snackbars,
                                                                questions, panels. from: the element that caused it, or the edge
                                                                it lives at ('bottom', 'top', 'start', 'end')
@@ -1074,8 +1072,20 @@
   /* how long a named spring runs, for things that are timed but are not a transition (a number counting up) */
   function duration(name) { return M.spring(name || 'reveal').duration; }
 
+  /* Ink that follows a finger (0096): chase({ from, write, rest }).to(n) runs a frame loop on the follow spring (critically damped, keeps its speed on retarget, ends on n). WebKit never moves a transition changed every frame. */
+  function chase(o) {
+    var x = o.from, v = 0, t = x, raf = 0, last = 0;
+    function land() { raf = 0; v = 0; o.write(x = t); o.rest(); }
+    function frame(now) {
+      var dt = Math.min((now - last) / 1000, 0.05), w = 5.5e3 / duration('follow'), h = .004;
+      for (last = now; dt > 0; dt -= h) { v += (w * w * (t - x) - 2 * w * v) * h; x += v * h; }
+      Math.abs(t - x) < 5e-4 && Math.abs(v) < 0.05 ? land() : (o.write(x), raf = requestAnimationFrame(frame));
+    }
+    return { to: function (n) { t = n; if (!duration('follow')) return land(); raf || (last = performance.now(), raf = requestAnimationFrame(frame)); } };
+  }
+
   S4.transition = {
-    duration: duration, shift: shift, energy: energy, swap: swap, roll: roll,
+    chase: chase, duration: duration, shift: shift, energy: energy, swap: swap, roll: roll,
     reveal: reveal, emerge: emerge, scrim: scrim, sharedAxis: sharedAxis, enter: enter, move: move, fade: fade, restore: restore,
     /* old names for Emerge (decision 0091; migrations/1.3.0.json): the same arguments as before */
     follow: alias(function (o) { return o.from === 'bottom' ? 'bottom' : 'top'; }),
@@ -8992,10 +9002,8 @@ S4.register('chip', function (scope) {
 });
 
 /* ---- slider/slider.js ---- */
-/* Slider behaviour: draws the track, handle, value label and stops for .s4-slider > input[type=range], keeps --_value (0..1)
-   and --_steps in sync, and fires s4-change { value } on the slider for every change (the native input and change
-   events still fire as usual). data-prefix / data-suffix format the value label and aria-valuetext.
-   data-value="heading": the label and the value (or a paired number field) on one row above the track. */
+/* Slider: draws track, handle, label and stops for .s4-slider > input[type=range], keeps --_value and --_steps, fires
+   s4-change { value }. data-prefix / data-suffix format the label and aria-valuetext; data-value="heading": label and value above. */
 S4.register('slider', function (scope) {
   S4.util.all(scope, '.s4-slider').forEach(function (s) {
     if (!S4.util.once(s, 'slider')) return;
@@ -9004,7 +9012,7 @@ S4.register('slider', function (scope) {
     var mk = function (cls, parent) { var e = document.createElement('span'); e.className = cls; e.setAttribute('aria-hidden', 'true'); (parent || s).appendChild(e); return e; };
     var track = mk('s4-slider-track'), stops = mk('s4-slider-stops'), thumb = mk('s4-slider-thumb');
     var handle = mk('s4-slider-handle', thumb);
-    var label = mk('s4-slider-value', mk('s4-slider-label', handle)), bubble = label.parentNode;
+    var label = mk('s4-slider-value', mk('s4-slider-label', handle));
     [track, stops, thumb].forEach(function (e) { s.insertBefore(e, input); });   /* the input stays last, on top */
     /* data-value="heading" (0063): label and value on one row above the track, and an optional paired number field */
     var out = null, exact = null;
@@ -9032,32 +9040,49 @@ S4.register('slider', function (scope) {
         });
       }
     }
+    var css = function (k, v) { s.style.setProperty(k, v); };
     var fmt = function (v) {
       var n = Number(v), dec = (String(input.step).split('.')[1] || '').length;
       var txt = n.toLocaleString(undefined, { minimumFractionDigits: dec, maximumFractionDigits: dec });
       return (s.dataset.prefix || '') + txt + (s.dataset.suffix || '');
     };
-    var sync = function () {
+    /* the bubble stays on screen: measured on hold and layout changes (--_sh) */
+    var fit = function () {
+      if (!('label' in s.dataset)) return;
+      var r = s.getBoundingClientRect(), vv = window.visualViewport, l = vv ? vv.offsetLeft : 0;
+      css('--_vl', r.left - l + 'px'); css('--_vw', (vv ? vv.width : innerWidth) + 'px');
+      css('--_sw', r.width + 'px');
+      var k = label.textContent;
+      label.textContent = fmt(input.max || 100);
+      css('--_vh', label.parentNode.offsetWidth / 2 + 'px'); label.textContent = k;
+    };
+    var fv = 0, sync = function () {
       var min = parseFloat(input.min || 0), max = parseFloat(input.max || 100), step = parseFloat(input.step) || 1;
       var v = parseFloat(input.value);
-      s.style.setProperty('--_value', max > min ? (v - min) / (max - min) : 0);
-      s.style.setProperty('--_steps', Math.max(1, Math.round((max - min) / step)));
+      css('--_value', fv = max > min ? (v - min) / (max - min) : 0);
+      css('--_steps', Math.max(1, Math.round((max - min) / step)));
       /* the number follows a held thumb; it rolls (0093, calm) only for keys and the exact field; the first drawing is plain */
       var held = s.hasAttribute('data-dragging');
       [label, out].forEach(function (e) { if (!e) return; if (S4.transition && e._s4to != null && !held) S4.transition.roll(e, fmt(v)); else { e.removeAttribute('data-s4-rolling'); e.textContent = e._s4to = fmt(v); } });
-      /* --_cs: how far (px, inline) the bubble slides in to stay inside the row at the ends */
-      if ('label' in s.dataset) { var w = s.clientWidth, x = 1 + (max > min ? (v - min) / (max - min) : 0) * (w - 2), h = bubble.offsetWidth / 2; s.style.setProperty('--_cs', Math.max(0, h - x) - Math.max(0, x + h - w) + 'px'); }
       if (exact && document.activeElement !== exact) exact.value = exact.type === 'number' ? input.value : Number(input.value).toLocaleString();
       if (s.dataset.prefix || s.dataset.suffix) input.setAttribute('aria-valuetext', fmt(v));
     };
-    input.addEventListener('input', function () { sync(); S4.util.emit(s, 's4-change', { value: input.valueAsNumber }); });
+    input.addEventListener('input', function () { sync(); if (chase) chase.to(fv); S4.util.emit(s, 's4-change', { value: input.valueAsNumber }); });
     /* label up during a touch drag (no :active on some touch browsers); the row's own value hides while it shows (0095) */
     var rows = function (v) { if (!('label' in s.dataset)) return; [out].concat([].slice.call(input.id ? document.querySelectorAll('output[for~="' + input.id + '"]') : [])).forEach(function (o) { if (o) o.setAttribute('data-s4-slider-for', v); }); };
     rows('');
-    input.addEventListener('pointerdown', function () { s.setAttribute('data-dragging', ''); rows('held'); sync(); });
-    input.addEventListener('focus', function () { if (input.matches(':focus-visible')) { rows('held'); sync(); } });
-    ['pointerup', 'pointercancel', 'blur'].forEach(function (t) { input.addEventListener(t, function () { s.removeAttribute('data-dragging'); rows(''); }); });
-    sync();
+    input.addEventListener('pointerdown', function () { s.setAttribute('data-dragging', ''); rows('held'); fit(); sync(); });
+    /* a moving finger: chase the thumb each frame (0096); a tap and keys glide */
+    var chase = null;
+    var endFollow = function () { if (s.hasAttribute('data-dragging')) return; s.removeAttribute('data-s4-following'); s.style.removeProperty('--_vis'); chase = null; };
+    input.addEventListener('pointermove', function () {
+      if (!('stops' in s.dataset) || !s.hasAttribute('data-dragging') || chase || !S4.transition) return;
+      s.setAttribute('data-s4-following', ''); css('--_vis', fv);
+      chase = S4.transition.chase({ from: fv, write: function (x) { css('--_vis', x); }, rest: endFollow });
+    });
+    input.addEventListener('focus', function () { if (input.matches(':focus-visible')) { rows('held'); fit(); sync(); } });
+    ['pointerup', 'pointercancel', 'blur'].forEach(function (t) { input.addEventListener(t, function () { s.removeAttribute('data-dragging'); if (chase) chase.to(fv); rows(''); }); });
+    fit(); sync(); S4.util.onLayoutChange(fit);
   });
 });
 
