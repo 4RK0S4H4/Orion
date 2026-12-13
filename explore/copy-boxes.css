@@ -1,0 +1,134 @@
+/* Copy Boxes lab drafts (explore/review-copy-boxes.html). Not part of Orion: nothing in components/ reads this.
+   Tokens only, logical properties, in Orion's components layer (this file loads after orion.css, so a draft wins inside
+   a Preview). Every copy box is solid content (never glass); only the snackbar in question 2 is glass, and that is
+   Orion's own. Nothing has a fixed height: rows grow with their text. */
+@layer s4.components {
+  /* ---------- the frames: a 390 phone and a desktop window ---------- */
+  .cb-pv { display: flex; flex-direction: column; gap: var(--s4-space-3); padding: var(--s4-space-3); min-inline-size: 0; }
+  .cb-frames { display: flex; flex-wrap: wrap; gap: var(--s4-space-4); align-items: flex-start; }
+  .cb-cap { font-size: var(--md-sys-typescale-label-medium-size); line-height: var(--md-sys-typescale-label-medium-line-height); font-weight: var(--md-sys-typescale-label-medium-weight); color: var(--md-sys-color-on-surface-variant); }
+  .cb-side { display: flex; flex-direction: column; gap: var(--s4-space-1); inline-size: 100%; max-inline-size: 390px; min-inline-size: 0; }
+  .cb-side[data-desk] { max-inline-size: none; flex: 1 1 100%; }
+  .cb-phone, .cb-desk {
+    display: flex; flex-direction: column; overflow: hidden; isolation: isolate;
+    background: var(--md-sys-color-surface); color: var(--md-sys-color-on-surface);
+  }
+  /* the device: a filled bezel round the screen, corners concentric (never an outline) */
+  .cb-device { padding: var(--s4-space-1); border-radius: calc(var(--s4-shape-screen, 40px) + var(--s4-space-1)); background: var(--md-sys-color-surface-container-highest); }
+  .cb-phone { border-radius: var(--s4-shape-screen, 40px); }
+  .cb-device.cb-scrollx { border-radius: calc(var(--md-sys-shape-corner-large) + var(--s4-space-1)); overflow-x: auto; overscroll-behavior-inline: contain; }
+  .cb-desk { border-radius: var(--md-sys-shape-corner-large); min-inline-size: 880px; }
+  .cb-tbl th, .cb-tbl td { white-space: nowrap; }
+  .cb-desk:focus { outline: none; }
+  .cb-phone > .s4-top-app-bar, .cb-desk > .s4-top-app-bar { flex: none; }
+  .cb-body { display: flex; flex-direction: column; gap: var(--s4-space-4); padding: var(--s4-space-2) var(--s4-space-4) var(--s4-space-6); }
+  .cb-desk .cb-body { padding: var(--s4-space-4) var(--s4-space-6) var(--s4-space-6); }
+  .cb-text { margin: 0; font-size: var(--md-sys-typescale-body-large-size); line-height: var(--md-sys-typescale-body-large-line-height); }
+  .cb-hint { margin: 0; font-size: var(--md-sys-typescale-body-small-size); line-height: var(--md-sys-typescale-body-small-line-height); color: var(--md-sys-color-on-surface-variant); }
+  .cb-h { margin: 0; font-size: var(--md-sys-typescale-title-small-size); line-height: var(--md-sys-typescale-title-small-line-height); font-weight: var(--md-sys-typescale-title-small-weight); color: var(--md-sys-color-on-surface-variant); }
+  .cb-grow { flex: 1; }
+  .cb-acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s4-space-2); }
+
+  /* the lab's readout of what went to the clipboard: not a draft, just proof */
+  .cb-said { display: flex; flex-direction: column; gap: var(--s4-space-1); padding: var(--s4-space-2) var(--s4-space-3); border-radius: var(--md-sys-shape-corner-medium); background: var(--md-sys-color-surface-container); }
+  .cb-said pre { margin: 0; font-family: var(--md-ref-typeface-mono); font-size: var(--md-sys-typescale-body-small-size); line-height: var(--md-sys-typescale-body-small-line-height); white-space: pre-wrap; overflow-wrap: anywhere; tab-size: 4; min-block-size: var(--md-sys-typescale-body-small-line-height); }
+
+  /* ---------- the value ---------- */
+  .cb-value { min-inline-size: 0; overflow-wrap: anywhere; font-size: var(--md-sys-typescale-body-large-size); line-height: var(--md-sys-typescale-body-large-line-height); font-variant-numeric: tabular-nums; }
+  .cb-value[data-mono] { font-family: var(--md-ref-typeface-mono); font-size: var(--md-sys-typescale-body-medium-size); }
+  .cb-label { font-size: var(--md-sys-typescale-label-medium-size); line-height: var(--md-sys-typescale-label-medium-line-height); font-weight: var(--md-sys-typescale-label-medium-weight); color: var(--md-sys-color-on-surface-variant); }
+
+  /* A. a row in a card: the label, the value, a copy button at the end */
+  .cb-card { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; border-radius: var(--md-sys-shape-corner-extra-large); background: var(--md-sys-color-surface-container); overflow: clip; }
+  .cb-row { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--s4-space-1) var(--s4-space-2); min-block-size: 56px; padding: var(--s4-space-2) var(--s4-space-2) var(--s4-space-2) var(--s4-space-4); }
+  .cb-row + .cb-row { border-block-start: var(--s4-space-hairline) solid var(--md-sys-color-surface-container-highest); }
+  .cb-row-text { display: flex; flex-direction: column; min-inline-size: 0; }
+
+  /* B. the whole box is the button */
+  .cb-tap {
+    position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--s4-space-1) var(--s4-space-3);
+    inline-size: 100%; min-block-size: 56px; margin: 0; padding: var(--s4-space-3) var(--s4-space-4); border: 0;
+    border-radius: var(--md-sys-shape-corner-large); background: var(--md-sys-color-surface-container-high); color: var(--md-sys-color-on-surface);
+    font: inherit; text-align: start; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  }
+  .cb-tap::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--md-sys-color-on-surface); opacity: 0; transition: opacity var(--s4-motion-state); pointer-events: none; }
+  @media (hover: hover) { .cb-tap:hover::after { opacity: var(--md-sys-state-hover-state-layer-opacity); } }
+  .cb-tap:active::after { opacity: var(--md-sys-state-pressed-state-layer-opacity); }
+  .cb-tap:focus-visible { outline: var(--s4-focus-ring-width, 3px) solid var(--md-sys-color-primary); outline-offset: 2px; }
+  .cb-tap > .s4-icon { color: var(--md-sys-color-on-surface-variant); }
+
+  /* C. a chip inside running text */
+  .cb-chip {
+    display: inline-flex; align-items: center; gap: var(--s4-space-1); vertical-align: baseline; max-inline-size: 100%;
+    margin: 0; padding: 0 var(--s4-space-2); border: 0; border-radius: var(--md-sys-shape-corner-small);
+    background: var(--md-sys-color-surface-container-highest); color: var(--md-sys-color-on-surface);
+    font: inherit; font-variant-numeric: tabular-nums; text-align: start; overflow-wrap: anywhere; cursor: pointer; position: relative; -webkit-tap-highlight-color: transparent;
+  }
+  .cb-chip::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--md-sys-color-on-surface); opacity: 0; transition: opacity var(--s4-motion-state); pointer-events: none; }
+  @media (hover: hover) { .cb-chip:hover::after { opacity: var(--md-sys-state-hover-state-layer-opacity); } }
+  .cb-chip:active::after { opacity: var(--md-sys-state-pressed-state-layer-opacity); }
+  .cb-chip:focus-visible { outline: var(--s4-focus-ring-width, 3px) solid var(--md-sys-color-primary); outline-offset: 2px; }
+  .cb-chip > .s4-icon { --s4-icon-size: 16px; inline-size: 16px; block-size: 16px; flex: none; color: var(--md-sys-color-on-surface-variant); }
+  .cb-chip-text { min-inline-size: 0; }
+
+  /* D. a labelled box: label above the value, copy at the end, the fill of a field */
+  .cb-lbox { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--s4-space-1) var(--s4-space-2); min-block-size: 56px; padding: var(--s4-space-2) var(--s4-space-1) var(--s4-space-2) var(--s4-space-4); border-radius: var(--md-sys-shape-corner-medium); background: var(--md-sys-color-surface-container-highest); }
+  .cb-lwrap { display: flex; flex-direction: column; gap: var(--s4-space-1); }
+
+  /* ---------- feedback ---------- */
+  /* B. a flash: a state layer on the box, in and out on State */
+  .cb-flashable { position: relative; }
+  .cb-flashable::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--md-sys-color-on-surface); opacity: 0; transition: opacity var(--s4-motion-state); pointer-events: none; }
+  .cb-flashable[data-flash]::before { opacity: var(--md-sys-state-dragged-state-layer-opacity); }
+  /* D. stays marked: a quiet check and the word, until the value changes */
+  .cb-mark { display: inline-flex; align-items: center; gap: var(--s4-space-1); font-size: var(--md-sys-typescale-label-medium-size); line-height: var(--md-sys-typescale-label-medium-line-height); color: var(--md-sys-color-on-surface-variant); }
+  .cb-mark:empty { display: none; }
+  .cb-row[data-copied] .cb-value { color: var(--md-sys-color-on-surface-variant); }
+
+  /* ---------- fields ---------- */
+  .cb-form { display: flex; flex-direction: column; gap: var(--s4-space-4); }
+  .cb-form .s4-text-field { inline-size: 100%; }
+  .cb-under { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s4-space-2); margin-block-start: calc(-1 * var(--s4-space-2)); }
+
+  /* ---------- tables ---------- */
+  .cb-table-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s4-space-2); min-block-size: 48px; }
+  .cb-th { display: inline-flex; align-items: center; gap: var(--s4-space-1); }
+  .cb-th .s4-icon-button { margin-block: calc(-1 * var(--s4-space-2)); }
+  .cb-cell {
+    position: relative; display: block; inline-size: 100%; margin: 0; padding: var(--s4-space-1) var(--s4-space-2); border: 0; border-radius: var(--md-sys-shape-corner-small);
+    background: transparent; color: inherit; font: inherit; text-align: inherit; font-variant-numeric: tabular-nums; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  }
+  .cb-cell::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--md-sys-color-on-surface); opacity: 0; transition: opacity var(--s4-motion-state); pointer-events: none; }
+  @media (hover: hover) { .cb-cell:hover::after { opacity: var(--md-sys-state-hover-state-layer-opacity); } }
+  .cb-cell:focus-visible { outline: var(--s4-focus-ring-width, 3px) solid var(--md-sys-color-primary); outline-offset: 0; }
+  .cb-cell[data-flash]::after { opacity: var(--md-sys-state-dragged-state-layer-opacity); }
+  .cb-tbl td.cb-has-cell { padding-block: var(--s4-space-1); padding-inline: var(--s4-space-2); }
+  .cb-selbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s4-space-2); min-block-size: 48px; padding: var(--s4-space-1) var(--s4-space-2) var(--s4-space-1) var(--s4-space-4); border-radius: var(--md-sys-shape-corner-large); background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }
+  .cb-selbar[hidden] { display: none; }
+  .cb-selbar-count { flex: 1; font-weight: var(--md-sys-typescale-label-large-weight); font-variant-numeric: tabular-nums; }
+
+  /* ---------- batch ---------- */
+  .cb-next { display: flex; flex-direction: column; gap: var(--s4-space-3); padding: var(--s4-space-4); border-radius: var(--md-sys-shape-corner-extra-large); background: var(--md-sys-color-surface-container); }
+  .cb-next-value { margin: 0; font-variant-numeric: tabular-nums; font-size: var(--md-sys-typescale-title-medium-size); line-height: var(--md-sys-typescale-title-medium-line-height); overflow-wrap: anywhere; }
+  .cb-next .s4-button[data-size="l"] { inline-size: 100%; }
+  .cb-progress { font-variant-numeric: tabular-nums; }
+  .cb-row[data-done] .cb-value { color: var(--md-sys-color-on-surface-variant); }
+  .cb-row[data-now] { background: var(--md-sys-color-surface-container-highest); }
+  .cb-row-lead { display: grid; place-items: center; inline-size: 24px; color: var(--md-sys-color-on-surface-variant); font-variant-numeric: tabular-nums; font-size: var(--md-sys-typescale-label-medium-size); }
+  .cb-row[data-lead] { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .cb-grid { display: grid; grid-template-columns: repeat(var(--cb-cols, 3), minmax(0, 1fr)); gap: var(--s4-space-1); }
+  .cb-grid-head { padding: var(--s4-space-1) var(--s4-space-2); font-size: var(--md-sys-typescale-label-medium-size); color: var(--md-sys-color-on-surface-variant); font-weight: var(--md-sys-typescale-label-medium-weight); display: flex; align-items: center; justify-content: space-between; gap: var(--s4-space-1); }
+  .cb-grid .cb-cell { background: var(--md-sys-color-surface-container-high); overflow-wrap: anywhere; font-size: var(--md-sys-typescale-body-medium-size); padding: var(--s4-space-2); }
+  .cb-grid .cb-cell[data-done] { color: var(--md-sys-color-on-surface-variant); background: var(--md-sys-color-surface-container); }
+
+  /* ---------- keyboard hints: desktop only ---------- */
+  .cb-keys { display: none; }
+  .cb-desk .cb-keys { display: inline-flex; }
+  .cb-desk[data-focus-hint] .cb-keys[data-on-focus] { display: none; }
+  .cb-desk[data-focus-hint] :focus-visible .cb-keys[data-on-focus], .cb-desk[data-focus-hint] :focus-visible > .cb-keys[data-on-focus] { display: inline-flex; }
+  .cb-kgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: var(--s4-space-2); }
+  .cb-kgrid .cb-tap { background: var(--md-sys-color-surface-container); }
+
+  /* ---------- the notes field at the end ---------- */
+  .cb-more { max-inline-size: 72ch; margin-block-start: var(--s4-space-3); }
+}

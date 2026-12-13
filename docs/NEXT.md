@@ -5,7 +5,21 @@
 Read [`spec.md`](spec.md) for every rule that holds today, by topic (round 0074), [`framework.md`](framework.md) for how the
 system fits together and [`decisions/README.md`](decisions/README.md) for where each rule came from. The full log up to 2026-11-13 is in [`history/NEXT-2026-10-to-11-13.md`](history/NEXT-2026-10-to-11-13.md).
 
-## Now (2026-12-12, round 0081, branch `round81/glass-places`): the Glass Places lab, waiting for the owner
+## Now (2026-12-13, round 0087, branch `round87/copy-boxes`): the Copy Boxes lab, waiting for the owner
+
+The owner asked for copy boxes: values that are very easy to copy, of several kinds (a value, what you typed in a field,
+table columns, generated text), for helper apps where batches of data go from one app into another.
+[`explore/review-copy-boxes.html`](../explore/review-copy-boxes.html) asks eight direction questions, each option a working
+demo (real copying through `S4.util.copy`, a live-region "Copied", a lab-only "On the Clipboard" line showing what went):
+the plain copy box (value row, whole box, chip in text, labelled box), what you see after copying (today's check, a flash,
+a snackbar, stays marked until it changes), fields you type in, Copy All Fields (lines, label: value, one spreadsheet row,
+a menu), a table (column menu, header icon, select then copy, tap any cell; rows always tab-separated), the batch helper
+(list with Copy All, a Copy Next queue, paste in and copy out; phone and desktop), keyboard on desktop (focus and Ctrl or
+Cmd C, number keys, N for next) and generated text (new beside copy, in a menu, a new one after each copy). Drafts only
+(`explore/copy-boxes.css`, `explore/lib/copy-boxes.js`): no component or token changed.
+**Next:** the owner's answers, then a decision record, then a copy component (and the table, field and batch parts it picks).
+
+## Before (2026-12-12, round 0081, branch `round81/glass-places`): the Glass Places lab, waiting for the owner
 
 [`explore/review-glass-places.html`](../explore/review-glass-places.html) asks where glass should go, one place per question
 (the held switch knob, a New Items pill, labels and controls over pictures, the selection bar, the fast-scroll index letter,
