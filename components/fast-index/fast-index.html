@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fast-Scroll Index · Orion</title>
+<link rel="stylesheet" href="../index.css">
+<link rel="stylesheet" href="../_example/example.css">
+<style>
+  .fi-frame { position: relative; max-inline-size: 390px; block-size: 460px; border-radius: var(--s4-shape-screen, 40px); overflow: hidden; background: var(--md-sys-color-surface); }
+  .fi-list { block-size: 100%; overflow: auto; margin: 0; padding: 0 var(--s4-space-8) 0 0; list-style: none; }
+  .fi-list h3 { position: sticky; top: 0; margin: 0; padding: var(--s4-space-1) var(--s4-space-4); background: var(--md-sys-color-surface-container-low); color: var(--md-sys-color-primary); font-size: var(--md-sys-typescale-label-large-size); }
+  .fi-list li { padding: var(--s4-space-3) var(--s4-space-4); }
+</style>
+</head>
+<body>
+<header class="ex-bar"><h1><a href="../">Components</a> / Fast-Scroll Index</h1></header>
+<main class="ex-main">
+  <p>A rail of letters at the end of a long, sorted list. Press and drag along it: the list jumps to each section, and a <b>glass bubble</b>, the shape of the slider's value chip, names the letter under your finger. Every letter is also a link, so the keyboard and a tap work.</p>
+  <section class="ex-sec"><h2>Contacts</h2>
+    <div class="fi-frame"><div class="fi-list" id="fi-list"></div><div class="s4-index" role="group" aria-label="Jump to Letter" id="fi-rail"><span class="s4-index-bubble" aria-hidden="true"></span></div></div>
+  </section>
+  <p class="ex-foot">Source: <code>components/fast-index/</code></p>
+</main>
+<script src="../assets/icons.js"></script>
+<script src="../orion.js"></script>
+<script src="../_example/example.js"></script>
+<script>
+var L = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split(''), names = ['Ada', 'Bram', 'Cleo', 'Dara', 'Eli'];
+document.getElementById('fi-list').innerHTML = L.map(function (c) { return '<h3 id="fi-' + c + '">' + c + '</h3><ul style="margin:0;padding:0;list-style:none">' + names.slice(0, 3).map(function (n, i) { return '<li>' + c + n.slice(1) + ' ' + names[(i + 2) % 5] + '</li>'; }).join('') + '</ul>'; }).join('');
+var rail = document.getElementById('fi-rail');
+rail.insertAdjacentHTML('afterbegin', L.map(function (c) { return '<a class="s4-index-letter" href="#fi-' + c + '">' + c + '</a>'; }).join(''));
+S4.init(rail);
+</script>
+</body>
+</html>

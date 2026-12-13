@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Media Overlay · Orion</title>
+<link rel="stylesheet" href="../index.css">
+<link rel="stylesheet" href="../_example/example.css">
+<style>.mo-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: var(--s4-space-4); } .mo-grid .s4-media-overlay { aspect-ratio: 16 / 10; }</style>
+</head>
+<body>
+<header class="ex-bar"><h1><a href="../">Components</a> / Media Overlay</h1></header>
+<main class="ex-main">
+  <p>A caption, an image counter and a play strip laid over a photo or video are <b>glass</b>, not dark scrims: they stay readable on any picture, the words stay on-surface, and each keeps one size.</p>
+  <section class="ex-sec"><h2>Caption and counter</h2>
+    <div class="mo-grid">
+      <figure class="s4-media-overlay" id="mo-a"><span class="s4-media-chip" data-place="top-end">2 / 8</span><figcaption class="s4-media-chip" data-place="bottom-start"><span class="s4-icon" data-icon="location"></span>Harbour at Dusk</figcaption></figure>
+      <figure class="s4-media-overlay" id="mo-b"><span class="s4-media-chip" data-place="top-start">Photo</span><span class="s4-media-chip" data-place="bottom-end">3 / 8</span></figure>
+    </div>
+  </section>
+  <section class="ex-sec"><h2>Play and scrub strip</h2>
+    <div class="mo-grid">
+      <figure class="s4-media-overlay" id="mo-c"><div class="s4-media-bar"><button class="s4-icon-button" type="button" aria-label="Play"><span class="s4-icon" data-icon="play"></span></button><div class="s4-slider"><input type="range" min="0" max="100" value="22" aria-label="Position"></div><span class="s4-media-time">0:42</span></div></figure>
+    </div>
+  </section>
+  <p class="ex-foot">Source: <code>components/media-overlay/</code> · Solar icons by 480 Design (CC BY 4.0)</p>
+</main>
+<script src="../assets/icons.js"></script>
+<script src="../orion.js"></script>
+<script src="../_example/scene.js"></script>
+<script src="../_example/example.js"></script>
+<script>['mo-a', 'mo-b', 'mo-c'].forEach(function (id, i) { document.getElementById(id).insertAdjacentHTML('afterbegin', exScene(i)); });</script>
+</body>
+</html>

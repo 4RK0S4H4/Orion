@@ -1,0 +1,26 @@
+/* Jump pill (0097): glass "New Items" / "Back to Top" pill, fixed size, Emerges. See README. */
+@layer s4.components {
+  .s4-jump-pill {
+    position: fixed;
+    inset-inline: 0;
+    margin-inline: auto;
+    inset-block-end: calc(var(--s4-app-inset-bottom, env(safe-area-inset-bottom, 0px)) + var(--s4-space-4));
+    z-index: var(--s4-z-fab);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--s4-space-2);
+    inline-size: fit-content;
+    box-sizing: border-box;
+    min-block-size: var(--s4-size-touch-target);
+    padding-inline: var(--s4-space-4);
+    border-radius: calc(var(--s4-size-touch-target) / 2);
+    background: var(--md-sys-color-surface-container);
+    color: var(--md-sys-color-on-surface);
+    font: var(--md-sys-typescale-label-large-weight) var(--md-sys-typescale-label-large-size) var(--md-sys-typescale-label-large-font);
+    white-space: nowrap;
+  }
+  .s4-jump-pill[data-place="top"] { inset-block: calc(var(--s4-size-top-app-bar, var(--s4-space-16)) + var(--s4-space-3)) auto; }
+  .s4-jump-pill[data-contained] { position: absolute; }
+  .s4-jump-pill > .s4-icon { inline-size: var(--s4-space-5); block-size: var(--s4-space-5); }
+}

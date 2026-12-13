@@ -18,7 +18,10 @@ above content. Content itself is always solid.
 4. **The contrast floor is guaranteed, don't undo it.** The 75% tint keeps text ≥ 4.5:1 over any backdrop and any seed.
    Don't lower `--s4-glass-tint-opacity-float`; `npm run check`
    fails if the guarantee breaks.
-5. **Text over photos is not glass.** A label on an image or illustration gets a scrim or a solid chip behind it.
+5. **What lies over content is floating, so it is glass (decision 0097).** A caption, counter or play strip over a photo, the
+   selection bar, a jump pill, the fast-scroll bubble, a chart readout and controls over a map are glass chips, a glass
+   strip and glass buttons at fixed sizes, never dark scrims. Glass never grows. The switch knob is glass only while it is
+   touched or travelling, tinted with its own color (tint 65%, 72% dark, blur 5), and solid at rest.
 6. **Glass is a surface, not a state.** Selected, active and filled controls on glass stay solid (the nav indicator, a filled
    button, a selected chip).
 

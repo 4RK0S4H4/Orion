@@ -191,7 +191,7 @@ stale: fix this page. Where this page and the code disagree, see [Discrepancies]
 ### Breakpoints that carry rules
 - **Under 600:** a phone. Dialogs and modal panels are the bottom card; every panel is modal; the nav bar.
 - **From 600:** a question a button asked hangs from it; tool panels are modeless (no scrim). [0054, 0090]
-- **From 840:** the selection bar spans the top app bar with words beside its icons (`.s4-button-label`). [0085]
+- **From 840:** the selection bar's actions are words beside their icons (`.s4-button-label`); under 840 the icon alone. [0085, 0097]
 - **Wide windows** get more real content, not a capped shell. [0068]
 
 ### The dials
@@ -237,13 +237,18 @@ dial value in markup (`S4.theme.audit()`). Never invent a value. [0055, 0067, 00
 ### Where
 - **Only on what floats over content**: floating chrome and overlays. Floating glass: menus (and selects' lists, the date
   picker), tooltips and rich tooltips, snackbars, FABs, floating toolbars, floating panels, dialogs, the palette, the site
-  header's phone panel, a slider's value chip, and an app's own `.s4-glass`. Docked glass: the top app bar once content scrolls under it, the
+  header's phone panel, a slider's value chip, the selection bar, a jump pill, media chips and the play strip over a picture,
+  the fast-scroll index bubble, a chart readout, controls over a map, the switch knob while it is touched or travelling,
+  and an app's own `.s4-glass`. [0097] Docked glass: the top app bar once content scrolls under it, the
   site header once scrolled, the nav bar (tab bar), a docked toolbar, a modal or overlay rail. [0004, 0043, 0064]
 - **Never** on cards, panes, lists, fields, tables, body text, or anything in the page flow; a toolbar in the page flow is
   a solid joined button group. [0004, 0052]
 - **Two layers at most**; a third nested glass surface turns solid (`--s4-glass-max-stack: 2`). [0004]
-- Text on glass is `on-surface` (glass redefines `on-surface-variant` as `on-surface`). Text over a photo is not glass:
-  it gets a scrim or a solid chip. [0004]
+- Text on glass is `on-surface` (glass redefines `on-surface-variant` as `on-surface`). Labels and controls over a picture
+  or a map are glass chips, a glass strip and glass buttons at fixed sizes, never dark scrims (§9 Feedback and overlays). [0004, 0097]
+- **Everything that lies over content counts as floating** (0097): the glass rule is "glass on what floats, plus small things
+  you hold". Glass never grows: each of these keeps one size. The only touch glass on a moving part is the switch knob (§9
+  Inputs).
 - Glass is a surface, not a state: primary actions on glass stay solid. [0004]
 
 ### The numbers
@@ -395,8 +400,8 @@ dial value in markup (`S4.theme.audit()`). Never invent a value. [0055, 0067, 00
   amending the round 0080 clamp). Only the screen's edge holds it back: if centred it would cross the visual viewport's
   edge it shifts in just enough to keep `--s4-space-2` from it (`--_sh`, from four lengths `slider.js` measures on hold and
   through `S4.util.onLayoutChange`; a slider in its gutters never shifts). While it shows (held, or keyboard focus) the row's own value (a heading's output, an `<output for>`) fades
-  and keeps its place, so the value never shows twice. Solid where glass is solid and in forced colors. No moving part
-  (thumb, switch knob, nav tab, button group, dragged row) turns to glass; where glass goes next waits for a later lab.
+  and keeps its place, so the value never shows twice. Solid where glass is solid and in forced colors. No other moving part
+  (thumb, nav tab, button group, dragged row) turns to glass; the switch knob is the one exception (0097).
   Proof: `skill/orion/scripts/slider.mjs` (page checker and suite) holds each slider, freezes press and release at
   25/50/75%, and fails a thumb that turns to glass, a chip that is not glass, wraps, is more than 1px off its thumb's centre at the start,
   middle or end (unless the screen's edge holds it in; a chip cut by the screen fails) or is see-through where glass is
@@ -501,6 +506,16 @@ Do, then offer Undo, instead of "Are you sure?".
 - **Selects open the glass menu**; the list hangs from its field's start edge, at least its width, below with the standard
   gap or above when there is no room. [0024, issue 193]
 - A chip never changes size. Small things are pills, except the checkbox (§4). [0023, 0043, 0092]
+- **The switch knob [0097]:** at rest the solid knob of 0043 (off h/2, 3h/4 with icons, on 3h/4, hover +h/16). While touched
+  (`:active`) or travelling (`data-s4-moving`, set by `core.js` from `change` until the travel's transitions end) it is clear
+  glass at the on size: off, press: it grows to the on size and turns glass, travels as glass, and turns solid when it
+  settles (release or arrival, whichever is later); on, press: it stays the on size as glass, travels to the off side, and
+  only on arrival shrinks to the off size and turns solid. One 3h/4 box scales (Morph) and travels by `translate` (Ink); the
+  glass layer fades (State). Tint 65% (dark 72%) of its own pole (`on-surface` off, `on-primary` on), blur 5, one line at
+  70% (`--s4-glass-tint-opacity-knob`, `--s4-glass-blur-knob`, `--s4-glass-knob-line`); 3:1 against the track in every
+  scheme (`check-glass`). Solid in forced colors, reduced transparency, high contrast and without `backdrop-filter`; reduced
+  motion is instant. Proof: `skill/orion/scripts/switch.mjs` (page checker and suite; `bad-switch-knob-size.html`,
+  `bad-switch-knob-solid.html`).
 - A number a person types is refused with `aria-invalid` and a message, never coerced. [0076]
 - No script ever puts the cursor in a field (§12). [0049]
 
@@ -508,6 +523,10 @@ Do, then offer Undo, instead of "Are you sure?".
 - Statuses are tints (§2). Snackbars and tooltips are glass and emerge. `S4.snackbar` gives focus back to what had it.
   [0042, 0065, 0076, 0091]
 - Small rewards. [0051]
+- **Over content [0097]:** a jump pill (`.s4-jump-pill`, `S4.jumpPill`), media chips and a play strip over a picture
+  (`.s4-media-overlay`), the fast-scroll index and its bubble (`.s4-index`), a chart readout (`.s4-chart-tip`) are glass at
+  fixed sizes. Controls over a map or canvas are glass buttons and a glass pill (pattern, `components/map-overlay/`; no map
+  component). `skill/orion/scripts/floating.mjs` fails one that is not glass.
 
 ### Overlays (menu, dialog, sheet, palette)
 - Menus emerge from their button, items following in turn. [0091]
@@ -537,6 +556,13 @@ Do, then offer Undo, instead of "Are you sure?".
 - Selection is data (ids): it survives virtual rows, sorting and filtering; hidden selected rows are counted ("N Not
   Shown"). A mouse click on a data-table row selects it (open by its link, Enter or double-click). Every change is said
   through `S4.util.say`.
+
+### The selection bar [0085, 0097]
+- When rows are picked, `.s4-selection-bar` is a floating glass bar near the bottom at its own fixed size (56 tall, at most
+  `--s4-selection-bar-max` 640 wide), a child of `.s4-app-body` after the content, never in the top app bar. It sticks above
+  the nav bar on a phone and is centred over the content pane on a wide window. It emerges from the bottom edge. Its count
+  rolls, Clear and Escape end selecting, and `S4.util.release` runs before it hides what holds focus (0076, 0085). The
+  page checker and suite fail a selection bar docked in a top bar (`tests/fixtures/bad-selection-docked.html`).
 
 ### Data at scale [0061, 0065, 0067, 0083]
 - More than about 50 rows, or rows from data: `S4.table(el, opts).setRows(rows)` (virtual rows, a real `<table>`, the
@@ -652,7 +678,7 @@ Do, then offer Undo, instead of "Are you sure?".
 - **Lean app pages** link `orion.core.min.css/js` plus only the packs they use, core first: `data` (table, filter, chart,
   month, timeline, code), `commands` (commands, desktop, palette), `desktop` (menubar, statusbar, doc-tabs, tree; needs
   `commands`), `direct` (direct, board), `inputs` (date-picker, combobox, tag-input, upload, color-field, number-field,
-  code-field, time-field, rating, password, inline-edit), `sitekit` (site). A pack never relies on another except through
+  code-field, time-field, rating, password, inline-edit, jump-pill, media-overlay, fast-index), `sitekit` (site). A pack never relies on another except through
   core. `node scripts/packs.mjs page.html` lists them; the page checker and `npm run check` fail too few or too many. [0069]
 - `orion.css`/`orion.js` and `orion.min.*` load everything: prototypes and the Showcase. [0069]
 - **Framework apps** with no `orion.js` link `orion.tokens.min.css` (tokens, modes, dials and base only; core replaces it
@@ -707,6 +733,7 @@ release; the snapshot records every `S4.*` name the docs list, including members
 `S4.util = { copy: … }` and everything under a documented `S4.x.*`).
 
 ### The page checker (`node skill/orion/scripts/check.mjs page.html`)
+(0097: `switch.mjs` presses each switch and holds the knob at the on size, glass until it settles; `floating.mjs` fails a selection bar docked in a top bar and a floating surface that is not glass.)
 Each page at 390 dark and 1280 light. **Fails:** console errors, failed requests, unknown icons, sideways scroll, text below
 AA as rendered (on glass against the worst backdrop), nameless icon-only controls; a button group that swaps panels and
 tabs without panels [0059]; a dialog with one answer or a form [0064]; app CSS with hex/rgb colors, `!important`,

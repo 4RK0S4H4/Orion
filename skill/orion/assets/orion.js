@@ -25,7 +25,7 @@
     /* the app's stamp (decision 0075): <meta name="orion" content="1.2.0"> says which Orion the markup was written for;
        loading another version's files is a half-done upgrade, so say so (the page checker fails S4: warnings) */
     var stamp = document.querySelector('meta[name="orion"]'), said = stamp && (stamp.getAttribute('content') || '').trim();
-    if (said && said !== S4.version) console.warn('S4: this page is stamped Orion ' + said + ' (meta name="orion") but loads Orion ' + S4.version + '; finish the upgrade (node <skill>/scripts/upgrade.mjs <app-dir> --write) or load the ' + said + ' files.');
+    if (said && said !== S4.version) console.warn('S4: this page is stamped Orion ' + said + ' (meta name="orion") but loads Orion ' + S4.version + '; run <skill>/scripts/upgrade.mjs or load ' + said);
     new MutationObserver(function (list) {
       list.forEach(function (m) { m.addedNodes.forEach(function (n) { if (n.nodeType === 1 && !n.closest('[data-s4-skip]')) S4.init(n); }); });
     }).observe(document.body, { childList: true, subtree: true });
@@ -183,7 +183,7 @@
       var r = window.S4_ICONS; if (r && pack && r !== pack) for (var k in pack.icons) if (!(k in r.icons)) r.icons[k] = pack.icons[k];
       drawIcons(document);
     };
-    fullIcons.onerror = function () { console.warn('S4: could not load the full icon set from ' + url); };
+    fullIcons.onerror = function () { console.warn('S4: no full icon set at ' + url); };
     document.head.appendChild(fullIcons);
   }
   function drawIcons(scope) {
@@ -242,7 +242,7 @@
     colorWaiting = [cb];
     var s = document.createElement('script'); s.src = m3src;
     s.onload = function () { var w = colorWaiting; colorWaiting = null; w.forEach(function (f) { f(); }); };
-    s.onerror = function () { colorWaiting = null; console.error('S4: could not load ' + m3src + ' (set data-m3color on the orion.js script tag)'); };
+    s.onerror = function () { colorWaiting = null; console.error('S4: could not load ' + m3src + ' (see data-m3color)'); };
     document.head.appendChild(s);
   }
   /* the pure part of the color engine (colorKit) ships inside m3color.js, which loads only when a seed is set: its source
@@ -554,6 +554,11 @@
     return K().variantFor(seed);
   };
   if (window.matchMedia) matchMedia('(prefers-color-scheme: dark)').addEventListener('change', metaThemeColor);
+  /* 0097: data-s4-moving keeps a switch knob glass until its travel ends */
+  document.addEventListener('change', function (e) {
+    var l = e.target.closest('.s4-switch');
+    if (l) { l.dataset.s4Moving = ''; Promise.allSettled(l.getAnimations({ subtree: true }).map(function (a) { return a.finished; })).then(function () { delete l.dataset.s4Moving; }); }
+  });
   /* declarative scoped accents: data-accent on any element added to the page, and (decision 0060) a data-accent,
      data-accent-variant or data-surfaces changed later with setAttribute, so a region's color follows its markup */
   S4.register('scoped-accent', function (scope) { if (S4.util.all(scope, '[data-accent]:not(html)').length) writeScoped(); });
@@ -3976,8 +3981,7 @@ S4.register('accordion', function (scope) {
       var was = !b.hidden;
       if (!n && was) S4.util.release(b, (function (a) { return a && (a.querySelector('button, a[href], [tabindex]') || a); })(el._s4anchor && el._s4anchor.isConnected ? el._s4anchor : sItems(el)[0]));   /* its action had focus (decision 0076) */
       b.hidden = !n;
-      var top = b.closest('.s4-top-app-bar'); if (top) top.toggleAttribute('data-selecting', n > 0);
-      if (n && !was) S4.transition.fade(b, true);
+      if (n && !was) S4.transition.emerge(b, { from: 'bottom' });
     }
     S4.util.emit(el, 's4-selection', { items: items, count: n });
   }
@@ -5193,8 +5197,7 @@ S4.register('accordion', function (scope) {
         var was = !this.bar.hidden;
         if (!count && was) S4.util.release(this.bar, this.tabRow && this.tabRow.isConnected ? this.tabRow : this.row(Math.max(0, Math.min(this.current, this.items.length - 1))));   /* its Delete or Clear had focus */
         this.bar.hidden = !count;
-        var top = this.bar.closest('.s4-top-app-bar'); if (top) top.toggleAttribute('data-selecting', count > 0);
-        if (count && !was) S4.transition.fade(this.bar, true);
+        if (count && !was) S4.transition.emerge(this.bar, { from: 'bottom' });
       }
       /* a filter that hides selected rows says so once (they are still selected: the bar's actions include them) */
       if (hidden !== (this.saidHidden || 0)) { if (hidden && this.loaded) S4.util.say(hidden.toLocaleString() + ' of ' + count.toLocaleString() + ' selected not shown by the filter'); this.saidHidden = hidden; }
@@ -10198,6 +10201,46 @@ S4.register('sheet', function () {});
   };
   window.addEventListener('resize', function () { if (current) offset(); });
 })();
+
+/* ---- jump-pill/jump-pill.js ---- */
+/* Jump pill (0097): data-jump, S4.jumpPill(el, show). See README. */
+S4.jumpPill = function (el, show) {
+  show = show !== false;
+  if (show === !el.hidden) return;
+  if (show) { el.hidden = false; S4.transition.emerge(el, { from: el.getAttribute('data-place') === 'top' ? 'top' : 'bottom' }); }
+  else { S4.util.release(el); S4.transition.emerge(el, { open: false }).then(function () { el.hidden = true; }); }
+};
+S4.register('jump-pill', function (scope) {
+  S4.util.all(scope, '.s4-jump-pill[data-jump]').forEach(function (el) {
+    if (!S4.util.once(el, 'jump')) return;
+    var box = document.querySelector(el.getAttribute('data-jump-in')), sc = box || window, y = function () { return box ? box.scrollTop : scrollY; };
+    var sync = function () { S4.jumpPill(el, y() > (box ? box.clientHeight : innerHeight)); };
+    sc.addEventListener('scroll', sync, { passive: true });
+    el.addEventListener('click', function () { sc.scrollTo({ top: 0, behavior: S4.motion.reduced() ? 'auto' : 'smooth' }); });
+    sync();
+  });
+});
+
+/* ---- fast-index/fast-index.js ---- */
+/* Fast-scroll index (0097): drag along .s4-index to jump. See README. */
+S4.register('fast-index', function (scope) {
+  S4.util.all(scope, '.s4-index').forEach(function (rail) {
+    if (!S4.util.once(rail, 'index')) return;
+    var bubble = rail.querySelector('.s4-index-bubble'), down, now;
+    function at(e) {
+      var ls = [].slice.call(rail.querySelectorAll('.s4-index-letter')), i = 0, l, b;
+      ls.forEach(function (x, k) { if (e.clientY >= x.getBoundingClientRect().top) i = k; });
+      if (!(l = ls[i]) || l === now) return;
+      now = l; b = l.getBoundingClientRect();
+      bubble.textContent = l.textContent; rail.style.setProperty('--_y', b.top + b.height / 2 - rail.getBoundingClientRect().top + 'px');
+      var to = document.querySelector(l.getAttribute('href')); if (to) to.scrollIntoView({ block: 'start', behavior: 'instant' });
+    }
+    function up() { down = 0; rail.removeAttribute('data-held'); }
+    rail.addEventListener('pointerdown', function (e) { if (e.button) return; down = 1; now = 0; rail.setPointerCapture(e.pointerId); rail.setAttribute('data-held', ''); e.preventDefault(); at(e); });
+    rail.addEventListener('pointermove', function (e) { if (down) at(e); });
+    rail.addEventListener('pointerup', up); rail.addEventListener('pointercancel', up);
+  });
+});
 
 /* ---- tooltip/tooltip.js ---- */
 /* Tooltips.

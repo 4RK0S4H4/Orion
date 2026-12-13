@@ -88,15 +88,7 @@
   </nav>
   <div class="s4-app-body">
     <header class="s4-top-app-bar">
-      <div class="s4-app-bar-title-group"><h1 class="s4-app-bar-title">Linnea</h1></div>
-      <div class="s4-selection-bar" id="ln-bar" hidden>
-        <button class="s4-icon-button" type="button" aria-label="Clear Selection" data-selection-clear><span class="s4-icon" data-icon="close"></span></button>
-        <span class="s4-selection-count" data-selection-count>0 Selected</span>
-        <button class="s4-button" data-variant="text" type="button" aria-label="Send Selected to Conservation" id="ln-conserve"><span class="s4-icon" data-icon="archive"></span><span class="s4-button-label">Send to Conservation</span></button>
-        <button class="s4-button" data-variant="text" type="button" aria-label="Export Selected" id="ln-export"><span class="s4-icon" data-icon="export"></span><span class="s4-button-label">Export</span></button>
-        <button class="s4-button" data-variant="text" type="button" aria-label="Delete Selected" id="ln-delete"><span class="s4-icon" data-icon="delete"></span><span class="s4-button-label">Delete</span></button>
-      </div>
-      <div class="s4-app-bar-actions">
+      <div class="s4-app-bar-title-group"><h1 class="s4-app-bar-title">Linnea</h1></div>      <div class="s4-app-bar-actions">
         <button class="s4-icon-button" type="button" aria-label="Help" data-tooltip="Help"><span class="s4-icon" data-icon="help"></span></button>
       </div>
     </header>
@@ -275,6 +267,14 @@
         </div>
       </section>
     </main>
+    <!-- floating glass bar near the bottom while rows are picked (decision 0097) -->
+    <div class="s4-selection-bar" id="ln-bar" hidden>
+      <button class="s4-icon-button" type="button" aria-label="Clear Selection" data-selection-clear><span class="s4-icon" data-icon="close"></span></button>
+      <span class="s4-selection-count" data-selection-count>0 Selected</span>
+      <button class="s4-button" data-variant="text" type="button" aria-label="Send Selected to Conservation" id="ln-conserve"><span class="s4-icon" data-icon="archive"></span><span class="s4-button-label">Send to Conservation</span></button>
+      <button class="s4-button" data-variant="text" type="button" aria-label="Export Selected" id="ln-export"><span class="s4-icon" data-icon="export"></span><span class="s4-button-label">Export</span></button>
+      <button class="s4-button" data-variant="text" type="button" aria-label="Delete Selected" id="ln-delete"><span class="s4-icon" data-icon="delete"></span><span class="s4-button-label">Delete</span></button>
+    </div>
   </div>
   <nav class="s4-nav-bar" aria-label="Main">
     <a class="s4-nav-item" href="#records" data-view="records" aria-current="page"><span class="s4-nav-indicator"><span class="s4-icon" data-icon="folder"></span></span><span class="s4-nav-label">Records</span></a>

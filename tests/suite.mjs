@@ -18,6 +18,8 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, extname, resolve } from 'node:path';
 import { sliderAudit } from '../skill/orion/scripts/slider.mjs';
+import { switchAudit } from '../skill/orion/scripts/switch.mjs';
+import { floatAudit } from '../skill/orion/scripts/floating.mjs';
 import { knownClasses, silentAudit, windowAudit, edgeAudit, ringAudit } from '../skill/orion/scripts/silent.mjs';
 import { midMotion, launchOptions, tapRing, fabRest } from '../skill/orion/scripts/midmotion.mjs';
 
@@ -1679,6 +1681,9 @@ async function runPage(browser, bname, rel, mode, reduced) {
       /* mid-motion (issue 70): rail, dialog, panel, menu, expand, accordion and page frozen at 25, 50 and 75% */
       (await midMotion(page)).forEach(add);
       (await page.evaluate(fabRest)).forEach((x) => add(`${x} (issue 200)`));   /* after midMotion folded and unfolded every extended FAB */
+      /* after the mid-motion pass: the held-knob audit presses with the mouse and leaves it parked, which the motion pass must not see */
+      (await floatAudit(page)).forEach(add);                               /* what lies over content is glass; the selection bar floats (decision 0097) */
+      (await switchAudit(page)).forEach(add);                              /* the held switch knob (decision 0097) */
       /* real taps where the engine has touch: WebKit draws :focus-visible for script focus after one (issue 201). On a page of
          its own, so what the taps pick or toggle never reaches the audits below */
       if (mode.phone) { const tp = await ctx.newPage(); try { await tp.goto(ORIGIN + '/' + rel, { waitUntil: 'load', timeout: 30000 }); await tp.waitForTimeout(450); (await tapRing(tp)).forEach((x) => add(`${x} (issue 201)`)); } finally { await tp.close(); } }

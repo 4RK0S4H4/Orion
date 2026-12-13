@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Known Bad: Docked Selection Bar</title>
+<!-- Known-bad fixture (decision 0097). tests/checker.mjs expects the page checker to FAIL this page with the message
+     named in tests/checker.mjs. Never "fix" it: it exists to prove the rule fires. -->
+<link rel="stylesheet" href="../../components/orion.css">
+</head>
+<body>
+<div class="s4-app">
+  <div class="s4-app-body">
+    <header class="s4-top-app-bar">
+      <div class="s4-app-bar-title-group"><h1 class="s4-app-bar-title">Notes</h1></div>
+      <!-- the bug: the selection bar sits in the top app bar, docked, instead of floating near the bottom -->
+      <div class="s4-selection-bar" id="bad-bar">
+        <button class="s4-icon-button" type="button" aria-label="Clear Selection" data-selection-clear><span class="s4-icon" data-icon="close"></span></button>
+        <span class="s4-selection-count" data-selection-count>2 Selected</span>
+        <button class="s4-icon-button" type="button" aria-label="Archive Selected"><span class="s4-icon" data-icon="archive"></span></button>
+      </div>
+    </header>
+    <main class="s4-content" id="main" tabindex="-1">
+      <ul class="s4-list" data-selectable data-selection-bar="#bad-bar" aria-label="Notes"><li><div class="s4-list-item"><span class="s4-list-content"><span class="s4-list-headline">Design review</span></span></div></li><li><div class="s4-list-item"><span class="s4-list-content"><span class="s4-list-headline">Trip itinerary</span></span></div></li></ul>
+    </main>
+  </div>
+</div>
+<script src="../../components/assets/icons.js"></script>
+<script src="../../components/orion.js"></script>
+</body>
+</html>

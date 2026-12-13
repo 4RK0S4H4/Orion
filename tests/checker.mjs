@@ -31,6 +31,8 @@
      bad-slider-chip-late.html  a slider bubble whose number fades in behind a moving finger (decision 0093)
      bad-slider-fill.html   a slider fill that is not in step with its thumb while dragged (decision 0093)
      bad-slider-lag.html    a slider with stops whose thumb lags a fast drag (decision 0096)
+     bad-switch-knob-size.html / -solid.html  a switch knob that changes size mid-travel, and one that is solid while it travels (decision 0097)
+     bad-selection-docked.html  a selection bar docked in the top app bar (decision 0097)
      bad-slider-roll.html   a slider readout that rolls while the thumb is dragged (decision 0093)
      bad-slider-twice.html  a slider value shown in its row and its glass bubble at once (decision 0093)
      bad-cursor.html    an expand that puts the cursor in its reply field when it opens (decisions 0049, 0087, issue 137)
@@ -107,6 +109,9 @@ const CASES = [
   ['bad-question.html', /the question "Delete this note\?" that "Delete Note" opened sits \d+px from it[^\n]*decision 0090/, 'a question a button opened that does not hang from it (decision 0090)'],
   ['bad-question-centre.html', /the question "Leave without saving\?" is centred in the window[^\n]*decision 0090/, 'a question centred in the window (decision 0090)'],
   ['bad-swap.html', /the control "Follow" swapped its words "Follow" to "Following" with nothing moving \(decision 0093/, 'a toggle whose label just changes (decision 0093)'],
+  ['bad-switch-knob-size.html', /the knob of "Autopay" is not one size while it is touched or travelling[^\n]*\(size\)/, 'a switch knob that changes size mid-travel (decision 0097)'],
+  ['bad-switch-knob-solid.html', /the knob of "Autopay" is solid for part of its travel[^\n]*\(solid while moving\)/, 'a switch knob that is solid while it travels (decision 0097)'],
+  ['bad-selection-docked.html', /is docked in the top bar[^\n]*\(docked\)/, 'a selection bar docked in the top app bar (decision 0097)'],
   ['bad-slider-glass.html', /the held thumb of "Volume" turns to glass \(press (25|50|75)%\)[^\n]*\(glass thumb\)/, 'a held slider thumb that turns to glass (decision 0095)'],
   ['bad-slider-chip-off.html', /the value bubble of "Volume" sits [\d.]+px left of its thumb at the (start|middle|end) of the track[^\n]*\(off the thumb\)/, 'a slider value bubble that is not centred over its thumb (decision 0095)'],
   ['bad-slider-chip-cut.html', /the value bubble of "Volume" is cut off by the edge of the screen at the (start|middle|end) of the track[^\n]*\(off screen\)/, 'a slider value bubble cut by the screen\'s edge (decision 0095)'],

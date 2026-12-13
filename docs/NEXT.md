@@ -19,13 +19,23 @@ Cmd C, number keys, N for next) and generated text (new beside copy, in a menu, 
 (`explore/copy-boxes.css`, `explore/lib/copy-boxes.js`): no component or token changed.
 **Next:** the owner's answers, then a decision record, then a copy component (and the table, field and batch parts it picks).
 
-## Before (2026-12-12, round 0081, branch `round81/glass-places`): the Glass Places lab, waiting for the owner
+## Before (2026-12-12, round 0083, branch `round83/glass-places-build`): glass on what lies over content, built
+
+The owner answered the Glass Places lab: every place got B (glass), the rule is "glass on what floats, plus small things you
+hold", and the switch knob is the owner's own design. Decision [0097](decisions/0097-glass-on-what-lies-over-content.md):
+the switch knob is on-size glass while touched or travelling and solid at rest; a jump pill, media chips and strip, the
+floating selection bar (amends 0085), the fast-scroll index bubble, the chart readout and map controls (a pattern, no map
+component) are glass at fixed sizes. New: `.s4-jump-pill`, `.s4-media-overlay`, `.s4-index`, `switch.mjs` and `floating.mjs` audits with
+three known-bad fixtures. **Next:** the owner reviews on the Pages hub; cut 1.3.0 when the owner says (date the CHANGELOG, `node
+scripts/release.mjs`, build, re-package).
+
+## Before (2026-12-12, round 0081, branch `round81/glass-places`): the Glass Places lab, answered (0097)
 
 [`explore/review-glass-places.html`](../explore/review-glass-places.html) asks where glass should go, one place per question
 (the held switch knob, a New Items pill, labels and controls over pictures, the selection bar, the fast-scroll index letter,
 a chart readout, map overlays, and the rule). Drafts only: no component or token changed. The held knob's own numbers
 (tint 65%, blur 5, line 70%) were measured at 3.35:1 (light) and 3.86:1 (dark) at worst over monochrome and 12 accents.
-**Next:** wait for the owner's answers; then a decision record and the components.
+**Next:** done in round 0083 (decision 0097).
 
 ## Before (2026-12-12, round 0080, branch `round80/slider-revert`, on round 0076): touch glass scaled back, 1.3.0 unreleased
 
