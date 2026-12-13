@@ -44,11 +44,17 @@ jobs:
         run: |
           # THE RULE. The quick path runs only when every changed file is one of:
           #   explore/**   docs/** (but not docs/foundations/**, which the build copies into the skill)   *.md   .github/ISSUE_TEMPLATE/**
+          #   index.html, but only when every changed line of it is the build's own list of labs (<!-- HUB:LABS -->: each lab page's
+          #   ?v= stamp, so any edit to a lab changes it)
           # Anything else runs everything. A push to main runs everything. So does a push whose previous commit has no green run
           # (a cancelled or failed run proved nothing, and the quick path must not skip over what it should have checked).
+          hub_labs_only() {   # every added or removed line of index.html is the HUB:LABS line
+            ! git diff -U0 "$BASE" "$HEAD" -- index.html | grep -E '^[-+]' | grep -vE '^(\+\+\+|---) ' | grep -qv 'HUB:LABS'
+          }
           quick_file() {
             case "$1" in
               docs/foundations/*) return 1 ;;
+              index.html) hub_labs_only; return ;;
               explore/*|docs/*|*.md|.github/ISSUE_TEMPLATE/*) return 0 ;;
               *) return 1 ;;
             esac
@@ -86,6 +92,7 @@ jobs:
             quick_file "$f" || decide full "$f is not a lab, docs or markdown file, so everything runs"
           done < changed.txt
           LAB_PAGES=$(git diff --name-only --diff-filter=AM "$BASE" "$HEAD" -- 'explore/*.html' | tr '\n' ' ')
+          git diff --quiet "$BASE" "$HEAD" -- index.html || LAB_PAGES="$LAB_PAGES index.html"   # the hub too: the page checker runs on it
           decide quick "only labs, docs and markdown changed since $SINCE ($(wc -l < changed.txt) files): npm run check, the page checker on changed lab pages and the lab answers run; the browser suites are skipped"
 
   tokens:
