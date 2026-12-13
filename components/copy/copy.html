@@ -6,7 +6,7 @@
 <title>Copy · Orion</title>
 <link rel="stylesheet" href="../index.css">
 <link rel="stylesheet" href="../_example/example.css">
-<style>@layer s4.components { .ex-sub { margin: var(--s4-space-4) 0 var(--s4-space-2); } .ex-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s4-space-2) var(--s4-space-4); margin-block: var(--s4-space-3); } }</style>
+<style>@layer s4.components { .ex-sub { margin: var(--s4-space-4) 0 var(--s4-space-2); } .ex-sec > .s4-row { margin-block: var(--s4-space-3); } }</style>
 </head>
 <body>
 <header class="ex-bar"><h1><a href="../">Components</a> / Copy</h1></header>
@@ -30,7 +30,7 @@
       <div class="s4-text-field" data-copy><input id="cp-email" type="email" inputmode="email" value="dana.whitfield@example.com"><label for="cp-email">Customer Email</label></div>
       <div class="s4-text-field" data-copy><input id="cp-rma"><label for="cp-rma">RMA Number</label></div>
       <div class="s4-text-field" data-copy><textarea id="cp-notes" rows="2">Strap torn at the buckle. Customer wants a replacement, not a refund.</textarea><label for="cp-notes">Notes</label></div>
-      <div class="ex-row"><button class="s4-button" type="button" data-copy-all="#return-form"><span class="s4-icon" data-icon="copy"></span>Copy All</button></div>
+      <div class="s4-row"><button class="s4-button" type="button" data-copy-all="#return-form"><span class="s4-icon" data-icon="copy"></span>Copy All</button></div>
     </form>
   </section>
 
@@ -43,15 +43,15 @@
       <button class="s4-copy" type="button"><span class="s4-copy-label">Reason</span><span class="s4-copy-value">Damaged in transit</span></button>
     </div>
     <h3 class="s4-title-small ex-sub">One Format: Label and Value Lines</h3>
-    <div class="ex-row"><button class="s4-button" type="button" data-variant="tonal" data-color="neutral" data-copy-all="#details" data-copy-format="labels"><span class="s4-icon" data-icon="copy"></span>Copy All</button></div>
+    <div class="s4-row"><button class="s4-button" type="button" data-variant="tonal" data-color="neutral" data-copy-all="#details" data-copy-format="labels"><span class="s4-icon" data-icon="copy"></span>Copy All</button></div>
     <h3 class="s4-title-small ex-sub">Rare Opt-In: a Menu of Formats</h3>
-    <div class="ex-row"><button class="s4-button" type="button" data-variant="tonal" data-color="neutral" data-copy-all="#details" data-copy-formats><span class="s4-icon" data-icon="copy"></span>Copy All As</button></div>
+    <div class="s4-row"><button class="s4-button" type="button" data-variant="tonal" data-color="neutral" data-copy-all="#details" data-copy-formats><span class="s4-icon" data-icon="copy"></span>Copy All As</button></div>
   </section>
 
   <section class="ex-sec" aria-labelledby="h-batch">
     <h2 id="h-batch">A Batch</h2>
     <p>Copy any one, or Copy All (one per line, ready to paste into a column).</p>
-    <div class="ex-row"><span class="s4-title-small">8 Tracking Numbers</span><button class="s4-button" type="button" data-variant="tonal" data-color="neutral" data-copy-all="#batch"><span class="s4-icon" data-icon="copy"></span>Copy All</button></div>
+    <div class="s4-row"><span class="s4-title-small">8 Tracking Numbers</span><button class="s4-button" type="button" data-variant="tonal" data-color="neutral" data-copy-all="#batch"><span class="s4-icon" data-icon="copy"></span>Copy All</button></div>
     <ul class="s4-copy-list" id="batch">
       <li><button class="s4-copy" type="button"><span class="s4-copy-label">Order A-20431</span><span class="s4-copy-value">1Z 4F9 W82 03 1184 2296</span></button></li>
       <li><button class="s4-copy" type="button"><span class="s4-copy-label">Order A-20432</span><span class="s4-copy-value">1Z 4F9 W82 03 7720 5513</span></button></li>
@@ -82,7 +82,7 @@
   <section class="ex-sec" aria-labelledby="h-table">
     <h2 id="h-table">A Table That Copies</h2>
     <p>Opt-in (<code>data-copy-cells data-copy-range</code>). Tap any cell to copy it. Drag across cells, Shift+click, or Shift with the arrow keys to select a block, then Ctrl+C: it pastes as a table in Excel, Google Sheets and Numbers. Tick rows: Ctrl+C, or Copy Selected (it shows while rows are ticked), copies whole rows. Headers never copy.</p>
-    <div class="ex-row"><button class="s4-button" type="button" data-variant="tonal" data-color="neutral" data-copy-selection="#orders" hidden><span class="s4-icon" data-icon="copy"></span>Copy Selected</button></div>
+    <div class="s4-row"><button class="s4-button" type="button" data-variant="tonal" data-color="neutral" data-copy-selection="#orders" hidden><span class="s4-icon" data-icon="copy"></span>Copy Selected</button></div>
     <div class="s4-table-wrap" data-layout="scroll">
       <table class="s4-table" id="orders" data-copy-cells data-copy-range>
         <caption>Today’s Orders</caption>

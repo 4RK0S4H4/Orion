@@ -141,11 +141,17 @@
   }
 
   /* ---------- copy boxes, fields, Copy All, New ---------- */
+  /* a long unbroken value (a link, an ID) wraps between its parts, after / . - _ ? & = # and @, never inside a word */
+  function breaks(v) {
+    if (!v || v.children.length || !/[\/.\-_?&=#@]\S{8}/.test(v.textContent)) return;
+    v.innerHTML = esc(v.textContent).replace(/([\/.\-_?&=#@]+)(?=\S)/g, '$1<wbr>');
+  }
   function wireBox(box) {
     if (!S4.util.once(box, 'copy')) return;
     if (!box.querySelector(':scope > .s4-icon')) box.insertAdjacentHTML('beforeend', icon('copy'));
     /* its name says what it does: "Copy Order Number, A-20418-77" (the words a person sees, with the verb) */
     if (!box.querySelector(':scope > .s4-visually-hidden')) box.insertAdjacentHTML('afterbegin', '<span class="s4-visually-hidden">Copy </span>');
+    breaks(box.querySelector('.s4-copy-value'));
     var g = box.getAttribute('data-generate'); if (g && GEN[g] && !trim(text(box))) renew(box);
   }
   function wireField(f) {

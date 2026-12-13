@@ -41,8 +41,8 @@
   .s4-copy-gen > .s4-copy { flex: 1; min-inline-size: 0; }
 
   /* a field's Copy (.s4-text-field[data-copy]): it keeps its place while the field is empty, so the text never shifts */
-  .s4-copy-field { transition: opacity var(--s4-motion-state), scale var(--s4-motion-state); }
-  .s4-copy-field[data-s4-empty] { opacity: 0; scale: 0.8; pointer-events: none; }
+  .s4-copy-field { transition: opacity var(--s4-motion-state); }
+  .s4-copy-field[data-s4-empty] { opacity: 0; pointer-events: none; }
 
   /* tables that copy (opt-in): a value cell answers the pointer and flashes; a range of cells is a quiet layer. Drawn as
      the cell's own fill over the row's (a table's ::before and ::after are its labels and its focus ring) */
@@ -53,8 +53,8 @@
   }
   .s4-table:is([data-copy-cells], [data-copy-range]) td[tabindex]:not([data-edit]) { cursor: copy; }
   @media (hover: hover) { .s4-table:is([data-copy-cells], [data-copy-range]) td[tabindex]:hover { --_cell: var(--md-sys-state-hover-state-layer-opacity); } }
-  .s4-table td[data-s4-in-range] { --_cell: var(--md-sys-state-pressed-state-layer-opacity); }
-  .s4-table td[data-s4-flash] { --_cell: var(--md-sys-state-dragged-state-layer-opacity); }
+  .s4-table:is([data-copy-cells], [data-copy-range]) tbody td[tabindex][data-s4-in-range] { --_cell: var(--md-sys-state-pressed-state-layer-opacity); }
+  .s4-table:is([data-copy-cells], [data-copy-range]) tbody td[tabindex][data-s4-flash] { --_cell: var(--md-sys-state-dragged-state-layer-opacity); }
   .s4-table[data-s4-ranging] { user-select: none; }
   /* a value (an ID, a SKU) stays on one line in a table that copies; the table scrolls sideways (data-wrap lets a column wrap) */
   .s4-table:is([data-copy-cells], [data-copy-range]) td:not([data-wrap]) { white-space: nowrap; }

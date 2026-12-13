@@ -14,7 +14,7 @@ const SKIP_DIRS = new Set(['node_modules', 'out', 'dist', 'explore', 'docs', 'hi
 const GENERATED = /(^|\/)orion([.-][a-z]+)*(\.min)?\.js$|(^|\/)icons[\w.-]*\.js$|skill\/orion\/(assets|templates)\//;
 /* a call on the clipboard itself: navigator.clipboard.writeText(…), clipboard?.writeText, clipboard['writeText'] (GitHub #13:
    any other object's .writeText, such as a spreadsheet library's XML writer, is not the clipboard) */
-export const WRITE = /\bclipboard\s*(?:\?\.|\.)\s*writeText\s*(?:\?\.\s*)?\(|\bclipboard\s*(?:\?\.)?\[\s*['"]writeText['"]\s*\]\s*(?:\?\.\s*)?\(/;
+export const WRITE = /\bclipboard\s*(?:\?\.|\.)\s*write(?:Text)?\s*(?:\?\.\s*)?\(|\bclipboard\s*(?:\?\.)?\[\s*['"]write(?:Text)?['"]\s*\]\s*(?:\?\.\s*)?\(/;   /* decision 0098: clipboard.write (a ClipboardItem) too */
 
 function walk(dir, out = []) {
   for (const name of readdirSync(dir)) {
@@ -50,7 +50,7 @@ for (const f of files) {
   bad.push(...hits);
 }
 if (bad.length) {
-  console.error('Clipboard: call S4.util.copy(text, { done, fail }) instead of clipboard.writeText (decision 0073); it never rejects and says what happened:\n  ' + bad.join('\n  '));
+  console.error('Clipboard: call S4.util.copy(text, { done, fail }) (or S4.copy.write for a table) instead of clipboard.writeText or clipboard.write (decisions 0073, 0098); it never rejects and says what happened:\n  ' + bad.join('\n  '));
   process.exit(1);
 }
 console.log(`Clipboard: no direct writeText outside S4.util.copy (${files.length} files scanned).`);
