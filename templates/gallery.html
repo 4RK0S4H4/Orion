@@ -17,8 +17,8 @@
      record's own color as its accent (data-accent; surfaces stay neutral so the sleeve looks the same everywhere). -->
 <script>(function (k) { try { var t = JSON.parse(localStorage.getItem(k) || 'null'); if (t && t.mode && t.mode !== 'system') document.documentElement.dataset.theme = t.mode; } catch (e) {} })('orion-template-theme');</script>
 <link rel="preload" href="../components/assets/inter-app.woff2?v=2c7b6d7" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../components/orion.core.min.css?v=9e8b354">
-<link rel="stylesheet" href="../components/orion.direct.min.css?v=59204af">
+<link rel="stylesheet" href="../components/orion.core.min.css?v=534dc82">
+<link rel="stylesheet" href="../components/orion.direct.min.css?v=2510478">
 <link rel="stylesheet" href="brand/gallery.css?v=c90a0a6">
 <style>
   /* Crate's own layout and elements: tokens only; nothing here restyles an Orion component */
@@ -122,10 +122,7 @@
   <div class="s4-app-body">
     <header class="s4-top-app-bar">
       <div class="s4-app-bar-title-group"><h1 class="s4-app-bar-title">Stock</h1><p class="s4-app-bar-subtitle">Spindle &amp; Groove · Leith</p></div>
-      <div class="s4-app-bar-actions"><button class="s4-icon-button" type="button" aria-label="Add Records" data-tooltip="Add Records" id="cr-add"><span class="s4-icon" data-icon="add"></span></button></div>
-      <!-- while sleeves are picked this bar takes the top app bar's place -->
-      <div class="s4-selection-bar" id="cr-bar" hidden><button class="s4-icon-button" type="button" aria-label="Clear Selection" data-selection-clear><span class="s4-icon" data-icon="close"></span></button><span class="s4-selection-count" data-selection-count>0 Selected</span><button class="s4-icon-button" type="button" aria-label="Print Price Labels" data-tooltip="Print Price Labels" id="cr-labels"><span class="s4-icon" data-icon="tag"></span></button><button class="s4-icon-button" type="button" aria-label="Move to Sale Bin" data-tooltip="Move to Sale Bin" id="cr-sale"><span class="s4-icon" data-icon="archive"></span></button><button class="s4-icon-button" type="button" aria-label="Mark Sold" data-tooltip="Mark Sold" id="cr-sold"><span class="s4-icon" data-icon="check"></span></button></div>
-    </header>
+      <div class="s4-app-bar-actions"><button class="s4-icon-button" type="button" aria-label="Add Records" data-tooltip="Add Records" id="cr-add"><span class="s4-icon" data-icon="add"></span></button></div>    </header>
     <main class="s4-content" data-width="wide">
       <!-- Stock: the record of the week, then every sleeve -->
       <section class="s4-view s4-stack" data-view="stock" data-title="Stock">
@@ -228,6 +225,8 @@
         </article>
       </section>
     </main>
+    <!-- floating glass bar near the bottom while sleeves are picked (decision 0097) -->
+    <div class="s4-selection-bar" id="cr-bar" hidden><button class="s4-icon-button" type="button" aria-label="Clear Selection" data-selection-clear><span class="s4-icon" data-icon="close"></span></button><span class="s4-selection-count" data-selection-count>0 Selected</span><button class="s4-icon-button" type="button" aria-label="Print Price Labels" data-tooltip="Print Price Labels" id="cr-labels"><span class="s4-icon" data-icon="tag"></span></button><button class="s4-icon-button" type="button" aria-label="Move to Sale Bin" data-tooltip="Move to Sale Bin" id="cr-sale"><span class="s4-icon" data-icon="archive"></span></button><button class="s4-icon-button" type="button" aria-label="Mark Sold" data-tooltip="Mark Sold" id="cr-sold"><span class="s4-icon" data-icon="check"></span></button></div>
   </div>
   <nav class="s4-nav-bar" aria-label="Main">
     <a class="s4-nav-item" href="#stock" data-view="stock" aria-current="page"><span class="s4-nav-indicator"><span class="s4-icon" data-icon="image"></span></span><span class="s4-nav-label">Stock</span></a>
@@ -235,8 +234,8 @@
   </nav>
 </div>
 <script src="../components/assets/icons-app.js?v=2cf1407"></script>
-<script src="../components/orion.core.min.js?v=b7304e0"></script>
-<script src="../components/orion.direct.min.js?v=6740490"></script>
+<script src="../components/orion.core.min.js?v=aebfa86"></script>
+<script src="../components/orion.direct.min.js?v=daf9143"></script>
 <script>
 /* Crate's brand: a sticker-gold accent over the dials set on <html>. The light/dark choice follows the templates hub. */
 S4.theme.restore('orion-template-theme', { mode: 'system', seed: '#e8b400' }, { only: ['mode'] });   /* the brand is fixed; only the visitor's light or dark choice is kept (a key the templates share) */

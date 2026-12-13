@@ -744,8 +744,7 @@
         var was = !this.bar.hidden;
         if (!count && was) S4.util.release(this.bar, this.tabRow && this.tabRow.isConnected ? this.tabRow : this.row(Math.max(0, Math.min(this.current, this.items.length - 1))));   /* its Delete or Clear had focus */
         this.bar.hidden = !count;
-        var top = this.bar.closest('.s4-top-app-bar'); if (top) top.toggleAttribute('data-selecting', count > 0);
-        if (count && !was) S4.transition.fade(this.bar, true);
+        if (count && !was) S4.transition.emerge(this.bar, { from: 'bottom' });
       }
       /* a filter that hides selected rows says so once (they are still selected: the bar's actions include them) */
       if (hidden !== (this.saidHidden || 0)) { if (hidden && this.loaded) S4.util.say(hidden.toLocaleString() + ' of ' + count.toLocaleString() + ' selected not shown by the filter'); this.saidHidden = hidden; }

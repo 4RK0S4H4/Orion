@@ -1,0 +1,54 @@
+/* Fast-scroll index (0097): letter rail and a glass bubble. See README. */
+@layer s4.components {
+  .s4-index {
+    --_w: calc(var(--s4-space-6) + var(--s4-space-1));
+    position: absolute;
+    inset-block: var(--s4-space-2);
+    inset-inline-end: 0;
+    z-index: var(--s4-z-sticky);
+    inline-size: var(--_w);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .s4-index-letter {
+    display: grid;
+    place-items: center;
+    flex: 1 1 0;
+    min-block-size: 0;
+    inline-size: 100%;
+    color: var(--md-sys-color-on-surface-variant);
+    font-family: var(--md-sys-typescale-label-medium-font);
+    font-size: var(--md-sys-typescale-label-small-size);
+    font-weight: var(--md-sys-typescale-label-large-weight);
+    text-decoration: none;
+  }
+  .s4-index-letter { position: relative; }
+  .s4-index-letter::after { content: ""; position: absolute; inset-block: -4px; inset-inline: 0; }
+  .s4-index-letter:focus-visible { outline-offset: calc(-1 * var(--s4-focus-ring-width)); }
+  .s4-index-bubble {
+    position: absolute;
+    inset-inline-end: calc(var(--_w) + var(--s4-space-2));
+    inset-block-start: var(--_y, 50%);
+    translate: 0 -50%;
+    box-sizing: border-box;
+    min-inline-size: var(--s4-size-touch-target);
+    padding: var(--s4-space-3) var(--s4-space-4);
+    border-radius: var(--md-sys-shape-corner-full);
+    background: var(--md-sys-color-surface-container);
+    color: var(--md-sys-color-on-surface);
+    font: var(--md-sys-typescale-label-large-weight) var(--md-sys-typescale-label-large-size)/var(--md-sys-typescale-label-large-line-height) var(--md-sys-typescale-label-large-font);
+    text-align: center;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transform: translateX(calc(var(--s4-space-3) * var(--_dir, 1)));
+    transition: transform var(--s4-motion-emerge), opacity var(--s4-motion-state);
+  }
+  .s4-index:dir(rtl) { --_dir: -1; }
+  .s4-index[data-held] .s4-index-bubble { opacity: 1; transform: none; }
+}

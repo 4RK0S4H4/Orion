@@ -41,9 +41,11 @@
     --s4-glass-tint-opacity-modal-phone: 0.96;
     --s4-glass-tint-opacity-dense: 0.9;
     --s4-glass-tint-opacity-dense-phone: 0.96;
+    --s4-glass-tint-opacity-knob: 0.65;
     --s4-glass-tint-float: var(--md-sys-color-surface-container);
     --s4-glass-tint-fill: var(--md-sys-color-surface-container-highest);
     --s4-glass-blur-float: 8px;
+    --s4-glass-blur-knob: 5px;
     --s4-glass-saturation-float: 1.5;
     --s4-glass-backdrop-contrast-float: 1;
     --s4-glass-backdrop-brightness-float: 1;
@@ -53,6 +55,7 @@
     --s4-glass-edge-line: rgb(23 23 26 / 0.2);
     --s4-glass-fill-opacity: 0.07;
     --s4-glass-fill-selected-opacity: 0.14;
+    --s4-glass-knob-line: 0.7;
     --s4-icon-duo-opacity: 0.42;
     --s4-window-control-tone: 0.65;
     --s4-motion-spring-fast-spatial-calm-stiffness: 1400;
@@ -521,6 +524,7 @@
       --s4-chart-6: #0ca30c;
       --s4-glass-tint-opacity-fab-tertiary-container: 0.9;
       --s4-glass-tint-opacity-fill: 0.64;
+      --s4-glass-tint-opacity-knob: 0.72;
       --s4-glass-backdrop-contrast-float: 1;
       --s4-glass-backdrop-brightness-float: 1;
       --s4-glass-item-outline: rgb(255 255 255 / 0.28);
@@ -612,6 +616,7 @@
       --s4-chart-6: #0ca30c;
       --s4-glass-tint-opacity-fab-tertiary-container: 0.9;
       --s4-glass-tint-opacity-fill: 0.64;
+      --s4-glass-tint-opacity-knob: 0.72;
       --s4-glass-backdrop-contrast-float: 1;
       --s4-glass-backdrop-brightness-float: 1;
       --s4-glass-item-outline: rgb(255 255 255 / 0.28);
@@ -702,6 +707,7 @@
     --s4-chart-6: #008300;
     --s4-glass-tint-opacity-fab-tertiary-container: 0.99;
     --s4-glass-tint-opacity-fill: 0.56;
+    --s4-glass-tint-opacity-knob: 0.65;
     --s4-glass-backdrop-contrast-float: 1;
     --s4-glass-backdrop-brightness-float: 1;
     --s4-glass-item-outline: rgb(255 255 255 / 0.28);
@@ -897,9 +903,12 @@
       --s4-glass-tint-opacity-modal-phone: 1;
       --s4-glass-tint-opacity-dense: 1;
       --s4-glass-tint-opacity-dense-phone: 1;
+      --s4-glass-tint-opacity-knob: 1;
       --s4-glass-blur-float: 0px;
+      --s4-glass-blur-knob: 0px;
       --s4-glass-item-outline: rgb(255 255 255 / 0);
       --s4-glass-edge-line: rgb(255 255 255 / 0);
+      --s4-glass-knob-line: 0;
       --s4-scrim-opacity: 0.32;
       --s4-color-success: #0b4429;
       --s4-color-warning: #4d3200;
@@ -978,9 +987,12 @@
     --s4-glass-tint-opacity-modal-phone: 1;
     --s4-glass-tint-opacity-dense: 1;
     --s4-glass-tint-opacity-dense-phone: 1;
+    --s4-glass-tint-opacity-knob: 1;
     --s4-glass-blur-float: 0px;
+    --s4-glass-blur-knob: 0px;
     --s4-glass-item-outline: rgb(255 255 255 / 0);
     --s4-glass-edge-line: rgb(255 255 255 / 0);
+    --s4-glass-knob-line: 0;
     --s4-scrim-opacity: 0.32;
     --s4-color-success: #0b4429;
     --s4-color-warning: #4d3200;
@@ -1075,13 +1087,16 @@
       --s4-glass-tint-opacity-modal-phone: 1;
       --s4-glass-tint-opacity-dense: 1;
       --s4-glass-tint-opacity-dense-phone: 1;
+      --s4-glass-tint-opacity-knob: 1;
       --s4-glass-blur-float: 0px;
+      --s4-glass-blur-knob: 0px;
       --s4-glass-backdrop-contrast-float: 1;
       --s4-glass-backdrop-brightness-float: 1;
       --s4-glass-item-outline: rgb(255 255 255 / 0);
       --s4-glass-edge-line: rgb(255 255 255 / 0);
       --s4-glass-fill-opacity: 0.06;
       --s4-glass-fill-selected-opacity: 0.07;
+      --s4-glass-knob-line: 0;
       --s4-icon-duo-opacity: 0.38;
       --s4-scrim-opacity: 0.32;
       --s4-color-success: #b9f0d2;
@@ -1178,13 +1193,16 @@
       --s4-glass-tint-opacity-modal-phone: 1;
       --s4-glass-tint-opacity-dense: 1;
       --s4-glass-tint-opacity-dense-phone: 1;
+      --s4-glass-tint-opacity-knob: 1;
       --s4-glass-blur-float: 0px;
+      --s4-glass-blur-knob: 0px;
       --s4-glass-backdrop-contrast-float: 1;
       --s4-glass-backdrop-brightness-float: 1;
       --s4-glass-item-outline: rgb(255 255 255 / 0);
       --s4-glass-edge-line: rgb(255 255 255 / 0);
       --s4-glass-fill-opacity: 0.06;
       --s4-glass-fill-selected-opacity: 0.07;
+      --s4-glass-knob-line: 0;
       --s4-icon-duo-opacity: 0.38;
       --s4-scrim-opacity: 0.32;
       --s4-color-success: #b9f0d2;
@@ -1281,13 +1299,16 @@
       --s4-glass-tint-opacity-modal-phone: 1;
       --s4-glass-tint-opacity-dense: 1;
       --s4-glass-tint-opacity-dense-phone: 1;
+      --s4-glass-tint-opacity-knob: 1;
       --s4-glass-blur-float: 0px;
+      --s4-glass-blur-knob: 0px;
       --s4-glass-backdrop-contrast-float: 1;
       --s4-glass-backdrop-brightness-float: 1;
       --s4-glass-item-outline: rgb(255 255 255 / 0);
       --s4-glass-edge-line: rgb(255 255 255 / 0);
       --s4-glass-fill-opacity: 0.06;
       --s4-glass-fill-selected-opacity: 0.07;
+      --s4-glass-knob-line: 0;
       --s4-icon-duo-opacity: 0.38;
       --s4-scrim-opacity: 0.32;
       --s4-color-success: #b9f0d2;
@@ -1384,13 +1405,16 @@
       --s4-glass-tint-opacity-modal-phone: 1;
       --s4-glass-tint-opacity-dense: 1;
       --s4-glass-tint-opacity-dense-phone: 1;
+      --s4-glass-tint-opacity-knob: 1;
       --s4-glass-blur-float: 0px;
+      --s4-glass-blur-knob: 0px;
       --s4-glass-backdrop-contrast-float: 1;
       --s4-glass-backdrop-brightness-float: 1;
       --s4-glass-item-outline: rgb(255 255 255 / 0);
       --s4-glass-edge-line: rgb(255 255 255 / 0);
       --s4-glass-fill-opacity: 0.06;
       --s4-glass-fill-selected-opacity: 0.07;
+      --s4-glass-knob-line: 0;
       --s4-icon-duo-opacity: 0.38;
       --s4-scrim-opacity: 0.32;
       --s4-color-success: #b9f0d2;
@@ -1541,9 +1565,12 @@
       --s4-glass-tint-opacity-modal-phone: 1;
       --s4-glass-tint-opacity-dense: 1;
       --s4-glass-tint-opacity-dense-phone: 1;
+      --s4-glass-tint-opacity-knob: 1;
       --s4-glass-blur-float: 0px;
+      --s4-glass-blur-knob: 0px;
       --s4-glass-item-outline: rgb(255 255 255 / 0);
       --s4-glass-edge-line: rgb(255 255 255 / 0);
+      --s4-glass-knob-line: 0;
     }
     }
   :where(:root[data-glass="off"], :root[data-glass="off"] [data-theme]) {
@@ -1561,9 +1588,12 @@
     --s4-glass-tint-opacity-modal-phone: 1;
     --s4-glass-tint-opacity-dense: 1;
     --s4-glass-tint-opacity-dense-phone: 1;
+    --s4-glass-tint-opacity-knob: 1;
     --s4-glass-blur-float: 0px;
+    --s4-glass-blur-knob: 0px;
     --s4-glass-item-outline: rgb(255 255 255 / 0);
     --s4-glass-edge-line: rgb(255 255 255 / 0);
+    --s4-glass-knob-line: 0;
   }
   @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
     :where(:root, [data-theme]) {
@@ -1581,9 +1611,12 @@
       --s4-glass-tint-opacity-modal-phone: 1;
       --s4-glass-tint-opacity-dense: 1;
       --s4-glass-tint-opacity-dense-phone: 1;
+      --s4-glass-tint-opacity-knob: 1;
       --s4-glass-blur-float: 0px;
+      --s4-glass-blur-knob: 0px;
       --s4-glass-item-outline: rgb(255 255 255 / 0);
       --s4-glass-edge-line: rgb(255 255 255 / 0);
+      --s4-glass-knob-line: 0;
     }
     }
 }
@@ -2782,13 +2815,9 @@
 }
 
 /* ---- base/print.css ---- */
-/* Orion print (round 0056): what a page looks like on paper. No attributes, no opt-in: it applies to every page.
-   Paper is white with dark text, so the dark scheme never prints (tokens.css draws dark on screens only). Chrome that
-   only makes sense on a screen is gone (navigation bars and rails, FABs, toolbars, snackbars, tooltips, scrims, window
-   controls, swipe actions, drag handles); the page's own title and content stay. Glass is solid. Cards, panes, rows and
-   figures never split across two sheets, a table keeps its header on each sheet and is a table at any width, prose
-   uses the full sheet, and links in prose print their address after them (links anywhere else do not).
-   Mark anything else that is screen-only with data-s4-print="hide". Lives in s4.utilities so it beats every component. */
+/* Orion print (round 0056): paper is white with dark text, screen-only chrome is gone, glass is solid, cards and rows never
+   split, tables keep their header on each sheet, prose uses the full sheet, links in prose print their address.
+   Mark anything else screen-only with data-s4-print="hide". Lives in s4.utilities so it beats every component. */
 @layer s4.utilities {
   @page { margin: 16mm; }
   @media print {
@@ -2804,13 +2833,13 @@
     .s4-prose { max-inline-size: none; }
 
     /* ---------- chrome stays on the screen ---------- */
-    .s4-nav-bar, .s4-nav-rail, .s4-fab, .s4-toolbar, .s4-snackbar-host, .s4-snackbar, .s4-tooltip, .s4-rich-tooltip,
+    .s4-nav-bar, .s4-nav-rail, .s4-fab, .s4-jump-pill, .s4-selection-bar, .s4-index, .s4-toolbar, .s4-snackbar-host, .s4-snackbar, .s4-tooltip, .s4-rich-tooltip,
     .s4-titlebar, .s4-window-controls, .s4-swipe-actions, .s4-drag-handle, .s4-app-bar-back, .s4-app-bar-actions,
     .s4-skeleton, .s4-reward, .s4-states[data-state="loading"] .s4-skeleton, dialog:not([open]), [data-s4-print="hide"] { display: none; }
     dialog::backdrop { background: none; }
 
     /* ---------- glass is solid ---------- */
-    .s4-glass, .s4-top-app-bar, .s4-menu, .s4-dialog, .s4-bottom-sheet, .s4-side-sheet, .s4-fab, .s4-banner {
+    .s4-glass, .s4-media-chip, .s4-media-bar, .s4-chart-tip, .s4-top-app-bar, .s4-menu, .s4-dialog, .s4-bottom-sheet, .s4-side-sheet, .s4-fab, .s4-banner {
       background-color: Canvas;
       -webkit-backdrop-filter: none;
       backdrop-filter: none;
@@ -6501,18 +6530,29 @@
   [data-selectable] > * { -webkit-touch-callout: none; }
   [data-selectable][data-selecting] > * { user-select: none; -webkit-user-select: none; }
 
+  /* The selection bar (0085, 0097): floating glass near the bottom, fixed size, after the content in .s4-app-body. See README. */
   .s4-selection-bar {
     display: flex;
     align-items: center;
     gap: var(--s4-space-1);
-    min-block-size: var(--s4-size-top-app-bar, var(--s4-space-16));
-    padding-inline: var(--s4-space-2) var(--s4-space-2);
-    border-radius: var(--s4-shape-control);
-    background: var(--md-sys-color-secondary-container);
-    color: var(--md-sys-color-on-secondary-container);
+    box-sizing: border-box;
+    inline-size: min(calc(100% - 2 * var(--s4-space-4)), var(--s4-selection-bar-max, 640px));
+    min-block-size: var(--s4-size-toolbar);
+    margin-inline: auto;
+    padding-inline: var(--s4-space-2);
+    border-radius: var(--s4-shape-toolbar);
+    background: var(--md-sys-color-surface-container);
+    color: var(--md-sys-color-on-surface);
     min-inline-size: 0;
   }
+  .s4-app-body > .s4-selection-bar, .s4-selection-bar[data-float] {
+    position: sticky;
+    inset-block-end: calc(var(--s4-app-inset-bottom, env(safe-area-inset-bottom, 0px)) + var(--s4-space-4));
+    z-index: var(--s4-z-fab);
+    margin-block: var(--s4-space-4);
+  }
   .s4-selection-bar[hidden] { display: none; }
+  .s4-app-body:has(> .s4-selection-bar:not([hidden])) .s4-fab[data-fixed] { visibility: hidden; }
   .s4-selection-count {
     flex: 1;
     min-inline-size: 0;
@@ -6526,17 +6566,12 @@
     overflow: hidden;
     text-overflow: ellipsis;
   }
-  /* inside the top app bar it takes the bar's place while anything is selected */
-  .s4-top-app-bar > .s4-selection-bar { flex: 1; grid-column: 1 / -1; min-block-size: 0; align-self: center; }   /* the whole bar, not the lead slot (decision 0085) */
-  /* actions as words beside their icons (decision 0085): <button class="s4-button" data-variant="text"><span class="s4-icon"
-     data-icon="export"></span><span class="s4-button-label">Export</span></button>; under 840 the words go and the icon
-     stays, the label still the button's name */
+  /* words beside icons from 840 (0085) */
   .s4-selection-bar > .s4-button { --_fg: var(--md-sys-color-on-secondary-container); }
   @container s4-app (width < 840px) {
     .s4-selection-bar > .s4-button { --_pad: var(--s4-space-2); }
     .s4-selection-bar > .s4-button > .s4-button-label { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   }
-  .s4-top-app-bar[data-selecting] > :not(.s4-selection-bar) { display: none; }
   @media (forced-colors: active) { .s4-selection-bar, [data-selectable] > [data-picked] > .s4-list-item { outline: 1px solid Highlight; } }
 }
 
@@ -6637,8 +6672,8 @@
     gap: var(--s4-space-1);
     padding: var(--s4-space-2) var(--s4-space-3);
     border-radius: var(--md-sys-shape-corner-medium);
-    background: var(--md-sys-color-inverse-surface);
-    color: var(--md-sys-color-inverse-on-surface);
+    background: var(--md-sys-color-surface-container);   /* glass while it reads a point (glass.css, decision 0097) */
+    color: var(--md-sys-color-on-surface);
     font-family: var(--md-sys-typescale-body-small-font);
     font-size: var(--md-sys-typescale-body-small-size);
     line-height: var(--md-sys-typescale-body-small-line-height);
@@ -11095,17 +11130,9 @@
 }
 
 /* ---- switch/switch.css ---- */
-/* Switch (M3)
-   <label class="s4-switch"><input type="checkbox" role="switch"><span class="s4-switch-track"><span class="s4-switch-handle"></span></span>Autopay</label>
-   data-icons on the label shows a check (on) / close (off) icon in the handle. Put the label text before the track to
-   end-align the switch (settings rows).
-   The native checkbox sits invisibly over the 48dp target, so keyboard, forms and screen readers work as usual.
-   Track 52x32 (--s4-size-switch-width x --s4-size-switch; compact density 40x20, Windows 11's toggle, decision 0086). Every
-   other size follows the track's height h: off, an outline handle h/2 (3h/4 with icons); on, primary track and a 3h/4
-   on-primary handle; hover adds h/16, press makes it 7h/8; the handle's center sits h/2 from either end. The handle slides on the fast-spatial spring.
-   No state-layer halo: the handle grows a little on hover and more on press (decision 0043). */
+/* Switch (M3). Handle: one 3h/4 box, scaled (Morph), travelling (Ink); glass while held (0097). See README. */
 @layer s4.components {
-  .s4-switch:dir(rtl) { --_dir: -1; }   /* the handle travels from the inline start */
+  .s4-switch:dir(rtl) { --_dir: -1; } 
   .s4-switch {
     position: relative;
     --_track: var(--md-sys-color-surface-container-highest);
@@ -11113,7 +11140,8 @@
     --_handle: var(--md-sys-color-outline);
     --_w: var(--s4-size-switch-width);
     --_h: var(--s4-size-switch);
-    --_handle-size: calc(var(--_h) / 2);
+    --_k: calc(2 / 3);
+    --_knob: var(--md-sys-color-on-surface);
     --_icon-color: var(--md-sys-color-surface-container-highest);
     --_state: var(--md-sys-color-on-surface);
     --_x: calc(var(--_h) / 2);
@@ -11160,22 +11188,36 @@
     transform: translateY(-50%);
   }
   .s4-switch-handle {
+    --_hs: calc(var(--_h) * 3 / 4);
     position: absolute;
-    inset-inline-start: var(--_x);
+    inset-inline-start: 0;
     top: 50%;
     display: grid;
     place-items: center;
-    width: var(--_handle-size);
-    height: var(--_handle-size);
+    width: var(--_hs);
+    height: var(--_hs);
     border-radius: var(--md-sys-shape-corner-full);
     background: var(--_handle);
     color: var(--_icon-color);
-    transform: translate(calc(-50% * var(--_dir, 1)), -50%);
-    transition: 
-      inset-inline-start var(--s4-motion-ink),
-      width var(--s4-motion-ink),
-      height var(--s4-motion-ink),
+    translate: calc((var(--_x) - var(--_hs) / 2) * var(--_dir, 1)) 0;
+    transform: translateY(-50%) scale(var(--_k));
+    transition:
+      translate var(--s4-motion-ink),
+      transform var(--s4-motion-morph),
       background-color var(--s4-motion-state);
+  }
+  .s4-switch-handle::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    background-color: color-mix(in srgb, var(--_knob) calc(var(--s4-glass-tint-opacity-knob) * 100%), transparent);
+    box-shadow: inset 0 0 0 var(--s4-size-hairline) color-mix(in srgb, var(--_knob) calc(var(--s4-glass-knob-line) * 100%), transparent);
+    -webkit-backdrop-filter: blur(var(--s4-glass-blur-knob)) saturate(var(--s4-glass-saturation-float));
+    backdrop-filter: blur(var(--s4-glass-blur-knob)) saturate(var(--s4-glass-saturation-float));
+    transition: opacity var(--s4-motion-state);
   }
   /* icons drawn with a mask so they take the handle's content color */
   .s4-switch-handle::after {
@@ -11193,27 +11235,32 @@
     --_track: var(--md-sys-color-primary);
     --_border: var(--md-sys-color-primary);
     --_handle: var(--md-sys-color-on-primary);
-    --_handle-size: calc(var(--_h) * 3 / 4);
+    --_k: 1;
+    --_knob: var(--md-sys-color-on-primary);
     --_icon-color: var(--md-sys-color-primary);   /* M3 says on-primary-container; primary always contrasts with the on-primary handle, also in monochrome */
     --_state: var(--md-sys-color-primary);
     --_x: calc(var(--_w) - var(--_h) / 2);
   }
 
   /* ---------- icons ---------- */
-  .s4-switch[data-icons] { --_handle-size: calc(var(--_h) * 3 / 4); --_mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6.4 19 5 17.6 10.6 12 5 6.4 6.4 5 12 10.6 17.6 5 19 6.4 13.4 12 19 17.6 17.6 19 12 13.4Z'/%3E%3C/svg%3E"); }
+  .s4-switch[data-icons] { --_k: 1; --_mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6.4 19 5 17.6 10.6 12 5 6.4 6.4 5 12 10.6 17.6 5 19 6.4 13.4 12 19 17.6 17.6 19 12 13.4Z'/%3E%3C/svg%3E"); }
   .s4-switch[data-icons]:has(> input:checked) { --_mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9.55 18 3.85 12.3 5.275 10.875 9.55 15.15 18.725 5.975 20.15 7.4Z'/%3E%3C/svg%3E"); }
   .s4-switch[data-icons] .s4-switch-handle::after { opacity: 1; }
 
   /* ---------- hover, focus, pressed: the handle answers by growing a little; no halo, no color change (decision 0043) ---------- */
   @media (hover: hover) {
-    .s4-switch:hover:not(:has(> input:disabled)) { --_handle-size: calc(var(--_h) / 2 + var(--_h) / 16); }
-    .s4-switch:hover:not(:has(> input:disabled)):is(:has(> input:checked), [data-icons]) { --_handle-size: calc(var(--_h) * 3 / 4 + var(--_h) / 16); }
+    .s4-switch:hover:not(:has(> input:disabled)) { --_k: calc(3 / 4); }
+    .s4-switch:hover:not(:has(> input:disabled)):is(:has(> input:checked), [data-icons]) { --_k: calc(13 / 12); }
   }
   .s4-switch:has(> input:focus-visible) .s4-switch-track {
     outline: var(--s4-focus-ring-width) solid var(--s4-focus-ring-color);
     outline-offset: var(--s4-focus-ring-offset);
   }
-  .s4-switch:active:not(:has(> input:disabled)) { --_handle-size: calc(var(--_h) * 7 / 8); }
+  .s4-switch.s4-switch:is(:active, :has(> input:active), [data-s4-moving]):not(:has(> input:disabled)) { --_k: 1; }
+  @media not (forced-colors: active) {
+    .s4-switch.s4-switch:is(:active, :has(> input:active), [data-s4-moving]):not(:has(> input:disabled)) .s4-switch-handle { background-color: transparent; }
+    .s4-switch.s4-switch:is(:active, :has(> input:active), [data-s4-moving]):not(:has(> input:disabled)) .s4-switch-handle::before { opacity: 1; }
+  }
 
   /* ---------- disabled ---------- */
   .s4-switch:has(> input:disabled) {
@@ -13132,6 +13179,146 @@
   @media (forced-colors: active) { .s4-snackbar { border: 1px solid CanvasText; } }
 }
 
+/* ---- jump-pill/jump-pill.css ---- */
+/* Jump pill (0097): glass "New Items" / "Back to Top" pill, fixed size, Emerges. See README. */
+@layer s4.components {
+  .s4-jump-pill {
+    position: fixed;
+    inset-inline: 0;
+    margin-inline: auto;
+    inset-block-end: calc(var(--s4-app-inset-bottom, env(safe-area-inset-bottom, 0px)) + var(--s4-space-4));
+    z-index: var(--s4-z-fab);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--s4-space-2);
+    inline-size: fit-content;
+    box-sizing: border-box;
+    min-block-size: var(--s4-size-touch-target);
+    padding-inline: var(--s4-space-4);
+    border-radius: calc(var(--s4-size-touch-target) / 2);
+    background: var(--md-sys-color-surface-container);
+    color: var(--md-sys-color-on-surface);
+    font: var(--md-sys-typescale-label-large-weight) var(--md-sys-typescale-label-large-size) var(--md-sys-typescale-label-large-font);
+    white-space: nowrap;
+  }
+  .s4-jump-pill[data-place="top"] { inset-block: calc(var(--s4-size-top-app-bar, var(--s4-space-16)) + var(--s4-space-3)) auto; }
+  .s4-jump-pill[data-contained] { position: absolute; }
+  .s4-jump-pill > .s4-icon { inline-size: var(--s4-space-5); block-size: var(--s4-space-5); }
+}
+
+/* ---- media-overlay/media-overlay.css ---- */
+/* Media overlay (0097): glass chips and a play strip over a picture. See README. */
+@layer s4.components {
+  .s4-media-overlay {
+    position: relative;
+    isolation: isolate;
+    margin: 0;
+    overflow: hidden;
+    border-radius: var(--md-sys-shape-corner-extra-large);
+    background: var(--md-sys-color-surface-container-highest);
+    min-inline-size: 0;
+  }
+  .s4-media-overlay > :is(img, video, picture, canvas, svg) { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; }
+  .s4-media-chip {
+    position: absolute;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s4-space-2);
+    box-sizing: border-box;
+    max-inline-size: calc(100% - 2 * var(--s4-space-3));
+    min-block-size: calc(var(--s4-space-8) + var(--s4-space-1));
+    padding-inline: var(--s4-space-3);
+    border-radius: var(--md-sys-shape-corner-full);
+    background: var(--md-sys-color-surface-container);
+    color: var(--md-sys-color-on-surface);
+    font: var(--md-sys-typescale-label-large-weight) var(--md-sys-typescale-label-large-size)/var(--md-sys-typescale-label-large-line-height) var(--md-sys-typescale-label-large-font);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .s4-media-chip > .s4-icon { inline-size: var(--s4-space-5); block-size: var(--s4-space-5); }
+  .s4-media-chip { inset-block-end: var(--s4-space-3); inset-inline-start: var(--s4-space-3); }
+  .s4-media-chip[data-place$="end"] { inset-inline: auto var(--s4-space-3); }
+  .s4-media-chip[data-place^="top"] { inset-block: var(--s4-space-3) auto; }
+  .s4-media-bar {
+    position: absolute;
+    inset-inline: var(--s4-space-3);
+    inset-block-end: var(--s4-space-3);
+    display: flex;
+    align-items: center;
+    gap: var(--s4-space-1);
+    box-sizing: border-box;
+    min-block-size: var(--s4-size-touch-target);
+    padding-inline: var(--s4-space-1) var(--s4-space-4);
+    border-radius: var(--md-sys-shape-corner-full);
+    background: var(--md-sys-color-surface-container);
+    color: var(--md-sys-color-on-surface);
+  }
+  .s4-media-bar > .s4-slider { flex: 1; min-inline-size: 0; }
+  .s4-media-bar .s4-icon { --s4-icon-duo-opacity: 1; }
+  .s4-media-time {
+    font-size: var(--md-sys-typescale-label-medium-size);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+}
+
+/* ---- fast-index/fast-index.css ---- */
+/* Fast-scroll index (0097): letter rail and a glass bubble. See README. */
+@layer s4.components {
+  .s4-index {
+    --_w: calc(var(--s4-space-6) + var(--s4-space-1));
+    position: absolute;
+    inset-block: var(--s4-space-2);
+    inset-inline-end: 0;
+    z-index: var(--s4-z-sticky);
+    inline-size: var(--_w);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .s4-index-letter {
+    display: grid;
+    place-items: center;
+    flex: 1 1 0;
+    min-block-size: 0;
+    inline-size: 100%;
+    color: var(--md-sys-color-on-surface-variant);
+    font-family: var(--md-sys-typescale-label-medium-font);
+    font-size: var(--md-sys-typescale-label-small-size);
+    font-weight: var(--md-sys-typescale-label-large-weight);
+    text-decoration: none;
+  }
+  .s4-index-letter { position: relative; }
+  .s4-index-letter::after { content: ""; position: absolute; inset-block: -4px; inset-inline: 0; }
+  .s4-index-letter:focus-visible { outline-offset: calc(-1 * var(--s4-focus-ring-width)); }
+  .s4-index-bubble {
+    position: absolute;
+    inset-inline-end: calc(var(--_w) + var(--s4-space-2));
+    inset-block-start: var(--_y, 50%);
+    translate: 0 -50%;
+    box-sizing: border-box;
+    min-inline-size: var(--s4-size-touch-target);
+    padding: var(--s4-space-3) var(--s4-space-4);
+    border-radius: var(--md-sys-shape-corner-full);
+    background: var(--md-sys-color-surface-container);
+    color: var(--md-sys-color-on-surface);
+    font: var(--md-sys-typescale-label-large-weight) var(--md-sys-typescale-label-large-size)/var(--md-sys-typescale-label-large-line-height) var(--md-sys-typescale-label-large-font);
+    text-align: center;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transform: translateX(calc(var(--s4-space-3) * var(--_dir, 1)));
+    transition: transform var(--s4-motion-emerge), opacity var(--s4-motion-state);
+  }
+  .s4-index:dir(rtl) { --_dir: -1; }
+  .s4-index[data-held] .s4-index-bubble { opacity: 1; transform: none; }
+}
+
 /* ---- tooltip/tooltip.css ---- */
 /* Tooltips (M3)
    Plain: any element with data-tooltip="Copy to clipboard" (usually an icon button). Shows on hover after a short delay, on
@@ -13187,44 +13374,23 @@
 }
 
 /* ---- glass/glass.css ---- */
-/* Orion glass layer (decision 0004). Loaded after components, so it only changes how floating chrome is painted:
-   components give these surfaces a solid M3 role; this layer turns them into very clear glass.
-
-   Where glass goes: floating chrome and overlays only. Never content (cards, panes, lists, fields, tables).
-     chrome   top app bar once content scrolls under it, nav bar, modal or expanded nav rail, floating and docked toolbars
-     overlays menus, dialogs, bottom and side sheets, rich tooltips, plain tooltips and snackbars (decision 0042)
-     floating actions FABs (tinted with their own color)
-
-   Values (decision 0021, from the owner's Glass Playground): tint 75%, blur 8px, color boost 150%, no sheen.
-   The edge (decision 0088, flat glass, amended 2026-12-04 and 2026-12-05): one device-pixel line, --s4-glass-edge-line, drawn
-   in the glass's own text color (20% on light glass, 17% on dark glass, by the glass's own lightness, so a light FAB gets a
-   dark line and dark glass a light one), all the way round floating glass and only on the content-facing edge of a docked
-   bar. No rim, no glow, no shade, no lit top.
-   Guarantee: the backdrop filter compresses what shows through (contrast, brightness) so on-surface text on the glass meets
-   WCAG AA over any backdrop for every seed (scripts/check-glass.mjs proves it). To keep that true, every glass surface
-   redefines on-surface-variant as on-surface: secondary text on glass is drawn in the main text color.
-   High contrast, reduced transparency, data-glass="off" and browsers without backdrop-filter make the tokens solid. */
+/* Orion glass layer (decisions 0004, 0021, 0088, 0097). Loaded after components; it only paints floating chrome as very clear glass.
+   Where: floating chrome and overlays only (docked bars, menus, dialogs, sheets, tooltips, snackbars, FABs, and what lies over content, 0097). Never content.
+   Values: tint 75%, blur 8px, color boost 150%; the edge is one device-pixel line in the glass's own text color (0088).
+   Guarantee: on-surface text meets WCAG AA over any backdrop for every seed (scripts/check-glass.mjs), so glass redefines
+   on-surface-variant as on-surface. High contrast, reduced transparency, data-glass="off" and no backdrop-filter make it solid. */
 @layer s4.glass {
-  /* THE LINE (decision 0088; issues 141, 144): one device pixel (1px, .5px at 2x, a third at 3x) in the glass's own text
-     color (on-surface on surface glass, the FAB's on-color on a FAB) at --_line-strength, 20% (17% on dark glass, below).
-     --s4-glass-edge-line is defined here so it resolves against the element that draws it; every glass surface reads it
-     with --_hair, so the tab bar and a menu draw the same line. */
-  /* --s4-size-hairline is the public width of the glass line, one device pixel (GitHub #7; not --s4-space-hairline, the
-     2px seam between joined shapes, decision 0060): an app's own glass draws its line as
-     `box-shadow: inset 0 0 0 var(--s4-size-hairline) var(--s4-glass-edge-line)`; --_hair is its old private name. */
+  /* THE LINE (0088): one device pixel in the glass's own text color at --_line-strength, read by every glass surface with
+     --_hair. --s4-size-hairline is its public width (not --s4-space-hairline, 0060). */
   :where(:root) { --s4-size-hairline: 1px; --_hair: var(--s4-size-hairline); --_line-strength: 20%; }   /* no weight of its own, so every rule below that turns the line off wins (issue 142) */
   @media (resolution >= 2dppx) { :where(:root) { --s4-size-hairline: .5px; } }
   @media (resolution >= 3dppx) { :where(:root) { --s4-size-hairline: calc(1px / 3); } }
-  :where(:root, [data-theme], .s4-glass, .s4-top-app-bar, .s4-site-header, .s4-site-panel, .s4-nav-bar, .s4-nav-rail, .s4-toolbar, .s4-menu, .s4-dialog, .s4-bottom-sheet, .s4-side-sheet, .s4-rich-tooltip, .s4-tooltip, .s4-snackbar, .s4-fab) {
+  :where(:root, [data-theme], .s4-glass, .s4-top-app-bar, .s4-site-header, .s4-site-panel, .s4-nav-bar, .s4-nav-rail, .s4-toolbar, .s4-menu, .s4-dialog, .s4-bottom-sheet, .s4-side-sheet, .s4-rich-tooltip, .s4-tooltip, .s4-snackbar, .s4-selection-bar, .s4-jump-pill, .s4-media-chip, .s4-media-bar, .s4-index-bubble, .s4-chart-tip, .s4-fab) {
     --s4-glass-edge-line: color-mix(in srgb, currentColor var(--_line-strength), transparent);
   }
-  /* by the glass's own lightness: a light line (dark glass) takes a little less, so that it reads as the 16% white 0088 first
-     drew and a dark line (light glass) as its 20% ink. The strength is scaled by the line color's own oklch lightness l:
-     min(1, 1.03 - .18 l), so on-surface in dark mode (l .95) is drawn at 17% and in light mode (l .2) at 20%, a FAB's dark on-color
-     on a light FAB at 19 to 20% and a light one on a dark FAB at 17%, in either mode and in a scoped data-theme. Browsers
-     without relative colors from currentColor draw 20% everywhere. */
+  /* strength scaled by the line color's lightness l: min(1, 1.03 - .18 l), 17% on dark glass, 20% on light; plain 20% without relative colors */
   @supports (color: oklch(from currentColor l c h / calc(alpha * min(1, 1.03 - .18 * l)))) {
-    :where(:root, [data-theme], .s4-glass, .s4-top-app-bar, .s4-site-header, .s4-site-panel, .s4-nav-bar, .s4-nav-rail, .s4-toolbar, .s4-menu, .s4-dialog, .s4-bottom-sheet, .s4-side-sheet, .s4-rich-tooltip, .s4-tooltip, .s4-snackbar, .s4-fab) {
+    :where(:root, [data-theme], .s4-glass, .s4-top-app-bar, .s4-site-header, .s4-site-panel, .s4-nav-bar, .s4-nav-rail, .s4-toolbar, .s4-menu, .s4-dialog, .s4-bottom-sheet, .s4-side-sheet, .s4-rich-tooltip, .s4-tooltip, .s4-snackbar, .s4-selection-bar, .s4-jump-pill, .s4-media-chip, .s4-media-bar, .s4-index-bubble, .s4-chart-tip, .s4-fab) {
       --s4-glass-edge-line: oklch(from color-mix(in srgb, currentColor var(--_line-strength), transparent) l c h / calc(alpha * min(1, 1.03 - .18 * l)));
     }
   }
@@ -13247,7 +13413,7 @@
          .s4-side-sheet,
          .s4-rich-tooltip,
          .s4-tooltip,
-         .s4-snackbar) {
+         .s4-snackbar, .s4-selection-bar, .s4-jump-pill, .s4-media-chip, .s4-media-bar, .s4-index-bubble, .s4-chart-tip) {
     --_glass-tint: var(--s4-glass-tint-opacity-float);
     background-color: color-mix(in srgb, var(--s4-glass-tint-float) calc(var(--_glass-tint) * 100%), transparent);
     /* depth comes from the transparency, not from a shadow (0013, 0017). Floating glass ends in one even line all the way
@@ -13257,10 +13423,7 @@
     -webkit-backdrop-filter: blur(var(--s4-glass-blur-float)) saturate(var(--s4-glass-saturation-float)) contrast(var(--s4-glass-backdrop-contrast-float)) brightness(var(--s4-glass-backdrop-brightness-float));
     backdrop-filter: blur(var(--s4-glass-blur-float)) saturate(var(--s4-glass-saturation-float)) contrast(var(--s4-glass-backdrop-contrast-float)) brightness(var(--s4-glass-backdrop-brightness-float));
   }
-  /* FLOATING ACTION BUTTONS (decision 0025): glass too, tinted with the FAB's own color (--_bg) instead of the surface color, so
-     it keeps its identity (primary-container by default, or the data-color it sets). Its icon and label keep the FAB's own
-     on-color; scripts/check-glass.mjs proves that pair too. Its line follows the same rule as every glass surface (0088, amended): the FAB's own
-     on-color (20% on a light FAB, 17% on a dark one), so a light FAB gets a dark line. */
+  /* FLOATING ACTION BUTTONS (0025): glass tinted with the FAB's own color (--_bg). */
   :where(.s4-fab:not([data-glass="off"], .s4-nav-rail *)) {
     --_glass-tint: var(--s4-glass-tint-opacity-fab);
     background-color: color-mix(in srgb, var(--_bg) calc(var(--_glass-tint) * 100%), transparent);
@@ -13268,13 +13431,7 @@
     -webkit-backdrop-filter: blur(var(--s4-glass-blur-float)) saturate(var(--s4-glass-saturation-float)) contrast(var(--s4-glass-backdrop-contrast-float)) brightness(var(--s4-glass-backdrop-brightness-float));
     backdrop-filter: blur(var(--s4-glass-blur-float)) saturate(var(--s4-glass-saturation-float)) contrast(var(--s4-glass-backdrop-contrast-float)) brightness(var(--s4-glass-backdrop-brightness-float));
   }
-  /* ITEMS ON GLASS (decision 0043, replaces 0015): a filled thing on glass is a tint, not an opaque patch. Inside a glass
-     surface the neutral container roles become the text color at a low opacity and the selection role becomes the accent
-     at a low opacity (its text is on-surface), so fields, chips, neutral and tonal buttons, the nav pill and checked menu
-     items all read as part of the glass. Primary actions stay solid. scripts/check-glass.mjs proves on-surface text on
-     both tints. Where glass turns solid (high contrast, reduced transparency) the tints simply sit on the solid surface.
-     .s4-glass[data-glass-scope="self"] (GitHub #15) is glass for the surface alone: its tint, blur and line, with none of
-     these remaps reaching inside, for an app's own floating chrome whose contents keep their own roles. */
+  /* ITEMS ON GLASS (0043, replaces 0015): a filled thing on glass is a tint, never an opaque patch; check-glass proves each. */
   :where(.s4-glass:not([data-glass-scope="self"]),
          .s4-top-app-bar[data-scrolled],
          .s4-site-header[data-scrolled],
@@ -13288,7 +13445,7 @@
          .s4-side-sheet,
          .s4-rich-tooltip,
          .s4-tooltip,
-         .s4-snackbar) {
+         .s4-snackbar, .s4-selection-bar, .s4-jump-pill, .s4-media-chip, .s4-media-bar, .s4-index-bubble, .s4-chart-tip) {
     --md-sys-color-on-surface-variant: var(--md-sys-color-on-surface);
     --_fill: color-mix(in srgb, var(--md-sys-color-on-surface) calc(var(--s4-glass-fill-opacity) * 100%), transparent);
     --md-sys-color-surface-container-lowest: var(--_fill);
@@ -13299,10 +13456,7 @@
     --md-sys-color-secondary-container: color-mix(in srgb, var(--md-sys-color-primary) calc(var(--s4-glass-fill-selected-opacity) * 100%), transparent);
     --md-sys-color-on-secondary-container: var(--md-sys-color-on-surface);
   }
-  /* DOCKED GLASS (decisions 0064, 0088): a bar that sits against the screen edge (the top bar once content scrolls under it,
-     the site header, the nav bar, a docked toolbar, an overlay rail) runs off the screen on three sides, so it draws the same
-     line as floating glass (same token, same width, its own text color) only on the edge that faces the content. The tab bar is the reference
-     every glass surface matches. */
+  /* DOCKED GLASS (0064, 0088): a bar against the screen edge draws one hairline on its content-facing edge, no rim, glow or shade. */
   :where(.s4-top-app-bar[data-scrolled], .s4-site-header[data-scrolled]) { box-shadow: inset 0 calc(-1 * var(--_hair)) 0 0 var(--s4-glass-edge-line); }
   :where(.s4-nav-bar, .s4-toolbar[data-type="docked"]) { box-shadow: inset 0 var(--_hair) 0 0 var(--s4-glass-edge-line); }
   :where(.s4-nav-rail:is([data-modal], [data-overlay])) { box-shadow: inset calc(-1 * var(--_hair)) 0 0 0 var(--s4-glass-edge-line); }
@@ -13320,7 +13474,7 @@
   :where(.s4-toolbar[data-color="vibrant"]) { --_glass-tint: var(--s4-glass-tint-opacity-fab-color); background-color: color-mix(in srgb, var(--md-sys-color-primary-container) calc(var(--_glass-tint) * 100%), transparent); }
 
   /* medium contrast: firmer glass (high contrast is already solid through the tokens) */
-  :where(:root[data-contrast="medium"]) :where(.s4-glass, .s4-top-app-bar[data-scrolled], .s4-site-header[data-scrolled], .s4-site-panel[data-open], .s4-nav-bar, .s4-nav-rail:is([data-modal], [data-overlay]), .s4-toolbar, .s4-menu, .s4-dialog, .s4-bottom-sheet, .s4-side-sheet, .s4-rich-tooltip, .s4-tooltip, .s4-snackbar) {
+  :where(:root[data-contrast="medium"]) :where(.s4-glass, .s4-top-app-bar[data-scrolled], .s4-site-header[data-scrolled], .s4-site-panel[data-open], .s4-nav-bar, .s4-nav-rail:is([data-modal], [data-overlay]), .s4-toolbar, .s4-menu, .s4-dialog, .s4-bottom-sheet, .s4-side-sheet, .s4-rich-tooltip, .s4-tooltip, .s4-snackbar, .s4-selection-bar, .s4-jump-pill, .s4-media-chip, .s4-media-bar, .s4-index-bubble, .s4-chart-tip) {
     --_glass-tint: var(--s4-glass-tint-opacity-medium-contrast);
   }
 
@@ -13333,10 +13487,7 @@
     :where(.s4-dialog:modal, .s4-bottom-sheet:modal, .s4-side-sheet:modal) { --_glass-tint: var(--s4-glass-tint-opacity-modal-phone); }
   }
 
-  /* dense glass (GitHub #10), opt-in only: glass an app marks data-glass="dense" (a menu or popup whose items are sentences,
-     over busy text) takes the modal tint, so the sentences behind do not read through its own lines. Nothing turns dense by
-     itself: every other glass keeps the owner's 75%. Medium contrast keeps whichever is firmer; high contrast is solid
-     through the tokens. */
+  /* dense glass (GitHub #10), opt-in: data-glass="dense" for a menu or popup of sentences, firmer tint. */
   :where(.s4-glass[data-glass="dense"], .s4-menu[data-glass="dense"], .s4-toolbar[data-glass="dense"], .s4-rich-tooltip[data-glass="dense"], .s4-side-sheet[data-glass="dense"], .s4-bottom-sheet[data-glass="dense"]) {
     --_glass-tint: var(--s4-glass-tint-opacity-dense);
   }
@@ -13356,15 +13507,13 @@
     backdrop-filter: none;
   }
 
-  /* Text on glass is proven for on-surface only (decision 0043). Accent or error colored text is not, so a text button
-     or error item on a glass panel mixes its color toward on-surface until it clears 4.5:1 against the worst backdrop
-     (found by the dial presets pass with a seeded accent, round 0056). Colored FABs are the recorded exception (0028, 0032). */
-  :where(.s4-menu, .s4-dialog, .s4-bottom-sheet, .s4-side-sheet, .s4-rich-tooltip, .s4-toolbar, .s4-snackbar, .s4-glass:not([data-glass-scope="self"]))
+  /* Text on glass is proven for on-surface only (0043): accent or error text is not, so it reads on-surface here. */
+  :where(.s4-menu, .s4-dialog, .s4-bottom-sheet, .s4-side-sheet, .s4-rich-tooltip, .s4-toolbar, .s4-snackbar, .s4-selection-bar, .s4-jump-pill, .s4-media-chip, .s4-media-bar, .s4-index-bubble, .s4-chart-tip, .s4-glass:not([data-glass-scope="self"]))
   :is(.s4-menu-item[data-color="error"], .s4-button[data-variant="text"][data-color="error"]):not([data-glass="off"]) {
     --_fg: color-mix(in srgb, var(--md-sys-color-error) 35%, var(--md-sys-color-on-surface));
     color: var(--_fg);
   }
-  :where(.s4-menu, .s4-dialog, .s4-bottom-sheet, .s4-side-sheet, .s4-rich-tooltip, .s4-snackbar, .s4-glass:not([data-glass-scope="self"]))
+  :where(.s4-menu, .s4-dialog, .s4-bottom-sheet, .s4-side-sheet, .s4-rich-tooltip, .s4-snackbar, .s4-selection-bar, .s4-jump-pill, .s4-media-chip, .s4-media-bar, .s4-index-bubble, .s4-chart-tip, .s4-glass:not([data-glass-scope="self"]))
   :is(.s4-button[data-variant="text"]:not([data-color])):not([data-glass="off"]) {
     --_fg: color-mix(in srgb, var(--md-sys-color-primary) 35%, var(--md-sys-color-on-surface));
     color: var(--_fg);
@@ -13374,40 +13523,34 @@
   :where([data-glass="off"]) { --_glass-tint: 1; box-shadow: revert-layer; -webkit-backdrop-filter: none; backdrop-filter: none; }
 
   /* solid fallbacks (high contrast, reduced transparency, no backdrop-filter): back to the component's own box-shadow (flat since 0017) */
-  :where(:root[data-contrast="high"]) :where(.s4-glass, .s4-top-app-bar[data-scrolled], .s4-site-header[data-scrolled], .s4-site-panel[data-open], .s4-nav-bar, .s4-nav-rail:is([data-modal], [data-overlay]), .s4-toolbar, .s4-menu, .s4-dialog, .s4-bottom-sheet, .s4-side-sheet, .s4-rich-tooltip, .s4-tooltip, .s4-snackbar) { box-shadow: revert-layer; }
+  :where(:root[data-contrast="high"]) :where(.s4-glass, .s4-top-app-bar[data-scrolled], .s4-site-header[data-scrolled], .s4-site-panel[data-open], .s4-nav-bar, .s4-nav-rail:is([data-modal], [data-overlay]), .s4-toolbar, .s4-menu, .s4-dialog, .s4-bottom-sheet, .s4-side-sheet, .s4-rich-tooltip, .s4-tooltip, .s4-snackbar, .s4-selection-bar, .s4-jump-pill, .s4-media-chip, .s4-media-bar, .s4-index-bubble, .s4-chart-tip) { box-shadow: revert-layer; }
   @media (prefers-reduced-transparency: reduce) {
-    :where(.s4-glass, .s4-top-app-bar[data-scrolled], .s4-site-header[data-scrolled], .s4-site-panel[data-open], .s4-nav-bar, .s4-nav-rail:is([data-modal], [data-overlay]), .s4-toolbar, .s4-menu, .s4-dialog, .s4-bottom-sheet, .s4-side-sheet, .s4-rich-tooltip, .s4-tooltip, .s4-snackbar) { box-shadow: revert-layer; }
+    :where(.s4-glass, .s4-top-app-bar[data-scrolled], .s4-site-header[data-scrolled], .s4-site-panel[data-open], .s4-nav-bar, .s4-nav-rail:is([data-modal], [data-overlay]), .s4-toolbar, .s4-menu, .s4-dialog, .s4-bottom-sheet, .s4-side-sheet, .s4-rich-tooltip, .s4-tooltip, .s4-snackbar, .s4-selection-bar, .s4-jump-pill, .s4-media-chip, .s4-media-bar, .s4-index-bubble, .s4-chart-tip) { box-shadow: revert-layer; }
   }
   @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-    :where(.s4-glass, .s4-top-app-bar[data-scrolled], .s4-site-header[data-scrolled], .s4-site-panel[data-open], .s4-nav-bar, .s4-nav-rail:is([data-modal], [data-overlay]), .s4-toolbar, .s4-menu, .s4-dialog, .s4-bottom-sheet, .s4-side-sheet, .s4-rich-tooltip, .s4-tooltip, .s4-snackbar) { box-shadow: revert-layer; }
+    :where(.s4-glass, .s4-top-app-bar[data-scrolled], .s4-site-header[data-scrolled], .s4-site-panel[data-open], .s4-nav-bar, .s4-nav-rail:is([data-modal], [data-overlay]), .s4-toolbar, .s4-menu, .s4-dialog, .s4-bottom-sheet, .s4-side-sheet, .s4-rich-tooltip, .s4-tooltip, .s4-snackbar, .s4-selection-bar, .s4-jump-pill, .s4-media-chip, .s4-media-bar, .s4-index-bubble, .s4-chart-tip) { box-shadow: revert-layer; }
   }
 
-  /* ITEMS ON GLASS (decision 0015). The app's own UI stays the main thing on the depth the glass gives:
-     - buttons, chips and text fields draw their own color at --s4-glass-item-fill (1 = fully; lower lets the blurred backdrop tint them);
-     - no outlines at rest: text fields and the switch lose theirs (focus, error and disabled keep theirs, they carry meaning; hover adds none);
-     - nothing is outlined (decision 0023); should an unselected chip or the old data-variant="outlined" still draw an --_outline
-       (older markup), it is the frost line, never a dark line on glass.
-     Skipped wherever the glass is solid: high contrast and data-glass="off" are excluded in the selector, the two blocks after it
-     hand everything back to the components for reduced transparency and for browsers without backdrop-filter. */
-  :where(:root:not([data-contrast="high"])) :where(.s4-glass:not([data-glass-scope="self"]), .s4-top-app-bar[data-scrolled], .s4-site-header[data-scrolled], .s4-site-panel[data-open], .s4-nav-bar, .s4-nav-rail:is([data-modal], [data-overlay]), .s4-toolbar, .s4-menu, .s4-dialog, .s4-bottom-sheet, .s4-side-sheet, .s4-rich-tooltip, .s4-tooltip, .s4-snackbar):not([data-glass="off"]) :where(.s4-chip, .s4-button:not([data-variant="text"])) { background: color-mix(in srgb, var(--_bg) calc(var(--s4-glass-item-fill) * 100%), transparent); }
-  :where(:root:not([data-contrast="high"])) :where(.s4-glass:not([data-glass-scope="self"]), .s4-top-app-bar[data-scrolled], .s4-site-header[data-scrolled], .s4-site-panel[data-open], .s4-nav-bar, .s4-nav-rail:is([data-modal], [data-overlay]), .s4-toolbar, .s4-menu, .s4-dialog, .s4-bottom-sheet, .s4-side-sheet, .s4-rich-tooltip, .s4-tooltip, .s4-snackbar):not([data-glass="off"]) :where(.s4-text-field)::before { background: color-mix(in srgb, var(--_bg) calc(var(--s4-glass-item-fill) * 100%), transparent); }
-  :where(:root:not([data-contrast="high"])) :where(.s4-glass:not([data-glass-scope="self"]), .s4-top-app-bar[data-scrolled], .s4-site-header[data-scrolled], .s4-site-panel[data-open], .s4-nav-bar, .s4-nav-rail:is([data-modal], [data-overlay]), .s4-toolbar, .s4-menu, .s4-dialog, .s4-bottom-sheet, .s4-side-sheet, .s4-rich-tooltip, .s4-tooltip, .s4-snackbar):not([data-glass="off"]) :where(.s4-text-field:not(:focus-within, [data-error], :has([aria-invalid="true"]), :has(> :is(input, select, textarea):disabled))) { --_outline: transparent; }
-  :where(:root:not([data-contrast="high"])) :where(.s4-glass:not([data-glass-scope="self"]), .s4-top-app-bar[data-scrolled], .s4-site-header[data-scrolled], .s4-site-panel[data-open], .s4-nav-bar, .s4-nav-rail:is([data-modal], [data-overlay]), .s4-toolbar, .s4-menu, .s4-dialog, .s4-bottom-sheet, .s4-side-sheet, .s4-rich-tooltip, .s4-tooltip, .s4-snackbar):not([data-glass="off"]) :where(.s4-switch:not(:has(> input:checked))) { --_border: transparent; }
-  :where(:root:not([data-contrast="high"])) :where(.s4-glass:not([data-glass-scope="self"]), .s4-top-app-bar[data-scrolled], .s4-site-header[data-scrolled], .s4-site-panel[data-open], .s4-nav-bar, .s4-nav-rail:is([data-modal], [data-overlay]), .s4-toolbar, .s4-menu, .s4-dialog, .s4-bottom-sheet, .s4-side-sheet, .s4-rich-tooltip, .s4-tooltip, .s4-snackbar):not([data-glass="off"]) :where(.s4-chip:not([aria-pressed="true"], [data-elevated], :disabled, [aria-disabled="true"]), .s4-button[data-variant="outlined"]:not([data-color], [aria-pressed="true"], :disabled, [aria-disabled="true"])) { --_outline: var(--s4-glass-item-outline); }
+  /* ITEMS ON GLASS (0015): the app's own UI stays the main thing on the depth the glass gives. */
+  :where(:root:not([data-contrast="high"])) :where(.s4-glass:not([data-glass-scope="self"]), .s4-top-app-bar[data-scrolled], .s4-site-header[data-scrolled], .s4-site-panel[data-open], .s4-nav-bar, .s4-nav-rail:is([data-modal], [data-overlay]), .s4-toolbar, .s4-menu, .s4-dialog, .s4-bottom-sheet, .s4-side-sheet, .s4-rich-tooltip, .s4-tooltip, .s4-snackbar, .s4-selection-bar, .s4-jump-pill, .s4-media-chip, .s4-media-bar, .s4-index-bubble, .s4-chart-tip):not([data-glass="off"]) :where(.s4-chip, .s4-button:not([data-variant="text"])) { background: color-mix(in srgb, var(--_bg) calc(var(--s4-glass-item-fill) * 100%), transparent); }
+  :where(:root:not([data-contrast="high"])) :where(.s4-glass:not([data-glass-scope="self"]), .s4-top-app-bar[data-scrolled], .s4-site-header[data-scrolled], .s4-site-panel[data-open], .s4-nav-bar, .s4-nav-rail:is([data-modal], [data-overlay]), .s4-toolbar, .s4-menu, .s4-dialog, .s4-bottom-sheet, .s4-side-sheet, .s4-rich-tooltip, .s4-tooltip, .s4-snackbar, .s4-selection-bar, .s4-jump-pill, .s4-media-chip, .s4-media-bar, .s4-index-bubble, .s4-chart-tip):not([data-glass="off"]) :where(.s4-text-field)::before { background: color-mix(in srgb, var(--_bg) calc(var(--s4-glass-item-fill) * 100%), transparent); }
+  :where(:root:not([data-contrast="high"])) :where(.s4-glass:not([data-glass-scope="self"]), .s4-top-app-bar[data-scrolled], .s4-site-header[data-scrolled], .s4-site-panel[data-open], .s4-nav-bar, .s4-nav-rail:is([data-modal], [data-overlay]), .s4-toolbar, .s4-menu, .s4-dialog, .s4-bottom-sheet, .s4-side-sheet, .s4-rich-tooltip, .s4-tooltip, .s4-snackbar, .s4-selection-bar, .s4-jump-pill, .s4-media-chip, .s4-media-bar, .s4-index-bubble, .s4-chart-tip):not([data-glass="off"]) :where(.s4-text-field:not(:focus-within, [data-error], :has([aria-invalid="true"]), :has(> :is(input, select, textarea):disabled))) { --_outline: transparent; }
+  :where(:root:not([data-contrast="high"])) :where(.s4-glass:not([data-glass-scope="self"]), .s4-top-app-bar[data-scrolled], .s4-site-header[data-scrolled], .s4-site-panel[data-open], .s4-nav-bar, .s4-nav-rail:is([data-modal], [data-overlay]), .s4-toolbar, .s4-menu, .s4-dialog, .s4-bottom-sheet, .s4-side-sheet, .s4-rich-tooltip, .s4-tooltip, .s4-snackbar, .s4-selection-bar, .s4-jump-pill, .s4-media-chip, .s4-media-bar, .s4-index-bubble, .s4-chart-tip):not([data-glass="off"]) :where(.s4-switch:not(:has(> input:checked))) { --_border: transparent; }
+  :where(:root:not([data-contrast="high"])) :where(.s4-glass:not([data-glass-scope="self"]), .s4-top-app-bar[data-scrolled], .s4-site-header[data-scrolled], .s4-site-panel[data-open], .s4-nav-bar, .s4-nav-rail:is([data-modal], [data-overlay]), .s4-toolbar, .s4-menu, .s4-dialog, .s4-bottom-sheet, .s4-side-sheet, .s4-rich-tooltip, .s4-tooltip, .s4-snackbar, .s4-selection-bar, .s4-jump-pill, .s4-media-chip, .s4-media-bar, .s4-index-bubble, .s4-chart-tip):not([data-glass="off"]) :where(.s4-chip:not([aria-pressed="true"], [data-elevated], :disabled, [aria-disabled="true"]), .s4-button[data-variant="outlined"]:not([data-color], [aria-pressed="true"], :disabled, [aria-disabled="true"])) { --_outline: var(--s4-glass-item-outline); }
 
   @media (prefers-reduced-transparency: reduce) {
-  :where(:root:not([data-contrast="high"])) :where(.s4-glass:not([data-glass-scope="self"]), .s4-top-app-bar[data-scrolled], .s4-site-header[data-scrolled], .s4-site-panel[data-open], .s4-nav-bar, .s4-nav-rail:is([data-modal], [data-overlay]), .s4-toolbar, .s4-menu, .s4-dialog, .s4-bottom-sheet, .s4-side-sheet, .s4-rich-tooltip, .s4-tooltip, .s4-snackbar):not([data-glass="off"]) :where(.s4-chip, .s4-button:not([data-variant="text"])), :where(:root:not([data-contrast="high"])) :where(.s4-glass, .s4-top-app-bar[data-scrolled], .s4-site-header[data-scrolled], .s4-site-panel[data-open], .s4-nav-bar, .s4-nav-rail:is([data-modal], [data-overlay]), .s4-toolbar, .s4-menu, .s4-dialog, .s4-bottom-sheet, .s4-side-sheet, .s4-rich-tooltip, .s4-tooltip, .s4-snackbar):not([data-glass="off"]) :where(.s4-text-field)::before { background: revert-layer; }
-  :where(:root:not([data-contrast="high"])) :where(.s4-glass:not([data-glass-scope="self"]), .s4-top-app-bar[data-scrolled], .s4-site-header[data-scrolled], .s4-site-panel[data-open], .s4-nav-bar, .s4-nav-rail:is([data-modal], [data-overlay]), .s4-toolbar, .s4-menu, .s4-dialog, .s4-bottom-sheet, .s4-side-sheet, .s4-rich-tooltip, .s4-tooltip, .s4-snackbar):not([data-glass="off"]) :where(.s4-text-field:not(:focus-within, [data-error], :has([aria-invalid="true"]), :has(> :is(input, select, textarea):disabled))), :where(:root:not([data-contrast="high"])) :where(.s4-glass, .s4-top-app-bar[data-scrolled], .s4-site-header[data-scrolled], .s4-site-panel[data-open], .s4-nav-bar, .s4-nav-rail:is([data-modal], [data-overlay]), .s4-toolbar, .s4-menu, .s4-dialog, .s4-bottom-sheet, .s4-side-sheet, .s4-rich-tooltip, .s4-tooltip, .s4-snackbar):not([data-glass="off"]) :where(.s4-chip:not([aria-pressed="true"], [data-elevated], :disabled, [aria-disabled="true"]), .s4-button[data-variant="outlined"]:not([data-color], [aria-pressed="true"], :disabled, [aria-disabled="true"])) { --_outline: revert-layer; }
-  :where(:root:not([data-contrast="high"])) :where(.s4-glass:not([data-glass-scope="self"]), .s4-top-app-bar[data-scrolled], .s4-site-header[data-scrolled], .s4-site-panel[data-open], .s4-nav-bar, .s4-nav-rail:is([data-modal], [data-overlay]), .s4-toolbar, .s4-menu, .s4-dialog, .s4-bottom-sheet, .s4-side-sheet, .s4-rich-tooltip, .s4-tooltip, .s4-snackbar):not([data-glass="off"]) :where(.s4-switch:not(:has(> input:checked))) { --_border: revert-layer; }
+  :where(:root:not([data-contrast="high"])) :where(.s4-glass:not([data-glass-scope="self"]), .s4-top-app-bar[data-scrolled], .s4-site-header[data-scrolled], .s4-site-panel[data-open], .s4-nav-bar, .s4-nav-rail:is([data-modal], [data-overlay]), .s4-toolbar, .s4-menu, .s4-dialog, .s4-bottom-sheet, .s4-side-sheet, .s4-rich-tooltip, .s4-tooltip, .s4-snackbar, .s4-selection-bar, .s4-jump-pill, .s4-media-chip, .s4-media-bar, .s4-index-bubble, .s4-chart-tip):not([data-glass="off"]) :where(.s4-chip, .s4-button:not([data-variant="text"])), :where(:root:not([data-contrast="high"])) :where(.s4-glass, .s4-top-app-bar[data-scrolled], .s4-site-header[data-scrolled], .s4-site-panel[data-open], .s4-nav-bar, .s4-nav-rail:is([data-modal], [data-overlay]), .s4-toolbar, .s4-menu, .s4-dialog, .s4-bottom-sheet, .s4-side-sheet, .s4-rich-tooltip, .s4-tooltip, .s4-snackbar, .s4-selection-bar, .s4-jump-pill, .s4-media-chip, .s4-media-bar, .s4-index-bubble, .s4-chart-tip):not([data-glass="off"]) :where(.s4-text-field)::before { background: revert-layer; }
+  :where(:root:not([data-contrast="high"])) :where(.s4-glass:not([data-glass-scope="self"]), .s4-top-app-bar[data-scrolled], .s4-site-header[data-scrolled], .s4-site-panel[data-open], .s4-nav-bar, .s4-nav-rail:is([data-modal], [data-overlay]), .s4-toolbar, .s4-menu, .s4-dialog, .s4-bottom-sheet, .s4-side-sheet, .s4-rich-tooltip, .s4-tooltip, .s4-snackbar, .s4-selection-bar, .s4-jump-pill, .s4-media-chip, .s4-media-bar, .s4-index-bubble, .s4-chart-tip):not([data-glass="off"]) :where(.s4-text-field:not(:focus-within, [data-error], :has([aria-invalid="true"]), :has(> :is(input, select, textarea):disabled))), :where(:root:not([data-contrast="high"])) :where(.s4-glass, .s4-top-app-bar[data-scrolled], .s4-site-header[data-scrolled], .s4-site-panel[data-open], .s4-nav-bar, .s4-nav-rail:is([data-modal], [data-overlay]), .s4-toolbar, .s4-menu, .s4-dialog, .s4-bottom-sheet, .s4-side-sheet, .s4-rich-tooltip, .s4-tooltip, .s4-snackbar, .s4-selection-bar, .s4-jump-pill, .s4-media-chip, .s4-media-bar, .s4-index-bubble, .s4-chart-tip):not([data-glass="off"]) :where(.s4-chip:not([aria-pressed="true"], [data-elevated], :disabled, [aria-disabled="true"]), .s4-button[data-variant="outlined"]:not([data-color], [aria-pressed="true"], :disabled, [aria-disabled="true"])) { --_outline: revert-layer; }
+  :where(:root:not([data-contrast="high"])) :where(.s4-glass:not([data-glass-scope="self"]), .s4-top-app-bar[data-scrolled], .s4-site-header[data-scrolled], .s4-site-panel[data-open], .s4-nav-bar, .s4-nav-rail:is([data-modal], [data-overlay]), .s4-toolbar, .s4-menu, .s4-dialog, .s4-bottom-sheet, .s4-side-sheet, .s4-rich-tooltip, .s4-tooltip, .s4-snackbar, .s4-selection-bar, .s4-jump-pill, .s4-media-chip, .s4-media-bar, .s4-index-bubble, .s4-chart-tip):not([data-glass="off"]) :where(.s4-switch:not(:has(> input:checked))) { --_border: revert-layer; }
   }
   @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  :where(:root:not([data-contrast="high"])) :where(.s4-glass:not([data-glass-scope="self"]), .s4-top-app-bar[data-scrolled], .s4-site-header[data-scrolled], .s4-site-panel[data-open], .s4-nav-bar, .s4-nav-rail:is([data-modal], [data-overlay]), .s4-toolbar, .s4-menu, .s4-dialog, .s4-bottom-sheet, .s4-side-sheet, .s4-rich-tooltip, .s4-tooltip, .s4-snackbar):not([data-glass="off"]) :where(.s4-chip, .s4-button:not([data-variant="text"])), :where(:root:not([data-contrast="high"])) :where(.s4-glass, .s4-top-app-bar[data-scrolled], .s4-site-header[data-scrolled], .s4-site-panel[data-open], .s4-nav-bar, .s4-nav-rail:is([data-modal], [data-overlay]), .s4-toolbar, .s4-menu, .s4-dialog, .s4-bottom-sheet, .s4-side-sheet, .s4-rich-tooltip, .s4-tooltip, .s4-snackbar):not([data-glass="off"]) :where(.s4-text-field)::before { background: revert-layer; }
-  :where(:root:not([data-contrast="high"])) :where(.s4-glass:not([data-glass-scope="self"]), .s4-top-app-bar[data-scrolled], .s4-site-header[data-scrolled], .s4-site-panel[data-open], .s4-nav-bar, .s4-nav-rail:is([data-modal], [data-overlay]), .s4-toolbar, .s4-menu, .s4-dialog, .s4-bottom-sheet, .s4-side-sheet, .s4-rich-tooltip, .s4-tooltip, .s4-snackbar):not([data-glass="off"]) :where(.s4-text-field:not(:focus-within, [data-error], :has([aria-invalid="true"]), :has(> :is(input, select, textarea):disabled))), :where(:root:not([data-contrast="high"])) :where(.s4-glass, .s4-top-app-bar[data-scrolled], .s4-site-header[data-scrolled], .s4-site-panel[data-open], .s4-nav-bar, .s4-nav-rail:is([data-modal], [data-overlay]), .s4-toolbar, .s4-menu, .s4-dialog, .s4-bottom-sheet, .s4-side-sheet, .s4-rich-tooltip, .s4-tooltip, .s4-snackbar):not([data-glass="off"]) :where(.s4-chip:not([aria-pressed="true"], [data-elevated], :disabled, [aria-disabled="true"]), .s4-button[data-variant="outlined"]:not([data-color], [aria-pressed="true"], :disabled, [aria-disabled="true"])) { --_outline: revert-layer; }
-  :where(:root:not([data-contrast="high"])) :where(.s4-glass:not([data-glass-scope="self"]), .s4-top-app-bar[data-scrolled], .s4-site-header[data-scrolled], .s4-site-panel[data-open], .s4-nav-bar, .s4-nav-rail:is([data-modal], [data-overlay]), .s4-toolbar, .s4-menu, .s4-dialog, .s4-bottom-sheet, .s4-side-sheet, .s4-rich-tooltip, .s4-tooltip, .s4-snackbar):not([data-glass="off"]) :where(.s4-switch:not(:has(> input:checked))) { --_border: revert-layer; }
+  :where(:root:not([data-contrast="high"])) :where(.s4-glass:not([data-glass-scope="self"]), .s4-top-app-bar[data-scrolled], .s4-site-header[data-scrolled], .s4-site-panel[data-open], .s4-nav-bar, .s4-nav-rail:is([data-modal], [data-overlay]), .s4-toolbar, .s4-menu, .s4-dialog, .s4-bottom-sheet, .s4-side-sheet, .s4-rich-tooltip, .s4-tooltip, .s4-snackbar, .s4-selection-bar, .s4-jump-pill, .s4-media-chip, .s4-media-bar, .s4-index-bubble, .s4-chart-tip):not([data-glass="off"]) :where(.s4-chip, .s4-button:not([data-variant="text"])), :where(:root:not([data-contrast="high"])) :where(.s4-glass, .s4-top-app-bar[data-scrolled], .s4-site-header[data-scrolled], .s4-site-panel[data-open], .s4-nav-bar, .s4-nav-rail:is([data-modal], [data-overlay]), .s4-toolbar, .s4-menu, .s4-dialog, .s4-bottom-sheet, .s4-side-sheet, .s4-rich-tooltip, .s4-tooltip, .s4-snackbar, .s4-selection-bar, .s4-jump-pill, .s4-media-chip, .s4-media-bar, .s4-index-bubble, .s4-chart-tip):not([data-glass="off"]) :where(.s4-text-field)::before { background: revert-layer; }
+  :where(:root:not([data-contrast="high"])) :where(.s4-glass:not([data-glass-scope="self"]), .s4-top-app-bar[data-scrolled], .s4-site-header[data-scrolled], .s4-site-panel[data-open], .s4-nav-bar, .s4-nav-rail:is([data-modal], [data-overlay]), .s4-toolbar, .s4-menu, .s4-dialog, .s4-bottom-sheet, .s4-side-sheet, .s4-rich-tooltip, .s4-tooltip, .s4-snackbar, .s4-selection-bar, .s4-jump-pill, .s4-media-chip, .s4-media-bar, .s4-index-bubble, .s4-chart-tip):not([data-glass="off"]) :where(.s4-text-field:not(:focus-within, [data-error], :has([aria-invalid="true"]), :has(> :is(input, select, textarea):disabled))), :where(:root:not([data-contrast="high"])) :where(.s4-glass, .s4-top-app-bar[data-scrolled], .s4-site-header[data-scrolled], .s4-site-panel[data-open], .s4-nav-bar, .s4-nav-rail:is([data-modal], [data-overlay]), .s4-toolbar, .s4-menu, .s4-dialog, .s4-bottom-sheet, .s4-side-sheet, .s4-rich-tooltip, .s4-tooltip, .s4-snackbar, .s4-selection-bar, .s4-jump-pill, .s4-media-chip, .s4-media-bar, .s4-index-bubble, .s4-chart-tip):not([data-glass="off"]) :where(.s4-chip:not([aria-pressed="true"], [data-elevated], :disabled, [aria-disabled="true"]), .s4-button[data-variant="outlined"]:not([data-color], [aria-pressed="true"], :disabled, [aria-disabled="true"])) { --_outline: revert-layer; }
+  :where(:root:not([data-contrast="high"])) :where(.s4-glass:not([data-glass-scope="self"]), .s4-top-app-bar[data-scrolled], .s4-site-header[data-scrolled], .s4-site-panel[data-open], .s4-nav-bar, .s4-nav-rail:is([data-modal], [data-overlay]), .s4-toolbar, .s4-menu, .s4-dialog, .s4-bottom-sheet, .s4-side-sheet, .s4-rich-tooltip, .s4-tooltip, .s4-snackbar, .s4-selection-bar, .s4-jump-pill, .s4-media-chip, .s4-media-bar, .s4-index-bubble, .s4-chart-tip):not([data-glass="off"]) :where(.s4-switch:not(:has(> input:checked))) { --_border: revert-layer; }
   }
 
   @media (forced-colors: active) {
-    :where(.s4-glass, .s4-top-app-bar[data-scrolled], .s4-site-header[data-scrolled], .s4-site-panel[data-open], .s4-nav-bar, .s4-toolbar, .s4-menu, .s4-dialog, .s4-bottom-sheet, .s4-side-sheet, .s4-rich-tooltip, .s4-tooltip, .s4-snackbar) {
+    :where(.s4-glass, .s4-top-app-bar[data-scrolled], .s4-site-header[data-scrolled], .s4-site-panel[data-open], .s4-nav-bar, .s4-toolbar, .s4-menu, .s4-dialog, .s4-bottom-sheet, .s4-side-sheet, .s4-rich-tooltip, .s4-tooltip, .s4-snackbar, .s4-selection-bar, .s4-jump-pill, .s4-media-chip, .s4-media-bar, .s4-index-bubble, .s4-chart-tip) {
       background-image: none; -webkit-backdrop-filter: none; backdrop-filter: none; border: 1px solid CanvasText;
     }
   }

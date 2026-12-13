@@ -1,0 +1,54 @@
+/* Media overlay (0097): glass chips and a play strip over a picture. See README. */
+@layer s4.components {
+  .s4-media-overlay {
+    position: relative;
+    isolation: isolate;
+    margin: 0;
+    overflow: hidden;
+    border-radius: var(--md-sys-shape-corner-extra-large);
+    background: var(--md-sys-color-surface-container-highest);
+    min-inline-size: 0;
+  }
+  .s4-media-overlay > :is(img, video, picture, canvas, svg) { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; }
+  .s4-media-chip {
+    position: absolute;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s4-space-2);
+    box-sizing: border-box;
+    max-inline-size: calc(100% - 2 * var(--s4-space-3));
+    min-block-size: calc(var(--s4-space-8) + var(--s4-space-1));
+    padding-inline: var(--s4-space-3);
+    border-radius: var(--md-sys-shape-corner-full);
+    background: var(--md-sys-color-surface-container);
+    color: var(--md-sys-color-on-surface);
+    font: var(--md-sys-typescale-label-large-weight) var(--md-sys-typescale-label-large-size)/var(--md-sys-typescale-label-large-line-height) var(--md-sys-typescale-label-large-font);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .s4-media-chip > .s4-icon { inline-size: var(--s4-space-5); block-size: var(--s4-space-5); }
+  .s4-media-chip { inset-block-end: var(--s4-space-3); inset-inline-start: var(--s4-space-3); }
+  .s4-media-chip[data-place$="end"] { inset-inline: auto var(--s4-space-3); }
+  .s4-media-chip[data-place^="top"] { inset-block: var(--s4-space-3) auto; }
+  .s4-media-bar {
+    position: absolute;
+    inset-inline: var(--s4-space-3);
+    inset-block-end: var(--s4-space-3);
+    display: flex;
+    align-items: center;
+    gap: var(--s4-space-1);
+    box-sizing: border-box;
+    min-block-size: var(--s4-size-touch-target);
+    padding-inline: var(--s4-space-1) var(--s4-space-4);
+    border-radius: var(--md-sys-shape-corner-full);
+    background: var(--md-sys-color-surface-container);
+    color: var(--md-sys-color-on-surface);
+  }
+  .s4-media-bar > .s4-slider { flex: 1; min-inline-size: 0; }
+  .s4-media-bar .s4-icon { --s4-icon-duo-opacity: 1; }
+  .s4-media-time {
+    font-size: var(--md-sys-typescale-label-medium-size);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+}

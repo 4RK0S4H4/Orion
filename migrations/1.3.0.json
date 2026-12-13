@@ -243,6 +243,28 @@
      "aria-pressed[^\\n]*textContent\\s*="
     ]
    }
+  },
+  {
+   "id": "1.3.0-selection-bar-floats",
+   "decision": "0097",
+   "title": "The selection bar floats near the bottom",
+   "what": "Move the .s4-selection-bar out of the .s4-top-app-bar: make it a child of .s4-app-body, right after the main content. It is a floating glass bar (a phone: above the nav bar; wide windows: centred over the content pane, at most 640 wide) and emerges from the bottom; the top app bar no longer hides its own content while rows are picked. Keep its words beside icons from 840, and keep S4.util.release before it hides. The page checker and suite fail a selection bar inside a top app bar.",
+   "find": {
+    "text": [
+     "<header class=\"s4-top-app-bar\"[^>]*>(?:(?!</header>)[\\s\\S])*s4-selection-bar"
+    ]
+   }
+  },
+  {
+   "id": "1.3.0-switch-knob",
+   "decision": "0097",
+   "title": "The switch knob is glass while touched or travelling",
+   "what": "Nothing to change in markup. If an app's own CSS sizes .s4-switch-handle (width, height, inset-inline-start), remove it: the handle is one 3h/4 box that scales and travels by transform and translate now, and it is clear glass at the on size from press to arrival (tokens --s4-glass-tint-opacity-knob, --s4-glass-blur-knob, --s4-glass-knob-line). Press no longer grows the handle to 7h/8.",
+   "find": {
+    "text": [
+     "s4-switch-handle"
+    ]
+   }
   }
  ],
  "fixed": [

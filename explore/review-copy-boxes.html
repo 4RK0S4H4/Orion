@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Orion: Copy Boxes</title>
+<link rel="stylesheet" href="../components/orion.css?v=9b6e94b">
+<link rel="stylesheet" href="copy-boxes.css?v=5c54cac">
+<style>
+/* The quiz around the previews: layout only (decision 0048). Looks come from Orion; the drafts live in copy-boxes.css. */
+@layer s4.components {
+  .lab { max-inline-size: var(--s4-layout-content-wide, 1200px); margin: 0 auto; padding: var(--s4-space-6) var(--s4-space-4) var(--s4-space-16); display: flex; flex-direction: column; gap: var(--s4-space-10); }
+  .lab h1, .lab h2, .lab p { margin: 0; }
+  .lab-intro { display: flex; flex-direction: column; gap: var(--s4-space-3); max-inline-size: 72ch; }
+  .lab-intro p, .lab-sec > p { color: var(--md-sys-color-on-surface-variant); max-inline-size: 72ch; }
+  .lab-sec { display: flex; flex-direction: column; gap: var(--s4-space-2); }
+  .lab-sec > .rv-group { --rv-min: 420px; margin-block-start: var(--s4-space-3); }
+  .lab-sec > .rv-group[data-wide] { --rv-min: 840px; }
+}
+</style>
+</head>
+<body>
+<main class="lab">
+  <header class="lab-intro">
+    <h1 class="s4-headline-small">Copy Boxes</h1>
+    <p class="s4-body-large">Things you can copy in one tap: a value, what you typed, a table column, a batch.</p>
+    <p>Every option really copies (paste anywhere to check), and a small “On the Clipboard” line under each demo shows what went. The big questions first; the details follow once the direction is set. Drafts only: nothing here is in Orion yet.</p>
+  </header>
+
+  <section class="lab-sec" aria-labelledby="q1">
+    <h2 class="s4-title-large" id="q1">1. The Plain Copy Box</h2>
+    <p>A value people copy: an order number, a tracking link, an address. Which shape should it have?</p>
+    <div class="rv-group" id="g-box"></div>
+  </section>
+
+  <section class="lab-sec" aria-labelledby="q2">
+    <h2 class="s4-title-large" id="q2">2. What You See After Copying</h2>
+    <p>Copy a few values in each. Option D is for batches: you can see what you have already pasted.</p>
+    <div class="rv-group" id="g-feedback"></div>
+  </section>
+
+  <section class="lab-sec" aria-labelledby="q3">
+    <h2 class="s4-title-large" id="q3">3. Fields You Type In</h2>
+    <p>Copy what you typed. Type in the empty field to see when its button shows.</p>
+    <div class="rv-group" id="g-fields"></div>
+  </section>
+
+  <section class="lab-sec" aria-labelledby="q4">
+    <h2 class="s4-title-large" id="q4">4. Copy All Fields</h2>
+    <p>One button copies the whole form. What should it put on the clipboard?</p>
+    <div class="rv-group" id="g-formall"></div>
+  </section>
+
+  <section class="lab-sec" aria-labelledby="q5">
+    <h2 class="s4-title-large" id="q5">5. Copying From a Table</h2>
+    <p>A column (all its values, one per line) and a row (its cells, tab-separated, so it pastes into Excel or Sheets as one row). Shown in a desktop window; on a phone it scrolls sideways.</p>
+    <div class="rv-group" id="g-table" data-wide></div>
+  </section>
+
+  <section class="lab-sec" aria-labelledby="q6">
+    <h2 class="s4-title-large" id="q6">6. Batch Helper</h2>
+    <p>Your pro tools: a batch of values going from one app into another. Each option on a phone and in a desktop window.</p>
+    <div class="rv-group" id="g-batch" data-wide></div>
+  </section>
+
+  <section class="lab-sec" aria-labelledby="q7">
+    <h2 class="s4-title-large" id="q7">7. Keyboard for Batch Work</h2>
+    <p>On a computer. Click inside a window first, then use the keys. Key hints show only on desktop, never on a phone.</p>
+    <div class="rv-group" id="g-keys" data-wide></div>
+  </section>
+
+  <section class="lab-sec" aria-labelledby="q8">
+    <h2 class="s4-title-large" id="q8">8. Generated Text</h2>
+    <p>A password, a customer ID, a coupon code. Where does “make a new one” go?</p>
+    <div class="rv-group" id="g-random"></div>
+  </section>
+
+  <section class="lab-sec" aria-labelledby="q9">
+    <h2 class="s4-title-large" id="q9">9. Anything Else</h2>
+    <p>Another kind of copy box, a place you need one, a detail you liked or hated. Saved and copied with your answers.</p>
+    <div class="s4-text-field cb-more"><textarea id="cb-more" rows="4"></textarea><label for="cb-more">Notes</label></div>
+  </section>
+</main>
+<footer></footer>
+<script src="../components/assets/icons.js?v=26e2185"></script>
+<script src="../components/orion.js?v=ed7fb48"></script>
+<script src="lib/questions.js?v=74e41b0"></script>
+<script src="lib/review.js?v=de406fa"></script>
+<script src="lib/copy-boxes.js?v=8930bad"></script>
+</body>
+</html>

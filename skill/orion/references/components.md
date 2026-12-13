@@ -12,7 +12,7 @@ Every component has a live reference page at https://4rk0s4h4.github.io/Orion/co
 - **Websites:** [site](#site)
 - **Inputs:** [form](#form), [text-field](#text-field), [combobox](#combobox), [tag-input](#tag-input), [number-field](#number-field), [code-field](#code-field), [upload](#upload), [time-field](#time-field), [rating](#rating), [date-picker](#date-picker), [chip](#chip), [switch](#switch), [checkbox](#checkbox), [radio](#radio), [slider](#slider), [swatches](#swatches), [color-field](#color-field), [password](#password), [inline-edit](#inline-edit)
 - **Feedback:** [badge](#badge), [status](#status), [progress](#progress), [banner](#banner), [skeleton](#skeleton), [reward](#reward), [snackbar](#snackbar), [tooltip](#tooltip)
-- **Overlays:** [menu](#menu), [dialog](#dialog), [sheet](#sheet), [palette](#palette)
+- **Overlays:** [jump-pill](#jump-pill), [media-overlay](#media-overlay), [fast-index](#fast-index), [map-overlay](#map-overlay), [menu](#menu), [dialog](#dialog), [sheet](#sheet), [palette](#palette)
 
 <a id="button"></a>
 
@@ -2316,8 +2316,10 @@ Script: `S4.reorder.move(item, toIndex, toList)`, `S4.swipe.open(row)` / `close(
 How selecting starts: hold a row on a touch screen, Ctrl/⌘-click or Shift-click with a mouse, **Shift+Space (or Ctrl+Space)
 on a focused row with the keyboard**, or tap a `data-select-toggle`. After that a tap, a click, Space or Enter adds or
 removes a row instead of opening it. Escape ends it (unless an open menu, dialog or panel takes the Escape first), and when
-the bar goes away focus lands on a row (never `<body>`). Put the `.s4-selection-bar` inside the `.s4-top-app-bar` and it
-takes the bar's place while anything is selected.
+the bar goes away focus lands on a row (never `<body>`). The `.s4-selection-bar` is a floating glass bar (decision 0097): a child
+of `.s4-app-body` after the content, never in the top app bar. It sticks near the bottom at its own fixed size, above the nav bar
+on a phone and centred over the content pane (at most `--s4-selection-bar-max`, 640) on a wide window, and emerges from the
+bottom edge. Under 840 its actions are icons; from 840 words beside them.
 
 **Keys and clicks (decision 0078):** the shared selection model (`core/select.js`), the same as tables, trees and
 listboxes. Up and Down move between items (in a grid of tiles, Left and Right along a line, Up and Down by a line);
@@ -2553,7 +2555,7 @@ Script: `S4.chart(el, { labels, series })` draws or redraws. Charts redraw when 
 | One number | not a chart: a [stat](#stat) |
 
 **What every chart gets:** round axis ticks, hairline gridlines, thin marks with rounded data ends (columns 16 wide at most; a wide pane spaces them, decision 0070), a legend when
-there are two or more series (none for one: the title names it), one value label on what matters, a tooltip on hover,
+there are two or more series (none for one: the title names it), one value label on what matters, a tooltip on hover (`.s4-chart-tip`, glass while it reads a point, decision 0097),
 tap or arrow keys, and a **Table** button with the same numbers as rows.
 
 **Color:** one series wears the accent (`primary`), so the chart follows the app. Several wear `--s4-chart-1 … 6` in
@@ -3710,8 +3712,13 @@ Turns a single setting on or off immediately (Autopay, Remind Me). M3 switch, bu
 | label text before the track | end-aligns the switch (settings rows, with `justify-content: space-between`) |
 
 Track 52×32 (`--s4-space-12 + --s4-space-1` × `--s4-space-8`). Off: surface-container-highest, no border (decision 0023), and
-a 16dp outline handle. On: primary track, 24dp on-primary handle. Pressed: 28dp. The handle slides and resizes on the
-fast-spatial spring; colors on fast-effects. 40dp state layer circle around the handle; 48dp target.
+a 16dp outline handle. On: primary track, 24dp on-primary handle. **While touched or travelling (decision 0097) the handle is
+clear glass at the on size (24dp)**: off, press: it grows to 24dp and turns glass, travels as glass, turns solid when it
+settles; on, press: it stays 24dp as glass, travels to the off side, and shrinks to 16dp and turns solid only on arrival.
+The handle is one 24dp box that scales (Morph) and travels by `translate` (Ink); `data-s4-moving` on the label (set by `core.js`
+from `change` until the travel ends) keeps it glass. Glass tinted with its own color: tint 65% (dark 72%), blur 5, one line at
+70% (`--s4-glass-tint-opacity-knob`, `--s4-glass-blur-knob`, `--s4-glass-knob-line`); 3:1 against the track in every scheme.
+Solid in forced colors, reduced transparency and without `backdrop-filter`; instant under reduced motion. No halo; 48dp target.
 
 **Do:** use for settings that apply at once; label what is on ("Pay Bills Automatically").
 **Don't:** use in a form that needs Save (use a [checkbox](#checkbox)); don't put "On/Off" in the label.
@@ -4377,6 +4384,113 @@ Hover or focus shows a rich tooltip; a click pins it until you click elsewhere.
 **Do:** keep plain tooltips to a few words that name the action. The control still needs its own `aria-label`; the tooltip
 is linked with `aria-describedby` (added to any existing ids, never replacing them). **Don't:** put essential information
 only in a tooltip, or put interactive content in a plain one.
+
+---
+
+<a id="jump-pill"></a>
+
+## Jump Pill
+
+"New Items" or "Back to Top" over a scrolling list: a glass pill at one fixed size that emerges out of the edge it lives at
+(decision 0097). Glass because it floats over content; the rows blur as they pass under it.
+
+```html
+<button class="s4-jump-pill" type="button" data-jump="top" hidden><span class="s4-icon" data-icon="chevron-up"></span>Back to Top</button>
+<button class="s4-jump-pill" type="button" data-place="top" hidden id="new"><span class="s4-icon" data-icon="chevron-up"></span>3 New Items</button>
+```
+
+| Attribute / call | Meaning |
+|---|---|
+| `data-jump="top"` | scrolls the window to its start on click and shows itself once the person is a screen down |
+| `data-jump-in="#list"` | the scroller to watch and to scroll, when it is not the window |
+| `data-place="top"` | lives under the top app bar and emerges from the top (default: bottom, above the nav bar) |
+| `data-contained` | positioned inside its frame instead of the window |
+| `S4.jumpPill(el, true or false)` | shows or hides any pill, emerging; hiding gives focus back first |
+
+Fixed size: 48 tall, as wide as its words; a changing count keeps the same pill. Text and icon are `on-surface`. Solid where
+glass is solid (high contrast, reduced transparency, no `backdrop-filter`). Pack `inputs`.
+
+**Do:** one pill at a time, a short verb or count ("3 New Items"); hide it once what it points to is in view.
+**Don't:** use it for a primary action (that is the FAB), or let it carry an accent fill.
+
+**Accessibility:** a real button, so Enter and Space work; focus never lands on `<body>` when it hides.
+**Tokens:** glass tokens, `--s4-size-touch-target`, `--s4-z-fab`, `--s4-app-inset-bottom`.
+
+---
+
+<a id="media-overlay"></a>
+
+## Media Overlay
+
+A caption, an image counter and a play-and-scrub strip laid over a photo or video frame are glass (decision 0097): readable
+on any picture without a dark scrim, text in `on-surface`, each at its own fixed size.
+
+```html
+<figure class="s4-media-overlay">
+  <img src="harbour.jpg" alt="Boats in a harbour at dusk">
+  <span class="s4-media-chip" data-place="top-end">2 / 8</span>
+  <figcaption class="s4-media-chip" data-place="bottom-start">Harbour at Dusk</figcaption>
+</figure>
+<figure class="s4-media-overlay"><video …></video>
+  <div class="s4-media-bar"><button class="s4-icon-button" type="button" aria-label="Play">…</button>
+    <div class="s4-slider"><input type="range" aria-label="Position"></div><span class="s4-media-time">0:42</span></div>
+</figure>
+```
+
+| Part | Meaning |
+|---|---|
+| `.s4-media-overlay` | the frame; clips its picture to the extra-large corner |
+| `.s4-media-chip` + `data-place` | a glass caption or counter: `top-start`, `top-end`, `bottom-start`, `bottom-end` |
+| `.s4-media-bar` | the glass play strip: icon button, a `.s4-slider`, `.s4-media-time` |
+
+Figures are tabular, so a counter ("2 / 8") does not change width. Under forced colors the parts get a one-pixel border.
+Pack `inputs`.
+
+**Do:** keep it to a caption, a counter and one strip per frame (at most two layers of glass).
+**Don't:** use a solid dark scrim chip, or put glass chips on content that is not a picture.
+**Accessibility:** the picture has its own `alt`; the strip's controls are real buttons and a range; the counter is text.
+
+---
+
+<a id="fast-index"></a>
+
+## Fast-Scroll Index
+
+A rail of letters at the end of a long, sorted list. Drag along it and the list jumps; a glass bubble the shape of the slider's
+value chip names the letter under the finger (decision 0097).
+
+```html
+<div class="s4-index" role="group" aria-label="Jump to Letter">
+  <a class="s4-index-letter" href="#sec-a">A</a> <a class="s4-index-letter" href="#sec-b">B</a> …
+  <span class="s4-index-bubble" aria-hidden="true"></span>
+</div>
+```
+
+Put the rail in a positioned frame beside the scrolling list (it takes the room it is given). Each letter is a real link to its
+section, so the keyboard and a tap work without script; `fast-index.js` adds the drag (instant while dragging, nothing
+animates under the finger), says each letter through `S4.util.say`, and marks the letter `aria-current`. The bubble is glass at a
+fixed size and emerges only while held. Pack `inputs`.
+
+**Do:** leave out letters with no section; keep the list's sticky section headers.
+**Don't:** make dragging the only way to reach a section.
+**Tokens:** glass tokens, `--s4-motion-emerge`, `--s4-size-touch-target`.
+
+---
+
+<a id="map-overlay"></a>
+
+## Map Overlays (pattern)
+
+Orion has no map component. When an app puts a map or any canvas behind its controls, controls laid over it are glass
+(decision 0097), at fixed sizes, so they read on any tiles:
+
+- zoom in and out: one `.s4-glass` group of two `.s4-icon-button`s with a hairline between them;
+- locate ("My Location"): a round `.s4-icon-button` on `.s4-glass`;
+- "Search This Area": a [jump pill](#jump-pill) (a glass pill, `data-contained`, `data-place="top"`).
+
+Give each glass piece `data-glass-scope="self"` so only its own surface is glass and its contents keep their roles. Do not
+stack more than two layers of glass. The map's own markers, labels and route are the map's, drawn with the chart or
+category tokens in both color modes; Orion does not style them. See `map-overlay.html` for the recipe.
 
 ---
 

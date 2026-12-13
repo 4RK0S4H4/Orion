@@ -74,10 +74,10 @@ S4.register('slider', function (scope) {
       fin = Math.min(1, Math.max(0, getComputedStyle(s).direction === 'rtl' ? 1 - x : x));
       if (chase) return;
       s.setAttribute('data-s4-following', ''); css('--_vis', fv);
-      (chase = S4.transition.chase({ from: fv, n: steps, write: function (x, end) { css('--_vis', x); if (end && !s.hasAttribute('data-dragging')) { s.removeAttribute('data-s4-following'); s.style.removeProperty('--_vis'); chase = null; } }, at: function () { return s.hasAttribute('data-dragging') ? fin : null; } })).to(fv);
+      (chase = S4.transition.chase({ from: fv, n: steps, write: function (x, end) { css('--_vis', x); if (end && !s.hasAttribute('data-dragging')) { void s.offsetWidth; s.removeAttribute('data-s4-following'); s.style.removeProperty('--_vis'); chase = null; } }, at: function () { return s.hasAttribute('data-dragging') ? fin : null; } })).to(fv);
     });
     input.addEventListener('focus', function () { if (input.matches(':focus-visible')) { rows('held'); fit(); sync(); } });
-    ['pointerup', 'pointercancel', 'blur'].forEach(function (t) { input.addEventListener(t, function () { s.removeAttribute('data-dragging'); rows(''); }); });
+    ['pointerup', 'pointercancel', 'blur'].forEach(function (t) { input.addEventListener(t, function () { s.removeAttribute('data-dragging'); if (chase) chase.land(); rows(''); }); });
     fit(); sync(); S4.util.onLayoutChange(fit);
   });
 });

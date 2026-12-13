@@ -348,17 +348,18 @@
   /* how long a named spring runs, for things that are timed but are not a transition (a number counting up) */
   function duration(name) { return M.spring(name || 'reveal').duration; }
 
-  /* Ink that follows a finger (0096, 0098): chase({ from, write, n, at }).to(x), a frame loop on the follow spring; at() is the finger (0 to 1) over n stops while held, then null; write(x, true) at the end. */
+  /* Ink that follows a finger (0096, 0098): chase({ from, write, n, at }).to(x), a frame loop on the follow spring; at() is the finger (0 to 1) over n stops while held, then null; land() ends it on the stop (write(x, true)). */
   function chase(o) {
     var w0 = 5.5e3 / duration('follow'), x = o.from, v = 0, t = x, raf = 0, last = 0, f0 = o.at(), fs = 0;
+    function land() { cancelAnimationFrame(raf); raf = v = 0; o.write(x = t, 1); }
     function frame(now) {
-      var dt = Math.min((now - last) / 1000, .05), f = o.at(), a = t, s = Math.round(f * o.n) / o.n;
-      if (f == null) fs = 0; else { a = s + .3 * (f - s); fs += (Math.abs(f - f0) / (dt || 1) * o.n - fs) * .3; f0 = f; }
-      var w = f == null ? 360 : Math.min(360, Math.max(w0 + 300 * (Math.abs(a - x) * o.n - 1), 1.8 * fs, w0));
+      var dt = Math.min((now - last) / 1000, .05), f = o.at(), s = Math.round(f * o.n) / o.n, a, w;
+      a = s + .3 * (f - s); fs = Math.max(fs * .8, Math.abs(f - f0) / (dt || 1) * o.n); f0 = f;
+      w = Math.min(360, Math.max(w0 + 300 * (Math.abs(a - x) * o.n - 1), 1.8 * fs, w0));
       for (last = now; dt > 0; dt -= .002) { v += (w * w * (a - x) - 2 * w * v) * .002; x = Math.min(1, Math.max(0, x + v * .002)); }
-      f == null && Math.hypot(t - x, v / 100) < 5e-4 ? (raf = v = 0, o.write(x = t, 1)) : (o.write(x), raf = requestAnimationFrame(frame));
+      o.write(x); raf = requestAnimationFrame(frame);
     }
-    return { to: function (n) { t = n; if (w0 == Infinity) return o.write(x = t, 1); raf || (last = performance.now(), raf = requestAnimationFrame(frame)); } };
+    return { land: land, to: function (n) { t = n; if (w0 == Infinity) return land(); raf || (last = performance.now(), raf = requestAnimationFrame(frame)); } };
   }
 
   S4.transition = {

@@ -24,7 +24,7 @@ every stop at once. The picker now takes the `--s4-motion-spring-<name>` token w
 critically damped). `npm run check:springs` runs core's own picker against the tokens and fails any spring name that resolves to 0ms with
 reduced motion off (known bad: `tests/fixtures/bad-spring-token.js`).
 
-On release the spring is at its stiffest (360 1/s), so the thumb lands within a frame or two. The loop's stiffness is capped at 360 (1/s) with a 2ms step, and the drawn fraction stays within 0 to 1: a cap of 260 with a 4ms step was unstable (CI: WebKit's slow frames threw the thumb off; Firefox: an overshoot past the last stop made the page 2px wider).
+On release the thumb is put on the stop in the pointerup handler itself, not a frame later (CI's WebKit draws a frame only every 100ms or so; a glide or a frame after release took 150 to 300ms there, over the 120ms limit). The loop's stiffness is capped at 360 (1/s) with a 2ms step, and the drawn fraction stays within 0 to 1: a cap of 260 with a 4ms step was unstable (CI: WebKit's slow frames threw the thumb off; Firefox: an overshoot past the last stop made the page 2px wider).
 
 ## Proof
 `skill/orion/scripts/slider.mjs` keeps every 0096 threshold (lag within 2 stops, on the last stop 120ms after release, the chip, the fill)

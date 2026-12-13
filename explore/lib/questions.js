@@ -2,6 +2,27 @@
    A page adds behaviour (e.g. capturing tuned values) through S4Review.page(id, { capture: { 'qid:v': fn } }). */
 window.S4_REVIEW_DEMOS = [
   {
+    id: 'copy-boxes', title: 'Copy Boxes', href: 'explore/review-copy-boxes.html',
+    questions: [
+      { id: 'box', label: 'The plain copy box', help: 'A value people copy: an order number, a tracking link, an address.',
+        options: [{ v: 'A', label: 'Value Row, Copy Button at the End' }, { v: 'B', label: 'The Whole Box Copies' }, { v: 'C', label: 'Copy Chip in the Text' }, { v: 'D', label: 'Labelled Box' }, { v: 'Other', label: 'Describe in notes' }] },
+      { id: 'feedback', label: 'What you see after copying',
+        options: [{ v: 'A', label: 'A Check for a Moment (Today)' }, { v: 'B', label: 'A Flash and a Check' }, { v: 'C', label: 'A Copied Snackbar' }, { v: 'D', label: 'Stays Marked Until It Changes' }, { v: 'Other', label: 'Describe in notes' }] },
+      { id: 'fields', label: 'Fields you type in',
+        options: [{ v: 'A', label: 'Copy Always in the Field' }, { v: 'B', label: 'Copy Once There Is Text' }, { v: 'C', label: 'Only Long Text, a Button Below' }, { v: 'Other', label: 'Describe in notes' }] },
+      { id: 'formall', label: 'Copy All Fields gives',
+        options: [{ v: 'A', label: 'Values, One per Line' }, { v: 'B', label: 'Label: Value Lines' }, { v: 'C', label: 'One Spreadsheet Row' }, { v: 'D', label: 'A Menu With All Three' }, { v: 'Other', label: 'Describe in notes' }] },
+      { id: 'table', label: 'Copying from a table', help: 'A row always copies as cells (tab-separated), so it pastes into Excel or Sheets as one row.',
+        options: [{ v: 'A', label: 'In the Column Menu' }, { v: 'B', label: 'Copy Icon in Each Header' }, { v: 'C', label: 'Select, Then Copy' }, { v: 'D', label: 'Tap Any Cell' }, { v: 'Other', label: 'Describe in notes' }] },
+      { id: 'batch', label: 'Batch helper', help: 'Your pro tools: values going from one app into another.',
+        options: [{ v: 'A', label: 'List With Copy All' }, { v: 'B', label: 'Copy Next Queue' }, { v: 'C', label: 'Paste In, Copy Out' }, { v: 'Other', label: 'Describe in notes' }] },
+      { id: 'keys', label: 'Keyboard for batch work (desktop)',
+        options: [{ v: 'A', label: 'Focus a Box, Then Ctrl or Cmd C' }, { v: 'B', label: 'Number Keys Copy Box 1 to 9' }, { v: 'C', label: 'One Key for Copy Next' }, { v: 'D', label: 'All Three' }, { v: 'Other', label: 'Describe in notes' }] },
+      { id: 'random', label: 'Generated text', help: 'A password, an ID, a coupon code.',
+        options: [{ v: 'A', label: 'New Beside Copy' }, { v: 'B', label: 'New in a Menu' }, { v: 'C', label: 'A New One After Each Copy' }, { v: 'Other', label: 'Describe in notes' }] }
+    ]
+  },
+  {
     id: 'states-shape', title: 'States and Shape', href: 'explore/states-shape.html',
     questions: [
       { id: 'states', label: 'States', help: 'How hover, press, focus and selection look.',

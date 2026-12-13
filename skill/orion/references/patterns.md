@@ -16,6 +16,7 @@ component are in `components.md`. Live demo app: https://4rk0s4h4.github.io/Orio
 - Making it the app's own (from the brand trial)
 - Theme controls
 - Selecting several
+- Over a map or a picture (decision 0097)
 - Saving data
 - Theming API
 - From the product templates
@@ -260,6 +261,16 @@ An app that offers appearance settings uses exactly these, so every app feels th
   `removed`, `why`). Selected rows a filter hides stay selected and the bar says "N Not Shown"; act on what the bar counts.
 - A data table with a select column: a mouse click on a row selects it; the row opens by its own link, Enter or a
   double-click. Give every row a link or `data-page-open` in its name cell so a single click can still open it.
+
+## Over a map or a picture (decision 0097)
+
+- Anything laid over content is floating, so it is glass at a fixed size: the selection bar (a child of `.s4-app-body` after
+  the content, never in the top app bar), a jump pill (`.s4-jump-pill`), a caption, counter and play strip over a photo or
+  video (`.s4-media-overlay` with `.s4-media-chip` and `.s4-media-bar`), the fast-scroll bubble (`.s4-index`), a chart readout.
+- **Controls over a map or canvas** use glass buttons and a glass pill: zoom and locate are `.s4-icon-button`s on `.s4-glass`
+  (`data-glass-scope="self"`), "Search This Area" is a `.s4-jump-pill` (`data-place="top"`, `data-contained`). Orion has no map
+  component: your map library draws the map; the recipe is `components/map-overlay/map-overlay.html`.
+- Never a dark scrim chip over a photo; never more than two layers of glass.
 
 ## Saving data
 

@@ -15,8 +15,13 @@ Turns a single setting on or off immediately (Autopay, Remind Me). M3 switch, bu
 | label text before the track | end-aligns the switch (settings rows, with `justify-content: space-between`) |
 
 Track 52×32 (`--s4-space-12 + --s4-space-1` × `--s4-space-8`). Off: surface-container-highest, no border (decision 0023), and
-a 16dp outline handle. On: primary track, 24dp on-primary handle. Pressed: 28dp. The handle slides and resizes on the
-fast-spatial spring; colors on fast-effects. 40dp state layer circle around the handle; 48dp target.
+a 16dp outline handle. On: primary track, 24dp on-primary handle. **While touched or travelling (decision 0097) the handle is
+clear glass at the on size (24dp)**: off, press: it grows to 24dp and turns glass, travels as glass, turns solid when it
+settles; on, press: it stays 24dp as glass, travels to the off side, and shrinks to 16dp and turns solid only on arrival.
+The handle is one 24dp box that scales (Morph) and travels by `translate` (Ink); `data-s4-moving` on the label (set by `core.js`
+from `change` until the travel ends) keeps it glass. Glass tinted with its own color: tint 65% (dark 72%), blur 5, one line at
+70% (`--s4-glass-tint-opacity-knob`, `--s4-glass-blur-knob`, `--s4-glass-knob-line`); 3:1 against the track in every scheme.
+Solid in forced colors, reduced transparency and without `backdrop-filter`; instant under reduced motion. No halo; 48dp target.
 
 **Do:** use for settings that apply at once; label what is on ("Pay Bills Automatically").
 **Don't:** use in a form that needs Save (use a [checkbox](../checkbox/)); don't put "On/Off" in the label.

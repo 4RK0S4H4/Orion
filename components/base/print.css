@@ -1,10 +1,6 @@
-/* Orion print (round 0056): what a page looks like on paper. No attributes, no opt-in: it applies to every page.
-   Paper is white with dark text, so the dark scheme never prints (tokens.css draws dark on screens only). Chrome that
-   only makes sense on a screen is gone (navigation bars and rails, FABs, toolbars, snackbars, tooltips, scrims, window
-   controls, swipe actions, drag handles); the page's own title and content stay. Glass is solid. Cards, panes, rows and
-   figures never split across two sheets, a table keeps its header on each sheet and is a table at any width, prose
-   uses the full sheet, and links in prose print their address after them (links anywhere else do not).
-   Mark anything else that is screen-only with data-s4-print="hide". Lives in s4.utilities so it beats every component. */
+/* Orion print (round 0056): paper is white with dark text, screen-only chrome is gone, glass is solid, cards and rows never
+   split, tables keep their header on each sheet, prose uses the full sheet, links in prose print their address.
+   Mark anything else screen-only with data-s4-print="hide". Lives in s4.utilities so it beats every component. */
 @layer s4.utilities {
   @page { margin: 16mm; }
   @media print {
@@ -20,13 +16,13 @@
     .s4-prose { max-inline-size: none; }
 
     /* ---------- chrome stays on the screen ---------- */
-    .s4-nav-bar, .s4-nav-rail, .s4-fab, .s4-toolbar, .s4-snackbar-host, .s4-snackbar, .s4-tooltip, .s4-rich-tooltip,
+    .s4-nav-bar, .s4-nav-rail, .s4-fab, .s4-jump-pill, .s4-selection-bar, .s4-index, .s4-toolbar, .s4-snackbar-host, .s4-snackbar, .s4-tooltip, .s4-rich-tooltip,
     .s4-titlebar, .s4-window-controls, .s4-swipe-actions, .s4-drag-handle, .s4-app-bar-back, .s4-app-bar-actions,
     .s4-skeleton, .s4-reward, .s4-states[data-state="loading"] .s4-skeleton, dialog:not([open]), [data-s4-print="hide"] { display: none; }
     dialog::backdrop { background: none; }
 
     /* ---------- glass is solid ---------- */
-    .s4-glass, .s4-top-app-bar, .s4-menu, .s4-dialog, .s4-bottom-sheet, .s4-side-sheet, .s4-fab, .s4-banner {
+    .s4-glass, .s4-media-chip, .s4-media-bar, .s4-chart-tip, .s4-top-app-bar, .s4-menu, .s4-dialog, .s4-bottom-sheet, .s4-side-sheet, .s4-fab, .s4-banner {
       background-color: Canvas;
       -webkit-backdrop-filter: none;
       backdrop-filter: none;
