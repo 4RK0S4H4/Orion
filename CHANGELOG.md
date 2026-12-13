@@ -8,6 +8,10 @@ All notable changes to Orion are recorded here. The format follows [Keep a Chang
 
 ## [1.3.0] - Unreleased
 
+Owner review, 2026-12-13: the switch settles faster on release.
+
+- Fixed: a switch knob turned solid only after every animation's `finished` promise, which WebKit settles late (issue 210), so on an iPhone it stayed glass and waited to shrink. It now turns solid by the clock, at 70% of the Ink travel, as the spring's tail starts.
+
 Round 0083 (decision 0097, the owner's answers to the Glass Places lab, 2026-12-12, branch `round83/glass-places-build`): glass on what lies over content, and the held switch knob.
 
 - Changed: the switch knob is clear glass at the on size (3h/4) while it is touched or travelling, and the solid knob of today at rest: off grows to the on size, travels as glass and turns solid when it settles; on stays the on size, travels as glass, then shrinks and turns solid on arrival. The handle is one 3h/4 box that scales (Morph) and travels by `translate` (Ink); `data-s4-moving` (set by `core.js`) keeps it glass through the travel. Press no longer grows it to 7h/8; hover keeps its small growth. Solid in forced colors, reduced transparency, high contrast and without `backdrop-filter`.

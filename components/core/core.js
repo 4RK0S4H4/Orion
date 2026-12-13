@@ -554,7 +554,8 @@
   /* 0097: data-s4-moving keeps a switch knob glass until its travel ends */
   document.addEventListener('change', function (e) {
     var l = e.target.closest('.s4-switch');
-    if (l) { l.dataset.s4Moving = ''; Promise.allSettled(l.getAnimations({ subtree: true }).map(function (a) { return a.finished; })).then(function () { delete l.dataset.s4Moving; }); }
+    /* by the clock, not finished promises (WebKit settles them late, issue 210); solid as the spring's tail starts */
+    if (l) { l.dataset.s4Moving = ''; clearTimeout(l._m); l._m = setTimeout(function () { delete l.dataset.s4Moving; }, S4.motion.spring('ink').duration * .7); }
   });
   /* declarative scoped accents: data-accent on any element added to the page, and (decision 0060) a data-accent,
      data-accent-variant or data-surfaces changed later with setAttribute, so a region's color follows its markup */
