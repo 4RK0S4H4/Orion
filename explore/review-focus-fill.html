@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Orion: Focus That Fills In</title>
+<link rel="stylesheet" href="../components/orion.css">
+<link rel="stylesheet" href="focus-fill.css">
+<style>
+/* The quiz around the previews: layout only (decision 0048). Looks come from Orion; the drafts live in focus-fill.css. */
+body { margin: 0; background: var(--md-sys-color-surface); color: var(--md-sys-color-on-surface); }
+.lab { max-inline-size: var(--s4-layout-content-wide, 1200px); margin: 0 auto; padding: var(--s4-space-6) var(--s4-space-4) 200px; display: flex; flex-direction: column; gap: var(--s4-space-10); }
+.lab h1, .lab h2, .lab p { margin: 0; }
+.lab-intro { display: flex; flex-direction: column; gap: var(--s4-space-3); max-inline-size: 72ch; }
+.lab-intro p, .lab-sec > p { color: var(--md-sys-color-on-surface-variant); max-inline-size: 72ch; }
+.lab-sec { display: flex; flex-direction: column; gap: var(--s4-space-2); }
+.lab-sec > .rv-group { --rv-min: 420px; margin-block-start: var(--s4-space-3); }
+</style>
+</head>
+<body>
+<script src="lib/scrub.js"></script>
+<main class="lab">
+  <header class="lab-intro">
+    <h1 class="s4-headline-small">Focus That Fills In</h1>
+    <p class="s4-body-large">The ring does not travel. It appears only on the control you reach, drawn in from the side where you came from.</p>
+    <p>Same 3px ring in the focus color, keyboard only, and instant under reduced motion. Tab on a computer, or tap Step Focus or Auto-Play on a phone. The bar at the bottom freezes it: tap Freeze, tap Step Focus, then drag. Drafts only: nothing here is in Orion yet.</p>
+  </header>
+
+  <section class="lab-sec" aria-labelledby="q1">
+    <h2 class="s4-title-large" id="q1">How the Focus Ring Appears on the Next Control</h2>
+    <p>Buttons, chips, fields and rows, moving in every direction. Notes below are welcome: a rule you would like, such as which controls it applies to.</p>
+    <div class="rv-group" id="g-fill"></div>
+  </section>
+</main>
+<footer></footer>
+<script src="../components/assets/icons.js"></script>
+<script src="../components/orion.js"></script>
+<script src="lib/questions.js"></script>
+<script src="lib/review.js"></script>
+<script src="lib/focus-fill.js"></script>
+<script>
+(function () {
+  var OPTS = [
+    { v: 'A', title: 'Today', desc: 'The ring just appears on the control you reach.' },
+    { v: 'B', title: 'Sweep From the Side', desc: 'The ring is revealed sweeping across the control, from the edge nearest the one you left, like a glass filling sideways. Needs a mask animation, beyond transform and opacity: an exception to approve.' },
+    { v: 'C', title: 'Trace From the Near Point', desc: 'The ring draws itself from the point nearest the one you left and runs both ways round, meeting on the far side. Needs a mask animation too: an exception to approve.' },
+    { v: 'D', title: 'Grow From the Side', desc: 'The ring grows out of the edge nearest the one you left, with a fade, to full size. Transform and opacity only, so it fits the motion rules today.' }
+  ];
+  var g = document.getElementById('g-fill'), ds = [];
+  OPTS.forEach(function (o) { var d = S4Fill.demo(o.v); ds.push(d); g.appendChild(S4Review.card({ pick: 'fill:' + o.v, letter: o.v, title: o.title, desc: o.desc, preview: d })); });
+  ds.forEach(function (d) { d._build(); });
+  S4Review.page('focus-fill');
+})();
+</script>
+</body>
+</html>

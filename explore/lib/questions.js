@@ -436,6 +436,13 @@ window.S4_REVIEW_DEMOS = [
     ]
   },
   {
+    id: 'focus-fill', title: 'Focus That Fills In', href: 'explore/review-focus-fill.html',
+    questions: [
+      { id: 'fill', label: 'How the focus ring appears on the next control', help: 'Tab or arrow through the controls, or tap Step Focus.',
+        options: [{ v: 'A', label: 'Today' }, { v: 'B', label: 'Sweep From the Side' }, { v: 'C', label: 'Trace From the Near Point' }, { v: 'D', label: 'Grow From the Side' }, { v: 'Other', label: 'Describe in notes' }] }
+    ]
+  },
+  {
     id: 'glass-numbers', title: 'Small Glass and Numbers', href: 'explore/review-glass-numbers.html',
     questions: [
       { id: 'small', label: 'One family of small glass pieces', help: 'The slider chip, letter bubble, New Items pill, chart readout and tooltip.',
