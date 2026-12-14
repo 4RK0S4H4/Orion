@@ -33,7 +33,7 @@
      bad-slider-lag.html    a slider with stops whose thumb lags a fast drag (decision 0096)
      bad-slider-snap.html   a slider with stops that snaps to its stop while held, with no pull toward the finger (decision 0098)
      bad-slider-follow.html a slider with stops whose thumb sits on the finger between stops (decision 0098)
-     bad-switch-knob-size.html / -solid.html  a switch knob that changes size mid-travel, and one that is solid while it travels (decision 0097)
+     bad-switch-knob-size.html / -color / -checked / -stuck / -glass.html  a switch knob that changes size mid-travel, one that is not the accent while touched (unchecked) or on-primary (checked), one that keeps the on look after it arrives at off, and a glass one (decision 0100)
      bad-selection-docked.html  a selection bar docked in the top app bar (decision 0097)
      bad-slider-roll.html   a slider readout that rolls while the thumb is dragged (decision 0093)
      bad-slider-twice.html  a slider value shown in its row and its glass bubble at once (decision 0093)
@@ -116,8 +116,11 @@ const CASES = [
   ['bad-question.html', /the question "Delete this note\?" that "Delete Note" opened sits \d+px from it[^\n]*decision 0090/, 'a question a button opened that does not hang from it (decision 0090)'],
   ['bad-question-centre.html', /the question "Leave without saving\?" is centred in the window[^\n]*decision 0090/, 'a question centred in the window (decision 0090)'],
   ['bad-swap.html', /the control "Follow" swapped its words "Follow" to "Following" with nothing moving \(decision 0093/, 'a toggle whose label just changes (decision 0093)'],
-  ['bad-switch-knob-size.html', /the knob of "Autopay" is not one size while it is touched or travelling[^\n]*\(size\)/, 'a switch knob that changes size mid-travel (decision 0097)'],
-  ['bad-switch-knob-solid.html', /the knob of "Autopay" is solid for part of its travel[^\n]*\(solid while moving\)/, 'a switch knob that is solid while it travels (decision 0097)'],
+  ['bad-switch-knob-size.html', /the knob of "Autopay" is not one size while it is touched or travelling[^\n]*\(size\)/, 'a switch knob that changes size mid-travel (decision 0100)'],
+  ['bad-switch-knob-color.html', /the knob of "Autopay" is [^\n]* and unchecked, where it must be the accent[^\n]*\(color\)/, 'a switch knob that is not the accent while touched, or not on-primary when checked (decision 0100)'],
+  ['bad-switch-knob-checked.html', /the knob of "Autopay" is [^\n]* and checked, where it must be on-primary[^\n]*\(color\)/, 'a switch knob that is not on-primary once checked (decision 0100)'],
+  ['bad-switch-knob-stuck.html', /the knob of "Remind Me" is still the on color, accent or size after it has arrived at off[^\n]*\(does not settle\)/, 'a switch knob that keeps the on look after it arrives at off (decision 0100)'],
+  ['bad-switch-knob-glass.html', /the knob of "Autopay" is glass[^\n]*\(glass\)/, 'a glass switch knob (decision 0100)'],
   ['bad-selection-docked.html', /is docked in the top bar[^\n]*\(docked\)/, 'a selection bar docked in the top app bar (decision 0097)'],
   ['bad-slider-glass.html', /the held thumb of "Volume" turns to glass \(press (25|50|75)%\)[^\n]*\(glass thumb\)/, 'a held slider thumb that turns to glass (decision 0095)'],
   ['bad-slider-chip-off.html', /the value bubble of "Volume" sits [\d.]+px left of its thumb at the (start|middle|end) of the track[^\n]*\(off the thumb\)/, 'a slider value bubble that is not centred over its thumb (decision 0095)'],

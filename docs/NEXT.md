@@ -5,6 +5,13 @@
 Read [`spec.md`](spec.md) for every rule that holds today, by topic (round 0074), [`framework.md`](framework.md) for how the
 system fits together and [`decisions/README.md`](decisions/README.md) for where each rule came from. The full log up to 2026-11-13 is in [`history/NEXT-2026-10-to-11-13.md`](history/NEXT-2026-10-to-11-13.md).
 
+## Now (2026-12-14, round 0089, branch `round89/switch-colors`): the switch speaks in color, built, waiting for the owner
+
+Decision [0100](decisions/0100-the-switch-speaks-in-color.md) amends 0097: the switch knob is not glass any more. Off and
+hovered, pressed or travelling it is the on size and color at the off place; turning off it keeps them until it arrives. The knob
+glass tokens and their proof are gone. **Open question for the owner:** a hovered `on-primary` knob on the off track is 1.00:1
+in light monochrome (invisible), 1.36:1 dark monochrome; see the CHANGELOG. **Next:** the owner's answer on that.
+
 ## Now (2026-12-14, round 0090, branch `round90/table-copy-shape`): tables that copy look like Orion
 
 The owner: "make sure when copying from a table that it looks nice, rounded corners, etc." An amendment to decision

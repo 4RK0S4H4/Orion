@@ -1,6 +1,6 @@
 # 0097: Glass on what lies over content, and the held switch knob (2026-12-12)
 
-**Status:** accepted (owner, 2026-12-12, from the answers to [`explore/review-glass-places.html`](../../explore/review-glass-places.html)).
+**Status:** accepted; rule 1 (the switch knob) amended by [0100](0100-the-switch-speaks-in-color.md): the knob is no longer glass. (owner, 2026-12-12, from the answers to [`explore/review-glass-places.html`](../../explore/review-glass-places.html)).
 Amends [0085](0085-quieter-accents-and-selection-polish.md) (the selection bar floats instead of docking in the top bar) and
 [0095](0095-touch-glass-scaled-back.md) (touch glass now includes the switch knob, by the owner's own design, and nothing else
 that moves).

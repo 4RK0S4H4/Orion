@@ -41,11 +41,9 @@
     --s4-glass-tint-opacity-modal-phone: 0.96;
     --s4-glass-tint-opacity-dense: 0.9;
     --s4-glass-tint-opacity-dense-phone: 0.96;
-    --s4-glass-tint-opacity-knob: 0.65;
     --s4-glass-tint-float: var(--md-sys-color-surface-container);
     --s4-glass-tint-fill: var(--md-sys-color-surface-container-highest);
     --s4-glass-blur-float: 8px;
-    --s4-glass-blur-knob: 5px;
     --s4-glass-saturation-float: 1.5;
     --s4-glass-backdrop-contrast-float: 1;
     --s4-glass-backdrop-brightness-float: 1;
@@ -55,7 +53,6 @@
     --s4-glass-edge-line: rgb(23 23 26 / 0.2);
     --s4-glass-fill-opacity: 0.07;
     --s4-glass-fill-selected-opacity: 0.14;
-    --s4-glass-knob-line: 0.7;
     --s4-icon-duo-opacity: 0.42;
     --s4-window-control-tone: 0.65;
     --s4-motion-spring-fast-spatial-calm-stiffness: 1400;
@@ -524,7 +521,6 @@
       --s4-chart-6: #0ca30c;
       --s4-glass-tint-opacity-fab-tertiary-container: 0.9;
       --s4-glass-tint-opacity-fill: 0.64;
-      --s4-glass-tint-opacity-knob: 0.72;
       --s4-glass-backdrop-contrast-float: 1;
       --s4-glass-backdrop-brightness-float: 1;
       --s4-glass-item-outline: rgb(255 255 255 / 0.28);
@@ -616,7 +612,6 @@
       --s4-chart-6: #0ca30c;
       --s4-glass-tint-opacity-fab-tertiary-container: 0.9;
       --s4-glass-tint-opacity-fill: 0.64;
-      --s4-glass-tint-opacity-knob: 0.72;
       --s4-glass-backdrop-contrast-float: 1;
       --s4-glass-backdrop-brightness-float: 1;
       --s4-glass-item-outline: rgb(255 255 255 / 0.28);
@@ -707,7 +702,6 @@
     --s4-chart-6: #008300;
     --s4-glass-tint-opacity-fab-tertiary-container: 0.99;
     --s4-glass-tint-opacity-fill: 0.56;
-    --s4-glass-tint-opacity-knob: 0.65;
     --s4-glass-backdrop-contrast-float: 1;
     --s4-glass-backdrop-brightness-float: 1;
     --s4-glass-item-outline: rgb(255 255 255 / 0.28);
@@ -903,12 +897,9 @@
       --s4-glass-tint-opacity-modal-phone: 1;
       --s4-glass-tint-opacity-dense: 1;
       --s4-glass-tint-opacity-dense-phone: 1;
-      --s4-glass-tint-opacity-knob: 1;
       --s4-glass-blur-float: 0px;
-      --s4-glass-blur-knob: 0px;
       --s4-glass-item-outline: rgb(255 255 255 / 0);
       --s4-glass-edge-line: rgb(255 255 255 / 0);
-      --s4-glass-knob-line: 0;
       --s4-scrim-opacity: 0.32;
       --s4-color-success: #0b4429;
       --s4-color-warning: #4d3200;
@@ -987,12 +978,9 @@
     --s4-glass-tint-opacity-modal-phone: 1;
     --s4-glass-tint-opacity-dense: 1;
     --s4-glass-tint-opacity-dense-phone: 1;
-    --s4-glass-tint-opacity-knob: 1;
     --s4-glass-blur-float: 0px;
-    --s4-glass-blur-knob: 0px;
     --s4-glass-item-outline: rgb(255 255 255 / 0);
     --s4-glass-edge-line: rgb(255 255 255 / 0);
-    --s4-glass-knob-line: 0;
     --s4-scrim-opacity: 0.32;
     --s4-color-success: #0b4429;
     --s4-color-warning: #4d3200;
@@ -1087,16 +1075,13 @@
       --s4-glass-tint-opacity-modal-phone: 1;
       --s4-glass-tint-opacity-dense: 1;
       --s4-glass-tint-opacity-dense-phone: 1;
-      --s4-glass-tint-opacity-knob: 1;
       --s4-glass-blur-float: 0px;
-      --s4-glass-blur-knob: 0px;
       --s4-glass-backdrop-contrast-float: 1;
       --s4-glass-backdrop-brightness-float: 1;
       --s4-glass-item-outline: rgb(255 255 255 / 0);
       --s4-glass-edge-line: rgb(255 255 255 / 0);
       --s4-glass-fill-opacity: 0.06;
       --s4-glass-fill-selected-opacity: 0.07;
-      --s4-glass-knob-line: 0;
       --s4-icon-duo-opacity: 0.38;
       --s4-scrim-opacity: 0.32;
       --s4-color-success: #b9f0d2;
@@ -1193,16 +1178,13 @@
       --s4-glass-tint-opacity-modal-phone: 1;
       --s4-glass-tint-opacity-dense: 1;
       --s4-glass-tint-opacity-dense-phone: 1;
-      --s4-glass-tint-opacity-knob: 1;
       --s4-glass-blur-float: 0px;
-      --s4-glass-blur-knob: 0px;
       --s4-glass-backdrop-contrast-float: 1;
       --s4-glass-backdrop-brightness-float: 1;
       --s4-glass-item-outline: rgb(255 255 255 / 0);
       --s4-glass-edge-line: rgb(255 255 255 / 0);
       --s4-glass-fill-opacity: 0.06;
       --s4-glass-fill-selected-opacity: 0.07;
-      --s4-glass-knob-line: 0;
       --s4-icon-duo-opacity: 0.38;
       --s4-scrim-opacity: 0.32;
       --s4-color-success: #b9f0d2;
@@ -1299,16 +1281,13 @@
       --s4-glass-tint-opacity-modal-phone: 1;
       --s4-glass-tint-opacity-dense: 1;
       --s4-glass-tint-opacity-dense-phone: 1;
-      --s4-glass-tint-opacity-knob: 1;
       --s4-glass-blur-float: 0px;
-      --s4-glass-blur-knob: 0px;
       --s4-glass-backdrop-contrast-float: 1;
       --s4-glass-backdrop-brightness-float: 1;
       --s4-glass-item-outline: rgb(255 255 255 / 0);
       --s4-glass-edge-line: rgb(255 255 255 / 0);
       --s4-glass-fill-opacity: 0.06;
       --s4-glass-fill-selected-opacity: 0.07;
-      --s4-glass-knob-line: 0;
       --s4-icon-duo-opacity: 0.38;
       --s4-scrim-opacity: 0.32;
       --s4-color-success: #b9f0d2;
@@ -1405,16 +1384,13 @@
       --s4-glass-tint-opacity-modal-phone: 1;
       --s4-glass-tint-opacity-dense: 1;
       --s4-glass-tint-opacity-dense-phone: 1;
-      --s4-glass-tint-opacity-knob: 1;
       --s4-glass-blur-float: 0px;
-      --s4-glass-blur-knob: 0px;
       --s4-glass-backdrop-contrast-float: 1;
       --s4-glass-backdrop-brightness-float: 1;
       --s4-glass-item-outline: rgb(255 255 255 / 0);
       --s4-glass-edge-line: rgb(255 255 255 / 0);
       --s4-glass-fill-opacity: 0.06;
       --s4-glass-fill-selected-opacity: 0.07;
-      --s4-glass-knob-line: 0;
       --s4-icon-duo-opacity: 0.38;
       --s4-scrim-opacity: 0.32;
       --s4-color-success: #b9f0d2;
@@ -1565,12 +1541,9 @@
       --s4-glass-tint-opacity-modal-phone: 1;
       --s4-glass-tint-opacity-dense: 1;
       --s4-glass-tint-opacity-dense-phone: 1;
-      --s4-glass-tint-opacity-knob: 1;
       --s4-glass-blur-float: 0px;
-      --s4-glass-blur-knob: 0px;
       --s4-glass-item-outline: rgb(255 255 255 / 0);
       --s4-glass-edge-line: rgb(255 255 255 / 0);
-      --s4-glass-knob-line: 0;
     }
     }
   :where(:root[data-glass="off"], :root[data-glass="off"] [data-theme]) {
@@ -1588,12 +1561,9 @@
     --s4-glass-tint-opacity-modal-phone: 1;
     --s4-glass-tint-opacity-dense: 1;
     --s4-glass-tint-opacity-dense-phone: 1;
-    --s4-glass-tint-opacity-knob: 1;
     --s4-glass-blur-float: 0px;
-    --s4-glass-blur-knob: 0px;
     --s4-glass-item-outline: rgb(255 255 255 / 0);
     --s4-glass-edge-line: rgb(255 255 255 / 0);
-    --s4-glass-knob-line: 0;
   }
   @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
     :where(:root, [data-theme]) {
@@ -1611,12 +1581,9 @@
       --s4-glass-tint-opacity-modal-phone: 1;
       --s4-glass-tint-opacity-dense: 1;
       --s4-glass-tint-opacity-dense-phone: 1;
-      --s4-glass-tint-opacity-knob: 1;
       --s4-glass-blur-float: 0px;
-      --s4-glass-blur-knob: 0px;
       --s4-glass-item-outline: rgb(255 255 255 / 0);
       --s4-glass-edge-line: rgb(255 255 255 / 0);
-      --s4-glass-knob-line: 0;
     }
     }
 }
@@ -11211,7 +11178,7 @@
 }
 
 /* ---- switch/switch.css ---- */
-/* Switch (M3). Handle: one 3h/4 box, scaled (Morph), travelling (Ink); glass while held (0097). See README. */
+/* Switch (M3). Handle: one 3h/4 box, scaled (Morph), recolored (State), travelling (Ink); the on size, in the accent while off and touched, from touch to arrival (0100). See README. */
 @layer s4.components {
   .s4-switch:dir(rtl) { --_dir: -1; } 
   .s4-switch {
@@ -11222,7 +11189,6 @@
     --_w: var(--s4-size-switch-width);
     --_h: var(--s4-size-switch);
     --_k: calc(2 / 3);
-    --_knob: var(--md-sys-color-on-surface);
     --_icon-color: var(--md-sys-color-surface-container-highest);
     --_state: var(--md-sys-color-on-surface);
     --_x: calc(var(--_h) / 2);
@@ -11287,19 +11253,6 @@
       transform var(--s4-motion-morph),
       background-color var(--s4-motion-state);
   }
-  .s4-switch-handle::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    pointer-events: none;
-    opacity: 0;
-    background-color: color-mix(in srgb, var(--_knob) calc(var(--s4-glass-tint-opacity-knob) * 100%), transparent);
-    box-shadow: inset 0 0 0 var(--s4-size-hairline) color-mix(in srgb, var(--_knob) calc(var(--s4-glass-knob-line) * 100%), transparent);
-    -webkit-backdrop-filter: blur(var(--s4-glass-blur-knob)) saturate(var(--s4-glass-saturation-float));
-    backdrop-filter: blur(var(--s4-glass-blur-knob)) saturate(var(--s4-glass-saturation-float));
-    transition: opacity var(--s4-motion-state);
-  }
   /* icons drawn with a mask so they take the handle's content color */
   .s4-switch-handle::after {
     content: "";
@@ -11317,7 +11270,6 @@
     --_border: var(--md-sys-color-primary);
     --_handle: var(--md-sys-color-on-primary);
     --_k: 1;
-    --_knob: var(--md-sys-color-on-primary);
     --_icon-color: var(--md-sys-color-primary);   /* M3 says on-primary-container; primary always contrasts with the on-primary handle, also in monochrome */
     --_state: var(--md-sys-color-primary);
     --_x: calc(var(--_w) - var(--_h) / 2);
@@ -11328,20 +11280,19 @@
   .s4-switch[data-icons]:has(> input:checked) { --_mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9.55 18 3.85 12.3 5.275 10.875 9.55 15.15 18.725 5.975 20.15 7.4Z'/%3E%3C/svg%3E"); }
   .s4-switch[data-icons] .s4-switch-handle::after { opacity: 1; }
 
-  /* ---------- hover, focus, pressed: the handle answers by growing a little; no halo, no color change (decision 0043) ---------- */
-  @media (hover: hover) {
-    .s4-switch:hover:not(:has(> input:disabled)) { --_k: calc(3 / 4); }
-    .s4-switch:hover:not(:has(> input:disabled)):is(:has(> input:checked), [data-icons]) { --_k: calc(13 / 12); }
-  }
+  /* ---------- hover, focus, pressed (decision 0100, the accent knob): the handle speaks in color, no halo ----------
+     An off switch that is hovered (a pointer), pressed or travelling grows its handle to the on size in the accent (primary, the
+     color the track turns when on), still on the off track at the off place: on-primary would vanish on it. An on switch that is
+     turned off keeps them (data-s4-moving, set by core.js from the change until the travel is nearly over) and turns to the off
+     size and color only on arrival. A checked switch keeps its on-primary handle on the primary track, travelling included. */
   .s4-switch:has(> input:focus-visible) .s4-switch-track {
     outline: var(--s4-focus-ring-width) solid var(--s4-focus-ring-color);
     outline-offset: var(--s4-focus-ring-offset);
   }
-  .s4-switch.s4-switch:is(:active, :has(> input:active), [data-s4-moving]):not(:has(> input:disabled)) { --_k: 1; }
-  @media not (forced-colors: active) {
-    .s4-switch.s4-switch:is(:active, :has(> input:active), [data-s4-moving]):not(:has(> input:disabled)) .s4-switch-handle { background-color: transparent; }
-    .s4-switch.s4-switch:is(:active, :has(> input:active), [data-s4-moving]):not(:has(> input:disabled)) .s4-switch-handle::before { opacity: 1; }
+  @media (hover: hover) {
+    .s4-switch.s4-switch:hover:not(:has(> input:disabled, > input:checked)) { --_k: 1; --_handle: var(--md-sys-color-primary); }
   }
+  .s4-switch.s4-switch:is(:active, :has(> input:active), [data-s4-moving]):not(:has(> input:disabled, > input:checked)) { --_k: 1; --_handle: var(--md-sys-color-primary); }
 
   /* ---------- disabled ---------- */
   .s4-switch:has(> input:disabled) {

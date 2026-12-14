@@ -13,8 +13,7 @@ and deliberate:
 - **Title Case** labels; sentences stay sentence case.
 - **Any accent color on a neutral base.** Surfaces, text and outlines are neutral gray; one accent colors the main button, FAB, selection, switches and focus (decisions 0043, 0045). The accent can be any color; black and white (`mono`, what the stylesheet ships with) is one choice, not the rule. Status uses the fixed tones `success`, `warning`, `info`, `error`.
 - **Very clear glass on what floats, or lies over content** (app bars over scrolled content, nav bar, toolbars, menus, dialogs, sheets,
-  the selection bar, a jump pill, chips and a play strip over a picture, controls over a map, a slider's chip, the switch knob while
-  held), with a contrast floor that keeps text WCAG AA over any backdrop. Content is always solid.
+  the selection bar, a jump pill, chips and a play strip over a picture, controls over a map, a slider's chip), with a contrast floor that keeps text WCAG AA over any backdrop. Content is always solid.
 - **Simple, sturdy motion:** glass (menus, dialogs, panels, snackbars, tooltips) emerges out of what caused it, its content fading in behind (Emerge), ink (state fills) moves with a subtle liquid spring, shared axis between views; only movement and fades, on M3 Expressive springs.
 
 When a question isn't answered here or in the references, do what stock Material 3 Expressive does. That keeps every app

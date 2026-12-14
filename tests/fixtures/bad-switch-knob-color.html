@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Known Bad: Switch Knob Wrong Color</title>
+<!-- Known-bad fixture (decision 0100). tests/checker.mjs expects the page checker to FAIL this page with the message
+     named in tests/checker.mjs. Never "fix" it: it exists to prove the rule fires. -->
+<link rel="stylesheet" href="../../components/orion.css">
+<style>
+  /* the bug: a knob that falls back to on-primary while unchecked and touched (invisible on the off track) */
+  .s4-switch:not(:has(> input:checked)) .s4-switch-handle { --_handle: var(--md-sys-color-on-primary) !important; }
+</style>
+</head>
+<body>
+<main class="s4-content" style="max-inline-size: 640px; margin: auto; padding: 96px 24px 24px">
+  <label class="s4-switch"><input type="checkbox" role="switch"><span class="s4-switch-track"><span class="s4-switch-handle"></span></span>Autopay</label>
+  <label class="s4-switch"><input type="checkbox" role="switch" checked><span class="s4-switch-track"><span class="s4-switch-handle"></span></span>Remind Me</label>
+</main>
+<script src="../../components/assets/icons.js"></script>
+<script src="../../components/orion.js"></script>
+</body>
+</html>

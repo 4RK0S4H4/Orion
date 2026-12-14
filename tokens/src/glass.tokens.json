@@ -108,18 +108,6 @@
             }
           },
           "$description": "GitHub #10: dense glass on a phone (under 600 wide), as a modal card there (96%)."
-        },
-        "knob": {
-          "$value": 0.65,
-          "$extensions": {
-            "com.s4.modes": {
-              "dark": 0.72,
-              "high-contrast": 1,
-              "dark-high-contrast": 1,
-              "reduced-transparency": 1
-            }
-          },
-          "$description": "Decision 0097: the switch knob while it is touched or moving is small clear glass tinted with its own color (a 28 dp knob needs a firmer fill than the 75% float tint to stay 3:1 against its track; check-glass proves it). Solid where glass is solid. Light 65% (the owner's pick in the Glass Places lab); dark 72%, because a dark on-primary knob over a light accent track needs it to hold 3:1."
         }
       },
       "blur": {
@@ -142,25 +130,6 @@
             }
           },
           "$description": "Backdrop blur radius. Decision 0021: 8px (owner's playground pick; was 16px)."
-        },
-        "knob": {
-          "$value": {
-            "value": 5,
-            "unit": "px"
-          },
-          "$extensions": {
-            "com.s4.modes": {
-              "high-contrast": {
-                "value": 0,
-                "unit": "px"
-              },
-              "reduced-transparency": {
-                "value": 0,
-                "unit": "px"
-              }
-            }
-          },
-          "$description": "Decision 0097: the held switch knob blurs 5px, so the track's own shape still shows through (standard glass is 8)."
         }
       },
       "saturation": {
@@ -342,18 +311,6 @@
           }
         },
         "$description": "Decision 0043: a selected item on glass (nav pill, checked menu item, tonal button) is a tint of the accent at this opacity; its text is on-surface."
-      },
-      "knob-line": {
-        "$type": "number",
-        "$value": 0.7,
-        "$extensions": {
-          "com.s4.modes": {
-            "high-contrast": 0,
-            "dark-high-contrast": 0,
-            "reduced-transparency": 0
-          }
-        },
-        "$description": "Decision 0097: strength of the held switch knob's one-device-pixel line (70% of its own color; standard glass draws about 20% of the text color). Zero where glass is solid."
       }
     }
   }

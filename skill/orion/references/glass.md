@@ -21,8 +21,8 @@ above content. Content itself is always solid.
    fails if the guarantee breaks.
 5. **What lies over content is floating, so it is glass (decision 0097).** A caption, counter or play strip over a photo, the
    selection bar, a jump pill, the fast-scroll bubble, a chart readout and controls over a map are glass chips, a glass
-   strip and glass buttons at fixed sizes, never dark scrims. Glass never grows. The switch knob is glass only while it is
-   touched or travelling, tinted with its own color (tint 65%, 72% dark, blur 5), and solid at rest.
+   strip and glass buttons at fixed sizes, never dark scrims. Glass never grows. The switch knob is never glass: it speaks in
+   color (decision 0100).
 6. **Glass is a surface, not a state.** Selected, active and filled controls on glass stay solid (the nav indicator, a filled
    button, a selected chip).
 

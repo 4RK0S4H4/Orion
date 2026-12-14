@@ -236,17 +236,6 @@ export const tokens = {
       "reduced-transparency": "1"
     }
   },
-  "--s4-glass-tint-opacity-knob": {
-    "type": "number",
-    "value": "0.65",
-    "description": "Decision 0097: the switch knob while it is touched or moving is small clear glass tinted with its own color (a 28 dp knob needs a firmer fill than the 75% float tint to stay 3:1 against its track; check-glass proves it). Solid where glass is solid. Light 65% (the owner's pick in the Glass Places lab); dark 72%, because a dark on-primary knob over a light accent track needs it to hold 3:1.",
-    "modes": {
-      "dark": "0.72",
-      "high-contrast": "1",
-      "dark-high-contrast": "1",
-      "reduced-transparency": "1"
-    }
-  },
   "--s4-glass-tint-float": {
     "type": "color",
     "value": "var(--md-sys-color-surface-container)",
@@ -261,16 +250,6 @@ export const tokens = {
     "type": "dimension",
     "value": "8px",
     "description": "Backdrop blur radius. Decision 0021: 8px (owner's playground pick; was 16px).",
-    "modes": {
-      "high-contrast": "0px",
-      "reduced-transparency": "0px",
-      "dark-high-contrast": "0px"
-    }
-  },
-  "--s4-glass-blur-knob": {
-    "type": "dimension",
-    "value": "5px",
-    "description": "Decision 0097: the held switch knob blurs 5px, so the track's own shape still shows through (standard glass is 8).",
     "modes": {
       "high-contrast": "0px",
       "reduced-transparency": "0px",
@@ -348,16 +327,6 @@ export const tokens = {
     "modes": {
       "dark": "0.07",
       "dark-high-contrast": "0.07"
-    }
-  },
-  "--s4-glass-knob-line": {
-    "type": "number",
-    "value": "0.7",
-    "description": "Decision 0097: strength of the held switch knob's one-device-pixel line (70% of its own color; standard glass draws about 20% of the text color). Zero where glass is solid.",
-    "modes": {
-      "high-contrast": "0",
-      "dark-high-contrast": "0",
-      "reduced-transparency": "0"
     }
   },
   "--s4-icon-duo-opacity": {
