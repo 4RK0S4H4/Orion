@@ -96,6 +96,15 @@ copy. Rows are opened by their link, Enter on the row or a double-click. Everyth
 doubled, as Excel writes it) and as an **HTML table** (text/html), so it pastes as a table in Excel, Google Sheets and
 Numbers. A one-row Copy All (`row`) does the same.
 
+**How it looks (owner, 2026-12-14): nothing square.** A range is **one rounded shape** over the rectangle of its cells
+(`.s4-copy-shape`, which `copy.js` measures from the cells' boxes and re-measures when the table resizes or the layout
+changes; it lives in the table's `.s4-table-wrap`, so keep a copying table in one). Its fill sits inside the grid lines by
+`space-1`, on the list segment's corner, in the neutral selection (`on-surface`, translucent, so the text keeps its
+contrast); the row lines between its rows step aside, so it reads as one shape; one cell selected is the same shape at one
+cell. One cell's hover and flash are the cell's own rounded layer; the keyboard's ring on a cell (keyboard only) is the
+focus ring's line inside that same layer, concentric with a range's corner. A copied range, or copied rows, flash as one
+rounded shape per run of touching rows, over the selected rows' own colour. The text never moves.
+
 **Script:** `S4.copy.text(el)` (what an element copies), `S4.copy.toTSV(rows)`, `S4.copy.toHTML(rows)`,
 `S4.copy.write(text, { html, rows })` (through `S4.util.copy`, silent: the caller answers), `S4.copy.copy(el, value?)`
 (with the box's answer), `S4.copy.all(root, 'lines'|'labels'|'row')`, `S4.copy.set(box, value)` (cross-fades a new value),
@@ -118,7 +127,8 @@ page.html` names it for a page that uses any of the above.
 **Accessibility:** a real `<button>` whose name is "Copy", the label and the value; Enter and Space copy; the live region
 says what was copied or that it could not be; the field's Copy is out of the Tab order and hidden from screen readers while
 the field is empty; table cells take focus with the arrow keys inside the one Tab stop of the table, and the table's
-`aria-description` names the keys. Forced colors: the box gets a real border and a range of cells the Highlight colors.
+`aria-description` names the keys. Forced colors: the box gets a real border; a range or a flash in a table is a Highlight
+outline on the same rounded shape, and a cell's ring the system focus colour.
 Right-to-left: everything is logical; Left and Right follow the reading direction. The page checker fails a `.s4-copy`
 that is not a button or has no name or value (`tests/fixtures/bad-copy-box.html`).
 

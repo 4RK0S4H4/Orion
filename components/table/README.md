@@ -180,8 +180,11 @@ selected rows copy with Ctrl/⌘+C without cell taps; a `[data-copy-selection]` 
 table) copies the selected rows. Rows and ranges go as TSV and an HTML table, so they paste as a table in Excel, Sheets and
 Numbers. Headers never copy. In such a table a plain click on a cell copies instead of selecting or opening the row (rows:
 checkbox, Space, the selection keys, Ctrl/⌘+click; open: the row's link, Enter, double-click); Right from a row enters its
-cells (Enter copies, Escape returns; a cell that edits keeps Enter). Without these attributes nothing here changes. The full
-gesture table is in the [copy README](../copy/).
+cells (Enter copies, Escape returns; a cell that edits keeps Enter). What it draws is rounded (owner, 2026-12-14): a range
+is one rounded shape over its cells, inside the grid lines and with no row line across it; a cell's hover, flash and
+keyboard ring are the cell's own rounded layer; copied rows flash as one rounded shape. Keep such a table in its
+`.s4-table-wrap` (the shapes live there). Without these attributes nothing here changes. The full gesture table is in the
+[copy README](../copy/).
 
 **Header keys, said out loud (decision 0067):** the header's sort, options and resize controls have no Tab stop, so
 nothing on screen shows how to reach them: the way is **Up from the first row**, then Left and Right, then Down to come

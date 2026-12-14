@@ -12,6 +12,18 @@ hovered, pressed or travelling it is the on size and color at the off place; tur
 glass tokens and their proof are gone. **Open question for the owner:** a hovered `on-primary` knob on the off track is 1.00:1
 in light monochrome (invisible), 1.36:1 dark monochrome; see the CHANGELOG. **Next:** the owner's answer on that.
 
+## Now (2026-12-14, round 0090, branch `round90/table-copy-shape`): tables that copy look like Orion
+
+The owner: "make sure when copying from a table that it looks nice, rounded corners, etc." An amendment to decision
+[0099](decisions/0099-copy-boxes.md) (no new number). In a table with `data-copy-cells` or `data-copy-range` a selected
+range is one rounded shape over its cells (`.s4-copy-shape` in the table's wrap, measured from the cells' boxes, inside the
+grid lines, the neutral selection fill, no row line across it); a cell's hover, flash and keyboard ring are the cell's own
+rounded layer; a copied range or copied rows flash as one rounded shape per run of touching rows. Default tables draw
+nothing new (`tests/copy.mjs`). Copy pack 7.99 of 8 KB, core untouched; the full-bundle budget wording now says a new pack is
+the only reason it may grow (spec §15, 0099, `scripts/budgets.mjs`). **Next:** the owner reviews
+[`components/copy/copy.html`](../components/copy/copy.html) at 390 and desktop; merge `round90/table-copy-shape` into
+`s4-orion`. The copy pack has almost no room left: the next copy change wins room inside the pack first.
+
 ## Before (2026-12-13, round 0088, branch `round88/copy`): copy boxes and tables that copy, built, waiting for the owner
 
 Merged onto s4-orion after round 0086 (branch `round88/merge2`), which took 0098 for the magnetic slider, so copy boxes

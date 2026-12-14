@@ -6761,7 +6761,7 @@ S4.register('month', function (scope) {
   function copy(el, t, o) {
     o = o || {};
     return write(t, { rows: o.rows, html: o.html }).then(function (ok) {
-      if (ok) { if (o.show !== false) flash(o.flashEl || el); if (o.check !== false) (o.said ? said : check)(el); }
+      if (ok) { if (o.show !== false) flash(el); if (o.check !== false) (o.said ? said : check)(el); }
       say(ok ? (o.what ? o.what + ' copied' : 'Copied') : 'Couldn’t copy. Select the text and copy it yourself.');
       S4.util.emit(el, 's4-copy', { text: o.rows ? toTSV(o.rows) : t, ok: ok, kind: o.kind || 'box' });
       return ok;
@@ -6888,12 +6888,38 @@ S4.register('month', function (scope) {
       for (c = c0; c <= Math.min(c1, tr.cells.length - 1); c++) if (isData(tr.cells[c])) out.push(text(tr.cells[c]));
       return out;
     }
+    /* the shapes (owner, 2026-12-14): a range, and a copied range or rows, are one rounded layer over their cells, inside the
+       grid lines (copy.css), measured from the cells' boxes: cells that touch make one box, so rows apart get one each. Placed
+       by translate from where the layer rests (right-to-left too); measured again as the table resizes or the layout changes.
+       One cell's hover, flash and keyboard ring are the cell's own rounded layer (copy.css) */
+    var shapes = {};
+    function draw(kind, q, blink) {
+      var list = shapes[kind] || (shapes[kind] = []), out = [];
+      [].map.call(table.querySelectorAll(q), function (td) { return td.getBoundingClientRect(); }).sort(function (x, y) { return x.top - y.top; }).forEach(function (r) {
+        var p = out[out.length - 1];
+        if (p && r.top - p[3] < 2) out[out.length - 1] = [Math.min(p[0], r.left), p[1], Math.max(p[2], r.right), Math.max(p[3], r.bottom)];
+        else out.push([r.left, r.top, r.right, r.bottom]);
+      });
+      out.forEach(function (x, i) {
+        var el = list[i];
+        if (!el) { el = list[i] = document.createElement('span'); el.className = 's4-copy-shape'; table.parentNode.appendChild(el); }
+        el.style.inlineSize = x[2] - x[0] + 'px'; el.style.blockSize = x[3] - x[1] + 'px'; el.style.translate = '';
+        var o = el.getBoundingClientRect();
+        el.style.translate = x[0] - o.left + 'px ' + (x[1] - o.top) + 'px';
+        if (blink) flash(el); else el.setAttribute('data-s4-on', '');
+      });
+      list.slice(out.length).forEach(function (el) { el.removeAttribute('data-s4-on'); });
+    }
     function paint() {
       table.querySelectorAll('td[data-s4-in-range]').forEach(function (td) { td.removeAttribute('data-s4-in-range'); });
-      if (!range) return;
-      var r0 = Math.min(range.a.r, range.f.r), r1 = Math.max(range.a.r, range.f.r), c0 = Math.min(range.a.c, range.f.c), c1 = Math.max(range.a.c, range.f.c);
-      [].forEach.call(table.querySelectorAll('tbody td'), function (td) { if (!isData(td)) return; var p = at(td); if (p.r >= r0 && p.r <= r1 && p.c >= c0 && p.c <= c1) td.setAttribute('data-s4-in-range', ''); });
+      if (range) {
+        var r0 = Math.min(range.a.r, range.f.r), r1 = Math.max(range.a.r, range.f.r), c0 = Math.min(range.a.c, range.f.c), c1 = Math.max(range.a.c, range.f.c);
+        [].forEach.call(table.querySelectorAll('tbody td'), function (td) { if (!isData(td)) return; var p = at(td); if (p.r >= r0 && p.r <= r1 && p.c >= c0 && p.c <= c1) td.setAttribute('data-s4-in-range', ''); });
+      }
+      draw('range', 'td[data-s4-in-range]');
     }
+    new ResizeObserver(paint).observe(table);
+    S4.util.onLayoutChange(paint);
     function rangeRows() {
       var r0 = Math.min(range.a.r, range.f.r), r1 = Math.max(range.a.r, range.f.r), c0 = Math.min(range.a.c, range.f.c), c1 = Math.max(range.a.c, range.f.c), out = [];
       for (var n = r0; n <= r1; n++) { var row = rowText(n, c0, c1); if (row) out.push(row); }
@@ -6906,8 +6932,8 @@ S4.register('month', function (scope) {
       if (!quiet) { var n = Math.abs(range.a.r - range.f.r) + 1, m = Math.abs(range.a.c - range.f.c) + 1; say(n * m === 1 ? '1 cell selected' : (n * m) + ' cells selected, ' + n + (n === 1 ? ' row' : ' rows') + ' by ' + m + (m === 1 ? ' column' : ' columns')); }
     }
     function clearRange() { if (!range) return false; range = null; paint(); return true; }
-    /* a data table draws rows as they scroll: keep the range painted */
-    if (window.MutationObserver) new MutationObserver(function () { if (range) paint(); }).observe(table, { childList: true, subtree: true });
+    /* a data table draws rows as they scroll: their cells take focus and the range stays painted */
+    new MutationObserver(function () { if (cells) mark(); if (range) paint(); }).observe(table, { childList: true, subtree: true });
     /* the selected rows, in the table's order, as plain text (the columns that hold values) */
     function selectedRows() {
       var d = data();
@@ -6921,9 +6947,8 @@ S4.register('month', function (scope) {
     function headerOf(td) { var h = table.tHead && table.tHead.rows[table.tHead.rows.length - 1]; var th = h && h.cells[td.cellIndex]; return th ? trim(th.textContent) : ''; }
     function copyRange() {
       var rows = rangeRows(), n = rows.length * (rows[0] ? rows[0].length : 0);
-      var flashEls = [].slice.call(table.querySelectorAll('td[data-s4-in-range]'));
       return write(null, { rows: rows }).then(function (ok) {
-        if (ok) flashEls.forEach(flash);
+        if (ok) draw('flash', 'td[data-s4-in-range]', 1);
         say(ok ? (n === 1 ? 'Cell copied' : n + ' cells copied') : 'Couldn’t copy. Select the text and copy it yourself.');
         S4.util.emit(table, 's4-copy', { text: toTSV(rows), ok: ok, kind: 'range' });
         return ok;
@@ -6933,6 +6958,8 @@ S4.register('month', function (scope) {
       var rows = selectedRows(); if (!rows.length) { say('No rows selected'); return Promise.resolve(false); }
       return write(null, { rows: rows }).then(function (ok) {
         if (ok && el && el !== table) check(el);
+        /* the picked rows that are drawn flash, as one shape where they touch */
+        if (ok) draw('flash', '[aria-selected="true"] > td, :has(> [data-check] :checked) > td', 1);
         say(ok ? (rows.length === 1 ? '1 row copied' : rows.length + ' rows copied') : 'Couldn’t copy. Select the text and copy it yourself.');
         S4.util.emit(el || table, 's4-copy', { text: toTSV(rows), ok: ok, kind: 'rows' });
         return ok;
@@ -6956,9 +6983,8 @@ S4.register('month', function (scope) {
     if (!cells) return;
 
     /* the cells take focus with the arrow keys (one Tab stop stays the row's; a cell is -1) */
-    var mark = function () { [].forEach.call(table.querySelectorAll('tbody td'), function (td) { if (isData(td) && !td.hasAttribute('tabindex')) td.tabIndex = -1; }); };
+    function mark() { [].forEach.call(table.querySelectorAll('tbody td'), function (td) { if (isData(td) && !td.hasAttribute('tabindex')) td.tabIndex = -1; }); }
     mark();
-    if (window.MutationObserver) new MutationObserver(mark).observe(table, { childList: true, subtree: true });
     var desc = table.getAttribute('aria-description');
     table.setAttribute('aria-description', (desc ? desc + ' ' : '') + 'Right moves into the cells; a click or Enter on a cell copies it' + (ranges ? '; Shift with the arrows, Shift+click or a drag selects a range of cells' : '') + '; Ctrl+C copies.');
 
@@ -6976,7 +7002,7 @@ S4.register('month', function (scope) {
       if (!down || down.type !== 'mouse' || !(e.buttons & 1)) return;
       var td = document.elementFromPoint(e.clientX, e.clientY); td = td && td.closest('td');
       if (!isData(td) || (td === down.td && !dragged)) return;
-      if (!dragged) { dragged = true; anchor = at(down.td); table.setAttribute('data-s4-ranging', ''); var s = window.getSelection(); if (s) s.removeAllRanges(); }
+      if (!dragged) { dragged = true; anchor = at(down.td); table.setAttribute('data-s4-ranging', ''); var s = getSelection(); if (s) s.removeAllRanges(); }
       setRange(at(td), true);
     });
     document.addEventListener('pointerup', function () {
@@ -6988,7 +7014,7 @@ S4.register('month', function (scope) {
       if (e.shiftKey && !ranges) return;   /* Shift+click: the rows' range, as before */
       e.s4Handled = true;   /* table.js leaves this click alone: no row select, no open */
       if (dragged || e.shiftKey) { dragged = false; return; }
-      var s = window.getSelection && window.getSelection();
+      var s = getSelection();
       if (s && !s.isCollapsed && String(s).trim() && table.contains(s.anchorNode)) return;   /* the end of a text selection */
       clearRange(); anchor = at(td);
       copyCell(td);
@@ -7049,7 +7075,7 @@ S4.register('month', function (scope) {
   /* Ctrl/Cmd+C on a focused copy box or in a table that copies: never while text is selected, never in a field */
   document.addEventListener('keydown', function (e) {
     if (!(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey || (e.key !== 'c' && e.key !== 'C')) return;
-    var s = window.getSelection && window.getSelection(); if (s && !s.isCollapsed && String(s)) return;
+    var s = getSelection(); if (s && !s.isCollapsed && String(s)) return;
     var a = document.activeElement; if (!a || !a.closest || S4.util.typable(a)) return;
     var box = a.closest('.s4-copy');
     if (box) { e.preventDefault(); copy(box, text(box), { what: labelOf(box) }); return; }

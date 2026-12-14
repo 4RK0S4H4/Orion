@@ -8932,26 +8932,37 @@
   .s4-copy-field { transition: opacity var(--s4-motion-state); }
   .s4-copy-field[data-s4-empty] { opacity: 0; pointer-events: none; }
 
-  /* tables that copy (opt-in): a value cell answers the pointer and flashes; a range of cells is a quiet layer. Drawn as
-     the cell's own fill over the row's (a table's ::before and ::after are its labels and its focus ring) */
-  .s4-table:is([data-copy-cells], [data-copy-range]) tbody td {
-    --_cell: 0;
-    background-color: color-mix(in srgb, currentColor calc((var(--_state, 0) + var(--_cell)) * 100%), transparent);
+  /* tables that copy (opt-in; owner, 2026-12-14): nothing square. A range, and a copied range or rows, are one rounded
+     shape over their cells (copy.js measures it from their boxes); one cell's hover, flash and keyboard ring are the cell's
+     own rounded layer. Each sits inside the grid lines by space-1 on the list segment's corner, filled in the neutral
+     selection (on-surface, translucent, so the text keeps its contrast); State fades it; the text never moves. The shapes
+     live in the table's .s4-table-wrap (positioned, the scroller). [data-s4copy] is the mark copy.js leaves on a table it
+     wired; only a table with data-copy-cells or -range has cells that take focus (td[tabindex]). */
+  .s4-copy-shape { position: absolute; inset-block-start: 0; inset-inline-start: 0; pointer-events: none; }
+  .s4-table[data-s4copy] td[tabindex]:not([data-pin]) { position: relative; }
+  .s4-table[data-s4copy] td[tabindex]:not([data-edit]) { cursor: copy; outline: none; }   /* its ring is its layer's (below) */
+  :is(.s4-copy-shape, .s4-table[data-s4copy] tr:not(:focus-visible) > td[tabindex]:not([data-edit]))::after {
+    content: ""; position: absolute; inset: var(--s4-space-1); border-radius: var(--s4-shape-list-segment);
+    background-color: color-mix(in srgb, var(--md-sys-color-on-surface) calc(var(--_o, 0) * 100%), transparent);
     transition: background-color var(--s4-motion-state);
+    outline-offset: calc(var(--s4-focus-ring-width) * -1);   /* the ring, and the line forced colors show, inside the shape */
   }
-  .s4-table:is([data-copy-cells], [data-copy-range]) td[tabindex]:not([data-edit]) { cursor: copy; }
-  @media (hover: hover) { .s4-table:is([data-copy-cells], [data-copy-range]) td[tabindex]:hover { --_cell: var(--md-sys-state-hover-state-layer-opacity); } }
-  .s4-table:is([data-copy-cells], [data-copy-range]) tbody td[tabindex][data-s4-in-range] { --_cell: var(--md-sys-state-pressed-state-layer-opacity); }
-  .s4-table:is([data-copy-cells], [data-copy-range]) tbody td[tabindex][data-s4-flash] { --_cell: var(--md-sys-state-dragged-state-layer-opacity); }
+  .s4-copy-shape[data-s4-on]::after { --_o: var(--s4-selection-neutral-opacity); }
+  @media (hover: hover) { .s4-table[data-s4copy] tr:not(:focus-visible) > td[tabindex]:not([data-edit]):hover::after { --_o: var(--md-sys-state-hover-state-layer-opacity); } }
+  :is(.s4-copy-shape, .s4-table[data-s4copy] tr:not(:focus-visible) > td[tabindex]:not([data-edit]))[data-s4-flash]::after { --_o: var(--md-sys-state-dragged-state-layer-opacity); }
+  /* the keyboard's ring on a cell: the focus ring's line inside the same shape, concentric with a range's */
+  .s4-table[data-s4copy] tr:not(:focus-visible) > td[tabindex]:not([data-edit]):focus-visible::after { outline: var(--s4-focus-ring-width) solid var(--s4-focus-ring-color); }
+  /* no seam inside a range: the row line between two of its rows steps aside under the shape */
+  tr:has([data-s4-in-range]) + tr > [data-s4-in-range] { border-block-start-color: transparent; }
   .s4-table[data-s4-ranging] { user-select: none; }
   /* a value (an ID, a SKU) stays on one line in a table that copies; the table scrolls sideways (data-wrap lets a column wrap) */
   .s4-table:is([data-copy-cells], [data-copy-range]) td:not([data-wrap]) { white-space: nowrap; }
-  .s4-table:is([data-copy-cells], [data-copy-range]) td:focus-visible { outline-offset: calc(var(--s4-focus-ring-width) * -1); }
+  @media (prefers-reduced-motion: reduce) { :is(.s4-copy, .s4-copy-shape, td)::after { transition: none; } }   /* the flash is instant (0099) */
 
   @media (forced-colors: active) {
     .s4-copy { border: 1px solid ButtonText; }
     .s4-copy::after { display: none; }
-    .s4-table td[data-s4-in-range] { background: Highlight; color: HighlightText; }
+    :is(.s4-copy-shape[data-s4-on], [data-s4-flash])::after { outline: var(--s4-focus-ring-width) solid Highlight; }
   }
 }
 
