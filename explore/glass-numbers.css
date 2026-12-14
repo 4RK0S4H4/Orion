@@ -10,7 +10,7 @@
 .gs-card-head b { font-size: var(--md-sys-typescale-title-medium-size); font-weight: var(--md-sys-typescale-title-medium-weight); }
 .gs-card-head small { font-size: var(--md-sys-typescale-body-small-size); color: var(--md-sys-color-on-surface-variant); }
 .gs-phone .s4-chart { margin: 0; }
-.gs-phone > .s4-jump-pill { z-index: 4; border: 0; }   /* the button's own browser border showed round the glass pill: a defect in the component, logged in the report; only the glass hairline may draw */
+.gs-phone > .s4-jump-pill { z-index: 4; }
 .gs-phone .gs-scroll { padding-inline-end: calc(var(--s4-space-6) + var(--s4-space-4)); }   /* the cards stop before the letter rail */
 
 /* ================= 1. B and C: one family of small glass ================= */

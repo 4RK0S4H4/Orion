@@ -8,6 +8,8 @@ All notable changes to Orion are recorded here. The format follows [Keep a Chang
 
 ## [1.3.0] - Unreleased
 
+- Fixed: `.s4-jump-pill` (the "New Items" / "Back to Top" pill) is a `<button>` with no border reset, so browsers drew their default 2px outset border round it, a thick outline against "nothing is outlined" (decision 0023). The border is reset in `jump-pill.css`. The page checker and suite now fail any `.s4-*` button or link that shows the browser's outset, inset, groove or ridge border (`tests/fixtures/bad-ua-border.html`).
+
 Round 0090 (an amendment to decision 0099, the owner, 2026-12-14: "make sure when copying from a table that it looks nice, rounded corners", branch `round90/table-copy-shape`): tables that copy look like Orion.
 
 - Changed: in a table with `data-copy-cells` or `data-copy-range`, a selected range is one rounded shape over its cells' rectangle (`.s4-copy-shape`, measured from the cells' boxes, inside the grid lines by `space-1`, `--s4-shape-list-segment`, the neutral selection fill, no row line across it) instead of a square fill per cell; one cell's hover and flash are the cell's own rounded layer; the keyboard's ring on a cell is a rounded ring inside that layer (`:focus-visible` only), concentric with a range, instead of the cell's square outline; a copied range or copied rows flash as one rounded shape per run of touching rows. State only; the text never moves. Forced colors: a Highlight outline on the same shape. Reduced motion: the copy flash (box and table) is instant.

@@ -13226,6 +13226,7 @@
     gap: var(--s4-space-2);
     inline-size: fit-content;
     box-sizing: border-box;
+    border: 0;   /* a <button>: no browser outset border (decision 0023, nothing outlined) */
     min-block-size: var(--s4-size-touch-target);
     padding-inline: var(--s4-space-4);
     border-radius: calc(var(--s4-size-touch-target) / 2);

@@ -68,6 +68,15 @@ export function silentAudit() {
     else if (r < 1) out.shape.push(`the checkbox ${at}${name ? ` ("${name}")` : ''} has sharp corners (${r}px): a checkbox is a rounded square, never sharp`);
   }
 
+  /* nothing is outlined (decision 0023): a button or link of Orion's showing the browser's own outset, inset, groove or ridge
+     border (a <button> with no border reset) draws a thick outline. */
+  for (const el of document.querySelectorAll('button[class*="s4-"], a[class*="s4-"]')) {
+    if (skip(el) || !shown(el)) continue;
+    const cs = getComputedStyle(el);
+    const bad = ['Top', 'Right', 'Bottom', 'Left'].find((k) => /^(outset|inset|groove|ridge)$/.test(cs['border' + k + 'Style']) && parseFloat(cs['border' + k + 'Width']) > 0);
+    if (bad) out.shape.push(`${path(el)} ("${(el.getAttribute('aria-label') || el.textContent).trim().replace(/\s+/g, ' ').slice(0, 20)}") draws the browser's own ${cs['border' + bad + 'Style']} border (${cs['border' + bad + 'Width']}): nothing is outlined, reset the border`);
+  }
+
   /* unknown s4- classes */
   if (known.size) {
     const seen = new Set();
