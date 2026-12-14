@@ -6446,6 +6446,11 @@
   .s4-reorder-gap { display: block; flex: none; margin: 0; padding: 0; list-style: none; border-radius: var(--md-sys-shape-corner-medium); background: color-mix(in srgb, var(--md-sys-color-on-surface) 6%, transparent); pointer-events: none; }
   .s4-list > .s4-reorder-gap { border-radius: var(--s4-shape-list-item, var(--md-sys-shape-corner-large)); }
   .s4-list > .s4-reorder-gap::before { content: none; }
+  /* Rounded while reordering (decision 0101): from the lift to the settle every row of a segmented list is its own fully
+     rounded box (the group corner), so none goes small or square as rows change places or the lifted one leaves its slot.
+     The corners switch in one frame; the radius is never animated. Doubled attribute: it must beat the first/last-row corners. */
+  .s4-list:is([data-style="segmented"], :where([data-lists="segmented"] .s4-list:not([data-style])))[data-reordering][data-reordering] > :is(li, .s4-reorder-gap) > .s4-list-item,
+  .s4-list:is([data-style="segmented"], :where([data-lists="segmented"] .s4-list:not([data-style])))[data-reordering][data-reordering] > :is(.s4-reorder-gap, [data-swipe]) { border-radius: var(--s4-shape-list-group); }
   /* things you can pick up do not select their text or open the phone's link menu while you hold them */
   [data-reorder] > * { user-select: none; -webkit-user-select: none; }
   [data-reorder] > [data-dragging] > .s4-list-item,

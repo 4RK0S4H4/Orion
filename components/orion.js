@@ -3743,6 +3743,8 @@ S4.register('accordion', function (scope) {
     item.style.position = 'fixed'; item.style.left = '0'; item.style.top = '0'; item.style.margin = '0'; item.style.boxSizing = 'border-box';
     item.style.inlineSize = r0.width + 'px'; item.style.blockSize = r0.height + 'px';
     item.setAttribute('data-dragging', ''); document.documentElement.setAttribute('data-s4-dragging', '');
+    /* from the lift every row of these lists takes its full rounded corners, all in this one frame (0101), so no row goes small or square as the others change places */
+    lists.forEach(function (l) { l.setAttribute('data-reordering', ''); });
     function follow() {
       item.style.transform = 'none';
       var r = item.getBoundingClientRect();
@@ -3792,7 +3794,9 @@ S4.register('accordion', function (scope) {
       if (keep === null) item.removeAttribute('style'); else item.setAttribute('style', keep);
       var rest = item.getBoundingClientRect();
       item.removeAttribute('data-dragging'); document.documentElement.removeAttribute('data-s4-dragging');
-      S4.transition.move(item, shown.left - rest.left, shown.top - rest.top);   /* it settles where it belongs */
+      var settled = S4.transition.move(item, shown.left - rest.left, shown.top - rest.top);   /* it settles where it belongs */
+      /* the list returns to its resting corners once the item has settled (one frame, never an animated radius) */
+      Promise.resolve(settled).then(function () { lists.forEach(function (l) { l.removeAttribute('data-reordering'); }); }, function () { lists.forEach(function (l) { l.removeAttribute('data-reordering'); }); });
       var toList = item.parentElement, to = kids(toList).indexOf(item);
       if (!cancel && (toList !== fromList || to !== fromIndex)) {
         S4.util.emit(toList, 's4-reorder', { item: item, from: fromIndex, to: to, fromList: fromList, toList: toList });
@@ -10217,7 +10221,7 @@ S4.register('skeleton', function (scope) {
      it live (scroll it, tap it), from 600 wide. It closes with its Close button, Escape while focus is inside it, or
      its opener (a second tap). On a phone it is modal like any other panel. Dialogs are always modal.
    - Phones (decision 0064): dialogs and panels sit in the bottom of the screen (dialog.css, sheet.css), and a swipe down
-     puts one away: it follows the finger, and past a quarter of its height (or after a flick) it leaves from where the
+     puts one away: it follows the finger, and past a quarter of its height, where the finger is when it lets go (never how fast it was going: 0101), it leaves from where the
      finger let go; otherwise it settles back. data-persistent only settles back. Never the only way out: Cancel,
      Escape, Back and a tap outside work too.
    - Back (issue 145): the browser's Back, a phone's Back gesture or a mouse's back button closes the topmost dialog, palette
@@ -10293,13 +10297,13 @@ S4.register('skeleton', function (scope) {
     return false;
   }
   function swipe(d) {
-    var y0 = null, x0 = 0, t0 = 0, dy = 0, dragging = false;
+    var y0 = null, x0 = 0, dy = 0, dragging = false;
     d.addEventListener('touchstart', function (e) {
       y0 = null;
       if (!narrow() || !d.open || d._s4closing || d._s4modeless || e.touches.length !== 1) return;
       if (e.target.closest && e.target.closest('input, textarea, select, [contenteditable], .s4-slider, [data-s4-noswipe]')) return;
       if (scrolled(e.target, d)) return;
-      y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; t0 = e.timeStamp; dy = 0; dragging = false;
+      y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; dy = 0; dragging = false;
     }, { passive: true });
     d.addEventListener('touchmove', function (e) {
       if (y0 === null) return;
@@ -10321,9 +10325,8 @@ S4.register('skeleton', function (scope) {
       y0 = null;
       if (!dragging) return;
       dragging = false;
-      var flick = dy > 24 && dy / Math.max(1, e.timeStamp - t0) > 0.5;
       d.removeAttribute('data-s4-dragging');
-      if (!d.hasAttribute('data-persistent') && (dy > d.offsetHeight / 4 || flick)) { close(d, '', { pulled: dy }); return; }
+      if (!d.hasAttribute('data-persistent') && dy > d.offsetHeight / 4) { close(d, '', { pulled: dy }); return; }
       d.style.removeProperty('--s4-sheet-drag');   /* the scrim settles back with State (sheet.css) */
       d.style.transform = '';
       S4.transition.shift(d, 'translateY(' + dy + 'px)', 'none');   /* settles back */

@@ -8,6 +8,12 @@ All notable changes to Orion are recorded here. The format follows [Keep a Chang
 
 ## [1.3.0] - Unreleased
 
+Round 95 (decision 0101, the owner's answers to the How It Feels quiz, 2026-12-14, branch `round95/feel-rules`): input, not momentum; rounded while reordering; no novelty shapes.
+
+- Fixed: a dialog or panel swiped down on a phone also left on a fast flick (24px or more at over 0.5px/ms), a commit decided by speed. Only where the finger lets go decides now (past a quarter of its height); the leave and the settle are unchanged. Everything else (swipe actions, sliders incl. Magnetic, reorder, boards, scrollers) was already position-only.
+- Changed: while a `[data-reorder]` list is being reordered every row is fully rounded (`data-reordering` on the list and its group): a segmented list's rows take the group corner from the lift until the dropped row has settled, so the lifted row and the end rows never show small or changing corners. No animated radius.
+- Added: no novelty shapes (decision 0101): the page checker fails an Orion element clipped with `polygon()`, `path()`, `shape()`, `circle()` or `ellipse()` (`tests/fixtures/bad-novelty-shape.html`), `npm run check:words` bans the phrases, and the spec, shape and motion foundations and the skill say it.
+
 - Fixed: `.s4-jump-pill` (the "New Items" / "Back to Top" pill) is a `<button>` with no border reset, so browsers drew their default 2px outset border round it, a thick outline against "nothing is outlined" (decision 0023). The border is reset in `jump-pill.css`. The page checker and suite now fail any `.s4-*` button or link that shows the browser's outset, inset, groove or ridge border (`tests/fixtures/bad-ua-border.html`).
 
 Round 0090 (an amendment to decision 0099, the owner, 2026-12-14: "make sure when copying from a table that it looks nice, rounded corners", branch `round90/table-copy-shape`): tables that copy look like Orion.

@@ -23,6 +23,8 @@ const BANNED = [
   [/class="s4-(button|card)\b[^"]*"[^>]*data-variant="outlined"/, 'write the variant the markup means (elevated, tonal or text for a button, filled for a card); "outlined" is only an alias (decision 0023, migration 1.1.0-outlined)'],
   /* issue 165: the line took the glass's own text color in issue 141; the migration still called it neutral */
   [/neutral device-pixel (line|hairline)|one neutral (glass |device-pixel )?line|neutral line on every glass/i, 'the glass line is drawn in the glass\'s own text color (on-surface, a FAB\'s on-color), never a neutral, fixed white or ink line (decision 0088 as amended, issue 141)'],
+  /* decision 0101: Orion leaves M3 Expressive's novelty shapes behind (round or rounded rectangle only) */
+  [/\b(cookie|clover|sunny|flower|blob|burst|pentagon|gem)[- ](shape|shaped|polygon|avatar|crop|mask)\b|shape[- ]morph(ing)? (library|between)|expressive shape library|morphing (between )?(shapes|polygons)/i, 'Orion has no novelty shapes (cookie, clover, flower, blob): rounded rectangles and circles only (decision 0101)'],
   [/S4 Orion/, 'the product is called Orion (decision 0071); the s4 prefix is only a technical namespace (s4- classes, --s4- tokens, S4.theme)'],
 ];
 const SKIP_DIRS = new Set(['decisions', 'history', 'issues', 'dist', 'node_modules', 'out', 'img']);

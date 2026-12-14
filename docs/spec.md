@@ -157,6 +157,8 @@ stale: fix this page. Where this page and the code disagree, see [Discrepancies]
 - **No sharp corners anywhere a hover or press layer shows** (list segments 12, `--s4-shape-list-segment`; list groups 20,
   `--s4-shape-list-group`). A state layer never has a square corner, including a fused multi-select option's seam. [0025,
   round 0067]
+- **No novelty shapes**: no cookie, clover, flower or blob, no polygon, `path()` or `shape()` clip, no changing form between shapes
+  (a button's pill-to-square press stays). The page checker and `check:words` fail them. [0101]
 - **Nested corners are concentric**: inner radius = outer radius minus the gap, or a full pill (the suite fails a
   mismatch). Press-to-square never inside a rounded container. [0043, 0052]
 - **A checkbox is a rounded square**: `min(box × 0.28, --s4-shape-control / 3)`, so 28% of the box on `round` and a third
@@ -551,6 +553,13 @@ Do, then offer Undo, instead of "Are you sure?".
   direct-manipulation action has a keyboard path (swipe actions take Tab; Shift+Space starts selecting).
 - Undo restores an item at its original index (`table.remove` then `table.restore`); several pending Undos each stay
   undoable. [0076]
+
+- **Input, not momentum.** An action commits on where the person's input is when they let go (a distance past a threshold),
+  never on a flick or a predicted end point; things settle smoothly to the position the input chose. Native scroll momentum is
+  the system's. A phone dialog or panel swiped down leaves past a quarter of its height, not on speed. [0101]
+- **Rounded while reordering.** From the lift until the drop has settled, every row of a `[data-reorder]` list is fully rounded
+  (`data-reordering`; a segmented list's rows take the group corner), so nothing goes small or square as rows change places;
+  the radius never animates. [0101]
 
 ### Selecting several [0078]
 - One selection model (`components/core/select.js`, `S4.util.multiselect`) drives every collection that selects several:

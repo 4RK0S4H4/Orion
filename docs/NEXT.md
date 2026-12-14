@@ -5,6 +5,13 @@
 Read [`spec.md`](spec.md) for every rule that holds today, by topic (round 0074), [`framework.md`](framework.md) for how the
 system fits together and [`decisions/README.md`](decisions/README.md) for where each rule came from. The full log up to 2026-11-13 is in [`history/NEXT-2026-10-to-11-13.md`](history/NEXT-2026-10-to-11-13.md).
 
+## Now (2026-12-14, round 95, branch `round95/feel-rules`): how it feels, built
+
+Decision [0101](decisions/0101-how-it-feels.md) from the owner's How It Feels answers: no momentum (the phone dialog and panel
+swipe-down flick is gone; everything else was position-only), every row rounded from the lift to the settle of a reorder
+(`data-reordering`), no novelty shapes (page-checker lint, words ban). Focus rings are another round. **Next:** the owner
+reviews reordering a segmented list on a phone; merge `round95/feel-rules` into `s4-orion`.
+
 ## Now (2026-12-14, round 0089, branch `round89/switch-colors`): the switch speaks in color, built, waiting for the owner
 
 Decision [0100](decisions/0100-the-switch-speaks-in-color.md) amends 0097: the switch knob is not glass any more. Off and

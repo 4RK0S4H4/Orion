@@ -56,5 +56,5 @@ data table that becomes a list on phones, divider, text field (filled, including
 checkbox, radio, chips (filter, assist, input), slider, search bar, tabs, menu, dialog, bottom sheet, side sheet, snackbar,
 tooltip, badge, status pill, progress (linear and circular), color swatches.
 
-Left out of 1.0 (can come back later): date and time pickers (native inputs cover them), carousel, shape morph library,
+Left out of 1.0 (can come back later): date and time pickers (native inputs cover them), carousel,
 FAB menu, split button, swipe to dismiss, inspector layout, rolling numbers.

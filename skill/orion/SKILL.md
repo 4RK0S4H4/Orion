@@ -144,6 +144,8 @@ sets it, so an app keeps pure gray unless the person asks for a warmer or cooler
 on floating chrome, the motion patterns, the behaviours. Elements only this app has are drawn from Orion's rules in the
 app's own stylesheet (decision 0053). A custom corner is `--s4-shape-control` on `:root`, 10px or more.
 
+**No novelty shapes, no momentum (decision 0101):** shapes are circles and rounded rectangles; never clip an element to a polygon or path or morph between shapes. A drag, swipe or slider commits on where the finger is when it lets go, never on a flick or a predicted end point (it may settle smoothly). While a list is reordered every row is fully rounded.
+
 **More dials (decision 0056):**
 - **Energy:** `S4.theme({ energy: 'calm' | 'standard' | 'lively' })` (`data-energy`). Calm for tools and dense data,
   lively for playful consumer apps. Same ten motion patterns; never per component.
