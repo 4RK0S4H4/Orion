@@ -433,5 +433,14 @@ window.S4_REVIEW_DEMOS = [
       { id: 'motion', label: 'One motion style for everything', help: 'A menu, a dialog, a snackbar, a tab switch and a FAB opening into a panel.',
         options: [{ v: 'Today', label: 'Today' }, { v: '1', label: 'One Spring, From the Source' }, { v: '2', label: 'One Spring, No Scaling' }, { v: '3', label: 'Liquid Everywhere' }, { v: 'Other', label: 'Describe in notes' }] }
     ]
+  },
+  {
+    id: 'color-fit', title: 'Color From a Picture, and Fit to the Box', href: 'explore/review-color-fit.html',
+    questions: [
+      { id: 'color', label: 'Color from a picture', help: 'Where an app\u2019s accent comes from.',
+        options: [{ v: 'A', label: 'Today (Type or Pick an Accent)' }, { v: 'B', label: 'The Most Colorful Color in the Picture' }, { v: 'C', label: 'The Picture\u2019s Main Color' }, { v: 'D', label: 'Three Suggestions to Pick From' }, { v: 'Other', label: 'Describe in Notes' }] },
+      { id: 'fit', label: 'Fit to the box, not the window', help: 'How a piece lays itself out.',
+        options: [{ v: 'A', label: 'Today (Follows the Window)' }, { v: 'B', label: 'Each Piece Fits Its Own Box' }, { v: 'C', label: 'As B, With Panes You Can Resize' }, { v: 'Other', label: 'Describe in Notes' }] }
+    ]
   }
 ];
