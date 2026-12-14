@@ -5,8 +5,8 @@
   "items": [
     { "id": "magnetic-slider", "title": "The Magnetic Slider (0098)", "href": "components/slider/slider.html", "label": "Open the Slider",
       "touch": ["Drag the stops slider fast from one end to the other.", "Drag it slowly across the middle of two stops and let go between them."] },
-    { "id": "switch-knob", "title": "The Switch Knob (0100, in progress)", "href": "components/switch/switch.html", "label": "Open the Switch", "status": "In Progress",
-      "touch": ["Toggle the switch on and off.", "Press and hold the knob, then let go."] },
+    { "id": "switch-knob", "title": "The Switch Knob (0100)", "href": "components/switch/switch.html", "label": "Open the Switch",
+      "touch": ["Hover or press the off knob: it grows to the on size in the accent.", "Turn it off: it keeps the on size and color until it arrives, then shrinks."] },
     { "id": "glass-jump-pill", "title": "Glass Place: The Jump Pill (0097)", "href": "components/jump-pill/jump-pill.html", "label": "Open the Jump Pill",
       "touch": ["Scroll the list a little, then tap the pill."] },
     { "id": "glass-media-overlay", "title": "Glass Place: Media Overlay (0097)", "href": "components/media-overlay/media-overlay.html", "label": "Open the Media Overlay",
