@@ -1,0 +1,116 @@
+/* Color From a Picture, and Fit to the Box lab drafts (explore/review-color-fit.html). Not part of Orion: nothing in components/ reads
+   this. Unlayered on purpose, so a draft wins inside a Preview. Tokens only; the one color that is not a token is --cf-sw, a swatch
+   written by the script from the picture (that is the thing being judged). No motion here; no outlines; text grows, never cut. */
+
+/* ---------- Q1: the picker ---------- */
+.cf-tools { display: flex; flex-direction: column; gap: var(--s4-space-3); padding: var(--s4-space-4); border-radius: var(--md-sys-shape-corner-large); background: var(--md-sys-color-surface-container-low); }
+.cf-tools-wrap { margin-block-start: var(--s4-space-3); }
+.cf-tools-head { display: flex; flex-direction: column; gap: var(--s4-space-1); }
+.cf-tools-head b { font-size: var(--md-sys-typescale-title-medium-size); font-weight: 600; }
+.cf-tools-head small, .cf-status, .cf-note, .cf-proof { font-size: var(--md-sys-typescale-body-small-size); line-height: var(--md-sys-typescale-body-small-line-height); color: var(--md-sys-color-on-surface-variant); margin: 0; }
+.cf-pics { display: flex; flex-wrap: wrap; gap: var(--s4-space-2); }
+.cf-pic-btn { position: relative; display: grid; place-items: center; inline-size: 88px; block-size: 64px; padding: var(--s4-space-1); border: 0; border-radius: var(--md-sys-shape-corner-large); background: var(--md-sys-color-surface-container-high); color: var(--md-sys-color-on-surface); cursor: pointer; font: inherit; -webkit-tap-highlight-color: transparent; }
+.cf-pic-btn img { grid-area: 1 / 1; inline-size: 100%; block-size: 100%; object-fit: cover; border-radius: var(--md-sys-shape-corner-medium); }
+.cf-pic-btn[aria-pressed="true"] { background: var(--md-sys-color-primary); }
+.cf-pic-btn:focus-visible { outline: var(--s4-focus-ring-width, 3px) solid var(--md-sys-color-primary); outline-offset: 2px; }
+.cf-own { gap: var(--s4-space-1); align-content: center; font-size: var(--md-sys-typescale-label-medium-size); font-weight: 600; }
+.cf-own img { display: none; }
+.cf-own.has-img img { display: block; }
+.cf-own.has-img > :not(img) { display: none; }
+.cf-palbox { display: flex; flex-direction: column; gap: var(--s4-space-1); }
+.cf-cap { font-size: var(--md-sys-typescale-label-medium-size); line-height: var(--md-sys-typescale-label-medium-line-height); font-weight: var(--md-sys-typescale-label-medium-weight); color: var(--md-sys-color-on-surface-variant); }
+.cf-pal { display: flex; gap: var(--s4-space-1); block-size: 28px; }
+.cf-pal i { display: block; min-inline-size: 6px; border-radius: var(--md-sys-shape-corner-small); background: var(--cf-sw); }
+
+/* ---------- Q1: option controls and the swatch ---------- */
+.cf-pv { display: flex; flex-direction: column; gap: var(--s4-space-3); padding: var(--s4-space-3); }
+.cf-ctl { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s4-space-3); }
+.cf-seed, .cf-sugbtn { display: flex; align-items: center; gap: var(--s4-space-3); text-align: start; font: inherit; color: var(--md-sys-color-on-surface); }
+.cf-sw { flex: none; display: block; inline-size: 40px; block-size: 40px; border-radius: var(--md-sys-shape-corner-medium); background: var(--cf-sw, transparent); }
+.cf-seed > span, .cf-sugbtn > span { display: flex; flex-direction: column; }
+.cf-seed small, .cf-sugbtn small { font-size: var(--md-sys-typescale-label-small-size); color: var(--md-sys-color-on-surface-variant); }
+.cf-hex { font-weight: 600; font-size: var(--md-sys-typescale-body-medium-size); }
+.cf-sug { display: flex; flex-wrap: wrap; gap: var(--s4-space-2); }
+.cf-sugbtn { border: 0; padding: var(--s4-space-2) var(--s4-space-4) var(--s4-space-2) var(--s4-space-2); border-radius: var(--md-sys-shape-corner-large); background: var(--md-sys-color-surface-container-high); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.cf-sugbtn[aria-pressed="true"] { background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }
+.cf-sugbtn[hidden] { display: none; }
+.cf-sugbtn:focus-visible, .cf-acc:focus-visible { outline: var(--s4-focus-ring-width, 3px) solid var(--md-sys-color-primary); outline-offset: 2px; }
+.cf-sugbtn .cf-sw, .cf-sw { background: var(--cf-sw, transparent); }
+.cf-sugbtn i.cf-sw { background: var(--cf-sw); }
+.cf-hexfield { flex: 1 1 14rem; min-inline-size: 0; }
+.cf-accents { display: flex; flex-wrap: wrap; gap: var(--s4-space-2); }
+.cf-acc { flex: none; inline-size: 40px; block-size: 40px; padding: 0; border: 0; border-radius: 50%; background: var(--cf-sw); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.cf-acc[data-acc="mono"] { background: var(--md-sys-color-on-surface); }
+.cf-acc[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--md-sys-color-surface-container-low), 0 0 0 6px var(--md-sys-color-on-surface); }
+
+/* ---------- Q1: the preview phones (light and dark) ---------- */
+.cf-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 390px), 1fr)); gap: var(--s4-space-4); justify-items: center; }
+.cf-side { display: flex; flex-direction: column; gap: var(--s4-space-1); inline-size: 100%; max-inline-size: 390px; min-inline-size: 0; }
+.cf-device { padding: var(--s4-space-1); border-radius: calc(var(--s4-shape-screen, 40px) + var(--s4-space-1)); background: var(--md-sys-color-surface-container-highest); }
+.cf-phone { position: relative; display: flex; flex-direction: column; inline-size: 100%; block-size: 430px; overflow: hidden; isolation: isolate; border-radius: var(--s4-shape-screen, 40px); background: var(--md-sys-color-surface); color: var(--md-sys-color-on-surface); }
+.cf-phone > .s4-top-app-bar { flex: none; }
+.cf-scroll { flex: 1; min-block-size: 0; overflow-y: auto; display: flex; flex-direction: column; gap: var(--s4-space-4); padding: var(--s4-space-2) var(--s4-space-4) var(--s4-space-6); }
+.cf-trip { display: flex; align-items: center; gap: var(--s4-space-3); padding: var(--s4-space-3); border-radius: var(--md-sys-shape-corner-extra-large); background: var(--md-sys-color-surface-container); }
+.cf-thumb { flex: none; display: block; inline-size: 72px; block-size: 72px; border-radius: var(--md-sys-shape-corner-large); overflow: hidden; }
+.cf-trip-pic { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; }
+.cf-trip-text { display: flex; flex-direction: column; min-inline-size: 0; }
+.cf-trip-text b { font-size: var(--md-sys-typescale-title-medium-size); font-weight: 600; }
+.cf-trip-text small, .cf-row-text small { font-size: var(--md-sys-typescale-body-small-size); color: var(--md-sys-color-on-surface-variant); }
+.cf-chips { display: flex; flex-wrap: wrap; gap: var(--s4-space-2); }
+.cf-row { display: flex; align-items: center; justify-content: space-between; gap: var(--s4-space-3); padding: var(--s4-space-3) var(--s4-space-4); border-radius: var(--md-sys-shape-corner-large); background: var(--md-sys-color-surface-container-low); }
+.cf-row-text { display: flex; flex-direction: column; min-inline-size: 0; }
+.cf-row-text b { font-weight: 600; }
+
+/* ---------- Q2: three boxes ---------- */
+.cf-stage { overflow-x: auto; overscroll-behavior-x: contain; padding: var(--s4-space-3); border-radius: var(--md-sys-shape-corner-extra-large); background: var(--md-sys-color-surface-container-lowest, var(--md-sys-color-surface)); }
+.cf-frame { display: flex; flex-direction: column; align-items: flex-start; gap: var(--s4-space-4); inline-size: max-content; min-inline-size: 100%; }
+.cf-pane { container: pane / inline-size; flex: none; inline-size: var(--cf-w); border-radius: var(--md-sys-shape-corner-extra-large); background: var(--md-sys-color-surface-container); }
+.cf-pane-in { display: flex; flex-direction: column; gap: var(--s4-space-4); padding: var(--s4-space-4); }
+.cf-pane-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s4-space-2); }
+.cf-pane-head b { font-size: var(--md-sys-typescale-label-large-size); font-weight: 600; color: var(--md-sys-color-on-surface-variant); }
+.cf-item { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4-space-3); padding: var(--s4-space-3); border-radius: var(--md-sys-shape-corner-large); background: var(--md-sys-color-surface-container-high); }
+.cf-pic { display: block; aspect-ratio: 16 / 9; border-radius: var(--md-sys-shape-corner-medium); overflow: hidden; }
+.cf-pic img { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; }
+.cf-text { display: flex; flex-direction: column; align-items: flex-start; gap: var(--s4-space-1); min-inline-size: 0; }
+.cf-text h4 { margin: 0; font-size: var(--md-sys-typescale-title-medium-size); line-height: var(--md-sys-typescale-title-medium-line-height); font-weight: 600; }
+.cf-meta, .cf-desc { margin: 0; font-size: var(--md-sys-typescale-body-medium-size); color: var(--md-sys-color-on-surface-variant); }
+.cf-text .s4-button { margin-block-start: var(--s4-space-2); }
+.cf-desc, .cf-spark { display: none; }
+.cf-stat { display: flex; flex-direction: column; gap: var(--s4-space-2); padding: var(--s4-space-4); border-radius: var(--md-sys-shape-corner-large); background: var(--md-sys-color-surface-container-high); }
+.cf-stat-text { display: flex; flex-direction: column; min-inline-size: 0; }
+.cf-stat-label, .cf-stat-delta { font-size: var(--md-sys-typescale-label-medium-size); color: var(--md-sys-color-on-surface-variant); }
+.cf-stat-value { font-size: var(--md-sys-typescale-headline-medium-size); line-height: var(--md-sys-typescale-headline-medium-line-height); font-weight: 600; font-variant-numeric: tabular-nums; }
+.cf-spark { flex: none; inline-size: 120px; block-size: 40px; }
+.cf-spark-fill { fill: var(--md-sys-color-primary-container); }
+.cf-spark-line { stroke: var(--md-sys-color-primary); stroke-width: 2; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+
+/* A, today: the window decides. A wide window gives every piece its desktop layout, whatever box it is in. */
+.cf-q2[data-fit="a"][data-win="wide"] .cf-item { grid-template-columns: 160px minmax(0, 1fr); }
+.cf-q2[data-fit="a"][data-win="wide"] .cf-pic { aspect-ratio: 4 / 3; }
+.cf-q2[data-fit="a"][data-win="wide"] .cf-desc { display: block; }
+.cf-q2[data-fit="a"][data-win="wide"] .cf-stat { flex-direction: row; align-items: center; justify-content: space-between; }
+.cf-q2[data-fit="a"][data-win="wide"] .cf-spark { display: block; }
+
+/* B and C: the box decides. 400 and up: picture beside the text, sparkline on; 640 and up: a line more, a bigger picture and figure. */
+@container pane (min-width: 400px) {
+  .cf-q2:not([data-fit="a"]) .cf-item { grid-template-columns: 160px minmax(0, 1fr); }
+  .cf-q2:not([data-fit="a"]) .cf-pic { aspect-ratio: 4 / 3; }
+  .cf-q2:not([data-fit="a"]) .cf-stat { flex-direction: row; align-items: center; justify-content: space-between; }
+  .cf-q2:not([data-fit="a"]) .cf-spark { display: block; }
+}
+@container pane (min-width: 640px) {
+  .cf-q2:not([data-fit="a"]) .cf-item { grid-template-columns: 240px minmax(0, 1fr); gap: var(--s4-space-4); }
+  .cf-q2:not([data-fit="a"]) .cf-desc { display: block; }
+  .cf-q2:not([data-fit="a"]) .cf-spark { inline-size: 200px; block-size: 56px; }
+  .cf-q2:not([data-fit="a"]) .cf-stat-value { font-size: var(--md-sys-typescale-display-small-size); line-height: var(--md-sys-typescale-display-small-line-height); }
+}
+
+/* C: two panes and a grip. The left pane's width is the one number; the right takes the rest. */
+.cf-frame.cf-split { display: grid; grid-template-columns: var(--cf-left, 320px) 24px minmax(0, 1fr); align-items: start; gap: 0; inline-size: 100%; min-inline-size: 880px; }
+.cf-split > .cf-pane { inline-size: auto; min-inline-size: 0; }
+.cf-grip { align-self: stretch; display: grid; place-items: center; cursor: col-resize; touch-action: none; -webkit-tap-highlight-color: transparent; border-radius: var(--md-sys-shape-corner-medium); }
+.cf-grip i { display: block; inline-size: 6px; block-size: 56px; border-radius: 3px; background: var(--md-sys-color-on-surface-variant); opacity: .5; }
+.cf-grip:hover i, .cf-grip[data-drag] i { opacity: 1; }
+.cf-grip:focus-visible { outline: var(--s4-focus-ring-width, 3px) solid var(--md-sys-color-primary); outline-offset: 0; }
+.cf-grip:focus-visible i { opacity: 1; background: var(--md-sys-color-primary); }
+.cf-text .s4-button { white-space: nowrap; flex: none; }

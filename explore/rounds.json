@@ -1,0 +1,21 @@
+{
+  "round": 93,
+  "date": "2026-12-14",
+  "intro": "Open each page on your iPhone in Safari, touch the things listed, then come back here and mark each change Works or Looks Off. Add a note if something looked off.",
+  "items": [
+    { "id": "magnetic-slider", "title": "The Magnetic Slider (0098)", "href": "components/slider/slider.html", "label": "Open the Slider",
+      "touch": ["Drag the stops slider fast from one end to the other.", "Drag it slowly across the middle of two stops and let go between them."] },
+    { "id": "switch-knob", "title": "The Switch Knob (0100, in progress)", "href": "components/switch/switch.html", "label": "Open the Switch", "status": "In Progress",
+      "touch": ["Toggle the switch on and off.", "Press and hold the knob, then let go."] },
+    { "id": "glass-jump-pill", "title": "Glass Place: The Jump Pill (0097)", "href": "components/jump-pill/jump-pill.html", "label": "Open the Jump Pill",
+      "touch": ["Scroll the list a little, then tap the pill."] },
+    { "id": "glass-media-overlay", "title": "Glass Place: Media Overlay (0097)", "href": "components/media-overlay/media-overlay.html", "label": "Open the Media Overlay",
+      "touch": ["Look at the caption, counter and player controls over the picture."] },
+    { "id": "glass-fast-index", "title": "Glass Place: The Fast Index (0097)", "href": "components/fast-index/fast-index.html", "label": "Open the Fast Index",
+      "touch": ["Drag your finger along the letters at the edge of the list."] },
+    { "id": "glass-selection-bar", "title": "Glass Place: The Selection Bar (0097)", "href": "demo/index.html#home", "label": "Open Home in the Showcase",
+      "touch": ["Press and hold a note to start selecting, then tap two more.", "Tap Clear in the bar."] },
+    { "id": "copy-boxes", "title": "Copy Boxes (0099)", "href": "components/copy/copy.html", "label": "Open the Copy Boxes",
+      "touch": ["Tap a copy box and watch the flash and the check.", "Type in the field and tap Copy once it shows."] }
+  ]
+}

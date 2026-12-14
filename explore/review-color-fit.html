@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Orion: Color From a Picture, and Fit to the Box</title>
+<link rel="stylesheet" href="../components/orion.css">
+<link rel="stylesheet" href="color-fit.css">
+<style>
+/* The quiz around the previews: layout only (decision 0048). Looks come from Orion; the drafts live in color-fit.css. */
+body { margin: 0; background: var(--md-sys-color-surface); color: var(--md-sys-color-on-surface); }
+.lab { max-inline-size: var(--s4-layout-content-wide, 1200px); margin: 0 auto; padding: var(--s4-space-6) var(--s4-space-4) 200px;   /* room under the last demo for the answers pill */ display: flex; flex-direction: column; gap: var(--s4-space-10); }
+.lab h1, .lab h2, .lab p { margin: 0; }
+.lab-intro { display: flex; flex-direction: column; gap: var(--s4-space-3); max-inline-size: 72ch; }
+.lab-intro p, .lab-sec > p { color: var(--md-sys-color-on-surface-variant); max-inline-size: 72ch; }
+.lab-sec { display: flex; flex-direction: column; gap: var(--s4-space-2); }
+.lab-sec > .rv-group { --rv-min: 840px; margin-block-start: var(--s4-space-3); }
+.lab-more { margin-block-start: var(--s4-space-3); max-inline-size: 72ch; }
+</style>
+</head>
+<body>
+<main class="lab">
+  <header class="lab-intro">
+    <h1 class="s4-headline-small">Color From a Picture, and Fit to the Box</h1>
+    <p class="s4-body-large">Two ideas, one question each.</p>
+    <p>First: should an app be able to take its accent from a picture? Second: should a piece of a screen lay itself out by the box it sits in, not by the window? Both are drafts on the live Orion bundle; nothing here is in Orion yet.</p>
+  </header>
+
+  <section class="lab-sec" aria-labelledby="q1">
+    <h2 class="s4-title-large" id="q1">1. Color From a Picture</h2>
+    <p>Pick one of four pictures, or load your own photo (it stays on this device and nothing is sent). A small color finder reads it, and the phone below takes its accent from the result, light and dark. Every scheme still passes Orion’s contrast, because the color goes through the normal seed path.</p>
+    <div class="rv-group" id="g-color" data-wide></div>
+  </section>
+
+  <section class="lab-sec" aria-labelledby="q2">
+    <h2 class="s4-title-large" id="q2">2. Fit to the Box, Not the Window</h2>
+    <p>The same card and stat tile in a narrow side pane (280), a medium pane (480) and a wide main area (800). On a phone the wide panes slide sideways inside their frame.</p>
+    <div class="rv-group" id="g-fit" data-wide></div>
+  </section>
+
+  <section class="lab-sec" aria-labelledby="q3">
+    <h2 class="s4-title-large" id="q3">3. Anything Else</h2>
+    <p>A detail you liked or hated, or a different idea. Saved and copied with your answers.</p>
+    <div class="s4-text-field lab-more"><textarea id="cf-more" rows="4"></textarea><label for="cf-more">Notes</label></div>
+  </section>
+</main>
+<footer></footer>
+<script src="../components/assets/icons.js"></script>
+<script src="../components/orion.js"></script>
+<script src="lib/questions.js"></script>
+<script src="lib/review.js"></script>
+<script src="lib/color-fit.js"></script>
+</body>
+</html>
