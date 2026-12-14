@@ -15,6 +15,7 @@
     font-feature-settings: "tnum" 1;
     letter-spacing: -0.03em;
     min-inline-size: 0;
+    overflow-wrap: anywhere;   /* a figure stays whole until there is no room at all, then wraps rather than running off (decision 0073) */
   }
   .s4-amount[data-size="hero"] {
     font-family: var(--md-sys-typescale-display-large-font);
@@ -23,13 +24,11 @@
     font-weight: var(--md-sys-typescale-emphasized-display-large-weight);
     letter-spacing: -0.04em;
   }
-  :where(.s4-amount-whole, .s4-amount-dec) { white-space: nowrap; }
   :where(.s4-amount-cur, .s4-amount-unit) {
     font-size: .5em;
     font-weight: var(--md-sys-typescale-label-large-weight);
     letter-spacing: 0;
     color: var(--md-sys-color-on-surface-variant);
-    white-space: nowrap;
   }
   .s4-amount-cur { vertical-align: .62em; margin-inline-end: .08em; }
   .s4-amount-unit { margin-inline-start: .2em; }
