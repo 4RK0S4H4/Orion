@@ -573,6 +573,11 @@ Do, then offer Undo, instead of "Are you sure?".
   drag-only); there cell ranges are allowed (amends "rows, never cell ranges"). Ctrl/⌘ C (no text selected): the range, else
   the selected rows, else the focused cell; `[data-copy-selection]` copies the selected rows. Rows and ranges go as TSV
   (Excel quoting) and an HTML table, so they paste as a table in Excel, Sheets and Numbers. Headers never copy.
+  **They look like Orion (owner, 2026-12-14):** a range is one rounded shape over its cells' rectangle (`.s4-copy-shape`,
+  inside the grid lines by `space-1`, `--s4-shape-list-segment`, the neutral selection fill, no row line across it); one
+  cell's hover, flash and keyboard ring (`:focus-visible` only) are the cell's own rounded layer, concentric with a range;
+  a copied range or copied rows flash as one rounded shape per run of touching rows. State only; the text never moves;
+  forced colors draw a Highlight outline on the same shape. [0099]
 
 ### The selection bar [0085, 0097]
 - When rows are picked, `.s4-selection-bar` is a floating glass bar near the bottom at its own fixed size (56 tall, at most
@@ -711,7 +716,8 @@ Do, then offer Undo, instead of "Are you sure?".
   Those that point along the text mirror in right-to-left; alignment is named by text direction (`align-start`,
   `align-end`), never left or right. [0094]
 - **Budgets** live in `scripts/budgets.mjs` (KB, gzip level 9) and are never raised to fit; within 5% of one, win room
-  back first. A raise needs a decision. [0081]
+  back first. A raise needs a decision. [0081] **A new pack is the only reason the full bundle's budget may grow**, and then
+  by that pack's own size; core, each pack, lean pages and the site budgets are never raised to fit. [0099]
 
   | Bundle | Budget |
   |---|---|

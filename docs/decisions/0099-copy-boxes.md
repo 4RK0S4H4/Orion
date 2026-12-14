@@ -1,6 +1,7 @@
 # 0099: Copy boxes, and tables that copy (2026-12-13)
 
 **Status:** accepted (owner, 2026-12-13, from the answers to [`explore/review-copy-boxes.html`](../../explore/review-copy-boxes.html)).
+**Amended:** rounded range and flash (owner, 2026-12-14, round 0090): see "Tables that copy look like Orion" below.
 Amends [0073](0073-qa-pass-1-rules-from-the-bug-hunt.md) (the one clipboard helper also writes a ClipboardItem) and the "rows, never cell ranges" line
 of [0078](0078-selecting-several-the-desktop-way.md) for tables that opt in. Builds the copy pack (`components/copy/`).
 
@@ -74,8 +75,35 @@ function, so the core budget holds).
 site, data, inputs and other pack budgets are unchanged. The Showcase's network budget (`NETWORK_BUDGET.full.bundle`) moves
 with the full bundle: 325 -> 340 KB (the Showcase and the brand trial transfer 334.3 KB with the copy pack).
 
+## Tables that copy look like Orion (amendment, owner, 2026-12-14, round 0090)
+"Make sure when copying from a table that it looks nice, rounded corners, etc." Nothing a table that copies draws is square:
+- **A range is one rounded shape** over the rectangle of its cells (`.s4-copy-shape`, measured by `copy.js` from the cells'
+  boxes and placed by `translate` from where it rests, so it holds in right-to-left and as the wrap scrolls; measured again
+  when the table resizes and through `S4.util.onLayoutChange`). Its fill sits inside the grid lines by `space-1`, on the list
+  segment's corner (`--s4-shape-list-segment`), in the neutral selection (`on-surface` at `--s4-selection-neutral-opacity`,
+  translucent over the text, so the text keeps its contrast in every scheme and accent); the row lines between its rows
+  step aside, so it reads as one shape. One cell selected is the same shape at one cell. No per-cell fill.
+- **One cell's hover and flash** are the cell's own rounded layer (its `::after`, same inset and corner); the hover at the
+  hover opacity, the flash at the dragged opacity on State.
+- **The keyboard's ring on a cell** is the focus ring's line inside that same rounded layer (`:focus-visible` only), so it
+  is concentric with a range's corner; the cell's square outline is gone.
+- **A copied range or copied rows flash as rounded shapes**: one shape per run of touching rows (two separate rows get two),
+  over the whole row for rows, without changing the selected rows' own look.
+- Motion: State only (a fill colour fade); the shapes never move under motion and the text never moves or re-wraps. Reduced
+  motion: the flash (here and on the copy box) is instant.
+- Forced colors: a range or flash is a Highlight outline on the same rounded shape; the ring is the system focus colour.
+- A table without `data-copy-*` draws none of this (`tests/copy.mjs` proves no shape and no cell layer on the table page).
+
+## Budgets: what may grow the full bundle
+The full bundle budget grew by the copy pack's own size and nothing else (the Showcase transfer: 324.5 KB before, 334.1 KB
+with the copy pack, of which the pack's css and js are 9.3 KB and its hooks in `core.js` and `table.js` 0.4 KB). **A new pack
+is the only reason the full budget may grow**; core, each pack, lean pages and the site budgets are never raised to fit.
+The rounded shapes (round 0090) fit inside the copy pack's 8 KB (7.99 KB) with core untouched.
+
 ## Proof
-`npm run test:copy` (`tests/copy.mjs`): TSV and HTML escaping; a box, a field, Copy All in each format and the menu, a cell, a
+`npm run test:copy` (`tests/copy.mjs`): TSV and HTML escaping; the range is one rounded shape over exactly its cells (no row
+line across it), a cell's flash and ring are rounded, a copied range and copied rows flash as rounded shapes, and the table
+page draws no shape; a box, a field, Copy All in each format and the menu, a cell, a
 drag range, a keyboard range and selected rows reach the clipboard (rows and ranges as TSV and an HTML table); the table
 reference page is untouched (no cell takes focus, a row click still selects, nothing is copied). `npm run test:checker`:
 `bad-copy-box.html`, `bad-clipboard-write.html`.

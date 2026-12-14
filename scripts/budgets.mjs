@@ -9,11 +9,11 @@ export const APP_BUDGET = { core: { css: 44, js: 40 }, packs: { data: 44, comman
 /* GitHub #6, #12: the tokens-and-base stylesheet for apps that draw their own elements (sized to it plus 10%), and the
    standalone input modality script (a few hundred bytes) */
 export const TOKENS_BUDGET = { css: 17, input: 0.5 };   /* css: 15.6 KB at 1.3.0, plus 10% */
-export const FULL_BUDGET = { css: 67, js: 127 };   /* js 120 -> 124: selecting several with the keyboard and the mouse (decision 0078); css 66 -> 67, js 124 -> 127: the copy pack, a new component the full bundle holds (decision 0099) */
+export const FULL_BUDGET = { css: 67, js: 127 };   /* js 120 -> 124: selecting several with the keyboard and the mouse (decision 0078); css 66 -> 67, js 124 -> 127: grown by the copy pack's own size, a new component the full bundle holds (decision 0099). A new pack is the only reason the full budget may grow; core, each pack, lean pages and the site budgets are never raised to fit */
 /* what a page fetches over the network, by kind (tests/network.mjs): a site page is held to the site total; a lean app page to
    its bundle (leanTemplate) plus the full Inter and the icons; a page on the full bundle (the Showcase, prototypes) to that */
 export const NETWORK_BUDGET = {
   site: SITE_BUDGET.total,
   lean: { bundle: APP_BUDGET.leanTemplate, font: APP_BUDGET.font, icons: APP_BUDGET.icons },   /* a lean page that fetched the full set as well would pass 28 */
-  full: { bundle: 340, font: 170, icons: 66 },   /* the Showcase and the brand trial load orion.css and orion.js as written, 308 KB; 334.3 KB with the copy pack, so 325 -> 340 (decision 0099) */
+  full: { bundle: 340, font: 170, icons: 66 },   /* the Showcase and the brand trial load orion.css and orion.js as written: 324.5 KB before the copy pack, 334.1 KB with it (the copy pack's css and js 9.3 KB in those files, the copy hooks in core.js and table.js 0.4 KB; nothing else grew), 335.1 KB with its rounded table shapes (round 0090), so 325 -> 340 (decision 0099) */
 };

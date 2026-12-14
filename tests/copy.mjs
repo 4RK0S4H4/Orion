@@ -4,8 +4,10 @@
       escaped, a line break inside a cell a <br>);
    2. a copy box, a field's Copy, Copy All in each format (and the format menu), a table cell, a drag range, a keyboard range
       and the selected rows reach the clipboard, rows and ranges as text/plain TSV and a text/html table;
+   2b. the range is one rounded shape over exactly its cells (no row line across it), a cell's flash and ring are rounded,
+      a copied range and copied rows flash as rounded shapes (owner, 2026-12-14);
    3. the table opt-in is off by default: on the table reference page (no data-copy-* anywhere) no cell takes focus, a click
-      on a row still selects it, Ctrl+C is the browser's own, and the copy pack wires nothing.
+      on a row still selects it, Ctrl+C is the browser's own, and the copy pack wires and draws nothing.
    Usage: node tests/copy.mjs */
 import { readFileSync, existsSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
@@ -64,6 +66,8 @@ await p.click('[data-copy-formats]'); await p.waitForTimeout(400); await p.click
 const row = await clip();
 expect(row['text/plain'] === 'Dana Whitfield\tWB-1042-BLK-L\tDamaged in transit' && /<td>WB-1042-BLK-L<\/td>/.test(row['text/html'] || ''), 'the format menu (opt-in): One Spreadsheet Row goes as TSV and an HTML table', row);
 await p.click('#orders tbody tr:nth-child(2) td:nth-child(3)'); await settle();
+const cellFlash = await p.evaluate(() => { const td = document.querySelector('#orders tbody tr:nth-child(2) td:nth-child(3)'), a = getComputedStyle(td, '::after'); return { flash: td.hasAttribute('data-s4-flash'), radius: parseFloat(a.borderTopLeftRadius), inset: parseFloat(a.top) }; });
+expect(cellFlash.radius > 0 && cellFlash.inset > 0, 'a copied cell\'s flash is a rounded layer inset in the cell', cellFlash);
 const cell = await clip(), picked = await p.evaluate(() => document.querySelectorAll('#orders tbody input:checked').length);
 expect(cell['text/plain'] === 'TS-2210-NVY-M' && picked === 0, 'a click on a cell copies it and selects no row', { cell, picked });
 const a = await p.locator('#orders tbody tr:nth-child(1) td:nth-child(2)').boundingBox(), z = await p.locator('#orders tbody tr:nth-child(3) td:nth-child(4)').boundingBox();
@@ -73,14 +77,37 @@ const rng = await clip();
 expect(rng['text/plain'] === 'A-20431\tWB-1042-BLK-L\t2\nA-20432\tTS-2210-NVY-M\t1\nA-20433\tCP-0081-GRN\t4' && (rng['text/html'] || '').split('<tr>').length === 4, 'a drag across cells, then Ctrl+C: the rectangle as TSV and an HTML table', rng);
 await p.locator('#orders tbody tr:nth-child(4) td:nth-child(2)').click(); await p.keyboard.press('Shift+ArrowRight'); await p.keyboard.press('Shift+ArrowDown'); await p.keyboard.press('Control+c'); await settle();
 expect((await clip())['text/plain'] === 'A-20434\tBK-7730-BRN\nA-20435\tWB-1042-RED-S', 'Shift with the arrows, then Ctrl+C: the keyboard range');
+await p.mouse.move(1, 1); await p.waitForTimeout(250);   /* off the rows, so no row's hover band is read */
 const drawn = await p.evaluate(() => { const bg = (q) => getComputedStyle(document.querySelector(q)).backgroundColor, clear = bg('#orders tbody tr:nth-child(1) td:nth-child(2)');
   return { clear, range: [4, 5].map((r) => bg('#orders tbody tr:nth-child(' + r + ') td:nth-child(3)')) }; });
-expect(drawn.range.every((c) => c !== drawn.clear && !/\/ 0\)$|, 0\)$|transparent/.test(c)), 'a range is drawn: its cells carry the range layer, hovered or not', drawn);
+expect(drawn.range.every((c) => c === drawn.clear), 'a range paints no square fill on its cells (the shape is drawn over them)', drawn);
+/* the range is one rounded shape covering exactly the selected cells' rectangle (owner, 2026-12-14) */
+await p.keyboard.press('Shift+ArrowRight'); await p.waitForTimeout(250);   /* 2 rows by 3 columns */
+const shape = await p.evaluate(() => {
+  const on = [...document.querySelectorAll('.s4-copy-shape[data-s4-on]')], cells = [...document.querySelectorAll('#orders td[data-s4-in-range]')];
+  const r = cells.map((td) => td.getBoundingClientRect()), b = on[0] && on[0].getBoundingClientRect(), a = on[0] && getComputedStyle(on[0], '::after');
+  const want = { l: Math.min(...r.map((x) => x.left)), t: Math.min(...r.map((x) => x.top)), r: Math.max(...r.map((x) => x.right)), b: Math.max(...r.map((x) => x.bottom)) };
+  const fill = a && a.backgroundColor;
+  return { shapes: on.length, cells: cells.length, near: !!b && Math.abs(b.left - want.l) < 1 && Math.abs(b.top - want.t) < 1 && Math.abs(b.right - want.r) < 1 && Math.abs(b.bottom - want.b) < 1,
+    radius: a ? parseFloat(a.borderTopLeftRadius) : 0, fill, inside: a ? parseFloat(a.top) > 0 : false,
+    seams: cells.filter((td) => td.parentNode.previousElementSibling && td.parentNode.previousElementSibling.querySelector('[data-s4-in-range]')).map((td) => getComputedStyle(td).borderTopColor) };
+});
+expect(shape.shapes === 1 && shape.cells === 6 && shape.near && shape.radius > 0 && shape.inside && !/, 0\)$|transparent/.test(shape.fill) && shape.seams.every((c) => /, 0\)$|transparent/.test(c)),
+  'a range is one rounded, filled shape over exactly its cells\' rectangle, inside the grid lines, with no row line across it', shape);
+const ring = await p.evaluate(() => { const a = document.activeElement, s = getComputedStyle(a); const f = getComputedStyle(a, '::after'); return { cell: a.tagName, outline: s.outlineStyle, ring: f.outlineStyle, w: parseFloat(f.outlineWidth), radius: parseFloat(f.borderTopLeftRadius) }; });
+expect(ring.cell === 'TD' && ring.outline === 'none' && ring.ring === 'solid' && ring.w > 0 && ring.radius > 0, 'the keyboard\'s ring on a cell is rounded (its layer\'s outline), never the cell\'s square outline', ring);
+await p.keyboard.press('Control+c'); await p.waitForTimeout(40);
+const blink = await p.evaluate(() => { const f = document.querySelector('.s4-copy-shape[data-s4-flash]'); return f ? { radius: parseFloat(getComputedStyle(f, '::after').borderTopLeftRadius) } : null; });
+expect(!!blink && blink.radius > 0, 'a copied range flashes as one rounded shape', blink);
+await settle();
 await p.keyboard.press('Escape'); await p.keyboard.press('Escape');
 const before = await p.evaluate(() => document.querySelector('[data-copy-selection]').hidden);
 await p.click('#orders tbody tr:nth-child(1) .s4-checkbox'); await p.click('#orders tbody tr:nth-child(3) .s4-checkbox');
 const after = await p.evaluate(() => document.querySelector('[data-copy-selection]').hidden);
-await p.click('[data-copy-selection]'); await settle();
+await p.click('[data-copy-selection]'); await p.waitForTimeout(40);
+const rowFlash = await p.evaluate(() => [...document.querySelectorAll('.s4-copy-shape[data-s4-flash]')].map((f) => ({ h: f.getBoundingClientRect().height, radius: parseFloat(getComputedStyle(f, '::after').borderTopLeftRadius) })));
+expect(rowFlash.length === 2 && rowFlash.every((f) => f.radius > 0), 'copied rows flash as rounded shapes, one per run of touching rows (rows 1 and 3: two)', rowFlash);
+await settle();
 const rows = await clip();
 expect(before && !after && rows['text/plain'] === 'A-20431\tWB-1042-BLK-L\t2\tli.mendez@example.com\tAustin, TX\nA-20433\tCP-0081-GRN\t4\tmia.tanaka@example.com\tSeattle, WA', 'Copy Selected shows while rows are ticked and copies them', { before, after, rows });
 expect(!errs.length, 'no page errors on the copy reference page', errs);
@@ -93,8 +120,9 @@ const off = await p.evaluate(() => ({
   wired: [...document.querySelectorAll('table.s4-table')].filter((t) => t._s4copy || t.dataset.s4copy).length,
   cellStops: document.querySelectorAll('table.s4-table tbody td[tabindex]:not([data-edit])').length,
   desc: [...document.querySelectorAll('table.s4-table')].filter((t) => /copies/.test(t.getAttribute('aria-description') || '')).length,
+  shapes: document.querySelectorAll('.s4-copy-shape').length,
 }));
-expect(off.attrs === 0 && off.wired === 0 && off.cellStops === 0 && off.desc === 0, 'no table is wired, no cell takes focus, no description mentions copying', off);
+expect(off.attrs === 0 && off.wired === 0 && off.cellStops === 0 && off.desc === 0 && off.shapes === 0, 'no table is wired, no cell takes focus, no description mentions copying, no copy shape is drawn', off);
 await p.evaluate(() => { const t = [...document.querySelectorAll('table.s4-table')].find((x) => !x._s4data && x.querySelector('thead [data-check]') && x.getClientRects().length); if (t) t.setAttribute('data-copy-test', ''); });
 const multi = p.locator('table[data-copy-test]');
 expect(await multi.count() === 1, 'the table reference page has a static table that selects several');
@@ -104,6 +132,8 @@ if (await multi.count()) {
   await cellEl.click(); await settle();
   const sel = await multi.evaluate((t) => t.querySelectorAll('tbody tr[aria-selected="true"]').length);
   expect(sel === 1 && (await clip())['text/plain'] === 'untouched', 'a click on a row of a static table still selects it and copies nothing', sel);
+  const still = await p.evaluate(() => ({ shapes: document.querySelectorAll('.s4-copy-shape').length, after: [...document.querySelectorAll('table.s4-table tbody td')].filter((td) => getComputedStyle(td, '::after').content !== 'none' && !td.parentNode.matches(':focus-visible')).length }));
+  expect(still.shapes === 0 && still.after === 0, 'after a click, a default table still has no copy shape and no cell layer', still);
 }
 expect(!errs.length, 'no page errors on the table reference page', errs);
 
