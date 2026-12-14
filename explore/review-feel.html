@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Orion: How It Feels</title>
+<link rel="stylesheet" href="../components/orion.css">
+<link rel="stylesheet" href="feel.css">
+<style>
+/* The quiz around the previews: layout only (decision 0048). Looks come from Orion; the drafts live in feel.css. */
+body { margin: 0; background: var(--md-sys-color-surface); color: var(--md-sys-color-on-surface); }
+.lab { max-inline-size: var(--s4-layout-content-wide, 1200px); margin: 0 auto; padding: var(--s4-space-6) var(--s4-space-4) 200px; display: flex; flex-direction: column; gap: var(--s4-space-10); }
+.lab h1, .lab h2, .lab p { margin: 0; }
+.lab-intro { display: flex; flex-direction: column; gap: var(--s4-space-3); max-inline-size: 72ch; }
+.lab-intro p, .lab-sec > p { color: var(--md-sys-color-on-surface-variant); max-inline-size: 72ch; }
+.lab-sec { display: flex; flex-direction: column; gap: var(--s4-space-2); }
+.lab-sec > .rv-group { --rv-min: 420px; margin-block-start: var(--s4-space-3); }
+.lab-sec > .rv-group[data-wide] { --rv-min: 840px; }
+.lab-more { margin-block-start: var(--s4-space-3); max-inline-size: 72ch; }
+</style>
+</head>
+<body>
+<script src="lib/scrub.js"></script>
+<main class="lab">
+  <header class="lab-intro">
+    <h1 class="s4-headline-small">How It Feels</h1>
+    <p class="s4-body-large">Three ideas to make Orion feel better in the hand: things you drag keep your speed, shapes change form, and the keyboard focus ring travels. Pick one option per idea by tapping its card.</p>
+    <p>Each card is a working demo built on Orion's own springs. Motion is moved by transform and opacity only (a shape morph redraws its outline from a spring). Use the bar at the bottom to freeze and drag through any animation. Drafts only: nothing here is in Orion yet.</p>
+  </header>
+
+  <section class="lab-sec" aria-labelledby="q1">
+    <h2 class="s4-title-large" id="q1">1. Things You Drag Keep Your Speed</h2>
+    <p>The Magnetic slider already follows your finger and lands with its speed. Should every drag do the same? Each phone has four drags: swipe a row (left to reveal Delete, all the way to remove it), reorder by the handle, open the panel and pull it down, and drag the side rail's handle. Flick them gently and hard, and let go slowly.</p>
+    <div class="rv-group" id="g-momentum"></div>
+  </section>
+
+  <section class="lab-sec" aria-labelledby="q2">
+    <h2 class="s4-title-large" id="q2">2. Shapes That Change Form</h2>
+    <p>Material 3 Expressive morphs one soft shape into another. Here it is done in Orion's way: a small set of soft shapes (circle, pill, soft square, cookie, clover) drawn as one outline that changes on a spring. Three places: a loading indicator, avatars and an app icon, and a pressed button. Press and hold the buttons; tap the loader to restart it; press an avatar in D.</p>
+    <div class="rv-group" id="g-shapes" data-wide></div>
+  </section>
+
+  <section class="lab-sec" aria-labelledby="q3">
+    <h2 class="s4-title-large" id="q3">3. A Focus Ring That Travels</h2>
+    <p>On a computer, Tab moves the focus ring from one control to the next. Should it glide instead of jumping? Press Tab (and Shift+Tab) inside each card on a computer. A phone has no Tab key, so this only appears with a keyboard; Step Focus shows the same glide by tap. The ring stays a clear 3px ring in the focus color and is instant under reduced motion.</p>
+    <div class="rv-group" id="g-focus"></div>
+  </section>
+
+  <section class="lab-sec" aria-labelledby="q4">
+    <h2 class="s4-title-large" id="q4">4. Anything Else</h2>
+    <p>A feel you want between these, or an idea to take further. Saved and copied with your answers.</p>
+    <div class="s4-text-field lab-more"><textarea id="fl-more" rows="4"></textarea><label for="fl-more">Notes</label></div>
+  </section>
+</main>
+<footer></footer>
+<script src="../components/assets/icons.js"></script>
+<script src="../components/orion.js"></script>
+<script src="lib/questions.js"></script>
+<script src="lib/review.js"></script>
+<script src="lib/feel.js"></script>
+<script>
+(function () {
+  function build(el) { if (el._build) el._build(); }
+  /* Q1 */
+  var MO = [
+    { v: 'A', title: 'Today', desc: 'Let go and it settles to the nearest resting place on a fixed spring, whatever speed your finger had. A fast flick that has not passed the halfway point snaps back.' },
+    { v: 'B', title: 'Keeps Your Speed', desc: 'Let go and it carries on with the finger’s speed, into the resting place that speed was heading for, on a critically damped spring. A short, fast flick is enough.' },
+    { v: 'C', title: 'Keeps Your Speed With a Little Give', desc: 'The same, slightly underdamped: it passes its resting place by a few pixels and settles back. Never past its container.' }
+  ];
+  var g1 = document.getElementById('g-momentum'), built = [];
+  MO.forEach(function (o) {
+    var pv = document.createElement('div'); pv.className = 'fl-pv'; var ph = S4Feel.phone(o.v, 'light'); pv.appendChild(ph); built.push(ph);
+    g1.appendChild(S4Review.card({ pick: 'momentum:' + o.v, letter: o.v, title: o.title, desc: o.desc, preview: pv }));
+  });
+  built.forEach(build);
+  /* Q2 */
+  var SH = [
+    { v: 'A', title: 'Today', desc: 'A circular spinner, round avatars, a soft-square app icon, and Orion’s buttons as they are.', cfg: { loader: 'spin', shapes: false, buttons: 'plain' } },
+    { v: 'B', title: 'Morph Only in Loading', desc: 'The loading indicator cycles cookie, clover, soft square and circle while it turns. Everything else stays as today.', cfg: { loader: 'morph', shapes: false, buttons: 'plain' } },
+    { v: 'C', title: 'Loading Plus Shaped Avatars', desc: 'B, and avatars and the app icon wear a cookie or clover shape.', cfg: { loader: 'morph', shapes: true, buttons: 'plain' } },
+    { v: 'D', title: 'Everywhere, Including Pressed Buttons', desc: 'C, and a pressed button’s container morphs from pill to a softer square and springs back. A pressed avatar morphs to its neighbour shape.', cfg: { loader: 'morph', shapes: true, buttons: 'morph', press: true } }
+  ];
+  var g2 = document.getElementById('g-shapes'), panels = [];
+  SH.forEach(function (o) {
+    var pv = document.createElement('div'); pv.className = 'fl-pv'; var pair = document.createElement('div'); pair.className = 'fl-pair';
+    [['light', 'Light'], ['dark', 'Dark']].forEach(function (m) { var p = S4Feel.places(o.cfg, m[0], m[1]); pair.appendChild(p); panels.push(p); });
+    pv.appendChild(pair); g2.appendChild(S4Review.card({ pick: 'shapes:' + o.v, letter: o.v, title: o.title, desc: o.desc, preview: pv }));
+  });
+  panels.forEach(build);
+  /* Q3 */
+  var FO = [
+    { v: 'A', title: 'Today', desc: 'The ring appears on each control as it gets the focus.' },
+    { v: 'B', title: 'Glides Between Controls', desc: 'One ring glides from the control you left to the one you reach, on the Ink spring, changing size as it goes. The same 3px ring in the focus color.' },
+    { v: 'C', title: 'Glides, and Stretches Along the Way', desc: 'The ring leads on a quicker spring and a trailing copy follows slower; a calm ink band stretches between them, like the Ink Track, then fades.' }
+  ];
+  var g3 = document.getElementById('g-focus'), fds = [];
+  FO.forEach(function (o) { var d = S4Feel.focusDemo(o.v); fds.push(d); g3.appendChild(S4Review.card({ pick: 'focus:' + o.v, letter: o.v, title: o.title, desc: o.desc, preview: d })); });
+  fds.forEach(build);
+  S4Review.page('feel');
+})();
+</script>
+</body>
+</html>
