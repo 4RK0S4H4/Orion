@@ -18,7 +18,7 @@
   }
   .s4-amount[data-size="hero"] {
     font-family: var(--md-sys-typescale-display-large-font);
-    font-size: var(--md-sys-typescale-display-large-size);
+    font-size: min(var(--md-sys-typescale-display-large-size), 14vw);   /* scales down with a narrow screen instead of running past it (decision 0073) */
     line-height: var(--md-sys-typescale-display-large-line-height);
     font-weight: var(--md-sys-typescale-emphasized-display-large-weight);
     letter-spacing: -0.04em;
