@@ -436,6 +436,13 @@ window.S4_REVIEW_DEMOS = [
     ]
   },
   {
+    id: 'focus-fill-2', title: 'Focus That Fills In, Round 2', href: 'explore/review-focus-fill.html',
+    questions: [
+      { id: 'fill2', label: 'How the focus ring appears on the next control', help: 'Tab or arrow through the controls, or tap Step Focus.',
+        options: [{ v: 'C', label: 'Trace From the Near Point' }, { v: 'E', label: 'Dim Ring, Fills From the Near Point' }, { v: 'F', label: 'Shimmer From the Near Point' }, { v: 'G', label: 'Dim Ring, Then Brightens' }, { v: 'Other', label: 'Describe in notes' }] }
+    ]
+  },
+  {
     id: 'glass-numbers', title: 'Small Glass and Numbers', href: 'explore/review-glass-numbers.html',
     questions: [
       { id: 'small', label: 'One family of small glass pieces', help: 'The slider chip, letter bubble, New Items pill, chart readout and tooltip.',

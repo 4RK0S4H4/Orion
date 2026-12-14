@@ -54,6 +54,12 @@ something, so the next session can pick up cold.
 - **Subagents do the building** (owner, 2026-11-16): the main session orchestrates and reviews; give building, running builds and tests, and bulk edits to Opus or Sonnet subagents (Sonnet for mechanical work, Opus for design-sensitive work), so the main model's usage is not spent on execution.
 - Recorded decisions live in `docs/decisions/`; [`docs/decisions/README.md`](docs/decisions/README.md) lists every one with
   its status and what later amended it. Don't reopen a decision without the owner; add a new numbered record for new ones.
+- **Judge the owner's own requests for the whole system too** (owner, 2026-12-14): a specific change the owner asks for
+  is built the way that best serves Orion, not only that one case. **Extend, never fork:** new behaviour is an opt-in
+  layer (an attribute, a dial, a pack) on the existing component, never a second kind of the same component with its own
+  CSS or markup path; markup that doesn't ask for it behaves exactly as before. **Prove it:** a test runs the component's
+  existing behaviours with the opt-in on (e.g. tables that copy still sort, filter, select, edit and virtualize). In the
+  reply, say plainly where the result behaves differently from the base component or bends a rule.
 
 ## Git and publishing
 
@@ -65,6 +71,13 @@ something, so the next session can pick up cold.
 - Don't ask the owner which branch to use or whether to start the next phase: `docs/NEXT.md` says what's next.
 - Commit after each meaningful step with a clear message. Never put model names or IDs in commits, code or docs.
 - CI (`.github/workflows/check.yml`) runs `npm run check` on every push. It must stay green.
+- **Several sessions work on Orion at once.** Round and decision numbers are not reserved: right before you push a branch
+  and again right before you merge, `git fetch` and check `git ls-remote --heads origin` (round branches) and
+  `docs/decisions/` on `origin/s4-orion`. If your number was taken meanwhile, the one already published keeps it and
+  yours is renumbered everywhere (2026-12-13: copy boxes 0098 -> 0099). Merge `origin/s4-orion` in, rebuild (generated
+  files and `?v=` stamps: take either side, then `npm run build`), re-run the checks, then fast-forward.
+- **Builders work in their own git worktree** (`git worktree add <scratch dir> -B <branch> origin/s4-orion`), so
+  parallel subagents and the main checkout never share one working tree or leave it dirty.
 
 ## Build and check (Node 20+, no dependencies; Playwright only for the page checker)
 
@@ -114,8 +127,9 @@ are touching before you change it, and update it in the same commit as any new d
 - **Never put the cursor in a field from a script** (no `autofocus`, no `.focus()` on open or after an error); only the person's own shortcut or their own click on a search button may (0049, 0067, 0087).
 - **Focus never lands on `<body>`:** Escape returns to the opener, closing with no opener lands on main (`S4.util.land()`), `S4.util.release` before hiding what holds focus; Back with a layer open closes that layer and nothing else (0065, 0069, 0073, 0076, 0089).
 - **Dials take only their listed values** (`S4.theme.dials`): never invent one; `S4.theme` warns and writes nothing; roomy density only on `body.s4-site`; dials on regions, never one component (0056, 0067, 0081).
-- **Never hand-roll what Orion owns:** selection is `S4.util.multiselect`, the clipboard `S4.util.copy`, more than ~50 rows `S4.table`, desktop actions `S4.commands`; nothing is drag- or gesture-only (0061, 0062, 0073, 0076, 0078).
+- **Never hand-roll what Orion owns:** selection is `S4.util.multiselect`, the clipboard `S4.util.copy` (copy boxes,
+  fields, lists and tables that copy are the copy pack, `S4.copy`; tables copy only by opt-in, 0099), more than ~50 rows `S4.table`, desktop actions `S4.commands`; nothing is drag- or gesture-only (0061, 0062, 0073, 0076, 0078).
 - **Text grows, it is not cut:** `min-block-size`, never a fixed height on a control; no word split to fit a box; truncation only in the listed places; logical properties only (right-to-left mirrors) (0058, 0073).
-- **Bundles and budgets:** lean apps link core plus only the packs they use, sites the site bundle; budgets in `scripts/budgets.mjs` are never raised to fit; a public rename or removal needs a migration entry; `package.json` is the one version (0066, 0069, 0075, 0081).
+- **Bundles and budgets:** lean apps link core plus only the packs they use, sites the site bundle; budgets in `scripts/budgets.mjs` are never raised to fit (the full bundle grows only by a new pack's own size, 0099); a public rename or removal needs a migration entry; `package.json` is the one version (0066, 0069, 0075, 0081).
 - **A rule is only a rule once a known-bad page in `tests/fixtures` fails it** (`npm run test:checker`); never weaken a check to pass (0067).
 - **The name is Orion;** never put the `S4` prefix before the name outside records (`npm run check:words`); the `s4` prefix is a technical namespace (0071).
