@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Known Bad: Browser Border</title>
+<!-- Known-bad fixture (decision 0023, nothing outlined). tests/checker.mjs expects the page checker to FAIL this page: an
+     app's own .s4- button resets nothing, so the browser draws its 2px outset border. Never "fix" it. -->
+<link rel="stylesheet" href="../../components/orion.css">
+<style>
+  .bu-chip { padding: 8px 16px; background: var(--md-sys-color-surface-container); color: var(--md-sys-color-on-surface); border-radius: 20px; }
+</style>
+</head>
+<body>
+<main class="s4-content" style="padding: 16px">
+  <h1>Inbox</h1>
+  <button class="s4-label-large bu-chip" type="button">New Items</button>
+</main>
+<script src="../../components/assets/icons.js"></script>
+<script src="../../components/orion.js"></script>
+</body>
+</html>

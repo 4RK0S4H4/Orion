@@ -37,6 +37,7 @@
      bad-selection-docked.html  a selection bar docked in the top app bar (decision 0097)
      bad-slider-roll.html   a slider readout that rolls while the thumb is dragged (decision 0093)
      bad-slider-twice.html  a slider value shown in its row and its glass bubble at once (decision 0093)
+     bad-ua-border.html  a .s4-* button with no border reset, drawing the browser's 2px outset border (decision 0023)
      bad-cursor.html    an expand that puts the cursor in its reply field when it opens (decisions 0049, 0087, issue 137)
      bad-window-controls.html  small window controls with a gap to the window's top and end edges (decision 0072)
      bad-window-inset.html     Close's layer nearer the window's end edge than its top edge, Minimize inset differently (decision 0077)
@@ -146,6 +147,7 @@ const CASES = [
   ['bad-tap-ring.html', /ring after a tap: "Newest First" \(div#bt-sort > button\.s4-menu-item\) draws a focus ring when a tap on "Sort Notes" opened its popup[^\n]*\(tap ring\)/, 'a menu item that rings after a tap opened its menu (issue 201)'],
   ['bad-select-place.html', /mid-motion \(select opening, landed\): the list of the select "Category" starts 12px from the field's left \(start\) edge/, 'a select whose list is offset from its field (issue 193)'],
   ['bad-checkbox-round.html', /the checkbox [^\n]*\("Email Alerts"\) is drawn round \(corner \d+px on a 20px box\): a checkbox is a rounded square, only a radio is round/, 'a checkbox drawn as a circle (GitHub #8)'],
+  ['bad-ua-border.html', /draws the browser's own outset border \(2px\): nothing is outlined/, 'a Orion button showing the browser\'s default outset border'],
 ];
 const ran = {};
 console.log('known-bad pages fail the page checker');
