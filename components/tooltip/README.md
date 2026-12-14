@@ -19,3 +19,9 @@ Hover or focus shows a rich tooltip; a click pins it until you click elsewhere.
 **Do:** keep plain tooltips to a few words that name the action. The control still needs its own `aria-label`; the tooltip
 is linked with `aria-describedby` (added to any existing ids, never replacing them). **Don't:** put essential information
 only in a tooltip, or put interactive content in a plain one.
+
+**A word that answers an act** (decision 0099, round 99): `S4.tooltip.show(el, words, { icon, ms })` shows the one tooltip
+from `el` with an optional icon before the words, without hover and without describing `el` (say it in the live region too,
+`S4.util.say`), and hides it after `ms` (1.5 s); `S4.tooltip.hide()` hides it now. Above `el`, below where there is no room,
+inside the window; one at a time; reduced motion shows and hides it at once. A table that copies uses it for its "Copied"
+pill. Use it for a word or two that confirms what just happened where it happened; a message with an action is a snackbar.

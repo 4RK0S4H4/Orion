@@ -6,8 +6,15 @@
       and the selected rows reach the clipboard, rows and ranges as text/plain TSV and a text/html table;
    2b. the range is one rounded shape over exactly its cells (no row line across it), a cell's flash and ring are rounded,
       a copied range and copied rows flash as rounded shapes (owner, 2026-12-14);
+   2c. in a table that copies cells the row draws no hover (the cell does), nothing hovers mid-drag, and a copy fills what went
+      in the success container with a Copied pill (the tooltip) that says "Copied", "Copied 9 Cells" or "Copied 2 Rows", one at
+      a time, inside the viewport, gone after about 1.5s (owner, 2026-12-14);
    3. the table opt-in is off by default: on the table reference page (no data-copy-* anywhere) no cell takes focus, a click
-      on a row still selects it, Ctrl+C is the browser's own, and the copy pack wires and draws nothing.
+      on a row still selects it (and its row still hovers), Ctrl+C is the browser's own, and the copy pack wires and draws nothing.
+   4. one table, not two kinds: on the table reference page with data-copy-cells and data-copy-range turned on for every
+      table, sorting, filtering, S4.table's 10,000 virtual rows (Ctrl+A then Ctrl+C copies rows that are not drawn), the
+      checkbox, Shift and Ctrl selection, the selection bar, cells that edit, the row menu, a density dial and right-to-left
+      all still work.
    Usage: node tests/copy.mjs */
 import { readFileSync, existsSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
@@ -84,7 +91,7 @@ expect(drawn.range.every((c) => c === drawn.clear), 'a range paints no square fi
 /* the range is one rounded shape covering exactly the selected cells' rectangle (owner, 2026-12-14) */
 await p.keyboard.press('Shift+ArrowRight'); await p.waitForTimeout(250);   /* 2 rows by 3 columns */
 const shape = await p.evaluate(() => {
-  const on = [...document.querySelectorAll('.s4-copy-shape[data-s4-on]')], cells = [...document.querySelectorAll('#orders td[data-s4-in-range]')];
+  const on = [...document.querySelectorAll('.s4-copy-shape:not(.s4-copy-flash)[data-s4-on]')], cells = [...document.querySelectorAll('#orders td[data-s4-in-range]')];
   const r = cells.map((td) => td.getBoundingClientRect()), b = on[0] && on[0].getBoundingClientRect(), a = on[0] && getComputedStyle(on[0], '::after');
   const want = { l: Math.min(...r.map((x) => x.left)), t: Math.min(...r.map((x) => x.top)), r: Math.max(...r.map((x) => x.right)), b: Math.max(...r.map((x) => x.bottom)) };
   const fill = a && a.backgroundColor;
@@ -97,20 +104,72 @@ expect(shape.shapes === 1 && shape.cells === 6 && shape.near && shape.radius > 0
 const ring = await p.evaluate(() => { const a = document.activeElement, s = getComputedStyle(a); const f = getComputedStyle(a, '::after'); return { cell: a.tagName, outline: s.outlineStyle, ring: f.outlineStyle, w: parseFloat(f.outlineWidth), radius: parseFloat(f.borderTopLeftRadius) }; });
 expect(ring.cell === 'TD' && ring.outline === 'none' && ring.ring === 'solid' && ring.w > 0 && ring.radius > 0, 'the keyboard\'s ring on a cell is rounded (its layer\'s outline), never the cell\'s square outline', ring);
 await p.keyboard.press('Control+c'); await p.waitForTimeout(40);
-const blink = await p.evaluate(() => { const f = document.querySelector('.s4-copy-shape[data-s4-flash]'); return f ? { radius: parseFloat(getComputedStyle(f, '::after').borderTopLeftRadius) } : null; });
-expect(!!blink && blink.radius > 0, 'a copied range flashes as one rounded shape', blink);
+const blink = await p.evaluate(() => { const f = [...document.querySelectorAll('.s4-copy-flash[data-s4-on]')]; return f.length === 1 ? { radius: parseFloat(getComputedStyle(f[0], '::after').borderTopLeftRadius) } : f.length; });
+expect(!!blink && blink.radius > 0, 'a copied range fills as one rounded shape', blink);
 await settle();
 await p.keyboard.press('Escape'); await p.keyboard.press('Escape');
 const before = await p.evaluate(() => document.querySelector('[data-copy-selection]').hidden);
 await p.click('#orders tbody tr:nth-child(1) .s4-checkbox'); await p.click('#orders tbody tr:nth-child(3) .s4-checkbox');
 const after = await p.evaluate(() => document.querySelector('[data-copy-selection]').hidden);
 await p.click('[data-copy-selection]'); await p.waitForTimeout(40);
-const rowFlash = await p.evaluate(() => [...document.querySelectorAll('.s4-copy-shape[data-s4-flash]')].map((f) => ({ h: f.getBoundingClientRect().height, radius: parseFloat(getComputedStyle(f, '::after').borderTopLeftRadius) })));
-expect(rowFlash.length === 2 && rowFlash.every((f) => f.radius > 0), 'copied rows flash as rounded shapes, one per run of touching rows (rows 1 and 3: two)', rowFlash);
+const rowFlash = await p.evaluate(() => [...document.querySelectorAll('.s4-copy-flash[data-s4-on]')].map((f) => ({ h: f.getBoundingClientRect().height, radius: parseFloat(getComputedStyle(f, '::after').borderTopLeftRadius) })));
+expect(rowFlash.length === 2 && rowFlash.every((f) => f.radius > 0), 'copied rows fill as rounded shapes, one per run of touching rows (rows 1 and 3: two)', rowFlash);
 await settle();
 const rows = await clip();
 expect(before && !after && rows['text/plain'] === 'A-20431\tWB-1042-BLK-L\t2\tli.mendez@example.com\tAustin, TX\nA-20433\tCP-0081-GRN\t4\tmia.tanaka@example.com\tSeattle, WA', 'Copy Selected shows while rows are ticked and copies them', { before, after, rows });
 expect(!errs.length, 'no page errors on the copy reference page', errs);
+
+console.log('2c. clearer table feedback (owner, 2026-12-14): the cell hovers, not the row; nothing hovers mid-drag; a fill and a Copied pill');
+await p.goto(ORIGIN + '/components/copy/copy.html'); await p.waitForTimeout(400);
+const none = (c) => /(\/ 0\)|, 0\))$|transparent/.test(c);
+const T = '#orders tbody tr', bgOf = (q) => p.evaluate((q) => getComputedStyle(document.querySelector(q)).backgroundColor, q);
+const layerOf = (q) => p.evaluate((q) => getComputedStyle(document.querySelector(q), '::after').backgroundColor, q);
+const clearBg = await bgOf(T + ':nth-child(5) td:nth-child(3)');
+await p.locator(T + ':nth-child(2) td:nth-child(3)').hover(); await p.waitForTimeout(250);
+const hov = { sibling: await bgOf(T + ':nth-child(2) td:nth-child(4)'), cell: await bgOf(T + ':nth-child(2) td:nth-child(3)'), layer: await layerOf(T + ':nth-child(2) td:nth-child(3)') };
+expect(hov.sibling === clearBg && hov.cell === clearBg && !none(hov.layer), 'hovering a cell: the row draws no hover (its cells keep their background), only the cell\'s own rounded layer', { clearBg, ...hov });
+const ca = await p.locator(T + ':nth-child(1) td:nth-child(2)').boundingBox(), cz = await p.locator(T + ':nth-child(3) td:nth-child(4)').boundingBox();
+await p.mouse.move(ca.x + 10, ca.y + 10); await p.mouse.down(); await p.mouse.move(ca.x + 40, ca.y + 20, { steps: 3 }); await p.mouse.move(cz.x + 10, cz.y + 10, { steps: 5 }); await p.waitForTimeout(150);
+const mid = await p.evaluate((T) => ({ ranging: document.querySelector('#orders').hasAttribute('data-s4-ranging'),
+  layers: [...document.querySelectorAll(T + ' td[tabindex]')].filter((td) => !/(\/ 0\)|, 0\))$|transparent/.test(getComputedStyle(td, '::after').backgroundColor)).length,
+  rowBg: getComputedStyle(document.querySelector(T + ':nth-child(3) td:nth-child(5)')).backgroundColor }), T);
+expect(mid.ranging && mid.layers === 0 && mid.rowBg === clearBg, 'mid-drag: no cell layer and no row hover, only the range shape', mid);
+await p.mouse.up(); await p.waitForTimeout(100);
+const pill = () => p.evaluate(() => { const t = [...document.querySelectorAll('.s4-tooltip')].filter((x) => !x.hidden && x.getClientRects().length); const r = t[0] && t[0].getBoundingClientRect();
+  return { n: t.length, words: t[0] ? t[0].textContent.trim() : '', icon: !!(t[0] && t[0].querySelector('.s4-icon[data-icon="check"] svg')), described: !!document.querySelector('[aria-describedby~="s4-tooltip"]'),
+    inside: !!r && r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight }; });
+await p.keyboard.press('Control+c'); await p.waitForTimeout(60);
+const p3 = await pill(), fill3 = await p.evaluate(() => { const f = document.querySelector('.s4-copy-flash[data-s4-on]'); return f && getComputedStyle(f, '::after').backgroundColor; });
+const want = await p.evaluate(() => { const d = document.createElement('i'); d.style.color = 'var(--s4-color-success-container)'; document.body.append(d); const c = getComputedStyle(d).color; d.remove(); return c; });
+expect(p3.n === 1 && p3.words === 'Copied 9 Cells' && p3.icon && !p3.described && p3.inside, 'a 3 by 3 range copied: one pill, "Copied 9 Cells", with a check, describing nothing (the live region says it), inside the viewport', p3);
+const hex = (c) => { const n = c.match(/[\d.]+/g).slice(0, 3).map(Number); return (/^color\(/.test(c) ? n.map((v) => v * 255) : n).map(Math.round).join(); };
+expect(!!fill3 && hex(fill3) === hex(want), 'what was copied fills in the success container (not the 12% neutral layer)', { fill3, want });
+await p.keyboard.press('Escape'); await p.keyboard.press('Escape');
+await p.click(T + ':nth-child(4) td:nth-child(3)'); await p.waitForTimeout(60);
+const p1 = await pill(), copied = await p.evaluate(() => ({ table: document.querySelector('#orders').getAttribute('data-s4-copied'), live: [...document.querySelectorAll('[aria-live]')].map((x) => x.textContent).join('|') }));
+expect(p1.n === 1 && p1.words === 'Copied' && p1.inside && copied.table === 'cell', 'a cell copied: the one pill says "Copied" (a new copy replaces the last)', { p1, copied });
+await p.locator(T + ':nth-child(4) td:nth-child(3)').hover(); await p.waitForTimeout(150);
+const over = await layerOf(T + ':nth-child(4) td:nth-child(3)');
+expect(none(over), 'over what was just copied, no hover layer stacks on the fill', over);
+await p.keyboard.press('ArrowRight'); await p.keyboard.press('Enter'); await p.waitForTimeout(60);
+const pk = await pill();
+expect(pk.n === 1 && pk.words === 'Copied', 'Enter on a cell shows the same pill (never gesture-only)', pk);
+await p.click(T + ':nth-child(1) .s4-checkbox'); await p.click(T + ':nth-child(2) .s4-checkbox'); await p.keyboard.press('Escape');
+await p.click('[data-copy-selection]'); await p.waitForTimeout(400);   /* the row's own fill fades on State */
+const pr = await pill(), rowFill = await p.evaluate((T) => ({ shapes: document.querySelectorAll('.s4-copy-flash[data-s4-on]').length, rowBg: getComputedStyle(document.querySelector(T + ':nth-child(1)')).backgroundColor }), T);
+expect(pr.n === 1 && pr.words === 'Copied 2 Rows' && pr.inside && rowFill.shapes === 1 && none(rowFill.rowBg), 'two touching rows copied: "Copied 2 Rows", one fill shape, the selected rows\' own fill steps aside while it shows', { pr, rowFill });
+await p.waitForTimeout(1800);
+const gone = await p.evaluate((T) => ({ pill: [...document.querySelectorAll('.s4-tooltip')].filter((x) => !x.hidden).length, fills: document.querySelectorAll('.s4-copy-flash[data-s4-on]').length, mark: document.querySelector('#orders').hasAttribute('data-s4-copied'), rowBg: getComputedStyle(document.querySelector(T + ':nth-child(1)')).backgroundColor }), T);
+expect(gone.pill === 0 && gone.fills === 0 && !gone.mark && !none(gone.rowBg), 'after about 1.5s the pill and the fill are gone and the selected rows look selected again', gone);
+/* near the top of the window the pill goes below the cell; in a phone-wide window it stays inside the viewport */
+await p.setViewportSize({ width: 390, height: 800 });
+await p.evaluate(() => { const t = document.querySelector('#orders'); document.body.style.paddingBlockEnd = '2000px'; scrollTo(0, scrollY + t.querySelector('tbody tr').getBoundingClientRect().top - 2); });
+await p.waitForTimeout(150);
+await p.evaluate((q) => document.querySelector(q).focus({ preventScroll: true }), T + ':nth-child(1) td:nth-child(2)'); await p.keyboard.press('Enter'); await p.waitForTimeout(60);
+const top = await p.evaluate((T) => { const t = [...document.querySelectorAll('.s4-tooltip')].find((x) => !x.hidden), r = t.getBoundingClientRect(), c = document.querySelector(T + ':nth-child(1) td:nth-child(2)').getBoundingClientRect(); return { below: r.top >= c.bottom - 1, inside: r.left >= 0 && r.right <= innerWidth && r.top >= 0 }; }, T);
+expect(top.below && top.inside, 'at the top edge the pill flips below the cell and stays inside a 390-wide viewport', top);
+await p.setViewportSize({ width: 1280, height: 900 });
+expect(!errs.length, 'no page errors (feedback)', errs);
 
 console.log('3. off by default (the table reference page has no data-copy-*)');
 errs.length = 0;
@@ -134,8 +193,82 @@ if (await multi.count()) {
   expect(sel === 1 && (await clip())['text/plain'] === 'untouched', 'a click on a row of a static table still selects it and copies nothing', sel);
   const still = await p.evaluate(() => ({ shapes: document.querySelectorAll('.s4-copy-shape').length, after: [...document.querySelectorAll('table.s4-table tbody td')].filter((td) => getComputedStyle(td, '::after').content !== 'none' && !td.parentNode.matches(':focus-visible')).length }));
   expect(still.shapes === 0 && still.after === 0, 'after a click, a default table still has no copy shape and no cell layer', still);
+  const rest = await multi.evaluate((t) => getComputedStyle(t.querySelector('tbody tr:nth-child(3) td:last-child')).backgroundColor);
+  await multi.locator('tbody tr:nth-child(3) td:last-child').hover(); await p.waitForTimeout(250);
+  const hovered = await multi.evaluate((t) => getComputedStyle(t.querySelector('tbody tr:nth-child(3) td:first-child')).backgroundColor);
+  expect(hovered !== rest, 'a default table keeps its row hover', { rest, hovered });
 }
 expect(!errs.length, 'no page errors on the table reference page', errs);
+
+console.log('4. one table: every table behaviour still works with data-copy-cells and data-copy-range on (the table reference page, opted in)');
+errs.length = 0;
+const q = await ctx.newPage(); q.on('pageerror', (e) => errs.push(e.message)); q.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });
+await q.addInitScript(() => { new MutationObserver(() => document.querySelectorAll('table.s4-table:not([data-copy-cells])').forEach((t) => { t.setAttribute('data-copy-cells', ''); t.setAttribute('data-copy-range', ''); })).observe(document, { childList: true, subtree: true }); });
+await q.goto(ORIGIN + '/components/table/table.html'); await q.waitForTimeout(1200);
+const qclip = () => q.evaluate(async () => { const out = {}; for (const it of await navigator.clipboard.read()) for (const t of it.types) out[t] = await (await it.getType(t)).text(); return out; });
+const S = '#specimens', D = (fn, arg) => q.evaluate(fn, arg);
+expect(await D(() => { const t = document.querySelector('#specimens'); return !!(t._s4copy && t._s4data && t.querySelector('tbody td[tabindex]')); }), 'the data table (S4.table, 10,000 virtual rows) is wired for copying');
+/* sorting */
+const sort0 = await D(() => document.querySelector('#bills tbody tr td:nth-child(2)').textContent.trim());
+await q.click('#bills thead th:nth-child(2) .s4-table-sort'); await q.waitForTimeout(150); await q.click('#bills thead th:nth-child(2) .s4-table-sort'); await q.waitForTimeout(150);
+const sort1 = await D(() => ({ first: document.querySelector('#bills tbody tr td:nth-child(2)').textContent.trim(), aria: document.querySelector('#bills thead th:nth-child(2)').getAttribute('aria-sort') }));
+await q.click(S + ' thead th[data-field="year"] .s4-table-sort'); await q.waitForTimeout(200);
+const dsort = await D(() => document.querySelector('#specimens thead th[data-field="year"]').getAttribute('aria-sort'));
+expect(sort1.aria !== 'none' && sort1.first !== sort0 && dsort !== 'none', 'sorting: a static table and the data table still sort from their headers', { sort0, sort1, dsort });
+/* filtering, and plain() for rows that are not drawnN */
+const filt = await D(() => { const d = document.querySelector('#specimens')._s4data; d.filter((r) => r.id <= 150); return { items: d.items.filter((x) => x.t === 'r').length }; });
+await q.waitForTimeout(200);
+const drawnN = await D(() => document.querySelectorAll('#specimens tbody tr[data-n]').length);
+await q.locator(S + ' tbody tr[data-n]').first().focus(); await q.keyboard.press('Control+a'); await q.waitForTimeout(150);
+const bar = await D(() => { const b = document.querySelector('#sc-bar'); return !b.hidden && !!b.getClientRects().length; });
+await q.keyboard.press('Control+c'); await q.waitForTimeout(200);
+const all150 = (await qclip())['text/plain'] || '';
+expect(filt.items === 150 && drawnN < 150 && all150.split('\n').length === 150 && bar, 'filtering, Ctrl+A and the selection bar still work, and Ctrl+C copies all 150 filtered rows though only ' + drawnN + ' are drawn (plain())', { filt, drawn: drawnN, lines: all150.split('\n').length, bar });
+await q.keyboard.press('Escape'); await D(() => { const d = document.querySelector('#specimens')._s4data; d.filter(null); });
+await q.waitForTimeout(200);
+/* row selection: checkbox, Shift+checkbox, Ctrl+click */
+await D(() => document.querySelector('#specimens')._s4data.selection().length && document.querySelector('#sc-bar [data-selection-clear]').click());
+await q.locator(S + ' tbody tr[data-n="0"] [data-check] .s4-checkbox').click();
+await q.locator(S + ' tbody tr[data-n="2"] [data-check] .s4-checkbox').click({ modifiers: ['Shift'] });
+await D(() => navigator.clipboard.writeText('kept'));
+await q.locator(S + ' tbody tr[data-n="5"] td').nth(4).click({ modifiers: ['Control'] }); await q.waitForTimeout(150);
+const sel = await D(() => document.querySelector('#specimens')._s4data.selection().length);
+expect(sel === 4 && (await qclip())['text/plain'] === 'kept', 'a checkbox, Shift+click on another checkbox (a run of 3) and Ctrl+click on a cell (one more) still select rows, and copy nothing', sel);
+await D(() => document.querySelector('#sc-bar [data-selection-clear]').click()); await q.waitForTimeout(150);
+/* a plain click on a cell copies it and selects nothing */
+const famCell = q.locator(S + ' tbody tr[data-n="1"] td').nth(4);
+const famText = (await famCell.innerText()).trim(); await famCell.click(); await q.waitForTimeout(150);
+const after1 = await D(() => document.querySelector('#specimens')._s4data.selection().length);
+expect((await qclip())['text/plain'] === famText && after1 === 0, 'in the data table a click on a cell copies it and selects no row', { famText, after1 });
+/* inline edit keeps Enter */
+const editCell = q.locator(S + ' tbody tr[data-n="1"] td[data-edit]').first();
+await editCell.focus(); await q.keyboard.press('Enter'); await q.waitForTimeout(150);
+const editing = await D(() => !!document.querySelector('#specimens tbody td[data-edit] input'));
+await q.keyboard.press('Escape'); await q.waitForTimeout(100);
+expect(editing, 'a cell that edits (data-edit) still edits on Enter', editing);
+/* the row menu */
+await q.locator(S + ' tbody tr[data-n="1"] [data-row-actions] button').first().click(); await q.waitForTimeout(300);
+const menu = await D(() => { const m = document.querySelector('#sc-row-menu'); return m.matches(':popover-open') || (!m.hidden && !!m.getClientRects().length); });
+await q.keyboard.press('Escape'); await q.waitForTimeout(150);
+expect(menu, 'the row menu still opens from its row', menu);
+/* density dial on the region */
+const dens = await D(() => { const sec = document.querySelector('#specimens').closest('section') || document.querySelector('#specimens').parentNode, tr = document.querySelector('#specimens tbody tr[data-n]'), h0 = tr.getBoundingClientRect().height;
+  S4.theme({ density: 'compact' }, sec); return { h0, set: sec.getAttribute('data-density') }; });
+await q.waitForTimeout(250);
+const h1 = await D(() => document.querySelector('#specimens tbody tr[data-n]').getBoundingClientRect().height);
+const cell2 = q.locator(S + ' tbody tr[data-n="2"] td').nth(4), t2 = (await cell2.innerText()).trim(); await cell2.click(); await q.waitForTimeout(150);
+const shapeOk = await D(() => { const f = document.querySelector('.s4-copy-flash[data-s4-on]'), td = document.querySelectorAll('#specimens tbody tr[data-n="2"] td')[4]; if (!f) return false; const a = f.getBoundingClientRect(), b = td.getBoundingClientRect(); return Math.abs(a.top - b.top) < 1 && Math.abs(a.height - b.height) < 1; });
+expect(h1 < dens.h0 && (await qclip())['text/plain'] === t2 && shapeOk, 'a density dial on the region still resizes the rows, and the copy fill follows the new cell size', { dens, h1, shapeOk });
+/* right-to-left */
+await D(() => { document.documentElement.dir = 'rtl'; }); await q.waitForTimeout(250);
+const r0 = q.locator(S + ' tbody tr[data-n="3"] td').nth(4); await r0.focus(); await q.keyboard.press('ArrowLeft'); await q.waitForTimeout(100);
+const rtl = await D(() => ({ idx: document.activeElement.cellIndex, from: document.querySelectorAll('#specimens tbody tr[data-n="3"] td')[4].cellIndex }));
+await q.keyboard.press('Enter'); await q.waitForTimeout(80);
+const rtlPill = await D(() => { const t = [...document.querySelectorAll('.s4-tooltip')].find((x) => !x.hidden); if (!t) return null; const r = t.getBoundingClientRect(); return { words: t.textContent.trim(), inside: r.left >= 0 && r.right <= innerWidth }; });
+expect(rtl.idx === rtl.from + 1 && rtlPill && rtlPill.words === 'Copied' && rtlPill.inside, 'right-to-left: Left moves to the next cell, Enter copies it and the pill sits inside the window', { rtl, rtlPill });
+await D(() => { document.documentElement.dir = 'ltr'; });
+expect(!errs.length, 'no page errors on the opted-in table reference page', errs);
+await q.close();
 
 await browser.close(); server.close();
 console.log(fails ? `\n${fails} failed` : '\nCopy: all passed');

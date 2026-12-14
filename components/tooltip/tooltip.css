@@ -19,6 +19,8 @@
     pointer-events: none;
     overflow-wrap: anywhere;
   }
+  /* a word that answers an act (S4.tooltip.show with an icon: the Copied pill, decision 0099): the icon before the words */
+  .s4-tooltip:has(> .s4-icon):not([hidden]) { display: flex; align-items: center; gap: var(--s4-space-1); --s4-icon-size: var(--s4-size-icon-small); }
   .s4-rich-tooltip {
     position: fixed;
     inset: auto;

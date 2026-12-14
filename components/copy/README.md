@@ -61,7 +61,7 @@ solid content in the neutral fill, never glass.
 its icon cross-fades to a check for about two seconds, then back (`S4.icon.set`). Copy All's words cross-fade to "Copied"
 (`S4.transition.swap`). A polite live region says what went ("Order Number copied", "6 cells copied", "3 rows copied")
 or, when the browser refuses, "Couldn't copy. Select the text and copy it yourself." Reduced motion: the flash and the
-icon are instant.
+icon are instant. A table answers more clearly (owner, 2026-12-14; below): a fill and a "Copied" pill.
 
 **Keyboard (desktop):** a copy box is a button: Enter or Space copies. Focus a box and Ctrl/Cmd+C copies its value, but
 only while nothing is selected on the page, so copying selected text is never taken over; in a field Ctrl/Cmd+C is the
@@ -102,8 +102,18 @@ changes; it lives in the table's `.s4-table-wrap`, so keep a copying table in on
 `space-1`, on the list segment's corner, in the neutral selection (`on-surface`, translucent, so the text keeps its
 contrast); the row lines between its rows step aside, so it reads as one shape; one cell selected is the same shape at one
 cell. One cell's hover and flash are the cell's own rounded layer; the keyboard's ring on a cell (keyboard only) is the
-focus ring's line inside that same layer, concentric with a range's corner. A copied range, or copied rows, flash as one
-rounded shape per run of touching rows, over the selected rows' own colour. The text never moves.
+focus ring's line inside that same layer, concentric with a range's corner. The text never moves.
+
+**Clearer feedback (owner, 2026-12-14, round 99): the cell is what you act on.** Only the hovered cell shows its layer; the
+row draws no hover or press there (a row the keyboard is on keeps its focus layer; ticked rows keep their selected look).
+While a drag selects a range nothing hovers, only the range shape. **A copy fills what went**: the cell, the range, or each
+run of touching rows fills, under its text, in the success container (`--s4-color-success-container`, a fixed status token,
+so never the screen's accent job) on the same rounded shape for 1.5 s, then fades on State; nothing hovers over it and the
+range's neutral shape steps aside meanwhile; copied rows drop their selected fill and take `on-success-container` for that
+time. **A "Copied" pill says it**: the tooltip (core: glass with its hairline edge, emerging from what was copied) with a
+check, "Copied", "Copied 9 Cells" or "Copied 2 Rows", above what went (below where there is no room), inside the window, one
+at a time, gone after 1.5 s; it describes nothing (the live region says it). Enter on a cell and Ctrl/⌘+C show the same.
+Reduced motion: both come and go at once. The copy box and a field's Copy keep their quieter flash and check.
 
 **Script:** `S4.copy.text(el)` (what an element copies), `S4.copy.toTSV(rows)`, `S4.copy.toHTML(rows)`,
 `S4.copy.write(text, { html, rows })` (through `S4.util.copy`, silent: the caller answers), `S4.copy.copy(el, value?)`

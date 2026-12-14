@@ -577,6 +577,14 @@ Do, then offer Undo, instead of "Are you sure?".
   cell's hover, flash and keyboard ring (`:focus-visible` only) are the cell's own rounded layer, concentric with a range;
   a copied range or copied rows flash as one rounded shape per run of touching rows. State only; the text never moves;
   forced colors draw a Highlight outline on the same shape. [0099]
+  **Clearer feedback (owner, 2026-12-14, round 99):** only the cell hovers (the row draws no hover or press; a keyboard-focused
+  row keeps its focus layer; ticked rows keep their look); nothing hovers mid-drag or over a fresh copy; a copy fills what
+  went under its text in `--s4-color-success-container` (a fixed status token, never an accent job; copied rows drop their
+  selected fill and take `on-success-container`) for 1.5 s, with a "Copied" pill: the tooltip (glass, 0042/0097, hairline
+  0088, Emerge from what was copied 0091) with a check, "Copied" / "Copied 9 Cells" / "Copied 2 Rows", above (below where
+  there is no room), inside the window, one at a time, describing nothing (the live region says it); reduced motion: at
+  once. `S4.tooltip.show(el, words, { icon, ms })` in core. The copy box and a field's Copy keep the quieter flash and check.
+  It is one table: the layer changes nothing else (proved on the table page with copying on). [0099]
 
 ### The selection bar [0085, 0097]
 - When rows are picked, `.s4-selection-bar` is a floating glass bar near the bottom at its own fixed size (56 tall, at most

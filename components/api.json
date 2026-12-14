@@ -1534,6 +1534,8 @@
   "timeField.parse",
   "timeField.set",
   "timeField.value",
+  "tooltip.hide",
+  "tooltip.show",
   "transition",
   "transition.chase",
   "transition.duration",

@@ -431,6 +431,7 @@
    "classes": [
     "s4-copy",
     "s4-copy-field",
+    "s4-copy-flash",
     "s4-copy-gen",
     "s4-copy-label",
     "s4-copy-list",
