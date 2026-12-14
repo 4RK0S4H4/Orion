@@ -2,7 +2,7 @@
    Nothing travels between controls. The ring appears only on the control that gets the focus, drawn in from the side that faces the
    control the focus came from. Direction is computed from the two controls' real centres, so it works in every direction and in
    right-to-left. Keyboard focus only (<html data-s4-input="key">); the Step and Auto-play buttons stand in for a keyboard on a phone.
-   Timing is read from Orion's own spring tokens; reduced motion is instant. Every movement is a Web Animation, so the scrubber can freeze it. */
+   Timing is read from Orion's own tokens (the skeleton's cycle, the slow-effects spring); reduced motion is instant. Every movement is a Web Animation, so the scrubber can freeze it. */
 (function () {
   'use strict';
   var OFF = 5;   /* ring outer edge: offset 2 + width 3, read from the tokens below */
@@ -38,8 +38,12 @@
       S4.init(el); icons(el);
       var ctl = {}; ['slow', 'rtl'].forEach(function (k) { ctl[k] = el.querySelector('[data-' + k + ']'); });
       var byK = function (k) { return stage.querySelector('[data-k="' + k + '"]'); };
-      var ring = null, anim = null, prev = null, force = false;
-      if (mode !== 'A') { ring = document.createElement('i'); ring.className = 'ff-ring'; ring.setAttribute('aria-hidden', 'true'); stage.appendChild(ring); }
+      var DIM = 0.32;   /* the quiet ring: the ring color at low strength, like a skeleton block */
+      var layers = [], anims = [], prev = null, force = false;
+      if (mode !== 'A') for (var li = 0; li < 3; li++) { var r0 = document.createElement('i'); r0.className = 'ff-ring'; r0.setAttribute('aria-hidden', 'true'); stage.appendChild(r0); layers.push(r0); }
+      var base = layers[0], fillR = layers[1], band = layers[2];
+      /* the skeleton's own pace (its cycle token, read from a probe) */
+      var probe = document.createElement('i'); probe.className = 's4-skeleton'; probe.setAttribute('aria-hidden', 'true'); probe.style.cssText = 'position:absolute;inline-size:0;block-size:0;min-height:0;visibility:hidden'; stage.appendChild(probe);
       function clearDemo() { stage.querySelectorAll('.ff-demo-ring').forEach(function (n) { n.classList.remove('ff-demo-ring'); }); }
       function box(t) {
         var off = ringOff(), sr = stage.getBoundingClientRect(), r = t.getBoundingClientRect(), cs = getComputedStyle(t);
@@ -53,29 +57,37 @@
       }
       /* the unit direction from where the focus was to where it is, in screen space, from the two controls' real centres */
       function dirOf(from, to) { var dx = to.cx - from.cx, dy = to.cy - from.cy, l = Math.hypot(dx, dy) || 1; return { x: dx / l, y: dy / l }; }
-      function hide() { if (!ring) return; if (anim) { try { anim.cancel(); } catch (e) {} anim = null; } ring.style.opacity = '0'; }
+      function cancel() { anims.forEach(function (x) { try { x.cancel(); } catch (e) {} }); anims = []; }
+      function hide() { cancel(); layers.forEach(function (l) { l.style.opacity = '0'; }); }
+      function mask(l, g) { l.style.maskImage = l.style.webkitMaskImage = g || ''; }
+      /* soft-edged fill round both ways from angle t: black behind the front W, soft ahead of it by S */
+      function fillMask(t, S) { return 'conic-gradient(from ' + t + 'deg, #000 0, #000 var(--ff-w), transparent calc(var(--ff-w) + ' + S + 'deg), transparent calc(360deg - var(--ff-w) - ' + S + 'deg), #000 calc(360deg - var(--ff-w)))'; }
+      function bandMask(t, B) { return 'conic-gradient(from ' + t + 'deg, transparent 0, transparent calc(var(--ff-w) - ' + B + 'deg), #000 calc(var(--ff-w) - ' + (B * 0.3) + 'deg), transparent var(--ff-w), transparent calc(360deg - var(--ff-w)), #000 calc(360deg - var(--ff-w) + ' + (B * 0.3) + 'deg), transparent calc(360deg - var(--ff-w) + ' + B + 'deg))'; }
       function show(t, from) {
-        var b = box(targetOf(t));
-        if (anim) { try { anim.cancel(); } catch (e) {} anim = null; }
-        ring.style.left = b.x + 'px'; ring.style.top = b.y + 'px'; ring.style.width = b.w + 'px'; ring.style.height = b.h + 'px'; ring.style.borderRadius = b.r + 'px';
-        ring.style.maskImage = ring.style.webkitMaskImage = ''; ring.style.transformOrigin = ''; ring.style.opacity = '1';
-        if (!from || reduced()) return;   /* no earlier control (focus came from outside) or reduced motion: the ring is just there */
-        var d = dirOf(from, b), s = S4.motion.spring('effects'), slow = ctl.slow.checked ? 4 : 1;
-        var o = { duration: Math.max(s.duration, 200) * slow, easing: s.easing, fill: 'both' };
-        if (mode === 'B') {   /* a soft-edged band sweeps across from the near edge (a mask, not transform/opacity) */
-          var ang = Math.round(Math.atan2(d.x, -d.y) * 180 / Math.PI);
-          var g = 'linear-gradient(' + ang + 'deg, #000 calc(var(--ff-p) * 1%), transparent calc(var(--ff-p) * 1% + 14%))';
-          ring.style.maskImage = ring.style.webkitMaskImage = g;
-          anim = ring.animate([{ '--ff-p': -14 }, { '--ff-p': 100 }], o);
-        } else if (mode === 'C') {   /* the line draws itself from the point nearest A and runs both ways round (a conic mask) */
-          var toA = Math.round(Math.atan2(-d.x, d.y) * 180 / Math.PI);
-          var gc = 'conic-gradient(from calc(' + toA + 'deg - var(--ff-w)), #000 0 calc(2 * var(--ff-w)), transparent 0)';
-          ring.style.maskImage = ring.style.webkitMaskImage = gc;
-          anim = ring.animate([{ '--ff-w': '0deg' }, { '--ff-w': '181deg' }], o);
-        } else if (mode === 'D') {   /* grows out of the edge facing A (transform and opacity only) */
-          var m = Math.max(Math.abs(d.x), Math.abs(d.y)) || 1, nx = d.x / m, ny = d.y / m;
-          ring.style.transformOrigin = (50 - 50 * nx) + '% ' + (50 - 50 * ny) + '%';
-          anim = ring.animate([{ transform: 'scale(' + (1 - 0.4 * Math.abs(nx)) + ',' + (1 - 0.4 * Math.abs(ny)) + ')', opacity: 0 }, { transform: 'scale(1,1)', opacity: 1 }], o);
+        var b = box(targetOf(t)); cancel();
+        layers.forEach(function (l) { l.style.left = b.x + 'px'; l.style.top = b.y + 'px'; l.style.width = b.w + 'px'; l.style.height = b.h + 'px'; l.style.borderRadius = b.r + 'px'; mask(l, ''); l.style.opacity = '0'; });
+        var dimmed = mode !== 'C';
+        base.style.opacity = dimmed ? String(DIM) : '1';
+        if (mode === 'C') { base.style.opacity = '0'; }
+        if (!from || reduced()) { (dimmed ? base : fillR).style.opacity = '1'; if (mode === 'C') fillR.style.opacity = '1'; return; }   /* no earlier control, or reduced motion: the ring is just there */
+        var d = dirOf(from, b), slow = ctl.slow.checked ? 4 : 1;
+        var cyc = parseFloat(getComputedStyle(probe).getPropertyValue('--s4-skeleton-cycle')) || 1600, dur = Math.round(cyc / 3) * slow;
+        var toA = Math.round(Math.atan2(-d.x, d.y) * 180 / Math.PI);
+        var es = S4.motion.spring('slow-effects'), o = { duration: Math.max(es.duration, 200) * slow, easing: es.easing, fill: 'both' };
+        var sk = { duration: dur, easing: 'ease-in-out', fill: 'both' };
+        function done(a) { a.onfinish = function () { mask(fillR, ''); fillR.style.opacity = '1'; base.style.opacity = '1'; layers.forEach(function (l, i) { if (i) l.style.opacity = i === 1 ? '1' : '0'; }); }; return a; }
+        if (mode === 'C') {   /* round 1: the full ring draws itself with a hard end */
+          mask(fillR, 'conic-gradient(from calc(' + toA + 'deg - var(--ff-w)), #000 0 calc(2 * var(--ff-w)), transparent 0)'); fillR.style.opacity = '1';
+          anims.push(fillR.animate([{ '--ff-w': '0deg' }, { '--ff-w': '181deg' }], { duration: Math.max(S4.motion.spring('effects').duration, 200) * slow, easing: S4.motion.spring('effects').easing, fill: 'both' }));
+        } else if (mode === 'E') {   /* quiet ring at once; the full ring fills in from the near point, both ways, with a soft front */
+          mask(fillR, fillMask(toA, 30)); fillR.style.opacity = '1';
+          anims.push(done(fillR.animate([{ '--ff-w': '-30deg' }, { '--ff-w': '180deg' }], sk)));
+        } else if (mode === 'F') {   /* quiet ring at once; a soft bright band flows round both ways and the ring brightens behind it */
+          mask(fillR, fillMask(toA, 90)); fillR.style.opacity = '1'; mask(band, bandMask(toA, 80)); band.style.opacity = '1';
+          anims.push(done(fillR.animate([{ '--ff-w': '-90deg', opacity: 0.4 }, { '--ff-w': '180deg', opacity: 1 }], sk)));
+          anims.push(band.animate([{ '--ff-w': '0deg', opacity: 0 }, { '--ff-w': '40deg', opacity: 1, offset: 0.2 }, { '--ff-w': '230deg', opacity: 1, offset: 0.8 }, { '--ff-w': '260deg', opacity: 0 }], sk));
+        } else if (mode === 'G') {   /* quiet ring at once, brightening evenly: opacity only, no direction */
+          anims.push(base.animate([{ opacity: DIM }, { opacity: 1 }], o)); base.style.opacity = '1';
         }
       }
       var info = el.querySelector('[data-step]');
@@ -107,7 +119,7 @@
       auto.addEventListener('click', function () {
         if (timer) { stop(); return; }
         auto.setAttribute('aria-pressed', 'true'); S4.transition.swap(auto.querySelector('.s4-button-label'), 'Stop'); step();
-        timer = setInterval(step, ctl.slow.checked ? 2400 : 1000);
+        timer = setInterval(function () { var fz = document.querySelector('.rv-scrub button.on'); if (!fz) step(); }, ctl.slow.checked ? 2400 : 1200);   /* frozen means the demo holds still */
       });
       stage.addEventListener('keydown', function () { clearDemo(); });
     };
