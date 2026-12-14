@@ -1,0 +1,44 @@
+/* Amount: a figure people read first (decision 0102). S4 addition.
+   <span class="s4-amount" data-size="hero">
+     <span class="s4-amount-cur">$</span><span class="s4-amount-whole">1,284</span><span class="s4-amount-dec">.50</span>
+     <span class="s4-amount-mark s4-status" role="img" aria-label="Up" hidden>…</span><span class="s4-amount-delta s4-status" data-tone="primary" aria-hidden="true"></span>
+   </span>
+   Tight, tabular Inter display figures. The currency symbol and a unit are smaller and quieter (on-surface-variant); the decimals
+   are the SAME size and color as the whole part, so a dollar value reads as one number. The mark is a small tinted up or down
+   chevron beside the change figure; the delta is a short-lived "+$42" that fades about two seconds after the figure rolls
+   (amount.js, S4.amount.set). data-size="hero" is display-large; without it the figure takes the size of what holds it
+   (a stat value, a table cell). Figures only ever roll (S4.transition.roll); a data refresh sets them at once. */
+@layer s4.components {
+  .s4-amount {
+    color: var(--md-sys-color-on-surface);
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1;
+    letter-spacing: -0.03em;
+    min-inline-size: 0;
+  }
+  .s4-amount[data-size="hero"] {
+    font-family: var(--md-sys-typescale-display-large-font);
+    font-size: var(--md-sys-typescale-display-large-size);
+    line-height: var(--md-sys-typescale-display-large-line-height);
+    font-weight: var(--md-sys-typescale-emphasized-display-large-weight);
+    letter-spacing: -0.04em;
+  }
+  :where(.s4-amount-whole, .s4-amount-dec) { white-space: nowrap; }
+  :where(.s4-amount-cur, .s4-amount-unit) {
+    font-size: .5em;
+    font-weight: var(--md-sys-typescale-label-large-weight);
+    letter-spacing: 0;
+    color: var(--md-sys-color-on-surface-variant);
+    white-space: nowrap;
+  }
+  .s4-amount-cur { vertical-align: .62em; margin-inline-end: .08em; }
+  .s4-amount-unit { margin-inline-start: .2em; }
+  .s4-amount-mark, .s4-amount-delta { margin-inline-start: var(--s4-space-2); letter-spacing: 0; }
+  .s4-amount-mark[hidden] { display: none; }
+  .s4-amount-delta {
+    opacity: 0;
+    transition: opacity var(--s4-motion-state);
+  }
+  .s4-amount-delta:empty { display: none; }
+  .s4-amount-delta[data-show] { opacity: 1; }
+}

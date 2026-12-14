@@ -46,7 +46,10 @@
   hand is the text face, and the display dial misses it.
 - **Body text is 16px** (`body-large`) by default; `body-medium` (14px) for dense secondary content.
 - **Numbers:** tabular figures (`font-variant-numeric: tabular-nums`) on anything compared or scanned: amounts, counts,
-  dates, IDs, table cells and inputs. Running text stays proportional.
+  dates, IDs, table cells and inputs. Running text stays proportional. A figure people read first (a total, a balance) is
+  `.s4-amount` (decision 0102): tight tabular display figures, the currency and a unit smaller and quieter, **decimals the
+  same size and color as the whole part** so a dollar value reads as one number, a tinted up or down mark beside a change,
+  and a short-lived delta that fades; set it with `S4.amount.set`.
 - **Capitalisation:** Title Case for labels (buttons, tabs, headings, column headers, menu items); sentence case for
   sentences (helper text, toasts, dialog questions, empty states).
 

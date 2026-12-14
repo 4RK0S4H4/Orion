@@ -112,7 +112,7 @@ outputs['skill/orion/assets/orion.site.min.js'] = outputs['components/orion.site
    A page links core and the packs it uses, nothing else; orion.min.css/js (all of it) stay for everyone who loads them.
    scripts/packs.mjs says which packs a page needs; this build fails a lean page that links too few. */
 const PACKS = {
-  data: ['table', 'filter', 'chart', 'month', 'timeline', 'code'],
+  data: ['table', 'filter', 'chart', 'month', 'timeline', 'code', 'amount'],
   commands: ['commands', 'desktop', 'palette'],
   desktop: ['menubar', 'statusbar', 'doc-tabs', 'tree'],
   direct: ['direct', 'board'],

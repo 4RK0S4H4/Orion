@@ -56,7 +56,7 @@
     var plot = el.querySelector(':scope > .s4-chart-plot');
     if (!plot) {
       plot = document.createElement('div'); plot.className = 's4-chart-plot'; el.appendChild(plot);
-      var tip = document.createElement('div'); tip.className = 's4-chart-tip'; tip.hidden = true; tip.setAttribute('role', 'status'); el.appendChild(tip);
+      var tip = document.createElement('div'); tip.className = 's4-chart-tip'; tip.hidden = true; tip.setAttribute('aria-hidden', 'true'); tip.setAttribute('role', 'status'); el.appendChild(tip);
     }
     var tipEl = el.querySelector(':scope > .s4-chart-tip');
     var title = el.querySelector('.s4-chart-title'), name = el.getAttribute('aria-label') || (title ? title.textContent.trim() : 'Chart');
@@ -196,14 +196,14 @@
   }
   function show(el, tip, head, rows, ev) {
     tip.innerHTML = (head ? '<b>' + esc(head) + '</b>' : '') + rows.map(function (r) { return '<span><i style="background:' + r.color + '"></i>' + (r.name ? esc(r.name) + ' ' : '') + '<em>' + esc(r.value) + '</em></span>'; }).join('');
-    tip.hidden = false;
-    var box = el.getBoundingClientRect(), t = tip.getBoundingClientRect();
+    tip.removeAttribute('aria-hidden'); tip.hidden = false;
+    var box = el.getBoundingClientRect(), t = { width: tip.offsetWidth, height: tip.offsetHeight };   /* its own size, not as scaled while it Emerges */
     var x = ev.clientX - box.left + 12, y = ev.clientY - box.top - t.height - 12;
     if (x + t.width > box.width) x = Math.max(0, ev.clientX - box.left - t.width - 12);
     if (y < 0) y = ev.clientY - box.top + 16;
     tip.style.left = x + 'px'; tip.style.top = y + 'px';
   }
-  function hide(tip) { tip.hidden = true; }
+  function hide(tip) { tip.hidden = true; tip.setAttribute('aria-hidden', 'true'); }
   /* the same numbers as a table, one tap away: for screen readers, for copying, for anyone who prefers rows */
   function table(el, d, fmt, name) {
     if (el.hasAttribute('data-no-table')) return;

@@ -245,7 +245,7 @@ app's own stylesheet (decision 0053). A custom corner is `--s4-shape-control` on
 **Actions**
 - One **filled** button per area for the main action, and one per screen at rest (0070: the next act on the work in front of the person); **tonal** for a strong second; **text** for the rest. Nothing is ever outlined (decision 0023): fields, chips, checkboxes, radios and cards are filled; the old `outlined` variants draw filled. Small things are pills (chips, status, buttons, fields, FAB); no sharp or squared corners on them.
 - A **FAB** only when one action dominates a screen (Add Bill); never two FABs.
-- Icon-only actions are icon buttons with `aria-label` and usually a `data-tooltip`.
+- Icon-only actions are icon buttons with `aria-label` and usually a `data-tooltip`. The tooltip, slider value chip, letter bubble, jump pill and chart readout are one small-glass family (decision 0102): one pill in three token heights (28, 36, 44); never size or shape one by hand.
 - **Tabs, button group or chips** (decision 0059): if it swaps what is on the screen, it is **tabs** (`.s4-tabs`, every tab with a `tabpanel`); if it changes a value or how the same thing is shown (Week / Month / Year on a chart, list or grid, units), it is a **connected button group** (`data-connected data-select="single|multi"`, 2 to 5 short options, the Ink Track, its selection neutral); if it narrows a collection and there can be many, it is **filter chips**. Never a button group with `aria-controls` panels, never tabs without panels: the page checker fails both.
 - A destructive answer is `data-variant="tonal" data-color="error"` (the error container, never a red slab) and Cancel is `tonal` (decision 0064); a per-row delete stays a plain icon button.
 
@@ -255,6 +255,7 @@ app's own stylesheet (decision 0053). A custom corner is `--s4-shape-control` on
   table.js adds when it is missing). Right-align numbers with `.s4-num` on their cells. A data table (`S4.table`) says its
   header keys itself (an `aria-description` and a hint line while the keyboard is in it: Up from the first row reaches
   the sort, options and resize controls); keep both, and never add a second explanation.
+- The one number a screen exists for (a total, a balance): a **hero figure**, `.s4-amount` (decision 0102; data pack). Tight tabular display figures; the currency and a unit smaller and quieter; **decimals the same size and color as the whole part** (never shrink them); `S4.amount.set(el, value, { delta, change })` rolls it, shows a tinted up or down mark (shape and label, never color alone) and a "+$42" delta that fades after about two seconds.
 - A few rich, independent things: **cards** in an `.s4-grid`. Sections of settings or a dashboard: **panes**.
 - State of a thing: a **status** pill with a word ("Overdue"), never color alone. A status is a tint (decision 0065): no
   tone for usual and finished states (Approved, Paid), `error` or `warning` only for the one state that needs action

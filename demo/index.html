@@ -9,7 +9,7 @@
 (function (k) { try { var t = JSON.parse(localStorage.getItem(k) || 'null'); if (t && t.mode && t.mode !== 'system') document.documentElement.dataset.theme = t.mode; } catch (e) {} })('orion-showcase-theme');
 </script>
 <link rel="preload" href="inter-variable.woff2?v=2edaa7b" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="orion.css?v=b4d571b">
+<link rel="stylesheet" href="orion.css?v=88f4cf9">
 <link rel="stylesheet" href="demo.css">
 </head>
 <body>
@@ -141,9 +141,15 @@
         <aside class="s4-stack demo-home-aside" aria-label="Your Week">
           <section class="s4-pane" aria-labelledby="glance-h">
             <h2 class="s4-pane-title" id="glance-h">Your Week</h2>
+            <!-- a hero figure (decision 0102): tight numerals, a quiet unit, a change mark, and a delta that fades about two seconds after the roll -->
+            <div class="s4-stat">
+              <span class="s4-stat-label">Words This Week</span>
+              <span class="s4-amount" data-size="hero" id="demo-words" data-decimals="0" data-label="Words this week"><span class="s4-amount-whole">8,410</span><span class="s4-amount-unit">words</span> <span class="s4-amount-mark s4-status" role="img" aria-label="Up" hidden><span class="s4-icon" data-icon="chevron-up"></span></span> <span class="s4-amount-delta s4-status" data-tone="primary" aria-hidden="true"></span></span>
+              <span class="s4-stat-meta">Most on Tuesday</span>
+            </div>
+            <button class="s4-button" type="button" data-variant="tonal" data-color="neutral" id="demo-words-add">Add 250 Words</button>
             <div class="s4-stat-row">
               <div class="s4-stat" data-size="small"><span class="s4-stat-label">Notes</span><span class="s4-stat-value">23</span><span class="s4-stat-meta">6 more than last week</span></div>
-              <div class="s4-stat" data-size="small"><span class="s4-stat-label">Words</span><span class="s4-stat-value">8,410</span><span class="s4-stat-meta">Most on Tuesday</span></div>
             </div>
             <figure class="s4-chart" data-type="column" data-labels="Mon,Tue,Wed,Thu,Fri,Sat,Sun" data-values="4,7,3,5,2,1,1" data-name="Notes">
               <figcaption class="s4-chart-title">Notes Written</figcaption>
@@ -743,7 +749,7 @@
 
 <script src="icons.js"></script>
 <script>if (/[?&]scrub\b/.test(location.search)) document.write('<script src="../explore/lib/scrub.js"><\/script>');</script>
-<script src="orion.js?v=75b951e"></script>
+<script src="orion.js?v=a3aee06"></script>
 <script>S4.theme.restore('orion-showcase-theme', { mode: 'system' }); S4.icon.restore('orion-showcase-icons');</script>
 <script src="demo.js"></script>
 </body>

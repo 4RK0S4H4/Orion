@@ -13,15 +13,12 @@
     inline-size: fit-content;
     box-sizing: border-box;
     border: 0;   /* a <button>: no browser outset border (decision 0023, nothing outlined) */
-    min-block-size: var(--s4-size-touch-target);
-    padding-inline: var(--s4-space-4);
-    border-radius: calc(var(--s4-size-touch-target) / 2);
     background: var(--md-sys-color-surface-container);
     color: var(--md-sys-color-on-surface);
-    font: var(--md-sys-typescale-label-large-weight) var(--md-sys-typescale-label-large-size) var(--md-sys-typescale-label-large-font);
     white-space: nowrap;
   }
   .s4-jump-pill[data-place="top"] { inset-block: calc(var(--s4-size-top-app-bar, var(--s4-space-16)) + var(--s4-space-3)) auto; }
   .s4-jump-pill[data-contained] { position: absolute; }
+  .s4-jump-pill::after { content: ""; position: absolute; inset: calc((var(--s4-size-glass-large) - var(--s4-size-touch-target)) / 2) 0; }   /* a 44 pill keeps a 48 target */
   .s4-jump-pill > .s4-icon { inline-size: var(--s4-space-5); block-size: var(--s4-space-5); }
 }

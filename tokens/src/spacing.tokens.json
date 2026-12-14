@@ -98,6 +98,27 @@
           "unit": "px"
         }
       },
+      "glass-small": {
+        "$value": {
+          "value": 28,
+          "unit": "px"
+        },
+        "$description": "Small glass family (decision 0102): the tooltip. One pill shape, one hairline, one type style per size."
+      },
+      "glass-medium": {
+        "$value": {
+          "value": 36,
+          "unit": "px"
+        },
+        "$description": "Small glass family: the slider value chip and the fast-scroll letter bubble."
+      },
+      "glass-large": {
+        "$value": {
+          "value": 44,
+          "unit": "px"
+        },
+        "$description": "Small glass family: the jump pill and the chart readout."
+      },
       "icon-large": {
         "$value": {
           "value": 32,

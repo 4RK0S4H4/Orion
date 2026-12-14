@@ -134,7 +134,7 @@ stale: fix this page. Where this page and the code disagree, see [Discrepancies]
 - Display, headline and title-large are weight 600; titles and labels 500; body 400; emphasized (700) for the one moment
   that needs more. [0055]
 - Body text is 16px (`body-large`); `body-medium` (14px) for dense secondary content. Tabular figures on anything compared
-  or scanned; figures are `.s4-num` (right-aligned in tables). [0065]
+  or scanned; figures are `.s4-num` (right-aligned in tables). [0065] A figure people read first is `.s4-amount` (§9). [0102]
 - Faces: `S4.theme({ display, text })` with `inter`, `serif`, `rounded`, `mono`, `system`, `geometric`, `humanist` or a
   font-family value (written as `custom`). The display face covers display, headline and title-large; the text face
   the rest. Any face but Inter and system drops Inter's letter spacing. [0055, 0060]
@@ -248,6 +248,12 @@ dial value in markup (`S4.theme.audit()`). Never invent a value. [0055, 0067, 00
   or a map are glass chips, a glass strip and glass buttons at fixed sizes, never dark scrims (§9 Feedback and overlays). [0004, 0097]
 - **Everything that lies over content counts as floating** (0097): the glass rule is "glass on what floats, plus small things
   you hold". Glass never grows: each of these keeps one size. No moving part is touch glass (0100).
+- **One family of small glass [0102, refines 0097]:** the tooltip (28), the slider value chip and the fast-scroll letter bubble
+  (36), the jump pill and the chart readout (44) are one full pill with the one hairline; heights are tokens
+  (`--s4-size-glass-small|medium|large`), each piece is at least its height (`min-block-size`) and grows with its words; one type
+  style per size (small label medium, medium and large label large). All Emerge out of their cause with the same motion and
+  leave the same way back; their text never scales. The page checker fails one off its height or not a full pill
+  (`tests/fixtures/bad-glass-size.html`).
 - Glass is a surface, not a state: primary actions on glass stay solid. [0004]
 
 ### The numbers
@@ -493,6 +499,12 @@ Do, then offer Undo, instead of "Are you sure?".
 - Charts: one series accent, several `--s4-chart-1…6`, a table view always, columns at most 16 wide. [0051, 0070]
 - Made from Orion's rules for apps: `.s4-ring`, `.s4-milestones`, `.s4-month` (marks: today, dot, band, flag),
   `.s4-timeline`. [0053]
+- **Hero figures [0102]:** `.s4-amount` (data pack): tight tabular display figures (`data-size="hero"` display-large; otherwise the
+  holder's size). The currency and a unit are half size and `on-surface-variant`; **decimals are the whole part's size and color**,
+  so a dollar value reads as one number (the page checker fails smaller or quieter decimals,
+  `tests/fixtures/bad-amount-decimals.html`). A tinted up or down mark (a shape and an `aria-label`, never color alone) sits
+  beside the change figure; a short-lived delta ("+$42") fades about two seconds after the figure rolls
+  (`S4.amount.set`; reduced motion: no fade, it still shows for the same time; the value is said through `S4.util.say`).
 - Tables at scale, filters, tree, selection: §10.
 
 ### Content (prose, message, code, copy)
@@ -533,7 +545,7 @@ Do, then offer Undo, instead of "Are you sure?".
 - Small rewards. [0051]
 - **Over content [0097]:** a jump pill (`.s4-jump-pill`, `S4.jumpPill`), media chips and a play strip over a picture
   (`.s4-media-overlay`), the fast-scroll index and its bubble (`.s4-index`), a chart readout (`.s4-chart-tip`) are glass at
-  fixed sizes. Controls over a map or canvas are glass buttons and a glass pill (pattern, `components/map-overlay/`; no map
+  fixed sizes (the small glass family, §6). Controls over a map or canvas are glass buttons and a glass pill (pattern, `components/map-overlay/`; no map
   component). `skill/orion/scripts/floating.mjs` fails one that is not glass.
 
 ### Overlays (menu, dialog, sheet, palette)
@@ -699,7 +711,7 @@ Do, then offer Undo, instead of "Are you sure?".
 ## 15. Bundles, packs and budgets
 
 - **Lean app pages** link `orion.core.min.css/js` plus only the packs they use, core first: `data` (table, filter, chart,
-  month, timeline, code), `commands` (commands, desktop, palette), `desktop` (menubar, statusbar, doc-tabs, tree; needs
+  month, timeline, code, amount), `commands` (commands, desktop, palette), `desktop` (menubar, statusbar, doc-tabs, tree; needs
   `commands`), `direct` (direct, board), `inputs` (date-picker, combobox, tag-input, upload, color-field, number-field,
   code-field, time-field, rating, password, inline-edit, jump-pill, media-overlay, fast-index), `sitekit` (site), `copy`
   (copy boxes, a field's Copy, Copy All, batches, generated text, tables that copy; 0099). A pack never relies on another except through
@@ -722,7 +734,7 @@ Do, then offer Undo, instead of "Are you sure?".
   |---|---|
   | Site | css 44, js 30, font 70, icons 12, total 150 |
   | App core | css 44, js 40 |
-  | Packs | data 44, commands 12, desktop 13, direct 10, inputs 35, sitekit 10, copy 8 [0099] |
+  | Packs | data 44 (43.0 with amount), commands 12, desktop 13, direct 10, inputs 35, sitekit 10, copy 8 [0099] |
   | Lean template | 170; app icons 28; app font 118 |
   | Tokens-only / input script | css 17 / 0.5 |
   | Full bundle | css 67, js 127 (66/124 until the copy pack, 0099) |
@@ -758,7 +770,7 @@ release; the snapshot records every `S4.*` name the docs list, including members
 `S4.util = { copy: … }` and everything under a documented `S4.x.*`).
 
 ### The page checker (`node skill/orion/scripts/check.mjs page.html`)
-(0100: `switch.mjs` presses each switch and holds the knob at the on size and color until it arrives, never glass; 0097: `floating.mjs` fails a selection bar docked in a top bar and a floating surface that is not glass.)
+(0102: `figures.mjs` fails small glass off its three heights or not a full pill, and an amount whose decimals are smaller or quieter than its whole part; 0100: `switch.mjs` presses each switch and holds the knob at the on size and color until it arrives, never glass; 0097: `floating.mjs` fails a selection bar docked in a top bar and a floating surface that is not glass.)
 Each page at 390 dark and 1280 light. **Fails:** console errors, failed requests, unknown icons, sideways scroll, text below
 AA as rendered (on glass against the worst backdrop), nameless icon-only controls; a button group that swaps panels and
 tabs without panels [0059]; a dialog with one answer or a form [0064]; app CSS with hex/rgb colors, `!important`,

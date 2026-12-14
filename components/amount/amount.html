@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Amount · Orion</title>
+<link rel="stylesheet" href="../index.css">
+<link rel="stylesheet" href="../_example/example.css">
+</head>
+<body>
+<header class="ex-bar"><h1><a href="../">Components</a> / Amount</h1></header>
+<main class="ex-main">
+  <p>A figure people read first. Tight, tabular numerals; the currency and the unit are smaller and quieter; the decimals are the same size as the whole part. A small tinted mark beside the change, and a short-lived delta beside the total.</p>
+  <section class="ex-sec">
+    <h2>Hero</h2>
+    <p>Press Add Expense: the total rolls, the mark appears, and "+$42" fades about two seconds later.</p>
+    <div class="ex-board col">
+      <section class="s4-pane" aria-label="This Month" style="inline-size:100%">
+        <div class="s4-stat">
+          <span class="s4-stat-label">This Month</span>
+          <span class="s4-amount" data-size="hero" id="am-total" data-decimals="2" data-label="This month"><span class="s4-amount-cur">$</span><span class="s4-amount-whole">1,284</span><span class="s4-amount-dec">.50</span> <span class="s4-amount-mark s4-status" role="img" aria-label="Up" hidden><span class="s4-icon" data-icon="chevron-up"></span></span> <span class="s4-amount-delta s4-status" data-tone="primary" aria-hidden="true"></span></span>
+        </div>
+        <div style="margin-block-start: var(--s4-space-4)"><button class="s4-button" type="button" data-variant="filled" id="am-add">Add Expense</button></div>
+      </section>
+    </div>
+  </section>
+  <section class="ex-sec">
+    <h2>In a Stat</h2>
+    <p>Inside <code>.s4-stat-value</code> the figure takes the stat's size; a unit is quiet beside it.</p>
+    <div class="ex-board col">
+      <section class="s4-pane" aria-label="Key Numbers" style="inline-size:100%"><div class="s4-stat-row">
+        <div class="s4-stat" data-size="small"><span class="s4-stat-label">Balance</span><span class="s4-stat-value"><span class="s4-amount"><span class="s4-amount-cur">$</span><span class="s4-amount-whole">6,240</span></span></span></div>
+        <div class="s4-stat" data-size="small"><span class="s4-stat-label">Expenses</span><span class="s4-stat-value"><span class="s4-amount"><span class="s4-amount-whole">24</span><span class="s4-amount-unit">items</span></span></span></div>
+        <div class="s4-stat" data-size="small"><span class="s4-stat-label">Change</span><span class="s4-stat-value"><span class="s4-amount"><span class="s4-amount-whole">+11.7</span><span class="s4-amount-unit">%</span> <span class="s4-amount-mark s4-status" data-tone="success" role="img" aria-label="Up"><span class="s4-icon" data-icon="chevron-up"></span></span></span></span></div>
+      </div></section>
+    </div>
+  </section>
+</main>
+<script src="../assets/icons.js"></script>
+<script src="../core/core.js"></script>
+<script src="../core/select.js"></script>
+<script src="../motion/motion.js"></script>
+<script src="amount.js"></script>
+<script src="../_example/example.js"></script>
+<script>
+(function () {
+  var el = document.getElementById('am-total'), total = 1284.5, adds = [42, 18.5, 120, 7.25, 63], i = 0;
+  document.getElementById('am-add').addEventListener('click', function () {
+    var a = adds[i++ % adds.length]; total += a;
+    S4.amount.set(el, total, { delta: a, change: a, label: 'This month' });
+  });
+})();
+</script>
+</body>
+</html>

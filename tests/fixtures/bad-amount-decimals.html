@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Known Bad: Small Decimals</title>
+<!-- Known-bad fixture (decision 0102, hero figures). tests/checker.mjs expects the page checker to FAIL this page: the app
+     shrinks the decimals of the total, so a dollar value no longer reads as one number. Never "fix" it. -->
+<link rel="stylesheet" href="../../components/orion.css">
+<style>
+  .ba-total .s4-amount-dec { font-size: .5em; }
+</style>
+</head>
+<body>
+<main class="s4-content" style="padding: 16px">
+  <h1>This Month</h1>
+  <div class="s4-stat ba-total">
+    <span class="s4-stat-label">Total</span>
+    <span class="s4-amount" data-size="hero"><span class="s4-amount-cur">$</span><span class="s4-amount-whole">1,284</span><span class="s4-amount-dec">.50</span></span>
+  </div>
+</main>
+<script src="../../components/assets/icons.js"></script>
+<script src="../../components/orion.js"></script>
+</body>
+</html>

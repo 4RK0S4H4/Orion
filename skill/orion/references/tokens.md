@@ -229,6 +229,9 @@ Light values are shown; a second value is dark mode. Color roles also change wit
 | `--s4-size-touch-target` | 48px |  | Minimum interactive target on every device (M3). |
 | `--s4-size-icon` | 24px |  |  |
 | `--s4-size-icon-small` | 20px |  |  |
+| `--s4-size-glass-small` | 28px |  | Small glass family (decision 0102): the tooltip. One pill shape, one hairline, one type style per size. |
+| `--s4-size-glass-medium` | 36px |  | Small glass family: the slider value chip and the fast-scroll letter bubble. |
+| `--s4-size-glass-large` | 44px |  | Small glass family: the jump pill and the chart readout. |
 | `--s4-size-icon-large` | 32px |  |  |
 | `--s4-size-button` | 40px |  |  |
 | `--s4-size-button-small` | 32px |  |  |

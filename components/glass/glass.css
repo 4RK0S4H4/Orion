@@ -155,6 +155,24 @@
     :where(.s4-glass, .s4-top-app-bar[data-scrolled], .s4-site-header[data-scrolled], .s4-site-panel[data-open], .s4-nav-bar, .s4-nav-rail:is([data-modal], [data-overlay]), .s4-toolbar, .s4-menu, .s4-dialog, .s4-bottom-sheet, .s4-side-sheet, .s4-rich-tooltip, .s4-tooltip, .s4-snackbar, .s4-selection-bar, .s4-jump-pill, .s4-media-chip, .s4-media-bar, .s4-index-bubble, .s4-chart-tip) { box-shadow: revert-layer; }
   }
 
+  /* THE SMALL GLASS FAMILY (0102): one pill and the one hairline, in three heights from tokens, one type style a size. Small 28: the
+     tooltip. Medium 36: the slider value chip and the fast-scroll letter bubble. Large 44: the jump pill and the chart readout.
+     Each is at least its height and grows with its words (never a fixed height). The way in is one Emerge out of the cause and the
+     way back the same tokens; the words never scale (0091). */
+  :where(.s4-tooltip, .s4-slider-label, .s4-index-bubble, .s4-jump-pill, .s4-chart-tip) {
+    box-sizing: border-box; border-radius: var(--md-sys-shape-corner-full); padding: 0 var(--s4-space-3);
+    font-family: var(--md-sys-typescale-label-large-font); font-size: var(--md-sys-typescale-label-large-size);
+    line-height: var(--md-sys-typescale-label-large-line-height); letter-spacing: var(--md-sys-typescale-label-large-tracking);
+    font-weight: var(--md-sys-typescale-label-large-weight);
+  }
+  :where(.s4-tooltip:not([hidden])) {
+    display: flex; align-items: center; min-block-size: var(--s4-size-glass-small);
+    font-family: var(--md-sys-typescale-label-medium-font); font-size: var(--md-sys-typescale-label-medium-size);
+    line-height: var(--md-sys-typescale-label-medium-line-height); letter-spacing: var(--md-sys-typescale-label-medium-tracking);
+  }
+  :where(.s4-slider-label, .s4-index-bubble) { display: grid; place-items: center; min-block-size: var(--s4-size-glass-medium); min-inline-size: calc(var(--s4-size-glass-medium) * 1.5); }
+  :where(.s4-jump-pill, .s4-chart-tip) { min-block-size: var(--s4-size-glass-large); padding-inline: var(--s4-space-4); }
+
   /* ITEMS ON GLASS (0015): the app's own UI stays the main thing on the depth the glass gives. */
   :where(:root:not([data-contrast="high"])) :where(.s4-glass:not([data-glass-scope="self"]), .s4-top-app-bar[data-scrolled], .s4-site-header[data-scrolled], .s4-site-panel[data-open], .s4-nav-bar, .s4-nav-rail:is([data-modal], [data-overlay]), .s4-toolbar, .s4-menu, .s4-dialog, .s4-bottom-sheet, .s4-side-sheet, .s4-rich-tooltip, .s4-tooltip, .s4-snackbar, .s4-selection-bar, .s4-jump-pill, .s4-media-chip, .s4-media-bar, .s4-index-bubble, .s4-chart-tip):not([data-glass="off"]) :where(.s4-chip, .s4-button:not([data-variant="text"])) { background: color-mix(in srgb, var(--_bg) calc(var(--s4-glass-item-fill) * 100%), transparent); }
   :where(:root:not([data-contrast="high"])) :where(.s4-glass:not([data-glass-scope="self"]), .s4-top-app-bar[data-scrolled], .s4-site-header[data-scrolled], .s4-site-panel[data-open], .s4-nav-bar, .s4-nav-rail:is([data-modal], [data-overlay]), .s4-toolbar, .s4-menu, .s4-dialog, .s4-bottom-sheet, .s4-side-sheet, .s4-rich-tooltip, .s4-tooltip, .s4-snackbar, .s4-selection-bar, .s4-jump-pill, .s4-media-chip, .s4-media-bar, .s4-index-bubble, .s4-chart-tip):not([data-glass="off"]) :where(.s4-text-field)::before { background: color-mix(in srgb, var(--_bg) calc(var(--s4-glass-item-fill) * 100%), transparent); }

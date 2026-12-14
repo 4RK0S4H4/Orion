@@ -15,7 +15,8 @@
                 a question a button opened that does not hang from it, or a question centred in the window (decision 0090,
                 question.mjs),
                 a nav bar highlight drawn as a circle or narrower than its label (round 0061), a focused table row
-                whose ring is missing on a side or covered by a pinned cell or the scroll-edge cue (issue 113)
+                whose ring is missing on a side or covered by a pinned cell or the scroll-edge cue (issue 113), small glass off its three
+                heights or not a full pill, and an amount whose decimals are smaller or quieter than its whole part (decision 0102)
      warnings – more than one filled button in one area, more than one filled accent action or more than one accent
                 selection fill on the first screen (decisions 0070, 0082), an accent tonal, elevated or text button in
                 the filled main action's row or bar (decision 0085), labels that look sentence case
@@ -33,6 +34,7 @@ import { switchAudit } from './switch.mjs';
 import { floatAudit } from './floating.mjs';
 import { loadPlaywright, launchChromium } from './browser.mjs';
 import { questionAudit } from './question.mjs';
+import { figureAudit } from './figures.mjs';
 
 const argv = process.argv.slice(2);
 const outIdx = argv.indexOf('--out');
@@ -453,6 +455,8 @@ for (const page of pages) {
     (await switchAudit(p)).forEach((x) => errors.add(`[${v.name}] ${x}`));
     /* what lies over content is glass: the selection bar floats, never docked (decision 0097) */
     (await floatAudit(p)).forEach((x) => errors.add(`[${v.name}] ${x}`));
+    /* small glass in one family and hero figures with whole decimals (decision 0102) */
+    (await figureAudit(p)).forEach((x) => errors.add(`[${v.name}] ${x}`));
     await ctx.close();
   }
 

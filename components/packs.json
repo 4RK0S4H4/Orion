@@ -7,6 +7,13 @@
  "packs": {
   "data": {
    "classes": [
+    "s4-amount",
+    "s4-amount-cur",
+    "s4-amount-dec",
+    "s4-amount-delta",
+    "s4-amount-mark",
+    "s4-amount-unit",
+    "s4-amount-whole",
     "s4-chart",
     "s4-chart-arc",
     "s4-chart-area",
@@ -114,6 +121,7 @@
     "data-table-columns"
    ],
    "names": [
+    "amount",
     "chart",
     "code",
     "filter",

@@ -12,8 +12,8 @@
      Its own elements, drawn from Orion's rules: the runway (an Orion meter since 0063), paired in/out bars and the aging bar. -->
 <script>(function (k) { try { var t = JSON.parse(localStorage.getItem(k) || 'null'); if (t && t.mode && t.mode !== 'system') document.documentElement.dataset.theme = t.mode; } catch (e) {} })('orion-template-theme');</script>
 <link rel="preload" href="../components/assets/inter-app.woff2?v=2c7b6d7" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../components/orion.core.min.css?v=a1c8506">
-<link rel="stylesheet" href="../components/orion.data.min.css?v=ea72221">
+<link rel="stylesheet" href="../components/orion.core.min.css?v=61b4e1d">
+<link rel="stylesheet" href="../components/orion.data.min.css?v=9b0c5aa">
 <link rel="stylesheet" href="brand/dashboard.css?v=8a9e8db">
 <style>
   /* Tally's own layout and elements: tokens only, nothing restyles an Orion component */
@@ -137,7 +137,7 @@
           <section class="s4-pane tl-hero" aria-labelledby="cash-h">
             <div class="tl-cash">
               <h3 class="s4-pane-title" id="cash-h">Cash On Hand</h3>
-              <span class="tl-cash-value s4-display-medium s4-emphasized" data-hero>$84,320</span>
+              <span class="tl-cash-value s4-amount s4-display-medium s4-emphasized" data-hero><span class="s4-amount-cur">$</span><span class="s4-amount-whole">84,320</span> <span class="s4-amount-mark s4-status" data-tone="success" role="img" aria-label="Up"><span class="s4-icon" data-icon="chevron-up"></span></span></span>
               <p class="tl-cash-meta s4-body-medium">Lasts <strong>7.2 months</strong> at October’s spend of $11,700. Your safe line is 6.</p>
             </div>
             <div>
@@ -297,7 +297,7 @@
 </dialog>
 <script src="../components/assets/icons-app.js?v=6145334"></script>
 <script src="../components/orion.core.min.js?v=2051db4"></script>
-<script src="../components/orion.data.min.js?v=cd15525"></script>
+<script src="../components/orion.data.min.js?v=2695574"></script>
 <script>
 /* the hub's light or dark choice carries over; Tally's accent is its own and is not saved over the hub's */
 S4.theme.restore('orion-template-theme', { mode: 'system', seed: '#1d6b52', variant: 'tonal' }, { only: ['mode'] });   /* the brand is fixed; only the visitor's light or dark choice is kept (a key the templates share) */

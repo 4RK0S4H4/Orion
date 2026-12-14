@@ -8,6 +8,14 @@ All notable changes to Orion are recorded here. The format follows [Keep a Chang
 
 ## [1.3.0] - Unreleased
 
+Round 97 (decision 0102, the owner's answers to the Small Glass and Numbers quiz, 2026-12-14, branch `round97/glass-family-figures`): one family of small glass, and hero figures.
+
+- Added: tokens `--s4-size-glass-small|medium|large` (28, 36, 44). The tooltip (small), the slider value chip and the fast-scroll letter bubble (medium), the jump pill and the chart readout (large) are one full pill with the one hairline, a least height (`min-block-size`, they grow with their words) and one type style a size; the shared rule is in `glass/glass.css`, which replaces each component's own size, padding, radius and type.
+- Changed: the slider chip and the letter bubble leave with the tokens they come in with (the chip's calmer, delayed leave is gone); the letter bubble emerges by scale out of the rail instead of sliding; the chart readout is a 44 one-line pill, always in the DOM (`aria-hidden` while hidden) so it Emerges and leaves the same way, its series dot returning when there are several; the jump pill is 44 (was 48) and keeps a 48 touch target.
+- Added: `.s4-amount` (components/amount/, data pack): hero figures with `.s4-amount-cur|whole|dec|unit|mark|delta`, `data-size="hero"`, `S4.amount.set` and `S4.amount.format`. Decimals are the same size and color as the whole part (the owner's note); the currency and unit are smaller and quieter; the change mark is a status tint with a chevron and an `aria-label`; the delta fades about two seconds after the roll and is said through `S4.util.say`. In the Showcase (Your Week) and the dashboard template (Cash On Hand).
+- Added: page checker `figures.mjs` fails small glass off its three heights or not a full pill, and an amount whose decimals are smaller or quieter than the whole part; known-bad fixtures `bad-glass-size.html` and `bad-amount-decimals.html`.
+- Build: data pack 42.0 to 43.0 of 44 KB; site css 43.7 to 43.8 of 44, core css 43.6 to 43.7 of 44, full js at 127.0 of 127 KB. No budget raised.
+
 - Fixed: `.s4-jump-pill` (the "New Items" / "Back to Top" pill) is a `<button>` with no border reset, so browsers drew their default 2px outset border round it, a thick outline against "nothing is outlined" (decision 0023). The border is reset in `jump-pill.css`. The page checker and suite now fail any `.s4-*` button or link that shows the browser's outset, inset, groove or ridge border (`tests/fixtures/bad-ua-border.html`).
 
 Round 0090 (an amendment to decision 0099, the owner, 2026-12-14: "make sure when copying from a table that it looks nice, rounded corners", branch `round90/table-copy-shape`): tables that copy look like Orion.

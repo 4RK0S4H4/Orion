@@ -90,24 +90,24 @@
   .s4-chart-tip {
     position: absolute;
     z-index: 2;
-    display: grid;
-    gap: var(--s4-space-1);
-    padding: var(--s4-space-2) var(--s4-space-3);
-    border-radius: var(--md-sys-shape-corner-medium);
-    background: var(--md-sys-color-surface-container);   /* glass while it reads a point (glass.css, decision 0097) */
+    display: flex;
+    align-items: center;
+    gap: var(--s4-space-2);
+    background: var(--md-sys-color-surface-container);   /* glass while it reads a point (glass.css, decisions 0097, 0102: one 44 pill, one line) */
     color: var(--md-sys-color-on-surface);
-    font-family: var(--md-sys-typescale-body-small-font);
-    font-size: var(--md-sys-typescale-body-small-size);
-    line-height: var(--md-sys-typescale-body-small-line-height);
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
     pointer-events: none;
+    transform-origin: 50% 100%;
+    transition: transform var(--s4-motion-emerge), opacity var(--s4-motion-state);   /* it Emerges out of the point and leaves the same way */
   }
-  .s4-chart-tip[hidden] { display: none; }
-  .s4-chart-tip b { font-weight: var(--md-sys-typescale-label-large-weight); }
-  .s4-chart-tip span { display: flex; align-items: center; gap: var(--s4-space-2); }
-  .s4-chart-tip i { inline-size: var(--s4-space-2); block-size: var(--s4-space-2); border-radius: var(--md-sys-shape-corner-full); flex: none; }
-  .s4-chart-tip em { font-style: normal; margin-inline-start: auto; padding-inline-start: var(--s4-space-3); }
+  .s4-chart-tip[hidden] { display: flex; opacity: 0; transform: scale(var(--s4-travel-emerge-cross), var(--s4-travel-emerge)); }
+  .s4-chart-tip b { font-weight: var(--md-sys-typescale-label-large-weight); color: var(--md-sys-color-on-surface-variant); }
+  .s4-chart-tip span { display: inline-flex; align-items: center; gap: var(--s4-space-2); }
+  .s4-chart-tip i { display: none; inline-size: var(--s4-space-2); block-size: var(--s4-space-2); border-radius: var(--md-sys-shape-corner-full); flex: none; }
+  .s4-chart-tip:has(span + span) i { display: block; }   /* several series: the dot names which is which */
+  .s4-chart-tip em { font-style: normal; }
+  @media (prefers-reduced-motion: reduce) { .s4-chart-tip { transition: none; } }
 
   /* spark: a small line beside a number; no axes, no table */
   .s4-chart[data-type="spark"] { display: inline-flex; inline-size: var(--s4-chart-spark-width, 6rem); }

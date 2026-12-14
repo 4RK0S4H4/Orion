@@ -189,15 +189,7 @@
     bottom: calc(100% + var(--s4-space-2));
     isolation: isolate;
     box-sizing: border-box;
-    min-width: var(--s4-size-touch-target);
-    padding: var(--s4-space-3) var(--s4-space-4);
-    border-radius: var(--md-sys-shape-corner-full);
     color: var(--md-sys-color-on-surface);
-    font-family: var(--md-sys-typescale-label-large-font);
-    font-size: var(--md-sys-typescale-label-large-size);
-    line-height: var(--md-sys-typescale-label-large-line-height);
-    letter-spacing: var(--md-sys-typescale-label-large-tracking);
-    font-weight: var(--md-sys-typescale-label-large-weight);
     font-variant-numeric: tabular-nums;
     text-align: center;
     white-space: nowrap;
@@ -217,14 +209,13 @@
     transform-origin: 50% 100%;
     transform: scale(var(--s4-travel-emerge-cross), var(--s4-travel-emerge));
     opacity: 0;
-    transition: transform var(--s4-motion-emerge-calm), opacity var(--s4-motion-state);
-    transition-delay: var(--s4-motion-emerge-delay);
+    transition: transform var(--s4-motion-emerge), opacity var(--s4-motion-state);   /* the way back is the way in (0102) */
   }
   .s4-slider-value {
     display: inline-block;
     opacity: 0;
     transform: translateY(var(--s4-travel-emerge-content));
-    transition: transform var(--s4-motion-emerge-calm), opacity var(--s4-motion-state);
+    transition: transform var(--s4-motion-emerge), opacity var(--s4-motion-state);
   }
   .s4-slider[data-label]:is([data-dragging], :has(> input:is(:active, :focus-visible))) .s4-slider-label::before {
     transform: none;

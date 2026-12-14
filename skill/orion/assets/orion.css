@@ -176,6 +176,9 @@
     --s4-size-touch-target: 48px;
     --s4-size-icon: 24px;
     --s4-size-icon-small: 20px;
+    --s4-size-glass-small: 28px;
+    --s4-size-glass-medium: 36px;
+    --s4-size-glass-large: 44px;
     --s4-size-icon-large: 32px;
     --s4-size-button: 40px;
     --s4-size-button-small: 32px;
@@ -6635,24 +6638,24 @@
   .s4-chart-tip {
     position: absolute;
     z-index: 2;
-    display: grid;
-    gap: var(--s4-space-1);
-    padding: var(--s4-space-2) var(--s4-space-3);
-    border-radius: var(--md-sys-shape-corner-medium);
-    background: var(--md-sys-color-surface-container);   /* glass while it reads a point (glass.css, decision 0097) */
+    display: flex;
+    align-items: center;
+    gap: var(--s4-space-2);
+    background: var(--md-sys-color-surface-container);   /* glass while it reads a point (glass.css, decisions 0097, 0102: one 44 pill, one line) */
     color: var(--md-sys-color-on-surface);
-    font-family: var(--md-sys-typescale-body-small-font);
-    font-size: var(--md-sys-typescale-body-small-size);
-    line-height: var(--md-sys-typescale-body-small-line-height);
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
     pointer-events: none;
+    transform-origin: 50% 100%;
+    transition: transform var(--s4-motion-emerge), opacity var(--s4-motion-state);   /* it Emerges out of the point and leaves the same way */
   }
-  .s4-chart-tip[hidden] { display: none; }
-  .s4-chart-tip b { font-weight: var(--md-sys-typescale-label-large-weight); }
-  .s4-chart-tip span { display: flex; align-items: center; gap: var(--s4-space-2); }
-  .s4-chart-tip i { inline-size: var(--s4-space-2); block-size: var(--s4-space-2); border-radius: var(--md-sys-shape-corner-full); flex: none; }
-  .s4-chart-tip em { font-style: normal; margin-inline-start: auto; padding-inline-start: var(--s4-space-3); }
+  .s4-chart-tip[hidden] { display: flex; opacity: 0; transform: scale(var(--s4-travel-emerge-cross), var(--s4-travel-emerge)); }
+  .s4-chart-tip b { font-weight: var(--md-sys-typescale-label-large-weight); color: var(--md-sys-color-on-surface-variant); }
+  .s4-chart-tip span { display: inline-flex; align-items: center; gap: var(--s4-space-2); }
+  .s4-chart-tip i { display: none; inline-size: var(--s4-space-2); block-size: var(--s4-space-2); border-radius: var(--md-sys-shape-corner-full); flex: none; }
+  .s4-chart-tip:has(span + span) i { display: block; }   /* several series: the dot names which is which */
+  .s4-chart-tip em { font-style: normal; }
+  @media (prefers-reduced-motion: reduce) { .s4-chart-tip { transition: none; } }
 
   /* spark: a small line beside a number; no axes, no table */
   .s4-chart[data-type="spark"] { display: inline-flex; inline-size: var(--s4-chart-spark-width, 6rem); }
@@ -7664,6 +7667,52 @@
     grid-template-columns: repeat(auto-fit, minmax(min(100%, max(min(var(--s4-stat-min, 160px), calc(50% - var(--s4-space-2))), 8em)), 1fr));
     gap: var(--s4-space-6) var(--s4-space-4);
   }
+}
+
+/* ---- amount/amount.css ---- */
+/* Amount: a figure people read first (decision 0102). S4 addition.
+   <span class="s4-amount" data-size="hero">
+     <span class="s4-amount-cur">$</span><span class="s4-amount-whole">1,284</span><span class="s4-amount-dec">.50</span>
+     <span class="s4-amount-mark s4-status" role="img" aria-label="Up" hidden>…</span><span class="s4-amount-delta s4-status" data-tone="primary" aria-hidden="true"></span>
+   </span>
+   Tight, tabular Inter display figures. The currency symbol and a unit are smaller and quieter (on-surface-variant); the decimals
+   are the SAME size and color as the whole part, so a dollar value reads as one number. The mark is a small tinted up or down
+   chevron beside the change figure; the delta is a short-lived "+$42" that fades about two seconds after the figure rolls
+   (amount.js, S4.amount.set). data-size="hero" is display-large; without it the figure takes the size of what holds it
+   (a stat value, a table cell). Figures only ever roll (S4.transition.roll); a data refresh sets them at once. */
+@layer s4.components {
+  .s4-amount {
+    color: var(--md-sys-color-on-surface);
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1;
+    letter-spacing: -0.03em;
+    min-inline-size: 0;
+  }
+  .s4-amount[data-size="hero"] {
+    font-family: var(--md-sys-typescale-display-large-font);
+    font-size: var(--md-sys-typescale-display-large-size);
+    line-height: var(--md-sys-typescale-display-large-line-height);
+    font-weight: var(--md-sys-typescale-emphasized-display-large-weight);
+    letter-spacing: -0.04em;
+  }
+  :where(.s4-amount-whole, .s4-amount-dec) { white-space: nowrap; }
+  :where(.s4-amount-cur, .s4-amount-unit) {
+    font-size: .5em;
+    font-weight: var(--md-sys-typescale-label-large-weight);
+    letter-spacing: 0;
+    color: var(--md-sys-color-on-surface-variant);
+    white-space: nowrap;
+  }
+  .s4-amount-cur { vertical-align: .62em; margin-inline-end: .08em; }
+  .s4-amount-unit { margin-inline-start: .2em; }
+  .s4-amount-mark, .s4-amount-delta { margin-inline-start: var(--s4-space-2); letter-spacing: 0; }
+  .s4-amount-mark[hidden] { display: none; }
+  .s4-amount-delta {
+    opacity: 0;
+    transition: opacity var(--s4-motion-state);
+  }
+  .s4-amount-delta:empty { display: none; }
+  .s4-amount-delta[data-show] { opacity: 1; }
 }
 
 /* ---- ring/ring.css ---- */
@@ -11958,15 +12007,7 @@
     bottom: calc(100% + var(--s4-space-2));
     isolation: isolate;
     box-sizing: border-box;
-    min-width: var(--s4-size-touch-target);
-    padding: var(--s4-space-3) var(--s4-space-4);
-    border-radius: var(--md-sys-shape-corner-full);
     color: var(--md-sys-color-on-surface);
-    font-family: var(--md-sys-typescale-label-large-font);
-    font-size: var(--md-sys-typescale-label-large-size);
-    line-height: var(--md-sys-typescale-label-large-line-height);
-    letter-spacing: var(--md-sys-typescale-label-large-tracking);
-    font-weight: var(--md-sys-typescale-label-large-weight);
     font-variant-numeric: tabular-nums;
     text-align: center;
     white-space: nowrap;
@@ -11986,14 +12027,13 @@
     transform-origin: 50% 100%;
     transform: scale(var(--s4-travel-emerge-cross), var(--s4-travel-emerge));
     opacity: 0;
-    transition: transform var(--s4-motion-emerge-calm), opacity var(--s4-motion-state);
-    transition-delay: var(--s4-motion-emerge-delay);
+    transition: transform var(--s4-motion-emerge), opacity var(--s4-motion-state);   /* the way back is the way in (0102) */
   }
   .s4-slider-value {
     display: inline-block;
     opacity: 0;
     transform: translateY(var(--s4-travel-emerge-content));
-    transition: transform var(--s4-motion-emerge-calm), opacity var(--s4-motion-state);
+    transition: transform var(--s4-motion-emerge), opacity var(--s4-motion-state);
   }
   .s4-slider[data-label]:is([data-dragging], :has(> input:is(:active, :focus-visible))) .s4-slider-label::before {
     transform: none;
@@ -13227,16 +13267,13 @@
     inline-size: fit-content;
     box-sizing: border-box;
     border: 0;   /* a <button>: no browser outset border (decision 0023, nothing outlined) */
-    min-block-size: var(--s4-size-touch-target);
-    padding-inline: var(--s4-space-4);
-    border-radius: calc(var(--s4-size-touch-target) / 2);
     background: var(--md-sys-color-surface-container);
     color: var(--md-sys-color-on-surface);
-    font: var(--md-sys-typescale-label-large-weight) var(--md-sys-typescale-label-large-size) var(--md-sys-typescale-label-large-font);
     white-space: nowrap;
   }
   .s4-jump-pill[data-place="top"] { inset-block: calc(var(--s4-size-top-app-bar, var(--s4-space-16)) + var(--s4-space-3)) auto; }
   .s4-jump-pill[data-contained] { position: absolute; }
+  .s4-jump-pill::after { content: ""; position: absolute; inset: calc((var(--s4-size-glass-large) - var(--s4-size-touch-target)) / 2) 0; }   /* a 44 pill keeps a 48 target */
   .s4-jump-pill > .s4-icon { inline-size: var(--s4-space-5); block-size: var(--s4-space-5); }
 }
 
@@ -13335,20 +13372,17 @@
     inset-block-start: var(--_y, 50%);
     translate: 0 -50%;
     box-sizing: border-box;
-    min-inline-size: var(--s4-size-touch-target);
-    padding: var(--s4-space-3) var(--s4-space-4);
-    border-radius: var(--md-sys-shape-corner-full);
     background: var(--md-sys-color-surface-container);
     color: var(--md-sys-color-on-surface);
-    font: var(--md-sys-typescale-label-large-weight) var(--md-sys-typescale-label-large-size)/var(--md-sys-typescale-label-large-line-height) var(--md-sys-typescale-label-large-font);
     text-align: center;
     white-space: nowrap;
     pointer-events: none;
     opacity: 0;
-    transform: translateX(calc(var(--s4-space-3) * var(--_dir, 1)));
+    transform-origin: 100% 50%;
+    transform: scale(var(--s4-travel-emerge), var(--s4-travel-emerge-cross));
     transition: transform var(--s4-motion-emerge), opacity var(--s4-motion-state);
   }
-  .s4-index:dir(rtl) { --_dir: -1; }
+  .s4-index:dir(rtl) .s4-index-bubble { transform-origin: 0 50%; }
   .s4-index[data-held] .s4-index-bubble { opacity: 1; transform: none; }
 }
 
@@ -13363,14 +13397,8 @@
     position: fixed;
     z-index: var(--s4-z-tooltip);
     max-width: min(320px, calc(100vw - 2 * var(--s4-space-4)));
-    padding: var(--s4-space-1) var(--s4-space-2);
-    border-radius: var(--s4-shape-tooltip);
     background: var(--md-sys-color-surface-container);
     color: var(--md-sys-color-on-surface);
-    font-family: var(--md-sys-typescale-body-small-font);
-    font-size: var(--md-sys-typescale-body-small-size);
-    line-height: var(--md-sys-typescale-body-small-line-height);
-    letter-spacing: var(--md-sys-typescale-body-small-tracking);
     pointer-events: none;
     overflow-wrap: anywhere;
   }
@@ -13563,6 +13591,24 @@
   @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
     :where(.s4-glass, .s4-top-app-bar[data-scrolled], .s4-site-header[data-scrolled], .s4-site-panel[data-open], .s4-nav-bar, .s4-nav-rail:is([data-modal], [data-overlay]), .s4-toolbar, .s4-menu, .s4-dialog, .s4-bottom-sheet, .s4-side-sheet, .s4-rich-tooltip, .s4-tooltip, .s4-snackbar, .s4-selection-bar, .s4-jump-pill, .s4-media-chip, .s4-media-bar, .s4-index-bubble, .s4-chart-tip) { box-shadow: revert-layer; }
   }
+
+  /* THE SMALL GLASS FAMILY (0102): one pill and the one hairline, in three heights from tokens, one type style a size. Small 28: the
+     tooltip. Medium 36: the slider value chip and the fast-scroll letter bubble. Large 44: the jump pill and the chart readout.
+     Each is at least its height and grows with its words (never a fixed height). The way in is one Emerge out of the cause and the
+     way back the same tokens; the words never scale (0091). */
+  :where(.s4-tooltip, .s4-slider-label, .s4-index-bubble, .s4-jump-pill, .s4-chart-tip) {
+    box-sizing: border-box; border-radius: var(--md-sys-shape-corner-full); padding: 0 var(--s4-space-3);
+    font-family: var(--md-sys-typescale-label-large-font); font-size: var(--md-sys-typescale-label-large-size);
+    line-height: var(--md-sys-typescale-label-large-line-height); letter-spacing: var(--md-sys-typescale-label-large-tracking);
+    font-weight: var(--md-sys-typescale-label-large-weight);
+  }
+  :where(.s4-tooltip:not([hidden])) {
+    display: flex; align-items: center; min-block-size: var(--s4-size-glass-small);
+    font-family: var(--md-sys-typescale-label-medium-font); font-size: var(--md-sys-typescale-label-medium-size);
+    line-height: var(--md-sys-typescale-label-medium-line-height); letter-spacing: var(--md-sys-typescale-label-medium-tracking);
+  }
+  :where(.s4-slider-label, .s4-index-bubble) { display: grid; place-items: center; min-block-size: var(--s4-size-glass-medium); min-inline-size: calc(var(--s4-size-glass-medium) * 1.5); }
+  :where(.s4-jump-pill, .s4-chart-tip) { min-block-size: var(--s4-size-glass-large); padding-inline: var(--s4-space-4); }
 
   /* ITEMS ON GLASS (0015): the app's own UI stays the main thing on the depth the glass gives. */
   :where(:root:not([data-contrast="high"])) :where(.s4-glass:not([data-glass-scope="self"]), .s4-top-app-bar[data-scrolled], .s4-site-header[data-scrolled], .s4-site-panel[data-open], .s4-nav-bar, .s4-nav-rail:is([data-modal], [data-overlay]), .s4-toolbar, .s4-menu, .s4-dialog, .s4-bottom-sheet, .s4-side-sheet, .s4-rich-tooltip, .s4-tooltip, .s4-snackbar, .s4-selection-bar, .s4-jump-pill, .s4-media-chip, .s4-media-bar, .s4-index-bubble, .s4-chart-tip):not([data-glass="off"]) :where(.s4-chip, .s4-button:not([data-variant="text"])) { background: color-mix(in srgb, var(--_bg) calc(var(--s4-glass-item-fill) * 100%), transparent); }

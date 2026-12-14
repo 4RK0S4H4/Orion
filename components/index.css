@@ -47,6 +47,7 @@
 @import url("table/table-edges.css");
 @import url("filter/filter.css");
 @import url("stat/stat.css");
+@import url("amount/amount.css");
 @import url("ring/ring.css");
 @import url("meter/meter.css");
 @import url("board/board.css");

@@ -16,11 +16,11 @@
 | `data-contained` | positioned inside its frame instead of the window |
 | `S4.jumpPill(el, true or false)` | shows or hides any pill, emerging; hiding gives focus back first |
 
-Fixed size: 48 tall, as wide as its words; a changing count keeps the same pill. Text and icon are `on-surface`. Solid where
+Large small glass (decision 0102): a 44 pill (`--s4-size-glass-large`, with a 48 touch target), at least that tall and as wide as its words; a changing count keeps the same pill. Text and icon are `on-surface`. Solid where
 glass is solid (high contrast, reduced transparency, no `backdrop-filter`). Pack `inputs`.
 
 **Do:** one pill at a time, a short verb or count ("3 New Items"); hide it once what it points to is in view.
 **Don't:** use it for a primary action (that is the FAB), or let it carry an accent fill.
 
 **Accessibility:** a real button, so Enter and Space work; focus never lands on `<body>` when it hides.
-**Tokens:** glass tokens, `--s4-size-touch-target`, `--s4-z-fab`, `--s4-app-inset-bottom`.
+**Tokens:** glass tokens, `--s4-size-glass-large`, `--s4-size-touch-target`, `--s4-z-fab`, `--s4-app-inset-bottom`.

@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Known Bad: Small Glass Off Its Heights</title>
+<!-- Known-bad fixture (decision 0102, one family of small glass). tests/checker.mjs expects the page checker to FAIL this page:
+     the app gives the jump pill its own 48px height (the family's large is 44). Never "fix" it. -->
+<link rel="stylesheet" href="../../components/orion.css">
+<style>
+  .bg-pill { min-block-size: 48px; }
+</style>
+</head>
+<body>
+<main class="s4-content" style="padding: 16px">
+  <h1>Inbox</h1>
+  <p>Scroll for the newest items.</p>
+  <button class="s4-jump-pill bg-pill" type="button" data-contained>New Items</button>
+</main>
+<script src="../../components/assets/icons.js"></script>
+<script src="../../components/orion.js"></script>
+</body>
+</html>

@@ -152,6 +152,12 @@
     { label: 'Delete All Notes', group: 'Notes', icon: 'delete', keywords: 'erase remove', run: function () { S4.dialog.open('confirm-delete'); } }
   ]);
 
+  /* a hero figure (decision 0102): rolls, shows the change mark and a delta that fades */
+  (function () {
+    var el = $('#demo-words'), n = 8410;
+    $('#demo-words-add').addEventListener('click', function () { n += 250; S4.amount.set(el, n, { delta: 250, change: 250, label: 'Words this week' }); });
+  })();
+
   /* Settings: icon set (S4.icon.use switches every icon; the choice is remembered) */
   var CREDITS = { solar: 'Solar icons by 480 Design (CC BY 4.0)', 'phosphor-duotone': 'Phosphor Icons (MIT)', 'phosphor-bold-duotone': 'Phosphor Icons (MIT)' };
   function showIconSet() {

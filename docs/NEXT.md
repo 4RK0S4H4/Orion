@@ -5,6 +5,17 @@
 Read [`spec.md`](spec.md) for every rule that holds today, by topic (round 0074), [`framework.md`](framework.md) for how the
 system fits together and [`decisions/README.md`](decisions/README.md) for where each rule came from. The full log up to 2026-11-13 is in [`history/NEXT-2026-10-to-11-13.md`](history/NEXT-2026-10-to-11-13.md).
 
+## Now (2026-12-14, round 97, branch `round97/glass-family-figures`): one family of small glass, and hero figures, built
+
+The owner answered the Small Glass and Numbers quiz: decision [0102](decisions/0102-small-glass-family-and-hero-figures.md).
+The tooltip (28), the slider chip and letter bubble (36), the jump pill and chart readout (44) are one pill, one hairline, one
+type style a size, one Emerge in and out (`--s4-size-glass-*`, rule in `glass/glass.css`). Hero figures are `.s4-amount`
+([`components/amount/amount.html`](../components/amount/amount.html), data pack): decimals the same size and color as the whole
+part (the owner's note), a quieter currency and unit, a tinted up or down mark, a delta that fades after about two seconds
+(`S4.amount.set`); in the Showcase's Your Week pane and the dashboard's Cash On Hand. `figures.mjs` and two known-bad fixtures
+prove it. **Room is gone:** the full bundle's js is at 127.0 of 127 KB, core css 43.7 of 44, site css 43.8 of 44, data pack 43.0
+of 44: the next change wins room first. **Next:** the owner reviews both on a phone; merge `round97/glass-family-figures`.
+
 ## Now (2026-12-14, round 0089, branch `round89/switch-colors`): the switch speaks in color, built, waiting for the owner
 
 Decision [0100](decisions/0100-the-switch-speaks-in-color.md) amends 0097: the switch knob is not glass any more. Off and
