@@ -425,6 +425,17 @@ window.S4_REVIEW_DEMOS = [
     ]
   },
   {
+    id: 'feel', title: 'How It Feels', href: 'explore/review-feel.html',
+    questions: [
+      { id: 'momentum', label: 'Things you drag keep your speed', help: 'A swiped row, a pulled-down panel, a reordered row and the side rail.',
+        options: [{ v: 'A', label: 'Today' }, { v: 'B', label: 'Keeps Your Speed' }, { v: 'C', label: 'Keeps Your Speed With a Little Give' }, { v: 'Other', label: 'Describe in notes' }] },
+      { id: 'shapes', label: 'Shapes that change form', help: 'A loading indicator, avatars and an app icon, and a pressed button.',
+        options: [{ v: 'A', label: 'Today' }, { v: 'B', label: 'Morph Only in Loading' }, { v: 'C', label: 'Loading Plus Shaped Avatars' }, { v: 'D', label: 'Everywhere, Including Pressed Buttons' }, { v: 'Other', label: 'Describe in notes' }] },
+      { id: 'focus', label: 'A focus ring that travels', help: 'Tab on a computer.',
+        options: [{ v: 'A', label: 'Today' }, { v: 'B', label: 'Glides Between Controls' }, { v: 'C', label: 'Glides, and Stretches Along the Way' }, { v: 'Other', label: 'Describe in notes' }] }
+    ]
+  },
+  {
     id: 'dialogs-motion', title: 'Dialogs and Motion', href: 'explore/review-dialogs-motion.html',
     answersIntro: 'Pick one option per question. Question 3 is saved here as your notes. Answers save in this browser as you go, together with your answers from the other demos. Copy them here or from the hub, then paste them to Claude.',
     questions: [
