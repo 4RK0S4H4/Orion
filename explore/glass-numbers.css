@@ -1,0 +1,102 @@
+/* Small Glass and Numbers lab drafts (explore/review-glass-numbers.html). Not part of Orion: nothing in components/ reads this.
+   Loaded after glass-places.css (the phone frames) and unlayered on purpose, so a draft wins over the bundle inside a Preview.
+   Tokens only; glass is the components' own (tint, blur, saturate and hairline are not touched here). Only size, shape, type and
+   motion tokens of the five small pieces change, and only inside a phone marked data-opt="B" or "C". Option A touches nothing. */
+
+.gs-phone .gs-scroll { position: relative; }
+.gs-phone > .s4-index { inset-block: calc(var(--s4-size-top-app-bar, 64px) + var(--s4-space-2)) var(--s4-space-2); }
+.gs-card { padding: var(--s4-space-4); display: flex; flex-direction: column; gap: var(--s4-space-3); }
+.gs-card-head { display: flex; flex-direction: column; gap: 2px; }
+.gs-card-head b { font-size: var(--md-sys-typescale-title-medium-size); font-weight: var(--md-sys-typescale-title-medium-weight); }
+.gs-card-head small { font-size: var(--md-sys-typescale-body-small-size); color: var(--md-sys-color-on-surface-variant); }
+.gs-phone .s4-chart { margin: 0; }
+.gs-phone > .s4-jump-pill { z-index: 4; border: 0; }   /* the button's own browser border showed round the glass pill: a defect in the component, logged in the report; only the glass hairline may draw */
+.gs-phone .gs-scroll { padding-inline-end: calc(var(--s4-space-6) + var(--s4-space-4)); }   /* the cards stop before the letter rail */
+
+/* ================= 1. B and C: one family of small glass ================= */
+/* the three sizes (B) and the one size (C) */
+.gs-phone[data-opt="B"] { --gs-sm: 28px; --gs-md: 36px; --gs-lg: 44px; }
+.gs-phone[data-opt="C"] { --gs-sm: 36px; --gs-md: 36px; --gs-lg: 36px; }
+body[data-gs-opt="B"] { --gs-sm: 28px; }
+body[data-gs-opt="C"] { --gs-sm: 36px; }
+/* the emerge every piece shares: out of its cause, one timing in and the same back out */
+.gs-phone[data-opt="B"], .gs-phone[data-opt="C"] {
+  --gs-in: transform var(--s4-motion-emerge), opacity var(--s4-motion-state);
+  --gs-from: scale(var(--s4-travel-emerge-cross), var(--s4-travel-emerge));
+}
+/* slider chip: medium */
+:is(.gs-phone[data-opt="B"], .gs-phone[data-opt="C"]) .s4-slider-label {
+  min-inline-size: calc(var(--gs-md) * 1.5); min-block-size: var(--gs-md); padding: 0 var(--s4-space-3); border-radius: var(--md-sys-shape-corner-full);
+  display: grid; place-items: center; line-height: var(--gs-md);
+}
+:is(.gs-phone[data-opt="B"], .gs-phone[data-opt="C"]) .s4-slider-label::before { transition: var(--gs-in); }
+:is(.gs-phone[data-opt="B"], .gs-phone[data-opt="C"]) .s4-slider-value { transition: var(--gs-in); }
+/* letter bubble: medium, out of the rail */
+:is(.gs-phone[data-opt="B"], .gs-phone[data-opt="C"]) .s4-index-bubble {
+  min-inline-size: calc(var(--gs-md) * 1.5); min-block-size: var(--gs-md); padding: 0 var(--s4-space-3); display: grid; place-items: center; line-height: var(--gs-md);
+  border-radius: var(--md-sys-shape-corner-full); transform-origin: 100% 50%; transform: scale(var(--s4-travel-emerge), var(--s4-travel-emerge-cross)); transition: var(--gs-in);
+}
+:is(.gs-phone[data-opt="B"], .gs-phone[data-opt="C"]) .s4-index[data-held] .s4-index-bubble { transform: none; }
+/* jump pill: large (B) or the one size (C) */
+.gs-phone[data-opt="B"] > .s4-jump-pill { min-block-size: var(--gs-lg); border-radius: var(--md-sys-shape-corner-full); padding-inline: var(--s4-space-4); }
+.gs-phone[data-opt="C"] > .s4-jump-pill { min-block-size: var(--gs-md); border-radius: var(--md-sys-shape-corner-full); padding-inline: var(--s4-space-3); }
+/* chart readout: large (B, one line) or the one size (C); it is there at all times so it can emerge */
+:is(.gs-phone[data-opt="B"], .gs-phone[data-opt="C"]) .s4-chart-tip {
+  display: flex; align-items: center; gap: var(--s4-space-2); padding: 0 var(--s4-space-4); border-radius: var(--md-sys-shape-corner-full);
+  transform-origin: 50% 100%; transition: var(--gs-in);
+}
+.gs-phone[data-opt="B"] .s4-chart-tip { min-block-size: var(--gs-lg); }
+.gs-phone[data-opt="C"] .s4-chart-tip { min-block-size: var(--gs-md); padding-inline: var(--s4-space-3); }
+:is(.gs-phone[data-opt="B"], .gs-phone[data-opt="C"]) .s4-chart-tip[hidden] { display: flex; opacity: 0; transform: var(--gs-from); }
+:is(.gs-phone[data-opt="B"], .gs-phone[data-opt="C"]) .s4-chart-tip :is(i) { display: none; }
+:is(.gs-phone[data-opt="B"], .gs-phone[data-opt="C"]) .s4-chart-tip span { display: inline; }
+:is(.gs-phone[data-opt="B"], .gs-phone[data-opt="C"]) .s4-chart-tip em { margin: 0; padding: 0; font-style: normal; font-weight: var(--md-sys-typescale-label-large-weight); }
+:is(.gs-phone[data-opt="B"], .gs-phone[data-opt="C"]) .s4-chart-tip b { font-weight: var(--md-sys-typescale-label-large-weight); color: var(--md-sys-color-on-surface-variant); }
+/* one type style per size: small is label medium; medium and large are label large */
+:is(.gs-phone[data-opt="B"], .gs-phone[data-opt="C"]) :is(.s4-slider-label, .s4-index-bubble, .s4-jump-pill, .s4-chart-tip) {
+  font-family: var(--md-sys-typescale-label-large-font); font-size: var(--md-sys-typescale-label-large-size); font-weight: var(--md-sys-typescale-label-large-weight); letter-spacing: var(--md-sys-typescale-label-large-tracking);
+}
+/* the tooltip lives on <body>: it takes the size of the option last touched */
+body[data-gs-opt="B"] .s4-tooltip:not([hidden]), body[data-gs-opt="C"] .s4-tooltip:not([hidden]) {
+  display: flex; align-items: center; min-block-size: var(--gs-sm); padding: 0 var(--s4-space-3); border-radius: var(--md-sys-shape-corner-full);
+  font-family: var(--md-sys-typescale-label-medium-font); font-size: var(--md-sys-typescale-label-medium-size); font-weight: var(--md-sys-typescale-label-large-weight); letter-spacing: var(--md-sys-typescale-label-medium-tracking);
+}
+body[data-gs-opt="C"] .s4-tooltip:not([hidden]) { font-family: var(--md-sys-typescale-label-large-font); font-size: var(--md-sys-typescale-label-large-size); }
+@media (prefers-reduced-motion: reduce) {
+  :is(.gs-phone[data-opt="B"], .gs-phone[data-opt="C"]) :is(.s4-slider-label::before, .s4-slider-value, .s4-index-bubble, .s4-chart-tip) { transition: none; }
+}
+
+/* ================= 2. numbers ================= */
+.gs-nums { gap: var(--s4-space-4); }
+.gs-label { font-size: var(--md-sys-typescale-label-large-size); font-weight: var(--md-sys-typescale-label-large-weight); color: var(--md-sys-color-on-surface-variant); }
+.gs-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s4-space-2); }
+.gs-stat { display: flex; flex-direction: column; gap: var(--s4-space-1); min-inline-size: 0; padding: var(--s4-space-3); border-radius: var(--md-sys-shape-corner-large); background: var(--md-sys-color-surface-container); }
+.gs-fig { font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--md-sys-color-on-surface); }
+.gs-total-row { display: flex; align-items: center; gap: var(--s4-space-3); flex-wrap: wrap; }
+.gs-phone .gs-add { align-self: flex-start; }
+/* A: today's stat figures */
+.gs-phone[data-opt="A"] .gs-stat .gs-fig { font-size: var(--md-sys-typescale-title-large-size); line-height: var(--md-sys-typescale-title-large-line-height); font-weight: var(--md-sys-typescale-emphasized-title-large-weight, var(--md-sys-typescale-title-large-weight)); }
+.gs-phone[data-opt="A"] .gs-total .gs-fig { font-family: var(--md-sys-typescale-display-small-font); font-size: var(--md-sys-typescale-display-small-size); line-height: var(--md-sys-typescale-display-small-line-height); letter-spacing: var(--md-sys-typescale-display-small-tracking); font-weight: var(--md-sys-typescale-emphasized-display-small-weight); }
+/* B and C: hero figures; tight tracking, tabular numerals, the unit, currency and decimals smaller and quieter */
+:is(.gs-phone[data-opt="B"], .gs-phone[data-opt="C"]) .gs-fig {
+  font-family: var(--md-sys-typescale-display-medium-font); font-weight: var(--md-sys-typescale-emphasized-display-medium-weight);
+  font-size: var(--md-sys-typescale-headline-small-size); line-height: 1.1; letter-spacing: -0.03em; font-feature-settings: "tnum" 1, "ss01" 0;
+}
+:is(.gs-phone[data-opt="B"], .gs-phone[data-opt="C"]) .gs-total .gs-fig { font-size: var(--md-sys-typescale-display-large-size); line-height: 1.05; letter-spacing: -0.04em; }
+:is(.gs-phone[data-opt="B"], .gs-phone[data-opt="C"]) .gs-stat .gs-fig { font-size: var(--md-sys-typescale-headline-small-size); }
+.gs-label-row { display: flex; align-items: center; justify-content: space-between; gap: var(--s4-space-1); min-block-size: 24px; }
+:is(.gs-phone[data-opt="B"], .gs-phone[data-opt="C"]) .gs-fig :is(.gs-cur, .gs-dec, .gs-unit) { font-size: .5em; font-weight: var(--md-sys-typescale-label-large-weight); letter-spacing: 0; color: var(--md-sys-color-on-surface-variant); }
+:is(.gs-phone[data-opt="B"], .gs-phone[data-opt="C"]) .gs-fig .gs-cur { vertical-align: .62em; margin-inline-end: .08em; }
+:is(.gs-phone[data-opt="B"], .gs-phone[data-opt="C"]) .gs-fig .gs-unit { font-size: .4em; margin-inline-start: .2em; }
+:is(.gs-phone[data-opt="B"], .gs-phone[data-opt="C"]) .s4-table td.num { font-weight: var(--md-sys-typescale-label-large-weight); letter-spacing: -0.01em; }
+:is(.gs-phone[data-opt="B"], .gs-phone[data-opt="C"]) .s4-table td.num :is(.gs-cur, .gs-dec) { font-size: .8em; color: var(--md-sys-color-on-surface-variant); font-weight: var(--md-sys-typescale-body-medium-weight); letter-spacing: 0; }
+.gs-cur, .gs-dec, .gs-unit { font-variant-numeric: tabular-nums; }
+/* C: the change mark and the short-lived delta (status tints, text on-surface) */
+.gs-mark { flex: none; padding-inline: var(--s4-space-1); }
+.gs-mark .s4-icon { margin: 0; }
+.gs-mark[hidden] { display: none; }
+.gs-mark[data-dir="down"] .s4-icon { transform: scaleY(-1); }
+.gs-delta { opacity: 0; transform: translateY(var(--s4-space-1)); transition: opacity var(--s4-motion-state), transform var(--s4-motion-state); }
+.gs-delta:empty { display: none; }
+.gs-delta[data-show] { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { .gs-delta { transition: none; } }
