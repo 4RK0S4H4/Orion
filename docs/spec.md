@@ -238,7 +238,7 @@ dial value in markup (`S4.theme.audit()`). Never invent a value. [0055, 0067, 00
 - **Only on what floats over content**: floating chrome and overlays. Floating glass: menus (and selects' lists, the date
   picker), tooltips and rich tooltips, snackbars, FABs, floating toolbars, floating panels, dialogs, the palette, the site
   header's phone panel, a slider's value chip, the selection bar, a jump pill, media chips and the play strip over a picture,
-  the fast-scroll index bubble, a chart readout, controls over a map, the switch knob while it is touched or travelling,
+  the fast-scroll index bubble, a chart readout, controls over a map,
   and an app's own `.s4-glass`. [0097] Docked glass: the top app bar once content scrolls under it, the
   site header once scrolled, the nav bar (tab bar), a docked toolbar, a modal or overlay rail. [0004, 0043, 0064]
 - **Never** on cards, panes, lists, fields, tables, body text, or anything in the page flow; a toolbar in the page flow is
@@ -247,8 +247,7 @@ dial value in markup (`S4.theme.audit()`). Never invent a value. [0055, 0067, 00
 - Text on glass is `on-surface` (glass redefines `on-surface-variant` as `on-surface`). Labels and controls over a picture
   or a map are glass chips, a glass strip and glass buttons at fixed sizes, never dark scrims (§9 Feedback and overlays). [0004, 0097]
 - **Everything that lies over content counts as floating** (0097): the glass rule is "glass on what floats, plus small things
-  you hold". Glass never grows: each of these keeps one size. The only touch glass on a moving part is the switch knob (§9
-  Inputs).
+  you hold". Glass never grows: each of these keeps one size. No moving part is touch glass (0100).
 - Glass is a surface, not a state: primary actions on glass stay solid. [0004]
 
 ### The numbers
@@ -516,12 +515,15 @@ Do, then offer Undo, instead of "Are you sure?".
   gap or above when there is no room. [0024, issue 193]
 - A chip never changes size. Small things are pills, except the checkbox (§4). [0023, 0043, 0092]
 - **The switch knob speaks in color [0100, amends 0097]:** never glass. At rest the solid knob of 0043 (off h/2, 3h/4 with icons,
-  in the off handle color; on 3h/4 `on-primary`). Off and hovered (a pointer), pressed (`:active`) or travelling
-  (`data-s4-moving`, set by `core.js` from `change` until 70% of the ink spring), it is the on size and the on color, at the
-  off place on the unchanged off track; turning on it travels like that. Turning off, it keeps the on size and color while it
-  travels and turns to the off size and color only on arrival. An on switch does not change on hover or press. One 3h/4 box
-  scales (Morph), recolors (State) and travels by `translate` (Ink); reduced motion is instant; forced colors keep their
-  system colors. Proof: `skill/orion/scripts/switch.mjs` (page checker and suite; `bad-switch-knob-size|color|stuck|glass.html`).
+  in the off handle color; on 3h/4 `on-primary` on the primary track). Unchecked and hovered (a pointer), pressed (`:active`) or
+  travelling (`data-s4-moving`, set by `core.js` from `change` until 70% of the ink spring), it is the on size in the accent
+  (`primary`, the color the track turns when on; `on-primary` would vanish on the off track), at the off place on the unchanged
+  off track. Checked, it is `on-primary` at the on size, travelling to the on side included. Turning off, it keeps the on size
+  while it travels (accent on the now-off track) and turns to the off size and color only on arrival. An on switch does not
+  change on hover or press. One 3h/4 box scales (Morph), recolors (State) and travels by `translate` (Ink); reduced motion is
+  instant; forced colors keep their system colors. Proof: `skill/orion/scripts/switch.mjs` (page checker and suite;
+  `bad-switch-knob-size|color|checked|stuck|glass.html`) and `check:accent` (the `primary` knob is 3:1 on the off track in
+  monochrome and every accent scheme; the `on-primary` knob it replaced fails the same sweep).
 - A number a person types is refused with `aria-invalid` and a message, never coerced. [0076]
 - No script ever puts the cursor in a field (§12). [0049]
 

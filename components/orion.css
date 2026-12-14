@@ -11178,7 +11178,7 @@
 }
 
 /* ---- switch/switch.css ---- */
-/* Switch (M3). Handle: one 3h/4 box, scaled (Morph), recolored (State), travelling (Ink); the on size and color from touch to arrival (0100). See README. */
+/* Switch (M3). Handle: one 3h/4 box, scaled (Morph), recolored (State), travelling (Ink); the on size, in the accent while off and touched, from touch to arrival (0100). See README. */
 @layer s4.components {
   .s4-switch:dir(rtl) { --_dir: -1; } 
   .s4-switch {
@@ -11280,18 +11280,19 @@
   .s4-switch[data-icons]:has(> input:checked) { --_mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9.55 18 3.85 12.3 5.275 10.875 9.55 15.15 18.725 5.975 20.15 7.4Z'/%3E%3C/svg%3E"); }
   .s4-switch[data-icons] .s4-switch-handle::after { opacity: 1; }
 
-  /* ---------- hover, focus, pressed (decision 0100): the handle speaks in color, no halo ----------
-     An off switch that is hovered (a pointer), pressed or travelling shows its handle as it will be when on: the on size and the
-     on color, still on the off track at the off place. An on switch that is turned off keeps them (data-s4-moving, set by core.js
-     from the change until the travel is nearly over) and turns to the off size and color only on arrival. */
+  /* ---------- hover, focus, pressed (decision 0100, the accent knob): the handle speaks in color, no halo ----------
+     An off switch that is hovered (a pointer), pressed or travelling grows its handle to the on size in the accent (primary, the
+     color the track turns when on), still on the off track at the off place: on-primary would vanish on it. An on switch that is
+     turned off keeps them (data-s4-moving, set by core.js from the change until the travel is nearly over) and turns to the off
+     size and color only on arrival. A checked switch keeps its on-primary handle on the primary track, travelling included. */
   .s4-switch:has(> input:focus-visible) .s4-switch-track {
     outline: var(--s4-focus-ring-width) solid var(--s4-focus-ring-color);
     outline-offset: var(--s4-focus-ring-offset);
   }
   @media (hover: hover) {
-    .s4-switch.s4-switch:hover:not(:has(> input:disabled)) { --_k: 1; --_handle: var(--md-sys-color-on-primary); --_icon-color: var(--md-sys-color-primary); }
+    .s4-switch.s4-switch:hover:not(:has(> input:disabled, > input:checked)) { --_k: 1; --_handle: var(--md-sys-color-primary); }
   }
-  .s4-switch.s4-switch:is(:active, :has(> input:active), [data-s4-moving]):not(:has(> input:disabled)) { --_k: 1; --_handle: var(--md-sys-color-on-primary); --_icon-color: var(--md-sys-color-primary); }
+  .s4-switch.s4-switch:is(:active, :has(> input:active), [data-s4-moving]):not(:has(> input:disabled, > input:checked)) { --_k: 1; --_handle: var(--md-sys-color-primary); }
 
   /* ---------- disabled ---------- */
   .s4-switch:has(> input:disabled) {

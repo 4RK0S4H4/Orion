@@ -62,5 +62,15 @@ for (const dark of [false, true]) {
   for (const [seed, variants] of seeds) for (const v of ['tonal', ...variants]) schemes.push(M3.scheme(seed, v, dark, 0));
   for (const s of schemes) { const r = ratio(s['on-surface'], over(s['on-surface'], s['surface-container-highest'], nOp)); worst.neutral = Math.min(worst.neutral, r); if (r < 4.5) { failures++; console.error(`  x ${dark ? 'dark' : 'light'}: the neutral Ink Track label is ${r.toFixed(2)}:1, needs 4.5:1`); } }
 }
+/* decision 0100 (the accent knob): an off switch that is hovered, pressed or travelling shows its knob in primary on the off track
+   (surface-container-highest); that has to read as a shape, 3:1, in monochrome and every accent scheme. on-primary there (the
+   first design) is the known-bad: the same sweep must fail it, or the check proves nothing. */
+const knobWorst = (role) => { let w = Infinity, at = ''; for (const dark of [false, true]) { const track = neutral('surface-container-highest', dark);
+  const all = [[neutral(role, dark), 'monochrome']]; for (const [seed, variants] of seeds) for (const v of variants) all.push([M3.scheme(seed, v, dark, 0)[role], `${seed} ${v}`]);
+  for (const [c, name] of all) { const r = ratio(c, track); if (r < w) { w = r; at = `${dark ? 'dark' : 'light'} ${name}`; } } } return [w, at]; };
+const [knobAccent, knobAt] = knobWorst('primary'), [knobBad] = knobWorst('on-primary');
+if (knobAccent < 3) { failures++; console.error(`  x the switch knob (primary) on the off track is ${knobAccent.toFixed(2)}:1 (${knobAt}), needs 3:1`); }
+if (knobBad >= 3) { failures++; console.error(`  x the known-bad knob (on-primary on the off track) reaches ${knobBad.toFixed(2)}:1: the knob check no longer proves anything`); }
+worst.knob = knobAccent;
 if (failures) { console.error(`${failures} accent pair(s) below the bar.`); process.exit(1); }
-console.log(`Accents: ${n} accent schemes (24 hues x 4 variants + the named accents in vibrant and their default variant, light and dark) on the neutral base: text on accent fills worst ${worst.text.toFixed(2)}:1 (4.5 needed), accent on neutral surfaces worst ${worst.shape.toFixed(2)}:1 (3 needed); syntax colors on ${tinted} tinted schemes worst ${worst.syntax.toFixed(2)}:1 (4.5 needed); the neutral Ink Track label worst ${worst.neutral.toFixed(2)}:1 (4.5 needed, decision 0082).`);
+console.log(`Accents: ${n} accent schemes (24 hues x 4 variants + the named accents in vibrant and their default variant, light and dark) on the neutral base: text on accent fills worst ${worst.text.toFixed(2)}:1 (4.5 needed), accent on neutral surfaces worst ${worst.shape.toFixed(2)}:1 (3 needed); syntax colors on ${tinted} tinted schemes worst ${worst.syntax.toFixed(2)}:1 (4.5 needed); the neutral Ink Track label worst ${worst.neutral.toFixed(2)}:1 (4.5 needed, decision 0082); the accent switch knob on the off track worst ${worst.knob.toFixed(2)}:1 at ${knobAt} (3 needed; the on-primary knob it replaced, ${knobBad.toFixed(2)}:1, fails, decision 0100).`);

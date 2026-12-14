@@ -8,8 +8,8 @@
      named in tests/checker.mjs. Never "fix" it: it exists to prove the rule fires. -->
 <link rel="stylesheet" href="../../components/orion.css">
 <style>
-  /* the bug: a knob that never takes the on color while it is touched or travelling */
-  .s4-switch-handle { --_handle: var(--md-sys-color-outline) !important; }
+  /* the bug: a knob that falls back to on-primary while unchecked and touched (invisible on the off track) */
+  .s4-switch:not(:has(> input:checked)) .s4-switch-handle { --_handle: var(--md-sys-color-on-primary) !important; }
 </style>
 </head>
 <body>

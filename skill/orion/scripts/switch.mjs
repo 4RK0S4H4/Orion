@@ -7,7 +7,8 @@
    knob settle, releases, moves the pointer away and samples every frame until the travel ends (data-s4-moving), and fails:
      - a knob that is not the on size (3/4 of its track's height) while it is touched or travelling, or that changes size
        between frames, by more than half a pixel (size);
-     - a knob that is not the on color (on-primary) while it is touched or travelling (color);
+     - a knob that is not primary (the accent) while the switch is unchecked and touched or travelling, or not on-primary while it
+       is checked, travelling to the on side included (color);
      - a switch turned off whose knob has not turned to its off color, and to its off size unless icons keep the size, once it
        has arrived (does not settle);
      - a knob that is glass at any time: a backdrop filter on it or its layer (glass).
@@ -29,12 +30,12 @@ function mark() {
 }
 const sampler = () => {
   const s = document.querySelector('.s4-audit-now'), h = s.querySelector('.s4-switch-handle'), t = s.querySelector('.s4-switch-track');
-  const probe = document.createElement('i'); probe.style.color = 'var(--md-sys-color-on-primary)'; s.appendChild(probe);
-  const onColor = getComputedStyle(probe).color; probe.remove();
+  const col = (v) => { const p = document.createElement('i'); p.style.color = `var(--md-sys-color-${v})`; s.appendChild(p); const c = getComputedStyle(p).color; p.remove(); return c; };
+  const onColor = col('on-primary'), accent = col('primary'), input = s.querySelector(':scope > input');
   const bf = (el, pe) => { const c = getComputedStyle(el, pe); return c.backdropFilter || c.webkitBackdropFilter || 'none'; };
-  window.__swk = []; window.__swkOn = onColor; const t0 = performance.now();
+  window.__swk = []; window.__swkOn = onColor; window.__swkAccent = accent; const t0 = performance.now();
   const tick = () => { const r = h.getBoundingClientRect(), cs = getComputedStyle(h);
-    window.__swk.push({ held: s.matches(':active') || s.hasAttribute('data-s4-moving'), w: r.width, th: t.getBoundingClientRect().height, bg: cs.backgroundColor,
+    window.__swk.push({ held: s.matches(':active') || s.hasAttribute('data-s4-moving'), w: r.width, th: t.getBoundingClientRect().height, bg: cs.backgroundColor, on: input.checked, t: performance.now() - t0,
       glass: bf(h) !== 'none' || bf(h, '::before') !== 'none' });
     if (performance.now() - t0 < 2600) requestAnimationFrame(tick); else window.__swkDone = true; };
   window.__swkDone = false; requestAnimationFrame(tick);
@@ -57,16 +58,18 @@ export async function switchAudit(page) {
         await page.evaluate(sampler);
         await page.waitForTimeout(150); await page.mouse.up(); await page.mouse.move(0, 0);
         await page.waitForFunction(() => window.__swkDone, null, { timeout: 5000 });
-        const fr = await page.evaluate(() => window.__swk), onColor = await page.evaluate(() => window.__swkOn);
+        const fr = await page.evaluate(() => window.__swk), onColor = await page.evaluate(() => window.__swkOn), accent = await page.evaluate(() => window.__swkAccent);
         await page.evaluate((s) => document.querySelector(s).classList.remove('s4-audit-now'), sel);
         const held = fr.filter((f) => f.held), rest = fr.slice(-10);
         const sizes = held.map((f) => f.w), want = held.length ? held[0].th * 3 / 4 : 0, dir = turningOff ? 'turning off' : 'turning on';
         if (held.length && (Math.max(...sizes) - Math.min(...sizes) > 0.5 || Math.abs(sizes[0] - want) > 0.5))
           out.push(`the knob of "${name}" is not one size while it is touched or travelling, ${dir} (${Math.min(...sizes).toFixed(1)} to ${Math.max(...sizes).toFixed(1)}px, the on size is ${want.toFixed(1)}px): from press to arrival it stays the on size, and shrinks only when it has arrived (decision 0100) (size)`);
-        if (!forced && held.some((f) => !same(f.bg, onColor)))
-          out.push(`the knob of "${name}" is not the on color while it is touched or travelling, ${dir} (${held.find((f) => !same(f.bg, onColor)).bg}, the on color is ${onColor}): from press to arrival it keeps the on color, and turns to its off color only when it has arrived (decision 0100) (color)`);
-        if (turningOff && rest.length && ((!forced && rest.some((f) => same(f.bg, onColor))) || (!icons && rest.some((f) => Math.abs(f.w - want) < 0.5))))
-          out.push(`the knob of "${name}" is still the on color or size after it has arrived at off: it turns to the off look when it arrives (decision 0100) (does not settle)`);
+        const flip = fr.find((f, i) => i && f.on !== fr[i - 1].on), settled = held.filter((f) => !flip || f.t < flip.t - 1 || f.t > flip.t + 300);   /* State fades the color after the change */
+        const wrong = settled.find((f) => !same(f.bg, f.on ? onColor : accent));
+        if (!forced && wrong)
+          out.push(`the knob of "${name}" is ${wrong.bg} while it is touched or travelling, ${dir}, and ${wrong.on ? 'checked, where it must be on-primary (' + onColor + ')' : 'unchecked, where it must be the accent, primary (' + accent + ')'}: unchecked it is the accent from press to arrival, checked it is on-primary, and it turns to its off color only when it has arrived (decision 0100) (color)`);
+        if (turningOff && rest.length && ((!forced && rest.some((f) => same(f.bg, onColor) || same(f.bg, accent))) || (!icons && rest.some((f) => Math.abs(f.w - want) < 0.5))))
+          out.push(`the knob of "${name}" is still the on color, accent or size after it has arrived at off: it turns to the off look when it arrives (decision 0100) (does not settle)`);
         if (fr.some((f) => f.glass)) out.push(`the knob of "${name}" is glass: the switch has no glass, it speaks in color (decision 0100) (glass)`);
       } catch (e) { out.push(`the switch "${name}" could not be audited: ${String(e.message).split('\n')[0].slice(0, 100)}`); break; }
     }
