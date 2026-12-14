@@ -96,20 +96,6 @@ for (const mode of ['light', 'dark']) {
     o['secondary-container'] = dark ? sel(25, 'Secondary') : sel(90); o['on-secondary-container'] = sel(dark ? 90 : 10);
     return o;
   };
-  /* the held switch knob (decision 0097): small clear glass tinted with the knob's own color (on-surface off, on-primary on) over
-     its own track (surface-container-highest off, primary on), the only thing behind it. It must read 3:1 against that track
-     (WCAG 1.4.11), with neutral surfaces and a seed's accent, in both modes, at the knob tint token. */
-  const kt = val('--s4-glass-tint-opacity-knob', mode);
-  let knobWorst = { r: Infinity };
-  for (const [seed, variants] of seeds) for (const v of variants) {
-    const s = schemeOf(seed, v, mode), roles = seed === '#000000' ? mono : accentRoles(seed, v, mode === 'dark');
-    for (const [what, handle, track] of [['off', s['on-surface'], s['surface-container-highest']], ['on', roles['on-primary'], roles.primary]]) {
-      const glass = mix(rgb(handle), rgb(track), kt), r = ratio(glass, rgb(track));
-      if (r < knobWorst.r) knobWorst = { r, seed, v, what };
-      if (r < 3) { failures++; console.error(`  x ${mode}: ${seed} ${v}: the held ${what} switch knob is ${r.toFixed(2)}:1 against its track`); }
-    }
-  }
-  console.log(`Held switch knob ${mode} (tint ${kt}): worst ${knobWorst.r.toFixed(2)}:1 against its track (${knobWorst.seed} ${knobWorst.v}, ${knobWorst.what}), 3:1 required`);
   let fabSeeded = { t: 0 }, fabSeededColor = { t: 0 }, toolbarWorst = { t: 0 }, seededSchemes = 0; const fabTints = {};
   for (const [seed, variants] of seeds) for (const v of variants) {
     if (seed === '#000000') continue;

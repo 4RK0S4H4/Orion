@@ -5,7 +5,14 @@
 Read [`spec.md`](spec.md) for every rule that holds today, by topic (round 0074), [`framework.md`](framework.md) for how the
 system fits together and [`decisions/README.md`](decisions/README.md) for where each rule came from. The full log up to 2026-11-13 is in [`history/NEXT-2026-10-to-11-13.md`](history/NEXT-2026-10-to-11-13.md).
 
-## Now (2026-12-13, round 0088, branch `round88/copy`): copy boxes and tables that copy, built, waiting for the owner
+## Now (2026-12-14, round 0089, branch `round89/switch-colors`): the switch speaks in color, built, waiting for the owner
+
+Decision [0100](decisions/0100-the-switch-speaks-in-color.md) amends 0097: the switch knob is not glass any more. Off and
+hovered, pressed or travelling it is the on size and color at the off place; turning off it keeps them until it arrives. The knob
+glass tokens and their proof are gone. **Open question for the owner:** a hovered `on-primary` knob on the off track is 1.00:1
+in light monochrome (invisible), 1.36:1 dark monochrome; see the CHANGELOG. **Next:** the owner's answer on that.
+
+## Before (2026-12-13, round 0088, branch `round88/copy`): copy boxes and tables that copy, built, waiting for the owner
 
 Merged onto s4-orion after round 0086 (branch `round88/merge2`), which took 0098 for the magnetic slider, so copy boxes
 are decision 0099. The owner answered the Copy Boxes lab (round 0087): decision [0099](decisions/0099-copy-boxes.md). Built as the **copy pack**

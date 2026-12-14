@@ -536,10 +536,10 @@
     return window.M3Color && seed ? K().variantFor(seed) : 'vibrant';
   };
   if (window.matchMedia) matchMedia('(prefers-color-scheme: dark)').addEventListener('change', metaThemeColor);
-  /* 0097: data-s4-moving keeps a switch knob glass until its travel ends */
+  /* 0100: data-s4-moving keeps a switch knob the on size and color until its travel ends */
   document.addEventListener('change', function (e) {
     var l = e.target.closest('.s4-switch');
-    /* by the clock, not finished promises (WebKit settles them late, issue 210); solid as the spring's tail starts */
+    /* by the clock, not finished promises (WebKit settles them late, issue 210); the knob turns to its off look as the spring's tail starts */
     if (l) { l.dataset.s4Moving = ''; clearTimeout(l._m); l._m = setTimeout(function () { delete l.dataset.s4Moving; }, S4.motion.spring('ink').duration * .7); }
   });
   /* declarative scoped accents: data-accent on any element added to the page, and (decision 0060) a data-accent,

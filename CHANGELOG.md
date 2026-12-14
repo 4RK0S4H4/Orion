@@ -28,6 +28,13 @@ Round 0086 (decision 0098, the owner's answer to the Glide Between Stops lab, br
 - Fixed: `S4.motion.spring('follow')` was 0ms (the picker did not know Orion's own `follow` spring), so the 0096 chase was instant. `follow` is now 140ms; `npm run check:springs` fails any spring name that reads 0ms.
 - Build: the minifier joins more line breaks, so the core script stays inside its 40 KB budget.
 
+Round 0089 (decision 0100, the owner's new switch design, 2026-12-14, branch `round89/switch-colors`): the switch speaks in color, never glass. Amends 0097.
+
+- Changed: the switch knob is no longer glass. Off and hovered (a pointer), pressed or travelling it is the on size (3h/4) and the on color (`on-primary`) at the off place; turning on it travels like that; turning off it keeps them until it arrives (`data-s4-moving`), then shrinks and turns to the off look. An on switch no longer grows on hover. Size is Morph, color State, travel Ink.
+- Removed (unreleased in 1.3.0): tokens `--s4-glass-tint-opacity-knob`, `--s4-glass-blur-knob`, `--s4-glass-knob-line`, the knob's glass layer, and `check-glass`'s held-knob proof. Migration `1.3.0-switch-knob` rewritten.
+- Changed: `switch.mjs` holds the knob to the on size and color from press to arrival in both directions, to the off look after arriving at off, and to never glass. Known-bad fixtures `bad-switch-knob-size.html`, `bad-switch-knob-color.html` (was `-solid`), `bad-switch-knob-stuck.html`, `bad-switch-knob-glass.html`.
+- Flag: a hovered off knob (`on-primary`) on the off track is 1.00:1 in light monochrome (#e2e2e2 on #e2e2e2), 1.36:1 in dark monochrome, worst 1.16:1 light and 1.04:1 dark over the accent schemes. The owner's design is kept as asked; the owner decides whether to change it.
+
 Round 0083 (decision 0097, the owner's answers to the Glass Places lab, 2026-12-12, branch `round83/glass-places-build`): glass on what lies over content, and the held switch knob.
 
 - Changed: the switch knob is clear glass at the on size (3h/4) while it is touched or travelling, and the solid knob of today at rest: off grows to the on size, travels as glass and turns solid when it settles; on stays the on size, travels as glass, then shrinks and turns solid on arrival. The handle is one 3h/4 box that scales (Morph) and travels by `translate` (Ink); `data-s4-moving` (set by `core.js`) keeps it glass through the travel. Press no longer grows it to 7h/8; hover keeps its small growth. Solid in forced colors, reduced transparency, high contrast and without `backdrop-filter`.

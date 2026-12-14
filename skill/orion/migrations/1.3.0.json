@@ -257,9 +257,9 @@
   },
   {
    "id": "1.3.0-switch-knob",
-   "decision": "0097",
-   "title": "The switch knob is glass while touched or travelling",
-   "what": "Nothing to change in markup. If an app's own CSS sizes .s4-switch-handle (width, height, inset-inline-start), remove it: the handle is one 3h/4 box that scales and travels by transform and translate now, and it is clear glass at the on size from press to arrival (tokens --s4-glass-tint-opacity-knob, --s4-glass-blur-knob, --s4-glass-knob-line). Press no longer grows the handle to 7h/8.",
+   "decision": "0100",
+   "title": "The switch knob speaks in color",
+   "what": "Nothing to change in markup. If an app's own CSS sizes or colors .s4-switch-handle (width, height, inset-inline-start, background), remove it: the handle is one 3h/4 box that scales (Morph), recolors (State) and travels by translate (Ink). Off and hovered, pressed or travelling it is the on size and the on color; it is never glass. Press no longer grows the handle to 7h/8.",
    "find": {
     "text": [
      "s4-switch-handle"

@@ -401,7 +401,7 @@ dial value in markup (`S4.theme.audit()`). Never invent a value. [0055, 0067, 00
   edge it shifts in just enough to keep `--s4-space-2` from it (`--_sh`, from four lengths `slider.js` measures on hold and
   through `S4.util.onLayoutChange`; a slider in its gutters never shifts). While it shows (held, or keyboard focus) the row's own value (a heading's output, an `<output for>`) fades
   and keeps its place, so the value never shows twice. Solid where glass is solid and in forced colors. No other moving part
-  (thumb, nav tab, button group, dragged row) turns to glass; the switch knob is the one exception (0097).
+  (thumb, nav tab, button group, dragged row) turns to glass; the switch knob is not glass at all (0100).
   Proof: `skill/orion/scripts/slider.mjs` (page checker and suite) holds each slider, freezes press and release at
   25/50/75%, and fails a thumb that turns to glass, a chip that is not glass, wraps, is more than 1px off its thumb's centre at the start,
   middle or end (unless the screen's edge holds it in; a chip cut by the screen fails) or is see-through where glass is
@@ -515,16 +515,13 @@ Do, then offer Undo, instead of "Are you sure?".
 - **Selects open the glass menu**; the list hangs from its field's start edge, at least its width, below with the standard
   gap or above when there is no room. [0024, issue 193]
 - A chip never changes size. Small things are pills, except the checkbox (§4). [0023, 0043, 0092]
-- **The switch knob [0097]:** at rest the solid knob of 0043 (off h/2, 3h/4 with icons, on 3h/4, hover +h/16). While touched
-  (`:active`) or travelling (`data-s4-moving`, set by `core.js` from `change` until the travel's transitions end) it is clear
-  glass at the on size: off, press: it grows to the on size and turns glass, travels as glass, and turns solid when it
-  settles (release or arrival, whichever is later); on, press: it stays the on size as glass, travels to the off side, and
-  only on arrival shrinks to the off size and turns solid. One 3h/4 box scales (Morph) and travels by `translate` (Ink); the
-  glass layer fades (State). Tint 65% (dark 72%) of its own pole (`on-surface` off, `on-primary` on), blur 5, one line at
-  70% (`--s4-glass-tint-opacity-knob`, `--s4-glass-blur-knob`, `--s4-glass-knob-line`); 3:1 against the track in every
-  scheme (`check-glass`). Solid in forced colors, reduced transparency, high contrast and without `backdrop-filter`; reduced
-  motion is instant. Proof: `skill/orion/scripts/switch.mjs` (page checker and suite; `bad-switch-knob-size.html`,
-  `bad-switch-knob-solid.html`).
+- **The switch knob speaks in color [0100, amends 0097]:** never glass. At rest the solid knob of 0043 (off h/2, 3h/4 with icons,
+  in the off handle color; on 3h/4 `on-primary`). Off and hovered (a pointer), pressed (`:active`) or travelling
+  (`data-s4-moving`, set by `core.js` from `change` until 70% of the ink spring), it is the on size and the on color, at the
+  off place on the unchanged off track; turning on it travels like that. Turning off, it keeps the on size and color while it
+  travels and turns to the off size and color only on arrival. An on switch does not change on hover or press. One 3h/4 box
+  scales (Morph), recolors (State) and travels by `translate` (Ink); reduced motion is instant; forced colors keep their
+  system colors. Proof: `skill/orion/scripts/switch.mjs` (page checker and suite; `bad-switch-knob-size|color|stuck|glass.html`).
 - A number a person types is refused with `aria-invalid` and a message, never coerced. [0076]
 - No script ever puts the cursor in a field (§12). [0049]
 
@@ -753,7 +750,7 @@ release; the snapshot records every `S4.*` name the docs list, including members
 `S4.util = { copy: … }` and everything under a documented `S4.x.*`).
 
 ### The page checker (`node skill/orion/scripts/check.mjs page.html`)
-(0097: `switch.mjs` presses each switch and holds the knob at the on size, glass until it settles; `floating.mjs` fails a selection bar docked in a top bar and a floating surface that is not glass.)
+(0100: `switch.mjs` presses each switch and holds the knob at the on size and color until it arrives, never glass; 0097: `floating.mjs` fails a selection bar docked in a top bar and a floating surface that is not glass.)
 Each page at 390 dark and 1280 light. **Fails:** console errors, failed requests, unknown icons, sideways scroll, text below
 AA as rendered (on glass against the worst backdrop), nameless icon-only controls; a button group that swaps panels and
 tabs without panels [0059]; a dialog with one answer or a form [0064]; app CSS with hex/rgb colors, `!important`,
