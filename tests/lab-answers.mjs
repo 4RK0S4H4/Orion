@@ -11,7 +11,7 @@ import { createRequire } from 'node:module';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 let pw; try { pw = await import('playwright'); } catch { pw = createRequire(join(root, 'x.js'))('playwright'); }
-const pages = process.argv.slice(2).filter((a) => !a.startsWith('--')); if (!pages.length) pages.push('explore/review-touch-glass.html', 'explore/review-glass-places.html', 'explore/review-stop-glide.html', 'explore/review-color-fit.html', 'explore/review-feel.html');
+const pages = process.argv.slice(2).filter((a) => !a.startsWith('--')); if (!pages.length) pages.push('explore/review-touch-glass.html', 'explore/review-glass-places.html', 'explore/review-stop-glide.html', 'explore/review-color-fit.html', 'explore/review-feel.html', 'explore/review-glass-numbers.html');
 const MIME = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.woff2': 'font/woff2', '.json': 'application/json', '.svg': 'image/svg+xml' };
 const server = createServer((req, res) => { const f = join(root, decodeURIComponent(new URL(req.url, 'http://x').pathname)); if (!f.startsWith(root) || !existsSync(f) || statSync(f).isDirectory()) { res.writeHead(404); return res.end(); } res.writeHead(200, { 'content-type': MIME[extname(f)] || 'application/octet-stream' }); res.end(readFileSync(f)); });
 await new Promise((r) => server.listen(0, r));

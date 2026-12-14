@@ -436,6 +436,15 @@ window.S4_REVIEW_DEMOS = [
     ]
   },
   {
+    id: 'glass-numbers', title: 'Small Glass and Numbers', href: 'explore/review-glass-numbers.html',
+    questions: [
+      { id: 'small', label: 'One family of small glass pieces', help: 'The slider chip, letter bubble, New Items pill, chart readout and tooltip.',
+        options: [{ v: 'A', label: 'Today' }, { v: 'B', label: 'One Shape, Three Sizes' }, { v: 'C', label: 'One Shape, One Size' }, { v: 'Other', label: 'Describe in notes' }] },
+      { id: 'numbers', label: 'Numbers as a feature', help: 'A stats row, a column of amounts and a big total that updates.',
+        options: [{ v: 'A', label: 'Today' }, { v: 'B', label: 'Hero Figures' }, { v: 'C', label: 'Hero Figures With a Change Mark' }, { v: 'Other', label: 'Describe in notes' }] }
+    ]
+  },
+  {
     id: 'dialogs-motion', title: 'Dialogs and Motion', href: 'explore/review-dialogs-motion.html',
     answersIntro: 'Pick one option per question. Question 3 is saved here as your notes. Answers save in this browser as you go, together with your answers from the other demos. Copy them here or from the hub, then paste them to Claude.',
     questions: [

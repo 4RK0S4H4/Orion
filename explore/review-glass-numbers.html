@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Orion: Small Glass and Numbers</title>
+<link rel="stylesheet" href="../components/orion.css">
+<link rel="stylesheet" href="glass-places.css">
+<link rel="stylesheet" href="glass-numbers.css">
+<style>
+/* The quiz around the previews: layout only (decision 0048). Looks come from Orion; the drafts live in glass-numbers.css. */
+body { margin: 0; background: var(--md-sys-color-surface); color: var(--md-sys-color-on-surface); }
+.lab { max-inline-size: var(--s4-layout-content-wide, 1200px); margin: 0 auto; padding: var(--s4-space-6) var(--s4-space-4) 200px;   /* room under the last demo for the answers pill */ display: flex; flex-direction: column; gap: var(--s4-space-10); }
+.lab h1, .lab h2, .lab p { margin: 0; }
+.lab-intro { display: flex; flex-direction: column; gap: var(--s4-space-3); max-inline-size: 72ch; }
+.lab-intro p, .lab-sec > p { color: var(--md-sys-color-on-surface-variant); max-inline-size: 72ch; }
+.lab-sec { display: flex; flex-direction: column; gap: var(--s4-space-2); }
+.lab-sec > .rv-group { --rv-min: 840px; margin-block-start: var(--s4-space-3); }
+.lab-more { margin-block-start: var(--s4-space-3); max-inline-size: 72ch; }
+</style>
+</head>
+<body>
+<main class="lab">
+  <header class="lab-intro">
+    <h1 class="s4-headline-small">Small Glass and Numbers</h1>
+    <p class="s4-body-large">Two ideas to make the language more consistent and more useful for data apps.</p>
+    <p>Everything is the real element, light and dark, on a 390-wide phone over busy content. Glass uses Orion’s own numbers and never grows. Drafts only: nothing here is in Orion yet.</p>
+  </header>
+
+  <section class="lab-sec" aria-labelledby="q1">
+    <h2 class="s4-title-large" id="q1">1. One Family of Small Glass Pieces</h2>
+    <p>The slider chip, the letter bubble, the New Items pill, the chart readout and the tooltip each have their own size, shape and way of appearing. Drag the slider, drag the letters, touch the chart line, hover an icon, scroll. Should they be one family?</p>
+    <div class="rv-group" id="g-small"></div>
+  </section>
+
+  <section class="lab-sec" aria-labelledby="q2">
+    <h2 class="s4-title-large" id="q2">2. Numbers as a Feature</h2>
+    <p>For data and helper apps: a stats row, a column of amounts and a big total. Tap Add Expense and watch the numbers.</p>
+    <div class="rv-group" id="g-nums"></div>
+  </section>
+
+  <section class="lab-sec" aria-labelledby="q3">
+    <h2 class="s4-title-large" id="q3">3. Anything Else</h2>
+    <p>A detail you liked or hated. Saved and copied with your answers.</p>
+    <div class="s4-text-field lab-more"><textarea id="gn-more" rows="4"></textarea><label for="gn-more">Notes</label></div>
+  </section>
+</main>
+<footer></footer>
+<script src="../components/assets/icons.js"></script>
+<script src="../components/orion.js"></script>
+<script src="lib/questions.js"></script>
+<script src="lib/review.js"></script>
+<script src="lib/glass-numbers.js"></script>
+</body>
+</html>
