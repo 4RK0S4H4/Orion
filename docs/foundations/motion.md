@@ -53,7 +53,7 @@ Switch at digit size, and calm (`S4.transition.roll(el, value)`, owner 2026-12-1
 third of a line: each changed digit fades out on State moving a third of a line away, and its new digit fades in on
 Switch's fade from the same third of a line on the side the value is heading, clipped to the digit's box, in tabular
 figures; digits that did not change stay still; instant under reduced motion; the text is always the final value, so a
-screen reader hears only that. Never under a finger: while a slider's thumb is held its number follows it directly (direct
+screen reader hears only that. Precise controls go by the finger (decision 0101): what picks a value or a place (slider, reorder landing, a committing swipe action) commits on where the finger is when it lets go, never on how fast it was going, and settles smoothly to the position the input chose; a gesture that opens or closes something may flick. Never under a finger: while a slider's thumb is held its number follows it directly (direct
 manipulation, like the thumb); it rolls only for keys, an exact field or a change the app makes. Words that are not the same around new
 numbers cross-fade instead. Instant on purpose: typing (and what each keystroke updates), reduced motion (except fades), a
 page's first drawing and large data refreshes. A discrete slider (`data-stops`) glides its thumb, fill and gap to the nearest

@@ -8,6 +8,12 @@ All notable changes to Orion are recorded here. The format follows [Keep a Chang
 
 ## [1.3.0] - Unreleased
 
+Round 95 (decision 0101, the owner's answers to the How It Feels quiz, 2026-12-14, branch `round95/feel-rules`): precise controls by the finger; rounded while reordering; no novelty shapes.
+
+- Decision: precise controls (anything that picks a value or a place: slider, reorder landing, a committing swipe action) go only by where the finger is, never a fast throw, and settle smoothly; all already did. Owner refined it on 2026-12-14: opening and closing gestures, such as swiping a dialog or panel down, keep their flick. No behavior change.
+- Changed: while a `[data-reorder]` list is being reordered every row is fully rounded (`data-reordering` on the list and its group): a segmented list's rows take the group corner from the lift until the dropped row has settled, so the lifted row and the end rows never show small or changing corners. No animated radius.
+- Added: no novelty shapes (decision 0101): the page checker fails an Orion element clipped with `polygon()`, `path()`, `shape()`, `circle()` or `ellipse()` (`tests/fixtures/bad-novelty-shape.html`), `npm run check:words` bans the phrases, and the spec, shape and motion foundations and the skill say it.
+
 Round 97 (decision 0102, the owner's answers to the Small Glass and Numbers quiz, 2026-12-14, branch `round97/glass-family-figures`): one family of small glass, and hero figures.
 
 - Added: tokens `--s4-size-glass-small|medium|large` (28, 36, 44). The tooltip (small), the slider value chip and the fast-scroll letter bubble (medium), the jump pill and the chart readout (large) are one full pill with the one hairline, a least height (`min-block-size`, they grow with their words) and one type style a size; the shared rule is in `glass/glass.css`, which replaces each component's own size, padding, radius and type.

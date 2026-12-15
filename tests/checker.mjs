@@ -152,6 +152,7 @@ const CASES = [
   ['bad-glass-size.html', /the jump pill \([^\n]*is at least 48px tall: small glass is one pill in three heights[^\n]*\(glass size\)/, 'a jump pill off the family\'s heights (decision 0102)'],
   ['bad-amount-decimals.html', /the decimals of the amount "\$1,284\.50" are [\d.]+px beside a whole part of [\d.]+px[^\n]*\(small decimals\)/, 'a hero figure with shrunken decimals (decision 0102)'],
   ['bad-ua-border.html', /draws the browser's own outset border \(2px\): nothing is outlined/, 'a Orion button showing the browser\'s default outset border'],
+  ['bad-novelty-shape.html', /is clipped to a polygon\(\)[^\n]*never a novelty shape \(decision 0101\)/, 'an Orion avatar clipped to a flower polygon (a novelty shape, decision 0101)'],
 ];
 const ran = {};
 console.log('known-bad pages fail the page checker');

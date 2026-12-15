@@ -41,7 +41,7 @@
    status tint, `aria-hidden`, that fades in with the roll and out after 2 seconds (State on opacity). Under
    reduced motion the figure and the delta change at once; the delta still shows for the same time. The new value, the
    direction and the delta are said once through `S4.util.say`.
-6. **API:** `S4.amount.set(el, value, { delta, change, trend, tone, decimals, label })` and `S4.amount.format(n, { decimals })`.
+6. **API:** `S4.amount.set(el, value, { delta, change, decimals, label })` and `S4.amount.format(n, { decimals })`.
 7. **Proofs:** `skill/orion/scripts/figures.mjs` (page checker): small glass whose least height is not its size, or that is
    not a full pill, and an amount whose decimals are smaller or a different color than its whole part. Known-bad fixtures:
    `bad-glass-size.html` and `bad-amount-decimals.html` (`npm run test:checker`).

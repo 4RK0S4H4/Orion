@@ -28,8 +28,7 @@ S4.amount.set(el, 1326.5, { delta: 42, change: 42, label: 'This month' });   // 
 | `data-decimals` | decimals `S4.amount.set` writes (0 for none) | 2 |
 
 **API.** `S4.amount.format(n, { decimals })` returns `{ whole, dec }` in the page's language. `S4.amount.set(el, value, opts)`
-rolls the whole part and the decimals (`S4.transition.roll`), and with `opts.change` (its sign picks the mark; `trend:
-'up' | 'down'` and `tone` override) shows the mark, with `opts.delta` (a number, or ready words) shows the delta, and says the
+rolls the whole part and the decimals (`S4.transition.roll`), and with `opts.change` (its sign picks the mark; shows the mark, with `opts.delta` (a number, or ready words) shows the delta, and says the
 new value through `S4.util.say`. Reduced motion: the figure and delta change at once; the delta still shows for the same time.
 
 **Do**

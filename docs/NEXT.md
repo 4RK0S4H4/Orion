@@ -5,6 +5,13 @@
 Read [`spec.md`](spec.md) for every rule that holds today, by topic (round 0074), [`framework.md`](framework.md) for how the
 system fits together and [`decisions/README.md`](decisions/README.md) for where each rule came from. The full log up to 2026-11-13 is in [`history/NEXT-2026-10-to-11-13.md`](history/NEXT-2026-10-to-11-13.md).
 
+## Now (2026-12-14, round 95, branch `round95/feel-rules`): how it feels, built
+
+Decision [0101](decisions/0101-how-it-feels.md) from the owner's How It Feels answers: precise controls by the finger (slider, reorder, committing swipe already were; the dialog and panel
+swipe-down keeps its flick, owner refined), every row rounded from the lift to the settle of a reorder
+(`data-reordering`), no novelty shapes (page-checker lint, words ban). Focus rings are another round. **Next:** the owner
+reviews reordering a segmented list on a phone; merge `round95/feel-rules` into `s4-orion`.
+
 ## Now (2026-12-14, round 97, branch `round97/glass-family-figures`): one family of small glass, and hero figures, built
 
 The owner answered the Small Glass and Numbers quiz: decision [0102](decisions/0102-small-glass-family-and-hero-figures.md).
