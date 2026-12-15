@@ -17,7 +17,11 @@
                 a nav bar highlight drawn as a circle or narrower than its label (round 0061), a focused table row
                 whose ring is missing on a side or covered by a pinned cell or the scroll-edge cue (issue 113), small glass off its three
                 heights or not a full pill, and an amount whose decimals are smaller or quieter than its whole part (decision 0102)
-     warnings – more than one filled button in one area, more than one filled accent action or more than one accent
+                a var(--s4-*), var(--md-sys-*) or var(--md-ref-*) Orion does not define, or such a name declared by the page (an invented
+                token; with or without a fallback), and a box-shadow, text-shadow or drop-shadow in the page's own CSS (decision 0104)
+     warnings – a button the page draws itself with its own hover and focus look, a font shorthand built by hand without its
+                tracking, a font from another origin, display set to "custom" with no face behind it, a pack linked that nothing
+                the page writes or renders uses (decision 0104), more than one filled button in one area, more than one filled accent action or more than one accent
                 selection fill on the first screen (decisions 0070, 0082), an accent tonal, elevated or text button in
                 the filled main action's row or bar (decision 0085), labels that look sentence case
    Saves a full-page screenshot per viewport in --out (default ./s4-check). Exit code 1 when there are errors. */
@@ -35,6 +39,7 @@ import { floatAudit } from './floating.mjs';
 import { loadPlaywright, launchChromium } from './browser.mjs';
 import { questionAudit } from './question.mjs';
 import { figureAudit } from './figures.mjs';
+import { tokenProblems, fontProblems, declared, splitCss, handAudit, faceAudit } from './lessons.mjs';
 
 const argv = process.argv.slice(2);
 const outIdx = argv.indexOf('--out');
@@ -91,6 +96,11 @@ function lintCss(css, where) {
         out.push(`${at} → ${prop}: ${raw} (use a --md-sys-color-* role)`);
       if (/\b(white|black)\b/i.test(val) && /color|background|border|fill|stroke|shadow|outline/.test(prop))
         out.push(`${at} → ${prop}: ${raw} (use a --md-sys-color-* role)`);
+      /* nothing has a shadow (decisions 0017, 0043): an inset box-shadow is an outline by another name (decision 0104) */
+      if (/^(box-shadow|text-shadow)$/.test(prop) && !/^(none|initial|unset|0 0 0 0 transparent|var\(--md-sys-elevation-level[0-5]\))$/.test(raw.trim()))
+        out.push(`${at} → ${prop}: ${raw} (nothing has a shadow: decisions 0017, 0043. Raise a surface with a surface-container step, draw a ring or an edge as a filled shape or the focus outline, never an inset shadow)`);
+      if (prop === 'filter' && /drop-shadow\(/.test(raw))
+        out.push(`${at} → ${prop}: ${raw} (nothing has a shadow: decisions 0017, 0043)`);
       if (/^(-webkit-)?backdrop-filter$/.test(prop) && !/^none$/.test(val))
         out.push(`${at} → ${prop} (glass comes from the components or class="s4-glass" on a floating panel only)`);
       if (/^(transition|animation)(-duration|-timing-function|-delay)?$/.test(prop)) {
@@ -106,6 +116,29 @@ function lintCss(css, where) {
         out.push(`${where}: "${s}" styles bare elements (scope it under an app class so it can't leak into components)`);
     }
   }
+  return out;
+}
+
+/* warnings from the app's own CSS (decision 0104): a font shorthand written from the type tokens by hand, which cannot carry the
+   role's tracking (a font value has no letter spacing): the class s4-<role> sets all of it; and a button the page draws itself
+   (no s4- class) given its own hover, focus or pressed look, where Orion has the component */
+function lintWarn(css, where) {
+  const out = [], fonts = [];
+  css = css.replace(/\/\*[\s\S]*?\*\//g, '');
+  const hand = new Map();
+  for (const m of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+    const sel = m[1].trim().replace(/^@[^;]*;\s*/, ''), body = m[2];
+    if (sel.startsWith('@')) continue;
+    const font = /(?:^|;)\s*font\s*:\s*([^;]*)/.exec(body);
+    if (font && (font[1].match(/var\(--md-sys-typescale-/g) || []).length >= 3 && !/letter-spacing/.test(body)) fonts.push([sel.slice(0, 40), (/--md-sys-typescale-([a-z]+-[a-z]+)-/.exec(font[1]) || [])[1]]);
+    for (const part of splitList(sel)) {
+      if (!/:(?:hover|focus-visible|focus-within|focus|active)\b/.test(part)) continue;
+      const last = part.split(/\s*[>+~]\s*|\s+/).pop();
+      if (/^(?:button|\[role=["']?button["']?\])/.test(last) && !/\.s4-/.test(last)) { const key = part.replace(/:(?:hover|focus-visible|focus-within|focus|active)\b/g, ''); if (!hand.has(key)) hand.set(key, part.slice(0, 60)); }
+    }
+  }
+  if (fonts.length) out.push(`${where}: ${fonts.length} rule${fonts.length > 1 ? 's' : ''} write${fonts.length > 1 ? '' : 's'} a font shorthand from the type tokens by hand with no letter-spacing (${fonts.slice(0, 3).map(([s]) => s).join('; ')}${fonts.length > 3 ? '; …' : ''}), so the role's tracking is lost (Inter is tuned with it). Put the class s4-<role> on the element (s4-${fonts[0][1] || 'title-medium'} for the first; s4-emphasized for the heavier weight): it sets face, size, line height, tracking and weight together, in markup a script writes too (decision 0104)`);
+  for (const sel of hand.values()) out.push(`${where}: ${sel} gives a button the page draws itself (no s4- class) its own hover, focus or pressed look. Orion has the component (a choice or a filter is .s4-chip, an action .s4-button, an icon alone .s4-icon-button, a place .s4-tab or .s4-nav-item, a row .s4-list-item) and it brings the states, the focus ring, the touch target and both color modes; a piece Orion lacks is made from Orion's rules with an app prefix, and what is missing is logged (decision 0104)`);
   return out;
 }
 
@@ -334,28 +367,55 @@ for (const page of pages) {
   const errors = new Set(), warnings = new Set();
 
   /* static: inline <style> and local app stylesheets (not orion.css) */
+  let lean = null;   /* the lean bundle (decision 0069): what the page needs from what it writes, then from what it renders */
   if (!/^https?:/.test(page) && existsSync(resolve(page))) {
     const html = readFileSync(resolve(page), 'utf8');
+    const sheets = [], names = new Set(), local = (href) => { const f = resolve(dirname(resolve(page)), href.split('?')[0]); return existsSync(f) ? f : null; };
     let n = 0;
     for (const m of html.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/gi)) {
-      n++; lintCss(appCss(m[1]), `<style> #${n}`).forEach((e) => errors.add(e));     /* Orion's own layers (orion.css, a brand file, a bundle inlined by a build) are taken out */
+      n++; sheets.push([`<style> #${n}`, m[1]]);
+      declared(splitCss(m[1]).orion).forEach((x) => names.add(x));   /* Orion's own layers inlined by a build */
     }
     for (const m of html.matchAll(/<link[^>]+rel=["']?stylesheet[^>]*>/gi)) {
       const href = (/href=["']?([^"'\s>]+)/.exec(m[0]) || [])[1];
-      if (!href || /^(https?:)?\/\//.test(href) || SYSTEM_CSS.test(href.split('?')[0])) continue;
-      const f = resolve(dirname(resolve(page)), href.split('?')[0]);
-      if (!existsSync(f)) continue;
-      lintCss(appCss(readFileSync(f, 'utf8')), href).forEach((e) => errors.add(e));   /* a brand file from brand.mjs (decision 0063) or a bundle the app's build made: only the app's own rules */
+      if (!href || /^(https?:)?\/\//.test(href)) continue;
+      const f = local(href); if (!f) continue;
+      const css = readFileSync(f, 'utf8');
+      const system = SYSTEM_CSS.test(href.split('?')[0]);
+      declared(system ? css : splitCss(css).orion).forEach((x) => names.add(x));   /* what Orion defines: its bundle, a brand file's layers */
+      if (system) for (const x of css.matchAll(/var\(\s*(--[a-z][a-z0-9-]*[a-z0-9])/g)) names.add(x[1]);   /* inputs a component reads and the app sets (--s4-min, --s4-table-max-height) */
+      if (system) continue;
+      sheets.push([href, css]);   /* a brand file from brand.mjs (decision 0063) or a bundle the app's build made: only the app's own rules are linted */
     }
-    /* the lean app bundle (decision 0069): a page that links orion.core.min.* links exactly the packs it uses */
+    for (const m of html.matchAll(/<script[^>]*\bsrc=["']?([^"'\s>]+)/gi)) {   /* what Orion's runtime sets (S4.theme writes properties, core.js and the packs name more) */
+      const href = m[1].split('?')[0];
+      if (!/(^|\/)orion[\w.-]*\.js$/.test(href)) continue;
+      const f = local(href); if (f) for (const x of readFileSync(f, 'utf8').matchAll(/--[a-z][a-z0-9-]*[a-z0-9]/g)) names.add(x[0]);
+    }
+    for (const [where, css] of sheets) {
+      lintCss(appCss(css), where).forEach((e) => errors.add(e));     /* Orion's own layers (orion.css, a brand file, a bundle inlined by a build) are taken out */
+      lintWarn(appCss(css), where).forEach((e) => warnings.add(e));
+    }
+    const inline = [...html.matchAll(/\sstyle="([^"]*)"/gi)].map((m, i) => [`style="" #${i + 1}`, `.x{${m[1]}}`]);
+    tokenProblems([...sheets, ...inline], names).forEach((e) => errors.add(e.replace(/: \.x → /, ' → ')));   /* decision 0104: a token Orion does not define, with or without a fallback */
+    fontProblems(sheets, html).forEach((e) => warnings.add(e));
+    /* the lean app bundle (decision 0069): a page that links orion.core.min.* links exactly the packs it uses. What it uses is what
+       its markup and its own scripts write, and (decision 0104) what its scripts render once it has loaded: the live page is read
+       again below, so a pack a script draws counts as used, and a pack nothing draws still warns */
     if (/<(?:link|script)\b[^>]*orion\.core\.min\.(css|js)/.test(html.replace(/<!--[\s\S]*?-->/g, ''))) {   /* a page that links the lean bundle (a build that inlines it links nothing) */
       try {
         const { needsOf, linkedPacks, iconsOf } = await import('./packs.mjs');
         const ic = iconsOf(html); if (ic.problem) errors.add(`lean bundle: the page ${ic.problem} (issue 109)`);
         const index = JSON.parse(readFileSync(resolve(dirname(fileURLToPath(import.meta.url)), '../assets/packs.json'), 'utf8'));
-        const need = needsOf(html, index), have = linkedPacks(html, index);
+        let written = html;
+        for (const m of html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)) written += '\n' + m[1];
+        for (const m of html.matchAll(/<script[^>]*\bsrc=["']?([^"'\s>]+)/gi)) {
+          const href = m[1].split('?')[0]; if (/^(https?:)?\/\//.test(href) || /(^|\/)(orion|icons|m3color)[\w.-]*\.js$/.test(href)) continue;
+          const f = local(href); if (f) written += '\n' + readFileSync(f, 'utf8');
+        }
+        const need = needsOf(written, index), have = linkedPacks(html, index);
+        lean = { index, needsOf, have, need: new Set(need.packs), why: need.why, written: new Set(need.packs) };
         for (const p of need.packs) if (!have.has(p)) errors.add(`lean bundle: the page uses ${need.why[p].slice(0, 3).join(', ')} but does not link orion.${p}.min.css and orion.${p}.min.js (node scripts/packs.mjs page.html lists them)`);
-        for (const p of have) if (p !== 'core' && !need.packs.includes(p)) warnings.add(`lean bundle: orion.${p}.min.* is linked but nothing on the page uses it`);
         if (/orion(\.min)?\.(css|js)\b/.test(html.replace(/orion\.(core|[a-z]+)\.min\.(css|js)/g, ''))) errors.add('lean bundle: the page links the full orion.css/orion.js beside orion.core.min.*; use one or the other');
       } catch (e) { warnings.add('lean bundle: could not read packs.mjs/packs.json beside the checker (' + e.message + ')'); }
     }
@@ -404,6 +464,8 @@ for (const page of pages) {
       r.glassContent.forEach((x) => errors.add(`${at} glass on content: ${x}`));
       r.roles.forEach((x) => errors.add(`${at} ${x}`));
       (r.dials || []).forEach((x) => errors.add(`${at} ${x}`));
+      (r.hand || []).forEach((x) => warnings.add(x));   /* a control drawn by hand where Orion has one (decision 0104) */
+      (r.face || []).forEach((x) => warnings.add(`${at} ${x}`));   /* display "custom" with no face of its own (decision 0104) */
       (r.windows || []).forEach((x) => errors.add(`${at} ${x}`));
       (r.edge || []).forEach((x) => errors.add(`${at} ${x}`));   /* flat glass: one even line (decision 0088) */   /* window controls are full cells to the window's edges (decision 0072) */   /* a dial attribute with a value Orion has no rule for (decision 0067) */
       (r.unknown || []).forEach((x) => errors.add(`${at} unknown class ${x}: nothing in Orion or the page defines it (check the name in the component's README)`));
@@ -424,7 +486,7 @@ for (const page of pages) {
       r.caseWarn.forEach((x) => warnings.add(`label may not be Title Case: ${x}`));
     };
     await p.evaluate(knownClasses);
-    const audited = async () => Object.assign(await p.evaluate(audit), await p.evaluate(silentAudit), { dials: await p.evaluate(() => (window.S4 && S4.theme && S4.theme.audit ? S4.theme.audit() : [])), windows: await p.evaluate(windowAudit), edge: await p.evaluate(edgeAudit) });
+    const audited = async () => Object.assign(await p.evaluate(audit), await p.evaluate(silentAudit), { dials: await p.evaluate(() => (window.S4 && S4.theme && S4.theme.audit ? S4.theme.audit() : [])), windows: await p.evaluate(windowAudit), edge: await p.evaluate(edgeAudit), hand: await handAudit(p), face: await faceAudit(p) });
     report(await audited());
     /* a focused table row's ring shows on all four sides, over pinned cells and the scroll-edge cue (issue 113) */
     if (!v.isMobile) { await p.keyboard.press('Shift'); (await p.evaluate(ringAudit)).forEach((x) => errors.add(`[${v.name}] ${x}`)); }
@@ -457,7 +519,16 @@ for (const page of pages) {
     (await floatAudit(p)).forEach((x) => errors.add(`[${v.name}] ${x}`));
     /* small glass in one family and hero figures with whole decimals (decision 0102) */
     (await figureAudit(p)).forEach((x) => errors.add(`[${v.name}] ${x}`));
+    /* what the page's scripts rendered counts as written (decision 0104): a pack whose parts a script draws once the page has loaded is used */
+    if (lean) {
+      const live = lean.needsOf(await p.evaluate(() => document.documentElement.outerHTML), lean.index);
+      for (const pk of live.packs) { if (!lean.need.has(pk)) lean.need.add(pk); if (!lean.written.has(pk) && !lean.have.has(pk)) lean.rendered = Object.assign(lean.rendered || {}, { [pk]: live.why[pk] }); }
+    }
     await ctx.close();
+  }
+  if (lean) {
+    for (const [pk, why] of Object.entries(lean.rendered || {})) errors.add(`lean bundle: the page renders ${why.slice(0, 3).join(', ')} once it has loaded but does not link orion.${pk}.min.css and orion.${pk}.min.js (decision 0104)`);
+    for (const pk of lean.have) if (pk !== 'core' && !lean.need.has(pk)) warnings.add(`lean bundle: orion.${pk}.min.* is linked but nothing on the page uses it, written or rendered by a script (decision 0104)`);
   }
 
   console.log(`\n${page}`);

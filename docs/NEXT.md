@@ -5,6 +5,14 @@
 Read [`spec.md`](spec.md) for every rule that holds today, by topic (round 0074), [`framework.md`](framework.md) for how the
 system fits together and [`decisions/README.md`](decisions/README.md) for where each rule came from. The full log up to 2026-11-13 is in [`history/NEXT-2026-10-to-11-13.md`](history/NEXT-2026-10-to-11-13.md).
 
+## Now (2026-12-15, round 101, branch `round101/app-lessons`): lessons from the first real app
+
+Decision [0104](decisions/0104-lessons-from-the-first-real-app.md): checker rules (undefined or invented tokens, shadows,
+hand-made buttons, hand-built `font:` shorthands, custom face, pack detection from the live page), a fading and keyboard
+reachable scrolling chip row, the own heading face recipe, and "Using Orion in an app" guidance with the Orion report.
+Shorthand tokens were declined (budget, `font-variant` reset). **Next:** the owner checks the chip row
+([`components/chip/chip.html`](../components/chip/chip.html)) at 390; merged and published.
+
 ## Now (2026-12-15, round 102, branch `round102/app-pieces`): App Pieces review lab, waiting for the owner
 
 The owner's Meal Plan app had to make six pieces Orion lacks. [`explore/review-app-pieces.html`](../explore/review-app-pieces.html) asks, one question each, whether and how each becomes a component (lead card, heading with an action, number tiles, week of days, one step at a time, picture with a fallback) and how strictly apps follow Orion. **Next:** the owner's answers; build the chosen pieces as opt-in components (extend, never fork) and record the strictness rule as a decision.

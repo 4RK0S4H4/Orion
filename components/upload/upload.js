@@ -15,6 +15,7 @@
    The chosen files are also put back into the input (DataTransfer), so a plain form post and `required` still work. */
 (function () {
   var S4 = window.S4, uid = 0;
+  function mk(t, c) { var e = document.createElement(t); e.className = c; return e; }
   function bytes(t) { if (!t) return 0; var m = /^\s*([\d.]+)\s*(b|kb|mb|gb)?\s*$/i.exec(t); if (!m) return +t || 0; var u = (m[2] || 'b').toLowerCase(); return +m[1] * { b: 1, kb: 1024, mb: 1048576, gb: 1073741824 }[u]; }
   function size(n, lang) {
     var f = function (v, d) { return new Intl.NumberFormat(lang, { maximumFractionDigits: d }).format(v); };
@@ -64,7 +65,7 @@
       if (sup && !sup.id) sup.id = input.id + '-help';
       input.tabIndex = -1; input.setAttribute('aria-hidden', 'true'); input.classList.add('s4-upload-input');
       var entries = [], own = false;
-      var live = document.createElement('div'); live.className = 's4-visually-hidden'; live.setAttribute('role', 'status'); f.appendChild(live);
+      var live = mk('div', 's4-visually-hidden'); live.setAttribute('role', 'status'); f.appendChild(live);
       var sayT; var say = function (t) { clearTimeout(sayT); sayT = setTimeout(function () { live.textContent = t; }, 300); };
 
       /* ---------- the zone (a real button) ---------- */
@@ -124,16 +125,16 @@
         img.src = url; f.setAttribute('data-has-photo', ''); zone.setAttribute('aria-label', 'Change Photo');
       }
       function row(e) {
-        var li = document.createElement('li'); li.className = 's4-upload-item'; li.dataset.id = e.id;
-        var thumb = document.createElement('span'); thumb.className = 's4-upload-thumb'; thumb.setAttribute('aria-hidden', 'true');
+        var li = mk('li', 's4-upload-item'); li.dataset.id = e.id;
+        var thumb = mk('span', 's4-upload-thumb'); thumb.setAttribute('aria-hidden', 'true');
         if (e.url) { var im = document.createElement('img'); im.src = e.url; im.alt = ''; thumb.appendChild(im); }
-        else { var ic = document.createElement('span'); ic.className = 's4-icon'; thumb.appendChild(ic); S4.icon.set(ic, /^image\//.test(e.file.type) ? 'image' : 'document'); }
-        var text = document.createElement('span'); text.className = 's4-upload-text';
-        var name = document.createElement('span'); name.className = 's4-upload-name'; name.textContent = e.file.name;
-        var meta = document.createElement('span'); meta.className = 's4-upload-meta';
-        var bar = document.createElement('div'); bar.className = 's4-progress s4-upload-progress'; bar.setAttribute('aria-label', 'Uploading ' + e.file.name); bar.hidden = true;
+        else { var ic = mk('span', 's4-icon'); thumb.appendChild(ic); S4.icon.set(ic, /^image\//.test(e.file.type) ? 'image' : 'document'); }
+        var text = mk('span', 's4-upload-text');
+        var name = mk('span', 's4-upload-name'); name.textContent = e.file.name;
+        var meta = mk('span', 's4-upload-meta');
+        var bar = mk('div', 's4-progress s4-upload-progress'); bar.setAttribute('aria-label', 'Uploading ' + e.file.name); bar.hidden = true;
         text.appendChild(name); text.appendChild(meta); text.appendChild(bar);
-        var actions = document.createElement('span'); actions.className = 's4-upload-actions';
+        var actions = mk('span', 's4-upload-actions');
         var retry = document.createElement('button'); retry.type = 'button'; retry.className = 's4-icon-button s4-upload-retry'; retry.setAttribute('aria-label', 'Try Again: ' + e.file.name); retry.hidden = true;
         retry.innerHTML = '<span class="s4-icon"></span>'; S4.icon.set(retry.firstChild, 'refresh');
         var rm = document.createElement('button'); rm.type = 'button'; rm.className = 's4-icon-button s4-upload-remove'; rm.setAttribute('aria-label', 'Remove ' + e.file.name);

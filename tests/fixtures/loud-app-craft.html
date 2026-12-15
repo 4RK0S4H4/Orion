@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Known Loud: Hand-Made Pieces</title>
+<!-- Known-loud fixture (round 101, decision 0104). tests/checker.mjs expects the page checker to WARN on this page: a button
+     the page draws itself with its own hover and focus look, a font shorthand assembled from the type tokens with no letter
+     spacing, and a custom display face that still names Inter. Never "fix" it. -->
+<link rel="stylesheet" href="../../components/orion.core.min.css">
+<style>
+  :root { --lc-gap: 8px; }
+  html { --md-ref-typeface-brand: Inter, system-ui, sans-serif; }
+  .lc-parts button { border: 0; padding: 8px 12px; border-radius: 12px; background: var(--md-sys-color-surface-container); color: var(--md-sys-color-on-surface); }
+  .lc-parts button:hover { background: var(--md-sys-color-surface-container-high); }
+  .lc-parts button:focus-visible { outline: 2px solid var(--md-sys-color-primary); }
+  .lc-lede { font: var(--md-sys-typescale-body-medium-weight) var(--md-sys-typescale-body-medium-size)/var(--md-sys-typescale-body-medium-line-height) var(--md-ref-typeface-plain); }
+  .lc-foot { font: var(--md-sys-typescale-label-small-weight) var(--md-sys-typescale-label-small-size)/var(--md-sys-typescale-label-small-line-height) var(--md-ref-typeface-plain); }
+  .lc-note { font: var(--md-sys-typescale-body-small-weight) var(--md-sys-typescale-body-small-size)/var(--md-sys-typescale-body-small-line-height) var(--md-ref-typeface-plain); }
+</style>
+<script src="../../components/orion.core.min.js"></script>
+<script src="../../components/assets/icons-app.js" defer></script>
+</head>
+<body data-type-display="custom">
+<script>document.documentElement.setAttribute('data-type-display', 'custom');</script>
+<main style="padding: 16px">
+  <h1 class="s4-headline-medium">Parts</h1>
+  <p class="lc-lede">Pick a part.</p>
+  <div class="lc-parts"><button type="button">Roof</button> <button type="button">Walls</button></div>
+  <p class="lc-foot">Foot</p><p class="lc-note">Note</p>
+</main>
+</body>
+</html>

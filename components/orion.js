@@ -391,7 +391,7 @@
   }
   /* a typeface dial also takes a font-family value, so it is never checked as a preset */
   function brandOk(d, v, el) {
-    if (d.key === 'density' && v === 'roomy' && !onSite(el)) { warnOnce('S4: theme density "roomy" ignored (not written); roomy is for body.s4-site (decision 0056).'); return false; }
+    if (d.key === 'density' && v === 'roomy' && !onSite(el)) { warnOnce('S4: theme density "roomy" ignored (not written); roomy is for body.s4-site.'); return false; }
     return d.prop ? true : dialOk(d.attr, d.key, v);
   }
   /* save (decisions 0067, 0081): a storage key ('app-theme'), true (keep saving under the key in use) or false or null
@@ -8339,6 +8339,7 @@ S4.register('text-field', function (scope) {
    The chosen files are also put back into the input (DataTransfer), so a plain form post and `required` still work. */
 (function () {
   var S4 = window.S4, uid = 0;
+  function mk(t, c) { var e = document.createElement(t); e.className = c; return e; }
   function bytes(t) { if (!t) return 0; var m = /^\s*([\d.]+)\s*(b|kb|mb|gb)?\s*$/i.exec(t); if (!m) return +t || 0; var u = (m[2] || 'b').toLowerCase(); return +m[1] * { b: 1, kb: 1024, mb: 1048576, gb: 1073741824 }[u]; }
   function size(n, lang) {
     var f = function (v, d) { return new Intl.NumberFormat(lang, { maximumFractionDigits: d }).format(v); };
@@ -8388,7 +8389,7 @@ S4.register('text-field', function (scope) {
       if (sup && !sup.id) sup.id = input.id + '-help';
       input.tabIndex = -1; input.setAttribute('aria-hidden', 'true'); input.classList.add('s4-upload-input');
       var entries = [], own = false;
-      var live = document.createElement('div'); live.className = 's4-visually-hidden'; live.setAttribute('role', 'status'); f.appendChild(live);
+      var live = mk('div', 's4-visually-hidden'); live.setAttribute('role', 'status'); f.appendChild(live);
       var sayT; var say = function (t) { clearTimeout(sayT); sayT = setTimeout(function () { live.textContent = t; }, 300); };
 
       /* ---------- the zone (a real button) ---------- */
@@ -8448,16 +8449,16 @@ S4.register('text-field', function (scope) {
         img.src = url; f.setAttribute('data-has-photo', ''); zone.setAttribute('aria-label', 'Change Photo');
       }
       function row(e) {
-        var li = document.createElement('li'); li.className = 's4-upload-item'; li.dataset.id = e.id;
-        var thumb = document.createElement('span'); thumb.className = 's4-upload-thumb'; thumb.setAttribute('aria-hidden', 'true');
+        var li = mk('li', 's4-upload-item'); li.dataset.id = e.id;
+        var thumb = mk('span', 's4-upload-thumb'); thumb.setAttribute('aria-hidden', 'true');
         if (e.url) { var im = document.createElement('img'); im.src = e.url; im.alt = ''; thumb.appendChild(im); }
-        else { var ic = document.createElement('span'); ic.className = 's4-icon'; thumb.appendChild(ic); S4.icon.set(ic, /^image\//.test(e.file.type) ? 'image' : 'document'); }
-        var text = document.createElement('span'); text.className = 's4-upload-text';
-        var name = document.createElement('span'); name.className = 's4-upload-name'; name.textContent = e.file.name;
-        var meta = document.createElement('span'); meta.className = 's4-upload-meta';
-        var bar = document.createElement('div'); bar.className = 's4-progress s4-upload-progress'; bar.setAttribute('aria-label', 'Uploading ' + e.file.name); bar.hidden = true;
+        else { var ic = mk('span', 's4-icon'); thumb.appendChild(ic); S4.icon.set(ic, /^image\//.test(e.file.type) ? 'image' : 'document'); }
+        var text = mk('span', 's4-upload-text');
+        var name = mk('span', 's4-upload-name'); name.textContent = e.file.name;
+        var meta = mk('span', 's4-upload-meta');
+        var bar = mk('div', 's4-progress s4-upload-progress'); bar.setAttribute('aria-label', 'Uploading ' + e.file.name); bar.hidden = true;
         text.appendChild(name); text.appendChild(meta); text.appendChild(bar);
-        var actions = document.createElement('span'); actions.className = 's4-upload-actions';
+        var actions = mk('span', 's4-upload-actions');
         var retry = document.createElement('button'); retry.type = 'button'; retry.className = 's4-icon-button s4-upload-retry'; retry.setAttribute('aria-label', 'Try Again: ' + e.file.name); retry.hidden = true;
         retry.innerHTML = '<span class="s4-icon"></span>'; S4.icon.set(retry.firstChild, 'refresh');
         var rm = document.createElement('button'); rm.type = 'button'; rm.className = 's4-icon-button s4-upload-remove'; rm.setAttribute('aria-label', 'Remove ' + e.file.name);
@@ -8751,8 +8752,9 @@ S4.register('text-field', function (scope) {
 (function () {
   var S4 = window.S4, uid = 0;
   var STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.6 5.5 6 .8-4.4 4.2 1.1 6-5.3-2.9-5.3 2.9 1.1-6-4.4-4.2 6-.8z"/></svg>';
+  function span(c, t) { var e = document.createElement('span'); e.className = c; if (t != null) e.textContent = t; return e; }
   function star(fill) {
-    var s = document.createElement('span'); s.className = 's4-rating-mark';
+    var s = span('s4-rating-mark');
     s.innerHTML = '<span class="s4-rating-empty">' + STAR + '</span><span class="s4-rating-full">' + STAR + '</span>';
     if (fill != null) s.style.setProperty('--_fill', (fill * 100) + '%');
     return s;
@@ -8770,12 +8772,12 @@ S4.register('text-field', function (scope) {
           raw = Math.max(0, Math.min(max, +raw || 0));
           var v = Math.round(raw * 2) / 2;   /* the stars show halves; the number says the real value */
           r.innerHTML = '';
-          var stars = document.createElement('span'); stars.className = 's4-rating-stars';
+          var stars = span('s4-rating-stars');
           for (var i = 0; i < max; i++) stars.appendChild(star(Math.max(0, Math.min(1, v - i))));
           r.appendChild(stars);
-          var num = document.createElement('span'); num.className = 's4-rating-value'; num.textContent = nf.format(raw); r.appendChild(num);
+          r.appendChild(span('s4-rating-value', nf.format(raw)));
           var count = r.dataset.count;
-          if (count) { var c = document.createElement('span'); c.className = 's4-rating-count'; c.textContent = '(' + new Intl.NumberFormat(lang).format(+count) + ')'; r.appendChild(c); }
+          if (count) r.appendChild(span('s4-rating-count', '(' + new Intl.NumberFormat(lang).format(+count) + ')'));
           r.setAttribute('role', 'img');
           r.setAttribute('aria-label', 'Rated ' + nf.format(raw) + ' out of ' + max + (count ? ', ' + new Intl.NumberFormat(lang).format(+count) + ' ' + (+count === 1 ? 'review' : 'reviews') : ''));
         };
@@ -8787,7 +8789,7 @@ S4.register('text-field', function (scope) {
       var name = r.dataset.name || ('s4-rating-' + (++uid));
       var labels = (r.dataset.labels || '').split(',').map(function (s) { return s.trim(); });
       var required = r.hasAttribute('data-required');
-      var row = document.createElement('span'); row.className = 's4-rating-stars';
+      var row = span('s4-rating-stars');
       var radios = [];
       for (var i = 1; i <= max; i++) {
         var lab = document.createElement('label'); lab.className = 's4-rating-star';
@@ -8797,7 +8799,7 @@ S4.register('text-field', function (scope) {
         lab.appendChild(inp); lab.appendChild(star(null));
         row.appendChild(lab); radios.push(inp);
       }
-      var words = document.createElement('span'); words.className = 's4-rating-value'; words.setAttribute('aria-hidden', 'true');
+      var words = span('s4-rating-value'); words.setAttribute('aria-hidden', 'true');
       var legend = r.querySelector(':scope > legend');
       if (legend) legend.after(row); else r.prepend(row);
       row.after(words);
@@ -9425,22 +9427,19 @@ S4.register('checkbox', function (scope) {
 /* ---- chip/chip.js ---- */
 /* Chip behaviour.
    Filter chips (data-type="filter"): click toggles aria-pressed and fires s4-change { pressed } on the chip. In a
-   .s4-chip-set[data-select="single"] exactly one can be pressed (radio-like). A .s4-chip-check is added for the check.
+   .s4-chip-set[data-select="single"] exactly one can be pressed (radio-like). Nothing is added to a chip: the selected look is its fill (decision 0043; the old .s4-chip-check span is no longer written, and one an old page has draws nothing).
    Add data-clearable to a single set that narrows a collection: at most one is pressed, pressing the pressed chip
    clears it, and none pressed means everything, so the set needs no "All" chip and shows no accent fill at rest
    (decision 0070).
    Input chips: .s4-chip-remove gets a close icon if empty; click (or Delete / Backspace on it) fires a cancelable
-   s4-remove { chip } on the chip, then the chip collapses and is removed, and focus moves to a neighbour. */
+   s4-remove { chip } on the chip, then the chip collapses and is removed, and focus moves to a neighbour. data-scroll keeps a
+   set on one scrolling row that fades out on the side where chips are out of sight (round 0101). */
 S4.register('chip', function (scope) {
   S4.util.all(scope, '.s4-chip[data-type="filter"]').forEach(function (c) {
     if (!S4.util.once(c, 'chip')) return;
-    if (!c.hasAttribute('aria-pressed')) c.setAttribute('aria-pressed', 'false');
-    if (!c.querySelector(':scope > .s4-chip-check')) {
-      var k = document.createElement('span'); k.className = 's4-chip-check'; k.setAttribute('aria-hidden', 'true');
-      c.insertBefore(k, c.firstChild);
-    }
+    c.hasAttribute('aria-pressed') || c.setAttribute('aria-pressed', 'false');
     c.addEventListener('click', function () {
-      if (c.disabled || c.getAttribute('aria-disabled') === 'true') return;
+      if (c.matches(':disabled, [aria-disabled="true"]')) return;
       var set = c.closest('.s4-chip-set');
       var single = set && set.dataset.select === 'single';
       var on = c.getAttribute('aria-pressed') === 'true';
@@ -9452,7 +9451,7 @@ S4.register('chip', function (scope) {
           S4.util.emit(o, 's4-change', { pressed: false });
         });
       }
-      c.setAttribute('aria-pressed', on ? 'false' : 'true');
+      c.setAttribute('aria-pressed', !on);
       S4.util.emit(c, 's4-change', { pressed: !on });
     });
   });
@@ -9467,15 +9466,25 @@ S4.register('chip', function (scope) {
       var ev = new CustomEvent('s4-remove', { bubbles: true, cancelable: true, detail: { chip: chip } });
       if (!chip.dispatchEvent(ev)) return;
       /* move focus to the next chip's remove button (or the previous one) */
-      var set = chip.parentElement, chips = set ? Array.prototype.slice.call(set.querySelectorAll(':scope > .s4-chip')) : [];
+      var set = chip.parentElement, chips = [].slice.call(set.querySelectorAll(':scope > .s4-chip'));
       var i = chips.indexOf(chip), next = chips[i + 1] || chips[i - 1];
       var target = next && (next.querySelector('.s4-chip-remove') || (next.matches('button, a') ? next : null));
-      var gap = set ? parseFloat(getComputedStyle(set).columnGap) || 0 : 0;
+      var gap = parseFloat(getComputedStyle(set).columnGap) || 0;
       var done = function () { chip.remove(); if (target) target.focus(); };
       S4.transition.reveal(chip, { open: false, axis: 'x', gap: gap }).then(done, done);
     };
     b.addEventListener('click', function (e) { e.stopPropagation(); remove(); });
     b.addEventListener('keydown', function (e) { if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); remove(); } });
+  });
+
+  /* a scrolling row (data-scroll) fades out where chips are out of sight: --_a and --_z are how many steps (24px) of the row
+     are out of sight at the start and the end, so the fade grows with the scroll (chip.css, round 0101); a row whose chips
+     change without a scroll or a resize is read again on the next one */
+  S4.util.all(scope, '.s4-chip-set[data-scroll]').forEach(function (s) {
+    if (s.onscroll) return;
+    var f = function () { var x = Math.abs(s.scrollLeft); s.style.setProperty('--_a', x / 24); s.style.setProperty('--_z', (s.scrollWidth - s.clientWidth - x) / 24); };
+    s.onscroll = f; new ResizeObserver(f).observe(s);
+    s.addEventListener('focusin', function (e) { e.target.scrollIntoView({ inline: 'nearest', block: 'nearest' }); });   /* the browser calls a chip 85% in view seen and leaves its words cut */
   });
 });
 

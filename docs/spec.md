@@ -138,6 +138,17 @@ stale: fix this page. Where this page and the code disagree, see [Discrepancies]
 - Faces: `S4.theme({ display, text })` with `inter`, `serif`, `rounded`, `mono`, `system`, `geometric`, `humanist` or a
   font-family value (written as `custom`). The display face covers display, headline and title-large; the text face
   the rest. Any face but Inter and system drops Inter's letter spacing. [0055, 0060]
+- **One way to say a text style [0104]:** the class `.s4-<role>` (`s4-title-medium`, `s4-body-large`, ...) sets face, size,
+  line height, tracking and weight together, and `.s4-emphasized` the heavier weight (`--md-sys-typescale-emphasized-<role>-weight`),
+  in markup a script writes too. Never a `font:` shorthand assembled from the type tokens: it drops the tracking (and resets
+  tabular figures). Generated `--s4-font-<role>` shorthand tokens were built and declined (budget, and `font` resets
+  `font-variant-*`). The page checker warns on the hand-written form.
+- **Bring your own heading face [0104, on 0055, 0060]:** the app self-hosts one woff2 with its own `@font-face`
+  (`font-display: swap`), then sets `data-type-display="custom"` on `<html>` and `--md-ref-typeface-brand: "Brand Display",
+  Inter, system-ui, sans-serif` (declaratively, so nothing flashes; or `S4.theme({ display })`, the same). Display,
+  headline and title-large take it with zero tracking; text, labels, numbers and controls stay Inter; a region may go back
+  with `data-type-display="inter"`. Orion bundles no second face. The page checker warns on `custom` that still names Inter,
+  and on a face loaded from a remote host.
 - `displayWeight` (`semibold` default, `medium`, `regular`) draws the display face lighter, for faces drawn lighter than
   Inter. [0060]
 - A fixed brand links its brand file (`scripts/brand.mjs`, generated for templates) right after the Orion stylesheet, so
@@ -527,6 +538,11 @@ Do, then offer Undo, instead of "Are you sure?".
 - Fields are filled, corner 12 (8 on `firm`); errors keep the field's normal fill and say so in words. [0024, 0043]
 - **Selects open the glass menu**; the list hangs from its field's start edge, at least its width, below with the standard
   gap or above when there is no room. [0024, issue 193]
+- **A scrolling chip row [0104]:** `.s4-chip-set[data-scroll]` is one line that scrolls sideways (scrollbar hidden, touch
+  and wheel), never cutting a chip at rest without a cue: the side with chips out of sight fades into the surface (a mask,
+  never a shadow, like the table cue), the fade grows with the scroll and is gone at the ends or when the row fits; Tab
+  scrolls the focused chip fully into view; right-to-left mirrors it. It is the same chip set: single, clearable, multi,
+  input chips and `s4-change` behave as before (`tests/chip-scroll.mjs`).
 - A chip never changes size. Small things are pills, except the checkbox (§4). [0023, 0043, 0092]
 - **The switch knob speaks in color [0100, amends 0097]:** never glass. At rest the solid knob of 0043 (off h/2, 3h/4 with icons,
   in the off handle color; on 3h/4 `on-primary` on the primary track). Unchecked and hovered (a pointer), pressed (`:active`) or
@@ -788,6 +804,7 @@ release; the snapshot records every `S4.*` name the docs list, including members
 `S4.util = { copy: … }` and everything under a documented `S4.x.*`).
 
 ### The page checker (`node skill/orion/scripts/check.mjs page.html`)
+(0104: **fails** a `var(--s4-*)`/`var(--md-sys-*)` Orion does not define, with or without a fallback, a declaration of a new `--s4-` name in app CSS, and any `box-shadow`/`text-shadow`/`drop-shadow` in app CSS; **warns** on a hand-made button with its own hover or focus look, a `font:` shorthand built from the type tokens with no tracking, a `custom` face that still names Inter or loads from a remote host, and a linked pack nothing uses; a pack is "used" when the markup, the page's own scripts or the live page after it renders use it; `tests/fixtures/bad-app-tokens.html`, `loud-app-craft.html`, `loud-lean-packs.html`)
 (0102: `figures.mjs` fails small glass off its three heights or not a full pill, and an amount whose decimals are smaller or quieter than its whole part; 0100: `switch.mjs` presses each switch and holds the knob at the on size and color until it arrives, never glass; 0097: `floating.mjs` fails a selection bar docked in a top bar and a floating surface that is not glass.)
 Each page at 390 dark and 1280 light. **Fails:** console errors, failed requests, unknown icons, sideways scroll, text below
 AA as rendered (on glass against the worst backdrop), nameless icon-only controls; a button group that swaps panels and
