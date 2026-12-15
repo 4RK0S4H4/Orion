@@ -13,10 +13,8 @@ S4.register('chip', function (scope) {
     c.hasAttribute('aria-pressed') || c.setAttribute('aria-pressed', 'false');
     c.addEventListener('click', function () {
       if (c.matches(':disabled, [aria-disabled="true"]')) return;
-      var set = c.closest('.s4-chip-set');
-      var single = set && set.dataset.select === 'single';
-      var on = c.getAttribute('aria-pressed') === 'true';
-      if (single) {
+      var set = c.closest('.s4-chip-set'), on = c.getAttribute('aria-pressed') === 'true';
+      if (set && set.dataset.select === 'single') {
         if (on && !set.hasAttribute('data-clearable')) return;
         S4.util.all(set, '.s4-chip[data-type="filter"][aria-pressed="true"]').forEach(function (o) {
           if (o.closest('.s4-chip-set') !== set) return;
@@ -36,26 +34,26 @@ S4.register('chip', function (scope) {
     }
     var remove = function () {
       var chip = b.closest('.s4-chip'); if (!chip) return;
-      var ev = new CustomEvent('s4-remove', { bubbles: true, cancelable: true, detail: { chip: chip } });
-      if (!chip.dispatchEvent(ev)) return;
+      if (!chip.dispatchEvent(new CustomEvent('s4-remove', { bubbles: true, cancelable: true, detail: { chip: chip } }))) return;
       /* move focus to the next chip's remove button (or the previous one) */
-      var set = chip.parentElement, chips = [].slice.call(set.querySelectorAll(':scope > .s4-chip'));
-      var i = chips.indexOf(chip), next = chips[i + 1] || chips[i - 1];
-      var target = next && (next.querySelector('.s4-chip-remove') || (next.matches('button, a') ? next : null));
-      var gap = parseFloat(getComputedStyle(set).columnGap) || 0;
-      var done = function () { chip.remove(); if (target) target.focus(); };
-      S4.transition.reveal(chip, { open: false, axis: 'x', gap: gap }).then(done, done);
+      var set = chip.parentElement, chips = [].slice.call(set.querySelectorAll(':scope > .s4-chip')), i = chips.indexOf(chip), next = chips[i + 1] || chips[i - 1];
+      var target = next && (next.querySelector('.s4-chip-remove') || (next.matches('button, a') && next)), done = function () { chip.remove(); if (target) target.focus(); };
+      S4.transition.reveal(chip, { open: false, axis: 'x', gap: parseFloat(getComputedStyle(set).columnGap) || 0 }).then(done, done);
     };
     b.addEventListener('click', function (e) { e.stopPropagation(); remove(); });
     b.addEventListener('keydown', function (e) { if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); remove(); } });
   });
 
-  /* a scrolling row (data-scroll) fades out where chips are out of sight: --_a and --_z are how many steps (24px) of the row
-     are out of sight at the start and the end, so the fade grows with the scroll (chip.css, round 0101); a row whose chips
-     change without a scroll or a resize is read again on the next one */
+  /* a scrolling row (data-scroll) fades out where chips are out of sight: --_fl and --_fr are the widths of the fade at the left
+     and the right, from the last label that is fully in view to the edge (at most 24px), so a label you can read is never faded and
+     only chips mostly out of view are; a row whose chips change without a scroll or a resize is read again on the next one */
   S4.util.all(scope, '.s4-chip-set[data-scroll]').forEach(function (s) {
     if (s.onscroll) return;
-    var f = function () { var x = Math.abs(s.scrollLeft); s.style.setProperty('--_a', x / 24); s.style.setProperty('--_z', (s.scrollWidth - s.clientWidth - x) / 24); };
+    var f = function () {   /* a chip's words sit 16px in from its sides */
+      var r = s.getBoundingClientRect(), L = r.left, R = r.right, a = L + 24, z = R - 24, x, y, b, l, e;
+      for (var c of s.children) { b = c.getBoundingClientRect(); l = b.left + 16; e = b.right - 16; l < L ? x = 1 : l < a && (a = l); e > R ? y = 1 : e > z && (z = e); }
+      s.style.setProperty('--_fl', (x ? a - L : 0) + 'px'); s.style.setProperty('--_fr', (y ? R - z : 0) + 'px');
+    };
     s.onscroll = f; new ResizeObserver(f).observe(s);
     s.addEventListener('focusin', function (e) { e.target.scrollIntoView({ inline: 'nearest', block: 'nearest' }); });   /* the browser calls a chip 85% in view seen and leaves its words cut */
   });

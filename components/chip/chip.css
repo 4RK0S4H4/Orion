@@ -31,16 +31,15 @@
     scroll-padding-inline: var(--s4-space-6);   /* a chip the keyboard reaches lands clear of the fade (round 0101; at a step the browser would call a chip 85% in view seen, and leave its words cut) */
   }
   /* round 0101: the side with more chips out of sight fades into the page (a mask, no shadow, so it follows any surface or
-     glass behind it); chip.js sets --_a (start) and --_z (end), the steps out of sight, and the fade is 0 to 1 of a step, so the fade grows with the
-     scroll and a row at rest on its first chip fades only at its end. Without the script the row only clips, as before. */
+     glass behind it); chip.js sets --_fl (left) and --_fr (right), the width of the fade from the last label fully in view to the edge (at most a step, 24px):
+     a label you can read is never faded, only a chip mostly out of view is, and a row at rest on its first chip fades only at its end. Without the script the row only clips, as before. */
   .s4-chip-set[data-scroll] {
-    --_fw: var(--s4-space-6);
-    -webkit-mask-image: linear-gradient(to right, transparent, #000 calc(var(--_fw) * clamp(0, var(--_a, 0), 1)), #000 calc(100% - var(--_fw) * clamp(0, var(--_z, 0), 1)), transparent);
-    mask-image: linear-gradient(to right, transparent, #000 calc(var(--_fw) * clamp(0, var(--_a, 0), 1)), #000 calc(100% - var(--_fw) * clamp(0, var(--_z, 0), 1)), transparent);
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--_fl, 0px), #000 calc(100% - var(--_fr, 0px)), transparent);
+    mask-image: linear-gradient(to right, transparent, #000 var(--_fl, 0px), #000 calc(100% - var(--_fr, 0px)), transparent);
   }
   .s4-chip-set[data-scroll]:dir(rtl) {
-    -webkit-mask-image: linear-gradient(to left, transparent, #000 calc(var(--_fw) * clamp(0, var(--_a, 0), 1)), #000 calc(100% - var(--_fw) * clamp(0, var(--_z, 0), 1)), transparent);
-    mask-image: linear-gradient(to left, transparent, #000 calc(var(--_fw) * clamp(0, var(--_a, 0), 1)), #000 calc(100% - var(--_fw) * clamp(0, var(--_z, 0), 1)), transparent);
+    -webkit-mask-image: linear-gradient(to left, transparent, #000 var(--_fr, 0px), #000 calc(100% - var(--_fl, 0px)), transparent);
+    mask-image: linear-gradient(to left, transparent, #000 var(--_fr, 0px), #000 calc(100% - var(--_fl, 0px)), transparent);
   }
   .s4-chip-set[data-scroll]::-webkit-scrollbar { display: none; }
   .s4-chip-set[data-scroll] > .s4-chip { flex: none; }
