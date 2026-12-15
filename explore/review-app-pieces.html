@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Orion: App Pieces</title>
+<link rel="stylesheet" href="../components/orion.css">
+<link rel="stylesheet" href="app-pieces.css">
+<style>
+/* The quiz around the previews: layout only (decision 0048). Looks come from Orion; the drafts live in app-pieces.css. */
+@layer s4.components {
+  .lab { max-inline-size: var(--s4-layout-content-wide, 1200px); margin: 0 auto; padding: var(--s4-space-6) var(--s4-space-4) var(--s4-space-16); display: flex; flex-direction: column; gap: var(--s4-space-10); }
+  .lab h1, .lab h2, .lab p { margin: 0; }
+  .lab-intro { display: flex; flex-direction: column; gap: var(--s4-space-3); max-inline-size: 72ch; }
+  .lab-intro p, .lab-sec > p { color: var(--md-sys-color-on-surface-variant); max-inline-size: 72ch; }
+  .lab-sec { display: flex; flex-direction: column; gap: var(--s4-space-2); }
+  .lab-sec > .rv-group { --rv-min: 840px; margin-block-start: var(--s4-space-3); }
+  .lab-sec > .rv-group[data-narrow] { --rv-min: 420px; }
+}
+</style>
+</head>
+<body>
+<main class="lab">
+  <header class="lab-intro">
+    <h1 class="s4-headline-small">App Pieces</h1>
+    <p class="s4-body-large">An app built with Orion had to make six pieces Orion does not have: a lead card, a heading with an action, number tiles, a week of days, a one-step-at-a-time mode and a picture with a fallback. Which should become part of Orion, and how should each look?</p>
+    <p>Every piece is shown in a 390 phone, light with a blue accent and dark with an orange one, to show they take any accent. They are all neutral, filled and round, with one accent job a screen. Tap inside a phone to try it (days, Back and Next, timers); tap the option card above it to pick. “Leave It to Each App” means Orion adds nothing and apps keep drawing their own. Drafts only: nothing here is in Orion yet.</p>
+  </header>
+
+  <section class="lab-sec" aria-labelledby="q1">
+    <h2 class="s4-title-large" id="q1">1. The Lead Card</h2>
+    <p>The one big card that leads a screen: today’s thing, with a picture or a ring, a title, a line and one action.</p>
+    <div class="rv-group" id="g-hero"></div>
+  </section>
+
+  <section class="lab-sec" aria-labelledby="q2">
+    <h2 class="s4-title-large" id="q2">2. A Heading With an Action</h2>
+    <p>A section title with a trailing “See All” or add. Shown twice in each phone: once to see more, once to add.</p>
+    <div class="rv-group" id="g-heading"></div>
+  </section>
+
+  <section class="lab-sec" aria-labelledby="q3">
+    <h2 class="s4-title-large" id="q3">3. Number Tiles</h2>
+    <p>A few numbers with labels, side by side. The figures use Orion’s new amount, so decimals and units match.</p>
+    <div class="rv-group" id="g-stats"></div>
+  </section>
+
+  <section class="lab-sec" aria-labelledby="q4">
+    <h2 class="s4-title-large" id="q4">4. A Week of Days</h2>
+    <p>Seven days in a row, today marked, the days with something planned marked.</p>
+    <div class="rv-group" id="g-days"></div>
+  </section>
+
+  <section class="lab-sec" aria-labelledby="q5">
+    <h2 class="s4-title-large" id="q5">5. One Step at a Time</h2>
+    <p>A mode for following instructions: big text, Back and Next, how far along, and a countdown when a step needs one. Tap Back, Next and Start.</p>
+    <div class="rv-group" id="g-steps"></div>
+  </section>
+
+  <section class="lab-sec" aria-labelledby="q6">
+    <h2 class="s4-title-large" id="q6">6. A Picture With a Fallback</h2>
+    <p>A picture frame that shows something drawn when the picture is missing or fails to load. In each phone, the first row loads, the second is missing and the third fails.</p>
+    <div class="rv-group" id="g-photo"></div>
+  </section>
+
+  <section class="lab-sec" aria-labelledby="q7">
+    <h2 class="s4-title-large" id="q7">7. How Strictly Should Apps Follow Orion?</h2>
+    <p>The big rule behind the six questions above.</p>
+    <div class="rv-group" data-narrow id="g-strict"></div>
+  </section>
+</main>
+<footer></footer>
+<script src="../components/assets/icons.js"></script>
+<script src="../components/orion.js"></script>
+<script src="lib/questions.js"></script>
+<script src="lib/review.js"></script>
+<script>
+(function () {
+  /* ---------- the phones: light with a blue accent, dark with an orange one ---------- */
+  var THEMES = [['light', 'blue'], ['dark', 'orange']];
+  function icon(n) { return '<span class="s4-icon" data-icon="' + n + '"></span>'; }
+  function phone(theme, accent, title, body) {
+    return '<div class="ap-device"><div class="ap-phone" data-theme="' + theme + '" data-accent="' + accent + '"><div class="ap-bar"><h3>' + title + '</h3></div><div class="ap-body">' + body + '</div></div></div>';
+  }
+  function strip(title, make) {
+    var el = document.createElement('div'); el.className = 'ap-strip';
+    el.innerHTML = THEMES.map(function (t) { return phone(t[0], t[1], title, make(t[0])); }).join('');
+    return el;
+  }
+  function option(group, q, v, title, desc, preview, tag) {
+    document.getElementById(group).appendChild(S4Review.card({ pick: q + ':' + v, letter: v, title: title, desc: desc, tag: tag || '', preview: preview }));
+  }
+  function row(h, s) { return '<li><div class="s4-list-item"><span class="s4-list-content"><span class="s4-list-headline">' + h + '</span><span class="s4-list-supporting">' + s + '</span></span></div></li>'; }
+  var LATER = '<ul class="s4-list">' + row('Hill Intervals', 'Thursday · 40 min') + row('Long Easy Run', 'Saturday · 60 min') + '</ul>';
+  function photo(src, kind, word, size, ic) {
+    var fb = kind === 'letter' ? '<span class="ap-fb" data-k="letter" aria-hidden="true">' + word.charAt(0) + '</span>'
+      : kind === 'tile' ? '<span class="ap-fb" data-k="tile" aria-hidden="true">' + icon(ic || 'image') + '<span class="ap-fb-w">No Photo</span></span>'
+      : '<span class="ap-fb" data-k="plate" aria-hidden="true">' + icon(ic || 'location') + '</span>';
+    return '<span class="ap-photo"' + (src ? '' : ' data-fallback') + (size ? ' data-size="' + size + '"' : '') + ' role="img" aria-label="' + word + '">' + (src ? '<img src="' + src + '" alt="">' : '') + fb + '</span>';
+  }
+  /* a picture that fails to load shows its fallback (the behaviour the piece would own) */
+  document.addEventListener('error', function (e) { var i = e.target; if (i && i.tagName === 'IMG' && i.parentNode.classList.contains('ap-photo')) i.parentNode.setAttribute('data-fallback', ''); }, true);
+  var PIC = 'img/app-pieces-sample.jpg';
+
+  /* ---------- 1. the lead card ---------- */
+  function heroA(th) {
+    return '<p class="ap-date">Tuesday, December 15</p><article class="ap-hero" data-k="block" aria-labelledby="h-' + th + '-a"><div class="ap-hero-top"><div class="s4-ring" data-ink="current" data-value="0.4" aria-label="Plan Progress"><span class="s4-ring-value">40%</span><span class="s4-ring-label">Done</span></div><div class="ap-hero-text"><span class="ap-hero-kicker">Today</span><h4 class="ap-hero-title" id="h-' + th + '-a">Evening Run</h4><p class="ap-hero-line">Week 2 of 6 · 35 minutes</p></div></div><div class="ap-hero-acts"><button class="s4-button" type="button">' + icon('play') + 'Start Session</button><button class="s4-button" data-variant="text" type="button">Details</button></div></article><div class="ap-sec"><h4 class="ap-label">Later This Week</h4>' + LATER + '</div>';
+  }
+  function heroB(th) {
+    return '<p class="ap-date">Tuesday, December 15</p><article class="ap-hero" data-k="picture" aria-labelledby="h-' + th + '-b">' + photo(PIC, 'plate', 'Harbour Loop', '') + '<div class="ap-hero-text"><span class="ap-hero-kicker">Today</span><h4 class="ap-hero-title" id="h-' + th + '-b">Harbour Loop</h4><p class="ap-hero-line">Easy pace · 5 km · 35 minutes</p></div><div class="ap-hero-acts"><button class="s4-button" type="button">' + icon('play') + 'Start Session</button><button class="s4-button" data-variant="text" data-color="neutral" type="button">Details</button></div></article><div class="ap-sec"><h4 class="ap-label">Later This Week</h4>' + LATER + '</div>';
+  }
+  function heroC(th) {
+    return '<p class="ap-date">Tuesday, December 15</p><article class="ap-hero" data-k="type" aria-labelledby="h-' + th + '-c"><div class="ap-hero-text"><span class="ap-hero-kicker">Today · Week 2 of 6</span><h4 class="ap-hero-title" id="h-' + th + '-c">Evening Run</h4><p class="ap-hero-line">Easy pace, 35 minutes, 5 km along the harbour.</p></div><div class="s4-progress" data-value="0.4" aria-label="Plan Progress"></div><div class="ap-hero-acts"><button class="s4-button" type="button">' + icon('play') + 'Start Session</button><button class="s4-button" data-variant="text" data-color="neutral" type="button">Details</button></div></article><div class="ap-sec"><h4 class="ap-label">Later This Week</h4>' + LATER + '</div>';
+  }
+  option('g-hero', 'hero', 'A', 'Accent Block', 'The lead card is the accent: a block in the accent’s container color, a ring of progress, the title, one filled action. The loudest thing on the screen, on purpose.', strip('Today', heroA));
+  option('g-hero', 'hero', 'B', 'Picture Lead', 'A neutral card led by a picture (a drawn plate when there is none), then kicker, title, line and one filled action. The accent is only the action.', strip('Today', heroB));
+  option('g-hero', 'hero', 'C', 'Big Type', 'No picture: the title is the picture. A neutral card with large type, a thin progress line and one filled action. Calmest, and it never needs an image.', strip('Today', heroC));
+  option('g-hero', 'hero', 'D', 'Leave It to Each App', 'Orion adds no lead card. Apps build theirs from cards, rings and type, as today.');
+
+  /* ---------- 2. a heading with an action ---------- */
+  function headTextBtn(h, label, ic) { return '<div class="ap-head" data-k="text"><h4>' + h + '</h4><button class="s4-button" data-variant="text" data-color="neutral" data-size="s" type="button">' + (ic ? icon(ic) : '') + label + '</button></div>'; }
+  function headIcon(h, label, ic) { return '<div class="ap-head" data-k="pair"><h4>' + h + '</h4><button class="s4-icon-button" data-variant="outlined" type="button" aria-label="' + label + '">' + icon(ic) + '</button></div>'; }
+  function headLink(h, count) { return '<a class="ap-head" data-k="link" href="#" onclick="return false"><h4>' + h + '</h4>' + (count ? '<span class="ap-label">' + count + '</span>' : '') + icon('chevron-right') + '</a>'; }
+  var UP = '<ul class="s4-list">' + row('Tempo Run', 'Today · 35 min') + row('Hill Intervals', 'Thursday · 40 min') + '</ul>';
+  var RM = '<ul class="s4-list">' + row('Stretch After Runs', 'Every day · 8:00 pm') + row('Weigh In', 'Mondays · 7:30 am') + '</ul>';
+  option('g-heading', 'heading', 'A', 'Words at the End', 'The heading, and a quiet text button at its end: “See All”, or “Add” with a plus. Neutral, so the screen’s one accent stays free. The most familiar.', strip('Plan', function () { return '<div class="ap-sec">' + headTextBtn('Upcoming', 'See All') + UP + '</div><div class="ap-sec">' + headTextBtn('Reminders', 'Add', 'add') + RM + '</div>'; }));
+  option('g-heading', 'heading', 'B', 'A Round Button at the End', 'The heading, and a small tonal round icon button: a chevron to see more, a plus to add. Smaller than words, but you have to know the icon.', strip('Plan', function () { return '<div class="ap-sec">' + headIcon('Upcoming', 'See All Upcoming', 'chevron-right') + UP + '</div><div class="ap-sec">' + headIcon('Reminders', 'Add Reminder', 'add') + RM + '</div>'; }));
+  option('g-heading', 'heading', 'C', 'The Whole Heading Taps', 'The heading is one tap target with a chevron, a count beside it. To see more only; adding is a button elsewhere. One big, easy target.', strip('Plan', function () { return '<div class="ap-sec">' + headLink('Upcoming', '4') + UP + '</div><div class="ap-sec">' + headLink('Reminders', '2') + RM + '</div>'; }));
+  option('g-heading', 'heading', 'D', 'Leave It to Each App', 'Orion adds no heading with an action. Apps place a title and a button themselves.');
+
+  /* ---------- 3. number tiles ---------- */
+  function amt(whole, dec, unit) { return '<span class="s4-amount"><span class="s4-amount-whole">' + whole + '</span>' + (dec ? '<span class="s4-amount-dec">' + dec + '</span>' : '') + (unit ? '<span class="s4-amount-unit">' + unit + '</span>' : '') + '</span>'; }
+  var CTX3 = '<p class="ap-p">Your totals for the last seven days.</p>';
+  function tilesA() { return CTX3 + '<div class="ap-tiles" role="group" aria-label="This Week"><div class="ap-tile"><span class="ap-tile-v">' + amt('4') + '</span><span class="ap-tile-l">Sessions</span></div><div class="ap-tile"><span class="ap-tile-v">' + amt('18', '.5', 'km') + '</span><span class="ap-tile-l">Distance</span></div><div class="ap-tile"><span class="ap-tile-v">' + amt('2', '.5', 'h') + '</span><span class="ap-tile-l">Time</span></div></div>' + LATER; }
+  function tilesB() { return CTX3 + '<section class="s4-pane" aria-label="This Week"><div class="s4-stat-row"><div class="s4-stat"><span class="s4-stat-label">Sessions</span><span class="s4-stat-value">' + amt('4') + '</span></div><div class="s4-stat"><span class="s4-stat-label">Distance</span><span class="s4-stat-value">' + amt('18', '.5', 'km') + '</span></div><div class="s4-stat"><span class="s4-stat-label">Time</span><span class="s4-stat-value">' + amt('2', '.5', 'h') + '</span></div><div class="s4-stat"><span class="s4-stat-label">Best Pace</span><span class="s4-stat-value">' + amt('5', ':10', '/km') + '</span></div></div></section>' + LATER; }
+  function tilesC() { return CTX3 + '<div class="ap-bento" role="group" aria-label="This Week"><div class="ap-tile" data-wide data-lead><div class="s4-ring" data-ink="current" data-value="0.62" aria-label="Weekly Goal"><span class="s4-ring-value">62%</span></div><div><span class="ap-tile-v">' + amt('18', '.5', 'km') + '</span><span class="ap-tile-l">Of a 30 km Goal</span></div></div><div class="ap-tile"><span class="ap-tile-v">' + amt('4') + '</span><span class="ap-tile-l">Sessions</span></div><div class="ap-tile"><span class="ap-tile-v">' + amt('2', '.5', 'h') + '</span><span class="ap-tile-l">Time</span></div></div>' + LATER; }
+  option('g-stats', 'stats', 'A', 'Three Tiles', 'Each number in its own filled tile, label under it, three across. Quick to read and to scan; a fourth wraps.', strip('This Week', tilesA));
+  option('g-stats', 'stats', 'B', 'One Pane, Many Numbers', 'What Orion has today: a single pane with a stat row inside. Quieter, no tile per number, two across on a phone.', strip('This Week', tilesB), 'Today');
+  option('g-stats', 'stats', 'C', 'A Lead Tile and Two', 'One number leads (the goal, with its ring, in the accent’s container), two smaller tiles under it. For when one of them matters most.', strip('This Week', tilesC));
+  option('g-stats', 'stats', 'D', 'Leave It to Each App', 'Orion adds no tiles. Apps arrange stats and amounts themselves.');
+
+  /* ---------- 4. a week of days ---------- */
+  var DAYS = [['M', 14, 1, 'done'], ['T', 15, 0, ''], ['W', 16, 1, 'now'], ['T', 17, 1, 'plan'], ['F', 18, 0, ''], ['S', 19, 2, 'plan'], ['S', 20, 0, '']];
+  var TODAY = 2;
+  function daysA() {
+    return '<p class="ap-date">December 14 to 20</p><ul class="ap-days" data-k="pills" aria-label="This Week">' + DAYS.map(function (d, i) { return '<li class="ap-day"><button type="button" aria-pressed="' + (i === TODAY) + '"' + (i === TODAY ? ' data-today' : '') + ' aria-label="' + d[1] + (d[2] ? ', planned' : '') + (i === TODAY ? ', today' : '') + '"><span class="ap-day-n">' + d[0] + '</span><span class="ap-day-d">' + d[1] + '</span><i class="ap-dot"' + (d[2] ? '' : ' data-none') + '></i></button></li>'; }).join('') + '</ul><p class="ap-p" data-days-note>Wednesday · Evening Run, 35 minutes</p>' + LATER;
+  }
+  function daysB() {
+    var ic = { done: 'check', now: 'play', plan: 'schedule' };
+    return '<p class="ap-date">December 14 to 20</p><ul class="ap-days" data-k="line" aria-label="This Week">' + DAYS.map(function (d, i) { return '<li class="ap-day"' + (i === TODAY ? ' data-today aria-current="date"' : '') + '><span class="ap-day-n">' + d[0] + '</span><span class="ap-day-d">' + d[1] + '</span><span class="ap-slot">' + (ic[d[3]] ? icon(ic[d[3]]) : '') + '</span></li>'; }).join('') + '</ul><p class="ap-p">Monday done, Wednesday under way, three more planned.</p>' + LATER;
+  }
+  function daysC() {
+    return '<p class="ap-date">December 14 to 20</p><ul class="ap-days" data-k="tall" aria-label="This Week">' + DAYS.map(function (d, i) { return '<li class="ap-day"' + (i === TODAY ? ' data-today aria-current="date"' : '') + '><span class="ap-day-n">' + d[0] + '</span><span class="ap-day-d">' + d[1] + '</span><span class="ap-count"' + (d[2] ? '' : ' data-none') + '>' + (d[2] || '–') + '</span></li>'; }).join('') + '</ul><p class="ap-p">Six things planned, four days with something.</p>' + LATER;
+  }
+  option('g-days', 'days', 'A', 'Pills With a Dot', 'A row of pickable pills: letter over number, a dot under days with something, today underlined, the picked day filled in the accent. Tap a day.', strip('Plan', daysA));
+  option('g-days', 'days', 'B', 'A Connected Week', 'A joined line of round days with an icon under each: done, under way, planned. A reading, not a picker. Today is the one filled day.', strip('Plan', daysB));
+  option('g-days', 'days', 'C', 'Tall Cells With a Count', 'Seven tall cells, the number of things planned under each; today in the tonal container. A reading, and busy days stand out by their count.', strip('Plan', daysC));
+  option('g-days', 'days', 'D', 'Leave It to Each App', 'Orion adds no week strip (it keeps the month and the date picker). Apps draw their own.');
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('.ap-days[data-k="pills"] button'); if (!b) return;
+    var ul = b.closest('ul'); ul.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+    var n = b.closest('.ap-phone').querySelector('[data-days-note]'); if (n) n.textContent = b.getAttribute('aria-label').split(',')[0] + (b.getAttribute('aria-label').indexOf('planned') > 0 ? ' · Something planned' : ' · Nothing planned');
+  });
+
+  /* ---------- 5. one step at a time ---------- */
+  var STEPS = [
+    { t: 'Lay the two side panels flat, holes facing up.', need: ['2 side panels', '1 base board'] },
+    { t: 'Push a wooden peg into every hole along the edge.', need: ['16 wooden pegs'] },
+    { t: 'Brush glue on each peg, then press the base on top.', need: ['Wood glue', 'A small brush'], timer: 240 },
+    { t: 'Clamp the corners and leave the shelf to dry.', need: ['4 clamps'], timer: 600 },
+    { t: 'Remove the clamps and wipe off any extra glue.', need: ['A damp cloth'] }
+  ];
+  function mmss(s) { s = Math.max(0, s); return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2); }
+  function timerBox(st, i, k) {
+    if (!st.timer) return '';
+    var left = timers[k + i] == null ? st.timer : timers[k + i], run = running[k + i];
+    return '<div class="ap-timer" data-timer="' + k + i + '"><span class="ap-timer-face"><span data-face>' + mmss(left) + '</span><small>Glue drying</small></span><button class="s4-button" data-variant="tonal" data-size="s" type="button" data-act="timer">' + icon(run ? 'pause' : 'play') + (run ? 'Pause' : 'Start') + '</button></div>';
+  }
+  var timers = {}, running = {};
+  setInterval(function () {
+    Object.keys(running).forEach(function (id) {
+      if (!running[id]) return;
+      var st = STEPS[+id.slice(-1)]; timers[id] = (timers[id] == null ? st.timer : timers[id]) - 1;
+      document.querySelectorAll('[data-timer="' + id + '"] [data-face]').forEach(function (f) { f.textContent = mmss(timers[id]); });
+      if (timers[id] <= 0) { running[id] = false; document.querySelectorAll('[data-timer="' + id + '"] button').forEach(function (b) { b.innerHTML = icon('play') + 'Start'; S4.icon && S4.icon.draw && S4.icon.draw(b); }); }
+    });
+  }, 1000);
+  function needs(st) { return '<ul class="ap-step-needs">' + st.need.map(function (n) { return '<li>' + n + '</li>'; }).join('') + '</ul>'; }
+  function navA(i) { return '<div class="ap-nav"><button class="s4-button" data-variant="tonal" data-color="neutral" data-size="m" type="button" data-act="back"' + (i === 0 ? ' disabled' : '') + '>' + icon('chevron-left') + 'Back</button><button class="s4-button" data-size="m" type="button" data-act="next">' + (i === STEPS.length - 1 ? 'Finish' : 'Next') + icon(i === STEPS.length - 1 ? 'check' : 'chevron-right') + '</button></div>'; }
+  var VIEWS = {
+    card: function (i, k) {
+      var st = STEPS[i];
+      return '<div class="s4-progress" data-value="' + ((i + 1) / STEPS.length) + '" aria-label="Steps Done"></div><div class="ap-card"><span class="ap-step-count">Step ' + (i + 1) + ' of ' + STEPS.length + '</span><h4 class="ap-step-text">' + st.t + '</h4>' + needs(st) + timerBox(st, i, k) + '</div>' + navA(i);
+    },
+    focus: function (i, k) {
+      var st = STEPS[i];
+      return '<div class="ap-segs" role="img" aria-label="Step ' + (i + 1) + ' of ' + STEPS.length + '">' + STEPS.map(function (s, j) { return '<i' + (j < i ? ' data-done' : j === i ? ' data-now' : '') + '></i>'; }).join('') + '</div><div class="ap-mid"><span class="ap-step-count">Step ' + (i + 1) + ' of ' + STEPS.length + '</span><h4 class="ap-step-text">' + st.t + '</h4>' + (st.timer ? timerBox(st, i, k) : '') + '</div><div class="ap-nav"><button class="s4-icon-button" data-variant="outlined" data-size="m" type="button" data-act="back" aria-label="Back"' + (i === 0 ? ' disabled' : '') + '>' + icon('chevron-left') + '</button><button class="s4-button" data-size="m" type="button" data-act="next">' + (i === STEPS.length - 1 ? 'Finish' : 'Next Step') + icon(i === STEPS.length - 1 ? 'check' : 'chevron-right') + '</button></div>';
+    },
+    walk: function (i, k) {
+      var st = STEPS[i];
+      return '<ol class="ap-walk">' + STEPS.map(function (s, j) {
+        var state = j < i ? 'done' : j === i ? 'now' : 'todo';
+        var mark = state === 'done' ? icon('check') : (j + 1);
+        if (state !== 'now') return '<li data-state="' + state + '"><span class="ap-mark">' + mark + '</span><span class="ap-w-text">' + s.t + '</span></li>';
+        return '<li data-state="now" aria-current="step"><span class="ap-mark">' + mark + '</span><span class="ap-w-text">' + s.t + '</span><div class="ap-w-more">' + needs(s) + timerBox(s, j, k) + '<div class="ap-w-acts"><button class="s4-button" type="button" data-act="next">' + icon('check') + (j === STEPS.length - 1 ? 'Finish' : 'Done, Next') + '</button><button class="s4-button" data-variant="text" data-color="neutral" type="button" data-act="back"' + (i === 0 ? ' disabled' : '') + '>Back</button></div></div></li>';
+      }).join('') + '</ol>';
+    }
+  };
+  function stepStrip(kind) {
+    var el = document.createElement('div'); el.className = 'ap-strip';
+    el.innerHTML = THEMES.map(function (t) { return phone(t[0], t[1], 'Build the Shelf', '<div class="ap-steps" data-k="' + kind + '" data-i="2"></div>'); }).join('');
+    el.querySelectorAll('.ap-steps').forEach(function (box, n) { box.dataset.key = kind + n; draw(box); });
+    return el;
+  }
+  function draw(box) {
+    var i = +box.dataset.i, f = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.act : null;
+    box.innerHTML = VIEWS[box.dataset.k === 'card' ? 'card' : box.dataset.k](i, box.dataset.key);
+    if (window.S4 && S4.icon && S4.icon.draw) S4.icon.draw(box);
+    if (window.S4 && S4.init) S4.init(box);
+    if (f) { var b = box.querySelector('[data-act="' + f + '"]:not([disabled])'); if (b) b.focus({ preventScroll: true }); }
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('.ap-steps [data-act]'); if (!b) return;
+    var box = b.closest('.ap-steps'), i = +box.dataset.i;
+    if (b.dataset.act === 'timer') { var id = b.closest('[data-timer]').dataset.timer; running[id] = !running[id]; if (timers[id] == null) timers[id] = STEPS[+id.slice(-1)].timer; if (timers[id] <= 0) timers[id] = STEPS[+id.slice(-1)].timer; document.querySelectorAll('[data-timer="' + id + '"]').forEach(function (t) { var bb = t.querySelector('button'); bb.innerHTML = icon(running[id] ? 'pause' : 'play') + (running[id] ? 'Pause' : 'Start'); if (S4.icon && S4.icon.draw) S4.icon.draw(bb); }); return; }
+    box.dataset.i = Math.max(0, Math.min(STEPS.length - 1, i + (b.dataset.act === 'next' ? 1 : -1)));
+    draw(box);
+  });
+  option('g-steps', 'steps', 'A', 'A Big Step Card', 'A progress line on top, one large card with the count, the step in big type, what you need and the timer when there is one, and Back and Next across the bottom.', stepStrip('card'));
+  option('g-steps', 'steps', 'B', 'The Step Is the Screen', 'No card: a row of segments for progress, the step in display type in the middle, a round Back and a wide Next. The most focused, built for glancing from across a counter.', stepStrip('focus'));
+  option('g-steps', 'steps', 'C', 'All Steps, This One Open', 'The whole list stays visible: done steps checked and struck, the current one opened in place with its big text, the timer and Done. Nothing swaps; you always see what is left.', stepStrip('walk'));
+  option('g-steps', 'steps', 'D', 'Leave It to Each App', 'Orion adds no step mode. Apps build theirs from a stepper, a card and buttons.');
+
+  /* ---------- 6. a picture with a fallback ---------- */
+  function photoRows(kind) {
+    var ic = 'location';
+    function r(src, name, sub) { return '<li class="ap-row">' + photo(src, kind, name, 'thumb', ic) + '<div><b>' + name + '</b><span>' + sub + '</span></div></li>'; }
+    return photo('', kind, 'Harbour Loop', '', ic) + '<ul class="ap-rows" aria-label="Places">' + r(PIC, 'Harbour Loop', 'Picture loads') + r('', 'Quarry Trail', 'No picture saved') + r('data:image/jpeg;base64,AAAA', 'Orchard Path', 'Picture fails to load') + '</ul>';
+  }
+  option('g-photo', 'photo', 'A', 'A Drawn Plate', 'Concentric tonal circles with the subject’s icon in the middle: a small drawing, not a gray box. Same shape and corners as the picture.', strip('Places', function () { return photoRows('plate'); }));
+  option('g-photo', 'photo', 'B', 'A Quiet Tile', 'A plain tonal tile with the icon and “No Photo”. Honest and the least drawn; the words go away at thumbnail size.', strip('Places', function () { return photoRows('tile'); }));
+  option('g-photo', 'photo', 'C', 'The First Letter', 'A tonal block with the first letter of the name, large. Needs no icon; every item looks different. Like an avatar, bigger.', strip('Places', function () { return photoRows('letter'); }));
+  option('g-photo', 'photo', 'D', 'Leave It to Each App', 'Orion adds no picture frame. Apps handle a missing picture themselves.');
+
+  /* ---------- 7. how strictly ---------- */
+  function rules(items) { var el = document.createElement('ul'); el.className = 'ap-rule'; el.innerHTML = items.map(function (x) { return '<li><b>' + x[0] + '</b> ' + x[1] + '</li>'; }).join(''); return el; }
+  option('g-strict', 'strict', 'A', 'Orion for Everything It Has, Signature Pieces From Its Rules', 'Apps use Orion’s components wherever Orion has one. An app’s own signature pieces are allowed, made from Orion’s rules in its own stylesheet. A piece many apps need then moves into Orion.', rules([['Orion owns', 'every component it has, the tokens, the checks.'], ['The app may make', 'a signature piece, in the app’s stylesheet, in Orion’s rules.'], ['Over time', 'repeated pieces (like these six) join Orion.']]), 'Recommended');
+  option('g-strict', 'strict', 'B', 'Orion Only as a Starting Kit', 'Orion gives tokens and components to begin from. Apps are free to restyle or replace parts of it. Most freedom, and apps drift apart.', rules([['Orion owns', 'tokens and a starting set of components.'], ['The app may', 'change or replace any component it likes.'], ['Over time', 'every app looks a little different.']]));
+  option('g-strict', 'strict', 'C', 'Everything From Orion, No Custom Pieces', 'An app uses only what Orion has. When a piece is missing, the app waits or asks. Most consistent, and the slowest for the app.', rules([['Orion owns', 'every piece an app shows.'], ['The app may', 'only compose Orion’s components.'], ['Over time', 'Orion grows first, then the app follows.']]));
+
+  S4Review.page('app-pieces');
+})();
+</script>
+</body>
+</html>

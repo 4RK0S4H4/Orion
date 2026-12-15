@@ -5,6 +5,10 @@
 Read [`spec.md`](spec.md) for every rule that holds today, by topic (round 0074), [`framework.md`](framework.md) for how the
 system fits together and [`decisions/README.md`](decisions/README.md) for where each rule came from. The full log up to 2026-11-13 is in [`history/NEXT-2026-10-to-11-13.md`](history/NEXT-2026-10-to-11-13.md).
 
+## Now (2026-12-15, round 102, branch `round102/app-pieces`): App Pieces review lab, waiting for the owner
+
+The owner's Meal Plan app had to make six pieces Orion lacks. [`explore/review-app-pieces.html`](../explore/review-app-pieces.html) asks, one question each, whether and how each becomes a component (lead card, heading with an action, number tiles, week of days, one step at a time, picture with a fallback) and how strictly apps follow Orion. **Next:** the owner's answers; build the chosen pieces as opt-in components (extend, never fork) and record the strictness rule as a decision.
+
 ## Now (2026-12-15, round 99, branch `round99/table-copy-feedback`): clearer feedback in tables that copy
 
 The owner: "it's hard to tell if I actually copied it ... when I start dragging ideally the row hover doesn't happen ... I
