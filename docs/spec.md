@@ -554,9 +554,10 @@ Do, then offer Undo, instead of "Are you sure?".
 - Undo restores an item at its original index (`table.remove` then `table.restore`); several pending Undos each stay
   undoable. [0076]
 
-- **Input, not momentum.** An action commits on where the person's input is when they let go (a distance past a threshold),
-  never on a flick or a predicted end point; things settle smoothly to the position the input chose. Native scroll momentum is
-  the system's. A phone dialog or panel swiped down leaves past a quarter of its height, not on speed. [0101]
+- **Precise controls go by where the finger is.** What picks a value or a place (a slider's value or stop, a reorder's landing
+  spot, a swipe action that commits) decides on the input's position at release, never a fast throw, and settles smoothly to
+  what the input chose. A gesture that opens or closes something (a dialog or panel swiped down) may use a flick (owner refined,
+  2026-12-14). Native scroll momentum is the system's. [0101]
 - **Rounded while reordering.** From the lift until the drop has settled, every row of a `[data-reorder]` list is fully rounded
   (`data-reordering`; a segmented list's rows take the group corner), so nothing goes small or square as rows change places;
   the radius never animates. [0101]

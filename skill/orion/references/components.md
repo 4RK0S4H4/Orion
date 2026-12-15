@@ -4736,7 +4736,7 @@ opened. It **emerges** out of its button, or up from the bottom edge (Emerge, de
 is filled. On a phone two answers sit side by side; three or more stack with Cancel at the bottom, nearest the thumb.
 A text-variant answer gets a quiet fill on a phone so it never floats as a bare word.
 
-**Swipe down (phones):** the card follows the finger; let go past a quarter of its height (where the finger is, never how fast it moved) and it leaves from
+**Swipe down (phones):** the card follows the finger; let go past a quarter of its height, or flick, and it leaves from
 where it was let go; otherwise it settles back. It does not start on a field or a slider, or while the content inside
 is scrolled. It is never the only way out.
 
@@ -4792,7 +4792,7 @@ light scrim; a tool panel keeps the float tint.
 Opening, closing, `[data-close]`, focus and events work exactly like the [dialog](#dialog) (`S4.sheet.open/close`
 are the same functions). Opening never focuses a text field (decision 0049); `data-autofocus` on a button picks that button.
 `.s4-sheet-handle` in older markup draws nothing. On a phone a swipe down puts a panel away (it follows the finger, and
-leaves past a quarter of its height, by where the finger lets go and never by its speed); it never starts on a field, a slider or scrolled content, and it is
+leaves past a quarter of its height or after a flick); it never starts on a field, a slider or scrolled content, and it is
 never the only way out.
 
 **Modal or tool panel?** A panel that is a short task you finish or cancel (Add Expense) is modal: the default. A

@@ -8,9 +8,9 @@ All notable changes to Orion are recorded here. The format follows [Keep a Chang
 
 ## [1.3.0] - Unreleased
 
-Round 95 (decision 0101, the owner's answers to the How It Feels quiz, 2026-12-14, branch `round95/feel-rules`): input, not momentum; rounded while reordering; no novelty shapes.
+Round 95 (decision 0101, the owner's answers to the How It Feels quiz, 2026-12-14, branch `round95/feel-rules`): precise controls by the finger; rounded while reordering; no novelty shapes.
 
-- Fixed: a dialog or panel swiped down on a phone also left on a fast flick (24px or more at over 0.5px/ms), a commit decided by speed. Only where the finger lets go decides now (past a quarter of its height); the leave and the settle are unchanged. Everything else (swipe actions, sliders incl. Magnetic, reorder, boards, scrollers) was already position-only.
+- Decision: precise controls (anything that picks a value or a place: slider, reorder landing, a committing swipe action) go only by where the finger is, never a fast throw, and settle smoothly; all already did. Owner refined it on 2026-12-14: opening and closing gestures, such as swiping a dialog or panel down, keep their flick. No behavior change.
 - Changed: while a `[data-reorder]` list is being reordered every row is fully rounded (`data-reordering` on the list and its group): a segmented list's rows take the group corner from the lift until the dropped row has settled, so the lifted row and the end rows never show small or changing corners. No animated radius.
 - Added: no novelty shapes (decision 0101): the page checker fails an Orion element clipped with `polygon()`, `path()`, `shape()`, `circle()` or `ellipse()` (`tests/fixtures/bad-novelty-shape.html`), `npm run check:words` bans the phrases, and the spec, shape and motion foundations and the skill say it.
 

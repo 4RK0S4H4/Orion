@@ -7,8 +7,8 @@ system fits together and [`decisions/README.md`](decisions/README.md) for where 
 
 ## Now (2026-12-14, round 95, branch `round95/feel-rules`): how it feels, built
 
-Decision [0101](decisions/0101-how-it-feels.md) from the owner's How It Feels answers: no momentum (the phone dialog and panel
-swipe-down flick is gone; everything else was position-only), every row rounded from the lift to the settle of a reorder
+Decision [0101](decisions/0101-how-it-feels.md) from the owner's How It Feels answers: precise controls by the finger (slider, reorder, committing swipe already were; the dialog and panel
+swipe-down keeps its flick, owner refined), every row rounded from the lift to the settle of a reorder
 (`data-reordering`), no novelty shapes (page-checker lint, words ban). Focus rings are another round. **Next:** the owner
 reviews reordering a segmented list on a phone; merge `round95/feel-rules` into `s4-orion`.
 

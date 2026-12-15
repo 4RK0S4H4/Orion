@@ -42,7 +42,7 @@ opened. It **emerges** out of its button, or up from the bottom edge (Emerge, de
 is filled. On a phone two answers sit side by side; three or more stack with Cancel at the bottom, nearest the thumb.
 A text-variant answer gets a quiet fill on a phone so it never floats as a bare word.
 
-**Swipe down (phones):** the card follows the finger; let go past a quarter of its height (where the finger is, never how fast it moved) and it leaves from
+**Swipe down (phones):** the card follows the finger; let go past a quarter of its height, or flick, and it leaves from
 where it was let go; otherwise it settles back. It does not start on a field or a slider, or while the content inside
 is scrolled. It is never the only way out.
 

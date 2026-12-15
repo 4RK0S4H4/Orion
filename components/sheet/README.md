@@ -32,7 +32,7 @@ light scrim; a tool panel keeps the float tint.
 Opening, closing, `[data-close]`, focus and events work exactly like the [dialog](../dialog/) (`S4.sheet.open/close`
 are the same functions). Opening never focuses a text field (decision 0049); `data-autofocus` on a button picks that button.
 `.s4-sheet-handle` in older markup draws nothing. On a phone a swipe down puts a panel away (it follows the finger, and
-leaves past a quarter of its height, by where the finger lets go and never by its speed); it never starts on a field, a slider or scrolled content, and it is
+leaves past a quarter of its height or after a flick); it never starts on a field, a slider or scrolled content, and it is
 never the only way out.
 
 **Modal or tool panel?** A panel that is a short task you finish or cancel (Add Expense) is modal: the default. A
