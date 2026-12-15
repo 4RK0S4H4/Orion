@@ -38,9 +38,21 @@ for (const rel of pages) {
     const line = text.split('\n').find((l) => l.startsWith('- ' + q.label + ':')) || '';
     if (!line.includes(`${v} (${o.label})`)) fail(`${rel}: ${spec} copied as "${line}", wanted "${v} (${o.label})"`);
   }
+  // every question has its own Notes field right under its option cards; what is typed is saved, copied under the answer and kept
+  for (const q of demo.questions) {
+    const nf = pg.locator(`.rv-qnote[data-qnote="${q.id}"] textarea`);
+    if ((await nf.count()) !== 1) { fail(`${rel}: question ${q.id} has ${await nf.count()} Notes fields`); continue; }
+    const under = await nf.evaluate((t, id) => { const g = t.closest('.rv-qnote').previousElementSibling; return !!g && (g.classList.contains('rv-group') || !!g.querySelector('.rv-opt')) && (!document.querySelector('.rv-card[data-pick^="' + id + ':"]') || g.classList.contains('rv-group')); }, q.id);
+    if (!under) fail(`${rel}: question ${q.id}: the Notes field is not right under its options`);
+    await nf.scrollIntoViewIfNeeded(); await nf.tap(); await nf.fill('note for ' + q.id); await pg.waitForTimeout(100);
+    await pg.locator('[data-copy-page]').scrollIntoViewIfNeeded(); await pg.locator('[data-copy-page]').tap(); await pg.waitForTimeout(250);
+    const lines = (await pg.evaluate(() => navigator.clipboard.readText())).split('\n'), at = lines.findIndex((l) => l.startsWith('- ' + q.label + ':'));
+    if (at < 0 || lines[at + 1] !== '  Notes: note for ' + q.id) fail(`${rel}: ${q.id} note not copied right under its answer (got "${lines[at + 1]}")`);
+  }
   // saved: reload and the last pick of each question is still selected
   await pg.reload(); await pg.waitForTimeout(600);
   for (const q of demo.questions) { const n = await pg.locator(`.rv-card[data-pick^="${q.id}:"][aria-checked="true"]`).count(); if (n !== 1) fail(`${rel}: after reload question ${q.id} has ${n} picked cards`); }
+  for (const q of demo.questions) { const v = await pg.locator(`.rv-qnote[data-qnote="${q.id}"] textarea`).inputValue(); if (v !== 'note for ' + q.id) fail(`${rel}: after reload the note of ${q.id} is "${v}"`); }
   console.log(`${rel}: ${picks.length} option cards tapped, copied and reloaded`);
   await ctx.close();
 }

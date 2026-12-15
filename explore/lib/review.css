@@ -71,6 +71,7 @@
   .rv-opts { display: flex; flex-wrap: wrap; gap: var(--s4-space-2); }
   .rv-opt b { font-weight: inherit; }
   .rv-opt span:not(.s4-chip-check)::before { content: "· "; }
+  .rv-qnote { margin-block-start: var(--s4-space-3); max-inline-size: 72ch; }
   .rv-extra { font-size: var(--md-sys-typescale-body-small-size); color: var(--md-sys-color-on-surface-variant); }
   .rv-extra:empty { display: none; }
   .rv-acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s4-space-2); }
