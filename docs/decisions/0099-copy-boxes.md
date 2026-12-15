@@ -106,11 +106,13 @@ feels too subtle for the table."
   focus layer); the hovered cell shows its own rounded layer. Ticked rows keep their selected look.
 - **One state at a time:** while a drag selects a range nothing hovers (only the range shape), and while a copy's fill shows
   nothing hovers either, and the range's neutral shape steps aside under it.
-- **A copy fills what went:** the copied cell, range or run of rows fills, under its text, in the **success container**
-  (`--s4-color-success-container`, a fixed status token, so it is never the screen's accent job and reads the same with every
-  accent) on the same rounded shape, for 1.5 s, then fades out on State. Copied rows drop their selected fill for that time
-  and take `on-success-container` (in medium and high contrast the selected rows' text is white). Text on the fill: worst
-  4.95:1 over light and dark, standard, medium and high contrast, neutral and tinted surfaces and seven accents.
+- **A copy fills what went:** the copied cell, range or run of rows fills, under its text, in a **stronger neutral**:
+  `on-surface` at 1.5 times `--s4-selection-neutral-opacity` (18%, against the range's 12%), no hue, so it is never the
+  screen's accent job and reads the same with every accent; on the same rounded shape, for 1.5 s, then it fades out on
+  State. The owner saw four fills at 390 light and dark (none, this neutral, the inverse surface, the accent's container)
+  and picked this one: "I like the concept, not sure how I feel about the color tho or any color to indicate copied ... I
+  guess B" (a green success container was built first and dropped). Copied rows drop their selected fill for that time and
+  take the table's own text colour (in medium and high contrast the selected rows' text is white).
 - **And a "Copied" pill says it:** the tooltip (core: glass, 0042 and 0097, its hairline edge 0088; it emerges from what was
   copied, 0091; its words never scale) with a check before the words: "Copied" for a cell, "Copied 9 Cells" for a range,
   "Copied 2 Rows" for rows (the number in the words, Title Case). It hangs above what was copied, below it where there is no
@@ -138,7 +140,7 @@ The rounded shapes (round 0090) fit inside the copy pack's 8 KB (7.99 KB) with c
 ## Proof
 `npm run test:copy` (`tests/copy.mjs`): TSV and HTML escaping; no row hover in a table that copies (a cell's hover leaves
 its row's background as it was), no hover mid-drag, the Copied pill's words for a cell, a range and rows, one at a time,
-inside the window (below the cell at the top edge, at 390 wide), gone after 1.5 s, the fill in the success container, a
+inside the window (below the cell at the top edge, at 390 wide), gone after 1.5 s, the fill in the 18% neutral, a
 default table's row hover kept, and every table behaviour with copying on (round 99); the range is one rounded shape over exactly its cells (no row
 line across it), a cell's flash and ring are rounded, a copied range and copied rows flash as rounded shapes, and the table
 page draws no shape; a box, a field, Copy All in each format and the menu, a cell, a

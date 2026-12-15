@@ -1739,7 +1739,7 @@ small layer on top, with no other markup or stylesheet. With the attributes on, 
 - **Ranges** (`data-copy-range`): a rectangle of cells by Shift+click, a mouse drag across cells or Shift with the arrows,
   drawn as one rounded shape; Ctrl/⌘+C copies it (otherwise the selected rows, else the focused cell). Here Shift+click
   selects rows only by their checkboxes.
-- **A copy says it:** what went fills in the success container for 1.5 s and a "Copied" pill (the tooltip) names it
+- **A copy says it:** what went fills in a stronger neutral (no hue) for 1.5 s and a "Copied" pill (the tooltip) names it
   ("Copied 9 Cells", "Copied 2 Rows"); the live region says it too. Rows and ranges go as TSV and an HTML table, so they
   paste as a table in Excel, Sheets and Numbers. Headers never copy. Values stay on one line (`data-wrap` lets a column wrap).
 
@@ -3054,9 +3054,9 @@ focus ring's line inside that same layer, concentric with a range's corner. The 
 **Clearer feedback (owner, 2026-12-14, round 99): the cell is what you act on.** Only the hovered cell shows its layer; the
 row draws no hover or press there (a row the keyboard is on keeps its focus layer; ticked rows keep their selected look).
 While a drag selects a range nothing hovers, only the range shape. **A copy fills what went**: the cell, the range, or each
-run of touching rows fills, under its text, in the success container (`--s4-color-success-container`, a fixed status token,
-so never the screen's accent job) on the same rounded shape for 1.5 s, then fades on State; nothing hovers over it and the
-range's neutral shape steps aside meanwhile; copied rows drop their selected fill and take `on-success-container` for that
+run of touching rows fills, under its text, in a stronger neutral (`on-surface` at 1.5 times
+`--s4-selection-neutral-opacity`, 18%: no hue, so never the screen's accent job; the owner's pick, 2026-12-14) on the same rounded shape for 1.5 s, then fades on State; nothing hovers over it and the
+range's neutral shape steps aside meanwhile; copied rows drop their selected fill and take the table's text colour for that
 time. **A "Copied" pill says it**: the tooltip (core: glass with its hairline edge, emerging from what was copied) with a
 check, "Copied", "Copied 9 Cells" or "Copied 2 Rows", above what went (below where there is no room), inside the window, one
 at a time, gone after 1.5 s; it describes nothing (the live region says it). Enter on a cell and Ctrl/⌘+C show the same.

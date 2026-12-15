@@ -188,7 +188,7 @@ small layer on top, with no other markup or stylesheet. With the attributes on, 
 - **Ranges** (`data-copy-range`): a rectangle of cells by Shift+click, a mouse drag across cells or Shift with the arrows,
   drawn as one rounded shape; Ctrl/⌘+C copies it (otherwise the selected rows, else the focused cell). Here Shift+click
   selects rows only by their checkboxes.
-- **A copy says it:** what went fills in the success container for 1.5 s and a "Copied" pill (the tooltip) names it
+- **A copy says it:** what went fills in a stronger neutral (no hue) for 1.5 s and a "Copied" pill (the tooltip) names it
   ("Copied 9 Cells", "Copied 2 Rows"); the live region says it too. Rows and ranges go as TSV and an HTML table, so they
   paste as a table in Excel, Sheets and Numbers. Headers never copy. Values stay on one line (`data-wrap` lets a column wrap).
 

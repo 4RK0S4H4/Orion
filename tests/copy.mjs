@@ -7,7 +7,7 @@
    2b. the range is one rounded shape over exactly its cells (no row line across it), a cell's flash and ring are rounded,
       a copied range and copied rows flash as rounded shapes (owner, 2026-12-14);
    2c. in a table that copies cells the row draws no hover (the cell does), nothing hovers mid-drag, and a copy fills what went
-      in the success container with a Copied pill (the tooltip) that says "Copied", "Copied 9 Cells" or "Copied 2 Rows", one at
+      in a stronger neutral (on-surface at 18%, no hue) with a Copied pill (the tooltip) that says "Copied", "Copied 9 Cells" or "Copied 2 Rows", one at
       a time, inside the viewport, gone after about 1.5s (owner, 2026-12-14);
    3. the table opt-in is off by default: on the table reference page (no data-copy-* anywhere) no cell takes focus, a click
       on a row still selects it (and its row still hovers), Ctrl+C is the browser's own, and the copy pack wires and draws nothing.
@@ -140,10 +140,10 @@ const pill = () => p.evaluate(() => { const t = [...document.querySelectorAll('.
     inside: !!r && r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight }; });
 await p.keyboard.press('Control+c'); await p.waitForTimeout(60);
 const p3 = await pill(), fill3 = await p.evaluate(() => { const f = document.querySelector('.s4-copy-flash[data-s4-on]'); return f && getComputedStyle(f, '::after').backgroundColor; });
-const want = await p.evaluate(() => { const d = document.createElement('i'); d.style.color = 'var(--s4-color-success-container)'; document.body.append(d); const c = getComputedStyle(d).color; d.remove(); return c; });
+const want = await p.evaluate(() => { const d = document.createElement('i'); d.style.color = 'color-mix(in srgb, var(--md-sys-color-on-surface) calc(var(--s4-selection-neutral-opacity) * 150%), transparent)'; document.body.append(d); const c = getComputedStyle(d).color; d.remove(); return c; });
 expect(p3.n === 1 && p3.words === 'Copied 9 Cells' && p3.icon && !p3.described && p3.inside, 'a 3 by 3 range copied: one pill, "Copied 9 Cells", with a check, describing nothing (the live region says it), inside the viewport', p3);
 const hex = (c) => { const n = c.match(/[\d.]+/g).slice(0, 3).map(Number); return (/^color\(/.test(c) ? n.map((v) => v * 255) : n).map(Math.round).join(); };
-expect(!!fill3 && hex(fill3) === hex(want), 'what was copied fills in the success container (not the 12% neutral layer)', { fill3, want });
+expect(!!fill3 && hex(fill3) === hex(want), 'what was copied fills in the stronger neutral, on-surface at 18% (no hue; more than the 12% range)', { fill3, want });
 await p.keyboard.press('Escape'); await p.keyboard.press('Escape');
 await p.click(T + ':nth-child(4) td:nth-child(3)'); await p.waitForTimeout(60);
 const p1 = await pill(), copied = await p.evaluate(() => ({ table: document.querySelector('#orders').getAttribute('data-s4-copied'), live: [...document.querySelectorAll('[aria-live]')].map((x) => x.textContent).join('|') }));

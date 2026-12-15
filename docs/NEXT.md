@@ -10,7 +10,7 @@ system fits together and [`decisions/README.md`](decisions/README.md) for where 
 The owner: "it's hard to tell if I actually copied it ... when I start dragging ideally the row hover doesn't happen ... I
 want a clearer indicator that it was copied." An amendment to decision [0099](decisions/0099-copy-boxes.md): in a table
 with `data-copy-cells` / `data-copy-range` only the cell hovers (no row hover or press), nothing hovers mid-drag or over a
-fresh copy; a copy fills what went in the success container for 1.5 s and a "Copied" pill (core's tooltip, now
+fresh copy; a copy fills what went in a stronger neutral (on-surface 18%, no hue: the owner's pick B) for 1.5 s and a "Copied" pill (core's tooltip, now
 `S4.tooltip.show(el, words, { icon, ms })`) says "Copied", "Copied 9 Cells" or "Copied 2 Rows". The copy box and a field's
 Copy are unchanged. It stays one table: `tests/copy.mjs` part 4 turns copying on for every table on the table page and
 proves sorting, filtering, virtual rows, selection, the selection bar, editing, the row menu, density and right-to-left.

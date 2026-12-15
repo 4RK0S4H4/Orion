@@ -8937,13 +8937,13 @@
      grid lines by space-1 on the list segment's corner, in the neutral selection (on-surface, translucent); State fades it;
      the text never moves. The cell is what you act on, so its row draws no hover or press there, and nothing hovers while a
      drag selects or over what was just copied: one state at a time. A copy fills what went, under its text, in the fixed
-     success container (not an accent job), with the Copied pill (copy.js). The shapes live in the table's .s4-table-wrap
+     stronger neutral (on-surface at 1.5 times the selection's opacity, no hue: owner, 2026-12-14), with the Copied pill (copy.js). The shapes live in the table's .s4-table-wrap
      (positioned, the scroller). [data-s4copy] is the mark copy.js leaves on a table it wired. */
   .s4-copy-shape { position: absolute; inset: 0; pointer-events: none; }   /* at the start corner (its size is set) */
-  .s4-copy-flash { z-index: -1; --_c: var(--s4-color-success-container); --_n: 1; }
+  .s4-copy-flash { z-index: -1; --_n: calc(var(--s4-selection-neutral-opacity) * 1.5); }
   :has(> [data-s4copy]) { isolation: isolate; }
   .s4-table:is([data-copy-cells], [data-copy-range]) tr[tabindex]:not(:focus-visible) { --_state: 0; }
-  .s4-table[data-s4-copied="rows"] tbody tr:is([aria-selected], :has(> [data-check] :checked)) { background: none; color: var(--s4-color-on-success-container); }
+  .s4-table[data-s4-copied="rows"] tbody tr:is([aria-selected], :has(> [data-check] :checked)) { background: none; color: inherit; }
   .s4-table[data-s4copy] td[tabindex]:not([data-pin]) { position: relative; }
   .s4-table[data-s4copy] td[tabindex]:not([data-edit]) { cursor: copy; outline: none; }   /* its ring is its layer's (below) */
   :is(.s4-copy-shape, .s4-table[data-s4copy] tr:not(:focus-visible) > td[tabindex]:not([data-edit]))::after {

@@ -6915,7 +6915,7 @@ S4.register('month', function (scope) {
         el.setAttribute('data-s4-on', '');
       });
       list.slice(out.length).forEach(off);
-      /* a copy: what went fills in the success container (under its text) and the Copied pill says it; both leave together */
+      /* a copy: what went fills in the stronger neutral (under its text) and the Copied pill says it; both leave together */
       if (blink && out.length) {
         clearTimeout(held);
         held = setTimeout(function () { list.forEach(off); table.removeAttribute('data-s4-copied'); }, 1500);
