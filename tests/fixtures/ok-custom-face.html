@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en" data-type-display="custom">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Custom Display Face</title>
+<!-- Known-good fixture (round 101, decision 0104): bring your own heading face. The app self-hosts the woff2 and writes
+     @font-face, then names the face once in --md-ref-typeface-brand on <html> and sets data-type-display="custom" (or
+     calls S4.theme({ display }) with the same stack). Text, labels and numbers stay Inter. The file here is Inter renamed
+     so the repo carries no extra font; tests/custom-face.mjs proves the headings use the name. -->
+<link rel="stylesheet" href="../../components/orion.core.min.css">
+<style>
+  @font-face { font-family: "Brand Display"; src: url("../../components/assets/inter-variable.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+  html { --md-ref-typeface-brand: "Brand Display", Inter, system-ui, sans-serif; }
+</style>
+<script src="../../components/orion.core.min.js"></script>
+<script src="../../components/assets/icons-app.js" defer></script>
+</head>
+<body>
+<main style="padding: 16px">
+  <h1 class="s4-headline-large" id="h">Dinner Plan</h1>
+  <p class="s4-body-large" id="t">Three meals planned.</p>
+  <button class="s4-button" data-variant="filled" id="b" type="button">Add Meal</button>
+  <section data-type-display="inter" id="r"><h2 class="s4-title-large" id="h2">Back to Inter</h2></section>
+</main>
+</body>
+</html>

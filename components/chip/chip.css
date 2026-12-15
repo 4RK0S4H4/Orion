@@ -6,9 +6,10 @@
      <span class="s4-chip" data-type="input">Office<button class="s4-chip-remove" type="button" aria-label="Remove Office"></button></span>
    </div>
    32dp pill, filled surface-container-highest (decision 0023: no outlines). Selected filter chips are inverse-surface
-   and a check that slides in (chip.js adds .s4-chip-check). data-elevated swaps the outline for a level-1 shadow.
+   and nothing slides in (decision 0043). data-elevated swaps the outline for a level-1 shadow.
    Leading .s4-icon or .s4-chip-avatar (24dp image or initials). chip.js fires s4-change { pressed } on filter chips and
-   s4-remove (cancelable) on input chips before removing them. */
+   s4-remove (cancelable) on input chips before removing them. data-scroll keeps a set on one scrolling row that fades
+   out on the side where chips are out of sight (round 0101). */
 @layer s4.components {
   .s4-chip-set {
     display: flex;
@@ -27,7 +28,19 @@
        stay aligned with what is above and below */
     padding: var(--s4-space-2);
     margin: calc(var(--s4-space-2) * -1);
-    scroll-padding-inline: var(--s4-space-2);
+    scroll-padding-inline: var(--s4-space-6);   /* a chip the keyboard reaches lands clear of the fade (round 0101; at a step the browser would call a chip 85% in view seen, and leave its words cut) */
+  }
+  /* round 0101: the side with more chips out of sight fades into the page (a mask, no shadow, so it follows any surface or
+     glass behind it); chip.js sets --_a (start) and --_z (end), the steps out of sight, and the fade is 0 to 1 of a step, so the fade grows with the
+     scroll and a row at rest on its first chip fades only at its end. Without the script the row only clips, as before. */
+  .s4-chip-set[data-scroll] {
+    --_fw: var(--s4-space-6);
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 calc(var(--_fw) * clamp(0, var(--_a, 0), 1)), #000 calc(100% - var(--_fw) * clamp(0, var(--_z, 0), 1)), transparent);
+    mask-image: linear-gradient(to right, transparent, #000 calc(var(--_fw) * clamp(0, var(--_a, 0), 1)), #000 calc(100% - var(--_fw) * clamp(0, var(--_z, 0), 1)), transparent);
+  }
+  .s4-chip-set[data-scroll]:dir(rtl) {
+    -webkit-mask-image: linear-gradient(to left, transparent, #000 calc(var(--_fw) * clamp(0, var(--_a, 0), 1)), #000 calc(100% - var(--_fw) * clamp(0, var(--_z, 0), 1)), transparent);
+    mask-image: linear-gradient(to left, transparent, #000 calc(var(--_fw) * clamp(0, var(--_a, 0), 1)), #000 calc(100% - var(--_fw) * clamp(0, var(--_z, 0), 1)), transparent);
   }
   .s4-chip-set[data-scroll]::-webkit-scrollbar { display: none; }
   .s4-chip-set[data-scroll] > .s4-chip { flex: none; }

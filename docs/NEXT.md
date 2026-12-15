@@ -5,6 +5,14 @@
 Read [`spec.md`](spec.md) for every rule that holds today, by topic (round 0074), [`framework.md`](framework.md) for how the
 system fits together and [`decisions/README.md`](decisions/README.md) for where each rule came from. The full log up to 2026-11-13 is in [`history/NEXT-2026-10-to-11-13.md`](history/NEXT-2026-10-to-11-13.md).
 
+## Now (2026-12-15, round 101, branch `round101/app-lessons`): lessons from the first real app
+
+Decision [0104](decisions/0104-lessons-from-the-first-real-app.md): checker rules (undefined or invented tokens, shadows,
+hand-made buttons, hand-built `font:` shorthands, custom face, pack detection from the live page), a fading and keyboard
+reachable scrolling chip row, the own heading face recipe, and "Using Orion in an app" guidance with the Orion report.
+Shorthand tokens were declined (budget, `font-variant` reset). **Next:** the owner checks the chip row
+([`components/chip/chip.html`](../components/chip/chip.html)) at 390, then merges `round101/app-lessons`.
+
 ## Now (2026-12-15, round 99, branch `round99/table-copy-feedback`): clearer feedback in tables that copy
 
 The owner: "it's hard to tell if I actually copied it ... when I start dragging ideally the row hover doesn't happen ... I

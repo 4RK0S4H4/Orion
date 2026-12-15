@@ -388,7 +388,7 @@
   }
   /* a typeface dial also takes a font-family value, so it is never checked as a preset */
   function brandOk(d, v, el) {
-    if (d.key === 'density' && v === 'roomy' && !onSite(el)) { warnOnce('S4: theme density "roomy" ignored (not written); roomy is for body.s4-site (decision 0056).'); return false; }
+    if (d.key === 'density' && v === 'roomy' && !onSite(el)) { warnOnce('S4: theme density "roomy" ignored (not written); roomy is for body.s4-site.'); return false; }
     return d.prop ? true : dialOk(d.attr, d.key, v);
   }
   /* save (decisions 0067, 0081): a storage key ('app-theme'), true (keep saving under the key in use) or false or null

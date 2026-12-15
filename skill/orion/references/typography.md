@@ -35,6 +35,17 @@
   knowing for `custom`: Didone `Didot, "Bodoni 72", "Bodoni MT", "Bodoni Moda", ui-serif, serif`; condensed
   `"DIN Condensed", "Avenir Next Condensed", "Roboto Condensed", "Arial Narrow", sans-serif`; classical humanist
   `Optima, Candara, "Noto Sans", sans-serif`.
+- **One way to say a text style (decision 0104).** Put the class `s4-<role>` on the element (`s4-title-medium`, `s4-body-large`,
+  `s4-label-small`), plus `s4-emphasized` for the heavier weight of that role: face, size, line height, tracking and
+  weight come together, also in markup a script writes. Do not assemble `font: weight size/line family` from
+  `--md-sys-typescale-*` tokens in an app's CSS: the shorthand has no place for the role's tracking (Inter is tuned with
+  it) and resets tabular figures. The page checker warns on it. A role's weight alone is `--md-sys-typescale-emphasized-<role>-weight`.
+- **Bring your own heading face (decision 0104).** Orion stays Inter for text; a brand may add a heading face. Self-host
+  one woff2 (license permitting), write its `@font-face` with `font-display: swap`, then name it once on `<html>`, before
+  first paint: `<html data-type-display="custom">` and `html { --md-ref-typeface-brand: "Brand Display", Inter, system-ui,
+  sans-serif; }`. Or `S4.theme.restore(key, { display: '"Brand Display", Inter, system-ui, sans-serif' })`: same result.
+  Display, headline and title-large use it with no tracking; everything else stays Inter; a region may return with
+  `data-type-display="inter"`. Loading from a CDN is warned about (self-host: privacy, speed, no flash).
 - **Kicker** (decision 0063): the short label above an editorial title or a post's section is `.s4-kicker`: the accent,
   real small capitals where the text face has them (`font-variant-caps: all-small-caps`, synthesis off, a size up and
   `--s4-type-caps-tracking` apart), the emphasized label in Title Case in Inter, which has none. Never faked. There is

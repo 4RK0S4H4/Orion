@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Known Bad: Invented Tokens</title>
+<!-- Known-bad fixture (round 101, decision 0104). tests/checker.mjs expects the page checker to FAIL on this page: a var()
+     of a --s4- name Orion does not define (with a fallback that hides it), a declaration of one in Orion's namespace, and an
+     inset box-shadow drawing a ring. Never "fix" it. -->
+<link rel="stylesheet" href="../../components/orion.core.min.css">
+<style>
+  .bt-cup { --s4-cup-ratio: 1; box-shadow: inset 0 0 0 5px var(--md-sys-color-secondary-container); }
+  .bt-name { font-weight: var(--s4-weight-emphasized, 600); }
+</style>
+<script src="../../components/orion.core.min.js"></script>
+<script src="../../components/assets/icons-app.js" defer></script>
+</head>
+<body>
+<main style="padding: 16px">
+  <h1 class="s4-headline-medium">Cups</h1>
+  <p class="bt-name s4-body-medium">Two cups <span class="bt-cup">2</span></p>
+</main>
+</body>
+</html>

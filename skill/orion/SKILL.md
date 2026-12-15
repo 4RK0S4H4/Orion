@@ -112,6 +112,16 @@ from `landing.html`, `site.html`, `pricing.html`, `blog.html` (+ `article.html` 
   `inter-variable.woff2` with its own `@font-face` (same family name) after the stylesheet. Every page has the skip link, landmarks, a meta description, Open Graph tags and `theme-color`
   for light and dark. `data-density="roomy"` widens margins, gaps and section rhythm for content-heavy sites.
 
+## Using Orion in an app (decision 0104)
+
+Orion is the base and the rules, not a cage: an app should be tailored to its purpose. In practice:
+
+- **Use Orion for anything it has.** A choice or filter is `.s4-chip` (a row that must stay one line is `data-scroll`), an action `.s4-button`, a text style the class `.s4-<role>` (+ `.s4-emphasized`), never a hand-written `font:` shorthand or your own button with its own hover and focus.
+- **Make the app's signature pieces from Orion's rules** in the app's own stylesheet with an app prefix (`.mp-cup`): tokens only, both color modes, a named motion pattern or none, no shadows. Never invent a `--s4-` or `--md-sys-` token and never `var(--s4-x, fallback)` for one Orion lacks: declare your own (`--mp-x`), or log what is missing. The checker fails both.
+- **A heading face of its own** is allowed: self-host one woff2 and set `data-type-display="custom"` plus `--md-ref-typeface-brand` (see typography); Inter stays the text face.
+- **Log what is broken or missing** (the from-app issue form, below); a piece two apps need is promoted into Orion by the owner, not copied.
+- **End each app round with a short "Orion report":** pieces used, custom pieces made (and why Orion had none), deviations from a rule, issues logged.
+
 ## Make it this app's own (brand dials)
 
 Orion looks finished with no settings. When an app has a character of its own, give it one with the brand dials, in

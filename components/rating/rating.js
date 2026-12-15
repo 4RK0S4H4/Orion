@@ -9,8 +9,9 @@
 (function () {
   var S4 = window.S4, uid = 0;
   var STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.6 5.5 6 .8-4.4 4.2 1.1 6-5.3-2.9-5.3 2.9 1.1-6-4.4-4.2 6-.8z"/></svg>';
+  function span(c, t) { var e = document.createElement('span'); e.className = c; if (t != null) e.textContent = t; return e; }
   function star(fill) {
-    var s = document.createElement('span'); s.className = 's4-rating-mark';
+    var s = span('s4-rating-mark');
     s.innerHTML = '<span class="s4-rating-empty">' + STAR + '</span><span class="s4-rating-full">' + STAR + '</span>';
     if (fill != null) s.style.setProperty('--_fill', (fill * 100) + '%');
     return s;
@@ -28,12 +29,12 @@
           raw = Math.max(0, Math.min(max, +raw || 0));
           var v = Math.round(raw * 2) / 2;   /* the stars show halves; the number says the real value */
           r.innerHTML = '';
-          var stars = document.createElement('span'); stars.className = 's4-rating-stars';
+          var stars = span('s4-rating-stars');
           for (var i = 0; i < max; i++) stars.appendChild(star(Math.max(0, Math.min(1, v - i))));
           r.appendChild(stars);
-          var num = document.createElement('span'); num.className = 's4-rating-value'; num.textContent = nf.format(raw); r.appendChild(num);
+          r.appendChild(span('s4-rating-value', nf.format(raw)));
           var count = r.dataset.count;
-          if (count) { var c = document.createElement('span'); c.className = 's4-rating-count'; c.textContent = '(' + new Intl.NumberFormat(lang).format(+count) + ')'; r.appendChild(c); }
+          if (count) r.appendChild(span('s4-rating-count', '(' + new Intl.NumberFormat(lang).format(+count) + ')'));
           r.setAttribute('role', 'img');
           r.setAttribute('aria-label', 'Rated ' + nf.format(raw) + ' out of ' + max + (count ? ', ' + new Intl.NumberFormat(lang).format(+count) + ' ' + (+count === 1 ? 'review' : 'reviews') : ''));
         };
@@ -45,7 +46,7 @@
       var name = r.dataset.name || ('s4-rating-' + (++uid));
       var labels = (r.dataset.labels || '').split(',').map(function (s) { return s.trim(); });
       var required = r.hasAttribute('data-required');
-      var row = document.createElement('span'); row.className = 's4-rating-stars';
+      var row = span('s4-rating-stars');
       var radios = [];
       for (var i = 1; i <= max; i++) {
         var lab = document.createElement('label'); lab.className = 's4-rating-star';
@@ -55,7 +56,7 @@
         lab.appendChild(inp); lab.appendChild(star(null));
         row.appendChild(lab); radios.push(inp);
       }
-      var words = document.createElement('span'); words.className = 's4-rating-value'; words.setAttribute('aria-hidden', 'true');
+      var words = span('s4-rating-value'); words.setAttribute('aria-hidden', 'true');
       var legend = r.querySelector(':scope > legend');
       if (legend) legend.after(row); else r.prepend(row);
       row.after(words);

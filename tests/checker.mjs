@@ -66,6 +66,9 @@
      bad-amount-decimals.html  a hero figure whose decimals are smaller than its whole part (decision 0102)
      loud-selection.html  the rail's place, an accent list row and an Ink Track painted back in the accent (a warning, decision 0082)
      loud-beside.html   accent tonal and text buttons beside a filled main action, and in a site header (a warning, decision 0085)
+     bad-app-tokens.html  a var() of an invented --s4- token with a fallback, a declared --s4- name, an inset box-shadow (decision 0104)
+     loud-app-craft.html  a hand-made button with its own hover, font shorthands without tracking, a custom face still named Inter (warnings, 0104)
+     loud-lean-packs.html a pack rendered by a script is used, a linked pack nothing uses warns (decision 0104)
    Usage: node tests/checker.mjs */
 import { spawnSync } from 'node:child_process';
 import { createServer } from 'node:http';
@@ -153,6 +156,9 @@ const CASES = [
   ['bad-amount-decimals.html', /the decimals of the amount "\$1,284\.50" are [\d.]+px beside a whole part of [\d.]+px[^\n]*\(small decimals\)/, 'a hero figure with shrunken decimals (decision 0102)'],
   ['bad-ua-border.html', /draws the browser's own outset border \(2px\): nothing is outlined/, 'a Orion button showing the browser\'s default outset border'],
   ['bad-novelty-shape.html', /is clipped to a polygon\(\)[^\n]*never a novelty shape \(decision 0101\)/, 'an Orion avatar clipped to a flower polygon (a novelty shape, decision 0101)'],
+  ['bad-app-tokens.html', /var\(--s4-weight-emphasized, …\) is a token Orion does not define; the fallback hides it/, 'a var() of an invented --s4- token hidden by its fallback (decision 0104)'],
+  ['bad-app-tokens.html', /declares --s4-cup-ratio, a name in Orion's namespace that Orion does not define/, 'an app declaring a name in Orion\'s --s4- namespace (decision 0104)'],
+  ['bad-app-tokens.html', /\.bt-cup → box-shadow: inset 0 0 0 5px/, 'an inset box-shadow drawing a ring in the page\'s own CSS (decision 0104)'],
 ];
 const ran = {};
 console.log('known-bad pages fail the page checker');
@@ -193,11 +199,20 @@ const WARN_CASES = [
   ['loud-beside.html', /an accent tonal button "Add Note" beside the filled main action "Reply"[^\n]*decision 0085/, 'an accent tonal button beside the filled main action (issue 161)'],
   ['loud-beside.html', /an accent text button "Customer" beside the filled main action "Reply"/, 'an accent text button beside the filled main action'],
   ['loud-beside.html', /an accent text button "Sign In" beside the filled main action "Start Free" in header/, 'a site header\'s accent text beside its filled action'],
+  ['loud-app-craft.html', /3 rules write a font shorthand from the type tokens by hand with no letter-spacing \(\.lc-lede; \.lc-foot; \.lc-note\)/, 'a font shorthand assembled by hand from the type tokens (decision 0104)'],
+  ['loud-app-craft.html', /\.lc-parts button:hover gives a button the page draws itself/, 'a button the page draws itself with its own hover look, found in the CSS (decision 0104)'],
+  ['loud-app-craft.html', /a hand-rolled control: button has no Orion class/, 'a hand-rolled button found on the page (decision 0104)'],
+  ['loud-app-craft.html', /data-type-display="custom" but --md-ref-typeface-brand still names Inter/, 'a custom display face that never names the face (decision 0104)'],
+  ['loud-lean-packs.html', /orion\.inputs\.min\.\* is linked but nothing on the page uses it/, 'a linked pack nothing uses still warns (decision 0104)'],
 ];
 const warned = {};
 for (const [file, re, what] of WARN_CASES) {
   const r = warned[file] || (warned[file] = spawnSync(process.execPath, [join(root, 'skill/orion/scripts/check.mjs'), join(root, 'tests/fixtures', file), '--out', join(root, 'tests/out/checker')], { encoding: 'utf8', timeout: 120000 }));
   expect(re.test(r.stdout), `${file}: ${what} is a warning (exit ${r.status})`);
+}
+{
+  const r = warned['loud-lean-packs.html'];
+  expect(!/orion\.data\.min\.\* is linked but nothing/.test(r.stdout), 'loud-lean-packs.html: a pack whose markup a script renders is not called unused (decision 0104)');
 }
 expect(warned['loud-beside.html'] && !/"Quiet (Tonal|Text)"/.test(warned['loud-beside.html'].stdout), 'loud-beside.html: neutral buttons are not warned about');
 

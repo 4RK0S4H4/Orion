@@ -3838,7 +3838,7 @@ chips in a chip set.
 | `disabled` / `aria-disabled="true"` | disabled | — |
 | `.s4-chip-set[data-select="single"]` | exactly one filter chip pressed | multi |
 | `.s4-chip-set[data-select="single"][data-clearable]` | at most one pressed: pressing the pressed chip clears it and none pressed means everything, so a set that narrows a collection needs no "All" chip and shows no accent fill at rest (decision 0070) | — |
-| `.s4-chip-set[data-scroll]` | one horizontally scrolling row | wraps |
+| `.s4-chip-set[data-scroll]` | one horizontally scrolling row: no scrollbar, the side with chips out of sight fades into the surface (a mask, no shadow), Tab scrolls the focused chip into view, right-to-left mirrors it; works with every chip behaviour above | wraps |
 
 32dp, corner `--s4-shape-chip`, label-large, filled (no outline), 18dp icons. A selected filter chip is
 `secondary-container` with `on-secondary-container` text (GitHub #9): the quiet accent, never the primary fill, so in a

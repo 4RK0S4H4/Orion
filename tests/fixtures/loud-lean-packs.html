@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Known Loud: Unused Pack</title>
+<!-- Known-loud fixture (round 101, decision 0104). Links the data and inputs packs. A script renders the data table (its class
+     built from parts, so only the live page shows it): the data pack is used and must not be called unused. Nothing uses the
+     inputs pack, which must still warn. Never "fix" it. -->
+<link rel="stylesheet" href="../../components/orion.core.min.css">
+<link rel="stylesheet" href="../../components/orion.data.min.css">
+<link rel="stylesheet" href="../../components/orion.inputs.min.css">
+<script src="../../components/orion.core.min.js"></script>
+<script src="../../components/assets/icons-app.js" defer></script>
+<script src="../../components/orion.data.min.js"></script>
+<script src="../../components/orion.inputs.min.js"></script>
+</head>
+<body>
+<main style="padding: 16px" id="m"><h1 class="s4-headline-medium">Parts</h1></main>
+<script>
+  var k = 's4-' + 'chart';
+  document.getElementById('m').insertAdjacentHTML('beforeend', '<div class="' + k + '" data-type="bar"><table class="s4-chart-table"><tbody><tr><th scope="row">A</th><td>1</td></tr></tbody></table></div>');
+</script>
+</body>
+</html>
