@@ -29,6 +29,7 @@
   .rv-titles b { font-size: var(--md-sys-typescale-title-medium-size); line-height: var(--md-sys-typescale-title-medium-line-height); font-weight: var(--md-sys-typescale-emphasized-title-medium-weight, 600); }
   .rv-titles small { font-size: var(--md-sys-typescale-body-medium-size); line-height: var(--md-sys-typescale-body-medium-line-height); color: var(--md-sys-color-on-surface-variant); }
   .rv-card[aria-checked="true"] .rv-titles small { color: inherit; }
+  .rv-tags { align-self: flex-start; display: flex; flex-wrap: wrap; gap: var(--s4-space-1); }
   .rv-tag { align-self: flex-start; }
   .rv-actions { display: flex; flex-wrap: wrap; gap: var(--s4-space-2); }
   .rv-badge { visibility: hidden; align-self: start; }

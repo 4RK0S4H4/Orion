@@ -439,7 +439,7 @@ window.S4_REVIEW_DEMOS = [
     id: 'app-pieces', title: 'App Pieces', href: 'explore/review-app-pieces.html',
     questions: [
       { id: 'hero', label: 'The lead card', help: 'The one big card that leads a screen.',
-        options: [{ v: 'A', label: 'Accent Block' }, { v: 'B', label: 'Picture Lead' }, { v: 'C', label: 'Big Type' }, { v: 'D', label: 'Leave It to Each App' }, { v: 'Other', label: 'Describe in notes' }] },
+        options: [{ v: 'A', label: 'Picture Lead' }, { v: 'B', label: 'Accent Block' }, { v: 'C', label: 'Big Type' }, { v: 'D', label: 'Leave It to Each App' }, { v: 'Other', label: 'Describe in notes' }] },
       { id: 'heading', label: 'A heading with an action', help: 'A section title with See All or add.',
         options: [{ v: 'A', label: 'Words at the End' }, { v: 'B', label: 'A Round Button at the End' }, { v: 'C', label: 'The Whole Heading Taps' }, { v: 'D', label: 'Leave It to Each App' }, { v: 'Other', label: 'Describe in notes' }] },
       { id: 'stats', label: 'Number tiles', help: 'A few numbers with labels, side by side.',
@@ -447,9 +447,9 @@ window.S4_REVIEW_DEMOS = [
       { id: 'days', label: 'A week of days', help: 'Seven days in a row, today and busy days marked.',
         options: [{ v: 'A', label: 'Pills With a Dot' }, { v: 'B', label: 'A Connected Week' }, { v: 'C', label: 'Tall Cells With a Count' }, { v: 'D', label: 'Leave It to Each App' }, { v: 'Other', label: 'Describe in notes' }] },
       { id: 'steps', label: 'One step at a time', help: 'Big text, Back and Next, progress, an optional timer.',
-        options: [{ v: 'A', label: 'A Big Step Card' }, { v: 'B', label: 'The Step Is the Screen' }, { v: 'C', label: 'All Steps, This One Open' }, { v: 'D', label: 'Leave It to Each App' }, { v: 'Other', label: 'Describe in notes' }] },
+        options: [{ v: 'A', label: 'The Step Is the Screen' }, { v: 'B', label: 'A Big Step Card' }, { v: 'C', label: 'All Steps, This One Open' }, { v: 'D', label: 'Leave It to Each App' }, { v: 'Other', label: 'Describe in notes' }] },
       { id: 'photo', label: 'A picture with a fallback', help: 'What shows when the picture is missing or fails.',
-        options: [{ v: 'A', label: 'A Drawn Plate' }, { v: 'B', label: 'A Quiet Tile' }, { v: 'C', label: 'The First Letter' }, { v: 'D', label: 'Leave It to Each App' }, { v: 'Other', label: 'Describe in notes' }] },
+        options: [{ v: 'A', label: 'A Quiet Tile' }, { v: 'B', label: 'A Drawn Plate' }, { v: 'C', label: 'The First Letter' }, { v: 'D', label: 'Leave It to Each App' }, { v: 'Other', label: 'Describe in notes' }] },
       { id: 'strict', label: 'How strictly apps follow Orion', help: 'Whether an app may make pieces of its own.',
         options: [{ v: 'A', label: 'Orion for Everything It Has, Signature Pieces From Its Rules' }, { v: 'B', label: 'Orion Only as a Starting Kit' }, { v: 'C', label: 'Everything From Orion, No Custom Pieces' }, { v: 'Other', label: 'Describe in notes' }] }
     ]
@@ -458,7 +458,7 @@ window.S4_REVIEW_DEMOS = [
     id: 'focus-fill-2', title: 'Focus That Fills In, Round 2', href: 'explore/review-focus-fill.html',
     questions: [
       { id: 'fill2', label: 'How the focus ring appears on the next control', help: 'Tab or arrow through the controls, or tap Step Focus.',
-        options: [{ v: 'C', label: 'Trace From the Near Point' }, { v: 'E', label: 'Dim Ring, Fills From the Near Point' }, { v: 'F', label: 'Shimmer From the Near Point' }, { v: 'G', label: 'Dim Ring, Then Brightens' }, { v: 'Other', label: 'Describe in notes' }] }
+        options: [{ v: 'A', label: 'Dim Ring, Fills From the Near Point' }, { v: 'B', label: 'Trace From the Near Point' }, { v: 'C', label: 'Shimmer From the Near Point' }, { v: 'D', label: 'Dim Ring, Then Brightens' }, { v: 'Other', label: 'Describe in notes' }] }
     ]
   },
   {
@@ -484,9 +484,9 @@ window.S4_REVIEW_DEMOS = [
     id: 'color-fit', title: 'Color From a Picture, and Fit to the Box', href: 'explore/review-color-fit.html',
     questions: [
       { id: 'color', label: 'Color from a picture', help: 'Where an app\u2019s accent comes from.',
-        options: [{ v: 'A', label: 'Today (Type or Pick an Accent)' }, { v: 'B', label: 'The Most Colorful Color in the Picture' }, { v: 'C', label: 'The Picture\u2019s Main Color' }, { v: 'D', label: 'Three Suggestions to Pick From' }, { v: 'Other', label: 'Describe in Notes' }] },
+        options: [{ v: 'A', label: 'Three Suggestions to Pick From' }, { v: 'B', label: 'Today (Type or Pick an Accent)' }, { v: 'C', label: 'The Most Colorful Color in the Picture' }, { v: 'D', label: 'The Picture\u2019s Main Color' }, { v: 'Other', label: 'Describe in Notes' }] },
       { id: 'fit', label: 'Fit to the box, not the window', help: 'How a piece lays itself out.',
-        options: [{ v: 'A', label: 'Today (Follows the Window)' }, { v: 'B', label: 'Each Piece Fits Its Own Box' }, { v: 'C', label: 'As B, With Panes You Can Resize' }, { v: 'Other', label: 'Describe in Notes' }] }
+        options: [{ v: 'A', label: 'Each Piece Fits Its Own Box' }, { v: 'B', label: 'Today (Follows the Window)' }, { v: 'C', label: 'As A, With Panes You Can Resize' }, { v: 'Other', label: 'Describe in Notes' }] }
     ]
   }
 ];

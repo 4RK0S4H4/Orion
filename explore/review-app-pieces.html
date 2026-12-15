@@ -88,7 +88,8 @@
     return el;
   }
   function option(group, q, v, title, desc, preview, tag) {
-    document.getElementById(group).appendChild(S4Review.card({ pick: q + ':' + v, letter: v, title: title, desc: desc, tag: tag || '', preview: preview }));
+    var rec = tag === 'Recommended';
+    document.getElementById(group).appendChild(S4Review.card({ pick: q + ':' + v, letter: v, title: title, desc: desc, recommended: rec, tag: rec ? '' : (tag || ''), preview: preview }));
   }
   function row(h, s) { return '<li><div class="s4-list-item"><span class="s4-list-content"><span class="s4-list-headline">' + h + '</span><span class="s4-list-supporting">' + s + '</span></span></div></li>'; }
   var LATER = '<ul class="s4-list">' + row('Hill Intervals', 'Thursday · 40 min') + row('Long Easy Run', 'Saturday · 60 min') + '</ul>';
@@ -112,8 +113,8 @@
   function heroC(th) {
     return '<p class="ap-date">Tuesday, December 15</p><article class="ap-hero" data-k="type" aria-labelledby="h-' + th + '-c"><div class="ap-hero-text"><span class="ap-hero-kicker">Today · Week 2 of 6</span><h4 class="ap-hero-title" id="h-' + th + '-c">Evening Run</h4><p class="ap-hero-line">Easy pace, 35 minutes, 5 km along the harbour.</p></div><div class="s4-progress" data-value="0.4" aria-label="Plan Progress"></div><div class="ap-hero-acts"><button class="s4-button" type="button">' + icon('play') + 'Start Session</button><button class="s4-button" data-variant="text" data-color="neutral" type="button">Details</button></div></article><div class="ap-sec"><h4 class="ap-label">Later This Week</h4>' + LATER + '</div>';
   }
-  option('g-hero', 'hero', 'A', 'Accent Block', 'The lead card is the accent: a block in the accent’s container color, a ring of progress, the title, one filled action. The loudest thing on the screen, on purpose.', strip('Today', heroA));
-  option('g-hero', 'hero', 'B', 'Picture Lead', 'A neutral card led by a picture (a drawn plate when there is none), then kicker, title, line and one filled action. The accent is only the action.', strip('Today', heroB));
+  option('g-hero', 'hero', 'A', 'Picture Lead', 'A neutral card led by a picture (a drawn plate when there is none), then kicker, title, line and one filled action. The accent is only the action.', strip('Today', heroB), 'Recommended');
+  option('g-hero', 'hero', 'B', 'Accent Block', 'The lead card is the accent: a block in the accent’s container color, a ring of progress, the title, one filled action. The loudest thing on the screen, on purpose.', strip('Today', heroA));
   option('g-hero', 'hero', 'C', 'Big Type', 'No picture: the title is the picture. A neutral card with large type, a thin progress line and one filled action. Calmest, and it never needs an image.', strip('Today', heroC));
   option('g-hero', 'hero', 'D', 'Leave It to Each App', 'Orion adds no lead card. Apps build theirs from cards, rings and type, as today.');
 
@@ -123,7 +124,7 @@
   function headLink(h, count) { return '<a class="ap-head" data-k="link" href="#" onclick="return false"><h4>' + h + '</h4>' + (count ? '<span class="ap-label">' + count + '</span>' : '') + icon('chevron-right') + '</a>'; }
   var UP = '<ul class="s4-list">' + row('Tempo Run', 'Today · 35 min') + row('Hill Intervals', 'Thursday · 40 min') + '</ul>';
   var RM = '<ul class="s4-list">' + row('Stretch After Runs', 'Every day · 8:00 pm') + row('Weigh In', 'Mondays · 7:30 am') + '</ul>';
-  option('g-heading', 'heading', 'A', 'Words at the End', 'The heading, and a quiet text button at its end: “See All”, or “Add” with a plus. Neutral, so the screen’s one accent stays free. The most familiar.', strip('Plan', function () { return '<div class="ap-sec">' + headTextBtn('Upcoming', 'See All') + UP + '</div><div class="ap-sec">' + headTextBtn('Reminders', 'Add', 'add') + RM + '</div>'; }));
+  option('g-heading', 'heading', 'A', 'Words at the End', 'The heading, and a quiet text button at its end: “See All”, or “Add” with a plus. Neutral, so the screen’s one accent stays free. The most familiar.', strip('Plan', function () { return '<div class="ap-sec">' + headTextBtn('Upcoming', 'See All') + UP + '</div><div class="ap-sec">' + headTextBtn('Reminders', 'Add', 'add') + RM + '</div>'; }), 'Recommended');
   option('g-heading', 'heading', 'B', 'A Round Button at the End', 'The heading, and a small tonal round icon button: a chevron to see more, a plus to add. Smaller than words, but you have to know the icon.', strip('Plan', function () { return '<div class="ap-sec">' + headIcon('Upcoming', 'See All Upcoming', 'chevron-right') + UP + '</div><div class="ap-sec">' + headIcon('Reminders', 'Add Reminder', 'add') + RM + '</div>'; }));
   option('g-heading', 'heading', 'C', 'The Whole Heading Taps', 'The heading is one tap target with a chevron, a count beside it. To see more only; adding is a button elsewhere. One big, easy target.', strip('Plan', function () { return '<div class="ap-sec">' + headLink('Upcoming', '4') + UP + '</div><div class="ap-sec">' + headLink('Reminders', '2') + RM + '</div>'; }));
   option('g-heading', 'heading', 'D', 'Leave It to Each App', 'Orion adds no heading with an action. Apps place a title and a button themselves.');
@@ -134,7 +135,7 @@
   function tilesA() { return CTX3 + '<div class="ap-tiles" role="group" aria-label="This Week"><div class="ap-tile"><span class="ap-tile-v">' + amt('4') + '</span><span class="ap-tile-l">Sessions</span></div><div class="ap-tile"><span class="ap-tile-v">' + amt('18', '.5', 'km') + '</span><span class="ap-tile-l">Distance</span></div><div class="ap-tile"><span class="ap-tile-v">' + amt('2', '.5', 'h') + '</span><span class="ap-tile-l">Time</span></div></div>' + LATER; }
   function tilesB() { return CTX3 + '<section class="s4-pane" aria-label="This Week"><div class="s4-stat-row"><div class="s4-stat"><span class="s4-stat-label">Sessions</span><span class="s4-stat-value">' + amt('4') + '</span></div><div class="s4-stat"><span class="s4-stat-label">Distance</span><span class="s4-stat-value">' + amt('18', '.5', 'km') + '</span></div><div class="s4-stat"><span class="s4-stat-label">Time</span><span class="s4-stat-value">' + amt('2', '.5', 'h') + '</span></div><div class="s4-stat"><span class="s4-stat-label">Best Pace</span><span class="s4-stat-value">' + amt('5', ':10', '/km') + '</span></div></div></section>' + LATER; }
   function tilesC() { return CTX3 + '<div class="ap-bento" role="group" aria-label="This Week"><div class="ap-tile" data-wide data-lead><div class="s4-ring" data-ink="current" data-value="0.62" aria-label="Weekly Goal"><span class="s4-ring-value">62%</span></div><div><span class="ap-tile-v">' + amt('18', '.5', 'km') + '</span><span class="ap-tile-l">Of a 30 km Goal</span></div></div><div class="ap-tile"><span class="ap-tile-v">' + amt('4') + '</span><span class="ap-tile-l">Sessions</span></div><div class="ap-tile"><span class="ap-tile-v">' + amt('2', '.5', 'h') + '</span><span class="ap-tile-l">Time</span></div></div>' + LATER; }
-  option('g-stats', 'stats', 'A', 'Three Tiles', 'Each number in its own filled tile, label under it, three across. Quick to read and to scan; a fourth wraps.', strip('This Week', tilesA));
+  option('g-stats', 'stats', 'A', 'Three Tiles', 'Each number in its own filled tile, label under it, three across. Quick to read and to scan; a fourth wraps.', strip('This Week', tilesA), 'Recommended');
   option('g-stats', 'stats', 'B', 'One Pane, Many Numbers', 'What Orion has today: a single pane with a stat row inside. Quieter, no tile per number, two across on a phone.', strip('This Week', tilesB), 'Today');
   option('g-stats', 'stats', 'C', 'A Lead Tile and Two', 'One number leads (the goal, with its ring, in the accent’s container), two smaller tiles under it. For when one of them matters most.', strip('This Week', tilesC));
   option('g-stats', 'stats', 'D', 'Leave It to Each App', 'Orion adds no tiles. Apps arrange stats and amounts themselves.');
@@ -152,7 +153,7 @@
   function daysC() {
     return '<p class="ap-date">December 14 to 20</p><ul class="ap-days" data-k="tall" aria-label="This Week">' + DAYS.map(function (d, i) { return '<li class="ap-day"' + (i === TODAY ? ' data-today aria-current="date"' : '') + '><span class="ap-day-n">' + d[0] + '</span><span class="ap-day-d">' + d[1] + '</span><span class="ap-count"' + (d[2] ? '' : ' data-none') + '>' + (d[2] || '–') + '</span></li>'; }).join('') + '</ul><p class="ap-p">Six things planned, four days with something.</p>' + LATER;
   }
-  option('g-days', 'days', 'A', 'Pills With a Dot', 'A row of pickable pills: letter over number, a dot under days with something, today underlined, the picked day filled in the accent. Tap a day.', strip('Plan', daysA));
+  option('g-days', 'days', 'A', 'Pills With a Dot', 'A row of pickable pills: letter over number, a dot under days with something, today underlined, the picked day filled in the accent. Tap a day.', strip('Plan', daysA), 'Recommended');
   option('g-days', 'days', 'B', 'A Connected Week', 'A joined line of round days with an icon under each: done, under way, planned. A reading, not a picker. Today is the one filled day.', strip('Plan', daysB));
   option('g-days', 'days', 'C', 'Tall Cells With a Count', 'Seven tall cells, the number of things planned under each; today in the tonal container. A reading, and busy days stand out by their count.', strip('Plan', daysC));
   option('g-days', 'days', 'D', 'Leave It to Each App', 'Orion adds no week strip (it keeps the month and the date picker). Apps draw their own.');
@@ -226,8 +227,8 @@
     box.dataset.i = Math.max(0, Math.min(STEPS.length - 1, i + (b.dataset.act === 'next' ? 1 : -1)));
     draw(box);
   });
-  option('g-steps', 'steps', 'A', 'A Big Step Card', 'A progress line on top, one large card with the count, the step in big type, what you need and the timer when there is one, and Back and Next across the bottom.', stepStrip('card'));
-  option('g-steps', 'steps', 'B', 'The Step Is the Screen', 'No card: a row of segments for progress, the step in display type in the middle, a round Back and a wide Next. The most focused, built for glancing from across a counter.', stepStrip('focus'));
+  option('g-steps', 'steps', 'A', 'The Step Is the Screen', 'No card: a row of segments for progress, the step in display type in the middle, a round Back and a wide Next. The most focused, built for glancing from across a counter.', stepStrip('focus'), 'Recommended');
+  option('g-steps', 'steps', 'B', 'A Big Step Card', 'A progress line on top, one large card with the count, the step in big type, what you need and the timer when there is one, and Back and Next across the bottom.', stepStrip('card'));
   option('g-steps', 'steps', 'C', 'All Steps, This One Open', 'The whole list stays visible: done steps checked and struck, the current one opened in place with its big text, the timer and Done. Nothing swaps; you always see what is left.', stepStrip('walk'));
   option('g-steps', 'steps', 'D', 'Leave It to Each App', 'Orion adds no step mode. Apps build theirs from a stepper, a card and buttons.');
 
@@ -237,8 +238,8 @@
     function r(src, name, sub) { return '<li class="ap-row">' + photo(src, kind, name, 'thumb', ic) + '<div><b>' + name + '</b><span>' + sub + '</span></div></li>'; }
     return photo('', kind, 'Harbour Loop', '', ic) + '<ul class="ap-rows" aria-label="Places">' + r(PIC, 'Harbour Loop', 'Picture loads') + r('', 'Quarry Trail', 'No picture saved') + r('data:image/jpeg;base64,AAAA', 'Orchard Path', 'Picture fails to load') + '</ul>';
   }
-  option('g-photo', 'photo', 'A', 'A Drawn Plate', 'Concentric tonal circles with the subject’s icon in the middle: a small drawing, not a gray box. Same shape and corners as the picture.', strip('Places', function () { return photoRows('plate'); }));
-  option('g-photo', 'photo', 'B', 'A Quiet Tile', 'A plain tonal tile with the icon and “No Photo”. Honest and the least drawn; the words go away at thumbnail size.', strip('Places', function () { return photoRows('tile'); }));
+  option('g-photo', 'photo', 'A', 'A Quiet Tile', 'A plain tonal tile with the icon and “No Photo”. Honest and the least drawn; the words go away at thumbnail size.', strip('Places', function () { return photoRows('tile'); }), 'Recommended');
+  option('g-photo', 'photo', 'B', 'A Drawn Plate', 'Concentric tonal circles with the subject’s icon in the middle: a small drawing, not a gray box. Same shape and corners as the picture.', strip('Places', function () { return photoRows('plate'); }));
   option('g-photo', 'photo', 'C', 'The First Letter', 'A tonal block with the first letter of the name, large. Needs no icon; every item looks different. Like an avatar, bigger.', strip('Places', function () { return photoRows('letter'); }));
   option('g-photo', 'photo', 'D', 'Leave It to Each App', 'Orion adds no picture frame. Apps handle a missing picture themselves.');
 

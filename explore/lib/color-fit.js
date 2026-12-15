@@ -201,8 +201,9 @@
   }
   function buildQ1() {
     var host = $('#g-color'); host.parentNode.insertBefore(el('div', 'cf-tools-wrap', toolsHTML()), host);
-    var opts = [['A', 'Today', 'Type a color or pick an accent. The picture plays no part.'], ['B', 'The Most Colorful Color in the Picture', 'Orion picks the strongest color that covers a fair part of the picture.'], ['C', 'The Picture’s Main Color', 'The color most of the picture is, even when it is calm.'], ['D', 'Three Suggestions to Pick From', 'Three different colors from the picture; tap one to see it.']];
-    opts.forEach(function (o) { host.appendChild(S4Review.card({ pick: 'color:' + o[0], letter: o[0], title: o[1], desc: o[2], preview: optionPreview(o[0]) })); });
+    /* [letter shown, internal kind, title, note, recommended]: the recommended option is A, shown first (owner, 2026-12-15) */
+    var opts = [['A', 'D', 'Three Suggestions to Pick From', 'Three different colors from the picture; tap one to see it.', true], ['B', 'A', 'Today', 'Type a color or pick an accent. The picture plays no part.'], ['C', 'B', 'The Most Colorful Color in the Picture', 'Orion picks the strongest color that covers a fair part of the picture.'], ['D', 'C', 'The Picture’s Main Color', 'The color most of the picture is, even when it is calm.']];
+    opts.forEach(function (o) { host.appendChild(S4Review.card({ pick: 'color:' + o[0], letter: o[0], title: o[2], desc: o[3], recommended: !!o[4], preview: optionPreview(o[1]) })); });
     S4.init(document.querySelector('.lab')); icons(document.querySelector('.lab'));
     document.querySelectorAll('#cf-pics [data-pic]').forEach(function (b) { b.addEventListener('click', function () { choose(+b.dataset.pic); }); });
     $('#cf-own-btn').addEventListener('click', function () { $('#cf-file').click(); });
@@ -262,8 +263,8 @@
   function buildQ2() {
     var host = $('#g-fit'), tools = el('div', 'cf-tools cf-tools-win', '<div class="cf-tools-head"><b>Pretend the Window Is</b><small>Only Today follows the window. The other two follow their own box.</small></div><button class="s4-button" id="cf-win" data-variant="tonal" data-color="neutral" type="button" aria-pressed="false"><span class="s4-button-label"></span></button>');
     host.parentNode.insertBefore(tools, host);
-    var opts = [['A', 'a', 'Today', 'The layout follows the window width.'], ['B', 'b', 'Each Piece Fits Its Own Box', 'Container queries: a card stacks its picture above the text when narrow and puts it beside the text when wider; the stat tile drops its sparkline when narrow.'], ['C', 'c', 'As B, With Panes You Can Resize', 'The same, and a grip between two panes you can drag or move with the arrow keys.']];
-    opts.forEach(function (o) { host.appendChild(S4Review.card({ pick: 'fit:' + o[0], letter: o[0], title: o[2], desc: o[3], preview: previewQ2(o[1]) })); });
+    var opts = [['A', 'b', 'Each Piece Fits Its Own Box', 'Container queries: a card stacks its picture above the text when narrow and puts it beside the text when wider; the stat tile drops its sparkline when narrow.', true], ['B', 'a', 'Today', 'The layout follows the window width.'], ['C', 'c', 'As A, With Panes You Can Resize', 'The same, and a grip between two panes you can drag or move with the arrow keys.']];
+    opts.forEach(function (o) { host.appendChild(S4Review.card({ pick: 'fit:' + o[0], letter: o[0], title: o[2], desc: o[3], recommended: !!o[4], preview: previewQ2(o[1]) })); });
     var b = $('#cf-win'), wide = matchMedia('(min-width: 840px)').matches;
     function sync(txt) { var l = b.querySelector('.s4-button-label'); if (txt) S4.transition.swap(l, wide ? 'Desktop Window' : 'Phone Window'); else l.textContent = wide ? 'Desktop Window' : 'Phone Window'; document.querySelectorAll('.cf-q2[data-fit="a"]').forEach(function (p) { p.setAttribute('data-win', wide ? 'wide' : 'narrow'); }); b.setAttribute('aria-pressed', wide); }
     sync(false); b.addEventListener('click', function () { wide = !wide; sync(true); });

@@ -8,6 +8,7 @@ All notable changes to Orion are recorded here. The format follows [Keep a Chang
 
 ## [1.3.0] - Unreleased
 
+- Changed: review labs put the recommended option first as A with a Recommended tag (round 103, owner 2026-12-15): `S4Review.card` takes `recommended: true`; the Focus That Fills In, Color Fit and App Pieces labs are re-lettered and `explore/lib/questions.js` follows.
 - Added: the App Pieces review lab (round 102, `explore/review-app-pieces.html`): six pieces an app had to make for itself (lead card, heading with an action, number tiles, week of days, one step at a time, picture with a fallback), each drawn two or three ways in 390 phones, plus how strictly apps follow Orion. Drafts only; nothing in Orion changes until the owner answers.
 - Changed: Orion is its own design language (decision 0103, round 0100; the owner, 2026-12-15). The README, the hub, `package.json`, the docs, the component READMEs and comments, the token descriptions, the skill and its description no longer describe Orion as built on, the same as or a successor to another system, or by an earlier name. The skill description keeps one legacy clause so apps made earlier still upgrade. No class, token or API changed (`--md-sys-*` and `m3color` are historical namespaces and stay). `npm run check:words` now fails the old phrases and tests itself.
 
