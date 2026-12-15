@@ -36,7 +36,13 @@ Every action is a command (`S4.commands.add`) and every menu is a named list of 
 menu bar, right-click menus, shortcuts, buttons (`data-cmd`), the palette and a shell's native menu
 (`S4.commands.native`) never disagree. Each part steps out on a phone, where the same page is the touch app.
 
-Size follows the **pointer** (density), layout follows the **width** (window classes). They are separate on purpose: a
+**One page, phone and desktop (decision 0109).** The shell follows the window; every piece inside follows its **box**
+(panes, split panes, cards, panels, forms and tables are size containers). The same markup is a phone layout in a narrow
+side pane and a desktop layout in a wide main area. A phone has all the information; a wide box adds, never removes
+(`data-wide-only`, `data-adapt`: the `fit` pack). An app's own pieces use unnamed `@container` queries; only the shell's
+rules name `s4-app`.
+
+Size follows the **pointer** (density), layout follows the **width** (window classes for the shell, boxes for the pieces). They are separate on purpose: a
 touch laptop keeps touch sizes in a wide layout, a narrow desktop window keeps pointer sizes in a phone layout.
 
 ## Choosing a starting point
@@ -84,12 +90,13 @@ inside of `orion.js`) can change at any time.
   `data-accent-variant`, `data-surfaces`, `data-buttons`, `data-cards`, `data-lists`, `data-rail`, `data-density="roomy"`,
   `data-density`, `data-window`, `data-shortcut`, `data-context-menu`, `data-cmd`, `data-menus`, `data-item-menu`, `data-lazy`,
   `data-modified`, `data-resizable` (splits and the rail), `data-resize-key`, `data-native-menu`, `data-shell`, `data-platform`,
-  `data-window-blurred`, `data-window-state`, `data-autofocus`, `data-placement`, `data-range-end`, …
+  `data-window-blurred`, `data-window-state`, `data-autofocus`, `data-placement`, `data-range-end`, `data-wide-only`, `data-adapt`,
+  `data-image-pick`, …
 - **ARIA state** as the styling hook: `aria-pressed`, `aria-selected`, `aria-current`, `aria-expanded`, `aria-checked`.
 - **Tokens**: every `--md-sys-*` and `--s4-*` custom property in `tokens/tokens.css` (not `--_*`). `--md-sys-*` is a historical token namespace: Orion's own roles and scales keep those names so apps never break; renaming it would be a breaking change under decision 0075.
 - **Public knobs**: `--s4-content-max`, `--s4-gap`, `--s4-min`, `--s4-split-list`, `--s4-split-support`, `--s4-stat-min`,
   `--s4-pane-padding`, `--s4-app-inset-bottom` (read only), `--s4-nav-rail-expanded-width`, `--s4-inspector-width`, `--s4-tree-guides`.
-- **JavaScript**: `S4.theme(…)`, `S4.theme(options, element)` (a scoped theme), `S4.theme.restore(key, defaults)`, `S4.theme.audit()`, `S4.theme.dials/keys`, `S4.transition.energy(el)`, `S4.snackbar(…)`, `S4.app.go(app, view)`,
+- **JavaScript**: `S4.theme(…)`, `S4.theme(options, element)` (a scoped theme), `S4.theme.restore(key, defaults)`, `S4.theme.audit()`, `S4.theme.dials/keys`, `S4.theme.fromImage(source, opts)` (imagecolor pack, decision 0108), `S4.theme.engine(fn)`, `S4.transition.energy(el)`, `S4.snackbar(…)`, `S4.app.go(app, view)`,
   `S4.split.open(split, on)`, `S4.transition.*`, `S4.motion.animate/spring/reduced`, `S4.icon.add/use/names/set`,
   `S4.init(scope)`, `S4.register(name, fn)`, `S4.util.css/emit/copy/release/land/onLayoutChange/say/multiselect`, `S4.desktop.platform/format/matches/inspector/regions`,
   `S4.commands.add/remove/run/get/list/enabled/checked/menu/refresh/native/accelerator`, `S4.menubar.render/focus`,
@@ -133,7 +140,7 @@ files disagree. The policy:
 **Bundles (decisions 0066 and 0069).** Three ways to load Orion, all built from the same folders and held by budgets in
 `scripts/build.mjs`: the full bundle (`orion.css`/`orion.js`, or `.min` for lighter copies; prototypes and the Showcase), the
 site bundle (`orion.site.min.*`, one document with no app shell) and the lean app bundle: `orion.core.min.*` plus packs
-(`data`, `commands`, `desktop`, `direct`, `inputs`, `sitekit`, `copy`) listed in `components/README.md`. A pack never depends on
+(`data`, `commands`, `desktop`, `direct`, `inputs`, `sitekit`, `copy`, `fit`, `imagecolor`) listed in `components/README.md`. A pack never depends on
 another except through core, apart from `desktop` calling `commands` (declared in `PACK_NEEDS`); every cross-pack call in
 a script is guarded, so a missing pack loses a feature and never throws. `components/packs.json` (generated) says which
 classes, attributes and `S4.` names belong to which pack; `scripts/packs.mjs` and the page checker read pages with it. Re-package the skill (`skill/dist/orion.skill`) on every release.

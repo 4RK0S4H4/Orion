@@ -34,7 +34,7 @@ Each component lives in `components/<name>/`:
 - Forced colors: anything drawn only with `box-shadow` or background must get a real `border` or `outline` in `@media (forced-colors: active)`.
 - No `!important` (except `[hidden]` in base). Don't style bare elements (`h2`, `p`, `button`) outside your component's class.
 - **Glass is not your job.** Chrome and overlay components (top app bar, nav bar, nav rail, toolbar, search, menus, sheets, dialogs, tooltips) get a **solid** surface role here; `glass/glass.css` adds glass on top in its own layer.
-- Responsive with container queries where the component adapts to its space, viewport media queries only for page-level shell rules. Compact < 600, medium 600–839, expanded ≥ 840.
+- Responsive by the box (decision 0109): a component's own layout uses an unnamed `@container` query (the nearest pane, split pane, card, panel, form or table); `@container s4-app` and viewport media queries only for the shell (nav bar or rail, one pane or two, where a dialog sits). Box sizes: narrow < 400, medium 400–599, wide ≥ 600; window classes: compact < 600, medium 600–839, expanded ≥ 840. A narrow box shows everything; a wide one may add (`data-wide-only`), never remove.
 
 ## Behaviour (JS)
 - Use `S4.motion.animate(el, keyframes, 'spatial')` for animations and `S4.motion.spring(name)` for timings: never hard-code durations.

@@ -8,6 +8,15 @@ All notable changes to Orion are recorded here. The format follows [Keep a Chang
 
 ## [1.3.0] - Unreleased
 
+Round 107 (decisions 0108 and 0109, the owner's answers to the Color From a Picture and Fit to the Box lab, 2026-12-15, branch `round107/color-and-fit`).
+
+- Added: color from a picture (decision 0108, the `imagecolor` pack, `components/image-color/`): `S4.theme.fromImage(source, { count, swatches, done, fail })` reads an image, file or URL on the device (at most 128 pixels a side, nothing sent) and resolves to up to three suggested seeds with distinct hues, each `{ seed, name, variant }`, named in words; a gray picture suggests Mono. Never applied by itself: the person picks, then the normal seed path. It never rejects (`fail('load' | 'cors' | 'empty', sentence)`). The `.s4-image-color` pattern (pick a picture, its colors as swatches) needs no script. Core gains `S4.theme.engine(fn)` (load the color engine once). `npm run check:accent` puts the suggestions of nine test pictures through the accent checks (78 schemes).
+- Changed: pieces fit their box, not the window (decision 0109): split panes, cards and panels are size containers like panes, forms and tables; a list's tighter gaps (box under 300), a stepper's labels (box under 480) and a filter's scrolling row (box under 600) follow their box. The shell keeps its window classes. A pane's padding still follows the window class. The demo and every template are identical at 390, 1024, 1280 and 1600 except lists in boxes under 300 (4px tighter).
+- Added: the `fit` pack (`components/fit/`): `data-wide-only` (extra information only in a box 600 wide or more), `.s4-card[data-adapt]` (picture beside the words from a 400 card), `.s4-dl[data-adapt]` (two columns of rows from 600). The rule: a phone has all the information; a wide box adds, never removes. The page checker fails a control, heading or status inside `data-wide-only` (`tests/fixtures/bad-wide-only.html`); `npm run test:fit` measures it.
+- Changed: pack detection reads one level below `S4` (`S4.theme.fromImage`).
+- Migration (judgment): an app's own unnamed `@container` rule inside a split pane, card or panel now measures that box; name `s4-app` for a rule meant for the whole app.
+- Build: full bundle budget css 67 -> 68, js 127 -> 129 by the two new packs' own sizes (decision 0099); pack budgets fit 1, imagecolor 3. Core css 43.84 -> 43.87 of 44, core js 39.83 -> 39.84 of 40; no other budget raised.
+
 - Changed: no old names left (owner, 2026-12-15): `main` is the one working branch (the old working branch is gone; CLAUDE.md, PLAN, the skill and the issue inbox say `main`), the review labs save answers under `orion-review` (answers under the old key move over once), and `npm run check:words` fails the old repo name outside records, migrations and the upgrade path that still recognizes old apps.
 Round 101 (decision 0104, lessons from the first real app, 2026-12-15, branch `round101/app-lessons`).
 

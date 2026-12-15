@@ -9697,18 +9697,20 @@ S4.register('theme-controls', function (scope) {
   }
   /* pixels (RGBA, ImageData.data) -> suggestions; M is the color engine (window.M3Color). Pure, so the checks run it too */
   function seeds(M, data, count, variantFor) {
-    var out = [], seen = {};
+    var out = [], seen = {}, some = colorful(data);
     (M.seedsFromPixels(data, count || 3) || []).forEach(function (hex) {
       hex = hex.toLowerCase();
-      if (out.length >= (count || 3) || seen[hex]) return; seen[hex] = 1;
+      /* a near-gray (chroma under 8) is not a color to take; in a picture with no color, nor is anything (the engine's fallback) */
+      if (!some || out.length >= (count || 3) || seen[hex] || M.hct(hex).chroma < 8) return; seen[hex] = 1;
       out.push({ seed: hex, name: name(hex), variant: variantFor(hex) });
     });
-    /* the engine answers its own fallback blue when nothing in the picture has color: a gray picture suggests Mono */
-    if (!out.length || (out.length === 1 && out[0].seed === '#4285f4' && !colorful(data))) out = [{ seed: '#000000', name: 'Mono', variant: 'auto' }];
+    /* a gray picture suggests Mono */
+    if (!out.length) out = [{ seed: '#000000', name: 'Mono', variant: 'auto' }];
     var n = {}; out.forEach(function (o) { n[o.name] = (n[o.name] || 0) + 1; if (n[o.name] > 1) o.name += ' ' + n[o.name]; });
     return out;
   }
-  function colorful(data) { for (var i = 0; i < data.length; i += 16) { var a = data[i], b = data[i + 1], c = data[i + 2]; if (Math.max(a, b, c) - Math.min(a, b, c) > 24) return true; } return false; }
+  /* at least 1 pixel in 100 with real color (its channels more than 36 apart): a gray photo's noise is not color */
+  function colorful(data) { var n = 0, all = 0; for (var i = 0; i < data.length; i += 4) { all++; if (Math.max(data[i], data[i + 1], data[i + 2]) - Math.min(data[i], data[i + 1], data[i + 2]) > 36) n++; } return n >= all / 100; }
   var MAX = 128;
   function pixels(src) {
     if (src && src.data && src.width) return src.data;

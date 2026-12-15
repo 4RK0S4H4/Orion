@@ -5,6 +5,18 @@
 Read [`spec.md`](spec.md) for every rule that holds today, by topic (round 0074), [`framework.md`](framework.md) for how the
 system fits together and [`decisions/README.md`](decisions/README.md) for where each rule came from. The full log up to 2026-11-13 is in [`history/NEXT-2026-10-to-11-13.md`](history/NEXT-2026-10-to-11-13.md).
 
+## Now (2026-12-15, round 107, branch `round107/color-and-fit`): color from a picture, and fit to the box
+
+The owner answered the Color From a Picture and Fit to the Box lab (A and A): decisions
+[0108](decisions/0108-color-from-a-picture.md) (`S4.theme.fromImage`, three named suggestions, the person picks, the seed
+path themes; the `imagecolor` pack and the `.s4-image-color` pattern) and [0109](decisions/0109-fit-to-the-box.md) (pieces
+lay themselves out by their box; split panes, cards and panels are boxes; "a phone has all the information; a wide box
+adds, never removes"; the `fit` pack with `data-wide-only`, `.s4-card[data-adapt]`, `.s4-dl[data-adapt]`). Pages:
+[`components/fit/fit.html`](../components/fit/fit.html), [`components/image-color/image-color.html`](../components/image-color/image-color.html).
+**Next:** the owner checks both at 390 and desktop; merge into `main`. Not yet adopted in templates (none has a card with a
+picture); a later round may use `data-wide-only` in the dashboard and list-detail templates. Dialogs are not boxes (they
+size to their content).
+
 ## Now (2026-12-15, round 101, branch `round101/app-lessons`): lessons from the first real app
 
 Decision [0104](decisions/0104-lessons-from-the-first-real-app.md): checker rules (undefined or invented tokens, shadows,

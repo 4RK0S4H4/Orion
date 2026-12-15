@@ -24,7 +24,7 @@
     "check:accent": "node scripts/check-accent.mjs",
     "check:motion": "node scripts/check-motion.mjs",
     "check:springs": "node scripts/check-springs.mjs --self-test",
-    "test": "npm run test:suite && npm run test:pages && npm run test:reach && npm run test:layout && npm run test:checker && npm run test:back && npm run test:regress && npm run test:lean && npm run test:upgrade && npm run test:network && npm run test:copy && npm run test:chip && npm run test:face",
+    "test": "npm run test:suite && npm run test:pages && npm run test:reach && npm run test:layout && npm run test:checker && npm run test:back && npm run test:regress && npm run test:lean && npm run test:upgrade && npm run test:network && npm run test:copy && npm run test:chip && npm run test:face && npm run test:fit",
     "test:suite": "node tests/suite.mjs",
     "test:shard": "node tests/shard.mjs",
     "test:reach": "node tests/reach.mjs",
@@ -45,6 +45,7 @@
     "test:upgrade": "node tests/upgrade.mjs",
     "test:copy": "node tests/copy.mjs",
     "test:chip": "node tests/chip-scroll.mjs",
-    "test:face": "node tests/custom-face.mjs"
+    "test:face": "node tests/custom-face.mjs",
+    "test:fit": "node tests/fit.mjs"
   }
 }
