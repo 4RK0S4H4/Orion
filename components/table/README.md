@@ -1,6 +1,6 @@
 # Table
 
-S4 addition (M3 has no current data table spec). Compares rows across columns: bills, payments, invoices. Sorting,
+An Orion addition. Compares rows across columns: bills, payments, invoices. Sorting,
 row selection, clickable rows, a sticky header, and a stacked layout on phones so nothing scrolls sideways. Tables are
 solid content surfaces, never glass.
 
@@ -173,18 +173,30 @@ Every change is said in a polite live region ("12 selected"). The table is `role
 `aria-multiselectable="true"` and every drawn row carries `aria-selected`. Text in cells is still selectable with a plain
 drag; a Shift+click never selects text. A table without a select column has no selection: a click opens the row.
 
-**Copying (opt-in, decision 0099; the [copy](../copy/) pack):** `data-copy-cells` on the table makes a tap or click on a
-value cell copy its plain text (it flashes; a polite live region says "Order copied"); `data-copy-range` adds a rectangle of
-cells (Shift+click, a mouse drag across cells, or Shift with the arrows; Ctrl/⌘+C copies it); `data-copy-rows` lets the
-selected rows copy with Ctrl/⌘+C without cell taps; a `[data-copy-selection]` button (in the selection bar, or naming the
-table) copies the selected rows. Rows and ranges go as TSV and an HTML table, so they paste as a table in Excel, Sheets and
-Numbers. Headers never copy. In such a table a plain click on a cell copies instead of selecting or opening the row (rows:
-checkbox, Space, the selection keys, Ctrl/⌘+click; open: the row's link, Enter, double-click); Right from a row enters its
-cells (Enter copies, Escape returns; a cell that edits keeps Enter). What it draws is rounded (owner, 2026-12-14): a range
-is one rounded shape over its cells, inside the grid lines and with no row line across it; a cell's hover, flash and
-keyboard ring are the cell's own rounded layer; copied rows flash as one rounded shape. Keep such a table in its
-`.s4-table-wrap` (the shapes live there). Without these attributes nothing here changes. The full gesture table is in the
-[copy README](../copy/).
+### Tables that copy (opt-in, decision 0099; the [copy](../copy/) pack)
+
+It is the same table: `data-copy-cells`, `data-copy-range` or `data-copy-rows` on a `.s4-table` (static or `S4.table`) is a
+small layer on top, with no other markup or stylesheet. With the attributes on, exactly this changes:
+
+- **A plain click or tap on a value cell copies it** instead of selecting or opening the row (rows are selected with their
+  checkbox, Space, the selection keys or Ctrl/⌘+click, and opened by their link, Enter on the row or a double-click). A
+  click that ends a text selection, on a control in the cell, or with Ctrl, ⌘ or Alt never copies.
+- **The cell hovers, not the row** (owner, 2026-12-14): the hovered cell shows its own rounded layer and the row draws no
+  hover or press; nothing hovers while a drag selects. Ticked rows keep their selected look.
+- **Cells take focus inside the row:** Right from a row enters its cells (arrows move, Enter copies, Escape returns; a cell
+  that edits keeps Enter).
+- **Ranges** (`data-copy-range`): a rectangle of cells by Shift+click, a mouse drag across cells or Shift with the arrows,
+  drawn as one rounded shape; Ctrl/⌘+C copies it (otherwise the selected rows, else the focused cell). Here Shift+click
+  selects rows only by their checkboxes.
+- **A copy says it:** what went fills in a stronger neutral (no hue) for 1.5 s and a "Copied" pill (the tooltip) names it
+  ("Copied 9 Cells", "Copied 2 Rows"); the live region says it too. Rows and ranges go as TSV and an HTML table, so they
+  paste as a table in Excel, Sheets and Numbers. Headers never copy. Values stay on one line (`data-wrap` lets a column wrap).
+
+Everything else is the same table: sorting, filtering, virtual rows (a range or a selection copies rows that are not
+drawn, from the data), selection by checkbox, Shift and Ctrl, the selection bar, cells that edit, the row menu, density
+dials, pinned and resized columns, right-to-left. `tests/copy.mjs` (part 4) turns copying on for every table on this
+reference page and proves each of them. Keep a copying table in its `.s4-table-wrap` (the shapes live there). The full
+gesture table is in the [copy README](../copy/).
 
 **Header keys, said out loud (decision 0067):** the header's sort, options and resize controls have no Tab stop, so
 nothing on screen shows how to reach them: the way is **Up from the first row**, then Left and Right, then Down to come

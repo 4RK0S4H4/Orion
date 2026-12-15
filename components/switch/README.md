@@ -1,6 +1,6 @@
 # Switch
 
-Turns a single setting on or off immediately (Autopay, Remind Me). M3 switch, built on a native checkbox.
+Turns a single setting on or off immediately (Autopay, Remind Me). Built on a native checkbox.
 
 ```html
 <label class="s4-switch"><input type="checkbox" role="switch" checked><span class="s4-switch-track"><span class="s4-switch-handle"></span></span>Autopay</label>

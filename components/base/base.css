@@ -44,7 +44,7 @@
   :where(output, time, input:is([type="number"], [inputmode="numeric"], [inputmode="decimal"])) { font-variant-numeric: tabular-nums; }
   [hidden] { display: none !important; }   /* otherwise a component's display rule would beat the attribute */
 
-  /* Keyboard focus: M3's 3dp secondary ring, 2dp outside. Components with an inner ring set their own offset. */
+  /* Keyboard focus: the 3dp secondary ring, 2dp outside. Components with an inner ring set their own offset. */
   :where(:focus-visible) {
     outline: var(--s4-focus-ring-width) solid var(--s4-focus-ring-color);
     outline-offset: var(--s4-focus-ring-offset);
@@ -118,7 +118,7 @@
                  [data-icon="indent"], [data-icon="outdent"], [data-icon="align-start"], [data-icon="align-end"],
                  [data-icon="list-bulleted"], [data-icon="list-numbered"], [data-icon="checklist"], [data-mirror]:not([data-mirror="off"])):dir(rtl) > svg { transform: scaleX(-1); }
 
-  /* ---------- the shared state layer (M3): a content-colored overlay at the state-layer opacity ----------
+  /* ---------- the shared state layer: a content-colored overlay at the state-layer opacity ----------
      Every interactive S4 component is listed here once, so hover, focus and press look identical everywhere.
      A component can tint its layer with --_state-color (defaults to the content color).
      Table rows draw their own layer on the cells (an absolutely positioned ::before on a <tr> breaks table layout). */
@@ -170,7 +170,7 @@
 }
 
 @layer s4.utilities {
-  /* ---------- type scale: .s4-<role>; add .s4-emphasized for M3 Expressive's emphasized weight ---------- */
+  /* ---------- type scale: .s4-<role>; add .s4-emphasized for Orion's emphasized weight ---------- */
   .s4-display-large { font-family: var(--md-sys-typescale-display-large-font); font-size: var(--md-sys-typescale-display-large-size); line-height: var(--md-sys-typescale-display-large-line-height); letter-spacing: var(--md-sys-typescale-display-large-tracking); font-weight: var(--md-sys-typescale-display-large-weight); --_emphasized: var(--md-sys-typescale-emphasized-display-large-weight); }
   .s4-display-medium { font-family: var(--md-sys-typescale-display-medium-font); font-size: var(--md-sys-typescale-display-medium-size); line-height: var(--md-sys-typescale-display-medium-line-height); letter-spacing: var(--md-sys-typescale-display-medium-tracking); font-weight: var(--md-sys-typescale-display-medium-weight); --_emphasized: var(--md-sys-typescale-emphasized-display-medium-weight); }
   .s4-display-small { font-family: var(--md-sys-typescale-display-small-font); font-size: var(--md-sys-typescale-display-small-size); line-height: var(--md-sys-typescale-display-small-line-height); letter-spacing: var(--md-sys-typescale-display-small-tracking); font-weight: var(--md-sys-typescale-display-small-weight); --_emphasized: var(--md-sys-typescale-emphasized-display-small-weight); }

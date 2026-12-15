@@ -2,6 +2,8 @@
 
 **Status:** accepted (owner, 2026-12-13, from the answers to [`explore/review-copy-boxes.html`](../../explore/review-copy-boxes.html)).
 **Amended:** rounded range and flash (owner, 2026-12-14, round 0090): see "Tables that copy look like Orion" below.
+Clearer table feedback (owner, 2026-12-14, round 99): the cell hovers, not the row; a copy fills what went and says "Copied"
+in a pill: see "Clearer feedback in tables that copy" below.
 Amends [0073](0073-qa-pass-1-rules-from-the-bug-hunt.md) (the one clipboard helper also writes a ClipboardItem) and the "rows, never cell ranges" line
 of [0078](0078-selecting-several-the-desktop-way.md) for tables that opt in. Builds the copy pack (`components/copy/`).
 
@@ -94,6 +96,41 @@ with the full bundle: 325 -> 340 KB (the Showcase and the brand trial transfer 3
 - Forced colors: a range or flash is a Highlight outline on the same rounded shape; the ring is the system focus colour.
 - A table without `data-copy-*` draws none of this (`tests/copy.mjs` proves no shape and no cell layer on the table page).
 
+## Clearer feedback in tables that copy (amendment, owner, 2026-12-14, round 99)
+"It's hard to tell if I actually copied it considering when I hover over the cell the whole row has a different hover
+color, clicking it looks busy and hard to tell. When I start dragging ideally the row hover doesn't happen. Also I think I
+want a clearer indicator that it was copied. The current method makes sense for the other copy boxes like the check box, but
+feels too subtle for the table."
+- **The cell is what you act on, so only the cell hovers.** In a table with `data-copy-cells` or `data-copy-range` the row
+  draws no hover or press layer (`--_state: 0` on rows that do not hold keyboard focus; a row the keyboard is on keeps its
+  focus layer); the hovered cell shows its own rounded layer. Ticked rows keep their selected look.
+- **One state at a time:** while a drag selects a range nothing hovers (only the range shape), and while a copy's fill shows
+  nothing hovers either, and the range's neutral shape steps aside under it.
+- **A copy fills what went:** the copied cell, range or run of rows fills, under its text, in a **stronger neutral**:
+  `on-surface` at 1.5 times `--s4-selection-neutral-opacity` (18%, against the range's 12%), no hue, so it is never the
+  screen's accent job and reads the same with every accent; on the same rounded shape, for 1.5 s, then it fades out on
+  State. The owner saw four fills at 390 light and dark (none, this neutral, the inverse surface, the accent's container)
+  and picked this one: "I like the concept, not sure how I feel about the color tho or any color to indicate copied ... I
+  guess B" (a green success container was built first and dropped). Copied rows drop their selected fill for that time and
+  take the table's own text colour (in medium and high contrast the selected rows' text is white).
+- **And a "Copied" pill says it:** the tooltip (core: glass, 0042 and 0097, its hairline edge 0088; it emerges from what was
+  copied, 0091; its words never scale) with a check before the words: "Copied" for a cell, "Copied 9 Cells" for a range,
+  "Copied 2 Rows" for rows (the number in the words, Title Case). It hangs above what was copied, below it where there is no
+  room, kept inside the window; it is the one tooltip, so one at a time (a new copy replaces it); it leaves after 1.5 s. The
+  tooltip's look is the rule for a small floating label (a snackbar is for a message with an action, at the window's edge).
+  It describes nothing: the polite live region still says "Order copied", "9 cells copied", "2 rows copied". Reduced
+  motion: the fill and the pill come and go at once. Enter on a cell and Ctrl/⌘ C show the same: never gesture-only.
+- **Core:** `S4.tooltip.show(el, words, { icon, ms })` shows the tooltip as a word that answers an act (no hover, no
+  `aria-describedby`; gone after `ms`, 1.5 s), and `S4.tooltip.hide()`. Plain tooltips now also stay inside the window's
+  height.
+- **The copy box and a field's Copy keep their flash and check** (rule 2): the table alone gets the fill and the pill.
+- **One table, not two kinds:** all of this is a small opt-in layer keyed off `data-copy-*` on the one `.s4-table` and
+  `S4.table`; nothing else about a table changes (`tests/copy.mjs` part 4 turns copying on for every table on the table
+  reference page and proves sorting, filtering, 10,000 virtual rows, selection by checkbox, Shift and Ctrl, the selection bar,
+  cells that edit, the row menu, a density dial and right-to-left all still work).
+- **Budgets unchanged:** the copy pack 7.95 -> 7.99 KB of 8 (room won inside the pack; the pill reuses the core tooltip,
+  its placing and Emerge), core js +0.12 KB (the tooltip's `show` opened up), core css +0.02 KB.
+
 ## Budgets: what may grow the full bundle
 The full bundle budget grew by the copy pack's own size and nothing else (the Showcase transfer: 324.5 KB before, 334.1 KB
 with the copy pack, of which the pack's css and js are 9.3 KB and its hooks in `core.js` and `table.js` 0.4 KB). **A new pack
@@ -101,7 +138,10 @@ is the only reason the full budget may grow**; core, each pack, lean pages and t
 The rounded shapes (round 0090) fit inside the copy pack's 8 KB (7.99 KB) with core untouched.
 
 ## Proof
-`npm run test:copy` (`tests/copy.mjs`): TSV and HTML escaping; the range is one rounded shape over exactly its cells (no row
+`npm run test:copy` (`tests/copy.mjs`): TSV and HTML escaping; no row hover in a table that copies (a cell's hover leaves
+its row's background as it was), no hover mid-drag, the Copied pill's words for a cell, a range and rows, one at a time,
+inside the window (below the cell at the top edge, at 390 wide), gone after 1.5 s, the fill in the 18% neutral, a
+default table's row hover kept, and every table behaviour with copying on (round 99); the range is one rounded shape over exactly its cells (no row
 line across it), a cell's flash and ring are rounded, a copied range and copied rows flash as rounded shapes, and the table
 page draws no shape; a box, a field, Copy All in each format and the menu, a cell, a
 drag range, a keyboard range and selected rows reach the clipboard (rows and ranges as TSV and an HTML table); the table

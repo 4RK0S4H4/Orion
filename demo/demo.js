@@ -155,7 +155,7 @@
   /* a hero figure (decision 0102): rolls, shows the change mark and a delta that fades */
   (function () {
     var el = $('#demo-words'), n = 8410;
-    $('#demo-words-add').addEventListener('click', function () { n += 250; S4.amount.set(el, n, { delta: 250, change: 250, label: 'Words this week' }); });
+    $('#demo-words-add').addEventListener('click', function () { n += 250; S4.amount.set(el, n, { delta: '+250', change: 250, label: 'Words this week' }); });
   })();
 
   /* Settings: icon set (S4.icon.use switches every icon; the choice is remembered) */
@@ -171,7 +171,7 @@
   /* Settings: theme controls (patterns.md) */
   $('#mode').addEventListener('s4-change', function (e) { S4.theme({ mode: e.detail.value }); });
   $('#contrast').addEventListener('s4-change', function (e) { S4.theme({ contrast: +e.detail.value }); });
-  /* decision 0052: off = neutral surfaces with the color as an accent; on = every surface takes the color (M3 Expressive) */
+  /* decision 0052: off = neutral surfaces with the color as an accent; on = every surface takes the color */
   $('#tinted').addEventListener('change', function () { S4.theme({ surfaces: this.checked ? 'tinted' : 'neutral' }); });
   /* the brand dials (decision 0055): data-brand-dial groups set and follow S4.theme by themselves (swatches.js, theme-controls) */
   /* themes on any container (issue 52): the navigation alone in dark mode, whatever the page is in */

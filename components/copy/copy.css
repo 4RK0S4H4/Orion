@@ -44,24 +44,29 @@
   .s4-copy-field { transition: opacity var(--s4-motion-state); }
   .s4-copy-field[data-s4-empty] { opacity: 0; pointer-events: none; }
 
-  /* tables that copy (opt-in; owner, 2026-12-14): nothing square. A range, and a copied range or rows, are one rounded
-     shape over their cells (copy.js measures it from their boxes); one cell's hover, flash and keyboard ring are the cell's
-     own rounded layer. Each sits inside the grid lines by space-1 on the list segment's corner, filled in the neutral
-     selection (on-surface, translucent, so the text keeps its contrast); State fades it; the text never moves. The shapes
-     live in the table's .s4-table-wrap (positioned, the scroller). [data-s4copy] is the mark copy.js leaves on a table it
-     wired; only a table with data-copy-cells or -range has cells that take focus (td[tabindex]). */
-  .s4-copy-shape { position: absolute; inset-block-start: 0; inset-inline-start: 0; pointer-events: none; }
+  /* tables that copy (opt-in; owner, 2026-12-14): nothing square. A range is one rounded shape over its cells (copy.js
+     measures it from their boxes); one cell's hover and keyboard ring are the cell's own rounded layer. Each sits inside the
+     grid lines by space-1 on the list segment's corner, in the neutral selection (on-surface, translucent); State fades it;
+     the text never moves. The cell is what you act on, so its row draws no hover or press there, and nothing hovers while a
+     drag selects or over what was just copied: one state at a time. A copy fills what went, under its text, in the fixed
+     stronger neutral (on-surface at 1.5 times the selection's opacity, no hue: owner, 2026-12-14), with the Copied pill (copy.js). The shapes live in the table's .s4-table-wrap
+     (positioned, the scroller). [data-s4copy] is the mark copy.js leaves on a table it wired. */
+  .s4-copy-shape { position: absolute; inset: 0; pointer-events: none; }   /* at the start corner (its size is set) */
+  .s4-copy-flash { z-index: -1; --_n: calc(var(--s4-selection-neutral-opacity) * 1.5); }
+  :has(> [data-s4copy]) { isolation: isolate; }
+  .s4-table:is([data-copy-cells], [data-copy-range]) tr[tabindex]:not(:focus-visible) { --_state: 0; }
+  .s4-table[data-s4-copied="rows"] tbody tr:is([aria-selected], :has(> [data-check] :checked)) { background: none; color: inherit; }
   .s4-table[data-s4copy] td[tabindex]:not([data-pin]) { position: relative; }
   .s4-table[data-s4copy] td[tabindex]:not([data-edit]) { cursor: copy; outline: none; }   /* its ring is its layer's (below) */
   :is(.s4-copy-shape, .s4-table[data-s4copy] tr:not(:focus-visible) > td[tabindex]:not([data-edit]))::after {
     content: ""; position: absolute; inset: var(--s4-space-1); border-radius: var(--s4-shape-list-segment);
-    background-color: color-mix(in srgb, var(--md-sys-color-on-surface) calc(var(--_o, 0) * 100%), transparent);
+    background-color: color-mix(in srgb, var(--_c, var(--md-sys-color-on-surface)) calc(var(--_o, 0) * 100%), transparent);
     transition: background-color var(--s4-motion-state);
     outline-offset: calc(var(--s4-focus-ring-width) * -1);   /* the ring, and the line forced colors show, inside the shape */
   }
-  .s4-copy-shape[data-s4-on]::after { --_o: var(--s4-selection-neutral-opacity); }
-  @media (hover: hover) { .s4-table[data-s4copy] tr:not(:focus-visible) > td[tabindex]:not([data-edit]):hover::after { --_o: var(--md-sys-state-hover-state-layer-opacity); } }
-  :is(.s4-copy-shape, .s4-table[data-s4copy] tr:not(:focus-visible) > td[tabindex]:not([data-edit]))[data-s4-flash]::after { --_o: var(--md-sys-state-dragged-state-layer-opacity); }
+  .s4-copy-shape[data-s4-on]::after { --_o: var(--_n, var(--s4-selection-neutral-opacity)); }
+  [data-s4-copied] ~ .s4-copy-shape:not(.s4-copy-flash)::after { --_o: 0; }   /* the fill alone while it shows, not the range over it */
+  @media (hover: hover) { .s4-table[data-s4copy]:not([data-s4-ranging], [data-s4-copied]) tr:not(:focus-visible) > td[tabindex]:not([data-edit], [data-s4-in-range]):hover::after { --_o: var(--md-sys-state-hover-state-layer-opacity); } }
   /* the keyboard's ring on a cell: the focus ring's line inside the same shape, concentric with a range's */
   .s4-table[data-s4copy] tr:not(:focus-visible) > td[tabindex]:not([data-edit]):focus-visible::after { outline: var(--s4-focus-ring-width) solid var(--s4-focus-ring-color); }
   /* no seam inside a range: the row line between two of its rows steps aside under the shape */
@@ -69,11 +74,12 @@
   .s4-table[data-s4-ranging] { user-select: none; }
   /* a value (an ID, a SKU) stays on one line in a table that copies; the table scrolls sideways (data-wrap lets a column wrap) */
   .s4-table:is([data-copy-cells], [data-copy-range]) td:not([data-wrap]) { white-space: nowrap; }
-  @media (prefers-reduced-motion: reduce) { :is(.s4-copy, .s4-copy-shape, td)::after { transition: none; } }   /* the flash is instant (0099) */
+  /* reduced motion: the flash and the fill are instant (0099); the same selector as the layer's, so it wins */
+  @media (prefers-reduced-motion: reduce) { .s4-copy::after, :is(.s4-copy-shape, .s4-table[data-s4copy] tr:not(:focus-visible) > td[tabindex]:not([data-edit]))::after { transition: none; } }
 
   @media (forced-colors: active) {
     .s4-copy { border: 1px solid ButtonText; }
     .s4-copy::after { display: none; }
-    :is(.s4-copy-shape[data-s4-on], [data-s4-flash])::after { outline: var(--s4-focus-ring-width) solid Highlight; }
+    .s4-copy-shape[data-s4-on]::after { outline: var(--s4-focus-ring-width) solid Highlight; }
   }
 }

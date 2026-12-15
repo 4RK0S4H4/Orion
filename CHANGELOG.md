@@ -8,6 +8,8 @@ All notable changes to Orion are recorded here. The format follows [Keep a Chang
 
 ## [1.3.0] - Unreleased
 
+- Changed: Orion is its own design language (decision 0103, round 0100; the owner, 2026-12-15). The README, the hub, `package.json`, the docs, the component READMEs and comments, the token descriptions, the skill and its description no longer describe Orion as built on, the same as or a successor to another system, or by an earlier name. The skill description keeps one legacy clause so apps made earlier still upgrade. No class, token or API changed (`--md-sys-*` and `m3color` are historical namespaces and stay). `npm run check:words` now fails the old phrases and tests itself.
+
 Round 95 (decision 0101, the owner's answers to the How It Feels quiz, 2026-12-14, branch `round95/feel-rules`): precise controls by the finger; rounded while reordering; no novelty shapes.
 
 - Decision: precise controls (anything that picks a value or a place: slider, reorder landing, a committing swipe action) go only by where the finger is, never a fast throw, and settle smoothly; all already did. Owner refined it on 2026-12-14: opening and closing gestures, such as swiping a dialog or panel down, keep their flick. No behavior change.
@@ -23,6 +25,15 @@ Round 97 (decision 0102, the owner's answers to the Small Glass and Numbers quiz
 - Build: data pack 42.0 to 43.0 of 44 KB; site css 43.7 to 43.8 of 44, core css 43.6 to 43.7 of 44, full js at 127.0 of 127 KB. No budget raised.
 
 - Fixed: `.s4-jump-pill` (the "New Items" / "Back to Top" pill) is a `<button>` with no border reset, so browsers drew their default 2px outset border round it, a thick outline against "nothing is outlined" (decision 0023). The border is reset in `jump-pill.css`. The page checker and suite now fail any `.s4-*` button or link that shows the browser's outset, inset, groove or ridge border (`tests/fixtures/bad-ua-border.html`).
+
+Round 99 (an amendment to decision 0099, the owner, 2026-12-14: "it's hard to tell if I actually copied it ... I want a clearer indicator that it was copied", branch `round99/table-copy-feedback`): clearer feedback in tables that copy.
+
+- Changed: in a table with `data-copy-cells` or `data-copy-range` the row draws no hover or press layer; only the hovered cell shows its rounded layer (a keyboard-focused row keeps its focus layer, ticked rows their selected look). Nothing hovers while a drag selects a range, or over a fresh copy.
+- Changed: a table's copy fills the copied cell, range or run of rows under its text in a stronger neutral (`on-surface` at 18%, 1.5 times the selection's opacity: no hue, never the screen's accent job; the owner picked it over no fill, the inverse surface and the accent's container) for 1.5 s, and a "Copied" pill says it: the tooltip (glass, its hairline edge, emerging from what was copied) with a check, "Copied", "Copied 9 Cells", "Copied 2 Rows", above what went (below at the top edge), inside the window, one at a time. Copied rows drop their selected fill and take the table's text colour meanwhile. The live region still says it; reduced motion shows both at once. The copy box and a field's Copy are unchanged.
+- Added: `S4.tooltip.show(el, words, { icon, ms })` and `S4.tooltip.hide()` (core): the tooltip as a word that answers an act, describing nothing, gone after `ms` (1.5 s). Plain tooltips also stay inside the window's height now.
+- Fixed: under reduced motion a table's copy shapes still faded (the reduced-motion rule lost on specificity); the fill and the range are now instant there.
+- Tests: `tests/copy.mjs` part 2c (no row hover, no hover mid-drag, the pill's words, one pill, inside the viewport, gone after 1.5 s, the neutral fill, a default table keeps its row hover) and part 4 (every table behaviour with copying on: sorting, filtering, 10,000 virtual rows copied through `plain()`, checkbox, Shift and Ctrl selection, the selection bar, cells that edit, the row menu, a density dial, right-to-left).
+- Build: the copy pack 7.95 -> 7.99 of 8 KB (room won inside it; the pill is core's tooltip), core js 39.8 of 40 KB, no budget raised.
 
 Round 0090 (an amendment to decision 0099, the owner, 2026-12-14: "make sure when copying from a table that it looks nice, rounded corners", branch `round90/table-copy-shape`): tables that copy look like Orion.
 

@@ -1,4 +1,4 @@
-/* Slider (M3E): the native input stays on top, invisible; slider.js draws the rest (README.md). Solid handle, glass label (0095). */
+/* Slider: the native input stays on top, invisible; slider.js draws the rest (README.md). Solid handle, glass label (0095). */
 @layer s4.components {
   .s4-slider {
     --_value: 0;

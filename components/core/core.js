@@ -150,7 +150,7 @@
 
   /* ---------- motion ---------- */
   var reduce = matchMedia('(prefers-reduced-motion: reduce)');
-  /* Orion's springs are --s4-motion-spring-*, M3's --md-sys-motion-spring-* */
+  /* Orion's springs are --s4-motion-spring-*, the --md-sys-motion-spring-* */
   var SPRING_TOKEN = function (n) { return (S4.util.css('--s4-motion-spring-' + n + '-duration') ? '--s4-motion-spring-' : '--md-sys-motion-spring-') + n; };
   S4.motion = {
     /* { duration (ms), easing } for a spring name: fast-spatial, spatial, slow-spatial, fast-effects, effects, slow-effects, *-calm */
@@ -220,7 +220,7 @@
      S4.theme({ seed: '#0b57d0', variant: 'vibrant', surfaces: 'neutral'|'tinted', mode: 'system'|'light'|'dark', contrast: 0|0.5|1, save: 'app-key' })
      plus the brand dials (corners, gray, page, display, text, displayWeight, energy, scale, headings), density and the app
      defaults (buttons, cards, lists, rail): S4.theme.keys names the attribute each writes, S4.theme.dials the values.
-     Monochrome (no seed) uses the roles already in tokens.css. A seed generates every M3 role with Material Color
+     Monochrome (no seed) uses the roles already in tokens.css. A seed generates every role with Material Color
      Utilities (m3color.js, loaded on demand) for light and dark, written in the same zero-specificity blocks as
      tokens.css, so device dark mode and high contrast keep working. */
   /* Decision 0045: Orion takes any color as its accent (S4.theme({ seed: '#0b57d0' }) or a named one from

@@ -1,6 +1,6 @@
 # Slider
 
-Picks a value from a range. M3 Expressive slider on a native `<input type="range">`.
+Picks a value from a range. A slider on a native `<input type="range">`.
 
 ```html
 <label for="budget">Monthly Budget</label>

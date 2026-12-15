@@ -18,7 +18,7 @@ Every component has a live reference page at https://4rk0s4h4.github.io/Orion/co
 
 ## Button
 
-Starts an action. M3 Expressive buttons: five variants, five sizes, round or square, with a shape morph on press.
+Starts an action. Five variants, five sizes, round or square, with a shape morph on press.
 
 ```html
 <button class="s4-button" type="button"><span class="s4-icon" data-icon="add"></span>Add Bill</button>
@@ -53,7 +53,7 @@ pane, a menu), a tenth of the text color mixed into that surface, so it works in
 - Don't grey out the main action when there's nothing to do; hide it or explain why.
 - Don't color every row's delete button red; a per-row delete is a plain icon button.
 
-**Accessibility:** every size keeps a 48dp touch target; focus shows the M3 ring; disabled buttons use M3's 12% / 38%
+**Accessibility:** every size keeps a 48dp touch target; focus shows the ring; disabled buttons use the 12% / 38%
 opacities; forced-colors mode draws a real border. Icon-only actions use the [icon button](#icon-button), which needs
 an `aria-label`.
 
@@ -66,7 +66,7 @@ an `aria-label`.
 
 ## Icon Button
 
-Runs one action with one icon. M3 Expressive icon buttons: four variants, five sizes, three widths, round or square,
+Runs one action with one icon. Four variants, five sizes, three widths, round or square,
 toggleable, with the same press morph as the [button](#button).
 
 ```html
@@ -79,13 +79,13 @@ toggleable, with the same press morph as the [button](#button).
 | Attribute | Values | Default |
 |---|---|---|
 | `aria-label` | what the button does, Title Case | required |
-| `data-variant` | `standard`, `filled`, `tonal`, `outlined` (M3's name, kept; it draws a neutral filled container, decision 0023) | `standard` (no container, on-surface-variant icon) |
+| `data-variant` | `standard`, `filled`, `tonal`, `outlined` (the old name, kept; it draws a neutral filled container, decision 0023) | `standard` (no container, on-surface-variant icon) |
 | `data-size` | `xs` (32), `s` (40), `m` (56), `l` (96), `xl` (136); icons 20 / 24 / 24 / 32 / 40 | `s` |
 | `data-width` | `narrow`, `default`, `wide` (e.g. s: 32 / 40 / 52) | `default` |
 | `data-shape` | `round`, `square` | `round` |
 | `data-toggle` + `aria-pressed` | toggle; `data-icon-on/off` swap the icon, `data-label-on/off` swap the `aria-label` | — |
 
-Toggle colors (M3 Expressive): standard selected = primary icon; filled unselected = surface-container with
+Toggle colors: standard selected = primary icon; filled unselected = surface-container with
 on-surface-variant icon, selected = primary / on-primary; tonal unselected = secondary-container, selected = secondary /
 on-secondary; outlined selected = inverse-surface. A selected toggle swaps shape (round → square, square → round).
 `icon-button.js` flips `aria-pressed` and fires `s4-toggle { pressed }`; inside a selecting [button group](#button-group)
@@ -102,8 +102,8 @@ spot; **tonal** for a strong secondary action; `outlined` (a neutral fill) next 
 - Don't use an icon button when the icon alone isn't clear; use a [button](#button) with a label.
 - Don't color a per-row delete red.
 
-**Accessibility:** native `<button>`; 48dp touch target at every size; the M3 focus ring; toggles expose `aria-pressed`;
-disabled uses M3's 12% / 38%; forced-colors mode draws a border on contained variants.
+**Accessibility:** native `<button>`; 48dp touch target at every size; the focus ring; toggles expose `aria-pressed`;
+disabled uses the 12% / 38%; forced-colors mode draws a border on contained variants.
 
 **Tokens:** `--s4-shape-icon-button`, `--md-sys-shape-corner-*` (square and pressed shapes), `--s4-size-icon-button`,
 `--s4-size-button-*`, `--s4-size-icon*`, `--md-sys-motion-spring-fast-spatial` (shape morph), `--md-sys-state-*`.
@@ -152,7 +152,7 @@ the same thing is shown, it is a button group. If it narrows a collection and th
 
 Children are `.s4-button` or `.s4-icon-button`; the group follows their `data-size` (xs 32, s 40, m 56, l 96, xl 136).
 In a connected group their `data-variant` does not matter: every option is words on the track. Standard groups have
-the M3 Expressive press interaction: the pressed button widens ~15% while its neighbours give way.
+the press interaction: the pressed button widens ~15% while its neighbours give way.
 
 **Behaviour** (`button-group.js`): manages `aria-pressed` for `data-select`, fires `s4-change { value, values, button }`
 on the group (`value` is the pressed button's `value` attribute, or the array of values for multi). Connected and
@@ -208,7 +208,7 @@ half the height; the track adds its padding), `--md-sys-color-surface-container-
 
 ## FAB
 
-The floating action button holds the most important action on a screen. M3 Expressive sizes: FAB 56, medium 80,
+The floating action button holds the most important action on a screen. Orion sizes: FAB 56, medium 80,
 large 96, each also as an extended FAB with a label.
 
 ```html
@@ -251,7 +251,7 @@ in the accessibility tree; forced-colors mode draws a border.
 
 ## App Shell
 
-The page frame: navigation, top app bar and content, adapting to the window size class (M3 canonical layout).
+The page frame: navigation, top app bar and content, adapting to the window size class (canonical layouts).
 
 ```html
 <div class="s4-app">
@@ -316,7 +316,7 @@ side you're heading, spatial spring for movement, effects for fades), scrolls to
 
 ## Layout
 
-S4 addition, from the M3 canonical layouts. Page widths for different kinds of screens, and the two-pane layouts most
+An Orion addition: the canonical layouts. Page widths for different kinds of screens, and the two-pane layouts most
 apps need: **list-detail** (mail, contacts, bills, any CRUD app) and **supporting pane** (a document or form with
 context beside it). Works inside an [app shell](#app); window classes are container queries on `.s4-app`.
 
@@ -473,7 +473,7 @@ a field. Back is a real button named "Back". The URL changes, so browser history
 
 ## Top App Bar
 
-The screen's title, its navigation button and up to three actions. M3 Expressive small, medium and large bars.
+The screen's title, its navigation button and up to three actions. Small, medium and large bars.
 
 ```html
 <header class="s4-top-app-bar">
@@ -527,8 +527,8 @@ is hidden from assistive tech. Pads for the notch with `env(safe-area-inset-*)`.
 
 ## Navigation Bar
 
-Switches between 3 to 5 top-level destinations on compact and medium windows (under 840). M3 navigation bar, with M3
-Expressive horizontal items from 600 wide.
+Switches between 3 to 5 top-level destinations on compact and medium windows (under 840). A navigation bar, with
+Horizontal items from 600 wide.
 
 ```html
 <nav class="s4-nav-bar" aria-label="Main">
@@ -592,7 +592,7 @@ Highlight and the bar gets a top border.
 > in the same row shape, never glass. Optional `.s4-nav-rail-title` group titles and a `.s4-nav-rail-footer` that stays
 > at the bottom. Where the text below still describes labels under icons or a 96dp rail, this note wins.
 
-Top-level destinations at the side of expanded windows (840 and up). M3 Expressive rail: collapsed (96dp) or expanded,
+Top-level destinations at the side of expanded windows (840 and up). Collapsed (96dp) or expanded,
 with an optional menu button and FAB. Uses the same `.s4-nav-item` as the [navigation bar](#nav-bar) (styles in
 `nav-bar.css`).
 
@@ -743,7 +743,7 @@ indicator), `--md-sys-color-on-surface` (secondary indicator tint and label), `-
 
 ## Toolbar
 
-Actions for the current page or selection. M3 Expressive floating and docked toolbars.
+Actions for the current page or selection. Floating and docked toolbars.
 
 ```html
 <div class="s4-toolbar" role="toolbar" aria-label="Bill Actions">
@@ -794,7 +794,7 @@ gets a border (its shape is otherwise only a background).
 
 ## Search
 
-A search bar that filters the current page as you type. M3 search bar (no full-screen search view).
+A search bar that filters the current page as you type (no full-screen search view).
 
 ```html
 <div class="s4-search" role="search" data-filter="#bill-list" data-filter-empty="#bill-empty">
@@ -1407,7 +1407,7 @@ when cards sit on a surface of the same color or in dense grids. For a section o
 - Don't add glass or blur to cards.
 
 **Accessibility:** a static card is an `<article>` labelled by its title. An interactive card is one native `<a>` or
-`<button>`, so it is a single tab stop with the M3 focus ring; its text is its accessible name, so keep it short.
+`<button>`, so it is a single tab stop with the focus ring; its text is its accessible name, so keep it short.
 Forced-colors mode draws a real border.
 
 **Tokens:** `--s4-shape-card`, `--md-sys-color-surface-container-low` / `-highest`, `--md-sys-color-surface`,
@@ -1478,8 +1478,8 @@ on-error-container, which the token build checks at AA. Forced-colors mode draws
 
 ## List
 
-Rows of the same kind: bills, vendors, accounts, settings. M3 lists with leading and trailing content, one to three
-lines, selection, dividers, grouping with subtotals, and the M3 Expressive segmented style. Lists are solid content
+Rows of the same kind: bills, vendors, accounts, settings. Lists with leading and trailing content, one to three
+lines, selection, dividers, grouping with subtotals, and the segmented style. Lists are solid content
 surfaces, never glass. Also home of `.s4-avatar`.
 
 ```html
@@ -1516,7 +1516,7 @@ surfaces, never glass. Also home of `.s4-avatar`.
 | the same on an item with `data-split-open` | the open item of a list beside its detail is marked neutral (surface-container-highest, the heavier headline): the detail's heading names it and the screen's one accent selection is the navigation's (decision 0070) | — |
 | `aria-disabled="true"`, `:disabled`, or a disabled input inside | content at 38% | — |
 | `data-dividers` (list) | 1px outline-variant line between items | — |
-| `data-style="segmented"` (list) | M3E segmented: items 2 apart on surface-container-low (`--s4-list-segment-color`), extra-small inner corners, large outer corners per group | — |
+| `data-style="segmented"` (list) | segmented: items 2 apart on surface-container-low (`--s4-list-segment-color`), extra-small inner corners, large outer corners per group | — |
 | `.s4-list-subheader` (an `li`) | title-small, on-surface-variant; starts a group; optional `.s4-list-subtotal` at the end | — |
 | `role="listbox"` + `aria-multiselectable` | list.js: roving focus, Up/Down/Home/End, click/Enter/Space selects; `s4-select` on the item, `s4-change { value }` on the list. Multi select takes the shared selection keys (decision 0078): a click adds or removes one, Shift+click and Shift with the arrows, Home, End, Page Up or Page Down select the range from the anchor, Ctrl/⌘ with the arrows moves without selecting, Shift+Space selects to the focused option, Ctrl/⌘+A all, Escape clears; each change is said. The site bundle leaves the model out: there a multi listbox only toggles | single |
 
@@ -1551,7 +1551,7 @@ and segmented items.
 
 ## Table
 
-S4 addition (M3 has no current data table spec). Compares rows across columns: bills, payments, invoices. Sorting,
+An Orion addition. Compares rows across columns: bills, payments, invoices. Sorting,
 row selection, clickable rows, a sticky header, and a stacked layout on phones so nothing scrolls sideways. Tables are
 solid content surfaces, never glass.
 
@@ -1724,18 +1724,30 @@ Every change is said in a polite live region ("12 selected"). The table is `role
 `aria-multiselectable="true"` and every drawn row carries `aria-selected`. Text in cells is still selectable with a plain
 drag; a Shift+click never selects text. A table without a select column has no selection: a click opens the row.
 
-**Copying (opt-in, decision 0099; the [copy](#copy) pack):** `data-copy-cells` on the table makes a tap or click on a
-value cell copy its plain text (it flashes; a polite live region says "Order copied"); `data-copy-range` adds a rectangle of
-cells (Shift+click, a mouse drag across cells, or Shift with the arrows; Ctrl/⌘+C copies it); `data-copy-rows` lets the
-selected rows copy with Ctrl/⌘+C without cell taps; a `[data-copy-selection]` button (in the selection bar, or naming the
-table) copies the selected rows. Rows and ranges go as TSV and an HTML table, so they paste as a table in Excel, Sheets and
-Numbers. Headers never copy. In such a table a plain click on a cell copies instead of selecting or opening the row (rows:
-checkbox, Space, the selection keys, Ctrl/⌘+click; open: the row's link, Enter, double-click); Right from a row enters its
-cells (Enter copies, Escape returns; a cell that edits keeps Enter). What it draws is rounded (owner, 2026-12-14): a range
-is one rounded shape over its cells, inside the grid lines and with no row line across it; a cell's hover, flash and
-keyboard ring are the cell's own rounded layer; copied rows flash as one rounded shape. Keep such a table in its
-`.s4-table-wrap` (the shapes live there). Without these attributes nothing here changes. The full gesture table is in the
-[copy README](#copy).
+### Tables that copy (opt-in, decision 0099; the [copy](#copy) pack)
+
+It is the same table: `data-copy-cells`, `data-copy-range` or `data-copy-rows` on a `.s4-table` (static or `S4.table`) is a
+small layer on top, with no other markup or stylesheet. With the attributes on, exactly this changes:
+
+- **A plain click or tap on a value cell copies it** instead of selecting or opening the row (rows are selected with their
+  checkbox, Space, the selection keys or Ctrl/⌘+click, and opened by their link, Enter on the row or a double-click). A
+  click that ends a text selection, on a control in the cell, or with Ctrl, ⌘ or Alt never copies.
+- **The cell hovers, not the row** (owner, 2026-12-14): the hovered cell shows its own rounded layer and the row draws no
+  hover or press; nothing hovers while a drag selects. Ticked rows keep their selected look.
+- **Cells take focus inside the row:** Right from a row enters its cells (arrows move, Enter copies, Escape returns; a cell
+  that edits keeps Enter).
+- **Ranges** (`data-copy-range`): a rectangle of cells by Shift+click, a mouse drag across cells or Shift with the arrows,
+  drawn as one rounded shape; Ctrl/⌘+C copies it (otherwise the selected rows, else the focused cell). Here Shift+click
+  selects rows only by their checkboxes.
+- **A copy says it:** what went fills in a stronger neutral (no hue) for 1.5 s and a "Copied" pill (the tooltip) names it
+  ("Copied 9 Cells", "Copied 2 Rows"); the live region says it too. Rows and ranges go as TSV and an HTML table, so they
+  paste as a table in Excel, Sheets and Numbers. Headers never copy. Values stay on one line (`data-wrap` lets a column wrap).
+
+Everything else is the same table: sorting, filtering, virtual rows (a range or a selection copies rows that are not
+drawn, from the data), selection by checkbox, Shift and Ctrl, the selection bar, cells that edit, the row menu, density
+dials, pinned and resized columns, right-to-left. `tests/copy.mjs` (part 4) turns copying on for every table on this
+reference page and proves each of them. Keep a copying table in its `.s4-table-wrap` (the shapes live there). The full
+gesture table is in the [copy README](#copy).
 
 **Header keys, said out loud (decision 0067):** the header's sort, options and resize controls have no Tab stop, so
 nothing on screen shows how to reach them: the way is **Up from the first row**, then Left and Right, then Down to come
@@ -2030,7 +2042,7 @@ S4 addition. Labelled values on a detail screen: an order's date, total and stat
 
 ## Divider
 
-A thin line that groups content (M3). 1px outline-variant.
+A thin line that groups content. 1px outline-variant.
 
 ```html
 <hr class="s4-divider">
@@ -2629,7 +2641,7 @@ Always give it an `aria-label`.
 
 S4 addition (decision 0053). A road made of steps, with a marker where you are: courses toward a degree, chapters of a
 book, payments on a loan. One pill per step, 4dp apart; done steps are filled, the current one is filled as far as you
-are and carries the marker (an upright pill, the M3 Expressive slider handle). A stepper says which page of a task you
+are and carries the marker (an upright pill, the Orion slider handle). A stepper says which page of a task you
 are on; milestones say how far along a long road you are.
 
 ```html
@@ -2996,7 +3008,7 @@ solid content in the neutral fill, never glass.
 its icon cross-fades to a check for about two seconds, then back (`S4.icon.set`). Copy All's words cross-fade to "Copied"
 (`S4.transition.swap`). A polite live region says what went ("Order Number copied", "6 cells copied", "3 rows copied")
 or, when the browser refuses, "Couldn't copy. Select the text and copy it yourself." Reduced motion: the flash and the
-icon are instant.
+icon are instant. A table answers more clearly (owner, 2026-12-14; below): a fill and a "Copied" pill.
 
 **Keyboard (desktop):** a copy box is a button: Enter or Space copies. Focus a box and Ctrl/Cmd+C copies its value, but
 only while nothing is selected on the page, so copying selected text is never taken over; in a field Ctrl/Cmd+C is the
@@ -3037,8 +3049,18 @@ changes; it lives in the table's `.s4-table-wrap`, so keep a copying table in on
 `space-1`, on the list segment's corner, in the neutral selection (`on-surface`, translucent, so the text keeps its
 contrast); the row lines between its rows step aside, so it reads as one shape; one cell selected is the same shape at one
 cell. One cell's hover and flash are the cell's own rounded layer; the keyboard's ring on a cell (keyboard only) is the
-focus ring's line inside that same layer, concentric with a range's corner. A copied range, or copied rows, flash as one
-rounded shape per run of touching rows, over the selected rows' own colour. The text never moves.
+focus ring's line inside that same layer, concentric with a range's corner. The text never moves.
+
+**Clearer feedback (owner, 2026-12-14, round 99): the cell is what you act on.** Only the hovered cell shows its layer; the
+row draws no hover or press there (a row the keyboard is on keeps its focus layer; ticked rows keep their selected look).
+While a drag selects a range nothing hovers, only the range shape. **A copy fills what went**: the cell, the range, or each
+run of touching rows fills, under its text, in a stronger neutral (`on-surface` at 1.5 times
+`--s4-selection-neutral-opacity`, 18%: no hue, so never the screen's accent job; the owner's pick, 2026-12-14) on the same rounded shape for 1.5 s, then fades on State; nothing hovers over it and the
+range's neutral shape steps aside meanwhile; copied rows drop their selected fill and take the table's text colour for that
+time. **A "Copied" pill says it**: the tooltip (core: glass with its hairline edge, emerging from what was copied) with a
+check, "Copied", "Copied 9 Cells" or "Copied 2 Rows", above what went (below where there is no room), inside the window, one
+at a time, gone after 1.5 s; it describes nothing (the live region says it). Enter on a cell and Ctrl/⌘+C show the same.
+Reduced motion: both come and go at once. The copy box and a field's Copy keep their quieter flash and check.
 
 **Script:** `S4.copy.text(el)` (what an element copies), `S4.copy.toTSV(rows)`, `S4.copy.toHTML(rows)`,
 `S4.copy.write(text, { html, rows })` (through `S4.util.copy`, silent: the caller answers), `S4.copy.copy(el, value?)`
@@ -3337,7 +3359,7 @@ textarea. 48dp tall, tabular figures. There is one look: `data-variant` is ignor
 | `.s4-text-field-supporting` | helper text, sentence case |
 | `data-counter` | "length / maxlength" at the end of the supporting line |
 | `data-error="Message"` (or `aria-invalid="true"` on the control) | error color; the message replaces the helper text |
-| `disabled` on the control | M3 disabled: 4% container, 38% content |
+| `disabled` on the control | disabled: 4% container, 38% content |
 
 **Behaviour** (`text-field.js`): adds `placeholder=" "` to text controls; adds a chevron to selects and opens the picker
 when the field is clicked; grows textareas; links supporting text with `aria-describedby`; keeps `aria-invalid` and the
@@ -3791,7 +3813,7 @@ roving focus in the grid; today and the selected day are announced.
 
 ## Chip
 
-Compact elements for filters, entered values, quick actions and suggestions. M3 assist, filter, input and suggestion
+Compact elements for filters, entered values, quick actions and suggestions. Assist, filter, input and suggestion
 chips in a chip set.
 
 ```html
@@ -3852,7 +3874,7 @@ its own button; 48dp touch targets; forced-colors mode draws borders.
 
 ## Switch
 
-Turns a single setting on or off immediately (Autopay, Remind Me). M3 switch, built on a native checkbox.
+Turns a single setting on or off immediately (Autopay, Remind Me). Built on a native checkbox.
 
 ```html
 <label class="s4-switch"><input type="checkbox" role="switch" checked><span class="s4-switch-track"><span class="s4-switch-handle"></span></span>Autopay</label>
@@ -3891,7 +3913,7 @@ on/off; focus ring on the track; forced-colors mode uses system colors.
 
 ## Checkbox
 
-Picks any number of options, or confirms one thing before submitting. M3 checkbox on a native input.
+Picks any number of options, or confirms one thing before submitting. Built on a native input.
 
 ```html
 <label class="s4-checkbox"><input type="checkbox" checked><span class="s4-checkbox-box"></span>Remind Me</label>
@@ -3927,7 +3949,7 @@ forced-colors mode uses system colors.
 
 ## Radio Button
 
-Picks exactly one option from a short visible list. M3 radio button on a native input.
+Picks exactly one option from a short visible list. radio button on a native input.
 
 ```html
 <fieldset>
@@ -3961,7 +3983,7 @@ forced-colors mode uses system colors.
 
 ## Slider
 
-Picks a value from a range. M3 Expressive slider on a native `<input type="range">`.
+Picks a value from a range. A slider on a native `<input type="range">`.
 
 ```html
 <label for="budget">Monthly Budget</label>
@@ -4235,7 +4257,7 @@ related values (a [form](#form) with autosave); anything that needs a choice fro
 
 ## Badge
 
-Shows that something is new, or how many items need attention (M3). Error and on-error.
+Shows that something is new, or how many items need attention. Error and on-error.
 
 ```html
 <span class="s4-badge"></span>          <!-- small: 6dp dot -->
@@ -4252,7 +4274,7 @@ Shows that something is new, or how many items need attention (M3). Error and on
 |---|---|---|
 | `.s4-badge` (empty) | small: 6dp dot | — |
 | `.s4-badge` with text | large: 16 high, at least 16 wide, 4 side padding, label-small, tabular figures | — |
-| `.s4-badge-host` | wraps an icon; the small dot sits in the icon's top-end corner, a large badge starts 12dp in from the icon's end with its bottom 14dp below the icon's top (M3 / Compose `BadgedBox` offsets) | — |
+| `.s4-badge-host` | wraps an icon; the small dot sits in the icon's top-end corner, a large badge starts 12dp in from the icon's end with its bottom 14dp below the icon's top (offsets) | — |
 
 Outside a host the badge sits inline, e.g. after a label in a list item or tab.
 
@@ -4333,7 +4355,7 @@ For bills: Paid and Scheduled are neutral, In Review is warning, Overdue and Fai
 
 ## Progress
 
-Shows that something is happening (M3 Expressive): linear or circular, determinate or indeterminate. M3E details: a 4dp
+Shows that something is happening: linear or circular, determinate or indeterminate. Details: a 4dp
 gap between the indicator and the track, rounded ends, and a stop dot at the end of a linear track.
 
 ```html
@@ -4540,6 +4562,12 @@ Hover or focus shows a rich tooltip; a click pins it until you click elsewhere.
 **Do:** keep plain tooltips to a few words that name the action. The control still needs its own `aria-label`; the tooltip
 is linked with `aria-describedby` (added to any existing ids, never replacing them). **Don't:** put essential information
 only in a tooltip, or put interactive content in a plain one.
+
+**A word that answers an act** (decision 0099, round 99): `S4.tooltip.show(el, words, { icon, ms })` shows the one tooltip
+from `el` with an optional icon before the words, without hover and without describing `el` (say it in the live region too,
+`S4.util.say`), and hides it after `ms` (1.5 s); `S4.tooltip.hide()` hides it now. Above `el`, below where there is no room,
+inside the window; one at a time; reduced motion shows and hides it at once. A table that copies uses it for its "Copied"
+pill. Use it for a word or two that confirms what just happened where it happened; a message with an action is a snackbar.
 
 ---
 

@@ -65,7 +65,7 @@ S4.register('nav-rail', function (scope) {
     }).observe(rail, { attributes: true, attributeFilter: ['data-expanded'] });
     rail.addEventListener('transitionend', function (e) { if (e.target === rail && e.propertyName === 'inline-size' && moving) settle(); });
 
-    /* data-expand="auto": expanded on large windows (1200 and up, M3 Expressive), collapsed below, until the person
+    /* data-expand="auto": expanded on large windows (1200 and up, Orion), collapsed below, until the person
        uses the toggle (their choice then sticks for the page's life) */
     var chosen = false;
     /* decision 0043: auto is the default, so labels show beside the icons whenever there is room. data-expand="off"

@@ -5,6 +5,28 @@
 Read [`spec.md`](spec.md) for every rule that holds today, by topic (round 0074), [`framework.md`](framework.md) for how the
 system fits together and [`decisions/README.md`](decisions/README.md) for where each rule came from. The full log up to 2026-11-13 is in [`history/NEXT-2026-10-to-11-13.md`](history/NEXT-2026-10-to-11-13.md).
 
+## Now (2026-12-15, round 99, branch `round99/table-copy-feedback`): clearer feedback in tables that copy
+
+The owner: "it's hard to tell if I actually copied it ... when I start dragging ideally the row hover doesn't happen ... I
+want a clearer indicator that it was copied." An amendment to decision [0099](decisions/0099-copy-boxes.md): in a table
+with `data-copy-cells` / `data-copy-range` only the cell hovers (no row hover or press), nothing hovers mid-drag or over a
+fresh copy; a copy fills what went in a stronger neutral (on-surface 18%, no hue: the owner's pick B) for 1.5 s and a "Copied" pill (core's tooltip, now
+`S4.tooltip.show(el, words, { icon, ms })`) says "Copied", "Copied 9 Cells" or "Copied 2 Rows". The copy box and a field's
+Copy are unchanged. It stays one table: `tests/copy.mjs` part 4 turns copying on for every table on the table page and
+proves sorting, filtering, virtual rows, selection, the selection bar, editing, the row menu, density and right-to-left.
+Copy pack 7.99 of 8 KB (no budget raised; the pack is full: the next copy feature must win room first).
+**Next:** the owner checks [`components/copy/copy.html`](../components/copy/copy.html) at 390 and desktop (hover a cell,
+drag a range, copy a cell, a range and ticked rows); merge `round99/table-copy-feedback` into `s4-orion` (it sits on
+round 96 / round 0090's merged tip).
+
+## Now (2026-12-15, round 0100, branch `round100/own-brand`): Orion is its own design language
+
+Decision [0103](decisions/0103-orion-is-its-own-design-language.md) (owner: "I want this to be its own thing"): every place
+Orion describes itself now uses its own words (README, hub, docs, component pages, token descriptions, skill and its
+description); `npm run check:words` fails the old phrases. The skill id stays `orion` and an installed plugin named
+`s4-orion` (if the owner has one) is not renamed here. **Next:** the owner reads the new identity paragraph and skill
+description; rounds 0095 and 0097 rebase onto this and reword any line `check:words` fails.
+
 ## Now (2026-12-14, round 95, branch `round95/feel-rules`): how it feels, built
 
 Decision [0101](decisions/0101-how-it-feels.md) from the owner's How It Feels answers: precise controls by the finger (slider, reorder, committing swipe already were; the dialog and panel
@@ -30,7 +52,7 @@ hovered, pressed or travelling it is the on size and color at the off place; tur
 glass tokens and their proof are gone. **Open question for the owner:** a hovered `on-primary` knob on the off track is 1.00:1
 in light monochrome (invisible), 1.36:1 dark monochrome; see the CHANGELOG. **Next:** the owner's answer on that.
 
-## Now (2026-12-14, round 0090, branch `round90/table-copy-shape`): tables that copy look like Orion
+## Before (2026-12-14, round 0090, branch `round90/table-copy-shape`): tables that copy look like Orion
 
 The owner: "make sure when copying from a table that it looks nice, rounded corners, etc." An amendment to decision
 [0099](decisions/0099-copy-boxes.md) (no new number). In a table with `data-copy-cells` or `data-copy-range` a selected

@@ -43,7 +43,7 @@ when cards sit on a surface of the same color or in dense grids. For a section o
 - Don't add glass or blur to cards.
 
 **Accessibility:** a static card is an `<article>` labelled by its title. An interactive card is one native `<a>` or
-`<button>`, so it is a single tab stop with the M3 focus ring; its text is its accessible name, so keep it short.
+`<button>`, so it is a single tab stop with the focus ring; its text is its accessible name, so keep it short.
 Forced-colors mode draws a real border.
 
 **Tokens:** `--s4-shape-card`, `--md-sys-color-surface-container-low` / `-highest`, `--md-sys-color-surface`,

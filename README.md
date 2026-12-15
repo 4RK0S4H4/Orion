@@ -1,6 +1,6 @@
 # Orion
 
-A personal design language for web apps and pages, built on **Material 3 Expressive**, with a **glass layer** reserved for floating chrome. It is the successor to the S4 Material skill (1.3) and is designed to be applied consistently by Claude, through the skill in [`/skill`](skill/), and by hand.
+A design language for web apps and sites: one seed color drives the accent roles on a neutral base, Inter is the typeface, shapes are round and filled, motion is eight named springy patterns, and a clear, contrast-guaranteed **glass layer** covers only what floats. It is applied the same way every time by Claude, through the skill in [`/skill`](skill/), and by hand.
 
 **Live site:** https://4rk0s4h4.github.io/Orion/ (demos, review labs and reference)
 
@@ -26,7 +26,7 @@ Orion is being built phase by phase. Decisions are recorded in [`docs/decisions/
 
 | Phase | What | State |
 |---|---|---|
-| 1 | Audit of S4 Material 1.3 and decisions | Done ([0001](docs/decisions/0001-phase-1-audit.md)) |
+| 1 | Audit of the earlier skill and its decisions | Done ([0001](docs/decisions/0001-phase-1-audit.md)) |
 | 2 | Repo structure | Done ([0002](docs/decisions/0002-repo-structure.md)) |
 | 3 | Tokens and build script | Done ([0003](docs/decisions/0003-tokens.md), [tokens page](https://4rk0s4h4.github.io/Orion/tokens/)) |
 | 4 | Components and the glass layer | Done ([0004](docs/decisions/0004-glass.md), [components](https://4rk0s4h4.github.io/Orion/components/)) |
@@ -58,6 +58,7 @@ Orion is being built phase by phase. Decisions are recorded in [`docs/decisions/
 | 29 | Round 0088 (1.3.0, unreleased): copy boxes and tables that copy (decision 0099, from the Copy Boxes lab): the whole box is one button with a flash and a check, a field's Copy once it has text, Copy All one format by default, batches, generated text with New, and tables that opt in to copying a cell, a range and the selected rows as TSV and an HTML table (the copy pack) | Built 2026-12-13, awaiting the owner ([0099](docs/decisions/0099-copy-boxes.md), [copy](https://4rk0s4h4.github.io/Orion/components/copy/copy.html)) |
 | 30 | Round 0090 (1.3.0, unreleased): tables that copy look like Orion (amends decision 0099, owner 2026-12-14): a range is one rounded shape over its cells, a cell's hover, flash and keyboard ring are rounded, copied rows flash as one rounded shape; default tables unchanged | Built 2026-12-14 on `round90/table-copy-shape`, waiting for the owner |
 | 31 | Round 0089 (1.3.0, unreleased): the switch speaks in color (decision 0100, amends 0097): the knob is never glass; off and hovered, pressed or travelling it is the on size and color, turning off it keeps them until it arrives | Built 2026-12-14, awaiting the owner ([0100](docs/decisions/0100-the-switch-speaks-in-color.md)) |
+| 32 | Round 99 (1.3.0, unreleased): clearer feedback in tables that copy (amends decision 0099, owner 2026-12-14): only the cell hovers, nothing hovers mid-drag, a copy fills what went with a stronger neutral fill and a "Copied" pill (the tooltip, `S4.tooltip.show`); proven on every table behaviour with copying on | Built 2026-12-14 on `round99/table-copy-feedback`, waiting for the owner |
 
 How it fits together, what apps can rely on and how to extend it: [`docs/framework.md`](docs/framework.md).
 

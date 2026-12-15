@@ -47,7 +47,7 @@
   var el = document.getElementById('am-total'), total = 1284.5, adds = [42, 18.5, 120, 7.25, 63], i = 0;
   document.getElementById('am-add').addEventListener('click', function () {
     var a = adds[i++ % adds.length]; total += a;
-    S4.amount.set(el, total, { delta: a, change: a, label: 'This month' });
+    S4.amount.set(el, total, { delta: '+$' + a, change: a, label: 'This month' });
   });
 })();
 </script>

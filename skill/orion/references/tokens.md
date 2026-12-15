@@ -183,8 +183,8 @@ Light values are shown; a second value is dark mode. Color roles also change wit
 | Token | Value | Dark | Notes |
 |---|---|---|---|
 | `--s4-shape-control` | var(--md-sys-shape-corner-full) |  | The corner of everything you click (buttons, chips, navigation rows, menu items, FABs). A pill by default; the corners dial (data-corners, decision 0055) lowers it. Components clamp it to half their height. |
-| `--s4-shape-button` | var(--s4-shape-control) |  | All button sizes at rest (M3 Expressive round buttons). |
-| `--s4-shape-button-pressed` | var(--md-sys-shape-corner-large) |  | Buttons square off while pressed (M3 Expressive shape morph). |
+| `--s4-shape-button` | var(--s4-shape-control) |  | All button sizes at rest (Orion round buttons). |
+| `--s4-shape-button-pressed` | var(--md-sys-shape-corner-large) |  | Buttons square off while pressed (Orion shape morph). |
 | `--s4-shape-icon-button` | var(--s4-shape-control) |  |  |
 | `--s4-shape-fab` | var(--s4-shape-control) |  |  |
 | `--s4-shape-fab-large` | var(--s4-shape-control) |  |  |
@@ -226,7 +226,7 @@ Light values are shown; a second value is dark mode. Color roles also change wit
 
 | Token | Value | Dark | Notes |
 |---|---|---|---|
-| `--s4-size-touch-target` | 48px |  | Minimum interactive target on every device (M3). |
+| `--s4-size-touch-target` | 48px |  | Minimum interactive target on every device. |
 | `--s4-size-icon` | 24px |  |  |
 | `--s4-size-icon-small` | 20px |  |  |
 | `--s4-size-glass-small` | 28px |  | Small glass family (decision 0102): the tooltip. One pill shape, one hairline, one type style per size. |
@@ -249,14 +249,14 @@ Light values are shown; a second value is dark mode. Color roles also change wit
 | `--s4-size-top-app-bar` | 64px |  |  |
 | `--s4-size-nav-bar` | 80px |  |  |
 | `--s4-size-nav-rail` | 72px |  | Collapsed navigation rail: one icon wide (decision 0043). |
-| `--s4-size-grabber-width` | 32px |  | Decision 0066: the grabber on a modal panel on a phone (M3 drag handle, iOS sheet grabber). |
+| `--s4-size-grabber-width` | 32px |  | Decision 0066: the grabber on a modal panel on a phone (iOS-style sheet grabber). |
 | `--s4-size-grabber-height` | 4px |  | Decision 0066: the grabber's thickness. |
 | `--s4-size-nav-indicator-width` | 56px |  |  |
 | `--s4-size-nav-indicator-height` | 32px |  |  |
 | `--s4-size-table-row` | 52px |  |  |
 | `--s4-size-table-header` | 56px |  |  |
 | `--s4-size-divider` | 1px |  |  |
-| `--s4-size-nav-rail-expanded` | 240px |  | Expanded navigation rail (M3 Expressive allows 220–360). |
+| `--s4-size-nav-rail-expanded` | 240px |  | Expanded navigation rail (220–360). |
 | `--s4-size-toolbar` | 64px |  | Floating and docked toolbars. |
 | `--s4-size-search-max` | 720px |  | Maximum width of a search bar. |
 | `--s4-size-avatar` | 40px |  |  |
@@ -270,8 +270,8 @@ Light values are shown; a second value is dark mode. Color roles also change wit
 | `--s4-size-statusbar` | 28px |  | Desktop window status bar (desktop only, from 840). |
 | `--s4-size-menubar-item` | 28px |  | A top-level item of the in-window menu bar. |
 | `--s4-size-doc-tab` | 40px |  | A document tab (open files, records) in a desktop window. |
-| `--s4-size-switch` | 32px |  | A switch's track height (M3's 52x32); its handle and travel follow it (decision 0086). |
-| `--s4-size-switch-width` | 52px |  | A switch's track width (M3). |
+| `--s4-size-switch` | 32px |  | A switch's track height (the 52x32); its handle and travel follow it (decision 0086). |
+| `--s4-size-switch-width` | 52px |  | A switch's track width. |
 | `--s4-size-tree-row` | 48px |  | A tree view row: touch size; compact density takes it to 28. |
 | `--s4-size-tree-indent` | 20px |  | How far each tree level steps in (compact 14); deep levels step in by half. |
 | `--s4-size-inspector` | 288px |  | Default width of the desktop inspector pane at the window end. |
@@ -350,7 +350,7 @@ Light values are shown; a second value is dark mode. Color roles also change wit
 
 | Token | Value | Dark | Notes |
 |---|---|---|---|
-| `--md-sys-elevation-level0` | 0 0 0 0 transparent |  | Flat. Most surfaces: M3 shows depth with tonal surface containers first. |
+| `--md-sys-elevation-level0` | 0 0 0 0 transparent |  | Flat. Most surfaces: shows depth with tonal surface containers first. |
 | `--md-sys-elevation-level1` | 0 0 0 0 transparent |  | Flat (decision 0017: no shadows). |
 | `--md-sys-elevation-level2` | 0 0 0 0 transparent |  | Flat (decision 0017: no shadows). |
 | `--md-sys-elevation-level3` | 0 0 0 0 transparent |  | Flat (decision 0017: no shadows). |
@@ -365,8 +365,8 @@ Light values are shown; a second value is dark mode. Color roles also change wit
 | `--md-sys-state-focus-state-layer-opacity` | 0.1 |  |  |
 | `--md-sys-state-pressed-state-layer-opacity` | 0.1 |  |  |
 | `--md-sys-state-dragged-state-layer-opacity` | 0.16 |  |  |
-| `--md-sys-state-disabled-container-opacity` | 0.12 |  | M3: disabled containers are on-surface at 12%. |
-| `--md-sys-state-disabled-content-opacity` | 0.38 |  | M3: disabled text and icons are on-surface at 38%. |
+| `--md-sys-state-disabled-container-opacity` | 0.12 |  | Disabled containers are on-surface at 12%. |
+| `--md-sys-state-disabled-content-opacity` | 0.38 |  | Disabled text and icons are on-surface at 38%. |
 
 ## Focus and scrim
 
@@ -374,8 +374,8 @@ Light values are shown; a second value is dark mode. Color roles also change wit
 |---|---|---|---|
 | `--s4-focus-ring-width` | 3px |  |  |
 | `--s4-focus-ring-offset` | 2px |  |  |
-| `--s4-focus-ring-color` | var(--md-sys-color-secondary) |  | M3 focus indicator: 3dp secondary, 2dp outside the component. |
-| `--s4-scrim-opacity` | 0.16 | 0.32 | Scrim behind modal surfaces: md.sys.color.scrim at this opacity. Decision 0064: half of M3's 32% in light mode, where a gray page was the loudest thing about a dialog; dark mode keeps 32% (a dark page barely dims) and high contrast keeps the firm scrim. |
+| `--s4-focus-ring-color` | var(--md-sys-color-secondary) |  | focus indicator: 3dp secondary, 2dp outside the component. |
+| `--s4-scrim-opacity` | 0.16 | 0.32 | Scrim behind modal surfaces: md.sys.color.scrim at this opacity. Decision 0064: half of the earlier 32% in light mode, where a gray page was the loudest thing about a dialog; dark mode keeps 32% (a dark page barely dims) and high contrast keeps the firm scrim. |
 
 ## Motion: springs
 

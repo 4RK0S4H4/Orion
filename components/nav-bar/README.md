@@ -1,7 +1,7 @@
 # Navigation Bar
 
-Switches between 3 to 5 top-level destinations on compact and medium windows (under 840). M3 navigation bar, with M3
-Expressive horizontal items from 600 wide.
+Switches between 3 to 5 top-level destinations on compact and medium windows (under 840). A navigation bar, with
+Horizontal items from 600 wide.
 
 ```html
 <nav class="s4-nav-bar" aria-label="Main">

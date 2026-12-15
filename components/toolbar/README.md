@@ -1,6 +1,6 @@
 # Toolbar
 
-Actions for the current page or selection. M3 Expressive floating and docked toolbars.
+Actions for the current page or selection. Floating and docked toolbars.
 
 ```html
 <div class="s4-toolbar" role="toolbar" aria-label="Bill Actions">

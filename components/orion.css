@@ -1638,7 +1638,7 @@
   :where(output, time, input:is([type="number"], [inputmode="numeric"], [inputmode="decimal"])) { font-variant-numeric: tabular-nums; }
   [hidden] { display: none !important; }   /* otherwise a component's display rule would beat the attribute */
 
-  /* Keyboard focus: M3's 3dp secondary ring, 2dp outside. Components with an inner ring set their own offset. */
+  /* Keyboard focus: the 3dp secondary ring, 2dp outside. Components with an inner ring set their own offset. */
   :where(:focus-visible) {
     outline: var(--s4-focus-ring-width) solid var(--s4-focus-ring-color);
     outline-offset: var(--s4-focus-ring-offset);
@@ -1712,7 +1712,7 @@
                  [data-icon="indent"], [data-icon="outdent"], [data-icon="align-start"], [data-icon="align-end"],
                  [data-icon="list-bulleted"], [data-icon="list-numbered"], [data-icon="checklist"], [data-mirror]:not([data-mirror="off"])):dir(rtl) > svg { transform: scaleX(-1); }
 
-  /* ---------- the shared state layer (M3): a content-colored overlay at the state-layer opacity ----------
+  /* ---------- the shared state layer: a content-colored overlay at the state-layer opacity ----------
      Every interactive S4 component is listed here once, so hover, focus and press look identical everywhere.
      A component can tint its layer with --_state-color (defaults to the content color).
      Table rows draw their own layer on the cells (an absolutely positioned ::before on a <tr> breaks table layout). */
@@ -1764,7 +1764,7 @@
 }
 
 @layer s4.utilities {
-  /* ---------- type scale: .s4-<role>; add .s4-emphasized for M3 Expressive's emphasized weight ---------- */
+  /* ---------- type scale: .s4-<role>; add .s4-emphasized for Orion's emphasized weight ---------- */
   .s4-display-large { font-family: var(--md-sys-typescale-display-large-font); font-size: var(--md-sys-typescale-display-large-size); line-height: var(--md-sys-typescale-display-large-line-height); letter-spacing: var(--md-sys-typescale-display-large-tracking); font-weight: var(--md-sys-typescale-display-large-weight); --_emphasized: var(--md-sys-typescale-emphasized-display-large-weight); }
   .s4-display-medium { font-family: var(--md-sys-typescale-display-medium-font); font-size: var(--md-sys-typescale-display-medium-size); line-height: var(--md-sys-typescale-display-medium-line-height); letter-spacing: var(--md-sys-typescale-display-medium-tracking); font-weight: var(--md-sys-typescale-display-medium-weight); --_emphasized: var(--md-sys-typescale-emphasized-display-medium-weight); }
   .s4-display-small { font-family: var(--md-sys-typescale-display-small-font); font-size: var(--md-sys-typescale-display-small-size); line-height: var(--md-sys-typescale-display-small-line-height); letter-spacing: var(--md-sys-typescale-display-small-tracking); font-weight: var(--md-sys-typescale-display-small-weight); --_emphasized: var(--md-sys-typescale-emphasized-display-small-weight); }
@@ -2861,13 +2861,13 @@
 }
 
 /* ---- button/button.css ---- */
-/* Button (M3 Expressive)
+/* Button
    <button class="s4-button" data-variant="filled|tonal|outlined|elevated|text" data-size="xs|s|m|l|xl"
            data-shape="round|square" data-color="error|neutral">
      <span class="s4-icon" data-icon="add"></span>Label
    </button>
    Defaults: filled, size s (40), round. Toggle buttons add aria-pressed (and data-toggle so orion.js flips it).
-   Shape: pills at rest that square off while pressed (M3 Expressive shape morph); a selected toggle stays square-ish.
+   Shape: pills at rest that square off while pressed (Orion shape morph); a selected toggle stays square-ish.
    Every value comes from tokens. Component internals use --_ names: don't set them from app CSS. */
 @layer s4.components {
   .s4-button {
@@ -2957,7 +2957,7 @@
   .s4-button[data-color="neutral"]:where([data-variant="elevated"]) { --_fg: var(--md-sys-color-on-surface); }
   .s4-button[data-color="neutral"]:where([data-variant="text"]) { --_bg: transparent; --_fg: var(--md-sys-color-on-surface-variant); }
 
-  /* ---------- sizes (M3 Expressive: xs 32, s 40, m 56, l 96, xl 136) ---------- */
+  /* ---------- sizes (xs 32, s 40, m 56, l 96, xl 136) ---------- */
   .s4-button[data-size="xs"] { --_h: var(--s4-size-button-small); --_pad: var(--s4-space-3); --_gap: var(--s4-space-1); }
   .s4-button[data-size="m"] {
     --_h: var(--s4-size-button-medium); --_pad: var(--s4-space-6); --_icon: var(--s4-size-icon); --_radius-pressed: var(--md-sys-shape-corner-medium); --_radius-selected: var(--_radius);
@@ -2982,7 +2982,7 @@
   .s4-button[aria-pressed="true"]:where([data-variant="outlined"]) { --_bg: var(--md-sys-color-inverse-surface); --_fg: var(--md-sys-color-inverse-on-surface); }
   .s4-button[aria-pressed="true"] { --_radius: var(--_radius-selected); }
 
-  /* ---------- disabled (M3: on-surface at 12% container, 38% content) ---------- */
+  /* ---------- disabled (on-surface at 12% container, 38% content) ---------- */
   .s4-button.s4-button:is(:disabled, [aria-disabled="true"]) {   /* doubled class: beats every variant and toggle rule */
     --_bg: color-mix(in srgb, var(--md-sys-color-on-surface) calc(var(--md-sys-state-disabled-container-opacity) * 100%), transparent);
     --_fg: color-mix(in srgb, var(--md-sys-color-on-surface) calc(var(--md-sys-state-disabled-content-opacity) * 100%), transparent);
@@ -2998,7 +2998,7 @@
 }
 
 /* ---- icon-button/icon-button.css ---- */
-/* Icon button (M3 Expressive)
+/* Icon button
    <button class="s4-icon-button" type="button" aria-label="Edit Bill"
            data-variant="standard|filled|tonal|outlined" data-size="xs|s|m|l|xl"
            data-width="narrow|default|wide" data-shape="round|square">
@@ -3066,7 +3066,7 @@
   .s4-icon-button[data-variant="tonal"] { --_bg: var(--md-sys-color-secondary-container); --_fg: var(--md-sys-color-on-secondary-container); }
   .s4-icon-button[data-variant="outlined"] { --_bg: var(--md-sys-color-surface-container-highest); }   /* decision 0023: filled */
 
-  /* ---------- sizes (M3 Expressive: xs 32, s 40, m 56, l 96, xl 136; icons 20 / 24 / 24 / 32 / 40) ----------
+  /* ---------- sizes (xs 32, s 40, m 56, l 96, xl 136; icons 20 / 24 / 24 / 32 / 40) ----------
      widths per size: narrow / default / wide = xs 28/32/40, s 32/40/52, m 48/56/72, l 64/96/128, xl 104/136/184 */
   .s4-icon-button[data-size="xs"] {
     --_h: var(--s4-size-button-small); --_icon: var(--s4-size-icon-small);
@@ -3100,7 +3100,7 @@
   .s4-icon-button[data-shape="square"] { --_radius: var(--_radius-square); }
 
   /* ---------- toggle icon buttons (aria-pressed) ----------
-     M3 Expressive: standard selected = primary icon; filled unselected = surface-container, selected = primary;
+     Orion: standard selected = primary icon; filled unselected = surface-container, selected = primary;
      tonal unselected = secondary-container, selected = secondary; outlined selected = inverse-surface.
      Selected swaps the shape: round -> square, square -> round. */
   .s4-icon-button[aria-pressed="true"] { --_fg: var(--md-sys-color-primary); }
@@ -3109,7 +3109,7 @@
   .s4-icon-button[data-variant="tonal"][aria-pressed="true"] { --_bg: var(--md-sys-color-secondary); --_fg: var(--md-sys-color-on-secondary); }
   .s4-icon-button[data-variant="outlined"][aria-pressed="true"] { --_bg: var(--md-sys-color-inverse-surface); --_fg: var(--md-sys-color-inverse-on-surface); }
 
-  /* ---------- disabled (M3: on-surface at 12% container, 38% content) ---------- */
+  /* ---------- disabled (on-surface at 12% container, 38% content) ---------- */
   .s4-icon-button:is(:disabled, [aria-disabled="true"]) {
     --_fg: color-mix(in srgb, var(--md-sys-color-on-surface) calc(var(--md-sys-state-disabled-content-opacity) * 100%), transparent);
   }
@@ -3126,7 +3126,7 @@
 /* ---- button-group/button-group.css ---- */
 /* Button group (Orion: Ink Track, decision 0059)
    Standard: <div class="s4-button-group"> <button class="s4-button">…</button> … </div>
-     Buttons 8dp apart. Pressing one widens it a little while its neighbours give way (M3 Expressive press interaction).
+     Buttons 8dp apart. Pressing one widens it a little while its neighbours give way (press interaction).
    Connected: <div class="s4-button-group" data-connected data-select="single|multi" aria-label="Period">
      The Ink Track (decision 0059): one filled track with the options as words on it; the selected option is a neutral
      ink pill (decision 0082: on-surface over the track, never the accent, which belongs to the navigation's selection and
@@ -3303,7 +3303,7 @@
 }
 
 /* ---- fab/fab.css ---- */
-/* FAB (M3 Expressive)
+/* FAB
    <button class="s4-fab" type="button" aria-label="Add Bill"><span class="s4-icon" data-icon="add"></span></button>
    <button class="s4-fab" type="button"><span class="s4-icon" data-icon="add"></span><span class="s4-fab-label">Add Bill</span></button>
    data-size: (default) 56 · m 80 · l 96. data-color: primary-container (default), secondary-container,
@@ -3383,7 +3383,7 @@
   .s4-fab[data-collapsed] { padding-inline: calc((var(--_h) - var(--_icon)) / 2); }
   .s4-fab[data-collapsed] > .s4-fab-label { max-width: 0; margin-inline-start: 0; opacity: 0; }
 
-  /* ---------- sizes (M3 Expressive: 56 / medium 80 / large 96) ---------- */
+  /* ---------- sizes (56 / medium 80 / large 96) ---------- */
   .s4-fab[data-size="m"] {
     --_h: calc(var(--s4-size-fab) + var(--s4-space-6));
     --_radius: var(--md-sys-shape-corner-large-increased);
@@ -3439,7 +3439,7 @@
 }
 
 /* ---- app/app.css ---- */
-/* App shell (M3 canonical layout)
+/* App shell (canonical layouts)
    <div class="s4-app">
      <nav class="s4-nav-rail" aria-label="Main">…</nav>            optional, shown from 840 (expanded)
      <div class="s4-app-body">
@@ -3565,7 +3565,7 @@
 }
 
 /* ---- layout/layout.css ---- */
-/* Layout: page widths and the M3 canonical layouts (list-detail, supporting pane).
+/* Layout: page widths and the canonical layouts (list-detail, supporting pane).
    Page widths (on .s4-content, or on one .s4-view):
      data-width="reading"   720 cap: articles, forms, settings, sign-in
      data-width="wide"      1600 cap: tables, boards, editors
@@ -3765,7 +3765,7 @@
 }
 
 /* ---- top-app-bar/top-app-bar.css ---- */
-/* Top app bar (M3 Expressive)
+/* Top app bar
    <header class="s4-top-app-bar" data-size="medium|large" data-align="center">
      <button class="s4-icon-button" type="button" aria-label="Back"><span class="s4-icon" data-icon="back"></span></button>
      <div class="s4-app-bar-title-group">
@@ -3922,7 +3922,7 @@
 }
 
 /* ---- nav-bar/nav-bar.css ---- */
-/* Navigation bar (M3) and the navigation item shared with the navigation rail
+/* Navigation bar and the navigation item shared with the navigation rail
    <nav class="s4-nav-bar" aria-label="Main">
      <a class="s4-nav-item" href="#home" aria-current="page">
        <span class="s4-nav-indicator"><span class="s4-icon" data-icon="home"></span><span class="s4-badge">3</span></span>
@@ -3933,7 +3933,7 @@
    80dp bar on surface-container. Each item: icon with a label-medium label under it. The current item has
    aria-current="page": a rounded secondary-container highlight covers its icon and label and slides and resizes from the
    previous item to it (nav-bar.js; without JS each current item shows a 56x32 pill around the icon).
-   From 600 wide the items sit horizontally (icon beside label inside a 40dp pill), as M3 Expressive does on medium windows.
+   From 600 wide the items sit horizontally (icon beside label inside a 40dp pill), as Orion does on medium windows.
    Inside .s4-app the bar sticks to the bottom and pads for the home indicator. The badge slot is .s4-badge in the indicator. */
 @layer s4.components {
   .s4-nav-bar {
@@ -3993,7 +3993,7 @@
     color: var(--_icon-fg);
     transition: color var(--s4-motion-state);
   }
-  /* the pill (::after) and the M3 state layer (::before) both live on the indicator, as in M3 */
+  /* the pill (::after) and the state layer (::before) both live on the indicator, as in */
   .s4-nav-indicator::before,
   .s4-nav-indicator::after {
     content: "";
@@ -4589,7 +4589,7 @@
 }
 
 /* ---- toolbar/toolbar.css ---- */
-/* Toolbar (M3 Expressive)
+/* Toolbar
    <div class="s4-toolbar" role="toolbar" aria-label="Bill Actions" data-color="vibrant" data-orientation="vertical">
      <button class="s4-icon-button" type="button" aria-label="Edit"><span class="s4-icon" data-icon="edit"></span></button>
      …
@@ -4693,7 +4693,7 @@
 }
 
 /* ---- search/search.css ---- */
-/* Search bar (M3)
+/* Search bar
    <div class="s4-search" role="search" data-filter="#bill-list">
      <span class="s4-icon" data-icon="search"></span>
      <input class="s4-search-input" type="search" placeholder="Search Bills" aria-label="Search bills">
@@ -4704,7 +4704,7 @@
    A 56dp full-radius field on surface-container-high: leading search icon (or a leading icon button), body-large text,
    a clear button that appears when there is text (search.js), optional trailing icon buttons or an avatar.
    search.js fires s4-change { value } as you type; data-filter="<selector>" also hides the target's children that
-   don't contain the text (a live filter). Max width 720 (M3). */
+   don't contain the text (a live filter). Max width 720. */
 @layer s4.components {
   .s4-search {
     --_bg: var(--md-sys-color-surface-container-high);
@@ -5660,7 +5660,7 @@
 }
 
 /* ---- card/card.css ---- */
-/* Card (M3)
+/* Card
    <article class="s4-card" data-variant="elevated|filled|outlined">
      <div class="s4-card-media"><img src="…" alt=""></div>
      <div class="s4-card-body"><h3 class="s4-card-title">Title</h3><p class="s4-card-supporting">Text</p></div>
@@ -5790,7 +5790,7 @@
   }
   .s4-card-actions:first-child { padding-top: var(--_pad); }
 
-  /* ---------- disabled (M3: container at 38%, content on-surface at 38%, outline on-surface at 12%) ---------- */
+  /* ---------- disabled (container at 38%, content on-surface at 38%, outline on-surface at 12%) ---------- */
   .s4-card:is(:disabled, [aria-disabled="true"]) {
     --_bg: color-mix(in srgb, var(--md-sys-color-surface) calc(var(--md-sys-state-disabled-content-opacity) * 100%), transparent);
     --_fg: color-mix(in srgb, var(--md-sys-color-on-surface) calc(var(--md-sys-state-disabled-content-opacity) * 100%), transparent);
@@ -5878,7 +5878,7 @@
 }
 
 /* ---- list/list.css ---- */
-/* List (M3, with M3 Expressive segmented lists)
+/* List (with segmented lists)
    <ul class="s4-list" data-dividers data-style="segmented" data-lines="2|3">
      <li class="s4-list-subheader">This Week <span class="s4-list-subtotal">$1,240.00</span></li>
      <li>
@@ -6117,7 +6117,7 @@
     white-space: nowrap;
   }
 
-  /* ---------- M3 Expressive segmented list: items 2 apart, small inner corners, large outer group corners ---------- */
+  /* ---------- segmented list: items 2 apart, small inner corners, large outer group corners ---------- */
   .s4-list:is([data-style="segmented"], :where([data-lists="segmented"] .s4-list:not([data-style]))) {
     gap: calc(var(--s4-space-1) / 2);
     padding: 0;
@@ -6198,7 +6198,7 @@
 }
 
 /* ---- divider/divider.css ---- */
-/* Divider (M3)
+/* Divider
    <hr class="s4-divider">                                  full width
    <hr class="s4-divider" data-inset="start|middle">         inset 16 at the start, or 16 at both ends
    <hr class="s4-divider" data-orientation="vertical">       between items in a row (needs a flex or grid parent)
@@ -6842,7 +6842,7 @@
 }
 
 /* ---- table/table.css ---- */
-/* Data table (S4 addition: M3 has no current spec)
+/* Data table (an Orion addition)
    <div class="s4-table-wrap" data-sticky>
      <table class="s4-table">
        <caption>October Bills</caption>
@@ -7616,7 +7616,7 @@
      <span class="s4-stat-value">$4,459</span>
      <span class="s4-stat-meta"><span class="s4-status" data-tone="error">+12%</span>vs. September</span>
    </div>
-   The value is display-small on the M3 Expressive emphasized weight, tabular. data-size="small" drops it to
+   The value is display-small on the Orion emphasized weight, tabular. data-size="small" drops it to
    headline-small for dense dashboards; data-size="hero" raises the one number a screen exists for to display-medium
    (one a screen, decision 0060). Put stats in a pane, a card or an .s4-stat-row (wraps, 2 per row on phones). */
 @layer s4.components {
@@ -8162,7 +8162,7 @@
      <li data-label="Statistics"></li>
    </ol>
    One pill per step, 4dp apart (the gap of the progress bar). Done steps are filled, the current one is filled up to
-   its data-value (0–1) and carries the marker: an upright pill, the M3 Expressive slider handle, never a ring or a
+   its data-value (0–1) and carries the marker: an upright pill, the Orion slider handle, never a ring or a
    pin. milestones.js adds the marker and turns data-label into the step's name for screen readers and tooltips.
    A stepper says which page of a task you are on; this says how far along a long road you are.
    On a colored surface add data-ink="current". Nothing here animates. */
@@ -8646,7 +8646,7 @@
 /* Prose: long-form text (articles, help pages, release notes, legal, AI answers). S4 addition.
    <article class="s4-prose">…plain h1-h4, p, ul/ol, blockquote, code, pre, a, hr, figure, table…</article>
    The one place bare elements get styled, and only inside .s4-prose. Body-large text, about 70 characters a line,
-   headings on the M3 type scale (emphasized), links underlined in primary. Put it in a data-width="reading" page.
+   headings on the type scale (emphasized), links underlined in primary. Put it in a data-width="reading" page.
    Also here, usable anywhere (decision 0063): .s4-kicker (an editorial label in small capitals) and figure.s4-figure. */
 @layer s4.components {
   .s4-prose {
@@ -8986,24 +8986,29 @@
   .s4-copy-field { transition: opacity var(--s4-motion-state); }
   .s4-copy-field[data-s4-empty] { opacity: 0; pointer-events: none; }
 
-  /* tables that copy (opt-in; owner, 2026-12-14): nothing square. A range, and a copied range or rows, are one rounded
-     shape over their cells (copy.js measures it from their boxes); one cell's hover, flash and keyboard ring are the cell's
-     own rounded layer. Each sits inside the grid lines by space-1 on the list segment's corner, filled in the neutral
-     selection (on-surface, translucent, so the text keeps its contrast); State fades it; the text never moves. The shapes
-     live in the table's .s4-table-wrap (positioned, the scroller). [data-s4copy] is the mark copy.js leaves on a table it
-     wired; only a table with data-copy-cells or -range has cells that take focus (td[tabindex]). */
-  .s4-copy-shape { position: absolute; inset-block-start: 0; inset-inline-start: 0; pointer-events: none; }
+  /* tables that copy (opt-in; owner, 2026-12-14): nothing square. A range is one rounded shape over its cells (copy.js
+     measures it from their boxes); one cell's hover and keyboard ring are the cell's own rounded layer. Each sits inside the
+     grid lines by space-1 on the list segment's corner, in the neutral selection (on-surface, translucent); State fades it;
+     the text never moves. The cell is what you act on, so its row draws no hover or press there, and nothing hovers while a
+     drag selects or over what was just copied: one state at a time. A copy fills what went, under its text, in the fixed
+     stronger neutral (on-surface at 1.5 times the selection's opacity, no hue: owner, 2026-12-14), with the Copied pill (copy.js). The shapes live in the table's .s4-table-wrap
+     (positioned, the scroller). [data-s4copy] is the mark copy.js leaves on a table it wired. */
+  .s4-copy-shape { position: absolute; inset: 0; pointer-events: none; }   /* at the start corner (its size is set) */
+  .s4-copy-flash { z-index: -1; --_n: calc(var(--s4-selection-neutral-opacity) * 1.5); }
+  :has(> [data-s4copy]) { isolation: isolate; }
+  .s4-table:is([data-copy-cells], [data-copy-range]) tr[tabindex]:not(:focus-visible) { --_state: 0; }
+  .s4-table[data-s4-copied="rows"] tbody tr:is([aria-selected], :has(> [data-check] :checked)) { background: none; color: inherit; }
   .s4-table[data-s4copy] td[tabindex]:not([data-pin]) { position: relative; }
   .s4-table[data-s4copy] td[tabindex]:not([data-edit]) { cursor: copy; outline: none; }   /* its ring is its layer's (below) */
   :is(.s4-copy-shape, .s4-table[data-s4copy] tr:not(:focus-visible) > td[tabindex]:not([data-edit]))::after {
     content: ""; position: absolute; inset: var(--s4-space-1); border-radius: var(--s4-shape-list-segment);
-    background-color: color-mix(in srgb, var(--md-sys-color-on-surface) calc(var(--_o, 0) * 100%), transparent);
+    background-color: color-mix(in srgb, var(--_c, var(--md-sys-color-on-surface)) calc(var(--_o, 0) * 100%), transparent);
     transition: background-color var(--s4-motion-state);
     outline-offset: calc(var(--s4-focus-ring-width) * -1);   /* the ring, and the line forced colors show, inside the shape */
   }
-  .s4-copy-shape[data-s4-on]::after { --_o: var(--s4-selection-neutral-opacity); }
-  @media (hover: hover) { .s4-table[data-s4copy] tr:not(:focus-visible) > td[tabindex]:not([data-edit]):hover::after { --_o: var(--md-sys-state-hover-state-layer-opacity); } }
-  :is(.s4-copy-shape, .s4-table[data-s4copy] tr:not(:focus-visible) > td[tabindex]:not([data-edit]))[data-s4-flash]::after { --_o: var(--md-sys-state-dragged-state-layer-opacity); }
+  .s4-copy-shape[data-s4-on]::after { --_o: var(--_n, var(--s4-selection-neutral-opacity)); }
+  [data-s4-copied] ~ .s4-copy-shape:not(.s4-copy-flash)::after { --_o: 0; }   /* the fill alone while it shows, not the range over it */
+  @media (hover: hover) { .s4-table[data-s4copy]:not([data-s4-ranging], [data-s4-copied]) tr:not(:focus-visible) > td[tabindex]:not([data-edit], [data-s4-in-range]):hover::after { --_o: var(--md-sys-state-hover-state-layer-opacity); } }
   /* the keyboard's ring on a cell: the focus ring's line inside the same shape, concentric with a range's */
   .s4-table[data-s4copy] tr:not(:focus-visible) > td[tabindex]:not([data-edit]):focus-visible::after { outline: var(--s4-focus-ring-width) solid var(--s4-focus-ring-color); }
   /* no seam inside a range: the row line between two of its rows steps aside under the shape */
@@ -9011,12 +9016,13 @@
   .s4-table[data-s4-ranging] { user-select: none; }
   /* a value (an ID, a SKU) stays on one line in a table that copies; the table scrolls sideways (data-wrap lets a column wrap) */
   .s4-table:is([data-copy-cells], [data-copy-range]) td:not([data-wrap]) { white-space: nowrap; }
-  @media (prefers-reduced-motion: reduce) { :is(.s4-copy, .s4-copy-shape, td)::after { transition: none; } }   /* the flash is instant (0099) */
+  /* reduced motion: the flash and the fill are instant (0099); the same selector as the layer's, so it wins */
+  @media (prefers-reduced-motion: reduce) { .s4-copy::after, :is(.s4-copy-shape, .s4-table[data-s4copy] tr:not(:focus-visible) > td[tabindex]:not([data-edit]))::after { transition: none; } }
 
   @media (forced-colors: active) {
     .s4-copy { border: 1px solid ButtonText; }
     .s4-copy::after { display: none; }
-    :is(.s4-copy-shape[data-s4-on], [data-s4-flash])::after { outline: var(--s4-focus-ring-width) solid Highlight; }
+    .s4-copy-shape[data-s4-on]::after { outline: var(--s4-focus-ring-width) solid Highlight; }
   }
 }
 
@@ -11232,7 +11238,7 @@
 }
 
 /* ---- switch/switch.css ---- */
-/* Switch (M3). Handle: one 3h/4 box, scaled (Morph), recolored (State), travelling (Ink); the on size, in the accent while off and touched, from touch to arrival (0100). See README. */
+/* Switch. Handle: one 3h/4 box, scaled (Morph), recolored (State), travelling (Ink); the on size, in the accent while off and touched, from touch to arrival (0100). See README. */
 @layer s4.components {
   .s4-switch:dir(rtl) { --_dir: -1; } 
   .s4-switch {
@@ -11324,7 +11330,7 @@
     --_border: var(--md-sys-color-primary);
     --_handle: var(--md-sys-color-on-primary);
     --_k: 1;
-    --_icon-color: var(--md-sys-color-primary);   /* M3 says on-primary-container; primary always contrasts with the on-primary handle, also in monochrome */
+    --_icon-color: var(--md-sys-color-primary);   /* says on-primary-container; primary always contrasts with the on-primary handle, also in monochrome */
     --_state: var(--md-sys-color-primary);
     --_x: calc(var(--_w) - var(--_h) / 2);
   }
@@ -11376,7 +11382,7 @@
 }
 
 /* ---- checkbox/checkbox.css ---- */
-/* Checkbox (Orion, Soft Square)
+/* Checkbox (Soft Square)
    <label class="s4-checkbox"><input type="checkbox"><span class="s4-checkbox-box"></span>Remind Me</label>
    Bare in a table cell: <label class="s4-checkbox"><input type="checkbox" aria-label="Select Electric Co."><span class="s4-checkbox-box"></span></label>
    States: checked, indeterminate (input.indeterminate, or data-indeterminate on the label, set by checkbox.js),
@@ -11499,7 +11505,7 @@
 }
 
 /* ---- radio/radio.css ---- */
-/* Radio button (M3)
+/* Radio button
    <label class="s4-radio"><input type="radio" name="pay" value="card"><span class="s4-radio-ring"></span>Card</label>
    Group radios in a <fieldset> or role="radiogroup" with a label. The native input sits invisibly on top, so arrow keys,
    forms and screen readers work as usual.
@@ -11643,7 +11649,7 @@
 }
 
 /* ---- chip/chip.css ---- */
-/* Chips (M3)
+/* Chips
    <div class="s4-chip-set" data-select="single" data-scroll>
      <button class="s4-chip" type="button"><span class="s4-icon" data-icon="calendar"></span>Add to Calendar</button>     assist (default)
      <button class="s4-chip" data-type="suggestion" type="button">Pay in Full</button>
@@ -11821,7 +11827,7 @@
 }
 
 /* ---- slider/slider.css ---- */
-/* Slider (M3E): the native input stays on top, invisible; slider.js draws the rest (README.md). Solid handle, glass label (0095). */
+/* Slider: the native input stays on top, invisible; slider.js draws the rest (README.md). Solid handle, glass label (0095). */
 @layer s4.components {
   .s4-slider {
     --_value: 0;
@@ -12398,11 +12404,11 @@
 }
 
 /* ---- badge/badge.css ---- */
-/* Badge (M3)
+/* Badge
    <span class="s4-badge"></span>                small: a 6dp dot (empty element)
    <span class="s4-badge">3</span>               large: 16dp high, min 16 wide, label-small ("999+" at most)
    On an icon: <span class="s4-badge-host"><span class="s4-icon" data-icon="notifications"></span><span class="s4-badge">3</span></span>
-   The host wraps the 24dp icon itself (not the 40dp icon button), so M3's offsets land in the right place:
+   The host wraps the 24dp icon itself (not the 40dp icon button), so the offsets land in the right place:
    small dot in the icon's top-end corner; large badge starting 12dp from the icon's end, its bottom 14dp below the top.
    Outside a host the badge sits inline (after a nav label, at the end of a list item). */
 @layer s4.components {
@@ -12530,7 +12536,7 @@
 }
 
 /* ---- progress/progress.css ---- */
-/* Progress indicator (M3 Expressive)
+/* Progress indicator
    <div class="s4-progress" data-value="0.6" aria-label="Uploading Receipts"></div>                       linear
    <div class="s4-progress" data-type="circular" data-value="0.6" aria-label="Syncing"></div>          circular
    Leave out data-value for indeterminate. progress.js sets role="progressbar", aria-valuenow and --_value (0–1), and
@@ -12845,7 +12851,7 @@
 }
 
 /* ---- menu/menu.css ---- */
-/* Menu (M3 Expressive)
+/* Menu
    <button class="s4-button" data-menu="sort-menu" aria-haspopup="menu">Sort By</button>
    <div class="s4-menu" id="sort-menu" popover role="menu" aria-label="Sort by">
      <div class="s4-menu-label">Sort By</div>
@@ -12919,7 +12925,7 @@
   .s4-menu-item > .s4-kbd { background: transparent; padding-inline-end: 0; }
   @media (forced-colors: active) { .s4-menu-item[data-check][aria-checked="true"] > .s4-icon:first-child { forced-color-adjust: auto; } }
   .s4-menu-item:focus-visible { outline-offset: calc(var(--s4-focus-ring-width) * -1); }
-  /* selected (radio or checkbox items): secondary container, like every other selection in M3 */
+  /* selected (radio or checkbox items): secondary container, like every other selection in */
   .s4-menu-item[aria-checked="true"] { background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }
   .s4-menu-item[aria-checked="true"] > .s4-icon { color: inherit; }
   .s4-menu-item:is(:disabled, [aria-disabled="true"]) { color: color-mix(in srgb, var(--md-sys-color-on-surface) calc(var(--md-sys-state-disabled-content-opacity) * 100%), transparent); }
@@ -12941,7 +12947,7 @@
 }
 
 /* ---- dialog/dialog.css ---- */
-/* Dialog (M3, made calm by decision 0064)
+/* Dialog (made calm by decision 0064)
    <button class="s4-button" data-color="error" data-dialog="confirm-delete">Delete Bill</button>
    <dialog class="s4-dialog" id="confirm-delete" aria-labelledby="cd-h">
      <span class="s4-icon s4-dialog-icon" data-icon="delete"></span>          optional
@@ -13086,7 +13092,7 @@
 }
 
 /* ---- sheet/sheet.css ---- */
-/* Floating panels (decision 0043; they replace M3's bottom and side sheets, and keep the class names)
+/* Floating panels (decision 0043; they replace the bottom and side sheets, and keep the class names)
    <button class="s4-button" data-sheet="add-expense">Add Expense</button>
    <dialog class="s4-bottom-sheet" id="add-expense" aria-labelledby="ae-h">
      <h2 class="s4-sheet-title" id="ae-h">Add Expense</h2>
@@ -13213,7 +13219,7 @@
 }
 
 /* ---- snackbar/snackbar.css ---- */
-/* Snackbar (M3): a short message after an action, often with Undo. Created from code:
+/* Snackbar: a short message after an action, often with Undo. Created from code:
      S4.snackbar({ text: 'Bill archived', action: 'Undo', onAction: fn, closable: false, duration: 4000 })
    Rises 14px into place and fades in (decision 0042), above the nav bar, a docked toolbar or a FAB. Glass (0042: a
    notification is a raised object); text and the action are on-surface, which the glass guarantee keeps at AA. */
@@ -13392,7 +13398,7 @@
 }
 
 /* ---- tooltip/tooltip.css ---- */
-/* Tooltips (M3)
+/* Tooltips
    Plain: any element with data-tooltip="Copy to clipboard" (usually an icon button). Shows on hover after a short delay, on
    keyboard focus, and on long press. Glass (decision 0042, glass.css), rising 4px into place fast (S4.transition.tip).
    Rich: <div class="s4-rich-tooltip" id="autopay-tip" popover role="dialog">…</div> opened by [data-rich-tooltip="id"] on
@@ -13407,6 +13413,8 @@
     pointer-events: none;
     overflow-wrap: anywhere;
   }
+  /* a word that answers an act (S4.tooltip.show with an icon: the Copied pill, decision 0099): the icon before the words */
+  .s4-tooltip:has(> .s4-icon):not([hidden]) { display: flex; align-items: center; gap: var(--s4-space-1); --s4-icon-size: var(--s4-size-icon-small); }
   .s4-rich-tooltip {
     position: fixed;
     inset: auto;

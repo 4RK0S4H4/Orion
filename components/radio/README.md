@@ -1,6 +1,6 @@
 # Radio Button
 
-Picks exactly one option from a short visible list. M3 radio button on a native input.
+Picks exactly one option from a short visible list. radio button on a native input.
 
 ```html
 <fieldset>

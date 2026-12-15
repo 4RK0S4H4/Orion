@@ -153,7 +153,7 @@
 
   /* ---------- motion ---------- */
   var reduce = matchMedia('(prefers-reduced-motion: reduce)');
-  /* Orion's springs are --s4-motion-spring-*, M3's --md-sys-motion-spring-* */
+  /* Orion's springs are --s4-motion-spring-*, the --md-sys-motion-spring-* */
   var SPRING_TOKEN = function (n) { return (S4.util.css('--s4-motion-spring-' + n + '-duration') ? '--s4-motion-spring-' : '--md-sys-motion-spring-') + n; };
   S4.motion = {
     /* { duration (ms), easing } for a spring name: fast-spatial, spatial, slow-spatial, fast-effects, effects, slow-effects, *-calm */
@@ -223,7 +223,7 @@
      S4.theme({ seed: '#0b57d0', variant: 'vibrant', surfaces: 'neutral'|'tinted', mode: 'system'|'light'|'dark', contrast: 0|0.5|1, save: 'app-key' })
      plus the brand dials (corners, gray, page, display, text, displayWeight, energy, scale, headings), density and the app
      defaults (buttons, cards, lists, rail): S4.theme.keys names the attribute each writes, S4.theme.dials the values.
-     Monochrome (no seed) uses the roles already in tokens.css. A seed generates every M3 role with Material Color
+     Monochrome (no seed) uses the roles already in tokens.css. A seed generates every role with Material Color
      Utilities (m3color.js, loaded on demand) for light and dark, written in the same zero-specificity blocks as
      tokens.css, so device dark mode and high contrast keep working. */
   /* Decision 0045: Orion takes any color as its accent (S4.theme({ seed: '#0b57d0' }) or a named one from
@@ -1977,7 +1977,7 @@ S4.register('nav-rail', function (scope) {
     }).observe(rail, { attributes: true, attributeFilter: ['data-expanded'] });
     rail.addEventListener('transitionend', function (e) { if (e.target === rail && e.propertyName === 'inline-size' && moving) settle(); });
 
-    /* data-expand="auto": expanded on large windows (1200 and up, M3 Expressive), collapsed below, until the person
+    /* data-expand="auto": expanded on large windows (1200 and up, Orion), collapsed below, until the person
        uses the toggle (their choice then sticks for the page's life) */
     var chosen = false;
     /* decision 0043: auto is the default, so labels show beside the icons whenever there is room. data-expand="off"
@@ -6207,7 +6207,7 @@ S4.register('table', function (scope) {
 /* ---- amount/amount.js ---- */
 /* Amount (decision 0102): S4.amount.format(n, { decimals }) -> { whole, dec }; S4.amount.set(el, value, opts) rolls a
    .s4-amount to a new value and, if asked, shows the change mark and a short-lived delta.
-   opts: decimals (default el's data-decimals, else 2), delta (a number or ready words, faded about two seconds later),
+   opts: decimals (default el's data-decimals, else 2), delta (ready words such as '+$42', faded about two seconds later),
    change (a number: its sign picks the mark, which stays), label (said with the value). */
 (function () {
   var S4 = window.S4, q = function (el, c) { return el.querySelector('.s4-amount-' + c); };
@@ -6219,19 +6219,18 @@ S4.register('table', function (scope) {
   function set(el, value, o) {
     o = o || {};
     var whole = q(el, 'whole'), dec = q(el, 'dec'), mark = q(el, 'mark'), delta = q(el, 'delta'), cur = (q(el, 'cur') || {}).textContent || '', unit = (q(el, 'unit') || {}).textContent || '';
-    var d = o.decimals != null ? o.decimals : el.dataset.decimals != null ? +el.dataset.decimals : 2, f = format(value, { decimals: d }), say, dir = o.change != null && (o.change < 0 ? 'down' : 'up');
+    var d = o.decimals ?? el.dataset.decimals ?? 2, f = format(value, { decimals: d }), say, dir = o.change != null && (o.change < 0 ? 'down' : 'up');
     if (!whole) return;
     S4.transition.roll(whole, f.whole);
     if (dec) S4.transition.roll(dec, f.dec);
     say = (o.label ? o.label + ' ' : '') + cur + f.whole + f.dec + unit;
     if (mark && dir) {
-      S4.icon.set(mark.querySelector('.s4-icon'), 'chevron-' + (dir === 'down' ? 'down' : 'up'));
+      S4.icon.set(mark.querySelector('.s4-icon'), 'chevron-' + dir);
       mark.setAttribute('data-tone', dir === 'down' ? 'warning' : 'success'); mark.setAttribute('aria-label', dir === 'down' ? 'Down' : 'Up'); mark.hidden = false;
       say += ', ' + mark.getAttribute('aria-label');
     }
     if (delta && o.delta != null) {
-      var n = o.delta, g = typeof n == 'number' && format(Math.abs(n), { decimals: n % 1 ? d : 0 }), t = g ? (n < 0 ? '\u2212' : '+') + cur + g.whole + g.dec : String(n);
-      delta.textContent = t; delta.setAttribute('data-show', ''); say += ', ' + t;
+      delta.textContent = o.delta; delta.setAttribute('data-show', ''); say += ', ' + o.delta;
       clearTimeout(delta._s4t); delta._s4t = setTimeout(function () { delta.removeAttribute('data-show'); }, 2000);
     }
     S4.util.say(say);
@@ -6738,7 +6737,9 @@ S4.register('month', function (scope) {
   var uid = 0;
   var esc = function (t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   var icon = function (n) { return '<span class="s4-icon" data-icon="' + n + '" aria-hidden="true"></span>'; };
-  var trim = function (t) { return String(t == null ? '' : t).replace(/^\s+|\s+$/g, ''); };
+  var trim = function (t) { return String(t == null ? '' : t).trim(); };
+  var real = function (v) { return v != null; };
+  var many = function (n, w) { return n + ' ' + w + (n === 1 ? '' : 's'); };
 
   /* ---------- the clipboard formats ---------- */
   /* one cell as Excel writes it: quoted (quotes doubled) when it holds a tab, a line break or a quote */
@@ -6754,11 +6755,11 @@ S4.register('month', function (scope) {
   function write(text, o) {
     o = o || {};
     if (o.rows) { text = toTSV(o.rows); o.html = toHTML(o.rows); }
-    var C = window.ClipboardItem, opts = { silent: o.silent !== false, done: o.done, fail: o.fail };
+    var C = window.ClipboardItem; o.silent = o.silent !== false;
     if (o.html && C) {
-      try { opts.items = [new C({ 'text/plain': new Blob([String(text)], { type: 'text/plain' }), 'text/html': new Blob([o.html], { type: 'text/html' }) })]; } catch (e) { /* the text alone */ }
+      try { o.items = [new C({ 'text/plain': new Blob([String(text)], { type: 'text/plain' }), 'text/html': new Blob([o.html], { type: 'text/html' }) })]; } catch (e) { /* the text alone */ }
     }
-    return S4.util.copy(text, opts);
+    return S4.util.copy(text, o);
   }
   /* what an element copies: a box's value (or its data-copy-value), a field's value, a cell's text */
   function text(el) {
@@ -6766,8 +6767,8 @@ S4.register('month', function (scope) {
     if (el.hasAttribute('data-copy-value')) return el.getAttribute('data-copy-value');
     var c = el.matches('input, textarea, select') ? el : el.matches('.s4-text-field') && el.querySelector('input, textarea, select');
     if (c) return c.tagName === 'SELECT' ? (c.selectedOptions[0] ? trim(c.selectedOptions[0].textContent) : '') : c.value;
-    var v = el.querySelector('.s4-copy-value');
-    return trim((v || el).innerText != null && (v || el).getClientRects().length ? (v || el).innerText : (v || el).textContent);
+    var v = el.querySelector('.s4-copy-value') || el;
+    return trim(v.getClientRects().length ? v.innerText : v.textContent);
   }
   function labelOf(el) {
     var l = el.querySelector('.s4-copy-label') || (el.matches('.s4-text-field') && el.querySelector('label'));
@@ -6796,11 +6797,11 @@ S4.register('month', function (scope) {
     b._s4said = setTimeout(function () { S4.transition.swap(l, l._s4rest); }, HOLD);
   }
   function say(t) { if (S4.util.say) S4.util.say(t); }
-  /* copy(el, text, { kind, what, rows, html, show }) -> Promise<ok>: write it, then answer on el */
+  /* copy(el, text, { kind, what, rows, html, show, fill }) -> Promise<ok>: write it, then answer on el (a table: fill) */
   function copy(el, t, o) {
     o = o || {};
     return write(t, { rows: o.rows, html: o.html }).then(function (ok) {
-      if (ok) { if (o.show !== false) flash(el); if (o.check !== false) (o.said ? said : check)(el); }
+      if (ok) { if (o.show !== false) (o.fill || flash)(el); if (o.check !== false) (o.said ? said : check)(el); }
       say(ok ? (o.what ? o.what + ' copied' : 'Copied') : 'Couldn’t copy. Select the text and copy it yourself.');
       S4.util.emit(el, 's4-copy', { text: o.rows ? toTSV(o.rows) : t, ok: ok, kind: o.kind || 'box' });
       return ok;
@@ -6808,21 +6809,22 @@ S4.register('month', function (scope) {
   }
 
   /* ---------- Copy All: one format by default, another by attribute, a menu of formats only as a rare opt-in ---------- */
+  var vals = function (f) { return f.map(function (x) { return x[1]; }); };
   var FORMATS = {
-    lines: { label: 'Values, One per Line', make: function (f) { return f.map(function (x) { return x[1]; }).join('\n'); } },
+    lines: { label: 'Values, One per Line', make: function (f) { return vals(f).join('\n'); } },
     labels: { label: 'Label: Value Lines', make: function (f) { return f.map(function (x) { return (x[0] ? x[0] + ': ' : '') + x[1]; }).join('\n'); } },
-    row: { label: 'One Spreadsheet Row', make: function (f) { return toTSV([f.map(function (x) { return x[1]; })]); }, rows: true }
+    row: { label: 'One Spreadsheet Row', make: function (f) { return toTSV([vals(f)]); }, rows: true }
   };
   /* the [label, value] pairs of a form, a list or any container, in order: copy boxes and text fields (never a password) */
   function fields(root) {
     return [].filter.call(root.querySelectorAll('.s4-copy, .s4-text-field'), function (el) {
       var c = el.matches('.s4-text-field') && el.querySelector('input, textarea, select');
-      return el.matches('.s4-copy') ? !el.closest('.s4-text-field') : !!c && !/^(password|hidden|checkbox|radio|file|button|submit|reset|range|color)$/.test(c.type);
+      return el.matches('.s4-copy') ? !el.closest('.s4-text-field') : S4.util.typable(c) && !/^(password|hidden|file|reset|color)$/.test(c.type);
     }).map(function (el) { return [labelOf(el), text(el)]; });
   }
   function all(root, format) {
     var f = FORMATS[format] || FORMATS.lines, pairs = fields(root);
-    return { text: f.make(pairs), rows: f.rows ? [pairs.map(function (x) { return x[1]; })] : null };
+    return { text: f.make(pairs), rows: f.rows ? [vals(pairs)] : null };
   }
   function targetOf(b) {
     var sel = b.getAttribute('data-copy-all');
@@ -6837,8 +6839,8 @@ S4.register('month', function (scope) {
   function pick(set, n) { var a = new Uint32Array(n), s = ''; crypto.getRandomValues(a); for (var i = 0; i < n; i++) s += set.charAt(a[i] % set.length); return s; }
   var GEN = {
     password: function (n) { return pick('ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!#$%&*+?', n || 16); },
-    id: function () { if (crypto.randomUUID) return crypto.randomUUID(); var h = pick('0123456789abcdef', 32); return h.slice(0, 8) + '-' + h.slice(8, 12) + '-4' + h.slice(13, 16) + '-a' + h.slice(17, 20) + '-' + h.slice(20); },
-    code: function () { var s = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; return pick(s, 4) + '-' + pick(s, 4) + '-' + pick(s, 4); }
+    id: function () { return crypto.randomUUID ? crypto.randomUUID() : pick('0123456789abcdef', 32).replace(/^(.{8})(.{4}).(.{3}).(.{3})/, '$1-$2-4$3-a$4-'); },
+    code: function () { return pick('ABCDEFGHJKLMNPQRSTUVWXYZ23456789', 12).replace(/(.{4})(?=.)/g, '$1-'); }
   };
   /* a box's value changes: it cross-fades (S4.transition.swap) and any copied mark goes */
   function set(box, value) {
@@ -6880,11 +6882,10 @@ S4.register('month', function (scope) {
     /* the button keeps its place while the field is empty (nothing shifts or re-wraps when it shows), out of reach and unseen */
     var sync = function () {
       var off = !c.value;
-      if (b.hasAttribute('data-s4-empty') === off) return;
       b.toggleAttribute('data-s4-empty', off); b.tabIndex = off ? -1 : 0;
       if (off) b.setAttribute('aria-hidden', 'true'); else b.removeAttribute('aria-hidden');
     };
-    b.setAttribute('data-s4-empty', ''); b.tabIndex = -1; b.setAttribute('aria-hidden', 'true'); sync();
+    sync();
     c.addEventListener('input', sync); c.addEventListener('change', sync);
     var form = f.closest('form'); if (form) form.addEventListener('reset', function () { setTimeout(sync); });
     f._s4copySync = sync;
@@ -6906,6 +6907,8 @@ S4.register('month', function (scope) {
   }
 
   /* ---------- tables (opt-in): a cell, a range of cells, the selected rows ---------- */
+  /* the Copied pill (owner, 2026-12-14): the tooltip (core: glass, 0042 and 0097; it emerges from what was copied, above it,
+     below where there is no room), with a check, one at a time; it leaves with the fill after 1.5s (the tooltip's own) */
   var INTERACTIVE = 'a, button, input, select, textarea, label, summary, [contenteditable], [data-check], [data-row-expand], [data-row-actions]';
   function wireTable(table) {
     if (!S4.util.once(table, 'copy')) return;
@@ -6914,61 +6917,69 @@ S4.register('month', function (scope) {
     var bodyRows = function () { return [].filter.call(table.querySelectorAll('tbody tr'), function (tr) { return !tr.matches('.s4-table-spacer, .s4-table-detail, .s4-table-group') && tr.closest('table') === table; }); };
     /* a row's place: its view index in a data table (data-n), its order in the body otherwise */
     var rowIndex = function (tr) { return data() ? +tr.dataset.n : bodyRows().indexOf(tr); };
-    var rowAt = function (n) { if (data()) { var d = data(); return d.row(n); } return bodyRows()[n] || null; };
-    var isData = function (td) { return td && td.tagName === 'TD' && td.closest('tbody') && td.closest('table') === table && !td.matches('[data-check], [data-row-expand], [data-row-actions], [colspan]') && !td.closest('.s4-table-detail, .s4-table-group, .s4-table-spacer'); };
+    var rowAt = function (n) { return data() ? data().row(n) : bodyRows()[n] || null; };
+    var isData = function (td) { return td && td.tagName === 'TD' && td.closest('tbody') && td.closest('table') === table && !td.matches('[data-check], [data-row-expand], [data-row-actions], [colspan]') && !td.closest('.s4-table-spacer, .s4-table-detail, .s4-table-group'); };
     var at = function (td) { return { r: rowIndex(td.parentNode), c: td.cellIndex }; };
     var cellAt = function (p) { var tr = rowAt(p.r); var td = tr && tr.cells[p.c]; return isData(td) ? td : null; };
     var range = null, anchor = null;   /* { r, c } */
+    /* the range's rows and columns: [first row, last row, first column, last column] */
+    var box = function () { var a = range.a, f = range.f; return [Math.min(a.r, f.r), Math.max(a.r, f.r), Math.min(a.c, f.c), Math.max(a.c, f.c)]; };
     /* the plain text of row n's value cells c0..c1: a data table reads its data (rows not drawn too), a static table its cells */
     function rowText(n, c0, c1) {
-      var d = data(), out = [], c;
-      if (d) { var it = d.items[n]; if (!it || it.t !== 'r') return null; var all = d.plain(d.rows[it.i]); for (c = c0; c <= Math.min(c1, all.length - 1); c++) if (all[c] != null) out.push(all[c]); return out; }
-      var tr = rowAt(n); if (!tr) return null;
-      for (c = c0; c <= Math.min(c1, tr.cells.length - 1); c++) if (isData(tr.cells[c])) out.push(text(tr.cells[c]));
-      return out;
+      var d = data(), tr;
+      if (d) { var it = d.items[n]; return it && it.t === 'r' ? d.plain(d.rows[it.i]).slice(c0, c1 + 1).filter(real) : null; }
+      tr = rowAt(n);
+      return tr && [].slice.call(tr.cells, c0, c1 + 1).filter(isData).map(text);
     }
     /* the shapes (owner, 2026-12-14): a range, and a copied range or rows, are one rounded layer over their cells, inside the
        grid lines (copy.css), measured from the cells' boxes: cells that touch make one box, so rows apart get one each. Placed
        by translate from where the layer rests (right-to-left too); measured again as the table resizes or the layout changes.
        One cell's hover, flash and keyboard ring are the cell's own rounded layer (copy.css) */
-    var shapes = {};
+    var shapes = {}, held;
     function draw(kind, q, blink) {
-      var list = shapes[kind] || (shapes[kind] = []), out = [];
-      [].map.call(table.querySelectorAll(q), function (td) { return td.getBoundingClientRect(); }).sort(function (x, y) { return x.top - y.top; }).forEach(function (r) {
+      var list = shapes[kind] || (shapes[kind] = []), out = [], tds = q.nodeType ? [q] : table.querySelectorAll(q);
+      [].map.call(tds, function (td) { return td.getBoundingClientRect(); }).sort(function (x, y) { return x.top - y.top; }).forEach(function (r) {
         var p = out[out.length - 1];
         if (p && r.top - p[3] < 2) out[out.length - 1] = [Math.min(p[0], r.left), p[1], Math.max(p[2], r.right), Math.max(p[3], r.bottom)];
         else out.push([r.left, r.top, r.right, r.bottom]);
       });
+      var off = function (el) { el.removeAttribute('data-s4-on'); };
       out.forEach(function (x, i) {
         var el = list[i];
-        if (!el) { el = list[i] = document.createElement('span'); el.className = 's4-copy-shape'; table.parentNode.appendChild(el); }
+        if (!el) { el = list[i] = document.createElement('span'); el.className = 's4-copy-shape' + (blink ? ' s4-copy-flash' : ''); table.parentNode.appendChild(el); }
         el.style.inlineSize = x[2] - x[0] + 'px'; el.style.blockSize = x[3] - x[1] + 'px'; el.style.translate = '';
         var o = el.getBoundingClientRect();
         el.style.translate = x[0] - o.left + 'px ' + (x[1] - o.top) + 'px';
-        if (blink) flash(el); else el.setAttribute('data-s4-on', '');
+        el.setAttribute('data-s4-on', '');
       });
-      list.slice(out.length).forEach(function (el) { el.removeAttribute('data-s4-on'); });
+      list.slice(out.length).forEach(off);
+      /* a copy: what went fills in the stronger neutral (under its text) and the Copied pill says it; both leave together */
+      if (blink && out.length) {
+        clearTimeout(held);
+        held = setTimeout(function () { list.forEach(off); table.removeAttribute('data-s4-copied'); }, 1500);
+        S4.tooltip.show(list[0], blink, { icon: 'check' });
+      }
     }
     function paint() {
       table.querySelectorAll('td[data-s4-in-range]').forEach(function (td) { td.removeAttribute('data-s4-in-range'); });
       if (range) {
-        var r0 = Math.min(range.a.r, range.f.r), r1 = Math.max(range.a.r, range.f.r), c0 = Math.min(range.a.c, range.f.c), c1 = Math.max(range.a.c, range.f.c);
-        [].forEach.call(table.querySelectorAll('tbody td'), function (td) { if (!isData(td)) return; var p = at(td); if (p.r >= r0 && p.r <= r1 && p.c >= c0 && p.c <= c1) td.setAttribute('data-s4-in-range', ''); });
+        var b = box();
+        [].forEach.call(table.querySelectorAll('tbody td'), function (td) { if (!isData(td)) return; var p = at(td); if (p.r >= b[0] && p.r <= b[1] && p.c >= b[2] && p.c <= b[3]) td.setAttribute('data-s4-in-range', ''); });
       }
       draw('range', 'td[data-s4-in-range]');
     }
     new ResizeObserver(paint).observe(table);
     S4.util.onLayoutChange(paint);
     function rangeRows() {
-      var r0 = Math.min(range.a.r, range.f.r), r1 = Math.max(range.a.r, range.f.r), c0 = Math.min(range.a.c, range.f.c), c1 = Math.max(range.a.c, range.f.c), out = [];
-      for (var n = r0; n <= r1; n++) { var row = rowText(n, c0, c1); if (row) out.push(row); }
+      var b = box(), out = [];
+      for (var n = b[0]; n <= b[1]; n++) { var row = rowText(n, b[2], b[3]); if (row) out.push(row); }
       return out;
     }
     function setRange(f, quiet) {
       if (!anchor) anchor = f;
       range = { a: anchor, f: f };
       paint();
-      if (!quiet) { var n = Math.abs(range.a.r - range.f.r) + 1, m = Math.abs(range.a.c - range.f.c) + 1; say(n * m === 1 ? '1 cell selected' : (n * m) + ' cells selected, ' + n + (n === 1 ? ' row' : ' rows') + ' by ' + m + (m === 1 ? ' column' : ' columns')); }
+      if (!quiet) { var b = box(), n = b[1] - b[0] + 1, m = b[3] - b[2] + 1; say(n * m === 1 ? '1 cell selected' : many(n * m, 'cell') + ' selected, ' + many(n, 'row') + ' by ' + many(m, 'column')); }
     }
     function clearRange() { if (!range) return false; range = null; paint(); return true; }
     /* a data table draws rows as they scroll: their cells take focus and the range stays painted */
@@ -6976,56 +6987,45 @@ S4.register('month', function (scope) {
     /* the selected rows, in the table's order, as plain text (the columns that hold values) */
     function selectedRows() {
       var d = data();
-      if (d) return d.selection().map(function (id) { var r = d.rows[d.index[id]]; return r ? d.plain(r).filter(function (v) { return v != null; }) : null; }).filter(Boolean);
+      if (d) return d.selection().map(function (id) { var r = d.rows[d.index[id]]; return r ? d.plain(r).filter(real) : null; }).filter(Boolean);
       return bodyRows().filter(function (tr) { var b = tr.querySelector('[data-check] input[type="checkbox"]'); return b && b.checked; }).map(function (tr) { return rowText(bodyRows().indexOf(tr), 0, tr.cells.length - 1); });
     }
-    function copyCell(td) {
-      var th = headerOf(td);
-      return copy(td, text(td), { kind: 'cell', what: th, check: false });
+    /* a cell, a range or rows: copy, then fill what went and the pill says it (words); the live region says "<what> copied" */
+    function done(el, rows, q, kind, what, words, chk) {
+      return copy(el, rows ? null : text(el), { rows: rows, kind: kind, what: what, check: !!chk, fill: function () { table.setAttribute('data-s4-copied', kind); draw('flash', q, words); } });
     }
-    function headerOf(td) { var h = table.tHead && table.tHead.rows[table.tHead.rows.length - 1]; var th = h && h.cells[td.cellIndex]; return th ? trim(th.textContent) : ''; }
+    function copyCell(td) { return done(td, null, td, 'cell', headerOf(td), 'Copied'); }
+    function headerOf(td) { var h = table.tHead; h = h && h.rows[h.rows.length - 1]; h = h && h.cells[td.cellIndex]; return h ? trim(h.textContent) : ''; }
     function copyRange() {
       var rows = rangeRows(), n = rows.length * (rows[0] ? rows[0].length : 0);
-      return write(null, { rows: rows }).then(function (ok) {
-        if (ok) draw('flash', 'td[data-s4-in-range]', 1);
-        say(ok ? (n === 1 ? 'Cell copied' : n + ' cells copied') : 'Couldn’t copy. Select the text and copy it yourself.');
-        S4.util.emit(table, 's4-copy', { text: toTSV(rows), ok: ok, kind: 'range' });
-        return ok;
-      });
+      return done(table, rows, 'td[data-s4-in-range]', 'range', many(n, 'cell'), 'Copied ' + many(n, 'Cell'));   /* more than one cell (key, below) */
     }
     function copyRows(el) {
-      var rows = selectedRows(); if (!rows.length) { say('No rows selected'); return Promise.resolve(false); }
-      return write(null, { rows: rows }).then(function (ok) {
-        if (ok && el && el !== table) check(el);
-        /* the picked rows that are drawn flash, as one shape where they touch */
-        if (ok) draw('flash', '[aria-selected="true"] > td, :has(> [data-check] :checked) > td', 1);
-        say(ok ? (rows.length === 1 ? '1 row copied' : rows.length + ' rows copied') : 'Couldn’t copy. Select the text and copy it yourself.');
-        S4.util.emit(el || table, 's4-copy', { text: toTSV(rows), ok: ok, kind: 'rows' });
-        return ok;
-      });
+      var rows = selectedRows(), n = rows.length; if (!n) { say('No rows selected'); return Promise.resolve(false); }
+      /* the picked rows that are drawn fill, as one shape where they touch */
+      return done(el || table, rows, '[aria-selected="true"] > td, :has(> [data-check] :checked) > td', 'rows', many(n, 'row'), 'Copied ' + many(n, 'Row'), el && el !== table);
     }
     /* a Copy action outside a selection bar shows only while rows are picked (a bar shows and hides itself) */
     var actions = [].filter.call(document.querySelectorAll('[data-copy-selection]'), function (b) { var v = b.getAttribute('data-copy-selection'); return v && !b.closest('.s4-selection-bar') && document.querySelector(v) === table; });
     var syncActions = function () { var n = selectedRows().length; actions.forEach(function (b) { b.hidden = !n; }); };
     if (actions.length) { syncActions(); table.addEventListener('s4-change', syncActions); table.addEventListener('change', function () { setTimeout(syncActions); }); }
-    table._s4copy = { rows: copyRows, range: function () { return range ? rangeRows() : null; }, clear: clearRange };
 
     /* Ctrl/Cmd+C in the table (only while no text is selected): the range, else the selected rows, else the focused cell */
-    table._s4copy.key = function () {
+    table._s4copy = { rows: copyRows, range: function () { return range ? rangeRows() : null; }, clear: clearRange, key: function () {
       if (range && (range.a.r !== range.f.r || range.a.c !== range.f.c)) { copyRange(); return true; }
-      var a = document.activeElement, sel = data() ? data().selected.size : selectedRows().length;
-      if (sel && !(cells && isData(a))) { copyRows(table); return true; }
-      if (cells && isData(a)) { copyCell(a); return true; }
-      if (sel) { copyRows(table); return true; }
-      return false;
-    };
+      var a = document.activeElement;
+      if (cells && isData(a)) copyCell(a);
+      else if (data() ? data().selected.size : selectedRows().length) copyRows(table);
+      else return false;
+      return true;
+    } };
     if (!cells) return;
 
     /* the cells take focus with the arrow keys (one Tab stop stays the row's; a cell is -1) */
     function mark() { [].forEach.call(table.querySelectorAll('tbody td'), function (td) { if (isData(td) && !td.hasAttribute('tabindex')) td.tabIndex = -1; }); }
     mark();
     var desc = table.getAttribute('aria-description');
-    table.setAttribute('aria-description', (desc ? desc + ' ' : '') + 'Right moves into the cells; a click or Enter on a cell copies it' + (ranges ? '; Shift with the arrows, Shift+click or a drag selects a range of cells' : '') + '; Ctrl+C copies.');
+    table.setAttribute('aria-description', (desc ? desc + ' ' : '') + 'Right enters the cells; a click or Enter copies a cell' + (ranges ? '; Shift with the arrows, Shift+click or a drag selects cells' : '') + '; Ctrl+C copies.');
 
     /* mouse and touch. A plain click or tap on a value cell copies it; a click that ends a text selection, a drag across
        cells (a range), a modifier (Ctrl/Cmd: rows; Shift: the range, or rows without data-copy-range) or a control in the
@@ -7034,7 +7034,7 @@ S4.register('month', function (scope) {
     table.addEventListener('pointerdown', function (e) {
       var td = e.target.closest && e.target.closest('td'); dragged = false;
       if (!isData(td) || e.button || e.target.closest(INTERACTIVE)) { down = null; return; }
-      down = { td: td, x: e.clientX, y: e.clientY, type: e.pointerType };
+      down = { td: td, type: e.pointerType };
       if (ranges && e.shiftKey && anchor) { e.preventDefault(); setRange(at(td)); dragged = true; }
     });
     if (ranges) table.addEventListener('pointermove', function (e) {
@@ -7061,12 +7061,11 @@ S4.register('month', function (scope) {
 
     /* keys on a cell (capture, before table.js): arrows move between cells, Shift with them selects a range, Enter copies,
        Escape clears the range and then goes back to the row */
-    var dirOf = function () { return getComputedStyle(table).direction === 'rtl' ? -1 : 1; };
     function go(p) {
       var td = cellAt(p);
       if (!td && data()) { data().go(p.r); td = cellAt(p); }
       if (!td) return null;
-      td.focus({ preventScroll: true }); if (td.scrollIntoView) td.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      td.focus({ preventScroll: true }); td.scrollIntoView({ block: 'nearest', inline: 'nearest' });
       return td;
     }
     function step(p, dr, dc, tr) {
@@ -7075,8 +7074,8 @@ S4.register('month', function (scope) {
       return n;
     }
     table.addEventListener('keydown', function (e) {
-      var a = document.activeElement, k = e.key, dir = dirOf();
-      var fwd = k === (dir > 0 ? 'ArrowRight' : 'ArrowLeft'), back = k === (dir > 0 ? 'ArrowLeft' : 'ArrowRight');
+      var a = document.activeElement, k = e.key, rtl = getComputedStyle(table).direction === 'rtl';
+      var fwd = k === (rtl ? 'ArrowLeft' : 'ArrowRight'), back = k === (rtl ? 'ArrowRight' : 'ArrowLeft');
       var stop = function () { e.preventDefault(); e.stopPropagation(); };
       /* from the row itself, the forward arrow goes into its first value cell */
       if (a && a.matches && a.matches('tbody tr') && table.contains(a) && fwd && !e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey) {
@@ -7117,14 +7116,14 @@ S4.register('month', function (scope) {
     var s = getSelection(); if (s && !s.isCollapsed && String(s)) return;
     var a = document.activeElement; if (!a || !a.closest || S4.util.typable(a)) return;
     var box = a.closest('.s4-copy');
-    if (box) { e.preventDefault(); copy(box, text(box), { what: labelOf(box) }); return; }
+    if (box) { e.preventDefault(); S4.copy.copy(box); return; }
     var t = a.closest('table.s4-table');
     if (t && t._s4copy && t._s4copy.key()) e.preventDefault();
   });
   /* one listener for every box, New and selection Copy, so boxes added later work too */
   document.addEventListener('click', function (e) {
     var t = e.target.closest && e.target.closest('.s4-copy, [data-copy-new], [data-copy-selection]'); if (!t || t.disabled) return;
-    if (t.matches('.s4-copy')) { copy(t, text(t), { what: labelOf(t) }); return; }
+    if (t.matches('.s4-copy')) { S4.copy.copy(t); return; }
     if (t.hasAttribute('data-copy-new')) { var box = boxFor(t); if (box) renew(box); return; }
     var sel = t.getAttribute('data-copy-selection'), bar = t.closest('.s4-selection-bar');
     var table = (sel && document.querySelector(sel)) || (bar && bar.id && document.querySelector('table[data-selection-bar="#' + bar.id + '"]'));
@@ -10728,7 +10727,7 @@ S4.register('fast-index', function (scope) {
    Rich: [data-rich-tooltip="id"] opens <div class="s4-rich-tooltip" id popover>: hover or focus shows it, click pins it
    (light dismiss closes it). */
 (function () {
-  var S4 = window.S4, tip = null, owner = null, showTimer = null, hideTimer = null, uid = 0;
+  var S4 = window.S4, tip = null, owner = null, showTimer = null, hideTimer = null, flagTimer = null, flag = null, uid = 0;
   var DELAY = 350, LONG_PRESS = 1500;   /* 0042: a little quicker to appear; --s4-motion-hover-delay (motion.css) when set */
   function delay() { return parseFloat(S4.util.css('--s4-motion-hover-delay')) || DELAY; }
   function ensureTip() {
@@ -10744,27 +10743,34 @@ S4.register('fast-index', function (scope) {
     if (on) ids.push('s4-tooltip');
     ids.length ? el.setAttribute('aria-describedby', ids.join(' ')) : el.removeAttribute('aria-describedby');
   }
-  function show(el) {
+  function show(el, words, o) {
     /* never over the button's own open menu or popup (an app-bar button's tip goes below it, right where the menu is) */
     if (el.getAttribute('aria-expanded') === 'true' || !el.isConnected) return;
-    var t = ensureTip(); clearTimeout(hideTimer);
+    var t = ensureTip(), d = document.documentElement; clearTimeout(hideTimer); clearTimeout(flagTimer);
     if (owner && owner !== el) describe(owner, false);
-    owner = el; t.textContent = el.getAttribute('data-tooltip'); t.hidden = false; describe(el, true);
+    owner = el; t.textContent = words || el.getAttribute('data-tooltip'); t.hidden = false; flag = o;
+    if (o) { if (o.icon) { var i = document.createElement('span'); i.className = 's4-icon'; t.prepend(i); S4.icon.set(i, o.icon); } flagTimer = setTimeout(hide, o.ms || LONG_PRESS, 1); }
+    else describe(el, true);
     var a = el.getBoundingClientRect(), r = t.getBoundingClientRect(), m = 8, gap = 4;
     var top = a.top - gap - r.height < m ? a.bottom + gap : a.top - gap - r.height;
-    var left = Math.max(m, Math.min(a.left + a.width / 2 - r.width / 2, document.documentElement.clientWidth - m - r.width));
-    t.style.top = top + 'px'; t.style.left = left + 'px';
-    S4.transition.emerge(t, { from: el });   /* out of what it names (0091) */
+    var left = Math.max(m, Math.min(a.left + a.width / 2 - r.width / 2, d.clientWidth - m - r.width));
+    t.style.top = Math.max(m, Math.min(top, d.clientHeight - m - r.height)) + 'px'; t.style.left = left + 'px';
+    if (!(o && S4.motion.reduced())) S4.transition.emerge(t, { from: el });   /* out of what it names (0091); a word that answers an act comes and goes at once with reduced motion */
   }
   function hide(now) {
     clearTimeout(showTimer); clearTimeout(hideTimer);
     hideTimer = setTimeout(function () {
       if (owner) { describe(owner, false); owner = null; }
       if (!tip || tip.hidden) return;
+      if (flag && S4.motion.reduced()) { tip.hidden = true; return; }
       S4.transition.emerge(tip, { open: false }).then(function (done) { if (done && !owner) tip.hidden = true; });
     }, now ? 0 : 100);
   }
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && tip && !tip.hidden) hide(true); });
+  /* S4.tooltip.show(el, words, { icon, ms }): a short word that answers an act, from el, gone after ms (1.5s): the Copied
+     pill of a table that copies (decision 0099). The one tooltip, so one at a time; the caller says it in the live region
+     too (it does not describe el) */
+  S4.tooltip = { show: function (el, words, o) { show(el, words, o || {}); }, hide: function () { hide(true); } };
 
   S4.register('tooltip', function (scope) {
     S4.util.all(scope, '[data-tooltip]').forEach(function (el) {

@@ -1,10 +1,10 @@
-/* Button (M3 Expressive)
+/* Button
    <button class="s4-button" data-variant="filled|tonal|outlined|elevated|text" data-size="xs|s|m|l|xl"
            data-shape="round|square" data-color="error|neutral">
      <span class="s4-icon" data-icon="add"></span>Label
    </button>
    Defaults: filled, size s (40), round. Toggle buttons add aria-pressed (and data-toggle so orion.js flips it).
-   Shape: pills at rest that square off while pressed (M3 Expressive shape morph); a selected toggle stays square-ish.
+   Shape: pills at rest that square off while pressed (Orion shape morph); a selected toggle stays square-ish.
    Every value comes from tokens. Component internals use --_ names: don't set them from app CSS. */
 @layer s4.components {
   .s4-button {
@@ -94,7 +94,7 @@
   .s4-button[data-color="neutral"]:where([data-variant="elevated"]) { --_fg: var(--md-sys-color-on-surface); }
   .s4-button[data-color="neutral"]:where([data-variant="text"]) { --_bg: transparent; --_fg: var(--md-sys-color-on-surface-variant); }
 
-  /* ---------- sizes (M3 Expressive: xs 32, s 40, m 56, l 96, xl 136) ---------- */
+  /* ---------- sizes (xs 32, s 40, m 56, l 96, xl 136) ---------- */
   .s4-button[data-size="xs"] { --_h: var(--s4-size-button-small); --_pad: var(--s4-space-3); --_gap: var(--s4-space-1); }
   .s4-button[data-size="m"] {
     --_h: var(--s4-size-button-medium); --_pad: var(--s4-space-6); --_icon: var(--s4-size-icon); --_radius-pressed: var(--md-sys-shape-corner-medium); --_radius-selected: var(--_radius);
@@ -119,7 +119,7 @@
   .s4-button[aria-pressed="true"]:where([data-variant="outlined"]) { --_bg: var(--md-sys-color-inverse-surface); --_fg: var(--md-sys-color-inverse-on-surface); }
   .s4-button[aria-pressed="true"] { --_radius: var(--_radius-selected); }
 
-  /* ---------- disabled (M3: on-surface at 12% container, 38% content) ---------- */
+  /* ---------- disabled (on-surface at 12% container, 38% content) ---------- */
   .s4-button.s4-button:is(:disabled, [aria-disabled="true"]) {   /* doubled class: beats every variant and toggle rule */
     --_bg: color-mix(in srgb, var(--md-sys-color-on-surface) calc(var(--md-sys-state-disabled-container-opacity) * 100%), transparent);
     --_fg: color-mix(in srgb, var(--md-sys-color-on-surface) calc(var(--md-sys-state-disabled-content-opacity) * 100%), transparent);

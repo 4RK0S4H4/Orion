@@ -19,4 +19,4 @@ Edit by hand: `SKILL.md`, `references/patterns.md`, `scripts/`, `evals/`. Everyt
 or copy `skill/orion/` into `~/.claude/skills/`. Re-package after changes with skill-creator's `package_skill.py`
 (`python -m scripts.package_skill <repo>/skill/orion <repo>/skill/dist`); evals are left out of the package.
 
-Written in Phase 5. It replaces the S4 Material skill.
+Written in Phase 5.

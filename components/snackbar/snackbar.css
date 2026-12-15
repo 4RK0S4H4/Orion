@@ -1,4 +1,4 @@
-/* Snackbar (M3): a short message after an action, often with Undo. Created from code:
+/* Snackbar: a short message after an action, often with Undo. Created from code:
      S4.snackbar({ text: 'Bill archived', action: 'Undo', onAction: fn, closable: false, duration: 4000 })
    Rises 14px into place and fades in (decision 0042), above the nav bar, a docked toolbar or a FAB. Glass (0042: a
    notification is a raised object); text and the action are on-surface, which the glass guarantee keeps at AA. */

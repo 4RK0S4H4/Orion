@@ -1,4 +1,4 @@
-/* Switch (M3). Handle: one 3h/4 box, scaled (Morph), recolored (State), travelling (Ink); the on size, in the accent while off and touched, from touch to arrival (0100). See README. */
+/* Switch. Handle: one 3h/4 box, scaled (Morph), recolored (State), travelling (Ink); the on size, in the accent while off and touched, from touch to arrival (0100). See README. */
 @layer s4.components {
   .s4-switch:dir(rtl) { --_dir: -1; } 
   .s4-switch {
@@ -90,7 +90,7 @@
     --_border: var(--md-sys-color-primary);
     --_handle: var(--md-sys-color-on-primary);
     --_k: 1;
-    --_icon-color: var(--md-sys-color-primary);   /* M3 says on-primary-container; primary always contrasts with the on-primary handle, also in monochrome */
+    --_icon-color: var(--md-sys-color-primary);   /* says on-primary-container; primary always contrasts with the on-primary handle, also in monochrome */
     --_state: var(--md-sys-color-primary);
     --_x: calc(var(--_w) - var(--_h) / 2);
   }

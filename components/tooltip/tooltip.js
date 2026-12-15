@@ -4,7 +4,7 @@
    Rich: [data-rich-tooltip="id"] opens <div class="s4-rich-tooltip" id popover>: hover or focus shows it, click pins it
    (light dismiss closes it). */
 (function () {
-  var S4 = window.S4, tip = null, owner = null, showTimer = null, hideTimer = null, uid = 0;
+  var S4 = window.S4, tip = null, owner = null, showTimer = null, hideTimer = null, flagTimer = null, flag = null, uid = 0;
   var DELAY = 350, LONG_PRESS = 1500;   /* 0042: a little quicker to appear; --s4-motion-hover-delay (motion.css) when set */
   function delay() { return parseFloat(S4.util.css('--s4-motion-hover-delay')) || DELAY; }
   function ensureTip() {
@@ -20,27 +20,34 @@
     if (on) ids.push('s4-tooltip');
     ids.length ? el.setAttribute('aria-describedby', ids.join(' ')) : el.removeAttribute('aria-describedby');
   }
-  function show(el) {
+  function show(el, words, o) {
     /* never over the button's own open menu or popup (an app-bar button's tip goes below it, right where the menu is) */
     if (el.getAttribute('aria-expanded') === 'true' || !el.isConnected) return;
-    var t = ensureTip(); clearTimeout(hideTimer);
+    var t = ensureTip(), d = document.documentElement; clearTimeout(hideTimer); clearTimeout(flagTimer);
     if (owner && owner !== el) describe(owner, false);
-    owner = el; t.textContent = el.getAttribute('data-tooltip'); t.hidden = false; describe(el, true);
+    owner = el; t.textContent = words || el.getAttribute('data-tooltip'); t.hidden = false; flag = o;
+    if (o) { if (o.icon) { var i = document.createElement('span'); i.className = 's4-icon'; t.prepend(i); S4.icon.set(i, o.icon); } flagTimer = setTimeout(hide, o.ms || LONG_PRESS, 1); }
+    else describe(el, true);
     var a = el.getBoundingClientRect(), r = t.getBoundingClientRect(), m = 8, gap = 4;
     var top = a.top - gap - r.height < m ? a.bottom + gap : a.top - gap - r.height;
-    var left = Math.max(m, Math.min(a.left + a.width / 2 - r.width / 2, document.documentElement.clientWidth - m - r.width));
-    t.style.top = top + 'px'; t.style.left = left + 'px';
-    S4.transition.emerge(t, { from: el });   /* out of what it names (0091) */
+    var left = Math.max(m, Math.min(a.left + a.width / 2 - r.width / 2, d.clientWidth - m - r.width));
+    t.style.top = Math.max(m, Math.min(top, d.clientHeight - m - r.height)) + 'px'; t.style.left = left + 'px';
+    if (!(o && S4.motion.reduced())) S4.transition.emerge(t, { from: el });   /* out of what it names (0091); a word that answers an act comes and goes at once with reduced motion */
   }
   function hide(now) {
     clearTimeout(showTimer); clearTimeout(hideTimer);
     hideTimer = setTimeout(function () {
       if (owner) { describe(owner, false); owner = null; }
       if (!tip || tip.hidden) return;
+      if (flag && S4.motion.reduced()) { tip.hidden = true; return; }
       S4.transition.emerge(tip, { open: false }).then(function (done) { if (done && !owner) tip.hidden = true; });
     }, now ? 0 : 100);
   }
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && tip && !tip.hidden) hide(true); });
+  /* S4.tooltip.show(el, words, { icon, ms }): a short word that answers an act, from el, gone after ms (1.5s): the Copied
+     pill of a table that copies (decision 0099). The one tooltip, so one at a time; the caller says it in the live region
+     too (it does not describe el) */
+  S4.tooltip = { show: function (el, words, o) { show(el, words, o || {}); }, hide: function () { hide(true); } };
 
   S4.register('tooltip', function (scope) {
     S4.util.all(scope, '[data-tooltip]').forEach(function (el) {

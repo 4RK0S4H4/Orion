@@ -5,7 +5,7 @@
      <li data-label="Statistics"></li>
    </ol>
    One pill per step, 4dp apart (the gap of the progress bar). Done steps are filled, the current one is filled up to
-   its data-value (0–1) and carries the marker: an upright pill, the M3 Expressive slider handle, never a ring or a
+   its data-value (0–1) and carries the marker: an upright pill, the Orion slider handle, never a ring or a
    pin. milestones.js adds the marker and turns data-label into the step's name for screen readers and tooltips.
    A stepper says which page of a task you are on; this says how far along a long road you are.
    On a colored surface add data-ink="current". Nothing here animates. */

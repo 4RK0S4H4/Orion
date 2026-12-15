@@ -1,8 +1,8 @@
-/* Badge (M3)
+/* Badge
    <span class="s4-badge"></span>                small: a 6dp dot (empty element)
    <span class="s4-badge">3</span>               large: 16dp high, min 16 wide, label-small ("999+" at most)
    On an icon: <span class="s4-badge-host"><span class="s4-icon" data-icon="notifications"></span><span class="s4-badge">3</span></span>
-   The host wraps the 24dp icon itself (not the 40dp icon button), so M3's offsets land in the right place:
+   The host wraps the 24dp icon itself (not the 40dp icon button), so the offsets land in the right place:
    small dot in the icon's top-end corner; large badge starting 12dp from the icon's end, its bottom 14dp below the top.
    Outside a host the badge sits inline (after a nav label, at the end of a list item). */
 @layer s4.components {

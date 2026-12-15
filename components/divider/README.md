@@ -1,6 +1,6 @@
 # Divider
 
-A thin line that groups content (M3). 1px outline-variant.
+A thin line that groups content. 1px outline-variant.
 
 ```html
 <hr class="s4-divider">

@@ -1,4 +1,4 @@
-/* Icon button (M3 Expressive)
+/* Icon button
    <button class="s4-icon-button" type="button" aria-label="Edit Bill"
            data-variant="standard|filled|tonal|outlined" data-size="xs|s|m|l|xl"
            data-width="narrow|default|wide" data-shape="round|square">
@@ -66,7 +66,7 @@
   .s4-icon-button[data-variant="tonal"] { --_bg: var(--md-sys-color-secondary-container); --_fg: var(--md-sys-color-on-secondary-container); }
   .s4-icon-button[data-variant="outlined"] { --_bg: var(--md-sys-color-surface-container-highest); }   /* decision 0023: filled */
 
-  /* ---------- sizes (M3 Expressive: xs 32, s 40, m 56, l 96, xl 136; icons 20 / 24 / 24 / 32 / 40) ----------
+  /* ---------- sizes (xs 32, s 40, m 56, l 96, xl 136; icons 20 / 24 / 24 / 32 / 40) ----------
      widths per size: narrow / default / wide = xs 28/32/40, s 32/40/52, m 48/56/72, l 64/96/128, xl 104/136/184 */
   .s4-icon-button[data-size="xs"] {
     --_h: var(--s4-size-button-small); --_icon: var(--s4-size-icon-small);
@@ -100,7 +100,7 @@
   .s4-icon-button[data-shape="square"] { --_radius: var(--_radius-square); }
 
   /* ---------- toggle icon buttons (aria-pressed) ----------
-     M3 Expressive: standard selected = primary icon; filled unselected = surface-container, selected = primary;
+     Orion: standard selected = primary icon; filled unselected = surface-container, selected = primary;
      tonal unselected = secondary-container, selected = secondary; outlined selected = inverse-surface.
      Selected swaps the shape: round -> square, square -> round. */
   .s4-icon-button[aria-pressed="true"] { --_fg: var(--md-sys-color-primary); }
@@ -109,7 +109,7 @@
   .s4-icon-button[data-variant="tonal"][aria-pressed="true"] { --_bg: var(--md-sys-color-secondary); --_fg: var(--md-sys-color-on-secondary); }
   .s4-icon-button[data-variant="outlined"][aria-pressed="true"] { --_bg: var(--md-sys-color-inverse-surface); --_fg: var(--md-sys-color-inverse-on-surface); }
 
-  /* ---------- disabled (M3: on-surface at 12% container, 38% content) ---------- */
+  /* ---------- disabled (on-surface at 12% container, 38% content) ---------- */
   .s4-icon-button:is(:disabled, [aria-disabled="true"]) {
     --_fg: color-mix(in srgb, var(--md-sys-color-on-surface) calc(var(--md-sys-state-disabled-content-opacity) * 100%), transparent);
   }

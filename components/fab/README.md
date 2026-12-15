@@ -1,6 +1,6 @@
 # FAB
 
-The floating action button holds the most important action on a screen. M3 Expressive sizes: FAB 56, medium 80,
+The floating action button holds the most important action on a screen. Orion sizes: FAB 56, medium 80,
 large 96, each also as an extended FAB with a label.
 
 ```html

@@ -24,9 +24,11 @@ an app's own need into a dial, a token or an opt-in, never a new default for eve
 issue saying why) what would tailor Orion to one app. Orion stays flexible enough to be tailored, never tailored to one
 direction.
 
-Orion is the owner's personal design system for web apps and pages: Material 3 Expressive plus a very clear,
-contrast-guaranteed glass layer on floating chrome. It replaces the older **S4 Material** skill. **S4 Glass is a separate,
-unrelated system**; don't mix the two. The repo was renamed from `s4-material` to `s4-orion` (2026-11) and again to `Orion` (2026-11-22, decision 0071); the product is **Orion**, formerly S4 Orion. The `s4` prefix stays as a technical namespace (below).
+Orion is the owner's own design language for web apps and pages: one seed color drives the accent roles on a neutral base,
+Inter, round filled shapes, eight named springy motion patterns, and a very clear, contrast-guaranteed glass layer on
+floating chrome. It is its own thing (decision 0103): never describe it in another system's terms or by an old name
+(`npm run check:words` fails the phrases). **S4 Glass is a separate, unrelated system**; don't mix the two. The repo
+is `4RK0S4H4/Orion`; the `s4` prefix stays as a technical namespace (below).
 
 **Start every session working on Orion by reading [`docs/NEXT.md`](docs/NEXT.md) and [`docs/PLAN.md`](docs/PLAN.md)** (the goal, current stage, how workstreams run) (and [`docs/ROADMAP.md`](docs/ROADMAP.md) for the long view and what Orion will not become): current phase, the plan for what's left, the backlog
 and the open questions. Update it (and the README phase table and CHANGELOG) before ending any session that changed
@@ -132,4 +134,4 @@ are touching before you change it, and update it in the same commit as any new d
 - **Text grows, it is not cut:** `min-block-size`, never a fixed height on a control; no word split to fit a box; truncation only in the listed places; logical properties only (right-to-left mirrors) (0058, 0073).
 - **Bundles and budgets:** lean apps link core plus only the packs they use, sites the site bundle; budgets in `scripts/budgets.mjs` are never raised to fit (the full bundle grows only by a new pack's own size, 0099); a public rename or removal needs a migration entry; `package.json` is the one version (0066, 0069, 0075, 0081).
 - **A rule is only a rule once a known-bad page in `tests/fixtures` fails it** (`npm run test:checker`); never weaken a check to pass (0067).
-- **The name is Orion;** never put the `S4` prefix before the name outside records (`npm run check:words`); the `s4` prefix is a technical namespace (0071).
+- **The name is Orion, and Orion is its own language;** never put the `S4` prefix before the name, and never describe it as another system, outside records (`npm run check:words`); the `s4` prefix is a technical namespace (0071, 0103).

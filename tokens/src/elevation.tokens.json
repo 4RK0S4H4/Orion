@@ -6,7 +6,7 @@
         "$type": "shadow",
         "level0": {
           "$value": [],
-          "$description": "Flat. Most surfaces: M3 shows depth with tonal surface containers first."
+          "$description": "Flat. Most surfaces: shows depth with tonal surface containers first."
         },
         "level1": {
           "$value": [],

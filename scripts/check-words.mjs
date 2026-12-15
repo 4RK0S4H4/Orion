@@ -25,9 +25,27 @@ const BANNED = [
   [/neutral device-pixel (line|hairline)|one neutral (glass |device-pixel )?line|neutral line on every glass/i, 'the glass line is drawn in the glass\'s own text color (on-surface, a FAB\'s on-color), never a neutral, fixed white or ink line (decision 0088 as amended, issue 141)'],
   /* decision 0101: Orion leaves M3 Expressive's novelty shapes behind (round or rounded rectangle only) */
   [/\b(cookie|clover|sunny|flower|blob|burst|pentagon|gem)[- ](shape|shaped|polygon|avatar|crop|mask)\b|shape[- ]morph(ing)? (library|between)|expressive shape library|morphing (between )?(shapes|polygons)/i, 'Orion has no novelty shapes (cookie, clover, flower, blob): rounded rectangles and circles only (decision 0101)'],
-  [/S4 Orion/, 'the product is called Orion (decision 0071); the s4 prefix is only a technical namespace (s4- classes, --s4- tokens, S4.theme)'],
 ];
-const SKIP_DIRS = new Set(['decisions', 'history', 'issues', 'dist', 'node_modules', 'out', 'img']);
+/* Decision 0103 (Orion is its own design language): the product is Orion, never "S4 Orion", and it is never described as another
+   system. These are checked in every file a reader, Claude or an app sees, except records (decisions, history, releases, old
+   changelog entries, migrations) and the exact lines allowed below. "M3" in a code symbol (M3Color, m3color.js) and the
+   open-source Material Color Utilities credit are technical facts, not identity, and do not match. */
+const IDENTITY = [
+  [/S4 Orion/, 'the product is called Orion (decisions 0071, 0103); the s4 prefix is only a technical namespace (s4- classes, --s4- tokens, S4.theme)'],
+  [/Material 3\b/i, 'Orion is its own design language, not Material 3 (decision 0103)'],
+  [/\bM3 Expressive/i, 'Orion is its own design language, not M3 Expressive (decision 0103)'],
+  [/\bM3E\b/, 'Orion is its own design language, not M3E (decision 0103)'],
+  [/Material You/i, 'Orion is its own design language, not Material You (decision 0103)'],
+  [/\bformerly\b[^.\n]{0,40}\bS4\b/i, 'do not present Orion as "formerly" anything outside records (decision 0103)'],
+  [/Material Design|Google\/Android look/i, 'Orion is its own design language (decision 0103)'],
+];
+/* The one place the old names may stand outside records: the skill's legacy trigger clause, so apps made earlier still upgrade. */
+const LEGACY_CLAUSE = 'an app that already uses Orion or the older S4 Orion or S4 Material skills';
+/* known-bad cases: every one of these must be caught, or the check itself is broken (run on every `npm run check:words`) */
+const SELF_TEST = ['Orion (formerly S4 Orion)', 'built on Material 3 Expressive', 'M3 Expressive buttons', 'the M3E look', 'Material You style', 'a Material 3 look', 'Material Design', 'a Google/Android look'];
+for (const bad of SELF_TEST) if (!IDENTITY.some(([re]) => re.test(bad))) { console.log(`check-words self-test: "${bad}" is not caught`); process.exit(1); }
+if (IDENTITY.some(([re]) => re.test('M3Color.scheme from m3color.js, Material Color Utilities (Apache 2.0)'))) { console.log('check-words self-test: the technical credit must not match'); process.exit(1); }
+const SKIP_DIRS = new Set(['decisions', 'history', 'issues', 'reviews', 'dist', 'node_modules', 'out', 'img']);
 
 function walk(dir, pick, out = []) {
   if (!existsSync(dir)) return out;
@@ -38,9 +56,9 @@ function walk(dir, pick, out = []) {
   }
   return out;
 }
-/* where the old product name may still stand (decision 0071): the changelog's past releases, and the skill's description, which names
-   "formerly S4 Orion" and keeps the old name as a trigger word so earlier requests still find the skill */
-const ORION_OK = (rel, line, lines, i) => rel.startsWith('migrations/') || (rel === 'CHANGELOG.md' && i >= lines.findIndex((l) => /^## \[1\.1\.0\]/.test(l))) || (rel === 'skill/orion/SKILL.md' && /^description: /.test(line)) || /formerly (named )?S4 Orion/.test(line);
+/* where the old names may still stand (decisions 0071, 0103): migrations (they quote what apps renamed), the changelog's released entries
+   (1.2.0 and older; dated text stays as written), and the skill description's one legacy clause */
+const IDENTITY_OK = (rel, line, lines, i) => rel.startsWith('migrations/') || rel.startsWith('skill/orion/migrations/') || (rel === 'CHANGELOG.md' && i >= lines.findIndex((l) => /^## \[1\.2\.0\]/.test(l))) || (rel === 'skill/orion/SKILL.md' && /^description: /.test(line) && line.includes(LEGACY_CLAUSE) && !IDENTITY.some(([re]) => re.test(line.replace(LEGACY_CLAUSE, ''))));
 const files = [
   ...walk(join(root, 'docs'), (p) => /\.(md|html)$/.test(p)),
   ...walk(join(root, 'skill'), (p) => /\.(md|mjs|html)$/.test(p)),
@@ -60,18 +78,36 @@ const nameFiles = [
   ...walk(join(root, 'components'), (p) => /\/README\.md$/.test(p) || /components\/([^/]+)\/\1\.html$/.test(p) || /components\/README\.md$/.test(p)),
 ].filter((p) => !p.endsWith('check-words.mjs') && !files.includes(p));
 
+/* identity (0103) is checked wider: tokens, sources of the components, scripts, the issue forms, the notices */
+const identityFiles = [...new Set([...files, ...nameFiles,
+  ...walk(join(root, 'tokens'), (p) => /tokens\/(src\/[^/]+\.tokens\.json|README\.md|index\.html)$/.test(p)),
+  ...walk(join(root, 'components'), (p) => /\.(css|js)$/.test(p) && !/\/assets\/|orion[.-]|\/orion\.|m3color|gray\.css/.test(p)),
+  ...walk(join(root, 'scripts'), (p) => /\.mjs$/.test(p)),
+  ...walk(join(root, '.github'), (p) => /\.(md|ya?ml)$/.test(p)),
+  ...['NOTICE.md', 'package.json', 'orion.json'].map((f) => join(root, f)),
+].filter((p) => existsSync(p) && !p.endsWith('check-words.mjs')))];
+
 let hits = 0;
-for (const f of files.concat(nameFiles)) {
-  const nameOnly = nameFiles.includes(f);
+for (const f of identityFiles) {
+  const rel = relative(root, f);
+  const lines = readFileSync(f, 'utf8').split('\n');
+  lines.forEach((line, i) => {
+    for (const [re, now] of IDENTITY) {
+      const m = re.exec(line);
+      /* the review labs in explore/ are dated records of how the language was chosen; they may compare against other systems, but never use the old name */
+      if (rel.startsWith('explore/') && re.source !== 'S4 Orion') continue;
+      if (m && !IDENTITY_OK(rel, line, lines, i)) { hits++; console.log(`${rel}:${i + 1}: "${m[0]}": ${now}`); }
+    }
+  });
+}
+for (const f of files) {
   const lines = readFileSync(f, 'utf8').split('\n');
   lines.forEach((line, i) => {
     for (const [re, now] of BANNED) {
-      if (nameOnly && re.source !== 'S4 Orion') continue;
       const m = re.exec(line);
-      if (m && re.source === 'S4 Orion' && ORION_OK(relative(root, f), line, lines, i)) continue;
       if (m) { hits++; console.log(`${relative(root, f)}:${i + 1}: "${m[0]}": ${now}`); }
     }
   });
 }
 if (hits) { console.log(`\n${hits} banned phrase(s): the docs describe an old look. Fix the text (decisions and history are exempt).`); process.exit(1); }
-console.log(`Words: ${files.length + nameFiles.length} files, no banned phrases.`);
+console.log(`Words: ${identityFiles.length} files, no banned phrases.`);

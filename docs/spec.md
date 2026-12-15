@@ -46,8 +46,8 @@ stale: fix this page. Where this page and the code disagree, see [Discrepancies]
   never drop one or swap it for the nearest stock component (a chart is not a calendar). An element Orion lacks is made
   from Orion's rules (tokens, filled, round, a named motion pattern or none, text beside the picture, both color modes),
   first in the app's stylesheet, then in `components/` once it is general. [0053]
-- **Material 3 Expressive plus one personal layer**: M3 color roles from one seed, M3 type and shape scales, springs;
-  and clear, contrast-guaranteed glass on what floats. Content is always solid. [0004, 0020, 0021]
+- **Orion is its own design language**: color roles from one seed on a neutral base, Inter on a fixed type scale, round filled
+  shapes, named springy motion, and clear, contrast-guaranteed glass on what floats. Content is always solid. [0004, 0020, 0021, 0103]
 - **Filled, never outlined.** Buttons, fields, chips and cards are filled; the focus ring is the only line. [0023, 0024]
 - **No shadows.** Depth on glass comes from the transparency; solid things sit flat. [0013, 0017]
 - **Round where you click, medium-round where you type, never sharp.** [0023, 0024, 0025, 0055, 0092]
@@ -79,7 +79,7 @@ stale: fix this page. Where this page and the code disagree, see [Discrepancies]
   neutral surfaces at 3:1 or more. [0045]
 
 ### Two color modes
-- **Neutral** (default) and **tinted** (`S4.theme({ seed, surfaces: 'tinted' })`, `data-surfaces="tinted"`, the M3E
+- **Neutral** (default) and **tinted** (`S4.theme({ seed, surfaces: 'tinted' })`, `data-surfaces="tinted"`, the
   everything-is-colored look) are both first class. Never design for only one; keep an already tinted app tinted. [0052]
 
 ### Base grays
@@ -130,7 +130,7 @@ stale: fix this page. Where this page and the code disagree, see [Discrepancies]
   a character the app cut lacks, or a weight under 400, loads `inter-variable.woff2` with its own `@font-face` after
   Orion's. `npm run check:font` fails a template or runtime script that uses a character its cut lacks
   (`tests/fixtures/bad-glyph.html`). [0007, 0063, 0066, 0094]
-- The 15 M3 roles with M3 sizes and line heights; **letter spacing tuned for Inter**, not Roboto. [0055]
+- The 15 roles with sizes and line heights; **letter spacing tuned for Inter**, not Roboto. [0055]
 - Display, headline and title-large are weight 600; titles and labels 500; body 400; emphasized (700) for the one moment
   that needs more. [0055]
 - Body text is 16px (`body-large`); `body-medium` (14px) for dense secondary content. Tabular figures on anything compared
@@ -599,6 +599,14 @@ Do, then offer Undo, instead of "Are you sure?".
   cell's hover, flash and keyboard ring (`:focus-visible` only) are the cell's own rounded layer, concentric with a range;
   a copied range or copied rows flash as one rounded shape per run of touching rows. State only; the text never moves;
   forced colors draw a Highlight outline on the same shape. [0099]
+  **Clearer feedback (owner, 2026-12-14, round 99):** only the cell hovers (the row draws no hover or press; a keyboard-focused
+  row keeps its focus layer; ticked rows keep their look); nothing hovers mid-drag or over a fresh copy; a copy fills what
+  went under its text in a stronger neutral (`on-surface` at 1.5 x `--s4-selection-neutral-opacity`, 18%, no hue, never an
+  accent job; the owner's pick, 2026-12-14; copied rows drop their selected fill and take the table's text) for 1.5 s, with a "Copied" pill: the tooltip (glass, 0042/0097, hairline
+  0088, Emerge from what was copied 0091) with a check, "Copied" / "Copied 9 Cells" / "Copied 2 Rows", above (below where
+  there is no room), inside the window, one at a time, describing nothing (the live region says it); reduced motion: at
+  once. `S4.tooltip.show(el, words, { icon, ms })` in core. The copy box and a field's Copy keep the quieter flash and check.
+  It is one table: the layer changes nothing else (proved on the table page with copying on). [0099]
 
 ### The selection bar [0085, 0097]
 - When rows are picked, `.s4-selection-bar` is a floating glass bar near the bottom at its own fixed size (56 tall, at most
