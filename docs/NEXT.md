@@ -5,7 +5,11 @@
 Read [`spec.md`](spec.md) for every rule that holds today, by topic (round 0074), [`framework.md`](framework.md) for how the
 system fits together and [`decisions/README.md`](decisions/README.md) for where each rule came from. The full log up to 2026-11-13 is in [`history/NEXT-2026-10-to-11-13.md`](history/NEXT-2026-10-to-11-13.md).
 
-## Now (2026-12-15, round 101, branch `round101/app-lessons`): lessons from the first real app
+## Now (2026-12-15, round 104, branch `round104/subtle-focus`): subtle focus ring, chip contrast, notes under every question
+
+Decision [0105](decisions/0105-focus-that-barely-moves.md). Built from the owner's answers: the focus ring dims-then-fills in 90ms (no sweep: see the decision), chip row fade and elevated-chip fixes with a new checker rule, a Notes field under every lab question. **Next:** the owner checks the ring with a keyboard (Focus That Fills In lab shows the built result) and the chips at 390; release 1.3 after round 105.
+
+## Before (2026-12-15, round 101, branch `round101/app-lessons`): lessons from the first real app
 
 Decision [0104](decisions/0104-lessons-from-the-first-real-app.md): checker rules (undefined or invented tokens, shadows,
 hand-made buttons, hand-built `font:` shorthands, custom face, pack detection from the live page), a fading and keyboard

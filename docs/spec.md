@@ -540,9 +540,10 @@ Do, then offer Undo, instead of "Are you sure?".
   gap or above when there is no room. [0024, issue 193]
 - **A scrolling chip row [0104]:** `.s4-chip-set[data-scroll]` is one line that scrolls sideways (scrollbar hidden, touch
   and wheel), never cutting a chip at rest without a cue: the side with chips out of sight fades into the surface (a mask,
-  never a shadow, like the table cue), the fade grows with the scroll and is gone at the ends or when the row fits; Tab
+  never a shadow, like the table cue) only over chips mostly out of view: a label that is in view is never faded (`--_fl`, `--_fr`, at most 24px, 0105), and it is gone at the ends or when the row fits; Tab
   scrolls the focused chip fully into view; right-to-left mirrors it. It is the same chip set: single, clearable, multi,
   input chips and `s4-change` behave as before (`tests/chip-scroll.mjs`).
+- **A chip stands off its surface [0105]:** every chip's fill is at least 1.1:1 against what it sits on (an elevated chip is a tint of the text color, not the card's own fill); the page checker and suite fail one that is not (`tests/fixtures/bad-chip-invisible.html`).
 - A chip never changes size. Small things are pills, except the checkbox (§4). [0023, 0043, 0092]
 - **The switch knob speaks in color [0100, amends 0097]:** never glass. At rest the solid knob of 0043 (off h/2, 3h/4 with icons,
   in the off handle color; on 3h/4 `on-primary` on the primary track). Unchecked and hovered (a pointer), pressed (`:active`) or
@@ -707,7 +708,7 @@ Do, then offer Undo, instead of "Are you sure?".
   first or chosen item from script, and WebKit counts that as `:focus-visible`; while `data-s4-input` is `pointer` nothing
   inside them (and no combobox's active option) draws a ring, and the first navigation key brings it back. The page checker
   and suite tap every popup opener and fail a ring (`tests/fixtures/bad-tap-ring.html`). [round 0072, issue 201]
-- Every focusable thing shows the focus ring at 3:1 or more. [0058]
+- Every focusable thing shows the focus ring at 3:1 or more. [0058] **It barely moves [0105]:** by keyboard the ring on the new control starts at 32% of its color and is full in a State beat (90ms, `outline-color`, `@keyframes s4-focus-in` in `base.css`); none for touch, a click, reduced motion, forced colors or without `data-s4-input`; the end state is the ring above.
 - Grid tables, selection keys, F6 regions: §10 and §11.
 
 ## 13. Reach

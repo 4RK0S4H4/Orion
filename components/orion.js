@@ -67,6 +67,7 @@
 
   /* ---------- small utilities ---------- */
   S4.util = {
+    esc: function (t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); },   /* HTML-escape text for a template string */
     emit: function (el, name, detail) { el.dispatchEvent(new CustomEvent(name, { bubbles: true, detail: detail })); },
     css: function (name, el) { return getComputedStyle(el || root).getPropertyValue(name).trim(); },
     /* true for anything that brings up a keyboard. Decision 0049: a script never moves focus into one of these;
@@ -2333,7 +2334,7 @@ S4.register('search', function (scope) {
    changes (a shell listens to rebuild its native menu). */
 (function () {
   var S4 = window.S4, list = [], byId = {}, menus = {}, seq = 0, queued = false;
-  function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  var esc = S4.util.esc;
   function call(f, c, ctx) { try { return typeof f === 'function' ? f.call(c, ctx) : f; } catch (e) { console.error('S4.commands ' + c.id, e); return undefined; } }
   function enabled(c) { return c.enabled == null ? true : call(c.enabled, c) !== false; }
   function checked(c) { return !!call(c.checked, c); }
@@ -2934,7 +2935,7 @@ S4.register('search', function (scope) {
    .modified(tab, on), .tabs(bar), .current(bar). */
 (function () {
   var S4 = window.S4, uid = 0, lastBar = null;
-  function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  var esc = S4.util.esc;
   function barOf(el) { return el && el.closest ? el.closest('.s4-doc-tabs') : null; }
   function listOf(bar) { return bar.querySelector('.s4-doc-tabs-list'); }
   function tabs(bar) { return Array.prototype.slice.call(listOf(bar).querySelectorAll(':scope > .s4-doc-tab')); }
@@ -3186,7 +3187,7 @@ S4.register('search', function (scope) {
    .cut(items), .paste(target), .reveal(item). */
 (function () {
   var S4 = window.S4, uid = 0, loaders = new WeakMap(), clip = null;
-  function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  var esc = S4.util.esc;
   function treeOf(el) { return el && el.closest ? el.closest('.s4-tree') : null; }
   function rowOf(item) { return item.querySelector(':scope > .s4-tree-row'); }
   function groupOf(item) { return item.querySelector(':scope > [role="group"]'); }
@@ -4085,7 +4086,7 @@ S4.register('accordion', function (scope) {
    S4.chart(el, data?) draws or redraws; charts redraw themselves when their box changes size. */
 (function () {
   var S4 = window.S4, NS = 'http://www.w3.org/2000/svg', uid = 0;
-  function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  var esc = S4.util.esc;
   function formatter(spec, compact) {
     var p = String(spec || 'number').split(':'), o = p[0] === 'currency' ? { style: 'currency', currency: p[1] || 'USD', maximumFractionDigits: compact ? 0 : 2 } : p[0] === 'percent' ? { style: 'percent', maximumFractionDigits: 1 } : { maximumFractionDigits: 2 };
     if (compact && p[0] !== 'percent') { o.notation = 'compact'; o.maximumFractionDigits = 1; }
@@ -4473,7 +4474,7 @@ S4.register('accordion', function (scope) {
 (function () {
   var S4 = window.S4;
   var slice = function (l) { return Array.prototype.slice.call(l); };
-  function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  var esc = S4.util.esc;
   function store(key, val) {
     if (!key) return null;
     try { if (val === undefined) return JSON.parse(localStorage.getItem('s4-table:' + key) || 'null'); localStorage.setItem('s4-table:' + key, JSON.stringify(val)); } catch (e) {}
@@ -5807,7 +5808,7 @@ S4.register('table', function (scope) {
    linked; S4.pages keeps using the hash. Fires s4-change { state, count, total } on the element. */
 (function () {
   var S4 = window.S4;
-  function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  var esc = S4.util.esc;
   function norm(s) { return String(s == null ? '' : s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').trim(); }
   var nf = function (n) { return Number(n).toLocaleString(document.documentElement.lang || undefined); };
   var uid = 0;
@@ -6735,7 +6736,7 @@ S4.register('month', function (scope) {
   if (!S4 || S4.copy) return;
   var HOLD = 1800;   /* how long the check stays, as on the code block's Copy */
   var uid = 0;
-  var esc = function (t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var esc = S4.util.esc;
   var icon = function (n) { return '<span class="s4-icon" data-icon="' + n + '" aria-hidden="true"></span>'; };
   var trim = function (t) { return String(t == null ? '' : t).trim(); };
   var real = function (v) { return v != null; };
@@ -7494,7 +7495,7 @@ S4.register('text-field', function (scope) {
   var S4 = window.S4, uid = 0;
   var norm1 = function (c) { return c.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); };
   var norm = function (s) { return Array.from(String(s == null ? '' : s)).map(norm1).join(''); };
-  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var esc = S4.util.esc;
   function mark(label, q) {
     q = norm(q).trim();
     var n = norm(label), i = q ? n.indexOf(q) : -1;
@@ -9440,10 +9441,8 @@ S4.register('chip', function (scope) {
     c.hasAttribute('aria-pressed') || c.setAttribute('aria-pressed', 'false');
     c.addEventListener('click', function () {
       if (c.matches(':disabled, [aria-disabled="true"]')) return;
-      var set = c.closest('.s4-chip-set');
-      var single = set && set.dataset.select === 'single';
-      var on = c.getAttribute('aria-pressed') === 'true';
-      if (single) {
+      var set = c.closest('.s4-chip-set'), on = c.getAttribute('aria-pressed') === 'true';
+      if (set && set.dataset.select === 'single') {
         if (on && !set.hasAttribute('data-clearable')) return;
         S4.util.all(set, '.s4-chip[data-type="filter"][aria-pressed="true"]').forEach(function (o) {
           if (o.closest('.s4-chip-set') !== set) return;
@@ -9463,26 +9462,26 @@ S4.register('chip', function (scope) {
     }
     var remove = function () {
       var chip = b.closest('.s4-chip'); if (!chip) return;
-      var ev = new CustomEvent('s4-remove', { bubbles: true, cancelable: true, detail: { chip: chip } });
-      if (!chip.dispatchEvent(ev)) return;
+      if (!chip.dispatchEvent(new CustomEvent('s4-remove', { bubbles: true, cancelable: true, detail: { chip: chip } }))) return;
       /* move focus to the next chip's remove button (or the previous one) */
-      var set = chip.parentElement, chips = [].slice.call(set.querySelectorAll(':scope > .s4-chip'));
-      var i = chips.indexOf(chip), next = chips[i + 1] || chips[i - 1];
-      var target = next && (next.querySelector('.s4-chip-remove') || (next.matches('button, a') ? next : null));
-      var gap = parseFloat(getComputedStyle(set).columnGap) || 0;
-      var done = function () { chip.remove(); if (target) target.focus(); };
-      S4.transition.reveal(chip, { open: false, axis: 'x', gap: gap }).then(done, done);
+      var set = chip.parentElement, chips = [].slice.call(set.querySelectorAll(':scope > .s4-chip')), i = chips.indexOf(chip), next = chips[i + 1] || chips[i - 1];
+      var target = next && (next.querySelector('.s4-chip-remove') || (next.matches('button, a') && next)), done = function () { chip.remove(); if (target) target.focus(); };
+      S4.transition.reveal(chip, { open: false, axis: 'x', gap: parseFloat(getComputedStyle(set).columnGap) || 0 }).then(done, done);
     };
     b.addEventListener('click', function (e) { e.stopPropagation(); remove(); });
     b.addEventListener('keydown', function (e) { if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); remove(); } });
   });
 
-  /* a scrolling row (data-scroll) fades out where chips are out of sight: --_a and --_z are how many steps (24px) of the row
-     are out of sight at the start and the end, so the fade grows with the scroll (chip.css, round 0101); a row whose chips
-     change without a scroll or a resize is read again on the next one */
+  /* a scrolling row (data-scroll) fades out where chips are out of sight: --_fl and --_fr are the widths of the fade at the left
+     and the right, from the last label that is fully in view to the edge (at most 24px), so a label you can read is never faded and
+     only chips mostly out of view are; a row whose chips change without a scroll or a resize is read again on the next one */
   S4.util.all(scope, '.s4-chip-set[data-scroll]').forEach(function (s) {
     if (s.onscroll) return;
-    var f = function () { var x = Math.abs(s.scrollLeft); s.style.setProperty('--_a', x / 24); s.style.setProperty('--_z', (s.scrollWidth - s.clientWidth - x) / 24); };
+    var f = function () {   /* a chip's words sit 16px in from its sides */
+      var r = s.getBoundingClientRect(), L = r.left, R = r.right, a = L + 24, z = R - 24, x, y, b, l, e;
+      for (var c of s.children) { b = c.getBoundingClientRect(); l = b.left + 16; e = b.right - 16; l < L ? x = 1 : l < a && (a = l); e > R ? y = 1 : e > z && (z = e); }
+      s.style.setProperty('--_fl', (x ? a - L : 0) + 'px'); s.style.setProperty('--_fr', (y ? R - z : 0) + 'px');
+    };
     s.onscroll = f; new ResizeObserver(f).observe(s);
     s.addEventListener('focusin', function (e) { e.target.scrollIntoView({ inline: 'nearest', block: 'nearest' }); });   /* the browser calls a chip 85% in view seen and leaves its words cut */
   });
@@ -10494,7 +10493,7 @@ S4.register('skeleton', function (scope) {
    Motion: Pop. */
 (function () {
   var S4 = window.S4, dlg, input, list, empty, shown = [], active = -1;
-  function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  var esc = S4.util.esc;
   function text(el) { return (el.getAttribute('aria-label') || el.textContent || '').replace(/\s+/g, ' ').trim(); }
   function build() {
     if (dlg) return;

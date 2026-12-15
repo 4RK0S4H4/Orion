@@ -36,26 +36,39 @@ await p.goto(ORIGIN + '/components/chip/chip.html'); await p.waitForTimeout(500)
 const SET = '.s4-chip-set[data-scroll][data-select="single"]';
 const read = () => p.evaluate((sel) => {
   const s = document.querySelector(sel), cs = getComputedStyle(s), r = s.getBoundingClientRect();
-  return { sw: s.scrollWidth, cw: s.clientWidth, x: s.scrollLeft, a: +s.style.getPropertyValue('--_a'), z: +s.style.getPropertyValue('--_z'), mask: cs.maskImage || cs.webkitMaskImage, ox: cs.overflowX, sbw: cs.scrollbarWidth, bar: s.offsetHeight - s.clientHeight, rows: new Set([...s.children].map((c) => Math.round(c.getBoundingClientRect().top))).size, left: r.left, right: r.right };
+  return { sw: s.scrollWidth, cw: s.clientWidth, x: s.scrollLeft, fl: parseFloat(s.style.getPropertyValue('--_fl')) || 0, fr: parseFloat(s.style.getPropertyValue('--_fr')) || 0, mask: cs.maskImage || cs.webkitMaskImage, ox: cs.overflowX, sbw: cs.scrollbarWidth, bar: s.offsetHeight - s.clientHeight, rows: new Set([...s.children].map((c) => Math.round(c.getBoundingClientRect().top))).size, left: r.left, right: r.right };
 }, SET);
 
 console.log('1. one scrolling line with a fade where chips are out of sight');
 let m = await read();
 expect(m.ox === 'auto' && m.sw > m.cw + 40 && m.rows === 1, 'one line, wider than its box', m);
 expect(m.sbw === 'none' && m.bar === 0, 'no scrollbar is drawn', m);
-expect(m.a === 0 && m.z > 1 && /calc\(100% - 24px\)/.test(m.mask) && /\b0px\b/.test(m.mask), 'at rest only the end fades (a mask, a full step)', m);
+expect(m.fl === 0 && m.fr > 0 && m.fr <= 24 && /calc\(100% - \d/.test(m.mask), 'at rest only the end fades (a mask, at most a step)', m);
 await p.evaluate((sel) => { const s = document.querySelector(sel); s.scrollLeft = 9999; }, SET); await p.waitForTimeout(150);
 m = await read();
-expect(m.x > 0 && m.a > 1 && m.z < 0.1, 'scrolled to the end only the start fades', m);
-await p.evaluate((sel) => { const s = document.querySelector(sel); s.scrollLeft = 6; }, SET); await p.waitForTimeout(150);
+expect(m.x > 0 && m.fl > 0 && m.fr === 0, 'scrolled to the end only the start fades', m);
+await p.evaluate((sel) => { const s = document.querySelector(sel); s.scrollLeft = 40; }, SET); await p.waitForTimeout(150);
 m = await read();
-expect(m.a > 0 && m.a < 1 && m.z > 1, 'the fade grows with the scroll (6px in, a quarter of the step)', m);
+expect(m.fl > 0 && m.fl <= 24 && m.fr > 0, 'scrolled until a chip is cut at the start both sides fade', m);
 await p.setViewportSize({ width: 1280, height: 900 }); await p.waitForTimeout(300);
 m = await read();
-expect(m.sw <= m.cw + 1 && m.a <= 0.05 && m.z <= 0, 'a row that fits fades nowhere (read again after a resize)', m);
+expect(m.sw <= m.cw + 1 && m.fl === 0 && m.fr === 0, 'a row that fits fades nowhere (read again after a resize)', m);
 await p.setViewportSize({ width: 390, height: 844 }); await p.waitForTimeout(300);
 const shadow = await p.evaluate((sel) => { const s = document.querySelector(sel); return [getComputedStyle(s).boxShadow, getComputedStyle(s, '::after').content, getComputedStyle(s, '::before').content]; }, SET);
 expect(shadow[0] === 'none' && shadow[1] === 'none' && shadow[2] === 'none', 'no shadow and no extra layer: the fade is a mask', shadow);
+
+// a label you can read is never faded: at every scroll position, each chip whose words are fully in view sits clear of both fades
+const readable = await p.evaluate((sel) => {
+  const s = document.querySelector(sel), r = s.getBoundingClientRect(), max = s.scrollWidth - s.clientWidth, bad = [];
+  for (let x = 0; x <= max; x += 5) {
+    s.scrollLeft = x; s.dispatchEvent(new Event('scroll'));
+    const fl = parseFloat(s.style.getPropertyValue('--_fl')) || 0, fr = parseFloat(s.style.getPropertyValue('--_fr')) || 0;
+    for (const c of s.children) { const b = c.getBoundingClientRect(), a = b.left + 16, e = b.right - 16; if (a >= r.left && e <= r.right && (a < r.left + fl - 0.5 || e > r.right - fr + 0.5)) bad.push([x, c.textContent.trim(), Math.round(a - r.left), fl, Math.round(r.right - e), fr]); }
+  }
+  s.scrollLeft = 0; s.dispatchEvent(new Event('scroll'));
+  return bad;
+}, SET);
+expect(readable.length === 0, 'no chip whose words are in view is under a fade, at any scroll position', readable.slice(0, 3));
 
 console.log('2. the keyboard reaches every chip');
 await p.evaluate((sel) => { document.querySelector(sel).scrollLeft = 0; }, SET); await p.waitForTimeout(100);
@@ -66,17 +79,17 @@ await p.waitForTimeout(200);
 const last = await p.evaluate((sel) => { const s = document.querySelector(sel), c = document.activeElement, cr = c.getBoundingClientRect(), sr = s.getBoundingClientRect(); return { inSet: s.contains(c), label: c.textContent.trim(), inside: cr.left >= sr.left - 1 && cr.right <= sr.right + 1, x: s.scrollLeft }; }, SET);
 expect(last.inSet && last.inside && last.x > 0, `Tab to the last chip ("${last.label}") scrolls it fully into view`, last);
 m = await read();
-expect(m.a > 1 && m.z < 0.1, 'and the fade follows (start only)', m);
+expect(m.fl > 0 && m.fr === 0, 'and the fade follows (start only)', m);
 
 console.log('3. right-to-left mirrors it');
 await p.evaluate(() => { document.documentElement.dir = 'rtl'; document.querySelector('.s4-chip-set[data-scroll][data-select="single"]').scrollLeft = 0; }); await p.waitForTimeout(250);
 m = await read();
 const firstChip = await p.evaluate((sel) => { const s = document.querySelector(sel); return Math.round(s.firstElementChild.getBoundingClientRect().right - s.getBoundingClientRect().right); }, SET);
-expect(m.a === 0 && m.z > 1 && /to left/.test(m.mask), 'at rest the end (the left) fades and the mask runs to the left', m);
+expect(m.fr === 0 && m.fl > 0 && /to left/.test(m.mask), 'at rest the end (the left) fades and the mask runs to the left', m);
 expect(firstChip <= 0 && firstChip >= -16, 'the first chip is at the right (the start)', firstChip);
 await p.evaluate((sel) => { document.querySelector(sel).scrollLeft = -9999; }, SET); await p.waitForTimeout(150);
 m = await read();
-expect(m.x < 0 && m.a > 1 && m.z < 0.1, 'scrolled to the end the start (the right) fades', m);
+expect(m.x < 0 && m.fr > 0 && m.fl === 0, 'scrolled to the end the start (the right) fades', m);
 await p.evaluate(() => { document.documentElement.dir = 'ltr'; document.querySelector('.s4-chip-set[data-scroll][data-select="single"]').scrollLeft = 0; }); await p.waitForTimeout(150);
 
 console.log('4. the chip set still does everything it did');

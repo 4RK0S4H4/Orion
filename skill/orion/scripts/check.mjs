@@ -466,6 +466,7 @@ for (const page of pages) {
       (r.dials || []).forEach((x) => errors.add(`${at} ${x}`));
       (r.hand || []).forEach((x) => warnings.add(x));   /* a control drawn by hand where Orion has one (decision 0104) */
       (r.face || []).forEach((x) => warnings.add(`${at} ${x}`));   /* display "custom" with no face of its own (decision 0104) */
+      (r.chip || []).forEach((x) => errors.add(`${at} ${x}`));   /* a chip that does not stand off its surface (round 0104) */
       (r.windows || []).forEach((x) => errors.add(`${at} ${x}`));
       (r.edge || []).forEach((x) => errors.add(`${at} ${x}`));   /* flat glass: one even line (decision 0088) */   /* window controls are full cells to the window's edges (decision 0072) */   /* a dial attribute with a value Orion has no rule for (decision 0067) */
       (r.unknown || []).forEach((x) => errors.add(`${at} unknown class ${x}: nothing in Orion or the page defines it (check the name in the component's README)`));

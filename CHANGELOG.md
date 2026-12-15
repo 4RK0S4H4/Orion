@@ -8,6 +8,12 @@ All notable changes to Orion are recorded here. The format follows [Keep a Chang
 
 ## [1.3.0] - Unreleased
 
+Round 104 (decision 0105, the owner's answers on the focus ring, chips and notes, 2026-12-15, branch `round104/subtle-focus`).
+
+- Changed: the keyboard focus ring on the control you reach starts at 32% of its color and is full in 90ms (State; same ring at rest; none for touch, click, reduced motion, forced colors). The directional sweep of the review's option A was not built (see the decision).
+- Fixed: the scrolling chip row no longer fades a label that is in view (`--_fl`/`--_fr`); an elevated chip was the same color as its card (1.00:1) and now stands off it. Added: the page checker and suite fail a chip under 1.1:1 against its surface (`bad-chip-invisible.html`).
+- Added: every review lab has a Notes field under each question, saved and copied with the answers (`S4Review`, `npm run test:labs`). Internal: `S4.util.esc` replaces ten copies of the HTML-escape function.
+
 - Changed: no old names left (owner, 2026-12-15): `main` is the one working branch (the old working branch is gone; CLAUDE.md, PLAN, the skill and the issue inbox say `main`), the review labs save answers under `orion-review` (answers under the old key move over once), and `npm run check:words` fails the old repo name outside records, migrations and the upgrade path that still recognizes old apps.
 Round 101 (decision 0104, lessons from the first real app, 2026-12-15, branch `round101/app-lessons`).
 

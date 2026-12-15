@@ -164,7 +164,7 @@
   }
 
   /* ---------- elevated ---------- */
-  .s4-chip[data-elevated] { --_bg: var(--md-sys-color-surface-container-low); --_outline: transparent; --_elevation: var(--md-sys-elevation-level1); }
+  .s4-chip[data-elevated] { --_bg: color-mix(in srgb, var(--md-sys-color-on-surface) 12%, var(--md-sys-color-surface-container-low)); --_outline: transparent; --_elevation: var(--md-sys-elevation-level1); }   /* a tint of the text color, so it stands off a page, a card or a pane in both modes (round 0104: the plain low fill was 1.00:1 on a card) */
   @media (hover: hover) { .s4-chip[data-elevated]:hover:not(:disabled) { --_elevation: var(--md-sys-elevation-level2); } }
   .s4-chip[data-elevated][aria-pressed="true"] { --_bg: var(--md-sys-color-secondary-container); }
 
