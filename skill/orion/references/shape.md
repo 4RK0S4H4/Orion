@@ -19,6 +19,7 @@ large 16, large-increased 20, extra-large 28, extra-large-increased 32, extra-ex
 - **Nested corners are concentric** (decision 0052): inner radius = outer radius minus the gap, or a full pill.
 - Nothing docks to a screen edge (decision 0043): panels float clear of every edge, so no corner is squared off for one.
 - Don't invent radii in app CSS; pick a step from the scale.
+- No novelty shapes (decision 0101): circles and rounded rectangles only; never clip an element to a polygon or path, and never morph between shapes (a button's pill-to-square press is the one change of form). While a list is being reordered every row is fully rounded.
 
 ## Corners on a container
 `data-corners="round|soft|firm"` works on any element and nests (decision 0055 dial, round 0056): every shape alias

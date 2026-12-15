@@ -3743,6 +3743,8 @@ S4.register('accordion', function (scope) {
     item.style.position = 'fixed'; item.style.left = '0'; item.style.top = '0'; item.style.margin = '0'; item.style.boxSizing = 'border-box';
     item.style.inlineSize = r0.width + 'px'; item.style.blockSize = r0.height + 'px';
     item.setAttribute('data-dragging', ''); document.documentElement.setAttribute('data-s4-dragging', '');
+    /* from the lift every row of these lists takes its full rounded corners, all in this one frame (0101), so no row goes small or square as the others change places */
+    lists.forEach(function (l) { l.setAttribute('data-reordering', ''); });
     function follow() {
       item.style.transform = 'none';
       var r = item.getBoundingClientRect();
@@ -3792,7 +3794,9 @@ S4.register('accordion', function (scope) {
       if (keep === null) item.removeAttribute('style'); else item.setAttribute('style', keep);
       var rest = item.getBoundingClientRect();
       item.removeAttribute('data-dragging'); document.documentElement.removeAttribute('data-s4-dragging');
-      S4.transition.move(item, shown.left - rest.left, shown.top - rest.top);   /* it settles where it belongs */
+      var settled = S4.transition.move(item, shown.left - rest.left, shown.top - rest.top);   /* it settles where it belongs */
+      /* the list returns to its resting corners once the item has settled (one frame, never an animated radius) */
+      Promise.resolve(settled).then(function () { lists.forEach(function (l) { l.removeAttribute('data-reordering'); }); }, function () { lists.forEach(function (l) { l.removeAttribute('data-reordering'); }); });
       var toList = item.parentElement, to = kids(toList).indexOf(item);
       if (!cancel && (toList !== fromList || to !== fromIndex)) {
         S4.util.emit(toList, 's4-reorder', { item: item, from: fromIndex, to: to, fromList: fromList, toList: toList });

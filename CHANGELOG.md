@@ -10,6 +10,12 @@ All notable changes to Orion are recorded here. The format follows [Keep a Chang
 
 - Changed: Orion is its own design language (decision 0103, round 0100; the owner, 2026-12-15). The README, the hub, `package.json`, the docs, the component READMEs and comments, the token descriptions, the skill and its description no longer describe Orion as built on, the same as or a successor to another system, or by an earlier name. The skill description keeps one legacy clause so apps made earlier still upgrade. No class, token or API changed (`--md-sys-*` and `m3color` are historical namespaces and stay). `npm run check:words` now fails the old phrases and tests itself.
 
+Round 95 (decision 0101, the owner's answers to the How It Feels quiz, 2026-12-14, branch `round95/feel-rules`): precise controls by the finger; rounded while reordering; no novelty shapes.
+
+- Decision: precise controls (anything that picks a value or a place: slider, reorder landing, a committing swipe action) go only by where the finger is, never a fast throw, and settle smoothly; all already did. Owner refined it on 2026-12-14: opening and closing gestures, such as swiping a dialog or panel down, keep their flick. No behavior change.
+- Changed: while a `[data-reorder]` list is being reordered every row is fully rounded (`data-reordering` on the list and its group): a segmented list's rows take the group corner from the lift until the dropped row has settled, so the lifted row and the end rows never show small or changing corners. No animated radius.
+- Added: no novelty shapes (decision 0101): the page checker fails an Orion element clipped with `polygon()`, `path()`, `shape()`, `circle()` or `ellipse()` (`tests/fixtures/bad-novelty-shape.html`), `npm run check:words` bans the phrases, and the spec, shape and motion foundations and the skill say it.
+
 - Fixed: `.s4-jump-pill` (the "New Items" / "Back to Top" pill) is a `<button>` with no border reset, so browsers drew their default 2px outset border round it, a thick outline against "nothing is outlined" (decision 0023). The border is reset in `jump-pill.css`. The page checker and suite now fail any `.s4-*` button or link that shows the browser's outset, inset, groove or ridge border (`tests/fixtures/bad-ua-border.html`).
 
 Round 0090 (an amendment to decision 0099, the owner, 2026-12-14: "make sure when copying from a table that it looks nice, rounded corners", branch `round90/table-copy-shape`): tables that copy look like Orion.
