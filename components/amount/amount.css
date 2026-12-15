@@ -24,6 +24,7 @@
     font-weight: var(--md-sys-typescale-emphasized-display-large-weight);
     letter-spacing: -0.04em;
   }
+  :where(.s4-amount-whole, .s4-amount-dec) { font-variant-numeric: tabular-nums; }   /* the same size and color as each other (decision 0102) */
   :where(.s4-amount-cur, .s4-amount-unit) {
     font-size: .5em;
     font-weight: var(--md-sys-typescale-label-large-weight);
