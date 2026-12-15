@@ -72,15 +72,15 @@ accessibility, so some scores fell although nothing got worse. Review 5 is [`his
 - **The main session orchestrates; subagents build** (owner, 2026-11-16). Opus subagents for design-sensitive work,
   Sonnet for mechanical work. **At most two subagents at a time** (owner, after repeated usage limits).
 - Each workstream gets its own git worktree under `.claude/worktrees/<name>` and branch `roundNN/<name>`, created from
-  `origin/s4-orion`. Workstreams split by files so they do not collide; one of them owns the shared docs (CLAUDE.md,
+  `origin/main`. Workstreams split by files so they do not collide; one of them owns the shared docs (CLAUDE.md,
   CHANGELOG, NEXT.md, decisions README, issues README, SKILL.md, skill package) and merges the other at the end; the
   other writes its notes to `docs/history/round-NNNN/<name>.md` and its own decision record.
 - Every workstream: `npm run build` twice, `npm run check`, full `npm test` green before its last commit; never weaken
   a check; screenshots at 390 dark, 1280 light, 1600 light, looked at and fixed.
 - **Usage limits** stop agents mid-work. Their work in the worktree survives: resume the same agent (SendMessage) after
   the reset rather than starting a new one; ask it to commit WIP first.
-- **Publishing:** the main session fast-forwards `s4-orion` to the finished branch and runs
-  `git push origin s4-orion && git push origin s4-orion:main`. Subagents do not publish (the permission system blocked
+- **Publishing:** the main session fast-forwards `main` to the finished branch and runs
+  `git push origin main` (one working branch since 2026-12-15). Subagents do not publish (the permission system blocked
   that once; the owner then approved publishing from the main session). Reply with Pages links carrying `?v=<commit>`.
 - After each published round, an **independent re-grade** (read-only agent, fresh context) scores the eight areas
   and ranks blockers; its findings plan the next round.
@@ -189,7 +189,7 @@ action now. The owner can overrule any of these; otherwise they stand.
 - 2026-11-22 (round 0058, workstream A): decision 0065 built (Back keeps place and focus, focus never on body, the
   grid keyboard for data tables, silent-failure checks in the checker and suite, bare tables and rail FABs, `.s4-num`,
   statuses are tints, one tonal tool per toolbar, Parley finish, drift and `check:words`, issues 61/62/64/65 Done);
-  merged origin/s4-orion (PLAN.md). Next: merge B, full tests, publish; then the owner device pass and review 3.
+  merged the working branch (PLAN.md). Next: merge B, full tests, publish; then the owner device pass and review 3.
 - 2026-11-22 (round 0059, workstream A): decision 0067 built (dial values validated in `S4.theme` and the checker, grid
   header keys surfaced, 0049 wording for shortcut-opened palettes, one-glyph-box rule fixed and proven on known-bad
   fixtures, `test:checker` and `test:back`, CHANGELOG 1.0.0/1.1.0 dated and 1.2.0 started). Next: A merges B, full tests,

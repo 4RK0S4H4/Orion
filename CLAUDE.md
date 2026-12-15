@@ -9,7 +9,7 @@ tokens or checks from the app, and do not work around a defect silently. Log it*
 - **Where.** A GitHub issue on `4RK0S4H4/Orion` with the form `.github/ISSUE_TEMPLATE/from-app.yml` (label `from-app`) if
   the session can (`gh issue create`, or the GitHub tools). If it cannot, append an entry (format in
   [`docs/issues/inbox.md`](docs/issues/inbox.md)) to `docs/issues/inbox.md` on a branch `issues/<app>-<date>` and push
-  that branch. **Never push `s4-orion` or `main` from an app session.** Save screenshots in `docs/issues/img/`
+  that branch. **Never push `main` from an app session.** Save screenshots in `docs/issues/img/`
   (`<date>-<app>-<short-name>.png`) on the same branch, or attach them to the issue.
 - **One issue per problem**, with: app name, component or page, what happened, what was expected, steps, screenshot,
   browser/device/shell, Orion version (top of `CHANGELOG.md`, or the commit of this repo).
@@ -65,20 +65,21 @@ something, so the next session can pick up cold.
 
 ## Git and publishing
 
-- Work on branch `s4-orion`; publish with `git push origin s4-orion && git push origin s4-orion:main` (fast-forward).
-  No PRs needed for this repo; the owner reviews on Pages.
-- **A new session starts on its own branch** (e.g. `claude/<name>`). Ignore it: `git fetch origin s4-orion main &&
-  git checkout -B s4-orion origin/s4-orion`, work there, publish as above. Only if pushing to `s4-orion`/`main` is
-  refused, push the session branch and open a PR into `main` instead (Pages updates when it's merged).
+- **`main` is the one working branch** (owner, 2026-12-15: no other long-lived branch, and no old names). Rounds are
+  built on their own branches (`roundNN/<topic>`); the main session fast-forwards `main` to a finished round and
+  publishes with `git push origin main`. No PRs needed for this repo; the owner reviews on Pages.
+- **A new session starts on its own branch** (e.g. `claude/<name>`). Ignore it: `git fetch origin main &&
+  git checkout -B main origin/main`, work there, publish as above. Only if pushing to `main` is refused, push the
+  session branch and open a PR into `main` instead (Pages updates when it's merged).
 - Don't ask the owner which branch to use or whether to start the next phase: `docs/NEXT.md` says what's next.
 - Commit after each meaningful step with a clear message. Never put model names or IDs in commits, code or docs.
 - CI (`.github/workflows/check.yml`) runs `npm run check` on every push. It must stay green.
 - **Several sessions work on Orion at once.** Round and decision numbers are not reserved: right before you push a branch
   and again right before you merge, `git fetch` and check `git ls-remote --heads origin` (round branches) and
-  `docs/decisions/` on `origin/s4-orion`. If your number was taken meanwhile, the one already published keeps it and
-  yours is renumbered everywhere (2026-12-13: copy boxes 0098 -> 0099). Merge `origin/s4-orion` in, rebuild (generated
+  `docs/decisions/` on `origin/main`. If your number was taken meanwhile, the one already published keeps it and
+  yours is renumbered everywhere (2026-12-13: copy boxes 0098 -> 0099). Merge `origin/main` in, rebuild (generated
   files and `?v=` stamps: take either side, then `npm run build`), re-run the checks, then fast-forward.
-- **Builders work in their own git worktree** (`git worktree add <scratch dir> -B <branch> origin/s4-orion`), so
+- **Builders work in their own git worktree** (`git worktree add <scratch dir> -B <branch> origin/main`), so
   parallel subagents and the main checkout never share one working tree or leave it dirty.
 
 ## Build and check (Node 20+, no dependencies; Playwright only for the page checker)

@@ -38,11 +38,12 @@ const IDENTITY = [
   [/Material You/i, 'Orion is its own design language, not Material You (decision 0103)'],
   [/\bformerly\b[^.\n]{0,40}\bS4\b/i, 'do not present Orion as "formerly" anything outside records (decision 0103)'],
   [/Material Design|Google\/Android look/i, 'Orion is its own design language (decision 0103)'],
+  [/\bs4-orion\b/i, 'the repo, the working branch (main), the skill and saved keys are Orion; s4-orion is an old name (decision 0103, owner 2026-12-15)'],
 ];
 /* The one place the old names may stand outside records: the skill's legacy trigger clause, so apps made earlier still upgrade. */
 const LEGACY_CLAUSE = 'an app that already uses Orion or the older S4 Orion or S4 Material skills';
 /* known-bad cases: every one of these must be caught, or the check itself is broken (run on every `npm run check:words`) */
-const SELF_TEST = ['Orion (formerly S4 Orion)', 'built on Material 3 Expressive', 'M3 Expressive buttons', 'the M3E look', 'Material You style', 'a Material 3 look', 'Material Design', 'a Google/Android look'];
+const SELF_TEST = ['Orion (formerly S4 Orion)', 'built on Material 3 Expressive', 'M3 Expressive buttons', 'the M3E look', 'Material You style', 'a Material 3 look', 'Material Design', 'a Google/Android look', 'push s4-orion'];
 for (const bad of SELF_TEST) if (!IDENTITY.some(([re]) => re.test(bad))) { console.log(`check-words self-test: "${bad}" is not caught`); process.exit(1); }
 if (IDENTITY.some(([re]) => re.test('M3Color.scheme from m3color.js, Material Color Utilities (Apache 2.0)'))) { console.log('check-words self-test: the technical credit must not match'); process.exit(1); }
 const SKIP_DIRS = new Set(['decisions', 'history', 'issues', 'reviews', 'dist', 'node_modules', 'out', 'img']);
@@ -58,7 +59,7 @@ function walk(dir, pick, out = []) {
 }
 /* where the old names may still stand (decisions 0071, 0103): migrations (they quote what apps renamed), the changelog's released entries
    (1.2.0 and older; dated text stays as written), and the skill description's one legacy clause */
-const IDENTITY_OK = (rel, line, lines, i) => rel.startsWith('migrations/') || rel.startsWith('skill/orion/migrations/') || (rel === 'CHANGELOG.md' && i >= lines.findIndex((l) => /^## \[1\.2\.0\]/.test(l))) || (rel === 'skill/orion/SKILL.md' && /^description: /.test(line) && line.includes(LEGACY_CLAUSE) && !IDENTITY.some(([re]) => re.test(line.replace(LEGACY_CLAUSE, ''))));
+const IDENTITY_OK = (rel, line, lines, i) => rel.startsWith('tests/fixtures/upgrade/') || rel === 'skill/orion/scripts/upgrade.mjs' || rel.startsWith('migrations/') || rel.startsWith('skill/orion/migrations/') || (rel === 'CHANGELOG.md' && i >= lines.findIndex((l) => /^## \[1\.2\.0\]/.test(l))) || (rel === 'skill/orion/SKILL.md' && /^description: /.test(line) && line.includes(LEGACY_CLAUSE) && !IDENTITY.some(([re]) => re.test(line.replace(LEGACY_CLAUSE, ''))));
 const files = [
   ...walk(join(root, 'docs'), (p) => /\.(md|html)$/.test(p)),
   ...walk(join(root, 'skill'), (p) => /\.(md|mjs|html)$/.test(p)),
@@ -95,7 +96,7 @@ for (const f of identityFiles) {
     for (const [re, now] of IDENTITY) {
       const m = re.exec(line);
       /* the review labs in explore/ are dated records of how the language was chosen; they may compare against other systems, but never use the old name */
-      if (rel.startsWith('explore/') && re.source !== 'S4 Orion') continue;
+      if (rel.startsWith('explore/') && re.source !== 'S4 Orion' && !/s4-orion/.test(re.source)) continue;
       if (m && !IDENTITY_OK(rel, line, lines, i)) { hits++; console.log(`${rel}:${i + 1}: "${m[0]}": ${now}`); }
     }
   });

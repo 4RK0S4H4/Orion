@@ -2,7 +2,7 @@
 
 Sessions that build another app with Orion log what they find in Orion here when they cannot open a GitHub issue
 (see "If you are a session building another app with Orion" in [`CLAUDE.md`](../../CLAUDE.md)). They append on a branch
-`issues/<app>-<date>` and push that branch; they never push `s4-orion` or `main`. Screenshots go in
+`issues/<app>-<date>` and push that branch; they never push `main`. Screenshots go in
 [`img/`](img/) as `<date>-<app>-<short-name>.png`.
 
 **Triage** (the first step of every round, `docs/PLAN.md`): move each entry below into

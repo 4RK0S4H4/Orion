@@ -6,7 +6,7 @@ from in brackets, e.g. [0088]. A rule that a later decision replaced is not stat
 stale: fix this page. Where this page and the code disagree, see [Discrepancies](#appendix-b-discrepancies).
 
 - **Version:** 1.3.0, unreleased (`package.json`; 1.2.0 is the last release, 2026-12-06). Written 2026-12-11 against
-  `s4-orion` at `ce39edd` (round 0070 merged); brought up to date in round 0076 (rounds 0071 to 0075 merged: decisions
+  the working branch at `ce39edd` (round 0070 merged); brought up to date in round 0076 (rounds 0071 to 0075 merged: decisions
   0093 and 0094, issues 200 to 202 and 210 to 212); round 0077 adds 0093 part 1 (a glass slider thumb, accepted
   2026-12-11), which round 0080's decision 0095 scales back (the thumb is solid, only the value chip is glass).
 - **In review:** nothing ([Appendix A](#appendix-a-in-review) is empty).

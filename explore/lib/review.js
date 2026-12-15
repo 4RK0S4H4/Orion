@@ -5,7 +5,8 @@
    Hub:   S4Review.hub(containerEl)
    Store shape: { pages: { [id]: { title, url, answers: { [qid]: { v, label, extra? } }, note, updated } }, history: [{ at, text }] } */
 (function () {
-  var KEY = 's4-orion-review', HISTORY_MAX = 20;
+  var KEY = 'orion-review', OLD_KEY = 's4-' + 'orion-review', HISTORY_MAX = 20; /* answers saved under the old key move over once */
+  try { if (!localStorage.getItem(KEY) && localStorage.getItem(OLD_KEY)) { localStorage.setItem(KEY, localStorage.getItem(OLD_KEY)); localStorage.removeItem(OLD_KEY); } } catch (e) {}
   /* Some browsers (in-app viewers, private modes, sandboxed frames) block localStorage. Answers then live in memory
      for this tab: everything still works and copies, it just isn't kept after the tab closes. */
   var mem = { pages: {}, history: [] }, persistent = true;

@@ -8,6 +8,7 @@ All notable changes to Orion are recorded here. The format follows [Keep a Chang
 
 ## [1.3.0] - Unreleased
 
+- Changed: no old names left (owner, 2026-12-15): `main` is the one working branch (the `s4-orion` branch is gone; CLAUDE.md, PLAN, the skill and the issue inbox say `main`), the review labs save answers under `orion-review` (answers under the old key move over once), and `npm run check:words` fails `s4-orion` outside records, migrations and the upgrade path that still recognizes old apps.
 Round 101 (decision 0104, lessons from the first real app, 2026-12-15, branch `round101/app-lessons`).
 
 - Added: the page checker fails an app's `var()` of a `--s4-*`/`--md-sys-*` name Orion does not define (with or without a fallback), a declaration of a new `--s4-` name, and any box, text or drop shadow in its own CSS; it warns on a hand-made button with its own hover or focus, a `font:` shorthand from the type tokens with no tracking, a `custom` face that still names Inter or loads from a remote host. Pack detection reads the page's scripts and the live page, so a pack a script renders is not "unused" (fixtures `bad-app-tokens`, `loud-app-craft`, `loud-lean-packs`).

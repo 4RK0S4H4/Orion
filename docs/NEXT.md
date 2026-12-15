@@ -28,15 +28,15 @@ Copy are unchanged. It stays one table: `tests/copy.mjs` part 4 turns copying on
 proves sorting, filtering, virtual rows, selection, the selection bar, editing, the row menu, density and right-to-left.
 Copy pack 7.99 of 8 KB (no budget raised; the pack is full: the next copy feature must win room first).
 **Next:** the owner checks [`components/copy/copy.html`](../components/copy/copy.html) at 390 and desktop (hover a cell,
-drag a range, copy a cell, a range and ticked rows); merge `round99/table-copy-feedback` into `s4-orion` (it sits on
+drag a range, copy a cell, a range and ticked rows); merge `round99/table-copy-feedback` into `main` (it sits on
 round 96 / round 0090's merged tip).
 
 ## Now (2026-12-15, round 0100, branch `round100/own-brand`): Orion is its own design language
 
 Decision [0103](decisions/0103-orion-is-its-own-design-language.md) (owner: "I want this to be its own thing"): every place
 Orion describes itself now uses its own words (README, hub, docs, component pages, token descriptions, skill and its
-description); `npm run check:words` fails the old phrases. The skill id stays `orion` and an installed plugin named
-`s4-orion` (if the owner has one) is not renamed here. **Next:** the owner reads the new identity paragraph and skill
+description); `npm run check:words` fails the old phrases. The skill id stays `orion` and an installed plugin under an older id is
+replaced by reinstalling `skill/dist/orion.skill`. **Next:** the owner reads the new identity paragraph and skill
 description; rounds 0095 and 0097 rebase onto this and reword any line `check:words` fails.
 
 ## Now (2026-12-14, round 95, branch `round95/feel-rules`): how it feels, built
@@ -44,7 +44,7 @@ description; rounds 0095 and 0097 rebase onto this and reword any line `check:wo
 Decision [0101](decisions/0101-how-it-feels.md) from the owner's How It Feels answers: precise controls by the finger (slider, reorder, committing swipe already were; the dialog and panel
 swipe-down keeps its flick, owner refined), every row rounded from the lift to the settle of a reorder
 (`data-reordering`), no novelty shapes (page-checker lint, words ban). Focus rings are another round. **Next:** the owner
-reviews reordering a segmented list on a phone; merge `round95/feel-rules` into `s4-orion`.
+reviews reordering a segmented list on a phone; merge `round95/feel-rules` into `main`.
 
 ## Now (2026-12-14, round 97, branch `round97/glass-family-figures`): one family of small glass, and hero figures, built
 
@@ -74,11 +74,11 @@ rounded layer; a copied range or copied rows flash as one rounded shape per run 
 nothing new (`tests/copy.mjs`). Copy pack 7.99 of 8 KB, core untouched; the full-bundle budget wording now says a new pack is
 the only reason it may grow (spec §15, 0099, `scripts/budgets.mjs`). **Next:** the owner reviews
 [`components/copy/copy.html`](../components/copy/copy.html) at 390 and desktop; merge `round90/table-copy-shape` into
-`s4-orion`. The copy pack has almost no room left: the next copy change wins room inside the pack first.
+`main`. The copy pack has almost no room left: the next copy change wins room inside the pack first.
 
 ## Before (2026-12-13, round 0088, branch `round88/copy`): copy boxes and tables that copy, built, waiting for the owner
 
-Merged onto s4-orion after round 0086 (branch `round88/merge2`), which took 0098 for the magnetic slider, so copy boxes
+Merged onto the working branch after round 0086 (branch `round88/merge2`), which took 0098 for the magnetic slider, so copy boxes
 are decision 0099. The owner answered the Copy Boxes lab (round 0087): decision [0099](decisions/0099-copy-boxes.md). Built as the **copy pack**
 (`components/copy/`, reference page [`components/copy/copy.html`](../components/copy/copy.html), a Copy pane in the Showcase's
 Forms view): `button.s4-copy` (the whole box is one button; it flashes and its icon cross-fades to a check), a field's trailing
@@ -89,9 +89,9 @@ and an HTML table. `S4.util.copy` takes `opts.items`; `S4.table` gains `plain(ro
 checker fail `clipboard.write` too, the page checker fails a copy box that is not a button; `npm run test:copy` in CI.
 **Budgets raised, for the owner to confirm:** full bundle css 66 -> 67, js 124 -> 127 KB, network 325 -> 340 KB (the full
 bundle holds every component); core, site and the other packs unchanged. **Next:** the owner reviews the copy page and the
-Showcase; merge `round88/copy` into `s4-orion`; then cut 1.3.0 when the owner says.
+Showcase; merge `round88/copy` into `main`; then cut 1.3.0 when the owner says.
 
-Merged with `s4-orion` on `round88/merge` (the switch knob turning solid by the clock, dffe4178). Together they put core JS
+Merged with the working branch on `round88/merge` (the switch knob turning solid by the clock, dffe4178). Together they put core JS
 4 bytes over 40 KB; room won back in `core.js` with no change in behaviour (`S4.util.copy` one try, a `put()` for attributes
 on `<html>`, `S4.theme.restore` with `Object.assign`, `root` for `document.documentElement`): core JS 39.94 KB. The next
 round that adds to core wins room first. The suite's selection audit clicked a value cell of the copy page's `#orders` table,
@@ -145,7 +145,7 @@ scripts/release.mjs`, build, re-package).
 
 ## Before (2026-12-11, round 0076, branch `round76/integrate`): rounds 0072 to 0075 integrated, 1.3.0 unreleased
 
-One branch on top of round 0071 (`s4-orion` at 0230db8) with, in order, round 0072 (three Safari fixes, issues 200 to 202),
+One branch on top of round 0071 (the working branch at 0230db8) with, in order, round 0072 (three Safari fixes, issues 200 to 202),
 round 0075 (26 writing-tool icons, `inter-app.woff2`, `check:font`; its decision record renumbered 0099 -> **0094**), round
 0074 (`docs/spec.md`) and round 0073 (the WebKit Escape flake, issues 210 to 212: transitions settle by the clock; Emerge's
 content-first leave from 0072 settles both phases that way). The color kit stays in `m3color.js` (round 0071) with round
@@ -205,17 +205,17 @@ while it runs) and a select's list sat 12px in from its field (193). Each has a 
 extended FABs, every tab, chips leaving, selects and controls marked `data-s4-moves`. Core JS is 39.98 of 40 KB after the
 minifier dropped `;}`: the next round wins room back before it adds to core. WebKit frames of the four fixes:
 `issues/img/2026-12-10-motion-fixes.png`. **Next:** the owner checks the four on the iPhone, then merge `round70/motion-fixes`
-into `s4-orion` and `main` and carry on with the round 0069 steps below (close GitHub #3 to #17, cut 1.3.0).
+into `main` and carry on with the round 0069 steps below (close GitHub #3 to #17, cut 1.3.0).
 
 ## Before (2026-12-09, round 0069 merged, branch `round69/merge`): both workstreams on one branch, 1.3.0 unreleased
 
-`round69/apps` and `round69/liquid` are merged on `round69/merge` (a fast-forward of `s4-orion`), built twice, all checks and
+`round69/apps` and `round69/liquid` are merged on `round69/merge` (a fast-forward of the working branch), built twice, all checks and
 CI green. One 1.3.0 (unreleased) CHANGELOG section holds both sets of entries; `migrations/1.3.0.json` is the union
 (`fixed` 170 to 174 and 180 to 189, `fixed_github` #3 to #17). The checkbox change is its own decision now,
 [0092](decisions/0092-checkbox-rounded-square.md) (a rounded square, only a radio round; the selected filter chip
 `secondary-container`), and CLAUDE.md's rules carry 0090, 0091 and 0092. **Next:** the owner reviews Emerge and anchored
 questions (on the iPhone: the overshoot small and quick, the content waiting for the glass; frames in
-`docs/issues/img/2026-12-09-emerge-frames.png`), publish to `s4-orion` and `main`, close GitHub #3 to #17 on `4RK0S4H4/Orion`,
+`docs/issues/img/2026-12-09-emerge-frames.png`), publish to `main`, close GitHub #3 to #17 on `4RK0S4H4/Orion`,
 then date and cut 1.3.0 (`node scripts/release.mjs`, build, re-package).
 
 ## Before (2026-12-09, round 0069, branch `round69/liquid`): Emerge and anchored questions (decisions 0090, 0091), 1.3.0 unreleased
