@@ -436,10 +436,10 @@ window.S4_REVIEW_DEMOS = [
     ]
   },
   {
-    id: 'focus-fill', title: 'Focus That Fills In', href: 'explore/review-focus-fill.html',
+    id: 'focus-fill-2', title: 'Focus That Fills In, Round 2', href: 'explore/review-focus-fill.html',
     questions: [
-      { id: 'fill', label: 'How the focus ring appears on the next control', help: 'Tab or arrow through the controls, or tap Step Focus.',
-        options: [{ v: 'A', label: 'Today' }, { v: 'B', label: 'Sweep From the Side' }, { v: 'C', label: 'Trace From the Near Point' }, { v: 'D', label: 'Grow From the Side' }, { v: 'Other', label: 'Describe in notes' }] }
+      { id: 'fill2', label: 'How the focus ring appears on the next control', help: 'Tab or arrow through the controls, or tap Step Focus.',
+        options: [{ v: 'C', label: 'Trace From the Near Point' }, { v: 'E', label: 'Dim Ring, Fills From the Near Point' }, { v: 'F', label: 'Shimmer From the Near Point' }, { v: 'G', label: 'Dim Ring, Then Brightens' }, { v: 'Other', label: 'Describe in notes' }] }
     ]
   },
   {

@@ -1,6 +1,5 @@
 /* Focus That Fills In lab (explore/review-focus-fill.html): a draft, not Orion. The ring is today's focus ring (token width, offset and color);
-   only how it appears differs. B and C reveal it through a mask (a registered custom property animates), D scales it. */
-@property --ff-p { syntax: '<number>'; inherits: false; initial-value: 100; }
+   only how it appears differs. C, E and F reveal it through a conic mask (a registered custom property animates); G is opacity only. */
 @property --ff-w { syntax: '<angle>'; inherits: false; initial-value: 180deg; }
 .ff-pv { display: flex; flex-direction: column; gap: var(--s4-space-3); padding: var(--s4-space-3); }
 .ff-pv p { margin: 0; font-size: var(--md-sys-typescale-body-small-size); line-height: var(--md-sys-typescale-body-small-line-height); color: var(--md-sys-color-on-surface-variant); }
@@ -13,5 +12,5 @@
 .ff-ring { position: absolute; z-index: 5; box-sizing: border-box; inset-block-start: 0; inset-inline-start: 0; inline-size: 0; block-size: 0; opacity: 0; pointer-events: none; border: var(--s4-focus-ring-width) solid var(--s4-focus-ring-color); }
 .ff-demo-ring { outline: var(--s4-focus-ring-width) solid var(--s4-focus-ring-color); outline-offset: var(--s4-focus-ring-offset); }
 /* B, C and D draw their own ring: today's is turned off inside them */
-.ff-stage[data-fill="B"] :focus-visible, .ff-stage[data-fill="C"] :focus-visible, .ff-stage[data-fill="D"] :focus-visible { outline-color: transparent; }
-.ff-stage[data-fill="B"] .s4-text-field::before, .ff-stage[data-fill="C"] .s4-text-field::before, .ff-stage[data-fill="D"] .s4-text-field::before { outline: none; }
+.ff-stage[data-fill="E"] :focus-visible, .ff-stage[data-fill="C"] :focus-visible, .ff-stage[data-fill="F"] :focus-visible, .ff-stage[data-fill="G"] :focus-visible { outline-color: transparent; }
+.ff-stage[data-fill="E"] .s4-text-field::before, .ff-stage[data-fill="C"] .s4-text-field::before, .ff-stage[data-fill="F"] .s4-text-field::before, .ff-stage[data-fill="G"] .s4-text-field::before { outline: none; }
