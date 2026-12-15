@@ -1,0 +1,35 @@
+/* Fit to the box (decision 0109, the fit pack): pieces that lay themselves out by the box they sit in, not the window.
+   Panes, split panes, cards, panels, forms and tables are boxes (container-type: inline-size), so the same markup is a
+   phone layout in a 280 side pane on a desktop and a desktop layout in an 800 main area. Box sizes: narrow (under 400),
+   medium (400 to 599), wide (600 and up).
+   The rule: a phone has all the information; a wide box adds, never removes.
+     data-wide-only                extra information (a description, a second figure, a picture) shown only in a wide box;
+                                   never a control, a heading or anything a person needs (the page checker fails one)
+     .s4-card[data-adapt]            a card whose media is its first part: the picture above the words in a narrow card,
+                                   beside them from a medium card (a third of a wide one)
+     .s4-dl[data-adapt]              a description list: one column of rows, two columns of rows in a wide box */
+@layer s4.components {
+  @container (width < 600px) { [data-wide-only] { display: none; } }
+
+  .s4-card[data-adapt] { display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: start; }
+  .s4-card[data-adapt] > * { grid-column: 1 / -1; min-inline-size: 0; }
+  @container (width >= 400px) {
+    .s4-card[data-adapt] > .s4-card-media:first-child {
+      grid-column: 1;
+      grid-row: 1 / span 2;
+      inline-size: 40cqi;
+      min-block-size: 30cqi;
+      aspect-ratio: auto;
+      border-start-end-radius: 0;
+      border-end-start-radius: calc(var(--_radius) - 1px);
+    }
+    .s4-card[data-adapt] > .s4-card-media:first-child ~ * { grid-column: 2; }
+    .s4-card[data-adapt] > .s4-card-media:first-child ~ .s4-card-actions { justify-content: flex-start; padding-block-start: 0; }
+  }
+  @container (width >= 600px) { .s4-card[data-adapt] > .s4-card-media:first-child { inline-size: 33cqi; min-block-size: 25cqi; } }
+
+  @container (width >= 600px) {
+    .s4-dl[data-adapt] { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--s4-space-8); }
+    .s4-dl[data-adapt] > .s4-dl-row:nth-child(2) { border-block-start: 0; }
+  }
+}

@@ -1,0 +1,29 @@
+/* Color from a picture (decision 0108, the imagecolor pack): the picture the colors came from, the button that picks it
+   and the swatches it suggests, in one row that wraps.
+   <div class="s4-image-color">
+     <input type="file" accept="image/*" hidden>
+     <button class="s4-button" data-variant="tonal" type="button" data-image-pick><span class="s4-icon" data-icon="image"></span>Pick a Picture</button>
+     <img class="s4-image-color-picture" alt="" hidden>
+     <div class="s4-swatches" data-theme-seed data-show-name aria-label="Colors From the Picture"></div>
+     <output class="s4-image-color-note"></output>
+   </div>
+   image-color.js fills the swatches with the picture's suggestions; picking one themes the page (S4.theme, the seed path). */
+@layer s4.components {
+  .s4-image-color { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s4-space-3); min-inline-size: 0; }
+  .s4-image-color-picture {
+    inline-size: var(--s4-size-touch-target);
+    block-size: var(--s4-size-touch-target);
+    object-fit: cover;
+    border-radius: var(--md-sys-shape-corner-medium);
+    background: var(--md-sys-color-surface-container-highest);
+  }
+  .s4-image-color-note {
+    flex-basis: 100%;
+    color: var(--md-sys-color-on-surface-variant);
+    font-family: var(--md-sys-typescale-body-small-font);
+    font-size: var(--md-sys-typescale-body-small-size);
+    line-height: var(--md-sys-typescale-body-small-line-height);
+    letter-spacing: var(--md-sys-typescale-body-small-tracking);
+  }
+  .s4-image-color-note:empty { display: none; }
+}

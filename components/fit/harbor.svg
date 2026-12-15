@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" width="320" height="200"><title>Harbor at sunset</title>
+<rect width="320" height="200" fill="#2b3a6b"/><rect y="28" width="320" height="30" fill="#5b4a8f"/><rect y="56" width="320" height="28" fill="#c4607a"/><rect y="82" width="320" height="24" fill="#ee8a4e"/><rect y="104" width="320" height="18" fill="#f7b955"/>
+<circle cx="214" cy="118" r="26" fill="#ffd58a"/><rect y="120" width="320" height="80" fill="#24305a"/>
+<rect x="188" y="130" width="52" height="3" rx="1.5" fill="#f7b955"/><rect x="196" y="140" width="40" height="3" rx="1.5" fill="#f7b955"/><rect x="200" y="150" width="30" height="3" rx="1.5" fill="#ee8a4e"/>
+<g fill="#1d1b2c"><path d="M60 150 V110 L84 142Z"/><path d="M48 152 H90 L82 164 H56Z"/><path d="M264 156 V122 L284 150Z"/><path d="M254 158 H290 L283 168 H260Z"/></g></svg>

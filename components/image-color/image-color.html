@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Color From a Picture · Orion</title>
+<link rel="stylesheet" href="../index.css">
+<link rel="stylesheet" href="../_example/example.css">
+<style>@layer s4.components {
+  .ic-pics { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, calc(var(--s4-space-16) * 3)), 1fr)); gap: var(--s4-space-4); }
+  .ic-pic { display: flex; flex-direction: column; gap: var(--s4-space-3); }
+  .ic-pic img { display: block; inline-size: 100%; block-size: auto; aspect-ratio: 8 / 5; object-fit: cover; border-radius: var(--md-sys-shape-corner-medium); }
+}</style>
+</head>
+<body>
+<header class="ex-bar"><h1><a href="../">Components</a> / Color From a Picture</h1></header>
+<main class="ex-main">
+  <p>An app can take its accent from a picture. Orion reads the picture on this device and suggests three colors from it; the person picks one, and the app themes itself with that seed, so every scheme keeps Orion’s contrast (decision 0108). Nothing is applied until someone picks.</p>
+
+  <section class="ex-sec" aria-labelledby="h-pick">
+    <h2 id="h-pick">Pick a Picture</h2>
+    <p>The pattern, with no script: pick a photo of your own (it stays on this device), then tap a color to theme this page. Tap Mono in the swatches below to go back.</p>
+    <div class="s4-pane">
+      <div class="s4-image-color">
+        <input type="file" accept="image/*" hidden>
+        <button class="s4-button" data-variant="tonal" type="button" data-image-pick><span class="s4-icon" data-icon="image"></span>Pick a Picture</button>
+        <img class="s4-image-color-picture" alt="" hidden>
+        <div class="s4-swatches" data-theme-seed data-show-name aria-label="Colors From the Picture"></div>
+        <output class="s4-image-color-note"></output>
+      </div>
+      <div class="s4-swatches" data-theme-seed data-size="s" aria-label="Theme Color"><button class="s4-swatch" type="button" data-seed="#000000" aria-label="Mono"></button></div>
+    </div>
+  </section>
+
+  <section class="ex-sec" aria-labelledby="h-api">
+    <h2 id="h-api">Three Suggestions Each</h2>
+    <p><code>S4.theme.fromImage(img)</code> on three drawn pictures. Each color is named in words and keeps its own variant; tapping one themes the page.</p>
+    <div class="ic-pics">
+      <figure class="ic-pic s4-pane" data-pic="harbor"><img src="harbor.svg" alt="Boats in a harbor at sunset"><div class="s4-swatches" data-theme-seed data-show-name data-size="s" aria-label="Colors From the Harbor"></div></figure>
+      <figure class="ic-pic s4-pane" data-pic="forest"><img src="forest.svg" alt="A red cabin in a green forest"><div class="s4-swatches" data-theme-seed data-show-name data-size="s" aria-label="Colors From the Forest"></div></figure>
+      <figure class="ic-pic s4-pane" data-pic="reef"><img src="reef.svg" alt="Coral and yellow fish on a reef"><div class="s4-swatches" data-theme-seed data-show-name data-size="s" aria-label="Colors From the Reef"></div></figure>
+    </div>
+  </section>
+  <p class="ex-foot">Source: <code>components/image-color/</code> · Solar icons by 480 Design (CC BY 4.0)</p>
+</main>
+<script src="../assets/icons.js"></script>
+<script src="../orion.js"></script>
+<script src="../_example/example.js"></script>
+<script>
+  /* the call an app makes: suggestions into swatches; the person's tap themes the page (data-theme-seed) */
+  document.querySelectorAll('[data-pic]').forEach(function (fig) {
+    S4.theme.fromImage(fig.querySelector('img'), { swatches: fig.querySelector('.s4-swatches') });
+  });
+</script>
+</body>
+</html>

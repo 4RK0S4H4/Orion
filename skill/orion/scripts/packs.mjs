@@ -20,7 +20,7 @@ export function needsOf(src, index) {
   for (const [name, p] of Object.entries(index.packs)) {
     for (const c of tokens) if (p.classes.includes(c)) add(name, '.' + c);
     for (const a of new Set(text.match(/\bdata-[a-z0-9-]+/g) || [])) if (p.attrs.includes(a)) add(name, a);
-    for (const m of new Set([...text.matchAll(/\bS4\.([A-Za-z]+)/g)].map((x) => x[1]))) if (p.names.includes(m)) add(name, 'S4.' + m);
+    for (const m of new Set([...text.matchAll(/\bS4\.([A-Za-z]+)(\.[A-Za-z]+)?/g)].flatMap((x) => [x[1], x[1] + (x[2] || '')]))) if (p.names.includes(m)) add(name, 'S4.' + m);   /* S4.table, S4.theme.fromImage */
   }
   for (const p of [...packs]) for (const n of (index.needs || {})[p] || []) add(n, `${p} calls it`);
   for (const [c, to] of Object.entries(SOFT)) if (tokens.has('s4-' + c)) add(to, 'doc tabs reorder with it');

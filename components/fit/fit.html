@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fit to the Box · Orion</title>
+<link rel="stylesheet" href="../index.css">
+<link rel="stylesheet" href="../_example/example.css">
+<style>@layer s4.components {
+  .fit-boxes { display: flex; flex-wrap: wrap; align-items: start; gap: var(--s4-space-4); }
+  .fit-box { inline-size: min(var(--fit-w), 100%); box-sizing: border-box; }
+}</style>
+</head>
+<body>
+<header class="ex-bar"><h1><a href="../">Components</a> / Fit to the Box</h1></header>
+<main class="ex-main">
+  <p>Each piece lays itself out by the box it sits in, not by the window (decision 0109). Panes, split panes, cards, panels, forms and tables are boxes, so the same markup is a phone layout in a narrow side pane on a desktop and a desktop layout in a wide main area. A phone has all the information; a wide box adds, never removes.</p>
+
+  <section class="ex-sec" aria-labelledby="h-boxes">
+    <h2 id="h-boxes">One Markup, Three Boxes</h2>
+    <p>The same card, stats, list and details in a 280, a 480 and an 800 wide pane. On a phone all three are narrow and show everything, stacked. From a medium box the card’s picture sits beside its words; in a wide box the details take two columns and the lines marked <code>data-wide-only</code> (the ferry times, Last Changed) join.</p>
+    <div class="fit-boxes">
+      <section class="s4-pane fit-box" style="--fit-w: calc(var(--s4-space-10) * 7)" aria-labelledby="fb-narrow" data-box="narrow">
+        <h3 class="s4-pane-title" id="fb-narrow">Side Pane, 280</h3>
+        <article class="s4-card" data-variant="filled" data-adapt>
+          <div class="s4-card-media"><img src="harbor.svg" alt="Boats in a harbor at sunset"></div>
+          <div class="s4-card-body">
+            <h4 class="s4-card-title">Harbor at Sunset</h4>
+            <p class="s4-card-subhead">3 days · 14 km</p>
+            <p class="s4-card-supporting">Walk the old docks at golden hour, then take the late ferry back.</p>
+            <p class="s4-card-supporting" data-wide-only>Best from May to September; the ferry runs every 40 minutes until 22:00.</p>
+          </div>
+          <div class="s4-card-actions"><button class="s4-button" data-variant="tonal" type="button">Save Trip</button></div>
+        </article>
+        <div class="s4-stat-row">
+          <div class="s4-stat" data-size="small"><span class="s4-stat-label">Steps Today</span><span class="s4-stat-value">8,420</span><span class="s4-stat-meta">12% more than yesterday</span></div>
+          <div class="s4-stat" data-size="small"><span class="s4-stat-label">Distance</span><span class="s4-stat-value">6.1 km</span><span class="s4-stat-meta">Goal 8 km</span></div>
+        </div>
+        <ul class="s4-list" aria-label="Stops, Side Pane, 280">
+          <li><a class="s4-list-item" href="#fb-narrow"><span class="s4-list-leading"><span class="s4-icon" data-icon="location"></span></span><span class="s4-list-content"><span class="s4-list-headline">Old Customs House</span><span class="s4-list-supporting">Museum, opens 10:00</span></span><span class="s4-list-trailing">0.4 km</span></a></li>
+          <li><a class="s4-list-item" href="#fb-narrow"><span class="s4-list-leading"><span class="s4-icon" data-icon="location"></span></span><span class="s4-list-content"><span class="s4-list-headline">Lighthouse Point</span><span class="s4-list-supporting">Viewpoint</span></span><span class="s4-list-trailing">2.2 km</span></a></li>
+        </ul>
+        <dl class="s4-dl" data-adapt>
+          <div class="s4-dl-row"><dt>Leaves</dt><dd>Friday 08:15</dd></div>
+          <div class="s4-dl-row"><dt>Returns</dt><dd>Sunday 21:40</dd></div>
+          <div class="s4-dl-row"><dt>Booked By</dt><dd>Dana Whitfield</dd></div>
+          <div class="s4-dl-row" data-wide-only><dt>Last Changed</dt><dd>2 days ago</dd></div>
+        </dl>
+      </section>
+      <section class="s4-pane fit-box" style="--fit-w: calc(var(--s4-space-10) * 12)" aria-labelledby="fb-medium" data-box="medium">
+        <h3 class="s4-pane-title" id="fb-medium">Medium Pane, 480</h3>
+        <article class="s4-card" data-variant="filled" data-adapt>
+          <div class="s4-card-media"><img src="harbor.svg" alt="Boats in a harbor at sunset"></div>
+          <div class="s4-card-body">
+            <h4 class="s4-card-title">Harbor at Sunset</h4>
+            <p class="s4-card-subhead">3 days · 14 km</p>
+            <p class="s4-card-supporting">Walk the old docks at golden hour, then take the late ferry back.</p>
+            <p class="s4-card-supporting" data-wide-only>Best from May to September; the ferry runs every 40 minutes until 22:00.</p>
+          </div>
+          <div class="s4-card-actions"><button class="s4-button" data-variant="tonal" type="button">Save Trip</button></div>
+        </article>
+        <div class="s4-stat-row">
+          <div class="s4-stat" data-size="small"><span class="s4-stat-label">Steps Today</span><span class="s4-stat-value">8,420</span><span class="s4-stat-meta">12% more than yesterday</span></div>
+          <div class="s4-stat" data-size="small"><span class="s4-stat-label">Distance</span><span class="s4-stat-value">6.1 km</span><span class="s4-stat-meta">Goal 8 km</span></div>
+        </div>
+        <ul class="s4-list" aria-label="Stops, Medium Pane, 480">
+          <li><a class="s4-list-item" href="#fb-medium"><span class="s4-list-leading"><span class="s4-icon" data-icon="location"></span></span><span class="s4-list-content"><span class="s4-list-headline">Old Customs House</span><span class="s4-list-supporting">Museum, opens 10:00</span></span><span class="s4-list-trailing">0.4 km</span></a></li>
+          <li><a class="s4-list-item" href="#fb-medium"><span class="s4-list-leading"><span class="s4-icon" data-icon="location"></span></span><span class="s4-list-content"><span class="s4-list-headline">Lighthouse Point</span><span class="s4-list-supporting">Viewpoint</span></span><span class="s4-list-trailing">2.2 km</span></a></li>
+        </ul>
+        <dl class="s4-dl" data-adapt>
+          <div class="s4-dl-row"><dt>Leaves</dt><dd>Friday 08:15</dd></div>
+          <div class="s4-dl-row"><dt>Returns</dt><dd>Sunday 21:40</dd></div>
+          <div class="s4-dl-row"><dt>Booked By</dt><dd>Dana Whitfield</dd></div>
+          <div class="s4-dl-row" data-wide-only><dt>Last Changed</dt><dd>2 days ago</dd></div>
+        </dl>
+      </section>
+      <section class="s4-pane fit-box" style="--fit-w: calc(var(--s4-space-10) * 20)" aria-labelledby="fb-wide" data-box="wide">
+        <h3 class="s4-pane-title" id="fb-wide">Main Area, 800</h3>
+        <article class="s4-card" data-variant="filled" data-adapt>
+          <div class="s4-card-media"><img src="harbor.svg" alt="Boats in a harbor at sunset"></div>
+          <div class="s4-card-body">
+            <h4 class="s4-card-title">Harbor at Sunset</h4>
+            <p class="s4-card-subhead">3 days · 14 km</p>
+            <p class="s4-card-supporting">Walk the old docks at golden hour, then take the late ferry back.</p>
+            <p class="s4-card-supporting" data-wide-only>Best from May to September; the ferry runs every 40 minutes until 22:00.</p>
+          </div>
+          <div class="s4-card-actions"><button class="s4-button" data-variant="tonal" type="button">Save Trip</button></div>
+        </article>
+        <div class="s4-stat-row">
+          <div class="s4-stat" data-size="small"><span class="s4-stat-label">Steps Today</span><span class="s4-stat-value">8,420</span><span class="s4-stat-meta">12% more than yesterday</span></div>
+          <div class="s4-stat" data-size="small"><span class="s4-stat-label">Distance</span><span class="s4-stat-value">6.1 km</span><span class="s4-stat-meta">Goal 8 km</span></div>
+        </div>
+        <ul class="s4-list" aria-label="Stops, Main Area, 800">
+          <li><a class="s4-list-item" href="#fb-wide"><span class="s4-list-leading"><span class="s4-icon" data-icon="location"></span></span><span class="s4-list-content"><span class="s4-list-headline">Old Customs House</span><span class="s4-list-supporting">Museum, opens 10:00</span></span><span class="s4-list-trailing">0.4 km</span></a></li>
+          <li><a class="s4-list-item" href="#fb-wide"><span class="s4-list-leading"><span class="s4-icon" data-icon="location"></span></span><span class="s4-list-content"><span class="s4-list-headline">Lighthouse Point</span><span class="s4-list-supporting">Viewpoint</span></span><span class="s4-list-trailing">2.2 km</span></a></li>
+        </ul>
+        <dl class="s4-dl" data-adapt>
+          <div class="s4-dl-row"><dt>Leaves</dt><dd>Friday 08:15</dd></div>
+          <div class="s4-dl-row"><dt>Returns</dt><dd>Sunday 21:40</dd></div>
+          <div class="s4-dl-row"><dt>Booked By</dt><dd>Dana Whitfield</dd></div>
+          <div class="s4-dl-row" data-wide-only><dt>Last Changed</dt><dd>2 days ago</dd></div>
+        </dl>
+      </section>
+    </div>
+  </section>
+
+  <section class="ex-sec" aria-labelledby="h-rule">
+    <h2 id="h-rule">The Rule</h2>
+    <p>Mark extra information with <code>data-wide-only</code>: a longer description, a second figure, a date it last changed. Never a control, a heading, a price or anything a person needs to finish what they came to do; the page checker fails a control or a heading inside one. Already fitting their box without an attribute: stat rows (as many columns as fit), forms (two columns from 600), tables (low-priority columns fold away), lists (tighter gaps under 300), steppers (labels under 480) and filters (one scrolling row under 600).</p>
+  </section>
+  <p class="ex-foot">Source: <code>components/fit/</code> · Solar icons by 480 Design (CC BY 4.0)</p>
+</main>
+<script src="../assets/icons.js"></script>
+<script src="../orion.js"></script>
+<script src="../_example/example.js"></script>
+</body>
+</html>

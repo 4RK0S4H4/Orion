@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" width="320" height="200"><title>Cabin in a forest</title>
+<rect width="320" height="200" fill="#d4ebe2"/><circle cx="256" cy="40" r="20" fill="#f4f1c9"/><path d="M0 120 L60 70 L120 110 L190 60 L260 104 L320 80 V200 H0Z" fill="#7fae8e"/>
+<rect y="140" width="320" height="60" fill="#3f6b3a"/>
+<g fill="#24452b"><path d="M30 150 l14 -50 l14 50Z"/><path d="M70 156 l12 -44 l12 44Z"/><path d="M230 152 l14 -52 l14 52Z"/><path d="M272 158 l12 -40 l12 40Z"/><path d="M110 160 l10 -34 l10 34Z"/></g>
+<rect x="140" y="124" width="56" height="40" fill="#b5462e"/><path d="M132 126 L168 100 L204 126Z" fill="#6b2a1e"/><rect x="160" y="140" width="14" height="24" fill="#3a1d14"/><rect x="146" y="134" width="10" height="10" fill="#f6d27a"/></svg>

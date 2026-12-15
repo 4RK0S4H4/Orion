@@ -70,8 +70,9 @@
   }
   .s4-filter-range { display: grid; grid-template-columns: repeat(auto-fit, minmax(calc(var(--s4-space-16) * 2), 1fr)); gap: var(--s4-space-3); }
 
-  /* on a phone the views and the chips are one row each that scrolls sideways */
-  @media (width < 600px) {
+  /* in a narrow box (a phone, or a narrow pane on a desktop; decision 0109) the views and the chips are one row each that
+     scrolls sideways */
+  @container (width < 600px) {
     .s4-filter > :is(.s4-filter-views, .s4-filter-active) { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding: var(--s4-space-2); margin: calc(var(--s4-space-2) * -1); }
     .s4-filter > :is(.s4-filter-views, .s4-filter-active) > * { flex: none; }
     .s4-filter-bar > .s4-search { flex-basis: 100%; }

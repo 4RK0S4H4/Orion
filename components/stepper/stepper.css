@@ -33,6 +33,6 @@
   .s4-stepper > li[data-state="current"] > .s4-step-dot { background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); }
   .s4-step-label { font-family: var(--md-sys-typescale-label-large-font); font-size: var(--md-sys-typescale-label-medium-size); line-height: var(--md-sys-typescale-label-medium-line-height); color: var(--md-sys-color-on-surface-variant); overflow-wrap: anywhere; }
   .s4-stepper > li[data-state="current"] > .s4-step-label { color: var(--md-sys-color-on-surface); font-weight: 600; }
-  @media (max-width: 599px) { .s4-stepper > li:not([data-state="current"]) > .s4-step-label { display: none; } }
+  @container (width < 480px) { .s4-stepper > li:not([data-state="current"]) > .s4-step-label { display: none; } }
   @media (forced-colors: active) { .s4-step-dot { border: 1px solid CanvasText; } .s4-stepper > li[data-state="current"] > .s4-step-dot { background: Highlight; color: HighlightText; } }
 }

@@ -119,6 +119,8 @@ const PACKS = {
   inputs: ['date-picker', 'combobox', 'tag-input', 'upload', 'color-field', 'number-field', 'code-field', 'time-field', 'rating', 'password', 'inline-edit', 'jump-pill', 'media-overlay', 'fast-index'],
   sitekit: ['site'],
   copy: ['copy'],   /* decision 0099: copy boxes, a field's Copy, Copy All, batches, generated text, tables that copy */
+  fit: ['fit'],   /* decision 0109: pieces laid out by their box (data-adapt cards and description lists, data-wide-only) */
+  imagecolor: ['image-color'],   /* decision 0108: color from a picture (S4.theme.fromImage, .s4-image-color) */
 };
 const PACK_NEEDS = { desktop: ['commands'] };   /* a pack whose script calls another pack's: a page that links it links that one too */
 /* the attributes that switch a pack's behaviour on (a page that writes one needs the pack); the build fails if a pack no longer knows one */
@@ -130,6 +132,8 @@ const PACK_ATTRS = {
   inputs: [],
   sitekit: ['data-site-panel'],
   copy: ['data-copy', 'data-copy-all', 'data-copy-cells', 'data-copy-range', 'data-copy-rows', 'data-copy-selection', 'data-copy-new', 'data-generate'],
+  fit: ['data-adapt', 'data-wide-only'],
+  imagecolor: ['data-image-pick'],
 };
 const packOf = {};
 for (const [pk, dirs] of Object.entries(PACKS)) for (const d of dirs) { if (!imports.some((f) => f.split('/')[0] === d)) problems.push(`packs: ${d} is not a component stylesheet`); packOf[d] = pk; }
@@ -162,7 +166,7 @@ const packFiles = {};   /* name -> { css, js } as written */
   for (const pk of ['core', ...Object.keys(PACKS)]) {
     const css = packFiles[pk].css, jsx = packFiles[pk].js;
     cls[pk] = words(css, /(?<=\.)s4-[a-z0-9-]+/g); att[pk] = words(css + jsx, /\bdata-[a-z0-9-]+/g);
-    nam[pk] = words(jsx, /\bS4\.[A-Za-z]+(?= *=[^=])/g).map((x) => x.slice(3));
+    nam[pk] = words(jsx, /\bS4\.[A-Za-z]+(?:\.[A-Za-z]+)?(?= *=[^=])/g).map((x) => x.slice(3));   /* S4.table, and one level down for a name a pack adds to core's (S4.theme.fromImage, decision 0108) */
   }
   for (const [pk, list] of Object.entries(PACK_ATTRS)) for (const a of list) if (!att[pk].includes(a)) problems.push(`packs: ${pk} no longer knows ${a} (update PACK_ATTRS in scripts/build.mjs)`);
   const index = { needs: PACK_NEEDS, packs: {} };
@@ -371,10 +375,10 @@ const refs = {};
 const GROUPS = [
   ['Actions', ['button', 'icon-button', 'button-group', 'fab']],
   ['Navigation and Shell', ['app', 'layout', 'page', 'top-app-bar', 'nav-bar', 'nav-rail', 'tabs', 'toolbar', 'search', 'desktop', 'menubar', 'doc-tabs', 'statusbar', 'commands', 'breadcrumbs', 'pagination', 'stepper']],
-  ['Containment and Data', ['card', 'pane', 'list', 'table', 'stat', 'meter', 'board', 'description-list', 'divider', 'avatar', 'accordion', 'expand', 'empty-state', 'states', 'direct', 'filter', 'tree', 'chart', 'ring', 'milestones', 'timeline', 'month']],
+  ['Containment and Data', ['card', 'pane', 'fit', 'list', 'table', 'stat', 'meter', 'board', 'description-list', 'divider', 'avatar', 'accordion', 'expand', 'empty-state', 'states', 'direct', 'filter', 'tree', 'chart', 'ring', 'milestones', 'timeline', 'month']],
   ['Content', ['prose', 'message', 'code', 'copy']],
   ['Websites', ['site']],
-  ['Inputs', ['form', 'text-field', 'combobox', 'tag-input', 'number-field', 'code-field', 'upload', 'time-field', 'rating', 'date-picker', 'chip', 'switch', 'checkbox', 'radio', 'slider', 'swatches', 'color-field', 'password', 'inline-edit']],
+  ['Inputs', ['form', 'text-field', 'combobox', 'tag-input', 'number-field', 'code-field', 'upload', 'time-field', 'rating', 'date-picker', 'chip', 'switch', 'checkbox', 'radio', 'slider', 'swatches', 'image-color', 'color-field', 'password', 'inline-edit']],
   ['Feedback', ['badge', 'status', 'progress', 'banner', 'skeleton', 'reward', 'snackbar', 'tooltip']],
   ['Overlays', ['jump-pill', 'media-overlay', 'fast-index', 'map-overlay', 'menu', 'dialog', 'sheet', 'palette']],
 ];
