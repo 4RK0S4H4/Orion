@@ -3542,6 +3542,9 @@
   /* a view sliding in (Switch) must never make the page wider than the screen, even for a moment */
   .s4-content:has(> .s4-view) { overflow-x: clip; }
 
+  /* ---------- rhythm (decision 0106): a line of text in a view never touches the block under it ---------- */
+  :is(.s4-view, .s4-content):not(.s4-stack) > :is(p, h1, h2, h3, h4, h5, h6) + * { margin-block-start: var(--s4-space-4); }
+
   /* ---------- page helpers ---------- */
   /* A page heading row inside .s4-content: title on the left, actions on the right. */
   .s4-page-header {
@@ -5895,6 +5898,8 @@
    </ul>
    Heights 56 / 72 / 88 follow the content (overline or supporting text = two lines, both = three) or data-lines.
    Selected / current: aria-selected="true" or aria-current on the item → secondary-container.
+   A list inside a pane, card, dialog or sheet steps its rows 8% of on-surface away from that container (--s4-row-fill, decision 0106), so a filled row
+   never has the tone of the surface it sits on. A group heading above a list in a pane or view is .s4-group-title.
    Lists are content surfaces: solid, never glass. Every value comes from tokens. */
 @layer s4.components {
   .s4-list {
@@ -5907,6 +5912,7 @@
     list-style: none;
   }
   .s4-list > li:not(.s4-list-subheader) { display: block; margin: 0; padding: 0; }
+  :is(.s4-pane, .s4-card, .s4-dialog, .s4-sheet) { --s4-row-fill: color-mix(in srgb, var(--md-sys-color-on-surface) 8%, var(--s4-surface-here)); }   /* decision 0106 */
 
   /* ---------- item ---------- */
   .s4-list-item {
@@ -6095,21 +6101,30 @@
   .s4-list[data-dividers] > li:is([aria-selected="true"], [aria-current]:not([aria-current="false"])) + li::before { opacity: 0; }
 
   /* ---------- grouped lists: subheader with an optional subtotal ---------- */
-  .s4-list-subheader {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--s4-space-4);
-    min-height: var(--s4-size-touch-target);
-    margin: 0;
-    padding: 0 var(--s4-space-4) 0 var(--s4-space-3);
-    color: var(--md-sys-color-on-surface-variant);
+  /* a heading, not a quiet label (decision 0106): on-surface, emphasized weight, set on the line its rows start under, with
+     more air above it than below so it binds to its group */
+  .s4-list-subheader,
+  .s4-group-title {
+    color: var(--md-sys-color-on-surface);
     font-family: var(--md-sys-typescale-title-small-font);
     font-size: var(--md-sys-typescale-title-small-size);
     line-height: var(--md-sys-typescale-title-small-line-height);
     letter-spacing: var(--md-sys-typescale-title-small-tracking);
-    font-weight: var(--md-sys-typescale-title-small-weight);
+    font-weight: var(--md-sys-typescale-emphasized-title-small-weight);
   }
+  .s4-list-subheader {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--s4-space-4);
+    min-height: var(--s4-size-touch-target);
+    margin: 0;
+    padding: 0 var(--s4-space-4) var(--s4-space-2) var(--s4-space-3);
+  }
+  .s4-group-title { margin: var(--s4-space-4) 0 var(--s4-space-2); }
+  .s4-group-title:first-child { margin-block-start: 0; }
+  .s4-pane > .s4-group-title { margin-block: var(--s4-space-2) calc(var(--s4-space-2) * -1); }   /* the pane's gap is 16: 24 above, 8 below */
+  .s4-pane > .s4-group-title:first-child { margin-block-start: 0; }
   .s4-list > .s4-list-subheader:not(:first-child) { margin-block-start: var(--s4-space-2); }
   .s4-list-subtotal {
     margin-inline-start: auto;
@@ -6123,7 +6138,7 @@
     padding: 0;
   }
   .s4-list:is([data-style="segmented"], :where([data-lists="segmented"] .s4-list:not([data-style]))) .s4-list-item {
-    --_bg: var(--s4-list-segment-color, var(--md-sys-color-surface-container-low));
+    --_bg: var(--s4-list-segment-color, var(--s4-row-fill, var(--md-sys-color-surface-container-low)));
     --_radius: var(--s4-shape-list-segment);
     padding-inline: var(--s4-space-4);
   }
@@ -6138,7 +6153,6 @@
   }
   .s4-list:is([data-style="segmented"], :where([data-lists="segmented"] .s4-list:not([data-style]))) > .s4-list-subheader { padding-inline: var(--s4-space-4); }
   .s4-list:is([data-style="segmented"], :where([data-lists="segmented"] .s4-list:not([data-style]))) > .s4-list-subheader:not(:first-child) { margin-block-start: var(--s4-space-4); }
-  .s4-list:is([data-style="segmented"], :where([data-lists="segmented"] .s4-list:not([data-style])))[data-dividers] > li + li { border-block-start: 0; }
 
   /* ---------- selected / current (after the segmented colors, so they win) ---------- */
   .s4-list-item:is([aria-selected="true"], [aria-current]:not([aria-current="false"])),
@@ -6469,7 +6483,7 @@
   .s4-list:is([data-style="segmented"], :where([data-lists="segmented"] .s4-list:not([data-style]))) > [data-swipe] { border-radius: var(--s4-shape-list-segment); }
   .s4-list:is([data-style="segmented"], :where([data-lists="segmented"] .s4-list:not([data-style]))) > [data-swipe]:is(:first-child, .s4-list-subheader + li) { border-start-start-radius: var(--s4-shape-list-group); border-start-end-radius: var(--s4-shape-list-group); }
   .s4-list:is([data-style="segmented"], :where([data-lists="segmented"] .s4-list:not([data-style]))) > [data-swipe]:is(:last-child, :has(+ .s4-list-subheader)) { border-end-start-radius: var(--s4-shape-list-group); border-end-end-radius: var(--s4-shape-list-group); }
-  .s4-list:is([data-style="segmented"], :where([data-lists="segmented"] .s4-list:not([data-style]))) > [data-swipe]:not([data-picked]) > .s4-list-item:not([aria-selected="true"]) { --_swipe-bg: var(--s4-list-segment-color, var(--md-sys-color-surface-container-low)); }
+  .s4-list:is([data-style="segmented"], :where([data-lists="segmented"] .s4-list:not([data-style]))) > [data-swipe]:not([data-picked]) > .s4-list-item:not([aria-selected="true"]) { --_swipe-bg: var(--s4-list-segment-color, var(--s4-row-fill, var(--md-sys-color-surface-container-low))); }
   [data-swipe] > .s4-list-item[aria-selected="true"], [data-swipe][data-picked] > .s4-list-item { --_swipe-bg: var(--md-sys-color-secondary-container); }
   .s4-swipe-actions {
     position: absolute;

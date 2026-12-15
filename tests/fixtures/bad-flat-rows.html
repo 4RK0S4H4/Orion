@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Known Bad: Flat Rows</title>
+<!-- Known-bad fixture (decision 0106, sections you can see). tests/checker.mjs expects the page checker to FAIL this page: the
+     app draws its own box in the surface-container-low tone and puts a segmented list inside it, so the rows are the tone of
+     the box (1.00:1) and read as text on a background. In an Orion pane the rows step by themselves. Never "fix" it. -->
+<link rel="stylesheet" href="../../components/orion.css">
+<style>
+  .fr-box { display: grid; gap: var(--s4-space-3); padding: var(--s4-space-4); border-radius: var(--md-sys-shape-corner-extra-large); background: var(--md-sys-color-surface-container-low); }
+  .fr-box > h3 { margin: 0; }
+</style>
+</head>
+<body>
+<main class="s4-content" style="padding: 16px">
+  <section class="fr-box" aria-labelledby="fr-h">
+    <h3 id="fr-h">Sunday Prep</h3>
+    <ul class="s4-list" data-style="segmented" aria-label="Gear">
+      <li><div class="s4-list-item"><span class="s4-list-content"><span class="s4-list-headline">Sheet Pan</span></span></div></li>
+      <li><div class="s4-list-item"><span class="s4-list-content"><span class="s4-list-headline">Mixing Bowl</span></span></div></li>
+      <li><div class="s4-list-item"><span class="s4-list-content"><span class="s4-list-headline">Instant Read Thermometer</span></span></div></li>
+    </ul>
+  </section>
+</main>
+<script src="../../components/assets/icons.js"></script>
+<script src="../../components/orion.js"></script>
+</body>
+</html>

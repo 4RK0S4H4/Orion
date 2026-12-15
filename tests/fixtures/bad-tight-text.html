@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Known Bad: Tight Text</title>
+<!-- Known-bad fixture (decision 0106, sections you can see). tests/checker.mjs expects the page checker to FAIL this page: the
+     app resets the margin of its intro line and of the pane under it, so the text touches the pane (a view's own text takes the
+     standard gap by default; this app wrote margin: 0 over it). Never "fix" it. -->
+<link rel="stylesheet" href="../../components/orion.css">
+<style>
+  .bt-lede, .bt-pane { margin: 0; }
+</style>
+</head>
+<body>
+<main class="s4-content" style="padding: 16px">
+  <section class="s4-view" data-view="plan">
+    <h1 class="s4-headline-small" style="margin: 0 0 8px">Plan</h1>
+    <p class="bt-lede">Each week has two dinners. They follow the four-week rotation unless you pick something else.</p>
+    <section class="s4-pane bt-pane" aria-labelledby="bt-h">
+      <h2 class="s4-pane-title" id="bt-h">This Week</h2>
+      <p class="s4-pane-supporting">Dinner A is Sweet Chili Chicken Bites; Dinner B is Spicy Chicken Parm Penne.</p>
+    </section>
+  </section>
+</main>
+<script src="../../components/assets/icons.js"></script>
+<script src="../../components/orion.js"></script>
+</body>
+</html>

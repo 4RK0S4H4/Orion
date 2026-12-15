@@ -101,6 +101,9 @@
   /* a view sliding in (Switch) must never make the page wider than the screen, even for a moment */
   .s4-content:has(> .s4-view) { overflow-x: clip; }
 
+  /* ---------- rhythm (decision 0106): a line of text in a view never touches the block under it ---------- */
+  :is(.s4-view, .s4-content):not(.s4-stack) > :is(p, h1, h2, h3, h4, h5, h6) + * { margin-block-start: var(--s4-space-4); }
+
   /* ---------- page helpers ---------- */
   /* A page heading row inside .s4-content: title on the left, actions on the right. */
   .s4-page-header {

@@ -38,13 +38,14 @@ surfaces, never glass. Also home of `.s4-avatar`.
 | the same on an item with `data-split-open` | the open item of a list beside its detail is marked neutral (surface-container-highest, the heavier headline): the detail's heading names it and the screen's one accent selection is the navigation's (decision 0070) | — |
 | `aria-disabled="true"`, `:disabled`, or a disabled input inside | content at 38% | — |
 | `data-dividers` (list) | 1px outline-variant line between items | — |
-| `data-style="segmented"` (list) | segmented: items 2 apart on surface-container-low (`--s4-list-segment-color`), extra-small inner corners, large outer corners per group | — |
-| `.s4-list-subheader` (an `li`) | title-small, on-surface-variant; starts a group; optional `.s4-list-subtotal` at the end | — |
+| `data-style="segmented"` (list) | segmented: items 2 apart, extra-small inner corners, large outer corners per group. On the page the rows are surface-container-low; inside a pane, card, dialog or sheet they are 8% of on-surface away from that container (`--s4-row-fill`, decision 0106), so they read as rows in both modes, any gray dial and tinted surfaces. `--s4-list-segment-color` names a fill of your own | — |
+| `.s4-list-subheader` (an `li`) | a heading (title-small, emphasized, on-surface) that starts a group, its words on the line the rows start under; optional `.s4-list-subtotal` at the end | — |
+| `.s4-group-title` (above a list, in a pane, card or view) | the same heading outside the list: 24 above and 8 below in a pane (16 and 8 elsewhere), so it binds to its list | — |
 | `role="listbox"` + `aria-multiselectable` | list.js: roving focus, Up/Down/Home/End, click/Enter/Space selects; `s4-select` on the item, `s4-change { value }` on the list. Multi select takes the shared selection keys (decision 0078): a click adds or removes one, Shift+click and Shift with the arrows, Home, End, Page Up or Page Down select the range from the anchor, Ctrl/⌘ with the arrows moves without selecting, Shift+Space selects to the focused option, Ctrl/⌘+A all, Escape clears; each change is said. The site bundle leaves the model out: there a multi listbox only toggles | single |
 
 **When to use what:** a list for scanning items of one kind on any screen size; a [table](../table/) when people compare
-several columns. Use **segmented** for settings-style groups on a plain surface; plain lists inside cards and panes.
-Group by date or status with subheaders; put the group total in the subheader.
+several columns. Use **segmented** for settings-style groups, on the page or inside a pane or card (the rows step from the container by themselves); a plain list in a pane or card takes `data-dividers`. Rows on a bare text list inside a filled container are text on a background (the page checker warns).
+Group by date or status with subheaders; put the group total in the subheader. A group of rows under its own heading in a pane is `.s4-group-title` then the list.
 
 **Do**
 - Keep the headline to one line; put detail in supporting text (sentence case).

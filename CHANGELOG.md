@@ -8,6 +8,13 @@ All notable changes to Orion are recorded here. The format follows [Keep a Chang
 
 ## [1.3.0] - Unreleased
 
+Round 105 (decision 0106, sections you can see, 2026-12-15, branch `round105/sections`): from the Meal Plan app's Sunday prep and Plan screens.
+
+- Changed: a segmented list inside a pane, card, dialog or sheet steps its rows 8% of on-surface from that container (`--s4-row-fill`), so rows are never the tone of what holds them (they were 1.00:1 in a pane); on the bare page they are unchanged. `.s4-list-subheader` is now an emphasized `on-surface` heading with its words at the bottom of its box.
+- Added: `.s4-group-title`, the same heading above a list in a pane, card or view (24 above and 8 below in a pane). A line of text (`p`, `h1`-`h6`) directly in a `.s4-view` or `.s4-content` puts 16 before the block under it, so text never touches a pane or card (not in a `.s4-stack`; an app's margin on the block itself still wins).
+- Added: page checker `sections.mjs`: fails a list whose filled rows are under 1.03:1 from their surface and text under 8px above a filled surface; warns on a heading no stronger than its list, a heading no nearer its list than what is above it, and a bare list in a pane or card (`tests/fixtures/bad-flat-rows.html`, `bad-tight-text.html`, `loud-sections.html`).
+- Docs: the pane, list, app and layout READMEs, the spec, the skill's "Using Orion in an app". A plain list in a pane no longer advised: segmented or dividers.
+
 - Changed: no old names left (owner, 2026-12-15): `main` is the one working branch (the old working branch is gone; CLAUDE.md, PLAN, the skill and the issue inbox say `main`), the review labs save answers under `orion-review` (answers under the old key move over once), and `npm run check:words` fails the old repo name outside records, migrations and the upgrade path that still recognizes old apps.
 Round 101 (decision 0104, lessons from the first real app, 2026-12-15, branch `round101/app-lessons`).
 
