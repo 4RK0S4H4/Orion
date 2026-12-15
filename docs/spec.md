@@ -795,7 +795,7 @@ Do, then offer Undo, instead of "Are you sure?".
   | Packs | data 44 (43.0 with amount), commands 12, desktop 13, direct 10, inputs 35, sitekit 10, copy 8 [0099], fit 1 [0109], imagecolor 3 [0108] |
   | Lean template | 170; app icons 28; app font 118 |
   | Tokens-only / input script | css 17 / 0.5 |
-  | Full bundle | css 68, js 129 (67/127 until the fit and imagecolor packs, 0108, 0109; 66/124 until the copy pack, 0099) |
+  | Full bundle | css 68, js 129 (67/127 until the fit and imagecolor packs, 0108, 0109; 66/124 until the copy pack, 0099); a full page transfers at most 344 KB (340 until these two packs) |
 
 - **One fetch per file**: the build stamps the `@font-face` URL with the font's `?v=`; `npm run test:network` fails a file
   fetched twice, a failed request, or a transfer over budget. [0081]

@@ -16,5 +16,5 @@ export const FULL_BUDGET = { css: 68, js: 129 };   /* css 67 -> 68, js 127 -> 12
 export const NETWORK_BUDGET = {
   site: SITE_BUDGET.total,
   lean: { bundle: APP_BUDGET.leanTemplate, font: APP_BUDGET.font, icons: APP_BUDGET.icons },   /* a lean page that fetched the full set as well would pass 28 */
-  full: { bundle: 340, font: 170, icons: 66 },   /* the Showcase and the brand trial load orion.css and orion.js as written: 324.5 KB before the copy pack, 334.1 KB with it (the copy pack's css and js 9.3 KB in those files, the copy hooks in core.js and table.js 0.4 KB; nothing else grew), 335.1 KB with its rounded table shapes (round 0090), so 325 -> 340 (decision 0099) */
+  full: { bundle: 344, font: 170, icons: 66 },   /* 340 -> 344: grown by the fit and imagecolor packs' own size, 4.3 KB in orion.css and orion.js (338.8 -> 343.1 KB; decisions 0108, 0109, under 0099); the Showcase and the brand trial load orion.css and orion.js as written: 324.5 KB before the copy pack, 334.1 KB with it (the copy pack's css and js 9.3 KB in those files, the copy hooks in core.js and table.js 0.4 KB; nothing else grew), 335.1 KB with its rounded table shapes (round 0090), so 325 -> 340 (decision 0099) */
 };
