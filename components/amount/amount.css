@@ -20,7 +20,7 @@
   .s4-amount[data-size="hero"] {
     font-family: var(--md-sys-typescale-display-large-font);
     font-size: min(var(--md-sys-typescale-display-large-size), 14vw);   /* scales down with a narrow screen instead of running past it (decision 0073) */
-    line-height: var(--md-sys-typescale-display-large-line-height);
+    line-height: 1.25;   /* the figure's own box is never shorter than its glyphs' (a tighter one let them spill out of the stat in Firefox) */
     font-weight: var(--md-sys-typescale-emphasized-display-large-weight);
     letter-spacing: -0.04em;
   }
