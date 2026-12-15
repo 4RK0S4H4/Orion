@@ -9,7 +9,7 @@
    black and white backdrop after the glass's filter). */
 function colorKit(M, glass) {
   /* Decision 0060: a seed given without a variant keeps its own color when it is muted or deep (a brand color such as
-     plum, terracotta, navy or espresso: 'fidelity'), and takes M3's 'vibrant' when it is already vivid (blue, magenta,
+     plum, terracotta, navy or espresso: 'fidelity'), and takes the 'vibrant' when it is already vivid (blue, magenta,
      orange). 'vibrant' raises a muted seed's chroma to about 74 and turns it neon. Tinted mode keeps 'tonal'.
      scripts/check-accent.mjs reads AUTO_VARIANT, so the proof follows this rule. */
   var AUTO_VARIANT = { chroma: 60, tone: 35 };
@@ -17,13 +17,13 @@ function colorKit(M, glass) {
   function role(k) { return k.charAt(0) === '-' ? k : '--md-sys-color-' + k; }
   function rolesCss(scheme) { return Object.keys(scheme).map(function (k) { return role(k) + ':' + scheme[k]; }).join(';'); }
   /* Decision 0043: by default a seed colors only the accents (primary and its container, the FAB, selection, focus);
-     surfaces, text, outlines and status keep the neutral values in tokens.css. surfaces: 'tinted' is stock M3 (every
+     surfaces, text, outlines and status keep the neutral values in tokens.css. surfaces: 'tinted' is stock (every
      role from the seed). */
   var ACCENT = ['primary', 'on-primary', 'primary-container', 'on-primary-container', 'inverse-primary', 'surface-tint',
     'primary-fixed', 'primary-fixed-dim', 'on-primary-fixed', 'on-primary-fixed-variant'];
   function schemeFor(dark, c, cfg) {
-    /* Tinted (decision 0052): every role from the seed. Unless the app asked for a variant, tinted uses M3's calm
-       "tonal" scheme (surfaces carry a little of the color, like stock Material You), not the vivid accent variant:
+    /* Tinted (decision 0052): every role from the seed. Unless the app asked for a variant, tinted uses the calm
+       "tonal" scheme (surfaces carry a little of the color, every surface washed with the accent), not the vivid accent variant:
        a whole screen in a vivid tint is tiring. Controls that are a fixed neutral gray take the scheme's outline. */
     var tinted = cfg.surfaces === 'tinted';
     var variant = cfg.variantSet && cfg.variant && cfg.variant !== 'auto' ? cfg.variant : tinted ? 'tonal' : variantFor(cfg.seed);
@@ -32,10 +32,10 @@ function colorKit(M, glass) {
     if (tinted) { s['--s4-color-control'] = s.outline; return fabTints(s, c, tone); }
     var o = {}; ACCENT.forEach(function (k) { o[k] = s[k]; });
     /* selection: a soft tint of the accent (a deep one in dark mode, so it never competes with the main button). Decision
-       0063: never more colorful than M3's calm tonal palette for the same hue, so a vivid accent (Parley's vermilion,
+       0063: never more colorful than the calm tonal palette for the same hue, so a vivid accent (Parley's vermilion,
        an indigo) selects a row clearly but quietly instead of painting it a saturated block */
     var calm = M.palettes(cfg.seed, 'tonal'), sel = function (t, row) { var a = tone(t), b = calm.rows[row || 'Primary'][calm.tones.indexOf(t)]; return M.hct(b).chroma < M.hct(a).chroma ? b : a; };
-    o['secondary-container'] = dark ? sel(25, 'Secondary') : sel(90);   /* dark: the quiet M3 secondary tone, a little lighter than the page's panes */
+    o['secondary-container'] = dark ? sel(25, 'Secondary') : sel(90);   /* dark: the quiet secondary tone, a little lighter than the page's panes */
     o['on-secondary-container'] = sel(dark ? 90 : 10);
     o['--s4-focus-ring-color'] = s.primary;
     return fabTints(o, c, tone);

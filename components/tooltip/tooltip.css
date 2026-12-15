@@ -1,4 +1,4 @@
-/* Tooltips (M3)
+/* Tooltips
    Plain: any element with data-tooltip="Copy to clipboard" (usually an icon button). Shows on hover after a short delay, on
    keyboard focus, and on long press. Glass (decision 0042, glass.css), rising 4px into place fast (S4.transition.tip).
    Rich: <div class="s4-rich-tooltip" id="autopay-tip" popover role="dialog">…</div> opened by [data-rich-tooltip="id"] on

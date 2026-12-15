@@ -2,7 +2,7 @@
 
 S4 addition (decision 0053). A road made of steps, with a marker where you are: courses toward a degree, chapters of a
 book, payments on a loan. One pill per step, 4dp apart; done steps are filled, the current one is filled as far as you
-are and carries the marker (an upright pill, the M3 Expressive slider handle). A stepper says which page of a task you
+are and carries the marker (an upright pill, the Orion slider handle). A stepper says which page of a task you
 are on; milestones say how far along a long road you are.
 
 ```html

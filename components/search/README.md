@@ -1,6 +1,6 @@
 # Search
 
-A search bar that filters the current page as you type. M3 search bar (no full-screen search view).
+A search bar that filters the current page as you type (no full-screen search view).
 
 ```html
 <div class="s4-search" role="search" data-filter="#bill-list" data-filter-empty="#bill-empty">

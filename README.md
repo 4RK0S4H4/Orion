@@ -1,6 +1,6 @@
 # Orion
 
-A personal design language for web apps and pages, built on **Material 3 Expressive**, with a **glass layer** reserved for floating chrome. It is the successor to the S4 Material skill (1.3) and is designed to be applied consistently by Claude, through the skill in [`/skill`](skill/), and by hand.
+A design language for web apps and sites: one seed color drives the accent roles on a neutral base, Inter is the typeface, shapes are round and filled, motion is eight named springy patterns, and a clear, contrast-guaranteed **glass layer** covers only what floats. It is applied the same way every time by Claude, through the skill in [`/skill`](skill/), and by hand.
 
 **Live site:** https://4rk0s4h4.github.io/Orion/ (demos, review labs and reference)
 
@@ -26,7 +26,7 @@ Orion is being built phase by phase. Decisions are recorded in [`docs/decisions/
 
 | Phase | What | State |
 |---|---|---|
-| 1 | Audit of S4 Material 1.3 and decisions | Done ([0001](docs/decisions/0001-phase-1-audit.md)) |
+| 1 | Audit of the earlier skill and its decisions | Done ([0001](docs/decisions/0001-phase-1-audit.md)) |
 | 2 | Repo structure | Done ([0002](docs/decisions/0002-repo-structure.md)) |
 | 3 | Tokens and build script | Done ([0003](docs/decisions/0003-tokens.md), [tokens page](https://4rk0s4h4.github.io/Orion/tokens/)) |
 | 4 | Components and the glass layer | Done ([0004](docs/decisions/0004-glass.md), [components](https://4rk0s4h4.github.io/Orion/components/)) |

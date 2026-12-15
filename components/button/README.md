@@ -1,6 +1,6 @@
 # Button
 
-Starts an action. M3 Expressive buttons: five variants, five sizes, round or square, with a shape morph on press.
+Starts an action. Five variants, five sizes, round or square, with a shape morph on press.
 
 ```html
 <button class="s4-button" type="button"><span class="s4-icon" data-icon="add"></span>Add Bill</button>
@@ -35,7 +35,7 @@ pane, a menu), a tenth of the text color mixed into that surface, so it works in
 - Don't grey out the main action when there's nothing to do; hide it or explain why.
 - Don't color every row's delete button red; a per-row delete is a plain icon button.
 
-**Accessibility:** every size keeps a 48dp touch target; focus shows the M3 ring; disabled buttons use M3's 12% / 38%
+**Accessibility:** every size keeps a 48dp touch target; focus shows the ring; disabled buttons use the 12% / 38%
 opacities; forced-colors mode draws a real border. Icon-only actions use the [icon button](../icon-button/), which needs
 an `aria-label`.
 

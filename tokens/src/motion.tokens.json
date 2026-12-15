@@ -1,5 +1,5 @@
 {
-  "$description": "Motion: M3 Expressive springs (decision 0001: Springs D), calm variants and the transition patterns. The build turns each spring (stiffness, damping, duration) into a CSS linear() easing. Effects springs never overshoot and keep running under reduced motion (fades are fine); spatial springs become instant.",
+  "$description": "Motion: Orion springs (decision 0001: Springs D), calm variants and the transition patterns. The build turns each spring (stiffness, damping, duration) into a CSS linear() easing. Effects springs never overshoot and keep running under reduced motion (fades are fine); spatial springs become instant.",
   "md": {
     "sys": {
       "motion": {

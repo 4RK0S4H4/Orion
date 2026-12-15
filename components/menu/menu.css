@@ -1,4 +1,4 @@
-/* Menu (M3 Expressive)
+/* Menu
    <button class="s4-button" data-menu="sort-menu" aria-haspopup="menu">Sort By</button>
    <div class="s4-menu" id="sort-menu" popover role="menu" aria-label="Sort by">
      <div class="s4-menu-label">Sort By</div>
@@ -72,7 +72,7 @@
   .s4-menu-item > .s4-kbd { background: transparent; padding-inline-end: 0; }
   @media (forced-colors: active) { .s4-menu-item[data-check][aria-checked="true"] > .s4-icon:first-child { forced-color-adjust: auto; } }
   .s4-menu-item:focus-visible { outline-offset: calc(var(--s4-focus-ring-width) * -1); }
-  /* selected (radio or checkbox items): secondary container, like every other selection in M3 */
+  /* selected (radio or checkbox items): secondary container, like every other selection in */
   .s4-menu-item[aria-checked="true"] { background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }
   .s4-menu-item[aria-checked="true"] > .s4-icon { color: inherit; }
   .s4-menu-item:is(:disabled, [aria-disabled="true"]) { color: color-mix(in srgb, var(--md-sys-color-on-surface) calc(var(--md-sys-state-disabled-content-opacity) * 100%), transparent); }

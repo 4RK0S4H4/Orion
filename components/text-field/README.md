@@ -34,7 +34,7 @@ textarea. 48dp tall, tabular figures. There is one look: `data-variant` is ignor
 | `.s4-text-field-supporting` | helper text, sentence case |
 | `data-counter` | "length / maxlength" at the end of the supporting line |
 | `data-error="Message"` (or `aria-invalid="true"` on the control) | error color; the message replaces the helper text |
-| `disabled` on the control | M3 disabled: 4% container, 38% content |
+| `disabled` on the control | disabled: 4% container, 38% content |
 
 **Behaviour** (`text-field.js`): adds `placeholder=" "` to text controls; adds a chevron to selects and opens the picker
 when the field is clicked; grows textareas; links supporting text with `aria-describedby`; keeps `aria-invalid` and the

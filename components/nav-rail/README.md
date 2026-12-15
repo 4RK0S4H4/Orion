@@ -6,7 +6,7 @@
 > in the same row shape, never glass. Optional `.s4-nav-rail-title` group titles and a `.s4-nav-rail-footer` that stays
 > at the bottom. Where the text below still describes labels under icons or a 96dp rail, this note wins.
 
-Top-level destinations at the side of expanded windows (840 and up). M3 Expressive rail: collapsed (96dp) or expanded,
+Top-level destinations at the side of expanded windows (840 and up). Collapsed (96dp) or expanded,
 with an optional menu button and FAB. Uses the same `.s4-nav-item` as the [navigation bar](../nav-bar/) (styles in
 `nav-bar.css`).
 

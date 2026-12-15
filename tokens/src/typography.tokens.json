@@ -1,5 +1,5 @@
 {
-  "$description": "Typography: Inter on the M3 type scale. Sizes, line heights and tracking are M3's (Compose token values, as in S4 Material 1.3). Emphasized weights are M3 Expressive's.",
+  "$description": "Typography: Inter on the type scale. Fifteen roles; emphasized weights are Orion's.",
   "md": {
     "ref": {
       "typeface": {

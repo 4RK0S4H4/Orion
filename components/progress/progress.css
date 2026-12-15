@@ -1,4 +1,4 @@
-/* Progress indicator (M3 Expressive)
+/* Progress indicator
    <div class="s4-progress" data-value="0.6" aria-label="Uploading Receipts"></div>                       linear
    <div class="s4-progress" data-type="circular" data-value="0.6" aria-label="Syncing"></div>          circular
    Leave out data-value for indeterminate. progress.js sets role="progressbar", aria-valuenow and --_value (0–1), and

@@ -1,6 +1,6 @@
 # Layout
 
-S4 addition, from the M3 canonical layouts. Page widths for different kinds of screens, and the two-pane layouts most
+An Orion addition: the canonical layouts. Page widths for different kinds of screens, and the two-pane layouts most
 apps need: **list-detail** (mail, contacts, bills, any CRUD app) and **supporting pane** (a document or form with
 context beside it). Works inside an [app shell](../app/); window classes are container queries on `.s4-app`.
 

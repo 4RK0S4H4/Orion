@@ -1,4 +1,4 @@
-/* FAB (M3 Expressive)
+/* FAB
    <button class="s4-fab" type="button" aria-label="Add Bill"><span class="s4-icon" data-icon="add"></span></button>
    <button class="s4-fab" type="button"><span class="s4-icon" data-icon="add"></span><span class="s4-fab-label">Add Bill</span></button>
    data-size: (default) 56 · m 80 · l 96. data-color: primary-container (default), secondary-container,
@@ -78,7 +78,7 @@
   .s4-fab[data-collapsed] { padding-inline: calc((var(--_h) - var(--_icon)) / 2); }
   .s4-fab[data-collapsed] > .s4-fab-label { max-width: 0; margin-inline-start: 0; opacity: 0; }
 
-  /* ---------- sizes (M3 Expressive: 56 / medium 80 / large 96) ---------- */
+  /* ---------- sizes (56 / medium 80 / large 96) ---------- */
   .s4-fab[data-size="m"] {
     --_h: calc(var(--s4-size-fab) + var(--s4-space-6));
     --_radius: var(--md-sys-shape-corner-large-increased);

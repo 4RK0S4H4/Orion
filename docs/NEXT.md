@@ -5,6 +5,14 @@
 Read [`spec.md`](spec.md) for every rule that holds today, by topic (round 0074), [`framework.md`](framework.md) for how the
 system fits together and [`decisions/README.md`](decisions/README.md) for where each rule came from. The full log up to 2026-11-13 is in [`history/NEXT-2026-10-to-11-13.md`](history/NEXT-2026-10-to-11-13.md).
 
+## Now (2026-12-15, round 0100, branch `round100/own-brand`): Orion is its own design language
+
+Decision [0103](decisions/0103-orion-is-its-own-design-language.md) (owner: "I want this to be its own thing"): every place
+Orion describes itself now uses its own words (README, hub, docs, component pages, token descriptions, skill and its
+description); `npm run check:words` fails the old phrases. The skill id stays `orion` and an installed plugin named
+`s4-orion` (if the owner has one) is not renamed here. **Next:** the owner reads the new identity paragraph and skill
+description; rounds 0095 and 0097 rebase onto this and reword any line `check:words` fails.
+
 ## Now (2026-12-14, round 0089, branch `round89/switch-colors`): the switch speaks in color, built, waiting for the owner
 
 Decision [0100](decisions/0100-the-switch-speaks-in-color.md) amends 0097: the switch knob is not glass any more. Off and

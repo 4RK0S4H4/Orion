@@ -8,6 +8,8 @@ All notable changes to Orion are recorded here. The format follows [Keep a Chang
 
 ## [1.3.0] - Unreleased
 
+- Changed: Orion is its own design language (decision 0103, round 0100; the owner, 2026-12-15). The README, the hub, `package.json`, the docs, the component READMEs and comments, the token descriptions, the skill and its description no longer describe Orion as built on, the same as or a successor to another system, or by an earlier name. The skill description keeps one legacy clause so apps made earlier still upgrade. No class, token or API changed (`--md-sys-*` and `m3color` are historical namespaces and stay). `npm run check:words` now fails the old phrases and tests itself.
+
 - Fixed: `.s4-jump-pill` (the "New Items" / "Back to Top" pill) is a `<button>` with no border reset, so browsers drew their default 2px outset border round it, a thick outline against "nothing is outlined" (decision 0023). The border is reset in `jump-pill.css`. The page checker and suite now fail any `.s4-*` button or link that shows the browser's outset, inset, groove or ridge border (`tests/fixtures/bad-ua-border.html`).
 
 Round 0090 (an amendment to decision 0099, the owner, 2026-12-14: "make sure when copying from a table that it looks nice, rounded corners", branch `round90/table-copy-shape`): tables that copy look like Orion.

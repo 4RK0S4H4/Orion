@@ -1,7 +1,7 @@
 # List
 
-Rows of the same kind: bills, vendors, accounts, settings. M3 lists with leading and trailing content, one to three
-lines, selection, dividers, grouping with subtotals, and the M3 Expressive segmented style. Lists are solid content
+Rows of the same kind: bills, vendors, accounts, settings. Lists with leading and trailing content, one to three
+lines, selection, dividers, grouping with subtotals, and the segmented style. Lists are solid content
 surfaces, never glass. Also home of `.s4-avatar`.
 
 ```html
@@ -38,7 +38,7 @@ surfaces, never glass. Also home of `.s4-avatar`.
 | the same on an item with `data-split-open` | the open item of a list beside its detail is marked neutral (surface-container-highest, the heavier headline): the detail's heading names it and the screen's one accent selection is the navigation's (decision 0070) | — |
 | `aria-disabled="true"`, `:disabled`, or a disabled input inside | content at 38% | — |
 | `data-dividers` (list) | 1px outline-variant line between items | — |
-| `data-style="segmented"` (list) | M3E segmented: items 2 apart on surface-container-low (`--s4-list-segment-color`), extra-small inner corners, large outer corners per group | — |
+| `data-style="segmented"` (list) | segmented: items 2 apart on surface-container-low (`--s4-list-segment-color`), extra-small inner corners, large outer corners per group | — |
 | `.s4-list-subheader` (an `li`) | title-small, on-surface-variant; starts a group; optional `.s4-list-subtotal` at the end | — |
 | `role="listbox"` + `aria-multiselectable` | list.js: roving focus, Up/Down/Home/End, click/Enter/Space selects; `s4-select` on the item, `s4-change { value }` on the list. Multi select takes the shared selection keys (decision 0078): a click adds or removes one, Shift+click and Shift with the arrows, Home, End, Page Up or Page Down select the range from the anchor, Ctrl/⌘ with the arrows moves without selecting, Shift+Space selects to the focused option, Ctrl/⌘+A all, Escape clears; each change is said. The site bundle leaves the model out: there a multi listbox only toggles | single |
 

@@ -1,6 +1,6 @@
 # Chip
 
-Compact elements for filters, entered values, quick actions and suggestions. M3 assist, filter, input and suggestion
+Compact elements for filters, entered values, quick actions and suggestions. Assist, filter, input and suggestion
 chips in a chip set.
 
 ```html

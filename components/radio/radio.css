@@ -1,4 +1,4 @@
-/* Radio button (M3)
+/* Radio button
    <label class="s4-radio"><input type="radio" name="pay" value="card"><span class="s4-radio-ring"></span>Card</label>
    Group radios in a <fieldset> or role="radiogroup" with a label. The native input sits invisibly on top, so arrow keys,
    forms and screen readers work as usual.

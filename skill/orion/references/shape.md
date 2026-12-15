@@ -4,11 +4,11 @@
 **Tokens:** `--md-sys-shape-corner-*` (scale) and `--s4-shape-*` (which step each component uses) · live:
 [tokens page](https://4rk0s4h4.github.io/Orion/tokens/#shape)
 
-Orion uses the **stock M3 Expressive corner scale** (decision 0001: Shape A): none 0, extra-small 4, small 8, medium 12,
+Orion uses the **corner scale** (decision 0001: Shape A): none 0, extra-small 4, small 8, medium 12,
 large 16, large-increased 20, extra-large 28, extra-large-increased 32, extra-extra-large 48, full.
 
 - Components use `--s4-shape-<component>`, which points at a step of the scale, so a component's corner is set in one place.
-- **Buttons are pills that square off while pressed** (full → large): M3 Expressive's shape morph, animated with the
+- **Buttons are pills that square off while pressed** (full → large): Orion's shape morph, animated with the
   fast-spatial spring. Never inside a rounded container (decision 0043).
 - **The corners dial** (decision 0055): everything you click reads `--s4-shape-control`, clamped to half its height.
   `S4.theme({ corners })`: `round` (pills, the default), `soft` (14), `firm` (10). Never below 10, never sharp. Fields

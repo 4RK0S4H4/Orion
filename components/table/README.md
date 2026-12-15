@@ -1,6 +1,6 @@
 # Table
 
-S4 addition (M3 has no current data table spec). Compares rows across columns: bills, payments, invoices. Sorting,
+An Orion addition. Compares rows across columns: bills, payments, invoices. Sorting,
 row selection, clickable rows, a sticky header, and a stacked layout on phones so nothing scrolls sideways. Tables are
 solid content surfaces, never glass.
 

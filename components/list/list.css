@@ -1,4 +1,4 @@
-/* List (M3, with M3 Expressive segmented lists)
+/* List (with segmented lists)
    <ul class="s4-list" data-dividers data-style="segmented" data-lines="2|3">
      <li class="s4-list-subheader">This Week <span class="s4-list-subtotal">$1,240.00</span></li>
      <li>
@@ -237,7 +237,7 @@
     white-space: nowrap;
   }
 
-  /* ---------- M3 Expressive segmented list: items 2 apart, small inner corners, large outer group corners ---------- */
+  /* ---------- segmented list: items 2 apart, small inner corners, large outer group corners ---------- */
   .s4-list:is([data-style="segmented"], :where([data-lists="segmented"] .s4-list:not([data-style]))) {
     gap: calc(var(--s4-space-1) / 2);
     padding: 0;

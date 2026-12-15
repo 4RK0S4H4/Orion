@@ -4,7 +4,7 @@
   "private": true,
   "homepage": "https://4rk0s4h4.github.io/Orion/",
   "repository": { "type": "git", "url": "https://github.com/4RK0S4H4/Orion" },
-  "description": "Orion: a personal design language on Material 3 Expressive, with a glass layer for floating chrome.",
+  "description": "Orion: a design language for web apps and sites, with a contrast-guaranteed glass layer for what floats.",
   "type": "module",
   "engines": {
     "node": ">=20"

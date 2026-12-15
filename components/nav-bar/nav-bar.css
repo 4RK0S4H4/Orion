@@ -1,4 +1,4 @@
-/* Navigation bar (M3) and the navigation item shared with the navigation rail
+/* Navigation bar and the navigation item shared with the navigation rail
    <nav class="s4-nav-bar" aria-label="Main">
      <a class="s4-nav-item" href="#home" aria-current="page">
        <span class="s4-nav-indicator"><span class="s4-icon" data-icon="home"></span><span class="s4-badge">3</span></span>
@@ -9,7 +9,7 @@
    80dp bar on surface-container. Each item: icon with a label-medium label under it. The current item has
    aria-current="page": a rounded secondary-container highlight covers its icon and label and slides and resizes from the
    previous item to it (nav-bar.js; without JS each current item shows a 56x32 pill around the icon).
-   From 600 wide the items sit horizontally (icon beside label inside a 40dp pill), as M3 Expressive does on medium windows.
+   From 600 wide the items sit horizontally (icon beside label inside a 40dp pill), as Orion does on medium windows.
    Inside .s4-app the bar sticks to the bottom and pads for the home indicator. The badge slot is .s4-badge in the indicator. */
 @layer s4.components {
   .s4-nav-bar {
@@ -69,7 +69,7 @@
     color: var(--_icon-fg);
     transition: color var(--s4-motion-state);
   }
-  /* the pill (::after) and the M3 state layer (::before) both live on the indicator, as in M3 */
+  /* the pill (::after) and the state layer (::before) both live on the indicator, as in */
   .s4-nav-indicator::before,
   .s4-nav-indicator::after {
     content: "";

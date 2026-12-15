@@ -1,7 +1,7 @@
 /* Prose: long-form text (articles, help pages, release notes, legal, AI answers). S4 addition.
    <article class="s4-prose">…plain h1-h4, p, ul/ol, blockquote, code, pre, a, hr, figure, table…</article>
    The one place bare elements get styled, and only inside .s4-prose. Body-large text, about 70 characters a line,
-   headings on the M3 type scale (emphasized), links underlined in primary. Put it in a data-width="reading" page.
+   headings on the type scale (emphasized), links underlined in primary. Put it in a data-width="reading" page.
    Also here, usable anywhere (decision 0063): .s4-kicker (an editorial label in small capitals) and figure.s4-figure. */
 @layer s4.components {
   .s4-prose {

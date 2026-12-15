@@ -1,4 +1,4 @@
-/* Layout: page widths and the M3 canonical layouts (list-detail, supporting pane).
+/* Layout: page widths and the canonical layouts (list-detail, supporting pane).
    Page widths (on .s4-content, or on one .s4-view):
      data-width="reading"   720 cap: articles, forms, settings, sign-in
      data-width="wide"      1600 cap: tables, boards, editors

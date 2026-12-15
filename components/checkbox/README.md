@@ -1,6 +1,6 @@
 # Checkbox
 
-Picks any number of options, or confirms one thing before submitting. M3 checkbox on a native input.
+Picks any number of options, or confirms one thing before submitting. Built on a native input.
 
 ```html
 <label class="s4-checkbox"><input type="checkbox" checked><span class="s4-checkbox-box"></span>Remind Me</label>

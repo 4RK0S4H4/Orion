@@ -1,5 +1,5 @@
 {
-  "$description": "4dp spacing grid, component sizes (M3), layout and stacking.",
+  "$description": "4dp spacing grid, component sizes, layout and stacking.",
   "s4": {
     "space": {
       "0": {
@@ -84,7 +84,7 @@
           "value": 48,
           "unit": "px"
         },
-        "$description": "Minimum interactive target on every device (M3)."
+        "$description": "Minimum interactive target on every device."
       },
       "icon": {
         "$value": {
@@ -206,7 +206,7 @@
           "value": 32,
           "unit": "px"
         },
-        "$description": "Decision 0066: the grabber on a modal panel on a phone (M3 drag handle, iOS sheet grabber)."
+        "$description": "Decision 0066: the grabber on a modal panel on a phone (iOS-style sheet grabber)."
       },
       "grabber-height": {
         "$value": {
@@ -250,7 +250,7 @@
           "value": 240,
           "unit": "px"
         },
-        "$description": "Expanded navigation rail (M3 Expressive allows 220–360)."
+        "$description": "Expanded navigation rail (220–360)."
       },
       "toolbar": {
         "$value": {
@@ -345,14 +345,14 @@
           "value": 32,
           "unit": "px"
         },
-        "$description": "A switch's track height (M3's 52x32); its handle and travel follow it (decision 0086)."
+        "$description": "A switch's track height (the 52x32); its handle and travel follow it (decision 0086)."
       },
       "switch-width": {
         "$value": {
           "value": 52,
           "unit": "px"
         },
-        "$description": "A switch's track width (M3)."
+        "$description": "A switch's track width."
       },
       "tree-row": {
         "$value": {
@@ -428,7 +428,7 @@
     },
     "breakpoint": {
       "$type": "dimension",
-      "$description": "M3 window size classes. CSS can't use custom properties in media queries; these are for docs, TS and container queries.",
+      "$description": "Window size classes. CSS can't use custom properties in media queries; these are for docs, TS and container queries.",
       "medium": {
         "$value": {
           "value": 600,

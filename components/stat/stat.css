@@ -4,7 +4,7 @@
      <span class="s4-stat-value">$4,459</span>
      <span class="s4-stat-meta"><span class="s4-status" data-tone="error">+12%</span>vs. September</span>
    </div>
-   The value is display-small on the M3 Expressive emphasized weight, tabular. data-size="small" drops it to
+   The value is display-small on the Orion emphasized weight, tabular. data-size="small" drops it to
    headline-small for dense dashboards; data-size="hero" raises the one number a screen exists for to display-medium
    (one a screen, decision 0060). Put stats in a pane, a card or an .s4-stat-row (wraps, 2 per row on phones). */
 @layer s4.components {

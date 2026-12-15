@@ -1,4 +1,4 @@
-/* Search bar (M3)
+/* Search bar
    <div class="s4-search" role="search" data-filter="#bill-list">
      <span class="s4-icon" data-icon="search"></span>
      <input class="s4-search-input" type="search" placeholder="Search Bills" aria-label="Search bills">
@@ -9,7 +9,7 @@
    A 56dp full-radius field on surface-container-high: leading search icon (or a leading icon button), body-large text,
    a clear button that appears when there is text (search.js), optional trailing icon buttons or an avatar.
    search.js fires s4-change { value } as you type; data-filter="<selector>" also hides the target's children that
-   don't contain the text (a live filter). Max width 720 (M3). */
+   don't contain the text (a live filter). Max width 720. */
 @layer s4.components {
   .s4-search {
     --_bg: var(--md-sys-color-surface-container-high);

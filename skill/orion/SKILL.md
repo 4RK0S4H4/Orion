@@ -1,23 +1,23 @@
 ---
 name: orion
-description: "Orion (formerly S4 Orion), the user's own design system: Material 3 Expressive (M3 color roles from one seed, M3 type and shape scales, springs) with a very clear, contrast-guaranteed glass layer on floating chrome, Inter, Solar icons, Title Case labels, monochrome by default. Ships orion.css + orion.js with 78 components (app shell, navigation, cards, lists, data tables, filters, fields, menus, dialogs, desktop menu bar…), 15 app templates (dashboard, data table, desktop app, board, chat…), five site templates, tokens, and a page checker. Use it whenever the user wants a web app, tool, dashboard, page, prototype or mockup built or restyled in Orion, S4 Orion, S4 Material, Material / Material You / M3 / M3E or a Google/Android look, or asks to apply their design system to an app that already uses Orion, S4 Orion or S4 Material, or says \"update to latest Orion\" (upgrade an app). It replaces the S4 Material skill. Not for S4 Glass or S4 Flat, and not for documents, slides or charts on their own."
+description: "Orion, the user's own design language for web apps and sites: one seed color drives the accent roles on a neutral base, with Inter, Solar icons, Title Case labels, round filled shapes, eight named springy motion patterns and a very clear, contrast-guaranteed glass layer on what floats (monochrome by default). Ships orion.css + orion.js with 78 components (app shell, navigation, cards, lists, data tables, filters, fields, menus, dialogs, desktop menu bar…), 15 app templates (dashboard, data table, desktop app, board, chat…), five site templates, tokens, and a page checker. Use it whenever the user wants a web app, tool, dashboard, page, prototype or mockup built or restyled in Orion or in \"my design system\". Also use it to upgrade an app that already uses Orion or the older S4 Orion or S4 Material skills, or when the user says \"update to latest Orion\". Not for S4 Glass or S4 Flat, and not for documents, slides or charts on their own."
 ---
 
 # Orion
 
-Orion is the user's design system for web apps and pages. It is built on Material 3 Expressive: the same color roles,
-type scale, shape scale, state layers, springs and components, under M3's own names. The personal layer on top is short
-and deliberate:
+Orion is the user's own design language for web apps and sites: one seed color drives the accent roles on a neutral base,
+Inter is the typeface, shapes are round and filled, motion is eight named springy patterns, and a clear, contrast-guaranteed
+glass layer covers only what floats. Roles, scales and components have fixed names. In short:
 
 - **Inter** as the typeface, **Solar** icons (Bold Duotone, Linear arrows) behind neutral names. Phosphor Duotone and Phosphor Bold Duotone are built in as alternatives: `S4.icon.use('phosphor-duotone')` switches the page (credit the set in use).
 - **Title Case** labels; sentences stay sentence case.
 - **Any accent color on a neutral base.** Surfaces, text and outlines are neutral gray; one accent colors the main button, FAB, selection, switches and focus (decisions 0043, 0045). The accent can be any color; black and white (`mono`, what the stylesheet ships with) is one choice, not the rule. Status uses the fixed tones `success`, `warning`, `info`, `error`.
 - **Very clear glass on what floats, or lies over content** (app bars over scrolled content, nav bar, toolbars, menus, dialogs, sheets,
   the selection bar, a jump pill, chips and a play strip over a picture, controls over a map, a slider's chip), with a contrast floor that keeps text WCAG AA over any backdrop. Content is always solid.
-- **Simple, sturdy motion:** glass (menus, dialogs, panels, snackbars, tooltips) emerges out of what caused it, its content fading in behind (Emerge), ink (state fills) moves with a subtle liquid spring, shared axis between views; only movement and fades, on M3 Expressive springs.
+- **Simple, sturdy motion:** glass (menus, dialogs, panels, snackbars, tooltips) emerges out of what caused it, its content fading in behind (Emerge), ink (state fills) moves with a subtle liquid spring, shared axis between views; only movement and fades, on Orion's springs.
 
-When a question isn't answered here or in the references, do what stock Material 3 Expressive does. That keeps every app
-predictable and lets M3 guidance apply directly. Inventing new components, colors or radii is how a design system drifts.
+When a question isn't answered here or in the references, do what the existing components do. That keeps every app
+predictable. Inventing new components, colors or radii is how a design system drifts.
 
 ## Get the files
 
@@ -124,7 +124,7 @@ S4.theme.restore('my-app-theme', { seed: '#a33a12', corners: 'soft', display: 's
 | Dial | Values | Reach for it when |
 |---|---|---|
 | `seed` (+ `variant`) | any color, or a named accent; variant `auto` (default) keeps a muted or deep seed's own color | the app has a brand color |
-| `surfaces` | `neutral` (default), `tinted` | the app should be colored all over, Material You style |
+| `surfaces` | `neutral` (default), `tinted` | the app should be colored all over |
 | `gray` | `pure` (default), `warm`, `cool` | only when the person asks for a warmer or cooler gray: never pick it yourself, whatever the kind of app. Light and dark are neutral by default apart from the accent; warm and cool tint light mode only (dark stays neutral) |
 | `page` | `plain` (default), `soft` | dashboards and card-heavy screens: white cards on a soft gray page |
 | `corners` | `round` (default), `soft`, `firm` | soft: friendly but less playful. firm: dense professional tools. Never sharper |
@@ -286,7 +286,7 @@ app's own stylesheet (decision 0053). A custom corner is `--s4-shape-control` on
 - Window buttons: on a Mac and in an installed web app the system draws them. Only a frameless Windows or Linux shell draws `.s4-window-controls` (Minimize, Maximize, Close as `.s4-window-control[data-window-action]`, empty buttons with an `aria-label`): full cells to the window's top and end edges so the corner hits Close (decision 0072); never restyle them smaller or pad them away from the edge.
 - Settings is a view with categories, search and instant changes with Undo (mod+comma), never a dialog. Standard keys: mod+N/O/S/W/Z, mod+Shift+Z, mod+F, mod+comma, F2 (Enter on a Mac) to rename, Shift+F10 for the context menu. Put `data-density` on `<html>` so menus and panels follow it.
 
-**Two color modes** (decision 0052): neutral (default: white or near-black surfaces, the seed is an accent) and tinted (`S4.theme({ seed, surfaces: 'tinted' })`: every surface takes the color, the M3 Expressive look). Use tinted when the user asks for a color-themed app or the app already is one; never mix. **Nested corners are concentric:** something rounded sitting tight in a rounded container's corner has radius = outer radius minus the gap (`calc(var(--s4-shape-dialog) - var(--s4-space-2))`), or is a pill. **Glass is only for what floats over content;** a toolbar in the page flow is a solid joined button group.
+**Two color modes** (decision 0052): neutral (default: white or near-black surfaces, the seed is an accent) and tinted (`S4.theme({ seed, surfaces: 'tinted' })`: every surface takes the color). Use tinted when the user asks for a color-themed app or the app already is one; never mix. **Nested corners are concentric:** something rounded sitting tight in a rounded container's corner has radius = outer radius minus the gap (`calc(var(--s4-shape-dialog) - var(--s4-space-2))`), or is a pill. **Glass is only for what floats over content;** a toolbar in the page flow is a solid joined button group.
 
 **Three kinds of place** (decision 0050): a **view** (`.s4-view`, a destination in the navigation); a **page** (`<section class="s4-subpage" data-page="order" hidden>`, opened with `data-page-open="order" data-page-id="42"`: going *into* one thing, with Back in the bar, its own title and URL `#view/page/id`; fill it in its `s4-open { id }` event); and acting **in place** (the ladder below). Reading or working on one item is a page, never a dialog.
 
@@ -338,7 +338,7 @@ app's own stylesheet (decision 0053). A custom corner is `--s4-shape-control` on
 **Type and writing**
 - `humanist`, `rounded` and `geometric` are system stacks: on Android and Linux they often fall back to plain sans. A brand whose face matters ships one file in a `custom` stack.
 - Use the type scale classes (`.s4-headline-small`, `.s4-title-medium`, `.s4-body-medium`, `.s4-label-large`…) or the
-  `--md-sys-typescale-*` tokens; add `.s4-emphasized` for the M3 Expressive weight on a key number or title.
+  `--md-sys-typescale-*` tokens; add `.s4-emphasized` for the emphasized weight on a key number or title.
 - Numbers people compare (amounts, counts, dates, IDs) get `.s4-num` (tabular figures); in a table cell or header it also
   right-aligns the column (a column of `.s4-num` cells right-aligns its header by itself; `.num` is the older name).
 - Editorial pages: `.s4-kicker` above a title or as a post's section (real small capitals where the face has them,

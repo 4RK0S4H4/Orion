@@ -1,6 +1,6 @@
 # App Shell
 
-The page frame: navigation, top app bar and content, adapting to the window size class (M3 canonical layout).
+The page frame: navigation, top app bar and content, adapting to the window size class (canonical layouts).
 
 ```html
 <div class="s4-app">
