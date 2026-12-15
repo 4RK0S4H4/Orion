@@ -1,5 +1,5 @@
 {
-  "$description": "Stock M3 Expressive corner scale (decision 0001: Shape A) and which step each component uses.",
+  "$description": "Orion corner scale (decision 0001: Shape A) and which step each component uses.",
   "md": {
     "sys": {
       "shape": {
@@ -79,11 +79,11 @@
       },
       "button": {
         "$value": "{s4.shape.control}",
-        "$description": "All button sizes at rest (M3 Expressive round buttons)."
+        "$description": "All button sizes at rest (Orion round buttons)."
       },
       "button-pressed": {
         "$value": "{md.sys.shape.corner.large}",
-        "$description": "Buttons square off while pressed (M3 Expressive shape morph)."
+        "$description": "Buttons square off while pressed (Orion shape morph)."
       },
       "icon-button": {
         "$value": "{s4.shape.control}"

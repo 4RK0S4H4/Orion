@@ -38,7 +38,7 @@ the same thing is shown, it is a button group. If it narrows a collection and th
 
 Children are `.s4-button` or `.s4-icon-button`; the group follows their `data-size` (xs 32, s 40, m 56, l 96, xl 136).
 In a connected group their `data-variant` does not matter: every option is words on the track. Standard groups have
-the M3 Expressive press interaction: the pressed button widens ~15% while its neighbours give way.
+the press interaction: the pressed button widens ~15% while its neighbours give way.
 
 **Behaviour** (`button-group.js`): manages `aria-pressed` for `data-select`, fires `s4-change { value, values, button }`
 on the group (`value` is the pressed button's `value` attribute, or the array of values for multi). Connected and

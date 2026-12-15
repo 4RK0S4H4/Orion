@@ -1,6 +1,6 @@
 # Top App Bar
 
-The screen's title, its navigation button and up to three actions. M3 Expressive small, medium and large bars.
+The screen's title, its navigation button and up to three actions. Small, medium and large bars.
 
 ```html
 <header class="s4-top-app-bar">

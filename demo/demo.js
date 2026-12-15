@@ -165,7 +165,7 @@
   /* Settings: theme controls (patterns.md) */
   $('#mode').addEventListener('s4-change', function (e) { S4.theme({ mode: e.detail.value }); });
   $('#contrast').addEventListener('s4-change', function (e) { S4.theme({ contrast: +e.detail.value }); });
-  /* decision 0052: off = neutral surfaces with the color as an accent; on = every surface takes the color (M3 Expressive) */
+  /* decision 0052: off = neutral surfaces with the color as an accent; on = every surface takes the color */
   $('#tinted').addEventListener('change', function () { S4.theme({ surfaces: this.checked ? 'tinted' : 'neutral' }); });
   /* the brand dials (decision 0055): data-brand-dial groups set and follow S4.theme by themselves (swatches.js, theme-controls) */
   /* themes on any container (issue 52): the navigation alone in dark mode, whatever the page is in */

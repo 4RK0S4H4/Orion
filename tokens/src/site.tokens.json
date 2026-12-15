@@ -1,5 +1,5 @@
 {
-  "$description": "Websites (issue 53): a fluid display scale for site headings, section rhythm and site widths. Sizes grow with the window between a 360 phone and a 1280 desktop, from the phone size of an M3 role to the desktop size of the next one up. App type is not touched: apps keep the fixed M3 roles.",
+  "$description": "Websites (issue 53): a fluid display scale for site headings, section rhythm and site widths. Sizes grow with the window between a 360 phone and a 1280 desktop, from the phone size of an role to the desktop size of the next one up. App type is not touched: apps keep the fixed color roles.",
   "s4": {
     "site": {
       "hero": {

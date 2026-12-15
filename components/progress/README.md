@@ -1,6 +1,6 @@
 # Progress
 
-Shows that something is happening (M3 Expressive): linear or circular, determinate or indeterminate. M3E details: a 4dp
+Shows that something is happening: linear or circular, determinate or indeterminate. Details: a 4dp
 gap between the indicator and the track, rounded ends, and a stop dot at the end of a linear track.
 
 ```html

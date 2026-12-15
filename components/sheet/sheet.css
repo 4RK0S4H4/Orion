@@ -1,4 +1,4 @@
-/* Floating panels (decision 0043; they replace M3's bottom and side sheets, and keep the class names)
+/* Floating panels (decision 0043; they replace the bottom and side sheets, and keep the class names)
    <button class="s4-button" data-sheet="add-expense">Add Expense</button>
    <dialog class="s4-bottom-sheet" id="add-expense" aria-labelledby="ae-h">
      <h2 class="s4-sheet-title" id="ae-h">Add Expense</h2>

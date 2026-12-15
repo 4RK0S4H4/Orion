@@ -1,6 +1,6 @@
 # Badge
 
-Shows that something is new, or how many items need attention (M3). Error and on-error.
+Shows that something is new, or how many items need attention. Error and on-error.
 
 ```html
 <span class="s4-badge"></span>          <!-- small: 6dp dot -->
@@ -17,7 +17,7 @@ Shows that something is new, or how many items need attention (M3). Error and on
 |---|---|---|
 | `.s4-badge` (empty) | small: 6dp dot | — |
 | `.s4-badge` with text | large: 16 high, at least 16 wide, 4 side padding, label-small, tabular figures | — |
-| `.s4-badge-host` | wraps an icon; the small dot sits in the icon's top-end corner, a large badge starts 12dp in from the icon's end with its bottom 14dp below the icon's top (M3 / Compose `BadgedBox` offsets) | — |
+| `.s4-badge-host` | wraps an icon; the small dot sits in the icon's top-end corner, a large badge starts 12dp in from the icon's end with its bottom 14dp below the icon's top (offsets) | — |
 
 Outside a host the badge sits inline, e.g. after a label in a list item or tab.
 

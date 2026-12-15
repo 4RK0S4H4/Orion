@@ -24,7 +24,7 @@
                focus order follows the visual order
    Usage: node tests/reach.mjs [--pass=rtl,print,...] [--only=text] [--workers=4] [--shots=dir] [--browser=chromium|webkit|firefox]
    --browser picks the engine (default chromium); CI's "browsers" job runs WebKit and Firefox (round 0066).
-   Zoom method: browsers have no scripting API for text-only zoom, and the type scale is in px (the M3 dp scale,
+   Zoom method: browsers have no scripting API for text-only zoom, and the type scale is in px (the dp scale,
    deliberately), so a root font-size of 200% would change nothing. The pass instead doubles the computed font size
    and line height of every element (what Android's font scale, iOS Larger Text and Firefox's text-only zoom do),
    while boxes keep their own sizes: that finds every container that clips or overlaps text. The reflow pass loads

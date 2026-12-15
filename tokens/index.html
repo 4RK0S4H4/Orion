@@ -95,17 +95,17 @@ footer a{color:inherit}
 
   <section id="color"><h2>Color</h2><p>The default monochrome scheme from Material Color Utilities. Each swatch is a role with its matching “on” role, the contrast ratio measured live, and the ratio it needs in brackets (4.5 for text, 3 for outlines). The build fails if any pair in the default scheme drops below WCAG AA.</p><div class="grid" id="colors" style="--min:220px"></div></section>
 
-  <section id="type"><h2>Typography</h2><p>Inter on the M3 type scale. Emphasized weights (M3 Expressive) appear in the right column of each row.</p><div id="types"></div></section>
+  <section id="type"><h2>Typography</h2><p>Inter on the type scale. Emphasized weights appear in the right column of each row.</p><div id="types"></div></section>
 
-  <section id="shape"><h2>Shape</h2><p>The stock M3 Expressive corner scale, then which step each component uses.</p><div class="grid" id="shapes" style="--min:140px"></div><div class="pane" style="margin-top:var(--s4-space-4)"><div class="kv" id="shape-map"></div></div></section>
+  <section id="shape"><h2>Shape</h2><p>The corner scale, then which step each component uses.</p><div class="grid" id="shapes" style="--min:140px"></div><div class="pane" style="margin-top:var(--s4-space-4)"><div class="kv" id="shape-map"></div></div></section>
 
-  <section id="spacing"><h2>Spacing and Size</h2><p>A 4dp grid. Component sizes are M3's; every interactive target is at least 48dp.</p><div class="grid" style="--min:320px"><div class="pane" id="spaces" style="display:flex;flex-direction:column;gap:var(--s4-space-2)"></div><div class="pane"><div class="kv" id="sizes"></div></div><div class="pane"><div class="kv" id="layout"></div></div></div></section>
+  <section id="spacing"><h2>Spacing and Size</h2><p>A 4dp grid. Component sizes are fixed tokens; every interactive target is at least 48dp.</p><div class="grid" style="--min:320px"><div class="pane" id="spaces" style="display:flex;flex-direction:column;gap:var(--s4-space-2)"></div><div class="pane"><div class="kv" id="sizes"></div></div><div class="pane"><div class="kv" id="layout"></div></div></div></section>
 
-  <section id="elevation"><h2>Elevation</h2><p>M3 shows depth with tonal surfaces first; shadows are for FABs, menus and elevated components.</p><div class="grid" id="elevs" style="--min:150px"></div></section>
+  <section id="elevation"><h2>Elevation</h2><p>Orion shows depth with tonal surfaces first; shadows are for FABs, menus and elevated components.</p><div class="grid" id="elevs" style="--min:150px"></div></section>
 
-  <section id="motion"><h2>Motion</h2><p>M3 Expressive springs, turned into CSS <code>linear()</code> easings by the build. Spatial springs move things and may overshoot; effects springs fade and recolor and never do; calm springs land exactly on their target (container transforms collapsing back into their source). Reduced motion makes spatial springs instant.</p><div class="grid" id="springs" style="--min:300px"></div></section>
+  <section id="motion"><h2>Motion</h2><p>Orion springs, turned into CSS <code>linear()</code> easings by the build. Spatial springs move things and may overshoot; effects springs fade and recolor and never do; calm springs land exactly on their target (container transforms collapsing back into their source). Reduced motion makes spatial springs instant.</p><div class="grid" id="springs" style="--min:300px"></div></section>
 
-  <section id="state"><h2>State</h2><p>M3 state layers in the content color, the focus ring (3dp secondary, 2dp outside) and disabled opacities.</p><div class="grid" style="--min:140px" id="states"></div></section>
+  <section id="state"><h2>State</h2><p>State layers in the content color, the focus ring (3dp secondary, 2dp outside) and disabled opacities.</p><div class="grid" style="--min:140px" id="states"></div></section>
 
   <section id="glass"><h2>Glass</h2><p>Very clear glass (decision 0004): 60% of <code>surface-container</code> over a 16px blur with saturation, plus a gentle compression of what shows through so text on it meets WCAG AA over any backdrop, for every seed. A hairline marks the edge that faces content. Scroll the list under the bar. High contrast, reduced transparency and browsers without blur turn it solid.</p>
     <div class="grid" style="--min:320px"><div class="glass-stage"><div class="scroll" id="glass-rows"></div><div class="float">Bills</div></div><div class="pane"><div class="kv" id="glass-kv"></div></div></div></section>

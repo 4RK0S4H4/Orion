@@ -46,8 +46,8 @@ stale: fix this page. Where this page and the code disagree, see [Discrepancies]
   never drop one or swap it for the nearest stock component (a chart is not a calendar). An element Orion lacks is made
   from Orion's rules (tokens, filled, round, a named motion pattern or none, text beside the picture, both color modes),
   first in the app's stylesheet, then in `components/` once it is general. [0053]
-- **Material 3 Expressive plus one personal layer**: M3 color roles from one seed, M3 type and shape scales, springs;
-  and clear, contrast-guaranteed glass on what floats. Content is always solid. [0004, 0020, 0021]
+- **Orion is its own design language**: color roles from one seed on a neutral base, Inter on a fixed type scale, round filled
+  shapes, named springy motion, and clear, contrast-guaranteed glass on what floats. Content is always solid. [0004, 0020, 0021, 0103]
 - **Filled, never outlined.** Buttons, fields, chips and cards are filled; the focus ring is the only line. [0023, 0024]
 - **No shadows.** Depth on glass comes from the transparency; solid things sit flat. [0013, 0017]
 - **Round where you click, medium-round where you type, never sharp.** [0023, 0024, 0025, 0055, 0092]
@@ -79,7 +79,7 @@ stale: fix this page. Where this page and the code disagree, see [Discrepancies]
   neutral surfaces at 3:1 or more. [0045]
 
 ### Two color modes
-- **Neutral** (default) and **tinted** (`S4.theme({ seed, surfaces: 'tinted' })`, `data-surfaces="tinted"`, the M3E
+- **Neutral** (default) and **tinted** (`S4.theme({ seed, surfaces: 'tinted' })`, `data-surfaces="tinted"`, the
   everything-is-colored look) are both first class. Never design for only one; keep an already tinted app tinted. [0052]
 
 ### Base grays
@@ -130,7 +130,7 @@ stale: fix this page. Where this page and the code disagree, see [Discrepancies]
   a character the app cut lacks, or a weight under 400, loads `inter-variable.woff2` with its own `@font-face` after
   Orion's. `npm run check:font` fails a template or runtime script that uses a character its cut lacks
   (`tests/fixtures/bad-glyph.html`). [0007, 0063, 0066, 0094]
-- The 15 M3 roles with M3 sizes and line heights; **letter spacing tuned for Inter**, not Roboto. [0055]
+- The 15 roles with sizes and line heights; **letter spacing tuned for Inter**, not Roboto. [0055]
 - Display, headline and title-large are weight 600; titles and labels 500; body 400; emphasized (700) for the one moment
   that needs more. [0055]
 - Body text is 16px (`body-large`); `body-medium` (14px) for dense secondary content. Tabular figures on anything compared
@@ -157,6 +157,8 @@ stale: fix this page. Where this page and the code disagree, see [Discrepancies]
 - **No sharp corners anywhere a hover or press layer shows** (list segments 12, `--s4-shape-list-segment`; list groups 20,
   `--s4-shape-list-group`). A state layer never has a square corner, including a fused multi-select option's seam. [0025,
   round 0067]
+- **No novelty shapes**: no cookie, clover, flower or blob, no polygon, `path()` or `shape()` clip, no changing form between shapes
+  (a button's pill-to-square press stays). The page checker and `check:words` fail them. [0101]
 - **Nested corners are concentric**: inner radius = outer radius minus the gap, or a full pill (the suite fails a
   mismatch). Press-to-square never inside a rounded container. [0043, 0052]
 - **A checkbox is a rounded square**: `min(box × 0.28, --s4-shape-control / 3)`, so 28% of the box on `round` and a third
@@ -551,6 +553,14 @@ Do, then offer Undo, instead of "Are you sure?".
   direct-manipulation action has a keyboard path (swipe actions take Tab; Shift+Space starts selecting).
 - Undo restores an item at its original index (`table.remove` then `table.restore`); several pending Undos each stay
   undoable. [0076]
+
+- **Precise controls go by where the finger is.** What picks a value or a place (a slider's value or stop, a reorder's landing
+  spot, a swipe action that commits) decides on the input's position at release, never a fast throw, and settles smoothly to
+  what the input chose. A gesture that opens or closes something (a dialog or panel swiped down) may use a flick (owner refined,
+  2026-12-14). Native scroll momentum is the system's. [0101]
+- **Rounded while reordering.** From the lift until the drop has settled, every row of a `[data-reorder]` list is fully rounded
+  (`data-reordering`; a segmented list's rows take the group corner), so nothing goes small or square as rows change places;
+  the radius never animates. [0101]
 
 ### Selecting several [0078]
 - One selection model (`components/core/select.js`, `S4.util.multiselect`) drives every collection that selects several:

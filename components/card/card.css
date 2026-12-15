@@ -1,4 +1,4 @@
-/* Card (M3)
+/* Card
    <article class="s4-card" data-variant="elevated|filled|outlined">
      <div class="s4-card-media"><img src="…" alt=""></div>
      <div class="s4-card-body"><h3 class="s4-card-title">Title</h3><p class="s4-card-supporting">Text</p></div>
@@ -128,7 +128,7 @@
   }
   .s4-card-actions:first-child { padding-top: var(--_pad); }
 
-  /* ---------- disabled (M3: container at 38%, content on-surface at 38%, outline on-surface at 12%) ---------- */
+  /* ---------- disabled (container at 38%, content on-surface at 38%, outline on-surface at 12%) ---------- */
   .s4-card:is(:disabled, [aria-disabled="true"]) {
     --_bg: color-mix(in srgb, var(--md-sys-color-surface) calc(var(--md-sys-state-disabled-content-opacity) * 100%), transparent);
     --_fg: color-mix(in srgb, var(--md-sys-color-on-surface) calc(var(--md-sys-state-disabled-content-opacity) * 100%), transparent);

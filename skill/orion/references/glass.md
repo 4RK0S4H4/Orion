@@ -4,8 +4,7 @@
 **Tokens:** `--s4-glass-*` · **CSS:** `components/glass/glass.css` · decided in the
 [Glass Lab](https://4rk0s4h4.github.io/Orion/explore/glass.html) ([decision 0004](../decisions/0004-glass.md))
 
-Orion is Material 3 Expressive with one personal layer: very clear, Liquid Glass-inspired glass on the things that float
-above content. Content itself is always solid.
+Orion's glass is very clear and Liquid Glass-inspired, on the things that float above content. Content itself is always solid.
 
 ## The rules
 
@@ -87,7 +86,7 @@ a shade or a line on only some sides, a line wider than one CSS pixel, and a doc
 floating glass whose line, laid over its own glass, is less than 1.2:1 from it (`tests/fixtures/bad-edge-color.html`: a fixed
 white line on a light FAB and on light glass, about 1.1:1; Orion's own line reads 1.27 to 1.64:1, the same at 1x and 3x).
 
-**Modal** glass (decision 0064): a dialog or a modal floating panel sits over a scrim that already sets it apart, so the page showing through it is only noise behind its question or form. It is tinted `--s4-glass-tint-opacity-modal` (90%) instead of 75%. A tool panel (`data-modeless`, decision 0054) leaves the page live and keeps the float tint. The scrim is `--s4-scrim-opacity`: 16% in light mode (half of M3's 32%: a gray page was the loudest thing about a dialog), 32% in dark mode and in high contrast.
+**Modal** glass (decision 0064): a dialog or a modal floating panel sits over a scrim that already sets it apart, so the page showing through it is only noise behind its question or form. It is tinted `--s4-glass-tint-opacity-modal` (90%) instead of 75%. A tool panel (`data-modeless`, decision 0054) leaves the page live and keeps the float tint. The scrim is `--s4-scrim-opacity`: 16% in light mode (half of the 32%: a gray page was the loudest thing about a dialog), 32% in dark mode and in high contrast.
 
 **Dense** glass (GitHub #10): glass that carries sentences over a busy page takes the modal tint without being modal: `--s4-glass-tint-opacity-dense` (90%, 96% on a phone under 600 wide). It is opt-in only: nothing turns dense by itself, and every other glass keeps 75%. Mark `data-glass="dense"` on a menu or popup whose items are sentences, over busy text (a list of rows or tinted tiles, where the text behind reads through its own lines at 75%); a menu with short two-line items stays at 75%. `check-glass` proves text and items on it as at the float tint. Medium contrast keeps the firmer of the two; high contrast, reduced transparency and `data-glass="off"` stay solid.
 

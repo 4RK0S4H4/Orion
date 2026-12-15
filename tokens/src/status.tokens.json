@@ -1,5 +1,5 @@
 {
-  "$description": "Status colors outside the M3 roles (decision 0043): the plain green, amber, blue and red other frameworks use, fixed (not derived from the seed) so status never changes meaning with the accent. Error stays the M3 error role.",
+  "$description": "Status colors outside the color roles (decision 0043): the plain green, amber, blue and red other frameworks use, fixed (not derived from the seed) so status never changes meaning with the accent. Error stays the error role.",
   "s4": {
     "color": {
       "$type": "color",

@@ -1,5 +1,5 @@
 {
-  "$description": "M3 state layers and the focus ring (decision 0001: States A).",
+  "$description": "state layers and the focus ring (decision 0001: States A).",
   "md": {
     "sys": {
       "state": {
@@ -27,11 +27,11 @@
         "disabled": {
           "container-opacity": {
             "$value": 0.12,
-            "$description": "M3: disabled containers are on-surface at 12%."
+            "$description": "Disabled containers are on-surface at 12%."
           },
           "content-opacity": {
             "$value": 0.38,
-            "$description": "M3: disabled text and icons are on-surface at 38%."
+            "$description": "Disabled text and icons are on-surface at 38%."
           }
         }
       }
@@ -56,14 +56,14 @@
       "ring-color": {
         "$type": "color",
         "$value": "{md.sys.color.secondary}",
-        "$description": "M3 focus indicator: 3dp secondary, 2dp outside the component."
+        "$description": "focus indicator: 3dp secondary, 2dp outside the component."
       }
     },
     "scrim": {
       "opacity": {
         "$type": "number",
         "$value": 0.16,
-        "$description": "Scrim behind modal surfaces: md.sys.color.scrim at this opacity. Decision 0064: half of M3's 32% in light mode, where a gray page was the loudest thing about a dialog; dark mode keeps 32% (a dark page barely dims) and high contrast keeps the firm scrim.",
+        "$description": "Scrim behind modal surfaces: md.sys.color.scrim at this opacity. Decision 0064: half of the earlier 32% in light mode, where a gray page was the loudest thing about a dialog; dark mode keeps 32% (a dark page barely dims) and high contrast keeps the firm scrim.",
         "$extensions": {
           "com.s4.modes": {
             "dark": 0.32,

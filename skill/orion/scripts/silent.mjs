@@ -77,6 +77,16 @@ export function silentAudit() {
     if (bad) out.shape.push(`${path(el)} ("${(el.getAttribute('aria-label') || el.textContent).trim().replace(/\s+/g, ' ').slice(0, 20)}") draws the browser's own ${cs['border' + bad + 'Style']} border (${cs['border' + bad + 'Width']}): nothing is outlined, reset the border`);
   }
 
+  /* no novelty shapes (decision 0101): Orion's shapes are rounded rectangles and circles; a polygon, path() or shape() clip,
+     or a mask-image drawing a cookie, flower or blob on an element of Orion's, is a novelty shape; Orion leaves them behind.
+     Rectangular inset() clips and the check mark masks are fine. */
+  for (const el of document.querySelectorAll('[class*="s4-"]')) {
+    if (skip(el) || !shown(el)) continue;
+    const cs = getComputedStyle(el), cp = cs.clipPath || '', m = cs.maskImage || cs.webkitMaskImage || '';
+    if (/^(polygon|path|shape|circle|ellipse)\(/.test(cp)) out.shape.push(`${path(el)} is clipped to a ${cp.split('(')[0]}(): Orion draws rounded rectangles and circles with border-radius, never a novelty shape (decision 0101)`);
+    else if (/url\(/.test(m) && /\/s4-(shape|badge|avatar|card|button|fab|chip)/.test(el.className) && el.getBoundingClientRect().width > 24) out.shape.push(`${path(el)} is masked to a drawn shape: Orion draws rounded rectangles and circles with border-radius, never a novelty shape (decision 0101)`);
+  }
+
   /* unknown s4- classes */
   if (known.size) {
     const seen = new Set();

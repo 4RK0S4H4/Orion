@@ -1,6 +1,6 @@
 # Icon Button
 
-Runs one action with one icon. M3 Expressive icon buttons: four variants, five sizes, three widths, round or square,
+Runs one action with one icon. Four variants, five sizes, three widths, round or square,
 toggleable, with the same press morph as the [button](../button/).
 
 ```html
@@ -13,13 +13,13 @@ toggleable, with the same press morph as the [button](../button/).
 | Attribute | Values | Default |
 |---|---|---|
 | `aria-label` | what the button does, Title Case | required |
-| `data-variant` | `standard`, `filled`, `tonal`, `outlined` (M3's name, kept; it draws a neutral filled container, decision 0023) | `standard` (no container, on-surface-variant icon) |
+| `data-variant` | `standard`, `filled`, `tonal`, `outlined` (the old name, kept; it draws a neutral filled container, decision 0023) | `standard` (no container, on-surface-variant icon) |
 | `data-size` | `xs` (32), `s` (40), `m` (56), `l` (96), `xl` (136); icons 20 / 24 / 24 / 32 / 40 | `s` |
 | `data-width` | `narrow`, `default`, `wide` (e.g. s: 32 / 40 / 52) | `default` |
 | `data-shape` | `round`, `square` | `round` |
 | `data-toggle` + `aria-pressed` | toggle; `data-icon-on/off` swap the icon, `data-label-on/off` swap the `aria-label` | — |
 
-Toggle colors (M3 Expressive): standard selected = primary icon; filled unselected = surface-container with
+Toggle colors: standard selected = primary icon; filled unselected = surface-container with
 on-surface-variant icon, selected = primary / on-primary; tonal unselected = secondary-container, selected = secondary /
 on-secondary; outlined selected = inverse-surface. A selected toggle swaps shape (round → square, square → round).
 `icon-button.js` flips `aria-pressed` and fires `s4-toggle { pressed }`; inside a selecting [button group](../button-group/)
@@ -36,8 +36,8 @@ spot; **tonal** for a strong secondary action; `outlined` (a neutral fill) next 
 - Don't use an icon button when the icon alone isn't clear; use a [button](../button/) with a label.
 - Don't color a per-row delete red.
 
-**Accessibility:** native `<button>`; 48dp touch target at every size; the M3 focus ring; toggles expose `aria-pressed`;
-disabled uses M3's 12% / 38%; forced-colors mode draws a border on contained variants.
+**Accessibility:** native `<button>`; 48dp touch target at every size; the focus ring; toggles expose `aria-pressed`;
+disabled uses the 12% / 38%; forced-colors mode draws a border on contained variants.
 
 **Tokens:** `--s4-shape-icon-button`, `--md-sys-shape-corner-*` (square and pressed shapes), `--s4-size-icon-button`,
 `--s4-size-button-*`, `--s4-size-icon*`, `--md-sys-motion-spring-fast-spatial` (shape morph), `--md-sys-state-*`.

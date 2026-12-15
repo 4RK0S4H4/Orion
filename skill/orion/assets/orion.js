@@ -153,7 +153,7 @@
 
   /* ---------- motion ---------- */
   var reduce = matchMedia('(prefers-reduced-motion: reduce)');
-  /* Orion's springs are --s4-motion-spring-*, M3's --md-sys-motion-spring-* */
+  /* Orion's springs are --s4-motion-spring-*, the --md-sys-motion-spring-* */
   var SPRING_TOKEN = function (n) { return (S4.util.css('--s4-motion-spring-' + n + '-duration') ? '--s4-motion-spring-' : '--md-sys-motion-spring-') + n; };
   S4.motion = {
     /* { duration (ms), easing } for a spring name: fast-spatial, spatial, slow-spatial, fast-effects, effects, slow-effects, *-calm */
@@ -223,7 +223,7 @@
      S4.theme({ seed: '#0b57d0', variant: 'vibrant', surfaces: 'neutral'|'tinted', mode: 'system'|'light'|'dark', contrast: 0|0.5|1, save: 'app-key' })
      plus the brand dials (corners, gray, page, display, text, displayWeight, energy, scale, headings), density and the app
      defaults (buttons, cards, lists, rail): S4.theme.keys names the attribute each writes, S4.theme.dials the values.
-     Monochrome (no seed) uses the roles already in tokens.css. A seed generates every M3 role with Material Color
+     Monochrome (no seed) uses the roles already in tokens.css. A seed generates every role with Material Color
      Utilities (m3color.js, loaded on demand) for light and dark, written in the same zero-specificity blocks as
      tokens.css, so device dark mode and high contrast keep working. */
   /* Decision 0045: Orion takes any color as its accent (S4.theme({ seed: '#0b57d0' }) or a named one from
@@ -1977,7 +1977,7 @@ S4.register('nav-rail', function (scope) {
     }).observe(rail, { attributes: true, attributeFilter: ['data-expanded'] });
     rail.addEventListener('transitionend', function (e) { if (e.target === rail && e.propertyName === 'inline-size' && moving) settle(); });
 
-    /* data-expand="auto": expanded on large windows (1200 and up, M3 Expressive), collapsed below, until the person
+    /* data-expand="auto": expanded on large windows (1200 and up, Orion), collapsed below, until the person
        uses the toggle (their choice then sticks for the page's life) */
     var chosen = false;
     /* decision 0043: auto is the default, so labels show beside the icons whenever there is room. data-expand="off"
@@ -3743,6 +3743,8 @@ S4.register('accordion', function (scope) {
     item.style.position = 'fixed'; item.style.left = '0'; item.style.top = '0'; item.style.margin = '0'; item.style.boxSizing = 'border-box';
     item.style.inlineSize = r0.width + 'px'; item.style.blockSize = r0.height + 'px';
     item.setAttribute('data-dragging', ''); document.documentElement.setAttribute('data-s4-dragging', '');
+    /* from the lift every row of these lists takes its full rounded corners, all in this one frame (0101), so no row goes small or square as the others change places */
+    lists.forEach(function (l) { l.setAttribute('data-reordering', ''); });
     function follow() {
       item.style.transform = 'none';
       var r = item.getBoundingClientRect();
@@ -3792,7 +3794,9 @@ S4.register('accordion', function (scope) {
       if (keep === null) item.removeAttribute('style'); else item.setAttribute('style', keep);
       var rest = item.getBoundingClientRect();
       item.removeAttribute('data-dragging'); document.documentElement.removeAttribute('data-s4-dragging');
-      S4.transition.move(item, shown.left - rest.left, shown.top - rest.top);   /* it settles where it belongs */
+      var settled = S4.transition.move(item, shown.left - rest.left, shown.top - rest.top);   /* it settles where it belongs */
+      /* the list returns to its resting corners once the item has settled (one frame, never an animated radius) */
+      Promise.resolve(settled).then(function () { lists.forEach(function (l) { l.removeAttribute('data-reordering'); }); }, function () { lists.forEach(function (l) { l.removeAttribute('data-reordering'); }); });
       var toList = item.parentElement, to = kids(toList).indexOf(item);
       if (!cancel && (toList !== fromList || to !== fromIndex)) {
         S4.util.emit(toList, 's4-reorder', { item: item, from: fromIndex, to: to, fromList: fromList, toList: toList });

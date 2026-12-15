@@ -86,7 +86,7 @@ inside of `orion.js`) can change at any time.
   `data-modified`, `data-resizable` (splits and the rail), `data-resize-key`, `data-native-menu`, `data-shell`, `data-platform`,
   `data-window-blurred`, `data-window-state`, `data-autofocus`, `data-placement`, `data-range-end`, …
 - **ARIA state** as the styling hook: `aria-pressed`, `aria-selected`, `aria-current`, `aria-expanded`, `aria-checked`.
-- **Tokens**: every `--md-sys-*` and `--s4-*` custom property in `tokens/tokens.css` (not `--_*`).
+- **Tokens**: every `--md-sys-*` and `--s4-*` custom property in `tokens/tokens.css` (not `--_*`). `--md-sys-*` is a historical token namespace: Orion's own roles and scales keep those names so apps never break; renaming it would be a breaking change under decision 0075.
 - **Public knobs**: `--s4-content-max`, `--s4-gap`, `--s4-min`, `--s4-split-list`, `--s4-split-support`, `--s4-stat-min`,
   `--s4-pane-padding`, `--s4-app-inset-bottom` (read only), `--s4-nav-rail-expanded-width`, `--s4-inspector-width`, `--s4-tree-guides`.
 - **JavaScript**: `S4.theme(…)`, `S4.theme(options, element)` (a scoped theme), `S4.theme.restore(key, defaults)`, `S4.theme.audit()`, `S4.theme.dials/keys`, `S4.transition.energy(el)`, `S4.snackbar(…)`, `S4.app.go(app, view)`,

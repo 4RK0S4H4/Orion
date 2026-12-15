@@ -7,7 +7,7 @@ and what Orion will not become**. Change it only with the owner.
 
 **A framework for any app, in one recognisable language.** Three things together:
 
-1. **A look:** any accent color on a neutral base (or, when an app asks for it, the fully tinted M3 Expressive mode), filled and round, concentric corners, glass only on what floats, one motion philosophy.
+1. **A look:** any accent color on a neutral base (or, when an app asks for it, the fully tinted mode), filled and round, concentric corners, glass only on what floats, one motion philosophy.
 2. **A set of behaviours:** where new things open (the placement ladder), how you go into a thing and back (pages),
    how lists, forms, charts and loading behave. The behaviours are as much "Orion" as the colors are.
 3. **A skill** that applies both the same way every time, plus checks that fail when something drifts.
@@ -17,7 +17,7 @@ ready for production", looking good on a phone and on a desktop.
 
 ## What it will not become
 
-- **Not a clone of Material.** M3 is the foundation for roles and scales; the language on top is Orion's own.
+- **Not a copy of another system.** Orion's roles, scales, components and behaviours are its own, and stay named and fixed.
 - **Not a kit of parts without opinions.** Every component says when to use it and when not to. If two things can do
   one job, one of them goes.
 - **Not a dependency tree.** One stylesheet, one script, no build step for apps. Playwright is the only tool, for tests.

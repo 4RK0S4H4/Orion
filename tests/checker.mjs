@@ -148,6 +148,7 @@ const CASES = [
   ['bad-select-place.html', /mid-motion \(select opening, landed\): the list of the select "Category" starts 12px from the field's left \(start\) edge/, 'a select whose list is offset from its field (issue 193)'],
   ['bad-checkbox-round.html', /the checkbox [^\n]*\("Email Alerts"\) is drawn round \(corner \d+px on a 20px box\): a checkbox is a rounded square, only a radio is round/, 'a checkbox drawn as a circle (GitHub #8)'],
   ['bad-ua-border.html', /draws the browser's own outset border \(2px\): nothing is outlined/, 'a Orion button showing the browser\'s default outset border'],
+  ['bad-novelty-shape.html', /is clipped to a polygon\(\)[^\n]*never a novelty shape \(decision 0101\)/, 'an Orion avatar clipped to a flower polygon (a novelty shape, decision 0101)'],
 ];
 const ran = {};
 console.log('known-bad pages fail the page checker');

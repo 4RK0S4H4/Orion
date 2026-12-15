@@ -8,6 +8,6 @@ You may share and adapt the icons for any purpose, including commercially, as lo
 appropriate credit, link to the licence, and indicate if changes were made. Orion pages credit
 them as: "Solar icons by 480 Design (CC BY 4.0)".
 
-The arrows and chevrons drawn in Solar's Linear style at M3's stroke weight are unmodified Solar Linear icons.
+The arrows and chevrons drawn in Solar's Linear style at the stroke weight are unmodified Solar Linear icons.
 
 Full legal text: https://creativecommons.org/licenses/by/4.0/legalcode

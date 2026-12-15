@@ -5,7 +5,7 @@
 Read [`spec.md`](spec.md) for every rule that holds today, by topic (round 0074), [`framework.md`](framework.md) for how the
 system fits together and [`decisions/README.md`](decisions/README.md) for where each rule came from. The full log up to 2026-11-13 is in [`history/NEXT-2026-10-to-11-13.md`](history/NEXT-2026-10-to-11-13.md).
 
-## Now (2026-12-14, round 99, branch `round99/table-copy-feedback`): clearer feedback in tables that copy
+## Now (2026-12-15, round 99, branch `round99/table-copy-feedback`): clearer feedback in tables that copy
 
 The owner: "it's hard to tell if I actually copied it ... when I start dragging ideally the row hover doesn't happen ... I
 want a clearer indicator that it was copied." An amendment to decision [0099](decisions/0099-copy-boxes.md): in a table
@@ -19,7 +19,22 @@ Copy pack 7.99 of 8 KB (no budget raised; the pack is full: the next copy featur
 drag a range, copy a cell, a range and ticked rows); merge `round99/table-copy-feedback` into `s4-orion` (it sits on
 round 96 / round 0090's merged tip).
 
-## Before (2026-12-14, round 0089, branch `round89/switch-colors`): the switch speaks in color, built, waiting for the owner
+## Now (2026-12-15, round 0100, branch `round100/own-brand`): Orion is its own design language
+
+Decision [0103](decisions/0103-orion-is-its-own-design-language.md) (owner: "I want this to be its own thing"): every place
+Orion describes itself now uses its own words (README, hub, docs, component pages, token descriptions, skill and its
+description); `npm run check:words` fails the old phrases. The skill id stays `orion` and an installed plugin named
+`s4-orion` (if the owner has one) is not renamed here. **Next:** the owner reads the new identity paragraph and skill
+description; rounds 0095 and 0097 rebase onto this and reword any line `check:words` fails.
+
+## Now (2026-12-14, round 95, branch `round95/feel-rules`): how it feels, built
+
+Decision [0101](decisions/0101-how-it-feels.md) from the owner's How It Feels answers: precise controls by the finger (slider, reorder, committing swipe already were; the dialog and panel
+swipe-down keeps its flick, owner refined), every row rounded from the lift to the settle of a reorder
+(`data-reordering`), no novelty shapes (page-checker lint, words ban). Focus rings are another round. **Next:** the owner
+reviews reordering a segmented list on a phone; merge `round95/feel-rules` into `s4-orion`.
+
+## Now (2026-12-14, round 0089, branch `round89/switch-colors`): the switch speaks in color, built, waiting for the owner
 
 Decision [0100](decisions/0100-the-switch-speaks-in-color.md) amends 0097: the switch knob is not glass any more. Off and
 hovered, pressed or travelling it is the on size and color at the off place; turning off it keeps them until it arrives. The knob
