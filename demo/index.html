@@ -79,9 +79,9 @@
               <div class="s4-card-actions"><button class="s4-button" data-variant="tonal" type="button" data-size="xs" data-page-open="note" data-page-id="reading" data-page-title="Reading List">Open</button></div>
             </article>
           </div>
-          <div class="demo-section-head">
+          <div class="s4-section-head demo-section-head">
             <h2 class="s4-title-medium" id="week-h">This Week</h2>
-            <button class="s4-button" data-variant="text" type="button" data-page-open="library" data-page-title="All Notes">See All 480 Notes</button>
+            <button class="s4-button" data-variant="text" data-color="neutral" type="button" data-page-open="library" data-page-title="All Notes">See All 480 Notes</button>
           </div>
           <!-- every list has its states (decision 0051): loading first, then the notes; swipe a row to archive it, hold one (or tap its picture) to pick several -->
           <div class="s4-states" id="note-states" data-state="loading" data-offline="auto">
@@ -118,19 +118,22 @@
             <p class="s4-empty-text">Try a different word, or clear the search.</p>
           </div>
           <!-- a wide window gets more to read, not more air (decision 0068): notes other people shared, and the folders beside -->
-          <div class="demo-section-head">
+          <div class="s4-section-head demo-section-head">
             <h2 class="s4-title-medium" id="shared-h">Shared With You</h2>
           </div>
           <div class="s4-grid demo-cards demo-shared" role="list" aria-labelledby="shared-h">
             <article class="s4-card" data-variant="filled" role="listitem">
+              <div class="s4-card-media" data-fallback><span><span class="s4-icon" data-icon="image"></span><span class="s4-label-large">No Photo</span></span></div>
               <div class="s4-card-body"><h3 class="s4-card-title">Community Garden Plan</h3><p class="s4-card-supporting">From Maya Chen · 2 days ago</p></div>
               <div class="s4-card-actions"><button class="s4-button" data-variant="tonal" type="button" data-size="xs" data-page-open="note" data-page-id="garden" data-page-title="Community Garden Plan">Open</button></div>
             </article>
             <article class="s4-card" data-variant="filled" role="listitem">
+              <div class="s4-card-media" data-fallback><span><span class="s4-icon" data-icon="image"></span><span class="s4-label-large">No Photo</span></span></div>
               <div class="s4-card-body"><h3 class="s4-card-title">Team Offsite Agenda</h3><p class="s4-card-supporting">From Jonas Weber · Yesterday</p></div>
               <div class="s4-card-actions"><button class="s4-button" data-variant="tonal" type="button" data-size="xs" data-page-open="note" data-page-id="offsite" data-page-title="Team Offsite Agenda">Open</button></div>
             </article>
             <article class="s4-card" data-variant="filled" role="listitem">
+              <div class="s4-card-media" data-fallback><span><span class="s4-icon" data-icon="image"></span><span class="s4-label-large">No Photo</span></span></div>
               <div class="s4-card-body"><h3 class="s4-card-title">Lunches for the Week</h3><p class="s4-card-supporting">From Priya Nair · Monday</p></div>
               <div class="s4-card-actions"><button class="s4-button" data-variant="tonal" type="button" data-size="xs" data-page-open="note" data-page-id="lunches" data-page-title="Lunches for the Week">Open</button></div>
             </article>
@@ -141,6 +144,8 @@
         <aside class="s4-stack demo-home-aside" aria-label="Your Week">
           <section class="s4-pane" aria-labelledby="glance-h">
             <h2 class="s4-pane-title" id="glance-h">Your Week</h2>
+            <!-- the connected week (decision 0107): one joined track, today the one filled day, an icon under the days with notes -->
+            <div class="s4-month" id="demo-week" data-week data-week-start="1" aria-label="This Week" data-mark-labels='{"edit":"Wrote Notes"}'></div>
             <!-- a hero figure (decision 0102): tight numerals, a quiet unit, a change mark, and a delta that fades about two seconds after the roll -->
             <div class="s4-stat">
               <span class="s4-stat-label">Words This Week</span>
@@ -156,7 +161,7 @@
             </figure>
           </section>
           <section class="s4-pane" aria-labelledby="folders-h">
-            <h2 class="s4-pane-title" id="folders-h">Folders</h2>
+            <div class="s4-section-head"><h2 class="s4-pane-title" id="folders-h">Folders</h2><button class="s4-button" data-variant="text" data-color="neutral" type="button" data-page-open="library" data-page-title="All Notes">See All</button></div>
             <ul class="s4-list" aria-labelledby="folders-h" id="folder-list" data-density="compact">
               <li><button class="s4-list-item" type="button" data-page-open="library" data-page-title="All Notes" data-folder="Work"><span class="s4-list-leading"><span class="s4-icon" data-icon="folder"></span></span><span class="s4-list-content"><span class="s4-list-headline">Work</span></span><span class="s4-list-trailing" data-folder-count></span></button></li>
               <li><button class="s4-list-item" type="button" data-page-open="library" data-page-title="All Notes" data-folder="Personal"><span class="s4-list-leading"><span class="s4-icon" data-icon="folder"></span></span><span class="s4-list-content"><span class="s4-list-headline">Personal</span></span><span class="s4-list-trailing" data-folder-count></span></button></li>
