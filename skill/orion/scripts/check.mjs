@@ -274,9 +274,9 @@ function audit() {
   const onScreen = (e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth; };
   const loudFills = [...document.querySelectorAll('.s4-button, .s4-fab, .s4-chip[aria-pressed="true"]')].filter((b) => {
     if (hidden(b) || !b.getClientRects().length || !onScreen(b) || b.closest('dialog, [popover], .s4-menu, .s4-button-group, .s4-sheet, .s4-site-header')) return false;
-    /* a pressed chip counts in any accent fill: since GitHub #9 a selected filter chip is secondary-container, quieter
+    /* a pressed chip counts in any strong fill (accent, or the inverted neutral a selected chip has since decision 0105): quieter
        than the main action but still a pressed chip at rest (decision 0070) */
-    const roles = b.matches('.s4-chip') ? ['primary', 'primary-container', 'secondary-container'] : ['primary'];
+    const roles = b.matches('.s4-chip') ? ['primary', 'primary-container', 'secondary-container', 'inverse-surface'] : ['primary'];
     const probe = document.createElement('i'); b.parentElement.appendChild(probe);
     const fills = roles.map((r) => { probe.style.cssText = `position:absolute;background:var(--md-sys-color-${r})`; return getComputedStyle(probe).backgroundColor; }); probe.remove();
     return fills.includes(getComputedStyle(b).backgroundColor);
