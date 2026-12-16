@@ -38,7 +38,11 @@ closes (menus, rich tips) when the anchor leaves the screen: core places open la
 
 Decision [0106](decisions/0106-sections-you-can-see.md), from the owner's Meal Plan app: a segmented list in a pane steps its rows from the pane (`--s4-row-fill`), `.s4-group-title` and an emphasized `.s4-list-subheader` are real headings, a line of text in a view puts 16 before the block under it, and `sections.mjs` in the page checker fails rows the tone of their surface and text under 8px above a filled surface (three fixtures). Core css 43.97 of 44: the next core change wins room first. **Next:** the owner looks at [`components/pane/pane.html`](../components/pane/pane.html) at 390; Meal Plan swaps its `.mp-pane` for `.s4-pane` and its `h4.mp-sub-title` for `.s4-group-title`.
 
-## Now (2026-12-15, round 101, branch `round101/app-lessons`): lessons from the first real app
+## Before (2026-12-15, round 104, branch `round104/subtle-focus`): subtle focus ring, chip contrast, notes under every question
+
+Decision [0105](decisions/0105-focus-that-barely-moves.md). Built from the owner's answers: the focus ring dims-then-fills in 90ms (no sweep: see the decision), chip row fade and elevated-chip fixes with a new checker rule, a Notes field under every lab question. **Next:** the owner checks the ring with a keyboard (Focus That Fills In lab shows the built result) and the chips at 390; release 1.3 after round 105.
+
+## Before (2026-12-15, round 101, branch `round101/app-lessons`): lessons from the first real app
 
 Decision [0104](decisions/0104-lessons-from-the-first-real-app.md): checker rules (undefined or invented tokens, shadows,
 hand-made buttons, hand-built `font:` shorthands, custom face, pack detection from the live page), a fading and keyboard

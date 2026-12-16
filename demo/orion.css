@@ -1643,6 +1643,15 @@
     outline: var(--s4-focus-ring-width) solid var(--s4-focus-ring-color);
     outline-offset: var(--s4-focus-ring-offset);
   }
+  /* The ring barely moves (decision 0105): moving focus with the keyboard, the ring on the new control starts at 32% of its color
+     and is full a State beat later (90ms), never a different ring: same color, width, offset and corners, and the end state is the
+     ring above. Touch, a click, reduced motion, forced colors and apps without the input script (no data-s4-input) see no motion. */
+  @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+    :where(:root[data-s4-input="key"]:not([data-motion="reduced"]) :focus-visible) {
+      animation: s4-focus-in var(--s4-motion-state);
+    }
+    @keyframes s4-focus-in { from { outline-color: color-mix(in srgb, var(--s4-focus-ring-color) 32%, transparent); } }
+  }
   /* A container that takes focus only to hold the place (main, a view, a page, a dialog's own box: tabindex="-1" on anything
      that is not a control) rings only while the person is on the keyboard (data-s4-input, core.js). A script's focus after a
      tap counts as :focus-visible in WebKit, and a ring round the whole screen is noise to someone who tapped (round 0061).
@@ -6125,13 +6134,11 @@
     justify-content: space-between;
     gap: var(--s4-space-4);
     min-height: var(--s4-size-touch-target);
-    margin: 0;
     padding: 0 var(--s4-space-4) var(--s4-space-2) var(--s4-space-3);
   }
-  .s4-group-title { margin: var(--s4-space-4) 0 var(--s4-space-2); }
-  .s4-group-title:first-child { margin-block-start: 0; }
+  .s4-group-title { margin-block: var(--s4-space-4) var(--s4-space-2); }
   .s4-pane > .s4-group-title { margin-block: var(--s4-space-2) calc(var(--s4-space-2) * -1); }   /* the pane's gap is 16: 24 above, 8 below */
-  .s4-pane > .s4-group-title:first-child { margin-block-start: 0; }
+  .s4-group-title:first-child { margin-block-start: 0; }
   .s4-list > .s4-list-subheader:not(:first-child) { margin-block-start: var(--s4-space-2); }
   .s4-list-subtotal {
     margin-inline-start: auto;
@@ -8911,7 +8918,7 @@
   }
 
   /* diff: + and - lines keep their sign in its own column; the fill repeats it, never says it alone */
-  .s4-code-sign { display: inline-block; inline-size: 2ch; color: inherit; user-select: none; -webkit-user-select: none; }
+  .s4-code-sign { display: inline-block; inline-size: 2ch; user-select: none; -webkit-user-select: none; }
   .s4-code-line[data-diff="add"] {
     --_line: var(--s4-color-success-container);
     --_line-solid: var(--s4-color-success-container);
@@ -11308,7 +11315,6 @@
   .s4-switch {
     position: relative;
     --_track: var(--md-sys-color-surface-container-highest);
-    --_border: var(--md-sys-color-outline);
     --_handle: var(--md-sys-color-outline);
     --_w: var(--s4-size-switch-width);
     --_h: var(--s4-size-switch);
@@ -11391,7 +11397,6 @@
   /* ---------- on ---------- */
   .s4-switch:has(> input:checked) {
     --_track: var(--md-sys-color-primary);
-    --_border: var(--md-sys-color-primary);
     --_handle: var(--md-sys-color-on-primary);
     --_k: 1;
     --_icon-color: var(--md-sys-color-primary);   /* says on-primary-container; primary always contrasts with the on-primary handle, also in monochrome */
@@ -11421,7 +11426,6 @@
   /* ---------- disabled ---------- */
   .s4-switch:has(> input:disabled) {
     --_track: color-mix(in srgb, var(--md-sys-color-surface-container-highest) calc(var(--md-sys-state-disabled-container-opacity) * 100%), transparent);
-    --_border: color-mix(in srgb, var(--md-sys-color-on-surface) calc(var(--md-sys-state-disabled-container-opacity) * 100%), transparent);
     --_handle: color-mix(in srgb, var(--md-sys-color-on-surface) calc(var(--md-sys-state-disabled-content-opacity) * 100%), transparent);
     --_icon-color: color-mix(in srgb, var(--md-sys-color-surface-container-highest) calc(var(--md-sys-state-disabled-content-opacity) * 100%), transparent);
     color: color-mix(in srgb, var(--md-sys-color-on-surface) calc(var(--md-sys-state-disabled-content-opacity) * 100%), transparent);
@@ -11429,7 +11433,6 @@
   }
   .s4-switch:has(> input:disabled:checked) {
     --_track: color-mix(in srgb, var(--md-sys-color-on-surface) calc(var(--md-sys-state-disabled-container-opacity) * 100%), transparent);
-    --_border: transparent;
     --_handle: var(--md-sys-color-surface);
     --_icon-color: color-mix(in srgb, var(--md-sys-color-on-surface) calc(var(--md-sys-state-disabled-content-opacity) * 100%), transparent);
   }
@@ -11456,7 +11459,6 @@
    No state-layer halo: on hover the box grows a touch, on press it dips (decision 0043). 48dp touch target. */
 @layer s4.components {
   .s4-checkbox {
-    --_border: transparent;
     --_fill: var(--s4-color-control);   /* decision 0044: an empty box keeps 3:1 against its surface */
     --_mark: var(--md-sys-color-on-primary);
     --_state: var(--md-sys-color-on-surface);
@@ -11521,7 +11523,6 @@
   }
   .s4-checkbox:has(> input:checked),
   .s4-checkbox:has(> input:indeterminate) {
-    --_border: var(--md-sys-color-primary);
     --_fill: var(--md-sys-color-primary);
     --_state: var(--md-sys-color-primary);
   }
@@ -11542,20 +11543,18 @@
   .s4-checkbox:active:not(:has(> input:disabled)) .s4-checkbox-box { transform: scale(0.9); }
 
   /* ---------- error ---------- */
-  .s4-checkbox[data-error], .s4-checkbox:has(> input[aria-invalid="true"]) { --_border: var(--md-sys-color-error); --_state: var(--md-sys-color-error); }
+  .s4-checkbox[data-error], .s4-checkbox:has(> input[aria-invalid="true"]) { --_state: var(--md-sys-color-error); }
   .s4-checkbox:is([data-error], :has(> input[aria-invalid="true"])):has(> input:is(:checked, :indeterminate)) {
-    --_border: var(--md-sys-color-error); --_fill: var(--md-sys-color-error); --_mark: var(--md-sys-color-on-error);
+    --_fill: var(--md-sys-color-error); --_mark: var(--md-sys-color-on-error);
   }
 
   /* ---------- disabled ---------- */
   .s4-checkbox:has(> input:disabled) {
     --_fill: color-mix(in srgb, var(--s4-color-control) calc(var(--md-sys-state-disabled-content-opacity) * 100%), transparent);
-    --_border: color-mix(in srgb, var(--md-sys-color-on-surface) calc(var(--md-sys-state-disabled-content-opacity) * 100%), transparent);
     color: color-mix(in srgb, var(--md-sys-color-on-surface) calc(var(--md-sys-state-disabled-content-opacity) * 100%), transparent);
     cursor: default;
   }
   .s4-checkbox:has(> input:disabled:is(:checked, :indeterminate)) {
-    --_border: transparent;
     --_fill: color-mix(in srgb, var(--md-sys-color-on-surface) calc(var(--md-sys-state-disabled-content-opacity) * 100%), transparent);
     --_mark: var(--md-sys-color-surface);
   }
@@ -11746,17 +11745,15 @@
     scroll-padding-inline: var(--s4-space-6);   /* a chip the keyboard reaches lands clear of the fade (round 0101; at a step the browser would call a chip 85% in view seen, and leave its words cut) */
   }
   /* round 0101: the side with more chips out of sight fades into the page (a mask, no shadow, so it follows any surface or
-     glass behind it); chip.js sets --_a (start) and --_z (end), the steps out of sight, and the fade is 0 to 1 of a step, so the fade grows with the
+     glass behind it); chip.js sets --_a (start) and --_z (end), the steps out of sight, and the fade is 0 to 1 of 16px, a chip's side padding, so the fade grows with the
      scroll and a row at rest on its first chip fades only at its end. Without the script the row only clips, as before. */
   .s4-chip-set[data-scroll] {
-    --_fw: var(--s4-space-6);
-    -webkit-mask-image: linear-gradient(to right, transparent, #000 calc(var(--_fw) * clamp(0, var(--_a, 0), 1)), #000 calc(100% - var(--_fw) * clamp(0, var(--_z, 0), 1)), transparent);
-    mask-image: linear-gradient(to right, transparent, #000 calc(var(--_fw) * clamp(0, var(--_a, 0), 1)), #000 calc(100% - var(--_fw) * clamp(0, var(--_z, 0), 1)), transparent);
+    --_fw: var(--s4-space-4);   /* a chip's own side padding: a chip in view is never under the fade (decision 0105) */
+    --_l: var(--_a);
+    --_r: var(--_z);
+    mask-image: linear-gradient(to right, transparent, #000 calc(var(--_fw) * clamp(0, var(--_l), 1)), #000 calc(100% - var(--_fw) * clamp(0, var(--_r), 1)), transparent);
   }
-  .s4-chip-set[data-scroll]:dir(rtl) {
-    -webkit-mask-image: linear-gradient(to left, transparent, #000 calc(var(--_fw) * clamp(0, var(--_a, 0), 1)), #000 calc(100% - var(--_fw) * clamp(0, var(--_z, 0), 1)), transparent);
-    mask-image: linear-gradient(to left, transparent, #000 calc(var(--_fw) * clamp(0, var(--_a, 0), 1)), #000 calc(100% - var(--_fw) * clamp(0, var(--_z, 0), 1)), transparent);
-  }
+  .s4-chip-set[data-scroll]:dir(rtl) { --_l: var(--_z); --_r: var(--_a); }
   .s4-chip-set[data-scroll]::-webkit-scrollbar { display: none; }
   .s4-chip-set[data-scroll] > .s4-chip { flex: none; }
 
@@ -11768,7 +11765,6 @@
     --_bg: var(--md-sys-color-surface-container-highest);   /* decision 0023: filled, never outlined */
     --_fg: var(--md-sys-color-on-surface);
     --_icon-color: var(--md-sys-color-primary);
-    --_outline: transparent;
     --_elevation: var(--md-sys-elevation-level0);
 
     display: inline-flex;
@@ -11826,15 +11822,17 @@
   .s4-chip:has(> .s4-chip-remove) { --_pad-end: var(--s4-space-2); }
   .s4-chip:has(> .s4-chip-avatar:first-child) { --_pad-start: var(--s4-space-1); }
 
-  /* ---------- filter: selected = the quiet accent, secondary-container (GitHub #9): in a row of many chips the primary
-     fill was the loudest thing on the screen and fought the one filled main action (decisions 0068, 0070, 0082). A chip
+  .s4-chip[data-elevated] { --_bg: color-mix(in srgb, var(--md-sys-color-on-surface) 12%, var(--md-sys-color-surface-container-low)); --_elevation: var(--md-sys-elevation-level1); }   /* a tint of the text color, so it stands off a page, a card or a pane in both modes (round 0104: the plain low fill was 1.00:1 on a card) */
+  /* ---------- filter: selected = inverted and neutral (decision 0105, amended 2026-12-16): the inverse surface fill with its
+     own label, at least 3:1 from an unselected chip in both modes and any accent, so what is selected is clear at a glance;
+     it is not an accent fill, so it never competes with the one filled main action (decisions 0068, 0070, 0082). A chip
      never changes size (decision 0043): nothing slides in, so its neighbours never move. .s4-chip-check is kept in the
      markup for older pages and draws nothing. ---------- */
   .s4-chip-check { display: none; }
   .s4-chip[aria-pressed="true"] {
-    --_bg: var(--md-sys-color-secondary-container);
-    --_fg: var(--md-sys-color-on-secondary-container);
-    --_icon-color: var(--md-sys-color-on-secondary-container);
+    --_bg: var(--md-sys-color-inverse-surface);
+    --_fg: var(--md-sys-color-inverse-on-surface);
+    --_icon-color: var(--md-sys-color-inverse-on-surface);
   }
 
   /* ---------- avatar and remove button ---------- */
@@ -11880,20 +11878,16 @@
   }
 
   /* ---------- elevated ---------- */
-  .s4-chip[data-elevated] { --_bg: var(--md-sys-color-surface-container-low); --_outline: transparent; --_elevation: var(--md-sys-elevation-level1); }
   @media (hover: hover) { .s4-chip[data-elevated]:hover:not(:disabled) { --_elevation: var(--md-sys-elevation-level2); } }
-  .s4-chip[data-elevated][aria-pressed="true"] { --_bg: var(--md-sys-color-secondary-container); }
 
   /* ---------- disabled ---------- */
   .s4-chip:is(:disabled, [aria-disabled="true"]) {
     --_fg: color-mix(in srgb, var(--md-sys-color-on-surface) calc(var(--md-sys-state-disabled-content-opacity) * 100%), transparent);
     --_icon-color: var(--_fg);
-    --_outline: color-mix(in srgb, var(--md-sys-color-on-surface) calc(var(--md-sys-state-disabled-container-opacity) * 100%), transparent);
     --_elevation: var(--md-sys-elevation-level0);
   }
   .s4-chip:is(:disabled, [aria-disabled="true"]):is([aria-pressed="true"], [data-elevated]) {
     --_bg: color-mix(in srgb, var(--md-sys-color-on-surface) calc(var(--md-sys-state-disabled-container-opacity) * 100%), transparent);
-    --_outline: transparent;
   }
   .s4-chip:is(:disabled, [aria-disabled="true"]) > .s4-chip-remove { color: inherit; }
 
@@ -13736,18 +13730,15 @@
   :where(:root:not([data-contrast="high"])) :where(.s4-glass:not([data-glass-scope="self"]), .s4-top-app-bar[data-scrolled], .s4-site-header[data-scrolled], .s4-site-panel[data-open], .s4-nav-bar, .s4-nav-rail:is([data-modal], [data-overlay]), .s4-toolbar, .s4-menu, .s4-dialog, .s4-bottom-sheet, .s4-side-sheet, .s4-rich-tooltip, .s4-tooltip, .s4-snackbar, .s4-selection-bar, .s4-jump-pill, .s4-media-chip, .s4-media-bar, .s4-index-bubble, .s4-chart-tip):not([data-glass="off"]) :where(.s4-chip, .s4-button:not([data-variant="text"])) { background: color-mix(in srgb, var(--_bg) calc(var(--s4-glass-item-fill) * 100%), transparent); }
   :where(:root:not([data-contrast="high"])) :where(.s4-glass:not([data-glass-scope="self"]), .s4-top-app-bar[data-scrolled], .s4-site-header[data-scrolled], .s4-site-panel[data-open], .s4-nav-bar, .s4-nav-rail:is([data-modal], [data-overlay]), .s4-toolbar, .s4-menu, .s4-dialog, .s4-bottom-sheet, .s4-side-sheet, .s4-rich-tooltip, .s4-tooltip, .s4-snackbar, .s4-selection-bar, .s4-jump-pill, .s4-media-chip, .s4-media-bar, .s4-index-bubble, .s4-chart-tip):not([data-glass="off"]) :where(.s4-text-field)::before { background: color-mix(in srgb, var(--_bg) calc(var(--s4-glass-item-fill) * 100%), transparent); }
   :where(:root:not([data-contrast="high"])) :where(.s4-glass:not([data-glass-scope="self"]), .s4-top-app-bar[data-scrolled], .s4-site-header[data-scrolled], .s4-site-panel[data-open], .s4-nav-bar, .s4-nav-rail:is([data-modal], [data-overlay]), .s4-toolbar, .s4-menu, .s4-dialog, .s4-bottom-sheet, .s4-side-sheet, .s4-rich-tooltip, .s4-tooltip, .s4-snackbar, .s4-selection-bar, .s4-jump-pill, .s4-media-chip, .s4-media-bar, .s4-index-bubble, .s4-chart-tip):not([data-glass="off"]) :where(.s4-text-field:not(:focus-within, [data-error], :has([aria-invalid="true"]), :has(> :is(input, select, textarea):disabled))) { --_outline: transparent; }
-  :where(:root:not([data-contrast="high"])) :where(.s4-glass:not([data-glass-scope="self"]), .s4-top-app-bar[data-scrolled], .s4-site-header[data-scrolled], .s4-site-panel[data-open], .s4-nav-bar, .s4-nav-rail:is([data-modal], [data-overlay]), .s4-toolbar, .s4-menu, .s4-dialog, .s4-bottom-sheet, .s4-side-sheet, .s4-rich-tooltip, .s4-tooltip, .s4-snackbar, .s4-selection-bar, .s4-jump-pill, .s4-media-chip, .s4-media-bar, .s4-index-bubble, .s4-chart-tip):not([data-glass="off"]) :where(.s4-switch:not(:has(> input:checked))) { --_border: transparent; }
   :where(:root:not([data-contrast="high"])) :where(.s4-glass:not([data-glass-scope="self"]), .s4-top-app-bar[data-scrolled], .s4-site-header[data-scrolled], .s4-site-panel[data-open], .s4-nav-bar, .s4-nav-rail:is([data-modal], [data-overlay]), .s4-toolbar, .s4-menu, .s4-dialog, .s4-bottom-sheet, .s4-side-sheet, .s4-rich-tooltip, .s4-tooltip, .s4-snackbar, .s4-selection-bar, .s4-jump-pill, .s4-media-chip, .s4-media-bar, .s4-index-bubble, .s4-chart-tip):not([data-glass="off"]) :where(.s4-chip:not([aria-pressed="true"], [data-elevated], :disabled, [aria-disabled="true"]), .s4-button[data-variant="outlined"]:not([data-color], [aria-pressed="true"], :disabled, [aria-disabled="true"])) { --_outline: var(--s4-glass-item-outline); }
 
   @media (prefers-reduced-transparency: reduce) {
   :where(:root:not([data-contrast="high"])) :where(.s4-glass:not([data-glass-scope="self"]), .s4-top-app-bar[data-scrolled], .s4-site-header[data-scrolled], .s4-site-panel[data-open], .s4-nav-bar, .s4-nav-rail:is([data-modal], [data-overlay]), .s4-toolbar, .s4-menu, .s4-dialog, .s4-bottom-sheet, .s4-side-sheet, .s4-rich-tooltip, .s4-tooltip, .s4-snackbar, .s4-selection-bar, .s4-jump-pill, .s4-media-chip, .s4-media-bar, .s4-index-bubble, .s4-chart-tip):not([data-glass="off"]) :where(.s4-chip, .s4-button:not([data-variant="text"])), :where(:root:not([data-contrast="high"])) :where(.s4-glass, .s4-top-app-bar[data-scrolled], .s4-site-header[data-scrolled], .s4-site-panel[data-open], .s4-nav-bar, .s4-nav-rail:is([data-modal], [data-overlay]), .s4-toolbar, .s4-menu, .s4-dialog, .s4-bottom-sheet, .s4-side-sheet, .s4-rich-tooltip, .s4-tooltip, .s4-snackbar, .s4-selection-bar, .s4-jump-pill, .s4-media-chip, .s4-media-bar, .s4-index-bubble, .s4-chart-tip):not([data-glass="off"]) :where(.s4-text-field)::before { background: revert-layer; }
   :where(:root:not([data-contrast="high"])) :where(.s4-glass:not([data-glass-scope="self"]), .s4-top-app-bar[data-scrolled], .s4-site-header[data-scrolled], .s4-site-panel[data-open], .s4-nav-bar, .s4-nav-rail:is([data-modal], [data-overlay]), .s4-toolbar, .s4-menu, .s4-dialog, .s4-bottom-sheet, .s4-side-sheet, .s4-rich-tooltip, .s4-tooltip, .s4-snackbar, .s4-selection-bar, .s4-jump-pill, .s4-media-chip, .s4-media-bar, .s4-index-bubble, .s4-chart-tip):not([data-glass="off"]) :where(.s4-text-field:not(:focus-within, [data-error], :has([aria-invalid="true"]), :has(> :is(input, select, textarea):disabled))), :where(:root:not([data-contrast="high"])) :where(.s4-glass, .s4-top-app-bar[data-scrolled], .s4-site-header[data-scrolled], .s4-site-panel[data-open], .s4-nav-bar, .s4-nav-rail:is([data-modal], [data-overlay]), .s4-toolbar, .s4-menu, .s4-dialog, .s4-bottom-sheet, .s4-side-sheet, .s4-rich-tooltip, .s4-tooltip, .s4-snackbar, .s4-selection-bar, .s4-jump-pill, .s4-media-chip, .s4-media-bar, .s4-index-bubble, .s4-chart-tip):not([data-glass="off"]) :where(.s4-chip:not([aria-pressed="true"], [data-elevated], :disabled, [aria-disabled="true"]), .s4-button[data-variant="outlined"]:not([data-color], [aria-pressed="true"], :disabled, [aria-disabled="true"])) { --_outline: revert-layer; }
-  :where(:root:not([data-contrast="high"])) :where(.s4-glass:not([data-glass-scope="self"]), .s4-top-app-bar[data-scrolled], .s4-site-header[data-scrolled], .s4-site-panel[data-open], .s4-nav-bar, .s4-nav-rail:is([data-modal], [data-overlay]), .s4-toolbar, .s4-menu, .s4-dialog, .s4-bottom-sheet, .s4-side-sheet, .s4-rich-tooltip, .s4-tooltip, .s4-snackbar, .s4-selection-bar, .s4-jump-pill, .s4-media-chip, .s4-media-bar, .s4-index-bubble, .s4-chart-tip):not([data-glass="off"]) :where(.s4-switch:not(:has(> input:checked))) { --_border: revert-layer; }
   }
   @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   :where(:root:not([data-contrast="high"])) :where(.s4-glass:not([data-glass-scope="self"]), .s4-top-app-bar[data-scrolled], .s4-site-header[data-scrolled], .s4-site-panel[data-open], .s4-nav-bar, .s4-nav-rail:is([data-modal], [data-overlay]), .s4-toolbar, .s4-menu, .s4-dialog, .s4-bottom-sheet, .s4-side-sheet, .s4-rich-tooltip, .s4-tooltip, .s4-snackbar, .s4-selection-bar, .s4-jump-pill, .s4-media-chip, .s4-media-bar, .s4-index-bubble, .s4-chart-tip):not([data-glass="off"]) :where(.s4-chip, .s4-button:not([data-variant="text"])), :where(:root:not([data-contrast="high"])) :where(.s4-glass, .s4-top-app-bar[data-scrolled], .s4-site-header[data-scrolled], .s4-site-panel[data-open], .s4-nav-bar, .s4-nav-rail:is([data-modal], [data-overlay]), .s4-toolbar, .s4-menu, .s4-dialog, .s4-bottom-sheet, .s4-side-sheet, .s4-rich-tooltip, .s4-tooltip, .s4-snackbar, .s4-selection-bar, .s4-jump-pill, .s4-media-chip, .s4-media-bar, .s4-index-bubble, .s4-chart-tip):not([data-glass="off"]) :where(.s4-text-field)::before { background: revert-layer; }
   :where(:root:not([data-contrast="high"])) :where(.s4-glass:not([data-glass-scope="self"]), .s4-top-app-bar[data-scrolled], .s4-site-header[data-scrolled], .s4-site-panel[data-open], .s4-nav-bar, .s4-nav-rail:is([data-modal], [data-overlay]), .s4-toolbar, .s4-menu, .s4-dialog, .s4-bottom-sheet, .s4-side-sheet, .s4-rich-tooltip, .s4-tooltip, .s4-snackbar, .s4-selection-bar, .s4-jump-pill, .s4-media-chip, .s4-media-bar, .s4-index-bubble, .s4-chart-tip):not([data-glass="off"]) :where(.s4-text-field:not(:focus-within, [data-error], :has([aria-invalid="true"]), :has(> :is(input, select, textarea):disabled))), :where(:root:not([data-contrast="high"])) :where(.s4-glass, .s4-top-app-bar[data-scrolled], .s4-site-header[data-scrolled], .s4-site-panel[data-open], .s4-nav-bar, .s4-nav-rail:is([data-modal], [data-overlay]), .s4-toolbar, .s4-menu, .s4-dialog, .s4-bottom-sheet, .s4-side-sheet, .s4-rich-tooltip, .s4-tooltip, .s4-snackbar, .s4-selection-bar, .s4-jump-pill, .s4-media-chip, .s4-media-bar, .s4-index-bubble, .s4-chart-tip):not([data-glass="off"]) :where(.s4-chip:not([aria-pressed="true"], [data-elevated], :disabled, [aria-disabled="true"]), .s4-button[data-variant="outlined"]:not([data-color], [aria-pressed="true"], :disabled, [aria-disabled="true"])) { --_outline: revert-layer; }
-  :where(:root:not([data-contrast="high"])) :where(.s4-glass:not([data-glass-scope="self"]), .s4-top-app-bar[data-scrolled], .s4-site-header[data-scrolled], .s4-site-panel[data-open], .s4-nav-bar, .s4-nav-rail:is([data-modal], [data-overlay]), .s4-toolbar, .s4-menu, .s4-dialog, .s4-bottom-sheet, .s4-side-sheet, .s4-rich-tooltip, .s4-tooltip, .s4-snackbar, .s4-selection-bar, .s4-jump-pill, .s4-media-chip, .s4-media-bar, .s4-index-bubble, .s4-chart-tip):not([data-glass="off"]) :where(.s4-switch:not(:has(> input:checked))) { --_border: revert-layer; }
   }
 
   @media (forced-colors: active) {

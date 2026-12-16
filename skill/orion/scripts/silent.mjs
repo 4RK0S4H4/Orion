@@ -39,7 +39,7 @@ export async function knownClasses() {
 }
 
 export function silentAudit() {
-  const out = { unknown: [], broken: [], container: [], loud: [], nav: [], overfull: [], reach: [], select: [], copy: [], sharp: [], shape: [] };
+  const out = { unknown: [], broken: [], container: [], loud: [], nav: [], overfull: [], reach: [], select: [], copy: [], sharp: [], shape: [], chip: [] };
   const TRUNCATES = '.s4-timeline-label, .s4-app-bar-title, .s4-app-bar-collapsed-title, .s4-titlebar-title, .s4-date-picker-value';   /* the five places of decision 0058 (a doc tab's label, the sixth, 0062, ends in an ellipsis on one line and is never split) */
   const known = new Set(window.__s4known || []);
   const skip = (e) => !!e.closest('[data-s4-skip], iframe, template, pre, code, .s4-code, svg, [hidden], [inert], [aria-hidden="true"], .s4-visually-hidden');
@@ -304,6 +304,29 @@ export function silentAudit() {
     let base = [255, 255, 255, 1]; for (let i = layers.length - 1; i >= 0; i--) base = over(layers[i], base);
     const r = ratio(over(own, base), base), text = st.textContent.trim().slice(0, 30);
     if (r > 2 && !seenText.has(text)) { seenText.add(text); out.loud.push(`status "${text}" is a fill (${r.toFixed(1)}:1 against its surface) in ${path(st)}`); }
+  }
+  /* a chip is a filled shape: its fill must stand off the surface it sits on (at least 1.1:1, as the plain chip does on a page and
+     on a card), or it reads as bare words with no chip (round 0104: an elevated chip was the card's own color, 1.00:1) */
+  for (const ch of document.querySelectorAll('.s4-chip')) {
+    if (skip(ch) || !shown(ch) || ch.matches(':disabled, [aria-disabled="true"]')) continue;
+    const cs = getComputedStyle(ch), own = rgba(cs.backgroundColor); if (!own) continue;
+    const layers = []; let glass = false;
+    for (let n = ch.parentElement; n; n = n.parentElement) {
+      const c2 = getComputedStyle(n), bf = c2.backdropFilter || c2.webkitBackdropFilter;
+      if (bf && bf !== 'none') { glass = true; break; }
+      const bg = rgba(c2.backgroundColor); if (bg) { layers.push(bg); if (bg[3] >= 1) break; }
+    }
+    if (glass) continue;
+    let base = [255, 255, 255, 1]; for (let i = layers.length - 1; i >= 0; i--) base = over(layers[i], base);
+    const r = ratio(over(own, base), base);
+    if (r < 1.1) out.chip.push(`chip "${ch.textContent.trim().replace(/\s+/g, ' ').slice(0, 30)}" is the same color as the surface under it (${r.toFixed(2)}:1, at least 1.1:1) in ${path(ch)}`);
+  }
+  /* in one set, a selected chip's fill must be at least 3:1 from an unselected chip's, so what is selected reads at a glance
+     (owner, 2026-12-16: selected and unselected chips looked the same) */
+  for (const set of document.querySelectorAll('.s4-chip-set, .s4-filter-views')) {
+    const fills = (sel) => [...set.querySelectorAll('.s4-chip' + sel)].filter((c) => shown(c) && !skip(c) && !c.matches(':disabled, [aria-disabled="true"]')).map((c) => ({ c, bg: rgba(getComputedStyle(c).backgroundColor) })).filter((x) => x.bg && x.bg[3] >= 1);
+    const on = fills('[aria-pressed="true"]'), off = fills('[aria-pressed="false"]');
+    if (on.length && off.length) { const r = ratio(on[0].bg, off[0].bg); if (r < 3) out.chip.push(`the selected chip "${on[0].c.textContent.trim().slice(0, 30)}" is only ${r.toFixed(2)}:1 from an unselected one (at least 3:1, so what is selected reads at a glance) in ${path(set)}`); }
   }
   return out;
 }

@@ -31,17 +31,15 @@
     scroll-padding-inline: var(--s4-space-6);   /* a chip the keyboard reaches lands clear of the fade (round 0101; at a step the browser would call a chip 85% in view seen, and leave its words cut) */
   }
   /* round 0101: the side with more chips out of sight fades into the page (a mask, no shadow, so it follows any surface or
-     glass behind it); chip.js sets --_a (start) and --_z (end), the steps out of sight, and the fade is 0 to 1 of a step, so the fade grows with the
+     glass behind it); chip.js sets --_a (start) and --_z (end), the steps out of sight, and the fade is 0 to 1 of 16px, a chip's side padding, so the fade grows with the
      scroll and a row at rest on its first chip fades only at its end. Without the script the row only clips, as before. */
   .s4-chip-set[data-scroll] {
-    --_fw: var(--s4-space-6);
-    -webkit-mask-image: linear-gradient(to right, transparent, #000 calc(var(--_fw) * clamp(0, var(--_a, 0), 1)), #000 calc(100% - var(--_fw) * clamp(0, var(--_z, 0), 1)), transparent);
-    mask-image: linear-gradient(to right, transparent, #000 calc(var(--_fw) * clamp(0, var(--_a, 0), 1)), #000 calc(100% - var(--_fw) * clamp(0, var(--_z, 0), 1)), transparent);
+    --_fw: var(--s4-space-4);   /* a chip's own side padding: a chip in view is never under the fade (decision 0105) */
+    --_l: var(--_a);
+    --_r: var(--_z);
+    mask-image: linear-gradient(to right, transparent, #000 calc(var(--_fw) * clamp(0, var(--_l), 1)), #000 calc(100% - var(--_fw) * clamp(0, var(--_r), 1)), transparent);
   }
-  .s4-chip-set[data-scroll]:dir(rtl) {
-    -webkit-mask-image: linear-gradient(to left, transparent, #000 calc(var(--_fw) * clamp(0, var(--_a, 0), 1)), #000 calc(100% - var(--_fw) * clamp(0, var(--_z, 0), 1)), transparent);
-    mask-image: linear-gradient(to left, transparent, #000 calc(var(--_fw) * clamp(0, var(--_a, 0), 1)), #000 calc(100% - var(--_fw) * clamp(0, var(--_z, 0), 1)), transparent);
-  }
+  .s4-chip-set[data-scroll]:dir(rtl) { --_l: var(--_z); --_r: var(--_a); }
   .s4-chip-set[data-scroll]::-webkit-scrollbar { display: none; }
   .s4-chip-set[data-scroll] > .s4-chip { flex: none; }
 
@@ -53,7 +51,6 @@
     --_bg: var(--md-sys-color-surface-container-highest);   /* decision 0023: filled, never outlined */
     --_fg: var(--md-sys-color-on-surface);
     --_icon-color: var(--md-sys-color-primary);
-    --_outline: transparent;
     --_elevation: var(--md-sys-elevation-level0);
 
     display: inline-flex;
@@ -111,15 +108,17 @@
   .s4-chip:has(> .s4-chip-remove) { --_pad-end: var(--s4-space-2); }
   .s4-chip:has(> .s4-chip-avatar:first-child) { --_pad-start: var(--s4-space-1); }
 
-  /* ---------- filter: selected = the quiet accent, secondary-container (GitHub #9): in a row of many chips the primary
-     fill was the loudest thing on the screen and fought the one filled main action (decisions 0068, 0070, 0082). A chip
+  .s4-chip[data-elevated] { --_bg: color-mix(in srgb, var(--md-sys-color-on-surface) 12%, var(--md-sys-color-surface-container-low)); --_elevation: var(--md-sys-elevation-level1); }   /* a tint of the text color, so it stands off a page, a card or a pane in both modes (round 0104: the plain low fill was 1.00:1 on a card) */
+  /* ---------- filter: selected = inverted and neutral (decision 0105, amended 2026-12-16): the inverse surface fill with its
+     own label, at least 3:1 from an unselected chip in both modes and any accent, so what is selected is clear at a glance;
+     it is not an accent fill, so it never competes with the one filled main action (decisions 0068, 0070, 0082). A chip
      never changes size (decision 0043): nothing slides in, so its neighbours never move. .s4-chip-check is kept in the
      markup for older pages and draws nothing. ---------- */
   .s4-chip-check { display: none; }
   .s4-chip[aria-pressed="true"] {
-    --_bg: var(--md-sys-color-secondary-container);
-    --_fg: var(--md-sys-color-on-secondary-container);
-    --_icon-color: var(--md-sys-color-on-secondary-container);
+    --_bg: var(--md-sys-color-inverse-surface);
+    --_fg: var(--md-sys-color-inverse-on-surface);
+    --_icon-color: var(--md-sys-color-inverse-on-surface);
   }
 
   /* ---------- avatar and remove button ---------- */
@@ -165,20 +164,16 @@
   }
 
   /* ---------- elevated ---------- */
-  .s4-chip[data-elevated] { --_bg: var(--md-sys-color-surface-container-low); --_outline: transparent; --_elevation: var(--md-sys-elevation-level1); }
   @media (hover: hover) { .s4-chip[data-elevated]:hover:not(:disabled) { --_elevation: var(--md-sys-elevation-level2); } }
-  .s4-chip[data-elevated][aria-pressed="true"] { --_bg: var(--md-sys-color-secondary-container); }
 
   /* ---------- disabled ---------- */
   .s4-chip:is(:disabled, [aria-disabled="true"]) {
     --_fg: color-mix(in srgb, var(--md-sys-color-on-surface) calc(var(--md-sys-state-disabled-content-opacity) * 100%), transparent);
     --_icon-color: var(--_fg);
-    --_outline: color-mix(in srgb, var(--md-sys-color-on-surface) calc(var(--md-sys-state-disabled-container-opacity) * 100%), transparent);
     --_elevation: var(--md-sys-elevation-level0);
   }
   .s4-chip:is(:disabled, [aria-disabled="true"]):is([aria-pressed="true"], [data-elevated]) {
     --_bg: color-mix(in srgb, var(--md-sys-color-on-surface) calc(var(--md-sys-state-disabled-container-opacity) * 100%), transparent);
-    --_outline: transparent;
   }
   .s4-chip:is(:disabled, [aria-disabled="true"]) > .s4-chip-remove { color: inherit; }
 

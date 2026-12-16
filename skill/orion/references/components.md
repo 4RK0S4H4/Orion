@@ -3907,12 +3907,12 @@ chips in a chip set.
 | `.s4-chip-set[data-scroll]` | one horizontally scrolling row: no scrollbar, the side with chips out of sight fades into the surface (a mask, no shadow), Tab scrolls the focused chip into view, right-to-left mirrors it; works with every chip behaviour above | wraps |
 
 32dp, corner `--s4-shape-chip`, label-large, filled (no outline), 18dp icons. A selected filter chip is
-`secondary-container` with `on-secondary-container` text (GitHub #9): the quiet accent, never the primary fill, so in a
-row or grid of many chips it is never louder than the one filled main action (decisions 0068, 0070, 0082). A chip never
+inverted and neutral (`inverse-surface` fill, `inverse-on-surface` text, decision 0105, 2026-12-16): at least 3:1 from an unselected chip in light and
+dark and with any accent, so what is selected reads at a glance, and as it is not an accent fill it never competes with the one filled main action (decisions 0068, 0070, 0082). The page checker fails a set whose selected chip is under 3:1 from an unselected one. A chip never
 changes size: no check slides in (decision 0043). Assist icons are primary.
 
 **When a chip is selected at rest:** a set that narrows a collection shows none pressed at rest (`data-clearable`, no
-"All" chip, decision 0070); a chip the person pressed stays pressed, in the quiet accent. The page checker still warns on
+"All" chip, decision 0070); a chip the person pressed stays pressed, inverted. The page checker still warns on
 a pressed chip on the first screen at rest beside a filled main action (it counts any accent fill, not only primary).
 
 **Behaviour** (`chip.js`): filter chips toggle `aria-pressed` and fire `s4-change { pressed }` on the chip. Input chips:

@@ -4,7 +4,6 @@
   .s4-switch {
     position: relative;
     --_track: var(--md-sys-color-surface-container-highest);
-    --_border: var(--md-sys-color-outline);
     --_handle: var(--md-sys-color-outline);
     --_w: var(--s4-size-switch-width);
     --_h: var(--s4-size-switch);
@@ -87,7 +86,6 @@
   /* ---------- on ---------- */
   .s4-switch:has(> input:checked) {
     --_track: var(--md-sys-color-primary);
-    --_border: var(--md-sys-color-primary);
     --_handle: var(--md-sys-color-on-primary);
     --_k: 1;
     --_icon-color: var(--md-sys-color-primary);   /* says on-primary-container; primary always contrasts with the on-primary handle, also in monochrome */
@@ -117,7 +115,6 @@
   /* ---------- disabled ---------- */
   .s4-switch:has(> input:disabled) {
     --_track: color-mix(in srgb, var(--md-sys-color-surface-container-highest) calc(var(--md-sys-state-disabled-container-opacity) * 100%), transparent);
-    --_border: color-mix(in srgb, var(--md-sys-color-on-surface) calc(var(--md-sys-state-disabled-container-opacity) * 100%), transparent);
     --_handle: color-mix(in srgb, var(--md-sys-color-on-surface) calc(var(--md-sys-state-disabled-content-opacity) * 100%), transparent);
     --_icon-color: color-mix(in srgb, var(--md-sys-color-surface-container-highest) calc(var(--md-sys-state-disabled-content-opacity) * 100%), transparent);
     color: color-mix(in srgb, var(--md-sys-color-on-surface) calc(var(--md-sys-state-disabled-content-opacity) * 100%), transparent);
@@ -125,7 +122,6 @@
   }
   .s4-switch:has(> input:disabled:checked) {
     --_track: color-mix(in srgb, var(--md-sys-color-on-surface) calc(var(--md-sys-state-disabled-container-opacity) * 100%), transparent);
-    --_border: transparent;
     --_handle: var(--md-sys-color-surface);
     --_icon-color: color-mix(in srgb, var(--md-sys-color-on-surface) calc(var(--md-sys-state-disabled-content-opacity) * 100%), transparent);
   }

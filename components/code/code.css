@@ -110,7 +110,7 @@
   }
 
   /* diff: + and - lines keep their sign in its own column; the fill repeats it, never says it alone */
-  .s4-code-sign { display: inline-block; inline-size: 2ch; color: inherit; user-select: none; -webkit-user-select: none; }
+  .s4-code-sign { display: inline-block; inline-size: 2ch; user-select: none; -webkit-user-select: none; }
   .s4-code-line[data-diff="add"] {
     --_line: var(--s4-color-success-container);
     --_line-solid: var(--s4-color-success-container);

@@ -8,7 +8,6 @@
    No state-layer halo: on hover the box grows a touch, on press it dips (decision 0043). 48dp touch target. */
 @layer s4.components {
   .s4-checkbox {
-    --_border: transparent;
     --_fill: var(--s4-color-control);   /* decision 0044: an empty box keeps 3:1 against its surface */
     --_mark: var(--md-sys-color-on-primary);
     --_state: var(--md-sys-color-on-surface);
@@ -73,7 +72,6 @@
   }
   .s4-checkbox:has(> input:checked),
   .s4-checkbox:has(> input:indeterminate) {
-    --_border: var(--md-sys-color-primary);
     --_fill: var(--md-sys-color-primary);
     --_state: var(--md-sys-color-primary);
   }
@@ -94,20 +92,18 @@
   .s4-checkbox:active:not(:has(> input:disabled)) .s4-checkbox-box { transform: scale(0.9); }
 
   /* ---------- error ---------- */
-  .s4-checkbox[data-error], .s4-checkbox:has(> input[aria-invalid="true"]) { --_border: var(--md-sys-color-error); --_state: var(--md-sys-color-error); }
+  .s4-checkbox[data-error], .s4-checkbox:has(> input[aria-invalid="true"]) { --_state: var(--md-sys-color-error); }
   .s4-checkbox:is([data-error], :has(> input[aria-invalid="true"])):has(> input:is(:checked, :indeterminate)) {
-    --_border: var(--md-sys-color-error); --_fill: var(--md-sys-color-error); --_mark: var(--md-sys-color-on-error);
+    --_fill: var(--md-sys-color-error); --_mark: var(--md-sys-color-on-error);
   }
 
   /* ---------- disabled ---------- */
   .s4-checkbox:has(> input:disabled) {
     --_fill: color-mix(in srgb, var(--s4-color-control) calc(var(--md-sys-state-disabled-content-opacity) * 100%), transparent);
-    --_border: color-mix(in srgb, var(--md-sys-color-on-surface) calc(var(--md-sys-state-disabled-content-opacity) * 100%), transparent);
     color: color-mix(in srgb, var(--md-sys-color-on-surface) calc(var(--md-sys-state-disabled-content-opacity) * 100%), transparent);
     cursor: default;
   }
   .s4-checkbox:has(> input:disabled:is(:checked, :indeterminate)) {
-    --_border: transparent;
     --_fill: color-mix(in srgb, var(--md-sys-color-on-surface) calc(var(--md-sys-state-disabled-content-opacity) * 100%), transparent);
     --_mark: var(--md-sys-color-surface);
   }

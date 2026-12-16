@@ -22,6 +22,15 @@ Round 107 (decisions 0108 and 0109, the owner's answers to the Color From a Pict
 - Migration (judgment): an app's own unnamed `@container` rule inside a split pane, card or panel now measures that box; name `s4-app` for a rule meant for the whole app (`migrations/2.0.0.json`, `2.0.0-fit-box`).
 - Build: full bundle budget css 67 -> 68, js 127 -> 130 by the two new packs' own sizes (decision 0099; 1.3.0 shipped at 66.97 css and 126.94 js, now 67.23 and 129.03); pack budgets fit 1, imagecolor 3.5 (the pack loads the color engine itself: core js is at its 40 KB); the full page's network budget 340 -> 345 KB (the packs' 4.4 KB in orion.css and orion.js; the Showcase transfers 344.0, 339.6 at 1.3.0). Core js unchanged (40.0 of 40); core css 43.997 of 44 (the box containers on cards, split panes and panels); no other budget raised.
 
+Round 104 (decision 0105, the owner's answers on the focus ring, chips and notes, 2026-12-15, branch `round104/subtle-focus`).
+
+- Changed: a selected filter or input chip is inverted and neutral (`inverse-surface` fill, `inverse-on-surface` label) instead of `secondary-container`, about 12:1 from an unselected chip in both modes and any accent, so what is selected reads at a glance and it still is no accent fill (decision 0105, item 7). Added: the page checker fails a chip set whose selected chip is under 3:1 from an unselected one (`bad-chip-selected.html`). Internal: dead `--_outline` (chip) and `--_border` (checkbox, switch) declarations and a redundant right-to-left chip mask removed to keep the core budget.
+- Changed: the keyboard focus ring on the control you reach starts at 32% of its color and is full in 90ms (State; same ring at rest; none for touch, click, reduced motion, forced colors). The directional sweep of the review's option A was not built (see the decision).
+- Fixed: the scrolling chip row's fade is 16px (a chip's side padding), so a chip in view whole is never under it; an elevated chip was the same color as its card (1.00:1) and now stands off it. Added: the page checker and suite fail a chip under 1.1:1 against its surface (`bad-chip-invisible.html`).
+- Added: every review lab has a Notes field under each question, saved and copied with the answers (`S4Review`, `npm run test:labs`).
+
+- Changed: no old names left (owner, 2026-12-15): `main` is the one working branch (the old working branch is gone; CLAUDE.md, PLAN, the skill and the issue inbox say `main`), the review labs save answers under `orion-review` (answers under the old key move over once), and `npm run check:words` fails the old repo name outside records, migrations and the upgrade path that still recognizes old apps.
+
 ## [1.3.0] - 2026-12-16
 
 Round 106 (the owner's notes on the copy page, 2026-12-15, branch `round106/copy-polish`).
