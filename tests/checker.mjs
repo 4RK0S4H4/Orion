@@ -68,6 +68,8 @@
      loud-selection.html  the rail's place, an accent list row and an Ink Track painted back in the accent (a warning, decision 0082)
      bad-ring-fade.html  a checkbox whose ring on its box appears at full at once, with no fade in (decision 0110)
      bad-group-selected.html  a connected button group whose selected option is under 3:1 from the track (decision 0111)
+     bad-nav-muted.html  a nav bar whose current label and icon are a mid gray, under 7:1 on the highlight (decision 0113)
+     bad-nav-faint.html  tabs and a nav bar in the quiet pre-0113 tones: the indicator under 1.8:1 from the page, the highlight under 3:1 from the bar (decision 0113)
      bad-chip-selected.html  a selected chip under 3:1 from an unselected one (decision 0105, 2026-12-16)
      bad-chip-invisible.html  chips in a card painted the card's own color, so there is no chip to see (round 0104)
      loud-beside.html   accent tonal and text buttons beside a filled main action, and in a site header (a warning, decision 0085)
@@ -155,6 +157,9 @@ const CASES = [
   ['bad-row-ring.html', /the focused row's ring in #br-records "Records" is missing on its left side: the row's outline is under the pinned cell/, 'a focused row whose ring sits under its pinned cells (issue 113)'],
   ['bad-ring-fade.html', /the focus ring of "Remind Me" [^\n]*skips the fade in: drawn on [^\n]*span\.s4-checkbox-box \(outline\), it starts at 100% of its color/, 'a ring on a part that skips the fade in (decision 0110)'],
   ['bad-group-selected.html', /the selected option "Week" of a connected button group is only [\d.]+:1 from its track[^\n]*decision 0111/, 'a button group whose selected option looks like the others (decision 0111)'],
+  ['bad-nav-muted.html', /the current destination "Bills" has its label only [\d.]+:1 on its highlight \(at least 7:1[^\n]*decision 0113/, 'a nav whose current label is muted on its highlight (decision 0113)'],
+  ['bad-nav-faint.html', /the selected destination "Bills" is only [\d.]+:1 from its bar \(at least 3:1[^\n]*decision 0113/, 'a nav highlight that barely stands from its bar (decision 0113)'],
+  ['bad-nav-faint.html', /the selected tab "Due" is only [\d.]+:1 from its page \(at least 1\.8:1[^\n]*decision 0113/, 'a tab indicator that barely stands from its page (decision 0113)'],
   ['bad-chip-selected.html', /the selected chip "Unpaid" is only [\d.]+:1 from an unselected one \(at least 3:1/, 'a selected chip that looks like the unselected ones'],
   ['bad-chip-invisible.html', /chip "Pay in Full" is the same color as the surface under it \(1\.00:1, at least 1\.1:1\)/, 'a chip painted the color of its card (round 0104)'],
   ['bad-window-inset.html', /Close's hover layer is 4\.0px from the title bar's top edge and 2\.0px from its right edge/, 'Close\'s layer nearer the end edge than the top edge'],

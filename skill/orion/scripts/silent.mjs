@@ -342,6 +342,23 @@ export function silentAudit() {
     const r = fill ? ratio(over(fill, track), track) : 1;
     if (r < 3) out.chip.push(`the selected option "${(sel.getAttribute('aria-label') || sel.textContent).trim().replace(/\s+/g, ' ').slice(0, 30)}" of a connected button group is only ${r.toFixed(2)}:1 from its track, where the unselected options sit (at least 3:1, so what is selected reads at a glance; decision 0111) in ${path(g)}`);
   }
+  /* navigation you can see (decision 0113): the nav bar's or rail's sliding highlight at least 3:1 from the bar, the current
+     destination's label and icon at least 7:1 on it; a tab list's sliding indicator at least 1.8:1 from what the tabs sit on
+     (2:1 on the neutral base; tinted surfaces reach 1.9). Measured from what the browser paints, the bar's layers over white. */
+  const ground = (el) => { const layers = []; for (let n = el; n; n = n.parentElement) { const bg = rgba(getComputedStyle(n).backgroundColor); if (bg) { layers.push(bg); if (bg[3] >= 1) break; } } let c = [255, 255, 255, 1]; for (let i = layers.length - 1; i >= 0; i--) c = over(layers[i], c); return c; };
+  for (const hl of document.querySelectorAll(':is(.s4-nav-bar, .s4-nav-rail-items) > .s4-nav-pill, .s4-tabs > .s4-tabs-indicator')) {
+    const box = hl.parentElement, tabs = box.matches('.s4-tabs');
+    const cur = box.querySelector(tabs ? ':scope > .s4-tab[aria-selected="true"]' : ':scope > .s4-nav-item[aria-current]:not([aria-current="false"])');
+    if (skip(box) || !shown(box) || !cur || !shown(cur) || +getComputedStyle(hl).opacity < 1) continue;
+    const fill = rgba(getComputedStyle(hl).backgroundColor); if (!fill) continue;
+    const bar = ground(box), pill = over(fill, bar), r = ratio(pill, bar), floor = tabs ? 1.8 : 3, name = cur.textContent.trim().replace(/\s+/g, ' ').slice(0, 30);
+    if (r < floor) out.chip.push(`the selected ${tabs ? 'tab' : 'destination'} "${name}" is only ${r.toFixed(2)}:1 from its ${tabs ? 'page' : 'bar'} (at least ${floor}:1, so where you are reads at a glance; decision 0113) in ${path(box)}`);
+    if (!tabs) for (const [what, el] of [['label', cur.querySelector('.s4-nav-label')], ['icon', cur.querySelector('.s4-icon')]]) {
+      const fg = el && rgba(getComputedStyle(el).color); if (!fg) continue;
+      const l = ratio(over(fg, pill), pill);
+      if (l < 7) out.chip.push(`the current destination "${name}" has its ${what} only ${l.toFixed(2)}:1 on its highlight (at least 7:1, crisp, not muted; decision 0113) in ${path(box)}`);
+    }
+  }
   return out;
 }
 
