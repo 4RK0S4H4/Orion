@@ -72,6 +72,8 @@
      loud-sections.html  a heading no stronger than its list and a plain list in a pane with nothing to mark it (warnings, 0106)
      loud-app-craft.html  a hand-made button with its own hover, font shorthands without tracking, a custom face still named Inter (warnings, 0104)
      loud-lean-packs.html a pack rendered by a script is used, a linked pack nothing uses warns (decision 0104)
+     bad-pieces.html    a heading row with no heading, a week of 32 tall days, a data-fallback frame with no tile (decision 0107)
+     loud-pieces.html   a heading row with two actions, one tonal, and a broken picture outside a fallback frame (warnings, 0107)
    Usage: node tests/checker.mjs */
 import { spawnSync } from 'node:child_process';
 import { createServer } from 'node:http';
@@ -162,6 +164,9 @@ const CASES = [
   ['bad-app-tokens.html', /var\(--s4-weight-emphasized, …\) is a token Orion does not define; the fallback hides it/, 'a var() of an invented --s4- token hidden by its fallback (decision 0104)'],
   ['bad-app-tokens.html', /declares --s4-cup-ratio, a name in Orion's namespace that Orion does not define/, 'an app declaring a name in Orion\'s --s4- namespace (decision 0104)'],
   ['bad-app-tokens.html', /\.bt-cup → box-shadow: inset 0 0 0 5px/, 'an inset box-shadow drawing a ring in the page\'s own CSS (decision 0104)'],
+  ['bad-pieces.html', /div#bp-head\.s4-section-head does not start with a heading[^\n]*decision 0107/, 'a heading row with no heading (decision 0107)'],
+  ['bad-pieces.html', /a day in the week div\.s4-month\.bp-week is 3\dpx tall[^\n]*decision 0107/, 'a week whose days are under 48 (decision 0107)'],
+  ['bad-pieces.html', /span#bp-frame\.bp-frame has data-fallback but no tile[^\n]*decision 0107/, 'a fallback frame with no tile (decision 0107)'],
   ['bad-flat-rows.html', /ul\.s4-list: its filled rows are 1\.0\d:1 from the surface they sit on, the same tone[^\n]*decision 0106/, 'a list whose rows are the tone of their box (decision 0106)'],
   ['bad-tight-text.html', /p\.bt-lede: the last line of text is \d+px above [^\n]*section\.s4-pane\.bt-pane, so text touches what follows it[^\n]*decision 0106/, 'text touching the pane under it (decision 0106)'],
 ];
@@ -199,6 +204,9 @@ console.log('a single-file build reports only the app\'s own error');
 
 /* 1b. known-loud pages pass but warn with the right message */
 const WARN_CASES = [
+  ['loud-pieces.html', /div#lp-head\.s4-section-head holds 2 actions[^\n]*decision 0107/, 'a heading row with two actions (decision 0107)'],
+  ['loud-pieces.html', /the action in div#lp-head\.s4-section-head is not a neutral text button[^\n]*0107/, 'a loud action in a heading row (decision 0107)'],
+  ['loud-pieces.html', /the picture missing-photo\.jpg failed and shows a broken image[^\n]*decision 0107/, 'a broken picture outside a fallback frame (decision 0107)'],
   ['loud-sections.html', /h4\.ls-sub: a heading above a list that is no stronger than the rows it heads \(14px at weight 500, rows 16px at 400\)[^\n]*decision 0106/, 'a heading that reads as body text above its list (decision 0106)'],
   ['loud-sections.html', /h4\.ls-sub: the heading sits \d+px above its list and \d+px under what is above it, so it does not bind to its list/, 'a heading that does not bind to its list (decision 0106)'],
   ['loud-sections.html', /ul\.s4-list: 3 rows with no fill, no dividers and no heading in a pane or card read as text on a background/, 'a plain list in a pane with nothing to mark it (decision 0106)'],
