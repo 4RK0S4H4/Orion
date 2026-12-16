@@ -3,7 +3,7 @@
 Move between different panels of content within one screen: a bill's Details, Payments and Notes; a workspace's
 Overview, Activity and Files. Tabs belong to the **navigation family** with the nav bar and the nav rail (decision
 0059, amending the Segmented Tray of 0009): no tray, the labels sit on the surface, and the selected tab gets the same
-neutral indicator the nav bar and rail use, sliding from tab to tab; its label steps up in weight.
+neutral indicator (the nav indicator's corner, `on-surface` at 34% light and 25% dark over what the tabs sit on, 2:1 or more from it; decision 0113), sliding from tab to tab; its label turns `on-surface` and steps up in weight.
 
 **Tabs, button group or chips?** If it swaps what is on the screen, it is tabs. If it changes a value or how the same
 thing is shown (Week / Month / Year on a chart, list or grid), it is a [button group](../button-group/). If it narrows a
@@ -25,7 +25,7 @@ unsaved-changes dot, no sliding indicator.
 
 | Attribute | Values | Default |
 |---|---|---|
-| `data-variant` | `secondary`: inside a pane or card. Smaller (32dp indicator, label-large) and quieter (the indicator is a 12% tint of the text color over whatever it sits on), icons inline | primary: 40dp indicator in `secondary-container`, title-small, icons stacked above the label |
+| `data-variant` | `secondary`: inside a pane or card. Smaller (32dp indicator, label-large), the same neutral indicator, icons inline | primary: 40dp indicator, title-small, icons stacked above the label |
 | `data-scrollable` | adds scroll padding so the selected tab scrolls clear of the edge (any row scrolls sideways when the tabs do not fit; it never wraps) | — |
 | `aria-selected` | `true` on the current tab | first tab |
 | `aria-controls` | id of the tab's panel: **required**, every tab has a panel | — |
@@ -61,7 +61,6 @@ and the selected label `HighlightText`.
 
 **Tokens:** `--s4-size-button` / `--s4-size-button-small` (indicator height), `--s4-size-touch-target`,
 `--s4-shape-nav-indicator`, `--md-sys-typescale-title-small-*` and `--md-sys-typescale-label-large-*` (labels; the
-`emphasized` weights when selected), `--md-sys-color-secondary-container` / `on-secondary-container` (primary
-indicator), `--md-sys-color-on-surface` (secondary indicator tint and label), `--md-sys-color-on-surface-variant`
+`emphasized` weights when selected), `--md-sys-color-on-surface` (the indicator's tint and the selected label), `--md-sys-color-on-surface-variant`
 (labels at rest), `--s4-motion-ink` (indicator), `--s4-motion-state` (label color), the Switch pattern
 (`S4.transition.sharedAxis`) for panels.

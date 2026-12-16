@@ -114,7 +114,7 @@ stale: fix this page. Where this page and the code disagree, see [Discrepancies]
 
 ### Selection and accent jobs
 - **One accent job per screen** [0070, refining 0066 and 0068]: at rest the window shows **one filled action** (the next
-  act on the work in front of you) and **one accent selection**, the navigation's.
+  act on the work in front of you) and **one accent selection**, the navigation's (a strong accent highlight with a 7:1 label, 0113).
   - The rail's main action steps down to `elevated` (and neutral) by itself while the open view shows a filled button.
     [0070, 0085]
   - The open row beside its detail and the picked day beside its pane are neutral; `data-split-open` rows do it by
@@ -536,8 +536,14 @@ Do, then offer Undo, instead of "Are you sure?".
 
 ### Navigation and shell (app, layout, page, top-app-bar, nav-bar, nav-rail, tabs, toolbar, search, desktop, menubar, doc-tabs, statusbar, commands, breadcrumbs, pagination, stepper)
 - The rail is rows with a hamburger and a solid main action; its items scroll between a fixed header and footer. [0043, 0086]
-- Tabs are the navigation family: no tray, labels on the surface, the indicator in `secondary-container`, a heavier
-  selected label, every tab has a panel. A nav tab's hover, focus and press layer is exactly the selected highlight's box.
+- Tabs are the navigation family: no tray, labels on the surface, a neutral indicator (`on-surface` at 34% light, 25% dark
+  over what the tabs sit on, 2:1 or more from it), an `on-surface` heavier selected label (7:1 on the indicator), every tab
+  has a panel. [0113]
+- **Navigation you can see** [0113]: the nav bar's and rail's current destination is the accent's container made strong,
+  `--s4-color-nav-selected` (seeded: calm tone 35 light, 70 dark; monochrome `primary-container`), 3:1 or more from the bar,
+  its label and icon `--s4-color-on-nav-selected` at 7:1 or more, turning as the highlight arrives (emerge delay); unselected
+  labels `on-surface-variant`. `check:accent` proves it in every scheme; the page checker fails a highlight under 3:1, a
+  current label or icon under 7:1, a tab indicator under 1.8:1. A nav tab's hover, focus and press layer is exactly the selected highlight's box.
   [0059, 0073]
 - A site header never opens with a nav item selected. [0066]
 - An app grid names its column (`minmax(0, 1fr)`); children of `.s4-stack` and `.s4-split-pane` may shrink. [0073]

@@ -5,6 +5,19 @@
 Read [`spec.md`](spec.md) for every rule that holds today, by topic (round 0074), [`framework.md`](framework.md) for how the
 system fits together and [`decisions/README.md`](decisions/README.md) for where each rule came from. The full log up to 2026-11-13 is in [`history/NEXT-2026-10-to-11-13.md`](history/NEXT-2026-10-to-11-13.md).
 
+## Now (2026-12-16, round 113, branch `round113/nav-selection`): navigation you can see, for 2.0.1
+
+The owner answered the Tabs and Navigation lab (tabs A, nav A; "the font color seems muted"). Decision
+[0113](decisions/0113-navigation-you-can-see.md): the nav bar's and rail's highlight is the accent's container made strong
+(`--s4-color-nav-selected`, calm tone 35 light / 70 dark, monochrome `primary-container`), 6.6 to 7.8:1 from the bar, its
+label and icon 7:1 or more and turning as it arrives; the tab indicator is `on-surface` at 34% light / 25% dark, 2:1 from its
+page, label 7:1 (tinted surfaces 1.9 and 5.9:1). `check:accent` and the page checker (`bad-nav-muted.html`,
+`bad-nav-faint.html`) hold it. CHANGELOG under `[Unreleased]` (2.0.1). **For the owner:** in light mode the highlight is now a
+deep accent with a white label (a light tint cannot carry a 7:1 label and stand 3:1 from the bar); it reads about as strong as
+a filled button. **Next:** the owner checks
+[`components/nav-bar/nav-bar.html`](../components/nav-bar/nav-bar.html) and [`components/tabs/tabs.html`](../components/tabs/tabs.html)
+at 390 in both modes with a seed; merge into `main`.
+
 ## Now (2026-12-16, round 110, branch `round110/polish`): focus appears, nothing more; a button group's selection you can see
 
 Decisions [0110](decisions/0110-focus-appears-nothing-more.md) and [0111](decisions/0111-a-selection-you-can-see.md), for

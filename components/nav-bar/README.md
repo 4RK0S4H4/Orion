@@ -20,7 +20,7 @@ Horizontal items from 600 wide.
 | Part / attribute | Purpose |
 |---|---|
 | `.s4-nav-item` | `a` (navigates) or `button` (same page). 3 to 5 per bar. |
-| `aria-current="page"` | The current destination: secondary-container pill, on-secondary-container icon (solid), on-surface emphasized label. |
+| `aria-current="page"` | The current destination: the strong accent highlight (`--s4-color-nav-selected`; monochrome `primary-container`), its icon (solid) and emphasized label in `--s4-color-on-nav-selected` at 7:1 or more, turning as the highlight arrives (decision 0113). Without JS under 600 the pill holds the icon and the label stays `on-surface`. |
 | `.s4-nav-indicator` | The 56×32 pill around the icon; carries the state layer and focus ring. |
 | `.s4-nav-pill` | Added by `nav-bar.js`: the highlight behind the current item. Under 600 it holds the icon and the label: a rounded rectangle with the corner of the 32dp icon pill (the corner dial can make it squarer, never rounder), at least 8dp around the label where the cell has room. Never give it its own corner: the page checker fails a round highlight or a label that pokes out of it. |
 | `.s4-nav-label` | label-medium; on-surface-variant when not current. |
@@ -50,5 +50,5 @@ item is a full-height cell (≥ 48dp target). The focus ring wraps the pill. For
 Highlight and the bar gets a top border.
 
 **Tokens:** `--s4-size-nav-bar`, `--s4-size-nav-indicator-width/height`, `--s4-shape-nav-indicator`,
-`--md-sys-color-surface-container`, `--md-sys-color-secondary-container`, `--md-sys-typescale-label-medium-*`,
+`--md-sys-color-surface-container`, `--s4-color-nav-selected` / `--s4-color-on-nav-selected` (seeded; else `--md-sys-color-primary-container` / `on-primary-container`), `--md-sys-typescale-label-medium-*`,
 `--md-sys-state-*`, `--md-sys-motion-spring-spatial`, `--md-sys-motion-spring-effects`.

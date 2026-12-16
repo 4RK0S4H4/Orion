@@ -8,6 +8,12 @@ All notable changes to Orion are recorded here. The format follows [Keep a Chang
 
 ## [Unreleased]
 
+Round 113 (decision 0113, the owner's answers to the Tabs and Navigation lab, 2026-12-16, branch `round113/nav-selection`): navigation you can see.
+
+- Changed: the nav bar's and rail's selected destination is the accent's container tone made strong, with a crisp label and icon (decision 0113): `--s4-color-nav-selected` and `--s4-color-on-nav-selected`, written by the color kit from the calm palette (tone 35 with white in light, tone 70 with tone 10 in dark), monochrome `primary-container` and `on-primary-container` without a seed. 6.6 to 7.8:1 from the bar (was 1.1 to 1.2:1), the label and icon 7.4:1 or more on it (11 to 14:1 monochrome). The label and icon turn as the highlight arrives (`--s4-motion-emerge-delay`, none under reduced motion). Unselected labels unchanged.
+- Changed: the tab indicator is a stronger neutral, `on-surface` at 34% in light and 25% in dark over whatever the tabs sit on (primary and secondary alike), 2.0 to 2.3:1 from a page or pane (was 1.3 to 1.7:1), the selected label `on-surface` at 7.2:1 or more (tinted surfaces: 1.9:1 and 5.9:1 at worst).
+- Added: `check:accent` proves both in every scheme (and fails the old `secondary-container` highlight); page checker rules in `silent.mjs` with known-bad fixtures `bad-nav-muted.html` and `bad-nav-faint.html`. A brand file made with `brand.mjs` before this falls back to the container tones until regenerated.
+
 Round 112 (branch `round112/nav-selection-lab`).
 
 - Added: review lab `explore/review-nav-selection.html` (Tabs and Navigation: How Selected Looks), drafts in `explore/nav-selection.css`; nothing in Orion changed.
