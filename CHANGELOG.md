@@ -6,7 +6,7 @@ All notable changes to Orion are recorded here. The format follows [Keep a Chang
 - **Minor**: new tokens, components, variants or skill guidance that existing apps can ignore.
 - **Patch**: fixes that bring output back in line with the documented rules (contrast, bugs, docs).
 
-## [1.3.0] - Unreleased
+## [1.3.0] - 2026-12-16
 
 Round 106 (the owner's notes on the copy page, 2026-12-15, branch `round106/copy-polish`).
 
