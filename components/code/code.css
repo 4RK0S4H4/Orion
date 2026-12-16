@@ -45,7 +45,6 @@
     font-size: var(--md-sys-typescale-body-small-size);
     overflow-wrap: anywhere;
   }
-  .s4-code-lang { color: var(--md-sys-color-on-surface-variant); }
   .s4-code-actions { display: flex; align-items: center; gap: var(--s4-space-1); margin-inline-start: auto; }
   /* a block with no head: the buttons float in the top end corner */
   .s4-code > .s4-code-actions {
@@ -158,4 +157,9 @@
     .s4-code code { white-space: pre-wrap; overflow-wrap: anywhere; min-inline-size: 0; }
     .s4-code-actions { display: none; }
   }
+
+  /* Shrink and Pop (0099, owner 2026-12-16): the picture shrinks away (Morph), the check pops in from small (Ink); back, calmer.
+     [data-s4-pop] on the icon opts in, "back" is the return; reduced motion has 0 durations. */
+  @keyframes s4-pop { from { transform: scale(0.5); } }
+  [data-s4-pop] > svg { animation: s4-pop var(--s4-motion-ink); }
 }

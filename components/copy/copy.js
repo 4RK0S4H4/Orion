@@ -9,8 +9,8 @@
      table.s4-table[data-copy-cells]   tap a body cell to copy it; selected rows copy with Ctrl/Cmd+C ([data-copy-rows] too)
      table.s4-table[data-copy-range]   a rectangle of cells: Shift+click, a drag across cells or Shift with the arrows
      [data-copy-selection="#table"]    a Copy action (in a selection bar) for the table's selected rows
-   After copying, the box flashes once (its layer in and out on State) and its icon cross-fades to a check and back
-   (S4.icon.set); a polite live region says what was copied. Focus a box and Ctrl/Cmd+C copies it, only while nothing is
+   After copying, only the box's icon moves: it shrinks and pops to a check and back, calmer (Shrink and Pop, decision 0099
+   amended 2026-12-16; the box does not flash); a polite live region says what was copied. Focus a box and Ctrl/Cmd+C copies it, only while nothing is
    selected on the page, so copying selected text is never taken over. Rows and ranges go as TSV (text/plain) and as an
    HTML table (text/html), so they paste as a table in Excel, Google Sheets and Numbers. The clipboard is S4.util.copy only
    (decision 0073). Events: s4-copy { text, ok, kind } on what was copied ('box', 'field', 'all', 'cell', 'range', 'rows'). */
@@ -60,16 +60,12 @@
     return l ? trim(l.textContent) : '';
   }
 
-  /* ---------- feedback: a flash, a check, and the words in the live region ---------- */
-  function flash(el) {
-    el.setAttribute('data-s4-flash', ''); clearTimeout(el._s4flash);
-    el._s4flash = setTimeout(function () { el.removeAttribute('data-s4-flash'); }, (parseFloat(S4.util.css('--s4-motion-state', el)) || 0) + 60);
-  }
+  /* ---------- feedback: a check (the icon pops), and the words in the live region; no flash on a box (a table's fill is its own) ---------- */
   function check(el) {
     var i = el.querySelector('.s4-icon'); if (!i) return;
     var rest = i._s4rest || (i._s4rest = i.getAttribute('data-icon') || 'copy');
-    S4.icon.set(i, 'check'); clearTimeout(el._s4check);
-    el._s4check = setTimeout(function () { S4.icon.set(i, rest); }, HOLD);
+    i.setAttribute('data-s4-pop', ''); S4.icon.set(i, 'check'); clearTimeout(el._s4check);   /* Shrink and Pop (copy.css) */
+    el._s4check = setTimeout(function () { i.setAttribute('data-s4-pop', 'back'); S4.icon.set(i, rest); }, HOLD);
   }
   /* a labelled button (Copy All) says it: its words cross-fade to "Copied" and back */
   function said(b) {
@@ -82,11 +78,11 @@
     b._s4said = setTimeout(function () { S4.transition.swap(l, l._s4rest); }, HOLD);
   }
   function say(t) { if (S4.util.say) S4.util.say(t); }
-  /* copy(el, text, { kind, what, rows, html, show, fill }) -> Promise<ok>: write it, then answer on el (a table: fill) */
+  /* copy(el, text, { kind, what, rows, html, fill }) -> Promise<ok>: write it, then answer on el (a table: fill) */
   function copy(el, t, o) {
     o = o || {};
     return write(t, { rows: o.rows, html: o.html }).then(function (ok) {
-      if (ok) { if (o.show !== false) (o.fill || flash)(el); if (o.check !== false) (o.said ? said : check)(el); }
+      if (ok) { if (o.fill) o.fill(el); if (o.check !== false) (o.said ? said : check)(el); }
       say(ok ? (o.what ? o.what + ' copied' : 'Copied') : 'Couldn’t copy. Select the text and copy it yourself.');
       S4.util.emit(el, 's4-copy', { text: o.rows ? toTSV(o.rows) : t, ok: ok, kind: o.kind || 'box' });
       return ok;
@@ -117,7 +113,7 @@
   }
   function copyAll(b, format) {
     var a = all(targetOf(b), format);
-    return copy(b, a.text, { rows: a.rows, kind: 'all', what: 'All', said: true, show: false });
+    return copy(b, a.text, { rows: a.rows, kind: 'all', what: 'All', said: true });
   }
 
   /* ---------- generated text ---------- */
@@ -174,7 +170,7 @@
     c.addEventListener('input', sync); c.addEventListener('change', sync);
     var form = f.closest('form'); if (form) form.addEventListener('reset', function () { setTimeout(sync); });
     f._s4copySync = sync;
-    b.addEventListener('click', function () { if (c.value) copy(b, c.value, { kind: 'field', what: name, show: false }); });
+    b.addEventListener('click', function () { if (c.value) copy(b, c.value, { kind: 'field', what: name }); });
   }
   function wireAll(b) {
     if (!S4.util.once(b, 'copyAll')) return;
@@ -417,7 +413,7 @@
 
   S4.copy = {
     text: text, toTSV: toTSV, toHTML: toHTML, write: write, set: set, formats: FORMATS,
-    /* copy an element's value with the box's answer (flash, check, the live region) */
+    /* copy an element's value with the box's answer (check, the live region) */
     copy: function (el, value) { return copy(el, value == null ? text(el) : value, { what: labelOf(el) }); },
     /* the text of a form or list in a format ('lines', 'labels', 'row') */
     all: function (root, format) { return all(root, format).text; },

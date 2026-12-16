@@ -8,6 +8,11 @@ All notable changes to Orion are recorded here. The format follows [Keep a Chang
 
 ## [Unreleased]
 
+Round 109 (decision 0099 amended, the owner's answers to the Copy Motion lab, 2026-12-16, branch `round109/copy-motion`).
+
+- Changed: the copy icon turns into the check with Shrink and Pop (it shrinks away on Morph while the check pops in from small on Ink; back, calmer; transform and opacity only, instant under reduced motion) on copy boxes, a field's Copy, Copy All and the code block's Copy.
+- Changed: a copy box no longer flashes when clicked; only its icon moves (its hover, focus and press layers are the usual). Tables that copy keep their fill and Copied pill. The `data-s4-flash` mark and the `show` option of `S4.copy`'s internal `copy()` are gone (no public API).
+
 Round 107 (decisions 0108 and 0109, the owner's answers to the Color From a Picture and Fit to the Box lab, 2026-12-15, branch `round107/color-and-fit`).
 
 - Added: color from a picture (decision 0108, the `imagecolor` pack, `components/image-color/`): `S4.theme.fromImage(source, { count, swatches, done, fail })` reads an image, file or URL on the device (at most 128 pixels a side, nothing sent) and resolves to up to three suggested seeds with distinct hues, each `{ seed, name, variant }`, named in words; a gray picture suggests Mono. Never applied by itself: the person picks, then the normal seed path. It never rejects (`fail('load' | 'cors' | 'empty', sentence)`). The `.s4-image-color` pattern (pick a picture, its colors as swatches) needs no script. The pack loads the color engine itself (core unchanged). `npm run check:accent` puts the suggestions of nine test pictures through the accent checks (78 schemes).

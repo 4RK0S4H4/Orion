@@ -113,8 +113,8 @@
         var t = textOf(fig);
         var done = function (ok) {
           said.textContent = ok ? 'Copied' : 'Could not copy: select the code instead';
-          S4.icon.set(copy.firstElementChild, ok ? 'check' : 'copy');
-          clearTimeout(copy._s4t); copy._s4t = setTimeout(function () { S4.icon.set(copy.firstElementChild, 'copy'); said.textContent = ''; }, 1800);
+          var ic = copy.firstElementChild; ic.setAttribute('data-s4-pop', ok ? '' : 'back'); S4.icon.set(ic, ok ? 'check' : 'copy');   /* Shrink and Pop (code.css) */
+          clearTimeout(copy._s4t); copy._s4t = setTimeout(function () { ic.setAttribute('data-s4-pop', 'back'); S4.icon.set(ic, 'copy'); said.textContent = ''; }, 1800);
           S4.util.emit(fig, 's4-copy', { text: t, ok: ok });
         };
         S4.util.copy(t, { silent: true }).then(done);   /* the button and the live region say it (decision 0073) */

@@ -5,6 +5,14 @@
 Read [`spec.md`](spec.md) for every rule that holds today, by topic (round 0074), [`framework.md`](framework.md) for how the
 system fits together and [`decisions/README.md`](decisions/README.md) for where each rule came from. The full log up to 2026-11-13 is in [`history/NEXT-2026-10-to-11-13.md`](history/NEXT-2026-10-to-11-13.md).
 
+## Now (2026-12-16, round 109, branch `round109/copy-motion`): copy motion, the owner's answers built
+
+The owner answered the Copy Motion lab (A and A): decision [0099](decisions/0099-copy-boxes.md) amended. The copy icon turns into the
+check with Shrink and Pop (copy box, a field's Copy, Copy All: `[data-s4-pop]` and keyframes in `copy.css`, set by `copy.js`; the code
+block's Copy has the pop-in only, in `code.css`: the site stylesheet has no room for more), and a copy box no longer flashes, only its icon moves. Tables that copy are unchanged.
+Proof: `tests/copy.mjs` section 5. **Next:** the owner looks at the copy page and the code page at 390; merge into `main`. **Room:** the
+copy pack is 8.0 of 8 KB (7.996), the site stylesheet 43.96 of 44, core js still 40.0 of 40: the next change to any of them wins room first.
+
 ## Now (2026-12-15, round 107, branch `round107/color-and-fit`): color from a picture, and fit to the box
 
 The owner answered the Color From a Picture and Fit to the Box lab (A and A): decisions
@@ -17,15 +25,13 @@ adds, never removes"; the `fit` pack with `data-wide-only`, `.s4-card[data-adapt
 picture); a later round may use `data-wide-only` in the dashboard and list-detail templates. Dialogs are not boxes (they
 size to their content).
 
-## Now (2026-12-15, round 106, branch `round106/copy-polish`): copy polish, the lab waiting for the owner
+## Round 106 (2026-12-15, branch `round106/copy-polish`): copy polish, done
 
 The owner's notes on the copy page (issues 215 to 218). **Done:** a floating layer (menu, select, Copy All As, submenu,
 rich tooltip, anchored question, date picker, color panel) now stays on its anchor while the page or any pane scrolls and
 closes (menus, rich tips) when the anchor leaves the screen: core places open layers again on scroll and resize
 (`S4.position` remembers the anchor), `npm run test:follow`, spec §8; table cells that copy show the pointer, not
-`cursor: copy`. **Waiting:** [`explore/review-copy-motion.html`](../explore/review-copy-motion.html), two questions (the
-copy icon's change to the check in four ways, and what a copy box does when clicked in four ways); nothing in the
-component changes until the owner picks. **Room:** core js is 40.0 of 40 KB (no byte left), the full bundle's js 126.9 of
+`cursor: copy`. **Done:** the lab [`explore/review-copy-motion.html`](../explore/review-copy-motion.html) was answered 2026-12-16 (A and A) and built in round 109 (above). **Room:** core js is 40.0 of 40 KB (no byte left), the full bundle's js 126.9 of
 127; the next change to core, menus, dialogs or tooltips wins room first.
 
 ## Now (2026-12-15, round 105, branch `round105/sections`): sections you can see, built
