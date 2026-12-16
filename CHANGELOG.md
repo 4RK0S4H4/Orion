@@ -8,6 +8,10 @@ All notable changes to Orion are recorded here. The format follows [Keep a Chang
 
 ## [Unreleased]
 
+Round 112 (branch `round112/nav-selection-lab`).
+
+- Added: review lab `explore/review-nav-selection.html` (Tabs and Navigation: How Selected Looks), drafts in `explore/nav-selection.css`; nothing in Orion changed.
+
 Round 109 (decision 0099 amended, the owner's answers to the Copy Motion lab, 2026-12-16, branch `round109/copy-motion`).
 
 - Changed: the copy icon turns into the check with Shrink and Pop (it shrinks away on Morph while the check pops in from small on Ink; back, calmer; transform and opacity only, instant under reduced motion) on copy boxes, a field's Copy, Copy All and the code block's Copy.
