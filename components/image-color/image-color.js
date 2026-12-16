@@ -75,12 +75,15 @@
   }
   /* the color engine (m3color.js) sits where core looks for it; this pack loads it itself so core stays in its budget, and
      waits on a request core already started rather than fetching it twice */
-  var me = document.currentScript, own = (me && me.src) || '', hint = document.querySelector('script[data-m3color]');
-  var M3SRC = (hint && hint.dataset.m3color) || (own.indexOf('/components/') >= 0 ? own.slice(0, own.indexOf('/components/')) + '/components/assets/m3color.js' : own.replace(/[^/]*$/, '') + 'm3color.js');
+  var me = document.currentScript, own = (me && me.src) || '';
   function engine(cb) {
     if (window.M3Color) return cb();
-    var s = document.querySelector('script[src*="m3color"]');
-    if (!s) { s = document.createElement('script'); s.src = M3SRC; document.head.appendChild(s); }
+    var s = document.querySelector('script[src*="m3color"]'), hint = document.querySelector('script[data-m3color]');
+    if (!s) {
+      s = document.createElement('script');
+      s.src = (hint && hint.dataset.m3color) || (own.indexOf('/components/') >= 0 ? own.slice(0, own.indexOf('/components/')) + '/components/assets/m3color.js' : own.replace(/[^/]*$/, '') + 'm3color.js');
+      document.head.appendChild(s);
+    }
     s.addEventListener('load', function () { cb(); });
     s.addEventListener('error', function () { cb(); });
   }
