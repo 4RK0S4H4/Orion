@@ -455,6 +455,15 @@ window.S4_REVIEW_DEMOS = [
     ]
   },
   {
+    id: 'copy-motion', title: 'Copy Motion', href: 'explore/review-copy-motion.html',
+    questions: [
+      { id: 'icon', label: 'The copy icon turning into the check', help: 'Tap the copy buttons in each card.',
+        options: [{ v: 'A', label: 'Shrink and Pop' }, { v: 'B', label: 'Turn Over' }, { v: 'C', label: 'A Round Fill Behind the Check' }, { v: 'D', label: 'Today’s Cross-Fade' }, { v: 'Other', label: 'Describe in notes' }] },
+      { id: 'flash', label: 'What the copy box does when you click it', help: 'Click each box several times.',
+        options: [{ v: 'A', label: 'No Flash, Just the Icon' }, { v: 'B', label: 'A Soft, Slow Layer' }, { v: 'C', label: 'The Box Dips' }, { v: 'D', label: 'Today’s Brighter Flash' }, { v: 'Other', label: 'Describe in notes' }] }
+    ]
+  },
+  {
     id: 'focus-fill-2', title: 'Focus That Fills In, Round 2', href: 'explore/review-focus-fill.html',
     questions: [
       { id: 'fill2', label: 'How the focus ring appears on the next control', help: 'Tab or arrow through the controls, or tap Step Focus.',

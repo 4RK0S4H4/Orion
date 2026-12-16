@@ -469,6 +469,17 @@ Do, then offer Undo, instead of "Are you sure?".
   [0054]
 - **Danger zones** are neutral panes with a `tonal` + `error` button; the dialog carries the weight. [0066]
 
+### Floating layers stay on their anchor [issue 215]
+- **An anchored floating layer follows its anchor** while the page or any scroller scrolls, and while the window resizes:
+  menus (a button's, a select's, the Copy All As formats, a submenu beside its item), a rich tooltip, an anchored question
+  (a dialog hung from its button, 600 wide and up) and the date picker. `S4.position` remembers the anchor and its options;
+  core places every open layer again on each scroll (capture, passive) and resize event, which the browser sends once a frame.
+  Nothing is positioned by hand and a component never listens to scroll for this.
+- **When the anchor leaves the screen** (outside the window or out of a scrolling pane it sits in) the layer gets
+  `s4-anchor-out`: a menu and a rich tooltip close (focus goes back to the anchor without scrolling it, never to `<body>`);
+  a question and the date picker keep following (they are held open by what they ask). A plain tooltip is not anchored: it
+  goes when the pointer leaves. `tests/follow.mjs` (`npm run test:follow`) proves it. [issue 215]
+
 ### Back
 - Back restores the view's scroll and focuses what opened the page. Back and Forward change the screen. [0065, 0076]
 - **Back or Forward with a layer open** (dialog, palette, modal or tool panel) closes the topmost one as Cancel and nothing
@@ -573,6 +584,7 @@ Do, then offer Undo, instead of "Are you sure?".
 ## 10. Behaviours
 
 ### States and forms [0051]
+- **Cursors are the system's:** what you click shows the pointer (`cursor: pointer`, buttons, copy boxes, cells that copy), text the text cursor, a handle the grab or resize cursor it does; never a cursor that names a verb (`copy`, `cell`, `crosshair`, `alias`): they draw as old, unrelated arrows. [issue 216]
 - `.s4-states`: loading, empty, error, offline for every list and pane.
 - `.s4-form`: errors on blur, autosave, Undo.
 
@@ -831,7 +843,8 @@ accent button beside the main action, labels that look sentence case [0070, 0082
   `contrast` (`prefers-contrast: more`).
 - `test:pages` (the page checker over templates, the Showcase, the hub and the gallery), `test:layout`, `test:checker`
   (every rule fails its known-bad page in `tests/fixtures`), `test:back` (Back restores scroll and focus; Back with a layer
-  open), `test:regress`, `test:lean` (a lean page equals the full bundle), `test:upgrade`, `test:network`.
+  open), `test:regress`, `test:lean` (a lean page equals the full bundle), `test:upgrade`, `test:network`, `test:follow`
+  (open layers stay on their anchor while the page and a scroller scroll, and close when it leaves the screen).
 - CI (`.github/workflows/check.yml`): `pages` (Chromium) and `browsers` (WebKit and Firefox, plus the dial presets in WebKit
   at 390 dark) are both blocking. Mid-motion pictures hold every motion from its start (`transitionrun`) and take the end
   picture before the page hears the end; the page's own timers wait with the end events. [rounds 0066, 0067; issues 143,

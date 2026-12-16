@@ -107,7 +107,7 @@
         if (e.shiftKey) this.extend(at == null ? to : at, false, 'range');
         return true;
       }
-      if (k === ' ' || k === 'Spacebar') {
+      if (k === ' ') {
         if (!this.ok(i)) return false;
         e.preventDefault();
         if (e.shiftKey) this.extend(i, mod, 'range'); else this.toggle(i, undefined, 'toggle');

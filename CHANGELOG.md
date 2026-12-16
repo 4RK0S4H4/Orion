@@ -8,6 +8,13 @@ All notable changes to Orion are recorded here. The format follows [Keep a Chang
 
 ## [1.3.0] - Unreleased
 
+Round 104 (the owner's notes on the copy page, 2026-12-15, branch `round104/copy-polish`).
+
+- Fixed: a floating layer stays on its anchor while anything scrolls (issue 215). A menu, a select's list, Copy All As, a submenu, a rich tooltip, an anchored question, the date picker and the color field's panel were placed once, when they opened, and stayed where they were on the screen when the page or a pane scrolled. `S4.position` now remembers the anchor and its options and core places every open layer again on each scroll (capture, passive) and resize event; when the anchor leaves the screen or the scroller it sits in, a menu and a rich tooltip close (focus back on the anchor, never `<body>`) through the new `s4-anchor-out` event and a question and the date picker keep following. The menu's, the date picker's and the color field's own resize and scroll listeners are gone. `npm run test:follow` (`tests/follow.mjs`) fails on the build before.
+- Fixed: a table that copies showed `cursor: copy` (an old arrow with a plus) on its cells (issue 216); it shows the pointer like a copy box. Orion's other non-default cursors (grab, resize) name what a drag does and stay.
+- Changed: core js 40.0 of 40 KB again after the fix (the color field places with `S4.position`, `S4.position` shares one clamp, the legacy `Spacebar` key name is gone, the version-stamp warning is shorter); no budget raised.
+- Added: the Copy Motion review lab (`explore/review-copy-motion.html`, issues 217 and 218): how the copy icon turns into its check (shrink and pop, turn over, a round fill, today's cross-fade) and what a copy box does when clicked (no flash, a soft slow layer, a dip, today's flash), with the scrubber. Drafts only (`explore/copy-motion.css`, `explore/lib/copy-motion.js`); the copy component is unchanged until the owner picks.
+
 - Changed: no old names left (owner, 2026-12-15): `main` is the one working branch (the old working branch is gone; CLAUDE.md, PLAN, the skill and the issue inbox say `main`), the review labs save answers under `orion-review` (answers under the old key move over once), and `npm run check:words` fails the old repo name outside records, migrations and the upgrade path that still recognizes old apps.
 Round 101 (decision 0104, lessons from the first real app, 2026-12-15, branch `round101/app-lessons`).
 

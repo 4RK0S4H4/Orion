@@ -22,7 +22,7 @@
     /* the app's stamp (decision 0075): <meta name="orion" content="1.2.0"> says which Orion the markup was written for;
        loading another version's files is a half-done upgrade, so say so (the page checker fails S4: warnings) */
     var stamp = document.querySelector('meta[name="orion"]'), said = stamp && (stamp.getAttribute('content') || '').trim();
-    if (said && said !== S4.version) console.warn('S4: this page is stamped Orion ' + said + ' (meta name="orion") but loads Orion ' + S4.version + '; run <skill>/scripts/upgrade.mjs or load ' + said);
+    if (said && said !== S4.version) console.warn('S4: this page is stamped Orion ' + said + ' (meta name="orion") but loads Orion ' + S4.version);
     new MutationObserver(function (list) {
       list.forEach(function (m) { m.addedNodes.forEach(function (n) { if (n.nodeType === 1 && !n.closest('[data-s4-skip]')) S4.init(n); }); });
     }).observe(document.body, { childList: true, subtree: true });
@@ -122,19 +122,19 @@
   /* place popup next to anchor (menus, tooltips, pickers, anchored questions): below (or above if it doesn't fit), start- or end-aligned, kept inside the viewport */
   S4.position = function (popup, anchor, opts) {
     opts = opts || {};
+    popup._s4pin = [anchor, opts];   /* kept attached while anything scrolls (below) */
     var gap = opts.gap != null ? opts.gap : 4, m = 8, a = anchor.getBoundingClientRect(), p = popup.getBoundingClientRect();
     /* a select's list hangs from the whole field, not from the text inside it: its start edge, its width, below its box
        (issue 193: it started 12px in, stuck out past the end) */
     var f = anchor._s4field && anchor._s4field.getBoundingClientRect();   /* text-field.js names the field */
     if (f) a = { left: f.left, right: f.right, top: a.top, bottom: a.bottom };
     var vw = root.clientWidth, vh = root.clientHeight;
+    var put = function (x, y) { popup.style.left = Math.max(m, Math.min(x, vw - m - p.width)) + 'px'; popup.style.top = Math.max(m, Math.min(y, vh - m - p.height)) + 'px'; };   /* kept inside the screen */
     var rtl = getComputedStyle(anchor.nodeType === 1 ? anchor : root).direction === 'rtl';   /* the anchor may be a plain rectangle (date picker) */
     if (opts.side) {   /* beside the anchor (a submenu): at its inline end, flipped to the other side when there is no room */
       var pad = opts.inset || 0;
-      var after = rtl ? a.left - gap - p.width >= m : a.right + gap + p.width <= vw - m;
-      var x = (rtl ? !after : after) ? a.right + gap : a.left - gap - p.width;
-      var y = Math.max(m, Math.min(a.top - pad, vh - m - p.height));
-      popup.style.left = Math.max(m, Math.min(x, vw - m - p.width)) + 'px'; popup.style.top = y + 'px';
+      var x = (rtl ? a.left - gap - p.width >= m : a.right + gap + p.width > vw - m) ? a.left - gap - p.width : a.right + gap;
+      put(x, a.top - pad);
       return 'top';
     }
     var below = a.bottom + gap + p.height <= vh - m || a.top - gap - p.height < m;
@@ -142,11 +142,20 @@
     /* start and end are inline: in right-to-left the start edge is the right one */
     var end = opts.align === 'end' || (opts.align !== 'start' && (rtl ? a.right - p.width < m : a.left + p.width > vw - m));
     var left = end !== rtl ? a.right - p.width : a.left;
-    left = Math.max(m, Math.min(left, vw - m - p.width));
-    top = Math.max(m, Math.min(top, vh - m - p.height));
-    popup.style.left = left + 'px'; popup.style.top = top + 'px';
+    put(left, top);
     return below ? 'top' : 'bottom';
   };
+  /* a floating layer stays attached to its anchor while the page or any scroller scrolls (issue 2026-12-15): placed again once a
+     frame; when its anchor has left the screen it gets s4-anchor-out (a menu or a rich tip closes on it; a dialog just follows) */
+  var refollow = function () {   /* scroll and resize events come once a frame at most */
+    var sees = function (r, c) { return c.top <= r.bottom && c.bottom >= r.top && c.left <= r.right && c.right >= r.left; };
+    document.querySelectorAll(':popover-open, dialog[open]').forEach(function (p) {
+      var at = p._s4pin, r = at && at[0].getBoundingClientRect(), n = at && at[0].parentElement, ok = r && sees(r, new DOMRect(0, 0, innerWidth, innerHeight));
+      for (; ok && n; n = n.parentElement) ok = getComputedStyle(n).overflow === 'visible' || sees(r, n.getBoundingClientRect());   /* in the screen and in every scroller it sits in */
+      if (r) ok ? S4.position(p, at[0], at[1]) : S4.util.emit(p, 's4-anchor-out');
+    });
+  };
+  addEventListener('scroll', refollow, { capture: true, passive: true }); addEventListener('resize', refollow);
 
   /* ---------- motion ---------- */
   var reduce = matchMedia('(prefers-reduced-motion: reduce)');

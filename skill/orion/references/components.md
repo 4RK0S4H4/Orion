@@ -4709,6 +4709,10 @@ A short list of choices opened from a button. **Emerges** out of the side of its
 | Events | `s4-select { value, item }` on the menu when an item is chosen; `s4-open`, `s4-close` |
 | JS | `S4.menu.open(menu, anchor)`, `S4.menu.close(menu)`, `S4.position(popup, anchor, { align, gap })` |
 
+**Scrolling:** an open menu stays on its opener while the page or any scroller scrolls and while the window resizes (core's
+`S4.position` places every open layer again, once a frame); when the opener leaves the screen the menu closes, focus back on it
+(the `s4-anchor-out` event, which a rich tooltip handles the same way). Nothing for an app to do. `npm run test:follow`.
+
 **Do:** keep menus short (2–7 items), Title Case items, icons for every item or none. **Don't:** put forms or long text in a
 menu (use a dialog or sheet); don't color items except a destructive one.
 

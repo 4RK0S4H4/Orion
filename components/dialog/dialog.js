@@ -43,7 +43,7 @@
   function place(d) {
     var on = question(d) && shown(d._s4anchor) && !narrow() && S4.position;
     d.toggleAttribute('data-s4-anchored', !!on);
-    d.style.left = d.style.top = '';
+    d.style.left = d.style.top = ''; d._s4pin = 0;
     if (on) S4.position(d, d._s4anchor, { gap: 8 });
     return on;
   }
