@@ -77,6 +77,6 @@ warning elsewhere.
 scrolls (the same gap and edge, focus still inside), while an inner pane scrolls and while the window resizes; it closes, with
 focus on its button and never `<body>`, when the button leaves the screen, and opens again after; the Copy All As format menu,
 a select's list, an anchored question and the date picker follow too. `FOLLOW_ROOT=<another checkout>` runs it against a build
-without the fix, where it fails (11 checks on the build before round 104).
+without the fix, where it fails (11 checks on the build before round 106).
 
 When a component gains a new kind of interaction, teach `use()` in `suite.mjs` to exercise it.

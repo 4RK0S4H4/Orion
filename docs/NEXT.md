@@ -5,7 +5,7 @@
 Read [`spec.md`](spec.md) for every rule that holds today, by topic (round 0074), [`framework.md`](framework.md) for how the
 system fits together and [`decisions/README.md`](decisions/README.md) for where each rule came from. The full log up to 2026-11-13 is in [`history/NEXT-2026-10-to-11-13.md`](history/NEXT-2026-10-to-11-13.md).
 
-## Now (2026-12-15, round 104, branch `round104/copy-polish`): copy polish, the lab waiting for the owner
+## Now (2026-12-15, round 106, branch `round106/copy-polish`): copy polish, the lab waiting for the owner
 
 The owner's notes on the copy page (issues 215 to 218). **Done:** a floating layer (menu, select, Copy All As, submenu,
 rich tooltip, anchored question, date picker, color panel) now stays on its anchor while the page or any pane scrolls and
