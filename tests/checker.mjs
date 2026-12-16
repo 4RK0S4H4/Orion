@@ -66,6 +66,8 @@
      bad-wide-only.html  a card's only action marked data-wide-only, so a phone never shows it (decision 0109)
      bad-amount-decimals.html  a hero figure whose decimals are smaller than its whole part (decision 0102)
      loud-selection.html  the rail's place, an accent list row and an Ink Track painted back in the accent (a warning, decision 0082)
+     bad-chip-selected.html  a selected chip under 3:1 from an unselected one (decision 0105, 2026-12-16)
+     bad-chip-invisible.html  chips in a card painted the card's own color, so there is no chip to see (round 0104)
      loud-beside.html   accent tonal and text buttons beside a filled main action, and in a site header (a warning, decision 0085)
      bad-app-tokens.html  a var() of an invented --s4- token with a fallback, a declared --s4- name, an inset box-shadow (decision 0104)
      bad-flat-rows.html  a segmented list in a box of the same tone: rows 1.00:1 from their surface (decision 0106)
@@ -149,6 +151,8 @@ const CASES = [
   ['bad-window-controls.html', /Close stops 12px short of the title bar's right edge/, 'Close short of the window edge'],
   ['bad-window-controls.html', /the title bar's top right corner pixel hits header\.s4-titlebar, not Close/, 'the corner pixel misses Close'],
   ['bad-row-ring.html', /the focused row's ring in #br-records "Records" is missing on its left side: the row's outline is under the pinned cell/, 'a focused row whose ring sits under its pinned cells (issue 113)'],
+  ['bad-chip-selected.html', /the selected chip "Unpaid" is only [\d.]+:1 from an unselected one \(at least 3:1/, 'a selected chip that looks like the unselected ones'],
+  ['bad-chip-invisible.html', /chip "Pay in Full" is the same color as the surface under it \(1\.00:1, at least 1\.1:1\)/, 'a chip painted the color of its card (round 0104)'],
   ['bad-window-inset.html', /Close's hover layer is 4\.0px from the title bar's top edge and 2\.0px from its right edge/, 'Close\'s layer nearer the end edge than the top edge'],
   ['bad-window-inset.html', /the hover layer of window control "Minimize" is inset differently from Close's/, 'a control inset differently from Close'],  ['bad-press-seam.html', /the hover and press layer of .*"Photos"\) has a square corner/, 'a fused option\'s press layer with a square seam (issue 118)'],
   ['bad-fab-fold.html', /mid-motion \(FAB (folding or unfolding|moving back), (25|50|75)%\): ("Note" breaks across lines in [^\n]*span\.s4-fab-label|words re-wrap: [^\n]*New Note)/, 'an extended FAB whose label re-wraps as it unfolds (issue 190)'],

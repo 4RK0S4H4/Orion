@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Known Bad: A Chip the Color of Its Card</title>
+<!-- Known-bad fixture (round 0104). tests/checker.mjs expects the page checker to FAIL on this page: the app gives the chips
+     in a card the card's own fill, so they read as bare words with no chip (an elevated chip was 1.00:1 on a card before round
+     0104). Never "fix" it. -->
+<link rel="stylesheet" href="../../components/orion.css">
+<style>
+  .bc-card .s4-chip { --_bg: var(--md-sys-color-surface-container-low); }
+</style>
+</head>
+<body>
+<main style="padding: 16px; display: grid; gap: 16px">
+  <h1>Pay Bill</h1>
+  <div class="s4-card bc-card" style="background: var(--md-sys-color-surface-container-low); padding: 16px">
+    <div class="s4-chip-set">
+      <button class="s4-chip" data-type="suggestion" type="button">Pay in Full</button>
+      <button class="s4-chip" data-type="suggestion" type="button">Pay Minimum</button>
+    </div>
+  </div>
+</main>
+</body>
+</html>

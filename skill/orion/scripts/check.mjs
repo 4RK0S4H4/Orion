@@ -277,9 +277,9 @@ function audit() {
   const onScreen = (e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth; };
   const loudFills = [...document.querySelectorAll('.s4-button, .s4-fab, .s4-chip[aria-pressed="true"]')].filter((b) => {
     if (hidden(b) || !b.getClientRects().length || !onScreen(b) || b.closest('dialog, [popover], .s4-menu, .s4-button-group, .s4-sheet, .s4-site-header')) return false;
-    /* a pressed chip counts in any accent fill: since GitHub #9 a selected filter chip is secondary-container, quieter
+    /* a pressed chip counts in any strong fill (accent, or the inverted neutral a selected chip has since decision 0105): quieter
        than the main action but still a pressed chip at rest (decision 0070) */
-    const roles = b.matches('.s4-chip') ? ['primary', 'primary-container', 'secondary-container'] : ['primary'];
+    const roles = b.matches('.s4-chip') ? ['primary', 'primary-container', 'secondary-container', 'inverse-surface'] : ['primary'];
     const probe = document.createElement('i'); b.parentElement.appendChild(probe);
     const fills = roles.map((r) => { probe.style.cssText = `position:absolute;background:var(--md-sys-color-${r})`; return getComputedStyle(probe).backgroundColor; }); probe.remove();
     return fills.includes(getComputedStyle(b).backgroundColor);
@@ -470,6 +470,7 @@ for (const page of pages) {
       (r.dials || []).forEach((x) => errors.add(`${at} ${x}`));
       (r.hand || []).forEach((x) => warnings.add(x));   /* a control drawn by hand where Orion has one (decision 0104) */
       (r.face || []).forEach((x) => warnings.add(`${at} ${x}`));   /* display "custom" with no face of its own (decision 0104) */
+      (r.chip || []).forEach((x) => errors.add(`${at} ${x}`));   /* a chip that does not stand off its surface (round 0104) */
       (r.windows || []).forEach((x) => errors.add(`${at} ${x}`));
       (r.edge || []).forEach((x) => errors.add(`${at} ${x}`));   /* flat glass: one even line (decision 0088) */   /* window controls are full cells to the window's edges (decision 0072) */   /* a dial attribute with a value Orion has no rule for (decision 0067) */
       (r.unknown || []).forEach((x) => errors.add(`${at} unknown class ${x}: nothing in Orion or the page defines it (check the name in the component's README)`));

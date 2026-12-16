@@ -1670,6 +1670,7 @@ async function runPage(browser, bname, rel, mode, reduced) {
       quiet.broken.forEach((x) => add(x));
       quiet.container.forEach((x) => add(x));
       quiet.loud.forEach((x) => add(`${x} (decision 0065: a status is a tint)`));
+      (quiet.chip || []).forEach((x) => add(x));
       (quiet.overfull || []).forEach((x) => add(`control content outside its box: ${x} (decision 0073)`));
       (quiet.shape || []).forEach((x) => add(`${x} (GitHub #8)`));
       (quiet.sharp || []).forEach((x) => add(`${x} (decision 0025, issue 118: no sharp corner on a hover or press layer)`));

@@ -13,10 +13,8 @@ S4.register('chip', function (scope) {
     c.hasAttribute('aria-pressed') || c.setAttribute('aria-pressed', 'false');
     c.addEventListener('click', function () {
       if (c.matches(':disabled, [aria-disabled="true"]')) return;
-      var set = c.closest('.s4-chip-set');
-      var single = set && set.dataset.select === 'single';
-      var on = c.getAttribute('aria-pressed') === 'true';
-      if (single) {
+      var set = c.closest('.s4-chip-set'), on = c.getAttribute('aria-pressed') === 'true';
+      if (set && set.dataset.select === 'single') {
         if (on && !set.hasAttribute('data-clearable')) return;
         S4.util.all(set, '.s4-chip[data-type="filter"][aria-pressed="true"]').forEach(function (o) {
           if (o.closest('.s4-chip-set') !== set) return;
@@ -36,15 +34,11 @@ S4.register('chip', function (scope) {
     }
     var remove = function () {
       var chip = b.closest('.s4-chip'); if (!chip) return;
-      var ev = new CustomEvent('s4-remove', { bubbles: true, cancelable: true, detail: { chip: chip } });
-      if (!chip.dispatchEvent(ev)) return;
+      if (!chip.dispatchEvent(new CustomEvent('s4-remove', { bubbles: true, cancelable: true, detail: { chip: chip } }))) return;
       /* move focus to the next chip's remove button (or the previous one) */
-      var set = chip.parentElement, chips = [].slice.call(set.querySelectorAll(':scope > .s4-chip'));
-      var i = chips.indexOf(chip), next = chips[i + 1] || chips[i - 1];
-      var target = next && (next.querySelector('.s4-chip-remove') || (next.matches('button, a') ? next : null));
-      var gap = parseFloat(getComputedStyle(set).columnGap) || 0;
-      var done = function () { chip.remove(); if (target) target.focus(); };
-      S4.transition.reveal(chip, { open: false, axis: 'x', gap: gap }).then(done, done);
+      var set = chip.parentElement, chips = [].slice.call(set.querySelectorAll(':scope > .s4-chip')), i = chips.indexOf(chip), next = chips[i + 1] || chips[i - 1];
+      var target = next && (next.querySelector('.s4-chip-remove') || (next.matches('button, a') && next)), done = function () { chip.remove(); if (target) target.focus(); };
+      S4.transition.reveal(chip, { open: false, axis: 'x', gap: parseFloat(getComputedStyle(set).columnGap) || 0 }).then(done, done);
     };
     b.addEventListener('click', function (e) { e.stopPropagation(); remove(); });
     b.addEventListener('keydown', function (e) { if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); remove(); } });

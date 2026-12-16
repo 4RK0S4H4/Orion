@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Known Bad: A Selected Chip That Looks Like the Others</title>
+<!-- Known-bad fixture (decision 0105, amended 2026-12-16). tests/checker.mjs expects the page checker to FAIL on this page: the
+     app gives the selected chip nearly the fill of the unselected ones, so you cannot tell what is selected. Never "fix" it. -->
+<link rel="stylesheet" href="../../components/orion.css">
+<style>
+  .bs-row .s4-chip[aria-pressed="true"] { --_bg: var(--md-sys-color-surface-container-high); --_fg: var(--md-sys-color-on-surface); }
+</style>
+</head>
+<body>
+<main style="padding: 16px; display: grid; gap: 16px">
+  <h1>Bills</h1>
+  <div class="s4-chip-set bs-row" aria-label="Status">
+    <button class="s4-chip" data-type="filter" type="button" aria-pressed="true">Unpaid</button>
+    <button class="s4-chip" data-type="filter" type="button" aria-pressed="false">Paid</button>
+    <button class="s4-chip" data-type="filter" type="button" aria-pressed="false">Overdue</button>
+  </div>
+</main>
+</body>
+</html>

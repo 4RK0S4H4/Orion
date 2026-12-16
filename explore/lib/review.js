@@ -3,7 +3,8 @@
    Questions live in questions.js (window.S4_REVIEW_DEMOS).
    Page:  S4Review.page(id, { capture: { 'qid:v': () => 'text saved with the answer' } })
    Hub:   S4Review.hub(containerEl)
-   Store shape: { pages: { [id]: { title, url, answers: { [qid]: { v, label, extra? } }, note, updated } }, history: [{ at, text }] } */
+   Every question has its own Notes field right under its options (owner, 2026-12-15), saved in qnotes and copied on a line under the answer.
+   Store shape: { pages: { [id]: { title, url, answers: { [qid]: { v, label, extra? } }, qnotes: { [qid]: text }, note, updated } }, history: [{ at, text }] } */
 (function () {
   var KEY = 'orion-review', OLD_KEY = 's4-' + 'orion-review', HISTORY_MAX = 20; /* answers saved under the old key move over once */
   try { if (!localStorage.getItem(KEY) && localStorage.getItem(OLD_KEY)) { localStorage.setItem(KEY, localStorage.getItem(OLD_KEY)); localStorage.removeItem(OLD_KEY); } } catch (e) {}
@@ -26,14 +27,17 @@
     ids.forEach(function (qid) {
       var a = (p.answers || {})[qid], q = qs && qs.filter(function (x) { return x.id === qid; })[0];
       var label = q ? q.label : qid;
+      var qn = ((p.qnotes || {})[qid] || '').trim();
       lines.push('- ' + label + ': ' + (a ? a.v + (a.label ? ' (' + a.label + ')' : '') + (a.extra ? '; ' + a.extra : '') : ((REGISTRY[id] && REGISTRY[id].unanswered) || 'not answered')));
+      if (qn) lines.push('  Notes: ' + qn.replace(/\s*\n\s*/g, ' / '));
     });
     if (p.note && p.note.trim()) lines.push('- Notes: ' + p.note.trim().replace(/\s*\n\s*/g, ' / '));
     if (REGISTRY[id] && REGISTRY[id].footer) lines.push('', REGISTRY[id].footer);   /* a page's closing line, e.g. the device checks' screenshot reminder */
     return lines.join('\n');
   }
+  function hasQ(p) { return Object.keys(p.qnotes || {}).some(function (k) { return (p.qnotes[k] || '').trim(); }); }
   function allText(s) {
-    var ids = Object.keys(s.pages).filter(function (id) { var p = s.pages[id]; return Object.keys(p.answers || {}).length || (p.note || '').trim(); });
+    var ids = Object.keys(s.pages).filter(function (id) { var p = s.pages[id]; return Object.keys(p.answers || {}).length || (p.note || '').trim() || hasQ(p); });
     if (!ids.length) return '';
     return 'Orion review answers (' + new Date().toISOString().slice(0, 10) + ')\n\n' + ids.map(function (id) { return pageText(id, s.pages[id]); }).join('\n\n');
   }
@@ -124,13 +128,26 @@
         box.appendChild(b);
       });
       qsBox.appendChild(fs);
+      /* the question's own Notes field: under its option cards on the page when there are some in a group, else under its chips here */
+      var nf = document.createElement('div'); nf.className = 's4-text-field rv-qnote'; nf.dataset.qnote = q.id;
+      var nid = 'rv-qn-' + cfg.id + '-' + q.id;
+      nf.innerHTML = '<textarea rows="2" id="' + esc(nid) + '"></textarea><label for="' + esc(nid) + '">Notes</label>';
+      nf.querySelector('textarea').addEventListener('input', function (e) { var st = load(), pg = st.pages[cfg.id]; pg.qnotes = pg.qnotes || {}; pg.qnotes[q.id] = e.target.value; pg.updated = new Date().toISOString(); save(st); renderFab(); });
+      q._note = nf;
     });
+    function placeNotes() {
+      cfg.questions.forEach(function (q, i) {
+        var picks = document.querySelectorAll('[data-pick^="' + q.id + ':"]'), last = picks[picks.length - 1], grp = last && last.closest('.rv-group');
+        if (grp) grp.insertAdjacentElement('afterend', q._note); else qsBox.children[i].appendChild(q._note);
+      });
+    }
+    var footer = document.querySelector('body > footer'); document.body.insertBefore(sec, footer || null);
+    placeNotes();
     var note = sec.querySelector('.rv-note'), status = sec.querySelector('.rv-status');
     note.addEventListener('input', function () { var st = load(); st.pages[cfg.id].note = note.value; st.pages[cfg.id].updated = new Date().toISOString(); save(st); renderFab(); });
     sec.querySelector('[data-copy-page]').onclick = function (e) { var st = load(); var t = 'Orion review answers (' + new Date().toISOString().slice(0, 10) + ')\n\n' + pageText(cfg.id, st.pages[cfg.id]); copy(t, e.currentTarget, function () { remember(st, t); }); };
     sec.querySelector('[data-copy-all]').onclick = function (e) { var st = load(), t = allText(st); if (!t) { status.textContent = 'Nothing answered yet.'; return; } copy(t, e.currentTarget, function () { remember(st, t); }); };
-    sec.querySelector('[data-clear]').onclick = function () { var st = load(); st.pages[cfg.id].answers = {}; st.pages[cfg.id].note = ''; save(st); note.value = ''; render(); };
-    var footer = document.querySelector('body > footer'); document.body.insertBefore(sec, footer || null);
+    sec.querySelector('[data-clear]').onclick = function () { var st = load(); st.pages[cfg.id].answers = {}; st.pages[cfg.id].qnotes = {}; st.pages[cfg.id].note = ''; save(st); note.value = ''; render(); };
     var fab = document.createElement('button'); fab.type = 'button'; fab.className = 's4-fab rv-fab'; fab.onclick = function () { sec.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); sec.querySelector('.rv-opt').focus({ preventScroll: true }); };
     document.body.appendChild(fab);
     function renderFab() { var st = load(), n = Object.keys(st.pages[cfg.id].answers).length; fab.innerHTML = '<span class="s4-fab-label">Your Answers<span>' + n + '/' + cfg.questions.length + '</span></span>'; fab.setAttribute('aria-label', 'Your answers, ' + n + ' of ' + cfg.questions.length + ' answered'); }
@@ -149,6 +166,7 @@
         fs.querySelector('.rv-extra').textContent = a && a.extra ? a.extra : '';
       });
       if (document.activeElement !== note) note.value = pg.note || '';
+      cfg.questions.forEach(function (q) { var ta = q._note.querySelector('textarea'); if (document.activeElement !== ta) ta.value = (pg.qnotes || {})[q.id] || ''; });
       document.querySelectorAll('[data-pick]').forEach(function (b) {
         var f = findOpt(b.dataset.pick), a = f && pg.answers[f[0].id], on = !!(a && a.v === f[1].v);
         if (b.classList.contains('rv-card')) { b.setAttribute('aria-checked', on); var r = b.querySelector('.rv-head input'); if (r) r.checked = on; return; }
@@ -185,7 +203,7 @@
       hist.querySelectorAll('[data-h]').forEach(function (b) { b.onclick = function () { copy(load().history[+b.dataset.h].text, b); }; });
     }
     el.querySelector('[data-copy-all]').onclick = function (e) { var s = load(), t = allText(s); if (!t) { status.textContent = 'Nothing answered yet.'; return; } copy(t, e.currentTarget, function () { remember(s, t); render(); }); };
-    el.querySelector('[data-clear-all]').onclick = function () { if (!confirm('Clear every answer? Previous copies stay in the history.')) return; var s = load(); Object.keys(s.pages).forEach(function (k) { s.pages[k].answers = {}; s.pages[k].note = ''; }); save(s); render(); };
+    el.querySelector('[data-clear-all]').onclick = function () { if (!confirm('Clear every answer? Previous copies stay in the history.')) return; var s = load(); Object.keys(s.pages).forEach(function (k) { s.pages[k].answers = {}; s.pages[k].qnotes = {}; s.pages[k].note = ''; }); save(s); render(); };
     window.addEventListener('storage', function (e) { if (e.key === KEY) render(); });
     window.addEventListener('pageshow', render);
     render();
