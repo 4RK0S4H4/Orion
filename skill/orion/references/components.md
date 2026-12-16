@@ -116,7 +116,8 @@ disabled uses the 12% / 38%; forced-colors mode draws a border on contained vari
 
 Groups related buttons. A **standard** group reacts as one when pressed; a **connected** group is one control for
 choosing a value: the **Ink Track** (decision 0059), one filled track with the options on it and a neutral ink pill that
-slides to the choice (decision 0082: the accent is left for the navigation's selection and the main action).
+slides to the choice (decision 0082: the accent is left for the navigation's selection and the main action). The pill is
+inverted, `inverse-surface` with an `inverse-on-surface` label, so what is selected reads at a glance (decision 0110).
 
 **Button group, tabs or chips?** If it swaps what is on the screen, it is [tabs](#tabs). If it changes a value or how
 the same thing is shown, it is a button group. If it narrows a collection and there can be many, it is
@@ -145,7 +146,7 @@ the same thing is shown, it is a button group. If it narrows a collection and th
 
 | Attribute (on the group) | Values | Default |
 |---|---|---|
-| `data-connected` | the Ink Track: a filled track (`surface-container-highest`, 4dp padding, corner concentric with the options) holding the options as words; the selected option is the neutral ink (`on-surface` at `--s4-selection-neutral-opacity` over the track, `on-surface` label, decision 0082) | standard: buttons 8dp apart |
+| `data-connected` | the Ink Track: a filled track (`surface-container-highest`, 4dp padding, corner concentric with the options) holding the options as words; the selected option is the neutral ink, inverted (`inverse-surface`, `inverse-on-surface` label, at least 3:1 from the track; decisions 0082, 0110) | standard: buttons 8dp apart |
 | `data-select` | `single` (exactly one pressed, radio-like: the ink slides), `multi` (each toggles: each selected option fills in place, selected neighbours fuse into one pill) | none: plain buttons |
 | `data-fit` | `content`: as wide as the labels (never stretched by its parent) | connected groups stretch to fill (equal weights) |
 | `aria-label` | names the choice ("Period") | — |
@@ -187,10 +188,15 @@ for a set of related actions. A toolbar of actions can be connected (`role="tool
 - Don't put more than five options in a connected group; use a select or chips.
 - Don't make it scroll; it wraps.
 
-**On glass** (inside a glass bar, panel, menu or dialog): items on glass are tints (decision 0043). The glass is the
-track (no fill of its own: a fill under the ink would stack two tints); the ink is `on-surface` at
-`--s4-glass-fill-selected-opacity` (neutral, decision 0082); every label is `on-surface`. `scripts/check-glass.mjs` proves
-that neutral tint for every scheme, and `scripts/check-accent.mjs` proves the label on the neutral ink off glass.
+**On glass** (inside a glass bar, panel, menu or dialog): the glass is the track (no fill of its own: a fill under it
+would stack two tints) and every unselected label is `on-surface`; the selected option is the same inverted pill, solid
+as a filled button on a glass toolbar (decision 0110). `scripts/check-accent.mjs` proves the selected label 4.5:1 on its
+pill and the pill 3:1 from the track in every scheme; the page checker fails a group whose selection is under 3:1 from
+its track (on a page or on glass).
+
+**Motion:** the ink slides on Ink with its back edge on calm Ink. In a single-select group a label turns as the ink
+arrives under it, not before: the options' color change waits `--s4-motion-emerge-delay` (80ms; none under reduced
+motion), then crosses on State, so a light label never sits on the light track (decision 0110).
 
 **Accessibility:** buttons stay native `<button>`s with `aria-pressed`; one tab stop per group with arrow keys; the
 focus ring stays above the neighbours; selection shows as fill and label color, never color alone. Forced colors: the

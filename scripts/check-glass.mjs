@@ -57,7 +57,7 @@ for (const mode of ['light', 'dark']) {
       const tint = rgb(surf['surface-container']), text = rgb(surf['on-surface']), accent = rgb(s.primary);
       for (const back of [lo, hi]) for (const gt of [t, td, tdp]) {
         const glass = mix(tint, [back, back, back], gt);
-        const r = Math.min(ratio(text, mix(text, glass, fo)), ratio(text, mix(accent, glass, so)), ratio(text, mix(text, glass, so)));   /* the last: a neutral selection on glass (the Ink Track's ink, decision 0082) */
+        const r = Math.min(ratio(text, mix(text, glass, fo)), ratio(text, mix(accent, glass, so)), ratio(text, mix(text, glass, so)));   /* the last: a neutral selection on glass (decision 0082) */
         if (r < fillWorst.r) fillWorst = { r, seed, v, surfaces: surf === mono ? 'neutral' : 'tinted' };
         if (r < 4.5) { failures++; console.error(`  x ${mode}: ${seed} ${v} (${surf === mono ? 'neutral' : 'tinted'} surfaces): on-surface on a fill on glass is ${r.toFixed(2)}:1`); }
       }

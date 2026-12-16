@@ -123,8 +123,10 @@ stale: fix this page. Where this page and the code disagree, see [Discrepancies]
     and tonal `on-surface`). Inside an accent band a neutral button keeps the page's neutral pair. An app's own scores
     are `on-surface-variant`. [0085]
   - No pressed chip at rest: no "All" chip; use `data-select="single" data-clearable`. [0070]
-  - A connected button group's selected option is a neutral selection: `on-surface` at `--s4-selection-neutral-opacity`
-    (0.12) over the track, `on-surface` label; on glass `on-surface` at the selected-fill opacity. [0082]
+  - A connected button group's selected option is a neutral selection, inverted so it reads at a glance: `inverse-surface`
+    with an `inverse-on-surface` label, on a page and on glass, at least 3:1 from the track (`check:accent` in every scheme;
+    the page checker fails less); in a single-select group a label turns as the ink arrives (`--s4-motion-emerge-delay`,
+    none under reduced motion). [0082, 0110]
   - A selected filter or input chip is inverted and neutral: `inverse-surface` fill, `inverse-on-surface` label, at least 3:1 from an unselected chip in both modes and any accent (the page checker and suite fail less); never an accent fill. [0105]
   - Readings are not selections and are not counted: today, the current step or time, chart marks. [0082]
 - The page checker warns on a second filled action, or more than one accent selection fill, on the first screen, and on
@@ -521,7 +523,8 @@ Do, then offer Undo, instead of "Are you sure?".
   shown = a button group; narrows a collection with possibly many options = chips. The page checker fails a group that
   swaps panels and tabs without panels.
 - **Connected button groups are the Ink Track**: a filled track, the neutral selection slides on Ink with a calm-Ink
-  trailing copy; multi-select fills in place and fuses neighbours; on glass the glass is the track. [0059, 0082]
+  trailing copy; multi-select fills in place and fuses neighbours; on glass the glass is the track; the selection is the
+  inverted neutral pill. [0059, 0082, 0110]
 - One tonal tool per toolbar. [0065]
 - FABs are glass in their own color (§6). The rail's FAB label sizes freely. [0025, round 0070] An extended FAB's label is
   one line at rest: its words never wrap, their width is read with a Range and read again when a face loads, the text or
@@ -749,7 +752,7 @@ Do, then offer Undo, instead of "Are you sure?".
   first or chosen item from script, and WebKit counts that as `:focus-visible`; while `data-s4-input` is `pointer` nothing
   inside them (and no combobox's active option) draws a ring, and the first navigation key brings it back. The page checker
   and suite tap every popup opener and fail a ring (`tests/fixtures/bad-tap-ring.html`). [round 0072, issue 201]
-- Every focusable thing shows the focus ring at 3:1 or more. [0058] **It barely moves [0105]:** by keyboard the ring on the new control starts at 32% of its color and is full in a State beat (90ms, `outline-color`, `@keyframes s4-focus-in` in `base.css`); none for touch, a click, reduced motion, forced colors or without `data-s4-input`; the end state is the ring above.
+- Every focusable thing shows the focus ring at 3:1 or more. [0058] **It barely moves [0105]:** by keyboard the ring on the new control starts at 32% of its color and is full in a State beat (90ms, `outline-color`, `@keyframes s4-focus-in` in `base.css`); none for touch, a click, reduced motion, forced colors or without `data-s4-input`; the end state is the ring above. **Every ring [0110]:** a ring a control draws on a part (a checkbox's box, a switch's track, a radio, a slider handle, a nav indicator, a field's box, a tree row, a table row's cells and the rest) dims in the same way: `animation: s4-focus-in var(--_fi)` (`--_fi` is the beat only on the keyboard; a table's cells dim their borders with `s4-focus-in-b`). The page checker (`focusring.mjs`) gives keyboard focus to one control of every kind and fails a ring that skips the dim start (`tests/fixtures/bad-ring-dim.html`).
 - Grid tables, selection keys, F6 regions: §10 and §11.
 
 ## 13. Reach

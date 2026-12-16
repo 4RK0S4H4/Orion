@@ -1,6 +1,6 @@
 # 0105: Focus that barely moves, chips you can read, notes under every question (2026-12-15)
 
-**Status:** the owner's call, 2026-12-15 (Orion review answers: Focus That Fills In, Round 2; "regarding the chips, definitely some contrast issues"; "let me type notes under each question"). Amends 0058's focus ring (only how it appears) and refines 0104's chip row. Built in round 104.
+**Status:** the owner's call, 2026-12-15 (Orion review answers: Focus That Fills In, Round 2; "regarding the chips, definitely some contrast issues"; "let me type notes under each question"). Amends 0058's focus ring (only how it appears) and refines 0104's chip row. Built in round 104. The ring's coverage is completed and the button group's weakness fixed by 0110.
 
 ## What was asked
 The owner picked A (Dim Ring, Fills From the Near Point) but wanted something "between A and D": "A feels a bit too goofy and slow in animation, and too obvious. I want this to be really subtle, something that doesn't catch your eye unless looking for it."
