@@ -28,7 +28,7 @@
   /* A: a stronger neutral indicator. on-surface mixed into the page's surface, label on-surface. Neutral, because the one
      accent selection on a screen belongs to the navigation (0070, 0085); an accent tab beside an accent nav item makes two. */
   .ns-phone[data-opt="tA"] .s4-tabs {
-    --_pill: color-mix(in srgb, var(--md-sys-color-on-surface) 22%, var(--md-sys-color-surface));
+    --_pill: color-mix(in srgb, var(--md-sys-color-on-surface) 32%, var(--md-sys-color-surface));
     --_pill-fg: var(--md-sys-color-on-surface);
   }
   /* C: the inverted neutral pill of the button groups (0111) */
@@ -41,7 +41,7 @@
   /* A: the accent's own container tone, deepened toward the accent, label and icon on it */
   .ns-phone[data-opt="nA"] :is(.s4-nav-bar, .s4-nav-rail-items) > .s4-nav-pill,
   .ns-desk[data-opt="nA"] :is(.s4-nav-bar, .s4-nav-rail-items) > .s4-nav-pill {
-    background: color-mix(in srgb, var(--md-sys-color-primary) 30%, var(--md-sys-color-primary-container));
+    background: color-mix(in srgb, var(--md-sys-color-primary) 24%, var(--md-sys-color-primary-container));
   }
   .ns-phone[data-opt="nA"] :is(.s4-nav-bar, .s4-nav-rail-items) > .s4-nav-item[aria-current]:not([aria-current="false"]),
   .ns-desk[data-opt="nA"] :is(.s4-nav-bar, .s4-nav-rail-items) > .s4-nav-item[aria-current]:not([aria-current="false"]) {
