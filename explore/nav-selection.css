@@ -1,0 +1,59 @@
+/* Tabs and Navigation: How Selected Looks, lab drafts (explore/review-nav-selection.html). Not part of Orion: nothing in
+   components/ reads this. Option A, B (today) and C are drawn by scoping a draft to the preview only, through the phone's
+   data-opt, never by changing a component. Tokens only, logical properties, Orion's components layer; nothing outlined, no
+   shadows; nothing has a fixed height (text grows). The phones scope their own mode and accent (data-theme, data-accent). */
+@layer s4.components {
+  /* ---------- the frames: a 390 phone in a filled bezel ---------- */
+  .ns-strip { display: flex; flex-wrap: wrap; gap: var(--s4-space-4); align-items: flex-start; padding: var(--s4-space-3); min-inline-size: 0; }
+  .ns-device { inline-size: min(390px, 100%); padding: var(--s4-space-1); border-radius: calc(var(--s4-shape-screen, 40px) + var(--s4-space-1)); background: var(--md-sys-color-surface-container-highest); min-inline-size: 0; }
+  .ns-phone { display: flex; flex-direction: column; overflow: hidden; isolation: isolate; border-radius: var(--s4-shape-screen, 40px); background: var(--md-sys-color-surface); color: var(--md-sys-color-on-surface); }
+  .ns-bar { display: flex; align-items: center; padding: var(--s4-space-5) var(--s4-space-4) var(--s4-space-1); }
+  .ns-bar h3 { margin: 0; font-size: var(--md-sys-typescale-headline-small-size); line-height: var(--md-sys-typescale-headline-small-line-height); font-weight: var(--md-sys-typescale-headline-small-weight); }
+  .ns-body { display: flex; flex-direction: column; flex: 1; gap: var(--s4-space-3); padding: var(--s4-space-1) var(--s4-space-4) var(--s4-space-4); min-inline-size: 0; }
+  .ns-body > .s4-tabs { margin-inline: calc(-1 * var(--s4-space-1)); }
+  .ns-pane { display: flex; flex-direction: column; gap: var(--s4-space-2); padding: var(--s4-space-3); border-radius: var(--md-sys-shape-corner-large); background: var(--md-sys-color-surface-container-low); min-inline-size: 0; }
+  .ns-p { margin: 0; font-size: var(--md-sys-typescale-body-medium-size); line-height: var(--md-sys-typescale-body-medium-line-height); color: var(--md-sys-color-on-surface-variant); }
+  .ns-fill { flex: 1; min-block-size: var(--s4-space-6); }
+  .ns-read { margin: 0; padding: var(--s4-space-3) var(--s4-space-4); font-size: var(--md-sys-typescale-body-medium-size); line-height: var(--md-sys-typescale-body-medium-line-height); color: var(--md-sys-color-on-surface); }
+  .ns-read b { font-weight: var(--md-sys-typescale-emphasized-title-small-weight); }
+
+  /* ---------- the desktop rail frame (slides sideways on a phone) ---------- */
+  .ns-deskwrap { overflow-x: auto; padding: var(--s4-space-3); min-inline-size: 0; }
+  .ns-desk { display: flex; inline-size: 720px; block-size: 300px; overflow: hidden; border-radius: var(--md-sys-shape-corner-large); background: var(--md-sys-color-surface); color: var(--md-sys-color-on-surface); }
+  .ns-desk > .s4-nav-rail { block-size: 100%; }
+  .ns-desk-main { flex: 1; min-inline-size: 0; display: flex; flex-direction: column; gap: var(--s4-space-3); padding: var(--s4-space-6); }
+  .ns-desk-main h4 { margin: 0; font-size: var(--md-sys-typescale-title-large-size); font-weight: var(--md-sys-typescale-title-large-weight); }
+
+  /* ---------- Q1, tabs ---------- */
+  /* A: a stronger neutral indicator. on-surface mixed into the page's surface, label on-surface. Neutral, because the one
+     accent selection on a screen belongs to the navigation (0070, 0085); an accent tab beside an accent nav item makes two. */
+  .ns-phone[data-opt="tA"] .s4-tabs {
+    --_pill: color-mix(in srgb, var(--md-sys-color-on-surface) 22%, var(--md-sys-color-surface));
+    --_pill-fg: var(--md-sys-color-on-surface);
+  }
+  /* C: the inverted neutral pill of the button groups (0111) */
+  .ns-phone[data-opt="tC"] .s4-tabs {
+    --_pill: var(--md-sys-color-inverse-surface);
+    --_pill-fg: var(--md-sys-color-inverse-on-surface);
+  }
+
+  /* ---------- Q2, the navigation bar and rail ---------- */
+  /* A: the accent's own container tone, deepened toward the accent, label and icon on it */
+  .ns-phone[data-opt="nA"] :is(.s4-nav-bar, .s4-nav-rail-items) > .s4-nav-pill,
+  .ns-desk[data-opt="nA"] :is(.s4-nav-bar, .s4-nav-rail-items) > .s4-nav-pill {
+    background: color-mix(in srgb, var(--md-sys-color-primary) 30%, var(--md-sys-color-primary-container));
+  }
+  .ns-phone[data-opt="nA"] :is(.s4-nav-bar, .s4-nav-rail-items) > .s4-nav-item[aria-current]:not([aria-current="false"]),
+  .ns-desk[data-opt="nA"] :is(.s4-nav-bar, .s4-nav-rail-items) > .s4-nav-item[aria-current]:not([aria-current="false"]) {
+    --_fg: var(--md-sys-color-on-primary-container);
+    --_icon-fg: var(--md-sys-color-on-primary-container);
+  }
+  /* C: the inverted neutral pill (no accent at all) */
+  .ns-phone[data-opt="nC"] :is(.s4-nav-bar, .s4-nav-rail-items) > .s4-nav-pill,
+  .ns-desk[data-opt="nC"] :is(.s4-nav-bar, .s4-nav-rail-items) > .s4-nav-pill { background: var(--md-sys-color-inverse-surface); }
+  .ns-phone[data-opt="nC"] :is(.s4-nav-bar, .s4-nav-rail-items) > .s4-nav-item[aria-current]:not([aria-current="false"]),
+  .ns-desk[data-opt="nC"] :is(.s4-nav-bar, .s4-nav-rail-items) > .s4-nav-item[aria-current]:not([aria-current="false"]) {
+    --_fg: var(--md-sys-color-inverse-on-surface);
+    --_icon-fg: var(--md-sys-color-inverse-on-surface);
+  }
+}

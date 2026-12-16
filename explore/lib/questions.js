@@ -497,5 +497,14 @@ window.S4_REVIEW_DEMOS = [
       { id: 'fit', label: 'Fit to the box, not the window', help: 'How a piece lays itself out.',
         options: [{ v: 'A', label: 'Each Piece Fits Its Own Box' }, { v: 'B', label: 'Today (Follows the Window)' }, { v: 'C', label: 'As A, With Panes You Can Resize' }, { v: 'Other', label: 'Describe in Notes' }] }
     ]
+  },
+  {
+    id: 'nav-selection', title: 'Tabs and Navigation: How Selected Looks', href: 'explore/review-nav-selection.html',
+    questions: [
+      { id: 'tabs', label: 'Tabs: how the selected tab looks', help: 'The pill is close to the bar behind it; the label is only bolder.',
+        options: [{ v: 'A', label: 'A Stronger Neutral Indicator' }, { v: 'B', label: 'Today' }, { v: 'C', label: 'The Inverted Pill' }, { v: 'Other', label: 'Describe in notes' }] },
+      { id: 'nav', label: 'Navigation bar and rail: how the selected destination looks', help: 'The same highlight on a phone bar and a desktop rail.',
+        options: [{ v: 'A', label: 'A Stronger Accent Highlight' }, { v: 'B', label: 'Today' }, { v: 'C', label: 'The Inverted Neutral Pill' }, { v: 'Other', label: 'Describe in notes' }] }
+    ]
   }
 ];

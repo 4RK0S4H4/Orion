@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Orion: Tabs and Navigation, How Selected Looks</title>
+<link rel="stylesheet" href="../components/orion.css">
+<link rel="stylesheet" href="nav-selection.css">
+<style>
+/* The quiz around the previews: layout only (decision 0048). Looks come from Orion; the drafts live in nav-selection.css. */
+@layer s4.components {
+  .lab { max-inline-size: var(--s4-layout-content-wide, 1200px); margin: 0 auto; padding: var(--s4-space-6) var(--s4-space-4) var(--s4-space-16); display: flex; flex-direction: column; gap: var(--s4-space-10); }
+  .lab h1, .lab h2, .lab p { margin: 0; }
+  .lab-intro { display: flex; flex-direction: column; gap: var(--s4-space-3); max-inline-size: 72ch; }
+  .lab-intro p, .lab-sec > p { color: var(--md-sys-color-on-surface-variant); max-inline-size: 72ch; }
+  .lab-sec { display: flex; flex-direction: column; gap: var(--s4-space-2); }
+  .lab-sec > .rv-group { --rv-min: 840px; margin-block-start: var(--s4-space-3); }
+}
+</style>
+</head>
+<body>
+<main class="lab">
+  <header class="lab-intro">
+    <h1 class="s4-headline-small">Tabs and Navigation: How Selected Looks</h1>
+    <p class="s4-body-large">Orion 2.0 made a selected chip or button group an inverted neutral pill, because selected and unselected looked the same (decision 0111). Tabs, the navigation bar and the rail have a milder version of the same problem: the highlight is only a little different from the bar behind it, and the selected label is only bolder. How should selected look there?</p>
+    <p>Every example is live: tap a tab or a destination to switch. Phones show light with a blue accent and dark with an orange one. Under each option the page measures, from what the browser actually paints, how far the selected highlight stands from the bar behind it (1:1 is invisible, 3:1 is easy to see) and how readable the label is on it. Tap the option card above a demo to pick. Drafts only: nothing here is in Orion yet.</p>
+  </header>
+
+  <section class="lab-sec" aria-labelledby="q1">
+    <h2 class="s4-title-large" id="q1">1. Tabs</h2>
+    <p>A tab list under the top bar with its panels, and a smaller one inside a pane.</p>
+    <div class="rv-group" id="g-tabs"></div>
+  </section>
+
+  <section class="lab-sec" aria-labelledby="q2">
+    <h2 class="s4-title-large" id="q2">2. Navigation Bar and Rail</h2>
+    <p>The bar on a phone, and the rail on a desktop window (the wide frame slides sideways on a phone). The bar and the rail share one highlight, so they change together.</p>
+    <div class="rv-group" id="g-nav"></div>
+  </section>
+</main>
+<footer></footer>
+<script src="../components/assets/icons.js"></script>
+<script src="../components/orion.js"></script>
+<script src="lib/questions.js"></script>
+<script src="lib/review.js"></script>
+<script>
+(function () {
+  var THEMES = [['light', 'blue'], ['dark', 'orange']], uid = 0;
+  function icon(n) { return '<span class="s4-icon" data-icon="' + n + '"></span>'; }
+  function phone(theme, accent, opt, kind, title, body) {
+    return '<div class="ns-device"><div class="ns-phone" data-theme="' + theme + '" data-accent="' + accent + '" data-opt="' + opt + '" data-kind="' + kind + '"><div class="ns-bar"><h3>' + title + '</h3></div>' + body + '</div></div>';
+  }
+  function row(h, s) { return '<li><div class="s4-list-item"><span class="s4-list-content"><span class="s4-list-headline">' + h + '</span><span class="s4-list-supporting">' + s + '</span></span></div></li>'; }
+  function list(a, b) { return '<ul class="s4-list">' + row(a[0], a[1]) + row(b[0], b[1]) + '</ul>'; }
+
+  /* ---------- tabs ---------- */
+  function tabsBody() {
+    var n = 'nt' + (uid++), L = ['Due', 'Paid', 'Overdue'];
+    var P = [list(['Iron Mountain', 'Due Oct 28'], ['Water Utility', 'Due Nov 2']), list(['Slack', 'Paid Oct 12'], ['Lease', 'Paid Oct 1']), list(['Power Co.', 'Overdue since Oct 20'], ['Phone', 'Overdue since Oct 22'])];
+    var sec = ['Week', 'Month', 'Year'];
+    return '<div class="ns-body"><div class="s4-tabs" role="tablist" aria-label="Bill Status" data-ns="primary">' + L.map(function (t, i) { return '<button class="s4-tab" type="button" role="tab" id="' + n + 't' + i + '" aria-controls="' + n + 'p' + i + '" aria-selected="' + (i === 0) + '">' + t + '</button>'; }).join('') + '</div>' +
+      L.map(function (t, i) { return '<div class="s4-tab-panel" role="tabpanel" id="' + n + 'p' + i + '" aria-labelledby="' + n + 't' + i + '"' + (i ? ' hidden' : '') + '>' + P[i] + '</div>'; }).join('') +
+      '<section class="ns-pane" aria-label="Spending"><div class="s4-tabs" role="tablist" aria-label="Range" data-variant="secondary">' + sec.map(function (t, i) { return '<button class="s4-tab" type="button" role="tab" id="' + n + 's' + i + '" aria-controls="' + n + 'q' + i + '" aria-selected="' + (i === 0) + '">' + t + '</button>'; }).join('') + '</div>' +
+      sec.map(function (t, i) { return '<div class="s4-tab-panel" role="tabpanel" id="' + n + 'q' + i + '" aria-labelledby="' + n + 's' + i + '"' + (i ? ' hidden' : '') + '><p class="ns-p">' + ['$412 this week', '$1,820 this month', '$21,340 this year'][i] + '</p></div>'; }).join('') + '</section>' +
+      '<p class="ns-read" data-read></p></div>';
+  }
+  /* ---------- navigation bar and rail ---------- */
+  var DEST = [['home', 'Home'], ['bills', 'Bills'], ['wallet', 'Budget'], ['settings', 'Settings']];
+  function items(cur) { return DEST.map(function (d, i) { return '<button class="s4-nav-item" type="button"' + (i === cur ? ' aria-current="page"' : '') + '><span class="s4-nav-indicator">' + icon(d[0]) + '</span><span class="s4-nav-label">' + d[1] + '</span></button>'; }).join(''); }
+  function navBody() {
+    return '<div class="ns-body"><div class="ns-pane">' + list(['Iron Mountain', 'Due Oct 28'], ['Water Utility', 'Due Nov 2']) + '</div><div class="ns-fill"></div><p class="ns-read" data-read></p></div><nav class="s4-nav-bar" aria-label="Main">' + items(1) + '</nav>';
+  }
+  function desk(opt) {
+    return '<div class="ns-deskwrap"><div class="ns-desk" data-theme="light" data-accent="blue" data-opt="' + opt + '" data-kind="rail"><nav class="s4-nav-rail" aria-label="Main"><div class="s4-nav-rail-items">' + items(1) + '</div></nav><div class="ns-desk-main"><h4>Bills</h4><div class="ns-pane">' + list(['Iron Mountain', 'Due Oct 28'], ['Water Utility', 'Due Nov 2']) + '</div><p class="ns-read" data-read></p></div></div></div>';
+  }
+  function strip(opt, kind, title, body) {
+    var el = document.createElement('div'); el.className = 'ns-strip';
+    el.innerHTML = THEMES.map(function (t) { return phone(t[0], t[1], opt, kind, title, body()); }).join('');
+    return el;
+  }
+  function option(group, q, v, title, desc, preview, tag) {
+    var rec = tag === 'Recommended';
+    document.getElementById(group).appendChild(S4Review.card({ pick: q + ':' + v, letter: v, title: title, desc: desc, recommended: rec, tag: rec ? '' : (tag || ''), preview: preview }));
+  }
+  function wrap() { var d = document.createElement('div'); Array.prototype.slice.call(arguments).forEach(function (n) { d.appendChild(n); }); return d; }
+  function deskEl(opt) { var d = document.createElement('div'); d.innerHTML = desk(opt); return d.firstChild; }
+
+  option('g-tabs', 'tabs', 'A', 'A Stronger Neutral Indicator', 'Tabs keep their sliding pill, but it is a clearly visible neutral (the page’s text color at about a fifth), with the label in the text color and bolder. Neutral on purpose: the one accent selection on a screen belongs to the navigation (0070, 0085), so an accent tab beside an accent nav item would make two. It stays different from a button group (the inverted pill) and a chip, as 0059 keeps them.', strip('tA', 'tabs', 'Bills', tabsBody), 'Recommended');
+  option('g-tabs', 'tabs', 'B', 'Today', 'The pill in the navigation’s own quiet container tone (in a pane, a faint tint), the selected label only bolder. Nothing changes.', strip('tB', 'tabs', 'Bills', tabsBody), 'Today');
+  option('g-tabs', 'tabs', 'C', 'The Inverted Pill', 'The same inverted neutral pill a button group has: dark in light mode, light in dark mode. Unmistakable, but it makes tabs look like button groups, which 0059 keeps apart: tabs swap what is on screen, a group sets a value.', strip('tC', 'tabs', 'Bills', tabsBody));
+
+  option('g-nav', 'nav', 'A', 'A Stronger Accent Highlight', 'The navigation keeps the screen’s one accent selection (0070, 0085), and the selected pill is now the accent’s container tone deepened toward the accent, with the icon and label on it in the accent’s dark text. Bar and rail alike.', wrap(strip('nA', 'nav', 'Bills', navBody), deskEl('nA')), 'Recommended');
+  option('g-nav', 'nav', 'B', 'Today', 'The pill in the quiet container tone, the label bolder. Nothing changes.', wrap(strip('nB', 'nav', 'Bills', navBody), deskEl('nB')), 'Today');
+  option('g-nav', 'nav', 'C', 'The Inverted Neutral Pill', 'The same inverted pill as chips and button groups, no accent at all. The most visible, but then the navigation no longer carries the screen’s accent selection, and it looks like a button group strip.', wrap(strip('nC', 'nav', 'Bills', navBody), deskEl('nC')));
+
+  /* ---------- the measured words: what the browser paints, never guessed ---------- */
+  var cv = document.createElement('canvas'); cv.width = cv.height = 1; var cx = cv.getContext('2d', { willReadFrequently: true });
+  function rgba(css) { cx.clearRect(0, 0, 1, 1); cx.fillStyle = '#000'; cx.fillStyle = css; cx.fillRect(0, 0, 1, 1); var d = cx.getImageData(0, 0, 1, 1).data; return [d[0], d[1], d[2], d[3] / 255]; }
+  function over(f, b) { var a = f[3]; return [f[0] * a + b[0] * (1 - a), f[1] * a + b[1] * (1 - a), f[2] * a + b[2] * (1 - a), 1]; }
+  function paint(el) {   /* the color an element's own surface paints, over whatever is behind it */
+    var chain = [], n = el; while (n && n.nodeType === 1) { chain.push(getComputedStyle(n).backgroundColor); n = n.parentElement; }
+    var c = [255, 255, 255, 1]; for (var i = chain.length - 1; i >= 0; i--) c = over(rgba(chain[i]), c); return c;
+  }
+  function lum(c) { var v = c.slice(0, 3).map(function (x) { x /= 255; return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); }); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; }
+  function ratio(a, b) { var x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); }
+  function fg(el) { return rgba(getComputedStyle(el).color); }
+  function measure(root) {
+    var ro = root.querySelector('[data-read]'); if (!ro) return;
+    var kind = root.dataset.kind, hl, bar, label, what;
+    if (kind === 'tabs') { var tl = root.querySelector('[data-ns="primary"]'); hl = tl.querySelector('.s4-tabs-indicator'); bar = tl; label = tl.querySelector('.s4-tab[aria-selected="true"]'); what = 'tab'; }
+    else { var nv = root.querySelector('.s4-nav-bar, .s4-nav-rail'); hl = nv.querySelector('.s4-nav-pill'); bar = nv; label = nv.querySelector('.s4-nav-item[aria-current]'); what = kind === 'rail' ? 'rail' : 'bar'; }
+    if (!hl || !label) return;
+    var behind = paint(bar), pill = over(rgba(getComputedStyle(hl).backgroundColor), behind), r1 = ratio(pill, behind), r2 = ratio(fg(label), pill);
+    ro.innerHTML = 'Selected stands <b>' + r1.toFixed(1) + ':1</b> from the ' + (kind === 'tabs' ? 'page' : what) + '. Its label is <b>' + r2.toFixed(1) + ':1</b> on it.';
+  }
+  function measureAll() { document.querySelectorAll('.ns-phone, .ns-desk').forEach(measure); }
+  setTimeout(measureAll, 300); setTimeout(measureAll, 1200); window.addEventListener('load', function () { setTimeout(measureAll, 500); });
+  document.addEventListener('click', function () { setTimeout(measureAll, 80); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(measureAll);
+
+  S4Review.page('nav-selection');
+})();
+</script>
+</body>
+</html>
