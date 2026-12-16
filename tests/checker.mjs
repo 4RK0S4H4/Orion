@@ -152,6 +152,7 @@ const CASES = [
   ['bad-window-controls.html', /the title bar's top right corner pixel hits header\.s4-titlebar, not Close/, 'the corner pixel misses Close'],
   ['bad-row-ring.html', /the focused row's ring in #br-records "Records" is missing on its left side: the row's outline is under the pinned cell/, 'a focused row whose ring sits under its pinned cells (issue 113)'],
   ['bad-ring-dim.html', /the focus ring of "Remind Me" [^\n]*skips the dim start: drawn on [^\n]*span\.s4-checkbox-box \(outline\), it starts at 100% of its color/, 'a ring on a part that skips the dim start (decisions 0105, 0110)'],
+  ['bad-group-selected.html', /the selected option "Week" of a connected button group is only [\d.]+:1 from its track[^\n]*decision 0110/, 'a button group whose selected option looks like the others (decision 0110)'],
   ['bad-chip-selected.html', /the selected chip "Unpaid" is only [\d.]+:1 from an unselected one \(at least 3:1/, 'a selected chip that looks like the unselected ones'],
   ['bad-chip-invisible.html', /chip "Pay in Full" is the same color as the surface under it \(1\.00:1, at least 1\.1:1\)/, 'a chip painted the color of its card (round 0104)'],
   ['bad-window-inset.html', /Close's hover layer is 4\.0px from the title bar's top edge and 2\.0px from its right edge/, 'Close\'s layer nearer the end edge than the top edge'],

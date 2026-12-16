@@ -3,8 +3,8 @@
      Buttons 8dp apart. Pressing one widens it a little while its neighbours give way (press interaction).
    Connected: <div class="s4-button-group" data-connected data-select="single|multi" aria-label="Period">
      The Ink Track (decision 0059): one filled track with the options as words on it; the selected option is a neutral
-     ink pill (decision 0082: on-surface over the track, never the accent, which belongs to the navigation's selection and
-     the main action) that slides to the next choice, its front edge leading and its back edge trailing (the Ink pattern). With
+     ink pill (decision 0082, made unmistakable by 0110: the inverse surface with its own label, never the accent, which
+     belongs to the navigation's selection and the main action) that slides to the next choice, its front edge leading and its back edge trailing (the Ink pattern). With
      several choices (data-select="multi") each selected option fills in place and selected neighbours fuse into one pill.
      Connected groups stretch to fill their width (equal weights); data-fit="content" keeps them as wide as their labels.
    A button group sets a value or changes how the same content is shown. If it swaps what is on the screen, it is tabs.
@@ -49,12 +49,11 @@
     --_gp: var(--s4-space-1);                                                /* the track's padding */
     --_track: var(--md-sys-color-surface-container-highest);
     --_rest: var(--md-sys-color-on-surface-variant);
-    /* decision 0082: the selected option is a neutral selection (0068, 0070), on-surface over the track, with the
-       on-surface label; the accent is left for the navigation's selection and the main action */
-    --_ink: color-mix(in srgb, var(--md-sys-color-on-surface) calc(var(--s4-selection-neutral-opacity) * 100%), var(--_track));
-    --_on-ink: var(--md-sys-color-on-surface);
-    --_ink-alpha: 1;
-    --_ink-fill: color-mix(in srgb, var(--_ink) calc(var(--_ink-alpha) * 100%), transparent);
+    /* the selected option is a neutral selection (0068, 0070), inverted so it reads at a glance (decision 0110, amending
+       0082's on-surface tint): the inverse surface with its own label, about 12:1 from the track; the accent is left for
+       the navigation's selection and the main action */
+    --_ink: var(--md-sys-color-inverse-surface);
+    --_on-ink: var(--md-sys-color-inverse-on-surface);
     position: relative;
     isolation: isolate;
     gap: 0;
@@ -93,7 +92,7 @@
   }
 
   /* selected: the option paints the ink itself (no script, or several selected) … */
-  .s4-button-group[data-connected] > :is(.s4-button, .s4-icon-button)[aria-pressed="true"] { --_bg: var(--_ink-fill); --_fg: var(--_on-ink); }
+  .s4-button-group[data-connected] > :is(.s4-button, .s4-icon-button)[aria-pressed="true"] { --_bg: var(--_ink); --_fg: var(--_on-ink); }
   /* … and selected neighbours fuse into one pill (not across a wrapped row: button-group.js marks where a row starts) */
   .s4-button-group[data-connected]:not([data-s4-ink]) > [aria-pressed="true"]:has(+ [aria-pressed="true"]:not([data-s4-break], :disabled)):not(:disabled) {
     border-start-end-radius: 0;
@@ -109,13 +108,15 @@
   .s4-button-group[data-connected] > :is(.s4-button, .s4-icon-button)::before { border-radius: var(--_r); }
   /* … with one choice, the ink is one pill behind the options that slides to the selected one (button-group.js) */
   .s4-button-group[data-connected][data-s4-ink] > [aria-pressed="true"] { --_bg: transparent; }
+  /* a label turns as the ink arrives under it, not before: it waits as Emerge's content waits for its glass (none under
+     reduced motion), so a light label never sits on the light track nor a dark one on the ink (decision 0110) */
+  .s4-button-group[data-s4-ink] > * { transition-delay: calc(var(--s4-motion-emerge-delay) * var(--_travel-on)); }
   .s4-button-group-ink {
     position: absolute;
     inset: 0;
     z-index: 0;
     border-radius: inherit;
     overflow: clip;                 /* a lively overshoot never leaves the track */
-    opacity: var(--_ink-alpha);     /* on glass the two edges below are one tint, not two overlapping ones */
     pointer-events: none;
   }
   /* two copies of the pill, drawn as one shape: the front one on Ink, the back one on calm Ink (ink leaving), so the
@@ -149,16 +150,12 @@
   /* the focus ring stays above the neighbours */
   .s4-button-group[data-connected] > :focus-visible { z-index: 2; }
 
-  /* items on glass are tints (decision 0043): the glass is the track (a fill under the ink would stack two tints), the
-     ink is on-surface at the selected-fill opacity (neutral, decision 0082) and every label is on-surface, the neutral
-     selected tint check-glass proves for every scheme. */
+  /* on glass, the glass is the track (a fill under it would stack two tints) and every label on it is on-surface; the
+     selected option is the same inverted pill, solid as a filled button on a glass toolbar (decision 0110) */
   :where(.s4-glass, .s4-top-app-bar[data-scrolled], .s4-site-header[data-scrolled], .s4-site-panel[data-open], .s4-nav-bar,
          .s4-nav-rail:is([data-modal], [data-overlay]), .s4-toolbar, .s4-menu, .s4-dialog, .s4-bottom-sheet, .s4-side-sheet,
          .s4-snackbar) .s4-button-group[data-connected] {
     --_track: transparent;
-    --_ink: var(--md-sys-color-on-surface);
-    --_ink-alpha: var(--s4-glass-fill-selected-opacity);
-    --_on-ink: var(--md-sys-color-on-surface);
     --_rest: var(--md-sys-color-on-surface);
   }
 
