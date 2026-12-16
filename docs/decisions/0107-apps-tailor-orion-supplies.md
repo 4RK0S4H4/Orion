@@ -15,8 +15,8 @@ use. Same for the step screens. Same for number tiles."
    number tiles, a step screen) in its own stylesheet from Orion's rules (tokens only, both color modes, a named motion
    pattern or none, no shadows). A piece two apps need is promoted into Orion by the owner, not copied between apps.
 2. **A heading with an action**, `.s4-section-head` (core): the heading first, then one quiet text button at its end
-   (`data-variant="text" data-color="neutral"`), the button's label lined up with the edge, the row wrapping under on a
-   narrow box. Neutral, so the screen's one accent stays free (0070, 0085). `.s4-page-header`'s first child now uses a
+   (`data-variant="text" data-color="neutral"`), the button inside the row's box (never pulled out to line its label up with
+   the edge, which cut its focus ring in the suite), the row wrapping under on a narrow box. Neutral, so the screen's one accent stays free (0070, 0085). `.s4-page-header`'s first child now uses a
    logical margin, so it mirrors in right-to-left.
 3. **The connected week**, `.s4-month[data-week]` (data pack, an opt-in on the month): the week holding a day (or this
    week) as one joined tonal track, days 48 tall, an icon under a day (`data-icons`, read out with its words from

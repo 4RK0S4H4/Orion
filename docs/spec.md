@@ -551,7 +551,7 @@ Do, then offer Undo, instead of "Are you sure?".
   `h1`-`h6`) directly in a `.s4-view` or `.s4-content` puts 16 before the block under it, so text never touches a pane, card or list.
   A plain list in a pane or card takes `data-dividers` or `data-style="segmented"`.
 - **Pieces Orion supplies to apps [0107]:** a heading with an action is `.s4-section-head` (core): the heading, then one
-  `data-variant="text" data-color="neutral"` button whose label lines up with the edge; it wraps under on a narrow box. A
+  `data-variant="text" data-color="neutral"` button at its end (its focus ring stays inside the box); it wraps under on a narrow box. A
   week is `.s4-month[data-week]` (data pack): one joined tonal track, days 48 tall, `data-icons` for an icon under a day,
   today the one filled day, a tapped day a neutral selection; a band does not show on a week. A picture that may be missing
   or fail is a frame with `data-fallback` (inputs pack) holding the `img` and one quiet tile (`on-surface` 8%, an icon, a word

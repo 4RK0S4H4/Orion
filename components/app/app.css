@@ -115,7 +115,6 @@
   .s4-page-header { padding-block: var(--s4-space-4); }
   /* .s4-section-head: a heading with one quiet action at its end (0107) */
   :is(.s4-page-header, .s4-section-head) > :first-child { margin-block: 0; margin-inline: 0 auto; }
-  .s4-section-head > .s4-button { margin-inline-end: calc(var(--_pad) * -1); }
   /* A vertical rhythm for page sections */
   .s4-section { display: flex; flex-direction: column; gap: var(--s4-space-3); padding-block: var(--s4-space-4); }
   .s4-section-title {
