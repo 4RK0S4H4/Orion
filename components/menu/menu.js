@@ -129,7 +129,7 @@
       close(m, false);
     });
   }, true);
-  window.addEventListener('resize', function () {
-    document.querySelectorAll('.s4-menu:popover-open').forEach(function (m) { if (m._s4anchor && !m._s4parent) S4.position(m, m._s4anchor, { align: m.dataset.align }); else if (m._s4parent) close(m, false); });
-  });
+  /* core keeps an open menu on its anchor while anything scrolls or the window resizes; once the anchor has left the screen the menu closes (focus back on it, unscrolled) */
+  document.addEventListener('s4-anchor-out', function (e) { if (e.target.classList.contains('s4-menu')) close(e.target); });
+
 })();

@@ -366,7 +366,7 @@
       return { left: f.left, right: f.right, width: f.width, top: b.top, bottom: b.bottom, height: b.height };
     } };
     function place() {
-      if (PHONE.matches) { popup.style.left = ''; popup.style.top = ''; return 'top'; }
+      if (PHONE.matches) { popup.style.left = popup.style.top = ''; popup._s4pin = 0; return 'top'; }
       return S4.position(popup, anchor, { gap: 4 });
     }
     p.place = place;
@@ -382,7 +382,7 @@
       var f = parse(focus); view.y = f.getFullYear(); view.m = f.getMonth(); mode = 'days';
       render();
       try { popup.showPopover(); } catch (e) { popup.setAttribute('data-open', ''); }
-      p.from = place();
+      place();
       if (open.indexOf(p) < 0) open.push(p);
       btn.setAttribute('aria-expanded', 'true');
       S4.transition.emerge(popup, { from: btn });
@@ -448,7 +448,5 @@
       p.close(false);
     });
   }, true);
-  var replace = function () { open.forEach(function (p) { if (!p.closing) p.from = p.place(); }); };
-  window.addEventListener('resize', replace);
-  window.addEventListener('scroll', replace, { capture: true, passive: true });
+  window.addEventListener('resize', function () { open.forEach(function (p) { if (!p.closing) p.place(); }); });   /* scrolling is core's (S4.position follows the anchor) */
 })();

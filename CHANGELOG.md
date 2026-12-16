@@ -6,14 +6,7 @@ All notable changes to Orion are recorded here. The format follows [Keep a Chang
 - **Minor**: new tokens, components, variants or skill guidance that existing apps can ignore.
 - **Patch**: fixes that bring output back in line with the documented rules (contrast, bugs, docs).
 
-## [1.3.0] - Unreleased
-
-Round 105 (decision 0106, sections you can see, 2026-12-15, branch `round105/sections`): from the Meal Plan app's Sunday prep and Plan screens.
-
-- Changed: a segmented list inside a pane, card, dialog or sheet steps its rows 8% of on-surface from that container (`--s4-row-fill`), so rows are never the tone of what holds them (they were 1.00:1 in a pane); on the bare page they are unchanged. `.s4-list-subheader` is now an emphasized `on-surface` heading with its words at the bottom of its box.
-- Added: `.s4-group-title`, the same heading above a list in a pane, card or view (24 above and 8 below in a pane). A line of text (`p`, `h1`-`h6`) directly in a `.s4-view` or `.s4-content` puts 16 before the block under it, so text never touches a pane or card (not in a `.s4-stack`; an app's margin on the block itself still wins).
-- Added: page checker `sections.mjs`: fails a list whose filled rows are under 1.03:1 from their surface and text under 8px above a filled surface; warns on a heading no stronger than its list, a heading no nearer its list than what is above it, and a bare list in a pane or card (`tests/fixtures/bad-flat-rows.html`, `bad-tight-text.html`, `loud-sections.html`).
-- Docs: the pane, list, app and layout READMEs, the spec, the skill's "Using Orion in an app". A plain list in a pane no longer advised: segmented or dividers.
+## [Unreleased]
 
 Round 104 (decision 0105, the owner's answers on the focus ring, chips and notes, 2026-12-15, branch `round104/subtle-focus`).
 
@@ -181,6 +174,22 @@ The WebKit Escape flake (round 0073, branch `round73/escape-flake`, issues 210 t
 - Fixed: a list that is opened again while it is still going away turns round instead of being left on screen with nothing to put it away (`S4.listbox`, issue 212).
 - Fixed: the time field's Show Times button opened its list and the field's blur closed it at once when the cursor was in the field (issue 211); focus on the button, or in the list, keeps it open, as the combobox does.
 - Size: the core runtime stays inside its 40 KB budget (40915 of 40960 bytes gzip, 45 bytes more headroom than before): Emerge's cause lost a second search for the nearest edge that always gave the same side as the first, and fade, shift and the scrim are shorter. Still within 5% of the budget, so the next round wins room back before it adds to core.
+
+## [1.3.0] - 2026-12-16
+
+Round 106 (the owner's notes on the copy page, 2026-12-15, branch `round106/copy-polish`).
+
+- Fixed: a floating layer stays on its anchor while anything scrolls (issue 215). A menu, a select's list, Copy All As, a submenu, a rich tooltip, an anchored question, the date picker and the color field's panel were placed once, when they opened, and stayed where they were on the screen when the page or a pane scrolled. `S4.position` now remembers the anchor and its options and core places every open layer again on each scroll (capture, passive) and resize event; when the anchor leaves the screen or the scroller it sits in, a menu and a rich tooltip close (focus back on the anchor, never `<body>`) through the new `s4-anchor-out` event and a question and the date picker keep following. The menu's, the date picker's and the color field's own resize and scroll listeners are gone. `npm run test:follow` (`tests/follow.mjs`) fails on the build before.
+- Fixed: a table that copies showed `cursor: copy` (an old arrow with a plus) on its cells (issue 216); it shows the pointer like a copy box. Orion's other non-default cursors (grab, resize) name what a drag does and stay.
+- Changed: core js 40.0 of 40 KB again after the fix (the color field places with `S4.position`, `S4.position` shares one clamp, the legacy `Spacebar` key name is gone, the version-stamp warning is shorter); no budget raised.
+- Added: the Copy Motion review lab (`explore/review-copy-motion.html`, issues 217 and 218): how the copy icon turns into its check (shrink and pop, turn over, a round fill, today's cross-fade) and what a copy box does when clicked (no flash, a soft slow layer, a dip, today's flash), with the scrubber. Drafts only (`explore/copy-motion.css`, `explore/lib/copy-motion.js`); the copy component is unchanged until the owner picks.
+Round 105 (decision 0106, sections you can see, 2026-12-15, branch `round105/sections`): from the Meal Plan app's Sunday prep and Plan screens.
+
+- Changed: a segmented list inside a pane, card, dialog or sheet steps its rows 8% of on-surface from that container (`--s4-row-fill`), so rows are never the tone of what holds them (they were 1.00:1 in a pane); on the bare page they are unchanged. `.s4-list-subheader` is now an emphasized `on-surface` heading with its words at the bottom of its box.
+- Added: `.s4-group-title`, the same heading above a list in a pane, card or view (24 above and 8 below in a pane). A line of text (`p`, `h1`-`h6`) directly in a `.s4-view` or `.s4-content` puts 16 before the block under it, so text never touches a pane or card (not in a `.s4-stack`; an app's margin on the block itself still wins).
+- Added: page checker `sections.mjs`: fails a list whose filled rows are under 1.03:1 from their surface and text under 8px above a filled surface; warns on a heading no stronger than its list, a heading no nearer its list than what is above it, and a bare list in a pane or card (`tests/fixtures/bad-flat-rows.html`, `bad-tight-text.html`, `loud-sections.html`).
+- Docs: the pane, list, app and layout READMEs, the spec, the skill's "Using Orion in an app". A plain list in a pane no longer advised: segmented or dividers.
+
 
 ## [1.2.0] - 2026-12-06
 

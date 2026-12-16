@@ -357,7 +357,7 @@
       if (i >= 0) {
         var k = e.key, mod = e.ctrlKey || e.metaKey, cols = columns(el), rtl = getComputedStyle(el).direction === 'rtl';
         /* a plain Space opens the item until something is selected (it is a button), then adds or removes it */
-        if ((k === ' ' || k === 'Spacebar') && !e.shiftKey && !mod && !el.hasAttribute('data-selecting')) return;
+        if ((k === ' ') && !e.shiftKey && !mod && !el.hasAttribute('data-selecting')) return;
         if (cols > 1 && (k === 'ArrowLeft' || k === 'ArrowRight') && !e.altKey) {
           var step = (k === 'ArrowRight') !== rtl ? 1 : -1, to = Math.max(0, Math.min(m.n() - 1, i + step));
           e.preventDefault(); m.o.focus(to); if (e.shiftKey) m.extend(to, false, 'range'); return;
@@ -366,7 +366,7 @@
           var to2 = Math.max(0, Math.min(m.n() - 1, i + (k === 'ArrowDown' ? cols : -cols)));
           e.preventDefault(); if (e.shiftKey && m.index(m.anchor) < 0) m.setAnchor(i); m.o.focus(to2); if (e.shiftKey) m.extend(to2, false, 'range'); return;
         }
-        if (m.keydown(e, i)) { if (k === ' ' || k === 'Spacebar') swallow = Date.now(); return; }
+        if (m.keydown(e, i)) { if (k === ' ') swallow = Date.now(); return; }
         if ((k === 'ArrowDown' || k === 'ArrowUp' || ((k === 'Home' || k === 'End') && e.target === face(item))) && !e.altKey && !mod) {
           e.preventDefault(); m.o.focus(k === 'Home' ? 0 : k === 'End' ? m.n() - 1 : Math.max(0, Math.min(m.n() - 1, i + (k === 'ArrowDown' ? 1 : -1)))); return;
         }

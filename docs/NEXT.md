@@ -5,6 +5,16 @@
 Read [`spec.md`](spec.md) for every rule that holds today, by topic (round 0074), [`framework.md`](framework.md) for how the
 system fits together and [`decisions/README.md`](decisions/README.md) for where each rule came from. The full log up to 2026-11-13 is in [`history/NEXT-2026-10-to-11-13.md`](history/NEXT-2026-10-to-11-13.md).
 
+## Now (2026-12-15, round 106, branch `round106/copy-polish`): copy polish, the lab waiting for the owner
+
+The owner's notes on the copy page (issues 215 to 218). **Done:** a floating layer (menu, select, Copy All As, submenu,
+rich tooltip, anchored question, date picker, color panel) now stays on its anchor while the page or any pane scrolls and
+closes (menus, rich tips) when the anchor leaves the screen: core places open layers again on scroll and resize
+(`S4.position` remembers the anchor), `npm run test:follow`, spec §8; table cells that copy show the pointer, not
+`cursor: copy`. **Waiting:** [`explore/review-copy-motion.html`](../explore/review-copy-motion.html), two questions (the
+copy icon's change to the check in four ways, and what a copy box does when clicked in four ways); nothing in the
+component changes until the owner picks. **Room:** core js is 40.0 of 40 KB (no byte left), the full bundle's js 126.9 of
+127; the next change to core, menus, dialogs or tooltips wins room first.
 ## Now (2026-12-15, round 105, branch `round105/sections`): sections you can see, built
 
 Decision [0106](decisions/0106-sections-you-can-see.md), from the owner's Meal Plan app: a segmented list in a pane steps its rows from the pane (`--s4-row-fill`), `.s4-group-title` and an emphasized `.s4-list-subheader` are real headings, a line of text in a view puts 16 before the block under it, and `sections.mjs` in the page checker fails rows the tone of their surface and text under 8px above a filled surface (three fixtures). Core css 43.97 of 44: the next core change wins room first. **Next:** the owner looks at [`components/pane/pane.html`](../components/pane/pane.html) at 390; Meal Plan swaps its `.mp-pane` for `.s4-pane` and its `h4.mp-sub-title` for `.s4-group-title`.

@@ -50,8 +50,8 @@ S4.register('chip', function (scope) {
   S4.util.all(scope, '.s4-chip-set[data-scroll]').forEach(function (s) {
     if (s.onscroll) return;
     var f = function () {   /* a chip's words sit 16px in from its sides */
-      var r = s.getBoundingClientRect(), L = r.left, R = r.right, a = L + 24, z = R - 24, x, y, b, l, e;
-      for (var c of s.children) { b = c.getBoundingClientRect(); l = b.left + 16; e = b.right - 16; l < L ? x = 1 : l < a && (a = l); e > R ? y = 1 : e > z && (z = e); }
+      var r = s.getBoundingClientRect(), L = r.left, R = r.right, a = L + 24, z = R - 24, x, y, l, e;
+      for (var c of s.children) { r = c.getBoundingClientRect(); l = r.left + 16; e = r.right - 16; l < L ? x = 1 : l < a && (a = l); e > R ? y = 1 : e > z && (z = e); }
       s.style.setProperty('--_fl', (x ? a - L : 0) + 'px'); s.style.setProperty('--_fr', (y ? R - z : 0) + 'px');
     };
     s.onscroll = f; new ResizeObserver(f).observe(s);

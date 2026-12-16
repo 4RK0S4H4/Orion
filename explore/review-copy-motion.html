@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Orion: Copy Motion</title>
+<link rel="stylesheet" href="../components/orion.css">
+<link rel="stylesheet" href="copy-motion.css">
+<style>
+/* The quiz around the previews: layout only (decision 0048). Looks come from Orion; the drafts live in copy-motion.css. */
+@layer s4.components {
+  .lab { max-inline-size: var(--s4-layout-content-wide, 1200px); margin: 0 auto; padding: var(--s4-space-6) var(--s4-space-4) var(--s4-space-16); display: flex; flex-direction: column; gap: var(--s4-space-10); }
+  .lab h1, .lab h2, .lab p { margin: 0; }
+  .lab-intro { display: flex; flex-direction: column; gap: var(--s4-space-3); max-inline-size: 72ch; }
+  .lab-intro p, .lab-sec > p { color: var(--md-sys-color-on-surface-variant); max-inline-size: 72ch; }
+  .lab-sec { display: flex; flex-direction: column; gap: var(--s4-space-2); }
+  .lab-sec > .rv-group { --rv-min: 420px; margin-block-start: var(--s4-space-3); }
+}
+</style>
+</head>
+<body>
+<script src="lib/scrub.js"></script>
+<main class="lab">
+  <header class="lab-intro">
+    <h1 class="s4-headline-small">Copy Motion</h1>
+    <p class="s4-body-large">Two things you said about copy boxes: the copy icon and the check feel static, and the box lights up brighter for a split second when you click it.</p>
+    <p>Every card has real copy buttons (a copy box, a field’s Copy and a code block’s Copy): tap them and paste anywhere to check. To look closer, tap Freeze at the bottom, tap a copy button, then drag the bar to any moment. Reduced motion changes the icon at once. Drafts only: nothing here is in Orion yet.</p>
+  </header>
+
+  <section class="lab-sec" aria-labelledby="q1">
+    <h2 class="s4-title-large" id="q1">1. The Copy Icon Turning Into the Check</h2>
+    <p>Same speed class for all, on Orion’s springs, moving only by size, turn and fade. The return to the copy icon is always the calmer half.</p>
+    <div class="rv-group" id="g-icon"></div>
+  </section>
+
+  <section class="lab-sec" aria-labelledby="q2">
+    <h2 class="s4-title-large" id="q2">2. What the Copy Box Does When You Click It</h2>
+    <p>Click each box several times. These use today’s icon change, so you only judge the box itself.</p>
+    <div class="rv-group" id="g-flash"></div>
+  </section>
+</main>
+<footer></footer>
+<script src="../components/assets/icons.js"></script>
+<script src="../components/orion.js"></script>
+<script src="lib/questions.js"></script>
+<script src="lib/review.js"></script>
+<script src="lib/copy-motion.js"></script>
+<script>
+(function () {
+  var n = 0;
+  function icons(demo) {
+    n++;
+    demo.innerHTML =
+      '<button class="s4-copy" type="button"><span class="s4-copy-label">Order Number</span><span class="s4-copy-value" data-mono>A-20418-77</span></button>' +
+      '<div class="s4-text-field" data-copy><input id="cm-f' + n + '" value="dana.whitfield@example.com"><label for="cm-f' + n + '">Customer Email</label></div>' +
+      '<figure class="s4-code" data-lang="js"><figcaption class="s4-code-head"><span class="s4-code-file">track.js</span></figcaption><pre><code>const label = await track("1Z4F9W820311842296");</code></pre></figure>';
+    return demo;
+  }
+  function boxes(demo) {
+    demo.innerHTML = '<ul class="s4-copy-list">' + [['Order A-20431', '1Z 4F9 W82 03 1184 2296'], ['Order A-20432', '1Z 4F9 W82 03 7720 5513'], ['Order A-20433', '1Z 4F9 W82 03 4466 9901']].map(function (r) {
+      return '<li><button class="s4-copy" type="button"><span class="s4-copy-label">' + r[0] + '</span><span class="s4-copy-value" data-mono>' + r[1] + '</span></button></li>';
+    }).join('') + '</ul>';
+    return demo;
+  }
+  function option(group, q, v, title, desc, preview, rec) {
+    document.getElementById(group).appendChild(S4Review.card({ pick: q + ':' + v, letter: v, title: title, desc: desc, recommended: !!rec, preview: preview }));
+  }
+  function demo(attrs, fill) { var d = document.createElement('div'); d.className = 'cm-demo'; for (var k in attrs) d.setAttribute(k, attrs[k]); return fill(d); }
+
+  option('g-icon', 'icon', 'A', 'Shrink and Pop', 'The copy icon shrinks away while the check pops in from small and settles with a little overshoot (the Ink spring). Back to the copy icon: a calmer fade and grow that lands exactly.', demo({ 'data-cm': 'pop' }, icons), true);
+  option('g-icon', 'icon', 'B', 'Turn Over', 'The copy icon turns and shrinks away, the check turns in from the other side and settles with the spring’s overshoot. Back: a gentler quarter turn.', demo({ 'data-cm': 'turn' }, icons));
+  option('g-icon', 'icon', 'C', 'A Round Fill Behind the Check', 'The check pops in as in A, and a soft round fill grows behind it (Ink) and goes with it. It reads as a small “done” seal, and it is the liveliest.', demo({ 'data-cm': 'circle' }, icons));
+  option('g-icon', 'icon', 'D', 'Today’s Cross-Fade', 'The copy icon fades into the check and back, with no movement. Shown to compare.', demo({}, icons));
+
+  option('g-flash', 'flash', 'A', 'No Flash, Just the Icon', 'Clicking changes nothing on the box itself; the icon is the answer. The quietest, and it never lights up.', demo({ 'data-cmf': 'none' }, boxes), true);
+  option('g-flash', 'flash', 'B', 'A Soft, Slow Layer', 'A lower layer of the same neutral fills in and out slowly on a calm spring, so it reads as a breath, not a blink.', demo({ 'data-cmf': 'soft' }, boxes));
+  option('g-flash', 'flash', 'C', 'The Box Dips', 'The box presses in a little (2%) and springs back on Ink. Nothing brightens.', demo({ 'data-cmf': 'press' }, boxes));
+  option('g-flash', 'flash', 'D', 'Today’s Brighter Flash', 'The box lights up for a moment, then goes. Shown to compare.', demo({}, boxes));
+
+  S4Review.page('copy-motion');
+})();
+</script>
+</body>
+</html>

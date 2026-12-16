@@ -3,7 +3,7 @@
    1. a row with data-scroll is one line that scrolls sideways with no scrollbar drawn, and the side where chips are out of
       sight fades (a mask: no shadow): at rest only its end, scrolled to the end only its start, a row that fits not at all;
    2. the keyboard reaches every chip: Tab to the last chip scrolls it fully into view, and the fade follows;
-   3. right-to-left mirrors it: the row starts at the right, the fade at rest is on the left (the end), the mask runs the other way;
+   3. right-to-left mirrors it: the row starts at the right, the fade at rest is on the left (the end), the fade is on the physical left (fl), the one mask serves both directions;
    4. one chip set, not two kinds: with the opt-in on, single choice (one pressed, a pressed chip stays pressed), a clearable
       set, multi choice, s4-change, a disabled chip, Space and Enter, and removing an input chip (the chip collapses, the focus
       moves to a neighbour) all still work, and the fade is read again after a resize.
@@ -85,7 +85,7 @@ console.log('3. right-to-left mirrors it');
 await p.evaluate(() => { document.documentElement.dir = 'rtl'; document.querySelector('.s4-chip-set[data-scroll][data-select="single"]').scrollLeft = 0; }); await p.waitForTimeout(250);
 m = await read();
 const firstChip = await p.evaluate((sel) => { const s = document.querySelector(sel); return Math.round(s.firstElementChild.getBoundingClientRect().right - s.getBoundingClientRect().right); }, SET);
-expect(m.fr === 0 && m.fl > 0 && /to left/.test(m.mask), 'at rest the end (the left) fades and the mask runs to the left', m);
+expect(m.fr === 0 && m.fl > 0 && /rgb\(0, 0, 0\) [\d.]+px, rgb\(0, 0, 0\) 100%/.test(m.mask), 'at rest the end (the left) fades and the mask runs to the left', m);
 expect(firstChip <= 0 && firstChip >= -16, 'the first chip is at the right (the start)', firstChip);
 await p.evaluate((sel) => { document.querySelector(sel).scrollLeft = -9999; }, SET); await p.waitForTimeout(150);
 m = await read();

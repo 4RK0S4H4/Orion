@@ -24,6 +24,31 @@ labelled `from-app` (form `.github/ISSUE_TEMPLATE/from-app.yml`) or as entries i
 `issues/<app>-<date>`. Every round starts by moving each of them here, numbered, with its image in `img/` (the Triage step
 in [`../PLAN.md`](../PLAN.md)).
 
+## The owner's notes on the copy page (2026-12-15, round 106, desktop)
+
+- **215.** Done 2026-12-15 (round 106). A menu left open while the page scrolls stayed where it was on the screen instead of
+  going with its button ([image](img/2026-12-15-menu-stays-on-scroll.png): the Copy All As format menu hanging over the batch
+  list below): "if I scroll down while a dropdown menu is open, the drop down doesn't scroll with the page, it just stays
+  static where it was on the display." Cause: `S4.position` placed a floating layer once, when it opened, and only the combobox
+  and the date picker listened to scroll themselves. Now `S4.position` remembers the anchor and core places every open layer
+  again on each scroll (any scroller, capture phase) and resize event; when the anchor leaves the screen (or the pane it
+  scrolls in) a menu and a rich tooltip close with focus back on the anchor, a question and the date picker keep following
+  (`s4-anchor-out`). Menus, selects, Copy All As, submenus, rich tooltips, anchored questions, the date picker and the color
+  field's panel all follow with no change to any app. Proven by `npm run test:follow` (11 of its checks fail on the build
+  before). Core js stayed inside 40 KB by moving the color field's own placing onto `S4.position` and trimming bytes
+  elsewhere (spec §8, `components/menu/README.md`).
+- **216.** Done 2026-12-15 (round 106). A table that copies (`data-copy-cells`, `data-copy-range`) showed `cursor: copy` on
+  its cells, the old arrow with a plus in its corner: "I don't like the cursor ... it's not my system cursor ... ideally it
+  would just use my normal cursor or whatever is appropriate." Its cells now show the pointer, as a copy box and every
+  button do. The only other non-default cursors in Orion are the grab and resize cursors of drag handles, reorderable rows,
+  the table, rail and split resize grips, which name what the finger will do and are left (spec, States and forms).
+- **217.** Open (round 106, owner's lab). "I don't like how static the animations feel with the copy icon and check box
+  icon." [`explore/review-copy-motion.html`](../../explore/review-copy-motion.html) question 1: shrink and pop, turn over, a
+  round fill behind the check, and today's cross-fade, with the scrubber. Nothing in the component changes until the owner
+  picks.
+- **218.** Open (round 106, owner's lab). "When I click a copy box it highlights brighter for a split second, a bit jarring."
+  The same lab, question 2: no flash, a soft slow layer, a dip of the box, and today's flash.
+
 ## Safari on the owner's iPhone, published build ce39edd (2026-12-10, round 0072, Safari 390 dark)
 
 Seen only in WebKit, which the local environment cannot run (its download is blocked); CI's `browsers (webkit)` job now runs

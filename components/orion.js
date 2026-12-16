@@ -67,7 +67,7 @@
 
   /* ---------- small utilities ---------- */
   S4.util = {
-    esc: function (t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); },   /* HTML-escape text for a template string */
+    esc: function (t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return '&#' + c.charCodeAt() + ';'; }); },   /* HTML-escape text for a template string */
     emit: function (el, name, detail) { el.dispatchEvent(new CustomEvent(name, { bubbles: true, detail: detail })); },
     css: function (name, el) { return getComputedStyle(el || root).getPropertyValue(name).trim(); },
     /* true for anything that brings up a keyboard. Decision 0049: a script never moves focus into one of these;
@@ -671,7 +671,7 @@
         if (e.shiftKey) this.extend(at == null ? to : at, false, 'range');
         return true;
       }
-      if (k === ' ' || k === 'Spacebar') {
+      if (k === ' ') {
         if (!this.ok(i)) return false;
         e.preventDefault();
         if (e.shiftKey) this.extend(i, mod, 'range'); else this.toggle(i, undefined, 'toggle');
@@ -4042,7 +4042,7 @@ S4.register('accordion', function (scope) {
       if (i >= 0) {
         var k = e.key, mod = e.ctrlKey || e.metaKey, cols = columns(el), rtl = getComputedStyle(el).direction === 'rtl';
         /* a plain Space opens the item until something is selected (it is a button), then adds or removes it */
-        if ((k === ' ' || k === 'Spacebar') && !e.shiftKey && !mod && !el.hasAttribute('data-selecting')) return;
+        if ((k === ' ') && !e.shiftKey && !mod && !el.hasAttribute('data-selecting')) return;
         if (cols > 1 && (k === 'ArrowLeft' || k === 'ArrowRight') && !e.altKey) {
           var step = (k === 'ArrowRight') !== rtl ? 1 : -1, to = Math.max(0, Math.min(m.n() - 1, i + step));
           e.preventDefault(); m.o.focus(to); if (e.shiftKey) m.extend(to, false, 'range'); return;
@@ -4051,7 +4051,7 @@ S4.register('accordion', function (scope) {
           var to2 = Math.max(0, Math.min(m.n() - 1, i + (k === 'ArrowDown' ? cols : -cols)));
           e.preventDefault(); if (e.shiftKey && m.index(m.anchor) < 0) m.setAnchor(i); m.o.focus(to2); if (e.shiftKey) m.extend(to2, false, 'range'); return;
         }
-        if (m.keydown(e, i)) { if (k === ' ' || k === 'Spacebar') swallow = Date.now(); return; }
+        if (m.keydown(e, i)) { if (k === ' ') swallow = Date.now(); return; }
         if ((k === 'ArrowDown' || k === 'ArrowUp' || ((k === 'Home' || k === 'End') && e.target === face(item))) && !e.altKey && !mod) {
           e.preventDefault(); m.o.focus(k === 'Home' ? 0 : k === 'End' ? m.n() - 1 : Math.max(0, Math.min(m.n() - 1, i + (k === 'ArrowDown' ? 1 : -1)))); return;
         }
@@ -9325,7 +9325,7 @@ S4.register('text-field', function (scope) {
       return { left: f.left, right: f.right, width: f.width, top: b.top, bottom: b.bottom, height: b.height };
     } };
     function place() {
-      if (PHONE.matches) { popup.style.left = ''; popup.style.top = ''; return 'top'; }
+      if (PHONE.matches) { popup.style.left = popup.style.top = ''; popup._s4pin = 0; return 'top'; }
       return S4.position(popup, anchor, { gap: 4 });
     }
     p.place = place;
@@ -9341,7 +9341,7 @@ S4.register('text-field', function (scope) {
       var f = parse(focus); view.y = f.getFullYear(); view.m = f.getMonth(); mode = 'days';
       render();
       try { popup.showPopover(); } catch (e) { popup.setAttribute('data-open', ''); }
-      p.from = place();
+      place();
       if (open.indexOf(p) < 0) open.push(p);
       btn.setAttribute('aria-expanded', 'true');
       S4.transition.emerge(popup, { from: btn });
@@ -9407,9 +9407,7 @@ S4.register('text-field', function (scope) {
       p.close(false);
     });
   }, true);
-  var replace = function () { open.forEach(function (p) { if (!p.closing) p.from = p.place(); }); };
-  window.addEventListener('resize', replace);
-  window.addEventListener('scroll', replace, { capture: true, passive: true });
+  window.addEventListener('resize', function () { open.forEach(function (p) { if (!p.closing) p.place(); }); });   /* scrolling is core's (S4.position follows the anchor) */
 })();
 
 /* ---- checkbox/checkbox.js ---- */
@@ -9478,8 +9476,8 @@ S4.register('chip', function (scope) {
   S4.util.all(scope, '.s4-chip-set[data-scroll]').forEach(function (s) {
     if (s.onscroll) return;
     var f = function () {   /* a chip's words sit 16px in from its sides */
-      var r = s.getBoundingClientRect(), L = r.left, R = r.right, a = L + 24, z = R - 24, x, y, b, l, e;
-      for (var c of s.children) { b = c.getBoundingClientRect(); l = b.left + 16; e = b.right - 16; l < L ? x = 1 : l < a && (a = l); e > R ? y = 1 : e > z && (z = e); }
+      var r = s.getBoundingClientRect(), L = r.left, R = r.right, a = L + 24, z = R - 24, x, y, l, e;
+      for (var c of s.children) { r = c.getBoundingClientRect(); l = r.left + 16; e = r.right - 16; l < L ? x = 1 : l < a && (a = l); e > R ? y = 1 : e > z && (z = e); }
       s.style.setProperty('--_fl', (x ? a - L : 0) + 'px'); s.style.setProperty('--_fr', (y ? R - z : 0) + 'px');
     };
     s.onscroll = f; new ResizeObserver(f).observe(s);
@@ -9776,17 +9774,8 @@ S4.register('theme-controls', function (scope) {
         document.addEventListener('s4-theme', function (e) { var s = (e.detail || S4.theme()).seed; set(s || '#000000', false, true); });
       }
 
-      function place() {
-        if (!panel.matches(':popover-open')) return;
-        var r = sw.getBoundingClientRect(), fr = f.getBoundingClientRect(), p = panel.getBoundingClientRect();
-        var vv = window.visualViewport, top0 = vv ? vv.offsetTop : 0, vh = vv ? vv.height : innerHeight, vw = document.documentElement.clientWidth, m = 8;
-        var below = r.bottom + 8 + p.height <= top0 + vh - m || r.top - 8 - p.height < top0 + m;
-        var rtl = getComputedStyle(f).direction === 'rtl';
-        var left = rtl ? fr.right - p.width : fr.left;
-        panel.style.left = Math.max(m, Math.min(left, vw - m - p.width)) + 'px';
-        panel.style.top = Math.max(top0 + m, below ? r.bottom + 8 : r.top - 8 - p.height) + 'px';
-        panel.dataset.side = below ? 'below' : 'above';
-      }
+      /* hangs from the swatch, at the field's start edge (as a select's list does); core keeps it there while anything scrolls */
+      function place() { sw._s4field = f; S4.position(panel, sw, { gap: 8 }); }
       function open() {
         if (openPanel && openPanel !== close) openPanel();
         try { panel.showPopover(); } catch (e) { return; }
@@ -9812,7 +9801,6 @@ S4.register('theme-controls', function (scope) {
       });
       panel.addEventListener('keydown', function (e) { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); } else if (e.key === 'Tab') { var foc = panel.querySelectorAll('.s4-swatch[tabindex="0"], .s4-color-field-hue'); if (!e.shiftKey && document.activeElement === foc[foc.length - 1]) { e.preventDefault(); close(); } else if (e.shiftKey && document.activeElement === foc[0]) { e.preventDefault(); close(); } } });
       document.addEventListener('pointerdown', function (e) { if (panel.matches(':popover-open') && !panel.contains(e.target) && !sw.contains(e.target)) close(false); }, true);
-      window.addEventListener('resize', place);
       input.addEventListener('input', function (e) { if (!e.isTrusted) return; var h = hex(input.value); if (h) { value = h; paint(); S4.util.emit(f, 's4-change', { value: h }); if (theme) S4.theme({ seed: h === '#000000' ? null : h }); } sync(); });
       input.addEventListener('blur', function () { var h = hex(input.value); if (h) input.value = h.toUpperCase(); sync(); if (!inForm && !input.validity.valid) f.setAttribute('data-error', input.validationMessage); });
       new MutationObserver(function () { sw.disabled = input.disabled; }).observe(input, { attributes: true, attributeFilter: ['disabled'] });
@@ -10238,9 +10226,9 @@ S4.register('skeleton', function (scope) {
       close(m, false);
     });
   }, true);
-  window.addEventListener('resize', function () {
-    document.querySelectorAll('.s4-menu:popover-open').forEach(function (m) { if (m._s4anchor && !m._s4parent) S4.position(m, m._s4anchor, { align: m.dataset.align }); else if (m._s4parent) close(m, false); });
-  });
+  /* core keeps an open menu on its anchor while anything scrolls or the window resizes; once the anchor has left the screen the menu closes (focus back on it, unscrolled) */
+  document.addEventListener('s4-anchor-out', function (e) { if (e.target.classList.contains('s4-menu')) close(e.target); });
+
 })();
 
 /* ---- dialog/dialog.js ---- */
@@ -10289,7 +10277,7 @@ S4.register('skeleton', function (scope) {
   function place(d) {
     var on = question(d) && shown(d._s4anchor) && !narrow() && S4.position;
     d.toggleAttribute('data-s4-anchored', !!on);
-    d.style.left = d.style.top = '';
+    d.style.left = d.style.top = ''; d._s4pin = 0;
     if (on) S4.position(d, d._s4anchor, { gap: 8 });
     return on;
   }
@@ -10806,6 +10794,7 @@ S4.register('fast-index', function (scope) {
       rt.addEventListener('pointerleave', function () { if (!pinned) t = setTimeout(close, 300); });
       anchor.addEventListener('focus', function () { if (anchor.matches(':focus-visible')) open(); });
       anchor.addEventListener('click', function (e) { e.preventDefault(); pinned = !pinned; pinned ? open() : close(); });
+      rt.addEventListener('s4-anchor-out', close);   /* core keeps it on its anchor while anything scrolls */
       rt.addEventListener('toggle', function (e) { if (e.newState === 'closed') { anchor.setAttribute('aria-expanded', 'false'); pinned = false; } });
     });
   });

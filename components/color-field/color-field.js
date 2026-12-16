@@ -105,17 +105,8 @@
         document.addEventListener('s4-theme', function (e) { var s = (e.detail || S4.theme()).seed; set(s || '#000000', false, true); });
       }
 
-      function place() {
-        if (!panel.matches(':popover-open')) return;
-        var r = sw.getBoundingClientRect(), fr = f.getBoundingClientRect(), p = panel.getBoundingClientRect();
-        var vv = window.visualViewport, top0 = vv ? vv.offsetTop : 0, vh = vv ? vv.height : innerHeight, vw = document.documentElement.clientWidth, m = 8;
-        var below = r.bottom + 8 + p.height <= top0 + vh - m || r.top - 8 - p.height < top0 + m;
-        var rtl = getComputedStyle(f).direction === 'rtl';
-        var left = rtl ? fr.right - p.width : fr.left;
-        panel.style.left = Math.max(m, Math.min(left, vw - m - p.width)) + 'px';
-        panel.style.top = Math.max(top0 + m, below ? r.bottom + 8 : r.top - 8 - p.height) + 'px';
-        panel.dataset.side = below ? 'below' : 'above';
-      }
+      /* hangs from the swatch, at the field's start edge (as a select's list does); core keeps it there while anything scrolls */
+      function place() { sw._s4field = f; S4.position(panel, sw, { gap: 8 }); }
       function open() {
         if (openPanel && openPanel !== close) openPanel();
         try { panel.showPopover(); } catch (e) { return; }
@@ -141,7 +132,6 @@
       });
       panel.addEventListener('keydown', function (e) { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); } else if (e.key === 'Tab') { var foc = panel.querySelectorAll('.s4-swatch[tabindex="0"], .s4-color-field-hue'); if (!e.shiftKey && document.activeElement === foc[foc.length - 1]) { e.preventDefault(); close(); } else if (e.shiftKey && document.activeElement === foc[0]) { e.preventDefault(); close(); } } });
       document.addEventListener('pointerdown', function (e) { if (panel.matches(':popover-open') && !panel.contains(e.target) && !sw.contains(e.target)) close(false); }, true);
-      window.addEventListener('resize', place);
       input.addEventListener('input', function (e) { if (!e.isTrusted) return; var h = hex(input.value); if (h) { value = h; paint(); S4.util.emit(f, 's4-change', { value: h }); if (theme) S4.theme({ seed: h === '#000000' ? null : h }); } sync(); });
       input.addEventListener('blur', function () { var h = hex(input.value); if (h) input.value = h.toUpperCase(); sync(); if (!inForm && !input.validity.valid) f.setAttribute('data-error', input.validationMessage); });
       new MutationObserver(function () { sw.disabled = input.disabled; }).observe(input, { attributes: true, attributeFilter: ['disabled'] });

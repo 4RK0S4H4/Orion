@@ -75,6 +75,7 @@
       rt.addEventListener('pointerleave', function () { if (!pinned) t = setTimeout(close, 300); });
       anchor.addEventListener('focus', function () { if (anchor.matches(':focus-visible')) open(); });
       anchor.addEventListener('click', function (e) { e.preventDefault(); pinned = !pinned; pinned ? open() : close(); });
+      rt.addEventListener('s4-anchor-out', close);   /* core keeps it on its anchor while anything scrolls */
       rt.addEventListener('toggle', function (e) { if (e.newState === 'closed') { anchor.setAttribute('aria-expanded', 'false'); pinned = false; } });
     });
   });
