@@ -3263,7 +3263,6 @@
   .s4-button-group-ink > *,
   .s4-button-group-ink > * > * { position: absolute; left: 0; top: 0; }   /* physical: button-group.js measures physical offsets */
   .s4-button-group-ink > * {
-    --_m: var(--s4-motion-ink-calm);
     inline-size: var(--_width, 0px);
     block-size: var(--_height, 0px);
     border-radius: min(calc(var(--_height, 0px) / 2), var(--s4-shape-control));
@@ -3272,10 +3271,16 @@
     overflow: clip;
     transform: translate(var(--_left, 0px), var(--_top, 0px));
   }
-  .s4-button-group-ink > :last-child { --_m: var(--s4-motion-ink); }
   .s4-button-group-ink > * > * { transform: translate(calc(-1 * var(--_left, 0px)), calc(-1 * var(--_top, 0px))); }
-  .s4-button-group-ink[data-animate] > * { transition: transform var(--_m), inline-size var(--_m), block-size var(--_m); }
-  .s4-button-group-ink[data-animate] > * > * { transition: transform var(--_m); }
+  /* each copy of the pill and its labels' layer on that copy's timing (the layer has no size of its own to ease) */
+  .s4-button-group-ink[data-animate] > *,
+  .s4-button-group-ink[data-animate] > * > * {
+    transition: transform var(--s4-motion-ink-calm), inline-size var(--s4-motion-ink-calm), block-size var(--s4-motion-ink-calm);
+  }
+  .s4-button-group-ink[data-animate] > :last-child,
+  .s4-button-group-ink[data-animate] > :last-child > * {
+    transition: transform var(--s4-motion-ink), inline-size var(--s4-motion-ink), block-size var(--s4-motion-ink);
+  }
   /* each copy sits on its option's box, laid out as the option is (button-group.js copies its padding, gap and type) */
   .s4-button-group-ink > * > * > * {
     position: absolute;
