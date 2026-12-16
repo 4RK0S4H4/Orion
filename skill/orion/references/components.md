@@ -4205,7 +4205,6 @@ S4.theme({ seed: picks[0].seed, save: 'my-app' });
 | `S4.theme.fromImage(source, opts)` | `source`: an `<img>`, a canvas, an `ImageBitmap`, `ImageData`, a `File` or `Blob`, or a URL. Resolves to up to three suggestions (`opts.count`), the most fitting first, with distinct hues: `{ seed, name, variant }`, `variant` being what `auto` picks for that seed. A picture with no color suggests Mono (`#000000`). |
 | `opts.swatches` | a `.s4-swatches` group to fill with one swatch per suggestion, named in words (with `data-theme-seed` a tap themes the page) |
 | `opts.done(list)` / `opts.fail(reason, message)` | It never rejects. A picture that cannot be read resolves to `[]` and calls `fail` with `load` (it did not load), `cors` (another site's picture that does not allow reading its pixels) or `empty`, and a sentence to show. |
-| `S4.theme.engine(fn)` (core) | runs `fn` once the color engine has loaded, fetching it once |
 
 **The pattern** (no script): a button that picks a picture, the picture, and its colors as swatches. Picking a swatch
 themes the page (`data-theme-seed`); `data-show-name` says the color's name.

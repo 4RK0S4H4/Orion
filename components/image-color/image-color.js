@@ -73,11 +73,22 @@
     });
     old.replaceWith(g); S4.init(g.parentNode); return g;
   }
+  /* the color engine (m3color.js) sits where core looks for it; this pack loads it itself so core stays in its budget, and
+     waits on a request core already started rather than fetching it twice */
+  var me = document.currentScript, own = (me && me.src) || '', hint = document.querySelector('script[data-m3color]');
+  var M3SRC = (hint && hint.dataset.m3color) || (own.indexOf('/components/') >= 0 ? own.slice(0, own.indexOf('/components/')) + '/components/assets/m3color.js' : own.replace(/[^/]*$/, '') + 'm3color.js');
+  function engine(cb) {
+    if (window.M3Color) return cb();
+    var s = document.querySelector('script[src*="m3color"]');
+    if (!s) { s = document.createElement('script'); s.src = M3SRC; document.head.appendChild(s); }
+    s.addEventListener('load', function () { cb(); });
+    s.addEventListener('error', function () { cb(); });
+  }
   S4.theme.fromImage = function (src, opts) {
     opts = opts || {};
     return image(src).then(function (im) {
       var data = pixels(im);
-      return new Promise(function (ok) { S4.theme.engine(function () { ok(seeds(window.M3Color, data, opts.count || 3, S4.theme.variantFor)); }); });
+      return new Promise(function (ok, no) { engine(function () { if (!window.M3Color) return no({ reason: 'load' }); ok(seeds(window.M3Color, data, opts.count || 3, S4.theme.variantFor)); }); });
     }).then(function (list) { if (opts.swatches) fill(opts.swatches, list); if (opts.done) opts.done(list); return list; }, function (e) {
       var r = (e && e.reason) || 'load';
       if (opts.fail) opts.fail(r, SAY[r]); else console.warn('S4: fromImage: ' + SAY[r]);

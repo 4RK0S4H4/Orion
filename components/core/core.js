@@ -544,7 +544,6 @@
   S4.theme.variantFor = function (seed) {
     return window.M3Color && seed ? K().variantFor(seed) : 'vibrant';
   };
-  S4.theme.engine = loadColor;   /* fn() runs once the color engine (m3color.js) has loaded, fetching it once (decision 0108) */
   if (window.matchMedia) matchMedia('(prefers-color-scheme: dark)').addEventListener('change', metaThemeColor);
   /* 0100: data-s4-moving keeps a switch knob the on size and color until its travel ends */
   document.addEventListener('change', function (e) {
