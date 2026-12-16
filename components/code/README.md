@@ -65,6 +65,6 @@ Pygments, highlight.js) and map its classes to the `s4-syntax-*` names; the bloc
 lines and a screen reader can find it; line numbers and the gutter are generated content and never read or copied;
 added and removed lines are `<ins>` and `<del>` with their sign, never color alone; Copy says "Copied" in a polite live
 region. Forced colors: the block, inline code and marked lines get a system border.
-**Motion:** none (Copy's check is an icon swap). **Tokens:** `--s4-syntax-*`, `surface-container`,
+**Motion:** Copy's check pops in from small on Ink (the pop of Shrink and Pop, transform; decision 0099, 2026-12-16; the picture leaving fades; instant under reduced motion). **Tokens:** `--s4-syntax-*`, `surface-container`,
 `surface-container-high`, `surface-container-highest`, `primary` (the mark bar), `--s4-color-success-container`,
 `error-container`, `--md-ref-typeface-mono`, body-medium size, body-large line height, label-large.

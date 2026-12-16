@@ -3064,7 +3064,7 @@ Pygments, highlight.js) and map its classes to the `s4-syntax-*` names; the bloc
 lines and a screen reader can find it; line numbers and the gutter are generated content and never read or copied;
 added and removed lines are `<ins>` and `<del>` with their sign, never color alone; Copy says "Copied" in a polite live
 region. Forced colors: the block, inline code and marked lines get a system border.
-**Motion:** none (Copy's check is an icon swap). **Tokens:** `--s4-syntax-*`, `surface-container`,
+**Motion:** Copy's check pops in from small on Ink (the pop of Shrink and Pop, transform; decision 0099, 2026-12-16; the picture leaving fades; instant under reduced motion). **Tokens:** `--s4-syntax-*`, `surface-container`,
 `surface-container-high`, `surface-container-highest`, `primary` (the mark bar), `--s4-color-success-container`,
 `error-container`, `--md-ref-typeface-mono`, body-medium size, body-large line height, label-large.
 
@@ -3076,7 +3076,7 @@ region. Forced colors: the block, inline code and marked lines get a system bord
 
 Values that are very easy to copy (decision 0099), for helper apps where batches of data go from one app into another: an
 order number, a tracking link, what someone typed, a whole form, a batch of values, generated text, cells and rows of a
-table. The whole copy box is one button; after a copy it flashes once and its icon cross-fades to a check. Copy boxes are
+table. The whole copy box is one button; after a copy its icon shrinks and pops to a check (the box does not flash). Copy boxes are
 solid content in the neutral fill, never glass.
 
 ```html
@@ -3131,11 +3131,10 @@ solid content in the neutral fill, never glass.
 | `table.s4-table[data-copy-rows]` | only the selected rows copy (Ctrl/Cmd+C), no cell taps | off |
 | `[data-copy-selection]` | a Copy action for a table's selected rows, in its selection bar (the bar's table) or naming one (`="#orders"`) | — |
 
-**After copying (the owner's pick, 2026-12-13):** the box flashes once, its layer in and out on State (opacity only), and
-its icon cross-fades to a check for about two seconds, then back (`S4.icon.set`). Copy All's words cross-fade to "Copied"
+**After copying (the owner's pick, 2026-12-13; motion amended 2026-12-16):** the box does not flash; only its icon moves: it shrinks
+and pops to a check (Shrink and Pop, transform and opacity on Morph and Ink, `[data-s4-pop]`) for about two seconds, then back, calmer. Copy All's words cross-fade to "Copied"
 (`S4.transition.swap`). A polite live region says what went ("Order Number copied", "6 cells copied", "3 rows copied")
-or, when the browser refuses, "Couldn't copy. Select the text and copy it yourself." Reduced motion: the flash and the
-icon are instant. A table answers more clearly (owner, 2026-12-14; below): a fill and a "Copied" pill.
+or, when the browser refuses, "Couldn't copy. Select the text and copy it yourself." Reduced motion: the icon is instant. A table answers more clearly (owner, 2026-12-14; below): a fill and a "Copied" pill.
 
 **Keyboard (desktop):** a copy box is a button: Enter or Space copies. Focus a box and Ctrl/Cmd+C copies its value, but
 only while nothing is selected on the page, so copying selected text is never taken over; in a field Ctrl/Cmd+C is the
@@ -3187,7 +3186,7 @@ range's neutral shape steps aside meanwhile; copied rows drop their selected fil
 time. **A "Copied" pill says it**: the tooltip (core: glass with its hairline edge, emerging from what was copied) with a
 check, "Copied", "Copied 9 Cells" or "Copied 2 Rows", above what went (below where there is no room), inside the window, one
 at a time, gone after 1.5 s; it describes nothing (the live region says it). Enter on a cell and Ctrl/⌘+C show the same.
-Reduced motion: both come and go at once. The copy box and a field's Copy keep their quieter flash and check.
+Reduced motion: both come and go at once. The copy box and a field's Copy have the pop and no flash.
 
 **Script:** `S4.copy.text(el)` (what an element copies), `S4.copy.toTSV(rows)`, `S4.copy.toHTML(rows)`,
 `S4.copy.write(text, { html, rows })` (through `S4.util.copy`, silent: the caller answers), `S4.copy.copy(el, value?)`

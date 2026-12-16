@@ -8870,7 +8870,6 @@
     font-size: var(--md-sys-typescale-body-small-size);
     overflow-wrap: anywhere;
   }
-  .s4-code-lang { color: var(--md-sys-color-on-surface-variant); }
   .s4-code-actions { display: flex; align-items: center; gap: var(--s4-space-1); margin-inline-start: auto; }
   /* a block with no head: the buttons float in the top end corner */
   .s4-code > .s4-code-actions {
@@ -8936,7 +8935,7 @@
   }
 
   /* diff: + and - lines keep their sign in its own column; the fill repeats it, never says it alone */
-  .s4-code-sign { display: inline-block; inline-size: 2ch; color: inherit; user-select: none; -webkit-user-select: none; }
+  .s4-code-sign { display: inline-block; inline-size: 2ch; user-select: none; -webkit-user-select: none; }
   .s4-code-line[data-diff="add"] {
     --_line: var(--s4-color-success-container);
     --_line-solid: var(--s4-color-success-container);
@@ -8983,6 +8982,11 @@
     .s4-code code { white-space: pre-wrap; overflow-wrap: anywhere; min-inline-size: 0; }
     .s4-code-actions { display: none; }
   }
+
+  /* Shrink and Pop (0099, owner 2026-12-16): the picture shrinks away (Morph), the check pops in from small (Ink); back, calmer.
+     [data-s4-pop] on the icon opts in, "back" is the return; reduced motion has 0 durations. */
+  @keyframes s4-pop { from { transform: scale(0.5); } }
+  [data-s4-pop] > svg { animation: s4-pop var(--s4-motion-ink); }
 }
 
 /* ---- copy/copy.css ---- */
@@ -8992,8 +8996,8 @@
      <span class="s4-copy-value">A-20418-77</span>          data-mono on the value for codes and IDs
    </button>                                                copy.js adds the copy icon and "Copy " for the name
    The box is solid content in the neutral fill, never glass; the whole box is one button. Long unbroken values (links,
-   IDs) wrap between their parts, never truncated. After a copy the box flashes once (a layer on State) and its icon
-   cross-fades to a check (Morph of the icon, S4.icon.set). Its shared hover, focus and press layer is base.css's. */
+   IDs) wrap between their parts, never truncated. After a copy only its icon moves: it shrinks and pops to a check (Shrink and Pop,
+   decision 0099 amended 2026-12-16; no flash on the box). Its shared hover, focus and press layer is base.css's. */
 @layer s4.components {
   .s4-copy {
     display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 var(--s4-space-3);
@@ -9015,12 +9019,14 @@
   .s4-copy > :is(.s4-copy-label, .s4-copy-value) { grid-column: 1; }
   .s4-copy > .s4-icon { grid-area: 1 / 2 / span 2; color: var(--md-sys-color-on-surface-variant); }
 
-  /* the flash after a copy: one layer over the box, in and out on State */
-  .s4-copy::after {
-    content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
-    background: var(--md-sys-color-on-surface); opacity: 0; transition: opacity var(--s4-motion-state);
-  }
-  .s4-copy[data-s4-flash]::after { opacity: var(--md-sys-state-dragged-state-layer-opacity); }
+  /* Shrink and Pop (0099, owner 2026-12-16): the picture shrinks away (Morph), the check pops in from small (Ink); back, calmer.
+     [data-s4-pop] on the icon opts in, "back" is the return; reduced motion has 0 durations. */
+  @keyframes s4-pop { from { transform: scale(var(--_p, 0.5)); } }
+  @keyframes s4-shrink { to { transform: scale(0.6); } }
+  [data-s4-pop] > svg { animation: s4-pop var(--s4-motion-ink) both; }
+  [data-s4-pop] > [data-s4-out] { animation: s4-shrink var(--s4-motion-morph) both; }
+  [data-s4-pop="back"] > svg { --_p: 0.85; animation: s4-pop var(--s4-motion-ink-calm) both; }
+  [data-s4-pop="back"] > [data-s4-out] { animation: s4-shrink var(--s4-motion-morph-calm) both; }
 
   /* a batch: copy boxes in a list */
   .s4-copy-list { display: flex; flex-direction: column; gap: var(--s4-space-1); margin: 0; padding: 0; list-style: none; }
@@ -9062,12 +9068,11 @@
   .s4-table[data-s4-ranging] { user-select: none; }
   /* a value (an ID, a SKU) stays on one line in a table that copies; the table scrolls sideways (data-wrap lets a column wrap) */
   .s4-table:is([data-copy-cells], [data-copy-range]) td:not([data-wrap]) { white-space: nowrap; }
-  /* reduced motion: the flash and the fill are instant (0099); the same selector as the layer's, so it wins */
-  @media (prefers-reduced-motion: reduce) { .s4-copy::after, :is(.s4-copy-shape, .s4-table[data-s4copy] tr:not(:focus-visible) > td[tabindex]:not([data-edit]))::after { transition: none; } }
+  /* reduced motion: the fill is instant (0099); the same selector as the layer's, so it wins */
+  @media (prefers-reduced-motion: reduce) { :is(.s4-copy-shape, .s4-table[data-s4copy] tr:not(:focus-visible) > td[tabindex]:not([data-edit]))::after { transition: none; } }
 
   @media (forced-colors: active) {
     .s4-copy { border: 1px solid ButtonText; }
-    .s4-copy::after { display: none; }
     .s4-copy-shape[data-s4-on]::after { outline: var(--s4-focus-ring-width) solid Highlight; }
   }
 }

@@ -14,6 +14,15 @@ Round 111 (decision 0112, amending 0111; 2026-12-16, branch `round111/group-labe
 - Added: page checker rule `inklabels.mjs`: a single-select group whose selected label is recolored or whose labels change color after a delay (`tests/fixtures/bad-group-label-color.html`), whose ink holds no label copies, or whose copies sit more than 1px from their labels at rest or with the slide frozen at 25, 50 and 75% (`tests/fixtures/bad-group-label-copy.html`). The contrast and accent passes read the ink's front pill. `npm run test:group` (CI): slides frozen at 0 to 100% both ways in light and dark on words, icons, a large size, glass and a disabled option, every pixel under the pill the ink's and outside it the track's, then the group's behaviours with the copies in.
 - Build: room won in core js before adding (budgets unchanged): the button group no longer waits on `document.fonts.ready` itself (core's layout hook already runs on it) nor checks for `ResizeObserver`, and the ink's place is written in one style assignment; core js 40950 of 40960 bytes gzip, core css 44842 of 45056.
 
+Round 112 (branch `round112/nav-selection-lab`).
+
+- Added: review lab `explore/review-nav-selection.html` (Tabs and Navigation: How Selected Looks), drafts in `explore/nav-selection.css`; nothing in Orion changed.
+
+Round 109 (decision 0099 amended, the owner's answers to the Copy Motion lab, 2026-12-16, branch `round109/copy-motion`).
+
+- Changed: the copy icon turns into the check with Shrink and Pop (it shrinks away on Morph while the check pops in from small on Ink; back, calmer; transform and opacity only, instant under reduced motion) on copy boxes, a field's Copy, Copy All and the code block's Copy.
+- Changed: a copy box no longer flashes when clicked; only its icon moves (its hover, focus and press layers are the usual). Tables that copy keep their fill and Copied pill. The `data-s4-flash` mark and the `show` option of `S4.copy`'s internal `copy()` are gone (no public API).
+
 ## [2.0.0] - 2026-12-16
 
 Round 110 (decisions 0110, amending 0105's ring, and 0111, amending 0082; 2026-12-16, branch `round110/polish`).
@@ -491,7 +500,6 @@ Round 0057: calm dialogs and docked glass (decision 0064, the owner's notes, iss
 - Changed: docked glass (top bar scrolled, site header, nav bar, docked toolbar) has no rim, glow or shade: one device-pixel hairline (`--s4-glass-edge-line`) on the edge facing the content. Replaces 0039/0040.
 - Changed: the Showcase's Filters is a tool panel (no Apply); Combobox Move to Folder is a floating panel; the dialog page shows the three true questions and a "Not a Dialog" example.
 - Fixed: issues 67 and 68.
-
 
 Round 0056: themes on any container, the website kit, reach, lessons from the templates, data at scale, desktop anatomy (decisions 0056 to 0062):
 

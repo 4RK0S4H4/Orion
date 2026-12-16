@@ -580,7 +580,7 @@ Do, then offer Undo, instead of "Are you sure?".
 - `.s4-code` with fixed `--s4-syntax-*` colors. [0061]
 - **Copy [0099]:** a copy box (`button.s4-copy`: label, value, icon) is one button: tap, click, Enter, Space or (focused,
   nothing selected on the page) Ctrl/⌘ C copies; solid, neutral (`surface-container-high`), never glass, no control inside.
-  After a copy it flashes once (State, opacity) and its icon cross-fades to a check and back; a polite live region says what
+  After a copy only its icon moves: it shrinks and pops to a check (Shrink and Pop: transform and opacity, Morph out, Ink in; back, calmer) and the box does not flash (0099, 2026-12-16); a polite live region says what
   went. Long unbroken values wrap between their parts, never truncated. A field with `data-copy` gets a trailing Copy once it
   has text (its place kept while empty, so nothing shifts). Copy All (`data-copy-all`): one format by default (values one per
   line), another single one by `data-copy-format` (`labels`, `row`), a format menu (`data-copy-formats`) only as a rare
@@ -679,7 +679,7 @@ Do, then offer Undo, instead of "Are you sure?".
   accent job; the owner's pick, 2026-12-14; copied rows drop their selected fill and take the table's text) for 1.5 s, with a "Copied" pill: the tooltip (glass, 0042/0097, hairline
   0088, Emerge from what was copied 0091) with a check, "Copied" / "Copied 9 Cells" / "Copied 2 Rows", above (below where
   there is no room), inside the window, one at a time, describing nothing (the live region says it); reduced motion: at
-  once. `S4.tooltip.show(el, words, { icon, ms })` in core. The copy box and a field's Copy keep the quieter flash and check.
+  once. `S4.tooltip.show(el, words, { icon, ms })` in core. The copy box and a field's Copy keep the check (Shrink and Pop), without a flash.
   It is one table: the layer changes nothing else (proved on the table page with copying on). [0099]
 
 ### The selection bar [0085, 0097]
