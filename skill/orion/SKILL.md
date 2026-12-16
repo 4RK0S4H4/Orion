@@ -112,13 +112,15 @@ from `landing.html`, `site.html`, `pricing.html`, `blog.html` (+ `article.html` 
   `inter-variable.woff2` with its own `@font-face` (same family name) after the stylesheet. Every page has the skip link, landmarks, a meta description, Open Graph tags and `theme-color`
   for light and dark. `data-density="roomy"` widens margins, gaps and section rhythm for content-heavy sites.
 
-## Using Orion in an app (decision 0104)
+## Using Orion in an app (decisions 0104, 0107)
 
-Orion is the base and the rules, not a cage: an app should be tailored to its purpose. In practice:
+Apps tailor, Orion supplies: Orion is the base and the rules, not a cage, and an app is tailored to its purpose. In practice:
 
 - **Use Orion for anything it has.** A choice or filter is `.s4-chip` (a row that must stay one line is `data-scroll`), an action `.s4-button`, a text style the class `.s4-<role>` (+ `.s4-emphasized`), never a hand-written `font:` shorthand or your own button with its own hover and focus.
 - **Make the app's signature pieces from Orion's rules** in the app's own stylesheet with an app prefix (`.mp-cup`): tokens only, both color modes, a named motion pattern or none, no shadows. Never invent a `--s4-` or `--md-sys-` token and never `var(--s4-x, fallback)` for one Orion lacks: declare your own (`--mp-x`), or log what is missing. The checker fails both.
 - **Sections you can see (0106).** Put a group of rows in a `.s4-pane` or `.s4-card` (they step a segmented list's rows from their own tone; a box you draw yourself does not) and head it with `<h3 class="s4-group-title">` (or an `li.s4-list-subheader` inside the list): never an `h4` styled as body text. A list in a pane is `data-style="segmented"` or `data-dividers`, never bare text rows. Text at the top of a view needs no margin of its own: a `p` that is a direct child of `.s4-view` gets the gap under it, so never write `margin: 0` on the block under it; the checker fails text under 8px above a pane or card.
+- **Pieces Orion has for apps (0107):** a heading with an action at its end is `.s4-section-head` (heading + one `data-variant="text" data-color="neutral"` button); a week of days is `.s4-month[data-week]` (one joined track, `data-icons` for an icon under a day); a picture that may be missing or fail is a frame with `data-fallback` holding the `img` and one quiet tile (icon, a word where there is room).
+- **Pieces the app picks the look of:** a lead card, number tiles and a one-step-at-a-time screen are recipes, two or three Orion-correct ways each, in `references/patterns.md` ("Pieces an app makes"); pick the one that suits the app, in its stylesheet with its prefix.
 - **A heading face of its own** is allowed: self-host one woff2 and set `data-type-display="custom"` plus `--md-ref-typeface-brand` (see typography); Inter stays the text face.
 - **Log what is broken or missing** (the from-app issue form, below); a piece two apps need is promoted into Orion by the owner, not copied.
 - **End each app round with a short "Orion report":** pieces used, custom pieces made (and why Orion had none), deviations from a rule, issues logged.

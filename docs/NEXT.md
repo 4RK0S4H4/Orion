@@ -5,6 +5,17 @@
 Read [`spec.md`](spec.md) for every rule that holds today, by topic (round 0074), [`framework.md`](framework.md) for how the
 system fits together and [`decisions/README.md`](decisions/README.md) for where each rule came from. The full log up to 2026-11-13 is in [`history/NEXT-2026-10-to-11-13.md`](history/NEXT-2026-10-to-11-13.md).
 
+## Now (2026-12-16, round 108, branch `round108/app-pieces`): apps tailor, Orion supplies (decision 0107), for 2.0.0
+
+The owner answered the App Pieces lab. Decision [0107](decisions/0107-apps-tailor-orion-supplies.md): Orion for everything it
+has, signature pieces from its rules in the app's stylesheet, promoted on a second app. Built: a heading with an action
+(`.s4-section-head`, core; [`components/pane/pane.html`](../components/pane/pane.html#heading-action)), the connected week
+(`.s4-month[data-week]`, data pack; [`components/month/month.html`](../components/month/month.html)), a picture with a quiet
+tile (`data-fallback`, inputs pack; [`components/picture/picture.html`](../components/picture/picture.html)); all three in the
+Showcase's Home. The lead card, number tiles and the step screen are recipes in `skill/orion/references/patterns.md`.
+`pieces.mjs` with `bad-pieces.html` and `loud-pieces.html`. Room won in the minifier, no budget raised. CHANGELOG under
+`[Unreleased]` (2.0.0). **Next:** the owner checks the three pages and the Showcase Home at 390.
+
 ## Now (2026-12-15, round 106, branch `round106/copy-polish`): copy polish, the lab waiting for the owner
 
 The owner's notes on the copy page (issues 215 to 218). **Done:** a floating layer (menu, select, Copy All As, submenu,

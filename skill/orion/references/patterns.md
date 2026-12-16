@@ -272,6 +272,42 @@ An app that offers appearance settings uses exactly these, so every app feels th
   component: your map library draws the map; the recipe is `components/map-overlay/map-overlay.html`.
 - Never a dark scrim chip over a photo; never more than two layers of glass.
 
+## Pieces an app makes (decision 0107)
+
+Apps tailor, Orion supplies. Orion has a heading with an action (`.s4-section-head`), a week (`.s4-month[data-week]`) and a
+picture with a quiet tile (`data-fallback`); use them. The pieces below are the app's own: pick one way that suits the app and
+write it in the app's stylesheet with its prefix (`.ap-`), tokens only, both color modes, no shadows. Each way is
+Orion-correct; none is the default for every app.
+
+**A lead card** (the one thing the screen is about today), one of:
+- *A filled block with its reading:* a `.s4-card` (or `.s4-pane`) whose first row is the figure that matters (`.s4-ring` or an
+  `.s4-amount`), the title and one line under it, and the screen's one filled action at its end.
+- *A picture lead:* a `.s4-card` with `.s4-card-media[data-fallback]` at the top (the photo or its quiet tile), the title and
+  one fact under it; the action is in the card's actions.
+- *Type alone:* no box: a `.s4-kicker`-style line (label-large, `on-surface-variant`), a headline-small title and a body line
+  directly in the view; the action under it. Quiet, for apps whose content is words.
+
+```css
+.ap-lead { display: grid; gap: var(--s4-space-3); padding: var(--s4-space-5); border-radius: var(--s4-shape-pane);
+  background: var(--md-sys-color-surface-container); color: var(--md-sys-color-on-surface); }
+```
+
+**Number tiles**, one of:
+- *Three tiles:* a grid `repeat(auto-fit, minmax(min(100%, 96px), 1fr))`, each tile `surface-container` with corner
+  `--s4-shape-pane` and padding 12 to 16, the figure in `.s4-amount` (title-large size,
+  tabular) with its label under it (`label-medium`, `on-surface-variant`). A fourth wraps; never shrink the figure.
+- *One pane, many numbers:* `.s4-pane` with an `.s4-stat-row` (what Orion has): quietest, two across on a phone.
+- *A lead tile and two:* the one number that matters wide in `secondary-container` (a reading, not a selection), two
+  neutral tiles under it.
+
+**One step at a time**, one of:
+- *The step is the screen:* each step a `.s4-subpage` (Back in the bar, a URL per step), `.s4-stepper` or "Step 2 of 4" at the
+  top, one question and one filled Next at the end; nothing else on the screen.
+- *Steps in place:* a `.s4-form` whose finished steps fold into one line (`.s4-expand`), the open step under them.
+- *A guided list:* the steps as rows (`.s4-milestones`), the current one opens in place; for steps done over days.
+
+Whichever: the step's action is the one filled button; Back never loses what was typed; a step never opens a dialog.
+
 ## Saving data
 
 - Small apps: `localStorage` under one key per app (`'<app-name>-data'`), JSON, written after each change. Wrap reads in

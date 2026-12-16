@@ -46,6 +46,9 @@ stale: fix this page. Where this page and the code disagree, see [Discrepancies]
   never drop one or swap it for the nearest stock component (a chart is not a calendar). An element Orion lacks is made
   from Orion's rules (tokens, filled, round, a named motion pattern or none, text beside the picture, both color modes),
   first in the app's stylesheet, then in `components/` once it is general. [0053]
+- **Apps tailor, Orion supplies.** An app uses Orion for everything Orion has and makes its signature pieces (a lead card,
+  number tiles, a step screen) from Orion's rules in its own stylesheet with its own prefix; a piece two apps need is
+  promoted by the owner, never copied between apps. Recipes: `skill/orion/references/patterns.md`. [0107]
 - **Orion is its own design language**: color roles from one seed on a neutral base, Inter on a fixed type scale, round filled
   shapes, named springy motion, and clear, contrast-guaranteed glass on what floats. Content is always solid. [0004, 0020, 0021, 0103]
 - **Filled, never outlined.** Buttons, fields, chips and cards are filled; the focus ring is the only line. [0023, 0024]
@@ -524,6 +527,12 @@ Do, then offer Undo, instead of "Are you sure?".
   emphasized, `on-surface`; more room above than below: 24 and 8 in a pane); a heading is never body text. A line of text (`p`,
   `h1`-`h6`) directly in a `.s4-view` or `.s4-content` puts 16 before the block under it, so text never touches a pane, card or list.
   A plain list in a pane or card takes `data-dividers` or `data-style="segmented"`.
+- **Pieces Orion supplies to apps [0107]:** a heading with an action is `.s4-section-head` (core): the heading, then one
+  `data-variant="text" data-color="neutral"` button whose label lines up with the edge; it wraps under on a narrow box. A
+  week is `.s4-month[data-week]` (data pack): one joined tonal track, days 48 tall, `data-icons` for an icon under a day,
+  today the one filled day, a tapped day a neutral selection; a band does not show on a week. A picture that may be missing
+  or fail is a frame with `data-fallback` (inputs pack) holding the `img` and one quiet tile (`on-surface` 8%, an icon, a word
+  where there is room); the photo fades in with State once loaded.
 - `.s4-meter` is a labelled track; `.s4-board` is lanes of cards (Alt+arrows, add in place, never drag-only). [0063]
 - In tables an empty resting checkbox is a quiet dot. [0063]
 - Charts: one series accent, several `--s4-chart-1…6`, a table view always, columns at most 16 wide. [0051, 0070]
@@ -765,7 +774,7 @@ Do, then offer Undo, instead of "Are you sure?".
 - **Lean app pages** link `orion.core.min.css/js` plus only the packs they use, core first: `data` (table, filter, chart,
   month, timeline, code, amount), `commands` (commands, desktop, palette), `desktop` (menubar, statusbar, doc-tabs, tree; needs
   `commands`), `direct` (direct, board), `inputs` (date-picker, combobox, tag-input, upload, color-field, number-field,
-  code-field, time-field, rating, password, inline-edit, jump-pill, media-overlay, fast-index), `sitekit` (site), `copy`
+  code-field, time-field, rating, password, inline-edit, jump-pill, media-overlay, fast-index, picture), `sitekit` (site), `copy`
   (copy boxes, a field's Copy, Copy All, batches, generated text, tables that copy; 0099). A pack never relies on another except through
   core. `node scripts/packs.mjs page.html` lists them; the page checker and `npm run check` fail too few or too many. [0069]
 - `orion.css`/`orion.js` and `orion.min.*` load everything: prototypes and the Showcase. [0069]
@@ -780,7 +789,10 @@ Do, then offer Undo, instead of "Are you sure?".
   `align-end`), never left or right. [0094]
 - **Budgets** live in `scripts/budgets.mjs` (KB, gzip level 9) and are never raised to fit; within 5% of one, win room
   back first. A raise needs a decision. [0081] **A new pack is the only reason the full bundle's budget may grow**, and then
-  by that pack's own size; core, each pack, lean pages and the site budgets are never raised to fit. [0099]
+  by that pack's own size; core, each pack, lean pages and the site budgets are never raised to fit. [0099] Room is won in
+  the code first, or in the minifier (round 108, 0107: `true`/`false` as `!0`/`!1`, one quote style, `{ a: a }` as
+  `{ a }`, no spaces round `*` and `/` in CSS values or `+` between selectors, a plain-name attribute value unquoted; the
+  build compiles every script it writes).
 
   | Bundle | Budget |
   |---|---|
@@ -822,6 +834,9 @@ release; the snapshot records every `S4.*` name the docs list, including members
 `S4.util = { copy: … }` and everything under a documented `S4.x.*`).
 
 ### The page checker (`node skill/orion/scripts/check.mjs page.html`)
+(0107: `pieces.mjs` **fails** a `.s4-section-head` that does not start with a heading, a week that wraps or whose days are
+under 48, and a `data-fallback` frame with no tile, and **warns** on a heading row with more than one action or a loud one and a
+picture that failed outside a fallback frame; fixtures `bad-pieces`, `loud-pieces`. The contrast pass reads a month day's disc.)
 (0106: `sections.mjs` **fails** a list whose filled rows are under 1.03:1 from their surface and text under 8px above a filled surface, and warns on a heading no stronger than the list it heads, one no nearer its list than what is above, and a bare list in a pane or card; fixtures `bad-flat-rows`, `bad-tight-text`, `loud-sections`.)
 (0104: **fails** a `var(--s4-*)`/`var(--md-sys-*)` Orion does not define, with or without a fallback, a declaration of a new `--s4-` name in app CSS, and any `box-shadow`/`text-shadow`/`drop-shadow` in app CSS; **warns** on a hand-made button with its own hover or focus look, a `font:` shorthand built from the type tokens with no tracking, a `custom` face that still names Inter or loads from a remote host, and a linked pack nothing uses; a pack is "used" when the markup, the page's own scripts or the live page after it renders use it; `tests/fixtures/bad-app-tokens.html`, `loud-app-craft.html`, `loud-lean-packs.html`)
 (0102: `figures.mjs` fails small glass off its three heights or not a full pill, and an amount whose decimals are smaller or quieter than its whole part; 0100: `switch.mjs` presses each switch and holds the knob at the on size and color until it arrives, never glass; 0097: `floating.mjs` fails a selection bar docked in a top bar and a floating surface that is not glass.)

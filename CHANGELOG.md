@@ -6,6 +6,18 @@ All notable changes to Orion are recorded here. The format follows [Keep a Chang
 - **Minor**: new tokens, components, variants or skill guidance that existing apps can ignore.
 - **Patch**: fixes that bring output back in line with the documented rules (contrast, bugs, docs).
 
+## [Unreleased]
+
+Round 108 (decision 0107, the owner's answers to the App Pieces lab, 2026-12-15, branch `round108/app-pieces`): apps tailor, Orion supplies.
+
+- Decision: Orion for everything it has; an app's signature pieces are made from Orion's rules in its own stylesheet and promoted by the owner once a second app needs them. The lead card, number tiles and the step screen stay the app's: recipes in `skill/orion/references/patterns.md` ("Pieces an app makes") and SKILL "Using Orion in an app".
+- Added: `.s4-section-head` (core), a heading with one quiet text action at its end ("See All", "Add"), its label lined up with the edge, wrapping under on a narrow box. `.s4-page-header`'s first child now uses a logical margin (mirrors in right-to-left).
+- Added: the connected week, `.s4-month[data-week]` (+ `data-icons`, `S4.month.set(el, { week, icons })`, `s4-month` now carries `week`): one joined tonal track, 48 tall days, an icon under a day, the range as the title, a week per arrow; today the one filled day, a tapped day a neutral selection. A month without `data-week` is unchanged.
+- Added: a picture with a quiet tile, `data-fallback` on any picture frame (`components/picture/`, inputs pack): the tile (an icon, a word where there is room) shows until the photo loads and stays if it fails; the photo fades in with State.
+- Added: `skill/orion/scripts/pieces.mjs` in the page checker (fails a heading row with no heading, a week that wraps or has days under 48, a fallback frame with no tile; warns on a heading row with more than one action or a loud one, and a broken picture outside a fallback frame), fixtures `bad-pieces.html` and `loud-pieces.html`. The page checker's and the suite's contrast passes read a month day's disc.
+- Changed: the minifier makes room (no budget raised): `true`/`false` as `!0`/`!1`, one quote style, `{ a: a }` as `{ a }`, no spaces round `*` and `/` in CSS values or `+` between selectors, and a plain-name attribute value unquoted (`[data-theme=dark]`). Full bundle css 66.97 to 66.82 KB of 67, js 126.94 to 126.90 of 127; core css 43.97 to 43.79 of 44, js 40.00 to 39.78 of 40; site css 43.95 to 43.74, js 28.95 to 28.83.
+- Changed: the Showcase's Home uses the three pieces: its section heads are `.s4-section-head` with a neutral See All, Your Week opens with this week (an icon under each day so far), Folders has See All, shared notes show a quiet tile.
+
 ## [1.3.0] - 2026-12-16
 
 Round 106 (the owner's notes on the copy page, 2026-12-15, branch `round106/copy-polish`).

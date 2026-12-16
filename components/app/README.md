@@ -59,3 +59,15 @@ side you're heading, spatial spring for movement, effects for fades), scrolls to
 
 **Tokens:** `--s4-layout-margin-compact`, `--s4-layout-margin`, `--s4-layout-content-max`, `--s4-size-nav-bar`,
 `--s4-z-navigation`, `--s4-motion-pattern-shared-axis-distance`, `--md-sys-motion-spring-spatial`, `--md-sys-motion-spring-effects`.
+
+## A heading with an action (decision 0107)
+
+`.s4-section-head`: the heading first, then one quiet text button at its end.
+
+```html
+<div class="s4-section-head"><h2 class="s4-pane-title" id="n-h">Recent Notes</h2><button class="s4-button" data-variant="text" data-color="neutral" type="button">See All</button></div>
+```
+
+The button is neutral so the screen's one accent stays free (decisions 0070, 0085); its label lines up with the box's edge,
+and on a narrow box it moves under the heading. One action a heading; more go in a menu. The page checker fails a head
+that does not start with a heading and warns on a second or loud action.
