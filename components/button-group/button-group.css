@@ -3,7 +3,7 @@
      Buttons 8dp apart. Pressing one widens it a little while its neighbours give way (press interaction).
    Connected: <div class="s4-button-group" data-connected data-select="single|multi" aria-label="Period">
      The Ink Track (decision 0059): one filled track with the options as words on it; the selected option is a neutral
-     ink pill (decision 0082, made unmistakable by 0110: the inverse surface with its own label, never the accent, which
+     ink pill (decision 0082, made unmistakable by 0111: the inverse surface with its own label, never the accent, which
      belongs to the navigation's selection and the main action) that slides to the next choice, its front edge leading and its back edge trailing (the Ink pattern). With
      several choices (data-select="multi") each selected option fills in place and selected neighbours fuse into one pill.
      Connected groups stretch to fill their width (equal weights); data-fit="content" keeps them as wide as their labels.
@@ -49,7 +49,7 @@
     --_gp: var(--s4-space-1);                                                /* the track's padding */
     --_track: var(--md-sys-color-surface-container-highest);
     --_rest: var(--md-sys-color-on-surface-variant);
-    /* the selected option is a neutral selection (0068, 0070), inverted so it reads at a glance (decision 0110, amending
+    /* the selected option is a neutral selection (0068, 0070), inverted so it reads at a glance (decision 0111, amending
        0082's on-surface tint): the inverse surface with its own label, about 12:1 from the track; the accent is left for
        the navigation's selection and the main action */
     --_ink: var(--md-sys-color-inverse-surface);
@@ -109,7 +109,7 @@
   /* … with one choice, the ink is one pill behind the options that slides to the selected one (button-group.js) */
   .s4-button-group[data-connected][data-s4-ink] > [aria-pressed="true"] { --_bg: transparent; }
   /* a label turns as the ink arrives under it, not before: it waits as Emerge's content waits for its glass (none under
-     reduced motion), so a light label never sits on the light track nor a dark one on the ink (decision 0110) */
+     reduced motion), so a light label never sits on the light track nor a dark one on the ink (decision 0111) */
   .s4-button-group[data-s4-ink] > * { transition-delay: calc(var(--s4-motion-emerge-delay) * var(--_travel-on)); }
   .s4-button-group-ink {
     position: absolute;
@@ -151,7 +151,7 @@
   .s4-button-group[data-connected] > :focus-visible { z-index: 2; }
 
   /* on glass, the glass is the track (a fill under it would stack two tints) and every label on it is on-surface; the
-     selected option is the same inverted pill, solid as a filled button on a glass toolbar (decision 0110) */
+     selected option is the same inverted pill, solid as a filled button on a glass toolbar (decision 0111) */
   :where(.s4-glass, .s4-top-app-bar[data-scrolled], .s4-site-header[data-scrolled], .s4-site-panel[data-open], .s4-nav-bar,
          .s4-nav-rail:is([data-modal], [data-overlay]), .s4-toolbar, .s4-menu, .s4-dialog, .s4-bottom-sheet, .s4-side-sheet,
          .s4-snackbar) .s4-button-group[data-connected] {

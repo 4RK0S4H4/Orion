@@ -1,12 +1,13 @@
-/* Every focus ring dims in (decisions 0105, 0110). Moving focus with the keyboard, the ring on the new control starts at 32%
-   of its color and is full a State beat later, whether the browser draws it on the focused element or the control draws it on
-   a part (a checkbox's box, a switch's track, a slider's handle, a field's box, a nav indicator, a tree row, a table row's
-   cells). The audit presses Tab (so the page is on the keyboard), then gives keyboard focus to one control of every kind on
-   the page (a kind: its tag, type, role and Orion classes, and its parent's), and for each one finds every ring that focus drew
-   in the control (an outline, or a border on a part, that was not there before), freezes the ring's animation at its start
-   and reads it, then lets it finish and reads it again. A ring that starts at more than half its color skips the dim start;
-   a ring that ends under full never arrives. Skipped where Orion shows no motion: no input script (no data-s4-input),
-   reduced motion, forced colors. Puts the focus and the scroll back. Returns a list of problems. */
+/* Focus appears, nothing more (decision 0110, amending 0105). Moving focus with the keyboard, the ring on the new control fades
+   in from transparent to its full color in the State pattern, whether the browser draws it on the focused element or the
+   control draws it on a part (a checkbox's box, a switch's track, a slider's handle, a field's box, a nav indicator, a tree row,
+   a table row's cells). The audit presses Tab (so the page is on the keyboard), then gives keyboard focus to one control of
+   every kind on the page (a kind: its tag, type, role and Orion classes, and its parent's), and for each one finds every ring
+   that focus drew in the control (an outline, or a border on a part, that was not there before), freezes the ring's
+   animation at its start and reads it, then lets it finish and reads it again. A ring that is visible at its start skips the
+   fade in; a fade that is not the State beat (--s4-motion-state) is off-pattern; a ring that ends under full never arrives.
+   Skipped where Orion shows the ring at once: no input script (no data-s4-input), reduced motion, forced colors. Puts the
+   focus and the scroll back. Returns a list of problems. */
 export async function focusRingAudit(page, { limit = 80 } = {}) {
   try { await page.keyboard.press('Tab'); } catch (e) { return []; }
   const r = await page.evaluate(({ limit }) => {
@@ -15,6 +16,7 @@ export async function focusRingAudit(page, { limit = 80 } = {}) {
     if (root.getAttribute('data-s4-input') !== 'key' || root.getAttribute('data-motion') === 'reduced' || matchMedia('(prefers-reduced-motion: reduce), (forced-colors: active)').matches) return { out, rings, skipped: true };
     const alpha = (c) => { const m = String(c).match(/[\d.]+(?:e-?\d+)?%?/g); if (!m) return 0; const slash = /\//.test(c), rgba = /^rgba\(/.test(c); if (slash) { const v = m[m.length - 1]; return v.endsWith('%') ? parseFloat(v) / 100 : +v; } return rgba ? +m[3] : (/transparent/.test(c) ? 0 : 1); };
     const SIDES = ['Top', 'Right', 'Bottom', 'Left'];
+    const st = getComputedStyle(root).getPropertyValue('--s4-motion-state').trim().split(/\s+/)[0] || '', state = /ms$/.test(st) ? parseFloat(st) : parseFloat(st) * 1000;
     const read = (n, ps) => {
       const s = getComputedStyle(n, ps || null), r = {};
       if (s.display === 'none' || (ps && s.content === 'none')) return r;
@@ -49,6 +51,7 @@ export async function focusRingAudit(page, { limit = 80 } = {}) {
       if (document.activeElement !== el || !el.matches(':focus-visible')) continue;
       void getComputedStyle(el).outlineColor;
       const fade = document.getAnimations().filter((a) => /^s4-focus-in/.test(a.animationName || ''));
+      const beat = new Map(fade.map((a) => [a.effect.target, a.effect.getTiming().duration]));
       fade.forEach((a) => { try { a.pause(); a.currentTime = 0; } catch (e) { /* gone */ } });
       const start = list.map(([n, ps]) => read(n, ps));
       fade.forEach((a) => { try { a.finish(); } catch (e) { /* gone */ } });
@@ -61,8 +64,10 @@ export async function focusRingAudit(page, { limit = 80 } = {}) {
           if (!n.getClientRects().length) continue;
           const a0 = alpha(start[i][prop]), a1 = alpha(c1), where = path(n) + ps;
           if (seen.has(where)) continue; seen.add(where); rings++;
-          if (a0 > 0.5 * a1) out.push(`the focus ring of "${name(el)}" (${path(el)}) skips the dim start: drawn on ${where} (${prop}), it starts at ${Math.round((a0 / a1) * 100)}% of its color, where every ring starts at 32% and is full a State beat later; a ring on a part takes animation: s4-focus-in var(--_fi) (decisions 0105, 0110)`);
-          else if (a1 < 0.9) out.push(`the focus ring of "${name(el)}" (${path(el)}) never arrives: drawn on ${where} (${prop}), it ends at ${Math.round(a1 * 100)}% of its color (decisions 0105, 0110)`);
+          const fx = ' a ring on a part takes animation: s4-focus-in var(--_fi) (decision 0110)';
+          if (a0 > 0.05 * a1) out.push(`the focus ring of "${name(el)}" (${path(el)}) skips the fade in: drawn on ${where} (${prop}), it starts at ${Math.round((a0 / a1) * 100)}% of its color, where every ring fades in from transparent in the State beat;${fx}`);
+          else if (beat.has(n) && Math.abs(beat.get(n) - state) > 1) out.push(`the focus ring of "${name(el)}" (${path(el)}) fades in over ${Math.round(beat.get(n))}ms, not the State beat (${state}ms): drawn on ${where};${fx}`);
+          else if (a1 < 0.9) out.push(`the focus ring of "${name(el)}" (${path(el)}) never arrives: drawn on ${where} (${prop}), it ends at ${Math.round(a1 * 100)}% of its color (decision 0110)`);
         }
       });
     }

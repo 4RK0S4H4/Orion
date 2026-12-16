@@ -49,16 +49,15 @@
     outline: var(--s4-focus-ring-width) solid var(--s4-focus-ring-color);
     outline-offset: var(--s4-focus-ring-offset);
   }
-  /* The ring barely moves (decision 0105): moving focus with the keyboard, the ring on the new control starts at 32% of its color
-     and is full a State beat later (90ms), never a different ring: same color, width, offset and corners, and the end state is the
-     ring above. Touch, a click, reduced motion, forced colors and apps without the input script (no data-s4-input) see no motion.
-     --_fi is the beat only while all that holds (unset, the animation is none); a ring a control draws on a part (a checkbox's
-     box, a field's box, a nav indicator, a table row's cells) takes the same `animation: s4-focus-in var(--_fi)` (decision 0110),
-     and the keyframe dims the part's own ring color (--_ring-color, a field's error red). */
+  /* Focus appears, nothing more (decision 0110, amending 0105): moving focus with the keyboard, the ring on the new control fades
+     in from transparent to its full color in the State pattern (90ms), and the end state is the ring above (same color, width,
+     offset and corners). Touch, a click, reduced motion, forced colors and apps without the input script (no data-s4-input) see
+     it at once. --_fi is the beat only while all that holds (unset, the animation is none); a ring a control draws on a part (a
+     checkbox's box, a field's box, a nav indicator, a table row's cells) takes the same `animation: s4-focus-in var(--_fi)`. */
   @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
     :root[data-s4-input="key"]:not([data-motion="reduced"]) { --_fi: var(--s4-motion-state); }
     :where(:focus-visible) { animation: s4-focus-in var(--_fi); }
-    @keyframes s4-focus-in { from { outline-color: color-mix(in srgb, var(--_ring-color, var(--s4-focus-ring-color)) 32%, transparent); } }
+    @keyframes s4-focus-in { from { outline-color: transparent; } }
   }
   /* A container that takes focus only to hold the place (main, a view, a page, a dialog's own box: tabindex="-1" on anything
      that is not a control) rings only while the person is on the keyboard (data-s4-input, core.js). A script's focus after a

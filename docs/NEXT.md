@@ -5,18 +5,20 @@
 Read [`spec.md`](spec.md) for every rule that holds today, by topic (round 0074), [`framework.md`](framework.md) for how the
 system fits together and [`decisions/README.md`](decisions/README.md) for where each rule came from. The full log up to 2026-11-13 is in [`history/NEXT-2026-10-to-11-13.md`](history/NEXT-2026-10-to-11-13.md).
 
-## Now (2026-12-16, round 110, branch `round110/polish`): every ring dims in, a button group's selection you can see
+## Now (2026-12-16, round 110, branch `round110/polish`): focus appears, nothing more; a button group's selection you can see
 
-Decision [0110](decisions/0110-every-ring-and-a-selection-you-can-see.md), for 2.0: every focus ring, including the ones a
-control draws on a part (checkbox, switch, radio, slider handle, nav indicator, field box, tree row, table cells and the
-rest), dims in as 0105's does (`animation: s4-focus-in var(--_fi)`; the page checker's `focusring.mjs` gives keyboard focus
-to one control of every kind and fails a ring that skips the dim start). A connected button group's selected option is the
-inverted neutral pill (`inverse-surface`, `inverse-on-surface`), 7 to 17:1 from the track (was 1.2 to 1.5:1); labels turn as
-the ink arrives. **For the owner:** the tab indicator and the nav pill measure 1.1 to 2.0:1 from their bar (monochrome and
-seeded; the seeded pill also differs in hue), labels 8 to 13:1: not changed here; say if they should get the same treatment.
-**Room:** core css and js are still at their budgets (44, 40); the next core change wins room first.
-**Next:** the owner checks [`components/button-group/button-group.html`](../components/button-group/button-group.html) at 390
-in both modes and tabs through a form; merge into `main` (ships in 2.0.0).
+Decisions [0110](decisions/0110-focus-appears-nothing-more.md) and [0111](decisions/0111-a-selection-you-can-see.md), for
+2.0. **0110** (the owner abandoned the Focus That Fills In ideas): by keyboard every focus ring fades in from transparent with
+State, the same on every control, including the rings drawn on a part (checkbox, switch, radio, slider handle, nav
+indicator, field box, tree row, table cells and the rest; `animation: s4-focus-in var(--_fi)`); the page checker's
+`focusring.mjs` gives keyboard focus to one control of every kind and fails a ring that skips the fade. The lab is marked
+Answered. **0111:** a connected button group's selected option is the inverted neutral pill (`inverse-surface`,
+`inverse-on-surface`), 7 to 17:1 from the track (was 1.2 to 1.5:1); labels turn as the ink arrives. **For the owner:** the
+tab indicator and the nav pill measure 1.1 to 2.0:1 from their bar (monochrome and seeded; the seeded pill also differs in
+hue), labels 8 to 13:1: not changed; say if they should get the same treatment. **Room:** core css and js are still at
+their budgets (44, 40); the next core change wins room first. **Next:** the owner checks
+[`components/button-group/button-group.html`](../components/button-group/button-group.html) at 390 in both modes and tabs
+through a form; merge into `main` (ships in 2.0.0).
 
 ## Now (2026-12-15, round 107, branch `round107/color-and-fit`): color from a picture, and fit to the box
 

@@ -496,7 +496,7 @@ for (const page of pages) {
     report(await audited());
     /* a focused table row's ring shows on all four sides, over pinned cells and the scroll-edge cue (issue 113) */
     if (!v.isMobile) { await p.keyboard.press('Shift'); (await p.evaluate(ringAudit)).forEach((x) => errors.add(`[${v.name}] ${x}`)); }
-    /* every focus ring dims in, on the focused control or on the part it draws its ring on (decisions 0105, 0110) */
+    /* every focus ring fades in with State, on the focused control or on the part it draws its ring on (decision 0110) */
     const rings = async (where) => { if (!v.isMobile) (await focusRingAudit(p)).forEach((x) => errors.add(`[${v.name}${where ? ', ' + where : ''}] ${x}`)); };
     await rings();
     const shot = join(OUT, `${label}-${v.name}.png`);

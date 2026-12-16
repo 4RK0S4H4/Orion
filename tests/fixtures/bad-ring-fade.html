@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Known Bad: A Focus Ring That Skips the Dim Start</title>
-<!-- Known-bad fixture (decisions 0105, 0110). tests/checker.mjs expects the page checker to FAIL on this page: the app draws
-     its checkbox's ring on the box the way Orion did before round 110, with no dim start, so moving focus with the keyboard
-     onto it the ring appears at full at once while every other ring dims in. Never "fix" it. -->
+<title>Known Bad: A Focus Ring That Skips the Fade In</title>
+<!-- Known-bad fixture (decision 0110). tests/checker.mjs expects the page checker to FAIL on this page: the app draws its
+     checkbox's ring on the box the way Orion did before round 110, with no fade, so moving focus with the keyboard onto it
+     the ring is at full at once while every other ring fades in with State. Never "fix" it. -->
 <link rel="stylesheet" href="../../components/orion.css">
 <script src="../../components/orion.js" defer></script>
 <style>

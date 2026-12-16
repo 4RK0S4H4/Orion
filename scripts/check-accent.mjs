@@ -50,7 +50,7 @@ for (const dark of [false, true]) for (const [seed, variants] of seeds) for (con
   const s = M3.scheme(seed, v, dark, 0);
   for (const surf of SURFACES) for (const r of SYNTAX) { const x = ratio(syntax(r, dark), s[surf]); worst.syntax = Math.min(worst.syntax, x); if (x < 4.5) { failures++; console.error(`  x ${dark ? 'dark' : 'light'} ${seed} ${v} tinted: syntax ${r} on ${surf} is ${x.toFixed(2)}:1, needs 4.5:1`); } }
 }
-/* decision 0110 (amending 0082): the Ink Track's selected option is the inverted neutral pill, inverse-surface with an
+/* decision 0111 (amending 0082): the Ink Track's selected option is the inverted neutral pill, inverse-surface with an
    inverse-on-surface label, on the track (surface-container-highest); on the neutral base and on every tinted scheme the
    label keeps 4.5:1 on the pill and the pill 3:1 from the track, so what is selected reads at a glance */
 worst.neutral = Infinity; worst.pill = Infinity;
@@ -118,4 +118,4 @@ if (pick) for (const [name, parts] of Object.entries(PICTURES)) {
   }
 }
 if (failures) { console.error(`${failures} accent pair(s) below the bar.`); process.exit(1); }
-console.log(`Accents: ${n} accent schemes (24 hues x 4 variants + the named accents in vibrant and their default variant, light and dark) on the neutral base: text on accent fills worst ${worst.text.toFixed(2)}:1 (4.5 needed), accent on neutral surfaces worst ${worst.shape.toFixed(2)}:1 (3 needed); syntax colors on ${tinted} tinted schemes worst ${worst.syntax.toFixed(2)}:1 (4.5 needed); the Ink Track's selected label worst ${worst.neutral.toFixed(2)}:1 on its pill (4.5 needed) and the pill worst ${worst.pill.toFixed(2)}:1 from the track (3 needed, decision 0110); the accent switch knob on the off track worst ${worst.knob.toFixed(2)}:1 at ${knobAt} (3 needed; the on-primary knob it replaced, ${knobBad.toFixed(2)}:1, fails, decision 0100); colors from ${pics} test pictures in ${picSchemes} schemes, a gray picture suggests Mono (decision 0108).`);
+console.log(`Accents: ${n} accent schemes (24 hues x 4 variants + the named accents in vibrant and their default variant, light and dark) on the neutral base: text on accent fills worst ${worst.text.toFixed(2)}:1 (4.5 needed), accent on neutral surfaces worst ${worst.shape.toFixed(2)}:1 (3 needed); syntax colors on ${tinted} tinted schemes worst ${worst.syntax.toFixed(2)}:1 (4.5 needed); the Ink Track's selected label worst ${worst.neutral.toFixed(2)}:1 on its pill (4.5 needed) and the pill worst ${worst.pill.toFixed(2)}:1 from the track (3 needed, decision 0111); the accent switch knob on the off track worst ${worst.knob.toFixed(2)}:1 at ${knobAt} (3 needed; the on-primary knob it replaced, ${knobBad.toFixed(2)}:1, fails, decision 0100); colors from ${pics} test pictures in ${picSchemes} schemes, a gray picture suggests Mono (decision 0108).`);
