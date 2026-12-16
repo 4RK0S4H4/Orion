@@ -568,7 +568,7 @@ Horizontal items from 600 wide.
 | Part / attribute | Purpose |
 |---|---|
 | `.s4-nav-item` | `a` (navigates) or `button` (same page). 3 to 5 per bar. |
-| `aria-current="page"` | The current destination: secondary-container pill, on-secondary-container icon (solid), on-surface emphasized label. |
+| `aria-current="page"` | The current destination: the strong accent highlight (`--s4-color-nav-selected`; monochrome `primary-container`), its icon (solid) and emphasized label in `--s4-color-on-nav-selected` at 7:1 or more, turning as the highlight arrives (decision 0113). Without JS under 600 the pill holds the icon and the label stays `on-surface`. |
 | `.s4-nav-indicator` | The 56×32 pill around the icon; carries the state layer and focus ring. |
 | `.s4-nav-pill` | Added by `nav-bar.js`: the highlight behind the current item. Under 600 it holds the icon and the label: a rounded rectangle with the corner of the 32dp icon pill (the corner dial can make it squarer, never rounder), at least 8dp around the label where the cell has room. Never give it its own corner: the page checker fails a round highlight or a label that pokes out of it. |
 | `.s4-nav-label` | label-medium; on-surface-variant when not current. |
@@ -598,7 +598,7 @@ item is a full-height cell (≥ 48dp target). The focus ring wraps the pill. For
 Highlight and the bar gets a top border.
 
 **Tokens:** `--s4-size-nav-bar`, `--s4-size-nav-indicator-width/height`, `--s4-shape-nav-indicator`,
-`--md-sys-color-surface-container`, `--md-sys-color-secondary-container`, `--md-sys-typescale-label-medium-*`,
+`--md-sys-color-surface-container`, `--s4-color-nav-selected` / `--s4-color-on-nav-selected` (seeded; else `--md-sys-color-primary-container` / `on-primary-container`), `--md-sys-typescale-label-medium-*`,
 `--md-sys-state-*`, `--md-sys-motion-spring-spatial`, `--md-sys-motion-spring-effects`.
 
 ---
@@ -683,7 +683,7 @@ height from 840 and mirrors the nav bar.
 **Accessibility:** `nav` landmark with `aria-label`; `aria-current="page"`; the toggle exposes `aria-expanded`. Items keep
 ≥ 48dp targets. Forced colors: the rail gets an end border.
 
-**Tokens:** `--s4-size-nav-rail`, `--s4-size-nav-indicator-*`, `--s4-shape-nav-indicator`, `--s4-size-icon-button`,
+**Tokens:** `--s4-color-nav-selected` / `--s4-color-on-nav-selected` (the current row's strong highlight and its 7:1 label, shared with the nav bar; decision 0113), `--s4-size-nav-rail`, `--s4-size-nav-indicator-*`, `--s4-shape-nav-indicator`, `--s4-size-icon-button`,
 `--md-sys-color-surface` / `-surface-container`, `--md-sys-typescale-label-large-*`, `--md-sys-motion-spring-spatial`.
 
 ---
@@ -695,7 +695,7 @@ height from 840 and mirrors the nav bar.
 Move between different panels of content within one screen: a bill's Details, Payments and Notes; a workspace's
 Overview, Activity and Files. Tabs belong to the **navigation family** with the nav bar and the nav rail (decision
 0059, amending the Segmented Tray of 0009): no tray, the labels sit on the surface, and the selected tab gets the same
-neutral indicator the nav bar and rail use, sliding from tab to tab; its label steps up in weight.
+neutral indicator (the nav indicator's corner, `on-surface` at 34% light and 25% dark over what the tabs sit on, 2:1 or more from it; decision 0113), sliding from tab to tab; its label turns `on-surface` and steps up in weight.
 
 **Tabs, button group or chips?** If it swaps what is on the screen, it is tabs. If it changes a value or how the same
 thing is shown (Week / Month / Year on a chart, list or grid), it is a [button group](#button-group). If it narrows a
@@ -717,7 +717,7 @@ unsaved-changes dot, no sliding indicator.
 
 | Attribute | Values | Default |
 |---|---|---|
-| `data-variant` | `secondary`: inside a pane or card. Smaller (32dp indicator, label-large) and quieter (the indicator is a 12% tint of the text color over whatever it sits on), icons inline | primary: 40dp indicator in `secondary-container`, title-small, icons stacked above the label |
+| `data-variant` | `secondary`: inside a pane or card. Smaller (32dp indicator, label-large), the same neutral indicator, icons inline | primary: 40dp indicator, title-small, icons stacked above the label |
 | `data-scrollable` | adds scroll padding so the selected tab scrolls clear of the edge (any row scrolls sideways when the tabs do not fit; it never wraps) | — |
 | `aria-selected` | `true` on the current tab | first tab |
 | `aria-controls` | id of the tab's panel: **required**, every tab has a panel | — |
@@ -753,8 +753,7 @@ and the selected label `HighlightText`.
 
 **Tokens:** `--s4-size-button` / `--s4-size-button-small` (indicator height), `--s4-size-touch-target`,
 `--s4-shape-nav-indicator`, `--md-sys-typescale-title-small-*` and `--md-sys-typescale-label-large-*` (labels; the
-`emphasized` weights when selected), `--md-sys-color-secondary-container` / `on-secondary-container` (primary
-indicator), `--md-sys-color-on-surface` (secondary indicator tint and label), `--md-sys-color-on-surface-variant`
+`emphasized` weights when selected), `--md-sys-color-on-surface` (the indicator's tint and the selected label), `--md-sys-color-on-surface-variant`
 (labels at rest), `--s4-motion-ink` (indicator), `--s4-motion-state` (label color), the Switch pattern
 (`S4.transition.sharedAxis`) for panels.
 
