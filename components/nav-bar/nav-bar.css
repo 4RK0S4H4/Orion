@@ -7,8 +7,9 @@
      … 3 to 5 items (a or button)
    </nav>
    80dp bar on surface-container. Each item: icon with a label-medium label under it. The current item has
-   aria-current="page": a rounded secondary-container highlight covers its icon and label and slides and resizes from the
-   previous item to it (nav-bar.js; without JS each current item shows a 56x32 pill around the icon).
+   aria-current="page": a rounded highlight in the accent's strong container tone (--s4-color-nav-selected, decision 0113)
+   covers its icon and label, in --s4-color-on-nav-selected, and slides and resizes from the previous item to it (nav-bar.js;
+   without JS each current item shows a 56x32 pill around the icon).
    From 600 wide the items sit horizontally (icon beside label inside a 40dp pill), as Orion does on medium windows.
    Inside .s4-app the bar sticks to the bottom and pads for the home indicator. The badge slot is .s4-badge in the indicator. */
 @layer s4.components {
@@ -27,7 +28,7 @@
   .s4-nav-item {
     --_fg: var(--md-sys-color-on-surface-variant);
     --_icon-fg: var(--md-sys-color-on-surface-variant);
-    --_pill: var(--md-sys-color-secondary-container);
+    --_pill: var(--s4-color-nav-selected, var(--md-sys-color-primary-container));
     --_weight: var(--md-sys-typescale-label-medium-weight);
     display: flex;
     flex-direction: column;
@@ -53,10 +54,15 @@
     outline: none;
     transition: color var(--s4-motion-state);
   }
+  /* decision 0113: the selected label and icon sit on the strong highlight in its own text tone, 7:1 or more; under 600
+     without the sliding highlight the label sits on the bar below the icon's pill, in on-surface */
   .s4-nav-item[aria-current]:not([aria-current="false"]) {
-    --_fg: var(--md-sys-color-on-surface);
-    --_icon-fg: var(--md-sys-color-on-secondary-container);
+    --_fg: var(--s4-color-on-nav-selected, var(--md-sys-color-on-primary-container));
+    --_icon-fg: var(--_fg);
     --_weight: var(--md-sys-typescale-emphasized-label-medium-weight);
+  }
+  @container s4-nav-bar (width < 600px) {
+    .s4-nav-bar:not(:has(> .s4-nav-pill)) > .s4-nav-item[aria-current]:not([aria-current="false"]) { --_fg: var(--md-sys-color-on-surface); --_icon-fg: var(--s4-color-on-nav-selected, var(--md-sys-color-on-primary-container)); }
   }
   .s4-nav-indicator {
     position: relative;
@@ -105,7 +111,7 @@
     inline-size: var(--_w, 0);
     block-size: var(--_h, 0);
     border-radius: min(calc(var(--_h, 0px) / 2), var(--s4-shape-nav-indicator));   /* a pill at the default, the corner dial otherwise */
-    background: var(--md-sys-color-secondary-container);
+    background: var(--s4-color-nav-selected, var(--md-sys-color-primary-container));
     transform: translate(var(--_x, 0), var(--_y, 0));
     pointer-events: none;
   }
@@ -126,10 +132,10 @@
   .s4-nav-bar:has(> .s4-nav-pill) { overflow-x: auto; scrollbar-width: none; }   /* auto, not clip: at 200% text on a narrow screen whole words fill more than the bar and it scrolls inside itself (issue 78) */
   :is(.s4-nav-bar, .s4-nav-rail-items):has(> .s4-nav-pill) > .s4-nav-item { position: relative; z-index: 1; }
   :is(.s4-nav-bar, .s4-nav-rail-items):has(> .s4-nav-pill) .s4-nav-indicator::after { display: none; }
-  :is(.s4-nav-bar, .s4-nav-rail-items):has(> .s4-nav-pill) > .s4-nav-item[aria-current]:not([aria-current="false"]) {
-    --_fg: var(--md-sys-color-on-secondary-container);
-    --_icon-fg: var(--md-sys-color-on-secondary-container);
-  }
+  /* the label and icon turn as the highlight arrives, not before (as a button group's do, 0111): light on the bar or dark on
+     the highlight would flash while it travels */
+  :is(.s4-nav-bar, .s4-nav-rail-items):has(> .s4-nav-pill[data-animate]) > .s4-nav-item :is(.s4-nav-indicator, .s4-icon),
+  :is(.s4-nav-bar, .s4-nav-rail-items):has(> .s4-nav-pill[data-animate]) > .s4-nav-item { transition-delay: calc(var(--s4-motion-emerge-delay) * var(--_travel-on)); }
   /* Issue 81 (owner, 2026-11-22): hover, focus and pressed answer on the same box the selected highlight has, never on the icon
      alone. With the sliding highlight the item itself draws the state layer: the highlight's box (nav-bar.js writes its insets and
      height per item), the same corner, a State fade; on the selected tab it lies on the highlight. No halo beyond that box. */

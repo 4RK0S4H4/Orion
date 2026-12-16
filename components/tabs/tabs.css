@@ -6,17 +6,20 @@
    </div>
    <div class="s4-tab-panel" role="tabpanel" id="panel-due" aria-labelledby="tab-due">…</div>
    Tabs move between different panels of content within one screen. They belong with the nav bar and the nav rail, not
-   with the button group: no tray, the labels sit on the surface, and the selected tab gets the same neutral navigation
-   indicator (secondary-container, the nav indicator's corner) that slides from tab to tab on the Ink pattern; its label
-   steps up in weight. Primary (default): under the top app bar, 40dp pills (icons stack above the label). Secondary
-   (inside a pane or card): smaller and quieter, 32dp pills in a lower tone, icons inline.
+   with the button group: no tray, the labels sit on the surface, and the selected tab gets a neutral indicator with the nav
+   indicator's corner that slides from tab to tab on the Ink pattern; its label turns on-surface and steps up in weight.
+   The indicator is the text color over whatever the tabs sit on, strong enough to stand 2:1 from it (decision 0113), and
+   neutral: the screen's one accent selection is the navigation's (0070). Primary (default): under the top app bar, 40dp
+   pills (icons stack above the label). Secondary (inside a pane or card): smaller, 32dp pills, icons inline.
    The row never wraps: when the tabs do not fit, it scrolls sideways (data-scrollable adds scroll padding).
    tabs.js slides the indicator, switches panels with the shared axis pattern, keeps the label width steady when the weight
    changes, and adds arrow / Home / End keys with automatic activation. Without JS the selected tab paints its own pill. */
 @layer s4.components {
   .s4-tabs {
-    --_pill: var(--md-sys-color-secondary-container);
-    --_pill-fg: var(--md-sys-color-on-secondary-container);
+    /* decision 0113: about a third of the text color in light, a quarter in dark (where the same share stands further from the
+       page): 2:1 or more from a page or pane, the on-surface label 7:1 or more on it */
+    --_pill: light-dark(color-mix(in srgb, var(--md-sys-color-on-surface) 34%, transparent), color-mix(in srgb, var(--md-sys-color-on-surface) 25%, transparent));
+    --_pill-fg: var(--md-sys-color-on-surface);
     --_th: var(--s4-size-button);                              /* the tab (and indicator) height */
     position: relative;
     display: flex;
@@ -32,11 +35,7 @@
   }
   .s4-tabs::-webkit-scrollbar { display: none; }
   .s4-tabs:not([data-variant="secondary"]):has(> .s4-tab > .s4-icon) { --_th: calc(var(--s4-size-touch-target) + var(--s4-space-2)); }
-  .s4-tabs[data-variant="secondary"] {
-    --_pill: color-mix(in srgb, var(--md-sys-color-on-surface) 12%, transparent);   /* quieter: a step above whatever it sits on (a pane, a card, glass) */
-    --_pill-fg: var(--md-sys-color-on-surface);
-    --_th: var(--s4-size-button-small);
-  }
+  .s4-tabs[data-variant="secondary"] { --_th: var(--s4-size-button-small); }
 
   .s4-tab {
     --_fg: var(--md-sys-color-on-surface-variant);

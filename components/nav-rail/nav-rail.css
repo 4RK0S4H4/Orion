@@ -163,7 +163,7 @@
   .s4-nav-rail .s4-nav-item[aria-current]:not([aria-current="false"]) { --_weight: var(--md-sys-typescale-emphasized-label-large-weight); }
   /* the indicator box dissolves: its pill and state layer (absolute) span the whole row */
   .s4-nav-rail .s4-nav-indicator { display: contents; }
-  .s4-nav-rail .s4-nav-item .s4-icon { color: var(--_icon-fg); }
+  .s4-nav-rail .s4-nav-item .s4-icon { color: var(--_icon-fg); transition: color var(--s4-motion-state); }
   .s4-nav-rail .s4-nav-label { flex: 1 1 auto; text-align: start; }
   .s4-nav-rail .s4-nav-item:focus-visible {
     outline: var(--s4-focus-ring-width) solid var(--s4-focus-ring-color);

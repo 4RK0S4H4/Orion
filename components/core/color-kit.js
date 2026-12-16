@@ -29,12 +29,16 @@ function colorKit(M, glass) {
     var variant = cfg.variantSet && cfg.variant && cfg.variant !== 'auto' ? cfg.variant : tinted ? 'tonal' : variantFor(cfg.seed);
     var s = M.scheme(cfg.seed, variant, dark, c);
     var pal = M.palettes(cfg.seed, variant), tone = function (t) { return pal.rows.Primary[pal.tones.indexOf(t)]; };
-    if (tinted) { s['--s4-color-control'] = s.outline; return fabTints(s, c, tone); }
-    var o = {}; ACCENT.forEach(function (k) { o[k] = s[k]; });
     /* selection: a soft tint of the accent (a deep one in dark mode, so it never competes with the main button). Decision
        0063: never more colorful than the calm tonal palette for the same hue, so a vivid accent (Parley's vermilion,
        an indigo) selects a row clearly but quietly instead of painting it a saturated block */
     var calm = M.palettes(cfg.seed, 'tonal'), sel = function (t, row) { var a = tone(t), b = calm.rows[row || 'Primary'][calm.tones.indexOf(t)]; return M.hct(b).chroma < M.hct(a).chroma ? b : a; };
+    /* Decision 0113: the navigation's selected destination (nav bar, rail) is the accent's container tone made strong, in the
+       calm palette: tone 35 with tone 100 on it in light, tone 70 with tone 10 in dark, about 6:1 from the bar in both modes and
+       its label and icon over 7:1. Without a seed the monochrome container serves (nav-bar.css). check:accent proves it. */
+    var nav = function (o) { o['--s4-color-nav-selected'] = sel(dark ? 70 : 35); o['--s4-color-on-nav-selected'] = sel(dark ? 10 : 100); return o; };
+    if (tinted) { s['--s4-color-control'] = s.outline; return fabTints(nav(s), c, tone); }
+    var o = nav({}); ACCENT.forEach(function (k) { o[k] = s[k]; });
     o['secondary-container'] = dark ? sel(25, 'Secondary') : sel(90);   /* dark: the quiet secondary tone, a little lighter than the page's panes */
     o['on-secondary-container'] = sel(dark ? 90 : 10);
     o['--s4-focus-ring-color'] = s.primary;
