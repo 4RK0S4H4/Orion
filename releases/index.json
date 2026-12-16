@@ -1,6 +1,6 @@
 {
  "note": "Released Orion versions (scripts/release.mjs, decision 0075). Each folder is immutable; URLs pin to https://4rk0s4h4.github.io/Orion/releases/<version>/<file>.",
- "latest": "1.3.0",
+ "latest": "2.0.0",
  "versions": {
   "1.0.0": {
    "date": "2026-11-14",
@@ -95,6 +95,47 @@
     "orion.tokens.min.css": "94b876f295f608adea8ecdecf383978d8fe4598d",
     "packs.json": "7e309e5507f73709e45bb4b82b127f109fccada7",
     "api.json": "f33531d8b3e49ae54e9dc426b49b85edcfdd746d"
+   }
+  },
+  "2.0.0": {
+   "date": "2026-12-16",
+   "files": {
+    "icons-app.js": "614533414f48208dd4ed63f42fbac7825ab253b5",
+    "icons-site.js": "ada9e6a0b4598417838ff36bfec7823af938f4f7",
+    "icons-solar.js": "d05eecf25b3589d46509a025669e1d77ca3ea536",
+    "icons.js": "26e2185b862787b16f3224907405bcbd113d1cdd",
+    "inter-app.woff2": "2c7b6d7e0f7449e51380f2c7c2de5be3d3ffa1da",
+    "inter-site.woff2": "0c4bcb2491ad0ad5930f26055bf8ccbab8702814",
+    "inter-variable.woff2": "2edaa7b3fb586ed9ef568753caa2aa18da8b000f",
+    "m3color.js": "bceeafe7935eb6587cdebdbf44104c1a98d18d0a",
+    "orion.commands.min.css": "ae8481857c6cdd5b9ac14ede3df3d832f3757ad3",
+    "orion.commands.min.js": "2c833868bd8baf022593f9c7178ac8651eb0faa6",
+    "orion.copy.min.css": "89cd7656780d1400be64ae80a8ed8d4c6e4678cb",
+    "orion.copy.min.js": "c320223a5ffe7ae97f414b92e7ef7ae6a3de7e3a",
+    "orion.core.min.css": "d4386ca7e4cc8059887482d4016972fe139274b8",
+    "orion.core.min.js": "87a851a6356f951933a589ceb2ed0d34577a089e",
+    "orion.data.min.css": "d333b173e9f880e2ff192ffc123de0d20a7df19f",
+    "orion.data.min.js": "f32fcbd37cf34a62c432e7284c7f5157d12b2c2c",
+    "orion.desktop.min.css": "63b72b796ad558bac46f0178cccf0c95822a5086",
+    "orion.desktop.min.js": "7d6a9080addf6b7b01a0c671f01091241eaeb902",
+    "orion.direct.min.css": "cfd3f6fb5e097176f78613736bf317ba5b60d7a5",
+    "orion.direct.min.js": "954f571beae100498c69852ceff8e179d4a88a17",
+    "orion.fit.min.css": "947b5ee187f754c27d003c10f015930f4f4677d2",
+    "orion.fit.min.js": "2157048f460e2a0f1bbf42c94e28eb1cf8123abb",
+    "orion.imagecolor.min.css": "16f5ecdcc1f3f1e4ad72b07fa5feb22de5effc3c",
+    "orion.imagecolor.min.js": "516843ffebdc71e2cf9fa1e0de20ddc6b2535c7e",
+    "orion.input.min.js": "bfb2022b7935cd72c7efe6ddb8aed0d14ce2bdce",
+    "orion.inputs.min.css": "569ef6b1874f7e8a77eef8348b218c18a738fd3e",
+    "orion.inputs.min.js": "aa774209fada6300dd045570dfbca2a50ec3099c",
+    "orion.min.css": "4475fa1d17703ac7e26cb5f286e42d430c260647",
+    "orion.min.js": "8fce4bd4280a3f8074c3968341cdd3c9c407c74b",
+    "orion.site.min.css": "18977848ea42f25cdb6b5db2da9bc35612bd20e5",
+    "orion.site.min.js": "238f20a521e6c471b193fbb9b087e02afbc080f0",
+    "orion.sitekit.min.css": "dab1032cbb0a90abb73a0cdb3182273ad4f8667c",
+    "orion.sitekit.min.js": "cf530f7e0041e22d57ec65e86dd7884e3d76de09",
+    "orion.tokens.min.css": "9407bf00b8da7af0883d1a7f0bd867eff33c74c7",
+    "packs.json": "7f1e4e45b10cbaad897b59af227bb2a572404945",
+    "api.json": "7e19bcddd808f7687aba03b74a95fee791203642"
    }
   }
  }
