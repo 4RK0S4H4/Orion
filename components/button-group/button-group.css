@@ -4,7 +4,8 @@
    Connected: <div class="s4-button-group" data-connected data-select="single|multi" aria-label="Period">
      The Ink Track (decision 0059): one filled track with the options as words on it; the selected option is a neutral
      ink pill (decision 0082, made unmistakable by 0111: the inverse surface with its own label, never the accent, which
-     belongs to the navigation's selection and the main action) that slides to the next choice, its front edge leading and its back edge trailing (the Ink pattern). With
+     belongs to the navigation's selection and the main action) that slides to the next choice, its front edge leading and its back edge trailing (the Ink pattern),
+     its labels changing exactly where it covers them (decision 0112). With
      several choices (data-select="multi") each selected option fills in place and selected neighbours fuse into one pill.
      Connected groups stretch to fill their width (equal weights); data-fit="content" keeps them as wide as their labels.
    A button group sets a value or changes how the same content is shown. If it swaps what is on the screen, it is tabs.

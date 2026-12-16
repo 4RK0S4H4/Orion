@@ -128,8 +128,10 @@ stale: fix this page. Where this page and the code disagree, see [Discrepancies]
   - No pressed chip at rest: no "All" chip; use `data-select="single" data-clearable`. [0070]
   - A connected button group's selected option is a neutral selection, inverted so it reads at a glance: `inverse-surface`
     with an `inverse-on-surface` label, on a page and on glass, at least 3:1 from the track (`check:accent` in every scheme;
-    the page checker fails less); in a single-select group a label turns as the ink arrives (`--s4-motion-emerge-delay`,
-    none under reduced motion). [0082, 0111]
+    the page checker fails less); in a single-select group a label changes exactly where the pill covers it: the real
+    labels keep the track's color and the ink carries a copy of each in the inverse color, held still against the track by
+    the opposite transform (no timed color change; the page checker fails a recolored label and a copy more than 1px off its
+    label at rest or mid-slide). [0082, 0111, 0112]
   - A selected filter or input chip is inverted and neutral: `inverse-surface` fill, `inverse-on-surface` label, at least 3:1 from an unselected chip in both modes and any accent (the page checker and suite fail less); never an accent fill. [0105]
   - Readings are not selections and are not counted: today, the current step or time, chart marks. [0082]
 - The page checker warns on a second filled action, or more than one accent selection fill, on the first screen, and on
@@ -527,7 +529,9 @@ Do, then offer Undo, instead of "Are you sure?".
   swaps panels and tabs without panels.
 - **Connected button groups are the Ink Track**: a filled track, the neutral selection slides on Ink with a calm-Ink
   trailing copy; multi-select fills in place and fuses neighbours; on glass the glass is the track; the selection is the
-  inverted neutral pill. [0059, 0082, 0111]
+  inverted neutral pill; its labels change under the pill (copies of the labels ride in the ink, `aria-hidden`, held on their
+  options by the opposite transform; both copies of the pill carry them, the front hiding the back's words). [0059, 0082,
+  0111, 0112]
 - One tonal tool per toolbar. [0065]
 - FABs are glass in their own color (§6). The rail's FAB label sizes freely. [0025, round 0070] An extended FAB's label is
   one line at rest: its words never wrap, their width is read with a Range and read again when a face loads, the text or

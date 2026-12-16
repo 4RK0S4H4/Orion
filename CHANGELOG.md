@@ -6,6 +6,14 @@ All notable changes to Orion are recorded here. The format follows [Keep a Chang
 - **Minor**: new tokens, components, variants or skill guidance that existing apps can ignore.
 - **Patch**: fixes that bring output back in line with the documented rules (contrast, bugs, docs).
 
+## [Unreleased]
+
+Round 111 (decision 0112, amending 0111; 2026-12-16, branch `round111/group-labels`), for 2.0.1.
+
+- Changed: a single-select connected button group's labels change exactly where the pill covers them (decision 0112, the owner: "have the font change color only when the selected part of the pill is under the text"). The real labels keep the track's color, selected or not; the ink, now drawn over the options, carries a copy of every label in `inverse-on-surface`, held still against the track (the pill moves by transform, its labels by the opposite one), so the change is a wipe that follows the pill. 0111's 80ms label wait is gone; no label changes color on a timer. Both copies of the pill (Ink and calm Ink) carry the labels and the front hides the back's words. The copies are `aria-hidden`, unfocusable, unselectable, without ids, follow `S4.transition.swap` and icon changes, and are measured again on resize, a direction or dial change and a face loading. Multi-select, reduced motion, forced colors and no script are unchanged. The selected option's own hover, focus and press layer is now under the pill (its focus ring still shows); a focused unselected option sits above the ink. The ink's private place variables are `--_left`, `--_top`, `--_width`, `--_height` (were `--_ix`, `--_iy`, `--_iw`, `--_ih`).
+- Added: page checker rule `inklabels.mjs`: a single-select group whose selected label is recolored or whose labels change color after a delay (`tests/fixtures/bad-group-label-color.html`), whose ink holds no label copies, or whose copies sit more than 1px from their labels at rest or with the slide frozen at 25, 50 and 75% (`tests/fixtures/bad-group-label-copy.html`). The contrast and accent passes read the ink's front pill. `npm run test:group` (CI): slides frozen at 0 to 100% both ways in light and dark on words, icons, a large size, glass and a disabled option, every pixel under the pill the ink's and outside it the track's, then the group's behaviours with the copies in.
+- Build: room won in core js before adding (budgets unchanged): the button group no longer waits on `document.fonts.ready` itself (core's layout hook already runs on it) nor checks for `ResizeObserver`, and the ink's place is written in one style assignment; core js 40950 of 40960 bytes gzip, core css 44842 of 45056.
+
 ## [2.0.0] - 2026-12-16
 
 Round 110 (decisions 0110, amending 0105's ring, and 0111, amending 0082; 2026-12-16, branch `round110/polish`).

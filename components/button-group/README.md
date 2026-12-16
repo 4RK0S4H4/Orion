@@ -51,7 +51,7 @@ tab stop and slides the ink, and fires no `s4-change`, so a group can follow som
 under the caret, a value restored from storage) without a loop. `S4.buttonGroup.value(group)` reads it. Setting
 `aria-pressed` yourself also moves the ink, but `set` keeps exactly one option pressed in a single group.
 
-**The ink** (connected groups while at most one option is pressed): one pill behind the options, placed by script over
+**The ink** (connected groups while at most one option is pressed): one pill over the options, carrying their labels' copies (see Motion), placed by script over
 the pressed option whoever changed `aria-pressed` (a click, the keyboard, a page script). It is drawn twice, the front
 copy on Ink (`--s4-motion-ink`) and the back copy on calm Ink (`--s4-motion-ink-calm`), so the edge in the direction of
 travel leads and the other trails, then they land together. Reduced motion: it jumps. Calm energy: both copies move
@@ -80,16 +80,23 @@ as a filled button on a glass toolbar (decision 0111). `scripts/check-accent.mjs
 pill and the pill 3:1 from the track in every scheme; the page checker fails a group whose selection is under 3:1 from
 its track (on a page or on glass).
 
-**Motion:** the ink slides on Ink with its back edge on calm Ink. In a single-select group a label turns as the ink
-arrives under it, not before: the options' color change waits `--s4-motion-emerge-delay` (80ms; none under reduced
-motion), then crosses on State, so a light label never sits on the light track (decision 0111).
+**Motion:** the ink slides on Ink with its back edge on calm Ink. A label changes exactly where the pill covers it
+(decision 0112): the real labels keep the track's color whether selected or not, and the ink, drawn over them, carries a
+copy of every label in its own color, held still against the track (the pill moves by transform, its labels by the
+opposite one), so as the pill slides the part of a word under it is already inverse and the rest keeps the track's color.
+No timed color change. Both copies of the pill carry the labels; the front one hides the back one's words, so nothing is
+drawn twice. The copies are decoration: inside the `aria-hidden` ink, never focused or selected, written from the options'
+own words and icons (again when they change, as with `S4.transition.swap`) and placed on each option with its padding, gap
+and type (again on resize, a direction or dial change, a face loading). Several at once fill in place with their own
+labels; reduced motion jumps; forced colors draw no ink.
 
-**Accessibility:** buttons stay native `<button>`s with `aria-pressed`; one tab stop per group with arrow keys; the
-focus ring stays above the neighbours; selection shows as fill and label color, never color alone. Forced colors: the
+**Accessibility:** buttons stay native `<button>`s with `aria-pressed` and are the only labels assistive technology meets;
+one tab stop per group with arrow keys; the focus ring stays above the neighbours (and above the ink, except on the
+selected option, whose ring is outside the pill); selection shows as fill and label color, never color alone. Forced colors: the
 track and every option get a border; the selected option is `Highlight` with `HighlightText`.
 
 **Tokens:** `--s4-space-1` (track padding), `--s4-space-2` (standard gap), `--s4-shape-control` (option corner, clamped to
 half the height; the track adds its padding), `--md-sys-color-surface-container-highest` (track),
-`--md-sys-color-on-surface-variant` (labels), `--md-sys-color-on-surface` and `--s4-selection-neutral-opacity` (ink and its label), `--s4-motion-ink`,
-`--s4-motion-ink-calm` (the ink), `--s4-motion-morph` (press and fusing corners), `--s4-motion-state` (colors),
-`--s4-glass-fill-selected-opacity` (on glass), plus the button and icon-button tokens.
+`--md-sys-color-on-surface-variant` (labels), `--md-sys-color-inverse-surface` and `--md-sys-color-inverse-on-surface` (the ink and its labels' copies), `--s4-motion-ink`,
+`--s4-motion-ink-calm` (the ink), `--s4-motion-morph` (press and fusing corners), `--s4-motion-state` (hover colors),
+`--md-sys-color-on-surface` (labels on glass), plus the button and icon-button tokens.

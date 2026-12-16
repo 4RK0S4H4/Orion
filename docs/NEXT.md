@@ -5,6 +5,20 @@
 Read [`spec.md`](spec.md) for every rule that holds today, by topic (round 0074), [`framework.md`](framework.md) for how the
 system fits together and [`decisions/README.md`](decisions/README.md) for where each rule came from. The full log up to 2026-11-13 is in [`history/NEXT-2026-10-to-11-13.md`](history/NEXT-2026-10-to-11-13.md).
 
+## Now (2026-12-16, round 111, branch `round111/group-labels`): labels change under the pill, for 2.0.1
+
+Decision [0112](decisions/0112-labels-change-under-the-pill.md), the owner on 0111's label wait ("a little distracting ...
+have the font change color only when the selected part of the pill is under the text"). A single-select connected button
+group's real labels keep the track's color; the ink, drawn over them, carries a copy of each label in `inverse-on-surface`,
+held still by the opposite transform, so a label changes exactly where the pill covers it (a wipe, no timed color change;
+the 80ms wait is gone). Both copies of the pill carry the labels, the front hiding the back's words. Page checker
+`inklabels.mjs` (`bad-group-label-color.html`, `bad-group-label-copy.html`); `npm run test:group` proves it frame by frame
+and runs every group behaviour. **Bends:** the selected option's own hover, focus and press layer is under the pill (its
+ring shows); the labels exist twice in the DOM (copies hidden from assistive technology). **Room:** core js 40950 of 40960
+bytes gzip (room won in the button group's own script), core css 44842 of 45056; the next core js change must win room
+first. **Next:** the owner checks
+[`components/button-group/button-group.html`](../components/button-group/button-group.html) at 390 in both modes; merge
+into `main`; ships as 2.0.1 under `## [Unreleased]`.
 ## Now (2026-12-16, round 110, branch `round110/polish`): focus appears, nothing more; a button group's selection you can see
 
 Decisions [0110](decisions/0110-focus-appears-nothing-more.md) and [0111](decisions/0111-a-selection-you-can-see.md), for
