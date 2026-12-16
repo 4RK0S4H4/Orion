@@ -63,6 +63,7 @@
                         marked with the legal-comment marker, minified onto one line (GitHub #13)
      loud-screen.html   two filled actions and a pressed "All" chip on one screen (a warning, decision 0070)
      bad-glass-size.html  a jump pill with its own height instead of the small glass family's three (decision 0102)
+     bad-wide-only.html  a card's only action marked data-wide-only, so a phone never shows it (decision 0109)
      bad-amount-decimals.html  a hero figure whose decimals are smaller than its whole part (decision 0102)
      loud-selection.html  the rail's place, an accent list row and an Ink Track painted back in the accent (a warning, decision 0082)
      loud-beside.html   accent tonal and text buttons beside a filled main action, and in a site header (a warning, decision 0085)
@@ -159,6 +160,7 @@ const CASES = [
   ['bad-checkbox-round.html', /the checkbox [^\n]*\("Email Alerts"\) is drawn round \(corner \d+px on a 20px box\): a checkbox is a rounded square, only a radio is round/, 'a checkbox drawn as a circle (GitHub #8)'],
   ['bad-glass-size.html', /the jump pill \([^\n]*is at least 48px tall: small glass is one pill in three heights[^\n]*\(glass size\)/, 'a jump pill off the family\'s heights (decision 0102)'],
   ['bad-amount-decimals.html', /the decimals of the amount "\$1,284\.50" are [\d.]+px beside a whole part of [\d.]+px[^\n]*\(small decimals\)/, 'a hero figure with shrunken decimals (decision 0102)'],
+  ['bad-wide-only.html', /div\.s4-card-actions is data-wide-only but holds button\.s4-button "Book This Trip"[^\n]*\(wide only\)/, 'a button hidden in a narrow box by data-wide-only (decision 0109)'],
   ['bad-ua-border.html', /draws the browser's own outset border \(2px\): nothing is outlined/, 'a Orion button showing the browser\'s default outset border'],
   ['bad-novelty-shape.html', /is clipped to a polygon\(\)[^\n]*never a novelty shape \(decision 0101\)/, 'an Orion avatar clipped to a flower polygon (a novelty shape, decision 0101)'],
   ['bad-app-tokens.html', /var\(--s4-weight-emphasized, …\) is a token Orion does not define; the fallback hides it/, 'a var() of an invented --s4- token hidden by its fallback (decision 0104)'],

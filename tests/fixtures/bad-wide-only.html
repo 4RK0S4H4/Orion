@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Known Bad: Wide Only Action</title>
+<!-- Known-bad fixture (decision 0109, fit to the box). tests/checker.mjs expects the page checker to FAIL this page: the card's
+     only action is marked data-wide-only, so a phone (or any narrow box) never shows it. A wide box adds, never removes. Never "fix" it. -->
+<link rel="stylesheet" href="../../components/orion.css">
+</head>
+<body>
+<main class="s4-content" style="padding: 16px">
+  <h1>Trips</h1>
+  <article class="s4-card">
+    <div class="s4-card-body"><h2 class="s4-card-title">Harbor at Sunset</h2><p class="s4-card-supporting">Three days by the sea.</p></div>
+    <div class="s4-card-actions" data-wide-only><button class="s4-button" data-variant="filled" type="button">Book This Trip</button></div>
+  </article>
+</main>
+<script src="../../components/assets/icons.js"></script>
+<script src="../../components/orion.js"></script>
+</body>
+</html>

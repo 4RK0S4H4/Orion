@@ -39,6 +39,7 @@ import { floatAudit } from './floating.mjs';
 import { loadPlaywright, launchChromium } from './browser.mjs';
 import { questionAudit } from './question.mjs';
 import { figureAudit } from './figures.mjs';
+import { fitAudit } from './fit.mjs';
 import { sectionAudit } from './sections.mjs';
 import { pieceAudit } from './pieces.mjs';
 import { tokenProblems, fontProblems, declared, splitCss, handAudit, faceAudit } from './lessons.mjs';
@@ -54,7 +55,7 @@ const pw = await loadPlaywright();
 if (!pw) { console.error('Playwright is not installed: npm i -D playwright && npx playwright install chromium (playwright-core with any installed Chromium works too: --chromium=<path>)'); process.exit(2); }
 const { chromium } = pw;
 
-const SYSTEM_CSS = /(^|\/)orion(\.(site|core|tokens|data|commands|desktop|direct|inputs|sitekit))?(\.min)?\.css$/;
+const SYSTEM_CSS = /(^|\/)orion(\.(site|core|tokens|data|commands|desktop|direct|inputs|sitekit|copy|fit|imagecolor))?(\.min)?\.css$/;
 
 /* Orion's own rules in a stylesheet the app built (GitHub #4): a single-file build inlines orion.core.min.css and the brand
    file into the app's own <style>, and its minifier may drop the banner. Everything Orion writes is in an @layer s4.*
@@ -526,6 +527,8 @@ for (const page of pages) {
     (await figureAudit(p)).forEach((x) => errors.add(`[${v.name}] ${x}`));
     /* pieces an app takes from Orion: a heading with an action, a week, a picture with a quiet tile (decision 0107) */
     { const r = await pieceAudit(p); r.errors.forEach((x) => errors.add(`[${v.name}] ${x}`)); r.warnings.forEach((x) => warnings.add(`[${v.name}] ${x}`)); }
+    /* a phone has all the information: data-wide-only holds no control, heading or status (decision 0109) */
+    (await fitAudit(p)).forEach((x) => errors.add(`[${v.name}] ${x}`));
     /* what the page's scripts rendered counts as written (decision 0104): a pack whose parts a script draws once the page has loaded is used */
     if (lean) {
       const live = lean.needsOf(await p.evaluate(() => document.documentElement.outerHTML), lean.index);

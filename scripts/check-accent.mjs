@@ -72,5 +72,47 @@ const [knobAccent, knobAt] = knobWorst('primary'), [knobBad] = knobWorst('on-pri
 if (knobAccent < 3) { failures++; console.error(`  x the switch knob (primary) on the off track is ${knobAccent.toFixed(2)}:1 (${knobAt}), needs 3:1`); }
 if (knobBad >= 3) { failures++; console.error(`  x the known-bad knob (on-primary on the off track) reaches ${knobBad.toFixed(2)}:1: the knob check no longer proves anything`); }
 worst.knob = knobAccent;
+/* decision 0108: color from a picture. The suggestions S4.theme.fromImage makes (components/image-color/image-color.js, run
+   here as written) for a set of test pictures go through the same checks as every accent, in the variant auto gives each
+   and in vibrant; a picture with no color suggests Mono; every suggestion is #rrggbb with a name in words, and at most three */
+const pack = { S4: { theme: {}, register() {}, util: {} }, window: {}, document: {} };
+pack.window.S4 = pack.S4;
+vm.runInNewContext(readFileSync(join(root, 'components/image-color/image-color.js'), 'utf8'), pack);
+const pick = pack.S4.theme.fromImage && pack.S4.theme.fromImage.seeds;
+if (!pick) { failures++; console.error('  x components/image-color/image-color.js no longer defines S4.theme.fromImage.seeds'); }
+const rnd = ((x) => () => (x = (x * 16807) % 2147483647) / 2147483647)(11);
+const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+/* a picture: bands of colors in the given shares, with a little noise like a photo's pixels */
+const picture = (parts) => { const px = []; for (const [hexc, share] of parts) for (let i = 0; i < Math.round(share * 4096); i++) { const c = rgb(hexc).map((v) => Math.max(0, Math.min(255, v + Math.round((rnd() - 0.5) * 18)))); px.push(c[0], c[1], c[2], 255); } return px; };
+const PICTURES = {
+  sunset: [['#2b3a6b', .4], ['#5b4a8f', .15], ['#c4607a', .15], ['#ee8a4e', .15], ['#f7b955', .1], ['#1d1b2c', .05]],
+  forest: [['#d4ebe2', .3], ['#7fae8e', .2], ['#3f6b3a', .3], ['#24452b', .1], ['#b5462e', .07], ['#f6d27a', .03]],
+  reef: [['#0c4f8c', .3], ['#1688b6', .25], ['#e8d6a0', .2], ['#ff5c8a', .08], ['#ff8a3d', .05], ['#9b5de5', .05], ['#ffd23f', .07]],
+  neon: [['#00ff66', .3], ['#ff00cc', .3], ['#00e5ff', .2], ['#ffff00', .2]],
+  pastel: [['#fde2e4', .3], ['#e2ece9', .3], ['#cddafd', .2], ['#fff1e6', .2]],
+  night: [['#05060a', .6], ['#101522', .25], ['#3b2f5c', .1], ['#c9a227', .05]],
+  desert: [['#e3b17a', .4], ['#c2703d', .3], ['#8a4b2a', .2], ['#87ceeb', .1]],
+  gray: [['#111111', .3], ['#777777', .4], ['#eeeeee', .3]],
+  one: [['#0b57d0', 1]],
+};
+let pics = 0, picSchemes = 0;
+if (pick) for (const [name, parts] of Object.entries(PICTURES)) {
+  pics++;
+  const list = pick(M3, picture(parts), 3, auto);
+  if (!list.length || list.length > 3) { failures++; console.error(`  x picture ${name}: ${list.length} suggestions (1 to 3)`); }
+  if (name === 'gray' && !(list.length === 1 && list[0].seed === '#000000')) { failures++; console.error(`  x picture gray: suggests ${list.map((o) => o.seed).join(', ')}, not Mono`); }
+  for (const o of list) {
+    if (!/^#[0-9a-f]{6}$/.test(o.seed) || !/^[A-Z][a-z]+( [A-Z][a-z]+)*( \d)?$/.test(o.name)) { failures++; console.error(`  x picture ${name}: suggestion ${JSON.stringify(o)} is not #rrggbb with a name in words`); }
+    if (o.seed === '#000000') continue;
+    for (const dark of [false, true]) for (const v of [...new Set([o.variant, 'vibrant'])]) {
+      picSchemes++;
+      const s = M3.scheme(o.seed, v, dark, 0);
+      const r1 = ratio(s['on-primary'], s.primary), r2 = ratio(s['on-primary-container'], s['primary-container']);
+      worst.text = Math.min(worst.text, r1, r2);
+      if (r1 < 4.5 || r2 < 4.5) { failures++; console.error(`  x picture ${name} ${o.seed} ${v} ${dark ? 'dark' : 'light'}: text on accent fills ${Math.min(r1, r2).toFixed(2)}:1, needs 4.5:1`); }
+      for (const surf of SURFACES) { const r = ratio(s.primary, neutral(surf, dark)); worst.shape = Math.min(worst.shape, r); if (r < 3) { failures++; console.error(`  x picture ${name} ${o.seed} ${v} ${dark ? 'dark' : 'light'}: primary on ${surf} is ${r.toFixed(2)}:1, needs 3:1`); } }
+    }
+  }
+}
 if (failures) { console.error(`${failures} accent pair(s) below the bar.`); process.exit(1); }
-console.log(`Accents: ${n} accent schemes (24 hues x 4 variants + the named accents in vibrant and their default variant, light and dark) on the neutral base: text on accent fills worst ${worst.text.toFixed(2)}:1 (4.5 needed), accent on neutral surfaces worst ${worst.shape.toFixed(2)}:1 (3 needed); syntax colors on ${tinted} tinted schemes worst ${worst.syntax.toFixed(2)}:1 (4.5 needed); the neutral Ink Track label worst ${worst.neutral.toFixed(2)}:1 (4.5 needed, decision 0082); the accent switch knob on the off track worst ${worst.knob.toFixed(2)}:1 at ${knobAt} (3 needed; the on-primary knob it replaced, ${knobBad.toFixed(2)}:1, fails, decision 0100).`);
+console.log(`Accents: ${n} accent schemes (24 hues x 4 variants + the named accents in vibrant and their default variant, light and dark) on the neutral base: text on accent fills worst ${worst.text.toFixed(2)}:1 (4.5 needed), accent on neutral surfaces worst ${worst.shape.toFixed(2)}:1 (3 needed); syntax colors on ${tinted} tinted schemes worst ${worst.syntax.toFixed(2)}:1 (4.5 needed); the neutral Ink Track label worst ${worst.neutral.toFixed(2)}:1 (4.5 needed, decision 0082); the accent switch knob on the off track worst ${worst.knob.toFixed(2)}:1 at ${knobAt} (3 needed; the on-primary knob it replaced, ${knobBad.toFixed(2)}:1, fails, decision 0100); colors from ${pics} test pictures in ${picSchemes} schemes, a gray picture suggests Mono (decision 0108).`);

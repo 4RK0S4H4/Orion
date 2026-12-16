@@ -41,7 +41,7 @@
 .cf-accents { display: flex; flex-wrap: wrap; gap: var(--s4-space-2); }
 .cf-acc { flex: none; inline-size: 40px; block-size: 40px; padding: 0; border: 0; border-radius: 50%; background: var(--cf-sw); cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .cf-acc[data-acc="mono"] { background: var(--md-sys-color-on-surface); }
-.cf-acc[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--md-sys-color-surface-container-low), 0 0 0 6px var(--md-sys-color-on-surface); }
+.cf-acc[aria-pressed="true"] { outline: var(--s4-space-1) solid var(--md-sys-color-on-surface); outline-offset: var(--s4-space-1); }
 
 /* ---------- Q1: the preview phones (light and dark) ---------- */
 .cf-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 390px), 1fr)); gap: var(--s4-space-4); justify-items: center; }

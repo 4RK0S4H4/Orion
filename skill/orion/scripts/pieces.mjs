@@ -20,7 +20,7 @@ export async function pieceAudit(page) {
     }
     for (const w of document.querySelectorAll('.s4-month[data-week]')) {
       const days = [...w.querySelectorAll('.s4-month-day')];
-      if (!days.length || getComputedStyle(w).display === 'none') continue;
+      if (!days.length || !w.getClientRects().length || !days[0].getBoundingClientRect().height) continue;   /* not on screen (a hidden view) */
       const tops = new Set(days.map((d) => Math.round(d.getBoundingClientRect().top)));
       if (tops.size > 1) errors.push(`the week ${name(w)} wraps onto ${tops.size} rows: a week is one joined track of seven days (decision 0107) (week wraps)`);
       const short = days.find((d) => d.getBoundingClientRect().height < 47.5);

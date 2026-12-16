@@ -27,7 +27,7 @@ Everything ships in this skill's `assets/` folder: `orion.css` (tokens, every co
 - **App or repo:** copy the five files next to the page (or into the project's static folder) and link them as below.
 - **Lean app (decision 0069, prefer it for a finished app):** instead of `orion.css` and `orion.js`, link
   `orion.core.min.css` / `orion.core.min.js` and one pair per pack the page uses (`data`, `commands`, `desktop`, `direct`,
-  `inputs`, `sitekit`, `copy`), core first, packs after it. `node <skill>/scripts/packs.mjs page.html` lists exactly which and
+  `inputs`, `sitekit`, `copy`, `fit`, `imagecolor`), core first, packs after it. `node <skill>/scripts/packs.mjs page.html` lists exactly which and
   prints the tags; the page checker fails a lean page that links too few. Core is about 80 KB gzip, everything 180 KB.
   Icons: a lean page loads `icons-app.js` (25 KB, the icons the templates draw; copy `icons-solar.js` beside it, fetched
   once for any other name), never `icons.js` (every set, 60 KB) unless it switches sets with `S4.icon.use` (decision 0081).
@@ -232,11 +232,21 @@ app's own stylesheet (decision 0053). A custom corner is `--s4-shape-control` on
 - **Desktop apps and desktop-first tools:** `data-window data-density="auto"` on `.s4-app` (the window never scrolls as a page, controls are pointer-sized with a mouse), a `.s4-titlebar`, `data-shortcut="mod+n"` on primary actions with `<kbd class="s4-kbd"></kbd>` in their menu items, and `data-context-menu="id"` on rows. Never restyle components to make them smaller: density does it.
 - Read `references/patterns.md` for screen patterns (dashboard, list and detail, settings, forms, empty states, theming).
 
+**Great on a phone and a desktop, one page (decision 0109).** The shell follows the window; every piece follows its
+**box** (panes, split panes, cards, panels, forms, tables: narrow < 400, medium 400–599, wide ≥ 600). So write one markup
+and let the box decide: **a phone has all the information; a wide box adds, never removes.** Use the canonical layouts
+(`.s4-split`, `.s4-grid`, `.s4-stat-row`, `.s4-form-row`, tables with `th[data-priority]`) for more columns on wide
+screens; `data-wide-only` (fit pack) for extras only a wide box shows (never a control, heading or status: the checker
+fails it); `.s4-card[data-adapt]` puts a card's picture beside its words from 400; `.s4-dl[data-adapt]` takes two
+columns from 600. The app's own pieces use an unnamed `@container (width >= 600px)`, never a window media query; a rule
+for the whole app names `@container s4-app`. Check at 390 and 1280 (and a piece in a narrow side pane).
+
 ## Decision rules
 
 **The app is the app** (decision 0053). Orion is a language, not a kit of parts: design the app from what it does, then draw it in Orion.
 - **Restyling or adapting an existing app:** keep its screens, their order and its own elements (its calendar, its progress road, its hero). Redraw each in Orion's style. Never drop one, and never swap one for the nearest stock component (a chart is not a calendar, a stepper is not a road). Take Orion's way only where Orion already says how a thing is done (navigation, lists, forms, the placement ladder, Undo).
 - **An app on its own framework (React, Vue, Svelte; no orion.js) migrates in steps:** first `orion.tokens.min.css` (tokens, modes, dials, base: about 16 KB gzip), its brand file and `orion.input.min.js` (fields ring after keyboard use only), mapping the app's own aliases to Orion's roles; then `orion.core.min.css` plus packs as it adopts components (core includes the tokens file). The base layer leaves the app's own markup alone (inline `<svg>`, word wrapping outside `s4-` elements, tabular figures only on `.s4-num` and number fields). The page checker lints only the app's CSS, a single-file build too, and takes `--chromium=<path>` for any installed Chromium.
+- **An accent from a picture** (decision 0108): `S4.theme.fromImage(img | file | url, { swatches })` suggests up to three seeds named in words (a gray picture: Mono); show them (`.s4-image-color`, or fill a `.s4-swatches[data-theme-seed]`) and let the person pick; never apply one yourself. It never rejects: `fail('load'|'cors'|'empty', sentence)`. The imagecolor pack.
 - **Values people copy** (decision 0099): a copy box is one button, `<button class="s4-copy"><span class="s4-copy-label">…</span><span class="s4-copy-value">…</span></button>` (it flashes and checks after a copy); a field with `data-copy` gets a trailing Copy once it has text; `data-copy-all` copies a form or `.s4-copy-list` one value per line (one format; a format menu only as a rare opt-in, and the same for any export); tables copy only when they opt in (`data-copy-cells`, `data-copy-range`: TSV plus an HTML table, so they paste into Excel). The copy pack; never `clipboard.write` by hand.
 - **When the app needs an element Orion lacks, make it** in the app's own stylesheet from Orion's rules: tokens only, filled never outlined, round and concentric, a named motion pattern or none, the fact in text beside the picture, both color modes, 390px. Look first: `.s4-ring` (a share of a whole with the value in the middle), `.s4-milestones` (a road of steps with a "you are here" marker), `.s4-month` (a month with marks on days: today, dot, band, flag, and a key), `.s4-timeline` (bars along one span of time) were all made this way.
 

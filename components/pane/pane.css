@@ -28,6 +28,10 @@
     container-type: inline-size;   /* lists, tables and grids inside can adapt to the pane */
   }
 
+  /* in an app the padding follows the window class, not the box it sits in (decision 0109: since the content area, split
+     panes and cards are boxes, cqi above would measure them; the pane keeps its rhythm) */
+  @container s4-app (width >= 600px) { .s4-pane { --_pad: var(--s4-space-6); } }
+
   .s4-pane-title {
     margin: 0;
     font-family: var(--md-sys-typescale-title-medium-font);

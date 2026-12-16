@@ -16,6 +16,18 @@ Showcase's Home. The lead card, number tiles and the step screen are recipes in 
 `pieces.mjs` with `bad-pieces.html` and `loud-pieces.html`. Room won in the minifier, no budget raised. CHANGELOG under
 `[Unreleased]` (2.0.0). **Next:** the owner checks the three pages and the Showcase Home at 390.
 
+## Now (2026-12-15, round 107, branch `round107/color-and-fit`): color from a picture, and fit to the box
+
+The owner answered the Color From a Picture and Fit to the Box lab (A and A): decisions
+[0108](decisions/0108-color-from-a-picture.md) (`S4.theme.fromImage`, three named suggestions, the person picks, the seed
+path themes; the `imagecolor` pack and the `.s4-image-color` pattern) and [0109](decisions/0109-fit-to-the-box.md) (pieces
+lay themselves out by their box; split panes, cards and panels are boxes; "a phone has all the information; a wide box
+adds, never removes"; the `fit` pack with `data-wide-only`, `.s4-card[data-adapt]`, `.s4-dl[data-adapt]`). Pages:
+[`components/fit/fit.html`](../components/fit/fit.html), [`components/image-color/image-color.html`](../components/image-color/image-color.html).
+**Next:** the owner checks both at 390 and desktop; merge into `main`; ships in the next release after 1.3.0 (2.0.0), under `## [Unreleased]` in the CHANGELOG. Not yet adopted in templates (none has a card with a
+picture); a later round may use `data-wide-only` in the dashboard and list-detail templates. Dialogs are not boxes (they
+size to their content).
+
 ## Now (2026-12-15, round 106, branch `round106/copy-polish`): copy polish, the lab waiting for the owner
 
 The owner's notes on the copy page (issues 215 to 218). **Done:** a floating layer (menu, select, Copy All As, submenu,
@@ -26,6 +38,7 @@ closes (menus, rich tips) when the anchor leaves the screen: core places open la
 copy icon's change to the check in four ways, and what a copy box does when clicked in four ways); nothing in the
 component changes until the owner picks. **Room:** core js is 40.0 of 40 KB (no byte left), the full bundle's js 126.9 of
 127; the next change to core, menus, dialogs or tooltips wins room first.
+
 ## Now (2026-12-15, round 105, branch `round105/sections`): sections you can see, built
 
 Decision [0106](decisions/0106-sections-you-can-see.md), from the owner's Meal Plan app: a segmented list in a pane steps its rows from the pane (`--s4-row-fill`), `.s4-group-title` and an emphasized `.s4-list-subheader` are real headings, a line of text in a view puts 16 before the block under it, and `sections.mjs` in the page checker fails rows the tone of their surface and text under 8px above a filled surface (three fixtures). Core css 43.97 of 44: the next core change wins room first. **Next:** the owner looks at [`components/pane/pane.html`](../components/pane/pane.html) at 390; Meal Plan swaps its `.mp-pane` for `.s4-pane` and its `h4.mp-sub-title` for `.s4-group-title`.

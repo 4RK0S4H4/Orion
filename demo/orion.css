@@ -3621,7 +3621,7 @@
     gap: var(--s4-layout-pane-gap);
     align-items: start;
   }
-  .s4-split > .s4-split-pane { min-inline-size: 0; }
+  .s4-split > .s4-split-pane { min-inline-size: 0; container-type: inline-size; }   /* a box its contents fit (decision 0109) */
   .s4-split-grip { display: none; }
 
   /* expanded and up: side by side */
@@ -5685,6 +5685,7 @@
     --_radius: var(--s4-shape-card);
     --_pad: var(--s4-space-4);
 
+    container-type: inline-size;   /* a box its contents fit (decision 0109) */
     display: flex;
     flex-direction: column;
     min-width: 0;
@@ -5844,6 +5845,10 @@
     container-type: inline-size;   /* lists, tables and grids inside can adapt to the pane */
   }
 
+  /* in an app the padding follows the window class, not the box it sits in (decision 0109: since the content area, split
+     panes and cards are boxes, cqi above would measure them; the pane keeps its rhythm) */
+  @container s4-app (width >= 600px) { .s4-pane { --_pad: var(--s4-space-6); } }
+
   .s4-pane-title {
     margin: 0;
     font-family: var(--md-sys-typescale-title-medium-font);
@@ -5950,9 +5955,11 @@
     transition:
       background-color var(--s4-motion-state), color var(--s4-motion-state);
   }
-  /* a 320-wide screen (decision 0073, issue 75): a row spends a third of its width on gaps and insets, so a checkbox or
-     avatar, a count and a 12-letter word did not fit; tighter gaps give the words their room back at every text size */
-  @media (width < 360px) {
+  /* a narrow box (decision 0073, issue 75): a row spends a third of its width on gaps and insets, so a checkbox or
+     avatar, a count and a 12-letter word did not fit; tighter gaps give the words their room back at every text size.
+     The box, not the window (decision 0109): a list in a narrow side pane on a desktop is just as tight;
+     under 300, where a list in a pane sits on a 320 to 340 wide phone */
+  @container (width < 300px) {
     .s4-list-item { column-gap: var(--s4-space-3); padding-inline-end: var(--s4-space-3); }
   }
   :is(a, button, label).s4-list-item,
@@ -6853,7 +6860,7 @@
   .s4-stepper > li[data-state="current"] > .s4-step-dot { background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); }
   .s4-step-label { font-family: var(--md-sys-typescale-label-large-font); font-size: var(--md-sys-typescale-label-medium-size); line-height: var(--md-sys-typescale-label-medium-line-height); color: var(--md-sys-color-on-surface-variant); overflow-wrap: anywhere; }
   .s4-stepper > li[data-state="current"] > .s4-step-label { color: var(--md-sys-color-on-surface); font-weight: 600; }
-  @media (max-width: 599px) { .s4-stepper > li:not([data-state="current"]) > .s4-step-label { display: none; } }
+  @container (width < 480px) { .s4-stepper > li:not([data-state="current"]) > .s4-step-label { display: none; } }
   @media (forced-colors: active) { .s4-step-dot { border: 1px solid CanvasText; } .s4-stepper > li[data-state="current"] > .s4-step-dot { background: Highlight; color: HighlightText; } }
 }
 
@@ -7611,8 +7618,9 @@
   }
   .s4-filter-range { display: grid; grid-template-columns: repeat(auto-fit, minmax(calc(var(--s4-space-16) * 2), 1fr)); gap: var(--s4-space-3); }
 
-  /* on a phone the views and the chips are one row each that scrolls sideways */
-  @media (width < 600px) {
+  /* in a narrow box (a phone, or a narrow pane on a desktop; decision 0109) the views and the chips are one row each that
+     scrolls sideways */
+  @container (width < 600px) {
     .s4-filter > :is(.s4-filter-views, .s4-filter-active) { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding: var(--s4-space-2); margin: calc(var(--s4-space-2) * -1); }
     .s4-filter > :is(.s4-filter-views, .s4-filter-active) > * { flex: none; }
     .s4-filter-bar > .s4-search { flex-basis: 100%; }
@@ -9045,6 +9053,43 @@
     .s4-copy { border: 1px solid ButtonText; }
     .s4-copy::after { display: none; }
     .s4-copy-shape[data-s4-on]::after { outline: var(--s4-focus-ring-width) solid Highlight; }
+  }
+}
+
+/* ---- fit/fit.css ---- */
+/* Fit to the box (decision 0109, the fit pack): pieces that lay themselves out by the box they sit in, not the window.
+   Panes, split panes, cards, panels, forms and tables are boxes (container-type: inline-size), so the same markup is a
+   phone layout in a 280 side pane on a desktop and a desktop layout in an 800 main area. Box sizes: narrow (under 400),
+   medium (400 to 599), wide (600 and up).
+   The rule: a phone has all the information; a wide box adds, never removes.
+     data-wide-only                extra information (a description, a second figure, a picture) shown only in a wide box;
+                                   never a control, a heading or anything a person needs (the page checker fails one)
+     .s4-card[data-adapt]            a card whose media is its first part: the picture above the words in a narrow card,
+                                   beside them from a medium card (a third of a wide one)
+     .s4-dl[data-adapt]              a description list: one column of rows, two columns of rows in a wide box */
+@layer s4.components {
+  @container (width < 600px) { [data-wide-only] { display: none; } }
+
+  .s4-card[data-adapt] { display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: start; }
+  .s4-card[data-adapt] > * { grid-column: 1 / -1; min-inline-size: 0; }
+  @container (width >= 400px) {
+    .s4-card[data-adapt] > .s4-card-media:first-child {
+      grid-column: 1;
+      grid-row: 1 / span 2;
+      inline-size: 40cqi;
+      min-block-size: 30cqi;
+      aspect-ratio: auto;
+      border-start-end-radius: 0;
+      border-end-start-radius: calc(var(--_radius) - 1px);
+    }
+    .s4-card[data-adapt] > .s4-card-media:first-child ~ * { grid-column: 2; }
+    .s4-card[data-adapt] > .s4-card-media:first-child ~ .s4-card-actions { justify-content: flex-start; padding-block-start: 0; }
+  }
+  @container (width >= 600px) { .s4-card[data-adapt] > .s4-card-media:first-child { inline-size: 33cqi; min-block-size: 25cqi; } }
+
+  @container (width >= 600px) {
+    .s4-dl[data-adapt] { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--s4-space-8); }
+    .s4-dl[data-adapt] > .s4-dl-row:nth-child(2) { border-block-start: 0; }
   }
 }
 
@@ -12240,6 +12285,37 @@
   }
 }
 
+/* ---- image-color/image-color.css ---- */
+/* Color from a picture (decision 0108, the imagecolor pack): the picture the colors came from, the button that picks it
+   and the swatches it suggests, in one row that wraps.
+   <div class="s4-image-color">
+     <input type="file" accept="image/*" hidden>
+     <button class="s4-button" data-variant="tonal" type="button" data-image-pick><span class="s4-icon" data-icon="image"></span>Pick a Picture</button>
+     <img class="s4-image-color-picture" alt="" hidden>
+     <div class="s4-swatches" data-theme-seed data-show-name aria-label="Colors From the Picture"></div>
+     <output class="s4-image-color-note"></output>
+   </div>
+   image-color.js fills the swatches with the picture's suggestions; picking one themes the page (S4.theme, the seed path). */
+@layer s4.components {
+  .s4-image-color { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s4-space-3); min-inline-size: 0; }
+  .s4-image-color-picture {
+    inline-size: var(--s4-size-touch-target);
+    block-size: var(--s4-size-touch-target);
+    object-fit: cover;
+    border-radius: var(--md-sys-shape-corner-medium);
+    background: var(--md-sys-color-surface-container-highest);
+  }
+  .s4-image-color-note {
+    flex-basis: 100%;
+    color: var(--md-sys-color-on-surface-variant);
+    font-family: var(--md-sys-typescale-body-small-font);
+    font-size: var(--md-sys-typescale-body-small-size);
+    line-height: var(--md-sys-typescale-body-small-line-height);
+    letter-spacing: var(--md-sys-typescale-body-small-tracking);
+  }
+  .s4-image-color-note:empty { display: none; }
+}
+
 /* ---- color-field/color-field.css ---- */
 /* Color field: a swatch at the start of a Quiet Box and the color as a hex code; the swatch opens a small glass panel
    with the named accents (.s4-swatches) and a hue slider. The swatch is a round button (a thing you click), the box
@@ -13180,6 +13256,7 @@
     inset: auto 0 max(var(--_inset), env(safe-area-inset-bottom, 0px));
     width: min(560px, calc(100vw - 2 * var(--_inset)));
     max-width: none;
+    container-type: inline-size;   /* a box its contents fit (decision 0109) */
     height: fit-content;
     max-height: calc(100dvh - 2 * var(--_inset) - env(safe-area-inset-top, 0px));
     margin-inline: auto;

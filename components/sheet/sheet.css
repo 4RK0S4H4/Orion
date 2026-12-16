@@ -51,6 +51,7 @@
     inset: auto 0 max(var(--_inset), env(safe-area-inset-bottom, 0px));
     width: min(560px, calc(100vw - 2 * var(--_inset)));
     max-width: none;
+    container-type: inline-size;   /* a box its contents fit (decision 0109) */
     height: fit-content;
     max-height: calc(100dvh - 2 * var(--_inset) - env(safe-area-inset-top, 0px));
     margin-inline: auto;

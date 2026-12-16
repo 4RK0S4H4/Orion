@@ -1,0 +1,25 @@
+{
+ "version": "2.0.0",
+ "from": "1.3.0",
+ "date": null,
+ "major": true,
+ "summary": "Orion 2.0.0 (unreleased): pieces fit their box, not the window (decision 0109: split panes, cards and panels are size containers; the fit pack with data-wide-only and data-adapt), and color from a picture (decision 0108: S4.theme.fromImage and the imagecolor pack). Nothing public was renamed or removed by these; one judgment item for apps with their own unnamed @container rules.",
+ "renames": [],
+ "removals": [],
+ "judgment": [
+  {
+   "id": "2.0.0-fit-box",
+   "decision": "0109",
+   "title": "Pieces fit their box: split panes, cards and panels are boxes",
+   "what": "Split panes (.s4-split-pane), cards (.s4-card) and panels (.s4-bottom-sheet, .s4-side-sheet) are now size containers, like panes. An app's own unnamed @container rule for something inside one of them now measures that box instead of the app; a rule meant for the whole app names it: @container s4-app (...). A list's tighter gaps, a stepper's labels and a filter's scrolling row follow their box. Mark extra information data-wide-only (fit pack) rather than hiding things on a phone with a window media query.",
+   "find": {
+    "text": [
+     "@container\\s*\\((min-|max-)?width",
+     "@media[^{]*\\((min-|max-)?width"
+    ]
+   }
+  }
+ ],
+ "fixed": [],
+ "fixed_github": []
+}
