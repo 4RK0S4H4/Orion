@@ -65,9 +65,13 @@
      bad-glass-size.html  a jump pill with its own height instead of the small glass family's three (decision 0102)
      bad-amount-decimals.html  a hero figure whose decimals are smaller than its whole part (decision 0102)
      loud-selection.html  the rail's place, an accent list row and an Ink Track painted back in the accent (a warning, decision 0082)
+     bad-chip-selected.html  a selected chip under 3:1 from an unselected one (decision 0105, 2026-12-16)
      bad-chip-invisible.html  chips in a card painted the card's own color, so there is no chip to see (round 0104)
      loud-beside.html   accent tonal and text buttons beside a filled main action, and in a site header (a warning, decision 0085)
      bad-app-tokens.html  a var() of an invented --s4- token with a fallback, a declared --s4- name, an inset box-shadow (decision 0104)
+     bad-flat-rows.html  a segmented list in a box of the same tone: rows 1.00:1 from their surface (decision 0106)
+     bad-tight-text.html an intro line with margin: 0 touching the pane under it (decision 0106)
+     loud-sections.html  a heading no stronger than its list and a plain list in a pane with nothing to mark it (warnings, 0106)
      loud-app-craft.html  a hand-made button with its own hover, font shorthands without tracking, a custom face still named Inter (warnings, 0104)
      loud-lean-packs.html a pack rendered by a script is used, a linked pack nothing uses warns (decision 0104)
    Usage: node tests/checker.mjs */
@@ -144,6 +148,7 @@ const CASES = [
   ['bad-window-controls.html', /Close stops 12px short of the title bar's right edge/, 'Close short of the window edge'],
   ['bad-window-controls.html', /the title bar's top right corner pixel hits header\.s4-titlebar, not Close/, 'the corner pixel misses Close'],
   ['bad-row-ring.html', /the focused row's ring in #br-records "Records" is missing on its left side: the row's outline is under the pinned cell/, 'a focused row whose ring sits under its pinned cells (issue 113)'],
+  ['bad-chip-selected.html', /the selected chip "Unpaid" is only [\d.]+:1 from an unselected one \(at least 3:1/, 'a selected chip that looks like the unselected ones'],
   ['bad-chip-invisible.html', /chip "Pay in Full" is the same color as the surface under it \(1\.00:1, at least 1\.1:1\)/, 'a chip painted the color of its card (round 0104)'],
   ['bad-window-inset.html', /Close's hover layer is 4\.0px from the title bar's top edge and 2\.0px from its right edge/, 'Close\'s layer nearer the end edge than the top edge'],
   ['bad-window-inset.html', /the hover layer of window control "Minimize" is inset differently from Close's/, 'a control inset differently from Close'],  ['bad-press-seam.html', /the hover and press layer of .*"Photos"\) has a square corner/, 'a fused option\'s press layer with a square seam (issue 118)'],
@@ -161,6 +166,8 @@ const CASES = [
   ['bad-app-tokens.html', /var\(--s4-weight-emphasized, …\) is a token Orion does not define; the fallback hides it/, 'a var() of an invented --s4- token hidden by its fallback (decision 0104)'],
   ['bad-app-tokens.html', /declares --s4-cup-ratio, a name in Orion's namespace that Orion does not define/, 'an app declaring a name in Orion\'s --s4- namespace (decision 0104)'],
   ['bad-app-tokens.html', /\.bt-cup → box-shadow: inset 0 0 0 5px/, 'an inset box-shadow drawing a ring in the page\'s own CSS (decision 0104)'],
+  ['bad-flat-rows.html', /ul\.s4-list: its filled rows are 1\.0\d:1 from the surface they sit on, the same tone[^\n]*decision 0106/, 'a list whose rows are the tone of their box (decision 0106)'],
+  ['bad-tight-text.html', /p\.bt-lede: the last line of text is \d+px above [^\n]*section\.s4-pane\.bt-pane, so text touches what follows it[^\n]*decision 0106/, 'text touching the pane under it (decision 0106)'],
 ];
 const ran = {};
 console.log('known-bad pages fail the page checker');
@@ -196,6 +203,9 @@ console.log('a single-file build reports only the app\'s own error');
 
 /* 1b. known-loud pages pass but warn with the right message */
 const WARN_CASES = [
+  ['loud-sections.html', /h4\.ls-sub: a heading above a list that is no stronger than the rows it heads \(14px at weight 500, rows 16px at 400\)[^\n]*decision 0106/, 'a heading that reads as body text above its list (decision 0106)'],
+  ['loud-sections.html', /h4\.ls-sub: the heading sits \d+px above its list and \d+px under what is above it, so it does not bind to its list/, 'a heading that does not bind to its list (decision 0106)'],
+  ['loud-sections.html', /ul\.s4-list: 3 rows with no fill, no dividers and no heading in a pane or card read as text on a background/, 'a plain list in a pane with nothing to mark it (decision 0106)'],
   ['loud-screen.html', /more than one filled action on one screen at rest \(decision 0070[^\n]*3 accent fills: "All", "Next Untranslated", "Approve"/, 'two filled actions and a pressed All chip'],
   ['loud-selection.html', /more than one accent selection on one screen at rest \(decisions 0070, 0082[^\n]*3 accent selections: "Notes", "Month", "Shopping"/, 'three accent selections, an Ink Track among them'],
   ['loud-beside.html', /an accent tonal button "Add Note" beside the filled main action "Reply"[^\n]*decision 0085/, 'an accent tonal button beside the filled main action (issue 161)'],

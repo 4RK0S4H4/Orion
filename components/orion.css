@@ -1647,7 +1647,7 @@
      and is full a State beat later (90ms), never a different ring: same color, width, offset and corners, and the end state is the
      ring above. Touch, a click, reduced motion, forced colors and apps without the input script (no data-s4-input) see no motion. */
   @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
-    :where(:root[data-s4-input="key"]:not([data-motion="reduced"])) :where(:focus-visible) {
+    :where(:root[data-s4-input="key"]:not([data-motion="reduced"]) :focus-visible) {
       animation: s4-focus-in var(--s4-motion-state);
     }
     @keyframes s4-focus-in { from { outline-color: color-mix(in srgb, var(--s4-focus-ring-color) 32%, transparent); } }
@@ -3550,6 +3550,9 @@
   .s4-view:focus:not(:focus-visible) { outline: none; }   /* a view takes the focus as a region when code switches to it; a mouse tap or a tap shows no ring on a whole screen, a keyboard does (an empty view scrolls by keyboard, so it is a real stop) */
   /* a view sliding in (Switch) must never make the page wider than the screen, even for a moment */
   .s4-content:has(> .s4-view) { overflow-x: clip; }
+
+  /* ---------- rhythm (decision 0106): a line of text in a view never touches the block under it ---------- */
+  :is(.s4-view, .s4-content):not(.s4-stack) > :is(p, h1, h2, h3, h4, h5, h6) + * { margin-block-start: var(--s4-space-4); }
 
   /* ---------- page helpers ---------- */
   /* A page heading row inside .s4-content: title on the left, actions on the right. */
@@ -5904,6 +5907,8 @@
    </ul>
    Heights 56 / 72 / 88 follow the content (overline or supporting text = two lines, both = three) or data-lines.
    Selected / current: aria-selected="true" or aria-current on the item → secondary-container.
+   A list inside a pane, card, dialog or sheet steps its rows 8% of on-surface away from that container (--s4-row-fill, decision 0106), so a filled row
+   never has the tone of the surface it sits on. A group heading above a list in a pane or view is .s4-group-title.
    Lists are content surfaces: solid, never glass. Every value comes from tokens. */
 @layer s4.components {
   .s4-list {
@@ -5916,6 +5921,7 @@
     list-style: none;
   }
   .s4-list > li:not(.s4-list-subheader) { display: block; margin: 0; padding: 0; }
+  :is(.s4-pane, .s4-card, .s4-dialog, .s4-sheet) { --s4-row-fill: color-mix(in srgb, var(--md-sys-color-on-surface) 8%, var(--s4-surface-here)); }   /* decision 0106 */
 
   /* ---------- item ---------- */
   .s4-list-item {
@@ -6104,21 +6110,28 @@
   .s4-list[data-dividers] > li:is([aria-selected="true"], [aria-current]:not([aria-current="false"])) + li::before { opacity: 0; }
 
   /* ---------- grouped lists: subheader with an optional subtotal ---------- */
-  .s4-list-subheader {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--s4-space-4);
-    min-height: var(--s4-size-touch-target);
-    margin: 0;
-    padding: 0 var(--s4-space-4) 0 var(--s4-space-3);
-    color: var(--md-sys-color-on-surface-variant);
+  /* a heading, not a quiet label (decision 0106): on-surface, emphasized weight, set on the line its rows start under, with
+     more air above it than below so it binds to its group */
+  .s4-list-subheader,
+  .s4-group-title {
+    color: var(--md-sys-color-on-surface);
     font-family: var(--md-sys-typescale-title-small-font);
     font-size: var(--md-sys-typescale-title-small-size);
     line-height: var(--md-sys-typescale-title-small-line-height);
     letter-spacing: var(--md-sys-typescale-title-small-tracking);
-    font-weight: var(--md-sys-typescale-title-small-weight);
+    font-weight: var(--md-sys-typescale-emphasized-title-small-weight);
   }
+  .s4-list-subheader {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--s4-space-4);
+    min-height: var(--s4-size-touch-target);
+    padding: 0 var(--s4-space-4) var(--s4-space-2) var(--s4-space-3);
+  }
+  .s4-group-title { margin: var(--s4-space-4) 0 var(--s4-space-2); }
+  .s4-pane > .s4-group-title { margin-block: var(--s4-space-2) calc(var(--s4-space-2) * -1); }   /* the pane's gap is 16: 24 above, 8 below */
+  .s4-group-title:first-child { margin-block-start: 0; }
   .s4-list > .s4-list-subheader:not(:first-child) { margin-block-start: var(--s4-space-2); }
   .s4-list-subtotal {
     margin-inline-start: auto;
@@ -6132,7 +6145,7 @@
     padding: 0;
   }
   .s4-list:is([data-style="segmented"], :where([data-lists="segmented"] .s4-list:not([data-style]))) .s4-list-item {
-    --_bg: var(--s4-list-segment-color, var(--md-sys-color-surface-container-low));
+    --_bg: var(--s4-list-segment-color, var(--s4-row-fill, var(--md-sys-color-surface-container-low)));
     --_radius: var(--s4-shape-list-segment);
     padding-inline: var(--s4-space-4);
   }
@@ -6147,7 +6160,6 @@
   }
   .s4-list:is([data-style="segmented"], :where([data-lists="segmented"] .s4-list:not([data-style]))) > .s4-list-subheader { padding-inline: var(--s4-space-4); }
   .s4-list:is([data-style="segmented"], :where([data-lists="segmented"] .s4-list:not([data-style]))) > .s4-list-subheader:not(:first-child) { margin-block-start: var(--s4-space-4); }
-  .s4-list:is([data-style="segmented"], :where([data-lists="segmented"] .s4-list:not([data-style])))[data-dividers] > li + li { border-block-start: 0; }
 
   /* ---------- selected / current (after the segmented colors, so they win) ---------- */
   .s4-list-item:is([aria-selected="true"], [aria-current]:not([aria-current="false"])),
@@ -6478,7 +6490,7 @@
   .s4-list:is([data-style="segmented"], :where([data-lists="segmented"] .s4-list:not([data-style]))) > [data-swipe] { border-radius: var(--s4-shape-list-segment); }
   .s4-list:is([data-style="segmented"], :where([data-lists="segmented"] .s4-list:not([data-style]))) > [data-swipe]:is(:first-child, .s4-list-subheader + li) { border-start-start-radius: var(--s4-shape-list-group); border-start-end-radius: var(--s4-shape-list-group); }
   .s4-list:is([data-style="segmented"], :where([data-lists="segmented"] .s4-list:not([data-style]))) > [data-swipe]:is(:last-child, :has(+ .s4-list-subheader)) { border-end-start-radius: var(--s4-shape-list-group); border-end-end-radius: var(--s4-shape-list-group); }
-  .s4-list:is([data-style="segmented"], :where([data-lists="segmented"] .s4-list:not([data-style]))) > [data-swipe]:not([data-picked]) > .s4-list-item:not([aria-selected="true"]) { --_swipe-bg: var(--s4-list-segment-color, var(--md-sys-color-surface-container-low)); }
+  .s4-list:is([data-style="segmented"], :where([data-lists="segmented"] .s4-list:not([data-style]))) > [data-swipe]:not([data-picked]) > .s4-list-item:not([aria-selected="true"]) { --_swipe-bg: var(--s4-list-segment-color, var(--s4-row-fill, var(--md-sys-color-surface-container-low))); }
   [data-swipe] > .s4-list-item[aria-selected="true"], [data-swipe][data-picked] > .s4-list-item { --_swipe-bg: var(--md-sys-color-secondary-container); }
   .s4-swipe-actions {
     position: absolute;
@@ -11253,7 +11265,6 @@
   .s4-switch {
     position: relative;
     --_track: var(--md-sys-color-surface-container-highest);
-    --_border: var(--md-sys-color-outline);
     --_handle: var(--md-sys-color-outline);
     --_w: var(--s4-size-switch-width);
     --_h: var(--s4-size-switch);
@@ -11336,7 +11347,6 @@
   /* ---------- on ---------- */
   .s4-switch:has(> input:checked) {
     --_track: var(--md-sys-color-primary);
-    --_border: var(--md-sys-color-primary);
     --_handle: var(--md-sys-color-on-primary);
     --_k: 1;
     --_icon-color: var(--md-sys-color-primary);   /* says on-primary-container; primary always contrasts with the on-primary handle, also in monochrome */
@@ -11366,7 +11376,6 @@
   /* ---------- disabled ---------- */
   .s4-switch:has(> input:disabled) {
     --_track: color-mix(in srgb, var(--md-sys-color-surface-container-highest) calc(var(--md-sys-state-disabled-container-opacity) * 100%), transparent);
-    --_border: color-mix(in srgb, var(--md-sys-color-on-surface) calc(var(--md-sys-state-disabled-container-opacity) * 100%), transparent);
     --_handle: color-mix(in srgb, var(--md-sys-color-on-surface) calc(var(--md-sys-state-disabled-content-opacity) * 100%), transparent);
     --_icon-color: color-mix(in srgb, var(--md-sys-color-surface-container-highest) calc(var(--md-sys-state-disabled-content-opacity) * 100%), transparent);
     color: color-mix(in srgb, var(--md-sys-color-on-surface) calc(var(--md-sys-state-disabled-content-opacity) * 100%), transparent);
@@ -11374,7 +11383,6 @@
   }
   .s4-switch:has(> input:disabled:checked) {
     --_track: color-mix(in srgb, var(--md-sys-color-on-surface) calc(var(--md-sys-state-disabled-container-opacity) * 100%), transparent);
-    --_border: transparent;
     --_handle: var(--md-sys-color-surface);
     --_icon-color: color-mix(in srgb, var(--md-sys-color-on-surface) calc(var(--md-sys-state-disabled-content-opacity) * 100%), transparent);
   }
@@ -11401,7 +11409,6 @@
    No state-layer halo: on hover the box grows a touch, on press it dips (decision 0043). 48dp touch target. */
 @layer s4.components {
   .s4-checkbox {
-    --_border: transparent;
     --_fill: var(--s4-color-control);   /* decision 0044: an empty box keeps 3:1 against its surface */
     --_mark: var(--md-sys-color-on-primary);
     --_state: var(--md-sys-color-on-surface);
@@ -11466,7 +11473,6 @@
   }
   .s4-checkbox:has(> input:checked),
   .s4-checkbox:has(> input:indeterminate) {
-    --_border: var(--md-sys-color-primary);
     --_fill: var(--md-sys-color-primary);
     --_state: var(--md-sys-color-primary);
   }
@@ -11487,20 +11493,18 @@
   .s4-checkbox:active:not(:has(> input:disabled)) .s4-checkbox-box { transform: scale(0.9); }
 
   /* ---------- error ---------- */
-  .s4-checkbox[data-error], .s4-checkbox:has(> input[aria-invalid="true"]) { --_border: var(--md-sys-color-error); --_state: var(--md-sys-color-error); }
+  .s4-checkbox[data-error], .s4-checkbox:has(> input[aria-invalid="true"]) { --_state: var(--md-sys-color-error); }
   .s4-checkbox:is([data-error], :has(> input[aria-invalid="true"])):has(> input:is(:checked, :indeterminate)) {
-    --_border: var(--md-sys-color-error); --_fill: var(--md-sys-color-error); --_mark: var(--md-sys-color-on-error);
+    --_fill: var(--md-sys-color-error); --_mark: var(--md-sys-color-on-error);
   }
 
   /* ---------- disabled ---------- */
   .s4-checkbox:has(> input:disabled) {
     --_fill: color-mix(in srgb, var(--s4-color-control) calc(var(--md-sys-state-disabled-content-opacity) * 100%), transparent);
-    --_border: color-mix(in srgb, var(--md-sys-color-on-surface) calc(var(--md-sys-state-disabled-content-opacity) * 100%), transparent);
     color: color-mix(in srgb, var(--md-sys-color-on-surface) calc(var(--md-sys-state-disabled-content-opacity) * 100%), transparent);
     cursor: default;
   }
   .s4-checkbox:has(> input:disabled:is(:checked, :indeterminate)) {
-    --_border: transparent;
     --_fill: color-mix(in srgb, var(--md-sys-color-on-surface) calc(var(--md-sys-state-disabled-content-opacity) * 100%), transparent);
     --_mark: var(--md-sys-color-surface);
   }
@@ -11694,12 +11698,7 @@
      glass behind it); chip.js sets --_fl (left) and --_fr (right), the width of the fade from the last label fully in view to the edge (at most a step, 24px):
      a label you can read is never faded, only a chip mostly out of view is, and a row at rest on its first chip fades only at its end. Without the script the row only clips, as before. */
   .s4-chip-set[data-scroll] {
-    -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--_fl, 0px), #000 calc(100% - var(--_fr, 0px)), transparent);
-    mask-image: linear-gradient(to right, transparent, #000 var(--_fl, 0px), #000 calc(100% - var(--_fr, 0px)), transparent);
-  }
-  .s4-chip-set[data-scroll]:dir(rtl) {
-    -webkit-mask-image: linear-gradient(to left, transparent, #000 var(--_fr, 0px), #000 calc(100% - var(--_fl, 0px)), transparent);
-    mask-image: linear-gradient(to left, transparent, #000 var(--_fr, 0px), #000 calc(100% - var(--_fl, 0px)), transparent);
+    mask-image: linear-gradient(to right, transparent, #000 var(--_fl), #000 calc(100% - var(--_fr)), transparent);
   }
   .s4-chip-set[data-scroll]::-webkit-scrollbar { display: none; }
   .s4-chip-set[data-scroll] > .s4-chip { flex: none; }
@@ -11712,7 +11711,6 @@
     --_bg: var(--md-sys-color-surface-container-highest);   /* decision 0023: filled, never outlined */
     --_fg: var(--md-sys-color-on-surface);
     --_icon-color: var(--md-sys-color-primary);
-    --_outline: transparent;
     --_elevation: var(--md-sys-elevation-level0);
 
     display: inline-flex;
@@ -11770,15 +11768,16 @@
   .s4-chip:has(> .s4-chip-remove) { --_pad-end: var(--s4-space-2); }
   .s4-chip:has(> .s4-chip-avatar:first-child) { --_pad-start: var(--s4-space-1); }
 
-  /* ---------- filter: selected = the quiet accent, secondary-container (GitHub #9): in a row of many chips the primary
-     fill was the loudest thing on the screen and fought the one filled main action (decisions 0068, 0070, 0082). A chip
+  /* ---------- filter: selected = inverted and neutral (decision 0105, amended 2026-12-16): the inverse surface fill with its
+     own label, at least 3:1 from an unselected chip in both modes and any accent, so what is selected is clear at a glance;
+     it is not an accent fill, so it never competes with the one filled main action (decisions 0068, 0070, 0082). A chip
      never changes size (decision 0043): nothing slides in, so its neighbours never move. .s4-chip-check is kept in the
      markup for older pages and draws nothing. ---------- */
   .s4-chip-check { display: none; }
   .s4-chip[aria-pressed="true"] {
-    --_bg: var(--md-sys-color-secondary-container);
-    --_fg: var(--md-sys-color-on-secondary-container);
-    --_icon-color: var(--md-sys-color-on-secondary-container);
+    --_bg: var(--md-sys-color-inverse-surface);
+    --_fg: var(--md-sys-color-inverse-on-surface);
+    --_icon-color: var(--md-sys-color-inverse-on-surface);
   }
 
   /* ---------- avatar and remove button ---------- */
@@ -11824,20 +11823,18 @@
   }
 
   /* ---------- elevated ---------- */
-  .s4-chip[data-elevated] { --_bg: color-mix(in srgb, var(--md-sys-color-on-surface) 12%, var(--md-sys-color-surface-container-low)); --_outline: transparent; --_elevation: var(--md-sys-elevation-level1); }   /* a tint of the text color, so it stands off a page, a card or a pane in both modes (round 0104: the plain low fill was 1.00:1 on a card) */
+  .s4-chip[data-elevated] { --_bg: color-mix(in srgb, var(--md-sys-color-on-surface) 12%, var(--md-sys-color-surface-container-low)); --_elevation: var(--md-sys-elevation-level1); }   /* a tint of the text color, so it stands off a page, a card or a pane in both modes (round 0104: the plain low fill was 1.00:1 on a card) */
   @media (hover: hover) { .s4-chip[data-elevated]:hover:not(:disabled) { --_elevation: var(--md-sys-elevation-level2); } }
-  .s4-chip[data-elevated][aria-pressed="true"] { --_bg: var(--md-sys-color-secondary-container); }
+  .s4-chip[data-elevated][aria-pressed="true"] { --_bg: var(--md-sys-color-inverse-surface); }
 
   /* ---------- disabled ---------- */
   .s4-chip:is(:disabled, [aria-disabled="true"]) {
     --_fg: color-mix(in srgb, var(--md-sys-color-on-surface) calc(var(--md-sys-state-disabled-content-opacity) * 100%), transparent);
     --_icon-color: var(--_fg);
-    --_outline: color-mix(in srgb, var(--md-sys-color-on-surface) calc(var(--md-sys-state-disabled-container-opacity) * 100%), transparent);
     --_elevation: var(--md-sys-elevation-level0);
   }
   .s4-chip:is(:disabled, [aria-disabled="true"]):is([aria-pressed="true"], [data-elevated]) {
     --_bg: color-mix(in srgb, var(--md-sys-color-on-surface) calc(var(--md-sys-state-disabled-container-opacity) * 100%), transparent);
-    --_outline: transparent;
   }
   .s4-chip:is(:disabled, [aria-disabled="true"]) > .s4-chip-remove { color: inherit; }
 

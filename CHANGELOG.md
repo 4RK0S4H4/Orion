@@ -8,8 +8,16 @@ All notable changes to Orion are recorded here. The format follows [Keep a Chang
 
 ## [1.3.0] - Unreleased
 
+Round 105 (decision 0106, sections you can see, 2026-12-15, branch `round105/sections`): from the Meal Plan app's Sunday prep and Plan screens.
+
+- Changed: a segmented list inside a pane, card, dialog or sheet steps its rows 8% of on-surface from that container (`--s4-row-fill`), so rows are never the tone of what holds them (they were 1.00:1 in a pane); on the bare page they are unchanged. `.s4-list-subheader` is now an emphasized `on-surface` heading with its words at the bottom of its box.
+- Added: `.s4-group-title`, the same heading above a list in a pane, card or view (24 above and 8 below in a pane). A line of text (`p`, `h1`-`h6`) directly in a `.s4-view` or `.s4-content` puts 16 before the block under it, so text never touches a pane or card (not in a `.s4-stack`; an app's margin on the block itself still wins).
+- Added: page checker `sections.mjs`: fails a list whose filled rows are under 1.03:1 from their surface and text under 8px above a filled surface; warns on a heading no stronger than its list, a heading no nearer its list than what is above it, and a bare list in a pane or card (`tests/fixtures/bad-flat-rows.html`, `bad-tight-text.html`, `loud-sections.html`).
+- Docs: the pane, list, app and layout READMEs, the spec, the skill's "Using Orion in an app". A plain list in a pane no longer advised: segmented or dividers.
+
 Round 104 (decision 0105, the owner's answers on the focus ring, chips and notes, 2026-12-15, branch `round104/subtle-focus`).
 
+- Changed: a selected filter or input chip is inverted and neutral (`inverse-surface` fill, `inverse-on-surface` label) instead of `secondary-container`, about 12:1 from an unselected chip in both modes and any accent, so what is selected reads at a glance and it still is no accent fill (decision 0105, item 7). Added: the page checker fails a chip set whose selected chip is under 3:1 from an unselected one (`bad-chip-selected.html`). Internal: dead `--_outline` (chip) and `--_border` (checkbox, switch) declarations and a redundant right-to-left chip mask removed to keep the core budget.
 - Changed: the keyboard focus ring on the control you reach starts at 32% of its color and is full in 90ms (State; same ring at rest; none for touch, click, reduced motion, forced colors). The directional sweep of the review's option A was not built (see the decision).
 - Fixed: the scrolling chip row no longer fades a label that is in view (`--_fl`/`--_fr`); an elevated chip was the same color as its card (1.00:1) and now stands off it. Added: the page checker and suite fail a chip under 1.1:1 against its surface (`bad-chip-invisible.html`).
 - Added: every review lab has a Notes field under each question, saved and copied with the answers (`S4Review`, `npm run test:labs`). Internal: `S4.util.esc` replaces ten copies of the HTML-escape function.

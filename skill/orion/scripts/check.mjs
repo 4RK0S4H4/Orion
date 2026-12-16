@@ -39,6 +39,7 @@ import { floatAudit } from './floating.mjs';
 import { loadPlaywright, launchChromium } from './browser.mjs';
 import { questionAudit } from './question.mjs';
 import { figureAudit } from './figures.mjs';
+import { sectionAudit } from './sections.mjs';
 import { tokenProblems, fontProblems, declared, splitCss, handAudit, faceAudit } from './lessons.mjs';
 
 const argv = process.argv.slice(2);
@@ -484,10 +485,12 @@ for (const page of pages) {
       (r.screenSelected || []).forEach((x) => warnings.add(`${at} more than one accent selection on one screen at rest (decisions 0070, 0082: the navigation's selection is the one accent selection; others are neutral, as the Ink Track is): ${x}`));
       (r.screenFilled || []).forEach((x) => warnings.add(`${at} more than one filled action on one screen at rest (decision 0070: one filled main action; step the others down to elevated, no "All" chip pressed): ${x}`));
       (r.beside || []).forEach((x) => warnings.add(`${at} ${x} (decision 0085: the other actions in the main action's row or bar take data-color="neutral")`));
+      ((r.sections || {}).errors || []).forEach((x) => errors.add(`${at} ${x} (decision 0106)`));   /* sections you can see: rows the tone of their surface, text touching what follows */
+      ((r.sections || {}).warnings || []).forEach((x) => warnings.add(`${at} ${x} (decision 0106)`));
       r.caseWarn.forEach((x) => warnings.add(`label may not be Title Case: ${x}`));
     };
     await p.evaluate(knownClasses);
-    const audited = async () => Object.assign(await p.evaluate(audit), await p.evaluate(silentAudit), { dials: await p.evaluate(() => (window.S4 && S4.theme && S4.theme.audit ? S4.theme.audit() : [])), windows: await p.evaluate(windowAudit), edge: await p.evaluate(edgeAudit), hand: await handAudit(p), face: await faceAudit(p) });
+    const audited = async () => Object.assign(await p.evaluate(audit), await p.evaluate(silentAudit), { sections: await sectionAudit(p) }, { dials: await p.evaluate(() => (window.S4 && S4.theme && S4.theme.audit ? S4.theme.audit() : [])), windows: await p.evaluate(windowAudit), edge: await p.evaluate(edgeAudit), hand: await handAudit(p), face: await faceAudit(p) });
     report(await audited());
     /* a focused table row's ring shows on all four sides, over pinned cells and the scroll-edge cue (issue 113) */
     if (!v.isMobile) { await p.keyboard.press('Shift'); (await p.evaluate(ringAudit)).forEach((x) => errors.add(`[${v.name}] ${x}`)); }

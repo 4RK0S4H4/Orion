@@ -53,7 +53,7 @@
      and is full a State beat later (90ms), never a different ring: same color, width, offset and corners, and the end state is the
      ring above. Touch, a click, reduced motion, forced colors and apps without the input script (no data-s4-input) see no motion. */
   @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
-    :where(:root[data-s4-input="key"]:not([data-motion="reduced"])) :where(:focus-visible) {
+    :where(:root[data-s4-input="key"]:not([data-motion="reduced"]) :focus-visible) {
       animation: s4-focus-in var(--s4-motion-state);
     }
     @keyframes s4-focus-in { from { outline-color: color-mix(in srgb, var(--s4-focus-ring-color) 32%, transparent); } }

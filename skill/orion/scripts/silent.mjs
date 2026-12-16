@@ -321,6 +321,13 @@ export function silentAudit() {
     const r = ratio(over(own, base), base);
     if (r < 1.1) out.chip.push(`chip "${ch.textContent.trim().replace(/\s+/g, ' ').slice(0, 30)}" is the same color as the surface under it (${r.toFixed(2)}:1, at least 1.1:1) in ${path(ch)}`);
   }
+  /* in one set, a selected chip's fill must be at least 3:1 from an unselected chip's, so what is selected reads at a glance
+     (owner, 2026-12-16: selected and unselected chips looked the same) */
+  for (const set of document.querySelectorAll('.s4-chip-set, .s4-filter-views')) {
+    const fills = (sel) => [...set.querySelectorAll('.s4-chip' + sel)].filter((c) => shown(c) && !skip(c) && !c.matches(':disabled, [aria-disabled="true"]')).map((c) => ({ c, bg: rgba(getComputedStyle(c).backgroundColor) })).filter((x) => x.bg && x.bg[3] >= 1);
+    const on = fills('[aria-pressed="true"]'), off = fills('[aria-pressed="false"]');
+    if (on.length && off.length) { const r = ratio(on[0].bg, off[0].bg); if (r < 3) out.chip.push(`the selected chip "${on[0].c.textContent.trim().slice(0, 30)}" is only ${r.toFixed(2)}:1 from an unselected one (at least 3:1, so what is selected reads at a glance) in ${path(set)}`); }
+  }
   return out;
 }
 

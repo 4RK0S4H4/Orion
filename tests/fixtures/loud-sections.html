@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loud: Weak Sections</title>
+<!-- Warning fixture (decision 0106, sections you can see). tests/checker.mjs expects warnings: a heading above a list that is
+     no stronger than its rows and sits as far from its list as from what is above it, and a plain list in a pane with no fill,
+     dividers or heading. Never "fix" it. -->
+<link rel="stylesheet" href="../../components/orion.css">
+<style>
+  .ls-sub { margin: 0; font-size: 14px; font-weight: 500; color: var(--md-sys-color-on-surface); }
+  .ls-note { margin: 0; }
+</style>
+</head>
+<body>
+<main class="s4-content" style="padding: 16px">
+  <section class="s4-pane" aria-labelledby="ls-h">
+    <h2 class="s4-pane-title" id="ls-h">Sunday Prep</h2>
+    <p class="ls-note">Everything out on the counter before you start.</p>
+    <h4 class="ls-sub">Gear</h4>
+    <ul class="s4-list" data-style="segmented" aria-label="Gear">
+      <li><div class="s4-list-item"><span class="s4-list-content"><span class="s4-list-headline">Sheet Pan</span></span></div></li>
+      <li><div class="s4-list-item"><span class="s4-list-content"><span class="s4-list-headline">Mixing Bowl</span></span></div></li>
+    </ul>
+  </section>
+  <section class="s4-pane" aria-label="Take Out" style="margin-block-start: 16px">
+    <ul class="s4-list" aria-label="Take out">
+      <li><div class="s4-list-item"><span class="s4-list-content"><span class="s4-list-headline">Chicken Thighs</span></span></div></li>
+      <li><div class="s4-list-item"><span class="s4-list-content"><span class="s4-list-headline">Parmesan</span></span></div></li>
+      <li><div class="s4-list-item"><span class="s4-list-content"><span class="s4-list-headline">Penne</span></span></div></li>
+    </ul>
+  </section>
+</main>
+<script src="../../components/assets/icons.js"></script>
+<script src="../../components/orion.js"></script>
+</body>
+</html>
