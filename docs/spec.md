@@ -518,6 +518,12 @@ Do, then offer Undo, instead of "Are you sure?".
 - Lists are inset on every side; table rows are flat bands. [0043]
 - List rows hover with **Edges Lean** (own box per row, scale from `--_lean`), never a travelling highlight. [0044]
 - List dividers sit in the gap between rows, inset, and fade beside a hovered or selected row. [0045]
+- **Sections you can see [0106]:** a segmented list in a pane, card, dialog or sheet steps its rows 8% of on-surface from that
+  container (`--s4-row-fill`; on the bare page they stay `surface-container-low`), so rows never share the tone of what holds them.
+  A group inside a pane, card or view has a heading: `.s4-list-subheader` inside a list, `.s4-group-title` above one (title-small,
+  emphasized, `on-surface`; more room above than below: 24 and 8 in a pane); a heading is never body text. A line of text (`p`,
+  `h1`-`h6`) directly in a `.s4-view` or `.s4-content` puts 16 before the block under it, so text never touches a pane, card or list.
+  A plain list in a pane or card takes `data-dividers` or `data-style="segmented"`.
 - `.s4-meter` is a labelled track; `.s4-board` is lanes of cards (Alt+arrows, add in place, never drag-only). [0063]
 - In tables an empty resting checkbox is a quiet dot. [0063]
 - Charts: one series accent, several `--s4-chart-1…6`, a table view always, columns at most 16 wide. [0051, 0070]
@@ -816,6 +822,7 @@ release; the snapshot records every `S4.*` name the docs list, including members
 `S4.util = { copy: … }` and everything under a documented `S4.x.*`).
 
 ### The page checker (`node skill/orion/scripts/check.mjs page.html`)
+(0106: `sections.mjs` **fails** a list whose filled rows are under 1.03:1 from their surface and text under 8px above a filled surface, and warns on a heading no stronger than the list it heads, one no nearer its list than what is above, and a bare list in a pane or card; fixtures `bad-flat-rows`, `bad-tight-text`, `loud-sections`.)
 (0104: **fails** a `var(--s4-*)`/`var(--md-sys-*)` Orion does not define, with or without a fallback, a declaration of a new `--s4-` name in app CSS, and any `box-shadow`/`text-shadow`/`drop-shadow` in app CSS; **warns** on a hand-made button with its own hover or focus look, a `font:` shorthand built from the type tokens with no tracking, a `custom` face that still names Inter or loads from a remote host, and a linked pack nothing uses; a pack is "used" when the markup, the page's own scripts or the live page after it renders use it; `tests/fixtures/bad-app-tokens.html`, `loud-app-craft.html`, `loud-lean-packs.html`)
 (0102: `figures.mjs` fails small glass off its three heights or not a full pill, and an amount whose decimals are smaller or quieter than its whole part; 0100: `switch.mjs` presses each switch and holds the knob at the on size and color until it arrives, never glass; 0097: `floating.mjs` fails a selection bar docked in a top bar and a floating surface that is not glass.)
 Each page at 390 dark and 1280 light. **Fails:** console errors, failed requests, unknown icons, sideways scroll, text below

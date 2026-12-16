@@ -277,6 +277,7 @@ The page frame: navigation, top app bar and content, adapting to the window size
 | `.s4-view[data-view][data-title]` | Optional sibling destinations. A nav item with the same `data-view` switches to it (shared axis) and sets the top app bar title to `data-title`. |
 | `--s4-content-max` | Set on `.s4-app` to change the content cap (e.g. `none` for a full-width table). |
 | `--s4-app-inset-bottom` | Read-only: how much of the bottom is covered (nav bar + home indicator). Use it to float a FAB or toolbar above the bar. |
+| a line of text in a view (`p`, `h1`-`h6`, a direct child of `.s4-view` or `.s4-content`) | The next block under it starts 16 below (`--s4-space-4`), so text never touches a pane, card or list under it (decision 0106). Not in a `.s4-stack` (its own gap) and never over a margin the app writes. |
 | `.s4-page-header`, `.s4-section`, `.s4-section-title` | Page helpers: a title + actions row, a section with vertical rhythm, a section heading (title-medium, emphasized). |
 
 | Window | Width | Navigation | Margins |
@@ -391,6 +392,8 @@ the accessibility tree; Back (browser or button) returns focus to the list's pag
 
 **Tokens:** `--s4-layout-content-reading`, `--s4-layout-content-wide`, `--s4-layout-list-width`,
 `--s4-layout-inspector-width`, `--s4-layout-pane-gap`, `--s4-size-top-app-bar`, `--s4-motion-pattern-shared-axis-distance`.
+
+**Rhythm (decision 0106):** blocks in a view are 16 apart: a pane, card or `.s4-stack` has its own gap, and a line of text that is a direct child of a `.s4-view` or `.s4-content` gets 16 before the block under it, so intro text never touches a card. Write the gap with a token (`--s4-space-4`), never `margin: 0` over it; the page checker fails text less than 8px above a filled surface.
 
 ---
 
@@ -1443,6 +1446,8 @@ supporting text, then content.
 | `data-color` | `lowest` (surface-container-lowest), `high` (surface-container-high), `error` (old: a red pane; danger zones are neutral now, decision 0066) | surface-container-low |
 | `.s4-pane-title` | title-medium | — |
 | `.s4-pane-supporting` | body-medium, on-surface-variant, 4 below the title | — |
+| `.s4-group-title` | a heading for a group inside the pane (title-small, emphasized, on-surface): 24 above, 8 below, so it binds to the list or block it heads | — |
+| a `.s4-list` inside | a segmented list's rows step 8% of on-surface away from the pane's tone (`--s4-row-fill`, decision 0106), whatever the pane's color, gray dial or tinted surfaces | — |
 | `--s4-pane-padding` | override the padding | 24, or 16 under 600 |
 
 Children are stacked 16 apart. Padding follows the space the pane sits in: 24 from the medium window class up, 16 when
@@ -1457,6 +1462,7 @@ data-color="error"`: the confirm dialog it opens carries the weight, so the pane
 (decision 0066). `data-color="error"` on a pane is old markup; don't write it.
 
 **Do**
+- Head each group inside a pane with `.s4-group-title` (or a `.s4-list-subheader` inside its list) and give a list in a pane `data-style="segmented"` or `data-dividers`: a list of bare text on the pane's own tone reads as text on a background (the page checker warns).
 - Give every pane a title in Title Case, and use supporting text in sentence case to say what the section is for.
 - Use the heading level that fits the page outline (the class sets the look, not the level).
 
@@ -1516,13 +1522,14 @@ surfaces, never glass. Also home of `.s4-avatar`.
 | the same on an item with `data-split-open` | the open item of a list beside its detail is marked neutral (surface-container-highest, the heavier headline): the detail's heading names it and the screen's one accent selection is the navigation's (decision 0070) | — |
 | `aria-disabled="true"`, `:disabled`, or a disabled input inside | content at 38% | — |
 | `data-dividers` (list) | 1px outline-variant line between items | — |
-| `data-style="segmented"` (list) | segmented: items 2 apart on surface-container-low (`--s4-list-segment-color`), extra-small inner corners, large outer corners per group | — |
-| `.s4-list-subheader` (an `li`) | title-small, on-surface-variant; starts a group; optional `.s4-list-subtotal` at the end | — |
+| `data-style="segmented"` (list) | segmented: items 2 apart, extra-small inner corners, large outer corners per group. On the page the rows are surface-container-low; inside a pane, card, dialog or sheet they are 8% of on-surface away from that container (`--s4-row-fill`, decision 0106), so they read as rows in both modes, any gray dial and tinted surfaces. `--s4-list-segment-color` names a fill of your own | — |
+| `.s4-list-subheader` (an `li`) | a heading (title-small, emphasized, on-surface) that starts a group, its words on the line the rows start under; optional `.s4-list-subtotal` at the end | — |
+| `.s4-group-title` (above a list, in a pane, card or view) | the same heading outside the list: 24 above and 8 below in a pane (16 and 8 elsewhere), so it binds to its list | — |
 | `role="listbox"` + `aria-multiselectable` | list.js: roving focus, Up/Down/Home/End, click/Enter/Space selects; `s4-select` on the item, `s4-change { value }` on the list. Multi select takes the shared selection keys (decision 0078): a click adds or removes one, Shift+click and Shift with the arrows, Home, End, Page Up or Page Down select the range from the anchor, Ctrl/⌘ with the arrows moves without selecting, Shift+Space selects to the focused option, Ctrl/⌘+A all, Escape clears; each change is said. The site bundle leaves the model out: there a multi listbox only toggles | single |
 
 **When to use what:** a list for scanning items of one kind on any screen size; a [table](#table) when people compare
-several columns. Use **segmented** for settings-style groups on a plain surface; plain lists inside cards and panes.
-Group by date or status with subheaders; put the group total in the subheader.
+several columns. Use **segmented** for settings-style groups, on the page or inside a pane or card (the rows step from the container by themselves); a plain list in a pane or card takes `data-dividers`. Rows on a bare text list inside a filled container are text on a background (the page checker warns).
+Group by date or status with subheaders; put the group total in the subheader. A group of rows under its own heading in a pane is `.s4-group-title` then the list.
 
 **Do**
 - Keep the headline to one line; put detail in supporting text (sentence case).
