@@ -78,6 +78,7 @@
   :is(a, button, label).s4-list-item:focus-visible,
   .s4-list-item[tabindex]:focus-visible { outline-offset: calc(var(--s4-focus-ring-width) * -1); }
   label.s4-list-item:has(:focus-visible) {
+    animation: s4-focus-in var(--_fi);
     outline: var(--s4-focus-ring-width) solid var(--s4-focus-ring-color);
     outline-offset: calc(var(--s4-focus-ring-width) * -1);
   }
@@ -127,7 +128,7 @@
     color: var(--_fg-variant);
     --s4-icon-size: var(--s4-size-icon);
   }
-  .s4-list-leading > img {
+  .s4-list-leading > :is(img, [data-fallback]) {
     width: var(--s4-size-list-item-one-line);
     height: var(--s4-size-list-item-one-line);
     border-radius: var(--md-sys-shape-corner-small);

@@ -1,6 +1,6 @@
 # 0104: Lessons from the first real app (2026-12-15)
 
-**Status:** the owner's call, 2026-12-15 ("make changes learned from the meal plan app that you think are appropriate"). Refines 0055, 0060, 0069 and 0073's checks. Built in round 101.
+**Status:** the owner's call, 2026-12-15 ("make changes learned from the meal plan app that you think are appropriate"). Refines 0055, 0060, 0069 and 0073's checks. Built in round 101. Its rule for apps is now the owner's own answer in [0107](0107-apps-tailor-orion-supplies.md).
 
 The first app built on Orion by a session that was not working on Orion (Meal Plan, Orion 1.3.0) showed where the system and its checker let an app drift: 53 own classes, long hand-written `font:` shorthands, an invented `--s4-weight-emphasized`, an inset `box-shadow` ring, a hand-rolled chip-like button with its own hover and focus, a heading face loaded by hand, a chip row that cut a chip at the edge, and a false "pack unused" warning. Each item was judged for the whole system (extend, never fork).
 

@@ -13,6 +13,31 @@ block's Copy has the pop-in only, in `code.css`: the site stylesheet has no room
 Proof: `tests/copy.mjs` section 5. **Next:** the owner looks at the copy page and the code page at 390; merge into `main`. **Room:** the
 copy pack is 8.0 of 8 KB (7.996), the site stylesheet 43.96 of 44, core js still 40.0 of 40: the next change to any of them wins room first.
 
+## Now (2026-12-16, round 110, branch `round110/polish`): focus appears, nothing more; a button group's selection you can see
+
+Decisions [0110](decisions/0110-focus-appears-nothing-more.md) and [0111](decisions/0111-a-selection-you-can-see.md), for
+2.0. **0110** (the owner abandoned the Focus That Fills In ideas): by keyboard every focus ring fades in from transparent with
+State, the same on every control, including the rings drawn on a part (checkbox, switch, radio, slider handle, nav
+indicator, field box, tree row, table cells and the rest; `animation: s4-focus-in var(--_fi)`); the page checker's
+`focusring.mjs` gives keyboard focus to one control of every kind and fails a ring that skips the fade. The lab is marked
+Answered. **0111:** a connected button group's selected option is the inverted neutral pill (`inverse-surface`,
+`inverse-on-surface`), 7 to 17:1 from the track (was 1.2 to 1.5:1); labels turn as the ink arrives. **For the owner:** the
+tab indicator and the nav pill measure 1.1 to 2.0:1 from their bar (monochrome and seeded; the seeded pill also differs in
+hue), labels 8 to 13:1: not changed; say if they should get the same treatment. **Room:** core css and js are still at
+their budgets (44, 40); the next core change wins room first. **Next:** the owner checks
+[`components/button-group/button-group.html`](../components/button-group/button-group.html) at 390 in both modes and tabs
+through a form; merge into `main` (ships in 2.0.0).
+## Now (2026-12-16, round 108, branch `round108/app-pieces`): apps tailor, Orion supplies (decision 0107), for 2.0.0
+
+The owner answered the App Pieces lab. Decision [0107](decisions/0107-apps-tailor-orion-supplies.md): Orion for everything it
+has, signature pieces from its rules in the app's stylesheet, promoted on a second app. Built: a heading with an action
+(`.s4-section-head`, core; [`components/pane/pane.html`](../components/pane/pane.html#heading-action)), the connected week
+(`.s4-month[data-week]`, data pack; [`components/month/month.html`](../components/month/month.html)), a picture with a quiet
+tile (`data-fallback`, inputs pack; [`components/picture/picture.html`](../components/picture/picture.html)); all three in the
+Showcase's Home. The lead card, number tiles and the step screen are recipes in `skill/orion/references/patterns.md`.
+`pieces.mjs` with `bad-pieces.html` and `loud-pieces.html`. Room won in the minifier, no budget raised. CHANGELOG under
+`[Unreleased]` (2.0.0). **Next:** the owner checks the three pages and the Showcase Home at 390.
+
 ## Now (2026-12-15, round 107, branch `round107/color-and-fit`): color from a picture, and fit to the box
 
 The owner answered the Color From a Picture and Fit to the Box lab (A and A): decisions

@@ -239,7 +239,7 @@
   /* the ring follows the drawn layer, not the square cell */
   .s4-window-control:focus-visible { outline: none; }
   .s4-window-control:focus-visible:not(:hover, :active) { --_on: 1; --_fill: transparent; }   /* the layer carries the ring; only the ring shows */
-  .s4-window-control:focus-visible::before { outline: var(--s4-focus-ring-width) solid var(--s4-focus-ring-color); outline-offset: calc(var(--s4-focus-ring-width) * -1); }
+  .s4-window-control:focus-visible::before { outline: var(--s4-focus-ring-width) solid var(--s4-focus-ring-color); outline-offset: calc(var(--s4-focus-ring-width) * -1); animation: s4-focus-in var(--_fi); }
   :root[data-window-blurred] .s4-window-control:not(:hover, :active) { color: var(--md-sys-color-on-surface-variant); }
 
   /* ---------- inspector: the properties of the selection, a pane at the window's end ----------

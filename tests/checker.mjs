@@ -66,6 +66,8 @@
      bad-wide-only.html  a card's only action marked data-wide-only, so a phone never shows it (decision 0109)
      bad-amount-decimals.html  a hero figure whose decimals are smaller than its whole part (decision 0102)
      loud-selection.html  the rail's place, an accent list row and an Ink Track painted back in the accent (a warning, decision 0082)
+     bad-ring-fade.html  a checkbox whose ring on its box appears at full at once, with no fade in (decision 0110)
+     bad-group-selected.html  a connected button group whose selected option is under 3:1 from the track (decision 0111)
      bad-chip-selected.html  a selected chip under 3:1 from an unselected one (decision 0105, 2026-12-16)
      bad-chip-invisible.html  chips in a card painted the card's own color, so there is no chip to see (round 0104)
      loud-beside.html   accent tonal and text buttons beside a filled main action, and in a site header (a warning, decision 0085)
@@ -75,6 +77,8 @@
      loud-sections.html  a heading no stronger than its list and a plain list in a pane with nothing to mark it (warnings, 0106)
      loud-app-craft.html  a hand-made button with its own hover, font shorthands without tracking, a custom face still named Inter (warnings, 0104)
      loud-lean-packs.html a pack rendered by a script is used, a linked pack nothing uses warns (decision 0104)
+     bad-pieces.html    a heading row with no heading, a week of 32 tall days, a data-fallback frame with no tile (decision 0107)
+     loud-pieces.html   a heading row with two actions, one tonal, and a broken picture outside a fallback frame (warnings, 0107)
    Usage: node tests/checker.mjs */
 import { spawnSync } from 'node:child_process';
 import { createServer } from 'node:http';
@@ -149,6 +153,8 @@ const CASES = [
   ['bad-window-controls.html', /Close stops 12px short of the title bar's right edge/, 'Close short of the window edge'],
   ['bad-window-controls.html', /the title bar's top right corner pixel hits header\.s4-titlebar, not Close/, 'the corner pixel misses Close'],
   ['bad-row-ring.html', /the focused row's ring in #br-records "Records" is missing on its left side: the row's outline is under the pinned cell/, 'a focused row whose ring sits under its pinned cells (issue 113)'],
+  ['bad-ring-fade.html', /the focus ring of "Remind Me" [^\n]*skips the fade in: drawn on [^\n]*span\.s4-checkbox-box \(outline\), it starts at 100% of its color/, 'a ring on a part that skips the fade in (decision 0110)'],
+  ['bad-group-selected.html', /the selected option "Week" of a connected button group is only [\d.]+:1 from its track[^\n]*decision 0111/, 'a button group whose selected option looks like the others (decision 0111)'],
   ['bad-chip-selected.html', /the selected chip "Unpaid" is only [\d.]+:1 from an unselected one \(at least 3:1/, 'a selected chip that looks like the unselected ones'],
   ['bad-chip-invisible.html', /chip "Pay in Full" is the same color as the surface under it \(1\.00:1, at least 1\.1:1\)/, 'a chip painted the color of its card (round 0104)'],
   ['bad-window-inset.html', /Close's hover layer is 4\.0px from the title bar's top edge and 2\.0px from its right edge/, 'Close\'s layer nearer the end edge than the top edge'],
@@ -168,6 +174,9 @@ const CASES = [
   ['bad-app-tokens.html', /var\(--s4-weight-emphasized, …\) is a token Orion does not define; the fallback hides it/, 'a var() of an invented --s4- token hidden by its fallback (decision 0104)'],
   ['bad-app-tokens.html', /declares --s4-cup-ratio, a name in Orion's namespace that Orion does not define/, 'an app declaring a name in Orion\'s --s4- namespace (decision 0104)'],
   ['bad-app-tokens.html', /\.bt-cup → box-shadow: inset 0 0 0 5px/, 'an inset box-shadow drawing a ring in the page\'s own CSS (decision 0104)'],
+  ['bad-pieces.html', /div#bp-head\.s4-section-head does not start with a heading[^\n]*decision 0107/, 'a heading row with no heading (decision 0107)'],
+  ['bad-pieces.html', /a day in the week div\.s4-month\.bp-week is 3\dpx tall[^\n]*decision 0107/, 'a week whose days are under 48 (decision 0107)'],
+  ['bad-pieces.html', /span#bp-frame\.bp-frame has data-fallback but no tile[^\n]*decision 0107/, 'a fallback frame with no tile (decision 0107)'],
   ['bad-flat-rows.html', /ul\.s4-list: its filled rows are 1\.0\d:1 from the surface they sit on, the same tone[^\n]*decision 0106/, 'a list whose rows are the tone of their box (decision 0106)'],
   ['bad-tight-text.html', /p\.bt-lede: the last line of text is \d+px above [^\n]*section\.s4-pane\.bt-pane, so text touches what follows it[^\n]*decision 0106/, 'text touching the pane under it (decision 0106)'],
 ];
@@ -205,6 +214,9 @@ console.log('a single-file build reports only the app\'s own error');
 
 /* 1b. known-loud pages pass but warn with the right message */
 const WARN_CASES = [
+  ['loud-pieces.html', /div#lp-head\.s4-section-head holds 2 actions[^\n]*decision 0107/, 'a heading row with two actions (decision 0107)'],
+  ['loud-pieces.html', /the action in div#lp-head\.s4-section-head is not a neutral text button[^\n]*0107/, 'a loud action in a heading row (decision 0107)'],
+  ['loud-pieces.html', /the picture missing-photo\.jpg failed and shows a broken image[^\n]*decision 0107/, 'a broken picture outside a fallback frame (decision 0107)'],
   ['loud-sections.html', /h4\.ls-sub: a heading above a list that is no stronger than the rows it heads \(14px at weight 500, rows 16px at 400\)[^\n]*decision 0106/, 'a heading that reads as body text above its list (decision 0106)'],
   ['loud-sections.html', /h4\.ls-sub: the heading sits \d+px above its list and \d+px under what is above it, so it does not bind to its list/, 'a heading that does not bind to its list (decision 0106)'],
   ['loud-sections.html', /ul\.s4-list: 3 rows with no fill, no dividers and no heading in a pane or card read as text on a background/, 'a plain list in a pane with nothing to mark it (decision 0106)'],

@@ -28,6 +28,10 @@
 
   /* Home: the notes load (a list always has its states, decision 0051); Try Again loads them again */
   var noteStates = $('#note-states');
+  /* the connected week (decision 0107): an icon under each day so far this week, the days notes were written */
+  (function () { var w = document.getElementById('demo-week'); if (!w) return; var t = new Date(), icons = {}, d = new Date(t.getFullYear(), t.getMonth(), t.getDate() - (t.getDay() + 6) % 7);
+    for (; d <= t; d.setDate(d.getDate() + 1)) icons[d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0')] = 'edit';
+    w.setAttribute('data-icons', JSON.stringify(icons)); })();
   function loadNotes() { S4.states.set(noteStates, 'loading'); setTimeout(function () { S4.states.set(noteStates, $$('#note-list > li:not([data-archived])').length ? 'ready' : 'empty'); }, 450); }
   noteStates.addEventListener('s4-retry', loadNotes);
   loadNotes();

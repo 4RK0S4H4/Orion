@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Known Bad: A Button Group Whose Selected Option Looks Like the Others</title>
+<!-- Known-bad fixture (decision 0111). tests/checker.mjs expects the page checker to FAIL on this page: the app paints the
+     selected option of a connected button group back in decision 0082's faint tint, on-surface at 12% over the track, so
+     you cannot tell what is selected. Never "fix" it. -->
+<link rel="stylesheet" href="../../components/orion.css">
+<script src="../../components/orion.js" defer></script>
+<style>
+  .bg-old { --_ink: color-mix(in srgb, var(--md-sys-color-on-surface) 12%, var(--_track)); --_on-ink: var(--md-sys-color-on-surface); }
+</style>
+</head>
+<body>
+<main style="padding: 16px; display: grid; gap: 16px">
+  <h1>Spending</h1>
+  <div class="s4-button-group bg-old" data-connected data-select="single" aria-label="Period">
+    <button class="s4-button" type="button" aria-pressed="false">Day</button>
+    <button class="s4-button" type="button" aria-pressed="true">Week</button>
+    <button class="s4-button" type="button" aria-pressed="false">Month</button>
+  </div>
+</main>
+</body>
+</html>

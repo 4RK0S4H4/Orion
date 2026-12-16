@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Known Bad: Pieces</title>
+<!-- Known-bad fixture (decision 0107, apps tailor, Orion supplies). tests/checker.mjs expects the page checker to FAIL this
+     page: a heading row with no heading, a week squeezed to 32 tall days, and a picture frame with data-fallback and no tile.
+     Never "fix" it. -->
+<link rel="stylesheet" href="../../components/orion.css">
+<style>
+  .bp-week .s4-month-day { --_cell: 32px; }
+  .bp-frame { display: block; inline-size: 120px; block-size: 80px; }
+</style>
+</head>
+<body>
+<main class="s4-content" style="padding: 16px">
+  <section class="s4-pane" aria-label="Notes">
+    <div class="s4-section-head" id="bp-head"><span>Recent Notes</span><button class="s4-button" data-variant="text" data-color="neutral" type="button">See All</button></div>
+    <div class="s4-month bp-week" data-week="2026-12-16" data-today="2026-12-16" aria-label="This Week"></div>
+    <span class="bp-frame" id="bp-frame" data-fallback><img src="../../components/picture/sample.jpg" alt="The harbour"></span>
+  </section>
+</main>
+<script src="../../components/assets/icons.js"></script>
+<script src="../../components/orion.js"></script>
+</body>
+</html>

@@ -1,6 +1,6 @@
 # 0082: The Ink Track's selection is neutral, and the checker counts selections (2026-11-25)
 
-**Status:** the owner's call ("Neutral fill", 2026-11-25), built in round 0066, workstream B (review 5's N2, issue 111).
+**Status:** the owner's call ("Neutral fill", 2026-11-25), built in round 0066, workstream B (review 5's N2, issue 111). How the selection looks is amended by [0111](0111-every-ring-and-a-selection-you-can-see.md): the inverted neutral pill (`inverse-surface`, `inverse-on-surface` label), since the tint was 1.2 to 1.5:1 from the track.
 Amends [0059](0059-button-groups-and-tabs.md) (the connected button group's ink was the accent) and
 [0070](0070-one-accent-job-per-screen-brand-trial.md) (one accent selection per screen, which nothing counted). No motion pattern was added (0046).
 No check was weakened: `check-glass`, `check-accent` and the page checker each gained a proof.

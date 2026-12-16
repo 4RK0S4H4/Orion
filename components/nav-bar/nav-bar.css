@@ -156,6 +156,7 @@
   .s4-nav-item:active .s4-nav-indicator::before { opacity: var(--md-sys-state-pressed-state-layer-opacity); }
   /* focus ring around the indicator, not the whole cell */
   .s4-nav-item:focus-visible .s4-nav-indicator {
+    animation: s4-focus-in var(--_fi);
     outline: var(--s4-focus-ring-width) solid var(--s4-focus-ring-color);
     outline-offset: var(--s4-focus-ring-offset);
   }

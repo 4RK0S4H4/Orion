@@ -104,6 +104,7 @@
      turned off keeps them (data-s4-moving, set by core.js from the change until the travel is nearly over) and turns to the off
      size and color only on arrival. A checked switch keeps its on-primary handle on the primary track, travelling included. */
   .s4-switch:has(> input:focus-visible) .s4-switch-track {
+    animation: s4-focus-in var(--_fi);
     outline: var(--s4-focus-ring-width) solid var(--s4-focus-ring-color);
     outline-offset: var(--s4-focus-ring-offset);
   }
