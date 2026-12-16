@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Known Bad: A Focus Ring That Skips the Dim Start</title>
+<!-- Known-bad fixture (decisions 0105, 0110). tests/checker.mjs expects the page checker to FAIL on this page: the app draws
+     its checkbox's ring on the box the way Orion did before round 110, with no dim start, so moving focus with the keyboard
+     onto it the ring appears at full at once while every other ring dims in. Never "fix" it. -->
+<link rel="stylesheet" href="../../components/orion.css">
+<script src="../../components/orion.js" defer></script>
+<style>
+  .br-list .s4-checkbox:has(> input:focus-visible) .s4-checkbox-box { animation: none; }
+</style>
+</head>
+<body>
+<main style="padding: 16px; display: grid; gap: 16px">
+  <h1>Reminders</h1>
+  <div class="br-list" style="display: grid; gap: 8px">
+    <label class="s4-checkbox"><input type="checkbox"><span class="s4-checkbox-box" aria-hidden="true"></span>Remind Me</label>
+  </div>
+  <button class="s4-button" type="button">Save</button>
+</main>
+</body>
+</html>

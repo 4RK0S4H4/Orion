@@ -41,6 +41,7 @@ import { questionAudit } from './question.mjs';
 import { figureAudit } from './figures.mjs';
 import { fitAudit } from './fit.mjs';
 import { sectionAudit } from './sections.mjs';
+import { focusRingAudit } from './focusring.mjs';
 import { tokenProblems, fontProblems, declared, splitCss, handAudit, faceAudit } from './lessons.mjs';
 
 const argv = process.argv.slice(2);
@@ -495,6 +496,9 @@ for (const page of pages) {
     report(await audited());
     /* a focused table row's ring shows on all four sides, over pinned cells and the scroll-edge cue (issue 113) */
     if (!v.isMobile) { await p.keyboard.press('Shift'); (await p.evaluate(ringAudit)).forEach((x) => errors.add(`[${v.name}] ${x}`)); }
+    /* every focus ring dims in, on the focused control or on the part it draws its ring on (decisions 0105, 0110) */
+    const rings = async (where) => { if (!v.isMobile) (await focusRingAudit(p)).forEach((x) => errors.add(`[${v.name}${where ? ', ' + where : ''}] ${x}`)); };
+    await rings();
     const shot = join(OUT, `${label}-${v.name}.png`);
     await p.screenshot({ path: shot, fullPage: true });
     /* app shell views that were hidden on load get the same audit (screenshots show the first view only) */
@@ -504,6 +508,7 @@ for (const page of pages) {
       await p.evaluate((n) => S4.app.go(document.querySelector('.s4-app'), n), name);
       await p.waitForTimeout(900);
       report(await audited(), `view "${name}"`);
+      await rings(`view "${name}"`);
     }
     /* mid-motion (issue 70): the rail, dialogs, panels, menus, expands, accordions and pages frozen at 25, 50 and 75% */
     (await midMotion(p)).forEach((x) => errors.add(`[${v.name}] ${x}${/\((snap|late|shape|affordance)\)/.test(x) ? ' (round 0067: what moves, moves with its motion)' : /\((text scales|size animated|not Emerge|wrong side)\)/.test(x) ? ' (decision 0091: glass comes out of its cause with Emerge; only its glass layer grows)' : /\(place\)/.test(x) ? ' (issue 193: a select\'s list hangs from its field)' : /\(re-wrap\)/.test(x) ? ' (decision 0072, issue 190: what changes size keeps its words where they are)' : /\(switch clip\)/.test(x) ? ' (issue 192: Switch clips its views to the box they switch in)' : /\(leave order\)/.test(x) ? ' (issue 202, decision 0091: leaving, the words go first, then the glass)' : ': nothing may wrap or reflow while it moves (lay it out at its end size and clip or fade it)'}`));
