@@ -42,6 +42,7 @@ import { figureAudit } from './figures.mjs';
 import { fitAudit } from './fit.mjs';
 import { sectionAudit } from './sections.mjs';
 import { focusRingAudit } from './focusring.mjs';
+import { pieceAudit } from './pieces.mjs';
 import { tokenProblems, fontProblems, declared, splitCss, handAudit, faceAudit } from './lessons.mjs';
 
 const argv = process.argv.slice(2);
@@ -213,6 +214,7 @@ function audit() {
       /* a selected tab or nav item sits on the pill that slides behind it (a sibling element, not an ancestor) */
       if (n.matches('.s4-tab[aria-selected="true"], .s4-nav-item[aria-current]:not([aria-current="false"])')) { const pill = n.parentElement && n.parentElement.querySelector(':scope > .s4-tabs-indicator, :scope > .s4-nav-pill'); const pb = pill && parse(getComputedStyle(pill).backgroundColor); if (pb && pb[3] > 0) layers.push(pb); }
       /* the selected option of a connected button group sits on the ink that slides behind it (decision 0059) */
+      if (n.matches('.s4-month-day')) { const d = parse(getComputedStyle(n, '::after').backgroundColor); if (d && d[3] > 0) { layers.push(d); if (d[3] >= 1) break; } }   /* a day sits on its disc, drawn by its ::after (today, a flag, the picked day; decision 0107) */
       if (n.matches('.s4-button-group[data-s4-ink] > [aria-pressed="true"]')) { const ink = n.parentElement.querySelector(':scope > .s4-button-group-ink:not([hidden])'); const ib = ink && parse(getComputedStyle(ink, '::before').backgroundColor); if (ib) { ib[3] *= +getComputedStyle(ink).opacity; if (ib[3] > 0) layers.push(ib); } }
     }
     if (unknown || opacity < 0.99) continue;                                  /* images and fading content: skip */
@@ -529,6 +531,8 @@ for (const page of pages) {
     (await floatAudit(p)).forEach((x) => errors.add(`[${v.name}] ${x}`));
     /* small glass in one family and hero figures with whole decimals (decision 0102) */
     (await figureAudit(p)).forEach((x) => errors.add(`[${v.name}] ${x}`));
+    /* pieces an app takes from Orion: a heading with an action, a week, a picture with a quiet tile (decision 0107) */
+    { const r = await pieceAudit(p); r.errors.forEach((x) => errors.add(`[${v.name}] ${x}`)); r.warnings.forEach((x) => warnings.add(`[${v.name}] ${x}`)); }
     /* a phone has all the information: data-wide-only holds no control, heading or status (decision 0109) */
     (await fitAudit(p)).forEach((x) => errors.add(`[${v.name}] ${x}`));
     /* what the page's scripts rendered counts as written (decision 0104): a pack whose parts a script draws once the page has loaded is used */

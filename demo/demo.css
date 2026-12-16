@@ -37,3 +37,6 @@
 /* ---------- Controls: the panes flow in two columns on a wide window instead of one long strip ---------- */
 .demo-panes { columns: 2 30rem; column-gap: var(--s4-layout-gap); }
 .demo-panes > * { break-inside: avoid; margin-block-end: var(--s4-layout-gap); }
+
+/* the quiet tile on shared notes (decision 0107): a short band, so three cards stay a glance on a phone */
+.demo-shared > .s4-card { --s4-card-media-ratio: 3 / 1; }

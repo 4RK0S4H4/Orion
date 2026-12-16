@@ -7,7 +7,7 @@ Every component has a live reference page at https://4rk0s4h4.github.io/Orion/co
 
 - **Actions:** [button](#button), [icon-button](#icon-button), [button-group](#button-group), [fab](#fab)
 - **Navigation and Shell:** [app](#app), [layout](#layout), [page](#page), [top-app-bar](#top-app-bar), [nav-bar](#nav-bar), [nav-rail](#nav-rail), [tabs](#tabs), [toolbar](#toolbar), [search](#search), [desktop](#desktop), [menubar](#menubar), [doc-tabs](#doc-tabs), [statusbar](#statusbar), [commands](#commands), [breadcrumbs](#breadcrumbs), [pagination](#pagination), [stepper](#stepper)
-- **Containment and Data:** [card](#card), [pane](#pane), [fit](#fit), [list](#list), [table](#table), [stat](#stat), [meter](#meter), [board](#board), [description-list](#description-list), [divider](#divider), [avatar](#avatar), [accordion](#accordion), [expand](#expand), [empty-state](#empty-state), [states](#states), [direct](#direct), [filter](#filter), [tree](#tree), [chart](#chart), [ring](#ring), [milestones](#milestones), [timeline](#timeline), [month](#month)
+- **Containment and Data:** [card](#card), [pane](#pane), [fit](#fit), [list](#list), [table](#table), [stat](#stat), [meter](#meter), [board](#board), [description-list](#description-list), [divider](#divider), [avatar](#avatar), [picture](#picture), [accordion](#accordion), [expand](#expand), [empty-state](#empty-state), [states](#states), [direct](#direct), [filter](#filter), [tree](#tree), [chart](#chart), [ring](#ring), [milestones](#milestones), [timeline](#timeline), [month](#month)
 - **Content:** [prose](#prose), [message](#message), [code](#code), [copy](#copy)
 - **Websites:** [site](#site)
 - **Inputs:** [form](#form), [text-field](#text-field), [combobox](#combobox), [tag-input](#tag-input), [number-field](#number-field), [code-field](#code-field), [upload](#upload), [time-field](#time-field), [rating](#rating), [date-picker](#date-picker), [chip](#chip), [switch](#switch), [checkbox](#checkbox), [radio](#radio), [slider](#slider), [swatches](#swatches), [image-color](#image-color), [color-field](#color-field), [password](#password), [inline-edit](#inline-edit)
@@ -316,6 +316,18 @@ side you're heading, spatial spring for movement, effects for fades), scrolls to
 
 **Tokens:** `--s4-layout-margin-compact`, `--s4-layout-margin`, `--s4-layout-content-max`, `--s4-size-nav-bar`,
 `--s4-z-navigation`, `--s4-motion-pattern-shared-axis-distance`, `--md-sys-motion-spring-spatial`, `--md-sys-motion-spring-effects`.
+
+### A heading with an action (decision 0107)
+
+`.s4-section-head`: the heading first, then one quiet text button at its end.
+
+```html
+<div class="s4-section-head"><h2 class="s4-pane-title" id="n-h">Recent Notes</h2><button class="s4-button" data-variant="text" data-color="neutral" type="button">See All</button></div>
+```
+
+The button is neutral so the screen's one accent stays free (decisions 0070, 0085); it stays inside the box (so its focus ring is never cut),
+and on a narrow box it moves under the heading. One action a heading; more go in a menu. The page checker fails a head
+that does not start with a heading and warns on a second or loud action.
 
 ---
 
@@ -1484,6 +1496,9 @@ on-error-container, which the token build checks at AA. Forced-colors mode draws
 `--md-sys-color-surface-container-low` / `-lowest` / `-high`, `--md-sys-color-error-container`,
 `--md-sys-color-on-error-container`, `--md-sys-typescale-title-medium-*`, `--md-sys-typescale-body-medium-*`.
 
+A pane's title with an action at its end is a `.s4-section-head` holding the `.s4-pane-title` and one
+`data-variant="text" data-color="neutral"` button (decision 0107; `components/app/README.md`).
+
 ---
 
 <a id="fit"></a>
@@ -2182,6 +2197,30 @@ A person or thing as a circle: initials, a photo or an icon. Moved out of the li
 
 ---
 
+<a id="picture"></a>
+
+## Picture (decision 0107)
+
+A photo that may be missing or fail to load shows a quiet tile instead of a broken image or a gray box.
+
+```html
+<div class="s4-card-media" data-fallback>
+  <img src="harbour.jpg" alt="The harbour at dusk">
+  <span><span class="s4-icon" data-icon="image"></span><span class="s4-label-large">No Photo</span></span>
+</div>
+```
+
+- `data-fallback` goes on the frame that already sizes the picture (a card's media, a list's leading slot, an app's own
+  frame). It holds the `img` (optional) and one tile element; both fill the frame.
+- The tile shows until the photo has loaded (`picture.js` marks it `data-loaded`, and the photo fades in with State), and
+  stays if the photo fails or there is none.
+- The tile is one quiet step above what it sits on (`on-surface` 8%), with `on-surface` icon and words
+  (`on-surface-variant` fell under 4.5:1 on a tinted card). At thumbnail size, keep only the icon.
+- Part of the inputs pack. The page checker fails a `data-fallback` frame with no tile, and warns on a photo that failed
+  outside one.
+
+---
+
 <a id="accordion"></a>
 
 ## Accordion
@@ -2810,10 +2849,18 @@ Four marks, all filled (nothing outlined, nothing hatched):
 | `data-legend` | draws the key under the grid | — |
 | `data-week-start` | `0` Sunday, `1` Monday | 0 |
 | `data-min`, `data-max` | `YYYY-MM`: how far you can page | — |
+| `data-week` | one week as a joined track; `YYYY-MM-DD` names a day in it (empty: this week) | — |
+| `data-icons` | JSON, date to an icon name under that day (its words in `data-mark-labels`) | — |
 
 Tapping a day presses it and fires `s4-select` (`{ date, marks }`); show what is on that day right below the month
-(placement ladder: in place first). Paging fires `s4-month`. `S4.month.set(el, { month, marks, today })`,
+(placement ladder: in place first). Paging fires `s4-month` (`{ month, week }`). `S4.month.set(el, { month, week, icons, marks, today })`,
 `S4.month.select(el, date)`. Arrow keys move between days.
+
+**One week (decision 0107).** `data-week` draws the week holding that day (or this week) as one joined tonal track:
+48 tall days, the title is the range ("December 14 – 20"), the arrows page a week. An icon under a day (`data-icons`, at
+most one a day: done, under way, planned) is read out with its words. It is a reading first: today is the one filled day,
+a tapped day is a neutral selection (one accent job, decision 0070), and a band would not show on the track, so a week
+uses icons, dots and flags only.
 
 **Do**
 - Keep the same marks meaning the same thing across the app, and show the key.

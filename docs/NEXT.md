@@ -19,6 +19,16 @@ hue), labels 8 to 13:1: not changed; say if they should get the same treatment. 
 their budgets (44, 40); the next core change wins room first. **Next:** the owner checks
 [`components/button-group/button-group.html`](../components/button-group/button-group.html) at 390 in both modes and tabs
 through a form; merge into `main` (ships in 2.0.0).
+## Now (2026-12-16, round 108, branch `round108/app-pieces`): apps tailor, Orion supplies (decision 0107), for 2.0.0
+
+The owner answered the App Pieces lab. Decision [0107](decisions/0107-apps-tailor-orion-supplies.md): Orion for everything it
+has, signature pieces from its rules in the app's stylesheet, promoted on a second app. Built: a heading with an action
+(`.s4-section-head`, core; [`components/pane/pane.html`](../components/pane/pane.html#heading-action)), the connected week
+(`.s4-month[data-week]`, data pack; [`components/month/month.html`](../components/month/month.html)), a picture with a quiet
+tile (`data-fallback`, inputs pack; [`components/picture/picture.html`](../components/picture/picture.html)); all three in the
+Showcase's Home. The lead card, number tiles and the step screen are recipes in `skill/orion/references/patterns.md`.
+`pieces.mjs` with `bad-pieces.html` and `loud-pieces.html`. Room won in the minifier, no budget raised. CHANGELOG under
+`[Unreleased]` (2.0.0). **Next:** the owner checks the three pages and the Showcase Home at 390.
 
 ## Now (2026-12-15, round 107, branch `round107/color-and-fit`): color from a picture, and fit to the box
 

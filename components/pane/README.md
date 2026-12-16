@@ -54,3 +54,6 @@ on-error-container, which the token build checks at AA. Forced-colors mode draws
 **Tokens:** `--s4-shape-pane`, `--s4-space-4`, `--s4-space-6`, `--s4-breakpoint-medium`,
 `--md-sys-color-surface-container-low` / `-lowest` / `-high`, `--md-sys-color-error-container`,
 `--md-sys-color-on-error-container`, `--md-sys-typescale-title-medium-*`, `--md-sys-typescale-body-medium-*`.
+
+A pane's title with an action at its end is a `.s4-section-head` holding the `.s4-pane-title` and one
+`data-variant="text" data-color="neutral"` button (decision 0107; `components/app/README.md`).

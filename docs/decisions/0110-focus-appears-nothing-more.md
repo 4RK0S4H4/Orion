@@ -14,4 +14,4 @@
 - The ring's animation is a color change (`outline-color`, a table cell's `border-color`) in the State pattern, which is State's own (0046), so no motion exception.
 
 ## Room (budgets never raised)
-Core css was 45054 of 45056 bytes gzip before round 110. Won: the text field's dead ring shadow (`--_ring: 0px` and its `0 0 0 var(--_ring)` box-shadow, and the composer's `--_ring: 0px`), and the minifier drops the spaces around `*` and `/` between two values (calc, grid-area, rgb alpha, container), which every bundle gets. With 0111's own saving core css is smaller than before the round.
+Room was won before adding (core css was 2 bytes under its budget when the round began): the text field's dead ring shadow (`--_ring: 0px` and its `0 0 0 var(--_ring)` box-shadow, and the composer's `--_ring: 0px`), and 0111's single ink alpha. With the rings in, core css is 28 bytes gzip smaller than before (44799 against 44827 on round 108's minifier); core js is unchanged; the data, inputs, commands and desktop packs grow by their own ring rules (10 to 42 bytes each), within their budgets.
