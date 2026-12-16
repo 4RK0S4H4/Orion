@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Known Bad: A Button Group That Recolors Its Labels</title>
+<!-- Known-bad fixture (decision 0112). tests/checker.mjs expects the page checker to FAIL on this page: the app brings back
+     decision 0111's timed recolor, the selected option's own label turned to the ink's color after an 80ms wait, instead of
+     the label changing where the pill covers it. Never "fix" it. -->
+<link rel="stylesheet" href="../../components/orion.css">
+<script src="../../components/orion.js" defer></script>
+<style>
+  .bg-recolor[data-s4-ink] > * { transition-delay: 80ms; }
+  .bg-recolor[data-s4-ink] > [aria-pressed="true"] { --_fg: var(--_on-ink); }
+</style>
+</head>
+<body>
+<main style="padding: 16px; display: grid; gap: 16px">
+  <h1>Spending</h1>
+  <div class="s4-button-group bg-recolor" data-connected data-select="single" aria-label="Period">
+    <button class="s4-button" type="button" aria-pressed="false">Day</button>
+    <button class="s4-button" type="button" aria-pressed="true">Week</button>
+    <button class="s4-button" type="button" aria-pressed="false">Month</button>
+  </div>
+</main>
+</body>
+</html>
