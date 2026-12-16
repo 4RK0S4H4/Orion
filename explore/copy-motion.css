@@ -1,0 +1,27 @@
+/* Copy motion lab drafts (explore/review-copy-motion.html). Not part of Orion: nothing in components/ reads this.
+   The owner's two notes on copy boxes (2026-12-15): the copy icon turning into the check feels static, and a copy box
+   lights up brighter for a split second when you click it. Two questions: how the icon changes (the draws are in
+   lib/copy-motion.js, which animates the icon's pictures with transform and opacity on Orion's springs) and what the box
+   itself does (below, by [data-cmf] on the demo). Tokens only, logical properties, in Orion's components layer. */
+@layer s4.components {
+  .cm-demo { display: flex; flex-direction: column; gap: var(--s4-space-3); padding: var(--s4-space-4); min-inline-size: 0; }
+  .cm-demo > .s4-label, .cm-demo > p { margin: 0; color: var(--md-sys-color-on-surface-variant); font-size: var(--md-sys-typescale-label-medium-size); line-height: var(--md-sys-typescale-label-medium-line-height); }
+  .cm-demo .s4-code { margin: 0; }
+  .cm-demo .s4-copy-list { margin: 0; }
+
+  /* icon option C: a round neutral fill grows behind the check (Ink) and goes with it */
+  .cm-demo[data-cm="circle"] .s4-icon { isolation: isolate; }
+  .cm-demo[data-cm="circle"] .s4-icon::before {
+    content: ""; grid-area: 1 / 1; place-self: center; z-index: -1; inline-size: 175%; block-size: 175%; border-radius: 50%; pointer-events: none;
+    background: color-mix(in srgb, var(--md-sys-color-on-surface) 14%, transparent); opacity: 0;
+  }
+
+  /* the box's own answer to a copy (the flash is copy.css's: a layer that lights up on State and goes) */
+  .cm-demo[data-cmf="none"] .s4-copy[data-s4-flash]::after { opacity: 0; }                                  /* nothing lights up; the icon says it */
+  .cm-demo[data-cmf="soft"] .s4-copy::after { transition: opacity var(--s4-motion-morph-calm); }            /* a slow, calm, lower layer */
+  .cm-demo[data-cmf="soft"] .s4-copy[data-s4-flash]::after { opacity: calc(var(--md-sys-state-dragged-state-layer-opacity) * 0.5); }
+  .cm-demo[data-cmf="press"] .s4-copy { transition: transform var(--s4-motion-ink); }                       /* the box dips and springs back, nothing brightens */
+  .cm-demo[data-cmf="press"] .s4-copy[data-s4-flash] { transform: scale(0.98); }
+  .cm-demo[data-cmf="press"] .s4-copy[data-s4-flash]::after { opacity: 0; }
+  @media (prefers-reduced-motion: reduce) { .cm-demo[data-cmf] .s4-copy, .cm-demo[data-cmf] .s4-copy::after { transition: none; } }
+}

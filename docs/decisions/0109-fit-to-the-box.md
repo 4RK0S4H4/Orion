@@ -30,7 +30,7 @@ the window. The app shell keeps its window classes (nav bar or rail, one pane or
 
 ## Where it bends a rule
 - An app's own unnamed `@container` rule inside a split pane, card or panel now measures that box; a rule meant for the whole
-  app names it (`@container s4-app (…)`). Listed as a judgment item in the 1.3.0 migration.
+  app names it (`@container s4-app (…)`). Listed as a judgment item in the next release's migration (`migrations/2.0.0.json`, `2.0.0-fit-box`).
 - Dialogs are not boxes: they size to their content (`fit-content`), and a box cannot. Their contents are a question and two
   or three answers.
 - The full bundle's budget grows by the new packs' own sizes (decision 0099): css 67 -> 68, js 127 -> 129, with 0108.

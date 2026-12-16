@@ -6,7 +6,7 @@ All notable changes to Orion are recorded here. The format follows [Keep a Chang
 - **Minor**: new tokens, components, variants or skill guidance that existing apps can ignore.
 - **Patch**: fixes that bring output back in line with the documented rules (contrast, bugs, docs).
 
-## [1.3.0] - Unreleased
+## [Unreleased]
 
 Round 107 (decisions 0108 and 0109, the owner's answers to the Color From a Picture and Fit to the Box lab, 2026-12-15, branch `round107/color-and-fit`).
 
@@ -14,8 +14,17 @@ Round 107 (decisions 0108 and 0109, the owner's answers to the Color From a Pict
 - Changed: pieces fit their box, not the window (decision 0109): split panes, cards and panels are size containers like panes, forms and tables; a list's tighter gaps (box under 300), a stepper's labels (box under 480) and a filter's scrolling row (box under 600) follow their box. The shell keeps its window classes. A pane's padding still follows the window class. The demo and every template are identical at 390, 1024, 1280 and 1600 except lists in boxes under 300 (4px tighter).
 - Added: the `fit` pack (`components/fit/`): `data-wide-only` (extra information only in a box 600 wide or more), `.s4-card[data-adapt]` (picture beside the words from a 400 card), `.s4-dl[data-adapt]` (two columns of rows from 600). The rule: a phone has all the information; a wide box adds, never removes. The page checker fails a control, heading or status inside `data-wide-only` (`tests/fixtures/bad-wide-only.html`); `npm run test:fit` measures it.
 - Changed: pack detection reads one level below `S4` (`S4.theme.fromImage`).
-- Migration (judgment): an app's own unnamed `@container` rule inside a split pane, card or panel now measures that box; name `s4-app` for a rule meant for the whole app.
+- Migration (judgment): an app's own unnamed `@container` rule inside a split pane, card or panel now measures that box; name `s4-app` for a rule meant for the whole app (`migrations/2.0.0.json`, `2.0.0-fit-box`).
 - Build: full bundle budget css 67 -> 68, js 127 -> 129 by the two new packs' own sizes (decision 0099); pack budgets fit 1, imagecolor 3; the full page's network budget 340 -> 344 KB (the packs' 4.3 KB in orion.css and orion.js; the Showcase transfers 343.1). Core css 43.84 -> 43.87 of 44, core js 39.83 -> 39.84 of 40; no other budget raised.
+
+## [1.3.0] - 2026-12-16
+
+Round 106 (the owner's notes on the copy page, 2026-12-15, branch `round106/copy-polish`).
+
+- Fixed: a floating layer stays on its anchor while anything scrolls (issue 215). A menu, a select's list, Copy All As, a submenu, a rich tooltip, an anchored question, the date picker and the color field's panel were placed once, when they opened, and stayed where they were on the screen when the page or a pane scrolled. `S4.position` now remembers the anchor and its options and core places every open layer again on each scroll (capture, passive) and resize event; when the anchor leaves the screen or the scroller it sits in, a menu and a rich tooltip close (focus back on the anchor, never `<body>`) through the new `s4-anchor-out` event and a question and the date picker keep following. The menu's, the date picker's and the color field's own resize and scroll listeners are gone. `npm run test:follow` (`tests/follow.mjs`) fails on the build before.
+- Fixed: a table that copies showed `cursor: copy` (an old arrow with a plus) on its cells (issue 216); it shows the pointer like a copy box. Orion's other non-default cursors (grab, resize) name what a drag does and stay.
+- Changed: core js 40.0 of 40 KB again after the fix (the color field places with `S4.position`, `S4.position` shares one clamp, the legacy `Spacebar` key name is gone, the version-stamp warning is shorter); no budget raised.
+- Added: the Copy Motion review lab (`explore/review-copy-motion.html`, issues 217 and 218): how the copy icon turns into its check (shrink and pop, turn over, a round fill, today's cross-fade) and what a copy box does when clicked (no flash, a soft slow layer, a dip, today's flash), with the scrubber. Drafts only (`explore/copy-motion.css`, `explore/lib/copy-motion.js`); the copy component is unchanged until the owner picks.
 
 Round 105 (decision 0106, sections you can see, 2026-12-15, branch `round105/sections`): from the Meal Plan app's Sunday prep and Plan screens.
 

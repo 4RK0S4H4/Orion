@@ -25,7 +25,7 @@
     /* the app's stamp (decision 0075): <meta name="orion" content="1.2.0"> says which Orion the markup was written for;
        loading another version's files is a half-done upgrade, so say so (the page checker fails S4: warnings) */
     var stamp = document.querySelector('meta[name="orion"]'), said = stamp && (stamp.getAttribute('content') || '').trim();
-    if (said && said !== S4.version) console.warn('S4: this page is stamped Orion ' + said + ' (meta name="orion") but loads Orion ' + S4.version + '; run <skill>/scripts/upgrade.mjs or load ' + said);
+    if (said && said !== S4.version) console.warn('S4: this page is stamped Orion ' + said + ' (meta name="orion") but loads Orion ' + S4.version);
     new MutationObserver(function (list) {
       list.forEach(function (m) { m.addedNodes.forEach(function (n) { if (n.nodeType === 1 && !n.closest('[data-s4-skip]')) S4.init(n); }); });
     }).observe(document.body, { childList: true, subtree: true });
@@ -125,19 +125,19 @@
   /* place popup next to anchor (menus, tooltips, pickers, anchored questions): below (or above if it doesn't fit), start- or end-aligned, kept inside the viewport */
   S4.position = function (popup, anchor, opts) {
     opts = opts || {};
+    popup._s4pin = [anchor, opts];   /* kept attached while anything scrolls (below) */
     var gap = opts.gap != null ? opts.gap : 4, m = 8, a = anchor.getBoundingClientRect(), p = popup.getBoundingClientRect();
     /* a select's list hangs from the whole field, not from the text inside it: its start edge, its width, below its box
        (issue 193: it started 12px in, stuck out past the end) */
     var f = anchor._s4field && anchor._s4field.getBoundingClientRect();   /* text-field.js names the field */
     if (f) a = { left: f.left, right: f.right, top: a.top, bottom: a.bottom };
     var vw = root.clientWidth, vh = root.clientHeight;
+    var put = function (x, y) { popup.style.left = Math.max(m, Math.min(x, vw - m - p.width)) + 'px'; popup.style.top = Math.max(m, Math.min(y, vh - m - p.height)) + 'px'; };   /* kept inside the screen */
     var rtl = getComputedStyle(anchor.nodeType === 1 ? anchor : root).direction === 'rtl';   /* the anchor may be a plain rectangle (date picker) */
     if (opts.side) {   /* beside the anchor (a submenu): at its inline end, flipped to the other side when there is no room */
       var pad = opts.inset || 0;
-      var after = rtl ? a.left - gap - p.width >= m : a.right + gap + p.width <= vw - m;
-      var x = (rtl ? !after : after) ? a.right + gap : a.left - gap - p.width;
-      var y = Math.max(m, Math.min(a.top - pad, vh - m - p.height));
-      popup.style.left = Math.max(m, Math.min(x, vw - m - p.width)) + 'px'; popup.style.top = y + 'px';
+      var x = (rtl ? a.left - gap - p.width >= m : a.right + gap + p.width > vw - m) ? a.left - gap - p.width : a.right + gap;
+      put(x, a.top - pad);
       return 'top';
     }
     var below = a.bottom + gap + p.height <= vh - m || a.top - gap - p.height < m;
@@ -145,11 +145,20 @@
     /* start and end are inline: in right-to-left the start edge is the right one */
     var end = opts.align === 'end' || (opts.align !== 'start' && (rtl ? a.right - p.width < m : a.left + p.width > vw - m));
     var left = end !== rtl ? a.right - p.width : a.left;
-    left = Math.max(m, Math.min(left, vw - m - p.width));
-    top = Math.max(m, Math.min(top, vh - m - p.height));
-    popup.style.left = left + 'px'; popup.style.top = top + 'px';
+    put(left, top);
     return below ? 'top' : 'bottom';
   };
+  /* a floating layer stays attached to its anchor while the page or any scroller scrolls (issue 2026-12-15): placed again once a
+     frame; when its anchor has left the screen it gets s4-anchor-out (a menu or a rich tip closes on it; a dialog just follows) */
+  var refollow = function () {   /* scroll and resize events come once a frame at most */
+    var sees = function (r, c) { return c.top <= r.bottom && c.bottom >= r.top && c.left <= r.right && c.right >= r.left; };
+    document.querySelectorAll(':popover-open, dialog[open]').forEach(function (p) {
+      var at = p._s4pin, r = at && at[0].getBoundingClientRect(), n = at && at[0].parentElement, ok = r && sees(r, new DOMRect(0, 0, innerWidth, innerHeight));
+      for (; ok && n; n = n.parentElement) ok = getComputedStyle(n).overflow === 'visible' || sees(r, n.getBoundingClientRect());   /* in the screen and in every scroller it sits in */
+      if (r) ok ? S4.position(p, at[0], at[1]) : S4.util.emit(p, 's4-anchor-out');
+    });
+  };
+  addEventListener('scroll', refollow, { capture: true, passive: true }); addEventListener('resize', refollow);
 
   /* ---------- motion ---------- */
   var reduce = matchMedia('(prefers-reduced-motion: reduce)');
@@ -671,7 +680,7 @@
         if (e.shiftKey) this.extend(at == null ? to : at, false, 'range');
         return true;
       }
-      if (k === ' ' || k === 'Spacebar') {
+      if (k === ' ') {
         if (!this.ok(i)) return false;
         e.preventDefault();
         if (e.shiftKey) this.extend(i, mod, 'range'); else this.toggle(i, undefined, 'toggle');
@@ -4042,7 +4051,7 @@ S4.register('accordion', function (scope) {
       if (i >= 0) {
         var k = e.key, mod = e.ctrlKey || e.metaKey, cols = columns(el), rtl = getComputedStyle(el).direction === 'rtl';
         /* a plain Space opens the item until something is selected (it is a button), then adds or removes it */
-        if ((k === ' ' || k === 'Spacebar') && !e.shiftKey && !mod && !el.hasAttribute('data-selecting')) return;
+        if ((k === ' ') && !e.shiftKey && !mod && !el.hasAttribute('data-selecting')) return;
         if (cols > 1 && (k === 'ArrowLeft' || k === 'ArrowRight') && !e.altKey) {
           var step = (k === 'ArrowRight') !== rtl ? 1 : -1, to = Math.max(0, Math.min(m.n() - 1, i + step));
           e.preventDefault(); m.o.focus(to); if (e.shiftKey) m.extend(to, false, 'range'); return;
@@ -4051,7 +4060,7 @@ S4.register('accordion', function (scope) {
           var to2 = Math.max(0, Math.min(m.n() - 1, i + (k === 'ArrowDown' ? cols : -cols)));
           e.preventDefault(); if (e.shiftKey && m.index(m.anchor) < 0) m.setAnchor(i); m.o.focus(to2); if (e.shiftKey) m.extend(to2, false, 'range'); return;
         }
-        if (m.keydown(e, i)) { if (k === ' ' || k === 'Spacebar') swallow = Date.now(); return; }
+        if (m.keydown(e, i)) { if (k === ' ') swallow = Date.now(); return; }
         if ((k === 'ArrowDown' || k === 'ArrowUp' || ((k === 'Home' || k === 'End') && e.target === face(item))) && !e.altKey && !mod) {
           e.preventDefault(); m.o.focus(k === 'Home' ? 0 : k === 'End' ? m.n() - 1 : Math.max(0, Math.min(m.n() - 1, i + (k === 'ArrowDown' ? 1 : -1)))); return;
         }
@@ -9325,7 +9334,7 @@ S4.register('text-field', function (scope) {
       return { left: f.left, right: f.right, width: f.width, top: b.top, bottom: b.bottom, height: b.height };
     } };
     function place() {
-      if (PHONE.matches) { popup.style.left = ''; popup.style.top = ''; return 'top'; }
+      if (PHONE.matches) { popup.style.left = popup.style.top = ''; popup._s4pin = 0; return 'top'; }
       return S4.position(popup, anchor, { gap: 4 });
     }
     p.place = place;
@@ -9341,7 +9350,7 @@ S4.register('text-field', function (scope) {
       var f = parse(focus); view.y = f.getFullYear(); view.m = f.getMonth(); mode = 'days';
       render();
       try { popup.showPopover(); } catch (e) { popup.setAttribute('data-open', ''); }
-      p.from = place();
+      place();
       if (open.indexOf(p) < 0) open.push(p);
       btn.setAttribute('aria-expanded', 'true');
       S4.transition.emerge(popup, { from: btn });
@@ -9407,9 +9416,7 @@ S4.register('text-field', function (scope) {
       p.close(false);
     });
   }, true);
-  var replace = function () { open.forEach(function (p) { if (!p.closing) p.from = p.place(); }); };
-  window.addEventListener('resize', replace);
-  window.addEventListener('scroll', replace, { capture: true, passive: true });
+  window.addEventListener('resize', function () { open.forEach(function (p) { if (!p.closing) p.place(); }); });   /* scrolling is core's (S4.position follows the anchor) */
 })();
 
 /* ---- checkbox/checkbox.js ---- */
@@ -9888,17 +9895,8 @@ S4.register('theme-controls', function (scope) {
         document.addEventListener('s4-theme', function (e) { var s = (e.detail || S4.theme()).seed; set(s || '#000000', false, true); });
       }
 
-      function place() {
-        if (!panel.matches(':popover-open')) return;
-        var r = sw.getBoundingClientRect(), fr = f.getBoundingClientRect(), p = panel.getBoundingClientRect();
-        var vv = window.visualViewport, top0 = vv ? vv.offsetTop : 0, vh = vv ? vv.height : innerHeight, vw = document.documentElement.clientWidth, m = 8;
-        var below = r.bottom + 8 + p.height <= top0 + vh - m || r.top - 8 - p.height < top0 + m;
-        var rtl = getComputedStyle(f).direction === 'rtl';
-        var left = rtl ? fr.right - p.width : fr.left;
-        panel.style.left = Math.max(m, Math.min(left, vw - m - p.width)) + 'px';
-        panel.style.top = Math.max(top0 + m, below ? r.bottom + 8 : r.top - 8 - p.height) + 'px';
-        panel.dataset.side = below ? 'below' : 'above';
-      }
+      /* hangs from the swatch, at the field's start edge (as a select's list does); core keeps it there while anything scrolls */
+      function place() { sw._s4field = f; S4.position(panel, sw, { gap: 8 }); }
       function open() {
         if (openPanel && openPanel !== close) openPanel();
         try { panel.showPopover(); } catch (e) { return; }
@@ -9924,7 +9922,6 @@ S4.register('theme-controls', function (scope) {
       });
       panel.addEventListener('keydown', function (e) { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); } else if (e.key === 'Tab') { var foc = panel.querySelectorAll('.s4-swatch[tabindex="0"], .s4-color-field-hue'); if (!e.shiftKey && document.activeElement === foc[foc.length - 1]) { e.preventDefault(); close(); } else if (e.shiftKey && document.activeElement === foc[0]) { e.preventDefault(); close(); } } });
       document.addEventListener('pointerdown', function (e) { if (panel.matches(':popover-open') && !panel.contains(e.target) && !sw.contains(e.target)) close(false); }, true);
-      window.addEventListener('resize', place);
       input.addEventListener('input', function (e) { if (!e.isTrusted) return; var h = hex(input.value); if (h) { value = h; paint(); S4.util.emit(f, 's4-change', { value: h }); if (theme) S4.theme({ seed: h === '#000000' ? null : h }); } sync(); });
       input.addEventListener('blur', function () { var h = hex(input.value); if (h) input.value = h.toUpperCase(); sync(); if (!inForm && !input.validity.valid) f.setAttribute('data-error', input.validationMessage); });
       new MutationObserver(function () { sw.disabled = input.disabled; }).observe(input, { attributes: true, attributeFilter: ['disabled'] });
@@ -10350,9 +10347,9 @@ S4.register('skeleton', function (scope) {
       close(m, false);
     });
   }, true);
-  window.addEventListener('resize', function () {
-    document.querySelectorAll('.s4-menu:popover-open').forEach(function (m) { if (m._s4anchor && !m._s4parent) S4.position(m, m._s4anchor, { align: m.dataset.align }); else if (m._s4parent) close(m, false); });
-  });
+  /* core keeps an open menu on its anchor while anything scrolls or the window resizes; once the anchor has left the screen the menu closes (focus back on it, unscrolled) */
+  document.addEventListener('s4-anchor-out', function (e) { if (e.target.classList.contains('s4-menu')) close(e.target); });
+
 })();
 
 /* ---- dialog/dialog.js ---- */
@@ -10401,7 +10398,7 @@ S4.register('skeleton', function (scope) {
   function place(d) {
     var on = question(d) && shown(d._s4anchor) && !narrow() && S4.position;
     d.toggleAttribute('data-s4-anchored', !!on);
-    d.style.left = d.style.top = '';
+    d.style.left = d.style.top = ''; d._s4pin = 0;
     if (on) S4.position(d, d._s4anchor, { gap: 8 });
     return on;
   }
@@ -10918,6 +10915,7 @@ S4.register('fast-index', function (scope) {
       rt.addEventListener('pointerleave', function () { if (!pinned) t = setTimeout(close, 300); });
       anchor.addEventListener('focus', function () { if (anchor.matches(':focus-visible')) open(); });
       anchor.addEventListener('click', function (e) { e.preventDefault(); pinned = !pinned; pinned ? open() : close(); });
+      rt.addEventListener('s4-anchor-out', close);   /* core keeps it on its anchor while anything scrolls */
       rt.addEventListener('toggle', function (e) { if (e.newState === 'closed') { anchor.setAttribute('aria-expanded', 'false'); pinned = false; } });
     });
   });

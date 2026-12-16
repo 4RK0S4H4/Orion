@@ -13,9 +13,20 @@ path themes; the `imagecolor` pack and the `.s4-image-color` pattern) and [0109]
 lay themselves out by their box; split panes, cards and panels are boxes; "a phone has all the information; a wide box
 adds, never removes"; the `fit` pack with `data-wide-only`, `.s4-card[data-adapt]`, `.s4-dl[data-adapt]`). Pages:
 [`components/fit/fit.html`](../components/fit/fit.html), [`components/image-color/image-color.html`](../components/image-color/image-color.html).
-**Next:** the owner checks both at 390 and desktop; merge into `main`. Not yet adopted in templates (none has a card with a
+**Next:** the owner checks both at 390 and desktop; merge into `main`; ships in the next release after 1.3.0 (2.0.0), under `## [Unreleased]` in the CHANGELOG. Not yet adopted in templates (none has a card with a
 picture); a later round may use `data-wide-only` in the dashboard and list-detail templates. Dialogs are not boxes (they
 size to their content).
+
+## Now (2026-12-15, round 106, branch `round106/copy-polish`): copy polish, the lab waiting for the owner
+
+The owner's notes on the copy page (issues 215 to 218). **Done:** a floating layer (menu, select, Copy All As, submenu,
+rich tooltip, anchored question, date picker, color panel) now stays on its anchor while the page or any pane scrolls and
+closes (menus, rich tips) when the anchor leaves the screen: core places open layers again on scroll and resize
+(`S4.position` remembers the anchor), `npm run test:follow`, spec §8; table cells that copy show the pointer, not
+`cursor: copy`. **Waiting:** [`explore/review-copy-motion.html`](../explore/review-copy-motion.html), two questions (the
+copy icon's change to the check in four ways, and what a copy box does when clicked in four ways); nothing in the
+component changes until the owner picks. **Room:** core js is 40.0 of 40 KB (no byte left), the full bundle's js 126.9 of
+127; the next change to core, menus, dialogs or tooltips wins room first.
 
 ## Now (2026-12-15, round 105, branch `round105/sections`): sections you can see, built
 

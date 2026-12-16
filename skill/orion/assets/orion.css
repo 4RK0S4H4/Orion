@@ -9021,7 +9021,7 @@
   .s4-table:is([data-copy-cells], [data-copy-range]) tr[tabindex]:not(:focus-visible) { --_state: 0; }
   .s4-table[data-s4-copied="rows"] tbody tr:is([aria-selected], :has(> [data-check] :checked)) { background: none; color: inherit; }
   .s4-table[data-s4copy] td[tabindex]:not([data-pin]) { position: relative; }
-  .s4-table[data-s4copy] td[tabindex]:not([data-edit]) { cursor: copy; outline: none; }   /* its ring is its layer's (below) */
+  .s4-table[data-s4copy] td[tabindex]:not([data-edit]) { cursor: pointer; outline: none; }   /* its ring is its layer's (below) */
   :is(.s4-copy-shape, .s4-table[data-s4copy] tr:not(:focus-visible) > td[tabindex]:not([data-edit]))::after {
     content: ""; position: absolute; inset: var(--s4-space-1); border-radius: var(--s4-shape-list-segment);
     background-color: color-mix(in srgb, var(--_c, var(--md-sys-color-on-surface)) calc(var(--_o, 0) * 100%), transparent);
