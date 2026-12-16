@@ -3242,38 +3242,47 @@
      decisions 0025 and 0052): it has the fill's corners on the free side and the same corner at the seam, so a pressed
      option is a pill lit inside the fused pill */
   .s4-button-group[data-connected] > :is(.s4-button, .s4-icon-button)::before { border-radius: var(--_r); }
-  /* … with one choice, the ink is one pill behind the options that slides to the selected one (button-group.js) */
-  .s4-button-group[data-connected][data-s4-ink] > [aria-pressed="true"] { --_bg: transparent; }
-  /* a label turns as the ink arrives under it, not before: it waits as Emerge's content waits for its glass (none under
-     reduced motion), so a light label never sits on the light track nor a dark one on the ink (decision 0111) */
-  .s4-button-group[data-s4-ink] > * { transition-delay: calc(var(--s4-motion-emerge-delay) * var(--_travel-on)); }
+  /* … with one choice, the ink is one pill that slides to the selected option (button-group.js). Its words are not
+     recoloured: the real labels keep the track's color, and the pill, drawn over them, holds a copy of every label in its
+     own color, held still against the track (the pill moves by transform, its labels by the opposite one), so a label turns
+     exactly where the pill covers it, a wipe that follows the pill with no timed color change (decision 0112, amending 0111) */
+  .s4-button-group[data-connected][data-s4-ink] > [aria-pressed="true"] { --_bg: transparent; --_fg: var(--_rest); }
   .s4-button-group-ink {
     position: absolute;
     inset: 0;
-    z-index: 0;
+    z-index: 3;
     border-radius: inherit;
     overflow: clip;                 /* a lively overshoot never leaves the track */
     pointer-events: none;
+    user-select: none;
   }
-  /* two copies of the pill, drawn as one shape: the front one on Ink, the back one on calm Ink (ink leaving), so the
-     edge in the direction of travel leads and the other trails, then they land together */
-  .s4-button-group-ink::before,
-  .s4-button-group-ink::after {
-    content: "";
-    position: absolute;
-    left: 0;                        /* physical: button-group.js measures physical offsets */
-    top: 0;
-    inline-size: var(--_iw, 0px);
-    block-size: var(--_ih, 0px);
-    border-radius: min(calc(var(--_ih, 0px) / 2), var(--s4-shape-control));
+  /* two copies of the pill, drawn as one shape: the back one on calm Ink (ink leaving), the front one on Ink, so the edge in
+     the direction of travel leads and the other trails, then they land together. Each is opaque and carries the labels, so
+     where they overlap the front one hides the back one's words: nothing is drawn twice */
+  .s4-button-group-ink > *,
+  .s4-button-group-ink > * > * { position: absolute; left: 0; top: 0; }   /* physical: button-group.js measures physical offsets */
+  .s4-button-group-ink > * {
+    --_m: var(--s4-motion-ink-calm);
+    inline-size: var(--_width, 0px);
+    block-size: var(--_height, 0px);
+    border-radius: min(calc(var(--_height, 0px) / 2), var(--s4-shape-control));
     background: var(--_ink);
-    transform: translate(var(--_ix, 0px), var(--_iy, 0px));
+    color: var(--_on-ink);
+    overflow: clip;
+    transform: translate(var(--_left, 0px), var(--_top, 0px));
   }
-  .s4-button-group-ink[data-animate]::before {
-    transition: transform var(--s4-motion-ink), inline-size var(--s4-motion-ink), block-size var(--s4-motion-ink);
-  }
-  .s4-button-group-ink[data-animate]::after {
-    transition: transform var(--s4-motion-ink-calm), inline-size var(--s4-motion-ink-calm), block-size var(--s4-motion-ink-calm);
+  .s4-button-group-ink > :last-child { --_m: var(--s4-motion-ink); }
+  .s4-button-group-ink > * > * { transform: translate(calc(-1 * var(--_left, 0px)), calc(-1 * var(--_top, 0px))); }
+  .s4-button-group-ink[data-animate] > * { transition: transform var(--_m), inline-size var(--_m), block-size var(--_m); }
+  .s4-button-group-ink[data-animate] > * > * { transition: transform var(--_m); }
+  /* each copy sits on its option's box, laid out as the option is (button-group.js copies its padding, gap and type) */
+  .s4-button-group-ink > * > * > * {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    overflow-wrap: anywhere;
   }
 
   /* a disabled option is faded words on the track */
@@ -3283,8 +3292,10 @@
     --_outline: transparent;
   }
   .s4-button-group[data-connected] > :is(.s4-button, .s4-icon-button):is(:disabled, [aria-disabled="true"]) { --_bg: transparent; }
-  /* the focus ring stays above the neighbours */
-  .s4-button-group[data-connected] > :focus-visible { z-index: 2; }
+  /* the focus ring stays above the neighbours and the ink; the selected option's own words are the ink's copy, so it stays
+     under the ink (its ring is outside the pill) */
+  .s4-button-group[data-connected] > :focus-visible { z-index: 4; }
+  .s4-button-group[data-s4-ink] > [aria-pressed="true"]:focus-visible { z-index: 2; }
 
   /* on glass, the glass is the track (a fill under it would stack two tints) and every label on it is on-surface; the
      selected option is the same inverted pill, solid as a filled button on a glass toolbar (decision 0111) */

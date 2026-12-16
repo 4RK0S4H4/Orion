@@ -18,6 +18,8 @@ S4.buttonGroup = {
 };
 S4.register('button-group', function (scope) {
   var ITEM = '.s4-button, .s4-icon-button';
+  /* what a label's copy in the ink takes from its option, so it lays out as the option does (decision 0112) */
+  var TYPE = 'padding-left padding-right column-gap font-family font-size font-weight line-height letter-spacing --s4-icon-size'.split(' ');
   S4.util.all(scope, '.s4-button-group').forEach(function (g) {
     if (!S4.util.once(g, 'buttonGroup')) return;
     if (!g.hasAttribute('role')) g.setAttribute('role', 'group');
@@ -93,44 +95,50 @@ S4.register('button-group', function (scope) {
   });
 
   /* the Ink Track: one ink pill (two copies of it, the front edge on Ink and the back on calm Ink: see the stylesheet)
-     placed over the pressed option; the stylesheet moves it, the script only says where */
+     placed over the pressed option; the stylesheet moves it, the script only says where. Each copy of the pill carries a
+     copy of every label, placed on its option and held still against the track, so a label turns exactly where the pill
+     covers it (decision 0112); the real labels stay the ones a person and a screen reader use */
   function inkTrack(g, mode, items, pressed) {
-    var ink = document.createElement('span');
+    var ink = g.insertBefore(document.createElement('span'), g.firstChild), placed = false;
     ink.className = 's4-button-group-ink';
     ink.setAttribute('aria-hidden', 'true');
-    g.insertBefore(ink, g.firstChild);
-    var placed = false;
+    ink.innerHTML = '<span><span></span></span><span><span></span></span>';
+    var layers = [ink.firstChild.firstChild, ink.lastChild.firstChild];
     function attr(el, name, on) { if (el.hasAttribute(name) !== on) el.toggleAttribute(name, on); }
-    function place(animate) {
-      var list = items(), on = pressed();
-      /* where a wrapped row starts (a fused run of selected options stops there) */
-      var top = null;
-      list.forEach(function (b, i) { var t = b.offsetTop; attr(b, 'data-s4-break', i > 0 && t > top + 1); top = t; });
-      var one = mode !== 'multi' && on.length <= 1;
-      attr(g, 'data-s4-ink', one);
-      var b = on[0];
-      if (!one || !b || !b.offsetWidth) { attr(ink, 'hidden', true); placed = false; return; }
-      attr(ink, 'hidden', false);
-      var gr = g.getBoundingClientRect(), br = b.getBoundingClientRect();
-      attr(ink, 'data-animate', !!animate && placed);
-      ink.style.setProperty('--_ix', (br.left - gr.left - g.clientLeft) + 'px');
-      ink.style.setProperty('--_iy', (br.top - gr.top - g.clientTop) + 'px');
-      ink.style.setProperty('--_iw', br.width + 'px');
-      ink.style.setProperty('--_ih', br.height + 'px');
-      placed = true;
+    /* the labels' copies: the options' own words and icons (no ids), written again when an option's words change */
+    var last;
+    function copy() {
+      var h = items().map(function (b) { return '<span>' + b.innerHTML.replace(/ id="[^"]*"/g, '') + '</span>'; }).join('');
+      if (h != last) layers.forEach(function (l) { l.innerHTML = last = h; });
     }
+    function place(animate) {
+      var list = items(), on = pressed(), one = mode !== 'multi' && on.length <= 1, b = one && on[0], top = null;
+      var gr = g.getBoundingClientRect(), x = gr.left + g.clientLeft, y = gr.top + g.clientTop;
+      attr(g, 'data-s4-ink', one);
+      list.forEach(function (o, i) {
+        var r = o.getBoundingClientRect(), s = getComputedStyle(o), t = o.offsetTop, at = 'left:' + (r.left - x) + 'px;top:' + (r.top - y) + 'px;width:' + r.width + 'px;height:' + r.height + 'px';
+        /* where a wrapped row starts (a fused run of selected options stops there) */
+        attr(o, 'data-s4-break', i > 0 && t > top + 1); top = t;
+        /* the pill's place is the selected option's box (--_left, --_top, --_width, --_height), each label's copy its option's */
+        if (o === b) ink.style.cssText = at.replace(/(\w+):/g, '--_$1:');
+        TYPE.forEach(function (p) { at += ';' + p + ':' + s.getPropertyValue(p); });
+        layers.forEach(function (l) { l.children[i].style.cssText = at; });
+      });
+      b = !!(b && b.offsetWidth);
+      attr(ink, 'hidden', !b);
+      attr(ink, 'data-animate', !!animate && placed && b);
+      placed = b;
+    }
+    copy();
     place(false);
     new MutationObserver(function (records) {
-      var moved = records.some(function (r) { return r.type === 'attributes'; });
-      place(moved);
-    }).observe(g, { attributes: true, subtree: true, childList: true, attributeFilter: ['aria-pressed', 'disabled'] });
-    if ('ResizeObserver' in window) {
-      var ro = new ResizeObserver(function () { place(false); });
-      ro.observe(g);
-      items().forEach(function (b) { ro.observe(b); });
-    }
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { place(false); });
+      copy();
+      place(records.some(function (r) { return r.type === 'attributes'; }));
+    }).observe(g, { attributes: true, subtree: true, childList: true, characterData: true, attributeFilter: ['aria-pressed', 'disabled'] });
+    var ro = new ResizeObserver(function () { place(false); });
+    ro.observe(g);
+    items().forEach(function (b) { ro.observe(b); });
     document.addEventListener('s4-theme', function () { requestAnimationFrame(function () { place(false); }); });
-    S4.util.onLayoutChange(function () { if (g.isConnected) place(false); });   /* dir flipped after load: the pill is measured again (issue 77) */
+    S4.util.onLayoutChange(function () { if (g.isConnected) place(false); });   /* dir flipped, a dial changed or a face loaded (core watches the fonts): the pill and the labels' copies are measured again (issue 77) */
   }
 });
