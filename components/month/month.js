@@ -1,14 +1,5 @@
-/* Month behaviour: <div class="s4-month" data-month="2026-11" data-marks='{"2026-11-20":"dot"}' …>.
-   Draws the title, the previous and next buttons, the weekday row, the days (buttons) and, with data-legend, the key.
-     data-month        "YYYY-MM" (default: this month)
-     data-marks        JSON: { "YYYY-MM-DD": "dot" | "band" | "flag" | "dot band" }
-     data-mark-labels  JSON: { dot: "Course Due", band: "Busy", flag: "Deadline", today: "Today" } (read out and in the key)
-     data-today        "YYYY-MM-DD" (default: the real today)        data-week-start  0 Sunday (default), 1 Monday
-     data-min / data-max  "YYYY-MM": the first and last month you can page to
-     data-week         one week as a joined track (decision 0107): "YYYY-MM-DD" names a day in it (empty: this week)
-     data-icons        JSON: { "YYYY-MM-DD": "icon-name" }: an icon under the day (data-mark-labels names it)
-   Tapping a day presses it (one at a time) and fires s4-select { date, marks }; paging fires s4-month { month, week }.
-   S4.month.set(el, { month, week, marks, today }) changes any of them; S4.month.select(el, 'YYYY-MM-DD') presses a day. */
+/* Month behaviour (decisions 0053, 0107): draws the month or week, the key, paging and arrow keys. Attributes, events and
+   S4.month.set / select: README.md. */
 S4.register('month', function (scope) {
   function pad(n) { return (n < 10 ? '0' : '') + n; }
   function iso(t) { return t.getFullYear() + '-' + pad(t.getMonth() + 1) + '-' + pad(t.getDate()); }
@@ -47,7 +38,7 @@ S4.register('month', function (scope) {
     function has(d, mark) { return d >= 1 && d <= days && (' ' + (marks[iso(day(d))] || '') + ' ').indexOf(' ' + mark + ' ') >= 0; }
     for (var d = 1; d <= days; d++) {
       var date = iso(day(d)), m = String(marks[date] || '').trim(), col = (lead + d - 1) % 7, run = '', icon = icons[date];
-      if (week) run = d === 1 ? 'start' : d === 7 ? 'end' : 'mid';   /* a week is one joined track */
+      if (week) run = d === 1 ? 'start' : d === 7 ? 'end' : 'mid';
       else if (has(d, 'band')) {
         var before = col > 0 && has(d - 1, 'band'), after = col < 6 && has(d + 1, 'band');   /* a band never wraps a week */
         run = before && after ? 'mid' : before ? 'end' : after ? 'start' : 'single';

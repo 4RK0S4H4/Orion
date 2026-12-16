@@ -1,5 +1,4 @@
-/* Picture with a quiet tile (decision 0107): data-fallback on a picture frame holding the img and one tile element.
-   README.md has the markup. */
+/* Picture with a quiet tile (decision 0107): README.md. */
 @layer s4.components {
   :where([data-fallback]) { position: relative; overflow: hidden; color: var(--md-sys-color-on-surface); }
   [data-fallback] > * { position: absolute; inset: 0; }

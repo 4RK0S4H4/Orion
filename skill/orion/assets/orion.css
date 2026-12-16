@@ -3554,7 +3554,7 @@
     gap: var(--s4-space-2) var(--s4-space-4);
   }
   .s4-page-header { padding-block: var(--s4-space-4); }
-  /* a heading with one quiet action at its end (decision 0107): the heading takes the room, the text button's label lines up with the edge */
+  /* .s4-section-head: a heading with one quiet action at its end (0107) */
   :is(.s4-page-header, .s4-section-head) > :first-child { margin-block: 0; margin-inline: 0 auto; }
   .s4-section-head > .s4-button { margin-inline-end: calc(var(--_pad) * -1); }
   /* A vertical rhythm for page sections */
@@ -8341,19 +8341,8 @@
 }
 
 /* ---- month/month.css ---- */
-/* Month: a month you read, with marks on its days (decision 0053), or one week as a joined track (data-week, decision 0107).
-   <div class="s4-month" data-month="2026-11" data-legend aria-label="Schedule"
-        data-marks='{"2026-11-20":"dot","2026-11-26":"band","2026-11-27":"band","2026-12-31":"flag"}'
-        data-mark-labels='{"dot":"Course Due","band":"Busy","flag":"Deadline"}'></div>
-   month.js draws it. The date picker is for choosing a date; this is for seeing a plan. Four marks, all filled
-   (nothing outlined, nothing hatched):
-     today  the accent circle (set by itself, or data-today="2026-11-15")
-     dot    a small accent dot under the number: something happens that day
-     band   a tonal band; days in a row join into one capsule: a stretch of time (busy, away, booked)
-     flag   a filled error-tone circle: the day that must not be missed
-   Tapping a day selects it and fires s4-select ({ date, marks }); the app shows what is on that day below.
-   data-legend draws the key under the grid from data-mark-labels. data-week-start="1" starts weeks on Monday.
-   data-week draws one week, every day on one tonal track, 48 tall, data-icons an icon under a day; README.md. */
+/* Month: a month you read, with marks on its days (decision 0053), or one week as a joined track (data-week, 0107).
+   Markup, marks and attributes: README.md. month.js draws it. */
 @layer s4.components {
   .s4-month {
     --_cell: var(--s4-space-10);   /* 40: the tap target */
@@ -8408,7 +8397,7 @@
     -webkit-tap-highlight-color: transparent;
     touch-action: manipulation;
   }
-  /* the band: behind the whole cell, so days in a row join (data-run: set on banded days, and on every day of a week) */
+  /* the band (data-run: banded days, every day of a week) */
   .s4-month-day::before {
     content: "";
     position: absolute;
@@ -8438,7 +8427,7 @@
     .s4-month-day:hover { --_disc-bg: color-mix(in srgb, var(--md-sys-color-on-surface) calc(var(--md-sys-state-hover-state-layer-opacity) * 100%), transparent); }
   }
   .s4-month-day[aria-pressed="true"] { --_disc-bg: var(--md-sys-color-primary-container); --_fg: var(--md-sys-color-on-primary-container); font-weight: var(--md-sys-typescale-emphasized-body-medium-weight); }
-  /* a week (0107): 48 tall days, an icon under a day; the picked day is a neutral selection (0070) */
+  /* a week (0107): a picked day is neutral (0070) */
   .s4-month[data-week] { --_cell: var(--s4-size-touch-target); }
   .s4-month[data-week] .s4-month-day { block-size: auto; grid-template-rows: var(--_cell); grid-auto-rows: auto; align-content: start; padding-block-end: var(--s4-space-1); --s4-icon-size: var(--s4-size-icon-small); }
   .s4-month-day > .s4-icon { color: var(--md-sys-color-on-surface-variant); }
@@ -13457,8 +13446,7 @@
 }
 
 /* ---- picture/picture.css ---- */
-/* Picture with a quiet tile (decision 0107): data-fallback on a picture frame holding the img and one tile element.
-   README.md has the markup. */
+/* Picture with a quiet tile (decision 0107): README.md. */
 @layer s4.components {
   :where([data-fallback]) { position: relative; overflow: hidden; color: var(--md-sys-color-on-surface); }
   [data-fallback] > * { position: absolute; inset: 0; }
