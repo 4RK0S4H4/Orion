@@ -209,6 +209,7 @@ function focusAudit() {
   for (const el of els) {
     try { el.focus({ preventScroll: true }); } catch (e) { continue; }
     if (document.activeElement !== el) continue;
+    document.getAnimations().forEach((a) => { if (/^s4-focus-in/.test(a.animationName || '')) a.finish(); });   /* the ring as it lands: it fades in with State (decision 0110) */
     /* the ring may be drawn on the control or on its visual box (checkbox, switch, field) */
     const boxes = [el, ...[el.parentElement, el.parentElement && el.parentElement.parentElement].filter(Boolean), ...el.parentElement.querySelectorAll(':scope > *')];
     let ring = null;

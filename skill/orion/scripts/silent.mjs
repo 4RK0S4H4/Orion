@@ -498,6 +498,7 @@ export function ringAudit() {
       row.scrollIntoView({ block: 'center', inline: 'nearest' });
       if (wrap) wrap.scrollLeft = (wrap.scrollWidth - wrap.clientWidth) * at * (rtl ? -1 : 1);
       if (document.activeElement !== row || !row.matches(':focus-visible')) continue;
+      document.getAnimations().forEach((a) => { if (/^s4-focus-in/.test(a.animationName || '')) a.finish(); });   /* the ring as it lands: it fades in with State (decision 0110) */
       const r = row.getBoundingClientRect(), wr = wrap ? wrap.getBoundingClientRect() : { left: 0, right: innerWidth, top: 0, bottom: innerHeight };
       const box = { l: Math.max(r.left, wr.left + (wrap ? wrap.clientLeft : 0)), r: Math.min(r.right, wrap ? wr.left + wrap.clientLeft + wrap.clientWidth : wr.right), t: Math.max(r.top, 0), b: Math.min(r.bottom, innerHeight) };
       if (box.r - box.l < 40 || box.b - box.t < 8) continue;
