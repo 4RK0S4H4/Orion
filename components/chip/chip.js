@@ -44,16 +44,12 @@ S4.register('chip', function (scope) {
     b.addEventListener('keydown', function (e) { if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); remove(); } });
   });
 
-  /* a scrolling row (data-scroll) fades out where chips are out of sight: --_fl and --_fr are the widths of the fade at the left
-     and the right, from the last label that is fully in view to the edge (at most 24px), so a label you can read is never faded and
-     only chips mostly out of view are; a row whose chips change without a scroll or a resize is read again on the next one */
+  /* a scrolling row (data-scroll) fades out where chips are out of sight: --_a and --_z are how many steps (24px) of the row
+     are out of sight at the start and the end, so the fade grows with the scroll (chip.css, round 0101); a row whose chips
+     change without a scroll or a resize is read again on the next one */
   S4.util.all(scope, '.s4-chip-set[data-scroll]').forEach(function (s) {
     if (s.onscroll) return;
-    var f = function () {   /* a chip's words sit 16px in from its sides */
-      var r = s.getBoundingClientRect(), L = r.left, R = r.right, a = L + 24, z = R - 24, x, y, l, e;
-      for (var c of s.children) { r = c.getBoundingClientRect(); l = r.left + 16; e = r.right - 16; l < L ? x = 1 : l < a && (a = l); e > R ? y = 1 : e > z && (z = e); }
-      s.style.setProperty('--_fl', (x ? a - L : 0) + 'px'); s.style.setProperty('--_fr', (y ? R - z : 0) + 'px');
-    };
+    var f = function () { var x = Math.abs(s.scrollLeft); s.style.setProperty('--_a', x / 24); s.style.setProperty('--_z', (s.scrollWidth - s.clientWidth - x) / 24); };
     s.onscroll = f; new ResizeObserver(f).observe(s);
     s.addEventListener('focusin', function (e) { e.target.scrollIntoView({ inline: 'nearest', block: 'nearest' }); });   /* the browser calls a chip 85% in view seen and leaves its words cut */
   });

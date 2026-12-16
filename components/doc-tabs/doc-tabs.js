@@ -24,7 +24,7 @@
    .modified(tab, on), .tabs(bar), .current(bar). */
 (function () {
   var S4 = window.S4, uid = 0, lastBar = null;
-  var esc = S4.util.esc;
+  function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function barOf(el) { return el && el.closest ? el.closest('.s4-doc-tabs') : null; }
   function listOf(bar) { return bar.querySelector('.s4-doc-tabs-list'); }
   function tabs(bar) { return Array.prototype.slice.call(listOf(bar).querySelectorAll(':scope > .s4-doc-tab')); }

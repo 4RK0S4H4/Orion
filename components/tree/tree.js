@@ -26,7 +26,7 @@
    .cut(items), .paste(target), .reveal(item). */
 (function () {
   var S4 = window.S4, uid = 0, loaders = new WeakMap(), clip = null;
-  var esc = S4.util.esc;
+  function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function treeOf(el) { return el && el.closest ? el.closest('.s4-tree') : null; }
   function rowOf(item) { return item.querySelector(':scope > .s4-tree-row'); }
   function groupOf(item) { return item.querySelector(':scope > [role="group"]'); }

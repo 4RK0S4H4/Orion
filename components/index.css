@@ -59,6 +59,7 @@
 @import url("prose/prose.css");
 @import url("code/code.css");
 @import url("copy/copy.css");
+@import url("fit/fit.css");
 /* websites */
 @import url("site/site.css");
 /* inputs */
@@ -78,6 +79,7 @@
 @import url("chip/chip.css");
 @import url("slider/slider.css");
 @import url("swatches/swatches.css");
+@import url("image-color/image-color.css");
 @import url("color-field/color-field.css");
 @import url("password/password.css");
 @import url("inline-edit/inline-edit.css");

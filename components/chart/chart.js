@@ -13,7 +13,7 @@
    S4.chart(el, data?) draws or redraws; charts redraw themselves when their box changes size. */
 (function () {
   var S4 = window.S4, NS = 'http://www.w3.org/2000/svg', uid = 0;
-  var esc = S4.util.esc;
+  function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function formatter(spec, compact) {
     var p = String(spec || 'number').split(':'), o = p[0] === 'currency' ? { style: 'currency', currency: p[1] || 'USD', maximumFractionDigits: compact ? 0 : 2 } : p[0] === 'percent' ? { style: 'percent', maximumFractionDigits: 1 } : { maximumFractionDigits: 2 };
     if (compact && p[0] !== 'percent') { o.notation = 'compact'; o.maximumFractionDigits = 1; }

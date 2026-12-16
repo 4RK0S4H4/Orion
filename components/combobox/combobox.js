@@ -20,7 +20,7 @@
   var S4 = window.S4, uid = 0;
   var norm1 = function (c) { return c.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); };
   var norm = function (s) { return Array.from(String(s == null ? '' : s)).map(norm1).join(''); };
-  var esc = S4.util.esc;
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   function mark(label, q) {
     q = norm(q).trim();
     var n = norm(label), i = q ? n.indexOf(q) : -1;

@@ -78,6 +78,15 @@ stale: fix this page. Where this page and the code disagree, see [Discrepancies]
 - `npm run check:accent` proves 216 accent schemes on the neutral base: text on accent fills at 4.5:1 or more, accent on
   neutral surfaces at 3:1 or more. [0045]
 
+### An accent from a picture [0108]
+- `S4.theme.fromImage(source, { count, swatches, done, fail })` (the `imagecolor` pack) reads a picture on the device (at
+  most 128 pixels a side, nothing sent) and resolves to up to three suggestions with distinct hues, most fitting first:
+  `{ seed: '#rrggbb', name, variant }`, named in words, `variant` what `auto` picks. Near-grays are dropped; a picture with
+  no color suggests Mono. **Never applied by itself:** the person picks, then `S4.theme({ seed })`, the normal seed path.
+- It never rejects: an unreadable picture resolves to `[]` and calls `fail('load' | 'cors' | 'empty', sentence)`.
+- The pattern is `.s4-image-color` (a `data-image-pick` button, a file input, the picture, a `.s4-swatches[data-theme-seed]`).
+- `npm run check:accent` runs the pack's own suggestion code on nine test pictures through the accent checks.
+
 ### Two color modes
 - **Neutral** (default) and **tinted** (`S4.theme({ seed, surfaces: 'tinted' })`, `data-surfaces="tinted"`, the
   everything-is-colored look) are both first class. Never design for only one; keep an already tinted app tinted. [0052]
@@ -206,6 +215,20 @@ stale: fix this page. Where this page and the code disagree, see [Discrepancies]
 - **From 600:** a question a button asked hangs from it; tool panels are modeless (no scrim). [0054, 0090]
 - **From 840:** the selection bar's actions are words beside their icons (`.s4-button-label`); under 840 the icon alone. [0085, 0097]
 - **Wide windows** get more real content, not a capped shell. [0068]
+
+### Boxes: phone and desktop from one page [0109]
+- **A phone has all the information; a wide box adds, never removes.** Pieces lay themselves out by the box they sit in,
+  not the window; the window classes above are for the shell only (nav bar or rail, one pane or two, the bottom card).
+- Boxes (`container-type: inline-size`): panes, split panes, cards, panels, forms, tables (the app is the box of what sits
+  straight in its content). Box sizes: narrow under 400, medium 400 to 599, wide from 600.
+- By their box: a list's gaps tighten under 300; a stepper shows only the current label under 480; a filter's views and
+  chips are one scrolling row under 600; form rows take two columns from 600; stat rows take as many columns as fit; a data
+  table folds its low-priority columns. A pane's padding follows the window class (`@container s4-app`).
+- The `fit` pack: `data-wide-only` (extra information only in a wide box, never a control, heading or status: the page
+  checker fails one, `tests/fixtures/bad-wide-only.html`), `.s4-card[data-adapt]` (picture above the words when narrow,
+  beside them from 400), `.s4-dl[data-adapt]` (two columns of rows from 600).
+- An app's own piece uses an unnamed `@container (…)`; a rule meant for the whole app names `s4-app`. Never a window media
+  query for a piece's own layout.
 
 ### The dials
 What an app may change is a short list of attributes, set by `S4.theme` (or written in markup), each with a fixed list of
@@ -767,7 +790,8 @@ Do, then offer Undo, instead of "Are you sure?".
   month, timeline, code, amount), `commands` (commands, desktop, palette), `desktop` (menubar, statusbar, doc-tabs, tree; needs
   `commands`), `direct` (direct, board), `inputs` (date-picker, combobox, tag-input, upload, color-field, number-field,
   code-field, time-field, rating, password, inline-edit, jump-pill, media-overlay, fast-index), `sitekit` (site), `copy`
-  (copy boxes, a field's Copy, Copy All, batches, generated text, tables that copy; 0099). A pack never relies on another except through
+  (copy boxes, a field's Copy, Copy All, batches, generated text, tables that copy; 0099), `fit` (`data-wide-only`, `data-adapt`;
+  0109), `imagecolor` (`S4.theme.fromImage`, `.s4-image-color`; 0108). A pack never relies on another except through
   core. `node scripts/packs.mjs page.html` lists them; the page checker and `npm run check` fail too few or too many. [0069]
 - `orion.css`/`orion.js` and `orion.min.*` load everything: prototypes and the Showcase. [0069]
 - **Framework apps** with no `orion.js` link `orion.tokens.min.css` (tokens, modes, dials and base only; core replaces it
@@ -787,10 +811,10 @@ Do, then offer Undo, instead of "Are you sure?".
   |---|---|
   | Site | css 44, js 30, font 70, icons 12, total 150 |
   | App core | css 44, js 40 |
-  | Packs | data 44 (43.0 with amount), commands 12, desktop 13, direct 10, inputs 35, sitekit 10, copy 8 [0099] |
+  | Packs | data 44 (43.0 with amount), commands 12, desktop 13, direct 10, inputs 35, sitekit 10, copy 8 [0099], fit 1 [0109], imagecolor 3.5 [0108] |
   | Lean template | 170; app icons 28; app font 118 |
   | Tokens-only / input script | css 17 / 0.5 |
-  | Full bundle | css 67, js 127 (66/124 until the copy pack, 0099) |
+  | Full bundle | css 68, js 130 (67/127 until the fit and imagecolor packs, 0108, 0109; 66/124 until the copy pack, 0099); a full page transfers at most 345 KB (340 until these two packs) |
 
 - **One fetch per file**: the build stamps the `@font-face` URL with the font's `?v=`; `npm run test:network` fails a file
   fetched twice, a failed request, or a transfer over budget. [0081]
@@ -852,7 +876,7 @@ accent button beside the main action, labels that look sentence case [0070, 0082
 - `test:pages` (the page checker over templates, the Showcase, the hub and the gallery), `test:layout`, `test:checker`
   (every rule fails its known-bad page in `tests/fixtures`), `test:back` (Back restores scroll and focus; Back with a layer
   open), `test:regress`, `test:lean` (a lean page equals the full bundle), `test:upgrade`, `test:network`, `test:follow`
-  (open layers stay on their anchor while the page and a scroller scroll, and close when it leaves the screen).
+  (open layers stay on their anchor while the page and a scroller scroll, and close when it leaves the screen), `test:fit` (pieces fit a 280, 480 and 800 box, everything shown at 390, the shell keeps its window; color from a picture: suggestions, a tap themes, `cors` and `load` failures; 0108, 0109).
 - CI (`.github/workflows/check.yml`): `pages` (Chromium) and `browsers` (WebKit and Firefox, plus the dial presets in WebKit
   at 390 dark) are both blocking. Mid-motion pictures hold every motion from its start (`transitionrun`) and take the end
   picture before the page hears the end; the page's own timers wait with the end events. [rounds 0066, 0067; issues 143,

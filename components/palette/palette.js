@@ -18,7 +18,7 @@
    Motion: Pop. */
 (function () {
   var S4 = window.S4, dlg, input, list, empty, shown = [], active = -1;
-  var esc = S4.util.esc;
+  function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function text(el) { return (el.getAttribute('aria-label') || el.textContent || '').replace(/\s+/g, ' ').trim(); }
   function build() {
     if (dlg) return;

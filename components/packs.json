@@ -165,6 +165,8 @@
    "names": [
     "commands",
     "desktop",
+    "desktop.inspector",
+    "desktop.regions",
     "palette"
    ]
   },
@@ -458,6 +460,27 @@
    ],
    "names": [
     "copy"
+   ]
+  },
+  "fit": {
+   "classes": [],
+   "attrs": [
+    "data-adapt",
+    "data-wide-only"
+   ],
+   "names": []
+  },
+  "imagecolor": {
+   "classes": [
+    "s4-image-color",
+    "s4-image-color-note",
+    "s4-image-color-picture"
+   ],
+   "attrs": [
+    "data-image-pick"
+   ],
+   "names": [
+    "theme.fromImage"
    ]
   }
  }

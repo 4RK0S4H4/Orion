@@ -20,7 +20,7 @@
   if (!S4 || S4.copy) return;
   var HOLD = 1800;   /* how long the check stays, as on the code block's Copy */
   var uid = 0;
-  var esc = S4.util.esc;
+  var esc = function (t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   var icon = function (n) { return '<span class="s4-icon" data-icon="' + n + '" aria-hidden="true"></span>'; };
   var trim = function (t) { return String(t == null ? '' : t).trim(); };
   var real = function (v) { return v != null; };

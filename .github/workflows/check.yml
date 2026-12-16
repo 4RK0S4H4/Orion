@@ -188,6 +188,7 @@ jobs:
       - run: npm run test:chip      # the scrolling chip row: fade, keyboard, right-to-left, every chip behaviour (decision 0104)
       - run: npm run test:follow    # floating layers stay on their anchor while anything scrolls, and close when it leaves the screen (issue 2026-12-15)
       - run: npm run test:face      # a custom heading face (decision 0104)
+      - run: npm run test:fit       # pieces fit their box, and color from a picture (decisions 0108, 0109)
       - uses: actions/upload-artifact@v4
         if: failure()
         with:

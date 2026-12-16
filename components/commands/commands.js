@@ -20,7 +20,7 @@
    changes (a shell listens to rebuild its native menu). */
 (function () {
   var S4 = window.S4, list = [], byId = {}, menus = {}, seq = 0, queued = false;
-  var esc = S4.util.esc;
+  function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function call(f, c, ctx) { try { return typeof f === 'function' ? f.call(c, ctx) : f; } catch (e) { console.error('S4.commands ' + c.id, e); return undefined; } }
   function enabled(c) { return c.enabled == null ? true : call(c.enabled, c) !== false; }
   function checked(c) { return !!call(c.checked, c); }

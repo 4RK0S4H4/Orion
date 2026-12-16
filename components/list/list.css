@@ -65,9 +65,11 @@
     transition:
       background-color var(--s4-motion-state), color var(--s4-motion-state);
   }
-  /* a 320-wide screen (decision 0073, issue 75): a row spends a third of its width on gaps and insets, so a checkbox or
-     avatar, a count and a 12-letter word did not fit; tighter gaps give the words their room back at every text size */
-  @media (width < 360px) {
+  /* a narrow box (decision 0073, issue 75): a row spends a third of its width on gaps and insets, so a checkbox or
+     avatar, a count and a 12-letter word did not fit; tighter gaps give the words their room back at every text size.
+     The box, not the window (decision 0109): a list in a narrow side pane on a desktop is just as tight;
+     under 300, where a list in a pane sits on a 320 to 340 wide phone */
+  @container (width < 300px) {
     .s4-list-item { column-gap: var(--s4-space-3); padding-inline-end: var(--s4-space-3); }
   }
   :is(a, button, label).s4-list-item,
@@ -237,7 +239,7 @@
     min-height: var(--s4-size-touch-target);
     padding: 0 var(--s4-space-4) var(--s4-space-2) var(--s4-space-3);
   }
-  .s4-group-title { margin: var(--s4-space-4) 0 var(--s4-space-2); }
+  .s4-group-title { margin-block: var(--s4-space-4) var(--s4-space-2); }
   .s4-pane > .s4-group-title { margin-block: var(--s4-space-2) calc(var(--s4-space-2) * -1); }   /* the pane's gap is 16: 24 above, 8 below */
   .s4-group-title:first-child { margin-block-start: 0; }
   .s4-list > .s4-list-subheader:not(:first-child) { margin-block-start: var(--s4-space-2); }
