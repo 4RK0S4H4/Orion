@@ -1167,6 +1167,8 @@ S4.buttonGroup = {
 };
 S4.register('button-group', function (scope) {
   var ITEM = '.s4-button, .s4-icon-button';
+  /* what a label's copy in the ink takes from its option, so it lays out as the option does (decision 0112) */
+  var TYPE = 'padding-left padding-right column-gap font-family font-size font-weight line-height letter-spacing --s4-icon-size'.split(' ');
   S4.util.all(scope, '.s4-button-group').forEach(function (g) {
     if (!S4.util.once(g, 'buttonGroup')) return;
     if (!g.hasAttribute('role')) g.setAttribute('role', 'group');
@@ -1245,7 +1247,6 @@ S4.register('button-group', function (scope) {
      placed over the pressed option; the stylesheet moves it, the script only says where. Each copy of the pill carries a
      copy of every label, placed on its option and held still against the track, so a label turns exactly where the pill
      covers it (decision 0112); the real labels stay the ones a person and a screen reader use */
-  var TYPE = 'padding-left padding-right column-gap font-family font-size font-weight line-height letter-spacing --s4-icon-size'.split(' ');
   function inkTrack(g, mode, items, pressed) {
     var ink = g.insertBefore(document.createElement('span'), g.firstChild), placed = false;
     ink.className = 's4-button-group-ink';

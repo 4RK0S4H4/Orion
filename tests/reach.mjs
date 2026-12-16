@@ -321,7 +321,7 @@ function dirflipAudit() {
     const ink = g.querySelector(':scope > .s4-button-group-ink'), b = g.querySelector(':scope > [aria-pressed="true"]');
     if (!ink || ink.hidden || !b || !h.vis(g)) continue;
     const gr = g.getBoundingClientRect(), br = b.getBoundingClientRect();
-    const d = Math.abs(parseFloat(ink.style.getPropertyValue('--_ix')) - (br.left - gr.left - g.clientLeft));
+    const d = Math.abs(parseFloat(ink.style.getPropertyValue('--_left')) - (br.left - gr.left - g.clientLeft));
     if (!(d <= 1.5)) out.push(`the Ink Track pill is ${Math.round(d)}px from its selected option after dir changed: ${h.tag(g)}`);
   }
   /* the sliding nav highlight sits inside the current item */
