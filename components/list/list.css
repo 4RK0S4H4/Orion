@@ -125,7 +125,7 @@
     color: var(--_fg-variant);
     --s4-icon-size: var(--s4-size-icon);
   }
-  .s4-list-leading > img {
+  .s4-list-leading > :is(img, [data-fallback]) {
     width: var(--s4-size-list-item-one-line);
     height: var(--s4-size-list-item-one-line);
     border-radius: var(--md-sys-shape-corner-small);

@@ -106,14 +106,16 @@
 
   /* ---------- page helpers ---------- */
   /* A page heading row inside .s4-content: title on the left, actions on the right. */
-  .s4-page-header {
+  .s4-page-header, .s4-section-head {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: var(--s4-space-2) var(--s4-space-4);
-    padding-block: var(--s4-space-4);
   }
-  .s4-page-header > :first-child { margin: 0 auto 0 0; }
+  .s4-page-header { padding-block: var(--s4-space-4); }
+  /* a heading with one quiet action at its end (decision 0107): the heading takes the room, the text button's label lines up with the edge */
+  :is(.s4-page-header, .s4-section-head) > :first-child { margin-block: 0; margin-inline: 0 auto; }
+  .s4-section-head > .s4-button { margin-inline-end: calc(var(--_pad) * -1); }
   /* A vertical rhythm for page sections */
   .s4-section { display: flex; flex-direction: column; gap: var(--s4-space-3); padding-block: var(--s4-space-4); }
   .s4-section-title {

@@ -30,6 +30,18 @@
       <section class="s4-pane" style="inline-size:min(100%, 26rem)" aria-label="Bookings"><div class="s4-month" data-month="2026-11" data-today="2026-11-15" data-week-start="1" data-marks='{"2026-11-03":"dot","2026-11-10":"dot"}' aria-label="Bookings"></div></section>
     </div>
   </section>
+  <section class="ex-sec">
+    <h2>One Week</h2>
+    <p><code>data-week</code>: one week as a joined track, 48 tall days, an icon under a day from <code>data-icons</code> (named in <code>data-mark-labels</code>). A reading first: today is the one filled day; a tapped day is a neutral selection.</p>
+    <div class="ex-board col">
+      <section class="s4-pane" style="inline-size:min(100%, 26rem)" aria-labelledby="w1-h">
+        <div class="s4-section-head"><h3 class="s4-pane-title" id="w1-h">Your Week</h3><button class="s4-button" data-variant="text" data-color="neutral" type="button">See Plan</button></div>
+        <div class="s4-month" id="w1" data-week="2026-12-16" data-today="2026-12-16" data-week-start="1" aria-label="This Week"
+          data-icons='{"2026-12-14":"check","2026-12-15":"check","2026-12-16":"schedule","2026-12-18":"calendar"}'
+          data-mark-labels='{"check":"Done","schedule":"Under Way","calendar":"Planned"}'></div>
+      </section>
+    </div>
+  </section>
 </main>
 <script src="../assets/icons.js"></script>
 <script src="../core/core.js"></script>

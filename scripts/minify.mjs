@@ -6,7 +6,12 @@
    would otherwise join (two words, + +, - -, a slash before / or *, a number before a dot). Issue 109 checked it by parsing
    the source and the output of every bundle with a full JavaScript parser: the same syntax tree; the build compiles every
    output too (node:vm), so a tokenizer mistake can never ship. A semicolon right before } is dropped (round 0070); a line break after ), ], } or a quoted string before a word goes
-   wherever the script still compiles (round 0072). */
+   wherever the script still compiles (round 0072). Round 108 (to make room, decision 0107): true and false become !0 and !1
+   (the same values; never after a dot or before a colon, dot, bracket or parenthesis), a double-quoted string with no '
+   and no escape is single-quoted (gzip finds more repeats), and { name: name } is written { name }; the syntax tree then
+   differs only in those literals and shorthand properties, and the build still compiles every output.
+   CSS (round 108): no spaces round * and / in a value, nor round + between selectors; an attribute value that is a plain
+   name loses its quotes ([data-theme=dark]). */
 import { Script } from 'node:vm';
 
 export function minCss(css) {
@@ -15,8 +20,10 @@ export function minCss(css) {
   css = css.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s+/g, ' ')
     .replace(/\s*([{};])\s*/g, '$1').replace(/;}/g, '}').replace(/,\s+(?=[^{}]*\{)/g, ',').trim()
     .replace(/: /g, ':').replace(/, /g, ',').replace(/\s*>\s*/g, '>').replace(/\s*~\s*/g, '~').replace(/ !important/g, '!important')
-    .replace(/([\s:(,/])0\.(\d)/g, '$1.$2');
-  return mergeLayers(css).replace(/\u0000(\d+)\u0000/g, (m, i) => keep[+i]);
+    .replace(/([\s:(,/])0\.(\d)/g, '$1.$2')
+    .replace(/([{;])([^{};]*)(?=[;}])/g, (m, a, d) => a + d.replace(/ ([*/]) /g, '$1'))
+    .replace(/([^{};]*)(?=\{)/g, (sel) => (sel[0] === '@' ? sel : sel.replace(/ \+ /g, '+')));
+  return mergeLayers(css).replace(/(=?)\u0000(\d+)\u0000(\]?)/g, (m, eq, i, end) => eq + (eq && end && /^["']-?[A-Za-z_][\w-]*["']$/.test(keep[+i]) ? keep[+i].slice(1, -1) : keep[+i]) + end);
 }
 /* back-to-back top-level blocks of the same layer (one per component file) become one block: the same rules, in the same
    order, in the same layer */
@@ -39,6 +46,8 @@ function mergeLayers(css) {
 }
 
 const WORD = /[A-Za-z0-9_$\\\u0080-￿]/;
+const IDENT = /^[A-Za-z_$][\w$]*$/;
+const RESERVED = /^(this|null|true|false|new|typeof|void|delete|in|of|instanceof|function|class|return|var|let|const|if|else|for|while|do|switch|case|default|break|continue|try|catch|finally|throw|yield|await|import|export|super|with|debugger|enum)$/;
 const BEFORE_REGEX = /^(return|typeof|instanceof|in|of|new|delete|void|throw|case|do|else|yield|await)$/;
 const PUNCT = /^(>>>=|\.\.\.|===|!==|\*\*=|<<=|>>=|>>>|\?\?=|&&=|\|\|=|=>|==|!=|<=|>=|&&|\|\||\?\?|\?\.|\+\+|--|\+=|-=|\*=|\/=|%=|&=|\|=|\^=|<<|>>|\*\*|[\s\S])/;
 
@@ -47,6 +56,7 @@ const JOIN = true;
 const JOINS = /^(?:[;{,([=:?!~^&|<*%]|=>|&&|\|\||\?\?|===?|!==?|<=|>=|\+=|-=|\*=|%=|&=|\|=|\^=|<<|>>>?)$/;   /* a line that ends in one of these cannot end a statement: its line break goes (also a multi-line comment after it) */
 export function squeezeJs(src, words = false) {
   let out = '', i = 0, last = '', lastKind = '', space = false;
+  const hist = [];   /* the last tokens emitted, for { name: name } */
   const n = src.length;
   const regexAllowed = () => {
     if (!last) return true;
@@ -62,7 +72,15 @@ export function squeezeJs(src, words = false) {
     /* round 0070: a semicolon just before } goes (automatic semicolon insertion puts it back, the same syntax tree); an
        empty statement there (if (a);}) would not compile, and the build would stop */
     if (t === '}' && last === ';' && out[out.length - 1] === ';') out = out.slice(0, -1);
+    /* round 108: { name: name } is { name } (the same object); only a whole word after { or , and before , or } */
+    if ((t === ',' || t === '}') && hist.length >= 4) {
+      const [a, b, c, d] = hist.slice(-4);
+      if ((a.t === '{' || a.t === ',') && a.k === 'p' && b.k === 'w' && c.t === ':' && d.k === 'w' && b.t === d.t && IDENT.test(b.t) && !RESERVED.test(b.t) && out.endsWith(b.t + ':' + d.t)) {
+        out = out.slice(0, -(d.t.length + 1)); hist.splice(-2, 2);
+      }
+    }
     space = false; out += t; last = t; lastKind = kind || 'p';
+    hist.push({ t, k: lastKind }); if (hist.length > 6) hist.shift();
   };
   const skipString = (j, q) => { j++; while (j < n && src[j] !== q) { if (src[j] === '\\') j++; if (src[j] === '\n' && q !== '`') throw new Error('unterminated string at ' + j); j++; } return j; };
   while (i < n) {
@@ -82,7 +100,11 @@ export function squeezeJs(src, words = false) {
     if (c === ' ' || c === '\t' || c === '\r' || c === '\f' || c === '\v') { space = true; i++; continue; }
     if (c === '/' && src[i + 1] === '/') { while (i < n && src[i] !== '\n') i++; continue; }
     if (c === '/' && src[i + 1] === '*') { const e = src.indexOf('*/', i + 2); if (e < 0) throw new Error('unterminated comment at ' + i); if (src.slice(i, e).includes('\n') && !(JOIN && lastKind === 'p' && JOINS.test(last))) { if (out.length && out[out.length - 1] !== '\n') out += '\n'; space = false; } else space = true; i = e + 2; continue; }
-    if (c === '"' || c === "'") { const j = skipString(i, c); emit(src.slice(i, j + 1), 's'); i = j + 1; continue; }
+    if (c === '"' || c === "'") {
+      const j = skipString(i, c); let t = src.slice(i, j + 1);
+      if (c === '"' && !/['\\]/.test(t)) t = "'" + t.slice(1, -1) + "'";   /* round 108: one quote style; only a string with no ' and no escape */
+      emit(t, 's'); i = j + 1; continue;
+    }
     if (c === '`') {
       /* a template literal, with ${ … } that may hold strings, braces and templates of their own */
       let j = i + 1; const stack = ['`'];
@@ -107,7 +129,14 @@ export function squeezeJs(src, words = false) {
       j++; while (j < n && /[a-z]/.test(src[j])) j++;
       emit(src.slice(i, j), 'r'); i = j; continue;
     }
-    if (WORD.test(c)) { let j = i; while (j < n && WORD.test(src[j])) j++; if (/[0-9]/.test(c)) while (j < n && /[0-9.eE_xXa-fA-F]/.test(src[j])) j++; emit(src.slice(i, j), 'w'); i = j; continue; }
+    if (WORD.test(c)) {
+      let j = i; while (j < n && WORD.test(src[j])) j++; if (/[0-9]/.test(c)) while (j < n && /[0-9.eE_xXa-fA-F]/.test(src[j])) j++;
+      const w = src.slice(i, j);
+      /* round 108: true and false are !0 and !1 (the same values), never as a property (after a dot) or a key, and never
+         before a colon, dot, bracket or parenthesis */
+      if ((w === 'true' || w === 'false') && last !== '.' && last !== '?.' && !/^[ \t]*[:.[(]/.test(src.slice(j, j + 8))) { emit(w === 'true' ? '!0' : '!1', 'p'); i = j; continue; }
+      emit(w, 'w'); i = j; continue;
+    }
     const m = src.slice(i, i + 4).match(PUNCT)[0];
     emit(m); i += m.length;
   }

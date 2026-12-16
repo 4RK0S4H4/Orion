@@ -26,10 +26,18 @@ Four marks, all filled (nothing outlined, nothing hatched):
 | `data-legend` | draws the key under the grid | — |
 | `data-week-start` | `0` Sunday, `1` Monday | 0 |
 | `data-min`, `data-max` | `YYYY-MM`: how far you can page | — |
+| `data-week` | one week as a joined track; `YYYY-MM-DD` names a day in it (empty: this week) | — |
+| `data-icons` | JSON, date to an icon name under that day (its words in `data-mark-labels`) | — |
 
 Tapping a day presses it and fires `s4-select` (`{ date, marks }`); show what is on that day right below the month
-(placement ladder: in place first). Paging fires `s4-month`. `S4.month.set(el, { month, marks, today })`,
+(placement ladder: in place first). Paging fires `s4-month` (`{ month, week }`). `S4.month.set(el, { month, week, icons, marks, today })`,
 `S4.month.select(el, date)`. Arrow keys move between days.
+
+**One week (decision 0107).** `data-week` draws the week holding that day (or this week) as one joined tonal track:
+48 tall days, the title is the range ("December 14 – 20"), the arrows page a week. An icon under a day (`data-icons`, at
+most one a day: done, under way, planned) is read out with its words. It is a reading first: today is the one filled day,
+a tapped day is a neutral selection (one accent job, decision 0070), and a band would not show on the track, so a week
+uses icons, dots and flags only.
 
 **Do**
 - Keep the same marks meaning the same thing across the app, and show the key.

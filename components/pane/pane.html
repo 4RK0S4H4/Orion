@@ -79,6 +79,24 @@
       </ul>
     </section>
   </section>
+  <section class="ex-sec" id="heading-action">
+    <h2>A Heading With an Action</h2>
+    <p><code>.s4-section-head</code> (decision 0107): the heading, and one quiet text button at its end (<code>data-variant="text" data-color="neutral"</code>), so the screen's one accent stays free. The button's label lines up with the pane's edge; on a narrow pane the button moves under the heading.</p>
+    <section class="s4-pane" aria-labelledby="p6">
+      <div class="s4-section-head"><h2 class="s4-pane-title" id="p6">Recent Notes</h2><button class="s4-button" data-variant="text" data-color="neutral" type="button">See All</button></div>
+      <p class="s4-pane-supporting">The last three you wrote.</p>
+      <ul class="s4-list" data-style="segmented" aria-label="Recent notes">
+        <li><div class="s4-list-item"><span class="s4-list-content"><span class="s4-list-headline">Harbour Loop Plan</span></span></div></li>
+        <li><div class="s4-list-item"><span class="s4-list-content"><span class="s4-list-headline">Shopping List</span></span></div></li>
+      </ul>
+    </section>
+    <section class="s4-pane" aria-labelledby="p7">
+      <div class="s4-section-head"><h2 class="s4-pane-title" id="p7">Folders</h2><button class="s4-button" data-variant="text" data-color="neutral" type="button"><span class="s4-icon" data-icon="add"></span>Add</button></div>
+      <ul class="s4-list" data-style="segmented" aria-label="Folders">
+        <li><div class="s4-list-item"><span class="s4-list-content"><span class="s4-list-headline">Work</span></span></div></li>
+      </ul>
+    </section>
+  </section>
 </main>
 <script src="../assets/icons.js"></script>
 <script src="../core/core.js"></script>

@@ -315,7 +315,9 @@
     "s4-upload-zone-text",
     "s4-upload-zone-title"
    ],
-   "attrs": [],
+   "attrs": [
+    "data-fallback"
+   ],
    "names": [
     "codeField",
     "colorField",

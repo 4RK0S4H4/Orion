@@ -48,7 +48,7 @@
     color: var(--_fg-variant);
   }
   /* the supporting line sits 4 under its title, not a full gap */
-  .s4-pane-title + .s4-pane-supporting { margin-top: calc(var(--s4-space-3) * -1); }
+  :is(.s4-pane-title, .s4-section-head) + .s4-pane-supporting { margin-top: calc(var(--s4-space-3) * -1); }
 
   /* ---------- colors ---------- */
   .s4-pane[data-color="lowest"] { --_bg: var(--md-sys-color-surface-container-lowest); }
