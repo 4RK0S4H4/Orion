@@ -254,6 +254,7 @@
   /* pressed and focus */
   .s4-slider:has(> input:active) { --_handle-w: var(--s4-space-hairline); }
   .s4-slider:has(> input:focus-visible) .s4-slider-handle {
+    animation: s4-focus-in var(--_fi);
     outline: var(--s4-focus-ring-width) solid var(--s4-focus-ring-color);
     outline-offset: var(--s4-focus-ring-offset);
   }

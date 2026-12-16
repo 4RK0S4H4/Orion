@@ -1645,12 +1645,14 @@
   }
   /* The ring barely moves (decision 0105): moving focus with the keyboard, the ring on the new control starts at 32% of its color
      and is full a State beat later (90ms), never a different ring: same color, width, offset and corners, and the end state is the
-     ring above. Touch, a click, reduced motion, forced colors and apps without the input script (no data-s4-input) see no motion. */
+     ring above. Touch, a click, reduced motion, forced colors and apps without the input script (no data-s4-input) see no motion.
+     --_fi is the beat only while all that holds (unset, the animation is none); a ring a control draws on a part (a checkbox's
+     box, a field's box, a nav indicator, a table row's cells) takes the same `animation: s4-focus-in var(--_fi)` (decision 0110),
+     and the keyframe dims the part's own ring color (--_ring-color, a field's error red). */
   @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
-    :where(:root[data-s4-input="key"]:not([data-motion="reduced"]) :focus-visible) {
-      animation: s4-focus-in var(--s4-motion-state);
-    }
-    @keyframes s4-focus-in { from { outline-color: color-mix(in srgb, var(--s4-focus-ring-color) 32%, transparent); } }
+    :root[data-s4-input="key"]:not([data-motion="reduced"]) { --_fi: var(--s4-motion-state); }
+    :where(:focus-visible) { animation: s4-focus-in var(--_fi); }
+    @keyframes s4-focus-in { from { outline-color: color-mix(in srgb, var(--_ring-color, var(--s4-focus-ring-color)) 32%, transparent); } }
   }
   /* A container that takes focus only to hold the place (main, a view, a page, a dialog's own box: tabindex="-1" on anything
      that is not a control) rings only while the person is on the keyboard (data-s4-input, core.js). A script's focus after a
@@ -4092,6 +4094,7 @@
   .s4-nav-item:active .s4-nav-indicator::before { opacity: var(--md-sys-state-pressed-state-layer-opacity); }
   /* focus ring around the indicator, not the whole cell */
   .s4-nav-item:focus-visible .s4-nav-indicator {
+    animation: s4-focus-in var(--_fi);
     outline: var(--s4-focus-ring-width) solid var(--s4-focus-ring-color);
     outline-offset: var(--s4-focus-ring-offset);
   }
@@ -4767,6 +4770,7 @@
      a scrolling edge, where a ring outside the bar gets cut off. */
   :where([data-s4-focus="pointer"]) .s4-search:has(> .s4-search-input:focus) { box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--md-sys-color-primary) 45%, var(--md-sys-color-surface-container-highest)); }
   :where(:root:not([data-s4-focus="pointer"])) .s4-search:has(> .s4-search-input:focus-visible) {
+    animation: s4-focus-in var(--_fi);
     outline: var(--s4-focus-ring-width) solid var(--s4-focus-ring-color);
     outline-offset: calc(-1 * var(--s4-focus-ring-width));
   }
@@ -5053,7 +5057,7 @@
   /* the ring follows the drawn layer, not the square cell */
   .s4-window-control:focus-visible { outline: none; }
   .s4-window-control:focus-visible:not(:hover, :active) { --_on: 1; --_fill: transparent; }   /* the layer carries the ring; only the ring shows */
-  .s4-window-control:focus-visible::before { outline: var(--s4-focus-ring-width) solid var(--s4-focus-ring-color); outline-offset: calc(var(--s4-focus-ring-width) * -1); }
+  .s4-window-control:focus-visible::before { outline: var(--s4-focus-ring-width) solid var(--s4-focus-ring-color); outline-offset: calc(var(--s4-focus-ring-width) * -1); animation: s4-focus-in var(--_fi); }
   :root[data-window-blurred] .s4-window-control:not(:hover, :active) { color: var(--md-sys-color-on-surface-variant); }
 
   /* ---------- inspector: the properties of the selection, a pane at the window's end ----------
@@ -5440,7 +5444,7 @@
   .s4-doc-tab-label > .s4-icon { flex: none; }
   .s4-doc-tab-text { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; }
   /* the ring sits on the whole pill, label and close button together */
-  .s4-doc-tab:has(> .s4-doc-tab-label:focus-visible) { outline: var(--s4-focus-ring-width) solid var(--s4-focus-ring-color); outline-offset: calc(var(--s4-focus-ring-width) * -1); }
+  .s4-doc-tab:has(> .s4-doc-tab-label:focus-visible) { outline: var(--s4-focus-ring-width) solid var(--s4-focus-ring-color); outline-offset: calc(var(--s4-focus-ring-width) * -1); animation: s4-focus-in var(--_fi); }
 
   /* close: an icon button inside the pill; with unsaved changes it is a dot until you point at the tab or focus it */
   .s4-doc-tab-close {
@@ -5608,7 +5612,7 @@
     color: var(--md-sys-color-on-secondary-container);
   }
   .s4-tree-item[aria-selected="true"] > .s4-tree-row :is(.s4-icon, .s4-tree-toggle, .s4-tree-count) { color: inherit; }
-  .s4-tree-item:focus-visible > .s4-tree-row { outline: var(--s4-focus-ring-width) solid var(--s4-focus-ring-color); outline-offset: calc(var(--s4-focus-ring-width) * -1); }
+  .s4-tree-item:focus-visible > .s4-tree-row { outline: var(--s4-focus-ring-width) solid var(--s4-focus-ring-color); outline-offset: calc(var(--s4-focus-ring-width) * -1); animation: s4-focus-in var(--_fi); }
 
   /* guide lines: a hairline down each open folder, under its chevron */
   .s4-tree [role="group"]::before {
@@ -5975,6 +5979,7 @@
   :is(a, button, label).s4-list-item:focus-visible,
   .s4-list-item[tabindex]:focus-visible { outline-offset: calc(var(--s4-focus-ring-width) * -1); }
   label.s4-list-item:has(:focus-visible) {
+    animation: s4-focus-in var(--_fi);
     outline: var(--s4-focus-ring-width) solid var(--s4-focus-ring-color);
     outline-offset: calc(var(--s4-focus-ring-width) * -1);
   }
@@ -7487,7 +7492,9 @@
     z-index: 0;
     pointer-events: none;
     border-block: var(--s4-focus-ring-width) solid var(--s4-focus-ring-color);
+    animation: s4-focus-in-b var(--_fi);   /* the ring dims in like every ring (decisions 0105, 0110), drawn with borders here */
   }
+  @keyframes s4-focus-in-b { from { border-color: color-mix(in srgb, var(--s4-focus-ring-color) 32%, transparent); } }
   .s4-table tbody tr:focus-visible > :is(td, th):first-child::after { border-inline-start: var(--s4-focus-ring-width) solid var(--s4-focus-ring-color); }
   .s4-table tbody tr:focus-visible > :is(td, th):last-child::after { border-inline-end: var(--s4-focus-ring-width) solid var(--s4-focus-ring-color); }
   .s4-table-wrap:has(tbody tr:focus-visible) > .s4-table-cue > span[data-side] { opacity: 0; transition: none; }
@@ -8642,7 +8649,7 @@
     background: var(--md-sys-color-surface-container);
   }
   .s4-composer > .s4-text-field { flex: 1; min-inline-size: 0; --_h: var(--_row); }
-  .s4-composer > .s4-text-field, .s4-composer > .s4-text-field:has(> :is(input, textarea):focus) { --_bg: transparent; --_outline: transparent; --_ring: 0px; }
+  .s4-composer > .s4-text-field, .s4-composer > .s4-text-field:has(> :is(input, textarea):focus) { --_bg: transparent; --_outline: transparent; }
   .s4-composer > .s4-text-field:first-child { padding-inline-start: var(--s4-space-2); }
   .s4-composer > .s4-icon-button {
     --_radius-pressed: var(--_radius-round);
@@ -8663,6 +8670,7 @@
     pointer-events: none;
   }
   :where(:root:not([data-s4-focus="pointer"])) .s4-composer:has(textarea:focus-visible, input:focus-visible) {
+    animation: s4-focus-in var(--_fi);
     outline: var(--s4-focus-ring-width) solid var(--s4-focus-ring-color);
     outline-offset: var(--s4-focus-ring-offset);
   }
@@ -10184,7 +10192,6 @@
   .s4-text-field {
     --_bg: var(--md-sys-color-surface-container-highest);
     --_outline: transparent;
-    --_ring: 0px;
     --_ring-color: var(--s4-focus-ring-color);
     --_mark: var(--md-sys-color-primary);
     --_quiet: color-mix(in oklab, var(--_mark) 45%, var(--md-sys-color-surface-container-highest));
@@ -10210,7 +10217,7 @@
     align-self: stretch;
     border-radius: var(--s4-shape-text-field);
     background: var(--_bg);
-    box-shadow: inset 0 0 0 var(--_outline-width, 1px) var(--_outline), 0 0 0 var(--_ring) var(--_ring-color);
+    box-shadow: inset 0 0 0 var(--_outline-width, 1px) var(--_outline);
     pointer-events: none;
     transition:
       box-shadow var(--s4-motion-state), background-color var(--s4-motion-state);
@@ -10353,6 +10360,7 @@
     --_outline-width: 1.5px;
   }
   :where(:root:not([data-s4-focus="pointer"])) .s4-text-field:has(> :is(input, select, textarea, .s4-text-field-select, .s4-date-picker-field):focus-visible)::before {
+    animation: s4-focus-in var(--_fi);
     outline: var(--s4-focus-ring-width) solid var(--_ring-color);
     outline-offset: var(--s4-focus-ring-offset);
   }
@@ -10537,6 +10545,7 @@
     --_outline-width: 1.5px;
   }
   :where(:root:not([data-s4-focus="pointer"])) .s4-tag-input:has(> .s4-tag-input-row > input:focus-visible)::before {
+    animation: s4-focus-in var(--_fi);
     outline: var(--s4-focus-ring-width) solid var(--_ring-color);
     outline-offset: var(--s4-focus-ring-offset);
   }
@@ -10657,6 +10666,7 @@
   .s4-code-field:has(> input:focus) > .s4-code-field-slot[data-active] { background: var(--md-sys-color-surface-container-high); }
   :where([data-s4-focus="pointer"]) .s4-code-field:has(> input:focus) > .s4-code-field-slot[data-active] { box-shadow: inset 0 0 0 1.5px var(--_quiet); }
   :where(:root:not([data-s4-focus="pointer"])) .s4-code-field:has(> input:focus-visible) > .s4-code-field-slot[data-active] {
+    animation: s4-focus-in var(--_fi);
     outline: var(--s4-focus-ring-width) solid var(--_ring-color);
     outline-offset: var(--s4-focus-ring-offset);
   }
@@ -10982,7 +10992,7 @@
   .s4-rating-star .s4-rating-full { clip-path: none; opacity: 0; transition: opacity var(--s4-motion-state); }
   .s4-rating-star[data-on] .s4-rating-full { opacity: 1; }
   .s4-rating-star[data-on] .s4-rating-empty { opacity: 0; transition: opacity var(--s4-motion-state); }
-  .s4-rating-star:has(> input:focus-visible) { outline: var(--s4-focus-ring-width) solid var(--s4-focus-ring-color); outline-offset: calc(var(--s4-focus-ring-width) * -1); }
+  .s4-rating-star:has(> input:focus-visible) { outline: var(--s4-focus-ring-width) solid var(--s4-focus-ring-color); outline-offset: calc(var(--s4-focus-ring-width) * -1); animation: s4-focus-in var(--_fi); }
   .s4-rating-star:has(> input:disabled) { cursor: default; }
   .s4-rating[data-input]:has(input:disabled) { --_on-color: color-mix(in srgb, var(--md-sys-color-on-surface) calc(var(--md-sys-state-disabled-content-opacity) * 100%), transparent); --_off-color: color-mix(in srgb, var(--md-sys-color-on-surface) calc(var(--md-sys-state-disabled-container-opacity) * 100%), transparent); }
   .s4-rating[data-input] > .s4-rating-value { min-inline-size: 8ch; }
@@ -11410,6 +11420,7 @@
      turned off keeps them (data-s4-moving, set by core.js from the change until the travel is nearly over) and turns to the off
      size and color only on arrival. A checked switch keeps its on-primary handle on the primary track, travelling included. */
   .s4-switch:has(> input:focus-visible) .s4-switch-track {
+    animation: s4-focus-in var(--_fi);
     outline: var(--s4-focus-ring-width) solid var(--s4-focus-ring-color);
     outline-offset: var(--s4-focus-ring-offset);
   }
@@ -11532,6 +11543,7 @@
     .s4-checkbox:hover:not(:has(> input:disabled)):not(:has(> input:is(:checked, :indeterminate))) { --_fill: color-mix(in srgb, var(--md-sys-color-on-surface) 22%, var(--s4-color-control)); }
   }
   .s4-checkbox:has(> input:focus-visible) .s4-checkbox-box {
+    animation: s4-focus-in var(--_fi);
     outline: var(--s4-focus-ring-width) solid var(--s4-focus-ring-color);
     outline-offset: var(--s4-focus-ring-offset);
   }
@@ -11684,6 +11696,7 @@
     .s4-radio:hover:not(:has(> input:disabled)):not(:has(> input:checked)) .s4-radio-ring { background: color-mix(in srgb, var(--md-sys-color-on-surface) 22%, var(--s4-color-control)); }
   }
   .s4-radio:has(> input:focus-visible) .s4-radio-ring {
+    animation: s4-focus-in var(--_fi);
     outline: var(--s4-focus-ring-width) solid var(--s4-focus-ring-color);
     outline-offset: var(--s4-focus-ring-offset);
   }
@@ -12149,6 +12162,7 @@
   /* pressed and focus */
   .s4-slider:has(> input:active) { --_handle-w: var(--s4-space-hairline); }
   .s4-slider:has(> input:focus-visible) .s4-slider-handle {
+    animation: s4-focus-in var(--_fi);
     outline: var(--s4-focus-ring-width) solid var(--s4-focus-ring-color);
     outline-offset: var(--s4-focus-ring-offset);
   }

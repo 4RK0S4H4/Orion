@@ -1,6 +1,7 @@
 /* Orion's minifier (no dependencies), used by scripts/build.mjs for every .min file.
    CSS: comments and spare whitespace out; no space after a declaration's colon, after a comma, around > and ~, before
-   !important; strings are untouched; spaces around + and - stay (calc() needs them).
+   !important, around * and / between two values (calc(), grid-area, rgb() alpha, container; round 110); strings are
+   untouched; spaces around + and - stay (calc() needs them).
    JS: a small tokenizer (strings, template literals with ${} inside, regular expressions, comments) that keeps every line
    break, so automatic semicolon insertion is exactly as in the source, and inside a line keeps a space only where two tokens
    would otherwise join (two words, + +, - -, a slash before / or *, a number before a dot). Issue 109 checked it by parsing
@@ -15,7 +16,8 @@ export function minCss(css) {
   css = css.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s+/g, ' ')
     .replace(/\s*([{};])\s*/g, '$1').replace(/;}/g, '}').replace(/,\s+(?=[^{}]*\{)/g, ',').trim()
     .replace(/: /g, ':').replace(/, /g, ',').replace(/\s*>\s*/g, '>').replace(/\s*~\s*/g, '~').replace(/ !important/g, '!important')
-    .replace(/([\s:(,/])0\.(\d)/g, '$1.$2');
+    .replace(/([\s:(,/])0\.(\d)/g, '$1.$2')
+    .replace(/(?<=[\w)%]) \* (?=[-\d.(]|var\()/g, '*').replace(/(?<=[\w)%]) \/ (?=[-\w.(])/g, '/');
   return mergeLayers(css).replace(/\u0000(\d+)\u0000/g, (m, i) => keep[+i]);
 }
 /* back-to-back top-level blocks of the same layer (one per component file) become one block: the same rules, in the same

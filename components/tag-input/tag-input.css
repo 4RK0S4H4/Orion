@@ -55,6 +55,7 @@
     --_outline-width: 1.5px;
   }
   :where(:root:not([data-s4-focus="pointer"])) .s4-tag-input:has(> .s4-tag-input-row > input:focus-visible)::before {
+    animation: s4-focus-in var(--_fi);
     outline: var(--s4-focus-ring-width) solid var(--_ring-color);
     outline-offset: var(--s4-focus-ring-offset);
   }

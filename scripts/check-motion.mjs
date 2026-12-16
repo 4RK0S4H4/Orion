@@ -37,6 +37,9 @@ export const PATTERNS = {
 const NOT_PATTERNS = { loop: null, 'hover-delay': 'components/tooltip/tooltip.js', 'emerge-delay': 'components/motion/motion.js' };
 const LOOP_EASING = ['linear', 'ease-in-out', 'var(--s4-motion-loop)'];
 const problems = [];
+/* the focus ring's beat (decisions 0105, 0110): --_fi is a pattern token while a person is on the keyboard, unset otherwise; it
+   counts as the pattern base.css gives it, and nothing else */
+const FI = (readFileSync(join(root, 'components/base/base.css'), 'utf8').match(/--_fi:\s*var\(--s4-motion-([a-z-]+)\)/) || [])[1] || 'none';
 const bad = (file, line, msg) => problems.push(`${file}:${line}  ${msg}`);
 const lineOf = (text, i) => text.slice(0, i).split('\n').length;
 const strip = (css) => css.replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, ' '));
@@ -72,7 +75,7 @@ function checkCss(file, raw, offset = 0) {
         if (!dur) bad(file, at(m.index), `a repeating animation is a Loop: its duration must be a --s4-*-cycle token (${value})`);
         if (!LOOP_EASING.includes(ease)) bad(file, at(m.index), `Loop easing must be one of ${LOOP_EASING.join(', ')} (${value})`);
       } else {
-        const mm = value.match(/^([\w-]+) var\(--s4-motion-([a-z-]+)\)( (both|backwards|forwards))?$/);
+        const mm = value.replace(/var\(--_fi\)/, 'var(--s4-motion-' + FI + ')').match(/^([\w-]+) var\(--s4-motion-([a-z-]+)\)( (both|backwards|forwards))?$/);
         if (!mm || !PATTERNS[mm[2]]) bad(file, at(m.index), `animation "${value}" is off-pattern: write "<name> var(--s4-motion-<pattern>)"`);
         else used.add(mm[2]);
       }

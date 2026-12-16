@@ -48,6 +48,7 @@
   .s4-code-field:has(> input:focus) > .s4-code-field-slot[data-active] { background: var(--md-sys-color-surface-container-high); }
   :where([data-s4-focus="pointer"]) .s4-code-field:has(> input:focus) > .s4-code-field-slot[data-active] { box-shadow: inset 0 0 0 1.5px var(--_quiet); }
   :where(:root:not([data-s4-focus="pointer"])) .s4-code-field:has(> input:focus-visible) > .s4-code-field-slot[data-active] {
+    animation: s4-focus-in var(--_fi);
     outline: var(--s4-focus-ring-width) solid var(--_ring-color);
     outline-offset: var(--s4-focus-ring-offset);
   }

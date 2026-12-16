@@ -78,6 +78,7 @@
   :is(a, button, label).s4-list-item:focus-visible,
   .s4-list-item[tabindex]:focus-visible { outline-offset: calc(var(--s4-focus-ring-width) * -1); }
   label.s4-list-item:has(:focus-visible) {
+    animation: s4-focus-in var(--_fi);
     outline: var(--s4-focus-ring-width) solid var(--s4-focus-ring-color);
     outline-offset: calc(var(--s4-focus-ring-width) * -1);
   }

@@ -90,7 +90,7 @@
   .s4-doc-tab-label > .s4-icon { flex: none; }
   .s4-doc-tab-text { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; }
   /* the ring sits on the whole pill, label and close button together */
-  .s4-doc-tab:has(> .s4-doc-tab-label:focus-visible) { outline: var(--s4-focus-ring-width) solid var(--s4-focus-ring-color); outline-offset: calc(var(--s4-focus-ring-width) * -1); }
+  .s4-doc-tab:has(> .s4-doc-tab-label:focus-visible) { outline: var(--s4-focus-ring-width) solid var(--s4-focus-ring-color); outline-offset: calc(var(--s4-focus-ring-width) * -1); animation: s4-focus-in var(--_fi); }
 
   /* close: an icon button inside the pill; with unsaved changes it is a dot until you point at the tab or focus it */
   .s4-doc-tab-close {

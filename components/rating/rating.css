@@ -63,7 +63,7 @@
   .s4-rating-star .s4-rating-full { clip-path: none; opacity: 0; transition: opacity var(--s4-motion-state); }
   .s4-rating-star[data-on] .s4-rating-full { opacity: 1; }
   .s4-rating-star[data-on] .s4-rating-empty { opacity: 0; transition: opacity var(--s4-motion-state); }
-  .s4-rating-star:has(> input:focus-visible) { outline: var(--s4-focus-ring-width) solid var(--s4-focus-ring-color); outline-offset: calc(var(--s4-focus-ring-width) * -1); }
+  .s4-rating-star:has(> input:focus-visible) { outline: var(--s4-focus-ring-width) solid var(--s4-focus-ring-color); outline-offset: calc(var(--s4-focus-ring-width) * -1); animation: s4-focus-in var(--_fi); }
   .s4-rating-star:has(> input:disabled) { cursor: default; }
   .s4-rating[data-input]:has(input:disabled) { --_on-color: color-mix(in srgb, var(--md-sys-color-on-surface) calc(var(--md-sys-state-disabled-content-opacity) * 100%), transparent); --_off-color: color-mix(in srgb, var(--md-sys-color-on-surface) calc(var(--md-sys-state-disabled-container-opacity) * 100%), transparent); }
   .s4-rating[data-input] > .s4-rating-value { min-inline-size: 8ch; }
