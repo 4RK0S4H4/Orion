@@ -11,7 +11,6 @@
     .dm-col { inline-size: min(100%, 30rem); }
     .dm-board { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s4-space-3); inline-size: 100%; }
     .dm-lane { display: flex; flex-direction: column; gap: var(--s4-space-2); padding: var(--s4-space-3); border-radius: var(--md-sys-shape-corner-large); background: var(--md-sys-color-surface-container); min-inline-size: 0; }
-    .dm-lane > h3 { margin: 0; font-size: var(--md-sys-typescale-title-small-size); font-weight: var(--md-sys-typescale-title-small-weight); }
     .dm-cards { display: flex; flex-direction: column; gap: var(--s4-space-2); min-block-size: var(--s4-space-12); margin: 0; padding: 0; list-style: none; }
     .dm-cards > li { padding: var(--s4-space-3); border-radius: var(--md-sys-shape-corner-medium); background: var(--md-sys-color-surface); cursor: grab; touch-action: manipulation; overflow-wrap: anywhere; }
     @media (max-width: 599.98px) { .dm-board { grid-template-columns: minmax(0, 1fr); } }
@@ -42,9 +41,9 @@
     <p>Lists that share a group pass items to each other. With no grip the whole card drags: at once with a mouse, after a short hold with a finger.</p>
     <div class="ex-board">
       <div class="dm-board">
-        <section class="dm-lane"><h3>To Do</h3><ul class="dm-cards" data-reorder data-reorder-group="dm" aria-label="To Do"><li>Write the release notes</li><li>Book the venue</li></ul></section>
-        <section class="dm-lane"><h3>Doing</h3><ul class="dm-cards" data-reorder data-reorder-group="dm" aria-label="Doing"><li>Design the invite</li></ul></section>
-        <section class="dm-lane"><h3>Done</h3><ul class="dm-cards" data-reorder data-reorder-group="dm" aria-label="Done"><li>Pick a date</li></ul></section>
+        <section class="dm-lane"><h3 class="s4-group-title">To Do</h3><ul class="dm-cards" data-reorder data-reorder-group="dm" aria-label="To Do"><li>Write the release notes</li><li>Book the venue</li></ul></section>
+        <section class="dm-lane"><h3 class="s4-group-title">Doing</h3><ul class="dm-cards" data-reorder data-reorder-group="dm" aria-label="Doing"><li>Design the invite</li></ul></section>
+        <section class="dm-lane"><h3 class="s4-group-title">Done</h3><ul class="dm-cards" data-reorder data-reorder-group="dm" aria-label="Done"><li>Pick a date</li></ul></section>
       </div>
     </div>
   </section>

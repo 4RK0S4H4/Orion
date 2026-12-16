@@ -16,7 +16,7 @@
      timetable. -->
 <script>(function (k) { try { var t = JSON.parse(localStorage.getItem(k) || 'null'); if (t && t.mode && t.mode !== 'system') document.documentElement.dataset.theme = t.mode; } catch (e) {} })('orion-template-theme');</script>
 <link rel="preload" href="../components/assets/inter-app.woff2?v=2c7b6d7" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../components/orion.core.min.css?v=70e6e7b">
+<link rel="stylesheet" href="../components/orion.core.min.css?v=dc14ab3">
 <link rel="stylesheet" href="brand/tool.css?v=79d58ac">
 <style>
   /* Proof's own layout and elements: tokens only; nothing here restyles an Orion component */
@@ -121,7 +121,7 @@
             <div class="pf-bar" id="bar" role="img" aria-label="What the dough is made of"></div>
             <ul class="pf-ing" id="ing" aria-label="On the scale"></ul>
             <div class="s4-banner" role="status" id="tip" hidden><span class="s4-icon" data-icon="info"></span><p class="s4-banner-text" id="tip-text"></p></div>
-            <h3 class="s4-title-medium" style="margin:0" id="plan-h">The Day</h3>
+            <h3 class="s4-group-title" id="plan-h">The Day</h3>
             <ol class="pf-plan" id="plan" aria-labelledby="plan-h"></ol>
             <div class="s4-row"><button class="s4-button" data-variant="filled" type="button" id="copy"><span class="s4-icon" data-icon="copy"></span>Copy Recipe</button></div>
           </section>
@@ -131,7 +131,7 @@
   </div>
 </div>
 <script src="../components/assets/icons-app.js?v=6145334"></script>
-<script src="../components/orion.core.min.js?v=e484653"></script>
+<script src="../components/orion.core.min.js?v=5dee858"></script>
 <script>
 /* Proof's brand: a bakery navy over the dials set on <html>. The light/dark choice follows the templates hub. */
 S4.theme.restore('orion-template-theme', { mode: 'system', seed: '#24406b', variant: 'fidelity' }, { only: ['mode'] });   /* the brand is fixed; only the visitor's light or dark choice is kept (a key the templates share) */

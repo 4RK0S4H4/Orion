@@ -17,6 +17,10 @@ adds, never removes"; the `fit` pack with `data-wide-only`, `.s4-card[data-adapt
 picture); a later round may use `data-wide-only` in the dashboard and list-detail templates. Dialogs are not boxes (they
 size to their content).
 
+## Now (2026-12-15, round 105, branch `round105/sections`): sections you can see, built
+
+Decision [0106](decisions/0106-sections-you-can-see.md), from the owner's Meal Plan app: a segmented list in a pane steps its rows from the pane (`--s4-row-fill`), `.s4-group-title` and an emphasized `.s4-list-subheader` are real headings, a line of text in a view puts 16 before the block under it, and `sections.mjs` in the page checker fails rows the tone of their surface and text under 8px above a filled surface (three fixtures). Core css 43.97 of 44: the next core change wins room first. **Next:** the owner looks at [`components/pane/pane.html`](../components/pane/pane.html) at 390; Meal Plan swaps its `.mp-pane` for `.s4-pane` and its `h4.mp-sub-title` for `.s4-group-title`.
+
 ## Now (2026-12-15, round 101, branch `round101/app-lessons`): lessons from the first real app
 
 Decision [0104](decisions/0104-lessons-from-the-first-real-app.md): checker rules (undefined or invented tokens, shadows,

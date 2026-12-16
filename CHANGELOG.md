@@ -17,6 +17,13 @@ Round 107 (decisions 0108 and 0109, the owner's answers to the Color From a Pict
 - Migration (judgment): an app's own unnamed `@container` rule inside a split pane, card or panel now measures that box; name `s4-app` for a rule meant for the whole app.
 - Build: full bundle budget css 67 -> 68, js 127 -> 129 by the two new packs' own sizes (decision 0099); pack budgets fit 1, imagecolor 3; the full page's network budget 340 -> 344 KB (the packs' 4.3 KB in orion.css and orion.js; the Showcase transfers 343.1). Core css 43.84 -> 43.87 of 44, core js 39.83 -> 39.84 of 40; no other budget raised.
 
+Round 105 (decision 0106, sections you can see, 2026-12-15, branch `round105/sections`): from the Meal Plan app's Sunday prep and Plan screens.
+
+- Changed: a segmented list inside a pane, card, dialog or sheet steps its rows 8% of on-surface from that container (`--s4-row-fill`), so rows are never the tone of what holds them (they were 1.00:1 in a pane); on the bare page they are unchanged. `.s4-list-subheader` is now an emphasized `on-surface` heading with its words at the bottom of its box.
+- Added: `.s4-group-title`, the same heading above a list in a pane, card or view (24 above and 8 below in a pane). A line of text (`p`, `h1`-`h6`) directly in a `.s4-view` or `.s4-content` puts 16 before the block under it, so text never touches a pane or card (not in a `.s4-stack`; an app's margin on the block itself still wins).
+- Added: page checker `sections.mjs`: fails a list whose filled rows are under 1.03:1 from their surface and text under 8px above a filled surface; warns on a heading no stronger than its list, a heading no nearer its list than what is above it, and a bare list in a pane or card (`tests/fixtures/bad-flat-rows.html`, `bad-tight-text.html`, `loud-sections.html`).
+- Docs: the pane, list, app and layout READMEs, the spec, the skill's "Using Orion in an app". A plain list in a pane no longer advised: segmented or dividers.
+
 - Changed: no old names left (owner, 2026-12-15): `main` is the one working branch (the old working branch is gone; CLAUDE.md, PLAN, the skill and the issue inbox say `main`), the review labs save answers under `orion-review` (answers under the old key move over once), and `npm run check:words` fails the old repo name outside records, migrations and the upgrade path that still recognizes old apps.
 Round 101 (decision 0104, lessons from the first real app, 2026-12-15, branch `round101/app-lessons`).
 

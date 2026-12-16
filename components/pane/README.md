@@ -23,6 +23,8 @@ supporting text, then content.
 | `data-color` | `lowest` (surface-container-lowest), `high` (surface-container-high), `error` (old: a red pane; danger zones are neutral now, decision 0066) | surface-container-low |
 | `.s4-pane-title` | title-medium | — |
 | `.s4-pane-supporting` | body-medium, on-surface-variant, 4 below the title | — |
+| `.s4-group-title` | a heading for a group inside the pane (title-small, emphasized, on-surface): 24 above, 8 below, so it binds to the list or block it heads | — |
+| a `.s4-list` inside | a segmented list's rows step 8% of on-surface away from the pane's tone (`--s4-row-fill`, decision 0106), whatever the pane's color, gray dial or tinted surfaces | — |
 | `--s4-pane-padding` | override the padding | 24, or 16 under 600 |
 
 Children are stacked 16 apart. Padding follows the space the pane sits in: 24 from the medium window class up, 16 when
@@ -37,6 +39,7 @@ data-color="error"`: the confirm dialog it opens carries the weight, so the pane
 (decision 0066). `data-color="error"` on a pane is old markup; don't write it.
 
 **Do**
+- Head each group inside a pane with `.s4-group-title` (or a `.s4-list-subheader` inside its list) and give a list in a pane `data-style="segmented"` or `data-dividers`: a list of bare text on the pane's own tone reads as text on a background (the page checker warns).
 - Give every pane a title in Title Case, and use supporting text in sentence case to say what the section is for.
 - Use the heading level that fits the page outline (the class sets the look, not the level).
 
