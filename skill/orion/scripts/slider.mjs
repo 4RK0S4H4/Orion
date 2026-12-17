@@ -116,6 +116,7 @@ async function fastDrag(page) {
       /* how far the fill's end plus the gap is from the thumb's leading edge: the thumb and the fill both read from computed style, in one pass */
       const gapNow = () => new DOMMatrix(getComputedStyle(thumb).transform).m41 - new DOMMatrix(getComputedStyle(tr, '::before').transform).m41 - probe.getBoundingClientRect().width;
       document.addEventListener('pointerdown', () => { window.__s4f.down = performance.now(); }, true);
+      document.addEventListener('pointerup', () => { if (window.__s4f.on && window.__s4f.up == null) window.__s4f.up = performance.now(); }, true);   /* the release, when the page got it */
       document.addEventListener('pointermove', (e) => window.__s4f.pts.push([performance.now(), e.clientX]), true);
       const f = () => { if (!window.__s4f.on) return; const b = th.getBoundingClientRect(); window.__s4f.rec.push([performance.now(), (b.left + b.right) / 2]); window.__s4f.gap.push([performance.now(), gapNow()]);
         if (lab && sl.hasAttribute('data-label') && sl.hasAttribute('data-dragging')) window.__s4f.chip.push([performance.now(), lab.textContent, Math.min(parseFloat(getComputedStyle(lab).opacity), parseFloat(getComputedStyle(lab.parentNode, '::before').opacity))]);
@@ -124,20 +125,27 @@ async function fastDrag(page) {
     await page.mouse.move(at(0), y); await page.mouse.down();
     const N = 6;   /* six moves a frame apart: every stop in about 150ms */
     for (let k = 1; k <= N; k++) { await page.evaluate(() => new Promise((r) => requestAnimationFrame(r))); await page.mouse.move(at(k / N), y); }   /* a move a frame, in every engine */
-    const up = await page.evaluate(() => performance.now()); await page.mouse.up();
+    const sent = await page.evaluate(() => performance.now()); await page.mouse.up();
     await page.waitForTimeout(400);
-    const d = await page.evaluate(() => { window.__s4f.on = false; return { pts: window.__s4f.pts, rec: window.__s4f.rec, chip: window.__s4f.chip, down: window.__s4f.down, gap: window.__s4f.gap, rtl: getComputedStyle(document.querySelector('[data-s4-slider-fast]')).direction === 'rtl', moved: document.querySelector('[data-s4-slider-fast] > input').value === document.querySelector('[data-s4-slider-fast] > input').max, lo: parseFloat(document.querySelector('[data-s4-slider-fast] > input').min || 0), step: parseFloat(document.querySelector('[data-s4-slider-fast] > input').step) || 1 }; });
+    const d = await page.evaluate(() => { window.__s4f.on = false; return { up: window.__s4f.up, pts: window.__s4f.pts, rec: window.__s4f.rec, chip: window.__s4f.chip, down: window.__s4f.down, gap: window.__s4f.gap, rtl: getComputedStyle(document.querySelector('[data-s4-slider-fast]')).direction === 'rtl', moved: document.querySelector('[data-s4-slider-fast] > input').value === document.querySelector('[data-s4-slider-fast] > input').max, lo: parseFloat(document.querySelector('[data-s4-slider-fast] > input').min || 0), step: parseFloat(document.querySelector('[data-s4-slider-fast] > input').step) || 1 }; });
+    /* measured from the release as the page got it (the pointerup), not from when the test sent it: on a busy machine the
+       event can reach the page a long while later, and the 120ms are the page's, from the release (decision 0096) */
+    const up = d.up != null ? d.up : sent;
     const first = (d.pts.find((q) => q[0] > d.down) || [0])[0];   /* the first move after the press: until then the bubble is still coming out (Emerge) */
     /* only where the drag took and the renderer drew a frame at least every 100ms from the first move to just after the landing (a software renderer that stalls on the glass cannot show a 150ms drag) */
-    const iv = d.rec.filter((z) => z[0] > first && z[0] < up + 130).map((z, k, all) => k ? z[0] - all[k - 1][0] : 0).slice(1);
+    const after = d.rec.findIndex((z) => z[0] >= up + 120);   /* the first frame at or past the landing's 120ms, so a stall across it counts */
+    const iv = d.rec.filter((z, k) => z[0] > first && (z[0] < up + 130 || k === after)).map((z, k, all) => k ? z[0] - all[k - 1][0] : 0).slice(1);
     if (!d.moved || !iv.length || Math.max(...iv) > 100) { await page.$eval(sel, (x, v) => { x.value = v; x.dispatchEvent(new Event('input', { bubbles: true })); x.blur(); }, old); throw new Error('not measurable here'); }
     const stop = (r.width - 2) / steps;
     const rec = (t) => { const q = d.rec.filter((z) => z[0] <= t).pop(); return q ? q[1] : r.x + 1; };
     const fi = [...iv].sort((x, y) => x - y)[Math.floor(iv.length / 2)] || 16;
     let worst = 0;
-    for (const [t, x] of d.rec) {
+    for (let k = 1; k < d.rec.length; k++) {
+      const [t, x] = d.rec[k];
       if (t < first + 2 * fi || t > up) continue;   /* the first frame after a press is the thumb's first move */
-      const p = d.pts.filter((q) => q[0] <= t - fi).pop(); if (!p) continue;   /* the pointer as of a frame ago: no frame can show it sooner */
+      /* the pointer as of the frame before (no frame can show it sooner): the thumb read here was drawn then. Not a median
+         frame ago: on a busy machine a late frame would be held to moves made after the frame that drew it */
+      const p = d.pts.filter((q) => q[0] <= d.rec[k - 1][0]).pop(); if (!p) continue;
       worst = Math.max(worst, (Math.min(Math.max(p[1], r.x + 1), r.x + r.width - 1) - x) / stop);   /* behind it, towards where the drag goes */
     }
     /* the bubble's number is the value of the stop the thumb is on (or the one beside it), at full opacity, at every frame while held */

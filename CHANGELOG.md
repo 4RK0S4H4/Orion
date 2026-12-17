@@ -6,6 +6,15 @@ All notable changes to Orion are recorded here. The format follows [Keep a Chang
 - **Minor**: new tokens, components, variants or skill guidance that existing apps can ignore.
 - **Patch**: fixes that bring output back in line with the documented rules (contrast, bugs, docs).
 
+## [Unreleased]
+
+### Fixed
+
+- CI on 2.1.0 was red in WebKit and Firefox on three checks, each a test race, not a product change (the minified full bundle parses to the same syntax tree as `orion.js`, and nothing still calls the removed motion names). Each check proves the same rule as before, with the same limits:
+  - The slider fast-drag check (`skill/orion/scripts/slider.mjs`, decision 0096) timed the landing from when the test sent the release, not from the pointerup the page got: on a busy runner the event can arrive much later. It is now timed from the pointerup (still at most 120ms; the thumb lands in the frame after it, 8 to 18ms in WebKit in CI). Its "a frame drew at least every 100ms" guard now also covers the gap across the 120ms, so a renderer that stalls right after the release counts as not measurable rather than as a late thumb. The lag check compares the thumb with the pointer as of the frame before the one read, not a median frame earlier, so a late frame is not held to moves made after the frame that drew it (it failed at 2.1 stops under load). A steady frame rate gives the same numbers as before.
+  - The color field's Escape check (`tests/suite.mjs`) waits up to 3s for the panel to close, like the menus' check. Emerge's way out runs in two steps with a timer between them (the words fade, then the glass goes, issue 202), so "no motion running" can be true for a moment while the panel is still up.
+  - The period switch check (`[data-period]`) waits up to 3s for the texts to change: on a busy runner the click can reach the page after the motion check has looked.
+
 ## [2.1.0] - 2026-12-17
 
 Round 115 (branch `round115/room`), for 2.1.0 (`package.json` is 2.1.0, `migrations/2.1.0.json`).

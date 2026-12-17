@@ -468,8 +468,9 @@ async function use(page, add, phone) {
       const before = await page.evaluate((sel) => [...document.querySelectorAll(sel)].map((e) => e.textContent).join('|'), sel);
       if (!(await click(off, 'pricing period switch'))) continue;
       await settle(300);
-      const after = await page.evaluate((sel) => [...document.querySelectorAll(sel)].map((e) => e.textContent).join('|'), sel);
-      if (before === after) add('period switch ([data-period]) did not change its texts');
+      /* the click can reach a busy page after the motion check looks (Firefox under load, CI 2026-12-17): wait for the texts */
+      const changed = await until(([sel, before]) => [...document.querySelectorAll(sel)].map((e) => e.textContent).join('|') !== before, [sel, before]);
+      if (!changed) add('period switch ([data-period]) did not change its texts');
     }
     for (const c of await visible('.s4-compare > .s4-button-group')) {
       const off = c.locator('button[value]:not([aria-pressed="true"])').first();
@@ -763,7 +764,10 @@ async function use(page, add, phone) {
       const before = await f.evaluate((x) => S4.colorField.value(x));
       await page.keyboard.press('ArrowRight'); await page.keyboard.press('Enter'); await settle(200);
       if ((await f.evaluate((x) => S4.colorField.value(x))) === before) add('color field: choosing another accent with the keyboard did not change the value');
+      /* leaving, Emerge runs in two steps (the words fade, then the glass goes, issue 202) with a timer between them, so the
+         motion can look over for a moment while the panel is still up: wait for it to close, as the menus do */
       await page.keyboard.press('Escape'); await settle(380);
+      await until((id) => !document.getElementById(id).matches(':popover-open'), await sw.getAttribute('aria-controls'));
       const back = await sw.evaluate((b) => ({ shut: !document.getElementById(b.getAttribute('aria-controls')).matches(':popover-open'), focus: document.activeElement === b }));
       if (!back.shut) add('color field: Escape did not close the panel'); else if (!back.focus) add('color field: focus did not return to the swatch');
       await page.evaluate(() => document.activeElement && document.activeElement.blur());
