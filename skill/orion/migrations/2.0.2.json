@@ -1,0 +1,12 @@
+{
+ "version": "2.0.2",
+ "from": "2.0.1",
+ "date": null,
+ "major": false,
+ "summary": "Orion 2.0.2: the navigation bar's sliding highlight counts the bar's own horizontal scroll (issue 78). Nothing public was renamed or removed.",
+ "renames": [],
+ "removals": [],
+ "judgment": [],
+ "fixed": [],
+ "fixed_github": []
+}
