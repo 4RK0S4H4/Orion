@@ -42,6 +42,7 @@ import { figureAudit } from './figures.mjs';
 import { fitAudit } from './fit.mjs';
 import { sectionAudit } from './sections.mjs';
 import { focusRingAudit } from './focusring.mjs';
+import { inkLabelAudit } from './inklabels.mjs';
 import { pieceAudit } from './pieces.mjs';
 import { tokenProblems, fontProblems, declared, splitCss, handAudit, faceAudit } from './lessons.mjs';
 
@@ -215,9 +216,7 @@ function audit() {
       if (n.matches('.s4-tab[aria-selected="true"], .s4-nav-item[aria-current]:not([aria-current="false"])')) { const pill = n.parentElement && n.parentElement.querySelector(':scope > .s4-tabs-indicator, :scope > .s4-nav-pill'); const pb = pill && parse(getComputedStyle(pill).backgroundColor); if (pb && pb[3] > 0) layers.push(pb);
         /* no sliding highlight (a rail's footer): an indicator that dissolves into the row (display: contents) paints its pill under the label too */
         const ind = !pill && n.querySelector(':scope > .s4-nav-indicator'), ia = ind && getComputedStyle(ind).display === 'contents' && getComputedStyle(ind, '::after'), ib = ia && ia.display !== 'none' && +ia.opacity >= 1 && parse(ia.backgroundColor); if (ib && ib[3] > 0) layers.push(ib); }
-      /* the selected option of a connected button group sits on the ink that slides behind it (decision 0059) */
       if (n.matches('.s4-month-day')) { const d = parse(getComputedStyle(n, '::after').backgroundColor); if (d && d[3] > 0) { layers.push(d); if (d[3] >= 1) break; } }   /* a day sits on its disc, drawn by its ::after (today, a flag, the picked day; decision 0107) */
-      if (n.matches('.s4-button-group[data-s4-ink] > [aria-pressed="true"]')) { const ink = n.parentElement.querySelector(':scope > .s4-button-group-ink:not([hidden])'); const ib = ink && parse(getComputedStyle(ink, '::before').backgroundColor); if (ib) { ib[3] *= +getComputedStyle(ink).opacity; if (ib[3] > 0) layers.push(ib); } }
     }
     if (unknown || opacity < 0.99) continue;                                  /* images and fading content: skip */
     const size = parseFloat(cs.fontSize), bold = +cs.fontWeight >= 700, large = size >= 24 || (bold && size >= 18.66);
@@ -327,8 +326,8 @@ function audit() {
     const accent = accentFills(e);
     const parts = [e, ...[...e.querySelectorAll('*')].slice(0, 40)];
     const pill = e.matches('.s4-tab, .s4-nav-item') && e.parentElement ? e.parentElement.querySelector(':scope > .s4-tabs-indicator, :scope > .s4-nav-pill') : null;
-    const ink = e.matches('.s4-button-group[data-s4-ink] > *') ? e.parentElement.querySelector(':scope > .s4-button-group-ink:not([hidden])') : null;
-    const drawn = parts.some((n) => paints(n, accent) || paints(n, accent, '::before') || paints(n, accent, '::after')) || (pill && paints(pill, accent)) || (ink && (paints(ink, accent, '::before') && +getComputedStyle(ink).opacity > 0.5));
+    const ink = e.matches('.s4-button-group[data-s4-ink] > *') ? e.parentElement.querySelector(':scope > .s4-button-group-ink:not([hidden]) > :last-child') : null;
+    const drawn = parts.some((n) => paints(n, accent) || paints(n, accent, '::before') || paints(n, accent, '::after')) || (pill && paints(pill, accent)) || (ink && (paints(ink, accent) && +getComputedStyle(ink.parentElement).opacity > 0.5));
     if (drawn) counted.push(e);
   }
   if (counted.length > 1) issues.screenSelected = [`${counted.length} accent selections: ${counted.map((b) => '"' + (b.getAttribute('aria-label') || b.textContent).trim().replace(/\s+/g, ' ').slice(0, 30) + '"').join(', ')}`];
@@ -516,6 +515,8 @@ for (const page of pages) {
     }
     /* mid-motion (issue 70): the rail, dialogs, panels, menus, expands, accordions and pages frozen at 25, 50 and 75% */
     (await midMotion(p)).forEach((x) => errors.add(`[${v.name}] ${x}${/\((snap|late|shape|affordance)\)/.test(x) ? ' (round 0067: what moves, moves with its motion)' : /\((text scales|size animated|not Emerge|wrong side)\)/.test(x) ? ' (decision 0091: glass comes out of its cause with Emerge; only its glass layer grows)' : /\(place\)/.test(x) ? ' (issue 193: a select\'s list hangs from its field)' : /\(re-wrap\)/.test(x) ? ' (decision 0072, issue 190: what changes size keeps its words where they are)' : /\(switch clip\)/.test(x) ? ' (issue 192: Switch clips its views to the box they switch in)' : /\(leave order\)/.test(x) ? ' (issue 202, decision 0091: leaving, the words go first, then the glass)' : ': nothing may wrap or reflow while it moves (lay it out at its end size and clip or fade it)'}`));
+    /* a button group's labels change under the pill, never recolored, their copies on their options mid-slide (decision 0112) */
+    (await inkLabelAudit(p)).forEach((x) => errors.add(`[${v.name}] ${x} (decision 0112: a label changes where the pill covers it)`));
     /* a popup a finger opens draws no ring on what it focuses (issue 201) */
     (await tapRing(p)).forEach((x) => errors.add(`[${v.name}] ${x} (issue 201, round 0061)`));
     (await p.evaluate(fabRest)).forEach((x) => errors.add(`[${v.name}] ${x} (issue 200)`));   /* after the FAB folded and unfolded */

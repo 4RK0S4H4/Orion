@@ -14,9 +14,20 @@ Round 113 (decision 0113, the owner's answers to the Tabs and Navigation lab, 20
 - Changed: the tab indicator is a stronger neutral, `on-surface` at 34% in light and 25% in dark over whatever the tabs sit on (primary and secondary alike), 2.0 to 2.3:1 from a page or pane (was 1.3 to 1.7:1), the selected label `on-surface` at 7.2:1 or more (tinted surfaces: 1.9:1 and 5.9:1 at worst).
 - Added: `check:accent` proves both in every scheme (and fails the old `secondary-container` highlight); page checker rules in `silent.mjs` with known-bad fixtures `bad-nav-muted.html` and `bad-nav-faint.html`. A brand file made with `brand.mjs` before this falls back to the container tones until regenerated.
 
+Round 111 (decision 0112, amending 0111; 2026-12-16, branch `round111/group-labels`), for 2.0.1.
+
+- Changed: a single-select connected button group's labels change exactly where the pill covers them (decision 0112, the owner: "have the font change color only when the selected part of the pill is under the text"). The real labels keep the track's color, selected or not; the ink, now drawn over the options, carries a copy of every label in `inverse-on-surface`, held still against the track (the pill moves by transform, its labels by the opposite one), so the change is a wipe that follows the pill. 0111's 80ms label wait is gone; no label changes color on a timer. Both copies of the pill (Ink and calm Ink) carry the labels and the front hides the back's words. The copies are `aria-hidden`, unfocusable, unselectable, without ids, follow `S4.transition.swap` and icon changes, and are measured again on resize, a direction or dial change and a face loading. Multi-select, reduced motion, forced colors and no script are unchanged. The selected option's own hover, focus and press layer is now under the pill (its focus ring still shows); a focused unselected option sits above the ink. The ink's private place variables are `--_left`, `--_top`, `--_width`, `--_height` (were `--_ix`, `--_iy`, `--_iw`, `--_ih`).
+- Added: page checker rule `inklabels.mjs`: a single-select group whose selected label is recolored or whose labels change color after a delay (`tests/fixtures/bad-group-label-color.html`), whose ink holds no label copies, or whose copies sit more than 1px from their labels at rest or with the slide frozen at 25, 50 and 75% (`tests/fixtures/bad-group-label-copy.html`). The contrast and accent passes read the ink's front pill. `npm run test:group` (CI): slides frozen at 0 to 100% both ways in light and dark on words, icons, a large size, glass and a disabled option, every pixel under the pill the ink's and outside it the track's, then the group's behaviours with the copies in.
+- Build: room won in core js before adding (budgets unchanged): the button group no longer waits on `document.fonts.ready` itself (core's layout hook already runs on it) nor checks for `ResizeObserver`, and the ink's place is written in one style assignment; core js 40950 of 40960 bytes gzip. The full bundle as written (what the Showcase loads) is 0.45 KB smaller than before, its button group comments shortened (the README holds the rules): 344.5 of 345 KB.
+
 Round 112 (branch `round112/nav-selection-lab`).
 
 - Added: review lab `explore/review-nav-selection.html` (Tabs and Navigation: How Selected Looks), drafts in `explore/nav-selection.css`; nothing in Orion changed.
+
+Round 109 (decision 0099 amended, the owner's answers to the Copy Motion lab, 2026-12-16, branch `round109/copy-motion`).
+
+- Changed: the copy icon turns into the check with Shrink and Pop (it shrinks away on Morph while the check pops in from small on Ink; back, calmer; transform and opacity only, instant under reduced motion) on copy boxes, a field's Copy, Copy All and the code block's Copy.
+- Changed: a copy box no longer flashes when clicked; only its icon moves (its hover, focus and press layers are the usual). Tables that copy keep their fill and Copied pill. The `data-s4-flash` mark and the `show` option of `S4.copy`'s internal `copy()` are gone (no public API).
 
 ## [2.0.0] - 2026-12-16
 
@@ -495,7 +506,6 @@ Round 0057: calm dialogs and docked glass (decision 0064, the owner's notes, iss
 - Changed: docked glass (top bar scrolled, site header, nav bar, docked toolbar) has no rim, glow or shade: one device-pixel hairline (`--s4-glass-edge-line`) on the edge facing the content. Replaces 0039/0040.
 - Changed: the Showcase's Filters is a tool panel (no Apply); Combobox Move to Folder is a floating panel; the dialog page shows the three true questions and a "Not a Dialog" example.
 - Fixed: issues 67 and 68.
-
 
 Round 0056: themes on any container, the website kit, reach, lessons from the templates, data at scale, desktop anatomy (decisions 0056 to 0062):
 

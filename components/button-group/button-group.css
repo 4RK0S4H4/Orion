@@ -1,19 +1,12 @@
-/* Button group (Orion: Ink Track, decision 0059)
-   Standard: <div class="s4-button-group"> <button class="s4-button">…</button> … </div>
-     Buttons 8dp apart. Pressing one widens it a little while its neighbours give way (press interaction).
-   Connected: <div class="s4-button-group" data-connected data-select="single|multi" aria-label="Period">
-     The Ink Track (decision 0059): one filled track with the options as words on it; the selected option is a neutral
-     ink pill (decision 0082, made unmistakable by 0111: the inverse surface with its own label, never the accent, which
-     belongs to the navigation's selection and the main action) that slides to the next choice, its front edge leading and its back edge trailing (the Ink pattern). With
-     several choices (data-select="multi") each selected option fills in place and selected neighbours fuse into one pill.
-     Connected groups stretch to fill their width (equal weights); data-fit="content" keeps them as wide as their labels.
-   A button group sets a value or changes how the same content is shown. If it swaps what is on the screen, it is tabs.
-   Works with .s4-button and .s4-icon-button children. The size comes from the buttons' own data-size.
-   button-group.js manages aria-pressed (data-select), arrow-key navigation, the s4-change event and the sliding ink. */
+/* Button group (decision 0059). README.md has the markup and rules.
+   Standard: buttons 8dp apart; a pressed one widens while its neighbours give way.
+   Connected (data-connected data-select="single|multi"): the Ink Track, options as words on one track; the selection is
+   the neutral inverted ink pill (0082, 0111) sliding on Ink, its labels changing where it covers them (0112); several
+   selected fill in place and fuse. button-group.js: aria-pressed, arrow keys, s4-change, the ink. */
 @layer s4.components {
   .s4-button-group {
     display: flex;
-    flex-wrap: wrap;                      /* larger text or a narrow window wraps the group onto a second row instead of overflowing */
+    flex-wrap: wrap;                      /* wraps, never overflows */
     align-items: center;
     gap: var(--s4-space-2);
     min-width: 0;
@@ -41,17 +34,13 @@
     width: calc(var(--_w) - var(--_give));
   }
 
-  /* ---------- connected group: the Ink Track (decision 0059) ----------
-     The track is one filled shape, its corner concentric with the options inside it (decision 0052): an option's corner
-     is min(half its height, --s4-shape-control) and the track adds its own padding to that. */
+  /* ---------- connected: the Ink Track; the track's corner is concentric with its options' (0052) ---------- */
   .s4-button-group[data-connected] {
     --_gh: var(--s4-size-button);                                            /* the options' height (their data-size) */
     --_gp: var(--s4-space-1);                                                /* the track's padding */
     --_track: var(--md-sys-color-surface-container-highest);
     --_rest: var(--md-sys-color-on-surface-variant);
-    /* the selected option is a neutral selection (0068, 0070), inverted so it reads at a glance (decision 0111, amending
-       0082's on-surface tint): the inverse surface with its own label, about 12:1 from the track; the accent is left for
-       the navigation's selection and the main action */
+    /* the selection: neutral, inverted (0111) */
     --_ink: var(--md-sys-color-inverse-surface);
     --_on-ink: var(--md-sys-color-inverse-on-surface);
     position: relative;
@@ -102,42 +91,50 @@
     border-start-start-radius: 0;
     border-end-start-radius: 0;
   }
-  /* the hover, focus and press layer is the option's own rounded shape, never the fused fill's square seam (issue 118,
-     decisions 0025 and 0052): it has the fill's corners on the free side and the same corner at the seam, so a pressed
-     option is a pill lit inside the fused pill */
+  /* the state layer is the option's own round shape, never the fused seam (issue 118) */
   .s4-button-group[data-connected] > :is(.s4-button, .s4-icon-button)::before { border-radius: var(--_r); }
-  /* … with one choice, the ink is one pill behind the options that slides to the selected one (button-group.js) */
-  .s4-button-group[data-connected][data-s4-ink] > [aria-pressed="true"] { --_bg: transparent; }
-  /* a label turns as the ink arrives under it, not before: it waits as Emerge's content waits for its glass (none under
-     reduced motion), so a light label never sits on the light track nor a dark one on the ink (decision 0111) */
-  .s4-button-group[data-s4-ink] > * { transition-delay: calc(var(--s4-motion-emerge-delay) * var(--_travel-on)); }
+  /* … with one choice, one ink pill slides over the options (button-group.js). Labels are never recolored: the pill
+     carries a copy of each in its own color, held still by the opposite transform, so a label changes where the pill
+     covers it (0112) */
+  .s4-button-group[data-connected][data-s4-ink] > [aria-pressed="true"] { --_bg: transparent; --_fg: var(--_rest); }
   .s4-button-group-ink {
     position: absolute;
     inset: 0;
-    z-index: 0;
+    z-index: 3;
     border-radius: inherit;
     overflow: clip;                 /* a lively overshoot never leaves the track */
     pointer-events: none;
+    user-select: none;
   }
-  /* two copies of the pill, drawn as one shape: the front one on Ink, the back one on calm Ink (ink leaving), so the
-     edge in the direction of travel leads and the other trails, then they land together */
-  .s4-button-group-ink::before,
-  .s4-button-group-ink::after {
-    content: "";
-    position: absolute;
-    left: 0;                        /* physical: button-group.js measures physical offsets */
-    top: 0;
-    inline-size: var(--_iw, 0px);
-    block-size: var(--_ih, 0px);
-    border-radius: min(calc(var(--_ih, 0px) / 2), var(--s4-shape-control));
+  /* two opaque copies of the pill, back on calm Ink and front on Ink, each with the labels: the front hides the back's words */
+  .s4-button-group-ink > *,
+  .s4-button-group-ink > * > * { position: absolute; left: 0; top: 0; }   /* physical, as measured */
+  .s4-button-group-ink > * {
+    inline-size: var(--_width, 0px);
+    block-size: var(--_height, 0px);
+    border-radius: min(calc(var(--_height, 0px) / 2), var(--s4-shape-control));
     background: var(--_ink);
-    transform: translate(var(--_ix, 0px), var(--_iy, 0px));
+    color: var(--_on-ink);
+    overflow: clip;
+    transform: translate(var(--_left, 0px), var(--_top, 0px));
   }
-  .s4-button-group-ink[data-animate]::before {
+  .s4-button-group-ink > * > * { transform: translate(calc(-1 * var(--_left, 0px)), calc(-1 * var(--_top, 0px))); }
+  .s4-button-group-ink[data-animate] > *,
+  .s4-button-group-ink[data-animate] > * > * {
+    transition: transform var(--s4-motion-ink-calm), inline-size var(--s4-motion-ink-calm), block-size var(--s4-motion-ink-calm);
+  }
+  .s4-button-group-ink[data-animate] > :last-child,
+  .s4-button-group-ink[data-animate] > :last-child > * {
     transition: transform var(--s4-motion-ink), inline-size var(--s4-motion-ink), block-size var(--s4-motion-ink);
   }
-  .s4-button-group-ink[data-animate]::after {
-    transition: transform var(--s4-motion-ink-calm), inline-size var(--s4-motion-ink-calm), block-size var(--s4-motion-ink-calm);
+  /* a label's copy, on its option's box with its padding, gap and type */
+  .s4-button-group-ink > * > * > * {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    overflow-wrap: anywhere;
   }
 
   /* a disabled option is faded words on the track */
@@ -147,11 +144,11 @@
     --_outline: transparent;
   }
   .s4-button-group[data-connected] > :is(.s4-button, .s4-icon-button):is(:disabled, [aria-disabled="true"]) { --_bg: transparent; }
-  /* the focus ring stays above the neighbours */
-  .s4-button-group[data-connected] > :focus-visible { z-index: 2; }
+  /* the focus ring above the neighbours and the ink; the selected option stays under its ink (its ring is outside it) */
+  .s4-button-group[data-connected] > :focus-visible { z-index: 4; }
+  .s4-button-group[data-s4-ink] > [aria-pressed="true"]:focus-visible { z-index: 2; }
 
-  /* on glass, the glass is the track (a fill under it would stack two tints) and every label on it is on-surface; the
-     selected option is the same inverted pill, solid as a filled button on a glass toolbar (decision 0111) */
+  /* on glass the glass is the track, labels on-surface; the pill stays solid (0111) */
   :where(.s4-glass, .s4-top-app-bar[data-scrolled], .s4-site-header[data-scrolled], .s4-site-panel[data-open], .s4-nav-bar,
          .s4-nav-rail:is([data-modal], [data-overlay]), .s4-toolbar, .s4-menu, .s4-dialog, .s4-bottom-sheet, .s4-side-sheet,
          .s4-snackbar) .s4-button-group[data-connected] {

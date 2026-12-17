@@ -17,6 +17,28 @@ deep accent with a white label (a light tint cannot carry a 7:1 label and stand 
 a filled button. **Next:** the owner checks
 [`components/nav-bar/nav-bar.html`](../components/nav-bar/nav-bar.html) and [`components/tabs/tabs.html`](../components/tabs/tabs.html)
 at 390 in both modes with a seed; merge into `main`.
+## Now (2026-12-16, round 111, branch `round111/group-labels`): labels change under the pill, for 2.0.1
+
+Decision [0112](decisions/0112-labels-change-under-the-pill.md), the owner on 0111's label wait ("a little distracting ...
+have the font change color only when the selected part of the pill is under the text"). A single-select connected button
+group's real labels keep the track's color; the ink, drawn over them, carries a copy of each label in `inverse-on-surface`,
+held still by the opposite transform, so a label changes exactly where the pill covers it (a wipe, no timed color change;
+the 80ms wait is gone). Both copies of the pill carry the labels, the front hiding the back's words. Page checker
+`inklabels.mjs` (`bad-group-label-color.html`, `bad-group-label-copy.html`); `npm run test:group` proves it frame by frame
+and runs every group behaviour. **Bends:** the selected option's own hover, focus and press layer is under the pill (its
+ring shows); the labels exist twice in the DOM (copies hidden from assistive technology). **Room:** core js 40950 of 40960
+bytes gzip (room won in the button group's own script), core css 44842 of 45056; the next core js change must win room
+first. **Next:** the owner checks
+[`components/button-group/button-group.html`](../components/button-group/button-group.html) at 390 in both modes; merge
+into `main`; ships as 2.0.1 under `## [Unreleased]`.
+
+## Now (2026-12-16, round 109, branch `round109/copy-motion`): copy motion, the owner's answers built
+
+The owner answered the Copy Motion lab (A and A): decision [0099](decisions/0099-copy-boxes.md) amended. The copy icon turns into the
+check with Shrink and Pop (copy box, a field's Copy, Copy All: `[data-s4-pop]` and keyframes in `copy.css`, set by `copy.js`; the code
+block's Copy has the pop-in only, in `code.css`: the site stylesheet has no room for more), and a copy box no longer flashes, only its icon moves. Tables that copy are unchanged.
+Proof: `tests/copy.mjs` section 5. **Next:** the owner looks at the copy page and the code page at 390; merge into `main`. **Room:** the
+copy pack is 8.0 of 8 KB (7.996), the site stylesheet 43.96 of 44, core js still 40.0 of 40: the next change to any of them wins room first.
 
 ## Now (2026-12-16, round 110, branch `round110/polish`): focus appears, nothing more; a button group's selection you can see
 
@@ -55,15 +77,13 @@ adds, never removes"; the `fit` pack with `data-wide-only`, `.s4-card[data-adapt
 picture); a later round may use `data-wide-only` in the dashboard and list-detail templates. Dialogs are not boxes (they
 size to their content).
 
-## Now (2026-12-15, round 106, branch `round106/copy-polish`): copy polish, the lab waiting for the owner
+## Round 106 (2026-12-15, branch `round106/copy-polish`): copy polish, done
 
 The owner's notes on the copy page (issues 215 to 218). **Done:** a floating layer (menu, select, Copy All As, submenu,
 rich tooltip, anchored question, date picker, color panel) now stays on its anchor while the page or any pane scrolls and
 closes (menus, rich tips) when the anchor leaves the screen: core places open layers again on scroll and resize
 (`S4.position` remembers the anchor), `npm run test:follow`, spec §8; table cells that copy show the pointer, not
-`cursor: copy`. **Waiting:** [`explore/review-copy-motion.html`](../explore/review-copy-motion.html), two questions (the
-copy icon's change to the check in four ways, and what a copy box does when clicked in four ways); nothing in the
-component changes until the owner picks. **Room:** core js is 40.0 of 40 KB (no byte left), the full bundle's js 126.9 of
+`cursor: copy`. **Done:** the lab [`explore/review-copy-motion.html`](../explore/review-copy-motion.html) was answered 2026-12-16 (A and A) and built in round 109 (above). **Room:** core js is 40.0 of 40 KB (no byte left), the full bundle's js 126.9 of
 127; the next change to core, menus, dialogs or tooltips wins room first.
 
 ## Now (2026-12-15, round 105, branch `round105/sections`): sections you can see, built

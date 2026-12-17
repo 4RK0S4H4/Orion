@@ -70,6 +70,8 @@
      bad-group-selected.html  a connected button group whose selected option is under 3:1 from the track (decision 0111)
      bad-nav-muted.html  a nav bar whose current label and icon are a mid gray, under 7:1 on the highlight (decision 0113)
      bad-nav-faint.html  tabs and a nav bar in the quiet pre-0113 tones: the indicator under 1.8:1 from the page, the highlight under 3:1 from the bar (decision 0113)
+     bad-group-label-color.html  a button group that recolors its selected label after an 80ms wait (decision 0112)
+     bad-group-label-copy.html  a button group whose labels' copies in the ink drift off their options mid-slide (decision 0112)
      bad-chip-selected.html  a selected chip under 3:1 from an unselected one (decision 0105, 2026-12-16)
      bad-chip-invisible.html  chips in a card painted the card's own color, so there is no chip to see (round 0104)
      loud-beside.html   accent tonal and text buttons beside a filled main action, and in a site header (a warning, decision 0085)
@@ -156,6 +158,9 @@ const CASES = [
   ['bad-window-controls.html', /the title bar's top right corner pixel hits header\.s4-titlebar, not Close/, 'the corner pixel misses Close'],
   ['bad-row-ring.html', /the focused row's ring in #br-records "Records" is missing on its left side: the row's outline is under the pinned cell/, 'a focused row whose ring sits under its pinned cells (issue 113)'],
   ['bad-ring-fade.html', /the focus ring of "Remind Me" [^\n]*skips the fade in: drawn on [^\n]*span\.s4-checkbox-box \(outline\), it starts at 100% of its color/, 'a ring on a part that skips the fade in (decision 0110)'],
+  ['bad-group-label-color.html', /\(recolored\) the selected option "Week" of "Period" has its own label color[^\n]*decision 0112/, 'a button group that recolors its selected label (decision 0112)'],
+  ['bad-group-label-color.html', /\(recolored\) the labels of "Period" change color after a delay/, 'a button group whose labels change color on a timer (decision 0112)'],
+  ['bad-group-label-copy.html', /\(misaligned\) the copy of "[^"]+" in the ink of "Period" is [\d.]+px from its label with the slide frozen at \d+%/, 'a button group whose label copies drift mid-slide (decision 0112)'],
   ['bad-group-selected.html', /the selected option "Week" of a connected button group is only [\d.]+:1 from its track[^\n]*decision 0111/, 'a button group whose selected option looks like the others (decision 0111)'],
   ['bad-nav-muted.html', /the current destination "Bills" has its label only [\d.]+:1 on its highlight \(at least 7:1[^\n]*decision 0113/, 'a nav whose current label is muted on its highlight (decision 0113)'],
   ['bad-nav-faint.html', /the selected destination "Bills" is only [\d.]+:1 from its bar \(at least 3:1[^\n]*decision 0113/, 'a nav highlight that barely stands from its bar (decision 0113)'],

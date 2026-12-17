@@ -327,7 +327,6 @@ function contrastAudit() {
       if (bg && bg[3] > 0) { layers.push(bg); if (bg[3] >= 1) break; }
       if (n.matches('.s4-tab[aria-selected="true"], .s4-nav-item[aria-current]:not([aria-current="false"])')) { const pill = n.parentElement && n.parentElement.querySelector(':scope > .s4-tabs-indicator, :scope > .s4-nav-pill'); const pb = pill && parse(getComputedStyle(pill).backgroundColor); if (pb && pb[3] > 0) layers.push(pb); }
       if (n.matches('.s4-month-day')) { const d = parse(getComputedStyle(n, '::after').backgroundColor); if (d && d[3] > 0) { layers.push(d); if (d[3] >= 1) break; } }   /* a day sits on its disc, drawn by its ::after (today, a flag, the picked day; decision 0107) */
-      if (n.matches('.s4-button-group[data-s4-ink] > [aria-pressed="true"]')) { const ink = n.parentElement.querySelector(':scope > .s4-button-group-ink:not([hidden])'); const ib = ink && parse(getComputedStyle(ink, '::before').backgroundColor); if (ib) { ib[3] *= +getComputedStyle(ink).opacity; if (ib[3] > 0) layers.push(ib); } }
     }
     if (unknown || opacity < 0.99) continue;
     const size = parseFloat(cs.fontSize), bold = +cs.fontWeight >= 700, large = size >= 24 || (bold && size >= 18.66), need = large ? 3 : 4.5;
@@ -605,7 +604,7 @@ async function use(page, add, phone) {
       const miss = await off.evaluate((b) => {
         const g = b.parentElement, ink = g.querySelector(':scope > .s4-button-group-ink');
         if (!g.hasAttribute('data-s4-ink') || !ink || ink.hidden) return 'no ink';
-        const pe = getComputedStyle(ink, '::before'), m = new DOMMatrix(pe.transform), gr = g.getBoundingClientRect(), br = b.getBoundingClientRect();
+        const pe = getComputedStyle(ink.lastElementChild), m = new DOMMatrix(pe.transform), gr = g.getBoundingClientRect(), br = b.getBoundingClientRect();
         const x = gr.left + g.clientLeft + m.m41, y = gr.top + g.clientTop + m.m42, w = parseFloat(pe.width), h = parseFloat(pe.height);
         return Math.abs(x - br.left) > 1.5 || Math.abs(y - br.top) > 1.5 || Math.abs(w - br.width) > 1.5 || Math.abs(h - br.height) > 1.5 ? `ink at ${Math.round(x)},${Math.round(w)}, option at ${Math.round(br.left)},${Math.round(br.width)}` : '';
       });
@@ -1234,8 +1233,8 @@ async function apiAudit(page, add) {
         if (fired) o.push('S4.buttonGroup.set fired s4-change');
         if (S4.buttonGroup.value(g) !== v) o.push('S4.buttonGroup.value did not read the set value');
         const ink = g.querySelector(':scope > .s4-button-group-ink');
-        if (ink && !ink.hidden) {   /* the ink's pill is placed by --_ix / --_iw inside the track */
-          const gr = g.getBoundingClientRect(), r = b.getBoundingClientRect(), x = parseFloat(ink.style.getPropertyValue('--_ix')), w = parseFloat(ink.style.getPropertyValue('--_iw'));
+        if (ink && !ink.hidden) {   /* the ink's pill is placed by --_left / --_width inside the track */
+          const gr = g.getBoundingClientRect(), r = b.getBoundingClientRect(), x = parseFloat(ink.style.getPropertyValue('--_left')), w = parseFloat(ink.style.getPropertyValue('--_width'));
           if (!(Math.abs(gr.left + g.clientLeft + x - r.left) <= 2 && Math.abs(w - r.width) <= 2)) o.push('the ink did not follow S4.buttonGroup.set');
         }
       }

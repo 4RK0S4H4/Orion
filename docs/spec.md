@@ -128,8 +128,10 @@ stale: fix this page. Where this page and the code disagree, see [Discrepancies]
   - No pressed chip at rest: no "All" chip; use `data-select="single" data-clearable`. [0070]
   - A connected button group's selected option is a neutral selection, inverted so it reads at a glance: `inverse-surface`
     with an `inverse-on-surface` label, on a page and on glass, at least 3:1 from the track (`check:accent` in every scheme;
-    the page checker fails less); in a single-select group a label turns as the ink arrives (`--s4-motion-emerge-delay`,
-    none under reduced motion). [0082, 0111]
+    the page checker fails less); in a single-select group a label changes exactly where the pill covers it: the real
+    labels keep the track's color and the ink carries a copy of each in the inverse color, held still against the track by
+    the opposite transform (no timed color change; the page checker fails a recolored label and a copy more than 1px off its
+    label at rest or mid-slide). [0082, 0111, 0112]
   - A selected filter or input chip is inverted and neutral: `inverse-surface` fill, `inverse-on-surface` label, at least 3:1 from an unselected chip in both modes and any accent (the page checker and suite fail less); never an accent fill. [0105]
   - Readings are not selections and are not counted: today, the current step or time, chart marks. [0082]
 - The page checker warns on a second filled action, or more than one accent selection fill, on the first screen, and on
@@ -527,7 +529,9 @@ Do, then offer Undo, instead of "Are you sure?".
   swaps panels and tabs without panels.
 - **Connected button groups are the Ink Track**: a filled track, the neutral selection slides on Ink with a calm-Ink
   trailing copy; multi-select fills in place and fuses neighbours; on glass the glass is the track; the selection is the
-  inverted neutral pill. [0059, 0082, 0111]
+  inverted neutral pill; its labels change under the pill (copies of the labels ride in the ink, `aria-hidden`, held on their
+  options by the opposite transform; both copies of the pill carry them, the front hiding the back's words). [0059, 0082,
+  0111, 0112]
 - One tonal tool per toolbar. [0065]
 - FABs are glass in their own color (§6). The rail's FAB label sizes freely. [0025, round 0070] An extended FAB's label is
   one line at rest: its words never wrap, their width is read with a Range and read again when a face loads, the text or
@@ -582,7 +586,7 @@ Do, then offer Undo, instead of "Are you sure?".
 - `.s4-code` with fixed `--s4-syntax-*` colors. [0061]
 - **Copy [0099]:** a copy box (`button.s4-copy`: label, value, icon) is one button: tap, click, Enter, Space or (focused,
   nothing selected on the page) Ctrl/⌘ C copies; solid, neutral (`surface-container-high`), never glass, no control inside.
-  After a copy it flashes once (State, opacity) and its icon cross-fades to a check and back; a polite live region says what
+  After a copy only its icon moves: it shrinks and pops to a check (Shrink and Pop: transform and opacity, Morph out, Ink in; back, calmer) and the box does not flash (0099, 2026-12-16); a polite live region says what
   went. Long unbroken values wrap between their parts, never truncated. A field with `data-copy` gets a trailing Copy once it
   has text (its place kept while empty, so nothing shifts). Copy All (`data-copy-all`): one format by default (values one per
   line), another single one by `data-copy-format` (`labels`, `row`), a format menu (`data-copy-formats`) only as a rare
@@ -681,7 +685,7 @@ Do, then offer Undo, instead of "Are you sure?".
   accent job; the owner's pick, 2026-12-14; copied rows drop their selected fill and take the table's text) for 1.5 s, with a "Copied" pill: the tooltip (glass, 0042/0097, hairline
   0088, Emerge from what was copied 0091) with a check, "Copied" / "Copied 9 Cells" / "Copied 2 Rows", above (below where
   there is no room), inside the window, one at a time, describing nothing (the live region says it); reduced motion: at
-  once. `S4.tooltip.show(el, words, { icon, ms })` in core. The copy box and a field's Copy keep the quieter flash and check.
+  once. `S4.tooltip.show(el, words, { icon, ms })` in core. The copy box and a field's Copy keep the check (Shrink and Pop), without a flash.
   It is one table: the layer changes nothing else (proved on the table page with copying on). [0099]
 
 ### The selection bar [0085, 0097]

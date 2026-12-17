@@ -165,7 +165,7 @@ tab stop and slides the ink, and fires no `s4-change`, so a group can follow som
 under the caret, a value restored from storage) without a loop. `S4.buttonGroup.value(group)` reads it. Setting
 `aria-pressed` yourself also moves the ink, but `set` keeps exactly one option pressed in a single group.
 
-**The ink** (connected groups while at most one option is pressed): one pill behind the options, placed by script over
+**The ink** (connected groups while at most one option is pressed): one pill over the options, carrying their labels' copies (see Motion), placed by script over
 the pressed option whoever changed `aria-pressed` (a click, the keyboard, a page script). It is drawn twice, the front
 copy on Ink (`--s4-motion-ink`) and the back copy on calm Ink (`--s4-motion-ink-calm`), so the edge in the direction of
 travel leads and the other trails, then they land together. Reduced motion: it jumps. Calm energy: both copies move
@@ -194,19 +194,26 @@ as a filled button on a glass toolbar (decision 0111). `scripts/check-accent.mjs
 pill and the pill 3:1 from the track in every scheme; the page checker fails a group whose selection is under 3:1 from
 its track (on a page or on glass).
 
-**Motion:** the ink slides on Ink with its back edge on calm Ink. In a single-select group a label turns as the ink
-arrives under it, not before: the options' color change waits `--s4-motion-emerge-delay` (80ms; none under reduced
-motion), then crosses on State, so a light label never sits on the light track (decision 0111).
+**Motion:** the ink slides on Ink with its back edge on calm Ink. A label changes exactly where the pill covers it
+(decision 0112): the real labels keep the track's color whether selected or not, and the ink, drawn over them, carries a
+copy of every label in its own color, held still against the track (the pill moves by transform, its labels by the
+opposite one), so as the pill slides the part of a word under it is already inverse and the rest keeps the track's color.
+No timed color change. Both copies of the pill carry the labels; the front one hides the back one's words, so nothing is
+drawn twice. The copies are decoration: inside the `aria-hidden` ink, never focused or selected, written from the options'
+own words and icons (again when they change, as with `S4.transition.swap`) and placed on each option with its padding, gap
+and type (again on resize, a direction or dial change, a face loading). Several at once fill in place with their own
+labels; reduced motion jumps; forced colors draw no ink.
 
-**Accessibility:** buttons stay native `<button>`s with `aria-pressed`; one tab stop per group with arrow keys; the
-focus ring stays above the neighbours; selection shows as fill and label color, never color alone. Forced colors: the
+**Accessibility:** buttons stay native `<button>`s with `aria-pressed` and are the only labels assistive technology meets;
+one tab stop per group with arrow keys; the focus ring stays above the neighbours (and above the ink, except on the
+selected option, whose ring is outside the pill); selection shows as fill and label color, never color alone. Forced colors: the
 track and every option get a border; the selected option is `Highlight` with `HighlightText`.
 
 **Tokens:** `--s4-space-1` (track padding), `--s4-space-2` (standard gap), `--s4-shape-control` (option corner, clamped to
 half the height; the track adds its padding), `--md-sys-color-surface-container-highest` (track),
-`--md-sys-color-on-surface-variant` (labels), `--md-sys-color-on-surface` and `--s4-selection-neutral-opacity` (ink and its label), `--s4-motion-ink`,
-`--s4-motion-ink-calm` (the ink), `--s4-motion-morph` (press and fusing corners), `--s4-motion-state` (colors),
-`--s4-glass-fill-selected-opacity` (on glass), plus the button and icon-button tokens.
+`--md-sys-color-on-surface-variant` (labels), `--md-sys-color-inverse-surface` and `--md-sys-color-inverse-on-surface` (the ink and its labels' copies), `--s4-motion-ink`,
+`--s4-motion-ink-calm` (the ink), `--s4-motion-morph` (press and fusing corners), `--s4-motion-state` (hover colors),
+`--md-sys-color-on-surface` (labels on glass), plus the button and icon-button tokens.
 
 ---
 
@@ -3056,7 +3063,7 @@ Pygments, highlight.js) and map its classes to the `s4-syntax-*` names; the bloc
 lines and a screen reader can find it; line numbers and the gutter are generated content and never read or copied;
 added and removed lines are `<ins>` and `<del>` with their sign, never color alone; Copy says "Copied" in a polite live
 region. Forced colors: the block, inline code and marked lines get a system border.
-**Motion:** none (Copy's check is an icon swap). **Tokens:** `--s4-syntax-*`, `surface-container`,
+**Motion:** Copy's check pops in from small on Ink (the pop of Shrink and Pop, transform; decision 0099, 2026-12-16; the picture leaving fades; instant under reduced motion). **Tokens:** `--s4-syntax-*`, `surface-container`,
 `surface-container-high`, `surface-container-highest`, `primary` (the mark bar), `--s4-color-success-container`,
 `error-container`, `--md-ref-typeface-mono`, body-medium size, body-large line height, label-large.
 
@@ -3068,7 +3075,7 @@ region. Forced colors: the block, inline code and marked lines get a system bord
 
 Values that are very easy to copy (decision 0099), for helper apps where batches of data go from one app into another: an
 order number, a tracking link, what someone typed, a whole form, a batch of values, generated text, cells and rows of a
-table. The whole copy box is one button; after a copy it flashes once and its icon cross-fades to a check. Copy boxes are
+table. The whole copy box is one button; after a copy its icon shrinks and pops to a check (the box does not flash). Copy boxes are
 solid content in the neutral fill, never glass.
 
 ```html
@@ -3123,11 +3130,10 @@ solid content in the neutral fill, never glass.
 | `table.s4-table[data-copy-rows]` | only the selected rows copy (Ctrl/Cmd+C), no cell taps | off |
 | `[data-copy-selection]` | a Copy action for a table's selected rows, in its selection bar (the bar's table) or naming one (`="#orders"`) | — |
 
-**After copying (the owner's pick, 2026-12-13):** the box flashes once, its layer in and out on State (opacity only), and
-its icon cross-fades to a check for about two seconds, then back (`S4.icon.set`). Copy All's words cross-fade to "Copied"
+**After copying (the owner's pick, 2026-12-13; motion amended 2026-12-16):** the box does not flash; only its icon moves: it shrinks
+and pops to a check (Shrink and Pop, transform and opacity on Morph and Ink, `[data-s4-pop]`) for about two seconds, then back, calmer. Copy All's words cross-fade to "Copied"
 (`S4.transition.swap`). A polite live region says what went ("Order Number copied", "6 cells copied", "3 rows copied")
-or, when the browser refuses, "Couldn't copy. Select the text and copy it yourself." Reduced motion: the flash and the
-icon are instant. A table answers more clearly (owner, 2026-12-14; below): a fill and a "Copied" pill.
+or, when the browser refuses, "Couldn't copy. Select the text and copy it yourself." Reduced motion: the icon is instant. A table answers more clearly (owner, 2026-12-14; below): a fill and a "Copied" pill.
 
 **Keyboard (desktop):** a copy box is a button: Enter or Space copies. Focus a box and Ctrl/Cmd+C copies its value, but
 only while nothing is selected on the page, so copying selected text is never taken over; in a field Ctrl/Cmd+C is the
@@ -3179,7 +3185,7 @@ range's neutral shape steps aside meanwhile; copied rows drop their selected fil
 time. **A "Copied" pill says it**: the tooltip (core: glass with its hairline edge, emerging from what was copied) with a
 check, "Copied", "Copied 9 Cells" or "Copied 2 Rows", above what went (below where there is no room), inside the window, one
 at a time, gone after 1.5 s; it describes nothing (the live region says it). Enter on a cell and Ctrl/⌘+C show the same.
-Reduced motion: both come and go at once. The copy box and a field's Copy keep their quieter flash and check.
+Reduced motion: both come and go at once. The copy box and a field's Copy have the pop and no flash.
 
 **Script:** `S4.copy.text(el)` (what an element copies), `S4.copy.toTSV(rows)`, `S4.copy.toHTML(rows)`,
 `S4.copy.write(text, { html, rows })` (through `S4.util.copy`, silent: the caller answers), `S4.copy.copy(el, value?)`

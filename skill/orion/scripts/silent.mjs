@@ -336,8 +336,8 @@ export function silentAudit() {
     if (skip(g) || !shown(g) || !sel || !g.querySelector(':scope > [aria-pressed="false"]')) continue;
     const layers = []; for (let n = g; n; n = n.parentElement) { const bg = rgba(getComputedStyle(n).backgroundColor); if (bg) { layers.push(bg); if (bg[3] >= 1) break; } }
     let track = [255, 255, 255, 1]; for (let i = layers.length - 1; i >= 0; i--) track = over(layers[i], track);
-    const ink = g.matches('[data-s4-ink]') && g.querySelector(':scope > .s4-button-group-ink:not([hidden])');
-    let fill = ink ? rgba(getComputedStyle(ink, '::before').backgroundColor) : rgba(getComputedStyle(sel).backgroundColor);
+    const ink = g.matches('[data-s4-ink]') && g.querySelector(':scope > .s4-button-group-ink:not([hidden])');   /* its last child is the front pill (decision 0112) */
+    let fill = ink && ink.lastElementChild ? rgba(getComputedStyle(ink.lastElementChild).backgroundColor) : rgba(getComputedStyle(sel).backgroundColor);
     if (fill && ink) fill = [fill[0], fill[1], fill[2], fill[3] * +getComputedStyle(ink).opacity];
     const r = fill ? ratio(over(fill, track), track) : 1;
     if (r < 3) out.chip.push(`the selected option "${(sel.getAttribute('aria-label') || sel.textContent).trim().replace(/\s+/g, ' ').slice(0, 30)}" of a connected button group is only ${r.toFixed(2)}:1 from its track, where the unselected options sit (at least 3:1, so what is selected reads at a glance; decision 0111) in ${path(g)}`);

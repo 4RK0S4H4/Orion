@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Known Bad: A Button Group Whose Label Copies Drift Mid-Slide</title>
+<!-- Known-bad fixture (decision 0112). tests/checker.mjs expects the page checker to FAIL on this page: the app gives the
+     labels' copies inside the ink a slower, linear move of their own, so while the pill slides they drift off their options
+     (words doubled and shifted under the pill), though at rest they line up. Never "fix" it. -->
+<link rel="stylesheet" href="../../components/orion.css">
+<script src="../../components/orion.js" defer></script>
+<style>
+  .bg-drift .s4-button-group-ink[data-animate] > * > * { transition: transform 1s linear; }
+</style>
+</head>
+<body>
+<main style="padding: 16px; display: grid; gap: 16px">
+  <h1>Spending</h1>
+  <div class="s4-button-group bg-drift" data-connected data-select="single" aria-label="Period">
+    <button class="s4-button" type="button" aria-pressed="false">Day</button>
+    <button class="s4-button" type="button" aria-pressed="true">Week</button>
+    <button class="s4-button" type="button" aria-pressed="false">Month</button>
+  </div>
+</main>
+</body>
+</html>

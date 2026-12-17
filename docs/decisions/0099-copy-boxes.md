@@ -4,6 +4,7 @@
 **Amended:** rounded range and flash (owner, 2026-12-14, round 0090): see "Tables that copy look like Orion" below.
 Clearer table feedback (owner, 2026-12-14, round 99): the cell hovers, not the row; a copy fills what went and says "Copied"
 in a pill: see "Clearer feedback in tables that copy" below.
+Copy motion: Shrink and Pop, no flash on the box (owner, 2026-12-16, round 109, Copy Motion lab): see "Copy motion" below.
 Amends [0073](0073-qa-pass-1-rules-from-the-bug-hunt.md) (the one clipboard helper also writes a ClipboardItem) and the "rows, never cell ranges" line
 of [0078](0078-selecting-several-the-desktop-way.md) for tables that opt in. Builds the copy pack (`components/copy/`).
 
@@ -147,3 +148,19 @@ page draws no shape; a box, a field, Copy All in each format and the menu, a cel
 drag range, a keyboard range and selected rows reach the clipboard (rows and ranges as TSV and an HTML table); the table
 reference page is untouched (no cell takes focus, a row click still selects, nothing is copied). `npm run test:checker`:
 `bad-copy-box.html`, `bad-clipboard-write.html`.
+
+## Copy motion (owner, 2026-12-16, round 109; from the answers to [`explore/review-copy-motion.html`](../../explore/review-copy-motion.html))
+
+Amends rule 2 and "The copy box and a field's Copy keep their flash and check" for copy boxes, a field's Copy, Copy All and the code
+block's Copy. The owner picked A twice.
+
+- **The icon turns into the check with Shrink and Pop:** the copy icon shrinks away (Morph, to 0.6 scale and out) while the check pops in from
+  small (0.5 scale, on Ink, whose overshoot is the pop); on the return, calmer (Morph calm and Ink calm, from 0.85). Transform and opacity only
+  (the cross-fade of `S4.icon.set` still runs underneath), springs through `--s4-motion-*`, so the energy dial moves them. Reduced motion:
+  the springs have no duration, the picture changes at once. In the copy pack it is `[data-s4-pop]` on the icon, which `copy.js` sets
+  (CSS keyframes in `copy.css`); the code block's Copy sets the same attribute in `code.js` and has the pop-in only (`code.css`: the check pops from small on Ink; the picture leaving just fades, and the return is not calmer), because the site stylesheet has 0.002 of 44 KB left and the core none; a later round that wins room gives it the whole motion.
+- **A copy box no longer flashes:** only its icon moves. Its hover, focus ring and press layer are base.css's, as on any button.
+  The flash layer (`.s4-copy::after`, `data-s4-flash` on a box) is removed.
+- **Tables that copy are unchanged:** their fill and the Copied pill (the table's own rules above).
+- Proof: `tests/copy.mjs` section 5 (the icon animates transform and opacity, the box has no layer and keeps its fill, the code block's Copy
+  pops, reduced motion moves nothing).

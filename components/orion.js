@@ -1147,26 +1147,18 @@ S4.register('icon-button', function (scope) {
 });
 
 /* ---- button-group/button-group.js ---- */
-/* Button group behaviour.
-   data-select="single": exactly one button is pressed (radio-like); data-select="multi": each button toggles.
-   Both keep aria-pressed in sync and fire s4-change on the group: { value, values, button } where value is the pressed
-   button's value attribute (single) or the array of pressed values (multi).
-   Connected and selecting groups are one tab stop with a roving tabindex: arrow keys move focus, Home/End jump to the
-   ends, Space/Enter press.
-   Connected groups (the Ink Track, decision 0059): while at most one option is pressed (any group but data-select="multi"),
-   one ink pill behind the options slides to it, whoever changed aria-pressed (a click, the keyboard, a page script);
-   with several pressed each option fills itself and button-group.js marks where a wrapped row starts, so a fused run of
-   selected options never joins across rows.
-   From script (decision 0060): S4.buttonGroup.set(group, value) presses the option with that value (an array for
-   data-select="multi"), moves the tab stop and the ink with it, and fires no s4-change (the page made the change, as
-   when a script sets an input's value), so a group can follow something else (the line type under the caret).
-   S4.buttonGroup.value(group) reads it back. */
+/* Button group behaviour (README.md). data-select single (one pressed) or multi (each toggles): aria-pressed and s4-change
+   { value, values, button }; one tab stop, arrows, Home/End, Space/Enter. Connected (the Ink Track, 0059): with at most one
+   pressed, one ink pill goes to it whoever pressed it; with several, a wrapped row's start is marked so fusing stops there.
+   S4.buttonGroup.set(group, value) presses with no s4-change (0060); .value(group) reads it. */
 S4.buttonGroup = {
   set: function (g, value) { if (g && g._s4set) g._s4set(value); },
   value: function (g) { return g && g._s4value ? g._s4value() : null; }
 };
 S4.register('button-group', function (scope) {
   var ITEM = '.s4-button, .s4-icon-button';
+  /* what a label's copy takes from its option (0112) */
+  var TYPE = 'padding-left padding-right column-gap font-family font-size font-weight line-height letter-spacing --s4-icon-size'.split(' ');
   S4.util.all(scope, '.s4-button-group').forEach(function (g) {
     if (!S4.util.once(g, 'buttonGroup')) return;
     if (!g.hasAttribute('role')) g.setAttribute('role', 'group');
@@ -1241,46 +1233,50 @@ S4.register('button-group', function (scope) {
     });
   });
 
-  /* the Ink Track: one ink pill (two copies of it, the front edge on Ink and the back on calm Ink: see the stylesheet)
-     placed over the pressed option; the stylesheet moves it, the script only says where */
+  /* the Ink Track: the ink (two copies of the pill, see the stylesheet) over the pressed option, each carrying a copy of every
+     label on its option (0112); the real labels stay the ones people and screen readers use */
   function inkTrack(g, mode, items, pressed) {
-    var ink = document.createElement('span');
+    var ink = g.insertBefore(document.createElement('span'), g.firstChild), placed = false;
     ink.className = 's4-button-group-ink';
     ink.setAttribute('aria-hidden', 'true');
-    g.insertBefore(ink, g.firstChild);
-    var placed = false;
+    ink.innerHTML = '<span><span></span></span><span><span></span></span>';
+    var layers = [ink.firstChild.firstChild, ink.lastChild.firstChild];
     function attr(el, name, on) { if (el.hasAttribute(name) !== on) el.toggleAttribute(name, on); }
-    function place(animate) {
-      var list = items(), on = pressed();
-      /* where a wrapped row starts (a fused run of selected options stops there) */
-      var top = null;
-      list.forEach(function (b, i) { var t = b.offsetTop; attr(b, 'data-s4-break', i > 0 && t > top + 1); top = t; });
-      var one = mode !== 'multi' && on.length <= 1;
-      attr(g, 'data-s4-ink', one);
-      var b = on[0];
-      if (!one || !b || !b.offsetWidth) { attr(ink, 'hidden', true); placed = false; return; }
-      attr(ink, 'hidden', false);
-      var gr = g.getBoundingClientRect(), br = b.getBoundingClientRect();
-      attr(ink, 'data-animate', !!animate && placed);
-      ink.style.setProperty('--_ix', (br.left - gr.left - g.clientLeft) + 'px');
-      ink.style.setProperty('--_iy', (br.top - gr.top - g.clientTop) + 'px');
-      ink.style.setProperty('--_iw', br.width + 'px');
-      ink.style.setProperty('--_ih', br.height + 'px');
-      placed = true;
+    /* the copies: the options' own words and icons, no ids */
+    var last;
+    function copy() {
+      var h = items().map(function (b) { return '<span>' + b.innerHTML.replace(/ id="[^"]*"/g, '') + '</span>'; }).join('');
+      if (h != last) layers.forEach(function (l) { l.innerHTML = last = h; });
     }
+    function place(animate) {
+      var list = items(), on = pressed(), one = mode !== 'multi' && on.length <= 1, b = one && on[0], top = null;
+      var gr = g.getBoundingClientRect(), x = gr.left + g.clientLeft, y = gr.top + g.clientTop;
+      attr(g, 'data-s4-ink', one);
+      list.forEach(function (o, i) {
+        var r = o.getBoundingClientRect(), s = getComputedStyle(o), t = o.offsetTop, at = 'left:' + (r.left - x) + 'px;top:' + (r.top - y) + 'px;width:' + r.width + 'px;height:' + r.height + 'px';
+        /* where a wrapped row starts */
+        attr(o, 'data-s4-break', i > 0 && t > top + 1); top = t;
+        /* the pill on the selected option's box, each copy on its option's */
+        if (o === b) ink.style.cssText = at.replace(/(\w+):/g, '--_$1:');
+        TYPE.forEach(function (p) { at += ';' + p + ':' + s.getPropertyValue(p); });
+        layers.forEach(function (l) { l.children[i].style.cssText = at; });
+      });
+      b = !!(b && b.offsetWidth);
+      attr(ink, 'hidden', !b);
+      attr(ink, 'data-animate', !!animate && placed && b);
+      placed = b;
+    }
+    copy();
     place(false);
     new MutationObserver(function (records) {
-      var moved = records.some(function (r) { return r.type === 'attributes'; });
-      place(moved);
-    }).observe(g, { attributes: true, subtree: true, childList: true, attributeFilter: ['aria-pressed', 'disabled'] });
-    if ('ResizeObserver' in window) {
-      var ro = new ResizeObserver(function () { place(false); });
-      ro.observe(g);
-      items().forEach(function (b) { ro.observe(b); });
-    }
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { place(false); });
+      copy();
+      place(records.some(function (r) { return r.type === 'attributes'; }));
+    }).observe(g, { attributes: true, subtree: true, childList: true, characterData: true, attributeFilter: ['aria-pressed', 'disabled'] });
+    var ro = new ResizeObserver(function () { place(false); });
+    ro.observe(g);
+    items().forEach(function (b) { ro.observe(b); });
     document.addEventListener('s4-theme', function () { requestAnimationFrame(function () { place(false); }); });
-    S4.util.onLayoutChange(function () { if (g.isConnected) place(false); });   /* dir flipped after load: the pill is measured again (issue 77) */
+    S4.util.onLayoutChange(function () { if (g.isConnected) place(false); });   /* dir, a dial or a face changed (issue 77) */
   }
 });
 
@@ -6703,8 +6699,8 @@ S4.register('month', function (scope) {
         var t = textOf(fig);
         var done = function (ok) {
           said.textContent = ok ? 'Copied' : 'Could not copy: select the code instead';
-          S4.icon.set(copy.firstElementChild, ok ? 'check' : 'copy');
-          clearTimeout(copy._s4t); copy._s4t = setTimeout(function () { S4.icon.set(copy.firstElementChild, 'copy'); said.textContent = ''; }, 1800);
+          var ic = copy.firstElementChild; ic.setAttribute('data-s4-pop', ok ? '' : 'back'); S4.icon.set(ic, ok ? 'check' : 'copy');   /* Shrink and Pop (code.css) */
+          clearTimeout(copy._s4t); copy._s4t = setTimeout(function () { ic.setAttribute('data-s4-pop', 'back'); S4.icon.set(ic, 'copy'); said.textContent = ''; }, 1800);
           S4.util.emit(fig, 's4-copy', { text: t, ok: ok });
         };
         S4.util.copy(t, { silent: true }).then(done);   /* the button and the live region say it (decision 0073) */
@@ -6735,8 +6731,8 @@ S4.register('month', function (scope) {
      table.s4-table[data-copy-cells]   tap a body cell to copy it; selected rows copy with Ctrl/Cmd+C ([data-copy-rows] too)
      table.s4-table[data-copy-range]   a rectangle of cells: Shift+click, a drag across cells or Shift with the arrows
      [data-copy-selection="#table"]    a Copy action (in a selection bar) for the table's selected rows
-   After copying, the box flashes once (its layer in and out on State) and its icon cross-fades to a check and back
-   (S4.icon.set); a polite live region says what was copied. Focus a box and Ctrl/Cmd+C copies it, only while nothing is
+   After copying, only the box's icon moves: it shrinks and pops to a check and back, calmer (Shrink and Pop, decision 0099
+   amended 2026-12-16; the box does not flash); a polite live region says what was copied. Focus a box and Ctrl/Cmd+C copies it, only while nothing is
    selected on the page, so copying selected text is never taken over. Rows and ranges go as TSV (text/plain) and as an
    HTML table (text/html), so they paste as a table in Excel, Google Sheets and Numbers. The clipboard is S4.util.copy only
    (decision 0073). Events: s4-copy { text, ok, kind } on what was copied ('box', 'field', 'all', 'cell', 'range', 'rows'). */
@@ -6786,16 +6782,12 @@ S4.register('month', function (scope) {
     return l ? trim(l.textContent) : '';
   }
 
-  /* ---------- feedback: a flash, a check, and the words in the live region ---------- */
-  function flash(el) {
-    el.setAttribute('data-s4-flash', ''); clearTimeout(el._s4flash);
-    el._s4flash = setTimeout(function () { el.removeAttribute('data-s4-flash'); }, (parseFloat(S4.util.css('--s4-motion-state', el)) || 0) + 60);
-  }
+  /* ---------- feedback: a check (the icon pops), and the words in the live region; no flash on a box (a table's fill is its own) ---------- */
   function check(el) {
     var i = el.querySelector('.s4-icon'); if (!i) return;
     var rest = i._s4rest || (i._s4rest = i.getAttribute('data-icon') || 'copy');
-    S4.icon.set(i, 'check'); clearTimeout(el._s4check);
-    el._s4check = setTimeout(function () { S4.icon.set(i, rest); }, HOLD);
+    i.setAttribute('data-s4-pop', ''); S4.icon.set(i, 'check'); clearTimeout(el._s4check);   /* Shrink and Pop (copy.css) */
+    el._s4check = setTimeout(function () { i.setAttribute('data-s4-pop', 'back'); S4.icon.set(i, rest); }, HOLD);
   }
   /* a labelled button (Copy All) says it: its words cross-fade to "Copied" and back */
   function said(b) {
@@ -6808,11 +6800,11 @@ S4.register('month', function (scope) {
     b._s4said = setTimeout(function () { S4.transition.swap(l, l._s4rest); }, HOLD);
   }
   function say(t) { if (S4.util.say) S4.util.say(t); }
-  /* copy(el, text, { kind, what, rows, html, show, fill }) -> Promise<ok>: write it, then answer on el (a table: fill) */
+  /* copy(el, text, { kind, what, rows, html, fill }) -> Promise<ok>: write it, then answer on el (a table: fill) */
   function copy(el, t, o) {
     o = o || {};
     return write(t, { rows: o.rows, html: o.html }).then(function (ok) {
-      if (ok) { if (o.show !== false) (o.fill || flash)(el); if (o.check !== false) (o.said ? said : check)(el); }
+      if (ok) { if (o.fill) o.fill(el); if (o.check !== false) (o.said ? said : check)(el); }
       say(ok ? (o.what ? o.what + ' copied' : 'Copied') : 'Couldn’t copy. Select the text and copy it yourself.');
       S4.util.emit(el, 's4-copy', { text: o.rows ? toTSV(o.rows) : t, ok: ok, kind: o.kind || 'box' });
       return ok;
@@ -6843,7 +6835,7 @@ S4.register('month', function (scope) {
   }
   function copyAll(b, format) {
     var a = all(targetOf(b), format);
-    return copy(b, a.text, { rows: a.rows, kind: 'all', what: 'All', said: true, show: false });
+    return copy(b, a.text, { rows: a.rows, kind: 'all', what: 'All', said: true });
   }
 
   /* ---------- generated text ---------- */
@@ -6900,7 +6892,7 @@ S4.register('month', function (scope) {
     c.addEventListener('input', sync); c.addEventListener('change', sync);
     var form = f.closest('form'); if (form) form.addEventListener('reset', function () { setTimeout(sync); });
     f._s4copySync = sync;
-    b.addEventListener('click', function () { if (c.value) copy(b, c.value, { kind: 'field', what: name, show: false }); });
+    b.addEventListener('click', function () { if (c.value) copy(b, c.value, { kind: 'field', what: name }); });
   }
   function wireAll(b) {
     if (!S4.util.once(b, 'copyAll')) return;
@@ -7143,7 +7135,7 @@ S4.register('month', function (scope) {
 
   S4.copy = {
     text: text, toTSV: toTSV, toHTML: toHTML, write: write, set: set, formats: FORMATS,
-    /* copy an element's value with the box's answer (flash, check, the live region) */
+    /* copy an element's value with the box's answer (check, the live region) */
     copy: function (el, value) { return copy(el, value == null ? text(el) : value, { what: labelOf(el) }); },
     /* the text of a form or list in a format ('lines', 'labels', 'row') */
     all: function (root, format) { return all(root, format).text; },

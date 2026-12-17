@@ -270,6 +270,37 @@ await D(() => { document.documentElement.dir = 'ltr'; });
 expect(!errs.length, 'no page errors on the opted-in table reference page', errs);
 await q.close();
 
+console.log('5. Shrink and Pop (decision 0099, amended 2026-12-16): only the icon moves, the box does not flash');
+{
+  const motion = async (reduced) => {
+    const c = await browser.newContext({ viewport: { width: 390, height: 800 }, reducedMotion: reduced ? 'reduce' : 'no-preference' });
+    await c.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: ORIGIN });
+    const z = await c.newPage(); await z.goto(ORIGIN + '/components/copy/copy.html'); await z.waitForTimeout(400);
+    const box = z.locator('#shipment .s4-copy').first(), bg0 = await box.evaluate((e) => getComputedStyle(e).backgroundColor);
+    await box.click(); await z.mouse.move(0, 0); await z.waitForTimeout(60);
+    const early = await box.evaluate((e) => {
+      const a = e.querySelector('.s4-icon').querySelectorAll('svg'), anims = [...e.querySelectorAll('.s4-icon svg')].flatMap((s) => s.getAnimations()), moving = anims.filter((x) => x.effect.getComputedTiming().duration > 0 && x.effect.getKeyframes().some((k) => 'transform' in k && k.transform !== 'none' || false)).length;
+      const props = new Set(); anims.forEach((x) => { if (x.effect && x.effect.getKeyframes) x.effect.getKeyframes().forEach((k) => Object.keys(k).forEach((n) => { if (!['offset', 'easing', 'composite', 'computedOffset'].includes(n)) props.add(n); })); });
+      const cs = getComputedStyle(e, '::after');
+      return { svgs: a.length, anims: anims.length, moving, props: [...props].sort().join(), flash: e.hasAttribute('data-s4-flash'), after: cs.content, bg: getComputedStyle(e).backgroundColor, drawn: e.querySelector('.s4-icon').dataset.icon };
+    });
+    await z.waitForTimeout(900);
+    const late = await box.evaluate((e) => ({ svgs: e.querySelectorAll('.s4-icon svg').length, anims: [...e.querySelectorAll('.s4-icon svg')].flatMap((s) => s.getAnimations()).filter((x) => x.playState === 'running').length }));
+    /* the code block's Copy */
+    await z.goto(ORIGIN + '/components/code/code.html'); await z.waitForTimeout(500);
+    const cb = z.locator('.s4-code button[aria-label="Copy Code"]').first(); await cb.click(); await z.mouse.move(0, 0); await z.waitForTimeout(60);
+    const code = await cb.evaluate((b) => { const i = b.firstElementChild, an = [...i.querySelectorAll('svg')].flatMap((s) => s.getAnimations()).filter((x) => x.effect.getComputedTiming().duration > 0 && x.effect.getKeyframes().some((k) => k.transform && k.transform !== 'none')); return { icon: i.dataset.icon, moving: an.length }; });
+    await c.close(); return { bg0, early, late, code };
+  };
+  const on = await motion(false), off = await motion(true);
+  expect(on.early.drawn === 'check' && on.early.moving > 0, 'with motion the copy icon animates to the check', on.early);
+  expect([...on.early.props.split(',')].every((n) => ['transform', 'opacity', ''].includes(n)), 'the icon change animates transform and opacity only', on.early.props);
+  expect(!on.early.flash && on.early.after === 'none' && on.early.bg === on.bg0, 'the box does not flash: no layer, same fill after the click', { early: on.early, bg0: on.bg0 });
+  expect(on.late.anims === 0 && on.late.svgs === 1, 'the animation ends with one picture left', on.late);
+  expect(on.code.icon === 'check' && on.code.moving > 0, 'the code block\'s Copy pops to the check too', on.code);
+  expect(off.early.moving === 0 && off.early.drawn === 'check' && off.code.moving === 0, 'reduced motion: the icon changes at once, nothing moves', { box: off.early, code: off.code });
+}
+
 await browser.close(); server.close();
 console.log(fails ? `\n${fails} failed` : '\nCopy: all passed');
 process.exit(fails ? 1 : 0);
