@@ -6,6 +6,12 @@ All notable changes to Orion are recorded here. The format follows [Keep a Chang
 - **Minor**: new tokens, components, variants or skill guidance that existing apps can ignore.
 - **Patch**: fixes that bring output back in line with the documented rules (contrast, bugs, docs).
 
+## [Unreleased]
+
+### Fixed
+
+- The navigation bar's sliding highlight and its copies landed a scroll's width off their destination when the bar was scrolled inside itself as they were measured (large text, issue 78; either direction). They now count the bar's own horizontal scroll, as the rail already counted its vertical scroll (issue 131). Found by the reach suite's dirflip pass in WebKit (`[customers]` on templates/list-detail.html, 95px off); `test:navlabels` now scrolls the bar both ways before a slide (branch `round114/dirflip`).
+
 ## [2.0.1] - 2026-12-17
 
 Round 114 (decision 0114, amending 0113; the owner on the navigation's selected label, 2026-12-17, branch `round114/nav-labels`), for 2.0.1.

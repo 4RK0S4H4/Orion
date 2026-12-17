@@ -225,6 +225,23 @@ const al3 = await align(rm, BAR);
 expect(jumps === 0 && al3.worst <= 1, 'reduced motion: the highlight and its copies jump, on their destinations', { jumps, al3 });
 await rm.context().close();
 
+/* a bar that scrolls inside itself (large text, issue 78), measured while scrolled, either way round: the highlight and its
+   copies land on the destination (the reach suite's dirflip pass once found the highlight a scroll's width off in WebKit) */
+for (const dir of ['ltr', 'rtl']) {
+  const sp = await open('nav-bar/nav-bar.html', {}, null);
+  await sp.evaluate(({ sel, dir }) => { document.documentElement.dir = dir; document.querySelectorAll(`${sel} .s4-nav-item`).forEach((i) => { i.style.minInlineSize = '160px'; }); }, { sel: BAR, dir });
+  await sp.waitForTimeout(300);
+  const res = [];
+  for (const [end, i] of [[1, 3], [0, 0], [1, 2]]) {
+    await sp.evaluate(({ sel, end, dir }) => { const g = document.querySelector(sel); g.scrollLeft = end ? (dir === 'rtl' ? -1 : 1) * g.scrollWidth : 0; }, { sel: BAR, end, dir });
+    await go(sp, BAR, i); await sp.waitForTimeout(60); await finish(sp, BAR); await sp.waitForTimeout(60);
+    const o = await sp.evaluate(({ sel, PILL }) => { const g = document.querySelector(sel), pill = g.querySelector(PILL).getBoundingClientRect(), r = g.querySelector('.s4-nav-item[aria-current="page"]').getBoundingClientRect(); return { scroll: g.scrollLeft, off: Math.abs(pill.left + pill.width / 2 - (r.left + r.width / 2)) }; }, { sel: BAR, PILL });
+    res.push({ ...o, align: (await align(sp, BAR)).worst });
+  }
+  expect(res.some((x) => Math.abs(x.scroll) > 50) && res.every((x) => x.off <= 1 && x.align <= 1), `${dir}: a bar scrolled inside itself: the highlight and its copies land on the current destination`, res);
+  await sp.context().close();
+}
+
 const fc = await open('nav-bar/nav-bar.html', { forcedColors: 'active' });
 const forced = await fc.evaluate(({ sel, PILL }) => { const pill = document.querySelector(sel).querySelector(PILL), probe = document.createElement('i'); document.body.appendChild(probe); probe.style.cssText = 'color:HighlightText;background:Highlight;forced-color-adjust:none'; const want = [getComputedStyle(probe).color, getComputedStyle(probe).backgroundColor]; probe.remove(); return { bg: getComputedStyle(pill).backgroundColor, fg: getComputedStyle(pill.firstElementChild.children[0].querySelector('.s4-nav-label')).color, want }; }, { sel: BAR, PILL });
 expect(forced.bg === forced.want[1] && forced.fg === forced.want[0], 'forced colors: the highlight is Highlight and its copies HighlightText', forced);

@@ -34,7 +34,7 @@ S4.navPill = function (box) {
   function geometry(it, b) {
     var r = it.getBoundingClientRect();
     var vertical = getComputedStyle(it).flexDirection === 'column';
-    var x = r.left - b.left - box.clientLeft, y = r.top - b.top - box.clientTop + box.scrollTop, w = r.width, h = r.height, ix = 0, iy = 0;   /* + scrollTop: the rail's items scroll inside themselves and the pill scrolls with them (issue 131) */
+    var x = r.left - b.left - box.clientLeft + box.scrollLeft, y = r.top - b.top - box.clientTop + box.scrollTop, w = r.width, h = r.height, ix = 0, iy = 0;   /* + scroll: the rail's items and a bar at large text scroll inside themselves and the pill with them (issues 131, 78) */
     if (vertical) {
       /* the label keeps a gap of 8px inside the highlight where the cell has room; a label as wide as the cell gets the
          whole cell (a highlight narrower than its label is what round 0061 fixed) */
@@ -46,7 +46,7 @@ S4.navPill = function (box) {
   }
   function place(animate) {
     var b = box.getBoundingClientRect();
-    copies(b.left + box.clientLeft, b.top + box.clientTop - box.scrollTop);
+    copies(b.left + box.clientLeft - box.scrollLeft, b.top + box.clientTop - box.scrollTop);
     var cur = box.querySelector('.s4-nav-item[aria-current]:not([aria-current="false"])'), g;
     box.querySelectorAll('.s4-nav-item').forEach(function (it) {
       if (!it.getClientRects().length) return;
