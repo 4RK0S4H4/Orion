@@ -7,7 +7,7 @@
    3. Nothing public disappears silently: every name in the last released API snapshot (releases/<v>/api.json: classes,
       tokens, data attributes and their values, S4.* functions, events, icon names, shipped files, packs, the skill's name)
       that this build no longer answers to (scripts/api.mjs present()) must be renamed or removed by a migration entry
-      after that release; and every rename's new name must exist.
+      after that release; and every rename's new name must exist (or be renamed or removed in turn by a later migration).
    Options (for the proofs in tests/upgrade.mjs): --base <api.json> compares with that snapshot instead of the last
    release, --migrations <dir> reads migrations from there. Exit 1 with one line per problem. No dependencies. */
 import { readFileSync, existsSync, readdirSync } from 'node:fs';
@@ -63,7 +63,9 @@ if (basePath) {
     for (const r of m.removals || []) (covered[r.kind] ||= new Set()).add(norm(r.kind, r.name));
     for (const r of m.renames || []) {
       const list = Object.keys(KIND_OF).find((k) => KIND_OF[k] === r.kind);
-      if (list && now[list] && !now[list].includes(norm(r.kind, r.to))) problems.push(`migrations/${v}.json renames ${r.kind} ${r.from} to ${r.to}, which this build does not have`);
+      /* the new name exists, or a later migration moves it on in turn (1.2.0 drop -> follow, 2.1.0 follow -> emerge) */
+      const later = Object.entries(migs).some(([w, n]) => cmp(w, v) > 0 && cmp(w, version) <= 0 && [].concat((n.renames || []).map((x) => [x.kind, x.from]), (n.removals || []).map((x) => [x.kind, x.name])).some(([k, f]) => k === r.kind && norm(k, f) === norm(r.kind, r.to)));
+      if (list && now[list] && !now[list].includes(norm(r.kind, r.to)) && !later) problems.push(`migrations/${v}.json renames ${r.kind} ${r.from} to ${r.to}, which this build does not have`);
     }
   }
   let n = 0;

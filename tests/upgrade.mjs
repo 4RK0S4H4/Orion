@@ -6,6 +6,10 @@
       applies exactly the renames (every other byte is the same), replaces the vendored files with today's, writes the
       stamp and orion.json, lists the judgment items and the fixed workaround, and the page checker is clean. A second
       run finds nothing to do.
+   1b. tests/fixtures/upgrade/app-2.0, written against 2.0.2 and calling S4.transition.follow, pop, rise and tip (removed in
+      2.1.0), is upgraded: the four calls become S4.transition.emerge and nothing else changes, the report lists them,
+      the page checker is clean, and clicking through the app runs every transition to the end; the same app on today's
+      files without the upgrade throws on each old name.
    2. tests/fixtures/upgrade/app-2 (stamped 1.2.0, a URL and a vendored file) is upgraded to a synthetic future major
       version (tests/fixtures/upgrade/orion-3: one rename of every kind, a removal, a redraw) and must equal
       tests/fixtures/upgrade/app-2.expected byte for byte: look-alikes (s4-chip-set, a word in a paragraph,
@@ -17,7 +21,7 @@
 import { spawnSync } from 'node:child_process';
 import { readFileSync, writeFileSync, existsSync, mkdirSync, rmSync, cpSync, readdirSync, statSync } from 'node:fs';
 import { createHash } from 'node:crypto';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { dirname, join, relative } from 'node:path';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -29,6 +33,7 @@ const expect = (ok, what) => { if (!ok) fails.push(what); console.log(`  ${ok ? 
 const run = (args, opts = {}) => spawnSync(process.execPath, [script, ...args], { encoding: 'utf8', timeout: 600000, ...opts });
 const hashDir = (d) => { const h = createHash('sha1'); const walk = (p) => { for (const n of readdirSync(p).sort()) { const f = join(p, n); if (statSync(f).isDirectory()) walk(f); else h.update(relative(d, f)).update(readFileSync(f)); } }; walk(d); return h.digest('hex'); };
 const text = (p) => readFileSync(p, 'utf8');
+const cmp = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] - y[i]; return 0; };
 rmSync(out, { recursive: true, force: true }); mkdirSync(out, { recursive: true });
 
 /* ---------- 1. a 1.0.0 app to this version ---------- */
@@ -87,6 +92,55 @@ else expect(/0 error\(s\)/.test(R.check || '') && R.checkStatus === 0, `the page
 const again = JSON.parse(run([app1, '--json']).stdout || '{}');
 expect(again.from === version && Object.keys(again.files).length === 0 && again.replaced.length === 0, 'a second run finds nothing to do');
 
+/* ---------- 1b. a 2.0.2 app calling the old motion names, removed in 2.1.0 (round 115) ---------- */
+if (cmp(version, '2.1.0') >= 0) {
+  console.log(`a 2.0.2 app calling S4.transition.follow, pop, rise and tip, upgraded to ${version}`);
+  const app20 = join(out, 'app-2.0');
+  cpSync(join(fx, 'app-2.0'), app20, { recursive: true });
+  mkdirSync(join(app20, 'vendor'));
+  const v20 = ['orion.min.css', 'orion.min.js', 'icons.js', 'inter-variable.woff2'];
+  for (const f of v20) cpSync(join(root, 'releases/2.0.2', f), join(app20, 'vendor', f));
+  const W = JSON.parse(run([app20, '--write', '--json']).stdout || '{}');
+  const o20 = (f) => text(join(fx, 'app-2.0', f));
+  expect(W.from === '2.0.2' && W.to === version, `upgrades 2.0.2 to ${version} (${W.from} to ${W.to})`);
+  const js20 = o20('app.js').replace('S4.transition.follow(', 'S4.transition.emerge(').replace('S4.transition.pop(', 'S4.transition.emerge(').replace('S4.transition.rise(', 'S4.transition.emerge(').replace('S4.transition.tip(', 'S4.transition.emerge(');
+  expect(text(join(app20, 'app.js')) === js20, 'app.js: the four old names renamed to S4.transition.emerge and nothing else (look-alikes untouched)');
+  expect(text(join(app20, 'index.html')) === o20('index.html').replace('content="2.0.2"', `content="${version}"`), `index.html: only its stamp moves to ${version}`);
+  expect(v20.every((f) => readFileSync(join(app20, 'vendor', f)).equals(readFileSync(join(root, 'skill/orion/assets', f)))), `vendored files replaced with ${version}'s`);
+  expect(!/transition\.(follow|pop|rise|tip)\b/.test(text(join(app20, 'vendor/orion.min.js'))), `${version}'s runtime no longer has the old names (so the renames are needed)`);
+  const md20 = existsSync(join(app20, 'orion-upgrade.md')) ? text(join(app20, 'orion-upgrade.md')) : '';
+  expect(/\[ \] \*\*Calls to the old motion names now call Emerge\*\* \(2\.1\.0, decision \[0091\][^\n]*Places: app\.js:8,9,10,11/.test(md20), 'the report lists the judgment item at the four renamed calls (found in the app as it was)');
+  if (W.check && /Playwright is not installed/.test(W.check)) console.log('  ! Playwright is not installed: the page checker and the click-through are skipped');
+  else {
+    expect(/0 error\(s\)/.test(W.check || '') && W.checkStatus === 0, `the page checker is clean after the upgrade (${(W.check || 'not run').split('\n')[0]})`);
+    /* the upgraded app works: each button shows its card and its transition finishes; the app as it was, on today's files, throws */
+    const pw = await import('playwright').catch(() => null);
+    if (pw) {
+      const browser = await pw.chromium.launch();
+      const clickAll = async (dir) => {
+        const tab = await browser.newPage(), errors = [];
+        tab.on('pageerror', (e) => errors.push(e.message));
+        await tab.goto(pathToFileURL(join(dir, 'index.html')).href);
+        for (const id of ['sort', 'details', 'notice', 'hint']) await tab.click('#show-' + id);
+        await tab.waitForFunction(() => document.querySelectorAll('.s4-card[data-shown]').length === 4, null, { timeout: 5000 }).catch(() => {});
+        const shown = await tab.evaluate(() => [...document.querySelectorAll('.s4-card')].map((c) => c.dataset.shown));
+        await tab.close();
+        return { errors, shown };
+      };
+      const after = await clickAll(app20);
+      expect(!after.errors.length && after.shown.join() === 'true,true,true,true', `upgraded, every card shows and its Emerge finishes (${after.shown.join() || 'none'}${after.errors.length ? '; ' + after.errors[0] : ''})`);
+      const stale = join(out, 'app-2.0-not-upgraded');
+      cpSync(join(fx, 'app-2.0'), stale, { recursive: true }); mkdirSync(join(stale, 'vendor'));
+      for (const f of v20) cpSync(join(root, 'skill/orion/assets', f), join(stale, 'vendor', f));
+      const before20 = await clickAll(stale);
+      expect(before20.errors.length === 4 && before20.errors.every((e) => /is not a function/.test(e)), `not upgraded, today's files throw on each old name (${before20.errors.length} errors), so the upgrade is what keeps it working`);
+      await browser.close();
+    }
+  }
+  const again20 = JSON.parse(run([app20, '--json']).stdout || '{}');
+  expect(again20.from === version && Object.keys(again20.files).length === 0, 'a second run finds nothing to do');
+}
+
 /* ---------- 2. a synthetic future major version ---------- */
 console.log('a 1.2.0 app upgraded to a synthetic 3.0.0');
 const app2 = join(out, 'app-2');
@@ -143,6 +197,19 @@ m120.renames = m120.renames.filter((r) => r.kind !== 'skill');
 writeFileSync(join(migs, '1.2.0.json'), JSON.stringify(m120));
 const c4 = ck(['--base', join(root, 'releases/1.1.0/api.json'), '--migrations', migs]);
 expect(c4.status === 1 && /skill s4-orion is in the 1\.1\.0 API/.test(c4.stderr), 'the real 1.2.0 skill rename is required: dropping its entry fails');
+
+/* a chain of renames (1.2.0 drop -> follow, then 1.3.0 and 2.1.0 follow -> emerge) holds only while a later link is there */
+if (cmp(version, '2.1.0') >= 0) {
+  const noFollow = (f) => { const m = JSON.parse(text(join(root, 'migrations', f))); return JSON.stringify({ ...m, renames: m.renames.filter((r) => r.from !== 'S4.transition.follow') }); };
+  writeFileSync(join(migs, '1.2.0.json'), text(join(root, 'migrations/1.2.0.json')));
+  writeFileSync(join(migs, '1.3.0.json'), noFollow('1.3.0.json')); writeFileSync(join(migs, '2.1.0.json'), noFollow('2.1.0.json'));
+  const c5 = ck(['--base', join(root, 'releases/1.1.0/api.json'), '--migrations', migs]);
+  expect(c5.status === 1 && /renames api S4\.transition\.drop to S4\.transition\.follow, which this build does not have/.test(c5.stderr), 'with no later rename of follow, 1.2.0\'s rename to follow points at a name that is gone');
+  writeFileSync(join(migs, '1.3.0.json'), text(join(root, 'migrations/1.3.0.json')));
+  const c6 = ck(['--base', join(root, 'releases/1.1.0/api.json'), '--migrations', migs]);
+  expect(c6.status === 0, `with 1.3.0's the chain drop -> follow -> emerge passes (exit ${c6.status} ${c6.stderr.trim().split('\n')[0] || ''})`);
+  writeFileSync(join(migs, '2.1.0.json'), text(join(root, 'migrations/2.1.0.json')));
+}
 
 console.log(fails.length ? `\n${fails.length} upgrade proof(s) failed.` : '\nAll upgrade proofs hold.');
 process.exit(fails.length ? 1 : 0);
