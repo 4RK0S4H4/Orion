@@ -15,10 +15,12 @@ The highlight is drawn over the items and carries a copy of each (`S4.util.inkCo
 ink), so labels change exactly under it, no timed recolor; the current destination's ring is drawn over it. Page checker:
 `bad-nav-neutral-label.html`, `bad-nav-label-color.html`, `inklabels.mjs` on navigations; `npm run test:navlabels`.
 **Bends:** the current destination's own hover and press layer is under the highlight; destinations exist twice in the DOM
-(copies hidden from assistive technology). **Room:** core js is at its budget again (see CHANGELOG; the minifier now joins
+(copies hidden from assistive technology). **Room:** core js 40945 of 40960 bytes gzip, core css 45016 of 45056 (the minifier now joins
 back-to-back `var` statements); the next core js change wins room first. Noticed, not changed: `S4.transition.follow`, `pop`,
 `rise` and `tip` were to go at 1.4.0 and are still in core (about 100 bytes gzip); removing them is a public removal for the
-owner to schedule. **Next:** the owner checks [`components/nav-bar/nav-bar.html`](../components/nav-bar/nav-bar.html) and
+owner to schedule. Also noticed: the current destination's focus ring (`--s4-focus-ring-color`, the accent) is drawn on the
+highlight, which since 0113 is a strong accent tone too, so ring and highlight can be close in tone (not measured by any
+check; the reach pass measures rings against the bar). **Next:** the owner checks [`components/nav-bar/nav-bar.html`](../components/nav-bar/nav-bar.html) and
 [`components/nav-rail/nav-rail.html`](../components/nav-rail/nav-rail.html) at 390 in both modes with a seed; merge into `main`.
 ## Now (2026-12-16, round 113, branch `round113/nav-selection`): navigation you can see, for 2.0.1
 
