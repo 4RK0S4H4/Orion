@@ -56,6 +56,11 @@ const JOIN = true;
 const JOINS = /^(?:[;{,([=:?!~^&|<*%]|=>|&&|\|\||\?\?|===?|!==?|<=|>=|\+=|-=|\*=|%=|&=|\|=|\^=|<<|>>>?)$/;   /* a line that ends in one of these cannot end a statement: its line break goes (also a multi-line comment after it) */
 export function squeezeJs(src, words = false) {
   let out = '', i = 0, last = '', lastKind = '', space = false;
+  /* round 114 (to make room, decision 0114): back-to-back var statements in one block become one (var a = 1; var b = 2 is
+     var a = 1, b = 2: the same bindings, hoisted the same). Only a var that starts a statement in a block (after ;, { or }
+     or at the start), joined to the next var only across its own ; at the same depth, on the same line (a line break could
+     have been a semicolon), never in a for head or the body of an if, else, loop or case */
+  let depth = 0, varAt = -1, varSemi = false;
   const hist = [];   /* the last tokens emitted, for { name: name } */
   const n = src.length;
   const regexAllowed = () => {
@@ -79,6 +84,12 @@ export function squeezeJs(src, words = false) {
         out = out.slice(0, -(d.t.length + 1)); hist.splice(-2, 2);
       }
     }
+    if (kind === 'w' && t === 'var' && varSemi && last === ';' && out.endsWith(';')) { out = out.slice(0, -1) + ','; varSemi = false; varAt = depth; space = false; last = ','; lastKind = 'p'; hist.push({ t: ',', k: 'p' }); if (hist.length > 6) hist.shift(); return; }
+    if (kind === 'w' && t === 'var') { varAt = (last === '' || last === ';' || last === '{' || last === '}') && lastKind === 'p' || last === '' ? depth : -1; varSemi = false; }
+    else if (varSemi) { varSemi = false; varAt = -1; }
+    if (!kind && /^[([{]$/.test(t)) depth++;
+    if (!kind && /^[)\]}]$/.test(t)) { depth--; if (depth < varAt) varAt = -1; }
+    if (!kind && t === ';' && depth === varAt) { varSemi = true; varAt = -1; }
     space = false; out += t; last = t; lastKind = kind || 'p';
     hist.push({ t, k: lastKind }); if (hist.length > 6) hist.shift();
   };
@@ -95,11 +106,11 @@ export function squeezeJs(src, words = false) {
          for a semicolon (the word could not follow), the joined script does not compile and minJs squeezes it again without
          this; where it compiles, the syntax tree is the same (no restricted production follows these tokens) */
       if (words && ((lastKind === 'p' && /^[)\]}]$/.test(last)) || (lastKind === 's' && /^['"]/.test(last))) && /^[ \t]*[A-Za-z_$]/.test(src.slice(i + 1, i + 40))) { i++; continue; }
-      out = out.replace(/[ \t]+$/, ''); if (out.length && out[out.length - 1] !== '\n') out += '\n'; space = false; i++; continue;
+      out = out.replace(/[ \t]+$/, ''); if (out.length && out[out.length - 1] !== '\n') { out += '\n'; varAt = -1; varSemi = false; } space = false; i++; continue;
     }
     if (c === ' ' || c === '\t' || c === '\r' || c === '\f' || c === '\v') { space = true; i++; continue; }
     if (c === '/' && src[i + 1] === '/') { while (i < n && src[i] !== '\n') i++; continue; }
-    if (c === '/' && src[i + 1] === '*') { const e = src.indexOf('*/', i + 2); if (e < 0) throw new Error('unterminated comment at ' + i); if (src.slice(i, e).includes('\n') && !(JOIN && lastKind === 'p' && JOINS.test(last))) { if (out.length && out[out.length - 1] !== '\n') out += '\n'; space = false; } else space = true; i = e + 2; continue; }
+    if (c === '/' && src[i + 1] === '*') { const e = src.indexOf('*/', i + 2); if (e < 0) throw new Error('unterminated comment at ' + i); if (src.slice(i, e).includes('\n') && !(JOIN && lastKind === 'p' && JOINS.test(last))) { if (out.length && out[out.length - 1] !== '\n') { out += '\n'; varAt = -1; varSemi = false; } space = false; } else space = true; i = e + 2; continue; }
     if (c === '"' || c === "'") {
       const j = skipString(i, c); let t = src.slice(i, j + 1);
       if (c === '"' && !/['\\]/.test(t)) t = "'" + t.slice(1, -1) + "'";   /* round 108: one quote style; only a string with no ' and no escape */

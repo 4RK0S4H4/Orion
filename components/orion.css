@@ -3940,8 +3940,9 @@
    </nav>
    80dp bar on surface-container. Each item: icon with a label-medium label under it. The current item has
    aria-current="page": a rounded highlight in the accent's strong container tone (--s4-color-nav-selected, decision 0113)
-   covers its icon and label, in --s4-color-on-nav-selected, and slides and resizes from the previous item to it (nav-bar.js;
-   without JS each current item shows a 56x32 pill around the icon).
+   covers its icon and label, in --s4-color-on-nav-selected (the accent itself, very light or very dark, 0114), and slides and
+   resizes from the previous item to it (nav-bar.js; without JS each current item shows a 56x32 pill around the icon). The
+   highlight is drawn over the items and carries a copy of each in its own colors, so a label changes where it is covered.
    From 600 wide the items sit horizontally (icon beside label inside a 40dp pill), as Orion does on medium windows.
    Inside .s4-app the bar sticks to the bottom and pads for the home indicator. The badge slot is .s4-badge in the indicator. */
 @layer s4.components {
@@ -3996,6 +3997,8 @@
   @container s4-nav-bar (width < 600px) {
     .s4-nav-bar:not(:has(> .s4-nav-pill)) > .s4-nav-item[aria-current]:not([aria-current="false"]) { --_fg: var(--md-sys-color-on-surface); --_icon-fg: var(--s4-color-on-nav-selected, var(--md-sys-color-on-primary-container)); }
   }
+  /* decision 0114: under the sliding highlight the real label and icon never change color; the highlight's copy of them does */
+  :is(.s4-nav-bar, .s4-nav-rail-items):has(> .s4-nav-pill) > .s4-nav-item[aria-current] { --_fg: var(--md-sys-color-on-surface-variant); --_icon-fg: var(--_fg); }
   .s4-nav-indicator {
     position: relative;
     display: inline-grid;
@@ -4039,10 +4042,13 @@
     position: absolute;
     left: 0;
     top: 0;
-    z-index: 0;
+    z-index: 1;                     /* over the items: it carries their copies (0114) */
+    overflow: clip;
+    color: var(--s4-color-on-nav-selected, var(--md-sys-color-on-primary-container));
+    user-select: none;
     inline-size: var(--_w, 0);
     block-size: var(--_h, 0);
-    border-radius: min(calc(var(--_h, 0px) / 2), var(--s4-shape-nav-indicator));   /* a pill at the default, the corner dial otherwise */
+    border-radius: min(calc(var(--_h, 0px) / 2), var(--s4-shape-nav-indicator), var(--_hl-cap, 9999px));   /* a pill at the default, the corner dial otherwise */
     background: var(--s4-color-nav-selected, var(--md-sys-color-primary-container));
     transform: translate(var(--_x, 0), var(--_y, 0));
     pointer-events: none;
@@ -4053,21 +4059,36 @@
       inline-size var(--s4-motion-ink),
       block-size var(--s4-motion-ink);
   }
+  /* the copies' layer, held still by the opposite transform on the same timing; each copy on its item's box (nav-bar.js) */
+  .s4-nav-pill > *, .s4-nav-pill > * > * { position: absolute; left: 0; top: 0; }   /* physical, as measured */
+  .s4-nav-pill > * { transform: translate(calc(-1 * var(--_x, 0px)), calc(-1 * var(--_y, 0px))); }
+  .s4-nav-pill[data-animate] > * { transition: transform var(--s4-motion-ink); }
+  .s4-nav-pill > * > * { display: flex; align-items: center; }
   /* under 600 the highlight holds the icon over the label, a box about as tall as it is wide: half its height would make
      it a circle that the label's corners poke out of (round 0061). It takes the corner of the 32dp icon pill instead, so it
      reads as the usual rounded rectangle, and the corner dial still makes it squarer, never rounder. */
   @container s4-nav-bar (width < 600px) {
-    .s4-nav-bar > .s4-nav-pill { border-radius: min(calc(var(--_h, 0px) / 2), var(--s4-shape-nav-indicator), calc(var(--s4-size-nav-indicator-height) / 2)); }
+    .s4-nav-bar > * { --_hl-cap: calc(var(--s4-size-nav-indicator-height) / 2); }   /* the highlight and every item's state layer */
   }
   :is(.s4-nav-bar, .s4-nav-rail-items):has(> .s4-nav-pill) { isolation: isolate; }
   /* the bar spans the screen: a spring that overshoots past the last item (lively energy) must not widen the page */
   .s4-nav-bar:has(> .s4-nav-pill) { overflow-x: auto; scrollbar-width: none; }   /* auto, not clip: at 200% text on a narrow screen whole words fill more than the bar and it scrolls inside itself (issue 78) */
-  :is(.s4-nav-bar, .s4-nav-rail-items):has(> .s4-nav-pill) > .s4-nav-item { position: relative; z-index: 1; }
+  :is(.s4-nav-bar, .s4-nav-rail-items):has(> .s4-nav-pill) > .s4-nav-item { position: relative; }
   :is(.s4-nav-bar, .s4-nav-rail-items):has(> .s4-nav-pill) .s4-nav-indicator::after { display: none; }
-  /* the label and icon turn as the highlight arrives, not before (as a button group's do, 0111): light on the bar or dark on
-     the highlight would flash while it travels */
-  :is(.s4-nav-bar, .s4-nav-rail-items):has(> .s4-nav-pill[data-animate]) > .s4-nav-item :is(.s4-nav-indicator, .s4-icon),
-  :is(.s4-nav-bar, .s4-nav-rail-items):has(> .s4-nav-pill[data-animate]) > .s4-nav-item { transition-delay: calc(var(--s4-motion-emerge-delay) * var(--_travel-on)); }
+  /* the focus ring is drawn over the highlight (0114): the indicator's own ::after (its pill is the sliding one here) carries it,
+     on the indicator under 600, on the row in a rail or a wide bar */
+  :is(.s4-nav-bar, .s4-nav-rail-items):has(> .s4-nav-pill) > .s4-nav-item:focus-visible { outline: none; }
+  :is(.s4-nav-bar, .s4-nav-rail-items):has(> .s4-nav-pill) > .s4-nav-item:focus-visible > .s4-nav-indicator { outline: none; }
+  :is(.s4-nav-bar, .s4-nav-rail-items):has(> .s4-nav-pill) > .s4-nav-item:focus-visible > .s4-nav-indicator::after {
+    display: block;
+    z-index: 2;
+    opacity: 1;
+    transform: none;
+    background: none;
+    outline: var(--s4-focus-ring-width) solid var(--s4-focus-ring-color);
+    outline-offset: var(--_ring-offset, var(--s4-focus-ring-offset));
+    animation: s4-focus-in var(--_fi);
+  }
   /* Issue 81 (owner, 2026-11-22): hover, focus and pressed answer on the same box the selected highlight has, never on the icon
      alone. With the sliding highlight the item itself draws the state layer: the highlight's box (nav-bar.js writes its insets and
      height per item), the same corner, a State fade; on the selected tab it lies on the highlight. No halo beyond that box. */
@@ -4224,7 +4245,7 @@
     --_xin: calc(var(--_xw) - 2 * var(--_pad));                      /* a row's width, expanded (worked out here: a FAB or a tree names its own --_pad) */
     --_xlabel: calc(var(--_xin) - var(--_row) - var(--s4-space-3));  /* a row's label beside its icon, expanded */
   }
-  .s4-nav-rail[data-s4-moving] :is(.s4-nav-item > .s4-nav-label, .s4-fab > :not(.s4-icon)) {
+  .s4-nav-rail[data-s4-moving] :is(.s4-nav-label, .s4-fab > :not(.s4-icon)) {   /* a label's copy in the highlight too (0114) */
     flex: none;
     inline-size: var(--_xlabel);
     max-inline-size: none;
@@ -4306,6 +4327,7 @@
   /* ---------- items: rows ---------- */
   .s4-nav-rail .s4-nav-item {
     --_weight: var(--md-sys-typescale-label-large-weight);
+    --_ring-offset: calc(-1 * var(--s4-focus-ring-width));   /* the ring inside the row, as its own outline was (it clips) */
     flex-direction: row;
     justify-content: flex-start;
     gap: var(--s4-space-3);
@@ -4343,6 +4365,9 @@
     transition:
       transform var(--s4-motion-ink), block-size var(--s4-motion-ink);
   }
+  /* its copies (0114): the layer undoes the highlight's inset and vertical slide */
+  .s4-nav-rail-items > .s4-nav-pill > * { left: calc(-1 * var(--_pad)); transform: translateY(calc(-1 * var(--_y, 0px))); }
+  .s4-nav-rail-items > .s4-nav-pill > * > * { overflow: hidden; }
   .s4-nav-rail-title {
     padding: var(--s4-space-4) calc((var(--_row) - var(--s4-size-icon)) / 2) var(--s4-space-1);
     overflow: hidden;

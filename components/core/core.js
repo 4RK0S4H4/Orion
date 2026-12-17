@@ -113,6 +113,22 @@
        when something changes that no ResizeObserver sees: dir flipped on <html> or an ancestor (a live language switch), the
        language, a type or density dial, a theme change, or a font that has loaded. fn runs once per frame at most, after the change has been laid out. */
     onLayoutChange: function (fn) { layoutFns.push(fn); },
+    /* Decisions 0112, 0114: labels that change under a moving pill (the Ink Track, the nav bar and rail). Each of `layers` sits
+       in the aria-hidden pill, held still by the opposite transform; it gets a copy of every item's content (no ids), and the
+       returned place(x, y) puts each copy on its item's box (x, y: the layer's origin on screen) with the item's own layout and
+       type, so a label changes exactly where the pill covers it. The real items stay the ones people use. */
+    inkCopies: function (layers, items) {
+      var last, props = 'flex-direction justify-content row-gap column-gap padding-top padding-right padding-bottom padding-left font-family font-size font-weight line-height letter-spacing --s4-icon-size'.split(' ');
+      return function (x, y) {
+        var list = items(), h = list.map(function (b) { return '<span>' + b.innerHTML.replace(/ id="[^"]*"/g, '') + '</span>'; }).join('');
+        if (h != last) layers.forEach(function (l) { l.innerHTML = last = h; });
+        list.forEach(function (o, i) {
+          var r = o.getBoundingClientRect(), s = getComputedStyle(o), at = r.width ? 'left:' + (r.left - x) + 'px;top:' + (r.top - y) + 'px;width:' + r.width + 'px;height:' + r.height + 'px' : 'display:none';
+          props.forEach(function (p) { var v = s.getPropertyValue(p); if (v) at += ';' + p + ':' + v; });   /* an unset custom property stays unset */
+          layers.forEach(function (l) { l.children[i].style.cssText = at; });
+        });
+      };
+    },
     /* each component instance is wired once */
     once: function (el, key) { var k = 's4' + key; if (el.dataset[k]) return false; el.dataset[k] = '1'; return true; },
     all: function (scope, sel) { var out = [].slice.call(scope.querySelectorAll ? scope.querySelectorAll(sel) : []); if (scope.matches && scope.matches(sel)) out.unshift(scope); return out; }

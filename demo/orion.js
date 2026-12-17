@@ -116,6 +116,22 @@
        when something changes that no ResizeObserver sees: dir flipped on <html> or an ancestor (a live language switch), the
        language, a type or density dial, a theme change, or a font that has loaded. fn runs once per frame at most, after the change has been laid out. */
     onLayoutChange: function (fn) { layoutFns.push(fn); },
+    /* Decisions 0112, 0114: labels that change under a moving pill (the Ink Track, the nav bar and rail). Each of `layers` sits
+       in the aria-hidden pill, held still by the opposite transform; it gets a copy of every item's content (no ids), and the
+       returned place(x, y) puts each copy on its item's box (x, y: the layer's origin on screen) with the item's own layout and
+       type, so a label changes exactly where the pill covers it. The real items stay the ones people use. */
+    inkCopies: function (layers, items) {
+      var last, props = 'flex-direction justify-content row-gap column-gap padding-top padding-right padding-bottom padding-left font-family font-size font-weight line-height letter-spacing --s4-icon-size'.split(' ');
+      return function (x, y) {
+        var list = items(), h = list.map(function (b) { return '<span>' + b.innerHTML.replace(/ id="[^"]*"/g, '') + '</span>'; }).join('');
+        if (h != last) layers.forEach(function (l) { l.innerHTML = last = h; });
+        list.forEach(function (o, i) {
+          var r = o.getBoundingClientRect(), s = getComputedStyle(o), at = r.width ? 'left:' + (r.left - x) + 'px;top:' + (r.top - y) + 'px;width:' + r.width + 'px;height:' + r.height + 'px' : 'display:none';
+          props.forEach(function (p) { var v = s.getPropertyValue(p); if (v) at += ';' + p + ':' + v; });   /* an unset custom property stays unset */
+          layers.forEach(function (l) { l.children[i].style.cssText = at; });
+        });
+      };
+    },
     /* each component instance is wired once */
     once: function (el, key) { var k = 's4' + key; if (el.dataset[k]) return false; el.dataset[k] = '1'; return true; },
     all: function (scope, sel) { var out = [].slice.call(scope.querySelectorAll ? scope.querySelectorAll(sel) : []); if (scope.matches && scope.matches(sel)) out.unshift(scope); return out; }
@@ -1157,8 +1173,6 @@ S4.buttonGroup = {
 };
 S4.register('button-group', function (scope) {
   var ITEM = '.s4-button, .s4-icon-button';
-  /* what a label's copy takes from its option (0112) */
-  var TYPE = 'padding-left padding-right column-gap font-family font-size font-weight line-height letter-spacing --s4-icon-size'.split(' ');
   S4.util.all(scope, '.s4-button-group').forEach(function (g) {
     if (!S4.util.once(g, 'buttonGroup')) return;
     if (!g.hasAttribute('role')) g.setAttribute('role', 'group');
@@ -1240,36 +1254,28 @@ S4.register('button-group', function (scope) {
     ink.className = 's4-button-group-ink';
     ink.setAttribute('aria-hidden', 'true');
     ink.innerHTML = '<span><span></span></span><span><span></span></span>';
-    var layers = [ink.firstChild.firstChild, ink.lastChild.firstChild];
+    /* the copies: the options' own words and icons, each on its option with its padding, gap and type (0112) */
+    var copies = S4.util.inkCopies([ink.firstChild.firstChild, ink.lastChild.firstChild], items);
     function attr(el, name, on) { if (el.hasAttribute(name) !== on) el.toggleAttribute(name, on); }
-    /* the copies: the options' own words and icons, no ids */
-    var last;
-    function copy() {
-      var h = items().map(function (b) { return '<span>' + b.innerHTML.replace(/ id="[^"]*"/g, '') + '</span>'; }).join('');
-      if (h != last) layers.forEach(function (l) { l.innerHTML = last = h; });
-    }
     function place(animate) {
       var list = items(), on = pressed(), one = mode !== 'multi' && on.length <= 1, b = one && on[0], top = null;
       var gr = g.getBoundingClientRect(), x = gr.left + g.clientLeft, y = gr.top + g.clientTop;
       attr(g, 'data-s4-ink', one);
       list.forEach(function (o, i) {
-        var r = o.getBoundingClientRect(), s = getComputedStyle(o), t = o.offsetTop, at = 'left:' + (r.left - x) + 'px;top:' + (r.top - y) + 'px;width:' + r.width + 'px;height:' + r.height + 'px';
+        var r = o.getBoundingClientRect(), t = o.offsetTop;
         /* where a wrapped row starts */
         attr(o, 'data-s4-break', i > 0 && t > top + 1); top = t;
-        /* the pill on the selected option's box, each copy on its option's */
-        if (o === b) ink.style.cssText = at.replace(/(\w+):/g, '--_$1:');
-        TYPE.forEach(function (p) { at += ';' + p + ':' + s.getPropertyValue(p); });
-        layers.forEach(function (l) { l.children[i].style.cssText = at; });
+        /* the pill on the selected option's box */
+        if (o === b) ink.style.cssText = '--_left:' + (r.left - x) + 'px;--_top:' + (r.top - y) + 'px;--_width:' + r.width + 'px;--_height:' + r.height + 'px';
       });
+      copies(x, y);
       b = !!(b && b.offsetWidth);
       attr(ink, 'hidden', !b);
       attr(ink, 'data-animate', !!animate && placed && b);
       placed = b;
     }
-    copy();
     place(false);
     new MutationObserver(function (records) {
-      copy();
       place(records.some(function (r) { return r.type === 'attributes'; }));
     }).observe(g, { attributes: true, subtree: true, childList: true, characterData: true, attributeFilter: ['aria-pressed', 'disabled'] });
     var ro = new ResizeObserver(function () { place(false); });
@@ -1869,48 +1875,49 @@ S4.register('nav-bar', function (scope) {
 });
 
 /* S4.navPill(container): adds the sliding highlight to a nav bar or a rail's item list. It covers the current item's icon
-   and label, follows layout changes (the rail expanding) without animating, and slides + resizes when aria-current moves. */
+   and label, follows layout changes (the rail expanding) without animating, and slides + resizes when aria-current moves.
+   Drawn over the items, it carries a copy of every item in the selected colors, held still by the opposite transform, so a
+   label and icon change exactly where the highlight covers them (decision 0114, the button group's copies, 0112). */
 S4.navPill = function (box) {
   if (!box || box.querySelector(':scope > .s4-nav-pill')) return;
-  var pill = document.createElement('span'); pill.className = 's4-nav-pill'; pill.setAttribute('aria-hidden', 'true');
-  box.insertBefore(pill, box.firstChild);
-  var padY = 6, padX = 8;
+  var pill = box.insertBefore(document.createElement('span'), box.firstChild);
+  pill.className = 's4-nav-pill'; pill.setAttribute('aria-hidden', 'true'); pill.innerHTML = '<span></span>';
+  var copies = S4.util.inkCopies([pill.firstChild], function () { return [].slice.call(box.querySelectorAll('.s4-nav-item')); });
   /* the highlight's box inside an item: the whole item in a row (the rail, a bar from 600 wide); in a column (a bar under 600) the
-     icon and label with padY above and below and padX / 2 beside, narrower where the label is as wide as the cell. The hover,
+     icon and label with 6px above and below and 4px beside, narrower where the label is as wide as the cell. The hover,
      focus and pressed layers use exactly this box (issue 81), so every state of a tab is the same shape as its selection. */
   function geometry(it, b) {
     var r = it.getBoundingClientRect();
     var vertical = getComputedStyle(it).flexDirection === 'column';
     var x = r.left - b.left - box.clientLeft, y = r.top - b.top - box.clientTop + box.scrollTop, w = r.width, h = r.height, ix = 0, iy = 0;   /* + scrollTop: the rail's items scroll inside themselves and the pill scrolls with them (issue 131) */
     if (vertical) {
-      /* the label keeps a gap of padX inside the highlight where the cell has room; a label as wide as the cell gets the
+      /* the label keeps a gap of 8px inside the highlight where the cell has room; a label as wide as the cell gets the
          whole cell (a highlight narrower than its label is what round 0061 fixed) */
       var lab = it.querySelector('.s4-nav-label'), lw = lab ? lab.getBoundingClientRect().width : 0;
-      ix = Math.max(0, Math.min(padX / 2, (w - lw) / 2 - padX)); iy = padY;
+      ix = Math.max(0, Math.min(4, (w - lw) / 2 - 8)); iy = 6;
       x += ix; w -= ix * 2; y += iy; h -= iy * 2;
     }
-    return { x: x, y: y, w: w, h: h, ix: ix, iy: iy, vertical: vertical };
+    return { x: x, y: y, w: w, h: h, ix: ix, iy: iy };
   }
   function place(animate) {
     var b = box.getBoundingClientRect();
+    copies(b.left + box.clientLeft, b.top + box.clientTop - box.scrollTop);
+    var cur = box.querySelector('.s4-nav-item[aria-current]:not([aria-current="false"])'), g;
     box.querySelectorAll('.s4-nav-item').forEach(function (it) {
       if (!it.getClientRects().length) return;
-      var g = geometry(it, b);
-      it.style.setProperty('--_hl-ix', g.ix + 'px'); it.style.setProperty('--_hl-iy', g.iy + 'px'); it.style.setProperty('--_hl-h', g.h + 'px');
-      it.style.setProperty('--_hl-cap', g.vertical ? 'calc(var(--s4-size-nav-indicator-height) / 2)' : '9999px');
+      var e = geometry(it, b);
+      if (it == cur) g = e;
+      it.style.cssText += ';--_hl-ix:' + e.ix + 'px;--_hl-iy:' + e.iy + 'px;--_hl-h:' + e.h + 'px';
     });
-    var cur = box.querySelector('.s4-nav-item[aria-current]:not([aria-current="false"])');
-    if (!cur || !cur.getClientRects().length) { pill.style.setProperty('--_w', '0px'); return; }
-    var g = geometry(cur, b);
+    if (!g) { pill.style.setProperty('--_w', '0px'); return; }
     pill.toggleAttribute('data-animate', !!animate && !S4.motion.reduced());
-    pill.style.setProperty('--_x', g.x + 'px'); pill.style.setProperty('--_y', g.y + 'px');
-    pill.style.setProperty('--_w', g.w + 'px'); pill.style.setProperty('--_h', g.h + 'px');
+    pill.style.cssText = '--_x:' + g.x + 'px;--_y:' + g.y + 'px;--_w:' + g.w + 'px;--_h:' + g.h + 'px';
   }
-  new MutationObserver(function () { place(true); }).observe(box, { attributes: true, attributeFilter: ['aria-current'], subtree: true });
-  if (window.ResizeObserver) { var ro = new ResizeObserver(function () { place(false); }); ro.observe(box); box.querySelectorAll('.s4-nav-item').forEach(function (i) { ro.observe(i); }); }
-  window.addEventListener('resize', function () { place(false); });
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { place(false); });
-  S4.util.onLayoutChange(function () { if (box.isConnected) place(false); });   /* dir flipped after load (issue 77) */
+  /* aria-current moved: slide; an item's words, icon or badge changed: copy it again (the copies' own writes come back with
+     nothing new to write) */
+  new MutationObserver(function (r) { place(r.some(function (m) { return m.attributeName; })); }).observe(box, { attributes: true, attributeFilter: ['aria-current'], childList: true, characterData: true, subtree: true });
+  var ro = new ResizeObserver(function () { place(false); }); ro.observe(box); box.querySelectorAll('.s4-nav-item').forEach(function (i) { ro.observe(i); });
+  S4.util.onLayoutChange(function () { if (box.isConnected) place(false); });   /* dir flipped after load (issue 77), a face arrived */
   place(false);
 };
 

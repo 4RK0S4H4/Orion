@@ -8,8 +8,6 @@ S4.buttonGroup = {
 };
 S4.register('button-group', function (scope) {
   var ITEM = '.s4-button, .s4-icon-button';
-  /* what a label's copy takes from its option (0112) */
-  var TYPE = 'padding-left padding-right column-gap font-family font-size font-weight line-height letter-spacing --s4-icon-size'.split(' ');
   S4.util.all(scope, '.s4-button-group').forEach(function (g) {
     if (!S4.util.once(g, 'buttonGroup')) return;
     if (!g.hasAttribute('role')) g.setAttribute('role', 'group');
@@ -91,36 +89,28 @@ S4.register('button-group', function (scope) {
     ink.className = 's4-button-group-ink';
     ink.setAttribute('aria-hidden', 'true');
     ink.innerHTML = '<span><span></span></span><span><span></span></span>';
-    var layers = [ink.firstChild.firstChild, ink.lastChild.firstChild];
+    /* the copies: the options' own words and icons, each on its option with its padding, gap and type (0112) */
+    var copies = S4.util.inkCopies([ink.firstChild.firstChild, ink.lastChild.firstChild], items);
     function attr(el, name, on) { if (el.hasAttribute(name) !== on) el.toggleAttribute(name, on); }
-    /* the copies: the options' own words and icons, no ids */
-    var last;
-    function copy() {
-      var h = items().map(function (b) { return '<span>' + b.innerHTML.replace(/ id="[^"]*"/g, '') + '</span>'; }).join('');
-      if (h != last) layers.forEach(function (l) { l.innerHTML = last = h; });
-    }
     function place(animate) {
       var list = items(), on = pressed(), one = mode !== 'multi' && on.length <= 1, b = one && on[0], top = null;
       var gr = g.getBoundingClientRect(), x = gr.left + g.clientLeft, y = gr.top + g.clientTop;
       attr(g, 'data-s4-ink', one);
       list.forEach(function (o, i) {
-        var r = o.getBoundingClientRect(), s = getComputedStyle(o), t = o.offsetTop, at = 'left:' + (r.left - x) + 'px;top:' + (r.top - y) + 'px;width:' + r.width + 'px;height:' + r.height + 'px';
+        var r = o.getBoundingClientRect(), t = o.offsetTop;
         /* where a wrapped row starts */
         attr(o, 'data-s4-break', i > 0 && t > top + 1); top = t;
-        /* the pill on the selected option's box, each copy on its option's */
-        if (o === b) ink.style.cssText = at.replace(/(\w+):/g, '--_$1:');
-        TYPE.forEach(function (p) { at += ';' + p + ':' + s.getPropertyValue(p); });
-        layers.forEach(function (l) { l.children[i].style.cssText = at; });
+        /* the pill on the selected option's box */
+        if (o === b) ink.style.cssText = '--_left:' + (r.left - x) + 'px;--_top:' + (r.top - y) + 'px;--_width:' + r.width + 'px;--_height:' + r.height + 'px';
       });
+      copies(x, y);
       b = !!(b && b.offsetWidth);
       attr(ink, 'hidden', !b);
       attr(ink, 'data-animate', !!animate && placed && b);
       placed = b;
     }
-    copy();
     place(false);
     new MutationObserver(function (records) {
-      copy();
       place(records.some(function (r) { return r.type === 'attributes'; }));
     }).observe(g, { attributes: true, subtree: true, childList: true, characterData: true, attributeFilter: ['aria-pressed', 'disabled'] });
     var ro = new ResizeObserver(function () { place(false); });
