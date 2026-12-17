@@ -115,9 +115,9 @@ async function fastDrag(page) {
       probe.style.cssText = 'position:absolute;visibility:hidden;pointer-events:none;block-size:0;inline-size:calc(var(--_bar-w) / 2 + var(--_gap))'; probe.setAttribute('data-s4-slider-probe', ''); sl.appendChild(probe);
       /* how far the fill's end plus the gap is from the thumb's leading edge: the thumb and the fill both read from computed style, in one pass */
       const gapNow = () => new DOMMatrix(getComputedStyle(thumb).transform).m41 - new DOMMatrix(getComputedStyle(tr, '::before').transform).m41 - probe.getBoundingClientRect().width;
-      document.addEventListener('pointerdown', () => { window.__s4f.down = performance.now(); }, true);
+      document.addEventListener('pointerdown', () => { window.__s4f.down = performance.now(); }, true); window.__s4f.ev = []; document.addEventListener('pointerup', (e) => window.__s4f.ev.push(['up', performance.now(), e.clientX, sl.querySelector('input').value]), true); sl.querySelector('input').addEventListener('input', (e) => window.__s4f.ev.push(['in', performance.now(), e.target.value, sl.hasAttribute('data-dragging')]), true); sl.querySelector('input').addEventListener('pointermove', (e) => window.__s4f.ev.push(['mv', performance.now(), e.clientX]), true);
       document.addEventListener('pointermove', (e) => window.__s4f.pts.push([performance.now(), e.clientX]), true);
-      const f = () => { if (!window.__s4f.on) return; const b = th.getBoundingClientRect(); window.__s4f.rec.push([performance.now(), (b.left + b.right) / 2]); window.__s4f.gap.push([performance.now(), gapNow()]);
+      const f = () => { if (!window.__s4f.on) return; const b = th.getBoundingClientRect(); window.__s4f.rec.push([performance.now(), (b.left + b.right) / 2, sl.hasAttribute('data-s4-following') ? 'F' : '', sl.style.getPropertyValue('--_vis'), getComputedStyle(thumb).transform]); window.__s4f.gap.push([performance.now(), gapNow()]);
         if (lab && sl.hasAttribute('data-label') && sl.hasAttribute('data-dragging')) window.__s4f.chip.push([performance.now(), lab.textContent, Math.min(parseFloat(getComputedStyle(lab).opacity), parseFloat(getComputedStyle(lab.parentNode, '::before').opacity))]);
         requestAnimationFrame(f); }; f();
     });
@@ -126,7 +126,7 @@ async function fastDrag(page) {
     for (let k = 1; k <= N; k++) { await page.evaluate(() => new Promise((r) => requestAnimationFrame(r))); await page.mouse.move(at(k / N), y); }   /* a move a frame, in every engine */
     const up = await page.evaluate(() => performance.now()); await page.mouse.up();
     await page.waitForTimeout(400);
-    const d = await page.evaluate(() => { window.__s4f.on = false; return { pts: window.__s4f.pts, rec: window.__s4f.rec, chip: window.__s4f.chip, down: window.__s4f.down, gap: window.__s4f.gap, rtl: getComputedStyle(document.querySelector('[data-s4-slider-fast]')).direction === 'rtl', moved: document.querySelector('[data-s4-slider-fast] > input').value === document.querySelector('[data-s4-slider-fast] > input').max, lo: parseFloat(document.querySelector('[data-s4-slider-fast] > input').min || 0), step: parseFloat(document.querySelector('[data-s4-slider-fast] > input').step) || 1 }; });
+    const d = await page.evaluate(() => { window.__s4f.on = false; return { ev: window.__s4f.ev, pts: window.__s4f.pts, rec: window.__s4f.rec, chip: window.__s4f.chip, down: window.__s4f.down, gap: window.__s4f.gap, rtl: getComputedStyle(document.querySelector('[data-s4-slider-fast]')).direction === 'rtl', moved: document.querySelector('[data-s4-slider-fast] > input').value === document.querySelector('[data-s4-slider-fast] > input').max, lo: parseFloat(document.querySelector('[data-s4-slider-fast] > input').min || 0), step: parseFloat(document.querySelector('[data-s4-slider-fast] > input').step) || 1 }; });
     const first = (d.pts.find((q) => q[0] > d.down) || [0])[0];   /* the first move after the press: until then the bubble is still coming out (Emerge) */
     /* only where the drag took and the renderer drew a frame at least every 100ms from the first move to just after the landing (a software renderer that stalls on the glass cannot show a 150ms drag) */
     const iv = d.rec.filter((z) => z[0] > first && z[0] < up + 130).map((z, k, all) => k ? z[0] - all[k - 1][0] : 0).slice(1);
@@ -154,6 +154,7 @@ async function fastDrag(page) {
     if (bad) out.push(`the value bubble of the slider with stops is not showing the thumb's value while it is dragged: ${bad}; under the finger the number is at full opacity in every frame, never fading in or across (decision 0093) (bubble lags a fast drag)`);
     if (worst > 2) out.push(`the thumb of the slider with stops lags a fast drag: ${worst.toFixed(1)} stops behind the pointer (at most 2); while a finger moves it the thumb is chased each frame (S4.transition.chase, decision 0096) (lags a fast drag)`);
     const end = at(1), landed = d.rec.find(([t, x]) => t >= up && Math.abs(x - end) <= 1.5);
+    console.log('SLIDERDIAG ' + JSON.stringify({ up, end, landed: landed && landed[0] - up, ev: d.ev.map((e) => [e[0], Math.round(e[1] - up)].concat(e.slice(2))), rec: d.rec.filter((z) => z[0] > up - 60 && z[0] < up + 260).map((z) => [Math.round(z[0] - up), +(z[1] - end).toFixed(1), z[2], z[3], z[4]]) }));
     if (!landed || landed[0] - up > 120) out.push(`the thumb of the slider with stops is not on its last stop ${landed ? Math.round(landed[0] - up) + 'ms' : 'at all'} after release (at most 120ms) (lags a fast drag)`);
     await page.$eval(sel, (x, v) => { x.value = v; x.dispatchEvent(new Event('input', { bubbles: true })); x.blur(); }, old);
   } catch (e) { /* not draggable here */ }

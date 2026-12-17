@@ -466,9 +466,13 @@ async function use(page, add, phone) {
       /* the switch's own values (monthly/yearly, a pack, a layer): whatever it names, its texts must change */
       const sel = await g.evaluate((x) => [...x.querySelectorAll('button[value]')].map((b) => '[data-period-' + b.value + ']').join(', '));
       const before = await page.evaluate((sel) => [...document.querySelectorAll(sel)].map((e) => e.textContent).join('|'), sel);
+      await g.evaluate((x) => { window.__pd = { ch: [], clk: [], t0: performance.now() }; x.addEventListener('s4-change', (e) => window.__pd.ch.push([Math.round(performance.now() - window.__pd.t0), JSON.stringify(e.detail && e.detail.value)])); document.addEventListener('click', (e) => window.__pd.clk.push([Math.round(performance.now() - window.__pd.t0), e.target.tagName + '.' + e.target.className + '[' + (e.target.value || '') + ']']), true); });
+      const offInfo = await off.evaluate((b) => ({ v: b.value, p: b.getAttribute('aria-pressed'), r: b.getBoundingClientRect().toJSON() }));
       if (!(await click(off, 'pricing period switch'))) continue;
       await settle(300);
       const after = await page.evaluate((sel) => [...document.querySelectorAll(sel)].map((e) => e.textContent).join('|'), sel);
+      const pd = await page.evaluate((sel) => ({ pd: window.__pd, now: Math.round(performance.now() - window.__pd.t0), pressed: [...document.querySelectorAll('[data-period] button')].map((b) => b.value + ':' + b.getAttribute('aria-pressed')), first: [...document.querySelectorAll(sel)].slice(0, 3).map((e) => e.textContent + '/' + e._s4to + '/' + e.innerHTML.slice(0, 80)), cap: (document.querySelector('figcaption[aria-live]') || {}).textContent }), sel);
+      console.log('PERIODDIAG ' + (before === after ? 'FAIL ' : 'ok ') + JSON.stringify({ offInfo, pd, before: before.slice(0, 60), after: after.slice(0, 60) }));
       if (before === after) add('period switch ([data-period]) did not change its texts');
     }
     for (const c of await visible('.s4-compare > .s4-button-group')) {
@@ -763,8 +767,13 @@ async function use(page, add, phone) {
       const before = await f.evaluate((x) => S4.colorField.value(x));
       await page.keyboard.press('ArrowRight'); await page.keyboard.press('Enter'); await settle(200);
       if ((await f.evaluate((x) => S4.colorField.value(x))) === before) add('color field: choosing another accent with the keyboard did not change the value');
+      const t0 = Date.now();
+      const pre = await sw.evaluate((b) => { const p = document.getElementById(b.getAttribute('aria-controls')); return { act: document.activeElement && (document.activeElement.className + '|' + document.activeElement.tagName), inPanel: p.contains(document.activeElement), anims: p.getAnimations({ subtree: true }).map((a) => a.playState + ':' + Math.round(a.currentTime || 0)) }; });
       await page.keyboard.press('Escape'); await settle(380);
       const back = await sw.evaluate((b) => ({ shut: !document.getElementById(b.getAttribute('aria-controls')).matches(':popover-open'), focus: document.activeElement === b }));
+      { const mid = await sw.evaluate((b) => { const p = document.getElementById(b.getAttribute('aria-controls')); return { exp: b.getAttribute('aria-expanded'), anims: p.getAnimations({ subtree: true }).map((a) => a.playState + ':' + Math.round(a.currentTime || 0) + '/' + Math.round(a.effect.getComputedTiming().endTime)), act: document.activeElement && (document.activeElement.className + '|' + document.activeElement.tagName) }; });
+        const ok2 = await until((id) => !document.getElementById(id).matches(':popover-open'), await sw.getAttribute('aria-controls'));
+        console.log('COLORDIAG ' + (back.shut ? 'ok ' : 'FAIL ') + JSON.stringify({ back, pre, mid, settleMs: Date.now() - t0, laterShut: ok2, laterMs: Date.now() - t0 })); }
       if (!back.shut) add('color field: Escape did not close the panel'); else if (!back.focus) add('color field: focus did not return to the swatch');
       await page.evaluate(() => document.activeElement && document.activeElement.blur());
     }
