@@ -6,6 +6,12 @@ All notable changes to Orion are recorded here. The format follows [Keep a Chang
 - **Minor**: new tokens, components, variants or skill guidance that existing apps can ignore.
 - **Patch**: fixes that bring output back in line with the documented rules (contrast, bugs, docs).
 
+## [Unreleased]
+
+### Changed
+
+- The mid-motion check names the rails' widths at rest and held at 0% in a rail snap report (`[rail widths 240 at rest, 213 held]`). A Firefox-only "rail moving back, 0%" snap has come and gone in CI since 2026-12-13, before round 114 (the Showcase's New Note FAB 34px, themes.html's rail items 7px, nav-rail.html's Add Bill FAB 27px on 2.0.2): its size changes from run to run, it has never shown in Chromium, and Firefox cannot be installed where it was looked into, so the next report will say whether the edge had already moved when the motion was held (a race in the check) or something really changed at once (branch `round114/rail-fab`).
+
 ## [2.0.2] - 2026-12-17
 
 ### Fixed

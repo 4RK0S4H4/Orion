@@ -571,11 +571,14 @@ async function steady(page, tag, tries = 5) {
 }
 
 /* one line per kind of glitch per motion: how many blocks, and the largest, named by what sits there */
-async function report(page, out, what, at, list, text) {
+async function report(page, out, what, at, list, text, note = '') {
   if (!list.length) return;
   const big = list.slice().sort((a, b) => b.n - a.n)[0];
-  out.push(`mid-motion (${what}, ${at}): ${text} at ${big.x},${big.y} ${big.w}x${big.h} (${await page.evaluate(nameAt, big)})${list.length > 1 ? ` and ${list.length - 1} more place${list.length > 2 ? 's' : ''}` : ''}`);
+  out.push(`mid-motion (${what}, ${at}): ${text} at ${big.x},${big.y} ${big.w}x${big.h} (${await page.evaluate(nameAt, big)})${list.length > 1 ? ` and ${list.length - 1} more place${list.length > 2 ? 's' : ''}` : ''}${note}`);
 }
+/* the rails' widths: a rail snap names them at rest and held at 0%, so a report says whether the edge had already moved (a
+   Firefox-only flake since 2026-12-13, 7 to 34px, never reproduced in Chromium) or something else changed at once */
+const railWidths = () => [...document.querySelectorAll('.s4-nav-rail')].map((r) => Math.round(r.getBoundingClientRect().width * 10) / 10).join('/');
 
 export async function midMotion(page, { moves = MOVES, glitches = true } = {}) {
   const out = [];
@@ -588,7 +591,7 @@ export async function midMotion(page, { moves = MOVES, glitches = true } = {}) {
     for (let [step] of steps) {
       if (step === 'own') step = own === 'again' ? 'again' : 'none';
       if (step === 'none') break;
-      let r, rest, A, rest0, fbA = null, sigA = '', pressed = null;
+      let r, rest, A, rest0, fbA = null, sigA = '', pressed = null, railsA = '';
       tipsSeen = [];
       try {
         /* the motion back presses the same thing again (a folder closed first is the one opened next) */
@@ -600,7 +603,7 @@ export async function midMotion(page, { moves = MOVES, glitches = true } = {}) {
           /* the click scrolls what it presses into view: do it first, so the picture before is the page the click sees */
           if (step === 'open' || step === 'again' || step === 'prev') { await el.scrollIntoViewIfNeeded({ timeout: 3000 }); await page.waitForTimeout(100); }
           await page.evaluate(() => (document.fonts ? document.fonts.ready.then(() => 0) : 0));
-          rest0 = await page.evaluate(shapes); A = await steady(page, `${m.kind} ${step} before`); fbA = await page.evaluate(focusBox); sigA = await page.evaluate(scrolls);
+          rest0 = await page.evaluate(shapes); A = await steady(page, `${m.kind} ${step} before`); railsA = await page.evaluate(railWidths); fbA = await page.evaluate(focusBox); sigA = await page.evaluate(scrolls);
         }
         /* going back, the button that opened it says so at once (aria-expanded drops, its open look goes): that is the
            opener's own state, as the press is on the way in, not a snap (issue 143) */
@@ -630,7 +633,7 @@ export async function midMotion(page, { moves = MOVES, glitches = true } = {}) {
           /* between Switch's halves the new view takes the box at once (Switch moves no size): what sits below the box moves
              with its height, and is not a snap (issue 192) */
           const below = half ? await page.evaluate(() => { const b = document.querySelector('[data-s4-switching]'); if (!b) return null; const r = b.getBoundingClientRect(); return { x: 0, y: r.top, r: 1e6, b: 1e6 }; }) : null;
-          if (sig === lastSig) await report(page, out, what, half ? 'between its halves' : '0%', blocks(last, B, { skip: [fb, fb0] }).filter((x) => !inside(x, fb) && !inside(x, fb0) && !(half === 0 && inside(x, pressed)) && !inside(x, below) && !touches(x, tipsSeen) && !touches(x, spoken)), 'something changes at once, before the motion moves (snap)');
+          if (sig === lastSig) await report(page, out, what, half ? 'between its halves' : '0%', blocks(last, B, { skip: [fb, fb0] }).filter((x) => !inside(x, fb) && !inside(x, fb0) && !(half === 0 && inside(x, pressed)) && !inside(x, below) && !touches(x, tipsSeen) && !touches(x, spoken)), 'something changes at once, before the motion moves (snap)', m.kind === 'rail' ? ` [rail widths ${railsA} at rest, ${await page.evaluate(railWidths)} held]` : '');
         }
         for (const f of FRACTIONS) {
           const wide = await page.evaluate(seek, f * r.end);
