@@ -906,7 +906,7 @@ accent button beside the main action, labels that look sentence case [0070, 0082
   skip link and F6, the clipboard refusing.
 - `test:reach`: `rtl`, `print`, `zoom`, `reflow`, `reflowz`, `longtext`, `long320`, `dirflip`, `forced`, `motion`, `keys`,
   `contrast` (`prefers-contrast: more`).
-- `test:pages` (the page checker over templates, the Showcase, the hub and the gallery), `test:layout`, `test:checker`
+- `test:pages` (the page checker over templates, the Showcase, the hub, the gallery and the two examples, brand trial and installed web app), `test:layout`, `test:checker`
   (every rule fails its known-bad page in `tests/fixtures`), `test:back` (Back restores scroll and focus; Back with a layer
   open), `test:regress`, `test:lean` (a lean page equals the full bundle), `test:upgrade`, `test:network`, `test:follow`
   (open layers stay on their anchor while the page and a scroller scroll, and close when it leaves the screen), `test:fit` (pieces fit a 280, 480 and 800 box, everything shown at 390, the shell keeps its window; color from a picture: suggestions, a tap themes, `cors` and `load` failures; 0108, 0109).

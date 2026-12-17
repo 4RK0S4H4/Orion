@@ -293,6 +293,15 @@ for (const page of htmlIn('templates')) {
   if (!get('seed')) { problems.push(`${page}: links ${link[1]} but names no seed ({ seed: '#rrggbb', … } in its script)`); continue; }
   outputs['templates/' + link[1]] = brandCss({ seed: get('seed'), variant: get('variant') || 'auto', surfaces: get('surfaces') || 'neutral' });
 }
+/* an example's brand file (examples/<name>/brand.css) is written again from the seed, variant and surfaces in its own
+   header, as upgrade.mjs does for an app, so it never falls behind the color rules (round 115: the brand trial's
+   pre-0113 file failed the nav highlight's contrast) */
+for (const ex of existsSync(join(root, 'examples')) ? readdirSync(join(root, 'examples'), { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => 'examples/' + e.name + '/brand.css') : []) {
+  if (!existsSync(join(root, ex))) continue;
+  const m = readFileSync(join(root, ex), 'utf8').match(/^\/\* (?:S4 )?Orion brand: (#[0-9a-fA-F]{6}), variant (\w[\w-]*), (\w+) surfaces/);
+  if (!m) { problems.push(`${ex}: no "Orion brand: #rrggbb, variant …, … surfaces" header to regenerate it from (brand.mjs writes one)`); continue; }
+  outputs[ex] = brandCss({ seed: m[1], variant: m[2], surfaces: m[3] });
+}
 /* ---------- the hub (index.html, decision 0066): counts, version, the component groups and the labs come from the repo,
    so the front page can never state a stale number ---------- */
 {

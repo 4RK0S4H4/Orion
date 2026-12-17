@@ -20,7 +20,7 @@
   /* Dosewise's own layout and elements: tokens only, nothing restyles an Orion component */
   .dw-head { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--s4-space-3) var(--s4-space-4); padding-block: var(--s4-space-2) var(--s4-space-6); }
   .dw-head > div { margin-inline-end: auto; min-inline-size: 0; }
-  .dw-kicker { margin: 0; color: var(--md-sys-color-on-surface-variant); font: var(--md-sys-typescale-label-large-weight) var(--md-sys-typescale-label-large-size) / var(--md-sys-typescale-label-large-line-height) var(--md-sys-typescale-label-large-font); }
+  .dw-kicker { margin: 0; color: var(--md-sys-color-on-surface-variant); }
   .dw-title { margin: 0; }
 
   /* Today: the doses, and beside them on a wide window how the day is going and what runs out next */
@@ -84,7 +84,7 @@
     <main class="s4-content" id="main">
       <section class="s4-view" data-view="today" data-title="Dosewise">
         <div class="dw-head">
-          <div><p class="dw-kicker">Wednesday, 18 November</p><h2 class="dw-title s4-headline-medium">Ruth’s Medicines</h2></div>
+          <div><p class="dw-kicker s4-label-large">Wednesday, 18 November</p><h2 class="dw-title s4-headline-medium">Ruth’s Medicines</h2></div>
         </div>
         <div class="dw-today">
           <div class="s4-stack">
@@ -155,7 +155,7 @@
 
       <section class="s4-view" data-view="medicines" data-title="Medicines" data-width="reading" hidden>
         <div class="dw-head">
-          <div><p class="dw-kicker">6 medicines · 8 doses a day</p><h2 class="dw-title s4-headline-medium">Medicines</h2></div>
+          <div><p class="dw-kicker s4-label-large">6 medicines · 8 doses a day</p><h2 class="dw-title s4-headline-medium">Medicines</h2></div>
         </div>
         <ul class="s4-list" data-style="segmented" id="dw-meds" aria-label="Medicines"></ul>
         <button class="s4-fab" data-fixed data-sheet="dw-add" type="button"><span class="s4-icon" data-icon="add"></span><span class="s4-fab-label">Add Medicine</span></button>
@@ -163,7 +163,7 @@
 
       <section class="s4-view" data-view="week" data-title="This Week" hidden>
         <div class="dw-head">
-          <div><p class="dw-kicker">12 to 18 November</p><h2 class="dw-title s4-headline-medium">This Week</h2></div>
+          <div><p class="dw-kicker s4-label-large">12 to 18 November</p><h2 class="dw-title s4-headline-medium">This Week</h2></div>
         </div>
         <div class="dw-week">
           <section class="s4-pane" aria-labelledby="dw-week-h">
