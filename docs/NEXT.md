@@ -5,6 +5,21 @@
 Read [`spec.md`](spec.md) for every rule that holds today, by topic (round 0074), [`framework.md`](framework.md) for how the
 system fits together and [`decisions/README.md`](decisions/README.md) for where each rule came from. The full log up to 2026-11-13 is in [`history/NEXT-2026-10-to-11-13.md`](history/NEXT-2026-10-to-11-13.md).
 
+## Now (2026-12-17, round 114, branch `round114/nav-labels`): labels in their own accent, for 2.0.1
+
+The owner on 0113 ("do the accent but still have the text stand out ... white or black or neutral looks odd ... the accent
+color but super dark or light"). Decision [0114](decisions/0114-labels-in-their-own-accent.md): with a seed the nav bar's
+and rail's label and icon are the accent's own tone 90 (light) on a calm tone 30 highlight, tone 20 (dark) on tone 80; worst
+7.17:1 on the highlight, 7.99:1 from the bar, always with hue (`check:accent` proves it and fails 0113's white and tone 10).
+The highlight is drawn over the items and carries a copy of each (`S4.util.inkCopies`, now shared with the button group's
+ink), so labels change exactly under it, no timed recolor; the current destination's ring is drawn over it. Page checker:
+`bad-nav-neutral-label.html`, `bad-nav-label-color.html`, `inklabels.mjs` on navigations; `npm run test:navlabels`.
+**Bends:** the current destination's own hover and press layer is under the highlight; destinations exist twice in the DOM
+(copies hidden from assistive technology). **Room:** core js is at its budget again (see CHANGELOG; the minifier now joins
+back-to-back `var` statements); the next core js change wins room first. Noticed, not changed: `S4.transition.follow`, `pop`,
+`rise` and `tip` were to go at 1.4.0 and are still in core (about 100 bytes gzip); removing them is a public removal for the
+owner to schedule. **Next:** the owner checks [`components/nav-bar/nav-bar.html`](../components/nav-bar/nav-bar.html) and
+[`components/nav-rail/nav-rail.html`](../components/nav-rail/nav-rail.html) at 390 in both modes with a seed; merge into `main`.
 ## Now (2026-12-16, round 113, branch `round113/nav-selection`): navigation you can see, for 2.0.1
 
 The owner answered the Tabs and Navigation lab (tabs A, nav A; "the font color seems muted"). Decision

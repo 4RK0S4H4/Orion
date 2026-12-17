@@ -543,11 +543,16 @@ Do, then offer Undo, instead of "Are you sure?".
 - Tabs are the navigation family: no tray, labels on the surface, a neutral indicator (`on-surface` at 34% light, 25% dark
   over what the tabs sit on, 2:1 or more from it), an `on-surface` heavier selected label (7:1 on the indicator), every tab
   has a panel. [0113]
-- **Navigation you can see** [0113]: the nav bar's and rail's current destination is the accent's container made strong,
-  `--s4-color-nav-selected` (seeded: calm tone 35 light, 70 dark; monochrome `primary-container`), 3:1 or more from the bar,
-  its label and icon `--s4-color-on-nav-selected` at 7:1 or more, turning as the highlight arrives (emerge delay); unselected
-  labels `on-surface-variant`. `check:accent` proves it in every scheme; the page checker fails a highlight under 3:1, a
-  current label or icon under 7:1, a tab indicator under 1.8:1. A nav tab's hover, focus and press layer is exactly the selected highlight's box.
+- **Navigation you can see** [0113, 0114]: the nav bar's and rail's current destination is the accent's container made strong,
+  `--s4-color-nav-selected` (seeded: calm tone 30 light, 80 dark; monochrome `primary-container`), 3:1 or more from the bar,
+  its label and icon `--s4-color-on-nav-selected` at 7:1 or more: with a seed the accent itself from its own palette, tone 90
+  in light and 20 in dark, never white, black or gray (monochrome: `on-primary-container`); unselected labels
+  `on-surface-variant`. **Labels change under the highlight** [0114, as 0112]: the highlight is drawn over the items and
+  carries a copy of each (`S4.util.inkCopies`), held still by the opposite transform, so a label and icon change exactly
+  where it covers them; the real ones never change color, no timed recolor; the current destination's ring is drawn over it.
+  `check:accent` proves it in every scheme (and the label's hue); the page checker fails a highlight under 3:1, a current
+  label or icon under 7:1 or with no hue on a seeded highlight, a recolored or late label, copies off their items, a tab
+  indicator under 1.8:1. A nav tab's hover, focus and press layer is exactly the selected highlight's box.
   [0059, 0073]
 - A site header never opens with a nav item selected. [0066]
 - An app grid names its column (`minmax(0, 1fr)`); children of `.s4-stack` and `.s4-split-pane` may shrink. [0073]

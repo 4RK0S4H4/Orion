@@ -10,6 +10,8 @@
    (the same values; never after a dot or before a colon, dot, bracket or parenthesis), a double-quoted string with no '
    and no escape is single-quoted (gzip finds more repeats), and { name: name } is written { name }; the syntax tree then
    differs only in those literals and shorthand properties, and the build still compiles every output.
+   Round 114 (to make room, decision 0114): back-to-back var statements in one block are one statement (var a = 1, b = 2);
+   checked then with a full parser on every bundle: the syntax trees are the same once sibling var statements are joined.
    CSS (round 108): no spaces round * and / in a value, nor round + between selectors; an attribute value that is a plain
    name loses its quotes ([data-theme=dark]). */
 import { Script } from 'node:vm';

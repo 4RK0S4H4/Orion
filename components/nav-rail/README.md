@@ -76,5 +76,5 @@ height from 840 and mirrors the nav bar.
 **Accessibility:** `nav` landmark with `aria-label`; `aria-current="page"`; the toggle exposes `aria-expanded`. Items keep
 ≥ 48dp targets. Forced colors: the rail gets an end border.
 
-**Tokens:** `--s4-color-nav-selected` / `--s4-color-on-nav-selected` (the current row's strong highlight and its 7:1 label, shared with the nav bar; decision 0113), `--s4-size-nav-rail`, `--s4-size-nav-indicator-*`, `--s4-shape-nav-indicator`, `--s4-size-icon-button`,
+**Tokens:** `--s4-color-nav-selected` / `--s4-color-on-nav-selected` (the current row's strong highlight and its 7:1 label in the accent's own very light or very dark tone, shared with the nav bar, its copies of the rows changing under it; decisions 0113, 0114), `--s4-size-nav-rail`, `--s4-size-nav-indicator-*`, `--s4-shape-nav-indicator`, `--s4-size-icon-button`,
 `--md-sys-color-surface` / `-surface-container`, `--md-sys-typescale-label-large-*`, `--md-sys-motion-spring-spatial`.
