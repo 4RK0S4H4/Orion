@@ -251,17 +251,19 @@ const iconPacks = {};   /* file -> { names, of } for the report and the checks b
     pack('icons-app.js', 'for apps (the app templates and the lean bundle\'s core and packs)', namesIn(appPages, jsOrder));
   }
 }
-/* the demo is a self-contained app that carries its own copy (its font sits beside the stylesheet) so it can never go stale */
+/* the demo is a self-contained app that carries its own copy (its font sits beside the stylesheet) so it can never go stale:
+   the minified full bundle, the same code as orion.css/js without comments and spare whitespace (round 115; the readable
+   files stay in components/ for anyone reading the source) */
 import { createHash } from 'node:crypto';
 import { readdirSync } from 'node:fs';
 const hash = (t) => createHash('sha1').update(t).digest('hex').slice(0, 7);
 const demoCss = cssSkill.replace('url("assets/inter-variable.woff2")', 'url("inter-variable.woff2")');
-if (existsSync(join(root, 'demo/index.html'))) { outputs['demo/orion.css'] = demoCss; outputs['demo/orion.js'] = js; }
+if (existsSync(join(root, 'demo/index.html'))) { outputs['demo/orion.min.css'] = minBanner('stylesheet') + minCss(demoCss); outputs['demo/orion.min.js'] = outputs['components/orion.min.js']; }
 /* one font request (issue 107): a page preloads its font with the file's content hash (?v=, stamped below), so the
    @font-face url in every stylesheet the repo's pages load carries the same hash; two URLs for one file were two downloads.
    A changed font changes the stylesheet, so the stylesheet's own ?v= changes too and caching stays correct. The skill's
    copies stay unstamped, like the preloads in the skill's templates. tests/network.mjs proves one fetch per file. */
-for (const f of Object.keys(outputs).filter((f) => /^components\/orion[\w.]*\.css$/.test(f) || f === 'demo/orion.css')) {
+for (const f of Object.keys(outputs).filter((f) => /^components\/orion[\w.]*\.css$/.test(f) || f === 'demo/orion.min.css')) {
   const dir = f.slice(0, f.lastIndexOf('/'));
   outputs[f] = outputs[f].replace(/url\("((?:[\w-]+\/)*)(inter-(?:variable|site|app)\.woff2)"\)/g, (m, d, n) => {
     const rel = posix.join(dir, d + n), bin = binaries[rel] || (existsSync(join(root, rel)) ? readFileSync(join(root, rel)) : null);

@@ -15,8 +15,8 @@
    The rules every pattern keeps (transform and opacity only, Emerge grows the glass layer and never the content, nothing
    cloned, one transition per element, reduced motion) are in docs/foundations/motion.md.
    Each returns a Promise (true when it finished, false when a newer transition replaced it).
-   follow(), pop(), rise() and tip() (decision 0046) are old names for Emerge, kept until 1.4.0 so existing apps keep
-   working; drop(), slide(), containerTransform() and unfold() are gone (migrations/1.3.0.json). */
+   The old names follow(), pop(), rise() and tip() are gone (migrations/2.1.0.json), as are drop(), slide(),
+   containerTransform() and unfold() (migrations/1.3.0.json): upgrade.mjs renames an app's calls to emerge(). */
 (function () {
   var S4 = window.S4, M = S4.motion;
 
@@ -153,10 +153,6 @@
       if (done && open) hand(el, false);
       return done;
     });
-  }
-  /* old names (decisions 0042, 0046; until 1.4.0): every glass entrance is Emerge, with the meaning each `from` had */
-  function alias(edge) {
-    return function (el, o) { o = o || {}; return emerge(el, { open: o.open, pulled: typeof o.from === 'number' && o.from, from: edge(o) }); };
   }
 
   /* ---------- fade ---------- */
@@ -364,11 +360,6 @@
 
   S4.transition = {
     chase: chase, duration: duration, shift: shift, energy: energy, swap: swap, roll: roll,
-    reveal: reveal, emerge: emerge, scrim: scrim, sharedAxis: sharedAxis, enter: enter, move: move, fade: fade, restore: restore,
-    /* old names for Emerge (decision 0091; migrations/1.3.0.json): the same arguments as before */
-    follow: alias(function (o) { return o.from === 'bottom' ? 'bottom' : 'top'; }),
-    pop: alias(function (o) { return o.axis === 'x' ? 'end' : 'bottom'; }),
-    rise: alias(function () { return 'bottom'; }),
-    tip: alias(function (o) { return o.from === 'bottom' ? 'top' : 'bottom'; })
+    reveal: reveal, emerge: emerge, scrim: scrim, sharedAxis: sharedAxis, enter: enter, move: move, fade: fade, restore: restore
   };
 })();

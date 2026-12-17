@@ -1,5 +1,5 @@
 {
- "version": "2.0.2",
+ "version": "2.1.0",
  "skill": [
   "orion"
  ],
@@ -1569,18 +1569,14 @@
   "transition.energy",
   "transition.enter",
   "transition.fade",
-  "transition.follow",
   "transition.move",
-  "transition.pop",
   "transition.restore",
   "transition.reveal",
-  "transition.rise",
   "transition.roll",
   "transition.scrim",
   "transition.sharedAxis",
   "transition.shift",
   "transition.swap",
-  "transition.tip",
   "tree.cut",
   "tree.focus",
   "tree.load",

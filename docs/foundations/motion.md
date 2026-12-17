@@ -126,8 +126,8 @@ Components never call `element.animate()` or pick a spring. They call the patter
 `S4.transition.emerge`, `S4.transition.scrim`, `S4.transition.sharedAxis`, `S4.transition.enter`, `S4.transition.move`,
 `S4.transition.fade`, `S4.transition.swap` (State, words or an icon) and `S4.transition.roll` (Switch at digit size). Each but swap and roll returns a Promise (true when it finished, false when a newer transition replaced it); after
 hiding something that closed, call `S4.transition.restore(el)`. The old names `follow`, `pop`, `rise` and `tip` are
-aliases for Emerge until 1.4.0 (`npm run check:motion` refuses them in Orion's own code); `drop`, `slide`,
-`containerTransform` and `unfold` are gone (migrations/1.3.0.json).
+gone in 2.1.0 (migrations/2.1.0.json: the upgrade renames them to `emerge`), as are `drop`, `slide`, `containerTransform`
+and `unfold` (migrations/1.3.0.json).
 
 **How Emerge grows glass without growing text.** While it runs, the surface hands its glass (the tint, blur and
 one-device-pixel line it computes for itself) to a layer behind its content (`::after`, `[data-s4-emerge]` in

@@ -290,10 +290,11 @@ for (const v of steps) for (const r of migrations[v].removals || []) {
   const where = textFiles.flatMap((rel) => linesWith(textOf(rel), re).map((n) => `${rel}:${n}`));
   report.removals.push({ ...r, version: v, where });
 }
-/* judgment items, with the places they concern */
+/* judgment items, with the places they concern: searched in the app as it was and as renamed, so an item about an old
+   name still finds the calls the renames above just moved (a rename keeps its line) */
 for (const v of steps) for (const j of migrations[v].judgment || []) {
   const res = [].concat((j.find && j.find.classes || []).map((c) => new RegExp(`(?<![\\w-])${esc(c)}(?![\\w-])`)), (j.find && j.find.attrs || []).map((a) => new RegExp(`(?<![\\w-])${esc(a)}(?=[\\s=\\]"'>])`)), (j.find && j.find.text || []).map((t) => new RegExp(t)));
-  const where = res.length ? textFiles.filter((rel) => ctxOf(rel) !== 'md').flatMap((rel) => { const t = textOf(rel); const ls = [...new Set(res.flatMap((re) => linesWith(t, re)))].sort((a, b) => a - b); return ls.length ? [`${rel}:${ls.slice(0, 6).join(',')}${ls.length > 6 ? ` (+${ls.length - 6})` : ''}`] : []; }) : [];
+  const where = res.length ? textFiles.filter((rel) => ctxOf(rel) !== 'md').flatMap((rel) => { const ls = [...new Set([textOf(rel), read(rel)].flatMap((t) => res.flatMap((re) => linesWith(t, re))))].sort((a, b) => a - b); return ls.length ? [`${rel}:${ls.slice(0, 6).join(',')}${ls.length > 6 ? ` (+${ls.length - 6})` : ''}`] : []; }) : [];
   report.judgment.push({ ...j, version: v, major: !!migrations[v].major, where });
 }
 

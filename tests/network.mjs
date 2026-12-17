@@ -46,7 +46,7 @@ const partOf = (path) => {
   if (/^icons(-[a-z-]+)?\.js$/.test(name)) return 'icons';
   return 'bundle';
 };
-const isOrion = (path) => /^\/components\//.test(path) || /^\/demo\/(orion\.(css|js)|icons\.js|inter-variable\.woff2)$/.test(path) || /^\/skill\/orion\/assets\//.test(path);
+const isOrion = (path) => /^\/components\//.test(path) || /^\/demo\/(orion\.min\.(css|js)|icons\.js|inter-variable\.woff2)$/.test(path) || /^\/skill\/orion\/assets\//.test(path);
 
 const browser = await pw.chromium.launch();
 const problems = [];

@@ -409,7 +409,7 @@ dial value in markup (`S4.theme.audit()`). Never invent a value. [0055, 0067, 00
   `--s4-travel-emerge-content` 4px, `--s4-travel-switch` 30px at standard energy) and the recipe in
   `docs/foundations/motion.md`. `--s4-motion-hover-delay` (350ms) is how long a pointer rests before a tooltip. [GitHub #3,
   #14, #16]
-- `S4.transition.follow`, `pop`, `rise` and `tip` are aliases for Emerge until 1.4.0; Orion's own code may not use them.
+- `S4.transition.follow`, `pop`, `rise` and `tip` are gone in 2.1.0 (aliases for Emerge since 1.3.0; `migrations/2.1.0.json` renames an app's calls to `emerge`); `npm run check:motion` still refuses them in Orion's own code.
 
 ### Bend is a hinge [round 0070, issue 191]
 - A chevron (`chevron-down`, `chevron-up`) is drawn as two arms (`.s4-arms`, every icon set) hinged at their joint: each
