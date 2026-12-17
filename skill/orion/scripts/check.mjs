@@ -212,8 +212,9 @@ function audit() {
       if (bf && bf !== 'none' && bg && bg[3] < 1) { glass = { tint: bg, f: filterOf(bf) }; break; }   /* its gradient is the edge highlight */
       if (s.backgroundImage !== 'none') unknown = true;
       if (bg && bg[3] > 0) { layers.push(bg); if (bg[3] >= 1) break; }
-      /* a selected tab or nav item sits on the pill that slides behind it (a sibling element, not an ancestor) */
-      if (n.matches('.s4-tab[aria-selected="true"], .s4-nav-item[aria-current]:not([aria-current="false"])')) { const pill = n.parentElement && n.parentElement.querySelector(':scope > .s4-tabs-indicator, :scope > .s4-nav-pill'); const pb = pill && parse(getComputedStyle(pill).backgroundColor); if (pb && pb[3] > 0) layers.push(pb);
+      /* a selected tab sits on the pill that slides behind it (a sibling element, not an ancestor); a nav highlight with copies of
+         its items (decision 0114) is drawn over the real label, so the real one is read on the bar and the copy on the highlight */
+      if (n.matches('.s4-tab[aria-selected="true"], .s4-nav-item[aria-current]:not([aria-current="false"])')) { const pill = n.parentElement && n.parentElement.querySelector(':scope > .s4-tabs-indicator, :scope > .s4-nav-pill:empty'); const pb = pill && parse(getComputedStyle(pill).backgroundColor); if (pb && pb[3] > 0) layers.push(pb);
         /* no sliding highlight (a rail's footer): an indicator that dissolves into the row (display: contents) paints its pill under the label too */
         const ind = !pill && n.querySelector(':scope > .s4-nav-indicator'), ia = ind && getComputedStyle(ind).display === 'contents' && getComputedStyle(ind, '::after'), ib = ia && ia.display !== 'none' && +ia.opacity >= 1 && parse(ia.backgroundColor); if (ib && ib[3] > 0) layers.push(ib); }
       if (n.matches('.s4-month-day')) { const d = parse(getComputedStyle(n, '::after').backgroundColor); if (d && d[3] > 0) { layers.push(d); if (d[3] >= 1) break; } }   /* a day sits on its disc, drawn by its ::after (today, a flag, the picked day; decision 0107) */
@@ -516,7 +517,7 @@ for (const page of pages) {
     /* mid-motion (issue 70): the rail, dialogs, panels, menus, expands, accordions and pages frozen at 25, 50 and 75% */
     (await midMotion(p)).forEach((x) => errors.add(`[${v.name}] ${x}${/\((snap|late|shape|affordance)\)/.test(x) ? ' (round 0067: what moves, moves with its motion)' : /\((text scales|size animated|not Emerge|wrong side)\)/.test(x) ? ' (decision 0091: glass comes out of its cause with Emerge; only its glass layer grows)' : /\(place\)/.test(x) ? ' (issue 193: a select\'s list hangs from its field)' : /\(re-wrap\)/.test(x) ? ' (decision 0072, issue 190: what changes size keeps its words where they are)' : /\(switch clip\)/.test(x) ? ' (issue 192: Switch clips its views to the box they switch in)' : /\(leave order\)/.test(x) ? ' (issue 202, decision 0091: leaving, the words go first, then the glass)' : ': nothing may wrap or reflow while it moves (lay it out at its end size and clip or fade it)'}`));
     /* a button group's labels change under the pill, never recolored, their copies on their options mid-slide (decision 0112) */
-    (await inkLabelAudit(p)).forEach((x) => errors.add(`[${v.name}] ${x} (decision 0112: a label changes where the pill covers it)`));
+    (await inkLabelAudit(p)).forEach((x) => errors.add(`[${v.name}] ${x} (decision 0112, and 0114 for the navigation: a label changes where the pill covers it)`));
     /* a popup a finger opens draws no ring on what it focuses (issue 201) */
     (await tapRing(p)).forEach((x) => errors.add(`[${v.name}] ${x} (issue 201, round 0061)`));
     (await p.evaluate(fabRest)).forEach((x) => errors.add(`[${v.name}] ${x} (issue 200)`));   /* after the FAB folded and unfolded */

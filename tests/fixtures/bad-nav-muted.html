@@ -6,11 +6,12 @@
 <title>Known Bad: A Navigation Bar Whose Current Label Is Muted</title>
 <!-- Known-bad fixture (decision 0113). tests/checker.mjs expects the page checker to FAIL on this page: the app gives the
      current destination's label and icon a mid gray on the highlight, under 7:1, the muted label the owner judged in the
-     Tabs and Navigation lab. Never "fix" it. -->
+     Tabs and Navigation lab. Since decision 0114 what shows on the highlight is its copy of the destination, colored by
+     --s4-color-on-nav-selected, so the app mutes that. Never "fix" it. -->
 <link rel="stylesheet" href="../../components/orion.css">
 <script src="../../components/orion.js" defer></script>
 <style>
-  .nm-muted > .s4-nav-item[aria-current="page"] { --_fg: var(--s4-color-control); --_icon-fg: var(--s4-color-control); }
+  .nm-muted { --s4-color-on-nav-selected: var(--s4-color-control); }
 </style>
 </head>
 <body>

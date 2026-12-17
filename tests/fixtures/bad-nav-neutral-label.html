@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Known Bad: A Seeded Navigation Bar With a White Label</title>
+<!-- Known-bad fixture (decision 0114). tests/checker.mjs expects the page checker to FAIL on this page: with a green seed the
+     app puts the current destination's label and icon back in pure white on the deep green highlight (0113's light-mode
+     label), which reads at 7:1 but carries no hue; the owner found white or black on an accent odd. Never "fix" it. -->
+<link rel="stylesheet" href="../../components/orion.css">
+<script src="../../components/orion.js" defer></script>
+<script>addEventListener('DOMContentLoaded', function () { S4.theme({ seed: 'green' }); });</script>
+<style>
+  .nn-white { --s4-color-on-nav-selected: white; }
+</style>
+</head>
+<body>
+<main style="padding: 16px; display: grid; gap: 16px">
+  <h1>Bills</h1>
+  <nav class="s4-nav-bar nn-white" aria-label="Main">
+    <a class="s4-nav-item" href="#home"><span class="s4-nav-indicator"><span class="s4-icon" data-icon="home"></span></span><span class="s4-nav-label">Home</span></a>
+    <a class="s4-nav-item" href="#bills" aria-current="page"><span class="s4-nav-indicator"><span class="s4-icon" data-icon="bills"></span></span><span class="s4-nav-label">Bills</span></a>
+    <a class="s4-nav-item" href="#settings"><span class="s4-nav-indicator"><span class="s4-icon" data-icon="settings"></span></span><span class="s4-nav-label">Settings</span></a>
+  </nav>
+</main>
+</body>
+</html>

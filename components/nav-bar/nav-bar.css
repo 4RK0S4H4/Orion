@@ -229,20 +229,20 @@
       padding: 0 var(--s4-space-4);
       border-radius: var(--s4-shape-nav-indicator);
     }
-    .s4-nav-bar > .s4-nav-item > .s4-nav-indicator { display: contents; }
+    .s4-nav-bar .s4-nav-indicator { display: contents; }   /* also in the highlight's copies (0114) */
     .s4-nav-bar > .s4-nav-item > .s4-nav-indicator::before,
     .s4-nav-bar > .s4-nav-item > .s4-nav-indicator::after {
       inset-block: calc((var(--s4-size-touch-target) - var(--s4-size-button)) / 2);
       inset-inline: 0;
     }
-    .s4-nav-bar > .s4-nav-item > .s4-nav-indicator > .s4-badge { position: static; order: 2; }
+    .s4-nav-bar .s4-nav-indicator > .s4-badge { position: static; order: 2; }
     .s4-nav-bar > .s4-nav-item:focus-visible { outline: var(--s4-focus-ring-width) solid var(--s4-focus-ring-color); outline-offset: calc(-1 * var(--s4-space-1) + var(--s4-focus-ring-offset)); }
   }
 
   @media (forced-colors: active) {
     .s4-nav-bar { border-block-start: 1px solid CanvasText; }
     .s4-nav-indicator::before { display: none; }
-    .s4-nav-item[aria-current]:not([aria-current="false"]) .s4-nav-indicator::after, .s4-nav-pill { background: Highlight; forced-color-adjust: none; }
+    .s4-nav-item[aria-current]:not([aria-current="false"]) .s4-nav-indicator::after, .s4-nav-pill { background: Highlight; color: HighlightText; forced-color-adjust: none; }
     .s4-nav-item[aria-current]:not([aria-current="false"]) .s4-nav-indicator { color: HighlightText; forced-color-adjust: none; }
   }
 }

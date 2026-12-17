@@ -290,6 +290,10 @@ export function silentAudit() {
   const over = (top, bot) => [0, 1, 2].map((i) => top[i] * top[3] + bot[i] * (1 - top[3])).concat(1);
   const lum = (c) => { const v = c.slice(0, 3).map((x) => { x /= 255; return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
   const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+  /* OKLCH chroma of an sRGB color (0 for white, black and grays; a seeded accent's tones are about 0.04 and up) */
+  const okChroma = (c) => { const [r, g, b] = c.slice(0, 3).map((x) => { x /= 255; return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; });
+    const l = Math.cbrt(0.4122214708 * r + 0.5363026654 * g + 0.0514459929 * b), m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b), q = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+    return Math.hypot(1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * q, 0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * q); };
   const seenText = new Set();
   for (const st of document.querySelectorAll('.s4-status')) {
     if (skip(st) || !shown(st)) continue;
@@ -353,10 +357,14 @@ export function silentAudit() {
     const fill = rgba(getComputedStyle(hl).backgroundColor); if (!fill) continue;
     const bar = ground(box), pill = over(fill, bar), r = ratio(pill, bar), floor = tabs ? 1.8 : 3, name = cur.textContent.trim().replace(/\s+/g, ' ').slice(0, 30);
     if (r < floor) out.chip.push(`the selected ${tabs ? 'tab' : 'destination'} "${name}" is only ${r.toFixed(2)}:1 from its ${tabs ? 'page' : 'bar'} (at least ${floor}:1, so where you are reads at a glance; decision 0113) in ${path(box)}`);
-    if (!tabs) for (const [what, el] of [['label', cur.querySelector('.s4-nav-label')], ['icon', cur.querySelector('.s4-icon')]]) {
+    /* decision 0114: what shows on the highlight is its copy of the current item (the real one is under it); with a seed (a
+       colored highlight) the label and icon are the accent itself, very light or very dark, never white, black or gray */
+    const copy = !tabs && hl.firstElementChild && hl.firstElementChild.children[[...box.querySelectorAll('.s4-nav-item')].indexOf(cur)], seen = copy || cur;
+    if (!tabs) for (const [what, el] of [['label', seen.querySelector('.s4-nav-label')], ['icon', seen.querySelector('.s4-icon')]]) {
       const fg = el && rgba(getComputedStyle(el).color); if (!fg) continue;
       const l = ratio(over(fg, pill), pill);
       if (l < 7) out.chip.push(`the current destination "${name}" has its ${what} only ${l.toFixed(2)}:1 on its highlight (at least 7:1, crisp, not muted; decision 0113) in ${path(box)}`);
+      else if (okChroma(pill) >= 0.04 && okChroma(over(fg, pill)) < 0.025) out.chip.push(`the current destination "${name}" has ${what === "icon" ? "an" : "a"} ${what} with no hue (${getComputedStyle(el).color}) on its colored highlight: white, black or gray reads odd on an accent; it is the accent itself, very light or very dark (decision 0114) in ${path(box)}`);
     }
   }
   return out;

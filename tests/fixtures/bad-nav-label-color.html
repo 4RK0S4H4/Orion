@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Known Bad: A Navigation Bar That Recolors Its Labels</title>
+<!-- Known-bad fixture (decision 0114). tests/checker.mjs expects the page checker to FAIL on this page: the app brings back
+     decision 0113's timed recolor, the current destination's own label and icon turned to the highlight's text color after an
+     80ms wait, instead of the label changing where the highlight covers it. Never "fix" it. -->
+<link rel="stylesheet" href="../../components/orion.css">
+<script src="../../components/orion.js" defer></script>
+<style>
+  .nl-recolor > .s4-nav-item, .nl-recolor > .s4-nav-item .s4-nav-indicator { transition-delay: 80ms; }
+  .nl-recolor > .s4-nav-item[aria-current="page"] { --_fg: var(--s4-color-on-nav-selected, var(--md-sys-color-on-primary-container)); --_icon-fg: var(--_fg); }
+</style>
+</head>
+<body>
+<main style="padding: 16px; display: grid; gap: 16px">
+  <h1>Bills</h1>
+  <nav class="s4-nav-bar nl-recolor" aria-label="Main">
+    <a class="s4-nav-item" href="#home"><span class="s4-nav-indicator"><span class="s4-icon" data-icon="home"></span></span><span class="s4-nav-label">Home</span></a>
+    <a class="s4-nav-item" href="#bills" aria-current="page"><span class="s4-nav-indicator"><span class="s4-icon" data-icon="bills"></span></span><span class="s4-nav-label">Bills</span></a>
+    <a class="s4-nav-item" href="#settings"><span class="s4-nav-indicator"><span class="s4-icon" data-icon="settings"></span></span><span class="s4-nav-label">Settings</span></a>
+  </nav>
+</main>
+</body>
+</html>

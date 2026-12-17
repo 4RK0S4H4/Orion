@@ -121,7 +121,7 @@
        returned place(x, y) puts each copy on its item's box (x, y: the layer's origin on screen) with the item's own layout and
        type, so a label changes exactly where the pill covers it. The real items stay the ones people use. */
     inkCopies: function (layers, items) {
-      var last, props = 'flex-direction justify-content row-gap column-gap padding-top padding-right padding-bottom padding-left font-family font-size font-weight line-height letter-spacing --s4-icon-size'.split(' ');
+      var last, props = 'flex-direction row-gap column-gap padding-top padding-right padding-bottom padding-left font-family font-size font-weight line-height letter-spacing --s4-icon-size'.split(' ');
       return function (x, y) {
         var list = items(), h = list.map(function (b) { return '<span>' + b.innerHTML.replace(/ id="[^"]*"/g, '') + '</span>'; }).join('');
         if (h != last) layers.forEach(function (l) { l.innerHTML = last = h; });
