@@ -165,7 +165,7 @@ const CASES = [
   ['bad-group-label-copy.html', /\(misaligned\) the copy of "[^"]+" in the ink of "Period" is [\d.]+px from its label with the slide frozen at \d+%/, 'a button group whose label copies drift mid-slide (decision 0112)'],
   ['bad-nav-label-color.html', /\(recolored\) the current destination "Bills" of "Main" has its own label color[^\n]*decision 0112/, 'a nav that recolors its current label (decision 0114)'],
   ['bad-nav-label-color.html', /\(recolored\) the labels of "Main" change color after a delay/, 'a nav whose labels change color on a timer (decision 0114)'],
-  ['bad-nav-neutral-label.html', /the current destination "Bills" has a label with no hue \([^)]*\) on its colored highlight[^\n]*decision 0114/, 'a seeded nav with a white label (decision 0114)'],
+  ['bad-nav-neutral-label.html', /the current destination "Bills" has a label with no hue \(.*?\) on its colored highlight[^\n]*decision 0114/, 'a seeded nav with a white label (decision 0114)'],
   ['bad-group-selected.html', /the selected option "Week" of a connected button group is only [\d.]+:1 from its track[^\n]*decision 0111/, 'a button group whose selected option looks like the others (decision 0111)'],
   ['bad-nav-muted.html', /the current destination "Bills" has its label only [\d.]+:1 on its highlight \(at least 7:1[^\n]*decision 0113/, 'a nav whose current label is muted on its highlight (decision 0113)'],
   ['bad-nav-faint.html', /the selected destination "Bills" is only [\d.]+:1 from its bar \(at least 3:1[^\n]*decision 0113/, 'a nav highlight that barely stands from its bar (decision 0113)'],
