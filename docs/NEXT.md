@@ -5,7 +5,20 @@
 Read [`spec.md`](spec.md) for every rule that holds today, by topic (round 0074), [`framework.md`](framework.md) for how the
 system fits together and [`decisions/README.md`](decisions/README.md) for where each rule came from. The full log up to 2026-11-13 is in [`history/NEXT-2026-10-to-11-13.md`](history/NEXT-2026-10-to-11-13.md).
 
-**Orion 2.0.2 is released (2026-12-17; 2.0.1 earlier the same day): `releases/2.0.2/`, `orion.skill` re-packaged, `migrations/2.0.2.json` (the nav highlight scroll fix). The next change is for 2.0.3 or 2.1.0.**
+**Orion 2.0.2 is released (2026-12-17; 2.0.1 earlier the same day): `releases/2.0.2/`, `orion.skill` re-packaged, `migrations/2.0.2.json` (the nav highlight scroll fix). The next release is 2.1.0 (`package.json` says 2.1.0 since round 115: the old motion names are removed).**
+
+## Now (2026-12-17, round 115, branch `round115/room`): old motion names removed, the Showcase on the minified bundle, for 2.1.0
+
+Owner-approved. `S4.transition.follow`, `pop`, `rise` and `tip` (aliases since 1.3.0, due at 1.4.0) are gone in 2.1.0, a
+minor as in 1.3.0's removal of the 1.2.0 aliases; `migrations/2.1.0.json` renames every call to `emerge` and a judgment
+item lists the calls whose `from` should be named (`follow` grew from the top). `test:upgrade` upgrades a 2.0.2 app on all
+four names, clicks it through and shows today's files throw without the upgrade. `upgrade.mjs` judgment searches also read
+the app before renames; `check:api` accepts a rename chain (drop -> follow -> emerge). The Showcase (`demo/orion.min.*`),
+the brand trial and the installed web app load `orion.min.css`/`.js`: 196.2 KB of bundle instead of 344.0 (budget 345
+kept). Core js 39.9 KB gzip. **Noticed, not changed:** `--s4-motion-pattern-unfold-start-scale` is a public token marked
+"Legacy" (the quiet menu style, decision 0018), used by nothing, with no removal date; removing it is a token removal for
+the owner to schedule. **Next:** merge into `main`; 2.1.0 is released when the owner wants it (`node scripts/release.mjs`
+after dating the CHANGELOG).
 
 ## Now (2026-12-17, round 114, branch `round114/nav-labels`): labels in their own accent, for 2.0.1
 
@@ -18,9 +31,8 @@ ink), so labels change exactly under it, no timed recolor; the current destinati
 `bad-nav-neutral-label.html`, `bad-nav-label-color.html`, `inklabels.mjs` on navigations; `npm run test:navlabels`.
 **Bends:** the current destination's own hover and press layer is under the highlight; destinations exist twice in the DOM
 (copies hidden from assistive technology). **Room:** core js 40945 of 40960 bytes gzip, core css 45016 of 45056 (the minifier now joins
-back-to-back `var` statements); the next core js change wins room first. Noticed, not changed: `S4.transition.follow`, `pop`,
-`rise` and `tip` were to go at 1.4.0 and are still in core (about 100 bytes gzip); removing them is a public removal for the
-owner to schedule. Also noticed: the current destination's focus ring (`--s4-focus-ring-color`, the accent) is drawn on the
+back-to-back `var` statements); the next core js change wins room first. Noticed then: `S4.transition.follow`, `pop`,
+`rise` and `tip` were to go at 1.4.0 (removed in round 115, for 2.1.0). Also noticed: the current destination's focus ring (`--s4-focus-ring-color`, the accent) is drawn on the
 highlight, which since 0113 is a strong accent tone too, so ring and highlight can be close in tone (not measured by any
 check; the reach pass measures rings against the bar). **Next:** the owner checks [`components/nav-bar/nav-bar.html`](../components/nav-bar/nav-bar.html) and
 [`components/nav-rail/nav-rail.html`](../components/nav-rail/nav-rail.html) at 390 in both modes with a seed; merge into `main`.

@@ -8,7 +8,18 @@ All notable changes to Orion are recorded here. The format follows [Keep a Chang
 
 ## [Unreleased]
 
+Round 115 (branch `round115/room`), for 2.1.0 (`package.json` is 2.1.0, `migrations/2.1.0.json`).
+
+### Removed
+
+- `S4.transition.follow`, `pop`, `rise` and `tip`, aliases for Emerge since 1.3.0 (decision 0091) that were due to go at 1.4.0. A minor version, as when 1.3.0 removed `drop`, `unfold`, `slide` and `containerTransform` after their minor as aliases (framework.md: an old name stays an alias for at least one minor before it goes). `migrations/2.1.0.json` renames every call to `S4.transition.emerge`, so `upgrade.mjs` moves an app over with nothing to do by hand; a judgment item lists the calls whose glass should now name what it comes out of (`follow` grew from the top, `tip` with `from: 'bottom'` from the top, `pop` with `axis: 'x'` from the end, a pulled `pop` is `pulled`). Core js 39.9 KB gzip (was 40.0 of 40).
+
 ### Changed
+
+- The Showcase, the brand trial and the installed web app example load the minified full bundle, `orion.min.css` and `orion.min.js`: the same code as `orion.css` and `orion.js` without comments and spare whitespace (the Showcase's own copies are now `demo/orion.min.css` and `demo/orion.min.js`; `demo/orion.css` and `demo/orion.js` are gone). Orion transferred by the Showcase and the brand trial: 196.2 KB of bundle instead of 344.0 (budget 345, unchanged). `orion.css` and `orion.js` stay the readable source; the skill says a page people load links the `.min` pair.
+- `upgrade.mjs`: a judgment item's search also reads the app as it was before the renames, so an item about an old name finds the calls a rename just moved (1.3.0's Emerge item never could).
+- `check:api`: a rename whose new name is gone passes when a later migration renames or removes that name in turn (1.2.0's `drop` to `follow`, then `follow` to `emerge`).
+- `npm run test:upgrade`: a 2.0.2 app calling all four old names (`tests/fixtures/upgrade/app-2.0`) is upgraded, renamed exactly, checker-clean, and clicked through with every transition finishing; the same app on today's files without the upgrade throws on each name.
 
 - The mid-motion check names the rails' widths at rest and held at 0% in a rail snap report (`[rail widths 240 at rest, 213 held]`). A Firefox-only "rail moving back, 0%" snap has come and gone in CI since 2026-12-13, before round 114 (the Showcase's New Note FAB 34px, themes.html's rail items 7px, nav-rail.html's Add Bill FAB 27px on 2.0.2): its size changes from run to run, it has never shown in Chromium, and Firefox cannot be installed where it was looked into, so the next report will say whether the edge had already moved when the motion was held (a race in the check) or something really changed at once (branch `round114/rail-fab`).
 
