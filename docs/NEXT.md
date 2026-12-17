@@ -5,7 +5,7 @@
 Read [`spec.md`](spec.md) for every rule that holds today, by topic (round 0074), [`framework.md`](framework.md) for how the
 system fits together and [`decisions/README.md`](decisions/README.md) for where each rule came from. The full log up to 2026-11-13 is in [`history/NEXT-2026-10-to-11-13.md`](history/NEXT-2026-10-to-11-13.md).
 
-**Orion 2.0.2 is released (2026-12-17; 2.0.1 earlier the same day): `releases/2.0.2/`, `orion.skill` re-packaged, `migrations/2.0.2.json` (the nav highlight scroll fix). The next release is 2.1.0 (`package.json` says 2.1.0 since round 115: the old motion names are removed).**
+**Orion 2.1.0 is released (2026-12-17; 2.0.1 and 2.0.2 earlier the same day): `releases/2.1.0/`, `orion.skill` re-packaged, `migrations/2.1.0.json` (the old motion names removed). The next change is for 2.1.1 or 2.2.0.**
 
 ## Now (2026-12-17, round 115, branch `round115/room`): old motion names removed, the Showcase on the minified bundle, for 2.1.0
 
@@ -17,8 +17,7 @@ the app before renames; `check:api` accepts a rename chain (drop -> follow -> em
 the brand trial and the installed web app load `orion.min.css`/`.js`: 196.2 KB of bundle instead of 344.0 (budget 345
 kept). Core js 39.9 KB gzip. **Noticed, not changed:** `--s4-motion-pattern-unfold-start-scale` is a public token marked
 "Legacy" (the quiet menu style, decision 0018), used by nothing, with no removal date; removing it is a token removal for
-the owner to schedule. **Next:** merge into `main`; 2.1.0 is released when the owner wants it (`node scripts/release.mjs`
-after dating the CHANGELOG).
+the owner to schedule. **Done:** released as 2.1.0 (2026-12-17).
 
 ## Now (2026-12-17, round 114, branch `round114/nav-labels`): labels in their own accent, for 2.0.1
 

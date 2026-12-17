@@ -3,7 +3,7 @@
  "from": "2.0.2",
  "date": null,
  "major": false,
- "summary": "Orion 2.1.0 (unreleased): the old motion names S4.transition.follow, pop, rise and tip, aliases for Emerge since 1.3.0 (decision 0091) and due to go at 1.4.0, are removed. The upgrade renames every call to S4.transition.emerge, so an app keeps working; one judgment item lists the calls whose glass should now name what it comes out of.",
+ "summary": "Orion 2.1.0: the old motion names S4.transition.follow, pop, rise and tip, aliases for Emerge since 1.3.0 (decision 0091) and due to go at 1.4.0, are removed. The upgrade renames every call to S4.transition.emerge, so an app keeps working; one judgment item lists the calls whose glass should now name what it comes out of.",
  "renames": [
   { "kind": "api", "from": "S4.transition.follow", "to": "S4.transition.emerge", "decision": "0091", "note": "Removed in 2.1.0 (an alias since 1.3.0). Same arguments; follow grew from the top edge unless from was 'bottom': pass the button that opened it as from (S4.transition.emerge(menu, { open, from: button })) or from: 'top'." },
   { "kind": "api", "from": "S4.transition.pop", "to": "S4.transition.emerge", "decision": "0091", "note": "Removed in 2.1.0 (an alias since 1.3.0). Same arguments; grows from the bottom edge as before. A pop with axis 'x' is from: 'end'; a pop closing with from as a number (px a finger pulled it down) is pulled: that number." },

@@ -6,7 +6,7 @@ All notable changes to Orion are recorded here. The format follows [Keep a Chang
 - **Minor**: new tokens, components, variants or skill guidance that existing apps can ignore.
 - **Patch**: fixes that bring output back in line with the documented rules (contrast, bugs, docs).
 
-## [Unreleased]
+## [2.1.0] - 2026-12-17
 
 Round 115 (branch `round115/room`), for 2.1.0 (`package.json` is 2.1.0, `migrations/2.1.0.json`).
 
