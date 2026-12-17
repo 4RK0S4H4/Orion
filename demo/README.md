@@ -5,4 +5,4 @@
 [`docs/decisions/0005-phase-6-review.md`](../docs/decisions/0005-phase-6-review.md). Published at
 https://4rk0s4h4.github.io/Orion/demo/. The `orion.min.*`, `icons.js`, `m3color.js` and font files here are copies of
 `skill/orion/assets/`, written by `npm run build`: the minified full bundle (the same code as `orion.css` and `orion.js`
-without comments and spare whitespace, round 115), so the Showcase transfers about 195 KB of Orion instead of 344.
+without comments and spare whitespace, round 115), so the Showcase transfers 196 KB of Orion instead of 344.

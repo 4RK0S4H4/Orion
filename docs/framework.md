@@ -138,7 +138,7 @@ files disagree. The policy:
   the skill carries as `references/upgrading.md`.
 
 **Bundles (decisions 0066 and 0069).** Three ways to load Orion, all built from the same folders and held by budgets in
-`scripts/build.mjs`: the full bundle (`orion.css`/`orion.js`, or `.min` for lighter copies; prototypes and the Showcase), the
+`scripts/build.mjs`: the full bundle (`orion.css`/`orion.js`, the readable source with comments, or `orion.min.css`/`orion.min.js`, the same code without comments and spare whitespace, which pages shown to people load: the Showcase, with its own copies `demo/orion.min.*`, and the brand trial, round 115), the
 site bundle (`orion.site.min.*`, one document with no app shell) and the lean app bundle: `orion.core.min.*` plus packs
 (`data`, `commands`, `desktop`, `direct`, `inputs`, `sitekit`, `copy`, `fit`, `imagecolor`) listed in `components/README.md`. A pack never depends on
 another except through core, apart from `desktop` calling `commands` (declared in `PACK_NEEDS`); every cross-pack call in

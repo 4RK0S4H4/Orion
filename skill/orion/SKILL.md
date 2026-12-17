@@ -37,7 +37,8 @@ Everything ships in this skill's `assets/` folder: `orion.css` (tokens, every co
   from `icons-solar.js` the first time a page draws one; the directional ones mirror in right-to-left by themselves (decision 0094).
   Font: a lean page preloads `inter-app.woff2` (Inter's Latin and Latin Extended subset, 109 KB against 161 KB, tabular and lining
   figures and small caps kept); an app that needs a character it lacks follows `typography.md` ("Inter for apps") and loads `inter-variable.woff2`.
-  Most templates already use it (see their header comment). Prototypes and one-file pages keep `orion.css`/`orion.js`.
+  Most templates already use it (see their header comment). Prototypes and one-file pages keep the full bundle: `orion.css`/`orion.js`
+  are its readable source; a page people load links `orion.min.css`/`orion.min.js`, the same code without comments (about 196 KB gzip against 344).
 - **An app that brings its own elements** (a framework app moving to Orion in steps, GitHub #6, #12): `orion.tokens.min.css`
   (tokens, modes, dials and base only, about 16 KB gzip) and `orion.input.min.js` (the keyboard-or-pointer attributes
   focus rings read, for a page without orion.js); core replaces the tokens file once components arrive (see Decision rules).

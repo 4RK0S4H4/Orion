@@ -13,7 +13,7 @@
      its own bar under the system's, and <html data-window-state> loses "overlay". Older Chrome versions also want a
      service worker before they offer to install; add one if yours does. -->
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="../../components/orion.css">
+<link rel="stylesheet" href="../../components/orion.min.css">
 <style>
   .ex-page { display: flex; flex-direction: column; gap: var(--s4-space-4); max-inline-size: 64ch; }
   .ex-page p { margin: 0; color: var(--md-sys-color-on-surface-variant); }
@@ -36,7 +36,7 @@
   </div>
 </div>
 <script src="../../components/assets/icons.js"></script>
-<script src="../../components/orion.js"></script>
+<script src="../../components/orion.min.js"></script>
 <script>
   var o = navigator.windowControlsOverlay, out = document.getElementById('state');
   function say() {
