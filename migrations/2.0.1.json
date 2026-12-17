@@ -1,0 +1,12 @@
+{
+ "version": "2.0.1",
+ "from": "2.0.0",
+ "date": null,
+ "major": false,
+ "summary": "Orion 2.0.1: the navigation's selected label reads in a dark or light tone of the accent (decision 0114). Nothing public was renamed or removed.",
+ "renames": [],
+ "removals": [],
+ "judgment": [],
+ "fixed": [],
+ "fixed_github": []
+}

@@ -6,7 +6,7 @@ All notable changes to Orion are recorded here. The format follows [Keep a Chang
 - **Minor**: new tokens, components, variants or skill guidance that existing apps can ignore.
 - **Patch**: fixes that bring output back in line with the documented rules (contrast, bugs, docs).
 
-## [Unreleased]
+## [2.0.1] - 2026-12-17
 
 Round 114 (decision 0114, amending 0113; the owner on the navigation's selected label, 2026-12-17, branch `round114/nav-labels`), for 2.0.1.
 

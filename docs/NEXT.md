@@ -5,6 +5,8 @@
 Read [`spec.md`](spec.md) for every rule that holds today, by topic (round 0074), [`framework.md`](framework.md) for how the
 system fits together and [`decisions/README.md`](decisions/README.md) for where each rule came from. The full log up to 2026-11-13 is in [`history/NEXT-2026-10-to-11-13.md`](history/NEXT-2026-10-to-11-13.md).
 
+**Orion 2.0.1 is released (2026-12-17): `releases/2.0.1/`, `orion.skill` re-packaged, `migrations/2.0.1.json`. The next change is for 2.0.2 or 2.1.0.**
+
 ## Now (2026-12-17, round 114, branch `round114/nav-labels`): labels in their own accent, for 2.0.1
 
 The owner on 0113 ("do the accent but still have the text stand out ... white or black or neutral looks odd ... the accent
