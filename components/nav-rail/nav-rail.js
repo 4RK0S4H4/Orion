@@ -42,9 +42,8 @@ S4.register('nav-rail', function (scope) {
       var going = rail.getAnimations ? rail.getAnimations().some(function (a) { return /^(width|inline-size)$/.test(a.transitionProperty) && a.playState !== 'finished'; }) : false;
       if (going) moving = setTimeout(check, 200); else settle();
     }
-    /* hold() goes on before data-expanded flips (flip() below), so no style is ever worked out with the rail in neither
-       state: a style read in between used to drop the trees (display: none) for that moment, and they came back at once
-       instead of fading (round 0067). The observer is the fallback for an app that flips data-expanded itself. */
+    /* hold() goes on before data-expanded flips, so no style is worked out in neither state (round 0067); the observer
+       covers an app that flips data-expanded itself. */
     function hold() {
       if (rail.hasAttribute('data-resizing')) return;
       rail.setAttribute('data-s4-moving', '');

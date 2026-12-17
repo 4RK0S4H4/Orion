@@ -93,9 +93,7 @@
   }
   /* the state layer is the option's own round shape, never the fused seam (issue 118) */
   .s4-button-group[data-connected] > :is(.s4-button, .s4-icon-button)::before { border-radius: var(--_r); }
-  /* … with one choice, one ink pill slides over the options (button-group.js). Labels are never recolored: the pill
-     carries a copy of each in its own color, held still by the opposite transform, so a label changes where the pill
-     covers it (0112) */
+  /* … with one choice, one ink pill slides over the options (button-group.js), carrying the labels' copies (0112) */
   .s4-button-group[data-connected][data-s4-ink] > [aria-pressed="true"] { --_bg: transparent; --_fg: var(--_rest); }
   .s4-button-group-ink {
     position: absolute;

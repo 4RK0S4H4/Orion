@@ -39,11 +39,9 @@
   /* The same listeners ship on their own as orion.input.min.js (components/core/input.js, GitHub #12) for apps that load no
      orion.js; whichever runs first installs them (window.__s4input), so a page that loads both never doubles them. */
   /* ---------- how the person is getting around (round 0061) ----------
-     data-s4-input on <html> is "key" from the first key press that navigates (Tab, arrows, Escape, Enter…) until the next
-     tap or click, "pointer" after a tap or a click, and absent until either happens. A container that takes focus only to
-     hold the place (main, a view, a page, a dialog's own box: anything with tabindex="-1" that is not a control) draws its
-     ring only while it is "key" (base.css). WebKit counts a script's focus after a tap as :focus-visible (a tap focuses no
-     link or button there), so without this every view switch, Back or closed panel outlined the whole screen on an iPhone. */
+     data-s4-input on <html>: "key" from the first navigating key press until the next tap or click, "pointer" after one,
+     absent before either. A container focused only to hold the place (tabindex="-1", not a control) rings only while it is
+     "key" (base.css): WebKit counts a script's focus after a tap as :focus-visible. */
   /* one set of listeners for both (round 0072 won its bytes back here: they were two sets, each with its own pointerdown) */
   var NAV_KEY = /^(Tab|Escape|Enter| |Arrow\w+|Home|End|PageUp|PageDown|F6)$/, lastPointer = -1e9;
   function input(k, v) { if (root.getAttribute(k) !== v) root.setAttribute(k, v); }
@@ -72,9 +70,8 @@
     /* true for anything that brings up a keyboard. Decision 0049: a script never moves focus into one of these;
        only the person does, by tapping it (opening something with a key press is the one exception, see S4.palette) */
     typable: function (el) { return !!el && el.matches && el.matches('input:not([type="checkbox"]):not([type="radio"]):not([type="button"]):not([type="submit"]):not([type="range"]), textarea, select, [contenteditable]'); },
-    /* Decision 0069: where focus lands when whatever held it goes away and there is nothing to give it back to (a palette
-       opened by Ctrl+K from a fresh load, then Escape): the main landmark of what is on screen, made focusable; never <body>.
-       A pointer or touch shows no ring on it (app.css), the keyboard does. Returns the element, or null on a page with no main. */
+    /* Decision 0069: where focus lands when what held it goes away with nothing to give it back to: the main landmark on
+       screen, made focusable, never <body> (a ring for the keyboard only, app.css). Returns it, or null with no main. */
     land: function () {
       var c = document.querySelectorAll('main, [role="main"]'), m = null;
       for (var i = 0; i < c.length && !m; i++) if (c[i].getClientRects().length && !c[i].closest('[hidden]')) m = c[i];
@@ -84,23 +81,18 @@
       m.focus({ preventScroll: true });
       return m;
     },
-    /* Decision 0076: before you hide or remove something that may hold focus (a selection bar, a button that turns into
-       something else), move focus out of it: to `to` (an element, or nothing), else to main
-       (land). Focus that drops to <body> on its own breaks the keyboard (Tab starts again from the top of the page). Call it
-       BEFORE the change. Returns true when focus moved. */
+    /* Decision 0076: call BEFORE hiding or removing something that may hold focus: moves focus to `to`, else to main
+       (land), so it never drops to <body>. Returns true when focus moved. */
     release: function (box, to) {
       var a = document.activeElement;
       if (!box.contains(a)) return;
       if (to && !box.contains(to)) { to.tabIndex = to.tabIndex; to.focus(); }
       if (document.activeElement === a || document.activeElement === document.body) S4.util.land();
     },
-    /* Decision 0073: the one way to put text on the clipboard. Returns a promise of true or false that never rejects (a
-       refused write, an insecure page, an iframe or a browser with no clipboard is "false", not an uncaught error), and says
-       what happened in a snackbar: opts.done on success (default "Copied"), opts.fail on refusal (default says to copy it by
-       hand), opts.silent to say nothing (the caller shows its own state). Decision 0099: opts.items, [a ClipboardItem] (S4.copy.write
-       makes one with text/plain and text/html, so a table pastes as a table in Excel, Sheets and Numbers), is written in
-       place of the text; S4.copy.write passes the text alone where the browser has no ClipboardItem. Nothing else writes to the clipboard (npm run check:clipboard
-       and the page checker fail it). No hidden field is selected: a script never puts the cursor in one. */
+    /* Decision 0073: the one way to put text on the clipboard. A promise of true or false that never rejects, with a
+       snackbar: opts.done (default "Copied"), opts.fail (default says to copy it by hand), opts.silent for none. 0099:
+       opts.items ([a ClipboardItem], from S4.copy.write) is written in place of the text. Nothing else writes to the
+       clipboard (check:clipboard and the page checker), and no hidden field is selected. */
     copy: function (text, opts) {
       opts = opts || {};
       var say = function (ok) {
@@ -112,14 +104,10 @@
       var p; try { p = navigator.clipboard[opts.items ? 'write' : 'writeText'](opts.items || String(text)); /*! s4-clipboard-helper */ } catch (e) { p = Promise.reject(e); }
       return Promise.resolve(p).then(function () { return say(true); }, function () { return say(false); });
     },
-    /* Decision 0073 (issue 77): a script that measures the layout once (the sliding ink and highlights) calls this to measure again
-       when something changes that no ResizeObserver sees: dir flipped on <html> or an ancestor (a live language switch), the
-       language, a type or density dial, a theme change, or a font that has loaded. fn runs once per frame at most, after the change has been laid out. */
+    /* Decision 0073 (issue 77): measure again when something no ResizeObserver sees changes (dir, language, a type or
+       density dial, the theme, a loaded font); fn runs at most once a frame, after layout. */
     onLayoutChange: function (fn) { layoutFns.push(fn); },
-    /* Decisions 0112, 0114: labels that change under a moving pill (the Ink Track, the nav bar and rail). Each of `layers` sits
-       in the aria-hidden pill, held still by the opposite transform; it gets a copy of every item's content (no ids), and the
-       returned place(x, y) puts each copy on its item's box (x, y: the layer's origin on screen) with the item's own layout and
-       type, so a label changes exactly where the pill covers it. The real items stay the ones people use. */
+    /* labels that change under a moving pill (0112, 0114): copies items' content (no ids) into layers; place(x, y) puts each on its item's box */
     inkCopies: function (layers, items) {
       var last, props = 'flex-direction row-gap column-gap padding-top padding-right padding-bottom padding-left font-family font-size font-weight line-height letter-spacing --s4-icon-size'.split(' ');
       return function (x, y) {
@@ -127,7 +115,7 @@
         if (h != last) layers.forEach(function (l) { l.innerHTML = last = h; });
         list.forEach(function (o, i) {
           var r = o.getBoundingClientRect(), s = getComputedStyle(o), at = r.width ? 'left:' + (r.left - x) + 'px;top:' + (r.top - y) + 'px;width:' + r.width + 'px;height:' + r.height + 'px' : 'display:none';
-          props.forEach(function (p) { var v = s.getPropertyValue(p); if (v) at += ';' + p + ':' + v; });   /* an unset custom property stays unset */
+          props.forEach(function (p) { var v = s.getPropertyValue(p); if (v) at += ';' + p + ':' + v; });
           layers.forEach(function (l) { l.children[i].style.cssText = at; });
         });
       };
@@ -282,10 +270,9 @@
     return (kit = window.S4ColorKit(window.M3Color, { fab: floors[0] || n('--s4-glass-tint-opacity-fab', 0.75), color: floors[1] || n('--s4-glass-tint-opacity-fab-color', 0.9), lo: filt(0), hi: filt(255) }));
   }
   function schemeFor(dark, c, cfg) { return K().schemeFor(dark, c, cfg || state); }
-  /* Brand files (decision 0063): a page that links the CSS scripts/brand.mjs wrote (after orion.css) already paints its
-     brand on the first frame. The file names the schemes it holds in --s4-brand ("seed/variant/surfaces", the variant
-     as asked, and as auto would resolve it); when the page's seed matches one, nothing is generated, loaded or repainted. Medium contrast (0.5) is
-     not in the file, so it is generated as before. */
+  /* Brand files (decision 0063): a page linking the CSS scripts/brand.mjs wrote paints its brand on the first frame; it
+     names its schemes in --s4-brand ("seed/variant/surfaces"), and a matching seed generates nothing. Medium contrast
+     (0.5) is not in the file and is generated. */
   function brandFile() {
     if (!state.seed || (state.contrast > 0 && state.contrast < 1)) return false;
     var names = S4.util.css('--s4-brand').replace(/["']/g, '').toLowerCase().split(/\s+/);
@@ -367,10 +354,8 @@
     { key: 'lists', attr: 'data-lists', base: 'plain' },
     { key: 'rail', attr: 'data-rail', base: 'auto' }
   ];
-  /* Dial values (decision 0067): every dial takes a short list of values; anything else matches no rule and used to be
-     written to the page silently (S4.theme({ scale: 'roomy' }) wrote data-scale="roomy" and nothing changed). S4.theme
-     now warns, names the allowed values and does not write the attribute; the same list audits markup (S4.theme.audit)
-     and the page checker fails what it finds. A typeface may also be any font-family value (written as "custom"). */
+  /* Dial values (decision 0067): each dial takes a short list of values; S4.theme warns on any other and writes nothing;
+     the same list audits markup (S4.theme.audit, the page checker). A typeface may be any font-family ("custom"). */
   var DIALS = {
     'data-theme': ['light', 'dark', 'system'],
     'data-contrast': ['standard', 'medium', 'high'],
@@ -1254,7 +1239,6 @@ S4.register('button-group', function (scope) {
     ink.className = 's4-button-group-ink';
     ink.setAttribute('aria-hidden', 'true');
     ink.innerHTML = '<span><span></span></span><span><span></span></span>';
-    /* the copies: the options' own words and icons, each on its option with its padding, gap and type (0112) */
     var copies = S4.util.inkCopies([ink.firstChild.firstChild, ink.lastChild.firstChild], items);
     function attr(el, name, on) { if (el.hasAttribute(name) !== on) el.toggleAttribute(name, on); }
     function place(animate) {
@@ -1876,8 +1860,7 @@ S4.register('nav-bar', function (scope) {
 
 /* S4.navPill(container): adds the sliding highlight to a nav bar or a rail's item list. It covers the current item's icon
    and label, follows layout changes (the rail expanding) without animating, and slides + resizes when aria-current moves.
-   Drawn over the items, it carries a copy of every item in the selected colors, held still by the opposite transform, so a
-   label and icon change exactly where the highlight covers them (decision 0114, the button group's copies, 0112). */
+   It carries copies of the items, so a label changes where it is covered (0114, 0112). */
 S4.navPill = function (box) {
   if (!box || box.querySelector(':scope > .s4-nav-pill')) return;
   var pill = box.insertBefore(document.createElement('span'), box.firstChild);
@@ -1913,8 +1896,7 @@ S4.navPill = function (box) {
     pill.toggleAttribute('data-animate', !!animate && !S4.motion.reduced());
     pill.style.cssText = '--_x:' + g.x + 'px;--_y:' + g.y + 'px;--_w:' + g.w + 'px;--_h:' + g.h + 'px';
   }
-  /* aria-current moved: slide; an item's words, icon or badge changed: copy it again (the copies' own writes come back with
-     nothing new to write) */
+  /* aria-current moved: slide; content changed: copy again */
   new MutationObserver(function (r) { place(r.some(function (m) { return m.attributeName; })); }).observe(box, { attributes: true, attributeFilter: ['aria-current'], childList: true, characterData: true, subtree: true });
   var ro = new ResizeObserver(function () { place(false); }); ro.observe(box); box.querySelectorAll('.s4-nav-item').forEach(function (i) { ro.observe(i); });
   S4.util.onLayoutChange(function () { if (box.isConnected) place(false); });   /* dir flipped after load (issue 77), a face arrived */
@@ -1966,9 +1948,8 @@ S4.register('nav-rail', function (scope) {
       var going = rail.getAnimations ? rail.getAnimations().some(function (a) { return /^(width|inline-size)$/.test(a.transitionProperty) && a.playState !== 'finished'; }) : false;
       if (going) moving = setTimeout(check, 200); else settle();
     }
-    /* hold() goes on before data-expanded flips (flip() below), so no style is ever worked out with the rail in neither
-       state: a style read in between used to drop the trees (display: none) for that moment, and they came back at once
-       instead of fading (round 0067). The observer is the fallback for an app that flips data-expanded itself. */
+    /* hold() goes on before data-expanded flips, so no style is worked out in neither state (round 0067); the observer
+       covers an app that flips data-expanded itself. */
     function hold() {
       if (rail.hasAttribute('data-resizing')) return;
       rail.setAttribute('data-s4-moving', '');

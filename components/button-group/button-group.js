@@ -89,7 +89,6 @@ S4.register('button-group', function (scope) {
     ink.className = 's4-button-group-ink';
     ink.setAttribute('aria-hidden', 'true');
     ink.innerHTML = '<span><span></span></span><span><span></span></span>';
-    /* the copies: the options' own words and icons, each on its option with its padding, gap and type (0112) */
     var copies = S4.util.inkCopies([ink.firstChild.firstChild, ink.lastChild.firstChild], items);
     function attr(el, name, on) { if (el.hasAttribute(name) !== on) el.toggleAttribute(name, on); }
     function place(animate) {

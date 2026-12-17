@@ -22,8 +22,7 @@ S4.register('nav-bar', function (scope) {
 
 /* S4.navPill(container): adds the sliding highlight to a nav bar or a rail's item list. It covers the current item's icon
    and label, follows layout changes (the rail expanding) without animating, and slides + resizes when aria-current moves.
-   Drawn over the items, it carries a copy of every item in the selected colors, held still by the opposite transform, so a
-   label and icon change exactly where the highlight covers them (decision 0114, the button group's copies, 0112). */
+   It carries copies of the items, so a label changes where it is covered (0114, 0112). */
 S4.navPill = function (box) {
   if (!box || box.querySelector(':scope > .s4-nav-pill')) return;
   var pill = box.insertBefore(document.createElement('span'), box.firstChild);
@@ -59,8 +58,7 @@ S4.navPill = function (box) {
     pill.toggleAttribute('data-animate', !!animate && !S4.motion.reduced());
     pill.style.cssText = '--_x:' + g.x + 'px;--_y:' + g.y + 'px;--_w:' + g.w + 'px;--_h:' + g.h + 'px';
   }
-  /* aria-current moved: slide; an item's words, icon or badge changed: copy it again (the copies' own writes come back with
-     nothing new to write) */
+  /* aria-current moved: slide; content changed: copy again */
   new MutationObserver(function (r) { place(r.some(function (m) { return m.attributeName; })); }).observe(box, { attributes: true, attributeFilter: ['aria-current'], childList: true, characterData: true, subtree: true });
   var ro = new ResizeObserver(function () { place(false); }); ro.observe(box); box.querySelectorAll('.s4-nav-item').forEach(function (i) { ro.observe(i); });
   S4.util.onLayoutChange(function () { if (box.isConnected) place(false); });   /* dir flipped after load (issue 77), a face arrived */
