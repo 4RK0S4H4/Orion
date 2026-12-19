@@ -21,6 +21,8 @@
                 round end turns square mid-motion (a rail row held at its expanded width and cut by the moving edge)
      affordance a grip, a divider or a focus ring shows mid-motion and neither before nor after (a resize grip lit by a
                 pointer that never touched it)
+     row jump   (GitHub #20) a rail's rows move up or down at once when it starts to expand or collapse, or after its edge has
+                arrived (a section title that opens or closes on its own, not with the edge); measured from the rail's top
    Pixel blocks: a pixel counts when a channel moves by more than 40 of 255 (a hover, focus or press layer, 8 to 12%, does
    not), and a block is at least 80 such pixels joined together. What the click pressed may answer at once (State: an
    underline, a press layer), so a snap inside the pressed control's own box is not counted.
@@ -590,6 +592,24 @@ async function report(page, out, what, at, list, text, note = '') {
    Firefox-only flake since 2026-12-13, 7 to 34px, never reproduced in Chromium) or something else changed at once */
 const railWidths = () => [...document.querySelectorAll('.s4-nav-rail')].map((r) => { const i = r.querySelector('.s4-nav-rail-items'); return Math.round(r.getBoundingClientRect().width * 10) / 10 + (i && i.scrollHeight > i.clientHeight + 1 ? ` (items scroll ${i.scrollHeight}/${i.clientHeight})` : '') + (r.hasAttribute('data-s4-moving') ? ' moving' : '') + r.getAnimations().filter((a) => a.transitionProperty).map((a) => { const k = a.effect.getKeyframes(), p = a.transitionProperty.replace(/-([a-z])/g, (m, c) => c.toUpperCase()), v = (f) => (f && (f[p] || f.width || f.inlineSize)) || '?'; return ` ${a.transitionProperty} ${a.playState} at ${Math.round(a.currentTime || 0)}ms from ${v(k[0])} to ${v(k[k.length - 1])}`; }).join('') + ` (computed ${getComputedStyle(r).width})`; }).join('/');
 
+/* the rail's rows (GitHub #20): where each shown destination stands in its rail, from the rail's top. A rail that expands or
+   collapses moves its edge; a row that moves up or down at once, before the edge has moved (a section title that opens the
+   moment the rail starts to expand) or once the edge has arrived (one that closes after a collapse), jumps. What changes
+   the rows' places glides with the edge (decision 0072). Rows a label or a fade hides are not counted. */
+function railRows() {
+  const top = (e) => e.getBoundingClientRect().top - e.closest('.s4-nav-rail').getBoundingClientRect().top;
+  window.__s4rows = new Map([...document.querySelectorAll('.s4-nav-rail .s4-nav-item')].filter((e) => e.getClientRects().length && (!e.checkVisibility || e.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true }))).map((e) => [e, top(e)]));
+}
+function railJumps() {
+  const out = [];
+  for (const [e, y] of window.__s4rows || []) {
+    if (!e.isConnected || !e.getClientRects().length) continue;
+    const d = e.getBoundingClientRect().top - e.closest('.s4-nav-rail').getBoundingClientRect().top - y;
+    if (Math.abs(d) >= 2) out.push(`"${(e.getAttribute('aria-label') || e.textContent).trim().replace(/\s+/g, ' ').slice(0, 24)}" ${Math.round(Math.abs(d))}px ${d > 0 ? 'down' : 'up'}`);
+  }
+  return out;
+}
+
 export async function midMotion(page, { moves = MOVES, glitches = true } = {}) {
   const out = [];
   const startY = await page.evaluate(() => scrollY);
@@ -615,6 +635,7 @@ export async function midMotion(page, { moves = MOVES, glitches = true } = {}) {
           await page.evaluate(() => (document.fonts ? document.fonts.ready.then(() => 0) : 0));
           rest0 = await page.evaluate(shapes); A = await steady(page, `${m.kind} ${step} before`); railsA = await page.evaluate(railWidths); fbA = await page.evaluate(focusBox); sigA = await page.evaluate(scrolls);
         }
+        if (m.kind === 'rail') await page.evaluate(railRows);
         /* going back, the button that opened it says so at once (aria-expanded drops, its open look goes): that is the
            opener's own state, as the press is on the way in, not a snap (issue 143) */
         let opener = null;
@@ -633,6 +654,7 @@ export async function midMotion(page, { moves = MOVES, glitches = true } = {}) {
       if (typeof process !== "undefined" && process.env.S4_MID_DEBUG) console.log(`    ${m.kind} ${step}: ${r.count} animations, ${Math.round(r.end)}ms`);
       const what = `${m.kind} ${m.words ? m.words[step === 'open' ? 0 : 1] : step === 'open' ? (m.kind === 'rail' ? 'expanding or collapsing' : 'opening') : (m.kind === 'rail' ? 'moving back' : 'closing')}`;
       const mid = [];
+      let railEnd = false;
       let last = A, E = null, lastSig = sigA, fb0 = A ? fbA : null, Esig = '';
       /* a motion can come in halves (Switch: the old view leaves, then the new one comes in): each half is held and
          looked at in turn, and the next half is whatever starts within a few frames of the last one's end */
@@ -646,6 +668,7 @@ export async function midMotion(page, { moves = MOVES, glitches = true } = {}) {
           if (m.kind === 'rail' && typeof process !== 'undefined' && process.env.S4_MID_DEBUG) console.log(`    ${what} ${half}: rail widths ${railsA} at rest, ${await page.evaluate(railWidths)} held; ${blocks(last, B, { skip: [fb, fb0] }).map((x) => `${x.x},${x.y} ${x.w}x${x.h}`).join('; ') || 'no change'}${sig === lastSig ? '' : ' (scrolled)'}`);
           if (sig === lastSig) await report(page, out, what, half ? 'between its halves' : '0%', blocks(last, B, { skip: [fb, fb0] }).filter((x) => !inside(x, fb) && !inside(x, fb0) && !(half === 0 && inside(x, pressed)) && !inside(x, below) && !touches(x, tipsSeen) && !touches(x, spoken)), 'something changes at once, before the motion moves (snap)', m.kind === 'rail' ? ` [rail widths ${railsA} at rest, ${await page.evaluate(railWidths)} held]` : '');
         }
+        if (m.kind === 'rail' && !half) { await page.evaluate(seek, 0); const j = await page.evaluate(railJumps); if (j.length) out.push(`mid-motion (${what}, 0%): the rail's rows jump at once, before its edge moves: ${j.join(', ')}; what moves them glides with the edge (row jump)`); }
         for (const f of FRACTIONS) {
           const wide = await page.evaluate(seek, f * r.end);
           if (wide) out.push(`mid-motion (${what}, ${Math.round(f * 100)}%): ${wide}`);
@@ -660,6 +683,7 @@ export async function midMotion(page, { moves = MOVES, glitches = true } = {}) {
         /* the pointer is looked at again at the end too, so a hover that the motion brought under it (an opener sliding back
            under the pointer that pressed it) is in the end picture, not counted as late */
         await page.evaluate(hold, true); await page.evaluate(seek, r.end);   /* held first: the end the seek reaches is not heard before the picture */
+        if (m.kind === 'rail') { await page.evaluate(railRows); railEnd = true; }
         for (const x of await page.evaluate(lines, 'end')) out.push(`mid-motion (${what}): ${x}`);
         if (m.place && step === 'open') for (const x of await page.evaluate(placeFrame)) out.push(`mid-motion (${what}, landed): ${x}`);
         if (!glitches) await page.evaluate(hold, false);
@@ -674,6 +698,7 @@ export async function midMotion(page, { moves = MOVES, glitches = true } = {}) {
       /* until the page has done what it does at the motion's end (its timers, what they drop): what is late shows in the
          picture after, on any runner (issue #30; was a fixed 350ms) */
       await quiet(page);
+      if (railEnd) { const j = await page.evaluate(railJumps); if (j.length) out.push(`mid-motion (${what}, after): the rail's rows jump once its edge has arrived: ${j.join(', ')}; what moves them glides with the edge (row jump)`); }
       if (glitches && E) {
         /* the pointer is still where it pressed: moved there again, so what is under it at rest is what is there now, not
            what was there while the motion was held (a browser looks again only when the pointer moves) */

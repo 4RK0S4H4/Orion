@@ -493,3 +493,11 @@ lowered. No check was weakened: every known-bad page in `tests/fixtures` still f
 |---|---|
 | 432 | a child process limit: a ceiling, not a wait; kept |
 
+
+### Sleeps that arrived while this round was open
+- `tests/regress.mjs` (round 116, merged 2026-12-19): five fixed waits (300, 300, 400, 500, 300ms) after `setContent`, a
+  click and a check; now `quiet()`, the page armed before its content loads.
+- `skill/orion/scripts/midmotion.mjs` (round 116): its new row-jump look after a rail motion followed the old 350ms; it now
+  follows the same `quiet()`.
+- `tests/speed.mjs` (round 117) and `tests/selection-audit.mjs` (round 123) keep their own timing: the first measures
+  interaction time itself, the second is a one-off audit outside `npm test`. Left as their rounds wrote them.

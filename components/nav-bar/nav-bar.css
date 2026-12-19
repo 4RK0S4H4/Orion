@@ -64,8 +64,9 @@
   @container s4-nav-bar (width < 600px) {
     .s4-nav-bar:not(:has(> .s4-nav-pill)) > .s4-nav-item[aria-current]:not([aria-current="false"]) { --_fg: var(--md-sys-color-on-surface); --_icon-fg: var(--s4-color-on-nav-selected, var(--md-sys-color-on-primary-container)); }
   }
-  /* 0114: the real item keeps its color; the highlight's copy changes */
-  :is(.s4-nav-bar, .s4-nav-rail-items):has(> .s4-nav-pill) > .s4-nav-item[aria-current] { --_fg: var(--md-sys-color-on-surface-variant); --_icon-fg: var(--_fg); }
+  /* 0114: the real item keeps its color; the highlight's copy changes. Its focus ring is drawn inside the highlight, in the
+     highlight's label color: the accent ring on the accent highlight was 1:1 to 1.5:1 (GitHub #33) */
+  :is(.s4-nav-bar, .s4-nav-rail-items):has(> .s4-nav-pill) > .s4-nav-item[aria-current]:not([aria-current="false"]) { --_fg: var(--md-sys-color-on-surface-variant); --_icon-fg: var(--_fg); --s4-focus-ring-color: var(--s4-color-on-nav-selected, var(--md-sys-color-on-primary-container)); --_ring-offset: calc(-1 * var(--s4-focus-ring-width)); }
   .s4-nav-indicator {
     position: relative;
     display: inline-grid;
@@ -140,7 +141,8 @@
   .s4-nav-bar:has(> .s4-nav-pill) { overflow-x: auto; scrollbar-width: none; }   /* auto, not clip: at 200% text on a narrow screen whole words fill more than the bar and it scrolls inside itself (issue 78) */
   :is(.s4-nav-bar, .s4-nav-rail-items):has(> .s4-nav-pill) > .s4-nav-item { position: relative; }
   :is(.s4-nav-bar, .s4-nav-rail-items):has(> .s4-nav-pill) .s4-nav-indicator::after { display: none; }
-  /* the focus ring over the highlight, on the indicator's ::after (0114) */
+  /* the focus ring over the highlight, on the indicator's ::after (0114); on the current destination inside the highlight, in
+     its label color (above, GitHub #33) */
   :is(.s4-nav-bar, .s4-nav-rail-items):has(> .s4-nav-pill) > .s4-nav-item:focus-visible { outline: none; }
   :is(.s4-nav-bar, .s4-nav-rail-items):has(> .s4-nav-pill) > .s4-nav-item:focus-visible > .s4-nav-indicator { outline: none; }
   :is(.s4-nav-bar, .s4-nav-rail-items):has(> .s4-nav-pill) > .s4-nav-item:focus-visible > .s4-nav-indicator::after {

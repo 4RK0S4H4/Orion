@@ -73,6 +73,8 @@
      bad-nav-faint.html  tabs and a nav bar in the quiet pre-0113 tones: the indicator under 1.8:1 from the page, the highlight under 3:1 from the bar (decision 0113)
      bad-nav-label-color.html  a nav bar that recolors its current label and icon after an 80ms wait (decision 0114)
      bad-nav-neutral-label.html  a green-seeded nav bar whose current label and icon are pure white, no hue (decision 0114)
+     bad-nav-ring.html  a green-seeded nav bar whose current destination's focus ring is the accent on the accent highlight (GitHub #33)
+     bad-rail-title-jump.html  a collapsed rail whose section title opens at once when it starts to expand, so the rows under it jump (GitHub #20)
      bad-group-label-color.html  a button group that recolors its selected label after an 80ms wait (decision 0112)
      bad-group-label-copy.html  a button group whose labels' copies in the ink drift off their options mid-slide (decision 0112)
      bad-chip-selected.html  a selected chip under 3:1 from an unselected one (decision 0105, 2026-12-16)
@@ -131,6 +133,8 @@ const CASES = [
   ['bad-rail-motion.html', /mid-motion \(rail [a-z ]+, (25|50|75)%\): "(Scripts|Starred|Translations)" breaks across lines/, 'rail labels that wrap while the rail widens'],
   /* under load the drop can land after a second, trailing animation began: then it is reported between the motion's halves */
   ['bad-motion-late.html', /mid-motion \(rail [a-z ]+, (after\): something appears or disappears after the motion has ended \(late\)|between its halves\): something changes at once)/, 'a rail tree dropped once the collapse has arrived (late)'],
+  ['bad-rail-title-jump.html', /mid-motion \(rail expanding or collapsing, 0%\): the rail's rows jump at once, before its edge moves: "Budget" \d+px down[^\n]*\(row jump\)/, 'rail rows that jump when a section title opens as the rail starts to expand (GitHub #20)'],
+  ['bad-rail-title-jump.html', /mid-motion \(rail moving back, after\): the rail's rows jump once its edge has arrived: "Budget" \d+px up[^\n]*\(row jump\)/, 'rail rows that jump when a section title closes after the collapse has arrived (GitHub #20)'],
   ['bad-motion-snap.html', /mid-motion \(rail expanding or collapsing, 0%\): something changes at once, before the motion moves \(snap\) at [^\n]*bad-account/, 'an account name dropped the moment the rail starts to collapse (snap)'],
   ['bad-motion-shape.html', /mid-motion \(rail [a-z ]+, (25|50|75)%\): "[^"]*" \([^)]*s4-nav-pill\) loses its round end: cut by the edge of [^\n]*\(shape\)/, 'a rail highlight cut square by the moving edge (shape)'],
   ['bad-motion-grip.html', /mid-motion \(rail [a-z ]+, (25|50|75)%\): [^\n]*s4-nav-rail-grip \("Resize Main"\) ::before shows only while things move \(affordance\)/, 'a resize grip lit mid-motion (affordance)'],
@@ -172,6 +176,7 @@ const CASES = [
   ['bad-nav-label-color.html', /\(recolored\) the labels of "Main" change color after a delay/, 'a nav whose labels change color on a timer (decision 0114)'],
   ['bad-nav-neutral-label.html', /the current destination "Bills" has a label with no hue \(.*?\) on its colored highlight[^\n]*decision 0114/, 'a seeded nav with a white label (decision 0114)'],
   ['bad-group-selected.html', /the selected option "Week" of a connected button group is only [\d.]+:1 from its track[^\n]*decision 0111/, 'a button group whose selected option looks like the others (decision 0111)'],
+  ['bad-nav-ring.html', /the current destination "Bills" draws its keyboard focus ring only [\d.]+:1 on its highlight \(at least 3:1[^\n]*GitHub #33/, 'a nav whose focus ring is the accent on the accent highlight (GitHub #33)'],
   ['bad-nav-muted.html', /the current destination "Bills" has its label only [\d.]+:1 on its highlight \(at least 7:1[^\n]*decision 0113/, 'a nav whose current label is muted on its highlight (decision 0113)'],
   ['bad-nav-faint.html', /the selected destination "Bills" is only [\d.]+:1 from its bar \(at least 3:1[^\n]*decision 0113/, 'a nav highlight that barely stands from its bar (decision 0113)'],
   ['bad-nav-faint.html', /the selected tab "Due" is only [\d.]+:1 from its page \(at least 1\.8:1[^\n]*decision 0113/, 'a tab indicator that barely stands from its page (decision 0113)'],

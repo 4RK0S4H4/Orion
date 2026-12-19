@@ -24,6 +24,36 @@ labelled `from-app` (form `.github/ISSUE_TEMPLATE/from-app.yml`) or as entries i
 `issues/<app>-<date>`. Every round starts by moving each of them here, numbered, with its image in `img/` (the Triage step
 in [`../PLAN.md`](../PLAN.md)).
 
+## From the Bank Reconciliation app, and two small items (2026-12-19, round 116, GitHub `from-app` issues #18 to #23 and #33)
+
+The owner's React app (no orion.js, Orion 1.2.0 when filed) logged #18 to #23; #33 is the owner's own small item. Triaged for
+every app (CLAUDE.md): fixed what was broken, wrote the app's own need as a README note, built nothing that tailors Orion to it.
+
+- **219.** Done 2026-12-19 (round 116, [GitHub #18](https://github.com/4RK0S4H4/Orion/issues/18)). A checkbox's and a radio's
+  native input was a 1px box that only the label reached, though the CSS said it sat on top. It now covers the 40dp control
+  and takes a click on the box itself; the label keeps the words and the 48 touch target. `test:regress`.
+- **220.** Done 2026-12-19 (round 116, [GitHub #19](https://github.com/4RK0S4H4/Orion/issues/19)). `.s4-top-app-bar > *` set
+  `on-surface` on a filled button placed straight in the bar (2.66:1 on its accent). The leading slot's color has no weight
+  of its own now, so a component keeps its colors. `test:regress`.
+- **221.** Done 2026-12-19 (round 116, [GitHub #20](https://github.com/4RK0S4H4/Orion/issues/20), decision 0115). A collapsed
+  rail's section titles were 16px only at rest: full height the moment the rail started to expand and until a collapse had
+  arrived, so the rows under them jumped. Their padding now opens and closes with the edge (Morph). The mid-motion pass
+  fails a `row jump` (`bad-rail-title-jump.html`).
+- **222.** Partly done 2026-12-19 (round 116, [GitHub #21](https://github.com/4RK0S4H4/Orion/issues/21)). A pressed neutral
+  tonal toggle drew the accent's `secondary`: it now selects with the inverted neutral pill, as outlined toggles, selected
+  chips and group options do (0085, 0105, 0111). Not built: a 12% layer for the pressed neutral filled toggle, which 0111
+  replaced because it could not be seen; a column of on and off states is checkboxes (button README). `test:regress`.
+- **223.** Done 2026-12-19 (round 116, [GitHub #22](https://github.com/4RK0S4H4/Orion/issues/22)). Without `text-field.js`
+  a click on a field's padding or label row focused nothing. The label (with its `for`) now spreads a layer under the
+  field's parts; the README says what still needs the script. `test:regress`.
+- **224.** Declined as a defect, documented 2026-12-19 (round 116, [GitHub #23](https://github.com/4RK0S4H4/Orion/issues/23)).
+  A card's parts stack; a row in a card goes in its body (`.s4-row`), and a card, a box since 0109, has no width of its own
+  where its parent sizes it by its content. Card README; `test:regress` runs the README's recipe.
+- **225.** Done 2026-12-19 (round 116, [GitHub #33](https://github.com/4RK0S4H4/Orion/issues/33), decision 0115). The current
+  destination's focus ring, the accent on the accent highlight, measured 1.00:1 at worst and under 3:1 in all 286 schemes;
+  it is now drawn inside the highlight in its label color (7.17:1 or more; `check:accent`, `bad-nav-ring.html`, the reach
+  pass). The unused legacy token `--s4-motion-pattern-unfold-start-scale` is removed in 2.2.0 (`migrations/2.2.0.json`).
+
 ## The owner's notes on the copy page (2026-12-15, round 106, desktop)
 
 - **215.** Done 2026-12-15 (round 106). A menu left open while the page scrolls stayed where it was on the screen instead of

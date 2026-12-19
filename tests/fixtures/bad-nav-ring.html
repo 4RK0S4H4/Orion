@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Known Bad: A Focus Ring Lost on the Nav Highlight</title>
+<!-- Known-bad fixture (GitHub #33). tests/checker.mjs expects the page checker to FAIL on this page: with a green seed the
+     current destination's keyboard focus ring is the accent (primary) again, drawn on the accent highlight, as it was
+     before GitHub #33: about 1:1 in dark mode, 1.5:1 in light. Never "fix" it. -->
+<link rel="stylesheet" href="../../components/orion.css">
+<script src="../../components/orion.js" defer></script>
+<script>addEventListener('DOMContentLoaded', function () { S4.theme({ seed: 'green' }); });</script>
+<style>
+  .nr-old .s4-nav-item { --s4-focus-ring-color: var(--md-sys-color-primary); --_ring-offset: var(--s4-focus-ring-offset); }
+</style>
+</head>
+<body>
+<main style="padding: 16px; display: grid; gap: 16px">
+  <h1>Bills</h1>
+  <nav class="s4-nav-bar nr-old" aria-label="Main">
+    <a class="s4-nav-item" href="#home"><span class="s4-nav-indicator"><span class="s4-icon" data-icon="home"></span></span><span class="s4-nav-label">Home</span></a>
+    <a class="s4-nav-item" href="#bills" aria-current="page"><span class="s4-nav-indicator"><span class="s4-icon" data-icon="bills"></span></span><span class="s4-nav-label">Bills</span></a>
+    <a class="s4-nav-item" href="#settings"><span class="s4-nav-indicator"><span class="s4-icon" data-icon="settings"></span></span><span class="s4-nav-label">Settings</span></a>
+  </nav>
+</main>
+</body>
+</html>

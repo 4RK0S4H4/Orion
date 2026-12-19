@@ -1,9 +1,13 @@
 #!/usr/bin/env node
-/* Orion regression tests for two bugs found by an app's end-to-end tests (1.2.0):
+/* Orion regression tests for bugs found by apps (1.2.0, and the from-app reports GitHub #18 to #23, round 116):
      table   S4.table(...).setRows() with a shorter list after a row was current used to throw ("reading 'id'") and
              never finish; the current row is now kept when it still exists and clamped when it does not.
      views   Back asked for a page, then S4.app.go switched view before the popstate arrived: the popstate re-showed the
              old view beside the new one. At most one view is ever visible.
+     from-app (round 116) a checkbox's and a radio's input covers the box and takes the click itself (#18); a filled button
+             straight in a top app bar keeps its on-color (#19); a pressed neutral tonal toggle is the inverted neutral
+             pill, not the accent's secondary (#21); with no orion.js a click on a field's padding or label row focuses its
+             control (#22); a card holds a row in its body, its meter filling the rest (#23, the README's recipe).
    Usage: node tests/regress.mjs [--browser=chromium|webkit] */
 import { readFileSync, existsSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
@@ -88,6 +92,79 @@ const browser = await pw[browserName].launch();
   say(r.pageHidden && r.depth === 0, 'the page is closed');
   say(r.active !== 'body', 'focus is not on <body>');
   say(r.plain.length === 1 && r.plain[0] === r.plainView && r.plainPageHidden, `an ordinary Back still returns to ${r.plainView} (${r.plain.join(', ')})`);
+  say(errs.length === 0, `no page errors ${errs.join('; ')}`);
+}
+
+/* ---- from-app reports (GitHub #18 to #23, round 116) ---- */
+{
+  console.log('from-app: checkbox and radio inputs, the top app bar, neutral toggles, fields without orion.js, a card holding a row');
+  const page = await (await browser.newContext({ viewport: { width: 1280, height: 800 } })).newPage();
+  const errs = []; page.on('pageerror', (e) => errs.push(e.message));
+  const doc = (body, js) => `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>From App</title><link rel="stylesheet" href="${ORIGIN}/components/orion.css"></head><body><main style="padding: 24px; display: grid; gap: 16px; justify-items: start">${body}</main>${js ? `<script src="${ORIGIN}/components/assets/icons.js"></script><script src="${ORIGIN}/components/orion.js"></script>` : ''}</body></html>`;
+  /* in the page: a color the browser computes for a CSS color (a token), to compare with what an element paints */
+  /* the page draws once before its stylesheet arrives, so every transition starts from the browser's own look: end them */
+  const load = async (html) => { await Q.arm(page); await page.setContent(html, { waitUntil: 'load' }); await Q.quiet(page); await page.evaluate(() => document.getAnimations().forEach((a) => a.finish())); };
+  const color = (v) => page.evaluate((v) => { const t = document.createElement('i'); t.style.color = v; document.body.appendChild(t); const c = getComputedStyle(t).color; t.remove(); return c; }, v);
+
+  /* #18: the input is on the box, so a click on the box reaches it (no label in between), and the words still toggle it */
+  await load(doc(`<label class="s4-checkbox" id="cb"><input type="checkbox"><span class="s4-checkbox-box"></span>Remind Me</label>
+    <label class="s4-radio" id="rb"><input type="radio" name="pay"><span class="s4-radio-ring"></span>Card</label>
+    <label class="s4-radio" id="rb2"><input type="radio" name="pay"><span class="s4-radio-ring"></span>Cash</label>`, true));
+  await Q.quiet(page);
+  const hit = await page.evaluate(() => ['#cb', '#rb'].map((id) => { const l = document.querySelector(id), i = l.querySelector('input'), b = l.querySelector('.s4-checkbox-box, .s4-radio-ring').getBoundingClientRect(), r = i.getBoundingClientRect();
+    return { on: document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2) === i, covers: r.left <= b.left && r.right >= b.right && r.top <= b.top && r.bottom >= b.bottom, w: r.width, h: r.height }; }));
+  say(hit.every((x) => x.on && x.covers), `the input is what is under the middle of the box and covers it (${hit.map((x) => `${x.on}, ${x.w}x${x.h}`).join('; ')})`);
+  let took = true;
+  try { await page.click('#cb > input', { timeout: 2000 }); await page.click('#rb > input', { timeout: 2000 }); } catch (e) { took = e.message.split('\n')[0]; }
+  say(took === true && await page.evaluate(() => document.querySelector('#cb > input').checked && document.querySelector('#rb > input').checked), `a click on the input itself checks it (${took})`);
+  const words = await page.evaluate(() => { const l = document.querySelector('#rb2'), r = document.createRange(); r.selectNodeContents(l); const t = [...r.getClientRects()].pop(); return { x: t.right - 4, y: t.top + t.height / 2 }; });
+  await page.mouse.click(words.x, words.y);
+  say(await page.evaluate(() => document.querySelector('#rb2 > input').checked), 'a click on the words still checks it');
+
+  /* #19: a filled button straight in the bar keeps its on-color; the bar's own words and a plain icon button are as before */
+  await load(doc(`<header class="s4-top-app-bar" style="inline-size: 600px"><button class="s4-icon-button" type="button" aria-label="Back" id="back"><span class="s4-icon" data-icon="back"></span></button><div class="s4-app-bar-title-group"><h1 class="s4-app-bar-title" id="title">Bills</h1></div><button class="s4-button" data-variant="filled" type="button" id="barfill">Pay</button></header>
+    <button class="s4-button" data-variant="filled" type="button" id="fill">Pay</button><button class="s4-icon-button" type="button" aria-label="Back" id="icon"><span class="s4-icon" data-icon="back"></span></button>`, true));
+  const bar = await page.evaluate(() => { const c = (id) => getComputedStyle(document.getElementById(id)).color; return { barfill: c('barfill'), fill: c('fill'), back: c('back'), icon: c('icon'), title: c('title') }; });
+  say(bar.barfill === bar.fill, `a filled button in the bar keeps its on-color (${bar.barfill}, elsewhere ${bar.fill})`);
+  say(bar.back === bar.icon && bar.title === await color('var(--md-sys-color-on-surface)'), `the bar's icon button and title are as before (${bar.back}, ${bar.title})`);
+
+  /* #21: a neutral tonal toggle stays neutral; the neutral filled one is the inverted pill (0105, 0111); an accent toggle is unchanged */
+  await load(doc(`<button class="s4-button" data-variant="tonal" data-color="neutral" aria-pressed="true" type="button" id="np">JE</button>
+    <button class="s4-button" data-variant="tonal" data-color="neutral" aria-pressed="false" type="button" id="nu">Pay</button>
+    <button class="s4-button" data-color="neutral" aria-pressed="true" type="button" id="fp">JE</button>
+    <button class="s4-button" data-variant="tonal" aria-pressed="true" type="button" id="ap">JE</button>`));
+  const bg = await page.evaluate(() => Object.fromEntries(['np', 'nu', 'fp', 'ap'].map((id) => [id, getComputedStyle(document.getElementById(id)).backgroundColor])));
+  const inv = await color('var(--md-sys-color-inverse-surface)'), hi = await color('var(--md-sys-color-surface-container-highest)'), sec = await color('var(--md-sys-color-secondary)');
+  say(bg.np === inv && bg.nu === hi, `a neutral tonal toggle: pressed the inverted neutral pill, unpressed the neutral fill (${bg.np}, ${bg.nu})`);
+  say(bg.fp === inv && bg.ap === sec, `the neutral filled toggle (inverted pill) and the accent tonal toggle (secondary) are as before (${bg.fp}, ${bg.ap})`);
+
+  /* #22: no orion.js; a click on the box's padding or the label's row focuses the control, one on the helper text does not */
+  await load(doc(`<div class="s4-text-field" id="tf" style="inline-size: 320px"><label for="amt">Amount</label><input id="amt"><div class="s4-text-field-supporting" id="help">Up to 12 digits.</div></div>
+    <div class="s4-text-field" id="sf" style="inline-size: 320px"><label for="kind">Kind</label><select id="kind"><option>Card</option><option>Cash</option></select></div>`));
+  const at = await page.evaluate(() => { const f = document.getElementById('tf'), i = f.querySelector('input').getBoundingClientRect(), l = f.querySelector('label').getBoundingClientRect(), b = f.getBoundingClientRect(), h = document.getElementById('help').getBoundingClientRect(), s = document.getElementById('sf').querySelector('select').getBoundingClientRect();
+    return { pad: [b.left + 4, i.top + i.height / 2], row: [b.right - 8, l.top + l.height / 2], help: [h.left + 4, h.top + h.height / 2], sel: [document.getElementById('sf').getBoundingClientRect().left + 4, s.top + s.height / 2] }; });
+  const focusAfter = async ([x, y]) => { await page.evaluate(() => document.activeElement && document.activeElement.blur()); await page.mouse.click(x, y); return page.evaluate(() => document.activeElement && document.activeElement.id); };
+  const f22 = { pad: await focusAfter(at.pad), row: await focusAfter(at.row), help: await focusAfter(at.help), sel: await focusAfter(at.sel) };
+  say(f22.pad === 'amt' && f22.row === 'amt' && f22.sel === 'kind', `without orion.js a click on the padding or the label's row focuses the control (${f22.pad}, ${f22.row}, ${f22.sel})`);
+  say(f22.help !== 'amt', `a click on the helper text does not (${f22.help || 'nothing'})`);
+  /* with orion.js the select's button opens its list once (the label layer steps aside for it) and a text field still focuses */
+  await load(doc(`<div class="s4-text-field" id="tf" style="inline-size: 320px"><label for="amt">Amount</label><input id="amt"></div>
+    <div class="s4-text-field" id="sf" style="inline-size: 320px"><label for="kind">Kind</label><select id="kind"><option>Card</option><option>Cash</option></select></div>`, true));
+  await Q.quiet(page);
+  const at2 = await page.evaluate(() => { const g = (id, sel) => { const f = document.getElementById(id), c = f.querySelector(sel).getBoundingClientRect(); return [f.getBoundingClientRect().left + 4, c.top + c.height / 2]; }; return { tf: g('tf', 'input'), sf: g('sf', '.s4-text-field-select') }; });
+  const js = { tf: await focusAfter(at2.tf) };
+  await page.mouse.click(...at2.sf); await Q.quiet(page);
+  js.open = await page.evaluate(() => document.querySelector('#sf .s4-text-field-select').getAttribute('aria-expanded'));
+  say(js.tf === 'amt' && js.open === 'true', `with orion.js a click on the padding focuses the field, and opens a select's list once (${js.tf}, expanded ${js.open})`);
+  await page.keyboard.press('Escape');
+
+  /* #23: the README's card that holds a row: a title beside a meter that fills the rest */
+  await load(doc(`<div style="inline-size: 480px"><article class="s4-card" id="card"><div class="s4-card-body"><div class="s4-row"><h2 class="s4-card-title">Runway</h2><div class="s4-meter" data-value="7.2" data-max="12" aria-label="Runway" id="meter" style="flex: 1"><div class="s4-meter-track"><i class="s4-meter-fill"></i></div></div></div></div></article></div>
+    <div style="display: flex; flex-direction: column; align-items: center; inline-size: 480px"><article class="s4-card" id="loose"><div class="s4-card-body"><h2 class="s4-card-title">Runway</h2></div></article></div>`, true));
+  await Q.quiet(page);
+  const row = await page.evaluate(() => ({ card: document.getElementById('card').getBoundingClientRect().width, meter: document.getElementById('meter').getBoundingClientRect().width, loose: document.getElementById('loose').getBoundingClientRect().width }));
+  say(row.meter > row.card * 0.5, `a card's row in its body: the meter fills the rest (${Math.round(row.meter)} of ${Math.round(row.card)})`);
+  say(row.loose < 40, `a card in a parent that sizes it by its content has no width of its own, as its README says (${Math.round(row.loose)}px)`);
   say(errs.length === 0, `no page errors ${errs.join('; ')}`);
 }
 

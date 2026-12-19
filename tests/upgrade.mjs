@@ -17,6 +17,8 @@
    3. An app with no version anywhere counts as 1.0.0 and says so; a URL is never pinned to a version with no release.
    4. scripts/check-api.mjs fails a public name that disappears without a migration entry and a rename to a missing
       name, and passes once the entry is there.
+   5. 2.2.0's removal of --s4-motion-pattern-unfold-start-scale (GitHub #33): an app stamped 2.1.0 that wrote it is told
+      where, the build no longer has it, and check-api fails without its migration entry.
    Usage: node tests/upgrade.mjs (the checker part needs Playwright; without it that one assertion is skipped). */
 import { spawnSync } from 'node:child_process';
 import { readFileSync, writeFileSync, existsSync, mkdirSync, rmSync, cpSync, readdirSync, statSync } from 'node:fs';
@@ -185,7 +187,7 @@ m12.removals.push({ kind: 'class', name: 's4-gone', what: 'nothing' }, { kind: '
 writeFileSync(join(migs, `${version}.json`), JSON.stringify(m12));
 const c2 = ck(['--base', join(out, 'api-gone.json'), '--migrations', migs]);
 expect(c2.status === 0, `with removal entries in migrations/${version}.json it passes (exit ${c2.status} ${c2.stderr.trim().split('\n')[0] || ''})`);
-m12.removals = []; m12.renames.push({ kind: 'class', from: 's4-gone', to: 's4-nowhere' }, { kind: 'token', from: '--s4-gone', to: '--s4-space-2' });
+m12.removals = m12.removals.filter((r) => !/gone$/.test(r.name)); m12.renames.push({ kind: 'class', from: 's4-gone', to: 's4-nowhere' }, { kind: 'token', from: '--s4-gone', to: '--s4-space-2' });
 writeFileSync(join(migs, `${version}.json`), JSON.stringify(m12));
 const c3 = ck(['--base', join(out, 'api-gone.json'), '--migrations', migs]);
 expect(c3.status === 1 && /renames class s4-gone to s4-nowhere, which this build does not have/.test(c3.stderr) && !/token --s4-gone is in/.test(c3.stderr), 'a rename to a missing name fails; a rename to a real one passes');
@@ -209,6 +211,27 @@ if (cmp(version, '2.1.0') >= 0) {
   const c6 = ck(['--base', join(root, 'releases/1.1.0/api.json'), '--migrations', migs]);
   expect(c6.status === 0, `with 1.3.0's the chain drop -> follow -> emerge passes (exit ${c6.status} ${c6.stderr.trim().split('\n')[0] || ''})`);
   writeFileSync(join(migs, '2.1.0.json'), text(join(root, 'migrations/2.1.0.json')));
+}
+
+/* ---------- 5. 2.2.0 removes the legacy token --s4-motion-pattern-unfold-start-scale (GitHub #33) ---------- */
+if (cmp(version, '2.2.0') >= 0) {
+  console.log('2.2.0 removes --s4-motion-pattern-unfold-start-scale');
+  const tok = '--s4-motion-pattern-unfold-start-scale';
+  const app5 = join(out, 'app-unfold');
+  mkdirSync(app5);
+  writeFileSync(join(app5, 'index.html'), '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="orion" content="2.1.0">\n<title>Menus</title>\n<link rel="stylesheet" href="app.css">\n</head>\n<body><main class="s4-content"><p>Hello</p></main></body>\n</html>\n');
+  writeFileSync(join(app5, 'app.css'), `.quiet-menu {\n  scale: var(${tok});\n}\n`);
+  const R5 = JSON.parse(run([app5, '--no-check', '--json']).stdout || '{}');
+  const rm = (R5.removals || []).find((r) => r.name === tok);
+  expect(R5.from === '2.1.0' && rm && rm.version === '2.2.0' && rm.where.includes('app.css:2'), `an app that wrote the token is told where (${rm ? rm.where.join(', ') || 'nowhere' : 'not listed'})`);
+  expect(!text(join(root, 'tokens/tokens.css')).includes(tok) && !JSON.parse(text(join(root, 'components/api.json'))).tokens.includes(tok), 'the build no longer has it');
+  const m22 = JSON.parse(text(join(root, 'migrations/2.2.0.json')));
+  writeFileSync(join(migs, '2.2.0.json'), JSON.stringify({ ...m22, removals: m22.removals.filter((r) => r.name !== tok) }));
+  const c7 = ck(['--migrations', migs]);
+  expect(c7.status === 1 && c7.stderr.includes(`token ${tok} is in the 2.1.0 API but not in this build`), `dropping its 2.2.0 entry fails check-api (exit ${c7.status})`);
+  writeFileSync(join(migs, '2.2.0.json'), text(join(root, 'migrations/2.2.0.json')));
+  const c8 = ck(['--migrations', migs]);
+  expect(c8.status === 0, `with it, check-api passes (exit ${c8.status} ${c8.stderr.trim().split('\n')[0] || ''})`);
 }
 
 console.log(fails.length ? `\n${fails.length} upgrade proof(s) failed.` : '\nAll upgrade proofs hold.');

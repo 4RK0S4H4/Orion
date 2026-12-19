@@ -41,7 +41,9 @@
   }
   .s4-top-app-bar[data-scrolled] { --_bg: var(--md-sys-color-surface-container); }
 
-  .s4-top-app-bar > * { grid-area: lead; color: var(--md-sys-color-on-surface); }
+  /* the leading slot reads on-surface; a component in the bar keeps its own colors (GitHub #19: a filled button kept dark
+     text on its accent), so the rule has no weight of its own */
+  :where(.s4-top-app-bar > *) { grid-area: lead; color: var(--md-sys-color-on-surface); }
   .s4-top-app-bar > .s4-app-bar-title-group { grid-area: title; }
   .s4-top-app-bar > .s4-app-bar-actions { grid-area: actions; }
   .s4-top-app-bar > .s4-app-bar-collapsed-title { grid-area: small; }

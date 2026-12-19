@@ -196,6 +196,16 @@ expect(al1.worst <= 1 && !al1.lines, 'after the slide the copies sit on their de
 await p.locator(`${BAR} .s4-nav-item`).nth(2).focus(); await p.keyboard.press('Shift+Tab'); await p.keyboard.press('Tab');
 const ring = await p.evaluate((sel) => { const a = document.activeElement, ind = a.querySelector('.s4-nav-indicator'), s = getComputedStyle(ind, '::after'); return { cur: a.getAttribute('aria-current'), fv: a.matches(':focus-visible'), display: s.display, outline: s.outlineStyle, width: s.outlineWidth, z: s.zIndex, own: getComputedStyle(ind).outlineStyle, inBar: !!a.closest(sel) }; }, BAR);
 expect(ring.cur === 'page' && ring.fv && ring.display === 'block' && ring.outline === 'solid' && parseFloat(ring.width) >= 2 && ring.z === '2' && ring.own === 'none' && ring.inBar, 'the current destination\'s focus ring is drawn over the highlight (the indicator\'s ::after, above it)', ring);
+/* GitHub #33: that ring is drawn inside the highlight in its label color, 3:1 or more on it (the accent ring was 1:1 to 1.5:1) */
+const onHl = await p.evaluate((sel) => {
+  document.getAnimations().forEach((x) => { if (/^s4-focus-in/.test(x.animationName || '')) x.finish(); });   /* the ring as it lands (decision 0110) */
+  const a = document.activeElement, s = getComputedStyle(a.querySelector('.s4-nav-indicator'), '::after'), hl = document.querySelector(sel + ' > .s4-nav-pill');
+  const rgb = (c) => { const m = c.match(/[\d.]+/g).map(Number); return /^color\(srgb/.test(c) ? m.slice(0, 3).map((v) => v * 255) : m.slice(0, 3); };
+  const lum = (c) => { const v = c.map((x) => { x /= 255; return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
+  const x = lum(rgb(s.outlineColor)), y = lum(rgb(getComputedStyle(hl).backgroundColor));
+  return { ratio: +((Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05)).toFixed(2), offset: parseFloat(s.outlineOffset), ring: s.outlineColor, hl: getComputedStyle(hl).backgroundColor };
+}, BAR);
+expect(onHl.ratio >= 3 && onHl.offset < 0, 'the current destination\'s focus ring is inside the highlight, 3:1 or more on it (GitHub #33)', onHl);
 const keyed = await p.evaluate(async (sel) => { const g = document.querySelector(sel), it = g.querySelectorAll('.s4-nav-item')[3]; it.focus(); return true; }, BAR);
 await p.keyboard.press('Enter'); await Q.quiet(p);
 const k = await p.evaluate((sel) => [...document.querySelector(sel).querySelectorAll('.s4-nav-item')].findIndex((b) => b.getAttribute('aria-current') === 'page'), BAR);

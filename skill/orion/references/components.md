@@ -34,7 +34,7 @@ Starts an action. Five variants, five sizes, round or square, with a shape morph
 | `data-size` | `xs` (32), `s` (40), `m` (56), `l` (96), `xl` (136) | `s` |
 | `data-shape` | `round`, `square` | `round` |
 | `data-color` | `error` (destructive), `neutral` (decision 0085: a secondary action that leaves the accent to the screen's one accent job: text in `on-surface-variant`, elevated and tonal in `on-surface`) | — |
-| `data-toggle` + `aria-pressed` | toggle button; `data-label-on/off`, `data-icon-on/off` swap label and icon | — |
+| `data-toggle` + `aria-pressed` | toggle button; `data-label-on/off`, `data-icon-on/off` swap label and icon. Pressed, an accent toggle takes the full color (tonal: `secondary`); a `data-color="neutral"` toggle stays neutral, filled or tonal: the inverted neutral pill a selected chip and a button group's option are (decisions 0085, 0105, 0111; GitHub #21) | — |
 
 **When to use what:** one **filled** button for the most important action in an area; **tonal** for a strong secondary
 action; **elevated** or **text** for the rest (decisions 0068, 0070); **elevated** when a button needs to read as raised: its fill is one step above whatever it sits on (the page, a card, a
@@ -50,6 +50,8 @@ pane, a menu), a tenth of the text color mixed into that surface, so it works in
 
 **Don't**
 - Don't put two filled buttons side by side; make one tonal.
+- Don't fill a table column with toggle buttons for on and off states: that is a [checkbox](#checkbox) column (or a
+  [switch](#switch) for a setting that applies at once); a pressed toggle is a selection and reads as one.
 - Don't grey out the main action when there's nothing to do; hide it or explain why.
 - Don't color every row's delete button red; a per-row delete is a plain icon button.
 
@@ -524,7 +526,7 @@ The screen's title, its navigation button and up to three actions. Small, medium
 | `data-scrolled` | set by `top-app-bar.js` while content is under the bar | — |
 | `.s4-app-bar-title-group` | `.s4-app-bar-title` + optional `.s4-app-bar-subtitle` | — |
 | `.s4-app-bar-actions` | trailing icon buttons (at most 3; put the rest in a "More Options" menu) | — |
-| any other child | the leading slot (navigation icon button) | — |
+| any other child | the leading slot (navigation icon button); it reads `on-surface`, and a component placed there keeps its own colors (a filled button its `on-primary`, GitHub #19) | — |
 
 **When to use what:** **small** for most screens and every detail screen; **medium** or **large** for a top-level
 screen where the title deserves weight (Budget, Reports). They collapse into the small bar on scroll.
@@ -575,7 +577,7 @@ Horizontal items from 600 wide.
 | Part / attribute | Purpose |
 |---|---|
 | `.s4-nav-item` | `a` (navigates) or `button` (same page). 3 to 5 per bar. |
-| `aria-current="page"` | The current destination: the strong accent highlight (`--s4-color-nav-selected`; monochrome `primary-container`), its icon (solid) and emphasized label in `--s4-color-on-nav-selected` at 7:1 or more: with a seed the accent itself, very light on the deep highlight in light mode, very dark on the light one in dark (decisions 0113, 0114). The highlight is drawn over the items and carries a copy of each (`S4.util.inkCopies`, as the button group's ink does), so a label and icon change exactly where it covers them; the real ones never change color. The current destination's focus ring is drawn over the highlight. Without JS under 600 the pill holds the icon and the label stays `on-surface`. |
+| `aria-current="page"` | The current destination: the strong accent highlight (`--s4-color-nav-selected`; monochrome `primary-container`), its icon (solid) and emphasized label in `--s4-color-on-nav-selected` at 7:1 or more: with a seed the accent itself, very light on the deep highlight in light mode, very dark on the light one in dark (decisions 0113, 0114). The highlight is drawn over the items and carries a copy of each (`S4.util.inkCopies`, as the button group's ink does), so a label and icon change exactly where it covers them; the real ones never change color. The current destination's focus ring is drawn over the highlight, inside it, in the highlight's label color (7:1 or more; the accent ring there was 1:1 to 1.5:1, decision 0115, GitHub #33). Without JS under 600 the pill holds the icon and the label stays `on-surface`. |
 | `.s4-nav-indicator` | The 56×32 pill around the icon; carries the state layer and focus ring. |
 | `.s4-nav-pill` | Added by `nav-bar.js`: the highlight behind the current item. Under 600 it holds the icon and the label: a rounded rectangle with the corner of the 32dp icon pill (the corner dial can make it squarer, never rounder), at least 8dp around the label where the cell has room. Never give it its own corner: the page checker fails a round highlight or a label that pokes out of it. |
 | `.s4-nav-label` | label-medium; on-surface-variant when not current. |
@@ -673,7 +675,8 @@ to resize it, and it still collapses to icons. There is no second sidebar compon
 
 **Behaviour (`nav-rail.js`):** item clicks move `aria-current` and fire `s4-change { item, index, value }`; the toggle
 fires `s4-toggle { expanded }`. The width animates on the spatial spring, labels fade in on effects; icons stay in place
-because the expanded pill starts where the collapsed one did. In an [app shell](#app) the rail is sticky at full
+because the expanded pill starts where the collapsed one did. Collapsed, a section title is a 16dp gap; its padding opens
+and closes with the edge, so the rows under it glide with the rail and never jump (decision 0115, GitHub #20). In an [app shell](#app) the rail is sticky at full
 height from 840 and mirrors the nav bar.
 
 **Do**
@@ -1422,6 +1425,25 @@ actions. Cards are content surfaces: always solid, never glass.
 
 **When to use what:** **elevated** to lift a card off a busy page; **filled** for quiet grouping, and
 when cards sit on a surface of the same color or in dense grids. For a section of settings or a form, use a [pane](#pane) instead.
+
+**A row inside a card** (GitHub #23): a card's parts stack, so a title beside a meter, or a figure beside its trend, is a
+row in the card's body; the part that fills the rest takes `flex: 1`. Don't make the card itself a row
+(`flex-direction: row` on `.s4-card`).
+
+```html
+<article class="s4-card" aria-labelledby="runway-t">
+  <div class="s4-card-body">
+    <div class="s4-row">
+      <h3 class="s4-card-title" id="runway-t">Runway</h3>
+      <div class="s4-meter" data-value="7.2" data-max="12" aria-labelledby="runway-t" style="flex: 1">…</div>
+    </div>
+  </div>
+</article>
+```
+
+A card is a box (decision 0109): it takes its width from where it sits, not from what it holds. In a parent that sizes its
+children by their content (a centred column, an inline-flex row, a grid's `auto` column) it has no width of its own: give it
+one (`flex: 1`, a grid column, or an `inline-size`).
 
 **Do**
 - Make the whole card a link or button when it opens one thing, and keep other buttons out of it.
@@ -3487,8 +3509,11 @@ textarea. 48dp tall, tabular figures. There is one look: `data-variant` is ignor
 | `disabled` on the control | disabled: 4% container, 38% content |
 
 **Behaviour** (`text-field.js`): adds `placeholder=" "` to text controls; adds a chevron to selects and opens the picker
-when the field is clicked; grows textareas; links supporting text with `aria-describedby`; keeps `aria-invalid` and the
-error message in sync with `data-error`. A select's glass picker follows the select: change its options (add, remove,
+when the field is clicked (anywhere in it: the whole field is the hit area); grows textareas; links supporting text with `aria-describedby`; keeps `aria-invalid` and the
+error message in sync with `data-error`. **Without the script** (an app that links only the CSS, GitHub #22) a click on the
+box's padding or the empty part of the label's row still focuses the control: the label spreads a layer under the field's
+parts and a click there is a click on the label. That needs the label's `for` (or the control inside the label), as it
+always does; a field with no label, a select's list and the other behaviours above need `text-field.js`. A select's glass picker follows the select: change its options (add, remove,
 disable) or set `select.value` / `selectedIndex` from script and the button and the list redraw; no `change` event needed.
 
 **Do**
@@ -4062,7 +4087,9 @@ table's check column an empty box at rest is a quiet dot until the row is hovere
 **Do:** use for multi-select lists, table row selection, and "I agree" confirmations; give bare checkboxes an `aria-label`.
 **Don't:** use a checkbox for an instant setting (use a [switch](#switch)) or for one-of-many (use a [radio](#radio)).
 
-**Accessibility:** native checkbox (Space toggles, `mixed` announced for indeterminate); focus ring around the box;
+**Accessibility:** native checkbox (Space toggles, `mixed` announced for indeterminate). The invisible input covers the
+box's 40dp control and takes a click on the box itself (an app's end-to-end test can click the input); the label still
+takes a click on the words and widens the touch target to 48 (GitHub #18); the radio is built the same way. Focus ring around the box;
 forced-colors mode uses system colors.
 
 **Tokens:** `--md-sys-color-primary`, `on-primary`, `on-surface-variant`, `error`, `on-error`,
