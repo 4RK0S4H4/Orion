@@ -11492,7 +11492,6 @@
   .s4-checkbox {
     --_fill: var(--s4-color-control);   /* decision 0044: an empty box keeps 3:1 against its surface */
     --_mark: var(--md-sys-color-on-primary);
-    --_state: var(--md-sys-color-on-surface);
     --_box: calc(var(--s4-space-4) + var(--s4-space-1));   /* 20dp */
   }
   /* the label, shared with the radio (radio.css) */
@@ -11532,6 +11531,8 @@
     height: var(--_layer);
     margin: auto 0;
     opacity: 0;
+    outline: 0;   /* the box draws the ring; the invisible input has none, nor a fill (Firefox gives a radio one) */
+    background: none;
     cursor: inherit;
   }
   .s4-checkbox-box {
@@ -11561,11 +11562,7 @@
     transform: scale(0.6);
     transition: opacity var(--s4-motion-state), transform var(--s4-motion-ink);
   }
-  .s4-checkbox:has(> input:checked),
-  .s4-checkbox:has(> input:indeterminate) {
-    --_fill: var(--md-sys-color-primary);
-    --_state: var(--md-sys-color-primary);
-  }
+  .s4-checkbox:has(> input:is(:checked, :indeterminate)) { --_fill: var(--md-sys-color-primary); }
   .s4-checkbox:has(> input:indeterminate) { --_mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M4 7h6' fill='none' stroke='%23000' stroke-width='1.7' stroke-linecap='round'/%3E%3C/svg%3E"); }
   .s4-checkbox:has(> input:is(:checked, :indeterminate)) .s4-checkbox-box::after { opacity: 1; transform: none; }
 
@@ -11582,7 +11579,6 @@
   .s4-checkbox:active:not(:has(> input:disabled)) .s4-checkbox-box { transform: scale(0.9); }
 
   /* ---------- error ---------- */
-  .s4-checkbox[data-error], .s4-checkbox:has(> input[aria-invalid="true"]) { --_state: var(--md-sys-color-error); }
   .s4-checkbox:is([data-error], :has(> input[aria-invalid="true"])):has(> input:is(:checked, :indeterminate)) {
     --_fill: var(--md-sys-color-error); --_mark: var(--md-sys-color-on-error);
   }
@@ -11662,7 +11658,6 @@
     border-end-end-radius: var(--s4-shape-text-field);
   }
   .s4-radio {
-    --_ring: var(--md-sys-color-on-surface-variant);
     --_state: var(--md-sys-color-on-surface);
     --_size: var(--s4-space-5);
   }

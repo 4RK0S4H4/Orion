@@ -910,9 +910,11 @@
         var exp = e.target.closest('.s4-table-expand'); if (exp) { self.expand(id); return; }
         var menuBtn = e.target.closest('.s4-table-row-menu');
         if (menuBtn && self.menu) { self.menuRow = self.rows[it.i]; self.menuId = id; if (self.menu.matches(':popover-open') && self.menu._s4anchor === menuBtn) S4.menu.close(self.menu); else S4.menu.open(self.menu, menuBtn); return; }
-        /* a row's own checkbox adds or removes that row (Shift: the range from the anchor), never clearing the others */
+        /* a row's own checkbox adds or removes that row (Shift: the range from the anchor), never clearing the others; it takes
+           focus, as a click on its label gave it (GitHub #18: the click now lands on the box itself, and a Shift+click's
+           mousedown takes no focus, so its row would not be the focused one) */
         var box = e.target.closest('[data-check] input[type="checkbox"]');
-        if (box) { if (self.multi()) { if (e.shiftKey) self.sel.extend(n, e.ctrlKey || e.metaKey, 'range'); else self.sel.toggle(n, box.checked, 'toggle'); } return; }
+        if (box) { box.focus({ preventScroll: true }); if (self.multi()) { if (e.shiftKey) self.sel.extend(n, e.ctrlKey || e.metaKey, 'range'); else self.sel.toggle(n, box.checked, 'toggle'); } return; }
         if (e.target.closest('[data-check]')) return;
         if (e.target.closest('a, button, input, label, select, textarea')) return;
         if (e.s4Handled) return;   /* a cell the copy pack copied (data-copy-cells, decision 0099) */
