@@ -386,7 +386,8 @@ export function silentAudit() {
   /* one selection language (decision 0124, rows A): a selected list, tree, menu or combobox row and a checked or picked table row
      wear the strong neutral of a selected tab, not an accent tint (a second accent selection beside the navigation's, 0070):
      its fill no more colorful than what it sits on, at least 1.8:1 from it, its words 7:1 on it (4.5 on a tinted or raised
-     surface). Measured from what the browser paints, the row's layers over its ground. A row whose fill is transparent draws no
+     surface; on glass, the glass's own neutral tint, judged by its hue only). Measured from what the browser paints, the row's
+     layers over its ground. A row whose fill is transparent draws no
      mark of its own (the open item under 840, decision 0085) and is left alone. */
   const ROWS = ['.s4-list-item:is([aria-selected="true"], [aria-current]:not([aria-current="false"]))', '.s4-list > li:is([aria-selected="true"], [aria-current]:not([aria-current="false"])) > .s4-list-item',
     '[data-selectable] > [data-picked] > .s4-list-item', ':root:not([data-window-blurred]) .s4-tree-item[aria-selected="true"] > .s4-tree-row', '.s4-menu-item[aria-checked="true"]:not([data-check])',
@@ -398,8 +399,13 @@ export function silentAudit() {
     const under = ground(row.parentElement), seen = over(fill, under), kind = row.matches('tr') ? 'table row' : row.matches('.s4-menu-item') ? 'menu item' : row.matches('.s4-tree-row') ? 'tree row' : 'list row';
     const words = row.querySelector('.s4-list-headline, .s4-tree-label, .s4-menu-item-text') || row, fg = rgba(getComputedStyle(words).color);
     const name = (words.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 30), key = kind + name; if (seenRow.has(key)) continue; seenRow.add(key);
-    const b = ratio(seen, under), w = fg ? ratio(over(fg, seen), seen) : 21, wf = okChroma(under) > 0.012 || row.closest('.s4-menu, .s4-card, .s4-dialog, .s4-sheet, .s4-bottom-sheet, .s4-side-sheet, .s4-nav-rail') ? 4.5 : 7;
-    if (okChroma(seen) > Math.max(okChroma(under), fg ? okChroma(fg) : 0) + 0.012) out.rows.push(`the selected ${kind} "${name}" is tinted with the accent (${getComputedStyle(row).backgroundColor}): a row you pick wears the strong neutral of a selected tab (on-surface at 34% light, 25% dark), the navigation keeps the one accent selection in ${path(row)}`);
+    /* on glass a row you pick is a tint (on-surface at the glass's selected opacity, 0082): check:glass proves its words over
+       any backdrop, so only its hue is judged here */
+    let glassy = false; for (let n = row.parentElement; n && !glassy; n = n.parentElement) { const f = getComputedStyle(n); glassy = (f.backdropFilter || f.webkitBackdropFilter || 'none') !== 'none'; }
+    const text = rgba(getComputedStyle(row.parentElement).color);   /* the text color around the row (on a tinted surface or a warm or cool gray, on-surface carries a little hue) */
+    const hued = okChroma(under) > 0.003 || (text && okChroma(text) > 0.003);
+    const b = glassy ? 21 : ratio(seen, under), w = !fg || glassy ? 21 : ratio(over(fg, seen), seen), wf = hued || row.closest('.s4-card, .s4-dialog, .s4-sheet, .s4-bottom-sheet, .s4-side-sheet, .s4-nav-rail') ? 4.5 : 7;
+    if (okChroma(seen) > Math.max(okChroma(under), text ? okChroma(text) : 0) + 0.012) out.rows.push(`the selected ${kind} "${name}" is tinted with the accent (${getComputedStyle(row).backgroundColor}): a row you pick wears the strong neutral of a selected tab (on-surface at 34% light, 25% dark), the navigation keeps the one accent selection in ${path(row)}`);
     else if (b < 1.8) out.rows.push(`the selected ${kind} "${name}" is only ${b.toFixed(2)}:1 from what it sits on (at least 1.8:1; the strong neutral is 2:1) in ${path(row)}`);
     if (w < wf) out.rows.push(`the selected ${kind} "${name}" has its words only ${w.toFixed(2)}:1 on its fill (at least ${wf}:1) in ${path(row)}`);
   }

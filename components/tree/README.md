@@ -21,7 +21,7 @@ phone's file browser, in a pane.
 | `.s4-tree` | The tree (`role="tree"`); give it an `aria-label` |
 | `.s4-tree-item` + `.s4-tree-row` | An item and its row; a folder has `aria-expanded` and a `ul[role="group"]` |
 | `.s4-tree-label`, `.s4-tree-trailing`, `.s4-tree-count`, `.s4-badge` | Name, end slot, a quiet count, an attention badge |
-| `aria-selected="true"` | Selected (filled, `secondary-container`) |
+| `aria-selected="true"` | Selected (filled: the strong neutral of a selected tab (`on-surface` at 34% light, 25% dark), words `on-surface` (decision 0124), a step heavier) |
 | `aria-multiselectable="true"` | Several can be selected |
 | `data-lazy` on a folder | Its children load when it first opens (`S4.tree.load`) |
 | `data-item-menu="menu-id"` | Every item gets that right-click menu (`menu.contextTarget` is the item) |
@@ -58,7 +58,7 @@ Rename command), the same reasoning as the palette opened by a key (decision 004
 leans in from where the pointer came (decision 0044); corners follow the dial. Each level steps in by
 `--s4-size-tree-indent` (20, compact 14) and past the fourth level by half, so deep paths fit a narrow sidebar; a faint
 guide line runs down each open folder. Labels wrap, never cut. Opening is Reveal and the chevron turns (Bend). In a
-window that is not in front, selected rows turn neutral.
+window that is not in front, selected rows turn quieter.
 
 **When to use:** a hierarchy people browse and act on. For one level, use a [list](../list/); for two short levels, a
 list with subheaders or the rail's groups.
@@ -70,5 +70,5 @@ double-click opens).
 **Accessibility:** WAI-ARIA tree: roles, `aria-level`, `aria-expanded`, `aria-selected`, one tab stop with roving focus;
 the focused row shows the ring; loading folders are `aria-busy`. Forced colors: the selection is Highlight.
 
-**Tokens:** `--s4-size-tree-row`, `--s4-size-tree-indent`, `--s4-shape-control`, `--md-sys-color-secondary-container`,
+**Tokens:** `--s4-size-tree-row`, `--s4-size-tree-indent`, `--s4-shape-control`, `--md-sys-color-on-surface`,
 `--md-sys-color-outline-variant` (guides), label-large type, `--s4-motion-bend`, Reveal.

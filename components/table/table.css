@@ -168,6 +168,7 @@
     --_row-bg: light-dark(color-mix(in srgb, var(--md-sys-color-on-surface) 34%, var(--_table-bg, var(--s4-surface-here, var(--md-sys-color-surface)))), color-mix(in srgb, var(--md-sys-color-on-surface) 25%, var(--_table-bg, var(--s4-surface-here, var(--md-sys-color-surface)))));
     background: var(--_row-bg);
     color: var(--md-sys-color-on-surface);
+    --s4-focus-ring-color: var(--md-sys-color-on-surface);
   }
 
   /* ---------- clickable rows: tr[tabindex] ----------

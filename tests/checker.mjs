@@ -66,7 +66,7 @@
      bad-glass-size.html  a jump pill with its own height instead of the small glass family's three (decision 0102)
      bad-wide-only.html  a card's only action marked data-wide-only, so a phone never shows it (decision 0109)
      bad-amount-decimals.html  a hero figure whose decimals are smaller than its whole part (decision 0102)
-     loud-selection.html  the rail's place, an accent list row and an Ink Track painted back in the accent (a warning, decision 0082)
+     loud-selection.html  the rail's place, a pressed filled icon toggle and an Ink Track painted back in the accent (a warning, decision 0082)
      bad-ring-fade.html  a checkbox whose ring on its box appears at full at once, with no fade in (decision 0110)
      bad-group-selected.html  a connected button group whose selected option is under 3:1 from the track (decision 0111)
      bad-nav-muted.html  a nav bar whose current label and icon are a mid gray, under 7:1 on the highlight (decision 0113)

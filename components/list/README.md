@@ -34,8 +34,8 @@ surfaces, never glass. Also home of `.s4-avatar`.
 | `.s4-list-trailing` | supporting text (label-small, tabular), icon, switch, `.s4-list-amount` (body-large, tabular) with a note or status under it; two `.s4-status` stack, end-aligned (a desk's time left over its priority: the one that changes first on top, at most one in a tone) | — |
 | height | automatic: 56 one line; 72 with supporting text or overline; 88 with both (leading and trailing align to the top) | — |
 | `data-lines` (list or item) | `2` (72, supporting text clamped to 1 line), `3` (88, clamped to 2 lines) | automatic |
-| `aria-current` / `aria-selected="true"` | on the item (or its `li`): secondary-container, on-secondary-container | — |
-| the same on an item with `data-split-open` | the open item of a list beside its detail is marked neutral (surface-container-highest, the heavier headline): the detail's heading names it and the screen's one accent selection is the navigation's (decision 0070) | — |
+| `aria-current` / `aria-selected="true"` | on the item (or its `li`): the strong neutral of a selected tab (`on-surface` at 34% light, 25% dark), words `on-surface` (decision 0124), the headline a step heavier | — |
+| the same on an item with `data-split-open` | the open item of a list beside its detail wears the same strong neutral (decisions 0070, 0124); under 840 with the detail closed it has no resting mark (0085) | — |
 | `aria-disabled="true"`, `:disabled`, or a disabled input inside | content at 38% | — |
 | `data-dividers` (list) | 1px outline-variant line between items | — |
 | `data-style="segmented"` (list) | segmented: items 2 apart, extra-small inner corners, large outer corners per group. On the page the rows are surface-container-low; inside a pane, card, dialog or sheet they are 8% of on-surface away from that container (`--s4-row-fill`, decision 0106), so they read as rows in both modes, any gray dial and tinted surfaces. `--s4-list-segment-color` names a fill of your own | — |
@@ -63,7 +63,7 @@ checkbox's or switch's label. Listboxes follow the WAI-ARIA listbox pattern. For
 and segmented items.
 
 **Tokens:** `--s4-size-list-item-one-line` / `-two-line` / `-three-line`, `--s4-shape-list-segment`,
-`--s4-shape-list-group`, `--md-sys-color-secondary-container`, `--md-sys-color-on-secondary-container`,
+`--s4-shape-list-group`, `--md-sys-color-on-surface`,
 `--md-sys-color-surface-container-low`, `--md-sys-color-primary-container`, `--md-sys-color-outline-variant`,
 `--md-sys-typescale-body-large-*`, `-body-medium-*`, `-label-small-*`, `-title-small-*`, `-title-medium-*`,
 `--md-sys-state-*`.

@@ -32,9 +32,9 @@ Starts an action. Five variants, five sizes, round or square, with a shape morph
 |---|---|---|
 | `data-variant` | `filled`, `tonal`, `elevated`, `text` (the old `outlined` still works as an alias and draws a filled button; nothing is outlined, decision 0023) | `filled` |
 | `data-size` | `xs` (32), `s` (40), `m` (56), `l` (96), `xl` (136) | `s` |
-| `data-shape` | `round`, `square` | `round` |
+| `data-shape` | `round`, `square` (rests square-ish: 12, 16 at `m`, 28 at `l` and `xl`; never sharp) | `round` |
 | `data-color` | `error` (destructive), `neutral` (decision 0085: a secondary action that leaves the accent to the screen's one accent job: text in `on-surface-variant`, elevated and tonal in `on-surface`) | — |
-| `data-toggle` + `aria-pressed` | toggle button; `data-label-on/off`, `data-icon-on/off` swap label and icon. Pressed, an accent toggle takes the full color (tonal: `secondary`); a `data-color="neutral"` toggle stays neutral, filled or tonal: the inverted neutral pill a selected chip and a button group's option are (decisions 0085, 0105, 0111; GitHub #21) | — |
+| `data-toggle` + `aria-pressed` | toggle button; `data-label-on/off`, `data-icon-on/off` swap label and icon. Pressed, an accent toggle takes the full color (tonal: `secondary`); a `data-color="neutral"` toggle stays neutral, filled or tonal: the inverted neutral pill a selected chip and a button group's option are (decisions 0085, 0105, 0111; GitHub #21). It keeps its shape when pressed (decision 0023) and squares off only while held | — |
 
 **When to use what:** one **filled** button for the most important action in an area; **tonal** for a strong secondary
 action; **elevated** or **text** for the rest (decisions 0068, 0070); **elevated** when a button needs to read as raised: its fill is one step above whatever it sits on (the page, a card, a
@@ -1638,8 +1638,8 @@ surfaces, never glass. Also home of `.s4-avatar`.
 | `.s4-list-trailing` | supporting text (label-small, tabular), icon, switch, `.s4-list-amount` (body-large, tabular) with a note or status under it; two `.s4-status` stack, end-aligned (a desk's time left over its priority: the one that changes first on top, at most one in a tone) | — |
 | height | automatic: 56 one line; 72 with supporting text or overline; 88 with both (leading and trailing align to the top) | — |
 | `data-lines` (list or item) | `2` (72, supporting text clamped to 1 line), `3` (88, clamped to 2 lines) | automatic |
-| `aria-current` / `aria-selected="true"` | on the item (or its `li`): secondary-container, on-secondary-container | — |
-| the same on an item with `data-split-open` | the open item of a list beside its detail is marked neutral (surface-container-highest, the heavier headline): the detail's heading names it and the screen's one accent selection is the navigation's (decision 0070) | — |
+| `aria-current` / `aria-selected="true"` | on the item (or its `li`): the strong neutral of a selected tab (`on-surface` at 34% light, 25% dark), words `on-surface` (decision 0124), the headline a step heavier | — |
+| the same on an item with `data-split-open` | the open item of a list beside its detail wears the same strong neutral (decisions 0070, 0124); under 840 with the detail closed it has no resting mark (0085) | — |
 | `aria-disabled="true"`, `:disabled`, or a disabled input inside | content at 38% | — |
 | `data-dividers` (list) | 1px outline-variant line between items | — |
 | `data-style="segmented"` (list) | segmented: items 2 apart, extra-small inner corners, large outer corners per group. On the page the rows are surface-container-low; inside a pane, card, dialog or sheet they are 8% of on-surface away from that container (`--s4-row-fill`, decision 0106), so they read as rows in both modes, any gray dial and tinted surfaces. `--s4-list-segment-color` names a fill of your own | — |
@@ -1667,7 +1667,7 @@ checkbox's or switch's label. Listboxes follow the WAI-ARIA listbox pattern. For
 and segmented items.
 
 **Tokens:** `--s4-size-list-item-one-line` / `-two-line` / `-three-line`, `--s4-shape-list-segment`,
-`--s4-shape-list-group`, `--md-sys-color-secondary-container`, `--md-sys-color-on-secondary-container`,
+`--s4-shape-list-group`, `--md-sys-color-on-surface`,
 `--md-sys-color-surface-container-low`, `--md-sys-color-primary-container`, `--md-sys-color-outline-variant`,
 `--md-sys-typescale-body-large-*`, `-body-medium-*`, `-label-small-*`, `-title-small-*`, `-title-medium-*`,
 `--md-sys-state-*`.
@@ -1714,7 +1714,7 @@ solid content surfaces, never glass.
 | `data-wrap` on `th` / `td` | let a long column wrap (min 192) | no wrap |
 | `th[aria-sort]` + `button.s4-table-sort` | click cycles `ascending` → `descending` → `none` (original order); sorts each tbody by `data-value` or text; `s4-change { type: 'sort', column, label, direction }` | — |
 | `data-value` on `td` | the sort key: a number for amounts, an ISO date for dates | the text |
-| `th[data-check]`, `td[data-check]` | checkbox column; header box selects all (indeterminate for some); checked rows get secondary-container; `s4-change { type: 'select', rows }` | — |
+| `th[data-check]`, `td[data-check]` | checkbox column; header box selects all (indeterminate for some); checked rows get the strong neutral of a selected tab (`on-surface` at 34% light, 25% dark), words `on-surface` (decision 0124), solid so a pinned cell matches; `s4-change { type: 'select', rows }` | — |
 | `tr[tabindex="0"]` | clickable row: state layer, click or Enter fires `s4-select { row }` and follows the row's first link | — |
 | `th[data-primary]` | in the stacked layout, that column's cell is the block's headline | — |
 | `data-label` on `td` | column name shown in the stacked layout; table.js copies it from the header; `data-label=""` hides it | header text |
@@ -2641,7 +2641,7 @@ phone's file browser, in a pane.
 | `.s4-tree` | The tree (`role="tree"`); give it an `aria-label` |
 | `.s4-tree-item` + `.s4-tree-row` | An item and its row; a folder has `aria-expanded` and a `ul[role="group"]` |
 | `.s4-tree-label`, `.s4-tree-trailing`, `.s4-tree-count`, `.s4-badge` | Name, end slot, a quiet count, an attention badge |
-| `aria-selected="true"` | Selected (filled, `secondary-container`) |
+| `aria-selected="true"` | Selected (filled: the strong neutral of a selected tab (`on-surface` at 34% light, 25% dark), words `on-surface` (decision 0124), a step heavier) |
 | `aria-multiselectable="true"` | Several can be selected |
 | `data-lazy` on a folder | Its children load when it first opens (`S4.tree.load`) |
 | `data-item-menu="menu-id"` | Every item gets that right-click menu (`menu.contextTarget` is the item) |
@@ -2678,7 +2678,7 @@ Rename command), the same reasoning as the palette opened by a key (decision 004
 leans in from where the pointer came (decision 0044); corners follow the dial. Each level steps in by
 `--s4-size-tree-indent` (20, compact 14) and past the fourth level by half, so deep paths fit a narrow sidebar; a faint
 guide line runs down each open folder. Labels wrap, never cut. Opening is Reveal and the chevron turns (Bend). In a
-window that is not in front, selected rows turn neutral.
+window that is not in front, selected rows turn quieter.
 
 **When to use:** a hierarchy people browse and act on. For one level, use a [list](#list); for two short levels, a
 list with subheaders or the rail's groups.
@@ -2690,7 +2690,7 @@ double-click opens).
 **Accessibility:** WAI-ARIA tree: roles, `aria-level`, `aria-expanded`, `aria-selected`, one tab stop with roving focus;
 the focused row shows the ring; loading folders are `aria-busy`. Forced colors: the selection is Highlight.
 
-**Tokens:** `--s4-size-tree-row`, `--s4-size-tree-indent`, `--s4-shape-control`, `--md-sys-color-secondary-container`,
+**Tokens:** `--s4-size-tree-row`, `--s4-size-tree-indent`, `--s4-shape-control`, `--md-sys-color-on-surface`,
 `--md-sys-color-outline-variant` (guides), label-large type, `--s4-motion-bend`, Reveal.
 
 ---
@@ -4349,7 +4349,7 @@ themes the app.
 | `data-show-name` on `.s4-swatches` | writes the pressed swatch's name (its `aria-label`) after the swatches; `data-show-name="id"` writes it into that element instead (an `<output>` in the group's label). Decision 0063 |
 | `--s4-swatch-color` | public knob; set from `data-seed` |
 
-**The other theme controls** live in the same script (`theme-controls`), on a connected single-select button group:
+**The other theme controls** (`theme-controls`) live with the button group (`button-group.js`, so the site bundle has them too; round 127), on a connected single-select button group:
 `data-theme-mode` (values `system`, `light`, `dark`), `data-theme-contrast` (`0`, `0.5`, `1`) and
 `data-brand-dial="surfaces|gray|page|corners|display|text|energy|displayWeight"` (values as `S4.theme` takes them: `tinted` / `neutral`,
 `serif` / `inter`, `firm` / `soft` / `round`…). Each calls `S4.theme` when picked and follows `S4.theme()` when the theme
@@ -5014,7 +5014,7 @@ A short list of choices opened from a button. **Emerges** out of the side of its
 | `.s4-menu[data-color="vibrant"]` | Tertiary-container menu |
 | `.s4-menu-item` + `.s4-menu-item-text`, `.s4-menu-item-supporting`, `.s4-menu-item-trailing` | Item, with optional second line and a shortcut or value at the end |
 | `data-glass="dense"` on the menu | dense glass (90%, 96% on a phone), opt-in only: for a menu or popup whose items are sentences, over busy text. Two-line items alone do not make a menu dense; every other menu keeps the 75% float tint (GitHub #10) |
-| `role="menuitemradio|menuitemcheckbox"` + `aria-checked` | Choice items; checked items use secondary-container |
+| `role="menuitemradio|menuitemcheckbox"` + `aria-checked` | Choice items; checked items wear the strong neutral of a selected tab (`on-surface` at 34% light, 25% dark), words `on-surface` (decision 0124), a step heavier, filling in with State |
 | `.s4-menu-label`, `.s4-menu-divider` | Group label, separator |
 | `data-submenu="menu-id"` on an item | Opens that menu beside it (click, Enter, Space, the arrow toward it, or resting the pointer on it); the arrow back or Escape closes only the submenu, choosing in it closes them all. Add a trailing `<span class="s4-icon s4-menu-item-sub" data-icon="chevron-right"></span>` |
 | Built from commands | `S4.commands.menu('id', [...])` writes a whole menu (icons, check and radio items, shortcuts, submenus) from the app's [commands](#commands) |

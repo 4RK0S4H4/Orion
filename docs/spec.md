@@ -122,11 +122,22 @@ stale: fix this page. Where this page and the code disagree, see [Discrepancies]
   act on the work in front of you) and **one accent selection**, the navigation's (a strong accent highlight with a 7:1 label, 0113).
   - The rail's main action steps down to `elevated` (and neutral) by itself while the open view shows a filled button.
     [0070, 0085]
-  - The open row beside its detail and the picked day beside its pane are neutral; `data-split-open` rows do it by
-    themselves. Under 840 a list beside a closed detail shows no resting selection. [0070, 0085]
+  - **One selection language** [0124, the owner's A, A, A]: accent for where you are, neutral for what you pick. The
+    navigation is the one accent selection (0113, 0114). Chips and connected button groups invert (0105, 0111). Tabs wear the
+    strong neutral (`on-surface` at 34% light, 25% dark, 0113), and so does every row you pick: a selected or current list
+    row, a picked row, a selected tree row, a checked menu item (radio or check, not a `data-check` item), a selected
+    combobox option and a checked or picked table row, words `on-surface` and a step heavier (a table row keeps its weight;
+    a table row and a swiped face are solid, the same color mixed into their surface). 2:1 from a page or pane and 7:1 for
+    the words (`check:accent`: 2.05 and 7.22 at worst; 1.8 and 4.5 on a card, menu, rail or tinted surface). Switches,
+    checkboxes and radios keep the accent. Strips (navigation, tabs, button groups) slide; rows, the tree, menus and tables
+    fill in place with State, a menu's radio item included. Every fill that moves carries its label (0112, 0114). The page
+    checker fails a row tinted with the accent, under 1.8:1 from what it sits on, with words under 7:1 (4.5 on a tinted or
+    raised surface), and a row kind whose fill changes with no State (`bad-row-tint.html`, `bad-menu-instant.html`).
+  - The open row beside its detail and the picked day beside its pane are neutral; `data-split-open` rows wear the rows'
+    strong neutral (0124). Under 840 a list beside a closed detail shows no resting selection. [0070, 0085, 0124]
   - In any region (rail, pane, card, header) at most one accent selection fill and one filled main action; other
-    selections neutral; other buttons `elevated` or `text`; a tree's selection in a rail with a current item is neutral.
-    [0068]
+    selections neutral; other buttons `elevated` or `text`; a tree's selection in a rail is the rows' strong neutral.
+    [0068, 0124]
   - Other actions in a row or bar with the main action take `data-color="neutral"` (text `on-surface-variant`; elevated
     and tonal `on-surface`). Inside an accent band a neutral button keeps the page's neutral pair. An app's own scores
     are `on-surface-variant`. [0085]
@@ -213,6 +224,10 @@ The guide is `docs/foundations/writing.md` (copied to the skill's `references/wr
 - **No sharp corners anywhere a hover or press layer shows** (list segments 12, `--s4-shape-list-segment`; list groups 20,
   `--s4-shape-list-group`). A state layer never has a square corner, including a fused multi-select option's seam. [0025,
   round 0067]
+- A button with `data-shape="square"` rests square-ish (12; 16 at m; 28 at l and xl; never rounder than round); a selected
+  toggle keeps its shape (0023) and squares off only while pressed. The page checker fails a button, icon button, chip or
+  FAB whose corners are all 0 (`bad-button-sharp.html`; round 127 fixed a custom-property cycle that made both 0px). [0023,
+  0024, 0052, 0124]
 - **No novelty shapes**: no cookie, clover, flower or blob, no polygon, `path()` or `shape()` clip, no changing form between shapes
   (a button's pill-to-square press stays). The page checker and `check:words` fail them. [0101]
 - **Nested corners are concentric**: inner radius = outer radius minus the gap, or a full pill (the suite fails a
@@ -589,9 +604,12 @@ Do, then offer Undo, instead of "Are you sure?".
   carries a copy of each (`S4.util.inkCopies`), held still by the opposite transform, so a label and icon change exactly
   where it covers them; the real ones never change color, no timed recolor; the current destination's ring is drawn over it,
   inside the highlight in the highlight's label color (`--s4-color-on-nav-selected`, 7:1 or more; the accent ring there was
-  1:1 to 1.5:1). [0115]
+  1:1 to 1.5:1). [0115] The items of a bar or rail with the highlight are not stacks of their own (`isolation: auto`), so
+  that ring paints over the highlight (round 127: isolated, it sat under it and never showed). The icon on the highlight is
+  the label's color in both of its tones: its duotone part at 65% (3:1 or more on the highlight, 1.5:1 from its strong
+  part). [0124]
   `check:accent` proves it in every scheme (and the label's hue); the page checker fails a highlight under 3:1, a current
-  label or icon under 7:1 or with no hue on a seeded highlight, a current destination's focus ring under 3:1 on it, a recolored or
+  label or icon under 7:1 or with no hue on a seeded highlight, an icon whose duotone part is under 3:1 on it, a current destination's focus ring under 3:1 on it or inside a stack of its own (`bad-nav-ring-under.html`, `bad-nav-icon-gray.html`), a recolored or
   late label, copies off their items, a tab indicator under 1.8:1. A nav tab's hover, focus and press layer is exactly the selected highlight's box.
   [0059, 0073]
 - A stepper moves on State (round 125, under 0093): its dots' fill and color, the track and the labels' color transition, the

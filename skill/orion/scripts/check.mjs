@@ -18,6 +18,8 @@
                 whose ring is missing on a side or covered by a pinned cell or the scroll-edge cue (issue 113), small glass off its three
                 heights or not a full pill, and an amount whose decimals are smaller or quieter than its whole part (decision 0102)
                 a chart with no table of its numbers, or a chart drawn by hand in SVG with fixed colors (decision 0118, charts.mjs),
+                a selected row tinted with the accent, too faint, with dim words or changing with no State, a control with 0px
+                corners, a nav destination's focus ring painted under its highlight or a gray icon on it (decision 0124),
                 a var(--s4-*), var(--md-sys-*) or var(--md-ref-*) Orion does not define, or such a name declared by the page (an invented
                 token; with or without a fallback), and a box-shadow, text-shadow or drop-shadow in the page's own CSS (decision 0104)
      warnings – a button the page draws itself with its own hover and focus look, a font shorthand built by hand without its

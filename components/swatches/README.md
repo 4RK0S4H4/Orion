@@ -22,7 +22,7 @@ themes the app.
 | `data-show-name` on `.s4-swatches` | writes the pressed swatch's name (its `aria-label`) after the swatches; `data-show-name="id"` writes it into that element instead (an `<output>` in the group's label). Decision 0063 |
 | `--s4-swatch-color` | public knob; set from `data-seed` |
 
-**The other theme controls** live in the same script (`theme-controls`), on a connected single-select button group:
+**The other theme controls** (`theme-controls`) live with the button group (`button-group.js`, so the site bundle has them too; round 127), on a connected single-select button group:
 `data-theme-mode` (values `system`, `light`, `dark`), `data-theme-contrast` (`0`, `0.5`, `1`) and
 `data-brand-dial="surfaces|gray|page|corners|display|text|energy|displayWeight"` (values as `S4.theme` takes them: `tinted` / `neutral`,
 `serif` / `inter`, `firm` / `soft` / `round`…). Each calls `S4.theme` when picked and follows `S4.theme()` when the theme

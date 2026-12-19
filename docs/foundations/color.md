@@ -67,7 +67,8 @@ accessible scheme and no component changes.
 | Filled text fields | `surface-container-highest` |
 | Main text / secondary text | `on-surface` / `on-surface-variant` |
 | The one primary action | `primary` + `on-primary` |
-| Selected state (nav indicator, chips, tonal buttons) | `secondary-container` + `on-secondary-container` |
+| Selected state (decision 0124): where you are | the navigation's highlight, `--s4-color-nav-selected` + `--s4-color-on-nav-selected` (the one accent selection) |
+| Selected state: what you pick | chips and button groups `inverse-surface` + `inverse-on-surface`; tabs and rows (list, tree, menu, table) the strong neutral, `on-surface` at 34% light / 25% dark with `on-surface` words; switches, checkboxes, radios `primary` |
 | Standout container (FAB) | `primary-container` + `on-primary-container` |
 | Errors, destructive confirm | `error` + `on-error`, `error-container` + `on-error-container` |
 | Dividers / control outlines | `outline-variant` / `outline` |

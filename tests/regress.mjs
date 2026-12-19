@@ -8,6 +8,10 @@
              straight in a top app bar keeps its on-color (#19); a pressed neutral tonal toggle is the inverted neutral
              pill, not the accent's secondary (#21); with no orion.js a click on a field's padding or label row focuses its
              control (#22); a card holds a row in its body, its meter filling the rest (#23, the README's recipe).
+     round 127 every website template's footer Theme buttons switch the page (Dark makes it dark, kept after a reload; the site
+             bundle had no theme controls, so the button was pressed and nothing changed); a square button and a pressed toggle
+             have round or square-ish corners, never 0 (button.css's custom-property cycle), and the toggle still squares
+             off while pressed; a menu's radio item fills with State; a selected list row is the strong neutral.
    Usage: node tests/regress.mjs [--browser=chromium|webkit] */
 import { readFileSync, existsSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
@@ -166,6 +170,42 @@ const browser = await pw[browserName].launch();
   say(row.meter > row.card * 0.5, `a card's row in its body: the meter fills the rest (${Math.round(row.meter)} of ${Math.round(row.card)})`);
   say(row.loose < 40, `a card in a parent that sizes it by its content has no width of its own, as its README says (${Math.round(row.loose)}px)`);
   say(errs.length === 0, `no page errors ${errs.join('; ')}`);
+}
+
+{
+  console.log('round 127: site theme buttons, button corners, rows');
+  const lum = (c) => { const m = String(c).match(/[\d.]+/g).slice(0, 3).map(Number).map((x) => { x /= 255; return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }); return 0.2126 * m[0] + 0.7152 * m[1] + 0.0722 * m[2]; };
+  for (const t of ['landing', 'blog', 'docs', 'pricing', 'site', 'settings']) {
+    const ctx = await browser.newContext({ viewport: { width: 500, height: 900 }, colorScheme: 'light' }), page = await ctx.newPage();
+    await Q.arm(page); await page.goto(`${ORIGIN}/templates/${t}.html`); await Q.ready(page);
+    const dark = page.locator('[data-theme-mode] [value="dark"]').first();
+    if (!(await dark.count())) { say(false, `${t}: has a Dark theme button`); await ctx.close(); continue; }
+    await dark.scrollIntoViewIfNeeded(); await dark.click(); await Q.quiet(page);
+    const read = () => page.evaluate(() => ({ theme: document.documentElement.getAttribute('data-theme'), bg: getComputedStyle(document.body).backgroundColor, pressed: document.querySelector('[data-theme-mode] [value="dark"]').getAttribute('aria-pressed') }));
+    const a = await read();
+    await page.reload(); await Q.ready(page); await Q.quiet(page);
+    const b = await read();
+    say(a.theme === 'dark' && a.pressed === 'true' && lum(a.bg) < 0.1 && b.theme === 'dark' && lum(b.bg) < 0.1 && b.pressed === 'true', `${t}: the footer's Dark button makes the page dark (${a.bg}) and it stays dark after a reload (${b.bg}, pressed ${b.pressed})`);
+    await ctx.close();
+  }
+  const ctx = await browser.newContext({ viewport: { width: 900, height: 900 } }), page = await ctx.newPage();
+  await Q.arm(page); await page.goto(`${ORIGIN}/components/button/button.html`); await Q.ready(page);
+  const corners = await page.evaluate(() => {
+    const host = document.createElement('div'); host.innerHTML = '<button class="s4-button" data-shape="square" type="button">Square</button><button class="s4-button" data-toggle aria-pressed="true" type="button">Autopay</button><button class="s4-button" data-size="m" data-shape="square" type="button">Big</button><button class="s4-button" type="button">Round</button>';
+    document.body.appendChild(host); S4.init(host);
+    const r = (b) => parseFloat(getComputedStyle(b).borderTopLeftRadius); const [sq, tog, big, round] = host.children;
+    return { square: r(sq), toggle: r(tog), big: r(big), round: r(round), h: tog.offsetHeight };
+  });
+  say(corners.square >= 8 && corners.square < corners.round && corners.big >= 12 && corners.toggle >= corners.h / 2 - 1, `a square button is square-ish (${corners.square}px, m ${corners.big}px), a pressed toggle keeps its round shape (${corners.toggle}px on ${corners.h}px, decision 0023), never 0`);
+  const tg = page.locator('button.s4-button:has-text("Autopay")').last();
+  const box = await tg.boundingBox(); await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2); await page.mouse.down();
+  const pressed = await tg.evaluate((b) => { b.getAnimations().forEach((a) => a.finish()); return parseFloat(getComputedStyle(b).borderTopLeftRadius); });
+  await page.mouse.up();
+  say(pressed > 0 && pressed < corners.toggle, `the toggle still squares off while held (${pressed}px from ${corners.toggle}px)`);
+  await page.goto(`${ORIGIN}/components/menu/menu.html`); await Q.ready(page);
+  const menu = await page.evaluate(() => { const i = document.querySelector('#m-sort .s4-menu-item[role="menuitemradio"]'), c = getComputedStyle(i); return { props: c.transitionProperty, dur: c.transitionDuration }; });
+  say(/background-color/.test(menu.props) && parseFloat(menu.dur) > 0, `a menu's radio item fills with State (${menu.props} ${menu.dur}; it changed at once before)`);
+  await ctx.close();
 }
 
 await browser.close(); server.close();

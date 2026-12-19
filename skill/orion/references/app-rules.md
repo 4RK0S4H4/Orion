@@ -41,7 +41,8 @@ Orion is a language, not a kit of parts: design the app from what it does, then 
   (`color.md`, "A fixed brand paints on the first frame"), so it is back before the first paint.
 - Use roles, never hex: page `surface`; cards and panes `surface-container-low`; menus and nav `surface-container`;
   dialogs `surface-container-high`; fields `surface` (Quiet Box); text `on-surface`, secondary text
-  `on-surface-variant`; selection `secondary-container`; the one main action `primary`; standout container (FAB)
+  `on-surface-variant`; selection: the navigation's highlight is the one accent selection, what you pick is neutral (chips and
+  button groups inverted, tabs and rows the strong neutral; decision 0124); the one main action `primary`; standout container (FAB)
   `primary-container`; errors `error`. If you're reaching for a hex value, there is a role for it.
 - Raise contrast with `S4.theme({ contrast: 0.5 | 1 })`, never by darkening one color.
 
@@ -105,6 +106,7 @@ Orion is a language, not a kit of parts: design the app from what it does, then 
 - **States:** every list, table and pane sits in `.s4-states` with `data-when` parts for loading (skeleton rows), empty, error (Try Again) and offline. Never a blank box or a lone spinner. `S4.states.load(el, promise)`.
 - **Forms:** `<form class="s4-form">`: errors appear on leaving a field, never while typing; settings use `data-autosave` and a `.s4-form-status` ("Saved"), no Save button; reversible actions just happen and offer Undo.
 - **Direct manipulation:** `data-reorder` + `.s4-drag-handle` (works with a finger; always also a keyboard path), `data-swipe` rows on phones, `data-selectable` + `.s4-selection-bar` for acting on several.
+- **One selection language (decision 0124):** accent for where you are (the nav bar's or rail's highlight, the one accent selection), neutral for what you pick: chips and connected button groups invert, tabs and every row you pick (a selected list, tree, menu or combobox row, a checked or picked table row) wear the strong neutral of a selected tab with `on-surface` words, switches, checkboxes and radios keep the accent. Strips slide, rows fill in place with State. Never give a selected row an accent tint of your own; the page checker fails it.
 - **Selecting several (decision 0078):** one model for tables, trees, listboxes and select-several lists: click, Shift+click and Ctrl/⌘+click; Shift and Ctrl with the arrows, Home, End and Page keys; Space, Shift+Space, Ctrl/⌘+A, Escape; touch unchanged. Use those components (never your own selection code; the checker fails it) and read a table's selection with `table.selection()` or `s4-change` `type: 'select'` (patterns.md, Selecting several).
 - **Command palette:** opens with mod+K or `data-palette` and lists the app's `S4.commands` (desktop apps: see Desktop windows above); `S4.palette.register([...])` adds to the same list.
 - **Resizable panes:** `data-resizable data-resize-key="name"` on a `.s4-split`.

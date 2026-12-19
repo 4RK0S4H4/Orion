@@ -17,6 +17,11 @@ It also warns on more than one filled action on the first screen (0070), and fai
 
 It fails a chart with no table of its numbers (a bare `data-no-table`; `data-no-table="#id"` must name a table on the page) and a chart drawn by hand in SVG whose marks have fixed colors: draw it with `.s4-chart` and `data-chart` (decision 0118).
 
+It fails a selected row (list, tree, menu, combobox, a checked or picked table row) tinted with the accent, under 1.8:1 from
+what it sits on or with words under 7:1, and a row whose fill changes with no State (decision 0124: rows wear the tab's
+strong neutral); a button, chip or FAB whose corners are all 0 (never sharp); a current nav destination whose focus ring is
+painted under the highlight or whose icon's duotone part is under 3:1 on it.
+
 On a site page (`body.s4-site`) at 390 it fails anything you tap that is under 44 by 44 (a link inside running text
 aside; a button's 48px hit area counts) and a field with text under 16px, which Safari zooms into (decision 0121).
 
