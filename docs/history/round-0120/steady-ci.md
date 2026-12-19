@@ -46,7 +46,15 @@ that the round then fixed) and single red jobs in WebKit or Firefox. The single 
   the four Chromium jobs of the last green run on `main` (3 minutes each).
 
 ## Wall time
-See the numbers in the report of this round (filled in once the last CI runs finished).
+Before, the last green runs on `main` with no queue (`b96218c`, `00be03a`): 13.5 and 12.7 minutes from start to end, the
+longest job a Firefox shard (13.1 and 12.3 minutes: its suite about 4.5 minutes and its reach passes 6.8 to 7.5), then the
+checker proofs (10.9 to 11.2 minutes) and the page checker (9.3); 117 to 127 job-minutes in 16 heavy jobs. With
+CI shared by several builders this round, a run's start-to-end time was mostly queue, so the numbers that compare are the
+jobs': the longest job is now 8.2 to 9.3 minutes (a WebKit shard: suite, reach passes and its quarter of the dial presets),
+the checker proofs 5.7 (`test:checker` 615 to 315 seconds), the page checker 4.1 (`test:pages` 514 to 192 seconds),
+`site-misc` 2.8 (4.3), a Firefox shard 6 to 8.5; 94 to 98 job-minutes in 15 heavy jobs. With no queue the run should end in
+about 9 minutes instead of 13. The system libraries came from the cache: the Playwright step took 18 to 51 seconds in every
+job (it took 3 minutes in two jobs of the run before, when the mirror was slow).
 
 ## The rail snap (Firefox)
 The one red run (2026-12-16, Firefox, `components/base/themes.html` at 1280 light) said "rail moving back, 0%: something
