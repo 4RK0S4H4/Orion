@@ -1,6 +1,7 @@
 name: Check
 on:
   push:
+    branches-ignore: [round117/speed]   # TEMP (round 117 development only; removed before merge)
   pull_request:
 
 # A newer push to the same branch cancels the run it supersedes. Never on main: every commit on main runs to the end, so its

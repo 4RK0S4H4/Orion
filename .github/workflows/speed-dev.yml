@@ -1,0 +1,16 @@
+# TEMP: round 117 development only (removed before merge). Runs just the speed test on its branch, so measuring does not
+# take the shared CI's full suite on every push.
+name: Speed (dev)
+on:
+  push:
+    branches: [round117/speed]
+jobs:
+  speed:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/playwright
+        with:
+          browser: chromium
+      - run: npm run test:speed -- --report
