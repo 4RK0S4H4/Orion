@@ -8,11 +8,13 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import vm from 'node:vm';
+import { memoColor } from './color-memo.mjs';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const T = JSON.parse(readFileSync(join(root, 'tokens/tokens.json'), 'utf8')).tokens;
 const sandbox = { window: {} };
-vm.runInNewContext(readFileSync(join(root, 'components/assets/m3color.js'), 'utf8'), sandbox);
-const M3 = sandbox.window.M3Color;
+const ENGINE = readFileSync(join(root, 'components/assets/m3color.js'), 'utf8');
+vm.runInNewContext(ENGINE, sandbox);
+const M3 = memoColor(sandbox.window.M3Color);   /* the same answers, each scheme worked out once (round 126) */
 
 const val = (name, mode) => parseFloat(mode === 'light' ? T[name].value : (T[name].modes?.[mode] ?? T[name].value));
 const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
@@ -24,6 +26,9 @@ const hue = (h) => { const s = 0.7, l = 0.45, k = (n) => (n + h / 30) % 12, a = 
 const tokenScheme = (mode) => Object.fromEntries(Object.keys(T).filter((n) => n.startsWith('--md-sys-color-')).map((n) => [n.slice(15), mode === 'light' ? T[n].value : (T[n].modes?.[mode] ?? T[n].value)]));
 const schemeOf = (seed, v, mode) => (seed === '#000000' ? tokenScheme(mode) : M3.scheme(seed, v, mode === 'dark', 0));
 const seeds = [['#000000', ['monochrome']], ...Array.from({ length: 24 }, (_, i) => [hue(i * 15), ['vibrant', 'tonal', 'fidelity', 'expressive']])];
+
+/* every seeded scheme below, worked out on worker threads first with the same engine (round 126) */
+await M3.prefill(ENGINE, [false, true].flatMap((dark) => seeds.filter(([seed]) => seed !== '#000000').flatMap(([seed, variants]) => variants.map((v) => [seed, v, dark, 0]))));
 
 let failures = 0, worstAll = Infinity;
 for (const mode of ['light', 'dark']) {

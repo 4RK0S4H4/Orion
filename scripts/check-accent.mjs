@@ -10,11 +10,17 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import vm from 'node:vm';
+import { memoColor } from './color-memo.mjs';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const T = JSON.parse(readFileSync(join(root, 'tokens/tokens.json'), 'utf8')).tokens;
 const sandbox = { window: {} };
-vm.runInNewContext(readFileSync(join(root, 'components/assets/m3color.js'), 'utf8'), sandbox);
-const M3 = sandbox.window.M3Color;
+/* the engine's quantizer (seedsFromPixels, behind the picture suggestions at the end) starts its clusters from Math.random;
+   here that is a fixed sequence, so this check gives the same answer on every run (round 126: before, the worst accent on a
+   neutral surface moved between 4.27 and 4.30 from run to run with the night picture's suggestions) */
+const SEEDED = 'Math.random = ((a) => () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; })(126);\n';
+const ENGINE = SEEDED + readFileSync(join(root, 'components/assets/m3color.js'), 'utf8');
+vm.runInNewContext(ENGINE, sandbox);
+const M3 = memoColor(sandbox.window.M3Color);   /* the same answers, each scheme worked out once (round 126) */
 const core = readFileSync(join(root, 'components/core/core.js'), 'utf8');
 const ACCENTS = JSON.parse((core.match(/S4\.theme\.accents = (\{[^}]+\})/) || [, '{}'])[1].replace(/'/g, '"').replace(/(\w+):/g, '"$1":'));
 
@@ -29,6 +35,10 @@ const seeds = [...Array.from({ length: 24 }, (_, i) => [hue(i * 15), ['vibrant',
   ...Object.entries(ACCENTS).filter(([, v]) => v && v !== '#000000').map(([, v]) => [v, [...new Set(['vibrant', auto(v)])]])];
 const SURFACES = ['surface', 'surface-container-lowest', 'surface-container-low', 'surface-container', 'surface-container-high', 'surface-container-highest', 'surface-dim', 'surface-bright'];
 const neutral = (role, dark) => { const t = T['--md-sys-color-' + role]; return dark ? (t.modes?.dark ?? t.value) : t.value; };
+
+/* every scheme the sweeps below ask for (each seed in its variants and tonal, light and dark), worked out on worker threads
+   first with the same engine; the sweeps then read them from memory, in their own order */
+await M3.prefill(ENGINE, [false, true].flatMap((dark) => seeds.flatMap(([seed, variants]) => [...new Set(['tonal', ...variants])].map((v) => [seed, v, dark, 0]))));
 
 let failures = 0, n = 0; const worst = { text: Infinity, shape: Infinity };
 for (const dark of [false, true]) for (const [seed, variants] of seeds) for (const v of variants) {

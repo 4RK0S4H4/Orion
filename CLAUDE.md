@@ -86,7 +86,7 @@ something, so the next session can pick up cold.
 
 ```sh
 npm run build    # tokens -> tokens.css/ts/json; icons -> icons.js; components -> orion.css/js; skill assets + generated references
-npm run check    # token validation + WCAG pairs, icons, glass guarantee (97 schemes), any-accent check (216 schemes), FAB labels with any seed, motion patterns, banned phrases, font coverage (check:font), clipboard, budgets and stale output, public API (check:api)
+npm run check    # every check:* side by side (scripts/check-all.mjs, about 30s on 4 cores; check:<name> runs one): token validation + WCAG pairs, icons, glass guarantee (97 schemes), any-accent check (216 schemes), FAB labels with any seed, chart series, motion patterns, banned phrases, font coverage (check:font), clipboard, budgets and stale output, public API (check:api)
 node skill/orion/scripts/check.mjs page.html [--out dir]   # page checker: 390 dark + 1280 light, contrast, overflow, lint
 ```
 
