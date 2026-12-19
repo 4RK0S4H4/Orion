@@ -5827,7 +5827,7 @@ S4.register('table', function (scope) {
     if (fromUrl) { this.state = fromUrl.state; this.view = fromUrl.view || (this.views.filter(function (v) { return same(v.state, fromUrl.state); })[0] || {}).id || null; }
     else { var v = this.viewOf(this.view); this.state = copy(v ? v.state : blank()); }
     if (this.target && this.target.table) this.target.table.addEventListener('s4-change', function (e) {
-      if (e.detail.type === 'sort' && !self.applying) { self.state.sort = e.detail.direction === 'none' ? null : { field: e.detail.field, dir: e.detail.direction }; self.after(false); }
+      if (e.detail.type === 'sort' && !self.applying) { self.state.sort = e.detail.direction === 'none' ? null : { field: e.detail.field, dir: e.detail.direction }; self.drawn = true; self.after(false); }   /* the table has drawn its new order: apply does not draw it again (issue 24) */
       if (e.detail.type === 'update' || e.detail.type === 'edit') self.counts();
       /* rows added, removed or put back by the app (decision 0076): the count line and the panel's counts follow the table */
       if (e.detail.type === 'view' && !self.applying) { self.counts(); self.announce(); }
@@ -5979,7 +5979,8 @@ S4.register('table', function (scope) {
         var active = Object.keys(this.state.f).some(function (k) { var v = self.state.f[k]; return Array.isArray(v) ? v.length : v && (v.min != null || v.max != null); });
         t.pred = active ? function (r) { return self.test(r); } : null;
         t.query = norm(this.state.q); t.searchFields = this.opts.searchFields || null;
-        if (this.state.sort) t.sort(this.state.sort.field, this.state.sort.dir);
+        if (this.drawn) this.drawn = false;
+        else if (this.state.sort) t.sort(this.state.sort.field, this.state.sort.dir);
         else t.sort(null);
       }
       this.applying = false;
