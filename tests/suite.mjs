@@ -435,8 +435,12 @@ async function use(page, add, phone) {
     const menus = await page.evaluate(() => { const seen = new Set(), out = []; document.querySelectorAll('[data-menu]').forEach((b) => { const id = b.dataset.menu; const r = b.getBoundingClientRect(); if (!seen.has(id) && r.width && !b.closest('[hidden], dialog:not([open])')) { seen.add(id); out.push(id); } }); return out; });
     for (const id of menus) {
       const b = (await visible(`[data-menu="${id}"]`))[0]; if (!b) continue;
+      /* no menu still open or on its way out: in a menu bar, pointing at another item while one is open switches to its menu,
+         and the click would then close it again (Firefox, CI 2026-12-19: "not shown") */
+      await until(() => ![...document.querySelectorAll('.s4-menu')].some((m) => m.matches(':popover-open') || m._s4closing));
       if (!(await click(b, `menu button for "${id}"`))) continue;
       await settle(480);
+      await until((id) => { const m = document.getElementById(id), r = m && m.getBoundingClientRect(); return !!r && r.width > 0 && r.height > 0; }, id);
       const f = await fits(id); if (f) add(`menu "${id}" ${f}`);
       (await page.evaluate(nestAudit)).forEach(add);
       (await page.evaluate(edgeAudit)).forEach(add);                      /* decision 0088 */
