@@ -24,7 +24,8 @@
                 the page writes or renders uses (decision 0104), more than one filled button in one area, more than one filled accent action or more than one accent
                 selection fill on the first screen (decisions 0070, 0082), an accent tonal, elevated or text button in
                 the filled main action's row or bar (decision 0085), labels that look sentence case
-   Saves a full-page screenshot per viewport in --out (default ./s4-check). Exit code 1 when there are errors. */
+   Saves a full-page screenshot per viewport in --out (default ./s4-check). Exit code 1 when there are errors.
+   What it checks and where each rule lives, for a building session: references/checker.md. */
 import { readFileSync, mkdirSync, existsSync } from 'node:fs';
 import { resolve, dirname, basename, join, parse, sep } from 'node:path';
 import { createServer } from 'node:http';
@@ -567,4 +568,5 @@ for (const page of pages) {
 await browser.close();
 for (const { srv } of servers.values()) srv.close();
 console.log(`\n${errorCount} error(s), ${warnCount} warning(s).${errorCount ? ' Fix the errors and run it again.' : ''}`);
+if (errorCount || warnCount) console.log('Each message names its decision; what the checker checks, and which reference holds each rule: references/checker.md (the Orion skill).');
 process.exit(errorCount ? 1 : 0);
