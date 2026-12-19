@@ -52,10 +52,21 @@ const CONDITIONS = typeof args.conditions === 'string' ? ALL_CONDITIONS.filter((
 const SETTLE = 1000;   /* ms watched after each input: long tasks, layouts and script in that window belong to the interaction */
 
 /* ---------- budgets ----------
-   inp and long at 390x6 (ms, medians), forced at 390x4 (forced layouts in one traced run). Generous on purpose: CI machines vary,
-   and the guard is for a real regression (thrash, a storm), not for a few milliseconds. DEFAULT applies to every interaction. */
-const DEFAULT = { inp: 400, long: 600, forced: 40 };
-const BUDGETS = {};
+   inp and long: medians at 390x6, in yardsticks (the machine's own speed under that throttle, measured first; about 68 ms on a
+   GitHub runner, so 6 is about 400 ms there); forced: forced layouts in one traced run at 390x4, a count that does not depend on
+   the machine. Set in round 117 at about two to three times what each interaction measured after its fixes, so CI machines
+   that differ do not fail them, and a real regression (thrash, a loop that lays out, a storm) does. DEFAULT applies to all. */
+const DEFAULT = { inp: 6, long: 10, forced: 12 };
+const BUDGETS = {
+  'showcase: nav destination': { forced: 14 },                   /* 8: the pill, the shared axis, the title, the scroll to top */
+  'showcase: button group': { inp: 8 },                          /* 3.6 */
+  'showcase: typing': { forced: 15 },                            /* 9, all the browser's own (text input lays out) */
+  'showcase: scroll table': { forced: 14 },                      /* 8: one a frame, the table's edge cue */
+  'dashboard: nav destination': { forced: 14 },                  /* 8 */
+  'data-table: search typing': { long: 14, forced: 24 },         /* 7.4 yardsticks of long tasks; 17 forced over three keys */
+  'data-table: sort column': { inp: 9 },                         /* 4.5 */
+  'docs: keymap layer switch': { forced: 6 },                    /* 2 (34 before round 117) */
+};
 const budget = (id) => Object.assign({}, DEFAULT, BUDGETS[id] || {});
 
 /* ---------- what is measured in the page ---------- */
@@ -310,13 +321,14 @@ for (const cond of CONDITIONS) {
 }
 
 /* ---------- verdicts ---------- */
-console.log('\n=== budgets (inp and long: 390x6 medians, forced: 390x4 traced run) ===');
+const Y = yard['390x6'] || 68;
+console.log(`\n=== budgets (inp and long: 390x6 medians in yardsticks of ${Math.round(Y)} ms; forced: 390x4 traced run) ===`);
 let badCaught = null;
 for (const x of INTERACTIONS) {
   const b = budget(x.id), s6 = results['390x6'] && results['390x6'][x.id], s4 = results['390x4'] && results['390x4'][x.id];
-  const over = [];
-  if (s6 && s6.inp != null && x.kind !== 'scroll' && s6.inp > b.inp) over.push(`input to next paint ${Math.round(s6.inp)} ms > ${b.inp}`);
-  if (s6 && s6.longMs > b.long) over.push(`long tasks ${Math.round(s6.longMs)} ms > ${b.long}`);
+  const over = [], y = (ms) => (ms / Y).toFixed(1);
+  if (s6 && s6.inp != null && x.kind !== 'scroll' && s6.inp > b.inp * Y) over.push(`input to next paint ${Math.round(s6.inp)} ms (${y(s6.inp)} yardsticks) > ${b.inp}`);
+  if (s6 && s6.longMs > b.long * Y) over.push(`long tasks ${Math.round(s6.longMs)} ms (${y(s6.longMs)} yardsticks) > ${b.long}`);
   if (s4 && s4.forced != null && s4.forced > b.forced) over.push(`forced layouts ${s4.forced} > ${b.forced}`);
   if (!s6 && !s4) { console.log(`  -     ${x.id}: not measured under throttle`); continue; }
   if (x.bad) { badCaught = over.length > 0; console.log(`  ${badCaught ? 'ok  ' : 'FAIL'}  ${x.id}: the guard ${badCaught ? 'catches it (' + over.join('; ') + ')' : 'does not catch it: the budgets are blind to thrash'}`); continue; }

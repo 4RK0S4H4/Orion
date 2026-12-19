@@ -47,11 +47,10 @@ S4.navPill = function (box) {
     var b = box.getBoundingClientRect(), ox = b.left + box.clientLeft - box.scrollLeft, oy = b.top + box.clientTop - box.scrollTop, cur = box.querySelector('.s4-nav-item[aria-current]:not([aria-current="false"])'), g, all = items();
     var gs = all.map(function (it) { return it.getClientRects().length && geometry(it, ox, oy); });
     copies(ox, oy);
-    all.forEach(function (it, i) {
-      var e = gs[i];
+    gs.forEach(function (e, i) {
       if (!e) return;
-      if (it == cur) g = e;
-      it.style.cssText += ';--_hl-ix:' + e.ix + 'px;--_hl-iy:' + e.iy + 'px;--_hl-h:' + e.h + 'px';
+      if (all[i] == cur) g = e;
+      all[i].style.cssText += ';--_hl-ix:' + e.ix + 'px;--_hl-iy:' + e.iy + 'px;--_hl-h:' + e.h + 'px';
     });
     if (!g) { pill.style.setProperty('--_w', '0px'); return; }
     pill.toggleAttribute('data-animate', !!animate && !S4.motion.reduced());

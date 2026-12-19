@@ -1,5 +1,5 @@
 # TEMP: round 117 development only (removed before merge). Runs just the speed test on its branch, so measuring does not
-# take the shared CI's full suite on every push.
+# take the shared CI's full suite on every push: the round's base first (same machine, same test), then this branch.
 name: Speed (dev)
 on:
   push:
@@ -7,10 +7,17 @@ on:
 jobs:
   speed:
     runs-on: ubuntu-24.04
-    timeout-minutes: 40
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/playwright
         with:
           browser: chromium
-      - run: npm run test:speed -- --report
+      - name: Before (the round's base, b96218c)
+        run: |
+          git fetch --depth=1 origin b96218c9b915624384e18694fff16bb2fa571280
+          git worktree add /tmp/before FETCH_HEAD
+          cp tests/fixtures/speed-tabs.html tests/fixtures/bad-speed-thrash.html /tmp/before/tests/fixtures/
+          SPEED_ROOT=/tmp/before node tests/speed.mjs --report
+      - name: After (this branch)
+        run: npm run test:speed

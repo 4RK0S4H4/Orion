@@ -49,8 +49,7 @@
   function mirror(app, source, index) {
     app.querySelectorAll('.s4-nav-bar, .s4-nav-rail').forEach(function (nav) {
       if (nav === source || nav.closest('.s4-app') !== app) return;
-      var items = nav.querySelectorAll('.s4-nav-item');
-      items.forEach(function (x, i) { if (i === index) x.setAttribute('aria-current', 'page'); else x.removeAttribute('aria-current'); });
+      nav.querySelectorAll('.s4-nav-item').forEach(function (x, i) { if (i === index) x.setAttribute('aria-current', 'page'); else x.removeAttribute('aria-current'); });
     });
   }
 

@@ -1023,14 +1023,13 @@
      not the same words around new numbers swaps instead. Both land as plain text; out of sight, or under reduced motion
      for roll, the text is simply written. roll(el, value, shown) and swap(el, text, from, shown): shown (optional) says whether el is on screen, read by a caller that changes
      many at once (the site's keymap rolls 47 keys), so it reads them all before the first write instead of one layout each (issue 24). */
-  function on(el, v) { return v == null ? el.getClientRects().length : v; }
   function land(el, to, ms) {
     el._s4to = to;
     clearTimeout(el._s4land); el._s4land = setTimeout(function () { if (el._s4to === to) { el.textContent = to; el.removeAttribute('data-s4-rolling'); } }, ms + 40);
   }
   function part(cls, from, to) { var s = document.createElement('span'); s.appendChild(document.createElement('span')).textContent = to; s.className = cls; s.setAttribute('data-s4-skip', ''); s.setAttribute('data-from', from); return s; }
   function swap(el, to, from, v) {
-    var t = timing(el, 'state'), off = !on(el, v) || !t.duration;
+    var t = timing(el, 'state'), off = !(v == null ? el.getClientRects().length : v) || !t.duration;
     if (el.classList.contains('s4-icon')) {
       var reg = window.S4_ICONS, old = el.querySelector('svg:not([data-s4-out])');
       el.setAttribute('data-icon', to); el.dataset.s4Drawn = to;
@@ -1051,7 +1050,7 @@
     var to = String(value), from = el._s4to != null ? el._s4to : el.textContent, a = from.split(NUM), b = to.split(NUM), n = function (x) { return parseFloat(x.replace(/[^\d.-]/g, '')); };
     if (from !== to && (a.length !== b.length || a.some(function (p, i) { return !(i % 2) && p !== b[i]; }))) return swap(el, to, from, v);
     if (from === to && el._s4to === to) return;   /* already there, or rolling there */
-    if (from === to || M.reduced() || !on(el, v)) { el._s4to = to; el.textContent = to; return; }
+    if (from === to || M.reduced() || !(v == null ? el.getClientRects().length : v)) { el._s4to = to; el.textContent = to; return; }
     var dir = n(to) < n(from) ? 'down' : 'up', f = document.createDocumentFragment(), q = '';
     b.forEach(function (p, i) {
       var o = i % 2 ? a[i] : p, k = Math.max(o.length, p.length), x, y;
@@ -1352,8 +1351,7 @@ S4.register('fab', function (scope) {
   function mirror(app, source, index) {
     app.querySelectorAll('.s4-nav-bar, .s4-nav-rail').forEach(function (nav) {
       if (nav === source || nav.closest('.s4-app') !== app) return;
-      var items = nav.querySelectorAll('.s4-nav-item');
-      items.forEach(function (x, i) { if (i === index) x.setAttribute('aria-current', 'page'); else x.removeAttribute('aria-current'); });
+      nav.querySelectorAll('.s4-nav-item').forEach(function (x, i) { if (i === index) x.setAttribute('aria-current', 'page'); else x.removeAttribute('aria-current'); });
     });
   }
 
@@ -1878,11 +1876,10 @@ S4.navPill = function (box) {
     var b = box.getBoundingClientRect(), ox = b.left + box.clientLeft - box.scrollLeft, oy = b.top + box.clientTop - box.scrollTop, cur = box.querySelector('.s4-nav-item[aria-current]:not([aria-current="false"])'), g, all = items();
     var gs = all.map(function (it) { return it.getClientRects().length && geometry(it, ox, oy); });
     copies(ox, oy);
-    all.forEach(function (it, i) {
-      var e = gs[i];
+    gs.forEach(function (e, i) {
       if (!e) return;
-      if (it == cur) g = e;
-      it.style.cssText += ';--_hl-ix:' + e.ix + 'px;--_hl-iy:' + e.iy + 'px;--_hl-h:' + e.h + 'px';
+      if (all[i] == cur) g = e;
+      all[i].style.cssText += ';--_hl-ix:' + e.ix + 'px;--_hl-iy:' + e.iy + 'px;--_hl-h:' + e.h + 'px';
     });
     if (!g) { pill.style.setProperty('--_w', '0px'); return; }
     pill.toggleAttribute('data-animate', !!animate && !S4.motion.reduced());
@@ -2109,10 +2106,6 @@ S4.register('tabs', function (scope) {
 
     /* ---------- panels: shared axis ---------- */
     var axisState = {};
-    function swap(from, to, dir) {   /* shared axis from motion/motion.js */
-      if (!to) { if (from) from.hidden = true; return; }
-      S4.transition.sharedAxis(from, to, dir, axisState);
-    }
 
     function reveal(tab, smooth) {
       if (!list.hasAttribute('data-scrollable')) return;
@@ -2137,7 +2130,8 @@ S4.register('tabs', function (scope) {
       });
       /* hide any panel left over from an interrupted switch */
       all.forEach(function (t) { var p = panelOf(t); if (p && t !== tab && t !== old) p.hidden = true; });
-      swap(old ? panelOf(old) : null, panelOf(tab), dir);
+      var from = old && panelOf(old), to = panelOf(tab);   /* shared axis from motion/motion.js */
+      if (to) S4.transition.sharedAxis(from, to, dir, axisState); else if (from) from.hidden = true;
       place(true);
       reveal(tab, true);
       S4.util.emit(list, 's4-change', { tab: tab, index: all.indexOf(tab), panel: panelOf(tab) });

@@ -31,10 +31,6 @@ S4.register('tabs', function (scope) {
 
     /* ---------- panels: shared axis ---------- */
     var axisState = {};
-    function swap(from, to, dir) {   /* shared axis from motion/motion.js */
-      if (!to) { if (from) from.hidden = true; return; }
-      S4.transition.sharedAxis(from, to, dir, axisState);
-    }
 
     function reveal(tab, smooth) {
       if (!list.hasAttribute('data-scrollable')) return;
@@ -59,7 +55,8 @@ S4.register('tabs', function (scope) {
       });
       /* hide any panel left over from an interrupted switch */
       all.forEach(function (t) { var p = panelOf(t); if (p && t !== tab && t !== old) p.hidden = true; });
-      swap(old ? panelOf(old) : null, panelOf(tab), dir);
+      var from = old && panelOf(old), to = panelOf(tab);   /* shared axis from motion/motion.js */
+      if (to) S4.transition.sharedAxis(from, to, dir, axisState); else if (from) from.hidden = true;
       place(true);
       reveal(tab, true);
       S4.util.emit(list, 's4-change', { tab: tab, index: all.indexOf(tab), panel: panelOf(tab) });
