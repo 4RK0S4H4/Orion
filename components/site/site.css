@@ -51,8 +51,7 @@
     display: inline-flex;
     align-items: center;
     gap: var(--s4-space-1);
-    padding-block: var(--s4-space-3);    /* a 44px target that takes the line's own room: the padding runs into the bar's (issue #32) */
-    margin-block: calc(var(--s4-space-2) * -1);
+    padding-block: var(--s4-space-1);
     color: inherit;
     font-weight: var(--md-sys-typescale-label-large-weight);
     text-underline-offset: 0.2em;
@@ -831,7 +830,7 @@
     text-underline-offset: 0.2em;
     transition: color var(--s4-motion-state);
   }
-  @media (pointer: coarse) { .s4-site-footer a:not([class]) { min-block-size: var(--s4-size-touch-target); } }   /* a finger gets a full row; a mouse keeps the close list (issue #32) */
+  @media (width < 840px), (pointer: coarse) { .s4-site-footer a:not([class]) { min-block-size: var(--s4-size-touch-target); min-inline-size: var(--s4-size-touch-target); } }   /* a phone or a finger gets a full touch target; a mouse on a wide page keeps the close list (issue #32) */
   .s4-site-footer a:not([class]):hover { color: var(--md-sys-color-on-surface); text-decoration: underline; }
   .s4-site-footer-base {
     display: flex;
@@ -926,9 +925,10 @@
   .s4-post-featured > div { display: grid; justify-items: start; gap: var(--s4-space-4); }
   .s4-post-featured > div > * { margin: 0; }
   .s4-post-featured h2 a, .s4-post h3 a { color: inherit; text-decoration: none; }
-  /* a heading that is a link (a post, a project) is a 44px target or more on a phone: an inline link's padding grows what a
-     finger hits and moves no line (issue #32) */
-  .s4-site :is(h2, h3, h4) > a:not([class]) { padding-block: var(--s4-space-3); }
+  /* the announcement's link and a heading that is a link (a post, a project) take a full touch target, as a button does:
+     a layer over the link that moves no line and leaves the focus ring on the words (issue #32) */
+  :is(.s4-announce, .s4-site :is(h2, h3, h4)) > a:not([class]) { position: relative; }
+  :is(.s4-announce, .s4-site :is(h2, h3, h4)) > a:not([class])::after { content: ""; position: absolute; inset: 50% 0 auto; block-size: max(100%, var(--s4-size-touch-target)); transform: translateY(-50%); }
   .s4-post-featured h2 a:hover, .s4-post h3 a:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.15em; }
   .s4-posts { display: grid; margin: 0; padding: 0; list-style: none; }
   .s4-post {

@@ -870,7 +870,7 @@ Do, then offer Undo, instead of "Are you sure?".
 - On a phone [0121]: the header carries the top safe area (an announcement above it takes it instead); the side padding
   includes the side safe area; the menu and the docs panel open under the header and the button that opened them
   (`--_below`), never over them, and stop short of the home indicator and the sides; everything you tap is at least 44 by
-  44 (a link in running text aside: footer links a full row on a coarse pointer, headings that are links padded); fields
+  44 (a link in running text aside: footer links a full target under 840 or on a coarse pointer, the announcement's link and headings that are links a 48px layer); fields
   have 16px text or more (Safari zooms into a smaller one). `npm run test:sitephone`; the page checker's `phone.mjs`.
 - Five site templates: landing, pricing, blog, docs, site (studio). [0057]
 

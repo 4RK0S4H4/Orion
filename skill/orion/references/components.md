@@ -3429,8 +3429,8 @@ not an app: no app shell, no nav bar. Big type is fluid and the space between se
 
 - Keep `viewport-fit=cover` in the meta viewport. The header carries the top safe area (an announcement above it takes it
   instead), the side padding carries the side safe area, and the menu and docs panel stop short of the home indicator.
-- Everything you tap is at least 44 by 44: footer links are a full row on a touch screen, a heading that is a link gets
-  padding that grows what a finger hits. Fields keep 16px text. `npm run test:sitephone` measures all of it as an iPhone.
+- Everything you tap is at least 44 by 44: footer links are a full target on a phone or a touch screen, a heading that is
+  a link takes a 48px layer over it, as a button does. Fields keep 16px text. `npm run test:sitephone` measures all of it as an iPhone.
 
 ### When to use what
 

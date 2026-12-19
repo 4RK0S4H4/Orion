@@ -31,9 +31,11 @@ iPhone, 390 and 430 wide, with the safe areas a page drawn under the status bar 
    `site.js` sets `--_below` as one opens, so neither covers the header, its own button or an announcement. Both stop short
    of the home indicator and of the side safe areas. They are one rule now (`:is(.s4-site-menu, .s4-docs-nav)`).
 4. **Everything you tap on a site page is at least 44 by 44 on a phone**, a link inside running text aside:
-   - footer links are a full touch-target row on a coarse pointer (a mouse keeps the close list);
-   - the announcement's link grows its padding into the bar's own (no line moves);
-   - a heading that is a link (a post, a project) gets inline padding, which grows what a finger hits and moves no line;
+   - footer links are a full touch target (48 by 48 at least) under 840 wide or on a coarse pointer (a mouse on a wide
+     page keeps the close list);
+   - the announcement's link and a heading that is a link (a post, a project) take a 48px layer over them, as a button's
+     `::after` does: no line moves and the focus ring stays on the words (padding grew the ring and cut it at the top of
+     the page);
    - the docs template's edit link is `.s4-site-more`.
 5. **A field on a site page has 16px text or more on a phone**, or Safari zooms the whole page in when it is focused (a
    compact density is for a desktop window).

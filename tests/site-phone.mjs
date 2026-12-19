@@ -197,10 +197,18 @@ async function panelFlow(p, sel, label, I, page, view, y) {
   const fail = (w) => { r.ok = false; r.notes.push(w); bad(page, view, `${label}${y ? ' (scrolled)' : ''}: ${w}`); };
   const btn = p.locator(sel).first();
   if (!(await btn.isVisible())) return null;
-  /* a tap on the button; when something covers it, that is the finding (Escape closes what is open, and the run goes on) */
-  const tapButton = async (why) => {
-    try { await btn.tap({ timeout: 2500 }); }
-    catch (e) { const by = (/<(\w+)[^>]*>[^<]*<\/\w+> from <(\w+)[^>]*class="([^"]*)"/.exec(e.message) || []).slice(1).join(' '); fail(`${why}: the button cannot be tapped, ${by || 'something'} covers it`); await p.keyboard.press('Escape'); }
+  /* a finger on the button where it is drawn (nothing scrolls first, as nothing does under a finger); when something covers
+     it, that is the finding (Escape closes what is open, and the run goes on) */
+  const tapButton = async (why, again) => {
+    const at = await p.evaluate((sel) => {
+      const b = document.querySelector(sel), r = b.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+      if (y < 0 || y > innerHeight) { b.scrollIntoView({ block: 'center', behavior: 'instant' }); return { scroll: true }; }
+      const hit = document.elementFromPoint(x, y);
+      return { x: Math.round(x), y: Math.round(y), covered: !hit || b.contains(hit) ? null : (hit.closest('[class]') || hit).className.toString().split(/\s+/).slice(0, 2).join('.') };
+    }, sel);
+    if (at.scroll) { if (again) { fail(`${why}: the button is off the screen`); return; } await Q.quiet(p); return tapButton(why, true); }
+    if (at.covered) { fail(`${why}: the button cannot be tapped, .${at.covered} covers it`); await p.keyboard.press('Escape'); }
+    else await p.touchscreen.tap(at.x, at.y);
     await Q.quiet(p);
   };
   await scrollTo(p, y);
