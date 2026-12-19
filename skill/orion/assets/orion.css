@@ -2876,7 +2876,8 @@
      <span class="s4-icon" data-icon="add"></span>Label
    </button>
    Defaults: filled, size s (40), round. Toggle buttons add aria-pressed (and data-toggle so orion.js flips it).
-   Shape: pills at rest that square off while pressed (Orion shape morph); a selected toggle stays square-ish.
+   Shape: pills at rest that square off while pressed (Orion shape morph); data-shape="square" rests square-ish (the size's
+   square corner, never rounder than round); a selected toggle keeps its shape (decision 0023: toggles no longer square off).
    Every value comes from tokens. Component internals use --_ names: don't set them from app CSS. */
 @layer s4.components {
   .s4-button {
@@ -2885,9 +2886,11 @@
     --_pad: var(--s4-space-4);
     --_gap: var(--s4-space-2);
     --_icon: var(--s4-size-icon-small);
-    --_radius: min(calc(var(--_h) / 2), var(--s4-shape-button));   /* fully round = half the height. A literal 9999px makes the press/toggle morph sit unseen until its last few percent, then snap, and in a connected group squashes the other corners */
+    --_radius-round: min(calc(var(--_h) / 2), var(--s4-shape-button));   /* fully round = half the height. A literal 9999px makes the press/toggle morph sit unseen until its last few percent, then snap, and in a connected group squashes the other corners */
+    --_radius-square: var(--md-sys-shape-corner-medium);
+    --_radius: var(--_radius-round);   /* never var(--_radius-selected) where that reads --_radius: a cycle makes both invalid, and the corner 0 */
     --_radius-pressed: var(--s4-shape-button-pressed);
-    --_radius-selected: var(--_radius);
+    --_radius-selected: var(--_radius-round);
     --_font: var(--md-sys-typescale-label-large-font);
     --_size: var(--md-sys-typescale-label-large-size);
     --_line: var(--md-sys-typescale-label-large-line-height);
@@ -2969,18 +2972,18 @@
   /* ---------- sizes (xs 32, s 40, m 56, l 96, xl 136) ---------- */
   .s4-button[data-size="xs"] { --_h: var(--s4-size-button-small); --_pad: var(--s4-space-3); --_gap: var(--s4-space-1); }
   .s4-button[data-size="m"] {
-    --_h: var(--s4-size-button-medium); --_pad: var(--s4-space-6); --_icon: var(--s4-size-icon); --_radius-pressed: var(--md-sys-shape-corner-medium); --_radius-selected: var(--_radius);
+    --_h: var(--s4-size-button-medium); --_pad: var(--s4-space-6); --_icon: var(--s4-size-icon); --_radius-pressed: var(--md-sys-shape-corner-medium); --_radius-square: var(--md-sys-shape-corner-large);
     --_font: var(--md-sys-typescale-title-medium-font); --_size: var(--md-sys-typescale-title-medium-size); --_line: var(--md-sys-typescale-title-medium-line-height); --_track: var(--md-sys-typescale-title-medium-tracking); --_weight: var(--md-sys-typescale-title-medium-weight);
   }
   .s4-button[data-size="l"] {
-    --_h: var(--s4-size-button-large); --_pad: var(--s4-space-12); --_gap: var(--s4-space-3); --_icon: var(--s4-size-icon-large); --_radius-pressed: var(--md-sys-shape-corner-large); --_radius-selected: var(--_radius);
+    --_h: var(--s4-size-button-large); --_pad: var(--s4-space-12); --_gap: var(--s4-space-3); --_icon: var(--s4-size-icon-large); --_radius-pressed: var(--md-sys-shape-corner-large); --_radius-square: var(--md-sys-shape-corner-extra-large);
     --_font: var(--md-sys-typescale-headline-small-font); --_size: var(--md-sys-typescale-headline-small-size); --_line: var(--md-sys-typescale-headline-small-line-height); --_track: var(--md-sys-typescale-headline-small-tracking); --_weight: var(--md-sys-typescale-headline-small-weight);
   }
   .s4-button[data-size="xl"] {
-    --_h: var(--s4-size-button-extra-large); --_pad: var(--s4-space-16); --_gap: var(--s4-space-4); --_icon: var(--s4-space-10); --_radius-pressed: var(--md-sys-shape-corner-large); --_radius-selected: var(--_radius);
+    --_h: var(--s4-size-button-extra-large); --_pad: var(--s4-space-16); --_gap: var(--s4-space-4); --_icon: var(--s4-space-10); --_radius-pressed: var(--md-sys-shape-corner-large); --_radius-square: var(--md-sys-shape-corner-extra-large);
     --_font: var(--md-sys-typescale-headline-large-font); --_size: var(--md-sys-typescale-headline-large-size); --_line: var(--md-sys-typescale-headline-large-line-height); --_track: var(--md-sys-typescale-headline-large-tracking); --_weight: var(--md-sys-typescale-headline-large-weight);
   }
-  .s4-button[data-shape="square"] { --_radius: var(--_radius-selected); }
+  .s4-button[data-shape="square"] { --_radius: min(var(--_radius-square), var(--_radius-round)); }
 
   /* ---------- toggle buttons (aria-pressed): unselected uses a quieter fill, selected the full color and a square shape ---------- */
   /* unselected: a step above the surface it sits on (a fixed container role went faint on a dark card, issue 58) */
@@ -2991,7 +2994,7 @@
      neutral pill a selected chip and a group's option are (0105, 0111), as outlined; not the accent's secondary tones */
   .s4-button[aria-pressed="false"]:where([data-variant="outlined"], [data-color="neutral"][data-variant="tonal"]) { --_bg: var(--md-sys-color-surface-container-highest); --_fg: var(--md-sys-color-on-surface-variant); }
   .s4-button[aria-pressed="true"]:where([data-variant="outlined"], [data-color="neutral"][data-variant="tonal"]) { --_bg: var(--md-sys-color-inverse-surface); --_fg: var(--md-sys-color-inverse-on-surface); }
-  .s4-button[aria-pressed="true"] { --_radius: var(--_radius-selected); }
+  .s4-button[aria-pressed="true"]:not([data-shape="square"]) { --_radius: var(--_radius-selected); }
 
   /* ---------- disabled (on-surface at 12% container, 38% content) ---------- */
   .s4-button.s4-button:is(:disabled, [aria-disabled="true"]) {   /* doubled class: beats every variant and toggle rule */
@@ -4065,6 +4068,10 @@
   .s4-nav-pill > * { transform: translate(calc(-1 * var(--_x, 0px)), calc(-1 * var(--_y, 0px))); }
   .s4-nav-pill[data-animate] > * { transition: transform var(--s4-motion-ink); }
   .s4-nav-pill > * > * { display: flex; align-items: center; }
+  /* the icon on the highlight is the label's color in both of its tones: its quiet duotone part at 65% (not 38 to 42%) stands
+     3:1 or more from the highlight in every scheme (it was 1.9:1, a gray icon on the highlight), its strong part 7:1, and the
+     two stay apart (1.75:1) so the drawing keeps its detail. check:accent proves it (round 127). */
+  :is(.s4-nav-pill, .s4-nav-item[aria-current]:not([aria-current="false"])) .s4-icon { --s4-icon-duo-opacity: 0.65; }
   /* under 600 the highlight takes the 32dp icon pill's corner, not a circle (round 0061); the corner dial only squares it */
   @container s4-nav-bar (width < 600px) {
     .s4-nav-bar > * { --_hl-cap: calc(var(--s4-size-nav-indicator-height) / 2); }
@@ -4072,7 +4079,10 @@
   :is(.s4-nav-bar, .s4-nav-rail-items):has(> .s4-nav-pill) { isolation: isolate; }
   /* the bar spans the screen: a spring that overshoots past the last item (lively energy) must not widen the page */
   .s4-nav-bar:has(> .s4-nav-pill) { overflow-x: auto; scrollbar-width: none; }   /* auto, not clip: at 200% text on a narrow screen whole words fill more than the bar and it scrolls inside itself (issue 78) */
-  :is(.s4-nav-bar, .s4-nav-rail-items):has(> .s4-nav-pill) > .s4-nav-item { position: relative; }
+  /* not a stack of its own (the shared state layer isolates every control, base.css): the focus ring (z 2) must paint over the
+     highlight (z 1) in the bar's stack; isolated, the whole item, ring and all, sat under the highlight and the current
+     destination's ring never showed (round 127). Its hover layer (z -1) stays under the highlight, as before. */
+  :is(.s4-nav-bar, .s4-nav-rail-items):has(> .s4-nav-pill) > .s4-nav-item { position: relative; isolation: auto; }
   :is(.s4-nav-bar, .s4-nav-rail-items):has(> .s4-nav-pill) .s4-nav-indicator::after { display: none; }
   /* the focus ring over the highlight, on the indicator's ::after (0114); on the current destination inside the highlight, in
      its label color (above, GitHub #33) */
@@ -4417,13 +4427,7 @@
   .s4-nav-rail:not([data-expanded]) .s4-tree { opacity: 0; }
   .s4-nav-rail:not([data-expanded], [data-s4-moving]) .s4-tree { display: none; }
   @starting-style { .s4-nav-rail[data-s4-moving] .s4-tree { opacity: 0; } }
-  /* one accent fill per region (0068): with a current item, a tree's selection in the rail is neutral (highest container,
-     heavier label); with none, the tree keeps its accent. */
-  .s4-nav-rail:has(.s4-nav-item[aria-current]:not([aria-current="false"])) .s4-tree-item[aria-selected="true"] > .s4-tree-row {
-    background: var(--md-sys-color-surface-container-highest);
-    color: var(--md-sys-color-on-surface);
-    font-weight: var(--md-sys-typescale-emphasized-label-large-weight);
-  }
+  /* one accent fill per region (0068): a tree's selection in the rail is the rows' strong neutral (tree.css, decision 0124) */
   .s4-nav-rail-grip {
     position: absolute;
     inset-block: 0;
@@ -5524,7 +5528,7 @@
 
 /* ---- tree/tree.css ---- */
 /* Tree view (issue 60): nested things you open and close. A file tree in a sidebar, chapters in an editor, groups of
-   records. Rows are the list's rows made small: filled selection (secondary-container), the hover box that leans in
+   records. Rows are the list's rows made small: filled selection (the strong neutral, decision 0124), the hover box that leans in
    from where the pointer came (Edges Lean, decision 0044), corners from the dial (decision 0055), nothing outlined.
    <ul class="s4-tree" role="tree" aria-label="Files">
      <li class="s4-tree-item" aria-expanded="true">
@@ -5625,10 +5629,11 @@
   }
   .s4-tree-row:active::before { opacity: var(--md-sys-state-pressed-state-layer-opacity); transform: none; }
 
-  /* selected: filled, like every selection; in a window that is not in front it turns neutral (desktop.css) */
+  /* selected: the strong neutral of a selected tab or row, words a step heavier (decision 0124); in a window that is not in front it turns quieter (desktop.css) */
   .s4-tree-item[aria-selected="true"] > .s4-tree-row {
-    background: var(--md-sys-color-secondary-container);
-    color: var(--md-sys-color-on-secondary-container);
+    background: light-dark(color-mix(in srgb, var(--md-sys-color-on-surface) 34%, transparent), color-mix(in srgb, var(--md-sys-color-on-surface) 25%, transparent));
+    color: var(--md-sys-color-on-surface);
+    font-weight: var(--md-sys-typescale-emphasized-label-large-weight);
   }
   .s4-tree-item[aria-selected="true"] > .s4-tree-row :is(.s4-icon, .s4-tree-toggle, .s4-tree-count) { color: inherit; }
   .s4-tree-item:focus-visible > .s4-tree-row { outline: var(--s4-focus-ring-width) solid var(--s4-focus-ring-color); outline-offset: calc(var(--s4-focus-ring-width) * -1); animation: s4-focus-in var(--_fi); }
@@ -5934,7 +5939,8 @@
      </li>
    </ul>
    Heights 56 / 72 / 88 follow the content (overline or supporting text = two lines, both = three) or data-lines.
-   Selected / current: aria-selected="true" or aria-current on the item → secondary-container.
+   Selected / current: aria-selected="true" or aria-current on the item → the strong neutral the selected tab wears (on-surface at
+   34% light, 25% dark), words in on-surface and the headline one step heavier (decision 0124: neutral for what you pick).
    A list inside a pane, card, dialog or sheet steps its rows 8% of on-surface away from that container (--s4-row-fill, decision 0106), so a filled row
    never has the tone of the surface it sits on. A group heading above a list in a pane or view is .s4-group-title.
    Lists are content surfaces: solid, never glass. Every value comes from tokens. */
@@ -6195,23 +6201,14 @@
   /* ---------- selected / current (after the segmented colors, so they win) ---------- */
   .s4-list-item:is([aria-selected="true"], [aria-current]:not([aria-current="false"])),
   .s4-list > li:is([aria-selected="true"], [aria-current]:not([aria-current="false"])) > .s4-list-item {
-    --_bg: var(--md-sys-color-secondary-container);
-    --_fg: var(--md-sys-color-on-secondary-container);
-    --_fg-variant: var(--md-sys-color-on-secondary-container);
-  }
-  /* the open item of a list beside its detail (data-split-open) is marked neutral: the detail's heading already names
-     it, and the screen's one accent selection belongs to the navigation (decision 0070). The highest container and the
-     heavier headline, as a tree's selection in a rail (0068). */
-  .s4-list-item[data-split-open]:is([aria-selected="true"], [aria-current]:not([aria-current="false"])),
-  .s4-list > li:is([aria-selected="true"], [aria-current]:not([aria-current="false"])) > .s4-list-item[data-split-open] {
-    --_bg: var(--md-sys-color-surface-container-highest);
+    --_bg: light-dark(color-mix(in srgb, var(--md-sys-color-on-surface) 34%, transparent), color-mix(in srgb, var(--md-sys-color-on-surface) 25%, transparent));
     --_fg: var(--md-sys-color-on-surface);
-    --_fg-variant: var(--md-sys-color-on-surface-variant);
+    --_fg-variant: var(--md-sys-color-on-surface);
   }
-  .s4-list-item[data-split-open]:is([aria-selected="true"], [aria-current]:not([aria-current="false"])) .s4-list-headline,
-  .s4-list > li:is([aria-selected="true"], [aria-current]:not([aria-current="false"])) > .s4-list-item[data-split-open] .s4-list-headline {
-    font-weight: var(--md-sys-typescale-emphasized-body-large-weight);
-  }
+  .s4-list-item:is([aria-selected="true"], [aria-current]:not([aria-current="false"])) .s4-list-headline,
+  .s4-list > li:is([aria-selected="true"], [aria-current]:not([aria-current="false"])) > .s4-list-item .s4-list-headline { font-weight: var(--md-sys-typescale-emphasized-body-large-weight); }
+  /* the open item of a list beside its detail (data-split-open) takes the same strong neutral (decision 0124; 0070 made it
+     neutral because the screen's one accent selection belongs to the navigation, and rows are now neutral everywhere) */
 
   /* with one pane at a time (under 840 the list or its detail, never both) the open item has no resting mark while the
      list is the pane shown: nothing beside it is open (decision 0085) */
@@ -6522,7 +6519,7 @@
   .s4-list:is([data-style="segmented"], :where([data-lists="segmented"] .s4-list:not([data-style]))) > [data-swipe]:is(:first-child, .s4-list-subheader + li) { border-start-start-radius: var(--s4-shape-list-group); border-start-end-radius: var(--s4-shape-list-group); }
   .s4-list:is([data-style="segmented"], :where([data-lists="segmented"] .s4-list:not([data-style]))) > [data-swipe]:is(:last-child, :has(+ .s4-list-subheader)) { border-end-start-radius: var(--s4-shape-list-group); border-end-end-radius: var(--s4-shape-list-group); }
   .s4-list:is([data-style="segmented"], :where([data-lists="segmented"] .s4-list:not([data-style]))) > [data-swipe]:not([data-picked]) > .s4-list-item:not([aria-selected="true"]) { --_swipe-bg: var(--s4-list-segment-color, var(--s4-row-fill, var(--md-sys-color-surface-container-low))); }
-  [data-swipe] > .s4-list-item[aria-selected="true"], [data-swipe][data-picked] > .s4-list-item { --_swipe-bg: var(--md-sys-color-secondary-container); }
+  [data-swipe] > .s4-list-item[aria-selected="true"], [data-swipe][data-picked] > .s4-list-item { --_swipe-bg: light-dark(color-mix(in srgb, var(--md-sys-color-on-surface) 34%, var(--s4-surface-here, var(--md-sys-color-surface))), color-mix(in srgb, var(--md-sys-color-on-surface) 25%, var(--s4-surface-here, var(--md-sys-color-surface)))); }   /* the rows' strong neutral, solid so the face still covers its actions (decision 0124) */
   .s4-swipe-actions {
     position: absolute;
     inset-block: 0;
@@ -6543,7 +6540,7 @@
   /* ---------- select several ---------- */
   [data-selectable] > [data-picked] > .s4-list-item,
   [data-selectable] > [data-picked].s4-card,
-  [data-selectable] > tr[data-picked] { background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }
+  [data-selectable] > tr[data-picked] { background: light-dark(color-mix(in srgb, var(--md-sys-color-on-surface) 34%, transparent), color-mix(in srgb, var(--md-sys-color-on-surface) 25%, transparent)); color: var(--md-sys-color-on-surface); --_fg-variant: var(--md-sys-color-on-surface); }   /* the rows' strong neutral (decision 0124) */
   /* a picked row's avatar turns into a check */
   [data-selectable] > [data-picked] .s4-list-leading > .s4-avatar { --_bg: var(--md-sys-color-primary); color: transparent; }
   [data-selectable] > [data-picked] .s4-list-leading > .s4-avatar::after {
@@ -7151,9 +7148,12 @@
     .s4-table :is(tbody, thead) [data-check] .s4-checkbox:hover:not(:has(> input:disabled)) .s4-checkbox-box { transform: scale(1.1); }
   }
   .s4-table :is(tbody, thead) [data-check] .s4-checkbox:active:not(:has(> input:disabled)) .s4-checkbox-box { transform: scale(0.9); }
-  .s4-table tbody tr:has(> [data-check] input:checked) {
-    background: var(--md-sys-color-secondary-container);
-    color: var(--md-sys-color-on-secondary-container);
+  /* a checked or picked row: the strong neutral of a selected tab or row, solid (on-surface over the table's own surface, so a
+     pinned cell is the same color), words in on-surface (decision 0124) */
+  .s4-table tbody tr:is(:has(> [data-check] input:checked), [data-picked]) {
+    --_row-bg: light-dark(color-mix(in srgb, var(--md-sys-color-on-surface) 34%, var(--_table-bg, var(--s4-surface-here, var(--md-sys-color-surface)))), color-mix(in srgb, var(--md-sys-color-on-surface) 25%, var(--_table-bg, var(--s4-surface-here, var(--md-sys-color-surface)))));
+    background: var(--_row-bg);
+    color: var(--md-sys-color-on-surface);
   }
 
   /* ---------- clickable rows: tr[tabindex] ----------
@@ -7303,12 +7303,6 @@
 @layer s4.components {
   .s4-table-wrap { --_table-bg: var(--md-sys-color-surface-container-low); overflow-anchor: none; }
   .s4-table tbody tr { --_row-bg: var(--_table-bg, var(--md-sys-color-surface-container-low)); }
-  .s4-table tbody tr[data-picked] {
-    --_row-bg: var(--md-sys-color-secondary-container);
-    background: var(--md-sys-color-secondary-container);
-    color: var(--md-sys-color-on-secondary-container);
-  }
-  .s4-table tbody tr:has(> [data-check] input:checked) { --_row-bg: var(--md-sys-color-secondary-container); }
   /* the state layer is mixed into the cell's own color, so a pinned (opaque) cell shows it too */
   .s4-table tr[tabindex] > :is(td, th) { background-color: color-mix(in srgb, currentColor calc(var(--_state) * 100%), var(--_cell-bg, transparent)); }
 
@@ -10563,7 +10557,7 @@
     outline-offset: calc(var(--s4-focus-ring-width) * -1);
   }
   .s4-combobox-option[data-active]::before { opacity: var(--md-sys-state-hover-state-layer-opacity); }
-  .s4-combobox-option[aria-selected="true"] { background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }
+  .s4-combobox-option[aria-selected="true"] { background: light-dark(color-mix(in srgb, var(--md-sys-color-on-surface) 34%, transparent), color-mix(in srgb, var(--md-sys-color-on-surface) 25%, transparent)); color: var(--md-sys-color-on-surface); font-weight: var(--md-sys-typescale-emphasized-label-large-weight); }   /* the rows' strong neutral (decision 0124) */
   .s4-combobox-option[aria-selected="true"] .s4-menu-item-supporting { color: inherit; }
   .s4-combobox-check { flex: none; margin-inline-start: auto; visibility: hidden; color: inherit; }
   .s4-combobox-option[aria-selected="true"] > .s4-combobox-check { visibility: visible; }
@@ -13107,6 +13101,7 @@
     text-align: start;
     cursor: pointer;
     --s4-icon-size: var(--s4-size-icon-small);
+    transition: background-color var(--s4-motion-state), color var(--s4-motion-state);
   }
   .s4-menu-item > .s4-icon { color: var(--md-sys-color-on-surface-variant); }
   .s4-menu-item-text { flex: 1; min-width: 0; }
@@ -13125,8 +13120,9 @@
   .s4-menu-item > .s4-kbd { background: transparent; padding-inline-end: 0; }
   @media (forced-colors: active) { .s4-menu-item[data-check][aria-checked="true"] > .s4-icon:first-child { forced-color-adjust: auto; } }
   .s4-menu-item:focus-visible { outline-offset: calc(var(--s4-focus-ring-width) * -1); }
-  /* selected (radio or checkbox items): secondary container, like every other selection in */
-  .s4-menu-item[aria-checked="true"] { background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }
+  /* selected (radio or checkbox items): the strong neutral of a selected tab or row, words a step heavier, filling in with
+     State like every row (decision 0124; it changed at once before, against 0093) */
+  .s4-menu-item[aria-checked="true"] { background: light-dark(color-mix(in srgb, var(--md-sys-color-on-surface) 34%, transparent), color-mix(in srgb, var(--md-sys-color-on-surface) 25%, transparent)); color: var(--md-sys-color-on-surface); font-weight: var(--md-sys-typescale-emphasized-label-large-weight); }
   .s4-menu-item[aria-checked="true"] > .s4-icon { color: inherit; }
   .s4-menu-item:is(:disabled, [aria-disabled="true"]) { color: color-mix(in srgb, var(--md-sys-color-on-surface) calc(var(--md-sys-state-disabled-content-opacity) * 100%), transparent); }
   .s4-menu-item[data-color="error"] { color: var(--md-sys-color-error); }

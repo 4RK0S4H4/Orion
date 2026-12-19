@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Known Bad: A Gray Icon on the Nav Highlight</title>
+<!-- Known-bad fixture (round 127). tests/checker.mjs expects the page checker to FAIL this page: with no seed, the icon on the
+     nav highlight keeps the page's duotone opacity (0.4, as before round 127), so its quiet part is a mid gray on the light
+     highlight in dark mode (about 2.4:1) while the label beside it is crisp. Never "fix" it. -->
+<link rel="stylesheet" href="../../components/orion.css">
+<style>
+  .ng-old .s4-icon { --s4-icon-duo-opacity: 0.4; }
+</style>
+</head>
+<body>
+<main style="padding: 16px; display: grid; gap: 16px">
+  <h1>Home</h1>
+  <nav class="s4-nav-bar ng-old" aria-label="Main">
+    <a class="s4-nav-item" href="#home" aria-current="page"><span class="s4-nav-indicator"><span class="s4-icon" data-icon="home"></span></span><span class="s4-nav-label">Home</span></a>
+    <a class="s4-nav-item" href="#bills"><span class="s4-nav-indicator"><span class="s4-icon" data-icon="bills"></span></span><span class="s4-nav-label">Bills</span></a>
+    <a class="s4-nav-item" href="#settings"><span class="s4-nav-indicator"><span class="s4-icon" data-icon="settings"></span></span><span class="s4-nav-label">Settings</span></a>
+  </nav>
+</main>
+<script src="../../components/assets/icons.js"></script>
+<script src="../../components/orion.js"></script>
+</body>
+</html>

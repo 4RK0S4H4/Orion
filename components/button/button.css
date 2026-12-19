@@ -4,7 +4,8 @@
      <span class="s4-icon" data-icon="add"></span>Label
    </button>
    Defaults: filled, size s (40), round. Toggle buttons add aria-pressed (and data-toggle so orion.js flips it).
-   Shape: pills at rest that square off while pressed (Orion shape morph); a selected toggle stays square-ish.
+   Shape: pills at rest that square off while pressed (Orion shape morph); data-shape="square" rests square-ish (the size's
+   square corner, never rounder than round); a selected toggle keeps its shape (decision 0023: toggles no longer square off).
    Every value comes from tokens. Component internals use --_ names: don't set them from app CSS. */
 @layer s4.components {
   .s4-button {
@@ -13,9 +14,11 @@
     --_pad: var(--s4-space-4);
     --_gap: var(--s4-space-2);
     --_icon: var(--s4-size-icon-small);
-    --_radius: min(calc(var(--_h) / 2), var(--s4-shape-button));   /* fully round = half the height. A literal 9999px makes the press/toggle morph sit unseen until its last few percent, then snap, and in a connected group squashes the other corners */
+    --_radius-round: min(calc(var(--_h) / 2), var(--s4-shape-button));   /* fully round = half the height. A literal 9999px makes the press/toggle morph sit unseen until its last few percent, then snap, and in a connected group squashes the other corners */
+    --_radius-square: var(--md-sys-shape-corner-medium);
+    --_radius: var(--_radius-round);   /* never var(--_radius-selected) where that reads --_radius: a cycle makes both invalid, and the corner 0 */
     --_radius-pressed: var(--s4-shape-button-pressed);
-    --_radius-selected: var(--_radius);
+    --_radius-selected: var(--_radius-round);
     --_font: var(--md-sys-typescale-label-large-font);
     --_size: var(--md-sys-typescale-label-large-size);
     --_line: var(--md-sys-typescale-label-large-line-height);
@@ -97,18 +100,18 @@
   /* ---------- sizes (xs 32, s 40, m 56, l 96, xl 136) ---------- */
   .s4-button[data-size="xs"] { --_h: var(--s4-size-button-small); --_pad: var(--s4-space-3); --_gap: var(--s4-space-1); }
   .s4-button[data-size="m"] {
-    --_h: var(--s4-size-button-medium); --_pad: var(--s4-space-6); --_icon: var(--s4-size-icon); --_radius-pressed: var(--md-sys-shape-corner-medium); --_radius-selected: var(--_radius);
+    --_h: var(--s4-size-button-medium); --_pad: var(--s4-space-6); --_icon: var(--s4-size-icon); --_radius-pressed: var(--md-sys-shape-corner-medium); --_radius-square: var(--md-sys-shape-corner-large);
     --_font: var(--md-sys-typescale-title-medium-font); --_size: var(--md-sys-typescale-title-medium-size); --_line: var(--md-sys-typescale-title-medium-line-height); --_track: var(--md-sys-typescale-title-medium-tracking); --_weight: var(--md-sys-typescale-title-medium-weight);
   }
   .s4-button[data-size="l"] {
-    --_h: var(--s4-size-button-large); --_pad: var(--s4-space-12); --_gap: var(--s4-space-3); --_icon: var(--s4-size-icon-large); --_radius-pressed: var(--md-sys-shape-corner-large); --_radius-selected: var(--_radius);
+    --_h: var(--s4-size-button-large); --_pad: var(--s4-space-12); --_gap: var(--s4-space-3); --_icon: var(--s4-size-icon-large); --_radius-pressed: var(--md-sys-shape-corner-large); --_radius-square: var(--md-sys-shape-corner-extra-large);
     --_font: var(--md-sys-typescale-headline-small-font); --_size: var(--md-sys-typescale-headline-small-size); --_line: var(--md-sys-typescale-headline-small-line-height); --_track: var(--md-sys-typescale-headline-small-tracking); --_weight: var(--md-sys-typescale-headline-small-weight);
   }
   .s4-button[data-size="xl"] {
-    --_h: var(--s4-size-button-extra-large); --_pad: var(--s4-space-16); --_gap: var(--s4-space-4); --_icon: var(--s4-space-10); --_radius-pressed: var(--md-sys-shape-corner-large); --_radius-selected: var(--_radius);
+    --_h: var(--s4-size-button-extra-large); --_pad: var(--s4-space-16); --_gap: var(--s4-space-4); --_icon: var(--s4-space-10); --_radius-pressed: var(--md-sys-shape-corner-large); --_radius-square: var(--md-sys-shape-corner-extra-large);
     --_font: var(--md-sys-typescale-headline-large-font); --_size: var(--md-sys-typescale-headline-large-size); --_line: var(--md-sys-typescale-headline-large-line-height); --_track: var(--md-sys-typescale-headline-large-tracking); --_weight: var(--md-sys-typescale-headline-large-weight);
   }
-  .s4-button[data-shape="square"] { --_radius: var(--_radius-selected); }
+  .s4-button[data-shape="square"] { --_radius: min(var(--_radius-square), var(--_radius-round)); }
 
   /* ---------- toggle buttons (aria-pressed): unselected uses a quieter fill, selected the full color and a square shape ---------- */
   /* unselected: a step above the surface it sits on (a fixed container role went faint on a dark card, issue 58) */
@@ -119,7 +122,7 @@
      neutral pill a selected chip and a group's option are (0105, 0111), as outlined; not the accent's secondary tones */
   .s4-button[aria-pressed="false"]:where([data-variant="outlined"], [data-color="neutral"][data-variant="tonal"]) { --_bg: var(--md-sys-color-surface-container-highest); --_fg: var(--md-sys-color-on-surface-variant); }
   .s4-button[aria-pressed="true"]:where([data-variant="outlined"], [data-color="neutral"][data-variant="tonal"]) { --_bg: var(--md-sys-color-inverse-surface); --_fg: var(--md-sys-color-inverse-on-surface); }
-  .s4-button[aria-pressed="true"] { --_radius: var(--_radius-selected); }
+  .s4-button[aria-pressed="true"]:not([data-shape="square"]) { --_radius: var(--_radius-selected); }
 
   /* ---------- disabled (on-surface at 12% container, 38% content) ---------- */
   .s4-button.s4-button:is(:disabled, [aria-disabled="true"]) {   /* doubled class: beats every variant and toggle rule */

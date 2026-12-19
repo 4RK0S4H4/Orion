@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Known Bad: A Focus Ring Under the Nav Highlight</title>
+<!-- Known-bad fixture (round 127). tests/checker.mjs expects the page checker to FAIL this page: its destinations are stacks of
+     their own (isolation: isolate, as the shared state layer made every nav item before round 127), so the current
+     destination's keyboard focus ring, drawn on its indicator over the highlight, is painted under the highlight and never
+     shows. Never "fix" it. -->
+<link rel="stylesheet" href="../../components/orion.css">
+<style>
+  .nu-old .s4-nav-item { isolation: isolate; }
+</style>
+</head>
+<body>
+<main style="padding: 16px; display: grid; gap: 16px">
+  <h1>Bills</h1>
+  <nav class="s4-nav-bar nu-old" aria-label="Main">
+    <a class="s4-nav-item" href="#home"><span class="s4-nav-indicator"><span class="s4-icon" data-icon="home"></span></span><span class="s4-nav-label">Home</span></a>
+    <a class="s4-nav-item" href="#bills" aria-current="page"><span class="s4-nav-indicator"><span class="s4-icon" data-icon="bills"></span></span><span class="s4-nav-label">Bills</span></a>
+    <a class="s4-nav-item" href="#settings"><span class="s4-nav-indicator"><span class="s4-icon" data-icon="settings"></span></span><span class="s4-nav-label">Settings</span></a>
+  </nav>
+</main>
+<script src="../../components/assets/icons.js"></script>
+<script src="../../components/orion.js"></script>
+</body>
+</html>

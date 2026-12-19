@@ -503,6 +503,7 @@ for (const page of pages) {
       (r.sharp || []).forEach((x) => errors.add(`${at} ${x}: no sharp corner where a hover or press layer shows (decision 0025); a joined fill keeps the option's own round corner on its layer (button-group.css)`));
       (r.nav || []).forEach((x) => errors.add(`${at} ${x}: the highlight is a rounded rectangle that holds the icon and the label (nav-bar.css; never give .s4-nav-pill its own corner)`));
       (r.loud || []).forEach((x) => errors.add(`${at} ${x}: a status is a tint (no data-tone, or success, warning, info, error; the accent tones draw as a wash); only the state that needs action now is warm`));
+      (r.rows || []).forEach((x) => errors.add(`${at} ${x}`));   /* one selection language: rows in the strong neutral, filling in with State (decision 0124) */
       (r.allChip || []).forEach((x) => errors.add(`${at} ${x}: no chip for everything (decision 0070); give the set data-select="single" data-clearable, where none pressed is everything and pressing the pressed chip clears it`));
       r.filled.forEach((x) => warnings.add(`more than one filled button in an area: ${x}`));
       (r.screenSelected || []).forEach((x) => warnings.add(`${at} more than one accent selection on one screen at rest (decisions 0070, 0082: the navigation's selection is the one accent selection; others are neutral, as the Ink Track is): ${x}`));

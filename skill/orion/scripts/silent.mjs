@@ -39,7 +39,7 @@ export async function knownClasses() {
 }
 
 export function silentAudit() {
-  const out = { unknown: [], broken: [], container: [], loud: [], nav: [], overfull: [], reach: [], select: [], copy: [], sharp: [], shape: [], chip: [] };
+  const out = { unknown: [], broken: [], container: [], loud: [], nav: [], overfull: [], reach: [], select: [], copy: [], sharp: [], shape: [], chip: [], rows: [] };
   const TRUNCATES = '.s4-timeline-label, .s4-app-bar-title, .s4-app-bar-collapsed-title, .s4-titlebar-title, .s4-date-picker-value';   /* the five places of decision 0058 (a doc tab's label, the sixth, 0062, ends in an ellipsis on one line and is never split) */
   const known = new Set(window.__s4known || []);
   const skip = (e) => !!e.closest('[data-s4-skip], iframe, template, pre, code, .s4-code, svg, [hidden], [inert], [aria-hidden="true"], .s4-visually-hidden');
@@ -51,6 +51,10 @@ export function silentAudit() {
      option in the Ink Track). Read at rest: the layer's corners are computed whether or not it shows. */
   for (const el of document.querySelectorAll('.s4-button, .s4-icon-button, .s4-chip, .s4-fab')) {
     if (skip(el) || !shown(el)) continue;
+    /* never sharp (decisions 0023, 0024, 0052): a control whose own corners are all 0 (round 127: a custom-property cycle in
+       button.css made a square button and a pressed toggle 0px, and the layer check below saw nothing wrong: all four agree) */
+    const cs = getComputedStyle(el), own = ['borderTopLeftRadius', 'borderTopRightRadius', 'borderBottomRightRadius', 'borderBottomLeftRadius'].map((k) => parseFloat(cs[k]) || 0);
+    if (Math.max(...own) < 0.5) { out.sharp.push(`${path(el)} ("${(el.getAttribute('aria-label') || el.textContent).trim().replace(/\s+/g, ' ').slice(0, 20)}") has sharp corners (0px): a control is round or square-ish, never sharp (decisions 0023, 0024, 0052)`); continue; }
     const b = getComputedStyle(el, '::before');
     if (b.content === 'none' || b.display === 'none') continue;
     const corners = ['borderTopLeftRadius', 'borderTopRightRadius', 'borderBottomRightRadius', 'borderBottomLeftRadius'].map((k) => parseFloat(b[k]) || 0);
@@ -364,6 +368,9 @@ export function silentAudit() {
       const fg = el && rgba(getComputedStyle(el).color); if (!fg) continue;
       const l = ratio(over(fg, pill), pill);
       if (l < 7) out.chip.push(`the current destination "${name}" has its ${what} only ${l.toFixed(2)}:1 on its highlight (at least 7:1, crisp, not muted; decision 0113) in ${path(box)}`);
+      /* round 127: a duotone icon's quiet part is the same color at --s4-icon-duo-opacity; on the highlight it stands 3:1 too */
+      const duo = what === 'icon' && el.querySelector('svg [opacity]') ? parseFloat(getComputedStyle(el).getPropertyValue('--s4-icon-duo-opacity')) : NaN;
+      if (duo >= 0) { const q = ratio(over([fg[0], fg[1], fg[2], fg[3] * duo], pill), pill); if (q < 3) out.chip.push(`the current destination "${name}" has an icon whose quiet duotone part is only ${q.toFixed(2)}:1 on its highlight (at least 3:1: a gray icon on the highlight; the icon follows the label's color in both tones, nav-bar.css) in ${path(box)}`); }
       else if (okChroma(pill) >= 0.04 && okChroma(over(fg, pill)) < 0.025) out.chip.push(`the current destination "${name}" has ${what === "icon" ? "an" : "a"} ${what} with no hue (${getComputedStyle(el).color}) on its colored highlight: white, black or gray reads odd on an accent; it is the accent itself, very light or very dark (decision 0114) in ${path(box)}`);
     }
     /* GitHub #33: the current destination's focus ring is drawn on its highlight, so it stands 3:1 from it (the accent ring on
@@ -372,6 +379,41 @@ export function silentAudit() {
     let ring = null;
     if (!tabs) { const st = cur.getAttribute('style'); cur.style.setProperty('caret-color', 'var(--s4-focus-ring-color)'); ring = rgba(getComputedStyle(cur).caretColor); if (st === null) cur.removeAttribute('style'); else cur.setAttribute('style', st); }
     if (ring) { const q = ratio(over(ring, pill), pill); if (q < 3) out.chip.push(`the current destination "${name}" draws its keyboard focus ring only ${q.toFixed(2)}:1 on its highlight (at least 3:1: the ring on the highlight is the highlight's own label color, GitHub #33) in ${path(box)}`); }
+    /* round 127: the ring is drawn on the indicator's ::after (z 2) over the highlight (z 1) only if the item is not a stack of
+       its own (isolation, a z-index, a transform, opacity under 1, a filter): inside one, ring and all sit under the highlight */
+    if (!tabs) { const c = getComputedStyle(cur); if (c.isolation === 'isolate' || c.zIndex !== 'auto' || c.transform !== 'none' || +c.opacity < 1 || c.filter !== 'none' || c.willChange !== 'auto') out.chip.push(`the current destination "${name}" is a stack of its own (isolation ${c.isolation}, z-index ${c.zIndex}${c.transform !== 'none' ? ', a transform' : ''}${+c.opacity < 1 ? ', opacity' : ''}${c.filter !== 'none' ? ', a filter' : ''}${c.willChange !== 'auto' ? ', will-change' : ''}): its keyboard focus ring is painted under the highlight and never shows (round 127) in ${path(box)}`); }
+  }
+  /* one selection language (decision 0124, rows A): a selected list, tree, menu or combobox row and a checked or picked table row
+     wear the strong neutral of a selected tab, not an accent tint (a second accent selection beside the navigation's, 0070):
+     its fill no more colorful than what it sits on, at least 1.8:1 from it, its words 7:1 on it (4.5 on a tinted or raised
+     surface). Measured from what the browser paints, the row's layers over its ground. A row whose fill is transparent draws no
+     mark of its own (the open item under 840, decision 0085) and is left alone. */
+  const ROWS = ['.s4-list-item:is([aria-selected="true"], [aria-current]:not([aria-current="false"]))', '.s4-list > li:is([aria-selected="true"], [aria-current]:not([aria-current="false"])) > .s4-list-item',
+    '[data-selectable] > [data-picked] > .s4-list-item', ':root:not([data-window-blurred]) .s4-tree-item[aria-selected="true"] > .s4-tree-row', '.s4-menu-item[aria-checked="true"]:not([data-check])',
+    '.s4-combobox-option[aria-selected="true"]', 'tbody tr:has(> [data-check] input:checked)', 'tr[data-picked]'].join(', ');
+  const seenRow = new Set();
+  for (const row of document.querySelectorAll(ROWS)) {
+    if (skip(row) || !shown(row) || row.matches('.s4-nav-item, :disabled, [aria-disabled="true"]')) continue;
+    const fill = rgba(getComputedStyle(row).backgroundColor); if (!fill) continue;
+    const under = ground(row.parentElement), seen = over(fill, under), kind = row.matches('tr') ? 'table row' : row.matches('.s4-menu-item') ? 'menu item' : row.matches('.s4-tree-row') ? 'tree row' : 'list row';
+    const words = row.querySelector('.s4-list-headline, .s4-tree-label, .s4-menu-item-text') || row, fg = rgba(getComputedStyle(words).color);
+    const name = (words.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 30), key = kind + name; if (seenRow.has(key)) continue; seenRow.add(key);
+    const b = ratio(seen, under), w = fg ? ratio(over(fg, seen), seen) : 21, wf = okChroma(under) > 0.012 || row.closest('.s4-menu, .s4-card, .s4-dialog, .s4-sheet, .s4-bottom-sheet, .s4-side-sheet, .s4-nav-rail') ? 4.5 : 7;
+    if (okChroma(seen) > Math.max(okChroma(under), fg ? okChroma(fg) : 0) + 0.012) out.rows.push(`the selected ${kind} "${name}" is tinted with the accent (${getComputedStyle(row).backgroundColor}): a row you pick wears the strong neutral of a selected tab (on-surface at 34% light, 25% dark), the navigation keeps the one accent selection in ${path(row)}`);
+    else if (b < 1.8) out.rows.push(`the selected ${kind} "${name}" is only ${b.toFixed(2)}:1 from what it sits on (at least 1.8:1; the strong neutral is 2:1) in ${path(row)}`);
+    if (w < wf) out.rows.push(`the selected ${kind} "${name}" has its words only ${w.toFixed(2)}:1 on its fill (at least ${wf}:1) in ${path(row)}`);
+  }
+  /* rows fill in place with State (decision 0124, motion A; 0093, nothing just changes): a list, tree, menu (radio and check
+     items) or combobox row and a table row move their fill and words with a background-color and color transition; a menu's
+     radio item changed at once before round 127. Read at rest, closed menus too; skipped with reduced motion. */
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches && document.documentElement.getAttribute('data-motion') !== 'reduced') {
+    const kinds = [['list row', '.s4-list-item'], ['tree row', '.s4-tree-row'], ['menu item', '.s4-menu-item:is([role="menuitemradio"], [role="menuitemcheckbox"], [aria-checked]):not([data-check])'], ['combobox option', '.s4-combobox-option'], ['table row', '.s4-table tbody tr']];
+    for (const [kind, sel] of kinds) {
+      const el = [...document.querySelectorAll(sel)].find((e) => !e.closest('template, iframe, [data-s4-skip]')); if (!el) continue;
+      const c = getComputedStyle(el), props = c.transitionProperty.split(',').map((x) => x.trim()), ds = c.transitionDuration.split(',').map(parseFloat);
+      const k = props.findIndex((x) => x === 'background-color' || x === 'background' || x === 'all');
+      if (k < 0 || !(ds[k % ds.length] > 0)) out.rows.push(`a ${kind} (${path(el)}) changes its selection fill at once (transition ${c.transitionProperty} ${c.transitionDuration}): rows fill in place with State, var(--s4-motion-state) (decisions 0124, 0093)`);
+    }
   }
   return out;
 }

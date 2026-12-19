@@ -1,5 +1,5 @@
 /* Tree view (issue 60): nested things you open and close. A file tree in a sidebar, chapters in an editor, groups of
-   records. Rows are the list's rows made small: filled selection (secondary-container), the hover box that leans in
+   records. Rows are the list's rows made small: filled selection (the strong neutral, decision 0124), the hover box that leans in
    from where the pointer came (Edges Lean, decision 0044), corners from the dial (decision 0055), nothing outlined.
    <ul class="s4-tree" role="tree" aria-label="Files">
      <li class="s4-tree-item" aria-expanded="true">
@@ -100,10 +100,11 @@
   }
   .s4-tree-row:active::before { opacity: var(--md-sys-state-pressed-state-layer-opacity); transform: none; }
 
-  /* selected: filled, like every selection; in a window that is not in front it turns neutral (desktop.css) */
+  /* selected: the strong neutral of a selected tab or row, words a step heavier (decision 0124); in a window that is not in front it turns quieter (desktop.css) */
   .s4-tree-item[aria-selected="true"] > .s4-tree-row {
-    background: var(--md-sys-color-secondary-container);
-    color: var(--md-sys-color-on-secondary-container);
+    background: light-dark(color-mix(in srgb, var(--md-sys-color-on-surface) 34%, transparent), color-mix(in srgb, var(--md-sys-color-on-surface) 25%, transparent));
+    color: var(--md-sys-color-on-surface);
+    font-weight: var(--md-sys-typescale-emphasized-label-large-weight);
   }
   .s4-tree-item[aria-selected="true"] > .s4-tree-row :is(.s4-icon, .s4-tree-toggle, .s4-tree-count) { color: inherit; }
   .s4-tree-item:focus-visible > .s4-tree-row { outline: var(--s4-focus-ring-width) solid var(--s4-focus-ring-color); outline-offset: calc(var(--s4-focus-ring-width) * -1); animation: s4-focus-in var(--_fi); }

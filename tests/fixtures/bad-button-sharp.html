@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Known Bad: Sharp Buttons</title>
+<!-- Known-bad fixture (decisions 0023, 0024, 0052: never sharp). tests/checker.mjs expects the page checker to FAIL this page: it
+     puts back button.css's custom-property cycle from before round 127 (the selected radius read the radius, and a square or
+     pressed button's radius read the selected one), so both are invalid and the square button and the pressed toggle draw
+     0px corners. Never "fix" it. -->
+<link rel="stylesheet" href="../../components/orion.css">
+<style>
+  .bs-old .s4-button { --_radius-selected: var(--_radius); }
+  .bs-old .s4-button:is([data-shape="square"], [aria-pressed="true"]) { --_radius: var(--_radius-selected); }
+</style>
+</head>
+<body>
+<main class="bs-old" style="padding: 16px; display: flex; flex-wrap: wrap; gap: 16px; align-items: center">
+  <h1>Payments</h1>
+  <button class="s4-button" data-shape="square" type="button">Square</button>
+  <button class="s4-button" data-toggle aria-pressed="true" type="button">Autopay</button>
+</main>
+<script src="../../components/assets/icons.js"></script>
+<script src="../../components/orion.js"></script>
+</body>
+</html>

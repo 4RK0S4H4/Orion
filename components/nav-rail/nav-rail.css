@@ -238,13 +238,7 @@
   .s4-nav-rail:not([data-expanded]) .s4-tree { opacity: 0; }
   .s4-nav-rail:not([data-expanded], [data-s4-moving]) .s4-tree { display: none; }
   @starting-style { .s4-nav-rail[data-s4-moving] .s4-tree { opacity: 0; } }
-  /* one accent fill per region (0068): with a current item, a tree's selection in the rail is neutral (highest container,
-     heavier label); with none, the tree keeps its accent. */
-  .s4-nav-rail:has(.s4-nav-item[aria-current]:not([aria-current="false"])) .s4-tree-item[aria-selected="true"] > .s4-tree-row {
-    background: var(--md-sys-color-surface-container-highest);
-    color: var(--md-sys-color-on-surface);
-    font-weight: var(--md-sys-typescale-emphasized-label-large-weight);
-  }
+  /* one accent fill per region (0068): a tree's selection in the rail is the rows' strong neutral (tree.css, decision 0124) */
   .s4-nav-rail-grip {
     position: absolute;
     inset-block: 0;

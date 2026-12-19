@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Known Bad: A Menu Radio That Changes at Once</title>
+<!-- Known-bad fixture (decisions 0124 and 0093). tests/checker.mjs expects the page checker to FAIL this page: its menu's radio
+     items have no transition, as before round 127, so the picked item's fill just changes. Rows fill in place with State.
+     Never "fix" it. -->
+<link rel="stylesheet" href="../../components/orion.css">
+<style>
+  .mi-old .s4-menu-item { transition: none; }
+</style>
+</head>
+<body class="mi-old">
+<main style="padding: 16px; display: grid; gap: 16px">
+  <h1>Bills</h1>
+  <div><button class="s4-button" data-variant="tonal" data-menu="mi-sort" type="button"><span class="s4-icon" data-icon="sort"></span>Sort By</button></div>
+  <div class="s4-menu" id="mi-sort" aria-label="Sort by">
+    <button class="s4-menu-item" role="menuitemradio" aria-checked="true" type="button"><span class="s4-icon" data-icon="calendar"></span>Due Date</button>
+    <button class="s4-menu-item" role="menuitemradio" aria-checked="false" type="button"><span class="s4-icon" data-icon="wallet"></span>Amount</button>
+  </div>
+</main>
+<script src="../../components/assets/icons.js"></script>
+<script src="../../components/orion.js"></script>
+</body>
+</html>

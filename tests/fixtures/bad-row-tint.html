@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Known Bad: Rows Selected in the Soft Accent Tint</title>
+<!-- Known-bad fixture (decision 0124, one selection language). tests/checker.mjs expects the page checker to FAIL this page: with
+     a blue seed the page puts back the selection rows wore before round 127, the accent's soft container (secondary-container),
+     on a selected list row, tree row and checked table row: a second accent selection beside the navigation's, 1.2:1 from the
+     rows around it in light mode. Rows wear the tab's strong neutral. Never "fix" it. -->
+<link rel="stylesheet" href="../../components/orion.css">
+<script src="../../components/orion.js" defer></script>
+<script>addEventListener('DOMContentLoaded', function () { S4.theme({ seed: 'blue' }); });</script>
+<style>
+  .rt-old .s4-list-item[aria-current="page"] { --_bg: var(--md-sys-color-secondary-container); --_fg: var(--md-sys-color-on-secondary-container); --_fg-variant: var(--md-sys-color-on-secondary-container); }
+  .rt-old .s4-tree-item[aria-selected="true"] > .s4-tree-row { background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }
+  .rt-old .s4-table tbody tr:has(> [data-check] input:checked) { --_row-bg: var(--md-sys-color-secondary-container); background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }
+</style>
+</head>
+<body>
+<main class="rt-old" style="padding: 16px; display: grid; gap: 16px">
+  <h1>Invoices</h1>
+  <ul class="s4-list" aria-label="Vendors">
+    <li><a class="s4-list-item" href="#iron" aria-current="page"><span class="s4-list-content"><span class="s4-list-headline">Iron Mountain</span></span></a></li>
+    <li><a class="s4-list-item" href="#northwind"><span class="s4-list-content"><span class="s4-list-headline">Northwind Paper</span></span></a></li>
+  </ul>
+  <ul class="s4-tree" role="tree" aria-label="Folders">
+    <li class="s4-tree-item" role="treeitem" aria-selected="true" tabindex="0"><div class="s4-tree-row"><span class="s4-icon" data-icon="folder"></span><span class="s4-tree-label">October</span></div></li>
+    <li class="s4-tree-item" role="treeitem" aria-selected="false" tabindex="-1"><div class="s4-tree-row"><span class="s4-icon" data-icon="folder"></span><span class="s4-tree-label">November</span></div></li>
+  </ul>
+  <div class="s4-table-wrap">
+    <table class="s4-table">
+      <caption>Bills to Pay</caption>
+      <thead><tr><th data-check><label class="s4-checkbox"><input type="checkbox" aria-label="Select all"><span class="s4-checkbox-box"></span></label></th><th scope="col">Vendor</th></tr></thead>
+      <tbody>
+        <tr><td data-check><label class="s4-checkbox"><input type="checkbox" checked aria-label="Select Iron Mountain"><span class="s4-checkbox-box"></span></label></td><td>Iron Mountain</td></tr>
+        <tr><td data-check><label class="s4-checkbox"><input type="checkbox" aria-label="Select Northwind Paper"><span class="s4-checkbox-box"></span></label></td><td>Northwind Paper</td></tr>
+      </tbody>
+    </table>
+  </div>
+</main>
+<script src="../../components/assets/icons.js"></script>
+</body>
+</html>

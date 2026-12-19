@@ -78,6 +78,11 @@
      bad-group-label-color.html  a button group that recolors its selected label after an 80ms wait (decision 0112)
      bad-group-label-copy.html  a button group whose labels' copies in the ink drift off their options mid-slide (decision 0112)
      bad-chip-selected.html  a selected chip under 3:1 from an unselected one (decision 0105, 2026-12-16)
+     bad-row-tint.html  a list row, tree row and checked table row selected in the old soft accent tint (decision 0124)
+     bad-menu-instant.html  a menu whose radio items change their fill at once, with no State (decisions 0124, 0093)
+     bad-button-sharp.html  a square button and a pressed toggle with 0px corners (button.css's old custom-property cycle; 0023)
+     bad-nav-ring-under.html  nav destinations that are stacks of their own, so the current one's focus ring is under the highlight (round 127)
+     bad-nav-icon-gray.html  the icon on the nav highlight at the page's duotone opacity: a gray icon on the highlight (round 127)
      bad-all-chip.html  a chip set that opens with a pressed Everything chip (decision 0070, round 125)
      bad-chip-invisible.html  chips in a card painted the card's own color, so there is no chip to see (round 0104)
      bad-site-tap.html  a site page's own links, 20px tall lines of text, too small for a finger at 390 (decision 0121)
@@ -186,6 +191,14 @@ const CASES = [
   ['bad-nav-faint.html', /the selected destination "Bills" is only [\d.]+:1 from its bar \(at least 3:1[^\n]*decision 0113/, 'a nav highlight that barely stands from its bar (decision 0113)'],
   ['bad-nav-faint.html', /the selected tab "Due" is only [\d.]+:1 from its page \(at least 1\.8:1[^\n]*decision 0113/, 'a tab indicator that barely stands from its page (decision 0113)'],
   ['bad-all-chip.html', /a pressed "Everything" chip in [^\n]*no chip for everything \(decision 0070\)/, 'a pressed chip for everything'],
+  ['bad-row-tint.html', /the selected list row "Iron Mountain" is tinted with the accent[^\n]*decision 0124|the selected list row "Iron Mountain" is tinted with the accent/, 'a list row selected in the soft accent tint (decision 0124)'],
+  ['bad-row-tint.html', /the selected tree row "October" is (tinted with the accent|only [\d.]+:1 from what it sits on)/, 'a tree row selected in the soft accent tint (decision 0124)'],
+  ['bad-row-tint.html', /the selected table row "[^"]*" is (tinted with the accent|only [\d.]+:1 from what it sits on)/, 'a checked table row in the soft accent tint (decision 0124)'],
+  ['bad-menu-instant.html', /a menu item \([^\n]*\) changes its selection fill at once[^\n]*decisions 0124, 0093/, 'a menu radio that changes at once (decisions 0124, 0093)'],
+  ['bad-button-sharp.html', /button\.s4-button \("Square"\) has sharp corners \(0px\)/, 'a square button with 0px corners (decision 0023)'],
+  ['bad-button-sharp.html', /button\.s4-button \("Autopay"\) has sharp corners \(0px\)/, 'a pressed toggle with 0px corners (decision 0023)'],
+  ['bad-nav-ring-under.html', /the current destination "Bills" is a stack of its own \(isolation isolate[^\n]*never shows/, 'a nav whose focus ring is painted under its highlight (round 127)'],
+  ['bad-nav-icon-gray.html', /the current destination "Home" has an icon whose quiet duotone part is only [\d.]+:1 on its highlight/, 'a gray icon on the nav highlight (round 127)'],
   ['bad-chip-selected.html', /the selected chip "Unpaid" is only [\d.]+:1 from an unselected one \(at least 3:1/, 'a selected chip that looks like the unselected ones'],
   ['bad-chip-invisible.html', /chip "Pay in Full" is the same color as the surface under it \(1\.00:1, at least 1\.1:1\)/, 'a chip painted the color of its card (round 0104)'],
   ['bad-window-inset.html', /Close's hover layer is 4\.0px from the title bar's top edge and 2\.0px from its right edge/, 'Close\'s layer nearer the end edge than the top edge'],

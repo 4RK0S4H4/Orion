@@ -132,6 +132,10 @@
   .s4-nav-pill > * { transform: translate(calc(-1 * var(--_x, 0px)), calc(-1 * var(--_y, 0px))); }
   .s4-nav-pill[data-animate] > * { transition: transform var(--s4-motion-ink); }
   .s4-nav-pill > * > * { display: flex; align-items: center; }
+  /* the icon on the highlight is the label's color in both of its tones: its quiet duotone part at 65% (not 38 to 42%) stands
+     3:1 or more from the highlight in every scheme (it was 1.9:1, a gray icon on the highlight), its strong part 7:1, and the
+     two stay apart (1.75:1) so the drawing keeps its detail. check:accent proves it (round 127). */
+  :is(.s4-nav-pill, .s4-nav-item[aria-current]:not([aria-current="false"])) .s4-icon { --s4-icon-duo-opacity: 0.65; }
   /* under 600 the highlight takes the 32dp icon pill's corner, not a circle (round 0061); the corner dial only squares it */
   @container s4-nav-bar (width < 600px) {
     .s4-nav-bar > * { --_hl-cap: calc(var(--s4-size-nav-indicator-height) / 2); }
@@ -139,7 +143,10 @@
   :is(.s4-nav-bar, .s4-nav-rail-items):has(> .s4-nav-pill) { isolation: isolate; }
   /* the bar spans the screen: a spring that overshoots past the last item (lively energy) must not widen the page */
   .s4-nav-bar:has(> .s4-nav-pill) { overflow-x: auto; scrollbar-width: none; }   /* auto, not clip: at 200% text on a narrow screen whole words fill more than the bar and it scrolls inside itself (issue 78) */
-  :is(.s4-nav-bar, .s4-nav-rail-items):has(> .s4-nav-pill) > .s4-nav-item { position: relative; }
+  /* not a stack of its own (the shared state layer isolates every control, base.css): the focus ring (z 2) must paint over the
+     highlight (z 1) in the bar's stack; isolated, the whole item, ring and all, sat under the highlight and the current
+     destination's ring never showed (round 127). Its hover layer (z -1) stays under the highlight, as before. */
+  :is(.s4-nav-bar, .s4-nav-rail-items):has(> .s4-nav-pill) > .s4-nav-item { position: relative; isolation: auto; }
   :is(.s4-nav-bar, .s4-nav-rail-items):has(> .s4-nav-pill) .s4-nav-indicator::after { display: none; }
   /* the focus ring over the highlight, on the indicator's ::after (0114); on the current destination inside the highlight, in
      its label color (above, GitHub #33) */

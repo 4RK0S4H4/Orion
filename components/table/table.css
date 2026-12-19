@@ -162,9 +162,12 @@
     .s4-table :is(tbody, thead) [data-check] .s4-checkbox:hover:not(:has(> input:disabled)) .s4-checkbox-box { transform: scale(1.1); }
   }
   .s4-table :is(tbody, thead) [data-check] .s4-checkbox:active:not(:has(> input:disabled)) .s4-checkbox-box { transform: scale(0.9); }
-  .s4-table tbody tr:has(> [data-check] input:checked) {
-    background: var(--md-sys-color-secondary-container);
-    color: var(--md-sys-color-on-secondary-container);
+  /* a checked or picked row: the strong neutral of a selected tab or row, solid (on-surface over the table's own surface, so a
+     pinned cell is the same color), words in on-surface (decision 0124) */
+  .s4-table tbody tr:is(:has(> [data-check] input:checked), [data-picked]) {
+    --_row-bg: light-dark(color-mix(in srgb, var(--md-sys-color-on-surface) 34%, var(--_table-bg, var(--s4-surface-here, var(--md-sys-color-surface)))), color-mix(in srgb, var(--md-sys-color-on-surface) 25%, var(--_table-bg, var(--s4-surface-here, var(--md-sys-color-surface)))));
+    background: var(--_row-bg);
+    color: var(--md-sys-color-on-surface);
   }
 
   /* ---------- clickable rows: tr[tabindex] ----------
@@ -314,12 +317,6 @@
 @layer s4.components {
   .s4-table-wrap { --_table-bg: var(--md-sys-color-surface-container-low); overflow-anchor: none; }
   .s4-table tbody tr { --_row-bg: var(--_table-bg, var(--md-sys-color-surface-container-low)); }
-  .s4-table tbody tr[data-picked] {
-    --_row-bg: var(--md-sys-color-secondary-container);
-    background: var(--md-sys-color-secondary-container);
-    color: var(--md-sys-color-on-secondary-container);
-  }
-  .s4-table tbody tr:has(> [data-check] input:checked) { --_row-bg: var(--md-sys-color-secondary-container); }
   /* the state layer is mixed into the cell's own color, so a pinned (opaque) cell shows it too */
   .s4-table tr[tabindex] > :is(td, th) { background-color: color-mix(in srgb, currentColor calc(var(--_state) * 100%), var(--_cell-bg, transparent)); }
 

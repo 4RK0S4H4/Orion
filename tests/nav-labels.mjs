@@ -146,22 +146,29 @@ for (const scheme of ['light', 'dark']) for (const [page, sel, width, what] of C
 }
 
 const BAR = '.s4-nav-bar[aria-label="Main (4 destinations)"]';
-for (const scheme of ['light', 'dark']) {
-  const p = await open('nav-bar/nav-bar.html', { colorScheme: scheme });
-  if (scheme === 'light') console.log('2. no timed recolor; the label is the accent itself');
+for (const [scheme, seed] of [['light', 'green'], ['dark', 'green'], ['light', null], ['dark', null]]) {
+  const p = await open('nav-bar/nav-bar.html', { colorScheme: scheme }, seed);
+  if (scheme === 'light' && seed) console.log('2. no timed recolor; the label is the accent itself; the icon is the label\'s color in both tones');
   const c = await p.evaluate(({ sel, PILL }) => {
     const g = document.querySelector(sel), items = [...g.querySelectorAll('.s4-nav-item')], cur = items.findIndex((b) => b.getAttribute('aria-current') === 'page'), off = cur ? 0 : 1;
     const pill = g.querySelector(PILL), copy = pill.firstElementChild.children[cur], cs = (el) => getComputedStyle(el);
     const late = items.flatMap((b) => [b, ...b.querySelectorAll('.s4-nav-indicator, .s4-icon, .s4-nav-label')]).some((b) => cs(b).transitionDelay.split(',').some((d) => parseFloat(d) > 0));
     const probe = document.createElement('i'); g.appendChild(probe); probe.style.cssText = 'position:absolute;color:var(--s4-color-on-nav-selected);background:var(--s4-color-nav-selected)'; const want = [cs(probe).color, cs(probe).backgroundColor]; probe.remove();
     return { on: cs(items[cur].querySelector('.s4-nav-label')).color, onIcon: cs(items[cur].querySelector('.s4-icon')).color, off: cs(items[off].querySelector('.s4-nav-label')).color, offIcon: cs(items[off].querySelector('.s4-icon')).color, late,
-      copy: cs(copy.querySelector('.s4-nav-label')).color, copyIcon: cs(copy.querySelector('.s4-icon')).color, pill: cs(pill).backgroundColor, want };
+      copy: cs(copy.querySelector('.s4-nav-label')).color, copyIcon: cs(copy.querySelector('.s4-icon')).color, pill: cs(pill).backgroundColor, want,
+      duo: parseFloat(cs(copy.querySelector('.s4-icon')).getPropertyValue('--s4-icon-duo-opacity')), duoParts: copy.querySelectorAll('.s4-icon svg [opacity]').length,
+      duoPainted: copy.querySelector('.s4-icon svg [opacity]') ? parseFloat(cs(copy.querySelector('.s4-icon svg [opacity]')).opacity) : null };
   }, { sel: BAR, PILL });
   const rgb = (s) => s.match(/[\d.]+/g).slice(0, 3).map(Number), lum = (c) => { const v = c.map((x) => { x /= 255; return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
   const ratio = (a, b) => { const x = lum(rgb(a)), y = lum(rgb(b)); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
   const spread = (s) => { const v = rgb(s); return Math.max(...v) - Math.min(...v); };
   expect(c.on === c.off && c.onIcon === c.offIcon && !c.late, `${scheme}: the current destination's own label and icon are the others' color, nothing waits to change color`, c);
-  expect(c.copy === c.want[0] && c.copyIcon === c.want[0] && c.pill === c.want[1] && ratio(c.copy, c.pill) >= 7 && spread(c.copy) >= 12, `${scheme}: the copy's label and icon are --s4-color-on-nav-selected on --s4-color-nav-selected, ${ratio(c.copy, c.pill).toFixed(2)}:1, a colored tone (not white, black or gray)`, c);
+  const mixC = (fg, bg, a) => `rgb(${rgb(fg).map((v, i) => Math.round(v * a + rgb(bg)[i] * (1 - a))).join(', ')})`;
+  if (seed) expect(c.copy === c.want[0] && c.copyIcon === c.want[0] && c.pill === c.want[1] && ratio(c.copy, c.pill) >= 7 && spread(c.copy) >= 12, `${scheme}: the copy's label and icon are --s4-color-on-nav-selected on --s4-color-nav-selected, ${ratio(c.copy, c.pill).toFixed(2)}:1, a colored tone (not white, black or gray)`, c);
+  else expect(c.on === c.off && c.copy === c.copyIcon && ratio(c.copy, c.pill) >= 7, `${scheme}, no seed: the copy's icon is the label's color (${c.copyIcon}), ${ratio(c.copy, c.pill).toFixed(2)}:1 on the highlight`, c);
+  /* round 127: the icon's quiet duotone part, as painted (the drawing's opacity), stands 3:1 on the highlight and 1.5:1 from its strong part */
+  const back = c.duoPainted == null ? null : mixC(c.copyIcon, c.pill, c.duoPainted);
+  expect(c.duoParts > 0 && back && ratio(back, c.pill) >= 3 && ratio(c.copyIcon, back) >= 1.5, `${scheme}${seed ? '' : ', no seed'}: the icon's quiet part is ${back ? ratio(back, c.pill).toFixed(2) : '?'}:1 on the highlight (3 needed) and ${back ? ratio(c.copyIcon, back).toFixed(2) : '?'}:1 from its strong part (1.5 needed); at the page's duotone opacity it was under 3:1`, c);
   await p.context().close();
 }
 
@@ -206,6 +213,31 @@ const onHl = await p.evaluate((sel) => {
   return { ratio: +((Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05)).toFixed(2), offset: parseFloat(s.outlineOffset), ring: s.outlineColor, hl: getComputedStyle(hl).backgroundColor };
 }, BAR);
 expect(onHl.ratio >= 3 && onHl.offset < 0, 'the current destination\'s focus ring is inside the highlight, 3:1 or more on it (GitHub #33)', onHl);
+/* round 127: the ring as painted. The current destination focused from the keyboard against the same destination unfocused:
+   the pixels the ring changes in the item's box, in light and dark, with a seed and without (Mono), on the bar and the rail.
+   A ring the highlight covers changes none (the item was a stack of its own, so its ring sat under the highlight): the same
+   page with that old isolation put back is the known-bad, and must change (almost) none. */
+async function ringPixels(page, sel, bad) {
+  if (bad) await page.addStyleTag({ content: `${sel} > .s4-nav-item { isolation: isolate !important }` });
+  const box = await page.evaluate((sel) => { const cur = document.querySelector(sel).querySelector(':scope > .s4-nav-item[aria-current]:not([aria-current="false"])'); cur.scrollIntoView({ block: 'center' }); if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); const r = cur.getBoundingClientRect(); return { x: r.left, y: r.top, width: r.width, height: r.height }; }, sel);
+  await Q.quiet(page);
+  const off = png(await page.screenshot({ clip: box }));
+  await page.keyboard.press('Shift');
+  await page.evaluate((sel) => document.querySelector(sel).querySelector(':scope > .s4-nav-item[aria-current]:not([aria-current="false"])').focus({ preventScroll: true }), sel);
+  const fv = await page.evaluate(() => { document.getAnimations().forEach((x) => { try { x.finish(); } catch (e) { /* endless */ } }); return document.activeElement.matches(':focus-visible'); });
+  await Q.quiet(page);
+  const on = png(await page.screenshot({ clip: box }));
+  let n = 0; for (let i = 0; i < on.px.length; i += on.bpp) if (Math.max(Math.abs(on.px[i] - off.px[i]), Math.abs(on.px[i + 1] - off.px[i + 1]), Math.abs(on.px[i + 2] - off.px[i + 2])) > 40) n++;
+  await page.evaluate(() => document.activeElement && document.activeElement.blur && document.activeElement.blur());
+  return { fv, changed: n, of: on.w * on.h };
+}
+for (const [scheme, seed] of [['light', 'green'], ['dark', 'green'], ['light', null], ['dark', null]]) for (const [page, sel, width, what] of [['nav-bar/nav-bar.html', BAR, 390, 'the bar'], ['nav-rail/nav-rail.html', '.s4-nav-rail[aria-label="Main (expanded)"] .s4-nav-rail-items', 1280, 'the rail']]) {
+  const q = await open(page, { colorScheme: scheme, viewport: { width, height: 900 } }, seed);
+  const good = await ringPixels(q, sel, false), bad = await ringPixels(q, sel, true);
+  console.log(`     ring pixels, ${scheme}${seed ? ' green' : ' mono'}, ${what}: ${good.changed} changed by focus (old isolated item: ${bad.changed}) of ${good.of}`);
+  expect(good.fv && good.changed >= 200 && bad.changed < 40, `${scheme}${seed ? '' : ', no seed'}, ${what}: the current destination's keyboard focus ring is painted over the highlight (${good.changed} pixels change; under the highlight, as before round 127, ${bad.changed})`, { good, bad });
+  await q.context().close();
+}
 const keyed = await p.evaluate(async (sel) => { const g = document.querySelector(sel), it = g.querySelectorAll('.s4-nav-item')[3]; it.focus(); return true; }, BAR);
 await p.keyboard.press('Enter'); await Q.quiet(p);
 const k = await p.evaluate((sel) => [...document.querySelector(sel).querySelectorAll('.s4-nav-item')].findIndex((b) => b.getAttribute('aria-current') === 'page'), BAR);

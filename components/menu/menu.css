@@ -54,6 +54,7 @@
     text-align: start;
     cursor: pointer;
     --s4-icon-size: var(--s4-size-icon-small);
+    transition: background-color var(--s4-motion-state), color var(--s4-motion-state);
   }
   .s4-menu-item > .s4-icon { color: var(--md-sys-color-on-surface-variant); }
   .s4-menu-item-text { flex: 1; min-width: 0; }
@@ -72,8 +73,9 @@
   .s4-menu-item > .s4-kbd { background: transparent; padding-inline-end: 0; }
   @media (forced-colors: active) { .s4-menu-item[data-check][aria-checked="true"] > .s4-icon:first-child { forced-color-adjust: auto; } }
   .s4-menu-item:focus-visible { outline-offset: calc(var(--s4-focus-ring-width) * -1); }
-  /* selected (radio or checkbox items): secondary container, like every other selection in */
-  .s4-menu-item[aria-checked="true"] { background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }
+  /* selected (radio or checkbox items): the strong neutral of a selected tab or row, words a step heavier, filling in with
+     State like every row (decision 0124; it changed at once before, against 0093) */
+  .s4-menu-item[aria-checked="true"] { background: light-dark(color-mix(in srgb, var(--md-sys-color-on-surface) 34%, transparent), color-mix(in srgb, var(--md-sys-color-on-surface) 25%, transparent)); color: var(--md-sys-color-on-surface); font-weight: var(--md-sys-typescale-emphasized-label-large-weight); }
   .s4-menu-item[aria-checked="true"] > .s4-icon { color: inherit; }
   .s4-menu-item:is(:disabled, [aria-disabled="true"]) { color: color-mix(in srgb, var(--md-sys-color-on-surface) calc(var(--md-sys-state-disabled-content-opacity) * 100%), transparent); }
   .s4-menu-item[data-color="error"] { color: var(--md-sys-color-error); }

@@ -93,41 +93,65 @@ const ringCheck = (label, hl, ring, oldRing) => {
   const r = ratio(ring, hl); worst.navRing = Math.min(worst.navRing, r); if (r < 3) { failures++; console.error(`  x ${label}: the current destination's focus ring is ${r.toFixed(2)}:1 on its highlight, needs 3:1`); }
   const o = ratio(oldRing, hl); ringOld = Math.min(ringOld, o); if (o < 3) ringOldWeak++;
 };
-const navCheck = (label, hl, on, bars, oldHl) => {
+/* round 127: the destination's icon on the highlight is the label's color in both of its tones; its quiet duotone part (the
+   opacity nav-bar.css sets on the highlight, read from it) stands 3:1 from the highlight (WCAG 1.4.11) and 1.5:1 from its strong
+   part, so the drawing keeps its detail. The page's own duotone opacity (0.42 light, 0.38 dark), a gray icon on the highlight,
+   is the known-bad: it must fall under 3:1 somewhere. */
+const NAV_DUO = parseFloat((readFileSync(join(root, 'components/nav-bar/nav-bar.css'), 'utf8').match(/--s4-icon-duo-opacity:\s*([\d.]+)/) || [])[1]);
+const PAGE_DUO = (dark) => +(dark ? T['--s4-icon-duo-opacity'].modes.dark : T['--s4-icon-duo-opacity'].value);
+worst.navDuo = Infinity; worst.navDuoDetail = Infinity; let navDuoBad = Infinity;
+const navCheck = (label, hl, on, bars, oldHl, dark) => {
   navN++;
+  { const back = mix(on, hl, NAV_DUO), b = ratio(back, hl), d = ratio(on, back); worst.navDuo = Math.min(worst.navDuo, b); worst.navDuoDetail = Math.min(worst.navDuoDetail, d);
+    if (!(b >= 3)) { failures++; console.error(`  x ${label}: the destination icon's quiet part is ${b.toFixed(2)}:1 on the highlight, needs 3:1`); }
+    if (!(d >= 1.5)) { failures++; console.error(`  x ${label}: the destination icon's two parts are ${d.toFixed(2)}:1 apart on the highlight, needs 1.5:1 (its detail would vanish)`); }
+    navDuoBad = Math.min(navDuoBad, ratio(mix(on, hl, PAGE_DUO(dark)), hl)); }
   for (const b of bars) { const r = ratio(hl, b); worst.navBar = Math.min(worst.navBar, r); if (r < 3) { failures++; console.error(`  x ${label}: the selected destination is ${r.toFixed(2)}:1 from its bar, needs 3:1`); } if (oldHl) navBad = Math.min(navBad, ratio(oldHl, b)); }
   const l = ratio(on, hl); worst.navLabel = Math.min(worst.navLabel, l); if (l < 7) { failures++; console.error(`  x ${label}: the selected label and icon are ${l.toFixed(2)}:1 on the highlight, needs 7:1`); }
 };
 /* tinted surfaces carry a chromatic, lighter text tone: one share cannot reach both 2:1 and 7:1 there, so tinted tabs are held
    to the readable floors (1.8:1 and 4.5:1) and their worst is reported */
-const tabCheck = (label, onSurf, grounds, dark, tinted) => { const fb = tinted ? 1.8 : 2, fl = tinted ? 4.5 : 7;
+const tabCheck = (label, onSurf, grounds, dark, tinted, kind = 'tab') => { const fb = tinted ? 1.8 : 2, fl = tinted ? 4.5 : 7, what = kind === 'tab' ? ['tab indicator', 'selected tab label'] : ['selected row', 'selected row\'s words'];
   for (const g of grounds) { const pill = mix(onSurf, g, dark ? 0.25 : 0.34), b = ratio(pill, g), l = ratio(onSurf, pill);
-    const k = tinted ? 'Tinted' : ''; worst['tabBar' + k] = Math.min(worst['tabBar' + k] ?? Infinity, b); worst['tabLabel' + k] = Math.min(worst['tabLabel' + k] ?? Infinity, l);
-    if (b < fb) { failures++; console.error(`  x ${label}: the tab indicator is ${b.toFixed(2)}:1 from ${g}, needs ${fb}:1`); }
-    if (l < fl) { failures++; console.error(`  x ${label}: the selected tab label is ${l.toFixed(2)}:1 on its indicator, needs ${fl}:1`); } }
+    const k = kind + (tinted ? 'Tinted' : ''); worst[k + 'Bar'] = Math.min(worst[k + 'Bar'] ?? Infinity, b); worst[k + 'Label'] = Math.min(worst[k + 'Label'] ?? Infinity, l);
+    if (b < fb) { failures++; console.error(`  x ${label}: the ${what[0]} is ${b.toFixed(2)}:1 from ${g}, needs ${fb}:1`); }
+    if (l < fl) { failures++; console.error(`  x ${label}: the ${what[1]} is ${l.toFixed(2)}:1 on its fill, needs ${fl}:1`); } }
 };
-const NAV_BARS = ['surface-container', 'surface-container-low'], TAB_GROUNDS = ['surface', 'surface-container-low'];
+/* decision 0124 (one selection language, rows A): a selected list, tree, menu or combobox row and a checked or picked table row
+   wear the tab's strong neutral (on-surface at 34% light, 25% dark) on what they sit on (the page, a pane or a table wrap, a
+   menu's surface), words in on-surface: 2:1 from the page or a pane and 7:1 on it, as the tab (tinted 1.8 and 4.5); on the
+   higher containers (a card, a menu's surface, a rail) 1.8 and 4.5, the readable floors (rowUp). The soft accent tint it
+   replaced (secondary-container, as color-kit writes it for each seed) is the known-bad: it must miss the 2:1 floor. */
+let rowBad = Infinity;
+const rowOld = (oldSel, grounds) => { for (const g of grounds) rowBad = Math.min(rowBad, ratio(oldSel, g)); };
+const NAV_BARS = ['surface-container', 'surface-container-low'], TAB_GROUNDS = ['surface', 'surface-container-low'], ROW_GROUNDS = TAB_GROUNDS, ROW_UP = ['surface-container', 'surface-container-high', 'surface-container-highest'];
 for (const [mode, dark, hc] of [['light', false, false], ['dark', true, false], ['high-contrast', false, true], ['dark-high-contrast', true, true]]) {
   const nv = (r) => { const t = T['--md-sys-color-' + r]; return mode === 'light' ? t.value : t.modes?.[mode] ?? (mode === 'dark-high-contrast' ? t.modes?.dark : undefined) ?? t.value; };
-  navCheck(`${mode} monochrome`, nv('primary-container'), nv('on-primary-container'), NAV_BARS.map(nv), nv('secondary-container'));
+  navCheck(`${mode} monochrome`, nv('primary-container'), nv('on-primary-container'), NAV_BARS.map(nv), nv('secondary-container'), dark);
   ringCheck(`${mode} monochrome`, nv('primary-container'), nv('on-primary-container'), nv('secondary'));
   tabCheck(`${mode} monochrome`, nv('on-surface'), TAB_GROUNDS.map(nv), dark);
+  tabCheck(`${mode} monochrome`, nv('on-surface'), ROW_GROUNDS.map(nv), dark, false, 'row');
+  tabCheck(`${mode} monochrome`, nv('on-surface'), ROW_UP.map(nv), dark, true, 'rowUp');
+  if (!hc) rowOld(nv('secondary-container'), [...ROW_GROUNDS, ...ROW_UP].map(nv));
   if (!kit || hc) continue;   /* the nav tones do not depend on the contrast level; high contrast is proven above in monochrome */
   for (const [seed, variants] of seeds) for (const tinted of [false, true]) for (const v of tinted ? ['tonal'] : variants) {
     const cfg = { seed, variant: v, variantSet: true, surfaces: tinted ? 'tinted' : 'neutral' }, s = kit.schemeFor(dark, hc ? 1 : 0, cfg);
     const bars = tinted ? NAV_BARS.map((r) => s[r]) : NAV_BARS.map(nv), name = `${mode} ${seed} ${v}${tinted ? ' tinted' : ''}`;
     if (!s['--s4-color-nav-selected']) { failures++; console.error(`  x ${name}: color-kit writes no --s4-color-nav-selected`); continue; }
-    navCheck(name, s['--s4-color-nav-selected'], s['--s4-color-on-nav-selected'], bars, tinted ? s['secondary-container'] : null);
+    navCheck(name, s['--s4-color-nav-selected'], s['--s4-color-on-nav-selected'], bars, tinted ? s['secondary-container'] : null, dark);
     ringCheck(name, s['--s4-color-nav-selected'], s['--s4-color-on-nav-selected'], s['--s4-focus-ring-color'] || s.primary);
     const ch = M3.hct(s['--s4-color-on-nav-selected']).chroma, calm = M3.palettes(seed, 'tonal'), old = calm.rows.Primary[calm.tones.indexOf(dark ? 10 : 100)];
     worst.navHue[mode] = Math.min(worst.navHue[mode], ch); navHueBad[mode] = Math.min(navHueBad[mode], M3.hct(old).chroma);
     if (ch < HUE_FLOOR[mode]) { failures++; console.error(`  x ${name}: the selected label and icon carry chroma ${ch.toFixed(1)}, under ${HUE_FLOOR[mode]}: white, black or gray, not the accent (decision 0114)`); }
-    if (tinted) tabCheck(name, s['on-surface'], TAB_GROUNDS.map((r) => s[r]), dark, true);
+    if (tinted) { tabCheck(name, s['on-surface'], TAB_GROUNDS.map((r) => s[r]), dark, true); tabCheck(name, s['on-surface'], [...ROW_GROUNDS, ...ROW_UP].map((r) => s[r]), dark, true, 'row'); }
+    else rowOld(kit.schemeFor(dark, 0, { seed, variant: v, variantSet: true, surfaces: 'neutral' })['secondary-container'] || s['secondary-container'], [...ROW_GROUNDS, ...ROW_UP].map(nv));
   }
 }
 if (!kit) { failures++; console.error('  x components/assets/m3color.js no longer carries the color kit (window.S4ColorKit)'); }
 for (const m of ['light', 'dark']) if (navHueBad[m] >= HUE_FLOOR[m]) { failures++; console.error(`  x the known-bad ${m} nav label (0113's tone ${m === 'dark' ? 10 : 100}) reaches chroma ${navHueBad[m].toFixed(1)}: the hue floor no longer proves anything`); }
 if (ringOld >= 3) { failures++; console.error(`  x the known-bad focus ring (the accent on the highlight) reaches ${ringOld.toFixed(2)}:1: the ring check no longer proves anything`); }
+if (navDuoBad >= 3) { failures++; console.error(`  x the known-bad destination icon (the page's duotone opacity on the highlight) reaches ${navDuoBad.toFixed(2)}:1: the icon check no longer proves anything`); }
+if (rowBad >= 2) { failures++; console.error(`  x the known-bad row selection (the soft accent tint, secondary-container) reaches ${rowBad.toFixed(2)}:1 from its ground: the row check no longer proves anything`); }
 if (navBad >= 3) { failures++; console.error(`  x the known-bad nav highlight (secondary-container) reaches ${navBad.toFixed(2)}:1 from the bar: the nav check no longer proves anything`); }
 /* decision 0100 (the accent knob): an off switch that is hovered, pressed or travelling shows its knob in primary on the off track
    (surface-container-highest); that has to read as a shape, 3:1, in monochrome and every accent scheme. on-primary there (the
@@ -182,4 +206,4 @@ if (pick) for (const [name, parts] of Object.entries(PICTURES)) {
   }
 }
 if (failures) { console.error(`${failures} accent pair(s) below the bar.`); process.exit(1); }
-console.log(`Accents: ${n} accent schemes (24 hues x 4 variants + the named accents in vibrant and their default variant, light and dark) on the neutral base: text on accent fills worst ${worst.text.toFixed(2)}:1 (4.5 needed), accent on neutral surfaces worst ${worst.shape.toFixed(2)}:1 (3 needed); syntax colors on ${tinted} tinted schemes worst ${worst.syntax.toFixed(2)}:1 (4.5 needed); the Ink Track's selected label worst ${worst.neutral.toFixed(2)}:1 on its pill (4.5 needed) and the pill worst ${worst.pill.toFixed(2)}:1 from the track (3 needed, decision 0111); the accent switch knob on the off track worst ${worst.knob.toFixed(2)}:1 at ${knobAt} (3 needed; the on-primary knob it replaced, ${knobBad.toFixed(2)}:1, fails, decision 0100); the selected destination (nav bar, rail) worst ${worst.navBar.toFixed(2)}:1 from its bar (3 needed) with its label and icon worst ${worst.navLabel.toFixed(2)}:1 (7 needed) in ${navN} schemes, the old secondary-container highlight ${navBad.toFixed(2)}:1 fails; the current destination's focus ring worst ${worst.navRing.toFixed(2)}:1 on its highlight (3 needed; the accent ring it replaced, worst ${ringOld.toFixed(2)}:1, was under 3:1 in ${ringOldWeak} of ${navN} schemes, GitHub #33); the seeded label's chroma worst ${worst.navHue.light.toFixed(1)} light and ${worst.navHue.dark.toFixed(1)} dark (${HUE_FLOOR.light} and ${HUE_FLOOR.dark} needed; 0113's white and tone-10 labels, ${navHueBad.light.toFixed(1)} and ${navHueBad.dark.toFixed(1)}, fail, decision 0114); the tab indicator worst ${worst.tabBar.toFixed(2)}:1 from its page or pane (2 needed), its label worst ${worst.tabLabel.toFixed(2)}:1 (7 needed), on tinted surfaces ${worst.tabBarTinted.toFixed(2)}:1 and ${worst.tabLabelTinted.toFixed(2)}:1 (1.8 and 4.5 needed, decision 0113); colors from ${pics} test pictures in ${picSchemes} schemes, a gray picture suggests Mono (decision 0108).`);
+console.log(`Accents: ${n} accent schemes (24 hues x 4 variants + the named accents in vibrant and their default variant, light and dark) on the neutral base: text on accent fills worst ${worst.text.toFixed(2)}:1 (4.5 needed), accent on neutral surfaces worst ${worst.shape.toFixed(2)}:1 (3 needed); syntax colors on ${tinted} tinted schemes worst ${worst.syntax.toFixed(2)}:1 (4.5 needed); the Ink Track's selected label worst ${worst.neutral.toFixed(2)}:1 on its pill (4.5 needed) and the pill worst ${worst.pill.toFixed(2)}:1 from the track (3 needed, decision 0111); the accent switch knob on the off track worst ${worst.knob.toFixed(2)}:1 at ${knobAt} (3 needed; the on-primary knob it replaced, ${knobBad.toFixed(2)}:1, fails, decision 0100); the selected destination (nav bar, rail) worst ${worst.navBar.toFixed(2)}:1 from its bar (3 needed) with its label and icon worst ${worst.navLabel.toFixed(2)}:1 (7 needed) in ${navN} schemes, the icon's quiet part worst ${worst.navDuo.toFixed(2)}:1 on it and ${worst.navDuoDetail.toFixed(2)}:1 from its strong part (3 and 1.5 needed; the page's duotone opacity, ${navDuoBad.toFixed(2)}:1, fails), the old secondary-container highlight ${navBad.toFixed(2)}:1 fails; the current destination's focus ring worst ${worst.navRing.toFixed(2)}:1 on its highlight (3 needed; the accent ring it replaced, worst ${ringOld.toFixed(2)}:1, was under 3:1 in ${ringOldWeak} of ${navN} schemes, GitHub #33); the seeded label's chroma worst ${worst.navHue.light.toFixed(1)} light and ${worst.navHue.dark.toFixed(1)} dark (${HUE_FLOOR.light} and ${HUE_FLOOR.dark} needed; 0113's white and tone-10 labels, ${navHueBad.light.toFixed(1)} and ${navHueBad.dark.toFixed(1)}, fail, decision 0114); the tab indicator worst ${worst.tabBar.toFixed(2)}:1 from its page or pane (2 needed), its label worst ${worst.tabLabel.toFixed(2)}:1 (7 needed), on tinted surfaces ${worst.tabTintedBar.toFixed(2)}:1 and ${worst.tabTintedLabel.toFixed(2)}:1 (1.8 and 4.5 needed, decision 0113); a selected row (list, tree, menu, table) worst ${worst.rowBar.toFixed(2)}:1 from its ground (2 needed), its words worst ${worst.rowLabel.toFixed(2)}:1 (7 needed), on a card, a menu or a rail ${worst.rowUpTintedBar.toFixed(2)}:1 and ${worst.rowUpTintedLabel.toFixed(2)}:1, on tinted surfaces ${worst.rowTintedBar.toFixed(2)}:1 and ${worst.rowTintedLabel.toFixed(2)}:1 (1.8 and 4.5), the soft accent tint it replaced ${rowBad.toFixed(2)}:1 fails (decision 0124); colors from ${pics} test pictures in ${picSchemes} schemes, a gray picture suggests Mono (decision 0108).`);
