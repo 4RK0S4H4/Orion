@@ -39,7 +39,7 @@ The rest take under a second each.
 | `check:charts` | 47.9 s | 14.6 s |
 | `check:glass` | 37.5 s | 3.1 s |
 | `check:bundle` | 23.5 s | 8.3 s |
-| `npm run check` (4 cores) | 187 s | 26 to 29 s |
+| `npm run check` (4 cores) | 187 s | 24 to 29 s |
 
 **Same results.** Before and after, each sweep's output was diffed byte for byte (glass, charts and bundle against the old
 scripts; accent against the old script with the same fixed random sequence). With known-bad tokens (a lower glass tint,
