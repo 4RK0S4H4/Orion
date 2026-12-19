@@ -26,6 +26,9 @@
   .s4-chart[data-chart] .s4-chart-area { opacity: 0.12; }
   .s4-chart[data-chart][data-stack] .s4-chart-area { opacity: 0.36; }
   .s4-chart[data-chart] .s4-chart-dot[data-hover] { pointer-events: none; }
+  /* the table a spark or a meter keeps for screen readers is not a scroller (a browser would give the hidden box a Tab stop) */
+  .s4-chart[data-chart] > .s4-chart-table.s4-visually-hidden { overflow: hidden; }
+  .s4-chart[data-chart] > .s4-chart-table.s4-visually-hidden .s4-table-wrap { overflow: visible; }
 
   /* numbers over the chart (HTML, so they can roll): the one value on what matters, a ring's total and what it is out of */
   .s4-chart-num {

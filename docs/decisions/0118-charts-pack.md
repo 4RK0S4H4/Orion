@@ -93,8 +93,8 @@ down a size in a narrow box.
   charts unchanged.
 
 ## Budgets
-The pack is 7.9 KB gzip (1.2 css, 6.7 js; budget 8.7, its size plus 10%, as for copy). The full bundle grows by the
-pack's own size, the one allowed growth (0099): `FULL_BUDGET` css 68 to 69.2, js 130 to 136.8; the network budget for a
-page on the readable full bundle 345 to 355 (the pack as written, 9.1 KB). The data pack grew 0.06 KB (the hook and the
-shared parts), 43.3 of 44. Core, the site bundle and lean templates are unchanged; the dashboard template, which now links
+The pack is 8.1 KB gzip (1.2 css, 6.9 js; budget 8.9, its size plus 10%, as for copy). The full bundle grows by the
+pack's own size, the one allowed growth (0099): `FULL_BUDGET` css 68 to 69.3, js 130 to 136.9; the network budget for a
+page on the readable full bundle 345 to 355 (the pack as written, 9.5 KB). The data pack grew 0.06 KB (the hook and the
+shared parts), 43.2 of 44. Core, the site bundle and lean templates are unchanged; the dashboard template, which now links
 the pack, is about 135 of 170.

@@ -81,6 +81,8 @@ console.log('1. every chart is drawn by the pack, named, described and has its t
   expect(all.every((x) => x.role === 'img' && x.name && x.desc.length > 10), 'each svg is an image named by its title and described in words', all.filter((x) => !(x.role === 'img' && x.name && x.desc.length > 10)));
   expect(all.every((x) => x.table && x.rows > 0), 'each has its numbers as a table', all.filter((x) => !x.table));
   expect(all.every((x) => (x.type === 'spark') === (x.tab === '-1')), 'each takes focus (a spark, beside its number, does not)', all.map((x) => x.type + ':' + x.tab));
+  const hid = await p.evaluate(() => [...document.querySelectorAll('.s4-chart[data-chart] > .s4-chart-table.s4-visually-hidden')].map((t) => [t, ...t.querySelectorAll('.s4-table-wrap')].map((x) => getComputedStyle(x).overflowX).join('/')));
+  expect(hid.length >= 4 && hid.every((x) => !/auto|scroll/.test(x)), `the ${hid.length} tables kept for screen readers (sparks, meters) are no scrollers, so no hidden Tab stop (${[...new Set(hid)].join(', ')})`, hid);
   note(`e.g. ${all[0].type}: "${all[0].name}": ${all[0].desc}`);
   expect(!errs.length, 'no script or console errors', errs);
   await ctx.close();
