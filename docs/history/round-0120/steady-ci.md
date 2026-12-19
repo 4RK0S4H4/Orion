@@ -49,6 +49,19 @@ that the round then fixed) and single red jobs in WebKit or Firefox. The single 
 See the numbers in the report of this round (filled in once the last CI runs finished).
 
 ## The rail snap (Firefox)
+The one red run (2026-12-16, Firefox, `components/base/themes.html` at 1280 light) said "rail moving back, 0%: something
+changes at once" at a strip 7px wide just outside the collapsed rail's edge. Since the check printed the rails' widths
+(2026-12-17) it had not come back in CI, so `tests/stress.mjs --what=rail` ran the rail's motion again and again in Firefox,
+four at a time to load the runner like the suite does: 25 runs one at a time and 32 four at a time, then 64 and 64 four at a
+time. Under load it came back in 2 to 3 runs of 64, and the note now says what the rail's own transition was doing:
+
+    rail widths 72 (computed 72px) at rest, 82.5 moving width paused at 0ms from 72px to 240px (computed 82.5167px) held
+
+The rail's width transition **starts at the rest width (72px)**: the product moves from where it was, it does not jump. The
+check had paused it and put it at 0ms, yet Firefox drew it later on (76 to 87px): the "0%" picture was not 0%. **A check race,
+not a product snap.** The mid-motion check now puts a held animation's time again once it is ready (Firefox under load had it
+still pending) and once more after a frame, before every picture. An earlier try that also held animations the step started
+after the check's collection never fired (nothing joined late in 128 runs) and was taken out.
 ## The slider's landing (WebKit)
 The five red runs (2026-12-16 and 17) said the thumb was on its last stop 160 to 210ms after release. All five came before
 round 115 timed the 120ms from the pointerup the page got instead of from when the test sent the release; on a loaded runner
