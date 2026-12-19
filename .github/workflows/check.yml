@@ -307,7 +307,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { what: rail, browser: firefox, runs: 64, parallel: 4 }
+          - { what: rail, browser: firefox, runs: 128, parallel: 4 }
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/playwright
