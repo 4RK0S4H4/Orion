@@ -27,7 +27,11 @@ selection tone of [0063](0063-the-eleven-calls.md) (the soft accent tint). Keeps
    row's own surface), so a pinned cell matches and the face still covers its actions. The open item of a list beside its
    detail and a tree's selection in the rail, which 0070 and 0068 marked with the quiet highest container because the rows'
    selection was an accent, take the same strong neutral; under 840 the open item still has no resting mark (0085). A tree
-   in a window that is not in front still turns quieter (desktop.css).
+   in a window that is not in front still turns quieter (desktop.css). **On glass** (a menu, a combobox's list, a dialog, a
+   panel) the strong neutral cannot keep the glass guarantee (its words fell to 3.6:1 over a white backdrop in dark mode, 4.4:1
+   over black in light): there a row you pick is the glass's own neutral selection, `on-surface` at
+   `--s4-glass-fill-selected-opacity` (0082; `check:glass` proves its words over any backdrop), with the heavier words. A
+   selected row's keyboard ring is drawn on its fill in `on-surface`, its words' color (the accent ring was 2.8:1 there).
 2. **Measured** (`check:accent`, every neutral and tinted scheme, light, dark and high contrast): from a page or a pane the
    row stands 2.05:1 at worst and its words 7.22:1 (as the tab: 2:1 and 7:1 needed); on a card, a menu or a rail 2.02:1 and
    4.61:1; on tinted surfaces 1.85:1 and 5.21:1 (1.8 and 4.5 needed). The lab's audit painted 2.0 to 2.2:1 and 7.0 to 8.3:1. The

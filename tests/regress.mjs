@@ -198,6 +198,7 @@ const browser = await pw[browserName].launch();
   });
   say(corners.square >= 8 && corners.square < corners.round && corners.big >= 12 && corners.toggle >= corners.h / 2 - 1, `a square button is square-ish (${corners.square}px, m ${corners.big}px), a pressed toggle keeps its round shape (${corners.toggle}px on ${corners.h}px, decision 0023), never 0`);
   const tg = page.locator('button.s4-button:has-text("Autopay")').last();
+  await tg.scrollIntoViewIfNeeded(); await Q.quiet(page);
   const box = await tg.boundingBox(); await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2); await page.mouse.down();
   const pressed = await tg.evaluate((b) => { b.getAnimations().forEach((a) => a.finish()); return parseFloat(getComputedStyle(b).borderTopLeftRadius); });
   await page.mouse.up();

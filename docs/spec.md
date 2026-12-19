@@ -127,7 +127,9 @@ stale: fix this page. Where this page and the code disagree, see [Discrepancies]
     strong neutral (`on-surface` at 34% light, 25% dark, 0113), and so does every row you pick: a selected or current list
     row, a picked row, a selected tree row, a checked menu item (radio or check, not a `data-check` item), a selected
     combobox option and a checked or picked table row, words `on-surface` and a step heavier (a table row keeps its weight;
-    a table row and a swiped face are solid, the same color mixed into their surface). 2:1 from a page or pane and 7:1 for
+    a table row and a swiped face are solid, the same color mixed into their surface; on glass, a menu's or dialog's rows
+    take the glass's neutral selection, `on-surface` at `--s4-glass-fill-selected-opacity`, so the glass guarantee holds; a
+    selected row's focus ring is `on-surface`). 2:1 from a page or pane and 7:1 for
     the words (`check:accent`: 2.05 and 7.22 at worst; 1.8 and 4.5 on a card, menu, rail or tinted surface). Switches,
     checkboxes and radios keep the accent. Strips (navigation, tabs, button groups) slide; rows, the tree, menus and tables
     fill in place with State, a menu's radio item included. Every fill that moves carries its label (0112, 0114). The page
