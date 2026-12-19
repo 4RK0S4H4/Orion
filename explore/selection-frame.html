@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orion Selection Lab: phone screen</title>
+<link rel="stylesheet" href="../components/orion.css">
+<link rel="stylesheet" href="selection.css">
+</head>
+<body class="sf">
+<!-- One phone screen for the One Selection Language lab (review-selection.html) and its audit (tests/selection-audit.mjs).
+     Real Orion components in their selected states. The page reads its address:
+       ?s=pick|rows          which screen
+       &theme=light|dark     the mode
+       &seed=blue|none       an accent, or none (monochrome)
+       &fam=A|B|C|D          question 1, the family (D, or nothing, is today)
+       &rows=A|B|C|D         question 2, how rows read (D, or nothing, is today)
+       &move=A|B             question 3, how selection moves (A, or nothing, is today's)
+       &scrub=1              the motion scrubber (lib/scrub.js)
+       &lab=1                the lab's phones: the button group's ink always slides (see lib/selection.js)
+     The drafts live in selection.css, scoped by data-sl-* attributes on <html>; nothing in components/ changes. -->
+<header class="sf-bar"><h1 id="sf-title">Bills</h1></header>
+<main class="sf-main" id="sf-main">
+
+  <section class="sf-screen" data-screen="pick" aria-label="Picks">
+    <div class="s4-chip-set" aria-label="Category" data-sel="chip-filter">
+      <button class="s4-chip" data-type="filter" type="button" aria-pressed="true">Utilities</button>
+      <button class="s4-chip" data-type="filter" type="button" aria-pressed="false">Office</button>
+      <button class="s4-chip" data-type="filter" type="button" aria-pressed="false">Travel</button>
+    </div>
+    <div class="s4-button-group" data-connected data-select="single" aria-label="Range" data-sel="group">
+      <button class="s4-button" type="button" value="day" aria-pressed="false">Day</button>
+      <button class="s4-button" type="button" value="week" aria-pressed="true">Week</button>
+      <button class="s4-button" type="button" value="month" aria-pressed="false">Month</button>
+    </div>
+    <div class="s4-tabs" role="tablist" aria-label="Bill Status" data-sel="tabs">
+      <button class="s4-tab" type="button" role="tab" id="sf-t0" aria-controls="sf-p0" aria-selected="true">Due</button>
+      <button class="s4-tab" type="button" role="tab" id="sf-t1" aria-controls="sf-p1" aria-selected="false">Paid</button>
+      <button class="s4-tab" type="button" role="tab" id="sf-t2" aria-controls="sf-p2" aria-selected="false">Overdue</button>
+    </div>
+    <div class="s4-tab-panel" role="tabpanel" id="sf-p0" aria-labelledby="sf-t0"><p class="sf-p">Iron Mountain, due Oct 28. Water Utility, due Nov 2.</p></div>
+    <div class="s4-tab-panel" role="tabpanel" id="sf-p1" aria-labelledby="sf-t1" hidden><p class="sf-p">Lease, paid Oct 1. Slack, paid Oct 12.</p></div>
+    <div class="s4-tab-panel" role="tabpanel" id="sf-p2" aria-labelledby="sf-t2" hidden><p class="sf-p">Power Co., overdue since Oct 20.</p></div>
+    <section class="s4-pane sf-pane" aria-labelledby="sf-h-set">
+      <h2 class="s4-pane-title" id="sf-h-set">Settings</h2>
+      <label class="s4-switch" data-sel="switch"><input type="checkbox" role="switch" checked><span class="s4-switch-track"><span class="s4-switch-handle"></span></span>Autopay</label>
+      <label class="s4-checkbox" data-sel="checkbox"><input type="checkbox" checked><span class="s4-checkbox-box"></span>Remind Me</label>
+      <fieldset class="sf-radios" data-sel="radio">
+        <legend>Pay From</legend>
+        <label class="s4-radio"><input type="radio" name="sf-from" value="checking" checked><span class="s4-radio-ring"></span>Checking</label>
+        <label class="s4-radio"><input type="radio" name="sf-from" value="savings"><span class="s4-radio-ring"></span>Savings</label>
+      </fieldset>
+      <div class="s4-chip-set" aria-label="Shared With" data-sel="chip-input">
+        <button class="s4-chip" data-type="input" type="button" aria-pressed="true">Ana Ruiz</button>
+        <button class="s4-chip" data-type="input" type="button" aria-pressed="false">Ben Ito</button>
+      </div>
+    </section>
+  </section>
+
+  <section class="sf-screen" data-screen="rows" aria-label="Rows">
+    <ul class="s4-list" data-style="segmented" role="listbox" aria-label="Pay from Account" data-sel="list-segmented">
+      <li role="none"><div class="s4-list-item" role="option" aria-selected="true" data-value="operating"><span class="s4-list-leading"><span class="s4-icon" data-icon="wallet"></span></span><span class="s4-list-content"><span class="s4-list-headline">Operating</span><span class="s4-list-supporting">Checking 4821</span></span></div></li>
+      <li role="none"><div class="s4-list-item" role="option" aria-selected="false" data-value="reserve"><span class="s4-list-leading"><span class="s4-icon" data-icon="lock"></span></span><span class="s4-list-content"><span class="s4-list-headline">Reserve</span><span class="s4-list-supporting">Savings 0937</span></span></div></li>
+      <li role="none"><div class="s4-list-item" role="option" aria-selected="false" data-value="card"><span class="s4-list-leading"><span class="s4-icon" data-icon="card"></span></span><span class="s4-list-content"><span class="s4-list-headline">Company Card</span><span class="s4-list-supporting">Visa 6610</span></span></div></li>
+    </ul>
+    <div class="sf-menuwrap">
+      <div class="s4-menu sf-menu" data-open role="menu" aria-label="Sort By" data-sel="menu">
+        <div class="s4-menu-label">Sort By</div>
+        <button class="s4-menu-item" type="button" role="menuitemradio" aria-checked="true">Due Date</button>
+        <button class="s4-menu-item" type="button" role="menuitemradio" aria-checked="false">Amount</button>
+        <button class="s4-menu-item" type="button" role="menuitemradio" aria-checked="false">Name</button>
+      </div>
+    </div>
+    <section class="s4-pane sf-pane" aria-labelledby="sf-h-list">
+      <h2 class="s4-pane-title" id="sf-h-list">Vendors</h2>
+      <ul class="s4-list" role="listbox" aria-label="Vendors" data-sel="list">
+        <li role="none"><div class="s4-list-item" role="option" aria-selected="false"><span class="s4-list-content"><span class="s4-list-headline">Iron Mountain</span></span></div></li>
+        <li role="none"><div class="s4-list-item" role="option" aria-selected="true"><span class="s4-list-content"><span class="s4-list-headline">Water Utility</span></span></div></li>
+        <li role="none"><div class="s4-list-item" role="option" aria-selected="false"><span class="s4-list-content"><span class="s4-list-headline">Power Co.</span></span></div></li>
+      </ul>
+    </section>
+    <section class="s4-pane sf-pane" aria-labelledby="sf-h-tree">
+      <h2 class="s4-pane-title" id="sf-h-tree">Folders</h2>
+      <ul class="s4-tree" aria-label="Folders" data-sel="tree">
+        <li class="s4-tree-item" aria-expanded="true">
+          <div class="s4-tree-row"><span class="s4-icon" data-icon="folder"></span><span class="s4-tree-label">Receipts</span></div>
+          <ul role="group">
+            <li class="s4-tree-item" aria-selected="true"><div class="s4-tree-row"><span class="s4-icon" data-icon="document"></span><span class="s4-tree-label">October</span></div></li>
+            <li class="s4-tree-item"><div class="s4-tree-row"><span class="s4-icon" data-icon="document"></span><span class="s4-tree-label">November</span></div></li>
+          </ul>
+        </li>
+      </ul>
+    </section>
+    <div class="s4-table-wrap" data-sel="table">
+      <table class="s4-table">
+        <caption class="s4-visually-hidden">Open Bills</caption>
+        <thead><tr><th scope="col" data-check><label class="s4-checkbox"><input type="checkbox" aria-label="Select All Bills"><span class="s4-checkbox-box"></span></label></th><th scope="col" data-primary>Vendor</th><th scope="col" class="num">Amount</th></tr></thead>
+        <tbody>
+          <tr><td data-check><label class="s4-checkbox"><input type="checkbox" checked aria-label="Select Iron Mountain"><span class="s4-checkbox-box"></span></label></td><td>Iron Mountain</td><td class="num">$412.00</td></tr>
+          <tr><td data-check><label class="s4-checkbox"><input type="checkbox" aria-label="Select Water Utility"><span class="s4-checkbox-box"></span></label></td><td>Water Utility</td><td class="num">$86.20</td></tr>
+          <tr><td data-check><label class="s4-checkbox"><input type="checkbox" aria-label="Select Power Co."><span class="s4-checkbox-box"></span></label></td><td>Power Co.</td><td class="num">$131.75</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+<nav class="s4-nav-bar" aria-label="Main" data-sel="nav">
+  <button class="s4-nav-item" type="button"><span class="s4-nav-indicator"><span class="s4-icon" data-icon="home"></span></span><span class="s4-nav-label">Home</span></button>
+  <button class="s4-nav-item" type="button" aria-current="page"><span class="s4-nav-indicator"><span class="s4-icon" data-icon="bills"></span></span><span class="s4-nav-label">Bills</span></button>
+  <button class="s4-nav-item" type="button"><span class="s4-nav-indicator"><span class="s4-icon" data-icon="wallet"></span></span><span class="s4-nav-label">Budget</span></button>
+  <button class="s4-nav-item" type="button"><span class="s4-nav-indicator"><span class="s4-icon" data-icon="settings"></span></span><span class="s4-nav-label">Settings</span></button>
+</nav>
+<script>
+/* before the bundle, so the first paint is already the right screen, mode and option */
+(function () {
+  var q = new URLSearchParams(location.search), root = document.documentElement;
+  root.dataset.theme = q.get('theme') === 'dark' ? 'dark' : 'light';
+  var fam = q.get('fam'), rows = q.get('rows'), move = q.get('move');
+  if (/^[A-D]$/.test(fam || '')) root.dataset.slFam = fam;
+  /* rows follow the family unless question 2 names them: A the strong neutral, B inverse, C and D today's tint */
+  if (!/^[A-D]$/.test(rows || '')) rows = { A: 'A', B: 'B' }[fam] || '';
+  if (rows && rows !== 'D') root.dataset.slRows = rows;
+  if (move === 'B') root.dataset.slMove = 'B';
+  /* the motion question's frames carry the scrubber (lib/scrub.js): freeze a slide and drag through it */
+  if (q.get('scrub')) { var sc = document.createElement('script'); sc.src = 'lib/scrub.js'; document.head.appendChild(sc); }
+  root.dataset.slScreen = q.get('s') === 'rows' ? 'rows' : 'pick';
+  document.getElementById('sf-title').textContent = root.dataset.slScreen === 'rows' ? 'Library' : 'Bills';
+})();
+</script>
+<script src="../components/assets/icons.js"></script>
+<script src="../components/orion.js"></script>
+<script src="lib/selection.js"></script>
+</body>
+</html>

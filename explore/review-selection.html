@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Orion: One Selection Language</title>
+<link rel="stylesheet" href="../components/orion.css">
+<style>
+/* The quiz around the previews: layout only (decision 0048). Looks come from Orion; the drafts live in selection.css, inside
+   each phone (selection-frame.html). */
+@layer s4.components {
+  .lab { max-inline-size: var(--s4-layout-content-wide, 1200px); margin: 0 auto; padding: var(--s4-space-6) var(--s4-space-4) var(--s4-space-16); display: flex; flex-direction: column; gap: var(--s4-space-10); }
+  .lab h1, .lab h2, .lab p { margin: 0; }
+  .lab-intro { display: flex; flex-direction: column; gap: var(--s4-space-3); max-inline-size: 72ch; }
+  .lab-intro p, .lab-sec > p { color: var(--md-sys-color-on-surface-variant); max-inline-size: 72ch; }
+  .lab-sec { display: flex; flex-direction: column; gap: var(--s4-space-2); }
+  .lab-sec > .rv-group { --rv-min: 840px; margin-block-start: var(--s4-space-3); }
+  .ph-strip { display: flex; gap: var(--s4-space-4); overflow-x: auto; padding: var(--s4-space-3); min-inline-size: 0; }
+  /* a filled bezel around each 390 phone, its caption at the foot */
+  .ph-fig { flex: none; display: flex; flex-direction: column; gap: var(--s4-space-2); margin: 0; padding: var(--s4-space-1) var(--s4-space-1) var(--s4-space-2); border-radius: calc(var(--s4-shape-screen, 40px) + var(--s4-space-1)); background: var(--md-sys-color-surface-container-highest); }
+  .ph-fig > figcaption { padding-inline: var(--s4-space-4); font-size: var(--md-sys-typescale-label-large-size); line-height: var(--md-sys-typescale-label-large-line-height); color: var(--md-sys-color-on-surface-variant); }
+  .ph-frame { flex: none; inline-size: 390px; block-size: 760px; border: 0; border-radius: var(--s4-shape-screen, 40px); background: var(--md-sys-color-surface); }
+}
+</style>
+</head>
+<body>
+<main class="lab">
+  <header class="lab-intro">
+    <h1 class="s4-headline-small">One Selection Language</h1>
+    <p class="s4-body-large">This month each selected state got its own contrast fix, so they no longer read as one family: chips and button groups invert (0105, 0111), tabs got a strong neutral (0113), the navigation a strong accent (0113, 0114), and rows, menus and tables still use a soft accent tint. Which family should they all belong to?</p>
+    <p>Every phone is a live 390 screen of real Orion components, drafted in a lab stylesheet (nothing in Orion has changed): tap chips, the button group, tabs, rows, the menu and the navigation. The first screen holds the small picks, the second the rows. Captions say the mode and whether an accent (blue) is set. The numbers in the descriptions come from the audit (docs/reviews/selection-audit.md), measured from what the browser paints. Tap the option card above a preview to pick it.</p>
+  </header>
+
+  <section class="lab-sec" aria-labelledby="q1">
+    <h2 class="s4-title-large" id="q1">1. The Family</h2>
+    <p>One rule for what selected looks like everywhere. The rows follow each family here; question 2 looks at them closely.</p>
+    <div class="rv-group" id="g-family"></div>
+  </section>
+
+  <section class="lab-sec" aria-labelledby="q2">
+    <h2 class="s4-title-large" id="q2">2. Rows: Lists, the Tree, Menus and Tables</h2>
+    <p>Within family A. Rows are the biggest selected things on a screen, and a table can have many checked at once.</p>
+    <div class="rv-group" id="g-rows"></div>
+  </section>
+
+  <section class="lab-sec" aria-labelledby="q3">
+    <h2 class="s4-title-large" id="q3">3. Selection Motion</h2>
+    <p>Within family A. Tap a tab, the button group, the navigation, then a row and a menu item. Each phone has the scrubber: tap Freeze, tap something, then drag through the move. (The audit found that today a button group’s first move after a page opens jumps instead of sliding; these phones work around it, and it gets fixed when this is built.)</p>
+    <div class="rv-group" id="g-motion"></div>
+  </section>
+</main>
+<footer></footer>
+<script src="../components/assets/icons.js"></script>
+<script src="../components/orion.js"></script>
+<script src="lib/questions.js"></script>
+<script src="lib/review.js"></script>
+<script src="lib/phone-review.js"></script>
+<script>
+(function () {
+  var V = (location.search.match(/[?&]v=([\w.-]+)/) || [])[1];
+  function screen(s, theme, seed, extra) {
+    return { src: 'selection-frame.html?s=' + s + '&theme=' + theme + '&seed=' + seed + extra + '&lab=1' + (V ? '&v=' + V : ''),
+      caption: (s === 'pick' ? 'Picks' : 'Rows') + ', ' + theme + ', ' + (seed === 'none' ? 'no accent' : 'blue accent') };
+  }
+  function option(group, q, v, title, desc, screens, rec) {
+    document.getElementById(group).appendChild(S4Review.card({ pick: q + ':' + v, letter: v, title: title, desc: desc, recommended: !!rec, tag: v === 'D' && /Today/.test(title) ? 'Today' : '', preview: S4Phones.strip(screens) }));
+  }
+  function fam(x) { var e = '&fam=' + x; return [screen('pick', 'light', 'blue', e), screen('pick', 'dark', 'none', e), screen('rows', 'light', 'none', e), screen('rows', 'dark', 'blue', e)]; }
+  function rows(x) { var e = '&fam=A&rows=' + x; return [screen('rows', 'light', 'blue', e), screen('rows', 'dark', 'blue', e), screen('rows', 'light', 'none', e)]; }
+  function move(x) { var e = '&fam=A&move=' + x + '&scrub=1'; return [screen('pick', 'light', 'blue', e), screen('rows', 'light', 'blue', e)]; }
+
+  option('g-family', 'family', 'A', 'Accent for Where You Are, Neutral for What You Pick',
+    'Keeps what you chose this month and brings the rows into it. The navigation keeps the screen’s one accent selection (0113, 0114). What you set inverts: chips and button groups, as now. What you are looking at takes the strong neutral the tabs got in 0113: tabs, and now list, tree, menu and table rows, which today are a soft accent tint only 1.1 to 2.0:1 from the rows beside them, and with an accent a second accent selection beside the navigation (against 0070). Measured: the strong neutral stands 2.0 to 2.2:1 from what is around it, its words 7.0 to 8.3:1. Switches, checkboxes and radios keep the accent: small marks that say On. Every fill that moves carries its label, so words change under it (0112, 0114).', fam('A'), true);
+  option('g-family', 'family', 'B', 'Accent for Where You Are, Inverse for Everything Else',
+    'The issue’s first idea taken all the way: the navigation in the accent, every other pick the inverted pill, so tabs (their labels change under the sliding pill, as a button group’s do), rows, menus, switches, checkboxes and radios too. The simplest rule and the most visible (every pick 10.5 to 16.5:1 from what is around it, words 11.6 to 12.1:1), but tabs look like a button group again (0113 chose against that), and a selected row becomes a dark bar in light mode and a bright one in dark mode.', fam('B'));
+  option('g-family', 'family', 'C', 'One Accent Family',
+    'Every selection a tone of the accent: the navigation strong, every other pick (chips, button groups, tabs, rows) the accent’s soft container. One family by color, but the screen then shows many accent selections where 0070 and 0085 allow one, and the soft tint is hard to see: a selected chip or button group option measures 1.0 to 1.3:1 from an unselected one, the problem 0105 and 0111 fixed.', fam('C'));
+  option('g-family', 'family', 'D', 'Today',
+    'Chips and button groups inverse (10.5:1 or more from an unselected one), tabs a strong neutral (2.0 to 2.2:1 from the page), the navigation a strong accent (8.5:1 or more from the bar), rows, the tree, menus and tables a soft accent tint (1.1 to 2.0:1 from the rows beside them), switches, checkboxes and radios in the accent. Nothing changes.', fam('D'));
+
+  option('g-rows', 'rows', 'A', 'The Tabs’ Strong Neutral',
+    'A selected row, tree item, menu item or checked table row takes the same fill as the selected tab (the text color at about a third), with its words in the text color and one step heavier. Calm enough for a table with many rows checked, and it reads as the same family as tabs. Like the tab, the fill stands 2.0 to 2.2:1 from the rows and page around it and the words are 7.0 to 8.3:1 on it (today’s tint: 1.1 to 2.0:1).', rows('A'), true);
+  option('g-rows', 'rows', 'B', 'Inverted, Like a Chip',
+    'The selected row inverts, as a chip and a button group do: unmistakable (11.6:1 or more from the rows around it, words 11.6 to 12.1:1), but heavy for a big row, more so in dark mode where it becomes a bright bar, and a table with ten rows checked turns into stripes.', rows('B'));
+  option('g-rows', 'rows', 'C', 'A Quiet Fill and a Dot',
+    'The row gets the quietest neutral fill (1.2 to 1.5:1 from the rows around it) and a filled inverse dot at its end that carries the selection. The calmest, and the dot reads at a glance, but it is one more mark to learn, and a checked table row keeps only its checkbox.', rows('C'));
+  option('g-rows', 'rows', 'D', 'Today’s Soft Accent Tint',
+    'The secondary container: a faint tint of the accent, a pale gray with no accent, 1.1 to 2.0:1 from the rows around it (the menu 1.1 in dark mode). With an accent it is a second accent selection beside the navigation, and it is the weakest of the four.', rows('D'));
+
+  option('g-motion', 'motion', 'A', 'Strips Slide, Rows Fill in Place',
+    'One sliding fill where one choice replaces another side by side: the navigation, tabs and button groups, as today. Rows, menus, the tree and tables change in place with the quick State fade, like chips: the rows can be far apart or scrolled away, a row’s pick usually opens something else, and several rows can be picked at once.', move('A'), true);
+  option('g-motion', 'motion', 'B', 'One Sliding Fill, Rows Too',
+    'A list, the tree or a menu that picks one slides its fill from the old row to the new one with the words changing under it, exactly like a button group. Picks that add up (chips, checked table rows) still fill in place.', move('B'));
+
+  S4Review.page('selection');
+})();
+</script>
+</body>
+</html>
