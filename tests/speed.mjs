@@ -257,7 +257,16 @@ for (const cond of CONDITIONS) {
         const top = Object.entries(trace.where).sort((a, b) => b[1] - a[1]).slice(0, 4);
         for (const [w, n] of top) console.log(`     ${x.id}: ${n} forced layout(s) from ${w}${snippet(x.page, w)}`);
       }
-      if (idle && idle.layouts >= 5) console.log(`     ${x.id}: while idle, ${idle.layouts} layouts (${Math.round(idle.ms)} ms) in a second; running: ${idle.anims.slice(0, 6).join(' | ') || 'no animations'}`);
+      if (idle && idle.layouts >= 5) {
+        console.log(`     ${x.id}: while idle, ${idle.layouts} layouts (${Math.round(idle.ms)} ms) in a second; running: ${idle.anims.slice(0, 6).join(' | ') || 'no animations'}`);
+        /* which loop lays out: pause each kind of running animation in turn and count again */
+        for (const name of [...new Set(idle.anims.map((a) => a.split(' ')[1]))]) {
+          await p.evaluate((n) => document.getAnimations().forEach((a) => { if ((a.animationName || a.transitionProperty) === n) a.pause(); }), name);
+          await sleep(200); const b0 = await metrics(cdp); await sleep(1000); const b1 = await metrics(cdp);
+          await p.evaluate((n) => document.getAnimations().forEach((a) => { if ((a.animationName || a.transitionProperty) === n && a.playState === 'paused') a.play(); }), name);
+          console.log(`       with ${name} paused: ${b1.LayoutCount - b0.LayoutCount} layouts (${Math.round((b1.LayoutDuration - b0.LayoutDuration) * 1000)} ms)`);
+        }
+      }
     } catch (e) {
       console.log(`  ERROR ${x.id}: ${String(e && e.message || e).split('\n')[0]}`);
       try { await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 }); } catch { /* the page went away */ }
