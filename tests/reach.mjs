@@ -481,7 +481,13 @@ const QUIET = [/favicon\.ico/];
 const failures = [];
 let ran = 0;
 
+/* how long each job took, the slowest printed at the end (round 0120: to balance the shards on what costs time) */
+const took = [];
+process.on('exit', () => { if (took.length) console.error(`slowest jobs (of ${took.length}, ${Math.round(took.reduce((n, t) => n + t[0], 0) / 1000)}s in all):\n` + took.sort((a, b) => b[0] - a[0]).slice(0, 12).map(([ms, l]) => `  ${(ms / 1000).toFixed(1)}s  ${l}`).join('\n')); });
 async function runOne(browser, pass, rel, mode) {
+  const t0 = Date.now(); try { return await runOneTimed(browser, pass, rel, mode); } finally { took.push([Date.now() - t0, `${pass} ${mode.key}  ${rel}`]); }
+}
+async function runOneTimed(browser, pass, rel, mode) {
   const label = `${pass} ${mode.key}  ${rel}`;
   const opts = { viewport: mode.viewport, colorScheme: mode.colorScheme, hasTouch: mode.phone && BROWSER !== 'firefox', deviceScaleFactor: 1 };   /* Firefox takes no touch emulation */
   if (pass === 'rtl') opts.locale = 'ar';

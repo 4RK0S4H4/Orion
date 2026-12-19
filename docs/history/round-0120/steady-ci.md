@@ -1,0 +1,52 @@
+# Round 120: steady CI (issue #30)
+
+Branch `round120/steady-ci`, decision [0119](../../decisions/0119-tests-wait-on-the-page.md). Tests and workflow only: no
+component's behaviour changed. The list of every former sleep is [ci-audit.md](ci-audit.md).
+
+## The evidence: what made CI red
+The 30 newest failed runs (2026-12-14 to 12-17) split into real failures (every job red at once: a build, a budget, a check
+that the round then fixed) and single red jobs in WebKit or Firefox. The single ones, from their logs:
+
+| Check | Engine | Runs | What it was |
+|---|---|---|---|
+| the slider's thumb "not on its last stop 160 to 210ms after release" | WebKit | 5 | a glide on Ink, see below |
+| "color field: Escape did not close the panel" | Firefox | 1 | one look after a fixed wait (Emerge's way out has a timer between its steps); fixed in round 115 with a wait, now `until` |
+| "period switch did not change its texts" | WebKit | 1 | the same; fixed in round 115, now `until` |
+| "dialog tl-new did not open" | Firefox | 1 | one look after a fixed wait; now `until` the dialog is open |
+| "number field: the arrow key did not step back (17 -> 16, expected 15)" | Firefox | 1 | the click's pointerup reached a loaded page more than 450ms after its pointerdown, so the stepper repeated, as it should for a hold; now judged by the press the page saw |
+| "aafcdc breaks across lines" (a copy box) | Firefox | 1 | read before the page held still; now after `ready()` |
+| mid-motion "rail moving back, 0%: snap" | Firefox | 1 | the check's held frame was not the motion's 0%: see "The rail snap" |
+
+## What changed, per suite
+- **`skill/orion/scripts/quiet.mjs`** (new): `quiet`, `ready`, `until`, `frame`, `arm`, and `window.__s4quiet.idle()` in the
+  page. What `quiet()` waits for is in decision 0119.
+- **`tests/suite.mjs`**: `settle()` is `quiet()` (it was a floor of up to 160ms, a wait for animations, then 120ms more);
+  desktopKeys' 260ms too. State checks wait on the state: a dialog, an expand and a site panel opening, the tree's Right and
+  Left, mod+comma's view, the on-this-page contents' last link. Sideways scroll while views switch is read every frame until
+  the page holds still (it was eight looks 30ms apart). The number field's tap is judged by the press the page saw. Every
+  in-page sleep is `idle()`. Only the press held in `pressAudit` stays fixed.
+- **`tests/reach.mjs`**: every settle and post-load wait is `quiet()` or `ready()`, the page armed before it loads.
+- **`tests/checker.mjs`**: the page checker runs three fixtures at a time (frame-timed ones alone, after); a console
+  warning is polled for in Node; "a bad dial value changes nothing" is read once the page is idle.
+- **`tests/copy.mjs`, `group-labels.mjs`, `nav-labels.mjs`, `back.mjs`, `follow.mjs`, `fit.mjs`, `chip-scroll.mjs`,
+  `lab-answers.mjs`, `layout.mjs`, `lean.mjs`, `regress.mjs`, `frames.mjs`, `frames-slider.mjs`, `custom-face.mjs`,
+  `network.mjs`**: the same tools; the copy icon's mid-motion read happens as soon as the icon is the check; the pill's
+  1.8s hold is waited for, not slept through.
+- **The page checker's audits** (`check.mjs`, `midmotion.mjs`, `slider.mjs`, `cursor.mjs`, `question.mjs`, `swap.mjs`,
+  `inklabels.mjs`): the same tools. The slider's fast drag records until the page has drawn well past the landing and, when
+  it fails, prints what the page heard. The mid-motion check also holds what the step started after its collection.
+- **`tests/pages.mjs`** (new, `npm run test:pages`): two pages at a time. **`tests/pool.mjs`** (new): the runner both use.
+- **`tests/stress.mjs`** (new): one check again and again, to show a race as a rate.
+
+## The workflow
+- WebKit and Firefox run in four shards each (were three). WebKit's dial presets are shared out among its four shards and
+  the slider and motion frames run in its fourth, so the `webkit-extras` job is gone (one job fewer, 15 heavy jobs).
+- The composite action caches the `.deb` files of the system libraries by runner image, engine and Playwright version, and
+  puts them back in apt's cache before `playwright install --with-deps`: the Ubuntu mirror sent them at 128 kB/s in two of
+  the four Chromium jobs of the last green run on `main` (3 minutes each).
+
+## Wall time
+See the numbers in the report of this round (filled in once the last CI runs finished).
+
+## The rail snap (Firefox)
+## The slider's landing (WebKit)

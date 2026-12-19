@@ -1647,8 +1647,11 @@ const QUIET = [/favicon\.ico/, /Download the React DevTools/];
 const failures = [];
 let ran = 0, skipped = [];
 
+/* how long each unit took, and the slowest printed at the end, so the shards can be balanced on what costs time (round 0120) */
+const took = [];
+process.on('exit', () => { if (took.length) console.error(`slowest units (of ${took.length}, ${Math.round(took.reduce((n, t) => n + t[0], 0) / 1000)}s in all):\n` + took.sort((a, b) => b[0] - a[0]).slice(0, 12).map(([ms, l]) => `  ${(ms / 1000).toFixed(1)}s  ${l}`).join('\n')); });
 async function runPage(browser, bname, rel, mode, reduced) {
-  const label = `${bname} ${reduced ? 'reduced-motion' : mode.key}  ${rel}`;
+  const label = `${bname} ${reduced ? 'reduced-motion' : mode.key}  ${rel}`, t0 = Date.now();
   if (process.env.SUITE_PROGRESS) console.error('run ' + label);
   const ctx = await browser.newContext({ viewport: mode.viewport, colorScheme: mode.colorScheme, reducedMotion: reduced ? 'reduce' : 'no-preference', hasTouch: mode.phone && bname !== 'firefox', deviceScaleFactor: 1 });
   const page = await ctx.newPage();
@@ -1724,7 +1727,7 @@ async function runPage(browser, bname, rel, mode, reduced) {
   } catch (e) { add('suite could not finish: ' + String(e.message).split('\n')[0].slice(0, 160)); if (process.env.SUITE_DEBUG) console.error(`${label}: ${e.stack || e.message}`); }
   if (found.size && SHOTS) { mkdirSync(join(root, 'tests/out'), { recursive: true }); await page.screenshot({ path: join(root, 'tests/out', label.replace(/[^\w.-]+/g, '_') + '.png') }).catch(() => {}); }
   await ctx.close();
-  ran++;
+  ran++; took.push([Date.now() - t0, label]);
   if (found.size) failures.push({ label, list: [...found] });
 }
 
@@ -1817,7 +1820,7 @@ async function pressAudit(page, add) {
 }
 
 async function runDialPage(browser, preset, rel, mode) {
-  const label = `${DIAL_BROWSER} dials ${preset.key} ${mode.key}  ${rel}`;
+  const label = `${DIAL_BROWSER} dials ${preset.key} ${mode.key}  ${rel}`, t0 = Date.now();
   if (process.env.SUITE_PROGRESS) console.error('run ' + label);
   const ctx = await browser.newContext({ viewport: mode.viewport, colorScheme: mode.colorScheme, hasTouch: false, deviceScaleFactor: 1 });
   const page = await ctx.newPage();
@@ -1871,7 +1874,7 @@ async function runDialPage(browser, preset, rel, mode) {
   } catch (e) { add('suite could not finish: ' + String(e.message).split('\n')[0].slice(0, 160)); if (process.env.SUITE_DEBUG) console.error(`${label}: ${e.stack || e.message}`); }
   if (found.size && SHOTS) { mkdirSync(join(root, 'tests/out'), { recursive: true }); await page.screenshot({ path: join(root, 'tests/out', label.replace(/[^\w.-]+/g, '_') + '.png') }).catch(() => {}); }
   await ctx.close();
-  ran++;
+  ran++; took.push([Date.now() - t0, label]);
   if (found.size) failures.push({ label, list: [...found] });
 }
 if (!process.argv.includes('--no-dials') && DIAL_BROWSER) {
