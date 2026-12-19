@@ -14,6 +14,10 @@ All notable changes to Orion are recorded here. The format follows [Keep a Chang
 - `npm run check:charts` proves the series colors over 568 palettes (worst 3.10:1 on a surface; every two series 6.2 apart, neighbours 8.0, in the worst of normal, protan, deutan and tritan vision); `npm run check:series` keeps `series.css` fresh; `npm run test:charts` measures the pack in CI.
 - The page checker fails a chart with no table of its numbers and a chart drawn by hand in SVG with fixed colors (`skill/orion/scripts/charts.mjs`; fixtures `bad-chart-no-table.html`, `bad-chart-hand.html`).
 
+### Changed
+
+- **A shorter skill** (round 118, issue #25, decision 0117). `skill/orion/SKILL.md` went from 499 to about 210 lines: "Build an app in five steps" (pick a template, set the seed and brand, build from components, run the page checker, fix what it reports), "The ten rules that matter most" (the ones app sessions break most or the checker can't catch), a short "Upgrading an app", "Found a problem in Orion?" and an index of the reference files (what each holds, when to open it). Everything else moved word for word into new hand-written references, `setup.md`, `dials.md`, `app-rules.md`, `sites.md` and `checker.md`, and the icon names and credit into the generated `icons.md`. No rule changed; the rule-by-rule map is `docs/history/round-0118/skill-map.md`. The frontmatter is unchanged. The page checker's summary names `references/checker.md` when it finds anything. Two stale lines were mended on the way: the energy dial keeps the eight motion patterns (it said ten), and a broken half-sentence in the websites rules.
+
 ### Fixed
 
 - CI on 2.1.0 was red in WebKit and Firefox on three checks, each a test race, not a product change (the minified full bundle parses to the same syntax tree as `orion.js`, and nothing still calls the removed motion names). Each check proves the same rule as before, with the same limits:

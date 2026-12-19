@@ -93,12 +93,14 @@ node skill/orion/scripts/check.mjs page.html [--out dir]   # page checker: 390 d
 Generated files are committed (Pages serves them) and never edited by hand: `tokens/tokens.*`, `components/orion.*`,
 `components/base/gray.css`, `components/charts/series.css`, `components/assets/icons*.js`, `components/assets/m3color.js` (and `demo/m3color.js`; from
 `components/core/m3color.vendor.js` + `color-kit.js`), `components/assets/inter-site.woff2` and `inter-app.woff2` (subset by
-`scripts/font-subset.mjs`), `components/api.json`, `skill/orion/assets/*`, and `skill/orion/references/*` **except** `patterns.md`.
+`scripts/font-subset.mjs`), `components/api.json`, `skill/orion/assets/*`, and `skill/orion/references/*` **except** the hand-written ones (`patterns.md`, `setup.md`, `dials.md`, `app-rules.md`,
+`sites.md`, `checker.md`; each says so on its first line).
 
 After changing the skill, re-package it with skill-creator's packager (path varies per environment; find it with
 `find / -name package_skill.py -path '*skill-creator*' 2>/dev/null`), run from the skill-creator folder:
 `python3 -m scripts.package_skill <repo>/skill/orion <repo>/skill/dist` → `skill/dist/orion.skill`.
-Validate with `scripts/quick_validate.py <repo>/skill/orion`. Keep `SKILL.md` under ~500 lines.
+Validate with `scripts/quick_validate.py <repo>/skill/orion`. Keep `SKILL.md` to about 250 lines (decision 0117): a new rule goes in its reference, and a reference gets one row in
+SKILL.md's index.
 
 ## Map
 

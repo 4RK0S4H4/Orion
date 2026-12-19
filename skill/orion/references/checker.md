@@ -1,0 +1,36 @@
+# The page checker
+
+Hand-written (not generated). Moved here from SKILL.md in round 118. Open it when you run the checker, read what it
+reports, or wonder whether a rule is checked at all. Every message names the decision behind it; the rule itself is in
+`app-rules.md` (screens), `setup.md` (files and layout), `dials.md`, `sites.md`, `glass.md` or `motion.md`.
+
+## Running it
+
+Run `node <skill>/scripts/check.mjs page.html` (Playwright). It loads the page as a 390px dark phone and a 1280px light
+desktop (every app-shell view, not just the first) and reports console errors, unknown icons, sideways scroll, text below WCAG AA as rendered (including on glass),
+app CSS that breaks the rules (hex colors, `!important`, glass on content, raw durations, bare element
+selectors), and silent failures: an `s4-` class nothing defines (a misremembered name styles nothing), a word split
+across lines or a box one glyph wide, a part outside its component, window controls short of the window's edges, and the
+same word and overflow checks frozen in the middle of every motion (rail, dialog, panel, menu, expand, page). Look at the two screenshots it saves too. Fix what it reports, run it once more, then hand over.
+
+It also warns on more than one filled action on the first screen (0070), and fails a control whose content is wider than its box and any direct `clipboard.writeText` or `clipboard.write` (decisions 0073, 0099): copy with `S4.util.copy(text, { done: 'Link copied' })`, which never rejects and says when the browser refused. A nav tab's hover is the selected highlight's box. A collection that selects several (aria-multiselectable, a select column, data-selectable) must be driven by Orion's selection model (decision 0078). An app's own grid names its column (`grid-template-columns: minmax(0, 1fr)`), and trailing or meta text wraps (it never truncates or widens the page).
+
+It fails a chart with no table of its numbers (a bare `data-no-table`; `data-no-table="#id"` must name a table on the page) and a chart drawn by hand in SVG whose marks have fixed colors: draw it with `.s4-chart` and `data-chart` (decision 0118).
+
+Also check by eye: one filled button per area, Title Case labels, status words, the nav bar on a phone and the rail on a
+desktop, and both themes.
+
+## Options
+
+- `--out dir` saves the screenshots somewhere else (default `./s4-check`).
+- `--chromium=<path>` uses any installed Chromium.
+- It lints only the app's own CSS (never Orion's `@layer s4.*` blocks), a single-file build too.
+- A lean page: `node <skill>/scripts/packs.mjs page.html` lists the packs it needs; the checker fails one that links too
+  few, and warns on a pack nothing uses.
+
+## What it cannot see
+
+The checker proves contrast, overflow, motion frames and the CSS rules. It cannot judge whether the app kept its own
+screens and elements (decision 0053), whether a list has its loading, empty and error states (0051), whether a
+reading of one item is a page and not a dialog (0050), or whether labels say what happens. Those are the rules SKILL.md
+lists first; look for them yourself.

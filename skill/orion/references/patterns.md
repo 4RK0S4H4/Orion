@@ -224,7 +224,7 @@ An app that offers appearance settings uses exactly these, so every app feels th
 ```
 
 - Mono is always the first swatch. Offer 3–6 seeds; the app's own seed (if it has one) is second.
-- `S4.theme.restore(key, defaults)` at start-up (see the page shape in SKILL.md) makes every change save under that key.
+- `S4.theme.restore(key, defaults)` at start-up (see the page shape in `setup.md`) makes every change save under that key.
   Use the same key in the head script that sets `data-theme` before first paint.
 - Present the theme controls as the app's own Appearance section (ideally beside a small preview drawn in color roles);
   every control is declarative: `data-theme-mode`, `data-theme-contrast`, `.s4-swatches[data-theme-seed]` (40dp with
