@@ -2985,7 +2985,7 @@
   }
   .s4-button[data-shape="square"] { --_radius: min(var(--_radius-square), var(--_radius-round)); }
 
-  /* ---------- toggle buttons (aria-pressed): unselected uses a quieter fill, selected the full color and a square shape ---------- */
+  /* ---------- toggle buttons (aria-pressed): unselected uses a quieter fill, selected the full color; the shape stays (0023) ---------- */
   /* unselected: a step above the surface it sits on (a fixed container role went faint on a dark card, issue 58) */
   .s4-button[aria-pressed="false"] { --_bg: color-mix(in srgb, var(--md-sys-color-on-surface) 12%, var(--s4-surface-here, var(--md-sys-color-surface))); --_fg: var(--md-sys-color-on-surface); }   /* text: on-surface-variant fell to 4.43:1 on the step in tinted light mode */
   .s4-button[aria-pressed="false"]:where([data-variant="tonal"]) { --_bg: var(--md-sys-color-secondary-container); --_fg: var(--md-sys-color-on-secondary-container); }
@@ -3020,7 +3020,7 @@
    </button>
    Defaults: standard (no container), size s (40), default width, round. Toggle icon buttons add data-toggle and
    aria-pressed (icon-button.js flips it). Like the button, the shape squares off while pressed, and a selected toggle
-   swaps shape (round -> square, square -> round). Every value comes from tokens. */
+   keeps its shape (decision 0023). Every value comes from tokens. */
 @layer s4.components {
   .s4-icon-button {
     /* size s (default): 40 container, 24 icon */
@@ -3116,7 +3116,7 @@
   /* ---------- toggle icon buttons (aria-pressed) ----------
      Orion: standard selected = primary icon; filled unselected = surface-container, selected = primary;
      tonal unselected = secondary-container, selected = secondary; outlined selected = inverse-surface.
-     Selected swaps the shape: round -> square, square -> round. */
+     Selected keeps the shape (decision 0023). */
   .s4-icon-button[aria-pressed="true"] { --_fg: var(--md-sys-color-primary); }
   .s4-icon-button[data-variant="filled"][aria-pressed="false"] { --_bg: color-mix(in srgb, var(--md-sys-color-on-surface) 12%, var(--s4-surface-here, var(--md-sys-color-surface))); --_fg: var(--md-sys-color-on-surface-variant); }
   .s4-icon-button[data-variant="filled"][aria-pressed="true"] { --_bg: var(--md-sys-color-primary); --_fg: var(--md-sys-color-on-primary); }

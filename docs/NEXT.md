@@ -1,27 +1,52 @@
 # Where Orion stands (resume here)
 
-**The plan, the owner's finish line (what a 10 means, the stages left, the hard cap after review 7, maintenance after the release), the current stage (round 0068) and how sessions work are in [`PLAN.md`](PLAN.md). Read it next.**
+**The plan, the owner's finish line (what a 10 means, the stages left, the hard cap after review 7, maintenance after the release), the current stage (maintenance) and how sessions work are in [`PLAN.md`](PLAN.md). Read it next.**
 
 Read [`spec.md`](spec.md) for every rule that holds today, by topic (round 0074), [`framework.md`](framework.md) for how the
 system fits together and [`decisions/README.md`](decisions/README.md) for where each rule came from. The full log up to 2026-11-13 is in [`history/NEXT-2026-10-to-11-13.md`](history/NEXT-2026-10-to-11-13.md).
 
-**Orion 2.1.0 is released (2026-12-17; 2.0.1 and 2.0.2 earlier the same day): `releases/2.1.0/`, `orion.skill` re-packaged, `migrations/2.1.0.json` (the old motion names removed). The next change is for 2.1.1 or 2.2.0.**
+**Orion 2.2.0 is released (2026-12-19): `releases/2.2.0/`, `orion.skill` re-packaged, `migrations/2.2.0.json` (the extras pack, the legacy unfold token removed, the selection language). `package.json` stays 2.2.0 until the next change picks 2.2.1 or 2.3.0.**
 
-## The plan: continue here (owner, 2026-12-19)
+## The plan of 2026-12-19: done
 
-When the owner says "continue the plan", work through these GitHub issues on `4RK0S4H4/Orion` in this order. Each issue holds the full brief. Build each one as its own round, following CLAUDE.md, and close it when it's merged. Several can run in parallel where marked, and the next free round and decision numbers are checked on origin each time.
+The owner's plan ("continue the plan", 2026-12-19) is finished: GitHub #24 to #33 and the from-app reports #18 to #23 were
+built in rounds 116 to 127 (decisions 0115 to 0124) and are closed (#23 declined as a defect and documented). It shipped
+as 2.2.0. There is no plan queued after it: Orion is in maintenance (PLAN.md), and work comes from `from-app` issues and
+the owner's own requests.
 
-1. **#24 Apps feel laggy.** The owner's own complaint, so do it first: measure, fix, and add `test:speed`.
-2. **#25 A shorter SKILL.md.** Can run in parallel with #24.
-3. **#27 One selection language.** An audit, then a review lab for the owner. Pause for the owner's answers before building it.
-4. **#28 Charts pack.** Can run in parallel.
-5. **#30 Steady CI.** Can run in parallel; it is tests only.
-6. **#31 Writing guide** and **#32 Mobile pass on the website layouts.** Can run in parallel.
-7. **#26 Test builds of five apps with only the skill.** Only after #25 is merged.
-8. **#29 Room in core.** Only after #24 is merged, because both touch core js.
-9. **#33 Small items:** the focus ring on the nav highlight, and an unused legacy token.
+## Now (2026-12-19, round 128, branch `round128/release`): Orion 2.2.0 released
 
-Release 2.2.0 once 1 to 6 are merged and CI is green (a public removal in #29 or #33 goes in with migration entries). Send the owner the packaged skill.
+2.2.0 is dated 2026-12-19 and cut with `node scripts/release.mjs` (`releases/2.2.0/`, `releases/index.json` latest 2.2.0),
+built twice with no diff, `npm run check` green, the skill re-packaged (`skill/dist/orion.skill`). What it holds, by
+round: from-app fixes and the nav ring (116, 0115), faster interactions and `test:speed` (117, 0116), a shorter SKILL.md
+(118, 0117), the charts pack (119, 0118), steady CI (120, 0119), the writing guide (121, 0120), websites on a phone (122,
+0121), the selection audit and lab (123), the extras pack (124, 0122), test builds of five apps (125), parallel checks
+(126) and one selection language (127, 0124). The CHANGELOG entry groups them as Added, Changed, Fixed and Removed, with
+an "Upgrading from 2.1.0" note: lean pages that use the ring, milestones, slider, accordion, toolbar or reward link the
+extras pack (`upgrade.mjs` does it), and `--s4-motion-pattern-unfold-start-scale` is gone. `migrations/2.2.0.json` gained
+a judgment item for app CSS that painted its own selected rows with the accent (0124) and lists GitHub #24 and #32 as
+fixed. One doc mismatch found in a browser is fixed: the button page said toggles "turn square when selected" and the
+icon button docs said a selected toggle "swaps shape"; the code keeps a selected toggle's shape (0023), and the pages,
+READMEs, CSS comments and skill reference now say so. No git tag or GitHub release: none was ever made (decision 0075:
+nothing depends on tags; releases are the pinned folders).
+
+**Open questions for the owner** (gathered 2026-12-19; none decided):
+
+1. **Menus on glass:** a checked menu item is faint, 1.2 to 1.3:1 from the glass, because the strong neutral would drop
+   the words under 4.5:1 there. Recommendation: add a check mark to menu radio items.
+2. **The extras pack's name:** "extras" can still be renamed before apps depend on it.
+3. **Charts:** should charts already on screen at load also play the reveal (default: no)? Keep the pack as a layer on
+   the data pack? Mirror charts right to left (amends 0058)? Which of the two meters stays?
+4. **site.html's header** wraps to two rows at 390 with CI's fonts.
+5. **`content-visibility: auto`** on long views, for speed.
+6. **`theme-color` metas with `media`** are not updated by core.js on sites with a theme switch. Recommendation: core.js
+   updates them.
+7. **Unstyled lists in a pane:** the gallery, data-table and desktop-app templates put a bare list in a pane.
+8. **check:accent's fixed random sequence** (the picture quantizer's seed). Recommendation: keep it.
+9. **Title Case small words** (the writing guide's list). Recommendation: keep it.
+10. **The meal-plan app's `sw.js`** cache list needs the extras pack's two files once that app upgrades.
+
+**Next:** the owner downloads the re-packaged skill and answers the questions above; each answer becomes its own round.
 
 ## Now (2026-12-17, round 115, branch `round115/room`): old motion names removed, the Showcase on the minified bundle, for 2.1.0
 

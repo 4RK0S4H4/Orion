@@ -113,7 +113,7 @@
   }
   .s4-button[data-shape="square"] { --_radius: min(var(--_radius-square), var(--_radius-round)); }
 
-  /* ---------- toggle buttons (aria-pressed): unselected uses a quieter fill, selected the full color and a square shape ---------- */
+  /* ---------- toggle buttons (aria-pressed): unselected uses a quieter fill, selected the full color; the shape stays (0023) ---------- */
   /* unselected: a step above the surface it sits on (a fixed container role went faint on a dark card, issue 58) */
   .s4-button[aria-pressed="false"] { --_bg: color-mix(in srgb, var(--md-sys-color-on-surface) 12%, var(--s4-surface-here, var(--md-sys-color-surface))); --_fg: var(--md-sys-color-on-surface); }   /* text: on-surface-variant fell to 4.43:1 on the step in tinted light mode */
   .s4-button[aria-pressed="false"]:where([data-variant="tonal"]) { --_bg: var(--md-sys-color-secondary-container); --_fg: var(--md-sys-color-on-secondary-container); }

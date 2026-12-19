@@ -34,7 +34,7 @@ Starts an action. Five variants, five sizes, round or square, with a shape morph
 | `data-size` | `xs` (32), `s` (40), `m` (56), `l` (96), `xl` (136) | `s` |
 | `data-shape` | `round`, `square` (rests square-ish: 12, 16 at `m`, 28 at `l` and `xl`; never sharp) | `round` |
 | `data-color` | `error` (destructive), `neutral` (decision 0085: a secondary action that leaves the accent to the screen's one accent job: text in `on-surface-variant`, elevated and tonal in `on-surface`) | — |
-| `data-toggle` + `aria-pressed` | toggle button; `data-label-on/off`, `data-icon-on/off` swap label and icon. Pressed, an accent toggle takes the full color (tonal: `secondary`); a `data-color="neutral"` toggle stays neutral, filled or tonal: the inverted neutral pill a selected chip and a button group's option are (decisions 0085, 0105, 0111; GitHub #21). It keeps its shape when pressed (decision 0023) and squares off only while held | — |
+| `data-toggle` + `aria-pressed` | toggle button; `data-label-on/off`, `data-icon-on/off` swap label and icon. Pressed, an accent toggle takes the full color (tonal: `secondary`); a `data-color="neutral"` toggle stays neutral, filled or tonal: the inverted neutral pill a selected chip and a button group's option are (decisions 0085, 0105, 0111; GitHub #21). Selected, it keeps its shape (decision 0023: round stays round, `data-shape="square"` stays square-ish) and squares off only while held | — |
 
 **When to use what:** one **filled** button for the most important action in an area; **tonal** for a strong secondary
 action; **elevated** or **text** for the rest (decisions 0068, 0070); **elevated** when a button needs to read as raised: its fill is one step above whatever it sits on (the page, a card, a
@@ -89,7 +89,7 @@ toggleable, with the same press morph as the [button](#button).
 
 Toggle colors: standard selected = primary icon; filled unselected = surface-container with
 on-surface-variant icon, selected = primary / on-primary; tonal unselected = secondary-container, selected = secondary /
-on-secondary; outlined selected = inverse-surface. A selected toggle swaps shape (round → square, square → round).
+on-secondary; outlined selected = inverse-surface. A selected toggle keeps its shape (decision 0023: round stays round, square stays square) and, like every icon button, squares off only while held.
 `icon-button.js` flips `aria-pressed` and fires `s4-toggle { pressed }`; inside a selecting [button group](#button-group)
 the group manages it instead.
 
