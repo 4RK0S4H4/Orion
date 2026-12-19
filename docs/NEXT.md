@@ -7,6 +7,22 @@ system fits together and [`decisions/README.md`](decisions/README.md) for where 
 
 **Orion 2.1.0 is released (2026-12-17; 2.0.1 and 2.0.2 earlier the same day): `releases/2.1.0/`, `orion.skill` re-packaged, `migrations/2.1.0.json` (the old motion names removed). The next change is for 2.1.1 or 2.2.0.**
 
+## The plan: continue here (owner, 2026-12-19)
+
+When the owner says "continue the plan", work through these GitHub issues on `4RK0S4H4/Orion` in this order. Each issue holds the full brief. Build each one as its own round, following CLAUDE.md, and close it when it's merged. Several can run in parallel where marked, and the next free round and decision numbers are checked on origin each time.
+
+1. **#24 Apps feel laggy.** The owner's own complaint, so do it first: measure, fix, and add `test:speed`.
+2. **#25 A shorter SKILL.md.** Can run in parallel with #24.
+3. **#27 One selection language.** An audit, then a review lab for the owner. Pause for the owner's answers before building it.
+4. **#28 Charts pack.** Can run in parallel.
+5. **#30 Steady CI.** Can run in parallel; it is tests only.
+6. **#31 Writing guide** and **#32 Mobile pass on the website layouts.** Can run in parallel.
+7. **#26 Test builds of five apps with only the skill.** Only after #25 is merged.
+8. **#29 Room in core.** Only after #24 is merged, because both touch core js.
+9. **#33 Small items:** the focus ring on the nav highlight, and an unused legacy token.
+
+Release 2.2.0 once 1 to 6 are merged and CI is green (a public removal in #29 or #33 goes in with migration entries). Send the owner the packaged skill.
+
 ## Now (2026-12-17, round 115, branch `round115/room`): old motion names removed, the Showcase on the minified bundle, for 2.1.0
 
 Owner-approved. `S4.transition.follow`, `pop`, `rise` and `tip` (aliases since 1.3.0, due at 1.4.0) are gone in 2.1.0, a
