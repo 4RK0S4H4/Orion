@@ -188,7 +188,28 @@ function motionTable(title, res) {
   return lines.join('\n');
 }
 
+/* the button group's ink after a real mouse tap and after element.click(): a timeline of its attribute changes and of the
+   transitions that run, start or are cancelled on it (the audit saw no slide after a real tap) */
+async function inkTimeline(how) {
+  const { p, ctx } = await open('s=pick&theme=light&seed=blue');
+  await p.evaluate(() => {
+    const g = document.querySelector('[data-sel="group"]'), ink = g.querySelector('.s4-button-group-ink'), t0 = performance.now(), log = window.__inklog = [];
+    const at = () => Math.round(performance.now() - t0);
+    new MutationObserver((rs) => rs.forEach((r) => { if (r.target === ink) log.push(at() + 'ms ' + r.attributeName + '=' + (r.attributeName === 'style' ? (ink.getAttribute('style') || '').replace(/\s+/g, '').slice(0, 40) : ink.getAttribute(r.attributeName))); })).observe(ink, { attributes: true });
+    ['transitionrun', 'transitionstart', 'transitioncancel', 'transitionend'].forEach((n) => g.addEventListener(n, (e) => { if (ink.contains(e.target)) log.push(at() + 'ms ' + n + ' ' + e.propertyName); }, true));
+    new ResizeObserver(() => log.push(at() + 'ms resize seen')).observe(g);
+    g.querySelectorAll(':scope > .s4-button').forEach((b) => ['pointerdown', 'pointerup', 'click'].forEach((n) => b.addEventListener(n, () => log.push(at() + 'ms ' + n + ' ' + b.value), true)));
+  });
+  const day = p.locator('[data-sel="group"] .s4-button[value="day"]');
+  if (how === 'mouse') await day.click(); else await day.evaluate((b) => b.click());
+  await p.waitForTimeout(500);
+  const log = await p.evaluate(() => window.__inklog.join('; '));
+  await ctx.close();
+  return `- ${how === 'mouse' ? 'A real mouse tap' : 'element.click()'}: ${log}`;
+}
+
 const out = [];
+out.push('### The button group\'s ink, step by step\n\n' + (await inkTimeline('mouse')) + '\n' + (await inkTimeline('script')));
 out.push(table('Today: colors and contrast', await measure()));
 out.push(motionTable('Today: motion (light, blue seed; one tap that moves or adds a selection)', await motion()));
 if (!process.argv.includes('--today-only')) {
