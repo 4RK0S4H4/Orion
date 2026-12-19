@@ -15,6 +15,15 @@
   function reduced() { return !!(window.S4 && S4.motion && S4.motion.reduced()); }
 
   ready(function () {
+    /* ?lab=1 (the lab's phones, not the audit): the button group's ink keeps its data-animate. Today a group's first move
+       after it was placed without motion (the page opening, a resize) jumps: button-group.js measures the options after it
+       has written the new place and before it marks the ink to animate, so the browser applies the place with no
+       transition. Found by the audit (docs/reviews/selection-audit.md); fixed in Orion only after the owner's answers. */
+    if (q.get('lab')) each('.s4-button-group[data-connected] > .s4-button-group-ink', function (ink) {
+      var keep = function () { if (!ink.hasAttribute('data-animate')) ink.setAttribute('data-animate', ''); };
+      keep(); new MutationObserver(keep).observe(ink, { attributes: true, attributeFilter: ['data-animate'] });
+    });
+
     /* the menu shown open: radio items move their check, the menu never closes */
     each('.sf-menu', function (menu) {
       menu.addEventListener('click', function (e) {

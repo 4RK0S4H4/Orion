@@ -45,7 +45,7 @@
 
   <section class="lab-sec" aria-labelledby="q3">
     <h2 class="s4-title-large" id="q3">3. Selection Motion</h2>
-    <p>Within family A. Tap a tab, the button group, the navigation, then a row and a menu item. Each phone has the scrubber: tap Freeze, tap something, then drag through the move.</p>
+    <p>Within family A. Tap a tab, the button group, the navigation, then a row and a menu item. Each phone has the scrubber: tap Freeze, tap something, then drag through the move. (The audit found that today a button group’s first move after a page opens jumps instead of sliding; these phones work around it, and it gets fixed when this is built.)</p>
     <div class="rv-group" id="g-motion"></div>
   </section>
 </main>
@@ -59,7 +59,7 @@
 (function () {
   var V = (location.search.match(/[?&]v=([\w.-]+)/) || [])[1];
   function screen(s, theme, seed, extra) {
-    return { src: 'selection-frame.html?s=' + s + '&theme=' + theme + '&seed=' + seed + extra + (V ? '&v=' + V : ''),
+    return { src: 'selection-frame.html?s=' + s + '&theme=' + theme + '&seed=' + seed + extra + '&lab=1' + (V ? '&v=' + V : ''),
       caption: (s === 'pick' ? 'Picks' : 'Rows') + ', ' + theme + ', ' + (seed === 'none' ? 'no accent' : 'blue accent') };
   }
   function option(group, q, v, title, desc, screens, rec) {

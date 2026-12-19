@@ -28,6 +28,14 @@ fixture for each state) waits for the owner's answers. Nothing in `components/`,
 
 ## Found on the way (not changed)
 
+- **The button group's first move jumps** (audit finding 9). After the ink was placed without motion (the page opening, a
+  resize), the next tap moves it with no slide, on the component's own page too: `place()` in `button-group.js` writes the new
+  place, then measures the options (`getBoundingClientRect`, `inkCopies`), which makes the browser apply the place, and only
+  then sets `data-animate`, so no transition starts. The nav pill and the tab indicator set it first and slide. `npm run
+  test:group` misses it because `freeze()` always moves the pill once before the move it freezes. The fix (set `data-animate`
+  before writing the place, and a test that taps once after load) is a core js change for step 3 or its own issue; the lab's
+  phones work around it (`?lab=1` keeps the ink marked, `explore/lib/selection.js`).
+
 - A menu's radio item changes its fill at once: `.s4-menu-item` has no background transition, so it is the one selection that
   "just changes" (0093). Whatever the owner picks for question 3, step 3 should give it the State fade at least.
 - An input chip is not selected by a tap (chip.js toggles filter chips only); the audit selects it from code.
