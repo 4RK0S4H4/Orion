@@ -189,6 +189,7 @@ jobs:
       - run: npm run test:chip      # the scrolling chip row: fade, keyboard, right-to-left, every chip behaviour (decision 0104)
       - run: npm run test:group     # a button group's labels change under the pill, frame by frame, and every group behaviour (decision 0112)
       - run: npm run test:navlabels # the nav highlight: labels change under it, its focus ring painted over it, its icon in the label's color (decisions 0114, 0124)
+      - run: node tests/selection-audit.mjs --today-only   # TEMPORARY (round 127): prints the painted selection numbers for the report; removed before publishing
       - run: npm run test:follow    # floating layers stay on their anchor while anything scrolls, and close when it leaves the screen (issue 2026-12-15)
       - run: npm run test:face      # a custom heading face (decision 0104)
       - run: npm run test:fit       # pieces fit their box, and color from a picture (decisions 0108, 0109)

@@ -1008,7 +1008,7 @@ that does not Emerge, grows from the wrong side, scales its words or animates it
 centred question [0090]; a cursor put in a field by anything but the person [0049, 0087]; a round nav-bar highlight
 [round 0061]; a nav tab hover layer that is not the highlight's box [0073]; a control whose content sticks out [0073]; a
 row ring missing a side [0083]; a glass line that is a rim, glow, partial, too wide, too faint or on solid glass [0088]; a
-round or sharp checkbox [0092]; a square state-layer corner; a multi-select collection without the model [0078]; any direct
+round or sharp checkbox [0092]; a square state-layer corner; a control with 0px corners, a selected row tinted with the accent, too faint or dim, or changing with no State, a current nav destination whose ring is painted under its highlight or whose icon is gray on it [0124]; a multi-select collection without the model [0078]; any direct
 `clipboard.writeText` [0073]; too few or too many packs [0069]; an extended FAB's label that re-wraps as it unfolds, a view
 painted outside its box while Switch runs, a select's list off its field [round 0070]; an extended FAB's label on two
 lines at rest that fits on one, a ring inside a popup a tap opened, a word still showing while its glass leaves [round
