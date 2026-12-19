@@ -229,12 +229,13 @@ if (cmp(version, '2.2.0') >= 0) {
   const rm = (R5.removals || []).find((r) => r.name === tok);
   expect(R5.from === '2.1.0' && rm && rm.version === '2.2.0' && rm.where.includes('app.css:2'), `an app that wrote the token is told where (${rm ? rm.where.join(', ') || 'nowhere' : 'not listed'})`);
   expect(!text(join(root, 'tokens/tokens.css')).includes(tok) && !JSON.parse(text(join(root, 'components/api.json'))).tokens.includes(tok), 'the build no longer has it');
+  /* pinned to 2.1.0's API: once 2.2.0 is released the default base is releases/2.2.0, which no longer has the token */
   const m22 = JSON.parse(text(join(root, 'migrations/2.2.0.json')));
   writeFileSync(join(migs, '2.2.0.json'), JSON.stringify({ ...m22, removals: m22.removals.filter((r) => r.name !== tok) }));
-  const c7 = ck(['--migrations', migs]);
+  const c7 = ck(['--base', join(root, 'releases/2.1.0/api.json'), '--migrations', migs]);
   expect(c7.status === 1 && c7.stderr.includes(`token ${tok} is in the 2.1.0 API but not in this build`), `dropping its 2.2.0 entry fails check-api (exit ${c7.status})`);
   writeFileSync(join(migs, '2.2.0.json'), text(join(root, 'migrations/2.2.0.json')));
-  const c8 = ck(['--migrations', migs]);
+  const c8 = ck(['--base', join(root, 'releases/2.1.0/api.json'), '--migrations', migs]);
   expect(c8.status === 0, `with it, check-api passes (exit ${c8.status} ${c8.stderr.trim().split('\n')[0] || ''})`);
 }
 

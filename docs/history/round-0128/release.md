@@ -24,3 +24,8 @@ What was done, in order, the way 2.1.0 was cut:
 Tags and GitHub releases: none exist on the repo for any earlier version (`git ls-remote --tags origin` is empty, the
 releases API lists none) and decision 0075 says nothing depends on tags, so 2.2.0 follows that practice: the release is
 the pinned `releases/2.2.0/` folder and the dated CHANGELOG.
+
+CI on the first push: `test:upgrade` failed one proof, "dropping its 2.2.0 entry fails check-api". With `releases/2.2.0/`
+cut, `check-api`'s default base is the newest release (2.2.0), which no longer has the token, so dropping the entry
+passed. The proof now pins its base to `releases/2.1.0/api.json`, as the 1.2.0 cut did for its proofs (same rule, same
+known-bad case; checked locally: without the entry exit 1 naming the token, with it exit 0).
