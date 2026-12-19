@@ -72,7 +72,7 @@ function inPage(ids) {
       fill = q(':scope > .s4-nav-pill', box); const on = q('.s4-nav-item[aria-current="page"]', box);
       const c = copyAt(fill.firstElementChild, [...box.querySelectorAll(':scope > .s4-nav-item')].indexOf(on));
       label = (c && q('.s4-nav-label', c)) || q('.s4-nav-label', on); around = paint(box);
-    } else if (id === 'switch') { const sw = q('.s4-switch', box); fill = q('.s4-switch-track', sw); labelColor = paint(q('.s4-switch-handle', sw)); around = paint(box); }
+    } else if (id === 'switch') { const sw = box.matches('.s4-switch') ? box : q('.s4-switch', box); fill = q('.s4-switch-track', sw); labelColor = paint(q('.s4-switch-handle', sw)); around = paint(box); }
     else if (id === 'checkbox') { fill = q('.s4-checkbox-box', box); labelColor = parse(getComputedStyle(fill, '::after').backgroundColor); around = paint(box); }
     else if (id === 'radio') { const r = q('.s4-radio:has(input:checked)', box); fill = q('.s4-radio-ring', r); fillPseudo = '::after'; around = paint(r); }
     else if (id === 'list-segmented' || id === 'list') { fill = q('.s4-list-item[aria-selected="true"]', box); label = q('.s4-list-headline', fill); other = q('.s4-list-item[aria-selected="false"]', box); around = paint(box.parentElement); }
@@ -96,26 +96,33 @@ function inPage(ids) {
 const TRIGGERS = {
   'chip-filter': '[data-sel="chip-filter"] [aria-pressed="false"]', 'chip-input': '[data-sel="chip-input"] [aria-pressed="false"]',
   group: '[data-sel="group"] .s4-button[value="day"]', tabs: '[data-sel="tabs"] #sf-t1', nav: '[data-sel="nav"] .s4-nav-item:first-of-type',
-  switch: '[data-sel="switch"] input', checkbox: '[data-sel="checkbox"] input', radio: '[data-sel="radio"] input[value="savings"]',
+  switch: '[data-sel="switch"] > input', checkbox: '[data-sel="checkbox"] input', radio: '[data-sel="radio"] input[value="savings"]',
   'list-segmented': '[data-sel="list-segmented"] [data-value="reserve"]', list: '[data-sel="list"] .s4-list-item[aria-selected="false"]',
   tree: '[data-sel="tree"] .s4-tree-item:not([aria-selected="true"]):not([aria-expanded]) > .s4-tree-row', menu: '[data-sel="menu"] .s4-menu-item[aria-checked="false"]',
   table: '[data-sel="table"] tbody tr:nth-child(2) input',
 };
+/* before the tap: collect every animation that starts inside the component over the next frames (each frame's
+   document.getAnimations(), so a transition that starts a frame late is not missed) */
+function watch(id) {
+  const box = document.querySelector(`[data-sel="${id}"]`), seen = window.__seen = new Set(), until = performance.now() + 400;
+  const sig = () => [...box.querySelectorAll('[aria-pressed], [aria-selected], [aria-checked], [aria-current], input')].map((e) => [e.getAttribute('aria-pressed'), e.getAttribute('aria-selected'), e.getAttribute('aria-checked'), e.getAttribute('aria-current'), e.checked].join()).join('|');
+  window.__sig = sig; window.__before = sig();
+  const tick = () => { document.getAnimations().forEach((a) => { const t = a.effect && a.effect.target; if (t && box.contains(t)) seen.add(a); }); if (performance.now() < until) requestAnimationFrame(tick); };
+  requestAnimationFrame(tick);
+}
 function motionIn(id) {
-  const box = document.querySelector(`[data-sel="${id}"]`);
   const names = new Set(); for (const sh of document.styleSheets) { let rules; try { rules = sh.cssRules; } catch { continue; } const walk = (rs) => { for (const r of rs) { if (r.style) for (const p of r.style) if (/^--s4-motion-[a-z-]+$/.test(p) && !/spring|pattern|energy/.test(p)) names.add(p); if (r.cssRules) walk(r.cssRules); } }; walk(rules); }
   const cs = getComputedStyle(document.documentElement), tokens = [...names].map((n) => [n.replace('--s4-motion-', ''), cs.getPropertyValue(n).trim()]).filter((t) => /^\d/.test(t[1]));
-  const anims = document.getAnimations().filter((a) => { const t = a.effect && a.effect.target; return t && box.contains(t); });
-  const rows = anims.map((a) => {
-    const t = a.effect.target, timing = a.effect.getComputedTiming(), dur = Math.round(timing.duration), ease = a.effect.getTiming().easing;
-    let props = a.transitionProperty ? [a.transitionProperty] : a.animationName ? ['@' + a.animationName] : (a.effect.getKeyframes ? [...new Set(a.effect.getKeyframes().flatMap((k) => Object.keys(k).filter((x) => !['offset', 'easing', 'composite', 'computedOffset'].includes(x))))] : []);
-    const pat = tokens.filter(([, v]) => v.startsWith(dur + 'ms') && v.slice(String(dur).length + 3).trim().replace(/\s+/g, '') === ease.replace(/\s+/g, '')).map(([n]) => n);
-    const cls = (t.className && typeof t.className === 'string' ? t.className.split(' ')[0] : t.tagName.toLowerCase()) || t.tagName.toLowerCase();
-    return { on: cls, props: props.join(' '), dur, pat: pat.join('/') };
+  const rows = [...window.__seen].map((a) => {
+    const t = a.effect.target, dur = Math.round(a.effect.getComputedTiming().duration);
+    const props = a.transitionProperty ? [a.transitionProperty] : a.animationName ? ['@' + a.animationName] : (a.effect.getKeyframes ? [...new Set(a.effect.getKeyframes().flatMap((k) => Object.keys(k).filter((x) => !['offset', 'easing', 'composite', 'computedOffset'].includes(x))))] : []);
+    const pat = tokens.filter(([, v]) => parseFloat(v) === dur && /ms\b/.test(v)).map(([n]) => n);
+    const cls = (typeof t.className === 'string' && t.className.split(' ')[0]) || t.tagName.toLowerCase();
+    return { on: cls, props: props.join(' '), dur, pat: [...new Set(pat)].slice(0, 3).join('/') };
   });
   const uniq = []; rows.forEach((r) => { const k = r.on + r.props + r.dur; if (!uniq.find((u) => u.k === k)) uniq.push({ ...r, k }); });
-  const slides = uniq.some((r) => /transform|translate|left|top|inset/.test(r.props) && /pill|ink|indicator|glide|thumb|handle/.test(r.on));
-  return { slides, list: uniq.map(({ k, ...r }) => r) };
+  const slides = uniq.some((r) => /transform|translate|left|top|inset/.test(r.props) && /pill|ink|indicator|glide|handle|span/.test(r.on));
+  return { changed: window.__sig() !== window.__before, slides, list: uniq.map(({ k, ...r }) => r) };
 }
 
 async function open(params) {
@@ -144,7 +151,15 @@ async function motion(extra = '') {
     if (res[id]) continue;
     const { p, ctx } = await open(`s=${s}&theme=light&seed=blue${extra}`);
     const el = p.locator(TRIGGERS[id]).first();
-    try { await el.scrollIntoViewIfNeeded(); await p.waitForTimeout(150); await el.click({ force: id === 'switch' || id === 'checkbox' || id === 'radio' || id === 'table' }); await p.waitForTimeout(30); res[id] = await p.evaluate(motionIn, id); }
+    try {
+      await el.scrollIntoViewIfNeeded(); await p.waitForTimeout(150); await p.evaluate(watch, id);
+      await el.click({ force: id === 'switch' || id === 'checkbox' || id === 'radio' || id === 'table' }); await p.waitForTimeout(450);
+      res[id] = await p.evaluate(motionIn, id);
+      if (!res[id].changed) {   /* a tap does not select it (an input chip): select it from code to see how it changes */
+        await p.evaluate(watch, id); await el.evaluate((b) => b.setAttribute('aria-pressed', 'true')); await p.waitForTimeout(450);
+        res[id] = { ...(await p.evaluate(motionIn, id)), note: 'a tap does not select it; selected from code' };
+      }
+    }
     catch (e) { res[id] = { error: String(e.message).split('\n')[0] }; }
     await ctx.close();
   }
@@ -166,7 +181,7 @@ function motionTable(title, res) {
   for (const id of Object.keys(NAMES)) {
     const r = res[id]; if (!r) continue;
     if (r.error) { lines.push(`| ${NAMES[id]} | ? | could not move it: ${r.error} |`); continue; }
-    lines.push(`| ${NAMES[id]} | ${r.slides ? 'slides' : r.list.length ? 'in place' : 'instant'} | ${r.list.length ? r.list.map((x) => `${x.on}: ${x.props}, ${x.dur}${x.pat ? ' (' + x.pat + ')' : ''}`).join('; ') : 'nothing animates'} |`);
+    lines.push(`| ${NAMES[id]} | ${r.slides ? 'slides' : r.list.length ? 'in place' : 'instant'} | ${r.list.length ? r.list.map((x) => `${x.on}: ${x.props}, ${x.dur}ms${x.pat ? ' (' + x.pat + ')' : ''}`).join('; ') : 'nothing animates'}${r.note ? ' (' + r.note + ')' : ''} |`);
   }
   return lines.join('\n');
 }
