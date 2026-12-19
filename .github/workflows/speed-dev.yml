@@ -13,4 +13,4 @@ jobs:
       - uses: ./.github/actions/playwright
         with:
           browser: chromium
-      - run: 'npm run test:speed -- --report "--only=showcase: button"'
+      - run: npm run test:speed -- --report

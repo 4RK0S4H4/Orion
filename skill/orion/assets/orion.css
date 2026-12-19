@@ -3237,7 +3237,6 @@
     z-index: 3;
     border-radius: inherit;
     overflow: clip;                 /* a lively overshoot never leaves the track */
-    contain: strict;                /* the pill's size moves every frame of a slide: lay out only the ink, not the page (issue 24) */
     pointer-events: none;
     user-select: none;
   }
@@ -12696,6 +12695,7 @@
     height: var(--_thickness);
     border-radius: var(--md-sys-shape-corner-full);
     color: var(--_indicator);
+    --_to: right;
   }
 
   /* ---------- linear, determinate: ::before = indicator, ::after = track ---------- */
@@ -12705,45 +12705,42 @@
     position: absolute;
     inset-block: 0;
     border-radius: inherit;
+    transition: width var(--s4-motion-ink-calm);   /* a determinate bar's; the sweep's never changes width */
   }
   .s4-progress:not([data-type="circular"])[data-value]::before {
     inset-inline-start: 0;
     width: calc(var(--_value) * 100%);
     background: var(--_indicator);
-    transition: width var(--s4-motion-ink-calm);
   }
   .s4-progress:not([data-type="circular"])[data-value]::after {
     inset-inline-end: 0;
     /* the gap only opens once there is an indicator to separate from */
     width: max(0px, calc((1 - var(--_value)) * 100% - var(--_gap) * min(1, var(--_value) * 1000)));
     background: var(--_track);
-    transition: width var(--s4-motion-ink-calm);
   }
 
-  .s4-progress { --_to: right; }
-  .s4-progress:dir(rtl) { --_to: left; }
+  .s4-progress:dir(rtl) { --_to: left; --_flip: -1; }
   /* ---------- linear, indeterminate: two indicators sweep across; the track is drawn around them with gaps ---------- */
   .s4-progress:not([data-type="circular"]):not([data-value]) {
     --_t1: 0%; --_h1: 0%; --_t2: 0%; --_h2: 0%;
     overflow: hidden;
-    contain: strict;   /* the sweep lays out its two bars every frame: only inside the bar, never the page around it (issue 24) */
     background: linear-gradient(to var(--_to),
       var(--_track) calc(var(--_t2) - var(--_gap)), transparent 0 calc(var(--_h2) + var(--_gap)),
       var(--_track) 0 calc(var(--_t1) - var(--_gap)), transparent 0 calc(var(--_h1) + var(--_gap)),
       var(--_track) 0);
     animation: s4-progress-linear var(--s4-progress-cycle) linear infinite;
   }
-  /* the sweep runs from the inline start: left to right, right to left in rtl (the gradient direction follows --_to) */
-  .s4-progress:not([data-type="circular"]):not([data-value])::before {
-    inset-inline-start: var(--_t1);
-    inline-size: calc(var(--_h1) - var(--_t1));
-    background: var(--_indicator);
-  }
+  /* the sweep runs from the inline start: left to right, right to left in rtl (the gradient direction follows --_to; the bars
+     are mirrored). Each bar spans the track and is clipped to its stretch, round at both ends: a clip only repaints, where
+     moving its edges with a position and a size laid the whole page out every frame (issue 24: 60 layouts a second) */
+  .s4-progress:not([data-type="circular"]):not([data-value])::before,
   .s4-progress:not([data-type="circular"]):not([data-value])::after {
-    inset-inline-start: var(--_t2);
-    inline-size: calc(var(--_h2) - var(--_t2));
+    inset-inline: 0;
     background: var(--_indicator);
+    clip-path: inset(0 calc(100% - var(--_h1)) 0 var(--_t1) round var(--_thickness));
+    scale: var(--_flip, 1) 1;
   }
+  .s4-progress:not([data-type="circular"]):not([data-value])::after { clip-path: inset(0 calc(100% - var(--_h2)) 0 var(--_t2) round var(--_thickness)); }
   /* Decision 0042: one indicator slides through like a drop: the front edge runs ahead to 55%, then the back edge
      catches up while the front reaches the end. Line 2 rests off the start. */
   @keyframes s4-progress-linear {
@@ -12765,7 +12762,6 @@
     flex: none;
     width: var(--s4-space-10);
     height: var(--s4-space-10);
-    contain: size layout;   /* the arc's dashes change every frame: lay out only the ring, never the page (issue 24) */
     border-radius: 0;
     vertical-align: middle;
   }

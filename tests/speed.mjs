@@ -206,12 +206,32 @@ async function run(p, cdp, cond, x, i, browser, traced) {
 /* ---------- main ---------- */
 const browser = await pw.chromium.launch();
 const results = {};   /* results[cond][id] = summary */
+const yard = {};      /* yard[cond] = the yardstick, ms */
 const problems = [];
 for (const cond of CONDITIONS) {
   console.log(`\n=== ${cond.label} (${REPEATS} runs each, medians) ===`);
   const ctx = await browser.newContext({ viewport: { width: cond.width, height: cond.height }, deviceScaleFactor: cond.mobile ? 3 : 1, isMobile: cond.mobile, hasTouch: cond.mobile, colorScheme: cond.mobile ? 'dark' : 'light' });
   await ctx.addInitScript(PROBE);
   results[cond.id] = {};
+  /* the yardstick: how fast this machine is under this throttle (CI machines differ by 2x): a fixed piece of script, style
+     and layout work, median of five; budgets are held in yardsticks, so a slower machine gets proportionally more room */
+  {
+    const yp = await ctx.newPage(), ycdp = await ctx.newCDPSession(yp);
+    await yp.goto(ORIGIN + '/tests/fixtures/bad-speed-thrash.html'); await sleep(300);
+    await ycdp.send('Emulation.setCPUThrottlingRate', { rate: cond.cpu });
+    const t = [];
+    for (let i = 0; i < 5; i++) t.push(await yp.evaluate((i) => {
+      const t0 = performance.now(), box = document.createElement('div');
+      box.innerHTML = Array.from({ length: 800 }, (_, k) => `<p class="s4-body-medium" style="margin:2px">Row ${k} ${i}</p>`).join('');
+      document.body.appendChild(box); box.offsetHeight;
+      const a = Array.from({ length: 20000 }, (_, k) => (k * 7919 + i) % 10007).sort((x, y) => x - y);
+      box.remove();
+      return performance.now() - t0 + a.length * 0;
+    }, i));
+    yard[cond.id] = median(t);
+    await yp.close();
+    console.log(`  yardstick: ${Math.round(yard[cond.id])} ms`);
+  }
   let p = null, cdp = null, loaded = null;
   for (const x of INTERACTIONS) {
     try {
@@ -303,7 +323,7 @@ for (const x of INTERACTIONS) {
   console.log(`  ${over.length ? (REPORT ? 'OVER' : 'FAIL') : 'ok  '}  ${x.id}${over.length ? ': ' + over.join('; ') : ''}`);
   if (over.length) problems.push(`${x.id}: ${over.join('; ')}`);
 }
-console.log('\nSPEED-JSON ' + JSON.stringify(results));
+console.log('\nSPEED-JSON ' + JSON.stringify({ yard, results }));
 await browser.close(); server.close();
 if (badCaught === false) { console.log('\nFAIL: the known-bad page passed the budgets'); process.exit(1); }
 if (problems.length && !REPORT) { console.log(`\nFAIL: ${problems.length} interaction(s) over budget`); process.exit(1); }
