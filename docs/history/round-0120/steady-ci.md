@@ -50,3 +50,10 @@ See the numbers in the report of this round (filled in once the last CI runs fin
 
 ## The rail snap (Firefox)
 ## The slider's landing (WebKit)
+The five red runs (2026-12-16 and 17) said the thumb was on its last stop 160 to 210ms after release. All five came before
+round 115 timed the 120ms from the pointerup the page got instead of from when the test sent the release; on a loaded runner
+the release reached the page 150ms or more after it was sent. The fast drag now prints what the page heard when it fails.
+In this round's stress runs (`tests/stress.mjs --what=slider`, WebKit, 65 runs, 40 of them four at a time) the thumb landed
+9 to 13ms after the page's pointerup every time; the last value arrived 2 to 4ms before the release, so there was no glide
+to the last stop. **A check race, already fixed; not a product bug.** "The value shows twice while held" (WebKit) read the
+row's value 300ms into its fade: it now waits until the fade has ended (24 stress runs four at a time, none failed).

@@ -590,7 +590,7 @@ async function report(page, out, what, at, list, text, note = '') {
 }
 /* the rails' widths: a rail snap names them at rest and held at 0%, so a report says whether the edge had already moved (a
    Firefox-only flake since 2026-12-13, 7 to 34px, never reproduced in Chromium) or something else changed at once */
-const railWidths = () => [...document.querySelectorAll('.s4-nav-rail')].map((r) => { const i = r.querySelector('.s4-nav-rail-items'); return Math.round(r.getBoundingClientRect().width * 10) / 10 + (i && i.scrollHeight > i.clientHeight + 1 ? ` (items scroll ${i.scrollHeight}/${i.clientHeight})` : '') + (r.hasAttribute('data-s4-moving') ? ' moving' : '') + r.getAnimations().filter((a) => a.transitionProperty).map((a) => ` ${a.transitionProperty} ${a.playState} at ${Math.round(a.currentTime || 0)}ms`).join(''); }).join('/');
+const railWidths = () => [...document.querySelectorAll('.s4-nav-rail')].map((r) => { const i = r.querySelector('.s4-nav-rail-items'); return Math.round(r.getBoundingClientRect().width * 10) / 10 + (i && i.scrollHeight > i.clientHeight + 1 ? ` (items scroll ${i.scrollHeight}/${i.clientHeight})` : '') + (r.hasAttribute('data-s4-moving') ? ' moving' : '') + r.getAnimations().filter((a) => a.transitionProperty).map((a) => { const k = a.effect.getKeyframes(), p = a.transitionProperty.replace(/-([a-z])/g, (m, c) => c.toUpperCase()), v = (f) => (f && (f[p] || f.width || f.inlineSize)) || '?'; return ` ${a.transitionProperty} ${a.playState} at ${Math.round(a.currentTime || 0)}ms from ${v(k[0])} to ${v(k[k.length - 1])}`; }).join('') + ` (computed ${getComputedStyle(r).width})`; }).join('/');
 
 export async function midMotion(page, { moves = MOVES, glitches = true } = {}) {
   const out = [];
