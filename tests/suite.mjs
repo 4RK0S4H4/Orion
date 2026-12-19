@@ -437,11 +437,14 @@ async function use(page, add, phone) {
       const b = (await visible(`[data-menu="${id}"]`))[0]; if (!b) continue;
       /* no menu still open or on its way out: in a menu bar, pointing at another item while one is open switches to its menu,
          and the click would then close it again (Firefox, CI 2026-12-19: "not shown") */
-      await until(() => ![...document.querySelectorAll('.s4-menu')].some((m) => m.matches(':popover-open') || m._s4closing));
+      await until(() => ![...document.querySelectorAll('.s4-menu')].some((m) => m.matches(':popover-open') || m.hasAttribute('data-open') || m._s4closing));
+      await page.evaluate((id) => { const m = document.getElementById(id); if (m) { m._suiteSeen = []; for (const t of ['toggle', 'beforetoggle']) m.addEventListener(t, (e) => m._suiteSeen.push(`${e.type} ${e.newState}`)); } }, id).catch(() => {});
       if (!(await click(b, `menu button for "${id}"`))) continue;
       await settle(480);
       await until((id) => { const m = document.getElementById(id), r = m && m.getBoundingClientRect(); return !!r && r.width > 0 && r.height > 0; }, id);
-      const f = await fits(id); if (f) add(`menu "${id}" ${f}`);
+      const f = await fits(id);
+      /* a menu that did not show says what it went through (Firefox, CI 2026-12-19, a menu bar's third menu, twice in five runs) */
+      if (f) add(`menu "${id}" ${f}${f === 'not shown' ? ` (${await page.evaluate((id) => { const m = document.getElementById(id), b = document.querySelector(`[data-menu="${id}"]`); return `events: ${(m._suiteSeen || []).join(', ') || 'none'}; open ${m.matches(':popover-open')}, data-open ${m.hasAttribute('data-open')}, closing ${!!m._s4closing}; button aria-expanded ${b && b.getAttribute('aria-expanded')}; other menus open: ${[...document.querySelectorAll('.s4-menu')].filter((x) => x !== m && x.matches(':popover-open')).map((x) => x.id).join(' ') || 'none'}`; }, id).catch(() => '?')})` : ''}`);
       (await page.evaluate(nestAudit)).forEach(add);
       (await page.evaluate(edgeAudit)).forEach(add);                      /* decision 0088 */
       await page.keyboard.press('Escape'); await settle(380);
