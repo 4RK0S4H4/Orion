@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Known Bad: Links Too Small to Tap on a Phone</title>
+<!-- Known-bad fixture (round 122, decision 0121). tests/checker.mjs expects the page checker to FAIL on this page: a site page
+     draws its own list of links as bare lines of text, 20px tall, so on a phone each one is a target a finger misses (Orion's
+     own site parts are 44 or more). Never "fix" it. -->
+<link rel="stylesheet" href="../../components/orion.site.min.css">
+<style>
+  .bt-links { display: grid; margin: 0; padding: 0; list-style: none; }
+  .bt-link { display: block; color: var(--md-sys-color-on-surface-variant); font-size: var(--md-sys-typescale-body-medium-size); line-height: var(--md-sys-typescale-body-medium-line-height); text-decoration: none; }
+</style>
+</head>
+<body class="s4-site">
+<main id="main">
+  <section class="s4-site-section" aria-labelledby="h">
+    <h1 class="s4-site-title" id="h">Stockists</h1>
+    <ul class="bt-links">
+      <li><a class="bt-link" href="#north">North Shore</a></li>
+      <li><a class="bt-link" href="#harbour">Harbour Street</a></li>
+      <li><a class="bt-link" href="#station">Station Road</a></li>
+    </ul>
+  </section>
+</main>
+<script src="../../components/orion.site.min.js"></script>
+</body>
+</html>

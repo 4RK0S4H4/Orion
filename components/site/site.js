@@ -2,8 +2,8 @@
    table on a phone, and the "on this page" contents that follow the reader.
    - .s4-site-header: data-scrolled while content is under it (glass.css turns it into glass).
    - .s4-site-menu-button: opens a floating glass panel (.s4-site-menu, made from the header's links and actions when
-     the page has none) with Pop. Escape, a tap outside, choosing a link or growing past 840 close it; focus goes back
-     to the button. It is a disclosure (aria-expanded), not a modal.
+     the page has none) with Pop, under the header and its button (--_below). Escape, a tap outside, choosing a link or
+     growing past 840 close it; focus goes back to the button. It is a disclosure (aria-expanded), not a modal.
    - [data-site-panel="id"] on a button: the same for another panel (the docs sidebar on a phone).
    - [data-period] on a joined capsule group: each element with data-period-<value> in the same section shows that text.
    - .s4-compare: its button group (values 1..4) picks the plan column shown under 600.
@@ -33,6 +33,9 @@ S4.register('site', function (scope) {
     function isOpen() { return el.hasAttribute('data-open'); }
     function open() {
       if (isOpen()) return;
+      /* under the header and under its button, whichever is lower (site.css reads --_below; issue #32) */
+      var h = document.querySelector('.s4-site-header');
+      el.style.setProperty('--_below', Math.max(button.getBoundingClientRect().bottom, h ? h.getBoundingClientRect().bottom : 0) + 'px');
       el.setAttribute('data-open', '');
       button.setAttribute('aria-expanded', 'true');
       S4.transition.emerge(el, { from: button });

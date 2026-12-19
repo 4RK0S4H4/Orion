@@ -3436,10 +3436,18 @@ not an app: no app shell, no nav bar. Big type is fluid and the space between se
 ### Behaviour (`site.js`)
 
 - The header gets `data-scrolled` (glass) once content is under it.
-- The menu button opens the menu panel with Pop; Escape, a tap outside, a link, or a window growing past 840 closes it.
+- The menu button opens the menu panel with Pop, under the header and the button that opened it (whichever is lower,
+  so an announcement or a wrapped header is never covered); Escape, a tap outside, a link, or a window growing past 840 closes it.
   Focus moves to the current link when it opens and back to the button on Escape. It is a disclosure, not a modal.
 - `[data-period]` groups swap prices; `.s4-compare` groups pick the column; `.s4-toc` marks the section being read
   with `aria-current="location"`.
+
+### On a phone (decision 0121)
+
+- Keep `viewport-fit=cover` in the meta viewport. The header carries the top safe area (an announcement above it takes it
+  instead), the side padding carries the side safe area, and the menu and docs panel stop short of the home indicator.
+- Everything you tap is at least 44 by 44: footer links are a full target on a phone or a touch screen, a heading that is
+  a link takes a 48px layer over it, as a button does. Fields keep 16px text. `npm run test:sitephone` measures all of it as an iPhone.
 
 ### When to use what
 

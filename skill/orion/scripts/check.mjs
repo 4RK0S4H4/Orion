@@ -43,6 +43,7 @@ import { questionAudit } from './question.mjs';
 import { figureAudit } from './figures.mjs';
 import { chartAudit } from './charts.mjs';
 import { fitAudit } from './fit.mjs';
+import { phoneAudit } from './phone.mjs';
 import { sectionAudit } from './sections.mjs';
 import { focusRingAudit } from './focusring.mjs';
 import { inkLabelAudit } from './inklabels.mjs';
@@ -557,6 +558,8 @@ for (const page of pages) {
     { const r = await pieceAudit(p); r.errors.forEach((x) => errors.add(`[${v.name}] ${x}`)); r.warnings.forEach((x) => warnings.add(`[${v.name}] ${x}`)); }
     /* a phone has all the information: data-wide-only holds no control, heading or status (decision 0109) */
     (await fitAudit(p)).forEach((x) => errors.add(`[${v.name}] ${x}`));
+    /* a website on a phone: 44px targets, fields of 16px or more (decision 0121) */
+    if (v.isMobile) (await phoneAudit(p)).forEach((x) => errors.add(`[${v.name}] ${x}`));
     /* what the page's scripts rendered counts as written (decision 0104): a pack whose parts a script draws once the page has loaded is used */
     if (lean) {
       const live = lean.needsOf(await p.evaluate(() => document.documentElement.outerHTML), lean.index);
