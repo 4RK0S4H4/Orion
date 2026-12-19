@@ -259,13 +259,15 @@ for (const cond of CONDITIONS) {
       }
       if (idle && idle.layouts >= 5) {
         console.log(`     ${x.id}: while idle, ${idle.layouts} layouts (${Math.round(idle.ms)} ms) in a second; running: ${idle.anims.slice(0, 6).join(' | ') || 'no animations'}`);
-        /* which loop lays out: pause each kind of running animation in turn and count again */
-        for (const name of [...new Set(idle.anims.map((a) => a.split(' ')[1]))]) {
-          await p.evaluate((n) => document.getAnimations().forEach((a) => { if ((a.animationName || a.transitionProperty) === n) a.pause(); }), name);
+        /* which loop lays out: every animation paused, then each kind alone running, and count again */
+        const only = async (n) => {
+          await p.evaluate((n) => { window.__spPaused = window.__spPaused || document.getAnimations().filter((a) => a.playState === 'running'); window.__spPaused.forEach((a) => { if ((a.animationName || a.transitionProperty) === n) a.play(); else a.pause(); }); }, n);
           await sleep(200); const b0 = await metrics(cdp); await sleep(1000); const b1 = await metrics(cdp);
-          await p.evaluate((n) => document.getAnimations().forEach((a) => { if ((a.animationName || a.transitionProperty) === n && a.playState === 'paused') a.play(); }), name);
-          console.log(`       with ${name} paused: ${b1.LayoutCount - b0.LayoutCount} layouts (${Math.round((b1.LayoutDuration - b0.LayoutDuration) * 1000)} ms)`);
-        }
+          console.log(`       ${n ? 'only ' + n + ' running' : 'every animation paused'}: ${b1.LayoutCount - b0.LayoutCount} layouts (${Math.round((b1.LayoutDuration - b0.LayoutDuration) * 1000)} ms)`);
+        };
+        await only('');
+        for (const name of [...new Set(idle.anims.map((a) => a.split(' ')[1].replace(/:$/, '')))]) await only(name);
+        await p.evaluate(() => { (window.__spPaused || []).forEach((a) => a.play()); window.__spPaused = null; });
       }
     } catch (e) {
       console.log(`  ERROR ${x.id}: ${String(e && e.message || e).split('\n')[0]}`);
