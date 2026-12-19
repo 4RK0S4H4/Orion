@@ -190,26 +190,32 @@ function motionTable(title, res) {
 
 /* the button group's ink after a real mouse tap and after element.click(): a timeline of its attribute changes and of the
    transitions that run, start or are cancelled on it (the audit saw no slide after a real tap) */
-async function inkTimeline(how) {
-  const { p, ctx } = await open('s=pick&theme=light&seed=blue');
-  await p.evaluate(() => {
-    const g = document.querySelector('[data-sel="group"]'), ink = g.querySelector('.s4-button-group-ink'), t0 = performance.now(), log = window.__inklog = [];
+async function inkTimeline(how, where) {
+  let p, ctx;
+  if (where) { ctx = await browser.newContext({ viewport: { width: 390, height: 844 } }); p = await ctx.newPage(); await p.goto(BASE.replace('explore/selection-frame.html', where)); await p.waitForTimeout(1200); }
+  else ({ p, ctx } = await open('s=pick&theme=light&seed=blue'));
+  const G = where ? '#period' : '[data-sel="group"]';
+  await p.evaluate((G) => {
+    const g = document.querySelector(G), ink = g.querySelector('.s4-button-group-ink'), t0 = performance.now(), log = window.__inklog = [];
+    const front = () => ink.lastElementChild, cs = () => getComputedStyle(front());
+    log.push('before: style=' + (ink.getAttribute('style') || '').replace(/\s+/g, '').slice(0, 40) + ' transform=' + cs().transform + ' transition=' + cs().transition.slice(0, 80) + ' pressed=' + g.querySelector('[aria-pressed="true"]').textContent.trim());
     const at = () => Math.round(performance.now() - t0);
     new MutationObserver((rs) => rs.forEach((r) => { if (r.target === ink) log.push(at() + 'ms ' + r.attributeName + '=' + (r.attributeName === 'style' ? (ink.getAttribute('style') || '').replace(/\s+/g, '').slice(0, 40) : ink.getAttribute(r.attributeName))); })).observe(ink, { attributes: true });
     ['transitionrun', 'transitionstart', 'transitioncancel', 'transitionend'].forEach((n) => g.addEventListener(n, (e) => { if (ink.contains(e.target)) log.push(at() + 'ms ' + n + ' ' + e.propertyName); }, true));
     new ResizeObserver(() => log.push(at() + 'ms resize seen')).observe(g);
     g.querySelectorAll(':scope > .s4-button').forEach((b) => ['pointerdown', 'pointerup', 'click'].forEach((n) => b.addEventListener(n, () => log.push(at() + 'ms ' + n + ' ' + b.value), true)));
-  });
-  const day = p.locator('[data-sel="group"] .s4-button[value="day"]');
+  }, G);
+  const day = p.locator(G + ' > .s4-button:not([aria-pressed="true"])').first();
   if (how === 'mouse') await day.click(); else await day.evaluate((b) => b.click());
+  await p.evaluate((G) => new Promise((r) => setTimeout(() => { const g = document.querySelector(G + ' > .s4-button-group-ink'); window.__inklog.push('20ms after: transform=' + getComputedStyle(g.lastElementChild).transform + ' transition=' + getComputedStyle(g.lastElementChild).transition.slice(0, 80) + ' running=' + g.getAnimations({ subtree: true }).length); r(); }, 20)), G);
   await p.waitForTimeout(500);
   const log = await p.evaluate(() => window.__inklog.join('; '));
   await ctx.close();
-  return `- ${how === 'mouse' ? 'A real mouse tap' : 'element.click()'}: ${log}`;
+  return `- ${where ? where + ', ' : ''}${how === 'mouse' ? 'a real mouse tap' : 'element.click()'}: ${log}`;
 }
 
 const out = [];
-out.push('### The button group\'s ink, step by step\n\n' + (await inkTimeline('mouse')) + '\n' + (await inkTimeline('script')));
+out.push('### The button group\'s ink, step by step\n\n' + [await inkTimeline('mouse'), await inkTimeline('script'), await inkTimeline('mouse', 'components/button-group/button-group.html'), await inkTimeline('script', 'components/button-group/button-group.html')].join('\n'));
 out.push(table('Today: colors and contrast', await measure()));
 out.push(motionTable('Today: motion (light, blue seed; one tap that moves or adds a selection)', await motion()));
 if (!process.argv.includes('--today-only')) {
