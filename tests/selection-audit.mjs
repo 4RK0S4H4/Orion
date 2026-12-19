@@ -119,11 +119,11 @@ function motionIn(id) {
     const t = a.effect.target, dur = Math.round(a.effect.getComputedTiming().duration);
     const props = a.transitionProperty ? [a.transitionProperty] : a.animationName ? ['@' + a.animationName] : (a.effect.getKeyframes ? [...new Set(a.effect.getKeyframes().flatMap((k) => Object.keys(k).filter((x) => !['offset', 'easing', 'composite', 'computedOffset'].includes(x))))] : []);
     const pat = [];   /* durations are shared by several patterns (250ms is Ink, Bend and Emerge): the report names the pattern from the CSS */
-    const cls = (typeof t.className === 'string' && t.className.split(' ')[0]) || t.tagName.toLowerCase();
+    const cls = ((typeof t.className === 'string' && t.className.split(' ')[0]) || t.tagName.toLowerCase()) + (a.effect.pseudoElement || '');   /* ::before is the press layer */
     return { on: cls, props: props.join(' '), dur, pat: [...new Set(pat)].slice(0, 3).join('/') };
   });
   const uniq = []; rows.forEach((r) => { const k = r.on + r.props + r.dur; if (!uniq.find((u) => u.k === k)) uniq.push({ ...r, k }); });
-  const slides = uniq.some((r) => /transform|translate|left|top|inset/.test(r.props) && /pill|ink|indicator|glide|handle|span/.test(r.on));
+  const slides = uniq.some((r) => /transform|translate|left|top|inset/.test(r.props) && /pill|ink|indicator|glide|handle|^span$/.test(r.on));
   return { changed: window.__sig() !== window.__before, slides, peek: window.__peek, list: uniq.map(({ k, ...r }) => r) };
 }
 
@@ -179,7 +179,7 @@ function table(title, res, withOther = true) {
   return lines.join('\n');
 }
 function motionTable(title, res) {
-  const lines = [`### ${title}`, '', '| State | Slides? | What animates (element: property, ms, pattern) |', '|---|---|---|'];
+  const lines = [`### ${title}`, '', '| State | Slides? | What animates (element: property, duration) |', '|---|---|---|'];
   for (const id of Object.keys(NAMES)) {
     const r = res[id]; if (!r) continue;
     if (r.error) { lines.push(`| ${NAMES[id]} | ? | could not move it: ${r.error} |`); continue; }
