@@ -60,3 +60,10 @@ before the place is written, so nothing between can apply the place first.
 reads the frame after the click: a transform transition must be running and the pill must still be on its way. It serves
 two older orders of `place()` in place of the script: round 123's (written, measured, marked), which the check must see
 jump, and round 117's (written, then marked), whose result it logs.
+
+**What CI showed** (run on the first push, Chromium): as shipped, the first tap after load and after a resize both slide.
+Round 117's order also slides (`running: 4` transitions, the pill 146px short of the option a frame after the click), so
+the jump round 123 measured was already gone on `main` once round 117's read-before-write landed; the audit had measured the
+older order. Round 123's order is seen to jump (no transition, the pill already there), so the check fails it. The fix
+stays: with the ink marked first, nothing a later change puts between the write and the mark can bring the jump back.
+The lab's workaround (`?lab=1` keeps the ink marked, `explore/lib/selection.js`) is no longer needed and is left as it is.
