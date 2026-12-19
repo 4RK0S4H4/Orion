@@ -112,7 +112,7 @@
   <div class="s4-app-body">
     <header class="s4-top-app-bar">
       <div class="s4-app-bar-title-group"><h1 class="s4-app-bar-title">Scripts</h1><p class="s4-app-bar-subtitle">Halfmoon Pictures · Writers’ Room</p></div>
-      <div class="s4-app-bar-actions"><button class="s4-icon-button" type="button" aria-label="Search And Commands" data-tooltip="Search And Commands" data-palette><span class="s4-icon" data-icon="search"></span></button></div>
+      <div class="s4-app-bar-actions"><button class="s4-icon-button" type="button" aria-label="Search and Commands" data-tooltip="Search and Commands" data-palette><span class="s4-icon" data-icon="search"></span></button></div>
     </header>
     <main class="s4-content" data-width="wide">
       <!-- Scripts: the series, then every script in the order the room wants them -->
@@ -215,7 +215,7 @@ var docs = [
     S('Int. Ferry café – Day') + A('Tom slides a bacon roll across the counter.') + C('Tom') + D('What are you measuring?') + C('Surveyor') + D('Whether a bridge would be cheaper.') },
   { id: 'd3', ep: 3, title: 'Slack Water', rev: 'white', when: 'Edited Nov 9', html:
     S('Ext. Slipway – Low tide') + A('The ferry sits on the mud. Children dig round its hull.') },
-  { id: 'd4', ep: 0, title: 'Notes From the Table Read', rev: 'white', when: 'Edited Nov 2', html: A('Pilot runs long: cut the café scene or the hill.') + A('Mae needs one moment of being wrong.') }
+  { id: 'd4', ep: 0, title: 'Notes from the Table Read', rev: 'white', when: 'Edited Nov 2', html: A('Pilot runs long: cut the café scene or the hill.') + A('Mae needs one moment of being wrong.') }
 ];
 var EPISODES = [1, 2, 3, 4, 5, 6];
 var EP_NAMES = { 4: 'Bridge Money', 5: 'Fog Bound', 6: 'The Last Crossing, Again' };
@@ -325,10 +325,10 @@ $('sl-star').addEventListener('click', function () { if (!cur) return; cur.star 
 $('sl-tools').addEventListener('mousedown', function (e) { if (e.target.closest('button')) e.preventDefault(); });
 els.addEventListener('click', function (e) {
   var btn = e.target.closest('button'); if (!btn) return;
-  var b = blockAt(); if (!b) { S4.snackbar('Tap a line in the script first, then pick what it is.'); return; }
+  var b = blockAt(); if (!b) { S4.snackbar('Tap a line in the script first, then pick what it is'); return; }
   setKind(b, btn.value); showKind(); changed();
 });
-$('sl-undo').addEventListener('click', function () { if (!blockAt()) { S4.snackbar('Tap in the script first.'); return; } document.execCommand('undo'); changed(); });
+$('sl-undo').addEventListener('click', function () { if (!blockAt()) { S4.snackbar('Tap in the script first'); return; } document.execCommand('undo'); changed(); });
 function create() { var d = { id: 'd' + (++seq), ep: 99, title: '', rev: 'white', when: 'New', html: '' }; docs.unshift(d); rows(); S4.app.go(app, 'scripts'); S4.pages.open(app, 'script', { id: d.id, title: 'Untitled Script' }); }
 $('sl-new').addEventListener('click', create); $('sl-new-2').addEventListener('click', create);
 S4.palette.register([{ label: 'New Script', group: 'Scripts', icon: 'add', run: create }].concat(docs.map(function (d) { return { label: 'Open ' + d.title, group: 'Scripts', icon: 'document', run: function () { S4.pages.open(app, 'script', { id: d.id }); } }; })));

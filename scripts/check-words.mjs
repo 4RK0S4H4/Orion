@@ -25,7 +25,14 @@ const BANNED = [
   [/neutral device-pixel (line|hairline)|one neutral (glass |device-pixel )?line|neutral line on every glass/i, 'the glass line is drawn in the glass\'s own text color (on-surface, a FAB\'s on-color), never a neutral, fixed white or ink line (decision 0088 as amended, issue 141)'],
   /* decision 0101: Orion leaves M3 Expressive's novelty shapes behind (round or rounded rectangle only) */
   [/\b(cookie|clover|sunny|flower|blob|burst|pentagon|gem)[- ](shape|shaped|polygon|avatar|crop|mask)\b|shape[- ]morph(ing)? (library|between)|expressive shape library|morphing (between )?(shapes|polygons)/i, 'Orion has no novelty shapes (cookie, clover, flower, blob): rounded rectangles and circles only (decision 0101)'],
+  /* decision 0120: a question in markup (a dialog's headline, an inline confirm) asks about the thing and names its answers */
+  [/s4-(dialog-headline|confirm-text)\b[^>]*>[^<]*\bare you sure\b/i, 'a question asks about the thing ("Delete this bill?"), never "Are you sure?"; what Undo can fix is done, then offers Undo (decisions 0047, 0120)'],
+  [/data-(confirm-)?close="[^"]*"[^>]*>\s*(ok|okay|yes|no|sure|confirm)[.!]?\s*</i, 'a question\'s answers say what they do (Cancel, Delete, Discard, Allow), never OK, Yes or No (decisions 0064, 0120)'],
 ];
+/* known-bad cases for the question rules (decision 0120): each must be caught, and the good answers must not be */
+const QUESTION_BAD = ['<h2 class="s4-dialog-headline" id="x">Are you sure?</h2>', '<button class="s4-button" data-close="ok" type="button">OK</button>', '<button class="s4-button" data-confirm-close="">No</button>', '<button data-close="delete">Yes</button>'];
+for (const bad of QUESTION_BAD) if (!BANNED.some(([re]) => re.test(bad))) { console.log(`check-words self-test: "${bad}" is not caught`); process.exit(1); }
+if (['<h2 class="s4-dialog-headline">Delete this bill?</h2>', '<button data-close="cancel">Cancel</button><button data-close="delete">Delete</button>', '<button data-close="keep">Keep Notebook</button>'].some((ok) => BANNED.some(([re]) => re.test(ok)))) { console.log('check-words self-test: a named answer must not match'); process.exit(1); }
 /* Decision 0103 (Orion is its own design language): the product is Orion, never "S4 Orion", and it is never described as another
    system. These are checked in every file a reader, Claude or an app sees, except records (decisions, history, releases, old
    changelog entries, migrations) and the exact lines allowed below. "M3" in a code symbol (M3Color, m3color.js) and the

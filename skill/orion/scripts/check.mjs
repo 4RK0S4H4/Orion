@@ -5,7 +5,7 @@
      errors   – console errors, failed requests, unknown icons, sideways scroll, text below WCAG AA as rendered
                 (on glass: against the worst backdrop after the glass's own filter and tint), icon-only controls with
                 no name, a button group that swaps panels or tabs without panels (decision 0059), a dialog that does not ask (one
-                answer, or a form: decision 0064), and app CSS that breaks the house rules (hex/rgb colors, !important, hand-written durations or
+                answer, or a form: decision 0064), a question that asks "Are you sure?" or answers OK, Yes or No (decision 0120), and app CSS that breaks the house rules (hex/rgb colors, !important, hand-written durations or
                 easings, glass on content, bare element selectors), and silent failures (decision 0065): an s4- class nothing
                 defines, a word split across lines or a box one glyph wide, a part outside its component, a status drawn as a fill,
                 a dial attribute (data-scale, data-corners, data-energy …) with a value that is not on its list (decision 0067),
@@ -24,7 +24,8 @@
                 the page writes or renders uses (decision 0104), more than one filled button in one area, more than one filled accent action or more than one accent
                 selection fill on the first screen (decisions 0070, 0082), an accent tonal, elevated or text button in
                 the filled main action's row or bar (decision 0085), labels that look sentence case
-   Saves a full-page screenshot per viewport in --out (default ./s4-check). Exit code 1 when there are errors. */
+   Saves a full-page screenshot per viewport in --out (default ./s4-check). Exit code 1 when there are errors.
+   What it checks and where each rule lives, for a building session: references/checker.md. */
 import { readFileSync, mkdirSync, existsSync } from 'node:fs';
 import { resolve, dirname, basename, join, parse, sep } from 'node:path';
 import { createServer } from 'node:http';
@@ -266,6 +267,12 @@ function audit() {
     if (answers.size < 2) issues.roles.push(`dialog "${label}" has ${answers.size ? 'one answer' : 'no answer'}: a dialog asks a question the app cannot go on without; something to read is a page (.s4-subpage), a notice is a snackbar`);
     const field = d.querySelector('input:not([type="checkbox"], [type="radio"], [type="hidden"]), textarea, select, [contenteditable="true"]');
     if (field && !d.querySelector('[data-close][data-color="error"]')) issues.roles.push(`dialog "${label}" holds a form: a task goes in place (.s4-expand), in a floating panel (.s4-bottom-sheet) or on a page; a dialog only asks`);
+  }
+  /* decision 0120: a question (a dialog or an inline confirm) asks about the thing and names each answer by what it does */
+  for (const q of document.querySelectorAll('dialog.s4-dialog:not(.s4-palette), .s4-confirm')) {
+    const head = (q.querySelector('.s4-dialog-headline, .s4-confirm-text') || q).textContent.trim().replace(/\s+/g, ' ').slice(0, 40);
+    const vague = [...q.querySelectorAll('[data-close], [data-confirm-close]')].map((b) => b.textContent.trim()).filter((t) => /^(ok|okay|yes|no|sure|confirm)[.!]?$/i.test(t));
+    if (vague.length || /\bare you sure\b/i.test(head)) issues.roles.push(`the question "${head}" ${vague.length ? 'answers ' + vague.map((t) => `"${t}"`).join(' and ') : 'asks "Are you sure?"'}: ask about the thing ("Delete this bill?") and name each answer by what it does (Cancel, Delete, Discard, Allow), never OK, Yes or No (decision 0120)`);
   }
   /* glass on content */
   for (const g of document.querySelectorAll('.s4-glass')) if (g.matches('.s4-card, .s4-pane, .s4-list, .s4-table, .s4-text-field, main, article, p, li, td') || (g.closest('.s4-content') && /^(static|relative)$/.test(getComputedStyle(g).position)))
@@ -561,4 +568,5 @@ for (const page of pages) {
 await browser.close();
 for (const { srv } of servers.values()) srv.close();
 console.log(`\n${errorCount} error(s), ${warnCount} warning(s).${errorCount ? ' Fix the errors and run it again.' : ''}`);
+if (errorCount || warnCount) console.log('Each message names its decision; what the checker checks, and which reference holds each rule: references/checker.md (the Orion skill).');
 process.exit(errorCount ? 1 : 0);
