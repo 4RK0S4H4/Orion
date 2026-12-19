@@ -130,7 +130,8 @@ stale: fix this page. Where this page and the code disagree, see [Discrepancies]
   - Other actions in a row or bar with the main action take `data-color="neutral"` (text `on-surface-variant`; elevated
     and tonal `on-surface`). Inside an accent band a neutral button keeps the page's neutral pair. An app's own scores
     are `on-surface-variant`. [0085]
-  - No pressed chip at rest: no "All" chip; use `data-select="single" data-clearable`. [0070]
+  - No pressed chip at rest: no "All" chip; use `data-select="single" data-clearable`. The page checker fails a pressed
+    chip reading All, Everything, Any or Show All in a chip set (`bad-all-chip.html`, round 125). [0070]
   - A connected button group's selected option is a neutral selection, inverted so it reads at a glance: `inverse-surface`
     with an `inverse-on-surface` label, on a page and on glass, at least 3:1 from the track (`check:accent` in every scheme;
     the page checker fails less); in a single-select group a label changes exactly where the pill covers it: the real
@@ -593,7 +594,11 @@ Do, then offer Undo, instead of "Are you sure?".
   label or icon under 7:1 or with no hue on a seeded highlight, a current destination's focus ring under 3:1 on it, a recolored or
   late label, copies off their items, a tab indicator under 1.8:1. A nav tab's hover, focus and press layer is exactly the selected highlight's box.
   [0059, 0073]
-- A site header never opens with a nav item selected. [0066]
+- A stepper moves on State (round 125, under 0093): its dots' fill and color, the track and the labels' color transition, the
+  label a phone shows fades (the others leave the flow, still read out), and a dot written as its number in a span plus a
+  check icon cross-fades them when its step is done; moving a step is only `data-state` and `aria-current`. Rewriting a
+  dot's content changes at once and the mid-motion pass fails it as a snap.
+- A site header never opens with a nav item selected: the home page marks none; a page that is one of the header's destinations (pricing, the blog, docs) marks its own link `aria-current="page"`, as the templates do. [0066]
 - An app grid names its column (`minmax(0, 1fr)`); children of `.s4-stack` and `.s4-split-pane` may shrink. [0073]
 - `data-resizable` splits. [0051]
 
@@ -878,6 +883,13 @@ Do, then offer Undo, instead of "Are you sure?".
   (copy boxes, a field's Copy, Copy All, batches, generated text, tables that copy; 0099), `fit` (`data-wide-only`, `data-adapt`;
   0109), `imagecolor` (`S4.theme.fromImage`, `.s4-image-color`; 0108), `charts` (charts with `data-chart`; needs `data`;
   0118). A pack never relies on another except through core, apart from `desktop` (needs `commands`) and `charts` (needs `data`). `node scripts/packs.mjs page.html` lists them; the page checker and `npm run check` fail too few or too many. [0069]
+- `node scripts/packs.mjs page.html` reads the page's own local scripts with it (classes and calls the app's script writes)
+  and, on a `body.s4-site` page, names the site bundle. An app made from the skill records its version with
+  `upgrade.mjs --init` (which lists `inter-app.woff2` among the vendored files). [round 125]
+- **Test builds** (round 125, GitHub #26): five apps made from the packaged skill alone (a habit tracker to
+  install, a booking flow, a content site, a desktop settings tool, a chat) are evals in `skill/orion/evals/builds/`, each
+  with its eval case beside the older three; `npm run test:builds` puts each beside today's skill assets and the page checker
+  must pass it, so a change to Orion that breaks an app made the documented way fails CI.
 - `orion.css`/`orion.js` and `orion.min.*` load everything: prototypes and the Showcase. `orion.css`/`orion.js` are the readable source, with comments; a page shown to people loads the same code as `orion.min.css`/`orion.min.js` (the Showcase and the brand trial do, round 115: 196 KB of Orion transferred instead of 344). [0069]
 - **Framework apps** with no `orion.js` link `orion.tokens.min.css` (tokens, modes, dials and base only; core replaces it
   once components arrive) and `orion.input.min.js` (sets `data-s4-input` / `data-s4-focus`). The base layer leaves an app's

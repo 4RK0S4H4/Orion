@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* Test builds (round 125, GitHub #26): five apps built by fresh sessions that had only the packaged skill, kept as evals in
+/* Test builds (round 125, GitHub #26): five apps built from the packaged skill alone (each in an empty folder beside the unzipped skill), kept as evals in
    skill/orion/evals/builds/<app>/ (the app's own files only; the skill folder `evals/` is left out of the package).
    Each is put together the way its session had it, the app's files beside today's skill assets (a brand file is written
    again from its own first line, as "regenerate after updating Orion" says), and the page checker runs on it: 390 dark,

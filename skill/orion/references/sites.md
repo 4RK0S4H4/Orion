@@ -15,7 +15,7 @@ from `landing.html`, `site.html`, `pricing.html`, `blog.html` (+ `article.html` 
 - **One accent a page:** the featured plan, the call-to-action band, one bento cell or a cover. Toned bands are inset
   rounded blocks, never full-bleed stripes. Bento spans add up to 12 per row; equal grids use `data-columns`.
 - **One accent job per screen (decision 0070):** one filled action and one accent selection (the navigation's) at rest; other selections neutral, other actions `elevated`, `tonal` or `text` (`data-color="neutral"` beside the main action, 0085); no pressed chip at rest; a connected button group's selection is neutral by itself (0082). The checker warns on a second filled action or accent selection, and on an accent tonal, elevated or text button in the filled main action's row or bar. A site header's action does not count (it is the hero's, kept in reach as the page scrolls). A second navigation (a
-  docs sidebar) is quieter. A site header never opens with a nav item selected.
+  docs sidebar) is quieter. A site header never opens with a nav item selected: the home page marks none; a page that is one of the header's destinations (pricing, the blog, docs) marks its own link `aria-current="page"`, as the templates do.
 - **Pictures:** no network fetches, no gray boxes, no gradients. Show real Orion components in a phone or browser frame
   (`inert`, `role="img"`, an `aria-label`), covers set in type on a tone, or the media empty state. Real images get
   `width`, `height`, `loading="lazy"` below the first screen, inside a `.s4-media-box` with a ratio.
