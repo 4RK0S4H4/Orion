@@ -53,7 +53,10 @@ CI shared by several builders this round, a run's start-to-end time was mostly q
 jobs': the longest job is now 8.2 to 9.3 minutes (a WebKit shard: suite, reach passes and its quarter of the dial presets),
 the checker proofs 5.7 (`test:checker` 615 to 315 seconds), the page checker 4.1 (`test:pages` 514 to 192 seconds),
 `site-misc` 2.8 (4.3), a Firefox shard 6 to 8.5; 94 to 98 job-minutes in 15 heavy jobs. With no queue the run should end in
-about 9 minutes instead of 13. The system libraries came from the cache: the Playwright step took 18 to 51 seconds in every
+about 9 minutes instead of 13. Measured once with no queue (run 50507958735, attempt 1, after the merge of round 117's
+speed job): 11.7 minutes start to end, the longest job now round 117's `speed` (11.2 minutes, new in that round); of the
+jobs that were there before, the longest was a Firefox shard (9.3 minutes, was 13.1), so without `speed` the run ends at
+about 9.8 minutes (was 12.7 to 13.5). 113 job-minutes with `speed`, 102 without (was 117 to 127). The system libraries came from the cache: the Playwright step took 18 to 51 seconds in every
 job (it took 3 minutes in two jobs of the run before, when the mirror was slow).
 
 ## The rail snap (Firefox)
