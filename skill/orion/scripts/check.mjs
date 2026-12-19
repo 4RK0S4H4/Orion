@@ -48,6 +48,7 @@ import { focusRingAudit } from './focusring.mjs';
 import { inkLabelAudit } from './inklabels.mjs';
 import { pieceAudit } from './pieces.mjs';
 import { tokenProblems, fontProblems, declared, splitCss, handAudit, faceAudit } from './lessons.mjs';
+import { quiet, arm } from './quiet.mjs';
 
 const argv = process.argv.slice(2);
 const outIdx = argv.indexOf('--out');
@@ -461,6 +462,7 @@ for (const page of pages) {
   for (const v of VIEWS) {
     const ctx = await browser.newContext(v);
     const p = await ctx.newPage();
+    await arm(p);   /* the page's short timers counted from its first script, so quiet() can wait on them */
     p.on('console', (m) => {
       const t = m.text();
       if (m.type() === 'error') errors.add(`[${v.name}] console error: ${t}`);
@@ -471,7 +473,7 @@ for (const page of pages) {
     p.on('response', (r) => { if (r.status() >= 400) errors.add(`[${v.name}] ${r.status()} ${r.url()}`); });
     await p.goto(url, { waitUntil: 'load' });
     await p.evaluate(() => document.fonts && document.fonts.ready);
-    await p.waitForTimeout(700);                                            /* springs and dynamic color settle */
+    await quiet(p);                                                         /* springs and dynamic color settle: until they have (issue #30) */
     const report = (r, where) => {
       const at = where ? `[${v.name}, ${where}]` : `[${v.name}]`;
       r.overflow.forEach((x) => errors.add(`${at} sideways scroll: ${x}`));
@@ -519,12 +521,12 @@ for (const page of pages) {
     if (process.env.S4_CHECK_DEBUG) console.log(`  (${v.name}: also checked views ${views.join(", ")})`);
     for (const name of views) {
       await p.evaluate((n) => S4.app.go(document.querySelector('.s4-app'), n), name);
-      await p.waitForTimeout(900);
+      await quiet(p);
       report(await audited(), `view "${name}"`);
       await rings(`view "${name}"`);
     }
     /* mid-motion (issue 70): the rail, dialogs, panels, menus, expands, accordions and pages frozen at 25, 50 and 75% */
-    (await midMotion(p)).forEach((x) => errors.add(`[${v.name}] ${x}${/\((snap|late|shape|affordance)\)/.test(x) ? ' (round 0067: what moves, moves with its motion)' : /\((text scales|size animated|not Emerge|wrong side)\)/.test(x) ? ' (decision 0091: glass comes out of its cause with Emerge; only its glass layer grows)' : /\(place\)/.test(x) ? ' (issue 193: a select\'s list hangs from its field)' : /\(re-wrap\)/.test(x) ? ' (decision 0072, issue 190: what changes size keeps its words where they are)' : /\(switch clip\)/.test(x) ? ' (issue 192: Switch clips its views to the box they switch in)' : /\(leave order\)/.test(x) ? ' (issue 202, decision 0091: leaving, the words go first, then the glass)' : ': nothing may wrap or reflow while it moves (lay it out at its end size and clip or fade it)'}`));
+    (await midMotion(p)).forEach((x) => errors.add(`[${v.name}] ${x}${/\((snap|late|shape|affordance)\)/.test(x) ? ' (round 0067: what moves, moves with its motion)' : /\((text scales|size animated|not Emerge|wrong side)\)/.test(x) ? ' (decision 0091: glass comes out of its cause with Emerge; only its glass layer grows)' : /\(place\)/.test(x) ? ' (issue 193: a select\'s list hangs from its field)' : /\(re-wrap\)/.test(x) ? ' (decision 0072, issue 190: what changes size keeps its words where they are)' : /\(row jump\)/.test(x) ? ' (GitHub #20, decision 0072: a rail\'s rows glide with its edge, never jump)' : /\(switch clip\)/.test(x) ? ' (issue 192: Switch clips its views to the box they switch in)' : /\(leave order\)/.test(x) ? ' (issue 202, decision 0091: leaving, the words go first, then the glass)' : ': nothing may wrap or reflow while it moves (lay it out at its end size and clip or fade it)'}`));
     /* a button group's labels change under the pill, never recolored, their copies on their options mid-slide (decision 0112) */
     (await inkLabelAudit(p)).forEach((x) => errors.add(`[${v.name}] ${x} (decision 0112, and 0114 for the navigation: a label changes where the pill covers it)`));
     /* a popup a finger opens draws no ring on what it focuses (issue 201) */

@@ -1,5 +1,5 @@
 {
- "version": "2.1.0",
+ "version": "2.2.0",
  "skill": [
   "orion"
  ],
@@ -686,7 +686,6 @@
   "--s4-motion-pattern-container-transform-content-fade-start",
   "--s4-motion-pattern-container-transform-source-fade-end",
   "--s4-motion-pattern-shared-axis-distance",
-  "--s4-motion-pattern-unfold-start-scale",
   "--s4-motion-spring-bend",
   "--s4-motion-spring-bend-calm",
   "--s4-motion-spring-bend-calm-damping",

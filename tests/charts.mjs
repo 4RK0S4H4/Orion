@@ -20,6 +20,7 @@ import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, extname, resolve } from 'node:path';
+import * as Q from '../skill/orion/scripts/quiet.mjs';   /* waits on the page's own state, not fixed sleeps (issue #30) */
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 let pw;
@@ -41,7 +42,7 @@ async function open(opts = {}) {
   const ctx = await browser.newContext({ viewport: opts.viewport || { width: 1280, height: 900 }, colorScheme: opts.dark ? 'dark' : 'light', reducedMotion: opts.reduced ? 'reduce' : 'no-preference' });
   const p = await ctx.newPage();
   const errs = []; p.on('pageerror', (e) => errs.push(e.message)); p.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });
-  await p.goto(opts.url || PAGE); await p.waitForLoadState('load'); await p.waitForTimeout(500);
+  await p.goto(opts.url || PAGE); await p.waitForLoadState('load'); await Q.ready(p);
   return { ctx, p, errs };
 }
 /* in the page: contrast and colors */
@@ -93,16 +94,16 @@ for (const dark of [false, true]) {
   const { ctx, p } = await open({ dark });
   await seriesContrast(p, `${dark ? 'dark' : 'light'}, no seed`);
   await p.evaluate(() => S4.theme({ seed: '#0b57d0' })); await p.waitForFunction(() => getComputedStyle(document.documentElement).getPropertyValue('--s4-series-2').trim().length > 0, null, { timeout: 8000 }).catch(() => {});
-  await p.waitForTimeout(300);
+  await Q.quiet(p);
   const vars = await p.evaluate(() => [2, 3, 4, 5, 6].map((i) => getComputedStyle(document.documentElement).getPropertyValue('--s4-series-' + i).trim()));
   expect(vars.every(Boolean), `${dark ? 'dark' : 'light'}: a seed writes --s4-series-2 … 6 (${vars.join(' ')})`, vars);
   await seriesContrast(p, `${dark ? 'dark' : 'light'}, seed #0b57d0`);
   if (!dark) {
     const r = await p.evaluate(async () => {
       const f = document.querySelector('.s4-chart[data-legend="toggle"][data-chart]'), lines = () => [...f.querySelectorAll('.s4-chart-line')].map((l) => __c.paint(l));
-      const before = lines(); f.querySelector('.s4-chart-series').click(); await new Promise((r) => setTimeout(r, 200));
+      const before = lines(); f.querySelector('.s4-chart-series').click(); await window.__s4quiet.idle();
       const after = lines(), pressed = f.querySelector('.s4-chart-series').getAttribute('aria-pressed');
-      f.querySelector('.s4-chart-series').click(); await new Promise((r) => setTimeout(r, 200));
+      f.querySelector('.s4-chart-series').click(); await window.__s4quiet.idle();
       return { before, after, pressed };
     });
     expect(r.pressed === 'false' && r.after.length === r.before.length - 1 && r.after[0] === r.before[1] && r.after[1] === r.before[2], 'switching the first series off leaves the others in their own colors (color follows the series)', r);
@@ -151,7 +152,7 @@ for (const vp of [{ width: 390, height: 844 }, { width: 1280, height: 900 }]) {
     expect(!tc.hidden && /Thu/.test(tc.text), `a click on a column shows its readout ("${tc.text}"): nothing is hover-only`, tc);
     void box;
     const fig = p.locator('.s4-chart[data-chart][data-type="bar"]').first();
-    await fig.locator('.s4-chart-toggle').click(); await p.waitForTimeout(200);
+    await fig.locator('.s4-chart-toggle').click(); await Q.quiet(p);
     const t = await fig.evaluate((f) => ({ shown: !f.querySelector('.s4-chart-table').hidden, rows: f.querySelectorAll('tbody tr').length, labels: f.getAttribute('data-labels').split(',').length }));
     expect(t.shown && t.rows === t.labels, `the Table button shows every row (${t.rows} of ${t.labels})`, t);
     const ring = await p.evaluate(() => { const f = document.querySelector('.s4-chart[data-chart][data-type="donut"] svg'); f.focus(); return true; });
@@ -187,19 +188,19 @@ console.log('5. motion: first drawing at rest, Reveal when scrolled to, numbers 
   await donut.scrollIntoViewIfNeeded();
   const frames = [];
   for (let i = 0; i < 12; i++) { frames.push(await donut.evaluate((f) => { const m = f.querySelector('.s4-chart-marks'), svg = f.querySelector('svg'); return { pending: svg.hasAttribute('data-reveal'), t: getComputedStyle(m).transform, o: +getComputedStyle(m).opacity }; })); await p.waitForTimeout(30); }
-  await p.waitForTimeout(600);
+  await Q.quiet(p);
   const end = await donut.evaluate((f) => getComputedStyle(f.querySelector('.s4-chart-marks')).transform);
   const moving = frames.some((x) => !x.pending && x.t !== 'none' && x.t !== 'matrix(1, 0, 0, 1, 0, 0)');
   expect(moving && (end === 'none' || end === 'matrix(1, 0, 0, 1, 0, 0)'), `scrolled to, the donut turns in (mid-motion ${frames.filter((x) => !x.pending)[1] ? frames.filter((x) => !x.pending)[1].t : '?'}) and comes to rest (${end})`, frames);
   const col = p.locator('#cp-week');
-  await col.scrollIntoViewIfNeeded(); await p.waitForTimeout(700);
+  await col.scrollIntoViewIfNeeded(); await Q.quiet(p);
   const before = await col.locator('.s4-chart-num').textContent();
-  await p.click('#cp-next'); await p.waitForTimeout(60);
+  await p.click('#cp-next'); await Q.frame(p, 3);   /* mid-way: the roll is the motion being looked at */
   const mid = await col.evaluate((f) => { const n = f.querySelector('.s4-chart-num'); return { rolling: n.hasAttribute('data-s4-rolling') || !!n.querySelector('.s4-roll'), text: n.textContent }; });
-  await p.waitForTimeout(700);
+  await Q.quiet(p);
   const after = await col.locator('.s4-chart-num').textContent();
   expect(mid.rolling && after === '35' && before === '30', `new values for the same days roll the number (${before} → ${after}, rolling mid-way: ${mid.rolling})`, { before, mid, after });
-  const relabel = await col.evaluate(async (f) => { S4.chart(f, { labels: ['Jan', 'Feb', 'Mar'], series: [{ name: 'Orders', values: [3, 9, 4] }] }); await new Promise((r) => setTimeout(r, 40)); const n = f.querySelector('.s4-chart-num'); return { rolling: n.hasAttribute('data-s4-rolling'), text: n.textContent }; });
+  const relabel = await col.evaluate(async (f) => { S4.chart(f, { labels: ['Jan', 'Feb', 'Mar'], series: [{ name: 'Orders', values: [3, 9, 4] }] }); await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); const n = f.querySelector('.s4-chart-num'); return { rolling: n.hasAttribute('data-s4-rolling'), text: n.textContent }; });
   expect(!relabel.rolling && relabel.text === '9', `new labels redraw at once, nothing rolls (${relabel.text})`, relabel);
   const hide = await col.evaluate(async (f) => {
     const frames = (n) => new Promise((r) => { const go = () => (n-- > 0 ? requestAnimationFrame(go) : r()); go(); });
@@ -222,7 +223,7 @@ console.log('5. motion: first drawing at rest, Reveal when scrolled to, numbers 
 console.log('6. right-to-left mirrors the chart');
 {
   const { ctx, p } = await open();
-  await p.locator('[dir="rtl"] .s4-chart[data-type="bar"]').scrollIntoViewIfNeeded(); await p.waitForTimeout(800);   /* revealed */
+  await p.locator('[dir="rtl"] .s4-chart[data-type="bar"]').scrollIntoViewIfNeeded(); await Q.quiet(p);   /* revealed */
   const r = await p.evaluate(() => {
     const sec = document.querySelector('[dir="rtl"]'), col = sec.querySelector('.s4-chart[data-type="column"]'), bar = sec.querySelector('.s4-chart[data-type="bar"]');
     const labels = [...col.querySelectorAll('svg text')].filter((t) => /يناير|مايو/.test(t.textContent)).map((t) => [t.textContent, t.getBoundingClientRect().left]);

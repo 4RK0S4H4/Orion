@@ -73,6 +73,8 @@
      bad-nav-faint.html  tabs and a nav bar in the quiet pre-0113 tones: the indicator under 1.8:1 from the page, the highlight under 3:1 from the bar (decision 0113)
      bad-nav-label-color.html  a nav bar that recolors its current label and icon after an 80ms wait (decision 0114)
      bad-nav-neutral-label.html  a green-seeded nav bar whose current label and icon are pure white, no hue (decision 0114)
+     bad-nav-ring.html  a green-seeded nav bar whose current destination's focus ring is the accent on the accent highlight (GitHub #33)
+     bad-rail-title-jump.html  a collapsed rail whose section title opens at once when it starts to expand, so the rows under it jump (GitHub #20)
      bad-group-label-color.html  a button group that recolors its selected label after an 80ms wait (decision 0112)
      bad-group-label-copy.html  a button group whose labels' copies in the ink drift off their options mid-slide (decision 0112)
      bad-chip-selected.html  a selected chip under 3:1 from an unselected one (decision 0105, 2026-12-16)
@@ -90,11 +92,13 @@
      bad-chart-no-table.html  a chart that drops its table and names none elsewhere (decision 0118)
    Usage: node tests/checker.mjs */
 import { spawnSync } from 'node:child_process';
+import { pool } from './pool.mjs';
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { readFileSync, existsSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, extname, resolve } from 'node:path';
+import * as Q from '../skill/orion/scripts/quiet.mjs';   /* waits on the page's own state, not fixed sleeps (issue #30) */
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const fails = [];
@@ -131,6 +135,8 @@ const CASES = [
   ['bad-rail-motion.html', /mid-motion \(rail [a-z ]+, (25|50|75)%\): "(Scripts|Starred|Translations)" breaks across lines/, 'rail labels that wrap while the rail widens'],
   /* under load the drop can land after a second, trailing animation began: then it is reported between the motion's halves */
   ['bad-motion-late.html', /mid-motion \(rail [a-z ]+, (after\): something appears or disappears after the motion has ended \(late\)|between its halves\): something changes at once)/, 'a rail tree dropped once the collapse has arrived (late)'],
+  ['bad-rail-title-jump.html', /mid-motion \(rail expanding or collapsing, 0%\): the rail's rows jump at once, before its edge moves: "Budget" \d+px down[^\n]*\(row jump\)/, 'rail rows that jump when a section title opens as the rail starts to expand (GitHub #20)'],
+  ['bad-rail-title-jump.html', /mid-motion \(rail moving back, after\): the rail's rows jump once its edge has arrived: "Budget" \d+px up[^\n]*\(row jump\)/, 'rail rows that jump when a section title closes after the collapse has arrived (GitHub #20)'],
   ['bad-motion-snap.html', /mid-motion \(rail expanding or collapsing, 0%\): something changes at once, before the motion moves \(snap\) at [^\n]*bad-account/, 'an account name dropped the moment the rail starts to collapse (snap)'],
   ['bad-motion-shape.html', /mid-motion \(rail [a-z ]+, (25|50|75)%\): "[^"]*" \([^)]*s4-nav-pill\) loses its round end: cut by the edge of [^\n]*\(shape\)/, 'a rail highlight cut square by the moving edge (shape)'],
   ['bad-motion-grip.html', /mid-motion \(rail [a-z ]+, (25|50|75)%\): [^\n]*s4-nav-rail-grip \("Resize Main"\) ::before shows only while things move \(affordance\)/, 'a resize grip lit mid-motion (affordance)'],
@@ -172,6 +178,7 @@ const CASES = [
   ['bad-nav-label-color.html', /\(recolored\) the labels of "Main" change color after a delay/, 'a nav whose labels change color on a timer (decision 0114)'],
   ['bad-nav-neutral-label.html', /the current destination "Bills" has a label with no hue \(.*?\) on its colored highlight[^\n]*decision 0114/, 'a seeded nav with a white label (decision 0114)'],
   ['bad-group-selected.html', /the selected option "Week" of a connected button group is only [\d.]+:1 from its track[^\n]*decision 0111/, 'a button group whose selected option looks like the others (decision 0111)'],
+  ['bad-nav-ring.html', /the current destination "Bills" draws its keyboard focus ring only [\d.]+:1 on its highlight \(at least 3:1[^\n]*GitHub #33/, 'a nav whose focus ring is the accent on the accent highlight (GitHub #33)'],
   ['bad-nav-muted.html', /the current destination "Bills" has its label only [\d.]+:1 on its highlight \(at least 7:1[^\n]*decision 0113/, 'a nav whose current label is muted on its highlight (decision 0113)'],
   ['bad-nav-faint.html', /the selected destination "Bills" is only [\d.]+:1 from its bar \(at least 3:1[^\n]*decision 0113/, 'a nav highlight that barely stands from its bar (decision 0113)'],
   ['bad-nav-faint.html', /the selected tab "Due" is only [\d.]+:1 from its page \(at least 1\.8:1[^\n]*decision 0113/, 'a tab indicator that barely stands from its page (decision 0113)'],
@@ -204,6 +211,16 @@ const CASES = [
 ];
 const ran = {};
 console.log('known-bad pages fail the page checker');
+/* every page checker run side by side, a few at a time (tests/pool.mjs; issue #30), then the same checks, in the same order.
+   Pages whose rule is timed in frames (a slider under a moving pointer, a held switch knob) run after the rest, one at a time,
+   so no other page's browser takes the frames they count. */
+{
+  const FRAMES = /^bad-(slider-(lag|chip-late|fill|snap|follow|roll|twice)|switch-knob-)/;
+  const files = [...new Set(CASES.map((c) => c[0]))], task = (f) => [process.execPath, [join(root, 'skill/orion/scripts/check.mjs'), join(root, 'tests/fixtures', f), '--out', join(root, 'tests/out/checker')], { timeout: 120000 }];
+  const side = files.filter((f) => !FRAMES.test(f)), alone = files.filter((f) => FRAMES.test(f));
+  (await pool(side.map(task))).forEach((r, i) => { ran[side[i]] = r; });
+  (await pool(alone.map(task), 1)).forEach((r, i) => { ran[alone[i]] = r; });
+}
 for (const [file, re, what] of CASES) {
   if (!ran[file]) ran[file] = spawnSync(process.execPath, [join(root, 'skill/orion/scripts/check.mjs'), join(root, 'tests/fixtures', file), '--out', join(root, 'tests/out/checker')], { encoding: 'utf8', timeout: 120000 });
   const r = ran[file];
@@ -254,6 +271,10 @@ const WARN_CASES = [
   ['loud-lean-packs.html', /orion\.inputs\.min\.\* is linked but nothing on the page uses it/, 'a linked pack nothing uses still warns (decision 0104)'],
 ];
 const warned = {};
+{
+  const files = [...new Set(WARN_CASES.map((c) => c[0]))];
+  (await pool(files.map((f) => [process.execPath, [join(root, 'skill/orion/scripts/check.mjs'), join(root, 'tests/fixtures', f), '--out', join(root, 'tests/out/checker')], { timeout: 120000 }]))).forEach((r, i) => { warned[files[i]] = r; });
+}
 for (const [file, re, what] of WARN_CASES) {
   const r = warned[file] || (warned[file] = spawnSync(process.execPath, [join(root, 'skill/orion/scripts/check.mjs'), join(root, 'tests/fixtures', file), '--out', join(root, 'tests/out/checker')], { encoding: 'utf8', timeout: 120000 }));
   expect(re.test(r.stdout), `${file}: ${what} is a warning (exit ${r.status})`);
@@ -304,8 +325,8 @@ const browser = await pw.chromium.launch();
 const page = await browser.newPage();
 const warns = [];
 page.on('console', (m) => { if (m.type() === 'warning') warns.push(m.text()); });
-await page.goto(`http://127.0.0.1:${server.address().port}/components/base/themes.html`, { waitUntil: 'load' });
-await page.waitForTimeout(400);
+await Q.arm(page); await page.goto(`http://127.0.0.1:${server.address().port}/components/base/themes.html`, { waitUntil: 'load' });
+await Q.quiet(page);
 console.log('S4.theme validates dial values');
 const BAD = { scale: 'roomy', corners: 'square', gray: 'neutral', page: 'tinted', energy: 'wild', headings: 'huge', displayWeight: 'bold', mode: 'sepia', variant: 'pastel', contrast: 3 };
 const ATTR = { scale: 'data-scale', corners: 'data-corners', gray: 'data-gray', page: 'data-page', energy: 'data-energy', headings: 'data-headings', displayWeight: 'data-type-display-weight', mode: 'data-theme', variant: 'data-accent-variant', contrast: 'data-contrast' };
@@ -397,7 +418,7 @@ for (const [key, val] of Object.entries(BAD)) {
     const res = await page.evaluate(([o, a]) => {
       const h = document.documentElement, before = { attrs: [...h.attributes].map((x) => x.name + '=' + x.value).join(' '), color: (document.getElementById('s4-dynamic-color') || {}).textContent || '', primary: getComputedStyle(h).getPropertyValue('--md-sys-color-primary') };
       S4.theme(o);
-      return new Promise((r) => setTimeout(() => r({ same: before.attrs === [...h.attributes].map((x) => x.name + '=' + x.value).join(' ') && before.color === ((document.getElementById('s4-dynamic-color') || {}).textContent || '') && before.primary === getComputedStyle(h).getPropertyValue('--md-sys-color-primary'), attr: a ? h.getAttribute(a) : null }), 300));
+      return (window.__s4quiet ? window.__s4quiet.idle(3) : new Promise((r) => setTimeout(r, 300))).then(() => ({ same: before.attrs === [...h.attributes].map((x) => x.name + '=' + x.value).join(' ') && before.color === ((document.getElementById('s4-dynamic-color') || {}).textContent || '') && before.primary === getComputedStyle(h).getPropertyValue('--md-sys-color-primary'), attr: a ? h.getAttribute(a) : null }));
     }, [opts, attr]);
     const label = JSON.stringify(opts);
     expect(res.same, `${label} changes nothing on the page`);
@@ -423,7 +444,8 @@ expect(good.join() === 'large,editorial,calm', `good values are written (${good.
 warns.length = 0;
 const audit = await page.evaluate(() => { const d = document.createElement('section'); document.body.appendChild(d); d.setAttribute('data-energy', 'frantic'); return S4.theme.audit(); });
 expect(audit.some((m) => /data-energy="frantic"/.test(m) && /calm, standard or lively/.test(m)), 'S4.theme.audit lists an unknown data-energy in the markup');
-await page.waitForTimeout(100);
+/* the warning comes from a MutationObserver and reaches Node as a console event: wait for it (up to 3s), not a fixed 100ms */
+for (const t0 = Date.now(); !warns.some((m) => /data-energy="frantic"/.test(m)) && Date.now() - t0 < 3000;) await new Promise((r) => setTimeout(r, 20));
 expect(warns.some((m) => /data-energy="frantic"/.test(m)), 'an unknown dial attribute set on an element warns');
 /* GitHub #3, #14, #7, #15: the tokens an app without orion.js draws from */
 console.log('tokens for apps without the script');
@@ -460,7 +482,7 @@ console.log('the base layer leaves an app\'s own markup alone; the input script;
   /* count the focus-modality listeners that get installed, to prove orion.input.min.js and core.js never both install them */
   await p2.addInitScript(() => { window.__s4count = 0; const add = EventTarget.prototype.addEventListener; EventTarget.prototype.addEventListener = function (t, f, o) { if (t === 'focusin' && f && /data-s4-focus/.test(String(f))) window.__s4count++; return add.call(this, t, f, o); }; });
   const at = `http://127.0.0.1:${server.address().port}/tests/fixtures/app-tokens.html`;
-  await p2.goto(at, { waitUntil: 'load' });
+  await Q.arm(p2); await p2.goto(at, { waitUntil: 'load' });
   const base = await p2.evaluate(() => { const cs = (id) => getComputedStyle(document.getElementById(id)); return { svg: cs('ap-svg').display, td: cs('ap-td').overflowWrap, h: cs('ap-h').overflowWrap, inside: cs('ap-in').overflowWrap, tdNum: cs('ap-td').fontVariantNumeric, num: cs('ap-num').fontVariantNumeric, field: cs('ap-field').fontVariantNumeric, layers: [...document.styleSheets].some((s) => [...s.cssRules].some((r) => r.name === 's4.components' && r.cssRules && r.cssRules.length)) }; });
   expect(base.svg === 'inline', `an inline <svg> in the app's text stays inline (GitHub #5; ${base.svg})`);
   expect(base.td === 'normal' && base.h === 'normal', `the app's own table cells and headings keep the browser's wrapping (GitHub #5; td ${base.td}, h1 ${base.h})`);
@@ -476,7 +498,7 @@ console.log('the base layer leaves an app\'s own markup alone; the input script;
   const once = await p2.evaluate(() => new Promise((ok) => { const s = document.createElement('script'); s.src = '../../components/orion.core.min.js'; s.onload = () => ok([window.__s4count, !!window.S4]); document.head.appendChild(s); }));
   expect(once[1] && once[0] === 1, `with orion.js loaded too, the listeners are installed once (GitHub #12; ${once[0]})`);
   /* and core.js alone still installs them */
-  await p2.goto(`http://127.0.0.1:${server.address().port}/components/base/themes.html`, { waitUntil: 'load' });
+  await Q.arm(p2); await p2.goto(`http://127.0.0.1:${server.address().port}/components/base/themes.html`, { waitUntil: 'load' });
   expect(await p2.evaluate(() => window.__s4count) === 1, 'core.js alone installs the listeners once');
   /* dense glass is opt-in: data-glass="dense" takes the dense tint; a two-line menu without it and a plain menu keep the float tint */
   const tint = await p2.evaluate(() => {

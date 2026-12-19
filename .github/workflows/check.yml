@@ -18,8 +18,8 @@ permissions:
 #   tokens                                 npm run check (always)
 #   suite-chromium (1..4)                  the production suite in Chromium, a quarter each (tests/suite.mjs --shard=i/4)
 #   site-pages, site-checker, site-misc    test:pages, test:checker, then back, regress, upgrade, network
-#   suite-webkit (1..3), suite-firefox     the production suite and the reach passes, a third each
-#   webkit-extras                          slider frames, dial presets, motion frames (WebKit only)
+#   suite-webkit (1..4), suite-firefox     the production suite and the reach passes, a quarter each (round 0120: four, and
+#                                          WebKit's dial presets shared out among its four; slider and motion frames in its 4th)
 #   labs                                   the quick path's own checks (changed lab pages and the lab answers)
 #   pages, browsers (webkit), browsers (firefox)   aggregates: one name each for branch protection; they pass only when
 #                                          everything behind them passed (or, on the quick path, was skipped on purpose)
@@ -245,23 +245,36 @@ jobs:
   suite-webkit:
     needs: plan
     if: needs.plan.outputs.full == 'true'
-    name: suite webkit (${{ matrix.shard }}/3)
+    name: suite webkit (${{ matrix.shard }}/4)
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3]
+        shard: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/playwright
         with:
           browser: webkit
       - name: Production suite (webkit)
-        run: node tests/suite.mjs --browser=webkit --no-dials --shots --shard=${{ matrix.shard }}/3
+        run: node tests/suite.mjs --browser=webkit --no-dials --shots --shard=${{ matrix.shard }}/4
       - name: Reach passes (webkit)
         if: always()
-        run: node tests/reach.mjs --browser=webkit --shard=${{ matrix.shard }}/3
+        run: node tests/reach.mjs --browser=webkit --shard=${{ matrix.shard }}/4
+      # Safari is the owner's browser: the dial presets at 390 dark in WebKit too (round 0068, E1), a quarter in each shard
+      - name: Dial presets at 390 dark (webkit)
+        if: always()
+        run: node tests/suite.mjs --browser=webkit --dials-only --dial-modes=phone-dark --shots --shard=${{ matrix.shard }}/4
+      # The held slider at 390 dark in WebKit, for review (round 0077, decision 0093): press, held, drag, release, in the log too
+      - name: Slider frames (webkit)
+        if: always() && matrix.shard == 4
+        run: node tests/frames-slider.mjs --browser=webkit --log
+      # Motion frames at 390 dark in WebKit, for review (round 0070; round 0072 adds the three Safari fixes, with real taps):
+      # tests/out/frames in the artifact, and the sheet in the log
+      - name: Motion frames (webkit)
+        if: always() && matrix.shard == 4
+        run: node tests/frames.mjs --browser=webkit --log   # --log: the sheet as base64 in the log too (round 0072)
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -272,57 +285,27 @@ jobs:
   suite-firefox:
     needs: plan
     if: needs.plan.outputs.full == 'true'
-    name: suite firefox (${{ matrix.shard }}/3)
+    name: suite firefox (${{ matrix.shard }}/4)
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3]
+        shard: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/playwright
         with:
           browser: firefox
       - name: Production suite (firefox)
-        run: node tests/suite.mjs --browser=firefox --no-dials --shots --shard=${{ matrix.shard }}/3
+        run: node tests/suite.mjs --browser=firefox --no-dials --shots --shard=${{ matrix.shard }}/4
       - name: Reach passes (firefox)
         if: always()
-        run: node tests/reach.mjs --browser=firefox --shard=${{ matrix.shard }}/3
+        run: node tests/reach.mjs --browser=firefox --shard=${{ matrix.shard }}/4
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: suite-output-firefox-${{ matrix.shard }}
-          path: tests/out
-          if-no-files-found: ignore
-
-  # The WebKit-only steps, in one job.
-  webkit-extras:
-    needs: plan
-    if: needs.plan.outputs.full == 'true'
-    runs-on: ubuntu-24.04
-    timeout-minutes: 60
-    steps:
-      - uses: actions/checkout@v4
-      - uses: ./.github/actions/playwright
-        with:
-          browser: webkit
-      # The held slider at 390 dark in WebKit, for review (round 0077, decision 0093): press, held, drag, release, in the log too
-      - name: Slider frames (webkit)
-        run: node tests/frames-slider.mjs --browser=webkit --log
-      # Safari is the owner's browser: the dial presets at 390 dark in WebKit too (round 0068, E1)
-      - name: Dial presets at 390 dark (webkit)
-        if: always()
-        run: node tests/suite.mjs --browser=webkit --dials-only --dial-modes=phone-dark --shots
-      # Motion frames at 390 dark in WebKit, for review (round 0070; round 0072 adds the three Safari fixes, with real taps):
-      # tests/out/frames in the artifact, and the sheet in the log
-      - name: Motion frames (webkit)
-        if: always()
-        run: node tests/frames.mjs --browser=webkit --log   # --log: the sheet as base64 in the log too (round 0072)
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: suite-output-webkit-extras
           path: tests/out
           if-no-files-found: ignore
 
@@ -347,14 +330,14 @@ jobs:
           [ "$LABS" = "$want_labs" ] || { echo "::error::labs ended $LABS, expected $want_labs"; exit 1; }
   browsers-webkit:
     name: browsers (webkit)
-    needs: [plan, suite-webkit, webkit-extras]
+    needs: [plan, suite-webkit]
     if: always()
     runs-on: ubuntu-latest
     steps:
       - env:
           FULL: ${{ needs.plan.outputs.full }}
           PLAN: ${{ needs.plan.result }}
-          HEAVY: ${{ needs.suite-webkit.result }} ${{ needs.webkit-extras.result }}
+          HEAVY: ${{ needs.suite-webkit.result }}
         run: |
           echo "plan $PLAN, full path: $FULL, jobs: $HEAVY"
           [ "$PLAN" = success ] || { echo "::error::plan ended $PLAN"; exit 1; }

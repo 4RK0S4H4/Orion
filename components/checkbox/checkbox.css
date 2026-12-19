@@ -2,7 +2,7 @@
    <label class="s4-checkbox"><input type="checkbox"><span class="s4-checkbox-box"></span>Remind Me</label>
    Bare in a table cell: <label class="s4-checkbox"><input type="checkbox" aria-label="Select Electric Co."><span class="s4-checkbox-box"></span></label>
    States: checked, indeterminate (input.indeterminate, or data-indeterminate on the label, set by checkbox.js),
-   data-error on the label, disabled. The native input sits invisibly on top, so keyboard, forms and screen readers work.
+   data-error on the label, disabled. The native input sits invisibly on the box and takes its click, so keyboard, forms and screen readers work.
    Soft Square (decision 0009, GitHub #8): 20dp box, a rounded square whose corner follows the corner dial (never a circle); checked = primary fill with an on-primary mark
    (ink in a monochrome app); the mark wipes in and fades out.
    No state-layer halo: on hover the box grows a touch, on press it dips (decision 0043). 48dp touch target. */
@@ -10,11 +10,13 @@
   .s4-checkbox {
     --_fill: var(--s4-color-control);   /* decision 0044: an empty box keeps 3:1 against its surface */
     --_mark: var(--md-sys-color-on-primary);
-    --_state: var(--md-sys-color-on-surface);
     --_box: calc(var(--s4-space-4) + var(--s4-space-1));   /* 20dp */
+  }
+  /* the label, shared with the radio (radio.css) */
+  :is(.s4-checkbox, .s4-radio) {
     --_layer: var(--s4-size-icon-button);
-
     position: relative;
+    isolation: isolate;
     display: inline-flex;
     align-items: center;
     gap: var(--s4-space-1);
@@ -30,18 +32,26 @@
     vertical-align: middle;
   }
   /* 48dp touch target around the 40dp control */
-  .s4-checkbox::after {
+  :is(.s4-checkbox, .s4-radio)::after {
     content: "";
     position: absolute;
     inset: calc((var(--_layer) - var(--s4-size-touch-target)) / 2);
   }
-  .s4-checkbox > input {
+  /* the native input covers the box's (the radio's disc's) 40dp control and takes the click itself (GitHub #18); the label's ::after still widens
+     the touch target to 48 and covers the words. The label's isolation keeps the input's z-index inside it (a sticky
+     header stays above a row's box) */
+  :is(.s4-checkbox, .s4-radio) > input {
     position: absolute;
-    width: 1px;
-    height: 1px;
-    margin: 0;
+    inset-block: 0;
+    inset-inline-start: 0;
+    z-index: 1;
+    width: var(--_layer);
+    height: var(--_layer);
+    margin: auto 0;
     opacity: 0;
-    pointer-events: none;
+    outline: 0;   /* the box draws the ring; the invisible input has none, nor a fill (Firefox gives a radio one) */
+    background: none;
+    cursor: inherit;
   }
   .s4-checkbox-box {
     position: relative;
@@ -49,13 +59,12 @@
     width: var(--_box);
     height: var(--_box);
     margin: calc((var(--_layer) - var(--_box)) / 2);
-    border: 0;
     /* a rounded square, never a circle (GitHub #8): only a radio is round. Its corner follows the controls' corner dial
        (--s4-shape-control) but stops well short of a circle: 28% of the box on round (5.6 of 20), a third of the control's
        corner on soft (4.7) and firm (3.3). Never sharp. Filled, no outline (decision 0023). */
     border-radius: min(calc(var(--_box) * 0.28), calc(var(--s4-shape-control) / 3));
     background: var(--_fill);
-    transition: background-color var(--s4-motion-state), border-color var(--s4-motion-state);
+    transition: background-color var(--s4-motion-state), transform var(--s4-motion-ink);
   }
   /* the mark: a thin check or a short dash that fits well inside the box (decision 0043), drawn with a mask so it takes
      --_mark. It settles in with the ink spring (transform and opacity only). */
@@ -64,23 +73,18 @@
     position: absolute;
     inset: calc(var(--s4-space-1) / 2 + 1px);
     background: var(--_mark);
-    /* the check is the default mask, so the mark keeps its shape while it fades out (with no mask it flashed as a square) */
+    /* the check is the default mask (a checked box needs no other), so the mark keeps its shape while it fades out (with no
+       mask it flashed as a square) */
     mask: var(--_mask, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M3.2 7.4l2.5 2.5 5.1-5.6' fill='none' stroke='%23000' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")) center / 100% no-repeat;
     opacity: 0;
     transform: scale(0.6);
     transition: opacity var(--s4-motion-state), transform var(--s4-motion-ink);
   }
-  .s4-checkbox:has(> input:checked),
-  .s4-checkbox:has(> input:indeterminate) {
-    --_fill: var(--md-sys-color-primary);
-    --_state: var(--md-sys-color-primary);
-  }
-  .s4-checkbox:has(> input:checked) { --_mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M3.2 7.4l2.5 2.5 5.1-5.6' fill='none' stroke='%23000' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+  .s4-checkbox:has(> input:is(:checked, :indeterminate)) { --_fill: var(--md-sys-color-primary); }
   .s4-checkbox:has(> input:indeterminate) { --_mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M4 7h6' fill='none' stroke='%23000' stroke-width='1.7' stroke-linecap='round'/%3E%3C/svg%3E"); }
   .s4-checkbox:has(> input:is(:checked, :indeterminate)) .s4-checkbox-box::after { opacity: 1; transform: none; }
 
   /* ---------- hover, focus, pressed: the box itself answers (no halo around it, decision 0043) ---------- */
-  .s4-checkbox-box { transition: background-color var(--s4-motion-state), transform var(--s4-motion-ink); }
   @media (hover: hover) {
     .s4-checkbox:hover:not(:has(> input:disabled)) .s4-checkbox-box { transform: scale(1.1); }
     .s4-checkbox:hover:not(:has(> input:disabled)):not(:has(> input:is(:checked, :indeterminate))) { --_fill: color-mix(in srgb, var(--md-sys-color-on-surface) 22%, var(--s4-color-control)); }
@@ -93,7 +97,6 @@
   .s4-checkbox:active:not(:has(> input:disabled)) .s4-checkbox-box { transform: scale(0.9); }
 
   /* ---------- error ---------- */
-  .s4-checkbox[data-error], .s4-checkbox:has(> input[aria-invalid="true"]) { --_state: var(--md-sys-color-error); }
   .s4-checkbox:is([data-error], :has(> input[aria-invalid="true"])):has(> input:is(:checked, :indeterminate)) {
     --_fill: var(--md-sys-color-error); --_mark: var(--md-sys-color-on-error);
   }

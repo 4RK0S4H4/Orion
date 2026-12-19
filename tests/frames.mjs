@@ -14,6 +14,7 @@ import { readFileSync, existsSync, statSync, mkdirSync, writeFileSync } from 'no
 import { join, extname, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
+import * as Q from '../skill/orion/scripts/quiet.mjs';   /* waits on the page's own state, not fixed sleeps (issue #30) */
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const arg = (k, d) => (process.argv.find((a) => a.startsWith(`--${k}=`)) || '').split('=')[1] || d;
@@ -69,7 +70,7 @@ const SCENES = [
   { name: 'Select: the list from its field (issue 193)', url: 'demo/index.html#forms', box: '.s4-text-field:has(> .s4-text-field-select)', pad: [16, 200],
     act: (p) => p.click('.s4-text-field > .s4-text-field-select') },
   { name: 'FAB at rest after folding and unfolding (issue 200)', url: 'components/motion/motion.html', box: '#mo-fab', pad: [24, 24], rest: true,
-    setup: async (p) => { await p.$eval('#mo-fab', (f) => f.setAttribute('data-collapsed', '')); await p.waitForTimeout(700); await p.$eval('#mo-fab', (f) => f.removeAttribute('data-collapsed')); },
+    setup: async (p) => { await p.$eval('#mo-fab', (f) => f.setAttribute('data-collapsed', '')); await Q.quiet(p); await p.$eval('#mo-fab', (f) => f.removeAttribute('data-collapsed')); },
     act: async () => {} },
   { name: 'Select opened by a tap: no ring on its option (issue 201)', url: 'demo/index.html#forms', box: '.s4-text-field:has(> .s4-text-field-select)', pad: [16, 200], rest: true,
     act: (p) => p.tap('.s4-text-field > .s4-text-field-select') },
@@ -105,26 +106,26 @@ const notes = [];
 /* the FAB's label before the fonts have loaded, as Safari met it (issue 200) */
 {
   const page = await ctx.newPage();
-  await page.goto(base + 'components/motion/motion.html', { waitUntil: 'domcontentloaded' });
+  await Q.arm(page); await page.goto(base + 'components/motion/motion.html', { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => document.querySelector('#mo-fab .s4-fab-label') && document.querySelector('#mo-fab .s4-fab-label').dataset.s4fabLabel, null, { timeout: 10000 }).catch(() => {});
   notes.push(...(await page.evaluate(facts)).map((x) => 'at load: ' + x));
-  await page.evaluate(() => document.fonts.ready.then(() => new Promise((r) => setTimeout(r, 300))));
+  await page.evaluate(() => document.fonts.ready.then(() => (window.__s4quiet ? window.__s4quiet.idle() : new Promise((r) => setTimeout(r, 300)))));
   notes.push(...(await page.evaluate(facts)).map((x) => 'fonts ready: ' + x));
   await page.close();
 }
 const rows = [];
 for (const s of SCENES) {
   const page = await ctx.newPage();
-  await page.goto(base + s.url, { waitUntil: 'networkidle' });
+  await Q.arm(page); await page.goto(base + s.url, { waitUntil: 'networkidle' });
   await page.evaluate(() => document.fonts.ready.then(() => 0));
   await page.locator(s.box).first().scrollIntoViewIfNeeded();
-  await page.waitForTimeout(300);
-  if (s.setup) { await s.setup(page); await page.waitForTimeout(800); }
+  await Q.quiet(page);
+  if (s.setup) { await s.setup(page); await Q.quiet(page); }
   const bb = await page.locator(s.box).first().boundingBox();
   const clip = { x: 0, y: Math.max(0, bb.y - s.pad[0]), width: 390, height: Math.min(844, bb.height + s.pad[0] + s.pad[1] + 16) };
   if (s.rest) {
     /* a picture of the page at rest after the act (the FAB landed, a select open on a tap) */
-    await s.act(page); await page.waitForTimeout(900);
+    await s.act(page); await Q.quiet(page);
     notes.push(...(await page.evaluate(facts)).map((x) => `${s.name}: ${x}`));
     rows.push({ name: s.name, shots: [[(await page.screenshot({ clip })).toString('base64'), 'at rest']], ms: 0 });
     await page.close(); continue;

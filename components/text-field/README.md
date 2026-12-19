@@ -37,8 +37,11 @@ textarea. 48dp tall, tabular figures. There is one look: `data-variant` is ignor
 | `disabled` on the control | disabled: 4% container, 38% content |
 
 **Behaviour** (`text-field.js`): adds `placeholder=" "` to text controls; adds a chevron to selects and opens the picker
-when the field is clicked; grows textareas; links supporting text with `aria-describedby`; keeps `aria-invalid` and the
-error message in sync with `data-error`. A select's glass picker follows the select: change its options (add, remove,
+when the field is clicked (anywhere in it: the whole field is the hit area); grows textareas; links supporting text with `aria-describedby`; keeps `aria-invalid` and the
+error message in sync with `data-error`. **Without the script** (an app that links only the CSS, GitHub #22) a click on the
+box's padding or the empty part of the label's row still focuses the control: the label spreads a layer under the field's
+parts and a click there is a click on the label. That needs the label's `for` (or the control inside the label), as it
+always does; a field with no label, a select's list and the other behaviours above need `text-field.js`. A select's glass picker follows the select: change its options (add, remove,
 disable) or set `select.value` / `selectedIndex` from script and the button and the list redraw; no `change` event needed.
 
 **Do**

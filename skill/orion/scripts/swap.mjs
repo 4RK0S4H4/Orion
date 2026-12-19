@@ -10,6 +10,7 @@
    digits, the icon cross-fade of S4.icon.set). A swap with nothing moving is an instant swap and fails.
    Scoped on purpose: only the control the person pressed, so typing (fields are never pressed here), data loads and
    live-region messages elsewhere are not judged. It presses each control again to put the page back. */
+import { quiet, ready, frame } from './quiet.mjs';
 const SEL = 'button[aria-pressed], [role="button"][aria-pressed], .s4-button[data-toggle], .s4-icon-button[data-toggle], button[aria-expanded]:not([aria-haspopup]), button[data-copy], .s4-code-copy, .s4-copy, .s4-chart-toggle';
 const MAX = 12;
 
@@ -57,7 +58,7 @@ export async function swapAudit(page) {
         const what = r.before.w !== r.after.w ? `its words "${r.before.w.slice(0, 40)}" to "${r.after.w.slice(0, 40)}"` : `its icon ${r.before.i || 'none'} to ${r.after.i || 'none'}`;
         out.push(`the control "${r.name}" swapped ${what} with nothing moving (decision 0093: nothing just changes; words and icons cross-fade with S4.transition.swap or S4.icon.set, numbers roll with S4.transition.roll)`);
       }
-      if (r) { await page.waitForTimeout(350); await page.evaluate((j) => { const el = document.querySelector(`[data-s4-swap-audit="${j}"]`); if (el && el.isConnected && el.getClientRects().length) el.click(); }, i); await page.waitForTimeout(350); }
+      if (r) { await quiet(page); await page.evaluate((j) => { const el = document.querySelector(`[data-s4-swap-audit="${j}"]`); if (el && el.isConnected && el.getClientRects().length) el.click(); }, i); await quiet(page); }
     } catch (e) { /* not pressable here: the other audits say why */ }
   }
   await page.evaluate(() => document.querySelectorAll('[data-s4-swap-audit]').forEach((e) => e.removeAttribute('data-s4-swap-audit'))).catch(() => {});

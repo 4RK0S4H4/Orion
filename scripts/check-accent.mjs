@@ -76,6 +76,13 @@ const kit = sandbox.window.S4ColorKit && sandbox.window.S4ColorKit(M3, { fab: 0.
 const mix = (fg, bg, a) => '#' + [1, 3, 5].map((i) => Math.round(parseInt(fg.slice(i, i + 2), 16) * a + parseInt(bg.slice(i, i + 2), 16) * (1 - a)).toString(16).padStart(2, '0')).join('');
 worst.navBar = Infinity; worst.navLabel = Infinity; let navBad = Infinity, navN = 0;
 const HUE_FLOOR = { light: 10, dark: 20 }; worst.navHue = { light: Infinity, dark: Infinity }; const navHueBad = { light: Infinity, dark: Infinity };
+/* GitHub #33: the current destination's keyboard focus ring is drawn on its highlight, in the highlight's own label color
+   (3:1 needed, WCAG 1.4.11); the accent ring it replaced (secondary in monochrome, primary with a seed) is the known-bad */
+worst.navRing = Infinity; let ringOld = Infinity, ringOldWeak = 0;
+const ringCheck = (label, hl, ring, oldRing) => {
+  const r = ratio(ring, hl); worst.navRing = Math.min(worst.navRing, r); if (r < 3) { failures++; console.error(`  x ${label}: the current destination's focus ring is ${r.toFixed(2)}:1 on its highlight, needs 3:1`); }
+  const o = ratio(oldRing, hl); ringOld = Math.min(ringOld, o); if (o < 3) ringOldWeak++;
+};
 const navCheck = (label, hl, on, bars, oldHl) => {
   navN++;
   for (const b of bars) { const r = ratio(hl, b); worst.navBar = Math.min(worst.navBar, r); if (r < 3) { failures++; console.error(`  x ${label}: the selected destination is ${r.toFixed(2)}:1 from its bar, needs 3:1`); } if (oldHl) navBad = Math.min(navBad, ratio(oldHl, b)); }
@@ -93,6 +100,7 @@ const NAV_BARS = ['surface-container', 'surface-container-low'], TAB_GROUNDS = [
 for (const [mode, dark, hc] of [['light', false, false], ['dark', true, false], ['high-contrast', false, true], ['dark-high-contrast', true, true]]) {
   const nv = (r) => { const t = T['--md-sys-color-' + r]; return mode === 'light' ? t.value : t.modes?.[mode] ?? (mode === 'dark-high-contrast' ? t.modes?.dark : undefined) ?? t.value; };
   navCheck(`${mode} monochrome`, nv('primary-container'), nv('on-primary-container'), NAV_BARS.map(nv), nv('secondary-container'));
+  ringCheck(`${mode} monochrome`, nv('primary-container'), nv('on-primary-container'), nv('secondary'));
   tabCheck(`${mode} monochrome`, nv('on-surface'), TAB_GROUNDS.map(nv), dark);
   if (!kit || hc) continue;   /* the nav tones do not depend on the contrast level; high contrast is proven above in monochrome */
   for (const [seed, variants] of seeds) for (const tinted of [false, true]) for (const v of tinted ? ['tonal'] : variants) {
@@ -100,6 +108,7 @@ for (const [mode, dark, hc] of [['light', false, false], ['dark', true, false], 
     const bars = tinted ? NAV_BARS.map((r) => s[r]) : NAV_BARS.map(nv), name = `${mode} ${seed} ${v}${tinted ? ' tinted' : ''}`;
     if (!s['--s4-color-nav-selected']) { failures++; console.error(`  x ${name}: color-kit writes no --s4-color-nav-selected`); continue; }
     navCheck(name, s['--s4-color-nav-selected'], s['--s4-color-on-nav-selected'], bars, tinted ? s['secondary-container'] : null);
+    ringCheck(name, s['--s4-color-nav-selected'], s['--s4-color-on-nav-selected'], s['--s4-focus-ring-color'] || s.primary);
     const ch = M3.hct(s['--s4-color-on-nav-selected']).chroma, calm = M3.palettes(seed, 'tonal'), old = calm.rows.Primary[calm.tones.indexOf(dark ? 10 : 100)];
     worst.navHue[mode] = Math.min(worst.navHue[mode], ch); navHueBad[mode] = Math.min(navHueBad[mode], M3.hct(old).chroma);
     if (ch < HUE_FLOOR[mode]) { failures++; console.error(`  x ${name}: the selected label and icon carry chroma ${ch.toFixed(1)}, under ${HUE_FLOOR[mode]}: white, black or gray, not the accent (decision 0114)`); }
@@ -108,6 +117,7 @@ for (const [mode, dark, hc] of [['light', false, false], ['dark', true, false], 
 }
 if (!kit) { failures++; console.error('  x components/assets/m3color.js no longer carries the color kit (window.S4ColorKit)'); }
 for (const m of ['light', 'dark']) if (navHueBad[m] >= HUE_FLOOR[m]) { failures++; console.error(`  x the known-bad ${m} nav label (0113's tone ${m === 'dark' ? 10 : 100}) reaches chroma ${navHueBad[m].toFixed(1)}: the hue floor no longer proves anything`); }
+if (ringOld >= 3) { failures++; console.error(`  x the known-bad focus ring (the accent on the highlight) reaches ${ringOld.toFixed(2)}:1: the ring check no longer proves anything`); }
 if (navBad >= 3) { failures++; console.error(`  x the known-bad nav highlight (secondary-container) reaches ${navBad.toFixed(2)}:1 from the bar: the nav check no longer proves anything`); }
 /* decision 0100 (the accent knob): an off switch that is hovered, pressed or travelling shows its knob in primary on the off track
    (surface-container-highest); that has to read as a shape, 3:1, in monochrome and every accent scheme. on-primary there (the
@@ -162,4 +172,4 @@ if (pick) for (const [name, parts] of Object.entries(PICTURES)) {
   }
 }
 if (failures) { console.error(`${failures} accent pair(s) below the bar.`); process.exit(1); }
-console.log(`Accents: ${n} accent schemes (24 hues x 4 variants + the named accents in vibrant and their default variant, light and dark) on the neutral base: text on accent fills worst ${worst.text.toFixed(2)}:1 (4.5 needed), accent on neutral surfaces worst ${worst.shape.toFixed(2)}:1 (3 needed); syntax colors on ${tinted} tinted schemes worst ${worst.syntax.toFixed(2)}:1 (4.5 needed); the Ink Track's selected label worst ${worst.neutral.toFixed(2)}:1 on its pill (4.5 needed) and the pill worst ${worst.pill.toFixed(2)}:1 from the track (3 needed, decision 0111); the accent switch knob on the off track worst ${worst.knob.toFixed(2)}:1 at ${knobAt} (3 needed; the on-primary knob it replaced, ${knobBad.toFixed(2)}:1, fails, decision 0100); the selected destination (nav bar, rail) worst ${worst.navBar.toFixed(2)}:1 from its bar (3 needed) with its label and icon worst ${worst.navLabel.toFixed(2)}:1 (7 needed) in ${navN} schemes, the old secondary-container highlight ${navBad.toFixed(2)}:1 fails; the seeded label's chroma worst ${worst.navHue.light.toFixed(1)} light and ${worst.navHue.dark.toFixed(1)} dark (${HUE_FLOOR.light} and ${HUE_FLOOR.dark} needed; 0113's white and tone-10 labels, ${navHueBad.light.toFixed(1)} and ${navHueBad.dark.toFixed(1)}, fail, decision 0114); the tab indicator worst ${worst.tabBar.toFixed(2)}:1 from its page or pane (2 needed), its label worst ${worst.tabLabel.toFixed(2)}:1 (7 needed), on tinted surfaces ${worst.tabBarTinted.toFixed(2)}:1 and ${worst.tabLabelTinted.toFixed(2)}:1 (1.8 and 4.5 needed, decision 0113); colors from ${pics} test pictures in ${picSchemes} schemes, a gray picture suggests Mono (decision 0108).`);
+console.log(`Accents: ${n} accent schemes (24 hues x 4 variants + the named accents in vibrant and their default variant, light and dark) on the neutral base: text on accent fills worst ${worst.text.toFixed(2)}:1 (4.5 needed), accent on neutral surfaces worst ${worst.shape.toFixed(2)}:1 (3 needed); syntax colors on ${tinted} tinted schemes worst ${worst.syntax.toFixed(2)}:1 (4.5 needed); the Ink Track's selected label worst ${worst.neutral.toFixed(2)}:1 on its pill (4.5 needed) and the pill worst ${worst.pill.toFixed(2)}:1 from the track (3 needed, decision 0111); the accent switch knob on the off track worst ${worst.knob.toFixed(2)}:1 at ${knobAt} (3 needed; the on-primary knob it replaced, ${knobBad.toFixed(2)}:1, fails, decision 0100); the selected destination (nav bar, rail) worst ${worst.navBar.toFixed(2)}:1 from its bar (3 needed) with its label and icon worst ${worst.navLabel.toFixed(2)}:1 (7 needed) in ${navN} schemes, the old secondary-container highlight ${navBad.toFixed(2)}:1 fails; the current destination's focus ring worst ${worst.navRing.toFixed(2)}:1 on its highlight (3 needed; the accent ring it replaced, worst ${ringOld.toFixed(2)}:1, was under 3:1 in ${ringOldWeak} of ${navN} schemes, GitHub #33); the seeded label's chroma worst ${worst.navHue.light.toFixed(1)} light and ${worst.navHue.dark.toFixed(1)} dark (${HUE_FLOOR.light} and ${HUE_FLOOR.dark} needed; 0113's white and tone-10 labels, ${navHueBad.light.toFixed(1)} and ${navHueBad.dark.toFixed(1)}, fail, decision 0114); the tab indicator worst ${worst.tabBar.toFixed(2)}:1 from its page or pane (2 needed), its label worst ${worst.tabLabel.toFixed(2)}:1 (7 needed), on tinted surfaces ${worst.tabBarTinted.toFixed(2)}:1 and ${worst.tabLabelTinted.toFixed(2)}:1 (1.8 and 4.5 needed, decision 0113); colors from ${pics} test pictures in ${picSchemes} schemes, a gray picture suggests Mono (decision 0108).`);

@@ -32,6 +32,25 @@ actions. Cards are content surfaces: always solid, never glass.
 **When to use what:** **elevated** to lift a card off a busy page; **filled** for quiet grouping, and
 when cards sit on a surface of the same color or in dense grids. For a section of settings or a form, use a [pane](../pane/) instead.
 
+**A row inside a card** (GitHub #23): a card's parts stack, so a title beside a meter, or a figure beside its trend, is a
+row in the card's body; the part that fills the rest takes `flex: 1`. Don't make the card itself a row
+(`flex-direction: row` on `.s4-card`).
+
+```html
+<article class="s4-card" aria-labelledby="runway-t">
+  <div class="s4-card-body">
+    <div class="s4-row">
+      <h3 class="s4-card-title" id="runway-t">Runway</h3>
+      <div class="s4-meter" data-value="7.2" data-max="12" aria-labelledby="runway-t" style="flex: 1">…</div>
+    </div>
+  </div>
+</article>
+```
+
+A card is a box (decision 0109): it takes its width from where it sits, not from what it holds. In a parent that sizes its
+children by their content (a centred column, an inline-flex row, a grid's `auto` column) it has no width of its own: give it
+one (`flex: 1`, a grid column, or an `inline-size`).
+
 **Do**
 - Make the whole card a link or button when it opens one thing, and keep other buttons out of it.
 - Put the main figure (an amount, a count) in tabular figures.

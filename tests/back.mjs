@@ -15,6 +15,7 @@ import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, extname, resolve } from 'node:path';
+import * as Q from '../skill/orion/scripts/quiet.mjs';   /* waits on the page's own state, not fixed sleeps (issue #30) */
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const browserName = (process.argv.find((a) => a.startsWith('--browser=')) || '--browser=chromium').split('=')[1];
@@ -48,20 +49,20 @@ for (const t of TARGETS) for (const v of VIEWS) {
   const ctx = await browser.newContext(v), page = await ctx.newPage();
   const errs = []; page.on('pageerror', (e) => errs.push(e.message));
   console.log(`${t.file} (${t.page}) at ${v.name}`);
-  await page.goto(`${ORIGIN}/${t.file}`, { waitUntil: 'load' });
-  await page.waitForTimeout(900);
+  await Q.arm(page); await page.goto(`${ORIGIN}/${t.file}`, { waitUntil: 'load' });
+  await Q.quiet(page);
   const sel = `[data-page-open="${t.page}"]`;
   const opener = page.locator(sel + ':visible').last();
   if (!(await opener.count())) { say(false, 'no visible opener'); await ctx.close(); continue; }
   for (const route of ['the browser Back', 'the top bar Back button']) {
     /* a fresh start each time: the view at its top, then the opener scrolled low */
     await page.evaluate(() => { const app = document.querySelector('.s4-app'); if (window.S4 && S4.pages && app) S4.pages.reset && S4.pages.reset(app); });
-    await page.waitForTimeout(300);
+    await Q.quiet(page);
     await opener.evaluate((x) => x.scrollIntoView({ block: 'end', behavior: 'instant' }));
-    await page.waitForTimeout(250);
+    await Q.quiet(page);
     await page.evaluate(() => { window.__where = null; const app = document.querySelector('.s4-app'), body = app && app.hasAttribute('data-window') ? app.querySelector(':scope > .s4-app-body') : null; window.__y = () => (body ? body.scrollTop : window.scrollY); addEventListener('pointerdown', () => { window.__where = window.__y(); }, { capture: true, once: true }); });
     const before = await page.evaluate(() => window.__y());
-    await opener.click(); await page.waitForTimeout(700);
+    await opener.click(); await Q.quiet(page);
     const where = await page.evaluate(() => window.__where);
     const open = await page.evaluate((n) => { const p = document.querySelector(`.s4-subpage[data-page="${n}"]`); return !!p && !p.hidden; }, t.page);
     say(open, `${route}: the page opens`);
@@ -74,7 +75,7 @@ for (const t of TARGETS) for (const v of VIEWS) {
     say(!fieldIn, `${route}: opening put no cursor in a field (decision 0049)`);
     if (route === 'the browser Back') await page.goBack();
     else await page.locator('.s4-app-bar-back:visible').first().click();
-    await page.waitForTimeout(800);
+    await Q.quiet(page);
     const r = await page.evaluate((n) => {
       const p = document.querySelector(`.s4-subpage[data-page="${n}"]`), a = document.activeElement;
       const same = (o) => !!a && !!o && (a === o || a.contains(o) || o.contains(a));
@@ -93,7 +94,7 @@ for (const t of TARGETS) for (const v of VIEWS) {
 for (const file of ['demo/index.html', 'examples/brand-trial/index.html']) for (const v of VIEWS) {
   const ctx = await browser.newContext(v), page = await ctx.newPage();
   console.log(`${file}: Back and Forward change the screen at ${v.name} (issue 86)`);
-  await page.goto(`${ORIGIN}/${file}`, { waitUntil: 'load' }); await page.waitForTimeout(700);
+  await Q.arm(page); await page.goto(`${ORIGIN}/${file}`, { waitUntil: 'load' }); await Q.ready(page);
   const state = () => page.evaluate(() => {
     const shown = [...document.querySelectorAll('.s4-app .s4-view')].filter((x) => !x.hidden).map((x) => x.dataset.view);
     const cur = [...document.querySelectorAll('.s4-app .s4-nav-item[aria-current="page"][data-view]')].filter((x) => x.getClientRects().length).map((x) => x.dataset.view);
@@ -102,7 +103,7 @@ for (const file of ['demo/index.html', 'examples/brand-trial/index.html']) for (
   const names = await page.evaluate(() => [...new Set([...document.querySelectorAll('.s4-app .s4-nav-item[data-view]')].filter((x) => x.getClientRects().length).map((x) => x.dataset.view))]);
   const first = (await state()).shown;
   const seq = names.filter((n) => n !== first).slice(0, 2);
-  const agree = async (what, want) => { await page.waitForTimeout(800); const s = await state(); say(s.shown === want && (!s.cur || s.cur === want) && (!s.hash || s.hash === want || want === first), `${what}: view "${s.shown}", nav "${s.cur}", hash "#${s.hash}" (wanted "${want}")`); };
+  const agree = async (what, want) => { await Q.quiet(page); const s = await state(); say(s.shown === want && (!s.cur || s.cur === want) && (!s.hash || s.hash === want || want === first), `${what}: view "${s.shown}", nav "${s.cur}", hash "#${s.hash}" (wanted "${want}")`); };
   if (seq.length < 2) { say(false, 'fewer than three views to switch between'); await ctx.close(); continue; }
   for (const n of seq) { await page.locator(`.s4-app .s4-nav-item[data-view="${n}"]:visible`).first().click(); await agree(`switch to ${n}`, n); }
   await page.goBack(); await agree('Back', seq[0]);
@@ -125,14 +126,14 @@ for (const v of VIEWS) for (const L of LAYERS) {
   const ctx = await browser.newContext(v), page = await ctx.newPage();
   const errs = []; page.on('pageerror', (e) => errs.push(e.message));
   console.log(`demo/index.html: Back with ${L.what} open at ${v.name} (issue 145)`);
-  await page.goto(`${ORIGIN}/demo/index.html`, { waitUntil: 'load' }); await page.waitForTimeout(700);
-  await page.locator(`.s4-app .s4-nav-item[data-view="${L.view}"]:visible`).first().click(); await page.waitForTimeout(800);
+  await Q.arm(page); await page.goto(`${ORIGIN}/demo/index.html`, { waitUntil: 'load' }); await Q.ready(page);
+  await page.locator(`.s4-app .s4-nav-item[data-view="${L.view}"]:visible`).first().click(); await Q.quiet(page);
   const opener = page.locator(`.s4-app .s4-view[data-view="${L.view}"] ${L.open}:visible, ${L.open}:visible`).first();
-  await opener.scrollIntoViewIfNeeded(); await opener.click(); await page.waitForTimeout(700);
+  await opener.scrollIntoViewIfNeeded(); await opener.click(); await Q.quiet(page);
   const isOpen = () => page.evaluate((s) => { const d = document.querySelector(s); return !!d && d.open; }, L.box);
   say(await isOpen(), `${L.what} opens`);
   const at = await page.evaluate(() => location.hash);
-  await page.goBack(); await page.waitForTimeout(1000);
+  await page.goBack(); await Q.quiet(page);
   const r = await page.evaluate((view) => {
     const a = document.activeElement, shown = [...document.querySelectorAll('.s4-app .s4-view')].filter((x) => !x.hidden).map((x) => x.dataset.view).join();
     return { hash: location.hash, shown, onBody: !a || a === document.body, field: !!a && a.matches('input:not([type="checkbox"]):not([type="radio"]), textarea, select'), at: a ? a.tagName.toLowerCase() + (a.getAttribute('aria-label') ? `[${a.getAttribute('aria-label')}]` : '') + ' "' + (a.textContent || '').trim().slice(0, 24) + '"' : '' };
@@ -141,7 +142,7 @@ for (const v of VIEWS) for (const L of LAYERS) {
   say(r.hash === at && r.shown === L.view, `the address and the view stay (${at} -> ${r.hash}, view "${r.shown}")`);
   const onOpener = await opener.evaluate((o) => document.activeElement === o || o.contains(document.activeElement));
   say(!r.onBody && !r.field && onOpener, `focus is back on the opener (it is on ${r.onBody ? '<body>' : r.at})`);
-  await page.goBack(); await page.waitForTimeout(900);
+  await page.goBack(); await Q.quiet(page);
   const home = await page.evaluate(() => [...document.querySelectorAll('.s4-app .s4-view')].filter((x) => !x.hidden).map((x) => x.dataset.view).join());
   say(home === 'home' && !(await isOpen()), `a second Back goes to Home (view "${home}")`);
   say(!errs.length, `no script errors${errs.length ? ': ' + errs[0] : ''}`);
@@ -151,11 +152,11 @@ for (const v of VIEWS) for (const L of LAYERS) {
 for (const v of VIEWS) {
   const ctx = await browser.newContext(v), page = await ctx.newPage();
   console.log(`demo/index.html: Forward with the palette open at ${v.name} (issue 145)`);
-  await page.goto(`${ORIGIN}/demo/index.html`, { waitUntil: 'load' }); await page.waitForTimeout(700);
-  await page.locator('.s4-app .s4-nav-item[data-view="settings"]:visible').first().click(); await page.waitForTimeout(800);
-  await page.goBack(); await page.waitForTimeout(800);
-  await page.locator('.s4-top-app-bar [data-palette]:visible').first().click(); await page.waitForTimeout(700);
-  await page.goForward(); await page.waitForTimeout(2200);
+  await Q.arm(page); await page.goto(`${ORIGIN}/demo/index.html`, { waitUntil: 'load' }); await Q.ready(page);
+  await page.locator('.s4-app .s4-nav-item[data-view="settings"]:visible').first().click(); await Q.quiet(page);
+  await page.goBack(); await Q.quiet(page);
+  await page.locator('.s4-top-app-bar [data-palette]:visible').first().click(); await Q.quiet(page);
+  await page.goForward(); await Q.quiet(page);
   const r = await page.evaluate(() => ({ open: document.querySelector('dialog.s4-palette').open, hash: location.hash, shown: [...document.querySelectorAll('.s4-app .s4-view')].filter((x) => !x.hidden).map((x) => x.dataset.view).join() }));
   say(!r.open && r.shown === 'home' && (r.hash === '' || r.hash === '#home'), `Forward closes the palette and Home stays (open ${r.open}, view "${r.shown}", address "${r.hash}")`);
   await ctx.close();
@@ -167,16 +168,16 @@ for (const v of VIEWS) {
 for (const file of ['demo/index.html', 'examples/brand-trial/index.html']) {
   const ctx = await browser.newContext(VIEWS[0]), page = await ctx.newPage();
   console.log(`${file}: no ring round the screen after a tap (round 0061)`);
-  await page.goto(`${ORIGIN}/${file}`, { waitUntil: 'load' }); await page.waitForTimeout(700);
+  await Q.arm(page); await page.goto(`${ORIGIN}/${file}`, { waitUntil: 'load' }); await Q.ready(page);
   const ring = () => page.evaluate(() => { const a = document.activeElement, cs = getComputedStyle(a); return { at: a.tagName.toLowerCase() + (typeof a.className === 'string' && a.className ? '.' + a.className.trim().split(/\s+/)[0] : ''), ring: cs.outlineStyle !== 'none' && parseFloat(cs.outlineWidth) > 0, holder: a !== document.body && !a.matches('a[href], button, input, select, textarea, [role]') }; });
   const tap = (i) => page.evaluate((i) => { const x = document.querySelectorAll('.s4-app > .s4-nav-bar .s4-nav-item')[i]; x.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'touch' })); x.click(); }, i);
-  await tap(1); await page.waitForTimeout(800);
+  await tap(1); await Q.quiet(page);
   let r = await ring();
   say(r.holder, `a tapped view switch leaves focus on a place-holder (it is on ${r.at})`);
   say(!r.ring, `the ${r.at} it landed on draws no ring after a tap`);
   await page.keyboard.press('Shift+Tab'); await page.keyboard.press('Tab');
   await page.evaluate(() => { const app = document.querySelector('.s4-app'); S4.app.go(app, document.querySelector('.s4-app .s4-view[hidden]').dataset.view); });
-  await page.waitForTimeout(800);
+  await Q.quiet(page);
   r = await ring();
   say(r.holder && r.ring, `on the keyboard the ${r.at} it lands on keeps its ring`);
   await ctx.close();

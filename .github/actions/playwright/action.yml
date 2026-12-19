@@ -1,5 +1,5 @@
 name: Playwright
-description: Node, Playwright and one browser engine, with the browser download cached (round 0084).
+description: Node, Playwright and one browser engine, with the browser download and the system libraries cached (rounds 0084, 0120).
 inputs:
   browser:
     description: chromium, webkit or firefox
@@ -12,11 +12,23 @@ runs:
         node-version: 22
     - run: npm install --no-save playwright@1.63.0
       shell: bash
-    # The browser download is cached by Playwright version and engine. install --with-deps still runs: it installs the system
-    # libraries (apt, never cached) and finds the browser already in place, so it downloads nothing on a cache hit.
+    # The browser download is cached by Playwright version and engine.
     - uses: actions/cache@v4
       with:
         path: ~/.cache/ms-playwright
         key: playwright-1.63.0-${{ runner.os }}-${{ inputs.browser }}
-    - run: npx playwright install --with-deps ${{ inputs.browser }}
+    # The system libraries (round 0120, issue #30): install --with-deps runs apt every time, and the Ubuntu mirror sometimes sends
+    # them at 128 kB/s (3 minutes of a 6-minute job, CI 2026-12-17). The .deb files it fetched are cached by runner image, engine
+    # and Playwright version, put back in apt's own cache before it runs, so apt finds them and downloads nothing.
+    - id: image
+      run: echo "key=apt-${ImageOS:-unknown}-${ImageVersion:-unknown}-playwright-1.63.0-${{ inputs.browser }}" >> "$GITHUB_OUTPUT"
+      shell: bash
+    - uses: actions/cache@v4
+      with:
+        path: ~/.cache/apt-debs
+        key: ${{ steps.image.outputs.key }}
+    - run: |
+        if compgen -G "$HOME/.cache/apt-debs/*.deb" > /dev/null; then sudo cp "$HOME"/.cache/apt-debs/*.deb /var/cache/apt/archives/; fi
+        npx playwright install --with-deps ${{ inputs.browser }}
+        mkdir -p "$HOME/.cache/apt-debs" && cp /var/cache/apt/archives/*.deb "$HOME/.cache/apt-debs/" 2>/dev/null || true
       shell: bash

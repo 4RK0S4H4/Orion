@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Known Bad: Rail Rows That Jump When It Expands</title>
+<!-- Known-bad fixture (GitHub #20). tests/checker.mjs expects the page checker to FAIL this page with the message named
+     in tests/checker.mjs. Never "fix" it: it exists to prove the rule fires. -->
+<link rel="stylesheet" href="../../components/orion.css">
+<style>
+  /* what the rail did before GitHub #20: a collapsed rail's section title is a 16px gap only at rest; the moment the rail
+     starts to expand (and until a collapse has arrived) it is full height again, with no motion, so every row under it
+     jumps */
+  .bad-rail .s4-nav-rail-title { transition: opacity var(--s4-motion-state); }
+  .bad-rail[data-s4-moving] .s4-nav-rail-title { padding-block: var(--s4-space-4) var(--s4-space-1); }
+</style>
+</head>
+<body>
+<div class="s4-app">
+  <nav class="s4-nav-rail bad-rail" aria-label="Main" data-expand="off">
+    <div class="s4-nav-rail-header"><button class="s4-icon-button" type="button" data-rail-toggle aria-expanded="false" aria-label="Expand Navigation" data-label-expand="Expand Navigation" data-label-collapse="Collapse Navigation"><span class="s4-icon" data-icon="menu"></span></button></div>
+    <div class="s4-nav-rail-items">
+      <a class="s4-nav-item" href="#home" aria-current="page"><span class="s4-nav-indicator"><span class="s4-icon" data-icon="home"></span></span><span class="s4-nav-label">Home</span></a>
+      <a class="s4-nav-item" href="#bills"><span class="s4-nav-indicator"><span class="s4-icon" data-icon="bills"></span></span><span class="s4-nav-label">Bills</span></a>
+      <div class="s4-nav-rail-title">Planning</div>
+      <a class="s4-nav-item" href="#budget"><span class="s4-nav-indicator"><span class="s4-icon" data-icon="wallet"></span></span><span class="s4-nav-label">Budget</span></a>
+      <a class="s4-nav-item" href="#reports"><span class="s4-nav-indicator"><span class="s4-icon" data-icon="chart"></span></span><span class="s4-nav-label">Reports</span></a>
+    </div>
+  </nav>
+  <div class="s4-app-body"><main class="s4-content"><h1 class="s4-title-large">Home</h1><p>A page with a rail whose section title jumps on purpose.</p></main></div>
+</div>
+<script src="../../components/assets/icons.js"></script>
+<script src="../../components/orion.js"></script>
+</body>
+</html>

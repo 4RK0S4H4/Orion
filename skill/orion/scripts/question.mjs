@@ -9,6 +9,7 @@
      would; a question it opens must hang from it like a menu (within 24px of the button on one side, overlapping it
      along that side). Escape puts it away again.
    It changes the page (things open and close), so run it after the audits that read the page at rest. */
+import { quiet, ready, frame } from './quiet.mjs';
 const Q = 'dialog.s4-dialog[open]:not(.s4-palette, [data-fullscreen]), dialog[open][role="alertdialog"]';
 
 function centred([sel]) {
@@ -47,7 +48,7 @@ export async function questionAudit(page) {
   const out = await page.evaluate(centred, [Q]);
   if (!(await page.evaluate(() => innerWidth >= 600))) return out;
   const n = Math.min(12, await page.evaluate(openers));
-  const close = async () => { for (let k = 0; k < 3 && await page.evaluate(() => document.querySelectorAll('dialog[open]').length); k++) { await page.keyboard.press('Escape'); await page.waitForTimeout(350); } };
+  const close = async () => { for (let k = 0; k < 3 && await page.evaluate(() => document.querySelectorAll('dialog[open]').length); k++) { await page.keyboard.press('Escape'); await quiet(page); } };
   for (let i = 0; i < n; i++) {
     try {
       await close();
@@ -55,7 +56,7 @@ export async function questionAudit(page) {
       if (!(await b.isVisible())) continue;
       await b.scrollIntoViewIfNeeded({ timeout: 2000 });
       await b.click({ timeout: 2000 });
-      await page.waitForTimeout(450);
+      await quiet(page);
       const r = await page.evaluate(opened, [Q, i]);
       if (r && !r.ok) out.push(`the question "${r.q}" that "${r.label}" opened sits ${r.gap}px from it, not by it: from 600 wide a question hangs from the button that asked it, like a menu (open it with data-dialog or S4.dialog.open(el, { anchor: button }); decision 0090)`);
       out.push(...await page.evaluate(centred, [Q]));

@@ -12,6 +12,7 @@ import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, extname, resolve } from 'node:path';
+import * as Q from '../skill/orion/scripts/quiet.mjs';   /* waits on the page's own state, not fixed sleeps (issue #30) */
 
 const root = process.env.FOLLOW_ROOT || join(dirname(fileURLToPath(import.meta.url)), '..');   /* FOLLOW_ROOT: another checkout, to see the test fail where the fix is missing */
 let pw;
@@ -41,13 +42,13 @@ const near = (g) => (g.below >= 0 && g.below <= 12) || (g.above >= 0 && g.above 
 const tall = () => p.evaluate(() => { const d = document.createElement('div'); d.id = 'f-tail'; d.style.cssText = 'block-size:4000px'; (document.querySelector('main') || document.body).appendChild(d); });
 
 console.log('1. a menu stays on its button while the page scrolls');
-await p.goto(ORIGIN + '/components/menu/menu.html'); await p.waitForTimeout(400);
+await Q.arm(p); await p.goto(ORIGIN + '/components/menu/menu.html'); await Q.ready(p);
 await tall();
 const scroller = await p.evaluate(() => { const a = document.querySelector('[data-menu="m-actions"]'); for (let n = a.parentElement; n; n = n.parentElement) { const s = getComputedStyle(n); if (/(auto|scroll)/.test(s.overflowY) && n.scrollHeight > n.clientHeight) return n === document.body ? 'body' : n.tagName.toLowerCase() + (n.className ? '.' + String(n.className).split(' ')[0] : ''); } return 'page'; });
 console.log('     scrolls in: ' + scroller);
 const scrollBy = (dy) => p.evaluate(([dy, sel]) => { const s = sel === 'page' || sel === 'body' ? null : document.querySelector(sel); (s || document.scrollingElement).scrollBy(0, dy); }, [dy, scroller]);
 await p.evaluate(() => document.querySelector('[data-menu="m-actions"]').scrollIntoView({ block: 'center' }));
-await p.click('[data-menu="m-actions"]'); await p.waitForTimeout(400);
+await p.click('[data-menu="m-actions"]'); await Q.quiet(p);
 let g0 = await gap('#m-actions', '[data-menu="m-actions"]');
 expect(g0.open && near(g0), 'open: the menu hangs from its button', g0);
 await scrollBy(120); await frames();
@@ -64,14 +65,14 @@ expect(g3.open && near(g3), 'a resize keeps it attached', g3);
 await p.setViewportSize({ width: 1280, height: 800 });
 
 console.log('3. the anchor leaves the screen: the menu closes, focus on the anchor');
-await scrollBy(1500); await frames(); await p.waitForTimeout(500);
+await scrollBy(1500); await frames(); await Q.quiet(p);
 const gone = await p.evaluate(() => ({ open: document.querySelector('#m-actions').matches(':popover-open'), exp: document.querySelector('[data-menu="m-actions"]').getAttribute('aria-expanded'), body: document.activeElement === document.body, onAnchor: document.activeElement === document.querySelector('[data-menu="m-actions"]') }));
 expect(!gone.open && gone.exp === 'false', 'the menu closed and aria-expanded is false', gone);
 expect(!gone.body && gone.onAnchor, 'focus is on the anchor, never on <body>', gone);
 await p.evaluate(() => document.querySelector('[data-menu="m-actions"]').scrollIntoView({ block: 'center' })); await frames();
-await p.click('[data-menu="m-actions"]'); await p.waitForTimeout(400);
+await p.click('[data-menu="m-actions"]'); await Q.quiet(p);
 expect((await gap('#m-actions', '[data-menu="m-actions"]')).open, 'it opens again afterwards', 0);
-await p.keyboard.press('Escape'); await p.waitForTimeout(400);
+await p.keyboard.press('Escape'); await Q.quiet(p);
 
 console.log('2. inside an inner scroller');
 await p.evaluate(() => {
@@ -81,34 +82,34 @@ await p.evaluate(() => {
   document.querySelector('#f-tail').remove(); box.scrollTop = 200; box.scrollIntoView({ block: 'center' });
 });
 await frames();
-await p.click('#f-btn'); await p.waitForTimeout(400);
+await p.click('#f-btn'); await Q.quiet(p);
 g0 = await gap('#m-actions', '#f-btn');
 expect(g0.open && near(g0), 'inner scroller: the menu hangs from the button inside it', g0);
 await p.evaluate(() => { document.querySelector('#f-box').scrollTop += 40; }); await frames();
 g1 = await gap('#m-actions', '#f-btn');
 expect(g1.open && near(g1) && g1.top === g0.top - 40, 'the inner pane scrolled 40px and the menu went with the button', [g0, g1]);
-await p.evaluate(() => { document.querySelector('#f-box').scrollTop = 0; }); await frames(); await p.waitForTimeout(500);
+await p.evaluate(() => { document.querySelector('#f-box').scrollTop = 0; }); await frames(); await Q.quiet(p);
 expect(!(await gap('#m-actions', '#f-btn')).open || (await p.evaluate(() => { const r = document.querySelector('#f-btn').getBoundingClientRect(), b = document.querySelector('#f-box').getBoundingClientRect(); return r.top < b.bottom; })), 'the button still in view keeps the menu; out of the screen closes it', 0);
 
 console.log('2b. Copy All As on the copy page, and the select menu');
-await p.goto(ORIGIN + '/components/copy/copy.html'); await p.waitForTimeout(500);
+await Q.arm(p); await p.goto(ORIGIN + '/components/copy/copy.html'); await Q.ready(p);
 const fmt = await p.evaluate(() => { const b = document.querySelector('[data-copy-formats]'); if (!b) return null; b.setAttribute('data-follow-test', ''); return !!b; });
 if (fmt) {
   await p.evaluate(() => document.querySelector('[data-follow-test]').scrollIntoView({ block: 'center' }));
-  await p.click('[data-follow-test]'); await p.waitForTimeout(500);
+  await p.click('[data-follow-test]'); await Q.quiet(p);
   const mid = await p.evaluate(() => document.querySelector('[data-follow-test]').getAttribute('aria-controls') || document.querySelector('[data-follow-test]').dataset.menu);
   g0 = mid ? await gap('#' + mid, '[data-follow-test]') : null;
   expect(g0 && g0.open && near(g0), 'Copy All As: its format menu hangs from the button', g0);
   await p.evaluate(() => document.scrollingElement.scrollBy(0, 90)); await frames();
   g1 = mid ? await gap('#' + mid, '[data-follow-test]') : null;
   expect(g1 && g1.open && near(g1) && g1.top === g0.top - 90, 'Copy All As: after scrolling it is still on its button', [g0, g1]);
-  await p.keyboard.press('Escape'); await p.waitForTimeout(400);
+  await p.keyboard.press('Escape'); await Q.quiet(p);
 } else console.log('     (no Copy All As on the page: skipped)');
-await p.goto(ORIGIN + '/components/text-field/text-field.html'); await p.waitForTimeout(500);
+await Q.arm(p); await p.goto(ORIGIN + '/components/text-field/text-field.html'); await Q.ready(p);
 const sel = await p.evaluate(() => { const s = document.querySelector('.s4-text-field select'); if (!s) return null; const f = s.closest('.s4-text-field'); (f.querySelector('[role="combobox"], [aria-haspopup]') || f).setAttribute('data-follow-sel', ''); return !!f; });
 if (sel) {
   await p.evaluate(() => document.querySelector('[data-follow-sel]').scrollIntoView({ block: 'center' }));
-  await p.click('[data-follow-sel]'); await p.waitForTimeout(500);
+  await p.click('[data-follow-sel]'); await Q.quiet(p);
   const mm = await p.evaluate(() => { const m = [...document.querySelectorAll('.s4-menu')].find((x) => x.matches(':popover-open')); return m ? (m.id || (m.id = 'f-sel-menu')) : null; });
   g0 = mm ? await gap('#' + mm, '[data-follow-sel]') : null;
   expect(g0 && g0.open, 'select: its list is open under the field', g0);
@@ -117,14 +118,14 @@ if (sel) {
     g1 = await gap('#' + mm, '[data-follow-sel]');
     expect(g1.open && near(g1) && g1.top === g0.top - 60, 'select: still under its field after scrolling', [g0, g1]);
   }
-  await p.keyboard.press('Escape'); await p.waitForTimeout(400);
+  await p.keyboard.press('Escape'); await Q.quiet(p);
 } else console.log('     (no select on the page: skipped)');
 
 console.log('5. an anchored question and the date picker');
-await p.goto(ORIGIN + '/components/dialog/dialog.html'); await p.waitForTimeout(500);
+await Q.arm(p); await p.goto(ORIGIN + '/components/dialog/dialog.html'); await Q.ready(p);
 await p.evaluate(() => { const d = document.createElement('div'); d.style.cssText = 'block-size:3000px'; (document.querySelector('main') || document.body).appendChild(d); document.querySelector('[data-dialog="d-leave"]').scrollIntoView({ block: 'start' }); });
 await frames();
-await p.click('[data-dialog="d-leave"]'); await p.waitForTimeout(600);
+await p.click('[data-dialog="d-leave"]'); await Q.quiet(p);
 g0 = await gap('#d-leave', '[data-dialog="d-leave"]');
 expect(g0.open && (g0.below >= 0 && g0.below <= 16 || g0.above >= 0 && g0.above <= 16), 'a question hangs from its button', g0);
 const dsc = await p.evaluate(() => { const s = document.scrollingElement; const before = s.scrollTop; s.scrollBy(0, 30); return s.scrollTop - before; });
@@ -133,8 +134,8 @@ if (dsc === 30) {
   g1 = await gap('#d-leave', '[data-dialog="d-leave"]');
   expect(g1.open && g1.top === g0.top - 30 && g1.below === g0.below, 'the question went with its button when the page scrolled', [g0, g1]);
 } else console.log('     (the page behind the question does not scroll here: skipped)');
-await p.keyboard.press('Escape'); await p.waitForTimeout(500);
-await p.goto(ORIGIN + '/components/date-picker/date-picker.html'); await p.waitForTimeout(500);
+await p.keyboard.press('Escape'); await Q.quiet(p);
+await Q.arm(p); await p.goto(ORIGIN + '/components/date-picker/date-picker.html'); await Q.ready(p);
 const dpb = await p.evaluate(() => {
   const b = document.querySelector('.s4-date-picker-button, .s4-date-picker button, .s4-text-field button[aria-haspopup]'); if (!b) return false;
   b.setAttribute('data-follow-dp', '');
@@ -145,7 +146,7 @@ const dpb = await p.evaluate(() => {
 });
 if (dpb) {
   await frames();
-  await p.evaluate(() => document.querySelector('[data-follow-dp]').click()); await p.waitForTimeout(600);   /* (a click by the mouse would first scroll it out from under the top bar) */
+  await p.evaluate(() => document.querySelector('[data-follow-dp]').click()); await Q.quiet(p);   /* (a click by the mouse would first scroll it out from under the top bar) */
   const pr = await p.evaluate(() => { const o = [...document.querySelectorAll('.s4-date-picker-popup, [popover]')].find((x) => x.matches(':popover-open')); if (!o) return null; o.id = o.id || 'f-dp'; return o.id; });
   await p.evaluate(() => { window.__sc.scrollTop += 1; }); await frames();   /* its calendar has its full height by now: placed again */
   g0 = pr ? await gap('#' + pr, '[data-follow-dp]') : null;

@@ -115,8 +115,10 @@
   .s4-button[aria-pressed="false"] { --_bg: color-mix(in srgb, var(--md-sys-color-on-surface) 12%, var(--s4-surface-here, var(--md-sys-color-surface))); --_fg: var(--md-sys-color-on-surface); }   /* text: on-surface-variant fell to 4.43:1 on the step in tinted light mode */
   .s4-button[aria-pressed="false"]:where([data-variant="tonal"]) { --_bg: var(--md-sys-color-secondary-container); --_fg: var(--md-sys-color-on-secondary-container); }
   .s4-button[aria-pressed="true"]:where([data-variant="tonal"]) { --_bg: var(--md-sys-color-secondary); --_fg: var(--md-sys-color-on-secondary); }
-  .s4-button[aria-pressed="false"]:where([data-variant="outlined"]) { --_bg: var(--md-sys-color-surface-container-highest); --_fg: var(--md-sys-color-on-surface-variant); }
-  .s4-button[aria-pressed="true"]:where([data-variant="outlined"]) { --_bg: var(--md-sys-color-inverse-surface); --_fg: var(--md-sys-color-inverse-on-surface); }
+  /* a neutral tonal toggle stays neutral (GitHub #21, decision 0085): unselected the neutral fill, selected the inverted
+     neutral pill a selected chip and a group's option are (0105, 0111), as outlined; not the accent's secondary tones */
+  .s4-button[aria-pressed="false"]:where([data-variant="outlined"], [data-color="neutral"][data-variant="tonal"]) { --_bg: var(--md-sys-color-surface-container-highest); --_fg: var(--md-sys-color-on-surface-variant); }
+  .s4-button[aria-pressed="true"]:where([data-variant="outlined"], [data-color="neutral"][data-variant="tonal"]) { --_bg: var(--md-sys-color-inverse-surface); --_fg: var(--md-sys-color-inverse-on-surface); }
   .s4-button[aria-pressed="true"] { --_radius: var(--_radius-selected); }
 
   /* ---------- disabled (on-surface at 12% container, 38% content) ---------- */

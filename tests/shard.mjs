@@ -1,12 +1,12 @@
 #!/usr/bin/env node
 /* Self-test for sharding (round 0084): the shards of tests/suite.mjs (--shard=i/n) together run exactly the whole suite, every unit
    of work once, none missing and none twice, for each browser set CI uses. Runs no browser (--list).
-     node tests/shard.mjs [n ...]   (default: the shard counts the workflow uses, 4 for Chromium and 3 for WebKit and Firefox) */
+     node tests/shard.mjs [n ...]   (default: the shard counts the workflow uses, 4 for each engine; round 0120) */
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 const list = (...a) => execFileSync(process.execPath, [fileURLToPath(new URL(a[0] === 'reach' ? './reach.mjs' : './suite.mjs', import.meta.url)), '--list', ...a.slice(a[0] === 'reach' ? 1 : 0)], { encoding: 'utf8', maxBuffer: 1 << 26 }).split('\n').filter(Boolean);
 let bad = 0;
-const cases = [['--browser=chromium', 4], ['--browser=chromium', 7], ['--browser=webkit', 3], ['--browser=firefox', 3], ['--browser=webkit', 3, '--dials-only'], ['--browser=webkit', 3, 'reach'], ['--browser=firefox', 2, 'reach']];
+const cases = [['--browser=chromium', 4], ['--browser=chromium', 7], ['--browser=webkit', 4], ['--browser=firefox', 4], ['--browser=webkit', 4, '--dials-only'], ['--browser=webkit', 4, 'reach'], ['--browser=firefox', 4, 'reach'], ['--browser=firefox', 2, 'reach']];
 for (const [browser, n, extra] of cases) {
   const args = extra === 'reach' ? ['reach', browser] : [browser, ...(extra ? [extra] : [])];
   const all = list(...args);

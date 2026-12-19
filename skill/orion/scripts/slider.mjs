@@ -15,6 +15,7 @@
    (twice). Then it drags the first slider with stops (data-stops, up to 20 steps) across all its stops in about 150ms with
    the mouse and fails a thumb more than 2 stops behind the pointer of a frame ago, a bubble (data-label) whose number is not at full opacity and the value of the thumb's stop (or within two stops of it) at every frame while held (bubble lags a fast drag), or one that is not exactly on the final stop
    120ms after release (lags a fast drag, decision 0096), and a thumb that, held with the finger a bit past a stop (and still), is not drawn a share of the way (0.12 to 0.55 of it; Magnetic pulls about 0.3) from the stop to the finger: on the stop (no pull) or on the finger (follows the finger, decision 0098), and a fill whose end plus the gap is more than 1px from the thumb's leading edge at any frame (fill leads or trails thumb). It puts each slider's value back. */
+import { quiet } from './quiet.mjs';
 const MAX = 3;
 
 function mark(max) {
@@ -107,7 +108,7 @@ async function fastDrag(page) {
     await page.$eval(sel, (x) => x.scrollIntoView({ block: 'center' }));
     const old = await page.$eval(sel, (x) => x.value);
     await page.$eval(sel, (x) => { x.value = x.min || 0; x.dispatchEvent(new Event('input', { bubbles: true })); });
-    await page.waitForTimeout(500);
+    await quiet(page);
     const r = await page.$eval(sel, (x) => x.getBoundingClientRect().toJSON()), y = r.y + r.height / 2;
     const at = (f) => r.x + 1 + f * (r.width - 2);
     await page.evaluate(() => {
@@ -118,6 +119,11 @@ async function fastDrag(page) {
       document.addEventListener('pointerdown', () => { window.__s4f.down = performance.now(); }, true);
       document.addEventListener('pointerup', () => { if (window.__s4f.on && window.__s4f.up == null) window.__s4f.up = performance.now(); }, true);   /* the release, when the page got it */
       document.addEventListener('pointermove', (e) => window.__s4f.pts.push([performance.now(), e.clientX]), true);
+      /* what the page heard, in order, for the report: each value the input took and each glide the thumb started (issue #30) */
+      window.__s4f.log = [];
+      sl.querySelector('input').addEventListener('input', (e) => { if (window.__s4f.on) window.__s4f.log.push([performance.now(), 'input ' + e.target.value]); });
+      document.addEventListener('pointerup', () => { if (window.__s4f.on) window.__s4f.log.push([performance.now(), 'pointerup']); }, true);
+      thumb.addEventListener('transitionrun', (e) => { if (window.__s4f.on && e.target === thumb) window.__s4f.log.push([performance.now(), `glide ${e.propertyName} ${Math.round(parseFloat(getComputedStyle(thumb).transitionDuration) * 1000)}ms${sl.hasAttribute('data-s4-following') ? ' following' : ''}`]); });
       const f = () => { if (!window.__s4f.on) return; const b = th.getBoundingClientRect(); window.__s4f.rec.push([performance.now(), (b.left + b.right) / 2]); window.__s4f.gap.push([performance.now(), gapNow()]);
         if (lab && sl.hasAttribute('data-label') && sl.hasAttribute('data-dragging')) window.__s4f.chip.push([performance.now(), lab.textContent, Math.min(parseFloat(getComputedStyle(lab).opacity), parseFloat(getComputedStyle(lab.parentNode, '::before').opacity))]);
         requestAnimationFrame(f); }; f();
@@ -126,8 +132,9 @@ async function fastDrag(page) {
     const N = 6;   /* six moves a frame apart: every stop in about 150ms */
     for (let k = 1; k <= N; k++) { await page.evaluate(() => new Promise((r) => requestAnimationFrame(r))); await page.mouse.move(at(k / N), y); }   /* a move a frame, in every engine */
     const sent = await page.evaluate(() => performance.now()); await page.mouse.up();
-    await page.waitForTimeout(400);
-    const d = await page.evaluate(() => { window.__s4f.on = false; return { up: window.__s4f.up, pts: window.__s4f.pts, rec: window.__s4f.rec, chip: window.__s4f.chip, down: window.__s4f.down, gap: window.__s4f.gap, rtl: getComputedStyle(document.querySelector('[data-s4-slider-fast]')).direction === 'rtl', moved: document.querySelector('[data-s4-slider-fast] > input').value === document.querySelector('[data-s4-slider-fast] > input').max, lo: parseFloat(document.querySelector('[data-s4-slider-fast] > input').min || 0), step: parseFloat(document.querySelector('[data-s4-slider-fast] > input').step) || 1 }; });
+    /* record until the page has drawn frames well past the landing's 120ms (and the thumb has stopped), not for a fixed 400ms */
+    await page.waitForFunction(() => { const f = window.__s4f, up = f.up; return up != null && f.rec.length > 2 && f.rec[f.rec.length - 1][0] >= up + 250 && Math.abs(f.rec[f.rec.length - 1][1] - f.rec[f.rec.length - 2][1]) < 0.05; }, null, { timeout: 3000 }).catch(() => {});
+    const d = await page.evaluate(() => { window.__s4f.on = false; return { log: window.__s4f.log, up: window.__s4f.up, pts: window.__s4f.pts, rec: window.__s4f.rec, chip: window.__s4f.chip, down: window.__s4f.down, gap: window.__s4f.gap, rtl: getComputedStyle(document.querySelector('[data-s4-slider-fast]')).direction === 'rtl', moved: document.querySelector('[data-s4-slider-fast] > input').value === document.querySelector('[data-s4-slider-fast] > input').max, lo: parseFloat(document.querySelector('[data-s4-slider-fast] > input').min || 0), step: parseFloat(document.querySelector('[data-s4-slider-fast] > input').step) || 1 }; });
     /* measured from the release as the page got it (the pointerup), not from when the test sent it: on a busy machine the
        event can reach the page a long while later, and the 120ms are the page's, from the release (decision 0096) */
     const up = d.up != null ? d.up : sent;
@@ -162,7 +169,10 @@ async function fastDrag(page) {
     if (bad) out.push(`the value bubble of the slider with stops is not showing the thumb's value while it is dragged: ${bad}; under the finger the number is at full opacity in every frame, never fading in or across (decision 0093) (bubble lags a fast drag)`);
     if (worst > 2) out.push(`the thumb of the slider with stops lags a fast drag: ${worst.toFixed(1)} stops behind the pointer (at most 2); while a finger moves it the thumb is chased each frame (S4.transition.chase, decision 0096) (lags a fast drag)`);
     const end = at(1), landed = d.rec.find(([t, x]) => t >= up && Math.abs(x - end) <= 1.5);
-    if (!landed || landed[0] - up > 120) out.push(`the thumb of the slider with stops is not on its last stop ${landed ? Math.round(landed[0] - up) + 'ms' : 'at all'} after release (at most 120ms) (lags a fast drag)`);
+    /* what the page heard from the last move on, timed from the release: says whether the last stop came after the release */
+    const heard = () => { const lastMove = (d.pts[d.pts.length - 1] || [up])[0]; return d.log.filter((z) => z[0] >= Math.min(lastMove, up) - 1).map((z) => `${z[1]} ${z[0] - up >= 0 ? '+' : ''}${Math.round(z[0] - up)}ms`).join(', '); };
+    if (typeof process !== 'undefined' && process.env.S4_SLIDER_DEBUG) console.log(`    fast drag: landed ${landed ? Math.round(landed[0] - up) + 'ms' : 'never'} after release, worst lag ${worst.toFixed(1)} stops; page heard: ${heard()}`);
+    if (!landed || landed[0] - up > 120) out.push(`the thumb of the slider with stops is not on its last stop ${landed ? Math.round(landed[0] - up) + 'ms' : 'at all'} after release (at most 120ms) (lags a fast drag) [page heard: ${heard()}]`);
     await page.$eval(sel, (x, v) => { x.value = v; x.dispatchEvent(new Event('input', { bubbles: true })); x.blur(); }, old);
   } catch (e) { /* not draggable here */ }
   await page.evaluate(() => { if (window.__s4f) window.__s4f.on = false; document.querySelectorAll('[data-s4-slider-probe]').forEach((e) => e.remove()); document.querySelectorAll('[data-s4-slider-fast]').forEach((e) => e.removeAttribute('data-s4-slider-fast')); }).catch(() => {});
@@ -177,18 +187,20 @@ async function magnetDrag(page) {
     await page.$eval(sel, (x) => x.scrollIntoView({ block: 'center' }));
     const old = await page.$eval(sel, (x) => x.value), set = (v) => page.$eval(sel, (x, w) => { x.value = w; x.dispatchEvent(new Event('input', { bubbles: true })); }, v);
     const mx = await page.$eval(sel, (x) => ({ lo: parseFloat(x.min || 0), hi: parseFloat(x.max || 100), step: parseFloat(x.step) || 1 }));
-    await set(mx.lo); await page.waitForTimeout(500); const c0 = await cx();
-    await set(mx.hi); await page.waitForTimeout(500); const c1 = await cx();
-    await set(mx.lo); await page.waitForTimeout(500);
+    await set(mx.lo); await quiet(page); const c0 = await cx();
+    await set(mx.hi); await quiet(page); const c1 = await cx();
+    await set(mx.lo); await quiet(page);
     const r = await page.$eval(sel, (x) => x.getBoundingClientRect().toJSON()), y = r.y + r.height / 2;
     const k = Math.max(1, Math.floor(steps / 2) - 1), sx = (c1 - c0) / steps, stopC = c0 + k * sx;
     const fingerX = stopC + 0.4 * sx;
     await page.mouse.move(c0 + 0.01, y); await page.mouse.down();
     const N = 14;
     for (let j = 1; j <= N; j++) { await page.evaluate(() => new Promise((q) => requestAnimationFrame(q))); await page.mouse.move(c0 + (fingerX - c0) * j / N, y); }
-    await page.waitForTimeout(700);
+    /* the finger rests: at least 300ms, then until the drawn thumb has stopped moving for three frames (the chase is a frame
+       loop, so a slow runner's few frames take longer to arrive, not a fixed 700ms; 3s at most) */
+    await page.evaluate(() => new Promise((done) => { const h = document.querySelector('[data-s4-slider-fast] .s4-slider-handle'), t0 = performance.now(); let last = null, same = 0; const f = () => { const b = h.getBoundingClientRect(), x = (b.left + b.right) / 2; same = last != null && Math.abs(x - last) < 0.05 ? same + 1 : 0; last = x; if ((same >= 3 && performance.now() - t0 >= 300) || performance.now() - t0 > 3000) done(); else requestAnimationFrame(f); }; requestAnimationFrame(f); }));
     const drawn = await cx(), v = await page.$eval(sel, (x) => parseFloat(x.value));
-    await page.mouse.up(); await page.waitForTimeout(300);
+    await page.mouse.up(); await quiet(page);
     if (v === mx.lo + k * mx.step && Math.abs(fingerX - stopC) > 2) {
       const pull = (drawn - stopC) / (fingerX - stopC);
       if (pull < 0.12) out.push(`the thumb of the slider with stops snaps to its stop while it is held between two stops: with the finger ${(0.4).toFixed(1)} of a stop past it the thumb is ${Math.round(pull * 100)}% of the way to the finger (about 30%); while held it follows the finger, drawn pulled toward the nearest stop (Magnetic, decision 0098) (no pull)`);
@@ -216,7 +228,9 @@ export async function sliderAudit(page) {
         await page.mouse.move(at(0.7), y); await page.mouse.down();
         let rolled = false;
         for (let k = 1; k <= 8 && !rolled; k++) { await page.mouse.move(at(0.7 - 0.05 * k), y); rolled = await page.evaluate(rolling, 0); }
-        await page.waitForTimeout(300);
+        /* held: until the row's value has finished fading out (State), not a fixed 300ms (WebKit, CI: "shows twice" on a slow
+           runner); a slider sets no timer while held, so this is the fade and nothing else */
+        await quiet(page);
         const twice = await page.evaluate((i) => {   /* the bubble shows the value: the row's own value is hidden (twice) */
           const s = document.querySelector(`[data-s4-slider-audit="${i}"]`), inp = s.querySelector('input');
           if (!s.hasAttribute('data-label')) return '';
@@ -230,7 +244,7 @@ export async function sliderAudit(page) {
           out.push(`the number of the slider "${name}" rolls while its thumb is dragged (decision 0093: while held it follows the finger directly; roll only for keys and changes not under the finger) (rolls while dragging)`);
         }
         await page.$eval(sel + ' > input', (x, v) => { x.value = v; x.dispatchEvent(new Event('input', { bubbles: true })); x.blur(); }, old);
-        await page.waitForTimeout(250);
+        await quiet(page);
       }
     } catch (e) { /* not draggable here */ }
   }

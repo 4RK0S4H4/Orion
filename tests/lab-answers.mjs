@@ -8,6 +8,7 @@ import { readFileSync, existsSync, statSync } from 'node:fs';
 import { join, extname, resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
+import * as Q from '../skill/orion/scripts/quiet.mjs';   /* waits on the page's own state, not fixed sleeps (issue #30) */
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 let pw; try { pw = await import('playwright'); } catch { pw = createRequire(join(root, 'x.js'))('playwright'); }
@@ -20,7 +21,7 @@ let bad = 0; const fail = (m) => { bad++; console.log('FAIL', m); };
 for (const rel of pages) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, permissions: ['clipboard-read', 'clipboard-write'] });
   const pg = await ctx.newPage(); pg.on('pageerror', (e) => fail(rel + ' page error: ' + e.message));
-  await pg.goto(`http://localhost:${server.address().port}/${rel}`); await pg.waitForTimeout(600);
+  await Q.arm(pg); await pg.goto(`http://localhost:${server.address().port}/${rel}`); await Q.ready(pg);
   const demo = await pg.evaluate(() => { const id = (S4_REVIEW_DEMOS.filter((d) => location.pathname.split('/').pop() === d.href.split('/').pop())[0] || {}).id; return S4_REVIEW_DEMOS.filter((d) => d.id === id)[0]; });
   if (!demo) { fail(rel + ': no entry in questions.js'); continue; }
   const picks = await pg.$$eval('.rv-card[data-pick]', (els) => els.map((e) => e.dataset.pick));
@@ -31,9 +32,9 @@ for (const rel of pages) {
     const [qid, v] = [spec.slice(0, spec.indexOf(':')), spec.slice(spec.indexOf(':') + 1)];
     const q = demo.questions.find((x) => x.id === qid), o = q && q.options.find((x) => x.v === v); if (!o) continue;
     const card = pg.locator(`.rv-card[data-pick="${spec}"]`); await card.scrollIntoViewIfNeeded();
-    await card.locator('.rv-head').tap(); await pg.waitForTimeout(150);
+    await card.locator('.rv-head').tap(); await Q.quiet(pg);
     if ((await card.getAttribute('aria-checked')) !== 'true') fail(`${rel}: tapping ${spec} did not select it`);
-    await pg.locator('[data-copy-page]').scrollIntoViewIfNeeded(); await pg.locator('[data-copy-page]').tap(); await pg.waitForTimeout(250);
+    await pg.locator('[data-copy-page]').scrollIntoViewIfNeeded(); await pg.locator('[data-copy-page]').tap(); await Q.quiet(pg);
     const text = await pg.evaluate(() => navigator.clipboard.readText());
     const line = text.split('\n').find((l) => l.startsWith('- ' + q.label + ':')) || '';
     if (!line.includes(`${v} (${o.label})`)) fail(`${rel}: ${spec} copied as "${line}", wanted "${v} (${o.label})"`);
@@ -44,13 +45,13 @@ for (const rel of pages) {
     if ((await nf.count()) !== 1) { fail(`${rel}: question ${q.id} has ${await nf.count()} Notes fields`); continue; }
     const under = await nf.evaluate((t, id) => { const g = t.closest('.rv-qnote').previousElementSibling; return !!g && (g.classList.contains('rv-group') || !!g.querySelector('.rv-opt')) && (!document.querySelector('.rv-card[data-pick^="' + id + ':"]') || g.classList.contains('rv-group')); }, q.id);
     if (!under) fail(`${rel}: question ${q.id}: the Notes field is not right under its options`);
-    await nf.scrollIntoViewIfNeeded(); await nf.tap(); await nf.fill('note for ' + q.id); await pg.waitForTimeout(100);
-    await pg.locator('[data-copy-page]').scrollIntoViewIfNeeded(); await pg.locator('[data-copy-page]').tap(); await pg.waitForTimeout(250);
+    await nf.scrollIntoViewIfNeeded(); await nf.tap(); await nf.fill('note for ' + q.id); await Q.quiet(pg);
+    await pg.locator('[data-copy-page]').scrollIntoViewIfNeeded(); await pg.locator('[data-copy-page]').tap(); await Q.quiet(pg);
     const lines = (await pg.evaluate(() => navigator.clipboard.readText())).split('\n'), at = lines.findIndex((l) => l.startsWith('- ' + q.label + ':'));
     if (at < 0 || lines[at + 1] !== '  Notes: note for ' + q.id) fail(`${rel}: ${q.id} note not copied right under its answer (got "${lines[at + 1]}")`);
   }
   // saved: reload and the last pick of each question is still selected
-  await pg.reload(); await pg.waitForTimeout(600);
+  await pg.reload(); await Q.ready(pg);
   for (const q of demo.questions) { const n = await pg.locator(`.rv-card[data-pick^="${q.id}:"][aria-checked="true"]`).count(); if (n !== 1) fail(`${rel}: after reload question ${q.id} has ${n} picked cards`); }
   for (const q of demo.questions) { const v = await pg.locator(`.rv-qnote[data-qnote="${q.id}"] textarea`).inputValue(); if (v !== 'note for ' + q.id) fail(`${rel}: after reload the note of ${q.id} is "${v}"`); }
   console.log(`${rel}: ${picks.length} option cards tapped, copied and reloaded`);

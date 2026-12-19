@@ -366,6 +366,12 @@ export function silentAudit() {
       if (l < 7) out.chip.push(`the current destination "${name}" has its ${what} only ${l.toFixed(2)}:1 on its highlight (at least 7:1, crisp, not muted; decision 0113) in ${path(box)}`);
       else if (okChroma(pill) >= 0.04 && okChroma(over(fg, pill)) < 0.025) out.chip.push(`the current destination "${name}" has ${what === "icon" ? "an" : "a"} ${what} with no hue (${getComputedStyle(el).color}) on its colored highlight: white, black or gray reads odd on an accent; it is the accent itself, very light or very dark (decision 0114) in ${path(box)}`);
     }
+    /* GitHub #33: the current destination's focus ring is drawn on its highlight, so it stands 3:1 from it (the accent ring on
+       the accent highlight read 1:1 to 1.5:1). The ring color the item gives its indicator, resolved by the browser (light-dark()
+       and color-mix() included) through the item's caret color for a moment */
+    let ring = null;
+    if (!tabs) { const st = cur.getAttribute('style'); cur.style.setProperty('caret-color', 'var(--s4-focus-ring-color)'); ring = rgba(getComputedStyle(cur).caretColor); if (st === null) cur.removeAttribute('style'); else cur.setAttribute('style', st); }
+    if (ring) { const q = ratio(over(ring, pill), pill); if (q < 3) out.chip.push(`the current destination "${name}" draws its keyboard focus ring only ${q.toFixed(2)}:1 on its highlight (at least 3:1: the ring on the highlight is the highlight's own label color, GitHub #33) in ${path(box)}`); }
   }
   return out;
 }

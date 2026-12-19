@@ -12,6 +12,7 @@
                  lines), at rest or with the slide frozen at 25, 50 and 75% (the pill to the other end and back)
    It moves a group's selection with S4.buttonGroup.set and a navigation's aria-current (no s4-change, no click) and puts it
    back. Returns a list of problems. */
+import { quiet, ready, frame } from './quiet.mjs';
 export async function inkLabelAudit(page, { limit = 3 } = {}) {
   const targets = await page.evaluate((limit) => {
     const shown = (e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden'; };
@@ -79,8 +80,8 @@ export async function inkLabelAudit(page, { limit = 3 } = {}) {
     const finish = () => page.evaluate(({ sel, PILL }) => document.querySelector(sel).querySelector(PILL).getAnimations({ subtree: true }).forEach((a) => { try { a.finish(); } catch (e) { /* gone */ } }), { sel, PILL }).catch(() => {});
     for (const [to, f] of [[ends.far, 0.25], [ends.far, 0.5], [ends.far, 0.75], [ends.was, 0.5]]) {
       const back = to === ends.was ? ends.far : ends.was;
-      await move(back).catch(() => {}); await page.waitForTimeout(40); await finish();
-      await page.waitForTimeout(80);
+      await move(back).catch(() => {}); await frame(page); await finish();
+      await quiet(page);   /* the landing's own end (a timer at its end time) has run before the next move (issue #30) */
       await move(to).catch(() => {});
       const moving = await page.evaluate(({ sel, PILL, f }) => new Promise((done) => {
         requestAnimationFrame(() => {
@@ -95,7 +96,7 @@ export async function inkLabelAudit(page, { limit = 3 } = {}) {
       await finish();
       if (mid.length) { out.push(...mid); break; }
     }
-    await move(ends.was).catch(() => {}); await page.waitForTimeout(40); await finish();
+    await move(ends.was).catch(() => {}); await frame(page); await finish(); await quiet(page);
   }
   await page.evaluate(() => document.querySelectorAll('[data-s4-ink-audit]').forEach((g) => g.removeAttribute('data-s4-ink-audit'))).catch(() => {});
   return out;

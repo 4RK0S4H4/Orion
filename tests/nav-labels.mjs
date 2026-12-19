@@ -22,6 +22,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, extname, resolve } from 'node:path';
 import { inflateSync } from 'node:zlib';
+import * as Q from '../skill/orion/scripts/quiet.mjs';   /* waits on the page's own state, not fixed sleeps (issue #30) */
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 let pw;
@@ -65,8 +66,8 @@ async function open(page, opts = {}, seed = 'green') {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, ...opts });
   const p = await ctx.newPage();
   p.on('pageerror', (e) => errs.push(e.message)); p.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });
-  await p.goto(BASE + page); await p.waitForTimeout(800);
-  if (seed) { await p.evaluate((seed) => S4.theme({ seed }), seed); await p.waitForTimeout(700); }
+  await Q.arm(p); await p.goto(BASE + page); await Q.ready(p);
+  if (seed) { await p.evaluate((seed) => S4.theme({ seed }), seed); await Q.quiet(p); }
   /* __r1: the real destinations hidden (what the highlight alone draws); __r2: the highlight hidden (what the bar alone draws) */
   await p.addStyleTag({ content: '.__r1 .s4-nav-item > * { visibility: hidden !important } .__r2 > .s4-nav-pill { visibility: hidden !important } .s4-nav-item { transition: none !important }' });
   return p;
@@ -89,7 +90,7 @@ const align = (p, sel) => p.evaluate(({ sel, PILL }) => {
   return { worst, lines, glyphs };
 }, { sel, PILL });
 async function freeze(p, sel, from, to, f) {
-  await go(p, sel, from); await p.waitForTimeout(40); await finish(p, sel); await p.waitForTimeout(60);
+  await go(p, sel, from); await Q.quiet(p); await finish(p, sel); await Q.quiet(p);
   await go(p, sel, to);
   return p.evaluate(({ sel, PILL, f }) => new Promise((done) => {
     requestAnimationFrame(() => {
@@ -131,7 +132,7 @@ const CASES = [
 ];
 for (const scheme of ['light', 'dark']) for (const [page, sel, width, what] of CASES) {
   const p = await open(page, { colorScheme: scheme, viewport: { width, height: 900 } });
-  await p.locator(sel).scrollIntoViewIfNeeded(); await p.waitForTimeout(150);
+  await p.locator(sel).scrollIntoViewIfNeeded(); await Q.quiet(p);
   const n = await count(p, sel), bad = [];
   let moved = 0;
   for (const [from, to, f] of [[0, n - 1, 0], [0, n - 1, 0.25], [0, n - 1, 0.5], [0, n - 1, 0.75], [0, n - 1, 1], [n - 1, 0, 0.25], [n - 1, 0, 0.5], [n - 1, 0, 0.75]]) {
@@ -184,19 +185,29 @@ expect(al0.worst <= 1 && !al0.lines, 'and the copies sit on the changed destinat
 console.log('4. one navigation, not two');
 const changes = await p.evaluate(async (sel) => {
   const g = document.querySelector(sel), got = []; g.addEventListener('s4-change', (e) => got.push([e.detail.index, e.detail.value]));
-  g.querySelectorAll('.s4-nav-item')[2].click(); await new Promise((r) => setTimeout(r, 50));
+  g.querySelectorAll('.s4-nav-item')[2].click(); await new Promise((r) => requestAnimationFrame(r));
   return { got, current: [...g.querySelectorAll('.s4-nav-item')].findIndex((b) => b.getAttribute('aria-current') === 'page') };
 }, BAR);
 expect(changes.got.length === 1 && changes.got[0][0] === 2 && changes.current === 2, 'a click makes the destination current and fires s4-change once', changes);
-await p.waitForTimeout(700);
+await Q.quiet(p);
 const al1 = await align(p, BAR);
 expect(al1.worst <= 1 && !al1.lines, 'after the slide the copies sit on their destinations', al1);
 /* the keyboard: Tab onto a destination, Enter; the focus ring on the current destination is drawn over the highlight */
 await p.locator(`${BAR} .s4-nav-item`).nth(2).focus(); await p.keyboard.press('Shift+Tab'); await p.keyboard.press('Tab');
 const ring = await p.evaluate((sel) => { const a = document.activeElement, ind = a.querySelector('.s4-nav-indicator'), s = getComputedStyle(ind, '::after'); return { cur: a.getAttribute('aria-current'), fv: a.matches(':focus-visible'), display: s.display, outline: s.outlineStyle, width: s.outlineWidth, z: s.zIndex, own: getComputedStyle(ind).outlineStyle, inBar: !!a.closest(sel) }; }, BAR);
 expect(ring.cur === 'page' && ring.fv && ring.display === 'block' && ring.outline === 'solid' && parseFloat(ring.width) >= 2 && ring.z === '2' && ring.own === 'none' && ring.inBar, 'the current destination\'s focus ring is drawn over the highlight (the indicator\'s ::after, above it)', ring);
+/* GitHub #33: that ring is drawn inside the highlight in its label color, 3:1 or more on it (the accent ring was 1:1 to 1.5:1) */
+const onHl = await p.evaluate((sel) => {
+  document.getAnimations().forEach((x) => { if (/^s4-focus-in/.test(x.animationName || '')) x.finish(); });   /* the ring as it lands (decision 0110) */
+  const a = document.activeElement, s = getComputedStyle(a.querySelector('.s4-nav-indicator'), '::after'), hl = document.querySelector(sel + ' > .s4-nav-pill');
+  const rgb = (c) => { const m = c.match(/[\d.]+/g).map(Number); return /^color\(srgb/.test(c) ? m.slice(0, 3).map((v) => v * 255) : m.slice(0, 3); };
+  const lum = (c) => { const v = c.map((x) => { x /= 255; return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
+  const x = lum(rgb(s.outlineColor)), y = lum(rgb(getComputedStyle(hl).backgroundColor));
+  return { ratio: +((Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05)).toFixed(2), offset: parseFloat(s.outlineOffset), ring: s.outlineColor, hl: getComputedStyle(hl).backgroundColor };
+}, BAR);
+expect(onHl.ratio >= 3 && onHl.offset < 0, 'the current destination\'s focus ring is inside the highlight, 3:1 or more on it (GitHub #33)', onHl);
 const keyed = await p.evaluate(async (sel) => { const g = document.querySelector(sel), it = g.querySelectorAll('.s4-nav-item')[3]; it.focus(); return true; }, BAR);
-await p.keyboard.press('Enter'); await p.waitForTimeout(100);
+await p.keyboard.press('Enter'); await Q.quiet(p);
 const k = await p.evaluate((sel) => [...document.querySelector(sel).querySelectorAll('.s4-nav-item')].findIndex((b) => b.getAttribute('aria-current') === 'page'), BAR);
 expect(keyed && k === 3, 'Enter on a focused destination makes it current', k);
 await p.context().close();
@@ -214,7 +225,7 @@ const foot = await r.evaluate(() => {
 expect(!foot.pill && foot.label === foot.want[0] && foot.ind === foot.want[1], 'a rail footer row (no sliding highlight) paints its own pill with its label in the highlight\'s text color', foot);
 /* the rail expanding: the copies follow it */
 const RAIL = '.s4-nav-rail[aria-label="Main (collapsed)"]';
-await r.locator(`${RAIL} [data-rail-toggle]`).click(); await r.waitForTimeout(900);
+await r.locator(`${RAIL} [data-rail-toggle]`).click(); await Q.quiet(r);
 const al2 = await align(r, `${RAIL} .s4-nav-rail-items`);
 expect(al2.worst <= 1 && !al2.lines && al2.glyphs > 0, 'the rail expanded: the copies sit on their rows', al2);
 await r.context().close();
@@ -230,11 +241,11 @@ await rm.context().close();
 for (const dir of ['ltr', 'rtl']) {
   const sp = await open('nav-bar/nav-bar.html', {}, null);
   await sp.evaluate(({ sel, dir }) => { document.documentElement.dir = dir; document.querySelectorAll(`${sel} .s4-nav-item`).forEach((i) => { i.style.minInlineSize = '160px'; }); }, { sel: BAR, dir });
-  await sp.waitForTimeout(300);
+  await Q.quiet(sp);
   const res = [];
   for (const [end, i] of [[1, 3], [0, 0], [1, 2]]) {
     await sp.evaluate(({ sel, end, dir }) => { const g = document.querySelector(sel); g.scrollLeft = end ? (dir === 'rtl' ? -1 : 1) * g.scrollWidth : 0; }, { sel: BAR, end, dir });
-    await go(sp, BAR, i); await sp.waitForTimeout(60); await finish(sp, BAR); await sp.waitForTimeout(60);
+    await go(sp, BAR, i); await Q.quiet(sp); await finish(sp, BAR); await Q.quiet(sp);
     const o = await sp.evaluate(({ sel, PILL }) => { const g = document.querySelector(sel), pill = g.querySelector(PILL).getBoundingClientRect(), r = g.querySelector('.s4-nav-item[aria-current="page"]').getBoundingClientRect(); return { scroll: g.scrollLeft, off: Math.abs(pill.left + pill.width / 2 - (r.left + r.width / 2)) }; }, { sel: BAR, PILL });
     res.push({ ...o, align: (await align(sp, BAR)).worst });
   }

@@ -193,6 +193,7 @@
     letter-spacing: var(--md-sys-typescale-label-medium-tracking);
     font-weight: var(--md-sys-typescale-label-medium-weight);
     white-space: nowrap;
+    transition: opacity var(--s4-motion-state), padding var(--s4-motion-morph);   /* its padding: below (GitHub #20) */
   }
 
   /* ---------- source list: groups that fold, a tree, a grip (issue 60) ---------- */
@@ -266,12 +267,15 @@
 
   /* ---------- labels: beside the icon, shown when the rail is expanded ---------- */
   .s4-nav-rail .s4-nav-label,
-  .s4-nav-rail .s4-fab > :not(.s4-icon),
-  .s4-nav-rail-title {
+  .s4-nav-rail .s4-fab > :not(.s4-icon) {
     transition: opacity var(--s4-motion-state);
   }
   .s4-nav-rail:not([data-expanded]) :is(.s4-nav-label, .s4-nav-rail-title, .s4-fab > :not(.s4-icon)) { opacity: 0; }
-  .s4-nav-rail:not([data-expanded], [data-s4-moving]) .s4-nav-rail-title { block-size: var(--s4-space-4); padding-block: 0; }
+  /* collapsed, a section title is a 16dp gap (its line, no padding). Its padding opens and closes with the edge (Morph, its
+     transition is on .s4-nav-rail-title above), so
+     the rows under it glide with the rail instead of jumping when it starts to expand or once a collapse has arrived
+     (GitHub #20; decision 0072: nothing snaps while the rail moves) */
+  .s4-nav-rail:not([data-expanded]) .s4-nav-rail-title { padding-block: 0; }
   /* written straight into the rail (without its header or items group), the main action and the items keep the inset
      they have in their groups (decision 0065); the inset is the rail's own, not the FAB's --_pad */
   .s4-nav-rail > :is(.s4-fab, .s4-nav-item, .s4-nav-rail-title) {

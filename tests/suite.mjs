@@ -22,6 +22,7 @@ import { switchAudit } from '../skill/orion/scripts/switch.mjs';
 import { floatAudit } from '../skill/orion/scripts/floating.mjs';
 import { knownClasses, silentAudit, windowAudit, edgeAudit, ringAudit } from '../skill/orion/scripts/silent.mjs';
 import { midMotion, launchOptions, tapRing, fabRest } from '../skill/orion/scripts/midmotion.mjs';
+import { quiet, ready, arm, until as untilIn, stats as quietStats } from '../skill/orion/scripts/quiet.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const arg = (n, d) => { const a = process.argv.find((x) => x.startsWith('--' + n + '=')); return a ? a.split('=')[1] : d; };
@@ -342,13 +343,11 @@ function contrastAudit() {
 
 /* ---------- using the page ---------- */
 async function use(page, add, phone) {
-  /* wait for motion to end rather than for a fixed time: a slow machine must not look like a bug */
-  const settle = async (ms = 420) => {
-    await page.waitForTimeout(Math.min(ms, 160));
-    await page.waitForFunction(() => !document.getAnimations().some((a) => { try { return (a.playState === 'running' || a.pending) && a.effect.getComputedTiming().iterations !== Infinity; } catch (e) { return false; } }), null, { timeout: 4000 }).catch(() => {});
-    await page.waitForTimeout(120);
-  };
-  const until = (fn, argv) => page.waitForFunction(fn, argv, { timeout: 3000 }).then(() => true, () => false);
+  /* wait for motion to end rather than for a fixed time: a slow machine must not look like a bug. quiet() waits until no
+     animation is on its way and no short timer of the page's is still to fire (Orion's motion ends by one), for two frames
+     in a row (issue #30); the number each call names is what the old fixed wait was, kept only as a note */
+  const settle = (ms) => quiet(page);
+  const until = (fn, argv) => untilIn(page, fn, argv, 5000);
   const visible = async (sel) => { const all = await page.locator(sel).all(); const out = []; for (const l of all) if (await l.isVisible().catch(() => false)) out.push(l); return out; };
   const fits = (id) => page.evaluate((id) => { const d = document.getElementById(id); if (!d) return 'missing'; const r = d.getBoundingClientRect(); if (!r.width || !r.height) return 'not shown'; return r.left < -1 || r.top < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1 ? `does not fit the screen (${Math.round(r.left)},${Math.round(r.top)} to ${Math.round(r.right)},${Math.round(r.bottom)} in ${innerWidth}x${innerHeight})` : ''; }, id);
   const click = async (l, what) => { try { await l.scrollIntoViewIfNeeded({ timeout: 5000 }); await l.click({ timeout: 5000 }); return true; } catch (e) { add(`${what}: could not be clicked (${String(e.message).split('\n')[0].slice(0, 90)})`); return false; } };
@@ -363,7 +362,8 @@ async function use(page, add, phone) {
       if (!nav) { add(`view "${view}" has no visible navigation item`); continue; }
       if (!(await click(nav, `navigation to "${view}"`))) continue;
       /* the page must not get wider than the screen even while the views switch */
-      let peak = 0; for (let i = 0; i < 8; i++) { peak = Math.max(peak, await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)); await page.waitForTimeout(30); }
+      /* every frame of the switch, until the page holds still (not eight looks 30ms apart: a slow runner's switch outlasted them) */
+      const peak = await page.evaluate(async () => { let p = 0; const q = window.__s4quiet; for (let i = 0; i < 600; i++) { p = Math.max(p, document.documentElement.scrollWidth - innerWidth); await new Promise((r) => requestAnimationFrame(r)); if (i >= 2 && q && q.busy && !q.busy()) break; } return p; });
       if (peak > 1) add(`view "${view}": the page is ${peak}px too wide while the views switch`);
       await settle(520);
       const shown = await until((v) => { const s = document.querySelector(`.s4-view[data-view="${v}"]`); return !s || !s.hidden; }, view);
@@ -378,7 +378,9 @@ async function use(page, add, phone) {
       const b = (await visible(`[data-dialog="${id}"], [data-sheet="${id}"]`))[0]; if (!b) continue;
       if (!(await click(b, `opener of "${id}"`))) continue;
       await settle(520);
-      const isOpen = await page.evaluate((id) => { const d = document.getElementById(id); return !!d && d.open; }, id);
+      /* the real condition, not one look after a fixed wait: a loaded runner's click can land after it (issue #30) */
+      const isOpen = await until((id) => { const d = document.getElementById(id); return !!d && d.open; }, id);
+      if (isOpen) await settle();
       if (!isOpen) { add(`dialog "${id}" did not open`); continue; }
       const f = await fits(id); if (f) add(`dialog "${id}" ${f}`);
       (await page.evaluate(nestAudit)).forEach(add);
@@ -433,9 +435,16 @@ async function use(page, add, phone) {
     const menus = await page.evaluate(() => { const seen = new Set(), out = []; document.querySelectorAll('[data-menu]').forEach((b) => { const id = b.dataset.menu; const r = b.getBoundingClientRect(); if (!seen.has(id) && r.width && !b.closest('[hidden], dialog:not([open])')) { seen.add(id); out.push(id); } }); return out; });
     for (const id of menus) {
       const b = (await visible(`[data-menu="${id}"]`))[0]; if (!b) continue;
+      /* no menu still open or on its way out: in a menu bar, pointing at another item while one is open switches to its menu,
+         and the click would then close it again (Firefox, CI 2026-12-19: "not shown") */
+      await until(() => ![...document.querySelectorAll('.s4-menu')].some((m) => m.matches(':popover-open') || m.hasAttribute('data-open') || m._s4closing));
+      await page.evaluate((id) => { const m = document.getElementById(id); if (m) { m._suiteSeen = []; for (const t of ['toggle', 'beforetoggle']) m.addEventListener(t, (e) => m._suiteSeen.push(`${e.type} ${e.newState}`)); } }, id).catch(() => {});
       if (!(await click(b, `menu button for "${id}"`))) continue;
       await settle(480);
-      const f = await fits(id); if (f) add(`menu "${id}" ${f}`);
+      await until((id) => { const m = document.getElementById(id), r = m && m.getBoundingClientRect(); return !!r && r.width > 0 && r.height > 0; }, id);
+      const f = await fits(id);
+      /* a menu that did not show says what it went through (Firefox, CI 2026-12-19, a menu bar's third menu, twice in five runs) */
+      if (f) add(`menu "${id}" ${f}${f === 'not shown' ? ` (${await page.evaluate((id) => { const m = document.getElementById(id), b = document.querySelector(`[data-menu="${id}"]`); return `events: ${(m._suiteSeen || []).join(', ') || 'none'}; open ${m.matches(':popover-open')}, data-open ${m.hasAttribute('data-open')}, closing ${!!m._s4closing}; button aria-expanded ${b && b.getAttribute('aria-expanded')}; other menus open: ${[...document.querySelectorAll('.s4-menu')].filter((x) => x !== m && x.matches(':popover-open')).map((x) => x.id).join(' ') || 'none'}`; }, id).catch(() => '?')})` : ''}`);
       (await page.evaluate(nestAudit)).forEach(add);
       (await page.evaluate(edgeAudit)).forEach(add);                      /* decision 0088 */
       await page.keyboard.press('Escape'); await settle(380);
@@ -449,6 +458,7 @@ async function use(page, add, phone) {
       const what = await b.evaluate((x) => x.getAttribute('aria-label') || x.textContent.trim());
       if (!(await click(b, `site panel button "${what}"`))) continue;
       await settle(480);
+      await until((x) => { const p = document.getElementById(x.getAttribute('aria-controls') || ''); return !p || p.hasAttribute('data-open'); }, await b.elementHandle()); await settle();
       const st = await b.evaluate((x) => { const p = document.getElementById(x.getAttribute('aria-controls') || ''); if (!p) return { missing: true }; const r = p.getBoundingClientRect(), a = document.activeElement; return { exp: x.getAttribute('aria-expanded'), shown: p.hasAttribute('data-open') && r.width > 0 && r.height > 0, id: p.id, field: !!a && p.contains(a) && a.matches('input:not([type="checkbox"]):not([type="radio"]), textarea, select'), glass: getComputedStyle(p).backdropFilter !== 'none' || getComputedStyle(p).webkitBackdropFilter !== 'none' }; });
       if (st.missing) { add(`site panel "${what}" has no panel (aria-controls)`); continue; }
       if (st.exp !== 'true' || !st.shown) { add(`site panel "${what}" did not open`); continue; }
@@ -480,7 +490,7 @@ async function use(page, add, phone) {
       if ((await c.evaluate((x) => x.parentElement.dataset.show)) !== v) add('comparison plan picker did not change the column shown');
     }
     if (await page.locator('.s4-toc').isVisible().catch(() => false)) {
-      const ok = await page.evaluate(async () => { const links = [...document.querySelectorAll('.s4-toc a[href^="#"]')]; const last = document.getElementById(links.at(-1).hash.slice(1)); window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }); await new Promise((r) => setTimeout(r, 300)); const on = links.filter((a) => a.getAttribute('aria-current') === 'location'); window.scrollTo({ top: 0, behavior: 'instant' }); return !!last && on.length === 1 && on[0] === links.at(-1); });
+      const ok = await page.evaluate(async () => { const links = [...document.querySelectorAll('.s4-toc a[href^="#"]')]; const last = document.getElementById(links.at(-1).hash.slice(1)); window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }); for (let t = performance.now(); performance.now() - t < 3000 && links.at(-1).getAttribute('aria-current') !== 'location';) await new Promise((r) => requestAnimationFrame(r)); const on = links.filter((a) => a.getAttribute('aria-current') === 'location'); window.scrollTo({ top: 0, behavior: 'instant' }); return !!last && on.length === 1 && on[0] === links.at(-1); });
       if (!ok) add('on-this-page contents did not mark the last section when scrolled to the end');
       await settle(200);
     }
@@ -492,6 +502,7 @@ async function use(page, add, phone) {
       const before = await page.evaluate(() => document.documentElement.scrollHeight), viewBefore = await shownView();
       if (!(await click(b, `opener of expand "${id}"`))) continue;
       await settle(650);
+      if (await until((id) => { const x = document.getElementById(id); return !!x && !x.hidden && x.getBoundingClientRect().height >= 8; }, id)) await settle();
       const st = await page.evaluate((id) => { const x = document.getElementById(id); return { hidden: x.hidden, h: x.getBoundingClientRect().height, exp: [...document.querySelectorAll(`[data-expand="${id}"]`)].every((o) => o.getAttribute('aria-expanded') === 'true'), inline: x.style.height || x.style.overflow }; }, id);
       if (st.hidden || st.h < 8) { add(`expand "${id}" did not open`); continue; }
       if (!st.exp) add(`expand "${id}": its opener does not say aria-expanded="true"`);
@@ -562,7 +573,7 @@ async function use(page, add, phone) {
           await page.keyboard.press('Escape'); await settle(420);
           /* the close finishes (and focus lands) in a promise after the pop; on a loaded machine the fixed wait can end first, so read focus only once the palette is closed, as the first close above does */
           if (!(await until(() => !document.querySelector('.s4-palette').open))) add('the command palette opened by mod+K did not close with Escape');
-          await page.waitForTimeout(60);
+          await settle();
           /* decision 0069: opened with nothing focused, there is no opener to go back to; focus lands on the main landmark, never <body> */
           const fb = await page.evaluate(() => { const a = document.activeElement, m = [...document.querySelectorAll('main, [role="main"]')].find((x) => x.getClientRects().length && !x.closest('[hidden]')); return { body: !a || a === document.body, hasMain: !!m, inMain: !!m && !!a && m.contains(a), at: a ? a.tagName.toLowerCase() + (typeof a.className === 'string' && a.className ? '.' + a.className.trim().split(/\s+/)[0] : '') + (a.id ? '#' + a.id : '') : '', open: !!document.querySelector('.s4-palette').open }; });
           if (fb.body) add('the command palette opened by mod+K with nothing focused left focus on <body> after Escape (decision 0069: focus goes to the main landmark)');
@@ -672,15 +683,19 @@ async function use(page, add, phone) {
       const val = () => f.evaluate((x) => S4.numberField.value(x));
       const plus = f.locator('.s4-number-field-step[data-dir="1"]'), minus = f.locator('.s4-number-field-step[data-dir="-1"]');
       await page.evaluate(() => document.activeElement && document.activeElement.blur());
-      const v0 = await val(), up = !(await plus.isDisabled());
+      const v0 = await val(), up = !(await plus.isDisabled()), stp = await f.evaluate((x) => parseFloat(x.querySelector(':scope > input').step) || 1);
+      /* how long the press was, as the page got it: held 450ms the stepper repeats (by design), which a loaded runner's late
+         pointerup can make of a click (Firefox, CI 2026-12-17: 15 -> 17), so a tap steps exactly once and a hold at least once */
+      await (up ? plus : minus).evaluate((b) => { b._suiteHeld = null; b.addEventListener('pointerdown', (e) => { b._suiteDown = e.timeStamp; }, { once: true }); b.addEventListener('pointerup', (e) => { b._suiteHeld = e.timeStamp - b._suiteDown; }, { once: true }); });
       if (!(await click(up ? plus : minus, 'number field stepper'))) continue;
-      const v1 = await val();
+      const v1 = await val(), held = await (up ? plus : minus).evaluate((b) => b._suiteHeld);
       if (up ? !(v1 > v0) : !(v1 < v0)) add(`number field: ${up ? 'plus' : 'minus'} did not step the value (${v0} -> ${v1})`);
+      else if (held != null && held < 400 && Math.abs(Math.abs(v1 - v0) - stp) > 1e-9) add(`number field: a tap on ${up ? 'plus' : 'minus'} (${Math.round(held)}ms) stepped ${v0} -> ${v1}, not once (step ${stp})`);
       if (await f.evaluate((x) => x.contains(document.activeElement) && document.activeElement.tagName === 'INPUT')) add('number field: a stepper put the cursor in the field (decision 0049)');
       if (!(await click(f.locator(':scope > input'), 'number field'))) continue;
       await page.keyboard.press(up ? 'ArrowDown' : 'ArrowUp');
-      const v2 = await val();
-      if (v2 !== v0) add(`number field: the arrow key did not step back (${v1} -> ${v2}, expected ${v0})`);
+      const v2 = await val(), want = Math.round((v1 + (up ? -stp : stp)) * 1e9) / 1e9;
+      if (Math.abs(v2 - want) > 1e-9) add(`number field: the arrow key did not step back (${v1} -> ${v2}, expected ${want})`);
       await page.evaluate(() => document.activeElement && document.activeElement.blur());
     }
     for (const f of (await visible('.s4-code-field:not(:has(input:disabled))')).slice(0, 1)) {
@@ -1007,7 +1022,7 @@ async function desktopKeys(page, add) {
   const ev = (fn, a) => page.evaluate(fn, a);
   const openMenus = () => ev(() => [...document.querySelectorAll('.s4-menu')].filter((m) => m.matches(':popover-open') && !m._s4closing).map((m) => m.id));
   const active = () => ev(() => { const a = document.activeElement; return { menubar: !!(a && a.closest && a.closest('.s4-menubar')), inMenu: !!(a && a.closest && a.closest('.s4-menu')), text: a ? (a.textContent || '').trim().slice(0, 30) : '', sub: !!(a && a.dataset && a.dataset.submenu) }; });
-  const settle = () => page.waitForTimeout(260);
+  const settle = () => quiet(page);   /* was a fixed 260ms (issue #30) */
   const mod = await ev(() => (window.S4 && S4.desktop && /mac|ios/.test(S4.desktop.platform)) ? 'Meta' : 'Control');
   /* menu bar */
   if (await ev(() => [...document.querySelectorAll('.s4-menubar')].some((b) => b.getClientRects().length && b.querySelector('.s4-menubar-item')))) {
@@ -1070,10 +1085,10 @@ async function desktopKeys(page, add) {
     /* a closed folder opens with Right and closes with Left */
     const folder = await ev(() => { const t = document.querySelector('[data-kt-tree]'); const f = [...t.querySelectorAll('[role="treeitem"][aria-expanded="false"]')].find((x) => x.getClientRects().length && !x.hasAttribute('data-lazy')); if (!f) return false; t.querySelectorAll('[role="treeitem"]').forEach((x) => { x.tabIndex = x === f ? 0 : -1; }); f.focus(); return true; });
     if (folder) {
-      await page.keyboard.press('ArrowRight'); await page.waitForTimeout(450);
-      if ((await st()).exp !== 'true') add('tree: Right did not open a closed folder');
-      await page.keyboard.press('ArrowLeft'); await page.waitForTimeout(450);
-      if ((await st()).exp !== 'false') add('tree: Left did not close the open folder');
+      await page.keyboard.press('ArrowRight'); await settle();
+      if (!(await untilIn(page, () => { const a = document.activeElement; return !!a && a.getAttribute('aria-expanded') === 'true'; }))) add('tree: Right did not open a closed folder');
+      await page.keyboard.press('ArrowLeft'); await settle();
+      if (!(await untilIn(page, () => { const a = document.activeElement; return !!a && a.getAttribute('aria-expanded') === 'false'; }))) add('tree: Left did not close the open folder');
     }
     await ev(() => document.querySelectorAll('[data-kt-tree]').forEach((x) => x.removeAttribute('data-kt-tree')));
   }
@@ -1098,12 +1113,13 @@ async function desktopKeys(page, add) {
   const hasSettings = await ev(() => !!(window.S4 && S4.commands && S4.commands.list().some((c) => c.shortcut === 'mod+comma')));
   if (hasSettings) {
     const startView = await ev(() => { const v = document.querySelector('.s4-view:not([hidden])'); return v ? v.dataset.view : ''; });
-    await page.keyboard.press(`${mod}+Comma`); await page.waitForTimeout(700);
+    await page.keyboard.press(`${mod}+Comma`); await settle();
+    await untilIn(page, (v) => { const a = document.activeElement, w = document.querySelector('.s4-view:not([hidden])'); return !!a && a !== document.body && !!w && w.dataset.view !== v && w.contains(a); }, startView, 3000);
     const st = await ev(() => { const a = document.activeElement, v = document.querySelector('.s4-view:not([hidden])'); return { body: !a || a === document.body, inView: !!(v && a && v.contains(a)), view: v ? v.dataset.view : '' }; });
     if (st.body) add('mod+comma: focus dropped to <body> (it lands in the settings view)');
     else if (!st.inView) add(`mod+comma: focus did not move into the "${st.view}" view`);
     if (startView && startView !== st.view) await ev((v) => { const app = document.querySelector('.s4-app'); if (app && S4.app) S4.app.go(app, v); }, startView);
-    await page.waitForTimeout(600);
+    await settle();
   }
   /* a right-click menu from the keyboard */
   const host = await ev(() => { const h = [...document.querySelectorAll('[data-context-menu]')].find((x) => x.getClientRects().length && (x.tabIndex >= 0 || x.matches('[role="treeitem"], [role="option"]')) && !x.closest('[hidden]')); if (!h) return false; h.focus(); return document.activeElement === h; });
@@ -1140,18 +1156,18 @@ async function openerAudit(page, add) {
     const l = page.locator(`[data-qa-opener="${i}"]`);
     if (!(await l.count())) continue;
     const name = await l.evaluate((e) => (e.getAttribute('aria-label') || e.textContent || e.id || e.tagName).trim().replace(/\s+/g, ' ').slice(0, 30)).catch(() => '?');
-    try { await l.scrollIntoViewIfNeeded({ timeout: 2000 }); await page.keyboard.press('Escape'); await page.waitForTimeout(250); } catch (e) { continue; }
+    try { await l.scrollIntoViewIfNeeded({ timeout: 2000 }); await page.keyboard.press('Escape'); await quiet(page); } catch (e) { continue; }
     const before = await state();
     try { await l.click({ timeout: 2500 }); } catch (e) { continue; }
-    await page.waitForTimeout(500);
+    await quiet(page);
     const opened = await l.evaluate((e, b) => e.getAttribute('aria-expanded') === 'true' || document.querySelectorAll('[popover]:popover-open, dialog[open]').length > b, before.popups);
-    if (!opened) { await page.keyboard.press('Escape'); await page.waitForTimeout(300); continue; }
+    if (!opened) { await page.keyboard.press('Escape'); await quiet(page); continue; }
     await page.keyboard.press('Escape');
     /* wait for what Escape promises (the opener says closed, the popup has gone) rather than a fixed time: the popup leaves on
        its exit motion, which a loaded WebKit runner stretched past 650ms (issue 210); 2s is the limit, not the wait */
     await page.waitForFunction(([k, b]) => { const e = document.querySelector(`[data-qa-opener="${k}"]`); return !e || (e.getAttribute('aria-expanded') !== 'true' && document.querySelectorAll('[popover]:popover-open, dialog[open]').length <= b); }, [i, before.popups], { timeout: 2000, polling: 50 }).catch(() => {});
     const after = await l.evaluate((e, b) => ({ expanded: e.getAttribute('aria-expanded'), popups: document.querySelectorAll('[popover]:popover-open, dialog[open]').length, focus: document.activeElement === e || e.contains(document.activeElement), body: document.activeElement === document.body }), before.popups);
-    if (after.expanded === 'true' || after.popups > before.popups) { add(`opener "${name}": Escape did not close what it opened (decision 0073)`); await page.mouse.click(2, 2).catch(() => {}); await page.waitForTimeout(300); }
+    if (after.expanded === 'true' || after.popups > before.popups) { add(`opener "${name}": Escape did not close what it opened (decision 0073)`); await page.mouse.click(2, 2).catch(() => {}); await quiet(page); }
     else if (!after.focus) add(`opener "${name}": after Escape focus is ${after.body ? 'on <body>' : 'not on the button'} (it goes back to the opener; decision 0073)`);
   }
 }
@@ -1171,17 +1187,17 @@ async function copyAudit(page, add) {
     const name = await l.evaluate((e) => (e.getAttribute('aria-label') || e.textContent).trim().slice(0, 30));
     const tries = (await page.evaluate(() => window.__copyTries || 0));
     try { await l.scrollIntoViewIfNeeded({ timeout: 2000 }); await l.click({ timeout: 2500 }); } catch (e) { continue; }
-    await page.waitForTimeout(500);
+    await quiet(page);
     if (!(await page.evaluate((t) => (window.__copyTries || 0) > t, tries))) continue;   /* a demo button called Share that copies nothing is not a copy button */
     const said = await page.evaluate(() => [...document.querySelectorAll('.s4-snackbar, [role="status"], [role="alert"]')].map((e) => e.textContent.trim()).filter(Boolean).join(' | '));
     if (!/could ?n.t|could not|can.t|unable|copy it yourself|select/i.test(said)) add(`"${name}" with the clipboard refusing says ${said ? `"${said.slice(0, 50)}"` : 'nothing'} (it must say it could not copy; S4.util.copy, decision 0073)`);
-    await page.keyboard.press('Escape'); await page.waitForTimeout(200);
+    await page.keyboard.press('Escape'); await quiet(page);
   }
 }
 
 async function apiAudit(page, add) {
   const out = await page.evaluate(async () => {
-    const o = [], wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    const o = [], wait = () => (window.__s4quiet && window.__s4quiet.idle ? window.__s4quiet.idle() : new Promise((r) => setTimeout(r, 500)));   /* until the page holds still (issue #30) */
     const frame = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
     /* S4.util.copy (decision 0073): a promise that never rejects; false when the browser refuses (this page's clipboard does), true when it writes */
     if (window.S4 && S4.util && S4.util.copy) {
@@ -1203,21 +1219,21 @@ async function apiAudit(page, add) {
       const keep = S4.theme(), key = S4.theme.key, only = S4.theme.only;
       try {
         S4.theme.key = null;
-        S4.theme({ seed: '#6e2a5e' }); await wait(500);
+        S4.theme({ seed: '#6e2a5e' }); await wait();
         if (S4.theme().variant !== 'auto') o.push(`S4.theme({ seed }) reports variant ${S4.theme().variant}, not auto`);
         if (S4.util.css('--md-sys-color-primary-container').toLowerCase() !== '#6e2a5e') o.push('a muted seed without a variant did not keep its own color (fidelity)');
         if (S4.theme.variantFor('#0b57d0') !== 'vibrant' || S4.theme.variantFor('#1f4e66') !== 'fidelity') o.push('S4.theme.variantFor picks the wrong variant');
         localStorage.setItem('s4-suite-api', JSON.stringify({ mode: 'dark', seed: '#ff0000', corners: 'firm' }));
-        S4.theme.restore('s4-suite-api', { mode: 'system', seed: '#1f4e66', corners: 'soft' }, { only: ['mode'] }); await wait(300);
+        S4.theme.restore('s4-suite-api', { mode: 'system', seed: '#1f4e66', corners: 'soft' }, { only: ['mode'] }); await wait();
         const t = S4.theme();
         if (t.mode !== 'dark' || t.seed !== '#1f4e66' || t.corners !== 'soft') o.push(`restore with only: got mode ${t.mode}, seed ${t.seed}, corners ${t.corners} (wanted the saved mode and the fixed brand)`);
         S4.theme({ mode: 'light' });
         const saved = JSON.parse(localStorage.getItem('s4-suite-api'));
         if (saved.mode !== 'light' || saved.seed !== '#ff0000' || saved.corners !== 'firm') o.push('restore with only saved more than the visitor\'s keys');
         const d = document.createElement('div'); document.body.appendChild(d); await frame();
-        d.setAttribute('data-accent', '#c62828'); await wait(300);
+        d.setAttribute('data-accent', '#c62828'); await wait();
         const a = getComputedStyle(d).getPropertyValue('--md-sys-color-primary');
-        d.setAttribute('data-accent', '#0b57d0'); await wait(300);
+        d.setAttribute('data-accent', '#0b57d0'); await wait();
         if (!a || a === getComputedStyle(d).getPropertyValue('--md-sys-color-primary')) o.push('data-accent changed with setAttribute did not recolor its element');
         d.remove();
       } finally {
@@ -1233,7 +1249,7 @@ async function apiAudit(page, add) {
       else {
         const b = g.querySelector('[aria-pressed="false"]'), v = b.value || b.getAttribute('value') || b.textContent.trim();
         let fired = false; const h = () => { fired = true; }; g.addEventListener('s4-change', h);
-        S4.buttonGroup.set(g, v); await wait(700);
+        S4.buttonGroup.set(g, v); await wait();
         g.removeEventListener('s4-change', h);
         if (b.getAttribute('aria-pressed') !== 'true' || g.querySelectorAll('[aria-pressed="true"]').length !== 1) o.push('S4.buttonGroup.set did not press exactly that option');
         if (fired) o.push('S4.buttonGroup.set fired s4-change');
@@ -1250,7 +1266,7 @@ async function apiAudit(page, add) {
     if (mt) {
       const was = mt.dataset.value, max = +(mt.dataset.max || 100), min = +(mt.dataset.min || 0), f = mt.querySelector('.s4-meter-fill');
       if (mt.getAttribute('role') !== 'meter' || !mt.hasAttribute('aria-valuenow') || !(mt.getAttribute('aria-label') || mt.getAttribute('aria-labelledby'))) o.push('a meter has no role="meter", reading or name');
-      const half = min + (max - min) / 2; mt.dataset.value = half; await frame(); await wait(20);
+      const half = min + (max - min) / 2; mt.dataset.value = half; await frame(); await wait();
       if (+mt.getAttribute('aria-valuenow') !== half) o.push('a meter set from script did not update aria-valuenow');
       const tr = mt.querySelector('.s4-meter-track').getBoundingClientRect(), fr = f.getBoundingClientRect();
       if (Math.abs(fr.width - tr.width / 2) > Math.max(4, tr.width * 0.03) + parseFloat(getComputedStyle(mt).getPropertyValue('--_inset') || 0) * 2) o.push(`a meter at half its range drew ${Math.round(fr.width)} of ${Math.round(tr.width)}px`);
@@ -1268,10 +1284,10 @@ async function apiAudit(page, add) {
         const to = lists[lists.indexOf(from) + 1], card = [...from.children].find((c) => !c.matches('[data-reorder-fixed]')), target = card.querySelector('button, a[href], [tabindex]');
         const key = (k) => target.dispatchEvent(new KeyboardEvent('keydown', { key: k, altKey: true, bubbles: true, cancelable: true }));
         target.focus(); const before = n(to); let heard = 0; const h = () => heard++; bd.addEventListener('s4-reorder', h);
-        key(document.dir === 'rtl' ? 'ArrowLeft' : 'ArrowRight'); await wait(60);
+        key(document.dir === 'rtl' ? 'ArrowLeft' : 'ArrowRight'); await wait();
         if (card.parentElement !== to) o.push('Alt+Arrow did not move a card to the next lane');
         else { if (!cnt(to).startsWith(String(before + 1))) o.push('a lane count did not follow a card moved with the keyboard'); if (!heard) o.push('a card moved with the keyboard did not fire s4-reorder'); if (document.activeElement !== target) o.push('the moved card lost the focus'); }
-        key(document.dir === 'rtl' ? 'ArrowRight' : 'ArrowLeft'); await wait(450);
+        key(document.dir === 'rtl' ? 'ArrowRight' : 'ArrowLeft'); await wait();
         bd.removeEventListener('s4-reorder', h);
         if (card.parentElement !== from) o.push('Alt+Arrow did not move the card back');
       }
@@ -1321,7 +1337,7 @@ async function qa2Audit(ctx, rel, add) {
   const flow = async (name, fn) => { try { await fn(); } catch (e) { add(`${name}: could not finish: ${String(e.message).split('\n')[0].slice(0, 120)}`); } };
   try {
     await p.goto(ORIGIN + '/' + rel, { waitUntil: 'load', timeout: 30000 });
-    await p.waitForTimeout(450);
+    await quiet(p);
     const has = (sel) => p.evaluate((s) => [...document.querySelectorAll(s)].some((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && !e.closest('[hidden], dialog:not([open])'); }), sel);
 
     /* swipe actions are reachable with the keyboard; grips are hit at their middle and quarters */
@@ -1351,17 +1367,17 @@ async function qa2Audit(ctx, rel, add) {
     /* snackbar: Undo keeps focus, and two pending Undos are both undoable */
     if (await p.evaluate(() => !!(window.S4 && S4.snackbar))) await flow('snackbar', async () => {
       const r = await p.evaluate(async () => {
-        const o = [], log = [], wait = (ms) => new Promise((x) => setTimeout(x, ms));
+        const o = [], log = [], wait = () => (window.__s4quiet && window.__s4quiet.idle ? window.__s4quiet.idle() : new Promise((x) => setTimeout(x, 300)));   /* until the page holds still (issue #30) */
         const probe = document.createElement('button'); probe.textContent = 'probe'; probe.style.cssText = 'position:fixed;inset-block-start:0;inset-inline-start:0'; document.body.appendChild(probe); probe.focus();
         S4.snackbar({ text: 'one', action: 'Undo', onAction: () => log.push('one') });
         S4.snackbar({ text: 'two', action: 'Undo', onAction: () => log.push('two') });
-        await wait(60);
+        await wait();
         const first = document.querySelector('.s4-snackbar-action'); if (!first) { probe.remove(); return ['no Undo showed']; }
-        first.click(); await wait(120);
+        first.click(); await wait();
         if (document.activeElement === document.body) o.push('after Undo focus is on <body>');
         const again = document.querySelector('.s4-snackbar-action'), text = document.querySelector('.s4-snackbar-text');
         if (!again || !text || text.textContent !== 'one') o.push('the first Undo was lost when a second snackbar replaced it (it must come back once the newer one is undone)'); else again.click();
-        await wait(120);
+        await wait();
         if (log.join() !== 'two,one') o.push('Undo ran ' + JSON.stringify(log) + ', not newest then oldest');
         if (document.activeElement === document.body) o.push('after the last Undo focus is on <body>');
         probe.remove(); document.querySelectorAll('.s4-snackbar').forEach((e) => e.remove());
@@ -1370,7 +1386,7 @@ async function qa2Audit(ctx, rel, add) {
       r.forEach((m) => add(`snackbar: ${m} (decision 0076)`));
       /* its glass draws one even line all round (decision 0088) */
       await p.evaluate(() => S4.snackbar({ text: 'Edge', duration: 60000 }));
-      await p.waitForTimeout(500);
+      await quiet(p);
       (await p.evaluate(edgeAudit)).forEach((m) => add(`snackbar: ${m}`));
       await p.evaluate(() => document.querySelectorAll('.s4-snackbar').forEach((e) => e.remove()));
     });
@@ -1380,11 +1396,11 @@ async function qa2Audit(ctx, rel, add) {
       const inp = p.locator('.s4-inline-edit input[required]:visible').first();
       if (!(await inp.count())) return;
       const keep = await inp.inputValue();
-      await inp.click(); await p.keyboard.press('End'); await p.keyboard.type('x'); await p.keyboard.press('Enter'); await p.waitForTimeout(200);
-      await notBody('inline edit, Enter'); await p.keyboard.press('Escape'); await p.waitForTimeout(150);
-      await inp.click(); await p.keyboard.press('Control+a'); await p.keyboard.type('y'); await p.keyboard.press('Escape'); await p.waitForTimeout(150);
+      await inp.click(); await p.keyboard.press('End'); await p.keyboard.type('x'); await p.keyboard.press('Enter'); await quiet(p);
+      await notBody('inline edit, Enter'); await p.keyboard.press('Escape'); await quiet(p);
+      await inp.click(); await p.keyboard.press('Control+a'); await p.keyboard.type('y'); await p.keyboard.press('Escape'); await quiet(p);
       await notBody('inline edit, Escape');
-      await inp.click(); await p.keyboard.press('Control+a'); await p.keyboard.press('Backspace'); await p.keyboard.press('Enter'); await p.waitForTimeout(150);
+      await inp.click(); await p.keyboard.press('Control+a'); await p.keyboard.press('Backspace'); await p.keyboard.press('Enter'); await quiet(p);
       const bad = await inp.evaluate((e) => ({ inv: e.getAttribute('aria-invalid'), msg: e.closest('.s4-inline-edit').querySelector('.s4-inline-edit-message').textContent.trim() }));
       if (bad.inv !== 'true' || !bad.msg) add('inline edit: an empty required value is refused with no aria-invalid or no message (decision 0065: silent failures)');
       await notBody('inline edit, a refused value');
@@ -1404,16 +1420,16 @@ async function qa2Audit(ctx, rel, add) {
       await cell.scrollIntoViewIfNeeded(); await cell.focus();
       for (const [typed, why] of [['abc', 'text'], ['1e3', 'an exponent'], ['3.7', 'a fraction in a whole-number column'], ['', 'nothing (a required column)']]) {
         if ((typed === '' && !info.required) || (typed === '3.7' && !info.integer)) continue;   /* a blank is a legal value in a column that is not required (and re-renders the cell); a fraction is legal outside whole-number columns */
-        await p.keyboard.press('Enter'); await p.keyboard.press('Control+a'); if (typed) await p.keyboard.type(typed); else await p.keyboard.press('Backspace'); await p.keyboard.press('Enter'); await p.waitForTimeout(120);
+        await p.keyboard.press('Enter'); await p.keyboard.press('Control+a'); if (typed) await p.keyboard.type(typed); else await p.keyboard.press('Backspace'); await p.keyboard.press('Enter'); await quiet(p);
         const s = await p.evaluate(() => { const c = document.querySelector('[data-qa-cell]'), i = c && c.querySelector('input'); return i ? { v: i.value, inv: i.getAttribute('aria-invalid') } : null; });
         if (!s) { add(`a number cell was rebuilt after ${why} (${JSON.stringify(typed)}): the edit was taken as a value (it must keep "${info.before}" and say so; decision 0076)`); return; }
         if (s.v !== info.before || s.inv !== 'true') add(`a number cell took ${why} (${JSON.stringify(typed)}): value now "${s.v}", aria-invalid ${s.inv} (it must keep "${info.before}" and say so; decision 0076)`);
         await notBody(`a number cell after ${why}`);
       }
-      await p.keyboard.press('Enter'); await p.keyboard.press('Control+a'); await p.keyboard.type(info.before === '7' ? '8' : '7'); await p.keyboard.press('Enter'); await p.waitForTimeout(150);
+      await p.keyboard.press('Enter'); await p.keyboard.press('Control+a'); await p.keyboard.type(info.before === '7' ? '8' : '7'); await p.keyboard.press('Enter'); await quiet(p);
       await notBody('a table cell after a committed edit');
       await p.keyboard.press('ArrowDown'); await notBody('arrow keys after a committed cell edit');
-      const undo = p.locator('.s4-snackbar-action'); if (await undo.count()) { await undo.first().click(); await p.waitForTimeout(150); await notBody('a table edit after Undo'); }
+      const undo = p.locator('.s4-snackbar-action'); if (await undo.count()) { await undo.first().click(); await quiet(p); await notBody('a table edit after Undo'); }
     });
     (await p.evaluate(() => {
       const o = [];
@@ -1429,23 +1445,23 @@ async function qa2Audit(ctx, rel, add) {
     /* a command from the keyboard that removes what had focus (Parley's Close File) */
     if (await p.evaluate(() => !!(window.S4 && S4.commands && S4.commands.get('file.close') && S4.docTabs))) await flow('Close File', async () => {
       await p.evaluate(() => { const b = document.querySelector('.s4-doc-tab-panel:not([hidden]) input, .s4-doc-tab-panel:not([hidden]) button'); if (b) b.focus(); });
-      await p.keyboard.press('Control+w'); await p.waitForTimeout(400); await notBody('Ctrl+W (Close File)');
+      await p.keyboard.press('Control+w'); await quiet(p); await notBody('Ctrl+W (Close File)');
       await p.evaluate(() => { if (document.activeElement) document.activeElement.blur(); });
-      await p.keyboard.press('Control+w'); await p.waitForTimeout(400); await notBody('Ctrl+W with nothing focused');
+      await p.keyboard.press('Control+w'); await quiet(p); await notBody('Ctrl+W with nothing focused');
     });
 
     /* the palette: the list follows its box; End and PageDown move; Enter with nothing found says so */
     if (await p.evaluate(() => !!(window.S4 && S4.palette && S4.commands && S4.commands.list().length > 3))) await flow('palette', async () => {
-      await p.keyboard.press('Control+k'); await p.waitForTimeout(350);
+      await p.keyboard.press('Control+k'); await quiet(p);
       const count = () => p.evaluate(() => document.querySelectorAll('.s4-palette [data-i]').length);
-      const all = await count(); await p.keyboard.type('zz'); await p.keyboard.press('Escape'); await p.waitForTimeout(150);
+      const all = await count(); await p.keyboard.type('zz'); await p.keyboard.press('Escape'); await quiet(p);
       if ((await count()) !== all) add(`palette: Escape cleared the box but left ${await count()} of ${all} commands listed (the list follows the box; decision 0076)`);
-      await p.keyboard.press('End'); await p.keyboard.press('PageDown'); await p.waitForTimeout(100);
+      await p.keyboard.press('End'); await p.keyboard.press('PageDown'); await quiet(p);
       if (!(await p.evaluate(() => !!document.querySelector('.s4-palette [aria-selected="true"]')))) add('palette: End or PageDown left no active option (decision 0076)');
-      await p.keyboard.type('zzzzq'); await p.keyboard.press('Enter'); await p.waitForTimeout(150);
+      await p.keyboard.type('zzzzq'); await p.keyboard.press('Enter'); await quiet(p);
       const said = await p.evaluate(() => ({ open: document.querySelector('.s4-palette').open, inv: document.querySelector('.s4-palette input').getAttribute('aria-invalid'), msg: !document.querySelector('.s4-palette-empty').hidden }));
       if (!said.open || said.inv !== 'true' || !said.msg) add('palette: Enter with no match must stay open and say so (decision 0076)');
-      await p.keyboard.press('Escape'); await p.keyboard.press('Escape'); await p.waitForTimeout(500); await notBody('the palette closed');
+      await p.keyboard.press('Escape'); await p.keyboard.press('Escape'); await quiet(p); await notBody('the palette closed');
     });
 
     /* Reset puts a form back, errors included */
@@ -1453,9 +1469,9 @@ async function qa2Audit(ctx, rel, add) {
       const r = await p.evaluate(async () => {
         const f = [...document.querySelectorAll('form.s4-form')].find((x) => x.querySelector('[required]') && x.getClientRects().length); if (!f) return null;
         f.addEventListener('submit', (e) => e.preventDefault(), true);   /* a valid template form with no handler would navigate; only its marks matter here */
-        f.requestSubmit(); await new Promise((x) => setTimeout(x, 80));
+        f.requestSubmit(); if (window.__s4quiet) await window.__s4quiet.idle();
         const had = f.querySelectorAll('[data-error], [aria-invalid="true"]').length;
-        f.reset(); await new Promise((x) => setTimeout(x, 80));
+        f.reset(); if (window.__s4quiet) await window.__s4quiet.idle();
         return { had, left: f.querySelectorAll('[data-error], [aria-invalid="true"], [data-valid]').length };
       });
       if (r && r.had && r.left) add(`form reset left ${r.left} error or valid marks on the fields (decision 0076)`);
@@ -1473,10 +1489,10 @@ async function qa2Audit(ctx, rel, add) {
       if (r.v !== r.want) add(`a code pasted over a full code left "${r.v}", not "${r.want}" (decision 0076)`);
     });
     if (await has('.s4-text-field-select')) await flow('select keys', async () => {
-      const t = p.locator('.s4-text-field-select:visible').first(); await t.scrollIntoViewIfNeeded(); await t.focus(); await p.keyboard.press('ArrowDown'); await p.waitForTimeout(250);
+      const t = p.locator('.s4-text-field-select:visible').first(); await t.scrollIntoViewIfNeeded(); await t.focus(); await p.keyboard.press('ArrowDown'); await quiet(p);
       const open = await t.evaluate((e) => e.getAttribute('aria-expanded'));
       if (open !== 'true') add('a closed select trigger ignores ArrowDown (the select-only combobox opens on it; decision 0076)');
-      await p.keyboard.press('Escape'); await p.waitForTimeout(250);
+      await p.keyboard.press('Escape'); await quiet(p);
     });
     if (await has('.s4-number-field input')) (await p.evaluate(() => {
       const o = [], f = [...document.querySelectorAll('.s4-number-field')].find((x) => x.getClientRects().length), i = f && f.querySelector('input'); if (!i) return o;
@@ -1502,7 +1518,7 @@ async function qa2Audit(ctx, rel, add) {
     const view = await p.evaluate(() => { const v = document.querySelector('.s4-view[data-view]'); return v ? v.dataset.view : ''; });
     if (names.length && view) for (const name of names.slice(0, 2)) await flow('deep link', async () => {
       const q = await ctx.newPage(); q.on('pageerror', () => {});
-      await q.goto(`${ORIGIN}/${rel}#${view}/${name}/zz-not-here-9999`, { waitUntil: 'load', timeout: 30000 }); await q.waitForTimeout(500);
+      await arm(q); await q.goto(`${ORIGIN}/${rel}#${view}/${name}/zz-not-here-9999`, { waitUntil: 'load', timeout: 30000 }); await ready(q);
       const r = await q.evaluate(() => ({ hash: location.hash, text: document.body.innerText.slice(0, 20000) }));
       if (r.hash.includes('zz-not-here-9999') && !/not found|isn.t here|no longer|couldn.t find/i.test(r.text)) add(`a deep link to #${view}/${name}/<an id that is not there> leaves the URL naming it, with no not-found state (decision 0076)`);
       await q.close();
@@ -1552,7 +1568,7 @@ async function selectAudit(ctx, rel, add) {
   probe.on('pageerror', () => {});
   let count = 0;
   try {
-    await probe.goto(ORIGIN + '/' + rel, { waitUntil: 'load', timeout: 30000 }); await probe.waitForTimeout(700);
+    await arm(probe); await probe.goto(ORIGIN + '/' + rel, { waitUntil: 'load', timeout: 30000 }); await ready(probe);
     await probe.evaluate(SEL_KIT);
     count = await probe.evaluate(() => __qs.find().length);
     /* single select ignores the range keys: Shift+Down on a single-select listbox or tree selects one at most */
@@ -1570,22 +1586,22 @@ async function selectAudit(ctx, rel, add) {
     const p = await ctx.newPage(); p.on('pageerror', () => {});
     const name = `${rel} collection ${ci + 1}`;
     try {
-      await p.goto(ORIGIN + '/' + rel, { waitUntil: 'load', timeout: 30000 }); await p.waitForTimeout(700);
+      await arm(p); await p.goto(ORIGIN + '/' + rel, { waitUntil: 'load', timeout: 30000 }); await ready(p);
       await p.evaluate(SEL_KIT);
       /* a collection in a view that is not open: open that view */
       const info = await p.evaluate(async (ci) => {
         const c = __qs.find()[ci]; c.setAttribute('data-qs', '');
         const v = c.closest('.s4-view[data-view][hidden]'), app = c.closest('.s4-app');
-        if (v && app && window.S4 && S4.app) { S4.app.go(app, v.dataset.view); await new Promise((r) => setTimeout(r, 900)); }
-        if (c._s4data && !c._s4data.loaded) await new Promise((r) => setTimeout(r, 900));
+        if (v && app && window.S4 && S4.app) { S4.app.go(app, v.dataset.view); await (window.__s4quiet ? window.__s4quiet.idle() : new Promise((r) => setTimeout(r, 900))); }
+        for (let t = performance.now(); c._s4data && !c._s4data.loaded && performance.now() - t < 5000;) await new Promise((r) => requestAnimationFrame(r));   /* until the rows are in (was a fixed 900ms) */
         return { kind: __qs.kind(c), n: __qs.items(c).length, grid: __qs.grid(c), label: c.getAttribute('aria-label') || c.id || c.className.split(' ')[0], multi: c.getAttribute('aria-multiselectable') };
       }, ci);
       if (info.n < 4) { await p.close(); continue; }
       const where = `selection (${info.kind} "${info.label}" on ${rel})`;
       if (process.env.SUITE_PROGRESS) console.error('select ' + where + (info.grid ? ' (a grid)' : ''));
       const st = () => p.evaluate(() => __qs.state(document.querySelector('[data-qs]')));
-      const click = async (i, mods = []) => { const h = await p.evaluate((i) => __qs.hit(document.querySelector('[data-qs]'), i), i); for (const m of mods) await p.keyboard.down(m); await p.mouse.click(h.x, h.y); for (const m of mods.slice().reverse()) await p.keyboard.up(m); await p.waitForTimeout(80); };
-      const key = async (k) => { if (info.grid) k = k.replace('ArrowUp', 'ArrowLeft').replace('ArrowDown', 'ArrowRight'); await p.keyboard.press(k); await p.waitForTimeout(60); };
+      const click = async (i, mods = []) => { const h = await p.evaluate((i) => __qs.hit(document.querySelector('[data-qs]'), i), i); for (const m of mods) await p.keyboard.down(m); await p.mouse.click(h.x, h.y); for (const m of mods.slice().reverse()) await p.keyboard.up(m); await quiet(p); };
+      const key = async (k) => { if (info.grid) k = k.replace('ArrowUp', 'ArrowLeft').replace('ArrowDown', 'ArrowRight'); await p.keyboard.press(k); await quiet(p); };
       const same = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
       let bad = 0;
       const expect = async (step, sel, focus) => {
@@ -1602,7 +1618,7 @@ async function selectAudit(ctx, rel, add) {
       await click(3, ['Shift']);
       let s = await expect('Shift+click on item 3', [1, 2, 3], 3);
       if (s.text) add(`${where}: Shift+click selected ${s.text} characters of text (decision 0078: a range click selects rows, not text)`);
-      await p.waitForTimeout(150);
+      await quiet(p);
       if (!/\b3 selected\b/i.test((await st()).said)) add(`${where}: nothing said "3 selected" in a live region after a range (decision 0078)`);
       await click(0, ['Shift']); await expect('Shift+click on item 0 (the range from the anchor is replaced)', [0, 1], 0);
       await click(3, ['Control']); await expect('Ctrl+click on item 3', [0, 1, 3], 3);
@@ -1638,11 +1654,15 @@ const QUIET = [/favicon\.ico/, /Download the React DevTools/];
 const failures = [];
 let ran = 0, skipped = [];
 
+/* how long each unit took, and the slowest printed at the end, so the shards can be balanced on what costs time (round 0120) */
+const took = [];
+process.on('exit', () => { if (took.length) console.error(`slowest units (of ${took.length}, ${Math.round(took.reduce((n, t) => n + t[0], 0) / 1000)}s in all):\n` + took.sort((a, b) => b[0] - a[0]).slice(0, 12).map(([ms, l]) => `  ${(ms / 1000).toFixed(1)}s  ${l}`).join('\n')); });
 async function runPage(browser, bname, rel, mode, reduced) {
-  const label = `${bname} ${reduced ? 'reduced-motion' : mode.key}  ${rel}`;
+  const label = `${bname} ${reduced ? 'reduced-motion' : mode.key}  ${rel}`, t0 = Date.now();
   if (process.env.SUITE_PROGRESS) console.error('run ' + label);
   const ctx = await browser.newContext({ viewport: mode.viewport, colorScheme: mode.colorScheme, reducedMotion: reduced ? 'reduce' : 'no-preference', hasTouch: mode.phone && bname !== 'firefox', deviceScaleFactor: 1 });
   const page = await ctx.newPage();
+  await arm(page);   /* the page's short timers are counted from its first script, so settle() can wait on them (issue #30) */
   const found = new Set(), add = (m) => found.add(m);
   page.on('pageerror', (e) => add('script error: ' + String(e.message).split('\n')[0]));
   /* decision 0073: every page runs with the clipboard refusing writes (headless, an insecure origin, an iframe): a button that
@@ -1653,7 +1673,7 @@ async function runPage(browser, bname, rel, mode, reduced) {
   page.on('response', (r) => { if (r.status() >= 400 && !QUIET.some((q) => q.test(r.url()))) add(`request ${r.status()}: ` + r.url().replace(ORIGIN, '')); });
   try {
     await page.goto(ORIGIN + '/' + rel, { waitUntil: 'load', timeout: 30000 });
-    await page.waitForTimeout(450);
+    await quiet(page);
     /* the scroll-edge cue is measured where it settles: its observers lay the table out in one frame and set the cue in a
        later one, so wait until every wrap's cue state has held for three frames (at most about 60), then let its State fade
        end (on a loaded CI runner the 450ms above could end before the cue was set, or mid-fade, read as no cue) */
@@ -1671,18 +1691,18 @@ async function runPage(browser, bname, rel, mode, reduced) {
       (await page.evaluate(audit, { phone: mode.phone })).forEach(add);
       /* silent failures (decision 0065): unknown s4- classes, words split across lines, parts outside their component */
       await page.evaluate(knownClasses);
-      const quiet = await page.evaluate(silentAudit);
-      quiet.unknown.forEach((x) => add(`unknown class ${x}`));
-      quiet.broken.forEach((x) => add(x));
-      quiet.container.forEach((x) => add(x));
-      quiet.loud.forEach((x) => add(`${x} (decision 0065: a status is a tint)`));
-      (quiet.chip || []).forEach((x) => add(x));
-      (quiet.overfull || []).forEach((x) => add(`control content outside its box: ${x} (decision 0073)`));
-      (quiet.shape || []).forEach((x) => add(`${x} (GitHub #8)`));
-      (quiet.sharp || []).forEach((x) => add(`${x} (decision 0025, issue 118: no sharp corner on a hover or press layer)`));
-      (quiet.nav || []).forEach((x) => add(`${x} (round 0061: the highlight holds icon and label)`));
-      (quiet.select || []).forEach((x) => add(`${x} (decision 0078)`));
-      (quiet.copy || []).forEach((x) => add(`${x} (decision 0099)`));
+      const silent = await page.evaluate(silentAudit);
+      silent.unknown.forEach((x) => add(`unknown class ${x}`));
+      silent.broken.forEach((x) => add(x));
+      silent.container.forEach((x) => add(x));
+      silent.loud.forEach((x) => add(`${x} (decision 0065: a status is a tint)`));
+      (silent.chip || []).forEach((x) => add(x));
+      (silent.overfull || []).forEach((x) => add(`control content outside its box: ${x} (decision 0073)`));
+      (silent.shape || []).forEach((x) => add(`${x} (GitHub #8)`));
+      (silent.sharp || []).forEach((x) => add(`${x} (decision 0025, issue 118: no sharp corner on a hover or press layer)`));
+      (silent.nav || []).forEach((x) => add(`${x} (round 0061: the highlight holds icon and label)`));
+      (silent.select || []).forEach((x) => add(`${x} (decision 0078)`));
+      (silent.copy || []).forEach((x) => add(`${x} (decision 0099)`));
       (await page.evaluate(edgeAudit)).forEach(add);                       /* flat glass: one even line (decision 0088) */
       (await sliderAudit(page)).forEach(add);                              /* the held slider thumb (decision 0093) */
       (await page.evaluate(nestAudit)).forEach(add);
@@ -1693,7 +1713,7 @@ async function runPage(browser, bname, rel, mode, reduced) {
       /* mid-motion (issue 70): rail, dialog, panel, menu, expand, accordion and page frozen at 25, 50 and 75%. The pointer starts
          from the same neutral corner on every page: the slider audit above leaves it over a slider, and a hover it leaves behind
          must never be what the first motion's picture before and its first frame differ by (rounds 83 and 88, Firefox) */
-      await page.mouse.move(1, 1); await page.waitForTimeout(200);
+      await page.mouse.move(1, 1); await quiet(page);
       (await midMotion(page)).forEach(add);
       (await page.evaluate(fabRest)).forEach((x) => add(`${x} (issue 200)`));   /* after midMotion folded and unfolded every extended FAB */
       /* after the mid-motion pass: the held-knob audit presses with the mouse and leaves it parked, which the motion pass must not see */
@@ -1701,7 +1721,7 @@ async function runPage(browser, bname, rel, mode, reduced) {
       (await switchAudit(page)).forEach(add);                              /* the held switch knob (decision 0097) */
       /* real taps where the engine has touch: WebKit draws :focus-visible for script focus after one (issue 201). On a page of
          its own, so what the taps pick or toggle never reaches the audits below */
-      if (mode.phone) { const tp = await ctx.newPage(); try { await tp.goto(ORIGIN + '/' + rel, { waitUntil: 'load', timeout: 30000 }); await tp.waitForTimeout(450); (await tapRing(tp)).forEach((x) => add(`${x} (issue 201)`)); } finally { await tp.close(); } }
+      if (mode.phone) { const tp = await ctx.newPage(); try { await arm(tp); await tp.goto(ORIGIN + '/' + rel, { waitUntil: 'load', timeout: 30000 }); await ready(tp); (await tapRing(tp)).forEach((x) => add(`${x} (issue 201)`)); } finally { await tp.close(); } }
       await page.evaluate(() => { if (document.activeElement) document.activeElement.blur(); window.scrollTo(0, 0); });
     }
     await use(page, add, mode.phone);
@@ -1714,7 +1734,7 @@ async function runPage(browser, bname, rel, mode, reduced) {
   } catch (e) { add('suite could not finish: ' + String(e.message).split('\n')[0].slice(0, 160)); if (process.env.SUITE_DEBUG) console.error(`${label}: ${e.stack || e.message}`); }
   if (found.size && SHOTS) { mkdirSync(join(root, 'tests/out'), { recursive: true }); await page.screenshot({ path: join(root, 'tests/out', label.replace(/[^\w.-]+/g, '_') + '.png') }).catch(() => {}); }
   await ctx.close();
-  ran++;
+  ran++; took.push([Date.now() - t0, label]);
   if (found.size) failures.push({ label, list: [...found] });
 }
 
@@ -1796,7 +1816,7 @@ async function pressAudit(page, add) {
   for (const i of picks) {
     const sel = `[data-press-probe="${i}"]`, loc = page.locator(sel);
     try {
-      await page.mouse.move(1, 1); await page.waitForTimeout(200);
+      await page.mouse.move(1, 1); await quiet(page);
       const rest = await rad(sel), box = await loc.boundingBox(); if (!box) continue;
       await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2); await page.mouse.down(); await page.waitForTimeout(300);
       const pressed = await rad(sel), name = await loc.evaluate((e) => e.tagName.toLowerCase() + '.' + [...e.classList].slice(0, 2).join('.') + (e.dataset.variant ? '[' + e.dataset.variant + ']' : ''));
@@ -1807,19 +1827,20 @@ async function pressAudit(page, add) {
 }
 
 async function runDialPage(browser, preset, rel, mode) {
-  const label = `${DIAL_BROWSER} dials ${preset.key} ${mode.key}  ${rel}`;
+  const label = `${DIAL_BROWSER} dials ${preset.key} ${mode.key}  ${rel}`, t0 = Date.now();
   if (process.env.SUITE_PROGRESS) console.error('run ' + label);
   const ctx = await browser.newContext({ viewport: mode.viewport, colorScheme: mode.colorScheme, hasTouch: false, deviceScaleFactor: 1 });
   const page = await ctx.newPage();
+  await arm(page);   /* the page's short timers are counted from its first script, so settle() can wait on them (issue #30) */
   const found = new Set(), add = (m) => found.add(m);
   page.on('pageerror', (e) => add('script error: ' + String(e.message).split('\n')[0]));
   page.on('console', (m) => { if (m.type() === 'error' && !QUIET.some((q) => q.test(m.text()))) add('console error: ' + m.text().slice(0, 160)); });
   try {
     await page.goto(ORIGIN + '/' + rel, { waitUntil: 'load', timeout: 30000 });
-    await page.waitForTimeout(300);
+    await quiet(page);
     const ok = await page.evaluate((t) => { if (!window.S4 || !S4.theme) return false; S4.theme.key = null; S4.theme(t); return true; }, preset.theme);
     if (!ok) add('S4.theme is not available on this page');
-    await page.waitForTimeout(350);
+    await quiet(page);
     /* colors transition when a dial changes: measure after they have arrived */
     await page.waitForFunction(() => !document.getAnimations().some((a) => { try { return (a.playState === 'running' || a.pending) && a.effect.getComputedTiming().iterations !== Infinity; } catch (e) { return false; } }), null, { timeout: 4000 }).catch(() => {});
     const views = await page.evaluate(() => [...new Set([...document.querySelectorAll('.s4-nav-item[data-view]')].map((a) => a.dataset.view))]);
@@ -1833,7 +1854,7 @@ async function runDialPage(browser, preset, rel, mode) {
     if (views.length) {
       for (const v of views) {
         await page.evaluate((v) => { const a = document.querySelector('.s4-app'); if (window.S4 && S4.app && a) S4.app.go(a, v); }, v);
-        await page.waitForTimeout(450);
+        await quiet(page);
         /* switching views can step the rail's action down or up (decision 0070), a State crossfade of its fill and its label:
            measured mid-crossfade under load, "New Note" read 2.67:1 (round 0067). Measure once every finite motion has arrived. */
         await page.waitForFunction(() => !document.getAnimations().some((a) => { try { return (a.playState === 'running' || a.pending) && a.effect.getComputedTiming().iterations !== Infinity; } catch (e) { return false; } }), null, { timeout: 4000 }).catch(() => {});
@@ -1847,12 +1868,12 @@ async function runDialPage(browser, preset, rel, mode) {
         const b = (await page.locator(sel).all()).slice(0, 3);
         for (const l of b) {
           if (!(await l.isVisible().catch(() => false))) continue;
-          try { await l.scrollIntoViewIfNeeded({ timeout: 1000 }); await l.click({ timeout: 1500 }); await page.waitForTimeout(380); } catch (e) { continue; }
+          try { await l.scrollIntoViewIfNeeded({ timeout: 1000 }); await l.click({ timeout: 1500 }); await quiet(page); } catch (e) { continue; }
           await page.waitForFunction(() => !document.getAnimations().some((a) => { try { return (a.playState === 'running' || a.pending) && a.effect.getComputedTiming().iterations !== Infinity; } catch (e) { return false; } }), null, { timeout: 4000 }).catch(() => {});
           (await page.evaluate(nestAudit, 8)).forEach((m) => add('open overlay: ' + m));
           (await page.evaluate(dialAudit, { dial: true })).forEach((m) => add('open overlay: ' + m));
           (await page.evaluate(contrastAudit)).forEach((m) => add('open overlay: ' + m));
-          await page.keyboard.press('Escape'); await page.waitForTimeout(320);
+          await page.keyboard.press('Escape'); await quiet(page);
           await page.mouse.click(2, 2).catch(() => {});
         }
       }
@@ -1860,7 +1881,7 @@ async function runDialPage(browser, preset, rel, mode) {
   } catch (e) { add('suite could not finish: ' + String(e.message).split('\n')[0].slice(0, 160)); if (process.env.SUITE_DEBUG) console.error(`${label}: ${e.stack || e.message}`); }
   if (found.size && SHOTS) { mkdirSync(join(root, 'tests/out'), { recursive: true }); await page.screenshot({ path: join(root, 'tests/out', label.replace(/[^\w.-]+/g, '_') + '.png') }).catch(() => {}); }
   await ctx.close();
-  ran++;
+  ran++; took.push([Date.now() - t0, label]);
   if (found.size) failures.push({ label, list: [...found] });
 }
 if (!process.argv.includes('--no-dials') && DIAL_BROWSER) {
@@ -1881,7 +1902,7 @@ if (want.includes('chromium') && !arg('preset', '') && targets.includes('templat
   if (b3) {
     const ctx = await b3.newContext({ viewport: { width: 820, height: 1000 }, hasTouch: true, isMobile: true, colorScheme: 'light' }), page = await ctx.newPage(), add = (m) => failures.push({ label: 'touch keyboard  templates/data-table.html', list: [m] });
     try {
-      await page.goto(ORIGIN + '/templates/data-table.html', { waitUntil: 'load', timeout: 30000 }); await page.waitForTimeout(900);
+      await arm(page); await page.goto(ORIGIN + '/templates/data-table.html', { waitUntil: 'load', timeout: 30000 }); await ready(page);
       const probe = () => page.evaluate(() => { const h = document.querySelector('.s4-table-hint'); if (!h) return null; const r = h.getBoundingClientRect(); return { coarse: matchMedia('(pointer: coarse)').matches, h: Math.round(r.height), op: +getComputedStyle(h).opacity, keys: h.hasAttribute('data-keys') }; });
       const a = await probe();
       if (!a) add('the data table has no keyboard hint');
@@ -1889,7 +1910,7 @@ if (want.includes('chromium') && !arg('preset', '') && targets.includes('templat
       else {
         if (a.h > 1) add(`the grid-keys hint takes ${a.h}px on a touch screen before any key is pressed (it stays collapsed until a keyboard is used)`);
         await page.evaluate(() => document.querySelector('.s4-table tbody tr[data-n]').focus());
-        await page.keyboard.press('ArrowDown'); await page.waitForTimeout(500);
+        await page.keyboard.press('ArrowDown'); await quiet(page);
         const b = await probe();
         if (!b.keys || b.h < 8 || b.op < 0.99) add(`the grid-keys hint did not appear on a touch screen after a key was used in the table (data-keys ${b.keys}, height ${b.h}px, opacity ${b.op})`);
       }
@@ -1908,15 +1929,15 @@ if (want.includes('chromium') && !arg('preset', '')) {
     const label = `skip link and F6  ${rel}`, add = (m) => failures.push({ label, list: [m] });
     const ctx = await b6.newContext({ viewport: { width: 1280, height: 800 }, colorScheme: 'light' }), page = await ctx.newPage();
     try {
-      await page.goto(ORIGIN + '/' + rel, { waitUntil: 'load', timeout: 30000 }); await page.waitForTimeout(700);
+      await arm(page); await page.goto(ORIGIN + '/' + rel, { waitUntil: 'load', timeout: 30000 }); await ready(page);
       const hash0 = await page.evaluate(() => location.hash);
-      await page.keyboard.press('Tab'); await page.waitForTimeout(100);
+      await page.keyboard.press('Tab'); await quiet(page);
       const skip = await page.evaluate(() => { const a = document.activeElement, r = a.getBoundingClientRect(), cs = getComputedStyle(a); return { is: a.matches('.s4-skip-link'), what: a.tagName.toLowerCase() + '.' + [...a.classList].join('.'), shown: r.top >= 0 && r.bottom <= innerHeight && r.width > 40, pill: parseFloat(cs.borderTopLeftRadius) >= 8 && cs.backgroundColor !== 'rgba(0, 0, 0, 0)', text: a.textContent.trim() }; });
       if (!skip.is) add(`the first Tab stop is ${skip.what}, not the skip link`);
       else {
         if (!skip.shown || !skip.pill) add(`the focused skip link is not a visible pill on screen (shown ${skip.shown}, pill ${skip.pill})`);
         if (skip.text !== 'Skip to Content') add(`the skip link says "${skip.text}", not "Skip to Content"`);
-        await page.keyboard.press('Enter'); await page.waitForTimeout(250);
+        await page.keyboard.press('Enter'); await quiet(page);
         const at = await page.evaluate(() => { const a = document.activeElement; return { main: !!(a && a.closest('main, [role="main"]')), what: a ? a.tagName.toLowerCase() + '.' + [...a.classList].join('.') : 'nothing', hash: location.hash }; });
         if (!at.main) add(`Enter on the skip link left the focus on ${at.what}, not on main`);
         if (at.hash !== hash0) add(`the skip link changed the address to ${at.hash}`);
@@ -1927,14 +1948,14 @@ if (want.includes('chromium') && !arg('preset', '')) {
         let i0 = await now(); if (i0 < 0) { await page.evaluate(() => { const m = document.querySelector('main'); m.setAttribute('tabindex', '-1'); m.focus(); }); i0 = await now(); }
         const seen = [];
         for (let k = 1; k <= regions.length; k++) {
-          await page.keyboard.press('F6'); await page.waitForTimeout(80);
+          await page.keyboard.press('F6'); await quiet(page);
           const i = await now(), want = (i0 + k) % regions.length; seen.push(i);
           if (i !== want) { add(`F6 ${k} time(s) from ${regions[i0]} went to ${i < 0 ? 'nothing in a region' : regions[i]}, not ${regions[want]} (regions: ${regions.join(', ')})`); break; }
         }
-        await page.keyboard.press('Shift+F6'); await page.waitForTimeout(80);
+        await page.keyboard.press('Shift+F6'); await quiet(page);
         const back = await now(), wantBack = (i0 - 1 + regions.length) % regions.length;
         if (back !== wantBack) add(`Shift+F6 from ${regions[i0]} went to ${back < 0 ? 'nothing in a region' : regions[back]}, not ${regions[wantBack]}`);
-        await page.keyboard.press('Control+F6'); await page.waitForTimeout(80);
+        await page.keyboard.press('Control+F6'); await quiet(page);
         if (await now() !== i0) add(`Ctrl+F6 did not move on to ${regions[i0]}`);
         if (await page.evaluate(() => document.activeElement === document.body)) add('F6 left the focus on <body>');
       } else if (/data-window/.test(readFileSync(join(root, rel), 'utf8'))) add(`a desktop app with ${regions.length} F6 region(s) (S4.desktop.regions): it needs the desktop pack and at least a rail or menu bar beside main`);
@@ -1955,7 +1976,7 @@ if (want.includes('chromium') && !arg('preset', '') && targets.includes('templat
       if (!mine(label)) continue;
       const ctx = await b5.newContext({ viewport: { width, height: 900 }, colorScheme: 'light' }), page = await ctx.newPage();
       try {
-        await page.goto(ORIGIN + '/templates/data-table.html', { waitUntil: 'load', timeout: 30000 }); await page.waitForTimeout(900);
+        await arm(page); await page.goto(ORIGIN + '/templates/data-table.html', { waitUntil: 'load', timeout: 30000 }); await ready(page);
         const st = await page.evaluate(() => {
           const t = document.getElementById('ln-table'), w = t.closest('.s4-table-wrap'), wr = w.getBoundingClientRect();
           const th = t.querySelector('th[data-field="status"]'), r = th.getBoundingClientRect();
@@ -1965,20 +1986,20 @@ if (want.includes('chromium') && !arg('preset', '') && targets.includes('templat
         if (st.scrolls > 1) add(`the table still scrolls ${st.scrolls}px sideways after folding ${st.folded.join(', ') || 'nothing'}`);
         if (width < 1600 && !st.folded.length) add('nothing folded although the columns are wider than the window');
         if (st.folded.length) {
-          await page.click('[data-menu="ln-columns"]'); await page.waitForTimeout(300);
+          await page.click('[data-menu="ln-columns"]'); await quiet(page);
           const menu = await page.evaluate((f) => f.map((x) => { const it = document.querySelector(`#ln-columns [value="${x}"]`); return it ? `${x}:${it.getAttribute('aria-checked')}:${/Folded to Fit/.test(it.textContent)}` : `${x}:missing`; }), st.folded);
           menu.filter((m) => !m.endsWith(':false:true')).forEach((m) => add(`a folded column is not listed unticked with "Folded to Fit" in the Columns menu (${m})`));
-          await page.keyboard.press('Escape'); await page.waitForTimeout(250);
-          await page.evaluate(() => document.querySelector('#ln-table .s4-table-expand').click()); await page.waitForTimeout(400);
+          await page.keyboard.press('Escape'); await quiet(page);
+          await page.evaluate(() => document.querySelector('#ln-table .s4-table-expand').click()); await quiet(page);
           const shown = await page.evaluate(() => [...document.querySelectorAll('#ln-table .s4-table-detail .s4-table-folded dt')].map((d) => d.textContent));
           const want = await page.evaluate((f) => f.map((x) => document.getElementById('ln-table')._s4cols.col(x).label), st.folded);
           if (want.join('|') !== shown.join('|')) add(`a row's details show the folded columns as [${shown.join(', ')}], not [${want.join(', ')}]`);
           /* keep every folded column: the table scrolls and the cue shows on the side with more */
-          await page.evaluate((f) => { const c = document.getElementById('ln-table')._s4cols; f.forEach((x) => c.hide(x, false)); }, st.folded); await page.waitForTimeout(600);
+          await page.evaluate((f) => { const c = document.getElementById('ln-table')._s4cols; f.forEach((x) => c.hide(x, false)); }, st.folded); await quiet(page);
           const cue = () => page.evaluate(() => { const w = document.getElementById('ln-table').closest('.s4-table-wrap'), o = (s) => +getComputedStyle(w.querySelector(`.s4-table-cue > [data-side="${s}"]`)).opacity; return { more: w.scrollWidth - w.clientWidth, start: o('start'), end: o('end') }; });
           const a = await cue();
           if (a.more > 1 && (a.end < 0.99 || a.start > 0.01)) add(`with kept columns the table scrolls ${a.more}px but the cue is start ${a.start}, end ${a.end} (the end side must show)`);
-          await page.evaluate(() => { const w = document.getElementById('ln-table').closest('.s4-table-wrap'); w.scrollLeft = w.scrollWidth; }); await page.waitForTimeout(600);
+          await page.evaluate(() => { const w = document.getElementById('ln-table').closest('.s4-table-wrap'); w.scrollLeft = w.scrollWidth; }); await quiet(page);
           const b = await cue();
           if (b.more > 1 && (b.start < 0.99 || b.end > 0.01)) add(`scrolled to the end the cue is start ${b.start}, end ${b.end} (the start side must show, the end must not)`);
         }
@@ -1991,9 +2012,9 @@ if (want.includes('chromium') && !arg('preset', '') && targets.includes('templat
       if (!mine(label)) continue;
       const ctx = await b5.newContext({ viewport: { width: 1280, height: 900 }, colorScheme: scheme }), page = await ctx.newPage();
       try {
-        await page.goto(ORIGIN + '/templates/data-table.html', { waitUntil: 'load', timeout: 30000 }); await page.waitForTimeout(700);
+        await arm(page); await page.goto(ORIGIN + '/templates/data-table.html', { waitUntil: 'load', timeout: 30000 }); await ready(page);
         await page.evaluate((d) => { document.documentElement.dir = d; const c = document.getElementById('ln-table')._s4cols; ['family', 'drawer'].forEach((x) => c.hide(x, false)); }, dir);
-        await page.waitForTimeout(600); await page.keyboard.press('Shift');
+        await quiet(page); await page.keyboard.press('Shift');
         const found = await page.evaluate(ringAudit);
         if (!found.length && !(await page.evaluate(() => { const w = document.getElementById('ln-table').closest('.s4-table-wrap'); return w.scrollWidth > w.clientWidth + 12; }))) add('the table did not scroll sideways with two kept columns, so the pinned cells were never over the ring');
         found.forEach(add);
@@ -2018,9 +2039,9 @@ if (want.includes('chromium') && !arg('preset', '') && targets.includes('templat
       const ctx = await b4.newContext({ viewport: { width: 1280, height: 800 }, colorScheme: 'light' }), page = await ctx.newPage();
       await page.addInitScript((pf) => { window.__acts = []; window.orionShell = { name: 'electron', platform: pf, setMenu() {}, windowAction(a) { window.__acts.push(a); }, onMenu() {}, onWindowState(fn) { window.__state = fn; } }; }, platform);
       try {
-        await page.goto(ORIGIN + '/templates/desktop-app.html', { waitUntil: 'load', timeout: 30000 }); await page.waitForTimeout(600);
+        await arm(page); await page.goto(ORIGIN + '/templates/desktop-app.html', { waitUntil: 'load', timeout: 30000 }); await ready(page);
         await page.evaluate(([src, d]) => { document.documentElement.dir = d; (0, eval)(src); window.__state({ focused: true, fullscreen: false, maximized: false, controls: window.orionShell.platform === 'mac' ? 'system' : 'own' }); }, [bridge, dir]);
-        await page.waitForTimeout(300);
+        await quiet(page);
         const shown = await page.evaluate(() => { const c = document.querySelector('.s4-titlebar .s4-window-controls'); return !!(c && c.getClientRects().length && c.getBoundingClientRect().width); });
         if (platform === 'mac') { if (shown) add('a Mac shell shows the page\'s window controls (the system draws the traffic lights)'); await ctx.close(); continue; }
         if (!shown) { add('a frameless Windows shell did not show the page\'s window controls'); await ctx.close(); continue; }
@@ -2030,10 +2051,10 @@ if (want.includes('chromium') && !arg('preset', '') && targets.includes('templat
         const fill = (sel) => page.evaluate((q) => { const s = getComputedStyle(document.querySelector(q), '::before'); return parseFloat(s.opacity) > 0.5 ? s.backgroundColor : 'hidden'; }, sel);   /* the layer fades with opacity (decision 0086) */
         const probe = await page.evaluate(() => { const i = document.createElement('i'); i.style.cssText = 'position:absolute;background:var(--s4-color-window-close)'; document.body.appendChild(i); const c = getComputedStyle(i).backgroundColor; i.remove(); return c; });
         const closeSel = '.s4-titlebar [data-window-action="close"]';
-        await page.mouse.move(640, 400); await page.waitForTimeout(300);   /* the pointer starts at 0,0: in right-to-left that is over Close */
+        await page.mouse.move(640, 400); await quiet(page);   /* the pointer starts at 0,0: in right-to-left that is over Close */
         if (await fill(closeSel) === probe) add('Close is red at rest (decisions 0072, 0086: red only on hover and press)');
         const box = await (await page.$(closeSel)).boundingBox();
-        await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2); await page.waitForTimeout(400);
+        await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2); await quiet(page);
         if (await fill(closeSel) !== probe) add(`Close does not turn Windows' red (--s4-color-window-close) on hover (${await fill(closeSel)}, decision 0086)`);
         /* decision 0077: hovered, Close's layer is as far from the window's top edge as from its end edge (within 1px), and
            its outer corner is concentric with the window's (a restored Windows 11 window is rounded at 8) */
@@ -2044,7 +2065,7 @@ if (want.includes('chromium') && !arg('preset', '') && targets.includes('templat
         const drawn = await page.evaluate(() => [...document.querySelectorAll('.s4-titlebar .s4-window-control')].map((b) => { const i = b.querySelector(':scope > .s4-icon[data-window-icon]'), svg = i && i.querySelector('svg'); if (!svg) return b.dataset.windowAction + ' (no icon)'; const g = svg.getBBox(), k = svg.getBoundingClientRect().width / 24, span = Math.max(g.width, g.height) * k; return span >= 9 && span <= 11 ? i.getAttribute('data-icon') : `${i.getAttribute('data-icon')} (${span.toFixed(1)}px)`; }).join(' '));
         if (drawn !== 'window-minimize window-maximize window-close') add(`the window controls draw ${drawn}, not the window-minimize, window-maximize and window-close marks at Windows' 10px (decisions 0074, 0086)`);
         const g1 = await glyph();
-        await page.evaluate(() => window.__state({ focused: true, fullscreen: false, maximized: true, controls: 'own' })); await page.waitForTimeout(200);
+        await page.evaluate(() => window.__state({ focused: true, fullscreen: false, maximized: true, controls: 'own' })); await quiet(page);
         const lab = await page.evaluate((q) => document.querySelector(q).getAttribute('aria-label'), maxSel);
         if (lab !== 'Restore') add(`maximized, Maximize is labelled "${lab}", not Restore`);
         if (await glyph() !== 'window-restore') add(`maximized, Maximize draws ${await glyph()}, not the window-restore icon (was ${g1})`);
