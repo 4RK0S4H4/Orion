@@ -79,6 +79,8 @@
      bad-group-label-copy.html  a button group whose labels' copies in the ink drift off their options mid-slide (decision 0112)
      bad-chip-selected.html  a selected chip under 3:1 from an unselected one (decision 0105, 2026-12-16)
      bad-chip-invisible.html  chips in a card painted the card's own color, so there is no chip to see (round 0104)
+     bad-site-tap.html  a site page's own links, 20px tall lines of text, too small for a finger at 390 (decision 0121)
+     bad-site-field.html  a site sign-up form set compact, a 14px field Safari zooms into when focused (decision 0121)
      loud-beside.html   accent tonal and text buttons beside a filled main action, and in a site header (a warning, decision 0085)
      bad-app-tokens.html  a var() of an invented --s4- token with a fallback, a declared --s4- name, an inset box-shadow (decision 0104)
      bad-flat-rows.html  a segmented list in a box of the same tone: rows 1.00:1 from their surface (decision 0106)
@@ -194,6 +196,8 @@ const CASES = [
   ['bad-select-place.html', /mid-motion \(select opening, landed\): the list of the select "Category" starts 12px from the field's left \(start\) edge/, 'a select whose list is offset from its field (issue 193)'],
   ['bad-checkbox-round.html', /the checkbox [^\n]*\("Email Alerts"\) is drawn round \(corner \d+px on a 20px box\): a checkbox is a rounded square, only a radio is round/, 'a checkbox drawn as a circle (GitHub #8)'],
   ['bad-glass-size.html', /the jump pill \([^\n]*is at least 48px tall: small glass is one pill in three heights[^\n]*\(glass size\)/, 'a jump pill off the family\'s heights (decision 0102)'],
+  ['bad-site-tap.html', /a\.bt-link "North Shore" is a \d+x\d+ target: on a phone everything you tap on a site page is at least 44 by 44[^\n]*\(small target\)/, 'a site page\'s own links too small to tap on a phone (decision 0121)'],
+  ['bad-site-field.html', /input#bf-email has 14px text: Safari on a phone zooms the page in[^\n]*\(field zoom\)/, 'a site field under 16px that Safari zooms into (decision 0121)'],
   ['bad-amount-decimals.html', /the decimals of the amount "\$1,284\.50" are [\d.]+px beside a whole part of [\d.]+px[^\n]*\(small decimals\)/, 'a hero figure with shrunken decimals (decision 0102)'],
   ['bad-wide-only.html', /div\.s4-card-actions is data-wide-only but holds button\.s4-button "Book This Trip"[^\n]*\(wide only\)/, 'a button hidden in a narrow box by data-wide-only (decision 0109)'],
   ['bad-ua-border.html', /draws the browser's own outset border \(2px\): nothing is outlined/, 'a Orion button showing the browser\'s default outset border'],

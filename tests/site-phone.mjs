@@ -179,7 +179,8 @@ function panelState({ sel, I }) {
     expanded: b.getAttribute('aria-expanded'), open: m.hasAttribute('data-open'), shown: m.getClientRects().length > 0 && cs.display !== 'none',
     top: r.top, bottom: r.bottom, left: r.left, right: r.right, headerBottom: hb, buttonBottom: br.bottom, buttonCovered: !!hit && !b.contains(hit) && m.contains(hit),
     glass: /blur/.test(bf), edge: cs.boxShadow !== 'none' || (cs.outlineStyle !== 'none' && parseFloat(cs.outlineWidth) > 0) || parseFloat(cs.borderTopWidth) > 0,
-    short: rows.filter((e) => e.getBoundingClientRect().height < 43.5).map((e) => `${e.textContent.trim().slice(0, 16)} ${Math.round(e.getBoundingClientRect().height)}`),
+    short: rows.map((e) => { let h = e.getBoundingClientRect().height; const a = getComputedStyle(e, '::after'); if (a.content !== 'none' && a.position === 'absolute') h = Math.max(h, parseFloat(a.height) || 0); return [e, h]; })
+      .filter(([, h]) => h < 43.5).map(([e, h]) => `${e.textContent.trim().slice(0, 16)} ${Math.round(h)}`),   /* the hit area, as for every target: a button's ::after is its 48px target */
     focusIn: m.contains(document.activeElement), focusOnButton: document.activeElement === b, vh: innerHeight, vw: innerWidth,
   };
 }
@@ -235,9 +236,12 @@ async function panelFlow(p, sel, label, I, page, view, y) {
     }
     return null;
   }, { sel, I });
+  /* the tap may land on anything: its click is cancelled, so it follows no link; the panel closes on the touch itself */
+  await p.evaluate(() => document.addEventListener('click', (e) => e.preventDefault(), { capture: true, once: true }));
   if (at) await p.touchscreen.tap(at[0], at[1]); else await p.keyboard.press('Escape');
   await Q.quiet(p);
   s = await p.evaluate(panelState, { sel, I });
+  if (!s) { fail('a tap outside left the page'); return r; }
   if (s.expanded !== 'false' || s.shown) fail('a tap outside did not close it');
   /* Escape, focus back on the button */
   await scrollTo(p, y);
@@ -277,9 +281,14 @@ for (const page of PAGES) {
     const stuck = await p.evaluate(header, I);
     await scrollTo(p, 0);
     /* the menu at the top of the page and scrolled; the docs panel at the top (its button scrolls with the page) */
-    const menuTop = await panelFlow(p, '.s4-site-menu-button', 'menu', I, page, v.name, 0);
-    const menuDown = menuTop ? await panelFlow(p, '.s4-site-menu-button', 'menu', I, page, v.name, Math.min(900, docH)) : null;
-    const docs = await panelFlow(p, '[data-site-panel]', 'docs panel', I, page, v.name, 0);
+    const url = p.url().split('#')[0], flow = async (sel, label, y) => {
+      const r = await panelFlow(p, sel, label, I, page, v.name, y).catch((e) => { bad(page, v.name, `${label}: the test could not go on: ${e.message.split('\n')[0]}`); return { ok: false }; });
+      if (p.url().split('#')[0] !== url) { bad(page, v.name, `${label}: the page left for ${p.url()}`); await p.goto(url, { waitUntil: 'load' }); await Q.ready(p); }
+      return r;
+    };
+    const menuTop = await flow('.s4-site-menu-button', 'menu', 0);
+    const menuDown = menuTop ? await flow('.s4-site-menu-button', 'menu', Math.min(900, docH)) : null;
+    const docs = await flow('[data-site-panel]', 'docs panel', 0);
     await scrollTo(p, docH);
     const end = await p.evaluate(measure, I);   /* the footer, read at the end of the page */
     await ctx.close();

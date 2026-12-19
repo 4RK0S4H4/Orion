@@ -867,6 +867,11 @@ Do, then offer Undo, instead of "Are you sure?".
   other icon name fetches `icons-solar.js` once), never the app bundle unless they need a part it leaves out (`npm run
   check` fails a site template that uses one). [0066, 0068]
 - `data-density="roomy"` is for sites only (§5). [0056]
+- On a phone [0121]: the header carries the top safe area (an announcement above it takes it instead); the side padding
+  includes the side safe area; the menu and the docs panel open under the header and the button that opened them
+  (`--_below`), never over them, and stop short of the home indicator and the sides; everything you tap is at least 44 by
+  44 (a link in running text aside: footer links a full row on a coarse pointer, headings that are links padded); fields
+  have 16px text or more (Safari zooms into a smaller one). `npm run test:sitephone`; the page checker's `phone.mjs`.
 - Five site templates: landing, pricing, blog, docs, site (studio). [0057]
 
 ## 15. Bundles, packs and budgets

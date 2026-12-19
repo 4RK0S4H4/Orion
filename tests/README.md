@@ -51,6 +51,16 @@ runs one check again and again (four at a time loads the runner like the suite's
    fetched twice (the font preloaded with `?v=` and asked for again without it was review 5's N1), a failed request, and Orion files
    that transfer more than the page kind's budget in `scripts/budgets.mjs` (site total; lean bundle, font and icons; full bundle).
 
+7b. **`npm run test:sitephone`** (`tests/site-phone.mjs`, round 122, decision 0121, GitHub #32, under a minute): every site page
+   (the landing, blog, docs, pricing and site templates and the hub) as an iPhone (390 and 430, touch, Safari's user agent),
+   upright with no inset, as a Home Screen page (59px top, 34px bottom) and on its side (812 wide, 50px each side). The safe
+   areas are simulated: each page is served under `/_inset/<top>,<right>,<bottom>,<left>/` and every `env(safe-area-inset-*)`
+   in the CSS and pages served is rewritten to those pixels. One table in the log: sideways scroll, targets under 44, smallest
+   text, fields under 16px, headings that split a word, the header (solid at rest, glass with its bottom line once content is
+   under it, clear of the safe areas), the menu and docs panel (under the header and their button, inside the safe areas,
+   glass, rows 44 tall, closed by a second tap, a tap outside, Escape with focus back and a link), tables, code, the footer.
+   Chromium in `site-misc`, WebKit in the second WebKit shard (`--browser=webkit`).
+
 8. **Round 0066 additions to `test:suite`** (Chromium): `ringAudit` (issue 113: a focused table row's ring shows on all four sides,
    never under a pinned cell or the scroll-edge cue; also in the page checker, proven by `tests/fixtures/bad-row-ring.html`) on every
    desktop page and on Linnea left to right and right to left, light and dark; a scroll-edge cue on every table that hides columns to one

@@ -1,0 +1,34 @@
+/* A website on a phone (issue #32, decision 0121). Shared by the page checker (check.mjs, its 390 view) and the checker
+   proofs (tests/checker.mjs). Only on a site page (body.s4-site); tests/site-phone.mjs measures the same and more on the
+   site templates, with the safe areas of an iPhone.
+     const problems = await phoneAudit(page);
+   - every control you tap is at least 44 by 44 (its hit area: a button's ::after counts), except a link inside running
+     text, which follows its text;
+   - a field's text is at least 16px, or Safari zooms the whole page in when the field is focused. */
+export async function phoneAudit(page) {
+  return page.evaluate(() => {
+    const out = [];
+    if (!document.body.classList.contains('s4-site') || innerWidth >= 600) return out;
+    const name = (e) => { let s = e.tagName.toLowerCase(); if (e.id) s += '#' + e.id; else if (typeof e.className === 'string' && e.className.trim()) s += '.' + e.className.trim().split(/\s+/).slice(0, 2).join('.'); const t = (e.getAttribute('aria-label') || e.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 24); return t ? `${s} "${t}"` : s; };
+    const shown = (e) => {
+      if (e.closest('[hidden], [inert], [aria-hidden="true"], .s4-visually-hidden, .s4-skip-link')) return false;
+      const r = e.getBoundingClientRect(), cs = getComputedStyle(e);
+      return r.width >= 2 && r.height >= 2 && cs.visibility !== 'hidden' && +cs.opacity > 0.05;
+    };
+    const inText = (a) => { const p = a.parentElement; return getComputedStyle(a).display === 'inline' && p && p.textContent.trim().length > a.textContent.trim().length + 2; };
+    for (const e of document.querySelectorAll('a[href], button, input:not([type="hidden"]), select, textarea, summary, [role="button"], [role="tab"], [role="switch"]')) {
+      if (!shown(e) || e.disabled || (e.tagName === 'A' && inText(e))) continue;
+      const host = e.matches('input, select, textarea') && e.closest('label, .s4-text-field, .s4-switch, .s4-checkbox, .s4-radio, .s4-slider, .s4-search');
+      let { width: w, height: h } = (host || e).getBoundingClientRect();
+      for (const ps of ['::before', '::after']) { const cs = getComputedStyle(e, ps); if (cs.content !== 'none' && cs.position === 'absolute') { w = Math.max(w, parseFloat(cs.width) || 0); h = Math.max(h, parseFloat(cs.height) || 0); } }
+      if (w < 43.5 || h < 43.5) out.push(`${name(e)} is a ${Math.round(w)}x${Math.round(h)} target: on a phone everything you tap on a site page is at least 44 by 44, a link in running text aside (Orion's site parts are; give a page's own link the room, e.g. min-block-size: var(--s4-size-touch-target)) (decision 0121) (small target)`);
+    }
+    for (const e of document.querySelectorAll('input:not([type="checkbox"], [type="radio"], [type="range"], [type="hidden"], [type="color"], [type="file"], [type="button"], [type="submit"], [type="reset"], [type="image"]), select, textarea')) {
+      const box = e.closest('label, .s4-text-field, .s4-search') || e;
+      if (!shown(box)) continue;
+      const fs = parseFloat(getComputedStyle(e).fontSize);
+      if (fs < 16) out.push(`${name(e)} has ${fs}px text: Safari on a phone zooms the page in when a field under 16px is focused (decision 0121; a compact density is for a desktop window) (field zoom)`);
+    }
+    return out;
+  });
+}

@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Known Bad: A Field Safari Zooms Into</title>
+<!-- Known-bad fixture (round 122, decision 0121). tests/checker.mjs expects the page checker to FAIL on this page: a site page
+     sets its sign-up form compact, so the field's text is 14px and Safari on a phone zooms the whole page in when it is
+     focused. Never "fix" it. -->
+<link rel="stylesheet" href="../../components/orion.site.min.css">
+</head>
+<body class="s4-site">
+<main id="main">
+  <section class="s4-site-section" aria-labelledby="h">
+    <h1 class="s4-site-title" id="h">The Monthly Letter</h1>
+    <form class="s4-site-signup" data-density="compact" onsubmit="return false">
+      <div class="s4-text-field"><input id="bf-email" type="email" autocomplete="email"><label for="bf-email">Email</label></div>
+      <button class="s4-button" type="submit">Subscribe</button>
+    </form>
+  </section>
+</main>
+<script src="../../components/orion.site.min.js"></script>
+</body>
+</html>

@@ -20,6 +20,10 @@ from `landing.html`, `site.html`, `pricing.html`, `blog.html` (+ `article.html` 
   (`inert`, `role="img"`, an `aria-label`), covers set in type on a tone, or the media empty state. Real images get
   `width`, `height`, `loading="lazy"` below the first screen, inside a `.s4-media-box` with a ratio.
 - **Glass** only on the site header (once content scrolls under it) and the phone menu panel. No shadows or outlines.
+- **On a phone (decision 0121):** keep `viewport-fit=cover` (the templates have it): the header, the menu and the docs
+  panel clear the status bar, the home indicator and the notch on their own. Everything you tap is 44 by 44 or more (a link
+  inside a sentence aside); a page's own link list gets `min-block-size: var(--s4-size-touch-target)`. Fields keep 16px
+  text (no compact density on a site's forms), or Safari zooms in when one is focused. The checker fails both.
 - **Files (decision 0066):** link `inter-site.woff2` (preload), `orion.site.min.css`, the brand file, then
   `icons-site.js` and `orion.site.min.js` (both `defer`; copy `icons-solar.js` beside them for an icon the templates do not use): about 141 KB gzip in all, each file fetched once (`npm run test:network`). It has the site kit and what a site
   normally shows (buttons, groups, tabs, cards, lists, accordion, static table, stat, ring, meter, prose, code, field

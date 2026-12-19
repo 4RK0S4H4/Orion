@@ -17,6 +17,9 @@ It also warns on more than one filled action on the first screen (0070), and fai
 
 It fails a chart with no table of its numbers (a bare `data-no-table`; `data-no-table="#id"` must name a table on the page) and a chart drawn by hand in SVG whose marks have fixed colors: draw it with `.s4-chart` and `data-chart` (decision 0118).
 
+On a site page (`body.s4-site`) at 390 it fails anything you tap that is under 44 by 44 (a link inside running text
+aside; a button's 48px hit area counts) and a field with text under 16px, which Safari zooms into (decision 0121).
+
 Also check by eye: one filled button per area, Title Case labels, status words, the nav bar on a phone and the rail on a
 desktop, and both themes.
 
