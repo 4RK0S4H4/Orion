@@ -4399,7 +4399,9 @@ S4.register('accordion', function (scope) {
   /* text width, measured in the svg it will be drawn in (a guess when nothing is laid out yet) */
   function measurer(svg) {
     var t = svgEl('text', { class: 's4-chart-axis', x: -999, y: -999 }, svg);
-    return function (s, cls) { t.setAttribute('class', cls || 's4-chart-axis'); t.textContent = s; var w = 0; try { w = t.getComputedTextLength(); } catch (e) {} return w || String(s).length * 7; };
+    var f = function (s, cls) { t.setAttribute('class', cls || 's4-chart-axis'); t.textContent = s; var w = 0; try { w = t.getComputedTextLength(); } catch (e) {} return w || String(s).length * 7; };
+    f.done = function () { t.remove(); };
+    return f;
   }
   /* words that do not fit a width go on more lines (never cut, never split) */
   function lines(s, max, tw) {
@@ -4415,6 +4417,7 @@ S4.register('accordion', function (scope) {
     var before = el._s4labels, fresh = !!data && before != null;   /* new data for a chart already drawn */
     if (data) el._s4data = data;
     var all = K.read(el), type = el.getAttribute('data-type') || 'column', stack = el.hasAttribute('data-stack'), nAll = all.series.length;
+    if (!all.labels.length) all.labels = (all.series[0] ? all.series[0].values : []).map(function (v, i) { return String(i + 1); });   /* a spark's points have no names: number them for its table */
     el._s4labels = all.labels.join('\n');
     var off = el._s4off || {};
     var d = { labels: all.labels, series: all.series.map(function (s, i) { s.ci = i; return s; }).filter(function (s) { return !off[s.name]; }) };
@@ -4505,7 +4508,7 @@ S4.register('accordion', function (scope) {
       var rowsH = labelLines.map(function (ll) { return beside ? Math.max(rowBars, 16) + 14 : ll.length * 16 + 4 + rowBars + 14; });
       var padT = 6, axisH = 22; H = padT + rowsH.reduce(function (a, b) { return a + b; }, 0) + axisH;
       var Xb = function (v) { return padL + (v - lo) / (hi - lo || 1) * pw; };
-      tk.forEach(function (t) { var x = Xb(t); svgEl('line', { x1: r1(x), x2: r1(x), y1: padT, y2: H - axisH, class: t === 0 ? 's4-chart-base' : 's4-chart-grid' }, grid); text(grid, x, H - 6, short(t), t === hi && x > W - 20 ? 'end' : 'middle'); });
+      tk.forEach(function (t) { var x = Xb(t); svgEl('line', { x1: r1(x), x2: r1(x), y1: padT, y2: H - axisH, class: t === 0 ? 's4-chart-base' : 's4-chart-grid' }, grid); text(grid, x, H - 6, short(t), t === hi && x > W - 20 ? 'end' : t === lo && x < 20 ? 'start' : 'middle'); });
       var y = padT;
       d.labels.forEach(function (l, i) {
         var top = y, by = beside ? y + (rowsH[i] - rowBars) / 2 : y + labelLines[i].length * 16 + 4;
@@ -4586,11 +4589,13 @@ S4.register('accordion', function (scope) {
 
     /* the description, the table, right-to-left, the size and Reveal */
     function finish(tableKind, rows) {
+      tw.done();
       desc.textContent = summary + (spark ? '' : '. Use the arrow keys to move from point to point.');
       svg.setAttribute('height', H); svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
       if (!el.hasAttribute('data-no-table')) {
         K.table(el, rows, fmt, name);
         var tb = el.querySelector(':scope > .s4-chart-toggle'), wrap = el.querySelector(':scope > .s4-chart-table');
+        if (tb && tb.nextElementSibling !== plot) el.insertBefore(tb, plot);   /* it sits at the top end: it comes before the chart in focus order too */
         if (tableKind === 'hidden' && tb) { tb.hidden = true; wrap.hidden = false; wrap.classList.add('s4-visually-hidden'); }
       }
       if (rtl) {

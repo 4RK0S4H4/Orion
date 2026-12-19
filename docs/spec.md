@@ -109,6 +109,11 @@ stale: fix this page. Where this page and the code disagree, see [Discrepancies]
 - Kinds of things take `--s4-category-1…6`, always named in words too; drawings of real objects take the fixed roles;
   seams `--s4-space-hairline` (2px). [0060]
 - Charts: one series is the accent; several take `--s4-chart-1…6`; a table view always. [0051]
+- Charts of the charts pack (`data-chart`) wear `--s4-series-1…6`: the accent, then five colors the color kit finds from the
+  seed (each 3:1 or more on every surface a chart sits on, in light, dark and high contrast, neutral or tinted, and every two
+  6 or more apart in OKLab under normal, protan, deutan and tritan vision, neighbours 8; `check:charts`), or with no seed a
+  quiet palette found the same way (`components/charts/series.css`, generated). A series keeps its color when others are
+  switched off. Never a chart drawn by hand in fixed colors (the page checker fails it). [0118]
 - Code is `.s4-code` with the fixed `--s4-syntax-*` colors, never colored by hand (proven on 282 tinted schemes). [0061]
 - An empty checkbox or radio uses `--s4-color-control` (3:1). Placeholders are `on-surface-variant` at 85%. [0044]
 
@@ -577,6 +582,16 @@ Do, then offer Undo, instead of "Are you sure?".
 - `.s4-meter` is a labelled track; `.s4-board` is lanes of cards (Alt+arrows, add in place, never drag-only). [0063]
 - In tables an empty resting checkbox is a quiet dot. [0063]
 - Charts: one series accent, several `--s4-chart-1…6`, a table view always, columns at most 16 wide. [0051, 0070]
+- **The charts pack [0118]:** a chart with `data-chart` (charts pack, which needs the data pack) is drawn by the pack: `line`,
+  `area`, `column`, `bar` side by side or stacked (`data-stack`), `donut`, `meter` (`data-max`, `data-target`), `spark`; one
+  without it is the data pack's chart, unchanged. Fully round data ends (columns 16 wide at most, bars 20 thick, 12 each side by
+  side; stacked parts a 2px gap, the round end on top), lines a monotone curve at 60% (never past a value), gridlines
+  `outline-variant` at half strength with a firm zero line, Inter tabular figures, one number on what matters (HTML, so it
+  rolls). Reveal once when first seen after the page's first drawing (transform and opacity; a line uncovered by a clip that
+  grows by transform), numbers roll on new values for the same labels, new labels and reduced motion instant. Every chart: an
+  image named by its title with a `<desc>`, focusable (a spark is not), arrow keys point to point (Home, End, Escape), a tap
+  shows the readout, a table of its numbers (the Table button; a spark or a meter keeps one for screen readers); names wrap
+  above bars rather than being cut. A table elsewhere replaces the chart's only when `data-no-table="#id"` names it.
 - Made from Orion's rules for apps: `.s4-ring`, `.s4-milestones`, `.s4-month` (marks: today, dot, band, flag),
   `.s4-timeline`. [0053]
 - **Hero figures [0102]:** `.s4-amount` (data pack): tight tabular display figures (`data-size="hero"` display-large; otherwise the
@@ -782,7 +797,8 @@ Do, then offer Undo, instead of "Are you sure?".
 ## 13. Reach
 
 - **Right-to-left**: `dir="rtl"` mirrors everything; logical properties only; directional icons flip (`data-mirror`,
-  `data-mirror="off"`); charts keep their physical axes. [0058]
+  `data-mirror="off"`); the data pack's charts keep their physical axes [0058]; a chart of the charts pack mirrors (time from
+  the right, the value axis on the right, bars growing to the left, the left arrow moving forward) [0118].
 - **Print is light**: dark is screen-only; `components/base/print.css` gives a white page and hides chrome;
   `data-s4-print="hide"` hides anything else. [0058]
 - **Text grows, it is not cut**: controls use `min-block-size`; labels wrap; tabs scroll. **Truncation only in six
@@ -818,8 +834,8 @@ Do, then offer Undo, instead of "Are you sure?".
   `commands`), `direct` (direct, board), `inputs` (date-picker, combobox, tag-input, upload, color-field, number-field,
   code-field, time-field, rating, password, inline-edit, jump-pill, media-overlay, fast-index, picture), `sitekit` (site), `copy`
   (copy boxes, a field's Copy, Copy All, batches, generated text, tables that copy; 0099), `fit` (`data-wide-only`, `data-adapt`;
-  0109), `imagecolor` (`S4.theme.fromImage`, `.s4-image-color`; 0108). A pack never relies on another except through
-  core. `node scripts/packs.mjs page.html` lists them; the page checker and `npm run check` fail too few or too many. [0069]
+  0109), `imagecolor` (`S4.theme.fromImage`, `.s4-image-color`; 0108), `charts` (charts with `data-chart`; needs `data`;
+  0118). A pack never relies on another except through core, apart from `desktop` (needs `commands`) and `charts` (needs `data`). `node scripts/packs.mjs page.html` lists them; the page checker and `npm run check` fail too few or too many. [0069]
 - `orion.css`/`orion.js` and `orion.min.*` load everything: prototypes and the Showcase. `orion.css`/`orion.js` are the readable source, with comments; a page shown to people loads the same code as `orion.min.css`/`orion.min.js` (the Showcase and the brand trial do, round 115: 196 KB of Orion transferred instead of 344). [0069]
 - **Framework apps** with no `orion.js` link `orion.tokens.min.css` (tokens, modes, dials and base only; core replaces it
   once components arrive) and `orion.input.min.js` (sets `data-s4-input` / `data-s4-focus`). The base layer leaves an app's
@@ -841,10 +857,10 @@ Do, then offer Undo, instead of "Are you sure?".
   |---|---|
   | Site | css 44, js 30, font 70, icons 12, total 150 |
   | App core | css 44, js 40 |
-  | Packs | data 44 (43.0 with amount), commands 12, desktop 13, direct 10, inputs 35, sitekit 10, copy 8 [0099], fit 1 [0109], imagecolor 3.5 [0108] |
+  | Packs | data 44 (43.0 with amount, 43.3 with the charts pack's hook), commands 12, desktop 13, direct 10, inputs 35, sitekit 10, copy 8 [0099], fit 1 [0109], imagecolor 3.5 [0108], charts 8.7 [0118] |
   | Lean template | 170; app icons 28; app font 118 |
   | Tokens-only / input script | css 17 / 0.5 |
-  | Full bundle | css 68, js 130 (67/127 until the fit and imagecolor packs, 0108, 0109; 66/124 until the copy pack, 0099); a full page transfers at most 345 KB (340 until these two packs) |
+  | Full bundle | css 69.2, js 136.8 (68/130 until the charts pack, 0118; 67/127 until the fit and imagecolor packs, 0108, 0109; 66/124 until the copy pack, 0099); a full page transfers at most 355 KB (345 until the charts pack, 340 until fit and imagecolor) |
 
 - **One fetch per file**: the build stamps the `@font-face` URL with the font's `?v=`; `npm run test:network` fails a file
   fetched twice, a failed request, or a transfer over budget. [0081]
@@ -868,7 +884,9 @@ Do, then offer Undo, instead of "Are you sure?".
 ### `npm run check` (no browser)
 `check:tokens` (validation and WCAG pairs), `check:gray` (generated grays; no hue in dark roles), `check:icons`,
 `check:glass` (97 schemes a mode, dense glass, items on glass, FAB labels over 192 seeded schemes, the vibrant toolbar),
-`check:accent` (216 accent schemes, syntax colors on 282 tinted schemes, the neutral Ink Track label), `check:scopes`
+`check:accent` (216 accent schemes, syntax colors on 282 tinted schemes, the neutral Ink Track label), `check:charts` (chart
+series on 568 palettes: 3:1 on every surface, apart under normal, protan, deutan and tritan vision; a naive hue wheel and the
+category colors fail) and `check:series` (the quiet palette in `series.css` is the kit's) [0118], `check:scopes`
 (scoped dials), `check:motion` (pattern tokens and `S4.transition.*` only; Emerge for glass; no flat Bend; energy bounds),
 `check:words` (banned old-look phrases, and the old product name outside records), `check:font` (every character a
 template or runtime uses is in its Inter cut) [0094], `check:clipboard`, `check:bundle` (stale
@@ -877,6 +895,7 @@ release; the snapshot records every `S4.*` name the docs list, including members
 `S4.util = { copy: … }` and everything under a documented `S4.x.*`).
 
 ### The page checker (`node skill/orion/scripts/check.mjs page.html`)
+(0118: `charts.mjs` **fails** a drawn chart with no table of its numbers (a bare `data-no-table`; `data-no-table="#id"` must name a table on the page) and a chart drawn by hand in SVG (three marks or more, two numbers or more) whose marks have fixed colors; fixtures `bad-chart-no-table`, `bad-chart-hand`. `npm run test:charts` measures the pack in CI.)
 (0107: `pieces.mjs` **fails** a `.s4-section-head` that does not start with a heading, a week that wraps or whose days are
 under 48, and a `data-fallback` frame with no tile, and **warns** on a heading row with more than one action or a loud one and a
 picture that failed outside a fallback frame; fixtures `bad-pieces`, `loud-pieces`. The contrast pass reads a month day's disc.)

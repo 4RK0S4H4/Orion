@@ -91,7 +91,7 @@ node skill/orion/scripts/check.mjs page.html [--out dir]   # page checker: 390 d
 ```
 
 Generated files are committed (Pages serves them) and never edited by hand: `tokens/tokens.*`, `components/orion.*`,
-`components/base/gray.css`, `components/assets/icons*.js`, `components/assets/m3color.js` (and `demo/m3color.js`; from
+`components/base/gray.css`, `components/charts/series.css`, `components/assets/icons*.js`, `components/assets/m3color.js` (and `demo/m3color.js`; from
 `components/core/m3color.vendor.js` + `color-kit.js`), `components/assets/inter-site.woff2` and `inter-app.woff2` (subset by
 `scripts/font-subset.mjs`), `components/api.json`, `skill/orion/assets/*`, and `skill/orion/references/*` **except** `patterns.md`.
 
@@ -119,7 +119,7 @@ Validate with `scripts/quick_validate.py <repo>/skill/orion`. Keep `SKILL.md` un
 The full current rulebook is [`docs/spec.md`](docs/spec.md), by topic, each rule with its decision. Read the section you
 are touching before you change it, and update it in the same commit as any new decision. The rules broken most often:
 
-- **CSS:** tokens only (no hex/rgb, raw ms, `cubic-bezier`), everything in `@layer s4.*`, mode blocks in `:where()`; never edit generated files (`tokens/tokens.*`, `components/orion.*`, `gray.css`, `icons*.js`, `m3color.js`, `inter-*.woff2`, `skill/orion/assets/*`, generated references). Grep before naming a class or attribute.
+- **CSS:** tokens only (no hex/rgb, raw ms, `cubic-bezier`), everything in `@layer s4.*`, mode blocks in `:where()`; never edit generated files (`tokens/tokens.*`, `components/orion.*`, `gray.css`, `series.css`, `icons*.js`, `m3color.js`, `inter-*.woff2`, `skill/orion/assets/*`, generated references). Grep before naming a class or attribute.
 - **Glass only on what floats** (menus, tooltips, snackbars, FABs, floating toolbars, panels, dialogs, the palette; docked bars once content scrolls under them), at most two layers, text `on-surface`; content (cards, lists, panes, fields, tables) is always solid; tint 75%, blur 8, saturate 150%, never lowered (0004, 0021, 0052).
 - **The glass edge is one device-pixel line** (`--s4-size-hairline`) in the glass's own text color (`--s4-glass-edge-line`), all round on floating glass, only the content-facing edge on docked bars; no rim, glow, shade or shadow; gone wherever glass turns solid (0088).
 - **Motion is one of eight patterns** (State, Ink, Morph, Bend, Reveal, Emerge, Switch, Loop) through `--s4-motion-*` and `S4.transition.*` only; only transform and opacity; glass emerges out of its cause and its text never scales; nothing re-wraps while it moves (0046, 0072, 0091).

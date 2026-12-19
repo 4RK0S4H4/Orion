@@ -209,15 +209,18 @@ console.log('5. motion: first drawing at rest, Reveal when scrolled to, numbers 
 console.log('6. right-to-left mirrors the chart');
 {
   const { ctx, p } = await open();
+  await p.locator('[dir="rtl"] .s4-chart[data-type="bar"]').scrollIntoViewIfNeeded(); await p.waitForTimeout(800);   /* revealed */
   const r = await p.evaluate(() => {
     const sec = document.querySelector('[dir="rtl"]'), col = sec.querySelector('.s4-chart[data-type="column"]'), bar = sec.querySelector('.s4-chart[data-type="bar"]');
     const labels = [...col.querySelectorAll('svg text')].filter((t) => /يناير|مايو/.test(t.textContent)).map((t) => [t.textContent, t.getBoundingClientRect().left]);
     const m = bar.querySelector('.s4-chart-mark').getBoundingClientRect(), n = bar.querySelector('.s4-chart-num').getBoundingClientRect(), svg = bar.querySelector('svg').getBoundingClientRect();
-    return { labels, barLeft: m.left, barRight: m.right, numRight: n.right, svgRight: svg.right };
+    const grid = [...col.querySelectorAll('.s4-chart-grid, .s4-chart-base')].map((g) => g.getBoundingClientRect().right), ticks = [...col.querySelectorAll('svg text')].filter((t) => /^\d+$/.test(t.textContent)).map((t) => t.getBoundingClientRect().left);
+    return { labels, barLeft: m.left, barRight: m.right, numRight: n.right, svgRight: svg.right, gridRight: Math.max(...grid), tickLeft: Math.min(...ticks) };
   });
   const jan = r.labels.find((x) => /يناير/.test(x[0])), may = r.labels.find((x) => /مايو/.test(x[0]));
   expect(jan && may && jan[1] > may[1], `time runs from the right: January at x ${jan && jan[1].toFixed(0)}, May at ${may && may[1].toFixed(0)}`, r);
   expect(r.numRight <= r.barLeft + 1 && r.barRight > r.svgRight - 120, `bars grow from the right toward the left, their value beyond the bar's end (bar ${r.barLeft.toFixed(0)} to ${r.barRight.toFixed(0)}, value ends at ${r.numRight.toFixed(0)})`, r);
+  expect(r.tickLeft >= r.gridRight - 1, `the value axis is on the right: its numbers start at ${r.tickLeft.toFixed(0)}, right of the gridlines' end ${r.gridRight.toFixed(0)}`, r);
   const svg = p.locator('[dir="rtl"] .s4-chart[data-type="column"] svg');
   await svg.focus(); await p.keyboard.press('ArrowLeft'); await p.keyboard.press('ArrowLeft');
   const t = await p.locator('[dir="rtl"] .s4-chart[data-type="column"] .s4-chart-tip').textContent();

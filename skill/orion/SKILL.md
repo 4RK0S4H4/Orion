@@ -27,7 +27,7 @@ Everything ships in this skill's `assets/` folder: `orion.css` (tokens, every co
 - **App or repo:** copy the five files next to the page (or into the project's static folder) and link them as below.
 - **Lean app (decision 0069, prefer it for a finished app):** instead of `orion.css` and `orion.js`, link
   `orion.core.min.css` / `orion.core.min.js` and one pair per pack the page uses (`data`, `commands`, `desktop`, `direct`,
-  `inputs`, `sitekit`, `copy`, `fit`, `imagecolor`), core first, packs after it. `node <skill>/scripts/packs.mjs page.html` lists exactly which and
+  `inputs`, `sitekit`, `copy`, `fit`, `imagecolor`, `charts`), core first, packs after it. `node <skill>/scripts/packs.mjs page.html` lists exactly which and
   prints the tags; the page checker fails a lean page that links too few. Core is about 80 KB gzip, everything 180 KB.
   Icons: a lean page loads `icons-app.js` (25 KB, the icons the templates draw; copy `icons-solar.js` beside it, fetched
   once for any other name), never `icons.js` (every set, 60 KB) unless it switches sets with `S4.icon.use` (decision 0081).
@@ -299,7 +299,7 @@ for the whole app names `@container s4-app`. Check at 390 and 1280 (and a piece 
   an `<input inputmode="numeric">` inside for an exact value).
 - Long text (articles, help, AI answers): **prose** (`.s4-prose`) on a reading-width page. Conversations: **messages**
   (`.s4-thread`, `.s4-message[data-from="me"]`) with a glass `.s4-composer`.
-- Charts: `.s4-chart` (one series the accent, several `--s4-chart-1…6`, a table view always); draw by hand only a shape it lacks, from role colors, with a text alternative (`role="img"` + `aria-label`).
+- Charts: `.s4-chart` with `data-chart` and the charts pack (`orion.charts.min.*`, after `data`; decision 0118): series in the seed's colors, proven 3:1 and color-blind safe, a table, a description and the arrow keys for every chart; `data-stack` stacks. Never draw a chart by hand in fixed colors (the checker fails it); a shape it lacks only from role colors, with a table.
 
 **Data at scale** (decision 0061; markup in `references/components.md`)
 - Keyboard: a data table is two Tab stops (header, body); never add `tabindex` to cells or header controls yourself.
@@ -324,7 +324,7 @@ for the whole app names `@container s4-app`. Check at 390 and 1280 (and a piece 
 - **Selecting several (decision 0078):** one model for tables, trees, listboxes and select-several lists: click, Shift+click and Ctrl/⌘+click; Shift and Ctrl with the arrows, Home, End and Page keys; Space, Shift+Space, Ctrl/⌘+A, Escape; touch unchanged. Use those components (never your own selection code; the checker fails it) and read a table's selection with `table.selection()` or `s4-change` `type: 'select'` (patterns.md, Selecting several).
 - **Command palette:** opens with mod+K or `data-palette` and lists the app's `S4.commands` (desktop apps: see Desktop windows below); `S4.palette.register([...])` adds to the same list.
 - **Resizable panes:** `data-resizable data-resize-key="name"` on a `.s4-split`.
-- **Charts:** `<figure class="s4-chart" data-type="column|bar|line|area|donut|spark" data-labels data-values>`; one series wears the accent, several use `--s4-chart-1…6`; never two y-scales, never more than six series.
+- **Charts:** `<figure class="s4-chart" data-chart data-type="line|area|column|bar|donut|meter|spark" data-labels data-values>` (or `data-series`, `data-stack`; a meter `data-max`, `data-target`); never two y-scales, never more than six series.
 - **Rewards:** `.s4-done-mark` when something is finished, `data-count-to` for a total that changed. Rare and small.
 
 **Where new content goes: the placement ladder** (decision 0047; use the first rung that fits)

@@ -763,6 +763,8 @@
   "--s4-pane-padding",
   "--s4-scrim-opacity",
   "--s4-selection-neutral-opacity",
+  "--s4-series-2",
+  "--s4-series-6",
   "--s4-shape-button",
   "--s4-shape-button-pressed",
   "--s4-shape-card",
