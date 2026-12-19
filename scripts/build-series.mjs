@@ -22,12 +22,14 @@ export function neutralSurfaces(T) {
   for (const [k, mode] of [['light', 'light'], ['dark', 'dark'], ['light-hc', 'high-contrast'], ['dark-hc', 'dark-high-contrast']]) out[k] = ROLES.map((r) => { const t = T['--md-sys-color-' + r]; return mode === 'light' ? t.value : t.modes?.[mode] ?? t.value; });
   return out;
 }
-/* the color kit, run from its source with the surfaces written in (the build does the same when it writes m3color.js) */
-export function loadKit(T) {
+/* the color kit, run from its source with the surfaces written in (the build does the same when it writes m3color.js);
+   wrap, if given, takes the engine and returns the one the kit runs on (check:charts passes memoColor, round 126) */
+export function loadKit(T, wrap = (M3) => M3) {
   const sb = { window: {} };
   vm.runInNewContext(readFileSync(join(root, 'components/core/m3color.vendor.js'), 'utf8'), sb);
   vm.runInNewContext(readFileSync(join(root, 'components/core/color-kit.js'), 'utf8').replace(PLACEHOLDER, JSON.stringify(neutralSurfaces(T))), sb);
-  return { M3: sb.window.M3Color, kit: sb.window.S4ColorKit(sb.window.M3Color, { fab: 0.75, color: 0.9, lo: [0, 0, 0], hi: [255, 255, 255] }) };
+  const M3 = wrap(sb.window.M3Color);
+  return { M3, kit: sb.window.S4ColorKit(M3, { fab: 0.75, color: 0.9, lo: [0, 0, 0], hi: [255, 255, 255] }) };
 }
 /* the quiet palette of each mode */
 export function quietPalettes(T, kit) {

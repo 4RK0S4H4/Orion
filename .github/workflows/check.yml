@@ -180,6 +180,7 @@ jobs:
       - uses: ./.github/actions/playwright
         with:
           browser: chromium
+      - run: node tests/_frame-measure.mjs   # TEMPORARY, round 126: the lab frame's Pay From fieldset, measured
       - run: npm run test:back
       - run: npm run test:regress
       - run: npm run test:upgrade

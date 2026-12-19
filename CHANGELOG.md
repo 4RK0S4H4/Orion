@@ -10,6 +10,11 @@ All notable changes to Orion are recorded here. The format follows [Keep a Chang
 
 Round 116 (branch `round116/from-app`): the from-app reports GitHub #18 to #23 triaged, and GitHub #33. Decision 0115. `package.json` is 2.2.0 (`migrations/2.2.0.json`).
 
+### Changed
+
+- `npm run check` runs every `check:*` script side by side (round 126, `scripts/check-all.mjs`, a pool as wide as the machine, each check's output under its name, then a summary that names any failure): about 28 seconds instead of about 3.2 minutes on four cores. Every check still runs on its own (`npm run check:accent`), and `node scripts/check-all.mjs accent charts` runs just those. The contrast sweeps work each color scheme out once and on worker threads (`scripts/color-memo.mjs`): `check:accent` 81 to 15 s, `check:charts` 48 to 15 s, `check:glass` 37 to 3 s alone, the same output byte for byte; the build's script minifier no longer copies its whole output on every token (`check:bundle` and `npm run build` about 15 s faster, the same files). `check:accent` now gives the same answer on every run: the color engine's picture quantizer starts from a fixed random sequence there (before, the worst accent on a neutral surface moved between 4.27 and 4.30:1 from run to run).
+- The selection lab's phone frame (`explore/selection-frame.html`): the Pay From radios start at the left edge like the rows above them (the frame's own row layout centred them).
+
 ### Removed
 
 - The token `--s4-motion-pattern-unfold-start-scale`: marked Legacy (the quiet unfold menu style of decision 0018) and read by nothing. `migrations/2.2.0.json` lists it, so `upgrade.mjs` shows an app that wrote it where (GitHub #33).
