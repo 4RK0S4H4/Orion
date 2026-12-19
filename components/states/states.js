@@ -14,7 +14,7 @@
    aria-busy is set while loading and changes are announced politely. Motion: State (a plain fade). */
 (function () {
   var S4 = window.S4;
-  function parts(el) { return Array.prototype.slice.call(el.querySelectorAll(':scope > [data-when]')); }
+  function parts(el) { return [].slice.call(el.querySelectorAll(':scope > [data-when]')); }
   function skeleton(part) {
     if (part.children.length || !part.hasAttribute('data-rows')) return;
     var n = Math.max(1, +part.getAttribute('data-rows') || 3), html = '';

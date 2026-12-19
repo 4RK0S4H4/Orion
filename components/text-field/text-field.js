@@ -34,7 +34,7 @@ S4.register('text-field', function (scope) {
       c.before(trigger);
       var build = function () {
         menu.innerHTML = '';
-        Array.prototype.forEach.call(c.options, function (o) {
+        [].forEach.call(c.options, function (o) {
           var b = document.createElement('button'); b.type = 'button'; b.className = 's4-menu-item'; b.setAttribute('role', 'menuitemradio');
           b.setAttribute('aria-checked', o.selected); b.dataset.value = o.value; b.textContent = o.textContent;
           if (o.disabled) b.disabled = true;

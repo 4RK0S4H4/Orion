@@ -888,6 +888,21 @@ Do, then offer Undo, instead of "Are you sure?".
 - **One fetch per file**: the build stamps the `@font-face` URL with the font's `?v=`; `npm run test:network` fails a file
   fetched twice, a failed request, or a transfer over budget. [0081]
 
+### Speed [0116]
+
+- **A loop never lays out the page.** An animation that runs on its own (a loading bar, a spinner, a sheen) moves transform,
+  opacity or a clip, never a position, size or edge: the indeterminate linear progress clips its bars (it laid the page out
+  60 times a second). A flex or grid item is never a layout boundary, so containment does not stand in for this.
+- **Read everything, then write.** A script that measures several things (boxes, computed styles, visibility) reads them all
+  before it writes any; one that changes many elements at once reads first and passes what it read
+  (`S4.transition.roll(el, value, shown)`, `S4.transition.swap(el, text, from, shown)`: `shown` is whether el is on
+  screen). Inside an app (a size container) every computed style read lays the page out first; motion tokens are read once
+  a task.
+- **Work once per change**: a table keeps each row's searchable text until a value changes; a change is drawn once.
+- **Held by `npm run test:speed`** (CI job `speed`): per interaction, input to next paint and long tasks at 390 with a 6x
+  slower CPU, in yardsticks of the machine's own speed, and forced layouts and layouts at rest at 390 with 4x, against `BUDGETS` in
+  `tests/speed.mjs`; the known-bad `tests/fixtures/bad-speed-thrash.html` must fail them.
+
 ## 16. Versions and upgrades [0075]
 
 - `package.json` is the one version: the build writes `S4.version`, banners and every template's `<meta name="orion">`;

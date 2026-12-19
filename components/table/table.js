@@ -347,6 +347,15 @@
     return (FMT[spec] = f);
   }
   var collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
+  /* a row's searchable text, lower case without accents, its fields joined by a character no query holds; kept per row and
+     made again only when one of its values changed, so a key press does not normalize every cell of every row (issue 24) */
+  var HAY = new WeakMap();
+  function hay(r, fs) {
+    var c = HAY.get(r), v = fs.map(function (f) { return r[f]; });
+    if (!c || c.v.length !== v.length || c.v.some(function (x, i) { return x !== v[i]; })) HAY.set(r, c = { v: v, s: v.map(function (x) { return x == null ? '' : String(x).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }).join('\0') });
+    return c.s;
+  }
+  S4.tableHay = hay;
   function title(t) { return String(t).replace(/(^|\s)\S/g, function (c) { return c.toUpperCase(); }); }
   function compare(a, b) {
     var an = a == null || a === '', bn = b == null || b === '';
@@ -445,11 +454,7 @@
       for (var i = 0; i < rows.length; i++) {
         var r = rows[i];
         if (pred && !pred(r)) continue;
-        if (q) {
-          var hit = false;
-          for (var k = 0; k < fs.length && !hit; k++) { var v = r[fs[k]]; if (v != null && String(v).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').indexOf(q) >= 0) hit = true; }
-          if (!hit) continue;
-        }
+        if (q && hay(r, fs).indexOf(q) < 0) continue;
         view.push(i);
       }
       if (this.sortBy) { var f = this.sortBy.field, d = this.sortBy.dir === 'descending' ? -1 : 1; view.sort(function (a, b) { return compare(rows[a][f], rows[b][f]) * d || a - b; }); }

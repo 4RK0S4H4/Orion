@@ -131,6 +131,7 @@
     "table",
     "tableColumns",
     "tableCue",
+    "tableHay",
     "tableIsNum",
     "tableWrap"
    ]
