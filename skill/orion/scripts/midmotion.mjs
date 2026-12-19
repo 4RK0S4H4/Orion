@@ -39,6 +39,7 @@
    Each has a known-bad page in tests/fixtures (bad-emerge-*.html). */
 import { inflateSync } from 'node:zlib';
 import { silentAudit } from './silent.mjs';
+import { quiet, ready, frame } from './quiet.mjs';
 
 /* how the page checker and the suites start each engine: Chromium with LCD text off, so text is drawn the same at rest and
    while something animates (issue 143) */
@@ -193,7 +194,7 @@ export async function tapRing(page, { limit = 6 } = {}) {
     try {
       await h.scrollIntoViewIfNeeded({ timeout: 2000 });
       try { await h.tap({ timeout: 2000 }); } catch (e) { await h.click({ timeout: 2000 }); }
-      await page.waitForTimeout(450);
+      await quiet(page);
       const r = await page.evaluate(() => {
         const a = document.activeElement, pop = a && a.closest && a.closest('.s4-menu, [role="menu"], [role="listbox"], [popover]');
         if (!pop || a === pop) return null;
@@ -205,7 +206,7 @@ export async function tapRing(page, { limit = 6 } = {}) {
       const what = await h.evaluate((e) => (e.getAttribute('aria-label') || e.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 24));
       if (r) out.push(`ring after a tap: "${r.name}" (${r.path}) draws a focus ring when a tap on "${what}" opened its popup (input ${r.input}); in a popup a ring shows only for the keyboard, data-s4-input="key" (tap ring)`);
       await page.keyboard.press('Escape');
-      await page.waitForTimeout(350);
+      await quiet(page);
     } catch (e) { /* gone or covered: the next one */ }
   }
   await page.evaluate(() => { if (document.activeElement) document.activeElement.blur(); });
@@ -578,7 +579,7 @@ async function report(page, out, what, at, list, text, note = '') {
 }
 /* the rails' widths: a rail snap names them at rest and held at 0%, so a report says whether the edge had already moved (a
    Firefox-only flake since 2026-12-13, 7 to 34px, never reproduced in Chromium) or something else changed at once */
-const railWidths = () => [...document.querySelectorAll('.s4-nav-rail')].map((r) => Math.round(r.getBoundingClientRect().width * 10) / 10).join('/');
+const railWidths = () => [...document.querySelectorAll('.s4-nav-rail')].map((r) => { const i = r.querySelector('.s4-nav-rail-items'); return Math.round(r.getBoundingClientRect().width * 10) / 10 + (i && i.scrollHeight > i.clientHeight + 1 ? ` (items scroll ${i.scrollHeight}/${i.clientHeight})` : '') + (r.hasAttribute('data-s4-moving') ? ' moving' : ''); }).join('/');
 
 export async function midMotion(page, { moves = MOVES, glitches = true } = {}) {
   const out = [];
@@ -601,7 +602,7 @@ export async function midMotion(page, { moves = MOVES, glitches = true } = {}) {
         rest = new Set((await page.evaluate(silentAudit)).broken);   /* broken at rest is the rest audit's to report */
         if (glitches) {
           /* the click scrolls what it presses into view: do it first, so the picture before is the page the click sees */
-          if (step === 'open' || step === 'again' || step === 'prev') { await el.scrollIntoViewIfNeeded({ timeout: 3000 }); await page.waitForTimeout(100); }
+          if (step === 'open' || step === 'again' || step === 'prev') { await el.scrollIntoViewIfNeeded({ timeout: 3000 }); await quiet(page); }
           await page.evaluate(() => (document.fonts ? document.fonts.ready.then(() => 0) : 0));
           rest0 = await page.evaluate(shapes); A = await steady(page, `${m.kind} ${step} before`); railsA = await page.evaluate(railWidths); fbA = await page.evaluate(focusBox); sigA = await page.evaluate(scrolls);
         }
@@ -633,6 +634,7 @@ export async function midMotion(page, { moves = MOVES, glitches = true } = {}) {
           /* between Switch's halves the new view takes the box at once (Switch moves no size): what sits below the box moves
              with its height, and is not a snap (issue 192) */
           const below = half ? await page.evaluate(() => { const b = document.querySelector('[data-s4-switching]'); if (!b) return null; const r = b.getBoundingClientRect(); return { x: 0, y: r.top, r: 1e6, b: 1e6 }; }) : null;
+          if (m.kind === 'rail' && typeof process !== 'undefined' && process.env.S4_MID_DEBUG) console.log(`    ${what} ${half}: rail widths ${railsA} at rest, ${await page.evaluate(railWidths)} held; ${blocks(last, B, { skip: [fb, fb0] }).map((x) => `${x.x},${x.y} ${x.w}x${x.h}`).join('; ') || 'no change'}${sig === lastSig ? '' : ' (scrolled)'}`);
           if (sig === lastSig) await report(page, out, what, half ? 'between its halves' : '0%', blocks(last, B, { skip: [fb, fb0] }).filter((x) => !inside(x, fb) && !inside(x, fb0) && !(half === 0 && inside(x, pressed)) && !inside(x, below) && !touches(x, tipsSeen) && !touches(x, spoken)), 'something changes at once, before the motion moves (snap)', m.kind === 'rail' ? ` [rail widths ${railsA} at rest, ${await page.evaluate(railWidths)} held]` : '');
         }
         for (const f of FRACTIONS) {
@@ -660,7 +662,9 @@ export async function midMotion(page, { moves = MOVES, glitches = true } = {}) {
       }
       await page.evaluate(() => { window.__s4arm = false; });
       await page.evaluate(finish);
-      await page.waitForTimeout(350);
+      /* until the page has done what it does at the motion's end (its timers, what they drop): what is late shows in the
+         picture after, on any runner (issue #30; was a fixed 350ms) */
+      await quiet(page);
       if (glitches && E) {
         /* the pointer is still where it pressed: moved there again, so what is under it at rest is what is there now, not
            what was there while the motion was held (a browser looks again only when the pointer moves) */

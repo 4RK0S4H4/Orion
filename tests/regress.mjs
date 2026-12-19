@@ -10,6 +10,7 @@ import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, extname, resolve } from 'node:path';
+import * as Q from '../skill/orion/scripts/quiet.mjs';   /* waits on the page's own state, not fixed sleeps (issue #30) */
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const browserName = (process.argv.find((a) => a.startsWith('--browser=')) || '--browser=chromium').split('=')[1];
@@ -33,7 +34,7 @@ const browser = await pw[browserName].launch();
   const page = await (await browser.newContext({ viewport: { width: 1280, height: 800 } })).newPage();
   const errs = []; page.on('pageerror', (e) => errs.push(e.message));
   await page.goto(`${ORIGIN}/components/table/table.html`, { waitUntil: 'load' });
-  await page.waitForTimeout(1200);
+  await Q.quiet(page);
   const r = await page.evaluate(() => {
     const out = {}, t = S4.table(document.getElementById('specimens'));
     const mk = (n) => Array.from({ length: n }, (_, i) => ({ id: i + 1, catalogue: 'NH-' + i, taxon: 'T' + i, family: 'F', collector: 'C', year: 1900, status: 'In Store', count: 1, drawer: 'D' }));
@@ -62,24 +63,24 @@ const browser = await pw[browserName].launch();
   const page = await (await browser.newContext({ viewport: { width: 1280, height: 800 } })).newPage();
   const errs = []; page.on('pageerror', (e) => errs.push(e.message));
   await page.goto(`${ORIGIN}/demo/index.html`, { waitUntil: 'load' });
-  await page.waitForTimeout(900);
+  await Q.quiet(page);
   const r = await page.evaluate(async () => {
-    const app = document.querySelector('.s4-app'), wait = (ms) => new Promise((x) => setTimeout(x, ms));
+    const app = document.querySelector('.s4-app'), wait = () => (window.__s4quiet ? window.__s4quiet.idle(3) : new Promise((x) => setTimeout(x, 1200)));   /* until the page holds still (issue #30) */
     const vis = () => [...app.querySelectorAll('.s4-view[data-view]')].filter((v) => !v.hidden).map((v) => v.dataset.view);
     const sub = app.querySelector('.s4-subpage');
     /* a view with no navigation item, so go() shows it without closing pages first */
     const x = document.createElement('section'); x.className = 's4-view'; x.dataset.view = 'extra'; x.dataset.title = 'Extra'; x.hidden = true; x.innerHTML = '<p>Extra</p>';
     app.querySelector('.s4-view').after(x);
     const out = { start: vis() };
-    S4.pages.open(app, sub.dataset.page, { id: '1' }); await wait(700);
+    S4.pages.open(app, sub.dataset.page, { id: '1' }); await wait();
     S4.pages.back(app); S4.app.go(app, 'extra');
-    await wait(1200);
+    await wait();
     out.visible = vis(); out.pageHidden = sub.hidden; out.depth = S4.pages.depth(app);
     out.active = document.activeElement === document.body ? 'body' : 'ok';
     /* and the ordinary Back still returns to the view it came from */
-    out.plainView = 'board'; S4.app.go(app, out.plainView); await wait(900);
-    S4.pages.open(app, sub.dataset.page, { id: '2' }); await wait(700);
-    S4.pages.back(app); await wait(1200);
+    out.plainView = 'board'; S4.app.go(app, out.plainView); await wait();
+    S4.pages.open(app, sub.dataset.page, { id: '2' }); await wait();
+    S4.pages.back(app); await wait();
     out.plain = vis(); out.plainPageHidden = sub.hidden;
     return out;
   });

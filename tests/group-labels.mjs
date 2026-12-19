@@ -22,6 +22,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, extname, resolve } from 'node:path';
 import { inflateSync } from 'node:zlib';
+import * as Q from '../skill/orion/scripts/quiet.mjs';   /* waits on the page's own state, not fixed sleeps (issue #30) */
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 let pw;
@@ -65,7 +66,7 @@ async function open(opts = {}) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, ...opts });
   const p = await ctx.newPage();
   p.on('pageerror', (e) => errs.push(e.message)); p.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });
-  await p.goto(PAGE); await p.waitForTimeout(1200);
+  await p.goto(PAGE); await Q.ready(p);
   await p.addStyleTag({ content: '.__r1 > :is(.s4-button,.s4-icon-button), .__r2 > :is(.s4-button,.s4-icon-button) { transition: none !important } .__r1 > :is(.s4-button,.s4-icon-button) { color: transparent !important } .__r1 > :is(.s4-button,.s4-icon-button) .s4-icon { opacity: 0 !important } .__r2 > .s4-button-group-ink { visibility: hidden !important }' });
   return p;
 }
@@ -88,7 +89,7 @@ const align = (p, sel) => p.evaluate((sel) => {
 /* freeze a slide from `from` to `to` at fraction f of its longest animation; returns how many animations it froze */
 async function freeze(p, sel, from, to, f) {
   await p.evaluate(({ sel, from }) => S4.buttonGroup.set(document.querySelector(sel), from), { sel, from });
-  await finish(p, sel); await p.waitForTimeout(60);
+  await finish(p, sel); await Q.quiet(p);
   return p.evaluate(({ sel, to, f }) => new Promise((done) => {
     const g = document.querySelector(sel); S4.buttonGroup.set(g, to);
     requestAnimationFrame(() => {
@@ -128,7 +129,7 @@ for (const scheme of ['light', 'dark']) {
   const p = await open({ colorScheme: scheme });
   for (const label of ['Period', 'Layout', 'Currency, large', 'Map Style', 'Pay From']) {
     const sel = G(label);
-    await p.locator(sel).scrollIntoViewIfNeeded(); await p.waitForTimeout(100);
+    await p.locator(sel).scrollIntoViewIfNeeded(); await Q.quiet(p);
     const v = await values(p, sel), a = v[0], z = v[v.length - 1], bad = [];
     let moved = 0;
     for (const [from, to, f] of [[a, z, 0], [a, z, 0.25], [a, z, 0.5], [a, z, 0.75], [a, z, 1], [z, a, 0.25], [z, a, 0.5], [z, a, 0.75]]) {
@@ -165,29 +166,29 @@ expect(deco.hidden === 'true' && !deco.focusable && !deco.ids && deco.select ===
 const swapped = await p.evaluate(async (sel) => {
   const g = document.querySelector(sel), b = g.querySelector('[value="quarter"]');
   S4.transition.swap(b, 'Season');
-  await new Promise((r) => setTimeout(r, 30));
+  await new Promise((r) => requestAnimationFrame(r));
   const mid = [...g.querySelectorAll('.s4-button-group-ink > * > * > :nth-child(3)')].map((c) => c.querySelector('.s4-swap') ? 'swap' : c.textContent);
-  await new Promise((r) => setTimeout(r, 700));
+  await (window.__s4quiet ? window.__s4quiet.idle() : new Promise((r) => setTimeout(r, 700)));
   const end = [...g.querySelectorAll('.s4-button-group-ink > * > * > :nth-child(3)')].map((c) => c.textContent.trim());
-  S4.transition.swap(b, 'Quarter'); await new Promise((r) => setTimeout(r, 700));
+  S4.transition.swap(b, 'Quarter'); await (window.__s4quiet ? window.__s4quiet.idle() : new Promise((r) => setTimeout(r, 700)));
   return { mid, end };
 }, G('Period'));
 expect(swapped.mid.every((x) => x === 'swap') && swapped.end.every((x) => x === 'Season'), 'a label swapped with S4.transition.swap cross-fades in its copies too and lands on the new words', swapped);
 let al = await align(p, G('Period'));
 expect(al.worst <= 1 && !al.lines, 'after the swap the copies sit on their labels', al);
-await p.evaluate(() => { document.documentElement.dir = 'rtl'; }); await p.waitForTimeout(400);
+await p.evaluate(() => { document.documentElement.dir = 'rtl'; }); await Q.quiet(p);
 al = await align(p, G('Period'));
 expect(al.worst <= 1 && !al.lines && al.glyphs, 'right to left: the copies are measured again and sit on their labels', al);
-await p.evaluate(() => { document.documentElement.dir = 'ltr'; S4.theme({ scale: 'large' }); }); await p.waitForTimeout(500);
+await p.evaluate(() => { document.documentElement.dir = 'ltr'; S4.theme({ scale: 'large' }); }); await Q.quiet(p);
 al = await align(p, G('Period'));
 const big = await p.evaluate((sel) => { const g = document.querySelector(sel); return [getComputedStyle(g.querySelector('.s4-button')).fontSize, getComputedStyle(g.querySelector('.s4-button-group-ink > * > * > *')).fontSize]; }, G('Period'));
 expect(al.worst <= 1 && !al.lines && big[0] === big[1], 'the scale dial: the copies take the larger type and sit on their labels', { al, big });
-await p.evaluate(() => S4.theme({ scale: 'default' })); await p.waitForTimeout(300);
+await p.evaluate(() => S4.theme({ scale: 'default' })); await Q.quiet(p);
 const wrap = await p.evaluate(async () => {
   const box = document.createElement('div'); box.style.cssText = 'inline-size: 180px';
   box.innerHTML = '<div class="s4-button-group" data-connected data-select="single" aria-label="Wrapped" id="wrapped"><button class="s4-button" type="button" value="a" aria-pressed="true">Everything</button><button class="s4-button" type="button" value="b">Unpaid Bills</button><button class="s4-button" type="button" value="c">Paid</button></div>';
   document.querySelector('main, body').append(box); S4.init(box);
-  await new Promise((r) => setTimeout(r, 300));
+  await (window.__s4quiet ? window.__s4quiet.idle() : new Promise((r) => setTimeout(r, 300)));
   const g = box.firstChild; return new Set([...g.querySelectorAll(':scope > .s4-button')].map((b) => Math.round(b.offsetTop))).size;
 });
 al = await align(p, '#wrapped');
@@ -201,7 +202,7 @@ const keys = await p.evaluate(async (sel) => {
   const key = (k) => g.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true }));
   const name = () => document.activeElement.textContent.trim();
   key('ArrowRight'); const skip = name(); const still = g.querySelector('[aria-pressed="true"]').textContent.trim();
-  document.activeElement.click(); await new Promise((r) => setTimeout(r, 500));
+  document.activeElement.click(); await (window.__s4quiet ? window.__s4quiet.idle() : new Promise((r) => setTimeout(r, 500)));
   const r1 = g.querySelector(':scope > .s4-button-group-ink > :last-child').getBoundingClientRect(), r2 = document.activeElement.getBoundingClientRect();
   key('Home'); const home = name(); key('End'); const end = name();
   return { skip, still, got, home, end, landed: Math.abs(r1.left - r2.left) <= 1.5 && Math.abs(r1.width - r2.width) <= 1.5, tabs: [...g.querySelectorAll(':scope > .s4-button')].map((b) => b.tabIndex).join() };
@@ -209,8 +210,8 @@ const keys = await p.evaluate(async (sel) => {
 expect(keys.skip === 'Card' && keys.still === 'Checking' && keys.got.join() === 'Card' && keys.landed && keys.home === 'Checking' && keys.end === 'Card', 'the keyboard: an arrow moves the focus past a disabled option without pressing, pressing fires s4-change and the ink lands there, Home and End jump', keys);
 const api = await p.evaluate(async (sel) => {
   const g = document.querySelector(sel); let fired = 0; g.addEventListener('s4-change', () => fired++);
-  S4.buttonGroup.set(g, 'year'); await new Promise((r) => setTimeout(r, 600));
-  const v = S4.buttonGroup.value(g); S4.buttonGroup.set(g, 'month'); await new Promise((r) => setTimeout(r, 600));
+  S4.buttonGroup.set(g, 'year'); await (window.__s4quiet ? window.__s4quiet.idle() : new Promise((r) => setTimeout(r, 600)));
+  const v = S4.buttonGroup.value(g); S4.buttonGroup.set(g, 'month'); await (window.__s4quiet ? window.__s4quiet.idle() : new Promise((r) => setTimeout(r, 600)));
   return { v, fired, back: S4.buttonGroup.value(g) };
 }, G('Period'));
 expect(api.v === 'year' && api.back === 'month' && api.fired === 0, 'S4.buttonGroup.set presses and slides with no s4-change, value reads it back', api);
@@ -218,7 +219,7 @@ const multi = await p.evaluate(async (sel) => {
   const g = document.querySelector(sel), b = [...g.querySelectorAll(':scope > .s4-button, :scope > .s4-icon-button')], got = [];
   g.addEventListener('s4-change', (e) => got.push(e.detail.value.join('+')));
   b.forEach((x) => { if (x.getAttribute('aria-pressed') !== 'true') x.click(); });
-  await new Promise((r) => setTimeout(r, 400));
+  await (window.__s4quiet ? window.__s4quiet.idle() : new Promise((r) => setTimeout(r, 400)));
   const ink = g.querySelector(':scope > .s4-button-group-ink'), s = getComputedStyle(b[0]);
   return { ink: !ink || ink.hidden, s4ink: g.hasAttribute('data-s4-ink'), all: b.every((x) => x.getAttribute('aria-pressed') === 'true'), seam: s.borderStartEndRadius, fill: s.backgroundColor, fg: s.color, got };
 }, G('Notify By'));
@@ -226,7 +227,7 @@ expect(multi.ink && !multi.s4ink && multi.all && parseFloat(multi.seam) === 0 &&
 const glass = await p.evaluate((sel) => { const g = document.querySelector(sel), s = getComputedStyle(g); return { track: s.backgroundColor, pill: getComputedStyle(g.querySelector('.s4-button-group-ink > :last-child')).backgroundColor, rest: getComputedStyle(g.querySelector('[aria-pressed="false"]')).color }; }, G('Map Style'));
 expect(glass.track === 'rgba(0, 0, 0, 0)' && glass.pill !== glass.track, 'on glass the glass is the track and the pill is solid', glass);
 const trail = await p.evaluate(async (sel) => {
-  const g = document.querySelector(sel); S4.buttonGroup.set(g, 'week'); await new Promise((r) => setTimeout(r, 600));
+  const g = document.querySelector(sel); S4.buttonGroup.set(g, 'week'); await (window.__s4quiet ? window.__s4quiet.idle() : new Promise((r) => setTimeout(r, 600)));
   S4.buttonGroup.set(g, 'year'); await new Promise((r) => requestAnimationFrame(r));
   const ink = g.querySelector(':scope > .s4-button-group-ink'), dur = (el) => el.getAnimations().filter((a) => a.transitionProperty === 'transform').map((a) => Math.round(a.effect.getComputedTiming().endTime));
   const out = { back: dur(ink.firstElementChild), backWords: dur(ink.firstElementChild.firstElementChild), front: dur(ink.lastElementChild), frontWords: dur(ink.lastElementChild.firstElementChild) };
@@ -237,8 +238,8 @@ expect(trail.back.length === 1 && trail.front.length === 1 && trail.back[0] !== 
 await p.locator(G('Period')).scrollIntoViewIfNeeded();
 const pillShot = async () => { const r = await p.evaluate((sel) => { const b = document.querySelector(sel).querySelector('[aria-pressed="true"]').getBoundingClientRect(); return { x: b.left + 6, y: b.top + 6, width: b.width - 12, height: b.height - 12 }; }, G('Period')); return p.screenshot({ clip: r }); };
 const before = await pillShot();
-await p.hover(`${G('Period')} [aria-pressed="true"]`); await p.waitForTimeout(300); const hovered = await pillShot();
-await p.mouse.down(); await p.waitForTimeout(200); const held = await pillShot(); await p.mouse.up(); await p.mouse.move(0, 0); await p.waitForTimeout(200);
+await p.hover(`${G('Period')} [aria-pressed="true"]`); await Q.quiet(p); const hovered = await pillShot();
+await p.mouse.down(); await p.waitForTimeout(200); const held = await pillShot(); await p.mouse.up(); await p.mouse.move(0, 0); await Q.quiet(p);   /* held 200ms: the press itself (a gesture), not a wait */
 expect(before.equals(hovered) && before.equals(held), 'hovering and pressing the selected option leave its words on the pill unchanged (no flicker)', { hovered: before.equals(hovered), held: before.equals(held) });
 expect(!errs.length, 'no console errors', errs);
 await p.context().close();

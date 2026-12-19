@@ -18,6 +18,7 @@ import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, extname, resolve } from 'node:path';
+import * as Q from '../skill/orion/scripts/quiet.mjs';   /* waits on the page's own state, not fixed sleeps (issue #30) */
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 let pw;
@@ -58,7 +59,7 @@ const measure = (p) => p.evaluate(() => {
 {
   const p = await (await browser.newContext({ viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce' })).newPage();
   const errs = []; p.on('pageerror', (e) => errs.push(e.message));
-  await p.goto(ORIGIN + '/components/fit/fit.html'); await p.waitForTimeout(400);
+  await p.goto(ORIGIN + '/components/fit/fit.html'); await Q.ready(p);
   const m = await measure(p);
   console.log('fit at 1280 (boxes ' + ['narrow', 'medium', 'wide'].map((k) => m[k].width).join(', ') + ')');
   expect(m.narrow.width === 280 && m.medium.width === 480 && m.wide.width === 800, 'the boxes are 280, 480 and 800 wide', m);
@@ -74,13 +75,13 @@ const measure = (p) => p.evaluate(() => {
 /* 2 and 3 */
 {
   const p = await (await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' })).newPage();
-  await p.goto(ORIGIN + '/components/fit/fit.html'); await p.waitForTimeout(400);
+  await p.goto(ORIGIN + '/components/fit/fit.html'); await Q.ready(p);
   const m = await measure(p);
   console.log('fit at 390');
   expect(['narrow', 'medium', 'wide'].every((k) => m[k].stacked && m[k].wide.every((x) => !x) && m[k].dlCols === 1 && m[k].hidden === 0), 'every box is narrow on a phone: stacked, everything shown but the extras', m);
   expect(!m.sideways, 'nothing scrolls sideways', m.sideways);
   const q = await (await browser.newContext({ viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce' })).newPage();
-  await q.goto(ORIGIN + '/components/fit/fit.html'); await q.evaluate(() => document.documentElement.setAttribute('dir', 'rtl')); await q.waitForTimeout(300);
+  await q.goto(ORIGIN + '/components/fit/fit.html'); await q.evaluate(() => document.documentElement.setAttribute('dir', 'rtl')); await Q.quiet(q);
   const r = await measure(q);
   console.log('fit right-to-left');
   expect(r.medium.beside && r.medium.mediaStart, 'the medium card\'s picture sits at its start (the right)', r.medium);
@@ -90,7 +91,7 @@ const measure = (p) => p.evaluate(() => {
   console.log('the shell keeps its window');
   for (const [w, rail] of [[1280, true], [390, false]]) {
     const p = await (await browser.newContext({ viewport: { width: w, height: 900 }, reducedMotion: 'reduce' })).newPage();
-    await p.goto(ORIGIN + '/demo/index.html'); await p.waitForTimeout(500);
+    await p.goto(ORIGIN + '/demo/index.html'); await Q.ready(p);
     const s = await p.evaluate(() => ({ rail: !!document.querySelector('.s4-app > .s4-nav-rail')?.getClientRects().length, bar: !!document.querySelector('.s4-app > .s4-nav-bar')?.getClientRects().length }));
     expect(s.rail === rail && s.bar === !rail, `at ${w} the ${rail ? 'rail' : 'nav bar'} shows`, s);
   }
@@ -101,13 +102,13 @@ const measure = (p) => p.evaluate(() => {
   const errs = []; p.on('pageerror', (e) => errs.push(e.message));
   await p.goto(ORIGIN + '/components/image-color/image-color.html');
   await p.waitForFunction(() => document.querySelectorAll('[data-pic] .s4-swatch').length >= 3, null, { timeout: 15000 }).catch(() => {});
-  await p.waitForTimeout(300);
+  await Q.quiet(p);
   const s = await p.evaluate(() => ({ groups: [...document.querySelectorAll('[data-pic] .s4-swatches')].map((g) => [...g.querySelectorAll('.s4-swatch')].map((b) => [b.dataset.seed, b.getAttribute('aria-label')])), accent: S4.theme().seed }));
   console.log('color from a picture');
   expect(s.groups.length === 3 && s.groups.every((g) => g.length >= 1 && g.length <= 3 && g.every(([seed, name]) => /^#[0-9a-f]{6}$/.test(seed) && /^[A-Z][a-z]+( [A-Z][a-z]+)*( \d)?$/.test(name))), 'each picture suggests one to three colors, #rrggbb and named in words', s.groups);
   expect(s.groups.every((g) => new Set(g.map((x) => x[0])).size === g.length), 'the suggestions of a picture differ', s.groups);
   expect(!s.accent, 'nothing is themed until a tap', s.accent);
-  await p.click('[data-pic="reef"] .s4-swatch >> nth=0'); await p.waitForTimeout(400);
+  await p.click('[data-pic="reef"] .s4-swatch >> nth=0'); await Q.quiet(p);
   const seed = await p.evaluate(() => [S4.theme().seed, document.querySelector('[data-pic="reef"] .s4-swatch').dataset.seed]);
   expect(seed[0] && seed[0].toLowerCase() === seed[1], 'a tap themes the page with that seed', seed);
   const r = await p.evaluate(async ([other, here]) => {

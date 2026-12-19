@@ -13,6 +13,7 @@ import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, extname, resolve } from 'node:path';
+import * as Q from '../skill/orion/scripts/quiet.mjs';   /* waits on the page's own state, not fixed sleeps (issue #30) */
 
 /* ---------- thresholds, in one place ---------- */
 const T = {
@@ -126,10 +127,10 @@ await Promise.all(Array.from({ length: 4 }, async () => {
     const page = await ctx.newPage();
     const found = new Set();
     try {
-      await page.goto(ORIGIN + '/' + rel, { waitUntil: 'load' }); await page.waitForTimeout(400); await settle(page);
+      await page.goto(ORIGIN + '/' + rel, { waitUntil: 'load' }); await Q.ready(page); await settle(page);
       const views = await page.evaluate(() => [...document.querySelectorAll('.s4-content > .s4-view')].map((v) => v.dataset.view));
       for (const v of views.length ? views : ['']) {
-        if (v) { await page.evaluate((v) => S4.app.go(document.querySelector('.s4-app'), v), v); await page.waitForTimeout(450); await settle(page); }
+        if (v) { await page.evaluate((v) => S4.app.go(document.querySelector('.s4-app'), v), v); await Q.quiet(page); await settle(page); }
         const list = await page.evaluate(measure, T);
         for (const m of list) if (w !== 390 || m.startsWith('steps')) found.add((v ? `[${v}] ` : '') + m);
         if (found.size && SHOTS) { mkdirSync(join(root, 'tests/out'), { recursive: true }); await page.screenshot({ path: join(root, 'tests/out', `layout_${rel.replace(/\W+/g, '_')}_${v}_${w}.png`), fullPage: true }); }

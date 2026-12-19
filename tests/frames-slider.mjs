@@ -12,6 +12,7 @@ import { readFileSync, existsSync, statSync, mkdirSync, writeFileSync } from 'no
 import { join, extname, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
+import * as Q from '../skill/orion/scripts/quiet.mjs';   /* waits on the page's own state, not fixed sleeps (issue #30) */
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const arg = (k, d) => (process.argv.find((a) => a.startsWith(`--${k}=`)) || '').split('=')[1] || d;
@@ -62,7 +63,7 @@ for (const s of SCENES) {
   await page.goto(base + s.url, { waitUntil: 'networkidle' });
   await page.evaluate(() => document.fonts.ready.then(() => 0));
   const box = page.locator(s.box).first();
-  await box.scrollIntoViewIfNeeded(); await page.evaluate(() => scrollBy(0, -80)); await page.waitForTimeout(400);
+  await box.scrollIntoViewIfNeeded(); await page.evaluate(() => scrollBy(0, -80)); await Q.quiet(page);
   const bb = await box.boundingBox();
   const clip = { x: 0, y: Math.max(0, bb.y - 72), width: 390, height: bb.height + 72 + 16 };
   const y = bb.y + bb.height / 2, at = (f) => bb.x + 2 + f * (bb.width - 4);
@@ -74,12 +75,12 @@ for (const s of SCENES) {
   let len = await page.evaluate(take);
   if (!len) throw new Error(`${s.name}: pressing moved nothing in ${browserName}`);
   for (const f of FR) { await page.evaluate(seek, f * len); await page.evaluate(() => new Promise((r) => requestAnimationFrame(r))); await snap(f < 1 ? `press ${Math.round(f * 100)}%` : 'held'); }
-  await page.evaluate(finish); await page.waitForTimeout(300);
+  await page.evaluate(finish); await Q.quiet(page);
   /* drag: the number follows the pointer, never rolling */
   for (let i = 1; i <= 6; i++) await page.mouse.move(at(s.from + (s.to - s.from) * i / 6), y);
   const rolled = await page.evaluate((sel) => !!document.querySelector(sel).querySelector('.s4-roll, [data-s4-rolling]'), s.box);
   if (rolled) throw new Error(`${s.name}: the number rolled while dragging (decision 0093: it follows the finger directly)`);
-  await page.waitForTimeout(400);
+  await Q.quiet(page);
   const value = await page.evaluate((sel) => document.querySelector(sel).querySelector('.s4-slider-value').textContent, s.box);
   await snap(`dragged to ${value}`);
   /* release: the glass settles back into the bar */

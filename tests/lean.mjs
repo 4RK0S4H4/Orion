@@ -11,6 +11,7 @@ import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, extname, resolve } from 'node:path';
+import * as Q from '../skill/orion/scripts/quiet.mjs';   /* waits on the page's own state, not fixed sleeps (issue #30) */
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const browserName = (process.argv.find((a) => a.startsWith('--browser=')) || '--browser=chromium').split('=')[1];
@@ -50,11 +51,11 @@ async function snapshot(page, url, full) {
   }
   const fetched = []; page.on('request', (r) => fetched.push(new URL(r.url()).pathname));
   await page.goto(url, { waitUntil: 'load' });
-  await page.evaluate(() => document.fonts.ready); await page.waitForTimeout(1500);
+  await page.evaluate(() => document.fonts.ready); await Q.quiet(page);
   /* read only a settled layout: the page's height and width unchanged over three looks (a slow machine finishes the two runs at different moments, and a scrollbar that appears late moves a centered column) */
   for (let i = 0, last = '', same = 0; i < 40 && same < 3; i++) {
     const now = await page.evaluate(() => `${document.documentElement.scrollHeight}x${document.documentElement.clientWidth}x${document.querySelector('main') ? document.querySelector('main').getBoundingClientRect().width : 0}`);
-    same = now === last ? same + 1 : 0; last = now; await page.waitForTimeout(300);
+    same = now === last ? same + 1 : 0; last = now; await Q.quiet(page);
   }
   const data = await page.evaluate(() => {
     const names = Object.keys(window.S4 || {}).sort();

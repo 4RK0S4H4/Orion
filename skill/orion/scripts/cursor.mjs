@@ -11,6 +11,7 @@
      - Opened by the person's own click on a search button ([data-palette], the search icon in the bar), the cursor is in
        its search field (0087: they want to type, not tap twice).
    It changes the page (things open and close), so run it after the audits that read the page at rest. */
+import { quiet, ready, frame } from './quiet.mjs';
 const KINDS = [
   { kind: 'dialog', sel: '[data-dialog]', back: 'escape' },
   { kind: 'panel', sel: '[data-sheet]', back: 'escape' },
@@ -38,14 +39,14 @@ export async function cursorAudit(page) {
     try {
       await page.evaluate(() => { const a = document.activeElement; if (a && a.blur) a.blur(); });
       await el.click({ timeout: 3000 });
-      await page.waitForTimeout(450);
+      await quiet(page);
       const w = await page.evaluate(where);
       if (k.search && !w.search) out.push(`the search button "${name}" opened search without the cursor in its search field (decision 0087: the person's own click on a search button puts the cursor there, so they type at once)`);
       else if (!k.search && w.typable) out.push(`the ${k.kind} opened by "${name}" put the cursor in a field (${w.at}) (decision 0049: only the person's own tap does; a search button is the one exception, 0087)`);
       if (k.back === 'escape') await page.keyboard.press('Escape');
       else if (k.back === 'again') { const again = await page.evaluateHandle(find, k.sel); const a = again.asElement(); if (a) await a.click({ timeout: 3000 }); }
       else await page.evaluate(() => history.back());
-      await page.waitForTimeout(450);
+      await quiet(page);
     } catch (e) { /* not clickable here: the other audits say why */ }
   }
   return out;

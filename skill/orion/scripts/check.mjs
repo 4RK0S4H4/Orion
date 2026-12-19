@@ -45,6 +45,7 @@ import { focusRingAudit } from './focusring.mjs';
 import { inkLabelAudit } from './inklabels.mjs';
 import { pieceAudit } from './pieces.mjs';
 import { tokenProblems, fontProblems, declared, splitCss, handAudit, faceAudit } from './lessons.mjs';
+import { quiet, ready, frame } from './quiet.mjs';
 
 const argv = process.argv.slice(2);
 const outIdx = argv.indexOf('--out');
@@ -462,7 +463,7 @@ for (const page of pages) {
     p.on('response', (r) => { if (r.status() >= 400) errors.add(`[${v.name}] ${r.status()} ${r.url()}`); });
     await p.goto(url, { waitUntil: 'load' });
     await p.evaluate(() => document.fonts && document.fonts.ready);
-    await p.waitForTimeout(700);                                            /* springs and dynamic color settle */
+    await quiet(p);                                                         /* springs and dynamic color settle: until they have (issue #30) */
     const report = (r, where) => {
       const at = where ? `[${v.name}, ${where}]` : `[${v.name}]`;
       r.overflow.forEach((x) => errors.add(`${at} sideways scroll: ${x}`));
@@ -510,7 +511,7 @@ for (const page of pages) {
     if (process.env.S4_CHECK_DEBUG) console.log(`  (${v.name}: also checked views ${views.join(", ")})`);
     for (const name of views) {
       await p.evaluate((n) => S4.app.go(document.querySelector('.s4-app'), n), name);
-      await p.waitForTimeout(900);
+      await quiet(p);
       report(await audited(), `view "${name}"`);
       await rings(`view "${name}"`);
     }

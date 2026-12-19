@@ -87,11 +87,13 @@
      loud-pieces.html   a heading row with two actions, one tonal, and a broken picture outside a fallback frame (warnings, 0107)
    Usage: node tests/checker.mjs */
 import { spawnSync } from 'node:child_process';
+import { pool } from './pool.mjs';
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { readFileSync, existsSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, extname, resolve } from 'node:path';
+import * as Q from '../skill/orion/scripts/quiet.mjs';   /* waits on the page's own state, not fixed sleeps (issue #30) */
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const fails = [];
@@ -197,6 +199,16 @@ const CASES = [
 ];
 const ran = {};
 console.log('known-bad pages fail the page checker');
+/* every page checker run side by side, a few at a time (tests/pool.mjs; issue #30), then the same checks, in the same order.
+   Pages whose rule is timed in frames (a slider under a moving pointer, a held switch knob) run after the rest, one at a time,
+   so no other page's browser takes the frames they count. */
+{
+  const FRAMES = /^bad-(slider-(lag|chip-late|fill|snap|follow|roll|twice)|switch-knob-)/;
+  const files = [...new Set(CASES.map((c) => c[0]))], task = (f) => [process.execPath, [join(root, 'skill/orion/scripts/check.mjs'), join(root, 'tests/fixtures', f), '--out', join(root, 'tests/out/checker')], { timeout: 120000 }];
+  const side = files.filter((f) => !FRAMES.test(f)), alone = files.filter((f) => FRAMES.test(f));
+  (await pool(side.map(task))).forEach((r, i) => { ran[side[i]] = r; });
+  (await pool(alone.map(task), 1)).forEach((r, i) => { ran[alone[i]] = r; });
+}
 for (const [file, re, what] of CASES) {
   if (!ran[file]) ran[file] = spawnSync(process.execPath, [join(root, 'skill/orion/scripts/check.mjs'), join(root, 'tests/fixtures', file), '--out', join(root, 'tests/out/checker')], { encoding: 'utf8', timeout: 120000 });
   const r = ran[file];
@@ -247,6 +259,10 @@ const WARN_CASES = [
   ['loud-lean-packs.html', /orion\.inputs\.min\.\* is linked but nothing on the page uses it/, 'a linked pack nothing uses still warns (decision 0104)'],
 ];
 const warned = {};
+{
+  const files = [...new Set(WARN_CASES.map((c) => c[0]))];
+  (await pool(files.map((f) => [process.execPath, [join(root, 'skill/orion/scripts/check.mjs'), join(root, 'tests/fixtures', f), '--out', join(root, 'tests/out/checker')], { timeout: 120000 }]))).forEach((r, i) => { warned[files[i]] = r; });
+}
 for (const [file, re, what] of WARN_CASES) {
   const r = warned[file] || (warned[file] = spawnSync(process.execPath, [join(root, 'skill/orion/scripts/check.mjs'), join(root, 'tests/fixtures', file), '--out', join(root, 'tests/out/checker')], { encoding: 'utf8', timeout: 120000 }));
   expect(re.test(r.stdout), `${file}: ${what} is a warning (exit ${r.status})`);
@@ -298,7 +314,7 @@ const page = await browser.newPage();
 const warns = [];
 page.on('console', (m) => { if (m.type() === 'warning') warns.push(m.text()); });
 await page.goto(`http://127.0.0.1:${server.address().port}/components/base/themes.html`, { waitUntil: 'load' });
-await page.waitForTimeout(400);
+await Q.quiet(page);
 console.log('S4.theme validates dial values');
 const BAD = { scale: 'roomy', corners: 'square', gray: 'neutral', page: 'tinted', energy: 'wild', headings: 'huge', displayWeight: 'bold', mode: 'sepia', variant: 'pastel', contrast: 3 };
 const ATTR = { scale: 'data-scale', corners: 'data-corners', gray: 'data-gray', page: 'data-page', energy: 'data-energy', headings: 'data-headings', displayWeight: 'data-type-display-weight', mode: 'data-theme', variant: 'data-accent-variant', contrast: 'data-contrast' };
@@ -390,7 +406,7 @@ for (const [key, val] of Object.entries(BAD)) {
     const res = await page.evaluate(([o, a]) => {
       const h = document.documentElement, before = { attrs: [...h.attributes].map((x) => x.name + '=' + x.value).join(' '), color: (document.getElementById('s4-dynamic-color') || {}).textContent || '', primary: getComputedStyle(h).getPropertyValue('--md-sys-color-primary') };
       S4.theme(o);
-      return new Promise((r) => setTimeout(() => r({ same: before.attrs === [...h.attributes].map((x) => x.name + '=' + x.value).join(' ') && before.color === ((document.getElementById('s4-dynamic-color') || {}).textContent || '') && before.primary === getComputedStyle(h).getPropertyValue('--md-sys-color-primary'), attr: a ? h.getAttribute(a) : null }), 300));
+      return (window.__s4quiet ? window.__s4quiet.idle(3) : new Promise((r) => setTimeout(r, 300))).then(() => ({ same: before.attrs === [...h.attributes].map((x) => x.name + '=' + x.value).join(' ') && before.color === ((document.getElementById('s4-dynamic-color') || {}).textContent || '') && before.primary === getComputedStyle(h).getPropertyValue('--md-sys-color-primary'), attr: a ? h.getAttribute(a) : null }));
     }, [opts, attr]);
     const label = JSON.stringify(opts);
     expect(res.same, `${label} changes nothing on the page`);
@@ -416,7 +432,8 @@ expect(good.join() === 'large,editorial,calm', `good values are written (${good.
 warns.length = 0;
 const audit = await page.evaluate(() => { const d = document.createElement('section'); document.body.appendChild(d); d.setAttribute('data-energy', 'frantic'); return S4.theme.audit(); });
 expect(audit.some((m) => /data-energy="frantic"/.test(m) && /calm, standard or lively/.test(m)), 'S4.theme.audit lists an unknown data-energy in the markup');
-await page.waitForTimeout(100);
+/* the warning comes from a MutationObserver and reaches Node as a console event: wait for it (up to 3s), not a fixed 100ms */
+for (const t0 = Date.now(); !warns.some((m) => /data-energy="frantic"/.test(m)) && Date.now() - t0 < 3000;) await new Promise((r) => setTimeout(r, 20));
 expect(warns.some((m) => /data-energy="frantic"/.test(m)), 'an unknown dial attribute set on an element warns');
 /* GitHub #3, #14, #7, #15: the tokens an app without orion.js draws from */
 console.log('tokens for apps without the script');

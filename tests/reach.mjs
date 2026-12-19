@@ -45,6 +45,7 @@ if (!['chromium', 'webkit', 'firefox'].includes(BROWSER)) { console.error(`--bro
 const FILE = arg('file', '');   /* run the named page(s) only (tests/checker.mjs proves a rule on a known-bad fixture this way) */
 
 import { silentAudit } from '../skill/orion/scripts/silent.mjs';
+import { quiet, ready, arm } from '../skill/orion/scripts/quiet.mjs';
 
 let pw;
 try { pw = await import('playwright'); } catch { try { pw = createRequire(resolve('x.js'))('playwright'); } catch { try { pw = createRequire(import.meta.url)('playwright'); } catch {} } }
@@ -125,7 +126,7 @@ function rtlAudit() {
 
 /* open every menu, dialog, panel and tooltip the page has and check it fits the screen */
 async function overlays(page, add, tooltips = true, during = null) {
-  const settle = () => page.waitForTimeout(480);
+  const settle = () => quiet(page);   /* was a fixed 480ms (issue #30) */
   const fit = (id) => page.evaluate((id) => { const e = document.getElementById(id); if (!e) return ''; const r = e.getBoundingClientRect(); if (!r.width) return ''; return (r.left < -1 || r.top < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1) ? 'opens outside the screen (' + [r.left, r.top, r.right, r.bottom].map(Math.round).join(', ') + ')' : ''; }, id);
   const ids = await page.evaluate(() => {
     const seen = new Set(), out = [];
@@ -148,10 +149,10 @@ async function overlays(page, add, tooltips = true, during = null) {
     const tip = tips.nth(i);
     try {
       if (!(await tip.isVisible())) continue;
-      await tip.scrollIntoViewIfNeeded({ timeout: 1000 }); await tip.hover({ timeout: 1500 }); await page.waitForTimeout(650);
+      await tip.scrollIntoViewIfNeeded({ timeout: 1000 }); await tip.hover({ timeout: 1500 }); await quiet(page);
       const r = await page.evaluate(() => { const t = [...document.querySelectorAll('.s4-tooltip')].find((x) => { const b = x.getBoundingClientRect(); return b.width && getComputedStyle(x).visibility !== 'hidden' && getComputedStyle(x).opacity > 0.5; }); if (!t) return ''; const b = t.getBoundingClientRect(); return (b.left < -1 || b.right > innerWidth + 1 || b.top < -1 || b.bottom > innerHeight + 1) ? 'outside' : ''; });
       if (r) add('a tooltip opens outside the screen');
-      await page.mouse.move(1, 1); await page.waitForTimeout(250);
+      await page.mouse.move(1, 1); await quiet(page);
     } catch (e) {}
   }
 }
@@ -165,7 +166,7 @@ async function eachView(page, fn) {
     let clicked = false;
     for (let i = 0; i < (await nav.count()); i++) { const l = nav.nth(i); if (await l.isVisible().catch(() => false)) { try { await l.click({ timeout: 3000 }); clicked = true; break; } catch (e) {} } }
     if (!clicked) continue;
-    await page.waitForTimeout(700);
+    await quiet(page);
     await fn(v);
   }
 }
@@ -433,7 +434,7 @@ async function keysAudit(page, add, rtl) {
   let prev = null, backJumps = [];
   for (let i = 0; i < limit; i++) {
     await page.keyboard.press('Tab');
-    await page.waitForTimeout(30);
+    await quiet(page);
     const st = await page.evaluate(() => {
       const el = document.activeElement; if (!el || el === document.body) return { done: true };
       document.getAnimations().forEach((a) => { if (/^s4-focus-in/.test(a.animationName || '')) a.finish(); });   /* the ring as it lands: it fades in with State (decision 0110) */
@@ -499,8 +500,9 @@ async function runOne(browser, pass, rel, mode) {
   if (pass === 'rtl') await page.addInitScript(() => { const set = () => { if (document.documentElement) document.documentElement.setAttribute('dir', 'rtl'); return !!document.documentElement; }; if (!set()) new MutationObserver((m, o) => { if (set()) o.disconnect(); }).observe(document, { childList: true }); });
   try {
     if (pass === 'print') await page.emulateMedia({ media: 'print' });
+    await arm(page);   /* the page's short timers counted from its first script (issue #30) */
     await page.goto(ORIGIN + '/' + rel, { waitUntil: 'load', timeout: 30000 });
-    await page.waitForTimeout(500);
+    await ready(page);
     /* the reference pages' own toolbar (theme, contrast, color) is not part of the system */
     if (['zoom', 'reflow', 'reflowz', 'long320', 'longtext'].includes(pass)) await page.addStyleTag({ content: '.ex-bar, .ex-ctl { display: none !important; }' });
     const shot = async (tag) => { if (SHOTS) { mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: join(SHOTS, `${pass}-${mode.key}-${rel.replace(/[^\w.-]+/g, '_')}${tag || ''}.png`), fullPage: ['print', 'zoom', 'longtext'].includes(pass) }).catch(() => {}); } };
@@ -516,7 +518,7 @@ async function runOne(browser, pass, rel, mode) {
     } else if (pass === 'zoom') {
       await page.evaluate(textZoom, 2);
       await page.evaluate(() => window.dispatchEvent(new Event('resize')));
-      await page.waitForTimeout(400);
+      await quiet(page);
       await shot();
       if (isApp(rel)) await eachView(page, async (v) => { (await page.evaluate(clipAudit, { container: false })).forEach((m) => add((v ? `[${v}] ` : '') + m)); });
       else (await page.evaluate(clipAudit, { container: false })).forEach(add);
@@ -527,7 +529,7 @@ async function runOne(browser, pass, rel, mode) {
       if (mode.key === 'rem') await page.addStyleTag({ content: 'html { font-size: 200% !important; }' });
       else await page.evaluate(textZoom, 2);
       await page.evaluate(() => window.dispatchEvent(new Event('resize')));
-      await page.waitForTimeout(450);
+      await quiet(page);
       await shot();
       const run = async (v) => {
         const at = (m) => add(`[${mode.key === 'rem' ? 'text size 200%' : 'text doubled'}${v ? ', ' + v : ''}] ${m}`);
@@ -538,18 +540,18 @@ async function runOne(browser, pass, rel, mode) {
     } else if (pass === 'dirflip') {
       await page.addStyleTag({ content: '.ex-bar, .ex-ctl { display: none !important; }' });
       await page.evaluate(() => document.documentElement.setAttribute('dir', 'rtl'));
-      await page.waitForTimeout(700);
+      await quiet(page);
       await shot();
       if (isApp(rel)) await eachView(page, async (v) => { (await page.evaluate(dirflipAudit)).forEach((m) => add((v ? `[${v}] ` : '') + m)); });
       else (await page.evaluate(dirflipAudit)).forEach(add);
     } else if (pass === 'long320') {
-      const run = async (v) => { const n = await page.evaluate(injectLong, { word: LONG_WORD, text: LONG_TEXT, slots: true }); if (!n) return; await page.waitForTimeout(300); (await page.evaluate(sidewaysAudit)).forEach((m) => add((v ? `[${v}] ` : '') + 'long text in a slot: ' + m)); };
+      const run = async (v) => { const n = await page.evaluate(injectLong, { word: LONG_WORD, text: LONG_TEXT, slots: true }); if (!n) return; await quiet(page); (await page.evaluate(sidewaysAudit)).forEach((m) => add((v ? `[${v}] ` : '') + 'long text in a slot: ' + m)); };
       if (isApp(rel)) await eachView(page, run); else await run(null);
       await shot();
     } else if (pass === 'longtext') {
       /* a desktop window app (data-window) is not a phone layout: its 390px run is skipped */
       if (mode.phone && await page.evaluate(() => !!document.querySelector('.s4-app[data-window]'))) { await ctx.close(); ran++; return; }
-      const run = async (v) => { const n = await page.evaluate(injectLong, { word: LONG_WORD, text: LONG_TEXT }); if (!n) return; await page.waitForTimeout(250); (await page.evaluate(clipAudit, { container: true })).concat(await page.evaluate(longAudit)).forEach((m) => add((v ? `[${v}] ` : '') + m)); };
+      const run = async (v) => { const n = await page.evaluate(injectLong, { word: LONG_WORD, text: LONG_TEXT }); if (!n) return; await quiet(page); (await page.evaluate(clipAudit, { container: true })).concat(await page.evaluate(longAudit)).forEach((m) => add((v ? `[${v}] ` : '') + m)); };
       if (isApp(rel)) await eachView(page, run); else await run(null);
       await shot();
     } else if (pass === 'forced') {
@@ -560,7 +562,7 @@ async function runOne(browser, pass, rel, mode) {
       (await page.evaluate(edgeAudit)).forEach((m) => add('contrast: ' + m));
       await overlays(page, () => {}, false, async (id) => { (await page.evaluate(edgeAudit)).forEach((m) => add(`contrast: with "${id}" open: ${m}`)); });
     } else if (pass === 'motion') {
-      await page.waitForTimeout(600);
+      await quiet(page);
       (await page.evaluate(motionAudit)).forEach(add);
     } else if (pass === 'keys') {
       await page.addStyleTag({ content: '*, *::before, *::after { transition: none !important; animation-duration: 0s !important; }' });   /* read the ring where it settles */

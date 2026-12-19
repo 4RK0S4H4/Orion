@@ -67,7 +67,7 @@ for (const page of pages) {
     const list = seen.get(u.pathname) || []; list.push({ url: u.pathname + u.search, size }); seen.set(u.pathname, list);
   })()));
   await tab.goto(`${ORIGIN}/${page}`, { waitUntil: 'networkidle' });
-  await tab.evaluate(() => document.fonts.ready.then(() => new Promise((r) => setTimeout(r, 300))));
+  await tab.evaluate(() => document.fonts.ready.then(() => (window.__s4quiet ? window.__s4quiet.idle() : new Promise((r) => setTimeout(r, 300)))));
   await tab.waitForLoadState('networkidle');
   await Promise.all(done);
   const mine = [];
