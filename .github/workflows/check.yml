@@ -9,9 +9,6 @@ concurrency:
   group: check-${{ github.ref == 'refs/heads/main' && github.sha || github.ref }}
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
-env:
-  S4_QUIET_DEBUG: '1'   # TEMPORARY (round 0120): print each wait that reached its ceiling
-
 permissions:
   contents: read
   actions: read   # "plan" reads whether the previous commit's run went green
@@ -295,25 +292,6 @@ jobs:
           name: suite-output-firefox-${{ matrix.shard }}
           path: tests/out
           if-no-files-found: ignore
-
-  # TEMPORARY (round 0120 evidence, removed before merge): the known races, run again and again, so each shows as a rate
-  stress:
-    needs: plan
-    if: needs.plan.outputs.full == 'true'
-    name: stress ${{ matrix.what }} ${{ matrix.browser }}
-    runs-on: ubuntu-24.04
-    timeout-minutes: 30
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { what: rail, browser: firefox, runs: 128, parallel: 4 }
-    steps:
-      - uses: actions/checkout@v4
-      - uses: ./.github/actions/playwright
-        with:
-          browser: ${{ matrix.browser }}
-      - run: node tests/stress.mjs --what=${{ matrix.what }} --browser=${{ matrix.browser }} --runs=${{ matrix.runs }} --parallel=${{ matrix.parallel }}
 
   # Aggregates. Their names are what branch protection and status checks look for. Each passes only when the path's own jobs
   # passed: on the full path every heavy job must be success (and "labs" skipped); on the quick path the heavy jobs must be
