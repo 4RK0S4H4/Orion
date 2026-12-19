@@ -30,3 +30,5 @@ Always give it an `aria-label`.
 **Don't**
 - Don't put a marker dot, a second arc or an icon on the ring.
 - Don't use it for something still loading (that is progress).
+
+**Pack:** `extras` (`orion.extras.min.css` and `.js`, decision 0122; a lean page that uses `.s4-ring` links it after core; the full bundle and the site bundle hold it as before).
