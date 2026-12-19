@@ -115,7 +115,7 @@
               <button class="s4-icon-button" type="button" aria-label="Show Password" id="pw-toggle"><span class="s4-icon" data-icon="visible"></span></button></div>
             <div class="oh-between">
               <label class="s4-checkbox"><input type="checkbox" checked><span class="s4-checkbox-box"></span>Keep Me Signed In</label>
-              <button class="s4-button" data-variant="text" data-color="neutral" type="button" data-expand="reset">Forgot Password?</button>
+              <button class="s4-button" data-variant="text" data-color="neutral" type="button" data-expand="reset">Forgot password?</button>
             </div>
             <div class="s4-expand" id="reset" data-variant="inset" hidden>
               <div class="s4-expand-body">
@@ -130,7 +130,7 @@
             <button class="s4-button" data-variant="filled" data-size="m" type="submit" id="go">Sign In</button>
           </form>
           <div class="oh-or">or</div>
-          <button class="s4-button" data-variant="tonal" data-size="m" type="button" id="passkey"><span class="s4-icon" data-icon="key"></span>Sign In With a Passkey</button>
+          <button class="s4-button" data-variant="tonal" data-size="m" type="button" id="passkey"><span class="s4-icon" data-icon="key"></span>Sign In with a Passkey</button>
           <p class="oh-new">New to Overhang? <a class="s4-button" data-variant="text" href="#induction"><span class="s4-icon" data-icon="hike"></span>Book an Induction</a></p>
           <p class="oh-small">Open today 10:00–22:00. Shoes and chalk to hire at the desk.</p>
         </div>
@@ -219,7 +219,7 @@ $('send-link').addEventListener('click', function () {
   S4.expand.close('reset', 'sent');
   S4.snackbar('Link sent to ' + f.value + '. Check your spam folder if it’s not there in a minute.');
 });
-$('passkey').addEventListener('click', function () { S4.snackbar('Use Face ID or your phone’s screen lock to sign in.'); });
+$('passkey').addEventListener('click', function () { S4.snackbar('Use Face ID or your phone’s screen lock to sign in'); });
 </script>
 </body>
 </html>

@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Known Bad: A Vague Question</title>
+<!-- Known-bad fixture (decision 0120). tests/checker.mjs expects the page checker to FAIL this page: its dialog asks
+     "Are you sure?" with No and Yes, and its inline confirm answers OK. A question asks about the thing ("Delete this
+     bill?") and names each answer by what it does (Cancel, Delete). Never "fix" it. -->
+<link rel="stylesheet" href="../../components/orion.css">
+</head>
+<body>
+<main style="padding: 16px; display: grid; gap: 16px; justify-items: start">
+  <h1>Bills</h1>
+  <p>Staples, $72.40, due Friday.</p>
+  <button class="s4-button" data-variant="tonal" data-color="error" type="button" data-dialog="bw">Delete Bill</button>
+  <button class="s4-button" data-variant="tonal" data-color="neutral" type="button" data-confirm="bw-tag">Remove Tag</button>
+  <span class="s4-confirm" id="bw-tag" hidden>
+    <span class="s4-confirm-text">Remove this tag?</span>
+    <button class="s4-button" data-variant="text" data-size="s" type="button" data-confirm-close="">Cancel</button>
+    <button class="s4-button" data-color="error" data-size="s" type="button" data-confirm-close="remove">OK</button>
+  </span>
+  <dialog class="s4-dialog" id="bw" aria-labelledby="bw-h">
+    <h2 class="s4-dialog-headline" id="bw-h">Are you sure?</h2>
+    <div class="s4-dialog-content">This can’t be undone.</div>
+    <div class="s4-dialog-actions">
+      <button class="s4-button" data-variant="tonal" data-close="cancel" type="button">No</button>
+      <button class="s4-button" data-variant="tonal" data-color="error" data-close="delete" type="button">Yes</button>
+    </div>
+  </dialog>
+</main>
+<script src="../../components/assets/icons.js"></script>
+<script src="../../components/orion.js"></script>
+</body>
+</html>
