@@ -815,6 +815,8 @@ vertical) move between enabled controls, wrapping; Home / End jump to the ends.
 **Accessibility:** WAI-ARIA toolbar pattern with `aria-label`; disabled controls are skipped. Forced colors: the toolbar
 gets a border (its shape is otherwise only a background).
 
+**Pack:** `extras` (`orion.extras.min.css` and `.js`, decision 0122; a lean page that uses `.s4-toolbar` links it after core; the full bundle holds it as before).
+
 **Tokens:** `--s4-shape-toolbar`, `--s4-size-top-app-bar` (64), `--md-sys-color-surface-container`,
 `--md-sys-color-primary-container`, `--md-sys-elevation-level3`, `--s4-z-fab`.
 
@@ -2281,6 +2283,8 @@ Sections that open and close. Built on native `<details>`, so it needs no JavaSc
 
 **Accessibility:** `<summary>` is a native disclosure button: Space and Enter toggle it and screen readers announce expanded or collapsed. The chevron is decorative.
 
+**Pack:** `extras` (`orion.extras.min.css` and `.js`, decision 0122; a lean page that uses `.s4-accordion` links it after core; the full bundle and the site bundle hold it as before).
+
 **Tokens:** surface-container roles, `on-surface`, `on-surface-variant`, shape `full` and `large`, spacing `--s4-space-*`, spring tokens. No outlines (decision 0023).
 
 ---
@@ -2849,6 +2853,8 @@ Always give it an `aria-label`.
 - Don't put a marker dot, a second arc or an icon on the ring.
 - Don't use it for something still loading (that is progress).
 
+**Pack:** `extras` (`orion.extras.min.css` and `.js`, decision 0122; a lean page that uses `.s4-ring` links it after core; the full bundle and the site bundle hold it as before).
+
 ---
 
 <a id="milestones"></a>
@@ -2884,6 +2890,8 @@ are on; milestones say how far along a long road you are.
 **Don't**
 - Don't label every step under the road; the row above and the line below carry the words.
 - Don't make steps tappable here; the list of the same things is where you act.
+
+**Pack:** `extras` (`orion.extras.min.css` and `.js`, decision 0122; a lean page that uses `.s4-milestones` links it after core; the full bundle and the site bundle hold it as before).
 
 ---
 
@@ -4291,6 +4299,8 @@ are valid.
 **Accessibility:** the native range input is on top (invisible), so drag, click, arrow keys / Page Up / Home / End and
 screen readers are native; focus ring on the handle; 48dp tall target.
 
+**Pack:** `extras` (`orion.extras.min.css` and `.js`, decision 0122; a lean page that uses `.s4-slider` links it after core; the full bundle and the site bundle hold it as before).
+
 **Tokens:** `--md-sys-color-primary`, `secondary-container`, `on-surface`, the float glass tokens (`--s4-glass-tint-float`, `-tint-opacity-float`, `-blur-float`, `-saturation-float`), `--s4-glass-edge-line`, `--s4-space-*`,
 `--md-sys-typescale-label-large-*`, `--md-sys-motion-spring-fast-spatial`.
 
@@ -4788,6 +4798,8 @@ A check for done; a count for a total that moved.
 
 **Accessibility:** the number's real value is its `aria-label` from the start; the mark is decorative unless you give
 it an `aria-label`. Under reduced motion both show their end state at once.
+**Pack:** `extras` (`orion.extras.min.css` and `.js`, decision 0122; a lean page that uses `.s4-done-mark`, `data-count-to` or `S4.reward` links it after core; the full bundle holds it as before).
+
 **Tokens:** `--s4-color-success-container`, `--s4-color-on-success-container`, `--s4-space-*`.
 
 ---

@@ -877,7 +877,7 @@ Do, then offer Undo, instead of "Are you sure?".
   code-field, time-field, rating, password, inline-edit, jump-pill, media-overlay, fast-index, picture), `sitekit` (site), `copy`
   (copy boxes, a field's Copy, Copy All, batches, generated text, tables that copy; 0099), `fit` (`data-wide-only`, `data-adapt`;
   0109), `imagecolor` (`S4.theme.fromImage`, `.s4-image-color`; 0108), `charts` (charts with `data-chart`; needs `data`;
-  0118). A pack never relies on another except through core, apart from `desktop` (needs `commands`) and `charts` (needs `data`). `node scripts/packs.mjs page.html` lists them; the page checker and `npm run check` fail too few or too many. [0069]
+  0118), `extras` (ring, milestones, slider, accordion, toolbar, reward: the parts few apps use, out of core; 0122). A pack never relies on another except through core, apart from `desktop` (needs `commands`) and `charts` (needs `data`). `node scripts/packs.mjs page.html` lists them; the page checker and `npm run check` fail too few or too many. [0069]
 - `orion.css`/`orion.js` and `orion.min.*` load everything: prototypes and the Showcase. `orion.css`/`orion.js` are the readable source, with comments; a page shown to people loads the same code as `orion.min.css`/`orion.min.js` (the Showcase and the brand trial do, round 115: 196 KB of Orion transferred instead of 344). [0069]
 - **Framework apps** with no `orion.js` link `orion.tokens.min.css` (tokens, modes, dials and base only; core replaces it
   once components arrive) and `orion.input.min.js` (sets `data-s4-input` / `data-s4-focus`). The base layer leaves an app's

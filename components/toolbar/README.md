@@ -42,5 +42,7 @@ vertical) move between enabled controls, wrapping; Home / End jump to the ends.
 **Accessibility:** WAI-ARIA toolbar pattern with `aria-label`; disabled controls are skipped. Forced colors: the toolbar
 gets a border (its shape is otherwise only a background).
 
+**Pack:** `extras` (`orion.extras.min.css` and `.js`, decision 0122; a lean page that uses `.s4-toolbar` links it after core; the full bundle holds it as before).
+
 **Tokens:** `--s4-shape-toolbar`, `--s4-size-top-app-bar` (64), `--md-sys-color-surface-container`,
 `--md-sys-color-primary-container`, `--md-sys-elevation-level3`, `--s4-z-fab`.

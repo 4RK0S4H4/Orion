@@ -19,6 +19,10 @@
       name, and passes once the entry is there.
    5. 2.2.0's removal of --s4-motion-pattern-unfold-start-scale (GitHub #33): an app stamped 2.1.0 that wrote it is told
       where, the build no longer has it, and check-api fails without its migration entry.
+   6. 2.2.0's extras pack (GitHub #29, decision 0122): tests/fixtures/upgrade/app-2.1-lean, a lean 2.1.0 app whose own module
+      script draws a ring and a slider, is upgraded: the pack is linked after core and copied beside it, nothing else
+      changes, the report names the service worker's cache list, the review lists the lines, the page checker is clean,
+      and the ring and slider are drawn; the same app on today's core without the pack draws neither.
    Usage: node tests/upgrade.mjs (the checker part needs Playwright; without it that one assertion is skipped). */
 import { spawnSync } from 'node:child_process';
 import { readFileSync, writeFileSync, existsSync, mkdirSync, rmSync, cpSync, readdirSync, statSync } from 'node:fs';
@@ -232,6 +236,59 @@ if (cmp(version, '2.2.0') >= 0) {
   writeFileSync(join(migs, '2.2.0.json'), text(join(root, 'migrations/2.2.0.json')));
   const c8 = ck(['--migrations', migs]);
   expect(c8.status === 0, `with it, check-api passes (exit ${c8.status} ${c8.stderr.trim().split('\n')[0] || ''})`);
+}
+
+/* ---------- 6. 2.2.0 moves rings, milestones, sliders, accordions, toolbars and rewards into the extras pack (GitHub #29) ---------- */
+if (cmp(version, '2.2.0') >= 0) {
+  console.log(`a lean 2.1.0 app whose own module script draws a ring and a slider, upgraded to ${version}`);
+  const app6 = join(out, 'app-2.1-lean');
+  const v21 = ['orion.core.min.css', 'orion.core.min.js', 'icons-app.js', 'icons-solar.js', 'inter-app.woff2', 'm3color.js'];
+  const vendor = (dir, from) => { mkdirSync(join(dir, 'vendor')); for (const f of v21) cpSync(join(from, f), join(dir, 'vendor', f)); };
+  cpSync(join(fx, 'app-2.1-lean'), app6, { recursive: true }); vendor(app6, join(root, 'releases/2.1.0'));
+  const o6 = (f) => text(join(fx, 'app-2.1-lean', f));
+  expect(!/s4-(ring|slider)\b/.test(o6('index.html')) && /s4-ring/.test(o6('draw.js')), 'the page\'s own markup names no ring or slider; the module its script imports draws them');
+  const W6 = JSON.parse(run([app6, '--write', '--json']).stdout || '{}');
+  expect(W6.from === '2.1.0' && W6.to === version, `upgrades 2.1.0 to ${version} (${W6.from} to ${W6.to})`);
+  const html6 = o6('index.html').replace('content="2.1.0"', `content="${version}"`)
+    .replace('<link rel="stylesheet" href="vendor/orion.core.min.css">', '<link rel="stylesheet" href="vendor/orion.core.min.css">\n<link rel="stylesheet" href="vendor/orion.extras.min.css">')
+    .replace('<script src="vendor/orion.core.min.js"></script>', '<script src="vendor/orion.core.min.js"></script>\n<script src="vendor/orion.extras.min.js"></script>');
+  expect(text(join(app6, 'index.html')) === html6, 'index.html: the extras pack linked after core (its stylesheet and its script), the stamp moved, nothing else');
+  expect(['css', 'js'].every((x) => readFileSync(join(app6, `vendor/orion.extras.min.${x}`)).equals(readFileSync(join(root, `skill/orion/assets/orion.extras.min.${x}`)))), 'the pack\'s two files are copied beside the vendored core');
+  expect(['app.js', 'draw.js', 'sw.js'].every((f) => text(join(app6, f)) === o6(f)), 'the app\'s scripts are untouched');
+  expect((W6.packs || []).some((x) => /^index\.html: linked the extras pack \(.*\.s4-ring/.test(x)) && (W6.packs || []).some((x) => /^sw\.js: lists Orion's files .*orion\.extras\.min\.css/.test(x)), `the report says why the pack was linked and names the cache list to add it to (${(W6.packs || []).join(' | ')})`);
+  const md6 = existsSync(join(app6, 'orion-upgrade.md')) ? text(join(app6, 'orion-upgrade.md')) : '';
+  expect(/\[ \] \*\*Rings, milestones, sliders, accordions, toolbars and rewards are in the extras pack\*\* \(2\.2\.0, decision \[0122\][^\n]*Places: draw\.js:6,8/.test(md6), 'the review lists the extras pack item at the lines that draw them');
+  if (W6.check && /Playwright is not installed/.test(W6.check)) console.log('  ! Playwright is not installed: the page checker and the drawing check are skipped');
+  else {
+    expect(/0 error\(s\)/.test(W6.check || '') && W6.checkStatus === 0, `the page checker is clean after the upgrade (${(W6.check || 'not run').split('\n')[0]})`);
+    const pw = await import('playwright').catch(() => null);
+    if (pw) {
+      const { createServer } = await import('node:http');
+      const MIME = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.woff2': 'font/woff2' };
+      const srv = createServer((req, res) => { const f = join(out, decodeURIComponent(new URL(req.url, 'http://x').pathname)); if (!f.startsWith(out) || !existsSync(f) || statSync(f).isDirectory()) { res.writeHead(404); return res.end(); } res.writeHead(200, { 'content-type': MIME[f.slice(f.lastIndexOf('.'))] || 'application/octet-stream' }); res.end(readFileSync(f)); });
+      await new Promise((r) => srv.listen(0, '127.0.0.1', r));
+      const Q = await import(pathToFileURL(join(root, 'skill/orion/scripts/quiet.mjs')).href);
+      const browser = await pw.chromium.launch();
+      const drawn = async (dir) => {
+        const tab = await browser.newPage(), errors = [];
+        tab.on('pageerror', (e) => errors.push(e.message));
+        await Q.arm(tab); await tab.goto(`http://127.0.0.1:${srv.address().port}/${relative(out, dir)}/index.html`); await Q.ready(tab);
+        await Q.until(tab, () => !!document.querySelector('.s4-ring'));
+        const got = await tab.evaluate(() => { const ring = document.querySelector('.s4-ring'), sl = document.querySelector('.s4-slider'); return { ringDrawn: !!(ring && ring.querySelector('svg')), ringRole: ring && ring.getAttribute('role'), sliderDrawn: !!(sl && sl.querySelector('.s4-slider-track')), ringWidth: ring ? Math.round(ring.getBoundingClientRect().width) : 0 }; });
+        await tab.close();
+        return { ...got, errors };
+      };
+      const after6 = await drawn(app6);
+      expect(after6.ringDrawn && after6.ringRole === 'progressbar' && after6.sliderDrawn && after6.ringWidth > 0 && !after6.errors.length, `upgraded, the ring and the slider are drawn by the pack (${JSON.stringify(after6)})`);
+      const stale6 = join(out, 'app-2.1-lean-not-upgraded');
+      cpSync(join(fx, 'app-2.1-lean'), stale6, { recursive: true }); vendor(stale6, join(root, 'skill/orion/assets'));
+      const before6 = await drawn(stale6);
+      expect(!before6.ringDrawn && !before6.sliderDrawn, `not upgraded, today's core alone draws neither, so linking the pack is what keeps them working (${JSON.stringify(before6)})`);
+      await browser.close(); srv.close();
+    }
+  }
+  const again6 = JSON.parse(run([app6, '--no-check', '--json']).stdout || '{}');
+  expect(again6.from === version && Object.keys(again6.files).length === 0 && !(again6.packs || []).some((x) => /linked/.test(x)), 'a second run finds nothing to do');
 }
 
 console.log(fails.length ? `\n${fails.length} upgrade proof(s) failed.` : '\nAll upgrade proofs hold.');
