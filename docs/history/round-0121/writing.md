@@ -29,6 +29,16 @@ Found with a throwaway scan of every Title Case run of words in `templates/*.htm
 - The progress page's "a full-screen load" for a circular progress (against the states rule: never a spinner on an empty
   page) and its "Syncing With Your Bank" label.
 
+## A Firefox mid-motion report the wording set off
+The first CI run failed twice in Firefox (desktop, light) on `templates/list-detail.html`: the ticket menu's "Hand to
+Billing" item showed an 18x11 block that differed between the held end of the menu's Emerge and the page at rest ("late"
+on opening, "snap" on closing). Main passed with "Hand To Billing" and "Merge With Another". The likely cause: the menu is
+as wide as its longest item and hangs from its button's end edge, so a new label width puts the menu at a new fractional
+x, and Firefox places text at a fractional x differently in a transformed layer than at rest; "Billing" (four upright
+strokes side by side) is the one word where the shift joins into a block of 80 pixels. The longest item became "Merge with
+Another Ticket" (a clearer name, and a new width). Not proven, no browser here: for #30, a menu at a fractional x can
+trip the mid-motion check in Firefox; `S4.position` rounding to whole pixels would remove the cause.
+
 ## Not changed, noticed
 - Component reference pages and READMEs other than progress still have Title Case labels with a capitalised short word
   (e.g. the stat page's "Cash On Hand", the palette's "Search And Commands" in its README, page and CSS comment). Words
