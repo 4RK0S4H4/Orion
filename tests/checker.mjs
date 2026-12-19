@@ -313,7 +313,7 @@ const browser = await pw.chromium.launch();
 const page = await browser.newPage();
 const warns = [];
 page.on('console', (m) => { if (m.type() === 'warning') warns.push(m.text()); });
-await page.goto(`http://127.0.0.1:${server.address().port}/components/base/themes.html`, { waitUntil: 'load' });
+await Q.arm(page); await page.goto(`http://127.0.0.1:${server.address().port}/components/base/themes.html`, { waitUntil: 'load' });
 await Q.quiet(page);
 console.log('S4.theme validates dial values');
 const BAD = { scale: 'roomy', corners: 'square', gray: 'neutral', page: 'tinted', energy: 'wild', headings: 'huge', displayWeight: 'bold', mode: 'sepia', variant: 'pastel', contrast: 3 };
@@ -470,7 +470,7 @@ console.log('the base layer leaves an app\'s own markup alone; the input script;
   /* count the focus-modality listeners that get installed, to prove orion.input.min.js and core.js never both install them */
   await p2.addInitScript(() => { window.__s4count = 0; const add = EventTarget.prototype.addEventListener; EventTarget.prototype.addEventListener = function (t, f, o) { if (t === 'focusin' && f && /data-s4-focus/.test(String(f))) window.__s4count++; return add.call(this, t, f, o); }; });
   const at = `http://127.0.0.1:${server.address().port}/tests/fixtures/app-tokens.html`;
-  await p2.goto(at, { waitUntil: 'load' });
+  await Q.arm(p2); await p2.goto(at, { waitUntil: 'load' });
   const base = await p2.evaluate(() => { const cs = (id) => getComputedStyle(document.getElementById(id)); return { svg: cs('ap-svg').display, td: cs('ap-td').overflowWrap, h: cs('ap-h').overflowWrap, inside: cs('ap-in').overflowWrap, tdNum: cs('ap-td').fontVariantNumeric, num: cs('ap-num').fontVariantNumeric, field: cs('ap-field').fontVariantNumeric, layers: [...document.styleSheets].some((s) => [...s.cssRules].some((r) => r.name === 's4.components' && r.cssRules && r.cssRules.length)) }; });
   expect(base.svg === 'inline', `an inline <svg> in the app's text stays inline (GitHub #5; ${base.svg})`);
   expect(base.td === 'normal' && base.h === 'normal', `the app's own table cells and headings keep the browser's wrapping (GitHub #5; td ${base.td}, h1 ${base.h})`);
@@ -486,7 +486,7 @@ console.log('the base layer leaves an app\'s own markup alone; the input script;
   const once = await p2.evaluate(() => new Promise((ok) => { const s = document.createElement('script'); s.src = '../../components/orion.core.min.js'; s.onload = () => ok([window.__s4count, !!window.S4]); document.head.appendChild(s); }));
   expect(once[1] && once[0] === 1, `with orion.js loaded too, the listeners are installed once (GitHub #12; ${once[0]})`);
   /* and core.js alone still installs them */
-  await p2.goto(`http://127.0.0.1:${server.address().port}/components/base/themes.html`, { waitUntil: 'load' });
+  await Q.arm(p2); await p2.goto(`http://127.0.0.1:${server.address().port}/components/base/themes.html`, { waitUntil: 'load' });
   expect(await p2.evaluate(() => window.__s4count) === 1, 'core.js alone installs the listeners once');
   /* dense glass is opt-in: data-glass="dense" takes the dense tint; a two-line menu without it and a plain menu keep the float tint */
   const tint = await p2.evaluate(() => {

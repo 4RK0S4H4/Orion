@@ -1511,7 +1511,7 @@ async function qa2Audit(ctx, rel, add) {
     const view = await p.evaluate(() => { const v = document.querySelector('.s4-view[data-view]'); return v ? v.dataset.view : ''; });
     if (names.length && view) for (const name of names.slice(0, 2)) await flow('deep link', async () => {
       const q = await ctx.newPage(); q.on('pageerror', () => {});
-      await q.goto(`${ORIGIN}/${rel}#${view}/${name}/zz-not-here-9999`, { waitUntil: 'load', timeout: 30000 }); await ready(q);
+      await arm(q); await q.goto(`${ORIGIN}/${rel}#${view}/${name}/zz-not-here-9999`, { waitUntil: 'load', timeout: 30000 }); await ready(q);
       const r = await q.evaluate(() => ({ hash: location.hash, text: document.body.innerText.slice(0, 20000) }));
       if (r.hash.includes('zz-not-here-9999') && !/not found|isn.t here|no longer|couldn.t find/i.test(r.text)) add(`a deep link to #${view}/${name}/<an id that is not there> leaves the URL naming it, with no not-found state (decision 0076)`);
       await q.close();
@@ -1561,7 +1561,7 @@ async function selectAudit(ctx, rel, add) {
   probe.on('pageerror', () => {});
   let count = 0;
   try {
-    await probe.goto(ORIGIN + '/' + rel, { waitUntil: 'load', timeout: 30000 }); await ready(probe);
+    await arm(probe); await probe.goto(ORIGIN + '/' + rel, { waitUntil: 'load', timeout: 30000 }); await ready(probe);
     await probe.evaluate(SEL_KIT);
     count = await probe.evaluate(() => __qs.find().length);
     /* single select ignores the range keys: Shift+Down on a single-select listbox or tree selects one at most */
@@ -1579,7 +1579,7 @@ async function selectAudit(ctx, rel, add) {
     const p = await ctx.newPage(); p.on('pageerror', () => {});
     const name = `${rel} collection ${ci + 1}`;
     try {
-      await p.goto(ORIGIN + '/' + rel, { waitUntil: 'load', timeout: 30000 }); await ready(p);
+      await arm(p); await p.goto(ORIGIN + '/' + rel, { waitUntil: 'load', timeout: 30000 }); await ready(p);
       await p.evaluate(SEL_KIT);
       /* a collection in a view that is not open: open that view */
       const info = await p.evaluate(async (ci) => {
@@ -1681,18 +1681,18 @@ async function runPage(browser, bname, rel, mode, reduced) {
       (await page.evaluate(audit, { phone: mode.phone })).forEach(add);
       /* silent failures (decision 0065): unknown s4- classes, words split across lines, parts outside their component */
       await page.evaluate(knownClasses);
-      const quiet = await page.evaluate(silentAudit);
-      quiet.unknown.forEach((x) => add(`unknown class ${x}`));
-      quiet.broken.forEach((x) => add(x));
-      quiet.container.forEach((x) => add(x));
-      quiet.loud.forEach((x) => add(`${x} (decision 0065: a status is a tint)`));
-      (quiet.chip || []).forEach((x) => add(x));
-      (quiet.overfull || []).forEach((x) => add(`control content outside its box: ${x} (decision 0073)`));
-      (quiet.shape || []).forEach((x) => add(`${x} (GitHub #8)`));
-      (quiet.sharp || []).forEach((x) => add(`${x} (decision 0025, issue 118: no sharp corner on a hover or press layer)`));
-      (quiet.nav || []).forEach((x) => add(`${x} (round 0061: the highlight holds icon and label)`));
-      (quiet.select || []).forEach((x) => add(`${x} (decision 0078)`));
-      (quiet.copy || []).forEach((x) => add(`${x} (decision 0099)`));
+      const silent = await page.evaluate(silentAudit);
+      silent.unknown.forEach((x) => add(`unknown class ${x}`));
+      silent.broken.forEach((x) => add(x));
+      silent.container.forEach((x) => add(x));
+      silent.loud.forEach((x) => add(`${x} (decision 0065: a status is a tint)`));
+      (silent.chip || []).forEach((x) => add(x));
+      (silent.overfull || []).forEach((x) => add(`control content outside its box: ${x} (decision 0073)`));
+      (silent.shape || []).forEach((x) => add(`${x} (GitHub #8)`));
+      (silent.sharp || []).forEach((x) => add(`${x} (decision 0025, issue 118: no sharp corner on a hover or press layer)`));
+      (silent.nav || []).forEach((x) => add(`${x} (round 0061: the highlight holds icon and label)`));
+      (silent.select || []).forEach((x) => add(`${x} (decision 0078)`));
+      (silent.copy || []).forEach((x) => add(`${x} (decision 0099)`));
       (await page.evaluate(edgeAudit)).forEach(add);                       /* flat glass: one even line (decision 0088) */
       (await sliderAudit(page)).forEach(add);                              /* the held slider thumb (decision 0093) */
       (await page.evaluate(nestAudit)).forEach(add);
@@ -1711,7 +1711,7 @@ async function runPage(browser, bname, rel, mode, reduced) {
       (await switchAudit(page)).forEach(add);                              /* the held switch knob (decision 0097) */
       /* real taps where the engine has touch: WebKit draws :focus-visible for script focus after one (issue 201). On a page of
          its own, so what the taps pick or toggle never reaches the audits below */
-      if (mode.phone) { const tp = await ctx.newPage(); try { await tp.goto(ORIGIN + '/' + rel, { waitUntil: 'load', timeout: 30000 }); await ready(tp); (await tapRing(tp)).forEach((x) => add(`${x} (issue 201)`)); } finally { await tp.close(); } }
+      if (mode.phone) { const tp = await ctx.newPage(); try { await arm(tp); await tp.goto(ORIGIN + '/' + rel, { waitUntil: 'load', timeout: 30000 }); await ready(tp); (await tapRing(tp)).forEach((x) => add(`${x} (issue 201)`)); } finally { await tp.close(); } }
       await page.evaluate(() => { if (document.activeElement) document.activeElement.blur(); window.scrollTo(0, 0); });
     }
     await use(page, add, mode.phone);
@@ -1892,7 +1892,7 @@ if (want.includes('chromium') && !arg('preset', '') && targets.includes('templat
   if (b3) {
     const ctx = await b3.newContext({ viewport: { width: 820, height: 1000 }, hasTouch: true, isMobile: true, colorScheme: 'light' }), page = await ctx.newPage(), add = (m) => failures.push({ label: 'touch keyboard  templates/data-table.html', list: [m] });
     try {
-      await page.goto(ORIGIN + '/templates/data-table.html', { waitUntil: 'load', timeout: 30000 }); await ready(page);
+      await arm(page); await page.goto(ORIGIN + '/templates/data-table.html', { waitUntil: 'load', timeout: 30000 }); await ready(page);
       const probe = () => page.evaluate(() => { const h = document.querySelector('.s4-table-hint'); if (!h) return null; const r = h.getBoundingClientRect(); return { coarse: matchMedia('(pointer: coarse)').matches, h: Math.round(r.height), op: +getComputedStyle(h).opacity, keys: h.hasAttribute('data-keys') }; });
       const a = await probe();
       if (!a) add('the data table has no keyboard hint');
@@ -1919,7 +1919,7 @@ if (want.includes('chromium') && !arg('preset', '')) {
     const label = `skip link and F6  ${rel}`, add = (m) => failures.push({ label, list: [m] });
     const ctx = await b6.newContext({ viewport: { width: 1280, height: 800 }, colorScheme: 'light' }), page = await ctx.newPage();
     try {
-      await page.goto(ORIGIN + '/' + rel, { waitUntil: 'load', timeout: 30000 }); await ready(page);
+      await arm(page); await page.goto(ORIGIN + '/' + rel, { waitUntil: 'load', timeout: 30000 }); await ready(page);
       const hash0 = await page.evaluate(() => location.hash);
       await page.keyboard.press('Tab'); await quiet(page);
       const skip = await page.evaluate(() => { const a = document.activeElement, r = a.getBoundingClientRect(), cs = getComputedStyle(a); return { is: a.matches('.s4-skip-link'), what: a.tagName.toLowerCase() + '.' + [...a.classList].join('.'), shown: r.top >= 0 && r.bottom <= innerHeight && r.width > 40, pill: parseFloat(cs.borderTopLeftRadius) >= 8 && cs.backgroundColor !== 'rgba(0, 0, 0, 0)', text: a.textContent.trim() }; });
@@ -1966,7 +1966,7 @@ if (want.includes('chromium') && !arg('preset', '') && targets.includes('templat
       if (!mine(label)) continue;
       const ctx = await b5.newContext({ viewport: { width, height: 900 }, colorScheme: 'light' }), page = await ctx.newPage();
       try {
-        await page.goto(ORIGIN + '/templates/data-table.html', { waitUntil: 'load', timeout: 30000 }); await ready(page);
+        await arm(page); await page.goto(ORIGIN + '/templates/data-table.html', { waitUntil: 'load', timeout: 30000 }); await ready(page);
         const st = await page.evaluate(() => {
           const t = document.getElementById('ln-table'), w = t.closest('.s4-table-wrap'), wr = w.getBoundingClientRect();
           const th = t.querySelector('th[data-field="status"]'), r = th.getBoundingClientRect();
@@ -2002,7 +2002,7 @@ if (want.includes('chromium') && !arg('preset', '') && targets.includes('templat
       if (!mine(label)) continue;
       const ctx = await b5.newContext({ viewport: { width: 1280, height: 900 }, colorScheme: scheme }), page = await ctx.newPage();
       try {
-        await page.goto(ORIGIN + '/templates/data-table.html', { waitUntil: 'load', timeout: 30000 }); await ready(page);
+        await arm(page); await page.goto(ORIGIN + '/templates/data-table.html', { waitUntil: 'load', timeout: 30000 }); await ready(page);
         await page.evaluate((d) => { document.documentElement.dir = d; const c = document.getElementById('ln-table')._s4cols; ['family', 'drawer'].forEach((x) => c.hide(x, false)); }, dir);
         await quiet(page); await page.keyboard.press('Shift');
         const found = await page.evaluate(ringAudit);
@@ -2029,7 +2029,7 @@ if (want.includes('chromium') && !arg('preset', '') && targets.includes('templat
       const ctx = await b4.newContext({ viewport: { width: 1280, height: 800 }, colorScheme: 'light' }), page = await ctx.newPage();
       await page.addInitScript((pf) => { window.__acts = []; window.orionShell = { name: 'electron', platform: pf, setMenu() {}, windowAction(a) { window.__acts.push(a); }, onMenu() {}, onWindowState(fn) { window.__state = fn; } }; }, platform);
       try {
-        await page.goto(ORIGIN + '/templates/desktop-app.html', { waitUntil: 'load', timeout: 30000 }); await ready(page);
+        await arm(page); await page.goto(ORIGIN + '/templates/desktop-app.html', { waitUntil: 'load', timeout: 30000 }); await ready(page);
         await page.evaluate(([src, d]) => { document.documentElement.dir = d; (0, eval)(src); window.__state({ focused: true, fullscreen: false, maximized: false, controls: window.orionShell.platform === 'mac' ? 'system' : 'own' }); }, [bridge, dir]);
         await quiet(page);
         const shown = await page.evaluate(() => { const c = document.querySelector('.s4-titlebar .s4-window-controls'); return !!(c && c.getClientRects().length && c.getBoundingClientRect().width); });

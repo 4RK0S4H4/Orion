@@ -33,7 +33,7 @@ const browser = await pw.chromium.launch();
 const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
 const p = await ctx.newPage();
 const errs = []; p.on('pageerror', (e) => errs.push(e.message)); p.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });
-await p.goto(ORIGIN + '/components/chip/chip.html'); await Q.ready(p);
+await Q.arm(p); await p.goto(ORIGIN + '/components/chip/chip.html'); await Q.ready(p);
 const SET = '.s4-chip-set[data-scroll][data-select="single"]';
 const read = () => p.evaluate((sel) => {
   const s = document.querySelector(sel), cs = getComputedStyle(s), r = s.getBoundingClientRect();

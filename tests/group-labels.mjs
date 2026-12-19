@@ -66,7 +66,7 @@ async function open(opts = {}) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, ...opts });
   const p = await ctx.newPage();
   p.on('pageerror', (e) => errs.push(e.message)); p.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });
-  await p.goto(PAGE); await Q.ready(p);
+  await Q.arm(p); await p.goto(PAGE); await Q.ready(p);
   await p.addStyleTag({ content: '.__r1 > :is(.s4-button,.s4-icon-button), .__r2 > :is(.s4-button,.s4-icon-button) { transition: none !important } .__r1 > :is(.s4-button,.s4-icon-button) { color: transparent !important } .__r1 > :is(.s4-button,.s4-icon-button) .s4-icon { opacity: 0 !important } .__r2 > .s4-button-group-ink { visibility: hidden !important }' });
   return p;
 }

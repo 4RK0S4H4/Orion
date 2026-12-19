@@ -106,7 +106,7 @@ const notes = [];
 /* the FAB's label before the fonts have loaded, as Safari met it (issue 200) */
 {
   const page = await ctx.newPage();
-  await page.goto(base + 'components/motion/motion.html', { waitUntil: 'domcontentloaded' });
+  await Q.arm(page); await page.goto(base + 'components/motion/motion.html', { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => document.querySelector('#mo-fab .s4-fab-label') && document.querySelector('#mo-fab .s4-fab-label').dataset.s4fabLabel, null, { timeout: 10000 }).catch(() => {});
   notes.push(...(await page.evaluate(facts)).map((x) => 'at load: ' + x));
   await page.evaluate(() => document.fonts.ready.then(() => (window.__s4quiet ? window.__s4quiet.idle() : new Promise((r) => setTimeout(r, 300)))));
@@ -116,7 +116,7 @@ const notes = [];
 const rows = [];
 for (const s of SCENES) {
   const page = await ctx.newPage();
-  await page.goto(base + s.url, { waitUntil: 'networkidle' });
+  await Q.arm(page); await page.goto(base + s.url, { waitUntil: 'networkidle' });
   await page.evaluate(() => document.fonts.ready.then(() => 0));
   await page.locator(s.box).first().scrollIntoViewIfNeeded();
   await Q.quiet(page);

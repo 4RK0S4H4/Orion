@@ -33,7 +33,7 @@ const browser = await pw[browserName].launch();
   console.log('table: setRows with a shorter list after a row was current');
   const page = await (await browser.newContext({ viewport: { width: 1280, height: 800 } })).newPage();
   const errs = []; page.on('pageerror', (e) => errs.push(e.message));
-  await page.goto(`${ORIGIN}/components/table/table.html`, { waitUntil: 'load' });
+  await Q.arm(page); await page.goto(`${ORIGIN}/components/table/table.html`, { waitUntil: 'load' });
   await Q.quiet(page);
   const r = await page.evaluate(() => {
     const out = {}, t = S4.table(document.getElementById('specimens'));
@@ -62,7 +62,7 @@ const browser = await pw[browserName].launch();
   console.log('views: Back asked for, then S4.app.go before the popstate');
   const page = await (await browser.newContext({ viewport: { width: 1280, height: 800 } })).newPage();
   const errs = []; page.on('pageerror', (e) => errs.push(e.message));
-  await page.goto(`${ORIGIN}/demo/index.html`, { waitUntil: 'load' });
+  await Q.arm(page); await page.goto(`${ORIGIN}/demo/index.html`, { waitUntil: 'load' });
   await Q.quiet(page);
   const r = await page.evaluate(async () => {
     const app = document.querySelector('.s4-app'), wait = () => (window.__s4quiet ? window.__s4quiet.idle(3) : new Promise((x) => setTimeout(x, 1200)));   /* until the page holds still (issue #30) */

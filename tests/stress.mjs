@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join, extname, resolve } from 'node:path';
 import { sliderAudit } from '../skill/orion/scripts/slider.mjs';
 import { midMotion, MOVES, launchOptions } from '../skill/orion/scripts/midmotion.mjs';
-import { ready } from '../skill/orion/scripts/quiet.mjs';
+import { ready, arm } from '../skill/orion/scripts/quiet.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const arg = (n, d) => { const a = process.argv.find((x) => x.startsWith('--' + n + '=')); return a ? a.split('=')[1] : d; };
@@ -48,7 +48,7 @@ for (let i = 1; i <= RUNS; i++) {
   const p = await ctx.newPage();
   const t0 = Date.now();
   let res;
-  try { await p.goto(`${ORIGIN}/${job.page}`, { waitUntil: 'load' }); await ready(p); res = await job.run(p); }
+  try { await arm(p); await p.goto(`${ORIGIN}/${job.page}`, { waitUntil: 'load' }); await ready(p); res = await job.run(p); }
   catch (e) { res = ['could not run: ' + String(e.message).split('\n')[0]]; }
   if (res.length) bad++;
   console.log(`run ${i}: ${res.length ? 'FAIL' : 'ok'} (${Date.now() - t0}ms)${res.map((x) => '\n    ' + x).join('')}`);

@@ -42,7 +42,7 @@ const near = (g) => (g.below >= 0 && g.below <= 12) || (g.above >= 0 && g.above 
 const tall = () => p.evaluate(() => { const d = document.createElement('div'); d.id = 'f-tail'; d.style.cssText = 'block-size:4000px'; (document.querySelector('main') || document.body).appendChild(d); });
 
 console.log('1. a menu stays on its button while the page scrolls');
-await p.goto(ORIGIN + '/components/menu/menu.html'); await Q.ready(p);
+await Q.arm(p); await p.goto(ORIGIN + '/components/menu/menu.html'); await Q.ready(p);
 await tall();
 const scroller = await p.evaluate(() => { const a = document.querySelector('[data-menu="m-actions"]'); for (let n = a.parentElement; n; n = n.parentElement) { const s = getComputedStyle(n); if (/(auto|scroll)/.test(s.overflowY) && n.scrollHeight > n.clientHeight) return n === document.body ? 'body' : n.tagName.toLowerCase() + (n.className ? '.' + String(n.className).split(' ')[0] : ''); } return 'page'; });
 console.log('     scrolls in: ' + scroller);
@@ -92,7 +92,7 @@ await p.evaluate(() => { document.querySelector('#f-box').scrollTop = 0; }); awa
 expect(!(await gap('#m-actions', '#f-btn')).open || (await p.evaluate(() => { const r = document.querySelector('#f-btn').getBoundingClientRect(), b = document.querySelector('#f-box').getBoundingClientRect(); return r.top < b.bottom; })), 'the button still in view keeps the menu; out of the screen closes it', 0);
 
 console.log('2b. Copy All As on the copy page, and the select menu');
-await p.goto(ORIGIN + '/components/copy/copy.html'); await Q.ready(p);
+await Q.arm(p); await p.goto(ORIGIN + '/components/copy/copy.html'); await Q.ready(p);
 const fmt = await p.evaluate(() => { const b = document.querySelector('[data-copy-formats]'); if (!b) return null; b.setAttribute('data-follow-test', ''); return !!b; });
 if (fmt) {
   await p.evaluate(() => document.querySelector('[data-follow-test]').scrollIntoView({ block: 'center' }));
@@ -105,7 +105,7 @@ if (fmt) {
   expect(g1 && g1.open && near(g1) && g1.top === g0.top - 90, 'Copy All As: after scrolling it is still on its button', [g0, g1]);
   await p.keyboard.press('Escape'); await Q.quiet(p);
 } else console.log('     (no Copy All As on the page: skipped)');
-await p.goto(ORIGIN + '/components/text-field/text-field.html'); await Q.ready(p);
+await Q.arm(p); await p.goto(ORIGIN + '/components/text-field/text-field.html'); await Q.ready(p);
 const sel = await p.evaluate(() => { const s = document.querySelector('.s4-text-field select'); if (!s) return null; const f = s.closest('.s4-text-field'); (f.querySelector('[role="combobox"], [aria-haspopup]') || f).setAttribute('data-follow-sel', ''); return !!f; });
 if (sel) {
   await p.evaluate(() => document.querySelector('[data-follow-sel]').scrollIntoView({ block: 'center' }));
@@ -122,7 +122,7 @@ if (sel) {
 } else console.log('     (no select on the page: skipped)');
 
 console.log('5. an anchored question and the date picker');
-await p.goto(ORIGIN + '/components/dialog/dialog.html'); await Q.ready(p);
+await Q.arm(p); await p.goto(ORIGIN + '/components/dialog/dialog.html'); await Q.ready(p);
 await p.evaluate(() => { const d = document.createElement('div'); d.style.cssText = 'block-size:3000px'; (document.querySelector('main') || document.body).appendChild(d); document.querySelector('[data-dialog="d-leave"]').scrollIntoView({ block: 'start' }); });
 await frames();
 await p.click('[data-dialog="d-leave"]'); await Q.quiet(p);
@@ -135,7 +135,7 @@ if (dsc === 30) {
   expect(g1.open && g1.top === g0.top - 30 && g1.below === g0.below, 'the question went with its button when the page scrolled', [g0, g1]);
 } else console.log('     (the page behind the question does not scroll here: skipped)');
 await p.keyboard.press('Escape'); await Q.quiet(p);
-await p.goto(ORIGIN + '/components/date-picker/date-picker.html'); await Q.ready(p);
+await Q.arm(p); await p.goto(ORIGIN + '/components/date-picker/date-picker.html'); await Q.ready(p);
 const dpb = await p.evaluate(() => {
   const b = document.querySelector('.s4-date-picker-button, .s4-date-picker button, .s4-text-field button[aria-haspopup]'); if (!b) return false;
   b.setAttribute('data-follow-dp', '');

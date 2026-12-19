@@ -26,7 +26,7 @@ const expect = (ok, what, got) => { console.log(`  ${ok ? 'ok' : 'FAIL'}  ${what
 const browser = await pw.chromium.launch();
 const p = await (await browser.newContext({ viewport: { width: 390, height: 800 } })).newPage();
 const errs = []; p.on('pageerror', (e) => errs.push(e.message)); p.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') errs.push(m.text()); });
-await p.goto('http://127.0.0.1:' + server.address().port + '/tests/fixtures/ok-custom-face.html'); await Q.ready(p);
+await Q.arm(p); await p.goto('http://127.0.0.1:' + server.address().port + '/tests/fixtures/ok-custom-face.html'); await Q.ready(p);
 const fam = (id) => p.evaluate((i) => { const c = getComputedStyle(document.getElementById(i)); return { f: c.fontFamily, ls: c.letterSpacing }; }, id);
 console.log('a custom display face');
 const h = await fam('h'), t = await fam('t'), b = await fam('b'), h2 = await fam('h2');

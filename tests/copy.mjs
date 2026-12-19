@@ -46,7 +46,7 @@ const clip = () => p.evaluate(async () => { const out = {}; for (const it of awa
 const settle = () => Q.quiet(p);   /* was a fixed 150ms (issue #30) */
 
 console.log('1. TSV and HTML escaping');
-await p.goto(ORIGIN + '/components/copy/copy.html'); await Q.ready(p);
+await Q.arm(p); await p.goto(ORIGIN + '/components/copy/copy.html'); await Q.ready(p);
 const esc = await p.evaluate(() => ({
   tsv: S4.copy.toTSV([['a', 'b\tc', 'say "hi"'], ['line\nbreak', '', null], ['=1+1', ' x ', '42']]),
   html: S4.copy.toHTML([['<b>&</b>', 'two\nlines', '"q"']]),
@@ -121,7 +121,7 @@ expect(before && !after && rows['text/plain'] === 'A-20431\tWB-1042-BLK-L\t2\tli
 expect(!errs.length, 'no page errors on the copy reference page', errs);
 
 console.log('2c. clearer table feedback (owner, 2026-12-14): the cell hovers, not the row; nothing hovers mid-drag; a fill and a Copied pill');
-await p.goto(ORIGIN + '/components/copy/copy.html'); await Q.ready(p);
+await Q.arm(p); await p.goto(ORIGIN + '/components/copy/copy.html'); await Q.ready(p);
 const none = (c) => /(\/ 0\)|, 0\))$|transparent/.test(c);
 const T = '#orders tbody tr', bgOf = (q) => p.evaluate((q) => getComputedStyle(document.querySelector(q)).backgroundColor, q);
 const layerOf = (q) => p.evaluate((q) => getComputedStyle(document.querySelector(q), '::after').backgroundColor, q);
@@ -175,7 +175,7 @@ expect(!errs.length, 'no page errors (feedback)', errs);
 
 console.log('3. off by default (the table reference page has no data-copy-*)');
 errs.length = 0;
-await p.goto(ORIGIN + '/components/table/table.html'); await Q.ready(p);
+await Q.arm(p); await p.goto(ORIGIN + '/components/table/table.html'); await Q.ready(p);
 const off = await p.evaluate(() => ({
   attrs: document.querySelectorAll('[data-copy-cells], [data-copy-range], [data-copy-rows]').length,
   wired: [...document.querySelectorAll('table.s4-table')].filter((t) => t._s4copy || t.dataset.s4copy).length,
@@ -206,7 +206,7 @@ console.log('4. one table: every table behaviour still works with data-copy-cell
 errs.length = 0;
 const q = await ctx.newPage(); q.on('pageerror', (e) => errs.push(e.message)); q.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });
 await q.addInitScript(() => { new MutationObserver(() => document.querySelectorAll('table.s4-table:not([data-copy-cells])').forEach((t) => { t.setAttribute('data-copy-cells', ''); t.setAttribute('data-copy-range', ''); })).observe(document, { childList: true, subtree: true }); });
-await q.goto(ORIGIN + '/components/table/table.html'); await Q.ready(q);
+await Q.arm(q); await q.goto(ORIGIN + '/components/table/table.html'); await Q.ready(q);
 const qclip = () => q.evaluate(async () => { const out = {}; for (const it of await navigator.clipboard.read()) for (const t of it.types) out[t] = await (await it.getType(t)).text(); return out; });
 const S = '#specimens', D = (fn, arg) => q.evaluate(fn, arg);
 expect(await D(() => { const t = document.querySelector('#specimens'); return !!(t._s4copy && t._s4data && t.querySelector('tbody td[tabindex]')); }), 'the data table (S4.table, 10,000 virtual rows) is wired for copying');
@@ -277,7 +277,7 @@ console.log('5. Shrink and Pop (decision 0099, amended 2026-12-16): only the ico
   const motion = async (reduced) => {
     const c = await browser.newContext({ viewport: { width: 390, height: 800 }, reducedMotion: reduced ? 'reduce' : 'no-preference' });
     await c.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: ORIGIN });
-    const z = await c.newPage(); await z.goto(ORIGIN + '/components/copy/copy.html'); await Q.ready(z);
+    const z = await c.newPage(); await Q.arm(z); await z.goto(ORIGIN + '/components/copy/copy.html'); await Q.ready(z);
     const box = z.locator('#shipment .s4-copy').first(), bg0 = await box.evaluate((e) => getComputedStyle(e).backgroundColor);
     await box.click(); await z.mouse.move(0, 0);
     /* read as soon as the icon has become the check (the copy has gone through), while its motion is under way: a fixed 60ms
@@ -292,7 +292,7 @@ console.log('5. Shrink and Pop (decision 0099, amended 2026-12-16): only the ico
     await Q.quiet(z);
     const late = await box.evaluate((e) => ({ svgs: e.querySelectorAll('.s4-icon svg').length, anims: [...e.querySelectorAll('.s4-icon svg')].flatMap((s) => s.getAnimations()).filter((x) => x.playState === 'running').length }));
     /* the code block's Copy */
-    await z.goto(ORIGIN + '/components/code/code.html'); await Q.ready(z);
+    await Q.arm(z); await z.goto(ORIGIN + '/components/code/code.html'); await Q.ready(z);
     const cb = z.locator('.s4-code button[aria-label="Copy Code"]').first(); await cb.click(); await z.mouse.move(0, 0);
     await Q.until(z, () => { const b = document.querySelector('.s4-code button[aria-label="Copy Code"]'); return !!b && !!b.firstElementChild && b.firstElementChild.dataset.icon === 'check'; }, null, 3000);
     const code = await cb.evaluate((b) => { const i = b.firstElementChild, an = [...i.querySelectorAll('svg')].flatMap((s) => s.getAnimations()).filter((x) => x.effect.getComputedTiming().duration > 0 && x.effect.getKeyframes().some((k) => k.transform && k.transform !== 'none')); return { icon: i.dataset.icon, moving: an.length }; });

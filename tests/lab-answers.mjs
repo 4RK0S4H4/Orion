@@ -21,7 +21,7 @@ let bad = 0; const fail = (m) => { bad++; console.log('FAIL', m); };
 for (const rel of pages) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, permissions: ['clipboard-read', 'clipboard-write'] });
   const pg = await ctx.newPage(); pg.on('pageerror', (e) => fail(rel + ' page error: ' + e.message));
-  await pg.goto(`http://localhost:${server.address().port}/${rel}`); await Q.ready(pg);
+  await Q.arm(pg); await pg.goto(`http://localhost:${server.address().port}/${rel}`); await Q.ready(pg);
   const demo = await pg.evaluate(() => { const id = (S4_REVIEW_DEMOS.filter((d) => location.pathname.split('/').pop() === d.href.split('/').pop())[0] || {}).id; return S4_REVIEW_DEMOS.filter((d) => d.id === id)[0]; });
   if (!demo) { fail(rel + ': no entry in questions.js'); continue; }
   const picks = await pg.$$eval('.rv-card[data-pick]', (els) => els.map((e) => e.dataset.pick));

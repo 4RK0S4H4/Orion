@@ -127,7 +127,7 @@ await Promise.all(Array.from({ length: 4 }, async () => {
     const page = await ctx.newPage();
     const found = new Set();
     try {
-      await page.goto(ORIGIN + '/' + rel, { waitUntil: 'load' }); await Q.ready(page); await settle(page);
+      await Q.arm(page); await page.goto(ORIGIN + '/' + rel, { waitUntil: 'load' }); await Q.ready(page); await settle(page);
       const views = await page.evaluate(() => [...document.querySelectorAll('.s4-content > .s4-view')].map((v) => v.dataset.view));
       for (const v of views.length ? views : ['']) {
         if (v) { await page.evaluate((v) => S4.app.go(document.querySelector('.s4-app'), v), v); await Q.quiet(page); await settle(page); }

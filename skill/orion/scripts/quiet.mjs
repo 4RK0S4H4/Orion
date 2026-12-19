@@ -83,7 +83,7 @@ export async function quiet(page, { timeout = 5000, frames = 2 } = {}) {
     () => page.waitForFunction(calm, frames, { timeout, polling: 'raf' }).then(() => true, () => false), () => false);
   if (!ok) {
     stats.ceilings++;
-    if (typeof process !== 'undefined' && process.env.S4_QUIET_DEBUG) console.log(`    (quiet: still going after ${timeout}ms: ${await page.evaluate(busy).catch(() => 'page gone')} on ${page.url()})`);
+    if (typeof process !== 'undefined' && process.env.S4_QUIET_DEBUG) console.error(`    (quiet: still going after ${timeout}ms: ${await page.evaluate(busy).catch(() => 'page gone')} on ${page.url()})`);
   }
   return ok;
 }
@@ -105,4 +105,4 @@ export function frame(page, n = 1) {
 }
 
 /* S4_QUIET_DEBUG: how many waits there were, and how many reached their limit, when the run ends */
-if (typeof process !== 'undefined' && process.env && process.env.S4_QUIET_DEBUG) process.on('exit', () => { if (stats.waits) console.log(`(quiet: ${stats.waits} waits, ${stats.ceilings} reached their limit)`); });
+if (typeof process !== 'undefined' && process.env && process.env.S4_QUIET_DEBUG) process.on('exit', () => { if (stats.waits) console.error(`(quiet: ${stats.waits} waits, ${stats.ceilings} reached their limit)`); });

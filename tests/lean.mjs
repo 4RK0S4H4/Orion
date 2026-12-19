@@ -50,7 +50,7 @@ async function snapshot(page, url, full) {
     await page.route(/\/assets\/icons-app\.js/, (r) => r.fulfill({ body: allIcons, contentType: 'text/javascript' }));   /* the app icon pack (issue 109) against every set */
   }
   const fetched = []; page.on('request', (r) => fetched.push(new URL(r.url()).pathname));
-  await page.goto(url, { waitUntil: 'load' });
+  await Q.arm(page); await page.goto(url, { waitUntil: 'load' });
   await page.evaluate(() => document.fonts.ready); await Q.quiet(page);
   /* read only a settled layout: the page's height and width unchanged over three looks (a slow machine finishes the two runs at different moments, and a scrollbar that appears late moves a centered column) */
   for (let i = 0, last = '', same = 0; i < 40 && same < 3; i++) {

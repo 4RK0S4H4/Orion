@@ -66,7 +66,7 @@ async function open(page, opts = {}, seed = 'green') {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, ...opts });
   const p = await ctx.newPage();
   p.on('pageerror', (e) => errs.push(e.message)); p.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });
-  await p.goto(BASE + page); await Q.ready(p);
+  await Q.arm(p); await p.goto(BASE + page); await Q.ready(p);
   if (seed) { await p.evaluate((seed) => S4.theme({ seed }), seed); await Q.quiet(p); }
   /* __r1: the real destinations hidden (what the highlight alone draws); __r2: the highlight hidden (what the bar alone draws) */
   await p.addStyleTag({ content: '.__r1 .s4-nav-item > * { visibility: hidden !important } .__r2 > .s4-nav-pill { visibility: hidden !important } .s4-nav-item { transition: none !important }' });

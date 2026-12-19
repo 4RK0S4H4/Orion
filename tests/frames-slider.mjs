@@ -60,7 +60,7 @@ const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, de
 const rows = [], notes = [];
 for (const s of SCENES) {
   const page = await ctx.newPage();
-  await page.goto(base + s.url, { waitUntil: 'networkidle' });
+  await Q.arm(page); await page.goto(base + s.url, { waitUntil: 'networkidle' });
   await page.evaluate(() => document.fonts.ready.then(() => 0));
   const box = page.locator(s.box).first();
   await box.scrollIntoViewIfNeeded(); await page.evaluate(() => scrollBy(0, -80)); await Q.quiet(page);

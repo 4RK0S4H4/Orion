@@ -45,7 +45,7 @@ import { focusRingAudit } from './focusring.mjs';
 import { inkLabelAudit } from './inklabels.mjs';
 import { pieceAudit } from './pieces.mjs';
 import { tokenProblems, fontProblems, declared, splitCss, handAudit, faceAudit } from './lessons.mjs';
-import { quiet, ready, frame } from './quiet.mjs';
+import { quiet, arm } from './quiet.mjs';
 
 const argv = process.argv.slice(2);
 const outIdx = argv.indexOf('--out');
@@ -453,6 +453,7 @@ for (const page of pages) {
   for (const v of VIEWS) {
     const ctx = await browser.newContext(v);
     const p = await ctx.newPage();
+    await arm(p);   /* the page's short timers counted from its first script, so quiet() can wait on them */
     p.on('console', (m) => {
       const t = m.text();
       if (m.type() === 'error') errors.add(`[${v.name}] console error: ${t}`);

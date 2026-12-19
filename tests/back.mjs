@@ -49,7 +49,7 @@ for (const t of TARGETS) for (const v of VIEWS) {
   const ctx = await browser.newContext(v), page = await ctx.newPage();
   const errs = []; page.on('pageerror', (e) => errs.push(e.message));
   console.log(`${t.file} (${t.page}) at ${v.name}`);
-  await page.goto(`${ORIGIN}/${t.file}`, { waitUntil: 'load' });
+  await Q.arm(page); await page.goto(`${ORIGIN}/${t.file}`, { waitUntil: 'load' });
   await Q.quiet(page);
   const sel = `[data-page-open="${t.page}"]`;
   const opener = page.locator(sel + ':visible').last();
@@ -94,7 +94,7 @@ for (const t of TARGETS) for (const v of VIEWS) {
 for (const file of ['demo/index.html', 'examples/brand-trial/index.html']) for (const v of VIEWS) {
   const ctx = await browser.newContext(v), page = await ctx.newPage();
   console.log(`${file}: Back and Forward change the screen at ${v.name} (issue 86)`);
-  await page.goto(`${ORIGIN}/${file}`, { waitUntil: 'load' }); await Q.ready(page);
+  await Q.arm(page); await page.goto(`${ORIGIN}/${file}`, { waitUntil: 'load' }); await Q.ready(page);
   const state = () => page.evaluate(() => {
     const shown = [...document.querySelectorAll('.s4-app .s4-view')].filter((x) => !x.hidden).map((x) => x.dataset.view);
     const cur = [...document.querySelectorAll('.s4-app .s4-nav-item[aria-current="page"][data-view]')].filter((x) => x.getClientRects().length).map((x) => x.dataset.view);
@@ -126,7 +126,7 @@ for (const v of VIEWS) for (const L of LAYERS) {
   const ctx = await browser.newContext(v), page = await ctx.newPage();
   const errs = []; page.on('pageerror', (e) => errs.push(e.message));
   console.log(`demo/index.html: Back with ${L.what} open at ${v.name} (issue 145)`);
-  await page.goto(`${ORIGIN}/demo/index.html`, { waitUntil: 'load' }); await Q.ready(page);
+  await Q.arm(page); await page.goto(`${ORIGIN}/demo/index.html`, { waitUntil: 'load' }); await Q.ready(page);
   await page.locator(`.s4-app .s4-nav-item[data-view="${L.view}"]:visible`).first().click(); await Q.quiet(page);
   const opener = page.locator(`.s4-app .s4-view[data-view="${L.view}"] ${L.open}:visible, ${L.open}:visible`).first();
   await opener.scrollIntoViewIfNeeded(); await opener.click(); await Q.quiet(page);
@@ -152,7 +152,7 @@ for (const v of VIEWS) for (const L of LAYERS) {
 for (const v of VIEWS) {
   const ctx = await browser.newContext(v), page = await ctx.newPage();
   console.log(`demo/index.html: Forward with the palette open at ${v.name} (issue 145)`);
-  await page.goto(`${ORIGIN}/demo/index.html`, { waitUntil: 'load' }); await Q.ready(page);
+  await Q.arm(page); await page.goto(`${ORIGIN}/demo/index.html`, { waitUntil: 'load' }); await Q.ready(page);
   await page.locator('.s4-app .s4-nav-item[data-view="settings"]:visible').first().click(); await Q.quiet(page);
   await page.goBack(); await Q.quiet(page);
   await page.locator('.s4-top-app-bar [data-palette]:visible').first().click(); await Q.quiet(page);
@@ -168,7 +168,7 @@ for (const v of VIEWS) {
 for (const file of ['demo/index.html', 'examples/brand-trial/index.html']) {
   const ctx = await browser.newContext(VIEWS[0]), page = await ctx.newPage();
   console.log(`${file}: no ring round the screen after a tap (round 0061)`);
-  await page.goto(`${ORIGIN}/${file}`, { waitUntil: 'load' }); await Q.ready(page);
+  await Q.arm(page); await page.goto(`${ORIGIN}/${file}`, { waitUntil: 'load' }); await Q.ready(page);
   const ring = () => page.evaluate(() => { const a = document.activeElement, cs = getComputedStyle(a); return { at: a.tagName.toLowerCase() + (typeof a.className === 'string' && a.className ? '.' + a.className.trim().split(/\s+/)[0] : ''), ring: cs.outlineStyle !== 'none' && parseFloat(cs.outlineWidth) > 0, holder: a !== document.body && !a.matches('a[href], button, input, select, textarea, [role]') }; });
   const tap = (i) => page.evaluate((i) => { const x = document.querySelectorAll('.s4-app > .s4-nav-bar .s4-nav-item')[i]; x.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'touch' })); x.click(); }, i);
   await tap(1); await Q.quiet(page);
