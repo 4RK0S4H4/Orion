@@ -6,8 +6,10 @@ export const SITE_BUDGET = { css: 44, js: 30, font: 70, icons: 12, total: 150 };
 /* fit 1 and imagecolor 3.5: the fit pack (0.7 KB) and the color-from-a-picture pack (3.1 KB with its own loader for the color engine, which core has no room for) when they were added, plus 10% (decisions 0109, 0108) */
 /* copy 8: the copy pack (decision 0099), 7.3 KB when it was added plus 10% */
 /* charts 8.9: the charts pack (decision 0118), 8.1 KB when it was added plus 10% */
+/* extras 9.4: the extras pack (decision 0122, GitHub #29), 8.5 KB when it was added plus 10%: rings, milestones, sliders,
+   accordions, toolbars and rewards, moved out of core as they were (core js 39.9 -> 36.6 KB, css 44.0 -> 41.0; core's budgets unchanged) */
 /* icons: the app icon pack, icons-app.js (issue 109; apps loaded icons.js, every set, 103 KB) */
-export const APP_BUDGET = { core: { css: 44, js: 40 }, packs: { data: 44, commands: 12, desktop: 13, direct: 10, inputs: 35, sitekit: 10, copy: 8, fit: 1, imagecolor: 3.5, charts: 8.9 }, leanTemplate: 170, icons: 28, font: 118 };   /* font: inter-app.woff2, the lean core's Inter subset (decision 0094; the full Inter was 161 KB) */
+export const APP_BUDGET = { core: { css: 44, js: 40 }, packs: { data: 44, commands: 12, desktop: 13, direct: 10, inputs: 35, sitekit: 10, copy: 8, fit: 1, imagecolor: 3.5, charts: 8.9, extras: 9.4 }, leanTemplate: 170, icons: 28, font: 118 };   /* font: inter-app.woff2, the lean core's Inter subset (decision 0094; the full Inter was 161 KB) */
 /* GitHub #6, #12: the tokens-and-base stylesheet for apps that draw their own elements (sized to it plus 10%), and the
    standalone input modality script (a few hundred bytes) */
 export const TOKENS_BUDGET = { css: 17, input: 0.5 };   /* css: 15.6 KB at 1.3.0, plus 10% */

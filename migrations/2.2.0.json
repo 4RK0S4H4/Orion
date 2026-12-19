@@ -3,12 +3,20 @@
  "from": "2.1.0",
  "date": null,
  "major": false,
- "summary": "Orion 2.2.0: the legacy token --s4-motion-pattern-unfold-start-scale (the quiet unfold menu style of decision 0018, used by nothing since menus emerge from their button) is removed. Nothing in Orion read it; an app that wrote it in its own stylesheet deletes that line.",
+ "summary": "Orion 2.2.0: the legacy token --s4-motion-pattern-unfold-start-scale (the quiet unfold menu style of decision 0018, used by nothing since menus emerge from their button) is removed. Nothing in Orion read it; an app that wrote it in its own stylesheet deletes that line. Rings, milestones, sliders, accordions, toolbars and rewards moved out of the lean core into the new extras pack (decision 0122, GitHub #29): their names are unchanged and the full and site bundles still hold them; the upgrade links orion.extras.min.css and .js on a lean page that uses one, reading the page and the app's own scripts it loads.",
  "renames": [],
  "removals": [
   { "kind": "token", "name": "--s4-motion-pattern-unfold-start-scale", "decision": "0018", "what": "Removed in 2.2.0 (GitHub #33). It was marked Legacy and nothing in Orion read it: menus emerge out of their button (decision 0091). Delete the declaration or the var() that reads it; there is no replacement" }
  ],
- "judgment": [],
+ "judgment": [
+  {
+   "id": "2.2.0-extras-pack",
+   "decision": "0122",
+   "title": "Rings, milestones, sliders, accordions, toolbars and rewards are in the extras pack",
+   "what": "On the lean bundle these six left orion.core.min.css and .js for orion.extras.min.css and .js (their classes, attributes and S4.reward are unchanged; orion.min.* and the site bundle still hold them). The upgrade links the pack on every lean page whose markup, or whose own scripts (a <script src> and what it imports), use one. Check each place: a page that builds them from a script the upgrade could not follow (a script loaded another way, a string put together from parts) links orion.extras.min.css after the other Orion stylesheets and orion.extras.min.js after the other Orion scripts; a service worker or build step that lists Orion's files adds the two. Without the pack they draw unstyled and do nothing.",
+   "find": {"classes": ["s4-ring", "s4-milestones", "s4-slider", "s4-accordion", "s4-toolbar", "s4-done-mark"], "attrs": ["data-count-to"], "text": ["S4\\.reward\\b"]}
+  }
+ ],
  "fixed": [219, 220, 221, 223, 225],
  "fixed_github": [18, 19, 20, 22, 33]
 }

@@ -29,3 +29,5 @@ are on; milestones say how far along a long road you are.
 **Don't**
 - Don't label every step under the road; the row above and the line below carry the words.
 - Don't make steps tappable here; the list of the same things is where you act.
+
+**Pack:** `extras` (`orion.extras.min.css` and `.js`, decision 0122; a lean page that uses `.s4-milestones` links it after core; the full bundle and the site bundle hold it as before).

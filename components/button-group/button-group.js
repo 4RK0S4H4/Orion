@@ -103,11 +103,11 @@ S4.register('button-group', function (scope) {
       });
       /* the copies read before the pill is written: one layout, not one per option (issue 24) */
       copies(x, y);
-      /* the pill on the selected option's box */
-      if (r) ink.style.cssText = '--_left:' + (r.left - x) + 'px;--_top:' + (r.top - y) + 'px;--_width:' + r.width + 'px;--_height:' + r.height + 'px';
+      /* marked to slide before the pill is written, so its first move after the page opens or a resize slides too (round 123) */
       b = !!(r && r.width);
-      attr(ink, 'hidden', !b);
       attr(ink, 'data-animate', !!animate && placed && b);
+      if (r) ink.style.cssText = '--_left:' + (r.left - x) + 'px;--_top:' + (r.top - y) + 'px;--_width:' + r.width + 'px;--_height:' + r.height + 'px';
+      attr(ink, 'hidden', !b);
       placed = b;
     }
     place(false);

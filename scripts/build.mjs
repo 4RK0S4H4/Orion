@@ -106,9 +106,10 @@ outputs['skill/orion/assets/orion.site.min.js'] = outputs['components/orion.site
 /* ---------- the lean app bundle (decision 0069): a core every app needs, and packs for the heavier parts ----------
    orion.core.min.css/js hold tokens, base, dials, the app shell, navigation, actions, containers, lists, fields, menus,
    dialogs and sheets, feedback and the glass and motion layers. A pack adds one family: data (tables at scale, filters,
-   charts, calendars, timelines, rings, meters, code), desktop (menu bar, document tabs, tree, status bar, commands,
+   charts, calendars, timelines, code), desktop (menu bar, document tabs, tree, status bar, commands,
    the palette), direct (reorder, swipe, select several, kanban lanes), inputs (date and time pickers, combobox, tags,
-   upload, color, number, rating, slider, password, inline edit) and sitekit (the website kit inside an app).
+   upload, color, number, rating, password, inline edit), sitekit (the website kit inside an app) and extras (rings,
+   milestones, sliders, accordions, toolbars, rewards: the parts few apps use, decision 0122).
    A page links core and the packs it uses, nothing else; orion.min.css/js (all of it) stay for everyone who loads them.
    scripts/packs.mjs says which packs a page needs; this build fails a lean page that links too few. */
 const PACKS = {
@@ -122,6 +123,7 @@ const PACKS = {
   fit: ['fit'],   /* decision 0109: pieces laid out by their box (data-adapt cards and description lists, data-wide-only) */
   imagecolor: ['image-color'],   /* decision 0108: color from a picture (S4.theme.fromImage, .s4-image-color) */
   charts: ['charts'],   /* decision 0118: the charts pack, a layer on the data pack's chart for charts that carry data-chart */
+  extras: ['ring', 'milestones', 'slider', 'accordion', 'toolbar', 'reward'],   /* decision 0122 (GitHub #29): the parts few apps use, out of core: rings, milestones, sliders, accordions, toolbars, rewards */
 };
 const PACK_NEEDS = { desktop: ['commands'], charts: ['data'] };   /* a pack whose script calls another pack's: a page that links it links that one too */
 /* the attributes that switch a pack's behaviour on (a page that writes one needs the pack); the build fails if a pack no longer knows one */
@@ -136,6 +138,7 @@ const PACK_ATTRS = {
   fit: ['data-adapt', 'data-wide-only'],
   imagecolor: ['data-image-pick'],
   charts: ['data-chart', 'data-stack', 'data-target'],
+  extras: ['data-count-to'],
 };
 const packOf = {};
 for (const [pk, dirs] of Object.entries(PACKS)) for (const d of dirs) { if (!imports.some((f) => f.split('/')[0] === d)) problems.push(`packs: ${d} is not a component stylesheet`); packOf[d] = pk; }
