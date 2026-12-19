@@ -8,6 +8,7 @@
 <script>(function (k) { try { var t = JSON.parse(localStorage.getItem(k) || 'null'); if (t && t.mode && t.mode !== 'system') document.documentElement.dataset.theme = t.mode; } catch (e) {} })('ridge-theme');</script>
 <link rel="preload" href="inter-app.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="orion.core.min.css">
+<link rel="stylesheet" href="orion.extras.min.css">
 <link rel="stylesheet" href="brand.css">
 <style>
   /* Ridge's own layout: tokens only */
@@ -100,6 +101,7 @@
 </div>
 <script src="icons-app.js"></script>
 <script src="orion.core.min.js"></script>
+<script src="orion.extras.min.js"></script>
 <script>S4.theme.restore('ridge-theme', { mode: 'system', seed: '#2f5d50' }, { only: ['mode'] });</script>
 <script>
 (function () {

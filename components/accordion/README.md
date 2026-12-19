@@ -28,4 +28,6 @@ Sections that open and close. Built on native `<details>`, so it needs no JavaSc
 
 **Accessibility:** `<summary>` is a native disclosure button: Space and Enter toggle it and screen readers announce expanded or collapsed. The chevron is decorative.
 
+**Pack:** `extras` (`orion.extras.min.css` and `.js`, decision 0122; a lean page that uses `.s4-accordion` links it after core; the full bundle and the site bundle hold it as before).
+
 **Tokens:** surface-container roles, `on-surface`, `on-surface-variant`, shape `full` and `large`, spacing `--s4-space-*`, spring tokens. No outlines (decision 0023).

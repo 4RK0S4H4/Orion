@@ -18,7 +18,8 @@
       as a whole --name, an attribute only as an attribute, a value only on its attribute, an S4.* name only whole. Text
       that merely looks similar (s4-chip-set for s4-chip, a word in a paragraph) is never touched.
    4. Lists every removal it could not apply and every judgment item (a rule or behaviour to review) with its decision
-      and the places in the app it concerns, links new packs a lean page now needs, and lists the app's own
+      and the places in the app it concerns, links new packs a lean page now needs (read from its markup and the app's
+      own scripts it loads and imports), and lists the app's own
       workarounds ("Orion issue #N" comments and orion.json overrides) whose issue is fixed in between. It never edits
       a workaround.
    5. Updates every page's <meta name="orion"> and orion.json, writes orion-upgrade.md, and runs the page checker on
@@ -302,10 +303,28 @@ for (const v of steps) for (const j of migrations[v].judgment || []) {
 if (src.packs && targetFiles.has('packs.json')) {
   const { needsOf, linkedPacks } = await import(pathToFileURL(src.packs).href);
   const index = JSON.parse(readFileSync(join(targetDir, 'packs.json'), 'utf8'));
+  /* what a page uses is in its markup and in the app's own scripts it loads (a <script src>, and what those import), since
+     an app often writes its markup from a script (decision 0122: a ring drawn by app.js needs the extras pack) */
+  const local = new Set(textFiles);
+  const scriptsOf = (rel) => {
+    const seen = new Set(), todo = [rel];
+    while (todo.length) {
+      const f = todo.pop(), t = textOf(f);
+      const refs = f === rel ? [...t.matchAll(/<script\b[^>]*\bsrc=["']?([^"'\s>]+)/gi)].map((m) => m[1]) : [];
+      for (const m of t.matchAll(/(?:\bimport\b[^'"`;]*?\bfrom\s*|\bimport\s*\(?\s*)["']([^"']+)["']/g)) refs.push(m[1]);
+      for (const r of refs) {
+        if (/^[a-z]+:|^\/\//i.test(r)) continue;
+        const to = join(r.startsWith('/') ? '' : dirname(f), r.split(/[?#]/)[0]).split(sep).join('/').replace(/^\//, '');
+        if (local.has(to) && !seen.has(to)) { seen.add(to); todo.push(to); }
+      }
+    }
+    return [...seen];
+  };
   for (const rel of pages) {
     let t = textOf(rel);
     if (!/orion\.core\.min\.css/.test(t)) continue;
-    const need = new Set(needsOf(t, index).packs); for (const p of [...need]) for (const n of (index.needs || {})[p] || []) need.add(n);
+    const uses = () => [textOf(rel)].concat(scriptsOf(rel).map(textOf)).join('\n');
+    const need = new Set(needsOf(uses(), index).packs); for (const p of [...need]) for (const n of (index.needs || {})[p] || []) need.add(n);
     const have = linkedPacks(t, index);
     for (const p of need) {
       if (have.has(p)) continue;
@@ -314,7 +333,9 @@ if (src.packs && targetFiles.has('packs.json')) {
       t = t.slice(0, css.index + css[0].length) + `\n${css[0].replace(`orion.${css[2]}.min.css`, `orion.${p}.min.css`)}` + t.slice(css.index + css[0].length);
       const js2 = [...t.matchAll(/<script[^>]+src="([^"]*?)orion\.([a-z]+)\.min\.js([^"]*)"[^>]*><\/script>/g)].pop();
       t = t.slice(0, js2.index + js2[0].length) + `\n${js2[0].replace(`orion.${js2[2]}.min.js`, `orion.${p}.min.js`)}` + t.slice(js2.index + js2[0].length);
-      report.packs.push(`${rel}: linked the ${p} pack (${needsOf(textOf(rel), index).why[p] ? needsOf(textOf(rel), index).why[p].slice(0, 3).join(', ') : 'needed'})`);
+      { const why = needsOf(uses(), index).why[p]; report.packs.push(`${rel}: linked the ${p} pack (${why ? why.slice(0, 3).join(', ') : 'needed'})`); }
+      /* a script that names Orion's files one by one (a service worker's cache list) is not edited; it is named */
+      for (const f of textFiles) if (ctxOf(f) === 'js' && /orion\.core\.min\.js/.test(textOf(f)) && !textOf(f).includes(`orion.${p}.min.`)) report.packs.push(`${f}: lists Orion's files (a cache list?); add orion.${p}.min.css and orion.${p}.min.js to it`);
       const dirRel = (css[1].startsWith('http') ? null : join(dirname(rel), css[1]).split(sep).join('/'));
       if (dirRel != null) for (const ext of ['css', 'js']) { const f = `orion.${p}.min.${ext}`; if (targetFiles.has(f)) writesBin.push([join(dirRel, f).split(sep).join('/'), join(targetDir, f)]); }
     }

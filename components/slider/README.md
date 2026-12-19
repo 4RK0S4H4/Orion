@@ -80,5 +80,7 @@ are valid.
 **Accessibility:** the native range input is on top (invisible), so drag, click, arrow keys / Page Up / Home / End and
 screen readers are native; focus ring on the handle; 48dp tall target.
 
+**Pack:** `extras` (`orion.extras.min.css` and `.js`, decision 0122; a lean page that uses `.s4-slider` links it after core; the full bundle and the site bundle hold it as before).
+
 **Tokens:** `--md-sys-color-primary`, `secondary-container`, `on-surface`, the float glass tokens (`--s4-glass-tint-float`, `-tint-opacity-float`, `-blur-float`, `-saturation-float`), `--s4-glass-edge-line`, `--s4-space-*`,
 `--md-sys-typescale-label-large-*`, `--md-sys-motion-spring-fast-spatial`.

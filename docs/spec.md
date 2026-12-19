@@ -882,7 +882,7 @@ Do, then offer Undo, instead of "Are you sure?".
   code-field, time-field, rating, password, inline-edit, jump-pill, media-overlay, fast-index, picture), `sitekit` (site), `copy`
   (copy boxes, a field's Copy, Copy All, batches, generated text, tables that copy; 0099), `fit` (`data-wide-only`, `data-adapt`;
   0109), `imagecolor` (`S4.theme.fromImage`, `.s4-image-color`; 0108), `charts` (charts with `data-chart`; needs `data`;
-  0118). A pack never relies on another except through core, apart from `desktop` (needs `commands`) and `charts` (needs `data`). `node scripts/packs.mjs page.html` lists them; the page checker and `npm run check` fail too few or too many. [0069]
+  0118), `extras` (ring, milestones, slider, accordion, toolbar, reward: the parts few apps use, out of core; 0122). A pack never relies on another except through core, apart from `desktop` (needs `commands`) and `charts` (needs `data`). `node scripts/packs.mjs page.html` lists them; the page checker and `npm run check` fail too few or too many. [0069]
 - `node scripts/packs.mjs page.html` reads the page's own local scripts with it (classes and calls the app's script writes)
   and, on a `body.s4-site` page, names the site bundle. An app made from the skill records its version with
   `upgrade.mjs --init` (which lists `inter-app.woff2` among the vendored files). [round 125]
@@ -910,8 +910,8 @@ Do, then offer Undo, instead of "Are you sure?".
   | Bundle | Budget |
   |---|---|
   | Site | css 44, js 30, font 70, icons 12, total 150 |
-  | App core | css 44, js 40 |
-  | Packs | data 44 (43.0 with amount, 43.2 with the charts pack's hook), commands 12, desktop 13, direct 10, inputs 35, sitekit 10, copy 8 [0099], fit 1 [0109], imagecolor 3.5 [0108], charts 8.9 [0118] |
+  | App core | css 44, js 40 (in use 41.0 and 36.6 since the extras pack took six components out, 0122; was 44.0 and 39.9) |
+  | Packs | data 44 (43.0 with amount, 43.2 with the charts pack's hook), commands 12, desktop 13, direct 10, inputs 35, sitekit 10, copy 8 [0099], fit 1 [0109], imagecolor 3.5 [0108], charts 8.9 [0118], extras 9.4 [0122] |
   | Lean template | 170; app icons 28; app font 118 |
   | Tokens-only / input script | css 17 / 0.5 |
   | Full bundle | css 69.3, js 136.9 (68/130 until the charts pack, 0118; 67/127 until the fit and imagecolor packs, 0108, 0109; 66/124 until the copy pack, 0099); a full page transfers at most 355 KB (345 until the charts pack, 340 until fit and imagecolor) |

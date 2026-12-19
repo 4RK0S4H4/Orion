@@ -498,6 +498,38 @@
    "names": [
     "charts"
    ]
+  },
+  "extras": {
+   "classes": [
+    "s4-accordion",
+    "s4-accordion-body",
+    "s4-accordion-item",
+    "s4-done-mark",
+    "s4-milestones",
+    "s4-milestones-here",
+    "s4-ring",
+    "s4-ring-indicator",
+    "s4-ring-label",
+    "s4-ring-track",
+    "s4-ring-value",
+    "s4-slider",
+    "s4-slider-handle",
+    "s4-slider-head",
+    "s4-slider-label",
+    "s4-slider-stops",
+    "s4-slider-thumb",
+    "s4-slider-track",
+    "s4-slider-value",
+    "s4-toolbar",
+    "s4-toolbar-divider",
+    "s4-toolbar-dock"
+   ],
+   "attrs": [
+    "data-count-to"
+   ],
+   "names": [
+    "reward"
+   ]
   }
  }
 }

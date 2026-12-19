@@ -14,7 +14,9 @@
       skipped), clicks and s4-change, S4.buttonGroup.set and value, several at once (fills in place and fuses, no ink),
       glass (the glass is the track), the calm trailing copy (the back pill on calm Ink, the front on Ink, each copy of the
       labels on its own pill's timing), hover and press on the selected option leave its words alone, reduced motion
-      (the pill jumps), forced colors (no ink, system colors).
+      (the pill jumps), forced colors (no ink, system colors);
+   5. the first move after the page opens, or after a resize, slides (round 123 finding 9): the ink is marked to slide before
+      its place is written; the same tap on the old order (written, measured, then marked) is seen to jump.
    Usage: node tests/group-labels.mjs */
 import { readFileSync, existsSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
@@ -253,6 +255,55 @@ const fc = await open({ forcedColors: 'active' });
 const forced = await fc.evaluate((sel) => { const g = document.querySelector(sel), on = g.querySelector('[aria-pressed="true"]'); return { ink: getComputedStyle(g.querySelector('.s4-button-group-ink')).display, adjust: getComputedStyle(on).forcedColorAdjust }; }, G('Period'));
 expect(forced.ink === 'none' && forced.adjust === 'none', 'forced colors: no ink and no copies, the selected option paints itself in system colors', forced);
 await fc.context().close();
+
+console.log('5. the first move after the page opens, or after a resize, slides (round 123 finding 9)');
+/* the ink is marked to slide before its new place is written. To prove this check sees the jump, the same tap runs on the
+   script as shipped and on two older orders of place(), served in its place: round 117's (written, then marked, nothing
+   measured between: logged) and round 123's finding (written, measured, then marked: the browser applies the place before
+   any transition exists, so the check must fail it) */
+const bgSrc = readFileSync(join(root, 'components/button-group/button-group.js'), 'utf8');
+const region = bgSrc.match(/( *)copies\(x, y\);[\s\S]*?placed = b;/), write = (bgSrc.match(/if \(r\) ink\.style\.cssText = [^\n]*;/) || [''])[0];
+const ORDERS = {
+  shipped: null,
+  'round 117 (written, then marked)': `copies(x, y); ${write} b = !!(r && r.width); attr(ink, 'hidden', !b); attr(ink, 'data-animate', !!animate && placed && b); placed = b;`,
+  'round 123 finding (written, measured, then marked)': `${write} copies(x, y); b = !!(r && r.width); attr(ink, 'hidden', !b); attr(ink, 'data-animate', !!animate && placed && b); placed = b;`,
+};
+expect(!!region && !!write, 'place() is found in button-group.js (so the older orders can be served in its place)', { region: !!region, write: !!write });
+/* one tap on a group that has not moved since the page opened (or since a resize); in the frame after the click: is a
+   transform transition running on the pill, and how far is the pill still from the option it goes to */
+async function firstTap(order, resize) {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
+  const q = await ctx.newPage();
+  q.on('pageerror', (e) => errs.push(e.message));
+  if (ORDERS[order]) await q.route((u) => u.pathname.endsWith('/button-group/button-group.js'), (r) => r.fulfill({ status: 200, contentType: 'text/javascript', body: bgSrc.replace(region[0], region[1] + ORDERS[order]) }));
+  await Q.arm(q); await q.goto(PAGE); await Q.ready(q);
+  if (resize) { await q.setViewportSize({ width: 430, height: 844 }); await Q.quiet(q); }
+  const sel = G('Period'), to = `${sel} > .s4-button[value="year"]`;
+  await q.locator(sel).scrollIntoViewIfNeeded(); await Q.quiet(q);
+  await q.evaluate(({ sel, to }) => {
+    const g = document.querySelector(sel);
+    window.__first = new Promise((done) => g.addEventListener('click', () => requestAnimationFrame(() => {
+      const ink = g.querySelector(':scope > .s4-button-group-ink'), pill = ink.lastElementChild.getBoundingClientRect(), t = document.querySelector(to).getBoundingClientRect();
+      const running = ink.getAnimations({ subtree: true }).filter((a) => a.transitionProperty === 'transform' && a.playState === 'running').length;
+      done({ running, off: Math.round(Math.abs(pill.left - t.left) * 10) / 10, marked: ink.hasAttribute('data-animate') });
+    }), { once: true }));
+  }, { sel, to });
+  await q.click(to);
+  const got = await q.evaluate(() => window.__first);
+  await Q.quiet(q);
+  const landed = await q.evaluate(({ sel, to }) => { const a = document.querySelector(sel).querySelector(':scope > .s4-button-group-ink').lastElementChild.getBoundingClientRect(), b = document.querySelector(to).getBoundingClientRect(); return Math.abs(a.left - b.left) <= 1.5 && Math.abs(a.width - b.width) <= 1.5; }, { sel, to });
+  await ctx.close();
+  return { ...got, landed, slides: got.running > 0 && got.off > 2 };
+}
+if (region && write) {
+  const opened = await firstTap('shipped', false), resized = await firstTap('shipped', true);
+  expect(opened.slides && opened.landed, 'the first tap after the page opens: the pill slides (a transform transition runs and the pill is still on its way a frame later), then lands on the option', opened);
+  expect(resized.slides && resized.landed, 'the first tap after a resize: the pill slides, then lands', resized);
+  const r117 = await firstTap('round 117 (written, then marked)', false);
+  console.log(`  info  round 117's order (written, then marked, nothing measured between): ${r117.slides ? 'slides' : 'jumps'} ${JSON.stringify(r117)}`);
+  const old = await firstTap('round 123 finding (written, measured, then marked)', false);
+  expect(!old.slides && old.landed, 'known bad: with the place written and measured before it is marked, the same check sees the jump (no transition, the pill already there)', old);
+}
 
 await browser.close(); server.close();
 if (fails) { console.error(`\n${fails} button group label check(s) failed`); process.exit(1); }

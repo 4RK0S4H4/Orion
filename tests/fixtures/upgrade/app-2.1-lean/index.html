@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="orion" content="2.1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pantry · Week</title>
+<!-- Upgrade fixture (round 124, decision 0122): a small lean app written against Orion 2.1.0 whose own module script draws a
+     ring and a slider (as a real app writes its views from a script). In 2.1.0 both were in the lean core; from 2.2.0 they are
+     in the extras pack. The vendored files in vendor/ are copied from releases/2.1.0 by tests/upgrade.mjs. Never edit it to
+     match a newer Orion: tests/upgrade.mjs upgrades a copy and proves the pack is linked and the ring and slider work. -->
+<link rel="preload" href="vendor/inter-app.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="vendor/orion.core.min.css">
+</head>
+<body>
+<div class="s4-app">
+  <div class="s4-app-body">
+    <header class="s4-top-app-bar">
+      <div class="s4-app-bar-title-group"><h1 class="s4-app-bar-title">This Week</h1></div>
+    </header>
+    <main class="s4-content" data-width="reading">
+      <div class="s4-stack" id="week"></div>
+    </main>
+  </div>
+</div>
+<script src="vendor/icons-app.js"></script>
+<script src="vendor/orion.core.min.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>

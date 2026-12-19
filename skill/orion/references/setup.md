@@ -11,7 +11,7 @@ Everything ships in this skill's `assets/` folder: `orion.css` (tokens, every co
 - **App or repo:** copy the five files next to the page (or into the project's static folder) and link them as in "Page shape" below.
 - **Lean app (decision 0069, prefer it for a finished app):** instead of `orion.css` and `orion.js`, link
   `orion.core.min.css` / `orion.core.min.js` and one pair per pack the page uses (`data`, `commands`, `desktop`, `direct`,
-  `inputs`, `sitekit`, `copy`, `fit`, `imagecolor`, `charts`), core first, packs after it. `node <skill>/scripts/packs.mjs page.html` lists exactly which and
+  `inputs`, `sitekit`, `copy`, `fit`, `imagecolor`, `charts`, `extras`), core first, packs after it. `node <skill>/scripts/packs.mjs page.html` lists exactly which and
   prints the tags; the page checker fails a lean page that links too few. Core is about 80 KB gzip, everything 180 KB.
   Icons: a lean page loads `icons-app.js` (25 KB, the icons the templates draw; copy `icons-solar.js` beside it, fetched
   once for any other name), never `icons.js` (every set, 60 KB) unless it switches sets with `S4.icon.use` (decision 0081).

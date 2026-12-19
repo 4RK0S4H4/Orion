@@ -141,7 +141,7 @@ files disagree. The policy:
 **Bundles (decisions 0066 and 0069).** Three ways to load Orion, all built from the same folders and held by budgets in
 `scripts/build.mjs`: the full bundle (`orion.css`/`orion.js`, the readable source with comments, or `orion.min.css`/`orion.min.js`, the same code without comments and spare whitespace, which pages shown to people load: the Showcase, with its own copies `demo/orion.min.*`, and the brand trial, round 115), the
 site bundle (`orion.site.min.*`, one document with no app shell) and the lean app bundle: `orion.core.min.*` plus packs
-(`data`, `commands`, `desktop`, `direct`, `inputs`, `sitekit`, `copy`, `fit`, `imagecolor`, `charts`) listed in `components/README.md`. A pack never depends on
+(`data`, `commands`, `desktop`, `direct`, `inputs`, `sitekit`, `copy`, `fit`, `imagecolor`, `charts`, `extras`) listed in `components/README.md`. A pack never depends on
 another except through core, apart from `desktop` calling `commands` and `charts` drawing for the data pack's chart (decision 0118; both declared in `PACK_NEEDS`); every cross-pack call in
 a script is guarded, so a missing pack loses a feature and never throws. `components/packs.json` (generated) says which
 classes, attributes and `S4.` names belong to which pack; `scripts/packs.mjs` and the page checker read pages with it. Re-package the skill (`skill/dist/orion.skill`) on every release.
