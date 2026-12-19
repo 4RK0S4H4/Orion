@@ -17,6 +17,8 @@ The six reports came from the Bank Reconciliation app (React, no orion.js). Judg
 | #33 | the nav highlight's focus ring; an unused legacy token | measured weak (1.00:1 worst, 286 of 286 schemes under 3:1), fixed; token removed with a migration |
 
 ## How each is proven
+- `npm run test:navlabels`: on the green-seeded bar, the focused current destination's ring is inside the highlight and
+  3:1 or more on it (GitHub #33).
 - `npm run test:regress` (Chromium): #18 the input is under the middle of the box and covers it, a Playwright click on the
   input checks it, the words still do; #19 the filled button in the bar has the same color as one outside it, the bar's
   icon button and title are as before; #21 neutral tonal pressed and unpressed, neutral filled and accent tonal; #22 without
@@ -31,9 +33,11 @@ The six reports came from the Bank Reconciliation app (React, no orion.js). Judg
   removal is listed for an app that wrote it and that `check:api` fails without the 2.2.0 entry.
 
 ## Budgets
-Core css 45015 -> 45049 bytes gzip (budget 45056). Won back inside the files touched: the checked checkbox's mask (the
-same check as the default mask), a dead transition and border on the checkbox box and the radio ring, the checkbox's and
-radio's shared label rules, the top app bar's rule, the token. Core js untouched (40843 of 40960).
+Core css 45015 -> 45034 bytes gzip (budget 45056). Won back inside the files touched, with no change in behaviour: the
+checked checkbox's mask (the same check as the default mask), a transition overridden later and a `border: 0` on the
+checkbox box and the radio ring, the checkbox's `--_state` and the radio's default `--_ring` (set, never read), the
+checkbox's and radio's shared label rules, the top app bar's rule, the token. Core js untouched (40843 of 40960). The data
+pack's table.js gives a clicked row checkbox focus (a click on its label did; a few bytes, data 43.2 of 44 KB).
 
 ## Bends
 - A rail section title's padding animates (Morph lists padding), so the rows glide with the edge. Never on glass.

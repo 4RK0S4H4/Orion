@@ -21,7 +21,7 @@ Round 116 (branch `round116/from-app`): the from-app reports GitHub #18 to #23 t
 
 ### Fixed
 
-- Checkbox and radio: the native input covers the 40dp control and takes a click on the box itself (it was a 1px input that only the label reached); the label still takes a click on the words and widens the touch target to 48 (GitHub #18).
+- Checkbox and radio: the native input covers the 40dp control and takes a click on the box itself (it was a 1px input that only the label reached); the label still takes a click on the words and widens the touch target to 48. A table's row checkbox takes focus when clicked, as a click on its label gave it (GitHub #18).
 - Top app bar: a filled button (or any component) placed straight in the bar kept the bar's `on-surface` text, dark on the accent (2.66:1); the leading slot's color now has no weight of its own (GitHub #19).
 - A pressed neutral tonal toggle drew the accent's `secondary` (and `secondary-container` unpressed); it now selects with the inverted neutral pill and rests on the neutral fill, as an outlined toggle, a selected chip and a group's option do (decisions 0085, 0105, 0111). The neutral filled toggle keeps the inverted pill. The report's 12% layer was not built: decision 0111 replaced it because it could not be seen (GitHub #21).
 - Text field without `text-field.js`: a click on the box's padding or the empty part of the label's row focuses the control (the label spreads a layer under the field's parts); a click on the helper text does not. The README says what still needs the script (GitHub #22).
