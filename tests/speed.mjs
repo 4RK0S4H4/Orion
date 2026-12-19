@@ -6,7 +6,8 @@
      paint    the same from the page's side: from the input event's time stamp to just after the next frame (rAF, then a message)
      long     long tasks (over 50 ms) in the second after the input: how many and their total
      layouts / styles   layout and style recalculations in that second (Performance.getMetrics deltas: LayoutCount, RecalcStyleCount)
-     layout ms / script ms   LayoutDuration and ScriptDuration deltas
+     layout ms / style ms / script ms   LayoutDuration, RecalcStyleDuration and ScriptDuration deltas
+     jank/max frame   frames over 50 ms apart in that second, and the longest gap between two frames (a stutter in the motion)
      forced   layouts (and style recalculations) forced by a script reading layout after a write: from a trace of one more run,
               each Layout or UpdateLayoutTree that runs inside a script (or carries the script's stack)
    under three conditions: 390 wide at 4x and 6x CPU slowdown (Emulation.setCPUThrottlingRate) and 1280 wide at full speed.
@@ -97,9 +98,9 @@ const INTERACTIONS = [
   { id: 'showcase: nav destination', page: 'demo/index.html', kind: 'tap', target: (p, c, i) => find(p, NAV, navCycle[i % 5]), after: () => sleep(300) },
   { id: 'showcase: button group', page: 'demo/index.html', kind: 'tap', setup: (p) => go(p, 'controls'), target: (p) => find(p, '.s4-view:not([hidden]) .s4-button-group[aria-label="View"] > button[aria-pressed="false"]') },
   { id: 'showcase: tabs', page: 'demo/index.html', kind: 'tap', target: (p) => find(p, '.s4-view:not([hidden]) .s4-tabs[aria-label="Sections"] .s4-tab[aria-selected="false"]') },
+  { id: 'showcase: typing', page: 'demo/index.html', kind: 'type', text: 'Maya Lin', setup: (p) => go(p, 'forms'), target: (p) => find(p, '#f-name') },
   { id: 'showcase: open menu', page: 'demo/index.html', kind: 'tap', target: (p) => find(p, '.s4-view:not([hidden]) button.s4-button[data-menu="more-menu"]'), after: (p) => p.keyboard.press('Escape').then(() => sleep(700)) },
   { id: 'showcase: open panel', page: 'demo/index.html', kind: 'tap', target: (p) => find(p, '.s4-view:not([hidden]) button[data-sheet="share-note"]'), after: (p) => p.keyboard.press('Escape').then(() => sleep(800)) },
-  { id: 'showcase: typing', page: 'demo/index.html', kind: 'type', text: 'Maya Lin', setup: (p) => go(p, 'forms'), target: (p) => find(p, '#f-name') },
   { id: 'showcase: scroll list', page: 'demo/index.html', kind: 'scroll', setup: (p) => go(p, 'home'), target: (p) => find(p, '#note-list') },
   { id: 'showcase: scroll table', page: 'demo/index.html', kind: 'scroll', setup: async (p, c) => { const at = await find(p, '[data-page-open="library"]'); if (at) { await tapAt(p, c, at); await sleep(1200); } }, target: (p) => find(p, '.s4-table-wrap[data-virtual]') },
   { id: 'dashboard: nav destination', page: 'templates/dashboard.html', kind: 'tap', target: (p, c, i) => find(p, NAV, [1, 2, 0][i % 3]), after: () => sleep(300) },
@@ -223,7 +224,7 @@ for (const cond of CONDITIONS) {
         inp: median(runs.map((r) => r.inp)), inpMax: Math.max(...runs.map((r) => r.inpMax || 0)), paint: median(runs.map((r) => r.paint)),
         longN: median(runs.map((r) => r.longN)), longMs: median(runs.map((r) => r.longMs)),
         layouts: median(runs.map((r) => r.layouts)), styles: median(runs.map((r) => r.styles)), layoutMs: median(runs.map((r) => r.layoutMs)), scriptMs: median(runs.map((r) => r.scriptMs)),
-        jank: x.kind === 'scroll' ? median(runs.map((r) => r.frames && r.frames.jank)) : null, maxFrame: x.kind === 'scroll' ? median(runs.map((r) => r.frames && r.frames.max)) : null,
+        styleMs: median(runs.map((r) => r.styleMs)), jank: median(runs.map((r) => r.frames && r.frames.jank)), maxFrame: median(runs.map((r) => r.frames && r.frames.max)),
         forced: trace ? trace.layouts : null, forcedStyles: trace ? trace.styles : null, n: runs.length,
       };
       results[cond.id][x.id] = s;
@@ -238,10 +239,10 @@ for (const cond of CONDITIONS) {
 
   /* the table */
   const f = (v, unit = '') => (v == null ? '-' : v === 0 && unit === 'inp' ? '<16' : String(Math.round(v)));
-  const rows = [['interaction', 'inp', 'inp max', 'paint', 'long n', 'long ms', 'layouts', 'styles', 'forced', 'forced st', 'layout ms', 'script ms', 'scroll jank/max']];
+  const rows = [['interaction', 'inp', 'inp max', 'paint', 'long n', 'long ms', 'layouts', 'styles', 'forced', 'forced st', 'layout ms', 'style ms', 'script ms', 'jank/max frame']];
   for (const x of INTERACTIONS) {
     const s = results[cond.id][x.id]; if (!s) continue;
-    rows.push([x.id, f(s.inp, 'inp'), f(s.inpMax, 'inp'), f(s.paint), f(s.longN), f(s.longMs), f(s.layouts), f(s.styles), f(s.forced), f(s.forcedStyles), f(s.layoutMs), f(s.scriptMs), s.jank == null ? '' : `${f(s.jank)}/${f(s.maxFrame)}`]);
+    rows.push([x.id, f(s.inp, 'inp'), f(s.inpMax, 'inp'), f(s.paint), f(s.longN), f(s.longMs), f(s.layouts), f(s.styles), f(s.forced), f(s.forcedStyles), f(s.layoutMs), f(s.styleMs), f(s.scriptMs), s.jank == null ? '-' : `${f(s.jank)}/${f(s.maxFrame)}`]);
   }
   const w = rows[0].map((_, c) => Math.max(...rows.map((r) => r[c].length)));
   for (const [k, r] of rows.entries()) { console.log('  ' + r.map((v, c) => (c ? v.padStart(w[c]) : v.padEnd(w[c]))).join('  ')); if (!k) console.log('  ' + w.map((n) => '-'.repeat(n)).join('  ')); }

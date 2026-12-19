@@ -92,18 +92,21 @@ S4.register('button-group', function (scope) {
     var copies = S4.util.inkCopies([ink.firstChild.firstChild, ink.lastChild.firstChild], items);
     function attr(el, name, on) { if (el.hasAttribute(name) !== on) el.toggleAttribute(name, on); }
     function place(animate) {
-      var list = items(), on = pressed(), one = mode !== 'multi' && on.length <= 1, b = one && on[0], top = null;
-      var gr = g.getBoundingClientRect(), x = gr.left + g.clientLeft, y = gr.top + g.clientTop;
+      var list = items(), on = pressed(), one = mode !== 'multi' && on.length <= 1, b = one && on[0], top = null, r;
       attr(g, 'data-s4-ink', one);
-      list.forEach(function (o, i) {
-        var r = o.getBoundingClientRect(), t = o.offsetTop;
-        /* where a wrapped row starts */
-        attr(o, 'data-s4-break', i > 0 && t > top + 1); top = t;
-        /* the pill on the selected option's box */
-        if (o === b) ink.style.cssText = '--_left:' + (r.left - x) + 'px;--_top:' + (r.top - y) + 'px;--_width:' + r.width + 'px;--_height:' + r.height + 'px';
+      var gr = g.getBoundingClientRect(), x = gr.left + g.clientLeft, y = gr.top + g.clientTop;
+      /* every read (where each row starts, the selected box, the copies') before any write: one layout, not one per option (issue 24) */
+      var breaks = list.map(function (o, i) {
+        var t = o.offsetTop, w = i > 0 && t > top + 1;   /* where a wrapped row starts */
+        if (o === b) r = o.getBoundingClientRect();
+        top = t;
+        return w;
       });
       copies(x, y);
-      b = !!(b && b.offsetWidth);
+      list.forEach(function (o, i) { attr(o, 'data-s4-break', breaks[i]); });
+      /* the pill on the selected option's box */
+      if (r) ink.style.cssText = '--_left:' + (r.left - x) + 'px;--_top:' + (r.top - y) + 'px;--_width:' + r.width + 'px;--_height:' + r.height + 'px';
+      b = !!(r && r.width);
       attr(ink, 'hidden', !b);
       attr(ink, 'data-animate', !!animate && placed && b);
       placed = b;

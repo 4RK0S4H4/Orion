@@ -45,12 +45,13 @@ S4.navPill = function (box) {
     return { x: x, y: y, w: w, h: h, ix: ix, iy: iy };
   }
   function place(animate) {
-    var b = box.getBoundingClientRect();
+    /* every read (the items' boxes, then the copies') before any write: one layout per move, not one per item (issue 24) */
+    var b = box.getBoundingClientRect(), cur = box.querySelector('.s4-nav-item[aria-current]:not([aria-current="false"])'), g, all = box.querySelectorAll('.s4-nav-item');
+    var gs = [].map.call(all, function (it) { return it.getClientRects().length && geometry(it, b); });
     copies(b.left + box.clientLeft - box.scrollLeft, b.top + box.clientTop - box.scrollTop);
-    var cur = box.querySelector('.s4-nav-item[aria-current]:not([aria-current="false"])'), g;
-    box.querySelectorAll('.s4-nav-item').forEach(function (it) {
-      if (!it.getClientRects().length) return;
-      var e = geometry(it, b);
+    all.forEach(function (it, i) {
+      var e = gs[i];
+      if (!e) return;
       if (it == cur) g = e;
       it.style.cssText += ';--_hl-ix:' + e.ix + 'px;--_hl-iy:' + e.iy + 'px;--_hl-h:' + e.h + 'px';
     });

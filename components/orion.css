@@ -3237,6 +3237,7 @@
     z-index: 3;
     border-radius: inherit;
     overflow: clip;                 /* a lively overshoot never leaves the track */
+    contain: strict;                /* the pill's size moves every frame of a slide: lay out only the ink, not the page (issue 24) */
     pointer-events: none;
     user-select: none;
   }
@@ -12725,6 +12726,7 @@
   .s4-progress:not([data-type="circular"]):not([data-value]) {
     --_t1: 0%; --_h1: 0%; --_t2: 0%; --_h2: 0%;
     overflow: hidden;
+    contain: strict;   /* the sweep lays out its two bars every frame: only inside the bar, never the page around it (issue 24) */
     background: linear-gradient(to var(--_to),
       var(--_track) calc(var(--_t2) - var(--_gap)), transparent 0 calc(var(--_h2) + var(--_gap)),
       var(--_track) 0 calc(var(--_t1) - var(--_gap)), transparent 0 calc(var(--_h1) + var(--_gap)),

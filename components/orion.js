@@ -113,11 +113,12 @@
       return function (x, y) {
         var list = items(), h = list.map(function (b) { return '<span>' + b.innerHTML.replace(/ id="[^"]*"/g, '') + '</span>'; }).join('');
         if (h != last) layers.forEach(function (l) { l.innerHTML = last = h; });
-        list.forEach(function (o, i) {
+        /* every read first, then every write: one layout, not one per item (issue 24) */
+        list.map(function (o) {
           var r = o.getBoundingClientRect(), s = getComputedStyle(o), at = r.width ? 'left:' + (r.left - x) + 'px;top:' + (r.top - y) + 'px;width:' + r.width + 'px;height:' + r.height + 'px' : 'display:none';
           props.forEach(function (p) { var v = s.getPropertyValue(p); if (v) at += ';' + p + ':' + v; });
-          layers.forEach(function (l) { l.children[i].style.cssText = at; });
-        });
+          return at;
+        }).forEach(function (at, i) { layers.forEach(function (l) { l.children[i].style.cssText = at; }); });
       };
     },
     /* each component instance is wired once */
@@ -1018,14 +1019,16 @@
      roll(el, value): a number that changes in place rolls per digit, up when it rises and down when it falls, and only
      the digits that changed (49 to 50 rolls both, 41 to 42 the last): Switch at digit size, calm (.s4-roll). New text that is
      not the same words around new numbers swaps instead. Both land as plain text; out of sight, or under reduced motion
-     for roll, the text is simply written. */
+     for roll, the text is simply written. shown (optional, roll and swap): whether el is on screen, read by a caller that changes
+     many at once (the site's keymap rolls 47 keys), so it reads them all before the first write instead of one layout each (issue 24). */
+  function on(el, shown) { return shown == null ? el.getClientRects().length : shown; }
   function land(el, to, ms) {
     el._s4to = to;
     clearTimeout(el._s4land); el._s4land = setTimeout(function () { if (el._s4to === to) { el.textContent = to; el.removeAttribute('data-s4-rolling'); } }, ms + 40);
   }
   function part(cls, from, to) { var s = document.createElement('span'); s.appendChild(document.createElement('span')).textContent = to; s.className = cls; s.setAttribute('data-s4-skip', ''); s.setAttribute('data-from', from); return s; }
-  function swap(el, to, from) {
-    var t = timing(el, 'state'), off = !el.getClientRects().length || !t.duration;
+  function swap(el, to, from, shown) {
+    var t = timing(el, 'state'), off = !on(el, shown) || !t.duration;
     if (el.classList.contains('s4-icon')) {
       var reg = window.S4_ICONS, old = el.querySelector('svg:not([data-s4-out])');
       el.setAttribute('data-icon', to); el.dataset.s4Drawn = to;
@@ -1042,11 +1045,11 @@
     land(el, to, t.duration);
   }
   var NUM = /(\d(?:[\d.,]*\d)?)/;
-  function roll(el, value) {
+  function roll(el, value, shown) {
     var to = String(value), from = el._s4to != null ? el._s4to : el.textContent, a = from.split(NUM), b = to.split(NUM), n = function (x) { return parseFloat(x.replace(/[^\d.-]/g, '')); };
-    if (from !== to && (a.length !== b.length || a.some(function (p, i) { return !(i % 2) && p !== b[i]; }))) return swap(el, to, from);
+    if (from !== to && (a.length !== b.length || a.some(function (p, i) { return !(i % 2) && p !== b[i]; }))) return swap(el, to, from, shown);
     if (from === to && el._s4to === to) return;   /* already there, or rolling there */
-    if (from === to || M.reduced() || !el.getClientRects().length) { el._s4to = to; el.textContent = to; return; }
+    if (from === to || M.reduced() || !on(el, shown)) { el._s4to = to; el.textContent = to; return; }
     var dir = n(to) < n(from) ? 'down' : 'up', f = document.createDocumentFragment(), q = '';
     b.forEach(function (p, i) {
       var o = i % 2 ? a[i] : p, k = Math.max(o.length, p.length), x, y;
@@ -1233,18 +1236,21 @@ S4.register('button-group', function (scope) {
     var copies = S4.util.inkCopies([ink.firstChild.firstChild, ink.lastChild.firstChild], items);
     function attr(el, name, on) { if (el.hasAttribute(name) !== on) el.toggleAttribute(name, on); }
     function place(animate) {
-      var list = items(), on = pressed(), one = mode !== 'multi' && on.length <= 1, b = one && on[0], top = null;
-      var gr = g.getBoundingClientRect(), x = gr.left + g.clientLeft, y = gr.top + g.clientTop;
+      var list = items(), on = pressed(), one = mode !== 'multi' && on.length <= 1, b = one && on[0], top = null, r;
       attr(g, 'data-s4-ink', one);
-      list.forEach(function (o, i) {
-        var r = o.getBoundingClientRect(), t = o.offsetTop;
-        /* where a wrapped row starts */
-        attr(o, 'data-s4-break', i > 0 && t > top + 1); top = t;
-        /* the pill on the selected option's box */
-        if (o === b) ink.style.cssText = '--_left:' + (r.left - x) + 'px;--_top:' + (r.top - y) + 'px;--_width:' + r.width + 'px;--_height:' + r.height + 'px';
+      var gr = g.getBoundingClientRect(), x = gr.left + g.clientLeft, y = gr.top + g.clientTop;
+      /* every read (where each row starts, the selected box, the copies') before any write: one layout, not one per option (issue 24) */
+      var breaks = list.map(function (o, i) {
+        var t = o.offsetTop, w = i > 0 && t > top + 1;   /* where a wrapped row starts */
+        if (o === b) r = o.getBoundingClientRect();
+        top = t;
+        return w;
       });
       copies(x, y);
-      b = !!(b && b.offsetWidth);
+      list.forEach(function (o, i) { attr(o, 'data-s4-break', breaks[i]); });
+      /* the pill on the selected option's box */
+      if (r) ink.style.cssText = '--_left:' + (r.left - x) + 'px;--_top:' + (r.top - y) + 'px;--_width:' + r.width + 'px;--_height:' + r.height + 'px';
+      b = !!(r && r.width);
       attr(ink, 'hidden', !b);
       attr(ink, 'data-animate', !!animate && placed && b);
       placed = b;
@@ -1874,12 +1880,13 @@ S4.navPill = function (box) {
     return { x: x, y: y, w: w, h: h, ix: ix, iy: iy };
   }
   function place(animate) {
-    var b = box.getBoundingClientRect();
+    /* every read (the items' boxes, then the copies') before any write: one layout per move, not one per item (issue 24) */
+    var b = box.getBoundingClientRect(), cur = box.querySelector('.s4-nav-item[aria-current]:not([aria-current="false"])'), g, all = box.querySelectorAll('.s4-nav-item');
+    var gs = [].map.call(all, function (it) { return it.getClientRects().length && geometry(it, b); });
     copies(b.left + box.clientLeft - box.scrollLeft, b.top + box.clientTop - box.scrollTop);
-    var cur = box.querySelector('.s4-nav-item[aria-current]:not([aria-current="false"])'), g;
-    box.querySelectorAll('.s4-nav-item').forEach(function (it) {
-      if (!it.getClientRects().length) return;
-      var e = geometry(it, b);
+    all.forEach(function (it, i) {
+      var e = gs[i];
+      if (!e) return;
       if (it == cur) g = e;
       it.style.cssText += ';--_hl-ix:' + e.ix + 'px;--_hl-iy:' + e.iy + 'px;--_hl-h:' + e.h + 'px';
     });
@@ -4776,6 +4783,15 @@ S4.register('accordion', function (scope) {
     return (FMT[spec] = f);
   }
   var collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
+  /* a row's searchable text, lower case without accents, its fields joined by a character no query holds; kept per row and
+     made again only when one of its values changed, so a key press does not normalize every cell of every row (issue 24) */
+  var HAY = new WeakMap();
+  function hay(r, fs) {
+    var c = HAY.get(r), v = fs.map(function (f) { return r[f]; });
+    if (!c || c.v.length !== v.length || c.v.some(function (x, i) { return x !== v[i]; })) HAY.set(r, c = { v: v, s: v.map(function (x) { return x == null ? '' : String(x).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }).join('\0') });
+    return c.s;
+  }
+  S4.tableHay = hay;
   function title(t) { return String(t).replace(/(^|\s)\S/g, function (c) { return c.toUpperCase(); }); }
   function compare(a, b) {
     var an = a == null || a === '', bn = b == null || b === '';
@@ -4874,11 +4890,7 @@ S4.register('accordion', function (scope) {
       for (var i = 0; i < rows.length; i++) {
         var r = rows[i];
         if (pred && !pred(r)) continue;
-        if (q) {
-          var hit = false;
-          for (var k = 0; k < fs.length && !hit; k++) { var v = r[fs[k]]; if (v != null && String(v).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').indexOf(q) >= 0) hit = true; }
-          if (!hit) continue;
-        }
+        if (q && hay(r, fs).indexOf(q) < 0) continue;
         view.push(i);
       }
       if (this.sortBy) { var f = this.sortBy.field, d = this.sortBy.dir === 'descending' ? -1 : 1; view.sort(function (a, b) { return compare(rows[a][f], rows[b][f]) * d || a - b; }); }
@@ -5965,6 +5977,7 @@ S4.register('table', function (scope) {
     matchesQ: function (r) {
       var q = norm(this.state.q); if (!q) return true;
       var fs = this.opts.searchFields || (this.target ? this.target.fields().map(function (c) { return c.field; }) : Object.keys(r));
+      if (S4.tableHay) return S4.tableHay(r, fs).indexOf(q) >= 0;   /* the table's kept text (issue 24) */
       for (var i = 0; i < fs.length; i++) if (norm(r[fs[i]]).indexOf(q) >= 0) return true;
       return false;
     },
@@ -6056,12 +6069,12 @@ S4.register('table', function (scope) {
     /* counts for each choice: the rows that pass every other filter and the search, so a count is what you would get */
     counts: function () {
       if (!this.facetsEl) return;
-      var self = this, rows = this.rows();
+      var self = this, rows = this.rows(), q = rows.map(function (r) { return self.matchesQ(r); });   /* the search once, not once per facet (issue 24) */
       this.facets.forEach(function (f) {
         if (f.type && f.type !== 'choice') return;
         var ul = self.facetsEl.querySelector('[data-facet="' + f.field + '"] .s4-filter-options'); if (!ul) return;
         var n = {}, vals = self.values(f), chosen = self.state.f[f.field] || [];
-        rows.forEach(function (r) { if (self.test(r, f.field) && self.matchesQ(r)) { var k = String(r[f.field]); n[k] = (n[k] || 0) + 1; } });
+        rows.forEach(function (r, i) { if (q[i] && self.test(r, f.field)) { var k = String(r[f.field]); n[k] = (n[k] || 0) + 1; } });
         ul.innerHTML = vals.map(function (v) {
           var on = chosen.indexOf(v) >= 0, c = n[v] || 0;
           return '<li><label class="s4-list-item"' + (c || on ? '' : ' data-zero') + '><span class="s4-list-leading"><span class="s4-checkbox"><input type="checkbox" value="' + esc(v) + '"' + (on ? ' checked' : '') + '><span class="s4-checkbox-box"></span></span></span><span class="s4-list-content"><span class="s4-list-headline">' + esc(self.label(f, v)) + '</span></span><span class="s4-list-trailing"><span class="s4-filter-option-count">' + nf(c) + '</span></span></label></li>';
@@ -7258,7 +7271,9 @@ S4.register('site', function (scope) {
     if (!S4.util.once(group, 'period')) return;
     function show(value) {
       var root = group.closest('[data-period-scope], .s4-site-section, main') || document;
-      root.querySelectorAll('[data-period-' + value + ']').forEach(function (el) { S4.transition.roll(el, el.getAttribute('data-period-' + value)); });   /* prices roll (decision 0093) */
+      /* prices roll (decision 0093). Every key's place is read before the first one changes: one layout, not one per key (issue 24) */
+      var els = root.querySelectorAll('[data-period-' + value + ']'), shown = [].map.call(els, function (el) { return el.getClientRects().length; });
+      els.forEach(function (el, i) { S4.transition.roll(el, el.getAttribute('data-period-' + value), shown[i]); });
     }
     group.addEventListener('s4-change', function (e) { if (e.detail && typeof e.detail.value === 'string') show(e.detail.value); });
     var on = group.querySelector('[aria-pressed="true"][value]');

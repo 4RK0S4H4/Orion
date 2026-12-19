@@ -101,6 +101,7 @@
     z-index: 3;
     border-radius: inherit;
     overflow: clip;                 /* a lively overshoot never leaves the track */
+    contain: strict;                /* the pill's size moves every frame of a slide: lay out only the ink, not the page (issue 24) */
     pointer-events: none;
     user-select: none;
   }
