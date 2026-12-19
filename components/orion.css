@@ -6950,7 +6950,7 @@
    </ol>
    Dots joined by a filled track. Done = inverse fill with a check, current = primary fill, upcoming = surface-container-high.
    The label always names the step, and aria-current marks the one you are on. Stacks as a row of dots with the current
-   label under it below 480 (the others fade out of the flow, still read out). Everything a step change touches moves on State (decision 0093):
+   label under it below 480 (the others fade out where they are, still read out). Everything a step change touches moves on State (decision 0093):
    the dots' and labels' colors, the track, the labels that show; a dot holding its number in a span and a check icon
    cross-fades them as the step is done (round 125), so moving a step is only data-state and aria-current. */
 @layer s4.components {
@@ -6982,7 +6982,7 @@
   [data-state="current"] > .s4-step-dot { background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); }
   .s4-step-label { font-family: var(--md-sys-typescale-label-large-font); font-size: var(--md-sys-typescale-label-medium-size); line-height: var(--md-sys-typescale-label-medium-line-height); color: var(--md-sys-color-on-surface-variant); overflow-wrap: anywhere; }
   [data-state="current"] > .s4-step-label { color: var(--md-sys-color-on-surface); font-weight: 600; }
-  @container (width < 480px) { .s4-stepper > :not([data-state="current"]) > .s4-step-label { position: absolute; opacity: 0; } }
+  @container (width < 480px) { .s4-stepper > :not([data-state="current"]) > .s4-step-label { opacity: 0; } }
   @media (forced-colors: active) { .s4-step-dot { border: 1px solid CanvasText; } [data-state="current"] > .s4-step-dot { background: Highlight; color: HighlightText; } }
 }
 

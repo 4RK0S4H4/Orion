@@ -595,7 +595,7 @@ Do, then offer Undo, instead of "Are you sure?".
   late label, copies off their items, a tab indicator under 1.8:1. A nav tab's hover, focus and press layer is exactly the selected highlight's box.
   [0059, 0073]
 - A stepper moves on State (round 125, under 0093): its dots' fill and color, the track and the labels' color transition, the
-  label a phone shows fades (the others leave the flow, still read out), and a dot written as its number in a span plus a
+  label a phone shows fades in (the others fade out where they are, still read out), and a dot written as its number in a span plus a
   check icon cross-fades them when its step is done; moving a step is only `data-state` and `aria-current`. Rewriting a
   dot's content changes at once and the mid-motion pass fails it as a snap.
 - A site header never opens with a nav item selected: the home page marks none; a page that is one of the header's destinations (pricing, the blog, docs) marks its own link `aria-current="page"`, as the templates do. [0066]

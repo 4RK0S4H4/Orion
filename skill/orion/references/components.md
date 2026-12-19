@@ -1379,7 +1379,7 @@ Progress through a fixed sequence of steps, such as a checkout or setup. Dots jo
 **Moving between steps** (a flow that changes step in place): write every dot as its number in a span plus a check icon,
 `<span class="s4-step-dot"><span>2</span><span class="s4-icon" data-icon="check"></span></span>`, and change only
 `data-state` and `aria-current`. Everything the change touches moves on State: the dots' fill and color, the track, the
-labels' color, the label that shows on a phone (the others fade out of the flow, and are still read out), and the
+labels' color, the label that shows on a phone (the others fade out where they are, and are still read out), and the
 number that turns into a check (decision 0093: nothing just changes). Never rewrite a dot's content: a dot rewritten
 from a number to an icon changes at once, and the page checker fails it mid-motion. The step script is the recipe in
 `patterns.md` ("One step at a time").

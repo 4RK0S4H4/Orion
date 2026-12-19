@@ -51,7 +51,7 @@ something was logged while building.
   `roll`'s value type was not said; an option with a price at the end has no recipe; `brand.mjs` said "link it right after
   orion.css" on a lean page.
 - **Changed:** the stepper (core css) moves on State: dot fill and color, the track, label color, the phone's label fades
-  (the others leave the flow), and a dot written as `<span>2</span>` plus a check icon cross-fades them when done. Moving a
+  (the others fade out where they are), and a dot written as `<span>2</span>` plus a check icon cross-fades them when done. Moving a
   step is now only `data-state` and `aria-current`. `checkout.html` uses the new dots and no longer rewrites them; the
   stepper README and `patterns.md` ("Moving between steps") give the script, `data-s4-moves`, what `roll` takes, and an
   option with a price. `brand.mjs` names whichever stylesheet the page uses. The build uses the new dots and a group title.
