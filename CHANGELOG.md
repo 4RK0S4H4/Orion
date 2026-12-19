@@ -8,6 +8,29 @@ All notable changes to Orion are recorded here. The format follows [Keep a Chang
 
 ## [Unreleased]
 
+### Added
+
+- `npm run test:speed` (`tests/speed.mjs`, issue 24, decision 0116, CI job `speed`): input to next paint, long tasks, layouts,
+  style and script time and forced layouts per interaction (Showcase, dashboard, data-table, list-detail, the docs keymap and
+  a stand-in app fixture, `tests/fixtures/speed-tabs.html`) at 390 with a 4x and 6x slower CPU and at 1280, held to
+  per-interaction budgets; the known-bad `tests/fixtures/bad-speed-thrash.html` must fail them. Round notes with the before
+  and after table: `docs/history/round-0117/speed.md`.
+- `S4.transition.roll(el, value, shown)` and `swap(el, text, from, shown)`: an optional `shown` (whether el is on screen), for
+  a caller that changes many elements at once and reads them all before the first write.
+
+### Changed
+
+- Faster interactions, nothing looks or moves differently (issue 24, decision 0116):
+  - The indeterminate linear progress clips its two bars to their stretch instead of moving their start and size: it laid
+    the whole page out every frame while a loading bar was on screen (0.3 s of layout a second at full speed in the
+    Showcase's controls view, 0.7 s at 4x on a phone).
+  - Read before write: `S4.util.inkCopies`, the nav pill and the button group's ink read every box before writing any; the
+    site's `[data-period]` switch reads all its keys first (the docs keymap: 34 forced layouts a switch, now 2).
+  - `S4.transition` reads each motion token once a task (in an app every computed style read lays the page out first).
+  - The data pack keeps each row's searchable text until one of its values changes; the filter's counts search once, and a
+    sort from a table's header is drawn once, not twice.
+  - Core js 40.8 KB gzip (was 40.8: the round's code won its bytes back in the components it touched); core css +31 bytes.
+
 ### Fixed
 
 - CI on 2.1.0 was red in WebKit and Firefox on three checks, each a test race, not a product change (the minified full bundle parses to the same syntax tree as `orion.js`, and nothing still calls the removed motion names). Each check proves the same rule as before, with the same limits:

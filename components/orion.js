@@ -1393,8 +1393,6 @@ S4.register('fab', function (scope) {
     a.addEventListener('click', function (e) { if (toMain(app)) e.preventDefault(); });
     document.body.insertBefore(a, document.body.firstChild);
   }
-  /* the view an app started on: the deep link, else the current destination, else the first view */
-  function name0(app, deep, cur, list) { return deep || (cur ? cur.dataset.view : list.length ? list[0].dataset.view : ''); }
 
   S4.register('app', function (scope) {
     S4.util.all(scope, '.s4-app').forEach(function (app) {
@@ -1415,11 +1413,9 @@ S4.register('fab', function (scope) {
         if (t && bar) S4.transition.swap(bar, t);
         deep = hash;
       }
-      if (list.length) {
-        var name = deep || (cur ? cur.dataset.view : list[0].dataset.view);
-        list.forEach(function (v) { v.hidden = v.dataset.view !== name; });
-      }
-      var home = name0(app, deep, cur, list);
+      /* the view an app started on: the deep link, else the current destination, else the first view */
+      var home = deep || (cur ? cur.dataset.view : list.length ? list[0].dataset.view : '');
+      list.forEach(function (v) { v.hidden = v.dataset.view !== home; });
       window.addEventListener('hashchange', function () {
         if (!app.isConnected) return;
         var want = decodeURIComponent(location.hash.slice(1)).split('/')[0] || home;

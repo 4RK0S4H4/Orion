@@ -8,6 +8,7 @@
      layouts / styles   layout and style recalculations in that second (Performance.getMetrics deltas: LayoutCount, RecalcStyleCount)
      layout ms / style ms / script ms   LayoutDuration, RecalcStyleDuration and ScriptDuration deltas
      jank/max frame   frames over 50 ms apart in that second, and the longest gap between two frames (a stutter in the motion)
+     at rest  layouts in a second before the interaction, with nothing touched (a loop that lays the page out every frame)
      forced   layouts (and style recalculations) forced by a script reading layout after a write: from a trace of one more run,
               each Layout or UpdateLayoutTree that runs inside a script (or carries the script's stack)
    under three conditions: 390 wide at 4x and 6x CPU slowdown (Emulation.setCPUThrottlingRate) and 1280 wide at full speed.
@@ -16,7 +17,7 @@
    [data-period] switch rolls 47 keys), and tests/fixtures/speed-tabs.html, a stand-in for an owner's app whose views draw
    themselves again each time they are shown (its own repository is private and CI checks out only Orion).
    The guard: medians over several runs, each interaction held to its budgets (BUDGETS below: input to next paint and long tasks
-   at 390 and 6x, forced layouts at 390 and 4x); and the known-bad page tests/fixtures/bad-speed-thrash.html (a read-after-write
+   at 390 and 6x in yardsticks of the machine's speed, forced layouts and layouts at rest at 390 and 4x); and the known-bad page tests/fixtures/bad-speed-thrash.html (a read-after-write
    loop) must fail them, or the guard has gone blind.
    Usage: node tests/speed.mjs [--report] [--only=text] [--repeats=5] [--conditions=390x4,390x6,1280]
      --report   print the tables and the verdicts, exit 0 even over budget (the bad page must still be caught)
@@ -56,7 +57,7 @@ const SETTLE = 1000;   /* ms watched after each input: long tasks, layouts and s
    GitHub runner, so 6 is about 400 ms there); forced: forced layouts in one traced run at 390x4, a count that does not depend on
    the machine. Set in round 117 at about two to three times what each interaction measured after its fixes, so CI machines
    that differ do not fail them, and a real regression (thrash, a loop that lays out, a storm) does. DEFAULT applies to all. */
-const DEFAULT = { inp: 6, long: 10, forced: 12 };
+const DEFAULT = { inp: 6, long: 10, forced: 12, rest: 10 };   /* rest: layouts in a second with nothing touched, at 390x4 (0 after round 117; 48 before, from the loading bar) */
 const BUDGETS = {
   'showcase: nav destination': { forced: 14 },                   /* 8: the pill, the shared axis, the title, the scroll to top */
   'showcase: button group': { inp: 8 },                          /* 3.6 */
@@ -281,7 +282,7 @@ for (const cond of CONDITIONS) {
         longN: median(runs.map((r) => r.longN)), longMs: median(runs.map((r) => r.longMs)),
         layouts: median(runs.map((r) => r.layouts)), styles: median(runs.map((r) => r.styles)), layoutMs: median(runs.map((r) => r.layoutMs)), scriptMs: median(runs.map((r) => r.scriptMs)),
         styleMs: median(runs.map((r) => r.styleMs)), jank: median(runs.map((r) => r.frames && r.frames.jank)), maxFrame: median(runs.map((r) => r.frames && r.frames.max)),
-        forced: trace ? trace.layouts : null, forcedStyles: trace ? trace.styles : null, n: runs.length,
+        forced: trace ? trace.layouts : null, forcedStyles: trace ? trace.styles : null, n: runs.length, rest: idle ? idle.layouts : null,
       };
       results[cond.id][x.id] = s;
       if (trace && trace.layouts > 3) {
@@ -311,10 +312,10 @@ for (const cond of CONDITIONS) {
 
   /* the table */
   const f = (v, unit = '') => (v == null ? '-' : v === 0 && unit === 'inp' ? '<16' : String(Math.round(v)));
-  const rows = [['interaction', 'inp', 'inp max', 'paint', 'long n', 'long ms', 'layouts', 'styles', 'forced', 'forced st', 'layout ms', 'style ms', 'script ms', 'jank/max frame']];
+  const rows = [['interaction', 'inp', 'inp max', 'paint', 'long n', 'long ms', 'layouts', 'styles', 'forced', 'forced st', 'layout ms', 'style ms', 'script ms', 'jank/max frame', 'at rest']];
   for (const x of INTERACTIONS) {
     const s = results[cond.id][x.id]; if (!s) continue;
-    rows.push([x.id, f(s.inp, 'inp'), f(s.inpMax, 'inp'), f(s.paint), f(s.longN), f(s.longMs), f(s.layouts), f(s.styles), f(s.forced), f(s.forcedStyles), f(s.layoutMs), f(s.styleMs), f(s.scriptMs), s.jank == null ? '-' : `${f(s.jank)}/${f(s.maxFrame)}`]);
+    rows.push([x.id, f(s.inp, 'inp'), f(s.inpMax, 'inp'), f(s.paint), f(s.longN), f(s.longMs), f(s.layouts), f(s.styles), f(s.forced), f(s.forcedStyles), f(s.layoutMs), f(s.styleMs), f(s.scriptMs), s.jank == null ? '-' : `${f(s.jank)}/${f(s.maxFrame)}`, f(s.rest)]);
   }
   const w = rows[0].map((_, c) => Math.max(...rows.map((r) => r[c].length)));
   for (const [k, r] of rows.entries()) { console.log('  ' + r.map((v, c) => (c ? v.padStart(w[c]) : v.padEnd(w[c]))).join('  ')); if (!k) console.log('  ' + w.map((n) => '-'.repeat(n)).join('  ')); }
@@ -330,6 +331,7 @@ for (const x of INTERACTIONS) {
   if (s6 && s6.inp != null && x.kind !== 'scroll' && s6.inp > b.inp * Y) over.push(`input to next paint ${Math.round(s6.inp)} ms (${y(s6.inp)} yardsticks) > ${b.inp}`);
   if (s6 && s6.longMs > b.long * Y) over.push(`long tasks ${Math.round(s6.longMs)} ms (${y(s6.longMs)} yardsticks) > ${b.long}`);
   if (s4 && s4.forced != null && s4.forced > b.forced) over.push(`forced layouts ${s4.forced} > ${b.forced}`);
+  if (s4 && s4.rest != null && s4.rest > b.rest) over.push(`${s4.rest} layouts a second at rest > ${b.rest}`);
   if (!s6 && !s4) { console.log(`  -     ${x.id}: not measured under throttle`); continue; }
   if (x.bad) { badCaught = over.length > 0; console.log(`  ${badCaught ? 'ok  ' : 'FAIL'}  ${x.id}: the guard ${badCaught ? 'catches it (' + over.join('; ') + ')' : 'does not catch it: the budgets are blind to thrash'}`); continue; }
   console.log(`  ${over.length ? (REPORT ? 'OVER' : 'FAIL') : 'ok  '}  ${x.id}${over.length ? ': ' + over.join('; ') : ''}`);
