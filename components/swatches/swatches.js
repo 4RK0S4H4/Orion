@@ -9,7 +9,7 @@ S4.register('swatches', function (scope) {
   S4.util.all(scope, '.s4-swatches').forEach(function (g) {
     if (!S4.util.once(g, 'swatches')) return;
     if (!g.hasAttribute('role')) g.setAttribute('role', 'group');
-    var items = function () { return Array.prototype.slice.call(g.querySelectorAll('.s4-swatch')); };
+    var items = function () { return [].slice.call(g.querySelectorAll('.s4-swatch')); };
     var enabled = function () { return items().filter(function (b) { return !b.disabled; }); };
     items().forEach(function (b) {
       var seed = b.getAttribute('data-seed') || '#000000';

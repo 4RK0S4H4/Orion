@@ -35,7 +35,7 @@
     if (had && show) w.setAttribute('data-valid', '');   /* it was wrong and now it is right: a quiet check */
     return true;
   }
-  function controls(form) { return Array.prototype.slice.call(form.querySelectorAll(CONTROL)); }
+  function controls(form) { return [].slice.call(form.querySelectorAll(CONTROL)); }
   function validate(form, show) {
     var bad = controls(form).filter(function (c) { return !check(c, show !== false); });
     return bad;

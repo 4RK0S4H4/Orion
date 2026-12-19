@@ -45,7 +45,7 @@
     if (fromUrl) { this.state = fromUrl.state; this.view = fromUrl.view || (this.views.filter(function (v) { return same(v.state, fromUrl.state); })[0] || {}).id || null; }
     else { var v = this.viewOf(this.view); this.state = copy(v ? v.state : blank()); }
     if (this.target && this.target.table) this.target.table.addEventListener('s4-change', function (e) {
-      if (e.detail.type === 'sort' && !self.applying) { self.state.sort = e.detail.direction === 'none' ? null : { field: e.detail.field, dir: e.detail.direction }; self.after(false); }
+      if (e.detail.type === 'sort' && !self.applying) { self.state.sort = e.detail.direction === 'none' ? null : { field: e.detail.field, dir: e.detail.direction }; self.drawn = true; self.after(false); }   /* the table has drawn its new order: apply does not draw it again (issue 24) */
       if (e.detail.type === 'update' || e.detail.type === 'edit') self.counts();
       /* rows added, removed or put back by the app (decision 0076): the count line and the panel's counts follow the table */
       if (e.detail.type === 'view' && !self.applying) { self.counts(); self.announce(); }
@@ -186,6 +186,7 @@
     matchesQ: function (r) {
       var q = norm(this.state.q); if (!q) return true;
       var fs = this.opts.searchFields || (this.target ? this.target.fields().map(function (c) { return c.field; }) : Object.keys(r));
+      if (S4.tableHay) return S4.tableHay(r, fs).indexOf(q) >= 0;   /* the table's kept text (issue 24) */
       for (var i = 0; i < fs.length; i++) if (norm(r[fs[i]]).indexOf(q) >= 0) return true;
       return false;
     },
@@ -196,7 +197,8 @@
         var active = Object.keys(this.state.f).some(function (k) { var v = self.state.f[k]; return Array.isArray(v) ? v.length : v && (v.min != null || v.max != null); });
         t.pred = active ? function (r) { return self.test(r); } : null;
         t.query = norm(this.state.q); t.searchFields = this.opts.searchFields || null;
-        if (this.state.sort) t.sort(this.state.sort.field, this.state.sort.dir);
+        if (this.drawn) this.drawn = false;
+        else if (this.state.sort) t.sort(this.state.sort.field, this.state.sort.dir);
         else t.sort(null);
       }
       this.applying = false;
@@ -277,12 +279,12 @@
     /* counts for each choice: the rows that pass every other filter and the search, so a count is what you would get */
     counts: function () {
       if (!this.facetsEl) return;
-      var self = this, rows = this.rows();
+      var self = this, rows = this.rows(), q = rows.map(function (r) { return self.matchesQ(r); });   /* the search once, not once per facet (issue 24) */
       this.facets.forEach(function (f) {
         if (f.type && f.type !== 'choice') return;
         var ul = self.facetsEl.querySelector('[data-facet="' + f.field + '"] .s4-filter-options'); if (!ul) return;
         var n = {}, vals = self.values(f), chosen = self.state.f[f.field] || [];
-        rows.forEach(function (r) { if (self.test(r, f.field) && self.matchesQ(r)) { var k = String(r[f.field]); n[k] = (n[k] || 0) + 1; } });
+        rows.forEach(function (r, i) { if (q[i] && self.test(r, f.field)) { var k = String(r[f.field]); n[k] = (n[k] || 0) + 1; } });
         ul.innerHTML = vals.map(function (v) {
           var on = chosen.indexOf(v) >= 0, c = n[v] || 0;
           return '<li><label class="s4-list-item"' + (c || on ? '' : ' data-zero') + '><span class="s4-list-leading"><span class="s4-checkbox"><input type="checkbox" value="' + esc(v) + '"' + (on ? ' checked' : '') + '><span class="s4-checkbox-box"></span></span></span><span class="s4-list-content"><span class="s4-list-headline">' + esc(self.label(f, v)) + '</span></span><span class="s4-list-trailing"><span class="s4-filter-option-count">' + nf(c) + '</span></span></label></li>';

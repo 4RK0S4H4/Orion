@@ -8,7 +8,7 @@ S4.register('toolbar', function (scope) {
     var vertical = function () { return bar.dataset.orientation === 'vertical'; };
     if (vertical()) bar.setAttribute('aria-orientation', 'vertical');
     var items = function () {
-      return Array.prototype.slice.call(bar.querySelectorAll(SEL)).filter(function (el) {
+      return [].slice.call(bar.querySelectorAll(SEL)).filter(function (el) {
         return !el.disabled && el.getAttribute('aria-disabled') !== 'true' && !el.closest('[hidden]');
       });
     };

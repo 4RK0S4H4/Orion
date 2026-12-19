@@ -87,4 +87,14 @@ focus on its button and never `<body>`, when the button leaves the screen, and o
 a select's list, an anchored question and the date picker follow too. `FOLLOW_ROOT=<another checkout>` runs it against a build
 without the fix, where it fails (11 checks on the build before round 106).
 
+**`npm run test:speed`** (`tests/speed.mjs`, issue 24, decision 0116, about ten minutes, Chromium only): uses the Showcase, the
+dashboard, data-table, list-detail and docs templates and `tests/fixtures/speed-tabs.html` (a stand-in for an app whose views
+draw themselves when shown) with real input at 390 (4x and 6x slower CPU) and 1280, and prints a table per condition: input
+to next paint, long tasks, layouts, style recalculations, layout, style and script time, frame gaps, and forced layouts with
+the code that forced them; a page that lays out while at rest gets its running animations named. It fails an interaction
+over its budget (`BUDGETS`: input to next paint and long tasks in yardsticks of the machine's speed, forced layouts and
+layouts at rest as counts) and fails if the known-bad `bad-speed-thrash.html` passes. `--report` prints the same and exits 0 (the bad page must
+still be caught); `--only=<text>`, `--repeats=<n>`, `--conditions=390x4,390x6,1280`; `SPEED_ROOT=<another checkout>` measures
+that checkout with this test (before and after on one machine).
+
 When a component gains a new kind of interaction, teach `use()` in `suite.mjs` to exercise it.

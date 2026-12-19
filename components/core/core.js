@@ -110,11 +110,12 @@
       return function (x, y) {
         var list = items(), h = list.map(function (b) { return '<span>' + b.innerHTML.replace(/ id="[^"]*"/g, '') + '</span>'; }).join('');
         if (h != last) layers.forEach(function (l) { l.innerHTML = last = h; });
-        list.forEach(function (o, i) {
+        /* every read first, then every write: one layout, not one per item (issue 24) */
+        list.map(function (o) {
           var r = o.getBoundingClientRect(), s = getComputedStyle(o), at = r.width ? 'left:' + (r.left - x) + 'px;top:' + (r.top - y) + 'px;width:' + r.width + 'px;height:' + r.height + 'px' : 'display:none';
           props.forEach(function (p) { var v = s.getPropertyValue(p); if (v) at += ';' + p + ':' + v; });
-          layers.forEach(function (l) { l.children[i].style.cssText = at; });
-        });
+          return at;
+        }).forEach(function (at, i) { layers.forEach(function (l) { l.children[i].style.cssText = at; }); });
       };
     },
     /* each component instance is wired once */

@@ -12,7 +12,7 @@ S4.register('list', function (scope) {
   S4.util.all(scope, '.s4-list[role="listbox"]').forEach(function (list) {
     if (!S4.util.once(list, 'list')) return;
     var multi = list.getAttribute('aria-multiselectable') === 'true';
-    var options = function () { return Array.prototype.slice.call(list.querySelectorAll('.s4-list-item[role="option"]')); };
+    var options = function () { return [].slice.call(list.querySelectorAll('.s4-list-item[role="option"]')); };
     var enabled = function () { return options().filter(function (o) { return o.getAttribute('aria-disabled') !== 'true'; }); };
 
     var opts = options();
