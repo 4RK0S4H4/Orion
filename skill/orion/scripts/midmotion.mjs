@@ -385,21 +385,19 @@ async function collect(frames = 20) {
   list.forEach((a) => { try { a.pause(); } catch (e) { /* gone */ } });
   window.__s4arm = false;
   window.__s4mid = list;
-  window.__s4join = list.length > 0; window.__s4seen = [];
   return { count: list.length, end: list.reduce((m, a) => Math.max(m, a.effect.getComputedTiming().endTime || 0), 0) };
 }
-function seek(t) {
-  /* what the step started and the collection missed is held too (issue #30: in Firefox under load the rail's own width
-     transition could start after the collection's last look, so the "0%" picture showed its edge 8px on its way, rail widths
-     72 at rest and 80.1 held, and that was reported as a snap). Anything not running before the step, not finished and not a
-     loop joins the held motion here, before every picture, and is put at the same time */
-  const old = window.__s4before || new Set(), mid = window.__s4mid || (window.__s4mid = []);
-  /* only at the first look after the collection (the 0% picture), so a hover the check's own pointer sets off later is not held */
-  if (window.__s4join) for (const a of document.getAnimations()) {
-    try { if (!old.has(a) && !mid.includes(a) && a.playState !== 'finished' && a.effect && a.effect.getComputedTiming().endTime !== Infinity) { a.pause(); mid.push(a); window.__s4seen = window.__s4late = (window.__s4late || []).concat(`${a.transitionProperty || a.animationName || 'script'} on ${a.effect.target ? a.effect.target.tagName.toLowerCase() + (a.effect.target.classList.length ? '.' + a.effect.target.classList[0] : '') : '?'}`); } } catch (e) { /* gone */ }
-  }
-  window.__s4join = false;
-  for (const a of mid) { try { a.currentTime = Math.min(t, a.effect.getComputedTiming().endTime); } catch (e) { /* gone */ } }
+/* in the page: every held animation put at time t. In Firefox under load a held CSS transition could report currentTime 0
+   while its style was drawn later on (stress, 4 of 128 runs: the rail's width transition "paused at 0ms from 72px to 240px",
+   computed 80 to 87px, so the edge had moved in the "0%" picture and was reported as a snap). The time is put again once
+   every held animation is ready and once more after a frame, so the picture shows the time the check asked for (issue #30) */
+async function seek(t) {
+  const mid = window.__s4mid || [];
+  const put = () => { for (const a of mid) { try { a.currentTime = Math.min(t, a.effect.getComputedTiming().endTime); } catch (e) { /* gone */ } } };
+  put();
+  const pending = mid.filter((a) => a.pending);
+  if (pending.length) { await Promise.race([Promise.all(pending.map((a) => a.ready.catch(() => {}))), new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))]); put(); }
+  await new Promise((r) => requestAnimationFrame(r)); put();
   void document.body.offsetWidth;
   const de = document.documentElement;
   return de.scrollWidth > de.clientWidth + 1 ? `the page is ${de.scrollWidth}px wide in a ${de.clientWidth}px window` : '';
@@ -645,8 +643,8 @@ export async function midMotion(page, { moves = MOVES, glitches = true } = {}) {
           /* between Switch's halves the new view takes the box at once (Switch moves no size): what sits below the box moves
              with its height, and is not a snap (issue 192) */
           const below = half ? await page.evaluate(() => { const b = document.querySelector('[data-s4-switching]'); if (!b) return null; const r = b.getBoundingClientRect(); return { x: 0, y: r.top, r: 1e6, b: 1e6 }; }) : null;
-          if (m.kind === 'rail' && typeof process !== 'undefined' && process.env.S4_MID_DEBUG) console.log(`    ${what} ${half}: joined late: ${(await page.evaluate(() => { const l = window.__s4late || []; window.__s4late = []; return l; })).join(', ') || 'none'}; rail widths ${railsA} at rest, ${await page.evaluate(railWidths)} held; ${blocks(last, B, { skip: [fb, fb0] }).map((x) => `${x.x},${x.y} ${x.w}x${x.h}`).join('; ') || 'no change'}${sig === lastSig ? '' : ' (scrolled)'}`);
-          if (sig === lastSig) await report(page, out, what, half ? 'between its halves' : '0%', blocks(last, B, { skip: [fb, fb0] }).filter((x) => !inside(x, fb) && !inside(x, fb0) && !(half === 0 && inside(x, pressed)) && !inside(x, below) && !touches(x, tipsSeen) && !touches(x, spoken)), 'something changes at once, before the motion moves (snap)', m.kind === 'rail' ? ` [rail widths ${railsA} at rest, ${await page.evaluate(railWidths)} held; held late: ${(await page.evaluate(() => window.__s4seen || [])).join(', ') || 'none'}]` : '');
+          if (m.kind === 'rail' && typeof process !== 'undefined' && process.env.S4_MID_DEBUG) console.log(`    ${what} ${half}: rail widths ${railsA} at rest, ${await page.evaluate(railWidths)} held; ${blocks(last, B, { skip: [fb, fb0] }).map((x) => `${x.x},${x.y} ${x.w}x${x.h}`).join('; ') || 'no change'}${sig === lastSig ? '' : ' (scrolled)'}`);
+          if (sig === lastSig) await report(page, out, what, half ? 'between its halves' : '0%', blocks(last, B, { skip: [fb, fb0] }).filter((x) => !inside(x, fb) && !inside(x, fb0) && !(half === 0 && inside(x, pressed)) && !inside(x, below) && !touches(x, tipsSeen) && !touches(x, spoken)), 'something changes at once, before the motion moves (snap)', m.kind === 'rail' ? ` [rail widths ${railsA} at rest, ${await page.evaluate(railWidths)} held]` : '');
         }
         for (const f of FRACTIONS) {
           const wide = await page.evaluate(seek, f * r.end);
