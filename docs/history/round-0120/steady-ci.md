@@ -60,8 +60,14 @@ time. Under load it came back in 2 to 3 runs of 64, and the note now says what t
 The rail's width transition **starts at the rest width (72px)**: the product moves from where it was, it does not jump. The
 check had paused it and put it at 0ms, yet Firefox drew it later on (76 to 87px): the "0%" picture was not 0%. **A check race,
 not a product snap.** The mid-motion check now puts a held animation's time again once it is ready (Firefox under load had it
-still pending) and once more after a frame, before every picture. An earlier try that also held animations the step started
-after the check's collection never fired (nothing joined late in 128 runs) and was taken out.
+still pending) and once more after a frame, before every picture: under the same load it came back in 1 run of 128 (was 4 of
+128), again with the transition paused at 0ms from 72px and drawn at 76px. An earlier try that also held animations the step
+started after the check's collection never fired (nothing joined late in 128 runs) and was taken out.
+
+**Still open:** in Firefox under four-fold load, about one rail motion in 128 is drawn a few pixels past the time the check
+held it at. The suite runs that motion twice per Firefox page run that has a rail; if it shows again, the note names the
+rail's transition and its computed width, so it reads as this and not as a product snap. A further step would hold the rail's
+width by a style the check sets for the picture, which is more than this round should do to a check.
 ## The slider's landing (WebKit)
 The five red runs (2026-12-16 and 17) said the thumb was on its last stop 160 to 210ms after release. All five came before
 round 115 timed the 120ms from the pointerup the page got instead of from when the test sent the release; on a loaded runner
