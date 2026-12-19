@@ -13,7 +13,7 @@ stale: fix this page. Where this page and the code disagree, see [Discrepancies]
 - **Numbers** below were read from `tokens/src/*.tokens.json` (via `tokens/tokens.css`), `components/*/*.css`,
   `components/core/core.js` and `scripts/budgets.mjs`, not copied from older prose.
 - Words: Title Case for labels (buttons, tabs, headings, column headers, menu items), sentence case for sentences (helper
-  text, toasts, questions, empty states).
+  text, toasts, questions, empty states). The whole writing guide is `docs/foundations/writing.md` (§3, Words). [0120]
 
 ## Contents
 
@@ -174,6 +174,29 @@ stale: fix this page. Where this page and the code disagree, see [Discrepancies]
 - Dials `scale` (`default`, `compact`, `large`: type and spacing together) and `headings` (`default`, `tight`,
   `editorial`), on any element. [0066]
 - Fluid site type only on sites (`body.s4-site`). [0057]
+
+### Words [0120]
+The guide is `docs/foundations/writing.md` (copied to the skill's `references/writing.md`).
+- **Labels are Title Case, sentences and questions sentence case.** A label names a thing or an action (buttons, tabs,
+  chips, menu items, nav labels, headings and titles, column headers, field labels, an empty state's title, a snackbar's
+  action); a sentence says something (helper text, errors, snackbar text, banners, an empty state's line, every question,
+  a dialog's headline and a label that is a question included). [0001, 0120]
+- **Title Case:** every word capitalised except, in the middle, a, an, the; and, but, or, nor; and short prepositions (as,
+  at, by, for, from, in, into, of, off, on, out, over, per, to, up, via, with, vs). A word that belongs to the verb (Sign In,
+  Set Up) or does another job ("No Letters Yet") is capitalised; names keep their spelling. [0120]
+- **Buttons say what they do:** a verb and its thing, never OK, Yes, No, Submit or Confirm; the same verb from the button
+  to the question's answer to the snackbar (Delete Bill, "Delete this bill?" Delete, "Bill deleted"). [0120]
+- **Empty states:** a title, one sentence saying what will appear and how, at most one action. **Errors:** what failed,
+  then what is safe or what to do; a field's error says how to fix it; a page error offers Try Again; never a dialog for a
+  retryable error. **Offline:** keep the content, one banner. **Loading:** nothing for 300ms, then a skeleton where the
+  layout is known, determinate progress where the fraction is, a circular one only in a small spot, never a lone spinner
+  on an empty page. **Snackbars:** the thing then what happened, past tense; one sentence has no full stop, two both end
+  in one; one action, Undo where it can. [0047, 0051, 0120]
+- **A question asks about the thing** ("Delete this bill?"), never "Are you sure?", with two (rarely three: Cancel,
+  Discard, Save) answers named by what they do: Cancel or "Keep …" first, then the act. The page checker fails a dialog
+  or `.s4-confirm` that asks "Are you sure?" or answers OK, Okay, Yes, No, Sure or Confirm
+  (`tests/fixtures/bad-confirm-words.html`), and `check:words` fails the same in markup in the docs, skill, component
+  pages, templates and the Showcase. [0064, 0090, 0120]
 
 ## 4. Shape and corners
 
@@ -870,7 +893,8 @@ Do, then offer Undo, instead of "Are you sure?".
 `check:glass` (97 schemes a mode, dense glass, items on glass, FAB labels over 192 seeded schemes, the vibrant toolbar),
 `check:accent` (216 accent schemes, syntax colors on 282 tinted schemes, the neutral Ink Track label), `check:scopes`
 (scoped dials), `check:motion` (pattern tokens and `S4.transition.*` only; Emerge for glass; no flat Bend; energy bounds),
-`check:words` (banned old-look phrases, and the old product name outside records), `check:font` (every character a
+`check:words` (banned old-look phrases, the old product name outside records, and "Are you sure?" or an OK, Yes or No
+answer in a question's markup [0120]), `check:font` (every character a
 template or runtime uses is in its Inter cut) [0094], `check:clipboard`, `check:bundle` (stale
 generated output, budgets, packs per page, site templates on the site bundle), `check:api` (public names against the last
 release; the snapshot records every `S4.*` name the docs list, including members of object literals such as
@@ -885,7 +909,8 @@ picture that failed outside a fallback frame; fixtures `bad-pieces`, `loud-piece
 (0102: `figures.mjs` fails small glass off its three heights or not a full pill, and an amount whose decimals are smaller or quieter than its whole part; 0100: `switch.mjs` presses each switch and holds the knob at the on size and color until it arrives, never glass; 0097: `floating.mjs` fails a selection bar docked in a top bar and a floating surface that is not glass.)
 Each page at 390 dark and 1280 light. **Fails:** console errors, failed requests, unknown icons, sideways scroll, text below
 AA as rendered (on glass against the worst backdrop), nameless icon-only controls; a button group that swaps panels and
-tabs without panels [0059]; a dialog with one answer or a form [0064]; app CSS with hex/rgb colors, `!important`,
+tabs without panels [0059]; a dialog with one answer or a form [0064]; a dialog or inline confirm that asks "Are you sure?"
+or answers OK, Yes or No [0120]; app CSS with hex/rgb colors, `!important`,
 hand-written durations or easings, glass on content, bare element selectors; an unknown `s4-` class, a split word or a box
 one glyph wide, a part outside its component, a status drawn as a fill [0065]; a bad dial value [0067]; window controls that
 are not full cells or whose layers are not inset evenly [0072, 0077]; a split word or sideways scroll mid-motion, glass

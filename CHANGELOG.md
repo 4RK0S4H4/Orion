@@ -8,6 +8,15 @@ All notable changes to Orion are recorded here. The format follows [Keep a Chang
 
 ## [Unreleased]
 
+### Added
+
+- A writing guide for app states (decision 0120, GitHub #31): `docs/foundations/writing.md`, in the skill as `references/writing.md` and in its reference index. Short do/don't examples for the voice, labels in Title Case, empty states, errors (field, page, offline, permission), loading (nothing, skeleton, progress, a small spinner), success snackbars and destructive confirmations. It defines Title Case (a, an, the, and, but, or, nor and short prepositions stay lowercase in the middle; a verb's own word, the first and the last word are capitalised) and makes every question sentence case.
+- The page checker fails a dialog or inline confirm (`.s4-confirm`) that asks "Are you sure?" or answers OK, Okay, Yes, No, Sure or Confirm (`tests/fixtures/bad-confirm-words.html`); `check:words` fails the same written in markup in the docs, the skill, the component pages, the templates and the Showcase, with a built-in known-bad case.
+
+### Changed
+
+- Template and Showcase wording brought in line with the guide (words only): about 65 labels lose a capital on a short word in the middle ("Continue to Payment", "Search and Commands", "Share with My Team"), questions set as labels become sentence case ("Where should we send the tickets?", "Forgot password?"), four one-sentence snackbars lose their full stop, and two field errors that asked a question say what to do ("Pick the boat that needs a fix."). The progress page says a circular progress never sits alone on an empty page (it said "a full-screen load", against the states rule).
+
 ### Fixed
 
 - CI on 2.1.0 was red in WebKit and Firefox on three checks, each a test race, not a product change (the minified full bundle parses to the same syntax tree as `orion.js`, and nothing still calls the removed motion names). Each check proves the same rule as before, with the same limits:
