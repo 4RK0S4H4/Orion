@@ -105,10 +105,12 @@ const TRIGGERS = {
    document.getAnimations(), so a transition that starts a frame late is not missed) */
 function watch(id) {
   const box = document.querySelector(`[data-sel="${id}"]`), seen = window.__seen = new Set(), until = performance.now() + 400;
-  const sig = () => [...box.querySelectorAll('[aria-pressed], [aria-selected], [aria-checked], [aria-current], input')].map((e) => [e.getAttribute('aria-pressed'), e.getAttribute('aria-selected'), e.getAttribute('aria-checked'), e.getAttribute('aria-current'), e.checked].join()).join('|');
+  const sig = () => [...box.querySelectorAll('button, input, [role="option"], .s4-tree-item, .s4-chip, .s4-tab')].map((e) => [e.getAttribute('aria-pressed'), e.getAttribute('aria-selected'), e.getAttribute('aria-checked'), e.getAttribute('aria-current'), e.checked].join()).join('|');
   window.__sig = sig; window.__before = sig();
-  const tick = () => { document.getAnimations().forEach((a) => { const t = a.effect && a.effect.target; if (t && box.contains(t)) seen.add(a); }); if (performance.now() < until) requestAnimationFrame(tick); };
+  const tick = () => { box.getAnimations({ subtree: true }).forEach((a) => seen.add(a)); document.getAnimations().forEach((a) => { const t = a.effect && a.effect.target; if (t && box.contains(t)) seen.add(a); }); if (performance.now() < until) requestAnimationFrame(tick); };
   requestAnimationFrame(tick);
+  /* what a moving fill looks like 60ms after the tap (the ink, pill, indicator or glide: is it marked to animate, and where is it) */
+  window.__peek = ''; setTimeout(() => { const f = box.querySelector('.s4-button-group-ink, :scope > .s4-nav-pill, .s4-tabs-indicator, .sl-glide'); if (f) window.__peek = (f.className + ' data-animate=' + f.hasAttribute('data-animate') + ' running=' + f.getAnimations({ subtree: true }).length + ' ' + (f.getAttribute('style') || '').slice(0, 90)); }, 60);
 }
 function motionIn(id) {
   const names = new Set(); for (const sh of document.styleSheets) { let rules; try { rules = sh.cssRules; } catch { continue; } const walk = (rs) => { for (const r of rs) { if (r.style) for (const p of r.style) if (/^--s4-motion-[a-z-]+$/.test(p) && !/spring|pattern|energy/.test(p)) names.add(p); if (r.cssRules) walk(r.cssRules); } }; walk(rules); }
@@ -116,13 +118,13 @@ function motionIn(id) {
   const rows = [...window.__seen].map((a) => {
     const t = a.effect.target, dur = Math.round(a.effect.getComputedTiming().duration);
     const props = a.transitionProperty ? [a.transitionProperty] : a.animationName ? ['@' + a.animationName] : (a.effect.getKeyframes ? [...new Set(a.effect.getKeyframes().flatMap((k) => Object.keys(k).filter((x) => !['offset', 'easing', 'composite', 'computedOffset'].includes(x))))] : []);
-    const pat = tokens.filter(([, v]) => parseFloat(v) === dur && /ms\b/.test(v)).map(([n]) => n);
+    const pat = [];   /* durations are shared by several patterns (250ms is Ink, Bend and Emerge): the report names the pattern from the CSS */
     const cls = (typeof t.className === 'string' && t.className.split(' ')[0]) || t.tagName.toLowerCase();
     return { on: cls, props: props.join(' '), dur, pat: [...new Set(pat)].slice(0, 3).join('/') };
   });
   const uniq = []; rows.forEach((r) => { const k = r.on + r.props + r.dur; if (!uniq.find((u) => u.k === k)) uniq.push({ ...r, k }); });
   const slides = uniq.some((r) => /transform|translate|left|top|inset/.test(r.props) && /pill|ink|indicator|glide|handle|span/.test(r.on));
-  return { changed: window.__sig() !== window.__before, slides, list: uniq.map(({ k, ...r }) => r) };
+  return { changed: window.__sig() !== window.__before, slides, peek: window.__peek, list: uniq.map(({ k, ...r }) => r) };
 }
 
 async function open(params) {
@@ -181,7 +183,7 @@ function motionTable(title, res) {
   for (const id of Object.keys(NAMES)) {
     const r = res[id]; if (!r) continue;
     if (r.error) { lines.push(`| ${NAMES[id]} | ? | could not move it: ${r.error} |`); continue; }
-    lines.push(`| ${NAMES[id]} | ${r.slides ? 'slides' : r.list.length ? 'in place' : 'instant'} | ${r.list.length ? r.list.map((x) => `${x.on}: ${x.props}, ${x.dur}ms${x.pat ? ' (' + x.pat + ')' : ''}`).join('; ') : 'nothing animates'}${r.note ? ' (' + r.note + ')' : ''} |`);
+    lines.push(`| ${NAMES[id]} | ${r.slides ? 'slides' : r.list.length ? 'in place' : 'instant'} | ${r.list.length ? r.list.map((x) => `${x.on}: ${x.props}, ${x.dur}ms${x.pat ? ' (' + x.pat + ')' : ''}`).join('; ') : 'nothing animates'}${r.note ? ' (' + r.note + ')' : ''}${r.peek ? ' [at 60ms: ' + r.peek + ']' : ''} |`);
   }
   return lines.join('\n');
 }

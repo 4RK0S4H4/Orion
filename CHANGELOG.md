@@ -8,6 +8,11 @@ All notable changes to Orion are recorded here. The format follows [Keep a Chang
 
 ## [Unreleased]
 
+Round 123 (issue 27, branch `round123/selection-lab`): the selection audit and a review lab; nothing in Orion changed.
+
+- Added: `docs/reviews/selection-audit.md`, every selected state (filter and input chips, the connected button group, tabs, the navigation bar, switches, checkboxes, radios, segmented and plain list rows, the tree, a menu's radio item, a checked table row) measured at 390 in light and dark, with a blue accent and with none: the painted fill, the label on it, both contrasts and the motion. Measured by `tests/selection-audit.mjs` (Playwright, not part of `npm test`).
+- Added: review lab `explore/review-selection.html` (One Selection Language), three questions: the family, how rows read, and how selection moves. Each option is real 390 phone screens (`explore/selection-frame.html`), drafted in `explore/selection.css` and `explore/lib/selection.js`. `explore/lib/phone-review.js` takes an optional page and caption per screen. `npm run test:labs` runs the lab.
+
 ### Fixed
 
 - CI on 2.1.0 was red in WebKit and Firefox on three checks, each a test race, not a product change (the minified full bundle parses to the same syntax tree as `orion.js`, and nothing still calls the removed motion names). Each check proves the same rule as before, with the same limits:
