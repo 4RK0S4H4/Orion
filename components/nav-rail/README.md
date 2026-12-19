@@ -59,7 +59,8 @@ to resize it, and it still collapses to icons. There is no second sidebar compon
 
 **Behaviour (`nav-rail.js`):** item clicks move `aria-current` and fire `s4-change { item, index, value }`; the toggle
 fires `s4-toggle { expanded }`. The width animates on the spatial spring, labels fade in on effects; icons stay in place
-because the expanded pill starts where the collapsed one did. In an [app shell](../app/) the rail is sticky at full
+because the expanded pill starts where the collapsed one did. Collapsed, a section title is a 16dp gap; its padding opens
+and closes with the edge, so the rows under it glide with the rail and never jump (decision 0115, GitHub #20). In an [app shell](../app/) the rail is sticky at full
 height from 840 and mirrors the nav bar.
 
 **Do**

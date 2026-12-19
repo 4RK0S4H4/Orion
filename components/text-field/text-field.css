@@ -29,10 +29,16 @@
     grid-template-columns: var(--s4-space-3) auto auto minmax(0, 1fr) auto auto var(--s4-space-3);
     grid-template-rows: auto minmax(var(--_h), auto) auto;
     align-items: center;
+    position: relative;
+    z-index: 0;
     min-width: 0;
     color: var(--md-sys-color-on-surface);
     cursor: text;
   }
+  /* GitHub #22: with no script, a click on the box's padding or the label's row still reaches the control: the label (with
+     its for=) spreads a layer under the field's parts, so a click that lands on no part is a click on the label, which
+     focuses its control. text-field.js does the same and also opens a select's list; its select button opens on its own */
+  .s4-text-field:not(:has(> .s4-text-field-select)) > label::before { content: ""; position: absolute; inset: 0; z-index: -1; cursor: text; }
   /* the box */
   .s4-text-field::before {
     content: "";

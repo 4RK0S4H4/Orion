@@ -419,9 +419,10 @@ function ringInfo() {
   /* a window control (decision 0072) draws its ring on its firm layer (its ::before), inside the square cell */
   if (el.matches('.s4-window-control')) { const bs = getComputedStyle(el, '::before'), bw = parseFloat(bs.outlineWidth) || 0; if (bs.outlineStyle !== 'none' && bw >= 1) { const col = h.parse(bs.outlineColor), back = h.behind(el); return { width: bw, contrast: h.contrast(col[3] < 1 ? h.over(col, back) : col, back), rect: el.getBoundingClientRect() }; } }
   /* a destination in a bar or rail with the sliding highlight draws its ring on its indicator's ::after, over the highlight
-     (decision 0114); measured as the indicator's own ring was, against what is behind the item */
+     (decision 0114); measured as the indicator's own ring was, against what is behind the item. The current destination's
+     ring is drawn inside its highlight (GitHub #33): measured against the highlight */
   const ind = el.matches('.s4-nav-item') && el.querySelector(':scope > .s4-nav-indicator');
-  if (ind) { const bs = getComputedStyle(ind, '::after'), bw = parseFloat(bs.outlineWidth) || 0; if (bs.display !== 'none' && bs.outlineStyle !== 'none' && bw >= 1) { const col = h.parse(bs.outlineColor), back = h.behind(el); return { width: bw, contrast: h.contrast(col[3] < 1 ? h.over(col, back) : col, back), rect: el.getBoundingClientRect() }; } }
+  if (ind) { const bs = getComputedStyle(ind, '::after'), bw = parseFloat(bs.outlineWidth) || 0; if (bs.display !== 'none' && bs.outlineStyle !== 'none' && bw >= 1) { const col = h.parse(bs.outlineColor), pill = el.matches('[aria-current]:not([aria-current="false"])') && parseFloat(bs.outlineOffset) < 0 && el.parentElement.querySelector(':scope > .s4-nav-pill'), back = pill ? h.over(h.parse(getComputedStyle(pill).backgroundColor), h.behind(el)) : h.behind(el); return { width: bw, contrast: h.contrast(col[3] < 1 ? h.over(col, back) : col, back), rect: el.getBoundingClientRect() }; } }
   /* a control that shows focus by a changed fill, not a ring (menu items, rows) */
   return { width: 0, contrast: 0, rect: el.getBoundingClientRect(), none: true };
 }

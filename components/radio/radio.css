@@ -56,43 +56,14 @@
     --_ring: var(--md-sys-color-on-surface-variant);
     --_state: var(--md-sys-color-on-surface);
     --_size: var(--s4-space-5);
-    --_layer: var(--s4-size-icon-button);
-
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    gap: var(--s4-space-1);
-    min-height: var(--_layer);
-    color: var(--md-sys-color-on-surface);
-    font-family: var(--md-sys-typescale-body-large-font);
-    font-size: var(--md-sys-typescale-body-large-size);
-    line-height: var(--md-sys-typescale-body-large-line-height);
-    letter-spacing: var(--md-sys-typescale-body-large-tracking);
-    cursor: pointer;
-    user-select: none;
-    -webkit-tap-highlight-color: transparent;
-    vertical-align: middle;
   }
-  .s4-radio::after {
-    content: "";
-    position: absolute;
-    inset: calc((var(--_layer) - var(--s4-size-touch-target)) / 2);
-  }
-  .s4-radio > input {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    margin: 0;
-    opacity: 0;
-    pointer-events: none;
-  }
+  /* the label, its 48dp touch target and the input over the disc: shared with the checkbox (checkbox.css, GitHub #18) */
   .s4-radio-ring {
     position: relative;
     flex: none;
     width: var(--_size);
     height: var(--_size);
     margin: calc((var(--_layer) - var(--_size)) / 2);
-    border: 0;
     background: var(--s4-color-control);   /* decision 0023: a filled disc, no outline; 0044: 3:1 against its surface */
     border-radius: var(--md-sys-shape-corner-full);
     transition: background-color var(--s4-motion-state), transform var(--s4-motion-ink);

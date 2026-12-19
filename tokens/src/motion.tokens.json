@@ -707,13 +707,6 @@
             },
             "$description": "How far views slide when switching between siblings."
           }
-        },
-        "unfold": {
-          "start-scale": {
-            "$type": "number",
-            "$value": 0,
-            "$description": "Legacy: the quiet unfold menu style (data-motion=\"quiet\"). Menus emerge from their button by default (decision 0018)."
-          }
         }
       }
     }

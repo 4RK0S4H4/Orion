@@ -365,7 +365,8 @@ dial value in markup (`S4.theme.audit()`). Never invent a value. [0055, 0067, 00
   Loop. [0022, 0046]
 - **Nothing re-wraps mid-motion**: whatever changes size keeps its contents laid out at their end size and is clipped or
   faded by its moving edge (the FAB's label is a one-column grid at its full measured width, `--_label-w`). The page
-  checker freezes every motion at 25, 50 and 75%. [0072, issue 190]
+  checker freezes every motion at 25, 50 and 75%. [0072, issue 190] Nothing jumps at its start or after its end either: a
+  rail's rows stand where they stood until the edge moves, and stay where the edge left them (`row jump`). [0115]
 - Never re-insert an element while it is touched; never animate it under the finger. [0052] The one exception: a
   discrete slider (`data-stops`) glides its thumb, fill and gap to the nearest stop on the ink spring (the native input
   under the finger never moves); continuous sliders stay under the finger. [0093]
@@ -532,6 +533,10 @@ Do, then offer Undo, instead of "Are you sure?".
   inverted neutral pill; its labels change under the pill (copies of the labels ride in the ink, `aria-hidden`, held on their
   options by the opposite transform; both copies of the pill carry them, the front hiding the back's words). [0059, 0082,
   0111, 0112]
+- **A neutral toggle stays neutral** [0085, 0105, 0111; GitHub #21]: a `data-color="neutral"` toggle button selects with the
+  inverted neutral pill a selected chip and a group's option are (`inverse-surface`, filled or tonal), unselected
+  it is a neutral fill; only an accent toggle selects in the accent (tonal: `secondary`). A column of on and off states in a
+  table is checkboxes, not toggle buttons.
 - One tonal tool per toolbar. [0065]
 - FABs are glass in their own color (§6). The rail's FAB label sizes freely. [0025, round 0070] An extended FAB's label is
   one line at rest: its words never wrap, their width is read with a Range and read again when a face loads, the text or
@@ -540,6 +545,10 @@ Do, then offer Undo, instead of "Are you sure?".
 
 ### Navigation and shell (app, layout, page, top-app-bar, nav-bar, nav-rail, tabs, toolbar, search, desktop, menubar, doc-tabs, statusbar, commands, breadcrumbs, pagination, stepper)
 - The rail is rows with a hamburger and a solid main action; its items scroll between a fixed header and footer. [0043, 0086]
+  Collapsed, a section title is a 16dp gap; its padding opens and closes with the edge (Morph), so the rows under it glide
+  and never jump when the rail starts to expand or once a collapse has arrived; the mid-motion pass fails a `row jump`. [0115]
+- The top app bar's leading slot is `on-surface` with no weight of its own: a component in the bar (a filled button, a chip)
+  keeps its own colors. [GitHub #19]
 - Tabs are the navigation family: no tray, labels on the surface, a neutral indicator (`on-surface` at 34% light, 25% dark
   over what the tabs sit on, 2:1 or more from it), an `on-surface` heavier selected label (7:1 on the indicator), every tab
   has a panel. [0113]
@@ -549,16 +558,21 @@ Do, then offer Undo, instead of "Are you sure?".
   in light and 20 in dark, never white, black or gray (monochrome: `on-primary-container`); unselected labels
   `on-surface-variant`. **Labels change under the highlight** [0114, as 0112]: the highlight is drawn over the items and
   carries a copy of each (`S4.util.inkCopies`), held still by the opposite transform, so a label and icon change exactly
-  where it covers them; the real ones never change color, no timed recolor; the current destination's ring is drawn over it.
+  where it covers them; the real ones never change color, no timed recolor; the current destination's ring is drawn over it,
+  inside the highlight in the highlight's label color (`--s4-color-on-nav-selected`, 7:1 or more; the accent ring there was
+  1:1 to 1.5:1). [0115]
   `check:accent` proves it in every scheme (and the label's hue); the page checker fails a highlight under 3:1, a current
-  label or icon under 7:1 or with no hue on a seeded highlight, a recolored or late label, copies off their items, a tab
-  indicator under 1.8:1. A nav tab's hover, focus and press layer is exactly the selected highlight's box.
+  label or icon under 7:1 or with no hue on a seeded highlight, a current destination's focus ring under 3:1 on it, a recolored or
+  late label, copies off their items, a tab indicator under 1.8:1. A nav tab's hover, focus and press layer is exactly the selected highlight's box.
   [0059, 0073]
 - A site header never opens with a nav item selected. [0066]
 - An app grid names its column (`minmax(0, 1fr)`); children of `.s4-stack` and `.s4-split-pane` may shrink. [0073]
 - `data-resizable` splits. [0051]
 
 ### Containment and data (card, pane, list, table, stat, meter, board, description-list, divider, avatar, accordion, expand, empty-state, states, direct, filter, tree, chart, ring, milestones, timeline, month)
+- A card's parts stack. A row inside a card (a title beside a meter) is a `.s4-row` in its `.s4-card-body`, the part that
+  fills the rest `flex: 1`; never turn the card itself into a row. A card is a box (0109): it takes its width from where it
+  sits, so a parent that sizes its children by their content gives it one. [GitHub #23]
 - Lists are inset on every side; table rows are flat bands. [0043]
 - List rows hover with **Edges Lean** (own box per row, scale from `--_lean`), never a travelling highlight. [0044]
 - List dividers sit in the gap between rows, inset, and fade beside a hovered or selected row. [0045]
@@ -603,6 +617,11 @@ Do, then offer Undo, instead of "Are you sure?".
 
 ### Inputs (form, text-field, combobox, tag-input, number-field, code-field, upload, time-field, rating, date-picker, chip, switch, checkbox, radio, slider, swatches, color-field, password, inline-edit)
 - Fields are filled, corner 12 (8 on `firm`); errors keep the field's normal fill and say so in words. [0024, 0043]
+  The whole field is the hit area: `text-field.js` focuses the control on a click anywhere in it, and with no script the label
+  (with its `for`) spreads a layer under the field's parts, so a click on the padding or the label's row still focuses it; a
+  click on the helper text never does. [GitHub #22]
+- A checkbox's and a radio's native input covers its 40dp control and takes the click itself; the label widens the touch
+  target to 48 and covers the words. [GitHub #18]
 - **Selects open the glass menu**; the list hangs from its field's start edge, at least its width, below with the standard
   gap or above when there is no room. [0024, issue 193]
 - **A scrolling chip row [0104]:** `.s4-chip-set[data-scroll]` is one line that scrolls sideways (scrollbar hidden, touch
@@ -776,7 +795,7 @@ Do, then offer Undo, instead of "Are you sure?".
   first or chosen item from script, and WebKit counts that as `:focus-visible`; while `data-s4-input` is `pointer` nothing
   inside them (and no combobox's active option) draws a ring, and the first navigation key brings it back. The page checker
   and suite tap every popup opener and fail a ring (`tests/fixtures/bad-tap-ring.html`). [round 0072, issue 201]
-- Every focusable thing shows the focus ring at 3:1 or more. [0058] **It appears, nothing more [0110, amending 0105]:** by keyboard the ring on the new control fades in from transparent to its full color in the State pattern (90ms, `@keyframes s4-focus-in` in `base.css`), the same on every control, including a ring a control draws on a part (a checkbox's box, a switch's track, a radio, a slider handle, a nav indicator, a field's box, a tree row, a table row's cells and the rest): `animation: s4-focus-in var(--_fi)` (`--_fi` is the beat only on the keyboard; a table's cells fade their borders with `s4-focus-in-b`). None for touch, a click, reduced motion, forced colors or without `data-s4-input`; the end state is the ring above. The page checker (`focusring.mjs`) gives keyboard focus to one control of every kind and fails a ring that skips the fade (`tests/fixtures/bad-ring-fade.html`).
+- Every focusable thing shows the focus ring at 3:1 or more against what it is drawn on (the current destination's ring: its highlight, §9). [0058, 0115] **It appears, nothing more [0110, amending 0105]:** by keyboard the ring on the new control fades in from transparent to its full color in the State pattern (90ms, `@keyframes s4-focus-in` in `base.css`), the same on every control, including a ring a control draws on a part (a checkbox's box, a switch's track, a radio, a slider handle, a nav indicator, a field's box, a tree row, a table row's cells and the rest): `animation: s4-focus-in var(--_fi)` (`--_fi` is the beat only on the keyboard; a table's cells fade their borders with `s4-focus-in-b`). None for touch, a click, reduced motion, forced colors or without `data-s4-input`; the end state is the ring above. The page checker (`focusring.mjs`) gives keyboard focus to one control of every kind and fails a ring that skips the fade (`tests/fixtures/bad-ring-fade.html`).
 - Grid tables, selection keys, F6 regions: §10 and §11.
 
 ## 13. Reach

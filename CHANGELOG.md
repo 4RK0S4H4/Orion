@@ -8,7 +8,25 @@ All notable changes to Orion are recorded here. The format follows [Keep a Chang
 
 ## [Unreleased]
 
+Round 116 (branch `round116/from-app`): the from-app reports GitHub #18 to #23 triaged, and GitHub #33. Decision 0115. `package.json` is 2.2.0 (`migrations/2.2.0.json`).
+
+### Removed
+
+- The token `--s4-motion-pattern-unfold-start-scale`: marked Legacy (the quiet unfold menu style of decision 0018) and read by nothing. `migrations/2.2.0.json` lists it, so `upgrade.mjs` shows an app that wrote it where (GitHub #33).
+
+### Changed
+
+- The current destination's keyboard focus ring in a nav bar or rail with the sliding highlight is drawn inside the highlight in its label color (`--s4-color-on-nav-selected`, monochrome `on-primary-container`): 7.17:1 or more. The accent ring there was 1.00:1 at worst and under 3:1 in all 286 schemes `check:accent` sweeps. `check:accent`, the page checker (`tests/fixtures/bad-nav-ring.html`) and the reach pass hold it (decision 0115, GitHub #33).
+- A collapsed rail's section title opens and closes its padding with the rail's edge (Morph), so the rows under it glide instead of jumping when the rail starts to expand or once a collapse has arrived. The mid-motion pass fails a rail row that moves at once before the edge moves or after it has arrived (`row jump`, `tests/fixtures/bad-rail-title-jump.html`; decision 0115, GitHub #20). The nav rail's reference page has a section title in each rail.
+
 ### Fixed
+
+- Checkbox and radio: the native input covers the 40dp control and takes a click on the box itself (it was a 1px input that only the label reached); the label still takes a click on the words and widens the touch target to 48 (GitHub #18).
+- Top app bar: a filled button (or any component) placed straight in the bar kept the bar's `on-surface` text, dark on the accent (2.66:1); the leading slot's color now has no weight of its own (GitHub #19).
+- A pressed neutral tonal toggle drew the accent's `secondary` (and `secondary-container` unpressed); it now selects with the inverted neutral pill and rests on the neutral fill, as an outlined toggle, a selected chip and a group's option do (decisions 0085, 0105, 0111). The neutral filled toggle keeps the inverted pill. The report's 12% layer was not built: decision 0111 replaced it because it could not be seen (GitHub #21).
+- Text field without `text-field.js`: a click on the box's padding or the empty part of the label's row focuses the control (the label spreads a layer under the field's parts); a click on the helper text does not. The README says what still needs the script (GitHub #22).
+- Card README: how to hold a row in a card (a `.s4-row` in its body), and that a card, a box since 2.0, has no width of its own in a parent that sizes it by its content (GitHub #23).
+- `npm run test:regress` proves #18, #19, #21, #22 and #23 in a browser.
 
 - CI on 2.1.0 was red in WebKit and Firefox on three checks, each a test race, not a product change (the minified full bundle parses to the same syntax tree as `orion.js`, and nothing still calls the removed motion names). Each check proves the same rule as before, with the same limits:
   - The slider fast-drag check (`skill/orion/scripts/slider.mjs`, decision 0096) timed the landing from when the test sent the release, not from the pointerup the page got: on a busy runner the event can arrive much later. It is now timed from the pointerup (still at most 120ms; the thumb lands in the frame after it, 8 to 18ms in WebKit in CI). Its "a frame drew at least every 100ms" guard now also covers the gap across the 120ms, so a renderer that stalls right after the release counts as not measurable rather than as a late thumb. The lag check compares the thumb with the pointer as of the frame before the one read, not a median frame earlier, so a late frame is not held to moves made after the frame that drew it (it failed at 2.1 stops under load). A steady frame rate gives the same numbers as before.
