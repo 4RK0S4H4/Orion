@@ -898,8 +898,8 @@ Do, then offer Undo, instead of "Are you sure?".
   | Bundle | Budget |
   |---|---|
   | Site | css 44, js 30, font 70, icons 12, total 150 |
-  | App core | css 44, js 40 |
-  | Packs | data 44 (43.0 with amount, 43.2 with the charts pack's hook), commands 12, desktop 13, direct 10, inputs 35, sitekit 10, copy 8 [0099], fit 1 [0109], imagecolor 3.5 [0108], charts 8.9 [0118] |
+  | App core | css 44, js 40 (in use 41.0 and 36.6 since the extras pack took six components out, 0122; was 44.0 and 39.9) |
+  | Packs | data 44 (43.0 with amount, 43.2 with the charts pack's hook), commands 12, desktop 13, direct 10, inputs 35, sitekit 10, copy 8 [0099], fit 1 [0109], imagecolor 3.5 [0108], charts 8.9 [0118], extras 9.4 [0122] |
   | Lean template | 170; app icons 28; app font 118 |
   | Tokens-only / input script | css 17 / 0.5 |
   | Full bundle | css 69.3, js 136.9 (68/130 until the charts pack, 0118; 67/127 until the fit and imagecolor packs, 0108, 0109; 66/124 until the copy pack, 0099); a full page transfers at most 355 KB (345 until the charts pack, 340 until fit and imagecolor) |
