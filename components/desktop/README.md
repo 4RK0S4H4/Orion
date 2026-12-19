@@ -51,13 +51,13 @@ step out (under 600 or 840), the rail becomes the nav bar, and each list opens i
 | `data-controls="start"` on the title bar | Room for the Mac's traffic lights in a frameless window (also automatic with `<html data-platform="mac" data-shell="electron\|tauri">`) |
 | `.s4-window-controls` > `.s4-window-control[data-window-action="minimize\|maximize\|close"]` | Window buttons for frameless Windows and Linux shells that draw none (decision 0072): empty buttons with an `aria-label`, in that order, last in the title bar. Full cells like Windows' (46 by the bar's height, touching the window's top and end edges: the corner pixel hits Close), a firm layer on hover and press, Orion's Line Duotone `window-*` icons written in by `desktop.js` with each mark 10px across and a 1px stroke as Windows draws them (decisions 0074, 0079, 0086), Close Windows' red (`--s4-color-window-close`) on hover and press only. Each click fires `s4-window { action, maximized }` on the document: wire it to the shell. Hidden on a Mac shell, in the window controls overlay and in full screen. |
 | `data-label-restore` on Maximize | The label while `<html data-window-state>` holds `maximized` (default Restore); the icon changes to `window-restore` with it |
-| `hidden data-shell-controls` on `.s4-window-controls` | Written in the page, shown by `examples/shell-bridge.js` when the shell says it draws no buttons (`controls: 'own'`) |
+| `hidden data-shell-controls` on `.s4-window-controls` | Written in the page, shown by the Orion repo's `examples/shell-bridge.js` when the shell says it draws no buttons (`controls: 'own'`) |
 | `.s4-inspector` (+ `.s4-inspector-header`, `-title`, `-body`, `details.s4-inspector-group`, `.s4-inspector-fields`, `.s4-inspector-row`) | The properties pane at the window's end: solid, resizable from its start edge (drag, arrows, Home/End, Enter hides it), `data-resize-key` remembers the width, groups fold with Reveal. From 840 wide. `S4.desktop.inspector(el, on)`; `--s4-inspector-width`. |
 | `data-shortcut="mod+k"` | That key combination clicks the element. `mod` is ⌘ on Apple platforms, Ctrl elsewhere; also `shift`, `alt`. |
 | `<kbd class="s4-kbd">` | Shows a shortcut. Empty inside a `data-shortcut` or `data-cmd` element (or with `data-for="id"`), it is filled in the platform's spelling. |
 | `data-context-menu="menu-id"` | Right-click (long press on touch, Shift+F10 or the menu key) opens that menu at the pointer or under the element. The menu fires `s4-context { target }` and has `.contextTarget`. |
 | `<html data-platform>` | `mac`, `windows`, `linux`, `ios`, `android`; set once by the script unless the page set it |
-| `<html data-shell="electron\|tauri\|pwa">` | Set by your shell bridge (see `examples/`) |
+| `<html data-shell="electron\|tauri\|pwa">` | Set by your shell bridge (see the Orion repo's `examples/`, not in the skill) |
 | `<html data-native-menu>` | The shell draws the native menu bar: the in-window menu bar hides (a Mac shell sets it) |
 | `<html data-window-blurred>` | Set while the window is not in front: title bar, menu bar and status bar step back to `on-surface-variant`, tree selections turn neutral |
 | `<html data-window-state="fullscreen overlay maximized">` | `fullscreen` (no room kept for the traffic lights), `overlay` (an installed web app draws into the title bar area); set by the script where the browser knows, or by the shell |
@@ -68,7 +68,7 @@ Script: `S4.desktop.platform`, `S4.desktop.format('mod+k')` (⌘K or Ctrl+K), `S
 ## The window
 
 **Drag regions.** The title bar is `app-region: drag` (Electron and installed web apps; Tauri reads a
-`data-tauri-drag-region` attribute instead: see `examples/README.md`). Everything you click in it is `no-drag`. Never make content
+`data-tauri-drag-region` attribute instead: see the Orion repo's `examples/README.md`). Everything you click in it is `no-drag`. Never make content
 draggable as a window.
 
 **Window buttons.** On a Mac they are the traffic lights at the start: a frameless window keeps about 80 of room for

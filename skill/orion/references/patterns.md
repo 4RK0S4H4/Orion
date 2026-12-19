@@ -80,6 +80,13 @@ Use the canonical layout (`references/components.md`, Layout), not a hand-made g
 - **Expanded (≥ 840):** list and detail side by side; the detail pane is sticky. Select the first item on load so
   the detail is never empty. Changing the selection just re-renders the detail; nothing slides between panes. The open
   row is marked neutral by itself (decision 0070): the detail's heading names it, the navigation keeps the accent.
+- **Messages beside their conversations** (a chat or support inbox): the list of conversations is the start pane, the
+  open thread (`.s4-thread`, then the `.s4-composer`) is the detail pane with `data-sticky`. On a phone the thread is the
+  pane that opens, with Back, the window scrolls and the composer sticks above the nav bar. From 840 a sticky pane
+  scrolls inside itself (the one place a thread has its own scroll box, never one you make): the composer sticks to the
+  pane's bottom, and opening a conversation scrolls that pane to its end (`pane.scrollTop = pane.scrollHeight`; on a
+  phone `window.scrollTo({ top: document.body.scrollHeight })`). The composer's Send is the one filled control, so a New Message
+  action is an icon button in the top app bar, not a FAB. An unread count in a row is a `.s4-badge` in its trailing slot.
 - The list is a `role="listbox"` `.s4-list` when it drives a detail pane (arrow keys, `aria-selected`); fill the detail
   on its `s4-change`. Use plain links when each row navigates to its own page.
 - Detail header: title, a `.s4-status`, and the item's actions as one filled button + icon buttons with a `more-vert`
@@ -96,6 +103,30 @@ Use the canonical layout (`references/components.md`, Layout), not a hand-made g
   place a dialog is right; smaller removals use the inline confirm or act at once with Undo). Its answers: Cancel `data-variant="tonal"`, then the destructive one
   `data-variant="tonal" data-color="error"` named by what it does ("Delete Account").
 - Appearance settings: see **Theme controls**.
+- **Many settings (a desktop tool):** the settings view is a `.s4-split` of categories (`role="listbox"` rows with
+  `data-split-open`) and a pane per category, as in `desktop-app.html`; the rows are still panes of segmented list rows.
+  A search above the categories finds a setting in any category: give each row a `data-words` list of the words people
+  might type, and filter by hand (Orion has no settings search):
+
+```js
+search.addEventListener('input', function () {
+  var words = this.value.toLowerCase().split(/\s+/).filter(Boolean), any = 0;
+  pane.querySelectorAll('[data-cat]').forEach(function (sec) {
+    var n = 0;
+    sec.querySelectorAll('[data-words]').forEach(function (row) {
+      var hit = words.every(function (w) { return (row.textContent + ' ' + row.dataset.words).toLowerCase().indexOf(w) >= 0; });
+      (row.closest('li') || row).hidden = !hit; if (hit) n++;
+    });
+    sec.hidden = words.length ? !n : sec.dataset.cat !== current;   // with no words, only the picked category shows
+    any += n;
+  });
+  none.hidden = !words.length || !!any;                              // "No setting matches that. Try another word."
+});
+```
+
+  Every change applies at once and its snackbar offers Undo that puts the control back the way it was: a switch's
+  `checked`, a field's or slider's `value` (then dispatch `input` so its label follows), a button group with
+  `S4.buttonGroup.set(group, value)`.
 
 ## Dialogs and panels (decision 0064)
 
@@ -194,8 +225,6 @@ page passed the checker, but the first pass looked like Orion in blue. What made
   `opacity=".5"`, `fill="currentColor"`) and added once with `S4.icon.add({ name: '<svg body>' })`.
 - **Wide windows:** a long single list stretched to 1200 reads empty; give it a supporting column (what runs out next,
   the day so far) or cap the view at `data-width="reading"`.
-
-## Theme controls
 
 ## Theme controls
 
@@ -310,6 +339,32 @@ Orion-correct; none is the default for every app.
 - *A guided list:* the steps as rows (`.s4-milestones`), the current one opens in place; for steps done over days.
 
 Whichever: the step's action is the one filled button; Back never loses what was typed; a step never opens a dialog.
+
+*Moving between steps* (the script every stepped flow needs; `checkout.html` has it in full). Each step is an element with
+`data-step`, the `.s4-stepper` above them, every dot written as its number and a check
+(`<span class="s4-step-dot"><span>2</span><span class="s4-icon" data-icon="check"></span></span>`); the next step comes in
+with Switch (shared axis), and the dots follow by their state alone (the stepper moves their colors and cross-fades the
+number into the check; never rewrite a dot's content, which changes at once and fails the checker):
+
+```js
+var steps = [].slice.call(document.querySelectorAll('[data-step]')), dots = [].slice.call(document.querySelectorAll('.s4-stepper li')), at = 0, axis = {};
+function go(to) {
+  if (to === at) return;
+  S4.transition.sharedAxis(steps[at], steps[to], to > at ? 1 : -1, axis, function () { window.scrollTo({ top: 0, behavior: 'instant' }); });
+  dots.forEach(function (d, i) {
+    if (i < to) d.dataset.state = 'done'; else if (i === to) d.dataset.state = 'current'; else delete d.dataset.state;
+    if (i === to) d.setAttribute('aria-current', 'step'); else d.removeAttribute('aria-current');
+  });
+  at = to;
+}
+form.addEventListener('s4-submit', function (e) { e.preventDefault(); go(at + 1); });   // each step's form; Back: go(at - 1)
+```
+
+Give each step's Next `data-s4-moves` so the page checker presses it and checks the frames of the switch. A price that
+changes as options are picked rolls (`S4.transition.roll(el, '$27.00')`: the formatted text, digits roll, the rest
+cross-fades); a button whose words hold the price ("Pay $27.00") swaps (`S4.transition.swap`). An option with a price in a
+radio or checkbox row: the label's words, then the price at the end in `on-surface-variant` with tabular figures (one
+flex row in the app's stylesheet, `justify-content: space-between`, wrapping).
 
 ## Saving data
 

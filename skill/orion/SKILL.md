@@ -28,12 +28,13 @@ reference when a step names it, not up front.
 
 Every new app or page starts from the closest file in this skill's `templates/` folder (copy it next to the assets,
 rename, replace the content). They are complete, checker-clean pages; keep their structure and swap the words and data.
+They show their data in place: a list, table or pane your app loads or can empty goes in `.s4-states` (rule 7).
 
 | Template | For | Layout |
 |---|---|---|
 | `dashboard.html` | analytics, finance, admin, status, trackers | shell + views; stats, chart pane, attention list, table view |
 | `list-detail.html` | mail, CRM, tickets, orders, contacts, any CRUD | `.s4-split` list-detail, reply composer in place (`.s4-expand`), compose panel, FAB |
-| `desktop-app.html` | anything that ships as a desktop app or lives in a desktop window all day (installed web app, Electron, Tauri) | `data-window`, title bar with menu bar, source-list rail with trees, document tabs, list-detail, inspector, status bar, settings view, all from `S4.commands` |
+| `desktop-app.html` | anything that ships as a desktop app or lives in a desktop window all day (a desktop install, Electron, Tauri; a phone app people install starts from its own kind of template, plus `setup.md`, "An app people install") | `data-window`, title bar with menu bar, source-list rail with trees, document tabs, list-detail, inspector, status bar, settings view, all from `S4.commands` |
 | `data-table.html` | registers, inventories, admin tables, anything with hundreds or thousands of records compared, filtered and changed in bulk | filter bar and saved views, a virtual `S4.table` with pinned and resizable columns, editing in place, bulk actions, a page per record |
 | `settings.html` | any app's settings | reading width; theme controls, segmented lists, danger pane |
 | `sign-in.html` | sign-in, sign-up, onboarding, one-task screens | no navigation, reading width, centered pane |

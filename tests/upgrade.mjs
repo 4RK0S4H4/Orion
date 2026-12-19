@@ -234,5 +234,17 @@ if (cmp(version, '2.2.0') >= 0) {
   expect(c8.status === 0, `with it, check-api passes (exit ${c8.status} ${c8.stderr.trim().split('\n')[0] || ''})`);
 }
 
+/* ---------- 6. --init on a new app made from the skill (round 125, GitHub #26: it threw before writing anything) ---------- */
+{
+  console.log('--init on a new lean app with the skill\'s files beside it');
+  const app6 = join(out, 'app-init');
+  cpSync(join(root, 'skill/orion/assets'), app6, { recursive: true });
+  cpSync(join(root, 'skill/orion/templates/chat.html'), join(app6, 'index.html'));
+  const r6 = run([app6, '--init']);
+  const j6 = existsSync(join(app6, 'orion.json')) ? JSON.parse(text(join(app6, 'orion.json'))) : null;
+  expect(r6.status === 0 && j6 && j6.orion === version, `it writes orion.json (exit ${r6.status}${r6.stderr ? ': ' + r6.stderr.trim().split('\n').slice(-1)[0] : ''})`);
+  expect(j6 && ['orion.core.min.css', 'inter-app.woff2'].every((f) => j6.load.files.includes(f)), `it lists the vendored files, inter-app.woff2 too (${j6 ? j6.load.files.length : 0} files)`);
+}
+
 console.log(fails.length ? `\n${fails.length} upgrade proof(s) failed.` : '\nAll upgrade proofs hold.');
 process.exit(fails.length ? 1 : 0);

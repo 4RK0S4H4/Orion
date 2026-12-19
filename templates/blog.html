@@ -23,7 +23,7 @@
 <link rel="canonical" href="https://example.com/journal/">
 <script>(function (k) { try { var t = JSON.parse(localStorage.getItem(k) || 'null'); if (t && t.mode && t.mode !== 'system') document.documentElement.dataset.theme = t.mode; } catch (e) {} })('tidewater-theme');</script>
 <link rel="preload" href="../components/assets/inter-site.woff2?v=0c4bcb2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../components/orion.site.min.css?v=9be1d23">
+<link rel="stylesheet" href="../components/orion.site.min.css?v=f8963fd">
 <link rel="stylesheet" href="brand/blog.css?v=31c22c3">
 <style>
   /* ---------- Tidewater: the masthead, covers, the contents page, the section filter, back issues ---------- */
@@ -181,8 +181,7 @@
 
     <div class="tw-latest-head">
       <h2 class="s4-site-title" id="latest-h">Latest Writing</h2>
-      <div class="s4-chip-set" data-select="single" id="section-pick" aria-label="Section">
-        <button class="s4-chip" data-type="filter" type="button" value="all" aria-pressed="true">Everything</button>
+      <div class="s4-chip-set" data-select="single" data-clearable id="section-pick" aria-label="Section">
         <button class="s4-chip" data-type="filter" type="button" value="essay">Essays</button>
         <button class="s4-chip" data-type="filter" type="button" value="reportage">Reportage</button>
         <button class="s4-chip" data-type="filter" type="button" value="field">Field Notes</button>
@@ -288,7 +287,7 @@
   </div>
 </footer>
 <script src="../components/assets/icons-site.js?v=d7c5e59" defer></script>
-<script src="../components/orion.site.min.js?v=ccd33d4" defer></script>
+<script src="../components/orion.site.min.js?v=c9bc6f1" defer></script>
 <script>
 addEventListener('DOMContentLoaded', function () {
   /* the journal's brand: sea blue on pure grays, one book serif, soft corners, roomy, calm (0055, 0056) */
@@ -298,9 +297,9 @@ addEventListener('DOMContentLoaded', function () {
   /* filter the latest writing by section, in place; an empty section says so and offers the next step */
   var pick = document.getElementById('section-pick'), list = document.getElementById('posts'), empty = document.getElementById('posts-empty');
   pick.addEventListener('s4-change', function (e) {
-    var chip = e.target.closest('.s4-chip'); if (!chip || chip.getAttribute('aria-pressed') !== 'true') return;
-    var shown = 0;
-    list.querySelectorAll(':scope > li').forEach(function (li) { var on = chip.value === 'all' || li.dataset.section === chip.value; li.hidden = !on; if (on) shown++; });
+    /* no chip pressed is everything: pressing the pressed chip clears it (data-clearable, decision 0070) */
+    var chip = pick.querySelector('.s4-chip[aria-pressed="true"]'), shown = 0;
+    list.querySelectorAll(':scope > li').forEach(function (li) { var on = !chip || li.dataset.section === chip.value; li.hidden = !on; if (on) shown++; });
     list.hidden = !shown; empty.hidden = !!shown;
   });
 });

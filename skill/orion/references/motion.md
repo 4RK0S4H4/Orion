@@ -1,8 +1,8 @@
 <!-- GENERATED copy of docs/foundations/motion.md (scripts/build.mjs). Edit the original. -->
 # Motion
 
-**One page, eight named patterns** (decisions [0046](../decisions/0046-one-motion-philosophy.md) and
-[0091](../decisions/0091-one-liquid-material.md)). Every transition and animation in Orion is one of the patterns below. Nothing else may set a duration or an easing: `npm run check:motion`
+**One page, eight named patterns** (decisions [0046](https://github.com/4RK0S4H4/Orion/blob/main/docs/decisions/0046-one-motion-philosophy.md) and
+[0091](https://github.com/4RK0S4H4/Orion/blob/main/docs/decisions/0091-one-liquid-material.md)). Every transition and animation in Orion is one of the patterns below. Nothing else may set a duration or an easing: `npm run check:motion`
 rejects it. Live, with the scrubber: [motion page](https://4rk0s4h4.github.io/Orion/components/motion/motion.html).
 
 ## The philosophy
@@ -45,7 +45,7 @@ width (`--_label-w`) inside the width that animates. The page checker freezes ea
 word broken across lines or a text that has more lines mid-motion than before and after (`tests/fixtures/bad-fab-fold.html`).
 A control whose own script moves something (a step's Next) carries `data-s4-moves` so the checker presses it too.
 
-**Nothing just changes** (decision [0093](../decisions/0093-nothing-just-changes.md)). Every visible change on a person's
+**Nothing just changes** (decision [0093](https://github.com/4RK0S4H4/Orion/blob/main/docs/decisions/0093-nothing-just-changes.md)). Every visible change on a person's
 action names a pattern: words a control swaps in place cross-fade (State: `S4.transition.swap(el, text)`; the new words are
 the element's text at once, the old ones fade out over them), an icon that changes state bends if it is a chevron
 (`--s4-bend`) and otherwise cross-fades (`S4.icon.set` does it for an icon already drawn), and a number that changes in

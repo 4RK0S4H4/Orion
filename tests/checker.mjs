@@ -78,6 +78,7 @@
      bad-group-label-color.html  a button group that recolors its selected label after an 80ms wait (decision 0112)
      bad-group-label-copy.html  a button group whose labels' copies in the ink drift off their options mid-slide (decision 0112)
      bad-chip-selected.html  a selected chip under 3:1 from an unselected one (decision 0105, 2026-12-16)
+     bad-all-chip.html  a chip set that opens with a pressed Everything chip (decision 0070, round 125)
      bad-chip-invisible.html  chips in a card painted the card's own color, so there is no chip to see (round 0104)
      loud-beside.html   accent tonal and text buttons beside a filled main action, and in a site header (a warning, decision 0085)
      bad-app-tokens.html  a var() of an invented --s4- token with a fallback, a declared --s4- name, an inset box-shadow (decision 0104)
@@ -182,6 +183,7 @@ const CASES = [
   ['bad-nav-muted.html', /the current destination "Bills" has its label only [\d.]+:1 on its highlight \(at least 7:1[^\n]*decision 0113/, 'a nav whose current label is muted on its highlight (decision 0113)'],
   ['bad-nav-faint.html', /the selected destination "Bills" is only [\d.]+:1 from its bar \(at least 3:1[^\n]*decision 0113/, 'a nav highlight that barely stands from its bar (decision 0113)'],
   ['bad-nav-faint.html', /the selected tab "Due" is only [\d.]+:1 from its page \(at least 1\.8:1[^\n]*decision 0113/, 'a tab indicator that barely stands from its page (decision 0113)'],
+  ['bad-all-chip.html', /a pressed "Everything" chip in [^\n]*no chip for everything \(decision 0070\)/, 'a pressed chip for everything'],
   ['bad-chip-selected.html', /the selected chip "Unpaid" is only [\d.]+:1 from an unselected one \(at least 3:1/, 'a selected chip that looks like the unselected ones'],
   ['bad-chip-invisible.html', /chip "Pay in Full" is the same color as the surface under it \(1\.00:1, at least 1\.1:1\)/, 'a chip painted the color of its card (round 0104)'],
   ['bad-window-inset.html', /Close's hover layer is 4\.0px from the title bar's top edge and 2\.0px from its right edge/, 'Close\'s layer nearer the end edge than the top edge'],

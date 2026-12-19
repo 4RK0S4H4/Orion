@@ -52,7 +52,7 @@ S4.commands.menu('row-menu', ['edit.copy', 'edit.rename', '-', 'edit.delete']); 
 | `S4.commands.enabled(id)`, `.checked(id)` | Ask its state |
 | `S4.commands.menu(name, items)` / `.menu(name)` | Define or read a named menu: renders into `.s4-menubar[data-menus=name]`, else into `<div class="s4-menu" id=name>` |
 | `S4.commands.refresh()` | Ask every `enabled()` and `checked()` again (after your app's state changes; menus also refresh as they open) |
-| `S4.commands.native(name)` | The menu as plain data (`{ label, submenu }`, `{ id, label, accelerator, enabled, type, checked }`, `{ type: 'separator' }`) with Electron-style accelerators (`CmdOrCtrl+S`), for a shell's native menu (see `examples/`) |
+| `S4.commands.native(name)` | The menu as plain data (`{ label, submenu }`, `{ id, label, accelerator, enabled, type, checked }`, `{ type: 'separator' }`) with Electron-style accelerators (`CmdOrCtrl+S`), for a shell's native menu (see the Orion repo's `examples/`, not in the skill) |
 | `S4.commands.accelerator('mod+s')` | `CmdOrCtrl+S` |
 | `[data-cmd="id"]` | Clicking runs it; label, disabled, `aria-pressed` (check commands) and an empty `<kbd class="s4-kbd">` follow the command |
 | `[data-cmd][data-cmd-plain]` | Runs a check command without showing its state: a panel's own Close button (it runs `view.inspector` but is an action, not a pressed toggle in the accent) |

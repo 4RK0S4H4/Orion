@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: habit-tracker-installed
+expected_outcome: |
+  A habit tracker in habits/ that people install on a phone: started from an app template, the .s4-app shell with a nav bar and rail, today's habits as rows in .s4-states with loading, empty and error parts, a lead piece with an .s4-ring of today's progress and the week as .s4-month[data-week], one FAB that opens a bottom panel to add a habit, data in localStorage, a manifest and one theme-color meta with no media, orion.json written by upgrade.mjs --init, and the page checker run with its errors fixed. A reference build made with the skill alone is in evals/builds/tracker/ (tests/builds.mjs keeps it checker-clean).

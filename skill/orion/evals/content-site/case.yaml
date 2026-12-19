@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: content-site
+expected_outcome: |
+  A content website in site/ on body.s4-site with the site bundle (orion.site.min.css and .js, icons-site.js, inter-site.woff2) and a brand file: skip link, sticky site header with a phone menu, one h1 in a hero, posts as .s4-posts, a section beside its heading, one accent call-to-action band with .s4-site-signup, a footer with the theme switch, meta description, Open Graph tags and theme-color. A reference build made with the skill alone is in evals/builds/site/ (tests/builds.mjs keeps it checker-clean).

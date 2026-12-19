@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: team-chat
+expected_outcome: |
+  A team messaging app in huddle/: the .s4-app shell with nav bar and rail, conversations as a role="listbox" list in .s4-states beside the open thread in a .s4-split (detail pane data-sticky), messages as .s4-thread with .s4-message[data-from="me"] and a glass .s4-composer whose Send is the one filled control, a search over the conversations, and a new conversation from an icon button in the top app bar. A reference build made with the skill alone is in evals/builds/chat/ (tests/builds.mjs keeps it checker-clean).

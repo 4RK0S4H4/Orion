@@ -210,9 +210,9 @@
         <div class="s4-split" data-layout="supporting">
           <section class="s4-split-pane vl-main">
             <ol class="s4-stepper" aria-label="Booking Progress" id="co-stepper">
-              <li data-state="current" aria-current="step"><span class="s4-step-dot">1</span><span class="s4-step-label">Seats</span></li>
-              <li><span class="s4-step-dot">2</span><span class="s4-step-label">Details</span></li>
-              <li><span class="s4-step-dot">3</span><span class="s4-step-label">Payment</span></li>
+              <li data-state="current" aria-current="step"><span class="s4-step-dot"><span>1</span><span class="s4-icon" data-icon="check"></span></span><span class="s4-step-label">Seats</span></li>
+              <li><span class="s4-step-dot"><span>2</span><span class="s4-icon" data-icon="check"></span></span><span class="s4-step-label">Details</span></li>
+              <li><span class="s4-step-dot"><span>3</span><span class="s4-icon" data-icon="check"></span></span><span class="s4-step-label">Payment</span></li>
             </ol>
             <div class="co-steps" aria-live="polite">
             <!-- step 1: seats. The plan sits in a dark room (a scoped theme), the ticket types under it. The plan is a map of
@@ -460,8 +460,7 @@ S4.theme.restore('velvet-theme', { mode: 'system', seed: '#8f1d2c', variant: 'fi
       var state = i < to ? 'done' : i === to ? 'current' : '';
       if (state) d.dataset.state = state; else delete d.dataset.state;
       if (i === to) d.setAttribute('aria-current', 'step'); else d.removeAttribute('aria-current');
-      d.querySelector('.s4-step-dot').innerHTML = i < to ? '<span class="s4-icon" data-icon="check"></span>' : String(i + 1);
-    });
+    });   /* each dot holds its number and a check: the stepper cross-fades them and moves its colors on State (round 125) */
     at = to;
   }
   $('co-seats').addEventListener('s4-submit', function (e) {
@@ -498,7 +497,7 @@ S4.theme.restore('velvet-theme', { mode: 'system', seed: '#8f1d2c', variant: 'fi
     var start = '20261120T' + time.replace(':', '') + '00', ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'BEGIN:VEVENT', 'DTSTART:' + start, 'DURATION:PT' + RUNTIME + 'M', 'SUMMARY:The Quiet Hours at The Velvet', 'LOCATION:The Velvet, Screen 2, Leith', 'DESCRIPTION:Seats ' + picked.join(' ') + ', booking ' + ref, 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
     $('vl-ics').href = 'data:text/calendar;charset=utf-8,' + encodeURIComponent(ics);
     go(3);
-    dots.forEach(function (d) { d.dataset.state = 'done'; d.removeAttribute('aria-current'); d.querySelector('.s4-step-dot').innerHTML = '<span class="s4-icon" data-icon="check"></span>'; });
+    dots.forEach(function (d) { d.dataset.state = 'done'; d.removeAttribute('aria-current'); });
     setTimeout(function () { S4.reward.done($('co-mark')); }, 250);
   }
   /* the door code: three finder squares and a pattern seeded by the booking reference */

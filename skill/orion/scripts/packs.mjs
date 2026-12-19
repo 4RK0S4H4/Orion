@@ -55,8 +55,14 @@ if (process.argv[1] === fileURLToPath(import.meta.url) && process.argv[2]) {
   const ai = process.argv.indexOf('--assets');
   const dir = ai > 0 ? process.argv[ai + 1] : [join(here, '../assets'), join(here, '../components')].find((d) => existsSync(join(d, 'packs.json')));
   const index = JSON.parse(readFileSync(join(dir, 'packs.json'), 'utf8'));
-  const src = readFileSync(process.argv[2], 'utf8');
-  const need = needsOf(src, index), have = linkedPacks(src, index);
+  const page = readFileSync(process.argv[2], 'utf8');
+  /* the page's own local scripts count too: classes and calls the app's script writes (round 125, GitHub #26) */
+  const own = [...page.matchAll(/<script[^>]+src="([^"?#:]+\.m?js)/g)].map((m) => m[1]).filter((f) => !/^(orion|icons|m3color)/.test(f.split('/').pop()))
+    .map((f) => join(dirname(process.argv[2]), f)).filter((f) => existsSync(f));
+  const src = [page, ...own.map((f) => readFileSync(f, 'utf8'))].join('\n');
+  if (/<body[^>]*class="[^"]*\bs4-site\b/.test(page)) console.log('a website (body.s4-site): link the site bundle (orion.site.min.css, orion.site.min.js, icons-site.js; references/sites.md); the lean packs below are for apps');
+  if (own.length) console.log(`read with the page: ${own.map((f) => f.split('/').pop()).join(', ')}`);
+  const need = needsOf(src, index), have = linkedPacks(page, index);
   console.log(`needs: core${need.packs.map((p) => ' + ' + p).join('')}`);
   for (const p of need.packs) console.log(`  ${p}: ${need.why[p].join(', ')}`);
   console.log('links (CSS in the head after orion.core.min.css, scripts after orion.core.min.js):');

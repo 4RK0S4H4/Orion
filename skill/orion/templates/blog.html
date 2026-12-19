@@ -181,8 +181,7 @@
 
     <div class="tw-latest-head">
       <h2 class="s4-site-title" id="latest-h">Latest Writing</h2>
-      <div class="s4-chip-set" data-select="single" id="section-pick" aria-label="Section">
-        <button class="s4-chip" data-type="filter" type="button" value="all" aria-pressed="true">Everything</button>
+      <div class="s4-chip-set" data-select="single" data-clearable id="section-pick" aria-label="Section">
         <button class="s4-chip" data-type="filter" type="button" value="essay">Essays</button>
         <button class="s4-chip" data-type="filter" type="button" value="reportage">Reportage</button>
         <button class="s4-chip" data-type="filter" type="button" value="field">Field Notes</button>
@@ -298,9 +297,9 @@ addEventListener('DOMContentLoaded', function () {
   /* filter the latest writing by section, in place; an empty section says so and offers the next step */
   var pick = document.getElementById('section-pick'), list = document.getElementById('posts'), empty = document.getElementById('posts-empty');
   pick.addEventListener('s4-change', function (e) {
-    var chip = e.target.closest('.s4-chip'); if (!chip || chip.getAttribute('aria-pressed') !== 'true') return;
-    var shown = 0;
-    list.querySelectorAll(':scope > li').forEach(function (li) { var on = chip.value === 'all' || li.dataset.section === chip.value; li.hidden = !on; if (on) shown++; });
+    /* no chip pressed is everything: pressing the pressed chip clears it (data-clearable, decision 0070) */
+    var chip = pick.querySelector('.s4-chip[aria-pressed="true"]'), shown = 0;
+    list.querySelectorAll(':scope > li').forEach(function (li) { var on = !chip || li.dataset.section === chip.value; li.hidden = !on; if (on) shown++; });
     list.hidden = !shown; empty.hidden = !!shown;
   });
 });

@@ -316,6 +316,10 @@ function audit() {
       issues.beside.push(`an accent ${v} button "${o.textContent.trim().slice(0, 30)}" beside the filled main action "${m.textContent.trim().slice(0, 30)}" in ${path(row)}`);
     }
   }
+  /* no pressed "All" chip (decision 0070; round 125: blog.html taught it): a chip set that narrows a collection has no chip
+     for everything; with data-select="single" data-clearable, none pressed is everything */
+  issues.allChip = [...document.querySelectorAll('.s4-chip-set .s4-chip[aria-pressed="true"]')].filter((c) => /^(all|everything|any|show all)$/i.test(c.textContent.trim()))
+    .map((c) => `a pressed "${c.textContent.trim()}" chip in ${path(c.parentElement)}`);
   if (loudFills.length > 1) issues.screenFilled = [`${loudFills.length} accent fills: ${loudFills.map((b) => '"' + b.textContent.trim().slice(0, 30) + '"').join(', ')}`];
   /* one accent selection per screen (decisions 0070, 0082): at rest the first screen shows at most one selection drawn in
      an accent fill (primary, primary-container or the selection tone, secondary-container, each in its own scope), and it
@@ -498,6 +502,7 @@ for (const page of pages) {
       (r.sharp || []).forEach((x) => errors.add(`${at} ${x}: no sharp corner where a hover or press layer shows (decision 0025); a joined fill keeps the option's own round corner on its layer (button-group.css)`));
       (r.nav || []).forEach((x) => errors.add(`${at} ${x}: the highlight is a rounded rectangle that holds the icon and the label (nav-bar.css; never give .s4-nav-pill its own corner)`));
       (r.loud || []).forEach((x) => errors.add(`${at} ${x}: a status is a tint (no data-tone, or success, warning, info, error; the accent tones draw as a wash); only the state that needs action now is warm`));
+      (r.allChip || []).forEach((x) => errors.add(`${at} ${x}: no chip for everything (decision 0070); give the set data-select="single" data-clearable, where none pressed is everything and pressing the pressed chip clears it`));
       r.filled.forEach((x) => warnings.add(`more than one filled button in an area: ${x}`));
       (r.screenSelected || []).forEach((x) => warnings.add(`${at} more than one accent selection on one screen at rest (decisions 0070, 0082: the navigation's selection is the one accent selection; others are neutral, as the Ink Track is): ${x}`));
       (r.screenFilled || []).forEach((x) => warnings.add(`${at} more than one filled action on one screen at rest (decision 0070: one filled main action; step the others down to elevated, no "All" chip pressed): ${x}`));

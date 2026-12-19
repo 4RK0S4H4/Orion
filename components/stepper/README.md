@@ -14,6 +14,15 @@ Progress through a fixed sequence of steps, such as a checkout or setup. Dots jo
 |---|---|---|
 | `data-state` | `done`, `current` (upcoming has none) | upcoming |
 | `aria-current="step"` | on the current step | — |
+| a dot holding `<span>2</span>` and a check icon | the dot shows the number until the step is done, then the check; they cross-fade (round 125) | — |
+
+**Moving between steps** (a flow that changes step in place): write every dot as its number in a span plus a check icon,
+`<span class="s4-step-dot"><span>2</span><span class="s4-icon" data-icon="check"></span></span>`, and change only
+`data-state` and `aria-current`. Everything the change touches moves on State: the dots' fill and color, the track, the
+labels' color, the label that shows on a phone (the others fade out of the flow, and are still read out), and the
+number that turns into a check (decision 0093: nothing just changes). Never rewrite a dot's content: a dot rewritten
+from a number to an icon changes at once, and the page checker fails it mid-motion. The step script is the recipe in
+`patterns.md` ("One step at a time").
 
 **When to use what:** Use for two to six steps that happen in order. For loose sections use tabs or an accordion.
 

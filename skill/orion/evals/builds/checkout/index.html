@@ -34,9 +34,9 @@
       <div class="s4-split" data-layout="supporting">
         <section class="s4-split-pane" aria-label="Booking">
           <ol class="s4-stepper" aria-label="Booking Progress" id="rp-stepper">
-            <li data-state="current" aria-current="step"><span class="s4-step-dot">1</span><span class="s4-step-label">Class</span></li>
-            <li><span class="s4-step-dot">2</span><span class="s4-step-label">Details</span></li>
-            <li><span class="s4-step-dot">3</span><span class="s4-step-label">Payment</span></li>
+            <li data-state="current" aria-current="step"><span class="s4-step-dot"><span>1</span><span class="s4-icon" data-icon="check"></span></span><span class="s4-step-label">Class</span></li>
+            <li><span class="s4-step-dot"><span>2</span><span class="s4-icon" data-icon="check"></span></span><span class="s4-step-label">Details</span></li>
+            <li><span class="s4-step-dot"><span>3</span><span class="s4-icon" data-icon="check"></span></span><span class="s4-step-label">Payment</span></li>
           </ol>
           <div aria-live="polite">
             <section class="s4-pane rp-step" data-step="0" aria-labelledby="rp-s0">
@@ -88,7 +88,7 @@
         <aside class="s4-split-pane" data-sticky aria-label="Your Booking">
           <section class="s4-pane" aria-labelledby="rp-sum-h">
             <p class="rp-kicker">Ridge Pilates · Studio B</p>
-            <h2 class="s4-pane-title" id="rp-sum-h">Your Booking</h2>
+            <h3 class="s4-group-title" id="rp-sum-h">Your Booking</h3>
             <ul class="rp-lines" id="rp-lines"></ul>
             <div class="rp-total"><span>Total</span><span class="s4-num" id="rp-total">$24.00</span></div>
             <p class="s4-pane-supporting">Cancel free up to 12 hours before class.</p>
@@ -145,7 +145,6 @@
       var state = i < to ? 'done' : i === to ? 'current' : '';
       if (state) d.dataset.state = state; else delete d.dataset.state;
       if (i === to) d.setAttribute('aria-current', 'step'); else d.removeAttribute('aria-current');
-      d.querySelector('.s4-step-dot').innerHTML = i < to ? '<span class="s4-icon" data-icon="check"></span>' : String(i + 1);
     });
     at = to;
   }
@@ -161,7 +160,7 @@
       if (/0002$/.test(card)) { $('rp-declined').hidden = false; return; }
       $('rp-sent').textContent = 'A confirmation is on its way to ' + S4.form.values($('rp-details')).email + '. Arrive ten minutes early.';
       go(3);
-      dots.forEach(function (d) { d.dataset.state = 'done'; d.removeAttribute('aria-current'); d.querySelector('.s4-step-dot').innerHTML = '<span class="s4-icon" data-icon="check"></span>'; });
+      dots.forEach(function (d) { d.dataset.state = 'done'; d.removeAttribute('aria-current'); });
       setTimeout(function () { S4.reward.done($('rp-mark')); }, 250);
     }, 900);
   });

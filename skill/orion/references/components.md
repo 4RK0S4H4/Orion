@@ -919,13 +919,13 @@ step out (under 600 or 840), the rail becomes the nav bar, and each list opens i
 | `data-controls="start"` on the title bar | Room for the Mac's traffic lights in a frameless window (also automatic with `<html data-platform="mac" data-shell="electron\|tauri">`) |
 | `.s4-window-controls` > `.s4-window-control[data-window-action="minimize\|maximize\|close"]` | Window buttons for frameless Windows and Linux shells that draw none (decision 0072): empty buttons with an `aria-label`, in that order, last in the title bar. Full cells like Windows' (46 by the bar's height, touching the window's top and end edges: the corner pixel hits Close), a firm layer on hover and press, Orion's Line Duotone `window-*` icons written in by `desktop.js` with each mark 10px across and a 1px stroke as Windows draws them (decisions 0074, 0079, 0086), Close Windows' red (`--s4-color-window-close`) on hover and press only. Each click fires `s4-window { action, maximized }` on the document: wire it to the shell. Hidden on a Mac shell, in the window controls overlay and in full screen. |
 | `data-label-restore` on Maximize | The label while `<html data-window-state>` holds `maximized` (default Restore); the icon changes to `window-restore` with it |
-| `hidden data-shell-controls` on `.s4-window-controls` | Written in the page, shown by `examples/shell-bridge.js` when the shell says it draws no buttons (`controls: 'own'`) |
+| `hidden data-shell-controls` on `.s4-window-controls` | Written in the page, shown by the Orion repo's `examples/shell-bridge.js` when the shell says it draws no buttons (`controls: 'own'`) |
 | `.s4-inspector` (+ `.s4-inspector-header`, `-title`, `-body`, `details.s4-inspector-group`, `.s4-inspector-fields`, `.s4-inspector-row`) | The properties pane at the window's end: solid, resizable from its start edge (drag, arrows, Home/End, Enter hides it), `data-resize-key` remembers the width, groups fold with Reveal. From 840 wide. `S4.desktop.inspector(el, on)`; `--s4-inspector-width`. |
 | `data-shortcut="mod+k"` | That key combination clicks the element. `mod` is ⌘ on Apple platforms, Ctrl elsewhere; also `shift`, `alt`. |
 | `<kbd class="s4-kbd">` | Shows a shortcut. Empty inside a `data-shortcut` or `data-cmd` element (or with `data-for="id"`), it is filled in the platform's spelling. |
 | `data-context-menu="menu-id"` | Right-click (long press on touch, Shift+F10 or the menu key) opens that menu at the pointer or under the element. The menu fires `s4-context { target }` and has `.contextTarget`. |
 | `<html data-platform>` | `mac`, `windows`, `linux`, `ios`, `android`; set once by the script unless the page set it |
-| `<html data-shell="electron\|tauri\|pwa">` | Set by your shell bridge (see `examples/`) |
+| `<html data-shell="electron\|tauri\|pwa">` | Set by your shell bridge (see the Orion repo's `examples/`, not in the skill) |
 | `<html data-native-menu>` | The shell draws the native menu bar: the in-window menu bar hides (a Mac shell sets it) |
 | `<html data-window-blurred>` | Set while the window is not in front: title bar, menu bar and status bar step back to `on-surface-variant`, tree selections turn neutral |
 | `<html data-window-state="fullscreen overlay maximized">` | `fullscreen` (no room kept for the traffic lights), `overlay` (an installed web app draws into the title bar area); set by the script where the browser knows, or by the shell |
@@ -936,7 +936,7 @@ Script: `S4.desktop.platform`, `S4.desktop.format('mod+k')` (⌘K or Ctrl+K), `S
 ### The window
 
 **Drag regions.** The title bar is `app-region: drag` (Electron and installed web apps; Tauri reads a
-`data-tauri-drag-region` attribute instead: see `examples/README.md`). Everything you click in it is `no-drag`. Never make content
+`data-tauri-drag-region` attribute instead: see the Orion repo's `examples/README.md`). Everything you click in it is `no-drag`. Never make content
 draggable as a window.
 
 **Window buttons.** On a Mac they are the traffic lights at the start: a frameless window keeps about 80 of room for
@@ -1011,8 +1011,8 @@ keep the pointing hand.
 On a desktop, settings are their own surface: a view (or, in a shell, a second window) with a sidebar of categories
 and a pane, a search box that finds a setting across categories, and every change applied at once with Undo in a
 snackbar: no Save button, no OK and Cancel. mod+comma opens it. On a phone the same settings are the
-[settings template](../../templates/settings.html)'s list, then a page per category. The
-[desktop template](../../templates/desktop-app.html) shows both from one markup: a `.s4-split` of categories and pane.
+[settings template](../templates/settings.html)'s list, then a page per category. The
+[desktop template](../templates/desktop-app.html) shows both from one markup: a `.s4-split` of categories and pane.
 
 ### Inspector or tool panel?
 
@@ -1044,7 +1044,7 @@ Escape, typeahead) and return focus; the grips are separators with values and ar
 **Tokens:** `--s4-size-titlebar`, `--s4-size-window-control`, `--s4-size-menubar-item`, `--s4-size-doc-tab`, `--s4-size-statusbar`,
 `--s4-size-tree-row`, `--s4-size-tree-indent`, `--s4-size-inspector`, `--s4-density-compact-*`.
 
-**A real shell:** [`examples/`](../../examples/) has an Electron skeleton (frameless window, drag regions, traffic
+**A real shell:** [`examples/`](https://github.com/4RK0S4H4/Orion/tree/main/examples) has an Electron skeleton (frameless window, drag regions, traffic
 lights or the Windows overlay, the native menu built from `S4.commands.native`, focus and full-screen states) and an
 installed web app with window controls overlay. Neither can be run in this repository's CI; they are kept small and
 follow the documented APIs.
@@ -1088,7 +1088,7 @@ platform's spelling (⌘S on a Mac, Ctrl+S elsewhere).
 **Where things live (platform conventions):** File (New, Open, Open Recent, Save, Close; on Windows and Linux also
 Settings and Exit), Edit (Undo, Redo, Cut, Copy, Paste, Find), View (panels, zoom, full screen), the app's own menus,
 Window (on a Mac), Help (shortcuts, about). On a Mac, Settings and Quit live in the app menu the system draws; a shell
-puts them there from the same commands (see `examples/`).
+puts them there from the same commands (see the Orion repo's `examples/`, not in the skill).
 
 **Do:** keep menu names to one word; give every item a shortcut that the platform's apps use for the same thing; show
 disabled items instead of removing them. **Don't:** put the only way to do something in the menu bar; don't build a
@@ -1263,7 +1263,7 @@ S4.commands.menu('row-menu', ['edit.copy', 'edit.rename', '-', 'edit.delete']); 
 | `S4.commands.enabled(id)`, `.checked(id)` | Ask its state |
 | `S4.commands.menu(name, items)` / `.menu(name)` | Define or read a named menu: renders into `.s4-menubar[data-menus=name]`, else into `<div class="s4-menu" id=name>` |
 | `S4.commands.refresh()` | Ask every `enabled()` and `checked()` again (after your app's state changes; menus also refresh as they open) |
-| `S4.commands.native(name)` | The menu as plain data (`{ label, submenu }`, `{ id, label, accelerator, enabled, type, checked }`, `{ type: 'separator' }`) with Electron-style accelerators (`CmdOrCtrl+S`), for a shell's native menu (see `examples/`) |
+| `S4.commands.native(name)` | The menu as plain data (`{ label, submenu }`, `{ id, label, accelerator, enabled, type, checked }`, `{ type: 'separator' }`) with Electron-style accelerators (`CmdOrCtrl+S`), for a shell's native menu (see the Orion repo's `examples/`, not in the skill) |
 | `S4.commands.accelerator('mod+s')` | `CmdOrCtrl+S` |
 | `[data-cmd="id"]` | Clicking runs it; label, disabled, `aria-pressed` (check commands) and an empty `<kbd class="s4-kbd">` follow the command |
 | `[data-cmd][data-cmd-plain]` | Runs a check command without showing its state: a panel's own Close button (it runs `view.inspector` but is an action, not a pressed toggle in the accent) |
@@ -1374,6 +1374,15 @@ Progress through a fixed sequence of steps, such as a checkout or setup. Dots jo
 |---|---|---|
 | `data-state` | `done`, `current` (upcoming has none) | upcoming |
 | `aria-current="step"` | on the current step | — |
+| a dot holding `<span>2</span>` and a check icon | the dot shows the number until the step is done, then the check; they cross-fade (round 125) | — |
+
+**Moving between steps** (a flow that changes step in place): write every dot as its number in a span plus a check icon,
+`<span class="s4-step-dot"><span>2</span><span class="s4-icon" data-icon="check"></span></span>`, and change only
+`data-state` and `aria-current`. Everything the change touches moves on State: the dots' fill and color, the track, the
+labels' color, the label that shows on a phone (the others fade out of the flow, and are still read out), and the
+number that turns into a check (decision 0093: nothing just changes). Never rewrite a dot's content: a dot rewritten
+from a number to an icon changes at once, and the page checker fails it mid-motion. The step script is the recipe in
+`patterns.md` ("One step at a time").
 
 **When to use what:** Use for two to six steps that happen in order. For loose sections use tabs or an accordion.
 

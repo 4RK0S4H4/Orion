@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: booking-flow
+expected_outcome: |
+  A class booking flow in booking/ started from checkout.html: a stepper over steps that switch with the shared axis (the go() recipe from patterns.md), each step an .s4-form that validates on leaving a field, the booking summary in a supporting split, a declined-card error as a banner that keeps the booking, and a done step with .s4-done-mark. The studio's brand color comes from a brand file written by brand.mjs and linked after the stylesheet. A reference build made with the skill alone is in evals/builds/checkout/ (tests/builds.mjs keeps it checker-clean).

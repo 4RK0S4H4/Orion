@@ -2,7 +2,7 @@
 # Glass
 
 **Tokens:** `--s4-glass-*` · **CSS:** `components/glass/glass.css` · decided in the
-[Glass Lab](https://4rk0s4h4.github.io/Orion/explore/glass.html) ([decision 0004](../decisions/0004-glass.md))
+[Glass Lab](https://4rk0s4h4.github.io/Orion/explore/glass.html) ([decision 0004](https://github.com/4RK0S4H4/Orion/blob/main/docs/decisions/0004-glass.md))
 
 Orion's glass is very clear and Liquid Glass-inspired, on the things that float above content. Content itself is always solid.
 

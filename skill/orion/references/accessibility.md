@@ -39,7 +39,7 @@ ring contrast, order). New components are covered by selectors, not by edits to 
 - Give every icon-only control an `aria-label` (icon buttons, FABs without a label).
 - Label every field with a real `<label>`; put errors in the supporting text and set `aria-invalid="true"`.
 - Use headings in order; give each view one `h1` (usually the top app bar title).
-- Don't convey status by color alone: use a [status](../../components/status/) label or text.
+- Don't convey status by color alone: use a [status](components.md#status) label or text.
 - Put text over photos on a scrim or a solid chip, never on glass.
 - Keep `html[lang]` set and don't disable zoom. Set `dir="rtl"` (and `lang`) together for right-to-left languages.
 - Give a truncated name a `title` or show it in full somewhere; only the timeline label, the top app bar title, the title bar, field values, the date value and a document tab's label (decision 0062, the sixth place) truncate by design.

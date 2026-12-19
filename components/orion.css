@@ -6950,20 +6950,21 @@
    </ol>
    Dots joined by a filled track. Done = inverse fill with a check, current = primary fill, upcoming = surface-container-high.
    The label always names the step, and aria-current marks the one you are on. Stacks as a row of dots with the current
-   label under it below 600. */
+   label under it below 480 (the others fade out of the flow, still read out). Everything a step change touches moves on State (decision 0093):
+   the dots' and labels' colors, the track, the labels that show; a dot holding its number in a span and a check icon
+   cross-fades them as the step is done (round 125), so moving a step is only data-state and aria-current. */
 @layer s4.components {
-  .s4-stepper { display: flex; align-items: flex-start; margin: 0; padding: 0; list-style: none; gap: 0; }
+  .s4-stepper { display: flex; align-items: flex-start; margin: 0; padding: 0; list-style: none; }
   .s4-stepper > li { position: relative; display: flex; flex: 1 1 0; flex-direction: column; align-items: center; gap: var(--s4-space-2); min-width: 0; text-align: center; }
-  .s4-stepper > li + li::before { content: ""; position: absolute; top: calc(var(--s4-space-4) - var(--s4-space-1) / 2); inset-inline-end: 50%; width: 100%; height: var(--s4-space-1); border-radius: var(--md-sys-shape-corner-full); background: var(--md-sys-color-surface-container-highest); z-index: 0; }
+  .s4-stepper > li + li::before { content: ""; position: absolute; top: calc(var(--s4-space-4) - var(--s4-space-1) / 2); inset-inline-end: 50%; width: 100%; height: var(--s4-space-1); border-radius: var(--md-sys-shape-corner-full); background: var(--md-sys-color-surface-container-highest); }
   .s4-stepper > li[data-state="done"] + li::before, .s4-stepper > li[data-state="current"]::before { background: var(--md-sys-color-inverse-surface); }
-  .s4-stepper > li[data-state="current"]:first-child::before { display: none; }
   .s4-step-dot {
     position: relative;
     z-index: 1;
     display: inline-grid;
     place-items: center;
     width: var(--s4-space-8);
-    height: var(--s4-space-8);
+    aspect-ratio: 1;
     border-radius: var(--md-sys-shape-corner-full);
     background: var(--md-sys-color-surface-container-highest);
     color: var(--md-sys-color-on-surface-variant);
@@ -6973,12 +6974,16 @@
     font-variant-numeric: tabular-nums;
     --s4-icon-size: var(--s4-space-5);
   }
-  .s4-stepper > li[data-state="done"] > .s4-step-dot { background: var(--md-sys-color-inverse-surface); color: var(--md-sys-color-inverse-on-surface); }
-  .s4-stepper > li[data-state="current"] > .s4-step-dot { background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); }
+  /* one rule for room in core: grid-area places a dot's number and check in one cell (the others are not in a grid) */
+  .s4-step-dot, .s4-step-label, .s4-stepper > li::before, .s4-step-dot > * { transition: background-color var(--s4-motion-state), color var(--s4-motion-state), opacity var(--s4-motion-state); grid-area: 1 / 1; }
+  .s4-step-dot > .s4-icon:not(:only-child), [data-state="done"] > .s4-step-dot > :not(.s4-icon) { opacity: 0; }
+  [data-state="done"] > .s4-step-dot > .s4-icon { opacity: 1; }
+  [data-state="done"] > .s4-step-dot { background: var(--md-sys-color-inverse-surface); color: var(--md-sys-color-inverse-on-surface); }
+  [data-state="current"] > .s4-step-dot { background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); }
   .s4-step-label { font-family: var(--md-sys-typescale-label-large-font); font-size: var(--md-sys-typescale-label-medium-size); line-height: var(--md-sys-typescale-label-medium-line-height); color: var(--md-sys-color-on-surface-variant); overflow-wrap: anywhere; }
-  .s4-stepper > li[data-state="current"] > .s4-step-label { color: var(--md-sys-color-on-surface); font-weight: 600; }
-  @container (width < 480px) { .s4-stepper > li:not([data-state="current"]) > .s4-step-label { display: none; } }
-  @media (forced-colors: active) { .s4-step-dot { border: 1px solid CanvasText; } .s4-stepper > li[data-state="current"] > .s4-step-dot { background: Highlight; color: HighlightText; } }
+  [data-state="current"] > .s4-step-label { color: var(--md-sys-color-on-surface); font-weight: 600; }
+  @container (width < 480px) { .s4-stepper > :not([data-state="current"]) > .s4-step-label { position: absolute; opacity: 0; } }
+  @media (forced-colors: active) { .s4-step-dot { border: 1px solid CanvasText; } [data-state="current"] > .s4-step-dot { background: Highlight; color: HighlightText; } }
 }
 
 /* ---- table/table.css ---- */

@@ -17,7 +17,7 @@ permissions:
 #   plan                                   decides the path: full, or the quick path for lab and docs-only pushes
 #   tokens                                 npm run check (always)
 #   suite-chromium (1..4)                  the production suite in Chromium, a quarter each (tests/suite.mjs --shard=i/4)
-#   site-pages, site-checker, site-misc    test:pages, test:checker, then back, regress, upgrade, network
+#   site-pages, site-checker, site-misc    test:pages, test:checker and test:builds, then back, regress, upgrade, network
 #   suite-webkit (1..4), suite-firefox     the production suite and the reach passes, a quarter each (round 0120: four, and
 #                                          WebKit's dial presets shared out among its four; slider and motion frames in its 4th)
 #   labs                                   the quick path's own checks (changed lab pages and the lab answers)
@@ -163,7 +163,7 @@ jobs:
         with:
           browser: chromium
       - run: npm run test:checker
-      - run: node tests/builds.mjs --report   # round 125 grading run (GitHub #26)
+      - run: npm run test:builds   # five apps built with only the skill stay checker-clean (round 125, GitHub #26)
       - uses: actions/upload-artifact@v4
         if: failure()
         with:

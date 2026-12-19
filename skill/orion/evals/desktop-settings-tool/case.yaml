@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: desktop-settings-tool
+expected_outcome: |
+  A backup tool in keepsafe/ started from desktop-app.html: data-window and data-density="auto", a title bar with the menu bar from S4.commands, the rail as a sidebar with Settings at its foot, a status bar, and a settings view that is a .s4-split of categories and panes of segmented rows with switches, searchable across categories, every change applied at once with Undo, and a danger pane whose one button opens the only dialog. A reference build made with the skill alone is in evals/builds/settings/ (tests/builds.mjs keeps it checker-clean).

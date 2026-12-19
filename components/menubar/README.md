@@ -33,7 +33,7 @@ platform's spelling (⌘S on a Mac, Ctrl+S elsewhere).
 **Where things live (platform conventions):** File (New, Open, Open Recent, Save, Close; on Windows and Linux also
 Settings and Exit), Edit (Undo, Redo, Cut, Copy, Paste, Find), View (panels, zoom, full screen), the app's own menus,
 Window (on a Mac), Help (shortcuts, about). On a Mac, Settings and Quit live in the app menu the system draws; a shell
-puts them there from the same commands (see `examples/`).
+puts them there from the same commands (see the Orion repo's `examples/`, not in the skill).
 
 **Do:** keep menu names to one word; give every item a shortcut that the platform's apps use for the same thing; show
 disabled items instead of removing them. **Don't:** put the only way to do something in the menu bar; don't build a

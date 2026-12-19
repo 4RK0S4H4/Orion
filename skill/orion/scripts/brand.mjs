@@ -2,7 +2,7 @@
 /* Orion brand file (decision 0063): a fixed brand color painted on the first frame.
    A seed's scheme is normally generated in the browser (core.js loads m3color.js, about 100 KB), so a branded page
    paints monochrome for a moment, then turns its color. This writes the same scheme, for light and dark, standard and
-   high contrast, as a small CSS file the app links in its <head>, right after orion.css:
+   high contrast, as a small CSS file the app links in its <head>, right after Orion's stylesheet (orion.css, orion.core.min.css or orion.site.min.css):
 
      <link rel="stylesheet" href="orion.css">
      <link rel="stylesheet" href="brand.css">
@@ -70,6 +70,6 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   try {
     const css = brandCss({ seed, variant: arg('variant') || 'auto', surfaces: arg('surfaces') || 'neutral' });
     writeFileSync(resolve(out), css);
-    console.log(`Wrote ${out} (${(Buffer.byteLength(css) / 1024).toFixed(1)} KB). Link it right after orion.css.`);
+    console.log(`Wrote ${out} (${(Buffer.byteLength(css) / 1024).toFixed(1)} KB). Link it right after Orion's stylesheet (orion.css, orion.core.min.css or orion.site.min.css).`);
   } catch (e) { console.error(e.message); process.exit(1); }
 }

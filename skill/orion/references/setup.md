@@ -110,6 +110,28 @@ last destination. Keep one shell (`.s4-app`) per page. The shell writes its own 
 - **Desktop apps and desktop-first tools:** `data-window data-density="auto"` on `.s4-app` (the window never scrolls as a page, controls are pointer-sized with a mouse), a `.s4-titlebar`, `data-shortcut="mod+n"` on primary actions with `<kbd class="s4-kbd"></kbd>` in their menu items, and `data-context-menu="id"` on rows. Never restyle components to make them smaller: density does it.
 - Read `patterns.md` for screen patterns (dashboard, list and detail, settings, forms, empty states, theming).
 
+## An app people install (round 125)
+
+A phone app added to the home screen (or a web app installed on a desktop) is the same page with three small files of its
+own. Start from the template for what the app does (a tracker is `dashboard.html` or a list), not from `desktop-app.html`,
+which is for apps that live in a desktop window all day.
+
+- **`manifest.webmanifest`**, linked with `<link rel="manifest">`: `name`, `short_name`, `start_url` (the first view's
+  address, `./#today`), `scope: "./"`, `display: "standalone"`, an icon (an SVG with `"sizes": "any"` is enough to start),
+  and `background_color` / `theme_color` as the surface of the app's light theme (`#ffffff` on pure gray, or the brand
+  file's surface). These are the only hex values the app writes, because the system reads them before any CSS.
+- **The status bar color:** write one `<meta name="theme-color" content="#ffffff">` with no `media` (the light surface):
+  Orion keeps that one in step with the surface role after every theme change, dark mode and a picked accent included.
+  Don't add one per scheme with `media` in an app: the first that matches wins, so a person who picks Dark on a light
+  phone would keep a white status bar.
+- **Safe areas:** keep `viewport-fit=cover` in the viewport meta; the shell keeps the bars, FAB and panels clear of the
+  notch and the home indicator. Add nothing of your own for it.
+- **Offline:** a service worker is the app's own file (cache the page, the app's files and the Orion files it links, then
+  the network). It is optional; data in `localStorage` already works offline. Never cache across Orion updates without
+  a version in the cache name.
+- On a desktop the same manifest installs it as a window; an app used there all day takes `data-window` and the desktop
+  anatomy (`desktop-app.html`). `display_override: ["window-controls-overlay"]` lets it draw into the title bar.
+
 ## Phone and desktop from one page (decision 0109)
 
 The shell follows the window; every piece follows its

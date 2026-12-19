@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Known Bad: A Pressed Everything Chip</title>
+<!-- Known-bad fixture (decision 0070, round 125). tests/checker.mjs expects the page checker to FAIL on this page: a chip set
+     that narrows a list opens with a chip for everything pressed, as blog.html did before round 125. The fix is
+     data-select="single" data-clearable with no such chip (none pressed is everything). Never "fix" it. -->
+<link rel="stylesheet" href="../../components/orion.css">
+</head>
+<body>
+<main style="padding: 16px; display: grid; gap: 16px">
+  <h1>Latest Writing</h1>
+  <div class="s4-chip-set" data-select="single" aria-label="Section">
+    <button class="s4-chip" data-type="filter" type="button" value="all" aria-pressed="true">Everything</button>
+    <button class="s4-chip" data-type="filter" type="button" value="essay" aria-pressed="false">Essays</button>
+    <button class="s4-chip" data-type="filter" type="button" value="field" aria-pressed="false">Field Notes</button>
+  </div>
+  <p>Five posts this month.</p>
+</main>
+<script src="../../components/assets/icons.js"></script>
+<script src="../../components/orion.js"></script>
+</body>
+</html>

@@ -13,7 +13,8 @@
    Round 114 (to make room, decision 0114): back-to-back var statements in one block are one statement (var a = 1, b = 2);
    checked then with a full parser on every bundle: the syntax trees are the same once sibling var statements are joined.
    CSS (round 108): no spaces round * and / in a value, nor round + between selectors; an attribute value that is a plain
-   name loses its quotes ([data-theme=dark]). */
+   name loses its quotes ([data-theme=dark]). Round 125: outline:none is written outline:0 and the background shorthand's
+   transparent is none (both set the same values). */
 import { Script } from 'node:vm';
 
 export function minCss(css) {
@@ -24,7 +25,8 @@ export function minCss(css) {
     .replace(/: /g, ':').replace(/, /g, ',').replace(/\s*>\s*/g, '>').replace(/\s*~\s*/g, '~').replace(/ !important/g, '!important')
     .replace(/([\s:(,/])0\.(\d)/g, '$1.$2')
     .replace(/([{;])([^{};]*)(?=[;}])/g, (m, a, d) => a + d.replace(/ ([*/]) /g, '$1'))
-    .replace(/([^{};]*)(?=\{)/g, (sel) => (sel[0] === '@' ? sel : sel.replace(/ \+ /g, '+')));
+    .replace(/([^{};]*)(?=\{)/g, (sel) => (sel[0] === '@' ? sel : sel.replace(/ \+ /g, '+')))
+    .replace(/([{;])outline:none(?=[;}!])/g, '$1outline:0').replace(/([{;])background:transparent(?=[;}!])/g, '$1background:none');   /* the same values, shorter (round 125) */
   return mergeLayers(css).replace(/(=?)\u0000(\d+)\u0000(\]?)/g, (m, eq, i, end) => eq + (eq && end && /^["']-?[A-Za-z_][\w-]*["']$/.test(keep[+i]) ? keep[+i].slice(1, -1) : keep[+i]) + end);
 }
 /* back-to-back top-level blocks of the same layer (one per component file) become one block: the same rules, in the same
