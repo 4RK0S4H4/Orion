@@ -99,7 +99,8 @@
     }
     var tip = el.querySelector(':scope > .s4-chart-tip');
     var title = el.querySelector('.s4-chart-title'), name = el.getAttribute('aria-label') || (title ? title.childNodes[0] && title.childNodes[0].textContent.trim() || title.textContent.trim() : 'Chart');
-    var W = Math.max(120, Math.round(plot.clientWidth || el.clientWidth || 320));
+    var laid = plot.clientWidth || el.clientWidth, W = Math.max(120, Math.round(laid || 320));
+    if (!laid) el._s4w = 0; /* drawn while hidden: the first real width redraws it (chart.js) */
     var nums = el._s4nums || {}; el._s4nums = {};
     plot.textContent = '';
     var svg = svgEl('svg', { width: W, role: 'img', 'aria-label': name, tabindex: spark ? '-1' : '0' }, plot);

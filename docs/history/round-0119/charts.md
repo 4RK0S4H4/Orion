@@ -42,6 +42,12 @@ for an opt-in pack with stacking, a meter, colors from the seed, Reveal and roll
   30 → 35 rolls; new labels do not; reduced motion at rest at once.
 - The data pack's 9 charts on the chart page unchanged; the dashboard's chart in its brand primary and series 2.
 
+## Speed
+Round 117's speed suite (merged while this round ran) caught the dashboard's view switch forcing 26 layouts (budget 14): each
+return to Overview redrew the chart, measuring its text again. A hidden chart (width 0) now keeps its drawing, and showing it
+at the width it was drawn at redraws nothing; a chart drawn while hidden still redraws at its first real width (data pack's
+observer, both packs' draw; `tests/charts.mjs` checks both).
+
 ## Not verified by eye
 No browser here: nothing was looked at. The owner should look at `components/charts/charts.html` and the dashboard at 390
 and 1280, light and dark, with and without a seed: the quiet palette, the round ends, the smoothing, the meter's arc, and

@@ -4105,7 +4105,8 @@ S4.register('accordion', function (scope) {
     }
     var tipEl = el.querySelector(':scope > .s4-chart-tip');
     var title = el.querySelector('.s4-chart-title'), name = el.getAttribute('aria-label') || (title ? title.textContent.trim() : 'Chart');
-    var W = Math.max(120, Math.round(plot.clientWidth || el.clientWidth || 320)), spark = type === 'spark';
+    var laid = plot.clientWidth || el.clientWidth, W = Math.max(120, Math.round(laid || 320)), spark = type === 'spark';
+    if (!laid) el._s4w = 0; /* drawn while hidden: the first real width redraws it */
     var H = spark ? Math.max(24, Math.round(plot.clientHeight || 32)) : type === 'donut' ? Math.min(W, 200) : type === 'bar' ? Math.max(60, d.labels.length * 36 + 28) : Math.round(Math.max(160, Math.min(260, W * 0.5)));
     plot.textContent = '';
     var svg = svgEl('svg', { viewBox: '0 0 ' + W + ' ' + H, width: W, height: H, role: 'img', 'aria-label': name + '. ' + summary(d, fmt), tabindex: spark ? '-1' : '0' }, plot);
@@ -4306,8 +4307,9 @@ S4.register('accordion', function (scope) {
 
   var ro = window.ResizeObserver ? new ResizeObserver(function (list) {
     /* redraw on the next frame, never inside the observer: drawing changes the figure's height, and doing that here
-       makes browsers report a resize loop */
-    list.forEach(function (x) { var el = x.target, w = Math.round(x.contentRect.width); if (el._s4w === w) return; el._s4w = w; cancelAnimationFrame(el._s4raf || 0); el._s4raf = requestAnimationFrame(function () { draw(el); }); });
+       makes browsers report a resize loop. A chart that is hidden (width 0) keeps its drawing: showing it again at the
+       width it was drawn at needs no redraw (a view switch measured no text again, round 119) */
+    list.forEach(function (x) { var el = x.target, w = Math.round(x.contentRect.width); if (!w || el._s4w === w) return; el._s4w = w; cancelAnimationFrame(el._s4raf || 0); el._s4raf = requestAnimationFrame(function () { draw(el); }); });
   }) : null;
   S4.register('chart', function (scope) {
     S4.util.all(scope, '.s4-chart').forEach(function (el) {
@@ -4420,7 +4422,8 @@ S4.register('accordion', function (scope) {
     }
     var tip = el.querySelector(':scope > .s4-chart-tip');
     var title = el.querySelector('.s4-chart-title'), name = el.getAttribute('aria-label') || (title ? title.childNodes[0] && title.childNodes[0].textContent.trim() || title.textContent.trim() : 'Chart');
-    var W = Math.max(120, Math.round(plot.clientWidth || el.clientWidth || 320));
+    var laid = plot.clientWidth || el.clientWidth, W = Math.max(120, Math.round(laid || 320));
+    if (!laid) el._s4w = 0; /* drawn while hidden: the first real width redraws it (chart.js) */
     var nums = el._s4nums || {}; el._s4nums = {};
     plot.textContent = '';
     var svg = svgEl('svg', { width: W, role: 'img', 'aria-label': name, tabindex: spark ? '-1' : '0' }, plot);

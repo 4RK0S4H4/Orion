@@ -201,6 +201,17 @@ console.log('5. motion: first drawing at rest, Reveal when scrolled to, numbers 
   expect(mid.rolling && after === '35' && before === '30', `new values for the same days roll the number (${before} → ${after}, rolling mid-way: ${mid.rolling})`, { before, mid, after });
   const relabel = await col.evaluate(async (f) => { S4.chart(f, { labels: ['Jan', 'Feb', 'Mar'], series: [{ name: 'Orders', values: [3, 9, 4] }] }); await new Promise((r) => setTimeout(r, 40)); const n = f.querySelector('.s4-chart-num'); return { rolling: n.hasAttribute('data-s4-rolling'), text: n.textContent }; });
   expect(!relabel.rolling && relabel.text === '9', `new labels redraw at once, nothing rolls (${relabel.text})`, relabel);
+  const hide = await col.evaluate(async (f) => {
+    const frames = (n) => new Promise((r) => { const go = () => (n-- > 0 ? requestAnimationFrame(go) : r()); go(); });
+    const first = f.querySelector('svg');
+    f.style.display = 'none'; await frames(3); f.style.display = ''; await frames(3);
+    const kept = f.querySelector('svg') === first;
+    f.style.display = 'none'; await frames(2);
+    S4.chart(f, { labels: ['Jan', 'Feb', 'Mar'], series: [{ name: 'Orders', values: [3, 9, 6] }] });
+    const blind = f.querySelector('svg'); f.style.display = ''; await frames(3);
+    return { kept, redrawn: f.querySelector('svg') !== blind, width: +f.querySelector('svg').getAttribute('width') };
+  });
+  expect(hide.kept && hide.redrawn, `hidden and shown again at the same width it keeps its drawing; drawn while hidden, it redraws when shown (${hide.width} px)`, hide);
   await ctx.close();
   const red = await open({ viewport: { width: 1280, height: 700 }, reduced: true });
   const rr = await red.p.evaluate(() => { const f = [...document.querySelectorAll('.s4-chart[data-chart]')].find((x) => x.querySelector('svg[data-reveal]')); if (!f) return null; const m = f.querySelector('.s4-chart-marks'), u = f.querySelector('.s4-chart-uncover'); return { t: getComputedStyle(m).transform, o: getComputedStyle(m).opacity, u: u ? getComputedStyle(u).transform : null, type: f.getAttribute('data-type') }; });
