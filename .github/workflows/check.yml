@@ -307,15 +307,15 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { what: slider, browser: webkit, runs: 25 }
-          - { what: twice, browser: webkit, runs: 15 }
-          - { what: rail, browser: firefox, runs: 25 }
+          - { what: slider, browser: webkit, runs: 40, parallel: 4 }
+          - { what: twice, browser: webkit, runs: 24, parallel: 4 }
+          - { what: rail, browser: firefox, runs: 32, parallel: 4 }
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/playwright
         with:
           browser: ${{ matrix.browser }}
-      - run: node tests/stress.mjs --what=${{ matrix.what }} --browser=${{ matrix.browser }} --runs=${{ matrix.runs }}
+      - run: node tests/stress.mjs --what=${{ matrix.what }} --browser=${{ matrix.browser }} --runs=${{ matrix.runs }} --parallel=${{ matrix.parallel }}
 
   # Aggregates. Their names are what branch protection and status checks look for. Each passes only when the path's own jobs
   # passed: on the full path every heavy job must be success (and "labs" skipped); on the quick path the heavy jobs must be

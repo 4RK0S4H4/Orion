@@ -8,6 +8,11 @@ All notable changes to Orion are recorded here. The format follows [Keep a Chang
 
 ## [Unreleased]
 
+### Changed
+
+- Steady CI (round 120, issue #30, decision 0119): the tests wait on the page, not on the clock. `skill/orion/scripts/quiet.mjs` gives the page checker and every suite `quiet(page)` (until no animation is on its way, no page timer of a second or less is still to fire, no clipboard write, fetch or added script is pending and no font is loading, two frames in a row; 5s is a ceiling, never a pause), `until(page, fn)` for a state, `ready(page)` after a load, and `window.__s4quiet.idle()` inside the page. About 280 fixed sleeps became one of these; six holds that are the gesture itself stay; every one is listed in `docs/history/round-0120/ci-audit.md`. No check is weaker: every known-bad page still fails. Checks that raced now wait on the real condition (a dialog, an expand, a site panel opened; a tree folder; the palette's focus; mod+comma's view); a number field's "a tap steps once" is judged by how long the page saw the press (held 450ms it repeats, by design); the slider's fast drag records until the page has drawn past the landing and says what the page heard when it fails; the rail's mid-motion snap says whether its items scroll. `tests/stress.mjs` runs one check again and again (`--what=slider|twice|rail --browser --runs --parallel`) to show a race as a rate.
+- Faster workflow: the checker proofs run three at a time (`tests/pool.mjs`; pages whose rule is timed in frames run alone, after), `npm run test:pages` checks two pages at a time (`tests/pages.mjs`), WebKit and Firefox run in four shards each with WebKit's dial presets and frames shared out among its shards (no `webkit-extras` job), and the system libraries' `.deb` files are cached by runner image (the Ubuntu mirror sometimes sent them at 128 kB/s).
+
 ### Fixed
 
 - CI on 2.1.0 was red in WebKit and Firefox on three checks, each a test race, not a product change (the minified full bundle parses to the same syntax tree as `orion.js`, and nothing still calls the removed motion names). Each check proves the same rule as before, with the same limits:

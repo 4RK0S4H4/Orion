@@ -16,7 +16,7 @@ import { ready, arm } from '../skill/orion/scripts/quiet.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const arg = (n, d) => { const a = process.argv.find((x) => x.startsWith('--' + n + '=')); return a ? a.split('=')[1] : d; };
-const WHAT = arg('what', 'slider'), BROWSER = arg('browser', 'chromium'), RUNS = +arg('runs', 20);
+const WHAT = arg('what', 'slider'), BROWSER = arg('browser', 'chromium'), RUNS = +arg('runs', 20), AT_ONCE = +arg('parallel', 1);   /* --parallel=4: four runs side by side, loaded like the suite's four workers */
 let pw;
 try { pw = await import('playwright'); } catch { try { pw = createRequire(resolve('x.js'))('playwright'); } catch { pw = createRequire(import.meta.url)('playwright'); } }
 const MIME = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.png': 'image/png' };
@@ -42,8 +42,9 @@ if (WHAT === 'rail') process.env.S4_MID_DEBUG = '1';
 
 const browser = await pw[BROWSER].launch(launchOptions(BROWSER));
 let bad = 0;
-console.log(`stress: ${WHAT} in ${BROWSER}, ${RUNS} runs of ${job.page}`);
-for (let i = 1; i <= RUNS; i++) {
+console.log(`stress: ${WHAT} in ${BROWSER}, ${RUNS} runs of ${job.page}, ${AT_ONCE} at a time`);
+let next = 1;
+const one = async (i) => {
   const ctx = await browser.newContext({ ...job.view, hasTouch: false, deviceScaleFactor: 1 });
   const p = await ctx.newPage();
   const t0 = Date.now();
@@ -53,7 +54,8 @@ for (let i = 1; i <= RUNS; i++) {
   if (res.length) bad++;
   console.log(`run ${i}: ${res.length ? 'FAIL' : 'ok'} (${Date.now() - t0}ms)${res.map((x) => '\n    ' + x).join('')}`);
   await ctx.close();
-}
+};
+await Promise.all(Array.from({ length: AT_ONCE }, async () => { while (next <= RUNS) await one(next++); }));
 await browser.close(); server.close();
 console.log(`stress: ${WHAT} in ${BROWSER}: ${bad} of ${RUNS} runs failed`);
 process.exit(bad ? 1 : 0);

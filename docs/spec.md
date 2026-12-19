@@ -910,6 +910,11 @@ accent button beside the main action, labels that look sentence case [0070, 0082
   (every rule fails its known-bad page in `tests/fixtures`), `test:back` (Back restores scroll and focus; Back with a layer
   open), `test:regress`, `test:lean` (a lean page equals the full bundle), `test:upgrade`, `test:network`, `test:follow`
   (open layers stay on their anchor while the page and a scroller scroll, and close when it leaves the screen), `test:fit` (pieces fit a 280, 480 and 800 box, everything shown at 390, the shell keeps its window; color from a picture: suggestions, a tap themes, `cors` and `load` failures; 0108, 0109).
+- Tests wait on the page, not on the clock [0119]: after an action a test waits until the page holds still (`quiet()` in
+  `skill/orion/scripts/quiet.mjs`: no animation on its way, no page timer of a second or less still to fire, no clipboard
+  write pending, two frames in a row; 5s is a ceiling), a state check waits on the state (`until()`), a timing promise is
+  timed from the page's own events, and motion is looked at on a held clock. Only a gesture (a press held) keeps a fixed
+  time. Every known-bad page still fails. The list of every former sleep: `docs/history/round-0120/ci-audit.md`.
 - CI (`.github/workflows/check.yml`): `pages` (Chromium) and `browsers` (WebKit and Firefox, plus the dial presets in WebKit
   at 390 dark) are both blocking. Mid-motion pictures hold every motion from its start (`transitionrun`) and take the end
   picture before the page hears the end; the page's own timers wait with the end events. [rounds 0066, 0067; issues 143,

@@ -11,7 +11,15 @@
    picker, visits every view. Overlays must fit the screen, close with Escape and give focus back; nothing may be left
    open or stuck mid-animation.
 2. **`npm run test:pages`**: the skill's page checker (`skill/orion/scripts/check.mjs`) over the templates and the
-   showcase: text contrast as rendered (on glass too), and lint of each page's own CSS.
+   showcase: text contrast as rendered (on glass too), and lint of each page's own CSS. `tests/pages.mjs` runs it on two
+   pages at a time (`S4_JOBS`), each exactly as `check.mjs page.html` would, the reports in order (round 120).
+
+**Waiting (decision 0119, round 120).** No test sleeps for a fixed time after an action: it waits until the page holds still
+(`quiet(page)` from `skill/orion/scripts/quiet.mjs`: no animation on its way, no page timer of a second or less still to fire,
+no clipboard write, fetch or added script pending, no font loading, two frames in a row; 5s is a ceiling), waits on a state with
+`until(page, fn)`, or, inside the page, `window.__s4quiet.idle()`. Only a held gesture keeps a fixed time. `S4_QUIET_DEBUG=1`
+prints each wait that reached its ceiling. `node tests/stress.mjs --what=slider|twice|rail --browser=… --runs=40 --parallel=4`
+runs one check again and again (four at a time loads the runner like the suite's four workers) and prints the failure rate.
 
 3. **`npm run test:checker`** (`tests/checker.mjs`, decision 0067): known-bad pages in `tests/fixtures` (a table nothing
    stacks, a FAB straight in a rail, unknown dial values) must fail the page checker with the named message, and

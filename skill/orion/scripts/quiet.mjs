@@ -11,6 +11,7 @@
      - no timer the page set for a second or less is still to fire (Orion's motion ends by a timer at its end time, Emerge's
        way out has a timer between its two steps, the rail's fallback looks again after its width; a timer of more than a
        second is a delay the person waits for, a snackbar's or a tooltip's, and is not waited on);
+     - no clipboard write, fetch, or script or stylesheet the page added is on its way, and no font is loading;
      - and that held for `frames` frames in a row (what a click starts in the next frame, a ResizeObserver, a rAF, is seen).
    The timers are counted by a small wrapper round setTimeout and clearTimeout, put in by an init script on the page's
    context the first time quiet() runs (and into the page that is already open), so every later page of that context is
@@ -33,6 +34,18 @@ export function track() {
     return id;
   };
   window.clearTimeout = function (id) { q.timers.delete(id); return clear.apply(window, arguments); };
+  /* work the page started that ends on its own: a clipboard write, a fetch, a script or stylesheet it added (the color engine
+     a seed loads on demand), until each settles */
+  q.work = new Map();   /* what, since when: anything older than 5s is not waited on (a load that never says it ended) */
+  const wait = (p) => { if (p && p.then) { q.work.set(p, performance.now()); const done = () => q.work.delete(p); p.then(done, done); } return p; };
+  try { const c = navigator.clipboard; if (c) for (const k of ['write', 'writeText']) if (typeof c[k] === 'function') { const f = c[k]; Object.defineProperty(c, k, { configurable: true, writable: true, value: function () { return wait(f.apply(c, arguments)); } }); } } catch (e) { /* no clipboard here */ }
+  if (typeof window.fetch === 'function') { const f = window.fetch; window.fetch = function () { return wait(f.apply(window, arguments)); }; }
+  const loading = (n) => {
+    if (n.nodeType !== 1 || !(n.matches('script[src]') || n.matches('link[rel~="stylesheet"][href]'))) return;
+    if (document.readyState === 'loading' || (n.tagName === 'LINK' && n.sheet)) return;   /* the page's own markup is the load event's */
+    q.work.set(n, performance.now()); const done = () => q.work.delete(n); n.addEventListener('load', done, { once: true }); n.addEventListener('error', done, { once: true });
+  };
+  try { new MutationObserver((list) => { for (const m of list) for (const n of m.addedNodes) loading(n); }).observe(document, { childList: true, subtree: true }); } catch (e) { /* no document yet */ }
   /* null when nothing is on its way, else what is */
   q.busy = function () {
     for (const a of document.getAnimations()) {
@@ -44,7 +57,11 @@ export function track() {
         return `animation ${a.animationName || a.transitionProperty || a.id || 'by script'} on ${e ? e.tagName.toLowerCase() + c : 'nothing'}`;
       } catch (e) { /* gone */ }
     }
-    return q.timers.size ? `${q.timers.size} timer(s) of ${[...q.timers.values()].join('/')}ms` : null;
+    if (q.timers.size) return `${q.timers.size} timer(s) of ${[...q.timers.values()].join('/')}ms`;
+    const now = performance.now(), work = [...q.work.values()].filter((t) => now - t < 5000).length;
+    if (work) return `${work} load(s) or write(s) on their way`;
+    if (document.fonts && document.fonts.status === 'loading') return 'fonts loading';
+    return null;
   };
   /* the same wait from inside the page (a check that runs in page.evaluate): resolves true once nothing has been on its way
      for `frames` frames in a row, false at the limit */
