@@ -26,7 +26,7 @@
     "check:charts": "node scripts/check-charts.mjs",
     "check:motion": "node scripts/check-motion.mjs",
     "check:springs": "node scripts/check-springs.mjs --self-test",
-    "test": "npm run test:suite && npm run test:pages && npm run test:reach && npm run test:layout && npm run test:checker && npm run test:back && npm run test:regress && npm run test:lean && npm run test:upgrade && npm run test:network && npm run test:copy && npm run test:chip && npm run test:group && npm run test:navlabels && npm run test:follow && npm run test:face && npm run test:fit && npm run test:speed && npm run test:charts",
+    "test": "npm run test:suite && npm run test:pages && npm run test:reach && npm run test:layout && npm run test:checker && npm run test:back && npm run test:regress && npm run test:lean && npm run test:upgrade && npm run test:network && npm run test:copy && npm run test:chip && npm run test:group && npm run test:navlabels && npm run test:follow && npm run test:face && npm run test:fit && npm run test:speed && npm run test:charts && npm run test:sitephone",
     "test:suite": "node tests/suite.mjs",
     "test:shard": "node tests/shard.mjs",
     "test:reach": "node tests/reach.mjs",
@@ -53,6 +53,7 @@
     "test:face": "node tests/custom-face.mjs",
     "test:fit": "node tests/fit.mjs",
     "test:speed": "node tests/speed.mjs",
-    "test:charts": "node tests/charts.mjs"
+    "test:charts": "node tests/charts.mjs",
+    "test:sitephone": "node tests/site-phone.mjs"
   }
 }
