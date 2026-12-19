@@ -506,5 +506,16 @@ window.S4_REVIEW_DEMOS = [
       { id: 'nav', label: 'Navigation bar and rail: how the selected destination looks', help: 'The same highlight on a phone bar and a desktop rail.',
         options: [{ v: 'A', label: 'A Stronger Accent Highlight' }, { v: 'B', label: 'Today' }, { v: 'C', label: 'The Inverted Neutral Pill' }, { v: 'Other', label: 'Describe in notes' }] }
     ]
+  },
+  {
+    id: 'selection', title: 'One Selection Language', href: 'explore/review-selection.html',
+    questions: [
+      { id: 'family', label: 'The family: what selected looks like everywhere', help: 'Chips, button groups, tabs, the navigation, rows and switches together.',
+        options: [{ v: 'A', label: 'Accent for Where You Are, Neutral for What You Pick' }, { v: 'B', label: 'Accent for Where You Are, Inverse for Everything Else' }, { v: 'C', label: 'One Accent Family' }, { v: 'D', label: 'Today' }, { v: 'Other', label: 'Describe in notes' }] },
+      { id: 'rows', label: 'Rows: lists, the tree, menus and tables', help: 'How a selected or checked row reads.',
+        options: [{ v: 'A', label: 'The Tabs\u2019 Strong Neutral' }, { v: 'B', label: 'Inverted, Like a Chip' }, { v: 'C', label: 'A Quiet Fill and a Dot' }, { v: 'D', label: 'Today\u2019s Soft Accent Tint' }, { v: 'Other', label: 'Describe in notes' }] },
+      { id: 'motion', label: 'Selection motion', help: 'One sliding fill, or rows that fill in place.',
+        options: [{ v: 'A', label: 'Strips Slide, Rows Fill in Place' }, { v: 'B', label: 'One Sliding Fill, Rows Too' }, { v: 'Other', label: 'Describe in notes' }] }
+    ]
   }
 ];

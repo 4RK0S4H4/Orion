@@ -190,6 +190,13 @@ jobs:
       - run: npm run test:follow    # floating layers stay on their anchor while anything scrolls, and close when it leaves the screen (issue 2026-12-15)
       - run: npm run test:face      # a custom heading face (decision 0104)
       - run: npm run test:fit       # pieces fit their box, and color from a picture (decisions 0108, 0109)
+      # TEMPORARY (round 123, issue 27): the selection audit and the new lab's checks; removed before publishing
+      - name: Selection audit (round 123, temporary)
+        if: always()
+        run: node tests/selection-audit.mjs
+      - name: Selection lab checks (round 123, temporary)
+        if: always()
+        run: node tests/lab-answers.mjs explore/review-selection.html && node skill/orion/scripts/check.mjs explore/review-selection.html explore/selection-frame.html --out tests/out/labs
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
