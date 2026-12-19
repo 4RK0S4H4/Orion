@@ -14,7 +14,7 @@ S4.register('button-group', function (scope) {
     var mode = g.dataset.select;
     var roving = !!mode || g.hasAttribute('data-connected');
     var items = function () {
-      return Array.prototype.filter.call(g.children, function (b) { return b.matches(ITEM); });
+      return [].filter.call(g.children, function (b) { return b.matches(ITEM); });
     };
     var enabled = function () { return items().filter(function (b) { return !b.disabled && b.getAttribute('aria-disabled') !== 'true'; }); };
     var valueOf = function (b) { return b.value || b.getAttribute('value') || b.textContent.trim() || b.getAttribute('aria-label'); };
@@ -95,15 +95,14 @@ S4.register('button-group', function (scope) {
       var list = items(), on = pressed(), one = mode !== 'multi' && on.length <= 1, b = one && on[0], top = null, r;
       attr(g, 'data-s4-ink', one);
       var gr = g.getBoundingClientRect(), x = gr.left + g.clientLeft, y = gr.top + g.clientTop;
-      /* every read (where each row starts, the selected box, the copies') before any write: one layout, not one per option (issue 24) */
-      var breaks = list.map(function (o, i) {
-        var t = o.offsetTop, w = i > 0 && t > top + 1;   /* where a wrapped row starts */
+      list.forEach(function (o, i) {
+        var t = o.offsetTop;
+        /* where a wrapped row starts (written only when it changes) */
+        attr(o, 'data-s4-break', i > 0 && t > top + 1); top = t;
         if (o === b) r = o.getBoundingClientRect();
-        top = t;
-        return w;
       });
+      /* the copies read before the pill is written: one layout, not one per option (issue 24) */
       copies(x, y);
-      list.forEach(function (o, i) { attr(o, 'data-s4-break', breaks[i]); });
       /* the pill on the selected option's box */
       if (r) ink.style.cssText = '--_left:' + (r.left - x) + 'px;--_top:' + (r.top - y) + 'px;--_width:' + r.width + 'px;--_height:' + r.height + 'px';
       b = !!(r && r.width);

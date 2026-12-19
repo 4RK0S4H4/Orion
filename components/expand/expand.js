@@ -15,7 +15,7 @@
   /* the navigation rail has its own data-expand="auto" (it widens by itself): not an opener */
   var OPENER = '[data-expand]:not(.s4-nav-rail)';
   function el(x) { return typeof x === 'string' ? document.getElementById(x) : x; }
-  function openers(x) { return Array.prototype.slice.call(document.querySelectorAll('[data-expand="' + x.id + '"]')); }
+  function openers(x) { return [].slice.call(document.querySelectorAll('[data-expand="' + x.id + '"]')); }
   function isOpen(x) { return !x.hidden && !x._s4closing; }
   function open(id, opts) {
     var x = el(id); if (!x || isOpen(x)) return Promise.resolve(false);

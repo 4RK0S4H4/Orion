@@ -16,7 +16,7 @@ S4.register('search', function (scope) {
       var target = box.dataset.filter && document.querySelector(box.dataset.filter);
       if (!target) return null;
       var n = 0;
-      Array.prototype.forEach.call(target.children, function (el) {
+      [].forEach.call(target.children, function (el) {
         if (el.hasAttribute('data-filter-skip')) return;
         var hit = !q || norm(el.textContent).indexOf(q) >= 0;
         el.hidden = !hit;

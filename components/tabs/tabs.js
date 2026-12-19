@@ -12,7 +12,7 @@ S4.register('tabs', function (scope) {
 
   S4.util.all(scope, '.s4-tabs').forEach(function (list) {
     if (!S4.util.once(list, 'tabs')) return;
-    var tabs = function () { return Array.prototype.slice.call(list.querySelectorAll('.s4-tab')); };
+    var tabs = function () { return [].slice.call(list.querySelectorAll('.s4-tab')); };
     var indicator = document.createElement('span');
     indicator.className = 's4-tabs-indicator';
     indicator.setAttribute('aria-hidden', 'true');
@@ -26,10 +26,7 @@ S4.register('tabs', function (scope) {
       var lr = list.getBoundingClientRect(), tr = tab.getBoundingClientRect();
       var x = tr.left - (lr.left + list.clientLeft - list.scrollLeft), y = tr.top - (lr.top + list.clientTop - list.scrollTop);
       indicator.toggleAttribute('data-animate', !!animate);
-      indicator.style.setProperty('--_x', x + 'px');
-      indicator.style.setProperty('--_y', y + 'px');
-      indicator.style.setProperty('--_w', tr.width + 'px');
-      indicator.style.setProperty('--_h', tr.height + 'px');
+      indicator.style.cssText = '--_x:' + x + 'px;--_y:' + y + 'px;--_w:' + tr.width + 'px;--_h:' + tr.height + 'px';
     }
 
     /* ---------- panels: shared axis ---------- */
@@ -73,7 +70,7 @@ S4.register('tabs', function (scope) {
     var selected = all.filter(function (t) { return t.getAttribute('aria-selected') === 'true'; })[0] || all[0];
     all.forEach(function (t) {
       if (!t.querySelector('.s4-tab-label')) {
-        Array.prototype.slice.call(t.childNodes).forEach(function (n) {
+        [].slice.call(t.childNodes).forEach(function (n) {
           if (n.nodeType !== 3 || !n.nodeValue.trim()) return;
           var label = document.createElement('span');
           label.className = 's4-tab-label';

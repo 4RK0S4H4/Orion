@@ -298,16 +298,16 @@
      roll(el, value): a number that changes in place rolls per digit, up when it rises and down when it falls, and only
      the digits that changed (49 to 50 rolls both, 41 to 42 the last): Switch at digit size, calm (.s4-roll). New text that is
      not the same words around new numbers swaps instead. Both land as plain text; out of sight, or under reduced motion
-     for roll, the text is simply written. shown (optional, roll and swap): whether el is on screen, read by a caller that changes
+     for roll, the text is simply written. roll(el, value, shown) and swap(el, text, from, shown): shown (optional) says whether el is on screen, read by a caller that changes
      many at once (the site's keymap rolls 47 keys), so it reads them all before the first write instead of one layout each (issue 24). */
-  function on(el, shown) { return shown == null ? el.getClientRects().length : shown; }
+  function on(el, v) { return v == null ? el.getClientRects().length : v; }
   function land(el, to, ms) {
     el._s4to = to;
     clearTimeout(el._s4land); el._s4land = setTimeout(function () { if (el._s4to === to) { el.textContent = to; el.removeAttribute('data-s4-rolling'); } }, ms + 40);
   }
   function part(cls, from, to) { var s = document.createElement('span'); s.appendChild(document.createElement('span')).textContent = to; s.className = cls; s.setAttribute('data-s4-skip', ''); s.setAttribute('data-from', from); return s; }
-  function swap(el, to, from, shown) {
-    var t = timing(el, 'state'), off = !on(el, shown) || !t.duration;
+  function swap(el, to, from, v) {
+    var t = timing(el, 'state'), off = !on(el, v) || !t.duration;
     if (el.classList.contains('s4-icon')) {
       var reg = window.S4_ICONS, old = el.querySelector('svg:not([data-s4-out])');
       el.setAttribute('data-icon', to); el.dataset.s4Drawn = to;
@@ -324,11 +324,11 @@
     land(el, to, t.duration);
   }
   var NUM = /(\d(?:[\d.,]*\d)?)/;
-  function roll(el, value, shown) {
+  function roll(el, value, v) {
     var to = String(value), from = el._s4to != null ? el._s4to : el.textContent, a = from.split(NUM), b = to.split(NUM), n = function (x) { return parseFloat(x.replace(/[^\d.-]/g, '')); };
-    if (from !== to && (a.length !== b.length || a.some(function (p, i) { return !(i % 2) && p !== b[i]; }))) return swap(el, to, from, shown);
+    if (from !== to && (a.length !== b.length || a.some(function (p, i) { return !(i % 2) && p !== b[i]; }))) return swap(el, to, from, v);
     if (from === to && el._s4to === to) return;   /* already there, or rolling there */
-    if (from === to || M.reduced() || !on(el, shown)) { el._s4to = to; el.textContent = to; return; }
+    if (from === to || M.reduced() || !on(el, v)) { el._s4to = to; el.textContent = to; return; }
     var dir = n(to) < n(from) ? 'down' : 'up', f = document.createDocumentFragment(), q = '';
     b.forEach(function (p, i) {
       var o = i % 2 ? a[i] : p, k = Math.max(o.length, p.length), x, y;

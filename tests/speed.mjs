@@ -123,6 +123,8 @@ function forcedFrom(buf) {
   const evs = Array.isArray(data) ? data : data.traceEvents || [];
   const mains = new Set(evs.filter((e) => e.ph === 'M' && e.name === 'thread_name' && e.args && e.args.name === 'CrRendererMain').map((e) => e.pid + ':' + e.tid));
   const spans = {}, open = {}, hits = [];
+  const top = (st) => { const f = Array.isArray(st) && st[0]; return f ? `${f.functionName || '(anonymous)'} ${String(f.url || '').split('/').pop().split('?')[0]}:${f.lineNumber}:${f.columnNumber}` : null; };
+  const label = (e) => { const d = e.args && e.args.data; return d && d.functionName ? `${d.functionName} ${String(d.url || '').split('/').pop().split('?')[0]}:${d.lineNumber}:${d.columnNumber}` : e.name + (d && d.type ? ':' + d.type : ''); };
   for (const e of evs) {
     const k = e.pid + ':' + e.tid;
     if (!mains.has(k)) continue;
@@ -130,18 +132,30 @@ function forcedFrom(buf) {
     if (!isJs && !isLayout) continue;
     let start = e.ts, end = e.ts + (e.dur || 0);
     if (e.ph === 'B') { (open[k + e.name] = open[k + e.name] || []).push(e); continue; }
-    if (e.ph === 'E') { const b = (open[k + e.name] || []).pop(); if (!b) continue; start = b.ts; end = e.ts; if (isLayout) hits.push({ k, name: e.name, start, stack: !!(b.args && b.args.beginData && b.args.beginData.stackTrace) }); else (spans[k] = spans[k] || []).push([start, end]); continue; }
+    if (e.ph === 'E') { const b = (open[k + e.name] || []).pop(); if (!b) continue; start = b.ts; end = e.ts; if (isLayout) hits.push({ k, name: e.name, start, stack: top(b.args && b.args.beginData && b.args.beginData.stackTrace) }); else (spans[k] = spans[k] || []).push([start, end, label(b)]); continue; }
     if (e.ph !== 'X') continue;
-    if (isLayout) hits.push({ k, name: e.name, start, stack: !!((e.args && e.args.beginData && e.args.beginData.stackTrace) || (e.args && e.args.data && e.args.data.stackTrace)) });
-    else (spans[k] = spans[k] || []).push([start, end]);
+    if (isLayout) hits.push({ k, name: e.name, start, stack: top((e.args && e.args.beginData && e.args.beginData.stackTrace) || (e.args && e.args.data && e.args.data.stackTrace)) });
+    else (spans[k] = spans[k] || []).push([start, end, label(e)]);
   }
   let layouts = 0, styles = 0, allLayouts = 0;
+  const where = {};   /* who forced the layouts: the script's top frame, else the innermost script around it */
   for (const h of hits) {
     if (h.name === 'Layout') allLayouts++;
-    const inJs = h.stack || (spans[h.k] || []).some(([s, en]) => s <= h.start && h.start <= en);
-    if (inJs) { if (h.name === 'Layout') layouts++; else styles++; }
+    const around = (spans[h.k] || []).filter(([s, en]) => s <= h.start && h.start <= en).sort((a, b) => b[0] - a[0])[0];
+    if (!h.stack && !around) continue;
+    if (h.name === 'Layout') { layouts++; const w = h.stack || around[2]; where[w] = (where[w] || 0) + 1; } else styles++;
   }
-  return { layouts, styles, allLayouts };
+  return { layouts, styles, allLayouts, where };
+}
+
+/* the source around file:line:col of a top frame, so a forced layout names its code in the log */
+const sources = {};
+function snippet(page, where) {
+  const m = / ([\w.-]+\.js):(\d+):(\d+)$/.exec(where); if (!m) return '';
+  const base = join(root, dirname(page)), cands = [join(base, m[1]), join(root, 'components', m[1]), join(root, 'components/assets', m[1]), join(root, 'demo', m[1])];
+  const file = cands.find((f) => existsSync(f)); if (!file) return '';
+  const lines = sources[file] || (sources[file] = readFileSync(file, 'utf8').split('\n')), n = +m[2], c = +m[3] - 1, line = lines[n - 1] || '';   /* trace frames count lines and columns from 1 */
+  return `  [${line.slice(Math.max(0, c - 70), c).replace(/\s+/g, ' ')} >>> ${line.slice(c, c + 50).replace(/\s+/g, ' ')}]`;
 }
 
 /* ---------- one run of one interaction ---------- */
@@ -214,6 +228,17 @@ for (const cond of CONDITIONS) {
       }
       if (x.setup) await x.setup(p, cond);
       await cdp.send('Emulation.setCPUThrottlingRate', { rate: cond.cpu });
+      /* the page at rest: layouts in a second with nothing touched, and what is animating (a loop that lays out every frame) */
+      let idle = null;
+      if (cond.trace) {
+        const a0 = await metrics(cdp); await sleep(1000); const a1 = await metrics(cdp);
+        idle = { layouts: a1.LayoutCount - a0.LayoutCount, ms: (a1.LayoutDuration - a0.LayoutDuration) * 1000, anims: await p.evaluate(() => document.getAnimations().filter((a) => a.playState === 'running').map((a) => {
+          const t = a.effect && a.effect.target, kf = a.effect && a.effect.getKeyframes ? a.effect.getKeyframes() : [];
+          const props = [...new Set(kf.flatMap((k) => Object.keys(k)))].filter((k) => !['offset', 'easing', 'composite', 'computedOffset'].includes(k));
+          const name = t ? t.tagName.toLowerCase() + (t.id ? '#' + t.id : '') + (typeof t.className === 'string' && t.className.trim() ? '.' + t.className.trim().split(/\s+/).slice(0, 2).join('.') : '') : '?';
+          return `${name}${(a.effect && a.effect.pseudoElement) || ''} ${a.animationName || a.transitionProperty || 'script'}: ${props.join(',')}`;
+        })) };
+      }
       const runs = [];
       for (let i = 0; i < REPEATS; i++) { const r = await run(p, cdp, cond, x, i, browser, false); if (r) runs.push(r); }
       let trace = null;
@@ -228,6 +253,11 @@ for (const cond of CONDITIONS) {
         forced: trace ? trace.layouts : null, forcedStyles: trace ? trace.styles : null, n: runs.length,
       };
       results[cond.id][x.id] = s;
+      if (trace && trace.layouts > 3) {
+        const top = Object.entries(trace.where).sort((a, b) => b[1] - a[1]).slice(0, 4);
+        for (const [w, n] of top) console.log(`     ${x.id}: ${n} forced layout(s) from ${w}${snippet(x.page, w)}`);
+      }
+      if (idle && idle.layouts >= 5) console.log(`     ${x.id}: while idle, ${idle.layouts} layouts (${Math.round(idle.ms)} ms) in a second; running: ${idle.anims.slice(0, 6).join(' | ') || 'no animations'}`);
     } catch (e) {
       console.log(`  ERROR ${x.id}: ${String(e && e.message || e).split('\n')[0]}`);
       try { await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 }); } catch { /* the page went away */ }

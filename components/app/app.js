@@ -18,7 +18,7 @@
   /* shared axis lives in motion/motion.js (S4.transition.sharedAxis) */
   function sharedAxis(from, to, dir, state, onSwap, along) { return S4.transition.sharedAxis(from, to, dir, state, onSwap, along); }
 
-  function views(app) { return Array.prototype.slice.call(app.querySelectorAll('.s4-view[data-view]')); }
+  function views(app) { return [].slice.call(app.querySelectorAll('.s4-view[data-view]')); }
 
   /* the view itself takes the focus (never a field in it, decision 0049): a region named by its title */
   function focusView(view) {
@@ -62,7 +62,7 @@
   S4.app = {
     go: function (app, name) {
       var nav = app.querySelector('.s4-nav-bar, .s4-nav-rail');
-      var items = nav ? Array.prototype.slice.call(nav.querySelectorAll('.s4-nav-item')) : [];
+      var items = nav ? [].slice.call(nav.querySelectorAll('.s4-nav-item')) : [];
       var target = items.filter(function (x) { return x.dataset.view === name; })[0];
       app._s4goFocus = true;
       if (target) target.click(); else show(app, name, 1);
@@ -141,7 +141,7 @@
       app.addEventListener('s4-change', function (e) {
         var nav = e.target;
         if (!nav.matches || !nav.matches('.s4-nav-bar, .s4-nav-rail') || !e.detail || !e.detail.item) return;
-        var items = Array.prototype.slice.call(nav.querySelectorAll('.s4-nav-item'));
+        var items = [].slice.call(nav.querySelectorAll('.s4-nav-item'));
         var prev = app._s4lastIndex;
         if (prev == null) {
           var visible = views(app).filter(function (v) { return !v.hidden; })[0];
