@@ -10321,8 +10321,8 @@
   .s4-text-field:has(> .s4-text-field-select[aria-expanded="true"]) .s4-text-field-chevron { --s4-bend: 1; }   /* Bend: the arms swing at their hinge (base.css, issue 191) */
   .s4-text-field > select > option { background: var(--md-sys-color-surface-container); color: var(--md-sys-color-on-surface); }
   .s4-text-field > :is(input, textarea)::placeholder { color: var(--md-sys-color-on-surface-variant); opacity: 0.85; }   /* 0.85 keeps 4.5:1 on the field's fill (decision 0044) */
-  /* text-field.js sets placeholder=" " on fields without one: keep that invisible */
-  .s4-text-field > :is(input, textarea):placeholder-shown:not(:focus)::placeholder { opacity: 0.85; }
+  /* text-field.js sets placeholder=" " on fields without one: a space draws nothing at any opacity (the rule that set its
+     opacity again, to the same 0.85, is gone) */
 
   /* ---------- icons, prefix, suffix ---------- */
   .s4-text-field > :is(.s4-icon, .s4-icon-button) { grid-row: 2; color: var(--_icon-color); }
@@ -12683,6 +12683,7 @@
     height: var(--_thickness);
     border-radius: var(--md-sys-shape-corner-full);
     color: var(--_indicator);
+    --_to: right;
   }
 
   /* ---------- linear, determinate: ::before = indicator, ::after = track ---------- */
@@ -12692,23 +12693,21 @@
     position: absolute;
     inset-block: 0;
     border-radius: inherit;
+    transition: width var(--s4-motion-ink-calm);   /* a determinate bar's; the sweep's never changes width */
   }
   .s4-progress:not([data-type="circular"])[data-value]::before {
     inset-inline-start: 0;
     width: calc(var(--_value) * 100%);
     background: var(--_indicator);
-    transition: width var(--s4-motion-ink-calm);
   }
   .s4-progress:not([data-type="circular"])[data-value]::after {
     inset-inline-end: 0;
     /* the gap only opens once there is an indicator to separate from */
     width: max(0px, calc((1 - var(--_value)) * 100% - var(--_gap) * min(1, var(--_value) * 1000)));
     background: var(--_track);
-    transition: width var(--s4-motion-ink-calm);
   }
 
-  .s4-progress { --_to: right; }
-  .s4-progress:dir(rtl) { --_to: left; }
+  .s4-progress:dir(rtl) { --_to: left; --_flip: -1; }
   /* ---------- linear, indeterminate: two indicators sweep across; the track is drawn around them with gaps ---------- */
   .s4-progress:not([data-type="circular"]):not([data-value]) {
     --_t1: 0%; --_h1: 0%; --_t2: 0%; --_h2: 0%;
@@ -12719,17 +12718,17 @@
       var(--_track) 0);
     animation: s4-progress-linear var(--s4-progress-cycle) linear infinite;
   }
-  /* the sweep runs from the inline start: left to right, right to left in rtl (the gradient direction follows --_to) */
-  .s4-progress:not([data-type="circular"]):not([data-value])::before {
-    inset-inline-start: var(--_t1);
-    inline-size: calc(var(--_h1) - var(--_t1));
-    background: var(--_indicator);
-  }
+  /* the sweep runs from the inline start: left to right, right to left in rtl (the gradient direction follows --_to; the bars
+     are mirrored). Each bar spans the track and is clipped to its stretch, round at both ends: a clip only repaints, where
+     moving its edges with a position and a size laid the whole page out every frame (issue 24: 60 layouts a second) */
+  .s4-progress:not([data-type="circular"]):not([data-value])::before,
   .s4-progress:not([data-type="circular"]):not([data-value])::after {
-    inset-inline-start: var(--_t2);
-    inline-size: calc(var(--_h2) - var(--_t2));
+    inset-inline: 0;
     background: var(--_indicator);
+    clip-path: inset(0 calc(100% - var(--_h1)) 0 var(--_t1) round var(--_thickness));
+    scale: var(--_flip, 1) 1;
   }
+  .s4-progress:not([data-type="circular"]):not([data-value])::after { clip-path: inset(0 calc(100% - var(--_h2)) 0 var(--_t2) round var(--_thickness)); }
   /* Decision 0042: one indicator slides through like a drop: the front edge runs ahead to 55%, then the back edge
      catches up while the front reaches the end. Line 2 rests off the start. */
   @keyframes s4-progress-linear {

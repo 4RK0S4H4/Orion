@@ -6,7 +6,7 @@ S4.register('milestones', function (scope) {
   function sync(list) {
     var here = list.getAttribute('data-here') || 'you are here', done = list.getAttribute('data-done') || 'done';
     if (!list.hasAttribute('role')) list.setAttribute('role', 'list');
-    Array.prototype.forEach.call(list.children, function (li) {
+    [].forEach.call(list.children, function (li) {
       var state = li.getAttribute('data-state'), mark = li.querySelector(':scope > .s4-milestones-here'), label = li.getAttribute('data-label');
       if (state === 'current') {
         var v = Math.min(1, Math.max(0, +li.getAttribute('data-value') || 0));

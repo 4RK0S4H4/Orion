@@ -16,6 +16,13 @@ Round 116 (branch `round116/from-app`): the from-app reports GitHub #18 to #23 t
 
 ### Added
 
+- `npm run test:speed` (`tests/speed.mjs`, issue 24, decision 0116, CI job `speed`): input to next paint, long tasks, layouts,
+  style and script time and forced layouts per interaction (Showcase, dashboard, data-table, list-detail, the docs keymap and
+  a stand-in app fixture, `tests/fixtures/speed-tabs.html`) at 390 with a 4x and 6x slower CPU and at 1280, held to
+  per-interaction budgets; the known-bad `tests/fixtures/bad-speed-thrash.html` must fail them. Round notes with the before
+  and after table: `docs/history/round-0117/speed.md`.
+- `S4.transition.roll(el, value, shown)` and `swap(el, text, from, shown)`: an optional `shown` (whether el is on screen), for
+  a caller that changes many elements at once and reads them all before the first write.
 - The selection audit (round 123, issue #27): `docs/reviews/selection-audit.md`, every selected state (filter and input chips, the connected button group, tabs, the navigation bar, switches, checkboxes, radios, segmented and plain list rows, the tree, a menu's radio item, a checked table row) measured at 390 in light and dark, with a blue accent and with none: the painted fill, the label on it, both contrasts and the motion. Measured by `tests/selection-audit.mjs` (Playwright, not part of `npm test`).
   Noticed there, not changed: a connected button group's first move after the page opens (or after a resize) jumps instead of sliding, on the component's own page too (`button-group.js` measures the options after writing the ink's new place and before marking it to animate). The audit shows it step by step; it is fixed when the owner's answers are built.
 - Review lab (round 123, issue #27) `explore/review-selection.html` (One Selection Language), three questions: the family, how rows read, and how selection moves. Each option is real 390 phone screens (`explore/selection-frame.html`), drafted in `explore/selection.css` and `explore/lib/selection.js`. `explore/lib/phone-review.js` takes an optional page and caption per screen. `npm run test:labs` runs the lab. Nothing in Orion changed for the lab or the audit.
@@ -28,6 +35,16 @@ Round 116 (branch `round116/from-app`): the from-app reports GitHub #18 to #23 t
 - A collapsed rail's section title opens and closes its padding with the rail's edge (Morph), so the rows under it glide instead of jumping when the rail starts to expand or once a collapse has arrived. The mid-motion pass fails a rail row that moves at once before the edge moves or after it has arrived (`row jump`, `tests/fixtures/bad-rail-title-jump.html`; decision 0115, GitHub #20). The nav rail's reference page has a section title in each rail.
 - **A shorter skill** (round 118, issue #25, decision 0117). `skill/orion/SKILL.md` went from 499 to about 210 lines: "Build an app in five steps" (pick a template, set the seed and brand, build from components, run the page checker, fix what it reports), "The ten rules that matter most" (the ones app sessions break most or the checker can't catch), a short "Upgrading an app", "Found a problem in Orion?" and an index of the reference files (what each holds, when to open it). Everything else moved word for word into new hand-written references, `setup.md`, `dials.md`, `app-rules.md`, `sites.md` and `checker.md`, and the icon names and credit into the generated `icons.md`. No rule changed; the rule-by-rule map is `docs/history/round-0118/skill-map.md`. The frontmatter is unchanged. The page checker's summary names `references/checker.md` when it finds anything. Two stale lines were mended on the way: the energy dial keeps the eight motion patterns (it said ten), and a broken half-sentence in the websites rules.
 - Template and Showcase wording brought in line with the guide (words only): about 65 labels lose a capital on a short word in the middle ("Continue to Payment", "Search and Commands", "Share with My Team"), questions set as labels become sentence case ("Where should we send the tickets?", "Forgot password?"), four one-sentence snackbars lose their full stop, and two field errors that asked a question say what to do ("Pick the boat that needs a fix."). The progress page says a circular progress never sits alone on an empty page (it said "a full-screen load", against the states rule).
+- Faster interactions, nothing looks or moves differently (issue 24, decision 0116):
+  - The indeterminate linear progress clips its two bars to their stretch instead of moving their start and size: it laid
+    the whole page out every frame while a loading bar was on screen (0.3 s of layout a second at full speed in the
+    Showcase's controls view, 0.7 s at 4x on a phone).
+  - Read before write: `S4.util.inkCopies`, the nav pill and the button group's ink read every box before writing any; the
+    site's `[data-period]` switch reads all its keys first (the docs keymap: 34 forced layouts a switch, now 2).
+  - `S4.transition` reads each motion token once a task (in an app every computed style read lays the page out first).
+  - The data pack keeps each row's searchable text until one of its values changes; the filter's counts search once, and a
+    sort from a table's header is drawn once, not twice.
+  - Core js 40.8 KB gzip (was 40.8: the round's code won its bytes back in the components it touched); core css +31 bytes.
 
 ### Fixed
 

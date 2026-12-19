@@ -12,7 +12,7 @@ S4.register('tabs', function (scope) {
 
   S4.util.all(scope, '.s4-tabs').forEach(function (list) {
     if (!S4.util.once(list, 'tabs')) return;
-    var tabs = function () { return Array.prototype.slice.call(list.querySelectorAll('.s4-tab')); };
+    var tabs = function () { return [].slice.call(list.querySelectorAll('.s4-tab')); };
     var indicator = document.createElement('span');
     indicator.className = 's4-tabs-indicator';
     indicator.setAttribute('aria-hidden', 'true');
@@ -26,18 +26,11 @@ S4.register('tabs', function (scope) {
       var lr = list.getBoundingClientRect(), tr = tab.getBoundingClientRect();
       var x = tr.left - (lr.left + list.clientLeft - list.scrollLeft), y = tr.top - (lr.top + list.clientTop - list.scrollTop);
       indicator.toggleAttribute('data-animate', !!animate);
-      indicator.style.setProperty('--_x', x + 'px');
-      indicator.style.setProperty('--_y', y + 'px');
-      indicator.style.setProperty('--_w', tr.width + 'px');
-      indicator.style.setProperty('--_h', tr.height + 'px');
+      indicator.style.cssText = '--_x:' + x + 'px;--_y:' + y + 'px;--_w:' + tr.width + 'px;--_h:' + tr.height + 'px';
     }
 
     /* ---------- panels: shared axis ---------- */
     var axisState = {};
-    function swap(from, to, dir) {   /* shared axis from motion/motion.js */
-      if (!to) { if (from) from.hidden = true; return; }
-      S4.transition.sharedAxis(from, to, dir, axisState);
-    }
 
     function reveal(tab, smooth) {
       if (!list.hasAttribute('data-scrollable')) return;
@@ -62,7 +55,8 @@ S4.register('tabs', function (scope) {
       });
       /* hide any panel left over from an interrupted switch */
       all.forEach(function (t) { var p = panelOf(t); if (p && t !== tab && t !== old) p.hidden = true; });
-      swap(old ? panelOf(old) : null, panelOf(tab), dir);
+      var from = old && panelOf(old), to = panelOf(tab);   /* shared axis from motion/motion.js */
+      if (to) S4.transition.sharedAxis(from, to, dir, axisState); else if (from) from.hidden = true;
       place(true);
       reveal(tab, true);
       S4.util.emit(list, 's4-change', { tab: tab, index: all.indexOf(tab), panel: panelOf(tab) });
@@ -73,7 +67,7 @@ S4.register('tabs', function (scope) {
     var selected = all.filter(function (t) { return t.getAttribute('aria-selected') === 'true'; })[0] || all[0];
     all.forEach(function (t) {
       if (!t.querySelector('.s4-tab-label')) {
-        Array.prototype.slice.call(t.childNodes).forEach(function (n) {
+        [].slice.call(t.childNodes).forEach(function (n) {
           if (n.nodeType !== 3 || !n.nodeValue.trim()) return;
           var label = document.createElement('span');
           label.className = 's4-tab-label';

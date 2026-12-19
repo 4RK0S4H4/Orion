@@ -33,10 +33,12 @@ The six reports came from the Bank Reconciliation app (React, no orion.js). Judg
   removal is listed for an app that wrote it and that `check:api` fails without the 2.2.0 entry.
 
 ## Budgets
-Core css 45015 -> 45034 bytes gzip (budget 45056). Won back inside the files touched, with no change in behaviour: the
+Core css 45015 -> 45034 bytes gzip (budget 45056) on the round's own base; merged with round 117 (which took main to 45046),
+45041. Won back inside the files touched, with no change in behaviour: the
 checked checkbox's mask (the same check as the default mask), a transition overridden later and a `border: 0` on the
 checkbox box and the radio ring, the checkbox's `--_state` and the radio's default `--_ring` (set, never read), the
-checkbox's and radio's shared label rules, the top app bar's rule, the token. Core js untouched (40843 of 40960). The data
+checkbox's and radio's shared label rules, the top app bar's rule, the token; after round 117 merged, a text field rule that
+set its placeholder's opacity to the 0.85 the rule before it had already set. Core js untouched (40843 of 40960). The data
 pack's table.js gives a clicked row checkbox focus (a click on its label did; a few bytes, data 43.2 of 44 KB).
 
 ## Bends

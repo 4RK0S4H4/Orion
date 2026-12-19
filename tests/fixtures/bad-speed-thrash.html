@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Known Bad: Layout Thrash</title>
+<!-- Known-bad fixture (round 117, issue 24) for tests/speed.mjs. Pressing the button runs the classic read-after-write loop:
+     each of 240 boxes reads its own width right after the previous one wrote a new width, so the browser lays the page
+     out again 240 times inside one press. The speed test must fail it (forced layouts and input to next paint over
+     budget under a throttled CPU). Never "fix" it. -->
+<link rel="stylesheet" href="../../components/orion.core.min.css">
+<style>
+  .bt-grid { display: flex; flex-wrap: wrap; gap: 4px; padding: 16px; }
+  .bt-box { block-size: 24px; inline-size: 40px; background: var(--md-sys-color-surface-container-high); border-radius: 6px; }
+</style>
+</head>
+<body>
+<main style="padding: 16px">
+  <h1 class="s4-headline-medium">Thrash</h1>
+  <button class="s4-button" id="thrash" type="button">Resize Every Box</button>
+  <div class="bt-grid" id="grid"></div>
+</main>
+<script src="../../components/orion.core.min.js"></script>
+<script>
+  var grid = document.getElementById('grid');
+  for (var i = 0; i < 240; i++) { var b = document.createElement('div'); b.className = 'bt-box'; grid.appendChild(b); }
+  document.getElementById('thrash').addEventListener('click', function () {
+    grid.querySelectorAll('.bt-box').forEach(function (b, i) {
+      var w = b.offsetWidth;                         /* read: forces layout, because the last box just wrote */
+      b.style.inlineSize = (32 + ((w + i * 7) % 24)) + 'px';   /* write: dirties layout again */
+    });
+  });
+</script>
+</body>
+</html>

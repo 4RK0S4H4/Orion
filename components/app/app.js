@@ -16,9 +16,8 @@
      script (location.hash = '#forms') changes it; any open page closes first. */
 (function () {
   /* shared axis lives in motion/motion.js (S4.transition.sharedAxis) */
-  function sharedAxis(from, to, dir, state, onSwap, along) { return S4.transition.sharedAxis(from, to, dir, state, onSwap, along); }
 
-  function views(app) { return Array.prototype.slice.call(app.querySelectorAll('.s4-view[data-view]')); }
+  function views(app) { return [].slice.call(app.querySelectorAll('.s4-view[data-view]')); }
 
   /* the view itself takes the focus (never a field in it, decision 0049): a region named by its title */
   function focusView(view) {
@@ -35,18 +34,14 @@
     list.forEach(function (v) { if (v !== to && v !== from) v.hidden = true; });
     if (to === from || (!from && !to.hidden)) return true;
     /* the title and the scroll reset wait for the moment of the swap, so the old view doesn't jump while it fades out */
-    var a = document.activeElement, move = app._s4goFocus || !a || a === document.body || (from && from.contains(a));
+    var a = document.activeElement, move = app._s4goFocus || !a || a === document.body || (from && from.contains(a)), title = to.dataset.title, bar = app.querySelector('.s4-top-app-bar .s4-app-bar-title');
     app._s4goFocus = false;
-    sharedAxis(from, to, dir || 1, state, function () {
+    S4.transition.sharedAxis(from, to, dir || 1, state, function () {
       if (move) { to.hidden = false; focusView(to); }   /* the swap runs just before the view unhides */
-      var title = to.dataset.title, bar = app.querySelector('.s4-top-app-bar .s4-app-bar-title');
       if (title && bar) S4.transition.swap(bar, title);
       window.scrollTo({ top: 0, behavior: 'instant' });
       var body = app.querySelector(':scope > .s4-app-body'); if (body) body.scrollTop = 0;   /* data-window: the body scrolls, not the page */
-    }, (function () {   /* a title that changes fades with the views (round 0067) */
-      var bar = app.querySelector('.s4-top-app-bar .s4-app-bar-title');
-      return bar && to.dataset.title && to.dataset.title !== bar.textContent ? [bar] : [];
-    })());
+    }, bar && title && title !== bar.textContent ? [bar] : []);   /* a title that changes fades with the views (round 0067) */
     S4.util.emit(app, 's4-change', { view: name, previous: from ? from.dataset.view : null });
     return true;
   }
@@ -54,15 +49,14 @@
   function mirror(app, source, index) {
     app.querySelectorAll('.s4-nav-bar, .s4-nav-rail').forEach(function (nav) {
       if (nav === source || nav.closest('.s4-app') !== app) return;
-      var items = nav.querySelectorAll('.s4-nav-item');
-      items.forEach(function (x, i) { if (i === index) x.setAttribute('aria-current', 'page'); else x.removeAttribute('aria-current'); });
+      nav.querySelectorAll('.s4-nav-item').forEach(function (x, i) { if (i === index) x.setAttribute('aria-current', 'page'); else x.removeAttribute('aria-current'); });
     });
   }
 
   S4.app = {
     go: function (app, name) {
       var nav = app.querySelector('.s4-nav-bar, .s4-nav-rail');
-      var items = nav ? Array.prototype.slice.call(nav.querySelectorAll('.s4-nav-item')) : [];
+      var items = nav ? [].slice.call(nav.querySelectorAll('.s4-nav-item')) : [];
       var target = items.filter(function (x) { return x.dataset.view === name; })[0];
       app._s4goFocus = true;
       if (target) target.click(); else show(app, name, 1);
@@ -97,8 +91,6 @@
     a.addEventListener('click', function (e) { if (toMain(app)) e.preventDefault(); });
     document.body.insertBefore(a, document.body.firstChild);
   }
-  /* the view an app started on: the deep link, else the current destination, else the first view */
-  function name0(app, deep, cur, list) { return deep || (cur ? cur.dataset.view : list.length ? list[0].dataset.view : ''); }
 
   S4.register('app', function (scope) {
     S4.util.all(scope, '.s4-app').forEach(function (app) {
@@ -119,11 +111,9 @@
         if (t && bar) S4.transition.swap(bar, t);
         deep = hash;
       }
-      if (list.length) {
-        var name = deep || (cur ? cur.dataset.view : list[0].dataset.view);
-        list.forEach(function (v) { v.hidden = v.dataset.view !== name; });
-      }
-      var home = name0(app, deep, cur, list);
+      /* the view an app started on: the deep link, else the current destination, else the first view */
+      var home = deep || (cur ? cur.dataset.view : list.length ? list[0].dataset.view : '');
+      list.forEach(function (v) { v.hidden = v.dataset.view !== home; });
       window.addEventListener('hashchange', function () {
         if (!app.isConnected) return;
         var want = decodeURIComponent(location.hash.slice(1)).split('/')[0] || home;
@@ -141,7 +131,7 @@
       app.addEventListener('s4-change', function (e) {
         var nav = e.target;
         if (!nav.matches || !nav.matches('.s4-nav-bar, .s4-nav-rail') || !e.detail || !e.detail.item) return;
-        var items = Array.prototype.slice.call(nav.querySelectorAll('.s4-nav-item'));
+        var items = [].slice.call(nav.querySelectorAll('.s4-nav-item'));
         var prev = app._s4lastIndex;
         if (prev == null) {
           var visible = views(app).filter(function (v) { return !v.hidden; })[0];

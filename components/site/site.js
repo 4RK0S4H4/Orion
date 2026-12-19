@@ -122,7 +122,9 @@ S4.register('site', function (scope) {
     if (!S4.util.once(group, 'period')) return;
     function show(value) {
       var root = group.closest('[data-period-scope], .s4-site-section, main') || document;
-      root.querySelectorAll('[data-period-' + value + ']').forEach(function (el) { S4.transition.roll(el, el.getAttribute('data-period-' + value)); });   /* prices roll (decision 0093) */
+      /* prices roll (decision 0093). Every key's place is read before the first one changes: one layout, not one per key (issue 24) */
+      var els = root.querySelectorAll('[data-period-' + value + ']'), shown = [].map.call(els, function (el) { return el.getClientRects().length; });
+      els.forEach(function (el, i) { S4.transition.roll(el, el.getAttribute('data-period-' + value), shown[i]); });
     }
     group.addEventListener('s4-change', function (e) { if (e.detail && typeof e.detail.value === 'string') show(e.detail.value); });
     var on = group.querySelector('[aria-pressed="true"][value]');
