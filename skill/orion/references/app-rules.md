@@ -165,6 +165,10 @@ Orion is a language, not a kit of parts: design the app from what it does, then 
 - **Title Case** for labels: buttons, tabs, headings, column headers, menu items, field labels, chips, nav labels.
   Sentence case for sentences: helper and error text, snackbars, dialog questions ("Delete this bill?"), empty states.
 - Name actions by what happens ("Pay Bill", "Export to Excel"), and keep the same word through the flow (Archive → "Bill archived").
+- The words for empty states, errors, loading, snackbars and a question's answers, and which small words stay lowercase
+  in Title Case ("Continue to Payment"), are in `writing.md` (decision 0120). Every question is sentence case, a heading
+  or button that asks included. A question never asks "Are you sure?" and never answers OK, Yes or No (the page checker
+  fails both).
 
 ## Icons
 

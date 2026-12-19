@@ -11,7 +11,7 @@ first sight and numbers that roll. A chart without `data-chart` is drawn by the 
 
 <figure class="s4-chart" data-chart data-type="column" data-stack data-format="currency:USD" data-labels="Jul,Aug,Sep"
         data-series='[{"name":"Rent","values":[1400,1400,1400]},{"name":"Food","values":[540,610,580]}]'>
-  <figcaption class="s4-chart-title">Spending By Month</figcaption>
+  <figcaption class="s4-chart-title">Spending by Month</figcaption>
 </figure>
 
 <figure class="s4-chart" data-chart data-type="meter" data-values="7.2" data-max="12" data-target="6" data-name="Months"

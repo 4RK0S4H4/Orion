@@ -2731,7 +2731,7 @@ first sight and numbers that roll. A chart without `data-chart` is drawn by the 
 
 <figure class="s4-chart" data-chart data-type="column" data-stack data-format="currency:USD" data-labels="Jul,Aug,Sep"
         data-series='[{"name":"Rent","values":[1400,1400,1400]},{"name":"Food","values":[540,610,580]}]'>
-  <figcaption class="s4-chart-title">Spending By Month</figcaption>
+  <figcaption class="s4-chart-title">Spending by Month</figcaption>
 </figure>
 
 <figure class="s4-chart" data-chart data-type="meter" data-values="7.2" data-max="12" data-target="6" data-name="Months"
@@ -4615,7 +4615,7 @@ gap between the indicator and the track, rounded ends, and a stop dot at the end
 
 ```html
 <div class="s4-progress" data-value="0.62" aria-label="Q4 Budget Used"></div>              <!-- linear, determinate -->
-<div class="s4-progress" aria-label="Syncing With Your Bank"></div>                       <!-- linear, indeterminate -->
+<div class="s4-progress" aria-label="Syncing with Your Bank"></div>                       <!-- linear, indeterminate -->
 <div class="s4-progress" data-type="circular" data-value="0.4" aria-label="Scanning"></div>
 <div class="s4-progress" data-type="circular" aria-label="Loading Bills"></div>
 ```
@@ -4647,7 +4647,8 @@ a quarter arc). `:root[data-motion="reduced"]` (S4.motion's app switch) does the
 calm spatial spring, which the tokens already zero under reduced motion.
 
 **When to use what:** **linear** at the top of a surface or under the thing it describes (an upload, a budget); **circular**
-in a small space (a button, a card corner, a full-screen load). Use **determinate** whenever you know the fraction.
+in a small space (a button, a row, a card corner), never alone on an empty page (a skeleton goes there).
+Use **determinate** whenever you know the fraction.
 
 **Do**
 - Label it with what is happening ("Uploading Receipts"), and show the figure next to it when it means something

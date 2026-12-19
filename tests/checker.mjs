@@ -17,6 +17,7 @@
                         glass grows from the side away from its button, and that only fades (decision 0091)
      bad-question.html  a question a button opened that sits at the bottom of a wide window, not by its button (decision 0090)
      bad-question-centre.html  a question centred in the window (decision 0090)
+     bad-confirm-words.html  a dialog that asks "Are you sure?" with No and Yes, an inline confirm that answers OK (decision 0120)
      bad-fab-fold.html  an extended FAB whose label wraps letter by letter as it unfolds (issue 190)
      bad-switch-clip.html  tabs whose panels slide outside their card during Switch (issue 192)
      bad-select-place.html  a select whose list starts 12px in from its field (issue 193)
@@ -139,6 +140,8 @@ const CASES = [
   ['bad-emerge-plain.html', /mid-motion \(menu opening, (25|50|75)%\): not Emerge: the glass [^\n]*div#bm-sort moves or fades by itself/, 'a menu that only fades in, not with Emerge (decision 0091)'],
   ['bad-question.html', /the question "Delete this note\?" that "Delete Note" opened sits \d+px from it[^\n]*decision 0090/, 'a question a button opened that does not hang from it (decision 0090)'],
   ['bad-question-centre.html', /the question "Leave without saving\?" is centred in the window[^\n]*decision 0090/, 'a question centred in the window (decision 0090)'],
+  ['bad-confirm-words.html', /the question "Are you sure\?" answers "No" and "Yes"[^\n]*decision 0120/, 'a dialog that asks "Are you sure?" with No and Yes (decision 0120)'],
+  ['bad-confirm-words.html', /the question "Remove this tag\?" answers "OK"[^\n]*decision 0120/, 'an inline confirm that answers OK (decision 0120)'],
   ['bad-swap.html', /the control "Follow" swapped its words "Follow" to "Following" with nothing moving \(decision 0093/, 'a toggle whose label just changes (decision 0093)'],
   ['bad-switch-knob-size.html', /the knob of "Autopay" is not one size while it is touched or travelling[^\n]*\(size\)/, 'a switch knob that changes size mid-travel (decision 0100)'],
   ['bad-switch-knob-color.html', /the knob of "Autopay" is [^\n]* and unchecked, where it must be the accent[^\n]*\(color\)/, 'a switch knob that is not the accent while touched, or not on-primary when checked (decision 0100)'],
@@ -196,7 +199,7 @@ const CASES = [
   ['bad-pieces.html', /span#bp-frame\.bp-frame has data-fallback but no tile[^\n]*decision 0107/, 'a fallback frame with no tile (decision 0107)'],
   ['bad-flat-rows.html', /ul\.s4-list: its filled rows are 1\.0\d:1 from the surface they sit on, the same tone[^\n]*decision 0106/, 'a list whose rows are the tone of their box (decision 0106)'],
   ['bad-chart-hand.html', /svg#bh-chart is a chart drawn by hand \(\d+ marks, \d+ numbers\) in fixed colors \(#[0-9a-f]{6}[^\n]*decision 0118\) \(hand-made chart\)/, 'a chart drawn by hand in fixed colors (decision 0118)'],
-  ['bad-chart-no-table.html', /the chart "Spending By Month" \(figure#bn-chart[^\n]*has no table with its numbers \(data-no-table names no table[^\n]*decision 0118\) \(no table\)/, 'a chart with no table of its numbers (decision 0118)'],
+  ['bad-chart-no-table.html', /the chart "Spending by Month" \(figure#bn-chart[^\n]*has no table with its numbers \(data-no-table names no table[^\n]*decision 0118\) \(no table\)/, 'a chart with no table of its numbers (decision 0118)'],
   ['bad-tight-text.html', /p\.bt-lede: the last line of text is \d+px above [^\n]*section\.s4-pane\.bt-pane, so text touches what follows it[^\n]*decision 0106/, 'text touching the pane under it (decision 0106)'],
 ];
 const ran = {};

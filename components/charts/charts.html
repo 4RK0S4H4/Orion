@@ -21,13 +21,13 @@
   <p>The charts pack draws a chart that carries <code>data-chart</code>: lines and areas, columns and bars side by side or stacked, a donut and a meter, and sparks. Hover or tap a chart for its values, or focus it and use the arrow keys. Every chart has its numbers as a table. Try the Color control above: the series follow the accent, and with no accent they take a quiet palette.</p>
 
   <section class="ex-sec">
-    <h2>Lines And Areas</h2>
+    <h2>Lines and Areas</h2>
     <p>A trend over many points. The line is gently smoothed and never passes a value; the last value is written at its end.</p>
     <div class="cp-grid">
       <section class="s4-pane"><figure class="s4-chart" data-chart data-type="line" data-labels="Jun,Jul,Aug,Sep,Oct,Nov" data-values="4200,4650,4380,5120,5560,6240" data-format="currency:USD" data-name="Balance"><figcaption class="s4-chart-title">Balance</figcaption></figure></section>
-      <section class="s4-pane"><figure class="s4-chart" data-chart data-type="line" data-legend="toggle" data-labels="Jun,Jul,Aug,Sep,Oct,Nov" data-format="currency:USD" data-series='[{"name":"Income","values":[5200,5200,5600,5600,6100,6100]},{"name":"Spending","values":[3820,3640,3910,3760,4180,4240]},{"name":"Saved","values":[1380,1560,1690,1840,1920,1860]}]'><figcaption class="s4-chart-title">Income, Spending And Savings</figcaption></figure></section>
+      <section class="s4-pane"><figure class="s4-chart" data-chart data-type="line" data-legend="toggle" data-labels="Jun,Jul,Aug,Sep,Oct,Nov" data-format="currency:USD" data-series='[{"name":"Income","values":[5200,5200,5600,5600,6100,6100]},{"name":"Spending","values":[3820,3640,3910,3760,4180,4240]},{"name":"Saved","values":[1380,1560,1690,1840,1920,1860]}]'><figcaption class="s4-chart-title">Income, Spending and Savings</figcaption></figure></section>
       <section class="s4-pane"><figure class="s4-chart" data-chart data-type="area" data-labels="Mon,Tue,Wed,Thu,Fri,Sat,Sun" data-values="2.1,3.4,2.8,4.6,5.2,7.9,6.4" data-name="Hours"><figcaption class="s4-chart-title">Hours Listened</figcaption></figure></section>
-      <section class="s4-pane"><figure class="s4-chart" data-chart data-type="area" data-stack data-labels="Jan,Feb,Mar,Apr,May,Jun" data-series='[{"name":"Phone","values":[320,340,390,410,460,520]},{"name":"Desktop","values":[210,220,205,230,240,250]},{"name":"Tablet","values":[60,70,65,80,90,85]}]'><figcaption class="s4-chart-title">Visits By Device</figcaption></figure></section>
+      <section class="s4-pane"><figure class="s4-chart" data-chart data-type="area" data-stack data-labels="Jan,Feb,Mar,Apr,May,Jun" data-series='[{"name":"Phone","values":[320,340,390,410,460,520]},{"name":"Desktop","values":[210,220,205,230,240,250]},{"name":"Tablet","values":[60,70,65,80,90,85]}]'><figcaption class="s4-chart-title">Visits by Device</figcaption></figure></section>
     </div>
   </section>
 
@@ -37,8 +37,8 @@
     <div class="cp-grid">
       <section class="s4-pane"><figure class="s4-chart" data-chart data-type="column" id="cp-week" data-labels="Mon,Tue,Wed,Thu,Fri,Sat,Sun" data-values="18,24,21,30,26,12,9" data-name="Orders"><figcaption class="s4-chart-title">Orders This Week</figcaption></figure>
         <div class="s4-row"><button class="s4-button" data-variant="tonal" data-size="s" type="button" id="cp-next">Next Week</button></div></section>
-      <section class="s4-pane"><figure class="s4-chart" data-chart data-type="column" data-labels="Q1,Q2,Q3,Q4" data-series='[{"name":"2025","values":[42,51,48,63]},{"name":"2026","values":[55,58,67,74]}]'><figcaption class="s4-chart-title">Orders Per Quarter</figcaption></figure></section>
-      <section class="s4-pane"><figure class="s4-chart" data-chart data-type="column" data-stack data-format="currency:USD" data-labels="Jul,Aug,Sep,Oct,Nov" data-series='[{"name":"Rent","values":[1400,1400,1400,1400,1450]},{"name":"Food","values":[540,610,580,620,660]},{"name":"Travel","values":[120,480,90,210,310]},{"name":"Software","values":[180,180,190,180,180]}]'><figcaption class="s4-chart-title">Spending By Month</figcaption></figure></section>
+      <section class="s4-pane"><figure class="s4-chart" data-chart data-type="column" data-labels="Q1,Q2,Q3,Q4" data-series='[{"name":"2025","values":[42,51,48,63]},{"name":"2026","values":[55,58,67,74]}]'><figcaption class="s4-chart-title">Orders per Quarter</figcaption></figure></section>
+      <section class="s4-pane"><figure class="s4-chart" data-chart data-type="column" data-stack data-format="currency:USD" data-labels="Jul,Aug,Sep,Oct,Nov" data-series='[{"name":"Rent","values":[1400,1400,1400,1400,1450]},{"name":"Food","values":[540,610,580,620,660]},{"name":"Travel","values":[120,480,90,210,310]},{"name":"Software","values":[180,180,190,180,180]}]'><figcaption class="s4-chart-title">Spending by Month</figcaption></figure></section>
     </div>
   </section>
 
@@ -47,18 +47,18 @@
     <p>Ranking things with long names. A name sits beside its bar when it fits in two fifths of the width, and above it when it does not; it is never cut.</p>
     <div class="cp-grid">
       <section class="s4-pane"><figure class="s4-chart" data-chart data-type="bar" data-format="currency:USD" data-labels="Iron Mountain Records Management,Comcast Business,Uline,Staples,Adobe" data-values="1240,389,218,72,60" data-name="Amount"><figcaption class="s4-chart-title">Largest Bills This Month</figcaption></figure></section>
-      <section class="s4-pane"><figure class="s4-chart" data-chart data-type="bar" data-labels="Design,Engineering,Support" data-series='[{"name":"Hired","values":[4,9,3]},{"name":"Open","values":[2,5,1]}]'><figcaption class="s4-chart-title">Roles By Team</figcaption></figure></section>
-      <section class="s4-pane"><figure class="s4-chart" data-chart data-type="bar" data-stack data-labels="North,South,East,West" data-series='[{"name":"On Time","values":[182,140,121,96]},{"name":"Late","values":[14,22,9,18]},{"name":"Lost","values":[2,4,1,3]}]'><figcaption class="s4-chart-title">Deliveries By Region</figcaption></figure></section>
+      <section class="s4-pane"><figure class="s4-chart" data-chart data-type="bar" data-labels="Design,Engineering,Support" data-series='[{"name":"Hired","values":[4,9,3]},{"name":"Open","values":[2,5,1]}]'><figcaption class="s4-chart-title">Roles by Team</figcaption></figure></section>
+      <section class="s4-pane"><figure class="s4-chart" data-chart data-type="bar" data-stack data-labels="North,South,East,West" data-series='[{"name":"On Time","values":[182,140,121,96]},{"name":"Late","values":[14,22,9,18]},{"name":"Lost","values":[2,4,1,3]}]'><figcaption class="s4-chart-title">Deliveries by Region</figcaption></figure></section>
     </div>
   </section>
 
   <section class="ex-sec">
-    <h2>Donut And Meter</h2>
+    <h2>Donut and Meter</h2>
     <p>A donut shows the parts of one whole, five at most. A meter is one reading against what it is out of (<code>data-max</code>), with a mark for a target (<code>data-target</code>); its parts may be named.</p>
     <div class="cp-grid">
-      <section class="s4-pane"><figure class="s4-chart" data-chart data-type="donut" data-labels="Rent,Food,Travel,Software" data-values="1400,620,310,180" data-format="currency:USD" data-total-label="This Month"><figcaption class="s4-chart-title">Where The Money Went</figcaption></figure></section>
+      <section class="s4-pane"><figure class="s4-chart" data-chart data-type="donut" data-labels="Rent,Food,Travel,Software" data-values="1400,620,310,180" data-format="currency:USD" data-total-label="This Month"><figcaption class="s4-chart-title">Where the Money Went</figcaption></figure></section>
       <section class="s4-pane"><figure class="s4-chart" data-chart data-type="meter" id="cp-meter" data-values="7.2" data-max="12" data-target="6" data-name="Months" data-total-label="of 12 months"><figcaption class="s4-chart-title">Runway</figcaption></figure></section>
-      <section class="s4-pane"><figure class="s4-chart" data-chart data-type="meter" data-labels="Photos,Music,Apps" data-values="38,21,12" data-max="128" data-format="number" data-total-label="of 128 GB"><figcaption class="s4-chart-title">Storage On This Phone</figcaption></figure></section>
+      <section class="s4-pane"><figure class="s4-chart" data-chart data-type="meter" data-labels="Photos,Music,Apps" data-values="38,21,12" data-max="128" data-format="number" data-total-label="of 128 GB"><figcaption class="s4-chart-title">Storage on This Phone</figcaption></figure></section>
     </div>
   </section>
 
