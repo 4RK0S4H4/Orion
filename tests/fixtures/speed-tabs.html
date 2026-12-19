@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en" data-gray="warm" data-corners="soft">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Speed Fixture: Tabs That Draw When Shown</title>
+<!-- Speed fixture (round 117, issue 24), measured by tests/speed.mjs. Not a known-bad page: a faithful stand-in for an owner's app
+     that CI cannot check out. It has that app's shape, written here from scratch: the lean bundle (core, data and inputs packs),
+     the app shell with a nav rail, a top app bar and a nav bar, five views, and a script that draws each view again (innerHTML)
+     the moment it is shown, so a tab switch re-creates its content: a hero with a small picture, a checklist, segmented lists,
+     a week strip and a ring; a shopping list of 50 rows with checkboxes; a pantry of 35 rows, each with its own three-option
+     connected button group; a cookbook list. Keep the counts: they are what the tab switch is measured on. -->
+<link rel="stylesheet" href="../../components/orion.core.min.css">
+<link rel="stylesheet" href="../../components/orion.data.min.css">
+<link rel="stylesheet" href="../../components/orion.inputs.min.css">
+<style>
+  .sf-hero { display: grid; gap: 12px; padding: 16px; border-radius: 28px; background: var(--md-sys-color-surface-container); }
+  .sf-hero-top { display: flex; gap: 16px; align-items: center; }
+  .sf-art { inline-size: 72px; block-size: 72px; flex: none; }
+  .sf-strip { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+  .sf-day { display: grid; place-items: center; padding: 8px 0; border-radius: 12px; background: var(--md-sys-color-surface-container-low); }
+  .sf-day[data-today] { background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }
+  .sf-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .sf-tile { inline-size: 40px; block-size: 40px; }
+</style>
+</head>
+<body>
+<div class="s4-app">
+  <nav class="s4-nav-rail" aria-label="Main">
+    <div class="s4-nav-rail-items">
+      <a class="s4-nav-item" href="#home" data-view="home" aria-current="page"><span class="s4-nav-indicator"><span class="s4-icon" data-icon="home"></span></span><span class="s4-nav-label">Home</span></a>
+      <a class="s4-nav-item" href="#week" data-view="week"><span class="s4-nav-indicator"><span class="s4-icon" data-icon="calendar"></span></span><span class="s4-nav-label">Week</span></a>
+      <a class="s4-nav-item" href="#list" data-view="list"><span class="s4-nav-indicator"><span class="s4-icon" data-icon="cart"></span></span><span class="s4-nav-label">List</span></a>
+      <a class="s4-nav-item" href="#stock" data-view="stock"><span class="s4-nav-indicator"><span class="s4-icon" data-icon="archive"></span></span><span class="s4-nav-label">Stock</span></a>
+      <a class="s4-nav-item" href="#book" data-view="book"><span class="s4-nav-indicator"><span class="s4-icon" data-icon="book"></span></span><span class="s4-nav-label">Book</span></a>
+    </div>
+  </nav>
+  <div class="s4-app-body">
+    <header class="s4-top-app-bar">
+      <div class="s4-app-bar-title-group"><h1 class="s4-app-bar-title">Home</h1></div>
+      <div class="s4-app-bar-actions"><button class="s4-icon-button" type="button" aria-label="Settings" data-tooltip="Settings"><span class="s4-icon" data-icon="settings"></span></button></div>
+    </header>
+    <main class="s4-content" data-width="reading">
+      <section class="s4-view" data-view="home" data-title="Home" id="v-home"></section>
+      <section class="s4-view" data-view="week" data-title="Week" id="v-week" hidden></section>
+      <section class="s4-view" data-view="list" data-title="Shopping List" id="v-list" hidden></section>
+      <section class="s4-view" data-view="stock" data-title="Stock" id="v-stock" hidden></section>
+      <section class="s4-view" data-view="book" data-title="Book" id="v-book" hidden></section>
+    </main>
+  </div>
+  <nav class="s4-nav-bar" aria-label="Main">
+    <a class="s4-nav-item" href="#home" data-view="home" aria-current="page"><span class="s4-nav-indicator"><span class="s4-icon" data-icon="home"></span></span><span class="s4-nav-label">Home</span></a>
+    <a class="s4-nav-item" href="#week" data-view="week"><span class="s4-nav-indicator"><span class="s4-icon" data-icon="calendar"></span></span><span class="s4-nav-label">Week</span></a>
+    <a class="s4-nav-item" href="#list" data-view="list"><span class="s4-nav-indicator"><span class="s4-icon" data-icon="cart"></span></span><span class="s4-nav-label">List</span></a>
+    <a class="s4-nav-item" href="#stock" data-view="stock"><span class="s4-nav-indicator"><span class="s4-icon" data-icon="archive"></span></span><span class="s4-nav-label">Stock</span></a>
+    <a class="s4-nav-item" href="#book" data-view="book"><span class="s4-nav-indicator"><span class="s4-icon" data-icon="book"></span></span><span class="s4-nav-label">Book</span></a>
+  </nav>
+</div>
+<script src="../../components/assets/icons-app.js"></script>
+<script src="../../components/orion.core.min.js"></script>
+<script src="../../components/orion.data.min.js"></script>
+<script src="../../components/orion.inputs.min.js"></script>
+<script>
+(function () {
+  var NAMES = ['Lentil Stew', 'Green Curry', 'Baked Ziti', 'Fish Tacos', 'Pho', 'Shakshuka', 'Bibimbap', 'Risotto', 'Chili', 'Paella', 'Ramen', 'Falafel'];
+  var AISLES = ['Produce', 'Dairy', 'Bakery', 'Pantry', 'Frozen', 'Spices'];
+  var DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  var icon = function (n) { return '<span class="s4-icon" data-icon="' + n + '"></span>'; };
+  /* a small picture of a plate: a few circles and paths, like an app's own art */
+  var art = function (k) {
+    var s = '<svg class="sf-art" viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="34" fill="currentColor" opacity=".12"/><circle cx="36" cy="36" r="26" fill="none" stroke="currentColor" stroke-width="2"/>';
+    for (var i = 0; i < 9; i++) s += '<circle cx="' + (24 + ((i * 7 + k) % 24)) + '" cy="' + (24 + ((i * 11 + k) % 24)) + '" r="' + (3 + (i % 3)) + '" fill="currentColor" opacity=".5"/>';
+    return s + '<path d="M14 54 Q36 64 58 54" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
+  };
+  var row = function (head, sub, lead, trail) { return '<li><div class="s4-list-item">' + (lead ? '<span class="s4-list-leading">' + lead + '</span>' : '') + '<span class="s4-list-content"><span class="s4-list-headline">' + head + '</span>' + (sub ? '<span class="s4-list-supporting">' + sub + '</span>' : '') + '</span>' + (trail ? '<span class="s4-list-trailing">' + trail + '</span>' : '') + '</div></li>'; };
+  var check = function (head, sub, on) { return '<li><label class="s4-list-item"><span class="s4-list-leading"><span class="s4-checkbox"><input type="checkbox"' + (on ? ' checked' : '') + '><span class="s4-checkbox-box"></span></span></span><span class="s4-list-content"><span class="s4-list-headline">' + head + '</span>' + (sub ? '<span class="s4-list-supporting">' + sub + '</span>' : '') + '</span></label></li>'; };
+  var tile = function (k) { return '<svg class="sf-tile" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="currentColor" opacity=".14"/><circle cx="20" cy="20" r="' + (8 + k % 5) + '" fill="currentColor" opacity=".45"/></svg>'; };
+  var draws = 0;
+  var VIEWS = {
+    home: function () {
+      var d = draws++ % 7, steps = '';
+      for (var i = 0; i < 5; i++) steps += check('Step ' + (i + 1) + ': get the ' + NAMES[(i + d) % 12].toLowerCase() + ' going', i % 2 ? 'About 10 minutes' : '', i < 2);
+      var strip = DAYS.map(function (n, i) { return '<div class="sf-day"' + (i === d ? ' data-today' : '') + '><span class="s4-label-medium">' + n + '</span><span class="s4-title-medium s4-num">' + (14 + i) + '</span></div>'; }).join('');
+      return '<div class="s4-stack"><h2 class="s4-headline-large s4-emphasized">' + DAYS[d] + '</h2>' +
+        '<section class="sf-hero"><div class="sf-hero-top">' + art(d) + '<div><p class="s4-label-large">Tonight</p><h3 class="s4-headline-small s4-emphasized">' + NAMES[d] + '</h3><p class="s4-body-medium">Ready in 35 minutes</p></div></div>' +
+        '<div class="s4-row"><button class="s4-button" type="button">' + icon('play') + 'Start Cooking</button><button class="s4-button" data-color="neutral" data-variant="text" type="button">Open Recipe</button></div></section>' +
+        '<section><h2 class="s4-title-large">Tonight</h2><ul class="s4-list" data-style="segmented" aria-label="Tonight">' + steps + '</ul></section>' +
+        '<section><h2 class="s4-title-large">Lunch</h2><ul class="s4-list" data-style="segmented" aria-label="Lunch">' + row(NAMES[(d + 3) % 12], 'Eaten cold', tile(d), icon('chevron-right')) + '</ul></section>' +
+        '<section><h2 class="s4-title-large">This Week</h2><div class="sf-pair">' + [0, 1].map(function (k) { return '<div class="s4-card" data-variant="filled"><div class="s4-card-content">' + art(k + d) + '<h3 class="s4-title-medium">' + NAMES[(d + k * 5) % 12] + '</h3><p class="s4-body-small">Dinner ' + 'AB'[k] + '</p></div></div>'; }).join('') + '</div></section>' +
+        '<section><h2 class="s4-title-large">The Week</h2><div class="sf-strip">' + strip + '</div></section>' +
+        '<section class="s4-row"><div class="s4-ring" data-size="s" data-value="0.' + (3 + d) + '" aria-label="List progress"><span class="s4-ring-value">' + (3 + d) + '</span></div><p class="s4-body-medium">Items in the cart for Sunday.</p></section>' +
+        '<section><h2 class="s4-title-large">Tomorrow</h2><ul class="s4-list" data-style="segmented" aria-label="Tomorrow">' + row(NAMES[(d + 4) % 12], 'Lunch', tile(d + 1), '') + row(NAMES[(d + 6) % 12], 'Dinner B', tile(d + 2), '') + '</ul></section></div>';
+    },
+    week: function () {
+      var out = '';
+      for (var w = 0; w < 4; w++) {
+        out += '<section class="s4-pane"><h2 class="s4-pane-title">Week ' + (w + 1) + '</h2><ul class="s4-list" aria-label="Week ' + (w + 1) + '">' +
+          row('Dinner A: ' + NAMES[(w * 2) % 12], 'Mon to Wed', tile(w), icon('chevron-right')) + row('Dinner B: ' + NAMES[(w * 2 + 1) % 12], 'Thu to Sat', tile(w + 1), icon('chevron-right')) + row('Prep', 'Sunday', tile(w + 2), icon('chevron-right')) + '</ul></section>';
+      }
+      return '<div class="s4-stack">' + out + '</div>';
+    },
+    list: function () {
+      var out = '<div class="s4-stack"><div class="s4-button-group" data-connected data-select="single" data-fit="content" aria-label="Week"><button class="s4-button" type="button" value="this" aria-pressed="true">This Week</button><button class="s4-button" type="button" value="next">Next Week</button></div><ul class="s4-list" data-style="segmented" aria-label="Shopping list">';
+      for (var i = 0; i < 50; i++) { if (!(i % 9)) out += '<li class="s4-list-subheader">' + AISLES[(i / 9) | 0] + '</li>'; out += check(NAMES[i % 12] + ' item ' + (i + 1), i % 3 ? '' : 'For dinner ' + 'AB'[i % 2], i % 4 === 0); }
+      return out + '</ul></div>';
+    },
+    stock: function () {
+      var out = '<div class="s4-stack"><div class="s4-chip-set" data-select="single" data-scroll aria-label="Show"><button class="s4-chip" data-type="filter" type="button" value="all" aria-pressed="true">All</button><button class="s4-chip" data-type="filter" type="button" value="low" aria-pressed="false">Low or Out</button><button class="s4-chip" data-type="filter" type="button" value="week" aria-pressed="false">This Week</button></div><ul class="s4-list" data-style="segmented" aria-label="Stock">';
+      for (var i = 0; i < 35; i++) {
+        if (!(i % 6)) out += '<li class="s4-list-subheader">' + AISLES[(i / 6) | 0] + '</li>';
+        var on = ['have', 'low', 'out'][i % 3];
+        out += '<li><div class="s4-list-item"><span class="s4-list-content"><span class="s4-list-headline">Staple ' + (i + 1) + '</span>' + (i % 2 ? '<span class="s4-list-supporting">Needed for dinner A</span>' : '') + '</span><span class="s4-list-trailing"><div class="s4-button-group" data-connected data-select="single" data-size="xs" aria-label="Staple ' + (i + 1) + '">' +
+          ['have', 'low', 'out'].map(function (v) { return '<button class="s4-button" type="button" value="' + v + '"' + (v === on ? ' aria-pressed="true"' : '') + '>' + (v === on ? icon('check') : '') + v.charAt(0).toUpperCase() + v.slice(1) + '</button>'; }).join('') + '</div></span></div></li>';
+      }
+      return out + '</ul></div>';
+    },
+    book: function () {
+      var out = '<div class="s4-stack"><ul class="s4-list" data-style="segmented" aria-label="Recipes">';
+      NAMES.forEach(function (n, i) { out += '<li><button class="s4-list-item" type="button"><span class="s4-list-leading">' + tile(i) + '</span><span class="s4-list-content"><span class="s4-list-headline">' + n + '</span><span class="s4-list-supporting">' + (20 + i * 5) + ' minutes</span></span><span class="s4-list-trailing">' + icon('chevron-right') + '</span></button></li>'; });
+      return out + '</ul></div>';
+    }
+  };
+  var draw = function (v) { v.innerHTML = VIEWS[v.dataset.view](); };
+  /* a view is drawn again whenever it is shown, so a switch always reflects the latest data */
+  var watch = new MutationObserver(function (records) { records.forEach(function (r) { if (!r.target.hidden) draw(r.target); }); });
+  document.querySelectorAll('.s4-view').forEach(function (v) { draw(v); watch.observe(v, { attributes: true, attributeFilter: ['hidden'] }); });
+})();
+</script>
+</body>
+</html>
