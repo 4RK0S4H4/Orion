@@ -1,6 +1,6 @@
 # Foundations
 
-Written: color, typography, shape, spacing, elevation, motion (Phase 3), glass (Phase 4). Accessibility (Phase 4).
+Written: color, typography, shape, spacing, elevation, motion (Phase 3), glass (Phase 4). Accessibility (Phase 4). Writing (round 121).
 
 - `color.md`: seed, scheme variants, roles, contrast levels, monochrome default
 - `typography.md`: Inter, the type scale, emphasized weights, numbers and tabular figures, capitalisation
@@ -10,3 +10,4 @@ Written: color, typography, shape, spacing, elevation, motion (Phase 3), glass (
 - `motion.md`: springs, the calm variants, and the transition patterns (the eight named patterns: State, Ink, Morph, Bend, Reveal, Emerge, Switch, Loop; everything glass emerges out of its cause, views switch on a shared axis)
 - `glass.md`: where glass is allowed, stacking limits, contrast guarantees and fallbacks
 - `accessibility.md`: contrast, focus, targets, reduced motion and transparency, forced colors
+- `writing.md`: the voice, Title Case for labels, and the words for empty states, errors, loading, success snackbars and destructive confirmations

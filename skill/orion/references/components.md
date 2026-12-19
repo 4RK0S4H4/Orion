@@ -4566,7 +4566,7 @@ gap between the indicator and the track, rounded ends, and a stop dot at the end
 
 ```html
 <div class="s4-progress" data-value="0.62" aria-label="Q4 Budget Used"></div>              <!-- linear, determinate -->
-<div class="s4-progress" aria-label="Syncing With Your Bank"></div>                       <!-- linear, indeterminate -->
+<div class="s4-progress" aria-label="Syncing with Your Bank"></div>                       <!-- linear, indeterminate -->
 <div class="s4-progress" data-type="circular" data-value="0.4" aria-label="Scanning"></div>
 <div class="s4-progress" data-type="circular" aria-label="Loading Bills"></div>
 ```
@@ -4598,7 +4598,8 @@ a quarter arc). `:root[data-motion="reduced"]` (S4.motion's app switch) does the
 calm spatial spring, which the tokens already zero under reduced motion.
 
 **When to use what:** **linear** at the top of a surface or under the thing it describes (an upload, a budget); **circular**
-in a small space (a button, a card corner, a full-screen load). Use **determinate** whenever you know the fraction.
+in a small space (a button, a row, a card corner), never alone on an empty page (a skeleton goes there).
+Use **determinate** whenever you know the fraction.
 
 **Do**
 - Label it with what is happening ("Uploading Receipts"), and show the figure next to it when it means something

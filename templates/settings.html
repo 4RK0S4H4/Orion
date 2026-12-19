@@ -273,7 +273,7 @@
             <ul class="s4-list" aria-label="Account">
               <li class="s4-list-subheader">Account</li>
               <li><a class="s4-list-item" href="#profile"><span class="s4-list-leading"><span class="s4-icon" data-icon="account"></span></span><span class="s4-list-content"><span class="s4-list-headline">Profile</span><span class="s4-list-supporting">maren.holt@fieldpost.co.uk</span></span><span class="s4-list-trailing"><span class="s4-icon" data-icon="chevron-right"></span></span></a></li>
-              <li><a class="s4-list-item" href="#atlas"><span class="s4-list-leading"><span class="s4-icon" data-icon="share"></span></span><span class="s4-list-content"><span class="s4-list-headline">Share With the County Recorder</span><span class="s4-list-supporting">Rare birds only, with the place blurred to 1 km</span></span><span class="s4-list-trailing"><span class="s4-list-supporting">On</span><span class="s4-icon" data-icon="chevron-right"></span></span></a></li>
+              <li><a class="s4-list-item" href="#atlas"><span class="s4-list-leading"><span class="s4-icon" data-icon="share"></span></span><span class="s4-list-content"><span class="s4-list-headline">Share with the County Recorder</span><span class="s4-list-supporting">Rare birds only, with the place blurred to 1 km</span></span><span class="s4-list-trailing"><span class="s4-list-supporting">On</span><span class="s4-icon" data-icon="chevron-right"></span></span></a></li>
               <li><button class="s4-list-item" type="button" id="export"><span class="s4-list-leading"><span class="s4-icon" data-icon="export"></span></span><span class="s4-list-content"><span class="s4-list-headline">Export Every Recording</span><span class="s4-list-supporting">412 WAV files and a spreadsheet of sightings</span></span></button></li>
               <li><button class="s4-list-item" type="button" id="signout"><span class="s4-list-leading"><span class="s4-icon" data-icon="logout"></span></span><span class="s4-list-content"><span class="s4-list-headline">Sign Out</span></span></button></li>
             </ul>
@@ -384,7 +384,7 @@ drawStore();
 
 $('export').addEventListener('click', function () { S4.snackbar('Preparing 412 recordings. We’ll email Maren a link when it’s ready.'); });
 $('signout').addEventListener('click', function () { S4.snackbar('Signed out. Your recordings stay on this phone until you sign in again.'); });
-document.getElementById('confirm-delete').addEventListener('close', function () { if (this.returnValue === 'delete') S4.snackbar('Your notebook is being deleted.'); });
+document.getElementById('confirm-delete').addEventListener('close', function () { if (this.returnValue === 'delete') S4.snackbar('Your notebook is being deleted'); });
 </script>
 </body>
 </html>

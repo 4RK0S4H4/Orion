@@ -69,7 +69,7 @@
     <header class="s4-top-app-bar">
       <div class="s4-app-bar-title-group"><h1 class="s4-app-bar-title">Relay</h1></div>
       <div class="s4-app-bar-actions">
-        <button class="s4-icon-button" type="button" aria-label="Search And Commands" data-tooltip="Search And Commands" data-palette><span class="s4-icon" data-icon="search"></span></button>
+        <button class="s4-icon-button" type="button" aria-label="Search and Commands" data-tooltip="Search and Commands" data-palette><span class="s4-icon" data-icon="search"></span></button>
         <button class="s4-icon-button" type="button" aria-label="Notifications" data-tooltip="Notifications"><span class="s4-icon" data-icon="notifications"></span></button>
       </div>
     </header>
@@ -142,13 +142,13 @@
               <!-- Reply and Note open in place, under the thread (decision 0047) -->
               <div class="s4-expand" id="reply" data-variant="inset" data-group="respond" hidden>
                 <form class="s4-expand-body" data-sent="Reply sent">
-                  <div class="s4-text-field"><textarea id="reply-text" rows="4" required></textarea><label for="reply-text" id="reply-label">Reply To Grace</label></div>
-                  <div class="s4-expand-actions"><button class="s4-button" data-variant="text" type="button" data-expand-close="cancel">Cancel</button><button class="s4-button" data-variant="filled" type="submit">Send And Solve</button></div>
+                  <div class="s4-text-field"><textarea id="reply-text" rows="4" required></textarea><label for="reply-text" id="reply-label">Reply to Grace</label></div>
+                  <div class="s4-expand-actions"><button class="s4-button" data-variant="text" type="button" data-expand-close="cancel">Cancel</button><button class="s4-button" data-variant="filled" type="submit">Send and Solve</button></div>
                 </form>
               </div>
               <div class="s4-expand" id="note" data-variant="inset" data-group="respond" hidden>
                 <form class="s4-expand-body" data-sent="Note added for the team">
-                  <div class="s4-text-field"><textarea id="note-text" rows="3" required></textarea><label for="note-text">Note For The Team</label></div>
+                  <div class="s4-text-field"><textarea id="note-text" rows="3" required></textarea><label for="note-text">Note for the Team</label></div>
                   <div class="s4-expand-actions"><button class="s4-button" data-variant="text" type="button" data-expand-close="cancel">Cancel</button><button class="s4-button" type="submit">Add Note</button></div>
                 </form>
               </div>
@@ -185,7 +185,7 @@
           </ul>
           <div data-when="error" class="s4-empty">
             <span class="s4-empty-icon"><span class="s4-icon" data-icon="warning"></span></span>
-            <h2 class="s4-empty-title">Couldn’t Reach The Customer List</h2>
+            <h2 class="s4-empty-title">Couldn’t Reach the Customer List</h2>
             <p class="s4-empty-text">Billing is slow to answer right now. Tickets still work.</p>
             <button class="s4-button" data-variant="tonal" type="button" data-retry>Try Again</button>
           </div>
@@ -201,8 +201,8 @@
   </nav>
 </div>
 <div class="s4-menu" id="rl-more" aria-label="Ticket Actions">
-  <button class="s4-menu-item" type="button" id="do-assign"><span class="s4-icon" data-icon="person"></span>Hand To Billing</button>
-  <button class="s4-menu-item" type="button"><span class="s4-icon" data-icon="link"></span>Merge With Another</button>
+  <button class="s4-menu-item" type="button" id="do-assign"><span class="s4-icon" data-icon="person"></span>Hand to Billing</button>
+  <button class="s4-menu-item" type="button"><span class="s4-icon" data-icon="link"></span>Merge with Another Ticket</button>
   <hr class="s4-menu-divider">
   <button class="s4-menu-item" type="button" id="do-solve"><span class="s4-icon" data-icon="check"></span>Mark Solved</button>
 </div>
@@ -227,21 +227,21 @@ S4.theme.restore('orion-template-theme', { mode: 'system', seed: '#4f46e5', surf
 var T = {
   t0: { id: '#48207', topic: 'Printing', name: 'Ana Ribeiro', first: 'Ana', av: 'AR', subject: 'Labels print upside down', plan: 'Pro', company: 'Cerâmica Ribeiro', since: 'Mar 2024', pay: '$79/mo', orders: '1,240/mo', left: '1h 12m left', used: '60%', tone: 'warning', what: 'First reply promised in 3 hours (Pro)',
     thread: [['them', 'Since this morning every label on our Zebra ZD421 comes out flipped. Nothing changed on our side.', 'Ana · 8:02'], ['note', 'Firmware 3.2 went out to Zebra printers last night. Two more shops reported this. Eng is on it.', 'Jonas, Engineering · 8:40']],
-    suggest: ['Known Issue, Fix Today|this came from last night’s printer update. A fix goes out today.', 'Rotate In Settings|until the fix lands, turn on Rotate 180° under Settings, Printing.', 'Ask For A Test Print|could you print the test label from Settings, Printing and send a photo?'],
+    suggest: ['Known Issue, Fix Today|this came from last night’s printer update. A fix goes out today.', 'Rotate in Settings|until the fix lands, turn on Rotate 180° under Settings, Printing.', 'Ask for a Test Print|could you print the test label from Settings, Printing and send a photo?'],
     others: ['Return labels missing logo · Solved', 'Invoice in euros · Solved'] },
   t1: { id: '#48211', topic: 'Integrations', name: 'Tomás Vidal', first: 'Tomás', av: 'TV', subject: 'Can’t connect my Shopify store', plan: 'Free', company: 'Vidal Surf', since: 'Nov 2026', pay: 'Free', orders: '38/mo', left: '3h 40m left', used: '8%', tone: 'primary', what: 'First reply promised in 4 hours (Free)',
     thread: [['them', 'The connect button spins and then nothing happens. I tried Chrome and Safari.', 'Tomás · 9:51']],
-    suggest: ['Allow Pop-Ups|Shopify opens in a pop-up. Allowing pop-ups for Parcel usually fixes it.', 'Reinstall The App|please remove Parcel from Shopify and add it again from our site.', 'Ask For A Recording|could you send a short screen recording of what happens?'], others: [] },
+    suggest: ['Allow Pop-Ups|Shopify opens in a pop-up. Allowing pop-ups for Parcel usually fixes it.', 'Reinstall the App|please remove Parcel from Shopify and add it again from our site.', 'Ask for a Recording|could you send a short screen recording of what happens?'], others: [] },
   t2: { id: '#48213', topic: 'Billing', name: 'Grace Okafor', first: 'Grace', av: 'GO', subject: 'Charged twice for November', plan: 'Business', company: 'Okafor Home', since: 'Jan 2023', pay: '$249/mo', orders: '6,900/mo', left: '20 min late', used: '100%', tone: 'error', what: 'First reply promised in 1 hour (Business)',
     thread: [['them', 'Two charges of $249 on the same day. Please refund one. Receipts attached.', 'Grace · 9:20'], ['me', 'Thanks Grace, looking at this now.', 'Auto-reply · 9:20']],
-    suggest: ['Refund Issued|I’ve refunded the duplicate $249. It shows on your card in 3 to 5 days.', 'Hand To Billing|I’ve passed this to our billing team, who will write to you today.', 'Ask For Card Digits|Could you send the last four digits of the card that was charged?'],
+    suggest: ['Refund Issued|I’ve refunded the duplicate $249. It shows on your card in 3 to 5 days.', 'Hand to Billing|I’ve passed this to our billing team, who will write to you today.', 'Ask for Card Digits|Could you send the last four digits of the card that was charged?'],
     others: ['Add a second warehouse · Solved', 'Export to Xero · Solved', 'Customs forms for Canada · Solved'] },
   t3: { id: '#48190', topic: 'Import', name: 'Henrik Larsen', first: 'Henrik', av: 'HL', subject: 'Bulk import stops at row 312', plan: 'Pro', company: 'Larsen Cycles', since: 'Aug 2025', pay: '$79/mo', orders: '820/mo', left: '6h 05m left', used: '25%', tone: 'primary', what: 'First reply promised in 8 hours (Pro, weekend)',
     thread: [['them', 'CSV attached. The first 311 orders went in fine, then it stops with no message.', 'Henrik · Sat 22:14']],
-    suggest: ['Comma In Row 312|row 312 has a comma inside the address. Quote that field and import again.', 'Split The File|splitting the file at row 312 will get the rest in while we look.'], others: ['Weight units in pounds · Solved'] },
+    suggest: ['Comma in Row 312|row 312 has a comma inside the address. Quote that field and import again.', 'Split the File|splitting the file at row 312 will get the rest in while we look.'], others: ['Weight units in pounds · Solved'] },
   t4: { id: '#48176', topic: 'Feature Request', name: 'Mei Tanaka', first: 'Mei', av: 'MT', subject: 'Delivery windows on the tracking page', plan: 'Business', company: 'Tanaka Tea', since: 'Jun 2022', pay: '$249/mo', orders: '3,100/mo', left: 'Waiting on Mei', used: '0%', tone: 'none', what: 'The clock is paused until she writes back',
     thread: [['them', 'Could customers pick a two-hour delivery window on the tracking page?', 'Mei · Thu 14:03'], ['me', 'Good idea. Which carriers do you ship with most? I’ll pass it to the team.', 'You · Thu 15:30']],
-    suggest: ['Added To The Roadmap|I’ve added delivery windows to the roadmap vote. Thank you.', 'Close As Planned|this is planned for spring, so I’ll close the ticket and write when it ships.'], others: ['Gift notes on packing slips · Solved'] }
+    suggest: ['Added to the Roadmap|I’ve added delivery windows to the roadmap vote. Thank you.', 'Close as Planned|this is planned for spring, so I’ll close the ticket and write when it ships.'], others: ['Gift notes on packing slips · Solved'] }
 };
 function esc(t) { var d = document.createElement('div'); d.textContent = t; return d.innerHTML; }
 function thread(t) {

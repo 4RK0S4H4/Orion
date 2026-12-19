@@ -262,11 +262,11 @@
         <ul class="mr-fleet" id="mr-fleet"></ul>
         <!-- the sixth tile: reporting damage is made in place, right where the boats are -->
         <template id="mr-report-tpl"><li class="s4-pane mr-hull" id="mr-report">
-          <div class="s4-stack" style="--s4-gap: var(--s4-space-1)"><h3 class="s4-title-medium" style="margin:0">Something Broken?</h3><p class="mr-sub">A frayed sheet, a stuck block, a cracked tiller. Tell the bosun before the next crew takes the boat out.</p></div>
+          <div class="s4-stack" style="--s4-gap: var(--s4-space-1)"><h3 class="s4-title-medium" style="margin:0">Something broken?</h3><p class="mr-sub">A frayed sheet, a stuck block, a cracked tiller. Tell the bosun before the next crew takes the boat out.</p></div>
           <div class="s4-row"><button class="s4-button" data-variant="tonal" type="button" data-expand="mr-damage"><span class="s4-icon" data-icon="warning"></span>Report Damage</button></div>
           <div class="s4-expand" id="mr-damage" data-variant="inset" hidden>
             <form class="s4-form s4-expand-body" id="mr-damage-form">
-              <div class="s4-text-field"><select id="d-boat" name="boat" required data-msg-required="Which boat is it?"><option value=""></option><option value="kestrel">Kestrel</option><option value="petrel">Petrel</option><option value="wren">Wren</option><option value="tern">Tern</option><option value="osprey">Osprey</option></select><label for="d-boat">Boat</label></div>
+              <div class="s4-text-field"><select id="d-boat" name="boat" required data-msg-required="Pick the boat that needs a fix."><option value=""></option><option value="kestrel">Kestrel</option><option value="petrel">Petrel</option><option value="wren">Wren</option><option value="tern">Tern</option><option value="osprey">Osprey</option></select><label for="d-boat">Boat</label></div>
               <div class="s4-text-field"><textarea id="d-what" name="what" rows="2" required data-msg-required="Say what is wrong, so the bosun brings the right part."></textarea><label for="d-what">What Is Wrong</label></div>
               <div class="s4-expand-actions"><button class="s4-button" data-variant="text" type="button" data-expand-close="cancel">Cancel</button><button class="s4-button" type="submit">Send to Bosun</button></div>
             </form>
