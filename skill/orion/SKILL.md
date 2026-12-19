@@ -18,6 +18,7 @@ glass layer covers only what floats. Roles, scales and components have fixed nam
 
 When a question isn't answered here or in the references, do what the existing components do. That keeps every app
 predictable. Inventing new components, colors or radii is how a design system drifts.
+
 This file is the path and the rules that matter most. Everything else is in `references/` (index at the end): open a
 reference when a step names it, not up front.
 
@@ -52,7 +53,7 @@ rename, replace the content). They are complete, checker-clean pages; keep their
 | `onboarding.html` | first-run welcome and setup | no shell; steps with dots, Skip, accent swatches, done mark |
 
 Mixed apps combine them: a dashboard app whose Clients view is the list-detail screen, with the settings screen as its
-last destination. Keep one shell (`.s4-app`) per page. A website (the last five rows) is not an app: read
+last destination. Keep one shell (`.s4-app`) per page. A website (the rows marked "site") is not an app: read
 `references/sites.md` first.
 
 ### 2. Set the seed and brand

@@ -180,3 +180,15 @@ New hand-written references (each says so on its first line): `setup.md`, `dials
   finds anything, and `checker.md` names the reference for each kind of rule.
 - `skill/orion/evals` cite no SKILL.md section; nothing to change.
 - `upgrade.mjs` and `docs/upgrading.md` cite SKILL.md "Found a problem in Orion?", which stays.
+
+## Judgment calls in this round
+
+- **Hand-written, not generated.** The moved text is guidance for building sessions, not a foundation of the language,
+  so it went into hand-written references beside `patterns.md` rather than into `docs/foundations/` (which the build
+  copies). Only the icon names and credit went into a generated file, because `icons.md` is where a name is looked up.
+- **Which ten.** Rules 1, 7, 8 and part of 5 (a page, not a dialog) are ones the checker cannot see; rules 2, 3 and 10 are
+  what the first real app broke (0104, 0107) and the `from-app` issues keep showing (a gray picked by the session, #17);
+  rule 4 is only a warning; rules 6 and 9 hold most of the known-bad fixtures. The cursor rule (0049) is left to the
+  checker (`bad-cursor.html`) and `app-rules.md`.
+- **Two mends.** The energy dial said "ten motion patterns" (there are eight, 0091), and a websites bullet had lost its
+  first half; both are fixed where they now live.
