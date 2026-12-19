@@ -17,10 +17,11 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { loadKit, quietPalettes, neutralSurfaces, ROLES } from './build-series.mjs';
+import { memoColor, kitSchemes } from './color-memo.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const T = JSON.parse(readFileSync(join(root, 'tokens/tokens.json'), 'utf8')).tokens;
-const { M3, kit } = loadKit(T);
+const { M3, kit } = loadKit(T, memoColor);   /* the same answers, each scheme worked out once (round 126) */
 export const FLOOR = { all: 6, adj: 8 };
 const lum = (h) => { const c = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
 const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
@@ -58,9 +59,13 @@ function prove(name, pal, surfaces) {
   for (const k of ['all', 'adj']) { if (a[k][0] < worst[k][0]) worst[k] = [a[k][0], name, a[k][1], a[k][2], a[k][3]]; if (a[k][0] < FLOOR[k]) fail(`${name}: ${k === 'adj' ? 'neighbours' : 'two series'} ${a[k][2]} and ${a[k][3]} are only ${a[k][0].toFixed(1)} apart (${a[k][1]}), needs ${FLOOR[k]}`); }
 }
 const named = (list, label) => list.map((s, i) => [`${label} ${ROLES[i]}`, s]);
-/* 1. every seeded scheme */
-for (const dark of [false, true]) for (const c of [0, 1]) for (const [seed, variants] of seeds) for (const tinted of [false, true]) for (const v of tinted ? ['tonal'] : variants) {
-  const cfg = { seed, variant: v, variantSet: true, surfaces: tinted ? 'tinted' : 'neutral' }, s = kit.schemeFor(dark, c, cfg);
+/* 1. every seeded scheme (the kit works them out on worker threads first, a seed to a thread; the proof below reads them in order) */
+const jobs = [];
+for (const dark of [false, true]) for (const c of [0, 1]) for (const [seed, variants] of seeds) for (const tinted of [false, true]) for (const v of tinted ? ['tonal'] : variants)
+  jobs.push([dark, c, { seed, variant: v, variantSet: true, surfaces: tinted ? 'tinted' : 'neutral' }]);
+const seeded = await kitSchemes(T, jobs);
+for (const [k, [dark, c, cfg]] of jobs.entries()) {
+  const { seed, variant: v } = cfg, tinted = cfg.surfaces === 'tinted', s = seeded[k];
   const pal = [s.primary, ...[2, 3, 4, 5, 6].map((i) => s['--s4-series-' + i])], mode = (dark ? 'dark' : 'light') + (c ? '-hc' : '');
   const surfaces = tinted ? ROLES.map((r) => [r, s[r]]) : named(N[mode], 'neutral').concat(!dark && !c ? dials.flatMap(([d, list]) => named(list, d)) : []);
   prove(`${mode} ${seed} ${v}${tinted ? ' tinted' : ''}`, pal, surfaces);

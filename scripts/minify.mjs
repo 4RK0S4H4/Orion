@@ -60,6 +60,10 @@ const JOIN = true;
 const JOINS = /^(?:[;{,([=:?!~^&|<*%]|=>|&&|\|\||\?\?|===?|!==?|<=|>=|\+=|-=|\*=|%=|&=|\|=|\^=|<<|>>>?)$/;   /* a line that ends in one of these cannot end a statement: its line break goes (also a multi-line comment after it) */
 export function squeezeJs(src, words = false) {
   let out = '', i = 0, last = '', lastKind = '', space = false;
+  /* round 126: out holds only the last few KB; the rest moves to parts. Every look back (the last character, a { name: name }
+     pair, trailing spaces) reaches a few characters, and reading a character of one long growing string copied it whole each
+     time (11 of the build's 23 seconds). The output is the same, byte for byte. */
+  const parts = [];
   /* round 114 (to make room, decision 0114): back-to-back var statements in one block become one (var a = 1; var b = 2 is
      var a = 1, b = 2: the same bindings, hoisted the same). Only a var that starts a statement in a block (after ;, { or }
      or at the start), joined to the next var only across its own ; at the same depth, on the same line (a line break could
@@ -95,6 +99,7 @@ export function squeezeJs(src, words = false) {
     if (!kind && /^[)\]}]$/.test(t)) { depth--; if (depth < varAt) varAt = -1; }
     if (!kind && t === ';' && depth === varAt) { varSemi = true; varAt = -1; }
     space = false; out += t; last = t; lastKind = kind || 'p';
+    if (out.length > 4096) { parts.push(out.slice(0, -1024)); out = out.slice(-1024); }
     hist.push({ t, k: lastKind }); if (hist.length > 6) hist.shift();
   };
   const skipString = (j, q) => { j++; while (j < n && src[j] !== q) { if (src[j] === '\\') j++; if (src[j] === '\n' && q !== '`') throw new Error('unterminated string at ' + j); j++; } return j; };
@@ -155,7 +160,7 @@ export function squeezeJs(src, words = false) {
     const m = src.slice(i, i + 4).match(PUNCT)[0];
     emit(m); i += m.length;
   }
-  return out.replace(/\n+/g, '\n').replace(/^\n/, '');
+  return (parts.join('') + out).replace(/\n+/g, '\n').replace(/^\n/, '');
 }
 
 export function minJs(src) {

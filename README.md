@@ -76,7 +76,7 @@ Node 20+, no dependencies (`npm test` needs Playwright, see [`tests/README.md`](
 
 ```sh
 npm run build          # tokens -> tokens.css/ts/json, icons -> icons.js, components -> orion.css/orion.js + skill assets
-npm run check          # token, contrast and glass-guarantee checks; fails if anything generated is stale (runs in CI)
+npm run check          # every check:* side by side: token, contrast and glass-guarantee checks; fails if anything generated is stale (runs in CI)
 npm run generate:color # regenerate the default color roles from the seed in tokens/src/color.tokens.json
 ```
 

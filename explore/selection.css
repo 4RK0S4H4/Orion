@@ -12,8 +12,8 @@
   :root[data-sl-screen="pick"] .sf-screen[data-screen="pick"], :root[data-sl-screen="rows"] .sf-screen[data-screen="rows"] { display: flex; }
   .sf-pane { display: flex; flex-direction: column; gap: var(--s4-space-3); }
   .sf-p { margin: 0; font-size: var(--md-sys-typescale-body-medium-size); line-height: var(--md-sys-typescale-body-medium-line-height); color: var(--md-sys-color-on-surface-variant); }
-  .sf-radios { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s4-space-1) var(--s4-space-4); margin: 0; padding: 0; border: 0; min-inline-size: 0; }
-  .sf-radios > legend { padding: 0; margin-block-end: var(--s4-space-1); font-size: var(--md-sys-typescale-label-large-size); line-height: var(--md-sys-typescale-label-large-line-height); color: var(--md-sys-color-on-surface-variant); }
+  /* the Pay From fieldset takes the radio component's own group layout (a label above one filled box, rows full width), as in
+     components/radio/radio.html; round 126 removed the frame's row layout, whose align-items: center centred the rows */
   .sf-menuwrap { display: flex; justify-content: flex-end; }
   .s4-menu.sf-menu { position: relative; inset: auto; margin: 0; inline-size: max-content; min-inline-size: 60%; max-block-size: none; }
   .sf > .s4-nav-bar { position: sticky; inset-block-end: 0; }
