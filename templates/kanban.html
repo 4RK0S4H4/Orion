@@ -58,7 +58,7 @@
   <div class="s4-app-body">
     <header class="s4-top-app-bar">
       <div class="s4-app-bar-title-group"><h1 class="s4-app-bar-title">Pressroom</h1></div>
-      <div class="s4-app-bar-actions"><button class="s4-icon-button" type="button" aria-label="Search And Commands" data-tooltip="Search And Commands" data-palette><span class="s4-icon" data-icon="search"></span></button></div>
+      <div class="s4-app-bar-actions"><button class="s4-icon-button" type="button" aria-label="Search and Commands" data-tooltip="Search and Commands" data-palette><span class="s4-icon" data-icon="search"></span></button></div>
     </header>
     <main class="s4-content" data-width="wide">
       <section class="s4-view" data-view="board" data-title="Pressroom">
@@ -94,7 +94,7 @@
       </section>
 
       <section class="s4-view" data-view="team" data-title="Team" hidden>
-        <div class="s4-states" data-state="empty"><div data-when="empty" class="s4-empty"><span class="s4-empty-icon"><span class="s4-icon" data-icon="people"></span></span><h2 class="s4-empty-title">No Reporters On Shift</h2><p class="s4-empty-text">The night desk starts at 18:00. Invite a stringer to file tonight.</p><button class="s4-button" data-variant="filled" type="button" id="kb-invite">Invite A Stringer</button></div></div>
+        <div class="s4-states" data-state="empty"><div data-when="empty" class="s4-empty"><span class="s4-empty-icon"><span class="s4-icon" data-icon="people"></span></span><h2 class="s4-empty-title">No Reporters on Shift</h2><p class="s4-empty-text">The night desk starts at 18:00. Invite a stringer to file tonight.</p><button class="s4-button" data-variant="filled" type="button" id="kb-invite">Invite a Stringer</button></div></div>
       </section>
 
       <!-- A card is a page you go into (decision 0050): its own URL, Back in the bar -->
@@ -103,10 +103,10 @@
           <header class="s4-subpage-header"><h2 class="s4-subpage-title" id="c-title">Card</h2><div class="s4-subpage-meta"><span class="s4-status" id="c-lane">To Do</span><span id="c-who"></span><span id="c-due"></span></div></header>
           <section class="s4-pane">
             <form class="s4-form" id="c-form" data-autosave>
-              <div class="s4-text-field"><textarea id="c-notes" name="notes" rows="4"></textarea><label for="c-notes">Notes For The Desk</label></div>
+              <div class="s4-text-field"><textarea id="c-notes" name="notes" rows="4"></textarea><label for="c-notes">Notes for the Desk</label></div>
               <div class="s4-form-actions"><span class="s4-form-status"></span></div>
             </form>
-            <div class="s4-row"><button class="s4-button" data-variant="filled" type="button" id="c-next">Move To Next Stage</button><button class="s4-button" type="button" id="c-remove">Spike Story</button></div>
+            <div class="s4-row"><button class="s4-button" data-variant="filled" type="button" id="c-next">Move to Next Stage</button><button class="s4-button" type="button" id="c-remove">Spike Story</button></div>
           </section>
         </article>
       </section>
@@ -197,7 +197,7 @@ document.getElementById('c-remove').addEventListener('click', function () {
   S4.snackbar({ text: 'Story spiked', action: 'Undo', onAction: function () { list.insertBefore(node, next); counts(); } });
 });
 document.getElementById('kb-invite').addEventListener('click', function () { S4.snackbar('Invite link copied for a stringer'); });
-S4.palette.register([{ label: 'Pitch A Story', group: 'Tonight', icon: 'add', run: function () { S4.app.go(app, 'board'); document.querySelector('[data-lane-add]').click(); } }]);
+S4.palette.register([{ label: 'Pitch a Story', group: 'Tonight', icon: 'add', run: function () { S4.app.go(app, 'board'); document.querySelector('[data-lane-add]').click(); } }]);
 </script>
 </body>
 </html>

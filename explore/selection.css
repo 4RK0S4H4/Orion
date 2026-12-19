@@ -1,0 +1,79 @@
+/* One Selection Language, lab drafts (explore/review-selection.html, through explore/selection-frame.html). Not part of
+   Orion: nothing in components/ reads this. The frame is one phone screen of real Orion components; each option is drawn
+   by scoping a draft to the frame's <html> (data-sl-fam, data-sl-rows, data-sl-move), never by changing a component.
+   Tokens only, logical properties, Orion's components layer; nothing outlined, no shadows, no fixed heights. */
+@layer s4.components {
+  /* ---------- the frame: one 390 phone screen ---------- */
+  .sf { margin: 0; min-block-size: 100dvh; display: flex; flex-direction: column; background: var(--md-sys-color-surface); color: var(--md-sys-color-on-surface); }
+  .sf-bar { padding: var(--s4-space-5) var(--s4-space-4) var(--s4-space-2); }
+  .sf-bar h1 { margin: 0; font-size: var(--md-sys-typescale-headline-small-size); line-height: var(--md-sys-typescale-headline-small-line-height); font-weight: var(--md-sys-typescale-headline-small-weight); }
+  .sf-main { flex: 1; display: flex; flex-direction: column; padding: 0 var(--s4-space-4) var(--s4-space-6); min-inline-size: 0; }
+  .sf-screen { display: none; flex-direction: column; gap: var(--s4-space-4); min-inline-size: 0; }
+  :root[data-sl-screen="pick"] .sf-screen[data-screen="pick"], :root[data-sl-screen="rows"] .sf-screen[data-screen="rows"] { display: flex; }
+  .sf-pane { display: flex; flex-direction: column; gap: var(--s4-space-3); }
+  .sf-p { margin: 0; font-size: var(--md-sys-typescale-body-medium-size); line-height: var(--md-sys-typescale-body-medium-line-height); color: var(--md-sys-color-on-surface-variant); }
+  .sf-radios { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s4-space-1) var(--s4-space-4); margin: 0; padding: 0; border: 0; min-inline-size: 0; }
+  .sf-radios > legend { padding: 0; margin-block-end: var(--s4-space-1); font-size: var(--md-sys-typescale-label-large-size); line-height: var(--md-sys-typescale-label-large-line-height); color: var(--md-sys-color-on-surface-variant); }
+  .sf-menuwrap { display: flex; justify-content: flex-end; }
+  .s4-menu.sf-menu { position: relative; inset: auto; margin: 0; inline-size: max-content; min-inline-size: 60%; max-block-size: none; }
+  .sf > .s4-nav-bar { position: sticky; inset-block-end: 0; }
+
+  /* ---------- the row colors each option uses (rows, the menu, the tree, the table, and the sliding fill of question 3) ----------
+     A: the tabs' strong neutral (0113), the label in the text color and one step heavier
+     B: inverse, like a chip or a button group (0105, 0111)
+     C: a quiet neutral fill and a filled dot at the end of the row */
+  :root[data-sl-rows="A"] { --sl-row-bg: light-dark(color-mix(in srgb, var(--md-sys-color-on-surface) 34%, transparent), color-mix(in srgb, var(--md-sys-color-on-surface) 25%, transparent)); --sl-row-fg: var(--md-sys-color-on-surface); --sl-row-fgv: var(--md-sys-color-on-surface); --sl-row-weight: var(--md-sys-typescale-emphasized-body-large-weight); }
+  :root[data-sl-rows="B"] { --sl-row-bg: var(--md-sys-color-inverse-surface); --sl-row-fg: var(--md-sys-color-inverse-on-surface); --sl-row-fgv: var(--md-sys-color-inverse-on-surface); --sl-row-weight: inherit; }
+  :root[data-sl-rows="C"] { --sl-row-bg: var(--md-sys-color-surface-container-highest); --sl-row-fg: var(--md-sys-color-on-surface); --sl-row-fgv: var(--md-sys-color-on-surface-variant); --sl-row-weight: var(--md-sys-typescale-emphasized-body-large-weight); }
+  :root:not([data-sl-rows]) { --sl-row-bg: var(--md-sys-color-secondary-container); --sl-row-fg: var(--md-sys-color-on-secondary-container); --sl-row-fgv: var(--md-sys-color-on-secondary-container); --sl-row-weight: inherit; }
+
+  :root[data-sl-rows] .s4-list > li > .s4-list-item:is([aria-selected="true"], [aria-current]:not([aria-current="false"])) { --_bg: var(--sl-row-bg); --_fg: var(--sl-row-fg); --_fg-variant: var(--sl-row-fgv); }
+  :root[data-sl-rows] .s4-list > li > .s4-list-item:is([aria-selected="true"], [aria-current]:not([aria-current="false"])) .s4-list-headline { font-weight: var(--sl-row-weight); }
+  :root[data-sl-rows] .s4-tree .s4-tree-item[aria-selected="true"] > .s4-tree-row { background: var(--sl-row-bg); color: var(--sl-row-fg); font-weight: var(--sl-row-weight); }
+  :root[data-sl-rows] .s4-menu .s4-menu-item[aria-checked="true"] { background: var(--sl-row-bg); color: var(--sl-row-fg); font-weight: var(--sl-row-weight); }
+  :root[data-sl-rows] .s4-table tbody tr:has(> [data-check] input:checked) { --_row-bg: var(--sl-row-bg); background: var(--sl-row-bg); color: var(--sl-row-fg); }
+  /* C's dot: a filled inverse disc at the end of the selected row (filled, never a ring) */
+  :root[data-sl-rows="C"] :is(.s4-list > li > .s4-list-item[aria-selected="true"], .s4-tree-item[aria-selected="true"] > .s4-tree-row, .s4-menu-item[aria-checked="true"])::after {
+    content: ""; flex: none; margin-inline-start: auto; inline-size: var(--s4-space-2); block-size: var(--s4-space-2); border-radius: var(--md-sys-shape-corner-full); background: var(--md-sys-color-inverse-surface);
+  }
+
+  /* ---------- question 1, the family ---------- */
+  /* B: the navigation in the accent, everything else inverse: tabs (labels change under the indicator: selection.js adds the
+     copies), switches, checkboxes and radios too */
+  :root[data-sl-fam="B"] .s4-tabs { --_pill: var(--md-sys-color-inverse-surface); }
+  :root[data-sl-fam="B"] .s4-tabs-indicator { z-index: 2; overflow: clip; }
+  :root[data-sl-fam="B"] .s4-switch:has(> input:checked) { --_track: var(--md-sys-color-inverse-surface); --_handle: var(--md-sys-color-inverse-on-surface); }
+  :root[data-sl-fam="B"] .s4-checkbox:has(> input:checked) { --_fill: var(--md-sys-color-inverse-surface); --_mark: var(--md-sys-color-inverse-on-surface); --_state: var(--md-sys-color-inverse-surface); }
+  :root[data-sl-fam="B"] .s4-radio:has(> input:checked) { --_state: var(--md-sys-color-inverse-surface); }
+  /* the copies of the tab labels inside the indicator (the button group's way, 0112): held still against the list */
+  .sl-copies { position: absolute; inset-inline-start: 0; inset-block-start: 0; transform: translate(calc(-1 * var(--_x, 0px)), calc(-1 * var(--_y, 0px))); color: var(--md-sys-color-inverse-on-surface); pointer-events: none; }
+  .s4-tabs-indicator[data-animate] > .sl-copies { transition: transform var(--s4-motion-ink); }
+  .sl-copies > * { position: absolute; display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; white-space: nowrap; }
+  .sl-copies > [data-on] { font-weight: var(--md-sys-typescale-emphasized-title-small-weight); }
+
+  /* C: one accent family: the navigation's strong accent, every other pick the accent's soft container */
+  :root[data-sl-fam="C"] .s4-chip[aria-pressed="true"] { --_bg: var(--md-sys-color-secondary-container); --_fg: var(--md-sys-color-on-secondary-container); --_icon-color: var(--md-sys-color-on-secondary-container); }
+  :root[data-sl-fam="C"] .s4-button-group[data-connected] { --_ink: var(--md-sys-color-secondary-container); --_on-ink: var(--md-sys-color-on-secondary-container); }
+  :root[data-sl-fam="C"] .s4-tabs { --_pill: var(--md-sys-color-secondary-container); --_pill-fg: var(--md-sys-color-on-secondary-container); }
+
+  /* ---------- question 3, motion: B, one sliding fill for rows too (selection.js draws it) ---------- */
+  .sl-glide-box { position: relative; isolation: isolate; }
+  .sl-glide {
+    position: absolute; inset-inline-start: 0; inset-block-start: 0; z-index: 3; overflow: clip; pointer-events: none;
+    inline-size: var(--_w, 0px); block-size: var(--_h, 0px); border-radius: var(--_r, var(--md-sys-shape-corner-large));
+    background: var(--sl-row-bg); transform: translate(var(--_x, 0px), var(--_y, 0px));
+  }
+  .sl-glide[data-animate] { transition: transform var(--s4-motion-ink), inline-size var(--s4-motion-ink), block-size var(--s4-motion-ink); }
+  .sl-glide-copies { position: absolute; inset-inline-start: 0; inset-block-start: 0; transform: translate(calc(-1 * var(--_x, 0px)), calc(-1 * var(--_y, 0px))); }
+  .sl-glide[data-animate] > .sl-glide-copies { transition: transform var(--s4-motion-ink); }
+  /* under a sliding fill the rows themselves keep their resting look: the fill and its copies show the selection */
+  :root[data-sl-move="B"] .sl-glide-box .s4-list > li > .s4-list-item[aria-selected="true"],
+  :root[data-sl-move="B"] .sl-glide-box.s4-list > li > .s4-list-item[aria-selected="true"] { --_bg: var(--sl-rest-bg, transparent); --_fg: var(--md-sys-color-on-surface); --_fg-variant: var(--md-sys-color-on-surface-variant); }
+  :root[data-sl-move="B"] .sl-glide-box.s4-list[data-style="segmented"] { --sl-rest-bg: var(--s4-list-segment-color, var(--s4-row-fill, var(--md-sys-color-surface-container-low))); }
+  :root[data-sl-move="B"] .sl-glide-box .s4-tree-item[aria-selected="true"] > .s4-tree-row,
+  :root[data-sl-move="B"] .sl-glide-box .s4-menu-item[aria-checked="true"],
+  :root[data-sl-move="B"] .s4-menu.sl-glide-box > .s4-menu-item[aria-checked="true"] { background: transparent; color: var(--md-sys-color-on-surface); }
+  :root[data-sl-move="B"] .sl-glide-box :is(.s4-list-item, .s4-tree-row, .s4-menu-item)::after { content: none; }
+
+  @media (prefers-reduced-motion: reduce) { .sl-glide, .sl-glide > .sl-glide-copies, .sl-copies { transition: none; } }
+}
