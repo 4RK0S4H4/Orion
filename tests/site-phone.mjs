@@ -77,7 +77,7 @@ function measure(I) {
     const r = e.getBoundingClientRect(); if (r.width < 2 || r.height < 2) return false;
     const cs = getComputedStyle(e); return cs.visibility !== 'hidden' && +cs.opacity > 0.05;
   };
-  const out = {};
+  const out = { coarse: matchMedia('(pointer: coarse)').matches, hoverNone: matchMedia('(hover: none)').matches };
   /* sideways */
   out.sideways = Math.max(0, de.scrollWidth - de.clientWidth);
   if (out.sideways) out.wide = [...document.querySelectorAll('body *')].filter((e) => { const r = e.getBoundingClientRect(); return r.width && r.right > vw + 1 && getComputedStyle(e).position !== 'fixed'; })
@@ -187,7 +187,7 @@ function panelState({ sel, I }) {
 /* ---------- run ---------- */
 let browser;
 try { browser = await pw[BROWSER].launch(BROWSER === 'chromium' ? { args: ['--disable-lcd-text'] } : {}); } catch (e) { console.error(`${BROWSER} is not installed (npx playwright install ${BROWSER})`); process.exit(2); }
-const rows = [], problems = [];
+const rows = [], problems = [], media = {};
 const bad = (page, view, what) => problems.push(`${page} [${view}] ${what}`);
 const scrollTo = async (p, y) => { await p.evaluate((y) => window.scrollTo({ top: y, behavior: 'instant' }), y); await Q.quiet(p); };
 
@@ -196,8 +196,14 @@ async function panelFlow(p, sel, label, I, page, view, y) {
   const fail = (w) => { r.ok = false; r.notes.push(w); bad(page, view, `${label}${y ? ' (scrolled)' : ''}: ${w}`); };
   const btn = p.locator(sel).first();
   if (!(await btn.isVisible())) return null;
+  /* a tap on the button; when something covers it, that is the finding (Escape closes what is open, and the run goes on) */
+  const tapButton = async (why) => {
+    try { await btn.tap({ timeout: 2500 }); }
+    catch (e) { const by = (/<(\w+)[^>]*>[^<]*<\/\w+> from <(\w+)[^>]*class="([^"]*)"/.exec(e.message) || []).slice(1).join(' '); fail(`${why}: the button cannot be tapped, ${by || 'something'} covers it`); await p.keyboard.press('Escape'); }
+    await Q.quiet(p);
+  };
   await scrollTo(p, y);
-  await btn.tap(); await Q.quiet(p);
+  await tapButton('to open');
   let s = await p.evaluate(panelState, { sel, I });
   if (!s || s.missing) { fail('no panel'); return r; }
   if (!(s.expanded === 'true' && s.open && s.shown)) fail(`did not open (aria-expanded ${s.expanded}, data-open ${s.open})`);
@@ -214,12 +220,13 @@ async function panelFlow(p, sel, label, I, page, view, y) {
   }
   /* a second tap on the button closes it (when the button can be tapped) */
   if (!s.buttonCovered) {
-    await btn.tap(); await Q.quiet(p);
+    await tapButton('a second tap');
     s = await p.evaluate(panelState, { sel, I });
     if (s.expanded !== 'false' || s.shown) fail('a second tap on the button did not close it');
   } else await p.keyboard.press('Escape').then(() => Q.quiet(p));
   /* a tap outside */
-  await btn.tap(); await Q.quiet(p);
+  await scrollTo(p, y);
+  await tapButton('to open');
   const at = await p.evaluate(({ sel, I }) => {   /* a spot on the page that is no control and not the panel (a tap there must not follow a link) */
     const b = document.querySelector(sel), m = document.getElementById(b.getAttribute('aria-controls') || '');
     for (let y = innerHeight - I.bottom - 10; y > I.top + 10; y -= 16) for (const x of [I.left + 6, innerWidth / 2, innerWidth - I.right - 6]) {
@@ -234,17 +241,17 @@ async function panelFlow(p, sel, label, I, page, view, y) {
   if (s.expanded !== 'false' || s.shown) fail('a tap outside did not close it');
   /* Escape, focus back on the button */
   await scrollTo(p, y);
-  await btn.tap(); await Q.quiet(p);
+  await tapButton('to open');
   await p.keyboard.press('Escape'); await Q.quiet(p);
   s = await p.evaluate(panelState, { sel, I });
   if (s.expanded !== 'false' || s.shown) fail('Escape did not close it');
   else if (!s.focusOnButton) fail('Escape did not give focus back to the button');
   /* choosing a link closes it */
   await scrollTo(p, y);
-  await btn.tap(); await Q.quiet(p);
+  await tapButton('to open');
   const link = await p.evaluate((sel) => { const b = document.querySelector(sel), m = document.getElementById(b.getAttribute('aria-controls')); const a = m && [...m.querySelectorAll('a[href^="#"]')].find((x) => x.getBoundingClientRect().height > 1); if (!a) return false; a.setAttribute('data-test-link', ''); return true; }, sel);
   if (link) {
-    await p.locator('[data-test-link]').first().tap(); await Q.quiet(p);
+    await p.locator('[data-test-link]').first().tap({ timeout: 2500 }).catch(() => fail('its link cannot be tapped')); await Q.quiet(p);
     s = await p.evaluate(panelState, { sel, I });
     if (s.expanded !== 'false' || s.shown) fail('choosing a link did not close it');
     await p.evaluate(() => document.querySelectorAll('[data-test-link]').forEach((x) => x.removeAttribute('data-test-link')));
@@ -263,6 +270,7 @@ for (const page of PAGES) {
     await p.goto(`${ORIGIN}/_inset/${key}/${page}`, { waitUntil: 'load' }); await Q.ready(p);
     for (const e of errs) bad(page, v.name, `script error: ${e}`);
     const m = await p.evaluate(measure, I);
+    media.coarse = m.coarse; media.hoverNone = m.hoverNone;
     const rest = await p.evaluate(header, I);
     const docH = await p.evaluate(() => document.documentElement.scrollHeight - innerHeight);
     await scrollTo(p, Math.min(900, docH));
@@ -312,6 +320,7 @@ const HEAD = ['page', 'view', 'sideways', 'taps<44', 'min text', 'fields<16', 'w
 const widths = HEAD.map((h, i) => Math.max(h.length, ...rows.map((r) => String(r[i]).length)));
 const line = (r) => '| ' + r.map((c, i) => String(c).padEnd(widths[i])).join(' | ') + ' |';
 console.log(`\nThe website layouts on a phone, in ${BROWSER} (issue #32). Safe areas simulated by rewriting env(safe-area-inset-*): ${[...rewrites].map(([k, n]) => `${k} (${n} rewritten)`).join(', ')}.`);
+console.log(`media: (pointer: coarse) ${media.coarse}, (hover: none) ${media.hoverNone} (what a phone reports)`);
 console.log('menu: "ok <panel top>/<header bottom>"; header h: its height at the top of the page / stuck after a scroll; footer pad: from its last line to the bottom of the page.\n');
 console.log(line(HEAD)); console.log('|' + widths.map((w) => '-'.repeat(w + 2)).join('|') + '|');
 for (const r of rows) console.log(line(r));
