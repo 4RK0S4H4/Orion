@@ -19,6 +19,24 @@ A selected row's focus ring is `on-surface` (the accent ring measured 2.78 to 2.
 The list's open item (`data-split-open`) and a rail's tree selection, quiet highest-container marks since 0070 and 0068, take
 the rows' neutral; under 840 the open item keeps no resting mark (0085).
 
+## As painted (selection-audit.mjs --today-only, Chromium in CI, the lab's phone frame at 390)
+
+Run once through a temporary step in `site-misc`, removed before publishing. Each cell: fill, words, words on fill, fill from
+what is around it, from an unselected neighbour. Unchanged states (chips, the group, tabs, the navigation, switches, checkboxes,
+radios) paint the same numbers as in the round 123 audit.
+
+| Row | Light, no seed | Light, blue seed | Dark, no seed | Dark, blue seed |
+|---|---|---|---|---|
+| Segmented list row | #b0b0b0 on #171717: 8.3, 2.2, 2.0 | the same (no hue) | #464646 / #ededed: 8.1, 2.0, 1.9 | the same |
+| List row in a pane | #aaaaaa / #171717: 7.7, 2.1, 2.1 | the same | #4d4d4d / #ededed: 7.2, 2.1, 2.1 | the same |
+| Tree row | #aaaaaa / #171717: 7.7, 2.1, 2.1 | the same | #4d4d4d / #ededed: 7.2, 2.1, 2.1 | the same |
+| Menu radio (glass) | #d4d4d4 / #171717: 12.1, 1.3, 1.3 | the same | #292929 / #ededed: 12.5, 1.2, 1.2 | the same |
+| Checked table row | #aaaaaa / #171717: 7.7, 2.1, 2.1 | the same | #4d4d4d / #ededed: 7.2, 2.1, 2.1 | the same |
+
+Before (round 123): rows 1.1 to 2.0:1 from around, a blue tint with a seed; the menu radio 1.1 to 1.4:1 with an accent tint.
+Motion: the menu radio now animates `background-color` over 90ms (State); before, only its press layer faded. The button
+group's first move slides (round 124's fix holds).
+
 ## Why rows on glass are a tint
 
 The first CI run failed the glass guarantee on every menu with a checked item: the strong neutral over glass, at the worst
@@ -58,12 +76,16 @@ block, which the rows read before their own value. It is much fainter than on a 
 
 ## Budgets (gzip bytes, before and after)
 
-| Bundle | Before | After |
-|---|---|---|
-| core css | 41801 | see the final report |
-| core js | 37234 | see the final report |
-| site css | 44729 | see the final report |
-| site js | 29542 | see the final report |
+| Bundle | Before | After | Budget |
+|---|---|---|---|
+| core css | 41801 | 41879 (+78) | 44 KB |
+| core js | 37234 | 37193 (-41: the theme controls moved within core) | 40 KB |
+| site css | 44729 | 44826 (+97) | 44 KB (230 bytes left) |
+| site js | 29542 | 29795 (+253: the theme controls) | 30 KB |
+| inputs pack css | 7183 | 7219 | |
+| desktop pack css | 2893 | 2936 | |
+| data pack css | 7729 | 7765 | |
+| direct pack css | 2586 | 2638 | |
 
 ## Not changed, noticed
 
