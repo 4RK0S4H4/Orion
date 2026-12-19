@@ -899,6 +899,8 @@ painted outside its box while Switch runs, a select's list off its field [round 
 lines at rest that fits on one, a ring inside a popup a tap opened, a word still showing while its glass leaves [round
 0072]. **Warns:** a second filled action or accent selection on the first screen, an
 accent button beside the main action, labels that look sentence case [0070, 0082, 0085].
+When it finds anything, its summary names the skill's `references/checker.md`, which says what it cannot see and which
+reference holds each rule [0117].
 
 ### `npm test`
 - `test:suite`: every page in Chromium (and WebKit and Firefox in CI's blocking `browsers` job): openers and Escape,
@@ -923,7 +925,8 @@ accent button beside the main action, labels that look sentence case [0070, 0082
   `components/assets/icons*.js`, `components/assets/m3color.js` (from `components/core/m3color.vendor.js` and
   `color-kit.js`; the color engine loads only when a page sets a seed, round 0071), `components/assets/inter-app.woff2`
   and `inter-site.woff2` (`scripts/font-subset.mjs`), `components/api.json`, `skill/orion/assets/*`,
-  `skill/orion/references/*` except `patterns.md`; `npm run build`
+  `skill/orion/references/*` except the hand-written `patterns.md`, `setup.md`, `dials.md`, `app-rules.md`, `sites.md`
+  and `checker.md`; `npm run build`
   stamps every local asset's `?v=`.
 - A new clickable component reads `--s4-shape-control` and joins `dialAudit`. [0058]
 - Before naming a class or attribute, grep for it.
