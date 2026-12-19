@@ -12765,6 +12765,7 @@
     flex: none;
     width: var(--s4-space-10);
     height: var(--s4-space-10);
+    contain: size layout;   /* the arc's dashes change every frame: lay out only the ring, never the page (issue 24) */
     border-radius: 0;
     vertical-align: middle;
   }

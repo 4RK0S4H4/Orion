@@ -16,7 +16,6 @@
      script (location.hash = '#forms') changes it; any open page closes first. */
 (function () {
   /* shared axis lives in motion/motion.js (S4.transition.sharedAxis) */
-  function sharedAxis(from, to, dir, state, onSwap, along) { return S4.transition.sharedAxis(from, to, dir, state, onSwap, along); }
 
   function views(app) { return [].slice.call(app.querySelectorAll('.s4-view[data-view]')); }
 
@@ -35,18 +34,14 @@
     list.forEach(function (v) { if (v !== to && v !== from) v.hidden = true; });
     if (to === from || (!from && !to.hidden)) return true;
     /* the title and the scroll reset wait for the moment of the swap, so the old view doesn't jump while it fades out */
-    var a = document.activeElement, move = app._s4goFocus || !a || a === document.body || (from && from.contains(a));
+    var a = document.activeElement, move = app._s4goFocus || !a || a === document.body || (from && from.contains(a)), title = to.dataset.title, bar = app.querySelector('.s4-top-app-bar .s4-app-bar-title');
     app._s4goFocus = false;
-    sharedAxis(from, to, dir || 1, state, function () {
+    S4.transition.sharedAxis(from, to, dir || 1, state, function () {
       if (move) { to.hidden = false; focusView(to); }   /* the swap runs just before the view unhides */
-      var title = to.dataset.title, bar = app.querySelector('.s4-top-app-bar .s4-app-bar-title');
       if (title && bar) S4.transition.swap(bar, title);
       window.scrollTo({ top: 0, behavior: 'instant' });
       var body = app.querySelector(':scope > .s4-app-body'); if (body) body.scrollTop = 0;   /* data-window: the body scrolls, not the page */
-    }, (function () {   /* a title that changes fades with the views (round 0067) */
-      var bar = app.querySelector('.s4-top-app-bar .s4-app-bar-title');
-      return bar && to.dataset.title && to.dataset.title !== bar.textContent ? [bar] : [];
-    })());
+    }, bar && title && title !== bar.textContent ? [bar] : []);   /* a title that changes fades with the views (round 0067) */
     S4.util.emit(app, 's4-change', { view: name, previous: from ? from.dataset.view : null });
     return true;
   }

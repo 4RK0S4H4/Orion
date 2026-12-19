@@ -34,8 +34,10 @@
     return M.reduced() ? 0 : Math.round(px * (ENERGY[energy(el)] || 1) * 10) / 10;
   }
   /* a pattern token ("<duration> <easing>") as WAAPI timing, read where the element is (so its energy applies) */
+  var memo;   /* each token is read once a task: in an app every computed style read lays the page out first (issue 24) */
   function timing(el, name, opts) {
-    var v = S4.util.css('--s4-motion-' + name, el), i = v.indexOf(' ');
+    if (!memo) { memo = {}; Promise.resolve().then(function () { memo = 0; }); }
+    var k = name + energy(el), v = memo[k] || (memo[k] = S4.util.css('--s4-motion-' + name, el)), i = v.indexOf(' ');
     var o = { duration: parseFloat(v) || 0, easing: v.slice(i + 1) || 'ease', fill: 'both' };   /* spatial springs are 0ms under reduced motion (tokens.css) */
     for (var k in opts) o[k] = opts[k];
     return o;
