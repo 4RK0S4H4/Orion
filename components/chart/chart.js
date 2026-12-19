@@ -44,6 +44,7 @@
   function barH(x, y, w, h, r) { r = Math.min(r, h / 2, w); return 'M' + x + ' ' + y + 'h' + (w - r) + 'q' + r + ' 0 ' + r + ' ' + r + 'v' + (h - 2 * r) + 'q0 ' + r + ' ' + (-r) + ' ' + r + 'H' + x + 'Z'; }
 
   function draw(el, data) {
+    if (S4.charts && el.hasAttribute('data-chart')) return S4.charts.draw(el, data);   /* the charts pack draws a chart that asks for it (decision 0118) */
     if (data) el._s4data = data;
     var all = read(el), type = el.getAttribute('data-type') || 'column', nAll = all.series.length;
     /* series the legend has switched off are not drawn; each keeps its own color, and the table keeps them all */
@@ -220,6 +221,7 @@
       d.labels.map(function (l, i) { return '<tr><th scope="row">' + esc(l) + '</th>' + d.series.map(function (s) { return '<td class="s4-num">' + esc(fmt(s.values[i] || 0)) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table>';
   }
   S4.chart = function (el, data) { draw(el, data); };
+  S4.chart._k = { read: read, fmt: formatter, ticks: ticks, svg: svgEl, legend: legend, table: table, show: show, hide: hide, summary: summary, esc: esc };   /* shared with the charts pack */
 
   /* ---------- a time range control for a chart: a button group of ranges plus Custom (a date range) ----------
      <div class="s4-chart-range" data-for="#visits">

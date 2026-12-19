@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Known Bad: A Chart With No Table</title>
+<!-- Known-bad fixture (decision 0118, charts). tests/checker.mjs expects the page checker to FAIL this page: the chart drops
+     its table (data-no-table) and names no table elsewhere on the page with the same numbers, so a person who cannot see the
+     chart, or prefers rows, has no way to read them. Never "fix" it. -->
+<link rel="stylesheet" href="../../components/orion.css">
+</head>
+<body>
+<main class="s4-content" style="padding: 16px">
+  <h1>Spending</h1>
+  <section class="s4-pane">
+    <figure class="s4-chart" id="bn-chart" data-chart data-type="column" data-no-table data-format="currency:USD" data-labels="Jul,Aug,Sep,Oct" data-values="820,640,910,760" data-name="Spending">
+      <figcaption class="s4-chart-title">Spending By Month</figcaption>
+    </figure>
+  </section>
+</main>
+<script src="../../components/assets/icons.js"></script>
+<script src="../../components/orion.js"></script>
+</body>
+</html>

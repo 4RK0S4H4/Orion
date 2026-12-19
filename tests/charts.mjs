@@ -1,0 +1,244 @@
+#!/usr/bin/env node
+/* Orion charts pack test (decision 0118). In Chromium, on a local server, prints what it measures:
+   1. every chart of components/charts/charts.html is drawn by the pack (data-drawn), named and described, focusable (but a
+      spark), with its numbers as a table;
+   2. color: each series 3:1 or more from the pane it sits on, light and dark, with no seed (the quiet palette) and with a
+      seed (the kit's series); a series keeps its color when the legend switches another off;
+   3. look: Inter with tabular figures, quiet gridlines (half strength), columns 16 wide with fully round data ends, a line
+      that never passes a value (its box inside its points), a donut's parts with round ends;
+   4. access: arrow keys move point to point and the glass readout follows (Home, End, Escape); a click shows the readout
+      (nothing hover-only); the Table button shows every row; no text is cut by the chart's box (every label inside it);
+   5. motion: a chart on screen while the page first draws is simply there; one below is revealed when scrolled to (its marks
+      mid-motion are not at rest, then are), only transform and opacity move, and under reduced motion it is at rest at once;
+      new values roll the number; new labels do not;
+   6. right-to-left mirrors the chart (time from the right, bars growing to the left, the left arrow moving forward);
+   7. extend, never fork: the chart reference page (no data-chart) is still drawn by the data pack, as before; the dashboard
+      template draws its money chart with the pack in its brand's series colors.
+   Usage: node tests/charts.mjs */
+import { readFileSync, existsSync, statSync } from 'node:fs';
+import { createServer } from 'node:http';
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+import { dirname, join, extname, resolve } from 'node:path';
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+let pw;
+try { pw = await import('playwright'); } catch { try { pw = createRequire(resolve('x.js'))('playwright'); } catch { pw = createRequire(import.meta.url)('playwright'); } }
+const MIME = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.png': 'image/png' };
+const server = createServer((req, res) => {
+  const file = join(root, decodeURIComponent(new URL(req.url, 'http://x').pathname));
+  if (!file.startsWith(root) || !existsSync(file) || statSync(file).isDirectory()) { res.writeHead(404); return res.end(); }
+  res.writeHead(200, { 'content-type': MIME[extname(file)] || 'application/octet-stream', 'cache-control': 'no-store' }); res.end(readFileSync(file));
+});
+await new Promise((r) => server.listen(0, '127.0.0.1', r));
+const ORIGIN = 'http://127.0.0.1:' + server.address().port;
+let fails = 0;
+const expect = (ok, what, got) => { console.log(`  ${ok ? 'ok' : 'FAIL'}  ${what}${ok ? '' : '  got: ' + JSON.stringify(got).slice(0, 400)}`); if (!ok) fails++; };
+const note = (what) => console.log(`        ${what}`);
+const browser = await pw.chromium.launch();
+const PAGE = ORIGIN + '/components/charts/charts.html';
+async function open(opts = {}) {
+  const ctx = await browser.newContext({ viewport: opts.viewport || { width: 1280, height: 900 }, colorScheme: opts.dark ? 'dark' : 'light', reducedMotion: opts.reduced ? 'reduce' : 'no-preference' });
+  const p = await ctx.newPage();
+  const errs = []; p.on('pageerror', (e) => errs.push(e.message)); p.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });
+  await p.goto(opts.url || PAGE); await p.waitForLoadState('load'); await p.waitForTimeout(500);
+  return { ctx, p, errs };
+}
+/* in the page: contrast and colors */
+const LIB = () => {
+  window.__c = {
+    rgb(s) { const m = String(s).match(/[\d.]+/g); return m ? m.slice(0, 3).map(Number) : [0, 0, 0]; },
+    lum(c) { const v = c.map((x) => { x /= 255; return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; },
+    ratio(a, b) { const x = this.lum(this.rgb(a)), y = this.lum(this.rgb(b)); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); },
+    ground(el) { while (el && el !== document.documentElement) { const b = getComputedStyle(el).backgroundColor; if (b && !/rgba\(0, 0, 0, 0\)|transparent/.test(b)) return b; el = el.parentElement; } return getComputedStyle(document.body).backgroundColor; },
+    paint(m) { const cs = getComputedStyle(m); return m.classList.contains('s4-chart-line') || m.classList.contains('s4-chart-arc') ? cs.stroke : cs.fill; },
+  };
+};
+async function seriesContrast(p, label) {
+  await p.evaluate(LIB);
+  const r = await p.evaluate(() => {
+    let worst = [Infinity], seen = new Set();
+    for (const f of document.querySelectorAll('.s4-chart[data-chart]')) for (const m of f.querySelectorAll('.s4-chart-mark, .s4-chart-line, .s4-chart-arc')) {
+      const c = __c.paint(m), g = __c.ground(f), x = __c.ratio(c, g); seen.add(c);
+      if (x < worst[0]) worst = [x, c, g, f.querySelector('.s4-chart-title') ? f.querySelector('.s4-chart-title').textContent.trim().slice(0, 30) : f.getAttribute('aria-label')];
+    }
+    return { worst, colors: [...seen] };
+  });
+  expect(r.worst[0] >= 3, `${label}: every series mark is 3:1 or more from its pane (worst ${r.worst[0].toFixed(2)}:1, ${r.worst[1]} on ${r.worst[2]} in "${r.worst[3]}")`, r);
+  note(`${label}: series colors drawn: ${r.colors.join(' · ')}`);
+  return r;
+}
+
+console.log('1. every chart is drawn by the pack, named, described and has its table');
+{
+  const { ctx, p, errs } = await open();
+  const all = await p.evaluate(() => [...document.querySelectorAll('.s4-chart[data-chart]')].map((f) => {
+    const svg = f.querySelector(':scope > .s4-chart-plot > svg'), d = svg && document.getElementById(svg.getAttribute('aria-describedby') || '');
+    return { type: f.getAttribute('data-type'), drawn: f.getAttribute('data-drawn'), role: svg && svg.getAttribute('role'), name: svg && svg.getAttribute('aria-label'), desc: d ? d.textContent : '', tab: svg && svg.getAttribute('tabindex'), table: !!f.querySelector('table'), rows: f.querySelectorAll('tbody tr').length };
+  }));
+  expect(all.length >= 17, `the reference page has every type (${all.length} charts: ${[...new Set(all.map((x) => x.type))].join(', ')})`, all.length);
+  expect(all.every((x) => x.drawn === x.type), 'each is drawn by the charts pack (data-drawn)', all.filter((x) => x.drawn !== x.type));
+  expect(all.every((x) => x.role === 'img' && x.name && x.desc.length > 10), 'each svg is an image named by its title and described in words', all.filter((x) => !(x.role === 'img' && x.name && x.desc.length > 10)));
+  expect(all.every((x) => x.table && x.rows > 0), 'each has its numbers as a table', all.filter((x) => !x.table));
+  expect(all.every((x) => (x.type === 'spark') === (x.tab === '-1')), 'each takes focus (a spark, beside its number, does not)', all.map((x) => x.type + ':' + x.tab));
+  note(`e.g. ${all[0].type}: "${all[0].name}": ${all[0].desc}`);
+  expect(!errs.length, 'no script or console errors', errs);
+  await ctx.close();
+}
+
+console.log('2. color: 3:1 on the pane, light and dark, without and with a seed; a series keeps its color');
+for (const dark of [false, true]) {
+  const { ctx, p } = await open({ dark });
+  await seriesContrast(p, `${dark ? 'dark' : 'light'}, no seed`);
+  await p.evaluate(() => S4.theme({ seed: '#0b57d0' })); await p.waitForFunction(() => getComputedStyle(document.documentElement).getPropertyValue('--s4-series-2').trim().length > 0, null, { timeout: 8000 }).catch(() => {});
+  await p.waitForTimeout(300);
+  const vars = await p.evaluate(() => [2, 3, 4, 5, 6].map((i) => getComputedStyle(document.documentElement).getPropertyValue('--s4-series-' + i).trim()));
+  expect(vars.every(Boolean), `${dark ? 'dark' : 'light'}: a seed writes --s4-series-2 … 6 (${vars.join(' ')})`, vars);
+  await seriesContrast(p, `${dark ? 'dark' : 'light'}, seed #0b57d0`);
+  if (!dark) {
+    const r = await p.evaluate(async () => {
+      const f = document.querySelector('.s4-chart[data-legend="toggle"][data-chart]'), lines = () => [...f.querySelectorAll('.s4-chart-line')].map((l) => __c.paint(l));
+      const before = lines(); f.querySelector('.s4-chart-series').click(); await new Promise((r) => setTimeout(r, 200));
+      const after = lines(), pressed = f.querySelector('.s4-chart-series').getAttribute('aria-pressed');
+      f.querySelector('.s4-chart-series').click(); await new Promise((r) => setTimeout(r, 200));
+      return { before, after, pressed };
+    });
+    expect(r.pressed === 'false' && r.after.length === r.before.length - 1 && r.after[0] === r.before[1] && r.after[1] === r.before[2], 'switching the first series off leaves the others in their own colors (color follows the series)', r);
+  }
+  await ctx.close();
+}
+
+console.log('3. look: tabular Inter, quiet grid, round ends, a smooth line that never passes a value');
+{
+  const { ctx, p } = await open();
+  const r = await p.evaluate(() => {
+    const axis = getComputedStyle(document.querySelector('.s4-chart[data-chart] .s4-chart-axis')), grid = getComputedStyle(document.querySelector('.s4-chart[data-chart] .s4-chart-grid'));
+    const col = document.querySelector('.s4-chart[data-chart][data-type="column"]:not([data-stack]) .s4-chart-mark'), cb = col.getBBox(), cd = col.getAttribute('d');
+    const line = document.querySelector('.s4-chart[data-chart][data-type="line"] .s4-chart-line'), lb = line.getBBox(), ld = line.getAttribute('d');
+    const pts = [...ld.matchAll(/(?:^M|C[^C]*? )([\d.]+) ([\d.]+)(?=C|$)/g)].map((m) => +m[2]);
+    const arc = getComputedStyle(document.querySelector('.s4-chart[data-chart][data-type="donut"] .s4-chart-arc'));
+    const stackTops = [...document.querySelectorAll('.s4-chart[data-chart][data-type="column"][data-stack] .s4-chart-mark')].filter((m) => /a/.test(m.getAttribute('d'))).length;
+    const stackParts = document.querySelectorAll('.s4-chart[data-chart][data-type="column"][data-stack] .s4-chart-mark').length;
+    return { font: axis.fontFamily, nums: axis.fontVariantNumeric, gridOpacity: grid.strokeOpacity, gridColor: grid.stroke, colW: cb.width, colRound: /a8 8 /.test(cd), curve: /C/.test(ld), lineTop: lb.y, lineBottom: lb.y + lb.height, ptTop: Math.min(...pts), ptBottom: Math.max(...pts), arcCap: arc.strokeLinecap, stackTops, stackParts };
+  });
+  expect(/Inter/.test(r.font) && /tabular-nums/.test(r.nums), `axis text is Inter with tabular figures (${r.font.split(',')[0]}, ${r.nums})`, r);
+  expect(+r.gridOpacity === 0.5, `gridlines are quiet: ${r.gridColor} at ${r.gridOpacity}`, r);
+  expect(r.colW <= 16.01 && r.colRound, `columns are at most 16 wide (${r.colW.toFixed(1)}) with a fully round data end (radius 8)`, r);
+  expect(r.stackTops === 5 && r.stackParts > 5, `a stack has its round end only on top (${r.stackTops} round of ${r.stackParts} parts in 5 stacks)`, r);
+  expect(r.curve && r.lineTop >= r.ptTop - 0.6 && r.lineBottom <= r.ptBottom + 0.6, `the line is a curve that stays between its highest and lowest point (box ${r.lineTop.toFixed(1)} to ${r.lineBottom.toFixed(1)}, points ${r.ptTop.toFixed(1)} to ${r.ptBottom.toFixed(1)})`, r);
+  expect(r.arcCap === 'round', `a donut's parts have round ends (${r.arcCap})`, r);
+  await ctx.close();
+}
+
+console.log('4. access: keys, a click, the table, no text cut');
+for (const vp of [{ width: 390, height: 844 }, { width: 1280, height: 900 }]) {
+  const { ctx, p } = await open({ viewport: vp });
+  if (vp.width === 1280) {
+    const svg = p.locator('.s4-chart[data-chart][data-type="column"]:not([data-stack]) svg').first();
+    await svg.focus(); await p.keyboard.press('ArrowRight');
+    const tip = p.locator('.s4-chart[data-chart][data-type="column"]:not([data-stack]) .s4-chart-tip').first();
+    const t1 = await tip.evaluate((t) => ({ hidden: t.hidden, text: t.textContent, h: t.getBoundingClientRect().height, bf: getComputedStyle(t).backdropFilter || getComputedStyle(t).webkitBackdropFilter }));
+    await p.keyboard.press('ArrowRight'); const t2 = await tip.textContent();
+    await p.keyboard.press('End'); const t3 = await tip.textContent();
+    await p.keyboard.press('Escape'); const gone = await tip.evaluate((t) => t.hidden);
+    expect(!t1.hidden && /Mon/.test(t1.text) && /Tue/.test(t2) && /Sun/.test(t3) && gone, `arrow keys move point to point: "${t1.text}" → "${t2}" … End "${t3}", Escape hides it`, { t1, t2, t3, gone });
+    note(`the readout is ${t1.h.toFixed(0)}px tall, backdrop ${t1.bf}`);
+    const box = await svg.boundingBox(); const mark = await p.locator('.s4-chart[data-chart][data-type="column"]:not([data-stack]) .s4-chart-mark').nth(3).boundingBox();
+    await p.mouse.click(mark.x + mark.width / 2, mark.y + mark.height / 2);
+    const tc = await tip.evaluate((t) => ({ hidden: t.hidden, text: t.textContent }));
+    expect(!tc.hidden && /Thu/.test(tc.text), `a click on a column shows its readout ("${tc.text}"): nothing is hover-only`, tc);
+    void box;
+    const fig = p.locator('.s4-chart[data-chart][data-type="bar"]').first();
+    await fig.locator('.s4-chart-toggle').click(); await p.waitForTimeout(200);
+    const t = await fig.evaluate((f) => ({ shown: !f.querySelector('.s4-chart-table').hidden, rows: f.querySelectorAll('tbody tr').length, labels: f.getAttribute('data-labels').split(',').length }));
+    expect(t.shown && t.rows === t.labels, `the Table button shows every row (${t.rows} of ${t.labels})`, t);
+    const ring = await p.evaluate(() => { const f = document.querySelector('.s4-chart[data-chart][data-type="donut"] svg'); f.focus(); return true; });
+    await p.keyboard.press('ArrowRight'); await p.keyboard.press('ArrowRight');
+    const dt = await p.locator('.s4-chart[data-chart][data-type="donut"] .s4-chart-tip').textContent();
+    expect(ring && /Food/.test(dt), `a donut's parts are reached by the keys too ("${dt}")`, dt);
+  }
+  const cut = await p.evaluate(() => {
+    const out = [];
+    for (const svg of document.querySelectorAll('.s4-chart[data-chart] .s4-chart-plot > svg')) {
+      const r = svg.getBoundingClientRect();
+      for (const t of svg.querySelectorAll('text')) { const b = t.getBoundingClientRect(); if (!b.width) continue; const o = Math.max(r.left - b.left, b.right - r.right, r.top - b.top, b.bottom - r.bottom); if (o > 1) out.push([t.textContent, +o.toFixed(1)]); }
+      for (const n of svg.parentElement.querySelectorAll('.s4-chart-num')) { const b = n.getBoundingClientRect(); const o = Math.max(r.left - b.left, b.right - r.right); if (o > 1) out.push([n.textContent, +o.toFixed(1)]); }
+    }
+    return out;
+  });
+  expect(!cut.length, `${vp.width}: no chart text reaches past its chart's box (axis labels, names, numbers)`, cut);
+  const wrapped = await p.evaluate(() => { const f = document.querySelector('.s4-chart[data-chart][data-type="bar"]'); return { tspans: f.querySelectorAll('tspan').length, w: f.clientWidth }; });
+  note(`${vp.width}: the bar chart with long names is ${wrapped.w}px wide; ${wrapped.tspans ? wrapped.tspans + ' name lines above their bars' : 'names beside their bars'}`);
+  await ctx.close();
+}
+
+console.log('5. motion: first drawing at rest, Reveal when scrolled to, numbers roll, reduced motion instant');
+{
+  const { ctx, p } = await open({ viewport: { width: 1280, height: 700 } });
+  const r0 = await p.evaluate(() => [...document.querySelectorAll('.s4-chart[data-chart]')].map((f) => ({ top: Math.round(f.getBoundingClientRect().top), pending: !!f.querySelector('svg[data-reveal]') })));
+  const onScreen = r0.filter((x) => x.top < 700), below = r0.filter((x) => x.top > 760);
+  expect(onScreen.length && onScreen.every((x) => !x.pending), `${onScreen.length} charts on screen at load are simply there (no Reveal on the page's first drawing)`, onScreen);
+  expect(below.length && below.every((x) => x.pending), `${below.length} charts below the fold wait to be revealed`, below);
+  const trans = await p.evaluate(() => getComputedStyle(document.querySelector('.s4-chart[data-chart] .s4-chart-marks')).transitionProperty);
+  expect(trans.split(',').every((x) => /^\s*(transform|opacity)\s*$/.test(x)), `only transform and opacity move (${trans})`, trans);
+  const donut = p.locator('.s4-chart[data-chart][data-type="donut"]');
+  await donut.scrollIntoViewIfNeeded();
+  const frames = [];
+  for (let i = 0; i < 12; i++) { frames.push(await donut.evaluate((f) => { const m = f.querySelector('.s4-chart-marks'), svg = f.querySelector('svg'); return { pending: svg.hasAttribute('data-reveal'), t: getComputedStyle(m).transform, o: +getComputedStyle(m).opacity }; })); await p.waitForTimeout(30); }
+  await p.waitForTimeout(600);
+  const end = await donut.evaluate((f) => getComputedStyle(f.querySelector('.s4-chart-marks')).transform);
+  const moving = frames.some((x) => !x.pending && x.t !== 'none' && x.t !== 'matrix(1, 0, 0, 1, 0, 0)');
+  expect(moving && (end === 'none' || end === 'matrix(1, 0, 0, 1, 0, 0)'), `scrolled to, the donut turns in (mid-motion ${frames.filter((x) => !x.pending)[1] ? frames.filter((x) => !x.pending)[1].t : '?'}) and comes to rest (${end})`, frames);
+  const col = p.locator('#cp-week');
+  await col.scrollIntoViewIfNeeded(); await p.waitForTimeout(700);
+  const before = await col.locator('.s4-chart-num').textContent();
+  await p.click('#cp-next'); await p.waitForTimeout(60);
+  const mid = await col.evaluate((f) => { const n = f.querySelector('.s4-chart-num'); return { rolling: n.hasAttribute('data-s4-rolling') || !!n.querySelector('.s4-roll'), text: n.textContent }; });
+  await p.waitForTimeout(700);
+  const after = await col.locator('.s4-chart-num').textContent();
+  expect(mid.rolling && after === '35' && before === '30', `new values for the same days roll the number (${before} → ${after}, rolling mid-way: ${mid.rolling})`, { before, mid, after });
+  const relabel = await col.evaluate(async (f) => { S4.chart(f, { labels: ['Jan', 'Feb', 'Mar'], series: [{ name: 'Orders', values: [3, 9, 4] }] }); await new Promise((r) => setTimeout(r, 40)); const n = f.querySelector('.s4-chart-num'); return { rolling: n.hasAttribute('data-s4-rolling'), text: n.textContent }; });
+  expect(!relabel.rolling && relabel.text === '9', `new labels redraw at once, nothing rolls (${relabel.text})`, relabel);
+  await ctx.close();
+  const red = await open({ viewport: { width: 1280, height: 700 }, reduced: true });
+  const rr = await red.p.evaluate(() => { const f = [...document.querySelectorAll('.s4-chart[data-chart]')].find((x) => x.querySelector('svg[data-reveal]')); if (!f) return null; const m = f.querySelector('.s4-chart-marks'), u = f.querySelector('.s4-chart-uncover'); return { t: getComputedStyle(m).transform, o: getComputedStyle(m).opacity, u: u ? getComputedStyle(u).transform : null, type: f.getAttribute('data-type') }; });
+  expect(rr && /^(none|matrix\(1, 0, 0, 1, 0, 0\))$/.test(rr.t) && rr.o === '1' && (!rr.u || /^(none|matrix\(1, 0, 0, 1, 0, 0\))$/.test(rr.u)), `under reduced motion a chart waiting for Reveal is already at rest (${rr && rr.type}: ${rr && rr.t}, opacity ${rr && rr.o})`, rr);
+  await red.ctx.close();
+}
+
+console.log('6. right-to-left mirrors the chart');
+{
+  const { ctx, p } = await open();
+  const r = await p.evaluate(() => {
+    const sec = document.querySelector('[dir="rtl"]'), col = sec.querySelector('.s4-chart[data-type="column"]'), bar = sec.querySelector('.s4-chart[data-type="bar"]');
+    const labels = [...col.querySelectorAll('svg text')].filter((t) => /يناير|مايو/.test(t.textContent)).map((t) => [t.textContent, t.getBoundingClientRect().left]);
+    const m = bar.querySelector('.s4-chart-mark').getBoundingClientRect(), n = bar.querySelector('.s4-chart-num').getBoundingClientRect(), svg = bar.querySelector('svg').getBoundingClientRect();
+    return { labels, barLeft: m.left, barRight: m.right, numRight: n.right, svgRight: svg.right };
+  });
+  const jan = r.labels.find((x) => /يناير/.test(x[0])), may = r.labels.find((x) => /مايو/.test(x[0]));
+  expect(jan && may && jan[1] > may[1], `time runs from the right: January at x ${jan && jan[1].toFixed(0)}, May at ${may && may[1].toFixed(0)}`, r);
+  expect(r.numRight <= r.barLeft + 1 && r.barRight > r.svgRight - 120, `bars grow from the right toward the left, their value beyond the bar's end (bar ${r.barLeft.toFixed(0)} to ${r.barRight.toFixed(0)}, value ends at ${r.numRight.toFixed(0)})`, r);
+  const svg = p.locator('[dir="rtl"] .s4-chart[data-type="column"] svg');
+  await svg.focus(); await p.keyboard.press('ArrowLeft'); await p.keyboard.press('ArrowLeft');
+  const t = await p.locator('[dir="rtl"] .s4-chart[data-type="column"] .s4-chart-tip').textContent();
+  expect(/فبراير/.test(t), `the left arrow moves forward in right-to-left ("${t}")`, t);
+  await ctx.close();
+}
+
+console.log('7. extend, never fork: charts without data-chart are the data pack\'s, as before; the dashboard uses the pack');
+{
+  const { ctx, p, errs } = await open({ url: ORIGIN + '/components/chart/chart.html' });
+  const r = await p.evaluate(() => [...document.querySelectorAll('.s4-chart')].map((f) => ({ drawn: f.getAttribute('data-drawn'), label: (f.querySelector('svg') || { getAttribute() { return ''; } }).getAttribute('aria-label'), marks: f.querySelectorAll('.s4-chart-mark, .s4-chart-line, .s4-chart-arc').length })));
+  expect(r.length && r.every((x) => x.drawn === null && x.marks > 0 && /\. /.test(x.label || '. ')), `the ${r.length} charts on the chart page are drawn by the data pack (no data-drawn, the summary in the name, as before)`, r);
+  expect(!errs.length, 'no errors on the chart page', errs);
+  await ctx.close();
+  const d = await open({ url: ORIGIN + '/templates/dashboard.html' });
+  const dr = await d.p.evaluate(() => { const f = document.getElementById('tl-flow-chart'), marks = f.querySelectorAll('.s4-chart-mark'); window.__c || 0; const css = getComputedStyle(document.documentElement); return { drawn: f.getAttribute('data-drawn'), marks: marks.length, fills: [...new Set([...marks].map((m) => getComputedStyle(m).fill))], primary: css.getPropertyValue('--md-sys-color-primary').trim(), s2: css.getPropertyValue('--s4-series-2').trim(), table: f.querySelectorAll('tbody tr').length }; });
+  expect(dr.drawn === 'column' && dr.marks === 24 && dr.fills.length === 2 && dr.table === 12, `the dashboard's money chart: 12 months x 2 series by the pack, its table 12 rows (fills ${dr.fills.join(', ')}; brand primary ${dr.primary}, series 2 ${dr.s2})`, dr);
+  expect(!d.errs.length, 'no errors on the dashboard', d.errs);
+  await d.ctx.close();
+}
+
+await browser.close(); server.close();
+console.log(fails ? `\n${fails} check(s) failed.` : '\nCharts pack: every check passed.');
+process.exit(fails ? 1 : 0);

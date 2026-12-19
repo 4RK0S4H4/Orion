@@ -2,6 +2,9 @@
  "needs": {
   "desktop": [
    "commands"
+  ],
+  "charts": [
+   "data"
   ]
  },
  "packs": {
@@ -482,6 +485,17 @@
    ],
    "names": [
     "theme.fromImage"
+   ]
+  },
+  "charts": {
+   "classes": [],
+   "attrs": [
+    "data-chart",
+    "data-stack",
+    "data-target"
+   ],
+   "names": [
+    "charts"
    ]
   }
  }

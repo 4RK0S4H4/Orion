@@ -39,6 +39,8 @@
 @import url("states/states.css");
 @import url("direct/direct.css");
 @import url("chart/chart.css");
+@import url("charts/charts.css");   /* the charts pack (decision 0118) */
+@import url("charts/series.css");   /* GENERATED: the quiet chart palette (scripts/build-series.mjs) */
 @import url("expand/expand.css");
 @import url("breadcrumbs/breadcrumbs.css");
 @import url("pagination/pagination.css");

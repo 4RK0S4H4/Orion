@@ -1,0 +1,71 @@
+/* The charts pack (decision 0118): what a chart with data-chart adds to the chart's own look (components/chart/chart.css).
+   Series wear --_c1 … 6: 1 is the accent, 2 to 6 the seed's series (--s4-series-2 … 6, written by the color kit) or, with
+   no seed, the quiet palette (--_q2 … 6, series.css). Gridlines are quiet, the zero line is the one firm line, ends are
+   round, numbers are Inter's tabular figures, and text never wears a series color. A chart first seen after the page's
+   first drawing is revealed (Reveal: marks grow from their baseline, a line is uncovered from its start, a ring turns in);
+   under reduced motion it is simply there. */
+@layer s4.components {
+  .s4-chart[data-chart] {
+    --_c1: var(--md-sys-color-primary);
+    --_c2: var(--s4-series-2, var(--_q2));
+    --_c3: var(--s4-series-3, var(--_q3));
+    --_c4: var(--s4-series-4, var(--_q4));
+    --_c5: var(--s4-series-5, var(--_q5));
+    --_c6: var(--s4-series-6, var(--_q6));
+    font-variant-numeric: tabular-nums;
+  }
+  .s4-chart[data-chart] > .s4-chart-plot { position: relative; }
+  /* quiet gridlines: the outline-variant hairline at half strength; the zero line and a meter's target are the firm ones */
+  .s4-chart[data-chart] .s4-chart-grid { stroke-opacity: 0.5; }
+  .s4-chart[data-chart] .s4-chart-base { stroke: var(--md-sys-color-outline-variant); stroke-width: 1; shape-rendering: crispEdges; }
+  .s4-chart[data-chart] .s4-chart-target { stroke: var(--md-sys-color-on-surface); stroke-width: 2; stroke-linecap: round; }
+  .s4-chart[data-chart] .s4-chart-arc { stroke-linecap: round; }
+  .s4-chart[data-chart] .s4-chart-track { stroke-linecap: round; }
+  .s4-chart[data-chart] .s4-chart-area { opacity: 0.12; }
+  .s4-chart[data-chart][data-stack] .s4-chart-area { opacity: 0.36; }
+  .s4-chart[data-chart] .s4-chart-dot[data-hover] { pointer-events: none; }
+
+  /* numbers over the chart (HTML, so they can roll): the one value on what matters, a ring's total and what it is out of */
+  .s4-chart-num {
+    position: absolute;
+    color: var(--md-sys-color-on-surface);
+    font-family: var(--md-sys-typescale-label-medium-font);
+    font-size: var(--md-sys-typescale-label-medium-size);
+    line-height: var(--md-sys-typescale-label-medium-line-height);
+    font-weight: var(--md-sys-typescale-label-large-weight);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    pointer-events: none;
+    transition: opacity var(--s4-motion-reveal-content);
+  }
+  .s4-chart-num[data-at="top"] { translate: -50% -100%; }
+  .s4-chart-num[data-at="top-end"] { translate: -100% -100%; }
+  .s4-chart-num[data-at="end"] { translate: 0 -50%; }
+  .s4-chart-num[data-at="centre"] { translate: -50% -85%; }
+  .s4-chart-num[data-at="under"] { translate: -50% 15%; color: var(--md-sys-color-on-surface-variant); font-weight: var(--md-sys-typescale-label-medium-weight); }
+  .s4-chart-num[data-big] {
+    font-family: var(--md-sys-typescale-title-large-font);
+    font-size: var(--md-sys-typescale-title-large-size);
+    line-height: var(--md-sys-typescale-title-large-line-height);
+    font-weight: var(--md-sys-typescale-emphasized-title-large-weight);
+  }
+  :dir(rtl) .s4-chart-num[data-at="top-end"] { translate: 0 -100%; }
+  :dir(rtl) .s4-chart-num[data-at="end"] { translate: -100% -50%; }
+  /* a narrow box (a phone, a side pane): the legend and the numbers step down a size; the script also lays bars' names
+     above their bars when they do not fit beside them */
+  @container (inline-size < 400px) {
+    .s4-chart[data-chart] > .s4-chart-legend { font-size: var(--md-sys-typescale-label-small-size); line-height: var(--md-sys-typescale-label-small-line-height); }
+    .s4-chart-num[data-big] { font-size: var(--md-sys-typescale-title-medium-size); line-height: var(--md-sys-typescale-title-medium-line-height); }
+  }
+
+  /* Reveal on first sight: the marks grow from their baseline (columns up, bars along), a line's clip grows from its start,
+     a ring turns in; numbers fade in behind. Only transform and opacity; --_travel-on is 0 under reduced motion, so there
+     the chart is drawn at rest at once. */
+  .s4-chart[data-chart] .s4-chart-marks, .s4-chart[data-chart] .s4-chart-uncover { transition: transform var(--s4-motion-reveal-content), opacity var(--s4-motion-reveal-content); }
+  .s4-chart[data-chart] svg[data-reveal] .s4-chart-marks:not([data-line]) { transform: scale(1, calc(1 - var(--_travel-on, 1))); }
+  .s4-chart[data-chart][data-drawn="bar"] svg[data-reveal] .s4-chart-marks { transform: scale(calc(1 - var(--_travel-on, 1)), 1); }
+  .s4-chart[data-chart]:is([data-drawn="donut"], [data-drawn="meter"]) svg[data-reveal] .s4-chart-marks { transform: rotate(calc(-40deg * var(--_travel-on, 1))); opacity: calc(1 - var(--_travel-on, 1)); }
+  .s4-chart[data-chart] svg[data-reveal] .s4-chart-uncover { transform: scale(calc(1 - var(--_travel-on, 1)), 1); }
+  .s4-chart[data-chart] svg[data-reveal] ~ .s4-chart-num { opacity: calc(1 - var(--_travel-on, 1)); }
+  @media (forced-colors: active) { .s4-chart[data-chart] .s4-chart-target, .s4-chart[data-chart] .s4-chart-base { forced-color-adjust: none; stroke: CanvasText; } }
+}

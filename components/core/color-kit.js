@@ -39,8 +39,9 @@ function colorKit(M, glass) {
        on the highlight, which stands 3:1 or more from the bar. Without a seed the monochrome container serves (nav-bar.css).
        check:accent proves it. */
     var nav = function (o) { o['--s4-color-nav-selected'] = sel(dark ? 80 : 30); o['--s4-color-on-nav-selected'] = tone(dark ? 20 : 90); return o; };
-    if (tinted) { s['--s4-color-control'] = s.outline; return fabTints(nav(s), c, tone); }
-    var o = nav({}); ACCENT.forEach(function (k) { o[k] = s[k]; });
+    var ser = seriesFor(dark, c, s, tinted), put = function (o) { for (var k in ser) o[k] = ser[k]; return o; };
+    if (tinted) { s['--s4-color-control'] = s.outline; return fabTints(put(nav(s)), c, tone); }
+    var o = put(nav({})); ACCENT.forEach(function (k) { o[k] = s[k]; });
     o['secondary-container'] = dark ? sel(25, 'Secondary') : sel(90);   /* dark: the quiet secondary tone, a little lighter than the page's panes */
     o['on-secondary-container'] = sel(dark ? 90 : 10);
     o['--s4-focus-ring-color'] = s.primary;
@@ -124,7 +125,71 @@ function colorKit(M, glass) {
     var auto = surf === 'tinted' ? 'tonal' : variantFor(cfg.seed);
     return [seed + '/' + asked + '/' + surf].concat(asked === 'auto' ? [seed + '/' + auto + '/' + surf] : asked === auto ? [seed + '/auto/' + surf] : []);
   }
-  return { AUTO_VARIANT: AUTO_VARIANT, variantFor: variantFor, schemeFor: schemeFor, scopedCss: scopedCss, pageCss: pageCss, brandKeys: brandKeys };
+  /* Chart series (decision 0118): six colors for the charts pack, in a fixed order. Series 1 is the accent itself (primary);
+     2 to 6 are found from it: for each slot, the color (OKLCH, hue every 10 degrees, seven lightness steps, the accent's own
+     chroma held between 0.07 and 0.14) that stands furthest from the ones already chosen, where "far" is the smallest OKLab
+     distance under normal vision and under protan, deutan and tritan simulation (Machado 2009, full severity), never within
+     25 degrees of a chosen hue, never a drab olive, and 3:1 or more (3.1 here, a margin for the gray dials) against every
+     surface given (the surfaces a chart sits on: the page, panes and cards, never surface-dim). Two passes then trade each slot for a better one, and slots 2 to 6 take the order that keeps neighbours
+     furthest apart (they touch in a stack). With no seed the same search starts from monochrome primary (black or white) at
+     chroma 0.07: the quiet palette scripts/build-series.mjs writes to components/charts/series.css. scripts/check-charts.mjs
+     proves every palette. first: the accent; surfaces: the hex colors charts may sit on; chroma: the cap for slots 2 to 6. */
+  var lin = function (h) { return hexRgb(h).map(function (x) { x /= 255; return x <= 0.04045 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); }); };
+  var toHex = function (v) { return '#' + v.map(function (x) { x = Math.max(0, Math.min(1, x)); x = x <= 0.0031308 ? 12.92 * x : 1.055 * Math.pow(x, 1 / 2.4) - 0.055; return ('0' + Math.round(x * 255).toString(16)).slice(-2); }).join(''); };
+  function oklab(v) {
+    var l = Math.cbrt(0.4122214708 * v[0] + 0.5363325363 * v[1] + 0.0514459929 * v[2]), m = Math.cbrt(0.2119034982 * v[0] + 0.6806995451 * v[1] + 0.1073969566 * v[2]), s = Math.cbrt(0.0883024619 * v[0] + 0.2817188376 * v[1] + 0.6299787005 * v[2]);
+    return [0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s, 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s, 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s];
+  }
+  function fromLch(L, C, H) {
+    var a = C * Math.cos(H * Math.PI / 180), b = C * Math.sin(H * Math.PI / 180), l = Math.pow(L + 0.3963377774 * a + 0.2158037573 * b, 3), m = Math.pow(L - 0.1055613458 * a - 0.0638541728 * b, 3), s = Math.pow(L - 0.0894841775 * a - 1.291485548 * b, 3);
+    return [4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s, -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s, -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s];
+  }
+  var CVD = [[0.152286, 1.052583, -0.204868, 0.114503, 0.786281, 0.099216, -0.003882, -0.048116, 1.051998], [0.367322, 0.860646, -0.227968, 0.280085, 0.672501, 0.047413, -0.01182, 0.04294, 0.968881], [1.255528, -0.076749, -0.178779, -0.078411, 0.930809, 0.147602, 0.004733, 0.691367, 0.3039]];
+  /* a color as seen: normal vision, then protan, deutan and tritan, each in OKLab */
+  function views(h) { var v = lin(h); return [oklab(v)].concat(CVD.map(function (M) { return oklab([0, 3, 6].map(function (i) { return Math.max(0, Math.min(1, M[i] * v[0] + M[i + 1] * v[1] + M[i + 2] * v[2])); })); })); }
+  function apart(A, B) { var d = Infinity; for (var i = 0; i < 4; i++) d = Math.min(d, 100 * Math.hypot(A[i][0] - B[i][0], A[i][1] - B[i][1], A[i][2] - B[i][2])); return d; }
+  function lch(h) { var o = oklab(lin(h)); return [o[0], Math.hypot(o[1], o[2]), (Math.atan2(o[2], o[1]) * 180 / Math.PI + 360) % 360]; }
+  function series(first, surfaces, chroma, wide) {
+    var dark = lumOf(hexRgb(surfaces[0])) < 0.18, cands = [], L, H, C, v, hx, k;
+    for (H = 0; H < 360; H += wide ? 5 : 10) for (k = wide ? -2 : 0; k < (wide ? 8 : 7); k++) {
+      L = (dark ? 0.62 : 0.38) + k * 0.04;
+      if (H >= 80 && H <= 125 && L < 0.72) continue;   /* yellow-green this dark reads as olive */
+      for (C = chroma; C > 0; C -= 0.005) { v = fromLch(L, C, H); if (v.every(function (x) { return x >= -1e-4 && x <= 1.0001; })) break; }
+      hx = toHex(v);
+      if (surfaces.every(function (s) { return ratioOf(hexRgb(hx), hexRgb(s)) >= 3.1; })) cands.push({ hx: hx, V: views(hx), H: H, C: C });
+    }
+    var f = lch(first), out = [{ hx: first, V: views(first), H: f[2], C: f[1] }];
+    var near = function (c, list) { return list.some(function (o) { return o.C > 0.03 && Math.abs((c.H - o.H + 540) % 360 - 180) < 25; }); };
+    var best = function (list, keep) { var b = keep, bs = keep ? Math.min.apply(null, list.map(function (o) { return apart(keep.V, o.V); })) : -1;
+      cands.forEach(function (c) { if (near(c, list)) return; var s = Math.min.apply(null, list.map(function (o) { return apart(c.V, o.V); })); if (s > bs + 1e-9) { bs = s; b = c; } }); return b; };
+    while (out.length < 6) out.push(best(out));
+    for (var pass = 0; pass < 2; pass++) for (k = 1; k < 6; k++) out[k] = best(out.filter(function (o, i) { return i !== k; }), out[k]);
+    /* neighbours furthest apart: the order of slots 2 to 6 whose closest neighbouring pair is furthest */
+    var top = -1, order = null;
+    (function perm(done, left) {
+      if (!left.length) { var w = Infinity, seq = [out[0]].concat(done); for (var i = 1; i < 6; i++) w = Math.min(w, apart(seq[i - 1].V, seq[i].V)); if (w > top + 1e-9) { top = w; order = seq; } return; }
+      left.forEach(function (o, i) { perm(done.concat([o]), left.slice(0, i).concat(left.slice(i + 1))); });
+    })([], out.slice(1));
+    var pal = order.map(function (o) { return o.hx; });
+    if (wide) return pal;
+    /* when the calm lightness band (0.38 to 0.62 light, 0.62 to 0.86 dark) leaves two series closer than 7, search again
+       with room to 0.30 and 0.90 and keep the palette that stands further apart */
+    var gap = function (p) { var w = Infinity; for (var i = 0; i < 6; i++) for (var j = i + 1; j < 6; j++) w = Math.min(w, apart(views(p[i]), views(p[j]))); return w; };
+    var adj = function (p) { var w = Infinity; for (var i = 1; i < 6; i++) w = Math.min(w, apart(views(p[i - 1]), views(p[i]))); return w; };
+    var g = gap(pal), more = (g < 7 || adj(pal) < 8.5) && series(first, surfaces, chroma, true);
+    return more && gap(more) > g ? more : pal;
+  }
+  /* the neutral surfaces of each mode (from tokens.json, written in by scripts/build.mjs) */
+  var NEUTRAL = {/* neutral surfaces: scripts/build.mjs writes them from tokens/tokens.json */};
+  function seriesFor(dark, c, s, tinted) {
+    var surf = tinted ? ['surface', 'surface-container-lowest', 'surface-container-low', 'surface-container', 'surface-container-high', 'surface-container-highest', 'surface-bright'].map(function (r) { return s[r]; })
+      : NEUTRAL[(dark ? 'dark' : 'light') + (c >= 1 ? '-hc' : '')];
+    if (!surf || !surf.length) return {};
+    var p = series(s.primary, surf, Math.max(0.07, Math.min(0.14, lch(s.primary)[1]))), o = {};
+    for (var i = 1; i < 6; i++) o['--s4-series-' + (i + 1)] = p[i];
+    return o;
+  }
+  return { AUTO_VARIANT: AUTO_VARIANT, variantFor: variantFor, schemeFor: schemeFor, scopedCss: scopedCss, pageCss: pageCss, brandKeys: brandKeys, series: series, seriesFor: seriesFor, NEUTRAL: NEUTRAL, views: views, apart: apart };
 }
 /* color-kit:end */
   window.S4ColorKit = colorKit;

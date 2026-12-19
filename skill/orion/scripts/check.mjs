@@ -17,6 +17,7 @@
                 a nav bar highlight drawn as a circle or narrower than its label (round 0061), a focused table row
                 whose ring is missing on a side or covered by a pinned cell or the scroll-edge cue (issue 113), small glass off its three
                 heights or not a full pill, and an amount whose decimals are smaller or quieter than its whole part (decision 0102)
+                a chart with no table of its numbers, or a chart drawn by hand in SVG with fixed colors (decision 0118, charts.mjs),
                 a var(--s4-*), var(--md-sys-*) or var(--md-ref-*) Orion does not define, or such a name declared by the page (an invented
                 token; with or without a fallback), and a box-shadow, text-shadow or drop-shadow in the page's own CSS (decision 0104)
      warnings – a button the page draws itself with its own hover and focus look, a font shorthand built by hand without its
@@ -39,6 +40,7 @@ import { floatAudit } from './floating.mjs';
 import { loadPlaywright, launchChromium } from './browser.mjs';
 import { questionAudit } from './question.mjs';
 import { figureAudit } from './figures.mjs';
+import { chartAudit } from './charts.mjs';
 import { fitAudit } from './fit.mjs';
 import { sectionAudit } from './sections.mjs';
 import { focusRingAudit } from './focusring.mjs';
@@ -535,6 +537,8 @@ for (const page of pages) {
     (await floatAudit(p)).forEach((x) => errors.add(`[${v.name}] ${x}`));
     /* small glass in one family and hero figures with whole decimals (decision 0102) */
     (await figureAudit(p)).forEach((x) => errors.add(`[${v.name}] ${x}`));
+    /* charts: every chart has its numbers as a table, and none is drawn by hand in fixed colors (decision 0118) */
+    (await chartAudit(p)).forEach((x) => errors.add(`[${v.name}] ${x}`));
     /* pieces an app takes from Orion: a heading with an action, a week, a picture with a quiet tile (decision 0107) */
     { const r = await pieceAudit(p); r.errors.forEach((x) => errors.add(`[${v.name}] ${x}`)); r.warnings.forEach((x) => warnings.add(`[${v.name}] ${x}`)); }
     /* a phone has all the information: data-wide-only holds no control, heading or status (decision 0109) */

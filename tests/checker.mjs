@@ -85,6 +85,8 @@
      loud-lean-packs.html a pack rendered by a script is used, a linked pack nothing uses warns (decision 0104)
      bad-pieces.html    a heading row with no heading, a week of 32 tall days, a data-fallback frame with no tile (decision 0107)
      loud-pieces.html   a heading row with two actions, one tonal, and a broken picture outside a fallback frame (warnings, 0107)
+     bad-chart-hand.html  a column chart drawn by hand in SVG with its series in fixed hex colors (decision 0118)
+     bad-chart-no-table.html  a chart that drops its table and names none elsewhere (decision 0118)
    Usage: node tests/checker.mjs */
 import { spawnSync } from 'node:child_process';
 import { createServer } from 'node:http';
@@ -193,6 +195,8 @@ const CASES = [
   ['bad-pieces.html', /a day in the week div\.s4-month\.bp-week is 3\dpx tall[^\n]*decision 0107/, 'a week whose days are under 48 (decision 0107)'],
   ['bad-pieces.html', /span#bp-frame\.bp-frame has data-fallback but no tile[^\n]*decision 0107/, 'a fallback frame with no tile (decision 0107)'],
   ['bad-flat-rows.html', /ul\.s4-list: its filled rows are 1\.0\d:1 from the surface they sit on, the same tone[^\n]*decision 0106/, 'a list whose rows are the tone of their box (decision 0106)'],
+  ['bad-chart-hand.html', /svg#bh-chart is a chart drawn by hand \(\d+ marks, \d+ numbers\) in fixed colors \(#[0-9a-f]{6}[^\n]*decision 0118\) \(hand-made chart\)/, 'a chart drawn by hand in fixed colors (decision 0118)'],
+  ['bad-chart-no-table.html', /the chart "Spending By Month" \(figure#bn-chart[^\n]*has no table with its numbers \(data-no-table names no table[^\n]*decision 0118\) \(no table\)/, 'a chart with no table of its numbers (decision 0118)'],
   ['bad-tight-text.html', /p\.bt-lede: the last line of text is \d+px above [^\n]*section\.s4-pane\.bt-pane, so text touches what follows it[^\n]*decision 0106/, 'text touching the pane under it (decision 0106)'],
 ];
 const ran = {};
