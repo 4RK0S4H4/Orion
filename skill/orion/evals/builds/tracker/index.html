@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en" data-corners="soft" data-energy="lively">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="orion" content="2.2.0">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#131313" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>Steady · Habits</title>
+<script>(function (k) { try { var t = JSON.parse(localStorage.getItem(k) || 'null'); if (t && t.mode && t.mode !== 'system') document.documentElement.dataset.theme = t.mode; } catch (e) {} })('steady-theme');</script>
+<link rel="preload" href="inter-app.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="orion.core.min.css">
+<link rel="stylesheet" href="orion.data.min.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="s4-app">
+  <nav class="s4-nav-rail" aria-label="Main">
+    <div class="s4-nav-rail-header">
+      <button class="s4-fab" type="button" data-sheet="st-add"><span class="s4-icon" data-icon="add"></span><span class="s4-fab-label">New Habit</span></button>
+    </div>
+    <div class="s4-nav-rail-items">
+      <a class="s4-nav-item" href="#today" data-view="today" aria-current="page"><span class="s4-nav-indicator"><span class="s4-icon" data-icon="check"></span></span><span class="s4-nav-label">Today</span></a>
+      <a class="s4-nav-item" href="#progress" data-view="progress"><span class="s4-nav-indicator"><span class="s4-icon" data-icon="chart"></span></span><span class="s4-nav-label">Progress</span></a>
+      <a class="s4-nav-item" href="#settings" data-view="settings"><span class="s4-nav-indicator"><span class="s4-icon" data-icon="settings"></span></span><span class="s4-nav-label">Settings</span></a>
+    </div>
+  </nav>
+  <div class="s4-app-body">
+    <header class="s4-top-app-bar">
+      <div class="s4-app-bar-title-group"><h1 class="s4-app-bar-title">Steady</h1></div>
+    </header>
+    <main class="s4-content" data-width="reading">
+      <section class="s4-view" data-view="today" data-title="Today">
+        <div class="st-lead">
+          <div class="s4-ring" id="st-ring" data-value="0" aria-label="Done Today"><span class="s4-ring-value" id="st-ring-value">0 of 0</span><span class="s4-ring-label">Done</span></div>
+          <div class="st-lead-words">
+            <p class="st-kicker" id="st-date">Today</p>
+            <h2 class="s4-headline-small st-title" id="st-headline">Start your day</h2>
+            <p class="s4-body-medium st-sub" id="st-sub">Tick a habit when it’s done.</p>
+          </div>
+        </div>
+        <div class="s4-month" id="st-week" data-week aria-label="This Week" data-mark-labels='{"dot":"Some done"}'></div>
+        <h3 class="s4-group-title">Habits</h3>
+        <div class="s4-states" id="st-today-states" data-state="loading">
+          <div data-when="loading" data-rows="4"></div>
+          <ul class="s4-list" data-style="segmented" data-when="ready" id="st-today-list"></ul>
+          <div data-when="empty" class="s4-empty">
+            <span class="s4-empty-icon"><span class="s4-icon" data-icon="checklist"></span></span>
+            <h2 class="s4-empty-title">No Habits Yet</h2>
+            <p class="s4-empty-text">Habits you add show up here, one row each, ready to tick.</p>
+            <button class="s4-button" data-variant="tonal" type="button" data-sheet="st-add">Add a Habit</button>
+          </div>
+          <div data-when="error" class="s4-empty">
+            <span class="s4-empty-icon"><span class="s4-icon" data-icon="warning"></span></span>
+            <h2 class="s4-empty-title">Couldn’t Load Habits</h2>
+            <p class="s4-empty-text">Your browser blocked saved data. Nothing was lost.</p>
+            <button class="s4-button" data-variant="tonal" type="button" data-retry>Try Again</button>
+          </div>
+        </div>
+        <button class="s4-fab" data-fixed type="button" data-sheet="st-add"><span class="s4-icon" data-icon="add"></span><span class="s4-fab-label">New Habit</span></button>
+      </section>
+
+      <section class="s4-view" data-view="progress" data-title="Progress" hidden>
+        <section class="s4-pane" aria-label="This Month">
+          <div class="s4-stat-row">
+            <div class="s4-stat" data-size="small"><span class="s4-stat-label">Best Streak</span><span class="s4-stat-value" id="st-best">0 days</span></div>
+            <div class="s4-stat" data-size="small"><span class="s4-stat-label">Done This Week</span><span class="s4-stat-value" id="st-week-done">0</span></div>
+          </div>
+        </section>
+        <h3 class="s4-group-title">Last 30 Days</h3>
+        <div class="s4-states" id="st-progress-states" data-state="loading">
+          <div data-when="loading" data-rows="3"></div>
+          <ul class="s4-list" data-style="segmented" data-when="ready" id="st-progress-list"></ul>
+          <div data-when="empty" class="s4-empty">
+            <span class="s4-empty-icon"><span class="s4-icon" data-icon="chart"></span></span>
+            <h2 class="s4-empty-title">Nothing to Show Yet</h2>
+            <p class="s4-empty-text">Your streaks and how often you kept each habit show up here.</p>
+          </div>
+          <div data-when="error" class="s4-empty"><h2 class="s4-empty-title">Couldn’t Load Progress</h2><p class="s4-empty-text">Nothing was lost.</p><button class="s4-button" data-variant="tonal" type="button" data-retry>Try Again</button></div>
+        </div>
+      </section>
+
+      <section class="s4-view" data-view="settings" data-title="Settings" hidden>
+        <section class="s4-pane" aria-labelledby="st-appearance">
+          <h2 class="s4-pane-title" id="st-appearance">Appearance</h2>
+          <div class="s4-button-group" data-connected data-select="single" data-theme-mode aria-label="Theme">
+            <button class="s4-button" data-variant="tonal" type="button" value="light"><span class="s4-icon" data-icon="light-mode"></span>Light</button>
+            <button class="s4-button" data-variant="tonal" type="button" value="system">System</button>
+            <button class="s4-button" data-variant="tonal" type="button" value="dark"><span class="s4-icon" data-icon="dark-mode"></span>Dark</button>
+          </div>
+          <div class="s4-swatches" data-theme-seed data-size="s" aria-label="Theme Color">
+            <button class="s4-swatch" type="button" data-seed="#000000" aria-label="Mono"></button>
+            <button class="s4-swatch" type="button" data-seed="#00796b" aria-label="Teal"></button>
+            <button class="s4-swatch" type="button" data-seed="#4f46e5" aria-label="Indigo"></button>
+            <button class="s4-swatch" type="button" data-seed="#c2410c" aria-label="Orange"></button>
+          </div>
+        </section>
+        <section class="s4-pane" aria-labelledby="st-data">
+          <h2 class="s4-pane-title" id="st-data">Your Data</h2>
+          <p class="s4-pane-supporting">Habits are kept on this device only. Clearing them can’t be undone.</p>
+          <div class="s4-row"><button class="s4-button" data-variant="tonal" data-color="error" type="button" data-dialog="st-clear">Clear All Habits</button></div>
+        </section>
+      </section>
+    </main>
+  </div>
+  <nav class="s4-nav-bar" aria-label="Main">
+    <a class="s4-nav-item" href="#today" data-view="today" aria-current="page"><span class="s4-nav-indicator"><span class="s4-icon" data-icon="check"></span></span><span class="s4-nav-label">Today</span></a>
+    <a class="s4-nav-item" href="#progress" data-view="progress"><span class="s4-nav-indicator"><span class="s4-icon" data-icon="chart"></span></span><span class="s4-nav-label">Progress</span></a>
+    <a class="s4-nav-item" href="#settings" data-view="settings"><span class="s4-nav-indicator"><span class="s4-icon" data-icon="settings"></span></span><span class="s4-nav-label">Settings</span></a>
+  </nav>
+</div>
+
+<dialog class="s4-bottom-sheet" id="st-add" aria-labelledby="st-add-h">
+  <h2 class="s4-sheet-title" id="st-add-h">New Habit</h2>
+  <form class="s4-form s4-sheet-content" id="st-add-form">
+    <div class="s4-text-field"><input id="st-name" name="name" required maxlength="40" autocomplete="off" data-msg-required="Name the habit, like Read 10 Pages."><label for="st-name">Habit</label></div>
+    <div class="s4-button-group" data-connected data-select="single" aria-label="How Often" id="st-often">
+      <button class="s4-button" data-variant="tonal" type="button" value="daily" aria-pressed="true">Every Day</button>
+      <button class="s4-button" data-variant="tonal" type="button" value="weekdays">Weekdays</button>
+    </div>
+  </form>
+  <div class="s4-sheet-actions"><button class="s4-button" data-variant="text" data-close="cancel" type="button">Cancel</button><button class="s4-button" data-variant="filled" type="button" id="st-save">Add Habit</button></div>
+</dialog>
+
+<dialog class="s4-dialog" id="st-clear" aria-labelledby="st-clear-h">
+  <h2 class="s4-dialog-headline" id="st-clear-h">Clear all habits?</h2>
+  <div class="s4-dialog-content"><p>Every habit and its history is removed from this device. This can’t be undone.</p></div>
+  <div class="s4-dialog-actions"><button class="s4-button" data-variant="tonal" data-close="cancel" type="button">Cancel</button><button class="s4-button" data-variant="tonal" data-color="error" data-close="clear" type="button">Clear All Habits</button></div>
+</dialog>
+
+<script src="icons-app.js"></script>
+<script src="orion.core.min.js"></script>
+<script src="orion.data.min.js"></script>
+<script>S4.theme.restore('steady-theme', { mode: 'system' });</script>
+<script src="app.js"></script>
+</body>
+</html>

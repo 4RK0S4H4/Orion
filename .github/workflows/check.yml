@@ -163,6 +163,7 @@ jobs:
         with:
           browser: chromium
       - run: npm run test:checker
+      - run: node tests/builds.mjs --report   # round 125 grading run (GitHub #26)
       - uses: actions/upload-artifact@v4
         if: failure()
         with:

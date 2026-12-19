@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en" data-energy="lively">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="orion" content="2.2.0">
+<title>Huddle · Messages</title>
+<script>(function (k) { try { var t = JSON.parse(localStorage.getItem(k) || 'null'); if (t && t.mode && t.mode !== 'system') document.documentElement.dataset.theme = t.mode; } catch (e) {} })('huddle-theme');</script>
+<link rel="preload" href="inter-app.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="orion.core.min.css">
+<style>
+  /* Huddle's own pieces: tokens only */
+  .hd-thread-head { display: flex; align-items: center; gap: var(--s4-space-3); }
+  .hd-thread-head h2 { margin: 0; }
+  .hd-thread-head p { margin: 0; color: var(--md-sys-color-on-surface-variant); }
+  .hd-unread { font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+<div class="s4-app">
+  <nav class="s4-nav-rail" aria-label="Main">
+    <div class="s4-nav-rail-items">
+      <a class="s4-nav-item" href="#chats" data-view="chats" aria-current="page"><span class="s4-nav-indicator"><span class="s4-icon" data-icon="chat"></span></span><span class="s4-nav-label">Chats</span></a>
+      <a class="s4-nav-item" href="#people" data-view="people"><span class="s4-nav-indicator"><span class="s4-icon" data-icon="people"></span></span><span class="s4-nav-label">People</span></a>
+    </div>
+  </nav>
+  <div class="s4-app-body">
+    <header class="s4-top-app-bar">
+      <div class="s4-app-bar-title-group"><h1 class="s4-app-bar-title">Huddle</h1></div>
+      <div class="s4-app-bar-actions">
+        <button class="s4-icon-button" type="button" aria-label="New Message" data-tooltip="New Message" data-sheet="hd-new"><span class="s4-icon" data-icon="edit"></span></button>
+      </div>
+    </header>
+    <main class="s4-content" data-width="wide">
+      <section class="s4-view" data-view="chats" data-title="Huddle">
+        <div class="s4-split" id="hd-split">
+          <section class="s4-split-pane" aria-label="Conversations">
+            <div class="s4-search" role="search" data-filter="#hd-convos">
+              <span class="s4-icon" data-icon="search"></span>
+              <input class="s4-search-input" type="search" placeholder="Search Chats" aria-label="Search chats">
+              <button class="s4-icon-button s4-search-clear" type="button" aria-label="Clear Search" hidden><span class="s4-icon" data-icon="close"></span></button>
+            </div>
+            <div class="s4-states" id="hd-states" data-state="loading" data-offline="auto">
+              <div data-when="loading" data-rows="5"></div>
+              <div data-when="offline" class="s4-banner" role="status"><span class="s4-icon" data-icon="cloud"></span><p class="s4-banner-text">You’re offline. Messages you write are kept and sent when you’re back.</p></div>
+              <ul class="s4-list" role="listbox" aria-label="Conversations" id="hd-convos" data-when="ready offline"></ul>
+              <p class="s4-empty-text" data-filter-empty hidden>No chats match that.</p>
+              <div data-when="empty" class="s4-empty"><span class="s4-empty-icon"><span class="s4-icon" data-icon="chat"></span></span><h2 class="s4-empty-title">No Conversations Yet</h2><p class="s4-empty-text">Start one with a teammate and it shows up here.</p><button class="s4-button" data-variant="tonal" type="button" data-sheet="hd-new">New Message</button></div>
+              <div data-when="error" class="s4-empty"><h2 class="s4-empty-title">Couldn’t Load Chats</h2><p class="s4-empty-text">Nothing was lost.</p><button class="s4-button" data-variant="tonal" type="button" data-retry>Try Again</button></div>
+            </div>
+          </section>
+          <section class="s4-split-pane" data-sticky aria-label="Conversation" id="hd-detail">
+            <div class="s4-row"><button class="s4-button" data-variant="text" type="button" data-split-back><span class="s4-icon" data-icon="back"></span>Chats</button></div>
+            <div class="hd-thread-head">
+              <span class="s4-avatar" id="hd-avatar">MC</span>
+              <div><h2 class="s4-title-large" id="hd-name">Maya Chen</h2><p class="s4-body-small" id="hd-status">Online</p></div>
+            </div>
+            <ol class="s4-thread" id="hd-thread" aria-label="Conversation" aria-live="polite"></ol>
+            <form class="s4-composer s4-glass" id="hd-composer">
+              <button class="s4-icon-button" type="button" aria-label="Attach File"><span class="s4-icon" data-icon="attach"></span></button>
+              <div class="s4-text-field"><textarea id="hd-msg" rows="1" aria-label="Message" placeholder="Message"></textarea></div>
+              <button class="s4-icon-button" data-variant="filled" type="submit" aria-label="Send"><span class="s4-icon" data-icon="send"></span></button>
+            </form>
+          </section>
+        </div>
+      </section>
+      <section class="s4-view" data-view="people" data-title="People" hidden>
+        <section class="s4-pane" aria-labelledby="hd-team">
+          <h3 class="s4-group-title" id="hd-team">Design Team</h3>
+          <ul class="s4-list" data-style="segmented" id="hd-people"></ul>
+        </section>
+      </section>
+    </main>
+  </div>
+  <nav class="s4-nav-bar" aria-label="Main">
+    <a class="s4-nav-item" href="#chats" data-view="chats" aria-current="page"><span class="s4-nav-indicator"><span class="s4-icon" data-icon="chat"></span></span><span class="s4-nav-label">Chats</span></a>
+    <a class="s4-nav-item" href="#people" data-view="people"><span class="s4-nav-indicator"><span class="s4-icon" data-icon="people"></span></span><span class="s4-nav-label">People</span></a>
+  </nav>
+</div>
+<dialog class="s4-bottom-sheet" id="hd-new" aria-labelledby="hd-new-h">
+  <h2 class="s4-sheet-title" id="hd-new-h">New Message</h2>
+  <div class="s4-sheet-content">
+    <ul class="s4-list" role="listbox" aria-label="Send To" id="hd-pick"></ul>
+  </div>
+  <div class="s4-sheet-actions"><button class="s4-button" data-variant="text" data-close="cancel" type="button">Cancel</button><button class="s4-button" data-variant="filled" data-close="start" type="button">Start Chat</button></div>
+</dialog>
+<script src="icons-app.js"></script>
+<script src="orion.core.min.js"></script>
+<script>S4.theme.restore('huddle-theme', { mode: 'system', seed: 'violet' });</script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var KEY = 'huddle-data';
+  var PEOPLE = [{ id: 'mc', name: 'Maya Chen', status: 'Online' }, { id: 'dk', name: 'Dev Kapoor', status: 'Away' }, { id: 'ls', name: 'Lena Schmidt', status: 'Online' }, { id: 'tb', name: 'Tomás Bravo', status: 'Offline' }];
+  var data;
+  try { data = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
+  if (!data) data = { open: 'mc', chats: {
+    mc: [{ me: false, t: 'Can you send the new icons before lunch?', at: '09:41' }, { me: true, t: 'On it. Exporting now.', at: '09:42' }, { me: false, t: 'Thanks! The rounded set looks great.', at: '09:50' }],
+    dk: [{ me: false, t: 'Standup moved to 10:15 today.', at: '08:02' }],
+    ls: [{ me: true, t: 'Lunch at the noodle place?', at: 'Yesterday' }, { me: false, t: 'Yes please, 12:30.', at: 'Yesterday' }]
+  }, unread: { dk: 1 } };
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {} }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function who(id) { return PEOPLE.filter(function (p) { return p.id === id; })[0]; }
+  function initials(n) { return n.split(' ').map(function (w) { return w[0]; }).join(''); }
+  function renderList() {
+    var ids = Object.keys(data.chats);
+    $('hd-convos').innerHTML = ids.map(function (id) {
+      var p = who(id), last = data.chats[id][data.chats[id].length - 1], n = data.unread[id] || 0;
+      return '<li role="none"><div class="s4-list-item" role="option" data-split-open aria-selected="' + (id === data.open) + '" data-value="' + id + '">' +
+        '<span class="s4-list-leading"><span class="s4-avatar">' + initials(p.name) + '</span></span>' +
+        '<span class="s4-list-content"><span class="s4-list-headline">' + esc(p.name) + '</span><span class="s4-list-supporting">' + esc((last.me ? 'You: ' : '') + last.t) + '</span></span>' +
+        '<span class="s4-list-trailing"><span>' + esc(last.at) + '</span>' + (n ? '<span class="s4-badge hd-unread" aria-label="' + n + ' unread">' + n + '</span>' : '') + '</span></div></li>';
+    }).join('');
+    S4.states.set($('hd-states'), ids.length ? 'ready' : 'empty');
+  }
+  function renderThread() {
+    var p = who(data.open);
+    $('hd-name').textContent = p.name; $('hd-status').textContent = p.status; $('hd-avatar').textContent = initials(p.name);
+    $('hd-thread').setAttribute('aria-label', 'Conversation with ' + p.name);
+    $('hd-msg').setAttribute('aria-label', 'Message ' + p.name); $('hd-msg').placeholder = 'Message ' + p.name.split(' ')[0];
+    $('hd-thread').innerHTML = '<li class="s4-thread-day">Today</li>' + data.chats[data.open].map(function (m) {
+      return '<li class="s4-message"' + (m.me ? ' data-from="me"' : '') + '><p>' + esc(m.t) + '</p><span class="s4-message-meta">' + (m.me ? '' : esc(p.name.split(' ')[0]) + ' · ') + esc(m.at) + '</span></li>';
+    }).join('');
+  }
+  $('hd-convos').addEventListener('s4-change', function (e) {
+    data.open = e.detail.value; delete data.unread[data.open]; save(); renderThread(); renderList();
+  });
+  $('hd-composer').addEventListener('submit', function (e) {
+    e.preventDefault(); var box = $('hd-msg'), t = box.value.trim(); if (!t) return;
+    var now = new Date(), at = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+    data.chats[data.open].push({ me: true, t: t, at: at }); save();
+    box.value = ''; box.dispatchEvent(new Event('input')); renderThread(); renderList();
+  });
+  $('hd-msg').addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); this.form.requestSubmit(); } });
+  $('hd-people').innerHTML = PEOPLE.map(function (p) { return '<li><div class="s4-list-item"><span class="s4-list-leading"><span class="s4-avatar">' + initials(p.name) + '</span></span><span class="s4-list-content"><span class="s4-list-headline">' + esc(p.name) + '</span><span class="s4-list-supporting">' + p.status + '</span></span></div></li>'; }).join('');
+  $('hd-pick').innerHTML = PEOPLE.map(function (p, i) { return '<li role="none"><div class="s4-list-item" role="option" aria-selected="' + (i === 0) + '" data-value="' + p.id + '"><span class="s4-list-content"><span class="s4-list-headline">' + esc(p.name) + '</span></span></div></li>'; }).join('');
+  $('hd-new').addEventListener('s4-close', function (e) {
+    if (!e.detail || e.detail.value !== 'start') return;
+    var o = $('hd-pick').querySelector('[aria-selected="true"]'); if (!o) return;
+    var id = o.getAttribute('data-value'); if (!data.chats[id]) data.chats[id] = [];
+    data.open = id; save(); renderList(); renderThread();
+  });
+  renderList(); renderThread();
+})();
+</script>
+</body>
+</html>

@@ -101,7 +101,7 @@ const read = (rel) => readFileSync(join(APP, rel), 'utf8');
 const edits = {};   /* rel -> new text, written only with --write */
 const textOf = (rel) => (rel in edits ? edits[rel] : read(rel));
 const writesBin = [], deletes = [];   /* [to, from] copies of the new version's files; files renamed away */
-const ORION_NAMES = /^(orion(\.[a-z]+)?(\.min)?\.(css|js)|icons(-[a-z-]+)?\.js|m3color\.js|inter-(variable|site)\.woff2|packs\.json)$/;
+const ORION_NAMES = /^(orion(\.[a-z]+)?(\.min)?\.(css|js)|icons(-[a-z-]+)?\.js|m3color\.js|inter-(variable|site|app)\.woff2|packs\.json)$/;
 const isOrionText = (t) => BANNER.test(t) || /^\/\* (?:S4 )?Orion icons/.test(t) || /^window\.S4_ICONS\s*=/.test(t) || /^\{\s*"needs"\s*:/.test(t);
 /* vendored Orion files: an Orion name and an Orion banner (fonts and m3color.js: an Orion name beside an Orion file) */
 const vendored = [];
@@ -133,7 +133,7 @@ const FROM = found.length ? found.map((f) => f[0]).sort(cmp)[0] : EARLIEST;
 const report = { app: APP, from: FROM, to: TO, write: WRITE, versionsFound: found, assumed: !found.length, files: {}, replaced: [], urls: [], blocked: [], removals: [], judgment: [], packs: [], overrides: [], stamps: [], check: null };
 
 if (INIT) {
-  const data = buildOrionJson(found.length ? FROM : srcVersion);
+  const data = buildOrionJson(found.length ? FROM : srcVersion, (b) => b);   /* nothing is renamed by --init (round 125: newName is not set yet here) */
   writeFileSync(join(APP, 'orion.json'), JSON.stringify(data, null, 2) + '\n');
   console.log(`wrote orion.json (Orion ${data.orion}, ${data.load.files.length} vendored files, ${data.load.urls.length} URLs, ${data.pages.length} pages${found.length ? '' : '; no version found in the app, so it says the version of this skill'})`);
   process.exit(0);
@@ -344,10 +344,10 @@ for (const rel of pages) {
 }
 
 /* ---------- orion.json ---------- */
-function buildOrionJson(version) {
+function buildOrionJson(version, rename = newName) {
   const prev = orionJson || {};
   const urls = [...new Set(textFiles.flatMap((r) => [...textOf(r).matchAll(URL_RE)].map((m) => m[0])))].sort();
-  const files = [...new Set(vendored.map((r) => join(dirname(r), newName(basename(r))).split(sep).join('/')).concat(writesBin.map((w) => w[0])))].sort();
+  const files = [...new Set(vendored.map((r) => join(dirname(r), rename(basename(r))).split(sep).join('/')).concat(writesBin.map((w) => w[0])))].sort();
   const linked = new Set();
   for (const r of pages) for (const m of textOf(r).matchAll(/orion\.([a-z]+)\.min\.css/g)) if (!['site'].includes(m[1])) linked.add(m[1]);
   const first = pages.map((r) => textOf(r)).find((t) => /<html/i.test(t)) || '';

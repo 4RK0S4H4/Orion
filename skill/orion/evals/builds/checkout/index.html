@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en" data-corners="soft">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="orion" content="2.2.0">
+<title>Ridge Pilates · Book a Class</title>
+<script>(function (k) { try { var t = JSON.parse(localStorage.getItem(k) || 'null'); if (t && t.mode && t.mode !== 'system') document.documentElement.dataset.theme = t.mode; } catch (e) {} })('ridge-theme');</script>
+<link rel="preload" href="inter-app.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="orion.core.min.css">
+<link rel="stylesheet" href="brand.css">
+<style>
+  /* Ridge's own layout: tokens only */
+  .rp-step { display: grid; gap: var(--s4-space-4); }
+  .rp-step[hidden] { display: none; }
+  .rp-kicker { margin: 0; color: var(--md-sys-color-on-surface-variant); font-size: var(--md-sys-typescale-label-large-size); line-height: var(--md-sys-typescale-label-large-line-height); font-weight: var(--md-sys-typescale-label-large-weight); }
+  .rp-class { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 var(--s4-space-3); flex: 1; min-inline-size: 0; }
+  .rp-class-meta { color: var(--md-sys-color-on-surface-variant); font-variant-numeric: tabular-nums; }
+  .rp-lines { display: grid; gap: var(--s4-space-2); margin: 0; padding: 0; list-style: none; }
+  .rp-lines li { display: flex; justify-content: space-between; gap: var(--s4-space-3); }
+  .rp-lines li > span:last-child { font-variant-numeric: tabular-nums; }
+  .rp-total { display: flex; justify-content: space-between; gap: var(--s4-space-3); padding-block-start: var(--s4-space-3); font-size: var(--md-sys-typescale-title-medium-size); line-height: var(--md-sys-typescale-title-medium-line-height); font-weight: var(--md-sys-typescale-emphasized-title-medium-weight); }
+  .rp-done { display: grid; justify-items: start; gap: var(--s4-space-3); }
+</style>
+</head>
+<body>
+<div class="s4-app">
+  <div class="s4-app-body">
+    <header class="s4-top-app-bar">
+      <a class="s4-icon-button" href="#" aria-label="Back to Timetable"><span class="s4-icon" data-icon="back"></span></a>
+      <div class="s4-app-bar-title-group"><h1 class="s4-app-bar-title">Book a Class</h1><p class="s4-app-bar-subtitle">Ridge Pilates, Canal Street</p></div>
+    </header>
+    <main class="s4-content">
+      <div class="s4-split" data-layout="supporting">
+        <section class="s4-split-pane" aria-label="Booking">
+          <ol class="s4-stepper" aria-label="Booking Progress" id="rp-stepper">
+            <li data-state="current" aria-current="step"><span class="s4-step-dot">1</span><span class="s4-step-label">Class</span></li>
+            <li><span class="s4-step-dot">2</span><span class="s4-step-label">Details</span></li>
+            <li><span class="s4-step-dot">3</span><span class="s4-step-label">Payment</span></li>
+          </ol>
+          <div aria-live="polite">
+            <section class="s4-pane rp-step" data-step="0" aria-labelledby="rp-s0">
+              <h2 class="s4-pane-title" id="rp-s0">Pick a Class</h2>
+              <div class="s4-button-group" data-connected data-select="single" aria-label="Day" id="rp-day">
+                <button class="s4-button" data-variant="tonal" type="button" value="mon" aria-pressed="true">Mon 21</button>
+                <button class="s4-button" data-variant="tonal" type="button" value="tue">Tue 22</button>
+                <button class="s4-button" data-variant="tonal" type="button" value="wed">Wed 23</button>
+              </div>
+              <form class="s4-form" id="rp-pick" novalidate>
+                <fieldset id="rp-classes">
+                  <legend>Classes</legend>
+                </fieldset>
+                <div class="s4-form-actions"><p class="s4-form-status" id="rp-pick-status" role="status"></p><button class="s4-button" type="submit" data-s4-moves>Continue</button></div>
+              </form>
+            </section>
+            <section class="s4-pane rp-step" data-step="1" aria-labelledby="rp-s1" hidden>
+              <h2 class="s4-pane-title" id="rp-s1">Your Details</h2>
+              <form class="s4-form" id="rp-details">
+                <div class="s4-text-field"><input id="rp-name" name="name" autocomplete="name" required data-msg-required="Enter the name the booking is under."><label for="rp-name">Full Name</label></div>
+                <div class="s4-text-field"><input id="rp-email" name="email" type="email" autocomplete="email" required data-msg-required="Enter an email for the confirmation." data-msg-type="That doesn’t look like an email address."><label for="rp-email">Email</label></div>
+                <div class="s4-text-field"><input id="rp-phone" name="phone" type="tel" autocomplete="tel"><label for="rp-phone">Phone (Optional)</label></div>
+                <label class="s4-checkbox"><input type="checkbox" name="mat" id="rp-mat"><span class="s4-checkbox-box"></span>Rent a Mat, $3.00</label>
+                <div class="s4-form-actions"><button class="s4-button" data-variant="text" type="button" data-prev>Back</button><button class="s4-button" type="submit">Continue to Payment</button></div>
+              </form>
+            </section>
+            <section class="s4-pane rp-step" data-step="2" aria-labelledby="rp-s2" hidden>
+              <h2 class="s4-pane-title" id="rp-s2">Pay for Your Class</h2>
+              <form class="s4-form" id="rp-pay">
+                <div class="s4-banner" role="alert" data-tone="error" id="rp-declined" hidden><span class="s4-icon" data-icon="error"></span><p class="s4-banner-text">Your bank declined that card. Nothing was charged and your spot is still held; try another card.</p></div>
+                <div class="s4-text-field"><input id="rp-card" name="card" inputmode="numeric" autocomplete="cc-number" required pattern="[0-9 ]{13,19}" data-msg-required="Enter the card number." data-msg-pattern="A card number is 13 to 19 digits."><label for="rp-card">Card Number</label></div>
+                <div class="s4-form-row">
+                  <div class="s4-text-field"><input id="rp-exp" name="exp" inputmode="numeric" autocomplete="cc-exp" placeholder="MM/YY" required pattern="(0[1-9]|1[0-2])/[0-9]{2}" data-msg-required="Enter the expiry date." data-msg-pattern="Use month and year, like 08/28."><label for="rp-exp">Expires</label></div>
+                  <div class="s4-text-field"><input id="rp-cvc" name="cvc" inputmode="numeric" autocomplete="cc-csc" required pattern="[0-9]{3,4}" data-msg-required="Enter the security code." data-msg-pattern="The code is 3 or 4 digits."><label for="rp-cvc">Security Code</label></div>
+                </div>
+                <div class="s4-form-actions"><button class="s4-button" data-variant="text" type="button" data-prev>Back</button><button class="s4-button" type="submit" id="rp-place">Pay $24.00</button></div>
+              </form>
+            </section>
+            <section class="s4-pane rp-step" data-step="3" hidden>
+              <div class="rp-done">
+                <span class="s4-done-mark" data-size="l" id="rp-mark"></span>
+                <h2 class="s4-headline-small">You’re Booked</h2>
+                <p id="rp-sent">A confirmation is on its way to your inbox. Arrive ten minutes early.</p>
+                <div class="s4-form-actions"><a class="s4-button" data-variant="tonal" href="#" id="rp-ics" download="ridge-class.ics">Add to Calendar</a><a class="s4-button" data-variant="text" href="index.html">Book Another Class</a></div>
+              </div>
+            </section>
+          </div>
+        </section>
+        <aside class="s4-split-pane" data-sticky aria-label="Your Booking">
+          <section class="s4-pane" aria-labelledby="rp-sum-h">
+            <p class="rp-kicker">Ridge Pilates · Studio B</p>
+            <h2 class="s4-pane-title" id="rp-sum-h">Your Booking</h2>
+            <ul class="rp-lines" id="rp-lines"></ul>
+            <div class="rp-total"><span>Total</span><span class="s4-num" id="rp-total">$24.00</span></div>
+            <p class="s4-pane-supporting">Cancel free up to 12 hours before class.</p>
+          </section>
+        </aside>
+      </div>
+    </main>
+  </div>
+</div>
+<script src="icons-app.js"></script>
+<script src="orion.core.min.js"></script>
+<script>S4.theme.restore('ridge-theme', { mode: 'system', seed: '#2f5d50' }, { only: ['mode'] });</script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var usd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
+  var CLASSES = {
+    mon: [{ id: 'm1', name: 'Mat Foundations', time: '07:00', price: 24, left: 4 }, { id: 'm2', name: 'Reformer Flow', time: '12:15', price: 32, left: 0 }, { id: 'm3', name: 'Core and Stretch', time: '18:30', price: 24, left: 7 }],
+    tue: [{ id: 't1', name: 'Reformer Flow', time: '07:00', price: 32, left: 2 }, { id: 't2', name: 'Mat Foundations', time: '17:45', price: 24, left: 9 }],
+    wed: [{ id: 'w1', name: 'Barre Pilates', time: '09:30', price: 28, left: 5 }, { id: 'w2', name: 'Core and Stretch', time: '19:00', price: 24, left: 1 }]
+  };
+  var day = 'mon', pick = CLASSES.mon[0], mat = false;
+  function fill() {
+    var fs = $('rp-classes');
+    fs.querySelectorAll('label').forEach(function (l) { l.remove(); });
+    CLASSES[day].forEach(function (c, i) {
+      var l = document.createElement('label'); l.className = 's4-radio';
+      l.innerHTML = '<input type="radio" name="cls" value="' + c.id + '"' + (c.left ? '' : ' disabled') + (c === pick ? ' checked' : '') + '><span class="s4-radio-ring"></span><span class="rp-class">' + c.name + ' · ' + c.time + '<span class="rp-class-meta">' + (c.left ? usd.format(c.price) + ' · ' + c.left + ' left' : 'Full') + '</span></span>';
+      fs.appendChild(l);
+    });
+  }
+  function render() {
+    var lines = [];
+    if (pick) lines.push([pick.name + ', ' + pick.time, pick.price]);
+    if (mat) lines.push(['Mat rental', 3]);
+    $('rp-lines').innerHTML = lines.length ? lines.map(function (l) { return '<li><span>' + l[0] + '</span><span>' + usd.format(l[1]) + '</span></li>'; }).join('') : '<li><span>No class picked yet</span><span></span></li>';
+    var total = lines.reduce(function (s, l) { return s + l[1]; }, 0);
+    S4.transition.roll($('rp-total'), usd.format(total));
+    if ($('rp-place').textContent !== 'Pay ' + usd.format(total)) S4.transition.swap($('rp-place'), 'Pay ' + usd.format(total));
+  }
+  $('rp-day').addEventListener('s4-change', function (e) {
+    day = e.detail.value; pick = CLASSES[day].filter(function (c) { return c.left; })[0] || null; fill(); render();
+  });
+  $('rp-classes').addEventListener('change', function (e) {
+    pick = CLASSES[day].filter(function (c) { return c.id === e.target.value; })[0]; $('rp-pick-status').textContent = ''; render();
+  });
+  $('rp-mat').addEventListener('change', function (e) { mat = e.target.checked; render(); });
+
+  var steps = [].slice.call(document.querySelectorAll('[data-step]')), dots = [].slice.call(document.querySelectorAll('#rp-stepper li')), at = 0, axis = {};
+  function go(to) {
+    if (to === at) return;
+    S4.transition.sharedAxis(steps[at], steps[to], to > at ? 1 : -1, axis, function () { window.scrollTo({ top: 0, behavior: 'instant' }); });
+    dots.forEach(function (d, i) {
+      var state = i < to ? 'done' : i === to ? 'current' : '';
+      if (state) d.dataset.state = state; else delete d.dataset.state;
+      if (i === to) d.setAttribute('aria-current', 'step'); else d.removeAttribute('aria-current');
+      d.querySelector('.s4-step-dot').innerHTML = i < to ? '<span class="s4-icon" data-icon="check"></span>' : String(i + 1);
+    });
+    at = to;
+  }
+  $('rp-pick').addEventListener('s4-submit', function (e) { e.preventDefault(); if (!pick) { $('rp-pick-status').textContent = 'Pick a class with places left.'; return; } go(1); });
+  $('rp-details').addEventListener('s4-submit', function (e) { e.preventDefault(); go(2); });
+  document.querySelectorAll('[data-prev]').forEach(function (b) { b.addEventListener('click', function () { go(at - 1); }); });
+  $('rp-pay').addEventListener('s4-submit', function (e) {
+    e.preventDefault();
+    var btn = $('rp-place'), card = String(e.detail.values.card).replace(/\s/g, '');
+    $('rp-declined').hidden = true; btn.disabled = true; btn.textContent = 'Paying…';
+    setTimeout(function () {
+      btn.disabled = false; render();
+      if (/0002$/.test(card)) { $('rp-declined').hidden = false; return; }
+      $('rp-sent').textContent = 'A confirmation is on its way to ' + S4.form.values($('rp-details')).email + '. Arrive ten minutes early.';
+      go(3);
+      dots.forEach(function (d) { d.dataset.state = 'done'; d.removeAttribute('aria-current'); d.querySelector('.s4-step-dot').innerHTML = '<span class="s4-icon" data-icon="check"></span>'; });
+      setTimeout(function () { S4.reward.done($('rp-mark')); }, 250);
+    }, 900);
+  });
+  fill(); render();
+})();
+</script>
+</body>
+</html>

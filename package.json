@@ -53,6 +53,7 @@
     "test:face": "node tests/custom-face.mjs",
     "test:fit": "node tests/fit.mjs",
     "test:speed": "node tests/speed.mjs",
-    "test:charts": "node tests/charts.mjs"
+    "test:charts": "node tests/charts.mjs",
+    "test:builds": "node tests/builds.mjs"
   }
 }
