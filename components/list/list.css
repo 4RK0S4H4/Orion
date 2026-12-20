@@ -273,13 +273,13 @@
   .s4-list:is([data-style="segmented"], :where([data-lists="segmented"] .s4-list:not([data-style]))) > .s4-list-subheader { padding-inline: var(--s4-space-4); }
   .s4-list:is([data-style="segmented"], :where([data-lists="segmented"] .s4-list:not([data-style]))) > .s4-list-subheader:not(:first-child) { margin-block-start: var(--s4-space-4); }
 
-  /* ---------- selected / current (after the segmented colors, so they win) ---------- */
+  /* ---------- selected / current (after the segmented colors, so they win); on glass solid, the inverted neutral (--_pick, --_pick-on from glass.css, decision 0125) ---------- */
   .s4-list-item:is([aria-selected="true"], [aria-current]:not([aria-current="false"])),
   .s4-list > li:is([aria-selected="true"], [aria-current]:not([aria-current="false"])) > .s4-list-item {
     --_bg: var(--_pick, light-dark(color-mix(in srgb, var(--md-sys-color-on-surface) 34%, transparent), color-mix(in srgb, var(--md-sys-color-on-surface) 25%, transparent)));
-    --_fg: var(--md-sys-color-on-surface);
-    --_fg-variant: var(--md-sys-color-on-surface);
-    --s4-focus-ring-color: var(--md-sys-color-on-surface);   /* its ring is drawn on the fill, in the words' color (the accent ring was 2.8:1 there) */
+    --_fg: var(--_pick-on, var(--md-sys-color-on-surface));
+    --_fg-variant: var(--_fg);
+    --s4-focus-ring-color: var(--_pick-on, var(--md-sys-color-on-surface));   /* its ring is drawn on the fill, in the words' color (the accent ring was 2.8:1 there) */
   }
   .s4-list-item:is([aria-selected="true"], [aria-current]:not([aria-current="false"])) .s4-list-headline,
   .s4-list > li:is([aria-selected="true"], [aria-current]:not([aria-current="false"])) > .s4-list-item .s4-list-headline { font-weight: var(--md-sys-typescale-emphasized-body-large-weight); }

@@ -9,6 +9,11 @@ rail's tree selection with a quiet neutral (the rows' own selection is neutral n
 selection tone of [0063](0063-the-eleven-calls.md) (the soft accent tint). Keeps 0105, 0111, 0112, 0113, 0114,
 0115. Built in round 127 (GitHub #27).
 
+**Amended by [0125](0125-a-pick-you-can-see-on-glass.md) (round 129, 2026-12-20):** on glass a row you pick is no longer
+the thin tint described in point 1 (1.2 to 1.3:1 from the glass, nearly invisible in dark mode over a white backdrop) but
+solid, the inverted neutral (`inverse-surface`, words `inverse-on-surface`), 5:1 or more from the glass over any backdrop.
+Off glass the rows keep this record's strong neutral.
+
 ## The family
 | What | Selected looks like | Words on it | When it moves |
 |---|---|---|---|

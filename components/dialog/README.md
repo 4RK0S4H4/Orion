@@ -57,5 +57,9 @@ a dialog on a panel. The page checker and the suite fail the first two.
 browser; give it `aria-labelledby`. Android's Back closes it through the native `cancel` event. Reduced motion: it only
 fades. Reduced transparency and high contrast: solid, with the 32% scrim. Forced colors: a real border.
 
+**Rows on a dialog or panel** (a list, tree or table row you pick inside its glass) are solid, the inverted neutral
+(`inverse-surface`, words `inverse-on-surface`, decision 0125), as in a menu: a see-through selection on glass can't be told
+from the glass over every backdrop.
+
 **Tokens:** `--s4-shape-dialog`, `--s4-shape-screen` (phone bottom corners), `--s4-space-4` (inset), `--s4-scrim-opacity`,
 `--s4-glass-tint-opacity-modal`, `--s4-size-touch-target` (answers on a phone), title-large and body-medium type.

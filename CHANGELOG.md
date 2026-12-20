@@ -6,6 +6,15 @@ All notable changes to Orion are recorded here. The format follows [Keep a Chang
 - **Minor**: new tokens, components, variants or skill guidance that existing apps can ignore.
 - **Patch**: fixes that bring output back in line with the documented rules (contrast, bugs, docs).
 
+## [2.2.1] - 2026-12-20
+
+Round 129: a pick you can see on glass (decision 0125, the owner's own request). `migrations/2.2.1.json`; nothing public was renamed or removed.
+
+### Fixed
+
+- **A row you pick on glass is clear again.** A checked menu radio or check item, a selected combobox option and a selected list, tree or table row inside glass (a menu, a combobox's list, a dialog, a panel, a modal rail) were a see-through tint since 2.2.0 (`on-surface` at 14% light, 7% dark), only 1.2 to 1.3:1 from the glass at the worst backdrop: nearly invisible in Mono, above all in dark mode over a white page. They are now solid, the inverted neutral (`inverse-surface`, words, icons and focus ring `inverse-on-surface`, a step heavier), the same pair chips and button groups wear and, in Mono, the navigation highlight's look. It stands 5.03:1 at worst from the glass over any backdrop (Mono 6.49:1 light, 6.24:1 dark) with words 7.04:1 at worst (Mono 12.1 and 11.6), in every scheme, contrast level and glass tint; it fills with State. Off glass nothing changes. A `data-check` menu item keeps its check and no fill. The tab's strong neutral made solid was measured too and rejected: 1.00:1 from dark glass over white, words 6.2:1.
+- `check:glass` proves the pick (3:1 from the glass over any backdrop, words 7:1) in every seeded scheme with its own surfaces at standard, medium and high contrast and every tint the glass takes; the thin tint and the solid strong neutral are its known-bad. The page checker fails a picked row on glass that is see-through, under 3:1 from the glass at the worst backdrop, or with words under 7:1 (fixtures `bad-glass-pick-thin.html`, `bad-glass-pick-faint.html`).
+
 ## [2.2.0] - 2026-12-19
 
 Rounds 116 to 127 (2026-12-17 to 2026-12-19): the plan's GitHub issues #18 to #33. Apps feel faster, the skill is shorter, every selected row speaks one language, charts get their own pack, the lean core has room again in the new extras pack, websites work on a phone, app states have a writing guide, and CI waits on the page instead of the clock. Decisions 0115 to 0124. `migrations/2.2.0.json`.

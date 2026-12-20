@@ -399,9 +399,19 @@ export function silentAudit() {
     const under = ground(row.parentElement), seen = over(fill, under), kind = row.matches('tr') ? 'table row' : row.matches('.s4-menu-item') ? 'menu item' : row.matches('.s4-tree-row') ? 'tree row' : 'list row';
     const words = row.querySelector('.s4-list-headline, .s4-tree-label, .s4-menu-item-text') || row, fg = rgba(getComputedStyle(words).color);
     const name = (words.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 30), key = kind + name; if (seenRow.has(key)) continue; seenRow.add(key);
-    /* on glass a row you pick is a tint (on-surface at the glass's selected opacity, 0082): check:glass proves its words over
-       any backdrop, so only its hue is judged here */
-    let glassy = false; for (let n = row.parentElement; n && !glassy; n = n.parentElement) { const f = getComputedStyle(n); glassy = (f.backdropFilter || f.webkitBackdropFilter || 'none') !== 'none'; }
+    /* on glass a row you pick is solid, the inverted neutral (decision 0125, amending 0124's tint): judged against the glass
+       around it over the worst backdrop (the glass's tint over black and over white after its own contrast and brightness: any
+       backdrop lies between), at least 3:1, and its words 7:1 on it; a see-through fill there is the thin tint it replaced */
+    let glassy = null; for (let n = row.parentElement; n && !glassy; n = n.parentElement) { const f = getComputedStyle(n), bf = f.backdropFilter || f.webkitBackdropFilter || 'none'; if (bf !== 'none') glassy = [n, bf]; }
+    if (glassy) {
+      const tint = rgba(getComputedStyle(glassy[0]).backgroundColor) || [1, 1, 1, 0], fx = (k) => { const m = new RegExp(k + '\\(([\\d.]+)(%?)\\)').exec(glassy[1]); return m ? +m[1] / (m[2] ? 100 : 1) : 1; };
+      const c = fx('contrast'), br = fx('brightness'), back = (v) => Math.min(1, Math.max(0, ((v - 0.5) * c + 0.5) * br)), ends = [0, 1].map((v) => lum(over(tint, [back(v), back(v), back(v)])));
+      const p = lum(fill), lo = Math.min(...ends), hi = Math.max(...ends), apart = p >= lo && p <= hi ? 1 : Math.min(...ends.map((e) => (Math.max(p, e) + 0.05) / (Math.min(p, e) + 0.05)));
+      if (fill[3] < 0.999) out.rows.push(`the selected ${kind} "${name}" sits on glass in a see-through fill (${getComputedStyle(row).backgroundColor}), which the backdrop washes out: a row you pick on glass is solid, the inverted neutral (inverse-surface, words inverse-on-surface) (decision 0125) in ${path(row)}`);
+      else if (apart < 3) out.rows.push(`the selected ${kind} "${name}" is only ${apart.toFixed(2)}:1 from the glass around it over the worst backdrop (at least 3:1): a row you pick on glass is solid, the inverted neutral (decision 0125) in ${path(row)}`);
+      const wg = fg ? ratio(over(fg, fill), fill) : 21;
+      if (fill[3] >= 0.999 && wg < 7) out.rows.push(`the selected ${kind} "${name}" has its words only ${wg.toFixed(2)}:1 on its solid fill on glass (at least 7:1; decision 0125) in ${path(row)}`);
+    }
     const text = rgba(getComputedStyle(row.parentElement).color);   /* the text color around the row (on a tinted surface or a warm or cool gray, on-surface carries a little hue) */
     const hued = okChroma(under) > 0.003 || (text && okChroma(text) > 0.003);
     const b = glassy ? 21 : ratio(seen, under), w = !fg || glassy ? 21 : ratio(over(fg, seen), seen), wf = hued || row.closest('.s4-card, .s4-dialog, .s4-sheet, .s4-bottom-sheet, .s4-side-sheet, .s4-nav-rail') ? 4.5 : 7;

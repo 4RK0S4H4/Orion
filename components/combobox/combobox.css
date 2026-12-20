@@ -38,11 +38,12 @@
     outline-offset: calc(var(--s4-focus-ring-width) * -1);
   }
   .s4-combobox-option[data-active]::before { opacity: var(--md-sys-state-hover-state-layer-opacity); }
-  .s4-combobox-option[aria-selected="true"] { background: var(--_pick, light-dark(color-mix(in srgb, var(--md-sys-color-on-surface) 34%, transparent), color-mix(in srgb, var(--md-sys-color-on-surface) 25%, transparent))); color: var(--md-sys-color-on-surface); font-weight: var(--md-sys-typescale-emphasized-label-large-weight); }   /* the rows' strong neutral (decision 0124) */
+  .s4-combobox-option[aria-selected="true"] { background: var(--_pick, light-dark(color-mix(in srgb, var(--md-sys-color-on-surface) 34%, transparent), color-mix(in srgb, var(--md-sys-color-on-surface) 25%, transparent))); color: var(--_pick-on, var(--md-sys-color-on-surface)); font-weight: var(--md-sys-typescale-emphasized-label-large-weight); --s4-focus-ring-color: var(--_pick-on, var(--md-sys-color-on-surface)); }   /* the rows' strong neutral (decision 0124); on glass solid, the inverted neutral (0125) */
   .s4-combobox-option[aria-selected="true"] .s4-menu-item-supporting { color: inherit; }
   .s4-combobox-check { flex: none; margin-inline-start: auto; visibility: hidden; color: inherit; }
   .s4-combobox-option[aria-selected="true"] > .s4-combobox-check { visibility: visible; }
   .s4-combobox-option[aria-disabled="true"] { cursor: default; color: color-mix(in srgb, var(--md-sys-color-on-surface) calc(var(--md-sys-state-disabled-content-opacity) * 100%), transparent); }
+  .s4-combobox-option[aria-selected="true"][aria-disabled="true"] { color: color-mix(in srgb, var(--_pick-on, var(--md-sys-color-on-surface)) calc(var(--md-sys-state-disabled-content-opacity) * 100%), transparent); }
   .s4-combobox-option[aria-disabled="true"]::before { display: none; }
   /* the part of each option that matches what was typed */
   .s4-combobox-match { background: none; color: inherit; font-weight: var(--md-sys-typescale-emphasized-label-large-weight); }

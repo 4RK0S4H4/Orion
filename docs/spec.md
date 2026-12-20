@@ -127,9 +127,9 @@ stale: fix this page. Where this page and the code disagree, see [Discrepancies]
     strong neutral (`on-surface` at 34% light, 25% dark, 0113), and so does every row you pick: a selected or current list
     row, a picked row, a selected tree row, a checked menu item (radio or check, not a `data-check` item), a selected
     combobox option and a checked or picked table row, words `on-surface` and a step heavier (a table row keeps its weight;
-    a table row and a swiped face are solid, the same color mixed into their surface; on glass, a menu's or dialog's rows
-    take the glass's neutral selection, `on-surface` at `--s4-glass-fill-selected-opacity`, so the glass guarantee holds; a
-    selected row's focus ring is `on-surface`). 2:1 from a page or pane and 7:1 for
+    a table row and a swiped face are solid, the same color mixed into their surface; on glass, a menu's, a combobox's, a
+    dialog's or a panel's picked row is solid, the inverted neutral, below [0125]; a selected row's focus ring is drawn on
+    its fill in its words' color). 2:1 from a page or pane and 7:1 for
     the words (`check:accent`: 2.05 and 7.22 at worst; 1.8 and 4.5 on a card, menu, rail or tinted surface). Switches,
     checkboxes and radios keep the accent. Strips (navigation, tabs, button groups) slide; rows, the tree, menus and tables
     fill in place with State, a menu's radio item included. Every fill that moves carries its label (0112, 0114). The page
@@ -370,6 +370,15 @@ dial value in markup (`S4.theme.audit()`). Never invent a value. [0055, 0067, 00
 - **Items on glass are tints, never solid patches**: inside glass the neutral containers become `on-surface` at
   `--s4-glass-fill-opacity` (0.07 light, 0.06 dark) and the selection the accent at `--s4-glass-fill-selected-opacity`
   (0.14 light, 0.07 dark), with `on-surface` text; `check-glass` proves them. Error keeps the field's normal fill. [0043]
+- **A row you pick on glass is solid, the inverted neutral** (the one opaque patch beside the navigation's highlight): a
+  checked menu radio or check item (not `data-check`), a selected combobox option, a selected or current list row, a selected
+  tree row, a picked row or card and a checked or picked table row inside glass wear `inverse-surface` (`--_pick`, set by
+  glass.css), their words, icons, supporting text and focus ring `inverse-on-surface` (`--_pick-on`), a step heavier; the
+  rows around stay glass; the fill and words change with State. `check-glass` proves it 3:1 or more from the glass over any
+  backdrop (5.03 at worst; Mono 6.49 light over black, 6.24 dark over white) and its words 7:1 (7.04 at worst) in every
+  scheme, contrast and tint; the thin tint (1.15:1) and the tab's strong neutral made solid (1.00:1) are its known-bad. The
+  page checker fails a picked row on glass that is see-through, under 3:1 from the glass at the worst backdrop, or with words
+  under 7:1 (`bad-glass-pick-thin.html`, `bad-glass-pick-faint.html`). [0125, amends 0124 and 0043]
 - `.s4-glass` makes an app's own floating panel glass (and remaps the roles inside); `.s4-glass[data-glass-scope="self"]`
   is glass for the surface alone (nothing inside remapped). `data-glass="off"` keeps one element solid. [0043; GitHub #15]
 

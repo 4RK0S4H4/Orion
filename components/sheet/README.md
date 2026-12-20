@@ -46,5 +46,8 @@ panel; open a panel for something that fits in place (`.s4-expand`) or for a lon
 **Accessibility:** a native modal `<dialog>`: focus is trapped, Escape closes, focus returns to the opener. Give it
 `aria-labelledby`.
 
+**Rows you pick on a panel** (list, tree, table) are solid, the inverted neutral (`inverse-surface`, words
+`inverse-on-surface`, decision 0125): the panel is glass.
+
 **Tokens:** `--s4-shape-sheet`, `--s4-shape-screen` (phone bottom corners), `--s4-space-4` (inset), `--s4-scrim-opacity`,
 `--s4-glass-tint-opacity-modal`, glass tokens.

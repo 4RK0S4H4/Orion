@@ -47,6 +47,10 @@ several values (the [tag input](../tag-input/)); a command (the [palette](../pal
 list, open it on page load or move the cursor into the field from script (decision 0049). Don't add a trailing icon to
 the field: that place belongs to the Show Options / Clear button.
 
+**The chosen option** wears the rows' selection a step heavier with its check: the list is glass, so it is solid, the
+inverted neutral (`inverse-surface`, words `inverse-on-surface`, decision 0125), 5:1 or more from the glass over any backdrop,
+filling in with State. The active option (the keyboard's) is the focus ring.
+
 **Placement:** an anchored list (Emerge), never a dialog. Inside a dialog the list stays inside the dialog's top layer.
 
 **Accessibility:** `role="combobox"`, `aria-autocomplete="list"`, `aria-expanded`, `aria-controls`,

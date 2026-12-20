@@ -28,7 +28,7 @@ const schemeOf = (seed, v, mode) => (seed === '#000000' ? tokenScheme(mode) : M3
 const seeds = [['#000000', ['monochrome']], ...Array.from({ length: 24 }, (_, i) => [hue(i * 15), ['vibrant', 'tonal', 'fidelity', 'expressive']])];
 
 /* every seeded scheme below, worked out on worker threads first with the same engine (round 126) */
-await M3.prefill(ENGINE, [false, true].flatMap((dark) => seeds.filter(([seed]) => seed !== '#000000').flatMap(([seed, variants]) => variants.map((v) => [seed, v, dark, 0]))));
+await M3.prefill(ENGINE, [0, 0.5, 1].flatMap((c) => [false, true].flatMap((dark) => seeds.filter(([seed]) => seed !== '#000000').flatMap(([seed, variants]) => variants.map((v) => [seed, v, dark, c])))));   /* standard, medium and high contrast: the picked row (decision 0125) is proven at all three */
 
 let failures = 0, worstAll = Infinity;
 for (const mode of ['light', 'dark']) {
@@ -126,5 +126,51 @@ for (const mode of ['light', 'dark']) {
   }
   console.log(`FAB glass ${mode} (tint ${tfDefault}, other colors ${tfColor}): monochrome default FAB label ${fabMonoDefault.toFixed(2)}:1, every other monochrome label ${monoLabel.r.toFixed(2)}:1 or more at its own tint (worst: ${monoLabel.what}; raised by the build: ${monoRaised.join(', ') || 'none'}). With a seed, over ${seededSchemes} schemes (neutral and tinted) every label reaches 4.5:1: the default FAB's tint rises to at most ${fabSeeded.t.toFixed(2)} (${fabSeeded.seed} ${fabSeeded.v}, ${fabSeeded.surfaces}), a colored FAB's to ${fabSeededColor.t.toFixed(2)} (${fabSeededColor.seed} ${fabSeededColor.v} ${fabSeededColor.pair}, ${fabSeededColor.surfaces}); the vibrant toolbar's to ${toolbarWorst.t.toFixed(2)} (${toolbarWorst.seed} ${toolbarWorst.v}, ${toolbarWorst.surfaces}); default FAB tint at most per variant: ${Object.entries(fabTints).map(([k, t]) => k + ' ' + t.toFixed(2)).join(', ')}`);
   console.log(`Glass ${mode}: tint ${t}, backdrop contrast ${c} brightness ${b} -> worst ${worst.r.toFixed(2)}:1 (${worst.seed} ${worst.v}) over 97 schemes; dense glass ${td} (phone ${tdp}) -> worst ${denseWorst.toFixed(2)}:1`);
+}
+/* decision 0125 (amends 0043 and 0124): a row you pick on glass (a checked menu radio or check item, a combobox option, a list,
+   tree or table row, a picked card) is solid, the inverted neutral (inverse-surface), its words, icons and ring in
+   inverse-on-surface; the rows around it stay glass. Proven for monochrome (and a seed's neutral mode, which keeps the
+   monochrome surfaces) and every seeded scheme with its own (tinted) surfaces, at standard, medium and high contrast, light
+   and dark, at every tint the glass takes (float, medium contrast, modal, modal on a phone, dense, dense on a phone; high
+   contrast is solid): its words 7:1 on it, and it 3:1 (WCAG 1.4.11) from the glass around it over every backdrop. The glass
+   is a mix of its tint and the backdrop per channel, so over any backdrop (a photo, a colorful tile) its luminance lies between
+   the glass over black and over white; a solid fill stands its worst distance from the nearer end, and 1:1 inside. The two
+   fills it replaced are the known-bad, and must fall under the 3:1 floor somewhere: the thin tint round 127 used (on-surface at
+   --s4-glass-fill-selected-opacity, translucent, so measured over each gray backdrop from black to white), and the tab's strong
+   neutral made solid (on-surface at 34% light, 25% dark, over the glass's own tint), whose words also miss 7:1 in dark. */
+{
+  const tintNames = ['--s4-glass-tint-opacity-float', '--s4-glass-tint-opacity-medium-contrast', '--s4-glass-tint-opacity-modal', '--s4-glass-tint-opacity-modal-phone', '--s4-glass-tint-opacity-dense', '--s4-glass-tint-opacity-dense-phone'];
+  const L = (c) => lum(c), rL = (x, y) => (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+  const fromGlass = (pick, lo, hi) => { const p = L(pick); return p >= lo && p <= hi ? 1 : Math.min(rL(p, lo), rL(p, hi)); };
+  const out = {};
+  for (const mode of ['light', 'dark']) {
+    const dark = mode === 'dark', so = val('--s4-glass-fill-selected-opacity', mode);
+    const W = { pick: { r: Infinity }, words: { r: Infinity }, thin: { r: Infinity }, strong: { r: Infinity }, strongWords: { r: Infinity } };
+    const note = (k, r, where) => { if (r < W[k].r) W[k] = { r, where }; };
+    const cases = [];   /* [scheme, name, contrast, tints] */
+    for (const c of [0, 0.5, 1]) {
+      const tints = c >= 1 ? [1] : tintNames.map((n) => val(n, mode));
+      cases.push([tokenScheme(c >= 1 ? (dark ? 'dark-high-contrast' : 'high-contrast') : mode), 'monochrome', c, tints]);
+      for (const [seed, variants] of seeds) if (seed !== '#000000') for (const v of variants) cases.push([M3.scheme(seed, v, dark, c), `${seed} ${v}`, c, tints]);
+    }
+    for (const [s, name, c, tints] of cases) {
+      const tint = rgb(s['surface-container']), on = rgb(s['on-surface']), pick = rgb(s['inverse-surface']), ink = rgb(s['inverse-on-surface']);
+      const where = `${name}, ${c >= 1 ? 'high' : c ? 'medium' : 'standard'} contrast`;
+      const w = ratio(ink, pick); note('words', w, where);
+      if (w < 7) { failures++; console.error(`  x ${mode} ${where}: the words of a row picked on glass are ${w.toFixed(2)}:1 on it, needs 7:1`); }
+      const strong = mix(on, tint, dark ? 0.25 : 0.34); note('strongWords', ratio(on, strong), where);
+      for (const gt of tints) {
+        const lo = L(mix(tint, [0, 0, 0], gt)), hi = L(mix(tint, [255, 255, 255], gt)), at = `${where}, tint ${gt}`;
+        const r = fromGlass(pick, Math.min(lo, hi), Math.max(lo, hi)); note('pick', r, at);
+        if (r < 3) { failures++; console.error(`  x ${mode} ${at}: a row picked on glass is ${r.toFixed(2)}:1 from the glass around it, needs 3:1`); }
+        note('strong', fromGlass(strong, Math.min(lo, hi), Math.max(lo, hi)), at);
+        for (let b = 0; b <= 255; b += 5) { const g = mix(tint, [b, b, b], gt); note('thin', ratio(mix(on, g, so), g), `${at}, backdrop ${b}`); }
+      }
+    }
+    if (W.thin.r >= 3) { failures++; console.error(`  x ${mode}: the known-bad thin pick (on-surface at ${so}) reaches ${W.thin.r.toFixed(2)}:1 from the glass: the picked-row check no longer proves anything`); }
+    if (W.strong.r >= 3) { failures++; console.error(`  x ${mode}: the known-bad strong neutral reaches ${W.strong.r.toFixed(2)}:1 from the glass: the picked-row check no longer proves anything`); }
+    out[mode] = W;
+    console.log(`Picked rows on glass ${mode} (decision 0125, ${cases.length} schemes at standard, medium and high contrast, every tint): solid inverse-surface, worst ${W.pick.r.toFixed(2)}:1 from the glass over any backdrop (${W.pick.where}; 3 needed), words worst ${W.words.r.toFixed(2)}:1 on it (${W.words.where}; 7 needed). Known-bad: the thin tint it replaced, worst ${W.thin.r.toFixed(2)}:1 from the glass (${W.thin.where}); the tab's strong neutral made solid, worst ${W.strong.r.toFixed(2)}:1 (${W.strong.where}) with words worst ${W.strongWords.r.toFixed(2)}:1.`);
+  }
 }
 if (failures) { console.error(`${failures} scheme(s) below 4.5:1. Raise the tint or the backdrop compression in tokens/src/glass.tokens.json.`); process.exit(1); }

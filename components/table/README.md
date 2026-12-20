@@ -36,7 +36,7 @@ solid content surfaces, never glass.
 | `data-wrap` on `th` / `td` | let a long column wrap (min 192) | no wrap |
 | `th[aria-sort]` + `button.s4-table-sort` | click cycles `ascending` → `descending` → `none` (original order); sorts each tbody by `data-value` or text; `s4-change { type: 'sort', column, label, direction }` | — |
 | `data-value` on `td` | the sort key: a number for amounts, an ISO date for dates | the text |
-| `th[data-check]`, `td[data-check]` | checkbox column; header box selects all (indeterminate for some); checked rows get the strong neutral of a selected tab (`on-surface` at 34% light, 25% dark), words `on-surface` (decision 0124), solid so a pinned cell matches; `s4-change { type: 'select', rows }` | — |
+| `th[data-check]`, `td[data-check]` | checkbox column; header box selects all (indeterminate for some); checked rows get the strong neutral of a selected tab (`on-surface` at 34% light, 25% dark), words `on-surface` (decision 0124), solid so a pinned cell matches (inside glass the inverted neutral, decision 0125); `s4-change { type: 'select', rows }` | — |
 | `tr[tabindex="0"]` | clickable row: state layer, click or Enter fires `s4-select { row }` and follows the row's first link | — |
 | `th[data-primary]` | in the stacked layout, that column's cell is the block's headline | — |
 | `data-label` on `td` | column name shown in the stacked layout; table.js copies it from the header; `data-label=""` hides it | header text |

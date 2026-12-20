@@ -34,7 +34,7 @@ surfaces, never glass. Also home of `.s4-avatar`.
 | `.s4-list-trailing` | supporting text (label-small, tabular), icon, switch, `.s4-list-amount` (body-large, tabular) with a note or status under it; two `.s4-status` stack, end-aligned (a desk's time left over its priority: the one that changes first on top, at most one in a tone) | — |
 | height | automatic: 56 one line; 72 with supporting text or overline; 88 with both (leading and trailing align to the top) | — |
 | `data-lines` (list or item) | `2` (72, supporting text clamped to 1 line), `3` (88, clamped to 2 lines) | automatic |
-| `aria-current` / `aria-selected="true"` | on the item (or its `li`): the strong neutral of a selected tab (`on-surface` at 34% light, 25% dark), words `on-surface` (decision 0124), the headline a step heavier | — |
+| `aria-current` / `aria-selected="true"` | on the item (or its `li`): the strong neutral of a selected tab (`on-surface` at 34% light, 25% dark), words `on-surface` (decision 0124), the headline a step heavier; in a list on glass (a dialog, sheet, panel or modal rail) solid, the inverted neutral (`inverse-surface`, words `inverse-on-surface`, decision 0125) | — |
 | the same on an item with `data-split-open` | the open item of a list beside its detail wears the same strong neutral (decisions 0070, 0124); under 840 with the detail closed it has no resting mark (0085) | — |
 | `aria-disabled="true"`, `:disabled`, or a disabled input inside | content at 38% | — |
 | `data-dividers` (list) | 1px outline-variant line between items | — |

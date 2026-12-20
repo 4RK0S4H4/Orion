@@ -79,7 +79,8 @@
     --md-sys-color-surface-container-highest: var(--_fill);
     --md-sys-color-secondary-container: color-mix(in srgb, var(--md-sys-color-primary) calc(var(--s4-glass-fill-selected-opacity) * 100%), transparent);
     --md-sys-color-on-secondary-container: var(--md-sys-color-on-surface);
-    --_pick: color-mix(in srgb, var(--md-sys-color-on-surface) calc(var(--s4-glass-fill-selected-opacity) * 100%), transparent);   /* a row you pick on glass: the neutral selection on glass (0082, 0124), the most the glass guarantee allows */
+    --_pick: var(--md-sys-color-inverse-surface);   /* a row you pick on glass is solid, the inverted neutral, its words --_pick-on (0125) */
+    --_pick-on: var(--md-sys-color-inverse-on-surface);
   }
   /* DOCKED GLASS (0064, 0088): a bar against the screen edge draws one hairline on its content-facing edge, no rim, glow or shade. */
   :where(.s4-top-app-bar[data-scrolled], .s4-site-header[data-scrolled]) { box-shadow: inset 0 calc(-1 * var(--_hair)) 0 0 var(--s4-glass-edge-line); }

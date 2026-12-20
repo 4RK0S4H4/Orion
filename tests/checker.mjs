@@ -80,6 +80,8 @@
      bad-chip-selected.html  a selected chip under 3:1 from an unselected one (decision 0105, 2026-12-16)
      bad-row-tint.html  a list row, tree row and checked table row selected in the old soft accent tint (decision 0124)
      bad-menu-instant.html  a menu whose radio items change their fill at once, with no State (decisions 0124, 0093)
+     bad-glass-pick-thin.html  a menu radio picked on glass in the see-through thin tint of round 127 (decision 0125)
+     bad-glass-pick-faint.html  a menu radio picked on glass in the tab's strong neutral made solid, which the glass reaches (decision 0125)
      bad-button-sharp.html  a square button and a pressed toggle with 0px corners (button.css's old custom-property cycle; 0023)
      bad-nav-ring-under.html  nav destinations that are stacks of their own, so the current one's focus ring is under the highlight (round 127)
      bad-nav-icon-gray.html  the icon on the nav highlight at the page's duotone opacity: a gray icon on the highlight (round 127)
@@ -195,6 +197,9 @@ const CASES = [
   ['bad-row-tint.html', /the selected tree row "October" is (tinted with the accent|only [\d.]+:1 from what it sits on)/, 'a tree row selected in the soft accent tint (decision 0124)'],
   ['bad-row-tint.html', /the selected table row "[^"]*" is (tinted with the accent|only [\d.]+:1 from what it sits on)/, 'a checked table row in the soft accent tint (decision 0124)'],
   ['bad-menu-instant.html', /a menu item \([^\n]*\) changes its selection fill at once[^\n]*decisions 0124, 0093/, 'a menu radio that changes at once (decisions 0124, 0093)'],
+  ['bad-glass-pick-thin.html', /the selected menu item "Due Date" sits on glass in a see-through fill[^\n]*decision 0125/, 'a row picked on glass in the thin tint (decision 0125)'],
+  ['bad-glass-pick-faint.html', /the selected menu item "Due Date" is only [\d.]+:1 from the glass around it over the worst backdrop[^\n]*decision 0125/, 'a row picked on glass that the glass reaches (decision 0125)'],
+  ['bad-glass-pick-faint.html', /the selected menu item "Due Date" has its words only [\d.]+:1 on its solid fill on glass[^\n]*decision 0125/, 'a row picked on glass whose words miss 7:1 (decision 0125)'],
   ['bad-button-sharp.html', /button\.s4-button \("Square"\) has sharp corners \(0px\)/, 'a square button with 0px corners (decision 0023)'],
   ['bad-button-sharp.html', /button\.s4-button \("Autopay"\) has sharp corners \(0px\)/, 'a pressed toggle with 0px corners (decision 0023)'],
   ['bad-nav-ring-under.html', /the current destination "Bills" is a stack of its own \(isolation isolate[^\n]*never shows/, 'a nav whose focus ring is painted under its highlight (round 127)'],
