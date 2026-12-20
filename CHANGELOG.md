@@ -8,6 +8,10 @@ All notable changes to Orion are recorded here. The format follows [Keep a Chang
 
 ## [Unreleased]
 
+### Added
+
+- Review lab (round 133, GitHub #39) `explore/review-mono-selection.html` (Selection in Mono, Toggles and the Pick on Glass), three questions: what Mono does for where you are against what you pick (the real Showcase's Settings and Controls in 390 phones, light and dark), standalone pressed toggles, and the pick on glass of decision 0125 (confirm or an alternative, each measured against the glass over white and black backdrops). Drafts in `explore/mono-selection.css`; questions 2 and 3 on one phone screen of real components (`explore/mono-frame.html`). `explore/lib/phone-review.js` takes an optional seed, attributes and a part to scroll to per Showcase screen. `npm run test:labs` runs the lab. Nothing in Orion changed.
+
 ### Fixed
 - Round 132 (GitHub #38, the review of 2.2): a bar chart's names above their bars are no longer crossed by the axis or a
   gridline, and a short bar's round end takes at most half its length (no more half discs), in both chart packs. The
