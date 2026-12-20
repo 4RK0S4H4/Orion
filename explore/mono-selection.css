@@ -18,10 +18,12 @@
   :root[data-ms-mono][data-ms1="C"] {
     --ms-place: light-dark(color-mix(in srgb, var(--md-sys-color-on-surface) 34%, transparent), color-mix(in srgb, var(--md-sys-color-on-surface) 25%, transparent));
     --ms-place-on: var(--md-sys-color-on-surface);
+    /* the step dot and the page number sit on a pane and over the stepper's track: the same share, solid */
+    --ms-place-solid: light-dark(color-mix(in srgb, var(--md-sys-color-on-surface) 34%, var(--md-sys-color-surface-container-low)), color-mix(in srgb, var(--md-sys-color-on-surface) 25%, var(--md-sys-color-surface-container-low)));
   }
   :root[data-ms-mono]:is([data-ms1="A"], [data-ms1="C"]) { --s4-color-nav-selected: var(--ms-place); --s4-color-on-nav-selected: var(--ms-place-on); }
-  :root[data-ms-mono]:is([data-ms1="A"], [data-ms1="C"]) .s4-stepper [data-state="current"] > .s4-step-dot { background: var(--ms-place); color: var(--ms-place-on); }
-  :root[data-ms-mono]:is([data-ms1="A"], [data-ms1="C"]) .s4-page[aria-current] { --_bg: var(--ms-place); --_fg: var(--ms-place-on); }
+  :root[data-ms-mono]:is([data-ms1="A"], [data-ms1="C"]) .s4-stepper [data-state="current"] > .s4-step-dot { background: var(--ms-place-solid, var(--ms-place)); color: var(--ms-place-on); }
+  :root[data-ms-mono]:is([data-ms1="A"], [data-ms1="C"]) .s4-page[aria-current] { --_bg: var(--ms-place-solid, var(--ms-place)); --_fg: var(--ms-place-on); }
 
   /* B: what you pick goes one step lighter; the navigation keeps its dark pill and the filled button black. Light:
      on-surface at 62% (#6f6f6f), white words (5.0:1); dark: 60% (#949494), black words (6.4:1). */
@@ -82,6 +84,7 @@
   .mf-tile { display: flex; align-items: flex-end; min-block-size: calc(3 * var(--s4-space-16)); padding: var(--s4-space-3); border-radius: var(--md-sys-shape-corner-large); font-weight: var(--md-sys-typescale-title-small-weight); }
   .mf-tile[data-tone="white"] { background: light-dark(var(--md-sys-color-surface-container-lowest, var(--md-sys-color-surface)), var(--md-sys-color-inverse-surface)); color: light-dark(var(--md-sys-color-on-surface), var(--md-sys-color-inverse-on-surface)); }
   .mf-tile[data-tone="black"] { background: light-dark(var(--md-sys-color-inverse-surface), var(--md-sys-color-surface-container-lowest, var(--md-sys-color-surface))); color: light-dark(var(--md-sys-color-inverse-on-surface), var(--md-sys-color-on-surface)); }
-  .s4-menu.mf-menu { position: absolute; inset-block-start: var(--s4-space-10); inset-inline-end: var(--s4-space-2); inset-inline-start: auto; margin: 0; inline-size: max-content; min-inline-size: 64%; max-block-size: none; }
+  /* centred over the line between the white and the black tile, so the picked row lies over both */
+  .s4-menu.mf-menu { position: absolute; inset-block-start: var(--s4-space-10); inset-inline: var(--s4-space-6); margin-inline: auto; inline-size: auto; max-block-size: none; }
   .mf > .s4-nav-bar { position: sticky; inset-block-end: 0; }
 }
