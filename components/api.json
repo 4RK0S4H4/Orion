@@ -1611,6 +1611,7 @@
   "util.onLayoutChange",
   "util.release",
   "util.say",
+  "util.win",
   "version"
  ],
  "events": [

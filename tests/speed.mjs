@@ -159,13 +159,18 @@ function forcedFrom(buf) {
   /* every style recalculation in the run (not only the forced ones): how many, and how many elements each restyled (the
      cost a broad :has() or an inherited custom property change shows up in); and, with --selectors, the selectors that cost */
   let recalcs = 0, restyled = 0;
-  const sizes = [];
+  const sizes = [], why = {};
   const sel = {};
   for (const e of evs) {
     if (!mains.has(e.pid + ':' + e.tid)) continue;
     if (e.name === 'UpdateLayoutTree' && (e.ph === 'X' || e.ph === 'E')) {
       const a = e.args || {}, n = a.elementCount ?? (a.endData && a.endData.elementCount) ?? (a.data && a.data.elementCount);
       recalcs++; if (typeof n === 'number') { restyled += n; sizes.push(n); }
+    }
+    /* why elements were restyled (invalidation tracking, with --selectors): reason and node, counted */
+    if (/InvalidationTracking$/.test(e.name) && e.args && e.args.data) {
+      const d = e.args.data, k = `${e.name.replace(/InvalidationTracking$/, '')}: ${d.reason || d.invalidationList && JSON.stringify(d.invalidationList).slice(0, 120) || '?'} @ ${d.nodeName || '?'}${d.subtree ? ' (subtree)' : ''}`;
+      why[k] = (why[k] || 0) + 1;
     }
     if (e.name === 'SelectorStats' && e.args && e.args.selector_stats) {
       for (const t of e.args.selector_stats.selector_timings || []) {
@@ -182,7 +187,7 @@ function forcedFrom(buf) {
     if (!h.stack && !around) continue;
     if (h.name === 'Layout') { layouts++; const w = h.stack || around[2]; where[w] = (where[w] || 0) + 1; } else styles++;
   }
-  return { layouts, styles, allLayouts, where, recalcs, restyled, sel, big: sizes.sort((a, b) => b - a).slice(0, 4) };
+  return { layouts, styles, allLayouts, where, recalcs, restyled, sel, big: sizes.sort((a, b) => b - a).slice(0, 4), why };
 }
 
 /* the source around file:line:col of a top frame, so a forced layout names its code in the log */
@@ -201,7 +206,7 @@ async function run(p, cdp, cond, x, i, browser, traced) {
   if (!at) return null;
   await sleep(150);   /* the scroll into view settles before the input */
   if (x.kind === 'scroll') await p.mouse.move(at.x, at.y);
-  if (traced) await browser.startTracing(p, { categories: traced === 'selectors' ? [...TRACE_CATS, 'disabled-by-default-blink.debug'] : TRACE_CATS });
+  if (traced) await browser.startTracing(p, { categories: traced === 'selectors' ? [...TRACE_CATS, 'disabled-by-default-blink.debug', 'disabled-by-default-devtools.timeline.invalidationTracking'] : TRACE_CATS });
   const m0 = await metrics(cdp);
   const from = await p.evaluate(() => { const S = window.__sp; S.mark = performance.now(); if (S.startFrames) S.startFrames(); return S.mark; });
   if (x.kind === 'tap') await tapAt(p, cond, at);
@@ -289,7 +294,7 @@ for (const cond of CONDITIONS) {
       let idle = null;
       if (cond.trace) {
         const a0 = await metrics(cdp); await sleep(1000); const a1 = await metrics(cdp);
-        idle = { layouts: a1.LayoutCount - a0.LayoutCount, ms: (a1.LayoutDuration - a0.LayoutDuration) * 1000, anims: await p.evaluate(() => document.getAnimations().filter((a) => a.playState === 'running').map((a) => {
+        idle = { layouts: a1.LayoutCount - a0.LayoutCount, ms: (a1.LayoutDuration - a0.LayoutDuration) * 1000, styles: a1.RecalcStyleCount - a0.RecalcStyleCount, styleMs: (a1.RecalcStyleDuration - a0.RecalcStyleDuration) * 1000, anims: await p.evaluate(() => document.getAnimations().filter((a) => a.playState === 'running').map((a) => {
           const t = a.effect && a.effect.target, kf = a.effect && a.effect.getKeyframes ? a.effect.getKeyframes() : [];
           const props = [...new Set(kf.flatMap((k) => Object.keys(k)))].filter((k) => !['offset', 'easing', 'composite', 'computedOffset'].includes(k));
           const name = t ? t.tagName.toLowerCase() + (t.id ? '#' + t.id : '') + (typeof t.className === 'string' && t.className.trim() ? '.' + t.className.trim().split(/\s+/).slice(0, 2).join('.') : '') : '?';
@@ -305,6 +310,8 @@ for (const cond of CONDITIONS) {
         const top = sel ? Object.entries(sel).sort((a, b) => b[1].us - a[1].us).slice(0, 12) : [];
         if (top.length) console.log(`     ${x.id}: style time by selector (one run, selector stats on; ${r.trace.recalcs} recalcs, ${r.trace.restyled} elements):\n` + top.map(([k, o]) => `       ${String(Math.round(o.us / 1000 * 10) / 10).padStart(6)} ms  ${String(o.attempts).padStart(7)} tries  ${String(o.matches).padStart(5)} hits  ${k.slice(0, 150)}`).join('\n'));
         else console.log(`     ${x.id}: no selector stats in the trace`);
+        const why = r && r.trace && Object.entries(r.trace.why).sort((a, b) => b[1] - a[1]).slice(0, 14);
+        if (why && why.length) console.log(`     ${x.id}: why elements were restyled (invalidation tracking):\n` + why.map(([k, n]) => `       ${String(n).padStart(5)}  ${k.slice(0, 200)}`).join('\n'));
       }
       await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
       if (!runs.length) { console.log(`  skip  ${x.id}: nothing to act on at this width`); continue; }
@@ -314,7 +321,7 @@ for (const cond of CONDITIONS) {
         layouts: median(runs.map((r) => r.layouts)), styles: median(runs.map((r) => r.styles)), layoutMs: median(runs.map((r) => r.layoutMs)), scriptMs: median(runs.map((r) => r.scriptMs)),
         styleMs: median(runs.map((r) => r.styleMs)), jank: median(runs.map((r) => r.frames && r.frames.jank)), maxFrame: median(runs.map((r) => r.frames && r.frames.max)),
         forced: trace ? trace.layouts : null, forcedStyles: trace ? trace.styles : null, n: runs.length, rest: idle ? idle.layouts : null,
-        restyled: trace ? trace.restyled : null,
+        restyled: trace ? trace.restyled : null, restStyles: idle ? idle.styles : null, restStyleMs: idle ? idle.styleMs : null,
       };
       results[cond.id][x.id] = s;
       if (trace && trace.restyled > 400) console.log(`     ${x.id}: ${trace.recalcs} style recalculations restyled ${trace.restyled} elements; the largest ${trace.big.join(', ')}`);
@@ -345,10 +352,10 @@ for (const cond of CONDITIONS) {
 
   /* the table */
   const f = (v, unit = '') => (v == null ? '-' : v === 0 && unit === 'inp' ? '<16' : String(Math.round(v)));
-  const rows = [['interaction', 'inp', 'inp max', 'paint', 'long n', 'long ms', 'layouts', 'styles', 'forced', 'forced st', 'layout ms', 'style ms', 'script ms', 'jank/max frame', 'at rest', 'restyled']];
+  const rows = [['interaction', 'inp', 'inp max', 'paint', 'long n', 'long ms', 'layouts', 'styles', 'forced', 'forced st', 'layout ms', 'style ms', 'script ms', 'jank/max frame', 'at rest', 'rest st', 'restyled']];
   for (const x of INTERACTIONS) {
     const s = results[cond.id][x.id]; if (!s) continue;
-    rows.push([x.id, f(s.inp, 'inp'), f(s.inpMax, 'inp'), f(s.paint), f(s.longN), f(s.longMs), f(s.layouts), f(s.styles), f(s.forced), f(s.forcedStyles), f(s.layoutMs), f(s.styleMs), f(s.scriptMs), s.jank == null ? '-' : `${f(s.jank)}/${f(s.maxFrame)}`, f(s.rest), f(s.restyled)]);
+    rows.push([x.id, f(s.inp, 'inp'), f(s.inpMax, 'inp'), f(s.paint), f(s.longN), f(s.longMs), f(s.layouts), f(s.styles), f(s.forced), f(s.forcedStyles), f(s.layoutMs), f(s.styleMs), f(s.scriptMs), s.jank == null ? '-' : `${f(s.jank)}/${f(s.maxFrame)}`, f(s.rest), s.restStyles == null ? '-' : `${f(s.restStyles)}/${f(s.restStyleMs)}ms`, f(s.restyled)]);
   }
   const w = rows[0].map((_, c) => Math.max(...rows.map((r) => r[c].length)));
   for (const [k, r] of rows.entries()) { console.log('  ' + r.map((v, c) => (c ? v.padStart(w[c]) : v.padEnd(w[c]))).join('  ')); if (!k) console.log('  ' + w.map((n) => '-'.repeat(n)).join('  ')); }
