@@ -31,8 +31,9 @@ All notable changes to Orion are recorded here. The format follows [Keep a Chang
 - **A tap restyles what it changed, not the page.** Five `:has()` rules that named nothing in their subject or last part made every tap restyle about 600 elements three times; scripts now set `data-loaded` on a picture with its image loaded, `data-s4-navbar` on an app with a nav bar and `data-s4copy-host` on a copy button's host, and the rules use them. About half as many elements are restyled per tap in the Showcase (button group 2613 to 1195, nav 1424 to 781).
 - `check:motion` allows Ink and calm Ink only transform, translate, scale and rotate (`tests/fixtures/bad-ink-size.html`), and fails a `:has()` selector whose subject or last part names nothing (`tests/fixtures/bad-has-nameless.html`).
 - `npm run test:speed` holds every interaction to 1.75 times what it measured in round 130, so a twofold regression fails, now also on style recalculations and elements restyled; the known-bad thrash page must fail on input to next paint too; `--selectors` explains style time and restyles. CI's `pages` and `browsers` wait on the `speed` job.
-- Small icons are whole (decision 0128): below 32px an icon whose half tone is a piece of its one shape (a heart, a play
-  triangle, a bell, a check's arm) is drawn whole; backdrop icons (a check in a circle) and line icons keep both tones. Search
+- Small icons are whole (decision 0128): at 24px and under an icon whose half tone is a piece of its one shape (a heart, a
+  play triangle, a bell, a check's arm) is drawn whole (large buttons, icon buttons, FABs, avatars and a site's feature icons
+  keep both tones); backdrop icons (a check in a circle) and line icons keep both tones. Search
   is a line magnifier at every size, like the arrows and chevrons.
 
 ### Checks

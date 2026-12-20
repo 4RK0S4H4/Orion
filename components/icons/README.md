@@ -17,12 +17,12 @@ default; arrows, chevrons and search Linear), Phosphor Duotone and Phosphor Bold
 
 ## Small icons are whole (decision 0128)
 
-Below 32px an icon whose half tone is a piece of its one shape (half a heart, half a play triangle, a bell's body, a check's
-long arm) is drawn whole, because a half shape that small reads as another shape (a heart half filled, a play icon as a
+At the standard and small sizes (24 and under) an icon whose half tone is a piece of its one shape (half a heart, half a play
+triangle, a bell's body, a check's long arm) is drawn whole, because a half shape that small reads as another shape (a heart half filled, a play icon as a
 flag). An icon whose half tone is a backdrop behind its symbol (a check in a circle, an envelope's flap) keeps both tones,
 and so does a line icon. `scripts/icon-tones.mjs` decides which is which by measuring each Solar body; the build marks a split
-icon's half-tone parts `data-w`, and `base.css` draws them whole in any `.s4-icon` under 32 wide (a container query, so it
-follows the size the icon is drawn at). `wholeWhenSmall.keep` in `names.json` lists names that keep both tones anyway (the
+icon's half-tone parts `data-w`, and `base.css` draws them whole except in the large places (a large or extra-large button,
+icon button, FAB or avatar, `[data-size="l"]` and `"xl"`, and a site's feature icons), which keep both tones. `wholeWhenSmall.keep` in `names.json` lists names that keep both tones anyway (the
 sidebar: its two panes touch). `check` is the check in a circle; `tick` is the plain check (a stepper's done dot).
 
 ## Writing tools (decision 0094)

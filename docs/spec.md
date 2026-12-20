@@ -1110,9 +1110,10 @@ reference holds each rule [0117].
 - A new clickable component reads `--s4-shape-control` and joins `dialAudit`. [0058]
 - Before naming a class or attribute, grep for it.
 - Icons: Solar (Bold Duotone; Linear arrows, chevrons and search; window controls Line Duotone) behind semantic names in
-  `components/icons/names.json`. [0007, 0079] Below 32px an icon whose half tone is a piece of its one shape is drawn whole
-  (`scripts/icon-tones.mjs` finds them, the build marks their half tones `data-w`, `base.css` draws them whole in an icon under
-  32 by a container query); a backdrop icon and a line icon keep both tones. [0128]
+  `components/icons/names.json`. [0007, 0079] At 24px and under an icon whose half tone is a piece of its one shape is drawn whole
+  (`scripts/icon-tones.mjs` finds them, the build marks their half tones `data-w`, `base.css` draws them whole); the large places
+  (`[data-size="l"]`, `"xl"`: a large button, icon button, FAB or avatar; a site's feature icons) keep both tones, and so do a
+  backdrop icon and a line icon. By place, never a container query per icon (it cost style recalculations, `test:speed`). [0128]
 - Counts stated in the hub, `SKILL.md` and `framework.md` (components, templates, motion patterns) are written by the build from
   the source (the component groups in `scripts/build.mjs`, the templates, the patterns table in `docs/foundations/motion.md`),
   so a stale number fails `check:bundle`. [round 132, GitHub #38]

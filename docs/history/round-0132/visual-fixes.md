@@ -18,9 +18,11 @@ of 2.2.0 and 2.2.1 found at 390 wide, each with its cause, the fix and what prov
    Mono. Fix: the dot sits inside the disc touching its rim at 45° (the clip never reaches it; the ring past the rim is the
    same surface), ringed in `--s4-surface-here`, online in `--s4-color-success`. Proof: `test:regress` measures the dot inside
    the disc, its color and its ring.
-4. **Duotone icons at small sizes.** Decision 0128: below 32px an icon whose half tone splits its one shape is drawn whole.
+4. **Duotone icons at small sizes.** Decision 0128: at 24px and under an icon whose half tone splits its one shape is drawn whole.
    `scripts/icon-tones.mjs` rasterizes each Solar body and finds them (62 of 135); the build marks their half tones `data-w`;
-   `base.css` draws them whole in an icon under 32 wide (a container query on every `.s4-icon`). Search is a line magnifier at
+   `base.css` draws them whole except in the large places (`[data-size="l"]`, `"xl"`, a site's feature icons). A container
+   query on every icon was tried first: `test:speed` failed it (a data table's search 145 style recalculations against 118,
+   its scroll 18 against 11), so the rule goes by place. Search is a line magnifier at
    every size. Proof: the page checker fails `bad-icon-split.html`; `test:regress` measures the heart and bell whole at 24.
 5. **Badge on the next icon.** Cause: the host is the icon's size and the badge hangs past its end, 10px for "12", more than
    the row's gap. Fix: a host that is not alone in its parent is a small grid as wide as its icon and the number past it.

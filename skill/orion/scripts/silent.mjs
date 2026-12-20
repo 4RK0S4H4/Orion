@@ -21,7 +21,7 @@
                       A combobox's popup listbox is not one: focus stays in its field, typing and Enter pick
      edgeAudit()      glass whose edge is not one even line (decision 0088): floating glass with a rim, a glow, a shade or a
                       line on only some sides; a docked bar with more than its one line on the content-facing edge
-       icons          an icon under 32px that draws a piece of its one shape in the half tone (decision 0128), and a badge whose
+       icons          an icon at 24px or under that draws a piece of its one shape in the half tone (decision 0128), and a badge whose
                       number lands on what sits beside its icon (GitHub #38)
      ringAudit()      a focused table row whose ring is missing on a side, under a pinned cell or the scroll-edge cue (issue 113)
    Words that may truncate (decision 0058: the timeline label, top app bar title, title bar title, text field value and date
@@ -438,17 +438,17 @@ export function silentAudit() {
       if (k < 0 || !(ds[k % ds.length] > 0)) out.rows.push(`a ${kind} (${path(el)}) changes its selection fill at once (transition ${c.transitionProperty} ${c.transitionDuration}): rows fill in place with State, var(--s4-motion-state) (decisions 0124, 0093)`);
     }
   }
-  /* decision 0128 (GitHub #38): below 32px an icon whose half tone is a piece of its one shape (the build marks those parts
-     data-w) is drawn whole: a heart half filled, a play triangle read as a flag, a bell's body faded under its badge. One
+  /* decision 0128 (GitHub #38): at 24px and under an icon whose half tone is a piece of its one shape (the build marks those
+     parts data-w) is drawn whole: a heart half filled, a play triangle read as a flag, a bell's body faded under its badge. One
      line per icon name. */
   const flat = new Set();
   for (const ic of document.querySelectorAll('.s4-icon')) {
     if (ic.closest('[data-s4-skip], template, [hidden]') || flat.has(ic.dataset.icon)) continue;
-    const w = ic.getBoundingClientRect().width; if (!(w > 0 && w < 32)) continue;
+    const w = ic.getBoundingClientRect().width; if (!(w > 0 && w <= 24.5)) continue;   /* the standard and small sizes */
     const part = [...ic.querySelectorAll('svg [data-w]')].find((x) => parseFloat(getComputedStyle(x).opacity) < 0.99);
     if (!part) continue;
     flat.add(ic.dataset.icon);
-    out.icons.push(`the ${ic.dataset.icon || ''} icon in ${path(ic)} is ${Math.round(w)}px and draws a piece of its shape in the half tone (${(+getComputedStyle(part).opacity).toFixed(2)}): below 32px an icon whose half tone splits its one shape is drawn whole (decision 0128)`);
+    out.icons.push(`the ${ic.dataset.icon || ''} icon in ${path(ic)} is ${Math.round(w)}px and draws a piece of its shape in the half tone (${(+getComputedStyle(part).opacity).toFixed(2)}): at the standard and small sizes an icon whose half tone splits its one shape is drawn whole (decision 0128)`);
   }
   /* a badge's number never lands on what sits beside its icon (GitHub #38: "12" on the envelope next to it) */
   for (const b of document.querySelectorAll('.s4-badge-host > .s4-badge:not(:empty)')) {

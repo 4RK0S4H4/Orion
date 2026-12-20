@@ -528,7 +528,7 @@
     color: var(--md-sys-color-on-surface);
   }
   .s4-bento-cell > :is(h3, h4, p) { margin: 0; }
-  .s4-bento-cell > p { color: var(--md-sys-color-on-surface-variant); max-inline-size: var(--s4-site-measure); }
+  .s4-bento-cell > p, .s4-post p { color: var(--md-sys-color-on-surface-variant); max-inline-size: var(--s4-site-measure); }   /* a post's line too (round 132) */
   .s4-bento-title {
     font-family: var(--md-sys-typescale-title-large-font);
     font-size: var(--md-sys-typescale-title-large-size);
@@ -931,7 +931,6 @@
     font-weight: var(--md-sys-typescale-title-large-weight);
     text-wrap: balance;
   }
-  .s4-post p { color: var(--md-sys-color-on-surface-variant); max-inline-size: var(--s4-site-measure); }
   .s4-post-meta {
     display: flex;
     flex-wrap: wrap;

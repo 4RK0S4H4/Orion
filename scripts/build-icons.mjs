@@ -51,7 +51,7 @@ for (const [id, set] of Object.entries(cfg.sets)) {
   if (set.extra) Object.assign(source, JSON.parse(readFileSync(join(root, set.extra), 'utf8')));   /* glyphs the set lacks, drawn in its style (components/icons/README.md) */
   const icons = {};
   for (const [name, iconId] of Object.entries(set.names)) source[iconId] ? (icons[name] = arms(id, name) || minSvg(source[iconId])) : missing.push(`${id}: ${name} -> ${iconId}`);
-  /* decision 0128: an icon whose half tone is a piece of its one shape is drawn whole below 32px (base.css); its half-tone
+  /* decision 0128: an icon whose half tone is a piece of its one shape is drawn whole at 24px and under (base.css); its half-tone
      parts carry data-w. A name in wholeWhenSmall.keep keeps both tones, because there the tones are the meaning. */
   const whole = set.wholeWhenSmall;
   if (whole) for (const [name, iconId] of Object.entries(set.names)) {

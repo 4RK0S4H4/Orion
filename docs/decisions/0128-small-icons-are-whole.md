@@ -15,8 +15,10 @@ another shape: the review saw a heart half filled, the landing page's play icon 
 badge and the search icon as a gray disc with a tiny handle.
 
 ## The rule
-- **Below 32px an icon whose half tone is a piece of its one shape is drawn whole** (Solar's Bold silhouette: every part at
-  full strength). From 32 up (large buttons, a site's feature icons, an empty state) it keeps both tones, as Solar draws it.
+- **At the standard and small sizes (24 and under: every bar, button, field, list, menu and chip) an icon whose half tone is
+  a piece of its one shape is drawn whole** (Solar's Bold silhouette: every part at full strength). At the large sizes (32 and
+  up: a large or extra-large button, icon button, FAB or avatar, a site's feature icons) it keeps both tones, as Solar draws
+  it.
 - **An icon whose half tone is a backdrop keeps both tones at every size**: drawn whole, its symbol would vanish into the
   backdrop (a check in a solid disc).
 - **A line icon keeps its second tone**: a half-tone line reads as a line at any size (the window controls, the menu, the
@@ -34,13 +36,16 @@ badge and the search icon as a gray disc with a tiny handle.
   encloses. Under 0.2 the icon is split (a check's two arms meet at its corner, 0.18; a plus's strokes cross, 0.09); above it
   the icon is a symbol on a backdrop (an arrow starting inside its tray 0.29, a person in front of another 0.23, a check in a
   circle 1). 62 of the 135 names are split.
-- `scripts/build-icons.mjs` marks the half-tone parts of a split icon `data-w`. `base.css` makes every `.s4-icon` an
-  inline-size container and draws `[data-w]` at full strength under `@container (width < 32px)`, so the rule follows the
-  size an icon is actually drawn at (a token, a density, an app's own `--s4-icon-size`), with no script.
+- `scripts/build-icons.mjs` marks the half-tone parts of a split icon `data-w`. `base.css` draws `[data-w]` at full strength,
+  and gives the half tone back inside the large places (`[data-size="l"]`, `[data-size="xl"]`, `.s4-feature`). It goes by
+  place, not by measured size: a container query on every icon was tried first and cost style recalculations wherever many
+  icons are laid out (`test:speed`: a data table's search 145 recalculations against 118, its scroll 18 against 11). An app
+  that draws an icon at 32 or more elsewhere can give it back with `--s4-icon-duo-opacity` on a parent of `[opacity]` parts,
+  as Orion's large places do.
 - Only the Solar set is classified: Phosphor's duotone tint sits inside a whole outline, so its icons never split.
 
 ## Proof
-- The page checker fails a page where an icon under 32px draws a marked part in the half tone
+- The page checker fails a page where an icon of 24px or under draws a marked part in the half tone
   (`tests/fixtures/bad-icon-split.html`: an app forcing the half tone back on a heart and a play icon at 24).
 - `npm run test:regress` measures the Showcase in light and dark, Mono and seeded: a heart and a bell at 24 are whole, search
   is a line, the stepper's done dot a whole plain check 4.5:1 or more on its dot.

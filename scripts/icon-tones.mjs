@@ -4,7 +4,7 @@
                full parts lie on the half tone, so drawn in one tone the symbol would vanish into its backdrop;
      split     the half tone is a piece of the one shape (half a heart, half a play triangle, a bell's body under its
                clapper, a magnifier's lens): the parts lie side by side, so drawn in one tone the shape is whole.
-   Below 32px a split icon is drawn whole (base.css), because a half shape at that size reads as another shape (a heart
+   At 24px and under a split icon is drawn whole (base.css; the large places keep both tones), because a half shape at that size reads as another shape (a heart
    half filled, a play triangle as a flag). This module rasterizes an icon body (path, circle, ellipse, rect, g, the way
    the vendored sets write them) and measures how much of its full-strength area lies on its half tone.
    Used by scripts/build-icons.mjs, which marks the half-tone parts of split icons with data-w. */

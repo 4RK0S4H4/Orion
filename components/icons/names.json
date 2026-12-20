@@ -7,7 +7,7 @@
       "source": "components/icons/solar.json",
       "viewBox": "0 0 24 24",
       "wholeWhenSmall": {
-        "$description": "Decision 0128: below 32px an icon whose half tone is a piece of its one shape (half a heart, a bell's body) is drawn whole; scripts/icon-tones.mjs finds them, scripts/build-icons.mjs marks their half tones data-w. Listed here: names that keep both tones at every size because the tones are the meaning (a sidebar beside its page).",
+        "$description": "Decision 0128: at 24px and under an icon whose half tone is a piece of its one shape (half a heart, a bell's body) is drawn whole; scripts/icon-tones.mjs finds them, scripts/build-icons.mjs marks their half tones data-w. Listed here: names that keep both tones at every size because the tones are the meaning (a sidebar beside its page).",
         "keep": [
           "sidebar"
         ]
