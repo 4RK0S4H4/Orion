@@ -22,7 +22,8 @@ permissions:
 #                                          WebKit's dial presets shared out among its four; slider and motion frames in its 4th)
 #   labs                                   the quick path's own checks (changed lab pages and the lab answers)
 #   pages, browsers (webkit), browsers (firefox)   aggregates: one name each for branch protection; they pass only when
-#                                          everything behind them passed (or, on the quick path, was skipped on purpose)
+#                                          everything behind them passed (or, on the quick path, was skipped on purpose);
+#                                          the speed job is behind all three (round 130, GitHub #34)
 jobs:
   plan:
     runs-on: ubuntu-latest
@@ -320,14 +321,14 @@ jobs:
   # passed: on the full path every heavy job must be success (and "labs" skipped); on the quick path the heavy jobs must be
   # skipped on purpose and "labs" success. Anything else (failure, cancelled, a skip that was not planned) fails.
   pages:
-    needs: [plan, suite-chromium, site-pages, site-checker, site-misc, labs]
+    needs: [plan, suite-chromium, site-pages, site-checker, site-misc, speed, labs]
     if: always()
     runs-on: ubuntu-latest
     steps:
       - env:
           FULL: ${{ needs.plan.outputs.full }}
           PLAN: ${{ needs.plan.result }}
-          HEAVY: ${{ needs.suite-chromium.result }} ${{ needs.site-pages.result }} ${{ needs.site-checker.result }} ${{ needs.site-misc.result }}
+          HEAVY: ${{ needs.suite-chromium.result }} ${{ needs.site-pages.result }} ${{ needs.site-checker.result }} ${{ needs.site-misc.result }} ${{ needs.speed.result }}
           LABS: ${{ needs.labs.result }}
         run: |
           echo "plan $PLAN, full path: $FULL, heavy: $HEAVY, labs: $LABS"
@@ -337,14 +338,14 @@ jobs:
           [ "$LABS" = "$want_labs" ] || { echo "::error::labs ended $LABS, expected $want_labs"; exit 1; }
   browsers-webkit:
     name: browsers (webkit)
-    needs: [plan, suite-webkit]
+    needs: [plan, suite-webkit, speed]
     if: always()
     runs-on: ubuntu-latest
     steps:
       - env:
           FULL: ${{ needs.plan.outputs.full }}
           PLAN: ${{ needs.plan.result }}
-          HEAVY: ${{ needs.suite-webkit.result }}
+          HEAVY: ${{ needs.suite-webkit.result }} ${{ needs.speed.result }}
         run: |
           echo "plan $PLAN, full path: $FULL, jobs: $HEAVY"
           [ "$PLAN" = success ] || { echo "::error::plan ended $PLAN"; exit 1; }
@@ -352,14 +353,14 @@ jobs:
           for r in $HEAVY; do [ "$r" = "$want" ] || { echo "::error::a job behind browsers (webkit) ended $r, expected $want"; exit 1; }; done
   browsers-firefox:
     name: browsers (firefox)
-    needs: [plan, suite-firefox]
+    needs: [plan, suite-firefox, speed]
     if: always()
     runs-on: ubuntu-latest
     steps:
       - env:
           FULL: ${{ needs.plan.outputs.full }}
           PLAN: ${{ needs.plan.result }}
-          HEAVY: ${{ needs.suite-firefox.result }}
+          HEAVY: ${{ needs.suite-firefox.result }} ${{ needs.speed.result }}
         run: |
           echo "plan $PLAN, full path: $FULL, jobs: $HEAVY"
           [ "$PLAN" = success ] || { echo "::error::plan ended $PLAN"; exit 1; }

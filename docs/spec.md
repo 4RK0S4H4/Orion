@@ -425,7 +425,18 @@ dial value in markup (`S4.theme.audit()`). Never invent a value. [0055, 0067, 00
   tokens (`--s4-motion-<pattern>`); script only `S4.transition.<pattern>()`; components never call `element.animate()` or
   pick a spring. `npm run check:motion` rejects anything else. Never add a pattern without the owner. [0046, 0091]
 - **Only transform and opacity animate** a surface: never its size (width, height, inset, padding), clip-path, blur or
-  backdrop-filter; nothing is cloned. [0022, 0091]
+  backdrop-filter; nothing is cloned. [0022, 0091] **A fill, an ink or a highlight that slides changes size by transform
+  alone** (Ink and calm Ink take transform, translate, scale and rotate, nothing else; `check:motion` fails a size or an
+  edge on them, `tests/fixtures/bad-ink-size.html`): the button group's ink, the tabs' indicator and the nav bar's and
+  rail's highlight are moving windows (`S4.util.win`, `S4.util.winAt`, base.css: four squares, each clipped round at one
+  corner of the box and moved by translate), and a determinate progress bar slides its indicator and track by translate
+  inside the bar's own clip. [0126] **Where a size still animates, on Morph, each named here** (a shape changing, not
+  something sliding): the rail's edge (its width; the app beside it follows), a rail section title's padding, which moves
+  the rows under it with that edge (0115; the rail's width already lays the app out every frame, and the padding adds no
+  layout of its own: 61 layouts a toggle at 1280 with it or with the titles snapping, layout time within 3 ms; kept, the
+  owner's to confirm, 0126), a
+  standard button group's pressed button and its neighbours (padding, an icon button's width) and a slider handle
+  narrowing under the finger (4 to 2dp).
 - One transition per element at a time; a new one starts from where the old one was. Nothing longer than 300ms outside
   Loop. [0022, 0046]
 - **Nothing re-wraps mid-motion**: whatever changes size keeps its contents laid out at their end size and is clipped or
@@ -980,7 +991,7 @@ Do, then offer Undo, instead of "Are you sure?".
 - **One fetch per file**: the build stamps the `@font-face` URL with the font's `?v=`; `npm run test:network` fails a file
   fetched twice, a failed request, or a transfer over budget. [0081]
 
-### Speed [0116]
+### Speed [0116, 0126]
 
 - **A loop never lays out the page.** An animation that runs on its own (a loading bar, a spinner, a sheen) moves transform,
   opacity or a clip, never a position, size or edge: the indeterminate linear progress clips its bars (it laid the page out
@@ -991,9 +1002,21 @@ Do, then offer Undo, instead of "Are you sure?".
   screen). Inside an app (a size container) every computed style read lays the page out first; motion tokens are read once
   a task.
 - **Work once per change**: a table keeps each row's searchable text until a value changes; a change is drawn once.
-- **Held by `npm run test:speed`** (CI job `speed`): per interaction, input to next paint and long tasks at 390 with a 6x
-  slower CPU, in yardsticks of the machine's own speed, and forced layouts and layouts at rest at 390 with 4x, against `BUDGETS` in
-  `tests/speed.mjs`; the known-bad `tests/fixtures/bad-speed-thrash.html` must fail them.
+- **A slide never lays out.** A fill, an ink or a highlight that slides changes size as a moving window (transform alone,
+  §7). [0126]
+- **A tap restyles what it changed, not the page.** A selector with `:has()` names its subject and its last part (a tag, a
+  class, an attribute or a state), never `*` or a bare `:not()` (`x:has(...) > *`, `:has(> .y)`): in Chromium every `:has()`
+  shares one set of what to restyle, so one part that names nothing makes any change under any `:has()` subject restyle whole
+  subtrees (three recalculations of about 600 elements a tap in the Showcase before round 130). `check:motion` fails it
+  (`tests/fixtures/bad-has-nameless.html`). Where a script already knows the state, it sets an attribute and the rule uses that
+  (`data-loaded` on a picture, `data-s4-navbar` on an app with a nav bar, `data-s4copy-host`). A script never writes a custom
+  property on `:root` or `body` during an interaction; what changes on `<html>` on purpose is the input mode
+  (`data-s4-input`, `data-s4-focus`), once when the person moves between keys and taps, never per tap. [0126]
+- **Held by `npm run test:speed`** (CI job `speed`, which `pages` and `browsers` wait on): per interaction, input to next paint
+  and long tasks at 390 with a 6x slower CPU, in yardsticks of the machine's own speed, and style recalculations, elements
+  restyled, forced layouts and layouts at rest at 390 with 4x, each at 1.75 times what it measured in round 130 (`MEASURED` in
+  `tests/speed.mjs`), so a twofold regression fails; the known-bad `tests/fixtures/bad-speed-thrash.html` must fail them, on
+  input to next paint too. [0116, 0126]
 
 ## 16. Versions and upgrades [0075]
 
@@ -1017,7 +1040,7 @@ Do, then offer Undo, instead of "Are you sure?".
 `check:accent` (216 accent schemes, syntax colors on 282 tinted schemes, the neutral Ink Track label), `check:charts` (chart
 series on 568 palettes: 3:1 on every surface, apart under normal, protan, deutan and tritan vision; a naive hue wheel and the
 category colors fail) and `check:series` (the quiet palette in `series.css` is the kit's) [0118], `check:scopes`
-(scoped dials), `check:motion` (pattern tokens and `S4.transition.*` only; Emerge for glass; no flat Bend; energy bounds),
+(scoped dials), `check:motion` (pattern tokens and `S4.transition.*` only; Emerge for glass; no flat Bend; energy bounds; Ink moves by transform alone; a `:has()` names its subject and last part),
 `check:words` (banned old-look phrases, the old product name outside records, and "Are you sure?" or an OK, Yes or No
 answer in a question's markup [0120]), `check:font` (every character a
 template or runtime uses is in its Inter cut) [0094], `check:clipboard`, `check:bundle` (stale

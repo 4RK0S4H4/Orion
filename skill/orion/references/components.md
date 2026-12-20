@@ -170,7 +170,8 @@ under the caret, a value restored from storage) without a loop. `S4.buttonGroup.
 **The ink** (connected groups while at most one option is pressed): one pill over the options, carrying their labels' copies (see Motion), placed by script over
 the pressed option whoever changed `aria-pressed` (a click, the keyboard, a page script). It is drawn twice, the front
 copy on Ink (`--s4-motion-ink`) and the back copy on calm Ink (`--s4-motion-ink-calm`), so the edge in the direction of
-travel leads and the other trails, then they land together. Reduced motion: it jumps. Calm energy: both copies move
+travel leads and the other trails, then they land together. Each copy is a moving window (`S4.util.win`, base.css): it
+slides and changes size by transform alone, so a slide lays nothing out (decision 0126). Reduced motion: it jumps. Calm energy: both copies move
 alike. A lively overshoot is clipped to the track. Without script the selected option paints its own pill. When a
 group wraps (larger text, a narrow pane), options keep their full label width and the ink moves between rows; a fused
 run of selected options never joins across a row break.
@@ -579,7 +580,7 @@ Horizontal items from 600 wide.
 | `.s4-nav-item` | `a` (navigates) or `button` (same page). 3 to 5 per bar. |
 | `aria-current="page"` | The current destination: the strong accent highlight (`--s4-color-nav-selected`; monochrome `primary-container`), its icon (solid) and emphasized label in `--s4-color-on-nav-selected` at 7:1 or more: with a seed the accent itself, very light on the deep highlight in light mode, very dark on the light one in dark (decisions 0113, 0114). The highlight is drawn over the items and carries a copy of each (`S4.util.inkCopies`, as the button group's ink does), so a label and icon change exactly where it covers them; the real ones never change color. The current destination's focus ring is drawn over the highlight, inside it, in the highlight's label color (7:1 or more; the accent ring there was 1:1 to 1.5:1, decision 0115, GitHub #33). Without JS under 600 the pill holds the icon and the label stays `on-surface`. |
 | `.s4-nav-indicator` | The 56×32 pill around the icon; carries the state layer and focus ring. |
-| `.s4-nav-pill` | Added by `nav-bar.js`: the highlight behind the current item. Under 600 it holds the icon and the label: a rounded rectangle with the corner of the 32dp icon pill (the corner dial can make it squarer, never rounder), at least 8dp around the label where the cell has room. Never give it its own corner: the page checker fails a round highlight or a label that pokes out of it. |
+| `.s4-nav-pill` | Added by `nav-bar.js`: the highlight behind the current item, a moving window (`S4.util.win`, base.css): it slides and changes size by transform alone (decision 0126); its corner is `--_wr` and its fill `--_wf`. Under 600 it holds the icon and the label: a rounded rectangle with the corner of the 32dp icon pill (the corner dial can make it squarer, never rounder), at least 8dp around the label where the cell has room. Never give it its own corner: the page checker fails a round highlight or a label that pokes out of it. |
 | `.s4-nav-label` | label-medium; on-surface-variant when not current. |
 | `.s4-badge-host` + `.s4-badge` | Optional badge on the icon (see [badge](#badge)). |
 | `data-view` | Ties the item to an `.s4-view` in an [app shell](#app). |
@@ -705,7 +706,7 @@ height from 840 and mirrors the nav bar.
 Move between different panels of content within one screen: a bill's Details, Payments and Notes; a workspace's
 Overview, Activity and Files. Tabs belong to the **navigation family** with the nav bar and the nav rail (decision
 0059, amending the Segmented Tray of 0009): no tray, the labels sit on the surface, and the selected tab gets the same
-neutral indicator (the nav indicator's corner, `on-surface` at 34% light and 25% dark over what the tabs sit on, 2:1 or more from it; decision 0113), sliding from tab to tab; its label turns `on-surface` and steps up in weight.
+neutral indicator (the nav indicator's corner, `on-surface` at 34% light and 25% dark over what the tabs sit on, 2:1 or more from it; decision 0113), sliding from tab to tab as a moving window (`S4.util.win`, base.css: by transform alone, decision 0126); its label turns `on-surface` and steps up in weight.
 
 **Tabs, button group or chips?** If it swaps what is on the screen, it is tabs. If it changes a value or how the same
 thing is shown (Week / Month / Year on a chart, list or grid), it is a [button group](#button-group). If it narrows a
@@ -4739,7 +4740,8 @@ progress.js sets `role="progressbar"`, `aria-valuemin="0"`, `aria-valuemax="100"
 indeterminate) and the internal `--_value`, and draws the circular indicator's SVG.
 
 **Linear:** full width, 4dp high; primary indicator, secondary-container track, 4dp stop dot in primary at the track's end
-(it disappears at 100%). **Circular:** 40dp, 4dp stroke with round caps; the track shows only while determinate.
+(it disappears at 100%). A new value slides the indicator and the track by translate inside the bar's own round clip,
+so it lays nothing out (decision 0126). **Circular:** 40dp, 4dp stroke with round caps; the track shows only while determinate.
 
 **Public knobs.** The indeterminate loops are long, linear cycles that no spring token describes, so they are
 component-level custom properties:

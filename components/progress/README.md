@@ -20,7 +20,8 @@ progress.js sets `role="progressbar"`, `aria-valuemin="0"`, `aria-valuemax="100"
 indeterminate) and the internal `--_value`, and draws the circular indicator's SVG.
 
 **Linear:** full width, 4dp high; primary indicator, secondary-container track, 4dp stop dot in primary at the track's end
-(it disappears at 100%). **Circular:** 40dp, 4dp stroke with round caps; the track shows only while determinate.
+(it disappears at 100%). A new value slides the indicator and the track by translate inside the bar's own round clip,
+so it lays nothing out (decision 0126). **Circular:** 40dp, 4dp stroke with round caps; the track shows only while determinate.
 
 **Public knobs.** The indeterminate loops are long, linear cycles that no spring token describes, so they are
 component-level custom properties:

@@ -46,17 +46,20 @@
     position: absolute;
     inset-block: 0;
     border-radius: inherit;
-    transition: width var(--s4-motion-ink-calm);   /* a determinate bar's; the sweep's never changes width */
+    transition: translate var(--s4-motion-ink-calm);   /* a determinate bar's; the sweep never moves */
   }
+  /* each spans the bar and slides by translate alone (issue #34: a moving size laid the page out every frame); the bar clips
+     them round at its own ends, their own round end is the moving one */
+  .s4-progress:not([data-type="circular"])[data-value] { overflow: hidden; }
   .s4-progress:not([data-type="circular"])[data-value]::before {
-    inset-inline-start: 0;
-    width: calc(var(--_value) * 100%);
+    inset-inline: 0;
+    translate: calc((var(--_value) - 1) * 100% * var(--_flip, 1));
     background: var(--_indicator);
   }
   .s4-progress:not([data-type="circular"])[data-value]::after {
-    inset-inline-end: 0;
+    inset-inline: 0;
     /* the gap only opens once there is an indicator to separate from */
-    width: max(0px, calc((1 - var(--_value)) * 100% - var(--_gap) * min(1, var(--_value) * 1000)));
+    translate: calc(min(100%, var(--_value) * 100% + var(--_gap) * min(1, var(--_value) * 1000)) * var(--_flip, 1));
     background: var(--_track);
   }
 

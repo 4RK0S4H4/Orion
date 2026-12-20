@@ -104,19 +104,29 @@
     /* Decision 0073 (issue 77): measure again when something no ResizeObserver sees changes (dir, language, a type or
        density dial, the theme, a loaded font); fn runs at most once a frame, after layout. */
     onLayoutChange: function (fn) { layoutFns.push(fn); },
-    /* labels that change under a moving pill (0112, 0114): copies items' content (no ids) into layers; place(x, y) puts each on its item's box */
+    /* labels that change under a moving pill (0112, 0114): copies items' content (no ids) into layers; place(x, y) puts each on its item's box, laid out as the item is */
     inkCopies: function (layers, items) {
-      var last, props = 'flex-direction row-gap column-gap padding-top padding-right padding-bottom padding-left font-family font-size font-weight line-height letter-spacing --s4-icon-size'.split(' ');
+      var last, props = 'display flex-direction justify-content justify-items align-items text-align overflow-wrap row-gap column-gap padding-top padding-right padding-bottom padding-left font-family font-size font-weight line-height letter-spacing --s4-icon-size'.split(' ');
       return function (x, y) {
         var list = items(), h = list.map(function (b) { return '<span>' + b.innerHTML.replace(/ id="[^"]*"/g, '') + '</span>'; }).join('');
         if (h != last) layers.forEach(function (l) { l.innerHTML = last = h; });
         /* every read first, then every write: one layout, not one per item (issue 24) */
         list.map(function (o) {
-          var r = o.getBoundingClientRect(), s = getComputedStyle(o), at = r.width ? 'left:' + (r.left - x) + 'px;top:' + (r.top - y) + 'px;width:' + r.width + 'px;height:' + r.height + 'px' : 'display:none';
+          var r = o.getBoundingClientRect(), s = getComputedStyle(o), at = 'position:absolute;left:' + (r.left - x) + 'px;top:' + (r.top - y) + 'px;width:' + r.width + 'px;height:' + r.height + 'px';
           props.forEach(function (p) { var v = s.getPropertyValue(p); if (v) at += ';' + p + ':' + v; });
-          return at;
+          return r.width ? at : 'display:none';
         }).forEach(function (at, i) { layers.forEach(function (l) { l.children[i].style.cssText = at; }); });
       };
+    },
+    /* a moving window (base.css, issue #34): el slides and changes size by transform alone; returns the span that holds what it shows */
+    win: function (el) { el.classList.add('s4-win'); el.innerHTML = '<s4-w1><s4-w2><s4-w3><s4-w4></s4-w4></s4-w3></s4-w2></s4-w1>'; return el.querySelector('s4-w4'); },
+    /* the window's box (physical px, read before any write) and the translate of each of its parts (base.css); s is the
+       largest side it moves in: its squares are twice that, so an overshoot never shows their edge. The outer square
+       reaches only up and back (toward the inline start), where nothing scrolls */
+    winAt: function (x, y, w, h, s, rtl) {
+      s *= 2;
+      var a = s - w, l = rtl ? 0 : a, d = rtl ? -a : a, t = function (n, x, y) { return ';--_w' + n + ':' + x + 'px ' + y + 'px'; };
+      return '--_ws:' + s + 'px;--_wh:' + h + 'px;--_wy:' + y + 'px' + t(0, x - l, y + h - s) + t(1, d, 0) + t(2, 0, s - h) + t(3, -d, 0) + t(4, l - x, -y);
     },
     /* each component instance is wired once */
     once: function (el, key) { var k = 's4' + key; if (el.dataset[k]) return false; el.dataset[k] = '1'; return true; },

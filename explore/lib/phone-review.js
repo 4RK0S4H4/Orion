@@ -21,8 +21,17 @@
     if (!f.style) { f.style = d.createElement('style'); f.style.textContent = f.css || ''; d.head.appendChild(f.style); }
     var nav = d.querySelector('.s4-nav-item[data-view="' + f.view + '"]');
     if (nav && nav.getAttribute('aria-current') !== 'page') nav.click();
-    var at = f.at && d.querySelector(f.at);
-    if (at && at.getClientRects().length) at.scrollIntoView({ block: 'center' });
+    scrollTo(f, w, d);
+  }
+  /* bring f.at to the middle of the phone by scrolling the frame's own scroller (never scrollIntoView, which would scroll the
+     lab page too); again a little later, after the view has switched in */
+  function scrollTo(f, w, d) {
+    var t = f.at && d.querySelector(f.at); if (!t || !t.getClientRects().length) return;
+    var s = t.parentElement;
+    while (s && s !== d.body && s !== d.documentElement) { var o = w.getComputedStyle(s).overflowY; if ((o === 'auto' || o === 'scroll') && s.scrollHeight > s.clientHeight) break; s = s.parentElement; }
+    if (!s || s === d.body || s === d.documentElement) s = d.scrollingElement;
+    var r = t.getBoundingClientRect(), top = s === d.scrollingElement ? 0 : s.getBoundingClientRect().top, h = s === d.scrollingElement ? w.innerHeight : s.clientHeight;
+    s.scrollTop += r.top - top - (h - r.height) / 2;
   }
   function strip(screens, css) {
     var wrap = document.createElement('div'); wrap.className = 'ph-strip';
@@ -30,7 +39,10 @@
       var el = document.createElement('iframe');
       el.className = 'ph-frame'; el.title = s.caption || (s.view + ' (' + s.theme + ')'); el.src = s.src || '../demo/index.html'; el.loading = 'lazy';
       var f = { el: el, css: css || '', view: s.view, theme: s.theme, own: !!s.src, seed: s.seed, attrs: s.attrs, at: s.at };
-      el.addEventListener('load', function () { setTimeout(function () { apply(f); }, 250); setTimeout(function () { apply(f); }, 900); });
+      el.addEventListener('load', function () {
+        setTimeout(function () { apply(f); }, 250); setTimeout(function () { apply(f); }, 900);
+        if (f.at) setTimeout(function () { try { scrollTo(f, el.contentWindow, el.contentWindow.document); } catch (e) {} }, 1800);
+      });
       if (!s.caption) { wrap.appendChild(el); return; }
       var fig = document.createElement('figure'), cap = document.createElement('figcaption');
       fig.className = 'ph-fig'; cap.textContent = s.caption; fig.appendChild(el); fig.appendChild(cap); wrap.appendChild(fig);

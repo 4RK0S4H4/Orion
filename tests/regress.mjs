@@ -258,8 +258,11 @@ const browser = await pw[browserName].launch();
     await Q.arm(page); await page.goto(`${ORIGIN}/templates/${t}.html`); await Q.ready(page); await Q.quiet(page);
     const n = await page.evaluate(() => {
       const bar = document.querySelector('.s4-nav-bar'), pill = bar && bar.querySelector('.s4-nav-pill'); if (!pill) return null;
-      const b = bar.getBoundingClientRect(), p = pill.getBoundingClientRect(), padB = parseFloat(getComputedStyle(bar).paddingBottom) || 0;
+      const b = bar.getBoundingClientRect(), padB = parseFloat(getComputedStyle(bar).paddingBottom) || 0;
       const cur = bar.querySelector('.s4-nav-item[aria-current]:not([aria-current="false"])'), ic = cur.querySelector('.s4-icon').getBoundingClientRect(), lab = cur.querySelector('.s4-nav-label').getBoundingClientRect();
+      /* the highlight's box: the current item inset by its --_hl-iy (the pill is a moving window of nested squares, base.css;
+         the item's hover layer draws exactly this box, issue 81) */
+      const r = cur.getBoundingClientRect(), iy = parseFloat(getComputedStyle(cur).getPropertyValue('--_hl-iy')) || 0, p = { top: r.top + iy, bottom: r.bottom - iy, height: r.height - 2 * iy };
       return { top: +(p.top - b.top).toFixed(1), bottom: +(b.bottom - padB - p.bottom).toFixed(1), h: +p.height.toFixed(1), bar: +b.height.toFixed(1), iconRoom: +(ic.top - p.top).toFixed(1), labelRoom: +(p.bottom - lab.bottom).toFixed(1), pad: parseFloat(getComputedStyle(cur).paddingTop) };
     });
     /* 10px of the bar each side at the default scale (the item's 12 top padding less 2); a compact page (the dashboard) has 8 */

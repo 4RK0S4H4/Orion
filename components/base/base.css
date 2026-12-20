@@ -174,6 +174,22 @@
          a.s4-list-item, button.s4-list-item, label.s4-list-item, .s4-list-item[tabindex],
          a.s4-card, button.s4-card):is(:disabled, [aria-disabled="true"])::before { display: none; }
 
+  /* ---------- the moving window (issue #34): a highlight that slides from box to box by transform alone ----------
+     S4.util.win(el) puts four elements inside el (s4-w1 to s4-w4); S4.util.winAt writes the box: the square --_ws (at least
+     twice the largest box) and the translate of each part (--_w0 to --_w4); the component gives the corner --_wr and the
+     fill --_wf. el and the parts inside it are --_ws squares (the last one only holds), each moved so that one of its corners sits on one of
+     the box's corners and clipped round (its other corners lie far outside the box): together they show exactly the box,
+     round at all four corners. The fourth holds what the window shows (labels' copies), held still by the opposite
+     translate; each copy sits on its item's box with its layout and type (S4.util.inkCopies). Every translate is a straight line from one box to the next on the same timing, so every edge moves
+     exactly as a moving size would, without a layout a frame. A component sets transition: translate on el while it slides;
+     the parts inherit it (el inherits its parent's at rest, which holds none: the ink, a tab list, a bar, a rail's list). */
+  .s4-win, s4-w1, s4-w2, s4-w3, s4-w4 { position: absolute; left: 0; top: 0; width: var(--_ws); height: var(--_ws); overflow: clip; border-radius: var(--_wr); pointer-events: none; transition: inherit; }   /* squares: width is inline-size here */
+  .s4-win { translate: var(--_w0); }
+  s4-w1 { translate: var(--_w1); }
+  s4-w2 { translate: var(--_w2); }
+  s4-w3 { translate: var(--_w3); background: var(--_wf); }
+  s4-w4 { translate: var(--_w4); }
+
   /* Windows high contrast and other forced-color modes: drop decorative layers, keep real borders and focus. */
   @media (forced-colors: active) {
     :where(.s4-button, .s4-icon-button, .s4-fab, .s4-chip, .s4-menu-item, .s4-tab, .s4-swatch, .s4-segment, .s4-page, .s4-breadcrumb-link, .s4-menubar-item, .s4-statusbar-item, .s4-doc-tab, .s4-copy,

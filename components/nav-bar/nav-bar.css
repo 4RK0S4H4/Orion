@@ -107,31 +107,14 @@
      item and morphs from item to item. The per-item indicator pill is replaced by it. ---------- */
   .s4-nav-rail-items { position: relative; }
   .s4-nav-pill {
-    position: absolute;
-    left: 0;
-    top: 0;
     z-index: 1;
-    overflow: clip;
     color: var(--s4-color-on-nav-selected, var(--md-sys-color-on-primary-container));
     user-select: none;
-    inline-size: var(--_w, 0);
-    block-size: var(--_h, 0);
-    border-radius: min(calc(var(--_h, 0px) / 2), var(--s4-shape-nav-indicator), var(--_hl-cap, 9999px));   /* a pill at the default, the corner dial otherwise */
-    background: var(--s4-color-nav-selected, var(--md-sys-color-primary-container));
-    transform: translate(var(--_x, 0), var(--_y, 0));
-    pointer-events: none;
+    --_wr: min(calc(var(--_wh) / 2), var(--s4-shape-nav-indicator), var(--_hl-cap, 9999px));   /* a pill at the default, the corner dial otherwise */
+    --_wf: var(--s4-color-nav-selected, var(--md-sys-color-primary-container));
   }
-  .s4-nav-pill[data-animate] {
-    transition:
-      transform var(--s4-motion-ink),
-      inline-size var(--s4-motion-ink),
-      block-size var(--s4-motion-ink);
-  }
-  /* the copies' layer, held still by the opposite transform */
-  .s4-nav-pill > *, .s4-nav-pill > * > * { position: absolute; left: 0; top: 0; }
-  .s4-nav-pill > * { transform: translate(calc(-1 * var(--_x, 0px)), calc(-1 * var(--_y, 0px))); }
-  .s4-nav-pill[data-animate] > * { transition: transform var(--s4-motion-ink); }
-  .s4-nav-pill > * > * { display: flex; align-items: center; }
+  /* a moving window (base.css): it slides and changes size by transform alone, its copies held still inside (issue #34) */
+  .s4-nav-pill[data-animate] { transition: translate var(--s4-motion-ink); }
   /* the icon on the highlight is the label's color in both of its tones: its quiet duotone part at 65% (not 38 to 42%) stands
      3:1 or more from the highlight in every scheme (it was 1.9:1, a gray icon on the highlight), its strong part 7:1, and the
      two stay apart (1.75:1) so the drawing keeps its detail. check:accent proves it (round 127). */
@@ -245,7 +228,8 @@
   @media (forced-colors: active) {
     .s4-nav-bar { border-block-start: 1px solid CanvasText; }
     .s4-nav-indicator::before { display: none; }
-    .s4-nav-item[aria-current]:not([aria-current="false"]) .s4-nav-indicator::after, .s4-nav-pill { background: Highlight; color: HighlightText; forced-color-adjust: none; }
+    .s4-nav-item[aria-current]:not([aria-current="false"]) .s4-nav-indicator::after { background: Highlight; color: HighlightText; forced-color-adjust: none; }
+    .s4-nav-pill { --_wf: Highlight; color: HighlightText; forced-color-adjust: none; }
     .s4-nav-item[aria-current]:not([aria-current="false"]) .s4-nav-indicator { color: HighlightText; forced-color-adjust: none; }
   }
 }

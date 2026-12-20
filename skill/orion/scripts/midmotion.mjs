@@ -524,12 +524,15 @@ function shapes() {
   const alpha = (e) => { let o = 1; for (let n = e; n && n.nodeType === 1; n = n.parentElement) { const cs = getComputedStyle(n); if (cs.display === 'none' || cs.visibility === 'hidden') return 0; o *= parseFloat(cs.opacity); } return o; };
   const moving = (e, stop) => { for (let n = e; n && n !== stop; n = n.parentElement) if (n.getAnimations().some((a) => a.playState !== 'finished' && (/transform|translate/.test(a.transitionProperty || '') || (a.effect && a.effect.getKeyframes && a.effect.getKeyframes().some((k) => 'transform' in k || 'translate' in k))))) return true; return false; };
   const cut = [], shown = [];
+  /* a moving window (decision 0126): one filled thing, where its squares overlap, its fill on s4-w3 */
+  const winBox = (e) => { const r = e.getBoundingClientRect(); let l = r.left, t = r.top, R = r.right, B = r.bottom; for (const n of e.querySelectorAll('s4-w1, s4-w2, s4-w3')) { const q = n.getBoundingClientRect(); l = Math.max(l, q.left); t = Math.max(t, q.top); R = Math.min(R, q.right); B = Math.min(B, q.bottom); } return new DOMRect(l, t, R - l, B - t); };
   for (const el of document.querySelectorAll('body *')) {
     if (el.closest('svg, [hidden], [inert], template')) continue;
-    const r = el.getBoundingClientRect(); if (r.width < 8 || r.height < 8) continue;
+    const win = el.classList.contains('s4-win'); if (!win && el.parentElement && el.parentElement.closest('.s4-win')) continue;
+    const r = win ? winBox(el) : el.getBoundingClientRect(); if (r.width < 8 || r.height < 8) continue;
     const cs = getComputedStyle(el), b = getComputedStyle(el, '::before');
     const round = (c) => (parseFloat(c.borderTopRightRadius) || 0) >= 4 || (parseFloat(c.borderTopLeftRadius) || 0) >= 4;
-    const filled = (seen(cs) && round(cs)) || (b.content !== 'none' && b.position === 'absolute' && seen(b) && round(b) && parseFloat(b.opacity) > 0.05);
+    const filled = (win ? round(cs) && el.querySelector('s4-w3') && seen(getComputedStyle(el.querySelector('s4-w3'))) : seen(cs) && round(cs)) || (b.content !== 'none' && b.position === 'absolute' && seen(b) && round(b) && parseFloat(b.opacity) > 0.05);
     if (filled && alpha(el) > 0.05) {
       for (let n = el.parentElement; n && n !== document.documentElement; n = n.parentElement) {
         const ns = getComputedStyle(n); if (ns.overflowX === 'visible') continue;

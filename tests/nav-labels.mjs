@@ -78,7 +78,7 @@ const count = (p, sel) => p.evaluate((sel) => [...document.querySelector(sel).qu
 const go = (p, sel, i) => p.evaluate(({ sel, i }) => { const g = document.querySelector(sel), ok = [...g.querySelectorAll('.s4-nav-item')].filter((b) => b.getClientRects().length); g.querySelectorAll('.s4-nav-item[aria-current]').forEach((b) => b.removeAttribute('aria-current')); ok[i].setAttribute('aria-current', 'page'); }, { sel, i });
 /* the copies against their destinations: the largest offset of their words and icons, and how many are on another number of lines */
 const align = (p, sel) => p.evaluate(({ sel, PILL }) => {
-  const g = document.querySelector(sel), layer = g.querySelector(PILL).firstElementChild, items = [...g.querySelectorAll('.s4-nav-item')];
+  const g = document.querySelector(sel), layer = ((el) => el.querySelector('s4-w4') || el.firstElementChild)(g.querySelector(PILL)), items = [...g.querySelectorAll('.s4-nav-item')];
   const rects = (el) => { const r = document.createRange(); r.selectNodeContents(el); return [...r.getClientRects()].filter((x) => x.width > 0.5); };
   let worst = 0, lines = 0, glyphs = 0;
   items.forEach((b, i) => {
@@ -104,7 +104,7 @@ async function freeze(p, sel, from, to, f) {
 /* pixels: under the highlight the frame is the highlight's alone, outside it the bar's alone */
 async function pixels(p, sel) {
   const geo = await p.evaluate(({ sel, PILL }) => {
-    const g = document.querySelector(sel), r = g.getBoundingClientRect(), q = g.querySelector(PILL), b = q.getBoundingClientRect();
+    const g = document.querySelector(sel), r = g.getBoundingClientRect(), q = g.querySelector(PILL), b = ((el) => { const r = el.getBoundingClientRect(); if (!el.classList.contains('s4-win')) return r; let l = r.left, t = r.top, R = r.right, B = r.bottom; for (const n of el.querySelectorAll('s4-w1, s4-w2, s4-w3')) { const q = n.getBoundingClientRect(); l = Math.max(l, q.left); t = Math.max(t, q.top); R = Math.min(R, q.right); B = Math.min(B, q.bottom); } return new DOMRect(l, t, R - l, B - t); })(q);
     return { box: { x: r.left, y: r.top, width: r.width, height: r.height }, pill: [b.left, b.top, b.right, b.bottom, parseFloat(getComputedStyle(q).borderTopLeftRadius)] };
   }, { sel, PILL });
   const shot = async () => png(await p.screenshot({ clip: geo.box }));
@@ -151,11 +151,11 @@ for (const [scheme, seed] of [['light', 'green'], ['dark', 'green'], ['light', n
   if (scheme === 'light' && seed) console.log('2. no timed recolor; the label is the accent itself; the icon is the label\'s color in both tones');
   const c = await p.evaluate(({ sel, PILL }) => {
     const g = document.querySelector(sel), items = [...g.querySelectorAll('.s4-nav-item')], cur = items.findIndex((b) => b.getAttribute('aria-current') === 'page'), off = cur ? 0 : 1;
-    const pill = g.querySelector(PILL), copy = pill.firstElementChild.children[cur], cs = (el) => getComputedStyle(el);
+    const pill = g.querySelector(PILL), copy = ((el) => el.querySelector('s4-w4') || el.firstElementChild)(pill).children[cur], cs = (el) => getComputedStyle(el);
     const late = items.flatMap((b) => [b, ...b.querySelectorAll('.s4-nav-indicator, .s4-icon, .s4-nav-label')]).some((b) => cs(b).transitionDelay.split(',').some((d) => parseFloat(d) > 0));
     const probe = document.createElement('i'); g.appendChild(probe); probe.style.cssText = 'position:absolute;color:var(--s4-color-on-nav-selected);background:var(--s4-color-nav-selected)'; const want = [cs(probe).color, cs(probe).backgroundColor]; probe.remove();
     return { on: cs(items[cur].querySelector('.s4-nav-label')).color, onIcon: cs(items[cur].querySelector('.s4-icon')).color, off: cs(items[off].querySelector('.s4-nav-label')).color, offIcon: cs(items[off].querySelector('.s4-icon')).color, late,
-      copy: cs(copy.querySelector('.s4-nav-label')).color, copyIcon: cs(copy.querySelector('.s4-icon')).color, pill: cs(pill).backgroundColor, want,
+      copy: cs(copy.querySelector('.s4-nav-label')).color, copyIcon: cs(copy.querySelector('.s4-icon')).color, pill: cs(((el) => el.querySelector(':scope > s4-w1 > s4-w2 > s4-w3') || el)(pill)).backgroundColor, want,
       duo: parseFloat(cs(copy.querySelector('.s4-icon')).getPropertyValue('--s4-icon-duo-opacity')), duoParts: copy.querySelectorAll('.s4-icon svg [opacity]').length,
       duoPainted: copy.querySelector('.s4-icon svg [opacity]') ? parseFloat(cs(copy.querySelector('.s4-icon svg [opacity]')).opacity) : null };
   }, { sel: BAR, PILL });
@@ -176,11 +176,11 @@ const p = await open('nav-bar/nav-bar.html');
 console.log('3. the copies are decoration');
 const deco = await p.evaluate(({ sel, PILL }) => {
   const pill = document.querySelector(sel).querySelector(PILL), s = getComputedStyle(pill);
-  return { hidden: pill.getAttribute('aria-hidden'), ids: pill.querySelectorAll('[id]').length, focusable: pill.querySelectorAll('a, button, input, select, textarea, [tabindex]').length, select: s.userSelect, pointer: s.pointerEvents, copies: pill.firstElementChild.children.length };
+  return { hidden: pill.getAttribute('aria-hidden'), ids: pill.querySelectorAll('[id]').length, focusable: pill.querySelectorAll('a, button, input, select, textarea, [tabindex]').length, select: s.userSelect, pointer: s.pointerEvents, copies: ((el) => el.querySelector('s4-w4') || el.firstElementChild)(pill).children.length };
 }, { sel: BAR, PILL });
 expect(deco.hidden === 'true' && !deco.ids && !deco.focusable && deco.select === 'none' && deco.pointer === 'none' && deco.copies === 4, 'the highlight is aria-hidden, holds no id and nothing focusable, cannot be selected or pointed at, one copy per destination', deco);
 const rewrite = await p.evaluate(async ({ sel, PILL }) => {
-  const g = document.querySelector(sel), items = g.querySelectorAll('.s4-nav-item'), layer = g.querySelector(PILL).firstElementChild;
+  const g = document.querySelector(sel), items = g.querySelectorAll('.s4-nav-item'), layer = ((el) => el.querySelector('s4-w4') || el.firstElementChild)(g.querySelector(PILL));
   items[1].querySelector('.s4-badge').textContent = '7'; items[2].querySelector('.s4-nav-label').textContent = 'Plan';
   await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
   return [layer.children[1].querySelector('.s4-badge').textContent, layer.children[2].querySelector('.s4-nav-label').textContent];
@@ -209,8 +209,8 @@ const onHl = await p.evaluate((sel) => {
   const a = document.activeElement, s = getComputedStyle(a.querySelector('.s4-nav-indicator'), '::after'), hl = document.querySelector(sel + ' > .s4-nav-pill');
   const rgb = (c) => { const m = c.match(/[\d.]+/g).map(Number); return /^color\(srgb/.test(c) ? m.slice(0, 3).map((v) => v * 255) : m.slice(0, 3); };
   const lum = (c) => { const v = c.map((x) => { x /= 255; return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
-  const x = lum(rgb(s.outlineColor)), y = lum(rgb(getComputedStyle(hl).backgroundColor));
-  return { ratio: +((Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05)).toFixed(2), offset: parseFloat(s.outlineOffset), ring: s.outlineColor, hl: getComputedStyle(hl).backgroundColor };
+  const x = lum(rgb(s.outlineColor)), y = lum(rgb(getComputedStyle(((el) => el.querySelector(':scope > s4-w1 > s4-w2 > s4-w3') || el)(hl)).backgroundColor));
+  return { ratio: +((Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05)).toFixed(2), offset: parseFloat(s.outlineOffset), ring: s.outlineColor, hl: getComputedStyle(((el) => el.querySelector(':scope > s4-w1 > s4-w2 > s4-w3') || el)(hl)).backgroundColor };
 }, BAR);
 expect(onHl.ratio >= 3 && onHl.offset < 0, 'the current destination\'s focus ring is inside the highlight, 3:1 or more on it (GitHub #33)', onHl);
 /* round 127: the ring as painted. The current destination focused from the keyboard against the same destination unfocused:
@@ -278,7 +278,7 @@ for (const dir of ['ltr', 'rtl']) {
   for (const [end, i] of [[1, 3], [0, 0], [1, 2]]) {
     await sp.evaluate(({ sel, end, dir }) => { const g = document.querySelector(sel); g.scrollLeft = end ? (dir === 'rtl' ? -1 : 1) * g.scrollWidth : 0; }, { sel: BAR, end, dir });
     await go(sp, BAR, i); await Q.quiet(sp); await finish(sp, BAR); await Q.quiet(sp);
-    const o = await sp.evaluate(({ sel, PILL }) => { const g = document.querySelector(sel), pill = g.querySelector(PILL).getBoundingClientRect(), r = g.querySelector('.s4-nav-item[aria-current="page"]').getBoundingClientRect(); return { scroll: g.scrollLeft, off: Math.abs(pill.left + pill.width / 2 - (r.left + r.width / 2)) }; }, { sel: BAR, PILL });
+    const o = await sp.evaluate(({ sel, PILL }) => { const g = document.querySelector(sel), pill = ((el) => { const r = el.getBoundingClientRect(); if (!el.classList.contains('s4-win')) return r; let l = r.left, t = r.top, R = r.right, B = r.bottom; for (const n of el.querySelectorAll('s4-w1, s4-w2, s4-w3')) { const q = n.getBoundingClientRect(); l = Math.max(l, q.left); t = Math.max(t, q.top); R = Math.min(R, q.right); B = Math.min(B, q.bottom); } return new DOMRect(l, t, R - l, B - t); })(g.querySelector(PILL)), r = g.querySelector('.s4-nav-item[aria-current="page"]').getBoundingClientRect(); return { scroll: g.scrollLeft, off: Math.abs(pill.left + pill.width / 2 - (r.left + r.width / 2)) }; }, { sel: BAR, PILL });
     res.push({ ...o, align: (await align(sp, BAR)).worst });
   }
   expect(res.some((x) => Math.abs(x.scroll) > 50) && res.every((x) => x.off <= 1 && x.align <= 1), `${dir}: a bar scrolled inside itself: the highlight and its copies land on the current destination`, res);
@@ -286,7 +286,7 @@ for (const dir of ['ltr', 'rtl']) {
 }
 
 const fc = await open('nav-bar/nav-bar.html', { forcedColors: 'active' });
-const forced = await fc.evaluate(({ sel, PILL }) => { const pill = document.querySelector(sel).querySelector(PILL), probe = document.createElement('i'); document.body.appendChild(probe); probe.style.cssText = 'color:HighlightText;background:Highlight;forced-color-adjust:none'; const want = [getComputedStyle(probe).color, getComputedStyle(probe).backgroundColor]; probe.remove(); return { bg: getComputedStyle(pill).backgroundColor, fg: getComputedStyle(pill.firstElementChild.children[0].querySelector('.s4-nav-label')).color, want }; }, { sel: BAR, PILL });
+const forced = await fc.evaluate(({ sel, PILL }) => { const pill = document.querySelector(sel).querySelector(PILL), probe = document.createElement('i'); document.body.appendChild(probe); probe.style.cssText = 'color:HighlightText;background:Highlight;forced-color-adjust:none'; const want = [getComputedStyle(probe).color, getComputedStyle(probe).backgroundColor]; probe.remove(); return { bg: getComputedStyle(((el) => el.querySelector(':scope > s4-w1 > s4-w2 > s4-w3') || el)(pill)).backgroundColor, fg: getComputedStyle(((el) => el.querySelector('s4-w4') || el.firstElementChild)(pill).children[0].querySelector('.s4-nav-label')).color, want }; }, { sel: BAR, PILL });
 expect(forced.bg === forced.want[1] && forced.fg === forced.want[0], 'forced colors: the highlight is Highlight and its copies HighlightText', forced);
 await fc.context().close();
 
