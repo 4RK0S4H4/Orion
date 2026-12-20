@@ -96,7 +96,8 @@ inside of `orion.js`) can change at any time.
 - **Tokens**: every `--md-sys-*` and `--s4-*` custom property in `tokens/tokens.css` (not `--_*`). `--md-sys-*` is a historical token namespace: Orion's own roles and scales keep those names so apps never break; renaming it would be a breaking change under decision 0075.
 - **Public knobs**: `--s4-content-max`, `--s4-gap`, `--s4-min`, `--s4-split-list`, `--s4-split-support`, `--s4-stat-min`,
   `--s4-pane-padding`, `--s4-app-inset-bottom` (read only), `--s4-nav-rail-expanded-width`, `--s4-inspector-width`, `--s4-tree-guides`,
-  `--s4-series-2` … `--s4-series-6` (a chart's series colors in the charts pack; the color kit writes them for a seed, decision 0118).
+  `--s4-series-2` … `--s4-series-6` (a chart's series colors in the charts pack; the color kit writes them for a seed, decision 0118),
+  `--s4-series-quiet-2` … `--s4-series-quiet-6` (the charts pack's palette with no seed, generated tokens; read them, set `--s4-series-N` to change a chart's colors).
 - **JavaScript**: `S4.theme(…)`, `S4.theme(options, element)` (a scoped theme), `S4.theme.restore(key, defaults)`, `S4.theme.audit()`, `S4.theme.dials/keys`, `S4.theme.fromImage(source, opts)` (imagecolor pack, decision 0108), `S4.transition.energy(el)`, `S4.snackbar(…)`, `S4.app.go(app, view)`,
   `S4.split.open(split, on)`, `S4.transition.*`, `S4.motion.animate/spring/reduced`, `S4.icon.add/use/names/set`,
   `S4.init(scope)`, `S4.register(name, fn)`, `S4.util.css/emit/copy/release/land/onLayoutChange/inkCopies/say/multiselect`, `S4.desktop.platform/format/matches/inspector/regions`,

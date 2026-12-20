@@ -6,6 +6,16 @@ All notable changes to Orion are recorded here. The format follows [Keep a Chang
 - **Minor**: new tokens, components, variants or skill guidance that existing apps can ignore.
 - **Patch**: fixes that bring output back in line with the documented rules (contrast, bugs, docs).
 
+## [Unreleased]
+
+### Changed
+
+- **The quiet chart palette is tokens** (round 134, GitHub #40): `components/charts/series.css` is now generated as `--s4-series-quiet-2…6` on the root in `@layer s4.tokens`, the way `gray.css` is, and the charts pack reads `var(--s4-series-N, var(--s4-series-quiet-N))`. Every color is the same (`check:charts` prints the same result before and after; `test:charts` compares the drawn colors with the palette). The five tokens are new public names; nothing was renamed or removed.
+
+### Docs
+
+- `docs/decisions/README.md` says decision 0123 is unused (round 123 recorded none; round 127 took 0124).
+
 ## [2.2.1] - 2026-12-20
 
 Round 129: a pick you can see on glass (decision 0125, the owner's own request). `migrations/2.2.1.json`; nothing public was renamed or removed.

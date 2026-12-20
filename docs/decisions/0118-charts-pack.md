@@ -1,7 +1,9 @@
 # 0118: The charts pack (2026-12-19)
 
 **Status:** built in round 119 for 2.2.0, from GitHub issue #28 (the owner's plan of 2026-12-19). The look choices below are
-our call and are listed for the owner to review. Extends [0051](0051-ideas-built.md) (charts) and
+our call and are listed for the owner to review. Round 134 (GitHub #40): the quiet palette is now written as tokens,
+`--s4-series-quiet-2…6` in `@layer s4.tokens` (like `gray.css`), and the pack reads `var(--s4-series-N, var(--s4-series-quiet-N))`;
+every color is unchanged. Extends [0051](0051-ideas-built.md) (charts) and
 [0070](0070-one-accent-job-per-screen-brand-trial.md) (thin columns); keeps [0102](0102-small-glass-family-and-hero-figures.md)'s
 chart readout; amends [0058](0058-reach-and-proven-dials.md)'s "charts keep their physical axes" for charts of this pack.
 
