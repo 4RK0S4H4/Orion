@@ -221,7 +221,7 @@ function audit() {
       if (bg && bg[3] > 0) { layers.push(bg); if (bg[3] >= 1) break; }
       /* a selected tab sits on the pill that slides behind it (a sibling element, not an ancestor); a nav highlight with copies of
          its items (decision 0114) is drawn over the real label, so the real one is read on the bar and the copy on the highlight */
-      if (n.matches('.s4-tab[aria-selected="true"], .s4-nav-item[aria-current]:not([aria-current="false"])')) { const pill = n.parentElement && n.parentElement.querySelector(':scope > .s4-tabs-indicator, :scope > .s4-nav-pill:empty'); const pb = pill && parse(getComputedStyle(pill).backgroundColor); if (pb && pb[3] > 0) layers.push(pb);
+      if (n.matches('.s4-tab[aria-selected="true"], .s4-nav-item[aria-current]:not([aria-current="false"])')) { const pill = n.parentElement && n.parentElement.querySelector(':scope > .s4-tabs-indicator, :scope > .s4-nav-pill:empty'); const pb = pill && parse(getComputedStyle(pill.querySelector(':scope > s4-w1 > s4-w2 > s4-w3') || pill).backgroundColor);   /* a moving window's fill (decision 0126) */ if (pb && pb[3] > 0) layers.push(pb);
         /* no sliding highlight (a rail's footer): an indicator that dissolves into the row (display: contents) paints its pill under the label too */
         const ind = !pill && n.querySelector(':scope > .s4-nav-indicator'), ia = ind && getComputedStyle(ind).display === 'contents' && getComputedStyle(ind, '::after'), ib = ia && ia.display !== 'none' && +ia.opacity >= 1 && parse(ia.backgroundColor); if (ib && ib[3] > 0) layers.push(ib); }
       if (n.matches('.s4-month-day')) { const d = parse(getComputedStyle(n, '::after').backgroundColor); if (d && d[3] > 0) { layers.push(d); if (d[3] >= 1) break; } }   /* a day sits on its disc, drawn by its ::after (today, a flag, the picked day; decision 0107) */
@@ -343,9 +343,10 @@ function audit() {
     if (counted.some((c) => c.contains(e) || e.contains(c))) continue;
     const accent = accentFills(e);
     const parts = [e, ...[...e.querySelectorAll('*')].slice(0, 40)];
-    const pill = e.matches('.s4-tab, .s4-nav-item') && e.parentElement ? e.parentElement.querySelector(':scope > .s4-tabs-indicator, :scope > .s4-nav-pill') : null;
-    const ink = e.matches('.s4-button-group[data-s4-ink] > *') ? e.parentElement.querySelector(':scope > .s4-button-group-ink:not([hidden]) > :last-child') : null;
-    const drawn = parts.some((n) => paints(n, accent) || paints(n, accent, '::before') || paints(n, accent, '::after')) || (pill && paints(pill, accent)) || (ink && (paints(ink, accent) && +getComputedStyle(ink.parentElement).opacity > 0.5));
+    const fillOf = (w) => w && (w.querySelector(':scope > s4-w1 > s4-w2 > s4-w3') || w);   /* a moving window's fill (decision 0126) */
+    const pill = fillOf(e.matches('.s4-tab, .s4-nav-item') && e.parentElement ? e.parentElement.querySelector(':scope > .s4-tabs-indicator, :scope > .s4-nav-pill') : null);
+    const inkHost = e.matches('.s4-button-group[data-s4-ink] > *') ? e.parentElement.querySelector(':scope > .s4-button-group-ink:not([hidden]) > :last-child') : null, ink = fillOf(inkHost);
+    const drawn = parts.some((n) => paints(n, accent) || paints(n, accent, '::before') || paints(n, accent, '::after')) || (pill && paints(pill, accent)) || (ink && (paints(ink, accent) && +getComputedStyle(inkHost.parentElement).opacity > 0.5));
     if (drawn) counted.push(e);
   }
   if (counted.length > 1) issues.screenSelected = [`${counted.length} accent selections: ${counted.map((b) => '"' + (b.getAttribute('aria-label') || b.textContent).trim().replace(/\s+/g, ' ').slice(0, 30) + '"').join(', ')}`];

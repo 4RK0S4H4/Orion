@@ -12,7 +12,8 @@
 <body>
 <main style="padding: 16px">
   <div class="s4-button-group" data-connected data-s4-ink aria-label="Theme" role="group" style="inline-size: 240px">
-    <span class="s4-button-group-ink" aria-hidden="true" style="--_left: 4px; --_top: 4px; --_width: 70px; --_height: 40px"></span>
+    <!-- the ink as button-group.js writes it for a 70x40 pill at 4,4 in a 240-wide track, left to right (decision 0126) -->
+    <span class="s4-button-group-ink" aria-hidden="true" style="--_ws: 480px; --_wh: 40px; --_wy: 4px; --_w0: -406px -436px; --_w1: 410px 0px; --_w2: 0px 440px; --_w3: -410px 0px; --_w4: 406px -4px"><span class="s4-win"><s4-w1><s4-w2><s4-w3><s4-w4></s4-w4></s4-w3></s4-w2></s4-w1></span><span class="s4-win"><s4-w1><s4-w2><s4-w3><s4-w4></s4-w4></s4-w3></s4-w2></s4-w1></span></span>
     <button class="s4-button" type="button" aria-pressed="true">Light</button>
     <button class="s4-button" type="button" aria-pressed="false">Dark</button>
     <button class="s4-button" type="button" aria-pressed="false">Auto</button>

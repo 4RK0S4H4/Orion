@@ -16,7 +16,9 @@ import { dirname, join } from 'node:path';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const COLOR = ['background-color', 'color', 'opacity', 'box-shadow', 'border-color', 'outline-color', 'fill', 'stroke'];
-const PLACE = ['transform', 'translate', 'scale', 'rotate', 'left', 'top', 'inset-inline-start', 'width', 'height', 'inline-size', 'block-size'];
+/* Ink moves a fill, an ink or a highlight from one place to the next by transform alone: a moving size or edge lays the page
+   out on every frame (decision 0126, GitHub #34; the sliding highlights are moving windows, base.css) */
+const PLACE = ['transform', 'translate', 'scale', 'rotate'];
 export const PATTERNS = {
   state: COLOR,
   ink: PLACE,

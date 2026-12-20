@@ -26,8 +26,8 @@ S4.register('nav-bar', function (scope) {
 S4.navPill = function (box) {
   if (!box || box.querySelector(':scope > .s4-nav-pill')) return;
   var pill = box.insertBefore(document.createElement('span'), box.firstChild);
-  pill.className = 's4-nav-pill'; pill.setAttribute('aria-hidden', 'true'); pill.innerHTML = '<span></span>';
-  var items = function () { return [].slice.call(box.querySelectorAll('.s4-nav-item')); }, copies = S4.util.inkCopies([pill.firstChild], items);
+  pill.className = 's4-nav-pill'; pill.setAttribute('aria-hidden', 'true');
+  var items = function () { return [].slice.call(box.querySelectorAll('.s4-nav-item')); }, copies = S4.util.inkCopies([S4.util.win(pill)], items);
   /* the highlight's box inside an item: the whole item in a row (the rail, a bar from 600 wide); in a column (a bar under 600) the
      icon and label with 6px above and below and 4px beside, narrower where the label is as wide as the cell. The hover,
      focus and pressed layers use exactly this box (issue 81), so every state of a tab is the same shape as its selection. */
@@ -45,16 +45,16 @@ S4.navPill = function (box) {
   function place(animate) {
     /* every read (the items' boxes, then the copies') before any write: one layout per move, not one per item (issue 24) */
     var b = box.getBoundingClientRect(), ox = b.left + box.clientLeft - box.scrollLeft, oy = b.top + box.clientTop - box.scrollTop, cur = box.querySelector('.s4-nav-item[aria-current]:not([aria-current="false"])'), g, all = items();
-    var gs = all.map(function (it) { return it.getClientRects().length && geometry(it, ox, oy); });
+    var gs = all.map(function (it) { return it.getClientRects().length && geometry(it, ox, oy); }), sz = Math.max(box.scrollWidth, box.scrollHeight), rtl = getComputedStyle(box).direction == 'rtl';
     copies(ox, oy);
     gs.forEach(function (e, i) {
       if (!e) return;
       if (all[i] == cur) g = e;
       all[i].style.cssText += ';--_hl-ix:' + e.ix + 'px;--_hl-iy:' + e.iy + 'px;--_hl-h:' + e.h + 'px';
     });
-    if (!g) { pill.style.setProperty('--_w', '0px'); return; }
+    if (!g) { pill.style.setProperty('--_ws', '0px'); return; }
     pill.toggleAttribute('data-animate', !!animate && !S4.motion.reduced());
-    pill.style.cssText = '--_x:' + g.x + 'px;--_y:' + g.y + 'px;--_w:' + g.w + 'px;--_h:' + g.h + 'px';
+    pill.style.cssText = S4.util.winAt(g.x, g.y, g.w, g.h, sz, rtl);
   }
   /* aria-current moved: slide; content changed: copy again */
   new MutationObserver(function (r) { place(r.some(function (m) { return m.attributeName; })); }).observe(box, { attributes: true, attributeFilter: ['aria-current'], childList: true, characterData: true, subtree: true });

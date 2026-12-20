@@ -1764,6 +1764,24 @@
          a.s4-list-item, button.s4-list-item, label.s4-list-item, .s4-list-item[tabindex],
          a.s4-card, button.s4-card):is(:disabled, [aria-disabled="true"])::before { display: none; }
 
+  /* ---------- the moving window (issue #34): a highlight that slides from box to box by transform alone ----------
+     S4.util.win(el) puts four elements inside el (s4-w1 to s4-w4); S4.util.winAt writes the box: the square --_ws (at least
+     twice the largest box) and the translate of each part (--_w0 to --_w4); the component gives the corner --_wr and the
+     fill --_wf. el and the parts inside it are --_ws squares (the last one only holds), each moved so that one of its corners sits on one of
+     the box's corners and clipped round (its other corners lie far outside the box): together they show exactly the box,
+     round at all four corners. The fourth holds what the window shows (labels' copies), held still by the opposite
+     translate. Every translate is a straight line from one box to the next on the same timing, so every edge moves
+     exactly as a moving size would, without a layout a frame. A component sets transition: translate on el; the parts
+     inherit it. */
+  .s4-win, s4-w1, s4-w2, s4-w3, s4-w4 { position: absolute; left: 0; top: 0; inline-size: var(--_ws); block-size: var(--_ws); overflow: clip; border-radius: var(--_wr); pointer-events: none; }
+  s4-w1, s4-w2, s4-w3, s4-w4 { transition: inherit; }
+  .s4-win { translate: var(--_w0); }
+  s4-w1 { translate: var(--_w1); }
+  s4-w2 { translate: var(--_w2); }
+  s4-w3 { translate: var(--_w3); background: var(--_wf); }
+  s4-w4 { translate: var(--_w4); }
+  s4-w4 > * { position: absolute; display: flex; }   /* each a copy of an item, on its box with its layout and type (S4.util.inkCopies) */
+
   /* Windows high contrast and other forced-color modes: drop decorative layers, keep real borders and focus. */
   @media (forced-colors: active) {
     :where(.s4-button, .s4-icon-button, .s4-fab, .s4-chip, .s4-menu-item, .s4-tab, .s4-swatch, .s4-segment, .s4-page, .s4-breadcrumb-link, .s4-menubar-item, .s4-statusbar-item, .s4-doc-tab, .s4-copy,
@@ -3244,36 +3262,11 @@
     pointer-events: none;
     user-select: none;
   }
-  /* two opaque copies of the pill, back on calm Ink and front on Ink, each with the labels: the front hides the back's words */
-  .s4-button-group-ink > *,
-  .s4-button-group-ink > * > * { position: absolute; left: 0; top: 0; }   /* physical, as measured */
-  .s4-button-group-ink > * {
-    inline-size: var(--_width, 0px);
-    block-size: var(--_height, 0px);
-    border-radius: min(calc(var(--_height, 0px) / 2), var(--s4-shape-control));
-    background: var(--_ink);
-    color: var(--_on-ink);
-    overflow: clip;
-    transform: translate(var(--_left, 0px), var(--_top, 0px));
-  }
-  .s4-button-group-ink > * > * { transform: translate(calc(-1 * var(--_left, 0px)), calc(-1 * var(--_top, 0px))); }
-  .s4-button-group-ink[data-animate] > *,
-  .s4-button-group-ink[data-animate] > * > * {
-    transition: transform var(--s4-motion-ink-calm), inline-size var(--s4-motion-ink-calm), block-size var(--s4-motion-ink-calm);
-  }
-  .s4-button-group-ink[data-animate] > :last-child,
-  .s4-button-group-ink[data-animate] > :last-child > * {
-    transition: transform var(--s4-motion-ink), inline-size var(--s4-motion-ink), block-size var(--s4-motion-ink);
-  }
-  /* a label's copy, on its option's box with its padding, gap and type */
-  .s4-button-group-ink > * > * > * {
-    position: absolute;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    overflow-wrap: anywhere;
-  }
+  /* two opaque copies of the pill, back on calm Ink and front on Ink, each with the labels: the front hides the back's words.
+     Each is a moving window (base.css): it slides and changes size by transform alone (issue #34) */
+  .s4-button-group-ink > * { --_wr: min(calc(var(--_wh) / 2), var(--s4-shape-control)); --_wf: var(--_ink); color: var(--_on-ink); }
+  .s4-button-group-ink[data-animate] > * { transition: translate var(--s4-motion-ink-calm); }
+  .s4-button-group-ink[data-animate] > :last-child { transition: translate var(--s4-motion-ink); }
 
   /* a disabled option is faded words on the track */
   .s4-button-group > :is(.s4-button, .s4-icon-button)[aria-pressed]:is(:disabled, [aria-disabled="true"]) {
@@ -4043,31 +4036,14 @@
      item and morphs from item to item. The per-item indicator pill is replaced by it. ---------- */
   .s4-nav-rail-items { position: relative; }
   .s4-nav-pill {
-    position: absolute;
-    left: 0;
-    top: 0;
     z-index: 1;
-    overflow: clip;
     color: var(--s4-color-on-nav-selected, var(--md-sys-color-on-primary-container));
     user-select: none;
-    inline-size: var(--_w, 0);
-    block-size: var(--_h, 0);
-    border-radius: min(calc(var(--_h, 0px) / 2), var(--s4-shape-nav-indicator), var(--_hl-cap, 9999px));   /* a pill at the default, the corner dial otherwise */
-    background: var(--s4-color-nav-selected, var(--md-sys-color-primary-container));
-    transform: translate(var(--_x, 0), var(--_y, 0));
-    pointer-events: none;
+    --_wr: min(calc(var(--_wh) / 2), var(--s4-shape-nav-indicator), var(--_hl-cap, 9999px));   /* a pill at the default, the corner dial otherwise */
+    --_wf: var(--s4-color-nav-selected, var(--md-sys-color-primary-container));
   }
-  .s4-nav-pill[data-animate] {
-    transition:
-      transform var(--s4-motion-ink),
-      inline-size var(--s4-motion-ink),
-      block-size var(--s4-motion-ink);
-  }
-  /* the copies' layer, held still by the opposite transform */
-  .s4-nav-pill > *, .s4-nav-pill > * > * { position: absolute; left: 0; top: 0; }
-  .s4-nav-pill > * { transform: translate(calc(-1 * var(--_x, 0px)), calc(-1 * var(--_y, 0px))); }
-  .s4-nav-pill[data-animate] > * { transition: transform var(--s4-motion-ink); }
-  .s4-nav-pill > * > * { display: flex; align-items: center; }
+  /* a moving window (base.css): it slides and changes size by transform alone, its copies held still inside (issue #34) */
+  .s4-nav-pill[data-animate] { transition: translate var(--s4-motion-ink); }
   /* the icon on the highlight is the label's color in both of its tones: its quiet duotone part at 65% (not 38 to 42%) stands
      3:1 or more from the highlight in every scheme (it was 1.9:1, a gray icon on the highlight), its strong part 7:1, and the
      two stay apart (1.75:1) so the drawing keeps its detail. check:accent proves it (round 127). */
@@ -4181,7 +4157,8 @@
   @media (forced-colors: active) {
     .s4-nav-bar { border-block-start: 1px solid CanvasText; }
     .s4-nav-indicator::before { display: none; }
-    .s4-nav-item[aria-current]:not([aria-current="false"]) .s4-nav-indicator::after, .s4-nav-pill { background: Highlight; color: HighlightText; forced-color-adjust: none; }
+    .s4-nav-item[aria-current]:not([aria-current="false"]) .s4-nav-indicator::after { background: Highlight; color: HighlightText; forced-color-adjust: none; }
+    .s4-nav-pill { --_wf: Highlight; color: HighlightText; forced-color-adjust: none; }
     .s4-nav-item[aria-current]:not([aria-current="false"]) .s4-nav-indicator { color: HighlightText; forced-color-adjust: none; }
   }
 }
@@ -4356,22 +4333,22 @@
     outline: var(--s4-focus-ring-width) solid var(--s4-focus-ring-color);
     outline-offset: calc(-1 * var(--s4-focus-ring-width));
   }
-  /* the sliding highlight is as wide as the row in CSS, so it follows the rail's edge without a script */
+  /* the sliding highlight is as wide as the row in CSS, so it follows the rail's edge without a script. Its window (base.css)
+     moves only up and down: the outer box holds the bottom corners, the next the top ones, both as wide as the row, the
+     other two still */
   .s4-nav-rail-items > .s4-nav-pill {
+    --_wr: min(calc(var(--_row) / 2), var(--s4-shape-nav-indicator));
     inset-inline: var(--_pad);
     inline-size: auto;
-    border-radius: min(calc(var(--_row) / 2), var(--s4-shape-nav-indicator));
-    transform: translateY(var(--_y, 0));
+    translate: 0 calc(var(--_wy) + var(--_wh) - var(--_ws));
   }
+  .s4-nav-rail-items > .s4-nav-pill :is(s4-w1, s4-w2, s4-w3) { inline-size: 100%; translate: none; }
+  .s4-nav-rail-items > .s4-nav-pill s4-w1 { translate: var(--_w2); }
   /* the current destination is elsewhere (the footer's Settings): no highlight left behind in the list */
   .s4-nav-rail-items:not(:has(.s4-nav-item[aria-current]:not([aria-current="false"]))) > .s4-nav-pill { opacity: 0; }
-  .s4-nav-rail-items > .s4-nav-pill[data-animate] {
-    transition:
-      transform var(--s4-motion-ink), block-size var(--s4-motion-ink);
-  }
   /* its copies (0114) */
-  .s4-nav-rail-items > .s4-nav-pill > * { left: calc(-1 * var(--_pad)); transform: translateY(calc(-1 * var(--_y, 0px))); }
-  .s4-nav-rail-items > .s4-nav-pill > * > * { overflow: hidden; }
+  .s4-nav-rail-items > .s4-nav-pill s4-w4 { left: calc(-1 * var(--_pad)); translate: 0 calc(-1 * var(--_wy)); }
+  .s4-nav-rail-items > .s4-nav-pill s4-w4 > * { overflow: hidden; }
   .s4-nav-rail-title {
     padding: var(--s4-space-4) calc((var(--_row) - var(--s4-size-icon)) / 2) var(--s4-space-1);
     overflow: hidden;
@@ -4515,8 +4492,7 @@
   .s4-tab {
     --_fg: var(--md-sys-color-on-surface-variant);
     --_r: min(calc(var(--_th) / 2), var(--s4-shape-nav-indicator));
-    position: relative;
-    z-index: 1;
+    z-index: 1;                       /* placed (position: relative) and without a tap flash by the shared state layer (base.css) */
     flex: none;
     display: inline-flex;
     flex-direction: column;
@@ -4539,7 +4515,6 @@
     text-decoration: none;
     cursor: pointer;
     user-select: none;
-    -webkit-tap-highlight-color: transparent;
     outline-offset: calc(-1 * var(--s4-focus-ring-width));
     --s4-icon-size: var(--s4-size-icon);
     transition: color var(--s4-motion-state);
@@ -4597,20 +4572,11 @@
   .s4-tabs:not([data-s4tabs]) > .s4-tab[aria-selected="true"] { background: var(--_pill); }
   /* with JS (tabs.js marks the list): one pill that slides, behind the labels, measured to the selected tab's box */
   .s4-tabs-indicator {
-    position: absolute;
-    left: 0;                                    /* physical: JS measures physical offsets */
-    top: 0;
-    z-index: 0;
-    inline-size: var(--_w, 0px);
-    block-size: var(--_h, 0px);
-    border-radius: min(calc(var(--_h, 0px) / 2), var(--s4-shape-nav-indicator));   /* the nav indicator's corner: a pill at the default, the corner dial otherwise */
-    background: var(--_pill);
-    transform: translate(var(--_x, 0px), var(--_y, 0px));
-    pointer-events: none;
+    --_wr: min(calc(var(--_wh) / 2), var(--s4-shape-nav-indicator));   /* the nav indicator's corner: a pill at the default, the corner dial otherwise */
+    --_wf: var(--_pill);
   }
-  .s4-tabs-indicator[data-animate] {
-    transition: transform var(--s4-motion-ink), inline-size var(--s4-motion-ink), block-size var(--s4-motion-ink);
-  }
+  /* a moving window (base.css): it slides and changes size by transform alone (issue #34) */
+  .s4-tabs-indicator[data-animate] { transition: translate var(--s4-motion-ink); }
 
   /* ---------- scrollable ---------- */
   .s4-tabs[data-scrollable] { scroll-padding-inline: var(--s4-space-12); }
@@ -4620,7 +4586,7 @@
   .s4-tab-panel:focus-visible { border-radius: var(--md-sys-shape-corner-small); }
 
   @media (forced-colors: active) {
-    .s4-tabs-indicator { background: Highlight; forced-color-adjust: none; }
+    .s4-tabs-indicator { --_wf: Highlight; forced-color-adjust: none; }
     .s4-tabs:not([data-s4tabs]) > .s4-tab[aria-selected="true"] { background: Highlight; color: HighlightText; forced-color-adjust: none; }
     .s4-tab[aria-selected="true"] { color: HighlightText; }
   }
@@ -9142,7 +9108,7 @@
      (positioned, the scroller). [data-s4copy] is the mark copy.js leaves on a table it wired. */
   .s4-copy-shape { position: absolute; inset: 0; pointer-events: none; }   /* at the start corner (its size is set) */
   .s4-copy-flash { z-index: -1; --_n: calc(var(--s4-selection-neutral-opacity) * 1.5); }
-  :has(> [data-s4copy]) { isolation: isolate; }
+  [data-s4copy-host] { isolation: isolate; }   /* the table's parent, where the shapes go (copy.js) */
   .s4-table:is([data-copy-cells], [data-copy-range]) tr[tabindex]:not(:focus-visible) { --_state: 0; }
   .s4-table[data-s4-copied="rows"] tbody tr:is([aria-selected], :has(> [data-check] :checked)) { background: none; color: inherit; }
   .s4-table[data-s4copy] td[tabindex]:not([data-pin]) { position: relative; }
@@ -12783,17 +12749,20 @@
     position: absolute;
     inset-block: 0;
     border-radius: inherit;
-    transition: width var(--s4-motion-ink-calm);   /* a determinate bar's; the sweep's never changes width */
+    transition: translate var(--s4-motion-ink-calm);   /* a determinate bar's; the sweep never moves */
   }
+  /* each spans the bar and slides by translate alone (issue #34: a moving size laid the page out every frame); the bar clips
+     them round at its own ends, their own round end is the moving one */
+  .s4-progress:not([data-type="circular"])[data-value] { overflow: hidden; }
   .s4-progress:not([data-type="circular"])[data-value]::before {
-    inset-inline-start: 0;
-    width: calc(var(--_value) * 100%);
+    inset-inline: 0;
+    translate: calc((var(--_value) - 1) * 100% * var(--_flip, 1));
     background: var(--_indicator);
   }
   .s4-progress:not([data-type="circular"])[data-value]::after {
-    inset-inline-end: 0;
+    inset-inline: 0;
     /* the gap only opens once there is an indicator to separate from */
-    width: max(0px, calc((1 - var(--_value)) * 100% - var(--_gap) * min(1, var(--_value) * 1000)));
+    translate: calc(min(100%, var(--_value) * 100% + var(--_gap) * min(1, var(--_value) * 1000)) * var(--_flip, 1));
     background: var(--_track);
   }
 

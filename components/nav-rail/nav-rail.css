@@ -167,22 +167,22 @@
     outline: var(--s4-focus-ring-width) solid var(--s4-focus-ring-color);
     outline-offset: calc(-1 * var(--s4-focus-ring-width));
   }
-  /* the sliding highlight is as wide as the row in CSS, so it follows the rail's edge without a script */
+  /* the sliding highlight is as wide as the row in CSS, so it follows the rail's edge without a script. Its window (base.css)
+     moves only up and down: the outer box holds the bottom corners, the next the top ones, both as wide as the row, the
+     other two still */
   .s4-nav-rail-items > .s4-nav-pill {
+    --_wr: min(calc(var(--_row) / 2), var(--s4-shape-nav-indicator));
     inset-inline: var(--_pad);
     inline-size: auto;
-    border-radius: min(calc(var(--_row) / 2), var(--s4-shape-nav-indicator));
-    transform: translateY(var(--_y, 0));
+    translate: 0 calc(var(--_wy) + var(--_wh) - var(--_ws));
   }
+  .s4-nav-rail-items > .s4-nav-pill :is(s4-w1, s4-w2, s4-w3) { inline-size: 100%; translate: none; }
+  .s4-nav-rail-items > .s4-nav-pill s4-w1 { translate: var(--_w2); }
   /* the current destination is elsewhere (the footer's Settings): no highlight left behind in the list */
   .s4-nav-rail-items:not(:has(.s4-nav-item[aria-current]:not([aria-current="false"]))) > .s4-nav-pill { opacity: 0; }
-  .s4-nav-rail-items > .s4-nav-pill[data-animate] {
-    transition:
-      transform var(--s4-motion-ink), block-size var(--s4-motion-ink);
-  }
   /* its copies (0114) */
-  .s4-nav-rail-items > .s4-nav-pill > * { left: calc(-1 * var(--_pad)); transform: translateY(calc(-1 * var(--_y, 0px))); }
-  .s4-nav-rail-items > .s4-nav-pill > * > * { overflow: hidden; }
+  .s4-nav-rail-items > .s4-nav-pill s4-w4 { left: calc(-1 * var(--_pad)); translate: 0 calc(-1 * var(--_wy)); }
+  .s4-nav-rail-items > .s4-nav-pill s4-w4 > * { overflow: hidden; }
   .s4-nav-rail-title {
     padding: var(--s4-space-4) calc((var(--_row) - var(--s4-size-icon)) / 2) var(--s4-space-1);
     overflow: hidden;

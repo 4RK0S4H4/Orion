@@ -32,7 +32,8 @@ export async function inkLabelAudit(page, { limit = 3 } = {}) {
       const name = (nav ? (g.closest('nav') || g).getAttribute('aria-label') : g.getAttribute('aria-label') || '') || (nav ? 'a navigation' : 'a connected button group');
       const items = nav ? [...g.querySelectorAll('.s4-nav-item')] : [...g.children].filter((b) => b.matches('.s4-button, .s4-icon-button'));
       const rects = (el) => { const r = document.createRange(); r.selectNodeContents(el); return [...r.getClientRects()].filter((x) => x.width > 0.5); };
-      const layers = nav ? [ink.firstElementChild].filter(Boolean) : [...ink.children].map((p) => p.firstElementChild);
+      const held = (p) => p.querySelector('s4-w4') || p.firstElementChild;   /* a moving window's copies (decision 0126), or an older pill's own layer */
+      const layers = nav ? [held(ink)].filter(Boolean) : [...ink.children].map(held);
       if (layers.length < (nav ? 1 : 2) || layers.some((l) => !l || l.children.length !== items.length)) return [`(no copy) the ${nav ? 'highlight' : 'ink'} of "${name}" carries no copy of each label: the real labels are recolored instead of changing under the pill`];
       const on = (b) => (nav ? b.matches('[aria-current]:not([aria-current="false"])') : b.getAttribute('aria-pressed') === 'true');
       const words = (b) => (nav ? b.querySelector('.s4-nav-label') || b : b);

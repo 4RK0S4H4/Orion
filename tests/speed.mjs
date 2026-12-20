@@ -125,6 +125,8 @@ const INTERACTIONS = [
   { id: 'list-detail: scroll list', page: 'templates/list-detail.html', kind: 'scroll', target: (p) => find(p, '#rl-list') },
   { id: 'docs: keymap layer switch', page: 'templates/docs.html', kind: 'tap', target: (p) => find(p, '.ml-keymap .s4-button-group > button[aria-pressed="false"]') },
   { id: 'app stand-in: tab switch', page: 'tests/fixtures/speed-tabs.html', kind: 'tap', target: (p, c, i) => find(p, NAV, navCycle[i % 5]), after: () => sleep(300) },
+  /* the same app on Orion 1.3.0, the release it ships today (releases/1.3.0): measured beside it, never held to a budget */
+  { id: 'app stand-in on 1.3.0: tab switch', page: 'tests/fixtures/speed-tabs.html?orion=1.3.0', kind: 'tap', info: true, target: (p, c, i) => find(p, NAV, navCycle[i % 5]), after: () => sleep(300) },
   { id: 'known bad: layout thrash', page: 'tests/fixtures/bad-speed-thrash.html', kind: 'tap', bad: true, target: (p) => find(p, '#thrash') },
 ].filter((x) => !ONLY || x.id.includes(ONLY) || x.bad);
 
@@ -153,12 +155,13 @@ function forcedFrom(buf) {
   /* every style recalculation in the run (not only the forced ones): how many, and how many elements each restyled (the
      cost a broad :has() or an inherited custom property change shows up in); and, with --selectors, the selectors that cost */
   let recalcs = 0, restyled = 0;
+  const sizes = [];
   const sel = {};
   for (const e of evs) {
     if (!mains.has(e.pid + ':' + e.tid)) continue;
     if (e.name === 'UpdateLayoutTree' && (e.ph === 'X' || e.ph === 'E')) {
       const a = e.args || {}, n = a.elementCount ?? (a.endData && a.endData.elementCount) ?? (a.data && a.data.elementCount);
-      recalcs++; if (typeof n === 'number') restyled += n;
+      recalcs++; if (typeof n === 'number') { restyled += n; sizes.push(n); }
     }
     if (e.name === 'SelectorStats' && e.args && e.args.selector_stats) {
       for (const t of e.args.selector_stats.selector_timings || []) {
@@ -175,7 +178,7 @@ function forcedFrom(buf) {
     if (!h.stack && !around) continue;
     if (h.name === 'Layout') { layouts++; const w = h.stack || around[2]; where[w] = (where[w] || 0) + 1; } else styles++;
   }
-  return { layouts, styles, allLayouts, where, recalcs, restyled, sel };
+  return { layouts, styles, allLayouts, where, recalcs, restyled, sel, big: sizes.sort((a, b) => b - a).slice(0, 4) };
 }
 
 /* the source around file:line:col of a top frame, so a forced layout names its code in the log */
@@ -310,6 +313,7 @@ for (const cond of CONDITIONS) {
         restyled: trace ? trace.restyled : null,
       };
       results[cond.id][x.id] = s;
+      if (trace && trace.restyled > 400) console.log(`     ${x.id}: ${trace.recalcs} style recalculations restyled ${trace.restyled} elements; the largest ${trace.big.join(', ')}`);
       if (trace && trace.layouts > 3) {
         const top = Object.entries(trace.where).sort((a, b) => b[1] - a[1]).slice(0, 4);
         for (const [w, n] of top) console.log(`     ${x.id}: ${n} forced layout(s) from ${w}${snippet(x.page, w)}`);
@@ -358,6 +362,7 @@ for (const x of INTERACTIONS) {
   if (s4 && s4.forced != null && s4.forced > b.forced) over.push(`forced layouts ${s4.forced} > ${b.forced}`);
   if (s4 && s4.rest != null && s4.rest > b.rest) over.push(`${s4.rest} layouts a second at rest > ${b.rest}`);
   if (!s6 && !s4) { console.log(`  -     ${x.id}: not measured under throttle`); continue; }
+  if (x.info) { console.log(`  info  ${x.id}: measured, not held to a budget${over.length ? ' (over: ' + over.join('; ') + ')' : ''}`); continue; }
   if (x.bad) { badCaught = over.length > 0; console.log(`  ${badCaught ? 'ok  ' : 'FAIL'}  ${x.id}: the guard ${badCaught ? 'catches it (' + over.join('; ') + ')' : 'does not catch it: the budgets are blind to thrash'}`); continue; }
   console.log(`  ${over.length ? (REPORT ? 'OVER' : 'FAIL') : 'ok  '}  ${x.id}${over.length ? ': ' + over.join('; ') : ''}`);
   if (over.length) problems.push(`${x.id}: ${over.join('; ')}`);

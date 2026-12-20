@@ -258,6 +258,7 @@ function dialAudit(opts) {
   probe.remove();
   const rad = (cs) => Math.min(...['TopLeft', 'TopRight', 'BottomLeft', 'BottomRight'].map((k) => parseFloat(cs['border' + k + 'Radius']) || 0));
   const shown = (el) => { const r = el.getBoundingClientRect(), cs = getComputedStyle(el); return r.width >= 8 && r.height >= 8 && cs.visibility !== 'hidden' && cs.display !== 'none' && +cs.opacity > 0 && !el.closest('[hidden], [inert], [data-s4-skip], svg'); };
+  const winBox = (() => { const w = (el) => { const r = el.getBoundingClientRect(); if (!el.classList.contains('s4-win')) return r; let l = r.left, t = r.top, R = r.right, B = r.bottom; for (const n of el.querySelectorAll('s4-w1, s4-w2, s4-w3')) { const q = n.getBoundingClientRect(); l = Math.max(l, q.left); t = Math.max(t, q.top); R = Math.min(R, q.right); B = Math.min(B, q.bottom); } return new DOMRect(l, t, R - l, B - t); }; return w; })();
   /* (a) corners: everything you click that is meant to follow the dial must not be a pill when the dial is not round */
   if (opts.dial) {
     const FOLLOW = '.s4-menubar-item, .s4-doc-tab, .s4-statusbar-item, .s4-tree-row, .s4-button, .s4-icon-button, .s4-chip, .s4-tab, .s4-nav-item, .s4-nav-indicator, .s4-nav-pill, .s4-menu-item, .s4-pagination a, .s4-pagination button, .s4-pagination li, .s4-breadcrumbs a, .s4-breadcrumbs [aria-current], .s4-fab, .s4-segment, .s4-button-group > :not(.s4-button-group-ink), .s4-status, .s4-tooltip, .s4-list-item, .s4-tabs-indicator, .s4-select-option, .s4-color-field-swatch, .s4-rating-star';
@@ -265,7 +266,7 @@ function dialAudit(opts) {
     const seen = new Set();
     for (const el of document.querySelectorAll(FOLLOW)) {
       if (!shown(el) || el.matches(EXEMPT)) continue;
-      const r = el.getBoundingClientRect(), cs = getComputedStyle(el), have = rad(cs);
+      const r = winBox(el), cs = getComputedStyle(el), have = rad(cs);   /* a moving window: the box it shows (decision 0126) */
       const sq = Math.abs(r.width - r.height) < 2;           /* a round icon button is allowed to be a circle only when the dial is round */
       if (have > dial + 0.5 && have >= Math.min(r.width, r.height) / 2 - 1) { const k = tag(el).replace(/ ".*/, ''); if (!seen.has(k)) { seen.add(k); out.push(`corners ${dial}px: ${tag(el)} is still a pill (${Math.round(have)}px${sq ? ', square box' : ''}); route its radius through --s4-shape-control`); } }
     }
@@ -326,7 +327,7 @@ function contrastAudit() {
       if (bf && bf !== 'none' && bg && bg[3] < 1) { glass = { tint: bg, f: filterOf(bf) }; break; }
       if (s.backgroundImage !== 'none') unknown = true;
       if (bg && bg[3] > 0) { layers.push(bg); if (bg[3] >= 1) break; }
-      if (n.matches('.s4-tab[aria-selected="true"], .s4-nav-item[aria-current]:not([aria-current="false"])')) { const pill = n.parentElement && n.parentElement.querySelector(':scope > .s4-tabs-indicator, :scope > .s4-nav-pill:empty'); const pb = pill && parse(getComputedStyle(pill).backgroundColor); if (pb && pb[3] > 0) layers.push(pb);
+      if (n.matches('.s4-tab[aria-selected="true"], .s4-nav-item[aria-current]:not([aria-current="false"])')) { const pill = n.parentElement && n.parentElement.querySelector(':scope > .s4-tabs-indicator, :scope > .s4-nav-pill:empty'); const pb = pill && parse(getComputedStyle(pill.querySelector(':scope > s4-w1 > s4-w2 > s4-w3') || pill).backgroundColor);   /* a moving window's fill (decision 0126) */ if (pb && pb[3] > 0) layers.push(pb);
         /* no sliding highlight (a rail's footer): an indicator that dissolves into the row paints its pill under the label (decision 0113) */
         const ind = !pill && n.querySelector(':scope > .s4-nav-indicator'), ia = ind && getComputedStyle(ind).display === 'contents' && getComputedStyle(ind, '::after'), ib = ia && ia.display !== 'none' && +ia.opacity >= 1 && parse(ia.backgroundColor); if (ib && ib[3] > 0) layers.push(ib); }
       if (n.matches('.s4-month-day')) { const d = parse(getComputedStyle(n, '::after').backgroundColor); if (d && d[3] > 0) { layers.push(d); if (d[3] >= 1) break; } }   /* a day sits on its disc, drawn by its ::after (today, a flag, the picked day; decision 0107) */
@@ -602,7 +603,7 @@ async function use(page, add, phone) {
       await settle(460);
       if ((await t.getAttribute('aria-selected')) !== 'true') add(`tab "${label}" did not become selected`);
       if ((await lefts()) !== before) add(`tab "${label}": selecting it moved the other tabs (the heavier label must keep its width)`);
-      const pill = await t.evaluate((x) => { const ind = x.parentElement.querySelector(':scope > .s4-tabs-indicator'); if (!ind) return ''; const a = ind.getBoundingClientRect(), b = x.getBoundingClientRect(); return Math.abs(a.left - b.left) > 1.5 || Math.abs(a.width - b.width) > 1.5 || Math.abs(a.top - b.top) > 1.5 || Math.abs(a.height - b.height) > 1.5 ? `${Math.round(a.left)},${Math.round(a.width)} vs ${Math.round(b.left)},${Math.round(b.width)}` : ''; });
+      const pill = await t.evaluate((x) => { const ind = x.parentElement.querySelector(':scope > .s4-tabs-indicator'); if (!ind) return ''; const a = (() => { const w = (el) => { const r = el.getBoundingClientRect(); if (!el.classList.contains('s4-win')) return r; let l = r.left, t = r.top, R = r.right, B = r.bottom; for (const n of el.querySelectorAll('s4-w1, s4-w2, s4-w3')) { const q = n.getBoundingClientRect(); l = Math.max(l, q.left); t = Math.max(t, q.top); R = Math.min(R, q.right); B = Math.min(B, q.bottom); } return new DOMRect(l, t, R - l, B - t); }; return w; })()(ind), b = x.getBoundingClientRect(); return Math.abs(a.left - b.left) > 1.5 || Math.abs(a.width - b.width) > 1.5 || Math.abs(a.top - b.top) > 1.5 || Math.abs(a.height - b.height) > 1.5 ? `${Math.round(a.left)},${Math.round(a.width)} vs ${Math.round(b.left)},${Math.round(b.width)}` : ''; });
       if (pill) add(`tab "${label}": the indicator did not land on it (${pill})`);
       if (panel && await page.evaluate((id) => { const p = document.getElementById(id); return !!p && p.hidden; }, panel)) add(`tab panel "${panel}" stayed hidden`);
     }
@@ -618,8 +619,8 @@ async function use(page, add, phone) {
       const miss = await off.evaluate((b) => {
         const g = b.parentElement, ink = g.querySelector(':scope > .s4-button-group-ink');
         if (!g.hasAttribute('data-s4-ink') || !ink || ink.hidden) return 'no ink';
-        const pe = getComputedStyle(ink.lastElementChild), m = new DOMMatrix(pe.transform), gr = g.getBoundingClientRect(), br = b.getBoundingClientRect();
-        const x = gr.left + g.clientLeft + m.m41, y = gr.top + g.clientTop + m.m42, w = parseFloat(pe.width), h = parseFloat(pe.height);
+        const pe = (() => { const w = (el) => { const r = el.getBoundingClientRect(); if (!el.classList.contains('s4-win')) return r; let l = r.left, t = r.top, R = r.right, B = r.bottom; for (const n of el.querySelectorAll('s4-w1, s4-w2, s4-w3')) { const q = n.getBoundingClientRect(); l = Math.max(l, q.left); t = Math.max(t, q.top); R = Math.min(R, q.right); B = Math.min(B, q.bottom); } return new DOMRect(l, t, R - l, B - t); }; return w; })()(ink.lastElementChild), br = b.getBoundingClientRect();   /* the front pill: a moving window (decision 0126) */
+        const x = pe.left, y = pe.top, w = pe.width, h = pe.height;
         return Math.abs(x - br.left) > 1.5 || Math.abs(y - br.top) > 1.5 || Math.abs(w - br.width) > 1.5 || Math.abs(h - br.height) > 1.5 ? `ink at ${Math.round(x)},${Math.round(w)}, option at ${Math.round(br.left)},${Math.round(br.width)}` : '';
       });
       if (miss) add(`button group "${what}": the ink did not land on the selected option (${miss})`);
@@ -1255,9 +1256,10 @@ async function apiAudit(page, add) {
         if (fired) o.push('S4.buttonGroup.set fired s4-change');
         if (S4.buttonGroup.value(g) !== v) o.push('S4.buttonGroup.value did not read the set value');
         const ink = g.querySelector(':scope > .s4-button-group-ink');
-        if (ink && !ink.hidden) {   /* the ink's pill is placed by --_left / --_width inside the track */
-          const gr = g.getBoundingClientRect(), r = b.getBoundingClientRect(), x = parseFloat(ink.style.getPropertyValue('--_left')), w = parseFloat(ink.style.getPropertyValue('--_width'));
-          if (!(Math.abs(gr.left + g.clientLeft + x - r.left) <= 2 && Math.abs(w - r.width) <= 2)) o.push('the ink did not follow S4.buttonGroup.set');
+        if (ink && !ink.hidden) {   /* the ink's front pill, a moving window (decision 0126), once its slide has landed */
+          ink.getAnimations({ subtree: true }).forEach((a) => { try { a.finish(); } catch (e) { /* gone */ } });
+          const p = (() => { const w = (el) => { const r = el.getBoundingClientRect(); if (!el.classList.contains('s4-win')) return r; let l = r.left, t = r.top, R = r.right, B = r.bottom; for (const n of el.querySelectorAll('s4-w1, s4-w2, s4-w3')) { const q = n.getBoundingClientRect(); l = Math.max(l, q.left); t = Math.max(t, q.top); R = Math.min(R, q.right); B = Math.min(B, q.bottom); } return new DOMRect(l, t, R - l, B - t); }; return w; })()(ink.lastElementChild), r = b.getBoundingClientRect();
+          if (!(Math.abs(p.left - r.left) <= 2 && Math.abs(p.width - r.width) <= 2)) o.push('the ink did not follow S4.buttonGroup.set');
         }
       }
     }

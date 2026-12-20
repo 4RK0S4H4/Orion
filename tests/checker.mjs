@@ -76,6 +76,7 @@
      bad-nav-ring.html  a green-seeded nav bar whose current destination's focus ring is the accent on the accent highlight (GitHub #33)
      bad-rail-title-jump.html  a collapsed rail whose section title opens at once when it starts to expand, so the rows under it jump (GitHub #20)
      bad-group-label-color.html  a button group that recolors its selected label after an 80ms wait (decision 0112)
+     bad-ink-size.html  a highlight that slides by transform and grows by its size on Ink: check:motion fails it (decision 0126)
      bad-group-label-copy.html  a button group whose labels' copies in the ink drift off their options mid-slide (decision 0112)
      bad-chip-selected.html  a selected chip under 3:1 from an unselected one (decision 0105, 2026-12-16)
      bad-row-tint.html  a list row, tree row and checked table row selected in the old soft accent tint (decision 0124)
@@ -148,7 +149,7 @@ const CASES = [
   ['bad-rail-title-jump.html', /mid-motion \(rail expanding or collapsing, 0%\): the rail's rows jump at once, before its edge moves: "Budget" \d+px down[^\n]*\(row jump\)/, 'rail rows that jump when a section title opens as the rail starts to expand (GitHub #20)'],
   ['bad-rail-title-jump.html', /mid-motion \(rail moving back, after\): the rail's rows jump once its edge has arrived: "Budget" \d+px up[^\n]*\(row jump\)/, 'rail rows that jump when a section title closes after the collapse has arrived (GitHub #20)'],
   ['bad-motion-snap.html', /mid-motion \(rail expanding or collapsing, 0%\): something changes at once, before the motion moves \(snap\) at [^\n]*bad-account/, 'an account name dropped the moment the rail starts to collapse (snap)'],
-  ['bad-motion-shape.html', /mid-motion \(rail [a-z ]+, (25|50|75)%\): "[^"]*" \([^)]*s4-nav-pill\) loses its round end: cut by the edge of [^\n]*\(shape\)/, 'a rail highlight cut square by the moving edge (shape)'],
+  ['bad-motion-shape.html', /mid-motion \(rail [a-z ]+, (25|50|75)%\): "[^"]*" \([^)]*s4-nav-pill(\.s4-win)?\) loses its round end: cut by the edge of [^\n]*\(shape\)/, 'a rail highlight cut square by the moving edge (shape)'],
   ['bad-motion-grip.html', /mid-motion \(rail [a-z ]+, (25|50|75)%\): [^\n]*s4-nav-rail-grip \("Resize Main"\) ::before shows only while things move \(affordance\)/, 'a resize grip lit mid-motion (affordance)'],
   ['bad-emerge-scale.html', /mid-motion \(menu opening, (25|50|75)%\): text scales: [^\n]*div#bm-sort[^\n]*\(text scales\)/, 'a menu whose words scale as it appears (decision 0091)'],
   ['bad-emerge-size.html', /mid-motion \(menu opening, (25|50|75)%\): size animated: the glass [^\n]*div#bm-sort animates [^\n]*height/, 'a menu whose glass opens by its height (decision 0091)'],
@@ -321,6 +322,8 @@ const oldName = spawnSync(process.execPath, [join(root, 'scripts/check-motion.mj
 expect(oldName.status === 1 && /bad-emerge-plain\.html:\d+  a glass entrance that is not Emerge: S4\.transition\.pop is an old name/.test(oldName.stderr), `check:motion fails a glass entrance by an old name (exit ${oldName.status}, decision 0091)`);
 const flat = spawnSync(process.execPath, [join(root, 'scripts/check-motion.mjs'), join(root, 'tests/fixtures/bad-bend-flat.html')], { encoding: 'utf8' });
 expect(flat.status === 1 && /bad-bend-flat\.html:\d+  rotateX\(…: an icon that turns never flattens/.test(flat.stderr), `check:motion fails a chevron that flips flat (exit ${flat.status}, issue 191)`);
+const inkSize = spawnSync(process.execPath, [join(root, 'scripts/check-motion.mjs'), join(root, 'tests/fixtures/bad-ink-size.html')], { encoding: 'utf8' });
+expect(inkSize.status === 1 && /bad-ink-size\.html:\d+  "inline-size" does not belong to the ink pattern/.test(inkSize.stderr), `check:motion fails a highlight that slides by its size (Ink moves by transform alone, decision 0126; exit ${inkSize.status})`);
 const clipGood = spawnSync(process.execPath, [join(root, 'scripts/check-clipboard.mjs'), join(root, 'tests/fixtures/ok-clipboard-library.html'), join(root, 'tests/fixtures/ok-clipboard-minified.html')], { encoding: 'utf8' });
 expect(clipGood.status === 0, `check:clipboard passes a library's own writeText and a minified marked helper (GitHub #13; exit ${clipGood.status})`);
 const clipOk = spawnSync(process.execPath, [join(root, 'scripts/check-clipboard.mjs')], { encoding: 'utf8' });

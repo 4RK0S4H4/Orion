@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Known Bad: A Highlight That Slides by Its Size</title>
+<!-- Known-bad fixture (decision 0126, GitHub #34). tests/checker.mjs expects npm run check:motion to FAIL this page: a sliding
+     highlight that moves its size with Ink lays the page out on every frame of the slide. Ink and calm Ink move by transform
+     alone (a moving window, base.css). Never "fix" it: it exists to prove the rule fires. -->
+<link rel="stylesheet" href="../../components/orion.css">
+<style>
+  /* what the tabs' indicator did before 2.3: it slid by transform and grew by its size */
+  .bi-pill { position: absolute; inset-block: 0; inline-size: var(--_w, 0px); transition: transform var(--s4-motion-ink), inline-size var(--s4-motion-ink); }
+</style>
+</head>
+<body>
+<main class="s4-content" style="padding: 24px"><div style="position: relative; block-size: 40px"><span class="bi-pill"></span></div></main>
+</body>
+</html>
