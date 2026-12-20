@@ -57,7 +57,7 @@
   /* a host in a row beside other things (not alone in a button or the nav's indicator) makes room for what its number sticks
      out past the icon, so "12" never lands on the next icon (GitHub #38): the number sits in the row after its icon, pulled
      back 12 over it, so the host is as wide as both */
-  .s4-badge-host:not(:only-child) > .s4-badge:not(:empty) { position: relative; inset-inline-start: auto; align-self: flex-start; margin-inline-start: calc(-1 * var(--s4-space-3)); }
+  .s4-badge-host:not(:only-child) > .s4-badge:not(:empty) { position: relative; inset: auto; align-self: flex-start; margin-inline-start: calc(-1 * var(--s4-space-3)); }
 
   @media (forced-colors: active) {
     .s4-badge { border: 1px solid CanvasText; background: Canvas; color: CanvasText; }

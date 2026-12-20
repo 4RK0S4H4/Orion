@@ -111,7 +111,7 @@
      and small sizes; the large ones (32 and up: a large or extra-large button, icon button, FAB or avatar, a site's feature
      icons) keep both tones. By place, not a container query: a container per icon cost style recalculations (test:speed) */
   .s4-icon > svg [data-w] { opacity: 1; }
-  :is(.s4-feature, [data-size$=l]) .s4-icon > svg [opacity] { opacity: var(--s4-icon-duo-opacity); }   /* l and xl */
+  :is(.s4-feature, [data-size=l], [data-size=xl]) .s4-icon > svg [opacity] { opacity: var(--s4-icon-duo-opacity); }
   /* Bend (issue 191): chevron-down and chevron-up are two arms hinged where they meet (scripts/build-icons.mjs). Set
      --s4-bend: 1 on the icon or a parent to turn one into the other: each arm swings in the plane about the hinge, through
      a straight line at halfway, while the hinge travels to the other chevron's, so the strokes keep their thickness and

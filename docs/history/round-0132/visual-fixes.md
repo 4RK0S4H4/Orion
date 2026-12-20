@@ -44,9 +44,9 @@ of 2.2.0 and 2.2.1 found at 390 wide, each with its cause, the fix and what prov
    height. Proof: `test:regress` measures 10px each side in two templates, with room over the icon and under the label.
 
 **Room.** The site stylesheet had 19 bytes of room after round 130 (45037 of 45056 gzip). This round's fixes add 144 in it
-(the badge's room, the presence dot, the icon container and its rule), and it wins them back with no change in behaviour: the
-badge's room is one rule (its number in the row, pulled back over its icon) instead of a grid of three; the presence dot
+(the badge's room, the presence dot, the small-icon rule and its large places), and it wins them back with no change in behaviour: the
+badge's room is one rule (its number in the row, pulled back over its icon, `inset: auto`) instead of a grid of three; the presence dot
 takes its height from `aspect-ratio`; and site.css's duplicate rules are one rule each (the features grid lays out as the
 site grid, the quotes list as the plans list, a media box's low tone as a section's, a feature's line, a plan's line and
 its period), each merge checked so that no rule between the two places sets the same property on the same element at the
-same specificity. The site stylesheet is 45050 of 45056.
+same specificity. The site stylesheet is 45053 of 45056 (node zlib level 9, as `check:bundle` measures).
