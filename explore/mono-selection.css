@@ -54,15 +54,16 @@
   /* A is today (0125): the solid inverted row. The others add a check mark at the end of the picked row. */
   .ms-check { visibility: hidden; }
   :root:is([data-ms3="B"], [data-ms3="C"], [data-ms3="D"]) .s4-menu-item[aria-checked="true"] > .ms-check { visibility: visible; }
-  /* the solid colors are taken on <html>: inside glass the container roles are see-through tints (glass.css), and a custom
+  /* glass.css writes --_pick on the menu in a later layer, so the drafts write it on the items, which read it.
+     The solid colors are taken on <html>: inside glass the container roles are see-through tints (glass.css), and a custom
      property holds the value it had where it was declared */
   /* B: a lighter solid neutral, the raised container tone (surface-container-highest), words on-surface */
   :root[data-ms3="B"] { --ms-glass-pick: var(--md-sys-color-surface-container-highest); }
   /* C: the tabs' strong neutral made solid over the glass's own tint (on-surface at 34% light, 25% dark, into surface-container) */
   :root[data-ms3="C"] { --ms-glass-pick: light-dark(color-mix(in srgb, var(--md-sys-color-on-surface) 34%, var(--md-sys-color-surface-container)), color-mix(in srgb, var(--md-sys-color-on-surface) 25%, var(--md-sys-color-surface-container))); }
-  :root:is([data-ms3="B"], [data-ms3="C"]) .s4-menu { --_pick: var(--ms-glass-pick); --_pick-on: var(--md-sys-color-on-surface); }
+  :root:is([data-ms3="B"], [data-ms3="C"]) .s4-menu > .s4-menu-item { --_pick: var(--ms-glass-pick); --_pick-on: var(--md-sys-color-on-surface); }
   /* D: no fill at all: the check mark and the heavier words carry the pick (as a data-check item does today) */
-  :root[data-ms3="D"] .s4-menu { --_pick: transparent; --_pick-on: var(--md-sys-color-on-surface); }
+  :root[data-ms3="D"] .s4-menu > .s4-menu-item { --_pick: transparent; --_pick-on: var(--md-sys-color-on-surface); }
 
   /* ---------- the phone screen of questions 2 and 3 ---------- */
   .mf { margin: 0; min-block-size: 100dvh; display: flex; flex-direction: column; background: var(--md-sys-color-surface); color: var(--md-sys-color-on-surface); }
@@ -78,7 +79,7 @@
   .mf-over { position: relative; display: flex; flex-direction: column; gap: var(--s4-space-3); }
   .mf-photo { display: block; inline-size: 100%; block-size: auto; aspect-ratio: 3 / 2; object-fit: cover; border-radius: var(--md-sys-shape-corner-large); }
   .mf-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s4-space-3); }
-  .mf-tile { display: flex; align-items: flex-end; min-block-size: var(--s4-space-24, 96px); padding: var(--s4-space-3); border-radius: var(--md-sys-shape-corner-large); font-weight: var(--md-sys-typescale-title-small-weight); }
+  .mf-tile { display: flex; align-items: flex-end; min-block-size: calc(3 * var(--s4-space-16)); padding: var(--s4-space-3); border-radius: var(--md-sys-shape-corner-large); font-weight: var(--md-sys-typescale-title-small-weight); }
   .mf-tile[data-tone="white"] { background: light-dark(var(--md-sys-color-surface-container-lowest, var(--md-sys-color-surface)), var(--md-sys-color-inverse-surface)); color: light-dark(var(--md-sys-color-on-surface), var(--md-sys-color-inverse-on-surface)); }
   .mf-tile[data-tone="black"] { background: light-dark(var(--md-sys-color-inverse-surface), var(--md-sys-color-surface-container-lowest, var(--md-sys-color-surface))); color: light-dark(var(--md-sys-color-inverse-on-surface), var(--md-sys-color-on-surface)); }
   .s4-menu.mf-menu { position: absolute; inset-block-start: var(--s4-space-10); inset-inline-end: var(--s4-space-2); inset-inline-start: auto; margin: 0; inline-size: max-content; min-inline-size: 64%; max-block-size: none; }
