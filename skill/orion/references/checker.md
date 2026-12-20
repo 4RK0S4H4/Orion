@@ -23,6 +23,14 @@ strong neutral); a button, chip or FAB whose corners are all 0 (never sharp); a 
 painted under the highlight or whose icon's duotone part is under 3:1 on it. On glass a picked row must be solid (no
 see-through fill), 3:1 from the glass over the worst backdrop, its words 7:1 (decision 0125: the inverted neutral).
 
+The browser's own parts (decision 0127; the 1280 pass shows the classic scrollbars of a Windows or Linux desktop): it fails a
+link drawn in the browser's own blue (links in running text are the accent; don't revert their color), a tap flash at 390, a
+field that loses its own fill when the browser autofills it (don't reset Orion's `:autofill` rule; an inset box-shadow is
+allowed in app CSS only on an `:autofill` selector), a page that scrolls behind a modal, and a view switch that shifts the page
+sideways (keep the root's `scrollbar-gutter: stable`). A disabled pick on glass needs its words 1.5:1 on the pick. It warns on
+`title=""` on an Orion control in an app (use `data-tooltip`), a plain `<form>` that leaves its messages to the browser's
+bubbles (use `.s4-form`), and a raw `<progress>`, `<meter>`, date, time or range input (use Orion's).
+
 On a site page (`body.s4-site`) at 390 it fails anything you tap that is under 44 by 44 (a link inside running text
 aside; a button's 48px hit area counts) and a field with text under 16px, which Safari zooms into (decision 0121).
 

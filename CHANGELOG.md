@@ -6,6 +6,22 @@ All notable changes to Orion are recorded here. The format follows [Keep a Chang
 - **Minor**: new tokens, components, variants or skill guidance that existing apps can ignore.
 - **Patch**: fixes that bring output back in line with the documented rules (contrast, bugs, docs).
 
+## [Unreleased]
+
+### Added
+
+- **The browser's own parts, groundwork and quick wins** (round 131, decision 0127, GitHub #35). Links in running text are the accent, underlined, firmer under the pointer and a step toward the text color while pressed (twelve component pages drew the browser's blue). No tap flash on a phone. The caret and any native checkbox, radio, range or progress an app writes take the accent. A field the browser autofills keeps its own fill and words (an inset box-shadow over the browser's paint, the one 0104 allows) instead of a square of pale blue inside the round box. Plain text fields lose the number spinners and the native search ×, and a search field gets Orion's clear button. `::target-text` wears the accent's container pair. The page keeps its scrollbar gutter, so nothing shifts 15px sideways on Windows when a view grows. A modal dialog or panel locks the page behind it (a phone panel still closes with a swipe down). A collapsed rail's items and milestones show the glass tooltip instead of the browser's `title` box. The Electron example has the system's edit menu (spelling, Cut, Copy, Paste). App templates say `interactive-widget=resizes-content`; the installed web app example has the iPhone Home Screen metas. `docs/spec.md` §13a lists what Orion owns, paints and leaves native on purpose.
+- **Checks that see scrollbars.** The page checker's 1280 light pass and the production suite's Chromium 1280 light pass run with the classic scrollbars of a Windows or Linux desktop (`launchOptions(name, { scrollbars: true })`); Playwright had hidden them, so no check had ever seen one.
+- **Page checker** (`native.mjs`): fails a link in the browser's own color, a tap flash, a field that loses its fill when autofilled, a page that scrolls behind a modal, a view switch that shifts the page sideways; warns on `title` on Orion controls, a plain form that leaves its messages to the browser's bubbles, and raw progress, meter, date, time and range inputs. Nine new fixtures. The suite fails a link in browser blue on any page and proves the modal lock and the panel's swipe in each engine.
+
+### Changed
+
+- **Room in the site stylesheet** (decision 0127): the minifier writes a spring's evenly spaced `linear()` easing without its stops, the same curve by the CSS spec (`tests/regress.mjs` samples all 24 against `tokens.css`). Site stylesheet 45053 -> 43602 bytes gzip before this round's additions, core 42137 -> 40703; no budget changed.
+
+### Fixed
+
+- **A disabled pick on glass** (GitHub #40): a disabled, selected list row on glass kept dark dimmed words on the solid inverted pick (decision 0125), about 1.1:1; it now dims the pick's own word color (3.1:1 light, 2.1:1 dark). The page checker fails the old look (`bad-glass-pick-disabled.html`).
+
 ## [2.2.1] - 2026-12-20
 
 Round 129: a pick you can see on glass (decision 0125, the owner's own request). `migrations/2.2.1.json`; nothing public was renamed or removed.

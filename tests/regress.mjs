@@ -216,7 +216,7 @@ const browser = await pw[browserName].launch();
    points of the same animation; the two must agree (to 1e-6, the precision of a computed opacity). ---- */
 {
   console.log('round 131: minified springs are the same curves');
-  const read = (f) => Object.fromEntries([...readFileSync(join(root, f), 'utf8').matchAll(/(--s4-motion-spring-[a-z-]+):\s*(linear\([^)]*\))/g)].map((m) => [m[1], m[2]]));
+  const read = (f) => Object.fromEntries([...readFileSync(join(root, f), 'utf8').matchAll(/(--[a-z0-9-]+):\s*(linear\([^)]*\))/g)].map((m) => [m[1], m[2]]));
   const src = read('tokens/tokens.css');
   const ctx = await browser.newContext(), page = await ctx.newPage();
   await page.goto(`${ORIGIN}/components/button/button.html`);

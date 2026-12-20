@@ -18,7 +18,7 @@ are on; milestones say how far along a long road you are.
 |---|---|---|
 | `li[data-state]` | `done`, `current`, none (still ahead) | none |
 | `li[data-value]` | on the current step: how far through it, 0 to 1 | 0 |
-| `li[data-label]` | the step's name, read out and shown as a tooltip ("Accounting, you are here") | — |
+| `li[data-label]` | the step's name, read out and shown as the glass tooltip (`data-tooltip`, decision 0127: "Accounting, you are here") | — |
 | `data-here`, `data-done` | the words added to the current and finished steps | "you are here", "done" |
 | `data-ink="current"` | on a colored surface | — |
 

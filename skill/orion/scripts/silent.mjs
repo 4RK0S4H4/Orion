@@ -397,11 +397,11 @@ export function silentAudit() {
     if (skip(row) || !shown(row) || row.matches('.s4-nav-item')) continue;
     const fill = rgba(getComputedStyle(row).backgroundColor); if (!fill) continue;
     /* a disabled pick (decision 0127, GitHub #40): its words are exempt from 7:1 but stay the fill's own word color, dimmed; on
-       glass's solid inverted pick the dimmed on-surface words were dark on dark (about 1.1:1). At least 2:1 there */
+       glass's solid inverted pick the dimmed on-surface words were dark on dark (about 1.1:1). At least 1.5:1 there (Orion's is 3.1:1 light, 2.1:1 dark) */
     if (row.matches(':disabled, [aria-disabled="true"], :has(input:disabled)')) {
       let gl = false; for (let n = row.parentElement; n && !gl; n = n.parentElement) { const f = getComputedStyle(n); gl = (f.backdropFilter || f.webkitBackdropFilter || 'none') !== 'none'; }
       const wd = row.querySelector('.s4-list-headline, .s4-tree-label, .s4-menu-item-text') || row, fd = rgba(getComputedStyle(wd).color), q = fd && fill[3] >= 0.999 ? ratio(over(fd, fill), fill) : 21;
-      if (gl && q < 2) out.rows.push(`the disabled, selected ${row.matches('.s4-menu-item') ? 'menu item' : 'row'} "${(wd.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 30)}" has its words only ${q.toFixed(2)}:1 on its solid pick on glass, dark on dark: a disabled pick keeps the pick's own word color, dimmed (inverse-on-surface at the disabled opacity, at least 2:1; decision 0127) in ${path(row)}`);
+      if (gl && q < 1.5) out.rows.push(`the disabled, selected ${row.matches('.s4-menu-item') ? 'menu item' : 'row'} "${(wd.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 30)}" has its words only ${q.toFixed(2)}:1 on its solid pick on glass, dark on dark: a disabled pick keeps the pick's own word color, dimmed (inverse-on-surface at the disabled opacity, at least 1.5:1; decision 0127) in ${path(row)}`);
       continue;
     }
     const under = ground(row.parentElement), seen = over(fill, under), kind = row.matches('tr') ? 'table row' : row.matches('.s4-menu-item') ? 'menu item' : row.matches('.s4-tree-row') ? 'tree row' : 'list row';

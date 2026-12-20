@@ -1,0 +1,93 @@
+# 0127: The browser's own parts, groundwork and quick wins (2026-12-20)
+
+**Status:** built in round 131 from GitHub #35 (the owner's new focus: Orion owns the places where the browser's own UI still
+shows through, such as the scrollbar), phases 0 and 1 of [`plans/browser-parts.md`](../plans/browser-parts.md). Session
+decisions; no lab. Amends [0104](0104-lessons-from-the-first-real-app.md)'s shadow ban by one exception (autofill). The
+scrollbar's look and the text selection color are the owner's lab (GitHub #36) and are not built here.
+
+## Phase 0: groundwork
+- **Room in the site stylesheet, honestly.** The minifier writes a spring's `linear()` easing without its stops when they sit
+  evenly (0, 2.5%, 5% ... 97.5%, 1): CSS Easing places stops that have no input evenly between their neighbours, the first at
+  0% and the last at 100%, so it is the same curve. Any other spacing is left as written. Site stylesheet 45053 -> 43602
+  bytes gzip (1451 won), core 42137 -> 40703, tokens 15.1 -> 14.4 KB. No budget changed and nothing else in the output did.
+  Proof: `tests/regress.mjs` samples all 24 springs at 161 points of the same animation, as `tokens.css` writes them and as
+  the site and core bundles do; they agree to 1e-6 (the precision of a computed opacity); the existing suites run on the
+  minified bundles unchanged.
+- **Checks that see scrollbars.** Playwright starts Chromium with `--hide-scrollbars`, so no check ever saw one.
+  `launchOptions(name, { scrollbars: true })` drops the flag (`ignoreDefaultArgs`); the page checker's 1280 light pass and
+  the production suite's Chromium 1280 light pass run in a browser that draws the classic scrollbars of a Windows or Linux
+  desktop (15px). The 390 dark phone pass stays without (a phone's scrollbars overlay), so its screenshots stay comparable.
+- **The rule written down:** `docs/spec.md`, "The browser's own parts": what Orion owns, paints, and leaves native on purpose.
+
+## Phase 1: quick wins
+- **Links in running text** (a link that is no Orion component) are the accent, underlined 1px at 0.2em, 2px under the
+  pointer, and a step toward the text color while pressed (`color-mix` 70% accent, 30% `on-surface`), in State. Twelve
+  component pages drew the browser's blue (lavender in dark). Prose's own link rule is gone; base.css draws them.
+- **No tap flash:** `-webkit-tap-highlight-color: transparent` on the root (it inherits); a link answers with its press state,
+  everything else with its state layer.
+- **The caret** of a bare input, textarea or editable region is the accent (Orion's fields keep their own), and **a native
+  checkbox, radio, range or progress** an app writes takes `accent-color` from the theme instead of system blue.
+- **Autofill:** a field the browser fills keeps its own fill and words. The browser paints its autofill color with an
+  `!important` background no page can change, a square inside the round field; `:is(.s4-text-field, .s4-search) > input:is(:autofill, :-webkit-autofill)`
+  lays the field's fill over it as `box-shadow: inset 0 0 0 100vmax var(--_bg)`, keeps the words `on-surface`
+  (`-webkit-text-fill-color`) and drops Firefox's filter. **This is the one box-shadow 0104's ban allows:** it draws no
+  shadow, it covers a paint. The page checker's lint allows an inset box-shadow in app CSS only when every selector of its
+  rule is an `:autofill` one. No tint marks the filled field: the value shows it.
+- **Number spinners** are hidden in a plain text field (Up and Down still step; the number field has its own + and -), and
+  **the search ×** the text field removed has an Orion clear button in its place (an icon button text-field.js adds to a
+  `type="search"` field with no trailing button: shown while there is text, it empties the field, fires `input` and puts the
+  cursor back, as the search bar's does).
+- **`::target-text`** (the words a `#:~:text=` link points at) wears the accent's container pair. When the owner picks the
+  selection color (GitHub #36), it follows that.
+- **A stable gutter:** `scrollbar-gutter: stable` on the root, so a view that grows past the window never shifts the page
+  15px sideways on Windows or Linux. Overlay scrollbars (macOS, iOS, Android) take no room, so nothing changes there.
+- **A modal locks the page:** `html:has(:modal) { overflow: hidden }`. The wheel or a finger outside a modal dialog or panel
+  no longer scrolls the page behind the scrim; with the stable gutter nothing shifts. A modeless panel (`data-modeless`) is
+  not `:modal` and leaves the page live. The phone panel's swipe down is its own touch drag and still closes it.
+- **Orion tooltips instead of `title`:** a collapsed nav rail's items and milestones carry `data-tooltip` (the glass
+  tooltip, on hover, keyboard focus and a long press) instead of `title` (the browser's gray box after a second, never on
+  focus). Document tabs never wrote one (the full name is in the All Tabs menu), so nothing changed there. tooltip.js shows
+  nothing for an element whose tip was taken off (an expanded rail).
+- **Forms:** no new code (`.s4-form` already turns the browser's bubbles off and shows Orion's field errors); the page checker
+  warns on a plain form that would show them.
+- **The Electron example** shows the system's edit menu on a right click in a field or on selected text: spelling
+  suggestions, Undo, Redo, Cut, Copy, Paste, Select All. Orion's own menus (`data-context-menu`) keep app objects.
+- **Installed apps:** the app templates, the Showcase and the setup reference say `interactive-widget=resizes-content` (on
+  Android the keyboard shortens the window, so a bottom panel or the nav bar stays above it, as on an iPhone); a website
+  leaves it out. The installed web app example adds `mobile-web-app-capable`, `apple-mobile-web-app-capable` and
+  `apple-mobile-web-app-status-bar-style: default` (the page starts under the status bar's own band; `black-translucent`
+  would draw white status words over a light page).
+- **Left native on purpose** (written in the spec so nobody "fixes" it): the overlay scroll indicators of iOS and macOS,
+  scroll momentum, rubber-band and pull-to-refresh, the browser's context menu outside `data-context-menu`, the OS file
+  chooser and camera sheet, the iOS keyboard and its accessory bar, the spelling underline, iOS text selection handles and
+  the long-press callout outside direct manipulation, the drag ghost in content, the native `<select>` and date input under
+  Orion's menus and calendars, and the iOS date wheel as the no-script fallback.
+
+## Also (GitHub #40, item 1)
+A disabled, selected list row on glass kept the dimmed `on-surface` words of an ordinary disabled row on 0125's solid
+inverted pick: dark on dark, about 1.1:1. A disabled pick now dims the pick's own word color (`--_pick-on`, so on glass
+`inverse-on-surface` at the disabled opacity: 3.1:1 light, 2.1:1 dark in Mono, where it was 1.1 and 1.0); off glass nothing changes. The menu and the combobox already did.
+
+## Checks (each with a known-bad page in `tests/fixtures`)
+`skill/orion/scripts/native.mjs`, in the page checker (and its link rule in the production suite):
+- errors: a link in the browser's own link color (`bad-link-unstyled.html`), a tap highlight at 390 (`bad-tap-flash.html`), a
+  field that loses its fill when the browser fills it, read by applying the page's own `:autofill` rules to the field
+  (`bad-autofill-box.html`), the page behind a modal scrolling on the wheel (`bad-modal-scroll.html`), a view switch that
+  shifts the page sideways with scrollbars showing (`bad-scroll-shift.html`, in check.mjs's view pass), a disabled pick on
+  glass whose words are under 1.5:1 on it (`bad-glass-pick-disabled.html`, silent.mjs's rows);
+- warnings: `title` on an Orion control in an app (`loud-title-tooltip.html`), a plain form with a required field or an Orion
+  input that sets a custom validity (`loud-native-bubble.html`), a raw progress, meter, date, time or range input
+  (`loud-native-controls.html`).
+- The production suite: every page's links (no browser blue), and in each engine a modal panel at 390 that locks the page
+  (root overflow hidden, the wheel moves nothing), closes with a swipe down (touch events, as a finger sends them; WebKit is
+  Safari's engine) and gives the page back where it was.
+
+## Bends
+- One `box-shadow` (autofill), recorded above as 0104's only exception.
+- The page gutter is kept on every page, a site's too: on a short page on Windows a 15px strip of the page color sits where
+  the scrollbar would be.
+- `html:has(:modal)` asks the browser to watch the root for a modal; it changes only when a modal opens or closes.
+
+## Not built here
+The scrollbar's look, the text selection color (the lab, GitHub #36, then #37), a glass select without a script, and the raw
+date input's own glyph and focus color (phase 4 of the plan).
