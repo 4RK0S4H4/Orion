@@ -117,7 +117,7 @@
     .s4-split-grip:is(:focus-visible, [data-dragging])::before { background: var(--md-sys-color-primary); transform: scaleY(1.4); }
     /* the back button only makes sense when one pane is shown at a time */
     .s4-split:not([data-layout="supporting"]) [data-split-back],
-    .s4-split:not([data-layout="supporting"]) :has(> [data-split-back]:only-child) { display: none; }
+    .s4-split:not([data-layout="supporting"]) :is(div, header, footer, nav, section, p, li):has(> [data-split-back]:only-child) { display: none; }   /* named: a :has() on any element is tried on every element (GitHub #34) */
   }
 }
 /* extra-large (>= 1600): a third pane joins list-detail (issue 56). <section class="s4-split-pane" data-join="extra-large">

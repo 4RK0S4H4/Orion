@@ -45,6 +45,11 @@ export function silentAudit() {
   const skip = (e) => !!e.closest('[data-s4-skip], iframe, template, pre, code, .s4-code, svg, [hidden], [inert], [aria-hidden="true"], .s4-visually-hidden');
   const shown = (e) => { const r = e.getBoundingClientRect(); if (!(r.width > 0 && r.height > 0)) return false; return e.checkVisibility ? e.checkVisibility({ opacityProperty: true, visibilityProperty: true }) : getComputedStyle(e).visibility !== 'hidden'; };
   const path = (e) => { const bits = []; for (let n = e; n && n !== document.body && bits.length < 3; n = n.parentElement) { let s = n.tagName.toLowerCase(); if (n.id) s += '#' + n.id; else if (n.classList.length) s += '.' + [...n.classList].slice(0, 2).join('.'); bits.unshift(s); } return bits.join(' > '); };
+  /* a moving window (decision 0126: the sliding highlights since 2.3): what shows is where its squares overlap, its fill is
+     on s4-w3, its copies in s4-w4; an older highlight is its own box, fill and copies */
+  const winBox = (e) => { const r = e.getBoundingClientRect(); if (!e.classList.contains('s4-win')) return r; let l = r.left, t = r.top, R = r.right, B = r.bottom; for (const n of e.querySelectorAll('s4-w1, s4-w2, s4-w3')) { const q = n.getBoundingClientRect(); l = Math.max(l, q.left); t = Math.max(t, q.top); R = Math.min(R, q.right); B = Math.min(B, q.bottom); } return new DOMRect(l, t, R - l, B - t); };
+  const winFill = (e) => e.querySelector(':scope > s4-w1 > s4-w2 > s4-w3') || e;
+  const winCopies = (e) => e.querySelector(':scope s4-w4') || e.firstElementChild;
 
   /* a button's hover, focus and press layer with a square corner (issue 118, decisions 0025 and 0043): things you click are
      round, so their state layer (::before) is too, even where the fill is joined to a neighbour (a fused multi-select
@@ -237,7 +242,7 @@ export function silentAudit() {
     const bar = pill.parentElement, cur = bar.querySelector('.s4-nav-item[aria-current]:not([aria-current="false"])');
     const lab = cur && cur.querySelector('.s4-nav-label');
     if (!lab || skip(bar) || !shown(pill) || !shown(lab) || getComputedStyle(cur).flexDirection !== 'column') continue;
-    const p = pill.getBoundingClientRect(), l = lab.getBoundingClientRect(), rad = Math.min(parseFloat(getComputedStyle(pill).borderTopLeftRadius) || 0, p.width / 2, p.height / 2);
+    const p = winBox(pill), l = lab.getBoundingClientRect(), rad = Math.min(parseFloat(getComputedStyle(pill).borderTopLeftRadius) || 0, p.width / 2, p.height / 2);
     const name = `"${lab.textContent.trim().slice(0, 20)}"`;
     if (rad > Math.min(p.width, p.height) * 0.3 + 0.5) out.nav.push(`the nav bar's highlight on ${name} is a circle, not a rounded rectangle (corner ${Math.round(rad)}px on a ${Math.round(p.width)}x${Math.round(p.height)} box) in ${path(bar)}`);
     const t = 0.5, inside = (x, y) => {
@@ -259,7 +264,7 @@ export function silentAudit() {
       out.nav.push(`the state layer of ${name} is the icon's own chip (${chip.width} by ${chip.height}), not the highlight's box in ${path(box)} (issue 81)`);
     const cs = getComputedStyle(cur, '::before');
     if (cs.content === 'none' || cs.position !== 'absolute') { out.nav.push(`the tab ${name} has no state layer on the highlight's box in ${path(box)} (issue 81)`); continue; }
-    const ir = cur.getBoundingClientRect(), p = pill.getBoundingClientRect();
+    const ir = cur.getBoundingClientRect(), p = winBox(pill);
     const L = ir.left + cur.clientLeft + parseFloat(cs.left), T = ir.top + cur.clientTop + parseFloat(cs.top), W = parseFloat(cs.width), H = parseFloat(cs.height);
     const d = Math.max(Math.abs(L - p.left), Math.abs(T - p.top), Math.abs(W - p.width), Math.abs(H - p.height));
     if (!(d <= 1)) out.nav.push(`the hover layer of ${name} is ${Math.round(W)}x${Math.round(H)} at ${Math.round(L - p.left)},${Math.round(T - p.top)} from the selected highlight (${Math.round(p.width)}x${Math.round(p.height)}); it must be the same box within 1px in ${path(box)} (issue 81)`);
@@ -345,7 +350,7 @@ export function silentAudit() {
     const layers = []; for (let n = g; n; n = n.parentElement) { const bg = rgba(getComputedStyle(n).backgroundColor); if (bg) { layers.push(bg); if (bg[3] >= 1) break; } }
     let track = [255, 255, 255, 1]; for (let i = layers.length - 1; i >= 0; i--) track = over(layers[i], track);
     const ink = g.matches('[data-s4-ink]') && g.querySelector(':scope > .s4-button-group-ink:not([hidden])');   /* its last child is the front pill (decision 0112) */
-    let fill = ink && ink.lastElementChild ? rgba(getComputedStyle(ink.lastElementChild).backgroundColor) : rgba(getComputedStyle(sel).backgroundColor);
+    let fill = ink && ink.lastElementChild ? rgba(getComputedStyle(winFill(ink.lastElementChild)).backgroundColor) : rgba(getComputedStyle(sel).backgroundColor);
     if (fill && ink) fill = [fill[0], fill[1], fill[2], fill[3] * +getComputedStyle(ink).opacity];
     const r = fill ? ratio(over(fill, track), track) : 1;
     if (r < 3) out.chip.push(`the selected option "${(sel.getAttribute('aria-label') || sel.textContent).trim().replace(/\s+/g, ' ').slice(0, 30)}" of a connected button group is only ${r.toFixed(2)}:1 from its track, where the unselected options sit (at least 3:1, so what is selected reads at a glance; decision 0111) in ${path(g)}`);
@@ -358,12 +363,12 @@ export function silentAudit() {
     const box = hl.parentElement, tabs = box.matches('.s4-tabs');
     const cur = box.querySelector(tabs ? ':scope > .s4-tab[aria-selected="true"]' : ':scope > .s4-nav-item[aria-current]:not([aria-current="false"])');
     if (skip(box) || !shown(box) || !cur || !shown(cur) || +getComputedStyle(hl).opacity < 1) continue;
-    const fill = rgba(getComputedStyle(hl).backgroundColor); if (!fill) continue;
+    const fill = rgba(getComputedStyle(winFill(hl)).backgroundColor); if (!fill) continue;
     const bar = ground(box), pill = over(fill, bar), r = ratio(pill, bar), floor = tabs ? 1.8 : 3, name = cur.textContent.trim().replace(/\s+/g, ' ').slice(0, 30);
     if (r < floor) out.chip.push(`the selected ${tabs ? 'tab' : 'destination'} "${name}" is only ${r.toFixed(2)}:1 from its ${tabs ? 'page' : 'bar'} (at least ${floor}:1, so where you are reads at a glance; decision 0113) in ${path(box)}`);
     /* decision 0114: what shows on the highlight is its copy of the current item (the real one is under it); with a seed (a
        colored highlight) the label and icon are the accent itself, very light or very dark, never white, black or gray */
-    const copy = !tabs && hl.firstElementChild && hl.firstElementChild.children[[...box.querySelectorAll('.s4-nav-item')].indexOf(cur)], seen = copy || cur;
+    const copy = !tabs && winCopies(hl) && winCopies(hl).children[[...box.querySelectorAll('.s4-nav-item')].indexOf(cur)], seen = copy || cur;
     if (!tabs) for (const [what, el] of [['label', seen.querySelector('.s4-nav-label')], ['icon', seen.querySelector('.s4-icon')]]) {
       const fg = el && rgba(getComputedStyle(el).color); if (!fg) continue;
       const l = ratio(over(fg, pill), pill);

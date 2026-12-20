@@ -107,19 +107,29 @@
     /* Decision 0073 (issue 77): measure again when something no ResizeObserver sees changes (dir, language, a type or
        density dial, the theme, a loaded font); fn runs at most once a frame, after layout. */
     onLayoutChange: function (fn) { layoutFns.push(fn); },
-    /* labels that change under a moving pill (0112, 0114): copies items' content (no ids) into layers; place(x, y) puts each on its item's box */
+    /* labels that change under a moving pill (0112, 0114): copies items' content (no ids) into layers; place(x, y) puts each on its item's box, laid out as the item is */
     inkCopies: function (layers, items) {
-      var last, props = 'flex-direction row-gap column-gap padding-top padding-right padding-bottom padding-left font-family font-size font-weight line-height letter-spacing --s4-icon-size'.split(' ');
+      var last, props = 'display flex-direction justify-content justify-items align-items text-align overflow-wrap row-gap column-gap padding-top padding-right padding-bottom padding-left font-family font-size font-weight line-height letter-spacing --s4-icon-size'.split(' ');
       return function (x, y) {
         var list = items(), h = list.map(function (b) { return '<span>' + b.innerHTML.replace(/ id="[^"]*"/g, '') + '</span>'; }).join('');
         if (h != last) layers.forEach(function (l) { l.innerHTML = last = h; });
         /* every read first, then every write: one layout, not one per item (issue 24) */
         list.map(function (o) {
-          var r = o.getBoundingClientRect(), s = getComputedStyle(o), at = r.width ? 'left:' + (r.left - x) + 'px;top:' + (r.top - y) + 'px;width:' + r.width + 'px;height:' + r.height + 'px' : 'display:none';
+          var r = o.getBoundingClientRect(), s = getComputedStyle(o), at = 'position:absolute;left:' + (r.left - x) + 'px;top:' + (r.top - y) + 'px;width:' + r.width + 'px;height:' + r.height + 'px';
           props.forEach(function (p) { var v = s.getPropertyValue(p); if (v) at += ';' + p + ':' + v; });
-          return at;
+          return r.width ? at : 'display:none';
         }).forEach(function (at, i) { layers.forEach(function (l) { l.children[i].style.cssText = at; }); });
       };
+    },
+    /* a moving window (base.css, issue #34): el slides and changes size by transform alone; returns the span that holds what it shows */
+    win: function (el) { el.classList.add('s4-win'); el.innerHTML = '<s4-w1><s4-w2><s4-w3><s4-w4></s4-w4></s4-w3></s4-w2></s4-w1>'; return el.querySelector('s4-w4'); },
+    /* the window's box (physical px, read before any write) and the translate of each of its parts (base.css); s is the
+       largest side it moves in: its squares are twice that, so an overshoot never shows their edge. The outer square
+       reaches only up and back (toward the inline start), where nothing scrolls */
+    winAt: function (x, y, w, h, s, rtl) {
+      s *= 2;
+      var a = s - w, l = rtl ? 0 : a, d = rtl ? -a : a, t = function (n, x, y) { return ';--_w' + n + ':' + x + 'px ' + y + 'px'; };
+      return '--_ws:' + s + 'px;--_wh:' + h + 'px;--_wy:' + y + 'px' + t(0, x - l, y + h - s) + t(1, d, 0) + t(2, 0, s - h) + t(3, -d, 0) + t(4, l - x, -y);
     },
     /* each component instance is wired once */
     once: function (el, key) { var k = 's4' + key; if (el.dataset[k]) return false; el.dataset[k] = '1'; return true; },
@@ -1233,13 +1243,13 @@ S4.register('button-group', function (scope) {
     var ink = g.insertBefore(document.createElement('span'), g.firstChild), placed = false;
     ink.className = 's4-button-group-ink';
     ink.setAttribute('aria-hidden', 'true');
-    ink.innerHTML = '<span><span></span></span><span><span></span></span>';
-    var copies = S4.util.inkCopies([ink.firstChild.firstChild, ink.lastChild.firstChild], items);
+    ink.innerHTML = '<span></span><span></span>';
+    var copies = S4.util.inkCopies([].map.call(ink.children, S4.util.win), items);
     function attr(el, name, on) { if (el.hasAttribute(name) !== on) el.toggleAttribute(name, on); }
     function place(animate) {
       var list = items(), on = pressed(), one = mode !== 'multi' && on.length <= 1, b = one && on[0], top = null, r;
       attr(g, 'data-s4-ink', one);
-      var gr = g.getBoundingClientRect(), x = gr.left + g.clientLeft, y = gr.top + g.clientTop;
+      var gr = g.getBoundingClientRect(), x = gr.left + g.clientLeft, y = gr.top + g.clientTop, rtl = getComputedStyle(g).direction == 'rtl';
       list.forEach(function (o, i) {
         var t = o.offsetTop;
         /* where a wrapped row starts (written only when it changes) */
@@ -1251,7 +1261,7 @@ S4.register('button-group', function (scope) {
       /* marked to slide before the pill is written, so its first move after the page opens or a resize slides too (round 123) */
       b = !!(r && r.width);
       attr(ink, 'data-animate', !!animate && placed && b);
-      if (r) ink.style.cssText = '--_left:' + (r.left - x) + 'px;--_top:' + (r.top - y) + 'px;--_width:' + r.width + 'px;--_height:' + r.height + 'px';
+      if (r) ink.style.cssText = S4.util.winAt(r.left - x, r.top - y, r.width, r.height, Math.max(gr.width, gr.height), rtl);
       attr(ink, 'hidden', !b);
       placed = b;
     }
@@ -1863,6 +1873,7 @@ S4.register('top-app-bar', function (scope) {
 S4.register('nav-bar', function (scope) {
   S4.util.all(scope, '.s4-nav-bar').forEach(function (bar) {
     if (!S4.util.once(bar, 'navbar')) return;
+    var app = bar.parentElement; if (app && app.matches('.s4-app')) app.setAttribute('data-s4-navbar', '');   /* the shell has a bar (app.css), a mark rather than a :has() (GitHub #34) */
     S4.navPill(bar);
     bar.addEventListener('click', function (e) {
       var item = e.target.closest('.s4-nav-item');
@@ -1884,8 +1895,8 @@ S4.register('nav-bar', function (scope) {
 S4.navPill = function (box) {
   if (!box || box.querySelector(':scope > .s4-nav-pill')) return;
   var pill = box.insertBefore(document.createElement('span'), box.firstChild);
-  pill.className = 's4-nav-pill'; pill.setAttribute('aria-hidden', 'true'); pill.innerHTML = '<span></span>';
-  var items = function () { return [].slice.call(box.querySelectorAll('.s4-nav-item')); }, copies = S4.util.inkCopies([pill.firstChild], items);
+  pill.className = 's4-nav-pill'; pill.setAttribute('aria-hidden', 'true');
+  var items = function () { return [].slice.call(box.querySelectorAll('.s4-nav-item')); }, copies = S4.util.inkCopies([S4.util.win(pill)], items);
   /* the highlight's box inside an item: the whole item in a row (the rail, a bar from 600 wide); in a column (a bar under 600) the
      icon and label with 6px above and below and 4px beside, narrower where the label is as wide as the cell. The hover,
      focus and pressed layers use exactly this box (issue 81), so every state of a tab is the same shape as its selection. */
@@ -1900,19 +1911,21 @@ S4.navPill = function (box) {
     }
     return { x: x, y: y, w: w, h: h, ix: ix, iy: iy };
   }
+  var was = { x: 0, y: 0, h: 0 };
   function place(animate) {
     /* every read (the items' boxes, then the copies') before any write: one layout per move, not one per item (issue 24) */
     var b = box.getBoundingClientRect(), ox = b.left + box.clientLeft - box.scrollLeft, oy = b.top + box.clientTop - box.scrollTop, cur = box.querySelector('.s4-nav-item[aria-current]:not([aria-current="false"])'), g, all = items();
-    var gs = all.map(function (it) { return it.getClientRects().length && geometry(it, ox, oy); });
+    var gs = all.map(function (it) { return it.getClientRects().length && geometry(it, ox, oy); }), sz = Math.max(box.scrollWidth, box.scrollHeight), rtl = getComputedStyle(box).direction == 'rtl';
     copies(ox, oy);
     gs.forEach(function (e, i) {
       if (!e) return;
       if (all[i] == cur) g = e;
       all[i].style.cssText += ';--_hl-ix:' + e.ix + 'px;--_hl-iy:' + e.iy + 'px;--_hl-h:' + e.h + 'px';
     });
-    if (!g) { pill.style.setProperty('--_w', '0px'); return; }
+    if (!g) { pill.style.cssText = S4.util.winAt(was.x, was.y, 0, was.h, sz, rtl); return; }   /* no current item here: no width where it was (as before), its copies still on their items */
+    was = g;
     pill.toggleAttribute('data-animate', !!animate && !S4.motion.reduced());
-    pill.style.cssText = '--_x:' + g.x + 'px;--_y:' + g.y + 'px;--_w:' + g.w + 'px;--_h:' + g.h + 'px';
+    pill.style.cssText = S4.util.winAt(g.x, g.y, g.w, g.h, sz, rtl);
   }
   /* aria-current moved: slide; content changed: copy again */
   new MutationObserver(function (r) { place(r.some(function (m) { return m.attributeName; })); }).observe(box, { attributes: true, attributeFilter: ['aria-current'], childList: true, characterData: true, subtree: true });
@@ -2121,6 +2134,7 @@ S4.register('tabs', function (scope) {
     var tabs = function () { return [].slice.call(list.querySelectorAll('.s4-tab')); };
     var indicator = document.createElement('span');
     indicator.className = 's4-tabs-indicator';
+    S4.util.win(indicator);
     indicator.setAttribute('aria-hidden', 'true');
     list.appendChild(indicator);
     var anims = [];
@@ -2128,11 +2142,11 @@ S4.register('tabs', function (scope) {
     /* ---------- indicator ---------- */
     function place(animate) {
       var tab = list.querySelector('.s4-tab[aria-selected="true"]');
-      if (!tab) { indicator.style.setProperty('--_w', '0px'); return; }
+      if (!tab) { indicator.style.cssText = S4.util.winAt(0, 0, 0, 0, 0); return; }   /* no selected tab: an empty box */
       var lr = list.getBoundingClientRect(), tr = tab.getBoundingClientRect();
-      var x = tr.left - (lr.left + list.clientLeft - list.scrollLeft), y = tr.top - (lr.top + list.clientTop - list.scrollTop);
+      var x = tr.left - (lr.left + list.clientLeft - list.scrollLeft), y = tr.top - (lr.top + list.clientTop - list.scrollTop), at = S4.util.winAt(x, y, tr.width, tr.height, Math.max(list.scrollWidth, list.scrollHeight), getComputedStyle(list).direction == 'rtl');
       indicator.toggleAttribute('data-animate', !!animate);
-      indicator.style.cssText = '--_x:' + x + 'px;--_y:' + y + 'px;--_w:' + tr.width + 'px;--_h:' + tr.height + 'px';
+      indicator.style.cssText = at;
     }
 
     /* ---------- panels: shared axis ---------- */
@@ -7251,6 +7265,7 @@ S4.register('month', function (scope) {
   var INTERACTIVE = 'a, button, input, select, textarea, label, summary, [contenteditable], [data-check], [data-row-expand], [data-row-actions]';
   function wireTable(table) {
     if (!S4.util.once(table, 'copy')) return;
+    table.parentNode.setAttribute('data-s4copy-host', '');   /* where its shapes go: a stack of its own (copy.css; a mark, not :has(), so no restyle looks for it, GitHub #34) */
     var cells = table.hasAttribute('data-copy-cells') || table.hasAttribute('data-copy-range'), ranges = table.hasAttribute('data-copy-range');
     var data = function () { return table._s4data; };
     var bodyRows = function () { return [].filter.call(table.querySelectorAll('tbody tr'), function (tr) { return !tr.matches('.s4-table-spacer, .s4-table-detail, .s4-table-group') && tr.closest('table') === table; }); };
@@ -11147,11 +11162,11 @@ S4.register('jump-pill', function (scope) {
 /* ---- picture/picture.js ---- */
 /* Picture with a quiet tile (decision 0107): README.md. */
 S4.register('picture', function (scope) {
-  function mark(img) { img.toggleAttribute('data-loaded', !!(img.complete && img.naturalWidth)); }
+  function mark(img) { var on = !!(img.complete && img.naturalWidth); img.toggleAttribute('data-loaded', on); img.parentNode.toggleAttribute('data-loaded', on); }   /* the frame too: its tile hides with no :has() (GitHub #34) */
   S4.util.all(scope, '[data-fallback] > img').forEach(function (img) {
     if (!S4.util.once(img, 'picture')) return;
     img.addEventListener('load', function () { mark(img); });
-    img.addEventListener('error', function () { img.removeAttribute('data-loaded'); });
+    img.addEventListener('error', function () { img.removeAttribute('data-loaded'); img.parentNode.removeAttribute('data-loaded'); });
     mark(img);
   });
 });

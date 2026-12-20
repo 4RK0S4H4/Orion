@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orion Mono Selection Lab: phone screen</title>
+<link rel="stylesheet" href="../components/orion.css">
+<link rel="stylesheet" href="mono-selection.css">
+</head>
+<body class="mf">
+<!-- One phone screen for the Selection in Mono lab (review-mono-selection.html, round 133, GitHub #39): real Orion
+     components. The page reads its address:
+       ?s=toggles|menu       which screen: standalone toggles (question 2) or a menu open on glass (question 3)
+       &theme=light|dark     the mode
+       &seed=blue|none       an accent, or none (Mono)
+       &q2=A|B|C             question 2 (C, or nothing, is today)
+       &q3=A|B|C|D           question 3 (A, or nothing, is today: decision 0125)
+     The drafts live in mono-selection.css, scoped by data-ms2 / data-ms3 on <html>; nothing in components/ changes.
+     With no address it is today: the toggles screen, no option, no accent. -->
+<header class="mf-bar"><h1 id="mf-title">Invoice 1042</h1></header>
+<main class="mf-main">
+
+  <section class="mf-screen" data-screen="toggles" aria-label="Toggles">
+    <p class="mf-p">Water Utility, $86.20, due Nov 2.</p>
+    <div class="s4-row">
+      <button class="s4-button" data-variant="tonal" data-color="neutral" type="button" data-toggle aria-pressed="true"><span class="s4-icon" data-icon="pin"></span>Pin</button>
+      <button class="s4-button" data-variant="tonal" data-color="neutral" type="button" data-toggle aria-pressed="false"><span class="s4-icon" data-icon="notifications"></span>Remind Me</button>
+      <button class="s4-button" data-variant="tonal" type="button" data-toggle aria-pressed="true"><span class="s4-icon" data-icon="star"></span>Favorite</button>
+    </div>
+    <section class="s4-pane mf-pane" aria-labelledby="mf-h-note">
+      <h2 class="s4-pane-title" id="mf-h-note">Note to the Approver</h2>
+      <div class="s4-row" role="group" aria-label="Text Style">
+        <button class="s4-icon-button" data-variant="tonal" type="button" aria-pressed="true" aria-label="Bold"><span class="s4-icon" data-icon="bold"></span></button>
+        <button class="s4-icon-button" data-variant="tonal" type="button" aria-pressed="false" aria-label="Italic"><span class="s4-icon" data-icon="italic"></span></button>
+        <button class="s4-icon-button" data-variant="tonal" type="button" aria-pressed="false" aria-label="Underline"><span class="s4-icon" data-icon="underline"></span></button>
+      </div>
+      <p class="mf-p">The October reading was estimated; pay this one and check the next.</p>
+    </section>
+    <div class="s4-table-wrap">
+      <table class="s4-table">
+        <caption class="s4-visually-hidden">Lines to Post</caption>
+        <thead><tr><th scope="col" data-primary>Vendor</th><th scope="col" class="num">Amount</th><th scope="col">Post</th></tr></thead>
+        <tbody>
+          <tr><td>Iron Mountain</td><td class="num">$412.00</td><td><span class="mf-cell"><button class="s4-button" data-variant="tonal" data-color="neutral" data-size="xs" type="button" data-toggle aria-pressed="true">JE</button><button class="s4-button" data-variant="tonal" data-color="neutral" data-size="xs" type="button" data-toggle aria-pressed="true">Pay</button></span></td></tr>
+          <tr><td>Water Utility</td><td class="num">$86.20</td><td><span class="mf-cell"><button class="s4-button" data-variant="tonal" data-color="neutral" data-size="xs" type="button" data-toggle aria-pressed="true">JE</button><button class="s4-button" data-variant="tonal" data-color="neutral" data-size="xs" type="button" data-toggle aria-pressed="false">Pay</button></span></td></tr>
+          <tr><td>Power Co.</td><td class="num">$131.75</td><td><span class="mf-cell"><button class="s4-button" data-variant="tonal" data-color="neutral" data-size="xs" type="button" data-toggle aria-pressed="false">JE</button><button class="s4-button" data-variant="tonal" data-color="neutral" data-size="xs" type="button" data-toggle aria-pressed="true">Pay</button></span></td></tr>
+          <tr><td>Slack</td><td class="num">$48.00</td><td><span class="mf-cell"><button class="s4-button" data-variant="tonal" data-color="neutral" data-size="xs" type="button" data-toggle aria-pressed="true">JE</button><button class="s4-button" data-variant="tonal" data-color="neutral" data-size="xs" type="button" data-toggle aria-pressed="true">Pay</button></span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="s4-row"><button class="s4-button" type="button">Approve</button></div>
+  </section>
+
+  <section class="mf-screen" data-screen="menu" aria-label="Menu on Glass">
+    <div class="s4-row"><button class="s4-button" data-variant="tonal" data-color="neutral" type="button"><span class="s4-icon" data-icon="sort"></span>Sort By</button></div>
+    <div class="mf-over">
+      <div class="mf-tiles" aria-hidden="true"><div class="mf-tile" data-tone="white">White</div><div class="mf-tile" data-tone="black">Black</div></div>
+      <img class="mf-photo" src="img/app-pieces-sample.jpg" alt="Hills at sunset">
+      <div class="s4-menu mf-menu" data-open role="menu" aria-label="Sort By">
+        <div class="s4-menu-label">Sort By</div>
+        <button class="s4-menu-item" type="button" role="menuitemradio" aria-checked="true"><span class="s4-icon" data-icon="calendar"></span>Due Date<span class="s4-menu-item-trailing ms-check"><span class="s4-icon" data-icon="check"></span></span></button>
+        <button class="s4-menu-item" type="button" role="menuitemradio" aria-checked="false"><span class="s4-icon" data-icon="wallet"></span>Amount<span class="s4-menu-item-trailing ms-check"><span class="s4-icon" data-icon="check"></span></span></button>
+        <button class="s4-menu-item" type="button" role="menuitemradio" aria-checked="false"><span class="s4-icon" data-icon="person"></span>Vendor<span class="s4-menu-item-trailing ms-check"><span class="s4-icon" data-icon="check"></span></span></button>
+        <button class="s4-menu-item" type="button" role="menuitemradio" aria-checked="false"><span class="s4-icon" data-icon="history"></span>Last Changed<span class="s4-menu-item-trailing ms-check"><span class="s4-icon" data-icon="check"></span></span></button>
+      </div>
+    </div>
+  </section>
+</main>
+<nav class="s4-nav-bar" aria-label="Main">
+  <button class="s4-nav-item" type="button"><span class="s4-nav-indicator"><span class="s4-icon" data-icon="home"></span></span><span class="s4-nav-label">Home</span></button>
+  <button class="s4-nav-item" type="button" aria-current="page"><span class="s4-nav-indicator"><span class="s4-icon" data-icon="bills"></span></span><span class="s4-nav-label">Bills</span></button>
+  <button class="s4-nav-item" type="button"><span class="s4-nav-indicator"><span class="s4-icon" data-icon="wallet"></span></span><span class="s4-nav-label">Budget</span></button>
+  <button class="s4-nav-item" type="button"><span class="s4-nav-indicator"><span class="s4-icon" data-icon="settings"></span></span><span class="s4-nav-label">Settings</span></button>
+</nav>
+<script>
+/* before the bundle, so the first paint is already the right screen, mode and option */
+(function () {
+  var q = new URLSearchParams(location.search), root = document.documentElement;
+  root.dataset.theme = q.get('theme') === 'dark' ? 'dark' : 'light';
+  root.dataset.mf = q.get('s') === 'menu' ? 'menu' : 'toggles';
+  if (/^[AB]$/.test(q.get('q2') || '')) root.dataset.ms2 = q.get('q2');
+  if (/^[BCD]$/.test(q.get('q3') || '')) root.dataset.ms3 = q.get('q3');
+  document.getElementById('mf-title').textContent = root.dataset.mf === 'menu' ? 'Library' : 'Invoice 1042';
+})();
+</script>
+<script src="../components/assets/icons.js"></script>
+<script src="../components/orion.js"></script>
+<script>
+/* lab code: an accent for this screen only (never saved), and the menu shown open: picking an item moves the pick, nothing closes */
+(function () {
+  var seed = new URLSearchParams(location.search).get('seed');
+  if (seed && seed !== 'none' && window.S4 && S4.theme) S4.theme({ seed: seed, save: false });
+  Array.prototype.forEach.call(document.querySelectorAll('.mf-menu'), function (menu) {
+    menu.addEventListener('click', function (e) {
+      var item = e.target.closest('.s4-menu-item'); if (!item) return;
+      e.stopPropagation();
+      menu.querySelectorAll('[role="menuitemradio"]').forEach(function (r) { r.setAttribute('aria-checked', r === item ? 'true' : 'false'); });
+    }, true);
+  });
+})();
+</script>
+</body>
+</html>

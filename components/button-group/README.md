@@ -54,7 +54,8 @@ under the caret, a value restored from storage) without a loop. `S4.buttonGroup.
 **The ink** (connected groups while at most one option is pressed): one pill over the options, carrying their labels' copies (see Motion), placed by script over
 the pressed option whoever changed `aria-pressed` (a click, the keyboard, a page script). It is drawn twice, the front
 copy on Ink (`--s4-motion-ink`) and the back copy on calm Ink (`--s4-motion-ink-calm`), so the edge in the direction of
-travel leads and the other trails, then they land together. Reduced motion: it jumps. Calm energy: both copies move
+travel leads and the other trails, then they land together. Each copy is a moving window (`S4.util.win`, base.css): it
+slides and changes size by transform alone, so a slide lays nothing out (decision 0126). Reduced motion: it jumps. Calm energy: both copies move
 alike. A lively overshoot is clipped to the track. Without script the selected option paints its own pill. When a
 group wraps (larger text, a narrow pane), options keep their full label width and the ink moves between rows; a fused
 run of selected options never joins across a row break.

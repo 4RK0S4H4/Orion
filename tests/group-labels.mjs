@@ -82,7 +82,7 @@ const align = (p, sel) => p.evaluate((sel) => {
   const rects = (el) => { const r = document.createRange(); r.selectNodeContents(el); return [...r.getClientRects()].filter((x) => x.width > 0.5); };
   let worst = 0, lines = 0, glyphs = 0;
   [...ink.children].forEach((pill) => items.forEach((b, i) => {
-    const a = rects(b), c = rects(pill.firstElementChild.children[i]);
+    const a = rects(b), c = rects((pill.querySelector('s4-w4') || pill.firstElementChild).children[i]);
     if (a.length !== c.length) lines++;
     a.forEach((x, k) => { if (c[k]) { glyphs++; worst = Math.max(worst, Math.abs(x.left - c[k].left), Math.abs(x.top - c[k].top), Math.abs(x.width - c[k].width), Math.abs(x.height - c[k].height)); } });
   }));
@@ -106,7 +106,7 @@ async function freeze(p, sel, from, to, f) {
 async function pixels(p, sel) {
   const geo = await p.evaluate((sel) => {
     const g = document.querySelector(sel), r = g.getBoundingClientRect();
-    return { box: { x: r.left, y: r.top, width: r.width, height: r.height }, pills: [...g.querySelector(':scope > .s4-button-group-ink').children].map((q) => { const b = q.getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom, parseFloat(getComputedStyle(q).borderTopLeftRadius)]; }) };
+    return { box: { x: r.left, y: r.top, width: r.width, height: r.height }, pills: [...g.querySelector(':scope > .s4-button-group-ink').children].map((q) => { const b = ((el) => { const r = el.getBoundingClientRect(); if (!el.classList.contains('s4-win')) return r; let l = r.left, t = r.top, R = r.right, B = r.bottom; for (const n of el.querySelectorAll('s4-w1, s4-w2, s4-w3')) { const q = n.getBoundingClientRect(); l = Math.max(l, q.left); t = Math.max(t, q.top); R = Math.min(R, q.right); B = Math.min(B, q.bottom); } return new DOMRect(l, t, R - l, B - t); })(q); return [b.left, b.top, b.right, b.bottom, parseFloat(getComputedStyle(q).borderTopLeftRadius)]; }) };
   }, sel);
   const shot = async () => png(await p.screenshot({ clip: geo.box }));
   const frame = await shot();
@@ -149,7 +149,7 @@ const p = await open();
 console.log('2. no timed recolor');
 const colors = await p.evaluate((sel) => {
   const g = document.querySelector(sel), on = g.querySelector('[aria-pressed="true"]'), off = g.querySelector('[aria-pressed="false"]'), s = getComputedStyle(on);
-  return { on: s.color, off: getComputedStyle(off).color, delay: s.transitionDelay, copy: getComputedStyle(g.querySelector('.s4-button-group-ink > :last-child')).color, ink: getComputedStyle(g.querySelector('.s4-button-group-ink > :last-child')).backgroundColor };
+  return { on: s.color, off: getComputedStyle(off).color, delay: s.transitionDelay, copy: getComputedStyle(g.querySelector('.s4-button-group-ink > :last-child')).color, ink: getComputedStyle(g.querySelector('.s4-button-group-ink > :last-child s4-w3')).backgroundColor };
 }, G('Period'));
 expect(colors.on === colors.off && colors.copy !== colors.on && colors.copy !== colors.ink, 'the selected option\'s own label is the color of the others; its words on the pill are the copy\'s color', colors);
 expect(colors.delay.split(',').every((d) => parseFloat(d) === 0), 'no label waits to change color (no transition delay)', colors.delay);
@@ -160,7 +160,7 @@ const deco = await p.evaluate((sel) => {
   return {
     hidden: ink.getAttribute('aria-hidden'), focusable: ink.querySelectorAll('button, a, input, [tabindex]').length, ids: ink.querySelectorAll('[id]').length,
     select: getComputedStyle(ink).userSelect, pointer: getComputedStyle(ink).pointerEvents, pills: ink.children.length,
-    words: [...ink.children].every((q) => [...q.firstElementChild.children].map((c) => c.textContent.trim()).join() === items.map((b) => b.textContent.trim()).join()),
+    words: [...ink.children].every((q) => [...q.querySelector('s4-w4').children].map((c) => c.textContent.trim()).join() === items.map((b) => b.textContent.trim()).join()),
     pressed: g.querySelectorAll('[aria-pressed]').length === items.length,
   };
 }, G('Period'));
@@ -169,9 +169,9 @@ const swapped = await p.evaluate(async (sel) => {
   const g = document.querySelector(sel), b = g.querySelector('[value="quarter"]');
   S4.transition.swap(b, 'Season');
   await new Promise((r) => requestAnimationFrame(r));
-  const mid = [...g.querySelectorAll('.s4-button-group-ink > * > * > :nth-child(3)')].map((c) => c.querySelector('.s4-swap') ? 'swap' : c.textContent);
+  const mid = [...g.querySelectorAll('.s4-button-group-ink s4-w4 > :nth-child(3)')].map((c) => c.querySelector('.s4-swap') ? 'swap' : c.textContent);
   await (window.__s4quiet ? window.__s4quiet.idle() : new Promise((r) => setTimeout(r, 700)));
-  const end = [...g.querySelectorAll('.s4-button-group-ink > * > * > :nth-child(3)')].map((c) => c.textContent.trim());
+  const end = [...g.querySelectorAll('.s4-button-group-ink s4-w4 > :nth-child(3)')].map((c) => c.textContent.trim());
   S4.transition.swap(b, 'Quarter'); await (window.__s4quiet ? window.__s4quiet.idle() : new Promise((r) => setTimeout(r, 700)));
   return { mid, end };
 }, G('Period'));
@@ -183,7 +183,7 @@ al = await align(p, G('Period'));
 expect(al.worst <= 1 && !al.lines && al.glyphs, 'right to left: the copies are measured again and sit on their labels', al);
 await p.evaluate(() => { document.documentElement.dir = 'ltr'; S4.theme({ scale: 'large' }); }); await Q.quiet(p);
 al = await align(p, G('Period'));
-const big = await p.evaluate((sel) => { const g = document.querySelector(sel); return [getComputedStyle(g.querySelector('.s4-button')).fontSize, getComputedStyle(g.querySelector('.s4-button-group-ink > * > * > *')).fontSize]; }, G('Period'));
+const big = await p.evaluate((sel) => { const g = document.querySelector(sel); return [getComputedStyle(g.querySelector('.s4-button')).fontSize, getComputedStyle(g.querySelector('.s4-button-group-ink s4-w4 > *')).fontSize]; }, G('Period'));
 expect(al.worst <= 1 && !al.lines && big[0] === big[1], 'the scale dial: the copies take the larger type and sit on their labels', { al, big });
 await p.evaluate(() => S4.theme({ scale: 'default' })); await Q.quiet(p);
 const wrap = await p.evaluate(async () => {
@@ -205,7 +205,7 @@ const keys = await p.evaluate(async (sel) => {
   const name = () => document.activeElement.textContent.trim();
   key('ArrowRight'); const skip = name(); const still = g.querySelector('[aria-pressed="true"]').textContent.trim();
   document.activeElement.click(); await (window.__s4quiet ? window.__s4quiet.idle() : new Promise((r) => setTimeout(r, 500)));
-  const r1 = g.querySelector(':scope > .s4-button-group-ink > :last-child').getBoundingClientRect(), r2 = document.activeElement.getBoundingClientRect();
+  const r1 = ((el) => { const r = el.getBoundingClientRect(); if (!el.classList.contains('s4-win')) return r; let l = r.left, t = r.top, R = r.right, B = r.bottom; for (const n of el.querySelectorAll('s4-w1, s4-w2, s4-w3')) { const q = n.getBoundingClientRect(); l = Math.max(l, q.left); t = Math.max(t, q.top); R = Math.min(R, q.right); B = Math.min(B, q.bottom); } return new DOMRect(l, t, R - l, B - t); })(g.querySelector(':scope > .s4-button-group-ink > :last-child')), r2 = document.activeElement.getBoundingClientRect();
   key('Home'); const home = name(); key('End'); const end = name();
   return { skip, still, got, home, end, landed: Math.abs(r1.left - r2.left) <= 1.5 && Math.abs(r1.width - r2.width) <= 1.5, tabs: [...g.querySelectorAll(':scope > .s4-button')].map((b) => b.tabIndex).join() };
 }, G('Pay From'));
@@ -226,13 +226,13 @@ const multi = await p.evaluate(async (sel) => {
   return { ink: !ink || ink.hidden, s4ink: g.hasAttribute('data-s4-ink'), all: b.every((x) => x.getAttribute('aria-pressed') === 'true'), seam: s.borderStartEndRadius, fill: s.backgroundColor, fg: s.color, got };
 }, G('Notify By'));
 expect(multi.ink && !multi.s4ink && multi.all && parseFloat(multi.seam) === 0 && multi.fill !== 'rgba(0, 0, 0, 0)' && multi.got.length >= 1, 'several at once: each option fills in place with its own label, neighbours fuse, no ink and no copies', multi);
-const glass = await p.evaluate((sel) => { const g = document.querySelector(sel), s = getComputedStyle(g); return { track: s.backgroundColor, pill: getComputedStyle(g.querySelector('.s4-button-group-ink > :last-child')).backgroundColor, rest: getComputedStyle(g.querySelector('[aria-pressed="false"]')).color }; }, G('Map Style'));
+const glass = await p.evaluate((sel) => { const g = document.querySelector(sel), s = getComputedStyle(g); return { track: s.backgroundColor, pill: getComputedStyle(g.querySelector('.s4-button-group-ink > :last-child s4-w3')).backgroundColor, rest: getComputedStyle(g.querySelector('[aria-pressed="false"]')).color }; }, G('Map Style'));
 expect(glass.track === 'rgba(0, 0, 0, 0)' && glass.pill !== glass.track, 'on glass the glass is the track and the pill is solid', glass);
 const trail = await p.evaluate(async (sel) => {
   const g = document.querySelector(sel); S4.buttonGroup.set(g, 'week'); await (window.__s4quiet ? window.__s4quiet.idle() : new Promise((r) => setTimeout(r, 600)));
   S4.buttonGroup.set(g, 'year'); await new Promise((r) => requestAnimationFrame(r));
-  const ink = g.querySelector(':scope > .s4-button-group-ink'), dur = (el) => el.getAnimations().filter((a) => a.transitionProperty === 'transform').map((a) => Math.round(a.effect.getComputedTiming().endTime));
-  const out = { back: dur(ink.firstElementChild), backWords: dur(ink.firstElementChild.firstElementChild), front: dur(ink.lastElementChild), frontWords: dur(ink.lastElementChild.firstElementChild) };
+  const ink = g.querySelector(':scope > .s4-button-group-ink'), dur = (el) => el.getAnimations().filter((a) => a.transitionProperty === 'translate').map((a) => Math.round(a.effect.getComputedTiming().endTime));
+  const out = { back: dur(ink.firstElementChild), backWords: dur(ink.firstElementChild.querySelector('s4-w4')), front: dur(ink.lastElementChild), frontWords: dur(ink.lastElementChild.querySelector('s4-w4')) };
   ink.getAnimations({ subtree: true }).forEach((a) => a.finish());
   return out;
 }, G('Period'));
@@ -283,15 +283,15 @@ async function firstTap(order, resize) {
   await q.evaluate(({ sel, to }) => {
     const g = document.querySelector(sel);
     window.__first = new Promise((done) => g.addEventListener('click', () => requestAnimationFrame(() => {
-      const ink = g.querySelector(':scope > .s4-button-group-ink'), pill = ink.lastElementChild.getBoundingClientRect(), t = document.querySelector(to).getBoundingClientRect();
-      const running = ink.getAnimations({ subtree: true }).filter((a) => a.transitionProperty === 'transform' && a.playState === 'running').length;
+      const ink = g.querySelector(':scope > .s4-button-group-ink'), pill = ((el) => { const r = el.getBoundingClientRect(); if (!el.classList.contains('s4-win')) return r; let l = r.left, t = r.top, R = r.right, B = r.bottom; for (const n of el.querySelectorAll('s4-w1, s4-w2, s4-w3')) { const q = n.getBoundingClientRect(); l = Math.max(l, q.left); t = Math.max(t, q.top); R = Math.min(R, q.right); B = Math.min(B, q.bottom); } return new DOMRect(l, t, R - l, B - t); })(ink.lastElementChild), t = document.querySelector(to).getBoundingClientRect();
+      const running = ink.getAnimations({ subtree: true }).filter((a) => a.transitionProperty === 'translate' && a.playState === 'running').length;
       done({ running, off: Math.round(Math.abs(pill.left - t.left) * 10) / 10, marked: ink.hasAttribute('data-animate') });
     }), { once: true }));
   }, { sel, to });
   await q.click(to);
   const got = await q.evaluate(() => window.__first);
   await Q.quiet(q);
-  const landed = await q.evaluate(({ sel, to }) => { const a = document.querySelector(sel).querySelector(':scope > .s4-button-group-ink').lastElementChild.getBoundingClientRect(), b = document.querySelector(to).getBoundingClientRect(); return Math.abs(a.left - b.left) <= 1.5 && Math.abs(a.width - b.width) <= 1.5; }, { sel, to });
+  const landed = await q.evaluate(({ sel, to }) => { const a = ((el) => { const r = el.getBoundingClientRect(); if (!el.classList.contains('s4-win')) return r; let l = r.left, t = r.top, R = r.right, B = r.bottom; for (const n of el.querySelectorAll('s4-w1, s4-w2, s4-w3')) { const q = n.getBoundingClientRect(); l = Math.max(l, q.left); t = Math.max(t, q.top); R = Math.min(R, q.right); B = Math.min(B, q.bottom); } return new DOMRect(l, t, R - l, B - t); })(document.querySelector(sel).querySelector(':scope > .s4-button-group-ink').lastElementChild), b = document.querySelector(to).getBoundingClientRect(); return Math.abs(a.left - b.left) <= 1.5 && Math.abs(a.width - b.width) <= 1.5; }, { sel, to });
   await ctx.close();
   return { ...got, landed, slides: got.running > 0 && got.off > 2 };
 }

@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Orion: Selection in Mono, Toggles and the Pick on Glass</title>
+<link rel="stylesheet" href="../components/orion.css">
+<style>
+/* The quiz around the previews: layout only (decision 0048). Looks come from Orion; the drafts live in mono-selection.css,
+   inside each phone (the Showcase for question 1, mono-frame.html for questions 2 and 3). */
+@layer s4.components {
+  .lab { max-inline-size: var(--s4-layout-content-wide, 1200px); margin: 0 auto; padding: var(--s4-space-6) var(--s4-space-4) var(--s4-space-16); display: flex; flex-direction: column; gap: var(--s4-space-10); }
+  .lab h1, .lab h2, .lab p { margin: 0; }
+  .lab-intro { display: flex; flex-direction: column; gap: var(--s4-space-3); max-inline-size: 72ch; }
+  .lab-intro p, .lab-sec > p { color: var(--md-sys-color-on-surface-variant); max-inline-size: 72ch; }
+  .lab-sec { display: flex; flex-direction: column; gap: var(--s4-space-2); }
+  .lab-sec > .rv-group { --rv-min: 840px; margin-block-start: var(--s4-space-3); }
+  .ph-strip { display: flex; gap: var(--s4-space-4); overflow-x: auto; padding: var(--s4-space-3); min-inline-size: 0; }
+  /* a filled bezel around each 390 phone, its caption at the foot */
+  .ph-fig { flex: none; display: flex; flex-direction: column; gap: var(--s4-space-2); margin: 0; padding: var(--s4-space-1) var(--s4-space-1) var(--s4-space-2); border-radius: calc(var(--s4-shape-screen, 40px) + var(--s4-space-1)); background: var(--md-sys-color-surface-container-highest); }
+  .ph-fig > figcaption { padding-inline: var(--s4-space-4); font-size: var(--md-sys-typescale-label-large-size); line-height: var(--md-sys-typescale-label-large-line-height); color: var(--md-sys-color-on-surface-variant); }
+  .ph-frame { flex: none; inline-size: 390px; block-size: 760px; border: 0; border-radius: var(--s4-shape-screen, 40px); background: var(--md-sys-color-surface); }
+}
+</style>
+</head>
+<body>
+<main class="lab">
+  <header class="lab-intro">
+    <h1 class="s4-headline-small">Selection in Mono, Toggles and the Pick on Glass</h1>
+    <p class="s4-body-large">Decision 0124 made one rule for selection: the accent for where you are, black (the inverted pill) for what you pick. With an accent the Showcase reads that way. In Mono, Orion’s default with no accent, it collapses: the navigation’s highlight, the filled main button, button group picks, the current step and the current page are all near-black, so Settings shows five black pills beside a black navigation pill. Three questions, from the 2.2 review (GitHub #39).</p>
+    <p>Question 1 is the real Showcase in 390 phones (Settings and Controls, light and dark, no accent), with each option drafted in a lab stylesheet; questions 2 and 3 are one phone screen of real Orion components. Nothing in Orion has changed. Every number in the descriptions is measured from Orion’s own color tokens (WCAG contrast; 3:1 is easy to see, 1:1 invisible). Tap the option card above a preview to pick it; tap inside a phone to use it.</p>
+  </header>
+
+  <section class="lab-sec" aria-labelledby="q1">
+    <h2 class="s4-title-large" id="q1">1. Mono: Where You Are and What You Pick</h2>
+    <p>Only Mono changes in every option; with an accent the navigation keeps its accent highlight and nothing moves. The phones: Settings in light and dark, Controls scrolled to the steps and pages in light, Controls from the top in dark.</p>
+    <div class="rv-group" id="g-mono"></div>
+  </section>
+
+  <section class="lab-sec" aria-labelledby="q2">
+    <h2 class="s4-title-large" id="q2">2. Standalone Toggles</h2>
+    <p>A toggle button on its own (Pin, Remind Me, Favorite, Bold), not inside a button group, and the case that raised it (GitHub #21): a column of JE and Pay toggles in a table. Tap the toggles. Phones: light and dark with no accent, light with a blue accent.</p>
+    <div class="rv-group" id="g-toggle"></div>
+  </section>
+
+  <section class="lab-sec" aria-labelledby="q3">
+    <h2 class="s4-title-large" id="q3">3. The Pick on Glass</h2>
+    <p>Decision 0125 (2.2.1, from your note “I like how it looked before where it was clear what you selected”) made the row you pick in a glass menu a solid inverted row, which reverses 0043’s “items on glass are tints”. In light mode that is a dark row in a light menu. The menu is open over a white tile, a black tile and a photo; tap a row to move the pick. Contrast is measured against the menu’s glass over a pure white and a pure black backdrop, the two ends every other backdrop sits between.</p>
+    <div class="rv-group" id="g-glass"></div>
+  </section>
+</main>
+<footer></footer>
+<script src="../components/assets/icons.js"></script>
+<script src="../components/orion.js"></script>
+<script src="lib/questions.js"></script>
+<script src="lib/review.js"></script>
+<script src="lib/phone-review.js"></script>
+<script>
+(function () {
+  var V = (location.search.match(/[?&]v=([\w.-]+)/) || [])[1], VQ = V ? '?v=' + V : '';
+  /* question 1: the Showcase itself, the drafts imported from the lab stylesheet (relative to demo/index.html) */
+  var IMPORT = '@import url("../explore/mono-selection.css' + VQ + '");';
+  function show(view, theme, seed, at, cap, opt) {
+    var s = { view: view, theme: theme, seed: seed, caption: cap, attrs: { 'data-ms1': opt } };
+    if (seed === 'mono') s.attrs['data-ms-mono'] = '';
+    if (at) s.at = at;
+    return s;
+  }
+  function mono(opt, extra) {
+    var list = [show('settings', 'light', 'mono', '', 'Settings, light, no accent', opt), show('settings', 'dark', 'mono', '', 'Settings, dark, no accent', opt),
+      show('controls', 'light', 'mono', '.s4-stepper', 'Controls, steps and pages, light, no accent', opt), show('controls', 'dark', 'mono', '', 'Controls, dark, no accent', opt)];
+    return S4Phones.strip(extra ? list.concat(extra) : list, IMPORT);
+  }
+  function frame(s, theme, seed, q, v, cap) {
+    return { src: 'mono-frame.html?s=' + s + '&theme=' + theme + '&seed=' + seed + '&' + q + '=' + v + (V ? '&v=' + V : ''), caption: cap };
+  }
+  function toggles(v) { return S4Phones.strip([frame('toggles', 'light', 'none', 'q2', v, 'Light, no accent'), frame('toggles', 'dark', 'none', 'q2', v, 'Dark, no accent'), frame('toggles', 'light', 'blue', 'q2', v, 'Light, blue accent')]); }
+  function glass(v) { return S4Phones.strip([frame('menu', 'light', 'none', 'q3', v, 'Light, no accent'), frame('menu', 'dark', 'none', 'q3', v, 'Dark, no accent')]); }
+  function option(group, q, v, title, desc, preview, tag) {
+    document.getElementById(group).appendChild(S4Review.card({ pick: q + ':' + v, letter: v, title: title, desc: desc, recommended: v === 'A', tag: tag || '', preview: preview }));
+  }
+
+  option('g-mono', 'mono', 'A', 'A Mid Gray for Where You Are',
+    'In Mono the navigation’s highlight, the current step and the current page take a mid-tone gray, standing in for the accent, while what you pick (button groups, chips, pressed toggles) stays the inverted black pill and the filled main button stays black. The same split an accent gives: one tone for where you are, black for what you set; fewest parts change. Measured: light #535353 with white words 7.7:1, 6.7:1 from the bar; dark #a1a1a1 with black words 7.5:1, 6.5:1 from the bar (0113 asks 3:1 and 7:1). It stands 1.8:1 (light) and 2.2:1 (dark) from a pick, where today the navigation’s pill is 1.2 to 1.3:1 from one: different, though not as different as a color.', mono('A'));
+  option('g-mono', 'mono', 'B', 'Picks One Step Lighter',
+    'In Mono what you pick (button groups, chips, pressed toggles) goes one step lighter, a mid gray, while the navigation keeps its dark pill and the filled main button stays black. Settings loses most of its black weight. Measured: light #6f6f6f with white words 5.0:1, 3.9:1 from the unselected options; dark #949494 with black words 6.4:1, 4.2:1 from them (0111 asks 3:1; today’s inverted pill is 10.5:1). It stands 2.2:1 (light) and 2.1:1 (dark) from the navigation’s pill. The cost: a pick in Mono is no longer the inverted pill it is with an accent, and a lighter pick is easier to miss.', mono('B'));
+  option('g-mono', 'mono', 'C', 'The Tabs’ Strong Neutral for Where You Are',
+    'In Mono the navigation, the current step and the current page take the quiet strong neutral that tabs and rows wear (0113, 0124), words in the text color. Where you are becomes the quietest selection and what you pick the strongest. Measured: 2.1:1 from the bar, words 7.3:1 (light) and 6.7:1 (dark), 5.6 to 6.7:1 from a pick. Under the 3:1 0113 asks of the navigation’s highlight and, in dark, under its 7:1 for the words: in Mono the navigation would read like a tab.', mono('C'));
+  option('g-mono', 'mono', 'D', 'Today',
+    'The navigation’s highlight in Mono is #3b3b3b (light) and #d4d4d4 (dark), 1.2 to 1.3:1 from a pick (#2e2e2e, #ededed) and 1.5 to 1.9:1 from the filled main button. The last phone is Settings with a blue accent, the look the other options aim for. Nothing changes.', mono('D', [show('settings', 'light', 'blue', '', 'Settings, light, blue accent', 'D')]), 'Today');
+
+  option('g-toggle', 'toggle', 'A', 'Every Pressed Toggle Inverts',
+    'One look for every tonal toggle, words or icon, accent or neutral: it rests on the neutral fill and, pressed, takes the inverted pill, as a chip and a button group’s option do (what you set, 0124). Today a neutral toggle already does; an accent tonal toggle presses to the accent’s secondary tone instead (a second accent selection with a seed, against 0070). Unmistakable: pressed stands 10.5:1 (light) and 10.8:1 (dark) from unpressed, words 12.1:1 and 11.6:1. The cost is weight: a table column of toggles becomes black slabs, so a column of on/off states should be a checkbox column (as the button README says), and toggles stay for a few choices on their own.', toggles('A'));
+  option('g-toggle', 'toggle', 'B', 'A Quieter Pressed Toggle',
+    'Pressed takes the strong neutral of tabs and rows (the text color at 34% light, 25% dark, over what it sits on), words in the text color and a step heavier; it rests on the neutral fill. Calm in a table. But pressed stands only 1.7 to 1.8:1 from unpressed in light and 1.3 to 1.5:1 in dark (on a page and in a pane): the “hard to tell what is selected” problem that 0105 and 0111 fixed for chips and groups, which keep 3:1 or more.', toggles('B'));
+  option('g-toggle', 'toggle', 'C', 'Today',
+    'A neutral tonal toggle inverts (the black slab of #21); an accent tonal toggle presses to the accent’s secondary tone: in Mono a mid gray (#5e5e5e on #d6d6d6 unpressed, 4.5:1 apart in light; 5.6:1 in dark), with a seed a muted accent beside the navigation’s. Two looks for one kind of thing. Nothing changes.', toggles('C'), 'Today');
+
+  option('g-glass', 'glass', 'A', 'Keep 0125: the Solid Inverted Row',
+    'What 2.2.1 shipped: the picked row is solid, the inverted neutral with its words, the pair chips and button groups wear. From the menu’s glass: light 12.2:1 over a white backdrop and 6.5:1 over black; dark 6.2:1 over white and 15.4:1 over black; words 12.1:1 (light) and 11.6:1 (dark). The only option that stands 3:1 or more everywhere. The cost: in light mode it is a dark row in a light menu, as heavy as a selected chip, and it is an opaque patch on glass, which 0043 had ruled out.', glass('A'), 'Today');
+  option('g-glass', 'glass', 'B', 'A Lighter Solid Neutral and a Check',
+    'The picked row takes the raised gray (#e2e2e2 light, #333333 dark), words in the text color, and a check mark at its end. From the glass: light 1.17:1 over white, 1.61:1 over black; dark 1.73:1 over white, 1.43:1 over black. So the fill alone is barely there (under 0125’s 3:1) and the check mark carries the pick: 13.8:1 (light) and 10.8:1 (dark) on the fill.', glass('B'));
+  option('g-glass', 'glass', 'C', 'The Strong Neutral, Solid, With a Check',
+    'The tabs’ strong neutral mixed into the glass’s own tint and made solid (#a6a6a6 light, #525252 dark), words in the text color, and a check mark. From the glass: light 2.21:1 over white, 1.17:1 over black; dark 1.07:1 over white (the case you flagged), 2.30:1 over black. Words and check 7.3:1 (light) and 6.7:1 (dark).', glass('C'));
+  option('g-glass', 'glass', 'D', 'A Check Mark Only',
+    'No fill: the picked row has heavier words and a check mark at its end, as a check item in a menu has today. Fill 1.0:1 from the glass by definition; the check mark on the glass is 16.2:1 over white and 8.6:1 over black (light), 6.2:1 and 15.4:1 (dark). Quiet and clear when you read the rows, but at a glance the pick is a small mark, not a shape (before 0125 the thin tint was 1.2 to 1.3:1 from the glass).', glass('D'));
+
+  S4Review.page('mono-selection');
+})();
+</script>
+</body>
+</html>

@@ -55,7 +55,7 @@
      (positioned, the scroller). [data-s4copy] is the mark copy.js leaves on a table it wired. */
   .s4-copy-shape { position: absolute; inset: 0; pointer-events: none; }   /* at the start corner (its size is set) */
   .s4-copy-flash { z-index: -1; --_n: calc(var(--s4-selection-neutral-opacity) * 1.5); }
-  :has(> [data-s4copy]) { isolation: isolate; }
+  [data-s4copy-host] { isolation: isolate; }   /* the table's parent, where the shapes go (copy.js) */
   .s4-table:is([data-copy-cells], [data-copy-range]) tr[tabindex]:not(:focus-visible) { --_state: 0; }
   .s4-table[data-s4-copied="rows"] tbody tr:is([aria-selected], :has(> [data-check] :checked)) { background: none; color: inherit; }
   .s4-table[data-s4copy] td[tabindex]:not([data-pin]) { position: relative; }

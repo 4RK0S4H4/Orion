@@ -46,7 +46,7 @@ scrollbar's look and the text selection color are the owner's lab (GitHub #36) a
   as a whole; the gutter left a 15px strip beside its title bar, so Close was not in the window's corner), not on a website:
   with the gutter Chrome sizes `vw` without it once styles are worked out again, so the fluid site type reflowed by a pixel
   at the first click (the scrollbars pass caught it on the landing, pricing and hub pages).
-- **A modal locks the page:** `html:has(:modal) { overflow: hidden }`. The wheel or a finger outside a modal dialog or panel
+- **A modal locks the page:** `html:has(dialog:modal) { overflow: hidden }`. The wheel or a finger outside a modal dialog or panel
   no longer scrolls the page behind the scrim. While it is locked the page keeps the scrollbar's room where there is a
   pointer (`scrollbar-gutter: stable`; not in a desktop window, which has no scrollbar and whose Close must stay in its corner), so nothing behind the
   scrim shifts 15px (the scrollbars pass caught every component page with a dialog doing it). A modeless panel (`data-modeless`) is
@@ -107,7 +107,7 @@ What a classic scrollbar covers, and its square track in a round corner, is #37'
 - One `box-shadow` (autofill), recorded above as 0104's only exception.
 - An app shell keeps its page gutter even when its view is short: on Windows a 15px strip of the page color sits where the
   scrollbar would be. The rail's items show no scrollbar (they scroll by wheel, finger and keyboard).
-- `html:has(:modal)` asks the browser to watch the root for a modal; it changes only when a modal opens or closes.
+- `html:has(dialog:modal)` asks the browser to watch the root for a modal; it changes only when a modal opens or closes.
 
 ## Not built here
 The scrollbar's look, the text selection color (the lab, GitHub #36, then #37), a glass select without a script, and the raw

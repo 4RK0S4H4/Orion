@@ -41,7 +41,7 @@
   /* A: the accent's own container tone, deepened toward the accent, label and icon on it */
   .ns-phone[data-opt="nA"] :is(.s4-nav-bar, .s4-nav-rail-items) > .s4-nav-pill,
   .ns-desk[data-opt="nA"] :is(.s4-nav-bar, .s4-nav-rail-items) > .s4-nav-pill {
-    background: color-mix(in srgb, var(--md-sys-color-primary) 24%, var(--md-sys-color-primary-container));
+    --_wf: color-mix(in srgb, var(--md-sys-color-primary) 24%, var(--md-sys-color-primary-container));
   }
   .ns-phone[data-opt="nA"] :is(.s4-nav-bar, .s4-nav-rail-items) > .s4-nav-item[aria-current]:not([aria-current="false"]),
   .ns-desk[data-opt="nA"] :is(.s4-nav-bar, .s4-nav-rail-items) > .s4-nav-item[aria-current]:not([aria-current="false"]) {
@@ -50,7 +50,7 @@
   }
   /* C: the inverted neutral pill (no accent at all) */
   .ns-phone[data-opt="nC"] :is(.s4-nav-bar, .s4-nav-rail-items) > .s4-nav-pill,
-  .ns-desk[data-opt="nC"] :is(.s4-nav-bar, .s4-nav-rail-items) > .s4-nav-pill { background: var(--md-sys-color-inverse-surface); }
+  .ns-desk[data-opt="nC"] :is(.s4-nav-bar, .s4-nav-rail-items) > .s4-nav-pill { --_wf: var(--md-sys-color-inverse-surface); }   /* the highlight is a moving window since round 130 (0126): its fill is --_wf */
   .ns-phone[data-opt="nC"] :is(.s4-nav-bar, .s4-nav-rail-items) > .s4-nav-item[aria-current]:not([aria-current="false"]),
   .ns-desk[data-opt="nC"] :is(.s4-nav-bar, .s4-nav-rail-items) > .s4-nav-item[aria-current]:not([aria-current="false"]) {
     --_fg: var(--md-sys-color-inverse-on-surface);

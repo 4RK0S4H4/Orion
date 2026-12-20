@@ -79,6 +79,8 @@ const ORIGIN = 'http://127.0.0.1:' + server.address().port;
 /* ---------- helpers installed in every page ---------- */
 function installHelpers() {
   window.__h = {
+    /* a moving window (decision 0126): what shows is where its squares overlap */
+    win(el) { const r = el.getBoundingClientRect(); if (!el.classList.contains('s4-win')) return r; let l = r.left, t = r.top, R = r.right, B = r.bottom; for (const n of el.querySelectorAll('s4-w1, s4-w2, s4-w3')) { const q = n.getBoundingClientRect(); l = Math.max(l, q.left); t = Math.max(t, q.top); R = Math.min(R, q.right); B = Math.min(B, q.bottom); } return new DOMRect(l, t, R - l, B - t); },
     vis(el) { if (!el.isConnected) return false; const r = el.getBoundingClientRect(), cs = getComputedStyle(el); return r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && cs.display !== 'none' && !el.closest('[hidden], [inert], [data-s4-skip], iframe'); },
     tag(el) { let s = el.tagName.toLowerCase(); if (el.id) s += '#' + el.id; else if (el.className && typeof el.className === 'string') s += '.' + el.className.trim().split(/\s+/).slice(0, 2).join('.'); const t = (el.getAttribute('aria-label') || el.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 24); return t ? s + ' "' + t + '"' : s; },
     /* the rectangle of an element's own text */
@@ -321,22 +323,21 @@ function dirflipAudit() {
   for (const g of document.querySelectorAll('.s4-button-group[data-s4-ink]')) {
     const ink = g.querySelector(':scope > .s4-button-group-ink'), b = g.querySelector(':scope > [aria-pressed="true"]');
     if (!ink || ink.hidden || !b || !h.vis(g)) continue;
-    const gr = g.getBoundingClientRect(), br = b.getBoundingClientRect();
-    const d = Math.abs(parseFloat(ink.style.getPropertyValue('--_left')) - (br.left - gr.left - g.clientLeft));
+    const br = b.getBoundingClientRect(), d = Math.abs(h.win(ink.lastElementChild).left - br.left);
     if (!(d <= 1.5)) out.push(`the Ink Track pill is ${Math.round(d)}px from its selected option after dir changed: ${h.tag(g)}`);
   }
   /* the sliding nav highlight sits inside the current item */
   for (const pill of document.querySelectorAll('.s4-nav-bar > .s4-nav-pill, .s4-nav-rail-items > .s4-nav-pill')) {
     const cur = pill.parentElement.querySelector('.s4-nav-item[aria-current]:not([aria-current="false"])');
     if (!cur || !h.vis(cur) || !pill.getClientRects().length) continue;
-    const p = pill.getBoundingClientRect(), r = cur.getBoundingClientRect();
+    const p = h.win(pill), r = cur.getBoundingClientRect();
     if (Math.abs((p.left + p.width / 2) - (r.left + r.width / 2)) > 2) out.push(`the nav highlight is ${Math.round(Math.abs((p.left + p.width / 2) - (r.left + r.width / 2)))}px off its current item after dir changed: ${h.tag(pill.parentElement)}`);
   }
   /* the tabs indicator is under the selected tab */
   for (const l of document.querySelectorAll('.s4-tabs')) {
     const ind = l.querySelector(':scope > .s4-tabs-indicator, .s4-tabs-indicator'), t = l.querySelector('.s4-tab[aria-selected="true"]');
     if (!ind || !t || !h.vis(t) || !ind.getClientRects().length) continue;
-    const p = ind.getBoundingClientRect(), r = t.getBoundingClientRect();
+    const p = h.win(ind), r = t.getBoundingClientRect();
     if (Math.abs((p.left + p.width / 2) - (r.left + r.width / 2)) > 2) out.push(`the tabs indicator is ${Math.round(Math.abs((p.left + p.width / 2) - (r.left + r.width / 2)))}px off its tab after dir changed: ${h.tag(l)}`);
   }
   return out;
@@ -423,7 +424,7 @@ function ringInfo() {
      (decision 0114); measured as the indicator's own ring was, against what is behind the item. The current destination's
      ring is drawn inside its highlight (GitHub #33): measured against the highlight */
   const ind = el.matches('.s4-nav-item') && el.querySelector(':scope > .s4-nav-indicator');
-  if (ind) { const bs = getComputedStyle(ind, '::after'), bw = parseFloat(bs.outlineWidth) || 0; if (bs.display !== 'none' && bs.outlineStyle !== 'none' && bw >= 1) { const col = h.parse(bs.outlineColor), pill = el.matches('[aria-current]:not([aria-current="false"])') && parseFloat(bs.outlineOffset) < 0 && el.parentElement.querySelector(':scope > .s4-nav-pill'), back = pill ? h.over(h.parse(getComputedStyle(pill).backgroundColor), h.behind(el)) : h.behind(el); return { width: bw, contrast: h.contrast(col[3] < 1 ? h.over(col, back) : col, back), rect: el.getBoundingClientRect() }; } }
+  if (ind) { const bs = getComputedStyle(ind, '::after'), bw = parseFloat(bs.outlineWidth) || 0; if (bs.display !== 'none' && bs.outlineStyle !== 'none' && bw >= 1) { const col = h.parse(bs.outlineColor), pill = el.matches('[aria-current]:not([aria-current="false"])') && parseFloat(bs.outlineOffset) < 0 && el.parentElement.querySelector(':scope > .s4-nav-pill'), back = pill ? h.over(h.parse(getComputedStyle(pill.querySelector(':scope > s4-w1 > s4-w2 > s4-w3') || pill).backgroundColor), h.behind(el)) : h.behind(el);   /* a moving window's fill (decision 0126) */ return { width: bw, contrast: h.contrast(col[3] < 1 ? h.over(col, back) : col, back), rect: el.getBoundingClientRect() }; } }
   /* a control that shows focus by a changed fill, not a ring (menu items, rows) */
   return { width: 0, contrast: 0, rect: el.getBoundingClientRect(), none: true };
 }

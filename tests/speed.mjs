@@ -16,9 +16,10 @@
    virtual table), the dashboard, data-table and list-detail templates, the docs template's keymap layer switch (the site bundle's
    [data-period] switch rolls 47 keys), and tests/fixtures/speed-tabs.html, a stand-in for an owner's app whose views draw
    themselves again each time they are shown (its own repository is private and CI checks out only Orion).
-   The guard: medians over several runs, each interaction held to its budgets (BUDGETS below: input to next paint and long tasks
-   at 390 and 6x in yardsticks of the machine's speed, forced layouts and layouts at rest at 390 and 4x); and the known-bad page tests/fixtures/bad-speed-thrash.html (a read-after-write
-   loop) must fail them, or the guard has gone blind.
+   The guard: medians over several runs, each interaction held to its budgets (below: input to next paint and long tasks at 390
+   and 6x in yardsticks of the machine's speed; style recalculations, elements restyled, forced layouts and layouts at rest at
+   390 and 4x; 1.75 times what each measured in round 130, so a twofold regression fails); and the known-bad page
+   tests/fixtures/bad-speed-thrash.html (a read-after-write loop) must fail them on input to next paint, or the guard has gone blind.
    Usage: node tests/speed.mjs [--report] [--only=text] [--repeats=5] [--conditions=390x4,390x6,1280]
      --report   print the tables and the verdicts, exit 0 even over budget (the bad page must still be caught)
    SPEED_ROOT=<dir> serves another checkout (to measure before and after side by side). */
@@ -32,6 +33,7 @@ const args = Object.fromEntries(process.argv.slice(2).map((a) => { const m = a.m
 const REPORT = !!args.report;
 const REPEATS = Math.max(1, +args.repeats || 5);
 const ONLY = typeof args.only === 'string' ? args.only : '';
+const SELECTORS = !!args.selectors;   /* one more traced run per interaction at 390x4 with CSS selector stats: the selectors that cost the most style time */
 const root = resolve(process.env.SPEED_ROOT || join(dirname(fileURLToPath(import.meta.url)), '..'));
 let pw;
 try { pw = await import('playwright'); } catch { try { pw = createRequire(resolve('x.js'))('playwright'); } catch { pw = createRequire(import.meta.url)('playwright'); } }
@@ -53,22 +55,40 @@ const CONDITIONS = typeof args.conditions === 'string' ? ALL_CONDITIONS.filter((
 const SETTLE = 1000;   /* ms watched after each input: long tasks, layouts and script in that window belong to the interaction */
 
 /* ---------- budgets ----------
-   inp and long: medians at 390x6, in yardsticks (the machine's own speed under that throttle, measured first; about 68 ms on a
-   GitHub runner, so 6 is about 400 ms there); forced: forced layouts in one traced run at 390x4, a count that does not depend on
-   the machine. Set in round 117 at about two to three times what each interaction measured after its fixes, so CI machines
-   that differ do not fail them, and a real regression (thrash, a loop that lays out, a storm) does. DEFAULT applies to all. */
-const DEFAULT = { inp: 6, long: 10, forced: 12, rest: 10 };   /* rest: layouts in a second with nothing touched, at 390x4 (0 after round 117; 48 before, from the loading bar) */
-const BUDGETS = {
-  'showcase: nav destination': { forced: 14 },                   /* 8: the pill, the shared axis, the title, the scroll to top */
-  'showcase: button group': { inp: 8 },                          /* 3.6 */
-  'showcase: typing': { forced: 15 },                            /* 9, all the browser's own (text input lays out) */
-  'showcase: scroll table': { forced: 14 },                      /* 8: one a frame, the table's edge cue */
-  'dashboard: nav destination': { forced: 14 },                  /* 8 */
-  'data-table: search typing': { long: 14, forced: 24 },         /* 7.4 yardsticks of long tasks; 17 forced over three keys */
-  'data-table: sort column': { inp: 9 },                         /* 4.5 */
-  'docs: keymap layer switch': { forced: 6 },                    /* 2 (34 before round 117) */
+   inp and long: medians at 390x6, in yardsticks (the machine's own speed under that throttle, measured first; 70 to 100 ms
+   on a GitHub runner); styles (style recalculations), restyled (elements restyled, all recalculations added up) and forced
+   (forced layouts): one traced run at 390x4, counts that do not depend on the machine; rest: layouts in a second with nothing
+   touched. Round 130 (GitHub #34, decision 0126): every interaction is held to 1.75 times what it measured after round 130
+   (MEASURED, medians of three CI machines), so a twofold regression in any of them fails, with a floor where a number is too
+   small or too noisy to double cleanly (half a yardstick of input to next paint, two of long tasks, 2 forced layouts, 10
+   recalculations, 50 elements). The round's own base fails them (the button group, tabs, nav). DEFAULT holds anything not
+   measured here, and the known-bad page, which must fail it on input to next paint (thrash: about 2.5 yardsticks) as well as
+   on forced layouts and recalculations. */
+const DEFAULT = { inp: 1.6, long: 4, forced: 12, rest: 10, styles: 60, restyled: 2000 };
+const MEASURED = {   /* inp, long (yardsticks at 390x6; the larger of two three-machine medians), styles, restyled, forced (390x4) */
+  'showcase: nav destination': [1.15, 4.42, 53, 781, 8],
+  'showcase: button group': [1.45, 0.94, 70, 1195, 0],
+  'showcase: tabs': [2.16, 2.51, 73, 1120, 5],
+  'showcase: typing': [0.23, 0.7, 16, 1254, 9],
+  'showcase: open menu': [1.82, 1.6, 31, 1170, 4],
+  'showcase: open panel': [2.95, 2.71, 33, 1460, 4],
+  'showcase: scroll list': [0, 0, 17, 205, 0],
+  'showcase: scroll table': [0, 0, 16, 8, 8],
+  'dashboard: nav destination': [0.92, 0.68, 38, 334, 8],
+  'dashboard: button group': [0.57, 0, 21, 198, 0],
+  'data-table: search typing': [2.38, 6.96, 67, 1450, 17],
+  'data-table: sort column': [3.75, 3.38, 25, 1428, 2],
+  'data-table: scroll table': [0, 5.11, 6, 0, 6],
+  'list-detail: open item': [1.03, 0.63, 34, 159, 3],
+  'list-detail: scroll list': [0, 0, 7, 116, 0],
+  'docs: keymap layer switch': [1.36, 0.83, 27, 687, 2],
+  'app stand-in: tab switch': [1.35, 1.85, 49, 487, 7],
 };
-const budget = (id) => Object.assign({}, DEFAULT, BUDGETS[id] || {});
+const budget = (id) => {
+  const m = MEASURED[id]; if (!m) return Object.assign({}, DEFAULT);
+  const k = 1.75, up = (v, floor, step) => Math.max(floor, Math.ceil(v * k / step) * step);
+  return { inp: up(m[0], 0.5, 0.1), long: up(m[1], 2, 0.1), styles: up(m[2], 10, 1), restyled: up(m[3], 50, 10), forced: up(m[4], 2, 1), rest: DEFAULT.rest };
+};
 
 /* ---------- what is measured in the page ---------- */
 const PROBE = () => {
@@ -123,7 +143,13 @@ const INTERACTIONS = [
   { id: 'list-detail: open item', page: 'templates/list-detail.html', kind: 'tap', target: (p) => find(p, '#rl-list .s4-list-item[aria-selected="false"]'), after: async (p) => { if (await p.evaluate(() => !!document.querySelector('.s4-split[data-open]') && innerWidth < 840)) await back(p); else await sleep(300); } },
   { id: 'list-detail: scroll list', page: 'templates/list-detail.html', kind: 'scroll', target: (p) => find(p, '#rl-list') },
   { id: 'docs: keymap layer switch', page: 'templates/docs.html', kind: 'tap', target: (p) => find(p, '.ml-keymap .s4-button-group > button[aria-pressed="false"]') },
+  /* decision 0115's question (GitHub #34): what a rail section title's padding, opening and closing with the edge on Morph,
+     costs beside the rail's own moving width; the same toggle with the titles' padding snapping (not animated) beside it */
+  { id: 'desktop-app: rail toggle', page: 'templates/desktop-app.html', kind: 'tap', info: true, target: (p) => find(p, '.s4-nav-rail [data-rail-toggle]'), after: () => sleep(300) },
+  { id: 'desktop-app: rail toggle, titles snap', page: 'templates/desktop-app.html?titles-snap', kind: 'tap', info: true, setup: (p) => p.addStyleTag({ content: '.s4-nav-rail .s4-nav-rail-title { transition: opacity var(--s4-motion-state) !important }' }), target: (p) => find(p, '.s4-nav-rail [data-rail-toggle]'), after: () => sleep(300) },
   { id: 'app stand-in: tab switch', page: 'tests/fixtures/speed-tabs.html', kind: 'tap', target: (p, c, i) => find(p, NAV, navCycle[i % 5]), after: () => sleep(300) },
+  /* the same app on Orion 1.3.0, the release it ships today (releases/1.3.0): measured beside it, never held to a budget */
+  { id: 'app stand-in on 1.3.0: tab switch', page: 'tests/fixtures/speed-tabs.html?orion=1.3.0', kind: 'tap', info: true, target: (p, c, i) => find(p, NAV, navCycle[i % 5]), after: () => sleep(300) },
   { id: 'known bad: layout thrash', page: 'tests/fixtures/bad-speed-thrash.html', kind: 'tap', bad: true, target: (p) => find(p, '#thrash') },
 ].filter((x) => !ONLY || x.id.includes(ONLY) || x.bad);
 
@@ -149,6 +175,29 @@ function forcedFrom(buf) {
     if (isLayout) hits.push({ k, name: e.name, start, stack: top((e.args && e.args.beginData && e.args.beginData.stackTrace) || (e.args && e.args.data && e.args.data.stackTrace)) });
     else (spans[k] = spans[k] || []).push([start, end, label(e)]);
   }
+  /* every style recalculation in the run (not only the forced ones): how many, and how many elements each restyled (the
+     cost a broad :has() or an inherited custom property change shows up in); and, with --selectors, the selectors that cost */
+  let recalcs = 0, restyled = 0;
+  const sizes = [], why = {};
+  const sel = {};
+  for (const e of evs) {
+    if (!mains.has(e.pid + ':' + e.tid)) continue;
+    if (e.name === 'UpdateLayoutTree' && (e.ph === 'X' || e.ph === 'E')) {
+      const a = e.args || {}, n = a.elementCount ?? (a.endData && a.endData.elementCount) ?? (a.data && a.data.elementCount);
+      recalcs++; if (typeof n === 'number') { restyled += n; sizes.push(n); }
+    }
+    /* why elements were restyled (invalidation tracking, with --selectors): reason and node, counted */
+    if (/InvalidationTracking$/.test(e.name) && e.args && e.args.data) {
+      const d = e.args.data, k = `${e.name.replace(/InvalidationTracking$/, '')}: ${d.reason || d.invalidationList && JSON.stringify(d.invalidationList).slice(0, 120) || '?'} @ ${d.nodeName || '?'}${d.subtree ? ' (subtree)' : ''}`;
+      why[k] = (why[k] || 0) + 1;
+    }
+    if (e.name === 'SelectorStats' && e.args && e.args.selector_stats) {
+      for (const t of e.args.selector_stats.selector_timings || []) {
+        const k = t.selector, o = sel[k] || (sel[k] = { us: 0, attempts: 0, matches: 0 });
+        o.us += t['elapsed (us)'] ?? t.elapsed_us ?? t.elapsed ?? 0; o.attempts += t.match_attempts || 0; o.matches += t.match_count || 0;
+      }
+    }
+  }
   let layouts = 0, styles = 0, allLayouts = 0;
   const where = {};   /* who forced the layouts: the script's top frame, else the innermost script around it */
   for (const h of hits) {
@@ -157,7 +206,7 @@ function forcedFrom(buf) {
     if (!h.stack && !around) continue;
     if (h.name === 'Layout') { layouts++; const w = h.stack || around[2]; where[w] = (where[w] || 0) + 1; } else styles++;
   }
-  return { layouts, styles, allLayouts, where };
+  return { layouts, styles, allLayouts, where, recalcs, restyled, sel, big: sizes.sort((a, b) => b - a).slice(0, 4), why };
 }
 
 /* the source around file:line:col of a top frame, so a forced layout names its code in the log */
@@ -176,7 +225,7 @@ async function run(p, cdp, cond, x, i, browser, traced) {
   if (!at) return null;
   await sleep(150);   /* the scroll into view settles before the input */
   if (x.kind === 'scroll') await p.mouse.move(at.x, at.y);
-  if (traced) await browser.startTracing(p, { categories: TRACE_CATS });
+  if (traced) await browser.startTracing(p, { categories: traced === 'selectors' ? [...TRACE_CATS, 'disabled-by-default-blink.debug', 'disabled-by-default-devtools.timeline.invalidationTracking'] : TRACE_CATS });
   const m0 = await metrics(cdp);
   const from = await p.evaluate(() => { const S = window.__sp; S.mark = performance.now(); if (S.startFrames) S.startFrames(); return S.mark; });
   if (x.kind === 'tap') await tapAt(p, cond, at);
@@ -264,7 +313,7 @@ for (const cond of CONDITIONS) {
       let idle = null;
       if (cond.trace) {
         const a0 = await metrics(cdp); await sleep(1000); const a1 = await metrics(cdp);
-        idle = { layouts: a1.LayoutCount - a0.LayoutCount, ms: (a1.LayoutDuration - a0.LayoutDuration) * 1000, anims: await p.evaluate(() => document.getAnimations().filter((a) => a.playState === 'running').map((a) => {
+        idle = { layouts: a1.LayoutCount - a0.LayoutCount, ms: (a1.LayoutDuration - a0.LayoutDuration) * 1000, styles: a1.RecalcStyleCount - a0.RecalcStyleCount, styleMs: (a1.RecalcStyleDuration - a0.RecalcStyleDuration) * 1000, anims: await p.evaluate(() => document.getAnimations().filter((a) => a.playState === 'running').map((a) => {
           const t = a.effect && a.effect.target, kf = a.effect && a.effect.getKeyframes ? a.effect.getKeyframes() : [];
           const props = [...new Set(kf.flatMap((k) => Object.keys(k)))].filter((k) => !['offset', 'easing', 'composite', 'computedOffset'].includes(k));
           const name = t ? t.tagName.toLowerCase() + (t.id ? '#' + t.id : '') + (typeof t.className === 'string' && t.className.trim() ? '.' + t.className.trim().split(/\s+/).slice(0, 2).join('.') : '') : '?';
@@ -275,6 +324,14 @@ for (const cond of CONDITIONS) {
       for (let i = 0; i < REPEATS; i++) { const r = await run(p, cdp, cond, x, i, browser, false); if (r) runs.push(r); }
       let trace = null;
       if (cond.trace && runs.length) { const r = await run(p, cdp, cond, x, REPEATS, browser, true); trace = r && r.trace; }
+      if (SELECTORS && cond.id === '390x4' && runs.length) {
+        const r = await run(p, cdp, cond, x, REPEATS + 1, browser, 'selectors'), sel = r && r.trace && r.trace.sel;
+        const top = sel ? Object.entries(sel).sort((a, b) => b[1].us - a[1].us).slice(0, 12) : [];
+        if (top.length) console.log(`     ${x.id}: style time by selector (one run, selector stats on; ${r.trace.recalcs} recalcs, ${r.trace.restyled} elements):\n` + top.map(([k, o]) => `       ${String(Math.round(o.us / 1000 * 10) / 10).padStart(6)} ms  ${String(o.attempts).padStart(7)} tries  ${String(o.matches).padStart(5)} hits  ${k.slice(0, 150)}`).join('\n'));
+        else console.log(`     ${x.id}: no selector stats in the trace`);
+        const why = r && r.trace && Object.entries(r.trace.why).sort((a, b) => b[1] - a[1]).slice(0, 14);
+        if (why && why.length) console.log(`     ${x.id}: why elements were restyled (invalidation tracking):\n` + why.map(([k, n]) => `       ${String(n).padStart(5)}  ${k.slice(0, 200)}`).join('\n'));
+      }
       await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
       if (!runs.length) { console.log(`  skip  ${x.id}: nothing to act on at this width`); continue; }
       const s = {
@@ -283,8 +340,10 @@ for (const cond of CONDITIONS) {
         layouts: median(runs.map((r) => r.layouts)), styles: median(runs.map((r) => r.styles)), layoutMs: median(runs.map((r) => r.layoutMs)), scriptMs: median(runs.map((r) => r.scriptMs)),
         styleMs: median(runs.map((r) => r.styleMs)), jank: median(runs.map((r) => r.frames && r.frames.jank)), maxFrame: median(runs.map((r) => r.frames && r.frames.max)),
         forced: trace ? trace.layouts : null, forcedStyles: trace ? trace.styles : null, n: runs.length, rest: idle ? idle.layouts : null,
+        restyled: trace ? trace.restyled : null, restStyles: idle ? idle.styles : null, restStyleMs: idle ? idle.styleMs : null,
       };
       results[cond.id][x.id] = s;
+      if (trace && trace.restyled > 400) console.log(`     ${x.id}: ${trace.recalcs} style recalculations restyled ${trace.restyled} elements; the largest ${trace.big.join(', ')}`);
       if (trace && trace.layouts > 3) {
         const top = Object.entries(trace.where).sort((a, b) => b[1] - a[1]).slice(0, 4);
         for (const [w, n] of top) console.log(`     ${x.id}: ${n} forced layout(s) from ${w}${snippet(x.page, w)}`);
@@ -312,10 +371,10 @@ for (const cond of CONDITIONS) {
 
   /* the table */
   const f = (v, unit = '') => (v == null ? '-' : v === 0 && unit === 'inp' ? '<16' : String(Math.round(v)));
-  const rows = [['interaction', 'inp', 'inp max', 'paint', 'long n', 'long ms', 'layouts', 'styles', 'forced', 'forced st', 'layout ms', 'style ms', 'script ms', 'jank/max frame', 'at rest']];
+  const rows = [['interaction', 'inp', 'inp max', 'paint', 'long n', 'long ms', 'layouts', 'styles', 'forced', 'forced st', 'layout ms', 'style ms', 'script ms', 'jank/max frame', 'at rest', 'rest st', 'restyled']];
   for (const x of INTERACTIONS) {
     const s = results[cond.id][x.id]; if (!s) continue;
-    rows.push([x.id, f(s.inp, 'inp'), f(s.inpMax, 'inp'), f(s.paint), f(s.longN), f(s.longMs), f(s.layouts), f(s.styles), f(s.forced), f(s.forcedStyles), f(s.layoutMs), f(s.styleMs), f(s.scriptMs), s.jank == null ? '-' : `${f(s.jank)}/${f(s.maxFrame)}`, f(s.rest)]);
+    rows.push([x.id, f(s.inp, 'inp'), f(s.inpMax, 'inp'), f(s.paint), f(s.longN), f(s.longMs), f(s.layouts), f(s.styles), f(s.forced), f(s.forcedStyles), f(s.layoutMs), f(s.styleMs), f(s.scriptMs), s.jank == null ? '-' : `${f(s.jank)}/${f(s.maxFrame)}`, f(s.rest), s.restStyles == null ? '-' : `${f(s.restStyles)}/${f(s.restStyleMs)}ms`, f(s.restyled)]);
   }
   const w = rows[0].map((_, c) => Math.max(...rows.map((r) => r[c].length)));
   for (const [k, r] of rows.entries()) { console.log('  ' + r.map((v, c) => (c ? v.padStart(w[c]) : v.padEnd(w[c]))).join('  ')); if (!k) console.log('  ' + w.map((n) => '-'.repeat(n)).join('  ')); }
@@ -323,7 +382,7 @@ for (const cond of CONDITIONS) {
 
 /* ---------- verdicts ---------- */
 const Y = yard['390x6'] || 68;
-console.log(`\n=== budgets (inp and long: 390x6 medians in yardsticks of ${Math.round(Y)} ms; forced: 390x4 traced run) ===`);
+console.log(`\n=== budgets (inp and long: 390x6 medians in yardsticks of ${Math.round(Y)} ms; recalculations, elements restyled, forced layouts: 390x4) ===`);
 let badCaught = null;
 for (const x of INTERACTIONS) {
   const b = budget(x.id), s6 = results['390x6'] && results['390x6'][x.id], s4 = results['390x4'] && results['390x4'][x.id];
@@ -331,9 +390,12 @@ for (const x of INTERACTIONS) {
   if (s6 && s6.inp != null && x.kind !== 'scroll' && s6.inp > b.inp * Y) over.push(`input to next paint ${Math.round(s6.inp)} ms (${y(s6.inp)} yardsticks) > ${b.inp}`);
   if (s6 && s6.longMs > b.long * Y) over.push(`long tasks ${Math.round(s6.longMs)} ms (${y(s6.longMs)} yardsticks) > ${b.long}`);
   if (s4 && s4.forced != null && s4.forced > b.forced) over.push(`forced layouts ${s4.forced} > ${b.forced}`);
+  if (s4 && s4.styles != null && s4.styles > b.styles) over.push(`${s4.styles} style recalculations > ${b.styles}`);
+  if (s4 && s4.restyled != null && s4.restyled > b.restyled) over.push(`${s4.restyled} elements restyled > ${b.restyled}`);
   if (s4 && s4.rest != null && s4.rest > b.rest) over.push(`${s4.rest} layouts a second at rest > ${b.rest}`);
   if (!s6 && !s4) { console.log(`  -     ${x.id}: not measured under throttle`); continue; }
-  if (x.bad) { badCaught = over.length > 0; console.log(`  ${badCaught ? 'ok  ' : 'FAIL'}  ${x.id}: the guard ${badCaught ? 'catches it (' + over.join('; ') + ')' : 'does not catch it: the budgets are blind to thrash'}`); continue; }
+  if (x.info) { console.log(`  info  ${x.id}: measured, not held to a budget${over.length ? ' (over: ' + over.join('; ') + ')' : ''}`); continue; }
+  if (x.bad) { badCaught = over.some((o) => o.startsWith('input to next paint')); console.log(`  ${badCaught ? 'ok  ' : 'FAIL'}  ${x.id}: the guard ${badCaught ? 'catches it (' + over.join('; ') + ')' : 'does not catch it on input to next paint: the budgets are blind to thrash' + (over.length ? ' (' + over.join('; ') + ')' : '')}`); continue; }
   console.log(`  ${over.length ? (REPORT ? 'OVER' : 'FAIL') : 'ok  '}  ${x.id}${over.length ? ': ' + over.join('; ') : ''}`);
   if (over.length) problems.push(`${x.id}: ${over.join('; ')}`);
 }

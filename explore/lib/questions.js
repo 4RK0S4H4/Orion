@@ -517,5 +517,16 @@ window.S4_REVIEW_DEMOS = [
       { id: 'motion', label: 'Selection motion', help: 'One sliding fill, or rows that fill in place.',
         options: [{ v: 'A', label: 'Strips Slide, Rows Fill in Place' }, { v: 'B', label: 'One Sliding Fill, Rows Too' }, { v: 'Other', label: 'Describe in notes' }] }
     ]
+  },
+  {
+    id: 'mono-selection', title: 'Selection in Mono, Toggles and the Pick on Glass', href: 'explore/review-mono-selection.html',
+    questions: [
+      { id: 'mono', label: 'Mono: where you are and what you pick', help: 'With no accent, the navigation, the filled button and every pick are near-black.',
+        options: [{ v: 'A', label: 'A Mid Gray for Where You Are' }, { v: 'B', label: 'Picks One Step Lighter' }, { v: 'C', label: 'The Tabs\u2019 Strong Neutral for Where You Are' }, { v: 'D', label: 'Today' }, { v: 'Other', label: 'Describe in notes' }] },
+      { id: 'toggle', label: 'Standalone toggles', help: 'A pressed tonal toggle on its own: the inverted pill or a quieter fill.',
+        options: [{ v: 'A', label: 'Every Pressed Toggle Inverts' }, { v: 'B', label: 'A Quieter Pressed Toggle' }, { v: 'C', label: 'Today' }, { v: 'Other', label: 'Describe in notes' }] },
+      { id: 'glass', label: 'The pick on glass', help: 'How a picked row in a glass menu looks (decision 0125).',
+        options: [{ v: 'A', label: 'Keep 0125: the Solid Inverted Row' }, { v: 'B', label: 'A Lighter Solid Neutral and a Check' }, { v: 'C', label: 'The Strong Neutral, Solid, With a Check' }, { v: 'D', label: 'A Check Mark Only' }, { v: 'Other', label: 'Describe in notes' }] }
+    ]
   }
 ];

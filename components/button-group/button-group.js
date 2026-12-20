@@ -88,13 +88,13 @@ S4.register('button-group', function (scope) {
     var ink = g.insertBefore(document.createElement('span'), g.firstChild), placed = false;
     ink.className = 's4-button-group-ink';
     ink.setAttribute('aria-hidden', 'true');
-    ink.innerHTML = '<span><span></span></span><span><span></span></span>';
-    var copies = S4.util.inkCopies([ink.firstChild.firstChild, ink.lastChild.firstChild], items);
+    ink.innerHTML = '<span></span><span></span>';
+    var copies = S4.util.inkCopies([].map.call(ink.children, S4.util.win), items);
     function attr(el, name, on) { if (el.hasAttribute(name) !== on) el.toggleAttribute(name, on); }
     function place(animate) {
       var list = items(), on = pressed(), one = mode !== 'multi' && on.length <= 1, b = one && on[0], top = null, r;
       attr(g, 'data-s4-ink', one);
-      var gr = g.getBoundingClientRect(), x = gr.left + g.clientLeft, y = gr.top + g.clientTop;
+      var gr = g.getBoundingClientRect(), x = gr.left + g.clientLeft, y = gr.top + g.clientTop, rtl = getComputedStyle(g).direction == 'rtl';
       list.forEach(function (o, i) {
         var t = o.offsetTop;
         /* where a wrapped row starts (written only when it changes) */
@@ -106,7 +106,7 @@ S4.register('button-group', function (scope) {
       /* marked to slide before the pill is written, so its first move after the page opens or a resize slides too (round 123) */
       b = !!(r && r.width);
       attr(ink, 'data-animate', !!animate && placed && b);
-      if (r) ink.style.cssText = '--_left:' + (r.left - x) + 'px;--_top:' + (r.top - y) + 'px;--_width:' + r.width + 'px;--_height:' + r.height + 'px';
+      if (r) ink.style.cssText = S4.util.winAt(r.left - x, r.top - y, r.width, r.height, Math.max(gr.width, gr.height), rtl);
       attr(ink, 'hidden', !b);
       placed = b;
     }

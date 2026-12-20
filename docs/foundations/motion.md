@@ -72,8 +72,8 @@ A pattern token is a `<duration> <easing>` pair:
 transition: transform var(--s4-motion-ink), background-color var(--s4-motion-state);
 ```
 
-Each pattern only takes the properties it is for (State: colors, opacity, shadow; Ink: transform, position, size of a
-fill; Morph: corners, padding, width; Bend: transform; Emerge: transform and opacity, never a size). Never `transition: all`, never a raw duration,
+Each pattern only takes the properties it is for (State: colors, opacity, shadow; Ink: transform alone, for a fill, an
+ink or a highlight that slides, which changes size as a moving window, decision 0126; Morph: corners, padding, width; Bend: transform; Emerge: transform and opacity, never a size). Never `transition: all`, never a raw duration,
 `cubic-bezier()` or a spring token in a component. Don't add a reduced-motion query: the tokens handle it.
 
 Every pattern has its tokens, so an app that draws its own surfaces without `orion.js` (React, a CSS-only page) can follow

@@ -15,6 +15,7 @@ S4.register('tabs', function (scope) {
     var tabs = function () { return [].slice.call(list.querySelectorAll('.s4-tab')); };
     var indicator = document.createElement('span');
     indicator.className = 's4-tabs-indicator';
+    S4.util.win(indicator);
     indicator.setAttribute('aria-hidden', 'true');
     list.appendChild(indicator);
     var anims = [];
@@ -22,11 +23,11 @@ S4.register('tabs', function (scope) {
     /* ---------- indicator ---------- */
     function place(animate) {
       var tab = list.querySelector('.s4-tab[aria-selected="true"]');
-      if (!tab) { indicator.style.setProperty('--_w', '0px'); return; }
+      if (!tab) { indicator.style.cssText = S4.util.winAt(0, 0, 0, 0, 0); return; }   /* no selected tab: an empty box */
       var lr = list.getBoundingClientRect(), tr = tab.getBoundingClientRect();
-      var x = tr.left - (lr.left + list.clientLeft - list.scrollLeft), y = tr.top - (lr.top + list.clientTop - list.scrollTop);
+      var x = tr.left - (lr.left + list.clientLeft - list.scrollLeft), y = tr.top - (lr.top + list.clientTop - list.scrollTop), at = S4.util.winAt(x, y, tr.width, tr.height, Math.max(list.scrollWidth, list.scrollHeight), getComputedStyle(list).direction == 'rtl');
       indicator.toggleAttribute('data-animate', !!animate);
-      indicator.style.cssText = '--_x:' + x + 'px;--_y:' + y + 'px;--_w:' + tr.width + 'px;--_h:' + tr.height + 'px';
+      indicator.style.cssText = at;
     }
 
     /* ---------- panels: shared axis ---------- */

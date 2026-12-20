@@ -9,6 +9,7 @@
             S4.transition.<pattern>() (only core.js and motion.js may animate).
           - nothing turns over flat (rotateX, rotateY, perspective, an upside-down scale; scaleX(-1) for right-to-left stays): Bend turns in the plane (issue 191);
      Docs - every pattern token is described in docs/foundations/motion.md and used somewhere.
+     Speed - a :has() selector names its subject and its last part (decision 0126: one that names nothing restyles whole subtrees).
    Covers components/, demo/, templates/, the hub and the review lab kit (the tokens page plays raw springs on purpose). No dependencies. */
 import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -16,7 +17,9 @@ import { dirname, join } from 'node:path';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const COLOR = ['background-color', 'color', 'opacity', 'box-shadow', 'border-color', 'outline-color', 'fill', 'stroke'];
-const PLACE = ['transform', 'translate', 'scale', 'rotate', 'left', 'top', 'inset-inline-start', 'width', 'height', 'inline-size', 'block-size'];
+/* Ink moves a fill, an ink or a highlight from one place to the next by transform alone: a moving size or edge lays the page
+   out on every frame (decision 0126, GitHub #34; the sliding highlights are moving windows, base.css) */
+const PLACE = ['transform', 'translate', 'scale', 'rotate'];
 export const PATTERNS = {
   state: COLOR,
   ink: PLACE,
@@ -42,6 +45,7 @@ const problems = [];
 const FI = (readFileSync(join(root, 'components/base/base.css'), 'utf8').match(/--_fi:\s*var\(--s4-motion-([a-z-]+)\)/) || [])[1] || 'none';
 const bad = (file, line, msg) => problems.push(`${file}:${line}  ${msg}`);
 const lineOf = (text, i) => text.slice(0, i).split('\n').length;
+function topSplit(t, ch) { const out = []; let d = 0, cur = ''; for (const c of t) { if (c === '(' || c === '[') d++; if (c === ')' || c === ']') d--; if (c === ch && !d) { out.push(cur); cur = ''; } else cur += c; } out.push(cur); return out; }
 const strip = (css) => css.replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, ' '));
 const used = new Set();
 
@@ -85,6 +89,18 @@ function checkCss(file, raw, offset = 0) {
   for (const m of css.matchAll(/\bcubic-bezier\(|\bsteps\(/g)) bad(file, at(m.index), `${m[0]}…): no hand-made easings`);
   /* Bend (issue 191): an icon turns in the plane; a flip that flattens it (rotateX, rotateY, a vertical scale of -1, a
      perspective) reads as a sheet of paper turning edge-on. Chevrons swing their arms at the hinge (--s4-bend). */
+  /* Speed (decision 0126): a :has() subject, and the part a :has() selector ends in, name something (a tag, a class, an
+     attribute, a state). In Chromium every :has() shares one set of what to restyle when something under a subject changes;
+     one part that names nothing (*, a bare :not()) puts every element in it, so a tap restyles whole subtrees. */
+  for (const m of css.matchAll(/(^|[{}])([^{}@]*:has\([^{}]*)\{/g)) {
+    for (const sel of topSplit(m[2], ',')) {
+      if (!sel.includes(':has(')) continue;
+      const parts = topSplit(sel.trim().replace(/\s*([>+~])\s*/g, ' $1').replace(/\s+/g, ' '), ' ').map((x) => x.replace(/^[>+~]/, '')).filter(Boolean);
+      const hasAt = parts.findIndex((c) => c.includes(':has('));
+      const nameless = parts.filter((c, i) => (i === hasAt || i === parts.length - 1) && !(c.replace(/:has\(.*$/, '').replace(/:(not|where)\([^)]*\)/g, '').replace(/::[\w-]+$/, '').replace(/^\*/, '')));
+      if (nameless.length) bad(file, at(m.index + m[1].length), `${sel.trim().slice(0, 120)}: a :has() selector whose subject or last part names nothing (${nameless.join(', ')}) makes every :has() change restyle whole subtrees; name a tag, class, attribute or state, or have the script set an attribute (decision 0126)`);
+    }
+  }
   for (const m of css.matchAll(/\b(rotateX|rotateY|perspective)\(|\bscaleY\(\s*-|\bscale\(\s*-?[\d.]+\s*,\s*-|\bscale\s*:\s*-?[\d.]+\s+-/g)) bad(file, at(m.index), `${m[0]}…: an icon that turns never flattens (no rotateX, rotateY, perspective or an upside-down scale); a chevron bends at its hinge with --s4-bend: 1 (Bend, issue 191)`);
 }
 function checkJs(file, raw, offset = 0) {
