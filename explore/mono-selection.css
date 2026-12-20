@@ -54,10 +54,13 @@
   /* A is today (0125): the solid inverted row. The others add a check mark at the end of the picked row. */
   .ms-check { visibility: hidden; }
   :root:is([data-ms3="B"], [data-ms3="C"], [data-ms3="D"]) .s4-menu-item[aria-checked="true"] > .ms-check { visibility: visible; }
+  /* the solid colors are taken on <html>: inside glass the container roles are see-through tints (glass.css), and a custom
+     property holds the value it had where it was declared */
   /* B: a lighter solid neutral, the raised container tone (surface-container-highest), words on-surface */
-  :root[data-ms3="B"] .s4-menu { --_pick: var(--md-sys-color-surface-container-highest); --_pick-on: var(--md-sys-color-on-surface); }
-  /* C: the tabs' strong neutral made solid over the glass's own tint (on-surface at 34% light, 25% dark) */
-  :root[data-ms3="C"] .s4-menu { --_pick: light-dark(color-mix(in srgb, var(--md-sys-color-on-surface) 34%, var(--md-sys-color-surface-container)), color-mix(in srgb, var(--md-sys-color-on-surface) 25%, var(--md-sys-color-surface-container))); --_pick-on: var(--md-sys-color-on-surface); }
+  :root[data-ms3="B"] { --ms-glass-pick: var(--md-sys-color-surface-container-highest); }
+  /* C: the tabs' strong neutral made solid over the glass's own tint (on-surface at 34% light, 25% dark, into surface-container) */
+  :root[data-ms3="C"] { --ms-glass-pick: light-dark(color-mix(in srgb, var(--md-sys-color-on-surface) 34%, var(--md-sys-color-surface-container)), color-mix(in srgb, var(--md-sys-color-on-surface) 25%, var(--md-sys-color-surface-container))); }
+  :root:is([data-ms3="B"], [data-ms3="C"]) .s4-menu { --_pick: var(--ms-glass-pick); --_pick-on: var(--md-sys-color-on-surface); }
   /* D: no fill at all: the check mark and the heavier words carry the pick (as a data-check item does today) */
   :root[data-ms3="D"] .s4-menu { --_pick: transparent; --_pick-on: var(--md-sys-color-on-surface); }
 
