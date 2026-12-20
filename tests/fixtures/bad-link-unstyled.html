@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Known Bad: A Link in the Browser's Own Blue</title>
+<!-- Known-bad fixture (decision 0127). tests/checker.mjs expects the page checker to FAIL this page: its note's link takes
+     the browser's own link color back (color: revert), the blue every component page showed before base.css drew links in
+     running text in the accent. Never "fix" it. -->
+<link rel="stylesheet" href="../../components/orion.css">
+<style>
+  .bl-note a { color: revert; }
+</style>
+</head>
+<body>
+<main style="padding: 16px; display: grid; gap: 16px">
+  <h1>Bills</h1>
+  <p class="bl-note">Bills you pay by card are in <a href="#cards">Saved Cards</a>, and the rest in your bank's own app.</p>
+</main>
+<script src="../../components/assets/icons.js"></script>
+<script src="../../components/orion.js"></script>
+</body>
+</html>

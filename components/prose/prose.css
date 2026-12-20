@@ -51,8 +51,7 @@
   .s4-prose :where(ul, ol) { padding-inline-start: var(--s4-space-6); }
   .s4-prose li + li { margin-block-start: var(--s4-space-2); }
   .s4-prose li::marker { color: var(--md-sys-color-on-surface-variant); }
-  .s4-prose a { color: var(--md-sys-color-primary); text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
-  .s4-prose a:hover { text-decoration-thickness: 2px; }
+  /* links: base.css draws every link in running text (decision 0127) */
   .s4-prose :where(strong, b) { font-weight: var(--md-sys-typescale-emphasized-body-large-weight); }
   .s4-prose blockquote {
     margin-inline: 0;

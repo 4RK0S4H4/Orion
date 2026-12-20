@@ -10,6 +10,7 @@
           - nothing turns over flat (rotateX, rotateY, perspective, an upside-down scale; scaleX(-1) for right-to-left stays): Bend turns in the plane (issue 191);
      Docs - every pattern token is described in docs/foundations/motion.md and used somewhere.
      Speed - a :has() selector names its subject and its last part (decision 0126: one that names nothing restyles whole subtrees).
+     Speed - no :has() on html, :root or body over their descendants (decision 0127: the whole page under every :has() change).
    Covers components/, demo/, templates/, the hub and the review lab kit (the tokens page plays raw springs on purpose). No dependencies. */
 import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -99,6 +100,11 @@ function checkCss(file, raw, offset = 0) {
       const hasAt = parts.findIndex((c) => c.includes(':has('));
       const nameless = parts.filter((c, i) => (i === hasAt || i === parts.length - 1) && !(c.replace(/:has\(.*$/, '').replace(/:(not|where)\([^)]*\)/g, '').replace(/::[\w-]+$/, '').replace(/^\*/, '')));
       if (nameless.length) bad(file, at(m.index + m[1].length), `${sel.trim().slice(0, 120)}: a :has() selector whose subject or last part names nothing (${nameless.join(', ')}) makes every :has() change restyle whole subtrees; name a tag, class, attribute or state, or have the script set an attribute (decision 0126)`);
+      /* and never styling the root or body itself by a :has() over their descendants (decision 0127): the browser tries it on
+         every recalculation and every element then sits under that subject, so any change under any :has() argument restyles
+         there; a child chain (html:has(> body > .x)) stays at its depth, and body:has(.x) .y is tried only where .y is */
+      const subj = hasAt < 0 || hasAt !== parts.length - 1 ? '' : parts[hasAt].replace(/^:(where|is)\(/, '');
+      if (/^(html|:root|body)(?![\w-])/.test(subj) && /:has\(\s*[^>\s]/.test(subj)) bad(file, at(m.index + m[1].length), `${sel.trim().slice(0, 120)}: a :has() on the root or body over its descendants puts the whole page under every :has() change (a tap restyled about a hundred elements three times); have the script set an attribute on <html> (decisions 0126, 0127)`);
     }
   }
   for (const m of css.matchAll(/\b(rotateX|rotateY|perspective)\(|\bscaleY\(\s*-|\bscale\(\s*-?[\d.]+\s*,\s*-|\bscale\s*:\s*-?[\d.]+\s+-/g)) bad(file, at(m.index), `${m[0]}…: an icon that turns never flattens (no rotateX, rotateY, perspective or an upside-down scale); a chevron bends at its hinge with --s4-bend: 1 (Bend, issue 191)`);

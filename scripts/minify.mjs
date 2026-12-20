@@ -14,13 +14,16 @@
    checked then with a full parser on every bundle: the syntax trees are the same once sibling var statements are joined.
    CSS (round 108): no spaces round * and / in a value, nor round + between selectors; an attribute value that is a plain
    name loses its quotes ([data-theme=dark]). Round 125: outline:none is written outline:0 and the background shorthand's
-   transparent is none (both set the same values). */
+   transparent is none (both set the same values). Round 131 (to make room, decision 0127): a linear() easing whose stops are
+   evenly spaced (the springs: 0, then 2.5%, 5%, ... 97.5%, 1) loses its percentages; CSS Easing places stops without an input
+   evenly between their neighbours, the first at 0% and the last at 100%, so it is the same curve (tests/regress.mjs samples
+   both). A linear() with any other spacing is left as written. */
 import { Script } from 'node:vm';
 
 export function minCss(css) {
   const keep = [];
   css = css.replace(/"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'/g, (s) => `\u0000${keep.push(s) - 1}\u0000`);
-  css = css.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s+/g, ' ')
+  css = css.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s+/g, ' ').replace(/linear\(([^()]*)\)/g, evenLinear)
     .replace(/\s*([{};])\s*/g, '$1').replace(/;}/g, '}').replace(/,\s+(?=[^{}]*\{)/g, ',').trim()
     .replace(/: /g, ':').replace(/, /g, ',').replace(/\s*>\s*/g, '>').replace(/\s*~\s*/g, '~').replace(/ !important/g, '!important')
     .replace(/([\s:(,/])0\.(\d)/g, '$1.$2')
@@ -28,6 +31,13 @@ export function minCss(css) {
     .replace(/([^{};]*)(?=\{)/g, (sel) => (sel[0] === '@' ? sel : sel.replace(/ \+ /g, '+')))
     .replace(/([{;])outline:none(?=[;}!])/g, '$1outline:0').replace(/([{;])background:transparent(?=[;}!])/g, '$1background:none');   /* the same values, shorter (round 125) */
   return mergeLayers(css).replace(/(=?)\u0000(\d+)\u0000(\]?)/g, (m, eq, i, end) => eq + (eq && end && /^["']-?[A-Za-z_][\w-]*["']$/.test(keep[+i]) ? keep[+i].slice(1, -1) : keep[+i]) + end);
+}
+/* linear(0, a 2.5%, b 5%, ..., 1) -> linear(0,a,b,...,1) when every stop sits exactly at i/n of the way (decision 0127) */
+function evenLinear(m, inner) {
+  const pts = inner.split(',').map((p) => p.trim().split(' ')), n = pts.length - 1;
+  if (n < 2 || pts[0].length !== 1 || pts[n].length !== 1) return m;
+  for (let i = 1; i < n; i++) if (pts[i].length !== 2 || !/^-?[\d.]+%$/.test(pts[i][1]) || Math.abs(parseFloat(pts[i][1]) - (100 * i) / n) > 1e-9) return m;
+  return `linear(${pts.map((p) => p[0]).join(', ')})`;
 }
 /* back-to-back top-level blocks of the same layer (one per component file) become one block: the same rules, in the same
    order, in the same layer */

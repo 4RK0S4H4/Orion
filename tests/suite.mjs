@@ -1,8 +1,10 @@
 #!/usr/bin/env node
 /* Orion production suite (issue 41): every component page, every template, the showcase, the hub and the tokens
-   page, in Chromium and WebKit, as a 390px dark phone and a 1280px light desktop (plus one reduced-motion pass).
+   page, in Chromium and WebKit, as a 390px dark phone and a 1280px light desktop (plus one reduced-motion pass); Chromium's
+   1280 light desktop shows the classic scrollbars a Windows or Linux desktop draws (decision 0127).
    On each page it checks:
-     load      no script errors, console errors or failed requests; no sideways scroll; every icon drawn; no duplicate
+     load      no script errors, console errors or failed requests; no sideways scroll; every icon drawn; no link in the
+               browser's own blue (decision 0127); no duplicate
                ids; every control has a name; every field has a label
      focus     no focus ring is cut off by a bar, a scrolling pane or the edge of the screen (issue 42)
      touch     at 390, nothing you tap is smaller than 24px (WCAG 2.2)
@@ -21,8 +23,9 @@ import { sliderAudit } from '../skill/orion/scripts/slider.mjs';
 import { switchAudit } from '../skill/orion/scripts/switch.mjs';
 import { floatAudit } from '../skill/orion/scripts/floating.mjs';
 import { knownClasses, silentAudit, windowAudit, edgeAudit, ringAudit } from '../skill/orion/scripts/silent.mjs';
+import { linkAudit } from '../skill/orion/scripts/native.mjs';
 import { midMotion, launchOptions, tapRing, fabRest } from '../skill/orion/scripts/midmotion.mjs';
-import { quiet, ready, arm, until as untilIn, stats as quietStats } from '../skill/orion/scripts/quiet.mjs';
+import { quiet, ready, arm, frame, until as untilIn, stats as quietStats } from '../skill/orion/scripts/quiet.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const arg = (n, d) => { const a = process.argv.find((x) => x.startsWith('--' + n + '=')); return a ? a.split('=')[1] : d; };
@@ -184,7 +187,11 @@ function nestAudit(minR) {
     let p = el.parentElement, host = null, hcs = null;
     for (; p && p !== document.body; p = p.parentElement) { const c = getComputedStyle(p); if (px(c.borderTopLeftRadius) >= minR && (solid(c) || /hidden|clip/.test(c.overflow))) { host = p; hcs = c; break; } if (solid(c) && px(c.borderTopLeftRadius) < minR) break; }
     if (!host) continue;
-    const h = host.getBoundingClientRect();
+    /* a native scrollbar (decision 0127: Chromium's 1280 pass shows them) takes its strip of the container: the gaps are
+       measured to the area the content scrolls in, so a cell flush against the scrollbar is flush, not 7px inside the corner
+       (where the scrollbar's own track meets the round corner is the scrollbar look's, GitHub #37) */
+    const hb = host.getBoundingClientRect(), sx = Math.max(0, host.offsetWidth - host.clientWidth - px(hcs.borderLeftWidth) - px(hcs.borderRightWidth)), sy = Math.max(0, host.offsetHeight - host.clientHeight - px(hcs.borderTopWidth) - px(hcs.borderBottomWidth));
+    const rtlHost = hcs.direction === 'rtl', h = { left: hb.left + (rtlHost ? sx : 0), right: hb.right - (rtlHost ? 0 : sx), top: hb.top, bottom: hb.bottom - sy, width: hb.width, height: hb.height };
     const corners = [['tl', r.left - h.left, r.top - h.top, px(hcs.borderTopLeftRadius)], ['tr', h.right - r.right, r.top - h.top, px(hcs.borderTopRightRadius)], ['bl', r.left - h.left, h.bottom - r.bottom, px(hcs.borderBottomLeftRadius)], ['br', h.right - r.right, h.bottom - r.bottom, px(hcs.borderBottomRightRadius)]];
     for (const [k, gx, gy, R] of corners) {
       if (R < minR || gx < 0 || gy < 0 || gx > 14 || gy > 14 || Math.abs(gx - gy) > 6) continue;   /* only a corner tucked tight into a corner */
@@ -1691,6 +1698,7 @@ async function runPage(browser, bname, rel, mode, reduced) {
     })).catch(() => {});
     if (!reduced) {
       (await page.evaluate(audit, { phone: mode.phone })).forEach(add);
+      (await page.evaluate(linkAudit)).forEach(add);   /* no link in the browser's own blue (decision 0127) */
       /* silent failures (decision 0065): unknown s4- classes, words split across lines, parts outside their component */
       await page.evaluate(knownClasses);
       const silent = await page.evaluate(silentAudit);
@@ -1751,8 +1759,8 @@ for (const bname of want) {
   for (const rel of targets) { for (const mode of MODES) jobs.push([rel, mode, false]); if (/^(demo|templates)\//.test(rel)) jobs.push([rel, MODES[0], true]); }
   jobs.splice(0, jobs.length, ...jobs.filter(([rel, mode, reduced]) => mine(`${bname} ${reduced ? 'reduced-motion' : mode.key}  ${rel}`)));
   if (LIST || !jobs.length) continue;
-  let browser;
-  try { browser = await pw[bname].launch(launchOptions(bname)); }
+  let browser, bars = null;   /* Chromium's 1280 light pass runs in a second browser that shows the desktop's scrollbars (decision 0127) */
+  try { browser = await pw[bname].launch(launchOptions(bname)); if (bname === 'chromium') bars = await pw[bname].launch(launchOptions(bname, { scrollbars: true })); }
   catch (e) {
     const msg = `${bname} is not installed here (npx playwright install ${bname})`;
     if (CI) { failures.push({ label: bname, list: [msg] }); } else { skipped.push(msg); }
@@ -1762,12 +1770,17 @@ for (const bname of want) {
   /* a browser that dies mid-run (a renderer or GPU crash, seen once after about 3 minutes of contexts) is relaunched and the page
      it was on is run again; a page that kills the browser twice is a failure, not a hang or a crash of the suite */
   let relaunching = null;
-  const revive = async (dead) => { if (browser !== dead) return; relaunching = relaunching || (async () => { try { await dead.close(); } catch (e) {} browser = await pw[bname].launch(launchOptions(bname)); relaunching = null; })(); await relaunching; };
+  const revive = async (dead) => {
+    if (browser !== dead && bars !== dead) return;
+    const isBars = bars === dead;
+    relaunching = relaunching || (async () => { try { await dead.close(); } catch (e) {} const b = await pw[bname].launch(launchOptions(bname, { scrollbars: isBars })); if (isBars) bars = b; else browser = b; relaunching = null; })();
+    await relaunching;
+  };
   await Promise.all(Array.from({ length: WORKERS }, async () => {
     while (i < jobs.length) {
       const [rel, mode, reduced] = jobs[i++];
       for (let attempt = 1; ; attempt++) {
-        const b = browser;
+        const b = bars && mode.key === 'desktop-light' && !reduced ? bars : browser;
         try { await runPage(b, bname, rel, mode, reduced); break; }
         catch (e) {
           if (b.isConnected() && !/closed|crash/i.test(String(e.message))) throw e;
@@ -1778,7 +1791,7 @@ for (const bname of want) {
       }
     }
   }));
-  await browser.close();
+  await browser.close(); if (bars) await bars.close();
 }
 
 /* ---------- dial presets pass ---------- */
@@ -1919,6 +1932,44 @@ if (want.includes('chromium') && !arg('preset', '') && targets.includes('templat
     } catch (e) { add('touch keyboard check could not finish: ' + String(e.message).split('\n')[0].slice(0, 140)); }
     await ctx.close(); await b3.close(); ran++;
   }
+}
+/* decision 0127: a modal locks the page behind it (core.js writes data-s4-modal on html): the wheel over the scrim moves nothing and the page keeps
+   its place; on a phone the panel still closes with a swipe down (its own touch drag, which the root's overflow must not
+   stop: Safari's engine is the one that matters), and the page scrolls again once it has closed. Each engine, 390 wide. */
+for (const bname of want) {
+  if (arg('preset', '') || !mine(`modal lock  ${bname}`)) continue;
+  const label = `modal lock  ${bname}  components/sheet/sheet.html`, add = (m) => failures.push({ label, list: [m] });
+  let b7 = null; try { b7 = await pw[bname].launch(launchOptions(bname)); } catch (e) { add('the browser would not start'); continue; }
+  const ctx = await b7.newContext({ viewport: { width: 390, height: 844 }, hasTouch: bname !== 'firefox', colorScheme: 'dark' }), page = await ctx.newPage();
+  try {
+    await arm(page); await page.goto(ORIGIN + '/components/sheet/sheet.html', { waitUntil: 'load', timeout: 30000 }); await ready(page);
+    await page.evaluate(() => { const d = document.createElement('div'); d.style.blockSize = '3000px'; document.body.appendChild(d); document.scrollingElement.scrollTop = 240; });
+    const state = () => page.evaluate(() => { const d = document.getElementById('s-add'); return { open: !!d && d.open, overflow: getComputedStyle(document.documentElement).overflowY, y: Math.round(document.scrollingElement.scrollTop) }; });
+    await page.evaluate(() => document.querySelector('[data-sheet="s-add"]').click()); await quiet(page);
+    const a = await state();
+    if (!a.open) add('the Add Expense panel did not open');
+    else {
+      if (a.overflow !== 'hidden' || a.y !== 240) add(`with a modal panel open the page is not locked (root overflow ${a.overflow}, scrolled to ${a.y}px from 240)`);
+      await page.mouse.move(195, 40); await page.mouse.wheel(0, 500); await frame(page, 15);
+      const b = await state();
+      if (b.y !== 240) add(`the page behind the modal panel scrolled on the wheel (240 -> ${b.y}px)`);
+      /* a swipe down on the panel (touch events, as a finger sends them) closes it */
+      const swiped = await page.evaluate(async () => {
+        const d = document.getElementById('s-add'), r = d.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + 16;
+        /* an event of each touch type carrying the finger's place, as dialog.js reads it (not every engine lets a page build a Touch) */
+        const send = (type, cy) => { const t = [{ identifier: 1, target: d, clientX: x, clientY: cy, pageX: x, pageY: cy }], e = new Event(type, { bubbles: true, cancelable: true }); Object.defineProperty(e, 'touches', { value: type === 'touchend' ? [] : t }); Object.defineProperty(e, 'changedTouches', { value: t }); d.dispatchEvent(e); };
+        send('touchstart', y); for (let k = 1; k <= 8; k++) { await new Promise((f) => requestAnimationFrame(f)); send('touchmove', y + k * 60); } send('touchend', y + 480);
+        return 'sent';
+      });
+      if (swiped === 'sent') {
+        await quiet(page);
+        const c = await state();
+        if (c.open) add('a swipe down on the modal panel did not close it with the page locked (the root\'s overflow stopped the panel\'s drag?)');
+        else if (c.overflow === 'hidden' || c.y !== 240) add(`after the panel closed the page is still locked or moved (root overflow ${c.overflow}, scrolled to ${c.y}px from 240)`);
+      } else add(`could not swipe the panel: ${swiped}`);
+    }
+  } catch (e) { add('modal lock check could not finish: ' + String(e.message).split('\n')[0].slice(0, 140)); }
+  await ctx.close(); await b7.close(); ran++;
 }
 /* decision 0084: getting past the chrome. In every app shell (a template or the Showcase with .s4-app), from load, one Tab
    reaches the skip link (a visible pill once focused) and Enter puts the focus on main without changing the address; in a

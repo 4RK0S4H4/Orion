@@ -22,7 +22,7 @@ S4 addition. Long-form text: articles, help pages, release notes, terms, AI answ
 | text | body-large, line height +4, about 70 characters a line |
 | `h1` / `h2` / `h3` / `h4` | headline-large / headline-small / title-large / title-medium, emphasized weight, Title Case |
 | `.s4-prose-lead` | the intro paragraph, title-large size, on-surface-variant |
-| `a` | primary, underlined |
+| `a` | primary, underlined (base.css draws every link in running text, in or out of prose: 2px under the pointer, a step toward the text color while pressed; decision 0127) |
 | `blockquote`, `pre` | surface-container-low / -high, large corners |
 | `code`, `kbd` | monospace on surface-container-high |
 | `hr`, `figure`, `figcaption`, `img` | divider; captions body-small; images with large corners |

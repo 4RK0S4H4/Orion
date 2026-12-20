@@ -618,7 +618,8 @@ Highlight and the bar gets a top border.
 ## Navigation Rail
 
 > **Decision 0043:** the rail is side navigation. Items are rows (icon, label beside it). Collapsed it is one icon wide
-> (72) and labels become hover titles; expanded (240) the labels show; it expands by itself from 1200
+> (72) and each item's label becomes its glass tooltip (`data-tooltip`, on hover, keyboard focus and a long press; it was
+> the browser's `title` box before decision 0127); expanded (240) the labels show; it expands by itself from 1200
 > (`data-expand="off"` to stop that). The menu button is a hamburger. The header's `.s4-fab` is a solid primary button
 > in the same row shape, never glass. Optional `.s4-nav-rail-title` group titles and a `.s4-nav-rail-footer` that stays
 > at the bottom. Where the text below still describes labels under icons or a 96dp rail, this note wins.
@@ -2940,7 +2941,7 @@ are on; milestones say how far along a long road you are.
 |---|---|---|
 | `li[data-state]` | `done`, `current`, none (still ahead) | none |
 | `li[data-value]` | on the current step: how far through it, 0 to 1 | 0 |
-| `li[data-label]` | the step's name, read out and shown as a tooltip ("Accounting, you are here") | — |
+| `li[data-label]` | the step's name, read out and shown as the glass tooltip (`data-tooltip`, decision 0127: "Accounting, you are here") | — |
 | `data-here`, `data-done` | the words added to the current and finished steps | "you are here", "done" |
 | `data-ink="current"` | on a colored surface | — |
 
@@ -3071,7 +3072,7 @@ S4 addition. Long-form text: articles, help pages, release notes, terms, AI answ
 | text | body-large, line height +4, about 70 characters a line |
 | `h1` / `h2` / `h3` / `h4` | headline-large / headline-small / title-large / title-medium, emphasized weight, Title Case |
 | `.s4-prose-lead` | the intro paragraph, title-large size, on-surface-variant |
-| `a` | primary, underlined |
+| `a` | primary, underlined (base.css draws every link in running text, in or out of prose: 2px under the pointer, a step toward the text color while pressed; decision 0127) |
 | `blockquote`, `pre` | surface-container-low / -high, large corners |
 | `code`, `kbd` | monospace on surface-container-high |
 | `hr`, `figure`, `figcaption`, `img` | divider; captions body-small; images with large corners |
@@ -3660,6 +3661,11 @@ textarea. 48dp tall, tabular figures. There is one look: `data-variant` is ignor
 | `data-counter` | "length / maxlength" at the end of the supporting line |
 | `data-error="Message"` (or `aria-invalid="true"` on the control) | error color; the message replaces the helper text |
 | `disabled` on the control | disabled: 4% container, 38% content |
+| `type="search"` with no trailing button | text-field.js adds Orion's clear button (shown while there is text; the browser's own × is hidden, decision 0127) |
+
+**The browser's own parts** (decision 0127): no number spinners (Up and Down still step; the [number field](#number-field)
+has + and -), no native search ×, and a field the browser autofills keeps its own fill and words (an inset box-shadow over the
+browser's paint).
 
 **Behaviour** (`text-field.js`): adds `placeholder=" "` to text controls; adds a chevron to selects and opens the picker
 when the field is clicked (anywhere in it: the whole field is the hit area); grows textareas; links supporting text with `aria-describedby`; keeps `aria-invalid` and the

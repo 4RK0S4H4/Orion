@@ -78,12 +78,19 @@
      bad-group-label-color.html  a button group that recolors its selected label after an 80ms wait (decision 0112)
      bad-ink-size.html  a highlight that slides by transform and grows by its size on Ink: check:motion fails it (decision 0126)
      bad-has-nameless.html  :has() selectors whose subject or last part names nothing: check:motion fails both (decision 0126)
+     bad-has-root.html      :has() on html or body over the page: check:motion fails both, not the child chain (decision 0127)
      bad-group-label-copy.html  a button group whose labels' copies in the ink drift off their options mid-slide (decision 0112)
      bad-chip-selected.html  a selected chip under 3:1 from an unselected one (decision 0105, 2026-12-16)
      bad-row-tint.html  a list row, tree row and checked table row selected in the old soft accent tint (decision 0124)
      bad-menu-instant.html  a menu whose radio items change their fill at once, with no State (decisions 0124, 0093)
      bad-glass-pick-thin.html  a menu radio picked on glass in the see-through thin tint of round 127 (decision 0125)
      bad-glass-pick-faint.html  a menu radio picked on glass in the tab's strong neutral made solid, which the glass reaches (decision 0125)
+     bad-link-unstyled / bad-tap-flash / bad-autofill-box / bad-modal-scroll / bad-scroll-shift.html  the browser's own parts
+                        showing through: a link in its blue, a tap flash, the autofill square, a page scrolling behind its
+                        question, a page shifting 15px between views with scrollbars on (decision 0127)
+     bad-glass-pick-disabled.html  a disabled pick on glass with dimmed on-surface words, dark on dark (decision 0127, GitHub #40)
+     loud-title-tooltip / loud-native-bubble / loud-native-controls.html  title="" on Orion controls, a plain form with the
+                        browser's bubbles, a raw progress and meter (warnings, decision 0127)
      bad-button-sharp.html  a square button and a pressed toggle with 0px corners (button.css's old custom-property cycle; 0023)
      bad-nav-ring-under.html  nav destinations that are stacks of their own, so the current one's focus ring is under the highlight (round 127)
      bad-nav-icon-gray.html  the icon on the nav highlight at the page's duotone opacity: a gray icon on the highlight (round 127)
@@ -242,6 +249,12 @@ const CASES = [
   ['bad-badge-spill.html', /the badge "12" in [^\n]* lands \d+px on [^\n]*beside it[^\n]*GitHub #38/, 'a badge whose number lands on the icon beside it (GitHub #38)'],
   ['bad-site-menu-fills.html', /with the site menu open, 2 filled actions show \("Pre-Order", "Pre-Order"\)[^\n]*\(menu fills\)/, 'a site menu that repeats the header\'s kept action (decision 0070, GitHub #38)'],
   ['bad-tight-text.html', /p\.bt-lede: the last line of text is \d+px above [^\n]*section\.s4-pane\.bt-pane, so text touches what follows it[^\n]*decision 0106/, 'text touching the pane under it (decision 0106)'],
+  ['bad-link-unstyled.html', /a "Saved Cards" is drawn in the browser's own link color[^\n]*\(unstyled link\)/, 'a link in the browser\'s own blue (decision 0127)'],
+  ['bad-tap-flash.html', /\[390-dark\] a "How Paying Works" flashes the browser's tap highlight[^\n]*\(tap flash\)/, 'a link that flashes when tapped (decision 0127)'],
+  ['bad-autofill-box.html', /the field "Email" does not keep its own fill when the browser fills it[^\n]*\(autofill box\)/, 'a field that shows the browser\'s autofill square (decision 0127)'],
+  ['bad-modal-scroll.html', /the page behind a modal dialog scrolls \(\d+ -> \d+px[^\n]*\(modal scroll\)/, 'a page that scrolls behind its question (decision 0127)'],
+  ['bad-scroll-shift.html', /\[1280-light, view "bills"\] the page shifts sideways when the view changes[^\n]*\(scroll shift\)/, 'a page that shifts sideways when a scrollbar comes (decision 0127)'],
+  ['bad-glass-pick-disabled.html', /the disabled, selected row "Joint Checking" has its words only [\d.]+:1 on its solid pick on glass, dark on dark/, 'a disabled pick on glass with dark words on its dark fill (decision 0127, GitHub #40)'],
 ];
 const ran = {};
 console.log('known-bad pages fail the page checker');
@@ -307,6 +320,9 @@ const WARN_CASES = [
   ['loud-app-craft.html', /data-type-display="custom" but --md-ref-typeface-brand still names Inter/, 'a custom display face that never names the face (decision 0104)'],
   ['loud-title-case.html', /label may not be Title Case: "Mark As Paid"/, 'a small word capitalised in the middle of a label (writing.md, GitHub #38)'],
   ['loud-lean-packs.html', /orion\.inputs\.min\.\* is linked but nothing on the page uses it/, 'a linked pack nothing uses still warns (decision 0104)'],
+  ['loud-title-tooltip.html', /2 Orion controls carry a title=""[^\n]*\(title tooltip\)/, 'Orion controls with the browser\'s title tooltip (decision 0127)'],
+  ['loud-native-bubble.html', /form#nb-form is a plain form with input#nb-name[^\n]*\(native bubble\)/, 'a plain form that leaves its messages to the browser (decision 0127)'],
+  ['loud-native-controls.html', /2 native controls \(progress#nc-progress, meter#nc-meter\)[^\n]*\(native control\)/, 'a raw progress and meter (decision 0127)'],
 ];
 const warned = {};
 {
@@ -340,6 +356,8 @@ const inkSize = spawnSync(process.execPath, [join(root, 'scripts/check-motion.mj
 expect(inkSize.status === 1 && /bad-ink-size\.html:\d+  "inline-size" does not belong to the ink pattern/.test(inkSize.stderr), `check:motion fails a highlight that slides by its size (Ink moves by transform alone, decision 0126; exit ${inkSize.status})`);
 const hasNameless = spawnSync(process.execPath, [join(root, 'scripts/check-motion.mjs'), join(root, 'tests/fixtures/bad-has-nameless.html')], { encoding: 'utf8' });
 expect(hasNameless.status === 1 && (hasNameless.stderr.match(/bad-has-nameless\.html:\d+  .*names nothing/g) || []).length === 2, `check:motion fails a :has() selector whose subject or last part names nothing, both rules (it restyles whole subtrees, decision 0126; exit ${hasNameless.status})`);
+const hasRoot = spawnSync(process.execPath, [join(root, 'scripts/check-motion.mjs'), join(root, 'tests/fixtures/bad-has-root.html')], { encoding: 'utf8' });
+expect(hasRoot.status === 1 && (hasRoot.stderr.match(/bad-has-root\.html:\d+  .*on the root or body/g) || []).length === 2, `check:motion fails a :has() on the root or body over its descendants, both rules, and passes the child chain (decision 0127; exit ${hasRoot.status})`);
 const clipGood = spawnSync(process.execPath, [join(root, 'scripts/check-clipboard.mjs'), join(root, 'tests/fixtures/ok-clipboard-library.html'), join(root, 'tests/fixtures/ok-clipboard-minified.html')], { encoding: 'utf8' });
 expect(clipGood.status === 0, `check:clipboard passes a library's own writeText and a minified marked helper (GitHub #13; exit ${clipGood.status})`);
 const clipOk = spawnSync(process.execPath, [join(root, 'scripts/check-clipboard.mjs')], { encoding: 'utf8' });

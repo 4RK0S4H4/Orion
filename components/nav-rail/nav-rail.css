@@ -94,7 +94,8 @@
     overflow-x: hidden;
     overflow-y: auto;
     overscroll-behavior: contain;
-    scrollbar-width: thin;
+    scrollbar-width: none;   /* as the rail's own: a desktop's classic scrollbar took 11 of a collapsed rail's 60px, cut its rows and
+                                reflowed them as the edge moved (decision 0127); the items scroll with the wheel, a finger and the keyboard */
     padding-block: var(--s4-space-1);
     margin-block: calc(-1 * var(--s4-space-1));
   }

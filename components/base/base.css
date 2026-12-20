@@ -44,6 +44,28 @@
   :where(output, time, input:is([type="number"], [inputmode="numeric"], [inputmode="decimal"])) { font-variant-numeric: tabular-nums; }
   [hidden] { display: none !important; }   /* otherwise a component's display rule would beat the attribute */
 
+  /* ---------- the browser's own parts (decision 0127; docs/spec.md, "The browser's own parts") ----------
+     No tap flash anywhere: what you tap answers with its own press state (a state layer, or the link's below). A modal
+     dialog or panel locks the page behind it (its own body still scrolls). An app shell keeps the page's scrollbar gutter
+     (app.css). */
+  :where(html) { -webkit-tap-highlight-color: transparent; }
+  /* core.js writes data-s4-modal while a modal is open (a :has() on html would restyle the page on every :has() change, 0126) */
+  :where(html[data-s4-modal]) { overflow: hidden; }
+  /* the scrollbar goes, its room stays, so nothing behind the scrim shifts 15px (an app shell keeps it anyway, app.css); only
+     with a pointer (a touch screen's scrollbars overlay); a desktop window ("window") never scrolls as a whole and keeps
+     none, so its Close stays in the corner */
+  @media (hover: hover) { :where(html[data-s4-modal="page"]) { scrollbar-gutter: stable; } }
+  /* the caret, and a native checkbox, radio, range or progress an app writes, in the accent (Orion's own fields set their own) */
+  :where(input, textarea, [contenteditable]) { caret-color: var(--md-sys-color-primary); }
+  :where(input, progress) { accent-color: var(--md-sys-color-primary); }
+  /* a link in running text (one that is no Orion component): the accent, underlined, firmer under the pointer and a step
+     toward the text color while pressed, in State */
+  :where(a[href]:not([class^="s4-"], [class*=" s4-"])) { color: var(--md-sys-color-primary); text-decoration-thickness: 1px; text-underline-offset: 0.2em; transition: color var(--s4-motion-state); }
+  @media (hover: hover) { :where(a[href]:not([class^="s4-"], [class*=" s4-"])):hover { text-decoration-thickness: 2px; } }
+  :where(a[href]:not([class^="s4-"], [class*=" s4-"])):active { color: color-mix(in srgb, var(--md-sys-color-primary) 70%, var(--md-sys-color-on-surface)); }
+  /* the words a #:~:text= link points at: the accent's container pair (the text selection's color waits on the owner's lab, GitHub #36) */
+  ::target-text { background: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container); }
+
   /* Keyboard focus: the 3dp secondary ring, 2dp outside. Components with an inner ring set their own offset. */
   :where(:focus-visible) {
     outline: var(--s4-focus-ring-width) solid var(--s4-focus-ring-color);
@@ -142,7 +164,6 @@
          a.s4-card, button.s4-card, .s4-nav-item) {
     position: relative;
     isolation: isolate;
-    -webkit-tap-highlight-color: transparent;
   }
   :where(.s4-button, .s4-icon-button, .s4-fab, .s4-chip, .s4-menu-item, .s4-tab, .s4-swatch, .s4-segment, .s4-page, .s4-breadcrumb-link, .s4-menubar-item, .s4-statusbar-item, .s4-doc-tab, .s4-copy,
          a.s4-list-item, button.s4-list-item, label.s4-list-item, .s4-list-item[tabindex],

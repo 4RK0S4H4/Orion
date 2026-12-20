@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Known Loud: The Browser's Own Controls</title>
+<!-- Known-loud fixture (decision 0127). tests/checker.mjs expects the page checker to WARN on this page: a raw <progress>
+     and a raw <meter> draw the browser's own bars. Orion has .s4-progress and .s4-meter (and the inputs pack's date and
+     time fields, .s4-slider). Never "fix" it. -->
+<link rel="stylesheet" href="../../components/orion.css">
+</head>
+<body>
+<main style="padding: 16px; display: grid; gap: 16px; max-inline-size: 480px">
+  <h1>Upload</h1>
+  <label>Sending the Statement <progress id="nc-progress" max="100" value="40">40%</progress></label>
+  <label>Storage Used <meter id="nc-meter" min="0" max="100" value="72">72%</meter></label>
+</main>
+<script src="../../components/assets/icons.js"></script>
+<script src="../../components/orion.js"></script>
+</body>
+</html>

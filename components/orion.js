@@ -53,6 +53,15 @@
     document.addEventListener('focusin', function () { input('data-s4-focus', Date.now() - lastPointer < 800 ? 'pointer' : 'key'); }, true);
   }
 
+  /* a modal dialog or panel locks the page behind it (decision 0127, base.css): data-s4-modal on <html> while one is open,
+     "page", or "window" in a desktop window (which keeps no scrollbar room). Watched by the open attribute, so a dialog an app
+     opens with its own showModal() locks too; not html:has(dialog:modal), which put the whole page under every :has() change
+     and restyled about a hundred elements a tap (0126) */
+  new MutationObserver(function () {
+    var v = document.querySelector('dialog:modal') ? document.querySelector('body > .s4-app[data-window]') ? 'window' : 'page' : null;
+    if (root.getAttribute('data-s4-modal') !== v) put('data-s4-modal', v);
+  }).observe(root, { attributes: true, subtree: true, attributeFilter: ['open'] });
+
   var layoutFns = [], layoutQueued = false;
   function layoutChanged() {
     if (layoutQueued) return; layoutQueued = true;
@@ -1347,6 +1356,8 @@ S4.register('fab', function (scope) {
    - Getting past the chrome (decision 0084): every app shell gets a skip link as the first Tab stop ("Skip to Content",
      hidden until it has the focus; Enter puts the focus on main). Nothing to write in markup. F6 region cycling for
      desktop apps is in desktop/desktop.js.
+   - The keyboard (decision 0127): in Chromium the shell adds interactive-widget=resizes-content to the viewport, so the
+     on-screen keyboard shortens the window instead of covering a bottom panel or the nav bar.
    - Back and Forward (decision 0076): the screen follows the URL both ways. A hash that names a view of the app (or no hash:
      the view the app started on) switches to that view when the browser's Back or Forward, the phone's Back gesture or a
      script (location.hash = '#forms') changes it; any open page closes first. */
@@ -1428,10 +1439,17 @@ S4.register('fab', function (scope) {
     document.body.insertBefore(a, document.body.firstChild);
   }
 
+  /* the on-screen keyboard shortens the window (decision 0127): an app's bottom panel, nav bar and FAB stay above it on Android
+     as they do on an iPhone. Said in the viewport only where the browser knows the key (Chromium has navigator.virtualKeyboard):
+     Safari reports an unknown viewport key as an error */
+  function keyboard() {
+    var m = document.querySelector('meta[name="viewport"]');
+    if (m && navigator.virtualKeyboard && !/interactive-widget/.test(m.content)) m.content += ', interactive-widget=resizes-content';
+  }
   S4.register('app', function (scope) {
     S4.util.all(scope, '.s4-app').forEach(function (app) {
       if (!S4.util.once(app, 'app')) return;
-      if (app === document.querySelector('.s4-app')) skipLink(app);   /* one shell per page has the skip link */
+      if (app === document.querySelector('.s4-app')) { skipLink(app); keyboard(); }   /* one shell per page has the skip link */
       /* start with only the current destination's view visible */
       var cur = app.querySelector('.s4-nav-item[aria-current="page"][data-view]');
       var list = views(app);
@@ -1952,13 +1970,15 @@ S4.register('nav-rail', function (scope) {
       var label = open ? toggle.dataset.labelCollapse : toggle.dataset.labelExpand;
       if (label) toggle.setAttribute('aria-label', label);
     }
-    /* collapsed, the labels are hidden: each item's label becomes its hover title (kept in data-title when expanded) */
+    /* collapsed, the labels are hidden: each item's label becomes its glass tooltip (on hover, focus and a long press; the
+       browser's own title box before, decision 0127); expanded, it has none */
     function titles() {
       var open = rail.hasAttribute('data-expanded');
       rail.querySelectorAll('.s4-nav-item').forEach(function (item) {
         var l = item.querySelector('.s4-nav-label');
         if (!l) return;
-        if (open) item.removeAttribute('title'); else item.setAttribute('title', l.textContent.trim());
+        if (open) item.removeAttribute('data-tooltip');
+        else { item.setAttribute('data-tooltip', l.textContent.trim()); if (S4.tooltip) Promise.resolve().then(function () { if (!item.dataset.s4tooltip) S4.init(item); }); }   /* bound by tooltip.js; one set later is bound here */
       });
     }
     new MutationObserver(titles).observe(rail, { attributes: true, attributeFilter: ['data-expanded'] });
@@ -6782,7 +6802,7 @@ S4.register('milestones', function (scope) {
       }
       if (label) {
         var text = label + (state === 'current' ? ', ' + here : state === 'done' ? ', ' + done : '');
-        if (li.getAttribute('aria-label') !== text) { li.setAttribute('aria-label', text); li.title = text; }
+        if (li.getAttribute('aria-label') !== text) { li.setAttribute('aria-label', text); li.setAttribute('data-tooltip', text); if (S4.tooltip) Promise.resolve().then(function () { if (!li.dataset.s4tooltip) S4.init(li); }); }   /* the glass tooltip, not the browser's title box (decision 0127) */
       }
     });
   }
@@ -7717,6 +7737,15 @@ S4.register('text-field', function (scope) {
     if (isSelect && !f.querySelector(':scope > select ~ .s4-icon, :scope > select ~ .s4-icon-button')) {
       var ch = document.createElement('span'); ch.className = 's4-icon s4-text-field-chevron'; ch.dataset.icon = 'chevron-down';
       c.after(ch); S4.icon.set(ch, 'chevron-down');
+    }
+
+    /* a search field: the browser's own × is gone (text-field.css), so Orion's clear button takes its place while there is
+       text; it empties the field, says so with an input event and puts the cursor back, as the search bar's does (decision 0127) */
+    if (c.type === 'search' && !f.querySelector(':scope > input ~ .s4-icon-button')) {
+      var x = document.createElement('button'); x.type = 'button'; x.className = 's4-icon-button'; x.setAttribute('aria-label', 'Clear'); x.setAttribute('data-s4-clear', ''); x.hidden = !c.value;
+      var xi = document.createElement('span'); xi.className = 's4-icon'; x.appendChild(xi); S4.icon.set(xi, 'close'); c.after(x);
+      c.addEventListener('input', function () { x.hidden = !c.value; });
+      x.addEventListener('click', function () { c.value = ''; x.hidden = true; c.dispatchEvent(new Event('input', { bubbles: true })); c.focus(); });
     }
 
     /* a select opens the glass menu instead of the browser's list */
@@ -11205,7 +11234,7 @@ S4.register('fast-index', function (scope) {
   }
   function show(el, words, o) {
     /* never over the button's own open menu or popup (an app-bar button's tip goes below it, right where the menu is) */
-    if (el.getAttribute('aria-expanded') === 'true' || !el.isConnected) return;
+    if (el.getAttribute('aria-expanded') === 'true' || !el.isConnected || !(words || el.getAttribute('data-tooltip'))) return;   /* a tip taken off (a rail expanded) shows nothing */
     var t = ensureTip(), d = document.documentElement; clearTimeout(hideTimer); clearTimeout(flagTimer);
     if (owner && owner !== el) describe(owner, false);
     owner = el; t.textContent = words || el.getAttribute('data-tooltip'); t.hidden = false; flag = o;

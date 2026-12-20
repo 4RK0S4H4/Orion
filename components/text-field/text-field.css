@@ -97,7 +97,14 @@
   .s4-text-field > input:is([type="number"], [type="date"], [type="time"], [type="datetime-local"], [type="month"], [type="tel"], [inputmode="numeric"], [inputmode="decimal"]) { font-variant-numeric: tabular-nums; }
   .s4-text-field > input { height: var(--_h); padding-block: 0; }
   .s4-text-field > input::-webkit-search-cancel-button,
-  .s4-text-field > input::-webkit-search-decoration { appearance: none; }
+  .s4-text-field > input::-webkit-search-decoration,
+  .s4-text-field > input::-webkit-inner-spin-button,
+  .s4-text-field > input::-webkit-outer-spin-button { appearance: none; margin: 0; }   /* no native × or spinner: text-field.js draws the clear button, Up and Down still step (the number field has + and -) */
+  .s4-text-field > input[type="number"] { appearance: textfield; }   /* Firefox's spinner */
+  /* a field the browser filled keeps its own look (decision 0127): the browser paints its autofill color (a pale blue, slate in
+     dark mode) as a square inside the round box with an !important background no page can change, so the field's own fill is
+     laid over it as an inset box-shadow, and the words keep the field's color. The one box-shadow 0104's ban allows. */
+  :is(.s4-text-field, .s4-search) > input:is(:autofill, :-webkit-autofill) { box-shadow: inset 0 0 0 100vmax var(--_bg); -webkit-text-fill-color: var(--md-sys-color-on-surface); filter: none; }
   .s4-text-field > textarea { align-self: stretch; resize: none; overflow: hidden; min-height: var(--_h); }
   .s4-text-field > select { height: var(--_h); padding-block: 0; appearance: none; cursor: pointer; }
   /* text-field.js replaces the browser's drop-down list with the glass menu: the native select stays (form value, label,

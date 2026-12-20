@@ -30,6 +30,7 @@ stale: fix this page. Where this page and the code disagree, see [Discrepancies]
 11. [Desktop apps](#11-desktop-apps)
 12. [Focus and keyboard](#12-focus-and-keyboard)
 13. [Reach](#13-reach)
+    - 13a. [The browser's own parts](#13a-the-browsers-own-parts-0127)
 14. [Sites](#14-sites)
 15. [Bundles, packs and budgets](#15-bundles-packs-and-budgets)
 16. [Versions and upgrades](#16-versions-and-upgrades)
@@ -923,6 +924,55 @@ Do, then offer Undo, instead of "Are you sure?".
 - Contrast: WCAG AA as rendered (text 4.5:1, controls and their boundaries 3:1); the glass guarantee (§6). [0004, 0044]
 - `data-dense` maps keep WCAG 2.5.8 spacing (§5). [0063]
 
+## 13a. The browser's own parts [0127]
+
+Where the browser's own look or behaviour would show through, Orion owns it, paints it with tokens, or leaves it native on
+purpose. Everything below lives in `base.css` (core, site and tokens bundles) unless named. The plan and the inventory:
+[`plans/browser-parts.md`](plans/browser-parts.md).
+
+- **Owned or painted:**
+  - **Links in running text** (an `<a href>` that is no Orion component): `primary`, underlined 1px at 0.2em, 2px under the
+    pointer, pressed a step toward `on-surface` (70% accent), in State. Components draw their own links.
+  - **No tap flash:** the root's `-webkit-tap-highlight-color` is transparent; what you tap answers with its own press state.
+  - **Caret:** a bare input, textarea or editable region uses `primary`; Orion's fields set their own (`--_caret`).
+  - **Native controls an app writes** (checkbox, radio, range, progress) take `accent-color: primary`.
+  - **Autofill:** `.s4-text-field` and `.s4-search` keep their fill and words when the browser fills them: an inset
+    box-shadow in the field's fill over the browser's paint, `-webkit-text-fill-color: on-surface`, no filter. **The one
+    box-shadow the shadow ban allows** (0104); app CSS may write one only on an `:autofill` selector.
+  - **Text fields:** no number spinners (Up and Down still step) and no native search ×; a `type="search"` text field with no
+    trailing button gets Orion's clear button from text-field.js.
+  - **`::target-text`:** the `primary-container` pair (it follows the text selection color once the owner picks it, #36).
+  - **The page gutter:** an app shell (`.s4-app`, the body's child) keeps `scrollbar-gutter: stable` on the root where there
+    is a pointer (`hover: hover`; app.css), so nothing shifts sideways when a view grows past the window or a modal locks
+    the page. Not on a touch screen (its scrollbars overlay), not in a desktop window (`data-window`: it never scrolls as
+    a whole, and Close stays in its corner), not on a website (Chrome sizes `vw` without the gutter, so the fluid site type
+    reflowed 1px at the first interaction).
+  - **A modal locks the page:** core.js writes `data-s4-modal` on `<html>` while a modal dialog or panel is open (`page`, or
+    `window` in a desktop window) and base.css gives it `overflow: hidden`, keeping the scrollbar's room where there is a pointer
+    (`scrollbar-gutter: stable`, not in a desktop window) so nothing behind the scrim shifts (a modeless panel leaves the page live; a phone
+    panel's swipe down still closes it).
+  - **Tooltips:** Orion's components never write `title`; a collapsed rail's items and milestones carry `data-tooltip`.
+  - **Forms:** `.s4-form` turns the browser's bubbles off and shows Orion's field errors (0051).
+  - **Installed apps:** an app shell adds `interactive-widget=resizes-content` to the viewport in Chromium (app.js; Safari
+    reports the key as an error, so the meta doesn't carry it); an app added to an iPhone's Home Screen
+    adds `mobile-web-app-capable`, `apple-mobile-web-app-capable` and `apple-mobile-web-app-status-bar-style: default`
+    (`references/setup.md`). `core.js` keeps `theme-color` in step with the surface.
+  - **Desktop:** the Electron example shows the system's edit menu (spelling, Cut, Copy, Paste) on a field or a selection;
+    `data-context-menu` owns the menu on app objects.
+  - Already owned before 0127: the select's list, the date picker, time, color and file triggers, checkboxes, radios,
+    switches and sliders, the focus ring, placeholders, `::backdrop`, popovers, progress and meters as Orion parts, print,
+    `color-scheme`, horizontal rows that hide their scrollbar behind an edge fade (0104, 0105).
+- **Waiting on the owner's lab (#36, then #37):** the scrollbar's look (a pill thumb painted with `::-webkit-scrollbar` and
+  `scrollbar-color`, never a script) and the text selection color.
+- **Native on purpose** (don't "fix" these): the overlay scroll indicators of iOS and macOS; scroll momentum, rubber-band and
+  pull-to-refresh on the window (0101); the browser's context menu outside `data-context-menu`; the OS file chooser and the
+  camera sheet; the iOS keyboard and its accessory bar (`inputmode` and `enterkeyhint` are the levers); the spelling and
+  grammar underline; iOS text selection handles and the long-press callout outside direct manipulation; the drag ghost in
+  content; the native `<select>` and date input underneath Orion's menus and calendars (forms, screen readers); the iOS date
+  wheel as the no-script fallback.
+- **Proven:** the page checker's 1280 light pass and the production suite's Chromium 1280 light pass run with the classic
+  scrollbars a Windows or Linux desktop draws (`launchOptions(name, { scrollbars: true })`); `native.mjs` (§17).
+
 ## 14. Sites
 
 - A site is a document (`body.s4-site`, no app shell). [0057]
@@ -1011,7 +1061,9 @@ Do, then offer Undo, instead of "Are you sure?".
   (`tests/fixtures/bad-has-nameless.html`). Where a script already knows the state, it sets an attribute and the rule uses that
   (`data-loaded` on a picture, `data-s4-navbar` on an app with a nav bar, `data-s4copy-host`). A script never writes a custom
   property on `:root` or `body` during an interaction; what changes on `<html>` on purpose is the input mode
-  (`data-s4-input`, `data-s4-focus`), once when the person moves between keys and taps, never per tap. [0126]
+  (`data-s4-input`, `data-s4-focus`), once when the person moves between keys and taps, never per tap, and `data-s4-modal`
+  while a modal is open [0127]; no rule styles `<html>` or `<body>` itself by a `:has()` over the page (it puts every element
+  under every `:has()` change; `check:motion` fails one, `tests/fixtures/bad-has-root.html`). [0126]
 - **Held by `npm run test:speed`** (CI job `speed`, which `pages` and `browsers` wait on): per interaction, input to next paint
   and long tasks at 390 with a 6x slower CPU, in yardsticks of the machine's own speed, and style recalculations, elements
   restyled, forced layouts and layouts at rest at 390 with 4x, each at 1.75 times what it measured in round 130 (`MEASURED` in
@@ -1049,6 +1101,13 @@ release; the snapshot records every `S4.*` name the docs list, including members
 `S4.util = { copy: … }` and everything under a documented `S4.x.*`).
 
 ### The page checker (`node skill/orion/scripts/check.mjs page.html`)
+(0127: the 1280 light pass runs with the classic scrollbars of a Windows or Linux desktop. `native.mjs` **fails** a link in the
+browser's own link color, a tap highlight at 390, a field that loses its fill when the browser fills it (the page's own
+`:autofill` rules applied to it), the page behind a modal scrolling on the wheel, and (check.mjs) a view switch that shifts the
+page sideways with scrollbars showing; `rows` **fails** a disabled pick on glass whose words are under 1.5:1 on it; **warns** on
+`title` on an Orion control in an app, a plain form that leaves its messages to the browser, and a raw progress, meter, date,
+time or range input; fixtures `bad-link-unstyled`, `bad-tap-flash`, `bad-autofill-box`, `bad-modal-scroll`,
+`bad-scroll-shift`, `bad-glass-pick-disabled`, `loud-title-tooltip`, `loud-native-bubble`, `loud-native-controls`.)
 (0118: `charts.mjs` **fails** a drawn chart with no table of its numbers (a bare `data-no-table`; `data-no-table="#id"` must name a table on the page) and a chart drawn by hand in SVG (three marks or more, two numbers or more) whose marks have fixed colors; fixtures `bad-chart-no-table`, `bad-chart-hand`. `npm run test:charts` measures the pack in CI.)
 (0107: `pieces.mjs` **fails** a `.s4-section-head` that does not start with a heading, a week that wraps or whose days are
 under 48, and a `data-fallback` frame with no tile, and **warns** on a heading row with more than one action or a loud one and a

@@ -22,7 +22,7 @@
   }
   function show(el, words, o) {
     /* never over the button's own open menu or popup (an app-bar button's tip goes below it, right where the menu is) */
-    if (el.getAttribute('aria-expanded') === 'true' || !el.isConnected) return;
+    if (el.getAttribute('aria-expanded') === 'true' || !el.isConnected || !(words || el.getAttribute('data-tooltip'))) return;   /* a tip taken off (a rail expanded) shows nothing */
     var t = ensureTip(), d = document.documentElement; clearTimeout(hideTimer); clearTimeout(flagTimer);
     if (owner && owner !== el) describe(owner, false);
     owner = el; t.textContent = words || el.getAttribute('data-tooltip'); t.hidden = false; flag = o;

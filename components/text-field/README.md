@@ -35,6 +35,11 @@ textarea. 48dp tall, tabular figures. There is one look: `data-variant` is ignor
 | `data-counter` | "length / maxlength" at the end of the supporting line |
 | `data-error="Message"` (or `aria-invalid="true"` on the control) | error color; the message replaces the helper text |
 | `disabled` on the control | disabled: 4% container, 38% content |
+| `type="search"` with no trailing button | text-field.js adds Orion's clear button (shown while there is text; the browser's own × is hidden, decision 0127) |
+
+**The browser's own parts** (decision 0127): no number spinners (Up and Down still step; the [number field](../number-field/)
+has + and -), no native search ×, and a field the browser autofills keeps its own fill and words (an inset box-shadow over the
+browser's paint).
 
 **Behaviour** (`text-field.js`): adds `placeholder=" "` to text controls; adds a chevron to selects and opens the picker
 when the field is clicked (anywhere in it: the whole field is the hit area); grows textareas; links supporting text with `aria-describedby`; keeps `aria-invalid` and the

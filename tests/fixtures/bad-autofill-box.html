@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Known Bad: A Field That Shows the Browser's Autofill Box</title>
+<!-- Known-bad fixture (decision 0127). tests/checker.mjs expects the page checker to FAIL this page: its CSS takes away the
+     fill Orion lays over a field the browser filled (the inset box-shadow on :autofill), so Chrome's pale blue shows as a
+     square inside the round field. The checker applies the page's own :autofill rules to the field and reads it. Never
+     "fix" it. -->
+<link rel="stylesheet" href="../../components/orion.css">
+<style>
+  .ba-form .s4-text-field > input:autofill { box-shadow: none; }
+</style>
+</head>
+<body>
+<main style="padding: 16px; display: grid; gap: 16px; max-inline-size: 480px">
+  <h1>Sign In</h1>
+  <form class="s4-form ba-form" action="#done">
+    <div class="s4-text-field"><label for="ba-email">Email</label><input id="ba-email" type="email" autocomplete="email" value="sam@example.com"></div>
+    <button class="s4-button" data-variant="filled" type="submit">Sign In</button>
+  </form>
+</main>
+<script src="../../components/assets/icons.js"></script>
+<script src="../../components/orion.js"></script>
+</body>
+</html>

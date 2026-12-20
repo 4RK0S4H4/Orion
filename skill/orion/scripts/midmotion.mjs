@@ -44,8 +44,12 @@ import { silentAudit } from './silent.mjs';
 import { quiet, ready, frame } from './quiet.mjs';
 
 /* how the page checker and the suites start each engine: Chromium with LCD text off, so text is drawn the same at rest and
-   while something animates (issue 143) */
-export function launchOptions(name) { return name === 'chromium' ? { args: ['--disable-lcd-text'] } : {}; }
+   while something animates (issue 143). Playwright starts Chromium with --hide-scrollbars, so no check ever saw a scrollbar;
+   { scrollbars: true } drops that flag (decision 0127): the page checker's and the suite's 1280 light pass run with the
+   classic scrollbars a Windows or Linux desktop shows, the 390 dark phone pass without (a phone's scrollbars overlay). */
+export function launchOptions(name, { scrollbars = false } = {}) {
+  return name === 'chromium' ? { args: ['--disable-lcd-text'], ...(scrollbars ? { ignoreDefaultArgs: ['--hide-scrollbars'] } : {}) } : {};
+}
 
 export const MOVES = [
   { kind: 'rail', open: '.s4-nav-rail [data-rail-toggle]', back: 'again' },
@@ -429,7 +433,29 @@ function png(buf) {
   }
   return { w, h, bpp, px: out };
 }
+/* native scrollbars (decision 0127: the 1280 pass shows the classic scrollbars of a desktop) are the browser's chrome, not the
+   page's: a thumb changes at once when a page or a pane grows, or a modal locks the page. shot() records where every scrollbar
+   was in its picture (the page's and every pane's), and blocks() leaves those strips out of both pictures it compares. With
+   overlay scrollbars (a phone, the 390 pass) there are none. */
+function scrollbars() {
+  const out = [], d = document.documentElement, rtl = getComputedStyle(d).direction === 'rtl';
+  const vw = innerWidth - d.clientWidth, vh = innerHeight - d.clientHeight;
+  if (vw > 0) out.push(rtl ? { x: 0, y: 0, r: vw, b: innerHeight } : { x: innerWidth - vw, y: 0, r: innerWidth, b: innerHeight });
+  if (vh > 0) out.push({ x: 0, y: innerHeight - vh, r: innerWidth, b: innerHeight });
+  for (const el of document.body ? document.body.querySelectorAll('*') : []) {
+    if (el.scrollHeight <= el.clientHeight + 1 && el.scrollWidth <= el.clientWidth + 1) continue;
+    const cs = getComputedStyle(el), bl = parseFloat(cs.borderLeftWidth) || 0, br = parseFloat(cs.borderRightWidth) || 0, bt = parseFloat(cs.borderTopWidth) || 0, bb = parseFloat(cs.borderBottomWidth) || 0;
+    const sx = el.offsetWidth - el.clientWidth - bl - br, sy = el.offsetHeight - el.clientHeight - bt - bb;
+    if (sx < 1 && sy < 1) continue;
+    const q = el.getBoundingClientRect(), left = cs.direction === 'rtl';
+    /* a pixel more on each side: the track's edge is drawn on a fractional box */
+    if (sx >= 1) out.push(left ? { x: q.left + bl - 1, y: q.top + bt - 1, r: q.left + bl + sx + 1, b: q.bottom - bb + 1 } : { x: q.right - br - sx - 1, y: q.top + bt - 1, r: q.right - br + 1, b: q.bottom - bb + 1 });
+    if (sy >= 1) out.push({ x: q.left + bl - 1, y: q.bottom - bb - sy - 1, r: q.right - br + 1, b: q.bottom - bb + 1 });
+  }
+  return out;
+}
 export function blocks(bufA, bufB, { delta = 40, min = 80, skip = [] } = {}) {
+  skip = skip.concat(bufA.bars || [], bufB.bars || []);
   const A = png(bufA), B = png(bufB);
   if (A.w !== B.w || A.h !== B.h) return [];
   const { w, h } = A, on = new Uint8Array(w * h);
@@ -537,6 +563,15 @@ function shapes() {
       for (let n = el.parentElement; n && n !== document.documentElement; n = n.parentElement) {
         const ns = getComputedStyle(n); if (ns.overflowX === 'visible') continue;
         const q = n.getBoundingClientRect(), left = q.left + n.clientLeft, right = left + n.clientWidth;
+        /* a native scrollbar (decision 0127) covers its strip of the box: what goes under it is the scrollbar look's (GitHub
+           #37), not a box's edge moving across a round thing; only a cut past the box's own edge counts here */
+        const bar = n.offsetWidth - n.clientWidth - n.clientLeft - (parseFloat(ns.borderRightWidth) || 0);
+        if (bar >= 1 && r.right > right + 1 && r.right <= right + bar + 1 && r.left >= left - 1) continue;
+        /* a row that scrolls sideways (a board's lanes) holds things its edge cuts as they scroll: that is the scroller's,
+           with its own edge cue, not a moving edge */
+        if (/auto|scroll/.test(ns.overflowX) && n.scrollWidth > n.clientWidth + 1) continue;
+        let inRow = false; for (let a = el.parentElement; a && a !== n && !inRow; a = a.parentElement) inRow = a.scrollWidth > a.clientWidth + 1 && /auto|scroll/.test(getComputedStyle(a).overflowX);
+        if (inRow) continue;
         if ((r.right > right + 1 || r.left < left - 1) && r.right > left + 4 && r.left < right - 4 && !moving(el, n)) { cut.push(`"${label(el)}" (${path(el)}) loses its round ${r.right > right + 1 ? 'end' : 'start'}: cut by the edge of ${path(n)}`); break; }
       }
     }
@@ -559,6 +594,22 @@ function shapes() {
   return { cut, shown };
 }
 
+/* in the page: where the words on screen stood before a motion, and which of them stand elsewhere now (for a report of many
+   places at once) */
+function placesBefore() {
+  window.__s4boxes = [...document.querySelectorAll('body *')].slice(0, 4000).map((e) => [e, e.getBoundingClientRect(), e.offsetWidth - e.clientWidth, e.offsetHeight - e.clientHeight]);
+  window.__s4places = [...document.querySelectorAll('body *')].filter((e) => [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())).map((e) => [e, e.getBoundingClientRect()]).filter(([, r]) => r.width && r.bottom > 0 && r.top < innerHeight).slice(0, 600);
+}
+function placesMoved() {
+  const d = document.documentElement, moved = [];
+  for (const [e, r] of window.__s4places || []) { if (!e.isConnected) continue; const q = e.getBoundingClientRect(), dx = Math.round(q.left - r.left), dy = Math.round(q.top - r.top), dw = Math.round(q.width - r.width); if (dx || dy || dw) moved.push(`${e.tagName.toLowerCase()}${e.className && typeof e.className === 'string' ? '.' + e.className.trim().split(/\s+/)[0] : ''} "${e.textContent.trim().slice(0, 16)}" ${dx},${dy}${dw ? ' w' + dw : ''}`); }
+  /* the boxes that changed size, deepest first (none of their own children changed), with their scrollbar room then and now */
+  const grew = (window.__s4boxes || []).filter(([e, r]) => { if (!e.isConnected) return false; const q = e.getBoundingClientRect(); return Math.abs(q.width - r.width) > 0.5 || Math.abs(q.height - r.height) > 0.5; });
+  const set = new Set(grew.map((g) => g[0])), deep = grew.filter(([e]) => ![...set].some((o) => o !== e && e.contains(o)));
+  const sized = deep.slice(0, 3).map(([e, r, sx, sy]) => { const q = e.getBoundingClientRect(); return `${e.tagName.toLowerCase()}${e.id ? '#' + e.id : e.className && typeof e.className === 'string' ? '.' + e.className.trim().split(/\s+/).slice(0, 2).join('.') : ''} ${Math.round(r.width)}x${Math.round(r.height)} -> ${Math.round(q.width)}x${Math.round(q.height)} (bars ${sx},${sy} -> ${e.offsetWidth - e.clientWidth},${e.offsetHeight - e.clientHeight})`; });
+  return ` [page ${d.clientWidth}x${d.clientHeight} in a ${innerWidth}x${innerHeight} window, scrolled ${Math.round(scrollY)} of ${d.scrollHeight}; ${moved.length} words moved${moved.length ? ': ' + moved.slice(0, 4).join('; ') : ''}; ${grew.length} boxes changed size${sized.length ? ', deepest: ' + sized.join('; ') : ''}]`;
+}
+
 let shots = 0, tipsSeen = [];
 async function shot(page, tag = '') {
   tipsSeen = tipsSeen.concat(await page.evaluate(tips));
@@ -568,6 +619,7 @@ async function shot(page, tag = '') {
   const dir = typeof process !== 'undefined' && process.env.S4_MID_SHOTS;
   if (dir) console.log(`    shot ${shots + 1} ${tag}`);
   const b = await page.screenshot({ caret: 'hide', scale: 'css', ...(dir ? { path: `${dir}/mid-${String(++shots).padStart(3, '0')}.png` } : {}) });
+  b.bars = await page.evaluate(scrollbars);   /* where the browser drew its scrollbars in this picture (decision 0127) */
   await page.evaluate(freezeLoops, false);
   return b;
 }
@@ -589,6 +641,8 @@ async function steady(page, tag, tries = 5) {
 async function report(page, out, what, at, list, text, note = '') {
   if (!list.length) return;
   const big = list.slice().sort((a, b) => b.n - a.n)[0];
+  /* many places at once: say how the page stood and what moved (a page that moved or grew, a scrollbar that came) */
+  if (list.length > 10) note += await page.evaluate(placesMoved);
   out.push(`mid-motion (${what}, ${at}): ${text} at ${big.x},${big.y} ${big.w}x${big.h} (${await page.evaluate(nameAt, big)})${list.length > 1 ? ` and ${list.length - 1} more place${list.length > 2 ? 's' : ''}` : ''}${note}`);
 }
 /* the rails' widths: a rail snap names them at rest and held at 0%, so a report says whether the edge had already moved (a
@@ -636,7 +690,7 @@ export async function midMotion(page, { moves = MOVES, glitches = true } = {}) {
           /* the click scrolls what it presses into view: do it first, so the picture before is the page the click sees */
           if (step === 'open' || step === 'again' || step === 'prev') { await el.scrollIntoViewIfNeeded({ timeout: 3000 }); await quiet(page); }
           await page.evaluate(() => (document.fonts ? document.fonts.ready.then(() => 0) : 0));
-          rest0 = await page.evaluate(shapes); A = await steady(page, `${m.kind} ${step} before`); railsA = await page.evaluate(railWidths); fbA = await page.evaluate(focusBox); sigA = await page.evaluate(scrolls);
+          rest0 = await page.evaluate(shapes); A = await steady(page, `${m.kind} ${step} before`); railsA = await page.evaluate(railWidths); fbA = await page.evaluate(focusBox); sigA = await page.evaluate(scrolls); await page.evaluate(placesBefore);
         }
         if (m.kind === 'rail') await page.evaluate(railRows);
         /* going back, the button that opened it says so at once (aria-expanded drops, its open look goes): that is the

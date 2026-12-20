@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Known Loud: The Browser's Own Tooltip</title>
+<!-- Known-loud fixture (decision 0127). tests/checker.mjs expects the page checker to WARN on this page: its icon buttons
+     carry title="", so the browser draws its own gray tooltip box after a second and never on focus. Orion's is
+     data-tooltip (the glass tooltip). Never "fix" it. -->
+<link rel="stylesheet" href="../../components/orion.css">
+</head>
+<body>
+<main style="padding: 16px; display: grid; gap: 16px">
+  <h1>Rent</h1>
+  <div class="s4-row">
+    <button class="s4-icon-button" type="button" aria-label="Edit Bill" title="Edit Bill"><span class="s4-icon" data-icon="edit"></span></button>
+    <button class="s4-icon-button" type="button" aria-label="Delete Bill" title="Delete Bill"><span class="s4-icon" data-icon="delete"></span></button>
+  </div>
+</main>
+<script src="../../components/assets/icons.js"></script>
+<script src="../../components/orion.js"></script>
+</body>
+</html>
