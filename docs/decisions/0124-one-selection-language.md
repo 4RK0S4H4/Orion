@@ -2,7 +2,7 @@
 
 **Status:** the owner's call, 2026-12-19, in the One Selection Language lab
 ([`explore/review-selection.html`](../../explore/review-selection.html)), answers **A, A, A**: the family A (accent for where
-you are, neutral for what you pick), rows A (the tabs' strong neutral), motion A (strips slide, rows fill in place). The
+you are, neutral for what you pick), rows A (the tabs' strong neutral), motion A (strips slide, rows fill in place). The owner confirmed these answers in chat on 2026-12-20. The
 audit behind the lab: [`docs/reviews/selection-audit.md`](../reviews/selection-audit.md) (round 123). Amends
 [0070](0070-one-accent-job-per-screen-brand-trial.md) and [0068](0068-one-accent-fill-per-region-wide-windows-site-icons.md) only where they marked a list's open item and a
 rail's tree selection with a quiet neutral (the rows' own selection is neutral now, so those marks take it), and the rows'
