@@ -17,7 +17,9 @@ of 2.2.0 and 2.2.1 found at 390 wide, each with its cause, the fix and what prov
    circle, so most of it was cut (a half moon); its ring was the page's `surface` on a card; online was `primary`, black in
    Mono. Fix: the dot sits inside the disc touching its rim at 45° (the clip never reaches it; the ring past the rim is the
    same surface), ringed in `--s4-surface-here`, online in `--s4-color-success`. Proof: `test:regress` measures the dot inside
-   the disc, its color and its ring.
+   the disc, its color and its ring. The reference pages' example boards now say what they are
+   (`--s4-surface-here: surface-container-low` in `components/_example/example.css`), so the ring there matches the board too
+   (seen on the published avatar page after the first publish, where the ring was the page's surface on the board).
 4. **Duotone icons at small sizes.** Decision 0128: at 24px and under an icon whose half tone splits its one shape is drawn whole.
    `scripts/icon-tones.mjs` rasterizes each Solar body and finds them (62 of 135); the build marks their half tones `data-w`;
    `base.css` draws them whole except in the large places (`[data-size="l"]`, `"xl"`, a site's feature icons). A container
