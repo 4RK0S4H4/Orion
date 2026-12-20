@@ -1,6 +1,6 @@
 /* Charts (S4 addition, decision 0051). chart.js draws the SVG; everything visual is here, from tokens.
    <figure class="s4-chart" data-type="column|bar|line|area|donut|spark" data-labels="…" data-values="…">
-     <figcaption class="s4-chart-title">Spending By Month</figcaption>
+     <figcaption class="s4-chart-title">Spending by Month</figcaption>
    </figure>
    Marks are thin and the only loud thing; grid and axes are hairlines in the outline color; text is always a text
    color, never the series color. One series is the accent; several use --s4-chart-1 … 6 in fixed order. */

@@ -15,14 +15,36 @@ All notable changes to Orion are recorded here. The format follows [Keep a Chang
 - **Page checker** (`native.mjs`): fails a link in the browser's own color, a tap flash, a field that loses its fill when autofilled, a page that scrolls behind a modal, a view switch that shifts the page sideways; warns on `title` on Orion controls, a plain form that leaves its messages to the browser's bubbles, and raw progress, meter, date, time and range inputs. Nine new fixtures. `check:motion` fails a rule that styles the root or body itself by a `:has()` over the page (`bad-has-root.html`). The suite fails a link in browser blue on any page and proves the modal lock and the panel's swipe in each engine.
 - Review lab (round 133, GitHub #39) `explore/review-mono-selection.html` (Selection in Mono, Toggles and the Pick on Glass), three questions: what Mono does for where you are against what you pick (the real Showcase's Settings and Controls in 390 phones, light and dark), standalone pressed toggles, and the pick on glass of decision 0125 (confirm or an alternative, each measured against the glass over white and black backdrops). Drafts in `explore/mono-selection.css`; questions 2 and 3 on one phone screen of real components (`explore/mono-frame.html`). `explore/lib/phone-review.js` takes an optional seed, attributes and a part to scroll to per Showcase screen. `npm run test:labs` runs the lab. Nothing in Orion changed.
 
-### Changed
+### Fixed
+- Round 132 (GitHub #38, the review of 2.2): a bar chart's names above their bars are no longer crossed by the axis or a
+  gridline, and a short bar's round end takes at most half its length (no more half discs), in both chart packs. The
+  stepper's done dot is a plain check (`tick`, a new icon name; `check` stays the check in a circle), and the stepper page
+  says what done looks like in dark and Mono. An avatar's presence dot is the success color (it was the accent: black in
+  Mono), sits inside the disc so the disc never cuts it, and is ringed in the surface the avatar sits on. A badge host in a
+  row is as wide as its icon and the number past it ("12" landed on the envelope beside it). The phone menu of a site never
+  repeats the header's kept action (three filled Pre-Order buttons on the landing page, two Download on the docs). The nav
+  bar's highlight has 10px of the bar above and below it at 390 (it sat 6px from the edges). Title Case swept on 30
+  component pages ("Parts of a Whole", "Drag to Reorder", "Single Open", "Mark as Paid" …). The hub's, `SKILL.md`'s and the
+  framework guide's counts come from the source (88 components with `amount`, which the reference had left out; 8 motion
+  patterns, the hub said 10).
 
+### Changed
 - **Room in the site stylesheet** (decision 0127): the minifier writes a spring's evenly spaced `linear()` easing without its stops, the same curve by the CSS spec (`tests/regress.mjs` samples all 24 against `tokens.css`). Site stylesheet 45053 -> 43602 bytes gzip before this round's additions, core 42137 -> 40703; no budget changed.
 - **The quiet chart palette is tokens** (round 134, GitHub #40): `components/charts/series.css` is now generated as `--s4-series-quiet-2…6` on the root in `@layer s4.tokens`, the way `gray.css` is, and the charts pack reads `var(--s4-series-N, var(--s4-series-quiet-N))`. Every color is the same (`check:charts` prints the same result before and after; `test:charts` compares the drawn colors with the palette). The five tokens are new public names; nothing was renamed or removed.
 - **Sliding highlights no longer lay out the page** (round 130, GitHub #34, decision 0126). The button group's ink, the tabs' indicator and the nav bar's and rail's highlight slide and change size by `translate` alone, as a moving window (`S4.util.win`, `S4.util.winAt`, new: four squares clipped round at the box's corners), and a determinate progress bar slides its indicator and track inside its own clip. Every edge and corner moves exactly as before, on the same timing (the mid-motion and label-copy pixel checks prove it). At 390 with a 4x slower CPU (medians of three CI machines), layout during a button group tap went from 225 ms to 0 and input to next paint from 168 to 64 ms; tabs 120 to 96 ms (layout 198 to 79).
 - **A tap restyles what it changed, not the page.** Five `:has()` rules that named nothing in their subject or last part made every tap restyle about 600 elements three times; scripts now set `data-loaded` on a picture with its image loaded, `data-s4-navbar` on an app with a nav bar and `data-s4copy-host` on a copy button's host, and the rules use them. About half as many elements are restyled per tap in the Showcase (button group 2613 to 1195, nav 1424 to 781).
 - `check:motion` allows Ink and calm Ink only transform, translate, scale and rotate (`tests/fixtures/bad-ink-size.html`), and fails a `:has()` selector whose subject or last part names nothing (`tests/fixtures/bad-has-nameless.html`).
 - `npm run test:speed` holds every interaction to 1.75 times what it measured in round 130, so a twofold regression fails, now also on style recalculations and elements restyled; the known-bad thrash page must fail on input to next paint too; `--selectors` explains style time and restyles. CI's `pages` and `browsers` wait on the `speed` job.
+- Small icons are whole (decision 0128): at 24px and under an icon whose half tone is a piece of its one shape (a heart, a
+  play triangle, a bell, a check's arm) is drawn whole (large buttons, icon buttons, FABs, avatars and a site's feature icons
+  keep both tones); backdrop icons (a check in a circle) and line icons keep both tones. Search
+  is a line magnifier at every size, like the arrows and chevrons.
+
+### Checks
+- The page checker fails a small icon drawn split (`bad-icon-split.html`), a badge landing on its neighbour
+  (`bad-badge-spill.html`) and a site menu that shows a second filled action when open (`bad-site-menu-fills.html`), and warns
+  on a small word capitalised in a label (`loud-title-case.html`). `check:words` fails a component page label that is not
+  Title Case. `check:bundle` fails a stale count in the hub, `SKILL.md` or `framework.md`.
 
 ### Fixed
 

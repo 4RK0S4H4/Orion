@@ -1,4 +1,4 @@
-# Color From a Picture
+# Color from a Picture
 
 An app can take its accent from a picture (decision 0108): `S4.theme.fromImage` reads the picture on the device and
 suggests three colors from it; the person picks one, and the app themes itself with it through the normal seed path, so

@@ -106,6 +106,10 @@
      loud-app-craft.html  a hand-made button with its own hover, font shorthands without tracking, a custom face still named Inter (warnings, 0104)
      loud-lean-packs.html a pack rendered by a script is used, a linked pack nothing uses warns (decision 0104)
      bad-pieces.html    a heading row with no heading, a week of 32 tall days, a data-fallback frame with no tile (decision 0107)
+     bad-icon-split.html  small icons whose half tone splits their one shape, forced back on by the app (decision 0128)
+     bad-badge-spill.html a badge host put back to its icon's box, so "12" lands on the icon beside it (GitHub #38)
+     bad-site-menu-fills.html  a site menu that repeats the header's kept filled action (decision 0070, GitHub #38)
+     loud-title-case.html "Mark As Paid": a small word capitalised in the middle of a label (a warning, writing.md)
      loud-pieces.html   a heading row with two actions, one tonal, and a broken picture outside a fallback frame (warnings, 0107)
      bad-chart-hand.html  a column chart drawn by hand in SVG with its series in fixed hex colors (decision 0118)
      bad-chart-no-table.html  a chart that drops its table and names none elsewhere (decision 0118)
@@ -240,6 +244,10 @@ const CASES = [
   ['bad-flat-rows.html', /ul\.s4-list: its filled rows are 1\.0\d:1 from the surface they sit on, the same tone[^\n]*decision 0106/, 'a list whose rows are the tone of their box (decision 0106)'],
   ['bad-chart-hand.html', /svg#bh-chart is a chart drawn by hand \(\d+ marks, \d+ numbers\) in fixed colors \(#[0-9a-f]{6}[^\n]*decision 0118\) \(hand-made chart\)/, 'a chart drawn by hand in fixed colors (decision 0118)'],
   ['bad-chart-no-table.html', /the chart "Spending by Month" \(figure#bn-chart[^\n]*has no table with its numbers \(data-no-table names no table[^\n]*decision 0118\) \(no table\)/, 'a chart with no table of its numbers (decision 0118)'],
+  ['bad-icon-split.html', /the favorite icon in [^\n]* is 24px and draws a piece of its shape in the half tone \(0\.\d+\)[^\n]*decision 0128/, 'a small heart drawn half filled (decision 0128, GitHub #38)'],
+  ['bad-icon-split.html', /the play icon in [^\n]* is 24px and draws a piece of its shape in the half tone/, 'a small play triangle drawn as a flag (decision 0128)'],
+  ['bad-badge-spill.html', /the badge "12" in [^\n]* lands \d+px on [^\n]*beside it[^\n]*GitHub #38/, 'a badge whose number lands on the icon beside it (GitHub #38)'],
+  ['bad-site-menu-fills.html', /with the site menu open, 2 filled actions show \("Pre-Order", "Pre-Order"\)[^\n]*\(menu fills\)/, 'a site menu that repeats the header\'s kept action (decision 0070, GitHub #38)'],
   ['bad-tight-text.html', /p\.bt-lede: the last line of text is \d+px above [^\n]*section\.s4-pane\.bt-pane, so text touches what follows it[^\n]*decision 0106/, 'text touching the pane under it (decision 0106)'],
   ['bad-link-unstyled.html', /a "Saved Cards" is drawn in the browser's own link color[^\n]*\(unstyled link\)/, 'a link in the browser\'s own blue (decision 0127)'],
   ['bad-tap-flash.html', /\[390-dark\] a "How Paying Works" flashes the browser's tap highlight[^\n]*\(tap flash\)/, 'a link that flashes when tapped (decision 0127)'],
@@ -263,7 +271,10 @@ console.log('known-bad pages fail the page checker');
 for (const [file, re, what] of CASES) {
   if (!ran[file]) ran[file] = spawnSync(process.execPath, [join(root, 'skill/orion/scripts/check.mjs'), join(root, 'tests/fixtures', file), '--out', join(root, 'tests/out/checker')], { encoding: 'utf8', timeout: 120000 });
   const r = ran[file];
-  expect(r.status === 1 && re.test(r.stdout), `${file}: ${what} is an error (exit ${r.status})`);
+  const ok = r.status === 1 && re.test(r.stdout);
+  expect(ok, `${file}: ${what} is an error (exit ${r.status})`);
+  /* a miss prints what the checker said, run again with its debug notes, so the log shows why (artifacts cannot be read) */
+  if (!ok) { const d = spawnSync(process.execPath, [join(root, 'skill/orion/scripts/check.mjs'), join(root, 'tests/fixtures', file), '--out', join(root, 'tests/out/checker')], { encoding: 'utf8', timeout: 120000, env: { ...process.env, S4_CHECK_DEBUG: '1' } }); console.log(`        ${file} said:\n${(d.stdout + d.stderr).split('\n').slice(0, 40).join('\n')}`); }
 }
 
 /* 1a. a framework app's single-file build (GitHub #4): Orion's own CSS inlined with no banner is not linted, #0000 is
@@ -307,6 +318,7 @@ const WARN_CASES = [
   ['loud-app-craft.html', /\.lc-parts button:hover gives a button the page draws itself/, 'a button the page draws itself with its own hover look, found in the CSS (decision 0104)'],
   ['loud-app-craft.html', /a hand-rolled control: button has no Orion class/, 'a hand-rolled button found on the page (decision 0104)'],
   ['loud-app-craft.html', /data-type-display="custom" but --md-ref-typeface-brand still names Inter/, 'a custom display face that never names the face (decision 0104)'],
+  ['loud-title-case.html', /label may not be Title Case: "Mark As Paid"/, 'a small word capitalised in the middle of a label (writing.md, GitHub #38)'],
   ['loud-lean-packs.html', /orion\.inputs\.min\.\* is linked but nothing on the page uses it/, 'a linked pack nothing uses still warns (decision 0104)'],
   ['loud-title-tooltip.html', /2 Orion controls carry a title=""[^\n]*\(title tooltip\)/, 'Orion controls with the browser\'s title tooltip (decision 0127)'],
   ['loud-native-bubble.html', /form#nb-form is a plain form with input#nb-name[^\n]*\(native bubble\)/, 'a plain form that leaves its messages to the browser (decision 0127)'],
@@ -326,6 +338,7 @@ for (const [file, re, what] of WARN_CASES) {
   expect(!/orion\.data\.min\.\* is linked but nothing/.test(r.stdout), 'loud-lean-packs.html: a pack whose markup a script renders is not called unused (decision 0104)');
 }
 expect(warned['loud-beside.html'] && !/"Quiet (Tonal|Text)"/.test(warned['loud-beside.html'].stdout), 'loud-beside.html: neutral buttons are not warned about');
+expect(warned['loud-title-case.html'] && !/"Sign In Again"/.test(warned['loud-title-case.html'].stdout), 'loud-title-case.html: a word that belongs to its verb (Sign In) is not warned about');
 
 /* 1c. the repo-wide clipboard lint, and the reach passes that need a known-bad page (decision 0073) */
 console.log('clipboard lint and reach passes fail known-bad pages');

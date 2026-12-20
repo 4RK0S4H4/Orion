@@ -49,9 +49,10 @@
     }
     return s;
   }
-  /* a bar with its data end fully round and its base square: up (a column) or along (a bar, toward the inline end) */
+  /* a bar with its data end fully round and its base square: up (a column) or along (a bar, toward the inline end); the
+     round end takes at most half the bar's length, so a short bar is a short bar with round corners, never a half disc */
   function barPath(x, y, w, h, up, round) {
-    var r = round ? Math.min(up ? w / 2 : h / 2, up ? h : w) : 0;
+    var r = round ? Math.min(up ? w : h, up ? h : w) / 2 : 0;
     if (!r) return 'M' + r1(x) + ' ' + r1(y) + 'h' + r1(w) + 'v' + r1(h) + 'h' + r1(-w) + 'Z';
     if (up) return 'M' + r1(x) + ' ' + r1(y + h) + 'V' + r1(y + r) + 'a' + r1(r) + ' ' + r1(r) + ' 0 0 1 ' + r1(r) + ' ' + r1(-r) + 'h' + r1(w - 2 * r) + 'a' + r1(r) + ' ' + r1(r) + ' 0 0 1 ' + r1(r) + ' ' + r1(r) + 'V' + r1(y + h) + 'Z';
     return 'M' + r1(x) + ' ' + r1(y) + 'H' + r1(x + w - r) + 'a' + r1(r) + ' ' + r1(r) + ' 0 0 1 ' + r1(r) + ' ' + r1(r) + 'v' + r1(h - 2 * r) + 'a' + r1(r) + ' ' + r1(r) + ' 0 0 1 ' + r1(-r) + ' ' + r1(r) + 'H' + r1(x) + 'Z';
@@ -176,7 +177,10 @@
       var rowsH = labelLines.map(function (ll) { return beside ? Math.max(rowBars, 16) + 14 : ll.length * 16 + 4 + rowBars + 14; });
       var padT = 6, axisH = 22; H = padT + rowsH.reduce(function (a, b) { return a + b; }, 0) + axisH;
       var Xb = function (v) { return padL + (v - lo) / (hi - lo || 1) * pw; };
-      tk.forEach(function (t) { var x = Xb(t); svgEl('line', { x1: r1(x), x2: r1(x), y1: padT, y2: H - axisH, class: t === 0 ? 's4-chart-base' : 's4-chart-grid' }, grid); text(grid, x, H - 6, short(t), t === hi && x > W - 20 ? 'end' : t === lo && x < 20 ? 'start' : 'middle'); });
+      /* names above their bars start at the bars' base: a line breaks where it would cross a name (it never runs through one) */
+      var gaps = [], gy = padT;
+      if (!beside) labelLines.forEach(function (ll, i) { gaps.push([gy, gy + ll.length * 16 + 4, 8 + Math.max.apply(null, ll.map(function (s) { return tw(s); }))]); gy += rowsH[i]; });
+      tk.forEach(function (t) { var x = Xb(t), d = 'M' + r1(x) + ' ' + padT; gaps.forEach(function (g) { if (x < g[2]) d += 'V' + g[0] + 'M' + r1(x) + ' ' + g[1]; }); svgEl('path', { d: d + 'V' + (H - axisH), class: t === 0 ? 's4-chart-base' : 's4-chart-grid' }, grid); text(grid, x, H - 6, short(t), t === hi && x > W - 20 ? 'end' : t === lo && x < 20 ? 'start' : 'middle'); });
       var y = padT;
       d.labels.forEach(function (l, i) {
         var top = y, by = beside ? y + (rowsH[i] - rowBars) / 2 : y + labelLines[i].length * 16 + 4;

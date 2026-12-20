@@ -32,7 +32,13 @@ sideways (keep the root's `scrollbar-gutter: stable`). A disabled pick on glass 
 bubbles (use `.s4-form`), and a raw `<progress>`, `<meter>`, date, time or range input (use Orion's).
 
 On a site page (`body.s4-site`) at 390 it fails anything you tap that is under 44 by 44 (a link inside running text
-aside; a button's 48px hit area counts) and a field with text under 16px, which Safari zooms into (decision 0121).
+aside; a button's 48px hit area counts) and a field with text under 16px, which Safari zooms into (decision 0121). It opens
+the header's menu and fails more than one filled action showing with it open: the menu never repeats a kept action (0070).
+
+It fails an icon of 24px or under that draws a piece of its one shape in the half tone (decision 0128: such icons are drawn whole;
+forcing the half tone back on a heart makes it half filled), and a badge whose number lands on what sits beside its icon. It
+warns on a label with a small word capitalised in its middle ("Mark As Paid"; Title Case keeps a, an, the, and, or and the
+short prepositions lowercase there, `writing.md`).
 
 Also check by eye: one filled button per area, Title Case labels, status words, the nav bar on a phone and the rail on a
 desktop, and both themes.

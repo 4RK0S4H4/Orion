@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Known Loud: Small Words Capitalised</title>
+<!-- Known-loud fixture (round 132, writing.md, decision 0120, GitHub #38). tests/checker.mjs expects the page checker to WARN on
+     this page: "Mark As Paid" capitalises a small word in the middle of a label (Title Case keeps a, an, the, and, or and the
+     short prepositions lowercase there: "Mark as Paid"); "Sign In" is not warned (the word belongs to the verb). -->
+<link rel="stylesheet" href="../../components/orion.css">
+</head>
+<body>
+<main style="padding: 16px">
+  <h1>Bills</h1>
+  <div class="s4-row">
+    <button class="s4-button" type="button">Mark As Paid</button>
+    <button class="s4-button" data-variant="text" data-color="neutral" type="button">Sign In Again</button>
+  </div>
+</main>
+<script src="../../components/assets/icons.js"></script>
+<script src="../../components/orion.js"></script>
+</body>
+</html>

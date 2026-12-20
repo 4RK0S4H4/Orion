@@ -1,6 +1,6 @@
 /* Command palette (S4 addition, decision 0051). Built by palette.js: a glass dialog near the top of the window with
    a search box and a list of commands. It has no markup of its own to write:
-     <button class="s4-icon-button" data-palette aria-label="Search And Commands">…</button>     opens it (so does mod+K)
+     <button class="s4-icon-button" data-palette aria-label="Search and Commands">…</button>     opens it (so does mod+K)
      <button data-command="Archive Message" data-shortcut="mod+e">…</button>                    appears in it
    Solid here; glass.css makes .s4-dialog glass. */
 @layer s4.components {

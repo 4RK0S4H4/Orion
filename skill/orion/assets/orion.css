@@ -1722,6 +1722,11 @@
   }
   .s4-icon > svg { grid-area: 1 / 1; width: 100%; height: 100%; }   /* one cell: a swapped icon cross-fades over the last (decision 0093) */
   .s4-icon > svg [opacity] { opacity: var(--s4-icon-duo-opacity); }
+  /* decision 0128: an icon whose half tone is a piece of its one shape (data-w, marked by the build) is whole at the standard
+     and small sizes; the large ones (32 and up: a large or extra-large button, icon button, FAB or avatar, a site's feature
+     icons) keep both tones. By place, not a container query: a container per icon cost style recalculations (test:speed) */
+  .s4-icon > svg [data-w] { opacity: 1; }
+  :is(.s4-feature, [data-size=l], [data-size=xl]) .s4-icon > svg [opacity] { opacity: var(--s4-icon-duo-opacity); }
   /* Bend (issue 191): chevron-down and chevron-up are two arms hinged where they meet (scripts/build-icons.mjs). Set
      --s4-bend: 1 on the icon or a parent to turn one into the other: each arm swings in the plane about the hinge, through
      a straight line at halfway, while the hinge travels to the other chevron's, so the strokes keep their thickness and
@@ -6329,19 +6334,21 @@
   .s4-avatar[data-tone="tertiary"] { --_bg: var(--md-sys-color-tertiary-container); --_fg: var(--md-sys-color-on-tertiary-container); }
   .s4-avatar[data-tone="neutral"] { --_bg: var(--md-sys-color-surface-container-highest); --_fg: var(--md-sys-color-on-surface-variant); }
 
-  /* status dot: a filled circle cut out of the avatar by a surface-colored ring */
+  /* status dot (GitHub #38): a filled circle in its own status color, cut out of the avatar by a ring in the surface the
+     avatar sits on (--s4-surface-here: a card's, a pane's, a dialog's; the page's otherwise). It sits inside the disc,
+     touching its rim at the bottom end, so the disc's own clip never cuts it; the ring past the rim is that same surface. */
   .s4-avatar[data-status]::after {
     content: "";
     position: absolute;
-    inset-inline-end: 0;
-    bottom: 0;
+    inset-inline-end: calc(var(--_size) * 0.1054);   /* (1 - cos 45°) / 2 of what the dot leaves (72% of the disc): the rim at 45° */
+    bottom: calc(var(--_size) * 0.1054);
     width: max(var(--s4-space-2), calc(var(--_size) * 0.28));
-    height: max(var(--s4-space-2), calc(var(--_size) * 0.28));
+    aspect-ratio: 1;
     border-radius: var(--md-sys-shape-corner-full);
     background: var(--md-sys-color-on-surface-variant);
-    box-shadow: 0 0 0 2px var(--md-sys-color-surface);
+    box-shadow: 0 0 0 2px var(--s4-surface-here, var(--md-sys-color-surface));
   }
-  .s4-avatar[data-status="online"]::after { background: var(--md-sys-color-primary); }
+  .s4-avatar[data-status="online"]::after { background: var(--s4-color-success); }
   .s4-avatar[data-status="busy"]::after { background: var(--md-sys-color-error); }
 
   /* overlapping group */
@@ -6603,7 +6610,7 @@
 /* ---- chart/chart.css ---- */
 /* Charts (S4 addition, decision 0051). chart.js draws the SVG; everything visual is here, from tokens.
    <figure class="s4-chart" data-type="column|bar|line|area|donut|spark" data-labels="…" data-values="…">
-     <figcaption class="s4-chart-title">Spending By Month</figcaption>
+     <figcaption class="s4-chart-title">Spending by Month</figcaption>
    </figure>
    Marks are thin and the only loud thing; grid and axes are hairlines in the outline color; text is always a text
    color, never the series color. One series is the accent; several use --s4-chart-1 … 6 in fixed order. */
@@ -6942,11 +6949,12 @@
 /* ---- stepper/stepper.css ---- */
 /* Stepper (Orion addition): progress through a fixed sequence of steps, such as a checkout or setup.
    <ol class="s4-stepper" aria-label="Setup Progress">
-     <li data-state="done"><span class="s4-step-dot"><span class="s4-icon" data-icon="check"></span></span><span class="s4-step-label">Account</span></li>
+     <li data-state="done"><span class="s4-step-dot"><span class="s4-icon" data-icon="tick"></span></span><span class="s4-step-label">Account</span></li>
      <li data-state="current" aria-current="step"><span class="s4-step-dot">2</span><span class="s4-step-label">Payment</span></li>
      <li><span class="s4-step-dot">3</span><span class="s4-step-label">Review</span></li>
    </ol>
-   Dots joined by a filled track. Done = inverse fill with a check, current = primary fill, upcoming = surface-container-high.
+   Dots joined by a filled track. Done = inverse fill with a plain check (the tick icon: a check in a circle read as a circle
+   in a circle, GitHub #38), current = primary fill, upcoming = surface-container-high.
    The label always names the step, and aria-current marks the one you are on. Stacks as a row of dots with the current
    label under it below 480 (the others fade out where they are, still read out). Everything a step change touches moves on State (decision 0093):
    the dots' and labels' colors, the track, the labels that show; a dot holding its number in a span and a check icon
@@ -9389,7 +9397,7 @@
     border-radius: var(--md-sys-shape-corner-extra-large);
   }
   @media (width >= 600px) { .s4-site-section[data-tone] { border-radius: var(--md-sys-shape-corner-extra-extra-large); } }
-  .s4-site-section[data-tone="low"] { background: var(--md-sys-color-surface-container-low); }
+  :is(.s4-site-section, .s4-media-box)[data-tone="low"] { background: var(--md-sys-color-surface-container-low); }   /* a media box's low tone too (round 132) */
   .s4-site-section[data-tone="high"] { background: var(--md-sys-color-surface-container-high); }
   /* the accent: one per page at most. The roles are remapped inside so buttons, text and icons stay proven pairs */
   :is(.s4-site-section, .s4-bento-cell, .s4-cta, .s4-media-box, .s4-site-stage)[data-tone="accent"],
@@ -9658,7 +9666,6 @@
   a.s4-media-box { text-decoration: none; }
   .s4-media-box[data-tone="secondary"] { background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }
   .s4-media-box[data-tone="tertiary"] { background: var(--md-sys-color-tertiary-container); color: var(--md-sys-color-on-tertiary-container); }
-  .s4-media-box[data-tone="low"] { background: var(--md-sys-color-surface-container-low); }
   .s4-media-box > :is(img, video, iframe) {
     position: absolute;
     inset: 0;
@@ -9698,11 +9705,12 @@
   }
 
   /* a plain grid of equal items (projects, posts) that fills every row: 1, then 2 from 600, then data-columns (3) from 840 */
-  .s4-site-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4-space-8) var(--s4-space-6); margin: 0; padding: 0; list-style: none; }
-  @container s4-site-section (width >= 600px) { .s4-site-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @container s4-site-section (width >= 840px) { .s4-site-grid { grid-template-columns: repeat(var(--_cols, 3), minmax(0, 1fr)); } }
-  .s4-site-grid[data-columns="2"] { --_cols: 2; }
-  .s4-site-grid[data-columns="4"] { --_cols: 4; }
+  /* the features grid (below) lays out as this one: one rule for both (round 132, room in the site stylesheet) */
+  :is(.s4-site-grid, .s4-features) { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4-space-8) var(--s4-space-6); margin: 0; padding: 0; list-style: none; }
+  @container s4-site-section (width >= 600px) { :is(.s4-site-grid, .s4-features) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @container s4-site-section (width >= 840px) { :is(.s4-site-grid, .s4-features) { grid-template-columns: repeat(var(--_cols, 3), minmax(0, 1fr)); } }
+  :is(.s4-site-grid, .s4-features)[data-columns="2"] { --_cols: 2; }
+  :is(.s4-site-grid, .s4-features)[data-columns="4"] { --_cols: 4; }
 
   /* ================= feature rows: text beside a picture, alternating ================= */
   .s4-feature-rows { display: grid; gap: var(--s4-site-section-space); }
@@ -9738,7 +9746,7 @@
     color: var(--md-sys-color-on-surface);
   }
   .s4-bento-cell > :is(h3, h4, p) { margin: 0; }
-  .s4-bento-cell > p { color: var(--md-sys-color-on-surface-variant); max-inline-size: var(--s4-site-measure); }
+  .s4-bento-cell > p, .s4-post p { color: var(--md-sys-color-on-surface-variant); max-inline-size: var(--s4-site-measure); }   /* a post's line too (round 132) */
   .s4-bento-title {
     font-family: var(--md-sys-typescale-title-large-font);
     font-size: var(--md-sys-typescale-title-large-size);
@@ -9786,18 +9794,6 @@
   }
 
   /* ================= simple feature list: icon, title, sentence ================= */
-  .s4-features {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--s4-space-8) var(--s4-space-6);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-  @container s4-site-section (width >= 600px) { .s4-features { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @container s4-site-section (width >= 840px) { .s4-features { grid-template-columns: repeat(var(--_cols, 3), minmax(0, 1fr)); } }
-  .s4-features[data-columns="2"] { --_cols: 2; }
-  .s4-features[data-columns="4"] { --_cols: 4; }
   .s4-feature { display: grid; align-content: start; gap: var(--s4-space-2); }
   .s4-feature > :is(h3, h4, p) { margin: 0; }
   .s4-feature > .s4-icon { margin-block-end: var(--s4-space-2); color: var(--md-sys-color-on-surface); --s4-icon-size: var(--s4-size-icon-large); }
@@ -9808,7 +9804,6 @@
     letter-spacing: var(--md-sys-typescale-title-medium-tracking);
     font-weight: var(--md-sys-typescale-emphasized-title-medium-weight);
   }
-  .s4-feature > p { color: var(--md-sys-color-on-surface-variant); font-size: var(--md-sys-typescale-body-medium-size); line-height: var(--md-sys-typescale-body-medium-line-height); }
 
   /* ================= social proof ================= */
   .s4-logos { display: grid; gap: var(--s4-space-6); }
@@ -9875,7 +9870,7 @@
     line-height: var(--md-sys-typescale-body-medium-line-height);
   }
   /* a grid of short quotes */
-  .s4-quotes { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4-space-4); margin: 0; padding: 0; list-style: none; }
+  :is(.s4-quotes, .s4-plans) { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4-space-4); margin: 0; padding: 0; list-style: none; }   /* one rule for both (round 132) */
   @container s4-site-section (width >= 840px) { .s4-quotes { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
   .s4-quotes > li {
     display: flex;
@@ -9920,7 +9915,6 @@
   /* ================= pricing ================= */
   .s4-plans-period { display: flex; justify-content: center; margin-block: var(--s4-site-section-gap) var(--s4-space-8); }
   .s4-plans + .s4-plan-note { margin-block: var(--s4-space-6) 0; text-align: center; }
-  .s4-plans { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4-space-4); margin: 0; padding: 0; list-style: none; }
   @container s4-site-section (width >= 840px) { .s4-plans { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); } }
   .s4-plan {
     display: flex;
@@ -9935,7 +9929,7 @@
   .s4-plan-head { display: grid; gap: var(--s4-space-2); }
   .s4-plan-head > * { margin: 0; }
   .s4-plan-name { display: flex; align-items: center; justify-content: space-between; gap: var(--s4-space-2); font-family: var(--md-sys-typescale-title-large-font); font-size: var(--md-sys-typescale-title-large-size); line-height: var(--md-sys-typescale-title-large-line-height); letter-spacing: var(--md-sys-typescale-title-large-tracking); font-weight: var(--md-sys-typescale-title-large-weight); }
-  .s4-plan-head > p { color: var(--md-sys-color-on-surface-variant); font-size: var(--md-sys-typescale-body-medium-size); line-height: var(--md-sys-typescale-body-medium-line-height); }
+  .s4-feature > p, .s4-plan-head > p, .s4-plan-per { color: var(--md-sys-color-on-surface-variant); font-size: var(--md-sys-typescale-body-medium-size); line-height: var(--md-sys-typescale-body-medium-line-height); }
   .s4-plan-price { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s4-space-1) var(--s4-space-2); }
   .s4-plan-amount {
     font-family: var(--s4-site-title-font);
@@ -9945,7 +9939,6 @@
     font-weight: var(--s4-site-title-weight);
     font-variant-numeric: tabular-nums;
   }
-  .s4-plan-per { color: var(--md-sys-color-on-surface-variant); font-size: var(--md-sys-typescale-body-medium-size); line-height: var(--md-sys-typescale-body-medium-line-height); }
   .s4-plan > .s4-button { inline-size: 100%; }
   .s4-plan > .s4-checks { gap: var(--s4-space-3); font-size: var(--md-sys-typescale-body-medium-size); line-height: var(--md-sys-typescale-body-medium-line-height); }
   .s4-plan > .s4-checks > li > .s4-icon { margin-block-start: calc((var(--md-sys-typescale-body-medium-line-height) - var(--s4-size-icon-small)) / 2); }
@@ -10156,7 +10149,6 @@
     font-weight: var(--md-sys-typescale-title-large-weight);
     text-wrap: balance;
   }
-  .s4-post p { color: var(--md-sys-color-on-surface-variant); max-inline-size: var(--s4-site-measure); }
   .s4-post-meta {
     display: flex;
     flex-wrap: wrap;
@@ -12664,6 +12656,10 @@
     inset-block-start: 0;
     inset-inline-start: calc(100% - var(--_size));
   }
+  /* a host in a row beside other things (not alone in a button or the nav's indicator) makes room for what its number sticks
+     out past the icon, so "12" never lands on the next icon (GitHub #38): the number sits in the row after its icon, pulled
+     back 12 over it, so the host is as wide as both */
+  .s4-badge-host:not(:only-child) > .s4-badge:not(:empty) { position: relative; inset: auto; align-self: flex-start; margin-inline-start: calc(-1 * var(--s4-space-3)); }
 
   @media (forced-colors: active) {
     .s4-badge { border: 1px solid CanvasText; background: Canvas; color: CanvasText; }
@@ -13268,7 +13264,7 @@
 /* ---- palette/palette.css ---- */
 /* Command palette (S4 addition, decision 0051). Built by palette.js: a glass dialog near the top of the window with
    a search box and a list of commands. It has no markup of its own to write:
-     <button class="s4-icon-button" data-palette aria-label="Search And Commands">…</button>     opens it (so does mod+K)
+     <button class="s4-icon-button" data-palette aria-label="Search and Commands">…</button>     opens it (so does mod+K)
      <button data-command="Archive Message" data-shortcut="mod+e">…</button>                    appears in it
    Solid here; glass.css makes .s4-dialog glass. */
 @layer s4.components {

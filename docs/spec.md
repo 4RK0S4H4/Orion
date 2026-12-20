@@ -223,6 +223,10 @@ The guide is `docs/foundations/writing.md` (copied to the skill's `references/wr
   or `.s4-confirm` that asks "Are you sure?" or answers OK, Okay, Yes, No, Sure or Confirm
   (`tests/fixtures/bad-confirm-words.html`), and `check:words` fails the same in markup in the docs, skill, component
   pages, templates and the Showcase. [0064, 0090, 0120]
+- `check:words` fails a label on a component reference page that is not Title Case: a small word capitalised in its middle
+  ("Parts Of A Whole", "Mark As Paid"; a word that belongs to the verb before it, Sign In, is fine) or a heading in sentence
+  case ("Single open"); its own known-bad list proves it. The page checker warns on the same in any page (`label may not be
+  Title Case`, `loud-title-case.html`). [0120, round 132]
 
 ## 4. Shape and corners
 
@@ -644,7 +648,11 @@ Do, then offer Undo, instead of "Are you sure?".
 - A stepper moves on State (round 125, under 0093): its dots' fill and color, the track and the labels' color transition, the
   label a phone shows fades in (the others fade out where they are, still read out), and a dot written as its number in a span plus a
   check icon cross-fades them when its step is done; moving a step is only `data-state` and `aria-current`. Rewriting a
-  dot's content changes at once and the mid-motion pass fails it as a snap.
+  dot's content changes at once and the mid-motion pass fails it as a snap. The done dot's check is `tick`, a plain check in
+  `inverse-on-surface` on the `inverse-surface` dot (a check in a circle read as a circle in a circle; round 132, GitHub #38).
+- **The nav bar's highlight under 600** covers the current item's icon and label with 10px of the bar above and below it
+  (the item's top padding less 2, its bottom padding less 6; it sat 6px from the bar's edges), inside the 80 bar, before the
+  safe area. [round 132, GitHub #38]
 - A site header never opens with a nav item selected: the home page marks none; a page that is one of the header's destinations (pricing, the blog, docs) marks its own link `aria-current="page"`, as the templates do. [0066]
 - An app grid names its column (`minmax(0, 1fr)`); children of `.s4-stack` and `.s4-split-pane` may shrink. [0073]
 - `data-resizable` splits. [0051]
@@ -671,6 +679,12 @@ Do, then offer Undo, instead of "Are you sure?".
 - `.s4-meter` is a labelled track; `.s4-board` is lanes of cards (Alt+arrows, add in place, never drag-only). [0063]
 - In tables an empty resting checkbox is a quiet dot. [0063]
 - Charts: one series accent, several `--s4-chart-1…6`, a table view always, columns at most 16 wide. [0051, 0070]
+- **A bar's round end takes at most half its length** (both chart packs): a short bar is a short bar with round corners,
+  never a half disc. **A name above its bar is never crossed by a line:** the axis and gridlines break where they would run
+  through a bar's name (`npm run test:charts` measures both at 390 and 1280). [round 132, GitHub #38]
+- **An avatar's status dot** is `--s4-color-success` (online), `error` (busy) or `on-surface-variant` (away), never the
+  accent (in Mono it was black); it sits inside the disc touching its rim at the bottom end (the disc's clip never cuts it)
+  and is ringed in the surface the avatar sits on (`--s4-surface-here`: a card's, a pane's; the page's otherwise). [round 132]
 - **The charts pack [0118]:** a chart with `data-chart` (charts pack, which needs the data pack) is drawn by the pack: `line`,
   `area`, `column`, `bar` side by side or stacked (`data-stack`), `donut`, `meter` (`data-max`, `data-target`), `spark`; one
   without it is the data pack's chart, unchanged. Fully round data ends (columns 16 wide at most, bars 20 thick, 12 each side by
@@ -737,6 +751,9 @@ Do, then offer Undo, instead of "Are you sure?".
 ### Feedback (badge, status, progress, banner, skeleton, reward, snackbar, tooltip)
 - Statuses are tints (§2). Snackbars and tooltips are glass and emerge. `S4.snackbar` gives focus back to what had it.
   [0042, 0065, 0076, 0091]
+- A badge host beside other things (not alone in a button or the nav's indicator) is as wide as its icon and the number past
+  it, so a number never lands on what is next to it; the page checker fails one that does (`bad-badge-spill.html`). [round
+  132, GitHub #38]
 - Small rewards. [0051]
 - **Over content [0097]:** a jump pill (`.s4-jump-pill`, `S4.jumpPill`), media chips and a play strip over a picture
   (`.s4-media-overlay`), the fast-scroll index and its bubble (`.s4-index`), a chart readout (`.s4-chart-tip`) are glass at
@@ -963,6 +980,10 @@ purpose. Everything below lives in `base.css` (core, site and tokens bundles) un
   start-aligned; bento spans add to 12. [0057]
 - Header solid, then glass once scrolled, with a floating glass phone panel; it never opens with a nav item selected.
   [0057, 0066]
+- The phone menu is made from the header's links and actions but never repeats a kept action (`data-keep`): that one stays
+  in the header above the menu, so with the menu open one filled action shows (the landing page showed three Pre-Order, the
+  docs two Download). The page checker opens the menu at 390 and fails more than one (`bad-site-menu-fills.html`). [0070,
+  round 132]
 - Pictures are real components in frames, never gray boxes or gradients. [0057]
 - Sites load the site bundle: `orion.site.min.css`, `orion.site.min.js`, `inter-site.woff2`, `icons-site.js` (defer; any
   other icon name fetches `icons-solar.js` once), never the app bundle unless they need a part it leaves out (`npm run
@@ -1147,8 +1168,14 @@ reference holds each rule [0117].
   stamps every local asset's `?v=`.
 - A new clickable component reads `--s4-shape-control` and joins `dialAudit`. [0058]
 - Before naming a class or attribute, grep for it.
-- Icons: Solar (Bold Duotone; Linear arrows; window controls Line Duotone) behind semantic names in
-  `components/icons/names.json`. [0007, 0079]
+- Icons: Solar (Bold Duotone; Linear arrows, chevrons and search; window controls Line Duotone) behind semantic names in
+  `components/icons/names.json`. [0007, 0079] At 24px and under an icon whose half tone is a piece of its one shape is drawn whole
+  (`scripts/icon-tones.mjs` finds them, the build marks their half tones `data-w`, `base.css` draws them whole); the large places
+  (`[data-size="l"]`, `"xl"`: a large button, icon button, FAB or avatar; a site's feature icons) keep both tones, and so do a
+  backdrop icon and a line icon. By place, never a container query per icon (it cost style recalculations, `test:speed`). [0128]
+- Counts stated in the hub, `SKILL.md` and `framework.md` (components, templates, motion patterns) are written by the build from
+  the source (the component groups in `scripts/build.mjs`, the templates, the patterns table in `docs/foundations/motion.md`),
+  so a stale number fails `check:bundle`. [round 132, GitHub #38]
 
 ---
 

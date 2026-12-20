@@ -30,15 +30,17 @@ S4.navPill = function (box) {
   pill.className = 's4-nav-pill'; pill.setAttribute('aria-hidden', 'true');
   var items = function () { return [].slice.call(box.querySelectorAll('.s4-nav-item')); }, copies = S4.util.inkCopies([S4.util.win(pill)], items);
   /* the highlight's box inside an item: the whole item in a row (the rail, a bar from 600 wide); in a column (a bar under 600) the
-     icon and label with 6px above and below and 4px beside, narrower where the label is as wide as the cell. The hover,
+     icon and label with 10px of the bar above and below it (2px past the icon's pill, 6px past the label: GitHub #38, it sat 6px
+     from the bar's edges) and 4px beside, narrower where the label is as wide as the cell. The hover,
      focus and pressed layers use exactly this box (issue 81), so every state of a tab is the same shape as its selection. */
   function geometry(it, ox, oy) {   /* ox, oy: the box's content origin on screen, scroll included: the rail's items and a bar at large text scroll inside themselves and the pill with them (issues 131, 78) */
     var r = it.getBoundingClientRect(), x = r.left - ox, y = r.top - oy, w = r.width, h = r.height, ix = 0, iy = 0;
-    if (getComputedStyle(it).flexDirection === 'column') {
+    var cs = getComputedStyle(it);
+    if (cs.flexDirection === 'column') {
       /* the label keeps a gap of 8px inside the highlight where the cell has room; a label as wide as the cell gets the
          whole cell (a highlight narrower than its label is what round 0061 fixed) */
       var lab = it.querySelector('.s4-nav-label'), lw = lab ? lab.getBoundingClientRect().width : 0;
-      ix = Math.max(0, Math.min(4, (w - lw) / 2 - 8)); iy = 6;
+      ix = Math.max(0, Math.min(4, (w - lw) / 2 - 8)); iy = Math.max(0, Math.min(parseFloat(cs.paddingTop) - 2, parseFloat(cs.paddingBottom) - 6));
       x += ix; w -= ix * 2; y += iy; h -= iy * 2;
     }
     return { x: x, y: y, w: w, h: h, ix: ix, iy: iy };

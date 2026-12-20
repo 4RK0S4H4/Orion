@@ -1,7 +1,7 @@
 # Icons
 
 One vocabulary of semantic names (`components/icons/names.json`), three sets that draw it: **Solar Bold Duotone** (the
-default; arrows and chevrons Linear), Phosphor Duotone and Phosphor Bold Duotone. A page draws one with
+default; arrows, chevrons and search Linear), Phosphor Duotone and Phosphor Bold Duotone. A page draws one with
 `<span class="s4-icon" data-icon="bold"></span>`; the reference page lists every name: [icons.html](icons.html).
 
 | File | What |
@@ -14,6 +14,16 @@ default; arrows and chevrons Linear), Phosphor Duotone and Phosphor Bold Duotone
 **Adding a name:** `npm pack @phosphor-icons/core@2.1.1`, untar it, then
 `node scripts/add-icons.mjs <package dir> name=solarId:phosphorId ...` (the Solar id comes from `solar.json` or `solar-text.json`),
 `npm run build`, and the name appears in `skill/orion/references/icons.md` and on the reference page.
+
+## Small icons are whole (decision 0128)
+
+At the standard and small sizes (24 and under) an icon whose half tone is a piece of its one shape (half a heart, half a play
+triangle, a bell's body, a check's long arm) is drawn whole, because a half shape that small reads as another shape (a heart half filled, a play icon as a
+flag). An icon whose half tone is a backdrop behind its symbol (a check in a circle, an envelope's flap) keeps both tones,
+and so does a line icon. `scripts/icon-tones.mjs` decides which is which by measuring each Solar body; the build marks a split
+icon's half-tone parts `data-w`, and `base.css` draws them whole except in the large places (a large or extra-large button,
+icon button, FAB or avatar, `[data-size="l"]` and `"xl"`, and a site's feature icons), which keep both tones. `wholeWhenSmall.keep` in `names.json` lists names that keep both tones anyway (the
+sidebar: its two panes touch). `check` is the check in a circle; `tick` is the plain check (a stepper's done dot).
 
 ## Writing tools (decision 0094)
 

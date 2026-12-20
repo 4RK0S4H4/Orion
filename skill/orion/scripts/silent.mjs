@@ -21,6 +21,8 @@
                       A combobox's popup listbox is not one: focus stays in its field, typing and Enter pick
      edgeAudit()      glass whose edge is not one even line (decision 0088): floating glass with a rim, a glow, a shade or a
                       line on only some sides; a docked bar with more than its one line on the content-facing edge
+       icons          an icon at 24px or under that draws a piece of its one shape in the half tone (decision 0128), and a badge whose
+                      number lands on what sits beside its icon (GitHub #38)
      ringAudit()      a focused table row whose ring is missing on a side, under a pinned cell or the scroll-edge cue (issue 113)
    Words that may truncate (decision 0058: the timeline label, top app bar title, title bar title, text field value and date
    value) never count as split: they stay on one line behind an ellipsis. */
@@ -39,7 +41,7 @@ export async function knownClasses() {
 }
 
 export function silentAudit() {
-  const out = { unknown: [], broken: [], container: [], loud: [], nav: [], overfull: [], reach: [], select: [], copy: [], sharp: [], shape: [], chip: [], rows: [] };
+  const out = { unknown: [], broken: [], container: [], loud: [], nav: [], overfull: [], reach: [], select: [], copy: [], sharp: [], shape: [], chip: [], rows: [], icons: [] };
   const TRUNCATES = '.s4-timeline-label, .s4-app-bar-title, .s4-app-bar-collapsed-title, .s4-titlebar-title, .s4-date-picker-value';   /* the five places of decision 0058 (a doc tab's label, the sixth, 0062, ends in an ellipsis on one line and is never split) */
   const known = new Set(window.__s4known || []);
   const skip = (e) => !!e.closest('[data-s4-skip], iframe, template, pre, code, .s4-code, svg, [hidden], [inert], [aria-hidden="true"], .s4-visually-hidden');
@@ -442,6 +444,28 @@ export function silentAudit() {
       const c = getComputedStyle(el), props = c.transitionProperty.split(',').map((x) => x.trim()), ds = c.transitionDuration.split(',').map(parseFloat);
       const k = props.findIndex((x) => x === 'background-color' || x === 'background' || x === 'all');
       if (k < 0 || !(ds[k % ds.length] > 0)) out.rows.push(`a ${kind} (${path(el)}) changes its selection fill at once (transition ${c.transitionProperty} ${c.transitionDuration}): rows fill in place with State, var(--s4-motion-state) (decisions 0124, 0093)`);
+    }
+  }
+  /* decision 0128 (GitHub #38): at 24px and under an icon whose half tone is a piece of its one shape (the build marks those
+     parts data-w) is drawn whole: a heart half filled, a play triangle read as a flag, a bell's body faded under its badge. One
+     line per icon name. */
+  const flat = new Set();
+  for (const ic of document.querySelectorAll('.s4-icon')) {
+    if (ic.closest('[data-s4-skip], template, [hidden]') || flat.has(ic.dataset.icon)) continue;
+    const w = ic.getBoundingClientRect().width; if (!(w > 0 && w <= 24.5)) continue;   /* the standard and small sizes */
+    const part = [...ic.querySelectorAll('svg [data-w]')].find((x) => parseFloat(getComputedStyle(x).opacity) < 0.99);
+    if (!part) continue;
+    flat.add(ic.dataset.icon);
+    out.icons.push(`the ${ic.dataset.icon || ''} icon in ${path(ic)} is ${Math.round(w)}px and draws a piece of its shape in the half tone (${(+getComputedStyle(part).opacity).toFixed(2)}): at the standard and small sizes an icon whose half tone splits its one shape is drawn whole (decision 0128)`);
+  }
+  /* a badge's number never lands on what sits beside its icon (GitHub #38: "12" on the envelope next to it) */
+  for (const b of document.querySelectorAll('.s4-badge-host > .s4-badge:not(:empty)')) {
+    if (skip(b.parentElement) || !shown(b)) continue;
+    const r = b.getBoundingClientRect();
+    for (const n of [b.parentElement.previousElementSibling, b.parentElement.nextElementSibling]) {
+      if (!n || !shown(n)) continue;
+      const o = n.getBoundingClientRect(), x = Math.min(r.right, o.right) - Math.max(r.left, o.left), y = Math.min(r.bottom, o.bottom) - Math.max(r.top, o.top);
+      if (x > 1 && y > 1) out.icons.push(`the badge "${b.textContent.trim()}" in ${path(b.parentElement)} lands ${x.toFixed(0)}px on ${path(n)} beside it: a badge host in a row is as wide as its icon and the number past it (GitHub #38)`);
     }
   }
   return out;

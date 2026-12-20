@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Known Bad: A Site Menu That Repeats the Main Action</title>
+<!-- Known-bad fixture (round 132, decision 0070, GitHub #38). tests/checker.mjs expects the page checker to FAIL on this page:
+     the site's own menu repeats the header's kept Pre-Order as a filled button, so with the menu open on a phone two filled
+     actions show at once (the header's kept action is the one; the menu never repeats it). Never "fix" it. -->
+<link rel="stylesheet" href="../../components/orion.site.min.css">
+</head>
+<body class="s4-site">
+<header class="s4-site-header">
+  <div class="s4-site-bar">
+    <a class="s4-site-logo" href="#main" aria-label="Sprig Home">Sprig</a>
+    <nav class="s4-site-nav" aria-label="Main"><ul><li><a class="s4-button" data-variant="text" href="#how">How It Works</a></li></ul></nav>
+    <div class="s4-site-actions">
+      <a class="s4-button" href="#order" data-keep>Pre-Order</a>
+      <button class="s4-icon-button s4-site-menu-button" type="button" aria-label="Menu" aria-controls="bm-menu"><span class="s4-icon" data-icon="menu"></span></button>
+    </div>
+  </div>
+</header>
+<nav class="s4-site-menu" id="bm-menu" aria-label="Menu">
+  <ul class="s4-site-menu-links"><li><a class="s4-button" data-variant="text" data-size="m" href="#how">How It Works</a></li></ul>
+  <div class="s4-site-menu-actions"><a class="s4-button" href="#order">Pre-Order</a></div>
+</nav>
+<main id="main">
+  <section class="s4-site-section" aria-labelledby="h">
+    <h1 class="s4-site-title" id="h">Your Plants Will Tell You</h1>
+  </section>
+</main>
+<script src="../../components/assets/icons-site.js"></script>
+<script src="../../components/orion.site.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Known Bad: A Badge on the Icon Beside It</title>
+<!-- Known-bad fixture (round 132, GitHub #38). tests/checker.mjs expects the page checker to FAIL on this page: the app puts
+     its badge hosts back to a box the size of the icon, so the "12" past the chat icon lands on the envelope beside it (a
+     host in a row is as wide as its icon and the number past it). Never "fix" it. -->
+<link rel="stylesheet" href="../../components/orion.css">
+<style>
+  .bb-row { gap: 4px; }
+  .bb-row > .s4-badge-host { display: inline-flex; }
+  .bb-row > .s4-badge-host > .s4-badge { position: absolute; inset-inline-start: calc(100% - var(--s4-space-3)); margin: 0; }
+</style>
+</head>
+<body>
+<main style="padding: 16px">
+  <h1>Inbox</h1>
+  <div class="s4-row bb-row">
+    <span class="s4-badge-host"><span class="s4-icon" data-icon="chat"></span><span class="s4-badge" aria-hidden="true">12</span></span>
+    <span class="s4-badge-host"><span class="s4-icon" data-icon="mail"></span><span class="s4-badge" aria-hidden="true"></span></span>
+  </div>
+</main>
+<script src="../../components/assets/icons.js"></script>
+<script src="../../components/orion.js"></script>
+</body>
+</html>
