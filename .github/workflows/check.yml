@@ -215,6 +215,10 @@ jobs:
       - uses: ./.github/actions/playwright
         with:
           browser: chromium
+      - run: |
+          node tests/speed.mjs '--only=showcase: button group' --conditions=390x4 --selectors --repeats=3 || true
+          node tests/speed.mjs '--only=showcase: button group' --conditions=390x4 --selectors --repeats=3 '--css=html{scrollbar-gutter:auto!important}' || true
+          node tests/speed.mjs '--only=data-table: search' --conditions=390x4 --selectors --repeats=3 '--css=html{scrollbar-gutter:auto!important}' || true
       - run: npm run test:speed
 
   # The quick path (labs, docs and markdown only): the checks that can fail on such a change. "npm run check" is the
