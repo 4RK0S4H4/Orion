@@ -12,6 +12,14 @@ All notable changes to Orion are recorded here. The format follows [Keep a Chang
 
 - Review lab (round 133, GitHub #39) `explore/review-mono-selection.html` (Selection in Mono, Toggles and the Pick on Glass), three questions: what Mono does for where you are against what you pick (the real Showcase's Settings and Controls in 390 phones, light and dark), standalone pressed toggles, and the pick on glass of decision 0125 (confirm or an alternative, each measured against the glass over white and black backdrops). Drafts in `explore/mono-selection.css`; questions 2 and 3 on one phone screen of real components (`explore/mono-frame.html`). `explore/lib/phone-review.js` takes an optional seed, attributes and a part to scroll to per Showcase screen. `npm run test:labs` runs the lab. Nothing in Orion changed.
 
+### Changed
+
+- **The quiet chart palette is tokens** (round 134, GitHub #40): `components/charts/series.css` is now generated as `--s4-series-quiet-2…6` on the root in `@layer s4.tokens`, the way `gray.css` is, and the charts pack reads `var(--s4-series-N, var(--s4-series-quiet-N))`. Every color is the same (`check:charts` prints the same result before and after; `test:charts` compares the drawn colors with the palette). The five tokens are new public names; nothing was renamed or removed.
+
+### Docs
+
+- `docs/decisions/README.md` says decision 0123 is unused (round 123 recorded none; round 127 took 0124).
+
 ## [2.2.1] - 2026-12-20
 
 Round 129: a pick you can see on glass (decision 0125, the owner's own request). `migrations/2.2.1.json`; nothing public was renamed or removed.

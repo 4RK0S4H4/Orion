@@ -49,7 +49,8 @@ total), the rest in the readout and the table. Text never wears a series color.
 Series 1 is the accent (`primary`). With a seed, the color kit finds 2 to 6 from it: each 3:1 or more on every surface a
 chart sits on, in light and dark, and apart for readers with protan, deutan or tritan color vision
 (`npm run check:charts`). With no seed (monochrome) they are a quiet palette: black (white in dark mode), then muted clay,
-teal, indigo, tan and steel blue, found the same way (`series.css`, generated). An app may set `--s4-series-2 … 6` itself.
+teal, indigo, tan and steel blue, found the same way and written as tokens, `--s4-series-quiet-2 … 6` (`series.css`,
+generated like `gray.css`). An app may set `--s4-series-2 … 6` itself.
 
 **Motion.** A chart first seen after the page's first drawing (scrolled into view, a view opened, data arrived) is
 revealed: columns grow from the baseline, bars along it, a line is uncovered from its start, a ring turns in (Reveal,
@@ -66,6 +67,6 @@ chart. Text is never cut: axis labels thin out to fit, a bar's long name wraps a
 **Don't** draw a chart by hand in SVG with fixed colors (the page checker fails it); don't use two value scales in one
 chart; don't stack series that are not parts of one total.
 
-**Tokens:** `primary`, `--s4-series-2…6` (seeded), `outline-variant`, `on-surface`, `on-surface-variant`,
+**Tokens:** `primary`, `--s4-series-2…6` (seeded), `--s4-series-quiet-2…6` (no seed), `outline-variant`, `on-surface`, `on-surface-variant`,
 `surface-container-highest` (a ring's track), label and title type scale. **Motion:** Reveal (`--s4-motion-reveal-content`),
 Switch for rolling numbers, State (marks dim on hover).
