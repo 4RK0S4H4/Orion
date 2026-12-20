@@ -50,9 +50,10 @@
      (app.css). */
   :where(html) { -webkit-tap-highlight-color: transparent; }
   :where(html):has(:modal) { overflow: hidden; }
-  /* the scrollbar goes, its room stays, so nothing behind the scrim shifts 15px (an app shell keeps it anyway, app.css); a
-     desktop window never scrolls as a whole and keeps none, so its Close stays in the corner */
-  :where(html:not(:has(> body > .s4-app[data-window]))):has(:modal) { scrollbar-gutter: stable; }
+  /* the scrollbar goes, its room stays, so nothing behind the scrim shifts 15px (an app shell keeps it anyway, app.css); only
+     with a pointer (a touch screen's scrollbars overlay); a desktop window never scrolls as a whole and keeps none, so its
+     Close stays in the corner */
+  @media (hover: hover) { :where(html:not(:has(> body > .s4-app[data-window]))):has(:modal) { scrollbar-gutter: stable; } }
   /* the caret, and a native checkbox, radio, range or progress an app writes, in the accent (Orion's own fields set their own) */
   :where(input, textarea, [contenteditable]) { caret-color: var(--md-sys-color-primary); }
   :where(input, progress) { accent-color: var(--md-sys-color-primary); }

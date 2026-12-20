@@ -919,8 +919,8 @@ purpose. Everything below lives in `base.css` (core, site and tokens bundles) un
     the page. Not on a touch screen (its scrollbars overlay), not in a desktop window (`data-window`: it never scrolls as
     a whole, and Close stays in its corner), not on a website (Chrome sizes `vw` without the gutter, so the fluid site type
     reflowed 1px at the first interaction).
-  - **A modal locks the page:** `html:has(:modal) { overflow: hidden }`, keeping the scrollbar's room (`scrollbar-gutter:
-    stable`, not in a desktop window) so nothing behind the scrim shifts (a modeless panel leaves the page live; a phone
+  - **A modal locks the page:** `html:has(:modal) { overflow: hidden }`, keeping the scrollbar's room where there is a pointer
+    (`scrollbar-gutter: stable`, not in a desktop window) so nothing behind the scrim shifts (a modeless panel leaves the page live; a phone
     panel's swipe down still closes it).
   - **Tooltips:** Orion's components never write `title`; a collapsed rail's items and milestones carry `data-tooltip`.
   - **Forms:** `.s4-form` turns the browser's bubbles off and shows Orion's field errors (0051).
