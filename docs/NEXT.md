@@ -7,6 +7,19 @@ system fits together and [`decisions/README.md`](decisions/README.md) for where 
 
 **Orion 2.2.1 is released (2026-12-20): `releases/2.2.1/`, `orion.skill` re-packaged, `migrations/2.2.1.json` (a row you pick on glass is solid, the inverted neutral, decision 0125). 2.2.0 (2026-12-19) is in `releases/2.2.0/`. `package.json` stays 2.2.1 until the next change picks 2.2.2 or 2.3.0.**
 
+## The plan: continue here (owner, 2026-12-20)
+
+When the owner says "continue the plan", work through these GitHub issues on `4RK0S4H4/Orion` in this order. They come from the owner-requested review of 2.2.0 and 2.2.1, plus the owner's new focus: Orion owns the browser's own parts, such as the scrollbar. Each issue holds the full brief. Build each one as its own round following CLAUDE.md, and close it when it is merged. Check free round and decision numbers on origin each time.
+
+1. **#34 Speed, round 2.** Apps still feel slow. Cut style recalculation, make every slide transform-only, tighten `test:speed`, gate the speed job in CI.
+2. **#35 Browser parts, phase 0 and 1.** Win room in the site stylesheet, run the tests with scrollbars showing, then the quick wins: styled links, autofill, caret, tap flash, gutter, Orion tooltips instead of `title`, and the rest. The full plan is in [`plans/browser-parts.md`](plans/browser-parts.md). Can run in parallel with #34.
+3. **#38 Visual fixes from the review.** Can run in parallel.
+4. **#40 Review follow-ups.** The disabled pick on glass needs #35's room first. The versioning policy is the owner's to answer.
+5. **#36 Browser parts lab** (scrollbar look, text selection color) and **#39 Selection in Mono lab.** Pause for the owner's answers on both.
+6. **#37 Browser parts, phase 3.** Build the owner's scrollbar and selection answers; only after #36 is answered.
+
+Release 2.3.0 once 1 to 4 are merged and CI is green. Then do 6 and release again. Send the owner the packaged skill after each release.
+
 ## The plan of 2026-12-19: done
 
 The owner's plan ("continue the plan", 2026-12-19) is finished: GitHub #24 to #33 and the from-app reports #18 to #23 were
