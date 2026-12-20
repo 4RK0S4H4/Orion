@@ -17,12 +17,15 @@ glass.css and base.css; about 0.5 KB more, but `.s4-page` is both a component fo
 folder name would have taken pagination's rules; it needs a reviewed list); minifier tweaks to media queries and `0px` (about
 30 bytes); merging the duplicated dark and high-contrast token blocks (gzip already shares them: about 90 bytes each).
 
-| Bundle (gzip) | Before | After the minifier | After this round |
+| Bundle (bytes gzip, budget) | Before (2.2.1) | After the minifier alone | After this round |
 |---|---|---|---|
-| site css | 45053 (44.0 KB of 44) | 43602 | see the report |
-| core css | 42137 (41.1 KB of 44) | 40703 | |
-| tokens css | 15.8 KB of 17 | 14.4 KB | |
-| site js | 29.4 KB of 30 | | 29.5 KB |
+| site css (45056) | 45053 | 43602 | 43885 |
+| core css (45056) | 42137 | 40703 | 41002 |
+| tokens css (17408) | 16203 | 14774 | 15000 |
+| site js (30720) | 30085 | | 30250 |
+| core js (40960) | 37459 | | 37701 |
+| full css (70963) | 70170 | | 69108 |
+| full js (140186) | 137575 | | 137825 |
 
 ## Scrollbars in the checks (phase 0)
 `launchOptions(name, { scrollbars: true })` adds `ignoreDefaultArgs: ['--hide-scrollbars']`. The page checker starts a second
