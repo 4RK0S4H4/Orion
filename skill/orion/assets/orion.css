@@ -1637,6 +1637,23 @@
   :where(output, time, input:is([type="number"], [inputmode="numeric"], [inputmode="decimal"])) { font-variant-numeric: tabular-nums; }
   [hidden] { display: none !important; }   /* otherwise a component's display rule would beat the attribute */
 
+  /* ---------- the browser's own parts (decision 0127; docs/spec.md, "The browser's own parts") ----------
+     No tap flash anywhere: what you tap answers with its own press state (a state layer, or the link's below). The gutter
+     is kept, so a view that grows past the window never shifts the page 15px sideways on Windows (an overlay scrollbar takes
+     no room), and a modal dialog or panel locks the page behind it (its own body still scrolls). */
+  :where(html) { -webkit-tap-highlight-color: transparent; scrollbar-gutter: stable; }
+  :where(html):has(:modal) { overflow: hidden; }
+  /* the caret, and a native checkbox, radio, range or progress an app writes, in the accent (Orion's own fields set their own) */
+  :where(input, textarea, [contenteditable]) { caret-color: var(--md-sys-color-primary); }
+  :where(input, progress) { accent-color: var(--md-sys-color-primary); }
+  /* a link in running text (one that is no Orion component): the accent, underlined, firmer under the pointer and a step
+     toward the text color while pressed, in State */
+  :where(a[href]:not([class^="s4-"], [class*=" s4-"])) { color: var(--md-sys-color-primary); text-decoration-thickness: 1px; text-underline-offset: 0.2em; transition: color var(--s4-motion-state); }
+  @media (hover: hover) { :where(a[href]:not([class^="s4-"], [class*=" s4-"])):hover { text-decoration-thickness: 2px; } }
+  :where(a[href]:not([class^="s4-"], [class*=" s4-"])):active { color: color-mix(in srgb, var(--md-sys-color-primary) 70%, var(--md-sys-color-on-surface)); }
+  /* the words a #:~:text= link points at: the accent's container pair (the text selection's color waits on the owner's lab, GitHub #36) */
+  ::target-text { background: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container); }
+
   /* Keyboard focus: the 3dp secondary ring, 2dp outside. Components with an inner ring set their own offset. */
   :where(:focus-visible) {
     outline: var(--s4-focus-ring-width) solid var(--s4-focus-ring-color);
@@ -1730,7 +1747,6 @@
          a.s4-card, button.s4-card, .s4-nav-item) {
     position: relative;
     isolation: isolate;
-    -webkit-tap-highlight-color: transparent;
   }
   :where(.s4-button, .s4-icon-button, .s4-fab, .s4-chip, .s4-menu-item, .s4-tab, .s4-swatch, .s4-segment, .s4-page, .s4-breadcrumb-link, .s4-menubar-item, .s4-statusbar-item, .s4-doc-tab, .s4-copy,
          a.s4-list-item, button.s4-list-item, label.s4-list-item, .s4-list-item[tabindex],
@@ -6227,6 +6243,12 @@
     --_fg-variant: var(--_fg);
     cursor: default;
   }
+  /* a disabled pick keeps the pick's word color, dimmed: on glass's solid inverted pick that is inverse-on-surface (decision
+     0127, GitHub #40; the dimmed on-surface words were dark on dark there); off glass --_pick-on is unset and nothing changes */
+  .s4-list-item:is([aria-selected="true"], [aria-current]:not([aria-current="false"])):is(:disabled, [aria-disabled="true"], :has(input:disabled)),
+  .s4-list > li:is([aria-selected="true"], [aria-current]:not([aria-current="false"])) > .s4-list-item:is(:disabled, [aria-disabled="true"], :has(input:disabled)) {
+    --_fg: color-mix(in srgb, var(--_pick-on, var(--md-sys-color-on-surface)) calc(var(--md-sys-state-disabled-content-opacity) * 100%), transparent);
+  }
   .s4-list-item:is(:disabled, [aria-disabled="true"], :has(input:disabled)) :is(.s4-avatar, .s4-list-leading > img) {
     opacity: var(--md-sys-state-disabled-content-opacity);
   }
@@ -8837,8 +8859,7 @@
   .s4-prose :where(ul, ol) { padding-inline-start: var(--s4-space-6); }
   .s4-prose li + li { margin-block-start: var(--s4-space-2); }
   .s4-prose li::marker { color: var(--md-sys-color-on-surface-variant); }
-  .s4-prose a { color: var(--md-sys-color-primary); text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
-  .s4-prose a:hover { text-decoration-thickness: 2px; }
+  /* links: base.css draws every link in running text (decision 0127) */
   .s4-prose :where(strong, b) { font-weight: var(--md-sys-typescale-emphasized-body-large-weight); }
   .s4-prose blockquote {
     margin-inline: 0;
@@ -10381,7 +10402,14 @@
   .s4-text-field > input:is([type="number"], [type="date"], [type="time"], [type="datetime-local"], [type="month"], [type="tel"], [inputmode="numeric"], [inputmode="decimal"]) { font-variant-numeric: tabular-nums; }
   .s4-text-field > input { height: var(--_h); padding-block: 0; }
   .s4-text-field > input::-webkit-search-cancel-button,
-  .s4-text-field > input::-webkit-search-decoration { appearance: none; }
+  .s4-text-field > input::-webkit-search-decoration,
+  .s4-text-field > input::-webkit-inner-spin-button,
+  .s4-text-field > input::-webkit-outer-spin-button { appearance: none; margin: 0; }   /* no native × or spinner: text-field.js draws the clear button, Up and Down still step (the number field has + and -) */
+  .s4-text-field > input[type="number"] { appearance: textfield; }   /* Firefox's spinner */
+  /* a field the browser filled keeps its own look (decision 0127): the browser paints its autofill color (a pale blue, slate in
+     dark mode) as a square inside the round box with an !important background no page can change, so the field's own fill is
+     laid over it as an inset box-shadow, and the words keep the field's color. The one box-shadow 0104's ban allows. */
+  :is(.s4-text-field, .s4-search) > input:is(:autofill, :-webkit-autofill) { box-shadow: inset 0 0 0 100vmax var(--_bg); -webkit-text-fill-color: var(--md-sys-color-on-surface); filter: none; }
   .s4-text-field > textarea { align-self: stretch; resize: none; overflow: hidden; min-height: var(--_h); }
   .s4-text-field > select { height: var(--_h); padding-block: 0; appearance: none; cursor: pointer; }
   /* text-field.js replaces the browser's drop-down list with the glass menu: the native select stays (form value, label,

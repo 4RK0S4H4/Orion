@@ -3,7 +3,8 @@
    page, in Chromium and WebKit, as a 390px dark phone and a 1280px light desktop (plus one reduced-motion pass); Chromium's
    1280 light desktop shows the classic scrollbars a Windows or Linux desktop draws (decision 0127).
    On each page it checks:
-     load      no script errors, console errors or failed requests; no sideways scroll; every icon drawn; no duplicate
+     load      no script errors, console errors or failed requests; no sideways scroll; every icon drawn; no link in the
+               browser's own blue (decision 0127); no duplicate
                ids; every control has a name; every field has a label
      focus     no focus ring is cut off by a bar, a scrolling pane or the edge of the screen (issue 42)
      touch     at 390, nothing you tap is smaller than 24px (WCAG 2.2)
@@ -22,8 +23,9 @@ import { sliderAudit } from '../skill/orion/scripts/slider.mjs';
 import { switchAudit } from '../skill/orion/scripts/switch.mjs';
 import { floatAudit } from '../skill/orion/scripts/floating.mjs';
 import { knownClasses, silentAudit, windowAudit, edgeAudit, ringAudit } from '../skill/orion/scripts/silent.mjs';
+import { linkAudit } from '../skill/orion/scripts/native.mjs';
 import { midMotion, launchOptions, tapRing, fabRest } from '../skill/orion/scripts/midmotion.mjs';
-import { quiet, ready, arm, until as untilIn, stats as quietStats } from '../skill/orion/scripts/quiet.mjs';
+import { quiet, ready, arm, frame, until as untilIn, stats as quietStats } from '../skill/orion/scripts/quiet.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const arg = (n, d) => { const a = process.argv.find((x) => x.startsWith('--' + n + '=')); return a ? a.split('=')[1] : d; };
@@ -1690,6 +1692,7 @@ async function runPage(browser, bname, rel, mode, reduced) {
     })).catch(() => {});
     if (!reduced) {
       (await page.evaluate(audit, { phone: mode.phone })).forEach(add);
+      (await page.evaluate(linkAudit)).forEach(add);   /* no link in the browser's own blue (decision 0127) */
       /* silent failures (decision 0065): unknown s4- classes, words split across lines, parts outside their component */
       await page.evaluate(knownClasses);
       const silent = await page.evaluate(silentAudit);
@@ -1923,6 +1926,44 @@ if (want.includes('chromium') && !arg('preset', '') && targets.includes('templat
     } catch (e) { add('touch keyboard check could not finish: ' + String(e.message).split('\n')[0].slice(0, 140)); }
     await ctx.close(); await b3.close(); ran++;
   }
+}
+/* decision 0127: a modal locks the page behind it (html:has(:modal)): the wheel over the scrim moves nothing and the page keeps
+   its place; on a phone the panel still closes with a swipe down (its own touch drag, which the root's overflow must not
+   stop: Safari's engine is the one that matters), and the page scrolls again once it has closed. Each engine, 390 wide. */
+for (const bname of want) {
+  if (arg('preset', '') || !mine(`modal lock  ${bname}`)) continue;
+  const label = `modal lock  ${bname}  components/sheet/sheet.html`, add = (m) => failures.push({ label, list: [m] });
+  let b7 = null; try { b7 = await pw[bname].launch(launchOptions(bname)); } catch (e) { add('the browser would not start'); continue; }
+  const ctx = await b7.newContext({ viewport: { width: 390, height: 844 }, hasTouch: bname !== 'firefox', colorScheme: 'dark' }), page = await ctx.newPage();
+  try {
+    await arm(page); await page.goto(ORIGIN + '/components/sheet/sheet.html', { waitUntil: 'load', timeout: 30000 }); await ready(page);
+    await page.evaluate(() => { const d = document.createElement('div'); d.style.blockSize = '3000px'; document.body.appendChild(d); document.scrollingElement.scrollTop = 240; });
+    const state = () => page.evaluate(() => { const d = document.getElementById('s-add'); return { open: !!d && d.open, overflow: getComputedStyle(document.documentElement).overflowY, y: Math.round(document.scrollingElement.scrollTop) }; });
+    await page.evaluate(() => document.querySelector('[data-sheet="s-add"]').click()); await quiet(page);
+    const a = await state();
+    if (!a.open) add('the Add Expense panel did not open');
+    else {
+      if (a.overflow !== 'hidden' || a.y !== 240) add(`with a modal panel open the page is not locked (root overflow ${a.overflow}, scrolled to ${a.y}px from 240)`);
+      await page.mouse.move(195, 40); await page.mouse.wheel(0, 500); await frame(page, 15);
+      const b = await state();
+      if (b.y !== 240) add(`the page behind the modal panel scrolled on the wheel (240 -> ${b.y}px)`);
+      /* a swipe down on the panel (touch events, as a finger sends them) closes it */
+      const swiped = await page.evaluate(async () => {
+        const d = document.getElementById('s-add'), r = d.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + 16;
+        let make; try { make = (cy) => [new Touch({ identifier: 1, target: d, clientX: x, clientY: cy, pageX: x, pageY: cy })]; make(y); } catch (e) { return 'no Touch constructor'; }
+        const send = (type, cy) => { const t = make(cy); d.dispatchEvent(new TouchEvent(type, { touches: type === 'touchend' ? [] : t, targetTouches: type === 'touchend' ? [] : t, changedTouches: t, bubbles: true, cancelable: true })); };
+        send('touchstart', y); for (let k = 1; k <= 8; k++) { await new Promise((f) => requestAnimationFrame(f)); send('touchmove', y + k * 60); } send('touchend', y + 480);
+        return 'sent';
+      });
+      if (swiped === 'sent') {
+        await quiet(page);
+        const c = await state();
+        if (c.open) add('a swipe down on the modal panel did not close it with the page locked (the root\'s overflow stopped the panel\'s drag?)');
+        else if (c.overflow === 'hidden' || c.y !== 240) add(`after the panel closed the page is still locked or moved (root overflow ${c.overflow}, scrolled to ${c.y}px from 240)`);
+      } else if (bname !== 'firefox') add(`could not swipe the panel: ${swiped}`);
+    }
+  } catch (e) { add('modal lock check could not finish: ' + String(e.message).split('\n')[0].slice(0, 140)); }
+  await ctx.close(); await b7.close(); ran++;
 }
 /* decision 0084: getting past the chrome. In every app shell (a template or the Showcase with .s4-app), from load, one Tab
    reaches the skip link (a visible pill once focused) and Enter puts the focus on main without changing the address; in a

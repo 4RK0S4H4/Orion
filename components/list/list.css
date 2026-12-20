@@ -301,6 +301,12 @@
     --_fg-variant: var(--_fg);
     cursor: default;
   }
+  /* a disabled pick keeps the pick's word color, dimmed: on glass's solid inverted pick that is inverse-on-surface (decision
+     0127, GitHub #40; the dimmed on-surface words were dark on dark there); off glass --_pick-on is unset and nothing changes */
+  .s4-list-item:is([aria-selected="true"], [aria-current]:not([aria-current="false"])):is(:disabled, [aria-disabled="true"], :has(input:disabled)),
+  .s4-list > li:is([aria-selected="true"], [aria-current]:not([aria-current="false"])) > .s4-list-item:is(:disabled, [aria-disabled="true"], :has(input:disabled)) {
+    --_fg: color-mix(in srgb, var(--_pick-on, var(--md-sys-color-on-surface)) calc(var(--md-sys-state-disabled-content-opacity) * 100%), transparent);
+  }
   .s4-list-item:is(:disabled, [aria-disabled="true"], :has(input:disabled)) :is(.s4-avatar, .s4-list-leading > img) {
     opacity: var(--md-sys-state-disabled-content-opacity);
   }

@@ -21,6 +21,15 @@ S4.register('text-field', function (scope) {
       c.after(ch); S4.icon.set(ch, 'chevron-down');
     }
 
+    /* a search field: the browser's own × is gone (text-field.css), so Orion's clear button takes its place while there is
+       text; it empties the field, says so with an input event and puts the cursor back, as the search bar's does (decision 0127) */
+    if (c.type === 'search' && !f.querySelector(':scope > input ~ .s4-icon-button')) {
+      var x = document.createElement('button'); x.type = 'button'; x.className = 's4-icon-button'; x.setAttribute('aria-label', 'Clear'); x.setAttribute('data-s4-clear', ''); x.hidden = !c.value;
+      var xi = document.createElement('span'); xi.className = 's4-icon'; x.appendChild(xi); S4.icon.set(xi, 'close'); c.after(x);
+      c.addEventListener('input', function () { x.hidden = !c.value; });
+      x.addEventListener('click', function () { c.value = ''; x.hidden = true; c.dispatchEvent(new Event('input', { bubbles: true })); c.focus(); });
+    }
+
     /* a select opens the glass menu instead of the browser's list */
     var trigger = null;
     if (isSelect && S4.menu) {

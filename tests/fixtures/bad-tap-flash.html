@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Known Bad: A Link That Flashes When Tapped</title>
+<!-- Known-bad fixture (decision 0127). tests/checker.mjs expects the page checker to FAIL this page: its links set a tap
+     highlight of their own, so a tap on a phone flashes a square over the link. Orion turns the flash off at the root and
+     gives links a press state. Never "fix" it. -->
+<link rel="stylesheet" href="../../components/orion.css">
+<style>
+  .bt-links a { -webkit-tap-highlight-color: var(--md-sys-color-primary); }
+</style>
+</head>
+<body>
+<main style="padding: 16px; display: grid; gap: 16px">
+  <h1>Help</h1>
+  <p class="bt-links">Read <a href="#pay">How Paying Works</a> or <a href="#contact">Contact Us</a>.</p>
+</main>
+<script src="../../components/assets/icons.js"></script>
+<script src="../../components/orion.js"></script>
+</body>
+</html>

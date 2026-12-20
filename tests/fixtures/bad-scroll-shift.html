@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Known Bad: A Page That Shifts Sideways Between Views</title>
+<!-- Known-bad fixture (decision 0127). tests/checker.mjs expects the page checker to FAIL this page: its CSS gives the root
+     its scrollbar gutter back (auto), so on a desktop with classic scrollbars (Windows, Linux) the short Home view has none
+     and the long Bills view has one, and switching between them moves the whole page 15px sideways. Orion keeps the gutter
+     (scrollbar-gutter: stable on the root). The page checker's 1280 pass shows scrollbars. Never "fix" it. -->
+<link rel="stylesheet" href="../../components/orion.css">
+<style>
+  html { scrollbar-gutter: auto; }
+  .bs-long { block-size: 2400px; }
+</style>
+</head>
+<body>
+<div class="s4-app">
+  <div class="s4-app-body">
+    <header class="s4-top-app-bar">
+      <div class="s4-app-bar-title-group"><h1 class="s4-app-bar-title">Home</h1></div>
+    </header>
+    <main class="s4-content">
+      <section class="s4-view" data-view="home" data-title="Home" aria-label="Home"><p>Two bills are due this week.</p></section>
+      <section class="s4-view" data-view="bills" data-title="Bills" aria-label="Bills" hidden><div class="bs-long"><p>Every bill this year, by month.</p></div></section>
+    </main>
+  </div>
+</div>
+<script src="../../components/assets/icons.js"></script>
+<script src="../../components/orion.js"></script>
+</body>
+</html>

@@ -2,7 +2,7 @@
 <html lang="en" data-density="auto" data-shell="pwa">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="orion" content="2.2.1">
 <title>Parley (Installed Web App Example)</title>
 <!-- An installed web app with window controls overlay (issue 60). Install it from Chrome or Edge on Windows, Linux or
@@ -13,6 +13,12 @@
      its own bar under the system's, and <html data-window-state> loses "overlay". Older Chrome versions also want a
      service worker before they offer to install; add one if yours does. -->
 <link rel="manifest" href="manifest.webmanifest">
+<!-- Added to an iPhone's Home Screen (decision 0127): it opens as an app with no browser bar, and the status bar keeps its
+     own band in the system's colors (default: the page starts under it, so nothing hides behind the clock; black-translucent
+     would draw white status words over a light page). core.js keeps theme-color in step with the surface. -->
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="stylesheet" href="../../components/orion.min.css">
 <style>
   .ex-page { display: flex; flex-direction: column; gap: var(--s4-space-4); max-inline-size: 64ch; }

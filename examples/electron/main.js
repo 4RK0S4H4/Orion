@@ -8,7 +8,8 @@
    - the native menu: on a Mac the page sends S4.commands.native('<menu bar name>') and this builds the menu bar from
      it, with the app menu holding Settings and Quit; clicks come back as commands. On Windows and Linux there is no
      native menu: the page's own menu bar (.s4-menubar) is the menu;
-   - the window's state (in front or not, full screen, maximized) and the window buttons of a frameless window. */
+   - the window's state (in front or not, full screen, maximized) and the window buttons of a frameless window;
+   - the edit menu on a right click in a field or on selected text (Cut, Copy, Paste, spelling), the system's own. */
 const { app, BrowserWindow, Menu, ipcMain, nativeTheme } = require('electron');
 const path = require('node:path');
 const fs = require('node:fs');
@@ -48,6 +49,20 @@ function createWindow() {
     focused: win.isFocused(), fullscreen: win.isFullScreen(), maximized: win.isMaximized(), controls: CONTROLS,
   });
   ['focus', 'blur', 'enter-full-screen', 'leave-full-screen', 'maximize', 'unmaximize', 'restore'].forEach((e) => win.on(e, send));
+  /* the edit menu a desktop person expects on a field and on selected text (decision 0127): Electron shows no context menu
+     at all by itself. The system's own menu, with the spelling suggestions first; Orion's own menus (data-context-menu) take
+     the right click on app objects, and the page's preventDefault keeps this one away from them. */
+  win.webContents.on('context-menu', (e, p) => {
+    const f = p.editFlags, items = [];
+    if (p.isEditable && p.misspelledWord) {
+      for (const w of p.dictionarySuggestions.slice(0, 5)) items.push({ label: w, click: () => win.webContents.replaceMisspelling(w) });
+      items.push({ label: 'Add to Dictionary', click: () => win.webContents.session.addWordToSpellCheckerDictionary(p.misspelledWord) }, { type: 'separator' });
+    }
+    if (p.isEditable) items.push({ role: 'undo', enabled: f.canUndo }, { role: 'redo', enabled: f.canRedo }, { type: 'separator' }, { role: 'cut', enabled: f.canCut });
+    if (p.isEditable || p.selectionText.trim()) items.push({ role: 'copy', enabled: f.canCopy });
+    if (p.isEditable) items.push({ role: 'paste', enabled: f.canPaste }, { type: 'separator' }, { role: 'selectAll', enabled: f.canSelectAll });
+    if (items.length) Menu.buildFromTemplate(items).popup({ window: win });
+  });
   win.webContents.on('did-finish-load', send);
   return win;
 }

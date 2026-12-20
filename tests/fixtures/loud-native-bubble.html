@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Known Loud: A Plain Form With the Browser's Bubbles</title>
+<!-- Known-loud fixture (decision 0127). tests/checker.mjs expects the page checker to WARN on this page: a plain <form> (not
+     .s4-form, no novalidate) with a required field, so on submit the browser shows its own message bubble at the field
+     instead of Orion's field error. Never "fix" it. -->
+<link rel="stylesheet" href="../../components/orion.css">
+</head>
+<body>
+<main style="padding: 16px; display: grid; gap: 16px; max-inline-size: 480px">
+  <h1>New Bill</h1>
+  <form id="nb-form" action="#saved">
+    <div class="s4-text-field"><label for="nb-name">Name</label><input id="nb-name" required></div>
+    <button class="s4-button" data-variant="filled" type="submit">Save Bill</button>
+  </form>
+</main>
+<script src="../../components/assets/icons.js"></script>
+<script src="../../components/orion.js"></script>
+</body>
+</html>

@@ -50,6 +50,7 @@ import { sectionAudit } from './sections.mjs';
 import { focusRingAudit } from './focusring.mjs';
 import { inkLabelAudit } from './inklabels.mjs';
 import { pieceAudit } from './pieces.mjs';
+import { nativeAudit } from './native.mjs';
 import { tokenProblems, fontProblems, declared, splitCss, handAudit, faceAudit } from './lessons.mjs';
 import { quiet, arm } from './quiet.mjs';
 
@@ -109,7 +110,10 @@ function lintCss(css, where) {
       if (/\b(white|black)\b/i.test(val) && /color|background|border|fill|stroke|shadow|outline/.test(prop))
         out.push(`${at} → ${prop}: ${raw} (use a --md-sys-color-* role)`);
       /* nothing has a shadow (decisions 0017, 0043): an inset box-shadow is an outline by another name (decision 0104) */
-      if (/^(box-shadow|text-shadow)$/.test(prop) && !/^(none|initial|unset|0 0 0 0 transparent|var\(--md-sys-elevation-level[0-5]\))$/.test(raw.trim()))
+      /* the one exception (decision 0127): an inset box-shadow on a field the browser filled (:autofill) lays the field's own fill
+         over the browser's autofill paint, which no page can change; it draws no shadow */
+      if (/^(box-shadow|text-shadow)$/.test(prop) && !/^(none|initial|unset|0 0 0 0 transparent|var\(--md-sys-elevation-level[0-5]\))$/.test(raw.trim())
+        && !(prop === 'box-shadow' && /^inset\b/.test(raw.trim()) && splitList(sel).every((x) => /:(-webkit-)?autofill\b/.test(x))))
         out.push(`${at} → ${prop}: ${raw} (nothing has a shadow: decisions 0017, 0043. Raise a surface with a surface-container step, draw a ring or an edge as a filled shape or the focus outline, never an inset shadow)`);
       if (prop === 'filter' && /drop-shadow\(/.test(raw))
         out.push(`${at} → ${prop}: ${raw} (nothing has a shadow: decisions 0017, 0043)`);
@@ -530,11 +534,16 @@ for (const page of pages) {
     /* app shell views that were hidden on load get the same audit (screenshots show the first view only) */
     const views = await p.evaluate(() => window.S4 && S4.app && document.querySelector('.s4-app') ? [...document.querySelectorAll('.s4-app .s4-view[data-view][hidden]')].map((x) => x.dataset.view) : []);
     if (process.env.S4_CHECK_DEBUG) console.log(`  (${v.name}: also checked views ${views.join(", ")})`);
+    /* with scrollbars showing, a view switch that changes the page's height never shifts it sideways (decision 0127: the root
+       keeps its gutter) */
+    const edge = () => p.evaluate(() => { const m = document.querySelector('main, .s4-app-body') || document.body; return [document.documentElement.clientWidth, Math.round(m.getBoundingClientRect().left * 10) / 10]; });
+    const edge0 = v.scrollbars && views.length ? await edge() : null;
     for (const name of views) {
       await p.evaluate((n) => S4.app.go(document.querySelector('.s4-app'), n), name);
       await quiet(p);
       report(await audited(), `view "${name}"`);
       await rings(`view "${name}"`);
+      if (edge0) { const e = await edge(); if (e[0] !== edge0[0] || e[1] !== edge0[1]) errors.add(`[${v.name}, view "${name}"] the page shifts sideways when the view changes (window content ${edge0[0]} -> ${e[0]}px wide, main's left edge ${edge0[1]} -> ${e[1]}px): a scrollbar came or went. The root keeps its gutter (scrollbar-gutter: stable, base.css); don't set it to auto (decision 0127) (scroll shift)`); }
     }
     /* mid-motion (issue 70): the rail, dialogs, panels, menus, expands, accordions and pages frozen at 25, 50 and 75% */
     (await midMotion(p)).forEach((x) => errors.add(`[${v.name}] ${x}${/\((snap|late|shape|affordance)\)/.test(x) ? ' (round 0067: what moves, moves with its motion)' : /\((text scales|size animated|not Emerge|wrong side)\)/.test(x) ? ' (decision 0091: glass comes out of its cause with Emerge; only its glass layer grows)' : /\(place\)/.test(x) ? ' (issue 193: a select\'s list hangs from its field)' : /\(re-wrap\)/.test(x) ? ' (decision 0072, issue 190: what changes size keeps its words where they are)' : /\(row jump\)/.test(x) ? ' (GitHub #20, decision 0072: a rail\'s rows glide with its edge, never jump)' : /\(switch clip\)/.test(x) ? ' (issue 192: Switch clips its views to the box they switch in)' : /\(leave order\)/.test(x) ? ' (issue 202, decision 0091: leaving, the words go first, then the glass)' : ': nothing may wrap or reflow while it moves (lay it out at its end size and clip or fade it)'}`));
@@ -565,6 +574,8 @@ for (const page of pages) {
     (await fitAudit(p)).forEach((x) => errors.add(`[${v.name}] ${x}`));
     /* a website on a phone: 44px targets, fields of 16px or more (decision 0121) */
     if (v.isMobile) (await phoneAudit(p)).forEach((x) => errors.add(`[${v.name}] ${x}`));
+    /* the browser's own parts (decision 0127): links in its blue, the tap flash, the autofill square, a page that scrolls behind a modal; titles, bubbles and native controls warn */
+    { const r = await nativeAudit(p, { phone: !!v.isMobile }); r.errors.forEach((x) => errors.add(`[${v.name}] ${x}`)); r.warnings.forEach((x) => warnings.add(x)); }
     /* what the page's scripts rendered counts as written (decision 0104): a pack whose parts a script draws once the page has loaded is used */
     if (lean) {
       const live = lean.needsOf(await p.evaluate(() => document.documentElement.outerHTML), lean.index);

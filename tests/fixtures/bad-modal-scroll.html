@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Known Bad: A Page That Scrolls Behind Its Question</title>
+<!-- Known-bad fixture (decision 0127). tests/checker.mjs expects the page checker to FAIL this page: its CSS gives the root
+     its overflow back, so while the question is open the wheel over the scrim scrolls the page behind it. Orion locks the
+     root while a modal is open (html:has(:modal)). Never "fix" it. -->
+<link rel="stylesheet" href="../../components/orion.css">
+<style>
+  html { overflow: auto; }
+  .bm-long { block-size: 2400px; }
+</style>
+</head>
+<body>
+<main style="padding: 16px; display: grid; gap: 16px">
+  <h1>Bills</h1>
+  <button class="s4-button" data-variant="tonal" type="button" data-dialog="bm-ask">Delete Bill</button>
+  <div class="bm-long"><p>Every bill this year, by month.</p></div>
+  <dialog class="s4-dialog" id="bm-ask" aria-labelledby="bm-h">
+    <h2 class="s4-dialog-title" id="bm-h">Delete the Rent Bill?</h2>
+    <div class="s4-dialog-content">It goes from every month it was in.</div>
+    <div class="s4-dialog-actions"><button class="s4-button" data-variant="text" data-close type="button">Keep Bill</button><button class="s4-button" data-variant="filled" data-close="delete" type="button">Delete Bill</button></div>
+  </dialog>
+</main>
+<script src="../../components/assets/icons.js"></script>
+<script src="../../components/orion.js"></script>
+</body>
+</html>

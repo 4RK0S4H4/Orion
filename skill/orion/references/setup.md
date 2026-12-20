@@ -58,7 +58,7 @@ last destination. Keep one shell (`.s4-app`) per page. The shell writes its own 
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>Orion Showcase</title>
 <script>/* theme before first paint: no flash of the wrong mode */
 (function (k) { try { var t = JSON.parse(localStorage.getItem(k) || 'null'); if (t && t.mode && t.mode !== 'system') document.documentElement.dataset.theme = t.mode; } catch (e) {} })('app-theme');
@@ -126,6 +126,13 @@ which is for apps that live in a desktop window all day.
   phone would keep a white status bar.
 - **Safe areas:** keep `viewport-fit=cover` in the viewport meta; the shell keeps the bars, FAB and panels clear of the
   notch and the home indicator. Add nothing of your own for it.
+- **The keyboard:** an app's viewport also says `interactive-widget=resizes-content`, so on Android the keyboard makes the
+  window shorter and a bottom panel or the nav bar stays above it instead of under it (iPhone does the same by itself).
+  A website leaves it out (decision 0127).
+- **On an iPhone's Home Screen:** add `<meta name="mobile-web-app-capable" content="yes">`, `<meta name="apple-mobile-web-app-capable" content="yes">`
+  and `<meta name="apple-mobile-web-app-status-bar-style" content="default">`: it opens with no browser bar and the status
+  bar keeps its own band, so nothing hides under the clock (`black-translucent` draws white status words over a light
+  page). `examples/installed-web-app` has all three (decision 0127).
 - **Offline:** a service worker is the app's own file (cache the page, the app's files and the Orion files it links, then
   the network). It is optional; data in `localStorage` already works offline. Never cache across Orion updates without
   a version in the cache name.

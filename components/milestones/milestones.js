@@ -20,7 +20,7 @@ S4.register('milestones', function (scope) {
       }
       if (label) {
         var text = label + (state === 'current' ? ', ' + here : state === 'done' ? ', ' + done : '');
-        if (li.getAttribute('aria-label') !== text) { li.setAttribute('aria-label', text); li.title = text; }
+        if (li.getAttribute('aria-label') !== text) { li.setAttribute('aria-label', text); li.setAttribute('data-tooltip', text); if (S4.tooltip) Promise.resolve().then(function () { if (!li.dataset.s4tooltip) S4.init(li); }); }   /* the glass tooltip, not the browser's title box (decision 0127) */
       }
     });
   }

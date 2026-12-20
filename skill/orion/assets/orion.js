@@ -1937,13 +1937,15 @@ S4.register('nav-rail', function (scope) {
       var label = open ? toggle.dataset.labelCollapse : toggle.dataset.labelExpand;
       if (label) toggle.setAttribute('aria-label', label);
     }
-    /* collapsed, the labels are hidden: each item's label becomes its hover title (kept in data-title when expanded) */
+    /* collapsed, the labels are hidden: each item's label becomes its glass tooltip (on hover, focus and a long press; the
+       browser's own title box before, decision 0127); expanded, it has none */
     function titles() {
       var open = rail.hasAttribute('data-expanded');
       rail.querySelectorAll('.s4-nav-item').forEach(function (item) {
         var l = item.querySelector('.s4-nav-label');
         if (!l) return;
-        if (open) item.removeAttribute('title'); else item.setAttribute('title', l.textContent.trim());
+        if (open) item.removeAttribute('data-tooltip');
+        else { item.setAttribute('data-tooltip', l.textContent.trim()); if (S4.tooltip) Promise.resolve().then(function () { if (!item.dataset.s4tooltip) S4.init(item); }); }   /* bound by tooltip.js; one set later is bound here */
       });
     }
     new MutationObserver(titles).observe(rail, { attributes: true, attributeFilter: ['data-expanded'] });
@@ -6760,7 +6762,7 @@ S4.register('milestones', function (scope) {
       }
       if (label) {
         var text = label + (state === 'current' ? ', ' + here : state === 'done' ? ', ' + done : '');
-        if (li.getAttribute('aria-label') !== text) { li.setAttribute('aria-label', text); li.title = text; }
+        if (li.getAttribute('aria-label') !== text) { li.setAttribute('aria-label', text); li.setAttribute('data-tooltip', text); if (S4.tooltip) Promise.resolve().then(function () { if (!li.dataset.s4tooltip) S4.init(li); }); }   /* the glass tooltip, not the browser's title box (decision 0127) */
       }
     });
   }
@@ -7694,6 +7696,15 @@ S4.register('text-field', function (scope) {
     if (isSelect && !f.querySelector(':scope > select ~ .s4-icon, :scope > select ~ .s4-icon-button')) {
       var ch = document.createElement('span'); ch.className = 's4-icon s4-text-field-chevron'; ch.dataset.icon = 'chevron-down';
       c.after(ch); S4.icon.set(ch, 'chevron-down');
+    }
+
+    /* a search field: the browser's own × is gone (text-field.css), so Orion's clear button takes its place while there is
+       text; it empties the field, says so with an input event and puts the cursor back, as the search bar's does (decision 0127) */
+    if (c.type === 'search' && !f.querySelector(':scope > input ~ .s4-icon-button')) {
+      var x = document.createElement('button'); x.type = 'button'; x.className = 's4-icon-button'; x.setAttribute('aria-label', 'Clear'); x.setAttribute('data-s4-clear', ''); x.hidden = !c.value;
+      var xi = document.createElement('span'); xi.className = 's4-icon'; x.appendChild(xi); S4.icon.set(xi, 'close'); c.after(x);
+      c.addEventListener('input', function () { x.hidden = !c.value; });
+      x.addEventListener('click', function () { c.value = ''; x.hidden = true; c.dispatchEvent(new Event('input', { bubbles: true })); c.focus(); });
     }
 
     /* a select opens the glass menu instead of the browser's list */
@@ -11182,7 +11193,7 @@ S4.register('fast-index', function (scope) {
   }
   function show(el, words, o) {
     /* never over the button's own open menu or popup (an app-bar button's tip goes below it, right where the menu is) */
-    if (el.getAttribute('aria-expanded') === 'true' || !el.isConnected) return;
+    if (el.getAttribute('aria-expanded') === 'true' || !el.isConnected || !(words || el.getAttribute('data-tooltip'))) return;   /* a tip taken off (a rail expanded) shows nothing */
     var t = ensureTip(), d = document.documentElement; clearTimeout(hideTimer); clearTimeout(flagTimer);
     if (owner && owner !== el) describe(owner, false);
     owner = el; t.textContent = words || el.getAttribute('data-tooltip'); t.hidden = false; flag = o;

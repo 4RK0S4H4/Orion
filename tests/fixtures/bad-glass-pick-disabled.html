@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Known Bad: A Disabled Pick on Glass, Dark on Dark</title>
+<!-- Known-bad fixture (decision 0127, GitHub #40). tests/checker.mjs expects the page checker to FAIL this page: a selected
+     list row on glass that is also disabled keeps the dimmed on-surface words of an ordinary disabled row on the solid
+     inverted pick (decision 0125), dark on dark (about 1.1:1). A disabled pick keeps the pick's own word color, dimmed
+     (inverse-on-surface). Never "fix" it. -->
+<link rel="stylesheet" href="../../components/orion.css">
+<style>
+  .gd-old .s4-list-item[aria-selected="true"][aria-disabled="true"] { --_fg: color-mix(in srgb, var(--md-sys-color-on-surface) 38%, transparent); }
+</style>
+</head>
+<body class="gd-old">
+<main style="padding: 16px; display: grid; gap: 16px">
+  <h1>Bills</h1>
+  <div class="s4-glass" role="group" aria-label="Pay From" style="position: fixed; inset-block-start: 96px; inset-inline-start: 24px; inline-size: 280px; padding: 8px; border-radius: var(--s4-shape-menu)">
+    <ul class="s4-list" role="listbox" aria-label="Accounts">
+      <li role="none"><div class="s4-list-item" role="option" aria-selected="true" aria-disabled="true"><span class="s4-list-content"><span class="s4-list-headline">Joint Checking</span></span></div></li>
+      <li role="none"><div class="s4-list-item" role="option" aria-selected="false"><span class="s4-list-content"><span class="s4-list-headline">Savings</span></span></div></li>
+    </ul>
+  </div>
+</main>
+<script src="../../components/assets/icons.js"></script>
+<script src="../../components/orion.js"></script>
+</body>
+</html>

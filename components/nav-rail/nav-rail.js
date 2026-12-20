@@ -22,13 +22,15 @@ S4.register('nav-rail', function (scope) {
       var label = open ? toggle.dataset.labelCollapse : toggle.dataset.labelExpand;
       if (label) toggle.setAttribute('aria-label', label);
     }
-    /* collapsed, the labels are hidden: each item's label becomes its hover title (kept in data-title when expanded) */
+    /* collapsed, the labels are hidden: each item's label becomes its glass tooltip (on hover, focus and a long press; the
+       browser's own title box before, decision 0127); expanded, it has none */
     function titles() {
       var open = rail.hasAttribute('data-expanded');
       rail.querySelectorAll('.s4-nav-item').forEach(function (item) {
         var l = item.querySelector('.s4-nav-label');
         if (!l) return;
-        if (open) item.removeAttribute('title'); else item.setAttribute('title', l.textContent.trim());
+        if (open) item.removeAttribute('data-tooltip');
+        else { item.setAttribute('data-tooltip', l.textContent.trim()); if (S4.tooltip) Promise.resolve().then(function () { if (!item.dataset.s4tooltip) S4.init(item); }); }   /* bound by tooltip.js; one set later is bound here */
       });
     }
     new MutationObserver(titles).observe(rail, { attributes: true, attributeFilter: ['data-expanded'] });
