@@ -77,6 +77,7 @@
      bad-rail-title-jump.html  a collapsed rail whose section title opens at once when it starts to expand, so the rows under it jump (GitHub #20)
      bad-group-label-color.html  a button group that recolors its selected label after an 80ms wait (decision 0112)
      bad-ink-size.html  a highlight that slides by transform and grows by its size on Ink: check:motion fails it (decision 0126)
+     bad-has-nameless.html  :has() selectors whose subject or last part names nothing: check:motion fails both (decision 0126)
      bad-group-label-copy.html  a button group whose labels' copies in the ink drift off their options mid-slide (decision 0112)
      bad-chip-selected.html  a selected chip under 3:1 from an unselected one (decision 0105, 2026-12-16)
      bad-row-tint.html  a list row, tree row and checked table row selected in the old soft accent tint (decision 0124)
@@ -324,6 +325,8 @@ const flat = spawnSync(process.execPath, [join(root, 'scripts/check-motion.mjs')
 expect(flat.status === 1 && /bad-bend-flat\.html:\d+  rotateX\(…: an icon that turns never flattens/.test(flat.stderr), `check:motion fails a chevron that flips flat (exit ${flat.status}, issue 191)`);
 const inkSize = spawnSync(process.execPath, [join(root, 'scripts/check-motion.mjs'), join(root, 'tests/fixtures/bad-ink-size.html')], { encoding: 'utf8' });
 expect(inkSize.status === 1 && /bad-ink-size\.html:\d+  "inline-size" does not belong to the ink pattern/.test(inkSize.stderr), `check:motion fails a highlight that slides by its size (Ink moves by transform alone, decision 0126; exit ${inkSize.status})`);
+const hasNameless = spawnSync(process.execPath, [join(root, 'scripts/check-motion.mjs'), join(root, 'tests/fixtures/bad-has-nameless.html')], { encoding: 'utf8' });
+expect(hasNameless.status === 1 && (hasNameless.stderr.match(/bad-has-nameless\.html:\d+  .*names nothing/g) || []).length === 2, `check:motion fails a :has() selector whose subject or last part names nothing, both rules (it restyles whole subtrees, decision 0126; exit ${hasNameless.status})`);
 const clipGood = spawnSync(process.execPath, [join(root, 'scripts/check-clipboard.mjs'), join(root, 'tests/fixtures/ok-clipboard-library.html'), join(root, 'tests/fixtures/ok-clipboard-minified.html')], { encoding: 'utf8' });
 expect(clipGood.status === 0, `check:clipboard passes a library's own writeText and a minified marked helper (GitHub #13; exit ${clipGood.status})`);
 const clipOk = spawnSync(process.execPath, [join(root, 'scripts/check-clipboard.mjs')], { encoding: 'utf8' });

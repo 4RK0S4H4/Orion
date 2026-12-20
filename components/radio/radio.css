@@ -32,7 +32,7 @@
     letter-spacing: var(--md-sys-typescale-label-medium-tracking);
     font-weight: var(--md-sys-typescale-label-large-weight);
   }
-  fieldset:has(> :is(.s4-radio, .s4-checkbox)) > legend + :is(label, div, p, span) { clear: inline-start; }   /* named, not *: a featureless part after a :has() makes every :has() change restyle a whole subtree (GitHub #34) */
+  fieldset > legend + * { clear: inline-start; }   /* no :has() here: a part after a :has() that names no class or attribute makes every :has() change restyle whole subtrees (GitHub #34); with no floated legend, clear does nothing */
   fieldset:has(> :is(.s4-radio, .s4-checkbox)) > :is(.s4-radio, .s4-checkbox) {
     display: flex;
     gap: var(--s4-space-3);

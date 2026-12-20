@@ -16,9 +16,10 @@
    virtual table), the dashboard, data-table and list-detail templates, the docs template's keymap layer switch (the site bundle's
    [data-period] switch rolls 47 keys), and tests/fixtures/speed-tabs.html, a stand-in for an owner's app whose views draw
    themselves again each time they are shown (its own repository is private and CI checks out only Orion).
-   The guard: medians over several runs, each interaction held to its budgets (BUDGETS below: input to next paint and long tasks
-   at 390 and 6x in yardsticks of the machine's speed, forced layouts and layouts at rest at 390 and 4x); and the known-bad page tests/fixtures/bad-speed-thrash.html (a read-after-write
-   loop) must fail them, or the guard has gone blind.
+   The guard: medians over several runs, each interaction held to its budgets (below: input to next paint and long tasks at 390
+   and 6x in yardsticks of the machine's speed; style recalculations, elements restyled, forced layouts and layouts at rest at
+   390 and 4x; 1.75 times what each measured in round 130, so a twofold regression fails); and the known-bad page
+   tests/fixtures/bad-speed-thrash.html (a read-after-write loop) must fail them on input to next paint, or the guard has gone blind.
    Usage: node tests/speed.mjs [--report] [--only=text] [--repeats=5] [--conditions=390x4,390x6,1280]
      --report   print the tables and the verdicts, exit 0 even over budget (the bad page must still be caught)
    SPEED_ROOT=<dir> serves another checkout (to measure before and after side by side). */
@@ -54,22 +55,39 @@ const CONDITIONS = typeof args.conditions === 'string' ? ALL_CONDITIONS.filter((
 const SETTLE = 1000;   /* ms watched after each input: long tasks, layouts and script in that window belong to the interaction */
 
 /* ---------- budgets ----------
-   inp and long: medians at 390x6, in yardsticks (the machine's own speed under that throttle, measured first; about 68 ms on a
-   GitHub runner, so 6 is about 400 ms there); forced: forced layouts in one traced run at 390x4, a count that does not depend on
-   the machine. Set in round 117 at about two to three times what each interaction measured after its fixes, so CI machines
-   that differ do not fail them, and a real regression (thrash, a loop that lays out, a storm) does. DEFAULT applies to all. */
-const DEFAULT = { inp: 6, long: 10, forced: 12, rest: 10 };   /* rest: layouts in a second with nothing touched, at 390x4 (0 after round 117; 48 before, from the loading bar) */
-const BUDGETS = {
-  'showcase: nav destination': { forced: 14 },                   /* 8: the pill, the shared axis, the title, the scroll to top */
-  'showcase: button group': { inp: 8 },                          /* 3.6 */
-  'showcase: typing': { forced: 15 },                            /* 9, all the browser's own (text input lays out) */
-  'showcase: scroll table': { forced: 14 },                      /* 8: one a frame, the table's edge cue */
-  'dashboard: nav destination': { forced: 14 },                  /* 8 */
-  'data-table: search typing': { long: 14, forced: 24 },         /* 7.4 yardsticks of long tasks; 17 forced over three keys */
-  'data-table: sort column': { inp: 9 },                         /* 4.5 */
-  'docs: keymap layer switch': { forced: 6 },                    /* 2 (34 before round 117) */
+   inp and long: medians at 390x6, in yardsticks (the machine's own speed under that throttle, measured first; about 100 ms on a
+   GitHub runner); styles (style recalculations), restyled (elements restyled, all recalculations added up) and forced (forced
+   layouts): one traced run at 390x4, counts that do not depend on the machine; rest: layouts in a second with nothing touched.
+   Round 130 (GitHub #34, decision 0126): every interaction is held to 1.75 times what it measured after round 130 (MEASURED,
+   the medians of three CI machines), so a twofold regression in any of them fails, with a floor where a number is too small to
+   double cleanly (half a yardstick of input to next paint, one of long tasks, 2 forced layouts, 10 recalculations, 50
+   elements). DEFAULT holds anything not measured here, and the known-bad page, which must fail it on input to next paint
+   (thrash: about 2.5 yardsticks) as well as on forced layouts and recalculations. */
+const DEFAULT = { inp: 1.6, long: 4, forced: 12, rest: 10, styles: 60, restyled: 2000 };
+const MEASURED = {   /* inp, long (yardsticks at 390x6), styles, restyled, forced (390x4) */
+  'showcase: nav destination': [1.15, 4.64, 54, 956, 8],
+  'showcase: button group': [1.52, 0.98, 71, 1553, 0],
+  'showcase: tabs': [1.94, 2.69, 71, 1389, 5],
+  'showcase: typing': [0.16, 0.72, 16, 1254, 9],
+  'showcase: open menu': [1.85, 1.69, 31, 1275, 4],
+  'showcase: open panel': [3, 2.77, 33, 1460, 4],
+  'showcase: scroll list': [0, 0, 18, 230, 0],
+  'showcase: scroll table': [0, 0, 16, 8, 8],
+  'dashboard: nav destination': [0.82, 0.72, 38, 381, 8],
+  'dashboard: button group': [0.41, 0, 21, 193, 0],
+  'data-table: search typing': [2.43, 7.23, 66, 1456, 17],
+  'data-table: sort column': [3.77, 3.35, 26, 1530, 2],
+  'data-table: scroll table': [0, 5.18, 6, 0, 6],
+  'list-detail: open item': [0.95, 0.68, 34, 209, 3],
+  'list-detail: scroll list': [0, 0, 7, 116, 0],
+  'docs: keymap layer switch': [1.27, 0.87, 27, 677, 2],
+  'app stand-in: tab switch': [1.36, 1.93, 49, 597, 7],
 };
-const budget = (id) => Object.assign({}, DEFAULT, BUDGETS[id] || {});
+const budget = (id) => {
+  const m = MEASURED[id]; if (!m) return Object.assign({}, DEFAULT);
+  const k = 1.75, up = (v, floor, step) => Math.max(floor, Math.ceil(v * k / step) * step);
+  return { inp: up(m[0], 0.5, 0.1), long: up(m[1], 1, 0.1), styles: up(m[2], 10, 1), restyled: up(m[3], 50, 10), forced: up(m[4], 2, 1), rest: DEFAULT.rest };
+};
 
 /* ---------- what is measured in the page ---------- */
 const PROBE = () => {
@@ -363,7 +381,7 @@ for (const cond of CONDITIONS) {
 
 /* ---------- verdicts ---------- */
 const Y = yard['390x6'] || 68;
-console.log(`\n=== budgets (inp and long: 390x6 medians in yardsticks of ${Math.round(Y)} ms; forced: 390x4 traced run) ===`);
+console.log(`\n=== budgets (inp and long: 390x6 medians in yardsticks of ${Math.round(Y)} ms; recalculations, elements restyled, forced layouts: 390x4) ===`);
 let badCaught = null;
 for (const x of INTERACTIONS) {
   const b = budget(x.id), s6 = results['390x6'] && results['390x6'][x.id], s4 = results['390x4'] && results['390x4'][x.id];
@@ -371,10 +389,12 @@ for (const x of INTERACTIONS) {
   if (s6 && s6.inp != null && x.kind !== 'scroll' && s6.inp > b.inp * Y) over.push(`input to next paint ${Math.round(s6.inp)} ms (${y(s6.inp)} yardsticks) > ${b.inp}`);
   if (s6 && s6.longMs > b.long * Y) over.push(`long tasks ${Math.round(s6.longMs)} ms (${y(s6.longMs)} yardsticks) > ${b.long}`);
   if (s4 && s4.forced != null && s4.forced > b.forced) over.push(`forced layouts ${s4.forced} > ${b.forced}`);
+  if (s4 && s4.styles != null && s4.styles > b.styles) over.push(`${s4.styles} style recalculations > ${b.styles}`);
+  if (s4 && s4.restyled != null && s4.restyled > b.restyled) over.push(`${s4.restyled} elements restyled > ${b.restyled}`);
   if (s4 && s4.rest != null && s4.rest > b.rest) over.push(`${s4.rest} layouts a second at rest > ${b.rest}`);
   if (!s6 && !s4) { console.log(`  -     ${x.id}: not measured under throttle`); continue; }
   if (x.info) { console.log(`  info  ${x.id}: measured, not held to a budget${over.length ? ' (over: ' + over.join('; ') + ')' : ''}`); continue; }
-  if (x.bad) { badCaught = over.length > 0; console.log(`  ${badCaught ? 'ok  ' : 'FAIL'}  ${x.id}: the guard ${badCaught ? 'catches it (' + over.join('; ') + ')' : 'does not catch it: the budgets are blind to thrash'}`); continue; }
+  if (x.bad) { badCaught = over.some((o) => o.startsWith('input to next paint')); console.log(`  ${badCaught ? 'ok  ' : 'FAIL'}  ${x.id}: the guard ${badCaught ? 'catches it (' + over.join('; ') + ')' : 'does not catch it on input to next paint: the budgets are blind to thrash' + (over.length ? ' (' + over.join('; ') + ')' : '')}`); continue; }
   console.log(`  ${over.length ? (REPORT ? 'OVER' : 'FAIL') : 'ok  '}  ${x.id}${over.length ? ': ' + over.join('; ') : ''}`);
   if (over.length) problems.push(`${x.id}: ${over.join('; ')}`);
 }

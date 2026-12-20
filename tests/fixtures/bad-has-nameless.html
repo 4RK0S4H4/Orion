@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Known bad: :has() selectors that name nothing</title>
+<!-- Known bad (decision 0126, GitHub #34): check:motion must fail both rules. In Chromium every :has() shares one set of
+     what to restyle; a part after a :has() that names nothing (here every child of a card with a picture) or a :has()
+     subject that names nothing makes any change under any :has() subject restyle whole subtrees, about 600 elements a tap
+     in the Showcase before round 130. -->
+<style>
+  .card:has(> img) > * { padding-inline: 16px; }
+  :has(> .back:only-child) { display: none; }
+</style>
+</head>
+<body>
+<div class="card"><img src="data:," alt=""><p>Words</p></div>
+<div><button class="back" type="button">Back</button></div>
+</body>
+</html>

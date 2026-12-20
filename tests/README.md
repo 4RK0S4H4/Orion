@@ -102,9 +102,14 @@ dashboard, data-table, list-detail and docs templates and `tests/fixtures/speed-
 draw themselves when shown) with real input at 390 (4x and 6x slower CPU) and 1280, and prints a table per condition: input
 to next paint, long tasks, layouts, style recalculations, layout, style and script time, frame gaps, and forced layouts with
 the code that forced them; a page that lays out while at rest gets its running animations named. It fails an interaction
-over its budget (`BUDGETS`: input to next paint and long tasks in yardsticks of the machine's speed, forced layouts and
-layouts at rest as counts) and fails if the known-bad `bad-speed-thrash.html` passes. `--report` prints the same and exits 0 (the bad page must
-still be caught); `--only=<text>`, `--repeats=<n>`, `--conditions=390x4,390x6,1280`; `SPEED_ROOT=<another checkout>` measures
-that checkout with this test (before and after on one machine).
+over its budget (1.75 times what it measured in round 130, `MEASURED`, so a twofold regression fails: input to next paint and
+long tasks in yardsticks of the machine's speed; style recalculations, elements restyled, forced layouts and layouts at rest
+as counts; decision 0126) and fails if the known-bad `bad-speed-thrash.html` passes on input to next paint. `--report` prints
+the same and exits 0 (the bad page must still be caught); `--only=<text>`, `--repeats=<n>`, `--conditions=390x4,390x6,1280`;
+`--selectors` adds a run per interaction at 390x4 with selector statistics and invalidation tracking (which rules cost style
+time and why elements were restyled); `SPEED_ROOT=<another checkout>` measures that checkout with this test (before and after
+on one machine). Interactions marked `info` are measured beside the rest and never held to a budget: Orion 1.3.0 under the
+app stand-in (the release the app ships), and the desktop rail toggle with and without decision 0115's title padding. CI runs
+it as the `speed` job, which the `pages` and `browsers` aggregates wait on.
 
 When a component gains a new kind of interaction, teach `use()` in `suite.mjs` to exercise it.
