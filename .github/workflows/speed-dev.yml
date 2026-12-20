@@ -1,0 +1,28 @@
+# TEMP: round 130 development only (removed before merge). The speed test on the round's base and on this branch, on the
+# same machine, three machines at once, so the before and after come from three runs.
+name: Speed (dev)
+on:
+  push:
+    branches: [round130/speed2]
+jobs:
+  speed:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 80
+    strategy:
+      fail-fast: false
+      matrix:
+        run: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/playwright
+        with:
+          browser: chromium
+      - name: Before (the round's base, d6213f9)
+        run: |
+          git fetch --depth=1 origin d6213f92cf0e8e3d69f3578eb0a59c8e51f7c55e
+          git worktree add /tmp/before FETCH_HEAD
+          cp tests/fixtures/speed-*.html tests/fixtures/bad-speed-thrash.html /tmp/before/tests/fixtures/
+          SPEED_ROOT=/tmp/before node tests/speed.mjs --report ${{ matrix.run == 1 && '--selectors' || '' }}
+      - name: After (this branch)
+        if: always()
+        run: node tests/speed.mjs --report ${{ matrix.run == 1 && '--selectors' || '' }}
