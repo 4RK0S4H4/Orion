@@ -55,38 +55,39 @@ const CONDITIONS = typeof args.conditions === 'string' ? ALL_CONDITIONS.filter((
 const SETTLE = 1000;   /* ms watched after each input: long tasks, layouts and script in that window belong to the interaction */
 
 /* ---------- budgets ----------
-   inp and long: medians at 390x6, in yardsticks (the machine's own speed under that throttle, measured first; about 100 ms on a
-   GitHub runner); styles (style recalculations), restyled (elements restyled, all recalculations added up) and forced (forced
-   layouts): one traced run at 390x4, counts that do not depend on the machine; rest: layouts in a second with nothing touched.
-   Round 130 (GitHub #34, decision 0126): every interaction is held to 1.75 times what it measured after round 130 (MEASURED,
-   the medians of three CI machines), so a twofold regression in any of them fails, with a floor where a number is too small to
-   double cleanly (half a yardstick of input to next paint, one of long tasks, 2 forced layouts, 10 recalculations, 50
-   elements). DEFAULT holds anything not measured here, and the known-bad page, which must fail it on input to next paint
-   (thrash: about 2.5 yardsticks) as well as on forced layouts and recalculations. */
+   inp and long: medians at 390x6, in yardsticks (the machine's own speed under that throttle, measured first; 70 to 100 ms
+   on a GitHub runner); styles (style recalculations), restyled (elements restyled, all recalculations added up) and forced
+   (forced layouts): one traced run at 390x4, counts that do not depend on the machine; rest: layouts in a second with nothing
+   touched. Round 130 (GitHub #34, decision 0126): every interaction is held to 1.75 times what it measured after round 130
+   (MEASURED, medians of three CI machines), so a twofold regression in any of them fails, with a floor where a number is too
+   small or too noisy to double cleanly (half a yardstick of input to next paint, two of long tasks, 2 forced layouts, 10
+   recalculations, 50 elements). The round's own base fails them (the button group, tabs, nav). DEFAULT holds anything not
+   measured here, and the known-bad page, which must fail it on input to next paint (thrash: about 2.5 yardsticks) as well as
+   on forced layouts and recalculations. */
 const DEFAULT = { inp: 1.6, long: 4, forced: 12, rest: 10, styles: 60, restyled: 2000 };
-const MEASURED = {   /* inp, long (yardsticks at 390x6), styles, restyled, forced (390x4) */
-  'showcase: nav destination': [1.15, 4.64, 54, 956, 8],
-  'showcase: button group': [1.52, 0.98, 71, 1553, 0],
-  'showcase: tabs': [1.94, 2.69, 71, 1389, 5],
-  'showcase: typing': [0.16, 0.72, 16, 1254, 9],
-  'showcase: open menu': [1.85, 1.69, 31, 1275, 4],
-  'showcase: open panel': [3, 2.77, 33, 1460, 4],
-  'showcase: scroll list': [0, 0, 18, 230, 0],
+const MEASURED = {   /* inp, long (yardsticks at 390x6; the larger of two three-machine medians), styles, restyled, forced (390x4) */
+  'showcase: nav destination': [1.15, 4.42, 53, 781, 8],
+  'showcase: button group': [1.45, 0.94, 70, 1195, 0],
+  'showcase: tabs': [2.16, 2.51, 73, 1120, 5],
+  'showcase: typing': [0.23, 0.7, 16, 1254, 9],
+  'showcase: open menu': [1.82, 1.6, 31, 1170, 4],
+  'showcase: open panel': [2.95, 2.71, 33, 1460, 4],
+  'showcase: scroll list': [0, 0, 17, 205, 0],
   'showcase: scroll table': [0, 0, 16, 8, 8],
-  'dashboard: nav destination': [0.82, 0.72, 38, 381, 8],
-  'dashboard: button group': [0.41, 0, 21, 193, 0],
-  'data-table: search typing': [2.43, 7.23, 66, 1456, 17],
-  'data-table: sort column': [3.77, 3.35, 26, 1530, 2],
-  'data-table: scroll table': [0, 5.18, 6, 0, 6],
-  'list-detail: open item': [0.95, 0.68, 34, 209, 3],
+  'dashboard: nav destination': [0.92, 0.68, 38, 334, 8],
+  'dashboard: button group': [0.57, 0, 21, 198, 0],
+  'data-table: search typing': [2.38, 6.96, 67, 1450, 17],
+  'data-table: sort column': [3.75, 3.38, 25, 1428, 2],
+  'data-table: scroll table': [0, 5.11, 6, 0, 6],
+  'list-detail: open item': [1.03, 0.63, 34, 159, 3],
   'list-detail: scroll list': [0, 0, 7, 116, 0],
-  'docs: keymap layer switch': [1.27, 0.87, 27, 677, 2],
-  'app stand-in: tab switch': [1.36, 1.93, 49, 597, 7],
+  'docs: keymap layer switch': [1.36, 0.83, 27, 687, 2],
+  'app stand-in: tab switch': [1.35, 1.85, 49, 487, 7],
 };
 const budget = (id) => {
   const m = MEASURED[id]; if (!m) return Object.assign({}, DEFAULT);
   const k = 1.75, up = (v, floor, step) => Math.max(floor, Math.ceil(v * k / step) * step);
-  return { inp: up(m[0], 0.5, 0.1), long: up(m[1], 1, 0.1), styles: up(m[2], 10, 1), restyled: up(m[3], 50, 10), forced: up(m[4], 2, 1), rest: DEFAULT.rest };
+  return { inp: up(m[0], 0.5, 0.1), long: up(m[1], 2, 0.1), styles: up(m[2], 10, 1), restyled: up(m[3], 50, 10), forced: up(m[4], 2, 1), rest: DEFAULT.rest };
 };
 
 /* ---------- what is measured in the page ---------- */

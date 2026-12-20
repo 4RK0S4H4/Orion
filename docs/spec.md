@@ -423,8 +423,8 @@ dial value in markup (`S4.theme.audit()`). Never invent a value. [0055, 0067, 00
   inside the bar's own clip. [0126] **Where a size still animates, on Morph, each named here** (a shape changing, not
   something sliding): the rail's edge (its width; the app beside it follows), a rail section title's padding, which moves
   the rows under it with that edge (0115; the rail's width already lays the app out every frame, and the padding adds no
-  layout of its own: 61 layouts and 22 to 26 ms of layout a toggle with it, 61 and 22 to 23 ms with the titles snapping, at
-  1280; kept, the owner's to confirm, 0126), a
+  layout of its own: 61 layouts a toggle at 1280 with it or with the titles snapping, layout time within 3 ms; kept, the
+  owner's to confirm, 0126), a
   standard button group's pressed button and its neighbours (padding, an icon button's width) and a slider handle
   narrowing under the finger (4 to 2dp).
 - One transition per element at a time; a new one starts from where the old one was. Nothing longer than 300ms outside
