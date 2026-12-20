@@ -6,6 +6,32 @@ All notable changes to Orion are recorded here. The format follows [Keep a Chang
 - **Minor**: new tokens, components, variants or skill guidance that existing apps can ignore.
 - **Patch**: fixes that bring output back in line with the documented rules (contrast, bugs, docs).
 
+## [Unreleased]
+
+### Fixed
+- Round 132 (GitHub #38, the review of 2.2): a bar chart's names above their bars are no longer crossed by the axis or a
+  gridline, and a short bar's round end takes at most half its length (no more half discs), in both chart packs. The
+  stepper's done dot is a plain check (`tick`, a new icon name; `check` stays the check in a circle), and the stepper page
+  says what done looks like in dark and Mono. An avatar's presence dot is the success color (it was the accent: black in
+  Mono), sits inside the disc so the disc never cuts it, and is ringed in the surface the avatar sits on. A badge host in a
+  row is as wide as its icon and the number past it ("12" landed on the envelope beside it). The phone menu of a site never
+  repeats the header's kept action (three filled Pre-Order buttons on the landing page, two Download on the docs). The nav
+  bar's highlight has 10px of the bar above and below it at 390 (it sat 6px from the edges). Title Case swept on 30
+  component pages ("Parts of a Whole", "Drag to Reorder", "Single Open", "Mark as Paid" …). The hub's, `SKILL.md`'s and the
+  framework guide's counts come from the source (88 components with `amount`, which the reference had left out; 8 motion
+  patterns, the hub said 10).
+
+### Changed
+- Small icons are whole (decision 0128): below 32px an icon whose half tone is a piece of its one shape (a heart, a play
+  triangle, a bell, a check's arm) is drawn whole; backdrop icons (a check in a circle) and line icons keep both tones. Search
+  is a line magnifier at every size, like the arrows and chevrons.
+
+### Checks
+- The page checker fails a small icon drawn split (`bad-icon-split.html`), a badge landing on its neighbour
+  (`bad-badge-spill.html`) and a site menu that shows a second filled action when open (`bad-site-menu-fills.html`), and warns
+  on a small word capitalised in a label (`loud-title-case.html`). `check:words` fails a component page label that is not
+  Title Case. `check:bundle` fails a stale count in the hub, `SKILL.md` or `framework.md`.
+
 ## [2.2.1] - 2026-12-20
 
 Round 129: a pick you can see on glass (decision 0125, the owner's own request). `migrations/2.2.1.json`; nothing public was renamed or removed.
