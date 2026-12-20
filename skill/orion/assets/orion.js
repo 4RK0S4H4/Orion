@@ -1901,6 +1901,7 @@ S4.navPill = function (box) {
     }
     return { x: x, y: y, w: w, h: h, ix: ix, iy: iy };
   }
+  var was = { x: 0, y: 0, h: 0 };
   function place(animate) {
     /* every read (the items' boxes, then the copies') before any write: one layout per move, not one per item (issue 24) */
     var b = box.getBoundingClientRect(), ox = b.left + box.clientLeft - box.scrollLeft, oy = b.top + box.clientTop - box.scrollTop, cur = box.querySelector('.s4-nav-item[aria-current]:not([aria-current="false"])'), g, all = items();
@@ -1911,7 +1912,8 @@ S4.navPill = function (box) {
       if (all[i] == cur) g = e;
       all[i].style.cssText += ';--_hl-ix:' + e.ix + 'px;--_hl-iy:' + e.iy + 'px;--_hl-h:' + e.h + 'px';
     });
-    if (!g) { pill.style.setProperty('--_ws', '0px'); return; }
+    if (!g) { pill.style.cssText = S4.util.winAt(was.x, was.y, 0, was.h, sz, rtl); return; }   /* no current item here: no width where it was (as before), its copies still on their items */
+    was = g;
     pill.toggleAttribute('data-animate', !!animate && !S4.motion.reduced());
     pill.style.cssText = S4.util.winAt(g.x, g.y, g.w, g.h, sz, rtl);
   }
@@ -2128,7 +2130,7 @@ S4.register('tabs', function (scope) {
     /* ---------- indicator ---------- */
     function place(animate) {
       var tab = list.querySelector('.s4-tab[aria-selected="true"]');
-      if (!tab) { indicator.style.setProperty('--_ws', '0px'); return; }
+      if (!tab) { indicator.style.cssText = S4.util.winAt(0, 0, 0, 0, 0); return; }   /* no selected tab: an empty box */
       var lr = list.getBoundingClientRect(), tr = tab.getBoundingClientRect();
       var x = tr.left - (lr.left + list.clientLeft - list.scrollLeft), y = tr.top - (lr.top + list.clientTop - list.scrollTop), at = S4.util.winAt(x, y, tr.width, tr.height, Math.max(list.scrollWidth, list.scrollHeight), getComputedStyle(list).direction == 'rtl');
       indicator.toggleAttribute('data-animate', !!animate);

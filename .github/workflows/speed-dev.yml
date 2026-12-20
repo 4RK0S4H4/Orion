@@ -16,6 +16,8 @@ jobs:
           browser: chromium
       - name: Window geometry
         run: node tests/dev/win-debug.mjs
+      - name: Each large recalculation and what came just before it
+        run: node tests/dev/recalc-why.mjs
       - name: Why a tap restyles (selector stats and invalidations, 390 at 4x)
         run: node tests/speed.mjs --report --selectors --conditions=390x4 --repeats=1 --only=showcase || true
   speed:

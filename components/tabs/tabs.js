@@ -23,7 +23,7 @@ S4.register('tabs', function (scope) {
     /* ---------- indicator ---------- */
     function place(animate) {
       var tab = list.querySelector('.s4-tab[aria-selected="true"]');
-      if (!tab) { indicator.style.setProperty('--_ws', '0px'); return; }
+      if (!tab) { indicator.style.cssText = S4.util.winAt(0, 0, 0, 0, 0); return; }   /* no selected tab: an empty box */
       var lr = list.getBoundingClientRect(), tr = tab.getBoundingClientRect();
       var x = tr.left - (lr.left + list.clientLeft - list.scrollLeft), y = tr.top - (lr.top + list.clientTop - list.scrollTop), at = S4.util.winAt(x, y, tr.width, tr.height, Math.max(list.scrollWidth, list.scrollHeight), getComputedStyle(list).direction == 'rtl');
       indicator.toggleAttribute('data-animate', !!animate);
