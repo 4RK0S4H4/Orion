@@ -930,7 +930,8 @@ purpose. Everything below lives in `base.css` (core, site and tokens bundles) un
     the page. Not on a touch screen (its scrollbars overlay), not in a desktop window (`data-window`: it never scrolls as
     a whole, and Close stays in its corner), not on a website (Chrome sizes `vw` without the gutter, so the fluid site type
     reflowed 1px at the first interaction).
-  - **A modal locks the page:** `html:has(dialog:modal) { overflow: hidden }`, keeping the scrollbar's room where there is a pointer
+  - **A modal locks the page:** core.js writes `data-s4-modal` on `<html>` while a modal dialog or panel is open (`page`, or
+    `window` in a desktop window) and base.css gives it `overflow: hidden`, keeping the scrollbar's room where there is a pointer
     (`scrollbar-gutter: stable`, not in a desktop window) so nothing behind the scrim shifts (a modeless panel leaves the page live; a phone
     panel's swipe down still closes it).
   - **Tooltips:** Orion's components never write `title`; a collapsed rail's items and milestones carry `data-tooltip`.
@@ -1039,7 +1040,9 @@ purpose. Everything below lives in `base.css` (core, site and tokens bundles) un
   (`tests/fixtures/bad-has-nameless.html`). Where a script already knows the state, it sets an attribute and the rule uses that
   (`data-loaded` on a picture, `data-s4-navbar` on an app with a nav bar, `data-s4copy-host`). A script never writes a custom
   property on `:root` or `body` during an interaction; what changes on `<html>` on purpose is the input mode
-  (`data-s4-input`, `data-s4-focus`), once when the person moves between keys and taps, never per tap. [0126]
+  (`data-s4-input`, `data-s4-focus`), once when the person moves between keys and taps, never per tap, and `data-s4-modal`
+  while a modal is open [0127]; no rule styles `<html>` or `<body>` itself by a `:has()` over the page (it puts every element
+  under every `:has()` change; `check:motion` fails one, `tests/fixtures/bad-has-root.html`). [0126]
 - **Held by `npm run test:speed`** (CI job `speed`, which `pages` and `browsers` wait on): per interaction, input to next paint
   and long tasks at 390 with a 6x slower CPU, in yardsticks of the machine's own speed, and style recalculations, elements
   restyled, forced layouts and layouts at rest at 390 with 4x, each at 1.75 times what it measured in round 130 (`MEASURED` in

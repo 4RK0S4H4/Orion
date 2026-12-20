@@ -60,3 +60,12 @@ reads the field: an inset box-shadow as large as the field in the box's own fill
 the page's first modal dialog or panel with `showModal()`, turns the wheel over the scrim and reads the scroll position. The
 suite's modal lock runs in each engine on the panel page at 390 with touch, swipes the panel down with touch events and expects
 it to close and give the page back where it was.
+
+## The modal lock moved to an attribute
+The first lock was `html:has(dialog:modal)` in base.css. After merging round 130, its speed check failed the dashboard's
+button group: 477 elements restyled a tap against a budget of 350 (188 on main). With selector stats and invalidation
+tracking (one extra CI run) the cost was the root's `:has()`: it scanned the whole page on every try (12 ms in the
+data-table's search typing at 4x) and put every list row, icon and avatar under the shared `:has()` invalidation, so three
+recalculations of about a hundred elements came with every tap. core.js now writes `data-s4-modal` on `<html>` while a
+`dialog:modal` is open (a MutationObserver on the `open` attribute, so a dialog an app opens itself locks too), and
+base.css reads the attribute.

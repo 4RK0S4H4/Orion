@@ -1642,11 +1642,12 @@
      dialog or panel locks the page behind it (its own body still scrolls). An app shell keeps the page's scrollbar gutter
      (app.css). */
   :where(html) { -webkit-tap-highlight-color: transparent; }
-  html:has(dialog:modal) { overflow: hidden; }
+  /* core.js writes data-s4-modal while a modal is open (a :has() on html would restyle the page on every :has() change, 0126) */
+  :where(html[data-s4-modal]) { overflow: hidden; }
   /* the scrollbar goes, its room stays, so nothing behind the scrim shifts 15px (an app shell keeps it anyway, app.css); only
-     with a pointer (a touch screen's scrollbars overlay); a desktop window never scrolls as a whole and keeps none, so its
-     Close stays in the corner */
-  @media (hover: hover) { html:not(:has(> body > .s4-app[data-window])):has(dialog:modal) { scrollbar-gutter: stable; } }
+     with a pointer (a touch screen's scrollbars overlay); a desktop window ("window") never scrolls as a whole and keeps
+     none, so its Close stays in the corner */
+  @media (hover: hover) { :where(html[data-s4-modal="page"]) { scrollbar-gutter: stable; } }
   /* the caret, and a native checkbox, radio, range or progress an app writes, in the accent (Orion's own fields set their own) */
   :where(input, textarea, [contenteditable]) { caret-color: var(--md-sys-color-primary); }
   :where(input, progress) { accent-color: var(--md-sys-color-primary); }

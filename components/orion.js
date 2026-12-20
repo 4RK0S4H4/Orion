@@ -53,6 +53,15 @@
     document.addEventListener('focusin', function () { input('data-s4-focus', Date.now() - lastPointer < 800 ? 'pointer' : 'key'); }, true);
   }
 
+  /* a modal dialog or panel locks the page behind it (decision 0127, base.css): data-s4-modal on <html> while one is open,
+     "page", or "window" in a desktop window (which keeps no scrollbar room). Watched by the open attribute, so a dialog an app
+     opens with its own showModal() locks too; not html:has(dialog:modal), which put the whole page under every :has() change
+     and restyled about a hundred elements a tap (0126) */
+  new MutationObserver(function () {
+    var v = document.querySelector('dialog:modal') ? document.querySelector('body > .s4-app[data-window]') ? 'window' : 'page' : null;
+    if (root.getAttribute('data-s4-modal') !== v) put('data-s4-modal', v);
+  }).observe(root, { attributes: true, subtree: true, attributeFilter: ['open'] });
+
   var layoutFns = [], layoutQueued = false;
   function layoutChanged() {
     if (layoutQueued) return; layoutQueued = true;

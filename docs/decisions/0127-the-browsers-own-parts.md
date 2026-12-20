@@ -46,7 +46,11 @@ scrollbar's look and the text selection color are the owner's lab (GitHub #36) a
   as a whole; the gutter left a 15px strip beside its title bar, so Close was not in the window's corner), not on a website:
   with the gutter Chrome sizes `vw` without it once styles are worked out again, so the fluid site type reflowed by a pixel
   at the first click (the scrollbars pass caught it on the landing, pricing and hub pages).
-- **A modal locks the page:** `html:has(dialog:modal) { overflow: hidden }`. The wheel or a finger outside a modal dialog or panel
+- **A modal locks the page:** `html[data-s4-modal] { overflow: hidden }`; core.js writes `data-s4-modal` on `<html>` while
+  a `dialog:modal` is open, watching every element's `open` attribute (so a dialog an app opens with its own `showModal()`
+  locks too): `page`, or `window` in a desktop window. Not `html:has(dialog:modal)`: with a `:has()` on the root every
+  element sits under a `:has()` subject, and the speed check measured a button group tap on the dashboard restyling about
+  a hundred list rows, icons and avatars three times (188 elements a tap became 477; 0126's budget is 350). The wheel or a finger outside a modal dialog or panel
   no longer scrolls the page behind the scrim. While it is locked the page keeps the scrollbar's room where there is a
   pointer (`scrollbar-gutter: stable`; not in a desktop window, which has no scrollbar and whose Close must stay in its corner), so nothing behind the
   scrim shifts 15px (the scrollbars pass caught every component page with a dialog doing it). A modeless panel (`data-modeless`) is
@@ -102,12 +106,14 @@ What a classic scrollbar covers, and its square track in a round corner, is #37'
 - The production suite: every page's links (no browser blue), and in each engine a modal panel at 390 that locks the page
   (root overflow hidden, the wheel moves nothing), closes with a swipe down (touch events, as a finger sends them; WebKit is
   Safari's engine) and gives the page back where it was.
+- `check:motion`: a rule that styles `html`, `:root` or `body` itself by a `:has()` over its descendants
+  (`bad-has-root.html`; a child chain like `html:has(> body > .s4-app)` and a `body:has(...)` that only scopes a later part pass).
 
 ## Bends
 - One `box-shadow` (autofill), recorded above as 0104's only exception.
 - An app shell keeps its page gutter even when its view is short: on Windows a 15px strip of the page color sits where the
   scrollbar would be. The rail's items show no scrollbar (they scroll by wheel, finger and keyboard).
-- `html:has(dialog:modal)` asks the browser to watch the root for a modal; it changes only when a modal opens or closes.
+- The modal lock needs the runtime (core.js writes the attribute); a page that loads only orion.css scrolls behind its modal.
 
 ## Not built here
 The scrollbar's look, the text selection color (the lab, GitHub #36, then #37), a glass select without a script, and the raw

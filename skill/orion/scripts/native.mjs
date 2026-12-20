@@ -137,5 +137,5 @@ async function modalScroll(page) {
   await page.mouse.wheel(0, 600);
   await frame(page, 15);   /* the wheel's scroll has landed (smooth or not) */
   const after = await page.evaluate(() => { const s = window.__s4modal, y = document.scrollingElement.scrollTop; s.d.close(); document.scrollingElement.scrollTop = s.y; if (s.focus && s.focus.focus) s.focus.focus({ preventScroll: true }); delete window.__s4modal; return y; });
-  return after !== at.before ? [`the page behind a modal dialog scrolls (${at.before} -> ${after}px on the wheel over the scrim): the root locks while a modal is open (base.css, html:has(dialog:modal)); don't set the root's overflow (decision 0127) (modal scroll)`] : [];
+  return after !== at.before ? [`the page behind a modal dialog scrolls (${at.before} -> ${after}px on the wheel over the scrim): the root locks while a modal is open (core.js writes data-s4-modal on html, base.css); don't set the root's overflow (decision 0127) (modal scroll)`] : [];
 }

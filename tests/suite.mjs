@@ -1933,7 +1933,7 @@ if (want.includes('chromium') && !arg('preset', '') && targets.includes('templat
     await ctx.close(); await b3.close(); ran++;
   }
 }
-/* decision 0127: a modal locks the page behind it (html:has(:modal)): the wheel over the scrim moves nothing and the page keeps
+/* decision 0127: a modal locks the page behind it (core.js writes data-s4-modal on html): the wheel over the scrim moves nothing and the page keeps
    its place; on a phone the panel still closes with a swipe down (its own touch drag, which the root's overflow must not
    stop: Safari's engine is the one that matters), and the page scrolls again once it has closed. Each engine, 390 wide. */
 for (const bname of want) {
