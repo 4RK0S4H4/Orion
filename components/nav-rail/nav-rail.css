@@ -176,7 +176,7 @@
     inline-size: auto;
     translate: 0 calc(var(--_wy) + var(--_wh) - var(--_ws));
   }
-  .s4-nav-rail-items > .s4-nav-pill :is(s4-w1, s4-w2, s4-w3) { inline-size: 100%; translate: none; }
+  .s4-nav-rail-items > .s4-nav-pill :is(s4-w1, s4-w2, s4-w3) { width: 100%; translate: none; }   /* as wide as the row */
   .s4-nav-rail-items > .s4-nav-pill s4-w1 { translate: var(--_w2); }
   /* the current destination is elsewhere (the footer's Settings): no highlight left behind in the list */
   .s4-nav-rail-items:not(:has(.s4-nav-item[aria-current]:not([aria-current="false"]))) > .s4-nav-pill { opacity: 0; }

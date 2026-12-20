@@ -112,7 +112,7 @@
         if (h != last) layers.forEach(function (l) { l.innerHTML = last = h; });
         /* every read first, then every write: one layout, not one per item (issue 24) */
         list.map(function (o) {
-          var r = o.getBoundingClientRect(), s = getComputedStyle(o), at = 'left:' + (r.left - x) + 'px;top:' + (r.top - y) + 'px;width:' + r.width + 'px;height:' + r.height + 'px';
+          var r = o.getBoundingClientRect(), s = getComputedStyle(o), at = 'position:absolute;left:' + (r.left - x) + 'px;top:' + (r.top - y) + 'px;width:' + r.width + 'px;height:' + r.height + 'px';
           props.forEach(function (p) { var v = s.getPropertyValue(p); if (v) at += ';' + p + ':' + v; });
           return r.width ? at : 'display:none';
         }).forEach(function (at, i) { layers.forEach(function (l) { l.children[i].style.cssText = at; }); });

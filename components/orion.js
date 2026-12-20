@@ -115,7 +115,7 @@
         if (h != last) layers.forEach(function (l) { l.innerHTML = last = h; });
         /* every read first, then every write: one layout, not one per item (issue 24) */
         list.map(function (o) {
-          var r = o.getBoundingClientRect(), s = getComputedStyle(o), at = 'left:' + (r.left - x) + 'px;top:' + (r.top - y) + 'px;width:' + r.width + 'px;height:' + r.height + 'px';
+          var r = o.getBoundingClientRect(), s = getComputedStyle(o), at = 'position:absolute;left:' + (r.left - x) + 'px;top:' + (r.top - y) + 'px;width:' + r.width + 'px;height:' + r.height + 'px';
           props.forEach(function (p) { var v = s.getPropertyValue(p); if (v) at += ';' + p + ':' + v; });
           return r.width ? at : 'display:none';
         }).forEach(function (at, i) { layers.forEach(function (l) { l.children[i].style.cssText = at; }); });
@@ -1864,6 +1864,7 @@ S4.register('top-app-bar', function (scope) {
 S4.register('nav-bar', function (scope) {
   S4.util.all(scope, '.s4-nav-bar').forEach(function (bar) {
     if (!S4.util.once(bar, 'navbar')) return;
+    var app = bar.parentElement; if (app && app.matches('.s4-app')) app.setAttribute('data-s4-navbar', '');   /* the shell has a bar (app.css), a mark rather than a :has() (GitHub #34) */
     S4.navPill(bar);
     bar.addEventListener('click', function (e) {
       var item = e.target.closest('.s4-nav-item');
@@ -11141,11 +11142,11 @@ S4.register('jump-pill', function (scope) {
 /* ---- picture/picture.js ---- */
 /* Picture with a quiet tile (decision 0107): README.md. */
 S4.register('picture', function (scope) {
-  function mark(img) { img.toggleAttribute('data-loaded', !!(img.complete && img.naturalWidth)); }
+  function mark(img) { var on = !!(img.complete && img.naturalWidth); img.toggleAttribute('data-loaded', on); img.parentNode.toggleAttribute('data-loaded', on); }   /* the frame too: its tile hides with no :has() (GitHub #34) */
   S4.util.all(scope, '[data-fallback] > img').forEach(function (img) {
     if (!S4.util.once(img, 'picture')) return;
     img.addEventListener('load', function () { mark(img); });
-    img.addEventListener('error', function () { img.removeAttribute('data-loaded'); });
+    img.addEventListener('error', function () { img.removeAttribute('data-loaded'); img.parentNode.removeAttribute('data-loaded'); });
     mark(img);
   });
 });

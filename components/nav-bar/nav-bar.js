@@ -5,6 +5,7 @@
 S4.register('nav-bar', function (scope) {
   S4.util.all(scope, '.s4-nav-bar').forEach(function (bar) {
     if (!S4.util.once(bar, 'navbar')) return;
+    var app = bar.parentElement; if (app && app.matches('.s4-app')) app.setAttribute('data-s4-navbar', '');   /* the shell has a bar (app.css), a mark rather than a :has() (GitHub #34) */
     S4.navPill(bar);
     bar.addEventListener('click', function (e) {
       var item = e.target.closest('.s4-nav-item');

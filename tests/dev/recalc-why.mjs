@@ -18,7 +18,8 @@ for (const [page, view, sel] of CASES) {
   const p = await ctx.newPage();
   await p.goto(`http://127.0.0.1:${server.address().port}/${page}`); await p.waitForTimeout(1200);
   await p.evaluate((v) => S4.app.go(document.querySelector('.s4-app'), v), view); await p.waitForTimeout(1000);
-  const at = await p.evaluate((sel) => { const e = document.querySelector(sel); e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }, sel);
+  const at = await p.evaluate((sel) => { const e = document.querySelector(sel); if (!e) return null; e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }, sel);
+  if (!at) { console.log(`\n== ${page} ${view}: no ${sel}`); await ctx.close(); continue; }
   await p.waitForTimeout(500);
   await b.startTracing(p, { categories: ['devtools.timeline', 'disabled-by-default-devtools.timeline', 'disabled-by-default-devtools.timeline.invalidationTracking'] });
   await p.touchscreen.tap(at.x, at.y); await p.waitForTimeout(800);

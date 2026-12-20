@@ -1770,17 +1770,15 @@
      fill --_wf. el and the parts inside it are --_ws squares (the last one only holds), each moved so that one of its corners sits on one of
      the box's corners and clipped round (its other corners lie far outside the box): together they show exactly the box,
      round at all four corners. The fourth holds what the window shows (labels' copies), held still by the opposite
-     translate. Every translate is a straight line from one box to the next on the same timing, so every edge moves
-     exactly as a moving size would, without a layout a frame. A component sets transition: translate on el; the parts
-     inherit it. */
-  .s4-win, s4-w1, s4-w2, s4-w3, s4-w4 { position: absolute; left: 0; top: 0; inline-size: var(--_ws); block-size: var(--_ws); overflow: clip; border-radius: var(--_wr); pointer-events: none; }
-  s4-w1, s4-w2, s4-w3, s4-w4 { transition: inherit; }
+     translate; each copy sits on its item's box with its layout and type (S4.util.inkCopies). Every translate is a straight line from one box to the next on the same timing, so every edge moves
+     exactly as a moving size would, without a layout a frame. A component sets transition: translate on el while it slides;
+     the parts inherit it (el inherits its parent's at rest, which holds none: the ink, a tab list, a bar, a rail's list). */
+  .s4-win, s4-w1, s4-w2, s4-w3, s4-w4 { position: absolute; left: 0; top: 0; width: var(--_ws); height: var(--_ws); overflow: clip; border-radius: var(--_wr); pointer-events: none; transition: inherit; }   /* squares: width is inline-size here */
   .s4-win { translate: var(--_w0); }
   s4-w1 { translate: var(--_w1); }
   s4-w2 { translate: var(--_w2); }
   s4-w3 { translate: var(--_w3); background: var(--_wf); }
   s4-w4 { translate: var(--_w4); }
-  s4-w4 > * { position: absolute; }   /* each a copy of an item, on its box with its layout and type (S4.util.inkCopies) */
 
   /* Windows high contrast and other forced-color modes: drop decorative layers, keep real borders and focus. */
   @media (forced-colors: active) {
@@ -3261,10 +3259,12 @@
     overflow: clip;                 /* a lively overshoot never leaves the track */
     pointer-events: none;
     user-select: none;
+    --_wr: min(calc(var(--_wh) / 2), var(--s4-shape-control));
+    --_wf: var(--_ink);
+    color: var(--_on-ink);
   }
   /* two opaque copies of the pill, back on calm Ink and front on Ink, each with the labels: the front hides the back's words.
-     Each is a moving window (base.css): it slides and changes size by transform alone (issue #34) */
-  .s4-button-group-ink > * { --_wr: min(calc(var(--_wh) / 2), var(--s4-shape-control)); --_wf: var(--_ink); color: var(--_on-ink); }
+     Each is a moving window (base.css) on the box the ink holds: it slides and changes size by transform alone (GitHub #34) */
   .s4-button-group-ink[data-animate] > * { transition: translate var(--s4-motion-ink-calm); }
   .s4-button-group-ink[data-animate] > :last-child { transition: translate var(--s4-motion-ink); }
 
@@ -3514,7 +3514,7 @@
     .s4-app > .s4-nav-rail { display: none; }
     /* the nav bar already pads for the home indicator, so content only needs to clear the bar itself, which it does by
        being in flow; floating things (FAB, floating toolbar) read the inset to sit above the bar */
-    .s4-app:has(> .s4-nav-bar) > * { --s4-app-inset-bottom: calc(var(--s4-size-nav-bar) + env(safe-area-inset-bottom, 0px)); }
+    .s4-app[data-s4-navbar] > * { --s4-app-inset-bottom: calc(var(--s4-size-nav-bar) + env(safe-area-inset-bottom, 0px)); }   /* nav-bar.js marks the shell: a :has() with every child after it made any :has() change restyle the whole app (GitHub #34) */
     .s4-app:has(> .s4-nav-bar) .s4-content { padding-block-end: var(--s4-space-6); }
   }
   /* medium and up: 24 margins */
@@ -3687,7 +3687,7 @@
     .s4-split-grip:is(:focus-visible, [data-dragging])::before { background: var(--md-sys-color-primary); transform: scaleY(1.4); }
     /* the back button only makes sense when one pane is shown at a time */
     .s4-split:not([data-layout="supporting"]) [data-split-back],
-    .s4-split:not([data-layout="supporting"]) :has(> [data-split-back]:only-child) { display: none; }
+    .s4-split:not([data-layout="supporting"]) :is(div, header, footer, nav, section, p, li):has(> [data-split-back]:only-child) { display: none; }   /* named: a :has() on any element is tried on every element (GitHub #34) */
   }
 }
 /* extra-large (>= 1600): a third pane joins list-detail (issue 56). <section class="s4-split-pane" data-join="extra-large">
@@ -4342,7 +4342,7 @@
     inline-size: auto;
     translate: 0 calc(var(--_wy) + var(--_wh) - var(--_ws));
   }
-  .s4-nav-rail-items > .s4-nav-pill :is(s4-w1, s4-w2, s4-w3) { inline-size: 100%; translate: none; }
+  .s4-nav-rail-items > .s4-nav-pill :is(s4-w1, s4-w2, s4-w3) { width: 100%; translate: none; }   /* as wide as the row */
   .s4-nav-rail-items > .s4-nav-pill s4-w1 { translate: var(--_w2); }
   /* the current destination is elsewhere (the footer's Settings): no highlight left behind in the list */
   .s4-nav-rail-items:not(:has(.s4-nav-item[aria-current]:not([aria-current="false"]))) > .s4-nav-pill { opacity: 0; }
@@ -11693,7 +11693,7 @@
     letter-spacing: var(--md-sys-typescale-label-medium-tracking);
     font-weight: var(--md-sys-typescale-label-large-weight);
   }
-  fieldset:has(> :is(.s4-radio, .s4-checkbox)) > legend + * { clear: inline-start; }
+  fieldset:has(> :is(.s4-radio, .s4-checkbox)) > legend + :is(label, div, p, span) { clear: inline-start; }   /* named, not *: a featureless part after a :has() makes every :has() change restyle a whole subtree (GitHub #34) */
   fieldset:has(> :is(.s4-radio, .s4-checkbox)) > :is(.s4-radio, .s4-checkbox) {
     display: flex;
     gap: var(--s4-space-3);
@@ -13523,7 +13523,9 @@
   [data-fallback] > :not(img) { display: grid; place-content: center; justify-items: center; gap: var(--s4-space-1); background: color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent); text-align: center; }
   [data-fallback] > img { inline-size: 100%; block-size: 100%; object-fit: cover; opacity: 0; transition: opacity var(--s4-motion-state); }
   [data-fallback] > [data-loaded] { opacity: 1; }
-  [data-fallback]:has(> [data-loaded]) > :not(img) { visibility: hidden; }
+  /* the tile hides once the photo is there: picture.js marks the frame as well as the photo (a :has() here restyled the whole
+     app on any change inside it, GitHub #34); a photo marked by hand hides a tile after it */
+  [data-fallback][data-loaded] > :not(img), [data-fallback] > [data-loaded] ~ :not(img) { visibility: hidden; }
 }
 
 /* ---- fast-index/fast-index.css ---- */

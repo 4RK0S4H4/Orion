@@ -103,10 +103,12 @@
     overflow: clip;                 /* a lively overshoot never leaves the track */
     pointer-events: none;
     user-select: none;
+    --_wr: min(calc(var(--_wh) / 2), var(--s4-shape-control));
+    --_wf: var(--_ink);
+    color: var(--_on-ink);
   }
   /* two opaque copies of the pill, back on calm Ink and front on Ink, each with the labels: the front hides the back's words.
-     Each is a moving window (base.css): it slides and changes size by transform alone (issue #34) */
-  .s4-button-group-ink > * { --_wr: min(calc(var(--_wh) / 2), var(--s4-shape-control)); --_wf: var(--_ink); color: var(--_on-ink); }
+     Each is a moving window (base.css) on the box the ink holds: it slides and changes size by transform alone (GitHub #34) */
   .s4-button-group-ink[data-animate] > * { transition: translate var(--s4-motion-ink-calm); }
   .s4-button-group-ink[data-animate] > :last-child { transition: translate var(--s4-motion-ink); }
 
