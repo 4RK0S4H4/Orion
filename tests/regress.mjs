@@ -221,6 +221,7 @@ const browser = await pw[browserName].launch();
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, colorScheme: scheme }), page = await ctx.newPage();
     await Q.arm(page); await page.goto(`${ORIGIN}/demo/index.html`); await Q.ready(page);
     if (seed) { await page.evaluate((s) => S4.theme({ seed: s }), seed); await Q.quiet(page); }
+    await page.evaluate(() => S4.app.go(document.querySelector('.s4-app'), 'controls')); await Q.quiet(page);   /* the Showcase's Controls view holds them all */
     const r = await page.evaluate(() => {
       const out = {}, cs = (e, p) => getComputedStyle(e, p);
       /* the stepper's done dot: a plain check, every part at full strength, on the dot's fill */
@@ -259,9 +260,11 @@ const browser = await pw[browserName].launch();
       const bar = document.querySelector('.s4-nav-bar'), pill = bar && bar.querySelector('.s4-nav-pill'); if (!pill) return null;
       const b = bar.getBoundingClientRect(), p = pill.getBoundingClientRect(), padB = parseFloat(getComputedStyle(bar).paddingBottom) || 0;
       const cur = bar.querySelector('.s4-nav-item[aria-current]:not([aria-current="false"])'), ic = cur.querySelector('.s4-icon').getBoundingClientRect(), lab = cur.querySelector('.s4-nav-label').getBoundingClientRect();
-      return { top: +(p.top - b.top).toFixed(1), bottom: +(b.bottom - padB - p.bottom).toFixed(1), h: +p.height.toFixed(1), bar: +b.height.toFixed(1), iconRoom: +(ic.top - p.top).toFixed(1), labelRoom: +(p.bottom - lab.bottom).toFixed(1) };
+      return { top: +(p.top - b.top).toFixed(1), bottom: +(b.bottom - padB - p.bottom).toFixed(1), h: +p.height.toFixed(1), bar: +b.height.toFixed(1), iconRoom: +(ic.top - p.top).toFixed(1), labelRoom: +(p.bottom - lab.bottom).toFixed(1), pad: parseFloat(getComputedStyle(cur).paddingTop) };
     });
-    say(n && n.top >= 9.5 && n.bottom >= 9.5 && n.bar <= 81 && n.iconRoom >= 5 && n.labelRoom >= 5, `${t}: the nav highlight sits ${n && n.top}px from the bar's top and ${n && n.bottom}px from its bottom (before the safe area), the bar ${n && n.bar}px, with ${n && n.iconRoom}px over the icon and ${n && n.labelRoom}px under the label`);
+    /* 10px of the bar each side at the default scale (the item's 12 top padding less 2); a compact page (the dashboard) has 8 */
+    const want = n ? n.pad - 2.5 : 99;
+    say(n && n.top >= want && n.bottom >= want && n.top >= 7.5 && n.bar <= 81 && n.iconRoom >= 5 && n.labelRoom >= 5, `${t}: the nav highlight sits ${n && n.top}px from the bar's top and ${n && n.bottom}px from its bottom (before the safe area; the item's top padding ${n && n.pad}px), the bar ${n && n.bar}px, with ${n && n.iconRoom}px over the icon and ${n && n.labelRoom}px under the label`);
     await ctx.close();
   }
 }

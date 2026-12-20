@@ -12,13 +12,15 @@ export async function phoneAudit(page) {
   const { site, out } = await audit(page);
   const menu = page.locator('.s4-site-header .s4-site-menu-button').first();
   if (site && (await menu.count()) && (await menu.isVisible())) {
-    await menu.click(); await quiet(page);
+    const was = await menu.getAttribute('aria-expanded');   /* an earlier pass may have left it open */
+    if (was !== 'true') { await menu.click(); await quiet(page); }
     const filled = await page.evaluate(() => {
       const fill = (b) => { const p = document.createElement('i'); p.style.cssText = 'position:absolute;background:var(--md-sys-color-primary)'; b.parentElement.appendChild(p); const c = getComputedStyle(p).backgroundColor; p.remove(); return getComputedStyle(b).backgroundColor === c; };
       return [...document.querySelectorAll('.s4-site-header .s4-button, .s4-site-menu .s4-button')].filter((b) => { const r = b.getBoundingClientRect(); return r.width > 1 && r.bottom > 0 && r.top < innerHeight && getComputedStyle(b).visibility !== 'hidden' && fill(b); }).map((b) => b.textContent.trim().replace(/\s+/g, ' '));
     });
+    if (process.env.S4_CHECK_DEBUG) console.log(`  (site menu: was ${was}, now ${await menu.getAttribute('aria-expanded')}; filled ${JSON.stringify(filled)})`);
     if (filled.length > 1) out.push(`with the site menu open, ${filled.length} filled actions show (${filled.map((t) => '"' + t + '"').join(', ')}): the header's kept action is the one filled action; the menu never repeats it (decision 0070, GitHub #38) (menu fills)`);
-    await page.keyboard.press('Escape'); await quiet(page);
+    if (was !== 'true' && (await menu.getAttribute('aria-expanded')) === 'true') { await menu.click(); await quiet(page); }
   }
   return out;
 }

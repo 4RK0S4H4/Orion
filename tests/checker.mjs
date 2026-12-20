@@ -256,7 +256,10 @@ console.log('known-bad pages fail the page checker');
 for (const [file, re, what] of CASES) {
   if (!ran[file]) ran[file] = spawnSync(process.execPath, [join(root, 'skill/orion/scripts/check.mjs'), join(root, 'tests/fixtures', file), '--out', join(root, 'tests/out/checker')], { encoding: 'utf8', timeout: 120000 });
   const r = ran[file];
-  expect(r.status === 1 && re.test(r.stdout), `${file}: ${what} is an error (exit ${r.status})`);
+  const ok = r.status === 1 && re.test(r.stdout);
+  expect(ok, `${file}: ${what} is an error (exit ${r.status})`);
+  /* a miss prints what the checker said, run again with its debug notes, so the log shows why (artifacts cannot be read) */
+  if (!ok) { const d = spawnSync(process.execPath, [join(root, 'skill/orion/scripts/check.mjs'), join(root, 'tests/fixtures', file), '--out', join(root, 'tests/out/checker')], { encoding: 'utf8', timeout: 120000, env: { ...process.env, S4_CHECK_DEBUG: '1' } }); console.log(`        ${file} said:\n${(d.stdout + d.stderr).split('\n').slice(0, 40).join('\n')}`); }
 }
 
 /* 1a. a framework app's single-file build (GitHub #4): Orion's own CSS inlined with no banner is not linted, #0000 is
