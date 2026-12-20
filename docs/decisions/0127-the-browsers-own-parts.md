@@ -39,7 +39,8 @@ scrollbar's look and the text selection color are the owner's lab (GitHub #36) a
   cursor back, as the search bar's does).
 - **`::target-text`** (the words a `#:~:text=` link points at) wears the accent's container pair. When the owner picks the
   selection color (GitHub #36), it follows that.
-- **A stable gutter:** `scrollbar-gutter: stable` on the root, so a view that grows past the window never shifts the page
+- **A stable gutter:** `scrollbar-gutter: stable` on the root where there is a pointer (`@media (hover: hover)`; a touch
+  screen's scrollbars overlay, and a gutter there would only narrow a phone-sized desktop test), so a view that grows past the window never shifts the page
   15px sideways on Windows or Linux. Overlay scrollbars (macOS, iOS, Android) take no room, so nothing changes there.
 - **A modal locks the page:** `html:has(:modal) { overflow: hidden }`. The wheel or a finger outside a modal dialog or panel
   no longer scrolls the page behind the scrim; with the stable gutter nothing shifts. A modeless panel (`data-modeless`) is

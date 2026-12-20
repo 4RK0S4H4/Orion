@@ -567,6 +567,8 @@ function shapes() {
         /* a row that scrolls sideways (a board's lanes) holds things its edge cuts as they scroll: that is the scroller's,
            with its own edge cue, not a moving edge */
         if (/auto|scroll/.test(ns.overflowX) && n.scrollWidth > n.clientWidth + 1) continue;
+        let inRow = false; for (let a = el.parentElement; a && a !== n && !inRow; a = a.parentElement) inRow = a.scrollWidth > a.clientWidth + 1 && /auto|scroll/.test(getComputedStyle(a).overflowX);
+        if (inRow) continue;
         if ((r.right > right + 1 || r.left < left - 1) && r.right > left + 4 && r.left < right - 4 && !moving(el, n)) { cut.push(`"${label(el)}" (${path(el)}) loses its round ${r.right > right + 1 ? 'end' : 'start'}: cut by the edge of ${path(n)}`); break; }
       }
     }
@@ -592,12 +594,17 @@ function shapes() {
 /* in the page: where the words on screen stood before a motion, and which of them stand elsewhere now (for a report of many
    places at once) */
 function placesBefore() {
+  window.__s4boxes = [...document.querySelectorAll('body *')].slice(0, 4000).map((e) => [e, e.getBoundingClientRect(), e.offsetWidth - e.clientWidth, e.offsetHeight - e.clientHeight]);
   window.__s4places = [...document.querySelectorAll('body *')].filter((e) => [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())).map((e) => [e, e.getBoundingClientRect()]).filter(([, r]) => r.width && r.bottom > 0 && r.top < innerHeight).slice(0, 600);
 }
 function placesMoved() {
   const d = document.documentElement, moved = [];
   for (const [e, r] of window.__s4places || []) { if (!e.isConnected) continue; const q = e.getBoundingClientRect(), dx = Math.round(q.left - r.left), dy = Math.round(q.top - r.top), dw = Math.round(q.width - r.width); if (dx || dy || dw) moved.push(`${e.tagName.toLowerCase()}${e.className && typeof e.className === 'string' ? '.' + e.className.trim().split(/\s+/)[0] : ''} "${e.textContent.trim().slice(0, 16)}" ${dx},${dy}${dw ? ' w' + dw : ''}`); }
-  return ` [page ${d.clientWidth}x${d.clientHeight} in a ${innerWidth}x${innerHeight} window, scrolled ${Math.round(scrollY)} of ${d.scrollHeight}; ${moved.length} words moved${moved.length ? ': ' + moved.slice(0, 4).join('; ') : ''}]`;
+  /* the boxes that changed size, deepest first (none of their own children changed), with their scrollbar room then and now */
+  const grew = (window.__s4boxes || []).filter(([e, r]) => { if (!e.isConnected) return false; const q = e.getBoundingClientRect(); return Math.abs(q.width - r.width) > 0.5 || Math.abs(q.height - r.height) > 0.5; });
+  const set = new Set(grew.map((g) => g[0])), deep = grew.filter(([e]) => ![...set].some((o) => o !== e && e.contains(o)));
+  const sized = deep.slice(0, 3).map(([e, r, sx, sy]) => { const q = e.getBoundingClientRect(); return `${e.tagName.toLowerCase()}${e.id ? '#' + e.id : e.className && typeof e.className === 'string' ? '.' + e.className.trim().split(/\s+/).slice(0, 2).join('.') : ''} ${Math.round(r.width)}x${Math.round(r.height)} -> ${Math.round(q.width)}x${Math.round(q.height)} (bars ${sx},${sy} -> ${e.offsetWidth - e.clientWidth},${e.offsetHeight - e.clientHeight})`; });
+  return ` [page ${d.clientWidth}x${d.clientHeight} in a ${innerWidth}x${innerHeight} window, scrolled ${Math.round(scrollY)} of ${d.scrollHeight}; ${moved.length} words moved${moved.length ? ': ' + moved.slice(0, 4).join('; ') : ''}; ${grew.length} boxes changed size${sized.length ? ', deepest: ' + sized.join('; ') : ''}]`;
 }
 
 let shots = 0, tipsSeen = [];

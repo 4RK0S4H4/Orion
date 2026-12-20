@@ -45,10 +45,11 @@
   [hidden] { display: none !important; }   /* otherwise a component's display rule would beat the attribute */
 
   /* ---------- the browser's own parts (decision 0127; docs/spec.md, "The browser's own parts") ----------
-     No tap flash anywhere: what you tap answers with its own press state (a state layer, or the link's below). The gutter
-     is kept, so a view that grows past the window never shifts the page 15px sideways on Windows (an overlay scrollbar takes
-     no room), and a modal dialog or panel locks the page behind it (its own body still scrolls). */
-  :where(html) { -webkit-tap-highlight-color: transparent; scrollbar-gutter: stable; }
+     No tap flash anywhere: what you tap answers with its own press state (a state layer, or the link's below). With a pointer
+     the gutter is kept, so a view that grows past the window never shifts the page 15px sideways on Windows (an overlay
+     scrollbar takes no room), and a modal dialog or panel locks the page behind it (its own body still scrolls). */
+  :where(html) { -webkit-tap-highlight-color: transparent; }
+  @media (hover: hover) { :where(html) { scrollbar-gutter: stable; } }   /* where a pointer means a desktop's classic scrollbars; a touch screen's overlay and take no room */
   :where(html):has(:modal) { overflow: hidden; }
   /* the caret, and a native checkbox, radio, range or progress an app writes, in the accent (Orion's own fields set their own) */
   :where(input, textarea, [contenteditable]) { caret-color: var(--md-sys-color-primary); }

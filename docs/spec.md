@@ -914,7 +914,9 @@ purpose. Everything below lives in `base.css` (core, site and tokens bundles) un
   - **Text fields:** no number spinners (Up and Down still step) and no native search ×; a `type="search"` text field with no
     trailing button gets Orion's clear button from text-field.js.
   - **`::target-text`:** the `primary-container` pair (it follows the text selection color once the owner picks it, #36).
-  - **The page gutter:** `scrollbar-gutter: stable` on the root, so nothing shifts sideways when a scrollbar comes or goes.
+  - **The page gutter:** `scrollbar-gutter: stable` on the root where there is a pointer (`hover: hover`), so nothing shifts
+    sideways when a scrollbar comes or goes; a touch screen's scrollbars overlay and take no room. A desktop window
+    (`.s4-app[data-window]`) keeps none: it never scrolls as a whole.
   - **A modal locks the page:** `html:has(:modal) { overflow: hidden }` (a modeless panel leaves it live; a phone panel's
     swipe down still closes it).
   - **Tooltips:** Orion's components never write `title`; a collapsed rail's items and milestones carry `data-tooltip`.
