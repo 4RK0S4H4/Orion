@@ -8,8 +8,13 @@ All notable changes to Orion are recorded here. The format follows [Keep a Chang
 
 ## [Unreleased]
 
+### Added
+
+- Review lab (round 133, GitHub #39) `explore/review-mono-selection.html` (Selection in Mono, Toggles and the Pick on Glass), three questions: what Mono does for where you are against what you pick (the real Showcase's Settings and Controls in 390 phones, light and dark), standalone pressed toggles, and the pick on glass of decision 0125 (confirm or an alternative, each measured against the glass over white and black backdrops). Drafts in `explore/mono-selection.css`; questions 2 and 3 on one phone screen of real components (`explore/mono-frame.html`). `explore/lib/phone-review.js` takes an optional seed, attributes and a part to scroll to per Showcase screen. `npm run test:labs` runs the lab. Nothing in Orion changed.
+
 ### Changed
 
+- **The quiet chart palette is tokens** (round 134, GitHub #40): `components/charts/series.css` is now generated as `--s4-series-quiet-2…6` on the root in `@layer s4.tokens`, the way `gray.css` is, and the charts pack reads `var(--s4-series-N, var(--s4-series-quiet-N))`. Every color is the same (`check:charts` prints the same result before and after; `test:charts` compares the drawn colors with the palette). The five tokens are new public names; nothing was renamed or removed.
 - **Sliding highlights no longer lay out the page** (round 130, GitHub #34, decision 0126). The button group's ink, the tabs' indicator and the nav bar's and rail's highlight slide and change size by `translate` alone, as a moving window (`S4.util.win`, `S4.util.winAt`, new: four squares clipped round at the box's corners), and a determinate progress bar slides its indicator and track inside its own clip. Every edge and corner moves exactly as before, on the same timing (the mid-motion and label-copy pixel checks prove it). At 390 with a 4x slower CPU (medians of three CI machines), layout during a button group tap went from 225 ms to 0 and input to next paint from 168 to 64 ms; tabs 120 to 96 ms (layout 198 to 79).
 - **A tap restyles what it changed, not the page.** Five `:has()` rules that named nothing in their subject or last part made every tap restyle about 600 elements three times; scripts now set `data-loaded` on a picture with its image loaded, `data-s4-navbar` on an app with a nav bar and `data-s4copy-host` on a copy button's host, and the rules use them. About half as many elements are restyled per tap in the Showcase (button group 2613 to 1195, nav 1424 to 781).
 - `check:motion` allows Ink and calm Ink only transform, translate, scale and rotate (`tests/fixtures/bad-ink-size.html`), and fails a `:has()` selector whose subject or last part names nothing (`tests/fixtures/bad-has-nameless.html`).
@@ -17,6 +22,7 @@ All notable changes to Orion are recorded here. The format follows [Keep a Chang
 
 ### Docs
 
+- `docs/decisions/README.md` says decision 0123 is unused (round 123 recorded none; round 127 took 0124).
 - The spec names the sizes that still animate on Morph (the rail's edge, decision 0115's rail title padding, a standard button group's press, the slider handle) and gains two speed rules; round notes `docs/history/round-0130/speed.md` with the before and after from three CI machines and the meal-plan app's tab switch.
 
 ## [2.2.1] - 2026-12-20
