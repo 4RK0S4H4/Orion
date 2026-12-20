@@ -1,0 +1,83 @@
+/* Selection in Mono, standalone toggles and the pick on glass: lab drafts (explore/review-mono-selection.html, round 133,
+   GitHub #39). Not part of Orion: nothing in components/ reads this. Question 1's phones are the real Showcase
+   (demo/index.html), which imports this file and gets data-ms1 (and data-ms-mono when it has no accent) on its <html>;
+   questions 2 and 3 are one phone screen of real components (explore/mono-frame.html), with data-ms2 or data-ms3.
+   Each option is a draft scoped to those attributes, never a change to a component. Tokens only, logical properties,
+   Orion's components layer; nothing outlined, no shadows, no fixed heights. Measured numbers: see the lab's cards. */
+@layer s4.components {
+  /* ---------- question 1: Mono, "where you are" against "what you pick" (only with no accent) ---------- */
+  /* A: where you are (the navigation, the current step, the current page) takes a mid-tone neutral; picks stay inverse
+     and the filled button black. Light: on-surface at 74% into the page (#535353), words the page's white (7.7:1);
+     dark: 66% (#a1a1a1), words the page's black (7.5:1). Both stand 6.5:1 or more from the bar. */
+  :root[data-ms-mono][data-ms1="A"] {
+    --ms-place: light-dark(color-mix(in srgb, var(--md-sys-color-on-surface) 74%, var(--md-sys-color-surface)), color-mix(in srgb, var(--md-sys-color-on-surface) 66%, var(--md-sys-color-surface)));
+    --ms-place-on: var(--md-sys-color-surface);
+  }
+  /* C: where you are takes the tabs' strong neutral (0113): on-surface at 34% light, 25% dark, over what it sits on,
+     words on-surface; about 2.1:1 from the bar, so under the 3:1 0113 asks of the navigation */
+  :root[data-ms-mono][data-ms1="C"] {
+    --ms-place: light-dark(color-mix(in srgb, var(--md-sys-color-on-surface) 34%, transparent), color-mix(in srgb, var(--md-sys-color-on-surface) 25%, transparent));
+    --ms-place-on: var(--md-sys-color-on-surface);
+  }
+  :root[data-ms-mono]:is([data-ms1="A"], [data-ms1="C"]) { --s4-color-nav-selected: var(--ms-place); --s4-color-on-nav-selected: var(--ms-place-on); }
+  :root[data-ms-mono]:is([data-ms1="A"], [data-ms1="C"]) .s4-stepper [data-state="current"] > .s4-step-dot { background: var(--ms-place); color: var(--ms-place-on); }
+  :root[data-ms-mono]:is([data-ms1="A"], [data-ms1="C"]) .s4-page[aria-current] { --_bg: var(--ms-place); --_fg: var(--ms-place-on); }
+
+  /* B: what you pick goes one step lighter; the navigation keeps its dark pill and the filled button black. Light:
+     on-surface at 62% (#6f6f6f), white words (5.0:1); dark: 60% (#949494), black words (6.4:1). */
+  :root[data-ms-mono][data-ms1="B"] {
+    --ms-pick: light-dark(color-mix(in srgb, var(--md-sys-color-on-surface) 62%, var(--md-sys-color-surface)), color-mix(in srgb, var(--md-sys-color-on-surface) 60%, var(--md-sys-color-surface)));
+    --ms-pick-on: var(--md-sys-color-surface);
+  }
+  :root[data-ms-mono][data-ms1="B"] .s4-button-group[data-connected] { --_ink: var(--ms-pick); --_on-ink: var(--ms-pick-on); }
+  :root[data-ms-mono][data-ms1="B"] .s4-chip[aria-pressed="true"] { --_bg: var(--ms-pick); --_fg: var(--ms-pick-on); --_icon-color: var(--ms-pick-on); }
+  :root[data-ms-mono][data-ms1="B"] .s4-button[aria-pressed="true"]:where([data-variant="outlined"], [data-color="neutral"][data-variant="tonal"]),
+  :root[data-ms-mono][data-ms1="B"] .s4-icon-button[data-variant="outlined"][aria-pressed="true"] { --_bg: var(--ms-pick); --_fg: var(--ms-pick-on); }
+
+  /* ---------- question 2: standalone pressed toggles (explore/mono-frame.html?s=toggles) ---------- */
+  /* A: one look for every tonal toggle, word or icon, accent or neutral: it rests on the neutral fill and, pressed,
+     inverts, as a chip and a button group's option do (0105, 0111) */
+  :root[data-ms2="A"] .s4-button[data-variant="tonal"][aria-pressed="false"],
+  :root[data-ms2="A"] .s4-icon-button[data-variant="tonal"][aria-pressed="false"] { --_bg: var(--md-sys-color-surface-container-highest); --_fg: var(--md-sys-color-on-surface-variant); }
+  :root[data-ms2="A"] .s4-button[data-variant="tonal"][aria-pressed="true"],
+  :root[data-ms2="A"] .s4-icon-button[data-variant="tonal"][aria-pressed="true"] { --_bg: var(--md-sys-color-inverse-surface); --_fg: var(--md-sys-color-inverse-on-surface); }
+  /* B: quieter: pressed takes the tabs' and rows' strong neutral (0113, 0124), words on-surface and a step heavier */
+  :root[data-ms2="B"] .s4-button[data-variant="tonal"][aria-pressed="false"],
+  :root[data-ms2="B"] .s4-icon-button[data-variant="tonal"][aria-pressed="false"] { --_bg: var(--md-sys-color-surface-container-highest); --_fg: var(--md-sys-color-on-surface-variant); }
+  :root[data-ms2="B"] .s4-button[data-variant="tonal"][aria-pressed="true"],
+  :root[data-ms2="B"] .s4-icon-button[data-variant="tonal"][aria-pressed="true"] {
+    --_bg: light-dark(color-mix(in srgb, var(--md-sys-color-on-surface) 34%, var(--s4-surface-here, var(--md-sys-color-surface))), color-mix(in srgb, var(--md-sys-color-on-surface) 25%, var(--s4-surface-here, var(--md-sys-color-surface))));
+    --_fg: var(--md-sys-color-on-surface); font-weight: var(--md-sys-typescale-emphasized-label-large-weight);
+  }
+
+  /* ---------- question 3: the pick on glass (explore/mono-frame.html?s=menu) ---------- */
+  /* A is today (0125): the solid inverted row. The others add a check mark at the end of the picked row. */
+  .ms-check { visibility: hidden; }
+  :root:is([data-ms3="B"], [data-ms3="C"], [data-ms3="D"]) .s4-menu-item[aria-checked="true"] > .ms-check { visibility: visible; }
+  /* B: a lighter solid neutral, the raised container tone (surface-container-highest), words on-surface */
+  :root[data-ms3="B"] .s4-menu { --_pick: var(--md-sys-color-surface-container-highest); --_pick-on: var(--md-sys-color-on-surface); }
+  /* C: the tabs' strong neutral made solid over the glass's own tint (on-surface at 34% light, 25% dark) */
+  :root[data-ms3="C"] .s4-menu { --_pick: light-dark(color-mix(in srgb, var(--md-sys-color-on-surface) 34%, var(--md-sys-color-surface-container)), color-mix(in srgb, var(--md-sys-color-on-surface) 25%, var(--md-sys-color-surface-container))); --_pick-on: var(--md-sys-color-on-surface); }
+  /* D: no fill at all: the check mark and the heavier words carry the pick (as a data-check item does today) */
+  :root[data-ms3="D"] .s4-menu { --_pick: transparent; --_pick-on: var(--md-sys-color-on-surface); }
+
+  /* ---------- the phone screen of questions 2 and 3 ---------- */
+  .mf { margin: 0; min-block-size: 100dvh; display: flex; flex-direction: column; background: var(--md-sys-color-surface); color: var(--md-sys-color-on-surface); }
+  .mf-bar { padding: var(--s4-space-5) var(--s4-space-4) var(--s4-space-2); }
+  .mf-bar h1 { margin: 0; font-size: var(--md-sys-typescale-headline-small-size); line-height: var(--md-sys-typescale-headline-small-line-height); font-weight: var(--md-sys-typescale-headline-small-weight); }
+  .mf-main { flex: 1; display: flex; flex-direction: column; gap: var(--s4-space-4); padding: 0 var(--s4-space-4) var(--s4-space-6); min-inline-size: 0; }
+  .mf-screen { display: none; flex-direction: column; gap: var(--s4-space-4); min-inline-size: 0; }
+  :root[data-mf="toggles"] .mf-screen[data-screen="toggles"], :root[data-mf="menu"] .mf-screen[data-screen="menu"] { display: flex; }
+  .mf-pane { display: flex; flex-direction: column; gap: var(--s4-space-3); }
+  .mf-p { margin: 0; font-size: var(--md-sys-typescale-body-medium-size); line-height: var(--md-sys-typescale-body-medium-line-height); color: var(--md-sys-color-on-surface-variant); }
+  .mf-cell { display: flex; gap: var(--s4-space-2); }
+  /* the menu shown open over the content, as it would be over a photo, a white tile and a dark one */
+  .mf-over { position: relative; display: flex; flex-direction: column; gap: var(--s4-space-3); }
+  .mf-photo { display: block; inline-size: 100%; block-size: auto; aspect-ratio: 3 / 2; object-fit: cover; border-radius: var(--md-sys-shape-corner-large); }
+  .mf-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s4-space-3); }
+  .mf-tile { display: flex; align-items: flex-end; min-block-size: var(--s4-space-24, 96px); padding: var(--s4-space-3); border-radius: var(--md-sys-shape-corner-large); font-weight: var(--md-sys-typescale-title-small-weight); }
+  .mf-tile[data-tone="white"] { background: light-dark(var(--md-sys-color-surface-container-lowest, var(--md-sys-color-surface)), var(--md-sys-color-inverse-surface)); color: light-dark(var(--md-sys-color-on-surface), var(--md-sys-color-inverse-on-surface)); }
+  .mf-tile[data-tone="black"] { background: light-dark(var(--md-sys-color-inverse-surface), var(--md-sys-color-surface-container-lowest, var(--md-sys-color-surface))); color: light-dark(var(--md-sys-color-inverse-on-surface), var(--md-sys-color-on-surface)); }
+  .s4-menu.mf-menu { position: absolute; inset-block-start: var(--s4-space-10); inset-inline-end: var(--s4-space-2); inset-inline-start: auto; margin: 0; inline-size: max-content; min-inline-size: 64%; max-block-size: none; }
+  .mf > .s4-nav-bar { position: sticky; inset-block-end: 0; }
+}
