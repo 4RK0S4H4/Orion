@@ -7,7 +7,7 @@ Every component has a live reference page at https://4rk0s4h4.github.io/Orion/co
 
 - **Actions:** [button](#button), [icon-button](#icon-button), [button-group](#button-group), [fab](#fab)
 - **Navigation and Shell:** [app](#app), [layout](#layout), [page](#page), [top-app-bar](#top-app-bar), [nav-bar](#nav-bar), [nav-rail](#nav-rail), [tabs](#tabs), [toolbar](#toolbar), [search](#search), [desktop](#desktop), [menubar](#menubar), [doc-tabs](#doc-tabs), [statusbar](#statusbar), [commands](#commands), [breadcrumbs](#breadcrumbs), [pagination](#pagination), [stepper](#stepper)
-- **Containment and Data:** [card](#card), [pane](#pane), [fit](#fit), [list](#list), [table](#table), [stat](#stat), [meter](#meter), [board](#board), [description-list](#description-list), [divider](#divider), [avatar](#avatar), [picture](#picture), [accordion](#accordion), [expand](#expand), [empty-state](#empty-state), [states](#states), [direct](#direct), [filter](#filter), [tree](#tree), [chart](#chart), [charts](#charts), [ring](#ring), [milestones](#milestones), [timeline](#timeline), [month](#month)
+- **Containment and Data:** [card](#card), [pane](#pane), [fit](#fit), [list](#list), [table](#table), [stat](#stat), [amount](#amount), [meter](#meter), [board](#board), [description-list](#description-list), [divider](#divider), [avatar](#avatar), [picture](#picture), [accordion](#accordion), [expand](#expand), [empty-state](#empty-state), [states](#states), [direct](#direct), [filter](#filter), [tree](#tree), [chart](#chart), [charts](#charts), [ring](#ring), [milestones](#milestones), [timeline](#timeline), [month](#month)
 - **Content:** [prose](#prose), [message](#message), [code](#code), [copy](#copy)
 - **Websites:** [site](#site)
 - **Inputs:** [form](#form), [text-field](#text-field), [combobox](#combobox), [tag-input](#tag-input), [number-field](#number-field), [code-field](#code-field), [upload](#upload), [time-field](#time-field), [rating](#rating), [date-picker](#date-picker), [chip](#chip), [switch](#switch), [checkbox](#checkbox), [radio](#radio), [slider](#slider), [swatches](#swatches), [image-color](#image-color), [color-field](#color-field), [password](#password), [inline-edit](#inline-edit)
@@ -1366,7 +1366,7 @@ Progress through a fixed sequence of steps, such as a checkout or setup. Dots jo
 
 ```html
 <ol class="s4-stepper" aria-label="Setup Progress">
-  <li data-state="done"><span class="s4-step-dot"><span class="s4-icon" data-icon="check"></span></span><span class="s4-step-label">Account</span></li>
+  <li data-state="done"><span class="s4-step-dot"><span class="s4-icon" data-icon="tick"></span></span><span class="s4-step-label">Account</span></li>
   <li data-state="current" aria-current="step"><span class="s4-step-dot">2</span><span class="s4-step-label">Payment</span></li>
   <li><span class="s4-step-dot">3</span><span class="s4-step-label">Review</span></li>
 </ol>
@@ -1379,7 +1379,7 @@ Progress through a fixed sequence of steps, such as a checkout or setup. Dots jo
 | a dot holding `<span>2</span>` and a check icon | the dot shows the number until the step is done, then the check; they cross-fade (round 125) | — |
 
 **Moving between steps** (a flow that changes step in place): write every dot as its number in a span plus a check icon,
-`<span class="s4-step-dot"><span>2</span><span class="s4-icon" data-icon="check"></span></span>`, and change only
+`<span class="s4-step-dot"><span>2</span><span class="s4-icon" data-icon="tick"></span></span>`, and change only
 `data-state` and `aria-current`. Everything the change touches moves on State: the dots' fill and color, the track, the
 labels' color, the label that shows on a phone (the others fade out where they are, and are still read out), and the
 number that turns into a check (decision 0093: nothing just changes). Never rewrite a dot's content: a dot rewritten
@@ -1988,6 +1988,56 @@ optional change or note. The loudest thing on a dashboard should be the numbers,
 
 ---
 
+<a id="amount"></a>
+
+## Amount
+
+S4 addition (decision 0102). A figure people read first: a total, a balance, a score. Big, tightly tracked Inter display
+figures with tabular numerals. The currency symbol and a unit are smaller and quieter (`on-surface-variant`); **the decimals
+are the same size and color as the whole part**, so a dollar value reads as one number. Beside the change figure a small
+tinted up or down mark; beside the total a short-lived delta ("+$42") that fades about two seconds after the figure rolls.
+
+```html
+<span class="s4-amount" data-size="hero" data-decimals="2">
+  <span class="s4-amount-cur">$</span><span class="s4-amount-whole">1,284</span><span class="s4-amount-dec">.50</span>
+  <span class="s4-amount-mark s4-status" role="img" aria-label="Up" hidden><span class="s4-icon" data-icon="chevron-up"></span></span>
+  <span class="s4-amount-delta s4-status" data-tone="primary" aria-hidden="true"></span>
+</span>
+```
+```js
+S4.amount.set(el, 1326.5, { delta: '+$42', change: 42, label: 'This month' });   // rolls, shows the mark and "+$42", says it
+```
+
+| Part / attribute | What | Default |
+|---|---|---|
+| `.s4-amount` | the figure: tabular, tight tracking, `on-surface` | takes the size of what holds it |
+| `data-size="hero"` | display-large, emphasized weight, tighter tracking; one a screen | — |
+| `.s4-amount-cur` | the currency symbol, half size, raised, `on-surface-variant` | — |
+| `.s4-amount-whole`, `.s4-amount-dec` | whole part and decimals (with their separator): **one size, one color**; each rolls by itself | — |
+| `.s4-amount-unit` | a unit (`%`, `items`), half size, `on-surface-variant` | — |
+| `.s4-amount-mark` | a `.s4-status` with a chevron: `chevron-up` (tone success) or `chevron-down` (warning); never color alone: the shape and `aria-label` "Up" / "Down" | hidden |
+| `.s4-amount-delta` | a `.s4-status`, `aria-hidden`; fades in with the roll and out after about two seconds | empty |
+| `data-decimals` | decimals `S4.amount.set` writes (0 for none) | 2 |
+
+**API.** `S4.amount.format(n, { decimals })` returns `{ whole, dec }` in the page's language. `S4.amount.set(el, value, opts)`
+rolls the whole part and the decimals (`S4.transition.roll`), and with `opts.change` (a number: its sign picks the mark) shows the mark, with `opts.delta` (ready words such as `+$42`) shows the delta, and says the
+new value through `S4.util.say`. Reduced motion: the figure and delta change at once; the delta still shows for the same time.
+
+**Do**
+- Use `data-size="hero"` for the one number a screen exists for; inside a `.s4-stat-value` leave the size to the stat.
+- Keep the decimals in the figure's own size and color. Only the currency and the unit are quieter.
+- Pass the change to `S4.amount.set` so the mark and the announcement come with the roll.
+
+**Don't**
+- Don't shrink or tint the decimals (the page checker fails it).
+- Don't show the mark with color alone, or leave the delta on screen: it is a flourish, the value is the information.
+- Don't use it for text; it is for numbers that are compared or tracked.
+
+**Accessibility:** the parts read as one number ("$1,284.50"); the mark has a role and a name; the delta is hidden from
+assistive tech and the new value, the direction and the delta are announced once through the shared live region.
+
+---
+
 <a id="meter"></a>
 
 ## Meter
@@ -2218,7 +2268,7 @@ A person or thing as a circle: initials, a photo or an icon. Moved out of the li
 |---|---|---|
 | `data-size` | `xs` 24, `s` 32, `m` 40, `l` 56, `xl` 80 | `m` |
 | `data-tone` | `secondary`, `tertiary`, `neutral` | primary container |
-| `data-status` | `online`, `busy`, `away` | none |
+| `data-status` | `online` (the success green), `busy` (the error red), `away` (gray): a dot at the bottom end, inside the disc, ringed in the surface the avatar sits on | none |
 | `data-more` | the "+3" overflow avatar of a group | — |
 
 **When to use what:** Initials when there is no photo; an icon for a thing or a generic user. Use the group for collaborators.
@@ -2232,7 +2282,7 @@ A person or thing as a circle: initials, a photo or an icon. Moved out of the li
 
 **Accessibility:** Initials are text; photos need `alt`. The status dot is decorative, so put the status in `aria-label`.
 
-**Tokens:** surface-container roles, `on-surface`, `on-surface-variant`, shape `full` and `large`, spacing `--s4-space-*`, spring tokens. No outlines (decision 0023).
+**Tokens:** surface-container roles, `on-surface`, `on-surface-variant`, `--s4-color-success` and `error` for status, `--s4-surface-here` for the dot's ring, shape `full` and `large`, spacing `--s4-space-*`, spring tokens. No outlines (decision 0023).
 
 ---
 
@@ -2309,7 +2359,7 @@ ladder (decision 0047): reach for this before a menu, a panel or a dialog.
 <div class="s4-row"><button class="s4-button" type="button" data-expand="reply">Reply</button></div>
 <div class="s4-expand" id="reply" data-variant="inset" hidden>
   <form class="s4-expand-body">
-    <div class="s4-text-field"><textarea id="r" rows="3"></textarea><label for="r">Reply To Maya Chen</label></div>
+    <div class="s4-text-field"><textarea id="r" rows="3"></textarea><label for="r">Reply to Maya Chen</label></div>
     <div class="s4-expand-actions">
       <button class="s4-button" data-variant="text" type="button" data-expand-close="cancel">Cancel</button>
       <button class="s4-button" type="submit">Send</button>
@@ -2703,7 +2753,7 @@ A small set of chart styles drawn from the tokens, with the reading aids built i
 
 ```html
 <figure class="s4-chart" data-type="column" data-labels="Jun,Jul,Aug" data-values="820,640,910" data-format="currency:USD" data-name="Spending">
-  <figcaption class="s4-chart-title">Spending By Month</figcaption>
+  <figcaption class="s4-chart-title">Spending by Month</figcaption>
 </figure>
 
 <figure class="s4-chart" data-type="line" data-labels="Jun,Jul,Aug"
@@ -4379,7 +4429,7 @@ focus ring; forced-colors mode draws borders and a Highlight outline on the sele
 
 <a id="image-color"></a>
 
-## Color From a Picture
+## Color from a Picture
 
 An app can take its accent from a picture (decision 0108): `S4.theme.fromImage` reads the picture on the device and
 suggests three colors from it; the person picks one, and the app themes itself with it through the normal seed path, so
@@ -5177,7 +5227,7 @@ The palette builds itself: there is no markup to write.
 
 ```html
 <!-- a button that opens it -->
-<button class="s4-icon-button" type="button" data-palette aria-label="Search And Commands"><span class="s4-icon" data-icon="search"></span></button>
+<button class="s4-icon-button" type="button" data-palette aria-label="Search and Commands"><span class="s4-icon" data-icon="search"></span></button>
 
 <!-- any button or link becomes a command -->
 <button class="s4-button" type="button" data-command="Archive Message" data-shortcut="mod+e">Archive</button>

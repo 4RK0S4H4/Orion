@@ -97,7 +97,7 @@ S4.register('site', function (scope) {
         var row = document.createElement('div');
         row.className = 's4-site-menu-actions';
         Array.prototype.forEach.call(actions.children, function (a) {
-          if (a === button || a.classList.contains('s4-site-menu-button')) return;
+          if (a === button || a.classList.contains('s4-site-menu-button') || a.hasAttribute('data-keep')) return;   /* a kept action stays in the header above the menu: never twice (GitHub #38) */
           var c = a.cloneNode(true);
           c.removeAttribute('data-keep');
           c.removeAttribute('id');

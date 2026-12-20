@@ -42,19 +42,22 @@
   .s4-avatar[data-tone="tertiary"] { --_bg: var(--md-sys-color-tertiary-container); --_fg: var(--md-sys-color-on-tertiary-container); }
   .s4-avatar[data-tone="neutral"] { --_bg: var(--md-sys-color-surface-container-highest); --_fg: var(--md-sys-color-on-surface-variant); }
 
-  /* status dot: a filled circle cut out of the avatar by a surface-colored ring */
+  /* status dot (GitHub #38): a filled circle in its own status color, cut out of the avatar by a ring in the surface the
+     avatar sits on (--s4-surface-here: a card's, a pane's, a dialog's; the page's otherwise). It sits inside the disc,
+     touching its rim at the bottom end, so the disc's own clip never cuts it; the ring past the rim is that same surface. */
   .s4-avatar[data-status]::after {
+    --_d: max(var(--s4-space-2), calc(var(--_size) * 0.28));
     content: "";
     position: absolute;
-    inset-inline-end: 0;
-    bottom: 0;
-    width: max(var(--s4-space-2), calc(var(--_size) * 0.28));
-    height: max(var(--s4-space-2), calc(var(--_size) * 0.28));
+    inset-inline-end: calc((var(--_size) - var(--_d)) * 0.1464);   /* (1 - cos 45°) / 2 of the room: the rim at 45° */
+    bottom: calc((var(--_size) - var(--_d)) * 0.1464);
+    width: var(--_d);
+    height: var(--_d);
     border-radius: var(--md-sys-shape-corner-full);
     background: var(--md-sys-color-on-surface-variant);
-    box-shadow: 0 0 0 2px var(--md-sys-color-surface);
+    box-shadow: 0 0 0 2px var(--s4-surface-here, var(--md-sys-color-surface));
   }
-  .s4-avatar[data-status="online"]::after { background: var(--md-sys-color-primary); }
+  .s4-avatar[data-status="online"]::after { background: var(--s4-color-success); }
   .s4-avatar[data-status="busy"]::after { background: var(--md-sys-color-error); }
 
   /* overlapping group */

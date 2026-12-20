@@ -1,16 +1,22 @@
 {
-  "$description": "Orion icon vocabulary. Apps and the skill use these semantic names; each set maps them to its own icon ids. Solar Bold Duotone is the default (arrows and chevrons in Solar Linear so they stay light). Phosphor sets are alternatives the owner can switch to (S4.icon.use('phosphor-duotone')); 'phosphor-bold-duotone' is Phosphor's bold outline over its duotone tint, (chevrons are plain bold strokes, no tint) composed at import time from the MIT assets of @phosphor-icons/core 2.1.1.",
+  "$description": "Orion icon vocabulary. Apps and the skill use these semantic names; each set maps them to its own icon ids. Solar Bold Duotone is the default (arrows, chevrons and search in Solar Linear so they stay light). Phosphor sets are alternatives the owner can switch to (S4.icon.use('phosphor-duotone')); 'phosphor-bold-duotone' is Phosphor's bold outline over its duotone tint, (chevrons are plain bold strokes, no tint) composed at import time from the MIT assets of @phosphor-icons/core 2.1.1.",
   "set": "solar",
   "sets": {
     "solar": {
       "label": "Solar Bold Duotone",
       "source": "components/icons/solar.json",
       "viewBox": "0 0 24 24",
+      "wholeWhenSmall": {
+        "$description": "Decision 0128: below 32px an icon whose half tone is a piece of its one shape (half a heart, a bell's body) is drawn whole; scripts/icon-tones.mjs finds them, scripts/build-icons.mjs marks their half tones data-w. Listed here: names that keep both tones at every size because the tones are the meaning (a sidebar beside its page).",
+        "keep": [
+          "sidebar"
+        ]
+      },
       "license": "CC BY 4.0, 480 Design",
       "credit": "Solar icons by 480 Design (CC BY 4.0)",
       "names": {
         "home": "home-2",
-        "search": "magnifer",
+        "search": "magnifer-linear",
         "bills": "bill-list",
         "wallet": "wallet",
         "settings": "settings",
@@ -142,7 +148,8 @@
         "redo": "undo-right",
         "comment": "chat-square-line",
         "mention": "mention-circle",
-        "emoji": "smile-circle"
+        "emoji": "smile-circle",
+        "tick": "check"
       },
       "extra": "components/icons/solar-text.json"
     },
@@ -286,7 +293,8 @@
         "redo": "arrow-u-up-right",
         "comment": "chat-text",
         "mention": "at",
-        "emoji": "smiley"
+        "emoji": "smiley",
+        "tick": "check"
       }
     },
     "phosphor-bold-duotone": {
@@ -429,7 +437,8 @@
         "redo": "arrow-u-up-right",
         "comment": "chat-text",
         "mention": "at",
-        "emoji": "smiley"
+        "emoji": "smiley",
+        "tick": "check"
       }
     }
   }

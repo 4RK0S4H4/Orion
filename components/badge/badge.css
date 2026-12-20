@@ -54,6 +54,12 @@
     inset-block-start: 0;
     inset-inline-start: calc(100% - var(--_size));
   }
+  /* a host in a row beside other things (not alone in a button or the nav's indicator) makes room for what its number sticks
+     out past the icon, so "12" never lands on the next icon (GitHub #38): the icon and the badge share a grid, the badge
+     starting 12 in from the icon's end, and the host is as wide as both */
+  .s4-badge-host:not(:only-child) { display: inline-grid; grid-template-columns: auto var(--s4-space-3) auto; }
+  .s4-badge-host:not(:only-child) > :first-child { grid-area: 1 / 1 / 2 / 3; }
+  .s4-badge-host:not(:only-child) > .s4-badge:not(:empty) { position: static; grid-area: 1 / 2 / 2 / 4; align-self: start; margin-block-start: calc(var(--s4-space-3) + var(--s4-space-1) / 2 - var(--_h)); }
 
   @media (forced-colors: active) {
     .s4-badge { border: 1px solid CanvasText; background: Canvas; color: CanvasText; }

@@ -1,6 +1,6 @@
 /* Charts (decision 0051): a small set of chart styles drawn from the tokens.
      <figure class="s4-chart" data-type="column" data-labels="Jun,Jul,Aug" data-values="820,640,910" data-format="currency:USD" data-name="Spending">
-       <figcaption class="s4-chart-title">Spending By Month</figcaption>
+       <figcaption class="s4-chart-title">Spending by Month</figcaption>
      </figure>
    Several series: data-series='[{"name":"Income","values":[…]},{"name":"Spending","values":[…]}]' (or S4.chart(el, { labels, series })).
    Types: column, bar (sideways, for long labels and ranking), line, area, donut (parts of one whole, five at most),
@@ -39,9 +39,9 @@
   }
   function color(i, n) { return n === 1 ? 'var(--md-sys-color-primary)' : 'var(--s4-chart-' + (i + 1) + ')'; }
   function svgEl(tag, attrs, parent) { var e = document.createElementNS(NS, tag); for (var k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
-  /* a column with a rounded data end and a square foot */
-  function column(x, y, w, h, r) { r = Math.min(r, w / 2, h); return 'M' + x + ' ' + (y + h) + 'V' + (y + r) + 'q0 ' + (-r) + ' ' + r + ' ' + (-r) + 'h' + (w - 2 * r) + 'q' + r + ' 0 ' + r + ' ' + r + 'V' + (y + h) + 'Z'; }
-  function barH(x, y, w, h, r) { r = Math.min(r, h / 2, w); return 'M' + x + ' ' + y + 'h' + (w - r) + 'q' + r + ' 0 ' + r + ' ' + r + 'v' + (h - 2 * r) + 'q0 ' + r + ' ' + (-r) + ' ' + r + 'H' + x + 'Z'; }
+  /* a column with a rounded data end and a square foot; the rounding takes at most half its length (a short bar is never a half disc) */
+  function column(x, y, w, h, r) { r = Math.min(r, w / 2, h / 2); return 'M' + x + ' ' + (y + h) + 'V' + (y + r) + 'q0 ' + (-r) + ' ' + r + ' ' + (-r) + 'h' + (w - 2 * r) + 'q' + r + ' 0 ' + r + ' ' + r + 'V' + (y + h) + 'Z'; }
+  function barH(x, y, w, h, r) { r = Math.min(r, h / 2, w / 2); return 'M' + x + ' ' + y + 'h' + (w - r) + 'q' + r + ' 0 ' + r + ' ' + r + 'v' + (h - 2 * r) + 'q0 ' + r + ' ' + (-r) + ' ' + r + 'H' + x + 'Z'; }
 
   function draw(el, data) {
     if (S4.charts && el.hasAttribute('data-chart')) return S4.charts.draw(el, data);   /* the charts pack draws a chart that asks for it (decision 0118) */

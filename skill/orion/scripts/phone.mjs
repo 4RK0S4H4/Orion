@@ -4,11 +4,28 @@
      const problems = await phoneAudit(page);
    - every control you tap is at least 44 by 44 (its hit area: a button's ::after counts), except a link inside running
      text, which follows its text;
-   - a field's text is at least 16px, or Safari zooms the whole page in when the field is focused. */
+   - a field's text is at least 16px, or Safari zooms the whole page in when the field is focused;
+   - one accent job with the header's menu open (decision 0070, GitHub #38): the header's kept action and the open menu show
+     one filled action between them (the menu once repeated the kept Pre-Order: three filled on one screen with the hero's). */
+import { quiet } from './quiet.mjs';
 export async function phoneAudit(page) {
+  const { site, out } = await audit(page);
+  const menu = page.locator('.s4-site-header .s4-site-menu-button').first();
+  if (site && (await menu.count()) && (await menu.isVisible())) {
+    await menu.click(); await quiet(page);
+    const filled = await page.evaluate(() => {
+      const fill = (b) => { const p = document.createElement('i'); p.style.cssText = 'position:absolute;background:var(--md-sys-color-primary)'; b.parentElement.appendChild(p); const c = getComputedStyle(p).backgroundColor; p.remove(); return getComputedStyle(b).backgroundColor === c; };
+      return [...document.querySelectorAll('.s4-site-header .s4-button, .s4-site-menu .s4-button')].filter((b) => { const r = b.getBoundingClientRect(); return r.width > 1 && r.bottom > 0 && r.top < innerHeight && getComputedStyle(b).visibility !== 'hidden' && fill(b); }).map((b) => b.textContent.trim().replace(/\s+/g, ' '));
+    });
+    if (filled.length > 1) out.push(`with the site menu open, ${filled.length} filled actions show (${filled.map((t) => '"' + t + '"').join(', ')}): the header's kept action is the one filled action; the menu never repeats it (decision 0070, GitHub #38) (menu fills)`);
+    await page.keyboard.press('Escape'); await quiet(page);
+  }
+  return out;
+}
+function audit(page) {
   return page.evaluate(() => {
     const out = [];
-    if (!document.body.classList.contains('s4-site') || innerWidth >= 600) return out;
+    if (!document.body.classList.contains('s4-site') || innerWidth >= 600) return { out };
     const name = (e) => { let s = e.tagName.toLowerCase(); if (e.id) s += '#' + e.id; else if (typeof e.className === 'string' && e.className.trim()) s += '.' + e.className.trim().split(/\s+/).slice(0, 2).join('.'); const t = (e.getAttribute('aria-label') || e.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 24); return t ? `${s} "${t}"` : s; };
     const shown = (e) => {
       if (e.closest('[hidden], [inert], [aria-hidden="true"], .s4-visually-hidden, .s4-skip-link')) return false;
@@ -29,6 +46,6 @@ export async function phoneAudit(page) {
       const fs = parseFloat(getComputedStyle(e).fontSize);
       if (fs < 16) out.push(`${name(e)} has ${fs}px text: Safari on a phone zooms the page in when a field under 16px is focused (decision 0121; a compact density is for a desktop window) (field zoom)`);
     }
-    return out;
+    return { site: true, out };
   });
 }

@@ -8,7 +8,7 @@ Common names: home, search, bills, wallet, settings, add, edit, delete, more, mo
 | Name | solar icon |
 |---|---|
 | `home` | home-2 |
-| `search` | magnifer |
+| `search` | magnifer-linear |
 | `bills` | bill-list |
 | `wallet` | wallet |
 | `settings` | settings |
@@ -141,3 +141,4 @@ Common names: home, search, bills, wallet, settings, add, edit, delete, more, mo
 | `comment` | chat-square-line |
 | `mention` | mention-circle |
 | `emoji` | smile-circle |
+| `tick` | check |

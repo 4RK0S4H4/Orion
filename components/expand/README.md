@@ -7,7 +7,7 @@ ladder (decision 0047): reach for this before a menu, a panel or a dialog.
 <div class="s4-row"><button class="s4-button" type="button" data-expand="reply">Reply</button></div>
 <div class="s4-expand" id="reply" data-variant="inset" hidden>
   <form class="s4-expand-body">
-    <div class="s4-text-field"><textarea id="r" rows="3"></textarea><label for="r">Reply To Maya Chen</label></div>
+    <div class="s4-text-field"><textarea id="r" rows="3"></textarea><label for="r">Reply to Maya Chen</label></div>
     <div class="s4-expand-actions">
       <button class="s4-button" data-variant="text" type="button" data-expand-close="cancel">Cancel</button>
       <button class="s4-button" type="submit">Send</button>

@@ -351,12 +351,15 @@ function audit() {
   if (counted.length > 1) issues.screenSelected = [`${counted.length} accent selections: ${counted.map((b) => '"' + (b.getAttribute('aria-label') || b.textContent).trim().replace(/\s+/g, ' ').slice(0, 30) + '"').join(', ')}`];
   /* Title Case labels */
   const small = new Set('a an the and but or nor for so yet on at to by in of up as vs via with per from into off out over'.split(' '));
+  const SMALL = new Set('a an the and but or nor as at by for from in into of off on out over per to up via with vs'.split(' ')), PARTICLE = /^(sign|log|set|check|move|back|look|pick|turn|opt|zoom|roll|fill|top|hold|start|sort|clear|call|come|get|go|hand|give|take|put|show|drop|print|read|round|run|shut|stand|switch|wake|work|write|cut|break|pull|push|sit|add|count)$/i;
   for (const e of document.querySelectorAll('.s4-button, .s4-chip, .s4-tab, .s4-nav-label, .s4-menu-item, th, .s4-app-bar-title, .s4-pane-title, .s4-card-title, .s4-dialog-title, .s4-sheet-title, .s4-text-field label')) {
     if (hidden(e)) continue;
     const c = e.cloneNode(true); c.querySelectorAll('[class*="supporting"], [class*="trailing"], .s4-badge, .s4-icon').forEach((x) => x.remove());
     const words = c.textContent.trim().replace(/\s+/g, ' ').split(' ');
     if (words.length < 2 || words.length > 8 || /[.?!]$/.test(words.at(-1))) continue;
-    if (words.slice(1).some((w) => /^[a-z]/.test(w) && !small.has(w))) issues.caseWarn.push(`"${words.join(' ')}" (${path(e)})`);
+    /* GitHub #38: also a small word capitalised in its middle ("Mark As Paid"), unless it belongs to the verb before it (Sign In) */
+    const midCap = words.slice(1, -1).some((w, i) => SMALL.has(w.toLowerCase()) && /^[A-Z][a-z]*$/.test(w) && !(/^(in|up|out|off|on|over|by)$/i.test(w) && PARTICLE.test(words[i])));
+    if (midCap || words.slice(1).some((w) => /^[a-z]/.test(w) && !small.has(w))) issues.caseWarn.push(`"${words.join(' ')}" (${path(e)})`);
   }
   return issues;
 }
@@ -492,6 +495,7 @@ for (const page of pages) {
       (r.hand || []).forEach((x) => warnings.add(x));   /* a control drawn by hand where Orion has one (decision 0104) */
       (r.face || []).forEach((x) => warnings.add(`${at} ${x}`));   /* display "custom" with no face of its own (decision 0104) */
       (r.chip || []).forEach((x) => errors.add(`${at} ${x}`));   /* a chip that does not stand off its surface (round 0104) */
+      (r.icons || []).forEach((x) => errors.add(`${at} ${x}`));   /* small icons drawn whole, a badge that lands beside it (decision 0128, GitHub #38) */
       (r.windows || []).forEach((x) => errors.add(`${at} ${x}`));
       (r.edge || []).forEach((x) => errors.add(`${at} ${x}`));   /* flat glass: one even line (decision 0088) */   /* window controls are full cells to the window's edges (decision 0072) */   /* a dial attribute with a value Orion has no rule for (decision 0067) */
       (r.unknown || []).forEach((x) => errors.add(`${at} unknown class ${x}: nothing in Orion or the page defines it (check the name in the component's README)`));

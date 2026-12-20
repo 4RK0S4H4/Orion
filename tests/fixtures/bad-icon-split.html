@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Known Bad: Small Icons That Split Their Shape</title>
+<!-- Known-bad fixture (round 132, decision 0128, GitHub #38). tests/checker.mjs expects the page checker to FAIL on this page:
+     the app forces every icon's half tone back on, so at 24px the heart reads half filled and the play triangle as a flag
+     (below 32px an icon whose half tone is a piece of its one shape is drawn whole). Never "fix" it. -->
+<link rel="stylesheet" href="../../components/orion.css">
+<style>
+  .bi-bar .s4-icon svg [opacity] { opacity: var(--s4-icon-duo-opacity) !important; }
+</style>
+</head>
+<body>
+<main style="padding: 16px">
+  <h1>Episode 12</h1>
+  <div class="s4-row bi-bar">
+    <button class="s4-icon-button" type="button" aria-label="Favorite"><span class="s4-icon" data-icon="favorite"></span></button>
+    <button class="s4-icon-button" type="button" aria-label="Play"><span class="s4-icon" data-icon="play"></span></button>
+  </div>
+</main>
+<script src="../../components/assets/icons.js"></script>
+<script src="../../components/orion.js"></script>
+</body>
+</html>

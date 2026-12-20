@@ -330,9 +330,20 @@ for (const ex of existsSync(join(root, 'examples')) ? readdirSync(join(root, 'ex
       return [t.replace(/\s*[·|–-]\s*Orion.*$/i, '').trim(), f];
     }).sort((a, b) => a[0].localeCompare(b[0])).map(([t, f]) => `<li><a class="s4-list-item" href="${f}?v=0"><span class="s4-list-content"><span class="s4-list-headline">${esc(t)}</span></span><span class="s4-list-trailing"><span class="s4-icon" data-icon="chevron-right"></span></span></a></li>`).join('');
     let src = src0.replace(/(<!-- HUB:COMPONENTS -->)[\s\S]*?(<!-- \/HUB:COMPONENTS -->)/, `$1${cards}$2`).replace(/(<!-- HUB:LABS -->)[\s\S]*?(<!-- \/HUB:LABS -->)/, `$1${labs}$2`);
-    const vals = { components: String(nComp), templates: String(tpl), version: pkg.version };
+    /* the motion patterns: the named rows of the patterns table in docs/foundations/motion.md (GitHub #38: the hub said 10) */
+    const motionMd = readFileSync(join(root, 'docs/foundations/motion.md'), 'utf8').split(/^## /m).find((x) => x.startsWith('The patterns')) || '';
+    const nMotion = [...motionMd.matchAll(/^\|[^|\n]*\| \*\*([A-Z][a-z]+)\*\* \|/gm)].length;
+    if (nMotion !== 8) problems.push(`docs/foundations/motion.md names ${nMotion} motion patterns in its table; Orion has eight (decision 0046)`);
+    const vals = { components: String(nComp), templates: String(tpl), motion: String(nMotion), version: pkg.version };
     src = src.replace(/(<[^>]+data-hub="(\w+)"[^>]*>)[^<]*(<)/g, (m, a, k, c) => (k in vals ? a + vals[k] + c : m));
     if (src !== src0) outputs[page] = src;
+    /* the same count where the skill and the framework guide state it, so a stale number fails check:bundle (GitHub #38: the
+       hub said 87, SKILL.md 78; the gallery's own list was the truth) */
+    for (const f of ['skill/orion/SKILL.md', 'docs/framework.md']) {
+      const t0 = outputs[f] || readFileSync(join(root, f), 'utf8'), t = t0.replace(/\b\d+ components\b/g, `${nComp} components`);
+      if (!/\b\d+ components\b/.test(t0)) problems.push(`${f} no longer states the component count`);
+      if (t !== t0) outputs[f] = t;
+    }
   }
 }
 /* ---------- the version stamp and the upgrade path (decision 0075) ----------
@@ -396,7 +407,7 @@ const refs = {};
 const GROUPS = [
   ['Actions', ['button', 'icon-button', 'button-group', 'fab']],
   ['Navigation and Shell', ['app', 'layout', 'page', 'top-app-bar', 'nav-bar', 'nav-rail', 'tabs', 'toolbar', 'search', 'desktop', 'menubar', 'doc-tabs', 'statusbar', 'commands', 'breadcrumbs', 'pagination', 'stepper']],
-  ['Containment and Data', ['card', 'pane', 'fit', 'list', 'table', 'stat', 'meter', 'board', 'description-list', 'divider', 'avatar', 'picture', 'accordion', 'expand', 'empty-state', 'states', 'direct', 'filter', 'tree', 'chart', 'charts', 'ring', 'milestones', 'timeline', 'month']],
+  ['Containment and Data', ['card', 'pane', 'fit', 'list', 'table', 'stat', 'amount', 'meter', 'board', 'description-list', 'divider', 'avatar', 'picture', 'accordion', 'expand', 'empty-state', 'states', 'direct', 'filter', 'tree', 'chart', 'charts', 'ring', 'milestones', 'timeline', 'month']],
   ['Content', ['prose', 'message', 'code', 'copy']],
   ['Websites', ['site']],
   ['Inputs', ['form', 'text-field', 'combobox', 'tag-input', 'number-field', 'code-field', 'upload', 'time-field', 'rating', 'date-picker', 'chip', 'switch', 'checkbox', 'radio', 'slider', 'swatches', 'image-color', 'color-field', 'password', 'inline-edit']],

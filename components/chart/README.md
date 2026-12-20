@@ -4,7 +4,7 @@ A small set of chart styles drawn from the tokens, with the reading aids built i
 
 ```html
 <figure class="s4-chart" data-type="column" data-labels="Jun,Jul,Aug" data-values="820,640,910" data-format="currency:USD" data-name="Spending">
-  <figcaption class="s4-chart-title">Spending By Month</figcaption>
+  <figcaption class="s4-chart-title">Spending by Month</figcaption>
 </figure>
 
 <figure class="s4-chart" data-type="line" data-labels="Jun,Jul,Aug"

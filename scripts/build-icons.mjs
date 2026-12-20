@@ -7,6 +7,7 @@
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
+import { tones } from './icon-tones.mjs';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const cfg = JSON.parse(readFileSync(join(root, 'components/icons/names.json'), 'utf8'));
 /* issue 109: path data at two decimals (a hundredth of a 24-unit box, a fiftieth of a pixel on a 48px icon) and written
@@ -43,13 +44,21 @@ function arms(set, name) {
   const turn = ang(to[2], to[0]) - ang(from[2], from[0]), [h, s, e] = from;
   return `<g class="s4-arms" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="${a.w}" style="--_o:${h[0]}px ${h[1]}px;--_lift:${to[0][1] - h[1]}px;--_turn:${num(turn.toFixed(2))}deg"><path d="M${h[0]} ${h[1]}L${s[0]} ${s[1]}"/><path d="M${h[0]} ${h[1]}L${e[0]} ${e[1]}"/></g>`;
 }
-const sets = {}, missing = [];
+const sets = {}, missing = [], wholeNames = [];
 for (const [id, set] of Object.entries(cfg.sets)) {
   PREC = /^0 0 256 /.test(set.viewBox) ? 1 : 2;
   const source = JSON.parse(readFileSync(join(root, set.source), 'utf8'));
   if (set.extra) Object.assign(source, JSON.parse(readFileSync(join(root, set.extra), 'utf8')));   /* glyphs the set lacks, drawn in its style (components/icons/README.md) */
   const icons = {};
   for (const [name, iconId] of Object.entries(set.names)) source[iconId] ? (icons[name] = arms(id, name) || minSvg(source[iconId])) : missing.push(`${id}: ${name} -> ${iconId}`);
+  /* decision 0128: an icon whose half tone is a piece of its one shape is drawn whole below 32px (base.css); its half-tone
+     parts carry data-w. A name in wholeWhenSmall.keep keeps both tones, because there the tones are the meaning. */
+  const whole = set.wholeWhenSmall;
+  if (whole) for (const [name, iconId] of Object.entries(set.names)) {
+    if (!icons[name] || whole.keep.includes(name) || !tones(source[iconId], +set.viewBox.split(' ')[2]).split) continue;
+    icons[name] = icons[name].replace(/ opacity="[^"]*"/g, '$& data-w');
+    wholeNames.push(name);
+  }
   sets[id] = { label: set.label, viewBox: set.viewBox, credit: set.credit, icons };
 }
 if (missing.length) { console.error('Missing icons:\n  ' + missing.join('\n  ')); process.exit(1); }
@@ -62,4 +71,4 @@ const file = join(root, 'components/assets/icons.js');
 if (process.argv.includes('--check')) {
   if (!existsSync(file) || readFileSync(file, 'utf8') !== out) { console.error('Stale components/assets/icons.js (run npm run build:icons)'); process.exit(1); }
   console.log(`Icons up to date: ${Object.keys(active.icons).length} names, ${Object.keys(sets).length} sets`);
-} else { writeFileSync(file, out); console.log(`Built ${Object.keys(active.icons).length} icons in ${Object.keys(sets).length} sets -> components/assets/icons.js (${(out.length / 1024).toFixed(0)} KB)`); }
+} else { writeFileSync(file, out); console.log(`Built ${Object.keys(active.icons).length} icons in ${Object.keys(sets).length} sets -> components/assets/icons.js (${(out.length / 1024).toFixed(0)} KB); ${wholeNames.length} drawn whole below 32px (decision 0128)`); }

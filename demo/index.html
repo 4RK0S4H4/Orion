@@ -9,7 +9,7 @@
 (function (k) { try { var t = JSON.parse(localStorage.getItem(k) || 'null'); if (t && t.mode && t.mode !== 'system') document.documentElement.dataset.theme = t.mode; } catch (e) {} })('orion-showcase-theme');
 </script>
 <link rel="preload" href="inter-variable.woff2?v=2edaa7b" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="orion.min.css?v=df9ba03">
+<link rel="stylesheet" href="orion.min.css?v=5fae650">
 <link rel="stylesheet" href="demo.css">
 </head>
 <body>
@@ -321,7 +321,7 @@
             <h2 class="s4-pane-title" id="h-nav">Steps, Pages and Sections</h2>
             <div class="s4-stack">
               <nav class="s4-breadcrumbs" aria-label="Breadcrumb"><ol><li><a class="s4-breadcrumb-link" href="#home">Home</a></li><li><a class="s4-breadcrumb-link" href="#controls">Controls</a></li><li aria-current="page">Steps</li></ol></nav>
-              <ol class="s4-stepper" aria-label="Setup Progress"><li data-state="done"><span class="s4-step-dot"><span class="s4-icon" data-icon="check"></span></span><span class="s4-step-label">Account</span></li><li data-state="current" aria-current="step"><span class="s4-step-dot">2</span><span class="s4-step-label">Payment</span></li><li><span class="s4-step-dot">3</span><span class="s4-step-label">Review</span></li></ol>
+              <ol class="s4-stepper" aria-label="Setup Progress"><li data-state="done"><span class="s4-step-dot"><span class="s4-icon" data-icon="tick"></span></span><span class="s4-step-label">Account</span></li><li data-state="current" aria-current="step"><span class="s4-step-dot">2</span><span class="s4-step-label">Payment</span></li><li><span class="s4-step-dot">3</span><span class="s4-step-label">Review</span></li></ol>
               <nav class="s4-pagination" aria-label="Pagination"><a class="s4-page" href="#controls" aria-label="Previous Page"><span class="s4-icon" data-icon="chevron-left"></span></a><a class="s4-page" href="#controls">1</a><a class="s4-page" href="#controls" aria-current="page">2</a><a class="s4-page" href="#controls">3</a><span class="s4-page-gap" aria-hidden="true">…</span><a class="s4-page" href="#controls">9</a><a class="s4-page" href="#controls" aria-label="Next Page"><span class="s4-icon" data-icon="chevron-right"></span></a></nav>
               <div class="s4-accordion">
                 <details class="s4-accordion-item" name="demo-faq" open><summary>What is a space?<span class="s4-icon" data-icon="chevron-down"></span></summary><div class="s4-accordion-body">A space keeps related notes together.</div></details>
@@ -754,7 +754,7 @@
 
 <script src="icons.js"></script>
 <script>if (/[?&]scrub\b/.test(location.search)) document.write('<script src="../explore/lib/scrub.js"><\/script>');</script>
-<script src="orion.min.js?v=bbd9f3a"></script>
+<script src="orion.min.js?v=175d19a"></script>
 <script>S4.theme.restore('orion-showcase-theme', { mode: 'system' }); S4.icon.restore('orion-showcase-icons');</script>
 <script src="demo.js"></script>
 </body>

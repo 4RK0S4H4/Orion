@@ -7,7 +7,7 @@ The palette builds itself: there is no markup to write.
 
 ```html
 <!-- a button that opens it -->
-<button class="s4-icon-button" type="button" data-palette aria-label="Search And Commands"><span class="s4-icon" data-icon="search"></span></button>
+<button class="s4-icon-button" type="button" data-palette aria-label="Search and Commands"><span class="s4-icon" data-icon="search"></span></button>
 
 <!-- any button or link becomes a command -->
 <button class="s4-button" type="button" data-command="Archive Message" data-shortcut="mod+e">Archive</button>

@@ -19,7 +19,7 @@
   <p>Nested things you open and close: folders and files, chapters and scenes, regions and sites. Rows are small list rows: a filled selection, a hover that leans in from where the pointer came, corners from the dial. Use the arrow keys (Right opens, Left closes), Home and End, or type a name. F2 renames.</p>
 
   <section class="ex-sec">
-    <h2>Files, Comfortable And Compact</h2>
+    <h2>Files, Comfortable and Compact</h2>
     <p>The same tree at touch size (48 rows, for a phone's file browser) and in compact density (28 rows, a desktop sidebar). Counts sit at the end; the guide lines show whose child a row is.</p>
     <div class="tr-grid">
       <div class="tr-side">
@@ -59,7 +59,7 @@
   </section>
 
   <section class="ex-sec">
-    <h2>Several At Once, And Moving Them</h2>
+    <h2>Several at Once, and Moving Them</h2>
     <p>With <code>aria-multiselectable</code>: Shift-click or Shift with the arrows selects a range, Ctrl or ⌘-click adds one, Space adds the focused row. Drag rows onto a folder with a mouse, or press mod+X and then mod+V on the folder. Right-click for the same actions.</p>
     <div class="tr-side tr-narrow" data-density="compact">
       <ul class="s4-tree" aria-label="Photo library" aria-multiselectable="true" data-item-menu="tr-menu" id="tr-c"></ul>
@@ -68,12 +68,12 @@
     <div class="s4-menu" id="tr-menu" aria-label="Photo actions">
       <button class="s4-menu-item" type="button" data-value="rename"><span class="s4-menu-item-text">Rename</span><kbd class="s4-kbd">F2</kbd></button>
       <button class="s4-menu-item" type="button" data-value="cut"><span class="s4-menu-item-text">Cut</span><kbd class="s4-kbd" id="tr-k-cut"></kbd></button>
-      <button class="s4-menu-item" type="button" data-value="paste"><span class="s4-menu-item-text">Paste Into Folder</span><kbd class="s4-kbd" id="tr-k-paste"></kbd></button>
+      <button class="s4-menu-item" type="button" data-value="paste"><span class="s4-menu-item-text">Paste into Folder</span><kbd class="s4-kbd" id="tr-k-paste"></kbd></button>
     </div>
   </section>
 
   <section class="ex-sec">
-    <h2>Children That Load, And Deep Paths</h2>
+    <h2>Children That Load, and Deep Paths</h2>
     <p>A folder marked <code>data-lazy</code> asks the app for its children the first time it opens, with a quiet loading row meanwhile (this one takes a second; Archive fails once to show Retry). Past the fourth level each level steps in by half, so a deep path still fits a narrow sidebar.</p>
     <div class="tr-side tr-narrow" data-density="compact">
       <ul class="s4-tree" aria-label="Survey sites" id="tr-d"></ul>

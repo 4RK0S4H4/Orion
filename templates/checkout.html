@@ -16,7 +16,7 @@
      keeps the running total and the seat hold, and the e-ticket with its door code (a scoped light tile, so it scans). -->
 <script>(function (k) { try { var t = JSON.parse(localStorage.getItem(k) || 'null'); if (t && t.mode && t.mode !== 'system') document.documentElement.dataset.theme = t.mode; } catch (e) {} })('velvet-theme');</script>
 <link rel="preload" href="../components/assets/inter-app.woff2?v=2c7b6d7" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../components/orion.core.min.css?v=f1d4a52">
+<link rel="stylesheet" href="../components/orion.core.min.css?v=401fe12">
 <link rel="stylesheet" href="../components/orion.extras.min.css">
 <link rel="stylesheet" href="brand/checkout.css?v=941087d">
 <style>
@@ -211,9 +211,9 @@
         <div class="s4-split" data-layout="supporting">
           <section class="s4-split-pane vl-main">
             <ol class="s4-stepper" aria-label="Booking Progress" id="co-stepper">
-              <li data-state="current" aria-current="step"><span class="s4-step-dot"><span>1</span><span class="s4-icon" data-icon="check"></span></span><span class="s4-step-label">Seats</span></li>
-              <li><span class="s4-step-dot"><span>2</span><span class="s4-icon" data-icon="check"></span></span><span class="s4-step-label">Details</span></li>
-              <li><span class="s4-step-dot"><span>3</span><span class="s4-icon" data-icon="check"></span></span><span class="s4-step-label">Payment</span></li>
+              <li data-state="current" aria-current="step"><span class="s4-step-dot"><span>1</span><span class="s4-icon" data-icon="tick"></span></span><span class="s4-step-label">Seats</span></li>
+              <li><span class="s4-step-dot"><span>2</span><span class="s4-icon" data-icon="tick"></span></span><span class="s4-step-label">Details</span></li>
+              <li><span class="s4-step-dot"><span>3</span><span class="s4-icon" data-icon="tick"></span></span><span class="s4-step-label">Payment</span></li>
             </ol>
             <div class="co-steps" aria-live="polite">
             <!-- step 1: seats. The plan sits in a dark room (a scoped theme), the ticket types under it. The plan is a map of
@@ -318,8 +318,8 @@
     </main>
   </div>
 </div>
-<script src="../components/assets/icons-app.js?v=6145334"></script>
-<script src="../components/orion.core.min.js?v=38aaa08"></script>
+<script src="../components/assets/icons-app.js?v=63f1913"></script>
+<script src="../components/orion.core.min.js?v=5c5c5b7"></script>
 <script src="../components/orion.extras.min.js"></script>
 <script>
 /* The Velvet's brand: crimson (fidelity keeps it crimson), pure grays, soft corners, a Didone display face (decision 0055) */

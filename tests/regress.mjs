@@ -12,6 +12,10 @@
              bundle had no theme controls, so the button was pressed and nothing changed); a square button and a pressed toggle
              have round or square-ish corners, never 0 (button.css's custom-property cycle), and the toggle still squares
              off while pressed; a menu's radio item fills with State; a selected list row is the strong neutral.
+     round 132 (GitHub #38) the stepper's done dot is a plain whole check on its dot, 4.5:1 or more, in Mono and seeded, light
+             and dark; the presence dot is the success color, inside the disc, ringed in the surface it sits on; a heart and a
+             bell at 24 are whole and search is a line; the "12" badge stays off the icon beside it; the nav highlight has 10px
+             of the bar above and below it at 390.
    Usage: node tests/regress.mjs [--browser=chromium|webkit] */
 import { readFileSync, existsSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
@@ -207,6 +211,59 @@ const browser = await pw[browserName].launch();
   const menu = await page.evaluate(() => { const i = document.querySelector('#m-sort .s4-menu-item[role="menuitemradio"]'), c = getComputedStyle(i); return { props: c.transitionProperty, dur: c.transitionDuration }; });
   say(/background-color/.test(menu.props) && parseFloat(menu.dur) > 0, `a menu's radio item fills with State (${menu.props} ${menu.dur}; it changed at once before)`);
   await ctx.close();
+}
+
+{
+  /* round 132 (GitHub #38): the review's visual fixes, measured in the Showcase (demo) and the templates */
+  console.log('round 132: stepper dot, presence dot, small icons, badge room, nav highlight room');
+  const ratioOf = (a, b) => { const L = (c) => { const m = String(c).match(/[\d.]+/g).slice(0, 3).map(Number).map((x) => { x /= 255; return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }); return 0.2126 * m[0] + 0.7152 * m[1] + 0.0722 * m[2]; }; const x = L(a), y = L(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+  for (const [scheme, seed] of [['light', null], ['dark', null], ['light', 'blue'], ['dark', 'blue']]) {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, colorScheme: scheme }), page = await ctx.newPage();
+    await Q.arm(page); await page.goto(`${ORIGIN}/demo/index.html`); await Q.ready(page);
+    if (seed) { await page.evaluate((s) => S4.theme({ seed: s }), seed); await Q.quiet(page); }
+    const r = await page.evaluate(() => {
+      const out = {}, cs = (e, p) => getComputedStyle(e, p);
+      /* the stepper's done dot: a plain check, every part at full strength, on the dot's fill */
+      const dot = document.querySelector('.s4-stepper > [data-state="done"] .s4-step-dot'), ic = dot.querySelector('.s4-icon'), parts = [...ic.querySelectorAll('svg path, svg circle')];
+      out.step = { icon: ic.dataset.icon, faint: parts.filter((x) => parseFloat(cs(x).opacity) < 0.99 && parseFloat(cs(x.parentElement).opacity) >= 0.99).length, fg: cs(ic).color, bg: cs(dot).backgroundColor, circles: ic.querySelectorAll('circle').length };
+      /* the presence dot: its own status color, inside the disc (never cut by it), ringed in the surface the avatar sits on */
+      const av = document.querySelector('.s4-avatar[data-status="online"]'), a = av.getBoundingClientRect(), d = cs(av, '::after');
+      const w = parseFloat(d.width), right = parseFloat(d.insetInlineEnd || d.right), bottom = parseFloat(d.bottom), R = a.width / 2;
+      const cx = R - right - w / 2, cy = R - bottom - w / 2;   /* the dot's centre from the disc's centre */
+      const probe = document.createElement('i'); probe.style.cssText = 'position:absolute;background:var(--s4-color-success)'; av.parentElement.appendChild(probe);
+      const success = cs(probe).backgroundColor; probe.remove();
+      let host = av.parentElement; while (host && cs(host).backgroundColor === 'rgba(0, 0, 0, 0)') host = host.parentElement;
+      out.presence = { fill: d.backgroundColor, success, inside: Math.hypot(cx, cy) + w / 2 <= R + 0.5, reach: +(Math.hypot(cx, cy) + w / 2).toFixed(1), R, ring: d.boxShadow, ground: cs(host).backgroundColor };
+      /* small icons: a heart and a play at 24 are whole; search is a line */
+      const whole = (name) => { const i = document.querySelector(`.s4-icon[data-icon="${name}"]`); return i ? [...i.querySelectorAll('svg *')].every((x) => parseFloat(cs(x).opacity) >= 0.99) : null; };
+      out.icons = { favorite: whole('favorite'), notifications: whole('notifications'), searchLine: [...document.querySelectorAll('.s4-icon[data-icon="search"] svg circle')].some((c) => cs(c).fill === 'none') };
+      /* the badges row: "12" past the chat icon stays off the envelope beside it */
+      const b12 = [...document.querySelectorAll('.s4-badge-host > .s4-badge')].find((b) => b.textContent.trim() === '12'), next = b12.parentElement.nextElementSibling;
+      const br = b12.getBoundingClientRect(), nr = next.getBoundingClientRect();
+      out.badge = { gap: +(nr.left - br.right).toFixed(1) };
+      return out;
+    });
+    const tag = `${scheme}${seed ? ' ' + seed : ' Mono'}`;
+    const stepRatio = ratioOf(r.step.fg, r.step.bg);
+    say(r.step.icon === 'tick' && !r.step.circles && !r.step.faint && stepRatio >= 4.5, `${tag}: the done step is a plain check, whole, ${stepRatio.toFixed(2)}:1 on its dot (${r.step.fg} on ${r.step.bg})`);
+    say(r.presence.fill === r.presence.success && r.presence.inside && r.presence.ring.includes(r.presence.ground), `${tag}: the presence dot is the success color (${r.presence.fill}), inside the disc (reaches ${r.presence.reach} of ${r.presence.R}px), ringed in the ${r.presence.ground} it sits on`);
+    say(r.icons.favorite === true && r.icons.notifications === true && r.icons.searchLine, `${tag}: a heart and a bell at 24 are drawn whole, search is a line magnifier (${JSON.stringify(r.icons)})`);
+    say(r.badge.gap >= 0, `${tag}: the "12" badge ends ${r.badge.gap}px before the envelope beside it`);
+    await ctx.close();
+  }
+  /* the nav bar's highlight at 390: room above and below it in the bar (it sat 6px from the bar's edges) */
+  for (const t of ['dashboard', 'chat']) {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } }), page = await ctx.newPage();
+    await Q.arm(page); await page.goto(`${ORIGIN}/templates/${t}.html`); await Q.ready(page); await Q.quiet(page);
+    const n = await page.evaluate(() => {
+      const bar = document.querySelector('.s4-nav-bar'), pill = bar && bar.querySelector('.s4-nav-pill'); if (!pill) return null;
+      const b = bar.getBoundingClientRect(), p = pill.getBoundingClientRect(), padB = parseFloat(getComputedStyle(bar).paddingBottom) || 0;
+      const cur = bar.querySelector('.s4-nav-item[aria-current]:not([aria-current="false"])'), ic = cur.querySelector('.s4-icon').getBoundingClientRect(), lab = cur.querySelector('.s4-nav-label').getBoundingClientRect();
+      return { top: +(p.top - b.top).toFixed(1), bottom: +(b.bottom - padB - p.bottom).toFixed(1), h: +p.height.toFixed(1), bar: +b.height.toFixed(1), iconRoom: +(ic.top - p.top).toFixed(1), labelRoom: +(p.bottom - lab.bottom).toFixed(1) };
+    });
+    say(n && n.top >= 9.5 && n.bottom >= 9.5 && n.bar <= 81 && n.iconRoom >= 5 && n.labelRoom >= 5, `${t}: the nav highlight sits ${n && n.top}px from the bar's top and ${n && n.bottom}px from its bottom (before the safe area), the bar ${n && n.bar}px, with ${n && n.iconRoom}px over the icon and ${n && n.labelRoom}px under the label`);
+    await ctx.close();
+  }
 }
 
 await browser.close(); server.close();

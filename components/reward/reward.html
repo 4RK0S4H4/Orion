@@ -21,11 +21,11 @@
   <section class="ex-sec">
     <h2>A Check That Draws Itself</h2>
     <p>For a thing that is done: paid, sent, saved, complete.</p>
-    <div class="ex-board"><div class="rw-row"><button class="s4-button" type="button" id="rw-pay">Mark As Paid</button><span class="s4-done-mark" id="rw-mark"></span><span class="s4-done-mark" data-size="s" id="rw-mark-s"></span><span class="s4-on-surface-variant" id="rw-say" aria-live="polite"></span></div></div>
+    <div class="ex-board"><div class="rw-row"><button class="s4-button" type="button" id="rw-pay">Mark as Paid</button><span class="s4-done-mark" id="rw-mark"></span><span class="s4-done-mark" data-size="s" id="rw-mark-s"></span><span class="s4-on-surface-variant" id="rw-say" aria-live="polite"></span></div></div>
   </section>
 
   <section class="ex-sec">
-    <h2>A Number That Counts To Its Value</h2>
+    <h2>A Number That Counts to Its Value</h2>
     <p>For a total that just changed or a stat arriving on screen. It counts once; the real value is what a screen reader hears.</p>
     <div class="ex-board"><div class="rw-row"><span class="rw-num s4-num" id="rw-total" data-count-to="6240" data-count-format="currency:USD" data-count-decimals="2"></span><button class="s4-button" data-variant="tonal" type="button" id="rw-add">Add $212.48</button><span class="rw-num s4-num" data-count-to="0.62" data-count-format="percent"></span></div></div>
   </section>
@@ -44,7 +44,7 @@
 var paid = false, total = 6240;
 document.getElementById('rw-pay').addEventListener('click', function () {
   paid = !paid; S4.reward.done(document.getElementById('rw-mark'), paid); S4.reward.done(document.getElementById('rw-mark-s'), paid);
-  this.textContent = paid ? 'Undo' : 'Mark As Paid'; document.getElementById('rw-say').textContent = paid ? 'Paid' : '';
+  this.textContent = paid ? 'Undo' : 'Mark as Paid'; document.getElementById('rw-say').textContent = paid ? 'Paid' : '';
 });
 document.getElementById('rw-add').addEventListener('click', function () { var from = total; total += 212.48; S4.reward.count(document.getElementById('rw-total'), total, { from: from }); });
 </script>

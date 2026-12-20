@@ -342,7 +342,7 @@ Whichever: the step's action is the one filled button; Back never loses what was
 
 *Moving between steps* (the script every stepped flow needs; `checkout.html` has it in full). Each step is an element with
 `data-step`, the `.s4-stepper` above them, every dot written as its number and a check
-(`<span class="s4-step-dot"><span>2</span><span class="s4-icon" data-icon="check"></span></span>`); the next step comes in
+(`<span class="s4-step-dot"><span>2</span><span class="s4-icon" data-icon="tick"></span></span>`); the next step comes in
 with Switch (shared axis), and the dots follow by their state alone (the stepper moves their colors and cross-fades the
 number into the check; never rewrite a dot's content, which changes at once and fails the checker):
 
