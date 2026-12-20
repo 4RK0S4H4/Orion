@@ -303,7 +303,6 @@ for (const cond of CONDITIONS) {
         cdp = await ctx.newCDPSession(p);
         await cdp.send('Performance.enable');
         await p.goto(ORIGIN + '/' + x.page, { waitUntil: 'load' });
-        if (typeof args.css === 'string') await p.addStyleTag({ content: args.css });   /* TEMP diagnostic */
         await p.evaluate(() => document.fonts.ready);
         await sleep(800);
         loaded = x.page;
