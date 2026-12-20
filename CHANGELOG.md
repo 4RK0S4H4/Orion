@@ -17,10 +17,15 @@ All notable changes to Orion are recorded here. The format follows [Keep a Chang
 ### Changed
 
 - **Room in the site stylesheet** (decision 0127): the minifier writes a spring's evenly spaced `linear()` easing without its stops, the same curve by the CSS spec (`tests/regress.mjs` samples all 24 against `tokens.css`). Site stylesheet 45053 -> 43602 bytes gzip before this round's additions, core 42137 -> 40703; no budget changed.
+- **The quiet chart palette is tokens** (round 134, GitHub #40): `components/charts/series.css` is now generated as `--s4-series-quiet-2…6` on the root in `@layer s4.tokens`, the way `gray.css` is, and the charts pack reads `var(--s4-series-N, var(--s4-series-quiet-N))`. Every color is the same (`check:charts` prints the same result before and after; `test:charts` compares the drawn colors with the palette). The five tokens are new public names; nothing was renamed or removed.
 
 ### Fixed
 
 - **A disabled pick on glass** (GitHub #40): a disabled, selected list row on glass kept dark dimmed words on the solid inverted pick (decision 0125), about 1.1:1; it now dims the pick's own word color (3.1:1 light, 2.1:1 dark). The page checker fails the old look (`bad-glass-pick-disabled.html`).
+
+### Docs
+
+- `docs/decisions/README.md` says decision 0123 is unused (round 123 recorded none; round 127 took 0124).
 
 ## [2.2.1] - 2026-12-20
 
