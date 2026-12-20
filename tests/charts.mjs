@@ -199,12 +199,13 @@ for (const vp of [{ width: 390, height: 844 }, { width: 1280, height: 900 }]) {
         const segs = [...g.getAttribute('d').matchAll(/M([\d.]+) ([\d.]+)V([\d.]+)/g)].map((m) => [+m[1], +m[2], +m[3]]);
         for (const [x, y0, y1] of segs) for (const [n, b] of names) if (x > b.x - 1 && x < b.x + b.width + 1 && y1 > b.y && y0 < b.y + b.height) crossed.push([n, x]);
       }
+      if (f.hasAttribute('data-table')) continue;   /* showing its table: the drawing is not laid out */
       for (const m of f.querySelectorAll('.s4-chart-mark')) { const b = m.getBBox(), r = +((m.getAttribute('d').match(/a([\d.]+)/) || [0, 0])[1]); if (r) ends.push({ len: +b.width.toFixed(1), r }); }
     }
-    return { crossed, ends, worst: Math.max(...ends.map((e) => e.r / e.len)) };
+    return { crossed, ends, worst: Math.max(...ends.map((e) => e.r / e.len)), over: ends.filter((e) => e.r > e.len / 2 + 0.15) };   /* the path's numbers are at a tenth of a pixel */
   });
   expect(!bars.crossed.length, `${vp.width}: no axis line or gridline runs through a bar's name`, bars.crossed);
-  expect(bars.worst <= 0.5001, `${vp.width}: a bar's round end is at most half its length (worst ${bars.worst.toFixed(2)}; shortest bar ${Math.min(...bars.ends.map((e) => e.len))}px)`, bars.ends);
+  expect(bars.ends.length > 5 && !bars.over.length, `${vp.width}: a bar's round end is at most half its length (${bars.ends.length} round ends; worst ${bars.worst.toFixed(2)} of its length; shortest bar ${Math.min(...bars.ends.map((e) => e.len))}px)`, bars.over);
   const wrapped = await p.evaluate(() => { const f = document.querySelector('.s4-chart[data-chart][data-type="bar"]'); return { tspans: f.querySelectorAll('tspan').length, w: f.clientWidth }; });
   note(`${vp.width}: the bar chart with long names is ${wrapped.w}px wide; ${wrapped.tspans ? wrapped.tspans + ' name lines above their bars' : 'names beside their bars'}`);
   await ctx.close();
