@@ -1,0 +1,20 @@
+{
+ "version": "2.2.1",
+ "from": "2.2.0",
+ "date": null,
+ "major": false,
+ "summary": "Orion 2.2.1: a row you pick on glass (a checked menu item, a combobox's chosen option, a selected list, tree or table row in a dialog, sheet or panel) is solid, the inverted neutral (inverse-surface, words inverse-on-surface; decision 0125), instead of the see-through tint 2.2.0 gave it, which was only 1.2 to 1.3:1 from the glass. Orion does it; nothing public was renamed or removed. A judgment item points at app CSS that painted its own selected rows on glass.",
+ "renames": [],
+ "removals": [],
+ "judgment": [
+  {
+   "id": "2.2.1-pick-on-glass",
+   "decision": "0125",
+   "title": "A row you pick on glass is solid, the inverted neutral",
+   "what": "Inside glass (a menu, a combobox's list, a dialog, a panel, a modal rail) a checked or selected row now wears inverse-surface with inverse-on-surface words, icons and ring, 5:1 or more from the glass over any backdrop. Orion does this itself; review app CSS that gave such rows its own see-through fill (on-surface or the accent at --s4-glass-fill-selected-opacity, or any color-mix with transparent): the page checker now fails a picked row on glass that is see-through, under 3:1 from the glass at the worst backdrop, or with words under 7:1.",
+   "find": {"text": ["(aria-selected|aria-current|aria-checked|data-picked)[^\\n]*(glass-fill-selected-opacity|transparent\\))"]}
+  }
+ ],
+ "fixed": [],
+ "fixed_github": []
+}

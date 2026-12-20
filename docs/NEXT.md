@@ -5,7 +5,7 @@
 Read [`spec.md`](spec.md) for every rule that holds today, by topic (round 0074), [`framework.md`](framework.md) for how the
 system fits together and [`decisions/README.md`](decisions/README.md) for where each rule came from. The full log up to 2026-11-13 is in [`history/NEXT-2026-10-to-11-13.md`](history/NEXT-2026-10-to-11-13.md).
 
-**Orion 2.2.0 is released (2026-12-19): `releases/2.2.0/`, `orion.skill` re-packaged, `migrations/2.2.0.json` (the extras pack, the legacy unfold token removed, the selection language). `package.json` stays 2.2.0 until the next change picks 2.2.1 or 2.3.0.**
+**Orion 2.2.1 is released (2026-12-20): `releases/2.2.1/`, `orion.skill` re-packaged, `migrations/2.2.1.json` (a row you pick on glass is solid, the inverted neutral, decision 0125). 2.2.0 (2026-12-19) is in `releases/2.2.0/`. `package.json` stays 2.2.1 until the next change picks 2.2.2 or 2.3.0.**
 
 ## The plan of 2026-12-19: done
 
@@ -13,6 +13,24 @@ The owner's plan ("continue the plan", 2026-12-19) is finished: GitHub #24 to #3
 built in rounds 116 to 127 (decisions 0115 to 0124) and are closed (#23 declined as a defect and documented). It shipped
 as 2.2.0. There is no plan queued after it: Orion is in maintenance (PLAN.md), and work comes from `from-app` issues and
 the owner's own requests.
+
+## Now (2026-12-20, round 129, branch `round129/glass-pick`): a pick you can see on glass, released as 2.2.1
+
+The owner on the menu page (Mono, dark, Sort By open over the white tile, "Due Date" checked and nearly invisible): "I like
+how it looked before where it was clear what you selected. Find a solution that works for everything." Decision
+[0125](decisions/0125-a-pick-you-can-see-on-glass.md), amending 0124 (rows on glass were a see-through tint) and 0043: a row
+you pick on glass (a checked menu radio or check item, a combobox's chosen option, a selected list, tree or table row in a
+dialog, sheet, panel or modal rail) is solid, the inverted neutral, `inverse-surface` with `inverse-on-surface` words, icons
+and ring (glass.css sets `--_pick` and `--_pick-on`; each row reads them). Measured over every backdrop: 5.03:1 at worst from
+the glass (Mono 6.49 light, 6.24 dark over white), words 7.04:1 at worst (Mono 12.1, 11.6); the thin tint was 1.15 to 1.29:1.
+The direction first named, the tab's strong neutral made solid, measured 1.00:1 from dark glass over white (the owner's own
+case) with words 6.2:1, so it was rejected; no check mark was needed. `check:glass` proves it (291 schemes per mode at
+standard, medium and high contrast, every tint); the page checker fails a see-through or faint pick on glass
+(`bad-glass-pick-thin.html`, `bad-glass-pick-faint.html`). Released as 2.2.1 the way 2.2.0 was (`node scripts/release.mjs`),
+no tag (0075). **Room:** the site stylesheet is at 45053 of 45056 bytes gzip; the next change to it wins room first.
+**Not changed:** a disabled selected list row on glass keeps dimmed `on-surface` words on the solid pick (rare; no room in the
+site stylesheet). **Next:** the owner looks at the menu page, a combobox and a panel's list at 390 in dark; the open question about the
+faint checked menu item (below) is answered.
 
 ## Now (2026-12-19, round 128, branch `round128/release`): Orion 2.2.0 released
 
@@ -30,21 +48,19 @@ icon button docs said a selected toggle "swaps shape"; the code keeps a selected
 READMEs, CSS comments and skill reference now say so. No git tag or GitHub release: none was ever made (decision 0075:
 nothing depends on tags; releases are the pinned folders).
 
-**Open questions for the owner** (gathered 2026-12-19; none decided):
+**Open questions for the owner** (gathered 2026-12-19; the faint checked menu item on glass was answered by 2.2.1, decision 0125; the rest are not decided):
 
-1. **Menus on glass:** a checked menu item is faint, 1.2 to 1.3:1 from the glass, because the strong neutral would drop
-   the words under 4.5:1 there. Recommendation: add a check mark to menu radio items.
-2. **The extras pack's name:** "extras" can still be renamed before apps depend on it.
-3. **Charts:** should charts already on screen at load also play the reveal (default: no)? Keep the pack as a layer on
+1. **The extras pack's name:** "extras" can still be renamed before apps depend on it.
+2. **Charts:** should charts already on screen at load also play the reveal (default: no)? Keep the pack as a layer on
    the data pack? Mirror charts right to left (amends 0058)? Which of the two meters stays?
-4. **site.html's header** wraps to two rows at 390 with CI's fonts.
-5. **`content-visibility: auto`** on long views, for speed.
-6. **`theme-color` metas with `media`** are not updated by core.js on sites with a theme switch. Recommendation: core.js
+3. **site.html's header** wraps to two rows at 390 with CI's fonts.
+4. **`content-visibility: auto`** on long views, for speed.
+5. **`theme-color` metas with `media`** are not updated by core.js on sites with a theme switch. Recommendation: core.js
    updates them.
-7. **Unstyled lists in a pane:** the gallery, data-table and desktop-app templates put a bare list in a pane.
-8. **check:accent's fixed random sequence** (the picture quantizer's seed). Recommendation: keep it.
-9. **Title Case small words** (the writing guide's list). Recommendation: keep it.
-10. **The meal-plan app's `sw.js`** cache list needs the extras pack's two files once that app upgrades.
+6. **Unstyled lists in a pane:** the gallery, data-table and desktop-app templates put a bare list in a pane.
+7. **check:accent's fixed random sequence** (the picture quantizer's seed). Recommendation: keep it.
+8. **Title Case small words** (the writing guide's list). Recommendation: keep it.
+9. **The meal-plan app's `sw.js`** cache list needs the extras pack's two files once that app upgrades.
 
 **Next:** the owner downloads the re-packaged skill and answers the questions above; each answer becomes its own round.
 

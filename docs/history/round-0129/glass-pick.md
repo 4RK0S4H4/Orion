@@ -57,3 +57,11 @@ The site stylesheet has 3 bytes left: the next change to it wins room first.
 - A disabled selected list row on glass (rare) keeps 0124's disabled words (`on-surface` dimmed) on the solid pick: dim on
   dark in light mode. A disabled menu item and combobox option are handled; the list had no room in the site stylesheet.
 - A table on glass reads `on-surface-variant` in a few cells; tables do not sit on glass in Orion's patterns.
+
+## Release 2.2.1 (2026-12-20)
+Cut the way 2.2.0 was (round 128): the CHANGELOG entry is `## [2.2.1] - 2026-12-20` (Fixed: the pick on glass and its
+proofs); `migrations/2.2.1.json` (nothing renamed or removed; one judgment item, `2.2.1-pick-on-glass`, finds app CSS that
+gave selected rows on glass a see-through fill); `package.json` 2.2.1; `npm run build`, `node scripts/release.mjs --date
+2026-12-20` (`releases/2.2.1/`, latest 2.2.1), `npm run build` twice (the second changed nothing), `npm run check` 15 of 15;
+NEXT.md (a Now section, question 1 of 2.2.0's list answered and removed), PLAN.md, README phase row 41; the skill
+re-packaged. No git tag or GitHub release (decision 0075; none exist).
