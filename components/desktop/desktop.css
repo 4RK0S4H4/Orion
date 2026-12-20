@@ -34,9 +34,6 @@
     overflow: hidden;
     overscroll-behavior: none;
   }
-  /* a window never scrolls as a whole (its panes do), so the page keeps no scrollbar gutter: the title bar and its window
-     controls reach the window's end edge (base.css keeps the gutter for pages that scroll, decision 0127) */
-  :where(html:has(> body > .s4-app[data-window])) { scrollbar-gutter: auto; }
   .s4-app[data-window] > .s4-titlebar { grid-column: 1 / -1; grid-row: 1; }
   .s4-app[data-window] > .s4-nav-rail { grid-row: 2 / -1; position: relative; top: auto; align-self: stretch; block-size: auto; }
   .s4-app[data-window] > .s4-app-body { grid-row: 2; min-block-size: 0; overflow-y: auto; overscroll-behavior: contain; }

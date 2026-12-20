@@ -39,9 +39,14 @@ scrollbar's look and the text selection color are the owner's lab (GitHub #36) a
   cursor back, as the search bar's does).
 - **`::target-text`** (the words a `#:~:text=` link points at) wears the accent's container pair. When the owner picks the
   selection color (GitHub #36), it follows that.
-- **A stable gutter:** `scrollbar-gutter: stable` on the root where there is a pointer (`@media (hover: hover)`; a touch
-  screen's scrollbars overlay, and a gutter there would only narrow a phone-sized desktop test), so a view that grows past the window never shifts the page
-  15px sideways on Windows or Linux. Overlay scrollbars (macOS, iOS, Android) take no room, so nothing changes there.
+- **A stable gutter in app shells:** `scrollbar-gutter: stable` on the root of a page whose body holds an `.s4-app`, where
+  there is a pointer (`@media (hover: hover)`), so a view that grows past the window never shifts the shell 15px sideways
+  on Windows or Linux. Overlay scrollbars (macOS, iOS, Android) take no room, so nothing changes there. Not on a touch screen
+  (a gutter there only narrowed a phone-sized desktop test by 15px), not in a desktop window (`data-window` never scrolls
+  as a whole; the gutter left a 15px strip beside its title bar, so Close was not in the window's corner), not on a website:
+  with the gutter Chrome sizes `vw` without it once styles are worked out again, so the fluid site type reflowed by a pixel
+  at the first click (the scrollbars pass caught it on the landing, pricing and hub pages). A website loads no dialogs; a
+  site that does shifts 15px while one is open.
 - **A modal locks the page:** `html:has(:modal) { overflow: hidden }`. The wheel or a finger outside a modal dialog or panel
   no longer scrolls the page behind the scrim; with the stable gutter nothing shifts. A modeless panel (`data-modeless`) is
   not `:modal` and leaves the page live. The phone panel's swipe down is its own touch drag and still closes it.
@@ -72,7 +77,7 @@ inverted pick: dark on dark, about 1.1:1. A disabled pick now dims the pick's ow
 
 ## What the scrollbars showed
 The first CI run with scrollbars on found: the stable gutter left a 15px strip beside a desktop window's title bar, so Close
-was not in the window's corner (fixed: a page whose `.s4-app[data-window]` is the window keeps no gutter, desktop.css); every
+was not in the window's corner (fixed: the gutter is an app shell's, never a window's or a website's, see above); every
 motion check counted the page's own scrollbar thumb, which changes at once when a page grows or a modal locks it; a table
 wrap's scrollbar made its cells read as tucked into its corner; a collapsed desktop rail whose rows overflow showed a thin
 scrollbar that took 11 of its 60px, cut its rows' badges and reflowed them as the edge moved (fixed: the rail's items hide their
@@ -99,8 +104,8 @@ What a classic scrollbar covers, and its square track in a round corner, is #37'
 
 ## Bends
 - One `box-shadow` (autofill), recorded above as 0104's only exception.
-- The page gutter is kept on every page, a site's too: on a short page on Windows a 15px strip of the page color sits where
-  the scrollbar would be.
+- An app shell keeps its page gutter even when its view is short: on Windows a 15px strip of the page color sits where the
+  scrollbar would be. The rail's items show no scrollbar (they scroll by wheel, finger and keyboard).
 - `html:has(:modal)` asks the browser to watch the root for a modal; it changes only when a modal opens or closes.
 
 ## Not built here

@@ -41,6 +41,15 @@ All in `base.css` unless named; what each does and why is in decision 0127 and s
 - A rail item gets `data-tooltip` while the rail is collapsed; tooltip.js binds it at load, and one set later (the rail
   collapsed by the person) is bound by `S4.init(item)` a microtask later. tooltip.js shows nothing once the tip is taken off.
 
+## What the scrollbars pass found
+Each CI run with scrollbars on found something the hidden scrollbars had hidden: the gutter beside a desktop window's title bar,
+the root's thumb counted as a snap by every motion check, a table wrap's scrollbar read as a cell tucked into its corner, a
+collapsed desktop rail whose thin scrollbar cut its rows, the lanes of a board cut by the board's edge as the rail moved, and
+(found with a diagnostic that names the words that moved and the boxes that changed size) the fluid type of the landing,
+pricing and hub pages reflowing by a pixel at the first click: with `scrollbar-gutter: stable` on the root Chrome sizes `vw`
+without the gutter once styles are worked out again. The gutter is now the app shell's only (app.css). The diagnostic stays
+in midmotion.mjs's report of a snap in more than ten places.
+
 ## Checks
 `skill/orion/scripts/native.mjs` (fixtures in the decision). The autofill rule cannot make a browser autofill, so it copies the
 page's own `:autofill` rules (in their layers and media) onto a probe attribute, applies them to the first Orion field and

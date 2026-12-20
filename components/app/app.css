@@ -14,6 +14,11 @@
    Public knobs: --s4-content-max (content width cap), and --s4-app-inset-bottom (read it to float something above the
    nav bar, e.g. a FAB or a floating toolbar). */
 @layer s4.components {
+  /* the page keeps its scrollbar's room (decision 0127), so a view that grows past the window never shifts the shell 15px
+     sideways on Windows or Linux; only with a pointer (a touch screen's scrollbars overlay and take none), never in a desktop
+     window (it never scrolls as a whole, and Close stays in its corner), never on a website (its fluid type is sized by the
+     window's width) */
+  @media (hover: hover) { :where(html:has(> body > .s4-app:not([data-window]))) { scrollbar-gutter: stable; } }
   .s4-app {
     container: s4-app / inline-size;
     display: grid;
