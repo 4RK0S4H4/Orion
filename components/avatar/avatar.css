@@ -46,13 +46,12 @@
      avatar sits on (--s4-surface-here: a card's, a pane's, a dialog's; the page's otherwise). It sits inside the disc,
      touching its rim at the bottom end, so the disc's own clip never cuts it; the ring past the rim is that same surface. */
   .s4-avatar[data-status]::after {
-    --_d: max(var(--s4-space-2), calc(var(--_size) * 0.28));
     content: "";
     position: absolute;
-    inset-inline-end: calc((var(--_size) - var(--_d)) * 0.1464);   /* (1 - cos 45°) / 2 of the room: the rim at 45° */
-    bottom: calc((var(--_size) - var(--_d)) * 0.1464);
-    width: var(--_d);
-    height: var(--_d);
+    inset-inline-end: calc(var(--_size) * 0.1054);   /* (1 - cos 45°) / 2 of what the dot leaves (72% of the disc): the rim at 45° */
+    bottom: calc(var(--_size) * 0.1054);
+    width: max(var(--s4-space-2), calc(var(--_size) * 0.28));
+    aspect-ratio: 1;
     border-radius: var(--md-sys-shape-corner-full);
     background: var(--md-sys-color-on-surface-variant);
     box-shadow: 0 0 0 2px var(--s4-surface-here, var(--md-sys-color-surface));
