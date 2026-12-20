@@ -65,3 +65,9 @@ gave selected rows on glass a see-through fill); `package.json` 2.2.1; `npm run 
 2026-12-20` (`releases/2.2.1/`, latest 2.2.1), `npm run build` twice (the second changed nothing), `npm run check` 15 of 15;
 NEXT.md (a Now section, question 1 of 2.2.0's list answered and removed), PLAN.md, README phase row 41; the skill
 re-packaged. No git tag or GitHub release (decision 0075; none exist).
+
+CI on the release commit: `test:builds` (site-checker) failed all five test builds of round 125 with "stamped Orion 2.2.0 but
+loads Orion 2.2.1": they run beside today's skill assets, so a version bump makes their stamp stale, as for any app. Their
+`<meta name="orion">` now says 2.2.1, the one line `upgrade.mjs --write` changes in them (nothing else in 2.2.1 applies to
+them). The next release bumps them the same way. A Firefox run of the desktop template's menubar menu not showing (suite
+firefox 2/4) passed on the first push and is the known WebKit/Firefox timing family.
