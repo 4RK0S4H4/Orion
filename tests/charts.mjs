@@ -3,7 +3,9 @@
    1. every chart of components/charts/charts.html is drawn by the pack (data-drawn), named and described, focusable (but a
       spark), with its numbers as a table;
    2. color: each series 3:1 or more from the pane it sits on, light and dark, with no seed (the quiet palette) and with a
-      seed (the kit's series); a series keeps its color when the legend switches another off;
+      seed (the kit's series); a series keeps its color when the legend switches another off; with no seed the colors drawn
+      are exactly the quiet palette the color kit finds (tokens --s4-series-quiet-2 … 6 in series.css; round 134), light,
+      dark and high contrast;
    3. look: Inter with tabular figures, quiet gridlines (half strength), columns 16 wide with fully round data ends, a line
       that never passes a value (its box inside its points), a donut's parts with round ends;
    4. access: arrow keys move point to point and the glass readout follows (Home, End, Escape); a click shows the readout
@@ -20,7 +22,8 @@ import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, extname, resolve } from 'node:path';
-import * as Q from '../skill/orion/scripts/quiet.mjs';   /* waits on the page's own state, not fixed sleeps (issue #30) */
+import * as Q from '../skill/orion/scripts/quiet.mjs';
+import { loadKit, quietPalettes } from '../scripts/build-series.mjs';   /* waits on the page's own state, not fixed sleeps (issue #30) */
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 let pw;
@@ -70,6 +73,18 @@ async function seriesContrast(p, label) {
   return r;
 }
 
+/* round 134 (GitHub #40): the quiet palette moved into tokens; the colors drawn with no seed must be exactly the kit's */
+const QUIET = (() => { const T = JSON.parse(readFileSync(join(root, 'tokens/tokens.json'), 'utf8')).tokens; return quietPalettes(T, loadKit(T).kit); })();
+const rgbOf = (h) => `rgb(${[1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)).join(', ')})`;
+async function quietDrawn(p, r, dark, hc) {
+  const mode = (dark ? 'dark' : 'light'), pal = QUIET[hc ? (dark ? 'dark-high-contrast' : 'high-contrast') : mode];
+  const want = pal.slice(1).map(rgbOf), primary = await p.evaluate(() => { const d = document.createElement('i'); d.style.color = 'var(--md-sys-color-primary)'; document.body.append(d); const c = getComputedStyle(d).color; d.remove(); return c; });
+  /* every slot, also those the reference page draws no mark for: a probe inside a chart wears --_c2 … 6 */
+  const slots = await p.evaluate(() => { const f = document.querySelector('.s4-chart[data-chart]'); return [2, 3, 4, 5, 6].map((i) => { const d = document.createElement('i'); d.style.color = `var(--_c${i})`; f.append(d); const c = getComputedStyle(d).color; d.remove(); return c; }); });
+  const allowed = new Set([primary, ...want]), stray = r.colors.filter((c) => !allowed.has(c));
+  expect(!stray.length && slots.every((c, i) => c === want[i]), `${mode}${hc ? ' high contrast' : ''}, no seed: series 2 to 6 are exactly the quiet palette (${pal.slice(1).join(' ')}) and every mark drawn is the accent or one of them`, { stray, slots, want, drawn: r.colors });
+}
+
 console.log('1. every chart is drawn by the pack, named, described and has its table');
 {
   const { ctx, p, errs } = await open();
@@ -92,7 +107,11 @@ console.log('1. every chart is drawn by the pack, named, described and has its t
 console.log('2. color: 3:1 on the pane, light and dark, without and with a seed; a series keeps its color');
 for (const dark of [false, true]) {
   const { ctx, p } = await open({ dark });
-  await seriesContrast(p, `${dark ? 'dark' : 'light'}, no seed`);
+  const quiet = await seriesContrast(p, `${dark ? 'dark' : 'light'}, no seed`);
+  await quietDrawn(p, quiet, dark, false);
+  await p.evaluate(() => document.documentElement.setAttribute('data-contrast', 'high')); await Q.quiet(p);
+  await quietDrawn(p, await seriesContrast(p, `${dark ? 'dark' : 'light'} high contrast, no seed`), dark, true);
+  await p.evaluate(() => document.documentElement.removeAttribute('data-contrast')); await Q.quiet(p);
   await p.evaluate(() => S4.theme({ seed: '#0b57d0' })); await p.waitForFunction(() => getComputedStyle(document.documentElement).getPropertyValue('--s4-series-2').trim().length > 0, null, { timeout: 8000 }).catch(() => {});
   await Q.quiet(p);
   const vars = await p.evaluate(() => [2, 3, 4, 5, 6].map((i) => getComputedStyle(document.documentElement).getPropertyValue('--s4-series-' + i).trim()));

@@ -22,6 +22,7 @@ All notable changes to Orion are recorded here. The format follows [Keep a Chang
   patterns, the hub said 10).
 
 ### Changed
+- **The quiet chart palette is tokens** (round 134, GitHub #40): `components/charts/series.css` is now generated as `--s4-series-quiet-2…6` on the root in `@layer s4.tokens`, the way `gray.css` is, and the charts pack reads `var(--s4-series-N, var(--s4-series-quiet-N))`. Every color is the same (`check:charts` prints the same result before and after; `test:charts` compares the drawn colors with the palette). The five tokens are new public names; nothing was renamed or removed.
 - Small icons are whole (decision 0128): below 32px an icon whose half tone is a piece of its one shape (a heart, a play
   triangle, a bell, a check's arm) is drawn whole; backdrop icons (a check in a circle) and line icons keep both tones. Search
   is a line magnifier at every size, like the arrows and chevrons.
@@ -31,6 +32,10 @@ All notable changes to Orion are recorded here. The format follows [Keep a Chang
   (`bad-badge-spill.html`) and a site menu that shows a second filled action when open (`bad-site-menu-fills.html`), and warns
   on a small word capitalised in a label (`loud-title-case.html`). `check:words` fails a component page label that is not
   Title Case. `check:bundle` fails a stale count in the hub, `SKILL.md` or `framework.md`.
+
+### Docs
+
+- `docs/decisions/README.md` says decision 0123 is unused (round 123 recorded none; round 127 took 0124).
 
 ## [2.2.1] - 2026-12-20
 

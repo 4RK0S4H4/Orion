@@ -1,17 +1,17 @@
 /* The charts pack (decision 0118): what a chart with data-chart adds to the chart's own look (components/chart/chart.css).
    Series wear --_c1 … 6: 1 is the accent, 2 to 6 the seed's series (--s4-series-2 … 6, written by the color kit) or, with
-   no seed, the quiet palette (--_q2 … 6, series.css). Gridlines are quiet, the zero line is the one firm line, ends are
+   no seed, the quiet palette (--s4-series-quiet-2 … 6, tokens in series.css). Gridlines are quiet, the zero line is the one firm line, ends are
    round, numbers are Inter's tabular figures, and text never wears a series color. A chart first seen after the page's
    first drawing is revealed (Reveal: marks grow from their baseline, a line is uncovered from its start, a ring turns in);
    under reduced motion it is simply there. */
 @layer s4.components {
   .s4-chart[data-chart] {
     --_c1: var(--md-sys-color-primary);
-    --_c2: var(--s4-series-2, var(--_q2));
-    --_c3: var(--s4-series-3, var(--_q3));
-    --_c4: var(--s4-series-4, var(--_q4));
-    --_c5: var(--s4-series-5, var(--_q5));
-    --_c6: var(--s4-series-6, var(--_q6));
+    --_c2: var(--s4-series-2, var(--s4-series-quiet-2));
+    --_c3: var(--s4-series-3, var(--s4-series-quiet-3));
+    --_c4: var(--s4-series-4, var(--s4-series-quiet-4));
+    --_c5: var(--s4-series-5, var(--s4-series-quiet-5));
+    --_c6: var(--s4-series-6, var(--s4-series-quiet-6));
     font-variant-numeric: tabular-nums;
   }
   .s4-chart[data-chart] > .s4-chart-plot { position: relative; }
