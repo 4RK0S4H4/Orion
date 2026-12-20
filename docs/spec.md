@@ -678,8 +678,8 @@ Do, then offer Undo, instead of "Are you sure?".
 - `.s4-meter` is a labelled track; `.s4-board` is lanes of cards (Alt+arrows, add in place, never drag-only). [0063]
 - In tables an empty resting checkbox is a quiet dot. [0063]
 - Charts: one series accent, several `--s4-chart-1…6`, a table view always, columns at most 16 wide. [0051, 0070]
-- **A bar's round end takes at most half its length** (both chart packs): a short bar is a short bar with round corners,
-  never a half disc. **A name above its bar is never crossed by a line:** the axis and gridlines break where they would run
+- **A bar's round end takes at most half its length** (both chart packs), and a bar shorter than its thickness takes a
+  square end with corners a quarter of its length: a short bar is a stub, never a half disc. **A name above its bar is never crossed by a line:** the axis and gridlines break where they would run
   through a bar's name (`npm run test:charts` measures both at 390 and 1280). [round 132, GitHub #38]
 - **An avatar's status dot** is `--s4-color-success` (online), `error` (busy) or `on-surface-variant` (away), never the
   accent (in Mono it was black); it sits inside the disc touching its rim at the bottom end (the disc's clip never cuts it)

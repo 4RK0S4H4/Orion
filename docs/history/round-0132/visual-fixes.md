@@ -6,9 +6,11 @@ of 2.2.0 and 2.2.1 found at 390 wide, each with its cause, the fix and what prov
 1. **Bar chart names on the zero axis, short bars as half discs.** Cause: in the charts pack a name too long for the side of
    its bar sits above it at x 2, where the zero line is drawn (x 2), so the line ran through its first letter; a bar's round
    end had a radius of half its thickness even when the bar was shorter than that, so $72 and $60 were half discs. Fix: the
-   axis and gridlines are paths that break over each name above a bar, and a bar's round end takes at most half its length
-   (the data pack's bars and columns too). Proof: `test:charts` at 390 and 1280 fails a line through a name and a round end
-   over half its bar.
+   axis and gridlines are paths that break over each name above a bar, and a bar's round end takes at most half its length;
+   a bar shorter than its thickness takes a square end with corners a quarter of its length (the data pack's bars and columns
+   too). The first publish only capped the end at half the length, and the published page still drew $60 as a near half disc
+   (14px long, 16px thick), so the square end below the thickness followed. Proof: `test:charts` at 390 and 1280 fails a line
+   through a name, a round end over half its bar, and a short bar's corners over a quarter of its length.
 2. **Stepper done dot.** Cause: the dot drew `check`, a check inside a circle, so it read as a circle in a circle, and the
    page said "dark" for a dot that is light in dark mode. Fix: a new name, `tick`, the plain check (Solar `check`; Phosphor
    `check` without its tinted square), in the dot's `inverse-on-surface`; the page text says what done looks like in light,

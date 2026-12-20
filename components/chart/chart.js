@@ -39,9 +39,9 @@
   }
   function color(i, n) { return n === 1 ? 'var(--md-sys-color-primary)' : 'var(--s4-chart-' + (i + 1) + ')'; }
   function svgEl(tag, attrs, parent) { var e = document.createElementNS(NS, tag); for (var k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
-  /* a column with a rounded data end and a square foot; the rounding takes at most half its length (a short bar is never a half disc) */
-  function column(x, y, w, h, r) { r = Math.min(r, w / 2, h / 2); return 'M' + x + ' ' + (y + h) + 'V' + (y + r) + 'q0 ' + (-r) + ' ' + r + ' ' + (-r) + 'h' + (w - 2 * r) + 'q' + r + ' 0 ' + r + ' ' + r + 'V' + (y + h) + 'Z'; }
-  function barH(x, y, w, h, r) { r = Math.min(r, h / 2, w / 2); return 'M' + x + ' ' + y + 'h' + (w - r) + 'q' + r + ' 0 ' + r + ' ' + r + 'v' + (h - 2 * r) + 'q0 ' + r + ' ' + (-r) + ' ' + r + 'H' + x + 'Z'; }
+  /* a column with a rounded data end and a square foot; the rounding takes at most half its length, a quarter when it is shorter than it is thick (a short bar is a stub, never a half disc) */
+  function column(x, y, w, h, r) { r = Math.min(r, w / 2, h < w ? h / 4 : h / 2); return 'M' + x + ' ' + (y + h) + 'V' + (y + r) + 'q0 ' + (-r) + ' ' + r + ' ' + (-r) + 'h' + (w - 2 * r) + 'q' + r + ' 0 ' + r + ' ' + r + 'V' + (y + h) + 'Z'; }
+  function barH(x, y, w, h, r) { r = Math.min(r, h / 2, w < h ? w / 4 : w / 2); return 'M' + x + ' ' + y + 'h' + (w - r) + 'q' + r + ' 0 ' + r + ' ' + r + 'v' + (h - 2 * r) + 'q0 ' + r + ' ' + (-r) + ' ' + r + 'H' + x + 'Z'; }
 
   function draw(el, data) {
     if (S4.charts && el.hasAttribute('data-chart')) return S4.charts.draw(el, data);   /* the charts pack draws a chart that asks for it (decision 0118) */

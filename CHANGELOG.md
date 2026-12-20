@@ -14,7 +14,7 @@ All notable changes to Orion are recorded here. The format follows [Keep a Chang
 
 ### Fixed
 - Round 132 (GitHub #38, the review of 2.2): a bar chart's names above their bars are no longer crossed by the axis or a
-  gridline, and a short bar's round end takes at most half its length (no more half discs), in both chart packs. The
+  gridline, and a bar's round end takes at most half its length and a bar shorter than its thickness takes a square end (no more half discs), in both chart packs. The
   stepper's done dot is a plain check (`tick`, a new icon name; `check` stays the check in a circle), and the stepper page
   says what done looks like in dark and Mono. An avatar's presence dot is the success color (it was the accent: black in
   Mono), sits inside the disc so the disc never cuts it, and is ringed in the surface the avatar sits on. A badge host in a

@@ -52,7 +52,9 @@
   /* a bar with its data end fully round and its base square: up (a column) or along (a bar, toward the inline end); the
      round end takes at most half the bar's length, so a short bar is a short bar with round corners, never a half disc */
   function barPath(x, y, w, h, up, round) {
-    var r = round ? Math.min(up ? w : h, up ? h : w) / 2 : 0;
+    /* a round end as wide as the bar is half its thickness; a bar shorter than its thickness takes a square end with small
+       corners (a quarter of its length), so a short bar reads as a stub, never a half disc (GitHub #38) */
+    var len = up ? h : w, th = up ? w : h, r = round ? (len < th ? len / 4 : th / 2) : 0;
     if (!r) return 'M' + r1(x) + ' ' + r1(y) + 'h' + r1(w) + 'v' + r1(h) + 'h' + r1(-w) + 'Z';
     if (up) return 'M' + r1(x) + ' ' + r1(y + h) + 'V' + r1(y + r) + 'a' + r1(r) + ' ' + r1(r) + ' 0 0 1 ' + r1(r) + ' ' + r1(-r) + 'h' + r1(w - 2 * r) + 'a' + r1(r) + ' ' + r1(r) + ' 0 0 1 ' + r1(r) + ' ' + r1(r) + 'V' + r1(y + h) + 'Z';
     return 'M' + r1(x) + ' ' + r1(y) + 'H' + r1(x + w - r) + 'a' + r1(r) + ' ' + r1(r) + ' 0 0 1 ' + r1(r) + ' ' + r1(r) + 'v' + r1(h - 2 * r) + 'a' + r1(r) + ' ' + r1(r) + ' 0 0 1 ' + r1(-r) + ' ' + r1(r) + 'H' + r1(x) + 'Z';
