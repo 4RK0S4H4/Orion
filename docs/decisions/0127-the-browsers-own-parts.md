@@ -45,10 +45,11 @@ scrollbar's look and the text selection color are the owner's lab (GitHub #36) a
   (a gutter there only narrowed a phone-sized desktop test by 15px), not in a desktop window (`data-window` never scrolls
   as a whole; the gutter left a 15px strip beside its title bar, so Close was not in the window's corner), not on a website:
   with the gutter Chrome sizes `vw` without it once styles are worked out again, so the fluid site type reflowed by a pixel
-  at the first click (the scrollbars pass caught it on the landing, pricing and hub pages). A website loads no dialogs; a
-  site that does shifts 15px while one is open.
+  at the first click (the scrollbars pass caught it on the landing, pricing and hub pages).
 - **A modal locks the page:** `html:has(:modal) { overflow: hidden }`. The wheel or a finger outside a modal dialog or panel
-  no longer scrolls the page behind the scrim; with the stable gutter nothing shifts. A modeless panel (`data-modeless`) is
+  no longer scrolls the page behind the scrim. While it is locked the page keeps the scrollbar's room (`scrollbar-gutter:
+  stable`; not in a desktop window, which has no scrollbar and whose Close must stay in its corner), so nothing behind the
+  scrim shifts 15px (the scrollbars pass caught every component page with a dialog doing it). A modeless panel (`data-modeless`) is
   not `:modal` and leaves the page live. The phone panel's swipe down is its own touch drag and still closes it.
 - **Orion tooltips instead of `title`:** a collapsed nav rail's items and milestones carry `data-tooltip` (the glass
   tooltip, on hover, keyboard focus and a long press) instead of `title` (the browser's gray box after a second, never on
