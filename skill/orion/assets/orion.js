@@ -107,17 +107,17 @@
     /* Decision 0073 (issue 77): measure again when something no ResizeObserver sees changes (dir, language, a type or
        density dial, the theme, a loaded font); fn runs at most once a frame, after layout. */
     onLayoutChange: function (fn) { layoutFns.push(fn); },
-    /* labels that change under a moving pill (0112, 0114): copies items' content (no ids) into layers; place(x, y) puts each on its item's box */
+    /* labels that change under a moving pill (0112, 0114): copies items' content (no ids) into layers; place(x, y) puts each on its item's box, laid out as the item is */
     inkCopies: function (layers, items) {
-      var last, props = 'flex-direction justify-content align-items text-align overflow-wrap row-gap column-gap padding-top padding-right padding-bottom padding-left font-family font-size font-weight line-height letter-spacing --s4-icon-size'.split(' ');
+      var last, props = 'display flex-direction justify-content justify-items align-items text-align overflow-wrap row-gap column-gap padding-top padding-right padding-bottom padding-left font-family font-size font-weight line-height letter-spacing --s4-icon-size'.split(' ');
       return function (x, y) {
         var list = items(), h = list.map(function (b) { return '<span>' + b.innerHTML.replace(/ id="[^"]*"/g, '') + '</span>'; }).join('');
         if (h != last) layers.forEach(function (l) { l.innerHTML = last = h; });
         /* every read first, then every write: one layout, not one per item (issue 24) */
         list.map(function (o) {
-          var r = o.getBoundingClientRect(), s = getComputedStyle(o), at = r.width ? 'left:' + (r.left - x) + 'px;top:' + (r.top - y) + 'px;width:' + r.width + 'px;height:' + r.height + 'px' : 'display:none';
+          var r = o.getBoundingClientRect(), s = getComputedStyle(o), at = 'left:' + (r.left - x) + 'px;top:' + (r.top - y) + 'px;width:' + r.width + 'px;height:' + r.height + 'px';
           props.forEach(function (p) { var v = s.getPropertyValue(p); if (v) at += ';' + p + ':' + v; });
-          return at;
+          return r.width ? at : 'display:none';
         }).forEach(function (at, i) { layers.forEach(function (l) { l.children[i].style.cssText = at; }); });
       };
     },

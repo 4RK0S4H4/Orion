@@ -17,6 +17,9 @@ jobs:
       - uses: ./.github/actions/playwright
         with:
           browser: chromium
+      - name: Window geometry (debug)
+        if: matrix.run == 1
+        run: node tests/dev/win-debug.mjs
       - name: Before (the round's base, d6213f9)
         run: |
           git fetch --depth=1 origin d6213f92cf0e8e3d69f3578eb0a59c8e51f7c55e

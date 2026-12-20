@@ -124,6 +124,10 @@ const INTERACTIONS = [
   { id: 'list-detail: open item', page: 'templates/list-detail.html', kind: 'tap', target: (p) => find(p, '#rl-list .s4-list-item[aria-selected="false"]'), after: async (p) => { if (await p.evaluate(() => !!document.querySelector('.s4-split[data-open]') && innerWidth < 840)) await back(p); else await sleep(300); } },
   { id: 'list-detail: scroll list', page: 'templates/list-detail.html', kind: 'scroll', target: (p) => find(p, '#rl-list') },
   { id: 'docs: keymap layer switch', page: 'templates/docs.html', kind: 'tap', target: (p) => find(p, '.ml-keymap .s4-button-group > button[aria-pressed="false"]') },
+  /* decision 0115's question (GitHub #34): what a rail section title's padding, opening and closing with the edge on Morph,
+     costs beside the rail's own moving width; the same toggle with the titles' padding snapping (not animated) beside it */
+  { id: 'desktop-app: rail toggle', page: 'templates/desktop-app.html', kind: 'tap', info: true, target: (p) => find(p, '.s4-nav-rail [data-rail-toggle]'), after: () => sleep(300) },
+  { id: 'desktop-app: rail toggle, titles snap', page: 'templates/desktop-app.html?titles-snap', kind: 'tap', info: true, setup: (p) => p.addStyleTag({ content: '.s4-nav-rail .s4-nav-rail-title { transition: opacity var(--s4-motion-state) !important }' }), target: (p) => find(p, '.s4-nav-rail [data-rail-toggle]'), after: () => sleep(300) },
   { id: 'app stand-in: tab switch', page: 'tests/fixtures/speed-tabs.html', kind: 'tap', target: (p, c, i) => find(p, NAV, navCycle[i % 5]), after: () => sleep(300) },
   /* the same app on Orion 1.3.0, the release it ships today (releases/1.3.0): measured beside it, never held to a budget */
   { id: 'app stand-in on 1.3.0: tab switch', page: 'tests/fixtures/speed-tabs.html?orion=1.3.0', kind: 'tap', info: true, target: (p, c, i) => find(p, NAV, navCycle[i % 5]), after: () => sleep(300) },

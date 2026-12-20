@@ -1780,7 +1780,7 @@
   s4-w2 { translate: var(--_w2); }
   s4-w3 { translate: var(--_w3); background: var(--_wf); }
   s4-w4 { translate: var(--_w4); }
-  s4-w4 > * { position: absolute; display: flex; }   /* each a copy of an item, on its box with its layout and type (S4.util.inkCopies) */
+  s4-w4 > * { position: absolute; }   /* each a copy of an item, on its box with its layout and type (S4.util.inkCopies) */
 
   /* Windows high contrast and other forced-color modes: drop decorative layers, keep real borders and focus. */
   @media (forced-colors: active) {

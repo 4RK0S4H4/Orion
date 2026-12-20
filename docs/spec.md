@@ -415,7 +415,16 @@ dial value in markup (`S4.theme.audit()`). Never invent a value. [0055, 0067, 00
   tokens (`--s4-motion-<pattern>`); script only `S4.transition.<pattern>()`; components never call `element.animate()` or
   pick a spring. `npm run check:motion` rejects anything else. Never add a pattern without the owner. [0046, 0091]
 - **Only transform and opacity animate** a surface: never its size (width, height, inset, padding), clip-path, blur or
-  backdrop-filter; nothing is cloned. [0022, 0091]
+  backdrop-filter; nothing is cloned. [0022, 0091] **A fill, an ink or a highlight that slides changes size by transform
+  alone** (Ink and calm Ink take transform, translate, scale and rotate, nothing else; `check:motion` fails a size or an
+  edge on them, `tests/fixtures/bad-ink-size.html`): the button group's ink, the tabs' indicator and the nav bar's and
+  rail's highlight are moving windows (`S4.util.win`, `S4.util.winAt`, base.css: four squares, each clipped round at one
+  corner of the box and moved by translate), and a determinate progress bar slides its indicator and track by translate
+  inside the bar's own clip. [0126] **Where a size still animates, on Morph, each named here** (a shape changing, not
+  something sliding): the rail's edge (its width; the app beside it follows), a rail section title's padding, which moves
+  the rows under it with that edge (0115; it adds no layout pass of its own, the owner's call in round 130's report), a
+  standard button group's pressed button and its neighbours (padding, an icon button's width) and a slider handle
+  narrowing under the finger (4 to 2dp).
 - One transition per element at a time; a new one starts from where the old one was. Nothing longer than 300ms outside
   Loop. [0022, 0046]
 - **Nothing re-wraps mid-motion**: whatever changes size keeps its contents laid out at their end size and is clipped or
