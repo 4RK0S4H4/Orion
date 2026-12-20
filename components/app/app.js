@@ -11,6 +11,8 @@
    - Getting past the chrome (decision 0084): every app shell gets a skip link as the first Tab stop ("Skip to Content",
      hidden until it has the focus; Enter puts the focus on main). Nothing to write in markup. F6 region cycling for
      desktop apps is in desktop/desktop.js.
+   - The keyboard (decision 0127): in Chromium the shell adds interactive-widget=resizes-content to the viewport, so the
+     on-screen keyboard shortens the window instead of covering a bottom panel or the nav bar.
    - Back and Forward (decision 0076): the screen follows the URL both ways. A hash that names a view of the app (or no hash:
      the view the app started on) switches to that view when the browser's Back or Forward, the phone's Back gesture or a
      script (location.hash = '#forms') changes it; any open page closes first. */
@@ -92,10 +94,17 @@
     document.body.insertBefore(a, document.body.firstChild);
   }
 
+  /* the on-screen keyboard shortens the window (decision 0127): an app's bottom panel, nav bar and FAB stay above it on Android
+     as they do on an iPhone. Said in the viewport only where the browser knows the key (Chromium has navigator.virtualKeyboard):
+     Safari reports an unknown viewport key as an error */
+  function keyboard() {
+    var m = document.querySelector('meta[name="viewport"]');
+    if (m && navigator.virtualKeyboard && !/interactive-widget/.test(m.content)) m.content += ', interactive-widget=resizes-content';
+  }
   S4.register('app', function (scope) {
     S4.util.all(scope, '.s4-app').forEach(function (app) {
       if (!S4.util.once(app, 'app')) return;
-      if (app === document.querySelector('.s4-app')) skipLink(app);   /* one shell per page has the skip link */
+      if (app === document.querySelector('.s4-app')) { skipLink(app); keyboard(); }   /* one shell per page has the skip link */
       /* start with only the current destination's view visible */
       var cur = app.querySelector('.s4-nav-item[aria-current="page"][data-view]');
       var list = views(app);

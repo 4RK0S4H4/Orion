@@ -75,7 +75,9 @@ function autofillAudit() {
   const cs = getComputedStyle(f), box = f.closest('.s4-text-field, .s4-search'), r = f.getBoundingClientRect();
   const fill = box.matches('.s4-text-field') ? getComputedStyle(box, '::before').backgroundColor : getComputedStyle(box).backgroundColor;
   const shadow = cs.boxShadow, m = /^([a-z-]+\([^)]*\)|[a-z]+)\s+0px\s+0px\s+0px\s+([\d.]+)px\s+inset/.exec(shadow);
-  const covers = m && parseFloat(m[2]) >= Math.max(r.width, r.height) / 2 && m[1] === fill;
+  const px = (c) => { const cv = document.createElement('canvas').getContext('2d'); cv.fillStyle = c; cv.fillRect(0, 0, 1, 1); return [...cv.getImageData(0, 0, 1, 1).data]; };
+  const same = (a, b) => { const x = px(a), y = px(b); return x.every((v, i) => Math.abs(v - y[i]) <= 2); };   /* the same color, however it is written */
+  const covers = m && parseFloat(m[2]) >= Math.max(r.width, r.height) / 2 && same(m[1], fill);
   const words = cs.webkitTextFillColor;
   f.removeAttribute('data-s4-probe-autofill'); st.remove();
   if (!covers) out.push(`the field "${(f.labels && f.labels[0] ? f.labels[0].textContent : f.getAttribute('aria-label') || f.name || '').trim().slice(0, 30)}" does not keep its own fill when the browser fills it (box-shadow ${shadow.slice(0, 60)}; the field's fill ${fill}): the browser's autofill color shows as a square inside the round box. Orion lays the fill over it (:autofill, an inset box-shadow, the one 0104 allows); don't reset it (decision 0127) (autofill box)`);

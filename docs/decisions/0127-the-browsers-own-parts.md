@@ -52,9 +52,10 @@ scrollbar's look and the text selection color are the owner's lab (GitHub #36) a
   warns on a plain form that would show them.
 - **The Electron example** shows the system's edit menu on a right click in a field or on selected text: spelling
   suggestions, Undo, Redo, Cut, Copy, Paste, Select All. Orion's own menus (`data-context-menu`) keep app objects.
-- **Installed apps:** the app templates, the Showcase and the setup reference say `interactive-widget=resizes-content` (on
-  Android the keyboard shortens the window, so a bottom panel or the nav bar stays above it, as on an iPhone); a website
-  leaves it out. The installed web app example adds `mobile-web-app-capable`, `apple-mobile-web-app-capable` and
+- **Installed apps:** an app shell adds `interactive-widget=resizes-content` to the viewport where the browser knows the key
+  (app.js, Chromium: `navigator.virtualKeyboard`), so on Android the keyboard shortens the window and a bottom panel or the
+  nav bar stays above it, as on an iPhone. It is not written in the templates' meta: Safari reports an unknown viewport key
+  as an error on every load (the WebKit suite caught it). A website leaves it out. The installed web app example adds `mobile-web-app-capable`, `apple-mobile-web-app-capable` and
   `apple-mobile-web-app-status-bar-style: default` (the page starts under the status bar's own band; `black-translucent`
   would draw white status words over a light page).
 - **Left native on purpose** (written in the spec so nobody "fixes" it): the overlay scroll indicators of iOS and macOS,
@@ -67,6 +68,16 @@ scrollbar's look and the text selection color are the owner's lab (GitHub #36) a
 A disabled, selected list row on glass kept the dimmed `on-surface` words of an ordinary disabled row on 0125's solid
 inverted pick: dark on dark, about 1.1:1. A disabled pick now dims the pick's own word color (`--_pick-on`, so on glass
 `inverse-on-surface` at the disabled opacity: 3.1:1 light, 2.1:1 dark in Mono, where it was 1.1 and 1.0); off glass nothing changes. The menu and the combobox already did.
+
+## What the scrollbars showed
+The first CI run with scrollbars on found: the stable gutter left a 15px strip beside a desktop window's title bar, so Close
+was not in the window's corner (fixed: a page whose `.s4-app[data-window]` is the window keeps no gutter, desktop.css); every
+motion check counted the page's own scrollbar thumb, which changes at once when a page grows or a modal locks it; a table
+wrap's scrollbar made its cells read as tucked into its corner; a collapsed desktop rail whose rows overflow shows a scrollbar
+that covers part of its rows. Native scrollbars are the browser's chrome until the scrollbar look is built (#36, #37): the
+motion pictures leave out every scrollbar's strip (midmotion.mjs), nested corners are measured to the area the content scrolls
+in (the suite's corner audit), and a round thing under a scrollbar is not a box's edge cutting it (the motion shape check).
+What a classic scrollbar covers, and its square track in a round corner, is #37's to draw.
 
 ## Checks (each with a known-bad page in `tests/fixtures`)
 `skill/orion/scripts/native.mjs`, in the page checker (and its link rule in the production suite):

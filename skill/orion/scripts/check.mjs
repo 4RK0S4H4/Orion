@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /* Check a page built with Orion before handing it over.
    Usage: node check.mjs page.html [more.html | http://…] [--out dir]
-   Loads each page as a 390px dark phone and a 1280px light desktop (Playwright + Chromium) and reports:
+   Loads each page as a 390px dark phone and a 1280px light desktop with the scrollbars a Windows or Linux desktop draws
+   (Playwright + Chromium) and reports:
      errors   – console errors, failed requests, unknown icons, sideways scroll, text below WCAG AA as rendered
                 (on glass: against the worst backdrop after the glass's own filter and tint), icon-only controls with
                 no name, a button group that swaps panels or tabs without panels (decision 0059), a dialog that does not ask (one
@@ -21,12 +22,16 @@
                 a selected row tinted with the accent, too faint, with dim words or changing with no State, a control with 0px
                 corners, a nav destination's focus ring painted under its highlight or a gray icon on it (decision 0124),
                 a var(--s4-*), var(--md-sys-*) or var(--md-ref-*) Orion does not define, or such a name declared by the page (an invented
-                token; with or without a fallback), and a box-shadow, text-shadow or drop-shadow in the page's own CSS (decision 0104)
+                token; with or without a fallback), and a box-shadow, text-shadow or drop-shadow in the page's own CSS (decision 0104;
+                an inset box-shadow on an :autofill selector is the one exception, 0127), the browser's own parts showing
+                through (native.mjs, decision 0127: a link in its blue, a tap flash, the autofill square, a page that scrolls
+                behind a modal, a page that shifts sideways when a view changes with scrollbars on)
      warnings – a button the page draws itself with its own hover and focus look, a font shorthand built by hand without its
                 tracking, a font from another origin, display set to "custom" with no face behind it, a pack linked that nothing
                 the page writes or renders uses (decision 0104), more than one filled button in one area, more than one filled accent action or more than one accent
                 selection fill on the first screen (decisions 0070, 0082), an accent tonal, elevated or text button in
-                the filled main action's row or bar (decision 0085), labels that look sentence case
+                the filled main action's row or bar (decision 0085), labels that look sentence case, title="" on Orion
+                controls, a plain form left to the browser's bubbles, a raw progress, meter, date, time or range (decision 0127)
    Saves a full-page screenshot per viewport in --out (default ./s4-check). Exit code 1 when there are errors.
    What it checks and where each rule lives, for a building session: references/checker.md. */
 import { readFileSync, mkdirSync, existsSync } from 'node:fs';
@@ -536,14 +541,14 @@ for (const page of pages) {
     if (process.env.S4_CHECK_DEBUG) console.log(`  (${v.name}: also checked views ${views.join(", ")})`);
     /* with scrollbars showing, a view switch that changes the page's height never shifts it sideways (decision 0127: the root
        keeps its gutter) */
-    const edge = () => p.evaluate(() => { const m = document.querySelector('main, .s4-app-body') || document.body; return [document.documentElement.clientWidth, Math.round(m.getBoundingClientRect().left * 10) / 10]; });
+    const edge = () => p.evaluate(() => { const m = document.querySelector('main, .s4-app-body') || document.body, r = m.getBoundingClientRect(); return [Math.round(r.right * 10) / 10, Math.round(r.left * 10) / 10]; });
     const edge0 = v.scrollbars && views.length ? await edge() : null;
     for (const name of views) {
       await p.evaluate((n) => S4.app.go(document.querySelector('.s4-app'), n), name);
       await quiet(p);
       report(await audited(), `view "${name}"`);
       await rings(`view "${name}"`);
-      if (edge0) { const e = await edge(); if (e[0] !== edge0[0] || e[1] !== edge0[1]) errors.add(`[${v.name}, view "${name}"] the page shifts sideways when the view changes (window content ${edge0[0]} -> ${e[0]}px wide, main's left edge ${edge0[1]} -> ${e[1]}px): a scrollbar came or went. The root keeps its gutter (scrollbar-gutter: stable, base.css); don't set it to auto (decision 0127) (scroll shift)`); }
+      if (edge0) { const e = await edge(); if (e[0] !== edge0[0] || e[1] !== edge0[1]) errors.add(`[${v.name}, view "${name}"] the page shifts sideways when the view changes (main's right edge ${edge0[0]} -> ${e[0]}px, left edge ${edge0[1]} -> ${e[1]}px): a scrollbar came or went. The root keeps its gutter (scrollbar-gutter: stable, base.css); don't set it to auto (decision 0127) (scroll shift)`); }
     }
     /* mid-motion (issue 70): the rail, dialogs, panels, menus, expands, accordions and pages frozen at 25, 50 and 75% */
     (await midMotion(p)).forEach((x) => errors.add(`[${v.name}] ${x}${/\((snap|late|shape|affordance)\)/.test(x) ? ' (round 0067: what moves, moves with its motion)' : /\((text scales|size animated|not Emerge|wrong side)\)/.test(x) ? ' (decision 0091: glass comes out of its cause with Emerge; only its glass layer grows)' : /\(place\)/.test(x) ? ' (issue 193: a select\'s list hangs from its field)' : /\(re-wrap\)/.test(x) ? ' (decision 0072, issue 190: what changes size keeps its words where they are)' : /\(row jump\)/.test(x) ? ' (GitHub #20, decision 0072: a rail\'s rows glide with its edge, never jump)' : /\(switch clip\)/.test(x) ? ' (issue 192: Switch clips its views to the box they switch in)' : /\(leave order\)/.test(x) ? ' (issue 202, decision 0091: leaving, the words go first, then the glass)' : ': nothing may wrap or reflow while it moves (lay it out at its end size and clip or fade it)'}`));

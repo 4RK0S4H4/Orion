@@ -187,7 +187,11 @@ function nestAudit(minR) {
     let p = el.parentElement, host = null, hcs = null;
     for (; p && p !== document.body; p = p.parentElement) { const c = getComputedStyle(p); if (px(c.borderTopLeftRadius) >= minR && (solid(c) || /hidden|clip/.test(c.overflow))) { host = p; hcs = c; break; } if (solid(c) && px(c.borderTopLeftRadius) < minR) break; }
     if (!host) continue;
-    const h = host.getBoundingClientRect();
+    /* a native scrollbar (decision 0127: Chromium's 1280 pass shows them) takes its strip of the container: the gaps are
+       measured to the area the content scrolls in, so a cell flush against the scrollbar is flush, not 7px inside the corner
+       (where the scrollbar's own track meets the round corner is the scrollbar look's, GitHub #37) */
+    const hb = host.getBoundingClientRect(), sx = Math.max(0, host.offsetWidth - host.clientWidth - px(hcs.borderLeftWidth) - px(hcs.borderRightWidth)), sy = Math.max(0, host.offsetHeight - host.clientHeight - px(hcs.borderTopWidth) - px(hcs.borderBottomWidth));
+    const rtlHost = hcs.direction === 'rtl', h = { left: hb.left + (rtlHost ? sx : 0), right: hb.right - (rtlHost ? 0 : sx), top: hb.top, bottom: hb.bottom - sy, width: hb.width, height: hb.height };
     const corners = [['tl', r.left - h.left, r.top - h.top, px(hcs.borderTopLeftRadius)], ['tr', h.right - r.right, r.top - h.top, px(hcs.borderTopRightRadius)], ['bl', r.left - h.left, h.bottom - r.bottom, px(hcs.borderBottomLeftRadius)], ['br', h.right - r.right, h.bottom - r.bottom, px(hcs.borderBottomRightRadius)]];
     for (const [k, gx, gy, R] of corners) {
       if (R < minR || gx < 0 || gy < 0 || gx > 14 || gy > 14 || Math.abs(gx - gy) > 6) continue;   /* only a corner tucked tight into a corner */
@@ -1950,8 +1954,8 @@ for (const bname of want) {
       /* a swipe down on the panel (touch events, as a finger sends them) closes it */
       const swiped = await page.evaluate(async () => {
         const d = document.getElementById('s-add'), r = d.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + 16;
-        let make; try { make = (cy) => [new Touch({ identifier: 1, target: d, clientX: x, clientY: cy, pageX: x, pageY: cy })]; make(y); } catch (e) { return 'no Touch constructor'; }
-        const send = (type, cy) => { const t = make(cy); d.dispatchEvent(new TouchEvent(type, { touches: type === 'touchend' ? [] : t, targetTouches: type === 'touchend' ? [] : t, changedTouches: t, bubbles: true, cancelable: true })); };
+        /* an event of each touch type carrying the finger's place, as dialog.js reads it (not every engine lets a page build a Touch) */
+        const send = (type, cy) => { const t = [{ identifier: 1, target: d, clientX: x, clientY: cy, pageX: x, pageY: cy }], e = new Event(type, { bubbles: true, cancelable: true }); Object.defineProperty(e, 'touches', { value: type === 'touchend' ? [] : t }); Object.defineProperty(e, 'changedTouches', { value: t }); d.dispatchEvent(e); };
         send('touchstart', y); for (let k = 1; k <= 8; k++) { await new Promise((f) => requestAnimationFrame(f)); send('touchmove', y + k * 60); } send('touchend', y + 480);
         return 'sent';
       });
@@ -1960,7 +1964,7 @@ for (const bname of want) {
         const c = await state();
         if (c.open) add('a swipe down on the modal panel did not close it with the page locked (the root\'s overflow stopped the panel\'s drag?)');
         else if (c.overflow === 'hidden' || c.y !== 240) add(`after the panel closed the page is still locked or moved (root overflow ${c.overflow}, scrolled to ${c.y}px from 240)`);
-      } else if (bname !== 'firefox') add(`could not swipe the panel: ${swiped}`);
+      } else add(`could not swipe the panel: ${swiped}`);
     }
   } catch (e) { add('modal lock check could not finish: ' + String(e.message).split('\n')[0].slice(0, 140)); }
   await ctx.close(); await b7.close(); ran++;

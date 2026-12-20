@@ -913,7 +913,8 @@ purpose. Everything below lives in `base.css` (core, site and tokens bundles) un
     swipe down still closes it).
   - **Tooltips:** Orion's components never write `title`; a collapsed rail's items and milestones carry `data-tooltip`.
   - **Forms:** `.s4-form` turns the browser's bubbles off and shows Orion's field errors (0051).
-  - **Installed apps:** an app's viewport adds `interactive-widget=resizes-content`; one added to an iPhone's Home Screen
+  - **Installed apps:** an app shell adds `interactive-widget=resizes-content` to the viewport in Chromium (app.js; Safari
+    reports the key as an error, so the meta doesn't carry it); an app added to an iPhone's Home Screen
     adds `mobile-web-app-capable`, `apple-mobile-web-app-capable` and `apple-mobile-web-app-status-bar-style: default`
     (`references/setup.md`). `core.js` keeps `theme-color` in step with the surface.
   - **Desktop:** the Electron example shows the system's edit menu (spelling, Cut, Copy, Paste) on a field or a selection;

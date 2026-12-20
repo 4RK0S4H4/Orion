@@ -433,7 +433,28 @@ function png(buf) {
   }
   return { w, h, bpp, px: out };
 }
+/* native scrollbars (decision 0127: the 1280 pass shows the classic scrollbars of a desktop) are the browser's chrome, not the
+   page's: a thumb changes at once when a page or a pane grows, or a modal locks the page. shot() records where every scrollbar
+   was in its picture (the page's and every pane's), and blocks() leaves those strips out of both pictures it compares. With
+   overlay scrollbars (a phone, the 390 pass) there are none. */
+function scrollbars() {
+  const out = [], d = document.documentElement, rtl = getComputedStyle(d).direction === 'rtl';
+  const vw = innerWidth - d.clientWidth, vh = innerHeight - d.clientHeight;
+  if (vw > 0) out.push(rtl ? { x: 0, y: 0, r: vw, b: innerHeight } : { x: innerWidth - vw, y: 0, r: innerWidth, b: innerHeight });
+  if (vh > 0) out.push({ x: 0, y: innerHeight - vh, r: innerWidth, b: innerHeight });
+  for (const el of document.body ? document.body.querySelectorAll('*') : []) {
+    if (el.scrollHeight <= el.clientHeight + 1 && el.scrollWidth <= el.clientWidth + 1) continue;
+    const cs = getComputedStyle(el), bl = parseFloat(cs.borderLeftWidth) || 0, br = parseFloat(cs.borderRightWidth) || 0, bt = parseFloat(cs.borderTopWidth) || 0, bb = parseFloat(cs.borderBottomWidth) || 0;
+    const sx = el.offsetWidth - el.clientWidth - bl - br, sy = el.offsetHeight - el.clientHeight - bt - bb;
+    if (sx < 1 && sy < 1) continue;
+    const q = el.getBoundingClientRect(), left = cs.direction === 'rtl';
+    if (sx >= 1) out.push(left ? { x: q.left + bl, y: q.top + bt, r: q.left + bl + sx, b: q.bottom - bb } : { x: q.right - br - sx, y: q.top + bt, r: q.right - br, b: q.bottom - bb });
+    if (sy >= 1) out.push({ x: q.left + bl, y: q.bottom - bb - sy, r: q.right - br, b: q.bottom - bb });
+  }
+  return out;
+}
 export function blocks(bufA, bufB, { delta = 40, min = 80, skip = [] } = {}) {
+  skip = skip.concat(bufA.bars || [], bufB.bars || []);
   const A = png(bufA), B = png(bufB);
   if (A.w !== B.w || A.h !== B.h) return [];
   const { w, h } = A, on = new Uint8Array(w * h);
@@ -538,6 +559,10 @@ function shapes() {
       for (let n = el.parentElement; n && n !== document.documentElement; n = n.parentElement) {
         const ns = getComputedStyle(n); if (ns.overflowX === 'visible') continue;
         const q = n.getBoundingClientRect(), left = q.left + n.clientLeft, right = left + n.clientWidth;
+        /* a native scrollbar (decision 0127) covers its strip of the box: what goes under it is the scrollbar look's (GitHub
+           #37), not a box's edge moving across a round thing; only a cut past the box's own edge counts here */
+        const bar = n.offsetWidth - n.clientWidth - n.clientLeft - (parseFloat(ns.borderRightWidth) || 0);
+        if (bar >= 1 && r.right > right + 1 && r.right <= right + bar + 1 && r.left >= left - 1) continue;
         if ((r.right > right + 1 || r.left < left - 1) && r.right > left + 4 && r.left < right - 4 && !moving(el, n)) { cut.push(`"${label(el)}" (${path(el)}) loses its round ${r.right > right + 1 ? 'end' : 'start'}: cut by the edge of ${path(n)}`); break; }
       }
     }
@@ -569,6 +594,7 @@ async function shot(page, tag = '') {
   const dir = typeof process !== 'undefined' && process.env.S4_MID_SHOTS;
   if (dir) console.log(`    shot ${shots + 1} ${tag}`);
   const b = await page.screenshot({ caret: 'hide', scale: 'css', ...(dir ? { path: `${dir}/mid-${String(++shots).padStart(3, '0')}.png` } : {}) });
+  b.bars = await page.evaluate(scrollbars);   /* where the browser drew its scrollbars in this picture (decision 0127) */
   await page.evaluate(freezeLoops, false);
   return b;
 }
@@ -590,6 +616,8 @@ async function steady(page, tag, tries = 5) {
 async function report(page, out, what, at, list, text, note = '') {
   if (!list.length) return;
   const big = list.slice().sort((a, b) => b.n - a.n)[0];
+  /* many places at once: say how the page stood (a page that moved or grew, a scrollbar that came) */
+  if (list.length > 10) note += await page.evaluate(() => { const d = document.documentElement; return ` [page ${d.clientWidth}x${d.clientHeight} in a ${innerWidth}x${innerHeight} window, scrolled ${Math.round(scrollY)} of ${d.scrollHeight}]`; });
   out.push(`mid-motion (${what}, ${at}): ${text} at ${big.x},${big.y} ${big.w}x${big.h} (${await page.evaluate(nameAt, big)})${list.length > 1 ? ` and ${list.length - 1} more place${list.length > 2 ? 's' : ''}` : ''}${note}`);
 }
 /* the rails' widths: a rail snap names them at rest and held at 0%, so a report says whether the edge had already moved (a
