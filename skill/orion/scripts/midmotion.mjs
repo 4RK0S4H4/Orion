@@ -448,8 +448,9 @@ function scrollbars() {
     const sx = el.offsetWidth - el.clientWidth - bl - br, sy = el.offsetHeight - el.clientHeight - bt - bb;
     if (sx < 1 && sy < 1) continue;
     const q = el.getBoundingClientRect(), left = cs.direction === 'rtl';
-    if (sx >= 1) out.push(left ? { x: q.left + bl, y: q.top + bt, r: q.left + bl + sx, b: q.bottom - bb } : { x: q.right - br - sx, y: q.top + bt, r: q.right - br, b: q.bottom - bb });
-    if (sy >= 1) out.push({ x: q.left + bl, y: q.bottom - bb - sy, r: q.right - br, b: q.bottom - bb });
+    /* a pixel more on each side: the track's edge is drawn on a fractional box */
+    if (sx >= 1) out.push(left ? { x: q.left + bl - 1, y: q.top + bt - 1, r: q.left + bl + sx + 1, b: q.bottom - bb + 1 } : { x: q.right - br - sx - 1, y: q.top + bt - 1, r: q.right - br + 1, b: q.bottom - bb + 1 });
+    if (sy >= 1) out.push({ x: q.left + bl - 1, y: q.bottom - bb - sy - 1, r: q.right - br + 1, b: q.bottom - bb + 1 });
   }
   return out;
 }
@@ -563,6 +564,9 @@ function shapes() {
            #37), not a box's edge moving across a round thing; only a cut past the box's own edge counts here */
         const bar = n.offsetWidth - n.clientWidth - n.clientLeft - (parseFloat(ns.borderRightWidth) || 0);
         if (bar >= 1 && r.right > right + 1 && r.right <= right + bar + 1 && r.left >= left - 1) continue;
+        /* a row that scrolls sideways (a board's lanes) holds things its edge cuts as they scroll: that is the scroller's,
+           with its own edge cue, not a moving edge */
+        if (/auto|scroll/.test(ns.overflowX) && n.scrollWidth > n.clientWidth + 1) continue;
         if ((r.right > right + 1 || r.left < left - 1) && r.right > left + 4 && r.left < right - 4 && !moving(el, n)) { cut.push(`"${label(el)}" (${path(el)}) loses its round ${r.right > right + 1 ? 'end' : 'start'}: cut by the edge of ${path(n)}`); break; }
       }
     }
@@ -583,6 +587,17 @@ function shapes() {
   const f = document.activeElement;
   if (f && f !== document.body && f.getClientRects().length) { const c = getComputedStyle(f); if (c.outlineStyle !== 'none' && parseFloat(c.outlineWidth) > 0 && alpha(f) > 0.05) shown.push(`the focus ring of ${path(f)} ("${label(f)}")`); }
   return { cut, shown };
+}
+
+/* in the page: where the words on screen stood before a motion, and which of them stand elsewhere now (for a report of many
+   places at once) */
+function placesBefore() {
+  window.__s4places = [...document.querySelectorAll('body *')].filter((e) => [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())).map((e) => [e, e.getBoundingClientRect()]).filter(([, r]) => r.width && r.bottom > 0 && r.top < innerHeight).slice(0, 600);
+}
+function placesMoved() {
+  const d = document.documentElement, moved = [];
+  for (const [e, r] of window.__s4places || []) { if (!e.isConnected) continue; const q = e.getBoundingClientRect(), dx = Math.round(q.left - r.left), dy = Math.round(q.top - r.top), dw = Math.round(q.width - r.width); if (dx || dy || dw) moved.push(`${e.tagName.toLowerCase()}${e.className && typeof e.className === 'string' ? '.' + e.className.trim().split(/\s+/)[0] : ''} "${e.textContent.trim().slice(0, 16)}" ${dx},${dy}${dw ? ' w' + dw : ''}`); }
+  return ` [page ${d.clientWidth}x${d.clientHeight} in a ${innerWidth}x${innerHeight} window, scrolled ${Math.round(scrollY)} of ${d.scrollHeight}; ${moved.length} words moved${moved.length ? ': ' + moved.slice(0, 4).join('; ') : ''}]`;
 }
 
 let shots = 0, tipsSeen = [];
@@ -616,8 +631,8 @@ async function steady(page, tag, tries = 5) {
 async function report(page, out, what, at, list, text, note = '') {
   if (!list.length) return;
   const big = list.slice().sort((a, b) => b.n - a.n)[0];
-  /* many places at once: say how the page stood (a page that moved or grew, a scrollbar that came) */
-  if (list.length > 10) note += await page.evaluate(() => { const d = document.documentElement; return ` [page ${d.clientWidth}x${d.clientHeight} in a ${innerWidth}x${innerHeight} window, scrolled ${Math.round(scrollY)} of ${d.scrollHeight}]`; });
+  /* many places at once: say how the page stood and what moved (a page that moved or grew, a scrollbar that came) */
+  if (list.length > 10) note += await page.evaluate(placesMoved);
   out.push(`mid-motion (${what}, ${at}): ${text} at ${big.x},${big.y} ${big.w}x${big.h} (${await page.evaluate(nameAt, big)})${list.length > 1 ? ` and ${list.length - 1} more place${list.length > 2 ? 's' : ''}` : ''}${note}`);
 }
 /* the rails' widths: a rail snap names them at rest and held at 0%, so a report says whether the edge had already moved (a
@@ -665,7 +680,7 @@ export async function midMotion(page, { moves = MOVES, glitches = true } = {}) {
           /* the click scrolls what it presses into view: do it first, so the picture before is the page the click sees */
           if (step === 'open' || step === 'again' || step === 'prev') { await el.scrollIntoViewIfNeeded({ timeout: 3000 }); await quiet(page); }
           await page.evaluate(() => (document.fonts ? document.fonts.ready.then(() => 0) : 0));
-          rest0 = await page.evaluate(shapes); A = await steady(page, `${m.kind} ${step} before`); railsA = await page.evaluate(railWidths); fbA = await page.evaluate(focusBox); sigA = await page.evaluate(scrolls);
+          rest0 = await page.evaluate(shapes); A = await steady(page, `${m.kind} ${step} before`); railsA = await page.evaluate(railWidths); fbA = await page.evaluate(focusBox); sigA = await page.evaluate(scrolls); await page.evaluate(placesBefore);
         }
         if (m.kind === 'rail') await page.evaluate(railRows);
         /* going back, the button that opened it says so at once (aria-expanded drops, its open look goes): that is the

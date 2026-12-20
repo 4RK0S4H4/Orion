@@ -73,10 +73,13 @@ inverted pick: dark on dark, about 1.1:1. A disabled pick now dims the pick's ow
 The first CI run with scrollbars on found: the stable gutter left a 15px strip beside a desktop window's title bar, so Close
 was not in the window's corner (fixed: a page whose `.s4-app[data-window]` is the window keeps no gutter, desktop.css); every
 motion check counted the page's own scrollbar thumb, which changes at once when a page grows or a modal locks it; a table
-wrap's scrollbar made its cells read as tucked into its corner; a collapsed desktop rail whose rows overflow shows a scrollbar
-that covers part of its rows. Native scrollbars are the browser's chrome until the scrollbar look is built (#36, #37): the
+wrap's scrollbar made its cells read as tucked into its corner; a collapsed desktop rail whose rows overflow showed a thin
+scrollbar that took 11 of its 60px, cut its rows' badges and reflowed them as the edge moved (fixed: the rail's items hide their
+scrollbar as the rail itself already did, and scroll with the wheel, a finger and the keyboard; #36 may bring a painted thumb
+back). Native scrollbars are the browser's chrome until the scrollbar look is built (#36, #37): the
 motion pictures leave out every scrollbar's strip (midmotion.mjs), nested corners are measured to the area the content scrolls
-in (the suite's corner audit), and a round thing under a scrollbar is not a box's edge cutting it (the motion shape check).
+in (the suite's corner audit), and a round thing under a scrollbar, or at the edge of a row that scrolls sideways (a board's
+lanes), is not a box's edge cutting it (the motion shape check).
 What a classic scrollbar covers, and its square track in a round corner, is #37's to draw.
 
 ## Checks (each with a known-bad page in `tests/fixtures`)
