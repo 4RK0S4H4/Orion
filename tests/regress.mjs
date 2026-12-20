@@ -12,6 +12,8 @@
              bundle had no theme controls, so the button was pressed and nothing changed); a square button and a pressed toggle
              have round or square-ish corners, never 0 (button.css's custom-property cycle), and the toggle still squares
              off while pressed; a menu's radio item fills with State; a selected list row is the strong neutral.
+     round 131 the minifier's shorter spring easings (linear() without its evenly spaced stops) are the same curves as
+             tokens.css writes them, sampled at 161 points (decision 0127).
    Usage: node tests/regress.mjs [--browser=chromium|webkit] */
 import { readFileSync, existsSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
@@ -206,6 +208,38 @@ const browser = await pw[browserName].launch();
   await page.goto(`${ORIGIN}/components/menu/menu.html`); await Q.ready(page);
   const menu = await page.evaluate(() => { const i = document.querySelector('#m-sort .s4-menu-item[role="menuitemradio"]'), c = getComputedStyle(i); return { props: c.transitionProperty, dur: c.transitionDuration }; });
   say(/background-color/.test(menu.props) && parseFloat(menu.dur) > 0, `a menu's radio item fills with State (${menu.props} ${menu.dur}; it changed at once before)`);
+  await ctx.close();
+}
+
+/* ---- round 131 (decision 0127): the minifier writes a spring's linear() easing without its evenly spaced stops; it is the
+   same curve. Every spring token in tokens.css (as written) and in the site and core bundles (minified) is sampled at 161
+   points of the same animation; the two must agree (to 1e-6, the precision of a computed opacity). ---- */
+{
+  console.log('round 131: minified springs are the same curves');
+  const read = (f) => Object.fromEntries([...readFileSync(join(root, f), 'utf8').matchAll(/(--s4-motion-spring-[a-z-]+):\s*(linear\([^)]*\))/g)].map((m) => [m[1], m[2]]));
+  const src = read('tokens/tokens.css');
+  const ctx = await browser.newContext(), page = await ctx.newPage();
+  await page.goto(`${ORIGIN}/components/button/button.html`);
+  for (const bundle of ['components/orion.site.min.css', 'components/orion.core.min.css']) {
+    const min = read(bundle), names = Object.keys(src).filter((n) => min[n]);
+    const shorter = names.filter((n) => min[n].length < src[n].length).length;
+    const worst = await page.evaluate((pairs) => {
+      let worst = 0, at = '';
+      for (const [name, a, b] of pairs) {
+        const els = [a, b].map(() => document.body.appendChild(document.createElement('div')));
+        const an = els.map((el, i) => el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 1000, easing: [a, b][i], fill: 'both' }));
+        an.forEach((x) => x.pause());
+        for (let k = 0; k <= 160; k++) {
+          an.forEach((x) => { x.currentTime = k * 6.25; });
+          const d = Math.abs(parseFloat(getComputedStyle(els[0]).opacity) - parseFloat(getComputedStyle(els[1]).opacity));
+          if (d > worst) { worst = d; at = `${name} at ${k * 6.25}ms`; }
+        }
+        an.forEach((x) => x.cancel()); els.forEach((el) => el.remove());
+      }
+      return { worst, at };
+    }, names.map((n) => [n, src[n], min[n]]));
+    say(names.length >= 20 && shorter === names.length && worst.worst <= 1e-6, `${bundle}: ${names.length} springs written shorter (${shorter}) draw the same curve as tokens.css (largest difference ${worst.worst}${worst.at ? ', ' + worst.at : ''})`);
+  }
   await ctx.close();
 }
 

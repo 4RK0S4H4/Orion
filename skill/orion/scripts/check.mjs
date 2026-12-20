@@ -364,7 +364,7 @@ function audit() {
 /* ---------------- run ---------------- */
 const VIEWS = [
   { name: '390-dark', viewport: { width: 390, height: 844 }, colorScheme: 'dark', isMobile: true, hasTouch: true, deviceScaleFactor: 2 },
-  { name: '1280-light', viewport: { width: 1280, height: 800 }, colorScheme: 'light', deviceScaleFactor: 1 },
+  { name: '1280-light', viewport: { width: 1280, height: 800 }, colorScheme: 'light', deviceScaleFactor: 1, scrollbars: true },   /* with the desktop's classic scrollbars (decision 0127) */
 ];
 mkdirSync(OUT, { recursive: true });
 /* serve pages over http, as they will be deployed (file:// blocks font preloads and module fetches) */
@@ -382,6 +382,7 @@ async function serve(dir) {
   const base = `http://127.0.0.1:${srv.address().port}`; servers.set(dir, { srv, base }); return servers.get(dir);
 }
 const browser = await launchChromium(chromium, launchOptions('chromium'));   /* LCD text off: text is drawn alike at rest and mid-motion (issue 143) */
+const barsBrowser = await launchChromium(chromium, launchOptions('chromium', { scrollbars: true }));   /* the 1280 pass shows scrollbars (decision 0127) */
 let errorCount = 0, warnCount = 0;
 for (const page of pages) {
   /* serve from the filesystem root so ../ links resolve as they do on disk (localhost only, for this run) */
@@ -467,7 +468,8 @@ for (const page of pages) {
   }
 
   for (const v of VIEWS) {
-    const ctx = await browser.newContext(v);
+    const { scrollbars, ...opts } = v;
+    const ctx = await (scrollbars ? barsBrowser : browser).newContext(opts);
     const p = await ctx.newPage();
     await arm(p);   /* the page's short timers counted from its first script, so quiet() can wait on them */
     p.on('console', (m) => {
@@ -582,7 +584,7 @@ for (const page of pages) {
   console.log(`  screenshots: ${join(OUT, label)}-390-dark.png, ${label}-1280-light.png`);
   errorCount += errors.size; warnCount += warnings.size;
 }
-await browser.close();
+await browser.close(); await barsBrowser.close();
 for (const { srv } of servers.values()) srv.close();
 console.log(`\n${errorCount} error(s), ${warnCount} warning(s).${errorCount ? ' Fix the errors and run it again.' : ''}`);
 if (errorCount || warnCount) console.log('Each message names its decision; what the checker checks, and which reference holds each rule: references/checker.md (the Orion skill).');

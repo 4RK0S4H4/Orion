@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /* Orion production suite (issue 41): every component page, every template, the showcase, the hub and the tokens
-   page, in Chromium and WebKit, as a 390px dark phone and a 1280px light desktop (plus one reduced-motion pass).
+   page, in Chromium and WebKit, as a 390px dark phone and a 1280px light desktop (plus one reduced-motion pass); Chromium's
+   1280 light desktop shows the classic scrollbars a Windows or Linux desktop draws (decision 0127).
    On each page it checks:
      load      no script errors, console errors or failed requests; no sideways scroll; every icon drawn; no duplicate
                ids; every control has a name; every field has a label
@@ -1749,8 +1750,8 @@ for (const bname of want) {
   for (const rel of targets) { for (const mode of MODES) jobs.push([rel, mode, false]); if (/^(demo|templates)\//.test(rel)) jobs.push([rel, MODES[0], true]); }
   jobs.splice(0, jobs.length, ...jobs.filter(([rel, mode, reduced]) => mine(`${bname} ${reduced ? 'reduced-motion' : mode.key}  ${rel}`)));
   if (LIST || !jobs.length) continue;
-  let browser;
-  try { browser = await pw[bname].launch(launchOptions(bname)); }
+  let browser, bars = null;   /* Chromium's 1280 light pass runs in a second browser that shows the desktop's scrollbars (decision 0127) */
+  try { browser = await pw[bname].launch(launchOptions(bname)); if (bname === 'chromium') bars = await pw[bname].launch(launchOptions(bname, { scrollbars: true })); }
   catch (e) {
     const msg = `${bname} is not installed here (npx playwright install ${bname})`;
     if (CI) { failures.push({ label: bname, list: [msg] }); } else { skipped.push(msg); }
@@ -1760,12 +1761,17 @@ for (const bname of want) {
   /* a browser that dies mid-run (a renderer or GPU crash, seen once after about 3 minutes of contexts) is relaunched and the page
      it was on is run again; a page that kills the browser twice is a failure, not a hang or a crash of the suite */
   let relaunching = null;
-  const revive = async (dead) => { if (browser !== dead) return; relaunching = relaunching || (async () => { try { await dead.close(); } catch (e) {} browser = await pw[bname].launch(launchOptions(bname)); relaunching = null; })(); await relaunching; };
+  const revive = async (dead) => {
+    if (browser !== dead && bars !== dead) return;
+    const isBars = bars === dead;
+    relaunching = relaunching || (async () => { try { await dead.close(); } catch (e) {} const b = await pw[bname].launch(launchOptions(bname, { scrollbars: isBars })); if (isBars) bars = b; else browser = b; relaunching = null; })();
+    await relaunching;
+  };
   await Promise.all(Array.from({ length: WORKERS }, async () => {
     while (i < jobs.length) {
       const [rel, mode, reduced] = jobs[i++];
       for (let attempt = 1; ; attempt++) {
-        const b = browser;
+        const b = bars && mode.key === 'desktop-light' && !reduced ? bars : browser;
         try { await runPage(b, bname, rel, mode, reduced); break; }
         catch (e) {
           if (b.isConnected() && !/closed|crash/i.test(String(e.message))) throw e;
@@ -1776,7 +1782,7 @@ for (const bname of want) {
       }
     }
   }));
-  await browser.close();
+  await browser.close(); if (bars) await bars.close();
 }
 
 /* ---------- dial presets pass ---------- */

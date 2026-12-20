@@ -44,8 +44,12 @@ import { silentAudit } from './silent.mjs';
 import { quiet, ready, frame } from './quiet.mjs';
 
 /* how the page checker and the suites start each engine: Chromium with LCD text off, so text is drawn the same at rest and
-   while something animates (issue 143) */
-export function launchOptions(name) { return name === 'chromium' ? { args: ['--disable-lcd-text'] } : {}; }
+   while something animates (issue 143). Playwright starts Chromium with --hide-scrollbars, so no check ever saw a scrollbar;
+   { scrollbars: true } drops that flag (decision 0127): the page checker's and the suite's 1280 light pass run with the
+   classic scrollbars a Windows or Linux desktop shows, the 390 dark phone pass without (a phone's scrollbars overlay). */
+export function launchOptions(name, { scrollbars = false } = {}) {
+  return name === 'chromium' ? { args: ['--disable-lcd-text'], ...(scrollbars ? { ignoreDefaultArgs: ['--hide-scrollbars'] } : {}) } : {};
+}
 
 export const MOVES = [
   { kind: 'rail', open: '.s4-nav-rail [data-rail-toggle]', back: 'again' },
