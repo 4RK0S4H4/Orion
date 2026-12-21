@@ -1,0 +1,30 @@
+# TEMP: round 135 only (GitHub #36), on its own throwaway branch, never merged. Runs the Browser Parts lab's capture in
+# Chromium with classic scrollbars and prints the fade proof, the clips, the stills and the numbers into the log; then the
+# page checker and the lab answers check on the lab (the full CI path skips both for labs).
+name: NC capture (temporary)
+on:
+  push:
+    branches: [round135/nc-capture]
+permissions:
+  contents: read
+jobs:
+  capture:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/playwright
+        with:
+          browser: chromium
+      - run: node tests/nc-capture.mjs
+      - name: Page checker on the lab
+        if: always()
+        env:
+          S4_MID_DEBUG: '1'
+        run: node skill/orion/scripts/check.mjs explore/native-chrome.html explore/native-chrome-frame.html --out tests/out/labs
+      - name: Page checker on a lab that passed before (control)
+        if: always()
+        run: node skill/orion/scripts/check.mjs explore/review-mono-selection.html --out tests/out/labs2
+      - name: Lab answers
+        if: always()
+        run: node tests/lab-answers.mjs explore/native-chrome.html
