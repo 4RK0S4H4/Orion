@@ -101,6 +101,8 @@ if (ONLY.includes('clips')) {
     /* the thumb's middle, from the scroller's own numbers (A and B: no arrows, the track inset half a corner; C: the system's
        arrows, as tall as the bar is wide) */
     const L2 = await box('.nc-list');
+    console.log(`clip ${opt}: list ${JSON.stringify(L2)}, menu ${JSON.stringify(await box('.nc-menu'))}, table ${JSON.stringify(await box('.nc-table'))}`);
+    if (!(L2.sh > L2.ch)) throw new Error('the list does not scroll');
     const inset = opt === 'C' ? L2.bar : L2.corner / 2, track = L2.ch - 2 * inset, thumb = Math.max(32, track * L2.ch / L2.sh);
     const ty = L2.y + inset + (track - thumb) * (L2.st / (L2.sh - L2.ch)) + thumb / 2, tx = L2.x + L2.w - L2.bar / 2;
     at = Date.now(); await page.mouse.move(tx, ty, { steps: 4 }); at = Date.now();

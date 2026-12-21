@@ -62,6 +62,7 @@
   .nc { margin: 0; block-size: 100dvh; display: grid; grid-template-rows: auto minmax(0, 1fr); overflow: hidden; }
   .nc-bar { display: flex; align-items: center; gap: var(--s4-space-2); padding: var(--s4-space-2) var(--s4-space-3); }
   .nc-bar h1 { margin: 0; font-size: var(--md-sys-typescale-title-medium-size); line-height: var(--md-sys-typescale-title-medium-line-height); font-weight: var(--md-sys-typescale-title-medium-weight); }
+  .nc-main { display: grid; grid-template-rows: minmax(0, 1fr); min-block-size: 0; }
   .nc-screen { display: none; min-block-size: 0; }
   :root[data-ncs="scroll"] .nc-screen[data-screen="scroll"] { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s4-space-3); padding: 0 var(--s4-space-3) var(--s4-space-3); }
   :root[data-ncs="select"] .nc-screen[data-screen="select"] { display: flex; flex-direction: column; gap: var(--s4-space-3); padding: 0 var(--s4-space-3) var(--s4-space-3); }
