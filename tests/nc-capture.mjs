@@ -1,0 +1,182 @@
+#!/usr/bin/env node
+/* TEMPORARY (round 135, GitHub #36; removed before merge, kept in docs/history/round-0135/): for the Browser Parts lab
+   (explore/native-chrome.html), in Chromium with the classic scrollbars a Windows or Linux desktop draws:
+     1. the fade proof: does a scrollbar thumb's color animate? Four ways, each a 2s linear transition, sampled on screen;
+     2. question 1's clips: the scene (explore/native-chrome-frame.html) with each option, the pointer driven through it
+        (point, scroll, the bar, drag, the glass menu, the table sideways, leave), a JPEG per moment;
+     3. question 2's stills: a selection across the page and a pane, each option, light and dark, an accent and none;
+     4. the numbers on the cards: each paint's contrast on what it sits on.
+   Everything goes into the log between markers (artifacts cannot be downloaded where the lab is built):
+     NC-PROOF <json>, NC-MEASURE <json>, NCF-BEGIN <name> <json meta>, NCF <name> <base64 chunk>, NCF-END <name>
+     node tests/nc-capture.mjs [--only=proof,clips,stills,measure] */
+import { createServer } from 'node:http';
+import { readFileSync, existsSync, statSync } from 'node:fs';
+import { join, extname, resolve, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { createRequire } from 'node:module';
+import * as Q from '../skill/orion/scripts/quiet.mjs';
+import { launchOptions } from '../skill/orion/scripts/midmotion.mjs';
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+let pw; try { pw = await import('playwright'); } catch { pw = createRequire(join(root, 'x.js'))('playwright'); }
+const ONLY = ((process.argv.find((a) => a.startsWith('--only=')) || '').slice(7) || 'proof,clips,stills,measure').split(',');
+const MIME = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.woff2': 'font/woff2', '.json': 'application/json', '.svg': 'image/svg+xml', '.jpg': 'image/jpeg' };
+const server = createServer((req, res) => { const f = join(root, decodeURIComponent(new URL(req.url, 'http://x').pathname)); if (!f.startsWith(root) || !existsSync(f) || statSync(f).isDirectory()) { res.writeHead(404); return res.end(); } res.writeHead(200, { 'content-type': MIME[extname(f)] || 'application/octet-stream' }); res.end(readFileSync(f)); });
+await new Promise((r) => server.listen(0, r));
+const BASE = `http://127.0.0.1:${server.address().port}/explore/native-chrome-frame.html`;
+const browser = await pw.chromium.launch(launchOptions('chromium', { scrollbars: true }));
+console.log('chromium', browser.version());
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+function emit(name, meta, buf) {
+  const b = buf.toString('base64');
+  console.log('NCF-BEGIN ' + name + ' ' + JSON.stringify(meta));
+  for (let i = 0; i < b.length; i += 8000) console.log('NCF ' + name + ' ' + b.slice(i, i + 8000));
+  console.log('NCF-END ' + name);
+}
+
+/* ---------- 1. the fade proof ---------- */
+if (ONLY.includes('proof')) {
+  const ctx = await browser.newContext({ viewport: { width: 700, height: 260 }, deviceScaleFactor: 1, colorScheme: 'light' });
+  const page = await ctx.newPage(), px = await ctx.newPage();
+  await px.setContent('<canvas width="1" height="1"></canvas>');
+  const read = async (buf) => px.evaluate(async (b) => { const i = new Image(); i.src = 'data:image/png;base64,' + b; await i.decode(); const c = document.querySelector('canvas').getContext('2d'); c.clearRect(0, 0, 1, 1); c.drawImage(i, 0, 0, 1, 1, 0, 0, 1, 1); return [...c.getImageData(0, 0, 1, 1).data].slice(0, 3); }, buf.toString('base64'));
+  await page.setContent(`<!doctype html><style>
+    @property --t { syntax: '<color>'; inherits: true; initial-value: transparent; }
+    body { margin: 0; display: flex; gap: 20px; padding: 20px; background: #fff; }
+    .s { inline-size: 140px; block-size: 200px; overflow: auto; background: #fff; }
+    .s > div { block-size: 400px; }
+    .s::-webkit-scrollbar { width: 20px; } .s::-webkit-scrollbar-track { background: #fff; }
+    #p1 { --t: #ffffff; transition: --t 2s linear; } #p1:hover { --t: #000000; } #p1::-webkit-scrollbar-thumb { background: var(--t); }
+    #p2::-webkit-scrollbar-thumb { background-color: #ffffff; transition: background-color 2s linear; } #p2:hover::-webkit-scrollbar-thumb { background-color: #000000; }
+    #p3 { scrollbar-color: #ffffff #ffffff; transition: scrollbar-color 2s linear; } #p3:hover { scrollbar-color: #000000 #ffffff; }
+    #p4 { --t: #ffffff; transition: --t 2s linear; } #p4[data-on] { --t: #000000; } #p4::-webkit-scrollbar-thumb { background: var(--t); }
+    </style><div class="s" id="p1"><div></div></div><div class="s" id="p2"><div></div></div><div class="s" id="p3"><div></div></div><div class="s" id="p4"><div></div></div>`);
+  const ways = [['p1', 'a registered color (@property) on the scroller, transitioned; the thumb paints var()', 'hover'],
+    ['p2', 'a transition on ::-webkit-scrollbar-thumb itself (background-color)', 'hover'],
+    ['p3', 'the standard scrollbar-color, transitioned', 'hover'],
+    ['p4', 'the registered color, turned on by an attribute (as "while it scrolls" would)', 'attr']];
+  const proof = [];
+  for (const [id, what, how] of ways) {
+    await page.mouse.move(690, 250); await page.evaluate(() => document.querySelectorAll('[data-on]').forEach((e) => e.removeAttribute('data-on'))); await sleep(2300);
+    const r = await page.evaluate((id) => { const e = document.getElementById(id).getBoundingClientRect(); return { x: e.right - 7, y: e.top + 50 }; }, id);
+    const clip = { x: Math.round(r.x), y: Math.round(r.y), width: 1, height: 1 };
+    const t0 = Date.now();
+    if (how === 'hover') await page.mouse.move(r.x - 60, r.y + 60); else await page.evaluate((id) => document.getElementById(id).setAttribute('data-on', ''), id);
+    const samples = [];
+    while (Date.now() - t0 < 2600) { const t = Date.now() - t0; samples.push([t, (await read(await page.screenshot({ clip })))[0]]); await sleep(120); }
+    /* and back out: does it fade out too? */
+    const t1 = Date.now(); const back = [];
+    if (how === 'hover') await page.mouse.move(690, 250); else await page.evaluate((id) => document.getElementById(id).removeAttribute('data-on'), id);
+    while (Date.now() - t1 < 2600) { const t = Date.now() - t1; back.push([t, (await read(await page.screenshot({ clip })))[0]]); await sleep(120); }
+    const mid = (s) => s.filter(([, v]) => v > 8 && v < 247).length;
+    proof.push({ id, what, in: samples, out: back, inBetweenIn: mid(samples), inBetweenOut: mid(back), animates: mid(samples) >= 3 && mid(back) >= 3, endIn: samples[samples.length - 1][1], endOut: back[back.length - 1][1] });
+    console.log(`proof ${id}: ${what}: in ${samples.map(([t, v]) => t + 'ms=' + v).join(' ')} | out ${back.map(([t, v]) => t + 'ms=' + v).join(' ')}`);
+  }
+  console.log('NC-PROOF ' + JSON.stringify(proof.map(({ in: a, out: b, ...rest }) => rest)));
+  await ctx.close();
+}
+
+/* ---------- 2. question 1's clips ---------- */
+const W = 440, H = 300;
+if (ONLY.includes('clips')) {
+  for (const opt of ['A', 'B', 'C']) {
+    const ctx = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 2, colorScheme: 'dark' });
+    const page = await ctx.newPage();
+    await Q.arm(page); await page.goto(`${BASE}?s=scroll&theme=dark&q1=${opt}&cursor`); await Q.ready(page); await Q.quiet(page);
+    const frames = []; let start = Date.now();
+    const snap = async (cap, at) => {
+      const t = Date.now() - at; const buf = await page.screenshot({ type: 'jpeg', quality: 88 });
+      frames.push({ cap: cap.replace('{ms}', t), t: Date.now() - start, buf });
+    };
+    const box = (sel) => page.evaluate((sel) => { const e = document.querySelector(sel), r = e.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height, cx: r.left + r.width / 2, cy: r.top + r.height / 2, bar: e.offsetWidth - e.clientWidth, st: e.scrollTop, sh: e.scrollHeight, ch: e.clientHeight, corner: parseFloat(getComputedStyle(e).getPropertyValue('--nc-corner')) || 0 }; }, sel);
+    const timed = async (cap, at, list) => { for (const ms of list) { const w = ms - (Date.now() - at); if (w > 0) await sleep(w); await snap(cap, at); } };
+    await page.mouse.move(W / 2, 14); await Q.quiet(page); await sleep(400);
+    start = Date.now();
+    await snap('At rest: the pointer is on the title', Date.now());
+    const L = await box('.nc-list');
+    let at = Date.now(); await page.mouse.move(L.cx, L.cy, { steps: 6 }); at = Date.now();
+    await timed('The pointer enters the list ({ms} ms)', at, [0, 60, 130, 300]);
+    for (let i = 0; i < 3; i++) { at = Date.now(); await page.mouse.wheel(0, 90); await snap('Scrolling the list with the wheel ({ms} ms)', at); await sleep(90); }
+    at = Date.now(); await timed('The list stops; the pointer stays on it ({ms} ms)', at, [400, 900]);
+    /* the thumb's middle, from the scroller's own numbers (A and B: no arrows, the track inset half a corner; C: the system's
+       arrows, as tall as the bar is wide) */
+    const L2 = await box('.nc-list');
+    const inset = opt === 'C' ? L2.bar : L2.corner / 2, track = L2.ch - 2 * inset, thumb = Math.max(32, track * L2.ch / L2.sh);
+    const ty = L2.y + inset + (track - thumb) * (L2.st / (L2.sh - L2.ch)) + thumb / 2, tx = L2.x + L2.w - L2.bar / 2;
+    at = Date.now(); await page.mouse.move(tx, ty, { steps: 4 }); at = Date.now();
+    await timed('The pointer on the bar ({ms} ms)', at, [0, 150]);
+    await page.mouse.down();
+    for (let i = 1; i <= 3; i++) { at = Date.now(); await page.mouse.move(tx, ty + i * 14, { steps: 2 }); await snap('Dragging the bar', at); }
+    await page.mouse.up(); at = Date.now(); await snap('Let go, still on the bar', at);
+    const M = await box('.nc-menu');
+    at = Date.now(); await page.mouse.move(M.cx, M.cy, { steps: 6 }); at = Date.now();
+    await timed('The pointer moves to the glass menu ({ms} ms)', at, [0, 130]);
+    for (let i = 0; i < 2; i++) { at = Date.now(); await page.mouse.wheel(0, 70); await snap('Scrolling the menu ({ms} ms)', at); await sleep(90); }
+    const T = await box('.nc-table');
+    at = Date.now(); await page.mouse.move(T.cx, T.cy, { steps: 6 }); at = Date.now();
+    await timed('The pointer moves to the table ({ms} ms)', at, [0, 130]);
+    for (let i = 0; i < 2; i++) { at = Date.now(); await page.mouse.wheel(90, 0); await snap('Scrolling the table sideways ({ms} ms)', at); await sleep(90); }
+    at = Date.now(); await page.mouse.move(W / 2, 14, { steps: 4 }); at = Date.now();
+    await timed('The pointer leaves, back on the title ({ms} ms)', at, [0, 60, 130, 250, 500, 800, 1200]);
+    console.log('NC-CLIP ' + JSON.stringify({ opt, w: W, h: H, dsf: 2, frames: frames.map(({ cap, t }) => ({ cap, t })) }));
+    frames.forEach((f, i) => emit(`q1-${opt}-${String(i).padStart(2, '0')}`, { cap: f.cap, t: f.t }, f.buf));
+    await ctx.close();
+  }
+}
+
+/* ---------- 3. question 2's stills ---------- */
+if (ONLY.includes('stills')) {
+  const combos = [['A', 'light', 'blue'], ['A', 'dark', 'blue'], ['A', 'light', 'none'], ['A', 'dark', 'none'], ['B', 'light', 'none'], ['B', 'dark', 'none'], ['C', 'light', 'none'], ['C', 'dark', 'none']];
+  for (const [opt, theme, seed] of combos) {
+    const ctx = await browser.newContext({ viewport: { width: W, height: 250 }, deviceScaleFactor: 2, colorScheme: theme });
+    const page = await ctx.newPage();
+    await Q.arm(page); await page.goto(`${BASE}?s=select&theme=${theme}&seed=${seed}&q2=${opt}`); await Q.ready(page); await Q.quiet(page);
+    await page.evaluate(() => {
+      const a = document.getElementById('nc-sel-a').firstChild, b = document.getElementById('nc-sel-b').firstChild, r = document.createRange();
+      r.setStart(a, a.data.indexOf('estimated')); r.setEnd(b, b.data.indexOf(' and asked'));
+      const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+    });
+    await sleep(200);
+    emit(`q2-${opt}-${theme}-${seed}`, { opt, theme, seed }, await page.screenshot({ type: 'jpeg', quality: 90 }));
+    await ctx.close();
+  }
+}
+
+/* ---------- 4. the numbers ---------- */
+if (ONLY.includes('measure')) {
+  const out = [];
+  for (const theme of ['light', 'dark']) for (const seed of ['none', 'blue']) {
+    const ctx = await browser.newContext({ viewport: { width: W, height: H }, colorScheme: theme });
+    const page = await ctx.newPage();
+    await Q.arm(page); await page.goto(`${BASE}?s=select&theme=${theme}&seed=${seed}`); await Q.ready(page); await Q.quiet(page);
+    out.push(await page.evaluate(({ theme, seed }) => {
+      const c = document.createElement('canvas'); c.width = c.height = 1; const x = c.getContext('2d', { willReadFrequently: true });
+      const probe = (v, where) => { const p = document.createElement('span'); p.style.color = v; (where || document.body).appendChild(p); const s = getComputedStyle(p).color; p.remove(); return s; };
+      const over = (fg, bg) => { x.clearRect(0, 0, 1, 1); x.fillStyle = bg; x.fillRect(0, 0, 1, 1); x.fillStyle = fg; x.fillRect(0, 0, 1, 1); return [...x.getImageData(0, 0, 1, 1).data].slice(0, 3); };
+      const lum = (rgb) => { const f = (v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(rgb[0]) + 0.7152 * f(rgb[1]) + 0.0722 * f(rgb[2]); };
+      const cr = (a, b) => { const l1 = lum(a), l2 = lum(b); return Math.round(((Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05)) * 100) / 100; };
+      const hex = (rgb) => '#' + rgb.map((v) => v.toString(16).padStart(2, '0')).join('');
+      const page = probe('var(--md-sys-color-surface)'), pane = getComputedStyle(document.querySelector('.s4-pane')).backgroundColor;
+      const tableBg = probe('var(--md-sys-color-surface-container-low)'), on = probe('var(--md-sys-color-on-surface)');
+      const grounds = { page, pane, table: tableBg };
+      const r = { theme, seed, grounds: {}, q1: {}, q2: {} };
+      for (const [k, g] of Object.entries(grounds)) r.grounds[k] = hex(over(g, '#000'));
+      for (const name of ['quiet', 'firm', 'tint']) {
+        const v = probe(`var(--nc-${name})`); r.q1[name] = {};
+        for (const [k, g] of Object.entries(grounds)) { const bg = over(g, '#000'), fg = over(v, g); r.q1[name][k] = { color: hex(fg), contrast: cr(fg, bg) }; }
+      }
+      const pc = probe('var(--md-sys-color-primary-container)'), opc = probe('var(--md-sys-color-on-primary-container)');
+      const strong = probe(theme === 'light' ? 'color-mix(in srgb, var(--md-sys-color-on-surface) 34%, transparent)' : 'color-mix(in srgb, var(--md-sys-color-on-surface) 25%, transparent)');
+      r.q2.A = {}; r.q2.B = {};
+      for (const [k, g] of Object.entries({ page, pane })) {
+        const bg = over(g, '#000'), a = over(pc, g), b = over(strong, g), onc = over(on, '#000'), opcc = over(opc, '#000');
+        r.q2.A[k] = { fill: hex(a), fromGround: cr(a, bg), words: cr(opcc, a), wordsOutside: cr(onc, bg) };
+        r.q2.B[k] = { fill: hex(b), fromGround: cr(b, bg), words: cr(onc, b) };
+      }
+      return r;
+    }, { theme, seed }));
+    await ctx.close();
+  }
+  console.log('NC-MEASURE ' + JSON.stringify(out));
+}
+await browser.close(); server.close();

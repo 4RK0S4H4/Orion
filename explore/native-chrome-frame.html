@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orion Browser Parts Lab: the scene</title>
+<link rel="stylesheet" href="../components/orion.css">
+<link rel="stylesheet" href="native-chrome.css">
+</head>
+<body class="nc">
+<!-- One small desktop scene for the Browser Parts lab (native-chrome.html, round 135, GitHub #36): real Orion components.
+     The page reads its address:
+       ?s=scroll|select      which scene: three scrollers (question 1) or text to select (question 2)
+       &theme=light|dark     the mode
+       &seed=blue|none       an accent, or none (Mono)
+       &q1=A|B|C             question 1, the scrollbar (nothing: the browser's own, as today)
+       &q2=A|B|C             question 2, the selection color (C, or nothing: the system's)
+       &cursor               draw the pointer (for the recorded clips: screenshots carry no cursor)
+     The drafts live in native-chrome.css, scoped by data-nc1 / data-nc2 on <html>; nothing in components/ changes. -->
+<header class="nc-bar"><h1 id="nc-title">October Bills</h1></header>
+<main class="nc-main">
+  <section class="nc-screen" data-screen="scroll" aria-label="Scrollers">
+    <div class="s4-pane nc-list nc-scroll" tabindex="0" aria-label="Vendors"><ul class="s4-list" id="nc-vendors"></ul></div>
+    <div class="nc-side">
+      <div class="nc-over">
+        <img class="nc-photo" src="img/app-pieces-sample.jpg" alt="Hills at sunset">
+        <div class="s4-menu nc-menu nc-scroll" data-open role="menu" aria-label="Move To" id="nc-menu"></div>
+      </div>
+      <div class="s4-table-wrap nc-table nc-scroll" tabindex="0" aria-label="Lines">
+        <table class="s4-table">
+          <caption class="s4-visually-hidden">Lines</caption>
+          <thead><tr><th scope="col" data-primary>Vendor</th><th scope="col">Category</th><th scope="col">Invoice</th><th scope="col">Due Date</th><th scope="col" class="num">Amount</th></tr></thead>
+          <tbody id="nc-lines"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+  <section class="nc-screen" data-screen="select" aria-label="Text">
+    <p class="nc-text" id="nc-sel-a">The October water reading was estimated, so this bill may change. Pay it now and check the November reading when it comes in.</p>
+    <section class="s4-pane nc-sel-pane" aria-labelledby="nc-sel-h">
+      <h2 class="s4-pane-title" id="nc-sel-h">Note to the Approver</h2>
+      <p id="nc-sel-b">Iron Mountain sent two invoices for the same pickup. I paid the first and asked them to credit the second.</p>
+    </section>
+  </section>
+</main>
+<div class="nc-cursor" hidden></div>
+<script>
+/* before the bundle, so the first paint is already the right scene, mode and option */
+(function () {
+  var q = new URLSearchParams(location.search), root = document.documentElement;
+  root.dataset.theme = q.get('theme') === 'dark' ? 'dark' : 'light';
+  root.dataset.ncs = q.get('s') === 'select' ? 'select' : 'scroll';
+  if (/^[ABC]$/.test(q.get('q1') || '')) root.dataset.nc1 = q.get('q1');
+  if (/^[AB]$/.test(q.get('q2') || '')) root.dataset.nc2 = q.get('q2');
+  if (root.dataset.ncs === 'select') document.getElementById('nc-title').textContent = 'Water Utility';
+  var V = [['Iron Mountain', '$412.00'], ['Water Utility', '$86.20'], ['Power Co.', '$131.75'], ['Slack', '$48.00'], ['Office Depot', '$219.40'], ['City Gas', '$64.10'], ['FedEx', '$37.85'], ['Verizon', '$142.00'], ['Staples', '$58.30'], ['Cintas', '$96.00'], ['Adobe', '$54.99'], ['Comcast', '$119.00'], ['Uline', '$287.60'], ['Grainger', '$173.25'], ['Waste Pro', '$79.00'], ['Zoom', '$15.99'], ['Dropbox', '$24.00'], ['Sysco', '$341.80']];
+  var esc = function (t) { return t.replace(/&/g, '&amp;').replace(/</g, '&lt;'); };
+  document.getElementById('nc-vendors').innerHTML = V.map(function (v) { return '<li><div class="s4-list-item"><span class="s4-list-content"><span class="s4-list-headline">' + esc(v[0]) + '</span></span><span class="s4-list-trailing">' + v[1] + '</span></div></li>'; }).join('');
+  var M = [['inbox', 'Inbox'], ['bills', 'To Pay'], ['calendar', 'Scheduled'], ['check', 'Paid'], ['history', 'Disputed'], ['wallet', 'Reimbursed'], ['person', 'Waiting on Vendor'], ['archive', 'Archived']];
+  document.getElementById('nc-menu').innerHTML = '<div class="s4-menu-label">Move To</div>' + M.map(function (m) { return '<button class="s4-menu-item" type="button" role="menuitem"><span class="s4-icon" data-icon="' + m[0] + '"></span>' + m[1] + '</button>'; }).join('');
+  var C = ['Facilities', 'Utilities', 'Software', 'Supplies', 'Shipping'];
+  document.getElementById('nc-lines').innerHTML = V.slice(0, 10).map(function (v, i) { return '<tr><td data-primary>' + esc(v[0]) + '</td><td>' + C[i % C.length] + '</td><td>INV-' + (20431 + i * 17) + '</td><td>Nov ' + (2 + i * 2) + '</td><td class="num">' + v[1] + '</td></tr>'; }).join('');
+})();
+</script>
+<script src="../components/assets/icons.js"></script>
+<script src="../components/orion.js"></script>
+<script>
+/* lab code: an accent for this scene only (never saved); question 1's "while it scrolls" for option A (a scroller is marked
+   while it scrolls, by wheel, key or finger, and for a moment after); the drawn pointer for the recorded clips */
+(function () {
+  var q = new URLSearchParams(location.search);
+  var seed = q.get('seed');
+  if (seed && seed !== 'none' && window.S4 && S4.theme) S4.theme({ seed: seed, save: false });
+  var timers = new WeakMap();
+  document.addEventListener('scroll', function (e) {
+    var el = e.target; if (!el.classList || !el.classList.contains('nc-scroll')) return;
+    if (!el.hasAttribute('data-nc-scrolling')) el.setAttribute('data-nc-scrolling', '');
+    clearTimeout(timers.get(el));
+    timers.set(el, setTimeout(function () { el.removeAttribute('data-nc-scrolling'); }, 700));
+  }, { capture: true, passive: true });
+  if (q.has('cursor')) {
+    var cur = document.querySelector('.nc-cursor');
+    document.addEventListener('mousemove', function (e) { cur.hidden = false; cur.style.transform = 'translate(' + e.clientX + 'px, ' + e.clientY + 'px)'; }, { capture: true, passive: true });
+  }
+})();
+</script>
+</body>
+</html>
