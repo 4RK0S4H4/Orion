@@ -29,7 +29,10 @@
     color: var(--md-sys-color-on-surface);
   }
   /* Everything inside can read how much the bottom is covered: the nav bar (if shown) plus the home indicator. */
-  .s4-app { --s4-app-inset-bottom: env(safe-area-inset-bottom, 0px); }
+  .s4-app > * { --s4-app-inset-bottom: env(safe-area-inset-bottom, 0px); }
+  /* the shell knows it has a nav bar with no script (round 136): the :has() names its subject, the shell; the window class
+     below adds the bar's height where the bar shows (a container query styles what the shell holds, never the shell) */
+  .s4-app:has(> .s4-nav-bar) { --_app-bar: var(--s4-size-nav-bar); }
 
   .s4-app > .s4-nav-rail {
     grid-column: 1;
@@ -79,9 +82,9 @@
     .s4-app > .s4-nav-rail { display: none; }
     /* the nav bar already pads for the home indicator, so content only needs to clear the bar itself, which it does by
        being in flow; floating things (FAB, floating toolbar) read the inset to sit above the bar */
-    /* no script needed (round 136): set on the shell itself and inherited by all it holds; never a :has() whose subject is
-       every child (one ending in * made any :has() change restyle the whole app, GitHub #34) */
-    .s4-app:has(> .s4-nav-bar) { --s4-app-inset-bottom: calc(var(--s4-size-nav-bar) + env(safe-area-inset-bottom, 0px)); }
+    /* no script and no :has() whose subject is every child (one ending in * made any :has() change restyle the whole app,
+       GitHub #34): every part reads the shell's --_app-bar, 0 without a bar */
+    .s4-app > * { --s4-app-inset-bottom: calc(var(--_app-bar, 0px) + env(safe-area-inset-bottom, 0px)); }
     .s4-app:has(> .s4-nav-bar) .s4-content { padding-block-end: var(--s4-space-6); }
   }
   /* medium and up: 24 margins */

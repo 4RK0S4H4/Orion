@@ -20,8 +20,8 @@ All notable changes to Orion are recorded here. The format follows [Keep a Chang
   131's sat above the item and covered the icon over it), and the rail, app shell, desktop and themes pages load the tooltip
   script (the rail's own page showed no tooltip). The chart readout wraps within its chart and stays inside it (it ran past a
   500 wide screen, so the charts page scrolled sideways). The app shell's bottom inset (what a FAB or a floating toolbar reads
-  to clear the nav bar) no longer waits on nav-bar.js: `.s4-app:has(> .s4-nav-bar)` sets it on the shell, and everything in it
-  inherits it as before; the script's `data-s4-navbar` mark is gone. The round-123 selection lab's option B draws its tab labels'
+  to clear the nav bar) no longer waits on nav-bar.js: `.s4-app:has(> .s4-nav-bar)` gives the shell the bar's height and every
+  part of the shell reads it as before; the script's `data-s4-navbar` mark is gone. The round-123 selection lab's option B draws its tab labels'
   copies in the moving window again, and the selection audit reads the window's parts. Two standing Firefox flakes in the
   production suite are fixed at their cause (see `docs/history/round-0136/fixes.md`).
 - Round 132 (GitHub #38, the review of 2.2): a bar chart's names above their bars are no longer crossed by the axis or a
