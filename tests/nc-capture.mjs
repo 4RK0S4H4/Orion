@@ -93,9 +93,15 @@ if (ONLY.includes('clips')) {
     await page.mouse.move(W / 2, 14); await Q.quiet(page); await sleep(400);
     start = Date.now();
     await snap('At rest: the pointer is on the title', Date.now());
+    /* a fade lasts State (90ms), shorter than a screenshot takes: the moments around one are shown ten times slower (the
+       page's animation clock at a tenth, DevTools' Animation.setPlaybackRate), captioned with the page's own time */
+    const cdp = await ctx.newCDPSession(page); await cdp.send('Animation.enable');
+    const slow = async (on) => cdp.send('Animation.setPlaybackRate', { playbackRate: on ? 0.1 : 1 });
     const L = await box('.nc-list');
-    let at = Date.now(); await page.mouse.move(L.cx, L.cy, { steps: 6 }); at = Date.now();
-    await timed('The pointer enters the list ({ms} ms)', at, [0, 60, 130, 300]);
+    await slow(true);
+    let at = Date.now(); await page.mouse.move(L.cx, L.cy); at = Date.now();
+    for (const ms of [0, 200, 450, 700, 1000, 1500]) { const w = ms - (Date.now() - at); if (w > 0) await sleep(w); const t = Math.round((Date.now() - at) / 10); await snap(`The pointer enters the list (${t} ms; shown 10 times slower)`, at); }
+    await slow(false);
     for (let i = 0; i < 3; i++) { at = Date.now(); await page.mouse.wheel(0, 90); await snap('Scrolling the list with the wheel', at); await sleep(90); }
     at = Date.now(); await timed('The list stops; the pointer stays on it ({ms} ms)', at, [400, 900]);
     /* the thumb's middle, from the scroller's own numbers (A and B: no arrows, the track inset half a corner; C: the system's
@@ -119,7 +125,12 @@ if (ONLY.includes('clips')) {
     await timed('The pointer moves to the code block ({ms} ms)', at, [0, 130]);
     for (let i = 0; i < 2; i++) { at = Date.now(); await page.mouse.wheel(90, 0); await snap('Scrolling the code sideways', at); await sleep(90); }
     at = Date.now(); await page.mouse.move(W / 2, 14, { steps: 4 }); at = Date.now();
-    await timed('The pointer leaves, back on the title ({ms} ms)', at, [0, 60, 130, 250, 500, 800, 1200]);
+    await timed('The pointer leaves, back on the title ({ms} ms)', at, [0, 300]);
+    /* the code block last scrolled about 0.1s before the pointer left; "while it scrolls" ends 0.7s after the last scroll */
+    const w0 = 560 - (Date.now() - at); if (w0 > 0) await sleep(w0);
+    await slow(true); const base = Date.now() - at;
+    for (const ms of [600, 800, 1100, 1400, 1800, 2400, 3200]) { const w = ms - (Date.now() - at); if (w > 0) await sleep(w); const t = base + Math.round((Date.now() - at - base) / 10); await snap(`After the scroll, the pills fade (${t} ms after leaving; shown 10 times slower)`, at); }
+    await slow(false); await sleep(300); await snap('Back at rest', Date.now());
     console.log('NC-CLIP ' + JSON.stringify({ opt, w: W, h: H, dsf: 2, frames: frames.map(({ cap, t }) => ({ cap, t })) }));
     frames.forEach((f, i) => emit(`q1-${opt}-${String(i).padStart(2, '0')}`, { cap: f.cap, t: f.t }, f.buf));
     await ctx.close();
@@ -128,18 +139,19 @@ if (ONLY.includes('clips')) {
 
 /* ---------- 3. question 2's stills ---------- */
 if (ONLY.includes('stills')) {
-  const combos = [['A', 'light', 'blue'], ['A', 'dark', 'blue'], ['A', 'light', 'none'], ['A', 'dark', 'none'], ['B', 'light', 'none'], ['B', 'dark', 'none'], ['C', 'light', 'none'], ['C', 'dark', 'none']];
-  for (const [opt, theme, seed] of combos) {
+  const combos = [['A', 'light', 'green'], ['A', 'dark', 'green'], ['A', 'light', 'none'], ['A', 'dark', 'none'], ['A2', 'light', 'green'], ['A2', 'dark', 'green'], ['A2', 'light', 'none'], ['A2', 'dark', 'none'], ['B', 'light', 'none'], ['B', 'dark', 'none'], ['C', 'light', 'none'], ['C', 'dark', 'none']];
+  for (const [o, theme, seed] of combos) {
+    const opt = o[0], tone = o === 'A2' ? '&tone=secondary' : '';
     const ctx = await browser.newContext({ viewport: { width: W, height: 250 }, deviceScaleFactor: 2, colorScheme: theme });
     const page = await ctx.newPage();
-    await Q.arm(page); await page.goto(`${BASE}?s=select&theme=${theme}&seed=${seed}&q2=${opt}`); await Q.ready(page); await Q.quiet(page);
+    await Q.arm(page); await page.goto(`${BASE}?s=select&theme=${theme}&seed=${seed}&q2=${opt}${tone}`); await Q.ready(page); await Q.quiet(page);
     await page.evaluate(() => {
       const a = document.getElementById('nc-sel-a').firstChild, b = document.getElementById('nc-sel-b').firstChild, r = document.createRange();
       r.setStart(a, a.data.indexOf('estimated')); r.setEnd(b, b.data.indexOf(' and asked'));
       const s = getSelection(); s.removeAllRanges(); s.addRange(r);
     });
     await sleep(200);
-    emit(`q2-${opt}-${theme}-${seed}`, { opt, theme, seed }, await page.screenshot({ type: 'jpeg', quality: 90 }));
+    emit(`q2-${o}-${theme}-${seed}`, { opt: o, theme, seed }, await page.screenshot({ type: 'jpeg', quality: 90 }));
     await ctx.close();
   }
 }
@@ -147,7 +159,7 @@ if (ONLY.includes('stills')) {
 /* ---------- 4. the numbers ---------- */
 if (ONLY.includes('measure')) {
   const out = [];
-  for (const theme of ['light', 'dark']) for (const seed of ['none', 'blue']) {
+  for (const theme of ['light', 'dark']) for (const seed of ['none', 'green']) {
     const ctx = await browser.newContext({ viewport: { width: W, height: H }, colorScheme: theme });
     const page = await ctx.newPage();
     await Q.arm(page); await page.goto(`${BASE}?s=select&theme=${theme}&seed=${seed}`); await Q.ready(page); await Q.quiet(page);
@@ -170,12 +182,14 @@ if (ONLY.includes('measure')) {
         for (const [k, g] of Object.entries(grounds)) { const bg = over(g, '#000'), fg = over(v, g); r.q1[name][k] = { color: hex(fg), contrast: cr(fg, bg) }; }
       }
       const pc = probe('var(--md-sys-color-primary-container)'), opc = probe('var(--md-sys-color-on-primary-container)');
+      const sc = probe('var(--md-sys-color-secondary-container)'), osc = probe('var(--md-sys-color-on-secondary-container)');
       const strong = probe(theme === 'light' ? 'color-mix(in srgb, var(--md-sys-color-on-surface) 34%, transparent)' : 'color-mix(in srgb, var(--md-sys-color-on-surface) 25%, transparent)');
-      r.q2.A = {}; r.q2.B = {};
+      r.q2.A = {}; r.q2.A2 = {}; r.q2.B = {};
       for (const [k, g] of Object.entries({ page, pane })) {
         const bg = over(g, '#000'), a = over(pc, g), b = over(strong, g), onc = over(on, '#000'), opcc = over(opc, '#000');
         r.q2.A[k] = { fill: hex(a), fromGround: cr(a, bg), words: cr(opcc, a), wordsOutside: cr(onc, bg) };
         r.q2.B[k] = { fill: hex(b), fromGround: cr(b, bg), words: cr(onc, b) };
+        const a2 = over(sc, g), osc2 = over(osc, '#000'); r.q2.A2[k] = { fill: hex(a2), fromGround: cr(a2, bg), words: cr(osc2, a2) };
       }
       return r;
     }, { theme, seed }));

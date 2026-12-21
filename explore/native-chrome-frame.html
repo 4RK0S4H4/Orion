@@ -49,6 +49,7 @@
   root.dataset.ncs = q.get('s') === 'select' ? 'select' : 'scroll';
   if (/^[ABC]$/.test(q.get('q1') || '')) root.dataset.nc1 = q.get('q1');
   if (/^[AB]$/.test(q.get('q2') || '')) root.dataset.nc2 = q.get('q2');
+  if (q.get('tone') === 'secondary') root.dataset.ncTone = 'secondary';
   if (root.dataset.ncs === 'select') document.getElementById('nc-title').textContent = 'Water Utility';
   var V = [['Iron Mountain', '$412.00'], ['Water Utility', '$86.20'], ['Power Co.', '$131.75'], ['Slack', '$48.00'], ['Office Depot', '$219.40'], ['City Gas', '$64.10'], ['FedEx', '$37.85'], ['Verizon', '$142.00'], ['Staples', '$58.30'], ['Cintas', '$96.00'], ['Adobe', '$54.99'], ['Comcast', '$119.00'], ['Uline', '$287.60'], ['Grainger', '$173.25'], ['Waste Pro', '$79.00'], ['Zoom', '$15.99'], ['Dropbox', '$24.00'], ['Sysco', '$341.80']];
   var esc = function (t) { return t.replace(/&/g, '&amp;').replace(/</g, '&lt;'); };
