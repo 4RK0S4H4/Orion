@@ -399,8 +399,8 @@ export function silentAudit() {
   const PLACES = [[':is(.s4-nav-bar, .s4-nav-rail-items) > .s4-nav-pill', 'destination'], [':is(.s4-nav-bar, .s4-nav-rail-items):not(:has(> .s4-nav-pill)) > .s4-nav-item[aria-current]:not([aria-current="false"]) > .s4-nav-indicator', 'destination'],
     ['.s4-stepper > [data-state="current"] > .s4-step-dot', 'step'], ['.s4-page[aria-current]:not([aria-current="false"])', 'page']];
   for (const [sel, what] of PLACES) for (const el of document.querySelectorAll(sel)) {
-    if (skip(el) || !shown(el) || !getComputedStyle(el).getPropertyValue('--s4-color-current').trim()) continue;
     const pill = what === 'destination' && el.matches('.s4-nav-pill'), box = el.closest('.s4-nav-bar, .s4-nav-rail-items, .s4-stepper, .s4-pagination') || el.parentElement;
+    if (skip(pill ? box : el) || !shown(el) || !getComputedStyle(el).getPropertyValue('--s4-color-current').trim()) continue;   /* the sliding highlight is aria-hidden: judge its bar */
     if (pill && +getComputedStyle(el).opacity < 1) continue;
     const fill = rgba(getComputedStyle(pill ? winFill(el) : el).backgroundColor); if (!fill) continue;
     const item = pill ? box.querySelector(':scope > .s4-nav-item[aria-current]:not([aria-current="false"])') : el.closest('li, .s4-nav-item, .s4-page');
