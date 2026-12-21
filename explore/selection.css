@@ -45,9 +45,9 @@
   :root[data-sl-fam="B"] .s4-switch:has(> input:checked) { --_track: var(--md-sys-color-inverse-surface); --_handle: var(--md-sys-color-inverse-on-surface); }
   :root[data-sl-fam="B"] .s4-checkbox:has(> input:checked) { --_fill: var(--md-sys-color-inverse-surface); --_mark: var(--md-sys-color-inverse-on-surface); --_state: var(--md-sys-color-inverse-surface); }
   :root[data-sl-fam="B"] .s4-radio:has(> input:checked) { --_state: var(--md-sys-color-inverse-surface); }
-  /* the copies of the tab labels inside the indicator (the button group's way, 0112): held still against the list */
-  .sl-copies { position: absolute; inset-inline-start: 0; inset-block-start: 0; transform: translate(calc(-1 * var(--_x, 0px)), calc(-1 * var(--_y, 0px))); color: var(--md-sys-color-inverse-on-surface); pointer-events: none; }
-  .s4-tabs-indicator[data-animate] > .sl-copies { transition: transform var(--s4-motion-ink); }
+  /* the copies of the tab labels inside the indicator (the button group's way, 0112): in the moving window's fourth part
+     (round 130), which holds them still against the list, so they need no transform of their own (round 136) */
+  .sl-copies { position: absolute; inset-inline-start: 0; inset-block-start: 0; color: var(--md-sys-color-inverse-on-surface); pointer-events: none; }
   .sl-copies > * { position: absolute; display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; white-space: nowrap; }
   .sl-copies > [data-on] { font-weight: var(--md-sys-typescale-emphasized-title-small-weight); }
 

@@ -293,6 +293,37 @@ console.log('7. extend, never fork: charts without data-chart are the data pack\
   await d.ctx.close();
 }
 
+/* round 136: the glass readout stays inside the screen at every width down to 320 (it ran past the edge at 500 and the page
+   scrolled sideways): each chart's first and last point, by the keys and by a tap on its last mark, dark */
+console.log('8. the readout stays on the screen at 320, 390, 500 and 768 (no sideways scroll)');
+for (const width of [320, 390, 500, 768]) {
+  const { ctx, p } = await open({ viewport: { width, height: 900 }, dark: true });
+  const r = await p.evaluate(async () => {
+    const out = [], frame = () => new Promise((f) => requestAnimationFrame(() => requestAnimationFrame(f)));
+    let widest = 0, n = 0;
+    for (const f of document.querySelectorAll('.s4-chart[data-chart]:not([data-type="spark"])')) {
+      const svg = f.querySelector('.s4-chart-plot > svg, svg'), tip = f.querySelector(':scope > .s4-chart-tip');
+      if (!svg || !tip || !svg.getClientRects().length) continue;
+      f.scrollIntoView({ block: 'center' });
+      const marks = f.querySelectorAll('.s4-chart-mark, .s4-chart-arc'), last = marks[marks.length - 1];
+      const tries = [['Home', () => svg.dispatchEvent(new KeyboardEvent('keydown', { key: 'Home', bubbles: true }))], ['End', () => svg.dispatchEvent(new KeyboardEvent('keydown', { key: 'End', bubbles: true }))]];
+      if (last) tries.push(['a tap on its last mark', () => { const b = last.getBoundingClientRect(), x = b.left + b.width * 0.9, y = b.top + Math.min(b.height / 2, 8); last.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, clientX: x, clientY: y })); last.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, clientX: x, clientY: y })); }]);
+      svg.focus({ preventScroll: true });
+      for (const [how, go] of tries) {
+        go(); await frame();
+        if (tip.hidden) continue;
+        const b = tip.getBoundingClientRect(), w = tip.offsetWidth; n++; widest = Math.max(widest, w);
+        const over = document.documentElement.scrollWidth - innerWidth;
+        if (b.left < -0.5 || b.left + w > innerWidth + 0.5 || over > 1) out.push(`${(f.querySelector('.s4-chart-title') || {}).textContent || f.getAttribute('aria-label') || f.dataset.type} (${how}): the readout spans ${Math.round(b.left)} to ${Math.round(b.left + w)}px in a ${innerWidth}px screen, page ${over}px wider`);
+      }
+      svg.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await frame();
+    }
+    return { out, n, widest, over: document.documentElement.scrollWidth - innerWidth };
+  });
+  expect(r.n > 5 && !r.out.length && r.over <= 1, `${width}: every readout shown (${r.n}, the widest ${r.widest}px) is inside the screen and the page does not scroll sideways`, r.out.slice(0, 6));
+  await ctx.close();
+}
+
 await browser.close(); server.close();
 console.log(fails ? `\n${fails} check(s) failed.` : '\nCharts pack: every check passed.');
 process.exit(fails ? 1 : 0);

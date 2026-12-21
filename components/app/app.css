@@ -79,7 +79,9 @@
     .s4-app > .s4-nav-rail { display: none; }
     /* the nav bar already pads for the home indicator, so content only needs to clear the bar itself, which it does by
        being in flow; floating things (FAB, floating toolbar) read the inset to sit above the bar */
-    .s4-app[data-s4-navbar] > * { --s4-app-inset-bottom: calc(var(--s4-size-nav-bar) + env(safe-area-inset-bottom, 0px)); }   /* nav-bar.js marks the shell: a :has() with every child after it made any :has() change restyle the whole app (GitHub #34) */
+    /* no script needed (round 136): the parts that hold floating things, by name, never every child (a :has() ending in *
+       made any :has() change restyle the whole app, GitHub #34) */
+    .s4-app:has(> .s4-nav-bar) > :is(.s4-app-body, .s4-fab, .s4-toolbar, .s4-jump-pill) { --s4-app-inset-bottom: calc(var(--s4-size-nav-bar) + env(safe-area-inset-bottom, 0px)); }
     .s4-app:has(> .s4-nav-bar) .s4-content { padding-block-end: var(--s4-space-6); }
   }
   /* medium and up: 24 margins */

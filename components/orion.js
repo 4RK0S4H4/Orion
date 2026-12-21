@@ -1882,7 +1882,6 @@ S4.register('top-app-bar', function (scope) {
 S4.register('nav-bar', function (scope) {
   S4.util.all(scope, '.s4-nav-bar').forEach(function (bar) {
     if (!S4.util.once(bar, 'navbar')) return;
-    var app = bar.parentElement; if (app && app.matches('.s4-app')) app.setAttribute('data-s4-navbar', '');   /* the shell has a bar (app.css), a mark rather than a :has() (GitHub #34) */
     S4.navPill(bar);
     bar.addEventListener('click', function (e) {
       var item = e.target.closest('.s4-nav-item');
@@ -4302,11 +4301,12 @@ S4.register('accordion', function (scope) {
   }
   function show(el, tip, head, rows, ev) {
     tip.innerHTML = (head ? '<b>' + esc(head) + '</b>' : '') + rows.map(function (r) { return '<span><i style="background:' + r.color + '"></i>' + (r.name ? esc(r.name) + ' ' : '') + '<em>' + esc(r.value) + '</em></span>'; }).join('');
-    tip.removeAttribute('aria-hidden'); tip.hidden = false;
+    tip.removeAttribute('aria-hidden'); tip.hidden = false; tip.style.left = 0;   /* measured with the chart's whole width to wrap in */
     var box = el.getBoundingClientRect(), t = { width: tip.offsetWidth, height: tip.offsetHeight };   /* its own size, not as scaled while it Emerges */
     var x = ev.clientX - box.left + 12, y = ev.clientY - box.top - t.height - 12;
     if (x + t.width > box.width) x = Math.max(0, ev.clientX - box.left - t.width - 12);
     if (y < 0) y = ev.clientY - box.top + 16;
+    x = Math.max(0, Math.min(x, box.width - t.width));   /* inside the chart, so never past the screen's edge */
     tip.style.left = x + 'px'; tip.style.top = y + 'px';
   }
   function hide(tip) { tip.hidden = true; tip.setAttribute('aria-hidden', 'true'); }
@@ -11240,10 +11240,12 @@ S4.register('fast-index', function (scope) {
     owner = el; t.textContent = words || el.getAttribute('data-tooltip'); t.hidden = false; flag = o;
     if (o) { if (o.icon) { var i = document.createElement('span'); i.className = 's4-icon'; t.prepend(i); S4.icon.set(i, o.icon); } flagTimer = setTimeout(hide, o.ms || LONG_PRESS, 1); }
     else describe(el, true);
-    var a = el.getBoundingClientRect(), r = t.getBoundingClientRect(), m = 8, gap = 4;
-    var top = a.top - gap - r.height < m ? a.bottom + gap : a.top - gap - r.height;
-    var left = Math.max(m, Math.min(a.left + a.width / 2 - r.width / 2, d.clientWidth - m - r.width));
-    t.style.top = Math.max(m, Math.min(top, d.clientHeight - m - r.height)) + 'px'; t.style.left = left + 'px';
+    var a = el.getBoundingClientRect(), r = t.getBoundingClientRect(), m = 8, gap = 4, rail = el.closest('.s4-nav-rail'), b, top, left;
+    if (rail) {   /* in a rail: beside it, past its edge (the right in ltr, the left in rtl), centred on the item, never over the row above */
+      b = rail.getBoundingClientRect(); top = a.top + a.height / 2 - r.height / 2;
+      left = getComputedStyle(rail).direction === 'rtl' ? b.left - gap - r.width : b.right + gap;
+    } else { top = a.top - gap - r.height < m ? a.bottom + gap : a.top - gap - r.height; left = a.left + a.width / 2 - r.width / 2; }
+    t.style.top = Math.max(m, Math.min(top, d.clientHeight - m - r.height)) + 'px'; t.style.left = Math.max(m, Math.min(left, d.clientWidth - m - r.width)) + 'px';
     if (!(o && S4.motion.reduced())) S4.transition.emerge(t, { from: el });   /* out of what it names (0091); a word that answers an act comes and goes at once with reduced motion */
   }
   function hide(now) {

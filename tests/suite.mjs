@@ -446,13 +446,18 @@ async function use(page, add, phone) {
       /* no menu still open or on its way out: in a menu bar, pointing at another item while one is open switches to its menu,
          and the click would then close it again (Firefox, CI 2026-12-19: "not shown") */
       await until(() => ![...document.querySelectorAll('.s4-menu')].some((m) => m.matches(':popover-open') || m.hasAttribute('data-open') || m._s4closing));
-      await page.evaluate((id) => { const m = document.getElementById(id); if (m) { m._suiteSeen = []; for (const t of ['toggle', 'beforetoggle']) m.addEventListener(t, (e) => m._suiteSeen.push(`${e.type} ${e.newState}`)); } }, id).catch(() => {});
+      await page.evaluate((id) => {
+        const m = document.getElementById(id); if (m) { m._suiteSeen = []; for (const t of ['toggle', 'beforetoggle']) m.addEventListener(t, (e) => m._suiteSeen.push(`${e.type} ${e.newState}`)); }
+        /* round 136: what the click delivered, and to what (a menu that did not show says it) */
+        const d = (x) => !x || !x.tagName ? String(x && x.nodeName) : x.tagName.toLowerCase() + (x.id ? '#' + x.id : '') + (x.classList && x.classList[0] ? '.' + x.classList[0] : '') + (x.dataset && x.dataset.menu ? `[${x.dataset.menu}]` : '');
+        window.__suiteEv = []; if (!window.__suiteEvOn) { window.__suiteEvOn = 1; for (const t of ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click']) document.addEventListener(t, (e) => { if (window.__suiteEv) window.__suiteEv.push(`${t}>${d(e.target)}${e.defaultPrevented ? '!' : ''}@${Math.round(e.clientX)},${Math.round(e.clientY)}`); }, true); }
+      }, id).catch(() => {});
       if (!(await click(b, `menu button for "${id}"`))) continue;
       await settle(480);
       await until((id) => { const m = document.getElementById(id), r = m && m.getBoundingClientRect(); return !!r && r.width > 0 && r.height > 0; }, id);
       const f = await fits(id);
       /* a menu that did not show says what it went through (Firefox, CI 2026-12-19, a menu bar's third menu, twice in five runs) */
-      if (f) add(`menu "${id}" ${f}${f === 'not shown' ? ` (${await page.evaluate((id) => { const m = document.getElementById(id), b = document.querySelector(`[data-menu="${id}"]`); return `events: ${(m._suiteSeen || []).join(', ') || 'none'}; open ${m.matches(':popover-open')}, data-open ${m.hasAttribute('data-open')}, closing ${!!m._s4closing}; button aria-expanded ${b && b.getAttribute('aria-expanded')}; other menus open: ${[...document.querySelectorAll('.s4-menu')].filter((x) => x !== m && x.matches(':popover-open')).map((x) => x.id).join(' ') || 'none'}`; }, id).catch(() => '?')})` : ''}`);
+      if (f) add(`menu "${id}" ${f}${f === 'not shown' ? ` (${await page.evaluate((id) => { const m = document.getElementById(id), b = document.querySelector(`[data-menu="${id}"]`); return `events: ${(m._suiteSeen || []).join(', ') || 'none'}; open ${m.matches(':popover-open')}, data-open ${m.hasAttribute('data-open')}, closing ${!!m._s4closing}; button aria-expanded ${b && b.getAttribute('aria-expanded')}; other menus open: ${[...document.querySelectorAll('.s4-menu')].filter((x) => x !== m && x.matches(':popover-open')).map((x) => x.id).join(' ') || 'none'}; pointer events: ${(window.__suiteEv || []).join(' ') || 'none'}; button bound ${!!(b && b.dataset.s4menuAnchor)}, connected ${!!(b && b.isConnected)}, at its middle ${(() => { if (!b) return '-'; const r = b.getBoundingClientRect(), e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return e ? (b.contains(e) ? 'itself' : e.tagName.toLowerCase() + '.' + (e.classList[0] || '')) : 'nothing'; })()}, focus on ${document.activeElement ? document.activeElement.tagName.toLowerCase() + '.' + (document.activeElement.classList[0] || '') : 'none'}`; }, id).catch(() => '?')})` : ''}`);
       (await page.evaluate(nestAudit)).forEach(add);
       (await page.evaluate(edgeAudit)).forEach(add);                      /* decision 0088 */
       await page.keyboard.press('Escape'); await settle(380);
@@ -735,8 +740,11 @@ async function use(page, add, phone) {
       const st = await f.evaluate((x) => { const l = S4.upload.files(x); const last = l[l.length - 1]; return { name: last && last.file.name, id: last && last.id, rows: x.querySelectorAll('.s4-upload-item:not([data-leaving])').length }; });
       if (st.name !== 'suite-receipt.pdf') { add('upload: a chosen file was not added'); continue; }
       const row = f.locator(`.s4-upload-item[data-id="${st.id}"]`);
-      await f.evaluate((x, id) => S4.upload.progress(x, id, 0.5), st.id);
-      if ((await row.locator('.s4-upload-progress').getAttribute('data-value')) !== '0.5') add('upload: S4.upload.progress did not move the bar');
+      /* set and read in one go: the reference page pretends to upload the file and reports its own progress every 350ms (a
+         timer quiet() does not wait on), so a read in a second round trip could see the page's next value, not this one
+         (Firefox, about one run in four) */
+      const moved = await f.evaluate((x, id) => { S4.upload.progress(x, id, 0.5); const b = x.querySelector(`.s4-upload-item[data-id="${id}"] .s4-upload-progress`); return { v: b && b.getAttribute('data-value'), shown: !!b && !b.hidden }; }, st.id);
+      if (moved.v !== '0.5' || !moved.shown) add(`upload: S4.upload.progress did not move the bar (data-value ${moved.v}, shown ${moved.shown})`);
       await f.evaluate((x, id) => S4.upload.fail(x, id, 'Couldn’t upload.'), st.id);
       const retry = row.locator('.s4-upload-retry');
       if (!(await retry.isVisible())) add('upload: a failed file shows no Try Again');
@@ -1970,6 +1978,37 @@ for (const bname of want) {
     }
   } catch (e) { add('modal lock check could not finish: ' + String(e.message).split('\n')[0].slice(0, 140)); }
   await ctx.close(); await b7.close(); ran++;
+}
+/* round 136: a collapsed rail's tooltip (its item's label, decision 0127) shows on the rail's own page and sits beside the rail,
+   past its edge (right in ltr, left in rtl), centred on the item, over no other item of the rail. Each engine, 1280 wide. */
+for (const bname of want) {
+  if (arg('preset', '') || !targets.includes('components/nav-rail/nav-rail.html') || !mine(`rail tooltip  ${bname}`)) continue;
+  const label = `rail tooltip  ${bname}  components/nav-rail/nav-rail.html`, add = (m) => failures.push({ label, list: [m] });
+  let b8 = null; try { b8 = await pw[bname].launch(launchOptions(bname)); } catch (e) { add('the browser would not start'); continue; }
+  const ctx = await b8.newContext({ viewport: { width: 1280, height: 800 }, colorScheme: 'light' }), page = await ctx.newPage();
+  try {
+    await arm(page); await page.goto(ORIGIN + '/components/nav-rail/nav-rail.html', { waitUntil: 'load', timeout: 30000 }); await ready(page);
+    for (const dir of ['ltr', 'rtl']) {
+      await page.evaluate((d) => { document.querySelector('.s4-nav-rail:not([data-expanded])').closest('.demo-window').dir = d; }, dir); await quiet(page);
+      const item = page.locator('.s4-nav-rail:not([data-expanded]) .s4-nav-item[data-tooltip]').nth(1);
+      await page.mouse.move(1, 1); await item.hover(); await untilIn(page, () => { const t = document.getElementById('s4-tooltip'); return !!t && !t.hidden; }); await quiet(page);
+      const m = await item.evaluate((el) => {
+        const t = document.getElementById('s4-tooltip'), rail = el.closest('.s4-nav-rail'), box = (e) => e.getBoundingClientRect();
+        if (!t || t.hidden) return null;
+        const r = box(t), a = box(el), b = box(rail), round = (x) => Math.round(x * 10) / 10;
+        const over = [...rail.querySelectorAll('.s4-nav-item, .s4-icon-button, .s4-fab, .s4-nav-rail-title')].filter((o) => o !== el && o.getClientRects().length).filter((o) => { const q = box(o); return q.right > r.left + 0.5 && q.left < r.right - 0.5 && q.bottom > r.top + 0.5 && q.top < r.bottom - 0.5; }).map((o) => (o.getAttribute('aria-label') || o.textContent).trim().slice(0, 20));
+        return { words: t.textContent.trim(), name: el.getAttribute('data-tooltip'), tip: [round(r.left), round(r.top), round(r.right), round(r.bottom)], rail: [round(b.left), round(b.right)], dy: round(r.top + r.height / 2 - (a.top + a.height / 2)), over };
+      });
+      if (!m) { add(`${dir}: hovering a collapsed rail's item showed no tooltip (is tooltip.js on the page?)`); continue; }
+      console.log(`  rail tooltip ${bname} ${dir}: tip ${m.tip.join(',')} rail ${m.rail.join(',')} centre offset ${m.dy}px`);
+      if (m.words !== m.name) add(`${dir}: the tooltip says "${m.words}", the item's label is "${m.name}"`);
+      const beside = dir === 'ltr' ? m.tip[0] >= m.rail[1] - 0.5 : m.tip[2] <= m.rail[0] + 0.5;
+      if (!beside) add(`${dir}: the tooltip (${m.tip[0]} to ${m.tip[2]}px) is not beside the rail (${m.rail[0]} to ${m.rail[1]}px): it must sit past the rail's ${dir === 'ltr' ? 'right' : 'left'} edge`);
+      if (Math.abs(m.dy) > 1.5) add(`${dir}: the tooltip's middle is ${m.dy}px from its item's middle (centred on the item)`);
+      if (m.over.length) add(`${dir}: the tooltip covers other rail items: ${m.over.join(', ')}`);
+    }
+  } catch (e) { add('rail tooltip check could not finish: ' + String(e.message).split('\n')[0].slice(0, 140)); }
+  await ctx.close(); await b8.close(); ran++;
 }
 /* decision 0084: getting past the chrome. In every app shell (a template or the Showcase with .s4-app), from load, one Tab
    reaches the skip link (a visible pill once focused) and Enter puts the focus on main without changing the address; in a

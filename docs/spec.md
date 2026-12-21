@@ -694,7 +694,8 @@ Do, then offer Undo, instead of "Are you sure?".
   grows by transform), numbers roll on new values for the same labels, new labels and reduced motion instant. Every chart: an
   image named by its title with a `<desc>`, focusable (a spark is not), arrow keys point to point (Home, End, Escape), a tap
   shows the readout, a table of its numbers (the Table button; a spark or a meter keeps one for screen readers); names wrap
-  above bars rather than being cut. A table elsewhere replaces the chart's only when `data-no-table="#id"` names it.
+  above bars rather than being cut. The readout stays inside its chart's width: its parts wrap rather than run past the
+  screen's edge (round 136; `tests/charts.mjs` reads every chart's first and last point at 320, 390, 500 and 768). A table elsewhere replaces the chart's only when `data-no-table="#id"` names it.
 - Made from Orion's rules for apps: `.s4-ring`, `.s4-milestones`, `.s4-month` (marks: today, dot, band, flag),
   `.s4-timeline`. [0053]
 - **Hero figures [0102]:** `.s4-amount` (data pack): tight tabular display figures (`data-size="hero"` display-large; otherwise the
@@ -951,7 +952,9 @@ purpose. Everything below lives in `base.css` (core, site and tokens bundles) un
     `window` in a desktop window) and base.css gives it `overflow: hidden`, keeping the scrollbar's room where there is a pointer
     (`scrollbar-gutter: stable`, not in a desktop window) so nothing behind the scrim shifts (a modeless panel leaves the page live; a phone
     panel's swipe down still closes it).
-  - **Tooltips:** Orion's components never write `title`; a collapsed rail's items and milestones carry `data-tooltip`.
+  - **Tooltips:** Orion's components never write `title`; a collapsed rail's items and milestones carry `data-tooltip`. A
+    tooltip in a rail sits beside the rail, past its edge (the right in left-to-right, the left in right-to-left), centred on
+    its item, so it never covers the item above (round 136; the production suite's `rail tooltip` unit measures it).
   - **Forms:** `.s4-form` turns the browser's bubbles off and shows Orion's field errors (0051).
   - **Installed apps:** an app shell adds `interactive-widget=resizes-content` to the viewport in Chromium (app.js; Safari
     reports the key as an error, so the meta doesn't carry it); an app added to an iPhone's Home Screen
@@ -1059,7 +1062,10 @@ purpose. Everything below lives in `base.css` (core, site and tokens bundles) un
   shares one set of what to restyle, so one part that names nothing makes any change under any `:has()` subject restyle whole
   subtrees (three recalculations of about 600 elements a tap in the Showcase before round 130). `check:motion` fails it
   (`tests/fixtures/bad-has-nameless.html`). Where a script already knows the state, it sets an attribute and the rule uses that
-  (`data-loaded` on a picture, `data-s4-navbar` on an app with a nav bar, `data-s4copy-host`). A script never writes a custom
+  (`data-loaded` on a picture, `data-s4copy-host`). Layout a page needs with no script never waits on one: the app shell's
+  bottom inset (`--s4-app-inset-bottom`, the nav bar's height for what floats) comes from `.s4-app:has(> .s4-nav-bar)` naming
+  the parts that hold floating things (the app body, a FAB, a toolbar, a jump pill), not from a mark nav-bar.js set (round
+  130 to 135); `tests/regress.mjs` measures it with JavaScript off (round 136). A script never writes a custom
   property on `:root` or `body` during an interaction; what changes on `<html>` on purpose is the input mode
   (`data-s4-input`, `data-s4-focus`), once when the person moves between keys and taps, never per tap, and `data-s4-modal`
   while a modal is open [0127]; no rule styles `<html>` or `<body>` itself by a `:has()` over the page (it puts every element

@@ -305,6 +305,52 @@ const browser = await pw[browserName].launch();
   }
 }
 
+{
+  /* round 136: the round-123 One Selection Language lab is a record of what the owner saw. Its question 1, option B, draws the
+     tab indicator inverse with the tab labels' copies inside it; since round 130 the indicator is a moving window, and the
+     copies sat at the window's corner, nowhere near the tabs. Each copy must sit on its tab, inside the window's holder, the
+     selected one in the inverse words on the inverse fill, before and after a tap moves it. */
+  console.log('round 136: the selection lab\'s option B (inverse tabs with their labels\' copies) on the moving window');
+  for (const scheme of ['light', 'dark']) {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, colorScheme: scheme }), page = await ctx.newPage();
+    await Q.arm(page); await page.goto(`${ORIGIN}/explore/selection-frame.html?s=pick&theme=${scheme}&fam=B&lab=1`); await Q.ready(page); await Q.quiet(page);
+    const read = () => page.evaluate(() => {
+      const list = document.querySelector('[data-sel="tabs"]'), ind = list.querySelector('.s4-tabs-indicator'), layer = list.querySelector('.sl-copies');
+      if (!layer) return { missing: true };
+      const tabs = [...list.querySelectorAll('.s4-tab')], i = tabs.findIndex((t) => t.getAttribute('aria-selected') === 'true'), c = layer.children[i], t = tabs[i].getBoundingClientRect(), r = c.getBoundingClientRect();
+      const probe = (v) => { const d = document.createElement('i'); d.style.color = `var(${v})`; document.body.append(d); const x = getComputedStyle(d).color; d.remove(); return x; };
+      const fill = ind.querySelector('s4-w3');
+      return { inHolder: !!layer.closest('s4-w4'), off: +Math.max(Math.abs(r.left - t.left), Math.abs(r.top - t.top), Math.abs(r.width - t.width), Math.abs(r.height - t.height)).toFixed(1), words: getComputedStyle(c).color, wantWords: probe('--md-sys-color-inverse-on-surface'), fill: fill ? getComputedStyle(fill).backgroundColor : '', wantFill: probe('--md-sys-color-inverse-surface'), tab: tabs[i].textContent.trim() };
+    });
+    const a = await read();
+    say(!a.missing && a.inHolder && a.off <= 1 && a.words === a.wantWords && a.fill === a.wantFill, `${scheme}: the selected tab's copy ("${a.tab}") sits on its tab (${a.off}px off) inside the window's holder (${a.inHolder}), in ${a.words} on ${a.fill}`);
+    await page.click('[data-sel="tabs"] #sf-t2'); await Q.quiet(page);
+    const b = await read();
+    say(!b.missing && b.tab === 'Overdue' && b.off <= 1, `${scheme}: after a tap on Overdue its copy sits on it (${b.off}px off)`);
+    await ctx.close();
+  }
+}
+
+{
+  /* round 136: the app shell's bottom inset (what a FAB or a floating toolbar reads to clear the nav bar) is the bar's height
+     with no script too: it was set only once nav-bar.js marked the shell (round 130). With and without JavaScript, at 390 the
+     inset inside the app body is the bar's own height; at 1280 (the rail, no bar) it is 0. */
+  console.log('round 136: the app shell\'s bottom inset needs no script');
+  for (const js of [false, true]) for (const width of [390, 1280]) {
+    const ctx = await browser.newContext({ viewport: { width, height: 844 }, javaScriptEnabled: js }), page = await ctx.newPage();
+    await page.goto(`${ORIGIN}/templates/dashboard.html`, { waitUntil: 'load' });
+    if (js) { await Q.arm(page); await Q.ready(page); }
+    const r = await page.evaluate(() => {
+      const body = document.querySelector('.s4-app > .s4-app-body'), bar = document.querySelector('.s4-app > .s4-nav-bar'), d = document.createElement('div');
+      d.style.cssText = 'position:absolute;inline-size:1px;block-size:var(--s4-app-inset-bottom)'; body.append(d);
+      const h = d.getBoundingClientRect().height; d.style.blockSize = 'var(--s4-size-nav-bar)'; const t = d.getBoundingClientRect().height; d.remove();
+      return { inset: +h.toFixed(1), want: bar && bar.getClientRects().length ? +t.toFixed(1) : 0, shown: !!(bar && bar.getClientRects().length) };
+    });
+    say(Math.abs(r.inset - r.want) <= 0.5 && r.shown === (width < 840), `${js ? 'with' : 'without'} JavaScript at ${width}: the inset inside the app body is ${r.inset}px (want ${r.want}px: the nav bar ${r.shown ? 'shown' : 'hidden'})`);
+    await ctx.close();
+  }
+}
+
 await browser.close(); server.close();
 if (fails.length) { console.error(`\n${fails.length} failed:\n- ${fails.join('\n- ')}`); process.exit(1); }
 console.log('\nregress: ok');

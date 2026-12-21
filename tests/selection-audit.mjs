@@ -61,16 +61,17 @@ function inPage(ids) {
     const g = glide(box);
     if (id.startsWith('chip')) { fill = q('[aria-pressed="true"]', box); label = fill; other = q('[aria-pressed="false"]', box); around = paint(box); }
     else if (id === 'group') {
-      const ink = q('.s4-button-group-ink', box), on = q('[aria-pressed="true"]', box);
-      fill = [...ink.querySelectorAll('span')].find((s) => parse(getComputedStyle(s).backgroundColor)[3] > 0) || ink;
-      const layer = [...ink.querySelectorAll('span')].find((s) => s.children.length >= 3 && s.children[0].textContent.trim());
+      const ink = q('.s4-button-group-ink', box), on = q('[aria-pressed="true"]', box), front = ink.lastElementChild;
+      /* round 130 (decision 0126): each copy of the pill is a moving window; its third part paints the fill, its fourth holds the labels' copies */
+      fill = q('s4-w3', front) || [...ink.querySelectorAll('span')].find((s) => parse(getComputedStyle(s).backgroundColor)[3] > 0) || ink;
+      const layer = q('s4-w4', front) || [...ink.querySelectorAll('span')].find((s) => s.children.length >= 3 && s.children[0].textContent.trim());
       label = copyAt(layer, [...box.querySelectorAll('.s4-button')].indexOf(on)) || on; around = paint(box);
     } else if (id === 'tabs') {
-      fill = q('.s4-tabs-indicator', box); const on = q('.s4-tab[aria-selected="true"]', box);
+      fill = q('.s4-tabs-indicator s4-w3', box) || q('.s4-tabs-indicator', box); const on = q('.s4-tab[aria-selected="true"]', box);
       label = copyAt(q('.sl-copies', box), [...box.querySelectorAll('.s4-tab')].indexOf(on)) || on; around = paint(box);
     } else if (id === 'nav') {
-      fill = q(':scope > .s4-nav-pill', box); const on = q('.s4-nav-item[aria-current="page"]', box);
-      const c = copyAt(fill.firstElementChild, [...box.querySelectorAll(':scope > .s4-nav-item')].indexOf(on));
+      const pill = q(':scope > .s4-nav-pill', box); fill = q('s4-w3', pill) || pill; const on = q('.s4-nav-item[aria-current="page"]', box);
+      const c = copyAt(q('s4-w4', pill) || pill.firstElementChild, [...box.querySelectorAll(':scope > .s4-nav-item')].indexOf(on));
       label = (c && q('.s4-nav-label', c)) || q('.s4-nav-label', on); around = paint(box);
     } else if (id === 'switch') { const sw = box.matches('.s4-switch') ? box : q('.s4-switch', box); fill = q('.s4-switch-track', sw); labelColor = paint(q('.s4-switch-handle', sw)); around = paint(box); }
     else if (id === 'checkbox') { fill = q('.s4-checkbox-box', box); labelColor = parse(getComputedStyle(fill, '::after').backgroundColor); around = paint(box); }
@@ -123,7 +124,7 @@ function motionIn(id) {
     return { on: cls, props: props.join(' '), dur, pat: [...new Set(pat)].slice(0, 3).join('/') };
   });
   const uniq = []; rows.forEach((r) => { const k = r.on + r.props + r.dur; if (!uniq.find((u) => u.k === k)) uniq.push({ ...r, k }); });
-  const slides = uniq.some((r) => /transform|translate|left|top|inset/.test(r.props) && /pill|ink|indicator|glide|handle|^span$/.test(r.on));
+  const slides = uniq.some((r) => /transform|translate|left|top|inset/.test(r.props) && /pill|ink|indicator|glide|handle|^span$|s4-win|^s4-w\d/.test(r.on));
   return { changed: window.__sig() !== window.__before, slides, peek: window.__peek, list: uniq.map(({ k, ...r }) => r) };
 }
 
@@ -197,8 +198,8 @@ async function inkTimeline(how, where) {
   const G = where ? '#period' : '[data-sel="group"]';
   await p.evaluate((G) => {
     const g = document.querySelector(G), ink = g.querySelector('.s4-button-group-ink'), t0 = performance.now(), log = window.__inklog = [];
-    const front = () => ink.lastElementChild, cs = () => getComputedStyle(front());
-    log.push('before: style=' + (ink.getAttribute('style') || '').replace(/\s+/g, '').slice(0, 40) + ' transform=' + cs().transform + ' transition=' + cs().transition.slice(0, 80) + ' pressed=' + g.querySelector('[aria-pressed="true"]').textContent.trim());
+    const front = () => ink.lastElementChild, cs = () => getComputedStyle(front());   /* a moving window since round 130: it moves by translate */
+    log.push('before: style=' + (ink.getAttribute('style') || '').replace(/\s+/g, '').slice(0, 40) + ' translate=' + cs().translate + ' transition=' + cs().transition.slice(0, 80) + ' pressed=' + g.querySelector('[aria-pressed="true"]').textContent.trim());
     const at = () => Math.round(performance.now() - t0);
     new MutationObserver((rs) => rs.forEach((r) => { if (r.target === ink) log.push(at() + 'ms ' + r.attributeName + '=' + (r.attributeName === 'style' ? (ink.getAttribute('style') || '').replace(/\s+/g, '').slice(0, 40) : ink.getAttribute(r.attributeName))); })).observe(ink, { attributes: true });
     ['transitionrun', 'transitionstart', 'transitioncancel', 'transitionend'].forEach((n) => g.addEventListener(n, (e) => { if (ink.contains(e.target)) log.push(at() + 'ms ' + n + ' ' + e.propertyName); }, true));
@@ -207,7 +208,7 @@ async function inkTimeline(how, where) {
   }, G);
   const day = p.locator(G + ' > .s4-button:not([aria-pressed="true"])').first();
   if (how === 'mouse') await day.click(); else await day.evaluate((b) => b.click());
-  await p.evaluate((G) => new Promise((r) => setTimeout(() => { const g = document.querySelector(G + ' > .s4-button-group-ink'); window.__inklog.push('20ms after: transform=' + getComputedStyle(g.lastElementChild).transform + ' transition=' + getComputedStyle(g.lastElementChild).transition.slice(0, 80) + ' running=' + g.getAnimations({ subtree: true }).length); r(); }, 20)), G);
+  await p.evaluate((G) => new Promise((r) => setTimeout(() => { const g = document.querySelector(G + ' > .s4-button-group-ink'); window.__inklog.push('20ms after: translate=' + getComputedStyle(g.lastElementChild).translate + ' transition=' + getComputedStyle(g.lastElementChild).transition.slice(0, 80) + ' running=' + g.getAnimations({ subtree: true }).length); r(); }, 20)), G);
   await p.waitForTimeout(500);
   const log = await p.evaluate(() => window.__inklog.join('; '));
   await ctx.close();

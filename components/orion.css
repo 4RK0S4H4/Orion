@@ -3545,7 +3545,9 @@
     .s4-app > .s4-nav-rail { display: none; }
     /* the nav bar already pads for the home indicator, so content only needs to clear the bar itself, which it does by
        being in flow; floating things (FAB, floating toolbar) read the inset to sit above the bar */
-    .s4-app[data-s4-navbar] > * { --s4-app-inset-bottom: calc(var(--s4-size-nav-bar) + env(safe-area-inset-bottom, 0px)); }   /* nav-bar.js marks the shell: a :has() with every child after it made any :has() change restyle the whole app (GitHub #34) */
+    /* no script needed (round 136): the parts that hold floating things, by name, never every child (a :has() ending in *
+       made any :has() change restyle the whole app, GitHub #34) */
+    .s4-app:has(> .s4-nav-bar) > :is(.s4-app-body, .s4-fab, .s4-toolbar, .s4-jump-pill) { --s4-app-inset-bottom: calc(var(--s4-size-nav-bar) + env(safe-area-inset-bottom, 0px)); }
     .s4-app:has(> .s4-nav-bar) .s4-content { padding-block-end: var(--s4-space-6); }
   }
   /* medium and up: 24 margins */
@@ -6706,7 +6708,9 @@
     background: var(--md-sys-color-surface-container);   /* glass while it reads a point (glass.css, decisions 0097, 0102: one 44 pill, one line) */
     color: var(--md-sys-color-on-surface);
     font-variant-numeric: tabular-nums;
-    white-space: nowrap;
+    white-space: nowrap;   /* each part keeps its line; the parts wrap within the chart's width, so it never runs off a narrow screen */
+    flex-wrap: wrap;
+    max-inline-size: 100%;
     pointer-events: none;
     transform-origin: 50% 100%;
     transition: transform var(--s4-motion-emerge), opacity var(--s4-motion-state);   /* it Emerges out of the point and leaves the same way */
@@ -13843,6 +13847,7 @@
   }
   :where(.s4-slider-label, .s4-index-bubble) { display: grid; place-items: center; min-block-size: var(--s4-size-glass-medium); min-inline-size: calc(var(--s4-size-glass-medium) * 1.5); }
   :where(.s4-jump-pill, .s4-chart-tip) { min-block-size: var(--s4-size-glass-large); padding-inline: var(--s4-space-4); }
+  :where(.s4-chart-tip) { padding-block: var(--s4-space-2); }   /* a readout that wraps (a narrow chart, many series) keeps room above and below */
 
   /* ITEMS ON GLASS (0015): the app's own UI stays the main thing on the depth the glass gives. */
   :where(:root:not([data-contrast="high"])) :where(.s4-glass:not([data-glass-scope="self"]), .s4-top-app-bar[data-scrolled], .s4-site-header[data-scrolled], .s4-site-panel[data-open], .s4-nav-bar, .s4-nav-rail:is([data-modal], [data-overlay]), .s4-toolbar, .s4-menu, .s4-dialog, .s4-bottom-sheet, .s4-side-sheet, .s4-rich-tooltip, .s4-tooltip, .s4-snackbar, .s4-selection-bar, .s4-jump-pill, .s4-media-chip, .s4-media-bar, .s4-index-bubble, .s4-chart-tip):not([data-glass="off"]) :where(.s4-chip, .s4-button:not([data-variant="text"])) { background: color-mix(in srgb, var(--_bg) calc(var(--s4-glass-item-fill) * 100%), transparent); }

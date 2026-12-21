@@ -36,7 +36,9 @@
     /* question 1, B: tab labels that change under the inverse indicator */
     if (root.dataset.slFam === 'B') each('.s4-tabs', function (list) {
       var ind = list.querySelector('.s4-tabs-indicator'); if (!ind) return;
-      var layer = ind.appendChild(document.createElement('span')); layer.className = 'sl-copies';
+      /* round 136: since round 130 the indicator is a moving window (S4.util.win): its fourth part holds what it shows, held
+         still against the list, so the copies go there (on the window itself they sat at its corner, uncovered) */
+      var layer = (ind.querySelector('s4-w4') || ind).appendChild(document.createElement('span')); layer.className = 'sl-copies';
       var tabs = function () { return Array.prototype.slice.call(list.querySelectorAll('.s4-tab')); };
       var copies = S4.util.inkCopies([layer], tabs);
       function place() {

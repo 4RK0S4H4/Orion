@@ -198,11 +198,12 @@
   }
   function show(el, tip, head, rows, ev) {
     tip.innerHTML = (head ? '<b>' + esc(head) + '</b>' : '') + rows.map(function (r) { return '<span><i style="background:' + r.color + '"></i>' + (r.name ? esc(r.name) + ' ' : '') + '<em>' + esc(r.value) + '</em></span>'; }).join('');
-    tip.removeAttribute('aria-hidden'); tip.hidden = false;
+    tip.removeAttribute('aria-hidden'); tip.hidden = false; tip.style.left = 0;   /* measured with the chart's whole width to wrap in */
     var box = el.getBoundingClientRect(), t = { width: tip.offsetWidth, height: tip.offsetHeight };   /* its own size, not as scaled while it Emerges */
     var x = ev.clientX - box.left + 12, y = ev.clientY - box.top - t.height - 12;
     if (x + t.width > box.width) x = Math.max(0, ev.clientX - box.left - t.width - 12);
     if (y < 0) y = ev.clientY - box.top + 16;
+    x = Math.max(0, Math.min(x, box.width - t.width));   /* inside the chart, so never past the screen's edge */
     tip.style.left = x + 'px'; tip.style.top = y + 'px';
   }
   function hide(tip) { tip.hidden = true; tip.setAttribute('aria-hidden', 'true'); }

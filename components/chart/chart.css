@@ -96,7 +96,9 @@
     background: var(--md-sys-color-surface-container);   /* glass while it reads a point (glass.css, decisions 0097, 0102: one 44 pill, one line) */
     color: var(--md-sys-color-on-surface);
     font-variant-numeric: tabular-nums;
-    white-space: nowrap;
+    white-space: nowrap;   /* each part keeps its line; the parts wrap within the chart's width, so it never runs off a narrow screen */
+    flex-wrap: wrap;
+    max-inline-size: 100%;
     pointer-events: none;
     transform-origin: 50% 100%;
     transition: transform var(--s4-motion-emerge), opacity var(--s4-motion-state);   /* it Emerges out of the point and leaves the same way */
