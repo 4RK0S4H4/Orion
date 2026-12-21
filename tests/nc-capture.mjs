@@ -3,7 +3,7 @@
    (explore/native-chrome.html), in Chromium with the classic scrollbars a Windows or Linux desktop draws:
      1. the fade proof: does a scrollbar thumb's color animate? Four ways, each a 2s linear transition, sampled on screen;
      2. question 1's clips: the scene (explore/native-chrome-frame.html) with each option, the pointer driven through it
-        (point, scroll, the bar, drag, the glass menu, the table sideways, leave), a JPEG per moment;
+        (point, scroll, the bar, drag, the glass menu, the code block sideways, leave), a JPEG per moment;
      3. question 2's stills: a selection across the page and a pane, each option, light and dark, an accent and none;
      4. the numbers on the cards: each paint's contrast on what it sits on.
    Everything goes into the log between markers (artifacts cannot be downloaded where the lab is built):
@@ -77,7 +77,7 @@ if (ONLY.includes('proof')) {
 }
 
 /* ---------- 2. question 1's clips ---------- */
-const W = 440, H = 300;
+const W = 560, H = 340;
 if (ONLY.includes('clips')) {
   for (const opt of ['A', 'B', 'C']) {
     const ctx = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 2, colorScheme: 'dark' });
@@ -96,12 +96,12 @@ if (ONLY.includes('clips')) {
     const L = await box('.nc-list');
     let at = Date.now(); await page.mouse.move(L.cx, L.cy, { steps: 6 }); at = Date.now();
     await timed('The pointer enters the list ({ms} ms)', at, [0, 60, 130, 300]);
-    for (let i = 0; i < 3; i++) { at = Date.now(); await page.mouse.wheel(0, 90); await snap('Scrolling the list with the wheel ({ms} ms)', at); await sleep(90); }
+    for (let i = 0; i < 3; i++) { at = Date.now(); await page.mouse.wheel(0, 90); await snap('Scrolling the list with the wheel', at); await sleep(90); }
     at = Date.now(); await timed('The list stops; the pointer stays on it ({ms} ms)', at, [400, 900]);
     /* the thumb's middle, from the scroller's own numbers (A and B: no arrows, the track inset half a corner; C: the system's
        arrows, as tall as the bar is wide) */
     const L2 = await box('.nc-list');
-    console.log(`clip ${opt}: list ${JSON.stringify(L2)}, menu ${JSON.stringify(await box('.nc-menu'))}, table ${JSON.stringify(await box('.nc-table'))}`);
+    console.log(`clip ${opt}: list ${JSON.stringify(L2)}, menu ${JSON.stringify(await box('.nc-menu'))}, code ${JSON.stringify(await box('.nc-code pre'))}`);
     if (!(L2.sh > L2.ch)) throw new Error('the list does not scroll');
     const inset = opt === 'C' ? L2.bar : L2.corner / 2, track = L2.ch - 2 * inset, thumb = Math.max(32, track * L2.ch / L2.sh);
     const ty = L2.y + inset + (track - thumb) * (L2.st / (L2.sh - L2.ch)) + thumb / 2, tx = L2.x + L2.w - L2.bar / 2;
@@ -113,11 +113,11 @@ if (ONLY.includes('clips')) {
     const M = await box('.nc-menu');
     at = Date.now(); await page.mouse.move(M.cx, M.cy, { steps: 6 }); at = Date.now();
     await timed('The pointer moves to the glass menu ({ms} ms)', at, [0, 130]);
-    for (let i = 0; i < 2; i++) { at = Date.now(); await page.mouse.wheel(0, 70); await snap('Scrolling the menu ({ms} ms)', at); await sleep(90); }
-    const T = await box('.nc-table');
+    for (let i = 0; i < 2; i++) { at = Date.now(); await page.mouse.wheel(0, 70); await snap('Scrolling the menu', at); await sleep(90); }
+    const T = await box('.nc-code pre');
     at = Date.now(); await page.mouse.move(T.cx, T.cy, { steps: 6 }); at = Date.now();
-    await timed('The pointer moves to the table ({ms} ms)', at, [0, 130]);
-    for (let i = 0; i < 2; i++) { at = Date.now(); await page.mouse.wheel(90, 0); await snap('Scrolling the table sideways ({ms} ms)', at); await sleep(90); }
+    await timed('The pointer moves to the code block ({ms} ms)', at, [0, 130]);
+    for (let i = 0; i < 2; i++) { at = Date.now(); await page.mouse.wheel(90, 0); await snap('Scrolling the code sideways', at); await sleep(90); }
     at = Date.now(); await page.mouse.move(W / 2, 14, { steps: 4 }); at = Date.now();
     await timed('The pointer leaves, back on the title ({ms} ms)', at, [0, 60, 130, 250, 500, 800, 1200]);
     console.log('NC-CLIP ' + JSON.stringify({ opt, w: W, h: H, dsf: 2, frames: frames.map(({ cap, t }) => ({ cap, t })) }));
@@ -159,9 +159,11 @@ if (ONLY.includes('measure')) {
       const cr = (a, b) => { const l1 = lum(a), l2 = lum(b); return Math.round(((Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05)) * 100) / 100; };
       const hex = (rgb) => '#' + rgb.map((v) => v.toString(16).padStart(2, '0')).join('');
       const page = probe('var(--md-sys-color-surface)'), pane = getComputedStyle(document.querySelector('.s4-pane')).backgroundColor;
-      const tableBg = probe('var(--md-sys-color-surface-container-low)'), on = probe('var(--md-sys-color-on-surface)');
-      const grounds = { page, pane, table: tableBg };
-      const r = { theme, seed, grounds: {}, q1: {}, q2: {} };
+      const code = probe('var(--md-sys-color-surface-container)'), on = probe('var(--md-sys-color-on-surface)');
+      const glass = getComputedStyle(document.querySelector('.nc-menu')).backgroundColor;
+      /* the glass over the two ends every backdrop sits between (its blur changes nothing over a flat color) */
+      const grounds = { page, pane, code, glassOverWhite: 'rgb(' + over(glass, '#fff').join(',') + ')', glassOverBlack: 'rgb(' + over(glass, '#000').join(',') + ')' };
+      const r = { theme, seed, glass, grounds: {}, q1: {}, q2: {} };
       for (const [k, g] of Object.entries(grounds)) r.grounds[k] = hex(over(g, '#000'));
       for (const name of ['quiet', 'firm', 'tint']) {
         const v = probe(`var(--nc-${name})`); r.q1[name] = {};
