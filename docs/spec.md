@@ -142,6 +142,17 @@ stale: fix this page. Where this page and the code disagree, see [Discrepancies]
     fill in place with State, a menu's radio item included. Every fill that moves carries its label (0112, 0114). The page
     checker fails a row tinted with the accent, under 1.8:1 from what it sits on, with words under 7:1 (4.5 on a tinted or
     raised surface), and a row kind whose fill changes with no State (`bad-row-tint.html`, `bad-menu-instant.html`).
+  - **Selection in Mono** [0130, the owner's A]: with no accent, where you are takes a mid gray, `--s4-color-current`
+    (#535353 light, #a1a1a1 dark, `on-surface` at 74% and 66% into the page; words and icons `--s4-color-on-current`, the
+    page's white or black): the nav bar's and rail's highlight, the current step and the current page. What you pick stays
+    black (the inverted pill: button groups, chips, pressed toggles, picked rows) and so does the filled main button. Where
+    you are stands 1.77:1 (light) and 2.21:1 (dark) from a pick, 2.73 and 2.58:1 from the filled button (it was 1.21 and
+    1.27:1), 7.69 and 7.47:1 from the page, 6.69 and 6.45:1 from the bar, its words 7.69 and 7.47:1 on it. A seed writes
+    both tokens as `initial`, so with an accent nothing changes: the navigation takes the accent's highlight, the current step
+    `primary` and the current page `inverse-surface`, as before. `check:accent` holds 1.5:1 from a pick and from the filled
+    button and 3:1 from a page or pane in every mode (the old `primary-container` pill fails); the page checker fails, in
+    Mono, a current destination, step or page under 1.5:1 from either (`bad-mono-place.html`). Standalone pressed toggles
+    (the lab's question 2) are still open: unchanged.
   - The open row beside its detail and the picked day beside its pane are neutral; `data-split-open` rows wear the rows'
     strong neutral (0124). Under 840 a list beside a closed detail shows no resting selection. [0070, 0085, 0124]
   - In any region (rail, pane, card, header) at most one accent selection fill and one filled main action; other
@@ -389,7 +400,8 @@ dial value in markup (`S4.theme.audit()`). Never invent a value. [0055, 0067, 00
   backdrop (5.03 at worst; Mono 6.49 light over black, 6.24 dark over white) and its words 7:1 (7.04 at worst) in every
   scheme, contrast and tint; the thin tint (1.15:1) and the tab's strong neutral made solid (1.00:1) are its known-bad. The
   page checker fails a picked row on glass that is see-through, under 3:1 from the glass at the worst backdrop, or with words
-  under 7:1 (`bad-glass-pick-thin.html`, `bad-glass-pick-faint.html`). [0125, amends 0124 and 0043]
+  under 7:1 (`bad-glass-pick-thin.html`, `bad-glass-pick-faint.html`). The owner confirmed it, light mode's dark row
+  included, in the Selection in Mono lab (2026-12-20). [0125, amends 0124 and 0043; confirmed in 0130]
 - `.s4-glass` makes an app's own floating panel glass (and remaps the roles inside); `.s4-glass[data-glass-scope="self"]`
   is glass for the surface alone (nothing inside remapped). `data-glass="off"` keeps one element solid. [0043; GitHub #15]
 
@@ -630,9 +642,9 @@ Do, then offer Undo, instead of "Are you sure?".
   over what the tabs sit on, 2:1 or more from it), an `on-surface` heavier selected label (7:1 on the indicator), every tab
   has a panel. [0113]
 - **Navigation you can see** [0113, 0114]: the nav bar's and rail's current destination is the accent's container made strong,
-  `--s4-color-nav-selected` (seeded: calm tone 30 light, 80 dark; monochrome `primary-container`), 3:1 or more from the bar,
+  `--s4-color-nav-selected` (seeded: calm tone 30 light, 80 dark; in Mono `--s4-color-current`, the mid gray of 0130), 3:1 or more from the bar,
   its label and icon `--s4-color-on-nav-selected` at 7:1 or more: with a seed the accent itself from its own palette, tone 90
-  in light and 20 in dark, never white, black or gray (monochrome: `on-primary-container`); unselected labels
+  in light and 20 in dark, never white, black or gray (Mono: `--s4-color-on-current`); unselected labels
   `on-surface-variant`. **Labels change under the highlight** [0114, as 0112]: the highlight is drawn over the items and
   carries a copy of each (`S4.util.inkCopies`), held still by the opposite transform, so a label and icon change exactly
   where it covers them; the real ones never change color, no timed recolor; the current destination's ring is drawn over it,
@@ -650,6 +662,8 @@ Do, then offer Undo, instead of "Are you sure?".
   check icon cross-fades them when its step is done; moving a step is only `data-state` and `aria-current`. Rewriting a
   dot's content changes at once and the mid-motion pass fails it as a snap. The done dot's check is `tick`, a plain check in
   `inverse-on-surface` on the `inverse-surface` dot (a check in a circle read as a circle in a circle; round 132, GitHub #38).
+  The current dot is `primary`; in Mono `--s4-color-current`, and so is the current page of a pagination (`inverse-surface`
+  with an accent). [0130]
 - **The nav bar's highlight under 600** covers the current item's icon and label with 10px of the bar above and below it
   (the item's top padding less 2, its bottom padding less 6; it sat 6px from the bar's edges), inside the 80 bar, before the
   safe area. [round 132, GitHub #38]
@@ -1089,7 +1103,7 @@ purpose. Everything below lives in `base.css` (core, site and tokens bundles) un
 ### `npm run check` (no browser)
 `check:tokens` (validation and WCAG pairs), `check:gray` (generated grays; no hue in dark roles), `check:icons`,
 `check:glass` (97 schemes a mode, dense glass, items on glass, FAB labels over 192 seeded schemes, the vibrant toolbar),
-`check:accent` (216 accent schemes, syntax colors on 282 tinted schemes, the neutral Ink Track label), `check:charts` (chart
+`check:accent` (216 accent schemes, syntax colors on 282 tinted schemes, the neutral Ink Track label, Mono's where-you-are gray [0130]), `check:charts` (chart
 series on 568 palettes: 3:1 on every surface, apart under normal, protan, deutan and tritan vision; a naive hue wheel and the
 category colors fail) and `check:series` (the quiet palette in `series.css` is the kit's) [0118], `check:scopes`
 (scoped dials), `check:motion` (pattern tokens and `S4.transition.*` only; Emerge for glass; no flat Bend; energy bounds; Ink moves by transform alone; a `:has()` names its subject and last part),
@@ -1126,7 +1140,7 @@ that does not Emerge, grows from the wrong side, scales its words or animates it
 centred question [0090]; a cursor put in a field by anything but the person [0049, 0087]; a round nav-bar highlight
 [round 0061]; a nav tab hover layer that is not the highlight's box [0073]; a control whose content sticks out [0073]; a
 row ring missing a side [0083]; a glass line that is a rim, glow, partial, too wide, too faint or on solid glass [0088]; a
-round or sharp checkbox [0092]; a square state-layer corner; a control with 0px corners, a selected row tinted with the accent, too faint or dim, or changing with no State, a current nav destination whose ring is painted under its highlight or whose icon is gray on it [0124]; a multi-select collection without the model [0078]; any direct
+round or sharp checkbox [0092]; a square state-layer corner; a control with 0px corners, a selected row tinted with the accent, too faint or dim, or changing with no State, a current nav destination whose ring is painted under its highlight or whose icon is gray on it [0124]; in Mono, a current destination, step or page painted the black of a pick or the filled button [0130]; a multi-select collection without the model [0078]; any direct
 `clipboard.writeText` [0073]; too few or too many packs [0069]; an extended FAB's label that re-wraps as it unfolds, a view
 painted outside its box while Switch runs, a select's list off its field [round 0070]; an extended FAB's label on two
 lines at rest that fits on one, a ring inside a popup a tap opened, a word still showing while its glass leaves [round

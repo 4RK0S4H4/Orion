@@ -29,6 +29,7 @@ All notable changes to Orion are recorded here. The format follows [Keep a Chang
   patterns, the hub said 10).
 
 ### Changed
+- **Selection in Mono** (round 137, decision 0130, GitHub #39, the owner's answers 1 A and 3 A). With no accent, where you are no longer looks like what you pick: the nav bar's and rail's highlight, the current step and the current page take a mid gray, the new tokens `--s4-color-current` (#535353 light, #a1a1a1 dark) and `--s4-color-on-current` (its words and icons, 7.69:1 and 7.47:1). What you pick (button groups, chips, pressed toggles, picked rows) and the filled main button stay black. The gray stands 1.77:1 (light) and 2.21:1 (dark) from a pick and 2.73 and 2.58:1 from the filled button, where the old pill stood 1.21 and 1.27:1 from a pick, and 6.69 and 6.45:1 from the bar (0113's 3:1). A seed writes both tokens as `initial`, so with an accent nothing changes. Standalone pressed toggles (question 2) are unchanged; the question stays open. The owner confirmed decision 0125's solid inverted row on glass (question 3). **A brand file** made with `brand.mjs` before this shows Mono's gray on its current step and page until regenerated (`node brand.mjs --seed … --out brand.css`); its navigation is unaffected.
 - **Room in the site stylesheet** (decision 0127): the minifier writes a spring's evenly spaced `linear()` easing without its stops, the same curve by the CSS spec (`tests/regress.mjs` samples all 24 against `tokens.css`). Site stylesheet 45053 -> 43602 bytes gzip before this round's additions, core 42137 -> 40703; no budget changed.
 - **The quiet chart palette is tokens** (round 134, GitHub #40): `components/charts/series.css` is now generated as `--s4-series-quiet-2…6` on the root in `@layer s4.tokens`, the way `gray.css` is, and the charts pack reads `var(--s4-series-N, var(--s4-series-quiet-N))`. Every color is the same (`check:charts` prints the same result before and after; `test:charts` compares the drawn colors with the palette). The five tokens are new public names; nothing was renamed or removed.
 - **Sliding highlights no longer lay out the page** (round 130, GitHub #34, decision 0126). The button group's ink, the tabs' indicator and the nav bar's and rail's highlight slide and change size by `translate` alone, as a moving window (`S4.util.win`, `S4.util.winAt`, new: four squares clipped round at the box's corners), and a determinate progress bar slides its indicator and track inside its own clip. Every edge and corner moves exactly as before, on the same timing (the mid-motion and label-copy pixel checks prove it). At 390 with a 4x slower CPU (medians of three CI machines), layout during a button group tap went from 225 ms to 0 and input to next paint from 168 to 64 ms; tabs 120 to 96 ms (layout 198 to 79).
@@ -45,6 +46,7 @@ All notable changes to Orion are recorded here. The format follows [Keep a Chang
   (`bad-badge-spill.html`) and a site menu that shows a second filled action when open (`bad-site-menu-fills.html`), and warns
   on a small word capitalised in a label (`loud-title-case.html`). `check:words` fails a component page label that is not
   Title Case. `check:bundle` fails a stale count in the hub, `SKILL.md` or `framework.md`.
+- `check:accent` holds Mono's where-you-are gray 1.5:1 from a pick and from the filled button and 3:1 from a page or pane in every mode (the old `primary-container` pill fails) and prints its contrast on the nav bar's glass; `check:tokens` holds it 3:1 from every surface and its words 7:1. The page checker fails, in Mono, a current destination, step or page painted the black of a pick or the filled button (`bad-mono-place.html`, decision 0130).
 
 ### Fixed
 
@@ -52,6 +54,7 @@ All notable changes to Orion are recorded here. The format follows [Keep a Chang
 
 ### Docs
 
+- The Selection in Mono lab says which questions were answered (1 and 3, decision 0130) and which stays open (2). Round notes `docs/history/round-0137/mono-selection.md`.
 - `docs/decisions/README.md` says decision 0123 is unused (round 123 recorded none; round 127 took 0124).
 - The spec names the sizes that still animate on Morph (the rail's edge, decision 0115's rail title padding, a standard button group's press, the slider handle) and gains two speed rules; round notes `docs/history/round-0130/speed.md` with the before and after from three CI machines and the meal-plan app's tab switch.
 

@@ -20,7 +20,8 @@ It fails a chart with no table of its numbers (a bare `data-no-table`; `data-no-
 It fails a selected row (list, tree, menu, combobox, a checked or picked table row) tinted with the accent, under 1.8:1 from
 what it sits on or with words under 7:1, and a row whose fill changes with no State (decision 0124: rows wear the tab's
 strong neutral); a button, chip or FAB whose corners are all 0 (never sharp); a current nav destination whose focus ring is
-painted under the highlight or whose icon's duotone part is under 3:1 on it. On glass a picked row must be solid (no
+painted under the highlight or whose icon's duotone part is under 3:1 on it; in Mono, a current destination, step or page
+under 1.5:1 from a pick or the filled main button (decision 0130: where you are wears Mono's mid gray, not a pick's black). On glass a picked row must be solid (no
 see-through fill), 3:1 from the glass over the worst backdrop, its words 7:1 (decision 0125: the inverted neutral).
 
 The browser's own parts (decision 0127; the 1280 pass shows the classic scrollbars of a Windows or Linux desktop): it fails a

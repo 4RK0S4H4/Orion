@@ -35,4 +35,4 @@ from a number to an icon changes at once, and the page checker fails it mid-moti
 
 **Accessibility:** An ordered list; the current step has `aria-current="step"`. The labels carry the meaning.
 
-**Tokens:** surface-container roles, `on-surface`, `on-surface-variant`, shape `full` and `large`, spacing `--s4-space-*`, spring tokens. No outlines (decision 0023).
+**Tokens:** the current dot `primary` with `on-primary`, in Mono (no accent) the where-you-are gray `--s4-color-current` with `--s4-color-on-current`, so it stands apart from the black done dots and picks (decision 0130); surface-container roles, `on-surface`, `on-surface-variant`, shape `full` and `large`, spacing `--s4-space-*`, spring tokens. No outlines (decision 0023).
