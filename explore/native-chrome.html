@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Orion: The Scrollbar and the Text Selection</title>
+<link rel="stylesheet" href="../components/orion.css">
+<style>
+/* The quiz around the previews: layout only (decision 0048). Looks come from Orion; the drafts live in native-chrome.css,
+   inside the scene (native-chrome-frame.html) and in the recorded frames (img/native-chrome/). */
+@layer s4.components {
+  .lab { max-inline-size: var(--s4-layout-content-wide, 1200px); margin: 0 auto; padding: var(--s4-space-6) var(--s4-space-4) var(--s4-space-16); display: flex; flex-direction: column; gap: var(--s4-space-10); }
+  .lab h1, .lab h2, .lab p { margin: 0; }
+  .lab-intro { display: flex; flex-direction: column; gap: var(--s4-space-3); max-inline-size: 72ch; }
+  .lab-intro p, .lab-sec > p { color: var(--md-sys-color-on-surface-variant); max-inline-size: 72ch; }
+  .lab-sec { display: flex; flex-direction: column; gap: var(--s4-space-2); }
+  .lab-sec > .rv-group { --rv-min: 560px; margin-block-start: var(--s4-space-3); }
+  .lab-pv { display: flex; flex-direction: column; gap: var(--s4-space-4); padding: var(--s4-space-3); min-inline-size: 0; }
+  .lab-pv-h { margin: 0; font-size: var(--md-sys-typescale-label-large-size); line-height: var(--md-sys-typescale-label-large-line-height); font-weight: var(--md-sys-typescale-label-large-weight); color: var(--md-sys-color-on-surface-variant); }
+  .lab-clip { display: flex; flex-direction: column; gap: var(--s4-space-2); margin: 0; max-inline-size: 560px; }
+  .lab-clip-view { display: block; inline-size: 100%; block-size: auto; border-radius: var(--md-sys-shape-corner-medium); background: var(--md-sys-color-surface-container); }
+  .lab-clip-bar { display: flex; align-items: center; gap: var(--s4-space-3); }
+  .lab-clip-bar > .s4-slider { flex: 1; min-inline-size: 0; }
+  .lab-clip-cap { min-block-size: calc(2 * var(--md-sys-typescale-body-medium-line-height)); font-size: var(--md-sys-typescale-body-medium-size); line-height: var(--md-sys-typescale-body-medium-line-height); color: var(--md-sys-color-on-surface-variant); }
+  .lab-stills { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: var(--s4-space-3); }
+  .lab-still { display: flex; flex-direction: column; gap: var(--s4-space-1); margin: 0; }
+  .lab-still > img { display: block; inline-size: 100%; block-size: auto; border-radius: var(--md-sys-shape-corner-medium); }
+  .lab-still > figcaption, .lab-live > figcaption { font-size: var(--md-sys-typescale-label-large-size); line-height: var(--md-sys-typescale-label-large-line-height); color: var(--md-sys-color-on-surface-variant); }
+  .lab-live { display: flex; flex-direction: column; gap: var(--s4-space-1); margin: 0; max-inline-size: 560px; }
+  .lab-live > iframe { display: block; inline-size: 100%; border: 0; border-radius: var(--md-sys-shape-corner-medium); background: var(--md-sys-color-surface); }
+  .lab-live[data-s="scroll"] > iframe { aspect-ratio: 560 / 340; }
+  .lab-live[data-s="select"] > iframe { aspect-ratio: 560 / 250; }
+}
+</style>
+</head>
+<body>
+<main class="lab">
+  <header class="lab-intro">
+    <h1 class="s4-headline-small">The Scrollbar and the Text Selection</h1>
+    <p class="s4-body-large">Orion now owns most of the places where the browser’s own parts showed through (decision 0127): links, the caret, autofill, the page behind a dialog. Two looks are yours to pick: how a scrollbar looks and behaves on a computer, and the color of selected text. GitHub #36.</p>
+    <p>Your iPhone never draws a classic scrollbar, so each scrollbar option is a recording made in Chromium with the scrollbars Windows and Linux show, in dark mode: drag the slider through it, or press Play to run it at the pace it was taken. Under each recording the same scene is live, for a look on a computer. The selection options are pictures of a real selection in Chromium, with the text live underneath. Every number is measured from Orion’s own color tokens (WCAG contrast; 3:1 is easy to see, 1:1 invisible). Nothing in Orion has changed yet. Tap the option card above a preview to pick it.</p>
+  </header>
+
+  <section class="lab-sec" aria-labelledby="q1">
+    <h2 class="s4-title-large" id="q1">1. Scrollbar Behaviour</h2>
+    <p>The scene: a list in a pane, a glass menu over a photo and a code block that scrolls both ways. The pointer rests on the title, points at the list and scrolls it, goes onto its bar and drags it, then scrolls the menu and the code block sideways and leaves. Before these cards were made, CI checked in Chromium whether a scrollbar can fade at all: a transition on the thumb itself does nothing, but a registered color on the scroller that the thumb paints, transitioned, fades smoothly in and out (the standard scrollbar-color fades too). So A’s pill fades in State; nothing just changes (0093 holds). On an iPhone or iPad the system’s own indicator stays whatever you pick.</p>
+    <div class="rv-group" id="g-scrollbar"></div>
+  </section>
+
+  <section class="lab-sec" aria-labelledby="q2">
+    <h2 class="s4-title-large" id="q2">2. Text Selection Color</h2>
+    <p>One selection from a sentence on the page into a note on a pane. Pictures: light and dark, with an accent (green, because a blue accent would look like the system’s own blue) and without (Mono, Orion’s default). An iPhone draws its own highlight and handles over most of this, so the pictures are what a computer and an Android phone show.</p>
+    <div class="rv-group" id="g-selection"></div>
+  </section>
+</main>
+<footer></footer>
+<script src="../components/assets/icons.js"></script>
+<script src="../components/orion.js"></script>
+<script src="lib/questions.js"></script>
+<script src="lib/review.js"></script>
+<script src="lib/clip.js"></script>
+<script src="lib/native-chrome-clips.js"></script>
+<script>
+(function () {
+  var V = (location.search.match(/[?&]v=([\w.-]+)/) || [])[1], VQ = V ? '?v=' + V : '';
+  var DARK = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  var IMG = 'img/native-chrome/', C = window.NC_CLIPS;
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
+  function live(s, q, v, cap) {
+    var f = el('figure', 'lab-live'); f.dataset.s = s;
+    var fr = el('iframe'); fr.loading = 'lazy'; fr.title = cap;
+    fr.src = 'native-chrome-frame.html?s=' + s + '&theme=' + DARK + '&' + q + '=' + v + (s === 'select' ? '&seed=green' : '') + (V ? '&v=' + V : '');
+    f.appendChild(fr); f.appendChild(el('figcaption', '', cap)); return f;
+  }
+  function scrollbar(v) {
+    var pv = el('div', 'lab-pv'), c = C.q1[v];
+    pv.appendChild(el('p', 'lab-pv-h', 'Recorded in Chromium, classic scrollbars, dark'));
+    pv.appendChild(S4Clip.player({ w: c.w, h: c.h, label: 'Scrollbar option ' + v, frames: c.frames.map(function (f) { return { src: IMG + f.f + '.webp' + VQ, cap: f.cap, t: f.t }; }) }));
+    pv.appendChild(live('scroll', 'q1', v, 'Live, for a computer: point at a list, scroll it, drag its bar'));
+    return pv;
+  }
+  function selection(v) {
+    var pv = el('div', 'lab-pv'), box = el('div', 'lab-stills');
+    C.q2[v].forEach(function (s) { var f = el('figure', 'lab-still'), i = el('img'); i.src = IMG + s.f + '.webp' + VQ; i.alt = s.cap + ': a selection across a sentence and a note'; i.width = C.q2w; i.height = C.q2h; i.loading = 'lazy'; f.appendChild(i); f.appendChild(el('figcaption', '', s.cap)); box.appendChild(f); });
+    pv.appendChild(box);
+    pv.appendChild(live('select', 'q2', v, 'Live: select some words (green accent)'));
+    return pv;
+  }
+  function option(group, q, v, title, desc, preview, tag) {
+    document.getElementById(group).appendChild(S4Review.card({ pick: q + ':' + v, letter: v, title: title, desc: desc, recommended: v === 'A', tag: tag || '', preview: preview }));
+  }
+
+  option('g-scrollbar', 'scrollbar', 'A', 'A Thin Pill Where You Point or Scroll',
+    'A thin round pill that appears where you point or scroll, with no track. Nothing at rest; it fades in (State) when the pointer is over a list, pane, menu or code block, and while that one scrolls by wheel, keys or finger, and fades out 0.7 s after it stops. On the bar, or dragging it, it firms up and grows from 6 to 8 px inside a 10 px room that never changes, so nothing shifts. No arrows; it stops short of rounded corners, the glass menu’s too. Measured: the pill 2.4:1 on the page in light and 3.2:1 in dark; firm 5.0:1 and 6.7:1 (3.5:1 at worst on glass), over the 3:1 a part you drag needs. Costs: about 0.25 KB of script to show it while keys scroll; with the pointer elsewhere nothing says a pane scrolls; on a Mac it replaces the Mac’s own overlay bar.', scrollbar('A'));
+  option('g-scrollbar', 'scrollbar', 'B', 'Always Visible, Quiet',
+    'The same pill and room as A, always there in the quiet paint, firm on the bar or while dragging. You always see that a pane scrolls and how far, with no script. The price: a gray pill on every list, menu and code block at all times. Measured: 2.4:1 on the page in light, 3.2:1 in dark (quiet on purpose); firm 5.0:1 and 6.7:1. On a Mac it too replaces the Mac’s own bar.', scrollbar('B'));
+  option('g-scrollbar', 'scrollbar', 'C', 'The System Scrollbar, Tinted',
+    'The browser’s own scrollbar with Orion’s gray: its shape, size, arrows and hover stay the browser’s (the clip shows Chromium’s classic one; Windows and a Mac draw their own), only the colors change (the standard scrollbar-color: the text color at 50%, 3.4:1 in light and 4.8:1 in dark, on a clear track). The least code and the most familiar; but square, 15 px with arrows, always there, and it cuts into rounded corners (the glass menu, the code block).', scrollbar('C'));
+
+  option('g-selection', 'selection', 'A', 'The Accent’s Selection Tone',
+    'The soft accent tint that selected rows wore before 0124 (secondary-container), the words in its own text color. This bends 0124’s “neutral for what you pick”: a text highlight is a passing mark, like the caret (already the accent, 0127), and a gray one can read as disabled. With green: 1.3:1 from the page in light and 1.7:1 in dark, words 13.2:1 and 8.7:1. In Mono, Orion’s default, it is a light gray (1.45:1, words 12.3:1) and in dark the same gray as B. The words a #:~:text= link points at (today the accent’s strong container) would follow it.', selection('A'));
+  option('g-selection', 'selection', 'B', 'Strong Neutral',
+    'The strong neutral of tabs and rows (0124: the text color at 34% in light, 25% in dark, over what it sits on), words in the text color: the same gray with any accent, in line with “neutral for what you pick”. Measured: 2.2:1 from the page in light and 2.0:1 in dark, words 8.3:1 and 8.2:1 (7.6:1 and 7.2:1 on a pane). Clear and calm; a gray highlight can read as disabled, or as a selected row.', selection('B'));
+  option('g-selection', 'selection', 'C', 'The System’s',
+    'Orion sets nothing and the browser draws its own: Chromium’s blue in the pictures, your highlight color on a Mac, the iPhone’s own. It ignores the accent and the theme and differs per device; nothing to keep up.', selection('C'), 'Today');
+
+  S4Review.page('native-chrome');
+})();
+</script>
+</body>
+</html>

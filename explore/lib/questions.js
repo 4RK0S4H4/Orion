@@ -528,5 +528,14 @@ window.S4_REVIEW_DEMOS = [
       { id: 'glass', label: 'The pick on glass', help: 'How a picked row in a glass menu looks (decision 0125).',
         options: [{ v: 'A', label: 'Keep 0125: the Solid Inverted Row' }, { v: 'B', label: 'A Lighter Solid Neutral and a Check' }, { v: 'C', label: 'The Strong Neutral, Solid, With a Check' }, { v: 'D', label: 'A Check Mark Only' }, { v: 'Other', label: 'Describe in notes' }] }
     ]
+  },
+  {
+    id: 'native-chrome', title: 'The Scrollbar and the Text Selection', href: 'explore/native-chrome.html',
+    questions: [
+      { id: 'scrollbar', label: 'Scrollbar behaviour', help: 'How a scrollbar looks and behaves on a computer (an iPhone keeps its own).',
+        options: [{ v: 'A', label: 'A Thin Pill Where You Point or Scroll' }, { v: 'B', label: 'Always Visible, Quiet' }, { v: 'C', label: 'The System Scrollbar, Tinted' }, { v: 'Other', label: 'Describe in notes' }] },
+      { id: 'selection', label: 'Text selection color', help: 'The highlight behind words you select.',
+        options: [{ v: 'A', label: 'The Accent\u2019s Selection Tone' }, { v: 'B', label: 'Strong Neutral' }, { v: 'C', label: 'The System\u2019s' }, { v: 'Other', label: 'Describe in notes' }] }
+    ]
   }
 ];

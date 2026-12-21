@@ -33,9 +33,10 @@
     border: 2px solid transparent; border-radius: var(--md-sys-shape-corner-full);
     min-block-size: var(--s4-space-8); min-inline-size: var(--s4-space-8);
   }
-  /* (the scrollbar's own states take no :is(): Chromium drops a rule that puts :hover inside one on a scrollbar part) */
-  :root:is([data-nc1="A"], [data-nc1="B"]) .nc-scroll::-webkit-scrollbar-thumb:hover,
-  :root:is([data-nc1="A"], [data-nc1="B"]) .nc-scroll::-webkit-scrollbar-thumb:active { background-color: var(--nc-firm); border-width: 1px; }
+  /* written out, never in :is(): Chromium never matches a thumb's :hover or :active in a selector that holds an :is()
+     anywhere (proven in CI, round 135) */
+  :root[data-nc1="A"] .nc-scroll::-webkit-scrollbar-thumb:hover, :root[data-nc1="A"] .nc-scroll::-webkit-scrollbar-thumb:active,
+  :root[data-nc1="B"] .nc-scroll::-webkit-scrollbar-thumb:hover, :root[data-nc1="B"] .nc-scroll::-webkit-scrollbar-thumb:active { background-color: var(--nc-firm); border-width: 1px; }
   :root:is([data-nc1="A"], [data-nc1="B"]) .nc-scroll::-webkit-scrollbar-button { display: none; }
   :root:is([data-nc1="A"], [data-nc1="B"]) .nc-scroll::-webkit-scrollbar-corner { background: transparent; }
 
