@@ -447,7 +447,7 @@ async function use(page, add, phone) {
          and the click would then close it again (Firefox, CI 2026-12-19: "not shown") */
       await until(() => ![...document.querySelectorAll('.s4-menu')].some((m) => m.matches(':popover-open') || m.hasAttribute('data-open') || m._s4closing));
       await page.evaluate((id) => {
-        const m = document.getElementById(id); if (m) { m._suiteSeen = []; for (const t of ['toggle', 'beforetoggle']) m.addEventListener(t, (e) => m._suiteSeen.push(`${e.type} ${e.newState}`)); }
+        const m = window.__suiteMenu = document.getElementById(id); if (m) { m._suiteSeen = []; for (const t of ['toggle', 'beforetoggle']) m.addEventListener(t, (e) => m._suiteSeen.push(`${e.type} ${e.newState}`)); }
         /* round 136: what the click delivered, and to what (a menu that did not show says it) */
         const d = (x) => !x || !x.tagName ? String(x && x.nodeName) : x.tagName.toLowerCase() + (x.id ? '#' + x.id : '') + (x.classList && x.classList[0] ? '.' + x.classList[0] : '') + (x.dataset && x.dataset.menu ? `[${x.dataset.menu}]` : '');
         window.__suiteEv = []; if (!window.__suiteEvOn) { window.__suiteEvOn = 1; for (const t of ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click']) document.addEventListener(t, (e) => { if (window.__suiteEv) window.__suiteEv.push(`${t}>${d(e.target)}${e.defaultPrevented ? '!' : ''}@${Math.round(e.clientX)},${Math.round(e.clientY)}`); }, true); }
@@ -457,7 +457,7 @@ async function use(page, add, phone) {
       await until((id) => { const m = document.getElementById(id), r = m && m.getBoundingClientRect(); return !!r && r.width > 0 && r.height > 0; }, id);
       const f = await fits(id);
       /* a menu that did not show says what it went through (Firefox, CI 2026-12-19, a menu bar's third menu, twice in five runs) */
-      if (f) add(`menu "${id}" ${f}${f === 'not shown' ? ` (${await page.evaluate((id) => { const m = document.getElementById(id), b = document.querySelector(`[data-menu="${id}"]`); return `events: ${(m._suiteSeen || []).join(', ') || 'none'}; open ${m.matches(':popover-open')}, data-open ${m.hasAttribute('data-open')}, closing ${!!m._s4closing}; button aria-expanded ${b && b.getAttribute('aria-expanded')}; other menus open: ${[...document.querySelectorAll('.s4-menu')].filter((x) => x !== m && x.matches(':popover-open')).map((x) => x.id).join(' ') || 'none'}; pointer events: ${(window.__suiteEv || []).join(' ') || 'none'}; button bound ${!!(b && b.dataset.s4menuAnchor)}, connected ${!!(b && b.isConnected)}, at its middle ${(() => { if (!b) return '-'; const r = b.getBoundingClientRect(), e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return e ? (b.contains(e) ? 'itself' : e.tagName.toLowerCase() + '.' + (e.classList[0] || '')) : 'nothing'; })()}, focus on ${document.activeElement ? document.activeElement.tagName.toLowerCase() + '.' + (document.activeElement.classList[0] || '') : 'none'}`; }, id).catch(() => '?')})` : ''}`);
+      if (f) add(`menu "${id}" ${f}${f === 'not shown' ? ` (${await page.evaluate((id) => { const m = document.getElementById(id), b = document.querySelector(`[data-menu="${id}"]`); return `events: ${(m._suiteSeen || []).join(', ') || 'none'}; open ${m.matches(':popover-open')}, data-open ${m.hasAttribute('data-open')}, closing ${!!m._s4closing}; button aria-expanded ${b && b.getAttribute('aria-expanded')}; other menus open: ${[...document.querySelectorAll('.s4-menu')].filter((x) => x !== m && x.matches(':popover-open')).map((x) => x.id).join(' ') || 'none'}; pointer events: ${(window.__suiteEv || []).join(' ') || 'none'}; button bound ${!!(b && b.dataset.s4menuAnchor)}, connected ${!!(b && b.isConnected)}, at its middle ${(() => { if (!b) return '-'; const r = b.getBoundingClientRect(), e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return e ? (b.contains(e) ? 'itself' : e.tagName.toLowerCase() + '.' + (e.classList[0] || '')) : 'nothing'; })()}, focus on ${document.activeElement ? document.activeElement.tagName.toLowerCase() + '.' + (document.activeElement.classList[0] || '') : 'none'}; tooltip ${(() => { const t = document.getElementById('s4-tooltip'); if (!t || t.hidden) return 'none'; const r = t.getBoundingClientRect(); return `"${t.textContent.trim().slice(0, 20)}" at ${Math.round(r.left)},${Math.round(r.top)} ${Math.round(r.width)}x${Math.round(r.height)}`; })()}; menu element ${m.isConnected ? 'connected' : 'replaced'}, same as at start ${m === window.__suiteMenu}`; }, id).catch(() => '?')})` : ''}`);
       (await page.evaluate(nestAudit)).forEach(add);
       (await page.evaluate(edgeAudit)).forEach(add);                      /* decision 0088 */
       await page.keyboard.press('Escape'); await settle(380);
@@ -1980,12 +1980,13 @@ for (const bname of want) {
   await ctx.close(); await b7.close(); ran++;
 }
 /* round 136: a collapsed rail's tooltip (its item's label, decision 0127) shows on the rail's own page and sits beside the rail,
-   past its edge (right in ltr, left in rtl), centred on the item, over no other item of the rail. Each engine, 1280 wide. */
+   past its edge (right in ltr, left in rtl), centred on the item, over no other item of the rail. Each engine, 1000 wide (a
+   rail expands by itself from 1200). */
 for (const bname of want) {
   if (arg('preset', '') || !targets.includes('components/nav-rail/nav-rail.html') || !mine(`rail tooltip  ${bname}`)) continue;
   const label = `rail tooltip  ${bname}  components/nav-rail/nav-rail.html`, add = (m) => failures.push({ label, list: [m] });
   let b8 = null; try { b8 = await pw[bname].launch(launchOptions(bname)); } catch (e) { add('the browser would not start'); continue; }
-  const ctx = await b8.newContext({ viewport: { width: 1280, height: 800 }, colorScheme: 'light' }), page = await ctx.newPage();
+  const ctx = await b8.newContext({ viewport: { width: 1000, height: 800 }, colorScheme: 'light' }), page = await ctx.newPage();
   try {
     await arm(page); await page.goto(ORIGIN + '/components/nav-rail/nav-rail.html', { waitUntil: 'load', timeout: 30000 }); await ready(page);
     for (const dir of ['ltr', 'rtl']) {

@@ -305,6 +305,9 @@ jobs:
       - uses: ./.github/actions/playwright
         with:
           browser: firefox
+      - name: TEMP round 136 flake hunt (firefox)
+        continue-on-error: true
+        run: for i in 1 2; do for p in desktop-app.html menu/menu.html upload/upload.html; do node tests/suite.mjs --browser=firefox --no-dials --only=$p 2>&1 | grep -E "^ +x |^firefox|failed|passed" | head -40; done; done
       - name: Production suite (firefox)
         run: node tests/suite.mjs --browser=firefox --no-dials --shots --shard=${{ matrix.shard }}/4
       - name: Reach passes (firefox)

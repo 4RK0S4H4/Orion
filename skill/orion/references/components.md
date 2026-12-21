@@ -619,7 +619,8 @@ Highlight and the bar gets a top border.
 
 > **Decision 0043:** the rail is side navigation. Items are rows (icon, label beside it). Collapsed it is one icon wide
 > (72) and each item's label becomes its glass tooltip (`data-tooltip`, on hover, keyboard focus and a long press; it was
-> the browser's `title` box before decision 0127); expanded (240) the labels show; it expands by itself from 1200
+> the browser's `title` box before decision 0127), shown beside the rail and centred on its item (round 136; the page loads
+> `tooltip.js`, which the full and core bundles hold); expanded (240) the labels show; it expands by itself from 1200
 > (`data-expand="off"` to stop that). The menu button is a hamburger. The header's `.s4-fab` is a solid primary button
 > in the same row shape, never glass. Optional `.s4-nav-rail-title` group titles and a `.s4-nav-rail-footer` that stays
 > at the bottom. Where the text below still describes labels under icons or a 96dp rail, this note wins.
@@ -4919,7 +4920,7 @@ a decision (use a dialog) or for messages that must stay (use a banner or inline
 ## Tooltips
 
 **Plain** tooltips name an icon-only control: `data-tooltip="Copy invoice number"`. They appear after a 500ms hover, on
-keyboard focus, or on a long press; Escape hides them; they can be hovered (WCAG 1.4.13). Glass (decision 0042), rising 4px into place fast; they appear 350ms after the pointer arrives.
+keyboard focus, or on a long press; Escape hides them; they can be hovered (WCAG 1.4.13). Glass (decision 0042), rising 4px into place fast; they appear 350ms after the pointer arrives. A tip sits above its control (below when there is no room); in a navigation rail it sits beside the rail, past its edge, centred on its item, so it never covers the item above (round 136).
 
 **Rich** tooltips explain something in a few lines and may hold an action; they sit on glass:
 

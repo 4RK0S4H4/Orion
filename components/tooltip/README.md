@@ -1,7 +1,7 @@
 # Tooltips
 
 **Plain** tooltips name an icon-only control: `data-tooltip="Copy invoice number"`. They appear after a 500ms hover, on
-keyboard focus, or on a long press; Escape hides them; they can be hovered (WCAG 1.4.13). Glass (decision 0042), rising 4px into place fast; they appear 350ms after the pointer arrives.
+keyboard focus, or on a long press; Escape hides them; they can be hovered (WCAG 1.4.13). Glass (decision 0042), rising 4px into place fast; they appear 350ms after the pointer arrives. A tip sits above its control (below when there is no room); in a navigation rail it sits beside the rail, past its edge, centred on its item, so it never covers the item above (round 136).
 
 **Rich** tooltips explain something in a few lines and may hold an action; they sit on glass:
 

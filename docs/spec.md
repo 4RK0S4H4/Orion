@@ -1063,9 +1063,8 @@ purpose. Everything below lives in `base.css` (core, site and tokens bundles) un
   subtrees (three recalculations of about 600 elements a tap in the Showcase before round 130). `check:motion` fails it
   (`tests/fixtures/bad-has-nameless.html`). Where a script already knows the state, it sets an attribute and the rule uses that
   (`data-loaded` on a picture, `data-s4copy-host`). Layout a page needs with no script never waits on one: the app shell's
-  bottom inset (`--s4-app-inset-bottom`, the nav bar's height for what floats) comes from `.s4-app:has(> .s4-nav-bar)` naming
-  the parts that hold floating things (the app body, a FAB, a toolbar, a jump pill), not from a mark nav-bar.js set (round
-  130 to 135); `tests/regress.mjs` measures it with JavaScript off (round 136). A script never writes a custom
+  bottom inset (`--s4-app-inset-bottom`, the nav bar's height for what floats) is set on the shell by `.s4-app:has(> .s4-nav-bar)`
+  (its subject names the shell) and inherited by everything in it, not from a mark nav-bar.js set (round 130 to 135); `tests/regress.mjs` measures it with JavaScript off (round 136). A script never writes a custom
   property on `:root` or `body` during an interaction; what changes on `<html>` on purpose is the input mode
   (`data-s4-input`, `data-s4-focus`), once when the person moves between keys and taps, never per tap, and `data-s4-modal`
   while a modal is open [0127]; no rule styles `<html>` or `<body>` itself by a `:has()` over the page (it puts every element

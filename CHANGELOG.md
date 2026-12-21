@@ -16,6 +16,14 @@ All notable changes to Orion are recorded here. The format follows [Keep a Chang
 - Review lab (round 133, GitHub #39) `explore/review-mono-selection.html` (Selection in Mono, Toggles and the Pick on Glass), three questions: what Mono does for where you are against what you pick (the real Showcase's Settings and Controls in 390 phones, light and dark), standalone pressed toggles, and the pick on glass of decision 0125 (confirm or an alternative, each measured against the glass over white and black backdrops). Drafts in `explore/mono-selection.css`; questions 2 and 3 on one phone screen of real components (`explore/mono-frame.html`). `explore/lib/phone-review.js` takes an optional seed, attributes and a part to scroll to per Showcase screen. `npm run test:labs` runs the lab. Nothing in Orion changed.
 
 ### Fixed
+- Round 136 (the review of rounds 130 to 134): a collapsed rail's tooltip sits beside the rail, centred on its item (round
+  131's sat above the item and covered the icon over it), and the rail, app shell, desktop and themes pages load the tooltip
+  script (the rail's own page showed no tooltip). The chart readout wraps within its chart and stays inside it (it ran past a
+  500 wide screen, so the charts page scrolled sideways). The app shell's bottom inset (what a FAB or a floating toolbar reads
+  to clear the nav bar) no longer waits on nav-bar.js: `.s4-app:has(> .s4-nav-bar)` sets it on the shell, and everything in it
+  inherits it as before; the script's `data-s4-navbar` mark is gone. The round-123 selection lab's option B draws its tab labels'
+  copies in the moving window again, and the selection audit reads the window's parts. Two standing Firefox flakes in the
+  production suite are fixed at their cause (see `docs/history/round-0136/fixes.md`).
 - Round 132 (GitHub #38, the review of 2.2): a bar chart's names above their bars are no longer crossed by the axis or a
   gridline, and a bar's round end takes at most half its length and a bar shorter than its thickness takes a square end (no more half discs), in both chart packs. The
   stepper's done dot is a plain check (`tick`, a new icon name; `check` stays the check in a circle), and the stepper page
