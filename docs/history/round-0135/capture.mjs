@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* TEMPORARY (round 135, GitHub #36; removed before merge, kept in docs/history/round-0135/): for the Browser Parts lab
+/* The capture behind the Browser Parts lab (round 135, GitHub #36; it ran in CI on a throwaway branch, kept here as the record):
    (explore/native-chrome.html), in Chromium with the classic scrollbars a Windows or Linux desktop draws:
      1. the fade proof: does a scrollbar thumb's color animate? Four ways, each a 2s linear transition, sampled on screen;
      2. question 1's clips: the scene (explore/native-chrome-frame.html) with each option, the pointer driven through it
@@ -8,16 +8,16 @@
      4. the numbers on the cards: each paint's contrast on what it sits on.
    Everything goes into the log between markers (artifacts cannot be downloaded where the lab is built):
      NC-PROOF <json>, NC-MEASURE <json>, NCF-BEGIN <name> <json meta>, NCF <name> <base64 chunk>, NCF-END <name>
-     node tests/nc-capture.mjs [--only=proof,clips,stills,measure] */
+     node docs/history/round-0135/capture.mjs [--only=proof,clips,stills,measure,debug] */
 import { createServer } from 'node:http';
 import { readFileSync, existsSync, statSync } from 'node:fs';
 import { join, extname, resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
-import * as Q from '../skill/orion/scripts/quiet.mjs';
-import { launchOptions } from '../skill/orion/scripts/midmotion.mjs';
+import * as Q from '../../../skill/orion/scripts/quiet.mjs';
+import { launchOptions } from '../../../skill/orion/scripts/midmotion.mjs';
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
 let pw; try { pw = await import('playwright'); } catch { pw = createRequire(join(root, 'x.js'))('playwright'); }
 const ONLY = ((process.argv.find((a) => a.startsWith('--only=')) || '').slice(7) || 'proof,clips,stills,measure,debug').split(',');
 const MIME = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.woff2': 'font/woff2', '.json': 'application/json', '.svg': 'image/svg+xml', '.jpg': 'image/jpeg' };
