@@ -19,7 +19,7 @@ import { launchOptions } from '../skill/orion/scripts/midmotion.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 let pw; try { pw = await import('playwright'); } catch { pw = createRequire(join(root, 'x.js'))('playwright'); }
-const ONLY = ((process.argv.find((a) => a.startsWith('--only=')) || '').slice(7) || 'proof,clips,stills,measure').split(',');
+const ONLY = ((process.argv.find((a) => a.startsWith('--only=')) || '').slice(7) || 'proof,clips,stills,measure,debug').split(',');
 const MIME = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.woff2': 'font/woff2', '.json': 'application/json', '.svg': 'image/svg+xml', '.jpg': 'image/jpeg' };
 const server = createServer((req, res) => { const f = join(root, decodeURIComponent(new URL(req.url, 'http://x').pathname)); if (!f.startsWith(root) || !existsSync(f) || statSync(f).isDirectory()) { res.writeHead(404); return res.end(); } res.writeHead(200, { 'content-type': MIME[extname(f)] || 'application/octet-stream' }); res.end(readFileSync(f)); });
 await new Promise((r) => server.listen(0, r));
@@ -60,15 +60,18 @@ if (ONLY.includes('proof')) {
     :root[data-k="A"] .k8 { --u: #ffffff; } :root[data-k="A"] .k8:hover { --u: #808080; } :root[data-k="A"] .k8::-webkit-scrollbar-thumb { background: var(--u); } :root[data-k="A"] .k8::-webkit-scrollbar-thumb:hover { background-color: #000000; }
     body .k9::-webkit-scrollbar-thumb { background: #ffffff; } body .k9::-webkit-scrollbar-thumb:hover { background: #000000; }
     .s.k10::-webkit-scrollbar-thumb { background: #ffffff; } .s.k10::-webkit-scrollbar-thumb:hover { background: #000000; }
+    :root:is([data-k="A"], [data-k="B"]) .k11 { --u: #ffffff; } :root:is([data-k="A"], [data-k="B"]) .k11::-webkit-scrollbar { width: 20px; }
+    :root:is([data-k="A"], [data-k="B"]) .k11::-webkit-scrollbar-thumb { background: var(--u); }
+    .k11.k11.k11.k11::-webkit-scrollbar-thumb:hover { background-color: #000000; }
     @property --u { syntax: '<color>'; inherits: true; initial-value: transparent; }
     </style><div class="s" id="p1"><div></div></div><div class="s" id="p2"><div></div></div><div class="s" id="p3"><div></div></div><div class="s" id="p4"><div></div></div>
     <div class="s" id="h1"><div></div></div><div class="s" id="h2"><div></div></div><div class="s" id="h3"><div></div></div><div class="s" id="h4"><div></div></div>
     <div class="s" id="h5"><div></div></div><div class="s k6" id="h6"><div></div></div><div class="s k7" id="h7"><div></div></div><div class="s k8" id="h8"><div></div></div>
-    <div class="s k9" id="h9"><div></div></div><div class="s k10" id="h10"><div></div></div>`);
+    <div class="s k9" id="h9"><div></div></div><div class="s k10" id="h10"><div></div></div><div class="s k11" id="h11"><div></div></div>`);
   await page.evaluate(() => document.documentElement.setAttribute('data-k', 'A'));
   /* the thumb's own states: the pointer on the thumb (hover), and pressed on it (active), each after a still moment */
   const hov = [];
-  for (const [id, what, press] of [['h1', 'thumb :hover, a plain color', false], ['h2', 'thumb :hover over a var() paint', false], ['h3', 'thumb :active (pressed on it)', true], ['h4', 'thumb :hover behind :root:is()', false], ['h5', 'thumb :hover behind :root and a space', false], ['h6', 'thumb :hover behind an attribute on :root and a class', false], ['h7', 'as A: a registered paint the scroller transitions on its own :hover, and the thumb :hover', false], ['h8', 'as h7 with no transition', false], ['h9', 'thumb :hover behind body and a space', false], ['h10', 'thumb :hover on two classes, no combinator', false]]) {
+  for (const [id, what, press] of [['h1', 'thumb :hover, a plain color', false], ['h2', 'thumb :hover over a var() paint', false], ['h3', 'thumb :active (pressed on it)', true], ['h4', 'thumb :hover behind :root:is()', false], ['h5', 'thumb :hover behind :root and a space', false], ['h6', 'thumb :hover behind an attribute on :root and a class', false], ['h7', 'as A: a registered paint the scroller transitions on its own :hover, and the thumb :hover', false], ['h8', 'as h7 with no transition', false], ['h9', 'thumb :hover behind body and a space', false], ['h10', 'thumb :hover on two classes, no combinator', false], ['h11', "the lab's own rules: the pill's rest behind :root:is() and a class, its :hover on the class written four times", false]]) {
     await page.mouse.move(690, 990); await sleep(300);
     const r = await page.evaluate((id) => { const e = document.getElementById(id); e.scrollIntoView({ inline: 'center' }); const b = e.getBoundingClientRect(); return { x: b.right - 7, y: b.top + 50 }; }, id);
     const clip = { x: Math.round(r.x), y: Math.round(r.y), width: 1, height: 1 };
@@ -131,7 +134,7 @@ if (ONLY.includes('clips')) {
     const L = await box('.nc-list');
     await slow(true);
     let at = Date.now(); await page.mouse.move(L.cx, L.cy); at = Date.now();
-    for (const ms of [0, 200, 450, 700, 1000, 1500]) { const w = ms - (Date.now() - at); if (w > 0) await sleep(w); const t = Math.round((Date.now() - at) / 10); await snap(`The pointer enters the list (${t} ms; shown 10 times slower)`, at); }
+    for (const ms of [0, 200, 450, 700, 1000, 1500]) { const w = ms - (Date.now() - at); if (w > 0) await sleep(w); const t = Math.round((Date.now() - at) / 10); await snap(opt === 'A' ? `The pointer enters the list (${t} ms; shown 10 times slower)` : `The pointer enters the list (${t} ms)`, at); }
     await slow(false);
     for (let i = 0; i < 3; i++) { at = Date.now(); await page.mouse.wheel(0, 90); await snap('Scrolling the list with the wheel', at); await sleep(90); }
     at = Date.now(); await timed('The list stops; the pointer stays on it ({ms} ms)', at, [400, 900]);
@@ -142,8 +145,14 @@ if (ONLY.includes('clips')) {
     if (!(L2.sh > L2.ch)) throw new Error('the list does not scroll');
     const inset = opt === 'C' ? L2.bar : L2.corner / 2, track = L2.ch - 2 * inset, thumb = Math.max(32, track * L2.ch / L2.sh);
     const ty = L2.y + inset + (track - thumb) * (L2.st / (L2.sh - L2.ch)) + thumb / 2, tx = L2.x + L2.w - L2.bar / 2;
+    /* the firm paint, proven: the bar's room just above the pointer, the drawn pointer hidden, before and on the bar (the
+       PNGs go to the log as NC-FIRM; the round's notes read them) */
+    const room = { x: Math.round(L2.x + L2.w - L2.bar), y: Math.round(ty - 12), width: Math.max(1, Math.round(L2.bar)), height: 6 };
+    const peak = async (k) => { await page.evaluate(() => { document.querySelector('.nc-cursor').style.visibility = 'hidden'; }); const b = await page.screenshot({ clip: room }); await page.evaluate(() => { document.querySelector('.nc-cursor').style.visibility = ''; }); console.log(`NC-FIRM ${opt} ${k} ${b.toString('base64')}`); };
+    await peak('off-the-bar');
     at = Date.now(); await page.mouse.move(tx, ty, { steps: 4 }); at = Date.now();
     await timed('The pointer on the bar ({ms} ms)', at, [0, 150]);
+    await peak('on-the-bar');
     await page.mouse.down();
     for (let i = 1; i <= 3; i++) { at = Date.now(); await page.mouse.move(tx, ty + i * 14, { steps: 2 }); await snap('Dragging the bar', at); }
     await page.mouse.up(); at = Date.now(); await snap('Let go, still on the bar', at);
@@ -160,7 +169,7 @@ if (ONLY.includes('clips')) {
     /* the code block last scrolled about 0.1s before the pointer left; "while it scrolls" ends 0.7s after the last scroll */
     const w0 = 560 - (Date.now() - at); if (w0 > 0) await sleep(w0);
     await slow(true); const base = Date.now() - at;
-    for (const ms of [600, 800, 1100, 1400, 1800, 2400, 3200]) { const w = ms - (Date.now() - at); if (w > 0) await sleep(w); const t = base + Math.round((Date.now() - at - base) / 10); await snap(`After the scroll, the pills fade (${t} ms after leaving; shown 10 times slower)`, at); }
+    for (const ms of [600, 800, 1100, 1400, 1800, 2400, 3200]) { const w = ms - (Date.now() - at); if (w > 0) await sleep(w); const t = base + Math.round((Date.now() - at - base) / 10); await snap(opt === 'A' ? `After the scroll, the pills fade (${t} ms after leaving; shown 10 times slower)` : `After the scroll (${t} ms after leaving)`, at); }
     await slow(false); await sleep(300); await snap('Back at rest', Date.now());
     console.log('NC-CLIP ' + JSON.stringify({ opt, w: W, h: H, dsf: 2, frames: frames.map(({ cap, t }) => ({ cap, t })) }));
     frames.forEach((f, i) => emit(`q1-${opt}-${String(i).padStart(2, '0')}`, { cap: f.cap, t: f.t }, f.buf));
@@ -227,5 +236,22 @@ if (ONLY.includes('measure')) {
     await ctx.close();
   }
   console.log('NC-MEASURE ' + JSON.stringify(out));
+}
+/* ---------- 5. why the page checker saw the lab's page scrollbar come and go (a temporary look) ---------- */
+if (ONLY.includes('debug')) {
+  for (const lab of ['explore/native-chrome.html', 'explore/review-mono-selection.html']) {
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, colorScheme: 'light', deviceScaleFactor: 1 });
+    const page = await ctx.newPage();
+    await Q.arm(page); await page.goto(BASE.replace('explore/native-chrome-frame.html', lab)); await Q.ready(page); await Q.quiet(page);
+    const state = (k) => page.evaluate((k) => { const d = document.documentElement, cs = getComputedStyle(d), b = getComputedStyle(document.body); return k + ' ' + JSON.stringify({ iw: innerWidth, cw: d.clientWidth, sh: d.scrollHeight, sy: scrollY, ov: cs.overflow + '/' + cs.overflowY, gutter: cs.scrollbarGutter, sw: cs.scrollbarWidth, modal: d.getAttribute('data-s4-modal'), attrs: [...d.attributes].map((a) => a.name + '=' + a.value.slice(0, 30)).join(' '), body: b.overflow + ' ' + b.height + ' ' + b.scrollbarWidth, open: [...document.querySelectorAll('dialog[open],[popover]:popover-open')].map((e) => e.className).join(',') }); }, k);
+    console.log('NC-DEBUG', lab, await state('loaded'));
+    const fab = await page.$('.s4-fab:has(> .s4-fab-label)');
+    if (fab) {
+      await fab.scrollIntoViewIfNeeded(); await Q.quiet(page); console.log('NC-DEBUG', lab, await state('fab in view'));
+      await fab.evaluate((e) => e.toggleAttribute('data-collapsed')); await sleep(30); console.log('NC-DEBUG', lab, await state('fab toggled +30ms'));
+      await sleep(600); console.log('NC-DEBUG', lab, await state('fab toggled +630ms'));
+    } else console.log('NC-DEBUG', lab, 'no FAB with a label');
+    await ctx.close();
+  }
 }
 await browser.close(); server.close();
