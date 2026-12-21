@@ -36,7 +36,7 @@ function emit(name, meta, buf) {
 
 /* ---------- 1. the fade proof ---------- */
 if (ONLY.includes('proof')) {
-  const ctx = await browser.newContext({ viewport: { width: 700, height: 760 }, deviceScaleFactor: 1, colorScheme: 'light' });
+  const ctx = await browser.newContext({ viewport: { width: 700, height: 1000 }, deviceScaleFactor: 1, colorScheme: 'light' });
   const page = await ctx.newPage(), px = await ctx.newPage();
   await px.setContent('<canvas width="1" height="1"></canvas>');
   const read = async (buf) => px.evaluate(async (b) => { const i = new Image(); i.src = 'data:image/png;base64,' + b; await i.decode(); const c = document.querySelector('canvas').getContext('2d'); c.clearRect(0, 0, 1, 1); c.drawImage(i, 0, 0, 1, 1, 0, 0, 1, 1); return [...c.getImageData(0, 0, 1, 1).data].slice(0, 3); }, buf.toString('base64'));
@@ -58,15 +58,18 @@ if (ONLY.includes('proof')) {
     :root[data-k="A"] .k6::-webkit-scrollbar-thumb { background: #ffffff; } :root[data-k="A"] .k6::-webkit-scrollbar-thumb:hover { background-color: #000000; }
     :root[data-k="A"] .k7 { --u: #ffffff; transition: --u 90ms; } :root[data-k="A"] .k7:hover { --u: #808080; } :root[data-k="A"] .k7::-webkit-scrollbar-thumb { background: var(--u); } :root[data-k="A"] .k7::-webkit-scrollbar-thumb:hover { background-color: #000000; }
     :root[data-k="A"] .k8 { --u: #ffffff; } :root[data-k="A"] .k8:hover { --u: #808080; } :root[data-k="A"] .k8::-webkit-scrollbar-thumb { background: var(--u); } :root[data-k="A"] .k8::-webkit-scrollbar-thumb:hover { background-color: #000000; }
+    body .k9::-webkit-scrollbar-thumb { background: #ffffff; } body .k9::-webkit-scrollbar-thumb:hover { background: #000000; }
+    .s.k10::-webkit-scrollbar-thumb { background: #ffffff; } .s.k10::-webkit-scrollbar-thumb:hover { background: #000000; }
     @property --u { syntax: '<color>'; inherits: true; initial-value: transparent; }
     </style><div class="s" id="p1"><div></div></div><div class="s" id="p2"><div></div></div><div class="s" id="p3"><div></div></div><div class="s" id="p4"><div></div></div>
     <div class="s" id="h1"><div></div></div><div class="s" id="h2"><div></div></div><div class="s" id="h3"><div></div></div><div class="s" id="h4"><div></div></div>
-    <div class="s" id="h5"><div></div></div><div class="s k6" id="h6"><div></div></div><div class="s k7" id="h7"><div></div></div><div class="s k8" id="h8"><div></div></div>`);
+    <div class="s" id="h5"><div></div></div><div class="s k6" id="h6"><div></div></div><div class="s k7" id="h7"><div></div></div><div class="s k8" id="h8"><div></div></div>
+    <div class="s k9" id="h9"><div></div></div><div class="s k10" id="h10"><div></div></div>`);
   await page.evaluate(() => document.documentElement.setAttribute('data-k', 'A'));
   /* the thumb's own states: the pointer on the thumb (hover), and pressed on it (active), each after a still moment */
   const hov = [];
-  for (const [id, what, press] of [['h1', 'thumb :hover, a plain color', false], ['h2', 'thumb :hover over a var() paint', false], ['h3', 'thumb :active (pressed on it)', true], ['h4', 'thumb :hover behind :root:is()', false], ['h5', 'thumb :hover behind :root and a space', false], ['h6', 'thumb :hover behind an attribute on :root and a class', false], ['h7', 'as A: a registered paint the scroller transitions on its own :hover, and the thumb :hover', false], ['h8', 'as h7 with no transition', false]]) {
-    await page.mouse.move(690, 750); await sleep(300);
+  for (const [id, what, press] of [['h1', 'thumb :hover, a plain color', false], ['h2', 'thumb :hover over a var() paint', false], ['h3', 'thumb :active (pressed on it)', true], ['h4', 'thumb :hover behind :root:is()', false], ['h5', 'thumb :hover behind :root and a space', false], ['h6', 'thumb :hover behind an attribute on :root and a class', false], ['h7', 'as A: a registered paint the scroller transitions on its own :hover, and the thumb :hover', false], ['h8', 'as h7 with no transition', false], ['h9', 'thumb :hover behind body and a space', false], ['h10', 'thumb :hover on two classes, no combinator', false]]) {
+    await page.mouse.move(690, 990); await sleep(300);
     const r = await page.evaluate((id) => { const e = document.getElementById(id); e.scrollIntoView({ inline: 'center' }); const b = e.getBoundingClientRect(); return { x: b.right - 7, y: b.top + 50 }; }, id);
     const clip = { x: Math.round(r.x), y: Math.round(r.y), width: 1, height: 1 };
     const before = (await read(await page.screenshot({ clip })))[0];
@@ -85,7 +88,7 @@ if (ONLY.includes('proof')) {
     ['p4', 'the registered color, turned on by an attribute (as "while it scrolls" would)', 'attr']];
   const proof = [];
   for (const [id, what, how] of ways) {
-    await page.mouse.move(690, 750); await page.evaluate(() => document.querySelectorAll('[data-on]').forEach((e) => e.removeAttribute('data-on'))); await sleep(2300);
+    await page.mouse.move(690, 990); await page.evaluate(() => document.querySelectorAll('[data-on]').forEach((e) => e.removeAttribute('data-on'))); await sleep(2300);
     const r = await page.evaluate((id) => { const e = document.getElementById(id).getBoundingClientRect(); return { x: e.right - 7, y: e.top + 50 }; }, id);
     const clip = { x: Math.round(r.x), y: Math.round(r.y), width: 1, height: 1 };
     const t0 = Date.now();
@@ -94,7 +97,7 @@ if (ONLY.includes('proof')) {
     while (Date.now() - t0 < 2600) { const t = Date.now() - t0; samples.push([t, (await read(await page.screenshot({ clip })))[0]]); await sleep(120); }
     /* and back out: does it fade out too? */
     const t1 = Date.now(); const back = [];
-    if (how === 'hover') await page.mouse.move(690, 750); else await page.evaluate((id) => document.getElementById(id).removeAttribute('data-on'), id);
+    if (how === 'hover') await page.mouse.move(690, 990); else await page.evaluate((id) => document.getElementById(id).removeAttribute('data-on'), id);
     while (Date.now() - t1 < 2600) { const t = Date.now() - t1; back.push([t, (await read(await page.screenshot({ clip })))[0]]); await sleep(120); }
     const mid = (s) => s.filter(([, v]) => v > 8 && v < 247).length;
     proof.push({ id, what, in: samples, out: back, inBetweenIn: mid(samples), inBetweenOut: mid(back), animates: mid(samples) >= 3 && mid(back) >= 3, endIn: samples[samples.length - 1][1], endOut: back[back.length - 1][1] });

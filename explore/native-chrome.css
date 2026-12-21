@@ -33,10 +33,10 @@
     border: 2px solid transparent; border-radius: var(--md-sys-shape-corner-full);
     min-block-size: var(--s4-space-8); min-inline-size: var(--s4-space-8);
   }
-  /* written out, never in :is(): Chromium never matches a thumb's :hover or :active in a selector that holds an :is()
-     anywhere (proven in CI, round 135) */
-  :root[data-nc1="A"] .nc-scroll::-webkit-scrollbar-thumb:hover, :root[data-nc1="A"] .nc-scroll::-webkit-scrollbar-thumb:active,
-  :root[data-nc1="B"] .nc-scroll::-webkit-scrollbar-thumb:hover, :root[data-nc1="B"] .nc-scroll::-webkit-scrollbar-thumb:active { background-color: var(--nc-firm); border-width: 1px; }
+  /* the thumb's own states in a selector with no combinator: Chromium matches a thumb's :hover or :active only on the
+     scroller's own compound (behind ":root " or any :is() it never does; proven in CI, round 135). C's scrollbar-color
+     turns these parts off, so the rule only ever reaches A and B. */
+  .nc-scroll::-webkit-scrollbar-thumb:hover, .nc-scroll::-webkit-scrollbar-thumb:active { background-color: var(--nc-firm); border-width: 1px; }
   :root:is([data-nc1="A"], [data-nc1="B"]) .nc-scroll::-webkit-scrollbar-button { display: none; }
   :root:is([data-nc1="A"], [data-nc1="B"]) .nc-scroll::-webkit-scrollbar-corner { background: transparent; }
 
