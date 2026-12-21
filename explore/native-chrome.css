@@ -51,9 +51,8 @@
   :root[data-nc1="C"] .nc-scroll { scrollbar-color: var(--nc-tint) transparent; }
 
   /* ---------- question 2: the text selection ---------- */
-  /* A: the accent's selection tone, the container pair ::target-text already wears (decision 0127) */
-  :root[data-nc2="A"]::selection, :root[data-nc2="A"] ::selection { background: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container); }
-  :root[data-nc2="A"][data-nc-tone="secondary"]::selection, :root[data-nc2="A"][data-nc-tone="secondary"] ::selection { background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }
+  /* A: the accent's selection tone, the soft accent tint rows wore before 0124 (secondary-container, its own words) */
+  :root[data-nc2="A"]::selection, :root[data-nc2="A"] ::selection { background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }
   /* B: the strong neutral of tabs and rows (decision 0124): on-surface at 34% light, 25% dark, over what it sits on */
   :root[data-nc2="B"]::selection, :root[data-nc2="B"] ::selection {
     background: light-dark(color-mix(in srgb, var(--md-sys-color-on-surface) 34%, transparent), color-mix(in srgb, var(--md-sys-color-on-surface) 25%, transparent));

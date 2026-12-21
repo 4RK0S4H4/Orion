@@ -36,13 +36,13 @@ function emit(name, meta, buf) {
 
 /* ---------- 1. the fade proof ---------- */
 if (ONLY.includes('proof')) {
-  const ctx = await browser.newContext({ viewport: { width: 700, height: 260 }, deviceScaleFactor: 1, colorScheme: 'light' });
+  const ctx = await browser.newContext({ viewport: { width: 700, height: 520 }, deviceScaleFactor: 1, colorScheme: 'light' });
   const page = await ctx.newPage(), px = await ctx.newPage();
   await px.setContent('<canvas width="1" height="1"></canvas>');
   const read = async (buf) => px.evaluate(async (b) => { const i = new Image(); i.src = 'data:image/png;base64,' + b; await i.decode(); const c = document.querySelector('canvas').getContext('2d'); c.clearRect(0, 0, 1, 1); c.drawImage(i, 0, 0, 1, 1, 0, 0, 1, 1); return [...c.getImageData(0, 0, 1, 1).data].slice(0, 3); }, buf.toString('base64'));
   await page.setContent(`<!doctype html><style>
     @property --t { syntax: '<color>'; inherits: true; initial-value: transparent; }
-    body { margin: 0; display: flex; gap: 20px; padding: 20px; background: #fff; }
+    body { margin: 0; display: flex; flex-wrap: wrap; gap: 20px; padding: 20px; background: #fff; }
     .s { inline-size: 140px; block-size: 200px; overflow: auto; background: #fff; }
     .s > div { block-size: 400px; }
     .s::-webkit-scrollbar { width: 20px; } .s::-webkit-scrollbar-track { background: #fff; }
@@ -50,14 +50,35 @@ if (ONLY.includes('proof')) {
     #p2::-webkit-scrollbar-thumb { background-color: #ffffff; transition: background-color 2s linear; } #p2:hover::-webkit-scrollbar-thumb { background-color: #000000; }
     #p3 { scrollbar-color: #ffffff #ffffff; transition: scrollbar-color 2s linear; } #p3:hover { scrollbar-color: #000000 #ffffff; }
     #p4 { --t: #ffffff; transition: --t 2s linear; } #p4[data-on] { --t: #000000; } #p4::-webkit-scrollbar-thumb { background: var(--t); }
-    </style><div class="s" id="p1"><div></div></div><div class="s" id="p2"><div></div></div><div class="s" id="p3"><div></div></div><div class="s" id="p4"><div></div></div>`);
+    #h1::-webkit-scrollbar-thumb { background: #ffffff; } #h1::-webkit-scrollbar-thumb:hover { background: #000000; }
+    #h2 { --t: #ffffff; } #h2::-webkit-scrollbar-thumb { background: var(--t); } #h2::-webkit-scrollbar-thumb:hover { background-color: #000000; }
+    #h3::-webkit-scrollbar-thumb { background: #ffffff; } #h3::-webkit-scrollbar-thumb:active { background: #000000; }
+    :root:is(.x, :root) #h4::-webkit-scrollbar-thumb { background: #ffffff; } :root:is(.x, :root) #h4::-webkit-scrollbar-thumb:hover { background: #000000; }
+    </style><div class="s" id="p1"><div></div></div><div class="s" id="p2"><div></div></div><div class="s" id="p3"><div></div></div><div class="s" id="p4"><div></div></div>
+    <div class="s" id="h1"><div></div></div><div class="s" id="h2"><div></div></div><div class="s" id="h3"><div></div></div><div class="s" id="h4"><div></div></div>`);
+  /* the thumb's own states: the pointer on the thumb (hover), and pressed on it (active), each after a still moment */
+  const hov = [];
+  for (const [id, what, press] of [['h1', 'thumb :hover, a plain color', false], ['h2', 'thumb :hover over a var() paint', false], ['h3', 'thumb :active (pressed on it)', true], ['h4', 'thumb :hover behind :root:is()', false]]) {
+    await page.mouse.move(690, 510); await sleep(300);
+    const r = await page.evaluate((id) => { const e = document.getElementById(id); e.scrollIntoView({ inline: 'center' }); const b = e.getBoundingClientRect(); return { x: b.right - 7, y: b.top + 50 }; }, id);
+    const clip = { x: Math.round(r.x), y: Math.round(r.y), width: 1, height: 1 };
+    const before = (await read(await page.screenshot({ clip })))[0];
+    await page.mouse.move(r.x - 40, r.y); await page.mouse.move(r.x, r.y, { steps: 3 }); await sleep(150);
+    if (press) await page.mouse.down();
+    await page.mouse.move(r.x, r.y + 1); await sleep(150);
+    const after = (await read(await page.screenshot({ clip })))[0];
+    if (press) await page.mouse.up();
+    hov.push({ id, what, before, after, applies: after < 128 });
+    console.log(`proof ${id}: ${what}: before ${before}, on it ${after}`);
+  }
+  console.log('NC-HOVER ' + JSON.stringify(hov));
   const ways = [['p1', 'a registered color (@property) on the scroller, transitioned; the thumb paints var()', 'hover'],
     ['p2', 'a transition on ::-webkit-scrollbar-thumb itself (background-color)', 'hover'],
     ['p3', 'the standard scrollbar-color, transitioned', 'hover'],
     ['p4', 'the registered color, turned on by an attribute (as "while it scrolls" would)', 'attr']];
   const proof = [];
   for (const [id, what, how] of ways) {
-    await page.mouse.move(690, 250); await page.evaluate(() => document.querySelectorAll('[data-on]').forEach((e) => e.removeAttribute('data-on'))); await sleep(2300);
+    await page.mouse.move(690, 510); await page.evaluate(() => document.querySelectorAll('[data-on]').forEach((e) => e.removeAttribute('data-on'))); await sleep(2300);
     const r = await page.evaluate((id) => { const e = document.getElementById(id).getBoundingClientRect(); return { x: e.right - 7, y: e.top + 50 }; }, id);
     const clip = { x: Math.round(r.x), y: Math.round(r.y), width: 1, height: 1 };
     const t0 = Date.now();
@@ -66,7 +87,7 @@ if (ONLY.includes('proof')) {
     while (Date.now() - t0 < 2600) { const t = Date.now() - t0; samples.push([t, (await read(await page.screenshot({ clip })))[0]]); await sleep(120); }
     /* and back out: does it fade out too? */
     const t1 = Date.now(); const back = [];
-    if (how === 'hover') await page.mouse.move(690, 250); else await page.evaluate((id) => document.getElementById(id).removeAttribute('data-on'), id);
+    if (how === 'hover') await page.mouse.move(690, 510); else await page.evaluate((id) => document.getElementById(id).removeAttribute('data-on'), id);
     while (Date.now() - t1 < 2600) { const t = Date.now() - t1; back.push([t, (await read(await page.screenshot({ clip })))[0]]); await sleep(120); }
     const mid = (s) => s.filter(([, v]) => v > 8 && v < 247).length;
     proof.push({ id, what, in: samples, out: back, inBetweenIn: mid(samples), inBetweenOut: mid(back), animates: mid(samples) >= 3 && mid(back) >= 3, endIn: samples[samples.length - 1][1], endOut: back[back.length - 1][1] });
@@ -139,12 +160,12 @@ if (ONLY.includes('clips')) {
 
 /* ---------- 3. question 2's stills ---------- */
 if (ONLY.includes('stills')) {
-  const combos = [['A', 'light', 'green'], ['A', 'dark', 'green'], ['A', 'light', 'none'], ['A', 'dark', 'none'], ['A2', 'light', 'green'], ['A2', 'dark', 'green'], ['A2', 'light', 'none'], ['A2', 'dark', 'none'], ['B', 'light', 'none'], ['B', 'dark', 'none'], ['C', 'light', 'none'], ['C', 'dark', 'none']];
+  const combos = [['A', 'light', 'green'], ['A', 'dark', 'green'], ['A', 'light', 'none'], ['A', 'dark', 'none'], ['B', 'light', 'none'], ['B', 'dark', 'none'], ['C', 'light', 'none'], ['C', 'dark', 'none']];
   for (const [o, theme, seed] of combos) {
-    const opt = o[0], tone = o === 'A2' ? '&tone=secondary' : '';
+    const opt = o;
     const ctx = await browser.newContext({ viewport: { width: W, height: 250 }, deviceScaleFactor: 2, colorScheme: theme });
     const page = await ctx.newPage();
-    await Q.arm(page); await page.goto(`${BASE}?s=select&theme=${theme}&seed=${seed}&q2=${opt}${tone}`); await Q.ready(page); await Q.quiet(page);
+    await Q.arm(page); await page.goto(`${BASE}?s=select&theme=${theme}&seed=${seed}&q2=${opt}`); await Q.ready(page); await Q.quiet(page);
     await page.evaluate(() => {
       const a = document.getElementById('nc-sel-a').firstChild, b = document.getElementById('nc-sel-b').firstChild, r = document.createRange();
       r.setStart(a, a.data.indexOf('estimated')); r.setEnd(b, b.data.indexOf(' and asked'));
