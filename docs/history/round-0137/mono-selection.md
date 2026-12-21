@@ -19,7 +19,9 @@ Branch `round137/mono-selection`. The owner's answers to the Selection in Mono l
   pill as its known-bad; it prints the gray against the nav bar's glass. The page checker (`silent.mjs`): in Mono (where
   `--s4-color-current` resolves), a current destination (sliding highlight or per-item indicator), step or page under 1.5:1
   from `inverse-surface` or `primary`, resolved on the element, fails. Fixture `tests/fixtures/bad-mono-place.html`, three
-  expectations in `tests/checker.mjs`.
+  expectations in `tests/checker.mjs`. The one-accent-selection warning (`check.mjs`, 0070, 0082) counts a nav item drawn in
+  the gray as the navigation's selection, as it counted the old `primary-container` pill, so `loud-selection.html` (Mono)
+  still warns with three selections; without it the check had quietly lost the navigation in Mono (CI caught it).
 - **Docs.** Decision 0130; 0125 marked confirmed (its record and its README line); spec §2 (Selection in Mono, the glass
   pick confirmed), §9 (navigation, stepper and pagination), §17; the color foundation, `app-rules.md`, `checker.md`; the
   nav bar, stepper and pagination READMEs; the lab says what was answered.
