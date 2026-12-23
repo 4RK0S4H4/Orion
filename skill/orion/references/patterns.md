@@ -364,7 +364,9 @@ function go(to) {
 form.addEventListener('s4-submit', function (e) { e.preventDefault(); go(at + 1); });   // each step's form; Back: go(at - 1)
 ```
 
-Give each step's Next `data-s4-moves` so the page checker presses it and checks the frames of the switch. A price that
+Give a step's Next `data-s4-moves` only when pressing it on the page as it loads goes to the next step: the page checker
+presses the first one shown and checks the frames of the switch. A Next that first needs a choice (`checkout.html`'s
+Continue wants a seat) shows its error instead, which is no motion to check, so it goes without. A price that
 changes as options are picked rolls (`S4.transition.roll(el, '$27.00')`: the formatted text, digits roll, the rest
 cross-fades); a button whose words hold the price ("Pay $27.00") swaps (`S4.transition.swap`). An option with a price in a
 radio or checkbox row: the label's words, then the price at the end in `on-surface-variant` with tabular figures (one

@@ -28,8 +28,10 @@ written down.
    no shadow or outline in the chip and card docs (0017, 0023); the three-dial advice is guidance from round 118 that no
    decision makes, so it is reworded to count a template's set as one choice, and the templates keep theirs; rule 9 names
    both heading levels; desktop settings rows; the supporting split stacks; `restore` with `{ only: ['mode'] }` for a
-   fixed brand (0060), now in every fixed-brand template; `checkout.html` follows patterns.md (roll, swap,
-   `data-s4-moves`) and its picked seat is neutral (0124); newsletter forms `novalidate` with `data-error`.
+   fixed brand (0060), now in every fixed-brand template; `checkout.html` follows patterns.md (the total rolls, the
+   Pay button swaps) and its picked seat is neutral (0124); patterns.md now says a Next takes `data-s4-moves` only when it
+   moves on the page as it loads (CI: the checker pressed the Velvet's Continue with no seat and read its error as a snap
+   in Firefox, so the template's Continue goes without); newsletter forms `novalidate` with `data-error`.
 4. **Documented behaviour** (from the source as it is on main today): the view event and how to filter it, the states'
    live region and `load()`'s timing and failures, showing and hiding a banner, custom validity and message names,
    `data-cmd-plain`, `paletteLabel`, Banner tones, week icon labels, percent scale, the date picker's pack, readiness
