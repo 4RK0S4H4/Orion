@@ -25,13 +25,14 @@ Script: `S4.states.set(el, 'ready')`, `S4.states.get(el)`, and `S4.states.load(e
 promise runs, then `ready`, `empty` when it resolves to `[]` or `{ empty: true }`, `error` when it rejects.
 Event: `s4-state { state, previous }`.
 
-**Drawing what loaded:** `load` switches parts the moment the promise you pass settles, so the ready part fades in before
-any `.then()` you chain on what `load` returns runs. Draw inside the promise you pass, and let it resolve to the rows (an
-empty array shows the empty part):
-`S4.states.load(list, fetch(url).then((r) => r.json()).then((rows) => { draw(rows); return rows; }))`.
-The promise `load` returns resolves with the same value and **passes a failure on**: after the error part shows, it
-rejects with the same error. End the chain with `.catch(() => {})` (or your own logging), or a failed load is also an
-unhandled rejection in the console, which the page checker counts.
+**Drawing what loaded:** pass the promise that ends with the data (`fetch(url).then((r) => r.json())`, not the bare
+response), so the part that shows matches it (an empty array shows the empty part). Draw either inside that promise
+(`S4.states.load(list, getRows().then((rows) => { draw(rows); return rows; }))`) or in a `.then()` on what `load` returns:
+`load` switches parts the moment your promise settles, and a `.then()` chained on it runs in the same task, before the
+ready part's first frame, so the part never fades in empty (decision 0133). The promise `load` returns resolves with the
+same value and **passes a failure on**: after the error part shows, it rejects with the same error, so a `.catch` of
+yours still gets it; a failure you never catch is not an unhandled rejection, because the error part already answers it
+(0133). A `.then()` chained on it without a `.catch` is your own chain, and its failure is reported as usual.
 
 **Read out:** the container is a polite live region (`aria-live="polite"`, set by the script unless the page wrote its
 own `aria-live`), so a part that arrives is announced. Content that changes on its own or is re-drawn often (a running

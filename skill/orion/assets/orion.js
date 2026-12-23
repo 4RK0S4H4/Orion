@@ -4,6 +4,8 @@
 /* Orion runtime core: window.S4.
    - S4.register(name, init): components register an init(root) that wires up every instance inside root. Inits run on
      DOMContentLoaded and again for anything added to the page later, so markup works without any app code.
+   - S4.ready: a promise that resolves (with S4) once every component is set up. An app's own script at the end of <body>
+     runs before that, so it reads a component's value at startup inside S4.ready.then(...) (decision 0133).
    - S4.motion: springs read from the tokens (so reduced motion is respected automatically) and an animate helper.
    - S4.icon: draws <span class="s4-icon" data-icon="name"> from the registry in assets/icons.js.
    - S4.theme: seed color, light/dark, contrast; optional saving.
@@ -19,7 +21,8 @@
   var inits = [];
   S4.register = function (name, init) { inits.push({ name: name, init: init }); if (ready) init(document); };
   S4.init = function (scope) { inits.forEach(function (c) { try { c.init(scope || document); } catch (e) { console.error('S4 ' + c.name, e); } }); drawIcons(scope || document); };
-  var ready = false;
+  var ready = false, go;
+  S4.ready = new Promise(function (r) { go = r; });
   function boot() {
     ready = true; S4.init(document);
     /* the app's stamp (decision 0075): <meta name="orion" content="1.2.0"> says which Orion the markup was written for;
@@ -29,6 +32,7 @@
     new MutationObserver(function (list) {
       list.forEach(function (m) { m.addedNodes.forEach(function (n) { if (n.nodeType === 1 && !n.closest('[data-s4-skip]')) S4.init(n); }); });
     }).observe(document.body, { childList: true, subtree: true });
+    go(S4);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else setTimeout(boot);
 
@@ -1509,7 +1513,8 @@ S4.register('fab', function (scope) {
    - [data-split-open] inside an .s4-split: activating it sets data-open on the split (under 840 the detail replaces the
      list). [data-split-back] clears it. Both fire s4-toggle { open } on the split.
    - Under 840 opening goes one level in like a page (decision 0050): the top app bar shows Back and the split's
-     data-detail-title, the bottom navigation steps aside, and the phone's Back gesture returns to the list.
+     data-detail-title (read again when it changes while open), the bottom navigation steps aside, and the phone's Back
+     gesture returns to the list.
    - S4.split.open(split, true|false) does the same from code (e.g. after a listbox s4-change).
    - data-resizable on a split (decision 0051): from 840 a grip sits between the panes. Drag it, or focus it and use the
      arrow keys (Home and End for the limits); double-click or Enter collapses the side pane and brings it back.
@@ -1526,6 +1531,7 @@ S4.register('fab', function (scope) {
     /* inside an app, closing on a phone is "Back": the page stack closes it (and keeps the browser history in step) */
     if (!on && !fromHistory && narrow(split) && app && S4.pages && S4.pages.depth(app)) { S4.pages.back(app); return; }
     split.toggleAttribute('data-open', !!on);
+    if (!on) split._s4title = null;
     if (narrow(split)) {
       window.scrollTo({ top: 0, behavior: 'instant' });
       var pane = split.querySelector(on ? '.s4-split-pane ~ .s4-split-pane' : '.s4-split-pane');
@@ -1533,7 +1539,7 @@ S4.register('fab', function (scope) {
       if (pane) S4.transition.enter(pane, on ? 1 : -1);
       if (app && S4.pages) {
         /* inside an app: the same chrome and Back as a pushed page */
-        if (on && !fromHistory) S4.pages.sub(app, { title: split.getAttribute('data-detail-title') || '', close: function () { set(split, false, true); } });
+        if (on && !fromHistory) split._s4title = S4.pages.sub(app, { title: split.getAttribute('data-detail-title') || '', close: function () { set(split, false, true); } });
       } else if (!fromHistory) {
         if (on) history.pushState({ s4split: true }, '');
         else if (history.state && history.state.s4split) { history.back(); }
@@ -1616,6 +1622,9 @@ S4.register('fab', function (scope) {
     S4.util.all(scope, '.s4-split').forEach(function (split) {
       if (!S4.util.once(split, 'split')) return;
       if (split.hasAttribute('data-resizable')) resizable(split);
+      /* the bar names the open item by data-detail-title, read again whenever it changes while open (decision 0133: an app
+         that names it after the click that opened the split, or opens another item in place) */
+      new MutationObserver(function () { if (split._s4title) split._s4title(split.getAttribute('data-detail-title')); }).observe(split, { attributes: true, attributeFilter: ['data-detail-title'] });
       split.addEventListener('click', function (e) {
         var t = e.target.closest('[data-split-open], [data-split-back]');
         if (!t || t.closest('.s4-split') !== split) return;
@@ -1642,7 +1651,8 @@ S4.register('fab', function (scope) {
      returns to the thing that opened the page (the trigger passed as opts.from, else the focused or last tapped
      control in the view), or to the view itself when that is gone. Focus never drops to <body>.
    - S4.pages.sub(app, { title, close }) gives the same chrome, URL-less, to something that swaps content itself
-     (the list-detail split under 840 uses it), so every "one level in" behaves the same.
+     (the list-detail split under 840 uses it), so every "one level in" behaves the same. It returns a function that
+     renames it while it is open (the bar's title cross-fades).
    Motion: Switch (forward going in, back coming out). Opening a page never focuses a field (decision 0049). */
 (function () {
   var S4 = window.S4;
@@ -1742,10 +1752,16 @@ S4.register('fab', function (scope) {
   }
   /* something that swaps its own content (the split on a phone) borrows the chrome and the Back gesture */
   function sub(app, opts) {
-    var s = st(app); opts = opts || {};
-    s.stack.push({ el: null, title: opts.title || '', close: opts.close, scroll: getScroll(app), opener: opener(app, null, opts.from) });
+    var s = st(app), e; opts = opts || {};
+    s.stack.push(e = { el: null, title: opts.title || '', close: opts.close, scroll: getScroll(app), opener: opener(app, null, opts.from) });
     history.pushState({ s4page: s.stack.length }, '');
     chrome(app);
+    /* renames it while it is open (the split's data-detail-title changed): the bar's title cross-fades (decision 0133) */
+    return function (title) {
+      var t = bar(app) && bar(app).querySelector('.s4-app-bar-title');
+      e.title = title || '';
+      if (t && s.stack[s.stack.length - 1] === e && t.textContent !== (e.title || s.base)) S4.transition.swap(t, e.title || s.base);
+    };
   }
   function leave(app, entry, animate) {
     var s = st(app);
@@ -3660,7 +3676,9 @@ S4.register('accordion', function (scope) {
      </div>
    - S4.states.set(el, 'ready') switches; the part that arrives fades in. S4.states.get(el).
    - S4.states.load(el, promise): loading while it runs, then ready, or empty when it resolves to an empty list (or
-     { empty: true }), or error when it rejects. Fires s4-state { state, previous } on the container.
+     { empty: true }), or error when it rejects. Fires s4-state { state, previous } on the container. The promise it
+     returns rejects as the given one did, but a failure the app never catches is not reported as unhandled (the error
+     part already answers it). Draw in .then(): it runs before the ready part's first frame, so it never fades in empty.
    - [data-retry] inside fires s4-retry on the container (load again there).
    - data-offline="auto": when the device goes offline the container shows its offline parts, and returns when it is back.
    aria-busy is set while loading and changes are announced politely. Motion: State (a plain fade). */
@@ -3688,10 +3706,12 @@ S4.register('accordion', function (scope) {
   function set(el, state) { if (!el || el._s4state === state) return; el._s4base = state === 'offline' ? el._s4base : state; apply(el, state, true); }
   function load(el, promise) {
     set(el, 'loading');
-    return Promise.resolve(promise).then(function (r) {
+    var p = Promise.resolve(promise).then(function (r) {
       var none = r && (r.empty === true || (Array.isArray(r) && !r.length));
       set(el, none ? 'empty' : 'ready'); return r;
     }, function (err) { set(el, 'error'); throw err; });
+    p.catch(function () {});   /* the error part is the answer to a failure: one the app never catches is no unhandled rejection (0133) */
+    return p;
   }
   S4.states = { set: set, load: load, get: function (el) { return el._s4state || el.getAttribute('data-state'); } };
 
@@ -6861,6 +6881,9 @@ S4.register('month', function (scope) {
     var first = week ? weekOf(el, start) : new Date(at.y, at.m, 1), days = week ? 7 : new Date(at.y, at.m + 1, 0).getDate(), lead = week ? 0 : (first.getDay() - start + 7) % 7;
     function day(d) { return new Date(first.getFullYear(), first.getMonth(), first.getDate() + d - 1); }
     var picked = el.getAttribute('data-selected') || '', html = '', i;
+    /* days that can't be picked (decision 0133): listed dates, weekdays (0 Sunday), and days outside a full-date data-min / data-max */
+    var lo = el.getAttribute('data-min') || '', hi = el.getAttribute('data-max') || '', offDates = ' ' + (el.getAttribute('data-disabled') || '') + ' ', offDays = el.getAttribute('data-disabled-days') || '';
+    function off(t, date) { return offDates.indexOf(' ' + date + ' ') >= 0 || offDays.indexOf(t.getDay()) >= 0 || (lo.length > 7 && date < lo) || (hi.length > 7 && date > hi); }
     if (!el.querySelector(':scope > .s4-month-head')) {
       el.innerHTML = '<div class="s4-month-head"><h3 class="s4-month-title" aria-live="polite"></h3>' +
         '<button class="s4-icon-button" type="button" data-month-step="-1"><span class="s4-icon" data-icon="chevron-left"></span></button>' +
@@ -6871,8 +6894,8 @@ S4.register('month', function (scope) {
     var prev = el.querySelector('[data-month-step="-1"]'), next = el.querySelector('[data-month-step="1"]'), key = at.y + '-' + pad(at.m + 1);
     prev.setAttribute('aria-label', el.getAttribute('data-label-previous') || (week ? 'Previous Week' : 'Previous Month'));
     next.setAttribute('aria-label', el.getAttribute('data-label-next') || (week ? 'Next Week' : 'Next Month'));
-    prev.disabled = !!el.getAttribute('data-min') && key <= el.getAttribute('data-min');
-    next.disabled = !!el.getAttribute('data-max') && key >= el.getAttribute('data-max');
+    prev.disabled = !!lo && key <= lo.slice(0, 7);
+    next.disabled = !!hi && key >= hi.slice(0, 7);
     S4.transition.swap(el.querySelector('.s4-month-title'), week ? range(el, first, day(7)) : fmt(el, { month: 'long', year: 'numeric' }, first));
     for (i = 0; i < 7; i++) html += '<span class="s4-month-weekday" aria-hidden="true">' + fmt(el, { weekday: 'narrow' }, new Date(2023, 0, 1 + start + i)) + '</span>';   /* Jan 1 2023 was a Sunday */
     for (i = 0; i < lead; i++) html += '<span></span>';
@@ -6889,7 +6912,7 @@ S4.register('month', function (scope) {
       if (date === today) words.push(labels.today || 'Today');
       m.split(/\s+/).forEach(function (k) { if (k) words.push(labels[k] || k); });
       html += '<button class="s4-month-day" type="button" data-date="' + date + '"' + (m ? ' data-marks="' + m + '"' : '') + (run ? ' data-run="' + run + '"' : '') +
-        (date === today ? ' data-today aria-current="date"' : '') + ' aria-pressed="' + (date === picked) + '" aria-label="' + words.join(', ').replace(/"/g, '&quot;') + '">' + day(d).getDate() +
+        (date === today ? ' data-today aria-current="date"' : '') + (off(day(d), date) ? ' aria-disabled="true"' : '') + ' aria-pressed="' + (date === picked) + '" aria-label="' + words.join(', ').replace(/"/g, '&quot;') + '">' + day(d).getDate() +
         (has(d, 'dot') ? '<span class="s4-month-dot"></span>' : '') + (icon ? '<span class="s4-icon" data-icon="' + String(icon).replace(/[^\w-]/g, '') + '" aria-hidden="true"></span>' : '') + '</button>';
     }
     var grid = el.querySelector('.s4-month-grid');
@@ -6925,6 +6948,7 @@ S4.register('month', function (scope) {
       if (opts.month) el.setAttribute('data-month', opts.month);
       if (opts.week) el.setAttribute('data-week', opts.week);
       if (opts.icons) el.setAttribute('data-icons', JSON.stringify(opts.icons));
+      if (opts.disabled) el.setAttribute('data-disabled', [].concat(opts.disabled).join(' '));
     },
     select: select,
     step: step
@@ -6938,6 +6962,7 @@ S4.register('month', function (scope) {
       if (nav && el.contains(nav)) { step(el, +nav.getAttribute('data-month-step')); return; }
       if (!day || !el.contains(day)) return;
       var date = day.getAttribute('data-date'), on = day.getAttribute('aria-pressed') !== 'true';
+      if (day.getAttribute('aria-disabled') === 'true' || (!on && el.hasAttribute('data-pick'))) return;   /* a picked day stays picked (data-pick) */
       select(el, on ? date : '');
       S4.util.emit(el, 's4-select', { date: on ? date : null, marks: on ? (day.getAttribute('data-marks') || '').split(/\s+/).filter(Boolean) : [] });
     });
@@ -6949,7 +6974,7 @@ S4.register('month', function (scope) {
       if (to) { e.preventDefault(); to.focus(); }
     });
     new MutationObserver(function () { var dir = el._s4dir || 0; el._s4dir = 0; draw(el, dir); })
-      .observe(el, { attributes: true, attributeFilter: ['data-month', 'data-marks', 'data-mark-labels', 'data-today', 'data-week-start', 'data-legend', 'data-week', 'data-icons'] });
+      .observe(el, { attributes: true, attributeFilter: ['data-month', 'data-marks', 'data-mark-labels', 'data-today', 'data-week-start', 'data-legend', 'data-week', 'data-icons', 'data-min', 'data-max', 'data-disabled', 'data-disabled-days'] });
   });
 });
 
@@ -9814,7 +9839,9 @@ S4.register('checkbox', function (scope) {
 /* ---- chip/chip.js ---- */
 /* Chip behaviour.
    Filter chips (data-type="filter"): click toggles aria-pressed and fires s4-change { pressed } on the chip. In a
-   .s4-chip-set[data-select="single"] exactly one can be pressed (radio-like). Nothing is added to a chip: the selected look is its fill (decision 0043; the old .s4-chip-check span is no longer written, and one an old page has draws nothing).
+   .s4-chip-set[data-select="single"] exactly one can be pressed (radio-like). Several headed sets that
+   are one choice (Morning, Afternoon, Evening) sit in one element with data-select="single" (and data-clearable) and no
+   data-select of their own: one chip in all of them is pressed (decision 0133). Nothing is added to a chip: the selected look is its fill (decision 0043; the old .s4-chip-check span is no longer written, and one an old page has draws nothing).
    Add data-clearable to a single set that narrows a collection: at most one is pressed, pressing the pressed chip
    clears it, and none pressed means everything, so the set needs no "All" chip and shows no accent fill at rest
    (decision 0070).
@@ -9827,11 +9854,11 @@ S4.register('chip', function (scope) {
     c.hasAttribute('aria-pressed') || c.setAttribute('aria-pressed', 'false');
     c.addEventListener('click', function () {
       if (c.matches(':disabled, [aria-disabled="true"]')) return;
-      var set = c.closest('.s4-chip-set'), on = c.getAttribute('aria-pressed') === 'true';
+      var set = c.closest('.s4-chip-set') && c.closest('[data-select]'), on = c.getAttribute('aria-pressed') === 'true';
       if (set && set.dataset.select === 'single') {
         if (on && !set.hasAttribute('data-clearable')) return;
         S4.util.all(set, '.s4-chip[data-type="filter"][aria-pressed="true"]').forEach(function (o) {
-          if (o.closest('.s4-chip-set') !== set) return;
+          if (o.closest('[data-select]') !== set) return;
           o.setAttribute('aria-pressed', 'false');
           S4.util.emit(o, 's4-change', { pressed: false });
         });

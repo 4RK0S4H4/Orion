@@ -35,6 +35,8 @@ context beside it). Works inside an [app shell](../app/); window classes are con
 | `data-open` (split) | list-detail under 840: the detail replaces the list | absent (list shown) |
 | `[data-split-open]` / `[data-split-back]` | inside the split: set / clear `data-open`; back buttons hide from 840 | — |
 | `data-sticky` (pane) | from 840 the pane stays in view under the top app bar and scrolls inside itself | — |
+| `data-sticky="fill"` (pane) | the same, and the pane is as tall as the window under the bars, short or not, with its last part (a composer) at the bottom: a conversation of three messages keeps its composer at the foot of the screen, on a phone too (decision 0133) | — |
+| `data-detail-title` (split) | under 840 the top app bar names the open item with it; it is read again whenever it changes while the detail is open, so set it when you fill the detail (decision 0133) | — |
 | `data-join="extra-large"` (pane) | a third list-detail pane (the open item's context) shown from 1600 only; what it holds must also be reachable from the detail | — |
 | `--s4-split-list`, `--s4-split-support`, `--s4-split-join` | column widths | 360, 400, 360 |
 

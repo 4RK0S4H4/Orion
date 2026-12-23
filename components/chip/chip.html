@@ -44,6 +44,19 @@
   </section>
 
   <section class="ex-sec">
+    <h2>One Choice Across Groups</h2>
+    <p>Headed sets that are one choice sit in one element with <code>data-select="single"</code>; the sets carry none of their own. Pressing a time in Afternoon unpresses the one in Morning (decision 0133).</p>
+    <div class="ex-board col">
+      <div class="s4-stack" role="group" aria-label="Time" data-select="single">
+        <h3 class="s4-title-small">Morning</h3>
+        <div class="s4-chip-set" aria-label="Morning"><button class="s4-chip" data-type="filter" type="button">9:00</button><button class="s4-chip" data-type="filter" type="button">9:30</button><button class="s4-chip" data-type="filter" type="button">10:00</button></div>
+        <h3 class="s4-title-small">Afternoon</h3>
+        <div class="s4-chip-set" aria-label="Afternoon"><button class="s4-chip" data-type="filter" type="button">13:00</button><button class="s4-chip" data-type="filter" type="button">14:30</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="ex-sec">
     <h2>Input</h2>
     <p>Tags entered for this bill. The remove button fires <code>s4-remove</code> and the chip collapses away. An avatar can lead.</p>
     <div class="ex-board col">

@@ -382,6 +382,8 @@ context beside it). Works inside an [app shell](#app); window classes are contai
 | `data-open` (split) | list-detail under 840: the detail replaces the list | absent (list shown) |
 | `[data-split-open]` / `[data-split-back]` | inside the split: set / clear `data-open`; back buttons hide from 840 | — |
 | `data-sticky` (pane) | from 840 the pane stays in view under the top app bar and scrolls inside itself | — |
+| `data-sticky="fill"` (pane) | the same, and the pane is as tall as the window under the bars, short or not, with its last part (a composer) at the bottom: a conversation of three messages keeps its composer at the foot of the screen, on a phone too (decision 0133) | — |
+| `data-detail-title` (split) | under 840 the top app bar names the open item with it; it is read again whenever it changes while the detail is open, so set it when you fill the detail (decision 0133) | — |
 | `data-join="extra-large"` (pane) | a third list-detail pane (the open item's context) shown from 1600 only; what it holds must also be reachable from the detail | — |
 | `--s4-split-list`, `--s4-split-support`, `--s4-split-join` | column widths | 360, 400, 360 |
 
@@ -2494,13 +2496,14 @@ Script: `S4.states.set(el, 'ready')`, `S4.states.get(el)`, and `S4.states.load(e
 promise runs, then `ready`, `empty` when it resolves to `[]` or `{ empty: true }`, `error` when it rejects.
 Event: `s4-state { state, previous }`.
 
-**Drawing what loaded:** `load` switches parts the moment the promise you pass settles, so the ready part fades in before
-any `.then()` you chain on what `load` returns runs. Draw inside the promise you pass, and let it resolve to the rows (an
-empty array shows the empty part):
-`S4.states.load(list, fetch(url).then((r) => r.json()).then((rows) => { draw(rows); return rows; }))`.
-The promise `load` returns resolves with the same value and **passes a failure on**: after the error part shows, it
-rejects with the same error. End the chain with `.catch(() => {})` (or your own logging), or a failed load is also an
-unhandled rejection in the console, which the page checker counts.
+**Drawing what loaded:** pass the promise that ends with the data (`fetch(url).then((r) => r.json())`, not the bare
+response), so the part that shows matches it (an empty array shows the empty part). Draw either inside that promise
+(`S4.states.load(list, getRows().then((rows) => { draw(rows); return rows; }))`) or in a `.then()` on what `load` returns:
+`load` switches parts the moment your promise settles, and a `.then()` chained on it runs in the same task, before the
+ready part's first frame, so the part never fades in empty (decision 0133). The promise `load` returns resolves with the
+same value and **passes a failure on**: after the error part shows, it rejects with the same error, so a `.catch` of
+yours still gets it; a failure you never catch is not an unhandled rejection, because the error part already answers it
+(0133). A `.then()` chained on it without a `.catch` is your own chain, and its failure is reported as usual.
 
 **Read out:** the container is a polite live region (`aria-live="polite"`, set by the script unless the page wrote its
 own `aria-live`), so a part that arrives is announced. Content that changes on its own or is re-drawn often (a running
@@ -3046,10 +3049,19 @@ Four marks, all filled (nothing outlined, nothing hatched):
 | `data-min`, `data-max` | `YYYY-MM`: how far you can page | — |
 | `data-week` | one week as a joined track; `YYYY-MM-DD` names a day in it (empty: this week) | — |
 | `data-icons` | JSON, date to an icon name under that day. Its words are in `data-mark-labels`, keyed by the icon's name: `data-icons='{"2026-12-14":"tick"}' data-mark-labels='{"tick":"Every habit done"}'` | — |
+| `data-pick` | picking a day: a tapped day stays picked (a second tap does not clear it), in the inverted neutral of a picked chip (decisions 0124, 0125, 0133) | — |
+| `data-disabled` | dates that can't be picked, space separated (`2026-12-25 2026-12-26`): dimmed, `aria-disabled`, a tap does nothing | — |
+| `data-disabled-days` | weekdays that can't be picked, `0` Sunday to `6` (`"0 1"`: closed Sundays and Mondays) | — |
+| `data-min`, `data-max` as `YYYY-MM-DD` | also disable the days before or after that date (paging still stops at its month) | — |
 
 Tapping a day presses it and fires `s4-select` (`{ date, marks }`); show what is on that day right below the month
 (placement ladder: in place first). Paging fires `s4-month` (`{ month, week }`). `S4.month.set(el, { month, week, icons, marks, today })`,
-`S4.month.select(el, date)`. Arrow keys move between days.
+`S4.month.select(el, date)`; `S4.month.set(el, { disabled: [dates] })` too. Arrow keys move between days.
+
+**Picking a day (decision 0133).** With `data-pick` the month is an inline date chooser: a booking's day beside its times,
+always on screen. The picked day is what you pick, so it wears the inverted neutral (`inverse-surface`) like a picked
+chip, never the accent (one accent job: today keeps the accent). Closed, full and past days are disabled with the
+attributes above. A field that takes a date is still the date picker.
 
 **One week (decision 0107).** `data-week` draws the week holding that day (or this week) as one joined tonal track:
 48 tall days, the title is the range ("December 14 – 20"), the arrows page a week. An icon under a day (`data-icons`, at
@@ -3063,7 +3075,7 @@ uses icons, dots and flags only.
 
 **Don't**
 - Don't add a fifth mark; if a day needs more, say it in the line that opens when it is tapped.
-- Don't use it to pick a date for a field (that is the date picker).
+- Don't use it to pick a date for a field (that is the date picker); to pick a day on the page itself, add `data-pick`.
 
 ---
 
@@ -3554,7 +3566,7 @@ icons with labels ("Included", "Not included"). Prices that change with the peri
 
 A site loads the **site bundle**, not the app bundle: `orion.site.min.css`, `orion.site.min.js` and `inter-site.woff2`,
 all written by `npm run build`. It holds what a `body.s4-site` page uses (tokens and base with every brand dial, type,
-the site kit, buttons and groups, tabs, cards, lists, accordion, breadcrumbs, pagination, a static table, stat, ring,
+the site kit, buttons and groups, tabs, cards, panes (decision 0133), lists, accordion, breadcrumbs, pagination, a static table, stat, ring,
 meter, milestones, description list, prose and code, fields, form, switch, checkbox, radio, chips, slider, badge,
 status, banner, empty state, menu, snackbar, tooltip, glass and motion) and leaves out the app shell, navigation
 chrome, desktop anatomy, dialogs, sheets, the palette, tables at scale, filters, charts, boards, direct manipulation and
@@ -4187,6 +4199,7 @@ chips in a chip set.
 | `data-elevated` | a fill one step above what it sits on (a tenth of the text color mixed into `surface-container-low`), so it stands off a page, a card or a pane in both modes; no shadow and no outline (decisions 0017, 0023) | — |
 | `disabled` / `aria-disabled="true"` | disabled | — |
 | `.s4-chip-set[data-select="single"]` | exactly one filter chip pressed | multi |
+| `data-select="single"` (and `data-clearable`) on an element that holds several `.s4-chip-set`s with no `data-select` of their own | the sets are one choice: Morning, Afternoon and Evening times under their headings, one chip pressed in all of them (give the holder `role="group"` and a name; decision 0133) | — |
 | `.s4-chip-set[data-select="single"][data-clearable]` | at most one pressed: pressing the pressed chip clears it and none pressed means everything, so a set that narrows a collection needs no "All" chip and shows no accent fill at rest (decision 0070) | — |
 | `.s4-chip-set[data-scroll]` | one horizontally scrolling row: no scrollbar, the side with chips out of sight fades into the surface (a mask, no shadow), Tab scrolls the focused chip into view, right-to-left mirrors it; works with every chip behaviour above | wraps |
 

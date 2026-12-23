@@ -75,13 +75,13 @@ outputs['components/orion.min.js'] = minBanner('runtime') + minJs(js);
 outputs['skill/orion/assets/orion.min.css'] = minBanner('stylesheet') + minCss(cssSkill);
 outputs['skill/orion/assets/orion.min.js'] = outputs['components/orion.min.js'];
 /* ---------- the site bundle (decision 0066): what a body.s4-site page uses, nothing an app shell needs ----------
-   Base, tokens, type, the site kit, actions, the header's glass, menu, chips, cards, lists, prose and code, a static
+   Base, tokens, type, the site kit, actions, the header's glass, menu, chips, cards, panes (decision 0133), lists, prose and code, a static
    table, form basics, the quiet data pictures sites show in frames (ring, meter, milestones, stat), status and feedback.
    Left out: the app shell, navigation chrome, desktop anatomy, dialogs, sheets, the palette, tables at scale, filters,
    charts, boards, direct manipulation, the rich inputs. A site that needs one of those loads the full bundle instead. */
 const SITE_CSS = ['../tokens/tokens.css', 'base/base.css', 'base/scale.css', 'base/density.css', 'base/gray.css', 'base/brand.css', 'base/defaults.css', 'base/print.css',
   'button/button.css', 'icon-button/icon-button.css', 'button-group/button-group.css', 'tabs/tabs.css',
-  'card/card.css', 'list/list.css', 'divider/divider.css', 'avatar/avatar.css', 'accordion/accordion.css', 'breadcrumbs/breadcrumbs.css', 'pagination/pagination.css',
+  'card/card.css', 'pane/pane.css', 'list/list.css', 'divider/divider.css', 'avatar/avatar.css', 'accordion/accordion.css', 'breadcrumbs/breadcrumbs.css', 'pagination/pagination.css',
   'table/table.css', 'stat/stat.css', 'ring/ring.css', 'meter/meter.css', 'milestones/milestones.css', 'description-list/description-list.css', 'prose/prose.css', 'code/code.css',
   'site/site.css', 'text-field/text-field.css', 'form/form.css', 'switch/switch.css', 'checkbox/checkbox.css', 'radio/radio.css', 'chip/chip.css', 'slider/slider.css',
   'badge/badge.css', 'status/status.css', 'banner/banner.css', 'empty-state/empty-state.css',

@@ -1,6 +1,8 @@
 /* Chip behaviour.
    Filter chips (data-type="filter"): click toggles aria-pressed and fires s4-change { pressed } on the chip. In a
-   .s4-chip-set[data-select="single"] exactly one can be pressed (radio-like). Nothing is added to a chip: the selected look is its fill (decision 0043; the old .s4-chip-check span is no longer written, and one an old page has draws nothing).
+   .s4-chip-set[data-select="single"] exactly one can be pressed (radio-like). Several headed sets that
+   are one choice (Morning, Afternoon, Evening) sit in one element with data-select="single" (and data-clearable) and no
+   data-select of their own: one chip in all of them is pressed (decision 0133). Nothing is added to a chip: the selected look is its fill (decision 0043; the old .s4-chip-check span is no longer written, and one an old page has draws nothing).
    Add data-clearable to a single set that narrows a collection: at most one is pressed, pressing the pressed chip
    clears it, and none pressed means everything, so the set needs no "All" chip and shows no accent fill at rest
    (decision 0070).
@@ -13,11 +15,11 @@ S4.register('chip', function (scope) {
     c.hasAttribute('aria-pressed') || c.setAttribute('aria-pressed', 'false');
     c.addEventListener('click', function () {
       if (c.matches(':disabled, [aria-disabled="true"]')) return;
-      var set = c.closest('.s4-chip-set'), on = c.getAttribute('aria-pressed') === 'true';
+      var set = c.closest('.s4-chip-set') && c.closest('[data-select]'), on = c.getAttribute('aria-pressed') === 'true';
       if (set && set.dataset.select === 'single') {
         if (on && !set.hasAttribute('data-clearable')) return;
         S4.util.all(set, '.s4-chip[data-type="filter"][aria-pressed="true"]').forEach(function (o) {
-          if (o.closest('.s4-chip-set') !== set) return;
+          if (o.closest('[data-select]') !== set) return;
           o.setAttribute('aria-pressed', 'false');
           S4.util.emit(o, 's4-change', { pressed: false });
         });

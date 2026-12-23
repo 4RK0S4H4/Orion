@@ -20,6 +20,9 @@ S4.register('month', function (scope) {
     var first = week ? weekOf(el, start) : new Date(at.y, at.m, 1), days = week ? 7 : new Date(at.y, at.m + 1, 0).getDate(), lead = week ? 0 : (first.getDay() - start + 7) % 7;
     function day(d) { return new Date(first.getFullYear(), first.getMonth(), first.getDate() + d - 1); }
     var picked = el.getAttribute('data-selected') || '', html = '', i;
+    /* days that can't be picked (decision 0133): listed dates, weekdays (0 Sunday), and days outside a full-date data-min / data-max */
+    var lo = el.getAttribute('data-min') || '', hi = el.getAttribute('data-max') || '', offDates = ' ' + (el.getAttribute('data-disabled') || '') + ' ', offDays = el.getAttribute('data-disabled-days') || '';
+    function off(t, date) { return offDates.indexOf(' ' + date + ' ') >= 0 || offDays.indexOf(t.getDay()) >= 0 || (lo.length > 7 && date < lo) || (hi.length > 7 && date > hi); }
     if (!el.querySelector(':scope > .s4-month-head')) {
       el.innerHTML = '<div class="s4-month-head"><h3 class="s4-month-title" aria-live="polite"></h3>' +
         '<button class="s4-icon-button" type="button" data-month-step="-1"><span class="s4-icon" data-icon="chevron-left"></span></button>' +
@@ -30,8 +33,8 @@ S4.register('month', function (scope) {
     var prev = el.querySelector('[data-month-step="-1"]'), next = el.querySelector('[data-month-step="1"]'), key = at.y + '-' + pad(at.m + 1);
     prev.setAttribute('aria-label', el.getAttribute('data-label-previous') || (week ? 'Previous Week' : 'Previous Month'));
     next.setAttribute('aria-label', el.getAttribute('data-label-next') || (week ? 'Next Week' : 'Next Month'));
-    prev.disabled = !!el.getAttribute('data-min') && key <= el.getAttribute('data-min');
-    next.disabled = !!el.getAttribute('data-max') && key >= el.getAttribute('data-max');
+    prev.disabled = !!lo && key <= lo.slice(0, 7);
+    next.disabled = !!hi && key >= hi.slice(0, 7);
     S4.transition.swap(el.querySelector('.s4-month-title'), week ? range(el, first, day(7)) : fmt(el, { month: 'long', year: 'numeric' }, first));
     for (i = 0; i < 7; i++) html += '<span class="s4-month-weekday" aria-hidden="true">' + fmt(el, { weekday: 'narrow' }, new Date(2023, 0, 1 + start + i)) + '</span>';   /* Jan 1 2023 was a Sunday */
     for (i = 0; i < lead; i++) html += '<span></span>';
@@ -48,7 +51,7 @@ S4.register('month', function (scope) {
       if (date === today) words.push(labels.today || 'Today');
       m.split(/\s+/).forEach(function (k) { if (k) words.push(labels[k] || k); });
       html += '<button class="s4-month-day" type="button" data-date="' + date + '"' + (m ? ' data-marks="' + m + '"' : '') + (run ? ' data-run="' + run + '"' : '') +
-        (date === today ? ' data-today aria-current="date"' : '') + ' aria-pressed="' + (date === picked) + '" aria-label="' + words.join(', ').replace(/"/g, '&quot;') + '">' + day(d).getDate() +
+        (date === today ? ' data-today aria-current="date"' : '') + (off(day(d), date) ? ' aria-disabled="true"' : '') + ' aria-pressed="' + (date === picked) + '" aria-label="' + words.join(', ').replace(/"/g, '&quot;') + '">' + day(d).getDate() +
         (has(d, 'dot') ? '<span class="s4-month-dot"></span>' : '') + (icon ? '<span class="s4-icon" data-icon="' + String(icon).replace(/[^\w-]/g, '') + '" aria-hidden="true"></span>' : '') + '</button>';
     }
     var grid = el.querySelector('.s4-month-grid');
@@ -84,6 +87,7 @@ S4.register('month', function (scope) {
       if (opts.month) el.setAttribute('data-month', opts.month);
       if (opts.week) el.setAttribute('data-week', opts.week);
       if (opts.icons) el.setAttribute('data-icons', JSON.stringify(opts.icons));
+      if (opts.disabled) el.setAttribute('data-disabled', [].concat(opts.disabled).join(' '));
     },
     select: select,
     step: step
@@ -97,6 +101,7 @@ S4.register('month', function (scope) {
       if (nav && el.contains(nav)) { step(el, +nav.getAttribute('data-month-step')); return; }
       if (!day || !el.contains(day)) return;
       var date = day.getAttribute('data-date'), on = day.getAttribute('aria-pressed') !== 'true';
+      if (day.getAttribute('aria-disabled') === 'true' || (!on && el.hasAttribute('data-pick'))) return;   /* a picked day stays picked (data-pick) */
       select(el, on ? date : '');
       S4.util.emit(el, 's4-select', { date: on ? date : null, marks: on ? (day.getAttribute('data-marks') || '').split(/\s+/).filter(Boolean) : [] });
     });
@@ -108,6 +113,6 @@ S4.register('month', function (scope) {
       if (to) { e.preventDefault(); to.focus(); }
     });
     new MutationObserver(function () { var dir = el._s4dir || 0; el._s4dir = 0; draw(el, dir); })
-      .observe(el, { attributes: true, attributeFilter: ['data-month', 'data-marks', 'data-mark-labels', 'data-today', 'data-week-start', 'data-legend', 'data-week', 'data-icons'] });
+      .observe(el, { attributes: true, attributeFilter: ['data-month', 'data-marks', 'data-mark-labels', 'data-today', 'data-week-start', 'data-legend', 'data-week', 'data-icons', 'data-min', 'data-max', 'data-disabled', 'data-disabled-days'] });
   });
 });

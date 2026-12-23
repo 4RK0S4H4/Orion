@@ -18,6 +18,9 @@
              and dark; the presence dot is the success color, inside the disc, ringed in the surface it sits on; a heart and a
              bell at 24 are whole and search is a line; the "12" badge stays off the icon beside it; the nav highlight has 10px
              of the bar above and below it at 390.
+     round 140 (decision 0133) S4.ready; the split's bar title follows data-detail-title; data-sticky="fill"; S4.states.load
+             failures the app never catches; one choice across headed chip sets; picking and disabling days in .s4-month;
+             the site bundle's pane.
    Usage: node tests/regress.mjs [--browser=chromium|webkit] */
 import { readFileSync, existsSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
@@ -391,6 +394,176 @@ const browser = await pw[browserName].launch();
   }
   say(errs.length === 0, `no page errors ${errs.join('; ')}`);
   await ctx.close();
+}
+
+/* ---- round 140 (decision 0133, GitHub #40 item 4): gaps five app builds hit in the runtime ---- */
+{
+  console.log('round 140: S4.ready, the split\'s title and fill, states.load, one choice across chip sets, picking a day, the site pane');
+  const head = `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Gaps</title><link rel="stylesheet" href="${ORIGIN}/components/orion.css"></head><body>`;
+  const tail = `<script src="${ORIGIN}/components/assets/icons.js"></script><script src="${ORIGIN}/components/orion.js"></script>`;
+  const role = (page, v) => page.evaluate((v) => { const t = document.createElement('i'); t.style.color = v; document.body.appendChild(t); const c = getComputedStyle(t).color; t.remove(); return c; }, v);
+
+  /* 1. S4.ready: an end-of-body script runs before Orion sets components up; inside S4.ready.then it reads their values */
+  {
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } }), page = await ctx.newPage();
+    const errs = []; page.on('pageerror', (e) => errs.push(e.message));
+    await page.setContent(head + `<main style="padding:24px">
+      <div class="s4-text-field s4-tag-input" id="tags" data-name="labels" data-values="Taxes, Urgent"><label for="labels">Labels</label><input id="labels"></div>
+      <div class="s4-text-field s4-time-field" id="time"><label for="start">Start</label><input id="start" value="09:30"></div>
+      <div class="s4-button-group" id="bg" data-select="single" aria-label="View"><button class="s4-button" type="button" value="day">Day</button><button class="s4-button" type="button" value="week" aria-pressed="true">Week</button></div>
+      </main>` + tail + `<script>
+      var read = function () { return { tags: S4.tagInput.values(document.getElementById('tags')), time: S4.timeField.value(document.getElementById('time')), view: S4.buttonGroup.value(document.getElementById('bg')) }; };
+      window.__now = read(); window.__ready = typeof S4.ready.then;
+      S4.ready.then(function (s) { window.__later = read(); window.__same = s === S4; });
+      </script></body></html>`, { waitUntil: 'load' });
+    await page.waitForFunction(() => !!window.__later);
+    const r = await page.evaluate(() => ({ now: window.__now, later: window.__later, same: window.__same, kind: window.__ready }));
+    console.log(`    at the end of <body>: ${JSON.stringify(r.now)}; in S4.ready.then: ${JSON.stringify(r.later)}`);
+    say(r.kind === 'function' && r.same, 'S4.ready is a promise that resolves with S4');
+    say(JSON.stringify(r.later.tags) === '["Taxes","Urgent"]' && r.later.time != null && r.later.view === 'week', `inside S4.ready.then the tag input, time field and button group give their values (${JSON.stringify(r.later)})`);
+    const late = await page.evaluate(() => S4.ready.then(() => 'yes'));
+    say(late === 'yes', 'S4.ready.then after Orion is set up runs at once');
+    say(errs.length === 0, `no page errors ${errs.join('; ')}`);
+    await ctx.close();
+  }
+
+  /* 2. the split: the bar's title follows data-detail-title while open; data-sticky="fill" keeps a short conversation's composer at the foot */
+  const shell = (fill) => head + `<div class="s4-app"><div class="s4-app-body">
+      <header class="s4-top-app-bar"><h1 class="s4-app-bar-title">Chats</h1></header>
+      <main class="s4-content"><div class="s4-split" id="split" data-detail-title="Nobody">
+        <section class="s4-split-pane" aria-label="Chats"><ul class="s4-list" role="listbox" aria-label="Chats" id="list">
+          <li role="none"><div class="s4-list-item" role="option" data-value="Ana" data-split-open><span class="s4-list-item-content"><span class="s4-list-item-headline">Ana</span></span></div></li>
+          <li role="none"><div class="s4-list-item" role="option" data-value="Ben" data-split-open><span class="s4-list-item-content"><span class="s4-list-item-headline">Ben</span></span></div></li>
+        </ul></section>
+        <section class="s4-split-pane" ${fill} aria-label="Conversation">
+          <ol class="s4-thread" aria-label="Conversation"><li class="s4-message">Hello there</li></ol>
+          <form class="s4-composer s4-glass" id="composer"><div class="s4-text-field"><textarea rows="1" aria-label="Message"></textarea></div><button class="s4-icon-button" data-variant="filled" type="submit" aria-label="Send"><span class="s4-icon" data-icon="send"></span></button></form>
+        </section>
+      </div></main></div></div>` + tail + `<script>
+      /* the app names the conversation after the click that opened it (a fetch, a later handler) */
+      document.getElementById('list').addEventListener('s4-change', function (e) { setTimeout(function () { document.getElementById('split').dataset.detailTitle = e.detail.value; }, 50); });
+      </script></body></html>`;
+  {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } }), page = await ctx.newPage();
+    const errs = []; page.on('pageerror', (e) => errs.push(e.message));
+    await Q.arm(page); await page.goto(`${ORIGIN}/index.html`); await page.setContent(shell('data-sticky="fill"'), { waitUntil: 'load' }); await Q.ready(page); await Q.quiet(page);
+    const title = () => page.evaluate(() => document.querySelector('.s4-app-bar-title').textContent);
+    await page.click('[data-value="Ana"]');
+    await page.waitForFunction(() => document.querySelector('.s4-app-bar-title').textContent === 'Ana', null, { timeout: 4000 }).catch(() => {});
+    say(await title() === 'Ana', `at 390 the bar names the conversation the app named after the click (${await title()}; the split opened when data-detail-title was still "Nobody")`);
+    await page.evaluate(() => { document.getElementById('split').dataset.detailTitle = 'Ana Lopez'; });
+    await page.waitForFunction(() => document.querySelector('.s4-app-bar-title').textContent === 'Ana Lopez', null, { timeout: 4000 }).catch(() => {});
+    say(await title() === 'Ana Lopez', `renamed while open, the bar follows (${await title()})`);
+    await Q.quiet(page); await page.evaluate(() => document.getAnimations().forEach((a) => a.finish()));
+    const m = await page.evaluate(() => { const c = document.getElementById('composer').getBoundingClientRect(); return { gap: Math.round(innerHeight - c.bottom), scroll: document.documentElement.scrollHeight - innerHeight }; });
+    say(m.gap >= 0 && m.gap <= 48 && m.scroll <= 1, `at 390 data-sticky="fill": a one-message conversation's composer sits ${m.gap}px above the foot of the screen (48 or less), the page scrolls ${m.scroll}px`);
+    await page.goBack(); await page.waitForFunction(() => document.querySelector('.s4-app-bar-title').textContent === 'Chats', null, { timeout: 4000 }).catch(() => {});
+    say(await title() === 'Chats', `Back: the bar shows the view's title again (${await title()})`);
+    await page.click('[data-value="Ben"]');
+    await page.waitForFunction(() => document.querySelector('.s4-app-bar-title').textContent === 'Ben', null, { timeout: 4000 }).catch(() => {});
+    say(await title() === 'Ben', `the next conversation gets its own name, not the previous one's (${await title()})`);
+    say(errs.length === 0, `no page errors ${errs.join('; ')}`);
+    await ctx.close();
+  }
+  for (const fill of ['data-sticky="fill"', 'data-sticky']) {
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } }), page = await ctx.newPage();
+    await Q.arm(page); await page.setContent(shell(fill), { waitUntil: 'load' }); await Q.ready(page); await Q.quiet(page);
+    const m = await page.evaluate(() => { const c = document.getElementById('composer').getBoundingClientRect(), p = c && document.getElementById('composer').parentElement.getBoundingClientRect(); return { gap: Math.round(innerHeight - c.bottom), pane: Math.round(p.height) }; });
+    if (fill === 'data-sticky') say(m.gap > 300, `at 1280 a plain data-sticky pane is unchanged: as tall as what it holds (${m.pane}px), its composer ${m.gap}px above the foot`);
+    else say(m.gap >= 0 && m.gap <= 48, `at 1280 data-sticky="fill": the pane is ${m.pane}px tall and the composer sits ${m.gap}px above the foot of the window (48 or less)`);
+    await ctx.close();
+  }
+
+  /* 3. S4.states.load: a failure the app never catches is no unhandled rejection; a caller that catches still gets it; what
+     .then() draws is there by the ready part's first frame */
+  {
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } }), page = await ctx.newPage();
+    const errs = []; page.on('pageerror', (e) => errs.push(e.message));
+    await page.setContent(head + `<main style="padding:24px">
+      <div class="s4-states" id="a" data-state="ready"><div data-when="loading" data-rows="2"></div><div data-when="error" class="s4-empty"><p class="s4-empty-text">Couldn’t load.</p></div><ul data-when="ready" class="s4-list"></ul></div>
+      <div class="s4-states" id="b" data-state="ready"><div data-when="loading" data-rows="2"></div><div data-when="error" class="s4-empty"><p class="s4-empty-text">Couldn’t load.</p></div><ul data-when="ready" class="s4-list"></ul></div>
+      <div class="s4-states" id="c" data-state="loading"><div data-when="loading" data-rows="2"></div><ul data-when="ready" class="s4-list" id="c-list"></ul></div>
+      </main>` + tail + `<script>window.__unhandled = 0; addEventListener('unhandledrejection', function () { window.__unhandled++; });</script></body></html>`, { waitUntil: 'load' });
+    await page.evaluate(() => S4.ready);
+    const r = await page.evaluate(async () => {
+      const out = {};
+      S4.states.load(document.getElementById('a'), Promise.reject(new Error('down')));   /* the app ignores the result */
+      out.caught = await S4.states.load(document.getElementById('b'), Promise.reject(new Error('gone'))).then(() => 'resolved', (e) => e.message);
+      const c = document.getElementById('c'), list = document.getElementById('c-list');
+      c.addEventListener('s4-state', () => requestAnimationFrame(() => { out.firstFrame = list.children.length; }), { once: true });
+      await S4.states.load(c, new Promise((res) => setTimeout(() => res([1, 2]), 30))).then((rows) => { list.innerHTML = rows.map((n) => '<li class="s4-list-item">Row ' + n + '</li>').join(''); });
+      await new Promise((res) => setTimeout(res, 300));
+      out.unhandled = window.__unhandled; out.a = S4.states.get(document.getElementById('a')); out.b = S4.states.get(document.getElementById('b'));
+      return out;
+    });
+    say(r.a === 'error' && r.unhandled === 0 && !errs.length, `a failure the app never catches shows the error part (${r.a}) and is not an unhandled rejection (${r.unhandled}; page errors: ${errs.join('; ') || 'none'})`);
+    say(r.caught === 'gone' && r.b === 'error', `a caller that catches still gets the rejection (${r.caught})`);
+    say(r.firstFrame === 2, `rows drawn in .then() are there on the ready part's first frame (${r.firstFrame} rows)`);
+    await ctx.close();
+  }
+
+  /* 4. one choice across several headed chip sets (data-select="single" on the element that holds them) */
+  {
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } }), page = await ctx.newPage();
+    await page.setContent(head + `<main style="padding:24px">
+      <div id="times" role="group" aria-label="Time" data-select="single">
+        <h3>Morning</h3><div class="s4-chip-set" aria-label="Morning"><button class="s4-chip" data-type="filter" type="button" id="t9">9:00</button><button class="s4-chip" data-type="filter" type="button" id="t10">10:00</button></div>
+        <h3>Afternoon</h3><div class="s4-chip-set" aria-label="Afternoon"><button class="s4-chip" data-type="filter" type="button" id="t14">14:00</button></div>
+        <div class="s4-chip-set" data-select="multi" aria-label="Extras"><button class="s4-chip" data-type="filter" type="button" id="x1">Wash</button><button class="s4-chip" data-type="filter" type="button" id="x2">Dry</button></div>
+      </div>
+      <div class="s4-chip-set" aria-label="Plain"><button class="s4-chip" data-type="filter" type="button" id="p1">One</button><button class="s4-chip" data-type="filter" type="button" id="p2">Two</button></div>
+      <div id="clear" data-select="single" data-clearable aria-label="Clearable"><div class="s4-chip-set"><button class="s4-chip" data-type="filter" type="button" id="c1">A</button></div><div class="s4-chip-set"><button class="s4-chip" data-type="filter" type="button" id="c2">B</button></div></div>
+      </main>` + tail + `</body></html>`, { waitUntil: 'load' });
+    await page.evaluate(() => S4.ready);
+    const pressed = () => page.evaluate(() => [...document.querySelectorAll('.s4-chip[aria-pressed="true"]')].map((c) => c.id).join(' '));
+    await page.click('#t9'); await page.click('#t14');
+    say(await pressed() === 't14', `pressing 14:00 after 9:00 unpresses 9:00 in the other set (${await pressed()})`);
+    await page.click('#t14');
+    say(await pressed() === 't14', `pressing the pressed chip keeps it (one choice, not clearable) (${await pressed()})`);
+    await page.click('#x1'); await page.click('#x2'); await page.click('#p1'); await page.click('#p2');
+    say(await pressed() === 't14 x1 x2 p1 p2', `a set with its own data-select (multi) and a plain set are unchanged (${await pressed()})`);
+    await page.click('#c1'); await page.click('#c2'); await page.click('#c2');
+    say(!/c1|c2/.test(await pressed()), `data-clearable on the holder: the pressed chip clears (${await pressed()})`);
+    await ctx.close();
+  }
+
+  /* 5. picking a day in .s4-month (data-pick): it stays picked, in the inverted neutral; days can be disabled */
+  {
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } }), page = await ctx.newPage();
+    const errs = []; page.on('pageerror', (e) => errs.push(e.message));
+    await page.setContent(head + `<main style="padding:24px;max-inline-size:420px">
+      <div class="s4-month" id="pick" data-pick data-month="2026-12" data-today="2026-12-01" data-min="2026-12-05" data-max="2027-01-10" data-disabled="2026-12-25" data-disabled-days="0" aria-label="Day"></div>
+      <div class="s4-month" id="read" data-month="2026-12" data-today="2026-12-01" aria-label="Plan"></div>
+      </main>` + tail + `</body></html>`, { waitUntil: 'load' });
+    await page.evaluate(() => S4.ready);
+    const st = await page.evaluate(() => { const d = (id, x) => document.querySelector('#' + id + ' [data-date="' + x + '"]'); return { before: d('pick', '2026-12-04').getAttribute('aria-disabled'), xmas: d('pick', '2026-12-25').getAttribute('aria-disabled'), sunday: d('pick', '2026-12-06').getAttribute('aria-disabled'), open: d('pick', '2026-12-08').getAttribute('aria-disabled'), prev: document.querySelector('#pick [data-month-step="-1"]').disabled, next: document.querySelector('#pick [data-month-step="1"]').disabled, plain: [...document.querySelectorAll('#read [aria-disabled]')].length }; });
+    say(st.before === 'true' && st.xmas === 'true' && st.sunday === 'true' && st.open === null, `days before data-min, a listed date and Sundays are disabled, others not (${JSON.stringify(st)})`);
+    say(st.prev && !st.next && st.plain === 0, 'paging stops at data-min\'s month; a month without these attributes disables nothing');
+    const events = await page.evaluate(() => { window.__sel = []; document.getElementById('pick').addEventListener('s4-select', (e) => window.__sel.push(e.detail.date)); return true; });
+    await page.click('#pick [data-date="2026-12-08"]'); await page.click('#pick [data-date="2026-12-08"]'); await page.click('#pick [data-date="2026-12-25"]', { force: true });   /* Playwright waits on aria-disabled; a person can still tap it */
+    const p = await page.evaluate(() => { document.getAnimations().forEach((a) => a.finish()); const b = document.querySelector('#pick [data-date="2026-12-08"]'); return { pressed: b.getAttribute('aria-pressed'), sel: window.__sel, xmas: document.querySelector('#pick [data-date="2026-12-25"]').getAttribute('aria-pressed'), disc: getComputedStyle(b, '::after').backgroundColor, fg: getComputedStyle(b).color }; });
+    const inv = await role(page, 'var(--md-sys-color-inverse-surface)'), invOn = await role(page, 'var(--md-sys-color-inverse-on-surface)');
+    say(p.pressed === 'true' && JSON.stringify(p.sel) === '["2026-12-08"]' && p.xmas === 'false', `a tapped day is picked and stays picked; a disabled day does nothing (${JSON.stringify(p.sel)})`);
+    say(p.disc === inv && p.fg === invOn, `the picked day is the inverted neutral (${p.disc} on ${p.fg}; inverse-surface ${inv})`);
+    await page.click('#read [data-date="2026-12-08"]'); await page.click('#read [data-date="2026-12-08"]');
+    const q = await page.evaluate(() => { document.getAnimations().forEach((a) => a.finish()); return document.querySelector('#read [data-date="2026-12-08"]').getAttribute('aria-pressed'); });
+    say(q === 'false', 'a month without data-pick still clears on a second tap, as before');
+    await page.click('#read [data-date="2026-12-09"]');
+    const r2 = await page.evaluate(() => { document.getAnimations().forEach((a) => a.finish()); return getComputedStyle(document.querySelector('#read [data-date="2026-12-09"]'), '::after').backgroundColor; });
+    say(r2 === await role(page, 'var(--md-sys-color-primary-container)'), `and its pressed day keeps its own look (${r2})`);
+    say(errs.length === 0, `no page errors ${errs.join('; ')}`);
+    await ctx.close();
+  }
+
+  /* 6. the site bundle styles a pane and has S4.ready */
+  {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } }), page = await ctx.newPage();
+    await page.goto(`${ORIGIN}/index.html`);
+    await page.setContent(`<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Site</title><link rel="stylesheet" href="${ORIGIN}/components/orion.site.min.css"></head><body class="s4-site"><main class="s4-site-section"><section class="s4-pane" id="pane" aria-labelledby="h"><h2 class="s4-pane-title" id="h">Visit</h2><p class="s4-pane-supporting">Open every day.</p></section></main><script src="${ORIGIN}/components/assets/icons-site.js"></script><script src="${ORIGIN}/components/orion.site.min.js"></script></body></html>`, { waitUntil: 'load' });
+    const r = await page.evaluate(async () => { await S4.ready; const p = getComputedStyle(document.getElementById('pane')); const t = document.createElement('i'); t.style.color = 'var(--md-sys-color-surface-container-low)'; document.body.append(t); const want = getComputedStyle(t).color; t.remove(); return { bg: p.backgroundColor, want, pad: parseFloat(p.paddingTop), radius: parseFloat(p.borderTopLeftRadius) }; });
+    say(r.bg === r.want && r.pad >= 16 && r.radius > 0, `the site bundle draws a pane: ${r.bg} (surface-container-low ${r.want}), ${r.pad}px padding, ${r.radius}px corners; S4.ready resolves there too`);
+    await ctx.close();
+  }
 }
 
 await browser.close(); server.close();

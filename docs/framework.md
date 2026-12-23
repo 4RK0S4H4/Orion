@@ -100,7 +100,7 @@ inside of `orion.js`) can change at any time.
   `--s4-series-quiet-2` … `--s4-series-quiet-6` (the charts pack's palette with no seed, generated tokens; read them, set `--s4-series-N` to change a chart's colors).
 - **JavaScript**: `S4.theme(…)`, `S4.theme(options, element)` (a scoped theme), `S4.theme.restore(key, defaults)`, `S4.theme.audit()`, `S4.theme.dials/keys`, `S4.theme.fromImage(source, opts)` (imagecolor pack, decision 0108), `S4.transition.energy(el)`, `S4.snackbar(…)`, `S4.app.go(app, view)`,
   `S4.split.open(split, on)`, `S4.transition.*`, `S4.motion.animate/spring/reduced`, `S4.icon.add/use/names/set`,
-  `S4.init(scope)`, `S4.register(name, fn)`, `S4.util.css/emit/copy/release/land/onLayoutChange/inkCopies/say/multiselect`, `S4.desktop.platform/format/matches/inspector/regions`,
+  `S4.init(scope)`, `S4.register(name, fn)`, `S4.ready` (a promise: every component is set up, decision 0133), `S4.util.css/emit/copy/release/land/onLayoutChange/inkCopies/say/multiselect`, `S4.desktop.platform/format/matches/inspector/regions`,
   `S4.commands.add/remove/run/get/list/enabled/checked/menu/refresh/native/accelerator`, `S4.menubar.render/focus`,
   `S4.docTabs.add/select/close/reopen/move/modified/tabs/current`, `S4.tree.render/load/select/open/rename/selected/cut/paste/reveal/focus`,
   `S4.menu.open/close` (with submenus: `data-submenu`), `S4.palette.*`.

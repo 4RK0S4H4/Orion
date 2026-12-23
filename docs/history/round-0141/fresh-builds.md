@@ -122,8 +122,8 @@ causes were Orion's, not the app's. Proved in CI with a throwaway diagnostic bes
    the other two). Fix: `S4.position` puts a popup on whole device pixels, and a select's list takes its field's width
    rounded up to a whole device pixel (`components/core/core.js`, `components/text-field/text-field.js`). The diagnostic ran
    the checker's own mid-motion pass on the select with and without device-pixel placement: late and snap as is, clean with
-   it, in both views. Budgets: core js 37844 -> 37913 bytes gzip (of 40960), site js 30303 -> 30372 (of 30720), full js
-   137415 -> 137484.
+   it, in both views. Budgets (gzip bytes, against `main` after rounds 138 to 140): core js 37971 -> 38034 (of 40960), site js
+   30338 -> 30411 (of 30720), full js 137736 -> 137802. No budget changed.
 
 Nothing was changed in any build's own code.
 
@@ -168,7 +168,7 @@ each. "Taken" is what those rounds' own notes say they did; "open" is left for a
 | C1 | No pick-one across several chip sets. | 1 | 140 (`data-select` on the holder) |
 | C2 | No inline date chooser (`.s4-month` cannot disable days); no rule for a picked cell in a grid. | 1 | 140 (`data-pick`, disabled days); 139 (the seat plan's pick is neutral) |
 | C3 | A checkbox as a list row's leading part has no markup. | 2 | open |
-| C4 | Icons missing: drive, battery, network, server, speed; a channel `#`, reply, mute. | 2 | 140 (drive, battery, network); the rest open |
+| C4 | Icons missing: drive, battery, network, server, speed; a channel `#`, reply, mute. | 2 | open (140 added drive, battery and network, then took them out again for the full icon registry's budget; owner question in 0133) |
 | C5 | Messages: the composer floats half way up a short conversation; the speaker-change spacing breaks when an app element sits between bubbles. | 1 | 140 (`data-sticky="fill"`); the spacing open |
 | C6 | `data-detail-title` is read once, when the split opens. | 1 | 140 |
 | C7 | No ready event for reading a component's value at start. | 1 | 140 (`S4.ready`) |

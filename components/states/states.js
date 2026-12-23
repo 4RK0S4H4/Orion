@@ -8,7 +8,9 @@
      </div>
    - S4.states.set(el, 'ready') switches; the part that arrives fades in. S4.states.get(el).
    - S4.states.load(el, promise): loading while it runs, then ready, or empty when it resolves to an empty list (or
-     { empty: true }), or error when it rejects. Fires s4-state { state, previous } on the container.
+     { empty: true }), or error when it rejects. Fires s4-state { state, previous } on the container. The promise it
+     returns rejects as the given one did, but a failure the app never catches is not reported as unhandled (the error
+     part already answers it). Draw in .then(): it runs before the ready part's first frame, so it never fades in empty.
    - [data-retry] inside fires s4-retry on the container (load again there).
    - data-offline="auto": when the device goes offline the container shows its offline parts, and returns when it is back.
    aria-busy is set while loading and changes are announced politely. Motion: State (a plain fade). */
@@ -36,10 +38,12 @@
   function set(el, state) { if (!el || el._s4state === state) return; el._s4base = state === 'offline' ? el._s4base : state; apply(el, state, true); }
   function load(el, promise) {
     set(el, 'loading');
-    return Promise.resolve(promise).then(function (r) {
+    var p = Promise.resolve(promise).then(function (r) {
       var none = r && (r.empty === true || (Array.isArray(r) && !r.length));
       set(el, none ? 'empty' : 'ready'); return r;
     }, function (err) { set(el, 'error'); throw err; });
+    p.catch(function () {});   /* the error part is the answer to a failure: one the app never catches is no unhandled rejection (0133) */
+    return p;
   }
   S4.states = { set: set, load: load, get: function (el) { return el._s4state || el.getAttribute('data-state'); } };
 

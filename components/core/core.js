@@ -1,6 +1,8 @@
 /* Orion runtime core: window.S4.
    - S4.register(name, init): components register an init(root) that wires up every instance inside root. Inits run on
      DOMContentLoaded and again for anything added to the page later, so markup works without any app code.
+   - S4.ready: a promise that resolves (with S4) once every component is set up. An app's own script at the end of <body>
+     runs before that, so it reads a component's value at startup inside S4.ready.then(...) (decision 0133).
    - S4.motion: springs read from the tokens (so reduced motion is respected automatically) and an animate helper.
    - S4.icon: draws <span class="s4-icon" data-icon="name"> from the registry in assets/icons.js.
    - S4.theme: seed color, light/dark, contrast; optional saving.
@@ -16,7 +18,8 @@
   var inits = [];
   S4.register = function (name, init) { inits.push({ name: name, init: init }); if (ready) init(document); };
   S4.init = function (scope) { inits.forEach(function (c) { try { c.init(scope || document); } catch (e) { console.error('S4 ' + c.name, e); } }); drawIcons(scope || document); };
-  var ready = false;
+  var ready = false, go;
+  S4.ready = new Promise(function (r) { go = r; });
   function boot() {
     ready = true; S4.init(document);
     /* the app's stamp (decision 0075): <meta name="orion" content="1.2.0"> says which Orion the markup was written for;
@@ -26,6 +29,7 @@
     new MutationObserver(function (list) {
       list.forEach(function (m) { m.addedNodes.forEach(function (n) { if (n.nodeType === 1 && !n.closest('[data-s4-skip]')) S4.init(n); }); });
     }).observe(document.body, { childList: true, subtree: true });
+    go(S4);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else setTimeout(boot);
 

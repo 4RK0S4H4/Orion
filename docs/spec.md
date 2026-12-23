@@ -161,6 +161,8 @@ stale: fix this page. Where this page and the code disagree, see [Discrepancies]
   - Other actions in a row or bar with the main action take `data-color="neutral"` (text `on-surface-variant`; elevated
     and tonal `on-surface`). Inside an accent band a neutral button keeps the page's neutral pair. An app's own scores
     are `on-surface-variant`. [0085]
+  - Several headed chip sets that are one choice sit in one element with `data-select="single"` (and `data-clearable`),
+    the sets with none of their own: one chip in all of them is pressed. [0133]
   - No pressed chip at rest: no "All" chip; use `data-select="single" data-clearable`. The page checker fails a pressed
     chip reading All, Everything, Any or Show All in a chip set (`bad-all-chip.html`, round 125). [0070]
   - A connected button group's selected option is a neutral selection, inverted so it reads at a glance: `inverse-surface`
@@ -679,6 +681,10 @@ Do, then offer Undo, instead of "Are you sure?".
 - A site header never opens with a nav item selected: the home page marks none; a page that is one of the header's destinations (pricing, the blog, docs) marks its own link `aria-current="page"`, as the templates do. [0066]
 - An app grid names its column (`minmax(0, 1fr)`); children of `.s4-stack` and `.s4-split-pane` may shrink. [0073]
 - `data-resizable` splits. [0051]
+- Under 840 the top app bar names the open item by the split's `data-detail-title`, read again whenever it changes while the
+  detail is open (the title cross-fades). `data-sticky="fill"` makes a sticky pane as tall as the window under the bars, with
+  its last part (a composer) at the bottom; a plain `data-sticky` pane is as tall as what it holds. A third pane
+  (`data-join="extra-large"`) joins from 1600 only. [0133, issue 56]
 
 ### Containment and data (card, pane, list, table, stat, meter, board, description-list, divider, avatar, accordion, expand, empty-state, states, direct, filter, tree, chart, ring, milestones, timeline, month)
 - A card's parts stack. A row inside a card (a title beside a meter) is a `.s4-row` in its `.s4-card-body`, the part that
@@ -696,7 +702,10 @@ Do, then offer Undo, instead of "Are you sure?".
 - **Pieces Orion supplies to apps [0107]:** a heading with an action is `.s4-section-head` (core): the heading, then one
   `data-variant="text" data-color="neutral"` button at its end (its focus ring stays inside the box); it wraps under on a narrow box. A
   week is `.s4-month[data-week]` (data pack): one joined tonal track, days 48 tall, `data-icons` for an icon under a day,
-  today the one filled day, a tapped day a neutral selection; a band does not show on a week. A picture that may be missing
+  today the one filled day, a tapped day a neutral selection; a band does not show on a week. **Picking a day** is
+  `.s4-month[data-pick]`: a tapped day stays picked, in the inverted neutral of a picked chip (`inverse-surface`), never the
+  accent; `data-disabled` (dates), `data-disabled-days` (weekdays) and a full-date `data-min`/`data-max` dim the days that
+  can't be picked (`aria-disabled`, a tap does nothing). [0133] A picture that may be missing
   or fail is a frame with `data-fallback` (inputs pack) holding the `img` and one quiet tile (`on-surface` 8%, an icon, a word
   where there is room); the photo fades in with State once loaded.
 - `.s4-meter` is a labelled track; `.s4-board` is lanes of cards (Alt+arrows, add in place, never drag-only). [0063]
@@ -792,7 +801,11 @@ Do, then offer Undo, instead of "Are you sure?".
 
 ### States and forms [0051]
 - **Cursors are the system's:** what you click shows the pointer (`cursor: pointer`, buttons, copy boxes, cells that copy), text the text cursor, a handle the grab or resize cursor it does; never a cursor that names a verb (`copy`, `cell`, `crosshair`, `alias`): they draw as old, unrelated arrows. [issue 216]
-- `.s4-states`: loading, empty, error, offline for every list and pane.
+- `.s4-states`: loading, empty, error, offline for every list and pane. `S4.states.load` rejects as its promise did, but
+  a failure the app never catches is not an unhandled rejection (the error part answers it); rows drawn in its `.then()`
+  are there on the ready part's first frame. [0133]
+- **Ready:** `S4.ready` is a promise that resolves with `S4` once every component is set up (after `DOMContentLoaded`); an
+  app reads a component's value at startup inside `S4.ready.then(...)`, since its end-of-body script runs first. [0133]
 - `.s4-form`: errors on blur, autosave, Undo.
 
 ### Direct manipulation [0051, 0052, 0076]

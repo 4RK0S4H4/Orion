@@ -24,6 +24,7 @@ chips in a chip set.
 | `data-elevated` | a fill one step above what it sits on (a tenth of the text color mixed into `surface-container-low`), so it stands off a page, a card or a pane in both modes; no shadow and no outline (decisions 0017, 0023) | — |
 | `disabled` / `aria-disabled="true"` | disabled | — |
 | `.s4-chip-set[data-select="single"]` | exactly one filter chip pressed | multi |
+| `data-select="single"` (and `data-clearable`) on an element that holds several `.s4-chip-set`s with no `data-select` of their own | the sets are one choice: Morning, Afternoon and Evening times under their headings, one chip pressed in all of them (give the holder `role="group"` and a name; decision 0133) | — |
 | `.s4-chip-set[data-select="single"][data-clearable]` | at most one pressed: pressing the pressed chip clears it and none pressed means everything, so a set that narrows a collection needs no "All" chip and shows no accent fill at rest (decision 0070) | — |
 | `.s4-chip-set[data-scroll]` | one horizontally scrolling row: no scrollbar, the side with chips out of sight fades into the surface (a mask, no shadow), Tab scrolls the focused chip into view, right-to-left mirrors it; works with every chip behaviour above | wraps |
 

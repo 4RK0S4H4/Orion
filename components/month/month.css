@@ -81,7 +81,7 @@
     transition: background-color var(--s4-motion-state);
   }
   @media (hover: hover) {
-    .s4-month-day:hover { --_disc-bg: color-mix(in srgb, var(--md-sys-color-on-surface) calc(var(--md-sys-state-hover-state-layer-opacity) * 100%), transparent); }
+    .s4-month-day:hover:where(:not([aria-disabled="true"])) { --_disc-bg: color-mix(in srgb, var(--md-sys-color-on-surface) calc(var(--md-sys-state-hover-state-layer-opacity) * 100%), transparent); }
   }
   .s4-month-day[aria-pressed="true"] { --_disc-bg: var(--md-sys-color-primary-container); --_fg: var(--md-sys-color-on-primary-container); font-weight: var(--md-sys-typescale-emphasized-body-medium-weight); }
   /* a week (0107): a picked day is neutral (0070) */
@@ -89,6 +89,10 @@
   .s4-month[data-week] .s4-month-day { block-size: auto; grid-template-rows: var(--_cell); grid-auto-rows: auto; align-content: start; padding-block-end: var(--s4-space-1); --s4-icon-size: var(--s4-size-icon-small); }
   .s4-month-day > .s4-icon { color: var(--md-sys-color-on-surface-variant); }
   :where(.s4-month[data-week]) .s4-month-day[aria-pressed="true"] { --_disc-bg: color-mix(in srgb, var(--md-sys-color-on-surface) calc(var(--s4-selection-neutral-opacity) * 100%), transparent); --_fg: var(--md-sys-color-on-surface); }
+  /* picking a day (data-pick, decision 0133): the picked day is what you pick, the inverted neutral of a picked chip
+     (0124, 0125); a day that can't be picked is dimmed like any disabled control and does nothing */
+  .s4-month[data-pick] .s4-month-day[aria-pressed="true"] { --_disc-bg: var(--md-sys-color-inverse-surface); --_fg: var(--md-sys-color-inverse-on-surface); }
+  .s4-month-day[aria-disabled="true"] { --_fg: color-mix(in srgb, var(--md-sys-color-on-surface) calc(var(--md-sys-state-disabled-content-opacity) * 100%), transparent); cursor: default; }
   .s4-month-day[data-marks~="flag"] { --_disc-bg: var(--md-sys-color-error-container); --_fg: var(--md-sys-color-on-error-container); font-weight: var(--md-sys-typescale-emphasized-body-medium-weight); }
   .s4-month-day[data-today] { --_disc-bg: var(--md-sys-color-primary); --_fg: var(--md-sys-color-on-primary); font-weight: var(--md-sys-typescale-emphasized-body-medium-weight); }
   .s4-month-day:focus-visible { outline: var(--s4-focus-ring-width) solid var(--s4-focus-ring-color); outline-offset: calc(var(--s4-space-1) * -1); border-radius: var(--md-sys-shape-corner-full); }

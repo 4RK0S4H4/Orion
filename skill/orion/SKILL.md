@@ -94,7 +94,7 @@ S4.theme.restore('my-app-theme', { seed: '#a33a12', corners: 'soft', display: 's
   selection and motion work): `references/app-rules.md`.
 - Markup works without app code: `orion.js` wires every component on `DOMContentLoaded` and anything added later. An
   app script at the end of `<body>` runs before that: read a component's value (`S4.tagInput.values`,
-  `S4.buttonGroup.value`) in a `DOMContentLoaded` listener added after `orion.js` loads (`references/setup.md`).
+  `S4.buttonGroup.value`) inside `S4.ready.then(...)` (`references/setup.md`).
 
 ### 4. Run the page checker
 

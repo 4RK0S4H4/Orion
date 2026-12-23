@@ -81,7 +81,7 @@ Use the canonical layout (`references/components.md`, Layout), not a hand-made g
   the detail is never empty. Changing the selection just re-renders the detail; nothing slides between panes. The open
   row is marked neutral by itself (decision 0070): the detail's heading names it, the navigation keeps the accent.
 - **Messages beside their conversations** (a chat or support inbox): the list of conversations is the start pane, the
-  open thread (`.s4-thread`, then the `.s4-composer`) is the detail pane with `data-sticky`. On a phone the thread is the
+  open thread (`.s4-thread`, then the `.s4-composer`) is the detail pane with `data-sticky="fill"` (as tall as the window, so a short conversation keeps its composer at the foot, decision 0133). On a phone the thread is the
   pane that opens, with Back, the window scrolls and the composer sticks above the nav bar. From 840 a sticky pane
   scrolls inside itself (the one place a thread has its own scroll box, never one you make): the composer sticks to the
   pane's bottom, and opening a conversation scrolls that pane to its end (`pane.scrollTop = pane.scrollHeight`; on a

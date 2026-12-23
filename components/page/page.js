@@ -14,7 +14,8 @@
      returns to the thing that opened the page (the trigger passed as opts.from, else the focused or last tapped
      control in the view), or to the view itself when that is gone. Focus never drops to <body>.
    - S4.pages.sub(app, { title, close }) gives the same chrome, URL-less, to something that swaps content itself
-     (the list-detail split under 840 uses it), so every "one level in" behaves the same.
+     (the list-detail split under 840 uses it), so every "one level in" behaves the same. It returns a function that
+     renames it while it is open (the bar's title cross-fades).
    Motion: Switch (forward going in, back coming out). Opening a page never focuses a field (decision 0049). */
 (function () {
   var S4 = window.S4;
@@ -114,10 +115,16 @@
   }
   /* something that swaps its own content (the split on a phone) borrows the chrome and the Back gesture */
   function sub(app, opts) {
-    var s = st(app); opts = opts || {};
-    s.stack.push({ el: null, title: opts.title || '', close: opts.close, scroll: getScroll(app), opener: opener(app, null, opts.from) });
+    var s = st(app), e; opts = opts || {};
+    s.stack.push(e = { el: null, title: opts.title || '', close: opts.close, scroll: getScroll(app), opener: opener(app, null, opts.from) });
     history.pushState({ s4page: s.stack.length }, '');
     chrome(app);
+    /* renames it while it is open (the split's data-detail-title changed): the bar's title cross-fades (decision 0133) */
+    return function (title) {
+      var t = bar(app) && bar(app).querySelector('.s4-app-bar-title');
+      e.title = title || '';
+      if (t && s.stack[s.stack.length - 1] === e && t.textContent !== (e.title || s.base)) S4.transition.swap(t, e.title || s.base);
+    };
   }
   function leave(app, entry, animate) {
     var s = st(app);
