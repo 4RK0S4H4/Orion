@@ -13,6 +13,8 @@
      desktop apps is in desktop/desktop.js.
    - The keyboard (decision 0127): in Chromium the shell adds interactive-widget=resizes-content to the viewport, so the
      on-screen keyboard shortens the window instead of covering a bottom panel or the nav bar.
+   - Scrollbars (decision 0134): a scroller carries data-s4-scrolling while it scrolls and a moment after, so its scrollbar
+     shows however it was scrolled (base.css draws the pill).
    - Back and Forward (decision 0076): the screen follows the URL both ways. A hash that names a view of the app (or no hash:
      the view the app started on) switches to that view when the browser's Back or Forward, the phone's Back gesture or a
      script (location.hash = '#forms') changes it; any open page closes first. */
@@ -100,6 +102,20 @@
   function keyboard() {
     var m = document.querySelector('meta[name="viewport"]');
     if (m && navigator.virtualKeyboard && !/interactive-widget/.test(m.content)) m.content += ', interactive-widget=resizes-content';
+  }
+  /* a scroller shows its scrollbar while it scrolls (decision 0134, base.css): by the wheel, the keys or a finger, it carries
+     data-s4-scrolling while it moves and for --s4-motion-linger after, then its pill fades out. Only where there is a pointer
+     (a touch screen's scrollbars are the system's); the page itself is marked on <html>. One passive listener for every
+     scroller, an attribute written only when it changes. */
+  if (window.matchMedia && matchMedia('(hover: hover)').matches) {
+    var still = new WeakMap(), linger = 0;
+    document.addEventListener('scroll', function (e) {
+      var t = e.target.nodeType === 9 ? document.documentElement : e.target;
+      if (!t.setAttribute) return;
+      if (!t.hasAttribute('data-s4-scrolling')) t.setAttribute('data-s4-scrolling', '');
+      clearTimeout(still.get(t));
+      still.set(t, setTimeout(function () { t.removeAttribute('data-s4-scrolling'); }, linger || (linger = parseFloat(S4.util.css('--s4-motion-linger')) || 700)));
+    }, { capture: true, passive: true });
   }
   S4.register('app', function (scope) {
     S4.util.all(scope, '.s4-app').forEach(function (app) {

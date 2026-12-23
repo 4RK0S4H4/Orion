@@ -22,6 +22,7 @@
     margin: 0;
     padding: var(--s4-pane-padding, var(--_pad));
     border-radius: var(--s4-shape-pane);
+    --_s4-bar-clear: calc(var(--s4-shape-pane) / 2);   /* its scrollbar stops short of the corners (decision 0134) */
     background: var(--_bg);
     --s4-surface-here: var(--_bg);
     color: var(--_fg);

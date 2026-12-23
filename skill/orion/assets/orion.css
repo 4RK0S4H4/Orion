@@ -202,6 +202,7 @@
     --s4-size-table-row: 52px;
     --s4-size-table-header: 56px;
     --s4-size-divider: 1px;
+    --s4-size-scrollbar: 10px;
     --s4-size-nav-rail-expanded: 240px;
     --s4-size-toolbar: 64px;
     --s4-size-search-max: 720px;
@@ -1624,6 +1625,11 @@
   src: url("inter-variable.woff2") format("woff2");
 }
 
+/* the scrollbar's paint (decision 0134): a registered color, so a scroller's own transition fades it in and out (State) and
+   its thumb reads it (nothing on a thumb animates in Chromium: round 135's proof). It does not inherit, so a scroller inside
+   the one you point at stays clear. A registered property is global, so it sits outside the layers. */
+@property --_s4-bar { syntax: "<color>"; inherits: false; initial-value: transparent; }
+
 @layer s4.base {
   :where(*, *::before, *::after) { box-sizing: border-box; }
   :where(html) { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
@@ -1676,8 +1682,49 @@
   :where(a[href]:not([class^="s4-"], [class*=" s4-"])) { color: var(--md-sys-color-primary); text-decoration-thickness: 1px; text-underline-offset: 0.2em; transition: color var(--s4-motion-state); }
   @media (hover: hover) { :where(a[href]:not([class^="s4-"], [class*=" s4-"])):hover { text-decoration-thickness: 2px; } }
   :where(a[href]:not([class^="s4-"], [class*=" s4-"])):active { color: color-mix(in srgb, var(--md-sys-color-primary) 70%, var(--md-sys-color-on-surface)); }
-  /* the words a #:~:text= link points at: the accent's container pair (the text selection's color waits on the owner's lab, GitHub #36) */
-  ::target-text { background: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container); }
+  /* the words you select, and the words a #:~:text= link points at: the accent's selection tone, secondary-container with its
+     own words (decision 0134, the owner's lab answer; decision 0063's pair). In Mono a light gray, in dark the strong neutral's
+     gray. It bends 0124's "neutral for what you pick" for selected text only: a passing mark, like the caret. Two rules: a
+     browser that does not know ::target-text would drop a list that names it. */
+  ::selection { background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }
+  ::target-text { background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }
+
+  /* ---------- the scrollbar (decision 0134, the owner's lab answer A: a thin pill where you point or scroll) ----------
+     Nothing at rest. Where the pointer is (the scroller under it and every scroller it sits in, so the page's own pill is
+     there while the pointer is in the window) and while a scroller scrolls (data-s4-scrolling, app.js: by wheel, keys or a
+     finger, and a moment after), a round pill fades in (State) in the text color at 38%, and fades out after. On the pill
+     itself, or dragging it, it firms up (62%) and grows from 6 to 8px inside a 10px room that never changes, so nothing
+     reflows; that step is instant (a thumb's own state cannot animate: it bends 0093). No arrows, no track; the track stops
+     short of a rounded corner (--_s4-bar-clear, each rounded scroller's half corner). Only where there is a pointer (a touch
+     screen's overlay scrollbars stay the system's) and never in forced colors (the system's scrollbars, high contrast).
+     data-scrollbar="system" on a region gives the browser's own back (the dial). The width and height of a scrollbar are its
+     thickness, whatever the writing direction; right-to-left puts the bar where the browser does. */
+  @media (hover: hover) and (forced-colors: none) {
+    :where(:root) { --_s4-bar-mix: 38%; }
+    :where([data-contrast="high"]) { --_s4-bar-mix: 62%; }   /* high contrast: the firm paint whenever it shows */
+    @media (prefers-contrast: more) { :where(:root:not([data-contrast])) { --_s4-bar-mix: 62%; } }
+    :where(*) { transition: --_s4-bar var(--s4-motion-state); }   /* a scroller with a transition of its own shows it at once */
+    :where(:hover, [data-s4-scrolling]) { --_s4-bar: color-mix(in srgb, var(--md-sys-color-on-surface) var(--_s4-bar-mix), transparent); }
+    :where(:not([data-scrollbar="system"], [data-scrollbar="system"] *))::-webkit-scrollbar { width: var(--s4-size-scrollbar); height: var(--s4-size-scrollbar); background: transparent; }
+    :where(:not([data-scrollbar="system"], [data-scrollbar="system"] *))::-webkit-scrollbar-button { display: none; }
+    :where(:not([data-scrollbar="system"], [data-scrollbar="system"] *))::-webkit-scrollbar-corner { background: transparent; }
+    :where(:not([data-scrollbar="system"], [data-scrollbar="system"] *))::-webkit-scrollbar-track { margin: var(--_s4-bar-clear, 0px); background: transparent; }
+    :where(:not([data-scrollbar="system"], [data-scrollbar="system"] *))::-webkit-scrollbar-thumb {
+      --_s4-bar: inherit;   /* the scroller's own paint, as it fades */
+      background: var(--_s4-bar) padding-box;
+      border: var(--s4-space-hairline) solid transparent;
+      border-radius: var(--md-sys-shape-corner-full);
+      min-block-size: var(--s4-space-8);
+      min-inline-size: var(--s4-space-8);
+    }
+    ::-webkit-scrollbar-thumb:hover, ::-webkit-scrollbar-thumb:active { background-color: color-mix(in srgb, var(--md-sys-color-on-surface) 62%, transparent); border-width: calc(var(--s4-space-hairline) / 2); }
+    /* Firefox: no shape to give (its thin bar, no arrows), only the paint, which fades the same way; firm whenever it shows,
+       since Firefox cannot tell the pill from the pane under the pointer (3:1 under the pointer) */
+    @supports not selector(::-webkit-scrollbar) {
+      :where(:root) { --_s4-bar-mix: 62%; }
+      :where(:not([data-scrollbar="system"], [data-scrollbar="system"] *)) { scrollbar-width: thin; scrollbar-color: var(--_s4-bar) transparent; }
+    }
+  }
 
   /* Keyboard focus: the 3dp secondary ring, 2dp outside. Components with an inner ring set their own offset. */
   :where(:focus-visible) {
@@ -4905,7 +4952,7 @@
    </div>
 
    data-window on .s4-app: the app fills the window and never scrolls as a page; the body (and each pane) scrolls on its
-   own, the rail and title bar stay put, scrollbars are thin, chrome text can't be selected and controls keep the arrow
+   own, the rail and title bar stay put, chrome text can't be selected and controls keep the arrow
    cursor, as desktop apps do. Pair it with data-density="auto" (base/density.css) for pointer-sized controls.
    .s4-titlebar: drags the window (app-region), leaves room for the system's window buttons (window controls overlay
    env(), or data-controls="start" for macOS traffic lights in a frameless window), and anything interactive inside it
@@ -4935,7 +4982,6 @@
   .s4-app[data-window]:has(> .s4-inspector) { grid-template-columns: auto minmax(0, 1fr) auto; }
   /* a status bar takes the last row from end to end: the sidebar stops above it */
   .s4-app[data-window]:has(> .s4-statusbar) > .s4-nav-rail { grid-row: 2; }
-  :where(.s4-app[data-window], .s4-app[data-window] *) { scrollbar-width: thin; scrollbar-color: var(--md-sys-color-outline-variant) transparent; }   /* a default: zero specificity, so a component that hides or sets its own scrollbar wins in every bundle (decision 0069: a pack's rule must not depend on file order against core's) */
   /* chrome is not text to select; content is (desktop apps do the same). Controls keep the arrow: the pointing hand
      is for links in content */
   .s4-app[data-window] :is(.s4-titlebar, .s4-nav-rail, .s4-top-app-bar, .s4-toolbar, .s4-tabs, .s4-list-subheader, label,
@@ -5928,6 +5974,7 @@
     margin: 0;
     padding: var(--s4-pane-padding, var(--_pad));
     border-radius: var(--s4-shape-pane);
+    --_s4-bar-clear: calc(var(--s4-shape-pane) / 2);   /* its scrollbar stops short of the corners (decision 0134) */
     background: var(--_bg);
     --s4-surface-here: var(--_bg);
     color: var(--_fg);
@@ -7080,13 +7127,12 @@
     border-radius: var(--md-sys-shape-corner-large);
     background: var(--md-sys-color-surface-container-low);
     color: var(--md-sys-color-on-surface);
+    --_s4-bar-clear: calc(var(--md-sys-shape-corner-large) / 2);   /* its scrollbar stops short of the corners (decision 0134) */
   }
   /* sticky header: the wrap scrolls in both directions, so it needs a height to stick inside */
   .s4-table-wrap:is([data-sticky], :has(> .s4-table[data-sticky])) {
     max-height: var(--s4-table-max-height, calc(var(--s4-size-table-header) + var(--s4-size-table-row) * 8));
     overflow-y: auto;
-    scrollbar-width: thin;
-    scrollbar-color: var(--md-sys-color-outline-variant) transparent;
   }
 
   .s4-table {
@@ -7379,8 +7425,6 @@
     max-height: var(--s4-table-max-height, calc(var(--s4-size-table-header) + var(--s4-size-table-row) * 10));
     overflow-y: auto;
     scrollbar-gutter: stable;
-    scrollbar-width: thin;
-    scrollbar-color: var(--md-sys-color-outline-variant) transparent;
   }
   .s4-table-wrap[data-virtual] thead th {
     position: sticky;
@@ -8271,7 +8315,6 @@
     overflow-x: auto;
     overscroll-behavior-x: contain;
     scroll-snap-type: x proximity;
-    scrollbar-width: thin;
   }
   /* a board straight in a view scrolls edge to edge (issue 119): the scroller bleeds into the content's margins and
      pads them back, so the first lane starts at the margin at rest, snaps back to it, and a lane scrolling sideways
@@ -8929,6 +8972,7 @@
     padding: var(--s4-space-4);
     overflow-x: auto;
     border-radius: var(--md-sys-shape-corner-large);
+    --_s4-bar-clear: calc(var(--md-sys-shape-corner-large) / 2);   /* its scrollbar stops short of the corners (decision 0134) */
     background: var(--md-sys-color-surface-container-high);
     font-size: var(--md-sys-typescale-body-medium-size);
     line-height: var(--md-sys-typescale-body-medium-line-height);
@@ -9060,8 +9104,7 @@
     line-height: var(--md-sys-typescale-body-large-line-height);
     font-variant-ligatures: none;
     tab-size: 2;
-    scrollbar-width: thin;
-    scrollbar-color: var(--md-sys-color-outline-variant) transparent;
+    --_s4-bar-clear: calc(var(--md-sys-shape-corner-large) / 2);   /* its scrollbar stops short of the corners (decision 0134) */
   }
   .s4-code-head + pre { border-start-start-radius: 0; border-start-end-radius: 0; }
   /* keyboard: the scroller takes focus (code.js gives it tabindex), so long lines can be read with the arrow keys */
@@ -10608,7 +10651,7 @@
     line-height: var(--md-sys-typescale-label-large-line-height);
     letter-spacing: var(--md-sys-typescale-label-large-tracking);
     font-weight: var(--md-sys-typescale-label-large-weight);
-    scrollbar-width: thin;
+    --_s4-bar-clear: calc(var(--s4-shape-menu) / 2);   /* its scrollbar stops short of the glass corners (decision 0134) */
   }
   .s4-combobox-menu:popover-open { display: flex; flex-direction: column; gap: 2px; }
   .s4-combobox-list, .s4-combobox-group { display: flex; flex-direction: column; gap: 2px; }
@@ -13140,6 +13183,7 @@
     padding: var(--s4-space-2);
     border: 0;
     border-radius: var(--s4-shape-menu);
+    --_s4-bar-clear: calc(var(--s4-shape-menu) / 2);   /* its scrollbar stops short of the corners (decision 0134) */
     background: var(--md-sys-color-surface-container);
     --s4-surface-here: var(--md-sys-color-surface-container);
     color: var(--md-sys-color-on-surface);
@@ -13245,6 +13289,7 @@
     padding: var(--s4-space-6);
     border: 0;
     border-radius: var(--s4-shape-dialog);
+    --_s4-bar-clear: calc(var(--s4-shape-dialog) / 2);   /* its scrollbar stops short of the corners (decision 0134) */
     background: var(--md-sys-color-surface-container-high);
     --s4-surface-here: var(--md-sys-color-surface-container-high);
     color: var(--md-sys-color-on-surface);
@@ -13386,6 +13431,7 @@
     padding: var(--s4-space-6);
     border: 0;
     border-radius: var(--s4-shape-sheet);
+    --_s4-bar-clear: calc(var(--s4-shape-sheet) / 2);   /* its scrollbar stops short of the corners (decision 0134) */
     background: var(--md-sys-color-surface-container-low);
     --s4-surface-here: var(--md-sys-color-surface-container-low);
     color: var(--md-sys-color-on-surface);
@@ -13965,6 +14011,8 @@
     --s4-motion-switch-fade: var(--md-sys-motion-spring-effects-duration) var(--md-sys-motion-spring-effects);
     /* How long a pointer rests on something before its tooltip shows; app-made hover hints wait the same (GitHub #16). */
     --s4-motion-hover-delay: 350ms;
+    /* How long a scrollbar stays after its scroller stops scrolling, before it fades out (decision 0134; app.js reads it). */
+    --s4-motion-linger: 700ms;
     /* Reveal: content opens in place and pushes what is below it (S4.transition.reveal sizes the box); without the
        script, what is inside still fades in on reveal-content. */
     --s4-motion-reveal-content: var(--md-sys-motion-spring-effects-duration) var(--md-sys-motion-spring-effects);

@@ -30,6 +30,8 @@
     --s4-motion-switch-fade: var(--md-sys-motion-spring-effects-duration) var(--md-sys-motion-spring-effects);
     /* How long a pointer rests on something before its tooltip shows; app-made hover hints wait the same (GitHub #16). */
     --s4-motion-hover-delay: 350ms;
+    /* How long a scrollbar stays after its scroller stops scrolling, before it fades out (decision 0134; app.js reads it). */
+    --s4-motion-linger: 700ms;
     /* Reveal: content opens in place and pushes what is below it (S4.transition.reveal sizes the box); without the
        script, what is inside still fades in on reveal-content. */
     --s4-motion-reveal-content: var(--md-sys-motion-spring-effects-duration) var(--md-sys-motion-spring-effects);

@@ -396,7 +396,7 @@ function buildOrionJson(version, rename = newName) {
   const brandSeed = brandFiles.length ? (read(brandFiles[0]).match(/^\/\* (?:S4 )?Orion brand: (#[0-9a-fA-F]{6})/) || [])[1] : null;
   const first = pages.map((r) => textOf(r)).find((t) => /<html/i.test(t)) || '';
   const htmlTag = (first.match(/<html\b[^>]*>/i) || [''])[0];
-  const DIAL_ATTRS = ['data-theme', 'data-contrast', 'data-surfaces', 'data-accent-variant', 'data-corners', 'data-gray', 'data-page', 'data-type-display', 'data-type-text', 'data-type-display-weight', 'data-energy', 'data-scale', 'data-headings', 'data-density', 'data-buttons', 'data-cards', 'data-lists', 'data-rail'];
+  const DIAL_ATTRS = ['data-theme', 'data-contrast', 'data-surfaces', 'data-accent-variant', 'data-corners', 'data-gray', 'data-page', 'data-type-display', 'data-type-text', 'data-type-display-weight', 'data-energy', 'data-scale', 'data-headings', 'data-density', 'data-buttons', 'data-cards', 'data-lists', 'data-rail', 'data-scrollbar'];
   const dials = {};
   for (const m of htmlTag.matchAll(/\s(data-[a-z-]+)="([^"]*)"/g)) if (DIAL_ATTRS.includes(m[1])) dials[m[1]] = m[2];
   const seed = seedHit || brandSeed || null;

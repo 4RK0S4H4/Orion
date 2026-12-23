@@ -69,8 +69,7 @@
     line-height: var(--md-sys-typescale-body-large-line-height);
     font-variant-ligatures: none;
     tab-size: 2;
-    scrollbar-width: thin;
-    scrollbar-color: var(--md-sys-color-outline-variant) transparent;
+    --_s4-bar-clear: calc(var(--md-sys-shape-corner-large) / 2);   /* its scrollbar stops short of the corners (decision 0134) */
   }
   .s4-code-head + pre { border-start-start-radius: 0; border-start-end-radius: 0; }
   /* keyboard: the scroller takes focus (code.js gives it tabindex), so long lines can be read with the arrow keys */

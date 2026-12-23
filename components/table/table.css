@@ -27,13 +27,12 @@
     border-radius: var(--md-sys-shape-corner-large);
     background: var(--md-sys-color-surface-container-low);
     color: var(--md-sys-color-on-surface);
+    --_s4-bar-clear: calc(var(--md-sys-shape-corner-large) / 2);   /* its scrollbar stops short of the corners (decision 0134) */
   }
   /* sticky header: the wrap scrolls in both directions, so it needs a height to stick inside */
   .s4-table-wrap:is([data-sticky], :has(> .s4-table[data-sticky])) {
     max-height: var(--s4-table-max-height, calc(var(--s4-size-table-header) + var(--s4-size-table-row) * 8));
     overflow-y: auto;
-    scrollbar-width: thin;
-    scrollbar-color: var(--md-sys-color-outline-variant) transparent;
   }
 
   .s4-table {
@@ -326,8 +325,6 @@
     max-height: var(--s4-table-max-height, calc(var(--s4-size-table-header) + var(--s4-size-table-row) * 10));
     overflow-y: auto;
     scrollbar-gutter: stable;
-    scrollbar-width: thin;
-    scrollbar-color: var(--md-sys-color-outline-variant) transparent;
   }
   .s4-table-wrap[data-virtual] thead th {
     position: sticky;

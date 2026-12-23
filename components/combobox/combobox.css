@@ -24,7 +24,7 @@
     line-height: var(--md-sys-typescale-label-large-line-height);
     letter-spacing: var(--md-sys-typescale-label-large-tracking);
     font-weight: var(--md-sys-typescale-label-large-weight);
-    scrollbar-width: thin;
+    --_s4-bar-clear: calc(var(--s4-shape-menu) / 2);   /* its scrollbar stops short of the glass corners (decision 0134) */
   }
   .s4-combobox-menu:popover-open { display: flex; flex-direction: column; gap: 2px; }
   .s4-combobox-list, .s4-combobox-group { display: flex; flex-direction: column; gap: 2px; }

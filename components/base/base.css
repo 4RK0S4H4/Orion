@@ -11,6 +11,11 @@
   src: url("../assets/inter-variable.woff2") format("woff2");
 }
 
+/* the scrollbar's paint (decision 0134): a registered color, so a scroller's own transition fades it in and out (State) and
+   its thumb reads it (nothing on a thumb animates in Chromium: round 135's proof). It does not inherit, so a scroller inside
+   the one you point at stays clear. A registered property is global, so it sits outside the layers. */
+@property --_s4-bar { syntax: "<color>"; inherits: false; initial-value: transparent; }
+
 @layer s4.base {
   :where(*, *::before, *::after) { box-sizing: border-box; }
   :where(html) { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
@@ -63,8 +68,49 @@
   :where(a[href]:not([class^="s4-"], [class*=" s4-"])) { color: var(--md-sys-color-primary); text-decoration-thickness: 1px; text-underline-offset: 0.2em; transition: color var(--s4-motion-state); }
   @media (hover: hover) { :where(a[href]:not([class^="s4-"], [class*=" s4-"])):hover { text-decoration-thickness: 2px; } }
   :where(a[href]:not([class^="s4-"], [class*=" s4-"])):active { color: color-mix(in srgb, var(--md-sys-color-primary) 70%, var(--md-sys-color-on-surface)); }
-  /* the words a #:~:text= link points at: the accent's container pair (the text selection's color waits on the owner's lab, GitHub #36) */
-  ::target-text { background: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container); }
+  /* the words you select, and the words a #:~:text= link points at: the accent's selection tone, secondary-container with its
+     own words (decision 0134, the owner's lab answer; decision 0063's pair). In Mono a light gray, in dark the strong neutral's
+     gray. It bends 0124's "neutral for what you pick" for selected text only: a passing mark, like the caret. Two rules: a
+     browser that does not know ::target-text would drop a list that names it. */
+  ::selection { background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }
+  ::target-text { background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }
+
+  /* ---------- the scrollbar (decision 0134, the owner's lab answer A: a thin pill where you point or scroll) ----------
+     Nothing at rest. Where the pointer is (the scroller under it and every scroller it sits in, so the page's own pill is
+     there while the pointer is in the window) and while a scroller scrolls (data-s4-scrolling, app.js: by wheel, keys or a
+     finger, and a moment after), a round pill fades in (State) in the text color at 38%, and fades out after. On the pill
+     itself, or dragging it, it firms up (62%) and grows from 6 to 8px inside a 10px room that never changes, so nothing
+     reflows; that step is instant (a thumb's own state cannot animate: it bends 0093). No arrows, no track; the track stops
+     short of a rounded corner (--_s4-bar-clear, each rounded scroller's half corner). Only where there is a pointer (a touch
+     screen's overlay scrollbars stay the system's) and never in forced colors (the system's scrollbars, high contrast).
+     data-scrollbar="system" on a region gives the browser's own back (the dial). The width and height of a scrollbar are its
+     thickness, whatever the writing direction; right-to-left puts the bar where the browser does. */
+  @media (hover: hover) and (forced-colors: none) {
+    :where(:root) { --_s4-bar-mix: 38%; }
+    :where([data-contrast="high"]) { --_s4-bar-mix: 62%; }   /* high contrast: the firm paint whenever it shows */
+    @media (prefers-contrast: more) { :where(:root:not([data-contrast])) { --_s4-bar-mix: 62%; } }
+    :where(*) { transition: --_s4-bar var(--s4-motion-state); }   /* a scroller with a transition of its own shows it at once */
+    :where(:hover, [data-s4-scrolling]) { --_s4-bar: color-mix(in srgb, var(--md-sys-color-on-surface) var(--_s4-bar-mix), transparent); }
+    :where(:not([data-scrollbar="system"], [data-scrollbar="system"] *))::-webkit-scrollbar { width: var(--s4-size-scrollbar); height: var(--s4-size-scrollbar); background: transparent; }
+    :where(:not([data-scrollbar="system"], [data-scrollbar="system"] *))::-webkit-scrollbar-button { display: none; }
+    :where(:not([data-scrollbar="system"], [data-scrollbar="system"] *))::-webkit-scrollbar-corner { background: transparent; }
+    :where(:not([data-scrollbar="system"], [data-scrollbar="system"] *))::-webkit-scrollbar-track { margin: var(--_s4-bar-clear, 0px); background: transparent; }
+    :where(:not([data-scrollbar="system"], [data-scrollbar="system"] *))::-webkit-scrollbar-thumb {
+      --_s4-bar: inherit;   /* the scroller's own paint, as it fades */
+      background: var(--_s4-bar) padding-box;
+      border: var(--s4-space-hairline) solid transparent;
+      border-radius: var(--md-sys-shape-corner-full);
+      min-block-size: var(--s4-space-8);
+      min-inline-size: var(--s4-space-8);
+    }
+    ::-webkit-scrollbar-thumb:hover, ::-webkit-scrollbar-thumb:active { background-color: color-mix(in srgb, var(--md-sys-color-on-surface) 62%, transparent); border-width: calc(var(--s4-space-hairline) / 2); }
+    /* Firefox: no shape to give (its thin bar, no arrows), only the paint, which fades the same way; firm whenever it shows,
+       since Firefox cannot tell the pill from the pane under the pointer (3:1 under the pointer) */
+    @supports not selector(::-webkit-scrollbar) {
+      :where(:root) { --_s4-bar-mix: 62%; }
+      :where(:not([data-scrollbar="system"], [data-scrollbar="system"] *)) { scrollbar-width: thin; scrollbar-color: var(--_s4-bar) transparent; }
+    }
+  }
 
   /* Keyboard focus: the 3dp secondary ring, 2dp outside. Components with an inner ring set their own offset. */
   :where(:focus-visible) {

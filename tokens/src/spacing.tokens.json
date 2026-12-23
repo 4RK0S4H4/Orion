@@ -266,6 +266,13 @@
           "unit": "px"
         }
       },
+      "scrollbar": {
+        "$value": {
+          "value": 10,
+          "unit": "px"
+        },
+        "$description": "Decision 0134: a scrollbar's room where there is a pointer, the same in every state (only the pill's paint and its 6 to 8px width inside it change, never the room, so nothing reflows)."
+      },
       "nav-rail-expanded": {
         "$value": {
           "value": 240,

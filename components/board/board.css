@@ -26,7 +26,6 @@
     overflow-x: auto;
     overscroll-behavior-x: contain;
     scroll-snap-type: x proximity;
-    scrollbar-width: thin;
   }
   /* a board straight in a view scrolls edge to edge (issue 119): the scroller bleeds into the content's margins and
      pads them back, so the first lane starts at the margin at rest, snaps back to it, and a lane scrolling sideways

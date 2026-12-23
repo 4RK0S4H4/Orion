@@ -88,6 +88,7 @@ them (GitHub #3, #14):
 | `--s4-travel-emerge-content` | how far the content rises as it fades in (4px) |
 | `--s4-travel-switch` | how far a view slides (30px) |
 | `--s4-motion-hover-delay` | how long a pointer rests before a tooltip shows (350ms); an app's own hover hint waits the same (GitHub #16) |
+| `--s4-motion-linger` | how long a scrollbar stays after its scroller stops scrolling before it fades out (700ms; app.js marks the scroller while it moves, decision 0134) |
 
 The travel tokens follow `data-energy` (calm 0.6, lively 1.25 of the amount) and are "no movement" under reduced motion
 (the system setting or `data-motion="reduced"`), so only the fades remain; the spatial springs take 0ms there too.

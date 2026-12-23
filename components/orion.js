@@ -363,23 +363,25 @@
     });
   }
   var FACES = ['serif', 'rounded', 'mono', 'system', 'geometric', 'humanist'];
+  var TYPE = ['inter'].concat(FACES, 'custom');   /* a typeface: a preset name, or any font-family ("custom") */
   var BRAND = [
-    { key: 'corners', attr: 'data-corners', base: 'round' },
-    { key: 'gray', attr: 'data-gray', base: 'pure' },
-    { key: 'page', attr: 'data-page', base: 'plain' },
-    { key: 'display', attr: 'data-type-display', base: 'inter', prop: '--md-ref-typeface-brand' },
-    { key: 'text', attr: 'data-type-text', base: 'inter', prop: '--md-ref-typeface-plain' },
-    { key: 'displayWeight', attr: 'data-type-display-weight', base: 'semibold' },   /* regular, medium: for a display face lighter than Inter (decision 0060) */
-    { key: 'energy', attr: 'data-energy', base: 'standard' },   /* motion energy: calm, standard, lively (motion.css, motion.js) */
-    { key: 'scale', attr: 'data-scale', base: 'default' },   /* type and spacing together: compact, default, large (scale.css, decision 0066) */
-    { key: 'headings', attr: 'data-headings', base: 'default' },   /* heading style: default, tight, editorial (brand.css, decision 0066) */
+    { key: 'corners', attr: 'data-corners', base: 'round', v: ['round', 'soft', 'firm'] },
+    { key: 'gray', attr: 'data-gray', base: 'pure', v: ['pure', 'warm', 'cool'] },
+    { key: 'page', attr: 'data-page', base: 'plain', v: ['plain', 'soft'] },
+    { key: 'display', attr: 'data-type-display', base: 'inter', prop: '--md-ref-typeface-brand', v: TYPE },
+    { key: 'text', attr: 'data-type-text', base: 'inter', prop: '--md-ref-typeface-plain', v: TYPE },
+    { key: 'displayWeight', attr: 'data-type-display-weight', base: 'semibold', v: ['semibold', 'regular', 'medium'] },   /* regular, medium: for a display face lighter than Inter (decision 0060) */
+    { key: 'energy', attr: 'data-energy', base: 'standard', v: ['calm', 'standard', 'lively'] },   /* motion energy: calm, standard, lively (motion.css, motion.js) */
+    { key: 'scale', attr: 'data-scale', base: 'default', v: ['default', 'compact', 'large'] },   /* type and spacing together: compact, default, large (scale.css, decision 0066) */
+    { key: 'headings', attr: 'data-headings', base: 'default', v: ['default', 'tight', 'editorial'] },   /* heading style: default, tight, editorial (brand.css, decision 0066) */
     /* issue 108: every dial S4.theme.dials lists is a key of S4.theme (decision 0076 (6)); density and the app defaults were
        only attributes, so S4.theme({ density: 'roomy' }) did nothing and said nothing */
-    { key: 'density', attr: 'data-density', base: 'comfortable' },   /* comfortable, compact, auto, roomy (density.css; roomy for content sites) */
-    { key: 'buttons', attr: 'data-buttons', base: 'filled' },   /* app defaults (defaults.css, decision 0056): the unmarked variant */
-    { key: 'cards', attr: 'data-cards', base: 'elevated' },
-    { key: 'lists', attr: 'data-lists', base: 'plain' },
-    { key: 'rail', attr: 'data-rail', base: 'auto' }
+    { key: 'density', attr: 'data-density', base: 'comfortable', v: ['comfortable', 'compact', 'auto', 'roomy'] },   /* comfortable, compact, auto, roomy (density.css; roomy for content sites) */
+    { key: 'buttons', attr: 'data-buttons', base: 'filled', v: ['filled', 'tonal'] },   /* app defaults (defaults.css, decision 0056): the unmarked variant */
+    { key: 'cards', attr: 'data-cards', base: 'elevated', v: ['filled', 'elevated'] },
+    { key: 'lists', attr: 'data-lists', base: 'plain', v: ['plain', 'segmented'] },
+    { key: 'rail', attr: 'data-rail', base: 'auto', v: ['auto', 'expanded', 'collapsed'] },
+    { key: 'scrollbar', attr: 'data-scrollbar', base: 'orion', v: ['orion', 'system'] }   /* system: the browser's own scrollbars in a region (decision 0134) */
   ];
   /* Dial values (decision 0067): each dial takes a short list of values; S4.theme warns on any other and writes nothing;
      the same list audits markup (S4.theme.audit, the page checker). A typeface may be any font-family ("custom"). */
@@ -387,22 +389,9 @@
     'data-theme': ['light', 'dark', 'system'],
     'data-contrast': ['standard', 'medium', 'high'],
     'data-surfaces': ['neutral', 'tinted'],
-    'data-accent-variant': ['auto', 'tonal', 'vibrant', 'fidelity', 'expressive', 'content', 'neutral', 'monochrome', 'rainbow', 'fruit-salad'],
-    'data-corners': ['round', 'soft', 'firm'],
-    'data-gray': ['pure', 'warm', 'cool'],
-    'data-page': ['plain', 'soft'],
-    'data-type-display': ['inter'].concat(FACES, 'custom'),
-    'data-type-text': ['inter'].concat(FACES, 'custom'),
-    'data-type-display-weight': ['semibold', 'regular', 'medium'],
-    'data-energy': ['calm', 'standard', 'lively'],
-    'data-scale': ['default', 'compact', 'large'],
-    'data-headings': ['default', 'tight', 'editorial'],
-    'data-density': ['comfortable', 'compact', 'auto', 'roomy'],
-    'data-buttons': ['filled', 'tonal'],
-    'data-cards': ['filled', 'elevated'],
-    'data-lists': ['plain', 'segmented'],
-    'data-rail': ['auto', 'expanded', 'collapsed']
+    'data-accent-variant': ['auto', 'tonal', 'vibrant', 'fidelity', 'expressive', 'content', 'neutral', 'monochrome', 'rainbow', 'fruit-salad']
   };
+  BRAND.forEach(function (d) { DIALS[d.attr] = d.v; });   /* and each brand dial's values, in the same order */
   function sayList(a) { return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' or ' + a[a.length - 1]; }
   function dialMsg(attr, v) {
     var ok = DIALS[attr];
@@ -1365,6 +1354,8 @@ S4.register('fab', function (scope) {
      desktop apps is in desktop/desktop.js.
    - The keyboard (decision 0127): in Chromium the shell adds interactive-widget=resizes-content to the viewport, so the
      on-screen keyboard shortens the window instead of covering a bottom panel or the nav bar.
+   - Scrollbars (decision 0134): a scroller carries data-s4-scrolling while it scrolls and a moment after, so its scrollbar
+     shows however it was scrolled (base.css draws the pill).
    - Back and Forward (decision 0076): the screen follows the URL both ways. A hash that names a view of the app (or no hash:
      the view the app started on) switches to that view when the browser's Back or Forward, the phone's Back gesture or a
      script (location.hash = '#forms') changes it; any open page closes first. */
@@ -1452,6 +1443,20 @@ S4.register('fab', function (scope) {
   function keyboard() {
     var m = document.querySelector('meta[name="viewport"]');
     if (m && navigator.virtualKeyboard && !/interactive-widget/.test(m.content)) m.content += ', interactive-widget=resizes-content';
+  }
+  /* a scroller shows its scrollbar while it scrolls (decision 0134, base.css): by the wheel, the keys or a finger, it carries
+     data-s4-scrolling while it moves and for --s4-motion-linger after, then its pill fades out. Only where there is a pointer
+     (a touch screen's scrollbars are the system's); the page itself is marked on <html>. One passive listener for every
+     scroller, an attribute written only when it changes. */
+  if (window.matchMedia && matchMedia('(hover: hover)').matches) {
+    var still = new WeakMap(), linger = 0;
+    document.addEventListener('scroll', function (e) {
+      var t = e.target.nodeType === 9 ? document.documentElement : e.target;
+      if (!t.setAttribute) return;
+      if (!t.hasAttribute('data-s4-scrolling')) t.setAttribute('data-s4-scrolling', '');
+      clearTimeout(still.get(t));
+      still.set(t, setTimeout(function () { t.removeAttribute('data-s4-scrolling'); }, linger || (linger = parseFloat(S4.util.css('--s4-motion-linger')) || 700)));
+    }, { capture: true, passive: true });
   }
   S4.register('app', function (scope) {
     S4.util.all(scope, '.s4-app').forEach(function (app) {

@@ -17,7 +17,8 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const COLOR = ['background-color', 'color', 'opacity', 'box-shadow', 'border-color', 'outline-color', 'fill', 'stroke'];
+/* --_s4-bar: the scrollbar's paint, a registered color its thumb reads (decision 0134, base.css): a color, so State */
+const COLOR = ['background-color', 'color', 'opacity', 'box-shadow', 'border-color', 'outline-color', 'fill', 'stroke', '--_s4-bar'];
 /* Ink moves a fill, an ink or a highlight from one place to the next by transform alone: a moving size or edge lays the page
    out on every frame (decision 0126, GitHub #34; the sliding highlights are moving windows, base.css) */
 const PLACE = ['transform', 'translate', 'scale', 'rotate'];
@@ -38,7 +39,7 @@ export const PATTERNS = {
   'switch-fade': ['opacity'],
 };
 /* tokens in motion.css that are not a pattern: Loop's easing and the hover delay (GitHub #16), each read by its owner */
-const NOT_PATTERNS = { loop: null, 'hover-delay': 'components/tooltip/tooltip.js', 'emerge-delay': 'components/motion/motion.js' };
+const NOT_PATTERNS = { loop: null, 'hover-delay': 'components/tooltip/tooltip.js', 'emerge-delay': 'components/motion/motion.js', linger: 'components/app/app.js' };
 const LOOP_EASING = ['linear', 'ease-in-out', 'var(--s4-motion-loop)'];
 const problems = [];
 /* the focus ring's beat (decision 0110): --_fi is a pattern token while a person is on the keyboard, unset otherwise; it
@@ -63,7 +64,7 @@ function checkCss(file, raw, offset = 0) {
     if (value === 'none' || value === 'inherit') continue;
     if (kind === 'transition') {
       for (const part of value.split(/,(?![^(]*\))/).map((x) => x.trim())) {
-        const mm = part.match(/^([a-z-]+) var\(--s4-motion-([a-z-]+)\)$/);
+        const mm = part.match(/^((?:--_)?[a-z][a-z0-9-]*) var\(--s4-motion-([a-z-]+)\)$/);
         if (!mm) { bad(file, at(m.index), `transition "${part}" is off-pattern: write "<property> var(--s4-motion-<pattern>)"`); continue; }
         const [, prop, pat] = mm;
         if (!PATTERNS[pat]) { bad(file, at(m.index), `unknown motion pattern "${pat}"`); continue; }

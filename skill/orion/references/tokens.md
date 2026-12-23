@@ -256,6 +256,7 @@ Light values are shown; a second value is dark mode. Color roles also change wit
 | `--s4-size-table-row` | 52px |  |  |
 | `--s4-size-table-header` | 56px |  |  |
 | `--s4-size-divider` | 1px |  |  |
+| `--s4-size-scrollbar` | 10px |  | Decision 0134: a scrollbar's room where there is a pointer, the same in every state (only the pill's paint and its 6 to 8px width inside it change, never the room, so nothing reflows). |
 | `--s4-size-nav-rail-expanded` | 240px |  | Expanded navigation rail (220–360). |
 | `--s4-size-toolbar` | 64px |  | Floating and docked toolbars. |
 | `--s4-size-search-max` | 720px |  | Maximum width of a search bar. |

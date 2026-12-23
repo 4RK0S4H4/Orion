@@ -1023,6 +1023,11 @@ export const tokens = {
     "type": "dimension",
     "value": "1px"
   },
+  "--s4-size-scrollbar": {
+    "type": "dimension",
+    "value": "10px",
+    "description": "Decision 0134: a scrollbar's room where there is a pointer, the same in every state (only the pill's paint and its 6 to 8px width inside it change, never the room, so nothing reflows)."
+  },
   "--s4-size-nav-rail-expanded": {
     "type": "dimension",
     "value": "240px",
