@@ -334,14 +334,17 @@ function audit() {
     .map((c) => `a pressed "${c.textContent.trim()}" chip in ${path(c.parentElement)}`);
   if (loudFills.length > 1) issues.screenFilled = [`${loudFills.length} accent fills: ${loudFills.map((b) => '"' + b.textContent.trim().slice(0, 30) + '"').join(', ')}`];
   /* one accent selection per screen (decisions 0070, 0082): at rest the first screen shows at most one selection drawn in
-     an accent fill (primary, primary-container or the selection tone, secondary-container, each in its own scope), and it
-     is the navigation's. A selection counts once, whatever draws it: its own fill or pseudo-element, a part inside it, the
-     pill that slides behind a tab or nav item, or a connected button group's ink. Pressed chips are counted above; marks
+     an accent fill (primary, primary-container or the selection tone, secondary-container, each in its own scope; for a nav
+     item in Mono also the where-you-are gray, 0130), and it is the navigation's. A selection counts once, whatever draws
+     it: its own fill or pseudo-element, a part inside it, the pill that slides behind a tab or nav item, or a connected
+     button group's ink. Pressed chips are counted above; marks
      of where you are (today, the current step or time: aria-current date, time, step, data-today) and chart marks are readings, not
      selections (0070). */
   const accentFills = (el) => {
     const probe = document.createElement('i'); el.parentElement.appendChild(probe);
     const out = new Set(['primary', 'primary-container', 'secondary-container'].map((r) => { probe.style.cssText = `position:absolute;background:var(--md-sys-color-${r})`; return getComputedStyle(probe).backgroundColor; }));
+    /* in Mono the navigation's place is the where-you-are gray (decision 0130): it still counts as the one selection */
+    if (el.matches('.s4-nav-item')) { probe.style.cssText = 'position:absolute;background:var(--s4-color-current)'; const g = getComputedStyle(probe).backgroundColor; if (g !== 'rgba(0, 0, 0, 0)') out.add(g); }
     probe.remove(); return out;
   };
   const paints = (n, accent, pseudo) => { const cs = getComputedStyle(n, pseudo); if (!accent.has(cs.backgroundColor) || cs.display === 'none' || +cs.opacity === 0) return false; if (pseudo) return true; const r = n.getBoundingClientRect(); return r.width >= 8 && r.height >= 8; };

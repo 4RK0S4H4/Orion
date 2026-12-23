@@ -7,6 +7,9 @@ tints, never an opaque patch" for one thing: a row you pick. Keeps 0124's family
 you are), 0088 (the edge), 0093 (nothing just changes) and the glass guarantee (on-surface words 4.5:1 on glass over any
 backdrop).
 
+**Confirmed** by the owner on 2026-12-20, light mode's dark row in a light menu included (the Selection in Mono lab's
+question 3, A; recorded in [0130](0130-selection-in-mono.md)).
+
 ## The problem
 Since round 127 a row you pick on glass (a checked menu radio or check item, a combobox option, a list, tree or table row in a
 dialog, sheet or panel) was `on-surface` at `--s4-glass-fill-selected-opacity`, 14% light and 7% dark: the most a see-through

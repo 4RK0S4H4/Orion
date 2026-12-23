@@ -295,6 +295,8 @@
     --s4-color-window-close: #c42b1c;
     --s4-color-on-window-close: #ffffff;
     --s4-color-control: #858585;
+    --s4-color-current: #535353;
+    --s4-color-on-current: #ffffff;
     --s4-syntax-keyword: #7140b0;
     --s4-syntax-string: #06691b;
     --s4-syntax-number: #8d4807;
@@ -545,6 +547,8 @@
       --s4-color-window-close: #c42b1c;
       --s4-color-on-window-close: #ffffff;
       --s4-color-control: #787878;
+      --s4-color-current: #a1a1a1;
+      --s4-color-on-current: #0e0e0e;
       --s4-syntax-keyword: #bb93fe;
       --s4-syntax-string: #65b969;
       --s4-syntax-number: #f28e42;
@@ -636,6 +640,8 @@
       --s4-color-window-close: #c42b1c;
       --s4-color-on-window-close: #ffffff;
       --s4-color-control: #787878;
+      --s4-color-current: #a1a1a1;
+      --s4-color-on-current: #0e0e0e;
       --s4-syntax-keyword: #bb93fe;
       --s4-syntax-string: #65b969;
       --s4-syntax-number: #f28e42;
@@ -726,6 +732,8 @@
     --s4-color-window-close: #c42b1c;
     --s4-color-on-window-close: #ffffff;
     --s4-color-control: #858585;
+    --s4-color-current: #535353;
+    --s4-color-on-current: #ffffff;
     --s4-syntax-keyword: #7140b0;
     --s4-syntax-string: #06691b;
     --s4-syntax-number: #8d4807;
@@ -907,6 +915,8 @@
       --s4-color-warning: #4d3200;
       --s4-color-info: #0a376f;
       --s4-color-control: #5e5e5e;
+      --s4-color-current: #535353;
+      --s4-color-on-current: #ffffff;
       --s4-syntax-keyword: #4e1586;
       --s4-syntax-string: #03410e;
       --s4-syntax-number: #5a2b01;
@@ -988,6 +998,8 @@
     --s4-color-warning: #4d3200;
     --s4-color-info: #0a376f;
     --s4-color-control: #5e5e5e;
+    --s4-color-current: #535353;
+    --s4-color-on-current: #ffffff;
     --s4-syntax-keyword: #4e1586;
     --s4-syntax-string: #03410e;
     --s4-syntax-number: #5a2b01;
@@ -1100,6 +1112,8 @@
       --s4-color-window-close: #c42b1c;
       --s4-color-on-window-close: #ffffff;
       --s4-color-control: #ababab;
+      --s4-color-current: #a1a1a1;
+      --s4-color-on-current: #000000;
       --s4-syntax-keyword: #e4d9fd;
       --s4-syntax-string: #9df29f;
       --s4-syntax-number: #fdd7bd;
@@ -1203,6 +1217,8 @@
       --s4-color-window-close: #c42b1c;
       --s4-color-on-window-close: #ffffff;
       --s4-color-control: #ababab;
+      --s4-color-current: #a1a1a1;
+      --s4-color-on-current: #000000;
       --s4-syntax-keyword: #e4d9fd;
       --s4-syntax-string: #9df29f;
       --s4-syntax-number: #fdd7bd;
@@ -1306,6 +1322,8 @@
       --s4-color-window-close: #c42b1c;
       --s4-color-on-window-close: #ffffff;
       --s4-color-control: #ababab;
+      --s4-color-current: #a1a1a1;
+      --s4-color-on-current: #000000;
       --s4-syntax-keyword: #e4d9fd;
       --s4-syntax-string: #9df29f;
       --s4-syntax-number: #fdd7bd;
@@ -1409,6 +1427,8 @@
       --s4-color-window-close: #c42b1c;
       --s4-color-on-window-close: #ffffff;
       --s4-color-control: #ababab;
+      --s4-color-current: #a1a1a1;
+      --s4-color-on-current: #000000;
       --s4-syntax-keyword: #e4d9fd;
       --s4-syntax-string: #9df29f;
       --s4-syntax-number: #fdd7bd;
@@ -2145,6 +2165,7 @@
   @media not (prefers-contrast: more) {
     :where(:root[data-gray="warm"]:not([data-contrast="high"])) {
       --s4-color-control: #89847e;
+      --s4-color-current: #57524d;
       --md-sys-color-on-primary: #e7e1da;
       --md-sys-color-primary-container: #3f3a35;
       --md-sys-color-inverse-primary: #cbc5bf;
@@ -2182,6 +2203,8 @@
     @media screen and (prefers-color-scheme: dark) {
       :where(:root[data-gray="warm"]:not([data-contrast="high"]):not([data-theme="light"])) {
         --s4-color-control: #787878;
+        --s4-color-current: #a1a1a1;
+        --s4-color-on-current: #0e0e0e;
         --md-sys-color-primary: #ffffff;
         --md-sys-color-on-primary: #1b1b1b;
         --md-sys-color-primary-container: #d4d4d4;
@@ -2232,6 +2255,8 @@
     @media screen {
       :where(:root[data-gray="warm"]:not([data-contrast="high"])[data-theme="dark"]) {
         --s4-color-control: #787878;
+        --s4-color-current: #a1a1a1;
+        --s4-color-on-current: #0e0e0e;
         --md-sys-color-primary: #ffffff;
         --md-sys-color-on-primary: #1b1b1b;
         --md-sys-color-primary-container: #d4d4d4;
@@ -2283,6 +2308,7 @@
   @media not (prefers-contrast: more) {
     :where(:root[data-gray="cool"]:not([data-contrast="high"])) {
       --s4-color-control: #81868c;
+      --s4-color-current: #4f5359;
       --md-sys-color-on-primary: #dde3ea;
       --md-sys-color-primary-container: #373b41;
       --md-sys-color-inverse-primary: #c1c7cd;
@@ -2320,6 +2346,8 @@
     @media screen and (prefers-color-scheme: dark) {
       :where(:root[data-gray="cool"]:not([data-contrast="high"]):not([data-theme="light"])) {
         --s4-color-control: #787878;
+        --s4-color-current: #a1a1a1;
+        --s4-color-on-current: #0e0e0e;
         --md-sys-color-primary: #ffffff;
         --md-sys-color-on-primary: #1b1b1b;
         --md-sys-color-primary-container: #d4d4d4;
@@ -2370,6 +2398,8 @@
     @media screen {
       :where(:root[data-gray="cool"]:not([data-contrast="high"])[data-theme="dark"]) {
         --s4-color-control: #787878;
+        --s4-color-current: #a1a1a1;
+        --s4-color-on-current: #0e0e0e;
         --md-sys-color-primary: #ffffff;
         --md-sys-color-on-primary: #1b1b1b;
         --md-sys-color-primary-container: #d4d4d4;
@@ -2422,6 +2452,7 @@
     @scope ([data-gray="warm"]) {
       :where(:root:not([data-contrast="high"]) :scope, :root:not([data-contrast="high"]) :scope [data-theme], :scope:not([data-contrast="high"]):root [data-theme]) {
         --s4-color-control: light-dark(#89847e, #787878);
+        --s4-color-current: light-dark(#57524d, #a1a1a1);
         --md-sys-color-on-primary: light-dark(#e7e1da, #1b1b1b);
         --md-sys-color-primary-container: light-dark(#3f3a35, #d4d4d4);
         --md-sys-color-inverse-primary: light-dark(#cbc5bf, #5e5e5e);
@@ -2455,6 +2486,7 @@
         --md-sys-color-tertiary-fixed: light-dark(#625d57, #5e5e5e);
         --md-sys-color-tertiary-fixed-dim: light-dark(#4b4641, #474747);
         --md-sys-color-on-tertiary-fixed-variant: light-dark(#e7e1da, #e2e2e2);
+        --s4-color-on-current: light-dark(#ffffff, #0e0e0e);
         --md-sys-color-primary: light-dark(#000000, #ffffff);
         --md-sys-color-on-primary-container: light-dark(#ffffff, #000000);
         --md-sys-color-on-secondary: light-dark(#ffffff, #1b1b1b);
@@ -2474,6 +2506,7 @@
     @scope ([data-gray="cool"]) {
       :where(:root:not([data-contrast="high"]) :scope, :root:not([data-contrast="high"]) :scope [data-theme], :scope:not([data-contrast="high"]):root [data-theme]) {
         --s4-color-control: light-dark(#81868c, #787878);
+        --s4-color-current: light-dark(#4f5359, #a1a1a1);
         --md-sys-color-on-primary: light-dark(#dde3ea, #1b1b1b);
         --md-sys-color-primary-container: light-dark(#373b41, #d4d4d4);
         --md-sys-color-inverse-primary: light-dark(#c1c7cd, #5e5e5e);
@@ -2507,6 +2540,7 @@
         --md-sys-color-tertiary-fixed: light-dark(#5a5e64, #5e5e5e);
         --md-sys-color-tertiary-fixed-dim: light-dark(#43474d, #474747);
         --md-sys-color-on-tertiary-fixed-variant: light-dark(#dde3ea, #e2e2e2);
+        --s4-color-on-current: light-dark(#ffffff, #0e0e0e);
         --md-sys-color-primary: light-dark(#000000, #ffffff);
         --md-sys-color-on-primary-container: light-dark(#ffffff, #000000);
         --md-sys-color-on-secondary: light-dark(#ffffff, #1b1b1b);
@@ -2526,6 +2560,7 @@
     @scope ([data-gray="pure"]) {
       :where(:root:not([data-contrast="high"]) :scope, :root:not([data-contrast="high"]) :scope [data-theme], :scope:not([data-contrast="high"]):root [data-theme]) {
         --s4-color-control: light-dark(#858585, #787878);
+        --s4-color-current: light-dark(#535353, #a1a1a1);
         --md-sys-color-on-primary: light-dark(#e2e2e2, #1b1b1b);
         --md-sys-color-primary-container: light-dark(#3b3b3b, #d4d4d4);
         --md-sys-color-inverse-primary: light-dark(#c6c6c6, #5e5e5e);
@@ -2559,6 +2594,7 @@
         --md-sys-color-tertiary-fixed: light-dark(#5e5e5e, #5e5e5e);
         --md-sys-color-tertiary-fixed-dim: light-dark(#474747, #474747);
         --md-sys-color-on-tertiary-fixed-variant: light-dark(#e2e2e2, #e2e2e2);
+        --s4-color-on-current: light-dark(#ffffff, #0e0e0e);
         --md-sys-color-primary: light-dark(#000000, #ffffff);
         --md-sys-color-on-primary-container: light-dark(#ffffff, #000000);
         --md-sys-color-on-secondary: light-dark(#ffffff, #1b1b1b);
@@ -3973,7 +4009,8 @@
    </nav>
    80dp bar on surface-container. Each item: icon with a label-medium label under it. The current item has
    aria-current="page": a rounded highlight in the accent's strong container tone (--s4-color-nav-selected, decision 0113)
-   covers its icon and label, in --s4-color-on-nav-selected (0114), and slides and resizes from the previous item to it
+   covers its icon and label, in --s4-color-on-nav-selected (0114); in Mono, no seed, the mid gray of --s4-color-current and
+   --s4-color-on-current (decision 0130), apart from the black of what you pick. It slides and resizes from the previous item to it
    (nav-bar.js; without JS each current item shows a 56x32 pill around the icon).
    From 600 wide the items sit horizontally (icon beside label inside a 40dp pill), as Orion does on medium windows.
    Inside .s4-app the bar sticks to the bottom and pads for the home indicator. The badge slot is .s4-badge in the indicator. */
@@ -3993,7 +4030,7 @@
   .s4-nav-item {
     --_fg: var(--md-sys-color-on-surface-variant);
     --_icon-fg: var(--md-sys-color-on-surface-variant);
-    --_pill: var(--s4-color-nav-selected, var(--md-sys-color-primary-container));
+    --_pill: var(--s4-color-nav-selected, var(--s4-color-current));
     --_weight: var(--md-sys-typescale-label-medium-weight);
     display: flex;
     flex-direction: column;
@@ -4022,16 +4059,16 @@
   /* decision 0113: the selected label and icon sit on the strong highlight in its own text tone, 7:1 or more; under 600
      without the sliding highlight the label sits on the bar below the icon's pill, in on-surface */
   .s4-nav-item[aria-current]:not([aria-current="false"]) {
-    --_fg: var(--s4-color-on-nav-selected, var(--md-sys-color-on-primary-container));
+    --_fg: var(--s4-color-on-nav-selected, var(--s4-color-on-current));
     --_icon-fg: var(--_fg);
     --_weight: var(--md-sys-typescale-emphasized-label-medium-weight);
   }
   @container s4-nav-bar (width < 600px) {
-    .s4-nav-bar:not(:has(> .s4-nav-pill)) > .s4-nav-item[aria-current]:not([aria-current="false"]) { --_fg: var(--md-sys-color-on-surface); --_icon-fg: var(--s4-color-on-nav-selected, var(--md-sys-color-on-primary-container)); }
+    .s4-nav-bar:not(:has(> .s4-nav-pill)) > .s4-nav-item[aria-current]:not([aria-current="false"]) { --_fg: var(--md-sys-color-on-surface); --_icon-fg: var(--s4-color-on-nav-selected, var(--s4-color-on-current)); }
   }
   /* 0114: the real item keeps its color; the highlight's copy changes. Its focus ring is drawn inside the highlight, in the
      highlight's label color: the accent ring on the accent highlight was 1:1 to 1.5:1 (GitHub #33) */
-  :is(.s4-nav-bar, .s4-nav-rail-items):has(> .s4-nav-pill) > .s4-nav-item[aria-current]:not([aria-current="false"]) { --_fg: var(--md-sys-color-on-surface-variant); --_icon-fg: var(--_fg); --s4-focus-ring-color: var(--s4-color-on-nav-selected, var(--md-sys-color-on-primary-container)); --_ring-offset: calc(-1 * var(--s4-focus-ring-width)); }
+  :is(.s4-nav-bar, .s4-nav-rail-items):has(> .s4-nav-pill) > .s4-nav-item[aria-current]:not([aria-current="false"]) { --_fg: var(--md-sys-color-on-surface-variant); --_icon-fg: var(--_fg); --s4-focus-ring-color: var(--s4-color-on-nav-selected, var(--s4-color-on-current)); --_ring-offset: calc(-1 * var(--s4-focus-ring-width)); }
   .s4-nav-indicator {
     position: relative;
     display: inline-grid;
@@ -4073,10 +4110,10 @@
   .s4-nav-rail-items { position: relative; }
   .s4-nav-pill {
     z-index: 1;
-    color: var(--s4-color-on-nav-selected, var(--md-sys-color-on-primary-container));
+    color: var(--s4-color-on-nav-selected, var(--s4-color-on-current));
     user-select: none;
     --_wr: min(calc(var(--_wh) / 2), var(--s4-shape-nav-indicator), var(--_hl-cap, 9999px));   /* a pill at the default, the corner dial otherwise */
-    --_wf: var(--s4-color-nav-selected, var(--md-sys-color-primary-container));
+    --_wf: var(--s4-color-nav-selected, var(--s4-color-current));
   }
   /* a moving window (base.css): it slides and changes size by transform alone, its copies held still inside (issue #34) */
   .s4-nav-pill[data-animate] { transition: translate var(--s4-motion-ink); }
@@ -6947,7 +6984,7 @@
     transition: background-color var(--s4-motion-state), color var(--s4-motion-state);
   }
   .s4-page::after { content: ""; position: absolute; left: 50%; top: 50%; width: max(100%, var(--s4-size-touch-target)); height: max(100%, var(--s4-size-touch-target)); transform: translate(-50%, -50%); }
-  .s4-page[aria-current] { --_bg: var(--md-sys-color-inverse-surface); --_fg: var(--md-sys-color-inverse-on-surface); }
+  .s4-page[aria-current] { --_bg: var(--s4-color-current, var(--md-sys-color-inverse-surface)); --_fg: var(--s4-color-on-current, var(--md-sys-color-inverse-on-surface)); }   /* in Mono the where-you-are gray (decision 0130) */
   .s4-page[aria-disabled="true"] { --_fg: color-mix(in srgb, var(--md-sys-color-on-surface) calc(var(--md-sys-state-disabled-content-opacity) * 100%), transparent); --_bg: color-mix(in srgb, var(--md-sys-color-on-surface) calc(var(--md-sys-state-disabled-container-opacity) * 100%), transparent); }
   .s4-page-gap { display: inline-grid; place-items: center; min-width: var(--s4-space-6); color: var(--md-sys-color-on-surface-variant); }
   @media (forced-colors: active) { .s4-page { border: 1px solid ButtonText; } .s4-page[aria-current] { background: Highlight; color: HighlightText; } }
@@ -6961,7 +6998,8 @@
      <li><span class="s4-step-dot">3</span><span class="s4-step-label">Review</span></li>
    </ol>
    Dots joined by a filled track. Done = inverse fill with a plain check (the tick icon: a check in a circle read as a circle
-   in a circle, GitHub #38), current = primary fill, upcoming = surface-container-high.
+   in a circle, GitHub #38), current = primary fill (in Mono the where-you-are gray, --s4-color-current, decision 0130),
+   upcoming = surface-container-high.
    The label always names the step, and aria-current marks the one you are on. Stacks as a row of dots with the current
    label under it below 480 (the others fade out where they are, still read out). Everything a step change touches moves on State (decision 0093):
    the dots' and labels' colors, the track, the labels that show; a dot holding its number in a span and a check icon
@@ -6992,7 +7030,7 @@
   .s4-step-dot > .s4-icon:not(:only-child), [data-state="done"] > .s4-step-dot > :not(.s4-icon) { opacity: 0; }
   [data-state="done"] > .s4-step-dot > .s4-icon { opacity: 1; }
   [data-state="done"] > .s4-step-dot { background: var(--md-sys-color-inverse-surface); color: var(--md-sys-color-inverse-on-surface); }
-  [data-state="current"] > .s4-step-dot { background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); }
+  [data-state="current"] > .s4-step-dot { background: var(--s4-color-current, var(--md-sys-color-primary)); color: var(--s4-color-on-current, var(--md-sys-color-on-primary)); }
   .s4-step-label { font-family: var(--md-sys-typescale-label-large-font); font-size: var(--md-sys-typescale-label-medium-size); line-height: var(--md-sys-typescale-label-medium-line-height); color: var(--md-sys-color-on-surface-variant); overflow-wrap: anywhere; }
   [data-state="current"] > .s4-step-label { color: var(--md-sys-color-on-surface); font-weight: 600; }
   @container (width < 480px) { .s4-stepper > :not([data-state="current"]) > .s4-step-label { opacity: 0; } }

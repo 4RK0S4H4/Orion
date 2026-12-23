@@ -417,6 +417,92 @@
           }
         },
         "$description": "An empty control (unchecked checkbox, unselected radio): a neutral that keeps 3:1 against the surfaces controls sit on (decision 0044)."
+      },
+      "current": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.3255,
+            0.3255,
+            0.3255
+          ],
+          "hex": "#535353"
+        },
+        "$extensions": {
+          "com.s4.modes": {
+            "dark": {
+              "colorSpace": "srgb",
+              "components": [
+                0.6314,
+                0.6314,
+                0.6314
+              ],
+              "hex": "#a1a1a1"
+            },
+            "high-contrast": {
+              "colorSpace": "srgb",
+              "components": [
+                0.3255,
+                0.3255,
+                0.3255
+              ],
+              "hex": "#535353"
+            },
+            "dark-high-contrast": {
+              "colorSpace": "srgb",
+              "components": [
+                0.6314,
+                0.6314,
+                0.6314
+              ],
+              "hex": "#a1a1a1"
+            }
+          }
+        },
+        "$description": "Where you are, in Mono only (decision 0130, the owner's A in the Selection in Mono lab): the navigation's highlight, the current step and the current page take this mid gray, so they stand apart from what you pick (the inverted pill, inverse-surface) and the filled main button (primary), as an accent does. on-surface at 74% into the page in light, 66% in dark. A seed writes it as initial (color-kit), so with an accent each part keeps its own accent or neutral role."
+      },
+      "on-current": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "hex": "#ffffff"
+        },
+        "$extensions": {
+          "com.s4.modes": {
+            "dark": {
+              "colorSpace": "srgb",
+              "components": [
+                0.0549,
+                0.0549,
+                0.0549
+              ],
+              "hex": "#0e0e0e"
+            },
+            "high-contrast": {
+              "colorSpace": "srgb",
+              "components": [
+                1.0,
+                1.0,
+                1.0
+              ],
+              "hex": "#ffffff"
+            },
+            "dark-high-contrast": {
+              "colorSpace": "srgb",
+              "components": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "hex": "#000000"
+            }
+          }
+        },
+        "$description": "Words and icons on --s4-color-current: the page's own white or black, 7:1 or more (decision 0130)."
       }
     }
   }

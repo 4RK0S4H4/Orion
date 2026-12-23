@@ -351,6 +351,48 @@ const browser = await pw[browserName].launch();
   }
 }
 
+/* ---- Selection in Mono (decision 0130, GitHub #39) ---- */
+{
+  console.log('Selection in Mono: where you are takes the mid gray, what you pick stays black; with a seed each part keeps its role');
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } }), page = await ctx.newPage();
+  const errs = []; page.on('pageerror', (e) => errs.push(e.message));
+  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Mono</title><link rel="stylesheet" href="${ORIGIN}/components/orion.css"></head><body><main style="padding: 24px; display: grid; gap: 16px">
+    <ol class="s4-stepper" aria-label="Steps"><li data-state="done"><span class="s4-step-dot"><span class="s4-icon" data-icon="tick"></span></span><span class="s4-step-label">One</span></li><li data-state="current" aria-current="step"><span class="s4-step-dot">2</span><span class="s4-step-label">Two</span></li><li><span class="s4-step-dot">3</span><span class="s4-step-label">Three</span></li></ol>
+    <nav class="s4-pagination" aria-label="Pagination"><a class="s4-page" href="#1">1</a><a class="s4-page" href="#2" aria-current="page">2</a><a class="s4-page" href="#3">3</a></nav>
+    <div class="s4-button-group" data-connected data-select="single" aria-label="View"><button class="s4-button" type="button" aria-pressed="true">Day</button><button class="s4-button" type="button" aria-pressed="false">Week</button></div>
+    <nav class="s4-nav-bar" aria-label="Main"><a class="s4-nav-item" href="#a"><span class="s4-nav-indicator"><span class="s4-icon" data-icon="home"></span></span><span class="s4-nav-label">Home</span></a><a class="s4-nav-item" href="#b" aria-current="page"><span class="s4-nav-indicator"><span class="s4-icon" data-icon="settings"></span></span><span class="s4-nav-label">Settings</span></a></nav>
+    </main><script src="${ORIGIN}/components/assets/icons.js"></script><script src="${ORIGIN}/components/orion.js"></script></body></html>`;
+  const read = () => page.evaluate(() => {
+    document.getAnimations().forEach((a) => a.finish());
+    const role = (v) => { const t = document.createElement('i'); t.style.color = v; document.body.appendChild(t); const c = getComputedStyle(t).color; t.remove(); return c; };
+    const bg = (sel) => getComputedStyle(document.querySelector(sel)).backgroundColor, pill = document.querySelector('.s4-nav-pill');
+    const gfill = () => { const g = document.querySelector('.s4-button-group'), ink = g.matches('[data-s4-ink]') && g.querySelector(':scope > .s4-button-group-ink:not([hidden])'), front = ink && ink.lastElementChild;
+      return getComputedStyle(front ? (front.querySelector(':scope > s4-w1 > s4-w2 > s4-w3') || front) : g.querySelector(':scope > [aria-pressed="true"]')).backgroundColor; };
+    return { pill: pill ? getComputedStyle(pill.querySelector(':scope > s4-w1 > s4-w2 > s4-w3') || pill).backgroundColor : null, step: bg('.s4-stepper [data-state="current"] > .s4-step-dot'), page: bg('.s4-page[aria-current]'),
+      group: gfill(),
+      cur: role('var(--s4-color-current)'), nav: role('var(--s4-color-nav-selected)'), inv: role('var(--md-sys-color-inverse-surface)'), primary: role('var(--md-sys-color-primary)'),
+      set: getComputedStyle(document.documentElement).getPropertyValue('--s4-color-current').trim() };
+  });
+  const rgb = (s) => s.match(/[\d.]+/g).slice(0, 3).map(Number), lum = (c) => { const v = c.map((x) => { x /= 255; return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
+  const ratio = (a, b) => { const x = lum(rgb(a)), y = lum(rgb(b)); return ((Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05)).toFixed(2); };
+  for (const scheme of ['light', 'dark']) {
+    await page.emulateMedia({ colorScheme: scheme });
+    await Q.arm(page); await page.setContent(html, { waitUntil: 'load' }); await Q.quiet(page);
+    const m = await read();
+    say(m.set && m.pill === m.cur && m.step === m.cur && m.page === m.cur, `${scheme}, Mono: the nav highlight, the current step and the current page are the mid gray ${m.cur} (highlight ${m.pill}, step ${m.step}, page ${m.page})`);
+    say(m.group === m.inv && +ratio(m.cur, m.inv) >= 1.5 && +ratio(m.cur, m.primary) >= 1.5, `${scheme}, Mono: a button group's pick stays the inverted pill ${m.group}; where you are stands ${ratio(m.cur, m.inv)}:1 from a pick and ${ratio(m.cur, m.primary)}:1 from the filled button (1.5 needed)`);
+    await page.evaluate(() => S4.theme({ seed: 'blue' }));
+    await page.waitForFunction(() => !!document.getElementById('s4-dynamic-color')); await Q.quiet(page);
+    const s = await read();
+    say(!s.set && s.pill === s.nav && s.step === s.primary && s.page === s.inv && s.group === s.inv, `${scheme}, blue: --s4-color-current is unset; the highlight is the accent's (${s.pill}), the step primary (${s.step}), the page and the pick inverse-surface (${s.page}, ${s.group}), as before`);
+    await page.evaluate(() => S4.theme({ seed: 'mono' })); await page.waitForFunction(() => !document.getElementById('s4-dynamic-color')); await Q.quiet(page);
+    const b = await read();
+    say(b.set && b.pill === b.cur && b.step === b.cur && b.page === b.cur, `${scheme}, back to Mono: the mid gray again (${b.pill}, ${b.step}, ${b.page})`);
+  }
+  say(errs.length === 0, `no page errors ${errs.join('; ')}`);
+  await ctx.close();
+}
+
 await browser.close(); server.close();
 if (fails.length) { console.error(`\n${fails.length} failed:\n- ${fails.join('\n- ')}`); process.exit(1); }
 console.log('\nregress: ok');

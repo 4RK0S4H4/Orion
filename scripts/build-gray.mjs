@@ -54,7 +54,7 @@ function block(open) {
 }
 function grays(body, t) {
   const lines = [];
-  for (const m of body.matchAll(/(--md-sys-color-[a-z-]+|--s4-color-control[a-z-]*):\s*(#[0-9a-f]{6})\s*;/g)) {
+  for (const m of body.matchAll(/(--md-sys-color-[a-z-]+|--s4-color-(?:control|current|on-current)[a-z-]*):\s*(#[0-9a-f]{6})\s*;/g)) {
     const [, name, value] = m;
     if (!(value.slice(1, 3) === value.slice(3, 5) && value.slice(3, 5) === value.slice(5, 7))) continue;   /* pure grays only */
     const v = tint(value, t);
@@ -65,7 +65,7 @@ function grays(body, t) {
 const light = block('  :where(:root) {');
 const dark = block('  :where([data-theme="dark"]) {');
 /* dark mode is neutral under every gray (GitHub #17): its roles are the pure grays, written back over the light tint */
-const pureLines = (body) => [...body.matchAll(/(--md-sys-color-[a-z-]+|--s4-color-control[a-z-]*):\s*(#[0-9a-f]{6})\s*;/g)]
+const pureLines = (body) => [...body.matchAll(/(--md-sys-color-[a-z-]+|--s4-color-(?:control|current|on-current)[a-z-]*):\s*(#[0-9a-f]{6})\s*;/g)]
   .filter((m) => m[2].slice(1, 3) === m[2].slice(3, 5) && m[2].slice(3, 5) === m[2].slice(5, 7)).map((m) => `${m[1]}: ${m[2]};`);
 const darkGrays = () => pureLines(dark);
 
@@ -97,7 +97,7 @@ ${body(D, '        ')}
 /* Scoped (issue 52): data-gray on any element, nearest one wins (@scope proximity), and it reaches the light or dark
    scopes inside it. Each role is light-dark(light, dark), so the mode is whatever color-scheme that element has. A
    container may also say data-gray="pure" to go back to the pure grays inside a warm or cool page. */
-const pureOf = (body) => Object.fromEntries([...body.matchAll(/(--md-sys-color-[a-z-]+|--s4-color-control[a-z-]*):\s*(#[0-9a-f]{6})\s*;/g)].map((m) => [m[1], m[2]]));
+const pureOf = (body) => Object.fromEntries([...body.matchAll(/(--md-sys-color-[a-z-]+|--s4-color-(?:control|current|on-current)[a-z-]*):\s*(#[0-9a-f]{6})\s*;/g)].map((m) => [m[1], m[2]]));
 const PL = pureOf(light), PD = pureOf(dark);
 const NOT_HC = ':root:not([data-contrast="high"])';
 const scopedSel = `:where(${NOT_HC} :scope, ${NOT_HC} :scope [data-theme], :scope${NOT_HC.slice(5)}:root [data-theme])`;

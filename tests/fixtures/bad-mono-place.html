@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Known Bad: Where You Are Painted the Black of a Pick, in Mono</title>
+<!-- Known-bad fixture (decision 0130). tests/checker.mjs expects the page checker to FAIL on this page: in Mono (no accent) the
+     app paints where you are back in the near-black of what you pick, the way it looked before 0130: the navigation's highlight
+     in primary-container (about 1.2:1 from a pick), the current step in primary (the filled button's own black or white) and the
+     current page in inverse-surface (a pick itself). Never "fix" it. -->
+<link rel="stylesheet" href="../../components/orion.css">
+<script src="../../components/orion.js" defer></script>
+<style>
+  .bm-nav { --s4-color-nav-selected: var(--md-sys-color-primary-container); --s4-color-on-nav-selected: var(--md-sys-color-on-primary-container); }
+  .bm-steps > [data-state="current"] > .s4-step-dot { background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); }
+  .bm-pages > .s4-page[aria-current] { --_bg: var(--md-sys-color-inverse-surface); --_fg: var(--md-sys-color-inverse-on-surface); }
+</style>
+</head>
+<body>
+<main style="padding: 16px; display: grid; gap: 24px">
+  <h1>Bills</h1>
+  <ol class="s4-stepper bm-steps" aria-label="Payment Progress">
+    <li data-state="done"><span class="s4-step-dot"><span class="s4-icon" data-icon="tick"></span></span><span class="s4-step-label">Account</span></li>
+    <li data-state="current" aria-current="step"><span class="s4-step-dot">2</span><span class="s4-step-label">Payment</span></li>
+    <li><span class="s4-step-dot">3</span><span class="s4-step-label">Review</span></li>
+  </ol>
+  <nav class="s4-pagination bm-pages" aria-label="Pagination">
+    <a class="s4-page" href="#p1">1</a>
+    <a class="s4-page" href="#p2" aria-current="page">2</a>
+    <a class="s4-page" href="#p3">3</a>
+  </nav>
+  <nav class="s4-nav-bar bm-nav" aria-label="Main">
+    <a class="s4-nav-item" href="#home"><span class="s4-nav-indicator"><span class="s4-icon" data-icon="home"></span></span><span class="s4-nav-label">Home</span></a>
+    <a class="s4-nav-item" href="#bills" aria-current="page"><span class="s4-nav-indicator"><span class="s4-icon" data-icon="bills"></span></span><span class="s4-nav-label">Bills</span></a>
+    <a class="s4-nav-item" href="#settings"><span class="s4-nav-indicator"><span class="s4-icon" data-icon="settings"></span></span><span class="s4-nav-label">Settings</span></a>
+  </nav>
+</main>
+</body>
+</html>

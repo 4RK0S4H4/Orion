@@ -36,9 +36,10 @@ function colorKit(M, glass) {
     /* Decisions 0113, 0114: the navigation's selected destination (nav bar, rail) is a strong accent highlight from the calm
        palette, tone 30 in light and 80 in dark, and its label and icon are the accent itself from the accent's own palette, very
        light (tone 90) on the deep highlight or very dark (tone 20) on the light one: colored, never white or black, 7:1 or more
-       on the highlight, which stands 3:1 or more from the bar. Without a seed the monochrome container serves (nav-bar.css).
-       check:accent proves it. */
-    var nav = function (o) { o['--s4-color-nav-selected'] = sel(dark ? 80 : 30); o['--s4-color-on-nav-selected'] = tone(dark ? 20 : 90); return o; };
+       on the highlight, which stands 3:1 or more from the bar. Without a seed Mono's where-you-are gray serves (nav-bar.css).
+       check:accent proves it. Decision 0130: that gray (--s4-color-current, tokens) is Mono's alone, so a seed unsets it and the
+       current step and page keep their own roles. */
+    var nav = function (o) { o['--s4-color-nav-selected'] = sel(dark ? 80 : 30); o['--s4-color-on-nav-selected'] = tone(dark ? 20 : 90); o['--s4-color-current'] = o['--s4-color-on-current'] = 'initial'; return o; };
     var ser = seriesFor(dark, c, s, tinted), put = function (o) { for (var k in ser) o[k] = ser[k]; return o; };
     if (tinted) { s['--s4-color-control'] = s.outline; return fabTints(put(nav(s)), c, tone); }
     var o = put(nav({})); ACCENT.forEach(function (k) { o[k] = s[k]; });
@@ -83,6 +84,7 @@ function colorKit(M, glass) {
   function rolesLD(L, D) {
     var css = Object.keys(L).map(function (k) {
       if (typeof L[k] === 'number') return k + ':' + Math.max(L[k], D[k]);   /* a glass tint is a number: light-dark() takes colors only, so the larger one serves both */
+      if (L[k] === 'initial') return k + ':initial';   /* unset (decision 0130): light-dark() of it would be invalid, not unset */
       return role(k) + ':light-dark(' + L[k] + ',' + D[k] + ')';
     }).join(';');
     /* tinted: the glass tints follow the tinted surfaces (a light or dark scope gets them as plain values in tokens.css) */

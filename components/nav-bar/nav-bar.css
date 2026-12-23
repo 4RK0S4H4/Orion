@@ -8,7 +8,8 @@
    </nav>
    80dp bar on surface-container. Each item: icon with a label-medium label under it. The current item has
    aria-current="page": a rounded highlight in the accent's strong container tone (--s4-color-nav-selected, decision 0113)
-   covers its icon and label, in --s4-color-on-nav-selected (0114), and slides and resizes from the previous item to it
+   covers its icon and label, in --s4-color-on-nav-selected (0114); in Mono, no seed, the mid gray of --s4-color-current and
+   --s4-color-on-current (decision 0130), apart from the black of what you pick. It slides and resizes from the previous item to it
    (nav-bar.js; without JS each current item shows a 56x32 pill around the icon).
    From 600 wide the items sit horizontally (icon beside label inside a 40dp pill), as Orion does on medium windows.
    Inside .s4-app the bar sticks to the bottom and pads for the home indicator. The badge slot is .s4-badge in the indicator. */
@@ -28,7 +29,7 @@
   .s4-nav-item {
     --_fg: var(--md-sys-color-on-surface-variant);
     --_icon-fg: var(--md-sys-color-on-surface-variant);
-    --_pill: var(--s4-color-nav-selected, var(--md-sys-color-primary-container));
+    --_pill: var(--s4-color-nav-selected, var(--s4-color-current));
     --_weight: var(--md-sys-typescale-label-medium-weight);
     display: flex;
     flex-direction: column;
@@ -57,16 +58,16 @@
   /* decision 0113: the selected label and icon sit on the strong highlight in its own text tone, 7:1 or more; under 600
      without the sliding highlight the label sits on the bar below the icon's pill, in on-surface */
   .s4-nav-item[aria-current]:not([aria-current="false"]) {
-    --_fg: var(--s4-color-on-nav-selected, var(--md-sys-color-on-primary-container));
+    --_fg: var(--s4-color-on-nav-selected, var(--s4-color-on-current));
     --_icon-fg: var(--_fg);
     --_weight: var(--md-sys-typescale-emphasized-label-medium-weight);
   }
   @container s4-nav-bar (width < 600px) {
-    .s4-nav-bar:not(:has(> .s4-nav-pill)) > .s4-nav-item[aria-current]:not([aria-current="false"]) { --_fg: var(--md-sys-color-on-surface); --_icon-fg: var(--s4-color-on-nav-selected, var(--md-sys-color-on-primary-container)); }
+    .s4-nav-bar:not(:has(> .s4-nav-pill)) > .s4-nav-item[aria-current]:not([aria-current="false"]) { --_fg: var(--md-sys-color-on-surface); --_icon-fg: var(--s4-color-on-nav-selected, var(--s4-color-on-current)); }
   }
   /* 0114: the real item keeps its color; the highlight's copy changes. Its focus ring is drawn inside the highlight, in the
      highlight's label color: the accent ring on the accent highlight was 1:1 to 1.5:1 (GitHub #33) */
-  :is(.s4-nav-bar, .s4-nav-rail-items):has(> .s4-nav-pill) > .s4-nav-item[aria-current]:not([aria-current="false"]) { --_fg: var(--md-sys-color-on-surface-variant); --_icon-fg: var(--_fg); --s4-focus-ring-color: var(--s4-color-on-nav-selected, var(--md-sys-color-on-primary-container)); --_ring-offset: calc(-1 * var(--s4-focus-ring-width)); }
+  :is(.s4-nav-bar, .s4-nav-rail-items):has(> .s4-nav-pill) > .s4-nav-item[aria-current]:not([aria-current="false"]) { --_fg: var(--md-sys-color-on-surface-variant); --_icon-fg: var(--_fg); --s4-focus-ring-color: var(--s4-color-on-nav-selected, var(--s4-color-on-current)); --_ring-offset: calc(-1 * var(--s4-focus-ring-width)); }
   .s4-nav-indicator {
     position: relative;
     display: inline-grid;
@@ -108,10 +109,10 @@
   .s4-nav-rail-items { position: relative; }
   .s4-nav-pill {
     z-index: 1;
-    color: var(--s4-color-on-nav-selected, var(--md-sys-color-on-primary-container));
+    color: var(--s4-color-on-nav-selected, var(--s4-color-on-current));
     user-select: none;
     --_wr: min(calc(var(--_wh) / 2), var(--s4-shape-nav-indicator), var(--_hl-cap, 9999px));   /* a pill at the default, the corner dial otherwise */
-    --_wf: var(--s4-color-nav-selected, var(--md-sys-color-primary-container));
+    --_wf: var(--s4-color-nav-selected, var(--s4-color-current));
   }
   /* a moving window (base.css): it slides and changes size by transform alone, its copies held still inside (issue #34) */
   .s4-nav-pill[data-animate] { transition: translate var(--s4-motion-ink); }

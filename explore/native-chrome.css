@@ -1,0 +1,86 @@
+/* The browser's own parts: lab drafts for the scrollbar and the text selection color (explore/native-chrome.html, round 135,
+   GitHub #36, phase 2 of docs/plans/browser-parts.md). Not part of Orion: nothing in components/ reads this. The scene is
+   explore/native-chrome-frame.html, which gets data-nc1 (question 1) or data-nc2 (question 2) on its <html>. Each option is
+   a draft scoped to those attributes, never a change to a component. Tokens only, Orion's components layer; nothing
+   outlined, no shadows, no fixed heights on controls. The numbers on the lab's cards are measured from these drafts in
+   Chromium (round notes, docs/history/round-0135/). */
+
+/* question 1, A: the pill's paint is a registered color, so a transition on the scroller can fade it (proven in CI before
+   the cards were written: see the round notes). A registered property is global, so it sits outside the layers. */
+@property --nc-thumb { syntax: '<color>'; inherits: true; initial-value: transparent; }
+
+@layer s4.components {
+  /* ---------- question 1: the scrollbar ---------- */
+  /* the pill's two paints: quiet (where you point or scroll; B at all times) and firm (on the bar itself, or dragging it);
+     on-surface mixed over whatever the scroller sits on, so it follows the page, a pane and the glass alike */
+  :root {
+    --nc-quiet: color-mix(in srgb, var(--md-sys-color-on-surface) 38%, transparent);
+    --nc-firm: color-mix(in srgb, var(--md-sys-color-on-surface) 62%, transparent);
+    --nc-tint: color-mix(in srgb, var(--md-sys-color-on-surface) 50%, transparent);
+  }
+  /* the components' thin paint (table, menu) turns ::-webkit-scrollbar off in Chromium (since 121), so every option starts
+     from the browser's own */
+  :root[data-nc1] .nc-scroll { scrollbar-width: auto; scrollbar-color: auto; }
+
+  /* A and B: Orion's own shape. A fixed 10px room (the width and height of a scrollbar are its thickness, whatever the
+     writing direction), a round pill inset 2px inside it, no arrows, no track; the track stops short of the rounded
+     corners, so the pill never reaches into one. Firm on the bar or while dragging, the pill 8px (the room never changes,
+     so nothing reflows). */
+  :root:is([data-nc1="A"], [data-nc1="B"]) .nc-scroll::-webkit-scrollbar { width: 10px; height: 10px; background: transparent; }
+  :root:is([data-nc1="A"], [data-nc1="B"]) .nc-scroll::-webkit-scrollbar-track { background: transparent; margin: calc(var(--nc-corner, 0px) / 2); }
+  :root:is([data-nc1="A"], [data-nc1="B"]) .nc-scroll::-webkit-scrollbar-thumb {
+    background: var(--nc-thumb); background-clip: padding-box;
+    border: 2px solid transparent; border-radius: var(--md-sys-shape-corner-full);
+    min-block-size: var(--s4-space-8); min-inline-size: var(--s4-space-8);
+  }
+  /* the thumb's own states in a selector with no combinator: Chromium matches a thumb's :hover or :active only on the
+     scroller's own compound (behind ":root " or any :is() it never does; proven in CI, round 135); the class is
+     written four times so the rule outweighs the pill's resting one above (:root, an attribute and a class). C's
+     scrollbar-color turns these parts off, so the rule only ever reaches A and B. */
+  .nc-scroll.nc-scroll.nc-scroll.nc-scroll::-webkit-scrollbar-thumb:hover, .nc-scroll.nc-scroll.nc-scroll.nc-scroll::-webkit-scrollbar-thumb:active { background-color: var(--nc-firm); border-width: 1px; }
+  :root:is([data-nc1="A"], [data-nc1="B"]) .nc-scroll::-webkit-scrollbar-button { display: none; }
+  :root:is([data-nc1="A"], [data-nc1="B"]) .nc-scroll::-webkit-scrollbar-corner { background: transparent; }
+
+  /* A: no pill at rest; it fades in (State) where the pointer is, and while that scroller scrolls (data-nc-scrolling, a
+     few lines of lab script: a wheel, a key, a finger), and fades out after */
+  :root[data-nc1="A"] .nc-scroll { --nc-thumb: transparent; transition: --nc-thumb var(--s4-motion-state); }
+  :root[data-nc1="A"] .nc-scroll:is(:hover, [data-nc-scrolling]) { --nc-thumb: var(--nc-quiet); }
+
+  /* B: the quiet pill is always there */
+  :root[data-nc1="B"] .nc-scroll { --nc-thumb: var(--nc-quiet); }
+
+  /* C: the browser's own scrollbar, only tinted (the standard property: its shape, arrows and size stay the system's) */
+  :root[data-nc1="C"] .nc-scroll { scrollbar-color: var(--nc-tint) transparent; }
+
+  /* ---------- question 2: the text selection ---------- */
+  /* A: the accent's selection tone, the soft accent tint rows wore before 0124 (secondary-container, its own words) */
+  :root[data-nc2="A"]::selection, :root[data-nc2="A"] ::selection { background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }
+  /* B: the strong neutral of tabs and rows (decision 0124): on-surface at 34% light, 25% dark, over what it sits on */
+  :root[data-nc2="B"]::selection, :root[data-nc2="B"] ::selection {
+    background: light-dark(color-mix(in srgb, var(--md-sys-color-on-surface) 34%, transparent), color-mix(in srgb, var(--md-sys-color-on-surface) 25%, transparent));
+    color: var(--md-sys-color-on-surface);
+  }
+  /* C: nothing, the system's */
+
+  /* ---------- the scene (explore/native-chrome-frame.html) ---------- */
+  .nc { margin: 0; block-size: 100dvh; display: grid; grid-template-rows: auto minmax(0, 1fr); overflow: hidden; }
+  .nc-bar { display: flex; align-items: center; gap: var(--s4-space-2); padding: var(--s4-space-2) var(--s4-space-3); }
+  .nc-bar h1 { margin: 0; font-size: var(--md-sys-typescale-title-medium-size); line-height: var(--md-sys-typescale-title-medium-line-height); font-weight: var(--md-sys-typescale-title-medium-weight); }
+  .nc-main { display: grid; grid-template-rows: minmax(0, 1fr); min-block-size: 0; }
+  .nc-screen { display: none; min-block-size: 0; }
+  :root[data-ncs="scroll"] .nc-screen[data-screen="scroll"] { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s4-space-3); padding: 0 var(--s4-space-3) var(--s4-space-3); }
+  :root[data-ncs="select"] .nc-screen[data-screen="select"] { display: flex; flex-direction: column; gap: var(--s4-space-3); padding: 0 var(--s4-space-3) var(--s4-space-3); }
+  .s4-pane.nc-list { --nc-corner: var(--md-sys-shape-corner-large); overflow: auto; min-block-size: 0; padding: var(--s4-space-1); overscroll-behavior: contain; }
+  .nc-side { display: grid; grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s4-space-3); min-block-size: 0; }
+  .nc-over { position: relative; min-block-size: 0; border-radius: var(--md-sys-shape-corner-large); overflow: hidden; }
+  .nc-photo { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: cover; }
+  .s4-menu.nc-menu { --nc-corner: var(--s4-shape-menu); position: absolute; inset: var(--s4-space-2); margin: 0; inline-size: auto; block-size: calc(100% - 2 * var(--s4-space-2)); max-inline-size: none; max-block-size: none; overflow: auto; overscroll-behavior: contain; }
+  .s4-code.nc-code { display: flex; flex-direction: column; min-block-size: 0; margin: 0; }
+  .nc-code > pre { --nc-corner: var(--md-sys-shape-corner-large); flex: 1; min-block-size: 0; overflow: auto; }
+  .nc-text { margin: 0; max-inline-size: 60ch; font-size: var(--md-sys-typescale-body-large-size); line-height: var(--md-sys-typescale-body-large-line-height); }
+  .nc-sel-pane { display: flex; flex-direction: column; gap: var(--s4-space-2); }
+  .nc-sel-pane > p { margin: 0; }
+  /* a drawn pointer for the recorded clips (screenshots carry no cursor): only with ?cursor in the address */
+  .nc-cursor { position: fixed; inset-block-start: 0; inset-inline-start: 0; z-index: 10; inline-size: 13px; block-size: 20px; pointer-events: none; background: var(--md-sys-color-surface); clip-path: polygon(0 0, 0 100%, 31% 79%, 52% 100%, 75% 94%, 56% 68%, 100% 68%); }
+  .nc-cursor::after { content: ''; position: absolute; inset: 0; background: var(--md-sys-color-on-surface); clip-path: polygon(10% 10%, 10% 80%, 33% 64%, 54% 88%, 64% 85%, 45% 59%, 78% 59%); }
+}
