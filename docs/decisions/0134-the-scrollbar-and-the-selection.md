@@ -84,7 +84,7 @@ The page checker, in its 1280 pass with a desktop's classic scrollbars (`native.
 10px (`bad-scrollbar-system.html`: an app's `scrollbar-color`), a scroller that scrolls up and down with no bar at all
 (`bad-scrollbar-hidden.html`), the pill under the pointer under 3:1 on what it sits on (`bad-scrollbar-faint.html`, measured on
 screen), a room that changes under the pointer, the pill inside a rounded corner (`bad-scrollbar-corner.html`), selected words
-under 4.5:1 or a fill under 1.15:1 from what it sits on (`bad-selection-faint.html`); warns on a selection that is not the
+under 4.5:1 or a fill under 1.15:1 from the page or a pane it sits on (on a card, a bar or a band the words carry it) (`bad-selection-faint.html`); warns on a selection that is not the
 theme's (`loud-selection-color.html`). Its lint of the app's own CSS errors on a painted track (`bad-scrollbar-track.html`),
 scrollbars hidden for the whole page, and a scrollbar room that grows on hover (`bad-scrollbar-grow.html`); warns on
 `scrollbar-color` or `scrollbar-width: thin` (`loud-scrollbar-thin.html`, which `check:motion` fails as a component's).

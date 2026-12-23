@@ -44,7 +44,7 @@ The scrollbar and the selection (decision 0134, in the same 1280 pass): it fails
 room (an app's `scrollbar-color`, `scrollbar-width` or own `::-webkit-scrollbar` size brings the browser's bar back), a pane that
 scrolls up and down with no scrollbar at all, the pill under the pointer under 3:1 on what it sits on, a room that changes under
 the pointer, a pill that starts inside a rounded scroller's corner (set `--s4-scrollbar-clear: calc(<corner> / 2)` on a rounded
-scroller of your own), and selected words under 4.5:1 on their fill or a selection fill under 1.15:1 from what it sits on. Its
+scroller of your own), and selected words under 4.5:1 on their fill or a selection fill under 1.15:1 from the page or a pane it sits on. Its
 lint fails a painted scrollbar track, every scrollbar hidden and a scrollbar room that grows on hover; it warns on
 `scrollbar-color` or `scrollbar-width: thin` in the app's CSS and on a `::selection` that is not the theme's selection tone.
 `data-scrollbar="system"` on a region is the way to the browser's own scrollbars on purpose.

@@ -26,7 +26,7 @@
                          theirs behind an edge fade, and the rail's items scroll without one: those are Orion's own)
        scrollbar faint   the pill under the pointer is under 3:1 on what it sits on (something you can drag)
        scrollbar corner  the pill reaches into a rounded scroller's corner (--s4-scrollbar-clear keeps the track short of it)
-       selection faint   selected words under 4.5:1 on their fill, or a fill under 1.15:1 from what it sits on
+       selection faint   selected words under 4.5:1 on their fill, or a fill under 1.15:1 from the page or a pane it sits on
      warnings
        selection color   a selection that is not the theme's selection tone (secondary-container), or the browser's own
    (and in check.mjs's lint of the app's own CSS: a track painted, scrollbars hidden for the whole page, a room that grows
@@ -159,12 +159,14 @@ function selectionAudit() {
   }
   for (const e of picked) {
     const s = getComputedStyle(e, '::selection'), fill0 = rgba(s.backgroundColor);
-    const probe = document.createElement('span'); probe.style.cssText = 'position:absolute;background:var(--md-sys-color-secondary-container)'; e.appendChild(probe);
-    const theme = rgba(getComputedStyle(probe).backgroundColor); probe.remove();
+    const tone = (role) => { const probe = document.createElement('span'); probe.style.cssText = `position:absolute;background:var(--md-sys-color-${role})`; e.appendChild(probe); const c = rgba(getComputedStyle(probe).backgroundColor); probe.remove(); return c; };
+    const theme = tone('secondary-container'), grounds = [tone('surface'), tone('surface-container-low')];
     if (fill0[3] === 0) { warnings.push(`selected words in ${name(e)} take the browser's own highlight (system blue, differing per device): Orion paints ::selection in the theme's selection tone (secondary-container with its words); a page that resets it gives the browser's back (decision 0134) (selection color)`); continue; }
     const g = ground(e), fill = over(fill0, g), words = over(rgba(s.color), fill), w = ratio(words, fill), f = ratio(fill, g);
     if (w < 4.5) errors.push(`selected words in ${name(e)} are ${w.toFixed(2)}:1 on their fill (${s.color} on ${s.backgroundColor}), under 4.5:1: a selection must stay readable; Orion's is secondary-container with its own words (decision 0134) (selection faint)`);
-    else if (f < 1.15) errors.push(`selected text in ${name(e)} is ${f.toFixed(2)}:1 from what it sits on (${s.backgroundColor}), under 1.15:1: you cannot see what you selected; Orion's is secondary-container (decision 0134) (selection faint)`);
+    /* the fill stands off the page and a pane (what check:accent proves for every scheme); on a raised or colored surface (a
+       card, a bar, a band) the words carry it */
+    else if (f < 1.15 && grounds.some((c) => c.slice(0, 3).every((v, i) => Math.abs(v - g[i]) <= 3))) errors.push(`selected text in ${name(e)} is ${f.toFixed(2)}:1 from what it sits on (${s.backgroundColor}), under 1.15:1: you cannot see what you selected; Orion's is secondary-container (decision 0134) (selection faint)`);
     else if (fill0.slice(0, 3).some((v, i) => Math.abs(v - theme[i]) > 2) || fill0[3] < 0.99) warnings.push(`selected text in ${name(e)} is ${s.backgroundColor}, not the theme's selection tone (secondary-container, ${getComputedStyle(document.documentElement).getPropertyValue('--md-sys-color-secondary-container').trim()} here): selected words wear the accent's selection tone with any seed, a light gray in Mono (decision 0134) (selection color)`);
     if (errors.length + warnings.length >= 3) break;
   }
@@ -206,17 +208,17 @@ export async function scrollbarAudit(page) {
   const lum = (p) => { const f = (v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(p[0]) + 0.7152 * f(p[1]) + 0.0722 * f(p[2]); };
   const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
   for (const s of paint) {
-    const st = await page.evaluate((i) => { const e = i < 0 ? document.scrollingElement : document.querySelector(`[data-s4-probe-bar="${i}"]`); const y = e.scrollTop; e.scrollTop = 0; return y; }, s.i);
+    const st = await page.evaluate((i) => { const e = i < 0 ? document.scrollingElement : document.querySelector(`[data-s4-probe-bar="${i}"]`); const y = e.scrollTop; e.scrollTo({ top: 0, behavior: 'instant' }); return y; }, s.i);
     await frame(page, 2);
     const clear = await page.evaluate((i) => i < 0 ? 0 : parseFloat(getComputedStyle(document.querySelector(`[data-s4-probe-bar="${i}"]`)).getPropertyValue('--s4-scrollbar-clear')) || 0, s.i);
     const gx = s.rtl ? s.x0 : s.x1 - tok, top = Math.max(0, s.y0), bottom = Math.min(s.y1, vh - 1);
     const track = s.y1 - s.y0 - 2 * clear, thumb = Math.max(32, track * s.ch / s.sh);
     const ty = Math.round(s.y0 + clear + 8), ry = Math.round(s.y0 + clear + thumb + 8);
-    if (ry > s.y1 - clear - 4 || ty < 0 || ry > vh - 5) { await page.evaluate(([i, y]) => { const e = i < 0 ? document.scrollingElement : document.querySelector(`[data-s4-probe-bar="${i}"]`); e.scrollTop = y; }, [s.i, st]); continue; }
+    if (ry > s.y1 - clear - 4 || ty < 0 || ry > vh - 5) { await page.evaluate(([i, y]) => { const e = i < 0 ? document.scrollingElement : document.querySelector(`[data-s4-probe-bar="${i}"]`); e.scrollTo({ top: y, behavior: 'instant' }); }, [s.i, st]); continue; }
     const cx = Math.round(gx + tok / 2);
     /* only where nothing lies over the bar (a floating bar or button over a pane's edge would be measured instead) */
     const mine = await page.evaluate(([i, x, ys]) => ys.every((y) => { const h = document.elementFromPoint(x, y); return i < 0 || h === document.querySelector(`[data-s4-probe-bar="${i}"]`); }), [s.i, cx, [ty, ry]]);
-    if (!mine) { await page.evaluate(([i, y]) => { const e = i < 0 ? document.scrollingElement : document.querySelector(`[data-s4-probe-bar="${i}"]`); e.scrollTop = y; }, [s.i, st]); continue; }
+    if (!mine) { await page.evaluate(([i, y]) => { const e = i < 0 ? document.scrollingElement : document.querySelector(`[data-s4-probe-bar="${i}"]`); e.scrollTo({ top: y, behavior: 'instant' }); }, [s.i, st]); continue; }
     await page.mouse.move(cx - 30, ty); await page.mouse.move(cx, ty, { steps: 3 }); await page.mouse.move(cx, ty + 1);
     await frame(page, 3);
     const room = await page.evaluate((i) => { if (i < 0) return innerWidth - document.documentElement.clientWidth; const e = document.querySelector(`[data-s4-probe-bar="${i}"]`), cs = getComputedStyle(e); return Math.round(e.offsetWidth - e.clientWidth - (parseFloat(cs.borderLeftWidth) || 0) - (parseFloat(cs.borderRightWidth) || 0)); }, s.i);
@@ -230,7 +232,7 @@ export async function scrollbarAudit(page) {
       if (ky > top + 1 && ratio(at(kx, ky), pill) < 1.5) out.push(`${s.name}'s scrollbar reaches into its rounded corner (${s.radius}px): the pill starts in the curve, a square end in a round shape. Orion's rounded scrollers keep the track short of it with --s4-scrollbar-clear (half the corner); set it on a rounded scroller of your own (decision 0134) (scrollbar corner)`);
     }
     await page.mouse.move(2, vh - 10);
-    await page.evaluate(([i, y]) => { const e = i < 0 ? document.scrollingElement : document.querySelector(`[data-s4-probe-bar="${i}"]`); e.scrollTop = y; }, [s.i, st]);
+    await page.evaluate(([i, y]) => { const e = i < 0 ? document.scrollingElement : document.querySelector(`[data-s4-probe-bar="${i}"]`); e.scrollTo({ top: y, behavior: 'instant' }); }, [s.i, st]);
   }
   await page.evaluate(() => document.querySelectorAll('[data-s4-probe-bar]').forEach((e) => e.removeAttribute('data-s4-probe-bar')));
   return out;
