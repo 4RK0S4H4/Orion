@@ -1057,6 +1057,7 @@
   "data-more",
   "data-motion",
   "data-msg",
+  "data-msg-length",
   "data-msg-max",
   "data-msg-min",
   "data-msg-number",

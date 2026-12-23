@@ -30,7 +30,9 @@ actions. Cards are content surfaces: always solid, never glass.
 | `disabled` / `aria-disabled="true"` | container at 38%, content on-surface at 38% | — |
 
 **When to use what:** **elevated** to lift a card off a busy page; **filled** for quiet grouping, and
-when cards sit on a surface of the same color or in dense grids. For a section of settings or a form, use a [pane](../pane/) instead.
+when cards sit on a surface of the same color or in dense grids. For a section of settings or a form, use a [pane](../pane/) instead. On a website the site bundle styles no pane:
+a site's form or group sits in a filled card (`data-variant="filled"` with a `.s4-card-body`), or the page moves to the
+lean core and the sitekit pack, which has panes (`sites.md`, "A site page with an app part").
 
 **A row inside a card** (GitHub #23): a card's parts stack, so a title beside a meter, or a figure beside its trend, is a
 row in the card's body; the part that fills the rest takes `flex: 1`. Don't make the card itself a row

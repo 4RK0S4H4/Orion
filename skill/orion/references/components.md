@@ -310,7 +310,9 @@ needs bottom padding. Size classes are container queries on `.s4-app`, so the sh
 **Behaviour (`app.js`):** the nav bar and rail of one app stay in sync (same index). With views, a destination change
 runs the shared axis transition (old view slides 30px toward where you came from and fades; new one slides in from the
 side you're heading, spatial spring for movement, effects for fades), scrolls to the top and fires
-`s4-change { view, previous }` on `.s4-app`. `S4.app.go(app, 'bills')` switches from code and moves focus to the new view (a region named by its `data-title`, never a field), so a shortcut such as mod+comma lands you there; a switch from the navigation keeps focus on the navigation item (decision 0065).
+`s4-change { view, previous }` on `.s4-app`. Every other component's `s4-change` (a button group, a list, a tag input)
+bubbles up to the same `.s4-app`, so a listener there reads only events that carry a view:
+`app.addEventListener('s4-change', (e) => { if (e.target === app && e.detail.view) show(e.detail.view); })`. `S4.app.go(app, 'bills')` switches from code and moves focus to the new view (a region named by its `data-title`, never a field), so a shortcut such as mod+comma lands you there; a switch from the navigation keeps focus on the navigation item (decision 0065).
 
 **Do**
 - Use the same destinations, in the same order, in the nav bar and the rail.
@@ -454,7 +456,7 @@ an order, a profile, a document, a step-by-step task.
 | `data-title` | `.s4-subpage` | the top app bar title while it is open |
 | `data-page-open="name"` | any control | opens that page; `data-page-id` and `data-page-title` say which item and what to call it |
 | `data-page-back` | any control | goes back one level (the top app bar's Back button is added for you) |
-| `data-detail-title` | `.s4-split` | the bar title when the split shows its detail on a phone (it goes one level in the same way) |
+| `data-detail-title` | `.s4-split` | the bar title when the split shows its detail on a phone (it goes one level in the same way). It is read once, as the split opens: set it before (a listbox's own `s4-change` runs before the split's click opens it, so set it there, or set it and then call `S4.split.open(split, true)`). Changing it while the detail shows does not change the bar |
 
 Script: `S4.pages.open(app, name, { id, title })`, `S4.pages.back(app)`, `S4.pages.home(app)` (all the way out),
 `S4.pages.current(app)` gives `{ name, id }` or `null`. The page fires `s4-open { id, from }` just before it shows:
@@ -1252,6 +1254,7 @@ S4.commands.menu('row-menu', ['edit.copy', 'edit.rename', '-', 'edit.delete']); 
 | `enabled()` | False greys it out everywhere and stops its shortcut |
 | `type: 'check' \| 'radio'`, `checked()`, `radio` | A check item, or one of a radio group (`radio` names the group) |
 | `palette: false` | Keep it out of the palette (radio items, recent files) |
+| `paletteLabel` | A check or radio command's words in the palette, where its state does not show (a string, or a function that returns one): `Word Wrap` in the menu, `paletteLabel: () => wrap ? 'Turn Word Wrap Off' : 'Turn Word Wrap On'` in the palette |
 
 | Menu item form | What |
 |---|---|
@@ -1271,7 +1274,7 @@ S4.commands.menu('row-menu', ['edit.copy', 'edit.rename', '-', 'edit.delete']); 
 | `S4.commands.native(name)` | The menu as plain data (`{ label, submenu }`, `{ id, label, accelerator, enabled, type, checked }`, `{ type: 'separator' }`) with Electron-style accelerators (`CmdOrCtrl+S`), for a shell's native menu (see the Orion repo's [`examples/`](https://github.com/4RK0S4H4/Orion/tree/main/examples), not in the skill) |
 | `S4.commands.accelerator('mod+s')` | `CmdOrCtrl+S` |
 | `[data-cmd="id"]` | Clicking runs it; label, disabled, `aria-pressed` (check commands) and an empty `<kbd class="s4-kbd">` follow the command |
-| `[data-cmd][data-cmd-plain]` | Runs a check command without showing its state: a panel's own Close button (it runs `view.inspector` but is an action, not a pressed toggle in the accent) |
+| `[data-cmd][data-cmd-plain]` | Runs a check or radio command without showing its state. A button with `data-cmd` naming a check or radio command becomes a pressed toggle (`aria-pressed` follows `checked()`), which is right for a toolbar's Bold and wrong for a button that only goes somewhere: a panel's own Close button (it runs `view.inspector`), or a status bar button that runs a radio command such as `go.inbox`. Give those `data-cmd-plain` |
 | Events on `document` | `s4-command { command, context }` after one runs; `s4-commands` when the list or a state changed |
 
 **When to use:** every app with more than a handful of actions, and every desktop app. Write the app's actions once
@@ -1438,7 +1441,9 @@ actions. Cards are content surfaces: always solid, never glass.
 | `disabled` / `aria-disabled="true"` | container at 38%, content on-surface at 38% | — |
 
 **When to use what:** **elevated** to lift a card off a busy page; **filled** for quiet grouping, and
-when cards sit on a surface of the same color or in dense grids. For a section of settings or a form, use a [pane](#pane) instead.
+when cards sit on a surface of the same color or in dense grids. For a section of settings or a form, use a [pane](#pane) instead. On a website the site bundle styles no pane:
+a site's form or group sits in a filled card (`data-variant="filled"` with a `.s4-card-body`), or the page moves to the
+lean core and the sitekit pack, which has panes (`sites.md`, "A site page with an app part").
 
 **A row inside a card** (GitHub #23): a card's parts stack, so a title beside a meter, or a figure beside its trend, is a
 row in the card's body; the part that fills the rest takes `flex: 1`. Don't make the card itself a row
@@ -2489,6 +2494,21 @@ Script: `S4.states.set(el, 'ready')`, `S4.states.get(el)`, and `S4.states.load(e
 promise runs, then `ready`, `empty` when it resolves to `[]` or `{ empty: true }`, `error` when it rejects.
 Event: `s4-state { state, previous }`.
 
+**Drawing what loaded:** `load` switches parts the moment the promise you pass settles, so the ready part fades in before
+any `.then()` you chain on what `load` returns runs. Draw inside the promise you pass, and let it resolve to the rows (an
+empty array shows the empty part):
+`S4.states.load(list, fetch(url).then((r) => r.json()).then((rows) => { draw(rows); return rows; }))`.
+The promise `load` returns resolves with the same value and **passes a failure on**: after the error part shows, it
+rejects with the same error. End the chain with `.catch(() => {})` (or your own logging), or a failed load is also an
+unhandled rejection in the console, which the page checker counts.
+
+**Read out:** the container is a polite live region (`aria-live="polite"`, set by the script unless the page wrote its
+own `aria-live`), so a part that arrives is announced. Content that changes on its own or is re-drawn often (a running
+job's figures, a clock, a thread or a list whose counts change) would be read out every time: write `aria-live="off"` on
+that `.s4-states` (the script keeps it) and say what matters with `S4.util.say('1 new message from Ana')`. Add a new
+item (a message, a row) by appending it to the list, not by re-drawing the whole list with `innerHTML`, so the reader's
+place and focus stay where they were.
+
 **When to use what**
 - **Loading:** skeleton rows shaped like the content (never a spinner on an empty page). Under about 300ms show nothing.
 - **Empty:** say what will appear here and offer the action that fills it.
@@ -2769,7 +2789,7 @@ A small set of chart styles drawn from the tokens, with the reading aids built i
 | `data-labels` | comma-separated category names |
 | `data-values` / `data-name` | one series and what it is called |
 | `data-series` | JSON: `[{ "name": "…", "values": […] }]`, six series at most |
-| `data-format` | `number` (default), `currency:USD`, `percent` |
+| `data-format` | `number` (default), `currency:USD`, `percent` (values are fractions, as `Intl.NumberFormat` takes them: `0.42` shows 42%, `42` shows 4,200%) |
 | `data-total-label` | the word under a donut's total |
 | `data-no-table` | drops the Table button (only when the numbers are shown elsewhere on the page) |
 
@@ -3025,7 +3045,7 @@ Four marks, all filled (nothing outlined, nothing hatched):
 | `data-week-start` | `0` Sunday, `1` Monday | 0 |
 | `data-min`, `data-max` | `YYYY-MM`: how far you can page | — |
 | `data-week` | one week as a joined track; `YYYY-MM-DD` names a day in it (empty: this week) | — |
-| `data-icons` | JSON, date to an icon name under that day (its words in `data-mark-labels`) | — |
+| `data-icons` | JSON, date to an icon name under that day. Its words are in `data-mark-labels`, keyed by the icon's name: `data-icons='{"2026-12-14":"tick"}' data-mark-labels='{"tick":"Every habit done"}'` | — |
 
 Tapping a day presses it and fires `s4-select` (`{ date, marks }`); show what is on that day right below the month
 (placement ladder: in place first). Paging fires `s4-month` (`{ month, week }`). `S4.month.set(el, { month, week, icons, marks, today })`,
@@ -3507,7 +3527,7 @@ not an app: no app shell, no nav bar. Big type is fluid and the space between se
 
 - **A product or project home page:** `landing.html`. One split hero, proof, how it works, the rest, one accent band.
 - **A studio, portfolio or about page:** `site.html` (stacked hero, work as figures, services, contact).
-- **Plans:** `pricing.html`. **Writing:** `blog.html` for the index, `article.html` for each post. **Help:** `docs.html`.
+- **Plans:** `pricing.html`. **Writing:** `blog.html` for the index; each post is a site page too (`body.s4-site`, the site header, a text hero and `.s4-prose` at reading width: the skill's `sites.md`, "A post"). `article.html` is an app's own reading page (help, release notes inside an app). **Help:** `docs.html`.
 - An app's own screens stay in the app shell; a site never uses the nav bar or rail.
 
 **Do**
@@ -3604,9 +3624,23 @@ Forms that behave. Layout classes plus a script that gets the timing right.
 | Submit with problems | every problem is shown, the first is scrolled into view, nothing is sent; `s4-invalid { fields }` |
 | Submit when fine | `s4-submit { values }` (call `preventDefault()` to handle it yourself) |
 | `data-autosave` on the form | `s4-save { values, done(ok), wait() }` after a change settles; `.s4-form-status` reads "Saving…" then "Saved" |
-| Messages | `data-msg-required`, `-type`, `-pattern`, `-min`, `-max`, `-length`, or `data-msg` on the control |
+| Messages | `data-msg-required`, `-type`, `-pattern`, `-min`, `-max`, `-length`, or `data-msg` on the control. The names follow the problem, not the attribute: `minlength` and `maxlength` both read `data-msg-length` (`data-msg-min` and `data-msg-max` win over it for a value that is too short or too long), `min` reads `data-msg-min`, `max` `data-msg-max`. An unknown name (`data-msg-minlength`) is silently ignored |
 
 Script: `S4.form.validate(form)`, `S4.form.values(form)`, `S4.form.saved(form, 'Saved')`.
+
+**A rule the browser cannot check** (passwords that must match, an expiry in the past, a code the server refused): set it
+on the control with the browser's own `setCustomValidity(message)`, and clear it with `setCustomValidity('')`. The form
+then treats it like any other problem: shown on leaving the field and on submit, under the field, in Orion's words, and
+`s4-submit` waits until it is cleared. Set it before the check runs, in the control's `input` or `change` handler:
+
+```js
+repeat.addEventListener('input', () => repeat.setCustomValidity(repeat.value === pass.value ? '' : 'The passphrases don’t match.'));
+```
+
+Your message shows unless the control also has a catch-all `data-msg`, which wins. A server's answer after submit goes
+straight onto the field: `field.setAttribute('data-error', 'That code has expired. Ask for a new one.')`. Listen for
+`s4-submit`, never the form's own `submit`: the form checks itself on submit, and a `submit` handler of yours may run
+before it.
 
 **When to use what**
 - A form you send (sign up, checkout, a new record): a submit button, errors on blur.
@@ -4093,7 +4127,9 @@ beside the stars.
 ## Date Picker
 
 A date field opens a glass calendar instead of the browser's own picker (decision 0043). The markup stays native, so
-forms, `min`, `max` and pages without scripts keep working.
+forms, `min`, `max` and pages without scripts keep working. It lives in the **inputs pack** (`orion.inputs.min.css` and
+`.js`) and the full bundle: a lean page with an `<input type="date">` links the inputs pack, or the browser's own picker
+comes back.
 
 ```html
 <div class="s4-text-field"><label for="due">Due Date</label><input id="due" type="date" min="2026-01-01" max="2027-12-31"></div>
@@ -4803,8 +4839,13 @@ A message that stays on the page until it is handled or dismissed. Not a toast; 
 
 | Attribute | Values | Default |
 |---|---|---|
-| `data-tone` | `primary`, `secondary`, `tertiary`, `error` | neutral |
+| `data-tone` | `error`, `warning`, `info`, `success` (the status tones: an error or a warning that needs action, a plain fact, something done), or `primary`, `secondary`, `tertiary` (the accent's containers, for a banner about the product itself) | neutral |
 | `data-dismiss` | on a button inside: fades the banner out and fires `s4-close` | — |
+
+**Showing one:** a banner that comes in while the page is open opens in place and pushes what is below it (Reveal):
+`banner.hidden = false; S4.transition.reveal(banner, { open: true });`. Never just unhide it, which makes the page jump
+(decision 0093). A banner that is there when the page loads needs nothing. To take one away from script, close it the
+same way and hide it when the motion is done: `S4.transition.reveal(banner, { open: false }).then((done) => { if (done) { banner.hidden = true; S4.transition.restore(banner); } })`.
 
 **When to use what:** Use a banner for something that affects the whole page or account and stays true until acted on. Use a snackbar for the result of an action.
 

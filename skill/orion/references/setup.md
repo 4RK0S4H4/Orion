@@ -119,6 +119,13 @@ last destination. Keep one shell (`.s4-app`) per page. The shell writes its own 
 - Window classes are container queries on `.s4-app`: compact < 600 (nav bar), medium 600–839 (nav bar), expanded ≥ 840
   (rail). A one-screen tool drops both navs and keeps the top app bar.
 - Markup works without app code: `orion.js` wires every component on load and anything added later.
+- **When components are ready:** `orion.js` wires the page on `DOMContentLoaded` (or on the next task, if it loads after
+  the page has finished parsing), then each element added later as it arrives. A script at the end of `<body>` runs
+  before `DOMContentLoaded`, so there a tag input, a time field or a button group has no value yet (`S4.tagInput.values()`
+  is `[]`, `S4.timeField.value()` and `S4.buttonGroup.value()` are `null`). Start the app in
+  `addEventListener('DOMContentLoaded', start)` written after the `orion.js` tag: listeners run in the order they were
+  added, so Orion's runs first and every component is wired when `start` runs (the site templates do this; the app templates read no component value at start). `S4.theme.restore`
+  and `S4.*.set` calls that only write may run at once. There is no ready event.
 - **Page width:** `data-width="reading"` (720) on `.s4-content` or a view for text, forms, settings and sign-in;
   `data-width="wide"` (1600) for tables, boards and editors; the default (1200) for dashboards.
 - **Two panes:** `.s4-split` (list-detail, the default) or `.s4-split[data-layout="supporting"]`, side by side from 840.

@@ -475,3 +475,97 @@ Light values are shown; a second value is dark mode. Color roles also change wit
 | Token | Value | Dark | Notes |
 |---|---|---|---|
 | `--s4-icon-duo-opacity` | 0.42 | 0.38 | Opacity of the faded half of a duotone icon. |
+
+## Status and app colors
+
+| Token | Value | Dark | Notes |
+|---|---|---|---|
+| `--s4-color-success` | #146c40 | #62d39b | Positive status text and icons on surfaces. |
+| `--s4-color-success-container` | #d7f2e1 | #173a2a | Positive status fill (status pill, banner). |
+| `--s4-color-on-success-container` | #0b4429 | #b9f0d2 |  |
+| `--s4-color-warning` | #7d5200 | #f0bb4a | Warning status text and icons on surfaces. |
+| `--s4-color-warning-container` | #fbe7b5 | #43320d |  |
+| `--s4-color-on-warning-container` | #4d3200 | #ffe3a6 |  |
+| `--s4-color-info` | #0b5cbc | #8ab6ff | Informational status text and icons on surfaces. |
+| `--s4-color-info-container` | #dbe7fd | #172f52 |  |
+| `--s4-color-on-info-container` | #0a376f | #d5e4ff |  |
+| `--s4-color-badge` | #d93025 | #d93025 | Count badges and notification dots: one clear red in both modes (decision 0043). |
+| `--s4-color-on-badge` | #ffffff | #ffffff |  |
+| `--s4-color-window-close` | #c42b1c | #c42b1c | Close in a frameless window's own controls, on hover and press: Windows' own Close red, the same in both modes with a white mark (decision 0086). Never at rest. |
+| `--s4-color-on-window-close` | #ffffff | #ffffff |  |
+| `--s4-color-control` | #858585 | #787878 | An empty control (unchecked checkbox, unselected radio): a neutral that keeps 3:1 against the surfaces controls sit on (decision 0044). |
+| `--s4-color-current` | #535353 | #a1a1a1 | Where you are, in Mono only (decision 0130, the owner's A in the Selection in Mono lab): the navigation's highlight, the current step and the current page take this mid gray, so they stand apart from what you pick (the inverted pill, inverse-surface) and the filled main button (primary), as an accent does. on-surface at 74% into the page in light, 66% in dark. A seed writes it as initial (color-kit), so with an accent each part keeps its own accent or neutral role. |
+| `--s4-color-on-current` | #ffffff | #0e0e0e | Words and icons on --s4-color-current: the page's own white or black, 7:1 or more (decision 0130). |
+
+## Charts and categories (decision 0060)
+
+| Token | Value | Dark | Notes |
+|---|---|---|---|
+| `--s4-chart-1` | #2a78d6 | #3987e5 | Chart series 1 (blue). Fixed order, never cycled; validated for color-blind separation on Orion surfaces. |
+| `--s4-chart-2` | #eb6834 | #d95926 | Chart series 2 (orange). Fixed order, never cycled; validated for color-blind separation on Orion surfaces. |
+| `--s4-chart-3` | #1baf7a | #199e70 | Chart series 3 (aqua). Fixed order, never cycled; validated for color-blind separation on Orion surfaces. |
+| `--s4-chart-4` | #eda100 | #c98500 | Chart series 4 (yellow). Fixed order, never cycled; validated for color-blind separation on Orion surfaces. |
+| `--s4-chart-5` | #e87ba4 | #d55181 | Chart series 5 (magenta). Fixed order, never cycled; validated for color-blind separation on Orion surfaces. |
+| `--s4-chart-6` | #008300 | #0ca30c | Chart series 6 (green). Fixed order, never cycled; validated for color-blind separation on Orion surfaces. |
+| `--s4-category-1` | var(--s4-chart-1) |  | Category 1 (blue), decision 0060: the same color as chart series 1, named for what is not a chart: tags, desks, revision colors, a calendar's kinds of booking, drawn artwork. Always named in words beside it; never text color. |
+| `--s4-category-2` | var(--s4-chart-2) |  | Category 2 (orange), decision 0060: the same color as chart series 2, named for what is not a chart: tags, desks, revision colors, a calendar's kinds of booking, drawn artwork. Always named in words beside it; never text color. |
+| `--s4-category-3` | var(--s4-chart-3) |  | Category 3 (green), decision 0060: the same color as chart series 3, named for what is not a chart: tags, desks, revision colors, a calendar's kinds of booking, drawn artwork. Always named in words beside it; never text color. |
+| `--s4-category-4` | var(--s4-chart-4) |  | Category 4 (amber), decision 0060: the same color as chart series 4, named for what is not a chart: tags, desks, revision colors, a calendar's kinds of booking, drawn artwork. Always named in words beside it; never text color. |
+| `--s4-category-5` | var(--s4-chart-5) |  | Category 5 (pink), decision 0060: the same color as chart series 5, named for what is not a chart: tags, desks, revision colors, a calendar's kinds of booking, drawn artwork. Always named in words beside it; never text color. |
+| `--s4-category-6` | var(--s4-chart-6) |  | Category 6 (deep green), decision 0060: the same color as chart series 6, named for what is not a chart: tags, desks, revision colors, a calendar's kinds of booking, drawn artwork. Always named in words beside it; never text color. |
+
+## Code syntax
+
+| Token | Value | Dark | Notes |
+|---|---|---|---|
+| `--s4-syntax-keyword` | #7140b0 | #bb93fe | Keywords and operators that are words (if, return, const, def). |
+| `--s4-syntax-string` | #06691b | #65b969 | Strings and template text. |
+| `--s4-syntax-number` | #8d4807 | #f28e42 | Numbers, booleans and other literal constants. |
+| `--s4-syntax-comment` | #525b69 | #9ea8b7 | Comments (also set in italic, so they never rely on color alone). |
+| `--s4-syntax-function` | #0159af | #67aafd | Function and method names. |
+| `--s4-syntax-type` | #0c6465 | #33b8b8 | Types, classes, tag names. |
+| `--s4-syntax-property` | #a12f4c | #fc8197 | Properties, attributes, keys and CSS properties. |
+
+## Density
+
+| Token | Value | Dark | Notes |
+|---|---|---|---|
+| `--s4-density-compact-touch-target` | 32px |  |  |
+| `--s4-density-compact-button` | 32px |  |  |
+| `--s4-density-compact-button-small` | 28px |  |  |
+| `--s4-density-compact-icon-button` | 32px |  |  |
+| `--s4-density-compact-chip` | 28px |  |  |
+| `--s4-density-compact-text-field` | 40px |  |  |
+| `--s4-density-compact-list-item-one-line` | 40px |  |  |
+| `--s4-density-compact-list-item-two-line` | 56px |  |  |
+| `--s4-density-compact-list-item-three-line` | 72px |  |  |
+| `--s4-density-compact-top-app-bar` | 48px |  |  |
+| `--s4-density-compact-nav-row` | 36px |  |  |
+| `--s4-density-compact-nav-rail` | 60px |  |  |
+| `--s4-density-compact-table-row` | 40px |  |  |
+| `--s4-density-compact-table-header` | 40px |  |  |
+| `--s4-density-compact-toolbar` | 48px |  |  |
+| `--s4-density-compact-avatar` | 32px |  |  |
+| `--s4-density-compact-icon` | 20px |  |  |
+| `--s4-density-compact-layout-margin` | 20px |  |  |
+| `--s4-density-compact-layout-gap` | 12px |  |  |
+| `--s4-density-compact-doc-tab` | 32px |  |  |
+| `--s4-density-compact-switch` | 20px |  | Compact switch track height: Windows 11's toggle is 40x20 (decision 0086, the owner's Desktop Check: the 52x32 touch switch was far too big in a desktop window). |
+| `--s4-density-compact-switch-width` | 40px |  |  |
+| `--s4-density-compact-tree-row` | 28px |  |  |
+| `--s4-density-compact-tree-indent` | 14px |  |  |
+| `--s4-density-roomy-layout-margin` | 40px |  |  |
+| `--s4-density-roomy-layout-margin-compact` | 20px |  |  |
+| `--s4-density-roomy-layout-gap` | 24px |  |  |
+| `--s4-density-roomy-layout-pane-gap` | 40px |  |  |
+| `--s4-density-roomy-layout-content-reading` | 760px |  |  |
+| `--s4-density-roomy-body-large-size` | 18px |  |  |
+| `--s4-density-roomy-body-large-line-height` | 28px |  |  |
+
+## Other
+
+| Token | Value | Dark | Notes |
+|---|---|---|---|
+| `--s4-type-caps-tracking` | 0.06em |  | Letter spacing for real small capitals (.s4-kicker, .s4-post-byline names) in a face other than Inter. Inter has no small capitals, so there the kicker stays a Title Case label with the label's own tracking. |
+| `--s4-window-control-tone` | 0.65 |  | Opacity of the second tone in a window control's Line Duotone icon, at rest, hover and press (decision 0079): the two tones sit close, so Minimize, Maximize, Restore and Close each read as one mark; the first tone carries the 3:1. |
+| `--s4-selection-neutral-opacity` | 0.12 |  | A neutral selection drawn over a filled track (the Ink Track's selected option, decision 0082): md.sys.color.on-surface at this opacity over the track, so the pill reads in both modes and on tinted surfaces while the accent stays for the navigation and the main action. |

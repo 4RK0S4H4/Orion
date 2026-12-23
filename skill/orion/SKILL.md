@@ -39,12 +39,12 @@ They show their data in place: a list, table or pane your app loads or can empty
 | `data-table.html` | registers, inventories, admin tables, anything with hundreds or thousands of records compared, filtered and changed in bulk | filter bar and saved views, a virtual `S4.table` with pinned and resizable columns, editing in place, bulk actions, a page per record |
 | `settings.html` | any app's settings | reading width; theme controls, segmented lists, danger pane |
 | `sign-in.html` | sign-in, sign-up, onboarding, one-task screens | no navigation, reading width, centered pane |
-| `article.html` | help, docs, blog, release notes, legal | reading width, breadcrumbs, `.s4-prose` |
-| `chat.html` | messaging, support, comments, AI assistants | thread + glass composer |
+| `article.html` | help, release notes, legal, long reading inside an app (a site's post is `sites.md`, "A post") | reading width, breadcrumbs, `.s4-prose` |
+| `chat.html` | messaging, support, comments, AI assistants (a list of conversations beside the thread: `patterns.md`, "Messages beside their conversations") | thread + glass composer |
 | `tool.html` | calculators, converters, generators, editors | supporting-pane split: inputs + sticky result |
 | `landing.html` | a product or app home page | site: split hero with the real product, logos, feature rows, bento, quote, numbers, FAQ, one accent band, footer |
 | `pricing.html` | plans and prices | site: period switch, plans with one featured, comparison table, FAQ |
-| `blog.html` | a blog, news or changelog index (each post is an `article.html`) | site: featured post, post list |
+| `blog.html` | a blog, news or changelog index (each post: `sites.md`, "A post") | site: featured post, post list |
 | `docs.html` | product documentation | site: sidebar, prose at reading width, On This Page, previous and next |
 | `site.html` | a studio, portfolio or personal site | site: hero, work, quotes, contact |
 | `kanban.html` | tasks, pipelines, hiring, orders, anything that moves through stages | columns with `data-reorder-group`, add in place, a card page, charts view |
@@ -92,7 +92,9 @@ S4.theme.restore('my-app-theme', { seed: '#a33a12', corners: 'soft', display: 's
   saving data, the recipes for pieces an app makes) are in `references/patterns.md`.
 - **Choosing between components** (list or table, tabs or a button group, a dialog or a panel, how states, forms, undo,
   selection and motion work): `references/app-rules.md`.
-- Markup works without app code: `orion.js` wires every component on load and anything added later.
+- Markup works without app code: `orion.js` wires every component on `DOMContentLoaded` and anything added later. An
+  app script at the end of `<body>` runs before that: read a component's value (`S4.tagInput.values`,
+  `S4.buttonGroup.value`) in a `DOMContentLoaded` listener added after `orion.js` loads (`references/setup.md`).
 
 ### 4. Run the page checker
 

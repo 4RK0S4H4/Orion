@@ -114,7 +114,7 @@ not an app: no app shell, no nav bar. Big type is fluid and the space between se
 
 - **A product or project home page:** `landing.html`. One split hero, proof, how it works, the rest, one accent band.
 - **A studio, portfolio or about page:** `site.html` (stacked hero, work as figures, services, contact).
-- **Plans:** `pricing.html`. **Writing:** `blog.html` for the index, `article.html` for each post. **Help:** `docs.html`.
+- **Plans:** `pricing.html`. **Writing:** `blog.html` for the index; each post is a site page too (`body.s4-site`, the site header, a text hero and `.s4-prose` at reading width: the skill's `sites.md`, "A post"). `article.html` is an app's own reading page (help, release notes inside an app). **Help:** `docs.html`.
 - An app's own screens stay in the app shell; a site never uses the nav bar or rail.
 
 **Do**
