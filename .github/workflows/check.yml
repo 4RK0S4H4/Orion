@@ -12,22 +12,10 @@ jobs:
       - uses: ./.github/actions/playwright
         with:
           browser: chromium
-      - name: as built
-        run: node tests/speed.mjs --report --repeats=3 --conditions=390x4 --only=showcase | grep -E "^  showcase|restyled" | grep -v "^ *-"
-      - name: no selection rules
+      - run: npx playwright install --with-deps webkit firefox
+      - run: node docs/history/round-0142/probe4.mjs
+      - name: root selection only
         run: |
-          sed -i '/^  ::selection {/d; /^  ::target-text {/d' components/base/base.css && npm run build:bundle >/dev/null 2>&1 || true
-          node tests/speed.mjs --report --repeats=3 --conditions=390x4 --only=showcase | grep -E "^  showcase|restyled" | grep -v "^ *-"
-      - name: selection without var
-        run: |
-          git checkout components/base/base.css
-          sed -i 's/^  ::selection {.*$/  ::selection { background: Highlight; color: HighlightText; }/; s/^  ::target-text {.*$//' components/base/base.css && npm run build:bundle >/dev/null 2>&1 || true
-          node tests/speed.mjs --report --repeats=3 --conditions=390x4 --only=showcase | grep -E "^  showcase|restyled" | grep -v "^ *-"
-      - name: no scrollbar block at all, selection kept
-        run: |
-          git checkout components/base/base.css
-          python3 - <<'PY'
-          p='components/base/base.css'; s=open(p).read(); a=s.index('  @media (hover: hover) and (forced-colors: none) {\n    /* Chromium'); b=s.index('  /* Keyboard focus'); s=s[:a]+s[b:]; s=s.replace('@property --_s4-bar','@property --_s4-unused'); open(p,'w').write(s)
-          PY
-          npm run build:bundle >/dev/null 2>&1 || true
-          node tests/speed.mjs --report --repeats=3 --conditions=390x4 --only=showcase | grep -E "^  showcase|restyled" | grep -v "^ *-"
+          sed -i 's/^  ::selection {/  :root::selection {/; s/^  ::target-text {/  :root::target-text {/' components/base/base.css && npm run build:bundle >/dev/null 2>&1 || true
+          grep -c ":root::selection" components/orion.min.css demo/orion.min.css || true
+          node tests/speed.mjs --report --repeats=3 --conditions=390x4 --only=showcase | grep -E "^  showcase" 
