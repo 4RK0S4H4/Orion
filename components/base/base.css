@@ -81,29 +81,38 @@
      finger, and a moment after), a round pill fades in (State) in the text color at 38%, and fades out after. On the pill
      itself, or dragging it, it firms up (62%) and grows from 6 to 8px inside a 10px room that never changes, so nothing
      reflows; that step is instant (a thumb's own state cannot animate: it bends 0093). No arrows, no track; the track stops
-     short of a rounded corner (--_s4-bar-clear, each rounded scroller's half corner). Only where there is a pointer (a touch
-     screen's overlay scrollbars stay the system's) and never in forced colors (the system's scrollbars, high contrast).
+     short of a rounded corner (--s4-scrollbar-clear, each rounded scroller's half corner). Only where there is a pointer (a touch
+     screen's overlay scrollbars stay the system's) and never in forced colors (the system's scrollbars, high contrast);
+     in Chromium and Firefox (Safari keeps its own, below).
      data-scrollbar="system" on a region gives the browser's own back (the dial). The width and height of a scrollbar are its
      thickness, whatever the writing direction; right-to-left puts the bar where the browser does. */
   @media (hover: hover) and (forced-colors: none) {
-    :where(:root) { --_s4-bar-mix: 38%; }
-    :where([data-contrast="high"]) { --_s4-bar-mix: 62%; }   /* high contrast: the firm paint whenever it shows */
-    @media (prefers-contrast: more) { :where(:root:not([data-contrast])) { --_s4-bar-mix: 62%; } }
-    :where(*) { transition: --_s4-bar var(--s4-motion-state); }   /* a scroller with a transition of its own shows it at once */
-    :where(:hover, [data-s4-scrolling]) { --_s4-bar: color-mix(in srgb, var(--md-sys-color-on-surface) var(--_s4-bar-mix), transparent); }
-    :where(:not([data-scrollbar="system"], [data-scrollbar="system"] *))::-webkit-scrollbar { width: var(--s4-size-scrollbar); height: var(--s4-size-scrollbar); background: transparent; }
-    :where(:not([data-scrollbar="system"], [data-scrollbar="system"] *))::-webkit-scrollbar-button { display: none; }
-    :where(:not([data-scrollbar="system"], [data-scrollbar="system"] *))::-webkit-scrollbar-corner { background: transparent; }
-    :where(:not([data-scrollbar="system"], [data-scrollbar="system"] *))::-webkit-scrollbar-track { margin: var(--_s4-bar-clear, 0px); background: transparent; }
-    :where(:not([data-scrollbar="system"], [data-scrollbar="system"] *))::-webkit-scrollbar-thumb {
-      --_s4-bar: inherit;   /* the scroller's own paint, as it fades */
-      background: var(--_s4-bar) padding-box;
-      border: var(--s4-space-hairline) solid transparent;
-      border-radius: var(--md-sys-shape-corner-full);
-      min-block-size: var(--s4-space-8);
-      min-inline-size: var(--s4-space-8);
+    /* Chromium (Chrome, Edge, Electron: -webkit-app-region is theirs alone) and Firefox (no ::-webkit-scrollbar). Safari keeps
+       its own scrollbars: WebKit draws a ::-webkit-scrollbar pill but cannot fade it, takes the Mac's overlay bars away for a
+       room that is always there, and drops that room when a modal locks the page (round 142's CI) */
+    @supports (-webkit-app-region: drag) or (not selector(::-webkit-scrollbar)) {
+      :where(:root) { --_s4-bar-mix: 38%; }
+      :where([data-contrast="high"]) { --_s4-bar-mix: 62%; }   /* high contrast: the firm paint whenever it shows */
+      @media (prefers-contrast: more) { :where(:root:not([data-contrast])) { --_s4-bar-mix: 62%; } }
+      :where(*) { transition: --_s4-bar var(--s4-motion-state); }   /* a scroller with a transition of its own shows it at once */
+      /* what never scrolls (words, controls, rows and cells) is left out, so a pointer moving over a list changes nothing there */
+      :where(:is(:hover, [data-s4-scrolling]):not(a, button, span, label, input, img, svg, svg *, p, li, tr, td, th, h1, h2, h3, h4, h5, h6, b, i, em, strong, small)) { --_s4-bar: color-mix(in srgb, var(--md-sys-color-on-surface) var(--_s4-bar-mix), transparent); }
     }
-    ::-webkit-scrollbar-thumb:hover, ::-webkit-scrollbar-thumb:active { background-color: color-mix(in srgb, var(--md-sys-color-on-surface) 62%, transparent); border-width: calc(var(--s4-space-hairline) / 2); }
+    @supports (-webkit-app-region: drag) {
+      :where(:not([data-scrollbar="system"], [data-scrollbar="system"] *))::-webkit-scrollbar { width: var(--s4-size-scrollbar); height: var(--s4-size-scrollbar); background: transparent; }
+      :where(:not([data-scrollbar="system"], [data-scrollbar="system"] *))::-webkit-scrollbar-button { display: none; }
+      :where(:not([data-scrollbar="system"], [data-scrollbar="system"] *))::-webkit-scrollbar-corner { background: transparent; }
+      :where(:not([data-scrollbar="system"], [data-scrollbar="system"] *))::-webkit-scrollbar-track { margin: var(--s4-scrollbar-clear, 0px); background: transparent; }
+      :where(:not([data-scrollbar="system"], [data-scrollbar="system"] *))::-webkit-scrollbar-thumb {
+        --_s4-bar: inherit;   /* the scroller's own paint, as it fades */
+        background: var(--_s4-bar) padding-box;
+        border: var(--s4-space-hairline) solid transparent;
+        border-radius: var(--md-sys-shape-corner-full);
+        min-block-size: var(--s4-space-8);
+        min-inline-size: var(--s4-space-8);
+      }
+      ::-webkit-scrollbar-thumb:hover, ::-webkit-scrollbar-thumb:active { background-color: color-mix(in srgb, var(--md-sys-color-on-surface) 62%, transparent); border-width: calc(var(--s4-space-hairline) / 2); }
+    }
     /* Firefox: no shape to give (its thin bar, no arrows), only the paint, which fades the same way; firm whenever it shows,
        since Firefox cannot tell the pill from the pane under the pointer (3:1 under the pointer) */
     @supports not selector(::-webkit-scrollbar) {

@@ -22,7 +22,9 @@
    tests/fixtures/bad-speed-thrash.html (a read-after-write loop) must fail them on input to next paint, or the guard has gone blind.
    Usage: node tests/speed.mjs [--report] [--only=text] [--repeats=5] [--conditions=390x4,390x6,1280]
      --report   print the tables and the verdicts, exit 0 even over budget (the bad page must still be caught)
-   SPEED_ROOT=<dir> serves another checkout (to measure before and after side by side). */
+   SPEED_ROOT=<dir> serves another checkout (to measure before and after side by side).
+   The scrollbar's cost (decision 0134): wheel, keys and a pointer sweep with classic scrollbars, Orion's pill against
+   data-scrollbar="system", held to no more long tasks and at most 1.5 times the style work (below). */
 import { readFileSync, existsSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
@@ -380,6 +382,69 @@ for (const cond of CONDITIONS) {
   for (const [k, r] of rows.entries()) { console.log('  ' + r.map((v, c) => (c ? v.padStart(w[c]) : v.padEnd(w[c]))).join('  ')); if (!k) console.log('  ' + w.map((n) => '-'.repeat(n)).join('  ')); }
 }
 
+/* ---------- the scrollbar's cost (decision 0134, GitHub #37) ----------
+   Orion's scrollbar is CSS on the native scrollbar (no script scrollbar) and one passive scroll listener (app.js). Measured where
+   it shows: Chromium drawing a desktop's classic scrollbars, 1280 wide, 4x slower CPU; the same wheel turns, key presses and a
+   pointer sweep across a list, once with Orion's pill and once with data-scrollbar="system" on <html> (the browser's own bar,
+   the dial). Medians of three runs each. Held: no more long tasks than the system's run, and style recalculation time (and
+   count) at most 1.5 times the system's plus a floor (4 ms, 6 recalculations), so a scrollbar that makes scrolling restyle the
+   page fails. */
+const SCROLL_PAIRS = [
+  { id: 'showcase: wheel a list', page: 'demo/index.html', kind: 'wheel', setup: (p) => go(p, 'home'), target: (p) => find(p, '#note-list') },
+  { id: 'showcase: wheel a virtual table', page: 'demo/index.html', kind: 'wheel', setup: async (p) => { const at = await find(p, '[data-page-open="library"]'); if (at) { await p.mouse.click(at.x, at.y); await sleep(1200); } }, target: (p) => find(p, '.s4-table-wrap[data-virtual]') },
+  { id: 'data-table: wheel the table', page: 'templates/data-table.html', kind: 'wheel', target: (p) => find(p, '.s4-view:not([hidden]) .s4-table-wrap') },
+  { id: 'list-detail: wheel the list', page: 'templates/list-detail.html', kind: 'wheel', target: (p) => find(p, '#rl-list') },
+  { id: 'list-detail: pointer across the list', page: 'templates/list-detail.html', kind: 'sweep', target: (p) => find(p, '#rl-list') },
+  { id: 'docs: keys down the page', page: 'templates/docs.html', kind: 'keys', target: () => ({ x: 640, y: 400 }) },
+].filter((x) => !ONLY || x.id.includes(ONLY));
+const barPairs = {};
+if (SCROLL_PAIRS.length && (!args.conditions || CONDITIONS.some((c) => c.id === '1280'))) {
+  const bars = await pw.chromium.launch({ ignoreDefaultArgs: ['--hide-scrollbars'] });
+  console.log('\n=== the scrollbar\'s cost: 1280 wide, 4x slower CPU, classic scrollbars; Orion\'s pill against data-scrollbar="system" (3 runs each, medians) ===');
+  for (const x of SCROLL_PAIRS) {
+    const got = {};
+    for (const mode of ['orion', 'system']) {
+      const ctx = await bars.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1, colorScheme: 'light' });
+      await ctx.addInitScript(PROBE);
+      const p = await ctx.newPage(), cdp = await ctx.newCDPSession(p);
+      try {
+        await cdp.send('Performance.enable');
+        await p.goto(ORIGIN + '/' + x.page, { waitUntil: 'load' }); await p.evaluate(() => document.fonts.ready); await sleep(800);
+        if (x.setup) await x.setup(p);
+        if (mode === 'system') await p.evaluate(() => document.documentElement.setAttribute('data-scrollbar', 'system'));
+        await sleep(300);
+        await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+        const runs = [];
+        for (let i = 0; i < 3; i++) {
+          const at = await x.target(p); if (!at) break;
+          await p.mouse.move(at.x, at.y); await sleep(500);   /* the pill has faded in where the pointer is */
+          const m0 = await metrics(cdp), lt0 = await p.evaluate(() => window.__sp.lt.length);
+          if (x.kind === 'wheel') { const dir = i % 2 ? -1 : 1; for (let k = 0; k < 8; k++) { await p.mouse.wheel(0, 220 * dir); await sleep(60); } }
+          else if (x.kind === 'keys') { for (let k = 0; k < 4; k++) { await p.keyboard.press(i % 2 ? 'PageUp' : 'PageDown'); await sleep(120); } }
+          else { const box = await p.evaluate(() => { const r = document.querySelector('#rl-list').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + 8, h: Math.min(r.height, innerHeight - r.top) - 16 }; }); for (let k = 0; k <= 20; k++) { await p.mouse.move(box.x, box.y + (box.h * (i % 2 ? 20 - k : k)) / 20); await sleep(50); } }
+          await sleep(SETTLE + 700);   /* and the pill has faded out after it (--s4-motion-linger) */
+          const m1 = await metrics(cdp), lt = await p.evaluate((n) => window.__sp.lt.slice(n), lt0);
+          runs.push({ styles: m1.RecalcStyleCount - m0.RecalcStyleCount, styleMs: (m1.RecalcStyleDuration - m0.RecalcStyleDuration) * 1000, layouts: m1.LayoutCount - m0.LayoutCount, longN: lt.length, longMs: lt.reduce((a, e) => a + e.d, 0) });
+        }
+        await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
+        if (runs.length) got[mode] = { styles: median(runs.map((r) => r.styles)), styleMs: median(runs.map((r) => r.styleMs)), layouts: median(runs.map((r) => r.layouts)), longN: median(runs.map((r) => r.longN)), longMs: median(runs.map((r) => r.longMs)) };
+      } catch (e) { console.log(`  ERROR ${x.id} (${mode}): ${String(e && e.message || e).split('\n')[0]}`); }
+      await ctx.close();
+    }
+    barPairs[x.id] = got;
+    const o = got.orion, sy = got.system;
+    if (!o || !sy) { console.log(`  skip  ${x.id}: not measured`); continue; }
+    const over = [];
+    if (o.longN > sy.longN) over.push(`${o.longN} long tasks > the system's ${sy.longN}`);
+    if (o.styleMs > sy.styleMs * 1.5 + 4) over.push(`style time ${o.styleMs.toFixed(1)} ms > 1.5 x the system's ${sy.styleMs.toFixed(1)} ms + 4`);
+    if (o.styles > sy.styles * 1.5 + 6) over.push(`${o.styles} style recalculations > 1.5 x the system's ${sy.styles} + 6`);
+    const line = (m) => `${m.styles} recalcs, ${m.styleMs.toFixed(1)} ms style, ${m.layouts} layouts, ${m.longN} long tasks (${Math.round(m.longMs)} ms)`;
+    console.log(`  ${over.length ? (REPORT ? 'OVER' : 'FAIL') : 'ok  '}  ${x.id}: Orion ${line(o)}; system ${line(sy)}${over.length ? ' -- ' + over.join('; ') : ''}`);
+    if (over.length) problems.push(`the scrollbar's cost, ${x.id}: ${over.join('; ')}`);
+  }
+  await bars.close();
+}
+
 /* ---------- verdicts ---------- */
 const Y = yard['390x6'] || 68;
 console.log(`\n=== budgets (inp and long: 390x6 medians in yardsticks of ${Math.round(Y)} ms; recalculations, elements restyled, forced layouts: 390x4) ===`);
@@ -399,7 +464,7 @@ for (const x of INTERACTIONS) {
   console.log(`  ${over.length ? (REPORT ? 'OVER' : 'FAIL') : 'ok  '}  ${x.id}${over.length ? ': ' + over.join('; ') : ''}`);
   if (over.length) problems.push(`${x.id}: ${over.join('; ')}`);
 }
-console.log('\nSPEED-JSON ' + JSON.stringify({ yard, results }));
+console.log('\nSPEED-JSON ' + JSON.stringify({ yard, results, barPairs }));
 await browser.close(); server.close();
 if (badCaught === false) { console.log('\nFAIL: the known-bad page passed the budgets'); process.exit(1); }
 if (problems.length && !REPORT) { console.log(`\nFAIL: ${problems.length} interaction(s) over budget`); process.exit(1); }

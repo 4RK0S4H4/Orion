@@ -411,7 +411,7 @@ async function seek(t) {
 function finish() { for (const a of window.__s4mid || []) { try { a.finish(); } catch (e) { try { a.play(); } catch (e2) { /* gone */ } } } window.__s4mid = []; }
 
 /* ---------- pixels: a small PNG reader (8-bit RGB or RGBA, as Playwright writes them) and joined blocks of change ---------- */
-function png(buf) {
+export function png(buf) {
   let p = 8, w = 0, h = 0, type = 6; const idat = [];
   while (p < buf.length) {
     const len = buf.readUInt32BE(p), kind = buf.toString('ascii', p + 4, p + 8), data = buf.subarray(p + 8, p + 8 + len);

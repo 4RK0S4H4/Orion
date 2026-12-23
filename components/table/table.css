@@ -27,7 +27,7 @@
     border-radius: var(--md-sys-shape-corner-large);
     background: var(--md-sys-color-surface-container-low);
     color: var(--md-sys-color-on-surface);
-    --_s4-bar-clear: calc(var(--md-sys-shape-corner-large) / 2);   /* its scrollbar stops short of the corners (decision 0134) */
+    --s4-scrollbar-clear: calc(var(--md-sys-shape-corner-large) / 2);   /* its scrollbar stops short of the corners (decision 0134) */
   }
   /* sticky header: the wrap scrolls in both directions, so it needs a height to stick inside */
   .s4-table-wrap:is([data-sticky], :has(> .s4-table[data-sticky])) {

@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Known Bad: A Thin Standard Scrollbar</title>
+<!-- Known-bad fixture (decision 0134). tests/checker.mjs expects the page checker to WARN on (and check:motion to fail) this page: its CSS asks for the standard thin scrollbar on a note, which in Chromium turns Orion's pill off there.
+     The page checker's 1280 pass shows the classic scrollbars of a desktop. Never "fix" it. -->
+<link rel="stylesheet" href="../../components/orion.css">
+<style>
+  .sb-note { scrollbar-width: thin; }
+</style>
+</head>
+<body>
+<main style="padding: 16px; display: grid; gap: 16px; max-inline-size: 720px">
+  <h1 class="s4-headline-small">Vendors</h1>
+  <p class="sb-note">Eighteen vendors this month.</p>
+</main>
+<script src="../../components/assets/icons.js"></script>
+<script src="../../components/orion.js"></script>
+</body>
+</html>

@@ -71,7 +71,7 @@
     padding: var(--s4-space-4);
     overflow-x: auto;
     border-radius: var(--md-sys-shape-corner-large);
-    --_s4-bar-clear: calc(var(--md-sys-shape-corner-large) / 2);   /* its scrollbar stops short of the corners (decision 0134) */
+    --s4-scrollbar-clear: calc(var(--md-sys-shape-corner-large) / 2);   /* its scrollbar stops short of the corners (decision 0134) */
     background: var(--md-sys-color-surface-container-high);
     font-size: var(--md-sys-typescale-body-medium-size);
     line-height: var(--md-sys-typescale-body-medium-line-height);

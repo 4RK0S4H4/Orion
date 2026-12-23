@@ -104,10 +104,10 @@
     if (m && navigator.virtualKeyboard && !/interactive-widget/.test(m.content)) m.content += ', interactive-widget=resizes-content';
   }
   /* a scroller shows its scrollbar while it scrolls (decision 0134, base.css): by the wheel, the keys or a finger, it carries
-     data-s4-scrolling while it moves and for --s4-motion-linger after, then its pill fades out. Only where there is a pointer
-     (a touch screen's scrollbars are the system's); the page itself is marked on <html>. One passive listener for every
-     scroller, an attribute written only when it changes. */
-  if (window.matchMedia && matchMedia('(hover: hover)').matches) {
+     data-s4-scrolling while it moves and for --s4-motion-linger after, then its pill fades out. Only where base.css draws the
+     pill: a pointer (a touch screen's scrollbars are the system's), in Chromium or Firefox (Safari keeps its own); the page
+     itself is marked on <html>. One passive listener for every scroller, an attribute written only when it changes. */
+  if (window.matchMedia && matchMedia('(hover: hover)').matches && window.CSS && CSS.supports && (CSS.supports('-webkit-app-region', 'drag') || !CSS.supports('selector(::-webkit-scrollbar)'))) {
     var still = new WeakMap(), linger = 0;
     document.addEventListener('scroll', function (e) {
       var t = e.target.nodeType === 9 ? document.documentElement : e.target;

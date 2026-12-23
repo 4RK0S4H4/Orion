@@ -30,7 +30,9 @@
                 token; with or without a fallback), and a box-shadow, text-shadow or drop-shadow in the page's own CSS (decision 0104;
                 an inset box-shadow on an :autofill selector is the one exception, 0127), the browser's own parts showing
                 through (native.mjs, decision 0127: a link in its blue, a tap flash, the autofill square, a page that scrolls
-                behind a modal, a page that shifts sideways when a view changes with scrollbars on)
+                behind a modal, a page that shifts sideways when a view changes with scrollbars on; decision 0134: a scrollbar
+                that is the browser's own, hidden, faint under the pointer, or in a rounded corner, selected words under
+                4.5:1 or a selection you cannot see)
      warnings – a button the page draws itself with its own hover and focus look, a font shorthand built by hand without its
                 tracking, a font from another origin, display set to "custom" with no face behind it, a pack linked that nothing
                 the page writes or renders uses (decision 0104), more than one filled button in one area, more than one filled accent action or more than one accent
@@ -130,6 +132,14 @@ function lintCss(css, where) {
         out.push(`${at} → ${prop}: ${raw} (nothing has a shadow: decisions 0017, 0043. Raise a surface with a surface-container step, draw a ring or an edge as a filled shape or the focus outline, never an inset shadow)`);
       if (prop === 'filter' && /drop-shadow\(/.test(raw))
         out.push(`${at} → ${prop}: ${raw} (nothing has a shadow: decisions 0017, 0043)`);
+      /* the scrollbar (decision 0134): Orion draws a pill where you point or scroll, with no track, in a room that never changes */
+      if (/::-webkit-scrollbar-track\b/.test(sel) && /^background(-color)?$/.test(prop) && !/^(transparent|none|initial|unset)$/.test(raw.trim()))
+        out.push(`${at} → ${prop}: ${raw} (a scrollbar has no track: Orion's pill shows on what the scroller sits on; leave the track clear, decision 0134)`);
+      if ((prop === 'scrollbar-width' && raw.trim() === 'none' && splitList(sel).some((x) => /^(\*|html|body|:root)$/.test(x)))
+        || (/^(display|width|height)$/.test(prop) && /^(none|0(px)?)$/.test(raw.trim()) && splitList(sel).some((x) => /^(\*|html|body|:root)?\s*::-webkit-scrollbar$/.test(x))))
+        out.push(`${at} → ${prop}: ${raw} (every scrollbar hidden: nothing shows that a pane scrolls or how far, and nothing can be dragged. Orion shows a pill where you point or scroll; only its rows that scroll sideways hide theirs, behind an edge fade, decision 0134)`);
+      if (/^(width|height)$/.test(prop) && splitList(sel).some((x) => /:(hover|active)\b.*::-webkit-scrollbar$|::-webkit-scrollbar:(hover|active)$/.test(x)))
+        out.push(`${at} → ${prop}: ${raw} (a scrollbar's room that grows under the pointer reflows what is beside it: only the pill's paint and width change, inside a room that stays, decision 0134)`);
       if (/^(-webkit-)?backdrop-filter$/.test(prop) && !/^none$/.test(val))
         out.push(`${at} → ${prop} (glass comes from the components or class="s4-glass" on a floating panel only)`);
       if (/^(transition|animation)(-duration|-timing-function|-delay)?$/.test(prop)) {
@@ -158,6 +168,10 @@ function lintWarn(css, where) {
   for (const m of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
     const sel = m[1].trim().replace(/^@[^;]*;\s*/, ''), body = m[2];
     if (sel.startsWith('@')) continue;
+    /* decision 0134: in Chromium any scrollbar-color, or a scrollbar-width other than none, turns Orion's pill off for that
+       element (and scrollbar-color for everything inside it): the browser's own bar comes back */
+    const bar = /(?:^|;)\s*(scrollbar-color\s*:(?!\s*auto\s*(?:;|$))[^;]+|scrollbar-width\s*:\s*thin)/.exec(body);
+    if (bar) out.push(`${where}: ${sel.slice(0, 60)} → ${bar[1].trim()}: in Chromium this turns Orion's scrollbar off there (and scrollbar-color inside it too), so the browser's own bar comes back. Leave scrollbars to Orion (a pill where you point or scroll), or put data-scrollbar="system" on the region on purpose (decision 0134)`);
     const font = /(?:^|;)\s*font\s*:\s*([^;]*)/.exec(body);
     if (font && (font[1].match(/var\(--md-sys-typescale-/g) || []).length >= 3 && !/letter-spacing/.test(body)) fonts.push([sel.slice(0, 40), (/--md-sys-typescale-([a-z]+-[a-z]+)-/.exec(font[1]) || [])[1]]);
     for (const part of splitList(sel)) {
@@ -602,8 +616,9 @@ async function browserPass(r, browser, barsBrowser) {
     (await fitAudit(p)).forEach((x) => errors.add(`[${v.name}] ${x}`));
     /* a website on a phone: 44px targets, fields of 16px or more (decision 0121) */
     if (v.isMobile) (await phoneAudit(p)).forEach((x) => errors.add(`[${v.name}] ${x}`));
-    /* the browser's own parts (decision 0127): links in its blue, the tap flash, the autofill square, a page that scrolls behind a modal; titles, bubbles and native controls warn */
-    { const r = await nativeAudit(p, { phone: !!v.isMobile }); r.errors.forEach((x) => errors.add(`[${v.name}] ${x}`)); r.warnings.forEach((x) => warnings.add(x)); }
+    /* the browser's own parts (decision 0127): links in its blue, the tap flash, the autofill square, a page that scrolls behind a modal; titles, bubbles and native controls warn;
+       the scrollbar's room, pill, contrast and corner with scrollbars showing, and the selection's colors (decision 0134) */
+    { const r = await nativeAudit(p, { phone: !!v.isMobile, bars: !!v.scrollbars }); r.errors.forEach((x) => errors.add(`[${v.name}] ${x}`)); r.warnings.forEach((x) => warnings.add(x)); }
     /* what the page's scripts rendered counts as written (decision 0104): a pack whose parts a script draws once the page has loaded is used */
     if (lean) {
       const live = lean.needsOf(await p.evaluate(() => document.documentElement.outerHTML), lean.index);
