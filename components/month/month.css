@@ -81,7 +81,7 @@
     transition: background-color var(--s4-motion-state);
   }
   @media (hover: hover) {
-    .s4-month-day:not([aria-disabled="true"]):hover { --_disc-bg: color-mix(in srgb, var(--md-sys-color-on-surface) calc(var(--md-sys-state-hover-state-layer-opacity) * 100%), transparent); }
+    .s4-month-day:hover:where(:not([aria-disabled="true"])) { --_disc-bg: color-mix(in srgb, var(--md-sys-color-on-surface) calc(var(--md-sys-state-hover-state-layer-opacity) * 100%), transparent); }
   }
   .s4-month-day[aria-pressed="true"] { --_disc-bg: var(--md-sys-color-primary-container); --_fg: var(--md-sys-color-on-primary-container); font-weight: var(--md-sys-typescale-emphasized-body-medium-weight); }
   /* a week (0107): a picked day is neutral (0070) */
