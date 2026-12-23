@@ -308,11 +308,9 @@ jobs:
       - name: TEMP round 136 flake hunt (firefox)
         continue-on-error: true
         run: |
-          # load like a full shard: three other suites in the background while the menu pages run again and again
-          for k in 1 2 3; do (node tests/suite.mjs --browser=firefox --no-dials --only=templates/ --shard=$k/3 > /tmp/bg$k.log 2>&1 &) ; done
-          end=$((SECONDS+600)); i=0
-          while [ $SECONDS -lt $end ]; do i=$((i+1)); for p in desktop-app.html menu/menu.html menubar/menubar.html upload/upload.html; do echo "round $i $p"; node tests/suite.mjs --browser=firefox --no-dials --only=$p 2>&1 | grep -E "^ +x |^firefox|^webkit|^chromium" | head -20; done; done
-          pkill -f "only=templates/" || true
+          # the real production shards, one after another, for 22 minutes: the menu flake showed only in a full shard
+          end=$((SECONDS+1320)); i=0
+          while [ $SECONDS -lt $end ]; do i=$((i+1)); k=$(( (i + ${{ matrix.shard }}) % 4 + 1 )); echo "hunt $i shard $k"; node tests/suite.mjs --browser=firefox --no-dials --shard=$k/4 2>&1 | sed -n '/Production suite:/,/slowest units/p' | grep -v slowest; done
       - name: Production suite (firefox)
         run: node tests/suite.mjs --browser=firefox --no-dials --shots --shard=${{ matrix.shard }}/4
       - name: Reach passes (firefox)
