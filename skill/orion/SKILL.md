@@ -144,7 +144,7 @@ is in `references/app-rules.md` unless another file is named.
    snackbars, FABs, panels, dialogs and docked bars over scrolled content are glass (the components already are);
    cards, lists, panes, fields and tables are solid. Nothing is outlined; nested corners are concentric; no novelty
    shapes. `references/glass.md` before adding any glass.
-7. **Every collection has its states; forms never nag** (0051). Every list, table and pane the app loads or can empty sits
+7. **Every collection in an app has its states; forms never nag** (0051). Every list, table and pane an app loads or can empty sits
    in `.s4-states` with loading, empty, error and offline parts, never a blank box or a lone spinner (fixed content needs
    none; the site bundle has no states: a site hides and shows a `.s4-empty` itself, as `blog.html` does). Errors appear on leaving a field;
    settings save as they change; reversible actions just happen and offer Undo in a snackbar. Confirm only what can't

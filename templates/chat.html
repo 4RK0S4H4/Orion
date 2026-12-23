@@ -16,7 +16,7 @@
      drawn from shapes, the walk report, the typing dots (Loop), and the walker beside the thread on wide screens. -->
 <script>(function (k) { try { var t = JSON.parse(localStorage.getItem(k) || 'null'); if (t && t.mode && t.mode !== 'system') document.documentElement.dataset.theme = t.mode; } catch (e) {} })('fetch-theme');</script>
 <link rel="preload" href="../components/assets/inter-app.woff2?v=2c7b6d7" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../components/orion.core.min.css?v=befc7d6">
+<link rel="stylesheet" href="../components/orion.core.min.css?v=6f2df83">
 <link rel="stylesheet" href="brand/chat.css?v=73a4f2f">
 <style>
   /* Fetch's own layout and elements: tokens only, nothing restyles an Orion component */
@@ -250,7 +250,7 @@ S4.theme.restore('fetch-theme', { mode: 'system', seed: '#c8e021', variant: 'fid
     var li = document.createElement('li'); li.className = 's4-message'; if (mine) li.dataset.from = 'me';
     var p = document.createElement('p'); p.textContent = text; li.appendChild(p);
     var m = document.createElement('span'); m.className = 's4-message-meta'; m.textContent = (mine ? '' : 'Jess · ') + now(); li.appendChild(m);
-    thread.appendChild(li); S4.transition.emerge(li, { from: 'bottom' });
+    thread.appendChild(li); S4.transition.reveal(li);   /* a solid bubble opens in the thread (Reveal); Emerge is for glass (decision 0091) */
     window.scrollTo({ top: document.body.scrollHeight });
   }
   /* Jess answers (a stand-in for the real conversation): the typing dots first, then her reply */

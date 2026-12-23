@@ -12,6 +12,8 @@
                       status is a tint, and only the state that needs action now is warm (error, warning)
        nav            a nav bar highlight (icon over label) that is a circle, or that a corner of its label pokes out of
                       (round 0061), or a hover layer that is not the selected highlight's box (issue 81)
+       clipped        a word cut at the edge of a box that clips (overflow hidden or clip), part shown and part gone, that no
+                      ellipsis or line clamp truncates on purpose (round 143)
        overfull       a button, link, tab, chip or pagination control whose content is wider than its own box
                       (scrollWidth > clientWidth + 1) and is not clipped or scrolled on purpose: a ring or a forced-colors
                       outline drawn at the edge clips, and a hit area that is smaller than what it holds misleads (decision 0073)
@@ -41,7 +43,7 @@ export async function knownClasses() {
 }
 
 export function silentAudit() {
-  const out = { unknown: [], broken: [], container: [], loud: [], nav: [], overfull: [], reach: [], select: [], copy: [], sharp: [], shape: [], chip: [], rows: [], icons: [] };
+  const out = { unknown: [], broken: [], clipped: [], container: [], loud: [], nav: [], overfull: [], reach: [], select: [], copy: [], sharp: [], shape: [], chip: [], rows: [], icons: [] };
   const TRUNCATES = '.s4-timeline-label, .s4-app-bar-title, .s4-app-bar-collapsed-title, .s4-titlebar-title, .s4-date-picker-value';   /* the five places of decision 0058 (a doc tab's label, the sixth, 0062, ends in an ellipsis on one line and is never split) */
   const known = new Set(window.__s4known || []);
   const skip = (e) => !!e.closest('[data-s4-skip], iframe, template, pre, code, .s4-code, svg, [hidden], [inert], [aria-hidden="true"], .s4-visually-hidden');
@@ -187,6 +189,70 @@ export function silentAudit() {
     const tol = 1;
     const side = c.left < r.left - tol ? 'start' : c.right > r.right + tol ? 'end' : '';
     if (side) { wide++; out.overfull.push(`${path(el)} holds ${Math.round(c.width)}px of content in a ${Math.round(r.width)}px box, ${Math.round(Math.max(r.left - c.left, c.right - r.right))}px past its ${side} edge ("${el.textContent.trim().replace(/\s+/g, ' ').slice(0, 20)}")`); }
+  }
+
+  /* words cut by a box that clips (round 143): a box with overflow hidden or clip that cuts a word at its edge, part shown and
+     part gone (a long word in a small cover whose column grew past it, lines that run out of a box of fixed height). The
+     overflow lint above cannot see it: the page does not scroll and the box keeps its size. Words wholly outside the box are
+     hidden on purpose (a collapsed part, a rolling number's other digits) and are not counted; so are truncation on purpose
+     (an ellipsis, a line clamp, the places of decision 0058), a box two pixels or smaller (a visually hidden name), the
+     moving highlights' copies of their labels (decisions 0114, 0126) and anything a scroller holds (it can be scrolled to).
+     Words read here are what shows, so text hidden from screen readers (aria-hidden decoration) is read too. */
+  const clipSkip = (e) => !!e.closest('[data-s4-skip], iframe, template, pre, code, svg, [hidden], [inert], .s4-visually-hidden, .s4-win, .s4-button-group-ink, .s4-tabs-indicator, .s4-nav-pill, [aria-expanded="false"], [data-collapsed], [data-s4-collapsed]') || /^S4-W\d$/.test(e.tagName) || !!e.closest('s4-w1, s4-w2, s4-w3, s4-w4');
+  const clippers = new Map();   /* element -> the boxes that clip it, nearest first, up to the first scroller */
+  const clipsOf = (el) => {
+    if (clippers.has(el)) return clippers.get(el);
+    const list = [];
+    for (let n = el; n && n !== document.body && n !== document.documentElement; n = n.parentElement) {
+      const s = getComputedStyle(n), x = /hidden|clip/.test(s.overflowX), y = /hidden|clip/.test(s.overflowY);
+      if (/auto|scroll/.test(s.overflowX + s.overflowY)) break;
+      if (x || y) list.push({ n, s, x, y });
+      if (s.position === 'fixed') break;
+    }
+    clippers.set(el, list); return list;
+  };
+  const cutRange = document.createRange(), cutSeen = new Set();
+  const cutWalker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, { acceptNode: (n) => /[\p{L}\p{N}]{2}/u.test(n.nodeValue) ? 1 : 2 });
+  let cutWords = 0;
+  for (let t; (t = cutWalker.nextNode()) && cutWords < 8000 && out.clipped.length < 8;) {
+    const el = t.parentElement;
+    if (!el || cutSeen.has(el) || clipSkip(el) || el.closest(TRUNCATES) || /^(SCRIPT|STYLE|TEXTAREA|OPTION|TITLE)$/.test(el.tagName)) continue;
+    const list = clipsOf(el); if (!list.length) continue;
+    if (!(el.checkVisibility ? el.checkVisibility({ opacityProperty: true, visibilityProperty: true }) : getComputedStyle(el).visibility !== 'hidden')) continue;
+    /* truncation on purpose between the words and the box that clips them: an ellipsis or a line clamp */
+    const boxes = [];
+    for (const c of list) {
+      let onPurpose = false;
+      for (let n = el; n; n = n.parentElement) { const s = n === c.n ? c.s : getComputedStyle(n); if (s.textOverflow === 'ellipsis' || (s.webkitLineClamp && s.webkitLineClamp !== 'none') || (s.lineClamp && s.lineClamp !== 'none')) { onPurpose = true; break; } if (n === c.n) break; }
+      if (onPurpose) break;   /* what the clamp or ellipsis box shows is what is meant to show */
+      const r = c.n.getBoundingClientRect(), s = c.s;
+      if (r.width <= 2 || r.height <= 2 || s.clipPath !== 'none') { boxes.length = 0; break; }
+      const bl = parseFloat(s.borderLeftWidth) || 0, br = parseFloat(s.borderRightWidth) || 0, bt = parseFloat(s.borderTopWidth) || 0, bb = parseFloat(s.borderBottomWidth) || 0;
+      boxes.push({ c, L: r.left + bl, R: r.right - br, T: r.top + bt, B: r.bottom - bb });
+    }
+    if (!boxes.length) continue;
+    for (const m of t.nodeValue.matchAll(/[\p{L}\p{N}][\p{L}\p{N}’'-]*/gu)) {
+      if (m[0].length < 2) continue;
+      cutWords++;
+      cutRange.setStart(t, m.index); cutRange.setEnd(t, m.index + m[0].length);
+      let hit = null;
+      for (const q of cutRange.getClientRects()) {
+        if (q.width < 1 || q.height < 1) continue;
+        for (const b of boxes) {
+          const inX = Math.min(q.right, b.R) - Math.max(q.left, b.L), inY = Math.min(q.bottom, b.B) - Math.max(q.top, b.T);
+          if (inX <= 0 || inY <= 0) continue;   /* wholly outside this box: hidden on purpose */
+          if (b.c.x && inX < q.width - 1.5) hit = { b, side: q.left < b.L ? 'start' : 'end', px: Math.round(q.width - inX), w: q };
+          else if (b.c.y && (q.height - inY) > q.height * 0.4) hit = { b, side: q.top < b.T ? 'top' : 'bottom', px: Math.round(q.height - inY), w: q };
+          if (hit) break;
+        }
+        if (hit) break;
+      }
+      if (hit) {
+        cutSeen.add(el);
+        out.clipped.push(`"${m[0]}" is cut ${hit.px}px at the ${hit.side} edge of ${path(hit.b.c.n)} (overflow: ${hit.b.c.x ? hit.b.c.s.overflowX : hit.b.c.s.overflowY}; ${Math.round(hit.b.R - hit.b.L)}x${Math.round(hit.b.B - hit.b.T)}px)`);
+        break;
+      }
+    }
   }
 
   /* decision 0076: what the pointer can do, the keyboard can too, and a handle is hit where it is drawn. A swipe row's first action

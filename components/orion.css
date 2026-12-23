@@ -5283,6 +5283,9 @@
      own moves it toward the text and costs contrast (4.42:1 on a tinted blue filled button) */
   :is(.s4-button, .s4-fab, .s4-chip) > .s4-kbd { background: transparent; color: inherit; padding-inline: 0; min-inline-size: 0; }
   .s4-menu-item > .s4-kbd { margin-inline-start: auto; }
+  /* a hint on a control speaks to a keyboard: where the main pointer is a finger and nothing hovers (a phone, a tablet held
+     in the hand) it is not shown (round 143, decision 0135). Keys written in running text (.s4-keys) still show. */
+  @media (hover: none) and (pointer: coarse) { :is(.s4-button, .s4-icon-button, .s4-fab, .s4-chip, .s4-menu-item, [data-cmd], [data-shortcut]) > .s4-kbd { display: none; } }
 
   @media (forced-colors: active) {
     .s4-titlebar { border-block-end: 1px solid CanvasText; }
@@ -8771,7 +8774,10 @@
     border-end-start-radius: var(--md-sys-shape-corner-large);
     border-end-end-radius: var(--md-sys-shape-corner-small);
   }
-  /* a new speaker gets a little more room */
+  /* a new speaker gets a little more room, also when one element of the app's own sits after the last bubble (a reaction row,
+     a receipt; round 143: it used to cancel the room). A day between them has room of its own. */
+  .s4-message:not([data-from="me"]) + :where(:not(.s4-message, .s4-thread-day)) + .s4-message[data-from="me"],
+  .s4-message[data-from="me"] + :where(:not(.s4-message, .s4-thread-day)) + .s4-message:not([data-from="me"]),
   .s4-message:not([data-from="me"]) + .s4-message[data-from="me"],
   .s4-message[data-from="me"] + .s4-message:not([data-from="me"]) { margin-block-start: var(--s4-space-2); }
   /* kinds (decision 0060).
@@ -10073,7 +10079,7 @@
   .s4-site-footer-top { display: grid; gap: var(--s4-site-section-gap); }
   .s4-site-footer-brand { display: grid; justify-items: start; align-content: start; gap: var(--s4-space-4); max-inline-size: calc(var(--s4-site-measure) * 0.7); }
   .s4-site-footer-brand > p { margin: 0; color: var(--md-sys-color-on-surface-variant); font-size: var(--md-sys-typescale-body-medium-size); line-height: var(--md-sys-typescale-body-medium-line-height); }
-  .s4-site-signup { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--s4-space-2); inline-size: 100%; }
+  .s4-site-signup.s4-site-signup { display: flex; flex-flow: row wrap; align-items: flex-end; gap: var(--s4-space-2); inline-size: 100%; }   /* doubled: a signup that is also a .s4-form (its column and wider gap, later in the bundle) stays one row (round 143) */
   .s4-cta > .s4-site-signup { inline-size: min(100%, calc(var(--s4-space-16) * 6)); }
   .s4-site-signup > .s4-text-field { flex: 1 1 auto; min-inline-size: 0; }
   .s4-site-signup > .s4-button { flex: 0 1 auto; max-inline-size: 100%; margin-block-end: calc((var(--s4-size-touch-target) - var(--s4-size-button)) / 2); }
@@ -11878,7 +11884,8 @@
      <span class="s4-chip" data-type="input">Office<button class="s4-chip-remove" type="button" aria-label="Remove Office"></button></span>
    </div>
    32dp pill, filled surface-container-highest (decision 0023: no outlines). Selected filter chips are inverse-surface
-   and nothing slides in (decision 0043). data-elevated swaps the outline for a level-1 shadow.
+   and nothing slides in (decision 0043). data-elevated raises the chip with a stronger fill, a tint of the text color, so it stands off
+   a page, card or pane (nothing has a shadow or an outline: decisions 0017, 0023, 0043).
    Leading .s4-icon or .s4-chip-avatar (24dp image or initials). chip.js fires s4-change { pressed } on filter chips and
    s4-remove (cancelable) on input chips before removing them. data-scroll keeps a set on one scrolling row that fades
    out on the side where chips are out of sight (round 0101). */

@@ -48,6 +48,9 @@
      bad-clipboard-marker.html  a second call under the helper's exemption marker (decision 0076)
      bad-clipboard-write.html  rows written as a ClipboardItem by hand, not through S4.copy.write (decision 0099)
      bad-copy-box.html  a copy box drawn as a div, and one with no value to copy (decision 0099)
+     bad-clipped-words.html  a long word cut at a small cover's edge, a line cut at a fixed box's bottom (round 143);
+                        ok-clipped-words.html is known-good (an ellipsis, a line clamp, a hidden name, covers set to their width)
+     bad-named-color.html  red, RebeccaPurple and tomato in app CSS (transparent, currentColor, system colors pass; round 143)
      bad-overfull.html  a control whose label is wider than its box (decision 0073)
      bad-row-ring.html  a focused data-table row drawn with the row's own outline, under its pinned cells (issue 113)
      bad-press-seam.html  a fused multi-select option whose press layer keeps the fill's square seam (issue 118, decision 0025)
@@ -151,6 +154,10 @@ const CASES = [
   ['bad-select.html', /div#bs-tags: a collection that selects several that Orion's selection model does not drive[^\n]*decision 0078/, 'a multi-select listbox written by hand (no Shift, Ctrl+A or Escape)'],
   ['bad-select.html', /table\.bs-grid: a collection that selects several that Orion's selection model does not drive/, 'a hand-made grid that says aria-multiselectable'],
   ['bad-grip.html', /the column grip is covered at \d+% of its width by [^\n]*, so the border cannot be grabbed/, 'a column grip that overhangs under the next header'],
+  ['bad-clipped-words.html', /words cut by a box that clips: "Lighthouse" is cut \d+px at the end edge of [^\n]*div\.bc-cover \(overflow: hidden/, 'a long word cut at the edge of a small cover (round 143)'],
+  ['bad-clipped-words.html', /words cut by a box that clips: "[^"]+" is cut \d+px at the bottom edge of [^\n]*p\.bc-note \(overflow: hidden/, 'a line cut at the bottom of a box of fixed height (round 143)'],
+  ['bad-named-color.html', /\.bn-alert → color: red \(red is a named color: use a --md-sys-color-\* role\)/, 'a named color (red) in app CSS (round 143)'],
+  ['bad-named-color.html', /\.bn-mark → --bn-accent-color: tomato \(tomato is a named color/, 'a custom property set to a named color (round 143)'],
   ['bad-overfull.html', /button\.s4-button\.bf-day holds \d+px of content in a 28px box, \d+px past its (start|end) edge \("1000"\)/, 'a button whose label is wider than its box'],
   ['bad-edge.html', /the floating glass [^\n]*button\.s4-fab\.be-fab draws 3 edge layers [^\n]*a rim, a glow or a shade[^\n]*decision 0088/, 'floating glass with a lit rim and a glow (decision 0088)'],
   ['bad-edge.html', /the floating glass [^\n]*div\.s4-toolbar\.be-tools draws a line on only some sides[^\n]*decision 0088/, 'floating glass with a line on only some sides'],
@@ -306,6 +313,10 @@ console.log('a single-file build reports only the app\'s own error');
   /* a slider flush to both screen edges: its bubble stays fully on screen at both ends (decision 0095) */
   const edge = spawnSync(process.execPath, [join(root, 'skill/orion/scripts/check.mjs'), join(root, 'tests/fixtures/ok-slider-edge.html'), '--out', out], { encoding: 'utf8', timeout: 120000 });
   expect(!/value bubble/.test(edge.stdout), `ok-slider-edge.html: the bubble of a slider flush to the screen stays on screen (exit ${edge.status}): ${(edge.stdout.match(/.*value bubble.*/) || [''])[0].slice(0, 120)}`);
+  /* round 143: truncation on purpose (an ellipsis, a line clamp, a visually hidden name, a part folded wholly away) and covers
+     whose title is set to their own width are not words cut by a box that clips */
+  const clipOk = spawnSync(process.execPath, [join(root, 'skill/orion/scripts/check.mjs'), join(root, 'tests/fixtures/ok-clipped-words.html'), '--out', out], { encoding: 'utf8', timeout: 120000 });
+  expect(!/words cut by a box that clips/.test(clipOk.stdout) && clipOk.status !== 3, `ok-clipped-words.html: truncation on purpose is not called cut (exit ${clipOk.status}): ${(clipOk.stdout.match(/.*words cut by a box.*/) || [''])[0].slice(0, 160)}`);
   for (const ok of ['ok-clipboard-library.html', 'ok-clipboard-minified.html']) {
     const g = spawnSync(process.execPath, [join(root, 'skill/orion/scripts/check.mjs'), join(root, 'tests/fixtures', ok), '--out', out], { encoding: 'utf8', timeout: 120000 });
     expect(!/clipboard\.writeText/.test(g.stdout), `${ok}: no clipboard error from the page checker (exit ${g.status})`);

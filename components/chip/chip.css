@@ -6,7 +6,8 @@
      <span class="s4-chip" data-type="input">Office<button class="s4-chip-remove" type="button" aria-label="Remove Office"></button></span>
    </div>
    32dp pill, filled surface-container-highest (decision 0023: no outlines). Selected filter chips are inverse-surface
-   and nothing slides in (decision 0043). data-elevated swaps the outline for a level-1 shadow.
+   and nothing slides in (decision 0043). data-elevated raises the chip with a stronger fill, a tint of the text color, so it stands off
+   a page, card or pane (nothing has a shadow or an outline: decisions 0017, 0023, 0043).
    Leading .s4-icon or .s4-chip-avatar (24dp image or initials). chip.js fires s4-change { pressed } on filter chips and
    s4-remove (cancelable) on input chips before removing them. data-scroll keeps a set on one scrolling row that fades
    out on the side where chips are out of sight (round 0101). */

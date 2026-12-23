@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Known Bad: Named Colors in App CSS</title>
+<!-- Known-bad fixture (round 143). tests/checker.mjs expects the page checker to FAIL this page: app CSS that writes CSS named
+     colors (red, rebeccapurple, a custom property set to tomato), which no scheme knows, so they ignore the seed, dark mode and
+     high contrast. Only white and black were caught before. transparent, currentColor and the system colors (forced colors)
+     are not named colors and pass. Never "fix" it. -->
+<link rel="stylesheet" href="../../components/orion.css">
+<style>
+  .bn-alert { color: red; background: var(--md-sys-color-surface-container); }
+  .bn-tag { background-color: RebeccaPurple; color: var(--md-sys-color-on-primary); border: 1px solid transparent; }
+  .bn-mark { --bn-accent-color: tomato; outline-color: currentColor; }
+  @media (forced-colors: active) { .bn-tag { border-color: CanvasText; background: Canvas; } }
+  .bn-photo { background: url(red.png) no-repeat; }
+</style>
+</head>
+<body>
+<main style="padding: 16px; display: grid; gap: 16px">
+  <h1>Alerts</h1>
+  <p class="bn-alert">Your card was declined.</p>
+  <span class="bn-tag">Draft</span>
+  <span class="bn-mark">Marked</span>
+</main>
+<script src="../../components/assets/icons.js"></script>
+<script src="../../components/orion.js"></script>
+</body>
+</html>

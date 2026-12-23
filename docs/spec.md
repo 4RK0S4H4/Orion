@@ -396,7 +396,7 @@ dial value in markup (`S4.theme.audit()`). Never invent a value. [0055, 0067, 00
 - **Glass FAB labels are proven for every seed**: `core.js` picks the label and raises the tint only as far as needed
   (`check-glass`: 192 seeded schemes). Never switch a FAB's color for contrast. Every FAB color and the vibrant toolbar
   follow one label rule (per-color tint tokens, no exemptions). [0060, 0063]
-- **Items on glass are tints, never solid patches**: inside glass the neutral containers become `on-surface` at
+- **Items on glass are tints, except a row you pick** (below, 0125): inside glass the neutral containers become `on-surface` at
   `--s4-glass-fill-opacity` (0.07 light, 0.06 dark) and the selection the accent at `--s4-glass-fill-selected-opacity`
   (0.14 light, 0.07 dark), with `on-surface` text; `check-glass` proves them. Error keeps the field's normal fill. [0043]
 - **A row you pick on glass is solid, the inverted neutral** (the one opaque patch beside the navigation's highlight): a

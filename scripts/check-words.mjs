@@ -6,6 +6,7 @@
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { join, relative, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { SMALL, caseProblems as titleCase } from '../skill/orion/scripts/titlecase.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* phrase -> what is true now */
@@ -122,21 +123,14 @@ for (const f of files) {
    (Sign In, Set Up). Two ways to miss it are caught: a small word capitalised in the middle of any label ("Parts Of A Whole",
    "Mark As Paid"), and a heading in sentence case ("Single open"). A label that ends in . ? ! : is a sentence or a question
    and is left alone, so is a label of one word or of more than nine (that is text, not a label). */
-const SMALL = new Set('a an the and but or nor as at by for from in into of off on out over per to up via with vs'.split(' '));
-const PARTICLES = new Set('in up out off on over by'.split(' '));   /* a word that belongs to its verb: Sign In, Set Up, Log Out */
-const PARTICLE_VERBS = new Set('sign log set check move back look pick turn opt zoom roll fill top follow hold plug start carry catch sort tune clear call come get go hand hang let give take put show cross drop fade phase print read round run shut speak stand switch wake walk warm work write cut break pull push sit slow speed sum add count'.split(' '));
-function caseProblems(text, heading) {
-  const words = text.split(' ');
-  if (words.length < 2 || words.length > 9 || /[.?!:…]$/.test(text)) return [];
-  const bad = [];
-  words.forEach((w, i) => {
-    const bare = w.replace(/^[("“‘]+|[)"”’,;:]+$/g, ''); if (!bare || /\d/.test(bare)) return;
-    const lw = bare.toLowerCase(), prev = (words[i - 1] || '').toLowerCase().replace(/[^a-z]/g, '');
-    if (i > 0 && i < words.length - 1 && SMALL.has(lw) && /^[A-Z][a-z]*$/.test(bare) && !(PARTICLES.has(lw) && PARTICLE_VERBS.has(prev))) bad.push(`"${bare}" stays lowercase in the middle of a label`);
-    if (heading && i > 0 && !SMALL.has(lw) && /^[a-z]+$/.test(bare)) bad.push(`"${bare}" is not capitalised in a heading (a label)`);
-  });
-  return bad;
+/* one list, shared with the page checker (skill/orion/scripts/titlecase.mjs), and it must be writing.md's list word for word */
+{
+  const doc = readFileSync(join(root, 'docs/foundations/writing.md'), 'utf8').replace(/\s+/g, ' ');
+  const m = /except in the middle of a label: \*\*a, an, the; and, but, or, nor; and short prepositions\*\* \(([^)]*)\)/.exec(doc);
+  const listed = m ? ['a', 'an', 'the', 'and', 'but', 'or', 'nor', ...m[1].split(/,\s*/)] : [];
+  if (!m || listed.join(' ') !== SMALL.join(' ')) { console.log(`check-words: the Title Case small words in skill/orion/scripts/titlecase.mjs (${SMALL.join(' ')}) are not the list in docs/foundations/writing.md (${listed.join(' ') || 'not found'}); make them one list`); process.exit(1); }
 }
+const caseProblems = (text, heading) => titleCase(text, { lower: heading, max: 9 });
 function labelsIn(html) {
   const src = html.replace(/<(script|style|code|pre)\b[\s\S]*?<\/\1>/g, '');
   const out = [], clean = (raw) => raw.replace(/<span[^>]*class="[^"]*s4-badge[^"]*"[^>]*>[^<]*<\/span>/g, '').replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/&[a-z#0-9]+;/g, ' ').replace(/\s+/g, ' ').trim();
@@ -144,8 +138,8 @@ function labelsIn(html) {
   for (const m of src.matchAll(/<(span|div|p|a|figcaption)\b[^>]*class="[^"]*\bs4-(?:[a-z-]+-title|nav-label|tab-label|chip-label)\b[^"]*"[^>]*>([^<]*)<\/\1>/g)) out.push([clean(m[2]), m[1] === 'figcaption']);
   return out;
 }
-const CASE_BAD = [['Add To a List', true], ['Parts Of A Whole', true], ['Drag To Reorder', true], ['On A Colored Surface', true], ['Mark As Paid', false], ['Empty And Full', true], ['A Heading With an Action', true], ['Single open', true]];
-const CASE_OK = [['Sign In and Sign Up', true], ['Continue to Payment', true], ['What It Runs On', true], ['Set Up Your Bar', false], ['No Letters Yet', true], ['Where should we send the tickets?', true], ['I approve this payment', false]];
+const CASE_BAD = [['Done so far', true], ['Add To a List', true], ['Parts Of A Whole', true], ['Drag To Reorder', true], ['On A Colored Surface', true], ['Mark As Paid', false], ['Empty And Full', true], ['A Heading With an Action', true], ['Single open', true]];
+const CASE_OK = [['Catch Up on Mail', true], ['Title, A to Z', true], ['Sort Z to A', true], ['Sign In and Sign Up', true], ['Continue to Payment', true], ['What It Runs On', true], ['Set Up Your Bar', false], ['No Letters Yet', true], ['Where should we send the tickets?', true], ['I approve this payment', false]];
 for (const [t, h] of CASE_BAD) if (!caseProblems(t, h).length) { console.log(`check-words self-test: Title Case misses "${t}"`); process.exit(1); }
 for (const [t, h] of CASE_OK) if (caseProblems(t, h).length) { console.log(`check-words self-test: Title Case flags "${t}"`); process.exit(1); }
 const casePages = walk(join(root, 'components'), (p) => /components\/([^/]+)\/\1\.html$/.test(p) || /components\/index\.html$/.test(p));
