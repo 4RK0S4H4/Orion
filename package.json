@@ -55,6 +55,6 @@
     "test:speed": "node tests/speed.mjs",
     "test:charts": "node tests/charts.mjs",
     "test:sitephone": "node tests/site-phone.mjs",
-    "test:builds": "node tests/builds.mjs"
+    "test:builds": "node tests/builds.mjs site; node tests/diag-builds.mjs"
   }
 }
