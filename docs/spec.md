@@ -1025,10 +1025,13 @@ purpose. Everything below lives in `base.css` (core, site and tokens bundles) un
 - `node scripts/packs.mjs page.html` reads the page's own local scripts with it (classes and calls the app's script writes)
   and, on a `body.s4-site` page, names the site bundle. An app made from the skill records its version with
   `upgrade.mjs --init` (which lists `inter-app.woff2` among the vendored files). [round 125]
-- **Test builds** (round 125, GitHub #26): five apps made from the packaged skill alone (a habit tracker to
-  install, a booking flow, a content site, a desktop settings tool, a chat) are evals in `skill/orion/evals/builds/`, each
-  with its eval case beside the older three; `npm run test:builds` puts each beside today's skill assets and the page checker
-  must pass it, so a change to Orion that breaks an app made the documented way fails CI.
+- **Test builds** (round 125, GitHub #26; built again by five fresh sessions in round 141, GitHub #40): five apps made from
+  the packaged skill alone (a habit tracker to install, a booking flow, a content site, a desktop settings tool, a chat) are
+  evals in `skill/orion/evals/builds/` (the app's own files and its builder's `LOG.md`, no copied Orion files), each with its
+  eval case beside the older three; `npm run test:builds` puts each beside today's skill assets and the page checker must pass
+  every page of it in both themes at 390 and 1280 (as built, and in a copy held on the other theme through `data-theme`), so a
+  change to Orion that breaks an app made the documented way fails CI. `evals/builds/view.html?app=<name>` shows one on the
+  published site.
 - `orion.css`/`orion.js` and `orion.min.*` load everything: prototypes and the Showcase. `orion.css`/`orion.js` are the readable source, with comments; a page shown to people loads the same code as `orion.min.css`/`orion.min.js` (the Showcase and the brand trial do, round 115: 196 KB of Orion transferred instead of 344). [0069]
 - **Framework apps** with no `orion.js` link `orion.tokens.min.css` (tokens, modes, dials and base only; core replaces it
   once components arrive) and `orion.input.min.js` (sets `data-s4-input` / `data-s4-focus`). The base layer leaves an app's
