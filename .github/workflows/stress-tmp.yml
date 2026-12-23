@@ -5,7 +5,7 @@ jobs:
   stress:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
-    strategy: { fail-fast: false, matrix: { freeze: [old, new], n: [1, 2] } }
+    strategy: { fail-fast: false, matrix: { freeze: [old, new], load: ['4 0', '8 0', '8 25'] } }
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }
@@ -15,6 +15,8 @@ jobs:
         run: |
           git show 953b6a8:skill/orion/scripts/midmotion.mjs > skill/orion/scripts/midmotion.mjs
       - run: |
-          timeout 420 node tests/stress.mjs --what=rail --browser=firefox --runs=60 --parallel=4 --jank=200 > log.txt || true
-          grep -v ' ok ' log.txt | grep -E 'run |snap|stress:' | cut -c1-300 | tail -50
-          echo "RESULT ${{ matrix.freeze }} $(grep -c ': ok' log.txt) ok $(grep -c ': FAIL' log.txt) fail"
+          set -- ${{ matrix.load }}
+          timeout 480 node tests/stress.mjs --what=rail --browser=firefox --runs=1000 --parallel=$1 --jank=$2 > log.txt 2>&1 || true
+          echo "RESULT ${{ matrix.freeze }} ${{ matrix.load }}: $(grep -cE '^run .*: ok' log.txt) ok, $(grep -cE '^run .*: FAIL' log.txt) fail"
+          grep -oE '\(rail [a-z ]+, 0%\).*at rest, [0-9.]+.*held' log.txt | sed -E 's/\((rail [a-z ]+), 0%.*at rest, ([0-9.]+).*computed ([0-9.]+px).*/HELD \1 \2 computed \3/' | sort | uniq -c
+          grep -E 'mid-motion|could not' log.txt | grep -v 'rail [a-z ]*, 0%' | cut -c1-200 | sort | uniq -c | sort -rn | head -5
