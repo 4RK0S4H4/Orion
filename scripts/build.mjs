@@ -140,6 +140,14 @@ const PACK_ATTRS = {
   charts: ['data-chart', 'data-stack', 'data-target'],
   extras: ['data-count-to'],
 };
+/* round 138 (GitHub #40): an attribute that only means something on one component counts only on a page that uses that
+   component (a class starting with one of these): an app's own data-today on its own calendar grid needs no data pack */
+const PACK_SCOPED = {
+  data: { 'data-column-menu': ['s4-table'], 'data-pin': ['s4-table'], 'data-virtual': ['s4-table'], 'data-row-expand': ['s4-table'], 'data-row-actions': ['s4-table'], 'data-table-columns': ['s4-table'],
+    'data-filter-panel': ['s4-filter'], 'data-filter-views': ['s4-filter'], 'data-facet': ['s4-filter'], 'data-today': ['s4-month'], 'data-marks': ['s4-month'], 'data-series': ['s4-chart'] },
+  charts: { 'data-chart': ['s4-chart'], 'data-stack': ['s4-chart'], 'data-target': ['s4-chart'] },
+};
+for (const [pk, map] of Object.entries(PACK_SCOPED)) for (const a of Object.keys(map)) if (!PACK_ATTRS[pk].includes(a)) problems.push(`packs: PACK_SCOPED names ${a}, which is not in PACK_ATTRS.${pk}`);
 const packOf = {};
 for (const [pk, dirs] of Object.entries(PACKS)) for (const d of dirs) { if (!imports.some((f) => f.split('/')[0] === d)) problems.push(`packs: ${d} is not a component stylesheet`); packOf[d] = pk; }
 const dirOf = (f) => (f.startsWith('../') ? 'tokens' : f.split('/')[0]);
@@ -179,7 +187,7 @@ const packFiles = {};   /* name -> { css, js } as written */
      class that carries no component name belongs to a pack when only that pack styles it */
   const compDirs = readdirSync(comp).filter((d) => existsSync(join(comp, d, d + '.css'))), ownerDir = (c) => compDirs.filter((d) => c === 's4-' + d || c.startsWith('s4-' + d + '-')).sort((a, b) => b.length - a.length)[0];
   const ownedBy = (pk, c) => { const d = ownerDir(c); return d ? packOf[d] === pk : !cls.core.includes(c); };
-  for (const pk of Object.keys(PACKS)) index.packs[pk] = { classes: cls[pk].filter((c) => ownedBy(pk, c)), attrs: PACK_ATTRS[pk], names: nam[pk].filter((n) => !nam.core.includes(n)) };
+  for (const pk of Object.keys(PACKS)) index.packs[pk] = { classes: cls[pk].filter((c) => ownedBy(pk, c)), attrs: PACK_ATTRS[pk], ...(PACK_SCOPED[pk] ? { scoped: PACK_SCOPED[pk] } : {}), names: nam[pk].filter((n) => !nam.core.includes(n)) };
   outputs['components/packs.json'] = JSON.stringify(index, null, 1) + '\n';
   outputs['skill/orion/assets/packs.json'] = outputs['components/packs.json'];
   outputs['skill/orion/scripts/packs.mjs'] = readFileSync(join(root, 'scripts/packs.mjs'), 'utf8');

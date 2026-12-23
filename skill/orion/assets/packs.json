@@ -122,6 +122,44 @@
     "data-series",
     "data-table-columns"
    ],
+   "scoped": {
+    "data-column-menu": [
+     "s4-table"
+    ],
+    "data-pin": [
+     "s4-table"
+    ],
+    "data-virtual": [
+     "s4-table"
+    ],
+    "data-row-expand": [
+     "s4-table"
+    ],
+    "data-row-actions": [
+     "s4-table"
+    ],
+    "data-table-columns": [
+     "s4-table"
+    ],
+    "data-filter-panel": [
+     "s4-filter"
+    ],
+    "data-filter-views": [
+     "s4-filter"
+    ],
+    "data-facet": [
+     "s4-filter"
+    ],
+    "data-today": [
+     "s4-month"
+    ],
+    "data-marks": [
+     "s4-month"
+    ],
+    "data-series": [
+     "s4-chart"
+    ]
+   },
    "names": [
     "amount",
     "chart",
@@ -494,6 +532,17 @@
     "data-stack",
     "data-target"
    ],
+   "scoped": {
+    "data-chart": [
+     "s4-chart"
+    ],
+    "data-stack": [
+     "s4-chart"
+    ],
+    "data-target": [
+     "s4-chart"
+    ]
+   },
    "names": [
     "charts"
    ]
