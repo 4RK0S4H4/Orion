@@ -51,6 +51,7 @@ const CASES = {
   M: `@property --p { syntax: '<color>'; inherits: false; initial-value: transparent; }
       @layer a { @media (hover: hover) and (forced-colors: none) { ${pill('')} :where(*) { transition: --p 600ms linear; } :where(:hover) { --p: #808080; } } }`,
   /* F: the standard properties (Firefox's way; Chromium 121+ too): thin, a colour that fades */
+  FO: `@supports not selector(::-webkit-scrollbar) { :where(*) { scrollbar-width: thin; scrollbar-color: transparent transparent; transition: scrollbar-color 600ms linear; } :where(:hover) { scrollbar-color: #808080 transparent; } }`,
   F: `#s, #in, html { scrollbar-width: thin; scrollbar-color: transparent transparent; transition: scrollbar-color 600ms linear; } #s:hover { scrollbar-color: #808080 transparent; }`,
 };
 const BODY = `<body style="margin:0;background:#fff">
@@ -62,11 +63,12 @@ const BODY = `<body style="margin:0;background:#fff">
   </div></body>`;
 const out = {};
 for (const [k, css] of Object.entries(CASES)) {
-  if (ENGINE !== 'chromium' && !['U', 'F', 'L'].includes(k)) continue;
+  if (ENGINE !== 'chromium' && !['U', 'F', 'FO', 'L'].includes(k)) continue;
   await page.setContent(`<!doctype html><html><head><style>${css}</style></head>${BODY}</html>`);
   await page.mouse.move(700, 600); await sleep(900);
   const geo = await page.evaluate(() => { const g = (id) => { const e = document.getElementById(id), r = e.getBoundingClientRect(); return { x: r.right, y: r.top, bar: e.offsetWidth - e.clientWidth, h: r.height }; }; return { s: g('s'), in: g('in'), sys: g('sys'), root: innerWidth - document.documentElement.clientWidth }; });
-  const at = async (x, y) => read(await page.screenshot({ clip: { x: Math.round(x), y: Math.round(y), width: 1, height: 1 } }));
+  console.log('GEO '+k+' '+JSON.stringify(geo));
+  const at = async (x, y) => { try { return await read(await page.screenshot({ clip: { x: Math.max(0, Math.round(x)), y: Math.max(0, Math.round(y)), width: 1, height: 1 } })); } catch (e) { return 'err'; } };
   const tx = geo.s.x - geo.s.bar / 2, ty = geo.s.y + 30;   /* the thumb's middle near the top */
   const cornerY = geo.s.y + 2;                               /* inside the 2px inset: the pill's rounded end leaves it clear */
   const r = { case: k, bars: { s: geo.s.bar, in: geo.in.bar, sys: geo.sys.bar, root: geo.root } };
