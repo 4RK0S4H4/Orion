@@ -13,5 +13,13 @@ A paused animation put to the value the page already has gives the compositor no
 | before | 256 | 6 |
 | after (a hair to the side, drawn, then the time asked) | 238 | 0 |
 
+**The same in Firefox**, the rail moving back, held 8 to 16px late while its time read 0: CI's own fault, seen with
+`stress.mjs --what=rail --browser=firefox --parallel=4` or `8` on CI runners. Before: 3 in about 660 runs. After: 0 in about
+2,400. A stutter of 200ms is no use there: it outlasts a label's short fade, which is then over before the freeze, old or new.
+
+**Seen once, not solved:** `templates/kanban.html`, Firefox, reduced motion: "the command palette did not open" (CI
+2026-12-23). No lost release was logged. The check now says what the last press was, whether the palette was built and whether the
+page had focus.
+
 **"bdcff" breaks across lines (Firefox, the copy page).** A real bug: the box added its `<wbr>` breaks before the generated
 value was written. The ID is random, so it failed only when a part of letters met the end of the line.
