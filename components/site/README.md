@@ -141,7 +141,7 @@ icons with labels ("Included", "Not included"). Prices that change with the peri
 
 A site loads the **site bundle**, not the app bundle: `orion.site.min.css`, `orion.site.min.js` and `inter-site.woff2`,
 all written by `npm run build`. It holds what a `body.s4-site` page uses (tokens and base with every brand dial, type,
-the site kit, buttons and groups, tabs, cards, lists, accordion, breadcrumbs, pagination, a static table, stat, ring,
+the site kit, buttons and groups, tabs, cards, panes (decision 0133), lists, accordion, breadcrumbs, pagination, a static table, stat, ring,
 meter, milestones, description list, prose and code, fields, form, switch, checkbox, radio, chips, slider, badge,
 status, banner, empty state, menu, snackbar, tooltip, glass and motion) and leaves out the app shell, navigation
 chrome, desktop anatomy, dialogs, sheets, the palette, tables at scale, filters, charts, boards, direct manipulation and

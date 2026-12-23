@@ -75,7 +75,7 @@ outputs['components/orion.min.js'] = minBanner('runtime') + minJs(js);
 outputs['skill/orion/assets/orion.min.css'] = minBanner('stylesheet') + minCss(cssSkill);
 outputs['skill/orion/assets/orion.min.js'] = outputs['components/orion.min.js'];
 /* ---------- the site bundle (decision 0066): what a body.s4-site page uses, nothing an app shell needs ----------
-   Base, tokens, type, the site kit, actions, the header's glass, menu, chips, cards, lists, prose and code, a static
+   Base, tokens, type, the site kit, actions, the header's glass, menu, chips, cards, panes (decision 0133), lists, prose and code, a static
    table, form basics, the quiet data pictures sites show in frames (ring, meter, milestones, stat), status and feedback.
    Left out: the app shell, navigation chrome, desktop anatomy, dialogs, sheets, the palette, tables at scale, filters,
    charts, boards, direct manipulation, the rich inputs. A site that needs one of those loads the full bundle instead. */
