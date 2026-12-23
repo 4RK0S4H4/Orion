@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="orion" content="2.2.1">
 <title>Hollis &amp; Vane · Architects, Glasgow</title>
-<!-- Orion template (copy orion.site.min.css, orion.site.min.js, icons-site.js, icons-solar.js and inter-site.woff2 next to it: the site bundle, decision 0066; icons-site.js holds the icons the site templates draw and fetches icons-solar.js for any other, decision 0068). Site. A studio or portfolio site from the website kit (components/site): a statement hero over a large
+<!-- Orion template, site bundle (decision 0066). Copy next to it from the skill's assets/: orion.site.min.css, icons-site.js, orion.site.min.js, inter-site.woff2; and icons-solar.js beside them (fetched on demand); and brand/site.css from templates/brand/. The same list for every way of loading Orion: references/setup.md, "Which files to copy". Site. A studio or portfolio site from the website kit (components/site): a statement hero over a large
      drawing, selected work as figures with captions, an index of every project, a dark band for the job on site now,
      a film slot with a poster, how the practice works, a quote and numbers, and a contact band with a map.
      Brand: Hollis & Vane, a small architecture practice. Terracotta accent on pure grays, firm corners, a geometric
@@ -25,7 +25,7 @@
 <script>(function (k) { try { var t = JSON.parse(localStorage.getItem(k) || 'null'); if (t && t.mode && t.mode !== 'system') document.documentElement.dataset.theme = t.mode; } catch (e) {} })('hollis-vane-theme');</script>
 <link rel="preload" href="inter-site.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="orion.site.min.css">
-<link rel="stylesheet" href="brand/site.css?v=5ca8ec4">
+<link rel="stylesheet" href="brand/site.css?v=90277bd">
 <style>
   /* ---------- Hollis & Vane: the type, the plans, the index, the site band, the map ---------- */
   /* a geometric face reads lighter at the same weight: display steps at 500, set a size larger */
@@ -429,7 +429,7 @@ addEventListener('DOMContentLoaded', function () {
   /* the practice's brand: terracotta on pure grays, firm corners, a geometric display face, calm motion (0055, 0056).
      The face and the dials are also on <html>, so the first paint already has them; this call adds the accent and keeps saving. */
   S4.theme.restore('hollis-vane-theme', { mode: 'system', seed: '#a3482a', variant: 'fidelity', corners: 'firm', energy: 'calm',
-    display: "Futura, 'Futura PT', 'Century Gothic', 'Avenir Next', Avenir, system-ui, sans-serif" });
+    display: "Futura, 'Futura PT', 'Century Gothic', 'Avenir Next', Avenir, system-ui, sans-serif" }, { only: ['mode'] });
 });
 </script>
 </body>

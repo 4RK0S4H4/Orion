@@ -18,8 +18,8 @@
 <script>(function (k) { try { var t = JSON.parse(localStorage.getItem(k) || 'null'); if (t && t.mode && t.mode !== 'system') document.documentElement.dataset.theme = t.mode; } catch (e) {} })('puck-theme');</script>
 <link rel="preload" href="../components/assets/inter-app.woff2?v=2c7b6d7" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../components/orion.core.min.css?v=befc7d6">
-<link rel="stylesheet" href="../components/orion.extras.min.css">
-<link rel="stylesheet" href="brand/onboarding.css?v=845f1b6">
+<link rel="stylesheet" href="../components/orion.extras.min.css?v=7b1ef7f">
+<link rel="stylesheet" href="brand/onboarding.css?v=1f5d7ca">
 <script>(function (k) { try { var c = localStorage.getItem(k + ':color'); if (c) { var s = document.createElement('style'); s.id = 's4-dynamic-color'; s.textContent = c; document.head.appendChild(s); } } catch (e) {} })('puck-theme');</script>   <!-- the visitor's own color, before the first paint (decision 0063) -->
 <style>
   /* the app's own layout: tokens only */
@@ -219,7 +219,7 @@
 </main>
 <script src="../components/assets/icons-phosphor-duotone.js?v=a2750e0"></script>
 <script src="../components/orion.core.min.js?v=9bc18e1"></script>
-<script src="../components/orion.extras.min.js"></script>
+<script src="../components/orion.extras.min.js?v=b253fc8"></script>
 <script>
 /* Puck's brand: tinted from an espresso brown (fidelity keeps it coffee), a humanist display face (decisions 0052, 0055) */
 S4.theme.restore('puck-theme', { mode: 'system', seed: '#6f4e37', variant: 'fidelity', surfaces: 'tinted', display: "'Gill Sans', 'Gill Sans MT', Seravek, Candara, 'Trebuchet MS', sans-serif" });

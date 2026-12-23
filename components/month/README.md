@@ -27,7 +27,7 @@ Four marks, all filled (nothing outlined, nothing hatched):
 | `data-week-start` | `0` Sunday, `1` Monday | 0 |
 | `data-min`, `data-max` | `YYYY-MM`: how far you can page | — |
 | `data-week` | one week as a joined track; `YYYY-MM-DD` names a day in it (empty: this week) | — |
-| `data-icons` | JSON, date to an icon name under that day (its words in `data-mark-labels`) | — |
+| `data-icons` | JSON, date to an icon name under that day. Its words are in `data-mark-labels`, keyed by the icon's name: `data-icons='{"2026-12-14":"tick"}' data-mark-labels='{"tick":"Every habit done"}'` | — |
 | `data-pick` | picking a day: a tapped day stays picked (a second tap does not clear it), in the inverted neutral of a picked chip (decisions 0124, 0125, 0133) | — |
 | `data-disabled` | dates that can't be picked, space separated (`2026-12-25 2026-12-26`): dimmed, `aria-disabled`, a tap does nothing | — |
 | `data-disabled-days` | weekdays that can't be picked, `0` Sunday to `6` (`"0 1"`: closed Sundays and Mondays) | — |

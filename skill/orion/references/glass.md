@@ -1,7 +1,7 @@
 <!-- GENERATED copy of docs/foundations/glass.md (scripts/build.mjs). Edit the original. -->
 # Glass
 
-**Tokens:** `--s4-glass-*` · **CSS:** `components/glass/glass.css` · decided in the
+**Tokens:** `--s4-glass-*` · **CSS:** [`components/glass/glass.css`](https://github.com/4RK0S4H4/Orion/blob/main/components/glass/glass.css) · decided in the
 [Glass Lab](https://4rk0s4h4.github.io/Orion/explore/glass.html) ([decision 0004](https://github.com/4RK0S4H4/Orion/blob/main/docs/decisions/0004-glass.md))
 
 Orion's glass is very clear and Liquid Glass-inspired, on the things that float above content. Content itself is always solid.
@@ -84,9 +84,9 @@ draws the same line, the same color and weight, only on the edge that faces the 
 the reference every glass surface matches: one token and one rule for both, so a later change to the line changes them all.
 Over plain white content in light mode the glass can look flat; that is accepted.
 
-The page checker and the suite (`edgeAudit`, `tests/fixtures/bad-edge.html`) fail floating glass that draws a rim, a glow,
+The page checker and the suite (`edgeAudit`, [`tests/fixtures/bad-edge.html`](https://github.com/4RK0S4H4/Orion/blob/main/tests/fixtures/bad-edge.html)) fail floating glass that draws a rim, a glow,
 a shade or a line on only some sides, a line wider than one CSS pixel, and a docked bar with more than its one line; they also fail
-floating glass whose line, laid over its own glass, is less than 1.2:1 from it (`tests/fixtures/bad-edge-color.html`: a fixed
+floating glass whose line, laid over its own glass, is less than 1.2:1 from it ([`tests/fixtures/bad-edge-color.html`](https://github.com/4RK0S4H4/Orion/blob/main/tests/fixtures/bad-edge-color.html): a fixed
 white line on a light FAB and on light glass, about 1.1:1; Orion's own line reads 1.27 to 1.64:1, the same at 1x and 3x).
 
 **Modal** glass (decision 0064): a dialog or a modal floating panel sits over a scrim that already sets it apart, so the page showing through it is only noise behind its question or form. It is tinted `--s4-glass-tint-opacity-modal` (90%) instead of 75%. A tool panel (`data-modeless`, decision 0054) leaves the page live and keeps the float tint. The scrim is `--s4-scrim-opacity`: 16% in light mode (half of the 32%: a gray page was the loudest thing about a dialog), 32% in dark mode and in high contrast.
@@ -96,7 +96,7 @@ white line on a light FAB and on light glass, about 1.1:1; Orion's own line read
 ## Items on glass
 **A row you pick on glass is solid** (decision 0125): a checked menu item, a selected combobox option and a selected list, tree or table row inside glass wear the inverted neutral, `inverse-surface` with `inverse-on-surface` words, icons and ring, while the rows around stay glass. A see-through fill there could carry at most `--s4-glass-fill-selected-opacity` (14% light, 7% dark) and stood only 1.2 to 1.3:1 from the glass; the solid pick stands 5:1 or more over any backdrop and its words 7:1 (`check-glass`). It is the one opaque patch on glass beside the navigation's highlight.
 
-Floating action buttons are glass too (decisions 0025, 0028): tinted with their own color. The default FAB is `--s4-glass-tint-opacity-fab` (75%); a FAB in any other color reads its per-color tint token, `--s4-glass-tint-opacity-fab-color` (90%; decision 0032, `tertiary-container` 0.99 in light, decision 0063); and with a seed `core.js` raises a FAB's tint only as far as its label needs (decision 0060). The default monochrome FAB keeps 3:1 or better over any backdrop (`scripts/check-glass.mjs` proves every color and prints the seeded worst case).
+Floating action buttons are glass too (decisions 0025, 0028): tinted with their own color. The default FAB is `--s4-glass-tint-opacity-fab` (75%); a FAB in any other color reads its per-color tint token, `--s4-glass-tint-opacity-fab-color` (90%; decision 0032, `tertiary-container` 0.99 in light, decision 0063); and with a seed `core.js` raises a FAB's tint only as far as its label needs (decision 0060). The default monochrome FAB keeps 3:1 or better over any backdrop ([`scripts/check-glass.mjs`](https://github.com/4RK0S4H4/Orion/blob/main/scripts/check-glass.mjs) proves every color and prints the seeded worst case).
 
 Controls inside a glass surface (a dialog's fields, a menu's chips) stay your UI: they keep their own color at full fill (`--s4-glass-item-fill: 1`; lower it to let the blurred backdrop tint them), so the glass supplies the depth and the items stay clean (decisions 0015, 0023, 0043).
 - Nothing on glass is outlined, as nowhere in Orion: fields, chips and buttons are filled; items on glass are tints, never solid patches (`check-glass` proves them). The focus ring is the only line.

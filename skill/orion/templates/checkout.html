@@ -6,7 +6,7 @@
 <meta name="orion" content="2.2.1">
 <title>The Velvet · Book Tickets</title>
 <meta name="description" content="Book seats for The Quiet Hours at The Velvet, Leith: pick your seats on the plan, add a drink for your seat, pay, and get your ticket.">
-<!-- Orion template, lean bundle (decision 0069; copy orion.core.min.css and .js, orion.extras.min.css and .js, icons-app.js and icons-solar.js (the app icons, and the full set it fetches for any other name), m3color.js and inter-app.woff2 next to it; add a pack only when the page uses it: node scripts/packs.mjs page.html). Checkout (a multi-step form), as a product (issue 66). For checkout, booking, sign-up, applications and
+<!-- Orion template, lean bundle (decision 0069). Copy next to it from the skill's assets/: orion.core.min.css, orion.extras.min.css, icons-app.js, orion.core.min.js, orion.extras.min.js, inter-app.woff2; and icons-solar.js and m3color.js beside them (fetched on demand); and brand/checkout.css from templates/brand/. The same list for every way of loading Orion: references/setup.md, "Which files to copy". Add a pack only when the page uses it: node scripts/packs.mjs page.html. Checkout (a multi-step form), as a product (issue 66). For checkout, booking, sign-up, applications and
      any task done in a few steps. One step on screen at a time, a stepper that shows where you are, the order summary
      beside it (under it on a phone), errors only when you leave a field, and a small reward at the end.
      The Velvet is a three-screen independent cinema in Leith; this is its seat booking. Brand through the dials only:
@@ -17,8 +17,8 @@
 <script>(function (k) { try { var t = JSON.parse(localStorage.getItem(k) || 'null'); if (t && t.mode && t.mode !== 'system') document.documentElement.dataset.theme = t.mode; } catch (e) {} })('velvet-theme');</script>
 <link rel="preload" href="inter-app.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="orion.core.min.css">
-<link rel="stylesheet" href="../components/orion.extras.min.css">
-<link rel="stylesheet" href="brand/checkout.css?v=97e276c">
+<link rel="stylesheet" href="orion.extras.min.css">
+<link rel="stylesheet" href="brand/checkout.css?v=17a1ade">
 <style>
   /* The Velvet's own layout and elements: tokens only, nothing restyles an Orion component */
   .vl-page { display: grid; gap: var(--s4-space-6); }
@@ -92,7 +92,8 @@
   .vl-seat:hover::after { opacity: var(--md-sys-state-hover-state-layer-opacity); }
   .vl-seat:active::after { opacity: var(--md-sys-state-pressed-state-layer-opacity); }
   .vl-seat:focus-visible { outline: var(--s4-focus-ring-width) solid var(--s4-focus-ring-color); outline-offset: var(--s4-focus-ring-offset); z-index: 1; }
-  .vl-seat[aria-pressed="true"] { --_fill: var(--md-sys-color-primary); }
+  /* a picked seat is a pick, so it is the inverted neutral a picked chip is, never the accent (decision 0124) */
+  .vl-seat[aria-pressed="true"] { --_fill: var(--md-sys-color-inverse-surface); color: var(--md-sys-color-inverse-on-surface); }
   .vl-seat > span { opacity: 0; transition: opacity var(--s4-motion-state); }
   .vl-seat[aria-pressed="true"] > span { opacity: 1; }
   .vl-seat:disabled { --_fill: var(--md-sys-color-surface-container-highest); cursor: default; transform: scale(0.62); }
@@ -103,7 +104,7 @@
   .vl-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s4-space-2) var(--s4-space-4); margin: 0; padding: 0; list-style: none; color: var(--md-sys-color-on-surface-variant); font-size: var(--md-sys-typescale-body-small-size); line-height: var(--md-sys-typescale-body-small-line-height); }
   .vl-legend li { display: inline-flex; align-items: center; gap: var(--s4-space-2); }
   .vl-key { flex: none; inline-size: var(--s4-space-4); block-size: var(--s4-space-4); border-radius: min(var(--s4-shape-control), 42%) min(var(--s4-shape-control), 42%) var(--md-sys-shape-corner-extra-small) var(--md-sys-shape-corner-extra-small); background: var(--s4-color-control); }
-  .vl-key[data-key="mine"] { background: var(--md-sys-color-primary); }
+  .vl-key[data-key="mine"] { background: var(--md-sys-color-inverse-surface); }
   .vl-key[data-key="taken"] { background: var(--md-sys-color-surface-container-highest); transform: scale(0.62); }
   .vl-key[data-key="sofa"] { inline-size: calc(var(--s4-space-4) * 2); }
 
@@ -133,7 +134,7 @@
   .vl-stub-body::before { inset-inline-start: calc(var(--s4-space-8) / -2); }
   .vl-stub-body::after { inset-inline-end: calc(var(--s4-space-8) / -2); }
   .vl-seats { display: flex; flex-wrap: wrap; gap: var(--s4-space-2); margin: 0; padding: 0; list-style: none; }
-  .vl-seats li { display: grid; place-items: center; min-inline-size: calc(var(--s4-space-8) + var(--s4-space-2)); min-block-size: var(--s4-space-8); padding-inline: var(--s4-space-2); border-radius: var(--s4-shape-chip); background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); font-size: var(--md-sys-typescale-label-large-size); font-weight: var(--md-sys-typescale-emphasized-label-large-weight); font-variant-numeric: tabular-nums; }
+  .vl-seats li { display: grid; place-items: center; min-inline-size: calc(var(--s4-space-8) + var(--s4-space-2)); min-block-size: var(--s4-space-8); padding-inline: var(--s4-space-2); border-radius: var(--s4-shape-chip); background: var(--md-sys-color-inverse-surface); color: var(--md-sys-color-inverse-on-surface); font-size: var(--md-sys-typescale-label-large-size); font-weight: var(--md-sys-typescale-emphasized-label-large-weight); font-variant-numeric: tabular-nums; }
   .vl-seats li[data-empty] { background: var(--md-sys-color-surface-container-highest); color: var(--md-sys-color-on-surface-variant); font-weight: var(--md-sys-typescale-label-large-weight); }
   .vl-lines { display: grid; gap: var(--s4-space-2); margin: 0; padding: 0; list-style: none; font-size: var(--md-sys-typescale-body-medium-size); line-height: var(--md-sys-typescale-body-medium-line-height); }
   .vl-lines li { display: flex; justify-content: space-between; gap: var(--s4-space-3); }
@@ -169,7 +170,7 @@
 <div class="s4-app">
   <div class="s4-app-body">
     <header class="s4-top-app-bar">
-      <a class="s4-icon-button" href="index.html" aria-label="Back to What’s On"><span class="s4-icon" data-icon="back"></span></a>
+      <a class="s4-icon-button" href="./" aria-label="Back to What’s On"><span class="s4-icon" data-icon="back"></span></a>
       <div class="s4-app-bar-title-group"><h1 class="s4-app-bar-title">Book Tickets</h1><p class="s4-app-bar-subtitle">The Velvet, Leith</p></div>
     </header>
     <main class="s4-content">
@@ -320,10 +321,10 @@
 </div>
 <script src="icons-app.js"></script>
 <script src="orion.core.min.js"></script>
-<script src="../components/orion.extras.min.js"></script>
+<script src="orion.extras.min.js"></script>
 <script>
 /* The Velvet's brand: crimson (fidelity keeps it crimson), pure grays, soft corners, a Didone display face (decision 0055) */
-S4.theme.restore('velvet-theme', { mode: 'system', seed: '#8f1d2c', variant: 'fidelity', corners: 'soft', display: "Didot, 'Bodoni 72', 'Bodoni MT', 'Bodoni Moda', ui-serif, Georgia, serif" });
+S4.theme.restore('velvet-theme', { mode: 'system', seed: '#8f1d2c', variant: 'fidelity', corners: 'soft', display: "Didot, 'Bodoni 72', 'Bodoni MT', 'Bodoni Moda', ui-serif, Georgia, serif" }, { only: ['mode'] });
 
 (function () {
   var $ = function (id) { return document.getElementById(id); };
@@ -416,8 +417,9 @@ S4.theme.restore('velvet-theme', { mode: 'system', seed: '#8f1d2c', variant: 'fi
     $('vl-lines').innerHTML = lines.map(function (l) { return '<li><span>' + l[0] + '</span><span>' + (l[1] < 0 ? '−' + gbp.format(-l[1]) : gbp.format(l[1])) + '</span></li>'; }).join('') +
       '<li data-note><span>Booking fee</span><span>None, ever</span></li>';
     var from = total; total = Math.round(sum * 100) / 100;
-    if (from !== total) S4.reward.count($('co-total'), total, { from: from, format: 'currency:GBP', decimals: 2, locale: 'en-GB' });
-    $('co-place').textContent = 'Pay ' + gbp.format(total);
+    /* a price that changes as options are picked rolls; the button whose words hold it swaps (decision 0093; patterns.md, One step at a time) */
+    if (from !== total) S4.transition.roll($('co-total'), gbp.format(total));
+    S4.transition.swap($('co-place'), 'Pay ' + gbp.format(total));
     var p = $('vl-picked'); p.removeAttribute('data-error');
     p.textContent = picked.length ? picked.length + (picked.length === 1 ? ' seat, ' : ' seats, ') + picked.join(', ') : 'Tap a seat on the plan to start.';
   }
@@ -480,9 +482,9 @@ S4.theme.restore('velvet-theme', { mode: 'system', seed: '#8f1d2c', variant: 'fi
   $('co-pay').addEventListener('s4-submit', function (e) {
     e.preventDefault();
     var card = String(e.detail.values.card).replace(/\s/g, ''), btn = $('co-place');
-    $('vl-declined').hidden = true; btn.disabled = true; btn.textContent = 'Paying…';
+    $('vl-declined').hidden = true; btn.disabled = true; S4.transition.swap(btn, 'Paying…');
     setTimeout(function () {
-      btn.disabled = false; btn.textContent = 'Pay ' + gbp.format(total);
+      btn.disabled = false; S4.transition.swap(btn, 'Pay ' + gbp.format(total));
       if (/0002$/.test(card)) { $('vl-declined').hidden = false; return; }
       done(e.detail.values);
     }, 900);

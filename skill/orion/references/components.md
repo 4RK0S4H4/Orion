@@ -25,7 +25,7 @@ Starts an action. Five variants, five sizes, round or square, with a shape morph
 <button class="s4-button" data-variant="tonal" type="button">Export</button>
 <button class="s4-button" data-variant="elevated" data-size="xs" type="button">Filter</button>
 <button class="s4-button" data-toggle aria-pressed="false" type="button">Autopay</button>
-<button class="s4-button" data-color="error" type="button">Delete All Data</button>
+<button class="s4-button" data-variant="tonal" data-color="error" type="button">Delete All Data</button>
 ```
 
 | Attribute | Values | Default |
@@ -193,7 +193,7 @@ for a set of related actions. A toolbar of actions can be connected (`role="tool
 
 **On glass** (inside a glass bar, panel, menu or dialog): the glass is the track (no fill of its own: a fill under it
 would stack two tints) and every unselected label is `on-surface`; the selected option is the same inverted pill, solid
-as a filled button on a glass toolbar (decision 0111). `scripts/check-accent.mjs` proves the selected label 4.5:1 on its
+as a filled button on a glass toolbar (decision 0111). [`scripts/check-accent.mjs`](https://github.com/4RK0S4H4/Orion/blob/main/scripts/check-accent.mjs) proves the selected label 4.5:1 on its
 pill and the pill 3:1 from the track in every scheme; the page checker fails a group whose selection is under 3:1 from
 its track (on a page or on glass).
 
@@ -310,7 +310,9 @@ needs bottom padding. Size classes are container queries on `.s4-app`, so the sh
 **Behaviour (`app.js`):** the nav bar and rail of one app stay in sync (same index). With views, a destination change
 runs the shared axis transition (old view slides 30px toward where you came from and fades; new one slides in from the
 side you're heading, spatial spring for movement, effects for fades), scrolls to the top and fires
-`s4-change { view, previous }` on `.s4-app`. `S4.app.go(app, 'bills')` switches from code and moves focus to the new view (a region named by its `data-title`, never a field), so a shortcut such as mod+comma lands you there; a switch from the navigation keeps focus on the navigation item (decision 0065).
+`s4-change { view, previous }` on `.s4-app`. Every other component's `s4-change` (a button group, a list, a tag input)
+bubbles up to the same `.s4-app`, so a listener there reads only events that carry a view:
+`app.addEventListener('s4-change', (e) => { if (e.target === app && e.detail.view) show(e.detail.view); })`. `S4.app.go(app, 'bills')` switches from code and moves focus to the new view (a region named by its `data-title`, never a field), so a shortcut such as mod+comma lands you there; a switch from the navigation keeps focus on the navigation item (decision 0065).
 
 **Do**
 - Use the same destinations, in the same order, in the nav bar and the rail.
@@ -394,7 +396,7 @@ context beside it). Works inside an [app shell](#app); window classes are contai
 **Wide windows and alignment (issue 56):** capped content is centred beside the rail at every width, and the top app
 bar's title and actions follow that column (the page width of the content or of the visible view). Nothing joins at
 large (1200–1599): the rail expands there and takes the extra width; at extra-large a joined pane appears and `wide`
-pages grow. Card grids (`.s4-grid`) fill their row. The full ladder is in `docs/foundations/spacing.md`.
+pages grow. Card grids (`.s4-grid`) fill their row. The full ladder is in [`docs/foundations/spacing.md`](spacing.md).
 
 **Resizable panes:** add `data-resizable` to a `.s4-split` (and `data-resize-key="name"` to remember the width). From
 840 a grip sits between the panes: drag it, or focus it and use the arrow keys (Home and End for the limits);
@@ -456,7 +458,7 @@ an order, a profile, a document, a step-by-step task.
 | `data-title` | `.s4-subpage` | the top app bar title while it is open |
 | `data-page-open="name"` | any control | opens that page; `data-page-id` and `data-page-title` say which item and what to call it |
 | `data-page-back` | any control | goes back one level (the top app bar's Back button is added for you) |
-| `data-detail-title` | `.s4-split` | the bar title when the split shows its detail on a phone (it goes one level in the same way) |
+| `data-detail-title` | `.s4-split` | the bar title when the split shows its detail on a phone (it goes one level in the same way). It is read once, as the split opens: set it before (a listbox's own `s4-change` runs before the split's click opens it, so set it there, or set it and then call `S4.split.open(split, true)`). Changing it while the detail shows does not change the bar |
 
 Script: `S4.pages.open(app, name, { id, title })`, `S4.pages.back(app)`, `S4.pages.home(app)` (all the way out),
 `S4.pages.current(app)` gives `{ name, id }` or `null`. The page fires `s4-open { id, from }` just before it shows:
@@ -926,13 +928,13 @@ step out (under 600 or 840), the rail becomes the nav bar, and each list opens i
 | `data-controls="start"` on the title bar | Room for the Mac's traffic lights in a frameless window (also automatic with `<html data-platform="mac" data-shell="electron\|tauri">`) |
 | `.s4-window-controls` > `.s4-window-control[data-window-action="minimize\|maximize\|close"]` | Window buttons for frameless Windows and Linux shells that draw none (decision 0072): empty buttons with an `aria-label`, in that order, last in the title bar. Full cells like Windows' (46 by the bar's height, touching the window's top and end edges: the corner pixel hits Close), a firm layer on hover and press, Orion's Line Duotone `window-*` icons written in by `desktop.js` with each mark 10px across and a 1px stroke as Windows draws them (decisions 0074, 0079, 0086), Close Windows' red (`--s4-color-window-close`) on hover and press only. Each click fires `s4-window { action, maximized }` on the document: wire it to the shell. Hidden on a Mac shell, in the window controls overlay and in full screen. |
 | `data-label-restore` on Maximize | The label while `<html data-window-state>` holds `maximized` (default Restore); the icon changes to `window-restore` with it |
-| `hidden data-shell-controls` on `.s4-window-controls` | Written in the page, shown by the Orion repo's `examples/shell-bridge.js` when the shell says it draws no buttons (`controls: 'own'`) |
+| `hidden data-shell-controls` on `.s4-window-controls` | Written in the page, shown by the Orion repo's [`examples/shell-bridge.js`](https://github.com/4RK0S4H4/Orion/blob/main/examples/shell-bridge.js) when the shell says it draws no buttons (`controls: 'own'`) |
 | `.s4-inspector` (+ `.s4-inspector-header`, `-title`, `-body`, `details.s4-inspector-group`, `.s4-inspector-fields`, `.s4-inspector-row`) | The properties pane at the window's end: solid, resizable from its start edge (drag, arrows, Home/End, Enter hides it), `data-resize-key` remembers the width, groups fold with Reveal. From 840 wide. `S4.desktop.inspector(el, on)`; `--s4-inspector-width`. |
 | `data-shortcut="mod+k"` | That key combination clicks the element. `mod` is ⌘ on Apple platforms, Ctrl elsewhere; also `shift`, `alt`. |
 | `<kbd class="s4-kbd">` | Shows a shortcut. Empty inside a `data-shortcut` or `data-cmd` element (or with `data-for="id"`), it is filled in the platform's spelling. |
 | `data-context-menu="menu-id"` | Right-click (long press on touch, Shift+F10 or the menu key) opens that menu at the pointer or under the element. The menu fires `s4-context { target }` and has `.contextTarget`. |
 | `<html data-platform>` | `mac`, `windows`, `linux`, `ios`, `android`; set once by the script unless the page set it |
-| `<html data-shell="electron\|tauri\|pwa">` | Set by your shell bridge (see the Orion repo's `examples/`, not in the skill) |
+| `<html data-shell="electron\|tauri\|pwa">` | Set by your shell bridge (see the Orion repo's [`examples/`](https://github.com/4RK0S4H4/Orion/tree/main/examples), not in the skill) |
 | `<html data-native-menu>` | The shell draws the native menu bar: the in-window menu bar hides (a Mac shell sets it) |
 | `<html data-window-blurred>` | Set while the window is not in front: title bar, menu bar and status bar step back to `on-surface-variant`, tree selections turn neutral |
 | `<html data-window-state="fullscreen overlay maximized">` | `fullscreen` (no room kept for the traffic lights), `overlay` (an installed web app draws into the title bar area); set by the script where the browser knows, or by the shell |
@@ -943,7 +945,7 @@ Script: `S4.desktop.platform`, `S4.desktop.format('mod+k')` (⌘K or Ctrl+K), `S
 ### The window
 
 **Drag regions.** The title bar is `app-region: drag` (Electron and installed web apps; Tauri reads a
-`data-tauri-drag-region` attribute instead: see the Orion repo's `examples/README.md`). Everything you click in it is `no-drag`. Never make content
+`data-tauri-drag-region` attribute instead: see the Orion repo's [`examples/README.md`](https://github.com/4RK0S4H4/Orion/blob/main/examples/README.md)). Everything you click in it is `no-drag`. Never make content
 draggable as a window.
 
 **Window buttons.** On a Mac they are the traffic lights at the start: a frameless window keeps about 80 of room for
@@ -1095,7 +1097,7 @@ platform's spelling (⌘S on a Mac, Ctrl+S elsewhere).
 **Where things live (platform conventions):** File (New, Open, Open Recent, Save, Close; on Windows and Linux also
 Settings and Exit), Edit (Undo, Redo, Cut, Copy, Paste, Find), View (panels, zoom, full screen), the app's own menus,
 Window (on a Mac), Help (shortcuts, about). On a Mac, Settings and Quit live in the app menu the system draws; a shell
-puts them there from the same commands (see the Orion repo's `examples/`, not in the skill).
+puts them there from the same commands (see the Orion repo's [`examples/`](https://github.com/4RK0S4H4/Orion/tree/main/examples), not in the skill).
 
 **Do:** keep menu names to one word; give every item a shortcut that the platform's apps use for the same thing; show
 disabled items instead of removing them. **Don't:** put the only way to do something in the menu bar; don't build a
@@ -1254,6 +1256,7 @@ S4.commands.menu('row-menu', ['edit.copy', 'edit.rename', '-', 'edit.delete']); 
 | `enabled()` | False greys it out everywhere and stops its shortcut |
 | `type: 'check' \| 'radio'`, `checked()`, `radio` | A check item, or one of a radio group (`radio` names the group) |
 | `palette: false` | Keep it out of the palette (radio items, recent files) |
+| `paletteLabel` | A check or radio command's words in the palette, where its state does not show (a string, or a function that returns one): `Word Wrap` in the menu, `paletteLabel: () => wrap ? 'Turn Word Wrap Off' : 'Turn Word Wrap On'` in the palette |
 
 | Menu item form | What |
 |---|---|
@@ -1270,10 +1273,10 @@ S4.commands.menu('row-menu', ['edit.copy', 'edit.rename', '-', 'edit.delete']); 
 | `S4.commands.enabled(id)`, `.checked(id)` | Ask its state |
 | `S4.commands.menu(name, items)` / `.menu(name)` | Define or read a named menu: renders into `.s4-menubar[data-menus=name]`, else into `<div class="s4-menu" id=name>` |
 | `S4.commands.refresh()` | Ask every `enabled()` and `checked()` again (after your app's state changes; menus also refresh as they open) |
-| `S4.commands.native(name)` | The menu as plain data (`{ label, submenu }`, `{ id, label, accelerator, enabled, type, checked }`, `{ type: 'separator' }`) with Electron-style accelerators (`CmdOrCtrl+S`), for a shell's native menu (see the Orion repo's `examples/`, not in the skill) |
+| `S4.commands.native(name)` | The menu as plain data (`{ label, submenu }`, `{ id, label, accelerator, enabled, type, checked }`, `{ type: 'separator' }`) with Electron-style accelerators (`CmdOrCtrl+S`), for a shell's native menu (see the Orion repo's [`examples/`](https://github.com/4RK0S4H4/Orion/tree/main/examples), not in the skill) |
 | `S4.commands.accelerator('mod+s')` | `CmdOrCtrl+S` |
 | `[data-cmd="id"]` | Clicking runs it; label, disabled, `aria-pressed` (check commands) and an empty `<kbd class="s4-kbd">` follow the command |
-| `[data-cmd][data-cmd-plain]` | Runs a check command without showing its state: a panel's own Close button (it runs `view.inspector` but is an action, not a pressed toggle in the accent) |
+| `[data-cmd][data-cmd-plain]` | Runs a check or radio command without showing its state. A button with `data-cmd` naming a check or radio command becomes a pressed toggle (`aria-pressed` follows `checked()`), which is right for a toolbar's Bold and wrong for a button that only goes somewhere: a panel's own Close button (it runs `view.inspector`), or a status bar button that runs a radio command such as `go.inbox`. Give those `data-cmd-plain` |
 | Events on `document` | `s4-command { command, context }` after one runs; `s4-commands` when the list or a state changed |
 
 **When to use:** every app with more than a handful of actions, and every desktop app. Write the app's actions once
@@ -1432,15 +1435,17 @@ actions. Cards are content surfaces: always solid, never glass.
 
 | Attribute / part | Values | Default |
 |---|---|---|
-| `data-variant` | `elevated` (surface-container-low, level 1), `filled` (surface-container-highest); the old `outlined` is an alias that draws `filled` | `elevated` |
+| `data-variant` | `elevated` (surface-container-low: raised by its fill, never a shadow, decision 0017), `filled` (surface-container-highest); the old `outlined` is an alias that draws `filled` | `elevated` |
 | `.s4-card-media` | image, video or SVG area; takes the card's top corners (bottom corners when last). `--s4-card-media-ratio` sets the aspect ratio | 16 / 9 |
 | `.s4-card-body` | 16 padding; `.s4-card-title` (title-medium), `.s4-card-subhead` and `.s4-card-supporting` (body-medium, on-surface-variant) | — |
 | `.s4-card-actions` | buttons, end-aligned, 8 apart; pushed to the bottom in a grid of cards | — |
-| `a.s4-card`, `button.s4-card` | interactive card: state layer from base; hover raises elevated to level 2, filled to level 1 | — |
+| `a.s4-card`, `button.s4-card` | interactive card: the state layer from base answers hover and press (no shadow rises; every elevation level is flat, decision 0017) | — |
 | `disabled` / `aria-disabled="true"` | container at 38%, content on-surface at 38% | — |
 
 **When to use what:** **elevated** to lift a card off a busy page; **filled** for quiet grouping, and
-when cards sit on a surface of the same color or in dense grids. For a section of settings or a form, use a [pane](#pane) instead.
+when cards sit on a surface of the same color or in dense grids. For a section of settings or a form, use a [pane](#pane) instead. On a website the site bundle styles no pane:
+a site's form or group sits in a filled card (`data-variant="filled"` with a `.s4-card-body`), or the page moves to a
+bundle that has panes (`sites.md`, "A site page with an app part").
 
 **A row inside a card** (GitHub #23): a card's parts stack, so a title beside a meter, or a figure beside its trend, is a
 row in the card's body; the part that fills the rest takes `flex: 1`. Don't make the card itself a row
@@ -1541,7 +1546,7 @@ on-error-container, which the token build checks at AA. Forced-colors mode draws
 `--md-sys-color-on-error-container`, `--md-sys-typescale-title-medium-*`, `--md-sys-typescale-body-medium-*`.
 
 A pane's title with an action at its end is a `.s4-section-head` holding the `.s4-pane-title` and one
-`data-variant="text" data-color="neutral"` button (decision 0107; `components/app/README.md`).
+`data-variant="text" data-color="neutral"` button (decision 0107; [`components/app/README.md`](#app)).
 
 ---
 
@@ -1877,7 +1882,7 @@ small layer on top, with no other markup or stylesheet. With the attributes on, 
 
 Everything else is the same table: sorting, filtering, virtual rows (a range or a selection copies rows that are not
 drawn, from the data), selection by checkbox, Shift and Ctrl, the selection bar, cells that edit, the row menu, density
-dials, pinned and resized columns, right-to-left. `tests/copy.mjs` (part 4) turns copying on for every table on this
+dials, pinned and resized columns, right-to-left. [`tests/copy.mjs`](https://github.com/4RK0S4H4/Orion/blob/main/tests/copy.mjs) (part 4) turns copying on for every table on this
 reference page and proves each of them. Keep a copying table in its `.s4-table-wrap` (the shapes live there). The full
 gesture table is in the [copy README](#copy).
 
@@ -2380,7 +2385,7 @@ Inline confirm (the button turns into the question):
 <span class="s4-confirm" id="rm" hidden>
   <span class="s4-confirm-text">Remove this card?</span>
   <button class="s4-button" data-variant="text" data-size="s" type="button" data-confirm-close="">Keep</button>
-  <button class="s4-button" data-color="error" data-size="s" type="button" data-confirm-close="remove">Remove</button>
+  <button class="s4-button" data-variant="tonal" data-color="error" data-size="s" type="button" data-confirm-close="remove">Remove</button>
 </span>
 ```
 
@@ -2489,10 +2494,23 @@ box. One container holds a part per state; the script shows the right one.
 
 Script: `S4.states.set(el, 'ready')`, `S4.states.get(el)`, and `S4.states.load(el, promise)`: loading while the
 promise runs, then `ready`, `empty` when it resolves to `[]` or `{ empty: true }`, `error` when it rejects.
-Event: `s4-state { state, previous }`. The promise `load` returns resolves with the data or rejects as the given one did;
-a failure the app never catches is not reported as an unhandled rejection, because the error part already answers it
-(decision 0133). Draw the rows in its `.then()`: that runs before the ready part's first frame, so the part never fades
-in empty. Pass the promise that ends with the data (`fetch(url).then((r) => r.json())`), not the bare response.
+Event: `s4-state { state, previous }`.
+
+**Drawing what loaded:** pass the promise that ends with the data (`fetch(url).then((r) => r.json())`, not the bare
+response), so the part that shows matches it (an empty array shows the empty part). Draw either inside that promise
+(`S4.states.load(list, getRows().then((rows) => { draw(rows); return rows; }))`) or in a `.then()` on what `load` returns:
+`load` switches parts the moment your promise settles, and a `.then()` chained on it runs in the same task, before the
+ready part's first frame, so the part never fades in empty (decision 0133). The promise `load` returns resolves with the
+same value and **passes a failure on**: after the error part shows, it rejects with the same error, so a `.catch` of
+yours still gets it; a failure you never catch is not an unhandled rejection, because the error part already answers it
+(0133). A `.then()` chained on it without a `.catch` is your own chain, and its failure is reported as usual.
+
+**Read out:** the container is a polite live region (`aria-live="polite"`, set by the script unless the page wrote its
+own `aria-live`), so a part that arrives is announced. Content that changes on its own or is re-drawn often (a running
+job's figures, a clock, a thread or a list whose counts change) would be read out every time: write `aria-live="off"` on
+that `.s4-states` (the script keeps it) and say what matters with `S4.util.say('1 new message from Ana')`. Add a new
+item (a message, a row) by appending it to the list, not by re-drawing the whole list with `innerHTML`, so the reader's
+place and focus stay where they were.
 
 **When to use what**
 - **Loading:** skeleton rows shaped like the content (never a spinner on an empty page). Under about 300ms show nothing.
@@ -2774,7 +2792,7 @@ A small set of chart styles drawn from the tokens, with the reading aids built i
 | `data-labels` | comma-separated category names |
 | `data-values` / `data-name` | one series and what it is called |
 | `data-series` | JSON: `[{ "name": "…", "values": […] }]`, six series at most |
-| `data-format` | `number` (default), `currency:USD`, `percent` |
+| `data-format` | `number` (default), `currency:USD`, `percent` (values are fractions, as `Intl.NumberFormat` takes them: `0.42` shows 42%, `42` shows 4,200%) |
 | `data-total-label` | the word under a donut's total |
 | `data-no-table` | drops the Table button (only when the numbers are shown elsewhere on the page) |
 
@@ -3030,7 +3048,7 @@ Four marks, all filled (nothing outlined, nothing hatched):
 | `data-week-start` | `0` Sunday, `1` Monday | 0 |
 | `data-min`, `data-max` | `YYYY-MM`: how far you can page | — |
 | `data-week` | one week as a joined track; `YYYY-MM-DD` names a day in it (empty: this week) | — |
-| `data-icons` | JSON, date to an icon name under that day (its words in `data-mark-labels`) | — |
+| `data-icons` | JSON, date to an icon name under that day. Its words are in `data-mark-labels`, keyed by the icon's name: `data-icons='{"2026-12-14":"tick"}' data-mark-labels='{"tick":"Every habit done"}'` | — |
 | `data-pick` | picking a day: a tapped day stays picked (a second tap does not clear it), in the inverted neutral of a picked chip (decisions 0124, 0125, 0133) | — |
 | `data-disabled` | dates that can't be picked, space separated (`2026-12-25 2026-12-26`): dimmed, `aria-disabled`, a tap does nothing | — |
 | `data-disabled-days` | weekdays that can't be picked, `0` Sunday to `6` (`"0 1"`: closed Sundays and Mondays) | — |
@@ -3395,7 +3413,7 @@ the field is empty; table cells take focus with the arrow keys inside the one Ta
 `aria-description` names the keys. Forced colors: the box gets a real border; a range or a flash in a table is a Highlight
 outline on the same rounded shape, and a cell's ring the system focus colour.
 Right-to-left: everything is logical; Left and Right follow the reading direction. The page checker fails a `.s4-copy`
-that is not a button or has no name or value (`tests/fixtures/bad-copy-box.html`).
+that is not a button or has no name or value ([`tests/fixtures/bad-copy-box.html`](https://github.com/4RK0S4H4/Orion/blob/main/tests/fixtures/bad-copy-box.html)).
 
 **Tokens:** `--md-sys-color-surface-container-high`, `--md-sys-color-on-surface`, `--md-sys-color-on-surface-variant`,
 `--md-sys-shape-corner-large`, `--md-sys-typescale-label-medium-*`, `-body-large-*`, `-body-medium-*`, `--md-ref-typeface-mono`,
@@ -3493,7 +3511,7 @@ not an app: no app shell, no nav bar. Big type is fluid and the space between se
 | `[data-period-<value>]` | Text shown for that period, on any element in the same section (or `[data-period-scope]`) | — |
 | `.s4-compare` | A comparison table; under 600 one plan column at a time, picked with its own connected button group (values 1…4; it changes which plan the same table shows, so it is a button group, not tabs) | `tbody[data-group]` starts a group with a `th scope="rowgroup"` row |
 | `.s4-cta` | Words and actions in a band | `data-align="center"` |
-| `.s4-site-signup` | An email field and a button on one line | — |
+| `.s4-site-signup` | An email field and a button on one line. Give the form `novalidate` and check the email on submit with the field's `data-error` (blog.html and landing.html do it in a few lines), or the browser shows its own bubble and the page checker warns (decision 0127); it is a row, so it does not take `.s4-form`'s column | — |
 | `.s4-site-index` > `li` > `.s4-site-index-row` | A numbered list of everything (all projects, past issues, an archive): `.s4-site-index-n`, `.s4-site-index-title`, `.s4-site-index-meta` (one or two spans), `.s4-site-index-year`. Meta under the title on a phone, its own columns from 840; rows hover with a rounded fill | — |
 | `.s4-post-featured`, `.s4-posts` > `.s4-post` | A featured post (cover + text) and a dated list (`.s4-post-meta`, `h3` link, sentence, tags); the section is a `.s4-kicker` (components/prose), the author line `.s4-post-byline` with names in `<b>` (small capitals where the face has them) | — |
 | `.s4-docs` | Docs page: `.s4-docs-bar` (phone), `.s4-docs-nav`, `.s4-docs-main`, `.s4-toc`, `.s4-docs-pager`. `data-theme="dark"` (or `data-accent`) on `.s4-docs-nav` makes a toned, rounded sidebar from 840 (decision 0060) | — |
@@ -3521,7 +3539,7 @@ not an app: no app shell, no nav bar. Big type is fluid and the space between se
 
 - **A product or project home page:** `landing.html`. One split hero, proof, how it works, the rest, one accent band.
 - **A studio, portfolio or about page:** `site.html` (stacked hero, work as figures, services, contact).
-- **Plans:** `pricing.html`. **Writing:** `blog.html` for the index, `article.html` for each post. **Help:** `docs.html`.
+- **Plans:** `pricing.html`. **Writing:** `blog.html` for the index; each post is a site page too (`body.s4-site`, the site header, a text hero and `.s4-prose` at reading width: the skill's `sites.md`, "A post"). `article.html` is an app's own reading page (help, release notes inside an app). **Help:** `docs.html`.
 - An app's own screens stay in the app shell; a site never uses the nav bar or rail.
 
 **Do**
@@ -3553,7 +3571,7 @@ meter, milestones, description list, prose and code, fields, form, switch, check
 status, banner, empty state, menu, snackbar, tooltip, glass and motion) and leaves out the app shell, navigation
 chrome, desktop anatomy, dialogs, sheets, the palette, tables at scale, filters, charts, boards, direct manipulation and
 the rich inputs. `inter-site.woff2` is Inter cut to Latin and Latin-1 (with Western European extras and the usual
-punctuation, currency and arrows) and weights 400 to 900 (Orion writes 400 to 700), by `scripts/font-subset.mjs`, a
+punctuation, currency and arrows) and weights 400 to 900 (Orion writes 400 to 700), by [`scripts/font-subset.mjs`](https://github.com/4RK0S4H4/Orion/blob/main/scripts/font-subset.mjs), a
 dependency-free subsetter: glyph IDs stay, so kerning and figures keep working; small capitals, tabular figures and
 the optical size axis are kept.
 
@@ -3618,9 +3636,23 @@ Forms that behave. Layout classes plus a script that gets the timing right.
 | Submit with problems | every problem is shown, the first is scrolled into view, nothing is sent; `s4-invalid { fields }` |
 | Submit when fine | `s4-submit { values }` (call `preventDefault()` to handle it yourself) |
 | `data-autosave` on the form | `s4-save { values, done(ok), wait() }` after a change settles; `.s4-form-status` reads "Saving…" then "Saved" |
-| Messages | `data-msg-required`, `-type`, `-pattern`, `-min`, `-max`, `-length`, or `data-msg` on the control |
+| Messages | `data-msg-required`, `-type`, `-pattern`, `-min`, `-max`, `-length`, or `data-msg` on the control. The names follow the problem, not the attribute: `minlength` and `maxlength` both read `data-msg-length` (`data-msg-min` and `data-msg-max` win over it for a value that is too short or too long), `min` reads `data-msg-min`, `max` `data-msg-max`. An unknown name (`data-msg-minlength`) is silently ignored |
 
 Script: `S4.form.validate(form)`, `S4.form.values(form)`, `S4.form.saved(form, 'Saved')`.
+
+**A rule the browser cannot check** (passwords that must match, an expiry in the past, a code the server refused): set it
+on the control with the browser's own `setCustomValidity(message)`, and clear it with `setCustomValidity('')`. The form
+then treats it like any other problem: shown on leaving the field and on submit, under the field, in Orion's words, and
+`s4-submit` waits until it is cleared. Set it before the check runs, in the control's `input` or `change` handler:
+
+```js
+repeat.addEventListener('input', () => repeat.setCustomValidity(repeat.value === pass.value ? '' : 'The passphrases don’t match.'));
+```
+
+Your message shows unless the control also has a catch-all `data-msg`, which wins. A server's answer after submit goes
+straight onto the field: `field.setAttribute('data-error', 'That code has expired. Ask for a new one.')`. Listen for
+`s4-submit`, never the form's own `submit`: the form checks itself on submit, and a `submit` handler of yours may run
+before it.
 
 **When to use what**
 - A form you send (sign up, checkout, a new record): a submit button, errors on blur.
@@ -4107,7 +4139,9 @@ beside the stars.
 ## Date Picker
 
 A date field opens a glass calendar instead of the browser's own picker (decision 0043). The markup stays native, so
-forms, `min`, `max` and pages without scripts keep working.
+forms, `min`, `max` and pages without scripts keep working. It lives in the **inputs pack** (`orion.inputs.min.css` and
+`.js`) and the full bundle: a lean page with an `<input type="date">` links the inputs pack, or the browser's own picker
+comes back.
 
 ```html
 <div class="s4-text-field"><label for="due">Due Date</label><input id="due" type="date" min="2026-01-01" max="2027-12-31"></div>
@@ -4162,7 +4196,7 @@ chips in a chip set.
 |---|---|---|
 | `data-type` | `assist`, `filter`, `input`, `suggestion` | `assist` |
 | `aria-pressed` | filter chip state | `false` |
-| `data-elevated` | surface-container-low + level 1 shadow instead of the outline | — |
+| `data-elevated` | a fill one step above what it sits on (a tenth of the text color mixed into `surface-container-low`), so it stands off a page, a card or a pane in both modes; no shadow and no outline (decisions 0017, 0023) | — |
 | `disabled` / `aria-disabled="true"` | disabled | — |
 | `.s4-chip-set[data-select="single"]` | exactly one filter chip pressed | multi |
 | `data-select="single"` (and `data-clearable`) on an element that holds several `.s4-chip-set`s with no `data-select` of their own | the sets are one choice: Morning, Afternoon and Evening times under their headings, one chip pressed in all of them (give the holder `role="group"` and a name; decision 0133) | — |
@@ -4193,8 +4227,8 @@ assist chips for a related action ("Add to Calendar"); suggestion chips for like
 **Accessibility:** filter, assist and suggestion chips are `<button>`s (`aria-pressed` for filters); the remove control is
 its own button; 48dp touch targets; forced-colors mode draws borders.
 
-**Tokens:** `--s4-size-chip`, `--s4-shape-chip`, `--md-sys-color-secondary-container`, `outline-variant`,
-`surface-container-low`, `--md-sys-elevation-level1/2`, `--md-sys-typescale-label-large-*`,
+**Tokens:** `--s4-size-chip`, `--s4-shape-chip`, `--md-sys-color-secondary-container`,
+`surface-container-low`, `--md-sys-typescale-label-large-*`,
 `--md-sys-motion-spring-fast-spatial`, `--md-sys-state-*`.
 
 ---
@@ -4818,8 +4852,13 @@ A message that stays on the page until it is handled or dismissed. Not a toast; 
 
 | Attribute | Values | Default |
 |---|---|---|
-| `data-tone` | `primary`, `secondary`, `tertiary`, `error` | neutral |
+| `data-tone` | `error`, `warning`, `info`, `success` (the status tones: an error or a warning that needs action, a plain fact, something done), or `primary`, `secondary`, `tertiary` (the accent's containers, for a banner about the product itself) | neutral |
 | `data-dismiss` | on a button inside: fades the banner out and fires `s4-close` | — |
+
+**Showing one:** a banner that comes in while the page is open opens in place and pushes what is below it (Reveal):
+`banner.hidden = false; S4.transition.reveal(banner, { open: true });`. Never just unhide it, which makes the page jump
+(decision 0093). A banner that is there when the page loads needs nothing. To take one away from script, close it the
+same way and hide it when the motion is done: `S4.transition.reveal(banner, { open: false }).then((done) => { if (done) { banner.hidden = true; S4.transition.restore(banner); } })`.
 
 **When to use what:** Use a banner for something that affects the whole page or account and stays true until acted on. Use a snackbar for the result of an action.
 
@@ -5133,7 +5172,7 @@ opened. It **emerges** out of its button, or up from the bottom edge (Emerge, de
 **swipe down** (phones), Escape or Back puts it away, back into where it came from.
 
 ```html
-<button class="s4-button" data-color="error" data-dialog="confirm-delete">Delete Bill</button>
+<button class="s4-button" data-variant="tonal" data-color="error" data-dialog="confirm-delete">Delete Bill</button>
 <dialog class="s4-dialog" id="confirm-delete" aria-labelledby="cd-h">
   <span class="s4-icon s4-dialog-icon" data-icon="delete"></span>
   <h2 class="s4-dialog-headline" id="cd-h">Delete this bill?</h2>

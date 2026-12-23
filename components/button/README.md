@@ -7,7 +7,7 @@ Starts an action. Five variants, five sizes, round or square, with a shape morph
 <button class="s4-button" data-variant="tonal" type="button">Export</button>
 <button class="s4-button" data-variant="elevated" data-size="xs" type="button">Filter</button>
 <button class="s4-button" data-toggle aria-pressed="false" type="button">Autopay</button>
-<button class="s4-button" data-color="error" type="button">Delete All Data</button>
+<button class="s4-button" data-variant="tonal" data-color="error" type="button">Delete All Data</button>
 ```
 
 | Attribute | Values | Default |

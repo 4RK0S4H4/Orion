@@ -1059,6 +1059,7 @@
   "data-more",
   "data-motion",
   "data-msg",
+  "data-msg-length",
   "data-msg-max",
   "data-msg-min",
   "data-msg-number",
@@ -1780,6 +1781,8 @@
  ],
  "files": [
   "icons-app.js",
+  "icons-phosphor-bold-duotone.js",
+  "icons-phosphor-duotone.js",
   "icons-site.js",
   "icons-solar.js",
   "icons.js",

@@ -81,7 +81,7 @@ Use the canonical layout (`references/components.md`, Layout), not a hand-made g
   the detail is never empty. Changing the selection just re-renders the detail; nothing slides between panes. The open
   row is marked neutral by itself (decision 0070): the detail's heading names it, the navigation keeps the accent.
 - **Messages beside their conversations** (a chat or support inbox): the list of conversations is the start pane, the
-  open thread (`.s4-thread`, then the `.s4-composer`) is the detail pane with `data-sticky`. On a phone the thread is the
+  open thread (`.s4-thread`, then the `.s4-composer`) is the detail pane with `data-sticky="fill"` (as tall as the window, so a short conversation keeps its composer at the foot, decision 0133). On a phone the thread is the
   pane that opens, with Back, the window scrolls and the composer sticks above the nav bar. From 840 a sticky pane
   scrolls inside itself (the one place a thread has its own scroll box, never one you make): the composer sticks to the
   pane's bottom, and opening a conversation scrolls that pane to its end (`pane.scrollTop = pane.scrollHeight`; on a
@@ -104,7 +104,11 @@ Use the canonical layout (`references/components.md`, Layout), not a hand-made g
   `data-variant="tonal" data-color="error"` named by what it does ("Delete Account").
 - Appearance settings: see **Theme controls**.
 - **Many settings (a desktop tool):** the settings view is a `.s4-split` of categories (`role="listbox"` rows with
-  `data-split-open`) and a pane per category, as in `desktop-app.html`; the rows are still panes of segmented list rows.
+  `data-split-open`) and a pane per category, as in `desktop-app.html`. Switches and choices are segmented list rows, as
+  above. A setting whose control needs more room than a row's end (a slider, swatches, a tag field, a text field, long
+  help under the label) takes a two-column row instead, the label and its help on one side and the control on the other,
+  one column under 600: `desktop-app.html` draws it as its own `.pl-set-row` (an app piece, decision 0053). Keep one
+  form per pane: don't mix list rows and two-column rows in the same pane.
   A search above the categories finds a setting in any category: give each row a `data-words` list of the words people
   might type, and filter by hand (Orion has no settings search):
 
@@ -153,7 +157,7 @@ search.addEventListener('input', function () {
   submit, never while typing; set `data-error="Enter an amount above $0.00."`. Never move the cursor into a field, not
   even the first invalid one after a submit (decision 0049): the error is shown on the field and named in the form's
   status; the person taps the field.
-- Actions at the end, end-aligned: Cancel then the main action (filled), named by what it does ("Save Bill"). The
+- Actions at the end, end-aligned: Cancel (`data-variant="text"`) then the main action (filled), named by what it does ("Save Bill"). Only a dialog's Cancel is tonal (its answers are equals, decision 0064). The
   screen's one filled action rule applies (below): a form inside a page that already has a filled action uses tonal.
 - In a floating panel the same rules apply; the actions go in `.s4-sheet-actions` with `data-close` values, and the
   code handles `s4-close`. A form never goes in a dialog (decision 0064; the page checker fails it): a short one opens
@@ -301,7 +305,7 @@ An app that offers appearance settings uses exactly these, so every app feels th
   video (`.s4-media-overlay` with `.s4-media-chip` and `.s4-media-bar`), the fast-scroll bubble (`.s4-index`), a chart readout.
 - **Controls over a map or canvas** use glass buttons and a glass pill: zoom and locate are `.s4-icon-button`s on `.s4-glass`
   (`data-glass-scope="self"`), "Search This Area" is a `.s4-jump-pill` (`data-place="top"`, `data-contained`). Orion has no map
-  component: your map library draws the map; the recipe is `components/map-overlay/map-overlay.html`.
+  component: your map library draws the map; the recipe is the live [map overlay page](https://4rk0s4h4.github.io/Orion/components/map-overlay/map-overlay.html) (markup in `components.md`, map-overlay).
 - Never a dark scrim chip over a photo; never more than two layers of glass.
 
 ## Pieces an app makes (decision 0107)
@@ -360,7 +364,9 @@ function go(to) {
 form.addEventListener('s4-submit', function (e) { e.preventDefault(); go(at + 1); });   // each step's form; Back: go(at - 1)
 ```
 
-Give each step's Next `data-s4-moves` so the page checker presses it and checks the frames of the switch. A price that
+Give a step's Next `data-s4-moves` only when pressing it on the page as it loads goes to the next step: the page checker
+presses the first one shown and checks the frames of the switch. A Next that first needs a choice (`checkout.html`'s
+Continue wants a seat) shows its error instead, which is no motion to check, so it goes without. A price that
 changes as options are picked rolls (`S4.transition.roll(el, '$27.00')`: the formatted text, digits roll, the rest
 cross-fades); a button whose words hold the price ("Pay $27.00") swaps (`S4.transition.swap`). An option with a price in a
 radio or checkbox row: the label's words, then the price at the end in `on-surface-variant` with tabular figures (one

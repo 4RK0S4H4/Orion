@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="orion" content="2.2.1">
 <title>Proof · Dough Calculator</title>
-<!-- Orion template, lean bundle (decision 0069; copy orion.core.min.css and .js, orion.extras.min.css and .js, icons-app.js and icons-solar.js (the app icons, and the full set it fetches for any other name), m3color.js and inter-app.woff2 next to it; add a pack only when the page uses it: node scripts/packs.mjs page.html). Tool, as a product (issue 66). Proof is a sourdough calculator for home bakers: say how many loaves and
+<!-- Orion template, lean bundle (decision 0069). Copy next to it from the skill's assets/: orion.core.min.css, orion.extras.min.css, icons-app.js, orion.core.min.js, orion.extras.min.js, inter-app.woff2; and icons-solar.js and m3color.js beside them (fetched on demand); and brand/tool.css from templates/brand/. The same list for every way of loading Orion: references/setup.md, "Which files to copy". Add a pack only when the page uses it: node scripts/packs.mjs page.html. Tool, as a product (issue 66). Proof is a sourdough calculator for home bakers: say how many loaves and
      how wet, and it gives the weights to put on the scale and the day's timetable, worked out from how warm the kitchen
      is. For calculators, converters, generators and editors: one screen, no navigation, inputs in the main pane, the
      result in a sticky supporting pane, every change shown at once (no Calculate button), Reset with Undo.
@@ -17,8 +17,8 @@
 <script>(function (k) { try { var t = JSON.parse(localStorage.getItem(k) || 'null'); if (t && t.mode && t.mode !== 'system') document.documentElement.dataset.theme = t.mode; } catch (e) {} })('orion-template-theme');</script>
 <link rel="preload" href="inter-app.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="orion.core.min.css">
-<link rel="stylesheet" href="../components/orion.extras.min.css">
-<link rel="stylesheet" href="brand/tool.css?v=4c3a9aa">
+<link rel="stylesheet" href="orion.extras.min.css">
+<link rel="stylesheet" href="brand/tool.css?v=cf71422">
 <style>
   /* Proof's own layout and elements: tokens only; nothing here restyles an Orion component */
   .pf-sub { margin: 0; color: var(--md-sys-color-on-surface-variant); font-size: var(--md-sys-typescale-body-medium-size); line-height: var(--md-sys-typescale-body-medium-line-height); }
@@ -133,7 +133,7 @@
 </div>
 <script src="icons-app.js"></script>
 <script src="orion.core.min.js"></script>
-<script src="../components/orion.extras.min.js"></script>
+<script src="orion.extras.min.js"></script>
 <script>
 /* Proof's brand: a bakery navy over the dials set on <html>. The light/dark choice follows the templates hub. */
 S4.theme.restore('orion-template-theme', { mode: 'system', seed: '#24406b', variant: 'fidelity' }, { only: ['mode'] });   /* the brand is fixed; only the visitor's light or dark choice is kept (a key the templates share) */

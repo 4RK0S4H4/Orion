@@ -342,7 +342,12 @@ dial value in markup (`S4.theme.audit()`). Never invent a value. [0055, 0067, 00
 - **App defaults** on `<html>` (`buttons`, `cards`, `lists`, `rail`) only pick the unmarked variant; the main action still
   names `data-variant="filled"`. [0056]
 - `S4.theme`'s `save` takes a storage key, `true` or `false`; anything else warns and saves nothing. A fixed brand is
-  restored with `S4.theme.restore(key, brand, { only: ['mode'] })`, never hand-written. [0056, 0060]
+  restored with `S4.theme.restore(key, brand, { only: ['mode'] })`, never hand-written; every template with a fixed brand
+  does it (round 139). The two-argument form saves the whole theme, for an app whose people pick their own. [0056, 0060]
+- **How many dials** (guidance, round 118, worded in round 139): choose them as one character; about three of the brand
+  dials (`surfaces`, `page`, `corners`, `display`/`displayWeight`, `text`, `scale`, `headings`) of an app's own; density,
+  energy and the app defaults are not counted. A template's set (up to seven attributes) is one worked-out character: keep
+  it whole or replace it, never add to it. The attributes on `<html>` and the `restore` call carry the same values. [0055]
 - Other page-wide switches (not dials): `data-motion="reduced"`, `data-glass="off"`.
 
 ## 6. Glass
@@ -577,6 +582,8 @@ Do, then offer Undo, instead of "Are you sure?".
 ### Layers: dialogs, questions, panels
 - **A dialog only asks a question the app cannot go on without** (delete for good, leave unsaved work, a permission), with
   two or three named answers: Cancel tonal, a destructive answer tonal `error`. Never one answer, never a form. [0064]
+  In a form, an expand or a floating panel, Cancel is `text` beside the filled main action (what every template writes);
+  whatever opens a destructive question is tonal `error` too, never a filled red button (round 139). [0064, 0066]
 - **A question a button asked hangs from that button** from 600 wide: a small floating glass card aligned like a menu
   (`S4.position`, gap 8), flipping to stay on screen, no arrow, no scrim, float tint; focus held inside; Escape, Back or a
   click outside is Cancel, with focus back on the button. The anchor is `opts.anchor`, `opts.from` or the trusted click
@@ -1018,6 +1025,12 @@ purpose. Everything below lives in `base.css` (core, site and tokens bundles) un
 - Sites load the site bundle: `orion.site.min.css`, `orion.site.min.js`, `inter-site.woff2`, `icons-site.js` (defer; any
   other icon name fetches `icons-solar.js` once), never the app bundle unless they need a part it leaves out (`npm run
   check` fails a site template that uses one). [0066, 0068]
+- A page that needs a part the site bundle leaves out links the full bundle instead (what `packs.mjs` says, round 138), or
+  the lean core, the `sitekit` pack and that part's pack (lighter; the checker accepts both); never a pack beside the site
+  bundle (round 139, the skill's `sites.md`).
+- A site's post is a site page (text hero with the one `h1`, `.s4-prose` in a reading-width column of the page's own);
+  `article.html` is an app's reading page. The newsletter signup is `novalidate` with Orion's field error, never the
+  browser's bubble (round 139). [0057, 0127]
 - `data-density="roomy"` is for sites only (§5). [0056]
 - On a phone [0121]: the header carries the top safe area (an announcement above it takes it instead); the side padding
   includes the side safe area; the menu and the docs panel open under the header and the button that opened them
@@ -1038,6 +1051,10 @@ purpose. Everything below lives in `base.css` (core, site and tokens bundles) un
 - `node scripts/packs.mjs page.html` reads the page's own local scripts with it (classes and calls the app's script writes)
   and, on a `body.s4-site` page, names the site bundle. An app made from the skill records its version with
   `upgrade.mjs --init` (which lists `inter-app.woff2` among the vendored files). [round 125]
+- **Which files to copy** (round 139): one list, `FILESETS` in `scripts/build.mjs`, writes setup.md's table and every skill
+  template's first comment (with the files the template links); `npm run check:skill-links` fails any file a skill template
+  or reference points to that the packaged skill does not have (`tests/fixtures/skill-links/`, a known-bad skill, must fail
+  it five ways). The skill ships the one-set icon files its templates load.
 - **What `packs.mjs` counts** (round 138, GitHub #40): nothing inside a comment (HTML, CSS, JavaScript line or block); an
   attribute a pack scopes to one component (`packs.json` `scoped`: the table's, filter's, month's and chart's own attributes,
   `data-today` to `.s4-month`, `data-chart` to `.s4-chart`) only on a page that uses that component; an `<input type="date">`

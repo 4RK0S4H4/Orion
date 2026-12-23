@@ -162,7 +162,7 @@ undone."
 
 - **Page checker** (`node skill/orion/scripts/check.mjs`): a dialog (`.s4-dialog`) or inline confirm (`.s4-confirm`)
   whose headline asks "Are you sure?" or whose answer reads OK, Okay, Yes, No, Sure or Confirm is an error (decision
-  0120; known-bad page `tests/fixtures/bad-confirm-words.html`). A dialog with one answer or a form is an error (0064). A
+  0120; known-bad page [`tests/fixtures/bad-confirm-words.html`](https://github.com/4RK0S4H4/Orion/blob/main/tests/fixtures/bad-confirm-words.html)). A dialog with one answer or a form is an error (0064). A
   label that is not Title Case is a warning.
 - **`npm run check:words`**: the same answers and "Are you sure?" written in a dialog’s markup in the docs, the skill, the
   component pages, the templates and the Showcase fail (with a built-in known-bad case).

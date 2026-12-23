@@ -1,7 +1,9 @@
 # Date Picker
 
 A date field opens a glass calendar instead of the browser's own picker (decision 0043). The markup stays native, so
-forms, `min`, `max` and pages without scripts keep working.
+forms, `min`, `max` and pages without scripts keep working. It lives in the **inputs pack** (`orion.inputs.min.css` and
+`.js`) and the full bundle: a lean page with an `<input type="date">` links the inputs pack, or the browser's own picker
+comes back.
 
 ```html
 <div class="s4-text-field"><label for="due">Due Date</label><input id="due" type="date" min="2026-01-01" max="2027-12-31"></div>

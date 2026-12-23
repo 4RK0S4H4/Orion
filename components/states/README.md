@@ -23,10 +23,23 @@ box. One container holds a part per state; the script shows the right one.
 
 Script: `S4.states.set(el, 'ready')`, `S4.states.get(el)`, and `S4.states.load(el, promise)`: loading while the
 promise runs, then `ready`, `empty` when it resolves to `[]` or `{ empty: true }`, `error` when it rejects.
-Event: `s4-state { state, previous }`. The promise `load` returns resolves with the data or rejects as the given one did;
-a failure the app never catches is not reported as an unhandled rejection, because the error part already answers it
-(decision 0133). Draw the rows in its `.then()`: that runs before the ready part's first frame, so the part never fades
-in empty. Pass the promise that ends with the data (`fetch(url).then((r) => r.json())`), not the bare response.
+Event: `s4-state { state, previous }`.
+
+**Drawing what loaded:** pass the promise that ends with the data (`fetch(url).then((r) => r.json())`, not the bare
+response), so the part that shows matches it (an empty array shows the empty part). Draw either inside that promise
+(`S4.states.load(list, getRows().then((rows) => { draw(rows); return rows; }))`) or in a `.then()` on what `load` returns:
+`load` switches parts the moment your promise settles, and a `.then()` chained on it runs in the same task, before the
+ready part's first frame, so the part never fades in empty (decision 0133). The promise `load` returns resolves with the
+same value and **passes a failure on**: after the error part shows, it rejects with the same error, so a `.catch` of
+yours still gets it; a failure you never catch is not an unhandled rejection, because the error part already answers it
+(0133). A `.then()` chained on it without a `.catch` is your own chain, and its failure is reported as usual.
+
+**Read out:** the container is a polite live region (`aria-live="polite"`, set by the script unless the page wrote its
+own `aria-live`), so a part that arrives is announced. Content that changes on its own or is re-drawn often (a running
+job's figures, a clock, a thread or a list whose counts change) would be read out every time: write `aria-live="off"` on
+that `.s4-states` (the script keeps it) and say what matters with `S4.util.say('1 new message from Ana')`. Add a new
+item (a message, a row) by appending it to the list, not by re-drawing the whole list with `innerHTML`, so the reader's
+place and focus stay where they were.
 
 **When to use what**
 - **Loading:** skeleton rows shaped like the content (never a spinner on an empty page). Under about 300ms show nothing.

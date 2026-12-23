@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="orion" content="2.2.1">
 <title>Moorings · Boat Bookings</title>
-<!-- Orion template, lean bundle (decision 0069; copy orion.core.min.css and .js, orion.commands.min.css and .js, icons-app.js and icons-solar.js (the app icons, and the full set it fetches for any other name), m3color.js and inter-app.woff2 next to it; add a pack only when the page uses it: node scripts/packs.mjs page.html). Calendar, as a product (issue 66). Moorings is the boat-booking calendar of a small sailing club: members
+<!-- Orion template, lean bundle (decision 0069). Copy next to it from the skill's assets/: orion.core.min.css, orion.commands.min.css, icons-app.js, orion.core.min.js, orion.commands.min.js, inter-app.woff2; and icons-solar.js and m3color.js beside them (fetched on demand); and brand/calendar.css from templates/brand/. The same list for every way of loading Orion: references/setup.md, "Which files to copy". Add a pack only when the page uses it: node scripts/packs.mjs page.html. Calendar, as a product (issue 66). Moorings is the boat-booking calendar of a small sailing club: members
      book the club's five boats by the hour, and the day you pick shows the water before the bookings (tide, wind,
      daylight), because that decides whether you go at all. For schedules, bookings, shifts, rotas and content plans:
      keep the month grid (a real table of buttons, arrow keys walk the days), the day beside it (under it on a phone),
@@ -19,7 +19,7 @@
 <link rel="preload" href="inter-app.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="orion.core.min.css">
 <link rel="stylesheet" href="orion.commands.min.css">
-<link rel="stylesheet" href="brand/calendar.css?v=424bd0d">
+<link rel="stylesheet" href="brand/calendar.css?v=28b7b23">
 <style>
   /* Moorings' own layout and elements: tokens only; nothing here restyles an Orion component */
   .mr-kicker { margin: 0; color: var(--md-sys-color-primary); font-size: var(--md-sys-typescale-label-large-size); line-height: var(--md-sys-typescale-label-large-line-height); font-weight: var(--md-sys-typescale-emphasized-label-large-weight, 600); }

@@ -25,7 +25,7 @@ an order, a profile, a document, a step-by-step task.
 | `data-title` | `.s4-subpage` | the top app bar title while it is open |
 | `data-page-open="name"` | any control | opens that page; `data-page-id` and `data-page-title` say which item and what to call it |
 | `data-page-back` | any control | goes back one level (the top app bar's Back button is added for you) |
-| `data-detail-title` | `.s4-split` | the bar title when the split shows its detail on a phone (it goes one level in the same way) |
+| `data-detail-title` | `.s4-split` | the bar title when the split shows its detail on a phone (it goes one level in the same way). It is read once, as the split opens: set it before (a listbox's own `s4-change` runs before the split's click opens it, so set it there, or set it and then call `S4.split.open(split, true)`). Changing it while the detail shows does not change the bar |
 
 Script: `S4.pages.open(app, name, { id, title })`, `S4.pages.back(app)`, `S4.pages.home(app)` (all the way out),
 `S4.pages.current(app)` gives `{ name, id }` or `null`. The page fires `s4-open { id, from }` just before it shows:

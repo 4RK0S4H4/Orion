@@ -231,6 +231,9 @@ const iconPacks = {};   /* file -> { names, of } for the report and the checks b
         `(function(){var i=${JSON.stringify(s.icons)};window.S4_ICONS={set:${JSON.stringify(id)},viewBox:${JSON.stringify(s.viewBox)},credit:${JSON.stringify(s.credit)},icons:i,sets:{${JSON.stringify(id)}:{label:${JSON.stringify(s.label)},viewBox:${JSON.stringify(s.viewBox)},credit:${JSON.stringify(s.credit)},icons:i}}};})();\n`;
     }
     outputs[`skill/orion/assets/icons-${I.set}.js`] = outputs[`components/assets/icons-${I.set}.js`];
+    /* a template may draw another built-in set (chat.html Phosphor Bold, onboarding.html Phosphor), so the skill ships every
+       one-set file a template loads (round 139: chat.html linked icons-phosphor-bold-duotone.js, which the skill lacked) */
+    for (const id of Object.keys(all.sets)) if (readdirSync(join(root, 'templates')).some((f) => f.endsWith('.html') && readFileSync(join(root, 'templates', f), 'utf8').includes(`icons-${id}.js`))) outputs[`skill/orion/assets/icons-${id}.js`] = outputs[`components/assets/icons-${id}.js`];
     /* the icon packs, in the default set: icons-site.js (decision 0068) for websites and icons-app.js (issue 109) for apps on
        the lean bundle. Each holds the icons its pages and its runtime can draw: in a page, every data-icon="…" and every
        quoted icon name in its own scripts; in a runtime script, every quoted icon name except the words below, which name
@@ -394,20 +397,51 @@ const copies = {
   'skill/orion/assets/inter-variable.woff2': 'components/assets/inter-variable.woff2',
   'demo/icons.js': 'components/assets/icons.js',
 };
+/* ---------- which files to copy: one list (round 139, GitHub #40) ----------
+   The files each way of loading Orion needs. setup.md's "Which files to copy" table and every skill template's header
+   comment are written from this list (and, for a template, from the files it really links), so the two can't disagree. */
+const FILESETS = [
+  ['A prototype or a one-file page (the full bundle, readable)', ['orion.css', 'orion.js', 'icons.js', 'inter-variable.woff2'], ['m3color.js']],
+  ['A page people load on the full bundle (the same code, minified)', ['orion.min.css', 'orion.min.js', 'icons.js', 'inter-variable.woff2'], ['m3color.js']],
+  ['A finished app (the lean bundle, decision 0069): core plus one pair per pack it uses', ['orion.core.min.css', 'orion.core.min.js', 'orion.<pack>.min.css and .js', 'icons-app.js', 'inter-app.woff2'], ['icons-solar.js', 'm3color.js']],
+  ['A website (the site bundle, decision 0066)', ['orion.site.min.css', 'orion.site.min.js', 'icons-site.js', 'inter-site.woff2'], ['icons-solar.js', 'm3color.js']],
+  ['An app that brings its own elements (tokens only; its brand file sets the accent)', ['orion.tokens.min.css', 'orion.input.min.js'], []],
+];
+const LAZY = { 'icons-solar.js': 'fetched the first time the page draws an icon its icon file lacks', 'm3color.js': 'fetched only when the page works out a seed\'s colors at run time (an accent the person picks, or a seed with no brand file); a page with a fixed brand file never fetches it' };
+const tick = (f) => '`' + f + '`';
+const filesTable = () => ['| Way of loading | Link these | Copy beside them (fetched on demand) |', '|---|---|---|']
+  .concat(FILESETS.map(([w, l, z]) => `| ${w} | ${l.map(tick).join(', ')} | ${z.map(tick).join(', ') || 'none'} |`))
+  .concat(['', ...Object.entries(LAZY).map(([f, why]) => `- ${tick(f)}: ${why}.`), '- A template with a brand also links `brand/<name>.css` (in the skill\'s `templates/brand/`): copy it with the template, or write your own with `scripts/brand.mjs`. Every file is in the skill\'s `assets/` folder; the skill templates name theirs in their first comment.']).join('\n');
 /* ---------- templates: starter pages for each kind of app, copied into the skill with flat asset paths ---------- */
 for (const page of htmlIn('templates')) {
   const name = page.split('/').pop();
   if (name === 'index.html') continue;
   const src = page in outputs ? outputs[page] : readFileSync(join(root, page), 'utf8');
-  outputs['skill/orion/templates/' + name] = src
-    .replace(/(?:\.\.\/components\/(?:assets\/)?)([\w.-]+)\?v=[\w.-]*/g, '$1')
-    .replace(/<!-- Template: /, /orion\.core\.min\.css/.test(src)
-      ? `<!-- Orion template, lean bundle (decision 0069; copy ${[...src.matchAll(/orion\.([a-z]+)\.min\.css/g)].map((m) => `orion.${m[1]}.min.css and .js`).join(', ')}, ${/icons-app\.js/.test(src) ? 'icons-app.js and icons-solar.js (the app icons, and the full set it fetches for any other name)' : (src.match(/assets\/(icons[\w-]*\.js)/) || [, 'icons.js'])[1]}, m3color.js and ${/inter-app\.woff2/.test(src) ? 'inter-app.woff2' : 'inter-variable.woff2'} next to it; add a pack only when the page uses it: node scripts/packs.mjs page.html). `
-      : /orion\.site\.min\.css/.test(src)
-      ? '<!-- Orion template (copy orion.site.min.css, orion.site.min.js, icons-site.js, icons-solar.js and inter-site.woff2 next to it: the site bundle, decision 0066; icons-site.js holds the icons the site templates draw and fetches icons-solar.js for any other, decision 0068). '
-      : /orion\.min\.css/.test(src)
-      ? '<!-- Orion template (copy orion.min.css, orion.min.js, icons-solar.js, m3color.js and inter-variable.woff2 next to it: the lighter files a website loads). '
-      : '<!-- Orion template (copy orion.css, orion.js, icons.js, m3color.js and inter-variable.woff2 next to it). ');
+  const flat = src.replace(/(?:\.\.\/components\/(?:assets\/)?)([\w.-]+?)(?:\?v=[\w.-]*)?(?=["'\s)])/g, '$1');   /* stamped or not (round 139: an unstamped link stayed ../components/) */
+  /* the files this page links (the assets it loads), then what they fetch, then its brand file: the same words as setup.md */
+  const linked = [...new Set([...src.matchAll(/(?:src|href)="\.\.\/components\/(?:assets\/)?([\w.-]+?)(?:\?v=[\w.-]*)?"/g)].map((m) => m[1]))].sort((a, b) => ['.css', '.js', '.woff2'].indexOf(a.slice(a.lastIndexOf('.'))) - ['.css', '.js', '.woff2'].indexOf(b.slice(b.lastIndexOf('.'))));
+  const lazy = [/icons-(app|site)\.js/.test(linked.join(' ')) ? 'icons-solar.js' : null, /brand\//.test(src) && /orion\.site\.min/.test(src) ? null : 'm3color.js'].filter(Boolean);
+  const brand = (src.match(/href="(brand\/[\w-]+\.css)/) || [])[1];
+  const kind = /orion\.core\.min\.css/.test(src) ? 'lean bundle (decision 0069)' : /orion\.site\.min\.css/.test(src) ? 'site bundle (decision 0066)' : /orion\.min\.css/.test(src) ? 'full bundle, minified' : 'full bundle';
+  const head = `<!-- Orion template, ${kind}. Copy next to it from the skill's assets/: ${linked.join(', ')}${lazy.length ? `; and ${lazy.join(' and ')} beside them (fetched on demand)` : ''}${brand ? `; and ${brand} from templates/brand/` : ''}. The same list for every way of loading Orion: references/setup.md, "Which files to copy".${/orion\.core\.min\.css/.test(src) ? ' Add a pack only when the page uses it: node scripts/packs.mjs page.html.' : ''} `;
+  outputs['skill/orion/templates/' + name] = flat.replace(/<!-- Template: /, head);
+}
+/* the sample service worker (round 139): examples/installed-web-app/sw.js, its Orion version kept equal to package.json
+   like the <meta name="orion"> stamps, and copied whole into setup.md so an app session with only the skill has it */
+const swFile = 'examples/installed-web-app/sw.js';
+if (existsSync(join(root, swFile))) {
+  const t0 = readFileSync(join(root, swFile), 'utf8'), t = t0.replace(/const ORION = '[^']*';/, `const ORION = '${pkg.version}';`);
+  if (!/const ORION = '/.test(t0)) problems.push(`${swFile}: no const ORION = '…' line to keep in step with package.json`);
+  if (t !== t0) outputs[swFile] = t;
+}
+{ /* setup.md's table and service worker, between their markers (the rest of setup.md is hand-written) */
+  const f = 'skill/orion/references/setup.md', t0 = readFileSync(join(root, f), 'utf8');
+  const t = t0.replace(/(<!-- FILES: generated by scripts\/build\.mjs from FILESETS; edit the list there -->\n)[\s\S]*?(<!-- \/FILES -->)/, (m, a, b) => a + filesTable() + '\n' + b);
+  const sw = outputs[swFile] || (existsSync(join(root, swFile)) ? readFileSync(join(root, swFile), 'utf8') : null);
+  const t2 = sw == null ? t : t.replace(/(<!-- SW: generated by scripts\/build\.mjs from examples\/installed-web-app\/sw\.js; edit it there -->\n)[\s\S]*?(<!-- \/SW -->)/, (m, a, b) => a + '```js\n' + sw.trimEnd() + '\n```\n' + b);
+  if (!t0.includes('<!-- /FILES -->')) problems.push(`${f}: no <!-- FILES --> block for the file list (round 139)`);
+  if (!t0.includes('<!-- /SW -->')) problems.push(`${f}: no <!-- SW --> block for the sample service worker (round 139)`);
+  if (t2 !== t0) outputs[f] = t2;
 }
 for (const f of Object.keys(outputs).filter((f) => /^templates\/brand\//.test(f))) outputs['skill/orion/' + f] = outputs[f];
 /* ---------- skill references (generated, so they can't drift from the repo) ---------- */
@@ -444,7 +478,12 @@ const GROUPS = [
     ['Shape scale', /^--md-sys-shape-corner-/], ['Component shapes', /^--s4-shape-/], ['Spacing', /^--s4-space-/], ['Sizes', /^--s4-size-/],
     ['Layout', /^--s4-layout-/], ['Websites (fluid type, section rhythm, widths)', /^--s4-site-/], ['Breakpoints', /^--s4-breakpoint-/], ['Stacking (z-index)', /^--s4-z-/], ['Elevation', /^--md-sys-elevation-/],
     ['State', /^--md-sys-state-/], ['Focus and scrim', /^--s4-(focus|scrim)-/], ['Motion: springs', /^--(md-sys|s4)-motion-spring-/],
-    ['Motion: patterns', /^--s4-motion-pattern-/], ['Glass', /^--s4-glass-/], ['Icons', /^--s4-icon-/]];
+    ['Motion: patterns', /^--s4-motion-pattern-/], ['Glass', /^--s4-glass-/], ['Icons', /^--s4-icon-/],
+    /* round 139: tokens.md says it lists every token; the status and app colors, chart series and the categories drawn on
+       them (color.md and patterns.md send people to --s4-category-1…6), syntax colors and density were missing */
+    ['Status and app colors', /^--s4-color-/], ['Charts and categories (decision 0060)', /^--s4-(chart|category)-/], ['Code syntax', /^--s4-syntax-/],
+    ['Density', /^--s4-density-/]];
+  groups.push(['Other', new RegExp('^(?!' + groups.map(([, re]) => '(?:' + re.source.slice(1) + ')').join('|') + ')')]);
   const short = (v) => (v.startsWith('linear(') ? 'linear(…) spring easing' : v);
   const out = ['# Orion tokens', '', 'GENERATED by scripts/build.mjs from tokens/tokens.json (source: tokens/src/*.tokens.json). Use these names; never write the values.',
     'Light values are shown; a second value is dark mode. Color roles also change with the seed at run time. Live: https://4rk0s4h4.github.io/Orion/tokens/', ''];
@@ -468,6 +507,35 @@ for (const f of ['color', 'typography', 'shape', 'spacing', 'elevation', 'motion
   refs[f + '.md'] = `<!-- GENERATED copy of docs/foundations/${f}.md (scripts/build.mjs). Edit the original. -->\n` + readFileSync(src, 'utf8').replace(/\]\(\.\.\/decisions\//g, '](https://github.com/4RK0S4H4/Orion/blob/main/docs/decisions/').replace(/\]\(\.\.\/\.\.\/components\/([a-z-]+)\/\)/g, '](components.md#$1)');
 }
 for (const [f, c] of Object.entries(refs)) outputs['skill/orion/references/' + f] = c;
+/* A path in backticks that the skill does not have points where the skill keeps it, or to the repo on GitHub (round 139,
+   GitHub #40: app sessions with only the skill followed components/app/README.md and examples/ to nothing). Generated
+   references only; the hand-written ones are their own source. scripts/check-skill-links.mjs fails any pointer left. */
+{
+  const HAND = ['patterns.md', 'setup.md', 'dials.md', 'app-rules.md', 'sites.md', 'checker.md'];
+  const inSkill = (u) => typeof outputs['skill/orion/' + u] === 'string' || existsSync(join(root, 'skill/orion', u));
+  const COMPS = new Set(GROUPS.flatMap(([, v]) => v));
+  const point = (u, file) => {
+    let m;
+    if ((m = u.match(/^components\/([a-z-]+)\/(?:README\.md)?$/)) && COMPS.has(m[1])) return file === 'components.md' ? '#' + m[1] : 'components.md#' + m[1];
+    if ((m = u.match(/^components\/([a-z-]+)\/\1\.html$/))) return `https://4rk0s4h4.github.io/Orion/${u}`;
+    if ((m = u.match(/^docs\/foundations\/([a-z]+)\.md$/)) && refs[m[1] + '.md']) return m[1] + '.md';
+    if (existsSync(join(root, u))) return `https://github.com/4RK0S4H4/Orion/${statSync(join(root, u)).isDirectory() ? 'tree' : 'blob'}/main/${u.replace(/\/$/, '')}`;
+    return null;
+  };
+  for (const key of Object.keys(outputs).filter((k) => /^skill\/orion\/references\/[\w-]+\.md$/.test(k) && !HAND.includes(k.split('/').pop()))) {
+    const file = key.split('/').pop();
+    let fence = false;
+    outputs[key] = outputs[key].split('\n').map((line) => {
+      if (/^\s*(```|~~~)/.test(line)) { fence = !fence; return line; }
+      if (fence) return line;
+      return line.replace(/(\[?)`((?:examples|components|docs|tests|scripts)\/[\w./-]*)`(?!\]\()/g, (all, br, u) => {
+        if (br || /[<>*]/.test(u) || inSkill(u)) return all;
+        const to = point(u, file);
+        return to ? `[\`${u}\`](${to})` : all;
+      });
+    }).join('\n');
+  }
+}
 
 /* ---------- site bundle: coverage and budget ----------
    Every s4- class a site template writes must be styled by the site stylesheet, and no site template may use a

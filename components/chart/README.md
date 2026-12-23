@@ -17,7 +17,7 @@ A small set of chart styles drawn from the tokens, with the reading aids built i
 | `data-labels` | comma-separated category names |
 | `data-values` / `data-name` | one series and what it is called |
 | `data-series` | JSON: `[{ "name": "…", "values": […] }]`, six series at most |
-| `data-format` | `number` (default), `currency:USD`, `percent` |
+| `data-format` | `number` (default), `currency:USD`, `percent` (values are fractions, as `Intl.NumberFormat` takes them: `0.42` shows 42%, `42` shows 4,200%) |
 | `data-total-label` | the word under a donut's total |
 | `data-no-table` | drops the Table button (only when the numbers are shown elsewhere on the page) |
 

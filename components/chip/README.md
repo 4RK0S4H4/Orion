@@ -21,7 +21,7 @@ chips in a chip set.
 |---|---|---|
 | `data-type` | `assist`, `filter`, `input`, `suggestion` | `assist` |
 | `aria-pressed` | filter chip state | `false` |
-| `data-elevated` | surface-container-low + level 1 shadow instead of the outline | — |
+| `data-elevated` | a fill one step above what it sits on (a tenth of the text color mixed into `surface-container-low`), so it stands off a page, a card or a pane in both modes; no shadow and no outline (decisions 0017, 0023) | — |
 | `disabled` / `aria-disabled="true"` | disabled | — |
 | `.s4-chip-set[data-select="single"]` | exactly one filter chip pressed | multi |
 | `data-select="single"` (and `data-clearable`) on an element that holds several `.s4-chip-set`s with no `data-select` of their own | the sets are one choice: Morning, Afternoon and Evening times under their headings, one chip pressed in all of them (give the holder `role="group"` and a name; decision 0133) | — |
@@ -52,6 +52,6 @@ assist chips for a related action ("Add to Calendar"); suggestion chips for like
 **Accessibility:** filter, assist and suggestion chips are `<button>`s (`aria-pressed` for filters); the remove control is
 its own button; 48dp touch targets; forced-colors mode draws borders.
 
-**Tokens:** `--s4-size-chip`, `--s4-shape-chip`, `--md-sys-color-secondary-container`, `outline-variant`,
-`surface-container-low`, `--md-sys-elevation-level1/2`, `--md-sys-typescale-label-large-*`,
+**Tokens:** `--s4-size-chip`, `--s4-shape-chip`, `--md-sys-color-secondary-container`,
+`surface-container-low`, `--md-sys-typescale-label-large-*`,
 `--md-sys-motion-spring-fast-spatial`, `--md-sys-state-*`.

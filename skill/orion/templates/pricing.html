@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="orion" content="2.2.1">
 <title>Pricing · Spool</title>
-<!-- Orion template (copy orion.site.min.css, orion.site.min.js, icons-site.js, icons-solar.js and inter-site.woff2 next to it: the site bundle, decision 0066; icons-site.js holds the icons the site templates draw and fetches icons-solar.js for any other, decision 0068). Pricing. A developer tool's pricing page from the website kit (components/site): centered heading, a
+<!-- Orion template, site bundle (decision 0066). Copy next to it from the skill's assets/: orion.site.min.css, icons-site.js, orion.site.min.js, inter-site.woff2; and icons-solar.js beside them (fetched on demand); and brand/pricing.css from templates/brand/. The same list for every way of loading Orion: references/setup.md, "Which files to copy". Pricing. A developer tool's pricing page from the website kit (components/site): centered heading, a
      monthly / yearly switch (connected button group, the Ink Track), four plans with the featured one as the one accent fill, a cost
      calculator that answers as you drag (sliders, a month drawn as bars, the cheapest plan named), what counts as a
      job, the comparison table (one plan at a time on a phone), quotes, FAQ and a closing band.
@@ -24,7 +24,7 @@
 <script>(function (k) { try { var t = JSON.parse(localStorage.getItem(k) || 'null'); if (t && t.mode && t.mode !== 'system') document.documentElement.dataset.theme = t.mode; } catch (e) {} })('spool-site-theme');</script>
 <link rel="preload" href="inter-site.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="orion.site.min.css">
-<link rel="stylesheet" href="brand/pricing.css?v=41527f3">
+<link rel="stylesheet" href="brand/pricing.css?v=eaa2359">
 <style>
   /* ---------- Spool: the mark, the hero line, the calculator, the month of bars, the units ---------- */
   .sl-mark { inline-size: var(--s4-space-8); block-size: var(--s4-space-8); }
@@ -323,7 +323,7 @@
 <script>
 addEventListener('DOMContentLoaded', function () {
   /* Spool's brand: violet, the soft page, system faces, pill corners, tonal buttons by default (0055, 0056) */
-  S4.theme.restore('spool-site-theme', { mode: 'system', seed: '#6a3de8', page: 'soft', display: 'system', text: 'system' });
+  S4.theme.restore('spool-site-theme', { mode: 'system', seed: '#6a3de8', page: 'soft', display: 'system', text: 'system' }, { only: ['mode'] });
 
   /* the calculator: every plan is priced for the inputs, the cheapest one is shown with its lines */
   var PLANS = [
