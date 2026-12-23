@@ -6,6 +6,13 @@ All notable changes to Orion are recorded here. The format follows [Keep a Chang
 - **Minor**: new tokens, components, variants or skill guidance that existing apps can ignore; also a removal or move of a public name that `upgrade.mjs` migrates automatically, proven by `test:upgrade` (decision 0136).
 - **Patch**: fixes that bring output back in line with the documented rules (contrast, bugs, docs).
 
+## [Unreleased]
+
+### Fixed
+
+- **A generated or replaced copy box value wraps between its parts** (round 145, decision 0137). Only a value that was in the page from the start got its break points, so a new ID could split mid-part at the end of a line (seen in Firefox).
+- **The page checker's mid-motion pictures show the moment they ask for** (round 145). A held animation could be drawn a little later than the page reported, and a correct motion was sometimes called a snap.
+
 ## [2.3.0] - 2026-12-23
 
 Rounds 130 to 144 (2026-12-20 to 2026-12-23): the plan of 2026-12-20, GitHub #34 to #40. Decisions 0126 to 0136. `migrations/2.3.0.json`.

@@ -397,13 +397,23 @@ async function collect(frames = 20) {
 /* in the page: every held animation put at time t. In Firefox under load a held CSS transition could report currentTime 0
    while its style was drawn later on (stress, 4 of 128 runs: the rail's width transition "paused at 0ms from 72px to 240px",
    computed 80 to 87px, so the edge had moved in the "0%" picture and was reported as a snap). The time is put again once
-   every held animation is ready and once more after a frame, so the picture shows the time the check asked for (issue #30) */
+   every held animation is ready and once more after a frame, so the picture shows the time the check asked for (issue #30).
+   That was not enough (round 145): the compositor runs on until it hears of the pause, and a time put to the value the page
+   already had changes nothing for it, so the picture kept showing a moment the page did not (every time read 0, opacity read
+   1, the words were drawn half faded). So the first time after a freeze, each animation is put a hair to the side, drawn
+   there, and then put where it was asked: a real change, which the picture follows. */
 async function seek(t) {
   const mid = window.__s4mid || [];
   const put = () => { for (const a of mid) { try { a.currentTime = Math.min(t, a.effect.getComputedTiming().endTime); } catch (e) { /* gone */ } } };
+  const frames = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
   put();
   const pending = mid.filter((a) => a.pending);
-  if (pending.length) { await Promise.race([Promise.all(pending.map((a) => a.ready.catch(() => {}))), new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))]); put(); }
+  if (pending.length) { await Promise.race([Promise.all(pending.map((a) => a.ready.catch(() => {}))), frames()]); put(); }
+  if (!mid.drawn) {
+    mid.drawn = true;   /* once per freeze: inside each animation's own span, 16ms at most */
+    for (const a of mid) { try { const T = a.effect.getComputedTiming(), s = T.delay || 0, span = T.endTime - s, at = Math.min(t, T.endTime), by = Math.min(16, span / 4); a.currentTime = at - s > span / 2 ? at - by : Math.max(at, s) + by; } catch (e) { /* gone */ } }
+    await frames(); put();
+  }
   await new Promise((r) => requestAnimationFrame(r)); put();
   void document.body.offsetWidth;
   const de = document.documentElement;

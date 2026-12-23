@@ -18,7 +18,7 @@ import { ready, arm } from '../skill/orion/scripts/quiet.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const arg = (n, d) => { const a = process.argv.find((x) => x.startsWith('--' + n + '=')); return a ? a.split('=')[1] : d; };
-const OWN = process.argv.includes('--own'), WHAT = arg('what', 'slider'), BROWSER = arg('browser', 'chromium'), RUNS = +arg('runs', 20), AT_ONCE = +arg('parallel', 1);   /* --parallel=4: four runs side by side, loaded like the suite's four workers */
+const OWN = process.argv.includes('--own'), WHAT = arg('what', 'slider'), BROWSER = arg('browser', 'chromium'), RUNS = +arg('runs', 20), AT_ONCE = +arg('parallel', 1), JANK = +arg('jank', 0);   /* --parallel=4: four runs side by side, loaded like the suite's four workers */
 let pw;
 try { pw = await import('playwright'); } catch { try { pw = createRequire(resolve('x.js'))('playwright'); } catch { pw = createRequire(import.meta.url)('playwright'); } }
 const MIME = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.png': 'image/png' };
@@ -36,6 +36,9 @@ const JOBS = {
   twice: { page: 'components/slider/slider.html', view: { viewport: { width: 390, height: 844 }, colorScheme: 'dark' }, run: async (p) => (await sliderAudit(p)).filter((x) => /\(twice\)|rolls while/.test(x)) },
   /* the rail's motion and back on the page where Firefox once reported a snap at 0% (CI 2026-12-16), as the suite runs it */
   rail: { page: 'components/base/themes.html', view: { viewport: { width: 1280, height: 800 }, colorScheme: 'light' }, run: async (p) => { await p.mouse.move(1, 1); return midMotion(p, { moves: MOVES.filter((m) => m.kind === 'rail') }); } },
+  /* round 145: the snaps Chromium reported at 0% on some runs of an unchanged commit (CI 2026-12-23) */
+  fab: { page: 'components/fab/fab.html', view: { viewport: { width: 1280, height: 800 }, colorScheme: 'light' }, run: async (p) => { await p.mouse.move(1, 1); return midMotion(p, { moves: MOVES.filter((m) => m.kind === 'FAB') }); } },
+  menu: { page: 'components/desktop/desktop.html', view: { viewport: { width: 390, height: 844 }, colorScheme: 'dark' }, run: async (p) => { await p.mouse.move(1, 1); return midMotion(p, { moves: MOVES.filter((m) => m.kind === 'menu') }); } },
   /* round 136: the Firefox suite's "menu not shown" (the page heard pointerdown, mousedown and focus, never the mouseup) */
   clicks: { page: 'components/menu/menu.html', view: { viewport: { width: 1280, height: 800 }, colorScheme: 'light' }, run: async (p) => {
     await p.evaluate(() => {
@@ -70,6 +73,7 @@ const one = async (i, browser) => {
   const p = await ctx.newPage();
   const t0 = Date.now();
   let res;
+  if (JANK) await p.addInitScript((ms) => { const f = () => { if (window.__s4arm) { const n = performance.now() + Math.random() * ms; while (performance.now() < n); } requestAnimationFrame(f); }; requestAnimationFrame(f); }, JANK);
   try { await arm(p); await p.goto(`${ORIGIN}/${job.page}`, { waitUntil: 'load' }); await ready(p); res = await job.run(p); }
   catch (e) { res = ['could not run: ' + String(e.message).split('\n')[0]]; }
   if (res.length) bad++;

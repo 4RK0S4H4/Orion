@@ -118,6 +118,28 @@ expect(rowFlash.length === 2 && rowFlash.every((f) => f.radius > 0), 'copied row
 await settle();
 const rows = await clip();
 expect(before && !after && rows['text/plain'] === 'A-20431\tWB-1042-BLK-L\t2\tli.mendez@example.com\tAustin, TX\nA-20433\tCP-0081-GRN\t4\tmia.tanaka@example.com\tSeattle, WA', 'Copy Selected shows while rows are ticked and copies them', { before, after, rows });
+/* 2d. a generated ID wraps between its parts, never inside one: as it is made, while the new one fades in, and once it has
+   landed (round 145: only a value that was there from the start had its breaks, so a random ID split where the line ended) */
+await p.emulateMedia({ reducedMotion: 'no-preference' });
+/* joined with _ : after a hyphen Chromium breaks by itself (Firefox does not before a digit), after _ no browser does */
+const split = await p.evaluate(async () => {
+  const box = document.querySelector('.s4-copy[data-generate="id"]'), v = box.querySelector('.s4-copy-value'), out = {};
+  const lines = () => {   /* the characters of the value, line by line as drawn */
+    const w = document.createTreeWalker(v, NodeFilter.SHOW_TEXT), r = document.createRange(), rows = []; let top = null;
+    for (let t; (t = w.nextNode());) for (let i = 0; i < t.length; i++) { r.setStart(t, i); r.setEnd(t, i + 1); const y = r.getBoundingClientRect().top; if (top === null || Math.abs(y - top) > 3) { rows.push(''); top = y; } rows[rows.length - 1] += t.data[i]; }
+    return rows;
+  };
+  box.style.flex = 'none';
+  const wide = () => [210, 225, 240, 255].map((w) => { box.style.inlineSize = w + 'px'; return lines(); });   /* one width alone could end a line at a break by luck */
+  let n = 0; S4.copy.generate(box, () => ['a1bdcffe_9abc_4def_8abc_1dcffabdcffa', 'fedcbabc_1def_4abc_9def_2bcdefabcdef'][n++ % 2]);
+  const New = box.parentNode.querySelector('[data-copy-new]'), frame = () => new Promise((r) => requestAnimationFrame(r));
+  New.click(); await frame(); await frame(); out.fading = !!v.querySelector('.s4-swap'); out.mid = wide();
+  await window.__s4quiet.idle(); out.landed = !v.querySelector('.s4-swap'); out.end = wide(); out.text = v.textContent;
+  return out;
+});
+const parts = (ws) => ws.every((l) => l.length > 1 && l.slice(0, -1).every((x) => x.endsWith('_')));
+expect(split.fading && split.landed && parts(split.mid) && parts(split.end) && split.text === 'a1bdcffe_9abc_4def_8abc_1dcffabdcffa', 'a generated ID wraps between its parts, while it fades in and after', split);
+await p.emulateMedia({ reducedMotion: 'reduce' });
 expect(!errs.length, 'no page errors on the copy reference page', errs);
 
 console.log('2c. clearer table feedback (owner, 2026-12-14): the cell hovers, not the row; nothing hovers mid-drag; a fill and a Copied pill');

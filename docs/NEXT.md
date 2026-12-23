@@ -27,7 +27,15 @@ built in rounds 116 to 127 (decisions 0115 to 0124) and are closed (#23 declined
 as 2.2.0. There is no plan queued after it: Orion is in maintenance (PLAN.md), and work comes from `from-app` issues and
 the owner's own requests.
 
-## Now (2026-12-23, round 144, branch `round144/release-2.3.0`): Orion 2.3.0 released
+## Now (2026-12-23, round 145): fewer and steadier CI runs
+
+The owner asked whether Orion overuses GitHub Actions and said yes to two fixes (decision
+[0137](decisions/0137-a-commit-is-tested-once.md), notes `history/round-0145/ci.md`): `main` no longer repeats a commit that
+already passed everything on its branch, and the random mid-motion "snap" failures are fixed at their cause. One random
+failure was a real bug: a generated copy box value lost its break points. In the CHANGELOG under `[Unreleased]`.
+**Offered, not answered:** a CLAUDE.md rule to push once per finished step and keep probe branches to the job they need.
+
+## Before that (2026-12-23, round 144, branch `round144/release-2.3.0`): Orion 2.3.0 released
 
 The owner answered the two questions 2.3.0 waited on (chat, 2026-12-23), recorded as decision
 [0136](decisions/0136-removals-that-migrate-and-a-lighter-dark-gray.md):

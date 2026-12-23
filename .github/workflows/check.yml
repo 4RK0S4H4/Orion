@@ -48,7 +48,9 @@ jobs:
           #   explore/**   docs/** (but not docs/foundations/**, which the build copies into the skill)   *.md   .github/ISSUE_TEMPLATE/**
           #   index.html, but only when every changed line of it is the build's own list of labs (<!-- HUB:LABS -->: each lab page's
           #   ?v= stamp, so any edit to a lab changes it)
-          # Anything else runs everything. A push to main runs everything. So does a push whose previous commit has no green run
+          # Anything else runs everything. A push to main runs everything too, unless this very commit already passed everything on
+          # its branch (decision 0137: a green push run of the same commit whose browser suites ran and passed, not a quick path's);
+          # then only the quick path's checks run. So does a push whose previous commit has no green run
           # (a cancelled or failed run proved nothing, and the quick path must not skip over what it should have checked).
           hub_labs_only() {   # every added or removed line of index.html is the HUB:LABS line
             ! git diff -U0 "$BASE" "$HEAD" -- index.html | grep -E '^[-+]' | grep -vE '^(\+\+\+|---) ' | grep -qv 'HUB:LABS'
@@ -69,8 +71,20 @@ jobs:
             printf '### Path: %s\n%s\n' "$1" "$2" >> "$GITHUB_STEP_SUMMARY"
             exit 0
           }
+          passed_everything() {   # the id of a green push run of commit $1 in which all 12 suite shards passed, or nothing
+            local id n
+            for id in $(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/check.yml/runs?head_sha=$1&event=push&status=success&per_page=50" --jq '.workflow_runs[].id'); do
+              n=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$id/jobs?per_page=100" --jq '[.jobs[] | select((.name | startswith("suite ")) and .conclusion == "success")] | length') || continue
+              [ "${n:-0}" -ge 12 ] && { echo "$id"; return; }
+            done
+            return 0
+          }
           LAB_PAGES=""
-          [ "$REF" = refs/heads/main ] && decide full "push to main always runs everything"
+          if [ "$REF" = refs/heads/main ]; then
+            done_in=$(passed_everything "$GITHUB_SHA") || done_in=""   # cannot tell: everything runs
+            [ -n "$done_in" ] && decide quick "this same commit already passed everything in run $done_in: npm run check and the lab answers run; the browser suites are not repeated"
+            decide full "a push to main runs everything (this commit has not passed everything yet)"
+          fi
 
           if [ "$EVENT" = pull_request ]; then
             BASE="$PR_BASE"; HEAD="${{ github.event.pull_request.head.sha }}"; SINCE="the pull request's base"

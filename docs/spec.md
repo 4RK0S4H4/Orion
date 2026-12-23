@@ -749,7 +749,7 @@ Do, then offer Undo, instead of "Are you sure?".
 - **Copy [0099]:** a copy box (`button.s4-copy`: label, value, icon) is one button: tap, click, Enter, Space or (focused,
   nothing selected on the page) Ctrl/⌘ C copies; solid, neutral (`surface-container-high`), never glass, no control inside.
   After a copy only its icon moves: it shrinks and pops to a check (Shrink and Pop: transform and opacity, Morph out, Ink in; back, calmer) and the box does not flash (0099, 2026-12-16); a polite live region says what
-  went. Long unbroken values wrap between their parts, never truncated. A field with `data-copy` gets a trailing Copy once it
+  went. Long unbroken values wrap between their parts, never truncated, whenever they are written [0137]. A field with `data-copy` gets a trailing Copy once it
   has text (its place kept while empty, so nothing shifts). Copy All (`data-copy-all`): one format by default (values one per
   line), another single one by `data-copy-format` (`labels`, `row`), a format menu (`data-copy-formats`) only as a rare
   opt-in; **the same rule for any export (CSV, Excel): one format by default, a format menu only as a rare opt-in.** A batch is
@@ -1261,6 +1261,9 @@ reference holds each rule [0117].
   at 390 dark) are both blocking. Mid-motion pictures hold every motion from its start (`transitionrun`) and take the end
   picture before the page hears the end; the page's own timers wait with the end events. [rounds 0066, 0067; issues 143,
   146]
+- A push to `main` runs everything unless the same commit already passed all the browser suites on its branch; then only the
+  quick path runs. After a freeze the mid-motion check draws each animation a hair to the side before it puts it at the time
+  asked, so the picture shows what the page reports. [0137]
 - Device-only checks are the owner's `docs/device-check.md`.
 
 ## 18. Writing Orion's own code
