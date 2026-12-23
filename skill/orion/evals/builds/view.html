@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Test Build</title>
+<style>
+  html, body { margin: 0; block-size: 100%; }
+  iframe { display: block; border: 0; inline-size: 100%; block-size: 100dvh; }
+</style>
+</head>
+<body>
+<!-- A test build as it runs beside the skill's assets (round 141), to look at one on the published site:
+     view.html?app=tracker (or checkout, site, settings, chat) and &page=books.html for another page of the site.
+     The builds keep only their own files (tests/builds.mjs puts them beside today's assets), so this page loads the
+     build's page into a frame with its Orion files pointed at skill/orion/assets/. For looking only: links to the
+     build's other pages, the service worker and anything that reads the page's own address do not work in the frame. -->
+<iframe title="Test Build"></iframe>
+<script>
+  (function () {
+    var q = new URLSearchParams(location.search);
+    var app = (q.get('app') || 'tracker').replace(/[^a-z-]/g, ''), page = (q.get('page') || 'index.html').replace(/[^a-z0-9.-]/g, '');
+    var dir = new URL(app + '/', location.href), assets = new URL('../../assets/', location.href);
+    var frame = document.querySelector('iframe');
+    fetch(new URL(page, dir)).then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); }).then(function (html) {
+      html = html.replace(/(\s(?:href|src)=["']?|url\(["']?)((?:orion\.[\w.]+\.(?:css|js))|icons-\w+\.js|m3color\.js|inter-\w+\.woff2)/g, function (m, a, f) { return a + new URL(f, assets).href; });
+      html = html.replace(/<head>/i, '<head><base href="' + dir.href + '">');
+      frame.title = app + ' / ' + page;
+      frame.srcdoc = html;
+    }).catch(function (e) { document.body.textContent = 'Could not load ' + app + '/' + page + ' (' + e.message + ')'; });
+  })();
+</script>
+</body>
+</html>
