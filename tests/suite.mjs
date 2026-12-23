@@ -571,7 +571,7 @@ async function use(page, add, phone) {
     if (pal && await click(pal, 'command palette button')) {
       await settle(520);
       const ps = await page.evaluate(() => { const d = document.querySelector('.s4-palette'); return { open: !!d && d.open, field: !!document.activeElement && document.activeElement.matches('input, textarea'), rows: d ? d.querySelectorAll('[data-i]').length : 0 }; });
-      if (!ps.open) add('the command palette did not open'); else {
+      if (!ps.open) add(`the command palette did not open (the last press the page heard: ${await page.evaluate(() => { const x = window.__suitePress, d = document.querySelector('.s4-palette'); return (x ? `on ${x.on}, ${x.up ? 'released' : 'not released'}` : 'none recorded') + `; palette ${d ? 'built' : 'not built'}; page has focus ${document.hasFocus()}`; })})`); else {
         if (!ps.field) add('the search button opened the command palette without the cursor in its box (decision 0087: a click on a search button puts it there)');
         if (!ps.rows) add('the command palette has no commands');
         (await page.evaluate(nestAudit)).forEach(add);

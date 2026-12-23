@@ -12,5 +12,9 @@ jobs:
       - uses: ./.github/actions/playwright
         with: { browser: firefox }
       - if: matrix.freeze == 'old'
-        run: git show 953b6a8:skill/orion/scripts/midmotion.mjs > skill/orion/scripts/midmotion.mjs
-      - run: timeout 420 node tests/stress.mjs --what=rail --browser=firefox --runs=60 --parallel=4 --jank=200 > log.txt; grep -v ' ok ' log.txt | grep -E 'run |snap|stress:' | cut -c1-300 | tail -50; echo "RESULT ${{ matrix.freeze }} $(grep -c ': ok' log.txt) ok $(grep -c ': FAIL' log.txt) fail"
+        run: |
+          git show 953b6a8:skill/orion/scripts/midmotion.mjs > skill/orion/scripts/midmotion.mjs
+      - run: |
+          timeout 420 node tests/stress.mjs --what=rail --browser=firefox --runs=60 --parallel=4 --jank=200 > log.txt || true
+          grep -v ' ok ' log.txt | grep -E 'run |snap|stress:' | cut -c1-300 | tail -50
+          echo "RESULT ${{ matrix.freeze }} $(grep -c ': ok' log.txt) ok $(grep -c ': FAIL' log.txt) fail"
