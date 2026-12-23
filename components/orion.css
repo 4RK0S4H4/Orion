@@ -1684,10 +1684,19 @@
   :where(a[href]:not([class^="s4-"], [class*=" s4-"])):active { color: color-mix(in srgb, var(--md-sys-color-primary) 70%, var(--md-sys-color-on-surface)); }
   /* the words you select, and the words a #:~:text= link points at: the accent's selection tone, secondary-container with its
      own words (decision 0134, the owner's lab answer; decision 0063's pair). In Mono a light gray, in dark the strong neutral's
-     gray. It bends 0124's "neutral for what you pick" for selected text only: a passing mark, like the caret. Two rules: a
-     browser that does not know ::target-text would drop a list that names it. */
-  ::selection { background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }
-  ::target-text { background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }
+     gray. It bends 0124's "neutral for what you pick" for selected text only: a passing mark, like the caret. Chromium hands
+     a highlight down from parent to child, so it is written on the root and on the regions that bring their own theme (a
+     universal ::selection that reads a token made every restyle there redo the children too: about 1.5 times the elements
+     per tap, round 142's speed probe); Firefox and Safari read it on each element. Separate rules: a browser that does not
+     know ::target-text would drop a list that names it. */
+  @supports (-webkit-app-region: drag) {
+    :where(:root, [data-theme], [data-accent], [data-surfaces], [data-contrast])::selection { background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }
+    :where(:root, [data-theme], [data-accent], [data-surfaces], [data-contrast])::target-text { background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }
+  }
+  @supports not (-webkit-app-region: drag) {
+    ::selection { background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }
+    ::target-text { background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }
+  }
 
   /* ---------- the scrollbar (decision 0134, the owner's lab answer A: a thin pill where you point or scroll) ----------
      Nothing at rest. Where the pointer is (the scroller under it and every scroller it sits in, so the page's own pill is

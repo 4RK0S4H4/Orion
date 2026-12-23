@@ -333,6 +333,7 @@ dial value in markup (`S4.theme.audit()`). Never invent a value. [0055, 0067, 00
 | `cards` | `data-cards` | `elevated`, `filled` |
 | `lists` | `data-lists` | `plain`, `segmented` |
 | `rail` | `data-rail` | `auto`, `expanded`, `collapsed` |
+| `scrollbar` | `data-scrollbar` | `orion`, `system` (the browser's own scrollbars in a region, decision 0134) |
 
 - The icon set is not an `S4.theme` dial: switch it with `S4.icon.use(…)` (Solar is the default; Phosphor duotone sets
   exist). [0007, 0079, 0081]
@@ -978,7 +979,26 @@ purpose. Everything below lives in `base.css` (core, site and tokens bundles) un
     box-shadow the shadow ban allows** (0104); app CSS may write one only on an `:autofill` selector.
   - **Text fields:** no number spinners (Up and Down still step) and no native search ×; a `type="search"` text field with no
     trailing button gets Orion's clear button from text-field.js.
-  - **`::target-text`:** the `primary-container` pair (it follows the text selection color once the owner picks it, #36).
+  - **Selected text (`::selection`) and `::target-text`:** the accent's selection tone, `secondary-container` with
+    `on-secondary-container` words (the owner's lab answer, 0134; decision 0063's pair): a light gray in Mono, the strong
+    neutral's gray in dark. It bends 0124's "neutral for what you pick" for selected text only. `check:accent` proves the words
+    4.5:1 on it and the fill 1.15:1 from the page and a pane in every scheme (worst 6.04:1 and 1.16:1); the page checker fails
+    an app's selection under those and warns on one that is not the theme's. [0134]
+  - **The scrollbar (0134, the owner's A):** a thin round pill where you point or scroll, with no track and no arrows. Nothing
+    at rest; where the pointer is (the scroller under it and every scroller it sits in) and while a scroller scrolls
+    (`data-s4-scrolling`, app.js, and `--s4-motion-linger` after) the pill fades in with State in `on-surface` at 38%, 6px in a
+    10px room (`--s4-size-scrollbar`); on the pill, or dragging it, it is 62% and 8px, at once (a thumb's own state cannot
+    animate: 0093's one exception for scrollbars). The room never changes. The track stops short of a rounded scroller's
+    corners by `--s4-scrollbar-clear` (a public knob; Orion's rounded scrollers set half their corner). Firm whenever it shows
+    in high contrast. Only with a pointer (`hover: hover`) and never in forced colors; Chromium through `::-webkit-scrollbar`
+    (gated by `@supports (-webkit-app-region: drag)`), Firefox through `scrollbar-width: thin` and `scrollbar-color` (firm when
+    shown). Safari keeps its own scrollbars (it cannot fade the pill, it would lose the Mac's overlay bars, and it drops the
+    room when a modal locks the page). No component writes `scrollbar-color` or a `scrollbar-width` but `none` (in Chromium it
+    turns the pill off; `check:motion`); rows that scroll sideways hide theirs behind an edge fade and the rail's items scroll
+    without one. `data-scrollbar="system"` on a region gives the browser's own back. No script scrollbar. Page checker:
+    the room, a bar hidden, the pill under 3:1 under the pointer, a room that grows, the pill in a rounded corner; its lint: a
+    painted track, every scrollbar hidden, a room that grows on hover (errors), `scrollbar-color` or `scrollbar-width: thin`
+    (a warning). `test:speed` measures the scrollbar's cost against `data-scrollbar="system"`. [0134]
   - **The page gutter:** an app shell (`.s4-app`, the body's child) keeps `scrollbar-gutter: stable` on the root where there
     is a pointer (`hover: hover`; app.css), so nothing shifts sideways when a view grows past the window or a modal locks
     the page. Not on a touch screen (its scrollbars overlay), not in a desktop window (`data-window`: it never scrolls as
@@ -1001,9 +1021,7 @@ purpose. Everything below lives in `base.css` (core, site and tokens bundles) un
   - Already owned before 0127: the select's list, the date picker, time, color and file triggers, checkboxes, radios,
     switches and sliders, the focus ring, placeholders, `::backdrop`, popovers, progress and meters as Orion parts, print,
     `color-scheme`, horizontal rows that hide their scrollbar behind an edge fade (0104, 0105).
-- **Waiting on the owner's lab (#36, then #37):** the scrollbar's look (a pill thumb painted with `::-webkit-scrollbar` and
-  `scrollbar-color`, never a script) and the text selection color.
-- **Native on purpose** (don't "fix" these): the overlay scroll indicators of iOS and macOS; scroll momentum, rubber-band and
+- **Native on purpose** (don't "fix" these): the overlay scroll indicators of iOS and macOS, and Safari's own scrollbars (0134); a touch screen's scrollbars; scroll momentum, rubber-band and
   pull-to-refresh on the window (0101); the browser's context menu outside `data-context-menu`; the OS file chooser and the
   camera sheet; the iOS keyboard and its accessory bar (`inputmode` and `enterkeyhint` are the levers); the spelling and
   grammar underline; iOS text selection handles and the long-press callout outside direct manipulation; the drag ghost in

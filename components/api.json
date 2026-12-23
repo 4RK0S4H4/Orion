@@ -763,6 +763,7 @@
   "--s4-nav-rail-expanded-width",
   "--s4-pane-padding",
   "--s4-scrim-opacity",
+  "--s4-scrollbar-clear",
   "--s4-selection-neutral-opacity",
   "--s4-series-2",
   "--s4-series-6",

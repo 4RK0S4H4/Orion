@@ -69,4 +69,8 @@ Shapes are circles and rounded rectangles; never clip an element to a polygon or
 - **App defaults**, once on `<html>`, only when the app's character calls for it: `data-buttons="tonal"` (calm tools;
   still write `data-variant="filled"` on the one main action), `data-cards="filled"`, `data-lists="segmented"`
   (settings-like apps), `data-rail="expanded|collapsed|auto"` (a rail's own `data-expand` still wins).
+- **Scrollbars** (decision 0134): Orion draws a thin pill where you point or scroll. Leave them to it: never write
+  `scrollbar-color` or `scrollbar-width: thin` (in Chromium that brings the browser's own bar back) or hide a pane's
+  scrollbar. `data-scrollbar="system"` on a region gives the browser's own on purpose; a rounded scroller of the app's own
+  sets `--s4-scrollbar-clear: calc(<its corner> / 2)` so the pill stays out of the curve.
 - **Roomy density:** `data-density="roomy"` for content sites (articles, docs, landing pages), never app screens.

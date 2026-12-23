@@ -87,7 +87,7 @@ inside of `orion.js`) can change at any time.
 - **Attributes** documented in READMEs: `data-variant`, `data-size`, `data-color`, `data-tone`, `data-width`,
   `data-layout`, `data-open`, `data-sticky`, `data-expand`, `data-menu`, `data-dialog`, `data-sheet`, `data-close`,
   `data-split-open`, `data-split-back`, `data-theme-mode`, `data-theme-contrast`, `data-theme-seed`, `data-glass`, `data-corners`, `data-gray`, `data-page`, `data-type-display`, `data-type-text`, `data-energy`, `data-accent`,
-  `data-accent-variant`, `data-surfaces`, `data-buttons`, `data-cards`, `data-lists`, `data-rail`, `data-density="roomy"`,
+  `data-accent-variant`, `data-surfaces`, `data-buttons`, `data-cards`, `data-lists`, `data-rail`, `data-scrollbar`, `data-density="roomy"`,
   `data-density`, `data-window`, `data-shortcut`, `data-context-menu`, `data-cmd`, `data-menus`, `data-item-menu`, `data-lazy`,
   `data-modified`, `data-resizable` (splits and the rail), `data-resize-key`, `data-native-menu`, `data-shell`, `data-platform`,
   `data-window-blurred`, `data-window-state`, `data-autofocus`, `data-placement`, `data-range-end`, `data-wide-only`, `data-adapt`,
@@ -95,7 +95,7 @@ inside of `orion.js`) can change at any time.
 - **ARIA state** as the styling hook: `aria-pressed`, `aria-selected`, `aria-current`, `aria-expanded`, `aria-checked`.
 - **Tokens**: every `--md-sys-*` and `--s4-*` custom property in `tokens/tokens.css` (not `--_*`). `--md-sys-*` is a historical token namespace: Orion's own roles and scales keep those names so apps never break; renaming it would be a breaking change under decision 0075.
 - **Public knobs**: `--s4-content-max`, `--s4-gap`, `--s4-min`, `--s4-split-list`, `--s4-split-support`, `--s4-stat-min`,
-  `--s4-pane-padding`, `--s4-app-inset-bottom` (read only), `--s4-nav-rail-expanded-width`, `--s4-inspector-width`, `--s4-tree-guides`,
+  `--s4-pane-padding`, `--s4-app-inset-bottom` (read only), `--s4-scrollbar-clear` (how far a scrollbar's track stays from a rounded scroller's ends, decision 0134), `--s4-nav-rail-expanded-width`, `--s4-inspector-width`, `--s4-tree-guides`,
   `--s4-series-2` … `--s4-series-6` (a chart's series colors in the charts pack; the color kit writes them for a seed, decision 0118),
   `--s4-series-quiet-2` … `--s4-series-quiet-6` (the charts pack's palette with no seed, generated tokens; read them, set `--s4-series-N` to change a chart's colors).
 - **JavaScript**: `S4.theme(…)`, `S4.theme(options, element)` (a scoped theme), `S4.theme.restore(key, defaults)`, `S4.theme.audit()`, `S4.theme.dials/keys`, `S4.theme.fromImage(source, opts)` (imagecolor pack, decision 0108), `S4.transition.energy(el)`, `S4.snackbar(…)`, `S4.app.go(app, view)`,
