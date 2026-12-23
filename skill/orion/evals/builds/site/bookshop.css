@@ -44,8 +44,10 @@
 .bk-price { font-variant-numeric: tabular-nums; }
 @container s4-site-section (width >= 840px) { .bk-shelf { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s4-space-8) var(--s4-space-6); } }
 
-/* ---------- home hero: three covers leaning on each other, the middle one in front ---------- */
-.bk-stack { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; gap: var(--s4-space-3); padding: var(--s4-space-6); }
+/* ---------- home hero: three covers leaning on each other, the middle one in front ----------
+   The stack fills its frame: the frame centres what it holds, and a cover that is its own type box (container-type) gives the
+   stack no width of its own (round 143: without this the covers shrank to slivers). */
+.bk-stack { display: grid; inline-size: 100%; box-sizing: border-box; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; gap: var(--s4-space-3); padding: var(--s4-space-6); }
 .bk-stack > .bk-cover { border-radius: var(--md-sys-shape-corner-large); }
 @container s4-site-section (width < 600px) { .bk-stack { padding: var(--s4-space-4); } .bk-stack > .bk-cover { padding: var(--s4-space-3); } }
 .bk-stack > .bk-cover:nth-child(2) { transform: translateY(calc(var(--s4-space-6) * -1)); }

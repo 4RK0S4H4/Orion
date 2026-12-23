@@ -13,7 +13,11 @@ it. The build leaned on `hyphens: auto`, which needs a hyphenation dictionary Ch
 **Fix (the app's CSS, `skill/orion/evals/builds/site/bookshop.css`):** the cover's one column is `minmax(0, 1fr)`, the cover
 is the box its type is set to (`container-type: inline-size`), and the title is `min(title-large, 16cqi)` (the author
 `min(label-medium, 13cqi)`; the large book-page cover `min(headline-large, 16cqi)`): the longest word is about five of its
-own em wide, so it fits whole. Under 600 the hero's stack and its covers take less padding. `hyphens: auto` is gone.
+own em wide, so it fits whole. Under 600 the hero's stack and its covers take less padding. `hyphens: auto` is gone. **Seen once published:** the first
+version shrank the hero's covers to slivers: the hero's frame centres what it holds (`justify-items: center`), and a cover
+that is its own type box gives the stack no width of its own, so the stack shrank to its padding. The stack now fills its
+frame (`inline-size: 100%`). Nothing failed in CI: the covers are `aria-hidden` decoration, which the one-glyph check skips,
+and their text had shrunk with them, so nothing was cut. A screenshot caught it.
 
 **Why the checker missed it:** nothing scrolled sideways and the cover kept its size, so the overflow check saw nothing; the
 split-word check skips `hyphens: auto` text and anything `aria-hidden` (the hero's covers are decoration). **New check**
