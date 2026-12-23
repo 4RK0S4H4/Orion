@@ -371,11 +371,12 @@ function before() {
   }
   window.__s4arm = true;
 }
+/* a scrollbar's paint fading where the pointer went (--_s4-bar, decision 0134) is no motion of the page's: left out */
 async function collect(frames = 20) {
   const old = window.__s4before || new Set();
   let list = [];
   for (let i = 0; i < frames && !list.length; i++) {
-    list = document.getAnimations().filter((a) => !old.has(a) && a.playState !== 'finished' && a.effect && a.effect.getComputedTiming().endTime !== Infinity);
+    list = document.getAnimations().filter((a) => !old.has(a) && a.playState !== 'finished' && a.effect && a.effect.getComputedTiming().endTime !== Infinity && a.transitionProperty !== '--_s4-bar');
     if (!list.length) await new Promise((r) => requestAnimationFrame(() => r()));
   }
   /* one frame first: an animation paused before it has started on the compositor keeps playing there, and the pictures
@@ -386,7 +387,7 @@ async function collect(frames = 20) {
     list.forEach((a) => { try { a.pause(); } catch (e) { /* gone */ } });
     await new Promise((r) => requestAnimationFrame(() => r()));
     /* and what started in that frame belongs to the same motion (a panel's pop a frame after its scrim): held too */
-    list = document.getAnimations().filter((a) => !old.has(a) && a.playState !== 'finished' && a.effect && a.effect.getComputedTiming().endTime !== Infinity);
+    list = document.getAnimations().filter((a) => !old.has(a) && a.playState !== 'finished' && a.effect && a.effect.getComputedTiming().endTime !== Infinity && a.transitionProperty !== '--_s4-bar');
   }
   list.forEach((a) => { try { a.pause(); } catch (e) { /* gone */ } });
   window.__s4arm = false;
