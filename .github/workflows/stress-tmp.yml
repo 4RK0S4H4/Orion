@@ -5,7 +5,7 @@ jobs:
   stress:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
-    strategy: { fail-fast: false, matrix: { freeze: [old, new], load: ['4 0', '8 0', '8 25'] } }
+    strategy: { fail-fast: false, matrix: { freeze: [new], load: ['4 0', '8 0'], n: [1, 2, 3, 4, 5] } }
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }
