@@ -11,7 +11,8 @@
 </head>
 <body>
 <!-- A test build as it runs beside the skill's assets (round 141), to look at one on the published site:
-     view.html?app=tracker (or checkout, site, settings, chat) and &page=books.html for another page of the site.
+     view.html?app=tracker (or checkout, site, settings, chat), &page=books.html for another page of the site, and
+     &theme=dark or &theme=light to hold the build on one theme.
      The builds keep only their own files (tests/builds.mjs puts them beside today's assets), so this page loads the
      build's page into a frame with its Orion files pointed at skill/orion/assets/. For looking only: links to the
      build's other pages, the service worker and anything that reads the page's own address do not work in the frame. -->
@@ -20,11 +21,14 @@
   (function () {
     var q = new URLSearchParams(location.search);
     var app = (q.get('app') || 'tracker').replace(/[^a-z-]/g, ''), page = (q.get('page') || 'index.html').replace(/[^a-z0-9.-]/g, '');
+    var theme = /^(light|dark)$/.test(q.get('theme')) ? q.get('theme') : '';
     var dir = new URL(app + '/', location.href), assets = new URL('../../assets/', location.href);
     var frame = document.querySelector('iframe');
     fetch(new URL(page, dir)).then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); }).then(function (html) {
       html = html.replace(/(\s(?:href|src)=["']?|url\(["']?)((?:orion\.[\w.]+\.(?:css|js))|icons-\w+\.js|m3color\.js|inter-\w+\.woff2)/g, function (m, a, f) { return a + new URL(f, assets).href; });
-      html = html.replace(/<head>/i, '<head><base href="' + dir.href + '">');
+      /* the theme held as tests/builds.mjs holds it: put back whenever the app's own theme code takes it off */
+      var hold = theme ? '<script>(function (d) { function h() { if (d.dataset.theme !== "' + theme + '") d.dataset.theme = "' + theme + '"; } h(); new MutationObserver(h).observe(d, { attributes: true, attributeFilter: ["data-theme"] }); })(document.documentElement);<\/script>' : '';
+      html = html.replace(/<head>/i, '<head><base href="' + dir.href + '">' + hold);
       frame.title = app + ' / ' + page;
       frame.srcdoc = html;
     }).catch(function (e) { document.body.textContent = 'Could not load ' + app + '/' + page + ' (' + e.message + ')'; });
