@@ -81,7 +81,7 @@ outputs['skill/orion/assets/orion.min.js'] = outputs['components/orion.min.js'];
    charts, boards, direct manipulation, the rich inputs. A site that needs one of those loads the full bundle instead. */
 const SITE_CSS = ['../tokens/tokens.css', 'base/base.css', 'base/scale.css', 'base/density.css', 'base/gray.css', 'base/brand.css', 'base/defaults.css', 'base/print.css',
   'button/button.css', 'icon-button/icon-button.css', 'button-group/button-group.css', 'tabs/tabs.css',
-  'card/card.css', 'list/list.css', 'divider/divider.css', 'avatar/avatar.css', 'accordion/accordion.css', 'breadcrumbs/breadcrumbs.css', 'pagination/pagination.css',
+  'card/card.css', 'pane/pane.css', 'list/list.css', 'divider/divider.css', 'avatar/avatar.css', 'accordion/accordion.css', 'breadcrumbs/breadcrumbs.css', 'pagination/pagination.css',
   'table/table.css', 'stat/stat.css', 'ring/ring.css', 'meter/meter.css', 'milestones/milestones.css', 'description-list/description-list.css', 'prose/prose.css', 'code/code.css',
   'site/site.css', 'text-field/text-field.css', 'form/form.css', 'switch/switch.css', 'checkbox/checkbox.css', 'radio/radio.css', 'chip/chip.css', 'slider/slider.css',
   'badge/badge.css', 'status/status.css', 'banner/banner.css', 'empty-state/empty-state.css',

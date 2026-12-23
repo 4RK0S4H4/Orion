@@ -12,6 +12,8 @@
        column and the detail fills the rest. [data-split-open] / [data-split-back] are wired by layout.js.
      supporting:  the main pane plus a 400 supporting pane; under 840 the supporting pane stacks below.
      data-sticky on a pane keeps it in view beside a long neighbour from 840 (it scrolls inside itself if taller).
+     data-sticky="fill" also gives it the window's height, short or not, and puts its last part (a composer) at the
+       bottom: a conversation with three messages still has its composer at the foot of the screen (decision 0133).
    data-resizable on a split: drag the edge between the panes (or use the arrow keys on it), double-click to collapse;
    data-resize-key="name" remembers the width. Public knobs: --s4-split-list (list column), --s4-split-support
    (supporting column). */
@@ -51,6 +53,16 @@
   }
   .s4-split > .s4-split-pane { min-inline-size: 0; container-type: inline-size; }   /* a box its contents fit (decision 0109) */
   .s4-split-grip { display: none; }
+  /* data-sticky="fill" (decision 0133): the pane is a column as tall as the window under the bars, and a spacer before its
+     last part keeps that part (a composer, a form's actions) at the bottom when what is above it is short; from 840 its
+     height is the sticky pane's own (below) */
+  .s4-split > .s4-split-pane[data-sticky="fill"] {
+    display: flex;
+    flex-direction: column;
+    min-block-size: calc(100dvh - var(--s4-size-top-app-bar) - var(--s4-app-inset-bottom, 0px) - var(--s4-space-8));
+  }
+  .s4-split > .s4-split-pane[data-sticky="fill"]::after { content: ""; flex-grow: 1; }
+  .s4-split > .s4-split-pane[data-sticky="fill"] > :last-child { order: 1; }
 
   /* expanded and up: side by side */
   @container s4-app (width >= 840px) {
@@ -72,6 +84,7 @@
       overflow: auto;
       overscroll-behavior: contain;
     }
+    .s4-split > .s4-split-pane[data-sticky="fill"] { block-size: calc(100dvh - var(--s4-size-top-app-bar) - var(--s4-space-6) + 2 * var(--_ring)); }
     /* resizable (decision 0051): layout.js puts a grip between the panes; it takes the place of the gap */
     .s4-split[data-resizable] { gap: 0; }
     .s4-split[data-resizable]:not([data-layout="supporting"]) {

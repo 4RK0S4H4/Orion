@@ -31,6 +31,15 @@
     </div>
   </section>
   <section class="ex-sec">
+    <h2>Picking a Day</h2>
+    <p><code>data-pick</code>: a tapped day stays picked, in the inverted neutral of a picked chip. <code>data-disabled</code> (dates), <code>data-disabled-days</code> (0 is Sunday) and a full-date <code>data-min</code> or <code>data-max</code> dim the days that can't be picked (decision 0133).</p>
+    <div class="ex-board col">
+      <section class="s4-pane" style="inline-size:min(100%, 26rem)" aria-label="Appointment Day">
+        <div class="s4-month" id="p1" data-pick data-month="2026-12" data-today="2026-12-03" data-selected="2026-12-09" data-min="2026-12-03" data-max="2027-01-31" data-disabled="2026-12-25 2026-12-26" data-disabled-days="0 1" aria-label="Appointment Day"></div>
+      </section>
+    </div>
+  </section>
+  <section class="ex-sec">
     <h2>One Week</h2>
     <p><code>data-week</code>: one week as a joined track, 48 tall days, an icon under a day from <code>data-icons</code> (named in <code>data-mark-labels</code>). A reading first: today is the one filled day; a tapped day is a neutral selection.</p>
     <div class="ex-board col">

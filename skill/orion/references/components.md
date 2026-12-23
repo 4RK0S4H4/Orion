@@ -380,6 +380,8 @@ context beside it). Works inside an [app shell](#app); window classes are contai
 | `data-open` (split) | list-detail under 840: the detail replaces the list | absent (list shown) |
 | `[data-split-open]` / `[data-split-back]` | inside the split: set / clear `data-open`; back buttons hide from 840 | — |
 | `data-sticky` (pane) | from 840 the pane stays in view under the top app bar and scrolls inside itself | — |
+| `data-sticky="fill"` (pane) | the same, and the pane is as tall as the window under the bars, short or not, with its last part (a composer) at the bottom: a conversation of three messages keeps its composer at the foot of the screen, on a phone too (decision 0133) | — |
+| `data-detail-title` (split) | under 840 the top app bar names the open item with it; it is read again whenever it changes while the detail is open, so set it when you fill the detail (decision 0133) | — |
 | `data-join="extra-large"` (pane) | a third list-detail pane (the open item's context) shown from 1600 only; what it holds must also be reachable from the detail | — |
 | `--s4-split-list`, `--s4-split-support`, `--s4-split-join` | column widths | 360, 400, 360 |
 
@@ -2487,7 +2489,10 @@ box. One container holds a part per state; the script shows the right one.
 
 Script: `S4.states.set(el, 'ready')`, `S4.states.get(el)`, and `S4.states.load(el, promise)`: loading while the
 promise runs, then `ready`, `empty` when it resolves to `[]` or `{ empty: true }`, `error` when it rejects.
-Event: `s4-state { state, previous }`.
+Event: `s4-state { state, previous }`. The promise `load` returns resolves with the data or rejects as the given one did;
+a failure the app never catches is not reported as an unhandled rejection, because the error part already answers it
+(decision 0133). Draw the rows in its `.then()`: that runs before the ready part's first frame, so the part never fades
+in empty. Pass the promise that ends with the data (`fetch(url).then((r) => r.json())`), not the bare response.
 
 **When to use what**
 - **Loading:** skeleton rows shaped like the content (never a spinner on an empty page). Under about 300ms show nothing.
@@ -3026,10 +3031,19 @@ Four marks, all filled (nothing outlined, nothing hatched):
 | `data-min`, `data-max` | `YYYY-MM`: how far you can page | — |
 | `data-week` | one week as a joined track; `YYYY-MM-DD` names a day in it (empty: this week) | — |
 | `data-icons` | JSON, date to an icon name under that day (its words in `data-mark-labels`) | — |
+| `data-pick` | picking a day: a tapped day stays picked (a second tap does not clear it), in the inverted neutral of a picked chip (decisions 0124, 0125, 0133) | — |
+| `data-disabled` | dates that can't be picked, space separated (`2026-12-25 2026-12-26`): dimmed, `aria-disabled`, a tap does nothing | — |
+| `data-disabled-days` | weekdays that can't be picked, `0` Sunday to `6` (`"0 1"`: closed Sundays and Mondays) | — |
+| `data-min`, `data-max` as `YYYY-MM-DD` | also disable the days before or after that date (paging still stops at its month) | — |
 
 Tapping a day presses it and fires `s4-select` (`{ date, marks }`); show what is on that day right below the month
 (placement ladder: in place first). Paging fires `s4-month` (`{ month, week }`). `S4.month.set(el, { month, week, icons, marks, today })`,
-`S4.month.select(el, date)`. Arrow keys move between days.
+`S4.month.select(el, date)`; `S4.month.set(el, { disabled: [dates] })` too. Arrow keys move between days.
+
+**Picking a day (decision 0133).** With `data-pick` the month is an inline date chooser: a booking's day beside its times,
+always on screen. The picked day is what you pick, so it wears the inverted neutral (`inverse-surface`) like a picked
+chip, never the accent (one accent job: today keeps the accent). Closed, full and past days are disabled with the
+attributes above. A field that takes a date is still the date picker.
 
 **One week (decision 0107).** `data-week` draws the week holding that day (or this week) as one joined tonal track:
 48 tall days, the title is the range ("December 14 – 20"), the arrows page a week. An icon under a day (`data-icons`, at
@@ -3043,7 +3057,7 @@ uses icons, dots and flags only.
 
 **Don't**
 - Don't add a fifth mark; if a day needs more, say it in the line that opens when it is tapped.
-- Don't use it to pick a date for a field (that is the date picker).
+- Don't use it to pick a date for a field (that is the date picker); to pick a day on the page itself, add `data-pick`.
 
 ---
 
@@ -4151,6 +4165,7 @@ chips in a chip set.
 | `data-elevated` | surface-container-low + level 1 shadow instead of the outline | — |
 | `disabled` / `aria-disabled="true"` | disabled | — |
 | `.s4-chip-set[data-select="single"]` | exactly one filter chip pressed | multi |
+| `data-select="single"` (and `data-clearable`) on an element that holds several `.s4-chip-set`s with no `data-select` of their own | the sets are one choice: Morning, Afternoon and Evening times under their headings, one chip pressed in all of them (give the holder `role="group"` and a name; decision 0133) | — |
 | `.s4-chip-set[data-select="single"][data-clearable]` | at most one pressed: pressing the pressed chip clears it and none pressed means everything, so a set that narrows a collection needs no "All" chip and shows no accent fill at rest (decision 0070) | — |
 | `.s4-chip-set[data-scroll]` | one horizontally scrolling row: no scrollbar, the side with chips out of sight fades into the surface (a mask, no shadow), Tab scrolls the focused chip into view, right-to-left mirrors it; works with every chip behaviour above | wraps |
 

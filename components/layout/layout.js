@@ -2,7 +2,8 @@
    - [data-split-open] inside an .s4-split: activating it sets data-open on the split (under 840 the detail replaces the
      list). [data-split-back] clears it. Both fire s4-toggle { open } on the split.
    - Under 840 opening goes one level in like a page (decision 0050): the top app bar shows Back and the split's
-     data-detail-title, the bottom navigation steps aside, and the phone's Back gesture returns to the list.
+     data-detail-title (read again when it changes while open), the bottom navigation steps aside, and the phone's Back
+     gesture returns to the list.
    - S4.split.open(split, true|false) does the same from code (e.g. after a listbox s4-change).
    - data-resizable on a split (decision 0051): from 840 a grip sits between the panes. Drag it, or focus it and use the
      arrow keys (Home and End for the limits); double-click or Enter collapses the side pane and brings it back.
@@ -19,6 +20,7 @@
     /* inside an app, closing on a phone is "Back": the page stack closes it (and keeps the browser history in step) */
     if (!on && !fromHistory && narrow(split) && app && S4.pages && S4.pages.depth(app)) { S4.pages.back(app); return; }
     split.toggleAttribute('data-open', !!on);
+    if (!on) split._s4title = null;
     if (narrow(split)) {
       window.scrollTo({ top: 0, behavior: 'instant' });
       var pane = split.querySelector(on ? '.s4-split-pane ~ .s4-split-pane' : '.s4-split-pane');
@@ -26,7 +28,7 @@
       if (pane) S4.transition.enter(pane, on ? 1 : -1);
       if (app && S4.pages) {
         /* inside an app: the same chrome and Back as a pushed page */
-        if (on && !fromHistory) S4.pages.sub(app, { title: split.getAttribute('data-detail-title') || '', close: function () { set(split, false, true); } });
+        if (on && !fromHistory) split._s4title = S4.pages.sub(app, { title: split.getAttribute('data-detail-title') || '', close: function () { set(split, false, true); } });
       } else if (!fromHistory) {
         if (on) history.pushState({ s4split: true }, '');
         else if (history.state && history.state.s4split) { history.back(); }
@@ -109,6 +111,9 @@
     S4.util.all(scope, '.s4-split').forEach(function (split) {
       if (!S4.util.once(split, 'split')) return;
       if (split.hasAttribute('data-resizable')) resizable(split);
+      /* the bar names the open item by data-detail-title, read again whenever it changes while open (decision 0133: an app
+         that names it after the click that opened the split, or opens another item in place) */
+      new MutationObserver(function () { if (split._s4title) split._s4title(split.getAttribute('data-detail-title')); }).observe(split, { attributes: true, attributeFilter: ['data-detail-title'] });
       split.addEventListener('click', function (e) {
         var t = e.target.closest('[data-split-open], [data-split-back]');
         if (!t || t.closest('.s4-split') !== split) return;

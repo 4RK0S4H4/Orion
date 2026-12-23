@@ -23,7 +23,10 @@ box. One container holds a part per state; the script shows the right one.
 
 Script: `S4.states.set(el, 'ready')`, `S4.states.get(el)`, and `S4.states.load(el, promise)`: loading while the
 promise runs, then `ready`, `empty` when it resolves to `[]` or `{ empty: true }`, `error` when it rejects.
-Event: `s4-state { state, previous }`.
+Event: `s4-state { state, previous }`. The promise `load` returns resolves with the data or rejects as the given one did;
+a failure the app never catches is not reported as an unhandled rejection, because the error part already answers it
+(decision 0133). Draw the rows in its `.then()`: that runs before the ready part's first frame, so the part never fades
+in empty. Pass the promise that ends with the data (`fetch(url).then((r) => r.json())`), not the bare response.
 
 **When to use what**
 - **Loading:** skeleton rows shaped like the content (never a spinner on an empty page). Under about 300ms show nothing.
