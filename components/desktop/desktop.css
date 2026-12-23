@@ -388,6 +388,9 @@
      own moves it toward the text and costs contrast (4.42:1 on a tinted blue filled button) */
   :is(.s4-button, .s4-fab, .s4-chip) > .s4-kbd { background: transparent; color: inherit; padding-inline: 0; min-inline-size: 0; }
   .s4-menu-item > .s4-kbd { margin-inline-start: auto; }
+  /* a hint on a control speaks to a keyboard: where the main pointer is a finger and nothing hovers (a phone, a tablet held
+     in the hand) it is not shown (round 143, decision 0135). Keys written in running text (.s4-keys) still show. */
+  @media (hover: none) and (pointer: coarse) { :is(.s4-button, .s4-icon-button, .s4-fab, .s4-chip, .s4-menu-item, [data-cmd], [data-shortcut]) > .s4-kbd { display: none; } }
 
   @media (forced-colors: active) {
     .s4-titlebar { border-block-end: 1px solid CanvasText; }

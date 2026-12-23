@@ -6,9 +6,13 @@
 .bk-mark .page { fill: var(--md-sys-color-primary); }
 .bk-mark .spine { fill: var(--md-sys-color-on-surface); }
 
-/* ---------- covers set in type on a fixed tone (sites.md: "covers set in type on a tone"); 2:3 like a real book ---------- */
+/* ---------- covers set in type on a fixed tone (sites.md: "covers set in type on a tone"); 2:3 like a real book ----------
+   The cover is the box its type is set to (container-type), and its one column never grows past it: a small cover (three in
+   the hero on a phone) sets its title smaller, so a long word ("Lighthouse") fits whole and nothing relies on the browser
+   having a hyphenation dictionary. */
 .bk-cover {
-  display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: var(--s4-space-2);
+  display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; gap: var(--s4-space-2);
+  container-type: inline-size;
   inline-size: 100%; aspect-ratio: 2 / 3; padding: var(--s4-space-4); box-sizing: border-box; overflow: hidden;
   background: var(--md-sys-color-primary-fixed); color: var(--md-sys-color-on-primary-fixed);
 }
@@ -19,14 +23,14 @@
 .bk-cover[data-tone="6"] { background: var(--md-sys-color-tertiary-fixed-dim); color: var(--md-sys-color-on-tertiary-fixed); }
 .bk-cover-rule { block-size: var(--s4-space-1); inline-size: 40%; border-radius: var(--md-sys-shape-corner-full); background: currentColor; opacity: 0.5; }
 .bk-cover-title {
-  align-self: center; margin: 0; overflow-wrap: break-word; hyphens: auto; text-wrap: balance;
-  font-family: var(--md-sys-typescale-headline-small-font); font-size: var(--md-sys-typescale-title-large-size);
-  line-height: var(--md-sys-typescale-title-large-line-height); font-weight: 500;
+  align-self: center; margin: 0; overflow-wrap: break-word; text-wrap: balance;
+  font-family: var(--md-sys-typescale-headline-small-font); font-weight: 500; line-height: 1.2;
+  font-size: min(var(--md-sys-typescale-title-large-size), 16cqi);   /* the longest word is about five of its own em wide */
 }
-.bk-cover-author { margin: 0; font-size: var(--md-sys-typescale-label-medium-size); line-height: var(--md-sys-typescale-label-medium-line-height); font-weight: 500; letter-spacing: 0.04em; }
+.bk-cover-author { margin: 0; font-size: min(var(--md-sys-typescale-label-medium-size), 13cqi); line-height: 1.3; font-weight: 500; letter-spacing: 0.04em; }
 .bk-cover[data-size="l"] { padding: var(--s4-space-8); border-radius: var(--md-sys-shape-corner-extra-large); }
-.bk-cover[data-size="l"] .bk-cover-title { font-size: var(--md-sys-typescale-headline-large-size); line-height: var(--md-sys-typescale-headline-large-line-height); }
-.bk-cover[data-size="l"] .bk-cover-author { font-size: var(--md-sys-typescale-label-large-size); line-height: var(--md-sys-typescale-label-large-line-height); }
+.bk-cover[data-size="l"] .bk-cover-title { font-size: min(var(--md-sys-typescale-headline-large-size), 16cqi); }
+.bk-cover[data-size="l"] .bk-cover-author { font-size: min(var(--md-sys-typescale-label-large-size), 13cqi); }
 
 /* ---------- a shelf: book cards two across on a phone, more as the section grows ---------- */
 .bk-shelf {
@@ -40,9 +44,12 @@
 .bk-price { font-variant-numeric: tabular-nums; }
 @container s4-site-section (width >= 840px) { .bk-shelf { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s4-space-8) var(--s4-space-6); } }
 
-/* ---------- home hero: three covers leaning on each other, the middle one in front ---------- */
-.bk-stack { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; gap: var(--s4-space-3); padding: var(--s4-space-6); }
+/* ---------- home hero: three covers leaning on each other, the middle one in front ----------
+   The stack fills its frame: the frame centres what it holds, and a cover that is its own type box (container-type) gives the
+   stack no width of its own (round 143: without this the covers shrank to slivers). */
+.bk-stack { display: grid; inline-size: 100%; box-sizing: border-box; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; gap: var(--s4-space-3); padding: var(--s4-space-6); }
 .bk-stack > .bk-cover { border-radius: var(--md-sys-shape-corner-large); }
+@container s4-site-section (width < 600px) { .bk-stack { padding: var(--s4-space-4); } .bk-stack > .bk-cover { padding: var(--s4-space-3); } }
 .bk-stack > .bk-cover:nth-child(2) { transform: translateY(calc(var(--s4-space-6) * -1)); }
 
 /* ---------- a date block for events: month over day, tabular ---------- */

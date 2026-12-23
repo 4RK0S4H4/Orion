@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Known Bad: Words Cut by a Box That Clips</title>
+<!-- Known-bad fixture (round 143). tests/checker.mjs expects the page checker to FAIL this page: three book covers set in type,
+     2:3, overflow hidden, whose one grid column grows to the longest word, so "Lighthouse" runs past the cover's edge and is cut
+     (the bookshop eval build at 500 wide, which leaned on hyphens: auto); and a note of fixed height whose last line is cut at
+     its bottom edge. Nothing scrolls sideways, so the overflow check alone saw nothing. Never "fix" it. -->
+<link rel="stylesheet" href="../../components/orion.css">
+<style>
+  .bc-stack { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s4-space-3); }
+  .bc-cover { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; aspect-ratio: 2 / 3; padding: var(--s4-space-4); overflow: hidden;
+    border-radius: var(--md-sys-shape-corner-large); background: var(--md-sys-color-primary-fixed); color: var(--md-sys-color-on-primary-fixed); }
+  .bc-title { margin: 0; align-self: center; overflow-wrap: break-word; hyphens: manual; font-size: var(--md-sys-typescale-headline-medium-size); line-height: var(--md-sys-typescale-headline-medium-line-height); }
+  .bc-note { inline-size: calc(var(--s4-space-16) * 3.5); block-size: calc(var(--s4-space-16) * 1.6); overflow: hidden; margin: 0; padding: 0; background: var(--md-sys-color-surface-container); color: var(--md-sys-color-on-surface); }
+</style>
+</head>
+<body>
+<main style="padding: 16px; display: grid; gap: 24px">
+  <h1>Covers</h1>
+  <div class="bc-stack">
+    <div class="bc-cover"><span></span><p class="bc-title">Small Hours</p><span>Theo</span></div>
+    <div class="bc-cover"><span></span><p class="bc-title">The Lighthouse Keeper</p><span>Mara</span></div>
+    <div class="bc-cover"><span></span><p class="bc-title">Puddles</p><span>Ines</span></div>
+  </div>
+  <p class="bc-note">Pickup holds are kept for a week at the front desk. Ask for the shelf behind the counter and give the name on the hold. Holds that are not picked up go back to the tables on Monday morning.</p>
+</main>
+<script src="../../components/assets/icons.js"></script>
+<script src="../../components/orion.js"></script>
+</body>
+</html>

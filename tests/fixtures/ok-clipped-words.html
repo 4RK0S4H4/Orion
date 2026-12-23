@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Known Good: Truncation on Purpose</title>
+<!-- Known-good fixture (round 143). tests/checker.mjs expects the page checker NOT to report words cut by a box that clips here:
+     a one-line title behind an ellipsis, a two-line clamp, a visually hidden name in a 1px box, and a box of fixed height whose
+     second paragraph is wholly below its edge (hidden on purpose, nothing shows half cut). Covers that set their title to fit
+     their own width (container units) keep "Lighthouse" whole. -->
+<link rel="stylesheet" href="../../components/orion.css">
+<style>
+  .oc-line { margin: 0; inline-size: 120px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .oc-clamp { margin: 0; inline-size: 160px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+  .oc-sr { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; white-space: nowrap; }
+  .oc-fold { block-size: var(--md-sys-typescale-body-large-line-height); overflow: hidden; line-height: var(--md-sys-typescale-body-large-line-height); }
+  .oc-fold p { margin: 0; }
+  .oc-stack { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s4-space-3); }
+  .oc-cover { display: grid; grid-template-columns: minmax(0, 1fr); aspect-ratio: 2 / 3; padding: var(--s4-space-3); overflow: hidden; container-type: inline-size;
+    border-radius: var(--md-sys-shape-corner-large); background: var(--md-sys-color-primary-fixed); color: var(--md-sys-color-on-primary-fixed); }
+  .oc-cover p { margin: 0; align-self: center; line-height: 1.2; font-size: min(var(--md-sys-typescale-headline-medium-size), 16cqi); }
+</style>
+</head>
+<body>
+<main style="padding: 16px; display: grid; gap: 24px">
+  <h1>Truncation</h1>
+  <p class="oc-line">A very long file name that does not fit.pdf</p>
+  <p class="oc-clamp">A summary that runs on for several lines, clamped to two of them with a line clamp, so the rest is hidden on purpose.</p>
+  <p><span class="oc-sr">A name for screen readers only</span>Visible words.</p>
+  <div class="oc-fold"><p>The first line shows.</p><p>The second paragraph is folded away below.</p></div>
+  <div class="oc-stack">
+    <div class="oc-cover"><p>Small Hours</p></div>
+    <div class="oc-cover"><p>The Lighthouse Keeper</p></div>
+    <div class="oc-cover"><p>Puddles</p></div>
+  </div>
+</main>
+<script src="../../components/assets/icons.js"></script>
+<script src="../../components/orion.js"></script>
+</body>
+</html>

@@ -57,6 +57,7 @@ import { questionAudit } from './question.mjs';
 import { figureAudit } from './figures.mjs';
 import { chartAudit } from './charts.mjs';
 import { fitAudit } from './fit.mjs';
+import { caseProblems } from './titlecase.mjs';   /* Title Case: one list of small words, the one in writing.md (round 143) */
 import { phoneAudit } from './phone.mjs';
 import { sectionAudit } from './sections.mjs';
 import { focusRingAudit } from './focusring.mjs';
@@ -103,6 +104,8 @@ function appCss(css) {
 const SAFE_SELECTOR = /^(html|body|:root|\*|::?[a-z-]+|from|to|\d+(\.\d+)?%)$/;
 
 /* ---------------- static lint of the app's own CSS ---------------- */
+/* the 148 CSS named colors (CSS Color 4), whole words only, any case */
+const NAMED_COLOR = new RegExp(`(?<![\\w-])(${'aliceblue antiquewhite aqua aquamarine azure beige bisque black blanchedalmond blue blueviolet brown burlywood cadetblue chartreuse chocolate coral cornflowerblue cornsilk crimson cyan darkblue darkcyan darkgoldenrod darkgray darkgreen darkgrey darkkhaki darkmagenta darkolivegreen darkorange darkorchid darkred darksalmon darkseagreen darkslateblue darkslategray darkslategrey darkturquoise darkviolet deeppink deepskyblue dimgray dimgrey dodgerblue firebrick floralwhite forestgreen fuchsia gainsboro ghostwhite gold goldenrod gray green greenyellow grey honeydew hotpink indianred indigo ivory khaki lavender lavenderblush lawngreen lemonchiffon lightblue lightcoral lightcyan lightgoldenrodyellow lightgray lightgreen lightgrey lightpink lightsalmon lightseagreen lightskyblue lightslategray lightslategrey lightsteelblue lightyellow lime limegreen linen magenta maroon mediumaquamarine mediumblue mediumorchid mediumpurple mediumseagreen mediumslateblue mediumspringgreen mediumturquoise mediumvioletred midnightblue mintcream mistyrose moccasin navajowhite navy oldlace olive olivedrab orange orangered orchid palegoldenrod palegreen paleturquoise palevioletred papayawhip peachpuff peru pink plum powderblue purple rebeccapurple red rosybrown royalblue saddlebrown salmon sandybrown seagreen seashell sienna silver skyblue slateblue slategray slategrey snow springgreen steelblue tan teal thistle tomato turquoise violet wheat white whitesmoke yellow yellowgreen'.split(' ').join('|')})(?![\\w-])`, 'i');
 function lintCss(css, where) {
   const out = [];
   css = css.replace(/\/\*[\s\S]*?\*\//g, '');
@@ -122,8 +125,11 @@ function lintCss(css, where) {
       const opaque = val.replace(/#(?:[0-9a-f]{3}0|[0-9a-f]{6}00)\b/gi, 'transparent');
       if (/#[0-9a-f]{3,8}\b|\b(rgba?|hsla?|hwb|oklch|oklab|lab|lch)\(/i.test(opaque) && !/^(content|src|grid-template-areas)$/.test(prop))
         out.push(`${at} → ${prop}: ${raw} (use a --md-sys-color-* role)`);
-      if (/\b(white|black)\b/i.test(val) && /color|background|border|fill|stroke|shadow|outline/.test(prop))
-        out.push(`${at} → ${prop}: ${raw} (use a --md-sys-color-* role)`);
+      /* every CSS named color is a color the scheme does not know (round 143: only white and black were caught, so red passed);
+         transparent, currentColor and the system colors (Canvas, ButtonText … for forced colors) are not named colors */
+      const named = val.replace(/url\([^)]*\)|"[^"]*"|'[^']*'/g, ' ').match(NAMED_COLOR);
+      if (named && /color|background|border|fill|stroke|shadow|outline|caret|accent|column-rule|text-decoration|text-emphasis|scrollbar/.test(prop))
+        out.push(`${at} → ${prop}: ${raw} (${named[0]} is a named color: use a --md-sys-color-* role)`);
       /* nothing has a shadow (decisions 0017, 0043): an inset box-shadow is an outline by another name (decision 0104) */
       /* the one exception (decision 0127): an inset box-shadow on a field the browser filled (:autofill) lays the field's own fill
          over the browser's autofill paint, which no page can change; it draws no shadow */
@@ -203,7 +209,7 @@ function splitList(sel) {
 
 /* ---------------- in-page audit (runs in the browser) ---------------- */
 function audit() {
-  const issues = { overflow: [], contrast: [], names: [], filled: [], caseWarn: [], glassContent: [], roles: [] };
+  const issues = { overflow: [], contrast: [], names: [], filled: [], glassContent: [], roles: [] };
   const vw = document.documentElement.clientWidth;
   if (document.documentElement.scrollWidth > vw + 1) {
     const wide = [...document.querySelectorAll('body *')].filter((e) => { const r = e.getBoundingClientRect(); return r.width && r.right > vw + 1 && getComputedStyle(e).position !== 'fixed'; })
@@ -384,17 +390,13 @@ function audit() {
     if (drawn) counted.push(e);
   }
   if (counted.length > 1) issues.screenSelected = [`${counted.length} accent selections: ${counted.map((b) => '"' + (b.getAttribute('aria-label') || b.textContent).trim().replace(/\s+/g, ' ').slice(0, 30) + '"').join(', ')}`];
-  /* Title Case labels */
-  const small = new Set('a an the and but or nor for so yet on at to by in of up as vs via with per from into off out over'.split(' '));
-  const SMALL = new Set('a an the and but or nor as at by for from in into of off on out over per to up via with vs'.split(' ')), PARTICLE = /^(sign|log|set|check|move|back|look|pick|turn|opt|zoom|roll|fill|top|hold|start|sort|clear|call|come|get|go|hand|give|take|put|show|drop|print|read|round|run|shut|stand|switch|wake|work|write|cut|break|pull|push|sit|add|count)$/i;
+  /* Title Case labels: the page gives each label's words; titlecase.mjs (one list with writing.md) judges them in the checker */
+  issues.caseLabels = [];
   for (const e of document.querySelectorAll('.s4-button, .s4-chip, .s4-tab, .s4-nav-label, .s4-menu-item, th, .s4-app-bar-title, .s4-pane-title, .s4-card-title, .s4-dialog-title, .s4-sheet-title, .s4-text-field label')) {
     if (hidden(e)) continue;
-    const c = e.cloneNode(true); c.querySelectorAll('[class*="supporting"], [class*="trailing"], .s4-badge, .s4-icon').forEach((x) => x.remove());
-    const words = c.textContent.trim().replace(/\s+/g, ' ').split(' ');
-    if (words.length < 2 || words.length > 8 || /[.?!]$/.test(words.at(-1))) continue;
-    /* GitHub #38: also a small word capitalised in its middle ("Mark As Paid"), unless it belongs to the verb before it (Sign In) */
-    const midCap = words.slice(1, -1).some((w, i) => SMALL.has(w.toLowerCase()) && /^[A-Z][a-z]*$/.test(w) && !(/^(in|up|out|off|on|over|by)$/i.test(w) && PARTICLE.test(words[i])));
-    if (midCap || words.slice(1).some((w) => /^[a-z]/.test(w) && !small.has(w))) issues.caseWarn.push(`"${words.join(' ')}" (${path(e)})`);
+    const c = e.cloneNode(true); c.querySelectorAll('[class*="supporting"], [class*="trailing"], .s4-badge, .s4-icon, .s4-kbd').forEach((x) => x.remove());
+    const text = c.textContent.trim().replace(/\s+/g, ' ');
+    if (text.includes(' ')) issues.caseLabels.push([text, path(e)]);
   }
   return issues;
 }
@@ -541,6 +543,7 @@ async function browserPass(r, browser, barsBrowser) {
       (r.unknown || []).forEach((x) => errors.add(`${at} unknown class ${x}: nothing in Orion or the page defines it (check the name in the component's README)`));
       (r.broken || []).forEach((x) => errors.add(`${at} ${x}: the box is too narrow for its words (a fixed width, a column that cannot stack, or a part outside its component)`));
       (r.container || []).forEach((x) => errors.add(`${at} ${x}: put it inside its component (see its README)`));
+      (r.clipped || []).forEach((x) => errors.add(`${at} words cut by a box that clips: ${x}: let the box grow with its words, set them to fit the box (a small cover sets its title smaller), or truncate on purpose with an ellipsis or a line clamp where truncation is allowed (decision 0058)`));
       (r.overfull || []).forEach((x) => errors.add(`${at} control content outside its box: ${x}: size the control to what it holds (min-inline-size, padding or a shorter label); a ring or outline at the edge would clip it (decision 0073)`));
       (r.reach || []).forEach((x) => errors.add(`${at} ${x} (decision 0076: nothing is gesture-only, a handle is hit where it is drawn)`));
       (r.select || []).forEach((x) => errors.add(`${at} ${x} (decision 0078)`));
@@ -557,7 +560,7 @@ async function browserPass(r, browser, barsBrowser) {
       (r.beside || []).forEach((x) => warnings.add(`${at} ${x} (decision 0085: the other actions in the main action's row or bar take data-color="neutral")`));
       ((r.sections || {}).errors || []).forEach((x) => errors.add(`${at} ${x} (decision 0106)`));   /* sections you can see: rows the tone of their surface, text touching what follows */
       ((r.sections || {}).warnings || []).forEach((x) => warnings.add(`${at} ${x} (decision 0106)`));
-      r.caseWarn.forEach((x) => warnings.add(`label may not be Title Case: ${x}`));
+      for (const [text, at2] of r.caseLabels || []) if (caseProblems(text, { lower: true, max: 8 }).length) warnings.add(`label may not be Title Case: "${text}" (${at2})`);
     };
     await p.evaluate(knownClasses);
     const audited = async () => Object.assign(await p.evaluate(audit), await p.evaluate(silentAudit), { sections: await sectionAudit(p) }, { dials: await p.evaluate(() => (window.S4 && S4.theme && S4.theme.audit ? S4.theme.audit() : [])), windows: await p.evaluate(windowAudit), edge: await p.evaluate(edgeAudit), hand: await handAudit(p), face: await faceAudit(p) });

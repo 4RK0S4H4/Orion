@@ -99,7 +99,7 @@ white line on a light FAB and on light glass, about 1.1:1; Orion's own line read
 Floating action buttons are glass too (decisions 0025, 0028): tinted with their own color. The default FAB is `--s4-glass-tint-opacity-fab` (75%); a FAB in any other color reads its per-color tint token, `--s4-glass-tint-opacity-fab-color` (90%; decision 0032, `tertiary-container` 0.99 in light, decision 0063); and with a seed `core.js` raises a FAB's tint only as far as its label needs (decision 0060). The default monochrome FAB keeps 3:1 or better over any backdrop ([`scripts/check-glass.mjs`](https://github.com/4RK0S4H4/Orion/blob/main/scripts/check-glass.mjs) proves every color and prints the seeded worst case).
 
 Controls inside a glass surface (a dialog's fields, a menu's chips) stay your UI: they keep their own color at full fill (`--s4-glass-item-fill: 1`; lower it to let the blurred backdrop tint them), so the glass supplies the depth and the items stay clean (decisions 0015, 0023, 0043).
-- Nothing on glass is outlined, as nowhere in Orion: fields, chips and buttons are filled; items on glass are tints, never solid patches (`check-glass` proves them). The focus ring is the only line.
+- Nothing on glass is outlined, as nowhere in Orion: fields, chips and buttons are filled; the containers inside glass are tints, and the one solid patch is a row you pick, the inverted neutral (decision 0125; `check-glass` proves both). The focus ring is the only line.
 - Error keeps the field's normal fill and says so in words; disabled fades as everywhere else.
 - Solid wherever the glass is solid: all of this switches off with high contrast, reduced transparency, no `backdrop-filter` and `data-glass="off"`.
 

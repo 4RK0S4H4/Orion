@@ -21,6 +21,8 @@
      round 140 (decision 0133) S4.ready; the split's bar title follows data-detail-title; data-sticky="fill"; S4.states.load
              failures the app never catches; one choice across headed chip sets; picking and disabling days in .s4-month;
              the site bundle's pane.
+     round 143 a new speaker keeps its room after an app element between bubbles; a signup that is also a .s4-form is one row;
+             a control's shortcut hint is not shown where the pointer is a finger.
    Usage: node tests/regress.mjs [--browser=chromium|webkit] */
 import { readFileSync, existsSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
@@ -566,6 +568,58 @@ const browser = await pw[browserName].launch();
     await page.setContent(`<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Site</title><link rel="stylesheet" href="${ORIGIN}/components/orion.site.min.css"></head><body class="s4-site"><main class="s4-site-section"><section class="s4-pane" id="pane" aria-labelledby="h"><h2 class="s4-pane-title" id="h">Visit</h2><p class="s4-pane-supporting">Open every day.</p></section></main><script src="${ORIGIN}/components/assets/icons-site.js"></script><script src="${ORIGIN}/components/orion.site.min.js"></script></body></html>`, { waitUntil: 'load' });
     const r = await page.evaluate(async () => { await S4.ready; const p = getComputedStyle(document.getElementById('pane')); const t = document.createElement('i'); t.style.color = 'var(--md-sys-color-surface-container-low)'; document.body.append(t); const want = getComputedStyle(t).color; t.remove(); return { bg: p.backgroundColor, want, pad: parseFloat(p.paddingTop), radius: parseFloat(p.borderTopLeftRadius) }; });
     say(r.bg === r.want && r.pad >= 16 && r.radius > 0, `the site bundle draws a pane: ${r.bg} (surface-container-low ${r.want}), ${r.pad}px padding, ${r.radius}px corners; S4.ready resolves there too`);
+    await ctx.close();
+  }
+}
+
+/* ---- round 143: cleanups from the fresh builds ---- */
+{
+  console.log('round 143: the speaker-change room past an app element, a signup that is also a form, shortcut hints on a phone');
+  /* 1. Messages: a new speaker gets its room after one app element of its own (a reaction row), not after a day */
+  {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } }), page = await ctx.newPage();
+    await page.goto(`${ORIGIN}/index.html`);
+    await page.setContent(`<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Thread</title><link rel="stylesheet" href="${ORIGIN}/components/orion.core.min.css"></head><body><ol class="s4-thread" aria-label="Conversation">
+      <li class="s4-message" id="a1"><p>Can you send the invoice?</p></li>
+      <li class="s4-message" data-from="me" id="b1"><p>Sent it.</p></li>
+      <li class="s4-message" data-from="me" id="b2"><p>Just now.</p></li>
+      <li class="hc-reactions" id="r1">Liked</li>
+      <li class="s4-message" id="a2"><p>Thanks!</p></li>
+      <li class="hc-reactions" id="r2">Liked</li>
+      <li class="s4-message" id="a3"><p>One more thing.</p></li>
+      <li class="s4-thread-day" id="d1">Today</li>
+      <li class="s4-message" data-from="me" id="b3"><p>Sure.</p></li>
+    </ol></body></html>`, { waitUntil: 'load' });
+    const m = await page.evaluate(() => Object.fromEntries(['a1', 'b1', 'b2', 'a2', 'a3', 'b3'].map((id) => [id, parseFloat(getComputedStyle(document.getElementById(id)).marginBlockStart) || 0])));
+    say(m.b1 === 8 && m.b2 === 0, `adjacent bubbles: a new speaker gets 8px (${m.b1}), the same speaker none (${m.b2})`);
+    say(m.a2 === 8, `a new speaker after an app element of its own (a reaction row) still gets 8px (${m.a2}; it was 0)`);
+    say(m.a3 === 0 && m.b3 === 0, `the same speaker after a reaction row gets none (${m.a3}); after a day, which has room of its own, none (${m.b3})`);
+    await ctx.close();
+  }
+  /* 2. a signup band that is also a .s4-form (its messages and timing) stays one row, with the signup's gap */
+  {
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } }), page = await ctx.newPage();
+    await page.goto(`${ORIGIN}/index.html`);
+    await page.setContent(`<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Signup</title><link rel="stylesheet" href="${ORIGIN}/components/orion.site.min.css"></head><body class="s4-site"><main class="s4-site-section">
+      <form class="s4-site-signup" id="plain"><div class="s4-text-field"><label for="e1">Email</label><input id="e1" type="email"></div><button class="s4-button" type="submit">Subscribe</button></form>
+      <form class="s4-form s4-site-signup" id="both" novalidate><div class="s4-text-field"><label for="e2">Email</label><input id="e2" type="email"></div><button class="s4-button" type="submit">Subscribe</button></form>
+    </main><script src="${ORIGIN}/components/assets/icons-site.js"></script><script src="${ORIGIN}/components/orion.site.min.js"></script></body></html>`, { waitUntil: 'load' });
+    const r = await page.evaluate(() => ['plain', 'both'].map((id) => { const f = document.getElementById(id), cs = getComputedStyle(f), a = f.querySelector('.s4-text-field').getBoundingClientRect(), b = f.querySelector('.s4-button').getBoundingClientRect(); return { dir: cs.flexDirection, gap: parseFloat(cs.columnGap), row: b.left >= a.right - 1 && b.top < a.bottom }; }));
+    say(r.every((x) => x.dir === 'row' && x.row && x.gap === 8), `a signup and a signup that is also a .s4-form both lay out as one row, the button beside the field, 8px apart (${JSON.stringify(r)}; the form was a column)`);
+    await ctx.close();
+  }
+  /* 3. a shortcut hint on a control shows with a mouse and is not shown where the pointer is a finger; keys in text still show */
+  for (const touch of [false, true]) {
+    const ctx = await browser.newContext({ viewport: { width: touch ? 390 : 1280, height: 800 }, hasTouch: touch, isMobile: touch && browserName === 'chromium' }), page = await ctx.newPage();
+    await page.goto(`${ORIGIN}/index.html`);
+    await page.setContent(`<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Keys</title><link rel="stylesheet" href="${ORIGIN}/components/orion.css"></head><body>
+      <button class="s4-button" type="button" data-shortcut="mod+shift+p" id="btn">Pause<kbd class="s4-kbd" id="hint">Ctrl+Shift+P</kbd></button>
+      <p>Search with <span class="s4-keys"><kbd class="s4-kbd" id="inline">Ctrl</kbd><kbd class="s4-kbd">K</kbd></span>.</p>
+    </body></html>`, { waitUntil: 'load' });
+    const r = await page.evaluate(() => ({ coarse: matchMedia('(hover: none) and (pointer: coarse)').matches, hint: getComputedStyle(document.getElementById('hint')).display, inline: getComputedStyle(document.getElementById('inline')).display }));
+    if (!touch) say(r.hint !== 'none' && r.inline !== 'none', `with a mouse the button's hint shows (${r.hint}) and keys in text show (${r.inline})`);
+    else if (r.coarse) say(r.hint === 'none' && r.inline !== 'none', `on a phone (no hover, a coarse pointer) the button's hint is not shown (${r.hint}); keys in text still show (${r.inline})`);
+    else console.log(`  - ${browserName} does not report a coarse pointer here; the phone case is proved in chromium`);
     await ctx.close();
   }
 }

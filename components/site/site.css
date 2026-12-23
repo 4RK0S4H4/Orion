@@ -790,7 +790,7 @@
   .s4-site-footer-top { display: grid; gap: var(--s4-site-section-gap); }
   .s4-site-footer-brand { display: grid; justify-items: start; align-content: start; gap: var(--s4-space-4); max-inline-size: calc(var(--s4-site-measure) * 0.7); }
   .s4-site-footer-brand > p { margin: 0; color: var(--md-sys-color-on-surface-variant); font-size: var(--md-sys-typescale-body-medium-size); line-height: var(--md-sys-typescale-body-medium-line-height); }
-  .s4-site-signup { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--s4-space-2); inline-size: 100%; }
+  .s4-site-signup.s4-site-signup { display: flex; flex-flow: row wrap; align-items: flex-end; gap: var(--s4-space-2); inline-size: 100%; }   /* doubled: a signup that is also a .s4-form (its column and wider gap, later in the bundle) stays one row (round 143) */
   .s4-cta > .s4-site-signup { inline-size: min(100%, calc(var(--s4-space-16) * 6)); }
   .s4-site-signup > .s4-text-field { flex: 1 1 auto; min-inline-size: 0; }
   .s4-site-signup > .s4-button { flex: 0 1 auto; max-inline-size: 100%; margin-block-end: calc((var(--s4-size-touch-target) - var(--s4-size-button)) / 2); }

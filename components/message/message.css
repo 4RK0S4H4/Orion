@@ -55,7 +55,10 @@
     border-end-start-radius: var(--md-sys-shape-corner-large);
     border-end-end-radius: var(--md-sys-shape-corner-small);
   }
-  /* a new speaker gets a little more room */
+  /* a new speaker gets a little more room, also when one element of the app's own sits after the last bubble (a reaction row,
+     a receipt; round 143: it used to cancel the room). A day between them has room of its own. */
+  .s4-message:not([data-from="me"]) + :where(:not(.s4-message, .s4-thread-day)) + .s4-message[data-from="me"],
+  .s4-message[data-from="me"] + :where(:not(.s4-message, .s4-thread-day)) + .s4-message:not([data-from="me"]),
   .s4-message:not([data-from="me"]) + .s4-message[data-from="me"],
   .s4-message[data-from="me"] + .s4-message:not([data-from="me"]) { margin-block-start: var(--s4-space-2); }
   /* kinds (decision 0060).

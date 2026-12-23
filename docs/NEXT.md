@@ -5,20 +5,20 @@
 Read [`spec.md`](spec.md) for every rule that holds today, by topic (round 0074), [`framework.md`](framework.md) for how the
 system fits together and [`decisions/README.md`](decisions/README.md) for where each rule came from. The full log up to 2026-11-13 is in [`history/NEXT-2026-10-to-11-13.md`](history/NEXT-2026-10-to-11-13.md).
 
-**Orion 2.2.1 is released (2026-12-20): `releases/2.2.1/`, `orion.skill` re-packaged, `migrations/2.2.1.json` (a row you pick on glass is solid, the inverted neutral, decision 0125). 2.2.0 (2026-12-19) is in `releases/2.2.0/`. `package.json` stays 2.2.1 until the next change picks 2.2.2 or 2.3.0.**
+**Orion 2.2.1 is released (2026-12-20): `releases/2.2.1/`, `orion.skill` re-packaged, `migrations/2.2.1.json` (a row you pick on glass is solid, the inverted neutral, decision 0125). 2.2.0 (2026-12-19) is in `releases/2.2.0/`. Rounds 130 to 143 are on `main` under `[Unreleased]` for 2.3.0; `package.json` stays 2.2.1 until 2.3.0 is cut, and 2.3.0 waits on the owner's answer to the versioning question (below).**
 
 ## The plan: continue here (owner, 2026-12-20)
 
 When the owner says "continue the plan", work through these GitHub issues on `4RK0S4H4/Orion` in this order. They come from the owner-requested review of 2.2.0 and 2.2.1, plus the owner's new focus: Orion owns the browser's own parts, such as the scrollbar. Each issue holds the full brief. Build each one as its own round following CLAUDE.md, and close it when it is merged. Check free round and decision numbers on origin each time.
 
-1. **#34 Speed, round 2.** Apps still feel slow. Cut style recalculation, make every slide transform-only, tighten `test:speed`, gate the speed job in CI.
-2. **#35 Browser parts, phase 0 and 1.** Win room in the site stylesheet, run the tests with scrollbars showing, then the quick wins: styled links, autofill, caret, tap flash, gutter, Orion tooltips instead of `title`, and the rest. The full plan is in [`plans/browser-parts.md`](plans/browser-parts.md). Can run in parallel with #34.
-3. **#38 Visual fixes from the review.** Can run in parallel.
-4. **#40 Review follow-ups.** The disabled pick on glass needs #35's room first. The versioning policy is the owner's to answer.
-5. **#36 Browser parts lab** (scrollbar look, text selection color) and **#39 Selection in Mono lab.** Pause for the owner's answers on both.
-6. **#37 Browser parts, phase 3.** Build the owner's scrollbar and selection answers; only after #36 is answered.
+1. **#34 Speed, round 2.** Done (round 130, decision 0126): every slide is transform-only, style recalculation cut, `test:speed` gates CI.
+2. **#35 Browser parts, phase 0 and 1.** Done (round 131, decision 0127): room in the site stylesheet, tests with classic scrollbars, links, autofill, caret, tap flash, gutter, Orion tooltips instead of `title`.
+3. **#38 Visual fixes from the review.** Done (round 132, decision 0128; round 136, decision 0129, fixed what the review of 130 to 134 found).
+4. **#40 Review follow-ups.** Done but item 3: items 2 and 5 (round 134), item 1 (round 131), item 4, five fresh test builds by new sessions (rounds 138 to 141, and 143 for the rest of their list). **Item 3, the versioning policy for removals, is the owner's** (below); #40 stays open for it.
+5. **#36 Browser parts lab** (round 135) and **#39 Selection in Mono lab** (round 133). Both answered: #39 built in round 137 (decision 0130; its question 2, standalone toggles, was not answered); #36 answered 2026-12-23 (a thin pill where you point or scroll; the accent's selection tone).
+6. **#37 Browser parts, phase 3.** In progress: round 142 builds the owner's scrollbar and text selection answers (decision 0134).
 
-Release 2.3.0 once 1 to 4 are merged and CI is green. Then do 6 and release again. Send the owner the packaged skill after each release.
+Release 2.3.0 once 6 is merged and CI is green, after the owner answers the versioning question (#40.3): 2.3.0 removes nothing today, but the answer decides whether the next removal waits for 3.0. Send the owner the packaged skill after the release.
 
 ## The plan of 2026-12-19: done
 
@@ -26,6 +26,55 @@ The owner's plan ("continue the plan", 2026-12-19) is finished: GitHub #24 to #3
 built in rounds 116 to 127 (decisions 0115 to 0124) and are closed (#23 declined as a defect and documented). It shipped
 as 2.2.0. There is no plan queued after it: Orion is in maintenance (PLAN.md), and work comes from `from-app` issues and
 the owner's own requests.
+
+## Now (2026-12-23, rounds 130 to 143): the plan of 2026-12-20, built; 2.3.0 waits on one answer
+
+What shipped to `main` since 2.2.1, all under `[Unreleased]` in the CHANGELOG, for 2.3.0:
+
+| Round | What | Decision |
+|---|---|---|
+| 130 | Speed, round 2 (#34): sliding highlights move by transform alone (a moving window), five nameless `:has()` rules gone, `test:speed` gates CI | 0126 |
+| 131 | Browser parts, phases 0 and 1 (#35): links, autofill, caret, tap flash, gutter, Orion tooltips for `title`; checks with classic scrollbars; room in the site stylesheet | 0127 |
+| 132 | Visual fixes from the 2.2 review (#38): small icons drawn whole, chart labels, the stepper's dot, presence dot, badge, nav highlight inset, Title Case sweep | 0128 |
+| 133 | The Selection in Mono lab (#39) | (lab) |
+| 134 | Review follow-ups (#40 items 2 and 5): the quiet chart palette as tokens | (none) |
+| 135 | The browser parts lab (#36): the scrollbar and the text selection | (lab) |
+| 136 | Fixes after the review of 130 to 134: the rail's tooltip beside the rail, the chart readout within its chart, the shell's bottom inset without a script, two Firefox flakes | 0129 |
+| 137 | Selection in Mono (#39 answers 1 A, 3 A): where you are takes a mid gray, `--s4-color-current` | 0130 |
+| 138 | The checker without a browser: a static pass first, `--static`, exit 3; `packs.mjs` and `upgrade.mjs --init` fixes | 0131 |
+| 139 | The skill's docs and templates from five fresh builds: `check:skill-links`, one file list, contradictions settled, behaviours documented | (none) |
+| 140 | Runtime gaps from the fresh builds: `S4.ready`, the split's title, `data-sticky="fill"`, `S4.states.load`, one choice across chip sets, `.s4-month[data-pick]`, the site pane | 0133 |
+| 141 | Fresh test builds: five apps built again by new sessions with only the skill, graded; `test:builds` checks every page in both themes at both widths | (none) |
+| 142 | The scrollbar and the text selection (#37, the owner's #36 answers) | 0134, in progress |
+| 143 | Cleanups from the fresh builds: words cut by a box that clips fail the checker, every named color is an error, shortcut hints hide on touch, one Title Case list, Messages spacing, signup as a form, stale docs | 0135 |
+
+**Also note:** the owner's installed copy of the Orion skill may be older than the package: the fresh builders saw "78
+components" in the skill listing (from an older installed copy), while the package says 88. Install the re-packaged
+`skill/dist/orion.skill` after 2.3.0.
+
+**Open questions for the owner** (gathered 2026-12-23; each has a recommendation, none is decided):
+
+1. **Versioning policy for removals (#40.3).** Recommendation: a removal may ship in a minor release when `upgrade.mjs`
+   migrates it automatically (a rename, a dropped alias); one it cannot migrate waits for a major. 2.3.0 waits on this.
+2. **Dark Mono nav gray:** `--s4-color-current` is #a1a1a1 in dark; over a white backdrop seen through the nav bar's glass
+   it stands 2.84:1. Recommendation: #a6a6a6 (clears 3:1 there, the words on it stay over 7:1).
+3. **Standalone toggles in Mono** (#39 question 2, not answered): leave as they are, or take the mid gray like where you are.
+4. **The rail's section-title padding** (decision 0115). Recommendation: keep it.
+5. **The landing template's header and hero both show a filled Pre-Order.** The header's kept action is the hero's own job
+   kept in reach (0070), but two filled buttons show on the first screen at 1280. A taste call: keep, or the header's turns tonal.
+6. **"About three dials" wording** in SKILL.md (a template's set counts as one choice, round 139): keep the wording, or say
+   "a few dials".
+7. **A site page with one app part, via lean core + sitekit** (the bookshop mixed three bundles). Recommendation: support it
+   as the lighter way, documented in `sites.md`.
+8. **A third pane below 1600** (a reply thread at 1280). Recommendation: an opt-in, `data-join="large"` (0133).
+9. **States and rating in the site bundle.** Recommendation: keep them out (a site hides and shows its own `.s4-empty`).
+10. **Drive, battery and network icons.** Recommendation: win room in `icons.js` first, then add them (0133 took them out
+    for the full icons budget).
+11. **The picked day in the inverted neutral** (`.s4-month[data-pick]`, 0133): a taste call; the owner looks at it.
+
+Older open questions (2026-12-19, below) still stand: the extras pack's name, charts on screen at load, site.html's header
+at 390, `content-visibility`, `theme-color` metas, bare lists in three templates, the meal-plan app's `sw.js`. The Title
+Case small words (question 8 there) are now one list, matched to `writing.md` (round 143).
 
 ## Now (2026-12-20, round 129, branch `round129/glass-pick`): a pick you can see on glass, released as 2.2.1
 
