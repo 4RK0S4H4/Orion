@@ -40,11 +40,15 @@ budget went up. Refines [0050](0050-pages.md) (the split's "one level in"), [005
    Sunday) and a full-date `data-min` or `data-max` (days before or after; paging still stops at the month). They are dimmed
    like any disabled control, `aria-disabled="true"` (still reachable with the arrow keys and read out), and a tap does
    nothing. A field that takes a date is still the date picker.
-8. **Three icons:** `drive` (Solar `ssd-round`, Phosphor `hard-drive`), `battery` (`battery-full` in both) and `network`
-   (Solar `server-path`, Phosphor `network`), added with `scripts/add-icons.mjs` from `@phosphor-icons/core` 2.1.1 so every set
-   has them. They are in the full registry and the fetched Solar set; the app and site packs carry only what templates draw.
 
 ## Not built (owner questions)
+- **Icons for drive, battery and network.** Solar has them (`ssd-round`, `battery-full`, `server-path`) and Phosphor too
+  (`hard-drive`, `battery-full`, `network`, from `@phosphor-icons/core` 2.1.1 with `scripts/add-icons.mjs`), but a name must
+  exist in all three sets, and the three names in three sets grow the full registry (`icons.js`, which the Showcase and the
+  brand trial load) from 66668 to 69050 bytes gzip, past the full page's 66 KB icons budget (67584 bytes, 916 bytes of room);
+  even two names (drive, and network as Solar `server`) measure 67773. Not added. Recommended: win room in `icons.js` first
+  (for example, the `fill="currentColor"` that `add-icons.mjs` writes on every Phosphor path, which the icon's own color
+  already gives), then add the three names; meanwhile an app adds one with `S4.icon.add`.
 - **A third pane below 1600.** `data-join="extra-large"` shows from 1600 only, by a decided rule (issue 56): "it never joins
   at large: the rail expands there and a third column would squeeze the detail under 400". At 1280 with the rail expanded
   (240) the content is about 990 wide; list 360 + detail + join 360 + two gaps leaves the detail about 220. Recommended: an
@@ -60,4 +64,4 @@ budget went up. Refines [0050](0050-pages.md) (the split's "one level in"), [005
 name, a rename and the next item; the composer's distance from the foot at 390 and 1280 with `fill`, and a plain sticky pane
 unchanged; `load` with an ignored failure (no unhandled rejection, no page error), a caught one, and rows on the first frame;
 the chip holder, a multi set and a plain set; disabled days, paging, a picked day that stays, its inverted neutral, and a
-month without `data-pick` unchanged; the site bundle's pane; the three icons drawn.
+month without `data-pick` unchanged; the site bundle's pane.

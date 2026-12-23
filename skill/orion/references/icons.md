@@ -142,6 +142,3 @@ Common names: home, search, bills, wallet, settings, add, edit, delete, more, mo
 | `mention` | mention-circle |
 | `emoji` | smile-circle |
 | `tick` | check |
-| `drive` | ssd-round |
-| `battery` | battery-full |
-| `network` | server-path |

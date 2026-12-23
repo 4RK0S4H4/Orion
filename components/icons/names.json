@@ -149,10 +149,7 @@
         "comment": "chat-square-line",
         "mention": "mention-circle",
         "emoji": "smile-circle",
-        "tick": "check",
-        "drive": "ssd-round",
-        "battery": "battery-full",
-        "network": "server-path"
+        "tick": "check"
       },
       "extra": "components/icons/solar-text.json"
     },
@@ -297,10 +294,7 @@
         "comment": "chat-text",
         "mention": "at",
         "emoji": "smiley",
-        "tick": "check",
-        "drive": "hard-drive",
-        "battery": "battery-full",
-        "network": "network"
+        "tick": "check"
       }
     },
     "phosphor-bold-duotone": {
@@ -444,10 +438,7 @@
         "comment": "chat-text",
         "mention": "at",
         "emoji": "smiley",
-        "tick": "check",
-        "drive": "hard-drive",
-        "battery": "battery-full",
-        "network": "network"
+        "tick": "check"
       }
     }
   }

@@ -13,7 +13,6 @@ Five new sessions built an app each with only the packaged skill (logs kept outs
 | Chips | `data-select` on the element that holds several chip sets governs the sets with none of their own | `components/chip/chip.js` |
 | Site bundle | `pane/pane.css` in the site stylesheet | `scripts/build.mjs` |
 | Month | `data-pick`, `data-disabled`, `data-disabled-days`, full-date `data-min`/`data-max`; paging compares months | `components/month/month.js`, `month.css` |
-| Icons | `drive`, `battery`, `network` (Solar and both Phosphor sets, `scripts/add-icons.mjs` from `@phosphor-icons/core` 2.1.1) | `components/icons/*.json` |
 
 Reference pages: `components/month/month.html` (Picking a Day) and `components/chip/chip.html` (One Choice Across Groups).
 READMEs: layout, states, chip, month, site; `docs/framework.md` lists `S4.ready`.
@@ -26,6 +25,8 @@ READMEs: layout, states, chip, month, site; `docs/framework.md` lists `S4.ready`
 No budget changed.
 
 ## Not built, for the owner
+- Icons `drive`, `battery`, `network`: built, then taken out: the full registry went 66668 -> 69050 bytes gzip, past the
+  full page's 66 KB icons budget (67584). See decision 0133.
 - A third pane below 1600 (decided rule, issue 56). Recommendation in decision 0133: an opt-in `data-join="large"` in which
   the open thread takes the list's column from 1200.
 - The site bundle's states (671 bytes of runtime) and rating (1274 plus 697): 364 bytes of room. Recommendation: sites that

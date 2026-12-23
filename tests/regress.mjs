@@ -20,7 +20,7 @@
              of the bar above and below it at 390.
      round 140 (decision 0133) S4.ready; the split's bar title follows data-detail-title; data-sticky="fill"; S4.states.load
              failures the app never catches; one choice across headed chip sets; picking and disabling days in .s4-month;
-             the site bundle's pane; the drive, battery and network icons.
+             the site bundle's pane.
    Usage: node tests/regress.mjs [--browser=chromium|webkit] */
 import { readFileSync, existsSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
@@ -398,7 +398,7 @@ const browser = await pw[browserName].launch();
 
 /* ---- round 140 (decision 0133, GitHub #40 item 4): gaps five app builds hit in the runtime ---- */
 {
-  console.log('round 140: S4.ready, the split\'s title and fill, states.load, one choice across chip sets, picking a day, the site pane, new icons');
+  console.log('round 140: S4.ready, the split\'s title and fill, states.load, one choice across chip sets, picking a day, the site pane');
   const head = `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Gaps</title><link rel="stylesheet" href="${ORIGIN}/components/orion.css"></head><body>`;
   const tail = `<script src="${ORIGIN}/components/assets/icons.js"></script><script src="${ORIGIN}/components/orion.js"></script>`;
   const role = (page, v) => page.evaluate((v) => { const t = document.createElement('i'); t.style.color = v; document.body.appendChild(t); const c = getComputedStyle(t).color; t.remove(); return c; }, v);
@@ -555,18 +555,13 @@ const browser = await pw[browserName].launch();
     await ctx.close();
   }
 
-  /* 6. the site bundle styles a pane and has S4.ready; 7. the new icons draw */
+  /* 6. the site bundle styles a pane and has S4.ready */
   {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } }), page = await ctx.newPage();
-    const warns = []; page.on('console', (m) => { if (m.type() === 'warning' || m.type() === 'error') warns.push(m.text()); });
     await page.goto(`${ORIGIN}/index.html`);
     await page.setContent(`<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Site</title><link rel="stylesheet" href="${ORIGIN}/components/orion.site.min.css"></head><body class="s4-site"><main class="s4-site-section"><section class="s4-pane" id="pane" aria-labelledby="h"><h2 class="s4-pane-title" id="h">Visit</h2><p class="s4-pane-supporting">Open every day.</p></section></main><script src="${ORIGIN}/components/assets/icons-site.js"></script><script src="${ORIGIN}/components/orion.site.min.js"></script></body></html>`, { waitUntil: 'load' });
     const r = await page.evaluate(async () => { await S4.ready; const p = getComputedStyle(document.getElementById('pane')); const t = document.createElement('i'); t.style.color = 'var(--md-sys-color-surface-container-low)'; document.body.append(t); const want = getComputedStyle(t).color; t.remove(); return { bg: p.backgroundColor, want, pad: parseFloat(p.paddingTop), radius: parseFloat(p.borderTopLeftRadius) }; });
     say(r.bg === r.want && r.pad >= 16 && r.radius > 0, `the site bundle draws a pane: ${r.bg} (surface-container-low ${r.want}), ${r.pad}px padding, ${r.radius}px corners; S4.ready resolves there too`);
-    const page2 = await ctx.newPage(); page2.on('console', (m) => { if (m.type() === 'warning' || m.type() === 'error') warns.push(m.text()); });   /* a new page: setContent keeps the window, and with it the site bundle's S4 */
-    await page2.setContent(head + `<p><span class="s4-icon" data-icon="drive"></span><span class="s4-icon" data-icon="battery"></span><span class="s4-icon" data-icon="network"></span></p>` + tail + `</body></html>`, { waitUntil: 'load' });
-    const drawn = await page2.evaluate(async () => { await S4.ready; return [...document.querySelectorAll('.s4-icon')].map((i) => !!i.querySelector('svg path, svg circle, svg rect')); });
-    say(drawn.every(Boolean) && !warns.some((w) => /unknown icon/.test(w)), `drive, battery and network draw (${drawn.join(', ')}) with no unknown-icon warning`);
     await ctx.close();
   }
 }
