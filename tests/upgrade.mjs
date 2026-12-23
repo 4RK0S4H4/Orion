@@ -17,8 +17,9 @@
    3. An app with no version anywhere counts as 1.0.0 and says so; a URL is never pinned to a version with no release.
    4. scripts/check-api.mjs fails a public name that disappears without a migration entry and a rename to a missing
       name, and passes once the entry is there.
-   5. 2.2.0's removal of --s4-motion-pattern-unfold-start-scale (GitHub #33): an app stamped 2.1.0 that wrote it is told
-      where, the build no longer has it, and check-api fails without its migration entry.
+   5. 2.2.0's removal of --s4-motion-pattern-unfold-start-scale (GitHub #33): an app stamped 2.1.0 that read it has each
+      var() rewritten to its old value, 0 (decision 0136), is told where it still declares it,
+      the build no longer has it, and check-api fails without its migration entry.
    6. 2.2.0's extras pack (GitHub #29, decision 0122): tests/fixtures/upgrade/app-2.1-lean, a lean 2.1.0 app whose own module
       script draws a ring and a slider, is upgraded: the pack is linked after core and copied beside it, nothing else
       changes, the report names the service worker's cache list, the review lists the lines, the page checker is clean,
@@ -224,10 +225,13 @@ if (cmp(version, '2.2.0') >= 0) {
   const app5 = join(out, 'app-unfold');
   mkdirSync(app5);
   writeFileSync(join(app5, 'index.html'), '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="orion" content="2.1.0">\n<title>Menus</title>\n<link rel="stylesheet" href="app.css">\n</head>\n<body><main class="s4-content"><p>Hello</p></main></body>\n</html>\n');
-  writeFileSync(join(app5, 'app.css'), `.quiet-menu {\n  scale: var(${tok});\n}\n`);
+  writeFileSync(join(app5, 'app.css'), `.quiet-menu {\n  scale: var(${tok});\n  translate: 0 calc(var(${tok}, 1) * 4px);\n}\n:root {\n  ${tok}: 0;\n}\n`);
   const R5 = JSON.parse(run([app5, '--no-check', '--json']).stdout || '{}');
   const rm = (R5.removals || []).find((r) => r.name === tok);
-  expect(R5.from === '2.1.0' && rm && rm.version === '2.2.0' && rm.where.includes('app.css:2'), `an app that wrote the token is told where (${rm ? rm.where.join(', ') || 'nowhere' : 'not listed'})`);
+  expect(R5.from === '2.1.0' && rm && rm.version === '2.2.0' && rm.where.join() === 'app.css:6', `an app that declared the token is told where, the lines that read it are migrated (${rm ? rm.where.join(', ') || 'nowhere' : 'not listed'})`);
+  /* decision 0136: a minor removes a name only when upgrade.mjs migrates it; the token's entry gives its old value, 0 */
+  run([app5, '--no-check', '--write']);
+  expect(text(join(app5, 'app.css')) === `.quiet-menu {\n  scale: 0;\n  translate: 0 calc(0 * 4px);\n}\n:root {\n  ${tok}: 0;\n}\n`, 'each var() that read it becomes its old value, 0, with or without a fallback; the declaration is left for the app (decision 0136)');
   expect(!text(join(root, 'tokens/tokens.css')).includes(tok) && !JSON.parse(text(join(root, 'components/api.json'))).tokens.includes(tok), 'the build no longer has it');
   /* pinned to 2.1.0's API: once 2.2.0 is released the default base is releases/2.2.0, which no longer has the token */
   const m22 = JSON.parse(text(join(root, 'migrations/2.2.0.json')));

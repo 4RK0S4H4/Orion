@@ -115,9 +115,14 @@ inside of `orion.js`) can change at any time.
 Semantic versioning on the public API above, recorded in `CHANGELOG.md`:
 
 - **Patch:** fixes that don't change markup or tokens.
-- **Minor:** new components, attributes, tokens, icons, templates; visual refinements decided by the owner.
-- **Major:** renaming or removing anything public, or a rule that changes how existing apps should look. Removed names
-  keep working as aliases for one minor version first and are listed under "Deprecated" and in the migration file.
+- **Minor:** new components, attributes, tokens, icons, templates; visual refinements decided by the owner. A minor may
+  also remove or move a public name **when `upgrade.mjs` migrates apps over automatically**: a rename, a name that moves
+  to a pack (the pack is linked), or a removed token whose old value the upgrade writes in its place. Its migration entry
+  is mechanical, and `npm run test:upgrade` proves it on an app written against the version before (owner, 2026-12-23,
+  decision 0136).
+- **Major:** a removal or rename that `upgrade.mjs` cannot migrate (the app has to be changed by hand), or a rule that
+  changes how existing apps should look. Such a name is deprecated first: it keeps working as an alias for at least one
+  minor version, listed under "Deprecated" and in that version's migration file, and goes only in the next major.
 
 The skill ships the matching `orion.css`/`orion.js`, so a page built by the skill always matches the rules it was built
 with.
@@ -127,7 +132,8 @@ banner and every template's `<meta name="orion">`, and `core.js` warns (the page
 files disagree. The policy:
 
 - An old name keeps working as an **alias for at least one minor version** before it is removed, and is listed in that
-  version's migration as a rename with `"alias": true`, so `upgrade.mjs` moves apps off it at once.
+  version's migration as a rename with `"alias": true`, so `upgrade.mjs` moves apps off it at once. A removal that
+  `upgrade.mjs` migrates by itself may ship in a minor; one it cannot migrate waits for a major (decision 0136, above).
 - **Every removal or rename of a public name needs a migration entry** in `migrations/<version>.json` (renames, removals,
   and judgment items for rules and behaviour that changed, each with its decision; `fixed` lists the issues fixed).
   `npm run check` (`scripts/check-api.mjs`) compares the public API with the last release's snapshot and fails a name

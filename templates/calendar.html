@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="orion" content="2.2.1">
+<meta name="orion" content="2.3.0">
 <title>Moorings · Boat Bookings</title>
 <!-- Template: Calendar, as a product (issue 66). Moorings is the boat-booking calendar of a small sailing club: members
      book the club's five boats by the hour, and the day you pick shows the water before the bookings (tide, wind,
@@ -17,8 +17,8 @@
      day) and the wind marks on the month. -->
 <script>(function (k) { try { var t = JSON.parse(localStorage.getItem(k) || 'null'); if (t && t.mode && t.mode !== 'system') document.documentElement.dataset.theme = t.mode; } catch (e) {} })('orion-template-theme');</script>
 <link rel="preload" href="../components/assets/inter-app.woff2?v=2c7b6d7" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../components/orion.core.min.css?v=3772dc1">
-<link rel="stylesheet" href="../components/orion.commands.min.css?v=4e951a5">
+<link rel="stylesheet" href="../components/orion.core.min.css?v=75fdade">
+<link rel="stylesheet" href="../components/orion.commands.min.css?v=99870b4">
 <link rel="stylesheet" href="brand/calendar.css?v=28b7b23">
 <style>
   /* Moorings' own layout and elements: tokens only; nothing here restyles an Orion component */
@@ -305,8 +305,8 @@
   </nav>
 </div>
 <script src="../components/assets/icons-app.js?v=63f1913"></script>
-<script src="../components/orion.core.min.js?v=9caa2ee"></script>
-<script src="../components/orion.commands.min.js?v=63e9c6b"></script>
+<script src="../components/orion.core.min.js?v=6e5487f"></script>
+<script src="../components/orion.commands.min.js?v=a815607"></script>
 <script>
 /* Moorings' brand: tinted sea teal over the dials set on <html>. The light/dark choice follows the templates hub. */
 S4.theme.restore('orion-template-theme', { mode: 'system', seed: '#006a6a', surfaces: 'tinted' }, { only: ['mode'] });   /* the brand is fixed; only the visitor's light or dark choice is kept (a key the templates share) */

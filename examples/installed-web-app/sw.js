@@ -9,7 +9,7 @@
    - The page itself is fetched from the network first, so a new version shows when online; everything else comes from
      the cache first. This sample is not registered by the repo's example page (it serves the files from ../../components). */
 const APP = 'my-app-1';
-const ORION = '2.2.1';
+const ORION = '2.3.0';
 const CACHE = `${APP}-orion-${ORION}`;
 const FILES = [
   './', 'index.html', 'app.css', 'app.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png',

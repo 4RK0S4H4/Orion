@@ -17,7 +17,8 @@
       CSS and JS, by context: a class only inside class="" and selectors and as a whole word in JS strings, a token only
       as a whole --name, an attribute only as an attribute, a value only on its attribute, an S4.* name only whole. Text
       that merely looks similar (s4-chip-set for s4-chip, a word in a paragraph) is never touched.
-   4. Lists every removal it could not apply and every judgment item (a rule or behaviour to review) with its decision
+   4. Writes a removed token's old value where the app reads it (when its entry gives one), lists every removal it could
+      not apply and every judgment item (a rule or behaviour to review) with its decision
       and the places in the app it concerns, links new packs a lean page now needs (read from its markup and the app's
       own scripts it loads and imports), and lists the app's own
       workarounds ("Orion issue #N" comments and orion.json overrides) whose issue is fixed in between. It never edits
@@ -285,8 +286,16 @@ for (const rel of brandFiles) {
   if (css !== read(rel)) { edits[rel] = css; (report.files[rel] ||= new Set()).add(`brand file regenerated (${m[1]}, ${m[2]}, ${m[3]})`); }
 }
 
-/* removals: never applied, every occurrence listed */
+/* removals: listed at every place the app still names them. A removed token whose entry gives the value it held
+   ("value") is migrated first: each var(--name), with or without a fallback, becomes that value, so the app looks as it did
+   (decision 0136: a minor may remove a name upgrade.mjs migrates); a declaration of the token stays listed, to do by hand */
+const VAR_OF = (name) => new RegExp(`var\\(\\s*${esc(name)}\\s*(?:,(?:[^()]|\\([^()]*\\))*)?\\)`, 'g');
 for (const v of steps) for (const r of migrations[v].removals || []) {
+  if (r.kind === 'token' && r.value != null) for (const rel of textFiles) {
+    if (ctxOf(rel) === 'md') continue;
+    const before = textOf(rel), after = applyAll(rel, before, (t, ctx) => (ctx === 'markup' ? t.replace(/<[a-zA-Z][^>]*>/g, (tag) => tag.replace(VAR_OF(r.name), r.value)) : t.replace(VAR_OF(r.name), r.value)));
+    setText(rel, after, `token ${r.name} removed: var() → ${r.value} (${v}${r.decision ? ', decision ' + r.decision : ''})`);
+  }
   const re = r.kind === 'api' ? new RegExp(`${esc(apiName(r.name))}(?![\\w$])`) : r.kind === 'value' ? new RegExp(`${esc(splitValue(r.name)[0])}\\s*=\\s*\\\\?["']?${esc(splitValue(r.name)[1])}\\b`) : new RegExp(`(?<![\\w-])${esc(r.name)}(?![\\w-])`);
   const where = textFiles.flatMap((rel) => linesWith(textOf(rel), re).map((n) => `${rel}:${n}`));
   report.removals.push({ ...r, version: v, where });

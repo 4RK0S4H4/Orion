@@ -5,7 +5,7 @@
 Read [`spec.md`](spec.md) for every rule that holds today, by topic (round 0074), [`framework.md`](framework.md) for how the
 system fits together and [`decisions/README.md`](decisions/README.md) for where each rule came from. The full log up to 2026-11-13 is in [`history/NEXT-2026-10-to-11-13.md`](history/NEXT-2026-10-to-11-13.md).
 
-**Orion 2.2.1 is released (2026-12-20): `releases/2.2.1/`, `orion.skill` re-packaged, `migrations/2.2.1.json` (a row you pick on glass is solid, the inverted neutral, decision 0125). 2.2.0 (2026-12-19) is in `releases/2.2.0/`. Rounds 130 to 143 are on `main` under `[Unreleased]` for 2.3.0; `package.json` stays 2.2.1 until 2.3.0 is cut, and 2.3.0 waits on the owner's answer to the versioning question (below).**
+**Orion 2.3.0 is released (2026-12-23): `releases/2.3.0/`, `orion.skill` re-packaged, `migrations/2.3.0.json` (nothing public renamed or removed). It holds rounds 130 to 144: the plan of 2026-12-20 (GitHub #34 to #40) and the owner's two answers of 2026-12-23 (decision 0136). 2.2.1 (2026-12-20) and 2.2.0 (2026-12-19) are in `releases/`. Nothing is under `[Unreleased]`.**
 
 ## The plan: continue here (owner, 2026-12-20)
 
@@ -14,11 +14,11 @@ When the owner says "continue the plan", work through these GitHub issues on `4R
 1. **#34 Speed, round 2.** Done (round 130, decision 0126): every slide is transform-only, style recalculation cut, `test:speed` gates CI.
 2. **#35 Browser parts, phase 0 and 1.** Done (round 131, decision 0127): room in the site stylesheet, tests with classic scrollbars, links, autofill, caret, tap flash, gutter, Orion tooltips instead of `title`.
 3. **#38 Visual fixes from the review.** Done (round 132, decision 0128; round 136, decision 0129, fixed what the review of 130 to 134 found).
-4. **#40 Review follow-ups.** Done but item 3: items 2 and 5 (round 134), item 1 (round 131), item 4, five fresh test builds by new sessions (rounds 138 to 141, and 143 for the rest of their list). **Item 3, the versioning policy for removals, is the owner's** (below); #40 stays open for it.
+4. **#40 Review follow-ups.** Done: items 2 and 5 (round 134), item 1 (round 131), item 4, five fresh test builds by new sessions (rounds 138 to 141, and 143 for the rest of their list), item 3, the versioning policy (the owner's yes, 2026-12-23, decision 0136, round 144). Closed with 2.3.0.
 5. **#36 Browser parts lab** (round 135) and **#39 Selection in Mono lab** (round 133). Both answered: #39 built in round 137 (decision 0130; its question 2, standalone toggles, was not answered); #36 answered 2026-12-23 (a thin pill where you point or scroll; the accent's selection tone).
-6. **#37 Browser parts, phase 3.** In progress: round 142 builds the owner's scrollbar and text selection answers (decision 0134).
+6. **#37 Browser parts, phase 3.** Done: round 142 built the owner's scrollbar and text selection answers (decision 0134).
 
-Release 2.3.0 once 6 is merged and CI is green, after the owner answers the versioning question (#40.3): 2.3.0 removes nothing today, but the answer decides whether the next removal waits for 3.0. Send the owner the packaged skill after the release.
+**Released as 2.3.0 (round 144, 2026-12-23).** The plan of 2026-12-20 is finished; #39 stays open for its standstill toggle question. Issues #41 to #48 (from-app, filed 2026-12-21 and 22) are not in it: the owner works on them later.
 
 ## The plan of 2026-12-19: done
 
@@ -27,7 +27,32 @@ built in rounds 116 to 127 (decisions 0115 to 0124) and are closed (#23 declined
 as 2.2.0. There is no plan queued after it: Orion is in maintenance (PLAN.md), and work comes from `from-app` issues and
 the owner's own requests.
 
-## Now (2026-12-23, rounds 130 to 143): the plan of 2026-12-20, built; 2.3.0 waits on one answer
+## Now (2026-12-23, round 144, branch `round144/release-2.3.0`): Orion 2.3.0 released
+
+The owner answered the two questions 2.3.0 waited on (chat, 2026-12-23), recorded as decision
+[0136](decisions/0136-removals-that-migrate-and-a-lighter-dark-gray.md):
+
+1. **Versioning (#40.3): yes.** A minor may remove or move a public name when `upgrade.mjs` migrates apps over automatically
+   (a rename, a move to a pack, a removed token whose old value the upgrade writes), proven by `test:upgrade`; a removal it
+   cannot migrate waits for a major after at least one minor as an alias. `docs/framework.md`, `docs/upgrading.md` (the
+   skill's `references/upgrading.md`), spec §16 and the CHANGELOG header say so. 2.1.0's renames and 2.2.0's extras pack
+   already fit; 2.2.0's removed token `--s4-motion-pattern-unfold-start-scale` only had a listed removal, so a removal entry
+   may now give `"value"` and `upgrade.mjs` writes it in place of each `var()` (2.2.0's entry: `"value": "0"`; `test:upgrade` 5).
+2. **Dark Mono gray: yes, #a6a6a6** (was #a1a1a1) for `--s4-color-current` in dark and dark high contrast: 3.02:1 from the nav
+   bar's glass over a white backdrop (was 2.84), 7.36 over black; words 7.93:1, 6.85:1 from the bar, 2.08:1 from a pick, 2.43:1
+   from the filled button. `check:accent` now holds 3:1 from the glass over white and black (#a1a1a1 is the known-bad).
+3. #41 to #48: left for the owner.
+
+Then 2.3.0 was cut the way 2.2.0 and 2.2.1 were: the CHANGELOG entry dated `## [2.3.0] - 2026-12-23` (a summary of what it
+brings and an "Upgrading from 2.2.1" note; the two Fixed lists merged), `migrations/2.3.0.json` (two judgment items: app CSS
+that styles its own scrollbars or selection, and its own Mono highlight; `fixed_github` #34 and #38), `package.json` 2.3.0,
+the eval builds' stamps, `node scripts/release.mjs --date 2026-12-23`, built twice, the skill re-packaged. No tag (0075).
+#40 is closed; #39 stays open (standstill toggles). Round notes: `history/round-0144/release.md`.
+
+**Next:** the owner installs the re-packaged skill (`skill/dist/orion.skill`; a copy is in the project files as
+`orion-2.3.0.skill`), then answers the open questions below (3 to 11) when ready; #41 to #48 when the owner picks them up.
+
+## Now (2026-12-23, rounds 130 to 143): the plan of 2026-12-20, built (released as 2.3.0 in round 144)
 
 What shipped to `main` since 2.2.1, all under `[Unreleased]` in the CHANGELOG, for 2.3.0:
 
@@ -45,7 +70,8 @@ What shipped to `main` since 2.2.1, all under `[Unreleased]` in the CHANGELOG, f
 | 139 | The skill's docs and templates from five fresh builds: `check:skill-links`, one file list, contradictions settled, behaviours documented | (none) |
 | 140 | Runtime gaps from the fresh builds: `S4.ready`, the split's title, `data-sticky="fill"`, `S4.states.load`, one choice across chip sets, `.s4-month[data-pick]`, the site pane | 0133 |
 | 141 | Fresh test builds: five apps built again by new sessions with only the skill, graded; `test:builds` checks every page in both themes at both widths | (none) |
-| 142 | The scrollbar and the text selection (#37, the owner's #36 answers) | 0134, in progress |
+| 142 | The scrollbar and the text selection (#37, the owner's #36 answers) | 0134 |
+| 144 | The owner's two answers (versioning, dark Mono gray) and the 2.3.0 release | 0136 |
 | 143 | Cleanups from the fresh builds: words cut by a box that clips fail the checker, every named color is an error, shortcut hints hide on touch, one Title Case list, Messages spacing, signup as a form, stale docs | 0135 |
 
 **Also note:** the owner's installed copy of the Orion skill may be older than the package: the fresh builders saw "78
@@ -54,10 +80,8 @@ components" in the skill listing (from an older installed copy), while the packa
 
 **Open questions for the owner** (gathered 2026-12-23; each has a recommendation, none is decided):
 
-1. **Versioning policy for removals (#40.3).** Recommendation: a removal may ship in a minor release when `upgrade.mjs`
-   migrates it automatically (a rename, a dropped alias); one it cannot migrate waits for a major. 2.3.0 waits on this.
-2. **Dark Mono nav gray:** `--s4-color-current` is #a1a1a1 in dark; over a white backdrop seen through the nav bar's glass
-   it stands 2.84:1. Recommendation: #a6a6a6 (clears 3:1 there, the words on it stay over 7:1).
+1. ~~**Versioning policy for removals (#40.3).**~~ Answered 2026-12-23: yes (decision 0136, round 144).
+2. ~~**Dark Mono nav gray.**~~ Answered 2026-12-23: #a6a6a6 (decision 0136, round 144).
 3. **Standalone toggles in Mono** (#39 question 2, not answered): leave as they are, or take the mid gray like where you are.
 4. **The rail's section-title padding** (decision 0115). Recommendation: keep it.
 5. **The landing template's header and hero both show a filled Pre-Order.** The header's kept action is the hero's own job

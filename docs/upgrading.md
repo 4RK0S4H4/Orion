@@ -69,7 +69,9 @@ is swapped for the nearest stock component.
 - **Token-aware, not search and replace:** a class is renamed only inside `class=""`, in selectors and as a whole word
   in JavaScript strings; a token only as a whole `--name`; an attribute only as an attribute; a value only on its
   attribute; an `S4.*` name only whole. `s4-chip-set` is not `s4-chip`, and a word in a paragraph is never a class.
-- **Removals are never guessed:** each one is listed with every place it occurs and what to do instead.
+- **Removals are never guessed:** each one is listed with every place it occurs and what to do instead. A removed token
+  whose entry gives the value it held (`"value"`) is migrated: each `var(--name)` becomes that value; a declaration of it
+  stays listed.
 - **URLs pin to an exact release.** When the target version has no published release yet, URLs are left alone and the
   report says so (use `--to` with the latest release, or vendor the files).
 - **Workarounds are never edited.** Those whose issue is fixed in between are listed as "may now be unnecessary".
@@ -87,7 +89,7 @@ is swapped for the nearest stock component.
     { "kind": "value", "from": "data-variant=outlined", "to": "data-variant=tonal" },
     { "kind": "api", "from": "S4.transition.drop", "to": "S4.transition.follow", "alias": true }
   ],
-  "removals": [ { "kind": "token", "name": "--s4-old", "what": "what to use instead", "decision": "0080" } ],
+  "removals": [ { "kind": "token", "name": "--s4-old", "value": "0", "what": "what to use instead", "decision": "0080" } ],
   "judgment": [ { "id": "2.0.0-x", "decision": "0080", "title": "Short title", "what": "What to review and how", "find": { "classes": [], "attrs": [], "text": ["regex"] } } ],
   "fixed": [84, 85]
 }
@@ -97,8 +99,11 @@ Kinds: `class`, `token`, `attr`, `value` (`data-x=v`), `api`, `event`, `icon`, `
 `skill`, `url` (a prefix). `fixed` lists the issue numbers fixed in that version, so the script can point at
 workarounds that may go.
 
-**The policy** (`docs/framework.md`, Versioning): an old name keeps working as an alias for at least one minor version
-and is listed as a rename with `"alias": true`; every removal of a public name needs a migration entry.
+**The policy** (`docs/framework.md`, Versioning; decision 0136): every removal or rename of a public name needs a migration
+entry. A minor release may remove or move a public name when `upgrade.mjs` migrates apps over automatically (a rename, a
+name moved to a pack, a removed token with its `"value"`), proven by `npm run test:upgrade`. A removal it cannot migrate
+waits for a major: the old name keeps working as an alias for at least one minor version first, listed as a rename with
+`"alias": true` or under "Deprecated".
 `npm run check` (`scripts/check-api.mjs`) compares the public API (`components/api.json`, written by the build from
 `scripts/api.mjs`) with the last release's snapshot and fails when a name is gone without an entry, when a rename points
 at a name that does not exist, or when a released file changed.

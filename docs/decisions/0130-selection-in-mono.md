@@ -1,7 +1,9 @@
 # 0130: Selection in Mono (2026-12-20)
 
 **Status:** the owner's answers to the Selection in Mono lab (`explore/review-mono-selection.html`, round 133, GitHub #39),
-2026-12-20: question 1 A, question 2 not answered, question 3 A. Built in round 137. Refines
+2026-12-20: question 1 A, question 2 not answered, question 3 A. Built in round 137. **Amended by [0136](0136-removals-that-migrate-and-a-lighter-dark-gray.md)
+(the owner, 2026-12-23): the dark gray is #a6a6a6, not #a1a1a1, so it stands 3:1 or more from the nav bar's glass over a
+white backdrop (3.02:1; words 7.93:1). The numbers below are round 137's; 0136 has today's.** Refines
 [0124](0124-one-selection-language.md) (accent for where you are, black for what you pick) for Mono, the default with no
 accent, and [0113](0113-navigation-you-can-see.md)'s monochrome highlight. Confirms [0125](0125-a-pick-you-can-see-on-glass.md).
 
@@ -44,7 +46,7 @@ from the filled button. On the nav bar's glass (75% `surface-container`, over a 
 every backdrop lies between): light 6.93:1 over white and 3.67:1 over black; dark 6.94:1 over black and **2.84:1 over white**.
 That last case (dark mode, a pure white picture right under the bar) is the one place the gray stands under 3:1 from what is
 around it; the pill's own words keep 7.47:1. A gray of #a6a6a6 would reach 3.02:1 there (2.08:1 from a pick, words 7.93:1);
-the owner's choice, #a1a1a1, is kept until the owner says otherwise.
+the owner's choice, #a1a1a1, is kept until the owner says otherwise. (2026-12-23: the owner chose #a6a6a6; decision 0136.)
 
 ## Question 2: standalone toggles
 Not answered. Nothing changes: a neutral tonal toggle still inverts, an accent tonal toggle presses to `secondary`. The question

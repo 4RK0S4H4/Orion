@@ -39,8 +39,9 @@ The owner, 2026-11-25: "let's be realistic, I don't want this to be a never endi
      **Orion is now in maintenance.** Round 0069 (2026-12-09) builds the owner's own request from the Dialogs and Motion lab:
      decisions 0090 (anchored questions) and 0091 (Emerge) as 1.3.0, unreleased.
   5. **Maintenance (current stage, since 1.2.0).** Releases since: 1.3.0, 2.0.0, 2.0.1, 2.0.2, 2.1.0, 2.2.0 (2026-12-19),
-     which closed the owner's plan of 2026-12-19 (GitHub #18 to #33, rounds 116 to 127), and **2.2.1 (2026-12-20)**, a pick you
-     can see on glass (round 129, decision 0125). Work still comes only from `from-app`
+     which closed the owner's plan of 2026-12-19 (GitHub #18 to #33, rounds 116 to 127), 2.2.1 (2026-12-20), a pick you
+     can see on glass (round 129, decision 0125), and **2.3.0 (2026-12-23)**, the owner's plan of 2026-12-20 (GitHub #34 to
+     #40, rounds 130 to 144, decisions 0126 to 0136). Work still comes only from `from-app`
      issues and the owner's own requests; the open questions for the owner are in `NEXT.md`.
 - **The hard cap.** An area still under 10 after review 7 has its leftover items written down as known limits, and 1.2.0 (or
   2.0) ships anyway.
@@ -180,10 +181,11 @@ accessibility, so some scores fell although nothing got worse. Review 5 is [`his
    roomy density and `save` validated (C1). Then review 7 and the dated 1.2.0.
 7. **After the 10s**: Horizon 1 in `ROADMAP.md` (real apps built end to end with the skill), skill evals, a dated
    release 1.2 (`scripts/release.mjs`, no git tag needed, decision 0075) and a re-packaged skill.
-8. **Maintenance — current stage** (2026-12-20): 2.2.0 released (rounds 116 to 127, GitHub #18 to #33), then 2.2.1 (round 129:
-   a row you pick on glass is solid, the inverted neutral, decision 0125). The owner's plan of 2026-12-20 (GitHub #34 to #40)
-   was built in rounds 130 to 143 for 2.3.0, which waits on the versioning answer (#40.3). Next work comes from
-   `from-app` issues and the owner's answers to the open questions in `NEXT.md`.
+8. **Maintenance — current stage** (2026-12-23): 2.2.0 released (rounds 116 to 127, GitHub #18 to #33), then 2.2.1 (round 129:
+   a row you pick on glass is solid, the inverted neutral, decision 0125), then 2.3.0 (2026-12-23): the owner's plan of
+   2026-12-20 (GitHub #34 to #40, rounds 130 to 143), released in round 144 with the owner's two answers (decision 0136: a
+   removal that `upgrade.mjs` migrates may ship in a minor; dark Mono's gray #a6a6a6). Next work comes from `from-app`
+   issues (#41 to #48 are open; the owner works on them later) and the owner's answers to the open questions in `NEXT.md`.
 
 ## Calls we made under the owner's handover (so nobody reopens them by accident)
 

@@ -3,10 +3,10 @@
  "from": "2.1.0",
  "date": null,
  "major": false,
- "summary": "Orion 2.2.0: the legacy token --s4-motion-pattern-unfold-start-scale (the quiet unfold menu style of decision 0018, used by nothing since menus emerge from their button) is removed. Nothing in Orion read it; an app that wrote it in its own stylesheet deletes that line. Rings, milestones, sliders, accordions, toolbars and rewards moved out of the lean core into the new extras pack (decision 0122, GitHub #29): their names are unchanged and the full and site bundles still hold them; the upgrade links orion.extras.min.css and .js on a lean page that uses one, reading the page and the app's own scripts it loads. Selected rows wear the strong neutral instead of the accent tint (decision 0124); Orion does it, and a judgment item points at app CSS that painted its own.",
+ "summary": "Orion 2.2.0: the legacy token --s4-motion-pattern-unfold-start-scale (the quiet unfold menu style of decision 0018, used by nothing since menus emerge from their button) is removed. Nothing in Orion read it; the upgrade writes its old value, 0, wherever an app reads it with var() (since 2.3.0, decision 0136), and an app that declared it deletes that line. Rings, milestones, sliders, accordions, toolbars and rewards moved out of the lean core into the new extras pack (decision 0122, GitHub #29): their names are unchanged and the full and site bundles still hold them; the upgrade links orion.extras.min.css and .js on a lean page that uses one, reading the page and the app's own scripts it loads. Selected rows wear the strong neutral instead of the accent tint (decision 0124); Orion does it, and a judgment item points at app CSS that painted its own.",
  "renames": [],
  "removals": [
-  { "kind": "token", "name": "--s4-motion-pattern-unfold-start-scale", "decision": "0018", "what": "Removed in 2.2.0 (GitHub #33). It was marked Legacy and nothing in Orion read it: menus emerge out of their button (decision 0091). Delete the declaration or the var() that reads it; there is no replacement" }
+  { "kind": "token", "name": "--s4-motion-pattern-unfold-start-scale", "decision": "0018", "value": "0", "what": "Removed in 2.2.0 (GitHub #33). It was marked Legacy and nothing in Orion read it: menus emerge out of their button (decision 0091). There is no replacement token: upgrade.mjs writes its old value, 0, wherever the app reads it with var() (since 2.3.0, decision 0136); delete any declaration of it by hand" }
  ],
  "judgment": [
   {

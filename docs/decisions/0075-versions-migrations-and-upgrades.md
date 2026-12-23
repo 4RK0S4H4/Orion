@@ -1,6 +1,6 @@
 # 0075: Versions, migrations and "update to latest Orion" (2026-11-23)
 
-**Status:** active (issue 83, the owner's request; our design, the owner can overrule).
+**Status:** active (issue 83, the owner's request; our design, the owner can overrule). **Refined by [0136](0136-removals-that-migrate-and-a-lighter-dark-gray.md) (the owner, 2026-12-23): a minor may remove or move a public name when `upgrade.mjs` migrates apps over automatically; a removal it cannot migrate waits for a major after at least one minor as an alias.**
 
 The owner: "I want this design language to be easily used to update apps to the latest version. make sure this repo and
 skill makes that possible, maybe versioning, idk, you can figure it out. like if I make an app using orion 2.0, but then I

@@ -142,15 +142,18 @@ stale: fix this page. Where this page and the code disagree, see [Discrepancies]
     fill in place with State, a menu's radio item included. Every fill that moves carries its label (0112, 0114). The page
     checker fails a row tinted with the accent, under 1.8:1 from what it sits on, with words under 7:1 (4.5 on a tinted or
     raised surface), and a row kind whose fill changes with no State (`bad-row-tint.html`, `bad-menu-instant.html`).
-  - **Selection in Mono** [0130, the owner's A]: with no accent, where you are takes a mid gray, `--s4-color-current`
-    (#535353 light, #a1a1a1 dark, `on-surface` at 74% and 66% into the page; words and icons `--s4-color-on-current`, the
+  - **Selection in Mono** [0130, the owner's A; 0136]: with no accent, where you are takes a mid gray, `--s4-color-current`
+    (#535353 light, #a6a6a6 dark, `on-surface` at 74% and 68% into the page; words and icons `--s4-color-on-current`, the
     page's white or black): the nav bar's and rail's highlight, the current step and the current page. What you pick stays
     black (the inverted pill: button groups, chips, pressed toggles, picked rows) and so does the filled main button. Where
-    you are stands 1.77:1 (light) and 2.21:1 (dark) from a pick, 2.73 and 2.58:1 from the filled button (it was 1.21 and
-    1.27:1), 7.69 and 7.47:1 from the page, 6.69 and 6.45:1 from the bar, its words 7.69 and 7.47:1 on it. A seed writes
+    you are stands 1.77:1 (light) and 2.08:1 (dark) from a pick, 2.73 and 2.43:1 from the filled button (it was 1.21 and
+    1.27:1), 7.69 and 7.93:1 from the page, 6.69 and 6.85:1 from the bar, its words 7.69 and 7.93:1 on it, and 3:1 or more
+    from the nav bar's glass over a pure white or black backdrop (light 6.93 and 3.67:1, dark 3.02 and 7.36:1; the owner
+    lightened dark's gray from round 137's #a1a1a1, 2.84:1 over white, decision 0136). A seed writes
     both tokens as `initial`, so with an accent nothing changes: the navigation takes the accent's highlight, the current step
     `primary` and the current page `inverse-surface`, as before. `check:accent` holds 1.5:1 from a pick and from the filled
-    button and 3:1 from a page or pane in every mode (the old `primary-container` pill fails); the page checker fails, in
+    button and 3:1 from a page or pane in every mode (the old `primary-container` pill fails) and 3:1 from the nav bar's glass
+    over white and black in light and dark (#a1a1a1 fails); the page checker fails, in
     Mono, a current destination, step or page under 1.5:1 from either (`bad-mono-place.html`). Standalone pressed toggles
     (the lab's question 2) are still open: unchanged.
   - The open row beside its detail and the picked day beside its pane are neutral; `data-split-open` rows wear the rows'
@@ -1161,13 +1164,15 @@ purpose. Everything below lives in `base.css` (core, site and tokens bundles) un
   `tests/speed.mjs`), so a twofold regression fails; the known-bad `tests/fixtures/bad-speed-thrash.html` must fail them, on
   input to next paint too. [0116, 0126]
 
-## 16. Versions and upgrades [0075]
+## 16. Versions and upgrades [0075, 0136]
 
 - `package.json` is the one version: the build writes `S4.version`, banners and every template's `<meta name="orion">`;
   never edit them by hand.
 - Every public rename or removal has an entry in `migrations/<version>.json` (renames, removals, judgment items with their
-  decision, `fixed` issues, `fixed_github` numbers); an old name stays an alias for at least one minor version
-  (`"alias": true`). `npm run check:api` fails a public name gone without an entry and any change under `releases/`.
+  decision, `fixed` issues, `fixed_github` numbers). A minor may remove or move a public name when `upgrade.mjs` migrates
+  apps over automatically (a rename, a move to a pack, a removed token with its `"value"`), proven by `test:upgrade`; a
+  removal it cannot migrate waits for a major, the old name an alias for at least one minor version first (`"alias": true`).
+  [0136] `npm run check:api` fails a public name gone without an entry and any change under `releases/`.
 - `releases/<version>/` is immutable, cut with `node scripts/release.mjs` once the CHANGELOG entry is dated; then build
   and re-package the skill.
 - Apps keep `orion.json` and upgrade with `skill/orion/scripts/upgrade.mjs` (`docs/upgrading.md`); `npm run test:upgrade`

@@ -1,7 +1,7 @@
 /* Daybook's service worker (setup.md, "An app people install": the app's own file; cache the page, the app's files and
    the Orion files it links, then the network). The cache name carries the Orion version and the app's own version, so
    an Orion update never serves old files: bump APP when any file here changes. */
-var ORION = '2.2.1', APP = '1';
+var ORION = '2.3.0', APP = '1';
 var CACHE = 'daybook-' + APP + '-orion-' + ORION;
 var FILES = [
   './', 'index.html', 'app.js', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png',

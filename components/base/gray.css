@@ -43,7 +43,7 @@
     @media screen and (prefers-color-scheme: dark) {
       :where(:root[data-gray="warm"]:not([data-contrast="high"]):not([data-theme="light"])) {
         --s4-color-control: #787878;
-        --s4-color-current: #a1a1a1;
+        --s4-color-current: #a6a6a6;
         --s4-color-on-current: #0e0e0e;
         --md-sys-color-primary: #ffffff;
         --md-sys-color-on-primary: #1b1b1b;
@@ -95,7 +95,7 @@
     @media screen {
       :where(:root[data-gray="warm"]:not([data-contrast="high"])[data-theme="dark"]) {
         --s4-color-control: #787878;
-        --s4-color-current: #a1a1a1;
+        --s4-color-current: #a6a6a6;
         --s4-color-on-current: #0e0e0e;
         --md-sys-color-primary: #ffffff;
         --md-sys-color-on-primary: #1b1b1b;
@@ -186,7 +186,7 @@
     @media screen and (prefers-color-scheme: dark) {
       :where(:root[data-gray="cool"]:not([data-contrast="high"]):not([data-theme="light"])) {
         --s4-color-control: #787878;
-        --s4-color-current: #a1a1a1;
+        --s4-color-current: #a6a6a6;
         --s4-color-on-current: #0e0e0e;
         --md-sys-color-primary: #ffffff;
         --md-sys-color-on-primary: #1b1b1b;
@@ -238,7 +238,7 @@
     @media screen {
       :where(:root[data-gray="cool"]:not([data-contrast="high"])[data-theme="dark"]) {
         --s4-color-control: #787878;
-        --s4-color-current: #a1a1a1;
+        --s4-color-current: #a6a6a6;
         --s4-color-on-current: #0e0e0e;
         --md-sys-color-primary: #ffffff;
         --md-sys-color-on-primary: #1b1b1b;
@@ -292,7 +292,7 @@
     @scope ([data-gray="warm"]) {
       :where(:root:not([data-contrast="high"]) :scope, :root:not([data-contrast="high"]) :scope [data-theme], :scope:not([data-contrast="high"]):root [data-theme]) {
         --s4-color-control: light-dark(#89847e, #787878);
-        --s4-color-current: light-dark(#57524d, #a1a1a1);
+        --s4-color-current: light-dark(#57524d, #a6a6a6);
         --md-sys-color-on-primary: light-dark(#e7e1da, #1b1b1b);
         --md-sys-color-primary-container: light-dark(#3f3a35, #d4d4d4);
         --md-sys-color-inverse-primary: light-dark(#cbc5bf, #5e5e5e);
@@ -346,7 +346,7 @@
     @scope ([data-gray="cool"]) {
       :where(:root:not([data-contrast="high"]) :scope, :root:not([data-contrast="high"]) :scope [data-theme], :scope:not([data-contrast="high"]):root [data-theme]) {
         --s4-color-control: light-dark(#81868c, #787878);
-        --s4-color-current: light-dark(#4f5359, #a1a1a1);
+        --s4-color-current: light-dark(#4f5359, #a6a6a6);
         --md-sys-color-on-primary: light-dark(#dde3ea, #1b1b1b);
         --md-sys-color-primary-container: light-dark(#373b41, #d4d4d4);
         --md-sys-color-inverse-primary: light-dark(#c1c7cd, #5e5e5e);
@@ -400,7 +400,7 @@
     @scope ([data-gray="pure"]) {
       :where(:root:not([data-contrast="high"]) :scope, :root:not([data-contrast="high"]) :scope [data-theme], :scope:not([data-contrast="high"]):root [data-theme]) {
         --s4-color-control: light-dark(#858585, #787878);
-        --s4-color-current: light-dark(#535353, #a1a1a1);
+        --s4-color-current: light-dark(#535353, #a6a6a6);
         --md-sys-color-on-primary: light-dark(#e2e2e2, #1b1b1b);
         --md-sys-color-primary-container: light-dark(#3b3b3b, #d4d4d4);
         --md-sys-color-inverse-primary: light-dark(#c6c6c6, #5e5e5e);
