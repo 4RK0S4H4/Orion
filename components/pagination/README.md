@@ -1,6 +1,6 @@
 # Pagination
 
-Move between pages of a long list or table. Circles, filled; the current page is filled inverse.
+Move between pages of a long list or table. Circles, filled; the current page is filled inverse (in Mono, with no accent, the where-you-are gray `--s4-color-current`, decision 0130).
 
 ```html
 <nav class="s4-pagination" aria-label="Pagination">
@@ -25,4 +25,4 @@ Move between pages of a long list or table. Circles, filled; the current page is
 
 **Accessibility:** A `<nav>` with a label; icon items need `aria-label`; the current page has `aria-current="page"`.
 
-**Tokens:** surface-container roles, `on-surface`, `on-surface-variant`, shape `full` and `large`, spacing `--s4-space-*`, spring tokens. No outlines (decision 0023).
+**Tokens:** the current page `inverse-surface` with `inverse-on-surface`, in Mono `--s4-color-current` with `--s4-color-on-current` (decision 0130); surface-container roles, `on-surface`, `on-surface-variant`, shape `full` and `large`, spacing `--s4-space-*`, spring tokens. No outlines (decision 0023).

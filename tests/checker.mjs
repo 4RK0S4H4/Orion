@@ -88,6 +88,7 @@
      bad-link-unstyled / bad-tap-flash / bad-autofill-box / bad-modal-scroll / bad-scroll-shift.html  the browser's own parts
                         showing through: a link in its blue, a tap flash, the autofill square, a page scrolling behind its
                         question, a page shifting 15px between views with scrollbars on (decision 0127)
+     bad-mono-place.html  in Mono, the nav highlight, the current step and the current page in the near-black of a pick (decision 0130)
      bad-glass-pick-disabled.html  a disabled pick on glass with dimmed on-surface words, dark on dark (decision 0127, GitHub #40)
      loud-title-tooltip / loud-native-bubble / loud-native-controls.html  title="" on Orion controls, a plain form with the
                         browser's bubbles, a raw progress and meter (warnings, decision 0127)
@@ -213,6 +214,9 @@ const CASES = [
   ['bad-glass-pick-thin.html', /the selected menu item "Due Date" sits on glass in a see-through fill[^\n]*decision 0125/, 'a row picked on glass in the thin tint (decision 0125)'],
   ['bad-glass-pick-faint.html', /the selected menu item "Due Date" is only [\d.]+:1 from the glass around it over the worst backdrop[^\n]*decision 0125/, 'a row picked on glass that the glass reaches (decision 0125)'],
   ['bad-glass-pick-faint.html', /the selected menu item "Due Date" has its words only [\d.]+:1 on its solid fill on glass[^\n]*decision 0125/, 'a row picked on glass whose words miss 7:1 (decision 0125)'],
+  ['bad-mono-place.html', /in Mono the current destination "Bills" is only [\d.]+:1 from (a pick|the filled main button)[^\n]*decision 0130/, 'in Mono a nav highlight painted the black of a pick (decision 0130)'],
+  ['bad-mono-place.html', /in Mono the current step "2[^"]*" is only [\d.]+:1 from (a pick|the filled main button)[^\n]*decision 0130/, 'in Mono a current step painted the black of a pick (decision 0130)'],
+  ['bad-mono-place.html', /in Mono the current page "2" is only [\d.]+:1 from (a pick|the filled main button)[^\n]*decision 0130/, 'in Mono a current page painted the black of a pick (decision 0130)'],
   ['bad-button-sharp.html', /button\.s4-button \("Square"\) has sharp corners \(0px\)/, 'a square button with 0px corners (decision 0023)'],
   ['bad-button-sharp.html', /button\.s4-button \("Autopay"\) has sharp corners \(0px\)/, 'a pressed toggle with 0px corners (decision 0023)'],
   ['bad-nav-ring-under.html', /the current destination "Bills" is a stack of its own \(isolation isolate[^\n]*never shows/, 'a nav whose focus ring is painted under its highlight (round 127)'],

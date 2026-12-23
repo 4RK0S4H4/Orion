@@ -32,7 +32,7 @@
     transition: background-color var(--s4-motion-state), color var(--s4-motion-state);
   }
   .s4-page::after { content: ""; position: absolute; left: 50%; top: 50%; width: max(100%, var(--s4-size-touch-target)); height: max(100%, var(--s4-size-touch-target)); transform: translate(-50%, -50%); }
-  .s4-page[aria-current] { --_bg: var(--md-sys-color-inverse-surface); --_fg: var(--md-sys-color-inverse-on-surface); }
+  .s4-page[aria-current] { --_bg: var(--s4-color-current, var(--md-sys-color-inverse-surface)); --_fg: var(--s4-color-on-current, var(--md-sys-color-inverse-on-surface)); }   /* in Mono the where-you-are gray (decision 0130) */
   .s4-page[aria-disabled="true"] { --_fg: color-mix(in srgb, var(--md-sys-color-on-surface) calc(var(--md-sys-state-disabled-content-opacity) * 100%), transparent); --_bg: color-mix(in srgb, var(--md-sys-color-on-surface) calc(var(--md-sys-state-disabled-container-opacity) * 100%), transparent); }
   .s4-page-gap { display: inline-grid; place-items: center; min-width: var(--s4-space-6); color: var(--md-sys-color-on-surface-variant); }
   @media (forced-colors: active) { .s4-page { border: 1px solid ButtonText; } .s4-page[aria-current] { background: Highlight; color: HighlightText; } }

@@ -292,6 +292,8 @@
     --s4-color-window-close: #c42b1c;
     --s4-color-on-window-close: #ffffff;
     --s4-color-control: #858585;
+    --s4-color-current: #535353;
+    --s4-color-on-current: #ffffff;
     --s4-syntax-keyword: #7140b0;
     --s4-syntax-string: #06691b;
     --s4-syntax-number: #8d4807;
@@ -542,6 +544,8 @@
       --s4-color-window-close: #c42b1c;
       --s4-color-on-window-close: #ffffff;
       --s4-color-control: #787878;
+      --s4-color-current: #a1a1a1;
+      --s4-color-on-current: #0e0e0e;
       --s4-syntax-keyword: #bb93fe;
       --s4-syntax-string: #65b969;
       --s4-syntax-number: #f28e42;
@@ -633,6 +637,8 @@
       --s4-color-window-close: #c42b1c;
       --s4-color-on-window-close: #ffffff;
       --s4-color-control: #787878;
+      --s4-color-current: #a1a1a1;
+      --s4-color-on-current: #0e0e0e;
       --s4-syntax-keyword: #bb93fe;
       --s4-syntax-string: #65b969;
       --s4-syntax-number: #f28e42;
@@ -723,6 +729,8 @@
     --s4-color-window-close: #c42b1c;
     --s4-color-on-window-close: #ffffff;
     --s4-color-control: #858585;
+    --s4-color-current: #535353;
+    --s4-color-on-current: #ffffff;
     --s4-syntax-keyword: #7140b0;
     --s4-syntax-string: #06691b;
     --s4-syntax-number: #8d4807;
@@ -904,6 +912,8 @@
       --s4-color-warning: #4d3200;
       --s4-color-info: #0a376f;
       --s4-color-control: #5e5e5e;
+      --s4-color-current: #535353;
+      --s4-color-on-current: #ffffff;
       --s4-syntax-keyword: #4e1586;
       --s4-syntax-string: #03410e;
       --s4-syntax-number: #5a2b01;
@@ -985,6 +995,8 @@
     --s4-color-warning: #4d3200;
     --s4-color-info: #0a376f;
     --s4-color-control: #5e5e5e;
+    --s4-color-current: #535353;
+    --s4-color-on-current: #ffffff;
     --s4-syntax-keyword: #4e1586;
     --s4-syntax-string: #03410e;
     --s4-syntax-number: #5a2b01;
@@ -1097,6 +1109,8 @@
       --s4-color-window-close: #c42b1c;
       --s4-color-on-window-close: #ffffff;
       --s4-color-control: #ababab;
+      --s4-color-current: #a1a1a1;
+      --s4-color-on-current: #000000;
       --s4-syntax-keyword: #e4d9fd;
       --s4-syntax-string: #9df29f;
       --s4-syntax-number: #fdd7bd;
@@ -1200,6 +1214,8 @@
       --s4-color-window-close: #c42b1c;
       --s4-color-on-window-close: #ffffff;
       --s4-color-control: #ababab;
+      --s4-color-current: #a1a1a1;
+      --s4-color-on-current: #000000;
       --s4-syntax-keyword: #e4d9fd;
       --s4-syntax-string: #9df29f;
       --s4-syntax-number: #fdd7bd;
@@ -1303,6 +1319,8 @@
       --s4-color-window-close: #c42b1c;
       --s4-color-on-window-close: #ffffff;
       --s4-color-control: #ababab;
+      --s4-color-current: #a1a1a1;
+      --s4-color-on-current: #000000;
       --s4-syntax-keyword: #e4d9fd;
       --s4-syntax-string: #9df29f;
       --s4-syntax-number: #fdd7bd;
@@ -1406,6 +1424,8 @@
       --s4-color-window-close: #c42b1c;
       --s4-color-on-window-close: #ffffff;
       --s4-color-control: #ababab;
+      --s4-color-current: #a1a1a1;
+      --s4-color-on-current: #000000;
       --s4-syntax-keyword: #e4d9fd;
       --s4-syntax-string: #9df29f;
       --s4-syntax-number: #fdd7bd;
