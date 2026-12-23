@@ -71,3 +71,10 @@ landed between the two. The suite now sets and reads in one `evaluate` (round 13
   inside the container query because a container query never styles the container itself. The mark is gone.
 - **Proof.** `tests/regress.mjs` with JavaScript off and on: 80px inside the app body at 390 (the bar's height), 0px at 1280.
 - **Budgets.** app core 40.1 KB css + 37.2 KB js gzip (budgets 44 and 40), site 42.8 + 29.9 (44 and 30); no budget changed.
+
+## Found on the way: a tooltip in a mid-motion picture
+With `tooltip.js` now on the desktop page, one Chromium run reported `mid-motion (menu closing, 0%): something changes at once`
+in a 28 by 9 patch above the title bars' Filter and Share buttons, where their tooltip shows. The page checker already
+leaves out a tooltip that rises under a pointer that stayed put, but it read where the tooltips were before taking each
+picture, so a tip that rose in the two frames between was in the picture and not on the list. `shot()` in
+`skill/orion/scripts/midmotion.mjs` now reads the tooltips again after the picture. Only tooltips are left out, as before.

@@ -620,6 +620,7 @@ async function shot(page, tag = '') {
   if (dir) console.log(`    shot ${shots + 1} ${tag}`);
   const b = await page.screenshot({ caret: 'hide', scale: 'css', ...(dir ? { path: `${dir}/mid-${String(++shots).padStart(3, '0')}.png` } : {}) });
   b.bars = await page.evaluate(scrollbars);   /* where the browser drew its scrollbars in this picture (decision 0127) */
+  tipsSeen = tipsSeen.concat(await page.evaluate(tips));   /* and after: a tip that rose between the read above and the picture is in the picture (round 136) */
   await page.evaluate(freezeLoops, false);
   return b;
 }
