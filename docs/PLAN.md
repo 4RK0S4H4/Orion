@@ -181,7 +181,8 @@ accessibility, so some scores fell although nothing got worse. Review 5 is [`his
 7. **After the 10s**: Horizon 1 in `ROADMAP.md` (real apps built end to end with the skill), skill evals, a dated
    release 1.2 (`scripts/release.mjs`, no git tag needed, decision 0075) and a re-packaged skill.
 8. **Maintenance — current stage** (2026-12-20): 2.2.0 released (rounds 116 to 127, GitHub #18 to #33), then 2.2.1 (round 129:
-   a row you pick on glass is solid, the inverted neutral, decision 0125). Next work comes from
+   a row you pick on glass is solid, the inverted neutral, decision 0125). The owner's plan of 2026-12-20 (GitHub #34 to #40)
+   was built in rounds 130 to 143 for 2.3.0, which waits on the versioning answer (#40.3). Next work comes from
    `from-app` issues and the owner's answers to the open questions in `NEXT.md`.
 
 ## Calls we made under the owner's handover (so nobody reopens them by accident)
@@ -214,5 +215,6 @@ action now. The owner can overrule any of these; otherwise they stand.
 - 2026-12-06 (round 0068, workstream B, branch `round68/b`): review 6's H1, A1, A2, F3, F4 and C1 (issues 160 to 166): the hub at 0 warnings and in `test:pages` with the gallery, a checker warning for accent buttons beside the filled main action (`loud-beside.html`) and a sweep, Parley's commands on a phone, drift, an upgrade report that lists only used removals, roomy and `save` validated. Next: merge with workstream A, publish, review 7.
 - 2026-12-09 (round 0069, branch `round69/liquid`): decisions 0090 and 0091 built as 1.3.0 (Emerge, anchored questions), with checker and suite rules and six fixtures; frames in `docs/issues/img/2026-12-09-emerge-frames.png`. Next: the owner merges, looks on the iPhone, dates 1.3.0.
 - 2026-12-09 (round 0069, branch `round69/merge`): `round69/apps` (framework apps first class, GitHub #4 to #6, #8 to #13, #17; issues 180 to 189) and `round69/liquid` merged; decision 0092 (a checkbox is a rounded square) recorded. Next: the owner reviews Emerge and anchored questions, publish, close GitHub #3 to #17, date 1.3.0.
+- 2026-12-23 (round 143, branch `round143/cleanups`): the rest of the fresh builds' list (decision 0135): the checker fails words cut by a box that clips and every named color in app CSS, shortcut hints hide on touch, one Title Case list shared with `writing.md`, Messages spacing past an app element, a signup that is also a form, stale docs; `NEXT.md` brought up to date for rounds 130 to 143 with the owner's open questions.
 - 2026-12-20 (round 129, branch `round129/glass-pick`): the owner's own request ("clear what you selected ... works for everything") built as decision 0125 and released as 2.2.1 (`releases/2.2.1/`, `migrations/2.2.1.json`, the skill re-packaged). The direction first named (a solid strong neutral) measured 1.00:1 from dark glass over white, so the pick turned to the inverted neutral (5.03:1 at worst); no check mark needed. Open question (a), the faint checked menu item, is answered.
 - 2026-12-19 (round 128, branch `round128/release`): Orion 2.2.0 released (`releases/2.2.0/`, `migrations/2.2.0.json`, the skill re-packaged): the owner's plan of 2026-12-19, GitHub #18 to #33, is done (rounds 116 to 127, decisions 0115 to 0124). Maintenance continues; the open questions for the owner are in `NEXT.md`.

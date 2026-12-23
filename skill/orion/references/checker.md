@@ -8,9 +8,10 @@ reports, or wonder whether a rule is checked at all. Every message names the dec
 
 Run `node <skill>/scripts/check.mjs page.html` (Playwright). It loads the page as a 390px dark phone and a 1280px light
 desktop (every app-shell view, not just the first) and reports console errors, unknown icons, sideways scroll, text below WCAG AA as rendered (including on glass),
-app CSS that breaks the rules (hex colors, `!important`, glass on content, raw durations, bare element
+app CSS that breaks the rules (hex colors and CSS named colors such as `red`, `!important`, glass on content, raw durations, bare element
 selectors), and silent failures: an `s4-` class nothing defines (a misremembered name styles nothing), a word split
-across lines or a box one glyph wide, a part outside its component, window controls short of the window's edges, and the
+across lines or a box one glyph wide, a word cut at the edge of a box that clips (overflow hidden; truncate on purpose with
+an ellipsis or a line clamp, or let the words fit: a small cover sets its title smaller), a part outside its component, window controls short of the window's edges, and the
 same word and overflow checks frozen in the middle of every motion (rail, dialog, panel, menu, expand, page). Look at the two screenshots it saves too. Fix what it reports, run it once more, then hand over.
 
 **No browser here** (decision 0131): the checks that read the page's files run first and are always reported (the CSS lint,

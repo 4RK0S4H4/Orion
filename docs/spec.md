@@ -222,7 +222,9 @@ The guide is `docs/foundations/writing.md` (copied to the skill's `references/wr
   a dialog's headline and a label that is a question included). [0001, 0120]
 - **Title Case:** every word capitalised except, in the middle, a, an, the; and, but, or, nor; and short prepositions (as,
   at, by, for, from, in, into, of, off, on, out, over, per, to, up, via, with, vs). A word that belongs to the verb (Sign In,
-  Set Up) or does another job ("No Letters Yet") is capitalised; names keep their spelling. [0120]
+  Set Up, Catch Up) or does another job ("No Letters Yet") is capitalised; names keep their spelling; a capital letter that
+  is a letter ("A to Z") is not the article. The one list lives in `skill/orion/scripts/titlecase.mjs`, which the page
+  checker and `check:words` share; `check:words` fails when it is not this list word for word. [0120, 0135]
 - **Buttons say what they do:** a verb and its thing, never OK, Yes, No, Submit or Confirm; the same verb from the button
   to the question's answer to the snackbar (Delete Bill, "Delete this bill?" Delete, "Bill deleted"). [0120]
 - **Empty states:** a title, one sentence saying what will appear and how, at most one action. **Errors:** what failed,
@@ -885,6 +887,9 @@ Do, then offer Undo, instead of "Are you sure?".
   and a shell's native menu all read it.
 - `S4.palette` opens with mod+K. The cursor goes into its search field only for the person's own act: the shortcut, or
   their own trusted click on a search button (§12).
+- A control's shortcut hint (`.s4-kbd` in a button, chip, FAB, menu item, `data-cmd` or `data-shortcut` element) is not
+  shown where the pointer is a finger and nothing hovers (`(hover: none) and (pointer: coarse)`); keys written in running
+  text (`.s4-keys`) still show. [0135]
 
 ### The clipboard and layout [0073, 0076]
 - The clipboard is `S4.util.copy(text, { done, fail })` only: it never rejects and says when it could not. Any other
@@ -1194,9 +1199,12 @@ picture that failed outside a fallback frame; fixtures `bad-pieces`, `loud-piece
 Each page at 390 dark and 1280 light. **Fails:** console errors, failed requests, unknown icons, sideways scroll, text below
 AA as rendered (on glass against the worst backdrop), nameless icon-only controls; a button group that swaps panels and
 tabs without panels [0059]; a dialog with one answer or a form [0064]; a dialog or inline confirm that asks "Are you sure?"
-or answers OK, Yes or No [0120]; app CSS with hex/rgb colors, `!important`,
+or answers OK, Yes or No [0120]; app CSS with hex/rgb colors or any CSS named color (transparent, currentColor and system
+colors pass; `bad-named-color.html`) [0135], `!important`,
 hand-written durations or easings, glass on content, bare element selectors; an unknown `s4-` class, a split word or a box
-one glyph wide, a part outside its component, a status drawn as a fill [0065]; a bad dial value [0067]; window controls that
+one glyph wide, a part outside its component, a status drawn as a fill [0065]; a word cut at the edge of a box that clips
+(overflow hidden or clip; an ellipsis, a line clamp, words wholly outside and a scroller's content are not counted;
+`bad-clipped-words.html`, `ok-clipped-words.html`) [0135]; a bad dial value [0067]; window controls that
 are not full cells or whose layers are not inset evenly [0072, 0077]; a split word or sideways scroll mid-motion, glass
 that does not Emerge, grows from the wrong side, scales its words or animates its size [0072, 0091]; an unanchored or
 centred question [0090]; a cursor put in a field by anything but the person [0049, 0087]; a round nav-bar highlight
