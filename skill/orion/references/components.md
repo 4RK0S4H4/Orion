@@ -3061,7 +3061,9 @@ Tapping a day presses it and fires `s4-select` (`{ date, marks }`); show what is
 **Picking a day (decision 0133).** With `data-pick` the month is an inline date chooser: a booking's day beside its times,
 always on screen. The picked day is what you pick, so it wears the inverted neutral (`inverse-surface`) like a picked
 chip, never the accent (one accent job: today keeps the accent). Closed, full and past days are disabled with the
-attributes above. A field that takes a date is still the date picker.
+attributes above. In Mono, where the accent and the pick are both black, a picking month's today takes the
+where-you-are gray (`--s4-color-current`, decision 0130), so today and the picked day never look alike. A field that
+takes a date is still the date picker.
 
 **One week (decision 0107).** `data-week` draws the week holding that day (or this week) as one joined tonal track:
 48 tall days, the title is the range ("December 14 – 20"), the arrows page a week. An icon under a day (`data-icons`, at

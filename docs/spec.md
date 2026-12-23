@@ -703,7 +703,7 @@ Do, then offer Undo, instead of "Are you sure?".
   today the one filled day, a tapped day a neutral selection; a band does not show on a week. **Picking a day** is
   `.s4-month[data-pick]`: a tapped day stays picked, in the inverted neutral of a picked chip (`inverse-surface`), never the
   accent; `data-disabled` (dates), `data-disabled-days` (weekdays) and a full-date `data-min`/`data-max` dim the days that
-  can't be picked (`aria-disabled`, a tap does nothing). [0133] A picture that may be missing
+  can't be picked (`aria-disabled`, a tap does nothing); in Mono its today takes the where-you-are gray (0130). [0133] A picture that may be missing
   or fail is a frame with `data-fallback` (inputs pack) holding the `img` and one quiet tile (`on-surface` 8%, an icon, a word
   where there is room); the photo fades in with State once loaded.
 - `.s4-meter` is a labelled track; `.s4-board` is lanes of cards (Alt+arrows, add in place, never drag-only). [0063]
