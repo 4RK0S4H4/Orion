@@ -982,7 +982,7 @@ purpose. Everything below lives in `base.css` (core, site and tokens bundles) un
   - **Selected text (`::selection`) and `::target-text`:** the accent's selection tone, `secondary-container` with
     `on-secondary-container` words (the owner's lab answer, 0134; decision 0063's pair): a light gray in Mono, the strong
     neutral's gray in dark. It bends 0124's "neutral for what you pick" for selected text only. `check:accent` proves the words
-    4.5:1 on it and the fill 1.15:1 from the page and a pane in every scheme (worst 6.04:1 and 1.16:1); the page checker fails
+    4.5:1 on it and the fill 1.15:1 from the page and a pane in every scheme (worst 6.04:1 and 1.16:1; on a soft page the fill steps 15% toward its words, words worst 4.88:1); the page checker fails
     an app's selection under those and warns on one that is not the theme's. [0134]
   - **The scrollbar (0134, the owner's A):** a thin round pill where you point or scroll, with no track and no arrows. Nothing
     at rest; where the pointer is (the scroller under it and every scroller it sits in) and while a scroller scrolls

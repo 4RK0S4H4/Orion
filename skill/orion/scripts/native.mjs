@@ -159,8 +159,10 @@ function selectionAudit() {
   }
   for (const e of picked) {
     const s = getComputedStyle(e, '::selection'), fill0 = rgba(s.backgroundColor);
-    const tone = (role) => { const probe = document.createElement('span'); probe.style.cssText = `position:absolute;background:var(--md-sys-color-${role})`; e.appendChild(probe); const c = rgba(getComputedStyle(probe).backgroundColor); probe.remove(); return c; };
-    const theme = tone('secondary-container'), grounds = [tone('surface'), tone('surface-container-low')];
+    const tone = (role, at) => { const probe = document.createElement('span'); probe.style.cssText = `position:absolute;background:var(--md-sys-color-${role})`; at.appendChild(probe); const c = rgba(getComputedStyle(probe).backgroundColor); probe.remove(); return c; };
+    /* the theme's tone where the words are; the page and a pane as the page itself has them (a band or a raised surface
+       is not the page) */
+    const theme = tone('secondary-container', e), grounds = [tone('surface', document.body), tone('surface-container-low', document.body)];
     if (fill0[3] === 0) { warnings.push(`selected words in ${name(e)} take the browser's own highlight (system blue, differing per device): Orion paints ::selection in the theme's selection tone (secondary-container with its words); a page that resets it gives the browser's back (decision 0134) (selection color)`); continue; }
     const g = ground(e), fill = over(fill0, g), words = over(rgba(s.color), fill), w = ratio(words, fill), f = ratio(fill, g);
     if (w < 4.5) errors.push(`selected words in ${name(e)} are ${w.toFixed(2)}:1 on their fill (${s.color} on ${s.backgroundColor}), under 4.5:1: a selection must stay readable; Orion's is secondary-container with its own words (decision 0134) (selection faint)`);

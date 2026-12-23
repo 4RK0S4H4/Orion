@@ -56,6 +56,23 @@ measure). A second probe: `-webkit-app-region` is supported in Chromium only; `s
 
    (* one machine's run against another; each column of the probe is one machine, three runs.)
 3. The checker's dial proof needed the new dial's default.
+4. The page checker found selected text you could barely see on a soft page (`data-page="soft"`, the pricing template: 1.12:1)
+   and read a card's or a band's color as the page; on a soft page the fill now steps 15% toward its words (proven in
+   `check:accent`, 139 seeds were 1.10 to 1.13:1), and the checker's rule looks at the page and its panes only. Site pages
+   scroll smoothly, so the checker scrolls a scroller to its top at once before it looks at the pill.
+
+## The scrollbar's cost (`test:speed`, CI, 1280, 4x slower CPU, classic scrollbars, medians of three)
+
+| | Orion's pill | `data-scrollbar="system"` |
+|---|---|---|
+| Showcase: wheel a list | 19 recalculations, 17.0 ms style | 18, 12.0 ms |
+| Showcase: wheel a virtual table | 75, 209.7 ms, 8 layouts | 78, 196.7 ms, 8 layouts |
+| Data table: wheel the table | 70, 500.0 ms, 8 long tasks (701 ms) | 66, 479.5 ms, 8 long tasks (663 ms) |
+| List and detail: pointer across the list | 90, 36.1 ms | 89, 35.0 ms |
+| Docs: keys down the page | 50, 114.3 ms | 50, 101.4 ms |
+
+Held to 1.5 times the system's long task time, style time and count (plus 150 ms, 4 ms and 6; the virtual table's long tasks moved from 3 to 5 between two runs of the same code). The data table's long
+tasks are its own (the same with the system's bar). Every budgeted interaction at 390 stays within its budget.
 
 ## Contrast (Mono, from the tokens; the lab measured the same in Chromium)
 

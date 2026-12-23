@@ -1684,18 +1684,18 @@
   :where(a[href]:not([class^="s4-"], [class*=" s4-"])):active { color: color-mix(in srgb, var(--md-sys-color-primary) 70%, var(--md-sys-color-on-surface)); }
   /* the words you select, and the words a #:~:text= link points at: the accent's selection tone, secondary-container with its
      own words (decision 0134, the owner's lab answer; decision 0063's pair). In Mono a light gray, in dark the strong neutral's
-     gray. It bends 0124's "neutral for what you pick" for selected text only: a passing mark, like the caret. Chromium hands
+     gray; on a soft page (brand.css) a step toward its words, since the tone sits close to that page. It bends 0124's "neutral for what you pick" for selected text only: a passing mark, like the caret. Chromium hands
      a highlight down from parent to child, so it is written on the root and on the regions that bring their own theme (a
      universal ::selection that reads a token made every restyle there redo the children too: about 1.5 times the elements
      per tap, round 142's speed probe); Firefox and Safari read it on each element. Separate rules: a browser that does not
      know ::target-text would drop a list that names it. */
   @supports (-webkit-app-region: drag) {
-    :where(:root, [data-theme], [data-accent], [data-surfaces], [data-contrast])::selection { background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }
-    :where(:root, [data-theme], [data-accent], [data-surfaces], [data-contrast])::target-text { background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }
+    :where(:root, [data-theme], [data-accent], [data-surfaces], [data-contrast], [data-page])::selection { background: var(--_s4-sel, var(--md-sys-color-secondary-container)); color: var(--md-sys-color-on-secondary-container); }
+    :where(:root, [data-theme], [data-accent], [data-surfaces], [data-contrast], [data-page])::target-text { background: var(--_s4-sel, var(--md-sys-color-secondary-container)); color: var(--md-sys-color-on-secondary-container); }
   }
   @supports not (-webkit-app-region: drag) {
-    ::selection { background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }
-    ::target-text { background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }
+    ::selection { background: var(--_s4-sel, var(--md-sys-color-secondary-container)); color: var(--md-sys-color-on-secondary-container); }
+    ::target-text { background: var(--_s4-sel, var(--md-sys-color-secondary-container)); color: var(--md-sys-color-on-secondary-container); }
   }
 
   /* ---------- the scrollbar (decision 0134, the owner's lab answer A: a thin pill where you point or scroll) ----------
@@ -2896,6 +2896,7 @@
         --md-sys-color-surface: var(--md-sys-color-surface-container);
         --md-sys-color-background: var(--md-sys-color-surface-container);
         --md-sys-color-surface-container-low: var(--md-sys-color-surface-container-lowest);
+        --_s4-sel: color-mix(in srgb, var(--md-sys-color-secondary-container) 85%, var(--md-sys-color-on-secondary-container));   /* selected text a step firmer: the selection tone sits close to a soft page (decision 0134) */
       }
     }
   }
@@ -2905,6 +2906,7 @@
         --md-sys-color-surface: var(--md-sys-color-surface-container);
         --md-sys-color-background: var(--md-sys-color-surface-container);
         --md-sys-color-surface-container-low: var(--md-sys-color-surface-container-lowest);
+        --_s4-sel: color-mix(in srgb, var(--md-sys-color-secondary-container) 85%, var(--md-sys-color-on-secondary-container));   /* selected text a step firmer: the selection tone sits close to a soft page (decision 0134) */
       }
     }
   }

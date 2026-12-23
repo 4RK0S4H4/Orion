@@ -63,7 +63,10 @@ what you pick" for selected text only. Extends [0127](0127-the-browsers-own-part
   chips, menus and tables keep 0124's neutral.
 - **Readable.** `check:accent` proves the pair in every seed and variant, tinted, and Mono in the four modes: the words at worst
   6.04:1 on the fill (4.5 needed) and the fill at worst 1.16:1 from the page or a pane (1.15 needed, light amber tonal tinted);
-  a container tone as the fill (1.11:1) is the known-bad. In Mono: words 12.34:1 light, 8.19:1 dark, 9.00:1 high contrast,
+  a container tone as the fill (1.11:1) is the known-bad. **On a soft page** (`data-page="soft"`: the page is
+  `surface-container`, panes `surface-container-lowest`) the tone sat 1.10 to 1.13:1 from the page with 139 seeds (the page
+  checker found it on the pricing template), so there the fill steps 15% toward its words (`--_s4-sel`, brand.css): it is
+  proven on those grounds too, words at worst 4.88:1. In Mono: words 12.34:1 light, 8.19:1 dark, 9.00:1 high contrast,
   11.05:1 dark high contrast; the fill 1.45, 2.01, 8.55 and 10.43:1 from the page. On glass the pair is its own (an opaque
   fill with its own words), so the words keep those numbers; the fill stands 1.31 to 1.44:1 from light glass and 1.31 to 1.87:1
   from dark glass over a white and a black backdrop.

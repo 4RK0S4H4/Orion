@@ -214,6 +214,7 @@
         --md-sys-color-surface: var(--md-sys-color-surface-container);
         --md-sys-color-background: var(--md-sys-color-surface-container);
         --md-sys-color-surface-container-low: var(--md-sys-color-surface-container-lowest);
+        --_s4-sel: color-mix(in srgb, var(--md-sys-color-secondary-container) 85%, var(--md-sys-color-on-secondary-container));   /* selected text a step firmer: the selection tone sits close to a soft page (decision 0134) */
       }
     }
   }
@@ -223,6 +224,7 @@
         --md-sys-color-surface: var(--md-sys-color-surface-container);
         --md-sys-color-background: var(--md-sys-color-surface-container);
         --md-sys-color-surface-container-low: var(--md-sys-color-surface-container-lowest);
+        --_s4-sel: color-mix(in srgb, var(--md-sys-color-secondary-container) 85%, var(--md-sys-color-on-secondary-container));   /* selected text a step firmer: the selection tone sits close to a soft page (decision 0134) */
       }
     }
   }

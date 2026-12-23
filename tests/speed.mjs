@@ -386,8 +386,8 @@ for (const cond of CONDITIONS) {
    Orion's scrollbar is CSS on the native scrollbar (no script scrollbar) and one passive scroll listener (app.js). Measured where
    it shows: Chromium drawing a desktop's classic scrollbars, 1280 wide, 4x slower CPU; the same wheel turns, key presses and a
    pointer sweep across a list, once with Orion's pill and once with data-scrollbar="system" on <html> (the browser's own bar,
-   the dial). Medians of three runs each. Held: no more long tasks than the system's run, and style recalculation time (and
-   count) at most 1.5 times the system's plus a floor (4 ms, 6 recalculations), so a scrollbar that makes scrolling restyle the
+   the dial). Medians of three runs each. Held: long task time, style recalculation time and count at most 1.5 times the
+   system's plus a floor (150 ms, 4 ms, 6 recalculations; a virtual table's long tasks move by one or two from run to run), so a scrollbar that makes scrolling restyle the
    page fails. */
 const SCROLL_PAIRS = [
   { id: 'showcase: wheel a list', page: 'demo/index.html', kind: 'wheel', setup: (p) => go(p, 'home'), target: (p) => find(p, '#note-list') },
@@ -435,7 +435,7 @@ if (SCROLL_PAIRS.length && (!args.conditions || CONDITIONS.some((c) => c.id === 
     const o = got.orion, sy = got.system;
     if (!o || !sy) { console.log(`  skip  ${x.id}: not measured`); continue; }
     const over = [];
-    if (o.longN > sy.longN) over.push(`${o.longN} long tasks > the system's ${sy.longN}`);
+    if (o.longMs > sy.longMs * 1.5 + 150) over.push(`long tasks ${Math.round(o.longMs)} ms > 1.5 x the system's ${Math.round(sy.longMs)} ms + 150`);
     if (o.styleMs > sy.styleMs * 1.5 + 4) over.push(`style time ${o.styleMs.toFixed(1)} ms > 1.5 x the system's ${sy.styleMs.toFixed(1)} ms + 4`);
     if (o.styles > sy.styles * 1.5 + 6) over.push(`${o.styles} style recalculations > 1.5 x the system's ${sy.styles} + 6`);
     const line = (m) => `${m.styles} recalcs, ${m.styleMs.toFixed(1)} ms style, ${m.layouts} layouts, ${m.longN} long tasks (${Math.round(m.longMs)} ms)`;
