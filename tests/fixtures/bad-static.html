@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Known Bad: Static Checks</title>
+<!-- Known-bad fixture (round 138, GitHub #40). tests/static.mjs runs the page checker on it with no browser (--static, and
+     with no Chromium) and expects every static check to report: a hex color, an invented token, a direct clipboard call, an
+     unknown class and an unknown icon read from the markup, and a date field on the lean core without the inputs pack.
+     Never "fix" it: it exists to prove the static half runs without a browser. -->
+<link rel="stylesheet" href="../../components/orion.core.min.css">
+<style>
+  .bs-note { color: #ff0000; padding: var(--s4-made-up-gap); }
+</style>
+</head>
+<body>
+<main class="s4-content" style="padding: 16px">
+  <h1>Static</h1>
+  <div class="s4-card"><div class="s4-card-content"><p class="bs-note">A part name nothing defines.</p></div></div>
+  <p><span class="s4-icon" data-icon="chek"></span> An icon name no icon file has.</p>
+  <div class="s4-text-field"><label for="bs-due">Due</label><input id="bs-due" type="date"></div>
+  <button class="s4-button" type="button" id="bs-copy">Copy</button>
+</main>
+<script src="../../components/assets/icons-app.js"></script>
+<script src="../../components/orion.core.min.js"></script>
+<script>
+  document.getElementById('bs-copy').addEventListener('click', () => navigator.clipboard.writeText('x'));
+</script>
+</body>
+</html>

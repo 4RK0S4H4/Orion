@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Known Good: Packs a Page Uses</title>
+<!-- Known-good fixture (round 138, GitHub #40). A lean page on the core with the data and inputs packs. tests/static.mjs (no
+     browser) and tests/checker.mjs (the browser pass) expect no "lean bundle" message: the week strip's data-icons puts an
+     icon under a day (not an icon set switch, so icons-app.js is right), and the date field is the inputs pack's date
+     picker, so the inputs pack is used, not "linked but unused". -->
+<link rel="stylesheet" href="../../components/orion.core.min.css">
+<link rel="stylesheet" href="../../components/orion.data.min.css">
+<link rel="stylesheet" href="../../components/orion.inputs.min.css">
+</head>
+<body>
+<main class="s4-content" style="padding: 16px">
+  <h1 class="s4-headline-medium">This Week</h1>
+  <div class="s4-month" data-week data-month="2026-12" data-today="2026-12-23" aria-label="This week"
+       data-icons='{"2026-12-21":"check","2026-12-22":"check"}' data-mark-labels='{"check":"Every habit done"}'></div>
+  <div class="s4-text-field"><label for="op-due">Next Review</label><input id="op-due" type="date" value="2026-12-30"></div>
+</main>
+<script src="../../components/assets/icons-app.js"></script>
+<script src="../../components/orion.core.min.js"></script>
+<script src="../../components/orion.data.min.js"></script>
+<script src="../../components/orion.inputs.min.js"></script>
+</body>
+</html>

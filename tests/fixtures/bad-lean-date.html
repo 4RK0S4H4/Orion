@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Known Bad: Date Field Without Its Pack</title>
+<!-- Known-bad fixture (round 138, GitHub #40). tests/checker.mjs and tests/static.mjs expect the page checker to FAIL this lean
+     page: an <input type="date"> in a text field is the inputs pack's date picker, and the page links only the core. Without
+     the pack the browser's own date control comes back. Never "fix" it: it exists to prove the rule fires. -->
+<link rel="stylesheet" href="../../components/orion.core.min.css">
+</head>
+<body>
+<main class="s4-content" style="padding: 16px">
+  <h1 class="s4-headline-medium">Trip</h1>
+  <div class="s4-text-field"><label for="bl-leaving">Leaving</label><input id="bl-leaving" type="date" value="2026-12-24"></div>
+</main>
+<script src="../../components/assets/icons-app.js"></script>
+<script src="../../components/orion.core.min.js"></script>
+</body>
+</html>
