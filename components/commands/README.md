@@ -36,6 +36,7 @@ S4.commands.menu('row-menu', ['edit.copy', 'edit.rename', '-', 'edit.delete']); 
 | `enabled()` | False greys it out everywhere and stops its shortcut |
 | `type: 'check' \| 'radio'`, `checked()`, `radio` | A check item, or one of a radio group (`radio` names the group) |
 | `palette: false` | Keep it out of the palette (radio items, recent files) |
+| `paletteLabel` | A check or radio command's words in the palette, where its state does not show (a string, or a function that returns one): `Word Wrap` in the menu, `paletteLabel: () => wrap ? 'Turn Word Wrap Off' : 'Turn Word Wrap On'` in the palette |
 
 | Menu item form | What |
 |---|---|
@@ -55,7 +56,7 @@ S4.commands.menu('row-menu', ['edit.copy', 'edit.rename', '-', 'edit.delete']); 
 | `S4.commands.native(name)` | The menu as plain data (`{ label, submenu }`, `{ id, label, accelerator, enabled, type, checked }`, `{ type: 'separator' }`) with Electron-style accelerators (`CmdOrCtrl+S`), for a shell's native menu (see the Orion repo's `examples/`, not in the skill) |
 | `S4.commands.accelerator('mod+s')` | `CmdOrCtrl+S` |
 | `[data-cmd="id"]` | Clicking runs it; label, disabled, `aria-pressed` (check commands) and an empty `<kbd class="s4-kbd">` follow the command |
-| `[data-cmd][data-cmd-plain]` | Runs a check command without showing its state: a panel's own Close button (it runs `view.inspector` but is an action, not a pressed toggle in the accent) |
+| `[data-cmd][data-cmd-plain]` | Runs a check or radio command without showing its state. A button with `data-cmd` naming a check or radio command becomes a pressed toggle (`aria-pressed` follows `checked()`), which is right for a toolbar's Bold and wrong for a button that only goes somewhere: a panel's own Close button (it runs `view.inspector`), or a status bar button that runs a radio command such as `go.inbox`. Give those `data-cmd-plain` |
 | Events on `document` | `s4-command { command, context }` after one runs; `s4-commands` when the list or a state changed |
 
 **When to use:** every app with more than a handful of actions, and every desktop app. Write the app's actions once

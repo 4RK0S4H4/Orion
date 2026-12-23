@@ -17,7 +17,7 @@
 <script>(function (k) { try { var t = JSON.parse(localStorage.getItem(k) || 'null'); if (t && t.mode && t.mode !== 'system') document.documentElement.dataset.theme = t.mode; } catch (e) {} })('overhang-theme');</script>
 <link rel="preload" href="../components/assets/inter-app.woff2?v=2c7b6d7" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../components/orion.core.min.css?v=717b65c">
-<link rel="stylesheet" href="brand/sign-in.css?v=30261fd">
+<link rel="stylesheet" href="brand/sign-in.css?v=83026c1">
 <style>
   /* Overhang's own layout and elements: tokens only; nothing here restyles an Orion component */
   .oh-door { display: grid; gap: var(--s4-space-6); padding-block: var(--s4-space-2) var(--s4-space-8); grid-template-areas: "wall" "form" "tonight"; }
@@ -156,7 +156,7 @@
 <script>
 /* Overhang's brand, under its own key: magenta over the dials set on <html>. */
 var CONDENSED = getComputedStyle(document.documentElement).getPropertyValue('--md-ref-typeface-brand').trim();
-S4.theme.restore('overhang-theme', { mode: 'system', seed: '#c8236b', energy: 'lively', display: CONDENSED });
+S4.theme.restore('overhang-theme', { mode: 'system', seed: '#c8236b', energy: 'lively', display: CONDENSED }, { only: ['mode'] });
 
 var $ = function (id) { return document.getElementById(id); };
 

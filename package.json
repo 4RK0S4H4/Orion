@@ -26,7 +26,7 @@
     "check:charts": "node scripts/check-charts.mjs",
     "check:motion": "node scripts/check-motion.mjs",
     "check:springs": "node scripts/check-springs.mjs --self-test",
-    "test": "npm run test:suite && npm run test:pages && npm run test:reach && npm run test:layout && npm run test:checker && npm run test:back && npm run test:regress && npm run test:lean && npm run test:upgrade && npm run test:network && npm run test:copy && npm run test:chip && npm run test:group && npm run test:navlabels && npm run test:follow && npm run test:face && npm run test:fit && npm run test:speed && npm run test:charts && npm run test:sitephone && npm run test:builds",
+    "test": "npm run test:suite && npm run test:pages && npm run test:reach && npm run test:layout && npm run test:checker && npm run test:back && npm run test:regress && npm run test:lean && npm run test:upgrade && npm run test:network && npm run test:copy && npm run test:chip && npm run test:group && npm run test:navlabels && npm run test:follow && npm run test:face && npm run test:fit && npm run test:speed && npm run test:charts && npm run test:sitephone && npm run test:builds && npm run test:static",
     "test:suite": "node tests/suite.mjs",
     "test:shard": "node tests/shard.mjs",
     "test:reach": "node tests/reach.mjs",
@@ -43,6 +43,7 @@
     "check:font": "node scripts/check-font.mjs",
     "check:clipboard": "node scripts/check-clipboard.mjs",
     "check:api": "node scripts/check-api.mjs",
+    "check:skill-links": "node scripts/check-skill-links.mjs",
     "release": "node scripts/release.mjs",
     "test:upgrade": "node tests/upgrade.mjs",
     "test:copy": "node tests/copy.mjs",
@@ -55,6 +56,7 @@
     "test:speed": "node tests/speed.mjs",
     "test:charts": "node tests/charts.mjs",
     "test:sitephone": "node tests/site-phone.mjs",
-    "test:builds": "node tests/builds.mjs"
+    "test:builds": "node tests/builds.mjs",
+    "test:static": "node tests/static.mjs"
   }
 }

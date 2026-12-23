@@ -117,7 +117,7 @@ panes), **the things in a part** (cards, rows, fields). Size carries the first s
 | Supporting text | `.s4-pane-supporting`, `.s4-card-supporting`, `.s4-list-supporting` | body-medium (14) | 400 | on-surface-variant |
 | Metadata | times, counts, `.s4-stat-meta`, captions | body-small / label-small (12 / 11) | 400 / 500 | on-surface-variant |
 
-- **The page title is the largest words in a view;** only a hero number may be larger. `tests/layout.mjs` checks it.
+- **The page title is the largest words in a view;** only a hero number may be larger. [`tests/layout.mjs`](https://github.com/4RK0S4H4/Orion/blob/main/tests/layout.mjs) checks it.
 - A pane title and the card titles inside it share a size, so the pane title takes the heading weight (600): weight,
   not size, separates them, and the card stays the reader's target.
 - Numbers people compare are tabular; a number that needs attention gets size or position (first in the row), never

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="orion" content="2.2.1">
 <title>Six Minutes in Luxor · Penumbra</title>
-<!-- Orion template, lean bundle (decision 0069; copy orion.core.min.css and .js, icons-app.js and icons-solar.js (the app icons, and the full set it fetches for any other name), m3color.js and inter-app.woff2 next to it; add a pack only when the page uses it: node scripts/packs.mjs page.html). Article, as a product (issue 66). Penumbra is an app and almanac for people who travel to stand under
+<!-- Orion template, lean bundle (decision 0069). Copy next to it from the skill's assets/: orion.core.min.css, icons-app.js, orion.core.min.js, inter-app.woff2; and icons-solar.js and m3color.js beside them (fetched on demand); and brand/article.css from templates/brand/. The same list for every way of loading Orion: references/setup.md, "Which files to copy". Add a pack only when the page uses it: node scripts/packs.mjs page.html. Article, as a product (issue 66). Penumbra is an app and almanac for people who travel to stand under
      the sky; this is one of its guides, on where to watch the total eclipse of 2 August 2027. For help centers, docs,
      blogs, release notes and anything people read: breadcrumbs, a title and byline, prose at reading width, the
      pictures the text needs inside it, and related reading in a supporting pane (after the text on a phone).
@@ -18,7 +18,7 @@
 <script>(function (k) { try { var t = JSON.parse(localStorage.getItem(k) || 'null'); if (t && t.mode && t.mode !== 'system') document.documentElement.dataset.theme = t.mode; } catch (e) {} })('penumbra-theme');</script>
 <link rel="preload" href="inter-app.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="orion.core.min.css">
-<link rel="stylesheet" href="brand/article.css?v=aee73d0">
+<link rel="stylesheet" href="brand/article.css?v=b48da60">
 <style>
   /* Penumbra's own layout and elements: tokens only; nothing here restyles an Orion component */
   .pn-main { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4-space-6); min-inline-size: 0; }
@@ -203,7 +203,7 @@
 <script>
 /* Penumbra's brand, under its own key: corona gold over the dials set on <html>. */
 var DIDONE = getComputedStyle(document.documentElement).getPropertyValue('--md-ref-typeface-brand').trim();
-S4.theme.restore('penumbra-theme', { mode: 'system', seed: '#94680a', variant: 'fidelity', energy: 'calm', display: DIDONE });
+S4.theme.restore('penumbra-theme', { mode: 'system', seed: '#94680a', variant: 'fidelity', energy: 'calm', display: DIDONE }, { only: ['mode'] });
 
 var $ = function (id) { return document.getElementById(id); };
 

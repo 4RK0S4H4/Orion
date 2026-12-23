@@ -13,6 +13,14 @@ selectors), and silent failures: an `s4-` class nothing defines (a misremembered
 across lines or a box one glyph wide, a part outside its component, window controls short of the window's edges, and the
 same word and overflow checks frozen in the middle of every motion (rail, dialog, panel, menu, expand, page). Look at the two screenshots it saves too. Fix what it reports, run it once more, then hand over.
 
+**No browser here** (decision 0131): the checks that read the page's files run first and are always reported (the CSS lint,
+invented tokens, fonts, the lean packs and icon file, direct clipboard calls, and unknown `s4-` classes and icon names read
+from the markup). With no Playwright or no Chromium it prints those, then one line naming the browser checks it skipped and
+what they need: pass `--chromium=<path>` (or set `S4_CHROMIUM`) to a Chrome or Chromium installed there, or run it where one
+is. It downloads nothing. `--static` runs only the static half. Exit codes: 0 clean, 1 errors, 2 usage, 3 the static half
+clean but the browser checks did not run (say so when you hand over: contrast, overflow, motion and the screenshots were
+not checked).
+
 It also warns on more than one filled action on the first screen (0070), and fails a control whose content is wider than its box and any direct `clipboard.writeText` or `clipboard.write` (decisions 0073, 0099): copy with `S4.util.copy(text, { done: 'Link copied' })`, which never rejects and says when the browser refused. A nav tab's hover is the selected highlight's box. A collection that selects several (aria-multiselectable, a select column, data-selectable) must be driven by Orion's selection model (decision 0078). An app's own grid names its column (`grid-template-columns: minmax(0, 1fr)`), and trailing or meta text wraps (it never truncates or widens the page). A dialog or inline confirm (`.s4-confirm`) that asks "Are you sure?" or answers OK, Okay, Yes, No, Sure or Confirm fails (decision 0120; the words are in `writing.md`).
 
 It fails a chart with no table of its numbers (a bare `data-no-table`; `data-no-table="#id"` must name a table on the page) and a chart drawn by hand in SVG whose marks have fixed colors: draw it with `.s4-chart` and `data-chart` (decision 0118).
@@ -49,8 +57,11 @@ desktop, and both themes.
 - `--out dir` saves the screenshots somewhere else (default `./s4-check`).
 - `--chromium=<path>` uses any installed Chromium.
 - It lints only the app's own CSS (never Orion's `@layer s4.*` blocks), a single-file build too.
-- A lean page: `node <skill>/scripts/packs.mjs page.html` lists the packs it needs; the checker fails one that links too
-  few, and warns on a pack nothing uses.
+- A lean page: `node <skill>/scripts/packs.mjs page.html` lists the packs it needs, in the order to link them; the checker
+  fails one that links too few, and warns on a pack nothing uses. Names in comments count for nothing, an attribute that
+  belongs to one component (`data-today` on `.s4-month`, `data-chart` on `.s4-chart`) counts only with that component, and
+  a date field (`<input type="date">` in a text field) needs the inputs pack. On a website it says whether the site
+  bundle holds what the page uses (`sites.md`).
 
 ## What it cannot see
 

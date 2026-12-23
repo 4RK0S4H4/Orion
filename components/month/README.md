@@ -27,7 +27,7 @@ Four marks, all filled (nothing outlined, nothing hatched):
 | `data-week-start` | `0` Sunday, `1` Monday | 0 |
 | `data-min`, `data-max` | `YYYY-MM`: how far you can page | — |
 | `data-week` | one week as a joined track; `YYYY-MM-DD` names a day in it (empty: this week) | — |
-| `data-icons` | JSON, date to an icon name under that day (its words in `data-mark-labels`) | — |
+| `data-icons` | JSON, date to an icon name under that day. Its words are in `data-mark-labels`, keyed by the icon's name: `data-icons='{"2026-12-14":"tick"}' data-mark-labels='{"tick":"Every habit done"}'` | — |
 
 Tapping a day presses it and fires `s4-select` (`{ date, marks }`); show what is on that day right below the month
 (placement ladder: in place first). Paging fires `s4-month` (`{ month, week }`). `S4.month.set(el, { month, week, icons, marks, today })`,

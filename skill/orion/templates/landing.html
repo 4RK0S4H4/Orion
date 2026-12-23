@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="orion" content="2.2.1">
 <title>Sprig · Your Plants Will Tell You When They’re Thirsty</title>
-<!-- Orion template (copy orion.site.min.css, orion.site.min.js, icons-site.js, icons-solar.js and inter-site.woff2 next to it: the site bundle, decision 0066; icons-site.js holds the icons the site templates draw and fetches icons-solar.js for any other, decision 0068). Landing Page. A consumer product launch from the website kit (components/site): announcement bar, glass
+<!-- Orion template, site bundle (decision 0066). Copy next to it from the skill's assets/: orion.site.min.css, icons-site.js, orion.site.min.js, inter-site.woff2; and icons-solar.js beside them (fetched on demand); and brand/landing.css from templates/brand/. The same list for every way of loading Orion: references/setup.md, "Which files to copy". Landing Page. A consumer product launch from the website kit (components/site): announcement bar, glass
      site header with a phone menu, split hero with a drawn product, press row, the product's anatomy, how it works,
      an interactive plant matcher in a real phone screen, bento, a large quote and numbers, FAQ beside its heading, the
      one accent band (a pre-order with a pack picker) and a footer.
@@ -26,7 +26,7 @@
 <script>(function (k) { try { var t = JSON.parse(localStorage.getItem(k) || 'null'); if (t && t.mode && t.mode !== 'system') document.documentElement.dataset.theme = t.mode; } catch (e) {} })('sprig-site-theme');</script>
 <link rel="preload" href="inter-site.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="orion.site.min.css">
-<link rel="stylesheet" href="brand/landing.css?v=f5377d5">
+<link rel="stylesheet" href="brand/landing.css?v=79b5802">
 <style>
   /* ---------- Sprig's own pieces: drawings, the anatomy, steps, the plant matcher, the pack picker ---------- */
   /* the drawing palette: fixed roles stay the same in light and dark, like a photograph of the real thing */
@@ -460,7 +460,7 @@
         Sprig
       </a>
       <p>Designed in Utrecht by two people and a monstera. Made in Eindhoven from 40% recycled nylon.</p>
-      <form class="s4-site-signup" action="#subscribed" aria-label="Newsletter">
+      <form class="s4-site-signup" action="#subscribed" aria-label="Newsletter" novalidate>
         <div class="s4-text-field"><input id="news-email" type="email" autocomplete="email" required><label for="news-email">Email for the Monthly Care Letter</label></div>
         <button class="s4-button" data-variant="tonal" type="submit">Subscribe</button>
       </form>
@@ -486,7 +486,7 @@
 <script>
 addEventListener('DOMContentLoaded', function () {
   /* Sprig's brand: tinted from a leaf green, rounded display face, lively motion (decisions 0052, 0055, 0056) */
-  S4.theme.restore('sprig-site-theme', { mode: 'system', seed: '#4c7a2a', surfaces: 'tinted', display: 'rounded', energy: 'lively' });
+  S4.theme.restore('sprig-site-theme', { mode: 'system', seed: '#4c7a2a', surfaces: 'tinted', display: 'rounded', energy: 'lively' }, { only: ['mode'] });
 
   /* the plant matcher: the chosen plant's care card and phone screen change in place (no new page, no dialog) */
   var PLANTS = {
@@ -507,6 +507,17 @@ addEventListener('DOMContentLoaded', function () {
     screen.setAttribute('aria-label', 'The Sprig app for a ' + p.name + ': soil moisture ' + Math.round(p.now * 100) + ' percent. ' + p.mood + ' ' + p.next + ': ' + p.amount + '.');
   }
   pick.addEventListener('s4-change', function (e) { if (e.detail && e.detail.value) show(e.detail.value); });
+  /* the newsletter form: novalidate, and its email is checked on submit with Orion's field error under the field, never the
+     browser's own bubble (decision 0127); typing a valid address takes the error away. The site bundle has no form script. */
+  document.querySelectorAll('form.s4-site-signup').forEach(function (form) {
+    var input = form.querySelector('input[type="email"]'), field = input.closest('.s4-text-field');
+    form.addEventListener('submit', function (e) {
+      if (input.validity.valid) { field.removeAttribute('data-error'); return; }
+      e.preventDefault();
+      field.setAttribute('data-error', input.value ? 'Enter an email address, like name@example.com.' : 'Enter your email address.');
+    });
+    input.addEventListener('input', function () { if (input.validity.valid) field.removeAttribute('data-error'); });
+  });
 });
 </script>
 </body>

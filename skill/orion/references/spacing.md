@@ -39,7 +39,7 @@
 - **Grids fill their row:** `.s4-grid` uses `auto-fit`, so two cards share the row instead of floating at its start.
   A collection that filters (gallery, results) sets `--s4-grid-fill: auto-fill` so one result keeps a tile's size.
 - **1920 and wider:** nothing grows past its cap; the column stays centred with even space on both sides.
-- `tests/layout.mjs` checks this at 1280, 1600 and 1920 (thresholds at the top of the file).
+- [`tests/layout.mjs`](https://github.com/4RK0S4H4/Orion/blob/main/tests/layout.mjs) checks this at 1280, 1600 and 1920 (thresholds at the top of the file).
 - **Stacking:** use the `--s4-z-*` names (app-bar, navigation, fab, scrim, sheet, dialog, menu, snackbar, tooltip) instead
   of raw numbers.
 

@@ -16,7 +16,7 @@ opened. It **emerges** out of its button, or up from the bottom edge (Emerge, de
 **swipe down** (phones), Escape or Back puts it away, back into where it came from.
 
 ```html
-<button class="s4-button" data-color="error" data-dialog="confirm-delete">Delete Bill</button>
+<button class="s4-button" data-variant="tonal" data-color="error" data-dialog="confirm-delete">Delete Bill</button>
 <dialog class="s4-dialog" id="confirm-delete" aria-labelledby="cd-h">
   <span class="s4-icon s4-dialog-icon" data-icon="delete"></span>
   <h2 class="s4-dialog-headline" id="cd-h">Delete this bill?</h2>

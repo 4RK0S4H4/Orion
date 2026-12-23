@@ -26,8 +26,9 @@ reference when a step names it, not up front.
 
 ### 1. Pick a template
 
-Every new app or page starts from the closest file in this skill's `templates/` folder (copy it next to the assets,
-rename, replace the content). They are complete, checker-clean pages; keep their structure and swap the words and data.
+Every new app or page starts from the closest file in this skill's `templates/` folder: copy it, the files its first
+comment names (from `assets/`) and its `brand/<name>.css` (from `templates/brand/`) into one folder, rename, replace
+the content. They are complete, checker-clean pages; keep their structure and swap the words and data.
 They show their data in place: a list, table or pane your app loads or can empty goes in `.s4-states` (rule 7).
 
 | Template | For | Layout |
@@ -38,12 +39,12 @@ They show their data in place: a list, table or pane your app loads or can empty
 | `data-table.html` | registers, inventories, admin tables, anything with hundreds or thousands of records compared, filtered and changed in bulk | filter bar and saved views, a virtual `S4.table` with pinned and resizable columns, editing in place, bulk actions, a page per record |
 | `settings.html` | any app's settings | reading width; theme controls, segmented lists, danger pane |
 | `sign-in.html` | sign-in, sign-up, onboarding, one-task screens | no navigation, reading width, centered pane |
-| `article.html` | help, docs, blog, release notes, legal | reading width, breadcrumbs, `.s4-prose` |
-| `chat.html` | messaging, support, comments, AI assistants | thread + glass composer |
+| `article.html` | help, release notes, legal, long reading inside an app (a site's post is `sites.md`, "A post") | reading width, breadcrumbs, `.s4-prose` |
+| `chat.html` | messaging, support, comments, AI assistants (a list of conversations beside the thread: `patterns.md`, "Messages beside their conversations") | thread + glass composer |
 | `tool.html` | calculators, converters, generators, editors | supporting-pane split: inputs + sticky result |
 | `landing.html` | a product or app home page | site: split hero with the real product, logos, feature rows, bento, quote, numbers, FAQ, one accent band, footer |
 | `pricing.html` | plans and prices | site: period switch, plans with one featured, comparison table, FAQ |
-| `blog.html` | a blog, news or changelog index (each post is an `article.html`) | site: featured post, post list |
+| `blog.html` | a blog, news or changelog index (each post: `sites.md`, "A post") | site: featured post, post list |
 | `docs.html` | product documentation | site: sidebar, prose at reading width, On This Page, previous and next |
 | `site.html` | a studio, portfolio or personal site | site: hero, work, quotes, contact |
 | `kanban.html` | tasks, pipelines, hiring, orders, anything that moves through stages | columns with `data-reorder-group`, add in place, a card page, charts view |
@@ -59,7 +60,8 @@ last destination. Keep one shell (`.s4-app`) per page. A website (the rows marke
 
 ### 2. Set the seed and brand
 
-Before first paint, in one call, with the app's accent and at most three dials beyond it (decision 0055):
+Before first paint, in one call, with the app's accent and a few dials beyond it, chosen as one character (about three
+of your own; a template's set counts as one choice: keep it whole or swap it, never add to it; `references/dials.md`, decision 0055):
 
 ```js
 S4.theme.restore('my-app-theme', { seed: '#a33a12', corners: 'soft', display: 'serif' });
@@ -69,7 +71,9 @@ S4.theme.restore('my-app-theme', { seed: '#a33a12', corners: 'soft', display: 's
   `orange`, `amber`, `green`, `teal`). With nothing to go on, ask, or use `mono` (the owner's own favorite). Leave
   `variant` out: `auto` keeps a muted or deep seed's own color.
 - **A fixed brand color:** write its brand file once with `node <skill>/scripts/brand.mjs --seed '#4c7a2a' --out
-  brand.css` and link it right after the stylesheet, so the brand paints on the first frame.
+  brand.css` and link it right after the stylesheet, so the brand paints on the first frame. A brand the person never
+  changes saves only their light or dark: `S4.theme.restore(key, brand, { only: ['mode'] })` (every template with a
+  fixed brand does). The two-argument form saves everything, for an app whose people pick their own accent.
 - **The other dials** (surfaces, page, corners, display face, scale, headings, density, energy, a themed region) and
   their pairings: `references/dials.md`. Never pick `gray` yourself.
 - **Record the version:** keep the template's `<meta name="orion" content="…">`, and once the files are in place run
@@ -77,16 +81,20 @@ S4.theme.restore('my-app-theme', { seed: '#a33a12', corners: 'soft', display: 's
 
 ### 3. Build from components
 
-- **Copy the files** from `assets/` next to the page. A prototype or one-file page links `orion.css` and `orion.js`; a
+- **Copy the files** from `assets/` next to the page: the one list is `references/setup.md`, "Which files to copy" (a
+  template's first comment names the same files). A prototype or one-file page links `orion.css` and `orion.js`; a
   finished app links the lean core plus only its packs (`node <skill>/scripts/packs.mjs page.html` prints the tags); a
   site links the site bundle; an app on its own framework starts with `orion.tokens.min.css`. A single self-contained
-  file: `node <skill>/scripts/inline.mjs page.html`. Details, fonts, icon files and the page's shell: `references/setup.md`.
+  file: `node <skill>/scripts/inline.mjs page.html`. Fonts, icon files, the page's shell, and an app people install
+  (manifest, service worker, icons): `references/setup.md`.
 - **Markup** for any component is in `references/components.md`: search it for the class you need (`s4-table`,
   `data-select`), don't read it all. Screen layouts (dashboard, list and detail, settings, forms, states, theme controls,
   saving data, the recipes for pieces an app makes) are in `references/patterns.md`.
 - **Choosing between components** (list or table, tabs or a button group, a dialog or a panel, how states, forms, undo,
   selection and motion work): `references/app-rules.md`.
-- Markup works without app code: `orion.js` wires every component on load and anything added later.
+- Markup works without app code: `orion.js` wires every component on `DOMContentLoaded` and anything added later. An
+  app script at the end of `<body>` runs before that: read a component's value (`S4.tagInput.values`,
+  `S4.buttonGroup.value`) in a `DOMContentLoaded` listener added after `orion.js` loads (`references/setup.md`).
 
 ### 4. Run the page checker
 
@@ -96,7 +104,8 @@ node <skill>/scripts/check.mjs page.html
 
 It loads the page as a 390px dark phone and a 1280px light desktop (every view), and fails what breaks a rule it can
 see: contrast as rendered (glass too), sideways scroll, unknown icons and classes, hex colors, raw durations, shadows,
-invented tokens, dialogs that don't ask, words split mid-motion. It warns on a second filled action. What each message
+invented tokens, dialogs that don't ask, words split mid-motion. It warns on a second filled action. With no browser it
+still runs the checks that need none, names what it skipped and exits 3 (`--static`: only those). What each message
 means and what it cannot see: `references/checker.md`.
 
 ### 5. Fix what it reports
@@ -135,20 +144,21 @@ is in `references/app-rules.md` unless another file is named.
    snackbars, FABs, panels, dialogs and docked bars over scrolled content are glass (the components already are);
    cards, lists, panes, fields and tables are solid. Nothing is outlined; nested corners are concentric; no novelty
    shapes. `references/glass.md` before adding any glass.
-7. **Every collection has its states; forms never nag** (0051). Every list, table and pane sits in `.s4-states` with
-   loading, empty, error and offline parts, never a blank box or a lone spinner. Errors appear on leaving a field;
+7. **Every collection has its states; forms never nag** (0051). Every list, table and pane the app loads or can empty sits
+   in `.s4-states` with loading, empty, error and offline parts, never a blank box or a lone spinner (fixed content needs
+   none; the site bundle has no states: a site hides and shows a `.s4-empty` itself, as `blog.html` does). Errors appear on leaving a field;
    settings save as they change; reversible actions just happen and offer Undo in a snackbar. Confirm only what can't
    be undone.
 8. **Words** (0065). Title Case for labels (buttons, tabs, headings, column headers, menu items, chips, nav labels);
    sentence case for sentences (helper text, snackbars, dialog questions, empty states). Name actions by what happens
    ("Pay Bill") and keep the word through the flow ("Bill archived"). A status is a tinted pill with a word, never
    color alone and never a filled pill.
-9. **Sections you can see; one page for phone and desktop** (0106, 0109). Group rows in a `.s4-pane` or `.s4-card`
-   headed `h3.s4-group-title`, lists segmented or with dividers. A phone has all the information; a wide box adds,
+9. **Sections you can see; one page for phone and desktop** (0106, 0109). Group rows in a `.s4-pane` (headed `h2.s4-pane-title`)
+   or a `.s4-card`; a group inside a pane is headed `h3.s4-group-title`; lists segmented or with dividers. A phone has all the information; a wide box adds,
    never removes: use the canonical layouts (`.s4-split`, `.s4-grid`, `th[data-priority]`) and container queries,
    never a window media query. Check at 390 and 1280. `references/setup.md`.
 10. **Character comes from the dials, never from restyling** (0055, 0067). A dial takes only its listed values (a
-    wrong one writes nothing); at most three beyond the accent; `gray` only when the person asks; no font loaded from
+    wrong one writes nothing); a few beyond the accent, as one character (a template's set counts as one); `gray` only when the person asks; no font loaded from
     another origin (self-host a heading face). Never restyle a component to make it smaller, quieter or brighter: a
     dial, density or a region's theme does it. `references/dials.md`.
 
@@ -177,7 +187,7 @@ If a component, token, rule or the checker is broken, missing something the app 
 Orion's files from the app and do not work around it silently. Log it. Where the repo `4RK0S4H4/Orion` is attached,
 follow "If you are a session building another app with Orion" in its `CLAUDE.md`: a GitHub issue with the `from-app`
 form (app name, component or page, what happened, what was expected, steps, screenshot, browser/device/shell, Orion
-version from `CHANGELOG.md`), else an entry in `docs/issues/inbox.md` on a branch `issues/<app>-<date>` (never push
+version from `CHANGELOG.md`), else an entry in the repo's [`docs/issues/inbox.md`](https://github.com/4RK0S4H4/Orion/blob/main/docs/issues/inbox.md) on a branch `issues/<app>-<date>` (never push
 `main`). With only this skill, tell the owner in chat in that same shape. One problem per report. The app's workaround
 goes in its own stylesheet with a comment naming the issue. A missing element Orion's rules can make is not a defect:
 build it in the app's stylesheet (decision 0053).

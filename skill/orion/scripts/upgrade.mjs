@@ -301,7 +301,7 @@ for (const v of steps) for (const j of migrations[v].judgment || []) {
 
 /* lean pages: link the packs the markup now needs (decision 0069) */
 if (src.packs && targetFiles.has('packs.json')) {
-  const { needsOf, linkedPacks } = await import(pathToFileURL(src.packs).href);
+  const packsLib = await import(pathToFileURL(src.packs).href), { needsOf, linkedPacks } = packsLib, asScript = packsLib.script || ((t) => t);   /* a script file read as a script, so its comments count for nothing (round 138) */
   const index = JSON.parse(readFileSync(join(targetDir, 'packs.json'), 'utf8'));
   /* what a page uses is in its markup and in the app's own scripts it loads (a <script src>, and what those import), since
      an app often writes its markup from a script (decision 0122: a ring drawn by app.js needs the extras pack) */
@@ -323,7 +323,7 @@ if (src.packs && targetFiles.has('packs.json')) {
   for (const rel of pages) {
     let t = textOf(rel);
     if (!/orion\.core\.min\.css/.test(t)) continue;
-    const uses = () => [textOf(rel)].concat(scriptsOf(rel).map(textOf)).join('\n');
+    const uses = () => [textOf(rel)].concat(scriptsOf(rel).map((f) => asScript(textOf(f)))).join('\n');
     const need = new Set(needsOf(uses(), index).packs); for (const p of [...need]) for (const n of (index.needs || {})[p] || []) need.add(n);
     const have = linkedPacks(t, index);
     for (const p of need) {
@@ -348,9 +348,19 @@ if (src.packs && targetFiles.has('packs.json')) {
 const fixedIn = {};
 for (const v of steps) for (const n of (migrations[v].fixed || []).concat(migrations[v].fixed_github || [])) fixedIn[n] = v;   /* an app's "Orion issue #N" names a GitHub issue since 1.3.0 (fixed_github) */
 const overrideNotes = [];
-for (const o of (orionJson && orionJson.overrides) || []) { const n = Number(String(o.issue || '').match(/(\d+)\s*$/)?.[1]); overrideNotes.push({ where: 'orion.json', what: o.what || o.note || JSON.stringify(o), issue: n || o.issue, fixed: n ? fixedIn[n] || null : null }); }
+/* an override's issue (round 138): a number, "#123", "issue 123" or Orion's issue URL; anything else (no issue, null, a note such
+   as "LOG.md item 14") is a workaround not filed yet: it is listed, never matched to an issue by a number inside the note */
+const issueNo = (v) => { if (typeof v === 'number' && Number.isInteger(v) && v > 0) return v; const m = String(v == null ? '' : v).trim().match(/^(?:#|issue\s*#?\s*)?(\d+)$|^https?:\/\/github\.com\/4RK0S4H4\/(?:Orion|s4-orion)\/issues\/(\d+)\/?$/i); return m ? Number(m[1] || m[2]) : null; };
+for (const o of (orionJson && orionJson.overrides) || []) { const n = issueNo(o.issue); overrideNotes.push({ where: o.where ? `orion.json (${o.where})` : 'orion.json', what: o.what || o.note || JSON.stringify(o), issue: n, filed: !!n, ref: n ? null : o.issue || null, fixed: n ? fixedIn[n] || null : null }); }
 for (const rel of textFiles.filter((r) => ctxOf(r) !== 'md')) {
-  read(rel).split('\n').forEach((l, i) => { const m = l.match(/Orion issue #?(\d+)/i); if (m) overrideNotes.push({ where: `${rel}:${i + 1}`, what: l.trim().slice(0, 140), issue: Number(m[1]), fixed: fixedIn[Number(m[1])] || null }); });
+  /* "Orion issue #123: …" (filed) anywhere on a line; "Orion issue: …" with no number (not filed yet) only in a comment */
+  read(rel).split('\n').forEach((l, i) => {
+    for (const m of l.matchAll(/\bOrion issue\b(?!s)\s*#?(\d+)?/gi)) {
+      const what = (l.length > 140 ? l.slice(m.index, m.index + 140) : l).trim(), n = m[1] ? Number(m[1]) : null;
+      if (n) overrideNotes.push({ where: `${rel}:${i + 1}`, what, issue: n, filed: true, fixed: fixedIn[n] || null });
+      else if (/(\/\*|<!--|\/\/)/.test(l.slice(0, m.index))) overrideNotes.push({ where: `${rel}:${i + 1}`, what, issue: null, filed: false, fixed: null });
+    }
+  });
 }
 report.overrides = overrideNotes;
 
@@ -371,16 +381,29 @@ function buildOrionJson(version, rename = newName) {
   const files = [...new Set(vendored.map((r) => join(dirname(r), rename(basename(r))).split(sep).join('/')).concat(writesBin.map((w) => w[0])))].sort();
   const linked = new Set();
   for (const r of pages) for (const m of textOf(r).matchAll(/orion\.([a-z]+)\.min\.css/g)) if (!['site'].includes(m[1])) linked.add(m[1]);
+  /* the bundle each page loads (round 138): lean (orion.core.min.*), site (orion.site.min.*) or full (orion.css or orion.min.css);
+     one word when every page agrees, else "mixed" with each page's in byPage (a website whose pages load different bundles) */
+  const kindOf = (t) => { t = t.replace(/<!--[\s\S]*?-->/g, ''); return /orion\.core\.min\.(css|js)/.test(t) ? 'lean' : /orion\.site\.min\.(css|js)/.test(t) ? 'site' : /orion(\.min)?\.(css|js)\b/.test(t) ? 'full' : null; };
+  const byPage = Object.fromEntries(pages.slice().sort().map((r) => [r, kindOf(textOf(r))]).filter(([, k]) => k));
+  const kinds = [...new Set(Object.values(byPage))];
+  const bundle = kinds.length === 1 ? kinds[0] : kinds.length > 1 ? 'mixed' : linked.has('core') ? 'lean' : files.concat(urls).some((f) => /orion\.site\.min/.test(f)) ? 'site' : 'full';
+  /* the brand's seed (round 138): a hex color or a named accent ('mono', 'blue' …: S4.theme.accents) given to S4.theme or
+     S4.theme.restore in a page or in the app's own scripts it loads; else the seed in the brand file's header */
+  const SEED = /\bseed\s*:\s*(['"`])(#[0-9a-fA-F]{3,8}|[a-z][a-z-]*)\1/;
+  const scriptTexts = pages.flatMap((r) => [...textOf(r).matchAll(/<script\b[^>]*\bsrc=["']?([^"'\s>]+)/gi)].map((m) => m[1]).filter((h) => !/^([a-z]+:)?\/\//i.test(h) && !/(^|\/)(orion|icons|m3color)[\w.-]*\.js$/.test(h.split('?')[0]))
+    .map((h) => join(dirname(r), h.split(/[?#]/)[0]).split(sep).join('/')).filter((f) => all.includes(f)).map(textOf));
+  const seedHit = pages.map(textOf).concat(scriptTexts).map((t) => (t.match(SEED) || [])[2]).find(Boolean);
+  const brandSeed = brandFiles.length ? (read(brandFiles[0]).match(/^\/\* (?:S4 )?Orion brand: (#[0-9a-fA-F]{6})/) || [])[1] : null;
   const first = pages.map((r) => textOf(r)).find((t) => /<html/i.test(t)) || '';
   const htmlTag = (first.match(/<html\b[^>]*>/i) || [''])[0];
   const DIAL_ATTRS = ['data-theme', 'data-contrast', 'data-surfaces', 'data-accent-variant', 'data-corners', 'data-gray', 'data-page', 'data-type-display', 'data-type-text', 'data-type-display-weight', 'data-energy', 'data-scale', 'data-headings', 'data-density', 'data-buttons', 'data-cards', 'data-lists', 'data-rail'];
   const dials = {};
   for (const m of htmlTag.matchAll(/\s(data-[a-z-]+)="([^"]*)"/g)) if (DIAL_ATTRS.includes(m[1])) dials[m[1]] = m[2];
-  const seed = (first.match(/\bseed:\s*'(#[0-9a-fA-F]{6})'/) || [])[1] || null;
+  const seed = seedHit || brandSeed || null;
   return {
     about: 'Orion app record (decision 0075). Kept by node <skill>/scripts/upgrade.mjs; edit "overrides" and "ignore" by hand.',
     orion: version,
-    load: { files, urls, bundle: linked.has('core') ? 'lean' : files.concat(urls).some((f) => /orion\.site\.min/.test(f)) ? 'site' : 'full' },
+    load: { files, urls, bundle, ...(bundle === 'mixed' ? { byPage } : {}) },
     packs: [...linked].filter((p) => p !== 'core').sort(),
     pages: pages.slice().sort(),
     brand: { ...(prev.brand || {}), seed: (prev.brand && prev.brand.seed) || seed, file: brandFiles[0] || (prev.brand && prev.brand.file) || null, dials: Object.keys(dials).length ? dials : (prev.brand && prev.brand.dials) || {} },
@@ -434,8 +457,8 @@ function markdown() {
   for (const j of listed) L.push(`- [ ] **${j.title}** (${j.version || TO}, decision ${decisionLink(j.decision)}): ${j.what}${j.where.length ? ` Places: ${j.where.join('; ')}.` : ''}`);
   if (quiet.length) L.push(`- ${listed.length ? 'Also changed, nothing' : 'Nothing'} in the app matched (${quiet.length}): ${quiet.map((j) => `${j.title} (${decisionLink(j.decision)})`).join('; ')}. Glance at the screens; the details are in the migration notes.`);
   L.push('', '## The app\'s own workarounds', '');
-  if (!report.overrides.length) L.push('- None recorded (orion.json "overrides" and "Orion issue #N" comments).');
-  for (const o of report.overrides) L.push(`- ${o.where}: ${o.what}${o.fixed ? ` **Issue ${o.issue} is fixed in ${o.fixed}: this workaround may now be unnecessary. Try the page without it; remove it only if the page checker and the screens agree.**` : o.issue ? ` (issue ${o.issue}: not marked fixed between ${FROM} and ${TO}; keep it)` : ''}`);
+  if (!report.overrides.length) L.push('- None recorded (orion.json "overrides" and "Orion issue #N" or "Orion issue:" comments).');
+  for (const o of report.overrides) L.push(`- ${o.where}: ${o.what}${o.fixed ? ` **Issue ${o.issue} is fixed in ${o.fixed}: this workaround may now be unnecessary. Try the page without it; remove it only if the page checker and the screens agree.**` : o.issue ? ` (issue ${o.issue}: not marked fixed between ${FROM} and ${TO}; keep it)` : ` (not filed yet${o.ref ? `: "${String(o.ref).slice(0, 60)}"` : ''}; keep it, and once it is filed, write its number: "Orion issue #N", or "issue" in orion.json)`}`);
   L.push('', '## Page checker', '');
   L.push(report.check ? report.check : WRITE ? 'Not run.' : 'Runs after --write.');
   L.push('', '## Then', '', '1. Work through every review item above.', '2. Run the page checker on every page and look at its screenshots (390 dark, 1280 light).', '3. Commit with a message naming the versions, e.g. "Update to Orion ' + TO + '".', '4. Anything broken in Orion itself: log it (SKILL.md, "Found a problem in Orion?"), and put the workaround in the app\'s own stylesheet with an "Orion issue #N" comment.');
@@ -451,11 +474,12 @@ if (WRITE) {
   if (!flag('--no-check') && src.checker && pages.length) {
     const out = join(tmpdir(), `orion-upgrade-check-${process.pid}`);
     const r = spawnSync(process.execPath, [src.checker, ...pages.map((p) => join(APP, p)), '--out', out], { encoding: 'utf8', timeout: 600000, cwd: APP });
-    if (r.status === 2 || /Playwright is not installed/.test(r.stderr || '')) report.check = 'Playwright is not installed here, so the page checker did not run. Run it yourself: `node <skill>/scripts/check.mjs page.html`.';
+    if (r.status === 2) report.check = 'The page checker did not run. Run it yourself: `node <skill>/scripts/check.mjs page.html`.';
     else {
-      const summary = (r.stdout.trim().split('\n').pop() || '').trim();
       const problems = r.stdout.split('\n').filter((l) => /^\s+[✗!] /.test(l)).slice(0, 40);
-      report.check = `\`node check.mjs ${pages.join(' ')}\`: ${summary}${problems.length ? '\n\n' + problems.map((l) => '    ' + l.trim()).join('\n') : ''}\n\nScreenshots: ${out}`;
+      const summary = (r.stdout.trim().split('\n').filter((l) => /^\d+ error\(s\)/.test(l)).pop() || '').trim();
+      const skipped = (r.stdout.split('\n').find((l) => /^Browser checks not run: /.test(l)) || '').split('. Skipped:')[0];
+      report.check = `\`node check.mjs ${pages.join(' ')}\`: ${summary}${problems.length ? '\n\n' + problems.map((l) => '    ' + l.trim()).join('\n') : ''}${r.status === 3 || skipped ? `\n\nOnly the static checks ran (${skipped || 'no browser'}): run the checker where a Chromium is installed for the rest.` : `\n\nScreenshots: ${out}`}`;
       report.checkStatus = r.status;
     }
   }

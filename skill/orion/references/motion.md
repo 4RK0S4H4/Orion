@@ -42,7 +42,7 @@ a scrim.
 edge, a section opening, a chip leaving) keeps its contents laid out at their end size and is clipped or faded by its
 moving edge; its words never wrap to fit a box on its way. The FAB's label is a one-column grid at its full measured
 width (`--_label-w`) inside the width that animates. The page checker freezes each motion at 25, 50 and 75% and fails a
-word broken across lines or a text that has more lines mid-motion than before and after (`tests/fixtures/bad-fab-fold.html`).
+word broken across lines or a text that has more lines mid-motion than before and after ([`tests/fixtures/bad-fab-fold.html`](https://github.com/4RK0S4H4/Orion/blob/main/tests/fixtures/bad-fab-fold.html)).
 A control whose own script moves something (a step's Next) carries `data-s4-moves` so the checker presses it too.
 
 **Nothing just changes** (decision [0093](https://github.com/4RK0S4H4/Orion/blob/main/docs/decisions/0093-nothing-just-changes.md)). Every visible change on a person's
@@ -141,7 +141,7 @@ paints nothing (a chat message) only brings its content in.
 Patterns are built from springs stored as physics (stiffness, damping, duration) in `tokens/src/motion.tokens.json`;
 the build samples each into a CSS `linear()` easing (`--md-sys-motion-spring-*`, `--s4-motion-spring-*`). Spatial
 springs may overshoot a little; effects springs never do, so a color never passes its target. Only
-`components/motion/` uses springs directly. To retune a pattern, change its line in `components/motion/motion.css` or
+[`components/motion/`](https://github.com/4RK0S4H4/Orion/tree/main/components/motion) uses springs directly. To retune a pattern, change its line in [`components/motion/motion.css`](https://github.com/4RK0S4H4/Orion/blob/main/components/motion/motion.css) or
 its function in `motion.js`: every component follows.
 
 ## Never

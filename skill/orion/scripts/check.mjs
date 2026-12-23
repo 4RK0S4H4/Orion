@@ -1,7 +1,12 @@
 #!/usr/bin/env node
 /* Check a page built with Orion before handing it over.
-   Usage: node check.mjs page.html [more.html | http://…] [--out dir]
-   Loads each page as a 390px dark phone and a 1280px light desktop with the scrollbars a Windows or Linux desktop draws
+   Usage: node check.mjs page.html [more.html | http://…] [--out dir] [--static] [--chromium=<path>]
+   First, for every page, the checks that read its files and need no browser (the app CSS lint, invented tokens, fonts, the
+   lean packs and icon file, direct clipboard calls; round 138, decision 0131). --static stops there, adding unknown s4-
+   classes and icon names read from the markup (markup.mjs); so does a run with no Playwright or no Chromium, which then
+   prints one line naming the browser checks it skipped and what they need (nothing is downloaded: browser.mjs).
+   Exit codes: 0 no errors; 1 errors; 2 usage; 3 no errors in the static half, but the browser checks did not run.
+   Then it loads each page as a 390px dark phone and a 1280px light desktop with the scrollbars a Windows or Linux desktop draws
    (Playwright + Chromium) and reports:
      errors   – console errors, failed requests, unknown icons, sideways scroll, text below WCAG AA as rendered
                 (on glass: against the worst backdrop after the glass's own filter and tint), icon-only controls with
@@ -32,7 +37,7 @@
                 selection fill on the first screen (decisions 0070, 0082), an accent tonal, elevated or text button in
                 the filled main action's row or bar (decision 0085), labels that look sentence case, title="" on Orion
                 controls, a plain form left to the browser's bubbles, a raw progress, meter, date, time or range (decision 0127)
-   Saves a full-page screenshot per viewport in --out (default ./s4-check). Exit code 1 when there are errors.
+   Saves a full-page screenshot per viewport in --out (default ./s4-check).
    What it checks and where each rule lives, for a building session: references/checker.md. */
 import { readFileSync, mkdirSync, existsSync } from 'node:fs';
 import { resolve, dirname, basename, join, parse, sep } from 'node:path';
@@ -58,17 +63,20 @@ import { pieceAudit } from './pieces.mjs';
 import { nativeAudit } from './native.mjs';
 import { tokenProblems, fontProblems, declared, splitCss, handAudit, faceAudit } from './lessons.mjs';
 import { quiet, arm } from './quiet.mjs';
+import { needsOf, linkedPacks, iconsOf, script } from './packs.mjs';
+import { markupAudit } from './markup.mjs';
+
+/* what only the browser pass checks: named in the line printed when it cannot run (round 138) */
+const BROWSER_CHECKS = 'contrast as rendered (glass too), sideways scroll, console and script errors, failed requests, unknown classes and icons as rendered (the markup was read: classes and icons a script adds were not), dial values, words split or boxes too narrow, mid-motion frames, where questions and the cursor go, nothing-just-changes, sliders and switches, focus rings, selected rows, nav highlights, charts, sections, Title Case and filled-button warnings, the browser\'s own parts, packs a script renders, and the two screenshots';
 
 const argv = process.argv.slice(2);
 const outIdx = argv.indexOf('--out');
 const OUT = resolve(outIdx >= 0 ? argv.splice(outIdx, 2)[1] : 's4-check');
+const STATIC = argv.includes('--static');   /* round 138: only the checks that need no browser */
 const pages = argv.filter((a) => !a.startsWith('--'));
-if (!pages.length) { console.error('Usage: node check.mjs page.html [--out dir]'); process.exit(2); }
-
-/* playwright or playwright-core, and Playwright's own Chromium or any other installed one (GitHub #4; browser.mjs) */
-const pw = await loadPlaywright();
-if (!pw) { console.error('Playwright is not installed: npm i -D playwright && npx playwright install chromium (playwright-core with any installed Chromium works too: --chromium=<path>)'); process.exit(2); }
-const { chromium } = pw;
+if (!pages.length) { console.error('Usage: node check.mjs page.html [more.html | http://…] [--out dir] [--static] [--chromium=<path>]'); process.exit(2); }
+/* Exit codes: 0 no errors (every check ran, or --static asked for the static half only); 1 errors found; 2 usage; 3 no errors
+   in the static checks, but the browser checks could not run (no Playwright or no Chromium here: see the line it prints) */
 
 const SYSTEM_CSS = /(^|\/)orion(\.(site|core|tokens|data|commands|desktop|direct|inputs|sitekit|copy|fit|imagecolor))?(\.min)?\.css$/;
 
@@ -397,20 +405,16 @@ async function serve(dir) {
   await new Promise((ok) => srv.listen(0, '127.0.0.1', ok));
   const base = `http://127.0.0.1:${srv.address().port}`; servers.set(dir, { srv, base }); return servers.get(dir);
 }
-const browser = await launchChromium(chromium, launchOptions('chromium'));   /* LCD text off: text is drawn alike at rest and mid-motion (issue 143) */
-const barsBrowser = await launchChromium(chromium, launchOptions('chromium', { scrollbars: true }));   /* the 1280 pass shows scrollbars (decision 0127) */
-let errorCount = 0, warnCount = 0;
-for (const page of pages) {
-  /* serve from the filesystem root so ../ links resolve as they do on disk (localhost only, for this run) */
-  const abs = resolve(page), fsRoot = parse(abs).root;
-  const url = /^https?:/.test(page) ? page : `${(await serve(fsRoot)).base}/${abs.slice(fsRoot.length).split(sep).map(encodeURIComponent).join('/')}`;
+/* 1. the static checks (round 138, GitHub #40): everything that reads the page's files, not the page in a browser, runs first
+   for every page and is reported even when no browser can be started */
+function staticPass(page) {
   const label = basename(page).replace(/\.html?$/, '') || 'page';
   const errors = new Set(), warnings = new Set();
-
+  let html = null;
   /* static: inline <style> and local app stylesheets (not orion.css) */
   let lean = null;   /* the lean bundle (decision 0069): what the page needs from what it writes, then from what it renders */
   if (!/^https?:/.test(page) && existsSync(resolve(page))) {
-    const html = readFileSync(resolve(page), 'utf8');
+    html = readFileSync(resolve(page), 'utf8');
     const sheets = [], names = new Set(), local = (href) => { const f = resolve(dirname(resolve(page)), href.split('?')[0]); return existsSync(f) ? f : null; };
     let n = 0;
     for (const m of html.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/gi)) {
@@ -445,15 +449,13 @@ for (const page of pages) {
        again below, so a pack a script draws counts as used, and a pack nothing draws still warns */
     if (/<(?:link|script)\b[^>]*orion\.core\.min\.(css|js)/.test(html.replace(/<!--[\s\S]*?-->/g, ''))) {   /* a page that links the lean bundle (a build that inlines it links nothing) */
       try {
-        const { needsOf, linkedPacks, iconsOf } = await import('./packs.mjs');
-        const ic = iconsOf(html); if (ic.problem) errors.add(`lean bundle: the page ${ic.problem} (issue 109)`);
         const index = JSON.parse(readFileSync(resolve(dirname(fileURLToPath(import.meta.url)), '../assets/packs.json'), 'utf8'));
-        let written = html;
-        for (const m of html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)) written += '\n' + m[1];
+        let written = html;   /* the page with its inline scripts, and its own script files read as scripts (packs.mjs skips comments in each) */
         for (const m of html.matchAll(/<script[^>]*\bsrc=["']?([^"'\s>]+)/gi)) {
           const href = m[1].split('?')[0]; if (/^(https?:)?\/\//.test(href) || /(^|\/)(orion|icons|m3color)[\w.-]*\.js$/.test(href)) continue;
-          const f = local(href); if (f) written += '\n' + readFileSync(f, 'utf8');
+          const f = local(href); if (f) written += script(readFileSync(f, 'utf8'));
         }
+        const ic = iconsOf(written); if (ic.problem) errors.add(`lean bundle: the page ${ic.problem} (issue 109)`);
         const need = needsOf(written, index), have = linkedPacks(html, index);
         lean = { index, needsOf, have, need: new Set(need.packs), why: need.why, written: new Set(need.packs) };
         for (const p of need.packs) if (!have.has(p)) errors.add(`lean bundle: the page uses ${need.why[p].slice(0, 3).join(', ')} but does not link orion.${p}.min.css and orion.${p}.min.js (node scripts/packs.mjs page.html lists them)`);
@@ -483,6 +485,15 @@ for (const page of pages) {
     for (const m of html.matchAll(/\sstyle="([^"]*)"/gi)) lintCss(`.x{${m[1]}}`, `style=""`).forEach((e) => errors.add(e.replace(/: \.x → /, " → ")));
   }
 
+  return { page, label, errors, warnings, lean, html };
+}
+
+/* 2. the browser checks: the page as a 390px dark phone and a 1280px light desktop */
+async function browserPass(r, browser, barsBrowser) {
+  const { page, label, errors, warnings, lean } = r;
+  /* serve from the filesystem root so ../ links resolve as they do on disk (localhost only, for this run) */
+  const abs = resolve(page), fsRoot = parse(abs).root;
+  const url = /^https?:/.test(page) ? page : `${(await serve(fsRoot)).base}/${abs.slice(fsRoot.length).split(sep).map(encodeURIComponent).join('/')}`;
   for (const v of VIEWS) {
     const { scrollbars, ...opts } = v;
     const ctx = await (scrollbars ? barsBrowser : browser).newContext(opts);
@@ -605,15 +616,48 @@ for (const page of pages) {
     for (const pk of lean.have) if (pk !== 'core' && !lean.need.has(pk)) warnings.add(`lean bundle: orion.${pk}.min.* is linked but nothing on the page uses it, written or rendered by a script (decision 0104)`);
   }
 
+}
+
+const runs = pages.map(staticPass);
+let browser = null, barsBrowser = null, skipped = null;
+if (STATIC) skipped = 'asked';
+else {
+  /* playwright or playwright-core, and Playwright's own Chromium or any other installed one (GitHub #4; browser.mjs) */
+  const pw = await loadPlaywright();
+  if (!pw) skipped = 'Playwright is not installed (neither playwright nor playwright-core can be imported)';
+  else {
+    try {
+      browser = await launchChromium(pw.chromium, launchOptions('chromium'));   /* LCD text off: text is drawn alike at rest and mid-motion (issue 143) */
+      barsBrowser = await launchChromium(pw.chromium, launchOptions('chromium', { scrollbars: true }));   /* the 1280 pass shows scrollbars (decision 0127) */
+    } catch (e) {
+      if (browser) await browser.close().catch(() => {});
+      browser = null;
+      const why = String((e && e.message) || e).split('\n').map((l) => l.replace(/^[\s║╔╚═]+|[\s║╗╝═]+$/g, '')).filter((l) => l && !/^(browserType\.launch:\s*)?$/.test(l))[0] || 'it did not start';
+      skipped = `no Chromium could be started (${why.replace(/^browserType\.launch:\s*/, '').slice(0, 160)})`;
+    }
+  }
+}
+let errorCount = 0, warnCount = 0;
+for (const r of runs) {
+  const { page, label, errors, warnings } = r;
+  if (browser) await browserPass(r, browser, barsBrowser);
+  else if (r.html != null) {
+    markupAudit(resolve(page), r.html).forEach((x) => (x.warn ? warnings : errors).add(x.text));   /* unknown classes and icons, read from the markup (the browser pass reads them as rendered) */
+    if (r.lean) for (const pk of r.lean.have) if (pk !== 'core' && !r.lean.need.has(pk)) warnings.add(`lean bundle: orion.${pk}.min.* is linked but nothing the page or its own scripts write uses it (the browser pass also counts what a script renders; decision 0104)`);
+  }
+
   console.log(`\n${page}`);
   if (!errors.size && !warnings.size) console.log('  ✓ no problems found');
   for (const e of errors) console.log('  ✗ ' + e);
   for (const w of warnings) console.log('  ! ' + w);
-  console.log(`  screenshots: ${join(OUT, label)}-390-dark.png, ${label}-1280-light.png`);
+  if (browser) console.log(`  screenshots: ${join(OUT, label)}-390-dark.png, ${label}-1280-light.png`);
+  else if (r.html == null) console.log('  not read: a page at an address is only checked in the browser');
   errorCount += errors.size; warnCount += warnings.size;
 }
-await browser.close(); await barsBrowser.close();
+if (browser) { await browser.close(); await barsBrowser.close(); }
 for (const { srv } of servers.values()) srv.close();
 console.log(`\n${errorCount} error(s), ${warnCount} warning(s).${errorCount ? ' Fix the errors and run it again.' : ''}`);
 if (errorCount || warnCount) console.log('Each message names its decision; what the checker checks, and which reference holds each rule: references/checker.md (the Orion skill).');
-process.exit(errorCount ? 1 : 0);
+/* the browser checks that did not run, and how to run them (one line; nothing is downloaded: browser.mjs) */
+if (skipped) console.log(`\n${skipped === 'asked' ? 'Static checks only (--static)' : `Browser checks not run: ${skipped}`}. Skipped: ${BROWSER_CHECKS}. ${skipped === 'asked' ? 'Run it without --static where a Chromium is installed for those.' : 'They need Playwright (playwright or playwright-core) and a Chromium it can start: pass --chromium=<path> or set S4_CHROMIUM to one installed here, or run the checker where one is (as CI does); the static checks above ran.'}`);
+process.exit(errorCount ? 1 : skipped && skipped !== 'asked' ? 3 : 0);

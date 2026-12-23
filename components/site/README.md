@@ -86,7 +86,7 @@ not an app: no app shell, no nav bar. Big type is fluid and the space between se
 | `[data-period-<value>]` | Text shown for that period, on any element in the same section (or `[data-period-scope]`) | — |
 | `.s4-compare` | A comparison table; under 600 one plan column at a time, picked with its own connected button group (values 1…4; it changes which plan the same table shows, so it is a button group, not tabs) | `tbody[data-group]` starts a group with a `th scope="rowgroup"` row |
 | `.s4-cta` | Words and actions in a band | `data-align="center"` |
-| `.s4-site-signup` | An email field and a button on one line | — |
+| `.s4-site-signup` | An email field and a button on one line. Give the form `novalidate` and check the email on submit with the field's `data-error` (blog.html and landing.html do it in a few lines), or the browser shows its own bubble and the page checker warns (decision 0127); it is a row, so it does not take `.s4-form`'s column | — |
 | `.s4-site-index` > `li` > `.s4-site-index-row` | A numbered list of everything (all projects, past issues, an archive): `.s4-site-index-n`, `.s4-site-index-title`, `.s4-site-index-meta` (one or two spans), `.s4-site-index-year`. Meta under the title on a phone, its own columns from 840; rows hover with a rounded fill | — |
 | `.s4-post-featured`, `.s4-posts` > `.s4-post` | A featured post (cover + text) and a dated list (`.s4-post-meta`, `h3` link, sentence, tags); the section is a `.s4-kicker` (components/prose), the author line `.s4-post-byline` with names in `<b>` (small capitals where the face has them) | — |
 | `.s4-docs` | Docs page: `.s4-docs-bar` (phone), `.s4-docs-nav`, `.s4-docs-main`, `.s4-toc`, `.s4-docs-pager`. `data-theme="dark"` (or `data-accent`) on `.s4-docs-nav` makes a toned, rounded sidebar from 840 (decision 0060) | — |
@@ -114,7 +114,7 @@ not an app: no app shell, no nav bar. Big type is fluid and the space between se
 
 - **A product or project home page:** `landing.html`. One split hero, proof, how it works, the rest, one accent band.
 - **A studio, portfolio or about page:** `site.html` (stacked hero, work as figures, services, contact).
-- **Plans:** `pricing.html`. **Writing:** `blog.html` for the index, `article.html` for each post. **Help:** `docs.html`.
+- **Plans:** `pricing.html`. **Writing:** `blog.html` for the index; each post is a site page too (`body.s4-site`, the site header, a text hero and `.s4-prose` at reading width: the skill's `sites.md`, "A post"). `article.html` is an app's own reading page (help, release notes inside an app). **Help:** `docs.html`.
 - An app's own screens stay in the app shell; a site never uses the nav bar or rail.
 
 **Do**

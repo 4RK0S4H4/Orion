@@ -93,7 +93,7 @@ expect(/\*\*Nothing is outlined\*\*[^\n]*Places: index\.html:29/.test(md), 'the 
   expect(byHand.length === 1 && /\*\*api S4\.transition\.containerTransform\*\*/.test(byHand[0]), `only the removal the app uses is listed by hand (${byHand.length})`);
 }
 expect(/app\.css:6: [^\n]*Orion issue #70[^\n]*Issue 70 is fixed in 1\.2\.0: this workaround may now be unnecessary/.test(md), 'the report flags the workaround whose issue is fixed, and leaves it in place');
-if (R.check && /Playwright is not installed/.test(R.check)) console.log('  ! Playwright is not installed: the page checker part is skipped');
+if (R.check && (/Playwright is not installed/.test(R.check) || R.checkStatus === 3)) console.log('  ! no browser here: only the page checker\'s static checks ran, so its part is skipped');
 else expect(/0 error\(s\)/.test(R.check || '') && R.checkStatus === 0, `the page checker is clean after the upgrade (${(R.check || 'not run').split('\n')[0]})`);
 const again = JSON.parse(run([app1, '--json']).stdout || '{}');
 expect(again.from === version && Object.keys(again.files).length === 0 && again.replaced.length === 0, 'a second run finds nothing to do');
@@ -116,7 +116,7 @@ if (cmp(version, '2.1.0') >= 0) {
   expect(!/transition\.(follow|pop|rise|tip)\b/.test(text(join(app20, 'vendor/orion.min.js'))), `${version}'s runtime no longer has the old names (so the renames are needed)`);
   const md20 = existsSync(join(app20, 'orion-upgrade.md')) ? text(join(app20, 'orion-upgrade.md')) : '';
   expect(/\[ \] \*\*Calls to the old motion names now call Emerge\*\* \(2\.1\.0, decision \[0091\][^\n]*Places: app\.js:8,9,10,11/.test(md20), 'the report lists the judgment item at the four renamed calls (found in the app as it was)');
-  if (W.check && /Playwright is not installed/.test(W.check)) console.log('  ! Playwright is not installed: the page checker and the click-through are skipped');
+  if (W.check && (/Playwright is not installed/.test(W.check) || W.checkStatus === 3)) console.log('  ! Playwright is not installed: the page checker and the click-through are skipped');
   else {
     expect(/0 error\(s\)/.test(W.check || '') && W.checkStatus === 0, `the page checker is clean after the upgrade (${(W.check || 'not run').split('\n')[0]})`);
     /* the upgraded app works: each button shows its card and its transition finishes; the app as it was, on today's files, throws */
@@ -259,7 +259,7 @@ if (cmp(version, '2.2.0') >= 0) {
   expect((W6.packs || []).some((x) => /^index\.html: linked the extras pack \(.*\.s4-ring/.test(x)) && (W6.packs || []).some((x) => /^sw\.js: lists Orion's files .*orion\.extras\.min\.css/.test(x)), `the report says why the pack was linked and names the cache list to add it to (${(W6.packs || []).join(' | ')})`);
   const md6 = existsSync(join(app6, 'orion-upgrade.md')) ? text(join(app6, 'orion-upgrade.md')) : '';
   expect(/\[ \] \*\*Rings, milestones, sliders, accordions, toolbars and rewards are in the extras pack\*\* \(2\.2\.0, decision \[0122\][^\n]*Places: draw\.js:6,8/.test(md6), 'the review lists the extras pack item at the lines that draw them');
-  if (W6.check && /Playwright is not installed/.test(W6.check)) console.log('  ! Playwright is not installed: the page checker and the drawing check are skipped');
+  if (W6.check && (/Playwright is not installed/.test(W6.check) || W6.checkStatus === 3)) console.log('  ! Playwright is not installed: the page checker and the drawing check are skipped');
   else {
     expect(/0 error\(s\)/.test(W6.check || '') && W6.checkStatus === 0, `the page checker is clean after the upgrade (${(W6.check || 'not run').split('\n')[0]})`);
     const pw = await import('playwright').catch(() => null);
