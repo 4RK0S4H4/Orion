@@ -310,7 +310,7 @@ jobs:
         run: |
           # the real production shards, one after another, for 22 minutes: the menu flake showed only in a full shard
           end=$((SECONDS+1320)); i=0
-          while [ $SECONDS -lt $end ]; do i=$((i+1)); k=$(( (i + ${{ matrix.shard }}) % 4 + 1 )); echo "hunt $i shard $k"; node tests/suite.mjs --browser=firefox --no-dials --shard=$k/4 2>&1 | sed -n '/Production suite:/,/slowest units/p' | grep -v slowest; done
+          while [ $SECONDS -lt $end ]; do i=$((i+1)); k=$(( (i + ${{ matrix.shard }}) % 4 + 1 )); echo "hunt $i shard $k"; node tests/suite.mjs --browser=firefox --no-dials --shard=$k/4 2>&1 | sed -n "/Production suite:/,/slowest units/p" | grep -v slowest || true; done
       - name: Production suite (firefox)
         run: node tests/suite.mjs --browser=firefox --no-dials --shots --shard=${{ matrix.shard }}/4
       - name: Reach passes (firefox)
