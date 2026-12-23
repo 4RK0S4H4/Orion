@@ -8621,6 +8621,9 @@
   /* picking a day (data-pick, decision 0133): the picked day is what you pick, the inverted neutral of a picked chip
      (0124, 0125); a day that can't be picked is dimmed like any disabled control and does nothing */
   .s4-month[data-pick] .s4-month-day[aria-pressed="true"] { --_disc-bg: var(--md-sys-color-inverse-surface); --_fg: var(--md-sys-color-inverse-on-surface); }
+  /* in Mono the accent's today and the black pick were one color: today is where you are, so it takes the mid gray (0130);
+     with a seed --s4-color-current is unset and today keeps the accent */
+  .s4-month[data-pick] .s4-month-day[data-today]:not([aria-pressed="true"]) { --_disc-bg: var(--s4-color-current, var(--md-sys-color-primary)); --_fg: var(--s4-color-on-current, var(--md-sys-color-on-primary)); }
   .s4-month-day[aria-disabled="true"] { --_fg: color-mix(in srgb, var(--md-sys-color-on-surface) calc(var(--md-sys-state-disabled-content-opacity) * 100%), transparent); cursor: default; }
   .s4-month-day[data-marks~="flag"] { --_disc-bg: var(--md-sys-color-error-container); --_fg: var(--md-sys-color-on-error-container); font-weight: var(--md-sys-typescale-emphasized-body-medium-weight); }
   .s4-month-day[data-today] { --_disc-bg: var(--md-sys-color-primary); --_fg: var(--md-sys-color-on-primary); font-weight: var(--md-sys-typescale-emphasized-body-medium-weight); }

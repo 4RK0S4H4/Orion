@@ -39,7 +39,9 @@ budget went up. Refines [0050](0050-pages.md) (the split's "one level in"), [005
    accent: today keeps the accent. Days that can't be picked: `data-disabled` (dates), `data-disabled-days` (weekdays, 0 is
    Sunday) and a full-date `data-min` or `data-max` (days before or after; paging still stops at the month). They are dimmed
    like any disabled control, `aria-disabled="true"` (still reachable with the arrow keys and read out), and a tap does
-   nothing. A field that takes a date is still the date picker.
+   nothing. In Mono the accent's today and the black pick were one color (seen on the published page), so in a picking
+   month today takes the where-you-are gray, `--s4-color-current` (0130); with a seed that token is unset and today keeps
+   the accent. A field that takes a date is still the date picker.
 
 ## Not built (owner questions)
 - **Icons for drive, battery and network.** Solar has them (`ssd-round`, `battery-full`, `server-path`) and Phosphor too
