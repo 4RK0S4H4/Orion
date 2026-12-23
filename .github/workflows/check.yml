@@ -305,15 +305,6 @@ jobs:
       - uses: ./.github/actions/playwright
         with:
           browser: firefox
-      - name: TEMP round 136 flake hunt (firefox)
-        continue-on-error: true
-        run: |
-          # the experiment: 40 runs of 30 menu clicks, four pages at once, all in one browser and then each in its own
-          node tests/stress.mjs --what=clicks --browser=firefox --runs=40 --parallel=4 2>&1 | grep -E "FAIL|^ +click|^stress" || true
-          node tests/stress.mjs --what=clicks --browser=firefox --runs=40 --parallel=4 --own 2>&1 | grep -E "FAIL|^ +click|^stress" || true
-          # the real production shards, one after another, for 15 minutes: the menu flake showed only in a full shard
-          end=$((SECONDS+900)); i=0
-          while [ $SECONDS -lt $end ]; do i=$((i+1)); k=$(( (i + ${{ matrix.shard }}) % 4 + 1 )); echo "hunt $i shard $k"; node tests/suite.mjs --browser=firefox --no-dials --shard=$k/4 2>&1 | sed -n "/Production suite:/,/slowest units/p" | grep -v slowest || true; done
       - name: Production suite (firefox)
         run: node tests/suite.mjs --browser=firefox --no-dials --shots --shard=${{ matrix.shard }}/4
       - name: Reach passes (firefox)

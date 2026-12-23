@@ -23,7 +23,10 @@ All notable changes to Orion are recorded here. The format follows [Keep a Chang
   to clear the nav bar) no longer waits on nav-bar.js: `.s4-app:has(> .s4-nav-bar)` gives the shell the bar's height and every
   part of the shell reads it as before; the script's `data-s4-navbar` mark is gone. The round-123 selection lab's option B draws its tab labels'
   copies in the moving window again, and the selection audit reads the window's parts. Two standing Firefox flakes in the
-  production suite are fixed at their cause (see `docs/history/round-0136/fixes.md`).
+  production suite: the upload check reads the bar in the same step that sets it (the page's own pretend upload wrote over
+  it in between), and the suite's clicks in Firefox release a press whose release the browser's automation never delivered
+  (the page heard the press and the focus, never the mouseup, so a menu did not open); `node tests/stress.mjs --what=clicks`
+  stresses menu clicks with several pages at once (see `docs/history/round-0136/fixes.md`).
 - Round 132 (GitHub #38, the review of 2.2): a bar chart's names above their bars are no longer crossed by the axis or a
   gridline, and a bar's round end takes at most half its length and a bar shorter than its thickness takes a square end (no more half discs), in both chart packs. The
   stepper's done dot is a plain check (`tick`, a new icon name; `check` stays the check in a circle), and the stepper page

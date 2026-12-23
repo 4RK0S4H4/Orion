@@ -358,7 +358,19 @@ async function use(page, add, phone) {
   const until = (fn, argv) => untilIn(page, fn, argv, 5000);
   const visible = async (sel) => { const all = await page.locator(sel).all(); const out = []; for (const l of all) if (await l.isVisible().catch(() => false)) out.push(l); return out; };
   const fits = (id) => page.evaluate((id) => { const d = document.getElementById(id); if (!d) return 'missing'; const r = d.getBoundingClientRect(); if (!r.width || !r.height) return 'not shown'; return r.left < -1 || r.top < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1 ? `does not fit the screen (${Math.round(r.left)},${Math.round(r.top)} to ${Math.round(r.right)},${Math.round(r.bottom)} in ${innerWidth}x${innerHeight})` : ''; }, id);
-  const click = async (l, what) => { try { await l.scrollIntoViewIfNeeded({ timeout: 5000 }); await l.click({ timeout: 5000 }); return true; } catch (e) { add(`${what}: could not be clicked (${String(e.message).split('\n')[0].slice(0, 90)})`); return false; } };
+  /* Firefox's driver now and then delivers a click's press and never its release (round 136: the page heard pointerdown,
+     mousedown and the focus, then no pointerup, mouseup or click, while the click call returned; nothing in a page can stop a
+     mouseup before the document hears it). The page is left with the button held and nothing clicked, so the press is
+     released here, once, where the click left it; a click whose release arrived is untouched. */
+  const firefox = page.context().browser().browserType().name() === 'firefox';
+  const released = async () => {
+    if (!firefox || await untilIn(page, () => !window.__suitePress || window.__suitePress.up, undefined, 1000)) return;
+    const on = await page.evaluate(() => window.__suitePress && !window.__suitePress.up ? window.__suitePress.on : '').catch(() => '');   /* a click that left the page holds nothing */
+    if (!on) return;
+    console.error(`firefox: a click's release never reached the page (pressed on ${on}); releasing it again`);
+    await page.mouse.up();
+  };
+  const click = async (l, what) => { try { await l.scrollIntoViewIfNeeded({ timeout: 5000 }); await l.click({ timeout: 5000 }); await released(); return true; } catch (e) { add(`${what}: could not be clicked (${String(e.message).split('\n')[0].slice(0, 90)})`); return false; } };
   const closeAll = async () => { for (let i = 0; i < 3; i++) { const open = await page.evaluate(() => document.querySelectorAll('dialog[open], .s4-menu:popover-open, [popover]:popover-open').length).catch(() => 0); if (!open) return; await page.keyboard.press('Escape'); await settle(350); } };
 
   /* every view of an app shell, then the checks inside each */
@@ -446,33 +458,13 @@ async function use(page, add, phone) {
       /* no menu still open or on its way out: in a menu bar, pointing at another item while one is open switches to its menu,
          and the click would then close it again (Firefox, CI 2026-12-19: "not shown") */
       await until(() => ![...document.querySelectorAll('.s4-menu')].some((m) => m.matches(':popover-open') || m.hasAttribute('data-open') || m._s4closing));
-      await page.evaluate((id) => {
-        const m = window.__suiteMenu = document.getElementById(id); if (m) { m._suiteSeen = []; for (const t of ['toggle', 'beforetoggle']) m.addEventListener(t, (e) => m._suiteSeen.push(`${e.type} ${e.newState}`)); }
-        /* TEMP round 136 hunt: what the click delivered, and to what (a menu that did not show says it) */
-        const d = (x) => !x || !x.tagName ? String(x && x.nodeName) : x.tagName.toLowerCase() + (x.id ? '#' + x.id : '') + (x.classList && x.classList[0] ? '.' + x.classList[0] : '') + (x.dataset && x.dataset.menu ? `[${x.dataset.menu}]` : '');
-        window.__suiteT0 = performance.now(); const at = () => Math.round(performance.now() - window.__suiteT0);
-        const btn = window.__suiteBtn = document.querySelector(`[data-menu="${id}"]`), r0 = btn && btn.getBoundingClientRect();
-        window.__suiteBtnRect = r0 ? `${Math.round(r0.left)},${Math.round(r0.top)} ${Math.round(r0.width)}x${Math.round(r0.height)}` : '-';
-        window.__suiteEv = []; window.__suiteLog = [];
-        if (!window.__suiteEvOn) {
-          window.__suiteEvOn = 1;
-          for (const t of ['pointerover', 'pointerdown', 'mousedown', 'focusin', 'pointerup', 'mouseup', 'click', 'pointercancel', 'lostpointercapture', 'dragstart', 'dragend', 'drop', 'contextmenu']) document.addEventListener(t, (e) => { if (window.__suiteEv) window.__suiteEv.push(`${at()}ms ${t}>${d(e.target)}${e.defaultPrevented ? '!' : ''}@${Math.round(e.clientX)},${Math.round(e.clientY)}${e.isTrusted ? '' : ' untrusted'}`); }, true);
-          for (const t of ['blur', 'focus']) window.addEventListener(t, (e) => { if (e.target === window && window.__suiteEv) window.__suiteEv.push(`${at()}ms window ${t}`); });
-          document.addEventListener('visibilitychange', () => window.__suiteEv && window.__suiteEv.push(`${at()}ms visibility ${document.visibilityState}`));
-          window.addEventListener('error', (e) => window.__suiteLog && window.__suiteLog.push(`${at()}ms error ${e.message}`));
-          window.addEventListener('unhandledrejection', (e) => window.__suiteLog && window.__suiteLog.push(`${at()}ms rejection ${e.reason}`));
-          new MutationObserver((rs) => { if (!window.__suiteLog) return; for (const r of rs) { if (r.type === 'childList') { for (const n of r.removedNodes) if (n.nodeType === 1 && window.__suiteBtn && (n === window.__suiteBtn || n.contains(window.__suiteBtn))) window.__suiteLog.push(`${at()}ms the button left the page (with ${d(n)})`); } else if (r.target === document.documentElement) window.__suiteLog.push(`${at()}ms html ${r.attributeName}=${document.documentElement.getAttribute(r.attributeName)}`); else if (r.target === window.__suiteBtn) window.__suiteLog.push(`${at()}ms button ${r.attributeName}=${r.target.getAttribute(r.attributeName)}`); } }).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-s4-input', 'data-s4-focus', 'data-s4-modal', 'aria-expanded', 'disabled', 'inert', 'hidden', 'style', 'class'] });
-        }
-        if (btn) btn.addEventListener('click', () => window.__suiteLog.push(`${at()}ms the button's click ran its listeners; aria-expanded then ${btn.getAttribute('aria-expanded')}, menu open ${m && m.matches(':popover-open')}`), { once: true });
-      }, id).catch((e) => { console.error(`TEMP hunt: could not arm the menu probe for ${id}: ${String(e.message).split('\n')[0]}`); });
-      const tClick = Date.now();   /* TEMP round 136 hunt */
+      await page.evaluate((id) => { const m = document.getElementById(id); if (m) { m._suiteSeen = []; for (const t of ['toggle', 'beforetoggle']) m.addEventListener(t, (e) => m._suiteSeen.push(`${e.type} ${e.newState}`)); } }, id).catch(() => {});
       if (!(await click(b, `menu button for "${id}"`))) continue;
-      const clickMs = Date.now() - tClick;
       await settle(480);
       await until((id) => { const m = document.getElementById(id), r = m && m.getBoundingClientRect(); return !!r && r.width > 0 && r.height > 0; }, id);
       const f = await fits(id);
       /* a menu that did not show says what it went through (Firefox, CI 2026-12-19, a menu bar's third menu, twice in five runs) */
-      if (f) add(`menu "${id}" ${f}${f === 'not shown' ? ` (${await page.evaluate((id) => { const m = document.getElementById(id), b = document.querySelector(`[data-menu="${id}"]`); return `events: ${(m._suiteSeen || []).join(', ') || 'none'}; open ${m.matches(':popover-open')}, data-open ${m.hasAttribute('data-open')}, closing ${!!m._s4closing}; button aria-expanded ${b && b.getAttribute('aria-expanded')}; other menus open: ${[...document.querySelectorAll('.s4-menu')].filter((x) => x !== m && x.matches(':popover-open')).map((x) => x.id).join(' ') || 'none'}; pointer events: ${(window.__suiteEv || []).join(' ') || 'none'}; button bound ${!!(b && b.dataset.s4menuAnchor)}, connected ${!!(b && b.isConnected)}, at its middle ${(() => { if (!b) return '-'; const r = b.getBoundingClientRect(), e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return e ? (b.contains(e) ? 'itself' : e.tagName.toLowerCase() + '.' + (e.classList[0] || '')) : 'nothing'; })()}, focus on ${document.activeElement ? document.activeElement.tagName.toLowerCase() + '.' + (document.activeElement.classList[0] || '') : 'none'}; tooltip ${(() => { const t = document.getElementById('s4-tooltip'); if (!t || t.hidden) return 'none'; const r = t.getBoundingClientRect(); return `"${t.textContent.trim().slice(0, 20)}" at ${Math.round(r.left)},${Math.round(r.top)} ${Math.round(r.width)}x${Math.round(r.height)}`; })()}; menu element ${m.isConnected ? 'connected' : 'replaced'}, same as at start ${m === window.__suiteMenu}; button same as at start ${b === window.__suiteBtn}, then at ${window.__suiteBtnRect}, now at ${b ? (() => { const r = b.getBoundingClientRect(); return `${Math.round(r.left)},${Math.round(r.top)} ${Math.round(r.width)}x${Math.round(r.height)}`; })() : '-'}; log: ${(window.__suiteLog || ['no probe']).join(' | ') || 'empty'}; scroll ${Math.round(scrollX)},${Math.round(scrollY)}; inert ${!!(b && b.closest('[inert]'))}; page has focus ${document.hasFocus()}`; }, id).catch(() => '?')}; the click took ${clickMs}ms)` : ''}`);
+      if (f) add(`menu "${id}" ${f}${f === 'not shown' ? ` (${await page.evaluate((id) => { const m = document.getElementById(id), b = document.querySelector(`[data-menu="${id}"]`); return `events: ${(m._suiteSeen || []).join(', ') || 'none'}; open ${m.matches(':popover-open')}, data-open ${m.hasAttribute('data-open')}, closing ${!!m._s4closing}; button aria-expanded ${b && b.getAttribute('aria-expanded')}; other menus open: ${[...document.querySelectorAll('.s4-menu')].filter((x) => x !== m && x.matches(':popover-open')).map((x) => x.id).join(' ') || 'none'}`; }, id).catch(() => '?')})` : ''}`);
       (await page.evaluate(nestAudit)).forEach(add);
       (await page.evaluate(edgeAudit)).forEach(add);                      /* decision 0088 */
       await page.keyboard.press('Escape'); await settle(380);
@@ -1695,6 +1687,11 @@ async function runPage(browser, bname, rel, mode, reduced) {
   const ctx = await browser.newContext({ viewport: mode.viewport, colorScheme: mode.colorScheme, reducedMotion: reduced ? 'reduce' : 'no-preference', hasTouch: mode.phone && bname !== 'firefox', deviceScaleFactor: 1 });
   const page = await ctx.newPage();
   await arm(page);   /* the page's short timers are counted from its first script, so settle() can wait on them (issue #30) */
+  /* every mouse press and whether its release followed, for the suite's click helper (round 136, Firefox) */
+  if (bname === 'firefox') await page.addInitScript(() => {
+    addEventListener('pointerdown', (e) => { if (e.isTrusted && e.pointerType === 'mouse') window.__suitePress = { up: false, on: (e.target.tagName || '').toLowerCase() + (e.target.classList && e.target.classList[0] ? '.' + e.target.classList[0] : '') }; }, true);
+    addEventListener('pointerup', (e) => { if (e.isTrusted && window.__suitePress) window.__suitePress.up = true; }, true);
+  });
   const found = new Set(), add = (m) => found.add(m);
   page.on('pageerror', (e) => add('script error: ' + String(e.message).split('\n')[0]));
   /* decision 0073: every page runs with the clipboard refusing writes (headless, an insecure origin, an iframe): a button that
@@ -1870,6 +1867,11 @@ async function runDialPage(browser, preset, rel, mode) {
   const ctx = await browser.newContext({ viewport: mode.viewport, colorScheme: mode.colorScheme, hasTouch: false, deviceScaleFactor: 1 });
   const page = await ctx.newPage();
   await arm(page);   /* the page's short timers are counted from its first script, so settle() can wait on them (issue #30) */
+  /* every mouse press and whether its release followed, for the suite's click helper (round 136, Firefox) */
+  if (DIAL_BROWSER === 'firefox') await page.addInitScript(() => {
+    addEventListener('pointerdown', (e) => { if (e.isTrusted && e.pointerType === 'mouse') window.__suitePress = { up: false, on: (e.target.tagName || '').toLowerCase() + (e.target.classList && e.target.classList[0] ? '.' + e.target.classList[0] : '') }; }, true);
+    addEventListener('pointerup', (e) => { if (e.isTrusted && window.__suitePress) window.__suitePress.up = true; }, true);
+  });
   const found = new Set(), add = (m) => found.add(m);
   page.on('pageerror', (e) => add('script error: ' + String(e.message).split('\n')[0]));
   page.on('console', (m) => { if (m.type() === 'error' && !QUIET.some((q) => q.test(m.text()))) add('console error: ' + m.text().slice(0, 160)); });
