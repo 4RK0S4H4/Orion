@@ -94,10 +94,10 @@ Kinds: `class`, `token`, `attr`, `value` (`data-x=v`), `api`, `event`, `icon`, `
 `skill`, `url` (a prefix). `fixed` lists the issue numbers fixed in that version, so the script can point at
 workarounds that may go.
 
-**The policy** (`docs/framework.md`, Versioning): an old name keeps working as an alias for at least one minor version
+**The policy** ([`docs/framework.md`](https://github.com/4RK0S4H4/Orion/blob/main/docs/framework.md), Versioning): an old name keeps working as an alias for at least one minor version
 and is listed as a rename with `"alias": true`; every removal of a public name needs a migration entry.
-`npm run check` (`scripts/check-api.mjs`) compares the public API (`components/api.json`, written by the build from
-`scripts/api.mjs`) with the last release's snapshot and fails when a name is gone without an entry, when a rename points
+`npm run check` ([`scripts/check-api.mjs`](https://github.com/4RK0S4H4/Orion/blob/main/scripts/check-api.mjs)) compares the public API ([`components/api.json`](https://github.com/4RK0S4H4/Orion/blob/main/components/api.json), written by the build from
+[`scripts/api.mjs`](https://github.com/4RK0S4H4/Orion/blob/main/scripts/api.mjs)) with the last release's snapshot and fails when a name is gone without an entry, when a rename points
 at a name that does not exist, or when a released file changed.
 
 ## Releases

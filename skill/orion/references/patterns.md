@@ -301,7 +301,7 @@ An app that offers appearance settings uses exactly these, so every app feels th
   video (`.s4-media-overlay` with `.s4-media-chip` and `.s4-media-bar`), the fast-scroll bubble (`.s4-index`), a chart readout.
 - **Controls over a map or canvas** use glass buttons and a glass pill: zoom and locate are `.s4-icon-button`s on `.s4-glass`
   (`data-glass-scope="self"`), "Search This Area" is a `.s4-jump-pill` (`data-place="top"`, `data-contained`). Orion has no map
-  component: your map library draws the map; the recipe is `components/map-overlay/map-overlay.html`.
+  component: your map library draws the map; the recipe is the live [map overlay page](https://4rk0s4h4.github.io/Orion/components/map-overlay/map-overlay.html) (markup in `components.md`, map-overlay).
 - Never a dark scrim chip over a photo; never more than two layers of glass.
 
 ## Pieces an app makes (decision 0107)

@@ -6,7 +6,7 @@
 <meta name="orion" content="2.2.1">
 <title>Puck · Welcome</title>
 <meta name="description" content="Puck, an espresso dial-in coach: log every shot, change one thing at a time by taste, and know when your beans are at their best.">
-<!-- Orion template, lean bundle (decision 0069; copy orion.core.min.css and .js, orion.data.min.css and .js, orion.extras.min.css and .js, icons-phosphor-duotone.js, m3color.js and inter-app.woff2 next to it; add a pack only when the page uses it: node scripts/packs.mjs page.html). Onboarding, as a product (issue 66). The first minute of an app: three short screens that say what it
+<!-- Orion template, lean bundle (decision 0069). Copy next to it from the skill's assets/: orion.core.min.css, orion.data.min.css, orion.extras.min.css, icons-phosphor-duotone.js, orion.core.min.js, orion.data.min.js, orion.extras.min.js, inter-app.woff2; and m3color.js beside them (fetched on demand); and brand/onboarding.css from templates/brand/. The same list for every way of loading Orion: references/setup.md, "Which files to copy". Add a pack only when the page uses it: node scripts/packs.mjs page.html. Onboarding, as a product (issue 66). The first minute of an app: three short screens that say what it
      does, one that sets it up (the things worth asking), and a door into the app. Always skippable, never more than
      four steps, and each step is one idea with one button.
      Puck is an espresso dial-in coach for people with a grinder and a scale at home. Brand through the dials only:
@@ -19,7 +19,7 @@
 <link rel="preload" href="inter-app.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="orion.core.min.css">
 <link rel="stylesheet" href="orion.data.min.css">
-<link rel="stylesheet" href="../components/orion.extras.min.css">
+<link rel="stylesheet" href="orion.extras.min.css">
 <link rel="stylesheet" href="brand/onboarding.css?v=845f1b6">
 <script>(function (k) { try { var c = localStorage.getItem(k + ':color'); if (c) { var s = document.createElement('style'); s.id = 's4-dynamic-color'; s.textContent = c; document.head.appendChild(s); } } catch (e) {} })('puck-theme');</script>   <!-- the visitor's own color, before the first paint (decision 0063) -->
 <style>
@@ -221,7 +221,7 @@
 <script src="icons-phosphor-duotone.js"></script>
 <script src="orion.core.min.js"></script>
 <script src="orion.data.min.js"></script>
-<script src="../components/orion.extras.min.js"></script>
+<script src="orion.extras.min.js"></script>
 <script>
 /* Puck's brand: tinted from an espresso brown (fidelity keeps it coffee), a humanist display face (decisions 0052, 0055) */
 S4.theme.restore('puck-theme', { mode: 'system', seed: '#6f4e37', variant: 'fidelity', surfaces: 'tinted', display: "'Gill Sans', 'Gill Sans MT', Seravek, Candara, 'Trebuchet MS', sans-serif" });

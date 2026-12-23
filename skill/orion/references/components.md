@@ -193,7 +193,7 @@ for a set of related actions. A toolbar of actions can be connected (`role="tool
 
 **On glass** (inside a glass bar, panel, menu or dialog): the glass is the track (no fill of its own: a fill under it
 would stack two tints) and every unselected label is `on-surface`; the selected option is the same inverted pill, solid
-as a filled button on a glass toolbar (decision 0111). `scripts/check-accent.mjs` proves the selected label 4.5:1 on its
+as a filled button on a glass toolbar (decision 0111). [`scripts/check-accent.mjs`](https://github.com/4RK0S4H4/Orion/blob/main/scripts/check-accent.mjs) proves the selected label 4.5:1 on its
 pill and the pill 3:1 from the track in every scheme; the page checker fails a group whose selection is under 3:1 from
 its track (on a page or on glass).
 
@@ -392,7 +392,7 @@ context beside it). Works inside an [app shell](#app); window classes are contai
 **Wide windows and alignment (issue 56):** capped content is centred beside the rail at every width, and the top app
 bar's title and actions follow that column (the page width of the content or of the visible view). Nothing joins at
 large (1200–1599): the rail expands there and takes the extra width; at extra-large a joined pane appears and `wide`
-pages grow. Card grids (`.s4-grid`) fill their row. The full ladder is in `docs/foundations/spacing.md`.
+pages grow. Card grids (`.s4-grid`) fill their row. The full ladder is in [`docs/foundations/spacing.md`](spacing.md).
 
 **Resizable panes:** add `data-resizable` to a `.s4-split` (and `data-resize-key="name"` to remember the width). From
 840 a grip sits between the panes: drag it, or focus it and use the arrow keys (Home and End for the limits);
@@ -924,13 +924,13 @@ step out (under 600 or 840), the rail becomes the nav bar, and each list opens i
 | `data-controls="start"` on the title bar | Room for the Mac's traffic lights in a frameless window (also automatic with `<html data-platform="mac" data-shell="electron\|tauri">`) |
 | `.s4-window-controls` > `.s4-window-control[data-window-action="minimize\|maximize\|close"]` | Window buttons for frameless Windows and Linux shells that draw none (decision 0072): empty buttons with an `aria-label`, in that order, last in the title bar. Full cells like Windows' (46 by the bar's height, touching the window's top and end edges: the corner pixel hits Close), a firm layer on hover and press, Orion's Line Duotone `window-*` icons written in by `desktop.js` with each mark 10px across and a 1px stroke as Windows draws them (decisions 0074, 0079, 0086), Close Windows' red (`--s4-color-window-close`) on hover and press only. Each click fires `s4-window { action, maximized }` on the document: wire it to the shell. Hidden on a Mac shell, in the window controls overlay and in full screen. |
 | `data-label-restore` on Maximize | The label while `<html data-window-state>` holds `maximized` (default Restore); the icon changes to `window-restore` with it |
-| `hidden data-shell-controls` on `.s4-window-controls` | Written in the page, shown by the Orion repo's `examples/shell-bridge.js` when the shell says it draws no buttons (`controls: 'own'`) |
+| `hidden data-shell-controls` on `.s4-window-controls` | Written in the page, shown by the Orion repo's [`examples/shell-bridge.js`](https://github.com/4RK0S4H4/Orion/blob/main/examples/shell-bridge.js) when the shell says it draws no buttons (`controls: 'own'`) |
 | `.s4-inspector` (+ `.s4-inspector-header`, `-title`, `-body`, `details.s4-inspector-group`, `.s4-inspector-fields`, `.s4-inspector-row`) | The properties pane at the window's end: solid, resizable from its start edge (drag, arrows, Home/End, Enter hides it), `data-resize-key` remembers the width, groups fold with Reveal. From 840 wide. `S4.desktop.inspector(el, on)`; `--s4-inspector-width`. |
 | `data-shortcut="mod+k"` | That key combination clicks the element. `mod` is ⌘ on Apple platforms, Ctrl elsewhere; also `shift`, `alt`. |
 | `<kbd class="s4-kbd">` | Shows a shortcut. Empty inside a `data-shortcut` or `data-cmd` element (or with `data-for="id"`), it is filled in the platform's spelling. |
 | `data-context-menu="menu-id"` | Right-click (long press on touch, Shift+F10 or the menu key) opens that menu at the pointer or under the element. The menu fires `s4-context { target }` and has `.contextTarget`. |
 | `<html data-platform>` | `mac`, `windows`, `linux`, `ios`, `android`; set once by the script unless the page set it |
-| `<html data-shell="electron\|tauri\|pwa">` | Set by your shell bridge (see the Orion repo's `examples/`, not in the skill) |
+| `<html data-shell="electron\|tauri\|pwa">` | Set by your shell bridge (see the Orion repo's [`examples/`](https://github.com/4RK0S4H4/Orion/tree/main/examples), not in the skill) |
 | `<html data-native-menu>` | The shell draws the native menu bar: the in-window menu bar hides (a Mac shell sets it) |
 | `<html data-window-blurred>` | Set while the window is not in front: title bar, menu bar and status bar step back to `on-surface-variant`, tree selections turn neutral |
 | `<html data-window-state="fullscreen overlay maximized">` | `fullscreen` (no room kept for the traffic lights), `overlay` (an installed web app draws into the title bar area); set by the script where the browser knows, or by the shell |
@@ -941,7 +941,7 @@ Script: `S4.desktop.platform`, `S4.desktop.format('mod+k')` (⌘K or Ctrl+K), `S
 ### The window
 
 **Drag regions.** The title bar is `app-region: drag` (Electron and installed web apps; Tauri reads a
-`data-tauri-drag-region` attribute instead: see the Orion repo's `examples/README.md`). Everything you click in it is `no-drag`. Never make content
+`data-tauri-drag-region` attribute instead: see the Orion repo's [`examples/README.md`](https://github.com/4RK0S4H4/Orion/blob/main/examples/README.md)). Everything you click in it is `no-drag`. Never make content
 draggable as a window.
 
 **Window buttons.** On a Mac they are the traffic lights at the start: a frameless window keeps about 80 of room for
@@ -1093,7 +1093,7 @@ platform's spelling (⌘S on a Mac, Ctrl+S elsewhere).
 **Where things live (platform conventions):** File (New, Open, Open Recent, Save, Close; on Windows and Linux also
 Settings and Exit), Edit (Undo, Redo, Cut, Copy, Paste, Find), View (panels, zoom, full screen), the app's own menus,
 Window (on a Mac), Help (shortcuts, about). On a Mac, Settings and Quit live in the app menu the system draws; a shell
-puts them there from the same commands (see the Orion repo's `examples/`, not in the skill).
+puts them there from the same commands (see the Orion repo's [`examples/`](https://github.com/4RK0S4H4/Orion/tree/main/examples), not in the skill).
 
 **Do:** keep menu names to one word; give every item a shortcut that the platform's apps use for the same thing; show
 disabled items instead of removing them. **Don't:** put the only way to do something in the menu bar; don't build a
@@ -1268,7 +1268,7 @@ S4.commands.menu('row-menu', ['edit.copy', 'edit.rename', '-', 'edit.delete']); 
 | `S4.commands.enabled(id)`, `.checked(id)` | Ask its state |
 | `S4.commands.menu(name, items)` / `.menu(name)` | Define or read a named menu: renders into `.s4-menubar[data-menus=name]`, else into `<div class="s4-menu" id=name>` |
 | `S4.commands.refresh()` | Ask every `enabled()` and `checked()` again (after your app's state changes; menus also refresh as they open) |
-| `S4.commands.native(name)` | The menu as plain data (`{ label, submenu }`, `{ id, label, accelerator, enabled, type, checked }`, `{ type: 'separator' }`) with Electron-style accelerators (`CmdOrCtrl+S`), for a shell's native menu (see the Orion repo's `examples/`, not in the skill) |
+| `S4.commands.native(name)` | The menu as plain data (`{ label, submenu }`, `{ id, label, accelerator, enabled, type, checked }`, `{ type: 'separator' }`) with Electron-style accelerators (`CmdOrCtrl+S`), for a shell's native menu (see the Orion repo's [`examples/`](https://github.com/4RK0S4H4/Orion/tree/main/examples), not in the skill) |
 | `S4.commands.accelerator('mod+s')` | `CmdOrCtrl+S` |
 | `[data-cmd="id"]` | Clicking runs it; label, disabled, `aria-pressed` (check commands) and an empty `<kbd class="s4-kbd">` follow the command |
 | `[data-cmd][data-cmd-plain]` | Runs a check command without showing its state: a panel's own Close button (it runs `view.inspector` but is an action, not a pressed toggle in the accent) |
@@ -1539,7 +1539,7 @@ on-error-container, which the token build checks at AA. Forced-colors mode draws
 `--md-sys-color-on-error-container`, `--md-sys-typescale-title-medium-*`, `--md-sys-typescale-body-medium-*`.
 
 A pane's title with an action at its end is a `.s4-section-head` holding the `.s4-pane-title` and one
-`data-variant="text" data-color="neutral"` button (decision 0107; `components/app/README.md`).
+`data-variant="text" data-color="neutral"` button (decision 0107; [`components/app/README.md`](#app)).
 
 ---
 
@@ -1875,7 +1875,7 @@ small layer on top, with no other markup or stylesheet. With the attributes on, 
 
 Everything else is the same table: sorting, filtering, virtual rows (a range or a selection copies rows that are not
 drawn, from the data), selection by checkbox, Shift and Ctrl, the selection bar, cells that edit, the row menu, density
-dials, pinned and resized columns, right-to-left. `tests/copy.mjs` (part 4) turns copying on for every table on this
+dials, pinned and resized columns, right-to-left. [`tests/copy.mjs`](https://github.com/4RK0S4H4/Orion/blob/main/tests/copy.mjs) (part 4) turns copying on for every table on this
 reference page and proves each of them. Keep a copying table in its `.s4-table-wrap` (the shapes live there). The full
 gesture table is in the [copy README](#copy).
 
@@ -3381,7 +3381,7 @@ the field is empty; table cells take focus with the arrow keys inside the one Ta
 `aria-description` names the keys. Forced colors: the box gets a real border; a range or a flash in a table is a Highlight
 outline on the same rounded shape, and a cell's ring the system focus colour.
 Right-to-left: everything is logical; Left and Right follow the reading direction. The page checker fails a `.s4-copy`
-that is not a button or has no name or value (`tests/fixtures/bad-copy-box.html`).
+that is not a button or has no name or value ([`tests/fixtures/bad-copy-box.html`](https://github.com/4RK0S4H4/Orion/blob/main/tests/fixtures/bad-copy-box.html)).
 
 **Tokens:** `--md-sys-color-surface-container-high`, `--md-sys-color-on-surface`, `--md-sys-color-on-surface-variant`,
 `--md-sys-shape-corner-large`, `--md-sys-typescale-label-medium-*`, `-body-large-*`, `-body-medium-*`, `--md-ref-typeface-mono`,
@@ -3539,7 +3539,7 @@ meter, milestones, description list, prose and code, fields, form, switch, check
 status, banner, empty state, menu, snackbar, tooltip, glass and motion) and leaves out the app shell, navigation
 chrome, desktop anatomy, dialogs, sheets, the palette, tables at scale, filters, charts, boards, direct manipulation and
 the rich inputs. `inter-site.woff2` is Inter cut to Latin and Latin-1 (with Western European extras and the usual
-punctuation, currency and arrows) and weights 400 to 900 (Orion writes 400 to 700), by `scripts/font-subset.mjs`, a
+punctuation, currency and arrows) and weights 400 to 900 (Orion writes 400 to 700), by [`scripts/font-subset.mjs`](https://github.com/4RK0S4H4/Orion/blob/main/scripts/font-subset.mjs), a
 dependency-free subsetter: glyph IDs stay, so kerning and figures keep working; small capitals, tabular figures and
 the optical size axis are kept.
 

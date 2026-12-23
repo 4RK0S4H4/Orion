@@ -26,8 +26,9 @@ reference when a step names it, not up front.
 
 ### 1. Pick a template
 
-Every new app or page starts from the closest file in this skill's `templates/` folder (copy it next to the assets,
-rename, replace the content). They are complete, checker-clean pages; keep their structure and swap the words and data.
+Every new app or page starts from the closest file in this skill's `templates/` folder: copy it, the files its first
+comment names (from `assets/`) and its `brand/<name>.css` (from `templates/brand/`) into one folder, rename, replace
+the content. They are complete, checker-clean pages; keep their structure and swap the words and data.
 They show their data in place: a list, table or pane your app loads or can empty goes in `.s4-states` (rule 7).
 
 | Template | For | Layout |
@@ -77,10 +78,12 @@ S4.theme.restore('my-app-theme', { seed: '#a33a12', corners: 'soft', display: 's
 
 ### 3. Build from components
 
-- **Copy the files** from `assets/` next to the page. A prototype or one-file page links `orion.css` and `orion.js`; a
+- **Copy the files** from `assets/` next to the page: the one list is `references/setup.md`, "Which files to copy" (a
+  template's first comment names the same files). A prototype or one-file page links `orion.css` and `orion.js`; a
   finished app links the lean core plus only its packs (`node <skill>/scripts/packs.mjs page.html` prints the tags); a
   site links the site bundle; an app on its own framework starts with `orion.tokens.min.css`. A single self-contained
-  file: `node <skill>/scripts/inline.mjs page.html`. Details, fonts, icon files and the page's shell: `references/setup.md`.
+  file: `node <skill>/scripts/inline.mjs page.html`. Fonts, icon files, the page's shell, and an app people install
+  (manifest, service worker, icons): `references/setup.md`.
 - **Markup** for any component is in `references/components.md`: search it for the class you need (`s4-table`,
   `data-select`), don't read it all. Screen layouts (dashboard, list and detail, settings, forms, states, theme controls,
   saving data, the recipes for pieces an app makes) are in `references/patterns.md`.
@@ -177,7 +180,7 @@ If a component, token, rule or the checker is broken, missing something the app 
 Orion's files from the app and do not work around it silently. Log it. Where the repo `4RK0S4H4/Orion` is attached,
 follow "If you are a session building another app with Orion" in its `CLAUDE.md`: a GitHub issue with the `from-app`
 form (app name, component or page, what happened, what was expected, steps, screenshot, browser/device/shell, Orion
-version from `CHANGELOG.md`), else an entry in `docs/issues/inbox.md` on a branch `issues/<app>-<date>` (never push
+version from `CHANGELOG.md`), else an entry in the repo's [`docs/issues/inbox.md`](https://github.com/4RK0S4H4/Orion/blob/main/docs/issues/inbox.md) on a branch `issues/<app>-<date>` (never push
 `main`). With only this skill, tell the owner in chat in that same shape. One problem per report. The app's workaround
 goes in its own stylesheet with a comment naming the issue. A missing element Orion's rules can make is not a defect:
 build it in the app's stylesheet (decision 0053).

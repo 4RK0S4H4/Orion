@@ -17,7 +17,7 @@
 <script>(function (k) { try { var t = JSON.parse(localStorage.getItem(k) || 'null'); if (t && t.mode && t.mode !== 'system') document.documentElement.dataset.theme = t.mode; } catch (e) {} })('velvet-theme');</script>
 <link rel="preload" href="../components/assets/inter-app.woff2?v=2c7b6d7" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../components/orion.core.min.css?v=717b65c">
-<link rel="stylesheet" href="../components/orion.extras.min.css">
+<link rel="stylesheet" href="../components/orion.extras.min.css?v=7b1ef7f">
 <link rel="stylesheet" href="brand/checkout.css?v=97e276c">
 <style>
   /* The Velvet's own layout and elements: tokens only, nothing restyles an Orion component */
@@ -169,7 +169,7 @@
 <div class="s4-app">
   <div class="s4-app-body">
     <header class="s4-top-app-bar">
-      <a class="s4-icon-button" href="index.html" aria-label="Back to What’s On"><span class="s4-icon" data-icon="back"></span></a>
+      <a class="s4-icon-button" href="./" aria-label="Back to What’s On"><span class="s4-icon" data-icon="back"></span></a>
       <div class="s4-app-bar-title-group"><h1 class="s4-app-bar-title">Book Tickets</h1><p class="s4-app-bar-subtitle">The Velvet, Leith</p></div>
     </header>
     <main class="s4-content">
@@ -320,7 +320,7 @@
 </div>
 <script src="../components/assets/icons-app.js?v=63f1913"></script>
 <script src="../components/orion.core.min.js?v=8cfd5da"></script>
-<script src="../components/orion.extras.min.js"></script>
+<script src="../components/orion.extras.min.js?v=b253fc8"></script>
 <script>
 /* The Velvet's brand: crimson (fidelity keeps it crimson), pure grays, soft corners, a Didone display face (decision 0055) */
 S4.theme.restore('velvet-theme', { mode: 'system', seed: '#8f1d2c', variant: 'fidelity', corners: 'soft', display: "Didot, 'Bodoni 72', 'Bodoni MT', 'Bodoni Moda', ui-serif, Georgia, serif" });
