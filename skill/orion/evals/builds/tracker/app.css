@@ -1,7 +1,0 @@
-/* Steady's own pieces: tokens only, both modes, no shadows (Orion rules) */
-.st-lead { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s4-space-4) var(--s4-space-5); padding: var(--s4-space-5); border-radius: var(--s4-shape-pane); background: var(--md-sys-color-surface-container); color: var(--md-sys-color-on-surface); }
-.st-lead-words { flex: 1 1 12rem; min-inline-size: 0; display: grid; gap: var(--s4-space-1); }
-.st-kicker { margin: 0; color: var(--md-sys-color-on-surface-variant); font-size: var(--md-sys-typescale-label-large-size); line-height: var(--md-sys-typescale-label-large-line-height); font-weight: var(--md-sys-typescale-label-large-weight); }
-.st-title { margin: 0; }
-.st-sub { margin: 0; color: var(--md-sys-color-on-surface-variant); }
-.st-streak { font-variant-numeric: tabular-nums; }

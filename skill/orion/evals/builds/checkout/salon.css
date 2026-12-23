@@ -1,0 +1,82 @@
+/* Fern & Fade booking: the app's own layout and elements. Tokens only; nothing here restyles an Orion component
+   (decision 0104). Prefix sb- (salon booking). */
+
+.sb-main { display: grid; gap: var(--s4-space-5); align-content: start; }
+.sb-main > * { min-inline-size: 0; }
+.sb-steps { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); }
+.sb-step[hidden] { display: none; }
+.sb-status { margin: 0; margin-inline-end: auto; color: var(--md-sys-color-on-surface-variant); }
+.sb-status[data-error] { color: var(--md-sys-color-error); }
+
+/* ---------- services: a group title per kind, rows with the price and the time at the end ---------- */
+.sb-service-group { display: grid; gap: var(--s4-space-2); }
+.sb-opt { display: grid; justify-items: end; gap: var(--s4-space-1); font-variant-numeric: tabular-nums; }
+.sb-opt-price { color: var(--md-sys-color-on-surface); font-size: var(--md-sys-typescale-body-large-size); line-height: var(--md-sys-typescale-body-large-line-height); }
+.sb-opt-time { color: var(--md-sys-color-on-surface-variant); font-size: var(--md-sys-typescale-label-small-size); line-height: var(--md-sys-typescale-label-small-line-height); white-space: nowrap; }
+
+/* ---------- the month: a table of day buttons (calendar.html's recipe) ---------- */
+.sb-month { display: grid; gap: var(--s4-space-3); }
+.sb-month-head { display: flex; align-items: center; gap: var(--s4-space-1); }
+.sb-month-title { margin: 0; margin-inline-end: auto; min-inline-size: 0; }
+.sb-grid { inline-size: calc(100% + var(--s4-space-2)); margin-inline: calc(var(--s4-space-1) * -1); border-collapse: separate; border-spacing: var(--s4-space-1); table-layout: fixed; }
+.sb-grid th { padding-block: var(--s4-space-1); color: var(--md-sys-color-on-surface-variant); font-size: var(--md-sys-typescale-label-medium-size); line-height: var(--md-sys-typescale-label-medium-line-height); font-weight: var(--md-sys-typescale-label-medium-weight); text-align: center; }
+.sb-grid td { padding: 0; }
+/* a day: a filled round shape when it has times, bare when closed, full or past; the pick is the inverted neutral of a
+   picked chip (decision 0124: what you pick is neutral; the accent is not spent on it) */
+.sb-day {
+  --_r: min(var(--s4-shape-control), var(--md-sys-shape-corner-large));
+  display: grid; place-items: center; inline-size: 100%; min-block-size: var(--s4-space-10); padding: 0;
+  border: 0; border-radius: var(--_r); cursor: pointer;
+  background: var(--md-sys-color-surface-container-highest); color: var(--md-sys-color-on-surface);
+  font: inherit; font-size: var(--md-sys-typescale-label-large-size); line-height: var(--md-sys-typescale-label-large-line-height);
+  font-weight: var(--md-sys-typescale-label-large-weight); font-variant-numeric: tabular-nums;
+  transition: background-color var(--s4-motion-state), color var(--s4-motion-state);
+  -webkit-tap-highlight-color: transparent;
+}
+@container (width >= 600px) { .sb-day { min-block-size: var(--s4-space-12); } }
+@media (hover: hover) { .sb-day:not(:disabled):not([aria-pressed="true"]):hover { background: var(--md-sys-color-surface-container-high); } }
+.sb-day:focus-visible { outline: var(--s4-focus-ring-width) solid var(--s4-focus-ring-color); outline-offset: var(--s4-focus-ring-offset); }
+.sb-day:disabled { background: none; color: var(--md-sys-color-on-surface-variant); cursor: default; }
+.sb-day[data-outside] { visibility: hidden; }
+/* Orion issue (not filed yet; LOG.md item 19): data-is-today, because packs.mjs reads the month's own today attribute as the data pack */
+.sb-day[data-is-today] { font-weight: var(--md-sys-typescale-emphasized-label-large-weight); text-decoration: underline; text-underline-offset: var(--s4-space-1); }
+.sb-day[aria-pressed="true"] { background: var(--md-sys-color-inverse-surface); color: var(--md-sys-color-inverse-on-surface); font-weight: var(--md-sys-typescale-emphasized-label-large-weight); }
+.sb-key { display: flex; flex-wrap: wrap; gap: var(--s4-space-2) var(--s4-space-5); margin: 0; padding: 0; list-style: none; color: var(--md-sys-color-on-surface-variant); font-size: var(--md-sys-typescale-body-small-size); line-height: var(--md-sys-typescale-body-small-line-height); }
+.sb-key li { display: inline-flex; align-items: center; gap: var(--s4-space-2); }
+.sb-key i { inline-size: var(--s4-space-4); block-size: var(--s4-space-4); border-radius: var(--md-sys-shape-corner-small); background: var(--md-sys-color-surface-container-highest); }
+
+/* ---------- times: chips in groups by part of the day ---------- */
+.sb-times { display: grid; gap: var(--s4-space-2); }
+.sb-slot-group { display: grid; gap: var(--s4-space-2); }
+.sb-slot-group + .sb-slot-group { margin-block-start: var(--s4-space-3); }
+.sb-slot-label { margin: 0; color: var(--md-sys-color-on-surface-variant); font-size: var(--md-sys-typescale-label-large-size); line-height: var(--md-sys-typescale-label-large-line-height); font-weight: var(--md-sys-typescale-label-large-weight); }
+
+/* ---------- the promo code ---------- */
+.sb-applied { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s4-space-2) var(--s4-space-3); margin: 0; font-size: var(--md-sys-typescale-body-medium-size); line-height: var(--md-sys-typescale-body-medium-line-height); }
+.sb-applied[hidden] { display: none; }
+
+/* ---------- the summary beside the steps ---------- */
+.sb-lines { display: grid; gap: var(--s4-space-2); margin: 0; padding: 0; list-style: none; font-size: var(--md-sys-typescale-body-medium-size); line-height: var(--md-sys-typescale-body-medium-line-height); }
+.sb-lines li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 var(--s4-space-3); }
+.sb-lines li[hidden] { display: none; }
+.sb-lines li > :last-child { font-variant-numeric: tabular-nums; }
+.sb-lines li[data-note] { color: var(--md-sys-color-on-surface-variant); }
+.sb-line-time { display: block; color: var(--md-sys-color-on-surface-variant); font-size: var(--md-sys-typescale-body-small-size); line-height: var(--md-sys-typescale-body-small-line-height); }
+.sb-totals { padding-block-start: var(--s4-space-3); border-block-start: var(--s4-size-divider) solid var(--md-sys-color-outline-variant); }
+.sb-total { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s4-space-3); font-family: var(--md-sys-typescale-title-large-font); font-size: var(--md-sys-typescale-title-large-size); line-height: var(--md-sys-typescale-title-large-line-height); font-weight: var(--md-sys-typescale-emphasized-title-large-weight); }
+.sb-hold { display: grid; gap: var(--s4-space-2); padding: var(--s4-space-3) var(--s4-space-4); border-radius: var(--md-sys-shape-corner-large); background: var(--md-sys-color-surface-container-high); font-size: var(--md-sys-typescale-body-small-size); line-height: var(--md-sys-typescale-body-small-line-height); }
+.sb-hold[hidden] { display: none; }
+.sb-hold b { font-variant-numeric: tabular-nums; }
+
+/* ---------- done ---------- */
+.sb-done { display: grid; justify-items: center; gap: var(--s4-space-3); padding-block: var(--s4-space-4); text-align: center; }
+.sb-done > h2 { margin: 0; }
+.sb-done-text { margin: 0; max-inline-size: 40ch; color: var(--md-sys-color-on-surface-variant); }
+.sb-done-actions { flex-wrap: wrap; }
+
+@media (forced-colors: active) {
+  .sb-day { border: 1px solid CanvasText; }
+  .sb-day:disabled { border-color: GrayText; }
+  .sb-day[aria-pressed="true"] { background: Highlight; color: HighlightText; }
+}
+@media print { .sb-steps .s4-form-actions, .sb-hold { display: none; } }

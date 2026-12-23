@@ -1,0 +1,153 @@
+/* Larkspur Books: the shop's own pieces, drawn from Orion's rules (decision 0053). Tokens and roles only; nothing here
+   restyles an Orion component. Prefix: bk-. Layout follows the section's box (@container s4-site-section), never the window. */
+
+/* ---------- the mark: an open book in the accent, a spine in the text color ---------- */
+.bk-mark { inline-size: var(--s4-space-8); block-size: var(--s4-space-8); flex: none; }
+.bk-mark .page { fill: var(--md-sys-color-primary); }
+.bk-mark .spine { fill: var(--md-sys-color-on-surface); }
+
+/* ---------- covers set in type on a fixed tone (sites.md: "covers set in type on a tone"); 2:3 like a real book ---------- */
+.bk-cover {
+  display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: var(--s4-space-2);
+  inline-size: 100%; aspect-ratio: 2 / 3; padding: var(--s4-space-4); box-sizing: border-box; overflow: hidden;
+  background: var(--md-sys-color-primary-fixed); color: var(--md-sys-color-on-primary-fixed);
+}
+.bk-cover[data-tone="2"] { background: var(--md-sys-color-secondary-fixed); color: var(--md-sys-color-on-secondary-fixed); }
+.bk-cover[data-tone="3"] { background: var(--md-sys-color-tertiary-fixed); color: var(--md-sys-color-on-tertiary-fixed); }
+.bk-cover[data-tone="4"] { background: var(--md-sys-color-primary-fixed-dim); color: var(--md-sys-color-on-primary-fixed); }
+.bk-cover[data-tone="5"] { background: var(--md-sys-color-secondary-fixed-dim); color: var(--md-sys-color-on-secondary-fixed); }
+.bk-cover[data-tone="6"] { background: var(--md-sys-color-tertiary-fixed-dim); color: var(--md-sys-color-on-tertiary-fixed); }
+.bk-cover-rule { block-size: var(--s4-space-1); inline-size: 40%; border-radius: var(--md-sys-shape-corner-full); background: currentColor; opacity: 0.5; }
+.bk-cover-title {
+  align-self: center; margin: 0; overflow-wrap: break-word; hyphens: auto; text-wrap: balance;
+  font-family: var(--md-sys-typescale-headline-small-font); font-size: var(--md-sys-typescale-title-large-size);
+  line-height: var(--md-sys-typescale-title-large-line-height); font-weight: 500;
+}
+.bk-cover-author { margin: 0; font-size: var(--md-sys-typescale-label-medium-size); line-height: var(--md-sys-typescale-label-medium-line-height); font-weight: 500; letter-spacing: 0.04em; }
+.bk-cover[data-size="l"] { padding: var(--s4-space-8); border-radius: var(--md-sys-shape-corner-extra-large); }
+.bk-cover[data-size="l"] .bk-cover-title { font-size: var(--md-sys-typescale-headline-large-size); line-height: var(--md-sys-typescale-headline-large-line-height); }
+.bk-cover[data-size="l"] .bk-cover-author { font-size: var(--md-sys-typescale-label-large-size); line-height: var(--md-sys-typescale-label-large-line-height); }
+
+/* ---------- a shelf: book cards two across on a phone, more as the section grows ---------- */
+.bk-shelf {
+  display: grid; gap: var(--s4-space-6) var(--s4-space-4); margin: 0; padding: 0; list-style: none;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, calc(var(--s4-space-16) * 2.25)), 1fr));
+}
+.bk-shelf > li { display: grid; min-inline-size: 0; }
+.bk-shelf .s4-card { --s4-card-media-ratio: 2 / 3; }
+.bk-shelf .s4-card-media > .bk-cover { block-size: 100%; }
+.bk-shelf .s4-card-subhead, .bk-shelf .s4-card-supporting { overflow-wrap: anywhere; }
+.bk-price { font-variant-numeric: tabular-nums; }
+@container s4-site-section (width >= 840px) { .bk-shelf { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s4-space-8) var(--s4-space-6); } }
+
+/* ---------- home hero: three covers leaning on each other, the middle one in front ---------- */
+.bk-stack { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; gap: var(--s4-space-3); padding: var(--s4-space-6); }
+.bk-stack > .bk-cover { border-radius: var(--md-sys-shape-corner-large); }
+.bk-stack > .bk-cover:nth-child(2) { transform: translateY(calc(var(--s4-space-6) * -1)); }
+
+/* ---------- a date block for events: month over day, tabular ---------- */
+.bk-date {
+  display: grid; place-content: center; justify-items: center; flex: none;
+  inline-size: calc(var(--s4-space-16)); block-size: calc(var(--s4-space-16));
+  border-radius: var(--md-sys-shape-corner-large); background: var(--md-sys-color-surface-container-high); color: var(--md-sys-color-on-surface);
+  font-variant-numeric: tabular-nums;
+}
+.bk-date-month { font-size: var(--md-sys-typescale-label-medium-size); line-height: var(--md-sys-typescale-label-medium-line-height); font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--md-sys-color-on-surface-variant); }
+.bk-date-day { font-family: var(--md-sys-typescale-headline-small-font); font-size: var(--md-sys-typescale-headline-small-size); line-height: var(--md-sys-typescale-headline-small-line-height); font-weight: 600; }
+
+/* ---------- events: cards, one column on a phone, two from 600 ---------- */
+.bk-events { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4-space-4); margin: 0; padding: 0; list-style: none; }
+.bk-events > li { display: grid; min-inline-size: 0; }
+.bk-event-head { display: flex; gap: var(--s4-space-4); align-items: center; }
+.bk-event-head > div { display: grid; gap: var(--s4-space-1); min-inline-size: 0; }
+.bk-event-head .s4-card-title, .bk-event-head .s4-card-subhead { margin: 0; overflow-wrap: anywhere; }
+.bk-event-meta { display: flex; flex-wrap: wrap; gap: var(--s4-space-2); align-items: center; }
+@container s4-site-section (width >= 600px) { .bk-events { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* ---------- home: the events teaser and the "all events" link under it ---------- */
+.bk-more-row { display: flex; justify-content: flex-start; margin-block-start: var(--s4-space-6); }
+
+/* ---------- books page: search and sort on one row from 600, the chip row on its own row (patterns.md) ---------- */
+.bk-finder { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4-space-4); margin-block-end: var(--s4-space-6); }
+.bk-finder-fields { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4-space-4); align-items: end; }
+.bk-count { margin: 0; color: var(--md-sys-color-on-surface-variant); font-size: var(--md-sys-typescale-body-medium-size); line-height: var(--md-sys-typescale-body-medium-line-height); font-variant-numeric: tabular-nums; }
+@container s4-site-section (width >= 600px) { .bk-finder-fields { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); } }
+
+/* ---------- the book page: cover beside the facts from 840, the form and reviews below ---------- */
+.bk-book { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4-site-section-gap); align-items: start; }
+.bk-book-cover { max-inline-size: calc(var(--s4-space-16) * 5); }
+.bk-book-facts { display: grid; gap: var(--s4-space-5); justify-items: start; }
+.bk-book-facts > * { margin: 0; }
+.bk-book-facts .s4-hero-title { text-wrap: balance; }
+.bk-byline { color: var(--md-sys-color-on-surface-variant); font-size: var(--md-sys-typescale-title-medium-size); line-height: var(--md-sys-typescale-title-medium-line-height); }
+.bk-buy { display: flex; flex-wrap: wrap; gap: var(--s4-space-3); align-items: center; }
+.bk-buy-price { font-family: var(--md-sys-typescale-headline-small-font); font-size: var(--md-sys-typescale-headline-small-size); line-height: var(--md-sys-typescale-headline-small-line-height); font-weight: 600; font-variant-numeric: tabular-nums; }
+.bk-book-facts .s4-dl { justify-self: stretch; }
+.bk-blurb { display: grid; gap: var(--s4-space-4); max-inline-size: var(--s4-layout-content-reading); }
+.bk-blurb > p { margin: 0; font-size: var(--md-sys-typescale-body-large-size); line-height: var(--md-sys-typescale-body-large-line-height); }
+@container s4-site-section (width >= 840px) { .bk-book { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); } .bk-book-cover { max-inline-size: none; } }
+
+/* reserve and reviews side by side from 840 */
+.bk-two { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4-site-section-gap); align-items: start; }
+@container s4-site-section (width >= 840px) { .bk-two { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); } }
+.bk-reviews { display: grid; gap: var(--s4-space-3); margin: 0; padding: 0; list-style: none; }
+.bk-reviews > li { display: grid; min-inline-size: 0; }
+.bk-review-head { display: flex; flex-wrap: wrap; gap: var(--s4-space-2) var(--s4-space-3); align-items: center; justify-content: space-between; }
+.bk-review-text { margin: 0; }
+.bk-reviews-summary { display: flex; flex-wrap: wrap; gap: var(--s4-space-3); align-items: center; }
+
+/* ---------- the journal: a magazine head over prose at reading width (patterns.md, "An article head") ---------- */
+.bk-article { display: grid; gap: var(--s4-space-8); max-inline-size: var(--s4-layout-content-reading); margin-inline: auto; }
+.bk-article-head { display: grid; gap: var(--s4-space-4); }
+.bk-article-head > * { margin: 0; }
+.bk-article-title { font-family: var(--md-sys-typescale-display-small-font); font-size: var(--s4-site-hero-size); line-height: var(--s4-site-hero-line-height); font-weight: 400; text-wrap: balance; }
+.bk-article-lead { color: var(--md-sys-color-on-surface-variant); font-size: var(--s4-site-lead-size); line-height: var(--s4-site-lead-line-height); }
+.bk-article-byline { display: flex; flex-wrap: wrap; gap: var(--s4-space-2) var(--s4-space-3); align-items: center; color: var(--md-sys-color-on-surface-variant); font-size: var(--md-sys-typescale-body-medium-size); line-height: var(--md-sys-typescale-body-medium-line-height); }
+.bk-article-byline b { color: var(--md-sys-color-on-surface); font-weight: 600; }
+.bk-article .s4-prose { font-variant-numeric: oldstyle-nums; }
+.bk-art { display: block; inline-size: 100%; block-size: auto; border-radius: var(--md-sys-shape-corner-extra-large); }
+.bk-art .ground { fill: var(--md-sys-color-secondary-fixed); }
+.bk-art .shelf { fill: var(--md-sys-color-on-secondary-fixed); opacity: 0.85; }
+.bk-art .spine-a { fill: var(--md-sys-color-primary-fixed-dim); }
+.bk-art .spine-b { fill: var(--md-sys-color-primary-fixed); }
+.bk-art .spine-c { fill: var(--md-sys-color-on-secondary-fixed); opacity: 0.35; }
+.bk-art .spine-d { fill: var(--md-sys-color-tertiary-fixed-dim); }
+.bk-art .lamp { fill: var(--md-sys-color-primary-fixed-dim); }
+.bk-related { display: grid; gap: var(--s4-space-4); max-inline-size: var(--s4-layout-content-reading); margin-inline: auto; }
+.bk-related > h2 { margin: 0; }
+
+/* ---------- about and visit ---------- */
+.bk-visit { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4-site-section-gap); align-items: start; }
+.bk-visit-info { display: grid; gap: var(--s4-space-4); }
+.bk-address { margin: 0; font-style: normal; font-size: var(--md-sys-typescale-body-large-size); line-height: var(--md-sys-typescale-body-large-line-height); }
+.bk-contact { display: flex; flex-wrap: wrap; gap: var(--s4-space-2); }
+.bk-map { display: block; inline-size: 100%; block-size: auto; border-radius: var(--md-sys-shape-corner-extra-large); background: var(--md-sys-color-surface-container-low); }
+.bk-map .block { fill: var(--md-sys-color-on-surface); opacity: 0.08; }
+.bk-map .park { fill: var(--md-sys-color-on-surface); opacity: 0.16; }
+.bk-map .river { fill: var(--md-sys-color-on-surface); opacity: 0.24; }
+.bk-map .road { fill: var(--md-sys-color-surface); }
+.bk-map .here { fill: var(--md-sys-color-primary); }
+.bk-map .here-ring { fill: var(--md-sys-color-primary); opacity: 0.2; }
+.bk-map .label { fill: var(--md-sys-color-on-surface-variant); font-family: var(--md-sys-typescale-label-small-font); font-size: 13px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
+.bk-map-caption { margin: 0; color: var(--md-sys-color-on-surface-variant); font-size: var(--md-sys-typescale-body-small-size); line-height: var(--md-sys-typescale-body-small-line-height); }
+.bk-people { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4-space-4); margin: 0; padding: 0; list-style: none; }
+.bk-people > li { display: flex; gap: var(--s4-space-4); align-items: flex-start; }
+.bk-people > li > div { display: grid; gap: var(--s4-space-1); min-inline-size: 0; }
+.bk-people p { margin: 0; }
+.bk-people .bk-role { color: var(--md-sys-color-on-surface-variant); font-size: var(--md-sys-typescale-body-medium-size); line-height: var(--md-sys-typescale-body-medium-line-height); }
+@container s4-site-section (width >= 840px) {
+  .bk-visit { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); }
+  .bk-people { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+/* ---------- forms laid out in a section: the reserve and RSVP panes keep a readable width ---------- */
+.bk-form-pane { max-inline-size: var(--s4-layout-content-reading); }
+.bk-done { display: grid; gap: var(--s4-space-2); }
+.bk-done > * { margin: 0; }
+
+/* ---------- small additions: a section's own heading, the reviews column ---------- */
+.bk-section-h { margin: 0 0 var(--s4-space-6); }
+.bk-reviews-wrap { display: grid; gap: var(--s4-space-4); min-inline-size: 0; }
+.bk-reviews-summary > h2 { margin: 0; }
+.bk-visit-info .s4-card-body { display: grid; gap: var(--s4-space-4); }
+.bk-visit-info .s4-card-body > * { margin: 0; }

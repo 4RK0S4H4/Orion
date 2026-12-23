@@ -1,0 +1,30 @@
+/* Coffer's own layout and elements: tokens only; nothing here restyles an Orion component */
+.cf-muted { margin: 0; color: var(--md-sys-color-on-surface-variant); }
+.cf-small { font-size: var(--md-sys-typescale-body-small-size); line-height: var(--md-sys-typescale-body-small-line-height); }
+.cf-label { color: var(--md-sys-color-on-surface-variant); font-size: var(--md-sys-typescale-label-medium-size); line-height: var(--md-sys-typescale-label-medium-line-height); font-weight: var(--md-sys-typescale-emphasized-label-medium-weight); }
+
+/* the running backup: title and its status on one row, the bar, the figures, the actions */
+.cf-run { display: flex; flex-direction: column; gap: var(--s4-space-3); }
+.cf-run-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s4-space-2) var(--s4-space-3); }
+.cf-run-head > :first-child { flex: 1 1 auto; min-inline-size: 0; margin: 0; }
+.cf-run-figures { display: flex; flex-wrap: wrap; gap: var(--s4-space-1) var(--s4-space-4); margin: 0; font-variant-numeric: tabular-nums; }
+.cf-run-figures > :last-child { color: var(--md-sys-color-on-surface-variant); }
+#run-current { overflow-wrap: anywhere; }
+
+/* a label above a control that has none of its own (the button group) */
+.cf-field-group { display: flex; flex-direction: column; gap: var(--s4-space-2); }
+
+/* two fields side by side where the pane is wide enough, stacked otherwise */
+.cf-two { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4-space-3) var(--s4-space-4); }
+@container (width >= 400px) { .cf-two { grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--s4-space-16) * 3)), 1fr)); } }
+.cf-narrow { max-inline-size: calc(var(--s4-space-16) * 5); }
+
+.cf-dest { display: flex; flex-direction: column; gap: var(--s4-space-3); }
+.cf-test { display: flex; flex-direction: column; gap: var(--s4-space-2); }
+.cf-test-ok { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s4-space-2) var(--s4-space-3); margin: 0; }
+
+/* a folder row: the path never widens the page */
+.cf-path { overflow-wrap: anywhere; }
+
+/* the phone's way to every section and command lives in the top app bar; from 600 the title bar and sidebar hold them */
+@container s4-app (width >= 600px) { .cf-phone { display: none; } }

@@ -1,0 +1,43 @@
+{
+  "about": "Orion app record (decision 0075). Kept by node <skill>/scripts/upgrade.mjs; edit \"overrides\" and \"ignore\" by hand.",
+  "orion": "2.2.1",
+  "load": {
+    "files": [
+      "icons-app.js",
+      "icons-solar.js",
+      "inter-app.woff2",
+      "m3color.js",
+      "orion.charts.min.css",
+      "orion.charts.min.js",
+      "orion.core.min.css",
+      "orion.core.min.js",
+      "orion.data.min.css",
+      "orion.data.min.js",
+      "orion.extras.min.css",
+      "orion.extras.min.js",
+      "orion.inputs.min.css",
+      "orion.inputs.min.js"
+    ],
+    "urls": [],
+    "bundle": "lean"
+  },
+  "packs": [
+    "charts",
+    "data",
+    "extras",
+    "inputs"
+  ],
+  "pages": [
+    "index.html"
+  ],
+  "brand": {
+    "seed": null,
+    "file": null,
+    "dials": {
+      "data-page": "soft",
+      "data-energy": "lively"
+    }
+  },
+  "overrides": [],
+  "ignore": []
+}

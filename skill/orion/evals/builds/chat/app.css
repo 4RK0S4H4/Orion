@@ -1,0 +1,76 @@
+/* Huddle's own layout and pieces. Tokens only; nothing here restyles an Orion component (decision 0104).
+   Prefix hd-. Pieces Orion has no component for: the sender line of a message group, the row under a message
+   (reactions, replies, actions), a file in a bubble, the typing dots (Loop, from chat.html), the emoji picker
+   (app glass) and the conversation header. */
+
+/* ---------- the conversation header ---------- */
+.hd-convo-head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--s4-space-3); }
+.hd-convo-title { display: grid; gap: var(--s4-space-1); min-inline-size: 0; }
+.hd-convo-title h2, .hd-convo-title p { margin: 0; overflow-wrap: anywhere; }
+.hd-convo-actions { display: flex; align-items: center; }
+.hd-convo-mark { display: grid; place-items: center; }
+
+/* the conversation pane is an .s4-stack: header, messages, typing, attachments, composer (the composer sticks).
+   Workaround (LOG.md #20, reported to the owner): Orion's sticky detail pane is only as tall as what it holds, so a short
+   conversation leaves the composer half way up the screen. The messages grow to fill, and the pane is given the height
+   it would have when full: on a phone the window under the bars, from 840 its own sticky maximum. */
+.hd-convo > .s4-states { flex: 1 0 auto; }
+.hd-convo { min-block-size: calc(100dvh - var(--s4-size-top-app-bar) - var(--s4-app-inset-bottom) - var(--s4-space-8)); }
+@container s4-app (width >= 840px) { .hd-convo[data-sticky] { min-block-size: 0; block-size: calc(100dvh - var(--s4-size-top-app-bar) - var(--s4-space-6)); } }
+
+/* ---------- messages: who wrote a group, then their bubbles ---------- */
+.hd-sender { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--s4-space-2); margin-block-start: var(--s4-space-3); list-style: none; }
+.hd-sender-who { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--s4-space-2); min-inline-size: 0; }
+/* the sender line: name (.s4-label-large emphasized), then their role (.s4-label-small); times sit in each bubble's meta */
+/* theirs line up under the name, past the 32 avatar and its gap */
+.hd-indent { margin-inline-start: calc(var(--s4-space-8) + var(--s4-space-2)); }
+/* a change of speaker gets a little room, as Orion's own message + message rule gives it (the row under each message sits between them) */
+.hd-under:not([data-from="me"]) + .s4-message[data-from="me"], .hd-under[data-from="me"] + .hd-sender { margin-block-start: var(--s4-space-3); }
+.hd-text { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* the row under a message: its reactions, its replies and its actions, on the speaker's side */
+.hd-under { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s4-space-1) var(--s4-space-2); list-style: none; }
+.hd-under[data-from="me"] { justify-content: flex-end; }
+.hd-glyph { font-size: var(--md-sys-typescale-body-large-size); line-height: 1; }
+
+/* a file in a bubble: an icon tile, its name and size */
+.hd-files { display: grid; gap: var(--s4-space-2); margin-block-end: var(--s4-space-1); }
+.hd-file { --_pad: var(--s4-space-2); display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--s4-space-3); padding: var(--_pad); border-radius: var(--md-sys-shape-corner-medium); background: var(--md-sys-color-surface-container-lowest); color: var(--md-sys-color-on-surface); }
+.hd-file-icon { display: grid; place-items: center; inline-size: var(--s4-space-10); block-size: var(--s4-space-10); border-radius: calc(var(--md-sys-shape-corner-medium) - var(--_pad)); background: var(--md-sys-color-surface-container-highest); color: var(--md-sys-color-on-surface-variant); }
+.hd-file-name { display: block; overflow-wrap: anywhere; }
+.hd-file-size { display: block; color: var(--md-sys-color-on-surface-variant); font-variant-numeric: tabular-nums; }
+
+/* editing a message in place: the field and its two buttons, where the bubble was */
+.hd-edit { display: grid; gap: var(--s4-space-2); inline-size: min(100%, 36rem); justify-self: end; margin-inline-start: auto; list-style: none; }
+.hd-edit .s4-row { justify-content: flex-end; }
+
+/* ---------- typing: three dots (Loop) and who ---------- */
+.hd-typing-row { display: flex; align-items: center; gap: var(--s4-space-2); }
+.hd-typing-row[hidden] { display: none; }
+.hd-typing { display: inline-flex; gap: var(--s4-space-1); padding: var(--s4-space-3) var(--s4-space-4); border-radius: var(--md-sys-shape-corner-large); border-end-start-radius: var(--md-sys-shape-corner-small); background: var(--md-sys-color-surface-container-high); }
+.hd-typing i { inline-size: var(--s4-space-2); block-size: var(--s4-space-2); border-radius: var(--md-sys-shape-corner-full); background: var(--md-sys-color-on-surface-variant); animation: hd-blink var(--s4-loop-cycle) var(--s4-motion-loop) infinite; }
+.hd-typing i:nth-child(2) { animation-delay: calc(var(--s4-loop-cycle) / 6); }
+.hd-typing i:nth-child(3) { animation-delay: calc(var(--s4-loop-cycle) / 3); }
+@keyframes hd-blink { 0%, 60%, 100% { opacity: 0.3; } 30% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .hd-typing i { animation: none; } }
+:root[data-motion="reduced"] .hd-typing i { animation: none; }
+
+/* attachments waiting to go, above the composer */
+.hd-attachments[hidden] { display: none; }
+
+/* ---------- the thread (join pane from 1600, tool panel below) ---------- */
+.hd-thread-slot { display: flex; flex-direction: column; gap: var(--s4-space-3); }
+.hd-thread-parent { display: grid; gap: var(--s4-space-2); }
+.hd-thread-count { margin: 0; }
+.hd-thread-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--s4-space-2); }
+.hd-thread-head h2 { margin: 0; }
+
+/* ---------- the emoji picker: app glass hanging from its button ---------- */
+.hd-emoji { inset: auto; margin: 0; padding: var(--s4-space-2); border: 0; border-radius: var(--md-sys-shape-corner-large); color: var(--md-sys-color-on-surface); inline-size: min(calc(100vw - 2 * var(--s4-space-4)), calc(8 * var(--s4-space-10) + 2 * var(--s4-space-2))); }
+.hd-emoji-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--s4-space-10), 1fr)); gap: 0; }
+
+/* ---------- search results and pages ---------- */
+.hd-hit { background: var(--md-sys-color-surface-container-highest); color: var(--md-sys-color-on-surface); border-radius: var(--md-sys-shape-corner-extra-small); font-weight: var(--md-sys-typescale-emphasized-body-medium-weight); }
+.hd-page { max-inline-size: var(--s4-layout-content-reading); margin-inline: auto; }
+
+@media (forced-colors: active) { .hd-typing, .hd-file { border: 1px solid CanvasText; } }

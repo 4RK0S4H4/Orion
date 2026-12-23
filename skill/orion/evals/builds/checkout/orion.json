@@ -1,0 +1,45 @@
+{
+  "about": "Orion app record (decision 0075). Kept by node <skill>/scripts/upgrade.mjs; edit \"overrides\" and \"ignore\" by hand.",
+  "orion": "2.2.1",
+  "load": {
+    "files": [
+      "icons-app.js",
+      "icons-solar.js",
+      "inter-app.woff2",
+      "m3color.js",
+      "orion.core.min.css",
+      "orion.core.min.js",
+      "orion.extras.min.css",
+      "orion.extras.min.js"
+    ],
+    "urls": [],
+    "bundle": "lean"
+  },
+  "packs": [
+    "extras"
+  ],
+  "pages": [
+    "index.html"
+  ],
+  "brand": {
+    "seed": "#7b3260",
+    "file": "brand.css",
+    "dials": {
+      "data-corners": "soft",
+      "data-type-display": "serif"
+    }
+  },
+  "overrides": [
+    {
+      "what": "The app's own day buttons use data-is-today, not data-today (packs.mjs reads data-today as the data pack's .s4-month)",
+      "where": "salon.js, salon.css",
+      "issue": "not filed yet: reported to the owner in chat (LOG.md item 19)"
+    },
+    {
+      "what": "Times in three chip sets (Morning, Afternoon, Evening) act as one choice: the other sets are unpressed by hand on s4-change",
+      "where": "salon.js",
+      "issue": "not filed yet: reported to the owner in chat (LOG.md item 10)"
+    }
+  ],
+  "ignore": []
+}

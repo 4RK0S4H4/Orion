@@ -1,165 +1,197 @@
 <!doctype html>
-<html lang="en" data-corners="soft" data-energy="calm">
+<html lang="en" data-corners="soft" data-type-display="serif" data-headings="editorial">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="orion" content="2.2.1">
-<title>Hedgerow · Notes on Garden Birds</title>
-<meta name="description" content="Hedgerow is a weekly journal about the birds in ordinary gardens: what to look for this month, how to feed them, and readers' sightings.">
-<meta name="theme-color" content="#fbfcf8" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#121410" media="(prefers-color-scheme: dark)">
+<title>Larkspur Books · An Independent Bookshop in Easthaven</title>
+<meta name="description" content="Larkspur Books is an independent bookshop on Mill Street, Easthaven. Staff picks, author events, a children’s corner and books held for pickup.">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0e0e0e" media="(prefers-color-scheme: dark)">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Hedgerow">
-<meta property="og:title" content="Hedgerow · Notes on Garden Birds">
-<meta property="og:description" content="What to look for this month, how to feed them, and readers' sightings.">
-<script>(function (k) { try { var t = JSON.parse(localStorage.getItem(k) || 'null'); if (t && t.mode && t.mode !== 'system') document.documentElement.dataset.theme = t.mode; } catch (e) {} })('hedgerow-theme');</script>
+<meta property="og:site_name" content="Larkspur Books">
+<meta property="og:title" content="Larkspur Books · An Independent Bookshop in Easthaven">
+<meta property="og:description" content="Larkspur Books is an independent bookshop on Mill Street, Easthaven. Staff picks, author events, a children’s corner and books held for pickup.">
+<script>(function (k) { try { var t = JSON.parse(localStorage.getItem(k) || 'null'); if (t && t.mode && t.mode !== 'system') document.documentElement.dataset.theme = t.mode; } catch (e) {} })('larkspur-theme');</script>
 <link rel="preload" href="inter-site.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="orion.site.min.css">
 <link rel="stylesheet" href="brand.css">
-<style>
-  /* Hedgerow's own pieces: tokens only */
-  .hr-mark { display: inline-grid; place-items: center; inline-size: var(--s4-space-8); block-size: var(--s4-space-8); border-radius: var(--s4-shape-control); background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); font-weight: var(--md-sys-typescale-title-medium-weight); }
-  .hr-bird { display: block; inline-size: 100%; block-size: 100%; }
-  .hr-bird .sky { fill: var(--md-sys-color-secondary-container); }
-  .hr-bird .branch { fill: var(--md-sys-color-on-surface); }
-  .hr-bird .body { fill: var(--md-sys-color-primary); }
-  .hr-bird .breast { fill: var(--md-sys-color-tertiary-container); }
-  .hr-month { display: grid; gap: var(--s4-space-2); margin: 0; padding: 0; list-style: none; }
-  .hr-month li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s4-space-3); padding: var(--s4-space-3) var(--s4-space-4); border-radius: var(--md-sys-shape-corner-large); background: var(--md-sys-color-surface-container-low); }
-  .hr-month b { font-weight: var(--md-sys-typescale-title-medium-weight); }
-  .hr-month span:last-child { color: var(--md-sys-color-on-surface-variant); }
-</style>
+<link rel="stylesheet" href="bookshop.css">
 </head>
 <body class="s4-site">
 <a class="s4-skip-link" href="#main">Skip to Content</a>
 <header class="s4-site-header">
   <div class="s4-site-bar">
-    <a class="s4-site-logo" href="#top" aria-label="Hedgerow Home"><span class="hr-mark" aria-hidden="true">H</span>Hedgerow</a>
+    <a class="s4-site-logo" href="index.html" aria-label="Larkspur Books Home">
+      <svg class="bk-mark" viewBox="0 0 32 32" aria-hidden="true"><path class="page" d="M3 8c4-2.5 8.5-2.5 12 0v18c-3.5-2.2-8-2.2-12 0z"/><path class="page" d="M29 8c-4-2.5-8.5-2.5-12 0v18c3.5-2.2 8-2.2 12 0z"/><rect class="spine" x="15" y="6" width="2" height="21" rx="1"/></svg>
+      Larkspur Books
+    </a>
     <nav class="s4-site-nav" aria-label="Main">
       <ul>
-        <li><a class="s4-button" data-variant="text" href="#latest">Latest</a></li>
-        <li><a class="s4-button" data-variant="text" href="#month">This Month</a></li>
-        <li><a class="s4-button" data-variant="text" href="#topics">Topics</a></li>
+        <li><a class="s4-button" data-variant="text" href="books.html">Books</a></li>
+        <li><a class="s4-button" data-variant="text" href="events.html">Events</a></li>
+        <li><a class="s4-button" data-variant="text" href="journal.html">Journal</a></li>
+        <li><a class="s4-button" data-variant="text" href="visit.html">About &amp; Visit</a></li>
       </ul>
     </nav>
     <div class="s4-site-actions">
-      <a class="s4-button" href="#subscribe" data-keep>Subscribe</a>
+      <a class="s4-button" href="books.html" data-keep>Find a Book</a>
       <button class="s4-icon-button s4-site-menu-button" type="button" aria-label="Menu"><span class="s4-icon" data-icon="menu"></span></button>
     </div>
   </div>
 </header>
+
 <main id="main">
-  <section class="s4-site-section" id="top" aria-labelledby="hero-h">
+  <!-- hero: what the shop is, then three of this month's books on a stage -->
+  <section class="s4-site-section" aria-labelledby="hero-h">
     <div class="s4-hero" data-layout="split">
       <div class="s4-hero-text">
-        <p class="s4-eyebrow">A Weekly Journal</p>
-        <h1 class="s4-hero-title" id="hero-h">The Birds at the Bottom of the Garden</h1>
-        <p class="s4-site-lead">Short, careful notes on the birds that visit ordinary gardens: what to look for this month, how to feed them well, and what our readers saw.</p>
-        <div class="s4-site-actions-row"><a class="s4-button" data-size="m" href="#subscribe">Get the Weekly Note</a><a class="s4-button" data-variant="tonal" data-color="neutral" data-size="m" href="#latest">Read the Latest</a></div>
-        <p class="s4-hero-trust">Read by 12,400 gardeners every Sunday</p>
+        <p class="s4-eyebrow">Mill Street, Easthaven · Since 1987</p>
+        <h1 class="s4-hero-title" id="hero-h">Books Chosen by People Who Read Them</h1>
+        <p class="s4-site-lead">A small shop with a big back room. Every book on our tables was picked by one of the six of us, and we’ll happily tell you why.</p>
+        <div class="s4-site-actions-row">
+          <a class="s4-button" data-size="m" href="books.html">Find a Book</a>
+          <a class="s4-button" data-variant="tonal" data-color="neutral" data-size="m" href="events.html">See Events</a>
+        </div>
+        <p class="s4-hero-trust">Open seven days a week · Pickup holds kept for a week</p>
       </div>
-      <div class="s4-hero-media">
-        <div class="s4-media-box" data-ratio="4:3" role="img" aria-label="A robin on a hawthorn branch">
-          <svg class="hr-bird" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-            <rect class="sky" width="400" height="300"/>
-            <path class="branch" d="M0 222 C 120 200, 240 230, 400 196 L 400 210 C 240 244, 120 214, 0 236 Z"/>
-            <ellipse class="body" cx="212" cy="164" rx="62" ry="48"/>
-            <circle class="body" cx="262" cy="118" r="30"/>
-            <ellipse class="breast" cx="236" cy="160" rx="34" ry="36"/>
-            <path class="body" d="M152 150 L 96 128 L 150 176 Z"/>
-          </svg>
+      <div class="s4-hero-media s4-site-stage" role="img" aria-label="Three of this month’s staff picks standing on a table: Small Hours, The Lighthouse Keeper’s Almanac and A Field Guide to Puddles.">
+        <div class="bk-stack">
+          <div class="bk-cover" data-tone="5" aria-hidden="true"><span class="bk-cover-rule"></span><p class="bk-cover-title">Small Hours</p><p class="bk-cover-author">Theo Lindqvist</p></div><div class="bk-cover" data-tone="1" aria-hidden="true"><span class="bk-cover-rule"></span><p class="bk-cover-title">The Lighthouse Keeper’s Almanac</p><p class="bk-cover-author">Mara Quill</p></div><div class="bk-cover" data-tone="3" aria-hidden="true"><span class="bk-cover-rule"></span><p class="bk-cover-title">A Field Guide to Puddles</p><p class="bk-cover-author">Ines Okoro</p></div>
         </div>
       </div>
     </div>
   </section>
 
-  <section class="s4-site-section" id="latest" aria-labelledby="latest-h">
-    <div class="s4-site-section-head">
-      <p class="s4-eyebrow">Latest</p>
-      <h2 class="s4-site-title" id="latest-h">This Week’s Notes</h2>
+  <!-- this month's picks -->
+  <section class="s4-site-section" id="picks" aria-labelledby="picks-h">
+    <div class="s4-site-section-head" data-layout="split">
+      <p class="s4-eyebrow">January’s Staff Picks</p>
+      <h2 class="s4-site-title" id="picks-h">Four Books We Can’t Stop Lending Out</h2>
+      <p class="s4-site-lead">One a week from each of us. Pick any of them up and the bookseller who chose it will tell you what to read next.</p>
     </div>
-    <ul class="s4-posts">
-      <li><article class="s4-post">
-        <p class="s4-post-meta"><time datetime="2026-12-13">13 Dec 2026</time><span class="s4-kicker">Feeding</span></p>
-        <h3><a href="#post-fat">Fat Balls, Without the Netting</a></h3>
-        <p>The green mesh bags catch feet and tongues. Here is how to hang fat for tits and finches safely, in a cage you can clean.</p>
-        <p class="s4-post-byline">By <b>Maeve Collins</b> · 4 min read</p>
+    <ul class="bk-shelf">
+      <li data-title="The Lighthouse Keeper’s Almanac" data-author="Mara Quill" data-surname="Quill" data-genre="fiction" data-year="2026" data-price="27.00" data-rank="1">
+        <a class="s4-card" data-variant="filled" href="book.html">
+          <div class="s4-card-media"><div class="bk-cover" data-tone="1" aria-hidden="true"><span class="bk-cover-rule"></span><p class="bk-cover-title">The Lighthouse Keeper’s Almanac</p><p class="bk-cover-author">Mara Quill</p></div></div>
+          <div class="s4-card-body">
+            <h3 class="s4-card-title">The Lighthouse Keeper’s Almanac</h3>
+            <p class="s4-card-subhead">Mara Quill · Fiction</p>
+            <p class="s4-card-supporting">A keeper’s year in lists, storms and letters. Ana read it twice in a week.</p><p class="s4-card-supporting bk-price">$27.00 · Hardback</p>
+          </div>
+        </a>
+      </li>
+      <li data-title="A Field Guide to Puddles" data-author="Ines Okoro" data-surname="Okoro" data-genre="nature" data-year="2026" data-price="22.00" data-rank="2">
+        <a class="s4-card" data-variant="filled" href="book.html">
+          <div class="s4-card-media"><div class="bk-cover" data-tone="3" aria-hidden="true"><span class="bk-cover-rule"></span><p class="bk-cover-title">A Field Guide to Puddles</p><p class="bk-cover-author">Ines Okoro</p></div></div>
+          <div class="s4-card-body">
+            <h3 class="s4-card-title">A Field Guide to Puddles</h3>
+            <p class="s4-card-subhead">Ines Okoro · Nature</p>
+            <p class="s4-card-supporting">Small water, large life. The book that made Jonah buy wellies.</p><p class="s4-card-supporting bk-price">$22.00 · Hardback</p>
+          </div>
+        </a>
+      </li>
+      <li data-title="Weather for Beginners" data-author="Liu Wen" data-surname="Wen" data-genre="poetry" data-year="2026" data-price="14.00" data-rank="3">
+        <a class="s4-card" data-variant="filled" href="book.html">
+          <div class="s4-card-media"><div class="bk-cover" data-tone="4" aria-hidden="true"><span class="bk-cover-rule"></span><p class="bk-cover-title">Weather for Beginners</p><p class="bk-cover-author">Liu Wen</p></div></div>
+          <div class="s4-card-body">
+            <h3 class="s4-card-title">Weather for Beginners</h3>
+            <p class="s4-card-subhead">Liu Wen · Poetry</p>
+            <p class="s4-card-supporting">Forty short poems about forecasts and the people who ignore them.</p><p class="s4-card-supporting bk-price">$14.00 · Paperback</p>
+          </div>
+        </a>
+      </li>
+      <li data-title="Salt, Smoke and Bread" data-author="Yusuf Demir" data-surname="Demir" data-genre="cookery" data-year="2025" data-price="32.00" data-rank="5">
+        <a class="s4-card" data-variant="filled" href="book.html">
+          <div class="s4-card-media"><div class="bk-cover" data-tone="6" aria-hidden="true"><span class="bk-cover-rule"></span><p class="bk-cover-title">Salt, Smoke and Bread</p><p class="bk-cover-author">Yusuf Demir</p></div></div>
+          <div class="s4-card-body">
+            <h3 class="s4-card-title">Salt, Smoke and Bread</h3>
+            <p class="s4-card-subhead">Yusuf Demir · Cookery</p>
+            <p class="s4-card-supporting">Ninety recipes from a family kitchen in İzmir, written for one oven.</p><p class="s4-card-supporting bk-price">$32.00 · Hardback</p>
+          </div>
+        </a>
+      </li>
+    </ul>
+    <div class="bk-more-row"><a class="s4-site-more" href="books.html">Browse All Books<span class="s4-icon" data-icon="forward"></span></a></div>
+  </section>
+
+  <!-- upcoming events -->
+  <section class="s4-site-section" id="events" aria-labelledby="events-h">
+    <div class="s4-site-section-head" data-layout="split">
+      <p class="s4-eyebrow">Upcoming Events</p>
+      <h2 class="s4-site-title" id="events-h">Come Round in January</h2>
+      <p class="s4-site-lead">Talks, readings and a book club in the back room. Most are free; all of them need a seat saved.</p>
+    </div>
+    <ul class="bk-events">
+      <li><article class="s4-card" data-variant="filled" aria-labelledby="home-quill">
+        <div class="s4-card-body">
+          <div class="bk-event-head">
+            <time class="bk-date" datetime="2027-01-08"><span class="bk-date-month">Jan</span><span class="bk-date-day">8</span></time>
+            <div><p class="s4-card-subhead">Author Talk · Fri 7:00 pm</p><h3 class="s4-card-title" id="home-quill">Mara Quill on Lighthouses and Lists</h3></div>
+          </div>
+          <p class="s4-card-supporting">The author of our January pick reads from The Lighthouse Keeper’s Almanac and answers questions. Signed copies on the night.</p>
+          <p class="bk-event-meta"><span class="s4-status">Free</span><span class="s4-status" data-tone="warning">12 Seats Left</span></p>
+        </div>
+        <div class="s4-card-actions"><a class="s4-button" data-variant="tonal" data-color="neutral" href="events.html?event=quill#rsvp" data-rsvp="quill" aria-label="RSVP to Mara Quill on Lighthouses and Lists">RSVP</a></div>
       </article></li>
-      <li><article class="s4-post">
-        <p class="s4-post-meta"><time datetime="2026-12-06">6 Dec 2026</time><span class="s4-kicker">Identification</span></p>
-        <h3><a href="#post-dunnock">The Dunnock Is Not a Sparrow</a></h3>
-        <p>Slate grey head, a thin beak, and a shuffle along the hedge bottom. Five ways to tell the two apart at a glance.</p>
-        <p class="s4-post-byline">By <b>Ravi Shah</b> · 6 min read</p>
+      <li><article class="s4-card" data-variant="filled" aria-labelledby="home-poetry">
+        <div class="s4-card-body">
+          <div class="bk-event-head">
+            <time class="bk-date" datetime="2027-01-14"><span class="bk-date-month">Jan</span><span class="bk-date-day">14</span></time>
+            <div><p class="s4-card-subhead">Reading · Thu 7:30 pm</p><h3 class="s4-card-title" id="home-poetry">Open Mic Poetry Night</h3></div>
+          </div>
+          <p class="s4-card-supporting">Five minutes each, sign up at the door. Liu Wen opens with poems from Weather for Beginners.</p>
+          <p class="bk-event-meta"><span class="s4-status">Free</span></p>
+        </div>
+        <div class="s4-card-actions"><a class="s4-button" data-variant="tonal" data-color="neutral" href="events.html?event=poetry#rsvp" data-rsvp="poetry" aria-label="RSVP to Open Mic Poetry Night">RSVP</a></div>
       </article></li>
-      <li><article class="s4-post">
-        <p class="s4-post-meta"><time datetime="2026-11-29">29 Nov 2026</time><span class="s4-kicker">Readers</span></p>
-        <h3><a href="#post-letters">Your Sightings: A Waxwing in Leeds</a></h3>
-        <p>Berries on a supermarket car park’s rowans brought a flock of forty. Photographs and notes from twelve readers.</p>
-        <p class="s4-post-byline">By <b>the readers</b> · 3 min read</p>
+      <li><article class="s4-card" data-variant="filled" aria-labelledby="home-club">
+        <div class="s4-card-body">
+          <div class="bk-event-head">
+            <time class="bk-date" datetime="2027-01-21"><span class="bk-date-month">Jan</span><span class="bk-date-day">21</span></time>
+            <div><p class="s4-card-subhead">Book Club · Thu 6:30 pm</p><h3 class="s4-card-title" id="home-club">The Thursday Book Club: Small Hours</h3></div>
+          </div>
+          <p class="s4-card-supporting">This month’s book is Theo Lindqvist’s Small Hours. Members get 10% off the book. Newcomers welcome.</p>
+          <p class="bk-event-meta"><span class="s4-status">Free</span></p>
+        </div>
+        <div class="s4-card-actions"><a class="s4-button" data-variant="tonal" data-color="neutral" href="events.html?event=club#rsvp" data-rsvp="club" aria-label="RSVP to The Thursday Book Club: Small Hours">RSVP</a></div>
       </article></li>
     </ul>
+    <div class="bk-more-row"><a class="s4-site-more" href="events.html">All Events<span class="s4-icon" data-icon="forward"></span></a></div>
   </section>
 
-  <section class="s4-site-section" id="month" aria-labelledby="month-h">
-    <div class="s4-site-split">
-      <div class="s4-site-section-head">
-        <p class="s4-eyebrow">December</p>
-        <h2 class="s4-site-title" id="month-h">What to Look For This Month</h2>
-        <p class="s4-site-lead">Short days push birds to feeders early and late. These are the visitors most gardens can expect.</p>
-      </div>
-      <ul class="hr-month">
-        <li><span><b>Redwing</b> on lawns after frost</span><span>Common</span></li>
-        <li><span><b>Goldcrest</b> in conifers, often with tits</span><span>Common</span></li>
-        <li><span><b>Brambling</b> under beech hedges</span><span>Some years</span></li>
-        <li><span><b>Waxwing</b> on berried trees</span><span>Rare</span></li>
-      </ul>
-    </div>
-  </section>
-
-  <section class="s4-site-section" id="topics" aria-labelledby="topics-h">
-    <div class="s4-site-section-head">
-      <h2 class="s4-site-title" id="topics-h">What We Write About</h2>
-    </div>
-    <div class="s4-features">
-      <div class="s4-feature"><span class="s4-icon" data-icon="search"></span><h3 class="s4-feature-name">Identification</h3><p>Telling similar birds apart by shape, sound and habit, not just colour.</p></div>
-      <div class="s4-feature"><span class="s4-icon" data-icon="coffee"></span><h3 class="s4-feature-name">Feeding</h3><p>What to put out each season, and how to keep feeders clean.</p></div>
-      <div class="s4-feature"><span class="s4-icon" data-icon="home"></span><h3 class="s4-feature-name">Nesting</h3><p>Boxes, hedges and the untidy corners that birds need.</p></div>
-    </div>
-  </section>
-
-  <section class="s4-site-section" aria-label="A Reader Writes">
-    <figure class="s4-quote">
-      <blockquote><p>I used to fill the feeder and walk away. Now I know the robin by the nick in its tail.</p></blockquote>
-      <figcaption class="s4-quote-cite">June Atherton, reader since 2023</figcaption>
-    </figure>
-  </section>
-
-  <section class="s4-site-section" data-tone="accent" id="subscribe" aria-labelledby="sub-h">
+  <!-- the newsletter: one email field and a button; the one accent band on the page -->
+  <section class="s4-site-section" data-tone="accent" id="letter" aria-labelledby="letter-h">
     <div class="s4-cta">
       <div>
-        <h2 class="s4-site-title" id="sub-h">One Note, Every Sunday</h2>
-        <p class="s4-site-lead">A short email with the week’s notes and one thing to look for. Free, and easy to stop.</p>
+        <h2 class="s4-site-title" id="letter-h">The Larkspur Letter</h2>
+        <p class="s4-site-lead">New books we love, events before they’re announced, and one staff pick with a long note. Once a month, never more.</p>
       </div>
-      <form class="s4-site-signup" action="#subscribed" aria-label="Newsletter">
-        <div class="s4-text-field"><input id="sub-email" type="email" autocomplete="email" required><label for="sub-email">Email</label></div>
-        <button class="s4-button" type="submit">Subscribe</button>
+      <form class="s4-site-signup bk-signup" action="#letter" novalidate aria-label="Newsletter">
+        <div class="s4-text-field"><input id="home-email" type="email" autocomplete="email" required><label for="home-email">Email</label></div>
+        <button class="s4-button" type="submit">Sign Up</button>
       </form>
     </div>
   </section>
 </main>
+
 <footer class="s4-site-footer">
   <div class="s4-site-footer-top">
     <div class="s4-site-footer-brand">
-      <a class="s4-site-logo" href="#top" aria-label="Hedgerow Home"><span class="hr-mark" aria-hidden="true">H</span>Hedgerow</a>
-      <p>Written in Shropshire by three people and a lot of readers. No ads, ever.</p>
+      <a class="s4-site-logo" href="index.html" aria-label="Larkspur Books Home">
+        <svg class="bk-mark" viewBox="0 0 32 32" aria-hidden="true"><path class="page" d="M3 8c4-2.5 8.5-2.5 12 0v18c-3.5-2.2-8-2.2-12 0z"/><path class="page" d="M29 8c-4-2.5-8.5-2.5-12 0v18c3.5-2.2 8-2.2 12 0z"/><rect class="spine" x="15" y="6" width="2" height="21" rx="1"/></svg>
+        Larkspur Books
+      </a>
+      <p>An independent bookshop at 48 Mill Street, Easthaven, since 1987. Every book on our tables was chosen by someone who works here.</p>
     </div>
-    <nav class="s4-site-footer-links" data-columns="2" aria-label="Footer">
-      <div><h2>Read</h2><ul><li><a href="#latest">Latest</a></li><li><a href="#month">This Month</a></li><li><a href="#topics">Topics</a></li></ul></div>
-      <div><h2>Hedgerow</h2><ul><li><a href="#about">About</a></li><li><a href="#subscribe">Subscribe</a></li><li><a href="#privacy">Privacy</a></li></ul></div>
+    <nav class="s4-site-footer-links" data-columns="3" aria-label="Footer">
+      <div><h2>Shop</h2><ul><li><a href="books.html">All Books</a></li><li><a href="books.html?genre=children">Children’s Books</a></li><li><a href="index.html#picks">This Month’s Picks</a></li></ul></div>
+      <div><h2>Come In</h2><ul><li><a href="events.html">Events</a></li><li><a href="visit.html#visit">Hours and Directions</a></li><li><a href="journal.html">Journal</a></li></ul></div>
+      <div><h2>The Shop</h2><ul><li><a href="visit.html">About Us</a></li><li><a href="visit.html#people">Our Booksellers</a></li><li><a href="mailto:hello@larkspur.example">Email Us</a></li></ul></div>
     </nav>
   </div>
   <div class="s4-site-footer-base">
-    <p>© 2026 Hedgerow · Icons by 480 Design (CC BY 4.0)</p>
+    <p>© 2026 Larkspur Books · Icons by 480 Design (CC BY 4.0)</p>
     <div class="s4-button-group" data-connected data-select="single" data-theme-mode data-fit="content" aria-label="Theme">
       <button class="s4-icon-button" data-size="s" type="button" value="light" aria-label="Light"><span class="s4-icon" data-icon="light-mode"></span></button>
       <button class="s4-icon-button" data-size="s" type="button" value="system" aria-label="System" aria-pressed="true"><span class="s4-icon" data-icon="settings"></span></button>
@@ -169,6 +201,6 @@
 </footer>
 <script src="icons-site.js" defer></script>
 <script src="orion.site.min.js" defer></script>
-<script>addEventListener('DOMContentLoaded', function () { S4.theme.restore('hedgerow-theme', { mode: 'system', seed: '#3d5a2a', corners: 'soft', energy: 'calm' }, { only: ['mode'] }); });</script>
+<script src="bookshop.js" defer></script>
 </body>
 </html>

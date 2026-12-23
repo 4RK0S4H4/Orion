@@ -1,148 +1,277 @@
 <!doctype html>
-<html lang="en" data-energy="lively">
+<html lang="en" data-density="auto">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="orion" content="2.2.1">
-<title>Huddle · Messages</title>
+<title>Huddle · Team Chat</title>
+<meta name="description" content="Huddle: channels and direct messages for a small team, with threads, reactions and search.">
+<!-- Built from Orion's list-detail.html (the split, listbox, states) and chat.html (thread, typing dots, glass composer),
+     following patterns.md "Messages beside their conversations". Lean bundle: core plus the packs packs.mjs lists. -->
 <script>(function (k) { try { var t = JSON.parse(localStorage.getItem(k) || 'null'); if (t && t.mode && t.mode !== 'system') document.documentElement.dataset.theme = t.mode; } catch (e) {} })('huddle-theme');</script>
 <link rel="preload" href="inter-app.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="orion.core.min.css">
-<style>
-  /* Huddle's own pieces: tokens only */
-  .hd-thread-head { display: flex; align-items: center; gap: var(--s4-space-3); }
-  .hd-thread-head h2 { margin: 0; }
-  .hd-thread-head p { margin: 0; color: var(--md-sys-color-on-surface-variant); }
-  .hd-unread { font-variant-numeric: tabular-nums; }
-</style>
+<link rel="stylesheet" href="app.css">
 </head>
 <body>
 <div class="s4-app">
   <nav class="s4-nav-rail" aria-label="Main">
     <div class="s4-nav-rail-items">
-      <a class="s4-nav-item" href="#chats" data-view="chats" aria-current="page"><span class="s4-nav-indicator"><span class="s4-icon" data-icon="chat"></span></span><span class="s4-nav-label">Chats</span></a>
-      <a class="s4-nav-item" href="#people" data-view="people"><span class="s4-nav-indicator"><span class="s4-icon" data-icon="people"></span></span><span class="s4-nav-label">People</span></a>
+      <a class="s4-nav-item" href="#chats" data-view="chats" aria-current="page"><span class="s4-nav-indicator"><span class="s4-badge-host"><span class="s4-icon" data-icon="chat"></span><span class="s4-badge hd-total" aria-hidden="true" hidden></span></span></span><span class="s4-nav-label">Chats</span></a>
+      <a class="s4-nav-item" href="#search" data-view="search"><span class="s4-nav-indicator"><span class="s4-icon" data-icon="search"></span></span><span class="s4-nav-label">Search</span></a>
+      <a class="s4-nav-item" href="#settings" data-view="settings"><span class="s4-nav-indicator"><span class="s4-icon" data-icon="settings"></span></span><span class="s4-nav-label">Settings</span></a>
     </div>
   </nav>
   <div class="s4-app-body">
     <header class="s4-top-app-bar">
-      <div class="s4-app-bar-title-group"><h1 class="s4-app-bar-title">Huddle</h1></div>
+      <div class="s4-app-bar-title-group"><h1 class="s4-app-bar-title">Chats</h1></div>
       <div class="s4-app-bar-actions">
-        <button class="s4-icon-button" type="button" aria-label="New Message" data-tooltip="New Message" data-sheet="hd-new"><span class="s4-icon" data-icon="edit"></span></button>
+        <button class="s4-icon-button" type="button" aria-label="New Message" data-tooltip="New Message" data-sheet="hd-new" id="hd-new-btn"><span class="s4-icon" data-icon="edit"></span></button>
       </div>
     </header>
-    <main class="s4-content" data-width="wide">
-      <section class="s4-view" data-view="chats" data-title="Huddle">
-        <div class="s4-split" id="hd-split">
-          <section class="s4-split-pane" aria-label="Conversations">
-            <div class="s4-search" role="search" data-filter="#hd-convos">
+    <main class="s4-content" data-width="full">
+
+      <!-- ============ Chats: conversations beside the open conversation (and its thread from 1600) ============ -->
+      <section class="s4-view" data-view="chats" data-title="Chats">
+        <div class="s4-split" id="hd-split" data-detail-title="Conversation" data-resizable data-resize-key="huddle-split">
+
+          <section class="s4-split-pane s4-stack" aria-label="Conversations">
+            <div class="s4-search" role="search" data-filter="#hd-convos" data-filter-empty="#hd-convos-none">
               <span class="s4-icon" data-icon="search"></span>
-              <input class="s4-search-input" type="search" placeholder="Search Chats" aria-label="Search chats">
+              <input class="s4-search-input" type="search" placeholder="Find a Conversation" aria-label="Find a conversation">
               <button class="s4-icon-button s4-search-clear" type="button" aria-label="Clear Search" hidden><span class="s4-icon" data-icon="close"></span></button>
             </div>
-            <div class="s4-states" id="hd-states" data-state="loading" data-offline="auto">
-              <div data-when="loading" data-rows="5"></div>
-              <div data-when="offline" class="s4-banner" role="status"><span class="s4-icon" data-icon="cloud"></span><p class="s4-banner-text">You’re offline. Messages you write are kept and sent when you’re back.</p></div>
-              <ul class="s4-list" role="listbox" aria-label="Conversations" id="hd-convos" data-when="ready offline"></ul>
-              <p class="s4-empty-text" data-filter-empty hidden>No chats match that.</p>
-              <div data-when="empty" class="s4-empty"><span class="s4-empty-icon"><span class="s4-icon" data-icon="chat"></span></span><h2 class="s4-empty-title">No Conversations Yet</h2><p class="s4-empty-text">Start one with a teammate and it shows up here.</p><button class="s4-button" data-variant="tonal" type="button" data-sheet="hd-new">New Message</button></div>
-              <div data-when="error" class="s4-empty"><h2 class="s4-empty-title">Couldn’t Load Chats</h2><p class="s4-empty-text">Nothing was lost.</p><button class="s4-button" data-variant="tonal" type="button" data-retry>Try Again</button></div>
+            <div class="s4-states" id="hd-convos-states" data-state="loading" data-offline="auto" aria-live="off">
+              <div data-when="loading" data-rows="6"></div>
+              <div data-when="offline" class="s4-banner" role="status"><span class="s4-icon" data-icon="info"></span><span>You’re offline. Messages you write are kept and sent when you’re back.</span></div>
+              <ul data-when="ready offline" class="s4-list" id="hd-convos" role="listbox" aria-label="Conversations" data-lines="2"></ul>
+              <div data-when="empty" class="s4-empty">
+                <span class="s4-empty-icon"><span class="s4-icon" data-icon="chat"></span></span>
+                <h2 class="s4-empty-title">No Conversations Yet</h2>
+                <p class="s4-empty-text">Channels you join and people you message show up here.</p>
+                <button class="s4-button" data-variant="tonal" type="button" data-sheet="hd-new">New Message</button>
+              </div>
+              <div data-when="error" class="s4-empty">
+                <span class="s4-empty-icon"><span class="s4-icon" data-icon="warning"></span></span>
+                <h2 class="s4-empty-title">Couldn’t Load Your Conversations</h2>
+                <p class="s4-empty-text">The connection dropped. Nothing you wrote was lost.</p>
+                <button class="s4-button" data-variant="tonal" type="button" data-retry>Try Again</button>
+              </div>
+            </div>
+            <div id="hd-convos-none" class="s4-empty" hidden>
+              <span class="s4-empty-icon"><span class="s4-icon" data-icon="search"></span></span>
+              <h2 class="s4-empty-title">No Conversations Match</h2>
+              <p class="s4-empty-text">Try a channel name or a teammate’s first name.</p>
             </div>
           </section>
-          <section class="s4-split-pane" data-sticky aria-label="Conversation" id="hd-detail">
+
+          <section class="s4-split-pane s4-stack hd-convo" data-sticky aria-label="Conversation" id="hd-convo">
             <div class="s4-row"><button class="s4-button" data-variant="text" type="button" data-split-back><span class="s4-icon" data-icon="back"></span>Chats</button></div>
-            <div class="hd-thread-head">
-              <span class="s4-avatar" id="hd-avatar">MC</span>
-              <div><h2 class="s4-title-large" id="hd-name">Maya Chen</h2><p class="s4-body-small" id="hd-status">Online</p></div>
+            <header class="hd-convo-head">
+              <span class="hd-convo-mark" id="hd-head-mark"></span>
+              <div class="hd-convo-title">
+                <h2 class="s4-title-large" id="hd-head-title">Conversation</h2>
+                <p class="s4-body-medium s4-on-surface-variant" id="hd-head-sub"></p>
+              </div>
+              <div class="hd-convo-actions">
+                <button class="s4-icon-button" type="button" id="hd-members-btn" aria-label="Members" data-tooltip="Members"><span class="s4-icon" data-icon="people"></span></button>
+                <button class="s4-icon-button" type="button" id="hd-notify-btn" aria-label="Notification Settings" data-tooltip="Notification Settings"><span class="s4-icon" data-icon="notifications"></span></button>
+                <button class="s4-icon-button" type="button" aria-label="Conversation Actions" data-tooltip="Conversation Actions" data-menu="hd-convo-menu"><span class="s4-icon" data-icon="more-vert"></span></button>
+              </div>
+            </header>
+
+            <div class="s4-states" id="hd-thread-states" data-state="loading" aria-live="off">
+              <div data-when="loading" data-rows="5"></div>
+              <ol data-when="ready" class="s4-thread" id="hd-thread" aria-label="Messages"></ol>
+              <div data-when="empty" class="s4-empty">
+                <span class="s4-empty-icon"><span class="s4-icon" data-icon="chat"></span></span>
+                <h2 class="s4-empty-title">No Messages Yet</h2>
+                <p class="s4-empty-text">Messages you and your team write here show up in this conversation.</p>
+              </div>
+              <div data-when="error" class="s4-empty">
+                <span class="s4-empty-icon"><span class="s4-icon" data-icon="warning"></span></span>
+                <h2 class="s4-empty-title">Couldn’t Load These Messages</h2>
+                <p class="s4-empty-text">The connection dropped. Your draft is kept.</p>
+                <button class="s4-button" data-variant="tonal" type="button" data-retry>Try Again</button>
+              </div>
             </div>
-            <ol class="s4-thread" id="hd-thread" aria-label="Conversation" aria-live="polite"></ol>
-            <form class="s4-composer s4-glass" id="hd-composer">
-              <button class="s4-icon-button" type="button" aria-label="Attach File"><span class="s4-icon" data-icon="attach"></span></button>
-              <div class="s4-text-field"><textarea id="hd-msg" rows="1" aria-label="Message" placeholder="Message"></textarea></div>
-              <button class="s4-icon-button" data-variant="filled" type="submit" aria-label="Send"><span class="s4-icon" data-icon="send"></span></button>
-            </form>
+            <div class="hd-typing-row" id="hd-typing" hidden><span class="hd-typing"><i></i><i></i><i></i></span><span class="s4-label-medium s4-on-surface-variant" id="hd-typing-who"></span></div>
+
+            <div class="hd-composer-wrap">
+              <div class="s4-chip-set hd-attachments" id="hd-attach-list" aria-label="Attachments" hidden></div>
+              <form class="s4-composer s4-glass" id="hd-composer">
+                <button class="s4-icon-button" type="button" aria-label="Attach Files" data-tooltip="Attach Files" id="hd-attach-btn"><span class="s4-icon" data-icon="attach"></span></button>
+                <input type="file" id="hd-file" multiple hidden>
+                <div class="s4-text-field"><textarea id="hd-msg" rows="1" aria-label="Message" placeholder="Message"></textarea></div>
+                <button class="s4-icon-button" type="button" aria-label="Add Emoji" data-tooltip="Add Emoji" id="hd-emoji-btn"><span class="s4-icon" data-icon="emoji"></span></button>
+                <button class="s4-icon-button" data-variant="filled" type="submit" aria-label="Send"><span class="s4-icon" data-icon="send"></span></button>
+              </form>
+            </div>
+          </section>
+
+          <aside class="s4-split-pane hd-thread-pane" data-join="extra-large" data-sticky aria-label="Thread" id="hd-thread-pane">
+            <div class="hd-thread-slot" id="hd-thread-join"></div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ============ Search across every conversation ============ -->
+      <section class="s4-view" data-view="search" data-title="Search" data-width="reading" hidden>
+        <div class="s4-stack">
+          <div class="s4-search" role="search" id="hd-search">
+            <span class="s4-icon" data-icon="search"></span>
+            <input class="s4-search-input" type="search" id="hd-search-input" placeholder="Search Messages" aria-label="Search messages in every conversation">
+            <button class="s4-icon-button s4-search-clear" type="button" aria-label="Clear Search" hidden><span class="s4-icon" data-icon="close"></span></button>
+          </div>
+          <div class="s4-chip-set" data-select="single" data-clearable aria-label="Where to Search" id="hd-search-scope">
+            <button class="s4-chip" data-type="filter" type="button" aria-pressed="false" value="channels">Channels</button>
+            <button class="s4-chip" data-type="filter" type="button" aria-pressed="false" value="dms">Direct Messages</button>
+            <button class="s4-chip" data-type="filter" type="button" aria-pressed="false" value="files">With Files</button>
+          </div>
+          <div class="s4-states" id="hd-results-states" data-state="start">
+            <div data-when="start" class="s4-empty">
+              <span class="s4-empty-icon"><span class="s4-icon" data-icon="search"></span></span>
+              <h2 class="s4-empty-title">Search Every Conversation</h2>
+              <p class="s4-empty-text">Messages, replies and file names from channels and direct messages show up here.</p>
+            </div>
+            <section data-when="ready" class="s4-pane" aria-labelledby="hd-results-h">
+              <h3 class="s4-group-title" id="hd-results-h">Results</h3>
+              <ul class="s4-list" data-style="segmented" id="hd-results" aria-labelledby="hd-results-h"></ul>
+            </section>
+            <div data-when="empty" class="s4-empty">
+              <span class="s4-empty-icon"><span class="s4-icon" data-icon="search"></span></span>
+              <h2 class="s4-empty-title">No Messages Match</h2>
+              <p class="s4-empty-text" id="hd-results-none">Try another word, or search everywhere.</p>
+              <button class="s4-button" data-variant="tonal" type="button" id="hd-search-clear">Clear Search</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ Settings: the whole app ============ -->
+      <section class="s4-view" data-view="settings" data-title="Settings" data-width="reading" hidden>
+        <div class="s4-stack">
+          <section class="s4-pane" aria-labelledby="hd-appearance-h">
+            <h2 class="s4-pane-title" id="hd-appearance-h">Appearance</h2>
+            <div class="s4-button-group" data-connected data-select="single" data-theme-mode aria-label="Theme">
+              <button class="s4-button" data-variant="tonal" type="button" value="light"><span class="s4-icon" data-icon="light-mode"></span>Light</button>
+              <button class="s4-button" data-variant="tonal" type="button" value="system">System</button>
+              <button class="s4-button" data-variant="tonal" type="button" value="dark"><span class="s4-icon" data-icon="dark-mode"></span>Dark</button>
+            </div>
+          </section>
+          <section class="s4-pane" aria-labelledby="hd-alerts-h">
+            <h2 class="s4-pane-title" id="hd-alerts-h">Notifications</h2>
+            <p class="s4-pane-supporting">Each conversation can change these in its own notification settings.</p>
+            <ul class="s4-list" data-style="segmented">
+              <li><label class="s4-list-item"><span class="s4-list-content"><span class="s4-list-headline">Desktop Alerts</span><span class="s4-list-supporting">A banner when a message arrives while Huddle is in the background</span></span><span class="s4-list-trailing"><span class="s4-switch"><input type="checkbox" role="switch" id="hd-set-alerts" checked><span class="s4-switch-track"><span class="s4-switch-handle"></span></span></span></span></label></li>
+              <li><label class="s4-list-item"><span class="s4-list-content"><span class="s4-list-headline">Message Sounds</span><span class="s4-list-supporting">A short sound for new messages</span></span><span class="s4-list-trailing"><span class="s4-switch"><input type="checkbox" role="switch" id="hd-set-sounds"><span class="s4-switch-track"><span class="s4-switch-handle"></span></span></span></span></label></li>
+            </ul>
           </section>
         </div>
       </section>
-      <section class="s4-view" data-view="people" data-title="People" hidden>
-        <section class="s4-pane" aria-labelledby="hd-team">
-          <h3 class="s4-group-title" id="hd-team">Design Team</h3>
-          <ul class="s4-list" data-style="segmented" id="hd-people"></ul>
-        </section>
+
+      <!-- ============ Pages: members and notification settings of one conversation ============ -->
+      <section class="s4-subpage" data-page="members" data-title="Members" hidden>
+        <div class="hd-page s4-stack">
+          <header class="s4-subpage-header">
+            <h2 class="s4-subpage-title" id="hd-members-title">Members</h2>
+            <div class="s4-subpage-meta"><span id="hd-members-count"></span></div>
+          </header>
+          <div class="s4-search" role="search" data-filter="#hd-members-list" data-filter-empty="#hd-members-none">
+            <span class="s4-icon" data-icon="search"></span>
+            <input class="s4-search-input" type="search" placeholder="Find a Member" aria-label="Find a member">
+            <button class="s4-icon-button s4-search-clear" type="button" aria-label="Clear Search" hidden><span class="s4-icon" data-icon="close"></span></button>
+          </div>
+          <div class="s4-states" id="hd-members-states" data-state="ready">
+            <ul data-when="ready" class="s4-list" data-style="segmented" id="hd-members-list" aria-label="Members"></ul>
+            <div data-when="empty" class="s4-empty">
+              <span class="s4-empty-icon"><span class="s4-icon" data-icon="people"></span></span>
+              <h2 class="s4-empty-title">Just You So Far</h2>
+              <p class="s4-empty-text">People you add to this channel show up here.</p>
+            </div>
+          </div>
+          <div id="hd-members-none" class="s4-empty" hidden>
+            <span class="s4-empty-icon"><span class="s4-icon" data-icon="search"></span></span>
+            <h2 class="s4-empty-title">No Members Match</h2>
+            <p class="s4-empty-text">Try a first name or a role.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="s4-subpage" data-page="notify" data-title="Notifications" hidden>
+        <div class="hd-page s4-stack">
+          <header class="s4-subpage-header">
+            <h2 class="s4-subpage-title" id="hd-notify-title">Notifications</h2>
+            <div class="s4-subpage-meta"><span>Changes save as you make them</span></div>
+          </header>
+          <form class="s4-form s4-stack" id="hd-notify-form" data-autosave>
+            <section class="s4-pane" aria-label="When">
+              <fieldset>
+                <legend>Notify Me About</legend>
+                <label class="s4-radio"><input type="radio" name="level" value="all"><span class="s4-radio-ring"></span>Every New Message</label>
+                <label class="s4-radio"><input type="radio" name="level" value="mentions"><span class="s4-radio-ring"></span>Mentions and Replies Only</label>
+                <label class="s4-radio"><input type="radio" name="level" value="none"><span class="s4-radio-ring"></span>Nothing</label>
+              </fieldset>
+            </section>
+            <section class="s4-pane" aria-labelledby="hd-n-how-h">
+              <h3 class="s4-group-title" id="hd-n-how-h">How</h3>
+              <ul class="s4-list" data-style="segmented">
+                <li><label class="s4-list-item"><span class="s4-list-content"><span class="s4-list-headline">Mute Conversation</span><span class="s4-list-supporting">Unread messages show as a dot instead of a count</span></span><span class="s4-list-trailing"><span class="s4-switch"><input type="checkbox" role="switch" name="muted"><span class="s4-switch-track"><span class="s4-switch-handle"></span></span></span></span></label></li>
+                <li><label class="s4-list-item"><span class="s4-list-content"><span class="s4-list-headline">Play a Sound</span></span><span class="s4-list-trailing"><span class="s4-switch"><input type="checkbox" role="switch" name="sound"><span class="s4-switch-track"><span class="s4-switch-handle"></span></span></span></span></label></li>
+                <li><label class="s4-list-item"><span class="s4-list-content"><span class="s4-list-headline">Send to My Phone</span><span class="s4-list-supporting">Only while you’re away from your computer</span></span><span class="s4-list-trailing"><span class="s4-switch"><input type="checkbox" role="switch" name="phone"><span class="s4-switch-track"><span class="s4-switch-handle"></span></span></span></span></label></li>
+              </ul>
+            </section>
+            <div class="s4-form-actions"><span class="s4-form-status" role="status"></span></div>
+          </form>
+        </div>
       </section>
     </main>
   </div>
   <nav class="s4-nav-bar" aria-label="Main">
-    <a class="s4-nav-item" href="#chats" data-view="chats" aria-current="page"><span class="s4-nav-indicator"><span class="s4-icon" data-icon="chat"></span></span><span class="s4-nav-label">Chats</span></a>
-    <a class="s4-nav-item" href="#people" data-view="people"><span class="s4-nav-indicator"><span class="s4-icon" data-icon="people"></span></span><span class="s4-nav-label">People</span></a>
+    <a class="s4-nav-item" href="#chats" data-view="chats" aria-current="page"><span class="s4-nav-indicator"><span class="s4-badge-host"><span class="s4-icon" data-icon="chat"></span><span class="s4-badge hd-total" aria-hidden="true" hidden></span></span></span><span class="s4-nav-label">Chats</span></a>
+    <a class="s4-nav-item" href="#search" data-view="search"><span class="s4-nav-indicator"><span class="s4-icon" data-icon="search"></span></span><span class="s4-nav-label">Search</span></a>
+    <a class="s4-nav-item" href="#settings" data-view="settings"><span class="s4-nav-indicator"><span class="s4-icon" data-icon="settings"></span></span><span class="s4-nav-label">Settings</span></a>
   </nav>
 </div>
+
+<!-- the thread under 1600: a tool panel beside the conversation (a bottom panel on a phone) -->
+<dialog class="s4-side-sheet" id="hd-thread-sheet" data-modeless aria-labelledby="hd-thread-sheet-h">
+  <div class="s4-sheet-header"><h2 class="s4-sheet-title" id="hd-thread-sheet-h">Thread</h2><button class="s4-icon-button" data-close type="button" aria-label="Close Thread"><span class="s4-icon" data-icon="close"></span></button></div>
+  <div class="s4-sheet-content"><div class="hd-thread-slot" id="hd-thread-float"></div></div>
+</dialog>
+
+<!-- start a direct message -->
 <dialog class="s4-bottom-sheet" id="hd-new" aria-labelledby="hd-new-h">
   <h2 class="s4-sheet-title" id="hd-new-h">New Message</h2>
   <div class="s4-sheet-content">
-    <ul class="s4-list" role="listbox" aria-label="Send To" id="hd-pick"></ul>
+    <ul class="s4-list" data-style="segmented" id="hd-new-list" aria-label="Teammates"></ul>
   </div>
-  <div class="s4-sheet-actions"><button class="s4-button" data-variant="text" data-close="cancel" type="button">Cancel</button><button class="s4-button" data-variant="filled" data-close="start" type="button">Start Chat</button></div>
+  <div class="s4-sheet-actions"><button class="s4-button" data-variant="text" data-close="cancel" type="button">Cancel</button></div>
 </dialog>
+
+<!-- one message's actions (filled in for the message it opens from) -->
+<div class="s4-menu" id="hd-msg-menu" aria-label="Message Actions">
+  <button class="s4-menu-item" type="button" data-act="react"><span class="s4-icon" data-icon="emoji"></span>Add Reaction</button>
+  <button class="s4-menu-item" type="button" data-act="thread"><span class="s4-icon" data-icon="comment"></span>Reply in Thread</button>
+  <button class="s4-menu-item" type="button" data-act="link"><span class="s4-icon" data-icon="link"></span>Copy Link</button>
+  <button class="s4-menu-item" type="button" data-act="edit" data-mine><span class="s4-icon" data-icon="edit"></span>Edit Message</button>
+  <hr class="s4-menu-divider" data-mine>
+  <button class="s4-menu-item" type="button" data-act="delete" data-color="error" data-mine><span class="s4-icon" data-icon="delete"></span>Delete Message</button>
+</div>
+
+<div class="s4-menu" id="hd-convo-menu" data-align="end" aria-label="Conversation Actions">
+  <button class="s4-menu-item" type="button" data-act="read"><span class="s4-icon" data-icon="check"></span>Mark as Read</button>
+  <button class="s4-menu-item" type="button" data-act="link"><span class="s4-icon" data-icon="link"></span>Copy Link</button>
+</div>
+
+<!-- the emoji picker: the app's own floating glass, hanging from its button -->
+<div class="hd-emoji s4-glass" id="hd-emoji" popover role="dialog" aria-label="Emoji">
+  <div class="hd-emoji-grid" id="hd-emoji-grid"></div>
+</div>
+
 <script src="icons-app.js"></script>
 <script src="orion.core.min.js"></script>
-<script>S4.theme.restore('huddle-theme', { mode: 'system', seed: 'violet' });</script>
-<script>
-(function () {
-  var $ = function (id) { return document.getElementById(id); };
-  var KEY = 'huddle-data';
-  var PEOPLE = [{ id: 'mc', name: 'Maya Chen', status: 'Online' }, { id: 'dk', name: 'Dev Kapoor', status: 'Away' }, { id: 'ls', name: 'Lena Schmidt', status: 'Online' }, { id: 'tb', name: 'Tomás Bravo', status: 'Offline' }];
-  var data;
-  try { data = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
-  if (!data) data = { open: 'mc', chats: {
-    mc: [{ me: false, t: 'Can you send the new icons before lunch?', at: '09:41' }, { me: true, t: 'On it. Exporting now.', at: '09:42' }, { me: false, t: 'Thanks! The rounded set looks great.', at: '09:50' }],
-    dk: [{ me: false, t: 'Standup moved to 10:15 today.', at: '08:02' }],
-    ls: [{ me: true, t: 'Lunch at the noodle place?', at: 'Yesterday' }, { me: false, t: 'Yes please, 12:30.', at: 'Yesterday' }]
-  }, unread: { dk: 1 } };
-  function save() { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {} }
-  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-  function who(id) { return PEOPLE.filter(function (p) { return p.id === id; })[0]; }
-  function initials(n) { return n.split(' ').map(function (w) { return w[0]; }).join(''); }
-  function renderList() {
-    var ids = Object.keys(data.chats);
-    $('hd-convos').innerHTML = ids.map(function (id) {
-      var p = who(id), last = data.chats[id][data.chats[id].length - 1], n = data.unread[id] || 0;
-      return '<li role="none"><div class="s4-list-item" role="option" data-split-open aria-selected="' + (id === data.open) + '" data-value="' + id + '">' +
-        '<span class="s4-list-leading"><span class="s4-avatar">' + initials(p.name) + '</span></span>' +
-        '<span class="s4-list-content"><span class="s4-list-headline">' + esc(p.name) + '</span><span class="s4-list-supporting">' + esc((last.me ? 'You: ' : '') + last.t) + '</span></span>' +
-        '<span class="s4-list-trailing"><span>' + esc(last.at) + '</span>' + (n ? '<span class="s4-badge hd-unread" aria-label="' + n + ' unread">' + n + '</span>' : '') + '</span></div></li>';
-    }).join('');
-    S4.states.set($('hd-states'), ids.length ? 'ready' : 'empty');
-  }
-  function renderThread() {
-    var p = who(data.open);
-    $('hd-name').textContent = p.name; $('hd-status').textContent = p.status; $('hd-avatar').textContent = initials(p.name);
-    $('hd-thread').setAttribute('aria-label', 'Conversation with ' + p.name);
-    $('hd-msg').setAttribute('aria-label', 'Message ' + p.name); $('hd-msg').placeholder = 'Message ' + p.name.split(' ')[0];
-    $('hd-thread').innerHTML = '<li class="s4-thread-day">Today</li>' + data.chats[data.open].map(function (m) {
-      return '<li class="s4-message"' + (m.me ? ' data-from="me"' : '') + '><p>' + esc(m.t) + '</p><span class="s4-message-meta">' + (m.me ? '' : esc(p.name.split(' ')[0]) + ' · ') + esc(m.at) + '</span></li>';
-    }).join('');
-  }
-  $('hd-convos').addEventListener('s4-change', function (e) {
-    data.open = e.detail.value; delete data.unread[data.open]; save(); renderThread(); renderList();
-  });
-  $('hd-composer').addEventListener('submit', function (e) {
-    e.preventDefault(); var box = $('hd-msg'), t = box.value.trim(); if (!t) return;
-    var now = new Date(), at = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
-    data.chats[data.open].push({ me: true, t: t, at: at }); save();
-    box.value = ''; box.dispatchEvent(new Event('input')); renderThread(); renderList();
-  });
-  $('hd-msg').addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); this.form.requestSubmit(); } });
-  $('hd-people').innerHTML = PEOPLE.map(function (p) { return '<li><div class="s4-list-item"><span class="s4-list-leading"><span class="s4-avatar">' + initials(p.name) + '</span></span><span class="s4-list-content"><span class="s4-list-headline">' + esc(p.name) + '</span><span class="s4-list-supporting">' + p.status + '</span></span></div></li>'; }).join('');
-  $('hd-pick').innerHTML = PEOPLE.map(function (p, i) { return '<li role="none"><div class="s4-list-item" role="option" aria-selected="' + (i === 0) + '" data-value="' + p.id + '"><span class="s4-list-content"><span class="s4-list-headline">' + esc(p.name) + '</span></span></div></li>'; }).join('');
-  $('hd-new').addEventListener('s4-close', function (e) {
-    if (!e.detail || e.detail.value !== 'start') return;
-    var o = $('hd-pick').querySelector('[aria-selected="true"]'); if (!o) return;
-    var id = o.getAttribute('data-value'); if (!data.chats[id]) data.chats[id] = [];
-    data.open = id; save(); renderList(); renderThread();
-  });
-  renderList(); renderThread();
-})();
-</script>
+<script>S4.theme.restore('huddle-theme', { mode: 'system', seed: 'mono' });   /* no brand given: Mono (SKILL.md step 2) */</script>
+<script src="app.js"></script>
 </body>
 </html>

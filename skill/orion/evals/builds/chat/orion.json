@@ -1,0 +1,35 @@
+{
+  "about": "Orion app record (decision 0075). Kept by node <skill>/scripts/upgrade.mjs; edit \"overrides\" and \"ignore\" by hand.",
+  "orion": "2.2.1",
+  "load": {
+    "files": [
+      "icons-app.js",
+      "icons-solar.js",
+      "inter-app.woff2",
+      "m3color.js",
+      "orion.core.min.css",
+      "orion.core.min.js"
+    ],
+    "urls": [],
+    "bundle": "lean"
+  },
+  "packs": [],
+  "pages": [
+    "index.html"
+  ],
+  "brand": {
+    "seed": null,
+    "file": null,
+    "dials": {
+      "data-density": "auto"
+    }
+  },
+  "overrides": [
+    {
+      "where": "app.css .hd-convo",
+      "what": "conversation pane given the full window height so the composer sits at the bottom of a short conversation",
+      "issue": "LOG.md #20 (told the owner; no repo access)"
+    }
+  ],
+  "ignore": []
+}

@@ -1,142 +1,328 @@
 <!doctype html>
-<html lang="en" data-corners="soft" data-energy="lively">
+<html lang="en" data-page="soft" data-energy="lively">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="orion" content="2.2.1">
+<title>Daybook</title>
+<!-- Daybook: habits and spending in one pocket app, installed to the Home Screen. Started from templates/dashboard.html
+     (setup.md, "An app people install": a tracker starts from the dashboard), lean bundle (decision 0069): core, data,
+     charts, extras (ring, done mark) and inputs (the date field's calendar). Character through two dials only: the soft
+     page (white panes on a soft gray page) and lively energy (a consumer app). The accent is the visitor's: Mono until
+     they pick a swatch in Settings. Its own elements, drawn from Orion's rules: the lead (the day's ring and week) and
+     the category dot on an expense. -->
 <meta name="theme-color" content="#ffffff">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Daybook">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<title>Steady · Habits</title>
-<script>(function (k) { try { var t = JSON.parse(localStorage.getItem(k) || 'null'); if (t && t.mode && t.mode !== 'system') document.documentElement.dataset.theme = t.mode; } catch (e) {} })('steady-theme');</script>
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<script>(function (k) { try { var t = JSON.parse(localStorage.getItem(k) || 'null'); if (t && t.mode && t.mode !== 'system') document.documentElement.dataset.theme = t.mode; } catch (e) {} })('daybook-theme');</script>
 <link rel="preload" href="inter-app.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="orion.core.min.css">
 <link rel="stylesheet" href="orion.data.min.css">
+<link rel="stylesheet" href="orion.charts.min.css">
 <link rel="stylesheet" href="orion.extras.min.css">
-<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="orion.inputs.min.css">
+<script>(function (k) { try { var c = localStorage.getItem(k + ':color'); if (c) { var s = document.createElement('style'); s.id = 's4-dynamic-color'; s.textContent = c; document.head.appendChild(s); } } catch (e) {} })('daybook-theme');</script>   <!-- the visitor's own color, before the first paint (decision 0063) -->
+<style>
+  /* Daybook's own layout and elements: tokens only; nothing here restyles an Orion component */
+  .dy-kicker { margin: 0; color: var(--md-sys-color-on-surface-variant); font-size: var(--md-sys-typescale-label-large-size); line-height: var(--md-sys-typescale-label-large-line-height); font-weight: var(--md-sys-typescale-label-large-weight); }
+  .dy-title { margin: 0; }
+
+  /* the screens' grids: one column on a phone, two from 840 */
+  .dy-grid { display: grid; gap: var(--s4-layout-gap); grid-template-columns: minmax(0, 1fr); }
+  .dy-grid > * { min-inline-size: 0; }
+  @container s4-app (width >= 840px) {
+    .dy-grid { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: start; }
+    .dy-grid[data-even] { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    .dy-grid > [data-span] { grid-column: 1 / -1; }
+  }
+
+  /* the lead: the day's ring, what it means, then the week */
+  .dy-lead-top { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--s4-space-5); }
+  .dy-lead-words { display: flex; flex-direction: column; gap: var(--s4-space-1); }
+  .dy-lead-title { display: flex; align-items: center; gap: var(--s4-space-2); margin: 0; }
+  .dy-lead-line { margin: 0; color: var(--md-sys-color-on-surface-variant); }
+
+  /* an expense's category: a dot in the category's color, its name in words beside it (decision 0060) */
+  .dy-cat { display: inline-flex; align-items: center; gap: var(--s4-space-2); }
+  .dy-cat-dot { flex: none; inline-size: var(--s4-space-3); block-size: var(--s4-space-3); border-radius: var(--md-sys-shape-corner-full); background: var(--dy-cat, var(--md-sys-color-on-surface-variant)); }
+  .dy-cat[data-cat="food"] { --dy-cat: var(--s4-category-1); }
+  .dy-cat[data-cat="transport"] { --dy-cat: var(--s4-category-2); }
+  .dy-cat[data-cat="shopping"] { --dy-cat: var(--s4-category-3); }
+  .dy-cat[data-cat="bills"] { --dy-cat: var(--s4-category-4); }
+  .dy-cat[data-cat="fun"] { --dy-cat: var(--s4-category-5); }
+  .dy-cat[data-cat="health"] { --dy-cat: var(--s4-category-6); }
+
+  /* the week's total over the chart */
+  .dy-total { display: flex; flex-direction: column; gap: var(--s4-space-1); }
+  .dy-total-meta { margin: 0; color: var(--md-sys-color-on-surface-variant); }
+
+  /* what stands out: a few sentences, each with its figure */
+  .dy-notes { display: grid; gap: var(--s4-space-3); margin: 0; padding: 0; list-style: none; }
+  .dy-notes > li { margin: 0; }
+  .dy-credit { margin: 0; color: var(--md-sys-color-on-surface-variant); font-size: var(--md-sys-typescale-body-small-size); line-height: var(--md-sys-typescale-body-small-line-height); }
+  @media (forced-colors: active) { .dy-cat-dot { border: 1px solid CanvasText; } }
+</style>
 </head>
 <body>
 <div class="s4-app">
   <nav class="s4-nav-rail" aria-label="Main">
-    <div class="s4-nav-rail-header">
-      <button class="s4-fab" type="button" data-sheet="st-add"><span class="s4-icon" data-icon="add"></span><span class="s4-fab-label">New Habit</span></button>
-    </div>
     <div class="s4-nav-rail-items">
       <a class="s4-nav-item" href="#today" data-view="today" aria-current="page"><span class="s4-nav-indicator"><span class="s4-icon" data-icon="check"></span></span><span class="s4-nav-label">Today</span></a>
-      <a class="s4-nav-item" href="#progress" data-view="progress"><span class="s4-nav-indicator"><span class="s4-icon" data-icon="chart"></span></span><span class="s4-nav-label">Progress</span></a>
+      <a class="s4-nav-item" href="#spending" data-view="spending"><span class="s4-nav-indicator"><span class="s4-icon" data-icon="wallet"></span></span><span class="s4-nav-label">Spending</span></a>
+      <a class="s4-nav-item" href="#insights" data-view="insights"><span class="s4-nav-indicator"><span class="s4-icon" data-icon="chart"></span></span><span class="s4-nav-label">Insights</span></a>
       <a class="s4-nav-item" href="#settings" data-view="settings"><span class="s4-nav-indicator"><span class="s4-icon" data-icon="settings"></span></span><span class="s4-nav-label">Settings</span></a>
     </div>
   </nav>
   <div class="s4-app-body">
     <header class="s4-top-app-bar">
-      <div class="s4-app-bar-title-group"><h1 class="s4-app-bar-title">Steady</h1></div>
+      <div class="s4-app-bar-title-group"><h1 class="s4-app-bar-title">Today</h1></div>
     </header>
-    <main class="s4-content" data-width="reading">
+    <main class="s4-content">
+
+      <!-- ================= Today ================= -->
       <section class="s4-view" data-view="today" data-title="Today">
-        <div class="st-lead">
-          <div class="s4-ring" id="st-ring" data-value="0" aria-label="Done Today"><span class="s4-ring-value" id="st-ring-value">0 of 0</span><span class="s4-ring-label">Done</span></div>
-          <div class="st-lead-words">
-            <p class="st-kicker" id="st-date">Today</p>
-            <h2 class="s4-headline-small st-title" id="st-headline">Start your day</h2>
-            <p class="s4-body-medium st-sub" id="st-sub">Tick a habit when it’s done.</p>
-          </div>
+        <div class="s4-page-header">
+          <div><p class="dy-kicker" id="dy-today-kicker">Your day</p><h2 class="dy-title s4-headline-small" id="dy-today-date">Today</h2></div>
         </div>
-        <div class="s4-month" id="st-week" data-week aria-label="This Week" data-mark-labels='{"dot":"Some done"}'></div>
-        <h3 class="s4-group-title">Habits</h3>
-        <div class="s4-states" id="st-today-states" data-state="loading">
+        <div class="dy-grid">
+          <section class="s4-pane" aria-labelledby="dy-lead-h">
+            <div class="dy-lead-top">
+              <div class="s4-ring" id="dy-ring" data-value="0" aria-label="Habits Done Today"><span class="s4-ring-value" id="dy-ring-value">0/0</span><span class="s4-ring-label">Done</span></div>
+              <div class="dy-lead-words">
+                <h3 class="dy-lead-title s4-title-large s4-emphasized" id="dy-lead-h"><span id="dy-streak-words">No Streak Yet</span><span class="s4-done-mark" id="dy-done" aria-label="Every habit done today"></span></h3>
+                <p class="dy-lead-line s4-body-medium" id="dy-lead-line">Tick off a habit to start one.</p>
+              </div>
+            </div>
+            <div class="s4-month" id="dy-week" data-week data-week-start="1" aria-label="This Week" data-mark-labels='{"tick":"Every habit done"}'></div>
+          </section>
+
+          <section class="s4-pane" aria-labelledby="dy-habits-h">
+            <div class="s4-section-head"><h3 class="s4-pane-title" id="dy-habits-h">Habits</h3><button class="s4-button" data-variant="text" data-color="neutral" type="button" data-expand="dy-add-habit"><span class="s4-icon" data-icon="add"></span>Add Habit</button></div>
+            <div class="s4-expand" id="dy-add-habit" data-variant="inset" hidden>
+              <form class="s4-expand-body s4-form" id="dy-habit-form">
+                <div class="s4-text-field"><input id="dy-habit-name" type="text" autocomplete="off" maxlength="40" required data-msg-required="Name the habit, like Read 20 Minutes."><label for="dy-habit-name">Habit</label></div>
+                <div class="s4-expand-actions">
+                  <button class="s4-button" data-variant="text" type="button" data-expand-close="cancel">Cancel</button>
+                  <button class="s4-button" data-variant="filled" type="submit">Add Habit</button>
+                </div>
+              </form>
+            </div>
+            <div class="s4-states" id="dy-habits-states" data-state="loading">
+              <div data-when="loading" data-rows="3"></div>
+              <ul class="s4-list" data-style="segmented" data-when="ready" id="dy-habits" aria-label="Today’s Habits"></ul>
+              <div data-when="empty" class="s4-empty">
+                <span class="s4-empty-icon"><span class="s4-icon" data-icon="check"></span></span>
+                <h4 class="s4-empty-title">No Habits Yet</h4>
+                <p class="s4-empty-text">Habits you add show up here, one tick a day.</p>
+                <button class="s4-button" data-variant="tonal" type="button" id="dy-empty-add-habit">Add Habit</button>
+              </div>
+              <div data-when="error" class="s4-empty">
+                <span class="s4-empty-icon"><span class="s4-icon" data-icon="warning"></span></span>
+                <h4 class="s4-empty-title">Couldn’t Read Your Habits</h4>
+                <p class="s4-empty-text">This browser is blocking storage. Nothing was lost.</p>
+                <button class="s4-button" data-variant="tonal" type="button" data-retry>Try Again</button>
+              </div>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <!-- ================= Spending ================= -->
+      <section class="s4-view" data-view="spending" data-title="Spending" hidden>
+        <div class="dy-grid">
+          <section class="s4-pane" aria-labelledby="dy-week-h">
+            <div class="dy-total">
+              <h3 class="s4-pane-title" id="dy-week-h">Spent This Week</h3>
+              <span class="s4-amount" data-size="hero" id="dy-week-total"><span class="s4-amount-cur">$</span><span class="s4-amount-whole">0</span><span class="s4-amount-dec">.00</span><span class="s4-amount-mark s4-status" role="img" aria-label="Up" hidden><span class="s4-icon" data-icon="chevron-up"></span></span><span class="s4-amount-delta s4-status" aria-hidden="true"></span></span>
+              <p class="dy-total-meta s4-body-medium" id="dy-week-meta">Nothing spent in the last seven days.</p>
+            </div>
+            <figure class="s4-chart" data-chart data-type="column" id="dy-week-chart" data-format="currency:USD" data-name="Spent">
+              <figcaption class="s4-chart-title">The Last Seven Days <span class="s4-chart-subtitle" id="dy-week-chart-sub">A column a day.</span></figcaption>
+            </figure>
+          </section>
+
+          <section class="s4-pane" aria-labelledby="dy-list-h">
+            <h3 class="s4-pane-title" id="dy-list-h">Expenses</h3>
+            <div class="s4-states" id="dy-exp-states" data-state="loading">
+              <div data-when="loading" data-rows="5"></div>
+              <ul class="s4-list" data-style="segmented" data-when="ready" id="dy-expenses" aria-label="Expenses by Day"></ul>
+              <div data-when="empty" class="s4-empty">
+                <span class="s4-empty-icon"><span class="s4-icon" data-icon="wallet"></span></span>
+                <h4 class="s4-empty-title">No Expenses Yet</h4>
+                <p class="s4-empty-text">Expenses you add show up here, grouped by day.</p>
+                <button class="s4-button" data-variant="tonal" type="button" data-sheet="dy-add">Add Expense</button>
+              </div>
+              <div data-when="error" class="s4-empty">
+                <span class="s4-empty-icon"><span class="s4-icon" data-icon="warning"></span></span>
+                <h4 class="s4-empty-title">Couldn’t Read Your Expenses</h4>
+                <p class="s4-empty-text">This browser is blocking storage. Nothing was lost.</p>
+                <button class="s4-button" data-variant="tonal" type="button" data-retry>Try Again</button>
+              </div>
+            </div>
+          </section>
+        </div>
+        <button class="s4-fab" data-fixed data-sheet="dy-add" type="button"><span class="s4-icon" data-icon="add"></span><span class="s4-fab-label">Add Expense</span></button>
+      </section>
+
+      <!-- ================= Insights ================= -->
+      <section class="s4-view" data-view="insights" data-title="Insights" hidden>
+        <div class="s4-states" id="dy-ins-states" data-state="loading">
           <div data-when="loading" data-rows="4"></div>
-          <ul class="s4-list" data-style="segmented" data-when="ready" id="st-today-list"></ul>
+          <div class="dy-grid" data-even data-when="ready">
+            <section class="s4-pane" aria-label="The Last 30 Days" data-span>
+              <div class="s4-stat-row">
+                <div class="s4-stat"><span class="s4-stat-label">Spent, 30 Days</span><span class="s4-stat-value s4-num" id="dy-st-spent">$0</span><span class="s4-stat-meta" id="dy-st-spent-meta">No spending yet</span></div>
+                <div class="s4-stat"><span class="s4-stat-label">Daily Average</span><span class="s4-stat-value s4-num" id="dy-st-avg">$0</span><span class="s4-stat-meta">Over 30 days</span></div>
+                <div class="s4-stat"><span class="s4-stat-label">Habits Kept</span><span class="s4-stat-value s4-num" id="dy-st-kept">0%</span><span class="s4-stat-meta" id="dy-st-kept-meta">Of every tick in 30 days</span></div>
+                <div class="s4-stat"><span class="s4-stat-label">Best Streak</span><span class="s4-stat-value s4-num" id="dy-st-best">0</span><span class="s4-stat-meta" id="dy-st-best-meta">Days in a row</span></div>
+              </div>
+            </section>
+            <section class="s4-pane" aria-labelledby="dy-cat-h">
+              <h3 class="s4-pane-title" id="dy-cat-h">Where It Went</h3>
+              <div class="s4-states" id="dy-cat-states" data-state="loading">
+                <div data-when="loading" data-rows="3"></div>
+                <figure class="s4-chart" data-chart data-type="donut" id="dy-cat-chart" data-format="currency:USD" data-total-label="30 days" data-when="ready">
+                  <figcaption class="s4-chart-title">Spending by Category <span class="s4-chart-subtitle">The last 30 days.</span></figcaption>
+                </figure>
+                <div data-when="empty" class="s4-empty">
+                  <span class="s4-empty-icon"><span class="s4-icon" data-icon="wallet"></span></span>
+                  <h4 class="s4-empty-title">No Spending in 30 Days</h4>
+                  <p class="s4-empty-text">Expenses you add show up here by category.</p>
+                </div>
+              </div>
+            </section>
+            <section class="s4-pane" aria-labelledby="dy-kept-h">
+              <h3 class="s4-pane-title" id="dy-kept-h">Habits Kept</h3>
+              <div class="s4-states" id="dy-kept-states" data-state="loading">
+                <div data-when="loading" data-rows="3"></div>
+                <figure class="s4-chart" data-chart data-type="bar" id="dy-kept-chart" data-format="percent" data-name="Days Kept" data-when="ready">
+                  <figcaption class="s4-chart-title">Days Kept by Habit <span class="s4-chart-subtitle">The share of the last 30 days each habit was ticked.</span></figcaption>
+                </figure>
+                <div data-when="empty" class="s4-empty">
+                  <span class="s4-empty-icon"><span class="s4-icon" data-icon="check"></span></span>
+                  <h4 class="s4-empty-title">No Habits Yet</h4>
+                  <p class="s4-empty-text">Habits you add on Today show up here with how often you kept them.</p>
+                </div>
+              </div>
+            </section>
+            <section class="s4-pane" aria-labelledby="dy-notes-h" data-span>
+              <h3 class="s4-pane-title" id="dy-notes-h">What Stands Out</h3>
+              <ul class="dy-notes s4-body-large" id="dy-notes"></ul>
+            </section>
+          </div>
           <div data-when="empty" class="s4-empty">
-            <span class="s4-empty-icon"><span class="s4-icon" data-icon="checklist"></span></span>
-            <h2 class="s4-empty-title">No Habits Yet</h2>
-            <p class="s4-empty-text">Habits you add show up here, one row each, ready to tick.</p>
-            <button class="s4-button" data-variant="tonal" type="button" data-sheet="st-add">Add a Habit</button>
+            <span class="s4-empty-icon"><span class="s4-icon" data-icon="chart"></span></span>
+            <h2 class="s4-empty-title">Nothing to Read Yet</h2>
+            <p class="s4-empty-text">Tick a habit or add an expense, and what stands out shows up here.</p>
           </div>
           <div data-when="error" class="s4-empty">
             <span class="s4-empty-icon"><span class="s4-icon" data-icon="warning"></span></span>
-            <h2 class="s4-empty-title">Couldn’t Load Habits</h2>
-            <p class="s4-empty-text">Your browser blocked saved data. Nothing was lost.</p>
+            <h2 class="s4-empty-title">Couldn’t Read Your Data</h2>
+            <p class="s4-empty-text">This browser is blocking storage. Nothing was lost.</p>
             <button class="s4-button" data-variant="tonal" type="button" data-retry>Try Again</button>
           </div>
         </div>
-        <button class="s4-fab" data-fixed type="button" data-sheet="st-add"><span class="s4-icon" data-icon="add"></span><span class="s4-fab-label">New Habit</span></button>
       </section>
 
-      <section class="s4-view" data-view="progress" data-title="Progress" hidden>
-        <section class="s4-pane" aria-label="This Month">
-          <div class="s4-stat-row">
-            <div class="s4-stat" data-size="small"><span class="s4-stat-label">Best Streak</span><span class="s4-stat-value" id="st-best">0 days</span></div>
-            <div class="s4-stat" data-size="small"><span class="s4-stat-label">Done This Week</span><span class="s4-stat-value" id="st-week-done">0</span></div>
-          </div>
-        </section>
-        <h3 class="s4-group-title">Last 30 Days</h3>
-        <div class="s4-states" id="st-progress-states" data-state="loading">
-          <div data-when="loading" data-rows="3"></div>
-          <ul class="s4-list" data-style="segmented" data-when="ready" id="st-progress-list"></ul>
-          <div data-when="empty" class="s4-empty">
-            <span class="s4-empty-icon"><span class="s4-icon" data-icon="chart"></span></span>
-            <h2 class="s4-empty-title">Nothing to Show Yet</h2>
-            <p class="s4-empty-text">Your streaks and how often you kept each habit show up here.</p>
-          </div>
-          <div data-when="error" class="s4-empty"><h2 class="s4-empty-title">Couldn’t Load Progress</h2><p class="s4-empty-text">Nothing was lost.</p><button class="s4-button" data-variant="tonal" type="button" data-retry>Try Again</button></div>
+      <!-- ================= Settings ================= -->
+      <section class="s4-view" data-view="settings" data-title="Settings" data-width="reading" hidden>
+        <div class="s4-stack">
+          <section class="s4-pane" aria-labelledby="dy-look-h">
+            <h2 class="s4-pane-title" id="dy-look-h">Appearance</h2>
+            <h3 class="s4-group-title">Theme</h3>
+            <div class="s4-button-group" data-connected data-select="single" data-theme-mode aria-label="Theme">
+              <button class="s4-button" data-variant="tonal" type="button" value="light"><span class="s4-icon" data-icon="light-mode"></span>Light</button>
+              <button class="s4-button" data-variant="tonal" type="button" value="system">System</button>
+              <button class="s4-button" data-variant="tonal" type="button" value="dark"><span class="s4-icon" data-icon="dark-mode"></span>Dark</button>
+            </div>
+            <h3 class="s4-group-title">Color</h3>
+            <div class="s4-swatches" data-theme-seed data-size="s" data-show-name aria-label="Color">
+              <button class="s4-swatch" type="button" data-seed="#000000" aria-label="Mono"></button>
+              <button class="s4-swatch" type="button" data-seed="#2e7d32" aria-label="Green"></button>
+              <button class="s4-swatch" type="button" data-seed="#00796b" aria-label="Teal"></button>
+              <button class="s4-swatch" type="button" data-seed="#4f46e5" aria-label="Indigo"></button>
+              <button class="s4-swatch" type="button" data-seed="#c2410c" aria-label="Orange"></button>
+              <button class="s4-swatch" type="button" data-seed="#be185d" aria-label="Pink"></button>
+            </div>
+          </section>
+
+          <section class="s4-pane" aria-labelledby="dy-manage-h">
+            <h2 class="s4-pane-title" id="dy-manage-h">Habits</h2>
+            <p class="s4-pane-supporting">Removing a habit keeps its past ticks out of Insights. You can undo it for a few seconds.</p>
+            <div class="s4-states" id="dy-manage-states" data-state="loading">
+              <div data-when="loading" data-rows="3"></div>
+              <ul class="s4-list" data-style="segmented" data-when="ready" id="dy-manage" aria-label="Habits"></ul>
+              <div data-when="empty" class="s4-empty">
+                <span class="s4-empty-icon"><span class="s4-icon" data-icon="check"></span></span>
+                <h3 class="s4-empty-title">No Habits Yet</h3>
+                <p class="s4-empty-text">Add a habit on Today and it shows up here.</p>
+              </div>
+            </div>
+          </section>
+
+          <section class="s4-pane" aria-labelledby="dy-data-h">
+            <h2 class="s4-pane-title" id="dy-data-h">Your Data</h2>
+            <p class="s4-pane-supporting">Everything stays on this device, in this browser. It works offline.</p>
+            <ul class="s4-list" data-style="segmented" aria-label="Your Data">
+              <li><button class="s4-list-item" type="button" id="dy-export"><span class="s4-list-leading"><span class="s4-icon" data-icon="export"></span></span><span class="s4-list-content"><span class="s4-list-headline">Export Data</span><span class="s4-list-supporting" id="dy-export-note">A JSON file of every habit, tick and expense</span></span></button></li>
+            </ul>
+            <p class="dy-credit">Daybook · Solar icons by 480 Design (CC BY 4.0) · Inter (SIL OFL 1.1)</p>
+          </section>
+
+          <section class="s4-pane" aria-labelledby="dy-danger-h">
+            <h2 class="s4-pane-title" id="dy-danger-h">Erase All Data</h2>
+            <p class="s4-pane-supporting">This erases every habit, tick and expense on this device. Export first if you want to keep them. You can’t undo this.</p>
+            <div class="s4-row"><button class="s4-button" data-variant="tonal" data-color="error" type="button" data-dialog="dy-erase">Erase All Data</button></div>
+          </section>
         </div>
-      </section>
-
-      <section class="s4-view" data-view="settings" data-title="Settings" hidden>
-        <section class="s4-pane" aria-labelledby="st-appearance">
-          <h2 class="s4-pane-title" id="st-appearance">Appearance</h2>
-          <div class="s4-button-group" data-connected data-select="single" data-theme-mode aria-label="Theme">
-            <button class="s4-button" data-variant="tonal" type="button" value="light"><span class="s4-icon" data-icon="light-mode"></span>Light</button>
-            <button class="s4-button" data-variant="tonal" type="button" value="system">System</button>
-            <button class="s4-button" data-variant="tonal" type="button" value="dark"><span class="s4-icon" data-icon="dark-mode"></span>Dark</button>
-          </div>
-          <div class="s4-swatches" data-theme-seed data-size="s" aria-label="Theme Color">
-            <button class="s4-swatch" type="button" data-seed="#000000" aria-label="Mono"></button>
-            <button class="s4-swatch" type="button" data-seed="#00796b" aria-label="Teal"></button>
-            <button class="s4-swatch" type="button" data-seed="#4f46e5" aria-label="Indigo"></button>
-            <button class="s4-swatch" type="button" data-seed="#c2410c" aria-label="Orange"></button>
-          </div>
-        </section>
-        <section class="s4-pane" aria-labelledby="st-data">
-          <h2 class="s4-pane-title" id="st-data">Your Data</h2>
-          <p class="s4-pane-supporting">Habits are kept on this device only. Clearing them can’t be undone.</p>
-          <div class="s4-row"><button class="s4-button" data-variant="tonal" data-color="error" type="button" data-dialog="st-clear">Clear All Habits</button></div>
-        </section>
       </section>
     </main>
   </div>
   <nav class="s4-nav-bar" aria-label="Main">
     <a class="s4-nav-item" href="#today" data-view="today" aria-current="page"><span class="s4-nav-indicator"><span class="s4-icon" data-icon="check"></span></span><span class="s4-nav-label">Today</span></a>
-    <a class="s4-nav-item" href="#progress" data-view="progress"><span class="s4-nav-indicator"><span class="s4-icon" data-icon="chart"></span></span><span class="s4-nav-label">Progress</span></a>
+    <a class="s4-nav-item" href="#spending" data-view="spending"><span class="s4-nav-indicator"><span class="s4-icon" data-icon="wallet"></span></span><span class="s4-nav-label">Spending</span></a>
+    <a class="s4-nav-item" href="#insights" data-view="insights"><span class="s4-nav-indicator"><span class="s4-icon" data-icon="chart"></span></span><span class="s4-nav-label">Insights</span></a>
     <a class="s4-nav-item" href="#settings" data-view="settings"><span class="s4-nav-indicator"><span class="s4-icon" data-icon="settings"></span></span><span class="s4-nav-label">Settings</span></a>
   </nav>
 </div>
 
-<dialog class="s4-bottom-sheet" id="st-add" aria-labelledby="st-add-h">
-  <h2 class="s4-sheet-title" id="st-add-h">New Habit</h2>
-  <form class="s4-form s4-sheet-content" id="st-add-form">
-    <div class="s4-text-field"><input id="st-name" name="name" required maxlength="40" autocomplete="off" data-msg-required="Name the habit, like Read 10 Pages."><label for="st-name">Habit</label></div>
-    <div class="s4-button-group" data-connected data-select="single" aria-label="How Often" id="st-often">
-      <button class="s4-button" data-variant="tonal" type="button" value="daily" aria-pressed="true">Every Day</button>
-      <button class="s4-button" data-variant="tonal" type="button" value="weekdays">Weekdays</button>
-    </div>
-  </form>
-  <div class="s4-sheet-actions"><button class="s4-button" data-variant="text" data-close="cancel" type="button">Cancel</button><button class="s4-button" data-variant="filled" type="button" id="st-save">Add Habit</button></div>
+<!-- adding an expense is a short task you save or cancel: a modal floating panel (decision 0054) -->
+<dialog class="s4-bottom-sheet" id="dy-add" aria-labelledby="dy-add-h">
+  <h2 class="s4-sheet-title" id="dy-add-h">Add Expense</h2>
+  <div class="s4-sheet-content">
+    <form class="s4-form" id="dy-add-form">
+      <div class="s4-text-field"><span class="s4-text-field-affix" data-prefix>$</span><input id="dy-amount" type="text" inputmode="decimal" autocomplete="off" required pattern="\d{1,7}([.,]\d{1,2})?" data-msg-required="Enter what you spent, like 12.50." data-msg-pattern="Enter an amount like 12.50."><label for="dy-amount">Amount</label></div>
+      <div class="s4-text-field"><select id="dy-cat" required data-msg-required="Pick a category."><option value=""></option><option value="food">Food</option><option value="transport">Transport</option><option value="shopping">Shopping</option><option value="bills">Bills</option><option value="fun">Fun</option><option value="health">Health</option><option value="other">Other</option></select><label for="dy-cat">Category</label></div>
+      <div class="s4-text-field"><input id="dy-note" type="text" autocomplete="off" maxlength="60"><label for="dy-note">Note (Optional)</label></div>
+      <div class="s4-text-field"><input id="dy-date" type="date" required data-msg-required="Pick the day you spent it."><label for="dy-date">Date</label></div>
+    </form>
+  </div>
+  <div class="s4-sheet-actions"><button class="s4-button" data-variant="tonal" data-close="cancel" type="button">Cancel</button><button class="s4-button" data-variant="filled" type="submit" form="dy-add-form">Save Expense</button></div>
 </dialog>
 
-<dialog class="s4-dialog" id="st-clear" aria-labelledby="st-clear-h">
-  <h2 class="s4-dialog-headline" id="st-clear-h">Clear all habits?</h2>
-  <div class="s4-dialog-content"><p>Every habit and its history is removed from this device. This can’t be undone.</p></div>
-  <div class="s4-dialog-actions"><button class="s4-button" data-variant="tonal" data-close="cancel" type="button">Cancel</button><button class="s4-button" data-variant="tonal" data-color="error" data-close="clear" type="button">Clear All Habits</button></div>
+<!-- the one question the app asks: erasing cannot be undone (decision 0064) -->
+<dialog class="s4-dialog" id="dy-erase" aria-labelledby="dy-erase-h">
+  <span class="s4-icon s4-dialog-icon" data-icon="delete"></span>
+  <h2 class="s4-dialog-headline" id="dy-erase-h">Erase all data on this device?</h2>
+  <div class="s4-dialog-content">Every habit, tick and expense goes. Your theme stays. This can’t be undone.</div>
+  <div class="s4-dialog-actions">
+    <button class="s4-button" data-variant="tonal" data-close="cancel" type="button">Cancel</button>
+    <button class="s4-button" data-variant="tonal" data-color="error" data-close="erase" type="button">Erase All Data</button>
+  </div>
 </dialog>
 
 <script src="icons-app.js"></script>
 <script src="orion.core.min.js"></script>
 <script src="orion.data.min.js"></script>
+<script src="orion.charts.min.js"></script>
 <script src="orion.extras.min.js"></script>
-<script>S4.theme.restore('steady-theme', { mode: 'system' });</script>
+<script src="orion.inputs.min.js"></script>
+<script>S4.theme.restore('daybook-theme', { mode: 'system' });</script>
 <script src="app.js"></script>
 </body>
 </html>

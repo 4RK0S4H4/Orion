@@ -1,0 +1,55 @@
+{
+  "about": "Orion app record (decision 0075). Kept by node <skill>/scripts/upgrade.mjs; edit \"overrides\" and \"ignore\" by hand.",
+  "orion": "2.2.1",
+  "load": {
+    "files": [
+      "icons-site.js",
+      "icons-solar.js",
+      "inter-site.woff2",
+      "orion.core.min.css",
+      "orion.core.min.js",
+      "orion.inputs.min.css",
+      "orion.inputs.min.js",
+      "orion.site.min.css",
+      "orion.site.min.js",
+      "orion.sitekit.min.css",
+      "orion.sitekit.min.js"
+    ],
+    "urls": [],
+    "bundle": "lean"
+  },
+  "packs": [
+    "inputs",
+    "sitekit"
+  ],
+  "pages": [
+    "book.html",
+    "books.html",
+    "events.html",
+    "index.html",
+    "journal.html",
+    "visit.html"
+  ],
+  "brand": {
+    "seed": "#7a2e2a",
+    "file": "brand.css",
+    "dials": {
+      "data-corners": "soft",
+      "data-type-display": "serif",
+      "data-headings": "editorial"
+    }
+  },
+  "overrides": [
+    {
+      "what": "Inter re-pointed at inter-site.woff2 on the two lean pages (books, book) so the site downloads one font file",
+      "where": "books.html, book.html <style>",
+      "issue": "not filed (no repo attached); LOG.md item 14"
+    },
+    {
+      "what": "Newsletter form uses novalidate plus a small script that sets data-error, instead of the template's plain required form",
+      "where": "bookshop.js",
+      "issue": "not filed (no repo attached); LOG.md item 10"
+    }
+  ],
+  "ignore": []
+}

@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en" data-corners="soft" data-type-display="serif" data-headings="editorial">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="orion" content="2.2.1">
+<title>Books · Larkspur Books</title>
+<meta name="description" content="Browse every book on the shelves at Larkspur Books: search by title or author, filter by genre, and reserve any of them for pickup.">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0e0e0e" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Larkspur Books">
+<meta property="og:title" content="Books · Larkspur Books">
+<meta property="og:description" content="Browse every book on the shelves at Larkspur Books: search by title or author, filter by genre, and reserve any of them for pickup.">
+<script>(function (k) { try { var t = JSON.parse(localStorage.getItem(k) || 'null'); if (t && t.mode && t.mode !== 'system') document.documentElement.dataset.theme = t.mode; } catch (e) {} })('larkspur-theme');</script>
+<link rel="preload" href="inter-site.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="orion.core.min.css">
+<link rel="stylesheet" href="orion.sitekit.min.css">
+<link rel="stylesheet" href="brand.css">
+<style>
+  /* this page needs Orion parts the site bundle leaves out (States from core, Rating from the inputs pack), so it links the lean
+     core plus the packs that scripts/packs.mjs lists (sitekit for the header, footer and sections). It keeps the site's one
+     font file instead of core's inter-app.woff2 (typography.md: same family name, the later rule wins). */
+  @font-face { font-family: "Inter"; font-style: normal; font-weight: 400 900; font-display: swap; src: url("inter-site.woff2") format("woff2"); }
+</style>
+<link rel="stylesheet" href="bookshop.css">
+</head>
+<body class="s4-site">
+<a class="s4-skip-link" href="#main">Skip to Content</a>
+<header class="s4-site-header">
+  <div class="s4-site-bar">
+    <a class="s4-site-logo" href="index.html" aria-label="Larkspur Books Home">
+      <svg class="bk-mark" viewBox="0 0 32 32" aria-hidden="true"><path class="page" d="M3 8c4-2.5 8.5-2.5 12 0v18c-3.5-2.2-8-2.2-12 0z"/><path class="page" d="M29 8c-4-2.5-8.5-2.5-12 0v18c3.5-2.2 8-2.2 12 0z"/><rect class="spine" x="15" y="6" width="2" height="21" rx="1"/></svg>
+      Larkspur Books
+    </a>
+    <nav class="s4-site-nav" aria-label="Main">
+      <ul>
+        <li><a class="s4-button" data-variant="text" href="books.html" aria-current="page">Books</a></li>
+        <li><a class="s4-button" data-variant="text" href="events.html">Events</a></li>
+        <li><a class="s4-button" data-variant="text" href="journal.html">Journal</a></li>
+        <li><a class="s4-button" data-variant="text" href="visit.html">About &amp; Visit</a></li>
+      </ul>
+    </nav>
+    <div class="s4-site-actions">
+      <a class="s4-button" href="books.html" data-keep>Find a Book</a>
+      <button class="s4-icon-button s4-site-menu-button" type="button" aria-label="Menu"><span class="s4-icon" data-icon="menu"></span></button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <section class="s4-site-section" data-space="compact" aria-labelledby="books-h">
+    <div class="s4-site-section-head">
+      <p class="s4-eyebrow">On the Shelves Now</p>
+      <h1 class="s4-hero-title" id="books-h">Books</h1>
+      <p class="s4-site-lead">Everything we have in the shop today. Reserve any book and we’ll hold it at the front desk for a week.</p>
+    </div>
+  </section>
+
+  <section class="s4-site-section" aria-label="Find a Book">
+    <div class="bk-finder">
+      <div class="bk-finder-fields">
+        <div class="s4-text-field">
+          <span class="s4-icon" data-icon="search"></span>
+          <input id="q" type="search" autocomplete="off" aria-controls="shelf">
+          <label for="q">Search Titles and Authors</label>
+        </div>
+        <div class="s4-text-field">
+          <select id="sort" aria-controls="shelf">
+            <option value="picks" selected>Staff Favorites</option>
+            <option value="title">Title, A to Z</option>
+            <option value="author">Author, A to Z</option>
+            <option value="newest">Newest First</option>
+            <option value="price">Price, Low to High</option>
+          </select>
+          <label for="sort">Sort By</label>
+        </div>
+      </div>
+      <div class="s4-chip-set" id="genres" data-select="single" data-clearable data-scroll aria-label="Genre">
+          <button class="s4-chip" data-type="filter" type="button" value="fiction">Fiction</button>
+          <button class="s4-chip" data-type="filter" type="button" value="mystery">Mystery</button>
+          <button class="s4-chip" data-type="filter" type="button" value="nature">Nature</button>
+          <button class="s4-chip" data-type="filter" type="button" value="history">History</button>
+          <button class="s4-chip" data-type="filter" type="button" value="poetry">Poetry</button>
+          <button class="s4-chip" data-type="filter" type="button" value="cookery">Cookery</button>
+          <button class="s4-chip" data-type="filter" type="button" value="children">Children’s</button>
+      </div>
+      <p class="bk-count" id="shelf-count" role="status">12 books</p>
+    </div>
+
+    <div class="s4-states" id="shelf-states" data-state="ready">
+      <ul class="bk-shelf" id="shelf" data-when="ready" aria-label="Books">
+      <li data-title="The Lighthouse Keeper’s Almanac" data-author="Mara Quill" data-surname="Quill" data-genre="fiction" data-year="2026" data-price="27.00" data-rank="1">
+        <a class="s4-card" data-variant="filled" href="book.html">
+          <div class="s4-card-media"><div class="bk-cover" data-tone="1" aria-hidden="true"><span class="bk-cover-rule"></span><p class="bk-cover-title">The Lighthouse Keeper’s Almanac</p><p class="bk-cover-author">Mara Quill</p></div></div>
+          <div class="s4-card-body">
+            <h2 class="s4-card-title">The Lighthouse Keeper’s Almanac</h2>
+            <p class="s4-card-subhead">Mara Quill · Fiction</p>
+            <p class="s4-card-supporting bk-price">$27.00 · Hardback</p>
+          </div>
+        </a>
+      </li>
+      <li data-title="A Field Guide to Puddles" data-author="Ines Okoro" data-surname="Okoro" data-genre="nature" data-year="2026" data-price="22.00" data-rank="2">
+        <a class="s4-card" data-variant="filled" href="book.html">
+          <div class="s4-card-media"><div class="bk-cover" data-tone="3" aria-hidden="true"><span class="bk-cover-rule"></span><p class="bk-cover-title">A Field Guide to Puddles</p><p class="bk-cover-author">Ines Okoro</p></div></div>
+          <div class="s4-card-body">
+            <h2 class="s4-card-title">A Field Guide to Puddles</h2>
+            <p class="s4-card-subhead">Ines Okoro · Nature</p>
+            <p class="s4-card-supporting bk-price">$22.00 · Hardback</p>
+          </div>
+        </a>
+      </li>
+      <li data-title="Weather for Beginners" data-author="Liu Wen" data-surname="Wen" data-genre="poetry" data-year="2026" data-price="14.00" data-rank="3">
+        <a class="s4-card" data-variant="filled" href="book.html">
+          <div class="s4-card-media"><div class="bk-cover" data-tone="4" aria-hidden="true"><span class="bk-cover-rule"></span><p class="bk-cover-title">Weather for Beginners</p><p class="bk-cover-author">Liu Wen</p></div></div>
+          <div class="s4-card-body">
+            <h2 class="s4-card-title">Weather for Beginners</h2>
+            <p class="s4-card-subhead">Liu Wen · Poetry</p>
+            <p class="s4-card-supporting bk-price">$14.00 · Paperback</p>
+          </div>
+        </a>
+      </li>
+      <li data-title="Small Hours" data-author="Theo Lindqvist" data-surname="Lindqvist" data-genre="fiction" data-year="2025" data-price="18.00" data-rank="4">
+        <a class="s4-card" data-variant="filled" href="book.html">
+          <div class="s4-card-media"><div class="bk-cover" data-tone="5" aria-hidden="true"><span class="bk-cover-rule"></span><p class="bk-cover-title">Small Hours</p><p class="bk-cover-author">Theo Lindqvist</p></div></div>
+          <div class="s4-card-body">
+            <h2 class="s4-card-title">Small Hours</h2>
+            <p class="s4-card-subhead">Theo Lindqvist · Fiction</p>
+            <p class="s4-card-supporting bk-price">$18.00 · Paperback</p>
+          </div>
+        </a>
+      </li>
+      <li data-title="Salt, Smoke and Bread" data-author="Yusuf Demir" data-surname="Demir" data-genre="cookery" data-year="2025" data-price="32.00" data-rank="5">
+        <a class="s4-card" data-variant="filled" href="book.html">
+          <div class="s4-card-media"><div class="bk-cover" data-tone="6" aria-hidden="true"><span class="bk-cover-rule"></span><p class="bk-cover-title">Salt, Smoke and Bread</p><p class="bk-cover-author">Yusuf Demir</p></div></div>
+          <div class="s4-card-body">
+            <h2 class="s4-card-title">Salt, Smoke and Bread</h2>
+            <p class="s4-card-subhead">Yusuf Demir · Cookery</p>
+            <p class="s4-card-supporting bk-price">$32.00 · Hardback</p>
+          </div>
+        </a>
+      </li>
+      <li data-title="The Quiet Poisoner of Hale Street" data-author="R. J. Penhallow" data-surname="Penhallow" data-genre="mystery" data-year="2024" data-price="16.99" data-rank="6">
+        <a class="s4-card" data-variant="filled" href="book.html">
+          <div class="s4-card-media"><div class="bk-cover" data-tone="4" aria-hidden="true"><span class="bk-cover-rule"></span><p class="bk-cover-title">The Quiet Poisoner of Hale Street</p><p class="bk-cover-author">R. J. Penhallow</p></div></div>
+          <div class="s4-card-body">
+            <h2 class="s4-card-title">The Quiet Poisoner of Hale Street</h2>
+            <p class="s4-card-subhead">R. J. Penhallow · Mystery</p>
+            <p class="s4-card-supporting bk-price">$16.99 · Paperback</p>
+          </div>
+        </a>
+      </li>
+      <li data-title="Rivers Have Memories" data-author="Ana Ferreira" data-surname="Ferreira" data-genre="nature" data-year="2024" data-price="20.00" data-rank="7">
+        <a class="s4-card" data-variant="filled" href="book.html">
+          <div class="s4-card-media"><div class="bk-cover" data-tone="1" aria-hidden="true"><span class="bk-cover-rule"></span><p class="bk-cover-title">Rivers Have Memories</p><p class="bk-cover-author">Ana Ferreira</p></div></div>
+          <div class="s4-card-body">
+            <h2 class="s4-card-title">Rivers Have Memories</h2>
+            <p class="s4-card-subhead">Ana Ferreira · Nature</p>
+            <p class="s4-card-supporting bk-price">$20.00 · Paperback</p>
+          </div>
+        </a>
+      </li>
+      <li data-title="Murder at the Allotment" data-author="Dot Abernathy" data-surname="Abernathy" data-genre="mystery" data-year="2026" data-price="19.50" data-rank="8">
+        <a class="s4-card" data-variant="filled" href="book.html">
+          <div class="s4-card-media"><div class="bk-cover" data-tone="2" aria-hidden="true"><span class="bk-cover-rule"></span><p class="bk-cover-title">Murder at the Allotment</p><p class="bk-cover-author">Dot Abernathy</p></div></div>
+          <div class="s4-card-body">
+            <h2 class="s4-card-title">Murder at the Allotment</h2>
+            <p class="s4-card-subhead">Dot Abernathy · Mystery</p>
+            <p class="s4-card-supporting bk-price">$19.50 · Hardback</p>
+          </div>
+        </a>
+      </li>
+      <li data-title="The Long Winter of 1709" data-author="Harriet Colby" data-surname="Colby" data-genre="history" data-year="2023" data-price="24.00" data-rank="9">
+        <a class="s4-card" data-variant="filled" href="book.html">
+          <div class="s4-card-media"><div class="bk-cover" data-tone="2" aria-hidden="true"><span class="bk-cover-rule"></span><p class="bk-cover-title">The Long Winter of 1709</p><p class="bk-cover-author">Harriet Colby</p></div></div>
+          <div class="s4-card-body">
+            <h2 class="s4-card-title">The Long Winter of 1709</h2>
+            <p class="s4-card-subhead">Harriet Colby · History</p>
+            <p class="s4-card-supporting bk-price">$24.00 · Hardback</p>
+          </div>
+        </a>
+      </li>
+      <li data-title="The Bear Who Borrowed Books" data-author="Pip Hollander" data-surname="Hollander" data-genre="children" data-year="2025" data-price="12.99" data-rank="10">
+        <a class="s4-card" data-variant="filled" href="book.html">
+          <div class="s4-card-media"><div class="bk-cover" data-tone="3" aria-hidden="true"><span class="bk-cover-rule"></span><p class="bk-cover-title">The Bear Who Borrowed Books</p><p class="bk-cover-author">Pip Hollander</p></div></div>
+          <div class="s4-card-body">
+            <h2 class="s4-card-title">The Bear Who Borrowed Books</h2>
+            <p class="s4-card-subhead">Pip Hollander · Children’s</p>
+            <p class="s4-card-supporting bk-price">$12.99 · Hardback</p>
+          </div>
+        </a>
+      </li>
+      <li data-title="Paper Kingdoms" data-author="Samuel Achebe-Ross" data-surname="Achebe-Ross" data-genre="history" data-year="2026" data-price="28.00" data-rank="11">
+        <a class="s4-card" data-variant="filled" href="book.html">
+          <div class="s4-card-media"><div class="bk-cover" data-tone="6" aria-hidden="true"><span class="bk-cover-rule"></span><p class="bk-cover-title">Paper Kingdoms</p><p class="bk-cover-author">Samuel Achebe-Ross</p></div></div>
+          <div class="s4-card-body">
+            <h2 class="s4-card-title">Paper Kingdoms</h2>
+            <p class="s4-card-subhead">Samuel Achebe-Ross · History</p>
+            <p class="s4-card-supporting bk-price">$28.00 · Hardback</p>
+          </div>
+        </a>
+      </li>
+      <li data-title="Night Ferry" data-author="Clara Mendes" data-surname="Mendes" data-genre="mystery" data-year="2025" data-price="17.00" data-rank="12">
+        <a class="s4-card" data-variant="filled" href="book.html">
+          <div class="s4-card-media"><div class="bk-cover" data-tone="5" aria-hidden="true"><span class="bk-cover-rule"></span><p class="bk-cover-title">Night Ferry</p><p class="bk-cover-author">Clara Mendes</p></div></div>
+          <div class="s4-card-body">
+            <h2 class="s4-card-title">Night Ferry</h2>
+            <p class="s4-card-subhead">Clara Mendes · Mystery</p>
+            <p class="s4-card-supporting bk-price">$17.00 · Paperback</p>
+          </div>
+        </a>
+      </li>
+      </ul>
+      <div class="s4-empty" data-when="empty">
+        <span class="s4-empty-icon"><span class="s4-icon" data-icon="search"></span></span>
+        <h2 class="s4-empty-title">No Books Match</h2>
+        <p class="s4-empty-text">Try an author’s surname or one word from the title, or clear the search and genre.</p>
+        <button class="s4-button" data-variant="tonal" type="button" id="shelf-clear">Clear Filters</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- the newsletter: one email field and a button; the one accent band on the page -->
+  <section class="s4-site-section" data-tone="low" id="letter" aria-labelledby="letter-h">
+    <div class="s4-cta">
+      <div>
+        <h2 class="s4-site-title" id="letter-h">The Larkspur Letter</h2>
+        <p class="s4-site-lead">New books we love, events before they’re announced, and one staff pick with a long note. Once a month, never more.</p>
+      </div>
+      <form class="s4-site-signup bk-signup" action="#letter" novalidate aria-label="Newsletter">
+        <div class="s4-text-field"><input id="books-email" type="email" autocomplete="email" required><label for="books-email">Email</label></div>
+        <button class="s4-button" type="submit">Sign Up</button>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer class="s4-site-footer">
+  <div class="s4-site-footer-top">
+    <div class="s4-site-footer-brand">
+      <a class="s4-site-logo" href="index.html" aria-label="Larkspur Books Home">
+        <svg class="bk-mark" viewBox="0 0 32 32" aria-hidden="true"><path class="page" d="M3 8c4-2.5 8.5-2.5 12 0v18c-3.5-2.2-8-2.2-12 0z"/><path class="page" d="M29 8c-4-2.5-8.5-2.5-12 0v18c3.5-2.2 8-2.2 12 0z"/><rect class="spine" x="15" y="6" width="2" height="21" rx="1"/></svg>
+        Larkspur Books
+      </a>
+      <p>An independent bookshop at 48 Mill Street, Easthaven, since 1987. Every book on our tables was chosen by someone who works here.</p>
+    </div>
+    <nav class="s4-site-footer-links" data-columns="3" aria-label="Footer">
+      <div><h2>Shop</h2><ul><li><a href="books.html">All Books</a></li><li><a href="books.html?genre=children">Children’s Books</a></li><li><a href="index.html#picks">This Month’s Picks</a></li></ul></div>
+      <div><h2>Come In</h2><ul><li><a href="events.html">Events</a></li><li><a href="visit.html#visit">Hours and Directions</a></li><li><a href="journal.html">Journal</a></li></ul></div>
+      <div><h2>The Shop</h2><ul><li><a href="visit.html">About Us</a></li><li><a href="visit.html#people">Our Booksellers</a></li><li><a href="mailto:hello@larkspur.example">Email Us</a></li></ul></div>
+    </nav>
+  </div>
+  <div class="s4-site-footer-base">
+    <p>© 2026 Larkspur Books · Icons by 480 Design (CC BY 4.0)</p>
+    <div class="s4-button-group" data-connected data-select="single" data-theme-mode data-fit="content" aria-label="Theme">
+      <button class="s4-icon-button" data-size="s" type="button" value="light" aria-label="Light"><span class="s4-icon" data-icon="light-mode"></span></button>
+      <button class="s4-icon-button" data-size="s" type="button" value="system" aria-label="System" aria-pressed="true"><span class="s4-icon" data-icon="settings"></span></button>
+      <button class="s4-icon-button" data-size="s" type="button" value="dark" aria-label="Dark"><span class="s4-icon" data-icon="dark-mode"></span></button>
+    </div>
+  </div>
+</footer>
+<script src="icons-site.js" defer></script>
+<script src="orion.core.min.js" defer></script>
+<script src="orion.sitekit.min.js" defer></script>
+<script src="bookshop.js" defer></script>
+</body>
+</html>

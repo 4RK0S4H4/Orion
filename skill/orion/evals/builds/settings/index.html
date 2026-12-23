@@ -1,232 +1,327 @@
 <!doctype html>
-<html lang="en" data-density="auto" data-corners="firm" data-energy="calm" data-buttons="tonal">
+<html lang="en" data-density="auto" data-corners="firm" data-energy="calm" data-lists="segmented">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="orion" content="2.2.1">
-<title>Keepsafe · Backups</title>
-<script>(function (k) { try { var t = JSON.parse(localStorage.getItem(k) || 'null'); if (t && t.mode && t.mode !== 'system') document.documentElement.dataset.theme = t.mode; } catch (e) {} })('keepsafe-theme');</script>
+<title>Coffer · Status</title>
+<!-- Coffer: the settings and status window of a desktop backup utility. Built from Orion's desktop-app.html template
+     (data-window, title bar with menu bar, the rail as a sidebar, status bar, command palette, all from S4.commands),
+     with the settings rows of settings.html (panes of segmented list rows, switches that apply at once with Undo).
+     Lean bundle: core plus the commands, desktop, inputs and extras packs (node scripts/packs.mjs index.html).
+     Brand: mono (the owner's default), firm corners and calm motion for a dense desktop tool; density auto on <html>,
+     segmented lists as the app default. Data is mocked; nothing leaves the page. -->
+<script>(function (k) { try { var t = JSON.parse(localStorage.getItem(k) || 'null'); if (t && t.mode && t.mode !== 'system') document.documentElement.dataset.theme = t.mode; } catch (e) {} })('coffer-theme');</script>
 <link rel="preload" href="inter-app.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="orion.core.min.css">
 <link rel="stylesheet" href="orion.commands.min.css">
 <link rel="stylesheet" href="orion.desktop.min.css">
+<link rel="stylesheet" href="orion.inputs.min.css">
 <link rel="stylesheet" href="orion.extras.min.css">
-<style>
-  /* Keepsafe's own layout: tokens only */
-  .ks-sec[hidden] { display: none; }
-  .ks-sec { display: grid; gap: var(--s4-layout-gap); }
-  .ks-none { margin: 0; color: var(--md-sys-color-on-surface-variant); }
-  .ks-row-value { color: var(--md-sys-color-on-surface-variant); font-variant-numeric: tabular-nums; }
-</style>
+<link rel="stylesheet" href="coffer.css">
 </head>
 <body>
 <div class="s4-app" data-window>
   <header class="s4-titlebar">
-    <div class="s4-menubar" aria-label="Application" data-menus="keepsafe"></div>
-    <span class="s4-titlebar-title">Keepsafe</span>
+    <div class="s4-menubar" aria-label="Application" data-menus="coffer"></div>
+    <span class="s4-titlebar-title">Coffer <span class="s4-on-surface-variant">· <span id="tb-view">Status</span></span></span>
+    <button class="s4-icon-button" type="button" aria-label="Search Settings and Commands" data-tooltip="Search Settings and Commands" data-palette><span class="s4-icon" data-icon="search"></span></button>
+    <div class="s4-window-controls" hidden data-shell-controls><button class="s4-window-control" type="button" data-window-action="minimize" aria-label="Minimize"></button><button class="s4-window-control" type="button" data-window-action="maximize" aria-label="Maximize"></button><button class="s4-window-control" type="button" data-window-action="close" aria-label="Close"></button></div>
   </header>
-  <nav class="s4-nav-rail" aria-label="Keepsafe" data-expanded>
+
+  <nav class="s4-nav-rail" aria-label="Coffer" id="rail" data-resizable data-resize-key="coffer-sidebar" data-expanded>
     <div class="s4-nav-rail-header">
-      <button class="s4-fab" type="button" data-cmd="backup.now"><span class="s4-icon" data-icon="upload"></span><span class="s4-fab-label">Back Up Now</span></button>
+      <button class="s4-icon-button" type="button" data-rail-toggle aria-expanded="true" aria-label="Collapse Sidebar" data-label-expand="Expand Sidebar" data-label-collapse="Collapse Sidebar"><span class="s4-icon" data-icon="menu"></span></button>
+      <button class="s4-fab" type="button" aria-label="Back Up Now" data-cmd="backup.now"><span class="s4-icon" data-icon="upload"></span><span class="s4-fab-label">Back Up Now</span></button>
     </div>
     <div class="s4-nav-rail-items">
-      <a class="s4-nav-item" href="#backups" data-view="backups" aria-current="page"><span class="s4-nav-indicator"><span class="s4-icon" data-icon="history"></span></span><span class="s4-nav-label">Backups</span></a>
-    </div>
-    <div class="s4-nav-rail-footer">
-      <a class="s4-nav-item" href="#settings" data-view="settings"><span class="s4-nav-indicator"><span class="s4-icon" data-icon="settings"></span></span><span class="s4-nav-label">Settings</span></a>
+      <a class="s4-nav-item" href="#status" data-view="status" aria-current="page"><span class="s4-nav-indicator"><span class="s4-icon" data-icon="dashboard"></span></span><span class="s4-nav-label">Status</span></a>
+      <a class="s4-nav-item" href="#sources" data-view="sources"><span class="s4-nav-indicator"><span class="s4-icon" data-icon="folder"></span></span><span class="s4-nav-label">Sources</span></a>
+      <a class="s4-nav-item" href="#destination" data-view="destination"><span class="s4-nav-indicator"><span class="s4-icon" data-icon="cloud"></span></span><span class="s4-nav-label">Destination</span></a>
+      <a class="s4-nav-item" href="#schedule" data-view="schedule"><span class="s4-nav-indicator"><span class="s4-icon" data-icon="schedule"></span></span><span class="s4-nav-label">Schedule</span></a>
+      <a class="s4-nav-item" href="#notifications" data-view="notifications"><span class="s4-nav-indicator"><span class="s4-icon" data-icon="notifications"></span></span><span class="s4-nav-label">Notifications</span></a>
+      <a class="s4-nav-item" href="#advanced" data-view="advanced"><span class="s4-nav-indicator"><span class="s4-icon" data-icon="tune"></span></span><span class="s4-nav-label">Advanced</span></a>
     </div>
   </nav>
+
   <div class="s4-app-body">
     <header class="s4-top-app-bar">
-      <div class="s4-app-bar-title-group"><h1 class="s4-app-bar-title">Backups</h1></div>
+      <div class="s4-app-bar-title-group"><h1 class="s4-app-bar-title">Status</h1></div>
+      <!-- on a phone the title bar, menu bar and sidebar step out: the bar keeps the palette and a More menu -->
+      <div class="s4-app-bar-actions cf-phone">
+        <button class="s4-icon-button" type="button" aria-label="Search Settings and Commands" data-tooltip="Search Settings and Commands" data-palette><span class="s4-icon" data-icon="search"></span></button>
+        <button class="s4-icon-button" type="button" aria-label="More Options" data-tooltip="More Options" data-menu="phone-more"><span class="s4-icon" data-icon="more-vert"></span></button>
+      </div>
     </header>
     <main class="s4-content">
-      <section class="s4-view" data-view="backups" data-title="Backups">
-        <div class="s4-page-header"><h2 class="s4-headline-small">Last Backed Up 2 Hours Ago</h2><button class="s4-button" data-variant="filled" type="button" data-cmd="backup.now">Back Up Now<kbd class="s4-kbd"></kbd></button></div>
-        <section class="s4-pane" aria-labelledby="ks-recent">
-          <h3 class="s4-group-title" id="ks-recent">Recent Backups</h3>
-          <div class="s4-states" data-state="ready" data-offline="auto">
+
+      <!-- ===================== Status ===================== -->
+      <section class="s4-view s4-stack" data-view="status" data-title="Status">
+        <section class="s4-pane" aria-labelledby="run-h">
+          <div class="s4-states" id="run" data-state="running" aria-live="off">
+            <!-- a backup running or paused -->
+            <div data-when="running paused" class="cf-run">
+              <div class="cf-run-head">
+                <h2 class="s4-pane-title" id="run-h"><span id="run-title">Backing Up</span></h2>
+                <span class="s4-status" id="run-status">Running</span>
+              </div>
+              <div class="s4-progress" id="run-bar" data-value="0.33" aria-label="Backing Up to Backup Drive (E:)"></div>
+              <p class="cf-run-figures"><span id="run-files">1,294 of 3,920 files</span><span id="run-bytes">2.1 GB of 6.4 GB</span><span id="run-left">About 6 min left</span></p>
+              <p class="cf-muted cf-small" id="run-current">Now: Documents/Taxes/2026/receipts-q4.pdf</p>
+              <div class="s4-row cf-run-actions">
+                <button class="s4-button" data-variant="tonal" type="button" data-cmd="backup.pause"><span class="s4-icon" data-icon="pause" id="pause-icon"></span><span id="pause-label">Pause</span><kbd class="s4-kbd"></kbd></button>
+                <button class="s4-button" data-variant="text" data-color="neutral" type="button" data-confirm="cancel-q" id="cancel-btn">Cancel Backup</button>
+                <span class="s4-confirm" id="cancel-q" hidden>
+                  <span class="s4-confirm-text">Cancel this backup? Files copied so far are kept.</span>
+                  <button class="s4-button" data-variant="text" data-size="s" type="button" data-confirm-close="">Keep Going</button>
+                  <button class="s4-button" data-variant="tonal" data-color="error" data-size="s" type="button" data-confirm-close="cancel">Cancel Backup</button>
+                </span>
+              </div>
+            </div>
+            <!-- nothing running -->
+            <div data-when="idle" class="cf-run">
+              <div class="cf-run-head">
+                <h2 class="s4-pane-title"><span id="idle-title">Up to Date</span></h2>
+                <span class="s4-status" data-tone="success" id="idle-status">Backed Up</span>
+              </div>
+              <p class="cf-muted" id="idle-text">Your last backup finished today at 09:12. The next one runs tonight at 22:00.</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="s4-pane" aria-label="At a Glance">
+          <div class="s4-stat-row">
+            <div class="s4-stat" data-size="small"><span class="s4-stat-label">Last Backup</span><span class="s4-stat-value" id="st-last">09:12</span><span class="s4-stat-meta" id="st-last-meta">Today · 6.4 GB · 3,920 files</span></div>
+            <div class="s4-stat" data-size="small"><span class="s4-stat-label">Next Run</span><span class="s4-stat-value" id="st-next">22:00</span><span class="s4-stat-meta" id="st-next-meta">Tonight · daily</span></div>
+            <div class="s4-stat" data-size="small"><span class="s4-stat-label">Versions Kept</span><span class="s4-stat-value" id="st-versions">30 days</span><span class="s4-stat-meta">412 versions on the drive</span></div>
+          </div>
+          <div class="s4-meter" id="dest-meter" data-value="612" data-max="1000">
+            <div class="s4-meter-head"><span class="s4-meter-label" id="dest-meter-label">Backup Drive (E:)</span><span class="s4-meter-value"><strong>612 GB</strong> of 1 TB used</span></div>
+            <div class="s4-meter-track"><i class="s4-meter-fill"></i></div>
+          </div>
+        </section>
+
+        <section class="s4-pane" aria-labelledby="act-h">
+          <div class="s4-section-head"><h2 class="s4-pane-title" id="act-h">Recent Activity</h2><button class="s4-button" data-variant="text" data-color="neutral" type="button" data-cmd="activity.refresh">Refresh</button></div>
+          <div class="s4-states" id="activity" data-state="loading">
             <div data-when="loading" data-rows="4"></div>
-            <ul class="s4-list" data-style="segmented" data-when="ready offline" id="ks-list">
-              <li data-context-menu="ks-row-menu"><div class="s4-list-item"><span class="s4-list-leading"><span class="s4-icon" data-icon="check"></span></span><span class="s4-list-content"><span class="s4-list-headline">Today, 14:02</span><span class="s4-list-supporting">Documents, Photos · 312 files changed</span></span><span class="s4-list-trailing"><span class="ks-row-value">1.2 GB</span></span></div></li>
-              <li data-context-menu="ks-row-menu"><div class="s4-list-item"><span class="s4-list-leading"><span class="s4-icon" data-icon="check"></span></span><span class="s4-list-content"><span class="s4-list-headline">Yesterday, 14:00</span><span class="s4-list-supporting">Documents · 48 files changed</span></span><span class="s4-list-trailing"><span class="ks-row-value">86 MB</span></span></div></li>
-              <li data-context-menu="ks-row-menu"><div class="s4-list-item"><span class="s4-list-leading"><span class="s4-icon" data-icon="warning"></span></span><span class="s4-list-content"><span class="s4-list-headline">Dec 17, 14:00</span><span class="s4-list-supporting">Stopped: the drive was disconnected</span></span><span class="s4-list-trailing"><span class="s4-status" data-tone="warning">Incomplete</span></span></div></li>
-            </ul>
-            <div data-when="empty" class="s4-empty"><span class="s4-empty-icon"><span class="s4-icon" data-icon="history"></span></span><h2 class="s4-empty-title">No Backups Yet</h2><p class="s4-empty-text">Your first backup starts on the schedule you set, or now.</p></div>
-            <div data-when="error" class="s4-empty"><h2 class="s4-empty-title">Couldn’t Read the Backup Drive</h2><p class="s4-empty-text">Check that it is plugged in. Nothing was lost.</p><button class="s4-button" data-variant="tonal" type="button" data-retry>Try Again</button></div>
+            <ul class="s4-list" data-when="ready" id="activity-list" aria-label="Recent activity" data-lines="2"></ul>
+            <div data-when="empty" class="s4-empty"><span class="s4-empty-icon"><span class="s4-icon" data-icon="history"></span></span><h3 class="s4-empty-title">No Backups Yet</h3><p class="s4-empty-text">Each backup and anything that went wrong shows up here.</p></div>
+            <div data-when="error" class="s4-empty"><span class="s4-empty-icon"><span class="s4-icon" data-icon="error"></span></span><h3 class="s4-empty-title">Couldn’t Load the Activity Log</h3><p class="s4-empty-text">Your backups are not affected.</p><button class="s4-button" data-variant="tonal" type="button" data-retry>Try Again</button></div>
           </div>
         </section>
       </section>
 
-      <section class="s4-view" data-view="settings" data-title="Settings" hidden>
-        <div class="s4-split" id="ks-split" data-detail-title="Settings">
-          <section class="s4-split-pane" aria-label="Categories">
-            <div class="s4-search" role="search">
-              <span class="s4-icon" data-icon="search"></span>
-              <input class="s4-search-input" type="search" placeholder="Search Settings" aria-label="Search settings" id="ks-search">
-            </div>
-            <ul class="s4-list" role="listbox" aria-label="Categories" id="ks-cats">
-              <li role="none"><div class="s4-list-item" role="option" aria-selected="true" data-value="general" data-split-open><span class="s4-list-leading"><span class="s4-icon" data-icon="tune"></span></span><span class="s4-list-content"><span class="s4-list-headline">General</span></span></div></li>
-              <li role="none"><div class="s4-list-item" role="option" aria-selected="false" data-value="schedule" data-split-open><span class="s4-list-leading"><span class="s4-icon" data-icon="schedule"></span></span><span class="s4-list-content"><span class="s4-list-headline">Schedule</span></span></div></li>
-              <li role="none"><div class="s4-list-item" role="option" aria-selected="false" data-value="storage" data-split-open><span class="s4-list-leading"><span class="s4-icon" data-icon="folder"></span></span><span class="s4-list-content"><span class="s4-list-headline">Storage</span></span></div></li>
-              <li role="none"><div class="s4-list-item" role="option" aria-selected="false" data-value="notifications" data-split-open><span class="s4-list-leading"><span class="s4-icon" data-icon="notifications"></span></span><span class="s4-list-content"><span class="s4-list-headline">Notifications</span></span></div></li>
-              <li role="none"><div class="s4-list-item" role="option" aria-selected="false" data-value="advanced" data-split-open><span class="s4-list-leading"><span class="s4-icon" data-icon="code"></span></span><span class="s4-list-content"><span class="s4-list-headline">Advanced</span></span></div></li>
-            </ul>
-          </section>
-          <section class="s4-split-pane" data-sticky aria-label="Settings Pane" id="ks-pane">
-            <div class="s4-row"><button class="s4-button" data-variant="text" type="button" data-split-back><span class="s4-icon" data-icon="back"></span>Settings</button></div>
+      <!-- ===================== Sources ===================== -->
+      <section class="s4-view s4-stack" data-view="sources" data-title="Sources" data-width="reading" hidden>
+        <section class="s4-pane" aria-labelledby="src-h">
+          <div class="s4-section-head"><h2 class="s4-pane-title" id="src-h">Folders to Back Up</h2><button class="s4-button" data-variant="text" data-color="neutral" type="button" data-expand="add-folder" id="add-folder-btn"><span class="s4-icon" data-icon="add"></span>Add Folder</button></div>
+          <p class="s4-pane-supporting" id="src-total">3 folders · 48.6 GB · 21,904 files</p>
+          <div class="s4-expand" id="add-folder" data-variant="inset" hidden>
+            <form class="s4-expand-body s4-form" id="add-folder-form" novalidate>
+              <div class="s4-text-field"><label for="new-folder">Folder</label><input id="new-folder" required autocomplete="off" spellcheck="false" data-msg-required="Enter a folder’s full path."><div class="s4-text-field-supporting">The full path, like C:\Users\sam\Music. Everything inside it is backed up.</div></div>
+              <div class="s4-expand-actions">
+                <button class="s4-button" data-variant="text" type="button" data-expand-close="cancel">Cancel</button>
+                <button class="s4-button" data-variant="tonal" type="submit">Add Folder</button>
+              </div>
+            </form>
+          </div>
+          <div class="s4-states" id="sources" data-state="ready">
+            <ul class="s4-list" data-when="ready" id="source-list" aria-label="Folders to back up"></ul>
+            <div data-when="empty" class="s4-empty"><span class="s4-empty-icon"><span class="s4-icon" data-icon="folder"></span></span><h3 class="s4-empty-title">No Folders Yet</h3><p class="s4-empty-text">Folders you add are backed up on your schedule.</p><button class="s4-button" data-variant="tonal" type="button" data-expand="add-folder">Add Folder</button></div>
+          </div>
+        </section>
 
-            <div class="ks-sec" data-cat="general">
-              <h2 class="s4-title-large">General</h2>
-              <section class="s4-pane" aria-labelledby="ks-app">
-                <h3 class="s4-group-title" id="ks-app">Appearance</h3>
-                <div class="s4-button-group" data-connected data-select="single" data-theme-mode aria-label="Theme">
-                  <button class="s4-button" data-variant="tonal" type="button" value="light"><span class="s4-icon" data-icon="light-mode"></span>Light</button>
-                  <button class="s4-button" data-variant="tonal" type="button" value="system">System</button>
-                  <button class="s4-button" data-variant="tonal" type="button" value="dark"><span class="s4-icon" data-icon="dark-mode"></span>Dark</button>
-                </div>
-              </section>
-              <section class="s4-pane" aria-labelledby="ks-start">
-                <h3 class="s4-group-title" id="ks-start">Start-Up</h3>
-                <ul class="s4-list" data-style="segmented">
-                  <li><label class="s4-list-item" data-words="login open start boot"><span class="s4-list-content"><span class="s4-list-headline">Open at Login</span><span class="s4-list-supporting">Keepsafe starts quietly in the menu bar</span></span><span class="s4-list-trailing"><span class="s4-switch"><input type="checkbox" role="switch" checked data-setting="Open at login"><span class="s4-switch-track"><span class="s4-switch-handle"></span></span></span></span></label></li>
-                  <li><label class="s4-list-item" data-words="dock icon hide"><span class="s4-list-content"><span class="s4-list-headline">Show in the Dock</span><span class="s4-list-supporting">Off keeps it in the menu bar only</span></span><span class="s4-list-trailing"><span class="s4-switch"><input type="checkbox" role="switch" data-setting="Show in the Dock"><span class="s4-switch-track"><span class="s4-switch-handle"></span></span></span></span></label></li>
-                </ul>
-              </section>
-            </div>
+        <section class="s4-pane" aria-labelledby="ex-h">
+          <h2 class="s4-pane-title" id="ex-h">Exclusions</h2>
+          <p class="s4-pane-supporting">Files and folders that match a pattern are skipped in every folder above.</p>
+          <div class="s4-text-field s4-tag-input" id="ex-patterns" data-key="exclusions" data-values="*.tmp, ~$*, node_modules/, .DS_Store, Thumbs.db" data-create data-noun="patterns">
+            <label for="ex-input">Skip Files Matching</label>
+            <input id="ex-input" spellcheck="false">
+            <template><option data-supporting="Temporary files">*.tmp</option><option data-supporting="Office lock files">~$*</option><option data-supporting="JavaScript packages">node_modules/</option><option data-supporting="Version history of code">.git/</option><option data-supporting="Video files">*.mp4</option><option data-supporting="Disk images">*.iso</option><option data-supporting="Cache folders">cache/</option></template>
+            <div class="s4-text-field-supporting">* matches any characters, ? matches one, and a pattern ending in / matches a folder.</div>
+          </div>
+          <p class="cf-muted cf-small" id="ex-effect" role="status" aria-live="polite">These skip about 1,240 files (3.1 GB).</p>
+          <ul class="s4-list" aria-label="More exclusions">
+            <li><label class="s4-list-item"><span class="s4-list-content"><span class="s4-list-headline">Skip Hidden Files</span><span class="s4-list-supporting">Files and folders whose names start with a dot, or that are marked hidden</span></span><span class="s4-list-trailing"><span class="s4-switch"><input type="checkbox" role="switch" data-key="skipHidden" data-setting="Skip hidden files"><span class="s4-switch-track"><span class="s4-switch-handle"></span></span></span></span></label></li>
+            <li><label class="s4-list-item"><span class="s4-list-content"><span class="s4-list-headline">Skip System Files</span><span class="s4-list-supporting">Page files, hibernation files and the recycle bin</span></span><span class="s4-list-trailing"><span class="s4-switch"><input type="checkbox" role="switch" checked data-key="skipSystem" data-setting="Skip system files"><span class="s4-switch-track"><span class="s4-switch-handle"></span></span></span></span></label></li>
+          </ul>
+          <div class="s4-text-field s4-number-field cf-narrow"><label for="max-size">Skip Files Larger Than</label><input id="max-size" value="4" data-min="1" data-max="500" data-key="maxSize" data-setting="Largest file size"><span class="s4-text-field-affix" data-suffix>GB</span><div class="s4-text-field-supporting">1 to 500 GB.</div></div>
+        </section>
+      </section>
 
-            <div class="ks-sec" data-cat="schedule" hidden>
-              <h2 class="s4-title-large">Schedule</h2>
-              <section class="s4-pane" aria-labelledby="ks-often">
-                <h3 class="s4-group-title" id="ks-often">How Often</h3>
-                <div class="s4-button-group" data-connected data-select="single" aria-label="How Often" data-setting="How often" data-words="hourly daily weekly frequency">
-                  <button class="s4-button" data-variant="tonal" type="button" value="hourly">Hourly</button>
-                  <button class="s4-button" data-variant="tonal" type="button" value="daily" aria-pressed="true">Daily</button>
-                  <button class="s4-button" data-variant="tonal" type="button" value="weekly">Weekly</button>
-                </div>
-                <ul class="s4-list" data-style="segmented">
-                  <li><label class="s4-list-item" data-words="battery power laptop"><span class="s4-list-content"><span class="s4-list-headline">Back Up on Battery</span><span class="s4-list-supporting">Waits for power when off</span></span><span class="s4-list-trailing"><span class="s4-switch"><input type="checkbox" role="switch" data-setting="Back up on battery"><span class="s4-switch-track"><span class="s4-switch-handle"></span></span></span></span></label></li>
-                  <li><label class="s4-list-item" data-words="metered network cellular hotspot"><span class="s4-list-content"><span class="s4-list-headline">Back Up on a Metered Network</span><span class="s4-list-supporting">Phone hotspots and capped plans</span></span><span class="s4-list-trailing"><span class="s4-switch"><input type="checkbox" role="switch" data-setting="Metered network"><span class="s4-switch-track"><span class="s4-switch-handle"></span></span></span></span></label></li>
-                </ul>
-              </section>
-            </div>
+      <!-- ===================== Destination ===================== -->
+      <section class="s4-view s4-stack" data-view="destination" data-title="Destination" data-width="reading" hidden>
+        <section class="s4-pane" aria-labelledby="dest-h">
+          <h2 class="s4-pane-title" id="dest-h">Back Up To</h2>
+          <fieldset>
+            <legend>Destination</legend>
+            <label class="s4-radio"><input type="radio" name="dest" value="local" checked data-key="dest" data-setting="Destination"><span class="s4-radio-ring"></span>A Drive or Network Folder</label>
+            <label class="s4-radio"><input type="radio" name="dest" value="cloud" data-setting="Destination"><span class="s4-radio-ring"></span>Cloud Storage</label>
+          </fieldset>
 
-            <div class="ks-sec" data-cat="storage" hidden>
-              <h2 class="s4-title-large">Storage</h2>
-              <section class="s4-pane" aria-labelledby="ks-used">
-                <h3 class="s4-group-title" id="ks-used">Backup Drive</h3>
-                <div class="s4-meter" data-value="612" data-max="1000" aria-label="Backup Drive" aria-valuetext="612 GB of 1 TB used"><div class="s4-meter-track"><i class="s4-meter-fill"></i></div></div>
-                <p class="s4-pane-supporting">612 GB of 1 TB used on “Archive SSD”.</p>
-              </section>
-              <section class="s4-pane" aria-labelledby="ks-keep">
-                <h3 class="s4-group-title" id="ks-keep">Keep</h3>
-                <ul class="s4-list" data-style="segmented">
-                  <li><label class="s4-list-item" data-words="delete old prune versions space"><span class="s4-list-content"><span class="s4-list-headline">Remove Old Backups When Full</span><span class="s4-list-supporting">The oldest go first; one a month is always kept</span></span><span class="s4-list-trailing"><span class="s4-switch"><input type="checkbox" role="switch" checked data-setting="Remove old backups"><span class="s4-switch-track"><span class="s4-switch-handle"></span></span></span></span></label></li>
-                </ul>
-                <label for="ks-bw" data-words="bandwidth upload speed limit">Upload Limit</label>
-                <div class="s4-slider" data-label data-suffix=" MB/s"><input type="range" id="ks-bw" min="1" max="100" step="1" value="40" data-setting="Upload limit" data-words="bandwidth upload speed limit"></div>
-              </section>
-            </div>
+          <div class="cf-dest" data-dest="local">
+            <h3 class="s4-group-title">Drive</h3>
+            <div class="s4-text-field"><select id="drive" data-key="drive" data-setting="Drive"><option value="e">Backup Drive (E:) · 388 GB free</option><option value="f">Samsung T7 (F:) · 1.2 TB free</option><option value="nas">harbor-nas (\\harbor\backups) · network</option></select><label for="drive">Drive</label></div>
+            <div class="s4-text-field"><label for="drive-folder">Folder on the Drive</label><input id="drive-folder" value="Coffer\SAM-DESKTOP" spellcheck="false" data-key="driveFolder" data-setting="Folder on the drive"><div class="s4-text-field-supporting">Coffer makes it if it isn’t there.</div></div>
+          </div>
 
-            <div class="ks-sec" data-cat="notifications" hidden>
-              <h2 class="s4-title-large">Notifications</h2>
-              <section class="s4-pane" aria-labelledby="ks-tell">
-                <h3 class="s4-group-title" id="ks-tell">Tell Me When</h3>
-                <ul class="s4-list" data-style="segmented">
-                  <li><label class="s4-list-item" data-words="finish done complete"><span class="s4-list-content"><span class="s4-list-headline">A Backup Finishes</span></span><span class="s4-list-trailing"><span class="s4-switch"><input type="checkbox" role="switch" data-setting="Backup finished"><span class="s4-switch-track"><span class="s4-switch-handle"></span></span></span></span></label></li>
-                  <li><label class="s4-list-item" data-words="fail error stopped"><span class="s4-list-content"><span class="s4-list-headline">A Backup Fails</span></span><span class="s4-list-trailing"><span class="s4-switch"><input type="checkbox" role="switch" checked data-setting="Backup failed"><span class="s4-switch-track"><span class="s4-switch-handle"></span></span></span></span></label></li>
-                  <li><label class="s4-list-item" data-words="days missed overdue reminder"><span class="s4-list-content"><span class="s4-list-headline">No Backup for Three Days</span></span><span class="s4-list-trailing"><span class="s4-switch"><input type="checkbox" role="switch" checked data-setting="Overdue reminder"><span class="s4-switch-track"><span class="s4-switch-handle"></span></span></span></span></label></li>
-                </ul>
-              </section>
-            </div>
+          <div class="cf-dest" data-dest="cloud" hidden>
+            <h3 class="s4-group-title">Cloud Account</h3>
+            <div class="s4-text-field"><select id="provider" data-key="provider" data-setting="Provider"><option value="b2">Backblaze B2</option><option value="s3">Amazon S3</option><option value="wasabi">Wasabi</option><option value="r2">Cloudflare R2</option></select><label for="provider">Provider</label></div>
+            <div class="s4-text-field"><label for="bucket">Bucket</label><input id="bucket" value="sam-desktop-backups" spellcheck="false" autocomplete="off" data-key="bucket" data-setting="Bucket"></div>
+            <div class="s4-text-field"><label for="key-id">Key ID</label><input id="key-id" value="0051a2f7c9e4" spellcheck="false" autocomplete="off" data-key="keyId" data-setting="Key ID"></div>
+            <div class="s4-text-field s4-password"><label for="key-secret">Application Key</label><input id="key-secret" type="password" value="K005-short" autocomplete="off" data-key="keySecret" data-setting="Application key"><div class="s4-text-field-supporting">Stored in this computer’s keychain, never in the backup.</div></div>
+          </div>
 
-            <div class="ks-sec" data-cat="advanced" hidden>
-              <h2 class="s4-title-large">Advanced</h2>
-              <section class="s4-pane" aria-labelledby="ks-skip">
-                <h3 class="s4-group-title" id="ks-skip">Skip</h3>
-                <div class="s4-text-field" data-words="exclude ignore pattern skip files"><input id="ks-exclude" value="*.tmp, node_modules, .cache" data-setting="Skip patterns"><label for="ks-exclude">Files to Skip</label></div>
-              </section>
-              <section class="s4-pane" aria-labelledby="ks-danger">
-                <h3 class="s4-group-title" id="ks-danger">Start Over</h3>
-                <p class="s4-pane-supporting">Erase every backup on the drive and start again. This can’t be undone.</p>
-                <div class="s4-row"><button class="s4-button" data-variant="tonal" data-color="error" type="button" data-dialog="ks-erase" data-words="erase reset delete all">Erase All Backups</button></div>
-              </section>
+          <div class="s4-row"><button class="s4-button" data-variant="tonal" type="button" data-cmd="dest.test" id="test-btn"><span class="s4-icon" data-icon="refresh"></span>Test Connection<kbd class="s4-kbd"></kbd></button></div>
+          <div class="s4-states" id="test" data-state="idle">
+            <p data-when="idle" class="cf-muted cf-small" id="test-idle">Not tested since these settings changed.</p>
+            <div data-when="testing" class="cf-test">
+              <div class="s4-progress" aria-label="Testing the Connection"></div>
+              <p class="cf-muted cf-small" id="test-step">Reaching the destination…</p>
             </div>
-            <p class="ks-none" id="ks-none" hidden>No setting matches that. Try another word.</p>
-          </section>
-        </div>
+            <p data-when="ok" class="cf-test-ok"><span class="s4-status" data-tone="success">Connected</span><span class="cf-muted cf-small" id="test-ok-text">Wrote and read back a 1 MB test file in 0.4 s.</span></p>
+            <div data-when="error" class="s4-banner" role="alert" data-tone="error">
+              <span class="s4-icon" data-icon="error"></span>
+              <p class="s4-banner-text" id="test-error">Couldn’t reach harbor-nas. It may be asleep or off the network. Your settings are kept.</p>
+              <div class="s4-banner-actions"><button class="s4-button" data-variant="text" type="button" data-retry>Try Again</button></div>
+            </div>
+          </div>
+        </section>
+      </section>
+
+      <!-- ===================== Schedule ===================== -->
+      <section class="s4-view s4-stack" data-view="schedule" data-title="Schedule" data-width="reading" hidden>
+        <section class="s4-pane" aria-labelledby="when-h">
+          <h2 class="s4-pane-title" id="when-h">When to Back Up</h2>
+          <p class="s4-pane-supporting" id="when-summary">Every day at 22:00. Next run: tonight at 22:00.</p>
+          <div class="cf-field-group" role="group" aria-labelledby="freq-l">
+            <span class="cf-label" id="freq-l">How Often</span>
+            <div class="s4-button-group" data-connected data-select="single" aria-label="How Often" id="freq" data-key="frequency">
+              <button class="s4-button" type="button" value="hourly">Every Hour</button>
+              <button class="s4-button" type="button" value="daily" aria-pressed="true">Daily</button>
+              <button class="s4-button" type="button" value="weekly">Weekly</button>
+              <button class="s4-button" type="button" value="manual">Only by Hand</button>
+            </div>
+          </div>
+          <div class="cf-two">
+            <div class="s4-text-field" id="day-field" hidden><select id="day" data-key="day" data-setting="Day"><option value="1">Monday</option><option value="2">Tuesday</option><option value="3">Wednesday</option><option value="4">Thursday</option><option value="5">Friday</option><option value="6">Saturday</option><option value="0">Sunday</option></select><label for="day">Day</label></div>
+            <div class="s4-text-field s4-time-field" id="time-field" data-step="30" data-hour-cycle="24"><label for="time">Time</label><input id="time" value="22:00" data-key="time" data-setting="Backup time"></div>
+          </div>
+          <ul class="s4-list" aria-label="Conditions">
+            <li><label class="s4-list-item"><span class="s4-list-content"><span class="s4-list-headline">Run on Battery</span><span class="s4-list-supporting">Back up a laptop when it isn’t plugged in. Waits otherwise.</span></span><span class="s4-list-trailing"><span class="s4-switch"><input type="checkbox" role="switch" data-key="onBattery" data-setting="Run on battery"><span class="s4-switch-track"><span class="s4-switch-handle"></span></span></span></span></label></li>
+            <li><label class="s4-list-item"><span class="s4-list-content"><span class="s4-list-headline">Run Missed Backups at Startup</span><span class="s4-list-supporting">If the computer was off at backup time, back up as soon as it starts.</span></span><span class="s4-list-trailing"><span class="s4-switch"><input type="checkbox" role="switch" checked data-key="catchUp" data-setting="Missed backups at startup"><span class="s4-switch-track"><span class="s4-switch-handle"></span></span></span></span></label></li>
+          </ul>
+        </section>
+
+        <section class="s4-pane" aria-labelledby="keep-h">
+          <h2 class="s4-pane-title" id="keep-h">Versions</h2>
+          <div class="s4-text-field"><select id="keep" data-key="keep" data-setting="Keep versions for"><option value="7">7 days</option><option value="30" selected>30 days</option><option value="90">90 days</option><option value="365">1 year</option><option value="0">Forever</option></select><label for="keep">Keep Versions For</label><div class="s4-text-field-supporting" id="keep-help">Older versions are removed to free space. About 140 GB at this setting.</div></div>
+        </section>
+      </section>
+
+      <!-- ===================== Notifications ===================== -->
+      <section class="s4-view s4-stack" data-view="notifications" data-title="Notifications" data-width="reading" hidden>
+        <section class="s4-pane" aria-labelledby="notify-h">
+          <h2 class="s4-pane-title" id="notify-h">Tell Me</h2>
+          <ul class="s4-list" aria-label="Tell me">
+            <li><label class="s4-list-item"><span class="s4-list-leading"><span class="s4-icon" data-icon="error"></span></span><span class="s4-list-content"><span class="s4-list-headline">When a Backup Fails</span><span class="s4-list-supporting">Includes what failed and how to fix it</span></span><span class="s4-list-trailing"><span class="s4-switch"><input type="checkbox" role="switch" checked data-key="nFail" data-setting="Failure notices"><span class="s4-switch-track"><span class="s4-switch-handle"></span></span></span></span></label></li>
+            <li><label class="s4-list-item"><span class="s4-list-leading"><span class="s4-icon" data-icon="check"></span></span><span class="s4-list-content"><span class="s4-list-headline">When a Backup Finishes</span><span class="s4-list-supporting">One notice a run, with what changed</span></span><span class="s4-list-trailing"><span class="s4-switch"><input type="checkbox" role="switch" data-key="nDone" data-setting="Finished notices"><span class="s4-switch-track"><span class="s4-switch-handle"></span></span></span></span></label></li>
+            <li><label class="s4-list-item"><span class="s4-list-leading"><span class="s4-icon" data-icon="warning"></span></span><span class="s4-list-content"><span class="s4-list-headline">When the Destination Is Nearly Full</span><span class="s4-list-supporting">At 90% used</span></span><span class="s4-list-trailing"><span class="s4-switch"><input type="checkbox" role="switch" checked data-key="nFull" data-setting="Nearly full notices"><span class="s4-switch-track"><span class="s4-switch-handle"></span></span></span></span></label></li>
+            <li><label class="s4-list-item"><span class="s4-list-leading"><span class="s4-icon" data-icon="schedule"></span></span><span class="s4-list-content"><span class="s4-list-headline">When No Backup Has Run for 3 Days</span><span class="s4-list-supporting">A reminder if the computer keeps missing its runs</span></span><span class="s4-list-trailing"><span class="s4-switch"><input type="checkbox" role="switch" checked data-key="nStale" data-setting="Missed run reminders"><span class="s4-switch-track"><span class="s4-switch-handle"></span></span></span></span></label></li>
+          </ul>
+        </section>
+        <section class="s4-pane" aria-labelledby="mail-h">
+          <h2 class="s4-pane-title" id="mail-h">Email</h2>
+          <ul class="s4-list" aria-label="Email">
+            <li><label class="s4-list-item"><span class="s4-list-content"><span class="s4-list-headline">Weekly Summary by Email</span><span class="s4-list-supporting">Mondays: what was backed up and how much space is left</span></span><span class="s4-list-trailing"><span class="s4-switch"><input type="checkbox" role="switch" id="mail-on" data-key="mailOn" data-setting="Weekly summary"><span class="s4-switch-track"><span class="s4-switch-handle"></span></span></span></span></label></li>
+          </ul>
+          <div class="s4-text-field" id="mail-field"><label for="mail">Send To</label><input id="mail" type="email" value="sam@example.com" autocomplete="email" data-key="mail" data-setting="Summary email"></div>
+          <div class="s4-time-range">
+            <div class="s4-text-field s4-time-field" id="quiet-from-field" data-hour-cycle="24"><label for="quiet-from">Quiet From</label><input id="quiet-from" value="22:00" data-key="quietFrom" data-setting="Quiet hours"></div>
+            <div class="s4-text-field s4-time-field" data-range-start="quiet-from-field" data-hour-cycle="24"><label for="quiet-until">Until</label><input id="quiet-until" value="07:00" data-key="quietUntil" data-setting="Quiet hours"></div>
+          </div>
+          <p class="cf-muted cf-small">No notices during quiet hours, except when a backup fails.</p>
+        </section>
+      </section>
+
+      <!-- ===================== Advanced ===================== -->
+      <section class="s4-view s4-stack" data-view="advanced" data-title="Advanced" data-width="reading" hidden>
+        <section class="s4-pane" aria-labelledby="bw-h">
+          <h2 class="s4-pane-title" id="bw-h">Bandwidth</h2>
+          <ul class="s4-list" aria-label="Bandwidth">
+            <li><label class="s4-list-item"><span class="s4-list-content"><span class="s4-list-headline">Limit Upload Speed</span><span class="s4-list-supporting">Leave room for calls and streaming while a backup runs</span></span><span class="s4-list-trailing"><span class="s4-switch"><input type="checkbox" role="switch" checked id="bw-on" data-key="bwOn" data-setting="Upload limit"><span class="s4-switch-track"><span class="s4-switch-handle"></span></span></span></span></label></li>
+          </ul>
+          <div class="s4-slider" data-value="heading" data-suffix=" Mbps" id="bw-slider">
+            <label for="bw">Upload Limit</label>
+            <input type="range" id="bw" min="1" max="100" step="1" value="20" data-key="bw" data-setting="Upload limit">
+          </div>
+          <p class="cf-muted cf-small" id="bw-note">At 20 Mbps, 6.4 GB takes about 43 minutes.</p>
+        </section>
+
+        <section class="s4-pane" aria-labelledby="enc-h">
+          <h2 class="s4-pane-title" id="enc-h">Encryption</h2>
+          <ul class="s4-list" aria-label="Encryption">
+            <li><label class="s4-list-item"><span class="s4-list-leading"><span class="s4-icon" data-icon="lock"></span></span><span class="s4-list-content"><span class="s4-list-headline">Encrypt Backups</span><span class="s4-list-supporting" id="enc-note">Off. Anyone with the drive can read your files.</span></span><span class="s4-list-trailing"><span class="s4-switch"><input type="checkbox" role="switch" id="enc-on"><span class="s4-switch-track"><span class="s4-switch-handle"></span></span></span></span></label></li>
+          </ul>
+          <div class="s4-expand" id="enc-setup" data-variant="inset" hidden>
+            <form class="s4-expand-body s4-form" id="enc-form" novalidate>
+              <div class="s4-banner" role="status" data-tone="warning">
+                <span class="s4-icon" data-icon="warning"></span>
+                <p class="s4-banner-text">This passphrase can’t be recovered. If you lose it, no one can open these backups, Coffer included.</p>
+              </div>
+              <div class="s4-text-field s4-password" data-strength><label for="pass">Passphrase</label><input id="pass" type="password" autocomplete="new-password" minlength="12" required data-msg-required="Enter a passphrase of at least 12 characters." data-msg-length="Use at least 12 characters. A few words work well."><div class="s4-text-field-supporting">At least 12 characters. A few unrelated words work well.</div></div>
+              <div class="s4-text-field s4-password"><label for="pass2">Passphrase Again</label><input id="pass2" type="password" autocomplete="new-password" required data-msg-required="Type the passphrase again."></div>
+              <label class="s4-checkbox" id="saved-box"><input type="checkbox" id="saved" required><span class="s4-checkbox-box"></span>I’ve stored this passphrase somewhere safe</label>
+              <div class="s4-expand-actions">
+                <button class="s4-button" data-variant="text" type="button" data-expand-close="cancel">Cancel</button>
+                <button class="s4-button" data-variant="filled" type="submit">Turn On Encryption</button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <section class="s4-pane" aria-labelledby="reset-h">
+          <h2 class="s4-pane-title" id="reset-h">Reset All Settings</h2>
+          <p class="s4-pane-supporting">Folders, exclusions, destination, schedule, notifications and these advanced settings go back to how Coffer came. Backups already made stay on the destination. You can’t undo this.</p>
+          <div class="s4-row"><button class="s4-button" data-variant="tonal" data-color="error" type="button" data-dialog="confirm-reset">Reset All Settings</button></div>
+        </section>
       </section>
     </main>
   </div>
+
   <footer class="s4-statusbar" aria-label="Status">
-    <span class="s4-statusbar-item"><span class="s4-statusbar-dot" data-tone="success"></span>Up to Date</span>
-    <span class="s4-statusbar-item">Next backup at 14:00</span>
+    <span class="s4-statusbar-item" role="status" aria-live="polite"><span class="s4-statusbar-dot" data-tone="info" id="sb-dot"></span><span id="sb-state">Backing up: 33%</span></span>
+    <span class="s4-statusbar-item" id="sb-next">Next run tonight at 22:00</span>
     <span class="s4-statusbar-spacer"></span>
-    <span class="s4-statusbar-item">Archive SSD · 388 GB free</span>
+    <button class="s4-statusbar-item" type="button" data-cmd="go.destination" data-cmd-plain><span class="s4-icon" data-icon="save" id="sb-dest-icon"></span><span id="sb-dest">Backup Drive (E:)</span></button>
+    <button class="s4-statusbar-item" type="button" data-cmd="go.advanced" data-cmd-plain><span class="s4-icon" data-icon="lock"></span><span id="sb-enc">Not encrypted</span></button>
+    <span class="s4-statusbar-item" id="sb-bw">Upload limit 20 Mbps</span>
   </footer>
-  <nav class="s4-nav-bar" aria-label="Keepsafe">
-    <a class="s4-nav-item" href="#backups" data-view="backups" aria-current="page"><span class="s4-nav-indicator"><span class="s4-icon" data-icon="history"></span></span><span class="s4-nav-label">Backups</span></a>
-    <a class="s4-nav-item" href="#settings" data-view="settings"><span class="s4-nav-indicator"><span class="s4-icon" data-icon="settings"></span></span><span class="s4-nav-label">Settings</span></a>
+
+  <nav class="s4-nav-bar" aria-label="Coffer">
+    <a class="s4-nav-item" href="#status" data-view="status" aria-current="page"><span class="s4-nav-indicator"><span class="s4-icon" data-icon="dashboard"></span></span><span class="s4-nav-label">Status</span></a>
+    <a class="s4-nav-item" href="#sources" data-view="sources"><span class="s4-nav-indicator"><span class="s4-icon" data-icon="folder"></span></span><span class="s4-nav-label">Sources</span></a>
+    <a class="s4-nav-item" href="#destination" data-view="destination"><span class="s4-nav-indicator"><span class="s4-icon" data-icon="cloud"></span></span><span class="s4-nav-label">Destination</span></a>
+    <a class="s4-nav-item" href="#schedule" data-view="schedule"><span class="s4-nav-indicator"><span class="s4-icon" data-icon="schedule"></span></span><span class="s4-nav-label">Schedule</span></a>
+    <a class="s4-nav-item" href="#advanced" data-view="advanced"><span class="s4-nav-indicator"><span class="s4-icon" data-icon="tune"></span></span><span class="s4-nav-label">Advanced</span></a>
   </nav>
 </div>
-<div class="s4-menu" id="ks-row-menu" aria-label="Backup"></div>
-<dialog class="s4-dialog" id="ks-erase" aria-labelledby="ks-erase-h">
-  <h2 class="s4-dialog-headline" id="ks-erase-h">Erase all backups?</h2>
-  <div class="s4-dialog-content"><p>Every backup on Archive SSD is erased. Your own files stay where they are.</p></div>
-  <div class="s4-dialog-actions"><button class="s4-button" data-variant="tonal" data-close="cancel" type="button">Cancel</button><button class="s4-button" data-variant="tonal" data-color="error" data-close="erase" type="button">Erase All Backups</button></div>
+
+<dialog class="s4-dialog" id="confirm-reset" aria-labelledby="cr-h">
+  <span class="s4-icon s4-dialog-icon" data-icon="refresh"></span>
+  <h2 class="s4-dialog-headline" id="cr-h">Reset all settings?</h2>
+  <div class="s4-dialog-content">Your 3 folders, the destination and the schedule go back to Coffer’s defaults. Existing backups stay where they are.</div>
+  <div class="s4-dialog-actions"><button class="s4-button" data-variant="tonal" data-close="cancel" type="button">Cancel</button><button class="s4-button" data-variant="tonal" data-color="error" data-close="reset" type="button">Reset Settings</button></div>
 </dialog>
+
 <script src="icons-app.js"></script>
 <script src="orion.core.min.js"></script>
 <script src="orion.commands.min.js"></script>
 <script src="orion.desktop.min.js"></script>
+<script src="orion.inputs.min.js"></script>
 <script src="orion.extras.min.js"></script>
-<script>
-S4.theme.restore('keepsafe-theme', { mode: 'system', seed: '#3a5ba0' });
-(function () {
-  var $ = function (id) { return document.getElementById(id); };
-  var app = document.querySelector('.s4-app'), running = false;
-  S4.commands.add([
-    { id: 'backup.now', label: 'Back Up Now', group: 'Backup', icon: 'upload', shortcut: 'mod+b', enabled: function () { return !running; }, run: function () {
-      running = true; S4.commands.refresh(); S4.snackbar('Backing up to Archive SSD…');
-      setTimeout(function () { running = false; S4.commands.refresh(); S4.snackbar('Backup finished'); }, 1500);
-    } },
-    { id: 'backup.restore', label: 'Restore Files…', group: 'Backup', icon: 'download', run: function () { S4.snackbar('Pick the files to restore in the backup'); } },
-    { id: 'backup.reveal', label: 'Show in Finder', group: 'Backup', icon: 'folder', run: function () { S4.snackbar('Opening the backup folder'); } },
-    { id: 'app.settings', label: 'Settings', group: 'Keepsafe', icon: 'settings', shortcut: 'mod+comma', run: function () { S4.app.go(app, 'settings'); } },
-    { id: 'app.backups', label: 'Backups', group: 'Keepsafe', icon: 'history', shortcut: 'mod+1', run: function () { S4.app.go(app, 'backups'); } }
-  ]);
-  S4.commands.menu('keepsafe', [
-    { label: 'File', items: ['backup.now', 'backup.restore', '-', 'app.settings'] },
-    { label: 'View', items: ['app.backups', 'app.settings'] }
-  ]);
-  S4.commands.menu('ks-row-menu', ['backup.restore', 'backup.reveal']);
-
-  /* settings: search across categories; every change applies at once, with Undo */
-  var cats = $('ks-cats'), pane = $('ks-pane');
-  function showCat(c) { pane.querySelectorAll('.ks-sec').forEach(function (s) { s.hidden = s.dataset.cat !== c; }); }
-  cats.addEventListener('s4-change', function () { var o = cats.querySelector('[aria-selected="true"]'); if (o && !$('ks-search').value.trim()) showCat(o.dataset.value); });
-  $('ks-search').addEventListener('input', function () {
-    var words = this.value.toLowerCase().split(/\s+/).filter(Boolean), any = 0;
-    pane.querySelectorAll('.ks-sec').forEach(function (sec) {
-      var n = 0;
-      sec.querySelectorAll('[data-words]').forEach(function (r) {
-        var row = r.closest('li') || r, hay = (r.textContent + ' ' + r.dataset.words).toLowerCase(), hit = !words.length || words.every(function (w) { return hay.indexOf(w) >= 0; });
-        row.hidden = !hit; if (hit) n++;
-      });
-      sec.hidden = words.length ? !n : sec.dataset.cat !== (cats.querySelector('[aria-selected="true"]') || {}).dataset.value;
-      any += n;
-    });
-    $('ks-none').hidden = !words.length || !!any;
-  });
-  pane.addEventListener('change', function (e) {
-    var el = e.target.closest('[data-setting]'); if (!el || el.type !== 'checkbox' && el.type !== 'range' && el.tagName !== 'INPUT') return;
-    var name = el.dataset.setting, isBox = el.type === 'checkbox', was = isBox ? !el.checked : el._was;
-    S4.snackbar({ text: name + (isBox ? (el.checked ? ' on' : ' off') : ' changed'), action: 'Undo', onAction: function () { if (isBox) el.checked = was; else if (was != null) { el.value = was; el._was = was; el.dispatchEvent(new Event('input', { bubbles: true })); } } });
-    el._was = isBox ? el.checked : el.value;
-  });
-  pane.querySelectorAll('input[data-setting]').forEach(function (el) { el._was = el.type === 'checkbox' ? el.checked : el.value; });
-  $('ks-erase').addEventListener('s4-close', function (e) { if (e.detail && e.detail.value === 'erase') S4.snackbar('All backups erased'); });
-})();
-</script>
+<script src="coffer.js"></script>
 </body>
 </html>
