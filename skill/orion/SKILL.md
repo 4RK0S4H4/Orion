@@ -60,7 +60,8 @@ last destination. Keep one shell (`.s4-app`) per page. A website (the rows marke
 
 ### 2. Set the seed and brand
 
-Before first paint, in one call, with the app's accent and at most three dials beyond it (decision 0055):
+Before first paint, in one call, with the app's accent and a few dials beyond it, chosen as one character (about three
+of your own; a template's set counts as one choice: keep it whole or swap it, never add to it; `references/dials.md`, decision 0055):
 
 ```js
 S4.theme.restore('my-app-theme', { seed: '#a33a12', corners: 'soft', display: 'serif' });
@@ -70,7 +71,9 @@ S4.theme.restore('my-app-theme', { seed: '#a33a12', corners: 'soft', display: 's
   `orange`, `amber`, `green`, `teal`). With nothing to go on, ask, or use `mono` (the owner's own favorite). Leave
   `variant` out: `auto` keeps a muted or deep seed's own color.
 - **A fixed brand color:** write its brand file once with `node <skill>/scripts/brand.mjs --seed '#4c7a2a' --out
-  brand.css` and link it right after the stylesheet, so the brand paints on the first frame.
+  brand.css` and link it right after the stylesheet, so the brand paints on the first frame. A brand the person never
+  changes saves only their light or dark: `S4.theme.restore(key, brand, { only: ['mode'] })` (every template with a
+  fixed brand does). The two-argument form saves everything, for an app whose people pick their own accent.
 - **The other dials** (surfaces, page, corners, display face, scale, headings, density, energy, a themed region) and
   their pairings: `references/dials.md`. Never pick `gray` yourself.
 - **Record the version:** keep the template's `<meta name="orion" content="…">`, and once the files are in place run
@@ -138,20 +141,21 @@ is in `references/app-rules.md` unless another file is named.
    snackbars, FABs, panels, dialogs and docked bars over scrolled content are glass (the components already are);
    cards, lists, panes, fields and tables are solid. Nothing is outlined; nested corners are concentric; no novelty
    shapes. `references/glass.md` before adding any glass.
-7. **Every collection has its states; forms never nag** (0051). Every list, table and pane sits in `.s4-states` with
-   loading, empty, error and offline parts, never a blank box or a lone spinner. Errors appear on leaving a field;
+7. **Every collection has its states; forms never nag** (0051). Every list, table and pane the app loads or can empty sits
+   in `.s4-states` with loading, empty, error and offline parts, never a blank box or a lone spinner (fixed content needs
+   none; the site bundle has no states: a site hides and shows a `.s4-empty` itself, as `blog.html` does). Errors appear on leaving a field;
    settings save as they change; reversible actions just happen and offer Undo in a snackbar. Confirm only what can't
    be undone.
 8. **Words** (0065). Title Case for labels (buttons, tabs, headings, column headers, menu items, chips, nav labels);
    sentence case for sentences (helper text, snackbars, dialog questions, empty states). Name actions by what happens
    ("Pay Bill") and keep the word through the flow ("Bill archived"). A status is a tinted pill with a word, never
    color alone and never a filled pill.
-9. **Sections you can see; one page for phone and desktop** (0106, 0109). Group rows in a `.s4-pane` or `.s4-card`
-   headed `h3.s4-group-title`, lists segmented or with dividers. A phone has all the information; a wide box adds,
+9. **Sections you can see; one page for phone and desktop** (0106, 0109). Group rows in a `.s4-pane` (headed `h2.s4-pane-title`)
+   or a `.s4-card`; a group inside a pane is headed `h3.s4-group-title`; lists segmented or with dividers. A phone has all the information; a wide box adds,
    never removes: use the canonical layouts (`.s4-split`, `.s4-grid`, `th[data-priority]`) and container queries,
    never a window media query. Check at 390 and 1280. `references/setup.md`.
 10. **Character comes from the dials, never from restyling** (0055, 0067). A dial takes only its listed values (a
-    wrong one writes nothing); at most three beyond the accent; `gray` only when the person asks; no font loaded from
+    wrong one writes nothing); a few beyond the accent, as one character (a template's set counts as one); `gray` only when the person asks; no font loaded from
     another origin (self-host a heading face). Never restyle a component to make it smaller, quieter or brighter: a
     dial, density or a region's theme does it. `references/dials.md`.
 

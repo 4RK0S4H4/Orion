@@ -23,7 +23,7 @@ Inline confirm (the button turns into the question):
 <span class="s4-confirm" id="rm" hidden>
   <span class="s4-confirm-text">Remove this card?</span>
   <button class="s4-button" data-variant="text" data-size="s" type="button" data-confirm-close="">Keep</button>
-  <button class="s4-button" data-color="error" data-size="s" type="button" data-confirm-close="remove">Remove</button>
+  <button class="s4-button" data-variant="tonal" data-color="error" data-size="s" type="button" data-confirm-close="remove">Remove</button>
 </span>
 ```
 

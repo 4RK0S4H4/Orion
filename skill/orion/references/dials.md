@@ -27,9 +27,23 @@ S4.theme.restore('my-app-theme', { seed: '#a33a12', corners: 'soft', display: 's
 | `headings` | `tight`, `editorial` | tight: bold, tracked in (product, tool); editorial: regular weight, open leading (magazine, studio). Use it instead of weight or tracking on headings; pair editorial with a serif display, tight with Inter |
 | `density` | `comfortable` (default), `compact`, `auto`, `roomy` | auto or compact: desktop tools; roomy: content sites only |
 
+**One call, two shapes** (decision 0060): `S4.theme.restore(key, defaults)` restores and saves the whole theme, for an app
+whose people pick their own accent or dials (`settings.html`, `onboarding.html`). A fixed brand the person never changes
+adds a third argument, `S4.theme.restore(key, brand, { only: ['mode'] })`: only light or dark is saved and the brand
+always comes from the call, so a brand you change later reaches people who saved a mode. Every template with a fixed brand
+uses the second shape.
+
 A value that is not in this table is a mistake, not a variation (decision 0067): `S4.theme({ scale: 'roomy' })` logs a warning naming the allowed values and writes nothing, and the page checker fails `data-scale="roomy"` in markup. The same goes for a seed that is no color (`'#zzz'`) and a key `S4.theme` does not know (`accent`, `icons`): a warning, nothing written (issue 108). `S4.theme.keys` lists every key and the attribute it writes. `density: 'roomy'` is refused the same way on an app (only `body.s4-site` takes it), and `save` takes a storage key, `true` or `false`.
 
-Pick at most three dials beyond the accent; an app that turns every dial stops looking designed. Pair them with intent:
+Choose the dials as one character, not one at a time: an app that turns every dial stops looking designed. Of your own
+choosing, about three of the brand dials above (`surfaces`, `page`, `corners`, `display` with `displayWeight`, `text`,
+`scale`, `headings`) usually make it. `density`, `energy` and the app defaults below are not part of that count: they
+follow from what the app is (a desktop tool is `auto` density and calm). A template already carries a worked-out character
+and may set five to seven attributes: keep its set whole (dropping one that clashes with your brand) or replace it with
+your own few, but never add dials on top of it (the three is guidance from round 118, not a rule decision 0055 makes).
+The attributes a template writes on `<html>` and the `S4.theme.restore` call at the end of its body name the same values:
+the attributes paint the first frame, the call saves and restores the person's own choices; keep both and keep them equal.
+Pair them with intent:
 editorial = serif display + soft + `headings: 'editorial'`; pro tool = firm + compact (+ mono display for numbers); friendly
 consumer = tinted + rounded display + round. Every pairing is on pure gray: `gray` is never part of a pairing, and no template
 sets it, so an app keeps pure gray unless the person asks for a warmer or cooler one. A danger zone is the last pane of settings, neutral, with `<button class="s4-button" data-variant="tonal" data-color="error" data-dialog="confirm">`: never `data-color="error"` on the pane, never a filled red button. What an app can never change: filled (no outlines), no shadows, glass only

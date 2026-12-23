@@ -22,11 +22,11 @@ actions. Cards are content surfaces: always solid, never glass.
 
 | Attribute / part | Values | Default |
 |---|---|---|
-| `data-variant` | `elevated` (surface-container-low, level 1), `filled` (surface-container-highest); the old `outlined` is an alias that draws `filled` | `elevated` |
+| `data-variant` | `elevated` (surface-container-low: raised by its fill, never a shadow, decision 0017), `filled` (surface-container-highest); the old `outlined` is an alias that draws `filled` | `elevated` |
 | `.s4-card-media` | image, video or SVG area; takes the card's top corners (bottom corners when last). `--s4-card-media-ratio` sets the aspect ratio | 16 / 9 |
 | `.s4-card-body` | 16 padding; `.s4-card-title` (title-medium), `.s4-card-subhead` and `.s4-card-supporting` (body-medium, on-surface-variant) | — |
 | `.s4-card-actions` | buttons, end-aligned, 8 apart; pushed to the bottom in a grid of cards | — |
-| `a.s4-card`, `button.s4-card` | interactive card: state layer from base; hover raises elevated to level 2, filled to level 1 | — |
+| `a.s4-card`, `button.s4-card` | interactive card: the state layer from base answers hover and press (no shadow rises; every elevation level is flat, decision 0017) | — |
 | `disabled` / `aria-disabled="true"` | container at 38%, content on-surface at 38% | — |
 
 **When to use what:** **elevated** to lift a card off a busy page; **filled** for quiet grouping, and

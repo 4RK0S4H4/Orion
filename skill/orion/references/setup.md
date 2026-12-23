@@ -46,7 +46,7 @@ What each way is for:
 - **One self-contained HTML file** (only when asked for a single file): build the page with the normal links, then run
   `node <skill>/scripts/inline.mjs page.html` to inline the CSS, JS, icons and font. Run it again after edits.
 - **A fixed brand color** (decision 0063): write its brand file once, `node <skill>/scripts/brand.mjs --seed '#4c7a2a'
-  [--variant fidelity] [--surfaces tinted] --out brand.css`, and link it right after `orion.css` (it needs the same
+  [--variant fidelity] [--surfaces tinted] --out brand.css`, and link it right after Orion's stylesheet (whichever bundle the page loads; it needs the same
   `S4.theme` seed). The page then paints its brand on the first frame and loads no `m3color.js`. Regenerate it when the
   brand changes or Orion is updated. Templates with a brand carry theirs in `templates/brand/`.
 - **Never edit `orion.css` for one app.** Everything sits in `@layer s4.*`, so the app's own unlayered CSS wins; override
@@ -121,8 +121,11 @@ last destination. Keep one shell (`.s4-app`) per page. The shell writes its own 
 - Markup works without app code: `orion.js` wires every component on load and anything added later.
 - **Page width:** `data-width="reading"` (720) on `.s4-content` or a view for text, forms, settings and sign-in;
   `data-width="wide"` (1600) for tables, boards and editors; the default (1200) for dashboards.
-- **Two panes:** `.s4-split` (list-detail, the default) or `.s4-split[data-layout="supporting"]`: one pane at a time on
-  phones, side by side from 840. Don't hand-build split grids.
+- **Two panes:** `.s4-split` (list-detail, the default) or `.s4-split[data-layout="supporting"]`, side by side from 840.
+  Under 840 a list-detail split shows one pane at a time (opening an item adds a history entry, so Back returns to the
+  list); a supporting split stacks its supporting pane under the main pane. So on a phone a checkout's summary sits under
+  the step: keep what the person must see while acting (the total) in the step itself, such as the Pay button's words.
+  Don't hand-build split grids.
 - **The rail is side navigation:** rows with the label beside the icon; it shows labels by itself from 1200 and is one icon wide below that. Add a `[data-rail-toggle]` menu button (icon `menu`, a hamburger) when there are more than four destinations. Its `.s4-fab` is the app's main action as a solid button; while the open view shows a filled button of its own it steps down to elevated by itself (0070).
 - **Desktop apps and desktop-first tools:** `data-window data-density="auto"` on `.s4-app` (the window never scrolls as a page, controls are pointer-sized with a mouse), a `.s4-titlebar`, `data-shortcut="mod+n"` on primary actions with `<kbd class="s4-kbd"></kbd>` in their menu items, and `data-context-menu="id"` on rows. Never restyle components to make them smaller: density does it.
 - Read `patterns.md` for screen patterns (dashboard, list and detail, settings, forms, empty states, theming).

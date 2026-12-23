@@ -17,7 +17,7 @@
 <script>(function (k) { try { var t = JSON.parse(localStorage.getItem(k) || 'null'); if (t && t.mode && t.mode !== 'system') document.documentElement.dataset.theme = t.mode; } catch (e) {} })('fetch-theme');</script>
 <link rel="preload" href="inter-app.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="orion.core.min.css">
-<link rel="stylesheet" href="brand/chat.css?v=0afc89e">
+<link rel="stylesheet" href="brand/chat.css?v=73a4f2f">
 <style>
   /* Fetch's own layout and elements: tokens only, nothing restyles an Orion component */
   .ft-chat { display: grid; grid-template-columns: minmax(0, 46rem); gap: var(--s4-space-6); align-items: start; }
@@ -240,7 +240,7 @@
 <script src="orion.core.min.js"></script>
 <script>
 /* Fetch's brand: the tennis ball (fidelity keeps it chartreuse), pure grays, rounded display, lively motion (decisions 0055, 0056) */
-S4.theme.restore('fetch-theme', { mode: 'system', seed: '#c8e021', variant: 'fidelity', display: 'rounded', energy: 'lively' });
+S4.theme.restore('fetch-theme', { mode: 'system', seed: '#c8e021', variant: 'fidelity', display: 'rounded', energy: 'lively' }, { only: ['mode'] });
 
 (function () {
   var thread = document.getElementById('thread'), box = document.getElementById('msg'), typing = document.getElementById('ft-typing');

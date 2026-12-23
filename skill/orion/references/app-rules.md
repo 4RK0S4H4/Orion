@@ -52,7 +52,7 @@ Orion is a language, not a kit of parts: design the app from what it does, then 
 - A **FAB** only when one action dominates a screen (Add Bill); never two FABs.
 - Icon-only actions are icon buttons with `aria-label` and usually a `data-tooltip`. The tooltip, slider value chip, letter bubble, jump pill and chart readout are one small-glass family (decision 0102): one pill in three token heights (28, 36, 44); never size or shape one by hand.
 - **Tabs, button group or chips** (decision 0059): if it swaps what is on the screen, it is **tabs** (`.s4-tabs`, every tab with a `tabpanel`); if it changes a value or how the same thing is shown (Week / Month / Year on a chart, list or grid, units), it is a **connected button group** (`data-connected data-select="single|multi"`, 2 to 5 short options, the Ink Track, its selection the inverted neutral pill, decision 0111); if it narrows a collection and there can be many, it is **filter chips**. Never a button group with `aria-controls` panels, never tabs without panels: the page checker fails both.
-- A destructive answer is `data-variant="tonal" data-color="error"` (the error container, never a red slab) and Cancel is `tonal` (decision 0064); a per-row delete stays a plain icon button.
+- A destructive answer is `data-variant="tonal" data-color="error"` (the error container, never a red slab) and Cancel is `tonal` in a dialog (decision 0064: a question's answers stand side by side as equals). In a form, an expand or a floating panel, Cancel is `text` beside the filled main action, as every template writes it. Whatever opens a destructive question is tonal `error` too, never a filled red button. A per-row delete stays a plain icon button.
 
 ## Showing data
 
@@ -206,8 +206,8 @@ Request: "Add a screen to my expenses app listing this month's bills, with a way
     <span class="s4-num s4-title-large s4-emphasized">$4,459.13</span>
   </div>
   <div class="s4-chip-set" data-select="single" data-clearable aria-label="Filter bills">
-    <button class="s4-chip" data-type="filter" aria-pressed="false" type="button"><span class="s4-chip-check"></span>Due</button>
-    <button class="s4-chip" data-type="filter" aria-pressed="false" type="button"><span class="s4-chip-check"></span>Overdue</button>
+    <button class="s4-chip" data-type="filter" aria-pressed="false" type="button">Due</button>
+    <button class="s4-chip" data-type="filter" aria-pressed="false" type="button">Overdue</button>
   </div>
   <ul class="s4-list" data-style="segmented">
     <li class="s4-list-subheader">This Week <span class="s4-list-subtotal">$1,629.95</span></li>
@@ -225,7 +225,7 @@ Request: "Add a screen to my expenses app listing this month's bills, with a way
     <div class="s4-text-field"><input id="vendor"><label for="vendor">Vendor</label></div>
     <div class="s4-text-field"><span class="s4-text-field-affix" data-prefix>$</span><input id="amount" inputmode="decimal"><label for="amount">Amount</label></div>
   </div>
-  <div class="s4-sheet-actions"><button class="s4-button" data-variant="tonal" data-close="cancel" type="button">Cancel</button><button class="s4-button" data-close="save" type="button">Save Bill</button></div>
+  <div class="s4-sheet-actions"><button class="s4-button" data-variant="text" data-close="cancel" type="button">Cancel</button><button class="s4-button" data-close="save" type="button">Save Bill</button></div>
 </dialog>
 ```
 

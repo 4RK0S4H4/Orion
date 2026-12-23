@@ -25,7 +25,7 @@ Starts an action. Five variants, five sizes, round or square, with a shape morph
 <button class="s4-button" data-variant="tonal" type="button">Export</button>
 <button class="s4-button" data-variant="elevated" data-size="xs" type="button">Filter</button>
 <button class="s4-button" data-toggle aria-pressed="false" type="button">Autopay</button>
-<button class="s4-button" data-color="error" type="button">Delete All Data</button>
+<button class="s4-button" data-variant="tonal" data-color="error" type="button">Delete All Data</button>
 ```
 
 | Attribute | Values | Default |
@@ -1430,11 +1430,11 @@ actions. Cards are content surfaces: always solid, never glass.
 
 | Attribute / part | Values | Default |
 |---|---|---|
-| `data-variant` | `elevated` (surface-container-low, level 1), `filled` (surface-container-highest); the old `outlined` is an alias that draws `filled` | `elevated` |
+| `data-variant` | `elevated` (surface-container-low: raised by its fill, never a shadow, decision 0017), `filled` (surface-container-highest); the old `outlined` is an alias that draws `filled` | `elevated` |
 | `.s4-card-media` | image, video or SVG area; takes the card's top corners (bottom corners when last). `--s4-card-media-ratio` sets the aspect ratio | 16 / 9 |
 | `.s4-card-body` | 16 padding; `.s4-card-title` (title-medium), `.s4-card-subhead` and `.s4-card-supporting` (body-medium, on-surface-variant) | — |
 | `.s4-card-actions` | buttons, end-aligned, 8 apart; pushed to the bottom in a grid of cards | — |
-| `a.s4-card`, `button.s4-card` | interactive card: state layer from base; hover raises elevated to level 2, filled to level 1 | — |
+| `a.s4-card`, `button.s4-card` | interactive card: the state layer from base answers hover and press (no shadow rises; every elevation level is flat, decision 0017) | — |
 | `disabled` / `aria-disabled="true"` | container at 38%, content on-surface at 38% | — |
 
 **When to use what:** **elevated** to lift a card off a busy page; **filled** for quiet grouping, and
@@ -2378,7 +2378,7 @@ Inline confirm (the button turns into the question):
 <span class="s4-confirm" id="rm" hidden>
   <span class="s4-confirm-text">Remove this card?</span>
   <button class="s4-button" data-variant="text" data-size="s" type="button" data-confirm-close="">Keep</button>
-  <button class="s4-button" data-color="error" data-size="s" type="button" data-confirm-close="remove">Remove</button>
+  <button class="s4-button" data-variant="tonal" data-color="error" data-size="s" type="button" data-confirm-close="remove">Remove</button>
 </span>
 ```
 
@@ -3479,7 +3479,7 @@ not an app: no app shell, no nav bar. Big type is fluid and the space between se
 | `[data-period-<value>]` | Text shown for that period, on any element in the same section (or `[data-period-scope]`) | — |
 | `.s4-compare` | A comparison table; under 600 one plan column at a time, picked with its own connected button group (values 1…4; it changes which plan the same table shows, so it is a button group, not tabs) | `tbody[data-group]` starts a group with a `th scope="rowgroup"` row |
 | `.s4-cta` | Words and actions in a band | `data-align="center"` |
-| `.s4-site-signup` | An email field and a button on one line | — |
+| `.s4-site-signup` | An email field and a button on one line. Give the form `novalidate` and check the email on submit with the field's `data-error` (blog.html and landing.html do it in a few lines), or the browser shows its own bubble and the page checker warns (decision 0127); it is a row, so it does not take `.s4-form`'s column | — |
 | `.s4-site-index` > `li` > `.s4-site-index-row` | A numbered list of everything (all projects, past issues, an archive): `.s4-site-index-n`, `.s4-site-index-title`, `.s4-site-index-meta` (one or two spans), `.s4-site-index-year`. Meta under the title on a phone, its own columns from 840; rows hover with a rounded fill | — |
 | `.s4-post-featured`, `.s4-posts` > `.s4-post` | A featured post (cover + text) and a dated list (`.s4-post-meta`, `h3` link, sentence, tags); the section is a `.s4-kicker` (components/prose), the author line `.s4-post-byline` with names in `<b>` (small capitals where the face has them) | — |
 | `.s4-docs` | Docs page: `.s4-docs-bar` (phone), `.s4-docs-nav`, `.s4-docs-main`, `.s4-toc`, `.s4-docs-pager`. `data-theme="dark"` (or `data-accent`) on `.s4-docs-nav` makes a toned, rounded sidebar from 840 (decision 0060) | — |
@@ -4148,7 +4148,7 @@ chips in a chip set.
 |---|---|---|
 | `data-type` | `assist`, `filter`, `input`, `suggestion` | `assist` |
 | `aria-pressed` | filter chip state | `false` |
-| `data-elevated` | surface-container-low + level 1 shadow instead of the outline | — |
+| `data-elevated` | a fill one step above what it sits on (a tenth of the text color mixed into `surface-container-low`), so it stands off a page, a card or a pane in both modes; no shadow and no outline (decisions 0017, 0023) | — |
 | `disabled` / `aria-disabled="true"` | disabled | — |
 | `.s4-chip-set[data-select="single"]` | exactly one filter chip pressed | multi |
 | `.s4-chip-set[data-select="single"][data-clearable]` | at most one pressed: pressing the pressed chip clears it and none pressed means everything, so a set that narrows a collection needs no "All" chip and shows no accent fill at rest (decision 0070) | — |
@@ -4178,8 +4178,8 @@ assist chips for a related action ("Add to Calendar"); suggestion chips for like
 **Accessibility:** filter, assist and suggestion chips are `<button>`s (`aria-pressed` for filters); the remove control is
 its own button; 48dp touch targets; forced-colors mode draws borders.
 
-**Tokens:** `--s4-size-chip`, `--s4-shape-chip`, `--md-sys-color-secondary-container`, `outline-variant`,
-`surface-container-low`, `--md-sys-elevation-level1/2`, `--md-sys-typescale-label-large-*`,
+**Tokens:** `--s4-size-chip`, `--s4-shape-chip`, `--md-sys-color-secondary-container`,
+`surface-container-low`, `--md-sys-typescale-label-large-*`,
 `--md-sys-motion-spring-fast-spatial`, `--md-sys-state-*`.
 
 ---
@@ -5118,7 +5118,7 @@ opened. It **emerges** out of its button, or up from the bottom edge (Emerge, de
 **swipe down** (phones), Escape or Back puts it away, back into where it came from.
 
 ```html
-<button class="s4-button" data-color="error" data-dialog="confirm-delete">Delete Bill</button>
+<button class="s4-button" data-variant="tonal" data-color="error" data-dialog="confirm-delete">Delete Bill</button>
 <dialog class="s4-dialog" id="confirm-delete" aria-labelledby="cd-h">
   <span class="s4-icon s4-dialog-icon" data-icon="delete"></span>
   <h2 class="s4-dialog-headline" id="cd-h">Delete this bill?</h2>

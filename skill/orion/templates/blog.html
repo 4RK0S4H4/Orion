@@ -24,7 +24,7 @@
 <script>(function (k) { try { var t = JSON.parse(localStorage.getItem(k) || 'null'); if (t && t.mode && t.mode !== 'system') document.documentElement.dataset.theme = t.mode; } catch (e) {} })('tidewater-theme');</script>
 <link rel="preload" href="inter-site.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="orion.site.min.css">
-<link rel="stylesheet" href="brand/blog.css?v=cebf63e">
+<link rel="stylesheet" href="brand/blog.css?v=83dda5f">
 <style>
   /* ---------- Tidewater: the masthead, covers, the contents page, the section filter, back issues ---------- */
   /* a book serif sets a little looser and lighter than Inter's display steps */
@@ -257,7 +257,7 @@
         <h2 class="s4-site-title" id="news-h">The Slack Water Letter</h2>
         <p class="s4-site-lead">One email at each turn of the tide, four times a year: the new issue, a piece from the archive and a reader’s letter.</p>
       </div>
-      <form class="s4-site-signup" action="#subscribed" aria-label="Newsletter">
+      <form class="s4-site-signup" action="#subscribed" aria-label="Newsletter" novalidate>
         <div class="s4-text-field"><input id="blog-email" type="email" autocomplete="email" required><label for="blog-email">Email</label></div>
         <button class="s4-button" type="submit">Sign Up</button>
       </form>
@@ -292,7 +292,7 @@
 addEventListener('DOMContentLoaded', function () {
   /* the journal's brand: sea blue on pure grays, one book serif, soft corners, roomy, calm (0055, 0056) */
   var SERIF = "'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif";
-  S4.theme.restore('tidewater-theme', { mode: 'system', seed: '#1f4e66', variant: 'fidelity', corners: 'soft', energy: 'calm', display: SERIF, text: SERIF, headings: 'editorial' });
+  S4.theme.restore('tidewater-theme', { mode: 'system', seed: '#1f4e66', variant: 'fidelity', corners: 'soft', energy: 'calm', display: SERIF, text: SERIF, headings: 'editorial' }, { only: ['mode'] });
 
   /* filter the latest writing by section, in place; an empty section says so and offers the next step */
   var pick = document.getElementById('section-pick'), list = document.getElementById('posts'), empty = document.getElementById('posts-empty');
@@ -301,6 +301,17 @@ addEventListener('DOMContentLoaded', function () {
     var chip = pick.querySelector('.s4-chip[aria-pressed="true"]'), shown = 0;
     list.querySelectorAll(':scope > li').forEach(function (li) { var on = !chip || li.dataset.section === chip.value; li.hidden = !on; if (on) shown++; });
     list.hidden = !shown; empty.hidden = !!shown;
+  });
+  /* the newsletter form: novalidate, and its email is checked on submit with Orion's field error under the field, never the
+     browser's own bubble (decision 0127); typing a valid address takes the error away. The site bundle has no form script. */
+  document.querySelectorAll('form.s4-site-signup').forEach(function (form) {
+    var input = form.querySelector('input[type="email"]'), field = input.closest('.s4-text-field');
+    form.addEventListener('submit', function (e) {
+      if (input.validity.valid) { field.removeAttribute('data-error'); return; }
+      e.preventDefault();
+      field.setAttribute('data-error', input.value ? 'Enter an email address, like name@example.com.' : 'Enter your email address.');
+    });
+    input.addEventListener('input', function () { if (input.validity.valid) field.removeAttribute('data-error'); });
   });
 });
 </script>

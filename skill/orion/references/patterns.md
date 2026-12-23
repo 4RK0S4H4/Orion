@@ -104,7 +104,11 @@ Use the canonical layout (`references/components.md`, Layout), not a hand-made g
   `data-variant="tonal" data-color="error"` named by what it does ("Delete Account").
 - Appearance settings: see **Theme controls**.
 - **Many settings (a desktop tool):** the settings view is a `.s4-split` of categories (`role="listbox"` rows with
-  `data-split-open`) and a pane per category, as in `desktop-app.html`; the rows are still panes of segmented list rows.
+  `data-split-open`) and a pane per category, as in `desktop-app.html`. Switches and choices are segmented list rows, as
+  above. A setting whose control needs more room than a row's end (a slider, swatches, a tag field, a text field, long
+  help under the label) takes a two-column row instead, the label and its help on one side and the control on the other,
+  one column under 600: `desktop-app.html` draws it as its own `.pl-set-row` (an app piece, decision 0053). Keep one
+  form per pane: don't mix list rows and two-column rows in the same pane.
   A search above the categories finds a setting in any category: give each row a `data-words` list of the words people
   might type, and filter by hand (Orion has no settings search):
 
@@ -153,7 +157,7 @@ search.addEventListener('input', function () {
   submit, never while typing; set `data-error="Enter an amount above $0.00."`. Never move the cursor into a field, not
   even the first invalid one after a submit (decision 0049): the error is shown on the field and named in the form's
   status; the person taps the field.
-- Actions at the end, end-aligned: Cancel then the main action (filled), named by what it does ("Save Bill"). The
+- Actions at the end, end-aligned: Cancel (`data-variant="text"`) then the main action (filled), named by what it does ("Save Bill"). Only a dialog's Cancel is tonal (its answers are equals, decision 0064). The
   screen's one filled action rule applies (below): a form inside a page that already has a filled action uses tonal.
 - In a floating panel the same rules apply; the actions go in `.s4-sheet-actions` with `data-close` values, and the
   code handles `s4-close`. A form never goes in a dialog (decision 0064; the page checker fails it): a short one opens
