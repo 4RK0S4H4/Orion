@@ -58,7 +58,8 @@ S4.register('text-field', function (scope) {
       trigger.addEventListener('click', function () {
         if (c.disabled) return;
         build();   /* the picker always shows the select as it is now */
-        menu.style.minWidth = f.getBoundingClientRect().width + 'px';   /* at least the field's width; core's S4.position hangs it from the field */
+        var d = devicePixelRatio || 1;   /* at least the field's width, to a whole device pixel (its edge stays crisp, round 141); core's S4.position hangs it from the field */
+        menu.style.minWidth = Math.ceil(f.getBoundingClientRect().width * d - 0.01) / d + 'px';
         menu.hasAttribute('data-open') || menu.matches(':popover-open') ? S4.menu.close(menu) : S4.menu.open(menu, trigger);
       });
       /* the select-only combobox keys (decision 0076): Down, Up and Alt+Down open the list on the chosen option; Home, End and a letter

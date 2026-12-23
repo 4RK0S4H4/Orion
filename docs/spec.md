@@ -594,7 +594,9 @@ Do, then offer Undo, instead of "Are you sure?".
   menus (a button's, a select's, the Copy All As formats, a submenu beside its item), a rich tooltip, an anchored question
   (a dialog hung from its button, 600 wide and up) and the date picker. `S4.position` remembers the anchor and its options;
   core places every open layer again on each scroll (capture, passive) and resize event, which the browser sends once a frame.
-  Nothing is positioned by hand and a component never listens to scroll for this.
+  Nothing is positioned by hand and a component never listens to scroll for this. `S4.position` puts the layer on whole
+  device pixels, and a select's list takes its field's width rounded up to one, so the glass's one-pixel edge (0088) stays
+  one crisp line at rest and while Emerge holds it. [round 141]
 - **When the anchor leaves the screen** (outside the window or out of a scrolling pane it sits in) the layer gets
   `s4-anchor-out`: a menu and a rich tooltip close (focus goes back to the anchor without scrolling it, never to `<body>`);
   a question and the date picker keep following (they are held open by what they ask). A plain tooltip is not anchored: it

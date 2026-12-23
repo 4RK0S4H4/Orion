@@ -156,7 +156,10 @@
     var f = anchor._s4field && anchor._s4field.getBoundingClientRect();   /* text-field.js names the field */
     if (f) a = { left: f.left, right: f.right, top: a.top, bottom: a.bottom };
     var vw = root.clientWidth, vh = root.clientHeight;
-    var put = function (x, y) { popup.style.left = Math.max(m, Math.min(x, vw - m - p.width)) + 'px'; popup.style.top = Math.max(m, Math.min(y, vh - m - p.height)) + 'px'; };   /* kept inside the screen */
+    /* kept inside the screen, on whole device pixels: at a fraction the glass's one-pixel edge (0088) was drawn soft across two
+       and turned crisp once Emerge let go, a late change (round 141) */
+    var d = devicePixelRatio || 1, px = function (v) { return Math.round(v * d) / d + 'px'; };
+    var put = function (x, y) { popup.style.left = px(Math.max(m, Math.min(x, vw - m - p.width))); popup.style.top = px(Math.max(m, Math.min(y, vh - m - p.height))); };
     var rtl = getComputedStyle(anchor.nodeType === 1 ? anchor : root).direction === 'rtl';   /* the anchor may be a plain rectangle (date picker) */
     if (opts.side) {   /* beside the anchor (a submenu): at its inline end, flipped to the other side when there is no room */
       var pad = opts.inset || 0;
@@ -7776,7 +7779,8 @@ S4.register('text-field', function (scope) {
       trigger.addEventListener('click', function () {
         if (c.disabled) return;
         build();   /* the picker always shows the select as it is now */
-        menu.style.minWidth = f.getBoundingClientRect().width + 'px';   /* at least the field's width; core's S4.position hangs it from the field */
+        var d = devicePixelRatio || 1;   /* at least the field's width, to a whole device pixel (its edge stays crisp, round 141); core's S4.position hangs it from the field */
+        menu.style.minWidth = Math.ceil(f.getBoundingClientRect().width * d - 0.01) / d + 'px';
         menu.hasAttribute('data-open') || menu.matches(':popover-open') ? S4.menu.close(menu) : S4.menu.open(menu, trigger);
       });
       /* the select-only combobox keys (decision 0076): Down, Up and Alt+Down open the list on the chosen option; Home, End and a letter
