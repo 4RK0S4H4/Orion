@@ -40,6 +40,15 @@ sideways (keep the root's `scrollbar-gutter: stable`). A disabled pick on glass 
 `title=""` on an Orion control in an app (use `data-tooltip`), a plain `<form>` that leaves its messages to the browser's
 bubbles (use `.s4-form`), and a raw `<progress>`, `<meter>`, date, time or range input (use Orion's).
 
+The scrollbar and the selection (decision 0134, in the same 1280 pass): it fails a scroller whose scrollbar is not Orion's 10px
+room (an app's `scrollbar-color`, `scrollbar-width` or own `::-webkit-scrollbar` size brings the browser's bar back), a pane that
+scrolls up and down with no scrollbar at all, the pill under the pointer under 3:1 on what it sits on, a room that changes under
+the pointer, a pill that starts inside a rounded scroller's corner (set `--s4-scrollbar-clear: calc(<corner> / 2)` on a rounded
+scroller of your own), and selected words under 4.5:1 on their fill or a selection fill under 1.15:1 from what it sits on. Its
+lint fails a painted scrollbar track, every scrollbar hidden and a scrollbar room that grows on hover; it warns on
+`scrollbar-color` or `scrollbar-width: thin` in the app's CSS and on a `::selection` that is not the theme's selection tone.
+`data-scrollbar="system"` on a region is the way to the browser's own scrollbars on purpose.
+
 On a site page (`body.s4-site`) at 390 it fails anything you tap that is under 44 by 44 (a link inside running text
 aside; a button's 48px hit area counts) and a field with text under 16px, which Safari zooms into (decision 0121). It opens
 the header's menu and fails more than one filled action showing with it open: the menu never repeats a kept action (0070).

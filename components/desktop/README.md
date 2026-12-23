@@ -41,7 +41,7 @@ step out (under 600 or 840), the rail becomes the nav bar, and each list opens i
 
 | Class / attribute | What |
 |---|---|
-| `data-window` on `.s4-app` | The app fills the window and never scrolls as a page; the body and each pane scroll on their own. Thin scrollbars, arrow cursor on controls, chrome text can't be selected. |
+| `data-window` on `.s4-app` | The app fills the window and never scrolls as a page; the body and each pane scroll on their own. Orion's scrollbar pill (decision 0134), arrow cursor on controls, chrome text can't be selected. |
 | `data-density="auto"` (best on `<html>`, so menus and panels follow) | Pointer-sized controls where the pointer is a mouse (see `base/density.css`); `compact` forces it. |
 | `.s4-titlebar` | A title bar that drags the window (`app-region: drag`). Buttons, links, fields, the menu bar, tabs and anything with `data-no-drag` stay clickable. Hidden under 600. |
 | `data-variant="tabs"` on the title bar | The document tabs are the title bar (no title); the space around them drags. A browser-like document window. |
