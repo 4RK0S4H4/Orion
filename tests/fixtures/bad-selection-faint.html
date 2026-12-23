@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Known Bad: Selected Words You Cannot Read</title>
+<!-- Known-bad fixture (decision 0134). tests/checker.mjs expects the page checker to FAIL this page: its CSS paints selected text in the pane's own tone with outline-variant words, under 4.5:1 on their fill.
+     The page checker's 1280 pass shows the classic scrollbars of a desktop. Never "fix" it. -->
+<link rel="stylesheet" href="../../components/orion.css">
+<style>
+  ::selection { background: var(--md-sys-color-surface-container-low); color: var(--md-sys-color-outline-variant); }
+</style>
+</head>
+<body>
+<main style="padding: 16px; display: grid; gap: 16px; max-inline-size: 720px">
+  <h1 class="s4-headline-small">Vendors</h1>
+  <section class="s4-pane" aria-label="Notes">
+    <p>Pay the water bill by Friday; the city adds a late fee after the 15th.</p>
+    <p>Power Co. moved the due date to the 3rd.</p>
+  </section>
+</main>
+<script src="../../components/assets/icons.js"></script>
+<script src="../../components/orion.js"></script>
+</body>
+</html>

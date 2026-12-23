@@ -20,7 +20,7 @@
     padding: var(--s4-space-2);
     border: 0;
     border-radius: var(--s4-shape-menu);
-    --_s4-bar-clear: calc(var(--s4-shape-menu) / 2);   /* its scrollbar stops short of the corners (decision 0134) */
+    --s4-scrollbar-clear: calc(var(--s4-shape-menu) / 2);   /* its scrollbar stops short of the corners (decision 0134) */
     background: var(--md-sys-color-surface-container);
     --s4-surface-here: var(--md-sys-color-surface-container);
     color: var(--md-sys-color-on-surface);

@@ -90,6 +90,13 @@
                         question, a page shifting 15px between views with scrollbars on (decision 0127)
      bad-mono-place.html  in Mono, the nav highlight, the current step and the current page in the near-black of a pick (decision 0130)
      bad-glass-pick-disabled.html  a disabled pick on glass with dimmed on-surface words, dark on dark (decision 0127, GitHub #40)
+     bad-scrollbar-system / -hidden / -track / -grow / -faint / -corner.html  the browser's own scrollbar back (scrollbar-color),
+                        every scrollbar hidden, a painted track, a room that grows under the pointer, a pill under 3:1 under
+                        the pointer, a pill in a rounded corner (decision 0134)
+     bad-selection-faint.html / loud-selection-color.html  selected words under 4.5:1 on their fill; a selection not in the
+                        theme's selection tone (a warning, decision 0134)
+     loud-scrollbar-thin.html  scrollbar-width: thin, which turns Orion's pill off in Chromium (a warning; check:motion fails
+                        it as a component would, decision 0134)
      loud-title-tooltip / loud-native-bubble / loud-native-controls.html  title="" on Orion controls, a plain form with the
                         browser's bubbles, a raw progress and meter (warnings, decision 0127)
      bad-button-sharp.html  a square button and a pressed toggle with 0px corners (button.css's old custom-property cycle; 0023)
@@ -263,6 +270,14 @@ const CASES = [
   ['bad-autofill-box.html', /the field "Email" does not keep its own fill when the browser fills it[^\n]*\(autofill box\)/, 'a field that shows the browser\'s autofill square (decision 0127)'],
   ['bad-modal-scroll.html', /the page behind a modal dialog scrolls \(\d+ -> \d+px[^\n]*\(modal scroll\)/, 'a page that scrolls behind its question (decision 0127)'],
   ['bad-scroll-shift.html', /\[1280-light, view "bills"\] the page shifts sideways when the view changes[^\n]*\(scroll shift\)/, 'a page that shifts sideways when a scrollbar comes (decision 0127)'],
+  ['bad-scrollbar-system.html', /section\.s4-pane\.sb-list's scrollbar is \d+px, not Orion's 10px pill[^\n]*\(scrollbar system\)/, 'a pane whose scrollbar-color brings the browser\'s own scrollbar back (decision 0134)'],
+  ['bad-scrollbar-hidden.html', /section\.s4-pane\.sb-list scrolls up and down with no scrollbar at all[^\n]*\(scrollbar hidden\)/, 'a pane that scrolls with no scrollbar (decision 0134)'],
+  ['bad-scrollbar-hidden.html', /every scrollbar hidden/, 'a page whose CSS hides every scrollbar (decision 0134)'],
+  ['bad-scrollbar-track.html', /a scrollbar has no track/, 'a scrollbar with a painted track (decision 0134)'],
+  ['bad-scrollbar-grow.html', /a scrollbar's room that grows under the pointer/, 'a scrollbar whose room grows under the pointer (decision 0134)'],
+  ['bad-scrollbar-faint.html', /section\.s4-pane\.sb-list's scrollbar pill under the pointer is [\d.]+:1[^\n]*\(scrollbar faint\)/, 'a scrollbar pill under 3:1 under the pointer (decision 0134)'],
+  ['bad-scrollbar-corner.html', /section\.sb-box's scrollbar reaches into its rounded corner \(28px\)[^\n]*\(scrollbar corner\)/, 'a scrollbar in a rounded corner (decision 0134)'],
+  ['bad-selection-faint.html', /selected words in p "[^"]*" are [\d.]+:1 on their fill[^\n]*\(selection faint\)/, 'selected words under 4.5:1 on their fill (decision 0134)'],
   ['bad-glass-pick-disabled.html', /the disabled, selected row "Joint Checking" has its words only [\d.]+:1 on its solid pick on glass, dark on dark/, 'a disabled pick on glass with dark words on its dark fill (decision 0127, GitHub #40)'],
   ['bad-lean-date.html', /lean bundle: the page uses <input type="date"> in a text field \(the date picker\) but does not link orion\.inputs\.min\.css/, 'a date field on the lean core without the inputs pack (round 138)'],
   ['bad-site-gap.html', /unknown class \.s4-rating on [^\n]*nothing in Orion or the page defines it/, 'a site part the site bundle lacks (round 138)'],
@@ -334,6 +349,8 @@ const WARN_CASES = [
   ['loud-title-tooltip.html', /2 Orion controls carry a title=""[^\n]*\(title tooltip\)/, 'Orion controls with the browser\'s title tooltip (decision 0127)'],
   ['loud-native-bubble.html', /form#nb-form is a plain form with input#nb-name[^\n]*\(native bubble\)/, 'a plain form that leaves its messages to the browser (decision 0127)'],
   ['loud-native-controls.html', /2 native controls \(progress#nc-progress, meter#nc-meter\)[^\n]*\(native control\)/, 'a raw progress and meter (decision 0127)'],
+  ['loud-scrollbar-thin.html', /\.sb-note → scrollbar-width: thin: in Chromium this turns Orion's scrollbar off/, 'a thin standard scrollbar that turns Orion\'s pill off (decision 0134)'],
+  ['loud-selection-color.html', /selected text in p "[^"]*" is [^\n]*not the theme's selection tone[^\n]*\(selection color\)/, 'a selection that is not the theme\'s selection tone (decision 0134)'],
 ];
 const warned = {};
 {
@@ -373,6 +390,8 @@ const inkSize = spawnSync(process.execPath, [join(root, 'scripts/check-motion.mj
 expect(inkSize.status === 1 && /bad-ink-size\.html:\d+  "inline-size" does not belong to the ink pattern/.test(inkSize.stderr), `check:motion fails a highlight that slides by its size (Ink moves by transform alone, decision 0126; exit ${inkSize.status})`);
 const hasNameless = spawnSync(process.execPath, [join(root, 'scripts/check-motion.mjs'), join(root, 'tests/fixtures/bad-has-nameless.html')], { encoding: 'utf8' });
 expect(hasNameless.status === 1 && (hasNameless.stderr.match(/bad-has-nameless\.html:\d+  .*names nothing/g) || []).length === 2, `check:motion fails a :has() selector whose subject or last part names nothing, both rules (it restyles whole subtrees, decision 0126; exit ${hasNameless.status})`);
+const thinBar = spawnSync(process.execPath, [join(root, 'scripts/check-motion.mjs'), join(root, 'tests/fixtures/loud-scrollbar-thin.html')], { encoding: 'utf8' });
+expect(thinBar.status === 1 && /loud-scrollbar-thin\.html:\d+  scrollbar-width: thin: turns Orion's scrollbar off/.test(thinBar.stderr), `check:motion fails a component's scrollbar-width: thin, which turns Orion's scrollbar off in Chromium (decision 0134)`);
 const hasRoot = spawnSync(process.execPath, [join(root, 'scripts/check-motion.mjs'), join(root, 'tests/fixtures/bad-has-root.html')], { encoding: 'utf8' });
 expect(hasRoot.status === 1 && (hasRoot.stderr.match(/bad-has-root\.html:\d+  .*on the root or body/g) || []).length === 2, `check:motion fails a :has() on the root or body over its descendants, both rules, and passes the child chain (decision 0127; exit ${hasRoot.status})`);
 const clipGood = spawnSync(process.execPath, [join(root, 'scripts/check-clipboard.mjs'), join(root, 'tests/fixtures/ok-clipboard-library.html'), join(root, 'tests/fixtures/ok-clipboard-minified.html')], { encoding: 'utf8' });
@@ -428,7 +447,7 @@ for (const [key, val] of Object.entries(BAD)) {
     const K = S4.theme.keys, D = S4.theme.dials, h = document.documentElement, out = { missing: [], refused: [], unwritten: [], unread: [] };
     for (const a of Object.keys(D)) if (!Object.values(K).includes(a)) out.missing.push(a);
     const site = document.body.classList.contains('s4-site'); document.body.classList.add('s4-site');   /* roomy density is a site's (issue 164) */
-    const reset = { mode: 'system', contrast: 0, corners: 'round', gray: 'pure', page: 'plain', energy: 'standard', scale: 'default', headings: 'default', density: 'comfortable', buttons: 'filled', cards: 'elevated', lists: 'plain', rail: 'auto', displayWeight: 'semibold', display: 'inter', text: 'inter', variant: 'auto', surfaces: 'neutral' };
+    const reset = { mode: 'system', contrast: 0, corners: 'round', gray: 'pure', page: 'plain', energy: 'standard', scale: 'default', headings: 'default', density: 'comfortable', buttons: 'filled', cards: 'elevated', lists: 'plain', rail: 'auto', scrollbar: 'orion', displayWeight: 'semibold', display: 'inter', text: 'inter', variant: 'auto', surfaces: 'neutral' };
     for (const [key, attr] of Object.entries(K)) {
       if (key === 'seed') continue;
       for (const v of D[attr] || []) {

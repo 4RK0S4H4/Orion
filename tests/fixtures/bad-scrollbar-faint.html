@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Known Bad: A Scrollbar Pill Too Faint to Find</title>
+<!-- Known-bad fixture (decision 0134). tests/checker.mjs expects the page checker to FAIL this page: its CSS paints the pill under the pointer at 14% of the text color, about 1.2:1 on the pane, where something you drag needs 3:1.
+     The page checker's 1280 pass shows the classic scrollbars of a desktop. Never "fix" it. -->
+<link rel="stylesheet" href="../../components/orion.css">
+<style>
+  .sb-list { block-size: 360px; overflow: auto; }
+  .sb-list::-webkit-scrollbar-thumb:hover { background-color: color-mix(in srgb, var(--md-sys-color-on-surface) 14%, transparent); }
+</style>
+</head>
+<body>
+<main style="padding: 16px; display: grid; gap: 16px; max-inline-size: 720px">
+  <h1 class="s4-headline-small">Vendors</h1>
+  <section class="s4-pane sb-list" aria-label="Vendors">
+    <ul class="s4-list">
+      <li><div class="s4-list-item"><span class="s4-list-content"><span class="s4-list-headline">Iron Mountain</span></span></div></li>
+      <li><div class="s4-list-item"><span class="s4-list-content"><span class="s4-list-headline">Water Utility</span></span></div></li>
+      <li><div class="s4-list-item"><span class="s4-list-content"><span class="s4-list-headline">Power Co.</span></span></div></li>
+      <li><div class="s4-list-item"><span class="s4-list-content"><span class="s4-list-headline">Slack</span></span></div></li>
+      <li><div class="s4-list-item"><span class="s4-list-content"><span class="s4-list-headline">Office Depot</span></span></div></li>
+      <li><div class="s4-list-item"><span class="s4-list-content"><span class="s4-list-headline">City Gas</span></span></div></li>
+      <li><div class="s4-list-item"><span class="s4-list-content"><span class="s4-list-headline">FedEx</span></span></div></li>
+      <li><div class="s4-list-item"><span class="s4-list-content"><span class="s4-list-headline">Verizon</span></span></div></li>
+      <li><div class="s4-list-item"><span class="s4-list-content"><span class="s4-list-headline">Staples</span></span></div></li>
+      <li><div class="s4-list-item"><span class="s4-list-content"><span class="s4-list-headline">Cintas</span></span></div></li>
+      <li><div class="s4-list-item"><span class="s4-list-content"><span class="s4-list-headline">Adobe</span></span></div></li>
+      <li><div class="s4-list-item"><span class="s4-list-content"><span class="s4-list-headline">Comcast</span></span></div></li>
+      <li><div class="s4-list-item"><span class="s4-list-content"><span class="s4-list-headline">Uline</span></span></div></li>
+      <li><div class="s4-list-item"><span class="s4-list-content"><span class="s4-list-headline">Grainger</span></span></div></li>
+      <li><div class="s4-list-item"><span class="s4-list-content"><span class="s4-list-headline">Waste Pro</span></span></div></li>
+      <li><div class="s4-list-item"><span class="s4-list-content"><span class="s4-list-headline">Zoom</span></span></div></li>
+      <li><div class="s4-list-item"><span class="s4-list-content"><span class="s4-list-headline">Dropbox</span></span></div></li>
+      <li><div class="s4-list-item"><span class="s4-list-content"><span class="s4-list-headline">Sysco</span></span></div></li>
+    </ul>
+  </section>
+</main>
+<script src="../../components/assets/icons.js"></script>
+<script src="../../components/orion.js"></script>
+</body>
+</html>

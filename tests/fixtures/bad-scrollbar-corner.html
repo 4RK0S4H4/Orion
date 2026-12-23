@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Known Bad: A Scrollbar in a Rounded Corner</title>
+<!-- Known-bad fixture (decision 0134). tests/checker.mjs expects the page checker to FAIL this page: a rounded box of the page's own scrolls with no --s4-scrollbar-clear, so its pill starts inside the curve of its 28px corner.
+     The page checker's 1280 pass shows the classic scrollbars of a desktop. Never "fix" it. -->
+<link rel="stylesheet" href="../../components/orion.css">
+<style>
+  .sb-box { block-size: 360px; overflow: auto; padding: 8px; border-radius: var(--md-sys-shape-corner-extra-large); background: var(--md-sys-color-surface-container); }
+</style>
+</head>
+<body>
+<main style="padding: 16px; display: grid; gap: 16px; max-inline-size: 720px">
+  <h1 class="s4-headline-small">Vendors</h1>
+  <section class="sb-box" aria-label="Vendors">
+    <ul class="s4-list">
+      <li><div class="s4-list-item"><span class="s4-list-content"><span class="s4-list-headline">Iron Mountain</span></span></div></li>
+      <li><div class="s4-list-item"><span class="s4-list-content"><span class="s4-list-headline">Water Utility</span></span></div></li>
+      <li><div class="s4-list-item"><span class="s4-list-content"><span class="s4-list-headline">Power Co.</span></span></div></li>
+      <li><div class="s4-list-item"><span class="s4-list-content"><span class="s4-list-headline">Slack</span></span></div></li>
+      <li><div class="s4-list-item"><span class="s4-list-content"><span class="s4-list-headline">Office Depot</span></span></div></li>
+      <li><div class="s4-list-item"><span class="s4-list-content"><span class="s4-list-headline">City Gas</span></span></div></li>
+      <li><div class="s4-list-item"><span class="s4-list-content"><span class="s4-list-headline">FedEx</span></span></div></li>
+      <li><div class="s4-list-item"><span class="s4-list-content"><span class="s4-list-headline">Verizon</span></span></div></li>
+      <li><div class="s4-list-item"><span class="s4-list-content"><span class="s4-list-headline">Staples</span></span></div></li>
+      <li><div class="s4-list-item"><span class="s4-list-content"><span class="s4-list-headline">Cintas</span></span></div></li>
+      <li><div class="s4-list-item"><span class="s4-list-content"><span class="s4-list-headline">Adobe</span></span></div></li>
+      <li><div class="s4-list-item"><span class="s4-list-content"><span class="s4-list-headline">Comcast</span></span></div></li>
+      <li><div class="s4-list-item"><span class="s4-list-content"><span class="s4-list-headline">Uline</span></span></div></li>
+      <li><div class="s4-list-item"><span class="s4-list-content"><span class="s4-list-headline">Grainger</span></span></div></li>
+      <li><div class="s4-list-item"><span class="s4-list-content"><span class="s4-list-headline">Waste Pro</span></span></div></li>
+      <li><div class="s4-list-item"><span class="s4-list-content"><span class="s4-list-headline">Zoom</span></span></div></li>
+      <li><div class="s4-list-item"><span class="s4-list-content"><span class="s4-list-headline">Dropbox</span></span></div></li>
+      <li><div class="s4-list-item"><span class="s4-list-content"><span class="s4-list-headline">Sysco</span></span></div></li>
+    </ul>
+  </section>
+</main>
+<script src="../../components/assets/icons.js"></script>
+<script src="../../components/orion.js"></script>
+</body>
+</html>

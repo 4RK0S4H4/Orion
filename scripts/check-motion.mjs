@@ -11,6 +11,7 @@
      Docs - every pattern token is described in docs/foundations/motion.md and used somewhere.
      Speed - a :has() selector names its subject and its last part (decision 0126: one that names nothing restyles whole subtrees).
      Speed - no :has() on html, :root or body over their descendants (decision 0127: the whole page under every :has() change).
+     Parts - no component writes scrollbar-color or a scrollbar-width but none (decision 0134: it turns Orion's scrollbar off).
    Covers components/, demo/, templates/, the hub and the review lab kit (the tokens page plays raw springs on purpose). No dependencies. */
 import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -86,6 +87,13 @@ function checkCss(file, raw, offset = 0) {
         else used.add(mm[2]);
       }
     }
+  }
+  /* Parts (decision 0134): in Chromium any scrollbar-color, or a scrollbar-width other than none, turns Orion's scrollbar off
+     for that element (and scrollbar-color for everything inside it); a component never writes one (base.css draws every
+     scrollbar; rows that scroll sideways hide theirs with scrollbar-width: none) */
+  if (file.startsWith('components/') || only.length) for (const m of css.matchAll(/(?<![\w-])(scrollbar-color\s*:(?!\s*auto\b)[^;{}]+|scrollbar-width\s*:(?!\s*none\b)[^;{}]+)/g)) {
+    if (/^components\/(base\/base\.css|orion\.tokens\.min\.css)$/.test(file)) continue;   /* Firefox's own paint, behind @supports not selector(::-webkit-scrollbar) */
+    bad(file, at(m.index), `${m[1].trim()}: turns Orion's scrollbar off in Chromium (and scrollbar-color inside it too); base.css draws every scrollbar, a row that scrolls sideways hides its own with scrollbar-width: none (decision 0134)`);
   }
   for (const m of css.matchAll(/var\(--(md-sys|s4)-motion-spring-[a-z-]+\)/g)) bad(file, at(m.index), `${m[0]}: components use pattern tokens (--s4-motion-<pattern>), not springs`);
   for (const m of css.matchAll(/\bcubic-bezier\(|\bsteps\(/g)) bad(file, at(m.index), `${m[0]}…): no hand-made easings`);
