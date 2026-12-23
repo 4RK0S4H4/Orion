@@ -68,14 +68,16 @@ index, to the next post) are site links, never an app bar's Back.
 ## A site page with an app part
 
 The site bundle is a fixed set (above) and takes no pack on top: the packs are built against the lean core. A page that
-needs a part the site bundle lacks (a rating, a pane, `.s4-states`, a dialog, a chart) has two ways:
+needs a part the site bundle lacks (a rating, a pane, `.s4-states`, a dialog, a chart) has two ways, and the checker
+accepts both:
 
-- **Lean (prefer it):** link `orion.core.min.css` and `.js`, the `sitekit` pack (the website kit for a page on core) and
-  the part's own pack, in place of the site bundle. `node <skill>/scripts/packs.mjs page.html` prints the exact tags, and
-  the page checker's lean-bundle check proves the list. Keep `icons-site.js` (with `icons-solar.js` beside it) and preload
-  `inter-app.woff2`, which core's stylesheet names. Where several pages need app parts, put every page of the site on core
-  and sitekit, so the site shares one stylesheet and one font file.
-- **Full:** `orion.min.css` and `orion.min.js` with `icons.js` and `inter-variable.woff2`: simplest, and the heaviest
-  (about 200 KB gzip against the site bundle's 141). For a prototype, or a page with many app parts.
+- **Full (the default answer):** `orion.min.css` and `orion.min.js` with `icons.js` and `inter-variable.woff2`, in place of
+  the site bundle. `node <skill>/scripts/packs.mjs page.html` on a site page names the parts the site bundle lacks and
+  says this. Simplest, and the heaviest (about 200 KB gzip against the site bundle's 141).
+- **Lean (lighter):** `orion.core.min.css` and `.js`, the `sitekit` pack (the website kit for a page on core) and the
+  part's own pack. On a page that links core, `packs.mjs` prints the exact packs, and the page checker's lean-bundle check
+  proves the list. Keep `icons-site.js` (with `icons-solar.js` beside it) and preload `inter-app.woff2`, which core's
+  stylesheet names. Where several pages of a site need app parts, put them all on core and `sitekit`, so the site shares
+  one stylesheet and one font file.
 
 Never link a pack beside the site bundle, and never mix bundles on one page.

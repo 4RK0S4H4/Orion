@@ -37,7 +37,9 @@ written down.
    `data-cmd-plain`, `paletteLabel`, Banner tones, week icon labels, percent scale, the date picker's pack, readiness
    on `DOMContentLoaded`, `data-detail-title`.
 5. **Installed apps:** the sample service worker, PNG icons for iOS, `theme_color` from the brand file's surface.
-6. **Sites:** a post pattern, a site page with an app part, every token in `tokens.md`, the Card docs' pane advice.
+6. **Sites:** a post pattern; a site page with an app part, agreeing with round 138's `packs.mjs` (the full bundle is the
+   answer it prints; core plus `sitekit` and the part's pack is the lighter way the checker also accepts, written down as
+   such, an owner question below); every token in `tokens.md`; the Card docs' pane advice.
 7. SKILL.md's chat row links patterns.md's "Messages beside their conversations".
 
 ## Not done here

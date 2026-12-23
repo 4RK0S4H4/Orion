@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Known Bad: A Site Part the Site Bundle Lacks</title>
+<!-- Known-bad fixture (round 138, GitHub #40). A website on the site bundle that shows a star rating, which the site bundle
+     does not have (references/sites.md: an app part on a site loads orion.min.css and orion.min.js). tests/static.mjs
+     expects packs.mjs to say so and exit 1, and the page checker (no browser) to name the class nothing defines. -->
+<link rel="stylesheet" href="../../components/orion.site.min.css">
+</head>
+<body class="s4-site">
+<main id="main">
+  <section class="s4-site-section"><h1 class="s4-hero-title">Books</h1>
+    <div class="s4-rating" role="img" aria-label="4 of 5 stars" data-value="4"></div>
+  </section>
+</main>
+<script src="../../components/assets/icons-site.js" defer></script>
+<script src="../../components/orion.site.min.js" defer></script>
+</body>
+</html>

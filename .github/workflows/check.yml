@@ -15,7 +15,8 @@ permissions:
 
 # Round 0084: the same checks, as strict as before, run in parallel.
 #   plan                                   decides the path: full, or the quick path for lab and docs-only pushes
-#   tokens                                 npm run check (always)
+#   tokens                                 npm run check (always), and the skill's scripts with no Playwright (test:static)
+#   checker-no-browser                     the page checker with Playwright but no Chromium, in a container (always; round 138)
 #   suite-chromium (1..4)                  the production suite in Chromium, a quarter each (tests/suite.mjs --shard=i/4)
 #   site-pages, site-checker, site-misc    test:pages, test:checker and test:builds, then back, regress, upgrade, network
 #   suite-webkit (1..4), suite-firefox     the production suite and the reach passes, a quarter each (round 0120: four, and
@@ -108,6 +109,28 @@ jobs:
       - run: npm run check
       # The suite's shards cover every page run exactly once (no browser needed)
       - run: npm run test:shard
+      # The skill's scripts with no Playwright at all (round 138, GitHub #40): the page checker's static half, its one line
+      # naming the browser checks it skipped, packs.mjs and upgrade.mjs --init
+      - run: npm run test:static
+        env:
+          S4_EXPECT_NO_BROWSER: '1'
+
+  # The page checker where Playwright is installed but no Chromium is (round 138, GitHub #40): the sandbox an app session
+  # builds in. A container with no browser in it (the runner itself has a system Chrome the checker would find), Playwright's
+  # package without its browsers, PLAYWRIGHT_BROWSERS_PATH an empty folder. tests/static.mjs fails if a Chromium can start.
+  checker-no-browser:
+    runs-on: ubuntu-latest
+    container: node:22-slim
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm install --no-save playwright@1.63.0
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+      - run: mkdir -p /tmp/no-browsers && npm run test:static
+        env:
+          S4_EXPECT_NO_BROWSER: '1'
+          PLAYWRIGHT_BROWSERS_PATH: /tmp/no-browsers
 
   # The production suite (issue 41): every component page, template and the showcase, used like a person would,
   # in Chromium, phone and desktop, in four shards that together run exactly what one run did (tests/shard.mjs proves it).
@@ -165,6 +188,7 @@ jobs:
           browser: chromium
       - run: npm run test:checker
       - run: npm run test:builds   # five apps built with only the skill stay checker-clean (round 125, GitHub #26)
+      - run: npm run test:static   # with a browser here: the static half, and the browser pass runs (round 138)
       - uses: actions/upload-artifact@v4
         if: failure()
         with:

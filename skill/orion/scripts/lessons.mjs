@@ -60,7 +60,7 @@ export function tokenProblems(sheets, known) {
       const name = m[1]; if (!NAMESPACE.test(name) || /-$/.test(name) || known.has(name) || mine.has(name) || seen.has(where + name)) continue;
       seen.add(where + name);
       const near = nearest(name, known);
-      out.push(`${where}: var(${name}${m[2] ? ', …' : ''}) is a token Orion does not define${m[2] ? '; the fallback hides it, so the page quietly uses the fallback and nothing says so' : '; it resolves to nothing'}${near ? ` (did you mean ${near}?)` : ''}. The tokens are in tokens/tokens.css; an app's own take its own prefix (--mp-…) and are declared in its own CSS (decision 0104)`);
+      out.push(`${where}: var(${name}${m[2] ? ', …' : ''}) is a token Orion does not define${m[2] ? '; the fallback hides it, so the page quietly uses the fallback and nothing says so' : '; it resolves to nothing'}${near ? ` (did you mean ${near}?)` : ''}. The tokens are listed in references/tokens.md (tokens/tokens.css in the Orion repo); an app's own take its own prefix (--mp-…) and are declared in its own CSS (decision 0104)`);
     }
     for (const name of declared(own)) {
       if (!NAMESPACE.test(name) || /-$/.test(name) || known.has(name) || seen.has(where + 'decl' + name)) continue;

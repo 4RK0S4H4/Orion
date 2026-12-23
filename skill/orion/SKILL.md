@@ -104,7 +104,8 @@ node <skill>/scripts/check.mjs page.html
 
 It loads the page as a 390px dark phone and a 1280px light desktop (every view), and fails what breaks a rule it can
 see: contrast as rendered (glass too), sideways scroll, unknown icons and classes, hex colors, raw durations, shadows,
-invented tokens, dialogs that don't ask, words split mid-motion. It warns on a second filled action. What each message
+invented tokens, dialogs that don't ask, words split mid-motion. It warns on a second filled action. With no browser it
+still runs the checks that need none, names what it skipped and exits 3 (`--static`: only those). What each message
 means and what it cannot see: `references/checker.md`.
 
 ### 5. Fix what it reports

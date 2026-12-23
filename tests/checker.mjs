@@ -114,6 +114,11 @@
      loud-pieces.html   a heading row with two actions, one tonal, and a broken picture outside a fallback frame (warnings, 0107)
      bad-chart-hand.html  a column chart drawn by hand in SVG with its series in fixed hex colors (decision 0118)
      bad-chart-no-table.html  a chart that drops its table and names none elsewhere (decision 0118)
+     bad-lean-date.html  a date field in a text field on the lean core without the inputs pack, its date picker (round 138)
+     bad-site-gap.html   a website on the site bundle that shows a star rating, which the site bundle lacks (round 138)
+     ok-lean-reading.html, ok-lean-packs.html  known-good: an app's own data-today and data-chart, pack names in comments,
+                        data-icons on a switch and a week strip, a date field that uses the inputs pack: no lean bundle
+                        message, written or rendered (round 138; tests/static.mjs proves the same with no browser)
    Usage: node tests/checker.mjs */
 import { spawnSync } from 'node:child_process';
 import { pool } from './pool.mjs';
@@ -259,6 +264,8 @@ const CASES = [
   ['bad-modal-scroll.html', /the page behind a modal dialog scrolls \(\d+ -> \d+px[^\n]*\(modal scroll\)/, 'a page that scrolls behind its question (decision 0127)'],
   ['bad-scroll-shift.html', /\[1280-light, view "bills"\] the page shifts sideways when the view changes[^\n]*\(scroll shift\)/, 'a page that shifts sideways when a scrollbar comes (decision 0127)'],
   ['bad-glass-pick-disabled.html', /the disabled, selected row "Joint Checking" has its words only [\d.]+:1 on its solid pick on glass, dark on dark/, 'a disabled pick on glass with dark words on its dark fill (decision 0127, GitHub #40)'],
+  ['bad-lean-date.html', /lean bundle: the page uses <input type="date"> in a text field \(the date picker\) but does not link orion\.inputs\.min\.css/, 'a date field on the lean core without the inputs pack (round 138)'],
+  ['bad-site-gap.html', /unknown class \.s4-rating on [^\n]*nothing in Orion or the page defines it/, 'a site part the site bundle lacks (round 138)'],
 ];
 const ran = {};
 console.log('known-bad pages fail the page checker');
@@ -342,6 +349,12 @@ for (const [file, re, what] of WARN_CASES) {
   expect(!/orion\.data\.min\.\* is linked but nothing/.test(r.stdout), 'loud-lean-packs.html: a pack whose markup a script renders is not called unused (decision 0104)');
 }
 expect(warned['loud-beside.html'] && !/"Quiet (Tonal|Text)"/.test(warned['loud-beside.html'].stdout), 'loud-beside.html: neutral buttons are not warned about');
+/* round 138: what the lean check must not count, read written and rendered (the same pages pass tests/static.mjs with no browser) */
+for (const ok of ['ok-lean-reading.html', 'ok-lean-packs.html']) {
+  const g = spawnSync(process.execPath, [join(root, 'skill/orion/scripts/check.mjs'), join(root, 'tests/fixtures', ok), '--out', join(root, 'tests/out/checker')], { encoding: 'utf8', timeout: 120000 });
+  const lean = g.stdout.split('\n').filter((l) => /lean bundle|icon set/.test(l));
+  expect(!lean.length && g.status !== 3, `${ok}: no lean bundle message with the browser pass (exit ${g.status}${lean.length ? ': ' + lean.join(' | ').slice(0, 200) : ''})`);
+}
 expect(warned['loud-title-case.html'] && !/"Sign In Again"/.test(warned['loud-title-case.html'].stdout), 'loud-title-case.html: a word that belongs to its verb (Sign In) is not warned about');
 
 /* 1c. the repo-wide clipboard lint, and the reach passes that need a known-bad page (decision 0073) */

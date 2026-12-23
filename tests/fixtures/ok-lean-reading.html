@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Known Good: What the Lean Check Must Not Count</title>
+<!-- Known-good fixture (round 138, GitHub #40). A lean page on the core alone. tests/static.mjs (no browser) and
+     tests/checker.mjs (the browser pass) expect no "lean bundle" message: the app's own calendar grid carries its own
+     data-today and its own chart tile its own data-chart (no .s4-month, no .s4-chart: neither needs a pack), and
+     class names and attributes of packs appear only inside comments (HTML, CSS, JavaScript line and block comments). A
+     switch draws its check with data-icons, which is not an icon set switch, so icons-app.js is right. -->
+<link rel="stylesheet" href="../../components/orion.core.min.css">
+<style>
+  /* the rating stars (.s4-rating) and the board (.s4-board) are not on this page */
+  .ol-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--s4-space-1); }
+  .ol-day[data-today] { background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); }
+</style>
+</head>
+<body>
+<main class="s4-content" style="padding: 16px">
+  <h1 class="s4-headline-medium">December</h1>
+  <!-- a .s4-month would need the data pack; this grid is the app's own -->
+  <div class="ol-grid" id="ol-grid" role="group" aria-label="December"></div>
+  <p class="ol-tile" data-chart="mine">Spending is lower than last week.</p>
+  <label class="s4-switch" data-icons>Remind Me<input type="checkbox" role="switch"><span class="s4-switch-track"><span class="s4-switch-handle"></span></span></label>
+</main>
+<script src="../../components/assets/icons-app.js"></script>
+<script src="../../components/orion.core.min.js"></script>
+<script>
+  // the day buttons carry data-today, as calendar.html's do; S4.month.set is not called here
+  /* a .s4-date-picker-field or S4.table would need a pack: neither is used */
+  const re = /['"]\/\//;   // a regular expression with quotes and slashes in it: data-marks s4-chip-set S4.palette
+  const grid = document.getElementById('ol-grid'), today = 24;
+  for (let d = 1; d <= 31; d++) grid.insertAdjacentHTML('beforeend', '<button class="s4-button ol-day" type="button" data-color="neutral"' + (d === today ? ' data-today' : '') + '>' + d + '</button>');
+  void re;
+</script>
+</body>
+</html>

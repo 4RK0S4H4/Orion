@@ -26,10 +26,14 @@ means the steps below, with no guesswork.
 ```
 
   `load` says how Orion arrives: vendored `files` (paths in the app) or `urls`, which always name an exact release
-  (`https://4rk0s4h4.github.io/Orion/releases/1.2.0/orion.core.min.css`), never a moving address. `overrides` lists the
+  (`https://4rk0s4h4.github.io/Orion/releases/1.2.0/orion.core.min.css`), never a moving address; `bundle` is `lean`,
+  `site` or `full`, or `mixed` when pages load different ones (then `byPage` names each page's). `brand.seed` is the seed as
+  the app gives it: a hex color or a named accent such as `"mono"`. `overrides` lists the
   app's own workarounds for Orion defects, each with its issue (written by hand when the workaround is added; the
-  stylesheet comment says the same: `/* Orion issue #123: ... */`). `ignore` lists folders the upgrade must not touch
-  (build output).
+  stylesheet comment says the same: `/* Orion issue #123: ... */`). `issue` is a number, `"#123"` or the issue's URL. A
+  workaround for a problem not filed yet (an app session that could not file it) leaves `issue` out or `null` and writes
+  `/* Orion issue: ... */` with no number; the upgrade lists it as not filed yet and never reads a number out of a note.
+  Write the number in both places once it is filed. `ignore` lists folders the upgrade must not touch (build output).
 
 ## Update to latest Orion (the app session's steps)
 

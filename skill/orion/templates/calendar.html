@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="orion" content="2.2.1">
 <title>Moorings · Boat Bookings</title>
-<!-- Orion template, lean bundle (decision 0069). Copy next to it from the skill's assets/: orion.core.min.css, orion.commands.min.css, orion.data.min.css, icons-app.js, orion.core.min.js, orion.commands.min.js, orion.data.min.js, inter-app.woff2; and icons-solar.js and m3color.js beside them (fetched on demand); and brand/calendar.css from templates/brand/. The same list for every way of loading Orion: references/setup.md, "Which files to copy". Add a pack only when the page uses it: node scripts/packs.mjs page.html. Calendar, as a product (issue 66). Moorings is the boat-booking calendar of a small sailing club: members
+<!-- Orion template, lean bundle (decision 0069). Copy next to it from the skill's assets/: orion.core.min.css, orion.commands.min.css, icons-app.js, orion.core.min.js, orion.commands.min.js, inter-app.woff2; and icons-solar.js and m3color.js beside them (fetched on demand); and brand/calendar.css from templates/brand/. The same list for every way of loading Orion: references/setup.md, "Which files to copy". Add a pack only when the page uses it: node scripts/packs.mjs page.html. Calendar, as a product (issue 66). Moorings is the boat-booking calendar of a small sailing club: members
      book the club's five boats by the hour, and the day you pick shows the water before the bookings (tide, wind,
      daylight), because that decides whether you go at all. For schedules, bookings, shifts, rotas and content plans:
      keep the month grid (a real table of buttons, arrow keys walk the days), the day beside it (under it on a phone),
@@ -19,7 +19,6 @@
 <link rel="preload" href="inter-app.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="orion.core.min.css">
 <link rel="stylesheet" href="orion.commands.min.css">
-<link rel="stylesheet" href="orion.data.min.css">
 <link rel="stylesheet" href="brand/calendar.css?v=28b7b23">
 <style>
   /* Moorings' own layout and elements: tokens only; nothing here restyles an Orion component */
@@ -308,7 +307,6 @@
 <script src="icons-app.js"></script>
 <script src="orion.core.min.js"></script>
 <script src="orion.commands.min.js"></script>
-<script src="orion.data.min.js"></script>
 <script>
 /* Moorings' brand: tinted sea teal over the dials set on <html>. The light/dark choice follows the templates hub. */
 S4.theme.restore('orion-template-theme', { mode: 'system', seed: '#006a6a', surfaces: 'tinted' }, { only: ['mode'] });   /* the brand is fixed; only the visitor's light or dark choice is kept (a key the templates share) */
