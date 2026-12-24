@@ -153,7 +153,7 @@
     color: var(--_fg);
   }
   :where(.s4-menu, .s4-dialog, .s4-bottom-sheet, .s4-side-sheet, .s4-rich-tooltip, .s4-snackbar, .s4-selection-bar, .s4-jump-pill, .s4-media-chip, .s4-media-bar, .s4-index-bubble, .s4-chart-tip, .s4-glass:not([data-glass-scope="self"]))
-  :is(.s4-button[data-variant="text"]:not([data-color])):not([data-glass="off"]) {
+  :not(.s4-dialog-actions, .s4-sheet-actions, .s4-expand-actions, .s4-confirm) > .s4-button[data-variant="text"]:not([data-color], [data-glass="off"]) {
     --_fg: color-mix(in srgb, var(--md-sys-color-primary) 35%, var(--md-sys-color-on-surface));
     color: var(--_fg);
   }

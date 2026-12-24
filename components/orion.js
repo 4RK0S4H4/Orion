@@ -2976,7 +2976,7 @@ S4.register('search', function (scope) {
        <button class="s4-icon-button s4-doc-tabs-new" type="button" aria-label="New File" data-cmd="file.new">…</button>
      </div>
    The script adds each tab's close button (a dot while it has unsaved changes), the All Tabs menu when the tabs no
-   longer fit, and a right-click menu (Close, Close Others, Close To The Right, Move Left, Move Right).
+   longer fit, and a right-click menu (Close, Close Others, Close to the Right, Move Left, Move Right).
    Pointer: click selects, middle-click closes, drag reorders (with a finger: hold, then drag). Keys on a tab: Left and
    Right move and select, Home and End, Delete closes, mod+Shift+PageUp / PageDown move it. Anywhere in the window:
    mod+W closes the current tab, mod+Shift+T opens the last closed one again, mod+1 to mod+8 pick a tab and mod+9 the
@@ -3129,7 +3129,7 @@ S4.register('search', function (scope) {
       var k = function (s) { return S4.desktop ? '<kbd class="s4-kbd">' + S4.desktop.format(s) + '</kbd>' : ''; };
       menu.innerHTML = '<button class="s4-menu-item" type="button" data-value="close"><span class="s4-menu-item-text">Close</span>' + k('mod+w') + '</button>' +
         '<button class="s4-menu-item" type="button" data-value="others"><span class="s4-menu-item-text">Close Others</span></button>' +
-        '<button class="s4-menu-item" type="button" data-value="right"><span class="s4-menu-item-text">Close To The Right</span></button>' +
+        '<button class="s4-menu-item" type="button" data-value="right"><span class="s4-menu-item-text">Close to the Right</span></button>' +
         '<hr class="s4-menu-divider">' +
         '<button class="s4-menu-item" type="button" data-value="left"><span class="s4-menu-item-text">Move Left</span>' + k('mod+shift+pageup') + '</button>' +
         '<button class="s4-menu-item" type="button" data-value="later"><span class="s4-menu-item-text">Move Right</span>' + k('mod+shift+pagedown') + '</button>';
@@ -10988,9 +10988,9 @@ S4.register('skeleton', function (scope) {
        S4.commands (components/commands/): every command the app registered, unless palette: false; the same list
        feeds the menu bar, menus and shortcuts. S4.palette.register([...]) adds to it (the older name).
        [data-command="Label"] on any button or link                                        runs by clicking it (its data-shortcut is shown)
-       the app's navigation                                                                 "Go To Inbox", one per destination
+       the app's navigation                                                                 "Go to Inbox", one per destination
                                                                                             (left out when a command of that name opens it)
-     plus "Switch To Dark Mode" / "Light Mode" unless S4.palette.theme = false.
+     plus "Switch to Dark Mode" / "Light Mode" unless S4.palette.theme = false.
    - Type to filter (every word must match), Arrow keys move (Home, End, PageUp and PageDown too, when the box is empty or the
      focus is on the list), Enter runs, Escape closes; clearing the box (Escape, the cross) shows every command again.
    - S4.palette.open() / close(). Fires s4-open and s4-close on the dialog and s4-command { command } on document.
@@ -11007,7 +11007,7 @@ S4.register('skeleton', function (scope) {
     if (dlg) return;
     dlg = document.createElement('dialog'); dlg.className = 's4-dialog s4-palette'; dlg.setAttribute('aria-label', 'Command palette');
     dlg.innerHTML = '<div class="s4-search s4-palette-search" role="search"><span class="s4-icon" data-icon="search"></span>' +
-      '<input class="s4-search-input" type="search" placeholder="Search Or Run A Command" aria-label="Search or run a command" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="true" aria-controls="s4-palette-list"></div>' +
+      '<input class="s4-search-input" type="search" placeholder="Search or Run a Command" aria-label="Search or run a command" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="true" aria-controls="s4-palette-list"></div>' +
       '<ul class="s4-list s4-palette-list" id="s4-palette-list" role="listbox" aria-label="Commands"></ul>' +
       '<p class="s4-palette-empty" role="status" hidden>No matches. Try another word.</p>';
     document.body.appendChild(dlg);
@@ -11049,11 +11049,11 @@ S4.register('skeleton', function (scope) {
     if (nav) nav.querySelectorAll('.s4-nav-item').forEach(function (a) {
       var icon = a.querySelector('.s4-icon[data-icon]'), label = a.querySelector('.s4-nav-label'), name = label ? label.textContent.trim() : text(a);
       if (have[name.toLowerCase()] || have[('go to ' + name).toLowerCase()]) return;
-      out.push({ label: 'Go To ' + name, group: 'Go To', icon: icon ? icon.dataset.icon : '', el: a });
+      out.push({ label: 'Go to ' + name, group: 'Go To', icon: icon ? icon.dataset.icon : '', el: a });
     });
     if (S4.palette.theme !== false && S4.theme) {
       var dark = (S4.theme() || {}).mode === 'dark' || ((S4.theme() || {}).mode !== 'light' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
-      out.push({ label: dark ? 'Switch To Light Mode' : 'Switch To Dark Mode', group: 'Appearance', icon: dark ? 'light-mode' : 'dark-mode', keywords: 'theme appearance', run: function () { S4.theme({ mode: dark ? 'light' : 'dark' }); } });
+      out.push({ label: dark ? 'Switch to Light Mode' : 'Switch to Dark Mode', group: 'Appearance', icon: dark ? 'light-mode' : 'dark-mode', keywords: 'theme appearance', run: function () { S4.theme({ mode: dark ? 'light' : 'dark' }); } });
     }
     return out;
   }

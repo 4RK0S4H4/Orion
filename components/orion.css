@@ -4911,7 +4911,7 @@
      the quiet ring (an accent hairline inside the edge, mixed into the fill); the keyboard shows the ring,
      drawn inside the bar's edge: a search bar usually sits at the very top of a pane, under the top app bar or against
      a scrolling edge, where a ring outside the bar gets cut off. */
-  :where([data-s4-focus="pointer"]) .s4-search:has(> .s4-search-input:focus) { box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--md-sys-color-primary) 45%, var(--md-sys-color-surface-container-highest)); }
+  :where([data-s4-focus="pointer"]) .s4-search:has(> .s4-search-input:focus) { box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--md-sys-color-on-surface) 45%, var(--md-sys-color-surface-container-highest)); }
   :where(:root:not([data-s4-focus="pointer"])) .s4-search:has(> .s4-search-input:focus-visible) {
     animation: s4-focus-in var(--_fi);
     outline: var(--s4-focus-ring-width) solid var(--s4-focus-ring-color);
@@ -8912,7 +8912,7 @@
     position: absolute;
     inset: 0;
     border-radius: inherit;
-    box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--md-sys-color-primary) 45%, var(--md-sys-color-surface-container-highest));
+    box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--md-sys-color-on-surface) 45%, var(--md-sys-color-surface-container-highest));
     pointer-events: none;
   }
   :where(:root:not([data-s4-focus="pointer"])) .s4-composer:has(textarea:focus-visible, input:focus-visible) {
@@ -10426,8 +10426,8 @@
     --_bg: var(--md-sys-color-surface-container-highest);
     --_outline: transparent;
     --_ring-color: var(--s4-focus-ring-color);
-    --_mark: var(--md-sys-color-primary);
-    --_quiet: color-mix(in oklab, var(--_mark) 45%, var(--md-sys-color-surface-container-highest));
+    --_mark: var(--md-sys-color-on-surface);
+    --_quiet: color-mix(in oklab, var(--_mark) 45%, var(--md-sys-color-surface-container-highest));   /* the clicked field's line: neutral (a red accent's read as an error, 0141), the error color only in an error */
     --_label: var(--md-sys-color-on-surface-variant);
     --_caret: var(--md-sys-color-on-surface);
     --_icon-color: var(--md-sys-color-on-surface-variant);
@@ -12666,7 +12666,7 @@
 @layer s4.components {
   .s4-inline-edit {
     --_bg: transparent;
-    --_quiet: color-mix(in oklab, var(--md-sys-color-primary) 45%, var(--md-sys-color-surface-container-highest));
+    --_quiet: color-mix(in oklab, var(--md-sys-color-on-surface) 45%, var(--md-sys-color-surface-container-highest));
     display: inline-grid;
     grid-template-columns: minmax(0, auto);
     align-items: center;
@@ -13296,7 +13296,7 @@
      <h2 class="s4-dialog-headline" id="cd-h">Delete this bill?</h2>
      <div class="s4-dialog-content">Staples, $72.40. This can’t be undone.</div>
      <div class="s4-dialog-actions">
-       <button class="s4-button" data-variant="tonal" data-close="cancel">Cancel</button>
+       <button class="s4-button" data-variant="tonal" data-color="neutral" data-close="cancel">Cancel</button>
        <button class="s4-button" data-color="error" data-close="delete">Delete</button>
      </div>
    </dialog>
@@ -13364,6 +13364,11 @@
     text-wrap: pretty;
   }
   .s4-dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--s4-space-2); padding-block-start: var(--s4-space-3); }
+  /* the answers (0141): the safe one is neutral whatever the accent, in a panel's row too; a destructive one is the one
+     filled answer, in the error color, unless another (Save) is filled: then it stays the quiet tonal its markup says */
+  :is(.s4-dialog-actions, .s4-sheet-actions, .s4-expand-actions, .s4-confirm) > .s4-button:not([data-color]):is([data-variant="tonal"], [data-variant="text"]) { --_fg: var(--md-sys-color-on-surface); }
+  :is(.s4-dialog-actions, .s4-sheet-actions, .s4-expand-actions) > .s4-button:not([data-color])[data-variant="tonal"] { --_bg: var(--md-sys-color-surface-container-highest); }
+  .s4-dialog-actions:not(:has(> .s4-button:not([data-variant], [data-color]))) > .s4-button[data-color="error"] { --_bg: var(--md-sys-color-error); --_fg: var(--md-sys-color-on-error); }
 
   /* Phones: a calm card in the bottom of the screen (decision 0064). */
   @media (max-width: 599.98px) {
@@ -13961,7 +13966,7 @@
     color: var(--_fg);
   }
   :where(.s4-menu, .s4-dialog, .s4-bottom-sheet, .s4-side-sheet, .s4-rich-tooltip, .s4-snackbar, .s4-selection-bar, .s4-jump-pill, .s4-media-chip, .s4-media-bar, .s4-index-bubble, .s4-chart-tip, .s4-glass:not([data-glass-scope="self"]))
-  :is(.s4-button[data-variant="text"]:not([data-color])):not([data-glass="off"]) {
+  :not(.s4-dialog-actions, .s4-sheet-actions, .s4-expand-actions, .s4-confirm) > .s4-button[data-variant="text"]:not([data-color], [data-glass="off"]) {
     --_fg: color-mix(in srgb, var(--md-sys-color-primary) 35%, var(--md-sys-color-on-surface));
     color: var(--_fg);
   }

@@ -1147,7 +1147,7 @@ set of tabs is fixed by the app, use content tabs.
 | `.s4-doc-tab` + `.s4-doc-tab-label` | One tab: the label is the `role="tab"` button; `aria-controls` names its panel |
 | `data-modified` on a tab | Unsaved changes: the close button is a dot until you point at the tab |
 | `.s4-doc-tabs-new` | Your new-tab button (wire it to a command) |
-| Added by the script | Each tab's close button, the All Tabs menu button (shown only when the tabs don't fit), the right-click menu (Close, Close Others, Close To The Right, Move Left, Move Right) |
+| Added by the script | Each tab's close button, the All Tabs menu button (shown only when the tabs don't fit), the right-click menu (Close, Close Others, Close to the Right, Move Left, Move Right) |
 | `data-keys="off"` | This row ignores the window-wide keys |
 | Events on `.s4-doc-tabs` | `s4-change { tab, index, panel }`; `s4-close { tab, panel, modified }` before closing (`preventDefault()` keeps it); `s4-reorder { item, from, to }` |
 | Script | `S4.docTabs.add(bar, { label, icon, panel, modified, select, next })`, `.select(tab)`, `.close(tab)`, `.reopen(bar)`, `.move(tab, index)`, `.modified(tab, on)`, `.tabs(bar)`, `.current(bar)` |
@@ -5310,8 +5310,8 @@ S4.palette.register([
 |---|---|
 | The app's own | its [commands](#commands) (`S4.commands.add`), the same list that feeds the menu bar, menus and shortcuts; `palette: false` keeps one out, disabled ones are left out. `S4.palette.register([{ label, group, icon, shortcut, keywords, run }])` adds to the same list |
 | Buttons and links on the page | `data-command="Label"` (optional `data-command-group`, `data-command-keywords`); running it clicks the element; its `data-shortcut` is shown |
-| The navigation | every destination appears as "Go To …" |
-| Appearance | "Switch To Dark Mode" / "Light Mode" (turn off with `S4.palette.theme = false`) |
+| The navigation | every destination appears as "Go to …" |
+| Appearance | "Switch to Dark Mode" / "Light Mode" (turn off with `S4.palette.theme = false`) |
 
 Script: `S4.palette.open()`, `S4.palette.close()`, `S4.palette.commands()`, `S4.palette.clear()`;
 `S4.palette.shortcut = false` frees mod+K. `document` gets `s4-command { command }` when one runs.
@@ -5321,7 +5321,7 @@ Put the app's ten or twenty real actions in it, named the way the buttons are. I
 navigation or buttons; everything in it must also be reachable on screen.
 
 **Do**
-- Name commands as verbs in Title Case: "Archive Message", "Go To Settings".
+- Name commands as verbs in Title Case: "Archive Message", "Go to Settings".
 - Group them (`group`) and add `keywords` for the words people actually type.
 - Show the same shortcut in the palette, the menu and the tooltip.
 
