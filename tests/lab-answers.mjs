@@ -50,6 +50,11 @@ for (const rel of pages) {
     const lines = (await pg.evaluate(() => navigator.clipboard.readText())).split('\n'), at = lines.findIndex((l) => l.startsWith('- ' + q.label + ':'));
     if (at < 0 || lines[at + 1] !== '  Notes: note for ' + q.id) fail(`${rel}: ${q.id} note not copied right under its answer (got "${lines[at + 1]}")`);
   }
+  // the button beside it copies every quiz answered so far (Orion's own Copy All once took it over and copied nothing)
+  await pg.evaluate(() => navigator.clipboard.writeText('-'));
+  const all = pg.locator('#answers [data-rv-copy-all]'); await all.scrollIntoViewIfNeeded(); await all.tap(); await Q.quiet(pg);
+  const every = await pg.evaluate(() => navigator.clipboard.readText());
+  if (!every.includes(demo.title + ':') || !every.includes('  Notes: note for ' + demo.questions[0].id)) fail(`${rel}: Copy All Quizzes copied "${every.slice(0, 60)}"`);
   // saved: reload and the last pick of each question is still selected
   await pg.reload(); await Q.ready(pg);
   for (const q of demo.questions) { const n = await pg.locator(`.rv-card[data-pick^="${q.id}:"][aria-checked="true"]`).count(); if (n !== 1) fail(`${rel}: after reload question ${q.id} has ${n} picked cards`); }
