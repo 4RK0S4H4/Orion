@@ -12,6 +12,7 @@ All notable changes to Orion are recorded here. The format follows [Keep a Chang
 
 - **The project files are shorter, and say each thing once** (round 146). `docs/NEXT.md` is one page again (it had grown to 925 lines that every session was told to read), `docs/PLAN.md` is archived, the rules for components, labs and the skill are in `.claude/rules/` and load with the files they are about, and `.claude/agents/` has a builder and an independent reviewer. `npm run check:docs` holds the sizes and fails links, paths and scripts that don't exist.
 - **Two gates before every release** (the owner, 2026-12-24): a review by someone who didn't build the work, and the owner's phone check for anything people see. The steps are in `.claude/skills/release/SKILL.md`.
+- **The page checker no longer calls a real cross-fade instant on a slow machine** (round 146): it looks when the words change, not only two frames later.
 
 ### Fixed
 

@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Known Good: Swap on a Slow Machine</title>
+<!-- Known-good fixture (round 146). The label cross-fades with S4.transition.swap, and the page is so busy after the press that
+     the next frames come only once the fade is over (a loaded CI machine). The page checker must still see that it moved. -->
+<link rel="stylesheet" href="../../components/orion.css">
+</head>
+<body>
+<main class="s4-content" style="max-inline-size: 640px; margin: auto; padding: 24px">
+  <h1 class="s4-title-large">Maya Chen</h1>
+  <div class="s4-row"><button class="s4-button" type="button" aria-pressed="false" id="os-follow"><span class="s4-button-label">Follow</span></button></div>
+</main>
+<script src="../../components/assets/icons.js"></script>
+<script src="../../components/orion.js"></script>
+<script>
+  /* the swap is right; the stall after it stands in for a slow machine */
+  document.getElementById('os-follow').addEventListener('click', function (e) {
+    var b = e.currentTarget, on = b.getAttribute('aria-pressed') !== 'true';
+    b.setAttribute('aria-pressed', String(on));
+    S4.transition.swap(b.querySelector('.s4-button-label'), on ? 'Following' : 'Follow');
+    requestAnimationFrame(function () { for (var t = performance.now(); performance.now() - t < 600;) { /* busy */ } });
+  });
+</script>
+</body>
+</html>

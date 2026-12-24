@@ -26,6 +26,7 @@
      bad-tap-ring.html  a menu item that draws a ring when a tap opened its menu (issue 201)
      bad-bend-flat.html  (check:motion) a chevron that flips over flat with rotateX (issue 191)
      bad-swap.html      a toggle whose label changes with nothing moving (decision 0093)
+    ok-swap-slow.html  known-good: the same toggle with a real cross-fade, on a page stalled past the end of it (round 146)
      bad-slider-glass.html  a held slider thumb that turns to glass (decision 0095)
      bad-slider-chip-off.html  a slider's value bubble that is not centred over its thumb (decision 0095)
      bad-slider-chip-cut.html  a slider flush to the screen whose value bubble is cut by its edge (decision 0095)
@@ -330,6 +331,9 @@ console.log('a single-file build reports only the app\'s own error');
   expect(!/value bubble/.test(edge.stdout), `ok-slider-edge.html: the bubble of a slider flush to the screen stays on screen (exit ${edge.status}): ${(edge.stdout.match(/.*value bubble.*/) || [''])[0].slice(0, 120)}`);
   /* round 143: truncation on purpose (an ellipsis, a line clamp, a visually hidden name, a part folded wholly away) and covers
      whose title is set to their own width are not words cut by a box that clips */
+  /* a cross-fade on a machine so busy that it is over before the next frame still counts as moving (round 146) */
+  const slowOk = spawnSync(process.execPath, [join(root, 'skill/orion/scripts/check.mjs'), join(root, 'tests/fixtures/ok-swap-slow.html'), '--out', out], { encoding: 'utf8', timeout: 120000 });
+  expect(slowOk.status === 0, `ok-swap-slow.html: a real cross-fade on a stalled page is not called instant (exit ${slowOk.status}): ${(slowOk.stdout.match(/.*nothing moving.*/) || [''])[0].slice(0, 160)}`);
   const clipOk = spawnSync(process.execPath, [join(root, 'skill/orion/scripts/check.mjs'), join(root, 'tests/fixtures/ok-clipped-words.html'), '--out', out], { encoding: 'utf8', timeout: 120000 });
   expect(!/words cut by a box that clips/.test(clipOk.stdout) && clipOk.status !== 3, `ok-clipped-words.html: truncation on purpose is not called cut (exit ${clipOk.status}): ${(clipOk.stdout.match(/.*words cut by a box.*/) || [''])[0].slice(0, 160)}`);
   for (const ok of ['ok-clipboard-library.html', 'ok-clipboard-minified.html']) {

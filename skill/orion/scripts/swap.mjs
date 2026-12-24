@@ -32,20 +32,27 @@ async function press(i) {
   if (!el) return null;
   const words = (n) => (n.innerText || '').replace(/\s+/g, ' ').trim();
   const icons = (n) => [...n.querySelectorAll('.s4-icon[data-icon]')].map((x) => x.getAttribute('data-icon')).join(',');
-  const name = (el.getAttribute('aria-label') || words(el) || '').slice(0, 30);
-  const before = { w: words(el), i: icons(el) };
-  el.click();
-  await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
-  if (!el.isConnected || !el.getClientRects().length) return null;
-  const after = { w: words(el), i: icons(el) };
-  if (before.w === after.w && before.i === after.i) return { name, changed: false };
-  const moving = el.getAnimations({ subtree: true }).some((a) => {
+  const inMotion = (el) => el.getAnimations({ subtree: true }).some((a) => {
     const fx = a.effect; if (!fx || !fx.target) return false;
     if (fx.target === el && fx.pseudoElement) return false;   /* the control's own state layer answering the press */
     if (a.playState !== 'running' && a.playState !== 'paused') return false;
     const props = a.transitionProperty ? [a.transitionProperty] : fx.getKeyframes().flatMap((k) => Object.keys(k));
     return props.some((p) => /^(opacity|transform|translate|scale)$/.test(p));
   });
+  const name = (el.getAttribute('aria-label') || words(el) || '').slice(0, 30);
+  const before = { w: words(el), i: icons(el) };
+  /* looked for at the press, at every change inside the control and two frames on: on a loaded machine those two frames can
+     outlast the whole cross-fade, and a swap that did move read as instant (round 146) */
+  let moving = false;
+  const look = () => { moving = moving || inMotion(el); };
+  const watch = new MutationObserver(look);
+  watch.observe(el, { subtree: true, childList: true, characterData: true, attributes: true });
+  el.click(); look();
+  await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+  look(); watch.disconnect();
+  if (!el.isConnected || !el.getClientRects().length) return null;
+  const after = { w: words(el), i: icons(el) };
+  if (before.w === after.w && before.i === after.i) return { name, changed: false };
   return { name, changed: true, moving, before, after };
 }
 export async function swapAudit(page) {
