@@ -1,0 +1,219 @@
+/* Switchyard. The wall and the desk: a painted panel with the line on it, and the work under it.
+   Control rooms were painted eau de nil because people had to look at them all night; the wall here is that green, pale
+   by day and deep by night, and nothing on it takes another color until a train needs somebody.
+   Everything below is the app's own (sy-), drawn from Orion's roles, spaces and corners. */
+@font-face { font-family: "Martian Mono"; src: url(martian-mono.woff2) format("woff2"); font-weight: 100 800; font-stretch: 75% 112.5%; font-display: swap; }
+html { --md-ref-typeface-brand: "Martian Mono", ui-monospace, "SF Mono", Consolas, monospace; }
+
+.s4-app {
+  --sy-wall: var(--md-sys-color-secondary-container);
+  --sy-ink: var(--md-sys-color-on-secondary-container);
+  --sy-rest: color-mix(in srgb, var(--sy-ink) 26%, var(--sy-wall));     /* a track nobody is on */
+  --sy-berth: color-mix(in srgb, var(--sy-ink) 9%, var(--sy-wall));     /* a platform, empty */
+  --sy-set: color-mix(in srgb, var(--sy-ink) 58%, var(--sy-wall));      /* the next track a train will take */
+  --sy-gap: var(--s4-space-2);
+  --sy-row: 28px;                                                       /* a timetable row: a dense map, not a list of buttons */
+}
+.sy-mono { font-family: var(--md-ref-typeface-brand); font-stretch: 78%; font-variant-numeric: tabular-nums; letter-spacing: 0; }
+.sy-quiet { color: var(--md-sys-color-on-surface-variant); }
+
+/* ---------- the desk: one window, everything in view ---------- */
+.sy-desk { display: grid; gap: var(--sy-gap); padding: var(--sy-gap); min-block-size: 0; max-inline-size: none; block-size: 100%; box-sizing: border-box; inline-size: 100%; grid-template-columns: minmax(0, 1fr); }
+
+.sy-line, .sy-trains { contain: layout style; }
+.sy-desk .s4-pane { padding: var(--s4-space-3); min-inline-size: 0; }
+.sy-area { display: none; }
+.s4-app[data-show="line"] .sy-area { display: inline; }
+.s4-app[data-show="line"] #phone-clock { display: none; }
+.sy-side { display: flex; flex-direction: column; gap: var(--sy-gap); min-block-size: 0; }
+.sy-train-pane, .sy-log-pane, .sy-clashes { display: block; min-block-size: 0; overflow-y: auto; }
+.sy-side-tabs { flex: none; }
+
+@container s4-app (width >= 840px) {
+  .s4-app-body { overflow: hidden; }
+  .sy-desk { grid-template-columns: minmax(0, 1fr) 320px; grid-template-rows: auto minmax(0, 1fr); }
+  .sy-wall { grid-area: 1 / 1; }
+  .sy-grid { grid-area: 2 / 1; }
+  .sy-side { grid-area: 1 / 2 / 3 / 3; }
+  .sy-clashes { flex: 0 1 auto; max-block-size: 46%; }
+  .sy-train-pane, .sy-log-pane { flex: 1 1 0; }
+}
+@container s4-app (width >= 1240px) { .sy-desk { grid-template-columns: minmax(0, 1fr) 344px; } }
+/* a wide window: the wall runs edge to edge over the desk, and the log gets a place of its own */
+@container s4-app (width >= 1500px) {
+  .sy-desk { grid-template-columns: minmax(0, 1fr) 344px 344px; grid-template-rows: auto minmax(0, 3fr) minmax(0, 2fr); }
+  .sy-wall { grid-area: 1 / 1 / 2 / 4; }
+  .sy-grid { grid-area: 2 / 1 / 4 / 2; }
+  .sy-side { display: contents; }
+  .sy-side-tabs { display: none; }
+  .sy-clashes { grid-area: 2 / 2; max-block-size: none; }
+  .sy-log-pane { grid-area: 3 / 2; }
+  .sy-train-pane { grid-area: 2 / 3 / 4 / 4; display: flex; flex-direction: column; gap: 0; }
+  .sy-train-pane .sy-graph { display: flex; flex-direction: column; flex: 1 1 140px; min-block-size: 140px; margin-block-start: var(--s4-space-4); }
+}
+
+/* ---------- the wall ---------- */
+.sy-wall { position: relative; display: flex; flex-direction: column; min-inline-size: 0; border-radius: var(--s4-shape-pane); background: var(--sy-wall); color: var(--sy-ink); --s4-focus-ring-color: var(--sy-ink); --s4-surface-here: var(--sy-wall); overflow: hidden; }
+.sy-wall-head { position: absolute; inset-block-start: var(--s4-space-3); inset-inline-start: var(--s4-space-4); z-index: 1; display: grid; gap: var(--s4-space-1); }
+.sy-clock { font-size: var(--md-sys-typescale-display-small-size); line-height: 1; font-weight: 600; }
+.sy-clock span { color: color-mix(in srgb, var(--sy-ink) 72%, var(--sy-wall)); }
+.sy-wall-note { display: flex; align-items: center; gap: var(--s4-space-2); min-block-size: var(--s4-size-button-small); }
+.sy-wall-note .s4-button { background: var(--sy-ink); color: var(--sy-wall); }
+.sy-line { position: relative; block-size: 244px; }
+.sy-tracks { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; }
+.sy-tracks path { fill: none; stroke: var(--sy-rest); stroke-width: 5; stroke-linejoin: round; }
+.sy-tracks path[data-lit="set"] { stroke: var(--sy-set); }
+.sy-tracks path[data-lit="on"] { stroke: var(--md-sys-color-primary); }
+.sy-tracks path[data-lit="clash"] { stroke: var(--md-sys-color-error); }
+.sy-tracks .sy-slab { fill: var(--sy-berth); stroke: none; }
+.sy-tracks .sy-stop { stroke: var(--sy-set); stroke-width: 3; stroke-linecap: round; }
+.sy-marks > span { position: absolute; white-space: nowrap; translate: -50% 0; }
+.sy-marks > span[data-at="start"] { translate: 0 0; }
+.sy-marks > .sy-pno { translate: -50% -50%; padding-inline: 4px; border-radius: var(--md-sys-shape-corner-extra-small); background: var(--sy-wall); }
+
+.sy-trains, .sy-pins { position: absolute; inset: 0; pointer-events: none; }
+.sy-train { position: absolute; inset-block-start: 0; left: 0; pointer-events: auto; display: flex; align-items: center; gap: var(--s4-space-1); block-size: 18px; margin: 0; padding: 0 5px; border: 0; border-radius: 6px; background: var(--sy-ink); color: var(--sy-wall); font-family: var(--md-ref-typeface-brand); font-stretch: 75%; font-size: var(--md-sys-typescale-label-medium-size); line-height: 1; font-weight: 700; white-space: nowrap; cursor: default; }
+.sy-train::after { content: ""; position: absolute; inset: calc(var(--s4-space-1) * -1); }          /* the target is bigger than the mark */
+.sy-train[data-kind="freight"], .sy-train[data-kind="empty"] { background: var(--sy-set); }
+.sy-train[data-late] { background: var(--s4-color-warning); }
+.sy-train[data-clash] { background: var(--md-sys-color-error); color: var(--md-sys-color-on-error); }
+.sy-train[aria-pressed="true"] { outline: 2px solid var(--sy-ink); outline-offset: 2px; z-index: 2; }
+.sy-train:focus-visible { outline: var(--s4-focus-ring-width) solid var(--s4-focus-ring-color); outline-offset: 2px; z-index: 3; }
+/* a conflict still to come is a quiet mark; the open one is red */
+.sy-pin { position: absolute; left: 0; inset-block-start: 0; pointer-events: auto; display: flex; align-items: center; gap: var(--s4-space-1); block-size: 18px; margin: 0; padding: 0 6px 0 4px; border: 0; border-radius: var(--md-sys-shape-corner-full); background: color-mix(in srgb, var(--md-sys-color-error) 15%, var(--sy-wall)); color: var(--sy-ink); font-family: var(--md-ref-typeface-brand); font-stretch: 75%; font-size: var(--md-sys-typescale-label-small-size); font-weight: 600; line-height: 1; cursor: default; --s4-icon-size: 12px; }
+.sy-pin::after { content: ""; position: absolute; inset: calc(var(--s4-space-1) * -1); }
+.sy-pin[aria-pressed="true"] { background: var(--md-sys-color-error); color: var(--md-sys-color-on-error); }
+
+/* the next hour: drag it and the trains run ahead */
+.sy-ahead { display: flex; align-items: center; gap: var(--s4-space-4); padding: 0 var(--s4-space-4) var(--s4-space-2); }
+.sy-ahead-label { flex: none; padding-block-start: 22px; }
+.sy-ruler { position: relative; flex: 1; min-inline-size: 0; padding-block-start: 22px; }
+.sy-ticks, .sy-ruler-pins { position: absolute; inset-inline: 2px; inset-block-start: 0; block-size: 20px; }
+.sy-ticks span { position: absolute; inset-block-start: 3px; translate: -50% 0; color: var(--sy-ink); }
+.sy-ruler-pins { inset-block-start: auto; inset-block-end: 0; block-size: 100%; z-index: 1; pointer-events: none; }
+.sy-ruler-pins i { position: absolute; inset-block-end: 13px; inline-size: 4px; block-size: 14px; margin-inline-start: -2px; border-radius: 2px; background: var(--md-sys-color-error); }
+.sy-ruler .s4-slider { --md-sys-color-primary: var(--sy-ink); --md-sys-color-secondary-container: var(--sy-rest); }
+
+/* ---------- the timetable ---------- */
+.sy-grid { display: flex; flex-direction: column; gap: var(--s4-space-2); min-block-size: 0; }
+.sy-grid.s4-pane { padding-block-end: var(--s4-space-2); }
+.sy-grid-head { display: flex; align-items: center; gap: var(--s4-space-3); min-inline-size: 0; }
+.sy-grid-head .s4-pane-title { flex: none; margin: 0; }
+.sy-find { flex: 0 1 200px; min-inline-size: 130px; }
+.sy-grid-head .s4-chip-set { flex: 1 1 0; min-inline-size: 0; }
+.sy-grid-states { flex: 1 1 0; min-block-size: 0; display: grid; }
+.sy-grid .s4-table-wrap { --s4-table-max-height: 100%; block-size: 100%; --s4-size-table-row: var(--sy-row); --s4-size-table-header: var(--sy-row); border-radius: var(--md-sys-shape-corner-small); }
+.sy-grid .s4-table :is(th, td) { padding-inline: 6px; }
+.sy-grid .s4-table-sort { min-block-size: var(--sy-row); }
+.sy-grid th[aria-sort="none"] .s4-table-sort .s4-icon { display: none; }
+.sy-grid .s4-table tbody tr + tr > td { border-block-start-color: var(--md-sys-color-surface-container-highest); }
+.sy-grid td { cursor: default; position: relative; white-space: nowrap; }
+.sy-grid .s4-table td[data-c="id"] { font-family: var(--md-ref-typeface-brand); font-stretch: 78%; font-weight: 600; }
+.sy-grid td[data-past] { color: var(--md-sys-color-on-surface-variant); }
+.sy-grid td[data-mine]::after { content: ""; position: absolute; inset-inline: 8px; inset-block-end: 3px; block-size: 2px; border-radius: 1px; background: var(--md-sys-color-primary); }
+.sy-grid td[data-bad="later"] { background: color-mix(in srgb, var(--md-sys-color-error) 14%, var(--md-sys-color-surface-container-low)); color: var(--md-sys-color-on-surface); font-weight: 600; }
+.sy-grid td[data-bad="now"] { background: var(--md-sys-color-error-container); color: var(--md-sys-color-on-error-container); font-weight: 600; }   /* only the one being worked on is loud */
+.sy-grid td[data-c="late"] { color: var(--md-sys-color-on-surface-variant); }
+.sy-grid td[data-c="late"][data-hot] { color: var(--s4-color-warning); font-weight: 600; }
+.sy-grid tr[data-picked] td[data-c="late"][data-hot], .sy-grid tr[data-picked] td[data-past], .sy-grid tr[data-picked] .sy-kind { color: var(--md-sys-color-on-surface); }
+.sy-grid td:is(:focus, [data-editing]) { outline: var(--s4-focus-ring-width) solid var(--md-sys-color-on-surface); outline-offset: calc(var(--s4-focus-ring-width) * -1); border-radius: var(--md-sys-shape-corner-extra-small); }
+.sy-kind { color: var(--md-sys-color-on-surface-variant); margin-inline-start: var(--s4-space-1); }
+.sy-edit { box-sizing: border-box; inline-size: 100%; block-size: calc(var(--sy-row) - 8px); margin: 0; padding: 0; border: 0; outline: 0; background: transparent; color: inherit; font: inherit; font-variant-numeric: tabular-nums; text-align: end; caret-color: currentColor; }
+.sy-entry { display: flex; align-items: center; gap: var(--s4-space-3); min-block-size: 20px; padding-inline: var(--s4-space-1); font-size: var(--md-sys-typescale-body-small-size); line-height: var(--md-sys-typescale-body-small-line-height); }
+.sy-entry-at { font-weight: 600; flex: none; }
+.sy-entry-say { flex: 1; min-inline-size: 0; }
+.sy-entry-say[data-no] { color: var(--md-sys-color-error); font-weight: 600; }
+.sy-entry-keys { flex: none; color: var(--md-sys-color-on-surface-variant); }
+
+/* ---------- conflicts ---------- */
+.sy-count { margin-inline-start: var(--s4-space-1); color: var(--md-sys-color-on-surface-variant); }
+.sy-clash-list { list-style: none; margin: var(--s4-space-2) 0 0; padding: 0; display: grid; gap: var(--s4-space-1); }
+.sy-clash { border-radius: var(--md-sys-shape-corner-small); background: var(--md-sys-color-surface-container-high); }
+.sy-clash-head { inline-size: 100%; box-sizing: border-box; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; column-gap: var(--s4-space-3); align-items: baseline; margin: 0; padding: var(--s4-space-2) var(--s4-space-3); border: 0; border-radius: inherit; background: none; color: inherit; font: inherit; text-align: start; cursor: default; }
+.sy-clash-head:focus-visible { outline: var(--s4-focus-ring-width) solid var(--s4-focus-ring-color); outline-offset: calc(var(--s4-focus-ring-width) * -1); }
+.sy-clash-time { font-weight: 700; color: var(--md-sys-color-error); }
+.sy-clash-who { font-weight: 600; }
+.sy-clash-in { color: var(--md-sys-color-on-surface-variant); }
+.sy-clash-body { padding: 0 var(--s4-space-3) var(--s4-space-3); display: grid; gap: var(--s4-space-2); }
+.sy-clash-body p { margin: 0; }
+.sy-way { display: grid; gap: 2px; }
+.sy-way .s4-button { inline-size: 100%; justify-content: space-between; }
+.sy-clash-body [data-see] { justify-self: start; }
+.sy-way small { padding-inline: var(--s4-space-3); }
+.sy-clear { padding-block: var(--s4-space-4); }
+
+/* ---------- the train ---------- */
+.sy-train-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s4-space-2); }
+.sy-train-id { margin: 0; font-size: var(--md-sys-typescale-headline-medium-size); line-height: 1.1; font-weight: 600; }
+.sy-train-pane p { margin: 0; }
+.sy-train-line { display: flex; align-items: center; justify-content: space-between; gap: var(--s4-space-2); min-block-size: var(--s4-size-button-small); }
+.sy-train-line .s4-button { flex: none; margin-inline-end: calc(var(--s4-space-2) * -1); }
+.sy-calls { list-style: none; margin: var(--s4-space-2) 0; padding: 0; }
+.sy-calls li { position: relative; display: grid; grid-template-columns: 14px minmax(0, 1fr) auto auto; gap: var(--s4-space-2); align-items: center; min-block-size: 26px; }
+.sy-calls li::before { content: ""; position: absolute; inset-inline-start: 5px; inset-block: 0; inline-size: 4px; background: var(--md-sys-color-surface-container-highest); }
+.sy-calls li:first-child::before { inset-block-start: 50%; }
+.sy-calls li:last-child::before { inset-block-end: 50%; }
+.sy-calls li[data-past]::before { background: var(--md-sys-color-primary); }
+.sy-calls i { position: relative; inline-size: 10px; block-size: 10px; margin-inline-start: 2px; border-radius: var(--md-sys-shape-corner-full); background: var(--md-sys-color-outline); }
+.sy-calls li[data-past] i { background: var(--md-sys-color-primary); }
+.sy-calls li[data-next] i { background: var(--md-sys-color-on-surface); scale: 1.4; }
+.sy-calls li[data-past] { color: var(--md-sys-color-on-surface-variant); }
+.sy-calls li[data-next] { font-weight: 600; }
+.sy-calls s { color: var(--md-sys-color-on-surface-variant); font-weight: 400; }
+.sy-act { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--s4-space-3); margin-block-start: var(--s4-space-2); }
+.sy-act .s4-group-title, .sy-round .s4-group-title { margin: 0; }
+.sy-act-row { display: flex; gap: var(--s4-space-1); }
+.sy-act .s4-button-group { inline-size: 212px; }
+/* who is in front and who is behind, at the next place: the two numbers a dispatcher keeps in their head */
+.sy-round { margin-block-start: var(--s4-space-4); display: grid; gap: var(--s4-space-1); }
+.sy-near { inline-size: 100%; display: grid; grid-template-columns: 64px auto minmax(0, 1fr); gap: var(--s4-space-3); align-items: center; min-block-size: 32px; margin: 0 0 2px; padding: 0 var(--s4-space-3); border: 0; border-radius: var(--md-sys-shape-corner-small); background: var(--md-sys-color-surface-container-high); color: inherit; font: inherit; text-align: start; cursor: default; }
+.sy-near:focus-visible { outline: var(--s4-focus-ring-width) solid var(--s4-focus-ring-color); outline-offset: calc(var(--s4-focus-ring-width) * -1); }
+.sy-near-gap { text-align: end; }
+
+/* the train graph: places down, time across, every train a line; drawn only where there is room to read it */
+.sy-graph { display: none; margin: var(--s4-space-5) 0 0; }
+.sy-graph .s4-group-title { margin: 0 0 var(--s4-space-2); }
+.sy-graph-in { position: relative; flex: 1; min-block-size: 0; }
+.sy-graph svg { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; }
+.sy-graph path { fill: none; stroke: var(--md-sys-color-on-surface-variant); stroke-opacity: .42; stroke-width: 1.5; stroke-linejoin: round; }
+.sy-graph path[data-k="place"] { stroke: var(--md-sys-color-outline-variant); stroke-opacity: 1; stroke-width: 1; }
+.sy-graph path[data-k="this"] { stroke: var(--md-sys-color-primary); stroke-opacity: 1; stroke-width: 3; }
+.sy-graph path[data-k="clash"] { stroke: var(--md-sys-color-error); stroke-opacity: 1; stroke-width: 2; }
+#graph-marks span { position: absolute; color: var(--md-sys-color-on-surface-variant); }
+#graph-marks [data-k="place"] { translate: 0 -50%; inset-inline-start: 0; }
+#graph-marks [data-k="time"] { translate: -50% 0; inset-block-end: 0; }
+
+/* ---------- the log ---------- */
+.sy-log { list-style: none; margin: var(--s4-space-2) 0 0; padding: 0; min-block-size: 0; }
+.sy-log li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--s4-space-3); padding-block: 3px; }
+.sy-log time { color: var(--md-sys-color-on-surface-variant); }
+.sy-log li[data-kind="you"] { font-weight: 600; }
+.sy-log li[data-kind="held"] { color: var(--md-sys-color-error); }
+.sy-last { min-inline-size: 0; overflow: hidden; }
+
+/* ---------- a phone: one thing at a time, the line drawn standing up ---------- */
+@container s4-app (width < 840px) {
+  .s4-app-body { display: flex; flex-direction: column; }
+  .sy-desk { padding: var(--s4-space-3); grid-template-rows: minmax(0, 1fr); block-size: auto; flex: 1 1 0; }
+  .sy-side { max-block-size: 100%; }
+  .s4-app .sy-desk [data-pane] { display: none; }
+  .s4-app[data-show="line"] .sy-desk [data-pane="line"], .s4-app[data-show="trains"] .sy-desk [data-pane="trains"] { display: flex; }
+  .s4-app[data-show="clashes"] .sy-desk [data-pane="clashes"], .s4-app[data-show="train"] .sy-desk [data-pane="train"], .s4-app[data-show="log"] .sy-desk [data-pane="log"] { display: block; }
+  .s4-app[data-show="line"] .sy-side, .s4-app[data-show="trains"] .sy-side { display: none; }
+  .s4-app:is([data-show="clashes"], [data-show="train"], [data-show="log"]) :is(.sy-wall, .sy-grid) { display: none; }
+  .sy-side-tabs { display: none; }
+  .sy-wall { overflow-y: auto; }
+  .sy-wall-head { position: relative; inset: auto; padding: var(--s4-space-3) var(--s4-space-4) 0; }
+  .sy-line { block-size: auto; flex: 1 0 430px; }
+  .sy-grid-head { flex-wrap: wrap; }
+  .sy-grid-head .s4-pane-title, .sy-grid .sy-kind { display: none; }
+  .sy-grid-head .s4-chip-set { flex-basis: 100%; }
+  .sy-find { flex: 1 1 130px; }
+  .sy-entry-keys { display: none; }
+  .sy-desk { --sy-row: 40px; }
+}
+@container s4-app (width >= 600px) { .sy-phone-bar { display: none; } }
+
+/* Orion defect, worked round here and logged: the shortcut on the palette's lit row kept the glass's pale ink on the pale
+   fill, 1.1 to 1 */
+.s4-palette [aria-selected="true"] .s4-kbd { color: inherit; background: color-mix(in srgb, currentColor 12%, transparent); }

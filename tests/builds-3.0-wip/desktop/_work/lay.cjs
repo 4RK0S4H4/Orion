@@ -1,0 +1,8 @@
+const {chromium}=require('playwright');(async()=>{const srv=await require('./srv.cjs')();const b=await chromium.launch();const c=await b.newContext({viewport:{width:1280,height:800},colorScheme:'dark'});const p=await c.newPage();await p.goto(srv.url);await p.waitForTimeout(1200);
+console.log(await p.evaluate(()=>{const o=[];const t=(n,f)=>{document.body.offsetHeight;const a=performance.now();for(let i=0;i<20;i++){f(i);document.body.offsetHeight}o.push(n+' '+((performance.now()-a)/20).toFixed(2))};
+const td=()=>document.querySelector('tr[data-id="1T38"] td:nth-child(5)');const say=document.querySelector('#entry-say'),ti=document.querySelector('#train-id'),bar=document.querySelector('#sb-shift');
+const all=(s)=>{t(s+' cell text',i=>td().textContent=i%2?'17:21':'17:22');t(s+' entry text',i=>say.textContent='abc '+i);t(s+' train text',i=>ti.textContent='1T3'+(i%9));t(s+' status bar',i=>bar.textContent='x'+i)};
+all('base');
+const st=document.createElement('style');document.head.append(st);
+for(const [n,css] of [['no table','#wrap{display:none}'],['no slider/wall','.sy-wall{display:none!important}'],['no side','.sy-side{display:none!important}'],['wrap contain strict','#wrap{contain:strict}'],['no sticky','#grid *{position:static!important}'],['colgroup fixed','#grid{table-layout:fixed!important}'],['no container','.s4-app{container-type:normal!important}'],['no font-stretch','*{font-stretch:normal!important}'],['no td position','#grid td{position:static!important}']]){st.textContent=css;all(n)}
+return o}));console.log(await p.evaluate(()=>{const s=getComputedStyle(document.querySelector('#grid'));return [s.tableLayout,s.borderCollapse,s.display]}));await b.close();srv.close()})()

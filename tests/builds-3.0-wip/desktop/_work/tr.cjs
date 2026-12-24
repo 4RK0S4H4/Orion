@@ -1,0 +1,7 @@
+const {chromium}=require('playwright');(async()=>{const srv=await require('./srv.cjs')();const b=await chromium.launch();const c=await b.newContext({viewport:{width:+(process.env.W||1280),height:800},colorScheme:'dark'});const p=await c.newPage();await p.goto(srv.url);await p.waitForTimeout(1200);await p.keyboard.press('t');await p.waitForTimeout(200);
+await b.startTracing(p,{categories:['devtools.timeline','disabled-by-default-devtools.timeline','disabled-by-default-devtools.timeline.stack','disabled-by-default-blink.debug.layout']});
+for(let i=0;i<20;i++){await p.keyboard.press(i%16<8?'ArrowDown':'ArrowUp');await p.waitForTimeout(80)}
+const tr=JSON.parse((await b.stopTracing()).toString()).traceEvents;const g={};
+tr.filter(e=>(e.name==='Layout'||e.name==='UpdateLayoutTree')&&e.dur).forEach(e=>{const d=e.args.beginData||{},st=(d.stackTrace||[]).slice(0,5).map(f=>f.functionName+':'+f.url.split('/').pop().replace('orion.','').replace('.min.js','')+':'+f.lineNumber+':'+f.columnNumber).join(' < ')||'(frame)';const k=e.name+' '+st;const x=g[k]=g[k]||{n:0,t:0,d:0,tot:0};x.n++;x.t+=e.dur/1000;x.d+=d.dirtyObjects||e.args.elementCount||0;x.tot=d.totalObjects});
+console.log(Object.entries(g).sort((a,b)=>b[1].t-a[1].t).slice(0,14).map(([k,x])=>`${(x.t/20).toFixed(2)}ms/key n=${(x.n/20).toFixed(1)} avg=${(x.t/x.n).toFixed(2)} dirty=${(x.d/x.n)|0}/${x.tot} ${k}`).join('\n'));
+console.log(await p.evaluate(()=>[document.querySelectorAll('*').length,document.querySelectorAll('#grid *').length]));await b.close();srv.close()})()

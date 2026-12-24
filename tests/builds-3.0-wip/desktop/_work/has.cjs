@@ -1,0 +1,9 @@
+const {chromium}=require('playwright');(async()=>{const srv=await require('./srv.cjs')();const b=await chromium.launch();const c=await b.newContext({viewport:{width:1280,height:800},colorScheme:'dark'});const p=await c.newPage();await p.goto(srv.url);await p.waitForTimeout(1000);
+console.log(await p.evaluate(()=>{const o=[];const bar=document.querySelector('#sb-shift'),cell=document.querySelector('tr[data-id="1T38"] td:nth-child(5)');
+const t=()=>{document.body.offsetHeight;let best=99;for(let k=0;k<3;k++){const a=performance.now();for(let i=0;i<8;i++){bar.textContent='x'+k+i;document.body.offsetHeight}best=Math.min(best,(performance.now()-a)/8)}return best};
+const tx=()=>{document.body.offsetHeight;const a=performance.now();for(let i=0;i<20;i++){bar.firstChild.data='x'+i;document.body.offsetHeight}return (performance.now()-a)/20};const at=()=>{document.body.offsetHeight;const a=performance.now();for(let i=0;i<20;i++){cell.toggleAttribute('data-zz');document.body.offsetHeight}return (performance.now()-a)/20};
+o.push('textContent '+t().toFixed(2)+'  text node data '+tx().toFixed(2)+'  unrelated attribute '+at().toFixed(2));
+const rules=[];const walk=l=>{for(const r of l.cssRules){if(r.selectorText&&/:has/.test(r.selectorText))rules.push(r);else if(r.cssRules&&!/Keyframes/.test(r.constructor.name))walk(r)}};for(const s of document.styleSheets)walk(s);const sel=rules.map(r=>r.selectorText);
+const off=i=>rules[i].selectorText='.zz-none',on=i=>rules[i].selectorText=sel[i];rules.forEach((_,i)=>off(i));o.push('all off '+t().toFixed(2));
+const res=[];rules.forEach((_,i)=>{on(i);res.push([t(),i]);off(i)});res.sort((a,b)=>b[0]-a[0]);res.slice(0,16).forEach(([x,i])=>o.push(x.toFixed(2)+' alone: '+sel[i].slice(0,230)));o.push('alone over 1ms: '+res.filter(r=>r[0]>1).length+' of '+rules.length);
+return o}));await b.close();srv.close()})()

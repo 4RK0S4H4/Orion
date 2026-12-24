@@ -1,0 +1,11 @@
+import {readFileSync,writeFileSync} from 'fs';import vm from 'vm';import {createRequire} from 'module';const require=createRequire(import.meta.url);
+const A='/tmp/claude-0/s/046374784655/scratchpad/v3/skill/orion/assets/';
+const sb={window:{}};vm.runInNewContext(readFileSync(A+'m3color.js','utf8'),sb);const kit=sb.window.S4ColorKit(sb.window.M3Color,{fab:.75,color:.9,lo:0,hi:255});
+const R=['primary','on-primary','primary-container','on-primary-container','secondary-container','tertiary','tertiary-container','primary-fixed','primary-fixed-dim','on-primary-fixed-variant','on-primary-fixed','surface-container-lowest','surface','surface-container-low','surface-container','surface-container-high','surface-container-highest','surface-bright','on-surface','on-surface-variant','outline','outline-variant','inverse-primary'];
+let h='<body style="font:11px sans-serif">';
+const dump=(seed,variant,surfaces,dark)=>{const css=kit.schemeFor(dark,0,{seed,variant,variantSet:variant!='auto',surfaces});const m=typeof css==='string'?Object.fromEntries([...css.matchAll(/--md-sys-color-([a-z-]+):\s*(#[0-9a-f]{6})/g)].map(x=>[x[1],x[2]])):css;h+=`<p>${seed} ${variant} ${surfaces} ${dark?'dark':'light'}</p><div style="display:flex">`+R.map(r=>`<div style="width:64px;height:54px;background:${m[r]||m['--md-sys-color-'+r]}"><span style="background:#fff">${r}</span></div>`).join('')+'</div>';return css};
+const t=dump('#f0481e','fidelity','neutral',false);console.log(typeof t, JSON.stringify(t).slice(0,600));
+dump('#f0481e','fidelity','neutral',true);dump('#f0481e','vibrant','neutral',false);dump('#f0481e','vibrant','neutral',true);dump('#ff5a1f','fidelity','neutral',false);dump('#ff5a1f','fidelity','neutral',true);
+for(const s of ['#0b4a6f','#00565e','#0a5a7a','#0f4c4a','#123a7a'])for(const v of ['fidelity','vibrant','tonal'])dump(s,v,'tinted',true);
+writeFileSync('pal.html',h);
+const {chromium}=require('playwright');const b=await chromium.launch();const p=await b.newPage({viewport:{width:1500,height:900}});await p.goto('file://'+process.cwd()+'/pal.html');await p.screenshot({path:'pal.png',fullPage:true});await b.close();

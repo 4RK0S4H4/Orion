@@ -1,0 +1,7 @@
+import {createRequire} from 'module';import fs from 'fs';const require=createRequire(import.meta.url);const {chromium}=require('playwright');const A=process.argv[2];
+const b=await chromium.launch();const p=await b.newPage({viewport:{width:600,height:600},colorScheme:'light'});await p.goto('http://localhost:8123/index.html');
+const c=await p.evaluate(()=>{const g=(s,v)=>getComputedStyle(document.querySelector(s)).getPropertyValue(v).trim();return {sky:g('.fm-water','--md-sys-color-on-surface'),sea:g('.fm-water','--md-sys-color-inverse-primary'),deep:g('.fm-water','--md-sys-color-on-primary-fixed'),red:g('.s4-app','--fm-red')}});console.log(c);
+const svg=(rx,r)=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="s" x2="0" y2="1"><stop stop-color="${c.sea}"/><stop offset="1" stop-color="${c.deep}"/></linearGradient><clipPath id="c"><rect width="512" height="512" rx="${rx}"/></clipPath></defs><g clip-path="url(#c)"><rect width="512" height="256" fill="${c.sky}"/><rect y="256" width="512" height="256" fill="url(#s)"/><circle cx="256" cy="256" r="${r}" fill="${c.red}"/></g></svg>`;
+fs.writeFileSync(A+'/icon.svg',svg(116,120));
+for(const [n,z,rx,r] of [['icon-180',180,0,112],['icon-192',192,116,120],['icon-512',512,116,120],['icon-maskable-512',512,0,96]]){await p.setViewportSize({width:z,height:z});await p.setContent(`<style>body{margin:0}svg{display:block;width:${z}px;height:${z}px}</style>`+svg(rx,r));await p.screenshot({path:`${A}/${n}.png`,omitBackground:true});}
+await b.close();

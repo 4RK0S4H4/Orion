@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en" data-density="auto" data-scale="compact" data-corners="firm" data-surfaces="tinted" data-type-display="custom" data-energy="calm" data-buttons="tonal">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="orion" content="2.3.0">
+<meta name="theme-color" content="#f8fbf6">
+<title>Switchyard · Coldwater Area</title>
+<script>/* the saved light or dark, before the first paint */
+(function (k) { try { var t = JSON.parse(localStorage.getItem(k) || 'null'); if (t && t.mode && t.mode !== 'system') document.documentElement.dataset.theme = t.mode; } catch (e) {} })('switchyard-theme');
+</script>
+<link rel="preload" href="inter-app.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="martian-mono.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="orion.core.min.css">
+<link rel="stylesheet" href="orion.data.min.css">
+<link rel="stylesheet" href="orion.commands.min.css">
+<link rel="stylesheet" href="orion.desktop.min.css">
+<link rel="stylesheet" href="orion.extras.min.css">
+<link rel="stylesheet" href="brand.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="s4-app" data-window data-show="line">
+  <header class="s4-titlebar">
+    <div class="s4-menubar" aria-label="Application" data-menus="app"></div>
+    <span class="s4-titlebar-title">Switchyard · Coldwater Area</span>
+    <button class="s4-button" data-variant="text" data-color="neutral" data-size="s" type="button" data-palette><span class="s4-icon" data-icon="search"></span>Commands<kbd class="s4-kbd" id="k-palette"></kbd></button>
+  </header>
+
+  <div class="s4-app-body">
+    <header class="s4-top-app-bar sy-phone-bar">
+      <button class="s4-icon-button" type="button" aria-label="Back" id="phone-back" hidden><span class="s4-icon" data-icon="back"></span></button>
+      <div class="s4-app-bar-title-group"><p class="s4-app-bar-title" id="phone-title">Switchyard</p><p class="s4-app-bar-subtitle"><span class="sy-mono" id="phone-clock"></span><span class="sy-area">Coldwater Area</span> · <span id="phone-sub"></span></p></div>
+      <div class="s4-app-bar-actions"><button class="s4-icon-button" type="button" data-palette aria-label="Search and Commands"><span class="s4-icon" data-icon="search"></span></button></div>
+    </header>
+
+    <main class="s4-content sy-desk" data-width="full">
+      <!-- the wall: the line itself, the clock, and the next hour under it -->
+      <section class="sy-wall" id="wall" aria-label="The Line" data-pane="line">
+        <h1 class="s4-visually-hidden">Switchyard, Coldwater Area</h1>
+        <div class="sy-wall-head">
+          <div class="sy-clock sy-mono" id="clock" role="timer" aria-live="off"></div>
+          <div class="sy-wall-note"><span class="s4-label-large" id="wall-note"></span><button class="s4-button" data-variant="tonal" data-size="s" data-color="neutral" type="button" data-cmd="view.live" data-cmd-plain id="live-btn" hidden>Back to Live</button></div>
+        </div>
+        <div class="sy-line" id="line" role="group" aria-label="Trains on the line. Arrow keys move between them, Enter picks one.">
+          <svg class="sy-tracks" id="tracks" aria-hidden="true" focusable="false"></svg>
+          <div class="sy-marks" id="marks" aria-hidden="true"></div>
+          <div class="sy-pins" id="pins"></div>
+          <div class="sy-trains" id="trains" data-dense></div>
+        </div>
+        <div class="sy-ahead">
+          <label class="s4-label-medium sy-ahead-label" for="ahead">Look Ahead</label>
+          <div class="sy-ruler">
+            <div class="sy-ticks" id="ticks" aria-hidden="true"></div>
+            <div class="sy-ruler-pins" id="ruler-pins"></div>
+            <div class="s4-slider" id="ahead-slider"><input type="range" id="ahead" min="0" max="60" step="0.5" value="0" aria-valuetext="Live"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- the timetable: every service of the day, edited where it stands -->
+      <section class="s4-pane sy-grid" id="grid-pane" aria-labelledby="grid-h" data-pane="trains">
+        <div class="sy-grid-head">
+          <h2 class="s4-pane-title" id="grid-h">Timetable</h2>
+          <div class="s4-search sy-find" role="search"><span class="s4-icon" data-icon="search"></span><input class="s4-search-input" id="find" type="search" placeholder="Find a Train" aria-label="Find a train by its number or where it goes" autocomplete="off" spellcheck="false"><button class="s4-icon-button s4-search-clear" type="button" aria-label="Clear Search" hidden><span class="s4-icon" data-icon="close"></span></button></div>
+          <div class="s4-chip-set" id="chips" data-select="single" data-clearable data-scroll aria-label="Show only">
+            <button class="s4-chip" data-type="filter" type="button" value="clash" aria-pressed="false">In Conflict</button>
+            <button class="s4-chip" data-type="filter" type="button" value="late" aria-pressed="false">Late</button>
+            <button class="s4-chip" data-type="filter" type="button" value="line" aria-pressed="false">On the Line</button>
+            <button class="s4-chip" data-type="filter" type="button" value="branch" aria-pressed="false">Branch</button>
+            <button class="s4-chip" data-type="filter" type="button" value="freight" aria-pressed="false">Freight</button>
+          </div>
+        </div>
+        <div class="s4-states sy-grid-states" id="grid-states" data-state="loading" aria-live="off">
+          <div data-when="loading" data-table-skeleton="10"></div>
+          <div class="s4-table-wrap" data-when="ready" data-sticky data-layout="scroll" id="wrap">
+            <table class="s4-table" id="grid" data-hint="off" data-dense aria-description="Arrow keys move between cells. Type a time, or plus and minus minutes, then Enter. In the platform column one digit is enough. Alt with Up or Down moves a time by a minute. Delete goes back to the plan.">
+              <caption class="s4-visually-hidden">Every Service Today, with the Times Expected Now</caption>
+              <thead><tr id="head"></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <div data-when="no-results" class="s4-empty">
+            <h3 class="s4-empty-title">No Trains Match</h3>
+            <p class="s4-empty-text">Try a train number like 1S38, or a place like Fellgate.</p>
+            <button class="s4-button" data-variant="tonal" data-color="neutral" type="button" id="clear-find">Show Every Train</button>
+          </div>
+        </div>
+        <div class="sy-entry" id="entry"><span class="sy-entry-at sy-mono" id="entry-at"></span><span class="sy-entry-say" id="entry-say"></span><span class="sy-entry-keys" id="entry-keys" aria-hidden="true"></span></div>
+      </section>
+
+      <div class="sy-side">
+        <!-- what will go wrong, soonest first, with the ways out -->
+        <section class="s4-pane sy-clashes" id="clash-pane" aria-labelledby="clash-h" data-pane="clashes">
+          <div class="s4-section-head"><h2 class="s4-pane-title" id="clash-h">Conflicts <span class="sy-count sy-mono" id="clash-n"></span></h2><button class="s4-button" data-variant="text" data-color="neutral" data-size="s" type="button" data-cmd="edit.undo">Undo</button></div>
+          <div class="s4-states" id="clash-states" data-state="loading" aria-live="off">
+            <div data-when="loading" data-rows="3"></div>
+            <ul class="sy-clash-list" id="clashes" data-when="ready"></ul>
+            <div data-when="empty" class="s4-empty sy-clear"><h3 class="s4-empty-title">Clear for an Hour</h3><p class="s4-empty-text">New conflicts show up here as soon as a train’s times cross another’s.</p></div>
+          </div>
+        </section>
+
+        <div class="s4-tabs sy-side-tabs" data-variant="secondary" role="tablist" aria-label="Beside the timetable">
+          <button class="s4-tab" type="button" role="tab" id="tab-train" aria-controls="train-pane" aria-selected="true">Train</button>
+          <button class="s4-tab" type="button" role="tab" id="tab-log" aria-controls="log-pane" aria-selected="false">Log</button>
+        </div>
+
+        <section class="s4-pane sy-train-pane" id="train-pane" role="tabpanel" aria-labelledby="train-id" data-pane="train">
+          <header class="sy-train-head"><h2 class="sy-train-id sy-mono" id="train-id"></h2><span class="s4-status" id="train-status"></span></header>
+          <div class="sy-train-line"><p class="s4-title-medium" id="train-route"></p><button class="s4-button" data-variant="text" data-color="neutral" data-size="s" type="button" id="to-plan">Back to Plan</button></div>
+          <p class="s4-body-small sy-quiet" id="train-made"></p>
+          <ol class="sy-calls" id="calls" aria-label="Calls"></ol>
+          <div class="sy-act"><h3 class="s4-group-title" id="hold-h"></h3>
+            <div class="sy-act-row" id="holds" role="group" aria-labelledby="hold-h"><button class="s4-button" data-variant="tonal" data-color="neutral" data-size="s" type="button" data-hold="1">1 Min</button><button class="s4-button" data-variant="tonal" data-color="neutral" data-size="s" type="button" data-hold="2">2 Min</button><button class="s4-button" data-variant="tonal" data-color="neutral" data-size="s" type="button" data-hold="5">5 Min</button></div></div>
+          <div class="sy-act" id="plat-act"><h3 class="s4-group-title" id="plat-h">Platform</h3>
+            <div class="s4-button-group" id="plats" data-connected data-select="single" aria-labelledby="plat-h"><button class="s4-button" type="button" value="1">1</button><button class="s4-button" type="button" value="2">2</button><button class="s4-button" type="button" value="3">3</button><button class="s4-button" type="button" value="4">4</button><button class="s4-button" type="button" value="5">5</button></div></div>
+          <div class="sy-round"><h3 class="s4-group-title" id="round-h"></h3>
+            <div id="round"><button type="button" class="sy-near" data-near="0"><span class="sy-quiet">In Front</span><b class="sy-mono"></b><span class="sy-near-gap"></span></button><button type="button" class="sy-near" data-near="1"><span class="sy-quiet">Behind</span><b class="sy-mono"></b><span class="sy-near-gap"></span></button></div></div>
+          <figure class="sy-graph" id="graph-box"><figcaption class="s4-group-title">The Hour Around It</figcaption><div class="sy-graph-in"><svg id="graph" role="img" aria-label="Trains on this route over the next hour, by place and time"></svg><div id="graph-marks" aria-hidden="true"></div></div></figure>
+        </section>
+
+        <section class="s4-pane sy-log-pane" id="log-pane" role="tabpanel" aria-labelledby="log-h" data-pane="log" hidden>
+          <div class="s4-section-head"><h2 class="s4-pane-title" id="log-h">Log</h2><button class="s4-button" data-variant="text" data-color="neutral" data-size="s" type="button" data-cmd="file.handover">Copy Handover Note</button></div>
+          <ol class="sy-log" id="log" tabindex="0" aria-label="Log, newest first"></ol>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <footer class="s4-statusbar" aria-label="Status">
+    <span class="s4-statusbar-item"><span class="s4-statusbar-dot" data-tone="success"></span><span id="sb-links">Every signal reporting</span></span>
+    <span class="s4-statusbar-item sy-last" id="sb-last"></span>
+    <span class="s4-statusbar-spacer"></span>
+    <span class="s4-statusbar-item" id="sb-key" hidden></span>
+    <button class="s4-statusbar-item" type="button" data-menu="speed-menu"><span id="sb-speed"></span></button>
+    <span class="s4-statusbar-item" id="sb-shift"></span>
+  </footer>
+
+  <nav class="s4-nav-bar" aria-label="Switchyard" id="nav">
+    <button class="s4-nav-item" type="button" value="line" aria-current="page"><span class="s4-nav-indicator"><span class="s4-icon" data-icon="route"></span></span><span class="s4-nav-label">Line</span></button>
+    <button class="s4-nav-item" type="button" value="clashes"><span class="s4-nav-indicator"><span class="s4-badge-host"><span class="s4-icon" data-icon="warning"></span><span class="s4-badge" id="nav-n"></span></span></span><span class="s4-nav-label">Conflicts</span></button>
+    <button class="s4-nav-item" type="button" value="trains"><span class="s4-nav-indicator"><span class="s4-icon" data-icon="table"></span></span><span class="s4-nav-label">Timetable</span></button>
+    <button class="s4-nav-item" type="button" value="log"><span class="s4-nav-indicator"><span class="s4-icon" data-icon="history"></span></span><span class="s4-nav-label">Log</span></button>
+  </nav>
+</div>
+
+<script src="icons-app.js"></script>
+<script src="orion.core.min.js"></script>
+<script src="orion.data.min.js"></script>
+<script src="orion.commands.min.js"></script>
+<script src="orion.desktop.min.js"></script>
+<script src="orion.extras.min.js"></script>
+<script src="sim.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

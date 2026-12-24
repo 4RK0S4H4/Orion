@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="en" class="fm" data-type-display="custom" data-energy="calm">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="orion" content="2.3.0">
+<meta name="theme-color" content="#ffffff">
+<meta name="description" content="Fathom: a freediving log and training coach.">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>Fathom</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<script>(function (k) { try { var t = JSON.parse(localStorage.getItem(k) || 'null'); if (t && t.mode && t.mode !== 'system') document.documentElement.dataset.theme = t.mode; } catch (e) {} })('fathom-theme');</script>
+<link rel="preload" href="inter-app.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="anybody.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="orion.core.min.css">
+<link rel="stylesheet" href="orion.data.min.css">
+<link rel="stylesheet" href="orion.charts.min.css">
+<link rel="stylesheet" href="orion.extras.min.css">
+<link rel="stylesheet" href="brand.css">
+<link rel="stylesheet" href="water.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="s4-app" id="app">
+  <nav class="s4-nav-rail fm-water" data-theme="dark" aria-label="Main">
+    <div class="s4-nav-rail-header fm-rail-mark"><span class="fm-mark" aria-hidden="true"><i></i></span><span class="fm-rail-name s4-title-large">Fathom</span></div>
+    <div class="s4-nav-rail-items">
+      <a class="s4-nav-item" href="#today" data-view="today" aria-current="page"><span class="s4-nav-indicator"><span class="s4-icon" data-icon="timer"></span></span><span class="s4-nav-label">Today</span></a>
+      <a class="s4-nav-item" href="#dives" data-view="dives"><span class="s4-nav-indicator"><span class="s4-icon" data-icon="water"></span></span><span class="s4-nav-label">Dives</span></a>
+      <a class="s4-nav-item" href="#season" data-view="season"><span class="s4-nav-indicator"><span class="s4-icon" data-icon="chart"></span></span><span class="s4-nav-label">Season</span></a>
+      <a class="s4-nav-item" href="#coach" data-view="coach"><span class="s4-nav-indicator"><span class="s4-icon" data-icon="chat"></span></span><span class="s4-nav-label">Coach</span></a>
+      <a class="s4-nav-item" href="#settings" data-view="settings"><span class="s4-nav-indicator"><span class="s4-icon" data-icon="settings"></span></span><span class="s4-nav-label">Settings</span></a>
+    </div>
+  </nav>
+
+  <div class="s4-app-body">
+    <header class="s4-top-app-bar" id="bar">
+      <div class="s4-app-bar-title-group"><h1 class="s4-app-bar-title">Fathom</h1></div>
+    </header>
+
+    <main class="s4-content" data-width="wide">
+
+      <!-- ================= today: air above, the table hanging in the water below ================= -->
+      <section class="s4-view fm-today" data-view="today" data-title="Fathom">
+        <div class="fm-sky fm-today-sky">
+          <p class="fm-quiet s4-label-large" id="today-kicker">Thursday 10 December</p>
+          <div class="fm-today-num">
+            <span class="fm-press" id="today-num" aria-hidden="true">2:05</span>
+          </div>
+          <div class="fm-today-words">
+            <h2 class="s4-headline-small" id="today-title">CO<sub>2</sub> Table, Eight Holds</h2>
+            <p class="s4-body-large fm-quiet" id="today-text">Every hold is 2:05, half your best. The rest between them shrinks from 2:15 to 0:45.</p>
+          </div>
+        </div>
+        <div class="fm-sea fm-water fm-today-sea" data-theme="dark">
+          <div class="fm-sea-bg" aria-hidden="true"></div>
+          <figure class="fm-table" aria-labelledby="today-title">
+            <div class="fm-holds" id="today-holds" aria-hidden="true"></div>
+            <figcaption class="s4-label-large fm-quiet" id="today-rests"><span>Rest 2:15</span><span>Rest 0:45</span></figcaption>
+          </figure>
+          <div class="fm-buoy fm-today-act">
+            <button class="s4-button" data-size="m" type="button" id="start" data-page-open="hold" data-page-title="CO₂ Table">Start Table</button>
+            <button class="s4-button" data-size="m" data-variant="text" data-color="neutral" type="button" id="free">Free Hold</button>
+          </div>
+          <p class="fm-today-safe s4-body-small fm-quiet">Dry holds only, lying down. Never hold your breath in water without a trained buddy.</p>
+
+          <div class="fm-today-panes">
+            <section class="s4-pane" aria-labelledby="plan-h">
+              <div class="s4-section-head"><h2 class="s4-pane-title" id="plan-h">This Week and Next</h2><button class="s4-button" data-variant="text" data-color="neutral" type="button" data-go="coach">Ask Coach</button></div>
+              <ul class="s4-list" data-style="segmented" id="plan-list"></ul>
+            </section>
+            <section class="s4-pane" aria-labelledby="last-h">
+              <div class="s4-section-head"><h2 class="s4-pane-title" id="last-h">Last Time Out</h2><button class="s4-button" data-variant="text" data-color="neutral" type="button" data-go="dives">All Dives</button></div>
+              <div id="last-day"></div>
+            </section>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= dives ================= -->
+      <section class="s4-view" data-view="dives" data-title="Dives" hidden>
+        <div class="s4-split fm-dives" id="dive-split" data-detail-title="Dive" data-resizable data-resize-key="fathom-dives">
+          <section class="s4-split-pane" aria-label="Dive Log">
+            <div class="s4-chip-set fm-dive-filter" data-select="single" data-clearable data-scroll aria-label="Filter Dives" id="dive-filter">
+              <button class="s4-chip" data-type="filter" type="button" aria-pressed="false" data-disc="CWTB">Bi-Fins</button>
+              <button class="s4-chip" data-type="filter" type="button" aria-pressed="false" data-disc="FIM">Free Immersion</button>
+              <button class="s4-chip" data-type="filter" type="button" aria-pressed="false" data-disc="CNF">No Fins</button>
+              <button class="s4-chip" data-type="filter" type="button" aria-pressed="false" data-disc="deep">Past 30 m</button>
+            </div>
+            <div class="s4-states" id="dive-states" data-state="ready" aria-live="off">
+              <div data-when="loading" data-rows="6"></div>
+              <ul class="s4-list" data-when="ready" data-style="segmented" role="listbox" aria-label="Dives" id="dive-list"></ul>
+              <div data-when="empty" class="s4-empty">
+                <span class="s4-empty-icon"><span class="s4-icon" data-icon="water"></span></span>
+                <h2 class="s4-empty-title">No Dives Match</h2>
+                <p class="s4-empty-text">Clear the filter to see the whole season.</p>
+                <button class="s4-button" data-variant="tonal" type="button" id="dive-clear">Clear Filter</button>
+              </div>
+              <div data-when="error" class="s4-empty">
+                <span class="s4-empty-icon"><span class="s4-icon" data-icon="error"></span></span>
+                <h2 class="s4-empty-title">Couldn’t Load Your Dives</h2>
+                <p class="s4-empty-text">Nothing was lost. They are still on this phone.</p>
+                <button class="s4-button" data-variant="tonal" type="button" data-retry>Try Again</button>
+              </div>
+            </div>
+          </section>
+          <section class="s4-split-pane" data-sticky aria-label="Dive" id="dive-pane">
+            <button class="s4-button fm-split-back" data-variant="text" data-color="neutral" type="button" data-split-back><span class="s4-icon" data-icon="back"></span>Dives</button>
+            <div class="fm-dive">
+              <div class="fm-dive-head">
+                <div><h2 class="s4-headline-small" id="dive-title"></h2><p class="s4-body-medium fm-quiet" id="dive-sub"></p></div>
+                <span class="s4-status" id="dive-best" hidden>Season Best</span>
+              </div>
+              <div class="fm-line fm-water" data-theme="dark" id="dive-line">
+                <div class="fm-line-read"><span class="fm-press" id="line-num" aria-hidden="true"></span><span class="fm-line-words"><span class="s4-title-medium s4-num" id="line-time"></span><span class="s4-body-medium fm-quiet" id="line-word"></span></span></div>
+                <div class="fm-line-plot" id="line-plot" role="slider" tabindex="0" aria-label="Move Through the Dive" aria-valuemin="0"></div>
+              </div>
+              <div class="s4-stat-row" id="dive-stats"></div>
+              <section class="s4-pane" aria-labelledby="dive-facts-h">
+                <h3 class="s4-pane-title" id="dive-facts-h">On the Line</h3>
+                <p class="s4-body-large fm-note" id="dive-note"></p>
+                <dl class="s4-dl" id="dive-facts"></dl>
+              </section>
+              <div class="s4-row"><button class="s4-button" type="button" id="dive-ask" data-variant="tonal" data-color="neutral"><span class="s4-icon" data-icon="chat"></span>Ask Coach About This Dive</button></div>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <!-- ================= season: every dive hung from the surface ================= -->
+      <section class="s4-view" data-view="season" data-title="Season" hidden>
+        <div class="fm-sky fm-season-sky">
+          <span class="fm-press" id="best-num" aria-hidden="true"></span>
+          <div class="fm-season-words">
+            <h2 class="s4-headline-small" id="best-title"></h2>
+            <p class="s4-body-large fm-quiet" id="best-text"></p>
+          </div>
+        </div>
+        <div class="fm-sea fm-water" data-theme="dark">
+          <div class="fm-sea-bg" aria-hidden="true"></div>
+          <figure class="fm-hang" aria-labelledby="hang-h">
+            <figcaption class="fm-hang-head"><h2 class="s4-title-medium s4-emphasized" id="hang-h">Every Dive, Hung from the Surface</h2></figcaption>
+            <div class="fm-hang-plot" id="hang" role="slider" tabindex="0" aria-label="Move Through the Season" aria-valuemin="1"></div>
+            <div class="fm-hang-read"><span class="fm-press" id="hang-num" aria-hidden="true"></span><span class="fm-line-words"><span class="s4-title-medium" id="hang-title"></span><span class="s4-body-medium fm-quiet" id="hang-sub"></span></span><button class="s4-button" data-variant="tonal" data-color="neutral" type="button" id="hang-open">Open Dive</button></div>
+          </figure>
+          <div class="fm-season-panes">
+            <section class="s4-pane" aria-label="Longest Dry Hold">
+              <figure class="s4-chart" data-chart data-type="line" id="hold-chart"><figcaption class="s4-chart-title">Longest Dry Hold, in Seconds</figcaption></figure>
+              <p class="s4-body-medium fm-quiet">You hold 74 seconds longer than in April, and 70 of those came before the first contraction. You got calmer, not tougher.</p>
+            </section>
+            <section class="s4-pane" aria-label="Dives a Month">
+              <figure class="s4-chart" data-chart data-type="column" data-stack id="count-chart"><figcaption class="s4-chart-title">Dives a Month</figcaption></figure>
+              <p class="s4-body-medium fm-quiet" id="count-text"></p>
+            </section>
+            <section class="s4-pane" aria-labelledby="light-h">
+              <h3 class="s4-pane-title" id="light-h">What the Sea Takes First</h3>
+              <p class="s4-body-medium fm-quiet">Water swallows light one color at a time. How many of your dives went past each one:</p>
+              <ul class="fm-light" id="light"></ul>
+            </section>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= coach ================= -->
+      <section class="s4-view" data-view="coach" data-title="Coach" hidden>
+        <div class="fm-coach">
+          <div class="fm-coach-main">
+            <ol class="s4-thread" id="thread" aria-label="Conversation with Coach">
+              <li class="s4-thread-day">Today</li>
+              <li class="s4-message fm-say"><div class="s4-prose"><p>Eight dives to the deep plate since late September, and every one turned at the same place.</p></div><figure class="fm-wall fm-water" data-theme="dark" id="wall"></figure><div class="s4-prose"><p>I think I know why, and it isn’t your breath. Ask me, or ask about anything else in your log.</p></div></li>
+            </ol>
+            <div class="s4-chip-set fm-asks" id="asks" aria-label="Questions to Ask">
+              <button class="s4-chip" data-type="suggestion" type="button">Why am I stuck at 38 m?</button>
+              <button class="s4-chip" data-type="suggestion" type="button">Is my breath-hold the limit?</button>
+              <button class="s4-chip" data-type="suggestion" type="button">What should today’s table feel like?</button>
+            </div>
+            <form class="s4-composer s4-glass fm-buoy" id="composer">
+              <div class="s4-text-field"><textarea id="ask" rows="1" aria-label="Ask Coach" placeholder="Ask about your diving"></textarea></div>
+              <button class="s4-icon-button" data-variant="filled" type="submit" id="send" aria-label="Send"><span class="s4-icon" data-icon="send"></span></button>
+            </form>
+          </div>
+          <aside class="fm-coach-side" aria-label="Your Plan">
+            <section class="s4-pane" aria-labelledby="side-plan-h">
+              <h2 class="s4-pane-title" id="side-plan-h">Your Plan</h2>
+              <p class="s4-pane-supporting">Coach can suggest a change. Only you can make one.</p>
+              <ul class="s4-list" data-style="segmented" id="side-plan"></ul>
+            </section>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ================= settings ================= -->
+      <section class="s4-view fm-settings" data-view="settings" data-title="Settings" data-width="reading" hidden>
+        <section class="s4-pane fm-calm" aria-labelledby="set-timer">
+          <h2 class="s4-pane-title" id="set-timer">Timer</h2>
+          <ul class="s4-list" data-style="segmented">
+            <li><label class="s4-list-item"><span class="s4-list-content"><span class="s4-list-headline">Sound Cues</span><span class="s4-list-supporting">A tone at ten seconds, at the start and at the plate</span></span><span class="s4-list-trailing"><span class="s4-switch"><input type="checkbox" role="switch" data-set="sound" checked><span class="s4-switch-track"><span class="s4-switch-handle"></span></span></span></span></label></li>
+            <li><label class="s4-list-item"><span class="s4-list-content"><span class="s4-list-headline">Vibration</span><span class="s4-list-supporting">The same cues, for eyes closed</span></span><span class="s4-list-trailing"><span class="s4-switch"><input type="checkbox" role="switch" data-set="buzz" checked><span class="s4-switch-track"><span class="s4-switch-handle"></span></span></span></span></label></li>
+            <li><label class="s4-list-item"><span class="s4-list-content"><span class="s4-list-headline">Breathing Guide</span><span class="s4-list-supporting">The water lifts for four seconds and falls for six</span></span><span class="s4-list-trailing"><span class="s4-switch"><input type="checkbox" role="switch" data-set="guide" checked><span class="s4-switch-track"><span class="s4-switch-handle"></span></span></span></span></label></li>
+            <li><label class="s4-list-item"><span class="s4-list-content"><span class="s4-list-headline">Keep the Screen On</span><span class="s4-list-supporting">Only while a table or a hold is running</span></span><span class="s4-list-trailing"><span class="s4-switch"><input type="checkbox" role="switch" data-set="awake" checked><span class="s4-switch-track"><span class="s4-switch-handle"></span></span></span></span></label></li>
+          </ul>
+        </section>
+        <section class="s4-pane" aria-labelledby="set-units">
+          <h2 class="s4-pane-title" id="set-units">Depth In</h2>
+          <div class="s4-button-group" data-connected data-select="single" id="units" aria-label="Depth In">
+            <button class="s4-button" data-variant="tonal" type="button" value="m" aria-pressed="true">Meters</button>
+            <button class="s4-button" data-variant="tonal" type="button" value="ft">Feet</button>
+            <button class="s4-button" data-variant="tonal" type="button" value="fm">Fathoms</button>
+          </div>
+          <p class="s4-body-medium fm-quiet">A fathom is six feet: the reach of two open arms along a rope.</p>
+        </section>
+        <section class="s4-pane" aria-labelledby="set-look">
+          <h2 class="s4-pane-title" id="set-look">Appearance</h2>
+          <div class="s4-button-group" data-connected data-select="single" data-theme-mode aria-label="Theme">
+            <button class="s4-button" data-variant="tonal" type="button" value="light"><span class="s4-icon" data-icon="light-mode"></span>Light</button>
+            <button class="s4-button" data-variant="tonal" type="button" value="system">System</button>
+            <button class="s4-button" data-variant="tonal" type="button" value="dark"><span class="s4-icon" data-icon="dark-mode"></span>Dark</button>
+          </div>
+        </section>
+        <section class="s4-pane" aria-labelledby="set-safe">
+          <form class="s4-form fm-form" data-autosave id="safe-form">
+            <div class="s4-section-head"><h2 class="s4-pane-title" id="set-safe">Safety</h2><p class="s4-form-status" aria-live="polite"></p></div>
+            <div class="s4-text-field"><input id="buddy" name="buddy" value="Theo Marinos" autocomplete="off" required data-error="Enter who watches your dives."><label for="buddy">Usual Buddy</label></div>
+            <div class="s4-text-field"><input id="phone" name="phone" type="tel" value="+30 27210 00000" autocomplete="off" required data-error="Enter a number we can show on the lock screen."><label for="phone">Emergency Number</label></div>
+          </form>
+        </section>
+        <section class="s4-pane" aria-labelledby="set-data">
+          <h2 class="s4-pane-title" id="set-data">Your Log</h2>
+          <p class="s4-pane-supporting">55 dives and 8 months of dry holds, kept on this phone.</p>
+          <div class="s4-row"><button class="s4-button" data-variant="tonal" data-color="neutral" type="button" id="export"><span class="s4-icon" data-icon="download"></span>Export Dives</button><button class="s4-button" data-variant="tonal" data-color="error" type="button" data-dialog="wipe">Reset Training</button></div>
+        </section>
+        <p class="s4-body-small fm-quiet fm-credit">Solar icons by 480 Design (CC BY 4.0). Anybody by Tyler Finck (OFL).</p>
+      </section>
+
+      <!-- ================= the hold: the heart of the app ================= -->
+      <section class="s4-subpage fm-hold" data-page="hold" data-title="CO₂ Table" hidden>
+        <div class="fm-stage" id="stage" data-phase="up">
+          <div class="fm-deep fm-water" data-theme="dark" id="deep" aria-hidden="true"><div class="fm-deep-light"></div><div class="fm-deep-dark" id="dark"></div><div class="fm-read fm-read-wet" id="wet"></div></div>
+          <div class="fm-rope fm-water" aria-hidden="true" id="ropebox"><div class="fm-rope-run" id="rope"></div></div>
+          <div class="fm-lung" id="lung" aria-hidden="true"><i class="fm-lung-gone fm-water"></i><i class="fm-lung-red" id="lung-red"></i></div>
+          <button class="fm-tap" type="button" id="tap" aria-label="Mark a Contraction" hidden></button>
+          <div class="fm-read" id="read">
+            <div class="fm-read-top"><span class="s4-title-medium s4-emphasized" id="round"></span><span class="s4-title-medium s4-num" id="target"></span></div>
+            <div class="fm-holds" data-size="s" id="mini" aria-hidden="true"></div>
+            <span class="fm-press fm-digits" id="digits" role="timer" aria-live="off"></span>
+          </div>
+          <div class="fm-cue fm-water" id="cue"><span class="s4-headline-small" id="cue-word"></span><span class="s4-body-large fm-quiet" id="cue-more"></span></div>
+          <div class="fm-act fm-water fm-buoy">
+            <button class="s4-button fm-big" data-size="l" type="button" id="big">Go Under</button>
+            <div class="fm-act-foot"><button class="s4-button" data-variant="text" data-color="neutral" type="button" id="end">End Table</button><p class="s4-body-medium" id="hint" hidden></p></div>
+          </div>
+        </div>
+        <section class="fm-rounds" aria-labelledby="rounds-h">
+          <h2 class="s4-title-medium s4-emphasized" id="rounds-h">Rounds</h2>
+          <ul class="s4-list" data-style="segmented" id="rounds"></ul>
+        </section>
+        <div class="fm-result" id="result" hidden>
+          <div class="fm-result-head"><span class="s4-done-mark" data-size="l" id="done-mark"></span><h2 class="s4-headline-medium" id="result-title"></h2><p class="s4-body-large fm-quiet" id="result-text"></p></div>
+          <div class="fm-water fm-result-sea" data-theme="dark">
+            <div class="fm-holds" id="result-holds" aria-hidden="true"></div>
+            <p class="s4-body-medium fm-quiet fm-key"><i></i>From the first contraction on</p>
+          </div>
+          <div class="fm-feel"><h3 class="s4-title-medium s4-emphasized" id="feel-h">How did that feel?</h3>
+            <div class="s4-chip-set" data-select="single" data-clearable id="feel" aria-labelledby="feel-h">
+              <button class="s4-chip" data-type="filter" type="button" aria-pressed="false" value="soft">Soft</button>
+              <button class="s4-chip" data-type="filter" type="button" aria-pressed="false" value="work">Hard Work</button>
+              <button class="s4-chip" data-type="filter" type="button" aria-pressed="false" value="fight">A Fight</button>
+            </div>
+          </div>
+          <ul class="s4-list" data-style="segmented" id="result-rounds"></ul>
+          <div class="fm-buoy"><button class="s4-button fm-wide" data-size="m" type="button" id="finish">Back to Today</button></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <nav class="s4-nav-bar fm-water" data-theme="dark" data-glass="off" aria-label="Main">
+    <a class="s4-nav-item" href="#today" data-view="today" aria-current="page"><span class="s4-nav-indicator"><span class="s4-icon" data-icon="timer"></span></span><span class="s4-nav-label">Today</span></a>
+    <a class="s4-nav-item" href="#dives" data-view="dives"><span class="s4-nav-indicator"><span class="s4-icon" data-icon="water"></span></span><span class="s4-nav-label">Dives</span></a>
+    <a class="s4-nav-item" href="#season" data-view="season"><span class="s4-nav-indicator"><span class="s4-icon" data-icon="chart"></span></span><span class="s4-nav-label">Season</span></a>
+    <a class="s4-nav-item" href="#coach" data-view="coach"><span class="s4-nav-indicator"><span class="s4-icon" data-icon="chat"></span></span><span class="s4-nav-label">Coach</span></a>
+    <a class="s4-nav-item" href="#settings" data-view="settings"><span class="s4-nav-indicator"><span class="s4-icon" data-icon="settings"></span></span><span class="s4-nav-label">Settings</span></a>
+  </nav>
+</div>
+
+<!-- a table keeps running when you look elsewhere: this brings you back to it -->
+<div class="fm-live s4-glass fm-water" data-theme="dark" data-glass-scope="self" id="live" hidden><button class="s4-button" data-variant="text" data-color="neutral" type="button" id="live-go"><span class="fm-live-dot" aria-hidden="true"></span><span id="live-word"></span><span class="s4-num s4-emphasized" id="live-time"></span></button></div>
+
+<dialog class="s4-dialog" id="wipe" aria-labelledby="wipe-h">
+  <span class="s4-icon s4-dialog-icon" data-icon="delete"></span>
+  <h2 class="s4-dialog-headline" id="wipe-h">Reset your training?</h2>
+  <div class="s4-dialog-content">Your saved tables, plan changes and settings go from this phone and can’t be brought back. Logged dives stay.</div>
+  <div class="s4-dialog-actions">
+    <button class="s4-button" data-variant="tonal" type="button" data-close="cancel">Cancel</button>
+    <button class="s4-button" data-variant="tonal" data-color="error" type="button" data-close="reset">Reset</button>
+  </div>
+</dialog>
+
+<script src="icons-app.js"></script>
+<script src="orion.core.min.js"></script>
+<script src="orion.data.min.js"></script>
+<script src="orion.charts.min.js"></script>
+<script src="orion.extras.min.js"></script>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

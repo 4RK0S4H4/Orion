@@ -1,0 +1,8 @@
+const {chromium}=require('playwright');(async()=>{const srv=await require('./srv.cjs')();const b=await chromium.launch();const c=await b.newContext({viewport:{width:1280,height:800},colorScheme:'dark'});const p=await c.newPage();await p.goto(srv.url);await p.waitForTimeout(1000);await p.keyboard.press('t');
+console.log(await p.evaluate(()=>{const o=[];const T=switchyard.T,tr=[...T.rendered.values()][8],tr2=[...T.rendered.values()][9];const tt=(f)=>{document.body.offsetHeight;const a=performance.now();for(let i=0;i<20;i++){f(i);document.body.offsetHeight}return (performance.now()-a)/20};
+const steps={selected:i=>tr.setAttribute('aria-selected',i%2?'true':'false'),focusOtherRow:i=>(i%2?tr:tr2).cells[5].focus({preventScroll:true}),focusSameRow:i=>tr.cells[5+i%2].focus({preventScroll:true}),tabindex:i=>tr.tabIndex=i%2?0:-1,cellSelected:i=>tr.cells[5].setAttribute('aria-selected',i%2?'true':'false'),activedesc:i=>document.querySelector('#grid').setAttribute('aria-activedescendant','c'+i)};
+const show=n=>o.push(n+'  '+Object.keys(steps).map(k=>k+' '+tt(steps[k]).toFixed(1)).join('  '));show('as shipped');
+const rules=[];const walk=l=>{for(const r of l.cssRules){if(r.selectorText&&/s4-table.*:has/.test(r.selectorText))rules.push(r);else if(r.cssRules&&!/Keyframes/.test(r.constructor.name))walk(r)}};for(const s of document.styleSheets)walk(s);const sel=rules.map(r=>r.selectorText);
+rules.forEach(r=>r.selectorText='.zz');show('no table :has');rules.forEach((r,i)=>{r.selectorText=sel[i];show(sel[i].slice(0,90));r.selectorText='.zz'});
+rules.forEach((r,i)=>{r.selectorText=/s4-table-detail|input:checked/.test(sel[i])?'.zz':sel[i]});show('only detail+checked gone');
+return o}));await b.close();srv.close()})()

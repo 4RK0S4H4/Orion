@@ -1,0 +1,9 @@
+
+../app/index.html
+  ! a hand-rolled control: button#tap.fm-tap has no Orion class but the page's own CSS gives it a hover, focus or pressed look. Orion has the component (a choice or a filter is .s4-chip, an action .s4-button, an icon alone .s4-icon-button, a place .s4-tab or .s4-nav-item, a row .s4-list-item) and it brings the states, the focus ring, the touch target and both color modes; if the page needs a piece Orion lacks, make it from Orion's rules with an app prefix and log what is missing (decision 0104)
+  ! label may not be Title Case: "Past 30 m" (section.s4-split-pane > div#dive-filter > button.s4-chip)
+  ! selected text in h1.s4-app-bar-title "Settings" is rgb(255, 219, 208), not the theme's selection tone (secondary-container, #ffdbd0 here): selected words wear the accent's selection tone with any seed, a light gray in Mono (decision 0134) (selection color)
+  screenshots: /tmp/claude-0/s/046374784655/scratchpad/v3/phone/work/check/index-390-dark.png, index-1280-light.png
+
+0 error(s), 3 warning(s).
+Each message names its decision; what the checker checks, and which reference holds each rule: references/checker.md (the Orion skill).

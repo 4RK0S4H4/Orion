@@ -1,0 +1,23 @@
+rate 4x, 4 x Intel(R) Xeon(R) Processor @ 2.30GHz; load { fcp: 312, dcl: 717 }
+every tap below was checked to have changed the page
+label | n | input to next paint median / worst ms | script median ms | motion settled median ms | longest frame median ms
+tab (first) dives | 1 | 120 / 120 | 49 | 448 | 90
+tab (first) season | 1 | 120 / 120 | 64 | 460 | 109
+tab (first) coach | 1 | 80 / 80 | 39 | 433 | 100
+tab (first) settings | 1 | 72 / 72 | 37 | 407 | 95
+tab (first) today | 1 | 112 / 112 | 48 | 487 | 101
+tab (again) dives | 4 | 96 / 112 | 46 | 493 | 116
+tab (again) season | 4 | 104 / 160 | 50 | 508 | 90
+tab (again) coach | 4 | 80 / 88 | 38 | 378 | 47
+tab (again) settings | 4 | 72 / 88 | 40 | 437 | 82
+tab (again) today | 4 | 104 / 128 | 43 | 419 | 70
+tap Start Table | 5 | 128 / 176 | 52 | 485 | 76
+tap Breathe Up | 5 | 88 / 128 | 32 | 351 | 39
+tap Go Under | 5 | 96 / 104 | 27 | 350 | 36
+tap the water (contraction) | 10 | 64 / 72 | 1 | 0 | 21
+tap Come Up | 5 | 120 / 128 | 23 | 334 | 38
+tap Back | 5 | 64 / 80 | 2 | 421 | 77
+tap a filter chip | 10 | 120 / 160 | 26 | 220 | 88
+tap a dive | 5 | 176 / 208 | 125 | 335 | 136
+tap Back from a dive | 5 | 24 / 32 | 1 | 310 | 88
+frames ms: breathing { median: 16.7, p95: 19, worst: 23.6 } duck dive { median: 16.6, p95: 19.6, worst: 55.9 } sinking { median: 16.7, p95: 19.3, worst: 25 }

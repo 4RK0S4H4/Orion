@@ -1,0 +1,3 @@
+const {chromium}=require('playwright');(async()=>{const srv=await require('./srv.cjs')();const b=await chromium.launch();const c=await b.newContext({viewport:{width:1280,height:800},colorScheme:'dark'});const p=await c.newPage();await p.goto(srv.url);await p.waitForTimeout(1200);await p.keyboard.press('t');await p.evaluate(()=>{const s=switchyard;s.goto(s.T.find('r6Y18')+3,s.COL.CWd)});
+for(let i=0;i<14;i++){for(const x of ['+','1','Enter'])await p.keyboard.press(x);const r=await p.evaluate(()=>[document.activeElement.tagName,document.activeElement.value,switchyard.cur.id,switchyard.S.undo.length,document.querySelector('#entry-say').textContent,switchyard.S.log.slice(-1)[0].text]);console.log(r.join(' | '))}
+await b.close();srv.close()})()
