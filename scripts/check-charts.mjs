@@ -2,7 +2,7 @@
 /* Chart series colors are proven (decision 0118). Part of npm run check; no browser, no dependencies.
    The charts pack colors its series --s4-series-1 … 6: 1 is the accent (primary), 2 to 6 come from the color kit's
    series() (components/core/color-kit.js), from the seed at run time or, with no seed, from monochrome primary
-   (components/charts/series.css, written by scripts/build-series.mjs). For every scheme check:accent sweeps (24 hues x 4
+   (components/chart/series.css, written by scripts/build-series.mjs). For every scheme check:accent sweeps (24 hues x 4
    variants and the named accents in vibrant and their own variant), on neutral and tinted surfaces, light and dark, standard
    and high contrast, and for the quiet palettes of all four modes, this proves:
      contrast   every series stands 3:1 or more from every surface a chart may sit on (the eight surface roles of that
@@ -71,11 +71,11 @@ for (const [k, [dark, c, cfg]] of jobs.entries()) {
   prove(`${mode} ${seed} ${v}${tinted ? ' tinted' : ''}`, pal, surfaces);
 }
 /* 2. the quiet palettes (no seed), and series.css holds exactly them */
-const quiet = quietPalettes(T, kit), css = readFileSync(join(root, 'components/charts/series.css'), 'utf8');
+const quiet = quietPalettes(T, kit), css = readFileSync(join(root, 'components/chart/series.css'), 'utf8');
 for (const [mode, pal] of Object.entries(quiet)) {
   const key = { light: 'light', dark: 'dark', 'high-contrast': 'light-hc', 'dark-high-contrast': 'dark-hc' }[mode];
   prove(`no seed, ${mode}`, pal, named(N[key], 'neutral').concat(mode === 'light' ? dials.flatMap(([d, list]) => named(list, d)) : []));
-  for (const h of pal.slice(1)) if (!css.includes(h)) fail(`components/charts/series.css does not hold the ${mode} quiet color ${h}: run npm run build`);
+  for (const h of pal.slice(1)) if (!css.includes(h)) fail(`components/chart/series.css does not hold the ${mode} quiet color ${h}: run npm run build`);
 }
 /* 3. known-bad: a naive wheel from the seed fails "apart" for most seeds; the fixed category colors fail 3:1 on white */
 let wheelFails = 0, wheels = 0;

@@ -1,66 +1,165 @@
-/* Charts (S4 addition, decision 0051). chart.js draws the SVG; everything visual is here, from tokens.
-   <figure class="s4-chart" data-type="column|bar|line|area|donut|spark" data-labels="…" data-values="…">
-     <figcaption class="s4-chart-title">Spending by Month</figcaption>
+/* Charts (decisions 0051, 0118, 0140). chart.js draws the marks; everything visual is here, from tokens.
+   <figure class="s4-chart" data-type="column" data-labels="…" data-values="…">
+     <figcaption class="s4-chart-title">Spending by Month <span class="s4-chart-subtitle">What it shows, in a sentence.</span></figcaption>
    </figure>
-   Marks are thin and the only loud thing; grid and axes are hairlines in the outline color; text is always a text
-   color, never the series color. One series is the accent; several use --s4-chart-1 … 6 in fixed order. */
+   Read in this order: the title (as loud as a pane's), the finding under it, the marks, one number on what matters, then the
+   axis, the quietest text on it. Gridlines are half-strength hairlines and the base is the one firm line. A mark wears its series'
+   color by data-s: --_c1 is the accent, 2 to 6 the seed's series (--s4-series-2 … 6, from the color kit) or, with no seed,
+   the quiet palette (series.css). Text never wears a series color. Knob: --s4-chart-surface, the surface the chart sits on. */
 @layer s4.components {
   .s4-chart {
+    --_c1: var(--md-sys-color-primary);
+    --_c2: var(--s4-series-2, var(--s4-series-quiet-2));
+    --_c3: var(--s4-series-3, var(--s4-series-quiet-3));
+    --_c4: var(--s4-series-4, var(--s4-series-quiet-4));
+    --_c5: var(--s4-series-5, var(--s4-series-quiet-5));
+    --_c6: var(--s4-series-6, var(--s4-series-quiet-6));
+    --_on: var(--s4-chart-surface, var(--md-sys-color-surface));
     position: relative;
     display: flex;
     flex-direction: column;
-    gap: var(--s4-space-2);
+    gap: var(--s4-space-3);
     margin: 0;
     min-inline-size: 0;
     color: var(--md-sys-color-on-surface);
+    font-variant-numeric: tabular-nums;
   }
+  .s4-pane .s4-chart, .s4-card .s4-chart { --s4-chart-surface: var(--md-sys-color-surface-container-low); }
+  .s4-chart [data-s="1"] { --_s: var(--_c1); }
+  .s4-chart [data-s="2"] { --_s: var(--_c2); }
+  .s4-chart [data-s="3"] { --_s: var(--_c3); }
+  .s4-chart [data-s="4"] { --_s: var(--_c4); }
+  .s4-chart [data-s="5"] { --_s: var(--_c5); }
+  .s4-chart [data-s="6"] { --_s: var(--_c6); }
+
   .s4-chart-title {
     padding-inline-end: var(--s4-space-16);   /* room for the Table button */
-    font-family: var(--md-sys-typescale-title-small-font);
-    font-size: var(--md-sys-typescale-title-small-size);
-    line-height: var(--md-sys-typescale-title-small-line-height);
-    font-weight: var(--md-sys-typescale-title-small-weight);
+    font-family: var(--md-sys-typescale-title-medium-font);
+    font-size: var(--md-sys-typescale-title-medium-size);
+    line-height: var(--md-sys-typescale-title-medium-line-height);
+    letter-spacing: var(--md-sys-typescale-title-medium-tracking);
+    font-weight: var(--md-sys-typescale-title-large-weight);   /* as a pane's title: a chart that is a pane reads like its neighbours */
   }
-  .s4-chart-subtitle { display: block; color: var(--md-sys-color-on-surface-variant); font-weight: var(--md-sys-typescale-body-small-weight); font-size: var(--md-sys-typescale-body-small-size); }
-  .s4-chart-plot { min-inline-size: 0; line-height: 0; }
-  .s4-chart-plot > svg { display: block; max-inline-size: 100%; overflow: visible; border-radius: var(--md-sys-shape-corner-small); }
-  .s4-chart-plot > svg:focus-visible { outline: var(--s4-focus-ring-width) solid var(--s4-focus-ring-color); outline-offset: var(--s4-focus-ring-offset); }
-  .s4-chart[data-table] > .s4-chart-plot, .s4-chart[data-table] > .s4-chart-legend { display: none; }
+  .s4-chart-subtitle, .s4-chart-note {
+    display: block;
+    margin: 0;
+    color: var(--md-sys-color-on-surface-variant);
+    font-family: var(--md-sys-typescale-body-medium-font);
+    font-size: var(--md-sys-typescale-body-medium-size);
+    line-height: var(--md-sys-typescale-body-medium-line-height);
+    letter-spacing: var(--md-sys-typescale-body-medium-tracking);
+    font-weight: var(--md-sys-typescale-body-medium-weight);
+  }
+  .s4-chart-note { font-size: var(--md-sys-typescale-body-small-size); line-height: var(--md-sys-typescale-body-small-line-height); }
 
-  .s4-chart-grid { stroke: var(--md-sys-color-outline-variant); stroke-width: 1; shape-rendering: crispEdges; }
-  .s4-chart-cross { stroke: var(--md-sys-color-outline); stroke-width: 1; pointer-events: none; }
-  .s4-chart-axis, .s4-chart-value, .s4-chart-total {
+  .s4-chart-plot { position: relative; min-inline-size: 0; line-height: 0; }
+  /* laid out left to right and mirrored as a whole in right-to-left (chart.js), so its text anchors read the same in every browser */
+  .s4-chart-plot > svg { display: block; direction: ltr; max-inline-size: 100%; overflow: visible; border-radius: var(--md-sys-shape-corner-small); touch-action: pan-y; }   /* a finger drawn across reads the points; up and down still scrolls */
+  .s4-chart-plot > svg:focus-visible { outline: var(--s4-focus-ring-width) solid var(--s4-focus-ring-color); outline-offset: var(--s4-focus-ring-offset); }
+  .s4-chart-probe { position: absolute; visibility: hidden; inline-size: 0; block-size: 0; }
+  .s4-chart[data-table] > :is(.s4-chart-plot, .s4-chart-legend, .s4-chart-note) { display: none; }
+
+  /* ---------- text on the chart, quietest first ---------- */
+  .s4-chart-axis, .s4-chart-name {
     font-family: var(--md-sys-typescale-label-small-font);
     font-size: var(--md-sys-typescale-label-small-size);
+    letter-spacing: var(--md-sys-typescale-label-small-tracking);
+    font-weight: var(--md-sys-typescale-body-small-weight);
     font-variant-numeric: tabular-nums;
     fill: var(--md-sys-color-on-surface-variant);
   }
-  .s4-chart-value { fill: var(--md-sys-color-on-surface); font-weight: var(--md-sys-typescale-label-large-weight); }
-  .s4-chart-value-in { fill: var(--md-sys-color-on-primary); }
-  .s4-chart-total { fill: var(--md-sys-color-on-surface); font-size: var(--md-sys-typescale-title-large-size); font-weight: var(--md-sys-typescale-emphasized-title-large-weight); }
-  .s4-chart-mark { transition: opacity var(--s4-motion-state); }
-  .s4-chart-mark[data-dim] { opacity: 0.45; }
-  .s4-chart-line { fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-  .s4-chart-area { opacity: 0.1; }
-  /* a ring in the surface color keeps the end dot clear of its line */
-  .s4-chart-dot { stroke: var(--s4-chart-surface, var(--md-sys-color-surface)); stroke-width: 2; }
-  .s4-pane .s4-chart, .s4-card .s4-chart { --s4-chart-surface: var(--md-sys-color-surface-container-low); }
-  .s4-chart-track { fill: none; stroke: var(--md-sys-color-surface-container-highest); stroke-width: 14; }
-  .s4-chart-arc { fill: none; stroke-width: 14; }
+  .s4-chart-name { font-size: var(--md-sys-typescale-label-medium-size); letter-spacing: var(--md-sys-typescale-label-medium-tracking); fill: var(--md-sys-color-on-surface); }
+  .s4-chart-refname { fill: var(--md-sys-color-on-surface); }
+  /* numbers over the chart (HTML, so they can roll): the one value on what matters, a ring's total */
+  .s4-chart-num, .s4-chart-value {
+    font-family: var(--md-sys-typescale-label-medium-font);
+    font-size: var(--md-sys-typescale-label-medium-size);
+    line-height: var(--md-sys-typescale-label-medium-line-height);
+    letter-spacing: var(--md-sys-typescale-label-medium-tracking);
+    font-weight: var(--md-sys-typescale-emphasized-label-large-weight, var(--md-sys-typescale-label-large-weight));
+    font-variant-numeric: tabular-nums;
+  }
+  .s4-chart-num { position: absolute; color: var(--md-sys-color-on-surface); white-space: nowrap; pointer-events: none; transition: opacity var(--s4-motion-reveal-content); }
+  .s4-chart-num[data-at="top"] { translate: -50% -100%; padding-inline: var(--s4-space-1); border-radius: var(--md-sys-shape-corner-extra-small); background: var(--_on); }   /* no gridline runs through a number */
+  .s4-chart-num[data-at="end"] { translate: 0 -50%; }
+  .s4-chart-num[data-at="before"] { translate: -100% -50%; }
+  .s4-chart-num[data-at="middle"] { translate: -50% -50%; }
+  .s4-chart-num[data-at="centre"] { translate: -50% -78%; }
+  .s4-chart-num[data-at="under"] { translate: -50% 30%; }
+  .s4-chart-num:is([data-at="under"], [data-at="middle"], [data-none]) { color: var(--md-sys-color-on-surface-variant); font-weight: var(--md-sys-typescale-body-small-weight); }
+  .s4-chart-num[data-big] {
+    font-family: var(--md-sys-typescale-headline-small-font);
+    font-size: var(--md-sys-typescale-headline-small-size);
+    line-height: var(--md-sys-typescale-headline-small-line-height);
+    letter-spacing: var(--md-sys-typescale-headline-small-tracking);
+    font-weight: var(--md-sys-typescale-emphasized-headline-small-weight);
+    font-variant-numeric: normal;   /* a number that stands alone */
+  }
+  :dir(rtl) > .s4-chart-num[data-at="end"], .s4-chart-num[data-at="end"]:dir(rtl) { translate: -100% -50%; }
+  .s4-chart-num[data-at="before"]:dir(rtl) { translate: 0 -50%; }
 
-  .s4-chart-legend { display: flex; flex-wrap: wrap; gap: var(--s4-space-1) var(--s4-space-4); margin: 0; padding: 0; list-style: none; color: var(--md-sys-color-on-surface-variant); font-family: var(--md-sys-typescale-label-medium-font); font-size: var(--md-sys-typescale-label-medium-size); line-height: var(--md-sys-typescale-label-medium-line-height); }
+  /* ---------- marks ---------- */
+  .s4-chart-grid, .s4-chart-base { fill: none; stroke: var(--md-sys-color-outline-variant); stroke-width: 1; shape-rendering: crispEdges; }
+  .s4-chart-grid { stroke-opacity: 0.5; }
+  .s4-chart-cross { fill: none; stroke: var(--md-sys-color-outline); stroke-width: 1; }
+  .s4-chart-ref { fill: none; stroke: var(--md-sys-color-on-surface); stroke-width: 1.5; stroke-dasharray: 5 4; }   /* the only dashed line on a chart: a line somebody drew, not a grid */
+  .s4-chart-band { fill: var(--md-sys-color-on-surface); opacity: 0.07; }
+  .s4-chart-marks { transition: opacity var(--s4-motion-state); }
+  .s4-chart-marks[data-dim]:not([data-line]) { opacity: 0.45; }   /* the point being read stands at full strength on top */
+  .s4-chart-mark { fill: var(--_s); }
+  .s4-chart-line { fill: none; stroke: var(--_s); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .s4-chart-area { fill: var(--_s); fill-opacity: 0.1; }
+  .s4-chart[data-stack] .s4-chart-area { fill: color-mix(in oklab, var(--_s) 34%, var(--_on)); fill-opacity: 1; }   /* solid, so no gridline shows through a part */
+  .s4-chart-dot, .s4-chart-point { fill: var(--_s); stroke: var(--_on); stroke-width: 2; }   /* a ring in the surface color keeps a dot clear of its line and its neighbours */
+  .s4-chart-point { stroke-width: 1; }
+  [data-many] > .s4-chart-point { stroke: none; fill-opacity: 0.6; }
+  .s4-chart-track, .s4-chart-arc { fill: none; stroke-width: 14; stroke-linecap: round; }
+  .s4-chart-track { stroke: transparent; }
+  .s4-chart-arc { stroke: var(--_s); }
+  /* a heat grid: five steps of the accent into the surface; a missing cell is bare surface */
+  .s4-chart [data-l="0"], .s4-chart [data-s="l0"] { --_s: color-mix(in oklab, var(--_c1) 12%, var(--_on)); }
+  .s4-chart [data-l="1"], .s4-chart [data-s="l1"] { --_s: color-mix(in oklab, var(--_c1) 30%, var(--_on)); }
+  .s4-chart [data-l="2"], .s4-chart [data-s="l2"] { --_s: color-mix(in oklab, var(--_c1) 52%, var(--_on)); }
+  .s4-chart [data-l="3"], .s4-chart [data-s="l3"] { --_s: color-mix(in oklab, var(--_c1) 76%, var(--_on)); }
+  .s4-chart [data-l="4"], .s4-chart [data-s="l4"] { --_s: var(--_c1); }
+  .s4-chart-cell { fill: var(--_s); }
+  .s4-chart-cell[data-on] { stroke: var(--md-sys-color-on-surface); stroke-width: 1.5; }
+
+  /* ---------- the legend: keys first, words in a text color ---------- */
+  .s4-chart-legend { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s4-space-1) var(--s4-space-4); margin: 0; padding: 0; list-style: none; color: var(--md-sys-color-on-surface-variant); font-family: var(--md-sys-typescale-label-medium-font); font-size: var(--md-sys-typescale-label-medium-size); line-height: var(--md-sys-typescale-label-medium-line-height); font-weight: var(--md-sys-typescale-body-small-weight); }
   .s4-chart-legend > li { display: inline-flex; align-items: center; gap: var(--s4-space-2); }
-  .s4-chart-key { inline-size: var(--s4-space-3); block-size: var(--s4-space-3); border-radius: var(--md-sys-shape-corner-extra-small); flex: none; }
+  .s4-chart-key { inline-size: var(--s4-space-2); block-size: var(--s4-space-2); border-radius: var(--md-sys-shape-corner-extra-small); background: var(--_s); flex: none; }
+  svg.s4-chart-key { inline-size: var(--s4-space-3); block-size: var(--s4-space-3); background: none; fill: var(--_s); }
+  .s4-chart[data-drawn="line"] > .s4-chart-legend .s4-chart-key { inline-size: var(--s4-space-3); block-size: calc(var(--s4-space-1) / 2); }   /* a line's key is a line */
+  .s4-chart-legend[data-kind="scale"] { gap: calc(var(--s4-space-1) / 2); }
+  .s4-chart-legend[data-kind="scale"] .s4-chart-key { inline-size: var(--s4-space-4); block-size: var(--s4-space-3); }
+  .s4-chart-legend[data-kind="scale"] > li:first-child { margin-inline-end: var(--s4-space-1); }
+  .s4-chart-legend[data-kind="scale"] > li:last-child:not(:has(.s4-chart-key)) { margin-inline-start: var(--s4-space-1); }
+
+  /* a donut's parts are a small table: name, amount, share; beside the ring when there is room, under it when there is not */
+  .s4-chart-legend[data-kind="parts"] { display: grid; grid-template-columns: 1fr auto auto; gap: 0; order: 1; font-size: var(--md-sys-typescale-body-small-size); line-height: var(--md-sys-typescale-body-small-line-height); }
+  .s4-chart-legend[data-kind="parts"] > li { display: grid; grid-template-columns: subgrid; grid-column: 1 / -1; column-gap: var(--s4-space-4); align-items: baseline; padding-block: var(--s4-space-2); }
+  .s4-chart-legend[data-kind="parts"] > li + li { border-block-start: var(--s4-size-hairline) solid color-mix(in srgb, var(--md-sys-color-outline-variant) 50%, transparent); }
+  .s4-chart-legend[data-kind="parts"] .s4-chart-key { display: none; }
+  .s4-chart-legend[data-kind="parts"] .s4-chart-name { color: var(--md-sys-color-on-surface); font-size: inherit; }
+  .s4-chart-legend[data-kind="parts"] b { text-align: end; font-weight: var(--md-sys-typescale-label-large-weight); color: var(--md-sys-color-on-surface); }
+  .s4-chart-legend[data-kind="parts"] b + b { font-weight: var(--md-sys-typescale-body-small-weight); color: var(--md-sys-color-on-surface-variant); }
+  .s4-chart[data-drawn="donut"] > .s4-chart-plot { display: grid; justify-content: center; }
+  .s4-chart[data-side]:not([data-table]) { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: var(--s4-space-8); }
+  .s4-chart[data-side] > * { grid-column: 1 / -1; }
+  .s4-chart[data-side] > .s4-chart-plot { grid-column: 1; }
+  .s4-chart[data-side] > .s4-chart-legend { grid-column: 2; }
 
   /* a legend that switches series (data-legend="toggle"): each name is a button; a switched-off key is a faded key and a struck-through name */
-  .s4-chart-legend[data-toggle] { gap: var(--s4-space-1) var(--s4-space-1); margin-inline-start: calc(var(--s4-space-2) * -1); }
+  .s4-chart-legend[data-toggle] { gap: var(--s4-space-1); margin-inline-start: calc(var(--s4-space-3) * -1); margin-block: calc(var(--s4-space-2) * -1); }
   .s4-chart-series {
+    position: relative;
     display: inline-flex;
     align-items: center;
     gap: var(--s4-space-2);
     min-block-size: var(--s4-space-8);
     margin: 0;
-    padding: 0 var(--s4-space-3) 0 var(--s4-space-2);
+    padding: 0 var(--s4-space-3);
     border: 0;
     border-radius: var(--s4-shape-control);
     background: transparent;
@@ -71,7 +170,6 @@
     transition: background-color var(--s4-motion-state), color var(--s4-motion-state);
   }
   .s4-chart-series::after { content: ""; position: absolute; inset: 50% auto auto 50%; inline-size: 100%; min-inline-size: var(--s4-size-touch-target); block-size: var(--s4-size-touch-target); translate: -50% -50%; }
-  .s4-chart-series { position: relative; }
   @media (hover: hover) { .s4-chart-series:hover { background: var(--md-sys-color-surface-container-high); } }
   .s4-chart-series:focus-visible { outline: var(--s4-focus-ring-width) solid var(--s4-focus-ring-color); outline-offset: var(--s4-focus-ring-offset); }
   .s4-chart-series[aria-pressed="false"] { color: var(--md-sys-color-on-surface-variant); text-decoration: line-through; text-decoration-thickness: 1px; }
@@ -83,16 +181,25 @@
   .s4-chart-range-custom[hidden] { display: none; }
   .s4-chart-range-custom > .s4-text-field { min-inline-size: calc(var(--s4-space-16) * 4); }
 
-  .s4-chart-toggle { position: absolute; inset-block-start: calc(var(--s4-space-1) * -1); inset-inline-end: 0; }
-  .s4-chart-table { overflow-x: auto; }
+  /* ---------- the numbers as rows ---------- */
+  .s4-chart-toggle { position: absolute; inset-block-start: calc(var(--s4-space-1) * -1); inset-inline-end: calc(var(--s4-space-3) * -1); }
+  .s4-chart-table { overflow: auto; overscroll-behavior: contain; max-block-size: calc(var(--s4-space-16) * 6); border-radius: var(--md-sys-shape-corner-small); }
   .s4-chart-table[hidden] { display: none; }
+  .s4-chart-table:focus-visible { outline: var(--s4-focus-ring-width) solid var(--s4-focus-ring-color); outline-offset: var(--s4-focus-ring-offset); }
+  .s4-chart-table > table { inline-size: 100%; border-collapse: collapse; font-family: var(--md-sys-typescale-body-medium-font); font-size: var(--md-sys-typescale-body-medium-size); line-height: var(--md-sys-typescale-body-medium-line-height); }
+  .s4-chart-table :is(th, td) { padding: var(--s4-space-2) var(--s4-space-4); text-align: end; font-weight: inherit; }
+  .s4-chart-table :is(th, td):first-child { padding-inline-start: 0; text-align: start; }
+  .s4-chart-table :is(th, td):last-child { padding-inline-end: var(--s4-space-1); }
+  .s4-chart-table thead th { position: sticky; inset-block-start: 0; background: var(--_on); color: var(--md-sys-color-on-surface-variant); font-size: var(--md-sys-typescale-label-medium-size); vertical-align: bottom; }
+  .s4-chart-table :is(tbody, tfoot) tr { border-block-start: var(--s4-size-hairline) solid color-mix(in srgb, var(--md-sys-color-outline-variant) 50%, transparent); }
+  .s4-chart-table :is([data-none], tfoot *) { color: var(--md-sys-color-on-surface-variant); }
 
   .s4-chart-tip {
     position: absolute;
     z-index: 2;
     display: flex;
     align-items: center;
-    gap: var(--s4-space-2);
+    gap: var(--s4-space-1) var(--s4-space-3);
     background: var(--md-sys-color-surface-container);   /* glass while it reads a point (glass.css, decisions 0097, 0102: one 44 pill, one line) */
     color: var(--md-sys-color-on-surface);
     font-variant-numeric: tabular-nums;
@@ -104,15 +211,27 @@
     transition: transform var(--s4-motion-emerge), opacity var(--s4-motion-state);   /* it Emerges out of the point and leaves the same way */
   }
   .s4-chart-tip[hidden] { display: flex; opacity: 0; transform: scale(var(--s4-travel-emerge-cross), var(--s4-travel-emerge)); }
-  .s4-chart-tip b { font-weight: var(--md-sys-typescale-label-large-weight); color: var(--md-sys-color-on-surface-variant); }
+  .s4-chart-tip b { font-weight: inherit; }
   .s4-chart-tip span { display: inline-flex; align-items: center; gap: var(--s4-space-2); }
-  .s4-chart-tip i { display: none; inline-size: var(--s4-space-2); block-size: var(--s4-space-2); border-radius: var(--md-sys-shape-corner-full); flex: none; }
-  .s4-chart-tip:has(span + span) i { display: block; }   /* several series: the dot names which is which */
-  .s4-chart-tip em { font-style: normal; }
+  .s4-chart-tip i { inline-size: var(--s4-space-2); block-size: var(--s4-space-2); border-radius: var(--md-sys-shape-corner-full); background: var(--_s); flex: none; }
+  .s4-chart-tip em { font-style: normal; font-weight: var(--md-sys-typescale-emphasized-label-large-weight, var(--md-sys-typescale-label-large-weight)); }   /* the value leads */
   @media (prefers-reduced-motion: reduce) { .s4-chart-tip { transition: none; } }
 
-  /* spark: a small line beside a number; no axes, no table */
-  .s4-chart[data-type="spark"] { display: inline-flex; inline-size: var(--s4-chart-spark-width, 6rem); }
-  .s4-chart[data-type="spark"] > .s4-chart-plot { block-size: var(--s4-space-8); }
-  @media (forced-colors: active) { .s4-chart-mark, .s4-chart-arc, .s4-chart-line { forced-color-adjust: none; } .s4-chart-series { border: 1px solid ButtonText; } }
+  /* Reveal on first sight: the marks grow from their base (columns up, bars along), a line's clip grows from its start, a
+     ring turns in; numbers fade in behind. Only transform and opacity; --_travel-on is 0 under reduced motion, so there the
+     chart is drawn at rest at once. */
+  .s4-chart-marks, .s4-chart-uncover { transition: transform var(--s4-motion-reveal-content), opacity var(--s4-motion-reveal-content); }
+  .s4-chart svg[data-reveal] .s4-chart-marks:not([data-line], [data-still]) { transform: scale(1, calc(1 - var(--_travel-on, 1))); }
+  .s4-chart[data-drawn="bar"] svg[data-reveal] .s4-chart-marks { transform: scale(calc(1 - var(--_travel-on, 1)), 1); }
+  .s4-chart[data-drawn="donut"] svg[data-reveal] .s4-chart-marks { transform: rotate(calc(-40deg * var(--_travel-on, 1))); }
+  .s4-chart svg[data-reveal] :is([data-still], .s4-chart-over), .s4-chart[data-drawn="donut"] svg[data-reveal] .s4-chart-marks { opacity: calc(1 - var(--_travel-on, 1)); }
+  .s4-chart svg[data-reveal] .s4-chart-uncover { transform: scale(calc(1 - var(--_travel-on, 1)), 1); }
+  .s4-chart svg[data-reveal] ~ .s4-chart-num { opacity: calc(1 - var(--_travel-on, 1)); }
+  /* a narrow box (a phone, a side pane): a donut's total steps down a size */
+  @container (inline-size < 300px) { .s4-chart-num[data-big] { font-size: var(--md-sys-typescale-title-large-size); line-height: var(--md-sys-typescale-title-large-line-height); } }
+  @media (forced-colors: active) {
+    .s4-chart-plot > svg, .s4-chart-key { forced-color-adjust: none; }
+    .s4-chart-plot > svg { --md-sys-color-on-surface: CanvasText; --md-sys-color-on-surface-variant: CanvasText; --md-sys-color-outline-variant: CanvasText; }
+    .s4-chart-series { border: 1px solid ButtonText; }
+  }
 }

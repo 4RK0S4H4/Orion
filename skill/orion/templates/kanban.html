@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="orion" content="2.3.0">
 <title>Pressroom · Story Board</title>
-<!-- Orion template, lean bundle (decision 0069). Copy next to it from the skill's assets/: orion.core.min.css, orion.commands.min.css, orion.data.min.css, orion.direct.min.css, icons-app.js, orion.core.min.js, orion.commands.min.js, orion.data.min.js, orion.direct.min.js, inter-app.woff2; and icons-solar.js and m3color.js beside them (fetched on demand); and brand/kanban.css from templates/brand/. The same list for every way of loading Orion: references/setup.md, "Which files to copy". Add a pack only when the page uses it: node scripts/packs.mjs page.html. Board (kanban), as a product (issue 66). Pressroom is the story board of a city newsroom: the night editor
+<!-- Orion template, lean bundle (decision 0069). Copy next to it from the skill's assets/: orion.core.min.css, orion.commands.min.css, orion.direct.min.css, orion.charts.min.css, icons-app.js, orion.core.min.js, orion.commands.min.js, orion.direct.min.js, orion.charts.min.js, inter-app.woff2; and icons-solar.js and m3color.js beside them (fetched on demand); and brand/kanban.css from templates/brand/. The same list for every way of loading Orion: references/setup.md, "Which files to copy". Add a pack only when the page uses it: node scripts/packs.mjs page.html. Board (kanban), as a product (issue 66). Pressroom is the story board of a city newsroom: the night editor
      moves tonight's stories from pitch to published and watches one clock, the edition's close. Brand through the
      dials: a press orange accent on the stock neutral page, round corners, a monospaced display face (the wire, the
      typewriter), tonal buttons by default, and one scoped dark band for the edition (data-theme="dark" on a region).
@@ -16,8 +16,8 @@
 <link rel="preload" href="inter-app.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="orion.core.min.css">
 <link rel="stylesheet" href="orion.commands.min.css">
-<link rel="stylesheet" href="orion.data.min.css">
 <link rel="stylesheet" href="orion.direct.min.css">
+<link rel="stylesheet" href="orion.charts.min.css">
 <link rel="stylesheet" href="brand/kanban.css?v=14dd6a3">
 <style>
   /* the app's own elements: tokens only. The board and its lanes are Orion's (.s4-board, decision 0063); the cards are Pressroom's */
@@ -121,8 +121,8 @@
 <script src="icons-app.js"></script>
 <script src="orion.core.min.js"></script>
 <script src="orion.commands.min.js"></script>
-<script src="orion.data.min.js"></script>
 <script src="orion.direct.min.js"></script>
+<script src="orion.charts.min.js"></script>
 <script>
 /* the hub's light or dark choice carries over; Pressroom's accent is its own and is not saved over the hub's */
 S4.theme.restore('orion-template-theme', { mode: 'system', seed: '#d9480f' }, { only: ['mode'] });   /* the brand is fixed; only the visitor's light or dark choice is kept (a key the templates share) */
