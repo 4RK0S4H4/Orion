@@ -120,7 +120,7 @@
     margin-block: var(--s4-space-4);
   }
   .s4-selection-bar[hidden] { display: none; }
-  .s4-app-body:has(> .s4-selection-bar:not([hidden])) .s4-fab[data-fixed] { visibility: hidden; }
+  .s4-app-body[data-s4-picking] .s4-fab[data-fixed] { visibility: hidden; }   /* direct.js, while the body's bar shows (decision 0138) */
   .s4-selection-count {
     flex: 1;
     min-inline-size: 0;

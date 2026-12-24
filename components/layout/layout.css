@@ -29,18 +29,20 @@
      Capped content is centred in the space beside the rail, at every width. The top app bar's title and actions line
      up with the same column, so a title never sits 100px left of the content it names. The column the bar follows is
      the page width of what is shown: the content's data-width, or the visible view's. */
-  .s4-app-body { --_cap: var(--s4-content-max, var(--s4-layout-content-max)); }
+  /* handed to the bar alone (--_app-cap does not inherit), so a view of another width restyles the bar, not the whole screen */
+  .s4-app-body { --_app-cap: var(--s4-content-max, var(--s4-layout-content-max)); }
+  .s4-app-body > .s4-top-app-bar { --_app-cap: inherit; }
   .s4-app-body:has(> .s4-content[data-width="reading"]),
-  .s4-app-body:has(> .s4-content > :is(.s4-view, .s4-subpage)[data-width="reading"]:not([hidden])) { --_cap: var(--s4-layout-content-reading); }
+  .s4-app-body:has(> .s4-content > :is(.s4-view, .s4-subpage)[data-width="reading"]:not([hidden])) { --_app-cap: var(--s4-layout-content-reading); }
   .s4-app-body:has(> .s4-content[data-width="wide"]),
-  .s4-app-body:has(> .s4-content > :is(.s4-view, .s4-subpage)[data-width="wide"]:not([hidden])) { --_cap: var(--s4-layout-content-wide); }
-  .s4-app-body:has(> .s4-content[data-width="full"]) { --_cap: 100%; }
+  .s4-app-body:has(> .s4-content > :is(.s4-view, .s4-subpage)[data-width="wide"]:not([hidden])) { --_app-cap: var(--s4-layout-content-wide); }
+  .s4-app-body:has(> .s4-content[data-width="full"]) { --_app-cap: 100%; }
   @container s4-app (width >= 600px) {
     /* the bar's own slot adds 8 inside its padding, so the padding is the column's edge minus 8 */
     .s4-app-body > .s4-top-app-bar {
       padding-inline:
-        max(calc(var(--s4-layout-margin) - var(--s4-space-2)), env(safe-area-inset-left, 0px), calc((100% - var(--_cap)) / 2 - var(--s4-space-2)))
-        max(calc(var(--s4-layout-margin) - var(--s4-space-2)), env(safe-area-inset-right, 0px), calc((100% - var(--_cap)) / 2 - var(--s4-space-2)));
+        max(calc(var(--s4-layout-margin) - var(--s4-space-2)), env(safe-area-inset-left, 0px), calc((100% - var(--_app-cap)) / 2 - var(--s4-space-2)))
+        max(calc(var(--s4-layout-margin) - var(--s4-space-2)), env(safe-area-inset-right, 0px), calc((100% - var(--_app-cap)) / 2 - var(--s4-space-2)));
     }
   }
 

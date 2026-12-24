@@ -62,7 +62,7 @@
     if (!cue) {
       cue = wrap._s4cue = document.createElement('div'); cue.className = 's4-table-cue'; cue.setAttribute('aria-hidden', 'true');
       cue.innerHTML = '<span data-side="start"></span><span data-side="end"></span>';
-      wrap.insertBefore(cue, wrap.firstChild);
+      wrap.insertBefore(cue, wrap.firstChild); ringOf(wrap);
       var raf = 0, run = function () { raf = 0; edgesOf(wrap); };
       var later = function () { if (!raf) raf = requestAnimationFrame(run); };
       wrap.addEventListener('scroll', later, { passive: true });
@@ -86,6 +86,19 @@
     w.style.setProperty('--_cue-start', ps + 'px'); w.style.setProperty('--_cue-end', pe + 'px'); w.style.setProperty('--_cue-h', h + 'px');
   }
   S4.tableCue = cueOf;
+  /* data-s4-picking on the table, "true" while any row is checked (table.css: every box shows in full), "false" while none is */
+  function picking(table, on) { if (table.getAttribute('data-s4-picking') !== String(on)) table.setAttribute('data-s4-picking', on); }
+  /* the keyboard's focus in the wrap, for what a :has() on it would make the browser restyle the whole table for: data-ring on
+     the scroll-edge cue while a row holds it (the cue steps aside), data-on on the hint while anything does */
+  function ringOf(wrap) {
+    if (wrap._s4ring) return; wrap._s4ring = 1;
+    var see = function (e) {
+      var a = e.type === 'focusout' ? null : document.activeElement, on = !!a && wrap.contains(a) && a.matches(':focus-visible'), h = wrap.nextElementSibling;
+      if (wrap._s4cue) wrap._s4cue.toggleAttribute('data-ring', on && a.matches('tbody tr'));
+      if (h && h.matches('.s4-table-hint')) h.toggleAttribute('data-on', on);
+    };
+    ['focusin', 'focusout', 'keydown', 'keyup', 'pointerup'].forEach(function (n) { wrap.addEventListener(n, see); });
+  }
   /* right-aligned figures: .s4-num (the documented class) or .num (the older name, still read) */
   function isNum(el) { return el.classList.contains('s4-num') || el.classList.contains('num'); }
   S4.tableIsNum = isNum;
@@ -756,6 +769,7 @@
       var n = this.view.reduce(function (k, i) { return k + (self.selected.has(self.id(self.rows[i], i)) ? 1 : 0); }, 0);
       if (a) { a.checked = n > 0 && n === this.view.length; a.indeterminate = n > 0 && n < this.view.length; }
       var count = this.selected.size, hidden = count - n;
+      if (a) picking(this.table, n > 0);
       if (this.bar) {
         var c = this.bar.querySelector('[data-selection-count]'); if (c) S4.transition.roll(c, count.toLocaleString() + ' Selected' + (hidden ? ', ' + hidden.toLocaleString() + ' Not Shown' : ''));
         var was = !this.bar.hidden;
@@ -1032,7 +1046,7 @@
       if (t.getAttribute('data-hint') === 'off' || !this.wrap || (this.wrap.nextElementSibling && this.wrap.nextElementSibling.classList.contains('s4-table-hint'))) return;
       var h = document.createElement('p'); h.className = 's4-table-hint'; h.setAttribute('aria-hidden', 'true');
       h.textContent = (many ? 'Shift with the arrows or a click selects a range, Ctrl adds one, Ctrl+A selects all. ' : '') + 'Up from the first row reaches the column headers: Left and Right choose sort, options or resize, Down comes back.';
-      this.wrap.parentNode.insertBefore(h, this.wrap.nextSibling);
+      this.wrap.parentNode.insertBefore(h, this.wrap.nextSibling); ringOf(this.wrap);
       /* a touch screen with a keyboard (decision 0069): the line stays out of the way until a navigation key is pressed inside
          the table, whatever the pointer, then it shows like anywhere else (data-keys, table.css) */
       var wrap = this.wrap;
@@ -1249,11 +1263,13 @@ S4.register('table', function (scope) {
     var all = function () { return table.querySelector('thead [data-check] input[type="checkbox"]'); };
     var boxes = function () { return slice(table.querySelectorAll('tbody [data-check] input[type="checkbox"]')).filter(function (b) { return !b.disabled; }); };
     function syncAll() {
-      var a = all(); if (!a) return;
-      var b = boxes(), n = b.filter(function (x) { return x.checked; }).length;
+      var a = all(), b = boxes(), n = b.filter(function (x) { return x.checked; }).length;
+      if (a || b.length) picking(table, slice(table.querySelectorAll('tbody [data-check] input')).some(function (x) { S4.util.follow(x, later, 'checked'); return x.checked; }));
+      if (!a) return;
       a.checked = n > 0 && n === b.length;
       a.indeterminate = n > 0 && n < b.length;
     }
+    var later = function () { if (!table._s4data) syncAll(); };   /* a box checked by code (a framework's state) */
     function selected() { return boxes().filter(function (b) { return b.checked; }).map(function (b) { return b.closest('tr'); }); }
     /* selecting several (decision 0078): the shared model, keyed by the row itself (rows keep their identity when sorted);
        the checkboxes are the data. One Tab stop for the rows (the grid pattern): arrows move, Right reaches the row's controls. */

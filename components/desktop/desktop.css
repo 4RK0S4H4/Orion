@@ -35,12 +35,12 @@
     overscroll-behavior: none;
   }
   .s4-app[data-window] > .s4-titlebar { grid-column: 1 / -1; grid-row: 1; }
-  .s4-app[data-window] > .s4-nav-rail { grid-row: 2 / -1; position: relative; top: auto; align-self: stretch; block-size: auto; }
+  .s4-app[data-window] > .s4-nav-rail { grid-row: var(--_rail-row, 2 / -1); position: relative; top: auto; align-self: stretch; block-size: auto; }
   .s4-app[data-window] > .s4-app-body { grid-row: 2; min-block-size: 0; overflow-y: auto; overscroll-behavior: contain; }
   .s4-app[data-window] > .s4-nav-bar { grid-row: 3; position: relative; bottom: auto; }
   .s4-app[data-window]:has(> .s4-inspector) { grid-template-columns: auto minmax(0, 1fr) auto; }
   /* a status bar takes the last row from end to end: the sidebar stops above it */
-  .s4-app[data-window]:has(> .s4-statusbar) > .s4-nav-rail { grid-row: 2; }
+  .s4-app[data-window]:has(> .s4-statusbar) { --_rail-row: 2; }
   /* chrome is not text to select; content is (desktop apps do the same). Controls keep the arrow: the pointing hand
      is for links in content */
   .s4-app[data-window] :is(.s4-titlebar, .s4-nav-rail, .s4-top-app-bar, .s4-toolbar, .s4-tabs, .s4-list-subheader, label,

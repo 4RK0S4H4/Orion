@@ -94,7 +94,7 @@
   .s4-table :is(th, td)[data-wrap] { min-width: calc(var(--s4-space-16) * 3); white-space: normal; }
 
   /* ---------- sticky header ---------- */
-  .s4-table-wrap:is([data-sticky], :has(> .s4-table[data-sticky])) thead th {
+  .s4-table-wrap[data-sticky][data-sticky] thead th, .s4-table-wrap > .s4-table[data-sticky] thead th {
     position: sticky;
     inset-block-start: 0;
     z-index: 1;
@@ -153,9 +153,9 @@
      Transform only (Ink). */
   .s4-table :is(tbody, thead) [data-check] .s4-checkbox:not(:has(> input:is(:checked, :indeterminate))) .s4-checkbox-box { transform: scale(0.5); }
   .s4-table thead tr:focus-within [data-check] .s4-checkbox .s4-checkbox-box,
-  .s4-table:has(tbody [data-check] input:checked) thead [data-check] .s4-checkbox .s4-checkbox-box,
+  .s4-table[data-s4-picking="true"] thead [data-check] .s4-checkbox .s4-checkbox-box,
   .s4-table tbody tr:focus-within [data-check] .s4-checkbox .s4-checkbox-box,
-  .s4-table:has(tbody [data-check] input:checked) tbody [data-check] .s4-checkbox .s4-checkbox-box { transform: none; }
+  .s4-table[data-s4-picking="true"] tbody [data-check] .s4-checkbox .s4-checkbox-box { transform: none; }
   @media (hover: hover) {
     .s4-table :is(tbody, thead) tr:hover [data-check] .s4-checkbox .s4-checkbox-box { transform: none; }
     .s4-table :is(tbody, thead) [data-check] .s4-checkbox:hover:not(:has(> input:disabled)) .s4-checkbox-box { transform: scale(1.1); }
@@ -199,7 +199,7 @@
     font-size: var(--md-sys-typescale-label-medium-size); line-height: var(--md-sys-typescale-label-medium-line-height);
     opacity: 0; pointer-events: none; transition: opacity var(--s4-motion-state);
   }
-  .s4-table-wrap:has(:focus-visible) + .s4-table-hint { opacity: 1; }
+  .s4-table-hint[data-on] { opacity: 1; }
   @media (pointer: coarse) { .s4-table-hint:not([data-keys]) { min-block-size: 0; margin: 0; max-block-size: 0; overflow: hidden; } }   /* a phone has no keyboard until one is used: the first navigation key inside the table sets data-keys (table.js), on any pointer (decision 0069) */
   @media print { .s4-table-hint { display: none; } }
 
@@ -237,14 +237,14 @@
     .s4-table :is(tbody, tfoot) :is(td, th)[data-label]::before {
       content: attr(data-label);
       flex: none;
-      color: var(--md-sys-color-on-surface-variant);
+      color: var(--_label, var(--md-sys-color-on-surface-variant));   /* a checked row's own words (below) */
       text-align: start;
       font-family: var(--md-sys-typescale-label-large-font);
       font-size: var(--md-sys-typescale-label-large-size);
       letter-spacing: var(--md-sys-typescale-label-large-tracking);
       font-weight: var(--md-sys-typescale-label-large-weight);
     }
-    .s4-table tbody tr:has(> [data-check] input:checked) :is(td, th)[data-label]::before { color: inherit; }
+    .s4-table tbody tr:has(> [data-check] input:checked) { --_label: currentColor; }
     /* the primary column (th[data-primary]) is the block's headline */
     .s4-table :is(tbody, tfoot) :is(td, th)[data-primary] {
       justify-content: flex-start;
@@ -294,13 +294,13 @@
     .s4-table thead th:is(.s4-num, .num) .s4-table-sort { flex-direction: row; }
     .s4-table-sort .s4-icon { opacity: var(--md-sys-state-disabled-content-opacity); }
 
-    .s4-table-wrap:is([data-sticky], :has(> .s4-table[data-sticky])) thead {
+    .s4-table-wrap[data-sticky][data-sticky] thead, .s4-table-wrap > .s4-table[data-sticky] thead {
       position: sticky;
       inset-block-start: 0;
       z-index: 1;
       background: var(--md-sys-color-surface-container-low);
     }
-    .s4-table-wrap:is([data-sticky], :has(> .s4-table[data-sticky])) thead th { position: static; }
+    .s4-table-wrap[data-sticky][data-sticky] thead th, .s4-table-wrap > .s4-table[data-sticky] thead th { position: static; }
   }
 
   @media (forced-colors: active) {
@@ -500,7 +500,6 @@
     padding: var(--s4-space-2) var(--s4-space-4) var(--s4-space-4);
   }
   .s4-table tbody tr.s4-table-detail + tr > :is(td, th) { border-block-start-color: var(--md-sys-color-outline-variant); }
-  .s4-table tbody tr:has(+ tr.s4-table-detail) > :is(td, th) { border-block-end: 0; }
   .s4-table tbody tr.s4-table-detail > td { border-block-start: 0; }
 
   /* ---------- totals footer that stays at the bottom of a data table ---------- */

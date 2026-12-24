@@ -601,6 +601,19 @@
     clearTimeout(liveT); live.textContent = ''; liveT = setTimeout(function () { live.textContent = text; }, 60);
   };
 
+  /* ---------- a value set by code ---------- */
+  /* it fires no event: fn runs (once, in a microtask) after el[prop] changes that way. The setter goes in front
+     of the one already there, so a framework that watches the same property keeps working */
+  S4.util.follow = function (el, fn, prop) {
+    var k = '_s4' + (prop = prop || 'value'), fns = el[k], q; if (fns) return fns.indexOf(fn) < 0 && fns.push(fn);
+    fns = el[k] = [fn];
+    var d = Object.getOwnPropertyDescriptor(el, prop) || Object.getOwnPropertyDescriptor(Object.getPrototypeOf(el), prop);
+    Object.defineProperty(el, prop, { configurable: true, enumerable: true, get: function () { return d.get.call(el); }, set: function (v) {
+      var was = d.get.call(el); d.set.call(el, v);
+      if (was !== d.get.call(el) && !q) q = Promise.resolve().then(function () { q = 0; fns.forEach(function (f) { f(); }); });
+    } });
+  };
+
   /* ---------- selecting several (decision 0078) ----------
      One selection model for every collection that selects several: data tables, static tables with a select column,
      multi-select listboxes and trees, and select-several lists. The collection keeps its own markup, focus and drawing;
@@ -1927,7 +1940,7 @@ S4.register('nav-bar', function (scope) {
 S4.navPill = function (box) {
   if (!box || box.querySelector(':scope > .s4-nav-pill')) return;
   var pill = box.insertBefore(document.createElement('span'), box.firstChild);
-  pill.className = 's4-nav-pill'; pill.setAttribute('aria-hidden', 'true');
+  pill.className = 's4-nav-pill'; pill.setAttribute('aria-hidden', 'true'); box.setAttribute('data-s4-pill', '');   /* nav-bar.css: the box has its highlight */
   var items = function () { return [].slice.call(box.querySelectorAll('.s4-nav-item')); }, copies = S4.util.inkCopies([S4.util.win(pill)], items);
   /* the highlight's box inside an item: the whole item in a row (the rail, a bar from 600 wide); in a column (a bar under 600) the
      icon and label with 10px of the bar above and below it (2px past the icon's pill, 6px past the label: GitHub #38, it sat 6px
@@ -1951,6 +1964,7 @@ S4.navPill = function (box) {
     var b = box.getBoundingClientRect(), ox = b.left + box.clientLeft - box.scrollLeft, oy = b.top + box.clientTop - box.scrollTop, cur = box.querySelector('.s4-nav-item[aria-current]:not([aria-current="false"])'), g, all = items();
     var gs = all.map(function (it) { return it.getClientRects().length && geometry(it, ox, oy); }), sz = Math.max(box.scrollWidth, box.scrollHeight), rtl = getComputedStyle(box).direction == 'rtl';
     copies(ox, oy);
+    pill.toggleAttribute('data-s4-none', !cur);
     gs.forEach(function (e, i) {
       if (!e) return;
       if (all[i] == cur) g = e;
@@ -4122,6 +4136,14 @@ S4.register('accordion', function (scope) {
     document.querySelectorAll('[data-selectable][data-selecting]').forEach(function (s) { any = true; clear(s); });
     if (any) e.preventDefault();
   });
+  /* the pinned FAB steps aside while the body's selection bar shows (direct.css reads data-s4-picking) */
+  S4.register('selection-bar', function (scope) {
+    S4.util.all(scope, '.s4-app-body > .s4-selection-bar').forEach(function (b) {
+      if (!S4.util.once(b, 'bar')) return;
+      var see = function () { if (b.parentElement) b.parentElement.toggleAttribute('data-s4-picking', !b.hidden); };
+      new MutationObserver(see).observe(b, { attributes: true, attributeFilter: ['hidden'] }); see();
+    });
+  });
   S4.register('direct', function (scope) {
     S4.util.all(scope, '[data-selectable]').forEach(function (el) { if (S4.util.once(el, 'selectable')) { el.setAttribute('data-s4-multiselect', ''); var b = bar(el); if (b) b.hidden = true; } });
     S4.util.all(scope, '.s4-drag-handle').forEach(function (h) { if (!h.hasAttribute('aria-pressed')) h.setAttribute('aria-pressed', 'false'); });
@@ -4898,7 +4920,7 @@ S4.register('accordion', function (scope) {
     if (!cue) {
       cue = wrap._s4cue = document.createElement('div'); cue.className = 's4-table-cue'; cue.setAttribute('aria-hidden', 'true');
       cue.innerHTML = '<span data-side="start"></span><span data-side="end"></span>';
-      wrap.insertBefore(cue, wrap.firstChild);
+      wrap.insertBefore(cue, wrap.firstChild); ringOf(wrap);
       var raf = 0, run = function () { raf = 0; edgesOf(wrap); };
       var later = function () { if (!raf) raf = requestAnimationFrame(run); };
       wrap.addEventListener('scroll', later, { passive: true });
@@ -4922,6 +4944,19 @@ S4.register('accordion', function (scope) {
     w.style.setProperty('--_cue-start', ps + 'px'); w.style.setProperty('--_cue-end', pe + 'px'); w.style.setProperty('--_cue-h', h + 'px');
   }
   S4.tableCue = cueOf;
+  /* data-s4-picking on the table, "true" while any row is checked (table.css: every box shows in full), "false" while none is */
+  function picking(table, on) { if (table.getAttribute('data-s4-picking') !== String(on)) table.setAttribute('data-s4-picking', on); }
+  /* the keyboard's focus in the wrap, for what a :has() on it would make the browser restyle the whole table for: data-ring on
+     the scroll-edge cue while a row holds it (the cue steps aside), data-on on the hint while anything does */
+  function ringOf(wrap) {
+    if (wrap._s4ring) return; wrap._s4ring = 1;
+    var see = function (e) {
+      var a = e.type === 'focusout' ? null : document.activeElement, on = !!a && wrap.contains(a) && a.matches(':focus-visible'), h = wrap.nextElementSibling;
+      if (wrap._s4cue) wrap._s4cue.toggleAttribute('data-ring', on && a.matches('tbody tr'));
+      if (h && h.matches('.s4-table-hint')) h.toggleAttribute('data-on', on);
+    };
+    ['focusin', 'focusout', 'keydown', 'keyup', 'pointerup'].forEach(function (n) { wrap.addEventListener(n, see); });
+  }
   /* right-aligned figures: .s4-num (the documented class) or .num (the older name, still read) */
   function isNum(el) { return el.classList.contains('s4-num') || el.classList.contains('num'); }
   S4.tableIsNum = isNum;
@@ -5592,6 +5627,7 @@ S4.register('accordion', function (scope) {
       var n = this.view.reduce(function (k, i) { return k + (self.selected.has(self.id(self.rows[i], i)) ? 1 : 0); }, 0);
       if (a) { a.checked = n > 0 && n === this.view.length; a.indeterminate = n > 0 && n < this.view.length; }
       var count = this.selected.size, hidden = count - n;
+      if (a) picking(this.table, n > 0);
       if (this.bar) {
         var c = this.bar.querySelector('[data-selection-count]'); if (c) S4.transition.roll(c, count.toLocaleString() + ' Selected' + (hidden ? ', ' + hidden.toLocaleString() + ' Not Shown' : ''));
         var was = !this.bar.hidden;
@@ -5868,7 +5904,7 @@ S4.register('accordion', function (scope) {
       if (t.getAttribute('data-hint') === 'off' || !this.wrap || (this.wrap.nextElementSibling && this.wrap.nextElementSibling.classList.contains('s4-table-hint'))) return;
       var h = document.createElement('p'); h.className = 's4-table-hint'; h.setAttribute('aria-hidden', 'true');
       h.textContent = (many ? 'Shift with the arrows or a click selects a range, Ctrl adds one, Ctrl+A selects all. ' : '') + 'Up from the first row reaches the column headers: Left and Right choose sort, options or resize, Down comes back.';
-      this.wrap.parentNode.insertBefore(h, this.wrap.nextSibling);
+      this.wrap.parentNode.insertBefore(h, this.wrap.nextSibling); ringOf(this.wrap);
       /* a touch screen with a keyboard (decision 0069): the line stays out of the way until a navigation key is pressed inside
          the table, whatever the pointer, then it shows like anywhere else (data-keys, table.css) */
       var wrap = this.wrap;
@@ -6085,11 +6121,13 @@ S4.register('table', function (scope) {
     var all = function () { return table.querySelector('thead [data-check] input[type="checkbox"]'); };
     var boxes = function () { return slice(table.querySelectorAll('tbody [data-check] input[type="checkbox"]')).filter(function (b) { return !b.disabled; }); };
     function syncAll() {
-      var a = all(); if (!a) return;
-      var b = boxes(), n = b.filter(function (x) { return x.checked; }).length;
+      var a = all(), b = boxes(), n = b.filter(function (x) { return x.checked; }).length;
+      if (a || b.length) picking(table, slice(table.querySelectorAll('tbody [data-check] input')).some(function (x) { S4.util.follow(x, later, 'checked'); return x.checked; }));
+      if (!a) return;
       a.checked = n > 0 && n === b.length;
       a.indeterminate = n > 0 && n < b.length;
     }
+    var later = function () { if (!table._s4data) syncAll(); };   /* a box checked by code (a framework's state) */
     function selected() { return boxes().filter(function (b) { return b.checked; }).map(function (b) { return b.closest('tr'); }); }
     /* selecting several (decision 0078): the shared model, keyed by the row itself (rows keep their identity when sorted);
        the checkboxes are the data. One Tab stop for the rows (the grid pattern): arrows move, Right reaches the row's controls. */
