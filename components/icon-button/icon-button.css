@@ -119,6 +119,6 @@
 
   @media (forced-colors: active) {
     .s4-icon-button:is([data-variant="filled"], [data-variant="tonal"], [data-variant="outlined"]) { border: 1px solid ButtonText; }
-    .s4-icon-button[aria-pressed="true"] { background: Highlight; color: HighlightText; }
+    .s4-icon-button[aria-pressed="true"] { background: Highlight; color: HighlightText; forced-color-adjust: none; }
   }
 }

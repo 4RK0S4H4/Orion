@@ -9,7 +9,9 @@
      reflow    320 CSS px wide (400% zoom of a 1280 window): no sideways scroll
      longtext  very long words and sentences injected into labels, headlines, chips, buttons, cells, titles, values:
                nothing spills out of its container, nothing overlaps
-     forced    forced-colors: active: every interactive control keeps a visible boundary (border or outline)
+     forced    forced-colors: active: every interactive control keeps a visible boundary (border or outline); the words of every
+               selected, current, pressed and checked part stand out from what is drawn behind them, and a bar with a value
+               shows it, both read from a picture (decision 0141)
      reflowz   320 CSS px wide with text at 200%, two ways (the browser's text size, html { font-size: 200% }; and every element's
                text doubled, as textZoom does): no sideways scroll; with the browser's text size also no word split across lines and
                no control whose content sticks out of its box, the truncation places of decisions 0058 and 0062 excepted (decision 0073)
@@ -365,6 +367,54 @@ function forcedAudit() {
   return out;
 }
 
+/* what is drawn, not what the styles say (decision 0141): in forced colors the browser paints a plate of its own behind words, so a
+   selected tab's HighlightText could stand on Canvas, white on white, with every style right. Each kind of selected or chosen part
+   on the page is pictured and its words compared with what is behind them; a bar with a value must show where the value ends. */
+async function drawnAudit(page, add) {
+  const list = await page.evaluate(() => {
+    const h = window.__h, seen = new Set(), out = [];
+    const on = '[aria-selected="true"], [aria-current]:not([aria-current="false"]), [aria-pressed="true"], [aria-checked="true"], [data-state="current"], [data-state="done"], [data-picked], [data-today], :has(> input:checked)';
+    const put = (el, key, more) => { if (seen.has(key)) return; seen.add(key); el.setAttribute('data-kd', out.length); out.push({ key, ...more }); };
+    for (const el of document.querySelectorAll(on)) {
+      if (!h.vis(el) || el.closest('[aria-hidden="true"], .s4-carousel')) continue;
+      for (const w of [el, ...el.querySelectorAll('*')]) {
+        if (![...w.childNodes].some((n) => n.nodeType === 3 && n.nodeValue.trim()) || !h.vis(w) || w.closest('[aria-hidden="true"], .s4-visually-hidden')) continue;
+        let faint = 1; for (let p = w; p; p = p.parentElement) faint *= +getComputedStyle(p).opacity; if (faint < 0.1) continue;   /* a step's name on a phone, its number under the tick: not shown */
+        put(w, `${h.tag(el).replace(/".*/, '').trim()} > ${w === el ? 'its words' : w.className || w.tagName}`, { words: true });
+      }
+    }
+    for (const el of document.querySelectorAll('.s4-progress, .s4-meter, [role="progressbar"], [role="meter"], progress, meter')) {
+      const v = +(el.getAttribute('aria-valuenow') ?? el.value ?? NaN), lo = +(el.getAttribute('aria-valuemin') ?? 0), hi = +(el.getAttribute('aria-valuemax') ?? el.max ?? 100), r = el.getBoundingClientRect(), at = (v - lo) / (hi - lo);
+      if (h.vis(el) && r.width > 40 && r.height <= 24 && at > 0.1 && at < 0.9) put(el, h.tag(el).replace(/".*/, '').trim(), { at: getComputedStyle(el).direction === 'rtl' ? 1 - at : at });
+    }
+    return out;
+  });
+  for (let i = 0; i < list.length; i++) {
+    const it = list[i], box = await page.evaluate((i) => {
+      const el = document.querySelector(`[data-kd="${i}"]`); if (!el) return null;
+      el.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' });
+      const t = [...el.childNodes].find((n) => n.nodeType === 3 && n.nodeValue.trim()); let r = el.getBoundingClientRect();
+      if (t) { const g = document.createRange(); g.selectNodeContents(t); r = g.getClientRects()[0] || r; const top = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); if (!top || !(top === el || el.contains(top) || top.contains(el) || top.closest('label, li, td, [role]') === el.closest('label, li, td, [role]'))) return null; }
+      return r.width >= 2 && r.height >= 2 && r.x >= 0 && r.y >= 0 && r.right <= innerWidth && r.bottom <= innerHeight ? { x: r.x, y: r.y, width: r.width, height: r.height } : null;
+    }, i);
+    if (!box) continue;
+    const shot = (await page.screenshot({ clip: box })).toString('base64');
+    const got = await page.evaluate(async ([d, at]) => {
+      const img = await createImageBitmap(await (await fetch('data:image/png;base64,' + d)).blob()), c = new OffscreenCanvas(img.width, img.height).getContext('2d'); c.drawImage(img, 0, 0);
+      const px = c.getImageData(0, 0, img.width, img.height).data, W = img.width, H = img.height, n = {}, h = window.__h;
+      const get = (x, y) => { const o = (Math.round(y) * W + Math.round(x)) * 4; return [px[o], px[o + 1], px[o + 2], 1]; };
+      if (at != null) {   /* one side of the value against the other, along the middle; past the rounded end and any gap */
+        const y = (H - 1) / 2, a = get(W * at / 2, y), b = get(W * (at + 1) / 2, y); return h.contrast(a, b);
+      }
+      for (let o = 0; o < px.length; o += 4) { const k = px[o] + ',' + px[o + 1] + ',' + px[o + 2]; n[k] = (n[k] || 0) + 1; }
+      const all = Object.keys(n).sort((a, b) => n[b] - n[a]), bg = all[0].split(',').map(Number).concat(1);
+      return Math.max(...all.map((k) => h.contrast(k.split(',').map(Number).concat(1), bg)));
+    }, [shot, it.at]).catch(() => null);
+    if (got != null && it.words && got < 3) add(`forced colors: the words of ${it.key} are ${got.toFixed(2)}:1 on what is drawn behind them`);
+    if (got != null && !it.words && got < 1.5) add(`forced colors: ${it.key} shows no value (both sides of it look the same)`);
+  }
+}
+
 /* ---------- motion ---------- */
 function motionAudit() {
   const out = [], seen = new Set();
@@ -493,7 +543,7 @@ async function runOneTimed(browser, pass, rel, mode) {
   const label = `${pass} ${mode.key}  ${rel}`;
   const opts = { viewport: mode.viewport, colorScheme: mode.colorScheme, hasTouch: mode.phone && BROWSER !== 'firefox', deviceScaleFactor: 1 };   /* Firefox takes no touch emulation */
   if (pass === 'rtl') opts.locale = 'ar';
-  if (pass === 'forced') opts.forcedColors = 'active';
+  if (pass === 'forced') { opts.forcedColors = 'active'; opts.deviceScaleFactor = 2; }
   if (pass === 'contrast') opts.contrast = 'more';
   if (pass === 'motion') opts.reducedMotion = 'reduce';
   if (pass === 'reflow' || pass === 'reflowz' || pass === 'long320') opts.viewport = { width: 320, height: 640 };
@@ -565,6 +615,7 @@ async function runOneTimed(browser, pass, rel, mode) {
     } else if (pass === 'forced') {
       await shot();
       (await page.evaluate(forcedAudit)).forEach(add);
+      if (await page.evaluate(() => matchMedia('(forced-colors: active)').matches)) { if (isApp(rel)) await eachView(page, (v) => drawnAudit(page, (m) => add((v ? `[${v}] ` : '') + m))); else await drawnAudit(page, add); }
     } else if (pass === 'contrast') {
       if (!(await page.evaluate(() => matchMedia('(prefers-contrast: more)').matches))) add('contrast: the browser did not report prefers-contrast: more');
       (await page.evaluate(edgeAudit)).forEach((m) => add('contrast: ' + m));

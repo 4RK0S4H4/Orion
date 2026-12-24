@@ -172,8 +172,8 @@
 
   @media (forced-colors: active) {
     .s4-progress:not([data-type="circular"]) { border: 1px solid CanvasText; }
-    .s4-progress:not([data-type="circular"])::before { background: CanvasText; }
-    .s4-progress-indicator { stroke: CanvasText; }
+    .s4-progress:not([data-type="circular"])[data-value]::before, .s4-progress:not([data-type="circular"], [data-value])::before, .s4-progress:not([data-type="circular"], [data-value])::after { background: Highlight; }
+    .s4-progress-indicator { stroke: Highlight; }
     .s4-progress-track { stroke: GrayText; }
   }
 }

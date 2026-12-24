@@ -3152,7 +3152,7 @@
   /* forced colors: outlines and fills are dropped by the browser, so draw a real border */
   @media (forced-colors: active) {
     .s4-button { border: 1px solid ButtonText; }
-    .s4-button[aria-pressed="true"] { background: Highlight; color: HighlightText; }
+    .s4-button[aria-pressed="true"] { background: Highlight; color: HighlightText; forced-color-adjust: none; }
   }
 }
 
@@ -3278,7 +3278,7 @@
 
   @media (forced-colors: active) {
     .s4-icon-button:is([data-variant="filled"], [data-variant="tonal"], [data-variant="outlined"]) { border: 1px solid ButtonText; }
-    .s4-icon-button[aria-pressed="true"] { background: Highlight; color: HighlightText; }
+    .s4-icon-button[aria-pressed="true"] { background: Highlight; color: HighlightText; forced-color-adjust: none; }
   }
 }
 
@@ -4742,7 +4742,7 @@
   @media (forced-colors: active) {
     .s4-tabs-indicator { --_wf: Highlight; forced-color-adjust: none; }
     .s4-tabs:not([data-s4tabs]) > .s4-tab[aria-selected="true"] { background: Highlight; color: HighlightText; forced-color-adjust: none; }
-    .s4-tab[aria-selected="true"] { color: HighlightText; }
+    .s4-tab[aria-selected="true"] { color: HighlightText; forced-color-adjust: none; }   /* or the browser paints a plate behind the words, over the pill */
   }
 }
 
@@ -7092,7 +7092,7 @@
   .s4-page[aria-current] { --_bg: var(--s4-color-current, var(--md-sys-color-inverse-surface)); --_fg: var(--s4-color-on-current, var(--md-sys-color-inverse-on-surface)); }   /* in Mono the where-you-are gray (decision 0130) */
   .s4-page[aria-disabled="true"] { --_fg: color-mix(in srgb, var(--md-sys-color-on-surface) calc(var(--md-sys-state-disabled-content-opacity) * 100%), transparent); --_bg: color-mix(in srgb, var(--md-sys-color-on-surface) calc(var(--md-sys-state-disabled-container-opacity) * 100%), transparent); }
   .s4-page-gap { display: inline-grid; place-items: center; min-width: var(--s4-space-6); color: var(--md-sys-color-on-surface-variant); }
-  @media (forced-colors: active) { .s4-page { border: 1px solid ButtonText; } .s4-page[aria-current] { background: Highlight; color: HighlightText; } }
+  @media (forced-colors: active) { .s4-page { border: 1px solid ButtonText; } .s4-page[aria-current] { background: Highlight; color: HighlightText; forced-color-adjust: none; } }
 }
 
 /* ---- stepper/stepper.css ---- */
@@ -7139,7 +7139,7 @@
   .s4-step-label { font-family: var(--md-sys-typescale-label-large-font); font-size: var(--md-sys-typescale-label-medium-size); line-height: var(--md-sys-typescale-label-medium-line-height); color: var(--md-sys-color-on-surface-variant); overflow-wrap: anywhere; }
   [data-state="current"] > .s4-step-label { color: var(--md-sys-color-on-surface); font-weight: 600; }
   @container (width < 480px) { .s4-stepper > :not([data-state="current"]) > .s4-step-label { opacity: 0; } }
-  @media (forced-colors: active) { .s4-step-dot { border: 1px solid CanvasText; } [data-state="current"] > .s4-step-dot { background: Highlight; color: HighlightText; } }
+  @media (forced-colors: active) { .s4-step-dot { border: 1px solid CanvasText; } [data-state="current"] > .s4-step-dot { background: Highlight; color: HighlightText; forced-color-adjust: none; } .s4-stepper > li + li::before { background: GrayText; } .s4-stepper > li[data-state="done"] + li::before, .s4-stepper > li[data-state="current"]::before { background: Highlight; } }
 }
 
 /* ---- table/table.css ---- */
@@ -12143,7 +12143,7 @@
 
   @media (forced-colors: active) {
     .s4-chip { border: 1px solid ButtonText; }
-    .s4-chip[aria-pressed="true"] { background: Highlight; color: HighlightText; }
+    .s4-chip[aria-pressed="true"] { background: Highlight; color: HighlightText; forced-color-adjust: none; }
   }
 }
 
@@ -13067,8 +13067,8 @@
 
   @media (forced-colors: active) {
     .s4-progress:not([data-type="circular"]) { border: 1px solid CanvasText; }
-    .s4-progress:not([data-type="circular"])::before { background: CanvasText; }
-    .s4-progress-indicator { stroke: CanvasText; }
+    .s4-progress:not([data-type="circular"])[data-value]::before, .s4-progress:not([data-type="circular"], [data-value])::before, .s4-progress:not([data-type="circular"], [data-value])::after { background: Highlight; }
+    .s4-progress-indicator { stroke: Highlight; }
     .s4-progress-track { stroke: GrayText; }
   }
 }
@@ -14040,7 +14040,7 @@
 
   @media (forced-colors: active) {
     :where(.s4-glass, .s4-top-app-bar[data-scrolled], .s4-site-header[data-scrolled], .s4-site-panel[data-open], .s4-nav-bar, .s4-toolbar, .s4-menu, .s4-dialog, .s4-bottom-sheet, .s4-side-sheet, .s4-rich-tooltip, .s4-tooltip, .s4-snackbar, .s4-selection-bar, .s4-jump-pill, .s4-media-chip, .s4-media-bar, .s4-index-bubble, .s4-chart-tip) {
-      background-image: none; -webkit-backdrop-filter: none; backdrop-filter: none; border: 1px solid CanvasText;
+      background: Canvas; -webkit-backdrop-filter: none; backdrop-filter: none; border: 1px solid CanvasText;
     }
   }
 }

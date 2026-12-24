@@ -135,6 +135,6 @@
   /* forced colors: outlines and fills are dropped by the browser, so draw a real border */
   @media (forced-colors: active) {
     .s4-button { border: 1px solid ButtonText; }
-    .s4-button[aria-pressed="true"] { background: Highlight; color: HighlightText; }
+    .s4-button[aria-pressed="true"] { background: Highlight; color: HighlightText; forced-color-adjust: none; }
   }
 }
