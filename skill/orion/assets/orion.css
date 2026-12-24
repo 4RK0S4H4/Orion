@@ -5333,7 +5333,7 @@
     padding-inline: var(--s4-space-1);
     justify-content: center;
     border-radius: var(--md-sys-shape-corner-extra-small);
-    background: color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent);
+    background: color-mix(in srgb, currentColor 8%, transparent);
     color: var(--md-sys-color-on-surface-variant);
     font-family: var(--md-sys-typescale-label-medium-font);
     font-size: var(--md-sys-typescale-label-medium-size);
@@ -6328,6 +6328,7 @@
     --_bg: var(--_pick, light-dark(color-mix(in srgb, var(--md-sys-color-on-surface) 34%, transparent), color-mix(in srgb, var(--md-sys-color-on-surface) 25%, transparent)));
     --_fg: var(--_pick-on, var(--md-sys-color-on-surface));
     --_fg-variant: var(--_fg);
+    --s4-surface-here: transparent;   /* a raised button in the row steps from the row's fill, not twice */
     --s4-focus-ring-color: var(--_pick-on, var(--md-sys-color-on-surface));   /* its ring is drawn on the fill, in the words' color (the accent ring was 2.8:1 there) */
   }
   .s4-list-item:is([aria-selected="true"], [aria-current]:not([aria-current="false"])) .s4-list-headline,
@@ -12855,14 +12856,14 @@
   /* Decision 0065: a status is a tint, never a fill of the accent. The accent tones are a wash of their color with the
      surface's own text (a container fill was a black, white or brand slab in some accents: monochrome's primary
      container is near black, so "Approved" shouted louder than the state that needed action) */
-  .s4-status[data-tone="primary"] { --_bg: color-mix(in srgb, var(--md-sys-color-primary) var(--_wash), transparent); --_fg: var(--md-sys-color-on-surface); }
-  .s4-status[data-tone="secondary"] { --_bg: color-mix(in srgb, var(--md-sys-color-secondary) var(--_wash), transparent); --_fg: var(--md-sys-color-on-surface); }
-  .s4-status[data-tone="tertiary"] { --_bg: color-mix(in srgb, var(--md-sys-color-tertiary) var(--_wash), transparent); --_fg: var(--md-sys-color-on-surface); }
+  .s4-status[data-tone="primary"] { --_bg: color-mix(in srgb, var(--md-sys-color-primary) var(--_wash), var(--md-sys-color-surface)); --_fg: var(--md-sys-color-on-surface); }
+  .s4-status[data-tone="secondary"] { --_bg: color-mix(in srgb, var(--md-sys-color-secondary) var(--_wash), var(--md-sys-color-surface)); --_fg: var(--md-sys-color-on-surface); }
+  .s4-status[data-tone="tertiary"] { --_bg: color-mix(in srgb, var(--md-sys-color-tertiary) var(--_wash), var(--md-sys-color-surface)); --_fg: var(--md-sys-color-on-surface); }
   /* plain status colors (decision 0043): fixed green, amber and blue that never change with the accent */
   .s4-status[data-tone="success"] { --_bg: var(--s4-color-success-container); --_fg: var(--s4-color-on-success-container); }
   .s4-status[data-tone="warning"] { --_bg: var(--s4-color-warning-container); --_fg: var(--s4-color-on-warning-container); }
   .s4-status[data-tone="info"] { --_bg: var(--s4-color-info-container); --_fg: var(--s4-color-on-info-container); }
-  .s4-status[data-tone="error"] { --_bg: color-mix(in srgb, var(--md-sys-color-error) var(--_wash), transparent); --_fg: var(--md-sys-color-on-surface); }
+  .s4-status[data-tone="error"] { --_bg: color-mix(in srgb, var(--md-sys-color-error) var(--_wash), var(--md-sys-color-surface)); --_fg: var(--md-sys-color-on-surface); }
   .s4-status[data-tone="error"][data-dot]::before { background: var(--md-sys-color-error); }
 
   @media (forced-colors: active) {
@@ -13862,6 +13863,11 @@
     -webkit-backdrop-filter: blur(var(--s4-glass-blur-float)) saturate(var(--s4-glass-saturation-float)) contrast(var(--s4-glass-backdrop-contrast-float)) brightness(var(--s4-glass-backdrop-brightness-float));
     backdrop-filter: blur(var(--s4-glass-blur-float)) saturate(var(--s4-glass-saturation-float)) contrast(var(--s4-glass-backdrop-contrast-float)) brightness(var(--s4-glass-backdrop-brightness-float));
   }
+  /* IN A PICKED ROW (0141): what stands on a pick reads in the pick's words. Off glass the quiet words are the strong ones; on
+     glass, where the pick is the inverted neutral, the roles below turn over with it, so a key, a status, a link or a button in
+     the row is drawn for the fill it is really on (GitHub #44: the palette's shortcut was 1.00:1 in dark). */
+  :where(.s4-list-item:is([aria-selected="true"], [aria-current]:not([aria-current="false"])), .s4-list > li:is([aria-selected="true"], [aria-current]:not([aria-current="false"])) > .s4-list-item, [data-selectable] > [data-picked], .s4-tree-item[aria-selected="true"] > .s4-tree-row, .s4-menu-item[aria-checked="true"]:not([data-check]), .s4-combobox-option[aria-selected="true"], tr:is([data-picked], :has(> [data-check] input:checked))) { --md-sys-color-on-surface-variant: var(--md-sys-color-on-surface); }
+  :where(.s4-list-item:is([aria-selected="true"], [aria-current]:not([aria-current="false"])), .s4-list > li:is([aria-selected="true"], [aria-current]:not([aria-current="false"])) > .s4-list-item, [data-selectable] > [data-picked], .s4-tree-item[aria-selected="true"] > .s4-tree-row, .s4-menu-item[aria-checked="true"]:not([data-check]), .s4-combobox-option[aria-selected="true"], tr:is([data-picked], :has(> [data-check] input:checked))) :where(a[href]:not([class*="s4-"]), .s4-button:is([data-variant="text"], [data-variant="elevated"])) { --_fg: var(--md-sys-color-on-surface); color: var(--_fg); }
   /* ITEMS ON GLASS (0043, replaces 0015): a filled thing on glass is a tint, never an opaque patch; check-glass proves each. */
   :where(.s4-glass:not([data-glass-scope="self"]),
          .s4-top-app-bar[data-scrolled],
@@ -13876,7 +13882,8 @@
          .s4-side-sheet,
          .s4-rich-tooltip,
          .s4-tooltip,
-         .s4-snackbar, .s4-selection-bar, .s4-jump-pill, .s4-media-chip, .s4-media-bar, .s4-index-bubble, .s4-chart-tip) {
+         .s4-snackbar, .s4-selection-bar, .s4-jump-pill, .s4-media-chip, .s4-media-bar, .s4-index-bubble, .s4-chart-tip,
+         :where(.s4-glass:not([data-glass-scope="self"]), .s4-top-app-bar[data-scrolled], .s4-site-header[data-scrolled], .s4-site-panel[data-open], .s4-nav-bar, .s4-nav-rail:is([data-modal], [data-overlay]), .s4-toolbar, .s4-menu, .s4-dialog, .s4-bottom-sheet, .s4-side-sheet, .s4-rich-tooltip, .s4-tooltip, .s4-snackbar, .s4-selection-bar, .s4-jump-pill, .s4-media-chip, .s4-media-bar, .s4-index-bubble, .s4-chart-tip) :where(.s4-list-item:is([aria-selected="true"], [aria-current]:not([aria-current="false"])), .s4-list > li:is([aria-selected="true"], [aria-current]:not([aria-current="false"])) > .s4-list-item, [data-selectable] > [data-picked], .s4-tree-item[aria-selected="true"] > .s4-tree-row, .s4-menu-item[aria-checked="true"]:not([data-check]), .s4-combobox-option[aria-selected="true"], tr:is([data-picked], :has(> [data-check] input:checked)))) {
     --md-sys-color-on-surface-variant: var(--md-sys-color-on-surface);
     --_fill: color-mix(in srgb, var(--md-sys-color-on-surface) calc(var(--s4-glass-fill-opacity) * 100%), transparent);
     --md-sys-color-surface-container-lowest: var(--_fill);
@@ -13888,6 +13895,13 @@
     --md-sys-color-on-secondary-container: var(--md-sys-color-on-surface);
     --_pick: var(--md-sys-color-inverse-surface);   /* a row you pick on glass is solid, the inverted neutral, its words --_pick-on (0125) */
     --_pick-on: var(--md-sys-color-inverse-on-surface);
+  }
+  :where(.s4-glass:not([data-glass-scope="self"]), .s4-top-app-bar[data-scrolled], .s4-site-header[data-scrolled], .s4-site-panel[data-open], .s4-nav-bar, .s4-nav-rail:is([data-modal], [data-overlay]), .s4-toolbar, .s4-menu, .s4-dialog, .s4-bottom-sheet, .s4-side-sheet, .s4-rich-tooltip, .s4-tooltip, .s4-snackbar, .s4-selection-bar, .s4-jump-pill, .s4-media-chip, .s4-media-bar, .s4-index-bubble, .s4-chart-tip) :where(.s4-list-item:is([aria-selected="true"], [aria-current]:not([aria-current="false"])), .s4-list > li:is([aria-selected="true"], [aria-current]:not([aria-current="false"])) > .s4-list-item, [data-selectable] > [data-picked], .s4-tree-item[aria-selected="true"] > .s4-tree-row, .s4-menu-item[aria-checked="true"]:not([data-check]), .s4-combobox-option[aria-selected="true"], tr:is([data-picked], :has(> [data-check] input:checked))) {
+    --md-sys-color-on-surface: var(--_pick-on);
+    --md-sys-color-primary: var(--_pick-on);
+    --md-sys-color-on-primary: var(--_pick);
+    --md-sys-color-error: var(--_pick-on);
+    --md-sys-color-surface: var(--_pick);
   }
   /* DOCKED GLASS (0064, 0088): a bar against the screen edge draws one hairline on its content-facing edge, no rim, glow or shade. */
   :where(.s4-top-app-bar[data-scrolled], .s4-site-header[data-scrolled]) { box-shadow: inset 0 calc(-1 * var(--_hair)) 0 0 var(--s4-glass-edge-line); }

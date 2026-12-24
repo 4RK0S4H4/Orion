@@ -279,6 +279,7 @@
     --_bg: var(--_pick, light-dark(color-mix(in srgb, var(--md-sys-color-on-surface) 34%, transparent), color-mix(in srgb, var(--md-sys-color-on-surface) 25%, transparent)));
     --_fg: var(--_pick-on, var(--md-sys-color-on-surface));
     --_fg-variant: var(--_fg);
+    --s4-surface-here: transparent;   /* a raised button in the row steps from the row's fill, not twice */
     --s4-focus-ring-color: var(--_pick-on, var(--md-sys-color-on-surface));   /* its ring is drawn on the fill, in the words' color (the accent ring was 2.8:1 there) */
   }
   .s4-list-item:is([aria-selected="true"], [aria-current]:not([aria-current="false"])) .s4-list-headline,

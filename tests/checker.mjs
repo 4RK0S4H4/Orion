@@ -93,6 +93,7 @@
                         showing through: a link in its blue, a tap flash, the autofill square, a page scrolling behind its
                         question, a page shifting 15px between views with scrollbars on (decision 0127)
      bad-mono-place.html  in Mono, the nav highlight, the current step and the current page in the near-black of a pick (decision 0130)
+     bad-pick-child.html  a shortcut key in a picked menu item and in a picked row that keeps the page's quiet color (decision 0141, GitHub #44)
      bad-glass-pick-disabled.html  a disabled pick on glass with dimmed on-surface words, dark on dark (decision 0127, GitHub #40)
      bad-scrollbar-system / -hidden / -track / -grow / -faint / -corner.html  the browser's own scrollbar back (scrollbar-color),
                         every scrollbar hidden, a painted track, a room that grows under the pointer, a pill under 3:1 under
@@ -286,6 +287,8 @@ const CASES = [
   ['bad-scrollbar-faint.html', /section\.s4-pane\.sb-list's scrollbar pill under the pointer is [\d.]+:1[^\n]*\(scrollbar faint\)/, 'a scrollbar pill under 3:1 under the pointer (decision 0134)'],
   ['bad-scrollbar-corner.html', /section\.sb-box's scrollbar reaches into its rounded corner \(28px\)[^\n]*\(scrollbar corner\)/, 'a scrollbar in a rounded corner (decision 0134)'],
   ['bad-selection-faint.html', /selected words in p "[^"]*" are [\d.]+:1 on their fill[^\n]*\(selection faint\)/, 'selected words under 4.5:1 on their fill (decision 0134)'],
+  ['bad-pick-child.html', /"Ctrl D" \(\.s4-kbd\) in the selected menu item "Due Date[^"]*" is only 1\.\d+:1 on what it is drawn on[^\n]*decision 0141/, 'a shortcut key that disappears on the picked row of a glass menu (decision 0141, GitHub #44)'],
+  ['bad-pick-child.html', /"Ctrl H" \(\.s4-kbd\) in the selected list row "Harbor Electric" is only [\d.]+:1 on what it is drawn on[^\n]*decision 0141/, 'quiet words too faint on a picked row off glass (decision 0141)'],
   ['bad-glass-pick-disabled.html', /the disabled, selected row "Joint Checking" has its words only [\d.]+:1 on its solid pick on glass, dark on dark/, 'a disabled pick on glass with dark words on its dark fill (decision 0127, GitHub #40)'],
   ['bad-lean-date.html', /lean bundle: the page uses <input type="date"> in a text field \(the date picker\) but does not link orion\.inputs\.min\.css/, 'a date field on the lean core without the inputs pack (round 138)'],
   ['bad-site-gap.html', /unknown class \.s4-rating on [^\n]*nothing in Orion or the page defines it/, 'a site part the site bundle lacks (round 138)'],
