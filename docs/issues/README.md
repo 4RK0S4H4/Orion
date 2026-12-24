@@ -21,8 +21,8 @@ decision and show options in a motion lab with the scrubber before building.
 
 The owner builds his own apps in other sessions with this repo attached. They log Orion problems as GitHub issues
 labelled `from-app` (form `.github/ISSUE_TEMPLATE/from-app.yml`) or as entries in [`inbox.md`](inbox.md) on a branch
-`issues/<app>-<date>`. Every round starts by moving each of them here, numbered, with its image in `img/` (the Triage step
-in [`../PLAN.md`](../PLAN.md)).
+`issues/<app>-<date>`. A session working on Orion triages them (`CLAUDE.md`, "Working with the owner") and moves inbox entries
+here, numbered, with their image in `img/`; a GitHub issue stays on GitHub until it is fixed.
 
 ## From the Bank Reconciliation app, and two small items (2026-12-19, round 116, GitHub `from-app` issues #18 to #23 and #33)
 

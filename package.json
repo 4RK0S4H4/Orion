@@ -44,6 +44,7 @@
     "check:clipboard": "node scripts/check-clipboard.mjs",
     "check:api": "node scripts/check-api.mjs",
     "check:skill-links": "node scripts/check-skill-links.mjs",
+    "check:docs": "node scripts/check-docs.mjs",
     "release": "node scripts/release.mjs",
     "test:upgrade": "node tests/upgrade.mjs",
     "test:copy": "node tests/copy.mjs",

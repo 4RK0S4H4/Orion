@@ -1,11 +1,15 @@
 # Orion docs
 
-| Page | What it covers | State |
-|---|---|---|
-| [Philosophy](philosophy.md) | What Orion is for and the principles behind every rule | Draft |
-| [Foundations](foundations/) | Color, typography, shape, spacing, elevation, motion; glass and accessibility in Phase 4 | Phase 3 done |
-| [Components](components/) | Usage guidelines and do/don't for each component | Phase 4 |
-| [Decision log](decisions/) | Why things are the way they are, one record per decision | Ongoing |
+| Page | What it answers |
+|---|---|
+| [What is next](NEXT.md) | what is being built, what waits |
+| [Spec](spec.md) | every rule that holds today, by topic |
+| [Decisions](decisions/README.md) | why each rule is what it is |
+| [Philosophy](philosophy.md), [roadmap](ROADMAP.md) | what Orion is for, where it is going, what it will not become |
+| [Foundations](foundations/) | color, type, shape, spacing, elevation, motion, glass, accessibility, writing (copied into the skill) |
+| [Framework](framework.md), [upgrading](upgrading.md) | how the layers fit, what apps can rely on, moving an app to a new version |
+| [Issues](issues/README.md), [device check](device-check.md) | the owner's critiques with pictures; what only the owner can test |
+| [History](history/), [reviews](reviews/), [plans](plans/) | records of past work, not instructions |
 
-The docs explain the *why*; the [tokens](../tokens/) hold the values; the [skill](../skill/) turns both into instructions
-Claude follows. When they disagree, the tokens win for values and the docs win for rules, and the disagreement is a bug.
+The [tokens](../tokens/) hold the values and the docs hold the reasons. Where they disagree, the tokens are right about a value,
+the docs about a rule, and the disagreement is a bug.

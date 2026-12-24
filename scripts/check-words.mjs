@@ -71,6 +71,7 @@ const IDENTITY_OK = (rel, line, lines, i) => rel.startsWith('tests/fixtures/upgr
 const files = [
   ...walk(join(root, 'docs'), (p) => /\.(md|html)$/.test(p)),
   ...walk(join(root, 'skill'), (p) => /\.(md|mjs|html)$/.test(p)),
+  ...walk(join(root, '.claude'), (p) => /\.md$/.test(p)),
   ...walk(join(root, 'migrations'), (p) => /\.json$/.test(p)),   /* upgrade.mjs quotes them to apps (issue 165) */
 ].filter((p) => !p.endsWith('check-words.mjs'));
 /* the component reference pages, their READMEs and the gallery describe today's look too (issue 110) */

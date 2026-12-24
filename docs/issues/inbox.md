@@ -5,7 +5,7 @@ Sessions that build another app with Orion log what they find in Orion here when
 `issues/<app>-<date>` and push that branch; they never push `main`. Screenshots go in
 [`img/`](img/) as `<date>-<app>-<short-name>.png`.
 
-**Triage** (the first step of every round, `docs/PLAN.md`): move each entry below into
+**Triage** (a session working on Orion does this): move each entry below into
 [`README.md`](README.md) as a numbered issue (copy the fields, keep the image link), then delete it from here. Owner-reported
 device bugs come first. Open GitHub issues labelled `from-app` are triaged the same way.
 
