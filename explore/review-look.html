@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Orion 3.0: The Look</title>
+<link rel="stylesheet" href="../components/orion.css">
+<style>
+/* The quiz around the previews: layout only (decision 0048). Looks come from Orion; the drafts live in look.css, inside the frames. */
+body { margin: 0; background: var(--md-sys-color-surface); color: var(--md-sys-color-on-surface); }
+.lab { max-inline-size: var(--s4-layout-content-wide, 1200px); margin: 0 auto; padding: var(--s4-space-10) var(--s4-space-3) var(--s4-space-10); display: flex; flex-direction: column; gap: var(--s4-space-16); }
+.lab h1, .lab h2, .lab p, .lab figure { margin: 0; }
+.lab-intro { display: flex; flex-direction: column; gap: var(--s4-space-3); max-inline-size: 60ch; padding-inline: var(--s4-space-1); }
+.lab-intro p, .lab-sec > p { color: var(--md-sys-color-on-surface-variant); }
+.lab-sec { display: flex; flex-direction: column; gap: var(--s4-space-1); min-inline-size: 0; }
+.lab-sec > :is(p, h2) { max-inline-size: 60ch; padding-inline: var(--s4-space-1); }
+.lab-sec > h2 { margin-block-end: var(--s4-space-1); }
+.lab-sec > .rv-group { --rv-min: 420px; margin-block-start: var(--s4-space-4); }
+.rv-card { min-inline-size: 0; }
+.rv-card > .rv-head { position: relative; grid-template-columns: auto minmax(0, 1fr); align-items: start; }
+.rv-card .rv-badge { display: none; }   /* the radio and the card's tone say it; the words get the room */
+.rv-card .rv-titles > :is(.rv-tags, b) { padding-inline-end: var(--s4-space-10); }
+.rv-card .rv-head > .s4-radio { margin: calc(-1 * var(--s4-space-2)) calc(-1 * var(--s4-space-2)) 0; }
+.lk-big { position: absolute; inset-block-start: calc(-1 * var(--s4-space-2)); inset-inline-end: calc(-1 * var(--s4-space-2)); }
+.lk-cost { margin-block-start: var(--s4-space-1); }
+.lk-cost b { font-size: inherit; line-height: inherit; }
+/* a picture: a frame at its own size, scaled to the card */
+.rv-preview.lk-preview { display: flex; flex-direction: column; gap: var(--s4-space-2); margin: 0 calc(-1 * var(--s4-space-2)) calc(-1 * var(--s4-space-2)); background: none; }
+.rv-preview.lk-preview::before { content: none; }
+.lk-pic { position: relative; inline-size: 100%; max-inline-size: calc(var(--lk-w) * 1px); margin-inline: auto; aspect-ratio: var(--lk-w) / var(--lk-h); overflow: hidden; border-radius: var(--md-sys-shape-corner-medium); background: var(--md-sys-color-surface-container-high); isolation: isolate; }
+.lk-frame { position: absolute; inset-block-start: 0; left: 0; inline-size: calc(var(--lk-w) * 1px); block-size: calc(var(--lk-h) * 1px); border: 0; transform: scale(var(--lk-k, 0.4)); transform-origin: 0 0; opacity: 0; transition: opacity var(--s4-motion-state); }
+.lk-frame[data-ready] { opacity: 1; }
+.lk-open { position: absolute; inset: 0; display: block; inline-size: 100%; padding: 0; border: 0; border-radius: inherit; background: none; cursor: zoom-in; -webkit-tap-highlight-color: transparent; }
+.lk-open:focus-visible { outline: var(--s4-focus-ring-width) solid var(--s4-focus-ring-color); outline-offset: calc(-1 * var(--s4-focus-ring-width)); }
+/* the closing picture */
+.lk-sum { display: flex; flex-direction: column; gap: var(--s4-space-10); margin-block-start: var(--s4-space-4); }
+.lk-sumrow { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: var(--s4-space-6); }
+.lk-fig { display: flex; flex-direction: column; gap: var(--s4-space-2); min-inline-size: 0; }
+.lk-fig > figcaption { padding-inline: var(--s4-space-1); }
+/* the viewer: the screen above, its controls under the thumb */
+.lk-viewer.s4-dialog { inset: 0; inline-size: 100vw; max-inline-size: none; block-size: 100dvh; max-block-size: none; margin: 0; padding: 0; border-radius: 0; background: var(--md-sys-color-surface-container-high); backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: none; overflow: hidden; }
+.lk-viewer.s4-dialog[open] { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 0; }
+.lk-stagebox { display: flex; min-inline-size: 0; overflow: auto; overscroll-behavior: contain; padding-block-start: env(safe-area-inset-top, 0px); }
+.lk-full { position: relative; flex: none; inline-size: min(100%, 430px); block-size: 100%; margin: auto; overflow: hidden; }
+.lk-full .lk-frame { inset: 0; inline-size: 100%; block-size: 100%; transform: none; }
+.lk-full-window { max-inline-size: none; }
+.lk-full-window .lk-frame { inline-size: calc(var(--lk-w) * 1px); block-size: calc(var(--lk-h) * 1px); transform: scale(var(--lk-k, 1)); }
+.lk-bar { display: flex; flex-direction: column; gap: var(--s4-space-2); padding: var(--s4-space-2) var(--s4-space-4) calc(var(--s4-space-3) + env(safe-area-inset-bottom, 0px)); background: var(--md-sys-color-surface); }
+.lk-bar-row { display: flex; align-items: center; gap: var(--s4-space-2); inline-size: 100%; max-inline-size: 430px; margin-inline: auto; }
+.lk-vt { flex: 1; min-inline-size: 0; margin: 0; font-size: var(--md-sys-typescale-title-medium-size); line-height: var(--md-sys-typescale-title-medium-line-height); font-weight: var(--md-sys-typescale-emphasized-title-medium-weight, 600); }
+.lk-groupbox { flex: 1; min-inline-size: 0; }
+@media (min-width: 600px) { .lab { padding-inline: var(--s4-space-6); } }
+</style>
+</head>
+<body>
+<main class="lab">
+  <header class="lab-intro">
+    <h1 class="s4-headline-large">Orion 3.0: The Look</h1>
+    <p class="s4-body-large">Seven choices decide how plain Orion looks from 3.0 on. Every picture is a real Orion screen, light on the left and dark on the right.</p>
+    <p class="s4-body-large">Tap a card to pick it. Tap a picture to see it full size and flip between the options. Copy your answers at the end.</p>
+  </header>
+
+  <section class="lab-sec" aria-labelledby="q-page">
+    <h2 class="s4-headline-small" id="q-page">1. The Page</h2>
+    <p class="s4-body-large">What cards and lists sit on in an app.</p>
+    <div class="rv-group" id="g-page"></div>
+  </section>
+  <section class="lab-sec" aria-labelledby="q-nav">
+    <h2 class="s4-headline-small" id="q-nav">2. Your Accent in the Navigation</h2>
+    <p class="s4-body-large">The place you are in, with a red, a blue, a yellow and no accent. Below, the side bar on a computer.</p>
+    <div class="rv-group" id="g-nav"></div>
+  </section>
+  <section class="lab-sec" aria-labelledby="q-fab">
+    <h2 class="s4-headline-small" id="q-fab">3. The Phone’s Main Button</h2>
+    <p class="s4-body-large">With no accent, then with a blue one beside the vivid navigation of 2A.</p>
+    <div class="rv-group" id="g-fab"></div>
+  </section>
+  <section class="lab-sec" aria-labelledby="q-rows">
+    <h2 class="s4-headline-small" id="q-rows">4. The Open Row and Picked Rows</h2>
+    <p class="s4-body-large">On top, the ticket that is open beside its details. Below, two invoices picked at once.</p>
+    <div class="rv-group" id="g-rows"></div>
+  </section>
+  <section class="lab-sec" aria-labelledby="q-icons">
+    <h2 class="s4-headline-small" id="q-icons">5. Icons</h2>
+    <p class="s4-body-large">Shown at their real size.</p>
+    <div class="rv-group" id="g-icons"></div>
+  </section>
+  <section class="lab-sec" aria-labelledby="q-checks">
+    <h2 class="s4-headline-small" id="q-checks">6. Empty Checkboxes and Radios</h2>
+    <p class="s4-body-large">What a choice you have not made looks like, at its real size.</p>
+    <div class="rv-group" id="g-checks"></div>
+  </section>
+  <section class="lab-sec" aria-labelledby="q-window">
+    <h2 class="s4-headline-small" id="q-window">7. Desktop Windows</h2>
+    <p class="s4-body-large">A whole window, made small. Tap it to see it larger, then slide it sideways.</p>
+    <div class="rv-group" id="g-window"></div>
+  </section>
+  <section class="lab-sec" aria-labelledby="q-sum">
+    <h2 class="s4-headline-small" id="q-sum">All Together</h2>
+    <p class="s4-body-large" id="lk-sum-note">Together shows every recommended option. When you pick something else above, it follows.</p>
+    <div class="lk-sum" id="lk-sum"></div>
+  </section>
+</main>
+<footer></footer>
+<script src="../components/assets/icons.js"></script>
+<script src="../components/orion.js"></script>
+<script src="lib/questions.js"></script>
+<script src="lib/review.js"></script>
+<script src="lib/look-lab.js"></script>
+</body>
+</html>

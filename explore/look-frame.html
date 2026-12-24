@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Orion 3.0: The Look, One Screen</title>
+<link rel="stylesheet" href="../components/orion.core.min.css">
+<link rel="stylesheet" href="look.css">
+<style>
+/* one picture of the lab: screens side by side with no gap, light at the start, dark at the end */
+html, body { block-size: 100%; margin: 0; overflow: hidden; scrollbar-gutter: auto !important; }
+.lk-stage { opacity: 0; transition: opacity var(--s4-motion-state); }
+[data-ready] .lk-stage { opacity: 1; }
+.lk-pair { display: flex; }
+.lk-pair > * { flex: 1 1 0; min-inline-size: 0; }
+/* a phone: the real shell, scrolling in its own box, its FAB pinned to it */
+.lk-phone { position: relative; block-size: 100vh; overflow: hidden; transform: translateZ(0); background: var(--md-sys-color-surface); color: var(--md-sys-color-on-surface); }
+.lk-scroll { block-size: 100%; overflow-y: auto; scrollbar-width: none; }
+.lk-scroll .s4-app { min-block-size: 100%; }
+.lk-phone > .s4-fab { inset-block-end: calc(var(--s4-space-4) + var(--s4-size-nav-bar)); }
+.lk-cards { --s4-min: 220px; }
+.lk-head { margin-block-end: calc(var(--s4-space-2) * -1); padding-inline-start: var(--s4-space-4); }
+.lk-head h2 { margin: 0; color: var(--md-sys-color-on-surface-variant); }
+[data-crop] .lk-phone { block-size: 50vh; }   /* the foot of a phone, its list scrolled under the bar */
+[data-crop] .s4-top-app-bar { display: none; }
+.lk-swatches { display: flex; background: var(--md-sys-color-surface); }
+.lk-swatches > div { flex: 1 1 0; min-inline-size: 0; }
+.lk-rail { --s4-nav-rail-expanded-width: 100%; background: var(--md-sys-color-surface); }
+.lk-rail .s4-nav-rail { block-size: auto; padding-block: var(--s4-space-3); }
+.lk-half { background: var(--md-sys-color-surface); color: var(--md-sys-color-on-surface); }
+.lk-rows { padding: var(--s4-space-4) var(--s4-space-2); }
+.lk-rows > h2 { margin: 0; padding: 0 var(--s4-space-4); }
+.lk-rows > .s4-list + h2 { margin-block-start: var(--s4-space-3); }
+.lk-rows .s4-checkbox { margin: calc(var(--s4-space-2) * -1); }
+.lk-tools { display: flex; align-items: center; padding: 0 var(--s4-space-4) var(--s4-space-4); }
+.lk-grow { flex: 1; }
+.lk-icons > .s4-list { margin-inline: var(--s4-space-4); padding-block-end: var(--s4-space-4); }
+.lk-checks { padding: var(--s4-space-3); }
+.lk-checks .s4-pane { gap: var(--s4-space-1); }
+.lk-checks h2 { margin: 0; }
+.lk-checks .s4-pane > div { display: flex; flex-direction: column; margin-inline-start: calc(var(--s4-space-2) * -1); }
+/* the viewer: one screen, the whole frame */
+[data-look-full] body { overflow: auto; }
+[data-look-full] .lk-stage, [data-look-full] .lk-pair { min-block-size: 100%; }
+[data-look-full] .lk-phone { block-size: 100dvh; }
+</style>
+</head>
+<body>
+<div class="lk-stage" id="stage"></div>
+<script src="../components/assets/icons-solar.js"></script>
+<script src="../components/orion.core.min.js"></script>
+<script src="../components/assets/m3color.js"></script>
+<script src="lib/look-icons.js"></script>
+<script src="lib/look.js"></script>
+<script src="lib/look-scenes.js"></script>
+</body>
+</html>

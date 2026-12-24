@@ -537,5 +537,25 @@ window.S4_REVIEW_DEMOS = [
       { id: 'selection', label: 'Text selection color', help: 'The highlight behind words you select.',
         options: [{ v: 'A', label: 'The Accent\u2019s Selection Tone' }, { v: 'B', label: 'Strong Neutral' }, { v: 'C', label: 'The System\u2019s' }, { v: 'Other', label: 'Describe in notes' }] }
     ]
+  },
+  {
+    id: 'look', title: 'Orion 3.0: The Look', href: 'explore/review-look.html',
+    answersIntro: 'Pick one option per question. Your answers save in this browser as you go. Copy them here and paste them to Claude.',
+    questions: [
+      { id: 'page', label: 'The page', help: 'What cards and lists sit on in an app.',
+        options: [{ v: 'A', label: 'White on a Soft Page' }, { v: 'B', label: 'Gray on White, as Today' }] },
+      { id: 'nav', label: 'Your accent in the navigation', help: 'The place you are in, and the action above it on a computer.',
+        options: [{ v: 'A', label: 'The Vivid Accent' }, { v: 'B', label: 'The Quiet Accent, as Today' }, { v: 'C', label: 'Your Exact Color' }] },
+      { id: 'fab', label: 'The phone\u2019s main button', help: 'New Note, over the list.',
+        options: [{ v: 'A', label: 'Solid' }, { v: 'B', label: 'See-Through Glass, as Today' }] },
+      { id: 'rows', label: 'The open row and picked rows', help: 'The row open beside its details, and several picked at once.',
+        options: [{ v: 'A', label: 'Inverted When Open' }, { v: 'B', label: 'A Soft Accent Tone' }, { v: 'C', label: 'Mid Gray, as Today' }] },
+      { id: 'icons', label: 'Icons', help: 'Lines, or two-tone filled.',
+        options: [{ v: 'A', label: 'One Voice' }, { v: 'B', label: 'Filled, Mixed, as Today' }] },
+      { id: 'checks', label: 'Empty checkboxes and radios', help: 'What a choice you have not made looks like.',
+        options: [{ v: 'A', label: 'A Thin Ring' }, { v: 'B', label: 'A Pale Patch' }, { v: 'C', label: 'Solid Gray, as Today' }] },
+      { id: 'window', label: 'Desktop windows', help: 'How the content meets the bars around it.',
+        options: [{ v: 'A', label: 'A Sheet in a Frame' }, { v: 'B', label: 'Square to the Edge, as Today' }] }
+    ]
   }
 ];
