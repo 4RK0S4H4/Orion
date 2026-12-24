@@ -4,7 +4,7 @@ One page: what is true today. Replace what it says as things change; the story g
 `history/`. (`npm run check:docs` holds it to a page.)
 
 **Released:** 2.3.0 (2026-12-23). **On `main`, unreleased:** round 145 (steadier CI, copy box values keep their breaks) and
-round 146 (these project files). **Being built:** 3.0.0.
+round 146 (these project files, the review). **Being built:** 3.0.0.
 
 ## 3.0.0
 
@@ -12,13 +12,8 @@ The owner asked for it on 2026-12-24: a full, unbiased review of the design lang
 fixed, and whatever would make Orion the best base for any app, any desktop app and any website, whether used as it comes
 or pushed into something unique. The session leading it decides; the owner gives opinions.
 
-| Step | State |
-|---|---|
-| 1. Project files made shorter and clearer, with the two release gates | done, round 146 |
-| 2. Review: three independent reviewers (look, engineering, coverage) and three fresh builds from the skill alone | running |
-| 3. The 3.0 plan, from the findings and the open issues, written here | next |
-| 4. Build it in rounds; labs for the big calls of taste | |
-| 5. The two gates, then release (`.claude/skills/release/SKILL.md`) | |
+The plan, its promises and the state of every round: [`plans/3.0.md`](plans/3.0.md). Next: rounds 148, 150, 151 and 152 side by side
+(faults, no owner decision needed), while the owner answers the look lab (147).
 
 ## Open issues
 
