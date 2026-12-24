@@ -24,7 +24,7 @@ A short list of choices opened from a button. **Emerges** out of the side of its
 | `.s4-menu-label`, `.s4-menu-divider` | Group label, separator |
 | `data-submenu="menu-id"` on an item | Opens that menu beside it (click, Enter, Space, the arrow toward it, or resting the pointer on it); the arrow back or Escape closes only the submenu, choosing in it closes them all. Add a trailing `<span class="s4-icon s4-menu-item-sub" data-icon="chevron-right"></span>` |
 | Built from commands | `S4.commands.menu('id', [...])` writes a whole menu (icons, check and radio items, shortcuts, submenus) from the app's [commands](../commands/) |
-| Events | `s4-select { value, item }` on the menu when an item is chosen; `s4-open`, `s4-close` |
+| Events, on the menu | `s4-select { value, item }` when an item or a radio item (`menuitemradio`) is chosen, and the menu closes; `s4-change { value, checked, item }` when a checkbox item (`menuitemcheckbox`) is switched, and the menu stays open so several can be set (decision 0141, GitHub #49); `s4-open`, `s4-close`. `value` is the item's `value`, `data-value` or words |
 | JS | `S4.menu.open(menu, anchor)`, `S4.menu.close(menu)`, `S4.position(popup, anchor, { align, gap })` |
 
 **Scrolling:** an open menu stays on its opener while the page or any scroller scrolls and while the window resizes (core's

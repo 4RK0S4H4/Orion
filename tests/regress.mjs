@@ -23,7 +23,9 @@
              the site bundle's pane.
      round 143 a new speaker keeps its room after an app element between bubbles; a signup that is also a .s4-form is one row;
              a control's shortcut hint is not shown where the pointer is a finger.
-   Usage: node tests/regress.mjs [--browser=chromium|webkit] */
+     round 151 (decision 0141, GitHub #44, #47, #48, #49 and the 3.0 reviews) every word in a picked row; a clicked field's line and
+             a question's answers with a red accent; window controls; a menu's checkbox item; and the rest of that round's faults.
+   Usage: node tests/regress.mjs [--browser=chromium|webkit] [--from=151]   (--from skips the rounds before it) */
 import { readFileSync, existsSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
@@ -622,6 +624,105 @@ const browser = await pw[browserName].launch();
     else console.log(`  - ${browserName} does not report a coarse pointer here; the phone case is proved in chromium`);
     await ctx.close();
   }
+}
+
+/* ---- round 151 (3.0), decision 0141: small faults a person meets ---- */
+{
+  console.log('round 151: small faults');
+  const px = async (page, clip) => { const shot = (await page.screenshot({ clip })).toString('base64'); return page.evaluate(async (d) => { const i = new Image(); i.src = 'data:image/png;base64,' + d; await i.decode(); const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const x = c.getContext('2d'); x.drawImage(i, 0, 0); return { w: i.width, h: i.height, d: [...x.getImageData(0, 0, i.width, i.height).data] }; }, shot); };
+  /* a page of Orion with this body; opts go to the browser context */
+  const make = async (body, opts = {}, bundle = 'orion', bodyAttr = '') => {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, ...opts }), page = await ctx.newPage();
+    page.on('pageerror', (e) => fails.push('round 151 page error: ' + e.message));
+    await page.goto(`${ORIGIN}/index.html`);
+    await page.setContent(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Faults</title><link rel="stylesheet" href="${ORIGIN}/components/${bundle}.css"></head><body ${bodyAttr}>${body}<script src="${ORIGIN}/components/assets/${bundle === 'orion' ? 'icons' : 'icons-site'}.js"></script><script src="${ORIGIN}/components/${bundle}.js"></script></body></html>`, { waitUntil: 'load' });
+    await page.evaluate(() => S4.ready); await page.waitForTimeout(120);
+    return { page, close: () => ctx.close() };
+  };
+  /* helpers inside the page: a color as the browser paints it, contrast, and how colorful it is */
+  const IN = () => {
+    const cv = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+    const F = window.__f = {};
+    F.c = (v) => { cv.clearRect(0, 0, 1, 1); cv.fillStyle = '#000'; cv.fillStyle = v; cv.fillRect(0, 0, 1, 1); const d = cv.getImageData(0, 0, 1, 1).data; return [d[0], d[1], d[2], d[3] / 255]; };
+    F.over = (t, b) => [0, 1, 2].map((i) => t[i] * t[3] + b[i] * (1 - t[3])).concat(1);
+    F.lum = (c) => { const v = c.slice(0, 3).map((x) => { x /= 255; return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
+    F.ratio = (a, b) => { const x = F.lum(a), y = F.lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+    F.hue = (v) => { const c = F.c(v); return Math.max(c[0], c[1], c[2]) - Math.min(c[0], c[1], c[2]); };   /* 0 is a gray */
+    F.on = (e) => { const ls = []; for (let n = e; n; n = n.parentElement) { const b = F.c(getComputedStyle(n).backgroundColor); if (b[3] > 0) ls.push(b); if (b[3] >= 0.999) break; } return ls.reverse().reduce((base, l) => F.over(l, base), [255, 255, 255, 1]); };
+    F.words = (e) => { const on = F.on(e); return F.ratio(F.over(F.c(getComputedStyle(e).color), on), on); };
+  };
+
+  /* 1. everything in a picked row can be read, in the palette and in every kind of row, on glass and off (GitHub #44) */
+  for (const colorScheme of ['light', 'dark']) {
+    const kids = '<kbd class="s4-kbd">Ctrl K</kbd><span class="s4-status">Draft</span>' + ['primary', 'success', 'error'].map((t) => `<span class="s4-status" data-tone="${t}" data-dot>Late</span>`).join('') + '<a href="#x">Link</a><button class="s4-button" data-variant="text" type="button">Text</button><button class="s4-button" data-variant="elevated" type="button">Raised</button><span class="s4-badge">3</span>';
+    const rows = `<ul class="s4-list" role="listbox" aria-label="L"><li role="none"><div class="s4-list-item" role="option" aria-selected="true"><span class="s4-list-content"><span class="s4-list-headline">Row</span><span class="s4-list-supporting">Under</span></span><span class="s4-list-trailing">${kids}</span></div></li></ul><div class="s4-menu-item" role="menuitemradio" aria-checked="true">Item${kids}</div><ul class="s4-tree" role="tree" aria-label="T"><li class="s4-tree-item" role="treeitem" aria-selected="true"><div class="s4-tree-row"><span class="s4-tree-label">Leaf</span>${kids}</div></li></ul><table class="s4-table"><tbody><tr data-picked><td>Cell ${kids}</td></tr></tbody></table>`;
+    const { page, close } = await make(`<main>${rows}</main><div class="s4-menu" data-open role="menu" aria-label="M" style="position:static;max-inline-size:none;max-block-size:none">${rows}</div><button data-command="Archive Message" data-shortcut="mod+e" type="button">Archive</button>`, { colorScheme, viewport: { width: 900, height: 900 } });
+    await page.evaluate(IN);
+    for (const seed of [null, '#e11d2e', '#ffd400']) {
+      if (seed) await page.evaluate((s) => S4.theme({ seed: s }), seed);
+      await page.waitForTimeout(400);
+      const low = await page.evaluate(() => { const out = {}; for (const row of document.querySelectorAll('[aria-selected="true"], [aria-checked="true"], tr[data-picked]')) for (const e of row.querySelectorAll('*')) if ([...e.childNodes].some((n) => n.nodeType === 3 && n.nodeValue.trim())) { const r = __f.words(e); if (r < 4.5) out[`${e.closest('.s4-menu') ? 'glass' : 'page'} ${row.className || 'tr'} ${e.className || e.tagName}`] = +r.toFixed(2); } return out; });
+      say(Object.keys(low).length === 0, `${colorScheme}, ${seed || 'Mono'}: every word in a picked row is 4.5:1 or more (${JSON.stringify(low).slice(0, 300)})`);
+    }
+    await page.evaluate(() => S4.palette.open()); await Q.quiet(page);
+    const pal = await page.evaluate(() => { const k = [...document.querySelectorAll('.s4-palette [data-i]')].find((o) => o.querySelector('.s4-kbd')); k.dispatchEvent(new PointerEvent('pointermove', { bubbles: true })); return new Promise((r) => setTimeout(() => r({ picked: k.getAttribute('aria-selected'), key: __f.words(k.querySelector('.s4-kbd')), hint: document.querySelector('.s4-palette input').placeholder }), 400)); });
+    say(pal.picked === 'true' && pal.key >= 4.5, `${colorScheme}: the palette's shortcut key on the picked row is ${pal.key.toFixed(2)}:1`);
+    say(pal.hint === 'Search or Run a Command', `the palette's hint is Title Case ("${pal.hint}")`);
+    await close();
+  }
+
+  /* 2. a clicked field's line is neutral, an invalid one's is not; a question's safe answer is neutral, its destructive one filled (GitHub #47) */
+  for (const colorScheme of ['light', 'dark']) {
+    const { page, close } = await make(`<main style="padding:16px"><div class="s4-text-field"><label for="a">Name</label><input id="a"></div><div class="s4-text-field" id="bad"><label for="b">Name</label><input id="b" aria-invalid="true"></div><div class="s4-search" role="search"><input class="s4-search-input" id="c" type="search" aria-label="Search"></div></main>
+      <dialog class="s4-dialog" id="q" aria-labelledby="qh"><h2 class="s4-dialog-headline" id="qh">Delete all notes?</h2><div class="s4-dialog-actions"><button class="s4-button" data-variant="tonal" data-close="cancel" id="no" type="button">Cancel</button><button class="s4-button" data-variant="tonal" data-color="error" data-close="delete" id="yes" type="button">Delete</button></div></dialog>
+      <dialog class="s4-dialog" id="q3" aria-labelledby="q3h"><h2 class="s4-dialog-headline" id="q3h">Save your changes?</h2><div class="s4-dialog-actions"><button class="s4-button" data-variant="text" data-close="cancel" id="keep" type="button">Keep Editing</button><button class="s4-button" data-variant="tonal" data-color="error" data-close="discard" id="drop" type="button">Discard</button><button class="s4-button" data-close="save" id="save" type="button">Save</button></div></dialog>`, { colorScheme });
+    await page.evaluate(IN); await page.evaluate(() => S4.theme({ seed: '#e11d2e' }));
+    const line = async (sel, box) => { await page.click(sel); await page.waitForTimeout(300); return page.evaluate((b) => { const e = document.querySelector(b); const s = [getComputedStyle(e).boxShadow, getComputedStyle(e, '::before').boxShadow, getComputedStyle(e).getPropertyValue('--_outline')].find((x) => x && x !== 'none'); return __f.hue((/(?:rgba?|color|oklab|lab|oklch)\([^()]*\)/.exec(s) || [s])[0]); }, box); };
+    const a = await line('#a', '.s4-text-field'), c = await line('#c', '.s4-search'), b = await line('#b', '#bad');
+    say(a < 14 && c < 14, `${colorScheme}, a red accent: the clicked field's line is a gray (spread ${a}; the search field's ${c})`);
+    say(b > 40, `${colorScheme}: an invalid field's line is still the error color when clicked (spread ${b})`);
+    const read = (ids) => page.evaluate((l) => l.map((i) => { const s = getComputedStyle(document.getElementById(i)); return { bg: __f.c(s.backgroundColor), hue: __f.c(s.backgroundColor)[3] < 0.02 ? 0 : __f.hue(s.backgroundColor), ink: __f.hue(s.color) }; }), ids);
+    await page.evaluate(() => S4.dialog.open(document.getElementById('q'))); await Q.quiet(page);
+    const [no, yes] = await read(['no', 'yes']);
+    say(no.hue < 14 && no.ink < 14, `${colorScheme}, a red accent: Cancel is neutral (fill spread ${no.hue}, words ${no.ink})`);
+    say(yes.hue > 100 && yes.bg[3] === 1, `${colorScheme}: Delete is the filled error color (spread ${yes.hue})`);
+    await page.keyboard.press('Escape'); await Q.quiet(page);
+    await page.evaluate(() => S4.dialog.open(document.getElementById('q3'))); await Q.quiet(page);
+    const [keep, drop, save] = await read(['keep', 'drop', 'save']);
+    say(keep.ink < 14 && save.bg.join() !== drop.bg.join() && drop.hue < save.hue, `${colorScheme}: beside a filled Save, Discard stays the quiet tonal and Keep Editing neutral (${keep.ink}, ${drop.hue}, ${save.hue})`);
+    await close();
+  }
+
+  /* 3. window controls: wider than tall in both bars, the cell the bar's whole height, marks on whole pixels at 100% (GitHub #48) */
+  {
+    const ctl = ['minimize', 'maximize', 'close'].map((x) => `<button class="s4-window-control" type="button" data-window-action="${x}" aria-label="${x}"></button>`).join('');
+    const { page, close } = await make(`<header class="s4-titlebar"><span class="s4-titlebar-title">A</span><div class="s4-window-controls">${ctl}</div></header><header class="s4-titlebar" data-variant="unified"><span class="s4-titlebar-title">A</span><div class="s4-window-controls">${ctl}</div></header>`, { viewport: { width: 800, height: 300 }, colorScheme: 'light' });
+    const r = await page.evaluate(() => [...document.querySelectorAll('.s4-titlebar')].map((b) => { const c = b.querySelector('[data-window-action="maximize"]'), l = getComputedStyle(c, '::before'); return { bar: b.getBoundingClientRect().height, cell: c.getBoundingClientRect().height, w: parseFloat(l.width), h: parseFloat(l.height) }; }));
+    say(r.every((x) => x.cell === x.bar && x.w > x.h), `the hover fill is wider than tall and the cell the bar's whole height, in the plain and the unified bar (${JSON.stringify(r)})`);
+    if (browserName === 'chromium') for (const [state, inks] of [['', 36], ['maximized', 30]]) {
+      await page.evaluate((s) => { document.documentElement.dataset.windowState = s; }, state); await page.waitForTimeout(300);
+      const box = await page.evaluate(() => { const i = document.querySelector('[data-window-action="maximize"] > [data-window-icon]').getBoundingClientRect(); return { x: Math.round(i.x), y: Math.round(i.y), width: 10, height: 10 }; });
+      const g = await px(page, box), lum = Array.from({ length: g.w * g.h }, (_, i) => g.d[i * 4]), bg = 240, dark = lum.filter((v) => v < 60).length, mid = lum.filter((v) => v >= 60 && v < bg - 12).length;
+      say(dark >= inks - 12 && mid <= 14, `the ${state || 'maximize'} mark is drawn on whole pixels at 100% (${dark} dark, ${mid} blurred)`);
+    }
+    await close();
+  }
+
+  /* 4. a checkbox item tells the app and the menu stays open; a radio item chooses and closes (GitHub #49) */
+  {
+    const { page, close } = await make(`<main><button class="s4-button" type="button" data-menu="m" id="o">View</button><div class="s4-menu" id="m" aria-label="View"><button class="s4-menu-item" role="menuitemcheckbox" aria-checked="false" value="paid" type="button">Show Paid</button><button class="s4-menu-item" role="menuitemradio" aria-checked="false" data-value="due" type="button">By Date</button></div></main>`);
+    await page.evaluate(() => { window.__ev = []; for (const n of ['s4-change', 's4-select']) document.getElementById('m').addEventListener(n, (e) => __ev.push([n, e.detail.value, e.detail.checked, !!e.detail.item, e.detail.item.getAttribute('aria-checked')])); });
+    await page.click('#o'); await Q.quiet(page);
+    await page.click('[value="paid"]'); await page.focus('[value="paid"]'); await page.keyboard.press('Enter'); await Q.quiet(page);
+    const mid = await page.evaluate(() => ({ ev: JSON.stringify(__ev), open: document.getElementById('m').matches(':popover-open') }));
+    say(mid.ev === '[["s4-change","paid",true,true,"true"],["s4-change","paid",false,true,"false"]]', `a checkbox item fires s4-change { value, checked, item }, by mouse and by keyboard (${mid.ev})`);
+    say(mid.open, 'the menu stays open after a checkbox item');
+    await page.click('[data-value="due"]'); await Q.quiet(page);
+    const end = await page.evaluate(() => ({ ev: JSON.stringify(__ev.at(-1)), open: document.getElementById('m').matches(':popover-open') }));
+    say(end.ev === '["s4-select","due",null,true,"true"]' && !end.open, `a radio item fires s4-select and closes the menu (${end.ev})`);
+    await close();
+  }
+/*R151-MORE*/
 }
 
 await browser.close(); server.close();

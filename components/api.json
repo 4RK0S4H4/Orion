@@ -1309,6 +1309,7 @@
   "data-icon=undo",
   "data-icon=window-close",
   "data-icon=window-minimize",
+  "data-icon=window-restore",
   "data-ink=current",
   "data-inset=middle",
   "data-inset=start",
@@ -1455,8 +1456,7 @@
   "data-width=narrow",
   "data-width=reading",
   "data-width=wide",
-  "data-window-action=close",
-  "data-window-action=maximize"
+  "data-window-action=close"
  ],
  "api": [
   "amount.format",
