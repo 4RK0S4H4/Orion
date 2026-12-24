@@ -35,17 +35,22 @@
     return '<div class="lk-swatches" data-theme="' + m + '">' + COLORS.map(function (c) { return '<div' + acc(c) + '><nav class="s4-nav-bar" aria-label="Main">' + items('Home', 1) + '</nav></div>'; }).join('') + '</div>';
   }
   function rail(m, accent) {
-    return '<div class="lk-rail" data-theme="' + m + '"' + (accent && accent !== 'none' ? ' data-accent="' + accent + '"' : '') + '><nav class="s4-nav-rail" data-expanded aria-label="Main"><div class="s4-nav-rail-header"><button class="s4-fab" type="button">' + ic('add') + '<span class="s4-fab-label">New Note</span></button></div><div class="s4-nav-rail-items">' + items('Home', 2) + '</div></nav></div>';
+    return '<div class="lk-rail" data-theme="' + m + '"' + (accent && accent !== 'none' ? ' data-accent="' + accent + '"' : '') + '><nav class="s4-nav-rail" data-expanded aria-label="Main"><div class="s4-nav-rail-header"><button class="s4-fab" type="button">' + ic('add') + '<span class="s4-fab-label">New Note</span></button></div><div class="s4-nav-rail-items">' + items('Home', 1) + '</div></nav></div>';
   }
 
-  /* question 4: Relay's queue (the open row, with a colored status) over a list with several rows picked */
-  function rows(m, accent) {
-    var t = function (av, over, h, s, st, on) { return '<li role="none"><div class="s4-list-item" role="option" aria-selected="' + !!on + '" data-split-open><span class="s4-list-leading"><span class="s4-avatar">' + av + '</span></span><span class="s4-list-content"><span class="s4-list-overline">' + over + '</span><span class="s4-list-headline">' + h + '</span><span class="s4-list-supporting">' + s + '</span></span><span class="s4-list-trailing">' + st + '</span></div></li>'; };
+  /* question 4: Relay's queue beside the ticket that is open (issue 42), then a list with several rows picked. A picture shows
+     the pair as a computer does, light over dark; the viewer's phone screen has the list alone. */
+  function rows(m, accent, part) {
+    var t = function (av, h, s, st, on) { return '<li role="none"><div class="s4-list-item" role="option" aria-selected="' + !!on + '" data-split-open><span class="s4-list-leading"><span class="s4-avatar">' + av + '</span></span><span class="s4-list-content"><span class="s4-list-headline">' + h + '</span><span class="s4-list-supporting">' + s + '</span></span><span class="s4-list-trailing">' + st + '</span></div></li>'; };
     var p = function (h, s, on) { return '<li role="none"><div class="s4-list-item" role="option" aria-selected="' + !!on + '"><span class="s4-list-leading"><label class="s4-checkbox"><input type="checkbox"' + (on ? ' checked' : '') + ' aria-label="' + h + '"><span class="s4-checkbox-box"></span></label></span><span class="s4-list-content"><span class="s4-list-headline">' + h + '</span></span><span class="s4-list-trailing">' + s + '</span></div></li>'; };
     var tone = function (n, w) { return '<span class="s4-status" data-tone="' + n + '">' + w + '</span>'; };
-    return '<div class="lk-half lk-rows" data-theme="' + m + '"' + (accent && accent !== 'none' ? ' data-accent="' + accent + '"' : '') + '><h2 class="s4-title-medium">My Queue</h2><ul class="s4-list" role="listbox" aria-label="Tickets">' +
-      t('AR', 'Ana Ribeiro · Pro', 'Labels upside down', 'Since this morning', tone('warning', '1h 12m')) + t('GO', 'Grace Okafor · Business', 'Charged twice', 'Two charges of $249', tone('error', 'Late 20m'), true) + t('MT', 'Mei Tanaka · Business', 'Delivery windows', 'Two-hour slots', tone('info', 'Waiting')) +
-      '</ul><h2 class="s4-title-medium">2 Selected</h2><ul class="s4-list" role="listbox" aria-multiselectable="true" aria-label="Invoices">' + p('Invoice 1042', '$249.00', true) + p('Invoice 1043', '$79.00', true) + p('Invoice 1044', '$249.00') + '</ul></div>';
+    var scope = 'data-theme="' + m + '"' + (accent && accent !== 'none' ? ' data-accent="' + accent + '"' : '');
+    var queue = '<h2 class="s4-title-medium">My Queue</h2><ul class="s4-list" role="listbox" aria-label="Tickets">' +
+      t('AR', 'Labels upside down', 'Ana Ribeiro', tone('warning', '1h 12m')) + t('GO', 'Charged twice', 'Grace Okafor', tone('error', 'Late 20m'), true) + t('MT', 'Delivery windows', 'Mei Tanaka', tone('info', 'Waiting')) + '</ul>';
+    var picked = '<h2 class="s4-title-medium">2 Selected</h2><ul class="s4-list" role="listbox" aria-multiselectable="true" aria-label="Invoices">' + p('Invoice 1042', '$249.00', true) + p('Invoice 1043', '$79.00', true) + p('Invoice 1044', '$249.00') + '</ul>';
+    var detail = '<section class="s4-pane lk-detail"><h2 class="s4-title-large">Charged twice</h2><p class="s4-body-medium">My card shows two charges of $249 for one order. Can you take one back?</p><div class="lk-tools"><button class="s4-button" type="button">Refund $249</button><button class="s4-button" data-variant="tonal" data-color="neutral" type="button">Reply</button></div></section>';
+    if (part === 'split') return '<div class="lk-half lk-split" ' + scope + '><div class="lk-rows">' + queue + '</div>' + detail + '</div>';
+    return '<div class="lk-half lk-rows" ' + scope + '>' + (part === 'picked' ? '' : queue) + picked + '</div>';
   }
 
   /* question 5: the Showcase's Board on a phone, icons at their real size */
@@ -70,6 +75,7 @@
     var modes = state.mode === 'both' ? ['light', 'dark'] : [state.mode], a = state.accent;
     var pair = function (fn, acc) { return modes.map(function (m) { return fn(m, acc); }).join(''); };
     if (state.scene === 'nav') return pair(nav) + '<div class="lk-pair">' + pair(rail, a) + '</div>';
+    if (state.scene === 'rows' && !state.full) return modes.map(function (m) { return rows(m, a, 'split'); }).join('') + '<div class="lk-pair">' + modes.map(function (m) { return rows(m, a, 'picked'); }).join('') + '</div>';
     if (state.scene === 'fab') return ['none', a].map(function (x) { return '<div class="lk-pair" data-crop>' + pair(home, x) + '</div>'; }).join('');
     return '<div class="lk-pair">' + pair(FN[state.scene] || home, a) + '</div>';
   }

@@ -10,6 +10,8 @@
 [data-look-page="A"] [data-theme="dark"] .s4-card[data-variant="filled"] { --_bg: var(--md-sys-color-surface-container); }
 [data-look-page="A"] [data-theme="dark"] { --s4-list-segment-color: var(--md-sys-color-surface-container); }
 
+[data-look-page="A"] [data-theme="light"] .s4-content .s4-search { --_bg: var(--md-sys-color-surface-container-low); }   /* what you type into on the page is white too; in a card it stays gray */
+
 /* ---------- 2. the accent in the navigation (only where there is an accent; Mono keeps its mid gray) ---------- */
 [data-look-nav="A"] [data-look-seed], [data-look-nav="A"][data-look-seed] { --s4-color-nav-selected: var(--look-a); --s4-color-on-nav-selected: var(--look-on-a); }
 [data-look-nav="C"] [data-look-seed], [data-look-nav="C"][data-look-seed] { --s4-color-nav-selected: var(--look-c); --s4-color-on-nav-selected: var(--look-on-c); }
@@ -64,7 +66,7 @@
 [data-look-checks="B"] .s4-radio:not(:has(> input:checked)) .s4-radio-ring { background: color-mix(in srgb, var(--md-sys-color-on-surface) 14%, transparent); }
 
 /* ---------- 7. a desktop window: one chrome surface, the content a rounded sheet on it ---------- */
-[data-look-window="A"] .s4-app[data-window] { --look-chrome: var(--md-sys-color-surface-container); --look-corner: var(--s4-space-4); background: var(--look-chrome); }
+[data-look-window="A"] .s4-app[data-window] { --look-chrome: light-dark(var(--md-sys-color-surface-container-high), var(--md-sys-color-surface-container)); --look-corner: var(--s4-space-4); background: var(--look-chrome); }
 [data-look-window="A"] .s4-app[data-window] > :is(.s4-titlebar, .s4-nav-rail, .s4-statusbar),
 [data-look-window="A"] .s4-app[data-window] .s4-doc-tabs { background: var(--look-chrome); }
 [data-look-window="A"] .s4-app[data-window] > .s4-app-body { background: var(--look-chrome); margin-inline-end: var(--s4-space-2); border-end-start-radius: var(--look-corner); border-end-end-radius: var(--look-corner); }

@@ -51,16 +51,16 @@
   var HOME = { scene: 'home', w: 780, h: 690 };
   var Q = [   /* opts: letter, title, what it is, what it costs, what it changes, 1 if it is today */
     { id: 'page', pic: HOME, view: { scene: 'home' }, opts: [
-      ['A', 'White on a Soft Page', 'White cards and rows on a pale gray page. In the dark they lift off the black.', 'every app’s page turns gray. Websites stay white.', { page: 'A' }],
+      ['A', 'White on a Soft Page', 'White cards, rows and search on a pale gray page. In the dark they lift off the black.', 'every app’s page turns gray. Websites stay white.', { page: 'A' }],
       ['B', 'Gray on White', 'Gray cards on a white page.', 'the plainest cards are the heaviest thing on the screen.', {}, 1]] },
-    { id: 'nav', min: 300, pic: { scene: 'nav', w: 360, h: 256, accent: RED }, view: { scene: 'home', accent: RED }, colors: 1, opts: [
+    { id: 'nav', min: 300, pic: { scene: 'nav', w: 360, h: 296, accent: RED }, view: { scene: 'home', accent: RED }, colors: 1, opts: [
       ['A', 'The Vivid Accent', 'Your color at full strength, with words in its own very light or very dark shade. New Note goes gray.', 'yellow turns olive in light, and red turns salmon in the dark.', { nav: 'A' }],
       ['B', 'The Quiet Accent', 'Your color dulled to maroon, slate or olive.', 'it never looks like your color, and two shades of it sit side by side.', {}, 1],
       ['C', 'Your Exact Color', 'The very color you picked, in light and in the dark, with words in its own lightest or darkest shade.', 'yellow stands out less from a light bar, and some reds go a touch deeper.', { nav: 'C' }]] },
     { id: 'fab', pic: { scene: 'fab', w: 780, h: 472, accent: BLUE }, view: { scene: 'home', accent: BLUE }, base: { nav: 'A' }, colors: 1, opts: [
       ['A', 'Solid', 'Black in light, white in the dark. The accent stays with the navigation.', 'it hides what is behind it and no longer wears your color.', { fab: 'A' }],
       ['B', 'See-Through Glass', 'Tinted glass that lets the list show through.', 'with no accent it is gray on gray and looks switched off.', {}, 1]] },
-    { id: 'rows', min: 300, pic: { scene: 'rows', w: 740, h: 548, accent: BLUE }, view: { scene: 'rows', accent: BLUE }, colors: 1, opts: [
+    { id: 'rows', min: 300, pic: { scene: 'rows', w: 740, h: 804, accent: BLUE }, view: { scene: 'rows', accent: BLUE }, colors: 1, opts: [
       ['A', 'Inverted When Open', 'The open row flips to dark, or to light in the dark. Picked rows get a light wash and their checkbox.', 'after the accent, it is the strongest thing on the screen.', { rows: 'A' }],
       ['B', 'A Soft Accent Tone', 'A light tone of your accent for both, or light gray without one.', 'a second patch of accent beside the navigation.', { rows: 'B' }],
       ['C', 'Mid Gray', 'One gray slab for both.', 'it looks disabled, and it muddies the red “Late 20m”.', {}, 1]] },
@@ -71,7 +71,7 @@
       ['A', 'A Thin Ring', 'Empty looks empty, and the chosen circle gets a dot.', 'it bends our rule that nothing is outlined, just for these two.', { checks: 'A' }],
       ['B', 'A Pale Patch', 'A soft patch with no ring.', 'hard to see in sunlight or with weak eyesight.', { checks: 'B' }],
       ['C', 'Solid Gray', 'Empty ones are filled gray.', 'they look half checked, or disabled.', {}, 1]] },
-    { id: 'window', pic: { window: true, w: 1120, h: 700 }, view: { window: true, w: 1120, h: 700 }, both: 1, opts: [
+    { id: 'window', pic: { window: true, w: 1060, h: 690 }, view: { window: true, w: 1060, h: 690 }, both: 1, opts: [
       ['A', 'A Sheet in a Frame', 'The bars around it are one color, and the content is a rounded sheet inside them.', 'a sliver of width at the right edge.', { window: 'A' }],
       ['B', 'Square to the Edge', 'The content meets the bars with square corners.', 'the window reads as strips laid next to each other.', {}, 1]] }
   ];
@@ -113,6 +113,7 @@
     v.frame = Frame(Object.assign({}, o.view, { mode: v.now.mode, look: x[2], full: true, title: 'The Option, Full Size' }));
     v.pic = make('div', 'lk-full' + (o.view.window ? ' lk-full-window' : '')); v.pic.appendChild(v.frame.el); v.box.appendChild(v.pic);
     if (o.view.window) { v.pic.style.setProperty('--lk-w', o.view.w); v.pic.style.setProperty('--lk-h', o.view.h); }
+    if (!open.step) { open.step = true; history.pushState(null, ''); }   /* a step of its own, so a swipe back closes the picture and stays in the lab */
     modeIcon(); S4.dialog.open(v.d, { from: o.from }); v.frame.load(); requestAnimationFrame(fit);
   }
 
@@ -134,6 +135,21 @@
     });
   });
 
+  /* the Your Answers button steps aside while a picture is where it would sit: a picture has a floating button of its own */
+  function clear() {
+    var fab = document.querySelector('.rv-fab'), io = null; if (!fab || !window.IntersectionObserver) return;
+    function watch() {
+      var under = new Set(), top = Math.max(0, Math.round(fab.getBoundingClientRect().top - 8)); if (io) io.disconnect();
+      io = new IntersectionObserver(function (es) {
+        es.forEach(function (e) { under[e.isIntersecting ? 'add' : 'delete'](e.target); });
+        fab.toggleAttribute('data-away', under.size > 0 && document.activeElement !== fab);
+      }, { rootMargin: '-' + top + 'px 0px 0px 0px' });
+      document.querySelectorAll('.lk-pic').forEach(function (p) { io.observe(p); });
+    }
+    if (document.readyState === 'complete') watch(); else addEventListener('load', watch);   /* once review.css has placed it */
+    addEventListener('resize', watch);
+  }
+
   /* ---------- the closing picture: everything together, following the answers ---------- */
   var sum = [], sumList = [['Together', 'Everything Together', ALL], ['Today', 'As It Is Today', {}]], box = document.getElementById('lk-sum');
   function sumFig(label, look, pics) {
@@ -147,7 +163,7 @@
     });
     return f;
   }
-  var PHONE = Object.assign({}, HOME, { accent: BLUE }), WIN = { window: true, w: 1120, h: 700 };
+  var PHONE = Object.assign({}, HOME, { accent: BLUE }), WIN = { window: true, w: 1060, h: 690 };
   [[PHONE], [Object.assign({ mode: 'light' }, WIN), Object.assign({ mode: 'dark' }, WIN)]].forEach(function (pics) {
     var row = make('div', 'lk-sumrow'); row.appendChild(sumFig('Today', {}, pics)); row.appendChild(sumFig('Together', ALL, pics)); box.appendChild(row);
   });
@@ -158,4 +174,5 @@
     if (first && key === JSON.stringify(ALL)) return; sum.forEach(function (f) { f.set({ look: look }); });
   }
   S4Review.page('look', { change: follow });
+  clear();
 })();

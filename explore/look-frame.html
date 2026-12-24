@@ -24,11 +24,17 @@ html, body { block-size: 100%; margin: 0; overflow: hidden; scrollbar-gutter: au
 [data-crop] .lk-phone { block-size: 50vh; }   /* the foot of a phone, its list scrolled under the bar */
 [data-crop] .s4-top-app-bar { display: none; }
 .lk-swatches { display: flex; background: var(--md-sys-color-surface); }
+.lk-swatches .s4-nav-bar { box-shadow: none; }
 .lk-swatches > div { flex: 1 1 0; min-inline-size: 0; }
 .lk-rail { --s4-nav-rail-expanded-width: 100%; background: var(--md-sys-color-surface); }
 .lk-rail .s4-nav-rail { block-size: auto; padding-block: var(--s4-space-3); }
 .lk-half { background: var(--md-sys-color-surface); color: var(--md-sys-color-on-surface); }
-.lk-rows { padding: var(--s4-space-4) var(--s4-space-2); }
+.lk-rows { padding: var(--s4-space-3) var(--s4-space-2); }
+.lk-split { display: grid; grid-template-columns: 11fr 10fr; }
+.lk-split > .lk-detail { margin: var(--s4-space-3) var(--s4-space-3) var(--s4-space-3) 0; gap: var(--s4-space-2); }
+.lk-detail > :is(h2, p) { margin: 0; }
+.lk-detail > p { color: var(--md-sys-color-on-surface-variant); }
+.lk-detail > .lk-tools { gap: var(--s4-space-2); padding: 0; margin-block-start: auto; }
 .lk-rows > h2 { margin: 0; padding: 0 var(--s4-space-4); }
 .lk-rows > .s4-list + h2 { margin-block-start: var(--s4-space-3); }
 .lk-rows .s4-checkbox { margin: calc(var(--s4-space-2) * -1); }
@@ -43,6 +49,9 @@ html, body { block-size: 100%; margin: 0; overflow: hidden; scrollbar-gutter: au
 [data-look-full] body { overflow: auto; }
 [data-look-full] .lk-stage, [data-look-full] .lk-pair { min-block-size: 100%; }
 [data-look-full] .lk-phone { block-size: 100dvh; }
+[data-look-full] .lk-half { min-block-size: 100dvh; }
+[data-look-full] .lk-icons { display: flex; flex-direction: column; }
+[data-look-full] .lk-icons > .s4-nav-bar { margin-block-start: auto; }
 </style>
 </head>
 <body>
