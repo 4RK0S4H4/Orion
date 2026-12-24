@@ -1756,18 +1756,21 @@
   /* Focus appears, nothing more (decision 0110, amending 0105): moving focus with the keyboard, the ring on the new control fades
      in from transparent to its full color in the State pattern (90ms), and the end state is the ring above (same color, width,
      offset and corners). Touch, a click, reduced motion, forced colors and apps without the input script (no data-s4-input) see
-     it at once. --_fi is the beat only while all that holds (unset, the animation is none); a ring a control draws on a part (a
-     checkbox's box, a field's box, a nav indicator, a table row's cells) takes the same `animation: s4-focus-in var(--_fi)`. */
+     it at once. A ring a control draws on a part (a checkbox's box, a field's box, a nav indicator, a table row's cells) takes the
+     same beat from --_fi, unset while it does not hold (the animation is then none). Both ask the focused element itself, which
+     carries data-s4-ring="key" or "pointer" (core.js), not <html>: a beat on <html> made every switch between the mouse and the
+     keys style the whole page again (decision 0138) */
   @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
-    :root[data-s4-input="key"]:not([data-motion="reduced"]) { --_fi: var(--s4-motion-state); }
-    :where(:focus-visible) { animation: s4-focus-in var(--_fi); }
+    :where(:root:not([data-motion="reduced"]) [data-s4-ring="key"]:focus-visible) { animation: s4-focus-in var(--s4-motion-state); }
+    :where(:root:not([data-motion="reduced"])) :where(.s4-nav-item, .s4-tree-item, .s4-window-control, tr)[data-s4-ring="key"],
+    :where(:root:not([data-motion="reduced"])) :where(.s4-checkbox, .s4-radio, .s4-switch, .s4-slider, .s4-rating-star, .s4-code-field, .s4-text-field, .s4-search, .s4-tag-input, .s4-composer, .s4-doc-tab, label.s4-list-item):has([data-s4-ring="key"]) { --_fi: var(--s4-motion-state); }
     @keyframes s4-focus-in { from { outline-color: transparent; } }
   }
   /* A container that takes focus only to hold the place (main, a view, a page, a dialog's own box: tabindex="-1" on anything
-     that is not a control) rings only while the person is on the keyboard (data-s4-input, core.js). A script's focus after a
+     that is not a control) rings only while the person is on the keyboard (data-s4-ring, core.js). A script's focus after a
      tap counts as :focus-visible in WebKit, and a ring round the whole screen is noise to someone who tapped (round 0061).
      Controls keep their rings whatever the input: this never matches a link, button, field or a role you act on. */
-  :where(:root:not([data-s4-input="key"])) [tabindex="-1"]:focus:not(a[href], button, input, select, textarea, summary, [contenteditable], [role="button"], [role="link"], [role="tab"], [role="menuitem"], [role="menuitemradio"], [role="menuitemcheckbox"], [role="option"], [role="treeitem"], [role="gridcell"], [role="row"], [role="checkbox"], [role="radio"], [role="switch"], [role="slider"], tr, td, th) {
+  [tabindex="-1"]:focus:where(:not([data-s4-ring="key"])):not(a[href], button, input, select, textarea, summary, [contenteditable], [role="button"], [role="link"], [role="tab"], [role="menuitem"], [role="menuitemradio"], [role="menuitemcheckbox"], [role="option"], [role="treeitem"], [role="gridcell"], [role="row"], [role="checkbox"], [role="radio"], [role="switch"], [role="slider"], tr, td, th) {
     outline: none;
   }
 
@@ -1965,7 +1968,7 @@
    the first navigation key brings it back. In s4.utilities so it beats a component's own ring. */
 @layer s4.utilities {
   @media (forced-colors: none) {
-    :where([data-s4-input="pointer"]) :where(.s4-menu, [role="menu"], [role="listbox"], [popover]) :focus-visible,
+    :where(.s4-menu, [role="menu"], [role="listbox"], [popover]) :where([data-s4-ring="pointer"]):focus-visible,
     :where([data-s4-input="pointer"]) .s4-combobox-option[data-active] { outline: none; }
   }
 }
@@ -3610,7 +3613,7 @@
      property and what is inside reads it. ".s4-app:has(…) .s4-content" made any change anywhere in the app restyle every icon,
      row and cell in it: a :has() on a container belongs in the rule's last part, so only the container is looked at again */
   .s4-app:has(> .s4-nav-rail) { --_side: 0px; }
-  .s4-app:has(> .s4-nav-rail .s4-fab) { --_pinned: none; }
+  .s4-app:has(> .s4-nav-rail > .s4-fab, > .s4-nav-rail > * > .s4-fab) { --_pinned: none; }   /* as deep as it goes: a :has() that says how deep never walks the whole app */
   .s4-app-body:has(> .s4-top-app-bar) { --_top: 0px; }
 
   .s4-app > .s4-nav-rail {
@@ -4460,8 +4463,8 @@
      elevated (neutral fill, on-surface; 0085); data-variant="elevated" keeps it there. The shell says so in --_app-step (a space:
      then the colors after it hold; unset, they don't and the fallback does), handed to the rail alone, so nothing else in the
      app is styled again when it changes (decision 0138) */
-  .s4-app:has(> .s4-nav-rail .s4-fab:not([data-variant])):has(.s4-content .s4-button[data-variant="filled"]:not([hidden], [hidden] *, dialog *, .s4-menu *, .s4-button-group *)),
-  :root:not([data-buttons]) .s4-app:has(> .s4-nav-rail .s4-fab:not([data-variant])):has(.s4-content .s4-button:not([data-variant]):not([hidden], [hidden] *, dialog *, .s4-menu *, .s4-button-group *)) { --_app-step: ; }
+  .s4-app:has(> .s4-nav-rail > .s4-fab:not([data-variant]), > .s4-nav-rail > * > .s4-fab:not([data-variant])):has(.s4-content .s4-button[data-variant="filled"]:not([hidden], [hidden] *, dialog *, .s4-menu *, .s4-button-group *)),
+  :root:not([data-buttons]) .s4-app:has(> .s4-nav-rail > .s4-fab:not([data-variant]), > .s4-nav-rail > * > .s4-fab:not([data-variant])):has(.s4-content .s4-button:not([data-variant]):not([hidden], [hidden] *, dialog *, .s4-menu *, .s4-button-group *)) { --_app-step: ; }
   .s4-app > .s4-nav-rail { --_app-step: inherit; --_stepped: var(--_app-step); }
   .s4-nav-rail .s4-fab:not([data-variant]) {
     --_step-bg: var(--_stepped) color-mix(in srgb, var(--md-sys-color-on-surface) 10%, var(--md-sys-color-surface-container-low));

@@ -45,13 +45,15 @@
      "key" (base.css): WebKit counts a script's focus after a tap as :focus-visible. */
   /* one set of listeners for both (round 0072 won its bytes back here: they were two sets, each with its own pointerdown) */
   var NAV_KEY = /^(Tab|Escape|Enter| |Arrow\w+|Home|End|PageUp|PageDown|F6)$/, lastPointer = -1e9;
-  function input(k, v) { if (root.getAttribute(k) !== v) root.setAttribute(k, v); }
-  function put(k, v) { if (v) root.setAttribute(k, v); else root.removeAttribute(k); }   /* an attribute on <html>, or none */
+  /* an attribute on <html> or el: written only when it changes, removed for no value */
+  function put(k, v, el) { el = el || root; if (!v) el.removeAttribute(k); else if (el.getAttribute(k) !== v) el.setAttribute(k, v); }
+  function ring(v) { put('data-s4-input', v); put('data-s4-ring', v, document.activeElement); }   /* data-s4-ring: the same word on the element that has the focus (base.css) */
   if (!window.__s4input) {
     window.__s4input = 1;
-    document.addEventListener('keydown', function (e) { if (NAV_KEY.test(e.key) || ((e.metaKey || e.ctrlKey) && e.key.length === 1)) input('data-s4-input', 'key'); }, true);
-    document.addEventListener('pointerdown', function () { lastPointer = Date.now(); input('data-s4-input', 'pointer'); }, true);
-    document.addEventListener('focusin', function () { input('data-s4-focus', Date.now() - lastPointer < 800 ? 'pointer' : 'key'); }, true);
+    document.addEventListener('keydown', function (e) { if (NAV_KEY.test(e.key) || ((e.metaKey || e.ctrlKey) && e.key.length === 1)) ring('key'); }, true);
+    document.addEventListener('pointerdown', function () { lastPointer = Date.now(); ring('pointer'); }, true);
+    document.addEventListener('focusin', function (e) { put('data-s4-focus', Date.now() - lastPointer < 800 ? 'pointer' : 'key'); put('data-s4-ring', root.getAttribute('data-s4-input'), e.target); }, true);
+    document.addEventListener('focusout', function (e) { put('data-s4-ring', 0, e.target); }, true);
   }
 
   /* a modal dialog or panel locks the page behind it (decision 0127, base.css): data-s4-modal on <html> while one is open,
@@ -60,7 +62,7 @@
      and restyled about a hundred elements a tap (0126) */
   new MutationObserver(function () {
     var v = document.querySelector('dialog:modal') ? document.querySelector('body > .s4-app[data-window]') ? 'window' : 'page' : null;
-    if (root.getAttribute('data-s4-modal') !== v) put('data-s4-modal', v);
+    put('data-s4-modal', v);
   }).observe(root, { attributes: true, subtree: true, attributeFilter: ['open'] });
 
   var layoutFns = [], layoutQueued = false;
@@ -83,9 +85,7 @@
     /* Decision 0069: where focus lands when what held it goes away with nothing to give it back to: the main landmark on
        screen, made focusable, never <body> (a ring for the keyboard only, app.css). Returns it, or null with no main. */
     land: function () {
-      var c = document.querySelectorAll('main, [role="main"]'), m = null;
-      for (var i = 0; i < c.length && !m; i++) if (c[i].getClientRects().length && !c[i].closest('[hidden]')) m = c[i];
-      m = m || document.querySelector('.s4-view:not([hidden])');
+      var m = [].filter.call(document.querySelectorAll('main, [role="main"]'), function (x) { return x.getClientRects().length; })[0] || document.querySelector('.s4-view:not([hidden])');
       if (!m) return null;
       if (!m.hasAttribute('tabindex')) m.setAttribute('tabindex', '-1');
       m.focus({ preventScroll: true });
@@ -397,7 +397,7 @@
   }
   var warned = {};
   function warnOnce(msg) { if (!warned[msg]) { warned[msg] = 1; console.warn(msg); } }
-  function ownPage(n) { return n.classList.contains('s4-subpage') || n.hasAttribute('data-title'); }   /* data-page on a page is its id, not the dial */
+  function ownPage(n) { return n.matches('.s4-subpage, [data-title]'); }   /* data-page on a page is its id, not the dial */
   /* false, with a warning, for a value that is not on the dial's list: the caller leaves the attribute alone */
   function dialOk(attr, key, v) {
     if (v == null || v === '' || v === false) return true;
@@ -410,7 +410,7 @@
      nothing can tell, so it is taken. */
   function onSite(el) {
     var b = document.body;
-    return !b || (!(el ? el.closest('.s4-app') : document.querySelector('.s4-app')) && b.classList.contains('s4-site'));
+    return !b || !(el ? el.closest('.s4-app') : document.querySelector('.s4-app')) && b.matches('.s4-site');
   }
   /* a typeface dial also takes a font-family value, so it is never checked as a preset */
   function brandOk(d, v, el) {
@@ -464,7 +464,7 @@
      A key set to null or '' removes the attribute (the container follows the page again); a default value ('round',
      'pure', 'inter', mode 'light') is written, so the container goes back to stock Orion inside a branded page. */
   function themeElement(el, opts) {
-    var attr = function (name, v) { if (v == null || v === '' || v === 'system') el.removeAttribute(name); else el.setAttribute(name, v); };
+    var attr = function (name, v) { put(name, v !== 'system' && v, el); };
     if (opts) {
       opts = keysOk(Object.assign({}, opts), el);
       ['mode', 'seed', 'variant', 'surfaces'].forEach(function (k) { if (k in opts) attr(S4.theme.keys[k], k === 'surfaces' && opts[k] !== 'tinted' ? null : opts[k]); });
@@ -561,7 +561,7 @@
   S4.theme.variantFor = function (seed) {
     return window.M3Color && seed ? K().variantFor(seed) : 'vibrant';
   };
-  if (window.matchMedia) matchMedia('(prefers-color-scheme: dark)').addEventListener('change', metaThemeColor);
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', metaThemeColor);
   /* 0100: data-s4-moving keeps a switch knob the on size and color until its travel ends */
   document.addEventListener('change', function (e) {
     var l = e.target.closest('.s4-switch');

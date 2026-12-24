@@ -130,8 +130,8 @@
      elevated (neutral fill, on-surface; 0085); data-variant="elevated" keeps it there. The shell says so in --_app-step (a space:
      then the colors after it hold; unset, they don't and the fallback does), handed to the rail alone, so nothing else in the
      app is styled again when it changes (decision 0138) */
-  .s4-app:has(> .s4-nav-rail .s4-fab:not([data-variant])):has(.s4-content .s4-button[data-variant="filled"]:not([hidden], [hidden] *, dialog *, .s4-menu *, .s4-button-group *)),
-  :root:not([data-buttons]) .s4-app:has(> .s4-nav-rail .s4-fab:not([data-variant])):has(.s4-content .s4-button:not([data-variant]):not([hidden], [hidden] *, dialog *, .s4-menu *, .s4-button-group *)) { --_app-step: ; }
+  .s4-app:has(> .s4-nav-rail > .s4-fab:not([data-variant]), > .s4-nav-rail > * > .s4-fab:not([data-variant])):has(.s4-content .s4-button[data-variant="filled"]:not([hidden], [hidden] *, dialog *, .s4-menu *, .s4-button-group *)),
+  :root:not([data-buttons]) .s4-app:has(> .s4-nav-rail > .s4-fab:not([data-variant]), > .s4-nav-rail > * > .s4-fab:not([data-variant])):has(.s4-content .s4-button:not([data-variant]):not([hidden], [hidden] *, dialog *, .s4-menu *, .s4-button-group *)) { --_app-step: ; }
   .s4-app > .s4-nav-rail { --_app-step: inherit; --_stepped: var(--_app-step); }
   .s4-nav-rail .s4-fab:not([data-variant]) {
     --_step-bg: var(--_stepped) color-mix(in srgb, var(--md-sys-color-on-surface) 10%, var(--md-sys-color-surface-container-low));

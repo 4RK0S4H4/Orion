@@ -3,6 +3,8 @@
      data-s4-input  "key" from a key that navigates (Tab, arrows, Escape, Enter, Space, Home, End, Page keys, F6, or a
                     Ctrl/Cmd shortcut) until the next tap or click, "pointer" after a tap or a click
      data-s4-focus  "pointer" when the last focus came from a tap or a click (within 800 ms), "key" otherwise
+   and on the element that has the focus, data-s4-ring: the same word as data-s4-input (the focus ring's CSS asks the element,
+   so a switch from the mouse to the keys never styles the whole page again)
    so a text field rings only after keyboard use and a place-holding container (main, a view) never rings after a tap.
    Load it once, in <head>: <script src="orion.input.min.js"></script>. With orion.js on the page as well, whichever runs
    first installs the listeners and the other does nothing (window.__s4input), so nothing is doubled. */
@@ -10,8 +12,10 @@
   if (window.__s4input) return;
   window.__s4input = 1;
   var root = document.documentElement, last = -1e9, KEY = /^(Tab|Escape|Enter| |Arrow\w+|Home|End|PageUp|PageDown|F6)$/;
-  function set(k, v) { if (root.getAttribute(k) !== v) root.setAttribute(k, v); }
-  document.addEventListener('keydown', function (e) { if (KEY.test(e.key) || ((e.metaKey || e.ctrlKey) && e.key.length === 1)) set('data-s4-input', 'key'); }, true);
-  document.addEventListener('pointerdown', function () { last = Date.now(); set('data-s4-input', 'pointer'); }, true);
-  document.addEventListener('focusin', function () { set('data-s4-focus', Date.now() - last < 800 ? 'pointer' : 'key'); }, true);
+  function set(k, v, el) { if ((el = el || root).getAttribute(k) !== v) el.setAttribute(k, v); }
+  function ring(v) { set('data-s4-input', v); set('data-s4-ring', v, document.activeElement); }
+  document.addEventListener('keydown', function (e) { if (KEY.test(e.key) || ((e.metaKey || e.ctrlKey) && e.key.length === 1)) ring('key'); }, true);
+  document.addEventListener('pointerdown', function () { last = Date.now(); ring('pointer'); }, true);
+  document.addEventListener('focusin', function (e) { var v = root.getAttribute('data-s4-input'); set('data-s4-focus', Date.now() - last < 800 ? 'pointer' : 'key'); if (v) set('data-s4-ring', v, e.target); }, true);
+  document.addEventListener('focusout', function (e) { e.target.removeAttribute('data-s4-ring'); }, true);
 })();

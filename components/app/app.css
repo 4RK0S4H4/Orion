@@ -37,7 +37,7 @@
      property and what is inside reads it. ".s4-app:has(…) .s4-content" made any change anywhere in the app restyle every icon,
      row and cell in it: a :has() on a container belongs in the rule's last part, so only the container is looked at again */
   .s4-app:has(> .s4-nav-rail) { --_side: 0px; }
-  .s4-app:has(> .s4-nav-rail .s4-fab) { --_pinned: none; }
+  .s4-app:has(> .s4-nav-rail > .s4-fab, > .s4-nav-rail > * > .s4-fab) { --_pinned: none; }   /* as deep as it goes: a :has() that says how deep never walks the whole app */
   .s4-app-body:has(> .s4-top-app-bar) { --_top: 0px; }
 
   .s4-app > .s4-nav-rail {
