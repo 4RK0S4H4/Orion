@@ -42,6 +42,8 @@ the view's address (decision 0076; a deep link to a missing id otherwise shows a
 - **Your place is kept:** the view you left is scrolled back to where you were (once it shows again), and focus returns
   to the item that opened the page, or to the view itself if that item is gone. Focus never drops to `<body>` (decision 0065).
 - **Pages can stack:** a page can open another page.
+- **The last call wins** (decision 0141): `S4.app.go(app, 'bills')` followed at once by `S4.pages.open(app, 'bill', { id })` shows
+  the page with Bills under it, and a click overtakes a change still running. Nothing to wait for between the two.
 
 **When to use what (where things open)**
 1. In place, an expand, a menu, a pane, a floating panel, a dialog: the placement ladder (see [expand](../expand/)) is

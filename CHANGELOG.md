@@ -16,6 +16,7 @@ All notable changes to Orion are recorded here. The format follows [Keep a Chang
 
 ### Fixed
 
+- **Navigation: the last click or call wins** (round 151, decision 0141, GitHub #50, #51). Two quick clicks could leave the wrong screen up with the right item highlighted, and `S4.app.go` followed at once by `S4.pages.open` showed a view and a page together. A view or page asked for now takes over from a change still running, the screen, title, highlight, address and focus agree once it settles, and a click on the highlighted item puts its view back. Back also returns to the item a page showed before, and to a page on another view. A quick change of mind no longer blinks: the motion goes on from where it is.
 - **A generated or replaced copy box value wraps between its parts** (round 145, decision 0137). Only a value that was in the page from the start got its break points, so a new ID could split mid-part at the end of a line (seen in Firefox).
 - **The page checker's mid-motion pictures show the moment they ask for** (round 145). A held animation could be drawn a little later than the page reported, and a correct motion was sometimes called a snap.
 

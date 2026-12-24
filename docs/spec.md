@@ -614,6 +614,11 @@ Do, then offer Undo, instead of "Are you sure?".
 
 ### Back
 - Back restores the view's scroll and focuses what opened the page. Back and Forward change the screen. [0065, 0076]
+- **The last call wins.** An app's views and pages are one stage with one change running at a time: a click on the
+  navigation, `S4.app.go`, `S4.pages.open` or Back takes over from a change still running, from where it stands. Once it
+  settles the screen, its title, the highlight, the address and the focus agree. A click on the highlighted item puts its
+  view back if another one shows. `S4.app.go` writes the address itself, also for a view with no navigation item. The
+  address of a page names its view, and going back to an entry brings back its own page and id. `test:navigate`. [0141]
 - **Back or Forward with a layer open** (dialog, palette, modal or tool panel) closes the topmost one as Cancel and nothing
   else; the address and the view stay. A layer never adds a history entry. Built once in `dialog.js` for every layer
   opened through `S4.dialog`, `S4.sheet`, `S4.palette`. [0089]

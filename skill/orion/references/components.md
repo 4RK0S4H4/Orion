@@ -312,7 +312,7 @@ runs the shared axis transition (old view slides 30px toward where you came from
 side you're heading, spatial spring for movement, effects for fades), scrolls to the top and fires
 `s4-change { view, previous }` on `.s4-app`. Every other component's `s4-change` (a button group, a list, a tag input)
 bubbles up to the same `.s4-app`, so a listener there reads only events that carry a view:
-`app.addEventListener('s4-change', (e) => { if (e.target === app && e.detail.view) show(e.detail.view); })`. `S4.app.go(app, 'bills')` switches from code and moves focus to the new view (a region named by its `data-title`, never a field), so a shortcut such as mod+comma lands you there; a switch from the navigation keeps focus on the navigation item (decision 0065).
+`app.addEventListener('s4-change', (e) => { if (e.target === app && e.detail.view) show(e.detail.view); })`. `S4.app.go(app, 'bills')` switches from code and moves focus to the new view (a region named by its `data-title`, never a field); the last call wins (decision 0141), also with `S4.pages.open` right after it, so a shortcut such as mod+comma lands you there; a switch from the navigation keeps focus on the navigation item (decision 0065).
 
 **Do**
 - Use the same destinations, in the same order, in the nav bar and the rail.
@@ -475,6 +475,8 @@ the view's address (decision 0076; a deep link to a missing id otherwise shows a
 - **Your place is kept:** the view you left is scrolled back to where you were (once it shows again), and focus returns
   to the item that opened the page, or to the view itself if that item is gone. Focus never drops to `<body>` (decision 0065).
 - **Pages can stack:** a page can open another page.
+- **The last call wins** (decision 0141): `S4.app.go(app, 'bills')` followed at once by `S4.pages.open(app, 'bill', { id })` shows
+  the page with Bills under it, and a click overtakes a change still running. Nothing to wait for between the two.
 
 **When to use what (where things open)**
 1. In place, an expand, a menu, a pane, a floating panel, a dialog: the placement ladder (see [expand](#expand)) is
@@ -5138,7 +5140,7 @@ A short list of choices opened from a button. **Emerges** out of the side of its
 | `.s4-menu-label`, `.s4-menu-divider` | Group label, separator |
 | `data-submenu="menu-id"` on an item | Opens that menu beside it (click, Enter, Space, the arrow toward it, or resting the pointer on it); the arrow back or Escape closes only the submenu, choosing in it closes them all. Add a trailing `<span class="s4-icon s4-menu-item-sub" data-icon="chevron-right"></span>` |
 | Built from commands | `S4.commands.menu('id', [...])` writes a whole menu (icons, check and radio items, shortcuts, submenus) from the app's [commands](#commands) |
-| Events | `s4-select { value, item }` on the menu when an item is chosen; `s4-open`, `s4-close` |
+| Events, on the menu | `s4-select { value, item }` when an item or a radio item (`menuitemradio`) is chosen, and the menu closes; `s4-change { value, checked, item }` when a checkbox item (`menuitemcheckbox`) is switched, and the menu stays open so several can be set (decision 0141, GitHub #49); `s4-open`, `s4-close`. `value` is the item's `value`, `data-value` or words |
 | JS | `S4.menu.open(menu, anchor)`, `S4.menu.close(menu)`, `S4.position(popup, anchor, { align, gap })` |
 
 **Scrolling:** an open menu stays on its opener while the page or any scroller scrolls and while the window resizes (core's

@@ -18,8 +18,8 @@
      renames it while it is open (the bar's title cross-fades).
    Motion: Switch (forward going in, back coming out). Opening a page never focuses a field (decision 0049). */
 (function () {
-  var S4 = window.S4;
-  function st(app) { return app._s4pages || (app._s4pages = { stack: [], axis: {}, base: null }); }
+  var S4 = window.S4, K = S4.app._k;   /* views and pages are one stage (app.js, decision 0141): a page opened while a view is still changing takes over from it */
+  function st(app) { return app._s4pages || (app._s4pages = { stack: [], base: null }); }
   function scroller(app) { return app.hasAttribute('data-window') ? app.querySelector(':scope > .s4-app-body') : null; }
   function getScroll(app) { var b = scroller(app); return b ? b.scrollTop : window.scrollY; }
   function setScroll(app, y) { var b = scroller(app); if (b) b.scrollTop = y; else window.scrollTo({ top: y, behavior: 'instant' }); }
@@ -43,9 +43,16 @@
     if (s.stack.length) app.dataset.sub = String(s.stack.length); else delete app.dataset.sub;
     if (k) k.hidden = !top;
     if (t) {
-      if (top) { if (s.base == null) s.base = t.textContent; t.textContent = top.title || s.base; }
-      else if (s.base != null) { t.textContent = s.base; s.base = null; }
+      if (top) { keep(app); say(t, top.title || s.base); }
+      else if (s.base != null) { say(t, s.base); s.base = null; }
     }
+  }
+  /* written at once, over any words still cross-fading in the bar */
+  function say(t, text) { t._s4to = t.textContent = text; }
+  /* the view's own title, to come back to: the one on its way when the view is still changing */
+  function keep(app) {
+    var s = st(app), k = K.stage(app), t = bar(app) && bar(app).querySelector('.s4-app-bar-title');
+    if (t && s.base == null) s.base = (k.aim && k.due && k.title) || t.textContent;
   }
   /* what changes in the chrome with a page: the title and Back, and on a phone the nav bar when the first page opens or
      the last one closes; they fade with the views (round 0067) */
@@ -58,9 +65,9 @@
   function shown(app) {
     var s = st(app);
     for (var i = s.stack.length - 1; i >= 0; i--) if (s.stack[i].el) return s.stack[i].el;
-    return app.querySelector('.s4-view:not([hidden])');
+    return K.aim(app);
   }
-  function viewName(app) { var v = app.querySelector('.s4-view:not([hidden])') || (st(app).stack[0] && st(app).stack[0].from); return v && v.dataset ? v.dataset.view || '' : ''; }
+  function viewName(app) { var v = K.base(app); return v ? v.dataset.view || '' : ''; }
   var FOCUSABLE = 'a[href],button,input,select,textarea,summary,[tabindex]';
   /* the control that opened a page: passed in, focused, or last tapped inside the view being left */
   function opener(app, from, given) {
@@ -87,10 +94,10 @@
   function open(app, name, opts) {
     opts = opts || {};
     var page = find(app, name); if (!page) return false;
-    var s = st(app), from = shown(app), id = opts.id == null ? '' : String(opts.id);
-    if (from === page && page.dataset.pageId === id) return true;
+    var s = st(app), k = K.stage(app), from = shown(app), id = opts.id == null ? '' : String(opts.id);
+    if (from === page && page.dataset.pageId === id) { if (s.asked) s.asked.n = 0; return true; }   /* asked for again after a Back still on its way: it stays */
     var prev = from === page ? s.stack[s.stack.length - 1] : null;
-    var entry = { el: page, from: prev ? prev.from : from, title: opts.title || page.dataset.title || '', id: id, scroll: prev ? prev.scroll : getScroll(app), name: page.dataset.page,
+    var entry = { el: page, from: prev ? prev.from : from, title: opts.title || page.dataset.title || '', id: id, scroll: prev ? prev.scroll : k.aim && k.due ? k.y || 0 : getScroll(app), name: page.dataset.page,
       opener: prev ? prev.opener : opener(app, from, opts.from), openerId: prev ? prev.openerId : id };
     var oldId = page.dataset.pageId;
     if (from === page) s.stack.pop();
@@ -104,20 +111,24 @@
       return false;
     }
     if (!opts.title && page.dataset.title) entry.title = page.dataset.title;   /* the s4-open handler may have set data-title */
-    if (!opts.silent) {
-      var base = viewName(app) || (s.stack[0].from && s.stack[0].from.dataset.view) || '';
-      history.pushState({ s4page: s.stack.length, name: entry.name, id: id, title: entry.title }, '', '#' + [base, entry.name].concat(id ? [encodeURIComponent(id)] : []).join('/'));
-    }
-    var swap = function () { chrome(app); setScroll(app, 0); if (!page.hasAttribute('tabindex')) page.setAttribute('tabindex', '-1'); Promise.resolve().then(function () { page.focus({ preventScroll: true }); }); };
-    if (opts.instant || from === page) { if (entry.from && entry.from !== page) entry.from.hidden = true; page.hidden = false; swap(); }
-    else S4.transition.sharedAxis(entry.from, page, 1, s.axis, swap, along(app, s.stack.length === 1));
+    keep(app);
+    if (!opts.silent || !history.state) address(app, !opts.silent);
+    var swap = function () { chrome(app); if (!page.hasAttribute('tabindex')) page.setAttribute('tabindex', '-1'); Promise.resolve().then(function () { page.focus({ preventScroll: true }); }); };
+    K.turn(app, page, opts.instant || from === page ? 0 : 1, { swap: swap, along: along(app, s.stack.length === 1) });
     return true;
+  }
+  /* the address of what is on screen. A page's entry knows how many entries (up) lie between it and its view */
+  function address(app, push) {
+    var s = st(app), e = s.stack[s.stack.length - 1], now = history.state || {}, v = viewName(app);
+    if (!e || !e.el) { if (location.hash.slice(1) !== v && (location.hash || v !== app._s4home)) history.replaceState(null, '', '#' + v); return; }
+    if (push && s.stack.length === 1 && !now.s4page && v && (location.hash.slice(1) || app._s4home) !== v) history.replaceState(null, '', '#' + v);   /* Back from the page comes to its own view */
+    history[push ? 'pushState' : 'replaceState']({ s4page: s.stack.length, up: push ? (s.stack.length > 1 || now.name ? now.up || now.s4page || 0 : 0) + 1 : now.up, name: e.name, id: e.id, title: e.title }, '', '#' + [v, e.name].concat(e.id ? [encodeURIComponent(e.id)] : []).join('/'));
   }
   /* something that swaps its own content (the split on a phone) borrows the chrome and the Back gesture */
   function sub(app, opts) {
     var s = st(app), e; opts = opts || {};
     s.stack.push(e = { el: null, title: opts.title || '', close: opts.close, scroll: getScroll(app), opener: opener(app, null, opts.from) });
-    history.pushState({ s4page: s.stack.length }, '');
+    history.pushState({ s4page: s.stack.length, up: ((history.state || {}).up || 0) + 1 }, '');
     chrome(app);
     /* renames it while it is open (the split's data-detail-title changed): the bar's title cross-fades (decision 0133) */
     return function (title) {
@@ -127,43 +138,70 @@
     };
   }
   function leave(app, entry, animate) {
-    var s = st(app);
-    if (!entry.el) { if (entry.close) entry.close(); chrome(app); setScroll(app, entry.scroll || 0); refocus(app, entry, null); return; }
+    var s = st(app), to = entry.from;
+    if (!entry.el) { if (entry.close) entry.close(); if (!animate) return; chrome(app); setScroll(app, entry.scroll || 0); refocus(app, entry, null); return; }
     S4.util.emit(entry.el, 's4-close', { id: entry.id });
-    /* the view must be showing (and tall again) before its scroll can come back: the swap runs before it unhides */
-    var to = entry.from;
-    /* a view was switched to (S4.app.go) after Back was asked for and before its popstate arrived: that view stays, the page just closes, so at most one view shows */
-    if (to) {
-      var other = [].slice.call(app.querySelectorAll('.s4-view[data-view]')).some(function (v) { return v !== to && !v.hidden; });
-      if (other) { entry.el.hidden = true; chrome(app); refocus(app, entry, null); return; }
-    }
-    var swap = function () { if (to) to.hidden = false; chrome(app); setScroll(app, entry.scroll || 0); refocus(app, entry, to); };
-    if (!animate || !to) { entry.el.hidden = true; if (to) to.hidden = false; swap(); }
-    else S4.transition.sharedAxis(entry.el, to, -1, s.axis, swap, along(app, s.stack.length === 0));
+    if (!animate) return;
+    /* the page under it was opened again with another id since: it is filled for its own again */
+    var under = s.stack[s.stack.length - 1];
+    if (under && under.el && under.el.dataset.pageId !== under.id) { under.el.dataset.pageId = under.id; under.el.dispatchEvent(new CustomEvent('s4-open', { bubbles: true, cancelable: true, detail: { id: under.id, from: null } })); }
+    var swap = function () { chrome(app); refocus(app, entry, to); };
+    if (!to) { entry.el.hidden = true; swap(); setScroll(app, entry.scroll || 0); }
+    else K.turn(app, to, -1, { swap: swap, y: entry.scroll, along: along(app, s.stack.length === 0) });
   }
-  function popTo(app, depth, animate) {
+  function popTo(app, depth) {
     var s = st(app);
-    while (s.stack.length > depth) { var e = s.stack.pop(); leave(app, e, animate && s.stack.length === depth); }
+    while (s.stack.length > depth) { var e = s.stack.pop(); leave(app, e, s.stack.length === depth); }   /* several levels at once: one change */
   }
-  function back(app) { if (st(app).stack.length) history.back(); }
-  function home(app) { var n = st(app).stack.length; if (n) history.go(-n); }
+  /* Back is the browser's: the screen follows when its popstate comes, a moment later. asked: how many entries are on their
+     way back (so two quick presses never leave the app), and which change was the last one when they were asked for */
+  function away(app, all) {
+    var s = st(app), q = s.asked, up; if (!s.stack.length) return;
+    if (!q || Date.now() - q.at > 1000) q = s.asked = { steps: 0, left: 0 };
+    up = ((history.state || {}).up || s.stack.length) - q.steps; if (up < 1) return;
+    if (!all) up = 1;
+    q.at = Date.now(); q.steps += up; q.left++; q.n = K.stage(app).n;
+    history.go(-up);
+  }
+  function back(app) { away(app); }
+  function home(app) { away(app, true); }
   /* a top-level destination was chosen while pages were open: they close at once, the view switch does the motion */
   function reset(app) {
-    var s = st(app); if (!s.stack.length) return;
-    var root = s.stack[0].from;
-    s.stack.forEach(function (e) { if (e.el) { e.el.hidden = true; S4.util.emit(e.el, 's4-close', { id: e.id }); } else if (e.close) e.close(); });
-    s.stack = []; if (root) root.hidden = false; chrome(app);
+    var s = st(app), all = s.stack, root = K.base(app);
+    if (!all.length) { if (s.base != null) chrome(app); return; }   /* a page still leaving: its bar is put right now */
+    s.stack = [];
+    all.forEach(function (e) { if (e.el) { e.el.hidden = true; S4.util.emit(e.el, 's4-close', { id: e.id }); } else if (e.close) e.close(); });
+    if (root) K.turn(app, root, 0, { y: getScroll(app), swap: function () { chrome(app); } }); else chrome(app);
   }
   function current(app) { var s = st(app), e = s.stack[s.stack.length - 1]; return e && e.el ? { name: e.name, id: e.id } : null; }
   S4.pages = { open: open, back: back, home: home, sub: sub, reset: reset, current: current, depth: function (app) { return st(app).stack.length; } };
 
-  window.addEventListener('popstate', function (e) {
-    var depth = (e.state && e.state.s4page) || 0;
-    document.querySelectorAll('.s4-app').forEach(function (app) {
-      var s = app._s4pages; if (!s) return;
-      if (depth < s.stack.length) popTo(app, depth, true);
-      else if (depth === s.stack.length + 1 && e.state && e.state.name) open(app, e.state.name, { id: e.state.id, title: e.state.title, silent: true });   /* Forward */
-    });
+  /* the address moved (Back, Forward, a link, a typed address): the screen follows it, the page by its entry's own name and id */
+  function sync(app) {
+    var s = st(app), q = s.asked, e = history.state || {}, h = location.hash.slice(1).split('/'), top = s.stack[s.stack.length - 1];
+    if (!e.name && h[1] && find(app, h[1])) e = { s4page: 1, name: h[1], id: decodeURIComponent(h[2] || '') };   /* a plain link to a page */
+    var d = e.s4page || 0, same = function () { return d === s.stack.length && (!d || !e.name || (top.name === e.name && top.id === (e.id || ''))); };
+    if (same() && viewName(app) === (decodeURIComponent(h[0]) || app._s4home)) return;
+    if (q && q.left) {
+      if (!--q.left) q.steps = 0;
+      /* something was asked for after this Back: that stays on screen, and the address goes to it */
+      if (q.n !== K.stage(app).n && Date.now() - q.at < 1000) {
+        if (viewName(app)) history.replaceState(null, '', '#' + viewName(app));
+        if (top && top.el) { var n = s.stack.length; address(app, true); if (n > 1) history.replaceState(Object.assign({}, history.state, { up: 1 }), ''); }
+        return;
+      }
+    }
+    K.follow(app);
+    if (d < s.stack.length) popTo(app, d);
+    top = s.stack[s.stack.length - 1];
+    if (e.name && !same()) {
+      if (d === s.stack.length && !(top && top.el === find(app, e.name))) popTo(app, d - 1);
+      if (!open(app, e.name, { id: e.id, title: e.title, silent: true })) address(app);
+    }
+    if (q) q.n = K.stage(app).n;
+  }
+  window.addEventListener('popstate', function () {
+    document.querySelectorAll('.s4-app').forEach(function (app) { if (app._s4pages || app.querySelector('.s4-subpage')) sync(app); });
   });
 
   S4.register('page', function (scope) {

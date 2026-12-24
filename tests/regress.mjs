@@ -25,7 +25,7 @@
              a control's shortcut hint is not shown where the pointer is a finger.
      round 151 (decision 0141, GitHub #44, #47, #48, #49 and the 3.0 reviews) every word in a picked row; a clicked field's line and
              a question's answers with a red accent; window controls; a menu's checkbox item; and the rest of that round's faults.
-   Usage: node tests/regress.mjs [--browser=chromium|webkit] [--from=151]   (--from skips the rounds before it) */
+   Usage: node tests/regress.mjs [--browser=chromium|webkit] [--from=151 (skips the rounds before it)] [--root=dir (another copy of Orion)] */
 import { readFileSync, existsSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
@@ -33,7 +33,8 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join, extname, resolve } from 'node:path';
 import * as Q from '../skill/orion/scripts/quiet.mjs';   /* waits on the page's own state, not fixed sleeps (issue #30) */
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+const root = resolve((process.argv.find((a) => a.startsWith('--root=')) || '').slice(7) || join(dirname(fileURLToPath(import.meta.url)), '..'));
+const FROM = process.argv.includes('--from=151');
 const browserName = (process.argv.find((a) => a.startsWith('--browser=')) || '--browser=chromium').split('=')[1];
 let pw;
 try { pw = await import('playwright'); } catch { try { pw = createRequire(resolve('x.js'))('playwright'); } catch { pw = createRequire(import.meta.url)('playwright'); } }
@@ -50,7 +51,7 @@ const say = (ok, what) => { if (!ok) fails.push(what); console.log(`  ${ok ? 'âœ
 const browser = await pw[browserName].launch();
 
 /* ---- table: setRows with a shorter list ---- */
-{
+if (!FROM) {
   console.log('table: setRows with a shorter list after a row was current');
   const page = await (await browser.newContext({ viewport: { width: 1280, height: 800 } })).newPage();
   const errs = []; page.on('pageerror', (e) => errs.push(e.message));
@@ -79,7 +80,7 @@ const browser = await pw[browserName].launch();
 }
 
 /* ---- views: popstate after S4.app.go ---- */
-{
+if (!FROM) {
   console.log('views: Back asked for, then S4.app.go before the popstate');
   const page = await (await browser.newContext({ viewport: { width: 1280, height: 800 } })).newPage();
   const errs = []; page.on('pageerror', (e) => errs.push(e.message));
@@ -113,7 +114,7 @@ const browser = await pw[browserName].launch();
 }
 
 /* ---- from-app reports (GitHub #18 to #23, round 116) ---- */
-{
+if (!FROM) {
   console.log('from-app: checkbox and radio inputs, the top app bar, neutral toggles, fields without orion.js, a card holding a row');
   const page = await (await browser.newContext({ viewport: { width: 1280, height: 800 } })).newPage();
   const errs = []; page.on('pageerror', (e) => errs.push(e.message));
@@ -185,7 +186,7 @@ const browser = await pw[browserName].launch();
   say(errs.length === 0, `no page errors ${errs.join('; ')}`);
 }
 
-{
+if (!FROM) {
   console.log('round 127: site theme buttons, button corners, rows');
   const lum = (c) => { const m = String(c).match(/[\d.]+/g).slice(0, 3).map(Number).map((x) => { x /= 255; return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }); return 0.2126 * m[0] + 0.7152 * m[1] + 0.0722 * m[2]; };
   for (const t of ['landing', 'blog', 'docs', 'pricing', 'site', 'settings']) {
@@ -225,7 +226,7 @@ const browser = await pw[browserName].launch();
 /* ---- round 131 (decision 0127): the minifier writes a spring's linear() easing without its evenly spaced stops; it is the
    same curve. Every spring token in tokens.css (as written) and in the site and core bundles (minified) is sampled at 161
    points of the same animation; the two must agree (to 1e-6, the precision of a computed opacity). ---- */
-{
+if (!FROM) {
   console.log('round 131: minified springs are the same curves');
   const read = (f) => Object.fromEntries([...readFileSync(join(root, f), 'utf8').matchAll(/(--[a-z0-9-]+):\s*(linear\([^)]*\))/g)].map((m) => [m[1], m[2]]));
   const src = read('tokens/tokens.css');
@@ -253,7 +254,7 @@ const browser = await pw[browserName].launch();
   }
   await ctx.close();
 }
-{
+if (!FROM) {
   /* round 132 (GitHub #38): the review's visual fixes, measured in the Showcase (demo) and the templates */
   console.log('round 132: stepper dot, presence dot, small icons, badge room, nav highlight room');
   const ratioOf = (a, b) => { const L = (c) => { const m = String(c).match(/[\d.]+/g).slice(0, 3).map(Number).map((x) => { x /= 255; return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }); return 0.2126 * m[0] + 0.7152 * m[1] + 0.0722 * m[2]; }; const x = L(a), y = L(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
@@ -312,7 +313,7 @@ const browser = await pw[browserName].launch();
   }
 }
 
-{
+if (!FROM) {
   /* round 136: the round-123 One Selection Language lab is a record of what the owner saw. Its question 1, option B, draws the
      tab indicator inverse with the tab labels' copies inside it; since round 130 the indicator is a moving window, and the
      copies sat at the window's corner, nowhere near the tabs. Each copy must sit on its tab, inside the window's holder, the
@@ -338,7 +339,7 @@ const browser = await pw[browserName].launch();
   }
 }
 
-{
+if (!FROM) {
   /* round 136: the app shell's bottom inset (what a FAB or a floating toolbar reads to clear the nav bar) is the bar's height
      with no script too: it was set only once nav-bar.js marked the shell (round 130). With and without JavaScript, at 390 the
      inset inside the app body is the bar's own height; at 1280 (the rail, no bar) it is 0. */
@@ -359,7 +360,7 @@ const browser = await pw[browserName].launch();
 }
 
 /* ---- Selection in Mono (decision 0130, GitHub #39) ---- */
-{
+if (!FROM) {
   console.log('Selection in Mono: where you are takes the mid gray, what you pick stays black; with a seed each part keeps its role');
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } }), page = await ctx.newPage();
   const errs = []; page.on('pageerror', (e) => errs.push(e.message));
@@ -401,7 +402,7 @@ const browser = await pw[browserName].launch();
 }
 
 /* ---- round 140 (decision 0133, GitHub #40 item 4): gaps five app builds hit in the runtime ---- */
-{
+if (!FROM) {
   console.log('round 140: S4.ready, the split\'s title and fill, states.load, one choice across chip sets, picking a day, the site pane');
   const head = `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Gaps</title><link rel="stylesheet" href="${ORIGIN}/components/orion.css"></head><body>`;
   const tail = `<script src="${ORIGIN}/components/assets/icons.js"></script><script src="${ORIGIN}/components/orion.js"></script>`;
@@ -575,7 +576,7 @@ const browser = await pw[browserName].launch();
 }
 
 /* ---- round 143: cleanups from the fresh builds ---- */
-{
+if (!FROM) {
   console.log('round 143: the speaker-change room past an app element, a signup that is also a form, shortcut hints on a phone');
   /* 1. Messages: a new speaker gets its room after one app element of its own (a reaction row), not after a day */
   {
@@ -634,8 +635,9 @@ const browser = await pw[browserName].launch();
   const make = async (body, opts = {}, bundle = 'orion', bodyAttr = '') => {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, ...opts }), page = await ctx.newPage();
     page.on('pageerror', (e) => fails.push('round 151 page error: ' + e.message));
-    await page.goto(`${ORIGIN}/index.html`);
-    await page.setContent(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Faults</title><link rel="stylesheet" href="${ORIGIN}/components/${bundle}.css"></head><body ${bodyAttr}>${body}<script src="${ORIGIN}/components/assets/${bundle === 'orion' ? 'icons' : 'icons-site'}.js"></script><script src="${ORIGIN}/components/${bundle}.js"></script></body></html>`, { waitUntil: 'load' });
+    const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Faults</title><link rel="stylesheet" href="${ORIGIN}/components/${bundle}.css"></head><body ${bodyAttr}>${body}<script src="${ORIGIN}/components/assets/${bundle === 'orion' ? 'icons' : 'icons-site'}.js"></script><script src="${ORIGIN}/components/${bundle}.js"></script></body></html>`;
+    await page.route('**/faults.html', (r) => r.fulfill({ contentType: 'text/html; charset=utf-8', body: html }));   /* a page of its own: setContent keeps the old window, and Orion's focus listeners with it */
+    await page.goto(`${ORIGIN}/faults.html`, { waitUntil: 'load' });
     await page.evaluate(() => S4.ready); await page.waitForTimeout(120);
     return { page, close: () => ctx.close() };
   };
@@ -678,7 +680,7 @@ const browser = await pw[browserName].launch();
       <dialog class="s4-dialog" id="q3" aria-labelledby="q3h"><h2 class="s4-dialog-headline" id="q3h">Save your changes?</h2><div class="s4-dialog-actions"><button class="s4-button" data-variant="text" data-close="cancel" id="keep" type="button">Keep Editing</button><button class="s4-button" data-variant="tonal" data-color="error" data-close="discard" id="drop" type="button">Discard</button><button class="s4-button" data-close="save" id="save" type="button">Save</button></div></dialog>`, { colorScheme });
     await page.evaluate(IN); await page.evaluate(() => S4.theme({ seed: '#e11d2e' }));
     const line = async (sel, box) => { await page.click(sel); await page.waitForTimeout(300); return page.evaluate((b) => { const e = document.querySelector(b); const s = [getComputedStyle(e).boxShadow, getComputedStyle(e, '::before').boxShadow, getComputedStyle(e).getPropertyValue('--_outline')].find((x) => x && x !== 'none'); return __f.hue((/(?:rgba?|color|oklab|lab|oklch)\([^()]*\)/.exec(s) || [s])[0]); }, box); };
-    const a = await line('#a', '.s4-text-field'), c = await line('#c', '.s4-search'), b = await line('#b', '#bad');
+    const a = await line('#a', '.s4-text-field'), b = await line('#b', '#bad'), c = await line('#c', '.s4-search');
     say(a < 14 && c < 14, `${colorScheme}, a red accent: the clicked field's line is a gray (spread ${a}; the search field's ${c})`);
     say(b > 40, `${colorScheme}: an invalid field's line is still the error color when clicked (spread ${b})`);
     const read = (ids) => page.evaluate((l) => l.map((i) => { const s = getComputedStyle(document.getElementById(i)); return { bg: __f.c(s.backgroundColor), hue: __f.c(s.backgroundColor)[3] < 0.02 ? 0 : __f.hue(s.backgroundColor), ink: __f.hue(s.color) }; }), ids);

@@ -1345,6 +1345,9 @@ S4.register('fab', function (scope) {
      view replaces the current one with the shared axis pattern (old slides 30px out and fades, new slides in from the
      side you're heading; movement on the spatial spring, fades on effects), the page scrolls to the top, and the top app
      bar title takes the view's data-title. Fires s4-change { view, previous } on the .s4-app after the switch starts.
+   - The last call wins (decision 0141): the app's views and pages are one stage with one change running at a time. A click, a
+     go(), a page opened or Back takes over from a change still running, and the screen, its title, the highlight, the address
+     and the focus agree once it settles. A click on the highlighted item puts its view back if another one shows.
    - S4.app.go(app, name) switches views from code (e.g. a "See All" link, a shortcut like mod+comma): focus moves to the
      new view (a region named by its data-title), so the next Tab starts there. A switch from the navigation keeps focus
      on the navigation item; focus left inside the view that went away also moves to the new view, never to <body>.
@@ -1363,6 +1366,7 @@ S4.register('fab', function (scope) {
   /* shared axis lives in motion/motion.js (S4.transition.sharedAxis) */
 
   function views(app) { return [].slice.call(app.querySelectorAll('.s4-view[data-view]')); }
+  function find(app, name) { return views(app).filter(function (v) { return v.dataset.view === name; })[0]; }
 
   /* the view itself takes the focus (never a field in it, decision 0049): a region named by its title */
   function focusView(view) {
@@ -1370,25 +1374,74 @@ S4.register('fab', function (scope) {
     if (!view.hasAttribute('aria-label') && !view.hasAttribute('aria-labelledby') && view.dataset.title) view.setAttribute('aria-label', view.dataset.title);
     view.focus({ preventScroll: true });
   }
+  /* ---------- the stage (decision 0141) ----------
+     aim: the screen the app is heading to, set at once (null at rest); due: its swap has not come yet, so the title and the
+     scroll position it will bring (title, y) are not on screen; along: what fades with it; n counts the changes. */
+  function stage(app) { return app._s4stage || (app._s4stage = { along: [], n: 0 }); }
+  function screens(app) { return [].filter.call(app.querySelectorAll('.s4-view, .s4-subpage'), function (v) { return !v.parentElement.closest('.s4-view, .s4-subpage'); }); }
+  function aim(app) { return stage(app).aim || screens(app).filter(function (v) { return !v.hidden; })[0] || null; }
+  /* the view the app is on: under any open page */
+  function base(app) { var p = app._s4pages, e = p && p.stack.filter(function (x) { return x.from; })[0]; return e ? e.from : aim(app); }
+  /* the one way a screen changes. dir 0: at once. o: swap() runs at the crossover, y the scroll position, along, title */
+  function turn(app, to, dir, o) {
+    var s = stage(app), n = ++s.n, from = null, along = (o.along || []).concat(s.along), box = app.querySelector(':scope > .s4-app-body');
+    screens(app).forEach(function (v) { if (v !== to && !v.hidden) { if (from) from.hidden = true; from = v; } });
+    if (from && !to.hidden) { from.hidden = true; from = null; }
+    /* what is moving goes on from where it is, so quick clicks do not blink */
+    var on = from || to, cs = s.aim && !on.hidden && getComputedStyle(on), was = cs && [cs.transform, cs.opacity];
+    s.aim = to; s.due = true; s.title = o.title; s.y = o.y; s.along = along = along.filter(function (e, i) { return e && along.indexOf(e) === i; });
+    function rest() { if (s.n === n) { s.aim = null; s.along = []; } }
+    function swap() { s.due = false; to.hidden = false; o.swap(); if (app.hasAttribute('data-window') && box) box.scrollTop = o.y || 0; else window.scrollTo({ top: o.y || 0, behavior: 'instant' }); }
+    if (!dir) {
+      (s.anims || []).forEach(function (a) { a.cancel(); }); s.anims = [];
+      if (from) from.hidden = true;
+      if (to.parentElement) to.parentElement.removeAttribute('data-s4-switching');   /* a slide cut short leaves its box uncut */
+      swap(); along.forEach(function (e) { S4.transition.fade(e, true); }); return rest();
+    }
+    S4.transition.sharedAxis(from, to, dir, s, swap, along).then(rest);
+    if (was) s.anims.forEach(function (a, i, l) { var k = a.effect.getKeyframes(); if (i === l.length - 1) k[0].opacity = was[1]; else if (l.length === 2) k[0].transform = was[0]; a.effect.setKeyframes(k); });
+  }
   function show(app, name, dir) {
-    var list = views(app), to = null, from = null;
-    list.forEach(function (v) { if (v.dataset.view === name) to = v; else if (!v.hidden) from = v; });
+    var to = find(app, name);
     if (!to) return false;
-    var state = app._s4views || (app._s4views = {});
-    /* any other view still visible from an interrupted switch goes away now */
-    list.forEach(function (v) { if (v !== to && v !== from) v.hidden = true; });
-    if (to === from || (!from && !to.hidden)) return true;
+    if (S4.pages) S4.pages.reset(app);   /* a destination was chosen: any pushed page closes first */
+    var s = stage(app), from = aim(app), a = document.activeElement, title = to.dataset.title, bar = app.querySelector('.s4-top-app-bar .s4-app-bar-title'), move = app._s4goFocus;
+    var left = screens(app).filter(function (v) { return v !== to && !v.hidden; });
+    if (s.aim === to || (from === to && !left.length)) { s.move = s.move || move; return true; }   /* already there, or on the way */
+    app._s4goFocus = false; s.move = move;
     /* the title and the scroll reset wait for the moment of the swap, so the old view doesn't jump while it fades out */
-    var a = document.activeElement, move = app._s4goFocus || !a || a === document.body || (from && from.contains(a)), title = to.dataset.title, bar = app.querySelector('.s4-top-app-bar .s4-app-bar-title');
-    app._s4goFocus = false;
-    S4.transition.sharedAxis(from, to, dir || 1, state, function () {
-      if (move) { to.hidden = false; focusView(to); }   /* the swap runs just before the view unhides */
+    turn(app, to, dir || 1, { y: 0, title: title, along: bar && title && title !== bar.textContent ? [bar] : [], swap: function () {   /* a title that changes fades with the views (round 0067) */
+      a = document.activeElement;
+      if (s.move || !a || a === document.body || left.some(function (v) { return v.contains(a); })) focusView(to);
       if (title && bar) S4.transition.swap(bar, title);
-      window.scrollTo({ top: 0, behavior: 'instant' });
-      var body = app.querySelector(':scope > .s4-app-body'); if (body) body.scrollTop = 0;   /* data-window: the body scrolls, not the page */
-    }, bar && title && title !== bar.textContent ? [bar] : []);   /* a title that changes fades with the views (round 0067) */
-    S4.util.emit(app, 's4-change', { view: name, previous: from ? from.dataset.view : null });
+    } });
+    S4.util.emit(app, 's4-change', { view: name, previous: from && from !== to ? from.dataset.view : null });
     return true;
+  }
+  /* go to a view: its navigation item is clicked for the app's own handlers (which may refuse with preventDefault), and the
+     address is written here, at once, never by the link a moment later (it would cut off a page opened in between) */
+  function visit(app, name, write) {
+    var nav = app.querySelector('.s4-nav-bar, .s4-nav-rail'), v = find(app, name), target = nav && nav.querySelector('.s4-nav-item[data-view="' + name + '"]');
+    if (!v) { if (target) target.click(); return; }
+    app._s4goFocus = true;
+    if (target) {
+      var veto = function (e) { e.preventDefault(); };
+      window.addEventListener('click', veto, { once: true });
+      target.click();
+      window.removeEventListener('click', veto);
+    }
+    else if (base(app) === v && S4.pages) S4.pages.home(app);   /* the view under the open page, with no item to click: back to its start */
+    if (base(app) !== v && (!target || target.getAttribute('aria-current') === 'page')) show(app, name, 1);
+    if (aim(app) === v) {
+      if (app._s4goFocus && !v.hidden && !v.contains(document.activeElement)) focusView(v);   /* already there: the view still takes the focus */
+      if (write && app.querySelector('.s4-nav-item[data-view][href^="#"]') && (location.hash.slice(1) || app._s4home) !== name) location.hash = name;
+    }
+    app._s4goFocus = false;
+  }
+  /* the screen follows the address: Back, Forward, a script or a typed address */
+  function follow(app) {
+    var want = decodeURIComponent(location.hash.slice(1)).split('/')[0] || app._s4home, now = base(app);
+    if (app.isConnected && !(now && now.dataset.view === want) && find(app, want)) visit(app, want);
   }
 
   function mirror(app, source, index) {
@@ -1399,16 +1452,8 @@ S4.register('fab', function (scope) {
   }
 
   S4.app = {
-    go: function (app, name) {
-      var nav = app.querySelector('.s4-nav-bar, .s4-nav-rail');
-      var items = nav ? [].slice.call(nav.querySelectorAll('.s4-nav-item')) : [];
-      var target = items.filter(function (x) { return x.dataset.view === name; })[0];
-      app._s4goFocus = true;
-      if (target) target.click(); else show(app, name, 1);
-      /* already there (no switch happened): the view still takes the focus */
-      if (app._s4goFocus) { var v = views(app).filter(function (x) { return x.dataset.view === name && !x.hidden; })[0]; if (v && !v.contains(document.activeElement)) focusView(v); }
-      app._s4goFocus = false;
-    }
+    go: function (app, name) { visit(app, name, true); },
+    _k: { stage: stage, aim: aim, base: base, turn: turn, follow: follow }   /* shared with page.js: views and pages are one stage */
   };
 
   /* ---------- getting past the chrome (decision 0084) ---------- */
@@ -1467,32 +1512,24 @@ S4.register('fab', function (scope) {
       var list = views(app);
       /* deep links: #name in the URL opens that view (reload, shared links); the nav follows */
       var hash = decodeURIComponent(location.hash.slice(1)).split('/')[0], deep = null;   /* #view or #view/page/id (page.js) */
-      if (hash && list.some(function (v) { return v.dataset.view === hash; })) {
+      if (hash && find(app, hash)) {
         app.querySelectorAll('.s4-nav-item[data-view]').forEach(function (x) {
           if (x.dataset.view === hash) x.setAttribute('aria-current', 'page'); else x.removeAttribute('aria-current');
         });
         cur = app.querySelector('.s4-nav-item[aria-current="page"][data-view]');
-        var t = list.filter(function (v) { return v.dataset.view === hash; })[0].dataset.title;
+        var t = find(app, hash).dataset.title;
         var bar = app.querySelector('.s4-top-app-bar .s4-app-bar-title');
         if (t && bar) S4.transition.swap(bar, t);
         deep = hash;
       }
       /* the view an app started on: the deep link, else the current destination, else the first view */
-      var home = deep || (cur ? cur.dataset.view : list.length ? list[0].dataset.view : '');
+      var home = app._s4home = deep || (cur ? cur.dataset.view : list.length ? list[0].dataset.view : '');
       list.forEach(function (v) { v.hidden = v.dataset.view !== home; });
-      window.addEventListener('hashchange', function () {
-        if (!app.isConnected) return;
-        var want = decodeURIComponent(location.hash.slice(1)).split('/')[0] || home;
-        if (!list.some(function (v) { return v.dataset.view === want; })) return;
-        var now = app.querySelector('.s4-nav-bar .s4-nav-item[aria-current="page"][data-view], .s4-nav-rail .s4-nav-item[aria-current="page"][data-view]');
-        if (now && now.dataset.view === want) return;
-        if (!now && views(app).some(function (v) { return !v.hidden && v.dataset.view === want; })) return;
-        if (S4.pages) S4.pages.reset(app);
-        /* the navigation item is clicked for the app's own handlers, but its link must not navigate: the URL is already where the person put it (a new entry would cut off Forward) */
-        var veto = function (e) { e.preventDefault(); };
-        document.addEventListener('click', veto, { once: true });
-        S4.app.go(app, want);
-        document.removeEventListener('click', veto);
+      window.addEventListener('hashchange', function () { follow(app); });
+      /* the highlighted item was clicked and another view shows (a script put it there): its view comes back */
+      app.addEventListener('click', function (e) {
+        var x = !e.defaultPrevented && e.target.closest && e.target.closest('.s4-nav-item[aria-current="page"][data-view]'), v = x && base(app);
+        if (v && v.dataset.view !== x.dataset.view) show(app, x.dataset.view, 1);
       });
       app.addEventListener('s4-change', function (e) {
         var nav = e.target;
@@ -1500,13 +1537,12 @@ S4.register('fab', function (scope) {
         var items = [].slice.call(nav.querySelectorAll('.s4-nav-item'));
         var prev = app._s4lastIndex;
         if (prev == null) {
-          var visible = views(app).filter(function (v) { return !v.hidden; })[0];
+          var visible = base(app);
           items.forEach(function (x, i) { if (visible && x.dataset.view === visible.dataset.view) prev = i; });
         }
         mirror(app, nav, e.detail.index);
         app._s4lastIndex = e.detail.index;
         var view = e.detail.item.dataset.view;
-        if (view && S4.pages) S4.pages.reset(app);   /* a destination was chosen: any pushed page closes first */
         if (view) show(app, view, prev == null || e.detail.index >= prev ? 1 : -1);
       });
     });
@@ -1660,8 +1696,8 @@ S4.register('fab', function (scope) {
      renames it while it is open (the bar's title cross-fades).
    Motion: Switch (forward going in, back coming out). Opening a page never focuses a field (decision 0049). */
 (function () {
-  var S4 = window.S4;
-  function st(app) { return app._s4pages || (app._s4pages = { stack: [], axis: {}, base: null }); }
+  var S4 = window.S4, K = S4.app._k;   /* views and pages are one stage (app.js, decision 0141): a page opened while a view is still changing takes over from it */
+  function st(app) { return app._s4pages || (app._s4pages = { stack: [], base: null }); }
   function scroller(app) { return app.hasAttribute('data-window') ? app.querySelector(':scope > .s4-app-body') : null; }
   function getScroll(app) { var b = scroller(app); return b ? b.scrollTop : window.scrollY; }
   function setScroll(app, y) { var b = scroller(app); if (b) b.scrollTop = y; else window.scrollTo({ top: y, behavior: 'instant' }); }
@@ -1685,9 +1721,16 @@ S4.register('fab', function (scope) {
     if (s.stack.length) app.dataset.sub = String(s.stack.length); else delete app.dataset.sub;
     if (k) k.hidden = !top;
     if (t) {
-      if (top) { if (s.base == null) s.base = t.textContent; t.textContent = top.title || s.base; }
-      else if (s.base != null) { t.textContent = s.base; s.base = null; }
+      if (top) { keep(app); say(t, top.title || s.base); }
+      else if (s.base != null) { say(t, s.base); s.base = null; }
     }
+  }
+  /* written at once, over any words still cross-fading in the bar */
+  function say(t, text) { t._s4to = t.textContent = text; }
+  /* the view's own title, to come back to: the one on its way when the view is still changing */
+  function keep(app) {
+    var s = st(app), k = K.stage(app), t = bar(app) && bar(app).querySelector('.s4-app-bar-title');
+    if (t && s.base == null) s.base = (k.aim && k.due && k.title) || t.textContent;
   }
   /* what changes in the chrome with a page: the title and Back, and on a phone the nav bar when the first page opens or
      the last one closes; they fade with the views (round 0067) */
@@ -1700,9 +1743,9 @@ S4.register('fab', function (scope) {
   function shown(app) {
     var s = st(app);
     for (var i = s.stack.length - 1; i >= 0; i--) if (s.stack[i].el) return s.stack[i].el;
-    return app.querySelector('.s4-view:not([hidden])');
+    return K.aim(app);
   }
-  function viewName(app) { var v = app.querySelector('.s4-view:not([hidden])') || (st(app).stack[0] && st(app).stack[0].from); return v && v.dataset ? v.dataset.view || '' : ''; }
+  function viewName(app) { var v = K.base(app); return v ? v.dataset.view || '' : ''; }
   var FOCUSABLE = 'a[href],button,input,select,textarea,summary,[tabindex]';
   /* the control that opened a page: passed in, focused, or last tapped inside the view being left */
   function opener(app, from, given) {
@@ -1729,10 +1772,10 @@ S4.register('fab', function (scope) {
   function open(app, name, opts) {
     opts = opts || {};
     var page = find(app, name); if (!page) return false;
-    var s = st(app), from = shown(app), id = opts.id == null ? '' : String(opts.id);
-    if (from === page && page.dataset.pageId === id) return true;
+    var s = st(app), k = K.stage(app), from = shown(app), id = opts.id == null ? '' : String(opts.id);
+    if (from === page && page.dataset.pageId === id) { if (s.asked) s.asked.n = 0; return true; }   /* asked for again after a Back still on its way: it stays */
     var prev = from === page ? s.stack[s.stack.length - 1] : null;
-    var entry = { el: page, from: prev ? prev.from : from, title: opts.title || page.dataset.title || '', id: id, scroll: prev ? prev.scroll : getScroll(app), name: page.dataset.page,
+    var entry = { el: page, from: prev ? prev.from : from, title: opts.title || page.dataset.title || '', id: id, scroll: prev ? prev.scroll : k.aim && k.due ? k.y || 0 : getScroll(app), name: page.dataset.page,
       opener: prev ? prev.opener : opener(app, from, opts.from), openerId: prev ? prev.openerId : id };
     var oldId = page.dataset.pageId;
     if (from === page) s.stack.pop();
@@ -1746,20 +1789,24 @@ S4.register('fab', function (scope) {
       return false;
     }
     if (!opts.title && page.dataset.title) entry.title = page.dataset.title;   /* the s4-open handler may have set data-title */
-    if (!opts.silent) {
-      var base = viewName(app) || (s.stack[0].from && s.stack[0].from.dataset.view) || '';
-      history.pushState({ s4page: s.stack.length, name: entry.name, id: id, title: entry.title }, '', '#' + [base, entry.name].concat(id ? [encodeURIComponent(id)] : []).join('/'));
-    }
-    var swap = function () { chrome(app); setScroll(app, 0); if (!page.hasAttribute('tabindex')) page.setAttribute('tabindex', '-1'); Promise.resolve().then(function () { page.focus({ preventScroll: true }); }); };
-    if (opts.instant || from === page) { if (entry.from && entry.from !== page) entry.from.hidden = true; page.hidden = false; swap(); }
-    else S4.transition.sharedAxis(entry.from, page, 1, s.axis, swap, along(app, s.stack.length === 1));
+    keep(app);
+    if (!opts.silent || !history.state) address(app, !opts.silent);
+    var swap = function () { chrome(app); if (!page.hasAttribute('tabindex')) page.setAttribute('tabindex', '-1'); Promise.resolve().then(function () { page.focus({ preventScroll: true }); }); };
+    K.turn(app, page, opts.instant || from === page ? 0 : 1, { swap: swap, along: along(app, s.stack.length === 1) });
     return true;
+  }
+  /* the address of what is on screen. A page's entry knows how many entries (up) lie between it and its view */
+  function address(app, push) {
+    var s = st(app), e = s.stack[s.stack.length - 1], now = history.state || {}, v = viewName(app);
+    if (!e || !e.el) { if (location.hash.slice(1) !== v && (location.hash || v !== app._s4home)) history.replaceState(null, '', '#' + v); return; }
+    if (push && s.stack.length === 1 && !now.s4page && v && (location.hash.slice(1) || app._s4home) !== v) history.replaceState(null, '', '#' + v);   /* Back from the page comes to its own view */
+    history[push ? 'pushState' : 'replaceState']({ s4page: s.stack.length, up: push ? (s.stack.length > 1 || now.name ? now.up || now.s4page || 0 : 0) + 1 : now.up, name: e.name, id: e.id, title: e.title }, '', '#' + [v, e.name].concat(e.id ? [encodeURIComponent(e.id)] : []).join('/'));
   }
   /* something that swaps its own content (the split on a phone) borrows the chrome and the Back gesture */
   function sub(app, opts) {
     var s = st(app), e; opts = opts || {};
     s.stack.push(e = { el: null, title: opts.title || '', close: opts.close, scroll: getScroll(app), opener: opener(app, null, opts.from) });
-    history.pushState({ s4page: s.stack.length }, '');
+    history.pushState({ s4page: s.stack.length, up: ((history.state || {}).up || 0) + 1 }, '');
     chrome(app);
     /* renames it while it is open (the split's data-detail-title changed): the bar's title cross-fades (decision 0133) */
     return function (title) {
@@ -1769,43 +1816,70 @@ S4.register('fab', function (scope) {
     };
   }
   function leave(app, entry, animate) {
-    var s = st(app);
-    if (!entry.el) { if (entry.close) entry.close(); chrome(app); setScroll(app, entry.scroll || 0); refocus(app, entry, null); return; }
+    var s = st(app), to = entry.from;
+    if (!entry.el) { if (entry.close) entry.close(); if (!animate) return; chrome(app); setScroll(app, entry.scroll || 0); refocus(app, entry, null); return; }
     S4.util.emit(entry.el, 's4-close', { id: entry.id });
-    /* the view must be showing (and tall again) before its scroll can come back: the swap runs before it unhides */
-    var to = entry.from;
-    /* a view was switched to (S4.app.go) after Back was asked for and before its popstate arrived: that view stays, the page just closes, so at most one view shows */
-    if (to) {
-      var other = [].slice.call(app.querySelectorAll('.s4-view[data-view]')).some(function (v) { return v !== to && !v.hidden; });
-      if (other) { entry.el.hidden = true; chrome(app); refocus(app, entry, null); return; }
-    }
-    var swap = function () { if (to) to.hidden = false; chrome(app); setScroll(app, entry.scroll || 0); refocus(app, entry, to); };
-    if (!animate || !to) { entry.el.hidden = true; if (to) to.hidden = false; swap(); }
-    else S4.transition.sharedAxis(entry.el, to, -1, s.axis, swap, along(app, s.stack.length === 0));
+    if (!animate) return;
+    /* the page under it was opened again with another id since: it is filled for its own again */
+    var under = s.stack[s.stack.length - 1];
+    if (under && under.el && under.el.dataset.pageId !== under.id) { under.el.dataset.pageId = under.id; under.el.dispatchEvent(new CustomEvent('s4-open', { bubbles: true, cancelable: true, detail: { id: under.id, from: null } })); }
+    var swap = function () { chrome(app); refocus(app, entry, to); };
+    if (!to) { entry.el.hidden = true; swap(); setScroll(app, entry.scroll || 0); }
+    else K.turn(app, to, -1, { swap: swap, y: entry.scroll, along: along(app, s.stack.length === 0) });
   }
-  function popTo(app, depth, animate) {
+  function popTo(app, depth) {
     var s = st(app);
-    while (s.stack.length > depth) { var e = s.stack.pop(); leave(app, e, animate && s.stack.length === depth); }
+    while (s.stack.length > depth) { var e = s.stack.pop(); leave(app, e, s.stack.length === depth); }   /* several levels at once: one change */
   }
-  function back(app) { if (st(app).stack.length) history.back(); }
-  function home(app) { var n = st(app).stack.length; if (n) history.go(-n); }
+  /* Back is the browser's: the screen follows when its popstate comes, a moment later. asked: how many entries are on their
+     way back (so two quick presses never leave the app), and which change was the last one when they were asked for */
+  function away(app, all) {
+    var s = st(app), q = s.asked, up; if (!s.stack.length) return;
+    if (!q || Date.now() - q.at > 1000) q = s.asked = { steps: 0, left: 0 };
+    up = ((history.state || {}).up || s.stack.length) - q.steps; if (up < 1) return;
+    if (!all) up = 1;
+    q.at = Date.now(); q.steps += up; q.left++; q.n = K.stage(app).n;
+    history.go(-up);
+  }
+  function back(app) { away(app); }
+  function home(app) { away(app, true); }
   /* a top-level destination was chosen while pages were open: they close at once, the view switch does the motion */
   function reset(app) {
-    var s = st(app); if (!s.stack.length) return;
-    var root = s.stack[0].from;
-    s.stack.forEach(function (e) { if (e.el) { e.el.hidden = true; S4.util.emit(e.el, 's4-close', { id: e.id }); } else if (e.close) e.close(); });
-    s.stack = []; if (root) root.hidden = false; chrome(app);
+    var s = st(app), all = s.stack, root = K.base(app);
+    if (!all.length) { if (s.base != null) chrome(app); return; }   /* a page still leaving: its bar is put right now */
+    s.stack = [];
+    all.forEach(function (e) { if (e.el) { e.el.hidden = true; S4.util.emit(e.el, 's4-close', { id: e.id }); } else if (e.close) e.close(); });
+    if (root) K.turn(app, root, 0, { y: getScroll(app), swap: function () { chrome(app); } }); else chrome(app);
   }
   function current(app) { var s = st(app), e = s.stack[s.stack.length - 1]; return e && e.el ? { name: e.name, id: e.id } : null; }
   S4.pages = { open: open, back: back, home: home, sub: sub, reset: reset, current: current, depth: function (app) { return st(app).stack.length; } };
 
-  window.addEventListener('popstate', function (e) {
-    var depth = (e.state && e.state.s4page) || 0;
-    document.querySelectorAll('.s4-app').forEach(function (app) {
-      var s = app._s4pages; if (!s) return;
-      if (depth < s.stack.length) popTo(app, depth, true);
-      else if (depth === s.stack.length + 1 && e.state && e.state.name) open(app, e.state.name, { id: e.state.id, title: e.state.title, silent: true });   /* Forward */
-    });
+  /* the address moved (Back, Forward, a link, a typed address): the screen follows it, the page by its entry's own name and id */
+  function sync(app) {
+    var s = st(app), q = s.asked, e = history.state || {}, h = location.hash.slice(1).split('/'), top = s.stack[s.stack.length - 1];
+    if (!e.name && h[1] && find(app, h[1])) e = { s4page: 1, name: h[1], id: decodeURIComponent(h[2] || '') };   /* a plain link to a page */
+    var d = e.s4page || 0, same = function () { return d === s.stack.length && (!d || !e.name || (top.name === e.name && top.id === (e.id || ''))); };
+    if (same() && viewName(app) === (decodeURIComponent(h[0]) || app._s4home)) return;
+    if (q && q.left) {
+      if (!--q.left) q.steps = 0;
+      /* something was asked for after this Back: that stays on screen, and the address goes to it */
+      if (q.n !== K.stage(app).n && Date.now() - q.at < 1000) {
+        if (viewName(app)) history.replaceState(null, '', '#' + viewName(app));
+        if (top && top.el) { var n = s.stack.length; address(app, true); if (n > 1) history.replaceState(Object.assign({}, history.state, { up: 1 }), ''); }
+        return;
+      }
+    }
+    K.follow(app);
+    if (d < s.stack.length) popTo(app, d);
+    top = s.stack[s.stack.length - 1];
+    if (e.name && !same()) {
+      if (d === s.stack.length && !(top && top.el === find(app, e.name))) popTo(app, d - 1);
+      if (!open(app, e.name, { id: e.id, title: e.title, silent: true })) address(app);
+    }
+    if (q) q.n = K.stage(app).n;
+  }
+  window.addEventListener('popstate', function () {
+    document.querySelectorAll('.s4-app').forEach(function (app) { if (app._s4pages || app.querySelector('.s4-subpage')) sync(app); });
   });
 
   S4.register('page', function (scope) {
@@ -10617,7 +10691,8 @@ S4.register('skeleton', function (scope) {
 /* ---- menu/menu.js ---- */
 /* Menus: [data-menu="id"] opens <div class="s4-menu" id popover role="menu">. Emerge motion out of its button (decision 0091), positioning
    against the anchor (flips above when there's no room), keyboard (arrows, Home/End, Escape, typeahead), radio/checkbox
-   items, and light dismiss from the popover API. Choosing an item fires s4-select { value, item } on the menu and closes it.
+   items, and light dismiss from the popover API. Choosing an item fires s4-select { value, item } on the menu and closes it; switching a
+   checkbox item fires s4-change { value, checked, item } and the menu stays open.
    Submenus (issue 60): an item with data-submenu="id" opens that menu beside it (on click, Enter, Space, the arrow
    toward it, or resting the pointer on it); the arrow back, or Escape, closes only the submenu. A submenu keeps its
    parent menus open, and choosing in it closes the whole chain.
@@ -10712,8 +10787,12 @@ S4.register('skeleton', function (scope) {
         if (item.dataset.submenu) { openSub(item, false); return; }
         var role = item.getAttribute('role');
         if (role === 'menuitemradio') menu.querySelectorAll('[role="menuitemradio"]').forEach(function (r) { r.setAttribute('aria-checked', r === item); });
-        if (role === 'menuitemcheckbox') { item.setAttribute('aria-checked', item.getAttribute('aria-checked') !== 'true'); return; }
-        S4.util.emit(menu, 's4-select', { value: item.value || item.dataset.value || item.textContent.trim(), item: item });
+        var value = item.value || item.dataset.value || item.textContent.trim();
+        if (role === 'menuitemcheckbox') {   /* the menu stays open: a person sets several (0141, GitHub #49) */
+          var on = item.getAttribute('aria-checked') !== 'true'; item.setAttribute('aria-checked', on);
+          S4.util.emit(menu, 's4-change', { value: value, checked: on, item: item }); return;
+        }
+        S4.util.emit(menu, 's4-select', { value: value, item: item });
         var top = ancestors(menu).pop();
         close(menu, !top);
         if (top) close(top);   /* chose in a submenu: the whole chain closes, focus goes back to where it all started */
@@ -10725,10 +10804,8 @@ S4.register('skeleton', function (scope) {
         var cur = document.activeElement;
         if ((e.key === toward || e.key === 'Enter' || e.key === ' ') && cur && cur.dataset && cur.dataset.submenu && menu.contains(cur)) { e.preventDefault(); openSub(cur, true); return; }
         if (e.key === back && menu._s4parent) { e.preventDefault(); close(menu); return; }
-        if (e.key === 'ArrowDown') { e.preventDefault(); list[(i + 1) % list.length].focus(); }
-        else if (e.key === 'ArrowUp') { e.preventDefault(); list[(i - 1 + list.length) % list.length].focus(); }
-        else if (e.key === 'Home') { e.preventDefault(); list[0].focus(); }
-        else if (e.key === 'End') { e.preventDefault(); list[list.length - 1].focus(); }
+        var n = list.length, to = { ArrowDown: i + 1, ArrowUp: i - 1 + n, Home: 0, End: n - 1 }[e.key];
+        if (to != null) { e.preventDefault(); list[to % n].focus(); }
         else if (e.key === 'Escape') { e.preventDefault(); close(menu); }
         else if (e.key === 'Tab') { close(ancestors(menu).pop() || menu, false); }
         else if (e.key.length === 1 && /\S/.test(e.key)) {
