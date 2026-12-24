@@ -10,7 +10,7 @@ import { dirname, join, normalize } from 'node:path';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const scripts = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).scripts;
 /* lines, characters: about a page and a half for NEXT.md, and well under the 200 lines a CLAUDE.md is followed best at */
-const LIMITS = { 'CLAUDE.md': [150, 11000], 'docs/NEXT.md': [120, 9000], 'docs/ROADMAP.md': [110, 8000], 'skill/orion/SKILL.md': [250, 24000] };
+const LIMITS = { 'CLAUDE.md': [150, 11000], 'docs/NEXT.md': [120, 9000], 'docs/ROADMAP.md': [110, 8000], 'docs/plans/3.0.md': [110, 9500], 'skill/orion/SKILL.md': [250, 24000] };
 const under = (dir) => readdirSync(join(root, dir)).flatMap((n) => { const p = join(dir, n); return statSync(join(root, p)).isDirectory() ? under(p) : p.endsWith('.md') ? [p] : []; });
 const files = [...Object.keys(LIMITS), ...under('.claude')];
 const FOLDERS = /^(\.claude|\.github|components|demo|docs|examples|explore|migrations|releases|scripts|skill|templates|tests|tokens)\//;
