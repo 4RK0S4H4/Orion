@@ -23,6 +23,7 @@
              the site bundle's pane.
      round 143 a new speaker keeps its room after an app element between bubbles; a signup that is also a .s4-form is one row;
              a control's shortcut hint is not shown where the pointer is a finger.
+     round 150 (GitHub #43, decision 0140) fitting a column, and its first width, measure what cell() draws, not the raw value.
    Usage: node tests/regress.mjs [--browser=chromium|webkit] */
 import { readFileSync, existsSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
@@ -46,6 +47,34 @@ const ORIGIN = 'http://127.0.0.1:' + server.address().port;
 const fails = [];
 const say = (ok, what) => { if (!ok) fails.push(what); console.log(`  ${ok ? '✓' : '✗'} ${what}`); };
 const browser = await pw[browserName].launch();
+
+/* ---- table: a column is as wide as what its cells show (GitHub #43) ---- */
+{
+  console.log('table: fitting measures what cell() draws');
+  const page = await (await browser.newContext({ viewport: { width: 1280, height: 800 } })).newPage();
+  const errs = []; page.on('pageerror', (e) => errs.push(e.message));
+  await Q.arm(page); await page.goto(`${ORIGIN}/components/table/table.html`, { waitUntil: 'load' }); await Q.quiet(page);
+  const r = await page.evaluate(async () => {
+    await S4.ready;
+    const wrap = document.createElement('div'); wrap.className = 's4-table-wrap'; wrap.style.inlineSize = '900px';
+    wrap.innerHTML = '<table class="s4-table" id="t43" data-resizable aria-label="Invoices"><thead><tr><th data-field="name" data-primary>Name</th><th data-field="amount" class="s4-num">Amount</th><th data-field="state">State</th></tr></thead><tbody></tbody></table>';
+    document.querySelector('main, body').prepend(wrap);
+    const el = document.getElementById('t43');
+    const t = S4.table(el, { cell: { amount: (v) => '<strong>$' + (1234567 + v).toLocaleString('en') + '.00</strong> of $9,999,999.00', state: (v) => '<span class="s4-status" data-tone="success">' + (v === 'a' ? 'Waiting for Approval' : 'Paid') + '</span>' } });
+    t.setRows(Array.from({ length: 60 }, (_, i) => ({ id: i, name: 'Vendor ' + i, amount: i, state: i % 2 ? 'a' : 'b' })));
+    await new Promise((r) => setTimeout(r, 200));
+    const cut = () => ['amount', 'state'].map((f, k) => [...el.tBodies[0].rows].filter((x) => x.cells.length > 2).reduce((w, x) => { const c = x.cells[k + 1]; return Math.max(w, c.scrollWidth - c.clientWidth); }, 0));
+    const out = { first: cut() }, cols = S4.tableColumns(el);
+    cols.width('amount', 70); cols.width('state', 70); out.narrow = cut();
+    cols.fit('amount'); cols.fit('state'); await new Promise((r) => setTimeout(r, 100));
+    out.fitted = cut(); out.widths = [cols.col('amount').width, cols.col('state').width]; out.rows = el.querySelectorAll('tr[style*="hidden"]').length;
+    return out;
+  });
+  say(r.first.every((x) => x <= 1), `the first widths show every cell whole (cut by ${r.first.join(' and ')}px)`);
+  say(r.narrow[0] > 20 && r.fitted.every((x) => x <= 1), `fitting two narrow columns shows them whole (cut by ${r.narrow.join(' and ')}px before, ${r.fitted.join(' and ')}px after, now ${r.widths.join(' and ')} wide)`);
+  say(r.rows === 0 && !errs.length, 'the measuring row is gone and nothing threw' + (errs[0] ? ': ' + errs[0] : ''));
+  await page.context().close();
+}
 
 /* ---- table: setRows with a shorter list ---- */
 {

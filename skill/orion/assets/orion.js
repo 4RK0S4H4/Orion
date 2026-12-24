@@ -4317,34 +4317,44 @@ S4.register('accordion', function (scope) {
   }
 
   /* ---------- the axis along the bottom ---------- */
-  /* where labels go when each sits under its point but inside the box: null when two of them would touch */
+  /* how far along a moment is: months are named as months, so they stand a month apart, not 28 or 31 days */
+  function along(ts) { return ts.by === 2 ? function (t) { var d = new Date(t); return (d.getUTCFullYear() * 12 + d.getUTCMonth() + (d.getUTCDate() - 1) / 31) * 30 * D1; } : function (t) { return t; }; }
+  /* where labels go: each under its point but inside the box. The first and the last (end) always stay and what would touch
+     them gives way (GitHub #46); null when two of the others would touch, so the caller tries fewer */
   function settle(items, tw, W, gap) {
-    var end = -Infinity;
-    return items.every(function (it) { it.w = tw(it.s); it.at = clamp(it.x, it.w / 2, W - it.w / 2); if (it.at - it.w / 2 < end + gap) return false; end = it.at + it.w / 2; return true; }) ? items : null;
-  }
-  /* the finest even thinning whose labels do not touch, the first always kept */
-  function thinned(count, item, tw, W) {
-    for (var k = Math.max(1, Math.ceil(count / (W / 18))); k < count; k++) {
-      var items = []; for (var i = 0; i < count; i += k) items.push(item(i));
-      if (settle(items, tw, W, 10)) return items;
+    var out = [], hit = function (a, b) { return b.at - b.w / 2 < a.at + a.w / 2 + gap; };
+    for (var i = 0; i < items.length; i++) {
+      var it = items[i]; it.w = tw(it.s); it.at = clamp(it.x, it.w / 2, W - it.w / 2);
+      if (it.end) while (out.length > 1 && hit(out[out.length - 1], it)) out.pop();
+      if (!out.length || !hit(out[out.length - 1], it)) out.push(it);
+      else if (!it.end && !out[0].loose) return null;
+      else if (!it.end && out.length > 1) return null;
     }
-    return count ? settle([item(0)], tw, W, 10) : [];
+    return out;
+  }
+  /* the finest even thinning whose labels do not touch */
+  function thinned(count, item, tw, W) {
+    for (var k = Math.max(1, Math.ceil(count / (W / 18))); count; k++) {
+      var items = []; for (var i = 0; i < count - 1; i += k) items.push(item(i));
+      var last = item(count - 1); last.end = true; items.push(last);
+      var got = settle(items, tw, W, 10); if (got) return got;
+    }
+    return [];
   }
   /* time: a mark every so many minutes, days (from the first point), months or years, the finest that fits; a second line names
      the day, month or year where it begins. Level: 0 time, 1 day, 2 month, 3 year */
   var UNITS = [1, 5, 15, 30, 60, 180, 360, 720].map(function (n) { return [0, n * 6e4, n * 6e4]; }).concat([1, 2, 7, 14].map(function (n) { return [1, n * D1, n * D1]; }),
     [1, 2, 3, 6].map(function (n) { return [2, n, n * 28 * D1]; }), [1, 2, 5, 10, 20, 50, 100].map(function (n) { return [3, n * 12, n * 365 * D1]; }));
-  function when(level, u, lang) {
-    var f = [dates(lang, u && u % H1 ? { hour: 'numeric', minute: '2-digit' } : { hour: 'numeric' }), dates(lang, { day: 'numeric' }), dates(lang, { month: 'short' }), dates(lang, { year: 'numeric' })][level];
-    var g = [dates(lang, { day: 'numeric', month: 'short' }), dates(lang, { month: 'short' }), dates(lang, { year: 'numeric' })][level], gy = dates(lang, { month: 'short', year: 'numeric' });
-    return function (ts) {
-      var k0 = null, y0 = null;
-      return ts.map(function (t) {
-        var d = new Date(t), y = d.getUTCFullYear(), k = level === 0 ? Math.floor(t / D1) : level === 1 ? y * 12 + d.getUTCMonth() : y, out = { t: t, s: f(t) };
-        if (g && k !== k0) out.sub = level === 1 && y !== y0 ? gy(t) : g(t);
-        k0 = k; y0 = y; return out;
-      });
-    };
+  function when(level, u, lang) { return dates(lang, [u && u % H1 ? { hour: 'numeric', minute: '2-digit' } : { hour: 'numeric' }, { day: 'numeric' }, { month: 'short' }, { year: 'numeric' }][level]); }
+  /* the second line, once it is known which labels stand: the day, month or year, under the first label it is true for */
+  function subs(items, level, lang, tw, W) {
+    var g = [dates(lang, { day: 'numeric', month: 'short' }), dates(lang, { month: 'short' }), dates(lang, { year: 'numeric' })][level], gy = dates(lang, { month: 'short', year: 'numeric' }), k0 = null, y0 = null, end = -Infinity;
+    if (g) items.forEach(function (it) {
+      var d = new Date(it.t), y = d.getUTCFullYear(), k = level === 0 ? Math.floor(it.t / D1) : level === 1 ? y * 12 + d.getUTCMonth() : y;
+      if (k !== k0) { var t = level === 1 && y !== y0 ? gy(it.t) : g(it.t), w = tw(t), x = clamp(it.x, w / 2, W - w / 2), to = Math.max(x, end + 8 + w / 2); if (to - x < 24 && to + w / 2 <= W) { it.sub = t; it.subAt = to; end = to + w / 2; } }   /* two short months side by side step apart */
+      k0 = k; y0 = y;
+    });
+    return items;
   }
   function marksIn(u, t0, t1) {
     var out = [], t;
@@ -4354,21 +4364,21 @@ S4.register('accordion', function (scope) {
     return out;
   }
   function timeAxis(ts, X, tw, W, lang, atPoints) {
-    var gap = min(ts.slice(1).map(function (t, i) { return t - ts[i] || Infinity; }).concat(ts.length > 1 ? Infinity : D1)), place = function (it) { it.x = X(it.t); return it; };
-    if (atPoints) {   /* columns: a label belongs to its column */
-      var name = when(gap >= 360 * D1 ? 3 : gap >= 27 * D1 ? 2 : gap >= D1 ? 1 : 0, gap, lang);
-      for (var k = Math.max(1, Math.ceil(ts.length / (W / 18))); k <= ts.length; k++) { var some = settle(name(ts.filter(function (t, i) { return i % k === 0; })).map(place), tw, W, 10); if (some) return some; }
-    }
+    var n = ts.length, t0 = ts[0], t1 = ts[n - 1], gap = min(ts.slice(1).map(function (t, i) { return t - ts[i] || Infinity; }).concat(n > 1 ? Infinity : D1)), native = gap >= 360 * D1 ? 3 : gap >= 27 * D1 ? 2 : gap >= D1 ? 1 : 0;
+    if (atPoints) { var name = when(native, gap, lang); return subs(thinned(n, function (i) { return { t: ts[i], x: X(ts[i]), s: name(ts[i]) }; }, tw, W), native, lang, tw, W); }   /* columns: a label belongs to its column */
     for (var i = 0; i < UNITS.length; i++) {
-      var u = UNITS[i]; if (u[2] < gap * 0.9 || (ts[ts.length - 1] - ts[0]) / u[2] > W / 18) continue;
-      var at = marksIn(u, ts[0], ts[ts.length - 1]); if (!at.length) break;
-      var got = settle(when(u[0], u[1], lang)(at).map(place), tw, W, 14); if (got) return got;
+      var u = UNITS[i], lv = u[0]; if (u[2] < gap * 0.9 || (t1 - t0) / u[2] > W / 18) continue;
+      /* the ends say their own day, month or minute where the marks between them are coarser than that */
+      var f = when(lv, u[1], lang), own = lv > native && lv > 1 ? dates(lang, lv === 3 ? { month: 'short', year: 'numeric' } : { day: 'numeric', month: 'short' }) : lv ? f : when(0, t0 % H1 || t1 % H1 ? 1 : 0, lang), at = marksIn(u, t0, t1);
+      var items = at.filter(function (t) { return t > t0 && t < t1; }).map(function (t) { return { t: t, x: X(t), s: f(t) }; });
+      items.unshift({ t: t0, x: X(t0), s: (at[0] === t0 ? f : own)(t0), loose: true }); if (t1 > t0) items.push({ t: t1, x: X(t1), s: (at[at.length - 1] === t1 ? f : own)(t1), end: true });
+      var got = settle(items, tw, W, 14); if (got) return subs(got, lv, lang, tw, W);
     }
-    return settle(when(1, D1, lang)([ts[0]]).map(place), tw, W, 10);
+    return subs(settle([{ t: t0, x: X(t0), s: when(1, 0, lang)(t0) }], tw, W, 10), 1, lang, tw, W);
   }
 
   /* ---------- the readout, the legend, the table ---------- */
-  function show(el, tip, head, rows, ev, same) {
+  function show(el, tip, head, rows, ev, same, top) {
     if (!same) {
       tip.textContent = '';
       if (head) h('b', '', head, tip);
@@ -4380,6 +4390,7 @@ S4.register('accordion', function (scope) {
     var box = el.getBoundingClientRect(), tw = tip._s4box[0], th = tip._s4box[1], x = ev.clientX - box.left + 12, y = ev.clientY - box.top - th - 12;
     if (x + tw > box.width) x = ev.clientX - box.left - tw - 12;
     if (y < 0) y = ev.clientY - box.top + 16;
+    if (top != null) { x = ev.clientX - box.left - tw / 2; y = Math.max(0, top - box.top - th); }   /* read along an axis: it stands over the point and above the marks, so it never covers what is being read */
     tip.style.left = clamp(x, 0, Math.max(0, box.width - tw)) + 'px'; tip.style.top = y + 'px';   /* inside the chart, so never past the screen's edge */
   }
   function hide(tip) { tip.hidden = true; tip.setAttribute('aria-hidden', 'true'); }
@@ -4455,7 +4466,9 @@ S4.register('accordion', function (scope) {
     var title = own(el, 's4-chart-title') || el.querySelector('.s4-chart-title'), name = el.getAttribute('aria-label') || (title ? (title.firstChild && title.firstChild.textContent.trim() || title.textContent.trim()) : 'Chart');
     var plot = own(el, 's4-chart-plot'), tip = own(el, 's4-chart-tip');
     if (!plot) { plot = h('div', 's4-chart-plot', null, el); tip = h('div', 's4-chart-tip', null, el); tip.setAttribute('role', 'status'); hide(tip); }
-    var side = type === 'donut' && pen.w >= 340, W = Math.max(120, Math.round(side ? RING : pen.w || 320)), H;
+    var wide = function (a) { return max(a.map(function (x) { return tw(x, 's4-chart-value'); })); };
+    /* a donut's parts stand beside it when their names and numbers fit there whole */
+    var side = type === 'donut' && m.count > 0 && pen.w >= RING + 32 + 20 + wide(m.labels.map(function (l, i) { return m.text(i); })) + 16 + wide(m.series.length ? m.series[0].values.map(fmt) : []) + 16 + 40, W = Math.max(120, Math.round(side ? RING : pen.w || 320)), H;
     el._s4w = pen.w; el._s4pen = pen.id; hide(tip);
 
     /* the whole table of the chart as it was given: every series, every value, whatever is drawn */
@@ -4498,6 +4511,7 @@ S4.register('accordion', function (scope) {
     var mirror = function (x) { return rtl ? W - x : x; };
     var text = function (x, y, s, anchor, cls, to) { var e = svgEl('text', { x: r1(x), y: r1(y), 'text-anchor': anchor || 'middle', class: cls || 's4-chart-axis' }, to || grid); e.textContent = s; return e; };
     var path = function (d, cls, ci, to) { if (d) svgEl('path', { d: d, class: cls, 'data-s': ci + 1 }, to || marks); };
+    var axisText = function (items, y) { items.forEach(function (it) { text(it.at, y, it.s); if (it.sub) text(it.subAt, y + 14, it.sub); }); };
     var figure = function (k, x, y, s, at, big) {   /* a number over the chart, in HTML so it can roll */
       var e = h('span', 's4-chart-num', null, box); e.setAttribute('data-at', at); e.setAttribute('aria-hidden', 'true'); if (big) e.setAttribute('data-big', '');
       e.style.left = r1(mirror(x)) + 'px'; e.style.top = r1(y) + 'px'; news[k] = s;
@@ -4550,7 +4564,7 @@ S4.register('accordion', function (scope) {
     /* ---- lines, areas and columns ---- */
     function upstanding() {
       var lim = limits(), fit = type === 'line' && el.getAttribute('data-base') === 'fit', dom = domain(fit ? lim[0] : Math.min(0, lim[0]), fit ? lim[1] : Math.max(0, lim[1]));
-      var g = canvas(dom, whole(m)), Y = g.Y, ts = m.t, t0 = ts && ts[0], t1 = ts && ts[count - 1], X, band;
+      var g = canvas(dom, whole(m)), Y = g.Y, ts = m.t, to = ts && along(ts), ps = ts && ts.map(to), t0 = ts && ps[0], t1 = ts && ps[count - 1], X, band;
       /* how much room the end needs: the last value of one series, or the names of a few whose ends stand apart */
       var last = S.map(function (s) { for (var i = count - 1; i >= 0; i--) if (s.values[i] != null) return i; return -1; }), endLabels = null, solo = line && n === 1;
       if (solo && last[0] === count - 1) g.end(tw(short(S[0].values[count - 1]), 's4-chart-value') + 14);
@@ -4562,8 +4576,8 @@ S4.register('accordion', function (scope) {
       legend(el, many && !endLabels ? all.map(function (s) { return { name: s.name, key: s.ci + 1, off: !!off[s.name] }; }) : [], toggle ? 'toggle' : line ? 'line' : '');
       var pl = g.left, pw = W - pl - g.right, room = 0;
       if (ts && t1 > t0) {
-        if (upright) { var step = min(ts.slice(1).map(function (t, i) { return t - ts[i] || Infinity; })); room = step / (t1 - t0 + step); band = room * pw; room = band / 2; } else band = pw / Math.max(1, count - 1);
-        X = function (t) { return pl + room + (t - t0) / (t1 - t0) * (pw - 2 * room); };
+        if (upright) { var step = min(ps.slice(1).map(function (t, i) { return t - ps[i] || Infinity; })); room = step / (t1 - t0 + step); band = room * pw; room = band / 2; } else band = pw / Math.max(1, count - 1);
+        X = function (t) { return pl + room + (to(t) - t0) / (t1 - t0) * (pw - 2 * room); };
       } else { ts = null; band = pw / (line ? Math.max(1, count - 1) : count); }
       var at = function (i) { return ts ? X(ts[i]) : line ? pl + (count > 1 ? i * band : pw / 2) : pl + i * band + band / 2; };
       var labels = ts ? timeAxis(ts, X, tw, W, m.lang, upright) : thinned(count, function (i) { return { x: at(i), s: m.text(i) }; }, tw, W);
@@ -4571,7 +4585,7 @@ S4.register('accordion', function (scope) {
       if (m.refs.length) g.refs(function (v) {   /* a date, a label, or a number of the point */
         var i = m.labels.indexOf(v); if (i >= 0) return at(i);
         var t = ts && times([v], true); return t ? clamp(X(t[0]), pl, W - g.right) : typeof v === 'number' ? at(v) : null;
-      });
+      }, solo && last[0] === count - 1 ? Y(S[0].values[count - 1]) : null);
       var up = sums(1), top;
       if (upright) {
         /* columns: 16 wide at most, side by side or stacked; wide panes space them, never fatten them (0070). Where there are
@@ -4623,7 +4637,7 @@ S4.register('accordion', function (scope) {
           cross.setAttribute('d', 'M' + r1(q.ax) + ' ' + g.top + 'V' + g.bottom); hot.appendChild(cross);
           var b = 0; S.forEach(function (s) { var v = s.values[q.i]; if (v == null) return; if (stack) v = b += v; path(glyph(0, q.ax, Y(v), 4), 's4-chart-dot', s.ci, hot); });
         };
-      });
+      }, null, null, null, g.top - 4);
     }
     function summary(s) {
       var v = s.values, a = 0, b = v.length - 1, gone = v.filter(function (x) { return x == null; }).length; while (a < b && v[a] == null) a++; while (b > a && v[b] == null) b--;
@@ -4649,22 +4663,27 @@ S4.register('accordion', function (scope) {
       g.axis = function (items) {
         var end = W - g.right;
         tk.forEach(function (t) { var y = Math.round(g.Y(t)) + 0.5; svgEl('path', { d: 'M' + g.left + ' ' + y + 'H' + end, class: t === 0 ? 's4-chart-base' : 's4-chart-grid' }, grid); text(g.left - 8, y + 4, short(t), 'end'); });
-        items.forEach(function (it) { text(it.at, g.bottom + 18, it.s); });
-        var next = Infinity; items.filter(function (it) { return it.sub; }).reverse().forEach(function (it) { var w = tw(it.sub), a = clamp(it.x, w / 2, W - w / 2); if (a + w / 2 + 8 > next) return; next = a - w / 2; text(a, g.bottom + 32, it.sub, 'middle', 's4-chart-axis s4-chart-sub'); });
+        axisText(items, g.bottom + 18);
       };
-      g.refs = function (Xof) {
-        var end = W - g.right;
+      g.refs = function (Xof, mine) {
+        var end = W - g.right, taken = mine == null ? [] : [[mine - 8, mine + 8]];
+        /* the nearest place to y, h tall each way, that no label at the end of the plot has */
+        var clear = function (y, h) {
+          for (var d = 0; d < H; d++) for (var k = -1; k < 2; k += 2) { var c = y + d * k; if (c - h >= 0 && c + h <= H && taken.every(function (t) { return c + h <= t[0] || c - h >= t[1]; })) { taken.push([c - h, c + h]); return c; } }
+          return y;
+        };
+        var rule = function (d) { if (!line) svgEl('path', { d: d, class: 's4-chart-halo' }, over); svgEl('path', { d: d, class: 's4-chart-ref' }, line ? grid : over); };   /* over bars it stands on a line of the surface, so it reads on any color */
         side.forEach(function (e) {
           var ys = [].concat(e.r.y).map(g.Y);
           if (ys.length > 1) svgEl('path', { d: 'M' + g.left + ' ' + r1(Math.min(ys[0], ys[1])) + 'H' + end + 'V' + r1(Math.max(ys[0], ys[1])) + 'H' + g.left + 'Z', class: 's4-chart-band' }, grid);
-          else svgEl('path', { d: 'M' + g.left + ' ' + r1(e.y) + 'H' + end, class: 's4-chart-ref' }, line ? grid : over);
-          if (e.out) { if (e.s) text(end + 8, e.y - 2, e.s, 'start', 's4-chart-axis s4-chart-refname', over); text(end + 8, e.y + (e.s ? 11 : 4), e.v, 'start', 's4-chart-axis', over); }
+          else rule('M' + g.left + ' ' + r1(e.y) + 'H' + end);
+          if (e.out) { var ly = clear(e.y, e.s ? 14 : 8); if (e.s) text(end + 8, ly - 2, e.s, 'start', 's4-chart-axis s4-chart-refname', over); text(end + 8, ly + (e.s ? 11 : 4), e.v, 'start', 's4-chart-axis', over); }
           else text(end - 2, Math.min.apply(null, ys) - 5, e.s + ' ' + e.v, 'end', 's4-chart-axis s4-chart-refname', over);
         });
         var used = -Infinity;
         xr.map(function (r) { var v = [].concat(r.x).map(Xof); return { r: r, v: v, x: v[0] == null ? null : v.reduce(add, 0) / v.length }; }).filter(function (o) { if (o.x == null) warn(el, 'the reference "' + (o.r.name || o.r.x) + '" is not on the axis'); return o.x != null; }).sort(function (a, b) { return a.x - b.x; }).forEach(function (o) {
           if (o.v.length > 1) svgEl('path', { d: 'M' + r1(o.v[0]) + ' ' + g.top + 'H' + r1(o.v[1]) + 'V' + g.bottom + 'H' + r1(o.v[0]) + 'Z', class: 's4-chart-band' }, grid);
-          else svgEl('path', { d: 'M' + r1(o.x) + ' ' + (g.top - 4) + 'V' + g.bottom, class: 's4-chart-ref' }, line ? grid : over);
+          else rule('M' + r1(o.x) + ' 16V' + g.bottom);
           var w = tw(o.r.name || ''), a = clamp(o.x, w / 2, W - w / 2); if (a - w / 2 < used) return; used = a + w / 2 + 10;   /* its name is in the table and the description whatever happens here */
           text(a, 10, o.r.name || '', 'middle', 's4-chart-axis s4-chart-refname', over);
         });
@@ -4722,7 +4741,7 @@ S4.register('accordion', function (scope) {
       var most = counts.indexOf(max(counts));
       words = [cf(v.length) + ' values from ' + fmt(lo) + ' to ' + fmt(hi) + ', most (' + cf(counts[most]) + ') ' + (each ? 'at ' : 'in ') + range(most) + (gone ? ', no data for ' + gone : '')];
       sheet = function () { return { heads: ['', WORDS.count], rows: counts.map(function (c, i) { return [range(i), cf(c)]; }).concat(gone ? [[WORDS.none, cf(gone)]] : []), foot: m.refs.map(function (r) { return [r.name || 'Reference', refText(r)]; }) }; };
-      wire(function (x, y) { return y < g.top - 24 || y > g.bottom + 24 ? -1 : clamp(Math.floor((x - g.left) / w), 0, k - 1); });
+      wire(function (x, y) { return y < g.top - 24 || y > g.bottom + 24 ? -1 : clamp(Math.floor((x - g.left) / w), 0, k - 1); }, null, null, null, null, g.top - 4);
     }
 
     /* ---- two numbers for each thing: how they go together ---- */
@@ -4732,7 +4751,7 @@ S4.register('accordion', function (scope) {
       sheet = function () { var named = rowsAll.some(function (q) { return q.label; }); return { heads: [''].concat(many ? ['Series'] : [], [xn, yn]), rows: rowsAll.map(function (q, i) { return [named ? q.label : String(i + 1)].concat(many ? [q.s.name] : [], [q.x == null ? null : fx(q.x), q.y == null ? null : fmt(q.y)]); }) }; };
       legend(el, many ? all.map(function (s) { return { name: s.name, key: s.ci + 1, off: !!off[s.name], glyph: s.ci }; }) : [], toggle ? 'toggle' : '');
       if (!pts.length) { H = 120; figure('none', W / 2, H / 2, WORDS.none, 'middle'); words = [WORDS.none]; return; }
-      var xs = pts.map(function (p) { return p.x; }), ys = pts.map(function (p) { return p.y; }), near0 = function (a, b) { return a > 0 && a < (b - a) * 0.6 ? 0 : a; }, dom = domain(near0(min(ys), max(ys)), max(ys)), g = canvas(dom, false, true);
+      var xs = pts.map(function (p) { return p.x; }), ys = pts.map(function (p) { return p.y; }), near0 = function (a, b) { return a > 0 && a < (b - a) * 0.25 ? 0 : a; }, dom = domain(near0(min(ys), max(ys)), max(ys)), g = canvas(dom, false, true);
       var xt = ticks(near0(min(xs), max(xs)), max(xs), W < 420 ? 4 : 6), x0 = xt[0], x1 = xt[xt.length - 1], X = function (x) { return g.left + 6 + (x - x0) / (x1 - x0 || 1) * (W - g.left - g.right - 12); };
       g.axis(thinned(xt.length, function (i) { return { x: X(xt[i]), s: sx(xt[i]) }; }, tw, W));
       xt.forEach(function (t) { svgEl('path', { d: 'M' + (Math.round(X(t)) + 0.5) + ' ' + g.top + 'V' + g.bottom, class: 's4-chart-grid' }, grid); });
@@ -4759,9 +4778,8 @@ S4.register('accordion', function (scope) {
       S.forEach(function (s, si) { if (s.name) text(left - 8, si * ch + ch / 2 + 4, s.name, 'end'); s.values.forEach(function (x, i) { if (x != null) bins[level(x)] += cell(si, i, 0); hits.push({ si: si, i: i, v: x, ax: left + (i + 0.5) * w, ay: (si + 0.5) * ch, head: (s.name ? s.name + ' · ' : '') + m.text(i), rows: function () { return [{ value: fmt(x) }]; }, hot: function () { if (x != null) svgEl('path', { d: cell(si, i, 1), class: 's4-chart-cell', 'data-l': level(x), 'data-on': '' }, hot); } }); }); });
       bins.forEach(function (d, l) { if (d) svgEl('path', { d: d, class: 's4-chart-cell', 'data-l': l }, marks); });
       marks.setAttribute('data-still', '');
-      var place = function (i) { return left + (i + 0.5) * w; }, items = m.t ? timeAxis(m.t, function (t) { return place(m.t.indexOf(t)); }, tw, W, m.lang, true) : thinned(count, function (i) { return { x: place(i), s: m.text(i) }; }, tw, W), next = Infinity;
-      items.forEach(function (it) { text(it.at, bottom + 16, it.s); });
-      items.filter(function (it) { return it.sub; }).reverse().forEach(function (it) { var a = clamp(it.x, tw(it.sub) / 2, W - tw(it.sub) / 2); if (a + tw(it.sub) / 2 + 8 > next) return; next = a - tw(it.sub) / 2; text(a, bottom + 30, it.sub); });
+      var place = function (i) { return left + (i + 0.5) * w; }, items = m.t ? timeAxis(m.t, function (t) { return place(m.t.indexOf(t)); }, tw, W, m.lang, true) : thinned(count, function (i) { return { x: place(i), s: m.text(i) }; }, tw, W);
+      axisText(items, bottom + 16);
       /* the scale: five steps of the accent from the lowest value to the highest, named by both */
       legend(el, [{ name: short(lo) }].concat(hi > lo ? [0, 1, 2, 3, 4].map(function (l) { return { name: '', key: 'l' + l }; }) : [{ name: '', key: 'l4' }], hi > lo ? [{ name: short(hi) }] : []), 'scale');
       var best = hits.reduce(function (a, q) { return q.v != null && (!a || q.v > a.v) ? q : a; }, null), gone = hits.length - v.length;
@@ -4790,12 +4808,12 @@ S4.register('accordion', function (scope) {
       if (held) svg.focus({ preventScroll: true });
     }
     /* hover, tap, a finger drawn across and the keyboard share one current point; one listener for the whole plot */
-    function wire(find, fill, next, back, jump) {
+    function wire(find, fill, next, back, jump, over0) {
       var cur = -1;
       function point(i, ev) {
         var q = hits[i], same = i === cur; if (!q) return leave();
         if (!same) { cur = i; if (fill && !q.rows) fill(q); hot.textContent = ''; q.hot(); marks.setAttribute('data-dim', ''); }
-        var r = svg.getBoundingClientRect(); show(el, tip, q.head, same ? null : q.rows(), ev || { clientX: r.left + mirror(q.ax), clientY: r.top + q.ay }, same);
+        var r = svg.getBoundingClientRect(); show(el, tip, q.head, same ? null : q.rows(), ev && over0 == null ? ev : { clientX: r.left + mirror(q.ax), clientY: r.top + q.ay }, same, over0 == null ? null : r.top + over0);
       }
       function leave() { if (cur < 0) return; cur = -1; hot.textContent = ''; marks.removeAttribute('data-dim'); hide(tip); }
       var move = function (e) { var r = svg.getBoundingClientRect(); point(find(mirror(e.clientX - r.left), e.clientY - r.top), e); };
@@ -5105,6 +5123,22 @@ S4.register('accordion', function (scope) {
     for (var i = 0; i < texts.length; i++) w = Math.max(w, ctx.measureText(texts[i]).width);
     return Math.ceil(w);
   }
+  /* the width a column needs for what its cells show (GitHub #43): a cell() or a cell with elements in it (a status, an icon, a
+     formatted amount) is drawn, not guessed from its value. The widest texts of each kind of content are drawn in one hidden row
+     of the table itself, so every style is the real one, and read once */
+  function drawnWidth(table, th, htmls) {
+    var kinds = {}, rows = htmls.map(function (h) { h = String(h == null ? '' : h); var t = h.replace(/<[^>]*>/g, ''); return { h: h, n: t.length, k: h.replace(/>[^<]*|"[^"]*"/g, '').slice(0, 200) }; });
+    rows.sort(function (a, b) { return b.n - a.n; });
+    var pick = rows.filter(function (r) { kinds[r.k] = (kinds[r.k] || 0) + 1; return kinds[r.k] < 7; }).slice(0, 60);
+    if (!pick.length) return 0;
+    var tr = document.createElement('tr'), num = isNum(th) ? ' class="s4-num"' : '';
+    tr.style.visibility = 'hidden';
+    tr.innerHTML = '<td' + num + '>' + pick.map(function (r) { return '<div style="inline-size:max-content;white-space:nowrap">' + r.h + '</div>'; }).join('') + '</td>';
+    var body = table.tBodies[0]; body.appendChild(tr);
+    var cs = getComputedStyle(tr.cells[0]), w = slice(tr.cells[0].children).reduce(function (a, d) { return Math.max(a, d.getBoundingClientRect().width); }, 0) + parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
+    tr.remove();
+    return Math.ceil(w) + 2;
+  }
 
   /* ======================= columns: resize, pin, order, hide (any table) ======================= */
   function Columns(table) {
@@ -5298,10 +5332,12 @@ S4.register('accordion', function (scope) {
     /* fit: the widest value (from the data when there is data, otherwise the cells), plus the header and padding */
     fit: function (field) {
       var c = this.col(field); if (!c) return;
-      var texts = this.texts ? this.texts(field) : slice(this.table.querySelectorAll('tbody tr')).map(function (tr) { var cell = tr.cells[c.th.cellIndex]; return cell ? cell.textContent.trim() : ''; });
+      var cells = this.texts ? [] : slice(this.table.querySelectorAll('tbody tr')).map(function (tr) { return tr.cells[c.th.cellIndex]; }).filter(Boolean);
+      var html = this.shown ? this.shown(field) : cells.some(function (x) { return x.firstElementChild; }) ? cells.map(function (x) { return x.innerHTML; }) : null;
+      var texts = html ? [] : this.texts ? this.texts(field) : cells.map(function (x) { return x.textContent.trim(); });
       var body = this.table.querySelector('tbody td') || c.th;
       var w = Math.max(textWidth(texts, body), textWidth([c.label], c.th) + (c.th.hasAttribute('aria-sort') ? 24 : 0)) + 32 + 16;
-      this.width(field, w);
+      this.width(field, html ? Math.max(w, drawnWidth(this.table, c.th, html)) : w);
     },
     hide: function (field, hidden) {
       var c = this.col(field); if (!c || c.kind !== 'field') return;
@@ -5382,6 +5418,7 @@ S4.register('accordion', function (scope) {
     if (table._s4mo) table._s4mo.disconnect();
     this.c = S4.tableColumns(table);
     this.c.texts = function (field) { var col = self.c.col(field), f = formatter(col.th.getAttribute('data-format')); return self.view.map(function (i) { return f(self.rows[i][field]); }); };
+    this.c.shown = function (field) { var c = self.c.col(field), f = self.opts.cell && self.opts.cell[field]; return f && !c.th.hasAttribute('data-edit') ? self.view.map(function (i) { return f(self.rows[i][field], self.rows[i]); }) : null; };
     this.c.onChange = function () { self.draw(true); };
     this.c.onLayout = function () { if (self.edgeKey !== self.c.edgeKey) { self.edgeKey = self.c.edgeKey; if (self.loaded) self.draw(true); } else self.schedule(); };
     this.idKey = this.opts.id || 'id';
@@ -5422,8 +5459,8 @@ S4.register('accordion', function (scope) {
       this.c.cols.forEach(function (c) {
         if (c.width) return;
         if (c.kind !== 'field') { c.width = 52; return; }
-        var f = formatter(c.th.getAttribute('data-format')), custom = self.opts.cell && self.opts.cell[c.field];
-        var data = textWidth(sample.map(function (r) { return f(r[c.field]); }), self.table) + (custom ? 24 : 0) + (c.th.hasAttribute('data-edit') ? 16 : 0);
+        var f = formatter(c.th.getAttribute('data-format')), edit = c.th.hasAttribute('data-edit'), custom = !edit && self.opts.cell && self.opts.cell[c.field];
+        var data = custom ? drawnWidth(self.table, c.th, sample.map(function (r) { return custom(r[c.field], r); })) - pad : textWidth(sample.map(function (r) { return f(r[c.field]); }), self.table) + (edit ? 16 : 0);
         var touch = window.matchMedia && matchMedia('(hover: none)').matches;
         var head = textWidth([c.label], c.th) + (c.th.hasAttribute('aria-sort') ? 24 : 0) + (touch && self.table.hasAttribute('data-column-menu') ? 36 : 0);
         c.width = Math.round(Math.min(320, Math.max(self.c.min(c), data, head) + pad));

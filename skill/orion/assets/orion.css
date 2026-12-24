@@ -6792,6 +6792,7 @@
     letter-spacing: var(--md-sys-typescale-body-medium-tracking);
     font-weight: var(--md-sys-typescale-body-medium-weight);
   }
+  .s4-chart-title > .s4-chart-subtitle { margin-inline-end: calc(var(--s4-space-16) * -1); }
   .s4-chart-note { font-size: var(--md-sys-typescale-body-small-size); line-height: var(--md-sys-typescale-body-small-line-height); }
 
   .s4-chart-plot { position: relative; min-inline-size: 0; line-height: 0; }
@@ -6845,6 +6846,7 @@
   .s4-chart-grid { stroke-opacity: 0.5; }
   .s4-chart-cross { fill: none; stroke: var(--md-sys-color-outline); stroke-width: 1; }
   .s4-chart-ref { fill: none; stroke: var(--md-sys-color-on-surface); stroke-width: 1.5; stroke-dasharray: 5 4; }   /* the only dashed line on a chart: a line somebody drew, not a grid */
+  .s4-chart-halo { fill: none; stroke: var(--_on); stroke-width: 4; }
   .s4-chart-band { fill: var(--md-sys-color-on-surface); opacity: 0.07; }
   .s4-chart-marks { transition: opacity var(--s4-motion-state); }
   .s4-chart-marks[data-dim]:not([data-line]) { opacity: 0.45; }   /* the point being read stands at full strength on top */
@@ -6871,7 +6873,8 @@
   .s4-chart-legend { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s4-space-1) var(--s4-space-4); margin: 0; padding: 0; list-style: none; color: var(--md-sys-color-on-surface-variant); font-family: var(--md-sys-typescale-label-medium-font); font-size: var(--md-sys-typescale-label-medium-size); line-height: var(--md-sys-typescale-label-medium-line-height); font-weight: var(--md-sys-typescale-body-small-weight); }
   .s4-chart-legend > li { display: inline-flex; align-items: center; gap: var(--s4-space-2); }
   .s4-chart-key { inline-size: var(--s4-space-2); block-size: var(--s4-space-2); border-radius: var(--md-sys-shape-corner-extra-small); background: var(--_s); flex: none; }
-  svg.s4-chart-key { inline-size: var(--s4-space-3); block-size: var(--s4-space-3); background: none; fill: var(--_s); }
+  svg.s4-chart-key { inline-size: var(--s4-space-3); block-size: var(--s4-space-3); background: none; }
+  svg.s4-chart-key > path { fill: var(--_s); }
   .s4-chart[data-drawn="line"] > .s4-chart-legend .s4-chart-key { inline-size: var(--s4-space-3); block-size: calc(var(--s4-space-1) / 2); }   /* a line's key is a line */
   .s4-chart-legend[data-kind="scale"] { gap: calc(var(--s4-space-1) / 2); }
   .s4-chart-legend[data-kind="scale"] .s4-chart-key { inline-size: var(--s4-space-4); block-size: var(--s4-space-3); }
@@ -6879,14 +6882,14 @@
   .s4-chart-legend[data-kind="scale"] > li:last-child:not(:has(.s4-chart-key)) { margin-inline-start: var(--s4-space-1); }
 
   /* a donut's parts are a small table: name, amount, share; beside the ring when there is room, under it when there is not */
-  .s4-chart-legend[data-kind="parts"] { display: grid; grid-template-columns: 1fr auto auto; gap: 0; order: 1; font-size: var(--md-sys-typescale-body-small-size); line-height: var(--md-sys-typescale-body-small-line-height); }
-  .s4-chart-legend[data-kind="parts"] > li { display: grid; grid-template-columns: subgrid; grid-column: 1 / -1; column-gap: var(--s4-space-4); align-items: baseline; padding-block: var(--s4-space-2); }
+  .s4-chart-legend[data-kind="parts"] { display: grid; grid-template-columns: auto 1fr auto auto; gap: 0; order: 1; font-size: var(--md-sys-typescale-body-small-size); line-height: var(--md-sys-typescale-body-small-line-height); }
+  .s4-chart-legend[data-kind="parts"] > li { display: grid; grid-template-columns: subgrid; grid-column: 1 / -1; column-gap: 0; align-items: center; padding-block: var(--s4-space-2); }
   .s4-chart-legend[data-kind="parts"] > li + li { border-block-start: var(--s4-size-hairline) solid color-mix(in srgb, var(--md-sys-color-outline-variant) 50%, transparent); }
-  .s4-chart-legend[data-kind="parts"] .s4-chart-key { display: none; }
+  .s4-chart-legend[data-kind="parts"] .s4-chart-key { margin-inline-end: var(--s4-space-3); }
   .s4-chart-legend[data-kind="parts"] .s4-chart-name { color: var(--md-sys-color-on-surface); font-size: inherit; }
-  .s4-chart-legend[data-kind="parts"] b { text-align: end; font-weight: var(--md-sys-typescale-label-large-weight); color: var(--md-sys-color-on-surface); }
+  .s4-chart-legend[data-kind="parts"] b { margin-inline-start: var(--s4-space-4); text-align: end; font-weight: var(--md-sys-typescale-label-large-weight); color: var(--md-sys-color-on-surface); }
   .s4-chart-legend[data-kind="parts"] b + b { font-weight: var(--md-sys-typescale-body-small-weight); color: var(--md-sys-color-on-surface-variant); }
-  .s4-chart[data-drawn="donut"] > .s4-chart-plot { display: grid; justify-content: center; }
+  .s4-chart[data-drawn="donut"]:not([data-table]) > .s4-chart-plot { display: grid; justify-content: center; }
   .s4-chart[data-side]:not([data-table]) { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: var(--s4-space-8); }
   .s4-chart[data-side] > * { grid-column: 1 / -1; }
   .s4-chart[data-side] > .s4-chart-plot { grid-column: 1; }
