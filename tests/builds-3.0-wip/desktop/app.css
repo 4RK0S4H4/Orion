@@ -215,5 +215,6 @@ html { --md-ref-typeface-brand: "Martian Mono", ui-monospace, "SF Mono", Consola
 @container s4-app (width >= 600px) { .sy-phone-bar { display: none; } }
 
 /* Orion defect, worked round here and logged: the shortcut on the palette's lit row kept the glass's pale ink on the pale
-   fill, 1.1 to 1 */
+   fill, about 1.2 to 1 */
 .s4-palette [aria-selected="true"] .s4-kbd { color: inherit; background: color-mix(in srgb, currentColor 12%, transparent); }
+.sy-grid-states .s4-empty { align-content: center; }

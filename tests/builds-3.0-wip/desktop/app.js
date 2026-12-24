@@ -189,9 +189,10 @@ wrap.addEventListener('focusin', function (e) {
   if (e.target === tr) { cur.id = tr.dataset.id; goto(+tr.dataset.n, cur.c); }
 });
 wrap.addEventListener('focusout', function (e) { if (editing && e.target === editing.input) setTimeout(function () { if (editing && document.activeElement !== editing.input) { if (!commit()) { stopEdit(); describe(); } } }); });
-wrap.addEventListener('mousedown', function (e) { var td = e.target.closest('tbody td[data-c]'); if (!td || editing && td.contains(editing.input)) return; e.preventDefault(); if (editing && !commit()) return; cur.id = td.parentNode.dataset.id; goto(+td.parentNode.dataset.n, COL[td.dataset.c]); });
+wrap.addEventListener('mousedown', function (e) { var td = e.target.closest('tbody td[data-c]'); if (!td || editing && td.contains(editing.input)) return; e.preventDefault(); if (editing && !commit()) return; cur.id = td.parentNode.dataset.id; if (narrow()) return;   /* a phone's tap opens the train (below); moving the grid under the finger would lose the tap */
+  goto(+td.parentNode.dataset.n, COL[td.dataset.c]); });
 wrap.addEventListener('dblclick', function (e) { if (e.target.closest('tbody td')) startEdit(); });
-wrap.addEventListener('click', function (e) { if (e.target.closest('tbody')) { e.stopPropagation(); if (narrow() && !editing && e.target.closest('tr[data-id]')) showTrain(); } }, true);
+wrap.addEventListener('click', function (e) { if (e.target.closest('tbody')) { e.stopPropagation(); var tr = e.target.closest('tr[data-id]'); if (narrow() && !editing && tr) { pick(tr.dataset.id); showTrain(); } } }, true);
 
 /* ================= changing things ================= */
 function change(s, act, text, field, quiet) {
@@ -201,7 +202,9 @@ function change(s, act, text, field, quiet) {
   if (!quiet) note('you', text);
   after(s);
 }
-function after(s) { S.version++; T.update(s.id, rowOf(s), true); recount(); if (S.sel === s.id) drawTrain(); drawWall(); describe(); S4.commands.refresh(); }
+/* the cell itself paints first; what follows from it (conflicts, the wall, the inspector, the log) comes in the next frame */
+function after(s) { S.version++; T.update(s.id, rowOf(s), true); describe(); later(ripple); }
+function ripple() { recount(); drawTrain(); drawWall(); drawLog(); S4.commands.refresh(); }
 function undo() {
   if (editing) stopEdit();
   var u = S.undo.pop(); if (!u) return; var s = byId[u.id]; Sim.put(s, u.before); S.mine[u.id] = u.hadMine; S.redo.push(u);
@@ -269,7 +272,7 @@ function take(k) {
   var s = w.s, n = S.clashes.length, field = /Platform/.test(w.text) ? 'plat' : null;
   if (S.ahead) look(0);
   change(s, function () { Sim.put(s, w.next); }, w.text.replace(/^Hold/, 'Held').replace(/^Move/, 'Moved').replace(' Min ', ' min ').replace(' to P', ' to p').replace(/platform/, 'Platform'), field);
-  pick(s.id);
+  ripple(); pick(s.id);
   S4.snackbar({ text: S.undo[S.undo.length - 1].text + '. ' + (S.clashes.length ? S.clashes.length + ' to go' : 'Clear for an hour'), action: 'Undo', onAction: undo });
 }
 $('clashes').addEventListener('click', function (e) {
@@ -305,7 +308,7 @@ function blockAt(s, q) {
   var m = mains[d]; for (var i = 0; i < m.length; i++) if (u >= m[i][2] && u <= m[i][0]) return m[i][1]; return null;
 }
 function layout() {
-  var r = $('line').getBoundingClientRect(); if (!r.width) return; box.w = r.width; box.h = r.height; box.tall = r.width < 620;
+  var r = $('line').getBoundingClientRect(); if (!r.width) return; box.w = r.width; box.h = r.height; box.tall = r.height > r.width * 0.8;
   box.k = box.tall ? Math.min(26, r.width / 15.4) : 22; box.cy = 5.75 * 22; box.cx = r.width * 0.465;
   svg.setAttribute('viewBox', '0 0 ' + box.w + ' ' + box.h);
   var slabs = [1, 2, 3, 4, 5].map(function (p) { var v = p - 3, a = L.THROAT[1], b = L.THROAT[2], x = Math.min(X(a, v), X(b, v)), y = Math.min(Y(a, v), Y(b, v)); return box.tall ? '<rect class="sy-slab" x="' + (x - 10) + '" y="' + y + '" width="20" height="' + (b - a) * box.h + '" rx="6"/>' : '<rect class="sy-slab" x="' + x + '" y="' + (y - 10) + '" width="' + (b - a) * box.w + '" height="20" rx="7"/>'; }).join('');
@@ -315,7 +318,7 @@ function layout() {
   var ps = svg.querySelectorAll('path'); blocks.forEach(function (b, i) { b.el = ps[i]; if (b.lit) b.el.setAttribute('data-lit', b.lit); });
   /* names stand beside the line, clear of every track a train can be on */
   var N = box.tall ? [['TBY', 0, 3.2], ['KEB', 0, 3.2], ['CWR', 0, 3.2], ['MAR', -0.04, 3.2], ['OSD', 0.05, 3.2], ['SLM', 0, 3.2], ['HEX', -0.085, -7], ['FGT', 0.025, -5.4]] : [['TBY', 0, 1.35], ['KEB', 0, 1.35], ['CWR', 0, 2.6], ['MAR', 0.012, 1.05], ['OSD', 0, 1.05], ['SLM', 0, 1.35], ['HEX', 0, -3.05], ['FGT', -0.01, -3.55], ['YRD', 0.05, 3.2]];
-  $('marks').innerHTML = N.map(function (m) { var p = P[m[0]], u = p.u + m[1], x = box.tall ? box.cx + m[2] * box.k : u * box.w, y = box.tall ? u * box.h - 9 : Y(u, m[2]); return '<span class="s4-label-large' + (m[0] === 'CWR' ? ' s4-emphasized' : '') + '"' + (box.tall || m[0] === 'YRD' ? ' data-at="start"' : '') + ' style="left:' + x.toFixed(1) + 'px;top:' + y.toFixed(1) + 'px">' + p.name + '</span>'; }).join('') +
+  $('marks').innerHTML = N.map(function (m) { var p = P[m[0]], u = p.u + m[1], x = box.tall ? box.cx + m[2] * box.k : Math.max(34, Math.min(box.w - 38, u * box.w)), y = box.tall ? u * box.h - 9 : Y(u, m[2]); return '<span class="s4-label-large' + (m[0] === 'CWR' ? ' s4-emphasized' : '') + '"' + (box.tall || m[0] === 'YRD' ? ' data-at="start"' : '') + ' style="left:' + x.toFixed(1) + 'px;top:' + y.toFixed(1) + 'px">' + p.name + '</span>'; }).join('') +
     [1, 2, 3, 4, 5].map(function (p) { var u = L.THROAT[1] + 0.012, v = p - 3; return '<span class="sy-pno sy-mono s4-label-medium" style="left:' + (box.tall ? X(0, v) : X(u, v)).toFixed(1) + 'px;top:' + (box.tall ? Y(L.THROAT[2] - 0.014, v) : Y(u, v)).toFixed(1) + 'px">' + p + '</span>'; }).join('');
   drawWall(); drawRuler();
 }
@@ -323,13 +326,16 @@ var marks = {}, near = [], nearAt = -99;
 function drawWall() {
   if (!box.w) return; var t = S.now + S.ahead;
   if (Math.abs(t - nearAt) > 1 || drawWall.v !== S.version) { near = list.filter(function (s) { return s.e[0].a < t + 6 && s.e[s.e.length - 1].d > t - 4; }); nearAt = t; drawWall.v = S.version; }
-  var lit = {}, seen = {}, i;
+  var lit = {}, seen = {}, set = [], i;
   for (i = 0; i < near.length; i++) {
     var s = near[i], q = Sim.where(s, t, box.tall); if (!q) continue; seen[s.id] = 1;
     var clash = !!bad[s.id], b = blockAt(s, q), n = Sim.where(s, t + 1.4, box.tall), nb = n && blockAt(s, n);
     if (nb && nb !== b && !lit[nb.id]) lit[nb.id] = 'set'; if (b) lit[b.id] = clash || lit[b.id] === 'clash' ? 'clash' : 'on';
     var m = marks[s.id] || (marks[s.id] = mark(s)), x = X(q.u, q.v), y = Y(q.u, q.v), l = Sim.late(s, q.i);
     if (box.tall) { var out = q.u < 0.29 ? 1 : q.u < 0.335 ? (0.335 - q.u) / 0.045 : q.u < 0.505 ? 0 : q.u < 0.55 ? (q.u - 0.505) / 0.045 : 1; if (s.dir === 'N' || s.dir === 'S') out = q.u > 0.64 && q.u < 0.74 ? 0.35 : 0; x = Math.max(m.wide / 2 + 4, x + (s.dir === 'E' || s.dir === 'N' ? -1 : 1) * out * (m.wide / 2 + 2)); }
+    /* two trains in one place is the thing to see: the second steps aside so both numbers can be read */
+    for (var g = 0; g < set.length; g++) if (Math.abs(set[g][0] - x) < (set[g][2] + m.wide) / 2 && Math.abs(set[g][1] - y) < 16) { y = set[g][1] + (s.dir === 'E' || s.dir === 'N' ? -19 : 19); break; }
+    set.push([x, y, m.wide]);
     var tf = 'translate(' + (x - m.wide / 2).toFixed(1) + 'px,' + (y - 9).toFixed(1) + 'px)'; if (m.tf !== tf) m.el.style.transform = m.tf = tf; m.x = x; m.y = y;
     var k = l >= 3 ? '+' + l : '', sig = k + clash + (S.sel === s.id);
     if (m.sig !== sig) { m.sig = sig; m.el.innerHTML = s.id + (k ? '<span>' + k + '</span>' : ''); flag(m.el, 'data-late', l >= 3); flag(m.el, 'data-clash', clash); m.el.setAttribute('aria-pressed', S.sel === s.id); m.el.setAttribute('aria-label', s.id + ', ' + Sim.KINDS[s.kind].word + ' to ' + ends(s) + (l > 0 ? ', ' + mins(l) + ' late' : ', on time') + (clash ? ', in conflict' : '')); m.wide = m.el.offsetWidth; }
@@ -343,9 +349,10 @@ var pinSig = '';
 function drawPins() {   /* where the next conflicts will happen, on the track itself */
   var sig = S.version + '|' + S.clashes.map(function (c) { return c.key; }).join() + S.open + box.w + (S.ahead ? 1 : 0); if (sig === pinSig) return; pinSig = sig; var used = [];
   $('pins').innerHTML = S.ahead ? '' : S.clashes.slice(0, 6).map(function (c) {
+    if (!box.tall && box.w < 760 && c.key !== S.open) return '';   /* a narrow window has room for one; the rest are on the ruler */
     var q = Sim.where(c.y, c.t, box.tall) || Sim.where(c.x, c.t, box.tall); if (!q) return ''; var up = c.y.dir === 'E' || c.y.dir === 'N', x = X(q.u, q.v), y = Y(q.u, q.v);
     var br = c.y.dir === 'N' || c.y.dir === 'S', dx = q.u > 0.88 ? -72 : 64, dy = 0;
-    if (box.tall) { x = br && c.type !== 'platform' ? 36 : box.cx + 3.2 * box.k + 28; y = br && c.type !== 'platform' ? 0.77 * box.h : y + (c.type === 'platform' ? 8 : q.u > 0.9 ? -32 : 21); dx = 0; dy = q.u > 0.9 ? -21 : 21; }
+    if (box.tall) { x = br && c.type !== 'platform' ? 36 : box.cx + 3.2 * box.k + 28; y = br && c.type !== 'platform' ? 0.77 * box.h : y + (c.type === 'platform' ? 8 : q.u > 0.9 ? -54 : 21); dx = 0; dy = q.u > 0.9 ? -21 : 21; }
     else if (c.type === 'platform') { x = X(0.478, 0); dx = 62; }                      /* in the platform, behind the train */
     else if (br) { y = Y(0, -2.72); x += 62; }                                         /* beside the names, off every track */
     else if (up) { y -= 21; } else { y = Y(0, 1.72); x += dx; }
@@ -437,7 +444,7 @@ $('to-plan').addEventListener('click', function () { cur.id = S.sel; plan(); });
 $('plats').addEventListener('s4-change', function (e) { var s = byId[S.sel], no = setPlat(s, +e.detail.value); if (no) { S4.buttonGroup.set($('plats'), String(s.plat)); S4.snackbar(no); say(no, true); } });
 
 /* ================= the log ================= */
-function note(kind, textIn, id) { S.log.push({ t: S.now, kind: kind, text: textIn, id: id }); drawLog(); }
+function note(kind, textIn, id) { S.log.push({ t: S.now, kind: kind, text: textIn, id: id }); later(drawLog); }
 function lineOf(l) { return l.kind === 'delay' ? l.id + ' lost ' + l.by + ' min. ' + l.text + '.' : l.text + '.'; }
 function drawLog() {
   var all = S.log, ol = $('log'), n = all.length;
