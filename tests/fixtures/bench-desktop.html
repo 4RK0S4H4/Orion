@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en" data-density="compact" data-type-text="system" data-energy="calm">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Slipway (Speed Benchmark)</title>
+<!-- Not a template: the page tests/desktop-speed.mjs measures. A boatyard's job desk with everything a grown desktop app
+     keeps in the page at once: eight screens (seven hidden), a list with its detail, three tables of real rows, a form,
+     an inspector, a status bar with a clock, the palette: about 9,000 elements. Its script does what an app does when a row
+     opens (writes the detail, the bar's title, the status bar and a count). All names and numbers are invented and made
+     by a fixed sequence, so every run draws the same page. ?bad adds the two rules that make it slow again (:has() on the
+     shell and on table rows) and must fail the budgets. -->
+<link rel="stylesheet" href="../../components/orion.min.css">
+<style>
+  .bx-detail { display: grid; gap: var(--s4-space-4); align-content: start; }
+  .bx-head { display: flex; align-items: center; gap: var(--s4-space-3); }
+  .bx-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--s4-space-4); }
+</style>
+</head>
+<body>
+<div class="s4-app" data-window id="app">
+  <header class="s4-titlebar">
+    <div class="s4-menubar" aria-label="Application" data-menus="main"></div>
+    <span class="s4-titlebar-title" id="title">Slipway</span>
+    <button class="s4-icon-button" type="button" aria-label="Search and Commands" data-palette><span class="s4-icon" data-icon="search"></span></button>
+  </header>
+  <nav class="s4-nav-rail" aria-label="Slipway" data-expanded>
+    <div class="s4-nav-rail-header"><button class="s4-icon-button" type="button" data-rail-toggle aria-expanded="true" aria-label="Collapse Sidebar"><span class="s4-icon" data-icon="menu"></span></button></div>
+    <div class="s4-nav-rail-items" id="nav"></div>
+  </nav>
+  <div class="s4-app-body">
+    <header class="s4-top-app-bar"><div class="s4-app-bar-title-group"><h1 class="s4-app-bar-title">Jobs</h1></div>
+      <div class="s4-app-bar-actions"><button class="s4-icon-button" type="button" aria-label="Print" data-tooltip="Print"><span class="s4-icon" data-icon="print"></span></button></div></header>
+    <main class="s4-content" data-width="full" id="views"></main>
+  </div>
+  <aside class="s4-inspector" aria-label="Inspector" id="inspector"><div class="s4-inspector-header"><h2 class="s4-inspector-title">Boat</h2></div><div class="s4-inspector-content"><dl class="s4-dl" id="facts"></dl></div></aside>
+  <footer class="s4-statusbar"><span class="s4-statusbar-item" id="sb-open">No job open</span><span class="s4-statusbar-item" id="sb-seen">0 seen today</span><span class="s4-statusbar-item" id="sb-tide">High water 14:20</span></footer>
+</div>
+<script src="../../components/assets/icons.js"></script>
+<script src="../../components/orion.min.js"></script>
+<script>
+(function () {
+  if (/[?&]bad\b/.test(location.search)) document.head.insertAdjacentHTML('beforeend', '<style>.s4-app:has(.s4-list-item[aria-selected="true"]) .s4-list-item .s4-list-headline { letter-spacing: .001em } .s4-app:has(.s4-view[data-view="jobs"]:not([hidden])) :is(td, th, .s4-icon, .s4-nav-item) { word-spacing: .001em } .s4-table tbody tr:has(+ tr[aria-selected="true"]) > :is(td, th) { word-spacing: .001em } .s4-app:not(:has(dialog[open])) :is(td, .s4-list-item, .s4-icon) { outline-offset: 1px }</style>');
+  var seed = 7, rnd = function (n) { seed = (seed * 16807) % 2147483647; return seed % n; }, of = function (a) { return a[rnd(a.length)]; }, $ = function (id) { return document.getElementById(id); }, rep = function (n, f) { var s = ''; for (var i = 0; i < n; i++) s += f(i); return s; };
+  var BOAT = ['Heron', 'Mirabel', 'Kittiwake', 'Old Tom', 'Saltmarsh', 'Pipit', 'Tern', 'Curlew', 'Marguerite', 'Bluebell', 'Dab', 'Osprey'], OWNER = ['R. Aldous', 'M. Penhale', 'J. Osei', 'K. Lindqvist', 'T. Marsh', 'S. Whitlock', 'A. Ferreira'], WORK = ['Replank the port quarter', 'Rewire the wheelhouse', 'Slip and antifoul', 'New standing rigging', 'Rebuild the gearbox', 'Refit the galley', 'Caulk the deck', 'Survey before sale'], STATE = [['Waiting', ''], ['On the Slip', 'primary'], ['Needs Parts', 'error'], ['Done', 'success']];
+  var icon = function (n) { return '<span class="s4-icon" data-icon="' + n + '"></span>'; }, status = function (s) { return '<span class="s4-status"' + (s[1] ? ' data-tone="' + s[1] + '"' : '') + '>' + s[0] + '</span>'; }, money = function () { return (rnd(900000) / 100).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }, day = function () { return (1 + rnd(28)) + ' ' + of(['Mar', 'Apr', 'May', 'Jun']); };
+  var VIEWS = [['jobs', 'Jobs', 'list'], ['orders', 'Orders', 'inbox'], ['hours', 'Hours', 'history'], ['parts', 'Parts', 'folder'], ['boats', 'Boats', 'globe'], ['notes', 'Notes', 'document'], ['yard', 'Yard', 'home'], ['settings', 'Settings', 'settings']];
+  $('nav').innerHTML = VIEWS.map(function (v, i) { return '<a class="s4-nav-item" href="#' + v[0] + '" data-view="' + v[0] + '"' + (i ? '' : ' aria-current="page"') + '><span class="s4-nav-indicator"><span class="s4-badge-host">' + icon(v[2]) + (i && i < 4 ? '<span class="s4-badge">' + i * 3 + '</span>' : '') + '</span></span><span class="s4-nav-label">' + v[1] + '</span></a>'; }).join('');
+  var row = function (i, icons) { return '<li role="none"><div class="s4-list-item" role="option" aria-selected="' + (i === 0) + '" data-value="' + i + '"' + (icons ? ' data-split-open' : '') + '><span class="s4-list-leading">' + icon(of(['document', 'folder', 'edit', 'home'])) + '</span><span class="s4-list-content"><span class="s4-list-headline">' + of(WORK) + '</span><span class="s4-list-supporting">' + of(BOAT) + ' for ' + of(OWNER) + '</span></span><span class="s4-list-trailing">' + status(of(STATE)) + '<span class="s4-num">' + money() + '</span></span></div></li>'; };
+  var table = function (name, cols, n, opt) {
+    return '<div class="s4-table-wrap" data-sticky' + (opt.id ? ' id="' + opt.id + '"' : '') + '><table class="s4-table"' + (opt.attrs || '') + '><caption>' + name + '</caption><thead><tr>' + (opt.check ? '<th scope="col" data-check><label class="s4-checkbox"><input type="checkbox" aria-label="Select All"><span class="s4-checkbox-box"></span></label></th>' : '') + cols.map(function (c, i) { return '<th scope="col"' + (i ? '' : ' data-primary') + (c[1] === 'num' ? ' class="s4-num"' : '') + ' aria-sort="none"><button type="button" class="s4-table-sort">' + c[0] + icon('chevron-down') + '</button></th>'; }).join('') + '</tr></thead><tbody>' +
+      rep(n, function (r) { return '<tr tabindex="0">' + (opt.check ? '<td data-check><label class="s4-checkbox"><input type="checkbox" aria-label="Select Row ' + r + '"><span class="s4-checkbox-box"></span></label></td>' : '') + cols.map(function (c) { return '<td' + (c[1] === 'num' ? ' class="s4-num"' : '') + '>' + ({ num: money, day: day, boat: function () { return of(BOAT); }, owner: function () { return of(OWNER); }, work: function () { return of(WORK); }, state: function () { return status(of(STATE)); }, id: function () { return 'SW-' + (1000 + r); } })[c[1]]() + '</td>'; }).join('') + '</tr>'; }) + '</tbody></table></div>';
+  };
+  var view = function (id, inner) { var v = VIEWS.filter(function (x) { return x[0] === id; })[0]; return '<section class="s4-view" data-view="' + id + '" data-title="' + v[1] + '"' + (id === 'jobs' ? '' : ' hidden') + '>' + inner + '</section>'; };
+  var field = function (i) { return '<div class="s4-text-field"><input id="f' + i + '" value="' + of(BOAT) + '"><label for="f' + i + '">' + of(['Berth', 'Length', 'Draft', 'Insurer', 'Mooring']) + ' ' + (i + 1) + '</label></div>'; };
+  $('views').innerHTML =
+    view('jobs', '<div class="s4-split" id="split" data-detail-title="Job"><section class="s4-split-pane s4-stack" aria-label="Jobs"><div class="s4-search" role="search" data-filter="#jobs">' + icon('search') + '<input class="s4-search-input" id="find" type="search" placeholder="Filter Jobs" aria-label="Filter Jobs"></div><ul class="s4-list" id="jobs" role="listbox" aria-label="Jobs">' + rep(70, function (i) { return row(i, true); }) + '</ul></section><section class="s4-split-pane" data-sticky aria-label="Job"><article class="bx-detail" id="detail"></article></section></div>') +
+    view('orders', table('Orders', [['Order', 'id'], ['Boat', 'boat'], ['Owner', 'owner'], ['Work', 'work'], ['State', 'state'], ['Placed', 'day'], ['Due', 'day'], ['Quoted', 'num'], ['Spent', 'num'], ['Left', 'num']], 160, { id: 'orders' })) +
+    view('hours', table('Hours', [['Day', 'day'], ['Shipwright', 'owner'], ['Boat', 'boat'], ['Work', 'work'], ['Hours', 'num'], ['Cost', 'num']], 140, { id: 'hours', check: true })) +
+    view('parts', '<ul class="s4-list" id="parts" aria-label="Parts" data-dividers>' + rep(80, function (i) { return row(i); }).replace(/ role="(none|option)"| aria-selected="\w+"/g, '') + '</ul>') +
+    view('boats', table('Boats', [['Boat', 'boat'], ['Owner', 'owner'], ['State', 'state'], ['Arrived', 'day'], ['Fees', 'num']], 120, { id: 'boats' })) +
+    view('notes', rep(30, function (i) { return '<article class="s4-card"><h2 class="s4-title-medium">' + of(BOAT) + '</h2><p class="s4-body-medium">' + of(WORK) + ' before ' + day() + '.</p><div class="s4-row"><button class="s4-button" type="button" data-variant="tonal">' + icon('edit') + 'Edit</button><button class="s4-icon-button" type="button" aria-label="More">' + icon('more-vert') + '</button></div></article>'; })) +
+    view('yard', '<div class="bx-form">' + rep(24, field) + '</div>') +
+    view('settings', '<ul class="s4-list" aria-label="Settings">' + rep(14, function (i) { return '<li><label class="s4-list-item"><span class="s4-list-content"><span class="s4-list-headline">' + of(WORK) + ' ' + i + '</span></span><span class="s4-list-trailing"><span class="s4-switch"><input type="checkbox" role="switch"><span class="s4-switch-track"><span class="s4-switch-handle"></span></span></span></span></label></li>'; }) + '</ul>');
+
+  /* what an app does when a row opens */
+  var seen = 0;
+  function open(item) {
+    var n = +item.dataset.value; seed = 1000 + n; seen++;
+    var head = item.querySelector('.s4-list-headline').textContent;
+    $('detail').innerHTML = '<div class="bx-head"><h2 class="s4-title-large">' + head + '</h2>' + status(of(STATE)) + '</div><div class="s4-row"><button class="s4-button" type="button" data-variant="filled">Start Work</button><button class="s4-button" type="button" data-color="neutral">' + icon('print') + 'Print Card</button><button class="s4-icon-button" type="button" aria-label="More">' + icon('more-vert') + '</button></div><dl class="s4-dl">' + rep(6, function () { return '<div><dt>' + of(['Berth', 'Owner', 'Due', 'Quoted']) + '</dt><dd>' + of(OWNER) + '</dd></div>'; }) + '</dl><ul class="s4-list" aria-label="Steps">' + rep(8, function (i) { return row(i + 1).replace(/ role="(none|option)"| aria-selected="\w+"/g, ''); }) + '</ul>' + table('Parts Used', [['Part', 'work'], ['Day', 'day'], ['Cost', 'num']], 8, {});
+    $('facts').innerHTML = rep(5, function () { return '<div><dt>' + of(['Built', 'Length', 'Hull']) + '</dt><dd>' + of(BOAT) + '</dd></div>'; });
+    $('title').textContent = 'Slipway · ' + head; $('sb-open').textContent = head; $('sb-seen').textContent = seen + ' seen today';
+    document.querySelector('#nav .s4-badge').textContent = 3 + seen % 7;
+  }
+  $('jobs').addEventListener('s4-change', function () { var it = this.querySelector('[aria-selected="true"]'); if (it) open(it); });
+  open($('jobs').querySelector('.s4-list-item')); seen = 0;
+  S4.commands.add(VIEWS.map(function (v) { return { id: 'go.' + v[0], label: 'Go to ' + v[1], group: 'View', icon: v[2], run: function () { S4.app.go($('app'), v[0]); } }; }).concat(WORK.map(function (w, i) { return { id: 'work.' + i, label: w, group: 'Job', icon: 'edit', run: function () {} }; })));
+  S4.commands.menu('main', [{ label: 'View', items: VIEWS.map(function (v) { return 'go.' + v[0]; }) }, { label: 'Job', items: WORK.map(function (w, i) { return 'work.' + i; }) }]);
+  /* the clock writes a word every second */
+  setInterval(function () { var t = 860 + Math.floor(performance.now() / 1000); if (!window.__still) $('sb-tide').firstChild.data = 'High water in ' + (t % 60) + ' min'; }, 1000);
+})();
+</script>
+</body>
+</html>
