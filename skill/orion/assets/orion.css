@@ -1694,18 +1694,18 @@
   }
   /* the words you select, and the words a #:~:text= link points at: the accent's selection tone, secondary-container with its
      own words (decision 0134, the owner's lab answer; decision 0063's pair). In Mono a light gray, in dark the strong neutral's
-     gray; on a soft page (brand.css) a step toward its words, since the tone sits close to that page. It bends 0124's "neutral for what you pick" for selected text only: a passing mark, like the caret. Chromium hands
+     gray; on a soft page (brand.css) a step firmer with words in the text color, since the tone sits close to that page. It bends 0124's "neutral for what you pick" for selected text only: a passing mark, like the caret. Chromium hands
      a highlight down from parent to child, so it is written on the root and on the regions that bring their own theme (a
      universal ::selection that reads a token made every restyle there redo the children too: about 1.5 times the elements
      per tap, round 142's speed probe); Firefox and Safari read it on each element. Separate rules: a browser that does not
      know ::target-text would drop a list that names it. */
   @supports (-webkit-app-region: drag) {
-    :where(:root, [data-theme], [data-accent], [data-surfaces], [data-contrast], body)::selection { background: var(--_s4-sel, var(--md-sys-color-secondary-container)); color: var(--md-sys-color-on-secondary-container); }
-    :where(:root, [data-theme], [data-accent], [data-surfaces], [data-contrast], body)::target-text { background: var(--_s4-sel, var(--md-sys-color-secondary-container)); color: var(--md-sys-color-on-secondary-container); }
+    :where(:root, [data-theme], [data-accent], [data-surfaces], [data-contrast], body)::selection { background: var(--_s4-sel, var(--md-sys-color-secondary-container)); color: var(--_s4-sel-on, var(--md-sys-color-on-secondary-container)); }
+    :where(:root, [data-theme], [data-accent], [data-surfaces], [data-contrast], body)::target-text { background: var(--_s4-sel, var(--md-sys-color-secondary-container)); color: var(--_s4-sel-on, var(--md-sys-color-on-secondary-container)); }
   }
   @supports not (-webkit-app-region: drag) {
-    ::selection { background: var(--_s4-sel, var(--md-sys-color-secondary-container)); color: var(--md-sys-color-on-secondary-container); }
-    ::target-text { background: var(--_s4-sel, var(--md-sys-color-secondary-container)); color: var(--md-sys-color-on-secondary-container); }
+    ::selection { background: var(--_s4-sel, var(--md-sys-color-secondary-container)); color: var(--_s4-sel-on, var(--md-sys-color-on-secondary-container)); }
+    ::target-text { background: var(--_s4-sel, var(--md-sys-color-secondary-container)); color: var(--_s4-sel-on, var(--md-sys-color-on-secondary-container)); }
   }
 
   /* more contrast: what is quiet on purpose (the scrollbar's pill, an empty checkbox or radio, 0143) takes the firm share of the
@@ -2886,11 +2886,12 @@
     --md-sys-color-surface-container-low: light-dark(var(--md-sys-color-surface-container-lowest), var(--_s4-lift));
     --_up: light-dark(var(--md-sys-color-surface-container), var(--md-sys-color-surface-container-low));
     --md-sys-color-surface-container-high: color-mix(in srgb, var(--md-sys-color-on-surface) 6%, var(--_up));   /* the grays for chips, fields, bubbles, pills: a step from the page, as they were from white */
-    --md-sys-color-surface-container-highest: light-dark(color-mix(in srgb, var(--md-sys-color-on-surface) 10%, var(--_up)), color-mix(in srgb, var(--md-sys-color-on-surface) 7%, var(--_up)));
+    --md-sys-color-surface-container-highest: light-dark(color-mix(in srgb, var(--md-sys-color-on-surface) calc(var(--_s4-top, 0.1) * 100%), var(--_up)), color-mix(in srgb, var(--md-sys-color-on-surface) 7%, var(--_up)));
     --_card: var(--md-sys-color-surface-container-low);
     --_field: light-dark(var(--md-sys-color-surface-container-lowest), var(--md-sys-color-surface-container-highest));
     --_field-on: color-mix(in srgb, var(--_field), var(--md-sys-color-surface-container));   /* under the pointer, and while you type */
-    --_s4-sel: color-mix(in srgb, var(--md-sys-color-secondary-container) 88%, var(--md-sys-color-on-secondary-container));   /* selected text a step firmer: the selection tone sits close to a soft page (decision 0134) */
+    --_s4-sel: color-mix(in srgb, var(--md-sys-color-secondary-container) 88%, var(--md-sys-color-on-secondary-container));   /* selected text a step firmer: the selection tone sits close to a soft page (decision 0134); so its words are the text's color; with high contrast, where the pair is inverted, its own */
+    --_s4-sel-on: color-mix(in srgb, var(--md-sys-color-on-surface) calc((62% - var(--_s4-firm, 14%)) / 0.48), var(--md-sys-color-on-secondary-container));
   }
 }
 
@@ -8438,7 +8439,7 @@
     padding: 0 var(--s4-space-2);
     border-radius: var(--s4-shape-chip);
     background: color-mix(in srgb, var(--md-sys-color-on-surface) 10%, transparent);
-    color: var(--md-sys-color-on-surface-variant);
+    color: var(--md-sys-color-on-surface);
     font-family: var(--md-sys-typescale-label-medium-font);
     font-size: var(--md-sys-typescale-label-medium-size);
     line-height: var(--md-sys-typescale-label-medium-line-height);

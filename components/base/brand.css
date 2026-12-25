@@ -192,10 +192,11 @@
     --md-sys-color-surface-container-low: light-dark(var(--md-sys-color-surface-container-lowest), var(--_s4-lift));
     --_up: light-dark(var(--md-sys-color-surface-container), var(--md-sys-color-surface-container-low));
     --md-sys-color-surface-container-high: color-mix(in srgb, var(--md-sys-color-on-surface) 6%, var(--_up));   /* the grays for chips, fields, bubbles, pills: a step from the page, as they were from white */
-    --md-sys-color-surface-container-highest: light-dark(color-mix(in srgb, var(--md-sys-color-on-surface) 10%, var(--_up)), color-mix(in srgb, var(--md-sys-color-on-surface) 7%, var(--_up)));
+    --md-sys-color-surface-container-highest: light-dark(color-mix(in srgb, var(--md-sys-color-on-surface) calc(var(--_s4-top, 0.1) * 100%), var(--_up)), color-mix(in srgb, var(--md-sys-color-on-surface) 7%, var(--_up)));
     --_card: var(--md-sys-color-surface-container-low);
     --_field: light-dark(var(--md-sys-color-surface-container-lowest), var(--md-sys-color-surface-container-highest));
     --_field-on: color-mix(in srgb, var(--_field), var(--md-sys-color-surface-container));   /* under the pointer, and while you type */
-    --_s4-sel: color-mix(in srgb, var(--md-sys-color-secondary-container) 88%, var(--md-sys-color-on-secondary-container));   /* selected text a step firmer: the selection tone sits close to a soft page (decision 0134) */
+    --_s4-sel: color-mix(in srgb, var(--md-sys-color-secondary-container) 88%, var(--md-sys-color-on-secondary-container));   /* selected text a step firmer: the selection tone sits close to a soft page (decision 0134); so its words are the text's color; with high contrast, where the pair is inverted, its own */
+    --_s4-sel-on: color-mix(in srgb, var(--md-sys-color-on-surface) calc((62% - var(--_s4-firm, 14%)) / 0.48), var(--md-sys-color-on-secondary-container));
   }
 }

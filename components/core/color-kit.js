@@ -40,7 +40,8 @@ function colorKit(M, glass) {
        current step and page keep their own roles. */
     var nav = function (o) { o['--s4-color-nav-selected'] = s.primary; o['--s4-color-on-nav-selected'] = tone(dark ? 20 : 90); o['--s4-color-current'] = o['--s4-color-on-current'] = 'initial'; return o; };
     var ser = seriesFor(dark, c, s, tinted), put = function (o) { for (var k in ser) o[k] = ser[k]; return o; };
-    if (tinted) { s['--s4-color-control'] = s.outline; return fabTints(put(nav(s)), c, tone); }
+    /* --_s4-top: on a tinted soft page the firmest gray (chips, fields; brand.css) steps 8%, not 10%, so a chip's words keep 4.5:1 */
+    if (tinted) { s['--s4-color-control'] = s.outline; s['--_s4-top'] = 0.08; return fabTints(put(nav(s)), c, tone); }
     var o = put(nav({})); ACCENT.forEach(function (k) { o[k] = s[k]; });
     o['secondary-container'] = dark ? sel(25, 'Secondary') : sel(90);   /* dark: the quiet secondary tone, a little lighter than the page's panes */
     o['on-secondary-container'] = sel(dark ? 90 : 10);

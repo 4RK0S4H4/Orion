@@ -124,7 +124,7 @@ if (!FROM) {
   /* in the page: a color the browser computes for a CSS color (a token), to compare with what an element paints */
   /* the page draws once before its stylesheet arrives, so every transition starts from the browser's own look: end them */
   const load = async (html) => { await Q.arm(page); await page.setContent(html, { waitUntil: 'load' }); await Q.quiet(page); await page.evaluate(() => document.getAnimations().forEach((a) => a.finish())); };
-  const color = (v) => page.evaluate((v) => { const t = document.createElement('i'); t.style.color = v; document.body.appendChild(t); const c = getComputedStyle(t).color; t.remove(); return c; }, v);
+  const color = (v, painted) => page.evaluate(([v, painted]) => { const t = document.createElement('i'); t.style.color = v; document.body.appendChild(t); const c = getComputedStyle(t).color; t.remove(); if (!painted) return c; const x = document.createElement('canvas').getContext('2d'); x.fillStyle = c; x.fillRect(0, 0, 1, 1); return `rgb(${[...x.getImageData(0, 0, 1, 1).data].slice(0, 3).join(', ')})`; }, [v, painted]);
 
   /* #18: the input is on the box, so a click on the box reaches it (no label in between), and the words still toggle it */
   await load(doc(`<label class="s4-checkbox" id="cb"><input type="checkbox"><span class="s4-checkbox-box"></span>Remind Me</label>
@@ -155,8 +155,8 @@ if (!FROM) {
     <button class="s4-button" data-color="neutral" aria-pressed="true" type="button" id="fp">JE</button>
     <button class="s4-button" data-variant="tonal" aria-pressed="true" type="button" id="ap">JE</button>`));
   const bg = await page.evaluate(() => Object.fromEntries(['np', 'nu', 'fp', 'ap'].map((id) => { const x = document.createElement('canvas').getContext('2d'); x.fillStyle = getComputedStyle(document.getElementById(id)).backgroundColor; x.fillRect(0, 0, 1, 1); return [id, `rgb(${[...x.getImageData(0, 0, 1, 1).data].slice(0, 3).join(', ')})`]; })));   /* as painted: a mixed color is written color(srgb …) */
-  const inv = await color('var(--md-sys-color-inverse-surface)'), hi = await color('var(--md-sys-color-surface-container-highest)');
-  say(bg.np === inv && bg.nu === hi, `a neutral tonal toggle: pressed the inverted neutral pill, unpressed the neutral fill (${bg.np}, ${bg.nu})`);
+  const inv = await color('var(--md-sys-color-inverse-surface)'), hi = await color('var(--md-sys-color-surface-container-highest)', true);
+  say(bg.np === inv && bg.nu === hi, `a neutral tonal toggle: pressed the inverted neutral pill, unpressed the neutral fill (${bg.np}, ${bg.nu}; ${hi})`);
   say(bg.fp === inv && bg.ap === inv, `in Mono the neutral filled toggle and the tonal toggle are the inverted pill too (${bg.fp}, ${bg.ap}; decision 0141)`);
 
   /* #22: no orion.js; a click on the box's padding or the label's row focuses the control, one on the helper text does not */
