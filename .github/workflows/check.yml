@@ -16,4 +16,6 @@ jobs:
           browser: webkit
       - name: probe
         run: |
-          node tests/probe148.mjs webkit
+          node tests/suite.mjs --browser=webkit --no-dials --only=templates/calendar.html 2>&1 | sed 's/^/P| new /' || true
+          git checkout 4e773a22 -- components
+          node tests/suite.mjs --browser=webkit --no-dials --only=templates/calendar.html 2>&1 | sed 's/^/P| old /' || true
