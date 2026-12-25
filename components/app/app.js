@@ -185,20 +185,20 @@
       /* start with only the current destination's view visible */
       var cur = app.querySelector('.s4-nav-item[aria-current="page"][data-view]');
       var list = views(app);
+      /* the view an address without a # means: the current destination as written, else the first view, also when the app starts on a
+         deep link (Back past it goes there) */
+      var home = app._s4home = cur ? cur.dataset.view : list.length ? list[0].dataset.view : '';
       /* deep links: #name in the URL opens that view (reload, shared links); the nav follows */
-      var hash = decodeURIComponent(location.hash.slice(1)).split('/')[0], deep = null;   /* #view or #view/page/id (page.js) */
+      var hash = decodeURIComponent(location.hash.slice(1)).split('/')[0];   /* #view or #view/page/id (page.js) */
       if (hash && find(app, hash)) {
         app.querySelectorAll('.s4-nav-item[data-view]').forEach(function (x) {
           if (x.dataset.view === hash) x.setAttribute('aria-current', 'page'); else x.removeAttribute('aria-current');
         });
-        cur = app.querySelector('.s4-nav-item[aria-current="page"][data-view]');
         var t = find(app, hash).dataset.title;
         var bar = app.querySelector('.s4-top-app-bar .s4-app-bar-title');
         if (t && bar) S4.transition.swap(bar, t);
-        deep = hash;
+        home = hash;
       }
-      /* the view an app started on: the deep link, else the current destination, else the first view */
-      var home = app._s4home = deep || (cur ? cur.dataset.view : list.length ? list[0].dataset.view : '');
       list.forEach(function (v) { v.hidden = v.dataset.view !== home; });
       if (list.length) current(app, home);
       window.addEventListener('hashchange', function () { follow(app); });
