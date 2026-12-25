@@ -173,7 +173,7 @@
   .s4-nav-rail-items > .s4-nav-pill :is(s4-w1, s4-w2, s4-w3) { width: 100%; translate: none; }   /* as wide as the row */
   .s4-nav-rail-items > .s4-nav-pill s4-w1 { translate: var(--_w2); }
   /* the current destination is elsewhere (the footer's Settings): no highlight left behind in the list */
-  .s4-nav-rail-items:not(:has(.s4-nav-item[aria-current]:not([aria-current="false"]))) > .s4-nav-pill { opacity: 0; }
+  .s4-nav-rail-items > .s4-nav-pill[data-s4-none][data-s4-none] { opacity: 0; }   /* data-s4-none: nav-bar.js, with the pill it draws */
   /* its copies (0114) */
   .s4-nav-rail-items > .s4-nav-pill s4-w4 { left: calc(-1 * var(--_pad)); translate: 0 calc(-1 * var(--_wy)); }
   .s4-nav-rail-items > .s4-nav-pill s4-w4 > * { overflow: hidden; }

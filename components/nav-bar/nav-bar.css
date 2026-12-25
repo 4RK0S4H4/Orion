@@ -63,11 +63,11 @@
     --_weight: var(--md-sys-typescale-emphasized-label-medium-weight);
   }
   @container s4-nav-bar (width < 600px) {
-    .s4-nav-bar:not(:has(> .s4-nav-pill)) > .s4-nav-item[aria-current]:not([aria-current="false"]) { --_fg: var(--md-sys-color-on-surface); --_icon-fg: var(--s4-color-on-nav-selected, var(--s4-color-on-current)); }
+    .s4-nav-bar:not([data-s4-pill]) > .s4-nav-item[aria-current]:not([aria-current="false"]) { --_fg: var(--md-sys-color-on-surface); --_icon-fg: var(--s4-color-on-nav-selected, var(--s4-color-on-current)); }
   }
   /* 0114: the real item keeps its color; the highlight's copy changes. Its focus ring is drawn inside the highlight, in the
      highlight's label color: the accent ring on the accent highlight was 1:1 to 1.5:1 (GitHub #33) */
-  :is(.s4-nav-bar, .s4-nav-rail-items):has(> .s4-nav-pill) > .s4-nav-item[aria-current]:not([aria-current="false"]) { --_fg: var(--md-sys-color-on-surface-variant); --_icon-fg: var(--_fg); --s4-focus-ring-color: var(--s4-color-on-nav-selected, var(--s4-color-on-current)); --_ring-offset: calc(-1 * var(--s4-focus-ring-width)); }
+  :is(.s4-nav-bar, .s4-nav-rail-items)[data-s4-pill] > .s4-nav-item[aria-current]:not([aria-current="false"]) { --_fg: var(--md-sys-color-on-surface-variant); --_icon-fg: var(--_fg); --s4-focus-ring-color: var(--s4-color-on-nav-selected, var(--s4-color-on-current)); --_ring-offset: calc(-1 * var(--s4-focus-ring-width)); }
   .s4-nav-indicator {
     position: relative;
     display: inline-grid;
@@ -124,19 +124,19 @@
   @container s4-nav-bar (width < 600px) {
     .s4-nav-bar > * { --_hl-cap: calc(var(--s4-size-nav-indicator-height) / 2); }
   }
-  :is(.s4-nav-bar, .s4-nav-rail-items):has(> .s4-nav-pill) { isolation: isolate; }
+  :is(.s4-nav-bar, .s4-nav-rail-items)[data-s4-pill] { isolation: isolate; }
   /* the bar spans the screen: a spring that overshoots past the last item (lively energy) must not widen the page */
-  .s4-nav-bar:has(> .s4-nav-pill) { overflow-x: auto; scrollbar-width: none; }   /* auto, not clip: at 200% text on a narrow screen whole words fill more than the bar and it scrolls inside itself (issue 78) */
+  .s4-nav-bar[data-s4-pill] { overflow-x: auto; scrollbar-width: none; }   /* auto, not clip: at 200% text on a narrow screen whole words fill more than the bar and it scrolls inside itself (issue 78) */
   /* not a stack of its own (the shared state layer isolates every control, base.css): the focus ring (z 2) must paint over the
      highlight (z 1) in the bar's stack; isolated, the whole item, ring and all, sat under the highlight and the current
      destination's ring never showed (round 127). Its hover layer (z -1) stays under the highlight, as before. */
-  :is(.s4-nav-bar, .s4-nav-rail-items):has(> .s4-nav-pill) > .s4-nav-item { position: relative; isolation: auto; }
-  :is(.s4-nav-bar, .s4-nav-rail-items):has(> .s4-nav-pill) .s4-nav-indicator::after { display: none; }
+  :is(.s4-nav-bar, .s4-nav-rail-items)[data-s4-pill] > .s4-nav-item { position: relative; isolation: auto; }
+  :is(.s4-nav-bar, .s4-nav-rail-items)[data-s4-pill] .s4-nav-indicator::after { display: none; }
   /* the focus ring over the highlight, on the indicator's ::after (0114); on the current destination inside the highlight, in
      its label color (above, GitHub #33) */
-  :is(.s4-nav-bar, .s4-nav-rail-items):has(> .s4-nav-pill) > .s4-nav-item:focus-visible { outline: none; }
-  :is(.s4-nav-bar, .s4-nav-rail-items):has(> .s4-nav-pill) > .s4-nav-item:focus-visible > .s4-nav-indicator { outline: none; }
-  :is(.s4-nav-bar, .s4-nav-rail-items):has(> .s4-nav-pill) > .s4-nav-item:focus-visible > .s4-nav-indicator::after {
+  :is(.s4-nav-bar, .s4-nav-rail-items)[data-s4-pill] > .s4-nav-item:focus-visible { outline: none; }
+  :is(.s4-nav-bar, .s4-nav-rail-items)[data-s4-pill] > .s4-nav-item:focus-visible > .s4-nav-indicator { outline: none; }
+  :is(.s4-nav-bar, .s4-nav-rail-items)[data-s4-pill] > .s4-nav-item:focus-visible > .s4-nav-indicator::after {
     display: block;
     z-index: 2;
     opacity: 1;
@@ -147,7 +147,7 @@
     animation: s4-focus-in var(--_fi);
   }
   /* Issue 81: hover, focus and pressed answer on the highlight's box (insets and height from nav-bar.js), same corner */
-  :is(.s4-nav-bar, .s4-nav-rail-items):has(> .s4-nav-pill) > .s4-nav-item::before {
+  :is(.s4-nav-bar, .s4-nav-rail-items)[data-s4-pill] > .s4-nav-item::before {
     content: "";
     position: absolute;
     inset-block: var(--_hl-iy, 0px);
@@ -159,13 +159,13 @@
     pointer-events: none;
     transition: opacity var(--s4-motion-state);
   }
-  :is(.s4-nav-bar, .s4-nav-rail-items):has(> .s4-nav-pill) .s4-nav-indicator::before { display: none; }
+  :is(.s4-nav-bar, .s4-nav-rail-items)[data-s4-pill] .s4-nav-indicator::before { display: none; }
   @media (hover: hover) {
     .s4-nav-item:hover .s4-nav-indicator::before { opacity: var(--md-sys-state-hover-state-layer-opacity); }
-    :is(.s4-nav-bar, .s4-nav-rail-items):has(> .s4-nav-pill) > .s4-nav-item:hover::before { opacity: var(--md-sys-state-hover-state-layer-opacity); }
+    :is(.s4-nav-bar, .s4-nav-rail-items)[data-s4-pill] > .s4-nav-item:hover::before { opacity: var(--md-sys-state-hover-state-layer-opacity); }
   }
-  :is(.s4-nav-bar, .s4-nav-rail-items):has(> .s4-nav-pill) > .s4-nav-item:focus-visible::before { opacity: var(--md-sys-state-focus-state-layer-opacity); }
-  :is(.s4-nav-bar, .s4-nav-rail-items):has(> .s4-nav-pill) > .s4-nav-item:active::before { opacity: var(--md-sys-state-pressed-state-layer-opacity); }
+  :is(.s4-nav-bar, .s4-nav-rail-items)[data-s4-pill] > .s4-nav-item:focus-visible::before { opacity: var(--md-sys-state-focus-state-layer-opacity); }
+  :is(.s4-nav-bar, .s4-nav-rail-items)[data-s4-pill] > .s4-nav-item:active::before { opacity: var(--md-sys-state-pressed-state-layer-opacity); }
   .s4-nav-item:focus-visible .s4-nav-indicator::before { opacity: var(--md-sys-state-focus-state-layer-opacity); }
   .s4-nav-item:active .s4-nav-indicator::before { opacity: var(--md-sys-state-pressed-state-layer-opacity); }
   /* focus ring around the indicator, not the whole cell */

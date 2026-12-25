@@ -43,6 +43,9 @@
   function base(app) { var p = app._s4pages, e = p && p.stack.filter(function (x) { return x.from; })[0]; return e ? e.from : aim(app); }
   function scroller(app) { return app.hasAttribute('data-window') && app.querySelector(':scope > .s4-app-body') || document.scrollingElement; }
   function scrollTo(app, y) { scroller(app).scrollTo({ top: y || 0, behavior: 'instant' }); }
+  /* data-current on the shell names the view it is on, from the moment that view shows (decision 0138): an app's CSS styles by it,
+     at no cost, where .s4-app:has(.s4-view…) makes every change in the app restyle all of it. An open page keeps it (data-sub) */
+  function current(app, name) { if (name) app.setAttribute('data-current', name); }
   /* the one way a screen changes. dir 0: at once. o: swap() runs at the crossover, y the scroll position, along, title */
   function turn(app, to, dir, o) {
     var s = stage(app), n = ++s.n, from = null, along = (o.along || []).concat(s.along);
@@ -52,7 +55,7 @@
     var on = from || to, cs = s.aim && !on.hidden && getComputedStyle(on), was = cs && [cs.transform, cs.opacity];
     s.aim = to; s.due = true; s.title = o.title; s.y = o.y; s.along = along = along.filter(function (e, i) { return e && along.indexOf(e) === i; });
     function rest() { if (s.n === n) { s.aim = 0; s.along = []; } }
-    function swap() { s.due = false; to.hidden = false; o.swap(); scrollTo(app, o.y); }
+    function swap() { s.due = false; to.hidden = false; o.swap(); current(app, (base(app) || to).dataset.view); scrollTo(app, o.y); }
     if (!dir) {
       (s.anims || []).forEach(function (a) { a.cancel(); }); s.anims = [];
       if (from) from.hidden = true;
@@ -182,21 +185,22 @@
       /* start with only the current destination's view visible */
       var cur = app.querySelector('.s4-nav-item[aria-current="page"][data-view]');
       var list = views(app);
+      /* the view an address without a # means: the current destination as written, else the first view, also when the app starts on a
+         deep link (Back past it goes there) */
+      var home = app._s4home = cur ? cur.dataset.view : list.length ? list[0].dataset.view : '';
       /* deep links: #name in the URL opens that view (reload, shared links); the nav follows */
-      var hash = decodeURIComponent(location.hash.slice(1)).split('/')[0], deep = null;   /* #view or #view/page/id (page.js) */
+      var hash = decodeURIComponent(location.hash.slice(1)).split('/')[0];   /* #view or #view/page/id (page.js) */
       if (hash && find(app, hash)) {
         app.querySelectorAll('.s4-nav-item[data-view]').forEach(function (x) {
           if (x.dataset.view === hash) x.setAttribute('aria-current', 'page'); else x.removeAttribute('aria-current');
         });
-        cur = app.querySelector('.s4-nav-item[aria-current="page"][data-view]');
         var t = find(app, hash).dataset.title;
         var bar = app.querySelector('.s4-top-app-bar .s4-app-bar-title');
         if (t && bar) S4.transition.swap(bar, t);
-        deep = hash;
+        home = hash;
       }
-      /* the view an app started on: the deep link, else the current destination, else the first view */
-      var home = app._s4home = deep || (cur ? cur.dataset.view : list.length ? list[0].dataset.view : '');
       list.forEach(function (v) { v.hidden = v.dataset.view !== home; });
+      if (list.length) current(app, home);
       window.addEventListener('hashchange', function () { follow(app); });
       /* the highlighted item was clicked and another view shows (a script put it there): its view comes back */
       app.addEventListener('click', function (e) {

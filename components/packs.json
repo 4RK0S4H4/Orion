@@ -190,8 +190,7 @@
     "s4-palette-noicon",
     "s4-palette-search",
     "s4-titlebar-spacer",
-    "s4-titlebar-title",
-    "s4-window-control"
+    "s4-titlebar-title"
    ],
    "attrs": [
     "data-cmd",

@@ -7,12 +7,11 @@
 <!-- Known bad (decision 0127, GitHub #35): check:motion must fail both rules. A :has() on html or body over its
      descendants puts every element under a :has() subject, so any change under any :has() argument restyles there: round
      131's first modal lock (html:has(dialog:modal)) made a button group tap on the dashboard restyle 477 elements, not 188.
-     A child chain (html:has(> body > .app)) stays at its depth, and body:has(.app) .panel is tried only on a panel: both pass. -->
+     A child chain (html:has(> body > .app)) stays at its depth: it passes. -->
 <style>
   html:has(dialog:modal) { overflow: hidden; }
   body:has(.panel[data-open]) { overflow: hidden; }
   :where(html:has(> body > .app)) { scrollbar-gutter: stable; }
-  :where(body:has(.app)) .panel { padding: 8px; }
 </style>
 </head>
 <body>

@@ -23,6 +23,8 @@ contrast (`data-contrast="high"`, the system setting) the empty disc is firm, 3:
 A `<fieldset>` of radios or checkboxes is drawn by the component (issue 61): the legend is a label above, like a field's, and the options sit in one filled box with a comfortable row each, inset from every corner. Don't restyle the fieldset or the legend on the page (no padding or class overrides).
 **Don't:** use radios for a single on/off choice, or for long lists (use a select in a [text field](../text-field/)).
 
+**Order:** the input comes before `.s4-radio-ring`; the ring reads the input's state as its sibling (decision 0138).
+
 **Accessibility:** native radios: Tab into the group, arrow keys move and select; focus ring around the ring;
 forced-colors mode uses system colors.
 

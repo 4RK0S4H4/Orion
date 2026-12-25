@@ -1168,7 +1168,7 @@ purpose. Everything below lives in `base.css` (core, site and tokens bundles) un
 - **One fetch per file**: the build stamps the `@font-face` URL with the font's `?v=`; `npm run test:network` fails a file
   fetched twice, a failed request, or a transfer over budget. [0081]
 
-### Speed [0116, 0126]
+### Speed [0116, 0126, 0138]
 
 - **A loop never lays out the page.** An animation that runs on its own (a loading bar, a spinner, a sheen) moves transform,
   opacity or a clip, never a position, size or edge: the indeterminate linear progress clips its bars (it laid the page out
@@ -1194,6 +1194,20 @@ purpose. Everything below lives in `base.css` (core, site and tokens bundles) un
   (`data-s4-input`, `data-s4-focus`), once when the person moves between keys and taps, never per tap, and `data-s4-modal`
   while a modal is open [0127]; no rule styles `<html>` or `<body>` itself by a `:has()` over the page (it puts every element
   under every `:has()` change; `check:motion` fails one, `tests/fixtures/bad-has-root.html`). [0126]
+- **A `:has()` is the last part of its rule**, on any container: once an app writes one `:has()` of its own on the shell,
+  Chromium styles again, at any change, every element any `x:has(…) y` rule ends in. The container sets a property and the part inside reads it; what one part needs alone is `initial` on the
+  others, never a registered property that does not inherit (Safari keeps the old value). A control's box reads its
+  input as a sibling (`input:checked ~ .s4-checkbox-box`), so the input comes first in the markup. Parts a page holds few of may
+  stay. `check:motion` refuses the rest (`tests/fixtures/bad-has-container.html`, `bad-has-part.html`). Nothing animates a property on `<html>` or `<body>`. [0138]
+- **The shell names the view that shows**, `.s4-app[data-current="…"]` (`app.js`; also while a page is open over it, with
+  `data-sub`), for an app's rules by view; the page checker warns about `.s4-app:has(.s4-view…) .thing`. [0138]
+- **Table changes made together are drawn once**, at the end of the task; `t.now()` draws at once. What measures goes through
+  `S4.util.measure`, so every reading of a frame comes before every write. [0138]
+- **The focus is marked once a task** (`data-s4-focused`, the ring's fade), on the focused element and what it is in, up to three deep,
+  and no `:has()` reads the mark; the palette moves the focus once. [0138]
+- **A large app is held by `npm run test:desktop`** (CI job `speed`): elements styled again, style passes and forced layouts for 15
+  everyday actions in a made-up app of 8,300 elements (`tests/fixtures/bench-desktop.html`), as counts, never times. The app has
+  `:has()` rules of its own, as real ones do; with `?bad` it must go over. [0138]
 - **Held by `npm run test:speed`** (CI job `speed`, which `pages` and `browsers` wait on): per interaction, input to next paint
   and long tasks at 390 with a 6x slower CPU, in yardsticks of the machine's own speed, and style recalculations, elements
   restyled, forced layouts and layouts at rest at 390 with 4x, each at 1.75 times what it measured in round 130 (`MEASURED` in

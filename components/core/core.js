@@ -45,23 +45,36 @@
      "key" (base.css): WebKit counts a script's focus after a tap as :focus-visible. */
   /* one set of listeners for both (round 0072 won its bytes back here: they were two sets, each with its own pointerdown) */
   var NAV_KEY = /^(Tab|Escape|Enter| |Arrow\w+|Home|End|PageUp|PageDown|F6)$/, lastPointer = -1e9;
-  function input(k, v) { if (root.getAttribute(k) !== v) root.setAttribute(k, v); }
-  function put(k, v) { if (v) root.setAttribute(k, v); else root.removeAttribute(k); }   /* an attribute on <html>, or none */
+  /* an attribute on <html> or el: written only when it changes, removed for no value */
+  function put(k, v, el) { el = el || root; if (!v) el.removeAttribute(k); else if (el.getAttribute(k) !== v) el.setAttribute(k, v); }
+  /* data-s4-focused: the same word on the element that has the focus and on what it is in, up to three deep (its checkbox, field,
+     row: base.css draws the ring's fade by it). Once, when the task is done: a dialog that opens moves the focus three times, and a
+     word written between two of them made the browser work out styles again (decision 0138) */
+  var focused = [], due;
+  function settle() {
+    var v = root.getAttribute('data-s4-input'), el = document.activeElement, was = focused, i = due = 0; focused = [];
+    if (v && el !== document.body) for (; el && i < 4; i++, el = el.parentElement) if (!i || /s4-/.test(el.className)) { focused.push(el); put('data-s4-focused', v, el); }
+    was.forEach(function (e) { if (focused.indexOf(e) < 0) put('data-s4-focused', 0, e); });
+  }
+  function mark() { due = due || Promise.resolve().then(settle); }
+  function ring(v) { put('data-s4-input', v); mark(); }
   if (!window.__s4input) {
     window.__s4input = 1;
-    document.addEventListener('keydown', function (e) { if (NAV_KEY.test(e.key) || ((e.metaKey || e.ctrlKey) && e.key.length === 1)) input('data-s4-input', 'key'); }, true);
-    document.addEventListener('pointerdown', function () { lastPointer = Date.now(); input('data-s4-input', 'pointer'); }, true);
-    document.addEventListener('focusin', function () { input('data-s4-focus', Date.now() - lastPointer < 800 ? 'pointer' : 'key'); }, true);
+    document.addEventListener('keydown', function (e) { if (NAV_KEY.test(e.key) || ((e.metaKey || e.ctrlKey) && e.key.length === 1)) ring('key'); }, true);
+    document.addEventListener('pointerdown', function () { lastPointer = Date.now(); ring('pointer'); }, true);
+    document.addEventListener('focusin', function (e) { put('data-s4-focus', Date.now() - lastPointer < 800 ? 'pointer' : 'key'); mark(); }, true);
+    document.addEventListener('focusout', mark, true);
   }
 
   /* a modal dialog or panel locks the page behind it (decision 0127, base.css): data-s4-modal on <html> while one is open,
      "page", or "window" in a desktop window (which keeps no scrollbar room). Watched by the open attribute, so a dialog an app
      opens with its own showModal() locks too; not html:has(dialog:modal), which put the whole page under every :has() change
      and restyled about a hundred elements a tap (0126) */
-  new MutationObserver(function () {
+  function modal() {
     var v = document.querySelector('dialog:modal') ? document.querySelector('body > .s4-app[data-window]') ? 'window' : 'page' : null;
-    if (root.getAttribute('data-s4-modal') !== v) put('data-s4-modal', v);
-  }).observe(root, { attributes: true, subtree: true, attributeFilter: ['open'] });
+    put('data-s4-modal', v);
+  }
+  new MutationObserver(modal).observe(root, { attributes: true, subtree: true, attributeFilter: ['open'] });
 
   var layoutFns = [], layoutQueued = false;
   function layoutChanged() {
@@ -73,6 +86,15 @@
      kept the measure after Inter came */
   document.fonts.ready.then(layoutChanged); document.fonts.addEventListener('loadingdone', layoutChanged);
 
+  /* ---------- read everything, then write everything (decision 0138) ----------
+     S4.util.measure(look): look reads sizes and returns a function that writes. Every look asked for before the next frame runs
+     at its start, when the page is still laid out as last drawn, then every write; so many parts cost one layout, not one
+     each. The same look asked for twice runs once; one a write asks for runs in the frame after. */
+  var looks = [], looking = 0;
+  function measure(look) { if (looks.indexOf(look) < 0) looks.push(look); looking = looking || requestAnimationFrame(lookNow); }
+  function safe(f) { try { return f && f(); } catch (e) { console.error('S4', e); } }   /* one part's failure never stops the rest */
+  function lookNow() { var l = looks; looks = []; looking = 0; l.map(safe).forEach(safe); }
+
   /* ---------- small utilities ---------- */
   S4.util = {
     emit: function (el, name, detail) { el.dispatchEvent(new CustomEvent(name, { bubbles: true, detail: detail })); },
@@ -83,9 +105,7 @@
     /* Decision 0069: where focus lands when what held it goes away with nothing to give it back to: the main landmark on
        screen, made focusable, never <body> (a ring for the keyboard only, app.css). Returns it, or null with no main. */
     land: function () {
-      var c = document.querySelectorAll('main, [role="main"]'), m = null;
-      for (var i = 0; i < c.length && !m; i++) if (c[i].getClientRects().length && !c[i].closest('[hidden]')) m = c[i];
-      m = m || document.querySelector('.s4-view:not([hidden])');
+      var m = [].filter.call(document.querySelectorAll('main, [role="main"]'), function (x) { return x.getClientRects().length; })[0] || document.querySelector('.s4-view:not([hidden])');
       if (!m) return null;
       if (!m.hasAttribute('tabindex')) m.setAttribute('tabindex', '-1');
       m.focus({ preventScroll: true });
@@ -141,7 +161,8 @@
       var a = s - w, l = rtl ? 0 : a, d = rtl ? -a : a, t = function (n, x, y) { return ';--_w' + n + ':' + x + 'px ' + y + 'px'; };
       return '--_ws:' + s + 'px;--_wh:' + h + 'px;--_wy:' + y + 'px' + t(0, x - l, y + h - s) + t(1, d, 0) + t(2, 0, s - h) + t(3, -d, 0) + t(4, l - x, -y);
     },
-    /* each component instance is wired once */
+    measure: measure,
+    modal: modal,   /* called by the dialog script with showModal(), so the lock is part of the same style pass */
     once: function (el, key) { var k = 's4' + key; if (el.dataset[k]) return false; el.dataset[k] = '1'; return true; },
     all: function (scope, sel) { var out = [].slice.call(scope.querySelectorAll ? scope.querySelectorAll(sel) : []); if (scope.matches && scope.matches(sel)) out.unshift(scope); return out; }
   };
@@ -191,13 +212,27 @@
   /* ---------- motion ---------- */
   var reduce = matchMedia('(prefers-reduced-motion: reduce)');
   /* Orion's springs are --s4-motion-spring-*, the --md-sys-motion-spring-* */
-  var SPRING_TOKEN = function (n) { return (S4.util.css('--s4-motion-spring-' + n + '-duration') ? '--s4-motion-spring-' : '--md-sys-motion-spring-') + n; };
+  var SPRING_TOKEN = function (n) { return (token('--s4-motion-spring-' + n + '-duration') ? '--s4-motion-spring-' : '--md-sys-motion-spring-') + n; };
+  /* a motion token's value, read once: reading a computed style makes the browser style the whole page first, and one click
+     did it for every spring (0138). Read again after a theme change, a class, a style or a dial on <html>, a stylesheet that
+     comes later, and per energy (motion.css: the one thing that changes a motion token in a region) */
+  var tokens = {}, watch = new MutationObserver(forget);
+  function forget() { tokens = {}; }
+  watch.observe(root, { attributes: true, attributeFilter: ['class', 'style', 'data-motion', 'data-energy'] }); watch.observe(document.head, { childList: true, subtree: true, characterData: true });
+  addEventListener('load', forget, true); reduce.addEventListener('change', forget);
+  function token(name, el) {
+    if (watch.takeRecords().length) forget();
+    var e = (el || root).closest('[data-energy]'), k = name + (e ? e.getAttribute('data-energy') : '') + reduce.matches, v = tokens[k];
+    if (v == null) { v = S4.util.css(name, el); if (document.readyState === 'complete') tokens[k] = v; }
+    return v;
+  }
   S4.motion = {
+    token: token,
     /* { duration (ms), easing } for a spring name: fast-spatial, spatial, slow-spatial, fast-effects, effects, slow-effects, *-calm */
     spring: function (name) {
-      var t = SPRING_TOKEN(name), d = parseFloat(S4.util.css(t + '-duration')) || 0;
+      var t = SPRING_TOKEN(name), d = parseFloat(token(t + '-duration')) || 0;
       if (!/effects/.test(name) && S4.motion.reduced()) d = 0;
-      return { duration: d, easing: S4.util.css(t) || 'ease' };
+      return { duration: d, easing: token(t) || 'ease' };
     },
     reduced: function () { return reduce.matches || root.dataset.motion === 'reduced'; },
     /* el.animate with a spring; resolves when done. opts may override fill, delay, direction. */
@@ -397,7 +432,7 @@
   }
   var warned = {};
   function warnOnce(msg) { if (!warned[msg]) { warned[msg] = 1; console.warn(msg); } }
-  function ownPage(n) { return n.classList.contains('s4-subpage') || n.hasAttribute('data-title'); }   /* data-page on a page is its id, not the dial */
+  function ownPage(n) { return n.matches('.s4-subpage, [data-title]'); }   /* data-page on a page is its id, not the dial */
   /* false, with a warning, for a value that is not on the dial's list: the caller leaves the attribute alone */
   function dialOk(attr, key, v) {
     if (v == null || v === '' || v === false) return true;
@@ -410,7 +445,7 @@
      nothing can tell, so it is taken. */
   function onSite(el) {
     var b = document.body;
-    return !b || (!(el ? el.closest('.s4-app') : document.querySelector('.s4-app')) && b.classList.contains('s4-site'));
+    return !b || !(el ? el.closest('.s4-app') : document.querySelector('.s4-app')) && b.matches('.s4-site');
   }
   /* a typeface dial also takes a font-family value, so it is never checked as a preset */
   function brandOk(d, v, el) {
@@ -464,7 +499,7 @@
      A key set to null or '' removes the attribute (the container follows the page again); a default value ('round',
      'pure', 'inter', mode 'light') is written, so the container goes back to stock Orion inside a branded page. */
   function themeElement(el, opts) {
-    var attr = function (name, v) { if (v == null || v === '' || v === 'system') el.removeAttribute(name); else el.setAttribute(name, v); };
+    var attr = function (name, v) { put(name, v !== 'system' && v, el); };
     if (opts) {
       opts = keysOk(Object.assign({}, opts), el);
       ['mode', 'seed', 'variant', 'surfaces'].forEach(function (k) { if (k in opts) attr(S4.theme.keys[k], k === 'surfaces' && opts[k] !== 'tinted' ? null : opts[k]); });
@@ -560,7 +595,7 @@
   S4.theme.variantFor = function (seed) {
     return window.M3Color && seed ? K().variantFor(seed) : 'vibrant';
   };
-  if (window.matchMedia) matchMedia('(prefers-color-scheme: dark)').addEventListener('change', metaThemeColor);
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', metaThemeColor);
   /* 0100: data-s4-moving keeps a switch knob the on size and color until its travel ends */
   document.addEventListener('change', function (e) {
     var l = e.target.closest('.s4-switch');

@@ -70,7 +70,6 @@
     display: flex;
     align-items: center;
     gap: var(--s4-space-2);
-    box-sizing: border-box;
     block-size: max(var(--s4-size-titlebar), env(titlebar-area-height, 0px));
     /* window controls overlay: keep clear of the system's buttons on either side */
     padding-inline:
@@ -194,7 +193,6 @@
     background: transparent;
     color: var(--md-sys-color-on-surface);
     cursor: default;
-    -webkit-tap-highlight-color: transparent;
     -webkit-app-region: no-drag;
     app-region: no-drag;
     transition: color var(--s4-motion-state);
@@ -243,10 +241,10 @@
   .s4-window-control > [data-window-icon]:not([data-icon="window-close"]) { --s4-icon-size: var(--s4-size-window-control-icon); }
   .s4-window-control > [data-window-icon]:not([data-icon="window-close"]) > svg { display: none; }
   .s4-window-control > [data-window-icon]:not([data-icon="window-close"])::before {
+    box-sizing: border-box;   /* base.css says it for elements only */
     content: "";
     position: absolute;
     inset: 0;
-    box-sizing: border-box;
     border: 0 solid currentColor;
     border-width: var(--s4-size-window-control-stroke);
     border-radius: calc(var(--s4-size-window-control-stroke) * 2);

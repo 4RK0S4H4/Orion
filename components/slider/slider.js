@@ -57,7 +57,7 @@ S4.register('slider', function (scope) {
       css('--_value', fv = max > min ? (v - min) / (max - min) : 0);
       css('--_steps', steps = Math.max(1, Math.round((max - min) / step)));
       /* the number follows a held thumb; it rolls (0093, calm) only for keys and the exact field; the first drawing is plain */
-      [label, out].forEach(function (e) { if (!e) return; if (e._s4to != null && !s.hasAttribute('data-dragging')) S4.transition.roll(e, fmt(v)); else { e.removeAttribute('data-s4-rolling'); e.textContent = e._s4to = fmt(v); } });
+      [label, out].forEach(function (e) { if (!e) return; if (e._s4said != null && !s.hasAttribute('data-dragging')) S4.transition.roll(e, fmt(v)); else { e.removeAttribute('data-s4-rolling'); e.textContent = e._s4said = fmt(v); } });
       if (exact && document.activeElement !== exact) exact.value = exact.type === 'number' ? input.value : Number(input.value).toLocaleString();
       if (s.dataset.prefix || s.dataset.suffix) input.setAttribute('aria-valuetext', fmt(v));
     };

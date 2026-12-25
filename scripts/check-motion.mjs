@@ -10,6 +10,7 @@
           - nothing turns over flat (rotateX, rotateY, perspective, an upside-down scale; scaleX(-1) for right-to-left stays): Bend turns in the plane (issue 191);
      Docs - every pattern token is described in docs/foundations/motion.md and used somewhere.
      Speed - a :has() selector names its subject and its last part (decision 0126: one that names nothing restyles whole subtrees).
+     Speed - a :has() on a large container is the rule's last part (decision 0138: ".app:has(…) .row" restyles every row at any change).
      Speed - no :has() on html, :root or body over their descendants (decision 0127: the whole page under every :has() change).
      Parts - no component writes scrollbar-color or a scrollbar-width but none (decision 0134: it turns Orion's scrollbar off).
    Covers components/, demo/, templates/, the hub and the review lab kit (the tokens page plays raw springs on purpose). No dependencies. */
@@ -43,6 +44,10 @@ export const PATTERNS = {
 const NOT_PATTERNS = { loop: null, 'hover-delay': 'components/tooltip/tooltip.js', 'emerge-delay': 'components/motion/motion.js', linger: 'components/app/app.js' };
 const LOOP_EASING = ['linear', 'ease-in-out', 'var(--s4-motion-loop)'];
 const problems = [];
+/* the containers that hold much: the page, the shell's parts, and the collections */
+/* parts a page holds few of: a :has() may stand before them */
+const FEW = /^(legend|\[aria-current\]|\[data-(today|s4-in-range|color="?error"?)\]|\.s4-(code-field-slot|site-nav|slider-(handle|label|value)))(?![\w-])/;
+const LARGE = /(^|[\s(,>+~])(html|body|main|table|thead|tbody|ul|ol)(?![\w-])|:root(?![\w-])|\.s4-(app|app-body|content|view|subpage|split|split-pane|pane|list|table|table-wrap|nav-rail|nav-rail-items|nav-bar|tree|board|card|dialog|bottom-sheet|side-sheet|toolbar|inspector|site-section)(?![\w-])/;
 /* the focus ring's beat (decision 0110): --_fi is a pattern token while a person is on the keyboard, unset otherwise; it
    counts as the pattern base.css gives it, and nothing else */
 const FI = (readFileSync(join(root, 'components/base/base.css'), 'utf8').match(/--_fi:\s*var\(--s4-motion-([a-z-]+)\)/) || [])[1] || 'none';
@@ -109,6 +114,18 @@ function checkCss(file, raw, offset = 0) {
       const hasAt = parts.findIndex((c) => c.includes(':has('));
       const nameless = parts.filter((c, i) => (i === hasAt || i === parts.length - 1) && !(c.replace(/:has\(.*$/, '').replace(/:(not|where)\([^)]*\)/g, '').replace(/::[\w-]+$/, '').replace(/^\*/, '')));
       if (nameless.length) bad(file, at(m.index + m[1].length), `${sel.trim().slice(0, 120)}: a :has() selector whose subject or last part names nothing (${nameless.join(', ')}) makes every :has() change restyle whole subtrees; name a tag, class, attribute or state, or have the script set an attribute (decision 0126)`);
+      /* and a container that holds much is only ever the rule's last part (decision 0138): with ".app:has(…) .row", any change
+         under it looks again at everything any :has() rule names there (a click in an app of 8,000 elements restyled 2,000,
+         a tick in a table 6,500). The container sets a property and what is inside reads it, or a script sets an attribute.
+         Rows, fields and controls are small and may do it. */
+      const big = parts.slice(0, -1).find((c) => c.includes(':has(') && LARGE.test(c.slice(0, c.indexOf(':has('))));
+      if (big) bad(file, at(m.index + m[1].length), `${sel.trim().slice(0, 120)}: a :has() on a large container (${big.slice(0, big.indexOf(':has('))}) that styles what is inside it: any change in it restyles every icon, row and cell; end the rule at the container, set a custom property there and read it inside, or have the script set an attribute (decision 0138)`);
+      /* and even on a small part, what follows a :has() is something a page holds few of (decision 0138): once an app writes one
+         .s4-app:has(…) .x of its own, any change in the app restyles everything that any :has() rule here ends in (a click in a
+         real app restyled every icon, row, chip and button, 2,600 elements instead of 800). A state of an input before its part
+         is input:checked ~ .part; anything else is a custom property set by the :has() and read by the part. */
+      const lastPart = parts[parts.length - 1], sibling = /[+~]\s*[^\s>+~]*$/.test(sel.trim());
+      if ((/^components\/.*\.css$/.test(file) || only.length) && !big && hasAt >= 0 && hasAt < parts.length - 1 && !(sibling && hasAt === parts.length - 2) && !FEW.test(lastPart)) bad(file, at(m.index + m[1].length), `${sel.trim().slice(0, 120)}: a :has() before the rule's last part (${lastPart}): an app with one :has() of its own on the shell then restyles every one of them at any change; write input:state ~ part, or set a custom property in the :has() rule and read it in the part (decision 0138)`);
       /* and never styling the root or body itself by a :has() over their descendants (decision 0127): the browser tries it on
          every recalculation and every element then sits under that subject, so any change under any :has() argument restyles
          there; a child chain (html:has(> body > .x)) stays at its depth, and body:has(.x) .y is tried only where .y is */

@@ -77,7 +77,7 @@
      filled answer, in the error color, unless another (Save) is filled: then it stays the quiet tonal its markup says */
   :is(.s4-dialog-actions, .s4-sheet-actions, .s4-expand-actions, .s4-confirm) > .s4-button:not([data-color]):is([data-variant="tonal"], [data-variant="text"]) { --_fg: var(--md-sys-color-on-surface); }
   :is(.s4-dialog-actions, .s4-sheet-actions, .s4-expand-actions) > .s4-button:not([data-color])[data-variant="tonal"] { --_bg: var(--md-sys-color-surface-container-highest); }
-  .s4-dialog-actions:not(:has(> .s4-button:not([data-variant], [data-color]))) > .s4-button[data-color="error"] { --_bg: var(--md-sys-color-error); --_fg: var(--md-sys-color-on-error); }
+  .s4-dialog-actions:not(:has(> .s4-button:not([data-variant], [data-color]))) > [data-color="error"] { --_bg: var(--md-sys-color-error); --_fg: var(--md-sys-color-on-error); }
 
   /* Phones: a calm card in the bottom of the screen (decision 0064). */
   @media (max-width: 599.98px) {

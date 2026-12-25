@@ -16,7 +16,6 @@
     flex: none;
     align-items: center;
     gap: var(--s4-space-1);
-    box-sizing: border-box;
     block-size: max-content;
     min-block-size: var(--s4-space-6);
     max-width: 100%;

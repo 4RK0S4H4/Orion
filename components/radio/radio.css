@@ -33,21 +33,21 @@
     font-weight: var(--md-sys-typescale-label-large-weight);
   }
   fieldset > legend + * { clear: inline-start; }   /* no :has() here: a part after a :has() that names no class or attribute makes every :has() change restyle whole subtrees (GitHub #34); with no floated legend, clear does nothing */
-  fieldset:has(> :is(.s4-radio, .s4-checkbox)) > :is(.s4-radio, .s4-checkbox) {
+  fieldset > :is(.s4-radio, .s4-checkbox) {
     display: flex;
     gap: var(--s4-space-3);
     min-block-size: var(--s4-size-touch-target);
     padding: var(--s4-space-2) var(--s4-space-4);
     background: var(--md-sys-color-surface-container-highest);
   }
-  fieldset:has(> :is(.s4-radio, .s4-checkbox)) > :is(.s4-radio, .s4-checkbox)::after { inset: 0; }
-  fieldset:has(> :is(.s4-radio, .s4-checkbox)) > :is(.s4-radio, .s4-checkbox) > :is(.s4-radio-ring, .s4-checkbox-box) { margin: 0; }
-  fieldset:has(> :is(.s4-radio, .s4-checkbox)) > :is(.s4-radio, .s4-checkbox):first-of-type {
+  fieldset > :is(.s4-radio, .s4-checkbox)::after { inset: 0; }
+  fieldset > :is(.s4-radio, .s4-checkbox) > :is(.s4-radio-ring, .s4-checkbox-box) { margin: 0; }
+  fieldset > :is(.s4-radio, .s4-checkbox):first-of-type {
     padding-block-start: calc(var(--s4-space-2) + var(--s4-space-1));
     border-start-start-radius: var(--s4-shape-text-field);
     border-start-end-radius: var(--s4-shape-text-field);
   }
-  fieldset:has(> :is(.s4-radio, .s4-checkbox)) > :is(.s4-radio, .s4-checkbox):last-of-type {
+  fieldset > :is(.s4-radio, .s4-checkbox):last-of-type {
     padding-block-end: calc(var(--s4-space-2) + var(--s4-space-1));
     border-end-start-radius: var(--s4-shape-text-field);
     border-end-end-radius: var(--s4-shape-text-field);
@@ -78,22 +78,22 @@
     transition: transform var(--s4-motion-ink-calm), background-color var(--s4-motion-state);
   }
   .s4-radio:has(> input:checked) { --_state: var(--md-sys-color-primary); }
-  .s4-radio:has(> input:checked) .s4-radio-ring::after {
+  .s4-radio > input:checked ~ .s4-radio-ring::after {
     transform: scale(1);
     transition: transform var(--s4-motion-ink), background-color var(--s4-motion-state);
   }
 
   /* hover and press: the disc itself answers (no halo, decision 0043) */
   @media (hover: hover) {
-    .s4-radio:hover:not(:has(> input:disabled)) .s4-radio-ring { transform: scale(1.1); }
-    .s4-radio:hover:not(:has(> input:disabled)):not(:has(> input:checked)) .s4-radio-ring { background: color-mix(in srgb, var(--md-sys-color-on-surface) 10%, var(--_empty)); }
+    .s4-radio:hover > input:not(:disabled) ~ .s4-radio-ring { transform: scale(1.1); }
+    .s4-radio:hover > input:not(:disabled, :checked) ~ .s4-radio-ring { background: color-mix(in srgb, var(--md-sys-color-on-surface) 10%, var(--_empty)); }
   }
-  .s4-radio:has(> input:focus-visible) .s4-radio-ring {
+  .s4-radio > input:focus-visible ~ .s4-radio-ring {
     animation: s4-focus-in var(--_fi);
     outline: var(--s4-focus-ring-width) solid var(--s4-focus-ring-color);
     outline-offset: var(--s4-focus-ring-offset);
   }
-  .s4-radio:active:not(:has(> input:disabled)) .s4-radio-ring { transform: scale(0.9); }
+  .s4-radio:active > input:not(:disabled) ~ .s4-radio-ring { transform: scale(0.9); }
 
   .s4-radio:has(> input:disabled) {
     --_state: color-mix(in srgb, var(--md-sys-color-on-surface) calc(var(--md-sys-state-disabled-content-opacity) * 100%), transparent);
@@ -103,12 +103,12 @@
   }
   .s4-radio:is([data-error], :has(> input[aria-invalid="true"])):has(> input:checked) { --_state: var(--md-sys-color-error); --_dot: var(--md-sys-color-on-error); }
 
-  .s4-radio:has(> input:disabled) .s4-radio-ring { background: color-mix(in srgb, var(--_empty) 50%, transparent); }
+  .s4-radio > input:disabled ~ .s4-radio-ring { background: color-mix(in srgb, var(--_empty) 50%, transparent); }
 
   @media (forced-colors: active) {
     .s4-radio-ring { forced-color-adjust: none; border: 2px solid CanvasText; }
     .s4-radio-ring::after { background: Highlight; }
-    .s4-radio:has(> input:checked) .s4-radio-ring { border-color: Highlight; }
-    .s4-radio:has(> input:disabled) .s4-radio-ring { border-color: GrayText; }
+    .s4-radio > input:checked ~ .s4-radio-ring { border-color: Highlight; }
+    .s4-radio > input:disabled ~ .s4-radio-ring { border-color: GrayText; }
   }
 }

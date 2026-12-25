@@ -10,7 +10,7 @@
    focus and the scroll back. Returns a list of problems. */
 export async function focusRingAudit(page, { limit = 80 } = {}) {
   try { await page.keyboard.press('Tab'); } catch (e) { return []; }
-  const r = await page.evaluate(({ limit }) => {
+  const r = await page.evaluate(async ({ limit }) => {
     let rings = 0;
     const out = [], root = document.documentElement, sx = scrollX, sy = scrollY;
     if (root.getAttribute('data-s4-input') !== 'key' || root.getAttribute('data-motion') === 'reduced' || matchMedia('(prefers-reduced-motion: reduce), (forced-colors: active)').matches) return { out, rings, skipped: true };
@@ -49,6 +49,7 @@ export async function focusRingAudit(page, { limit = 80 } = {}) {
       const list = parts(el), before = list.map(([n, ps]) => read(n, ps));
       try { el.focus({ preventScroll: true }); } catch (e) { continue; }
       if (document.activeElement !== el || !el.matches(':focus-visible')) continue;
+      await null; await null;   /* the script marks the focus when the task is done, before anything is drawn (core.js, decision 0138) */
       void getComputedStyle(el).outlineColor;
       const fade = document.getAnimations().filter((a) => /^s4-focus-in/.test(a.animationName || ''));
       const beat = new Map(fade.map((a) => [a.effect.target, a.effect.getTiming().duration]));

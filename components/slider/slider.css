@@ -31,7 +31,6 @@
     min-width: calc(var(--s4-space-16) * 2);
     height: var(--s4-size-touch-target);
     touch-action: pan-y;
-    -webkit-tap-highlight-color: transparent;
   }
   .s4-slider:dir(rtl) { --_dir: -1; --_to: left; }
   /* two bars in a clip, placed by transform (0093) */
@@ -94,7 +93,6 @@
       linear-gradient(to var(--_to), var(--_handle) calc(var(--_hx) - var(--_cut)), transparent 0, transparent calc(var(--_hx) + var(--_cut)), var(--_handle) 0),
       linear-gradient(to var(--_to), transparent calc(var(--_p) / 2), var(--_handle) 0, var(--_handle) calc(100% - var(--_p) / 2), transparent 0);
     mask-composite: intersect;
-    -webkit-mask-composite: source-in;
     background: linear-gradient(to var(--_to), var(--_stop-on-active) var(--_hx), var(--_stop-on-inactive) 0);
   }
   /* the thumb: slider-wide, placed by transform; the handle sits on its inline-end edge */
@@ -161,7 +159,6 @@
   }
   /* the exact-value field: medium corners (0024), filled */
   .s4-slider-head > :is(input[type="number"], input[inputmode]) {
-    box-sizing: border-box;
     inline-size: calc(var(--s4-space-16) * 2);
     min-block-size: var(--s4-space-10);
     padding: 0 var(--s4-space-3);
@@ -188,7 +185,6 @@
     left: 50%;
     bottom: calc(100% + var(--s4-space-2));
     isolation: isolate;
-    box-sizing: border-box;
     color: var(--md-sys-color-on-surface);
     font-variant-numeric: tabular-nums;
     text-align: center;

@@ -69,11 +69,11 @@
     d._s4prev = document.activeElement && document.activeElement !== document.body ? document.activeElement : null;   /* what had focus, for the way back */
     d._s4modeless = modeless(d);
     /* the attribute, not show(): show() would put the cursor in the panel's first field (decision 0049) */
-    if (d._s4modeless) { d.setAttribute('open', ''); d.setAttribute('aria-modal', 'false'); } else { d.removeAttribute('aria-modal'); d.showModal(); }
+    if (d._s4modeless) { d.setAttribute('open', ''); d.setAttribute('aria-modal', 'false'); } else { d.removeAttribute('aria-modal'); d.showModal(); S4.util.modal(); }
     mark(d);
     S4.transition.restore(d);
     var hung = place(d);
-    initialFocus(d).focus({ preventScroll: true });
+    (opts.focus || initialFocus(d)).focus({ preventScroll: true });   /* opts.focus: the palette's own box, when the person asked for it (palette.js): one move of the focus, not two */
     d._s4scrim = !d._s4modeless && !hung;
     if (d._s4scrim) S4.transition.scrim(d, true);
     var p = motion(d, true);

@@ -84,6 +84,7 @@
      bad-group-label-color.html  a button group that recolors its selected label after an 80ms wait (decision 0112)
      bad-ink-size.html  a highlight that slides by transform and grows by its size on Ink: check:motion fails it (decision 0126)
      bad-has-nameless.html  :has() selectors whose subject or last part names nothing: check:motion fails both (decision 0126)
+     bad-has-part.html      a :has() before the rule's last part, four times, and five forms that pass (decision 0138)
      bad-has-root.html      :has() on html or body over the page: check:motion fails both, not the child chain (decision 0127)
      bad-group-label-copy.html  a button group whose labels' copies in the ink drift off their options mid-slide (decision 0112)
      bad-chip-selected.html  a selected chip under 3:1 from an unselected one (decision 0105, 2026-12-16)
@@ -119,6 +120,7 @@
      bad-tight-text.html an intro line with margin: 0 touching the pane under it (decision 0106)
      loud-sections.html  a heading no stronger than its list and a plain list in a pane with nothing to mark it (warnings, 0106)
      loud-app-craft.html  a hand-made button with its own hover, font shorthands without tracking, a custom face still named Inter (warnings, 0104)
+     loud-app-has.html  an app's own :has() on the shell and the content, each with its replacement (warnings, 0138)
      loud-lean-packs.html a pack rendered by a script is used, a linked pack nothing uses warns (decision 0104)
      bad-pieces.html    a heading row with no heading, a week of 32 tall days, a data-fallback frame with no tile (decision 0107)
      bad-icon-split.html  small icons whose half tone splits their one shape, forced back on by the app (decision 0128)
@@ -368,6 +370,9 @@ const WARN_CASES = [
   ['loud-app-craft.html', /a hand-rolled control: button has no Orion class/, 'a hand-rolled button found on the page (decision 0104)'],
   ['loud-app-craft.html', /data-type-display="custom" but --md-ref-typeface-brand still names Inter/, 'a custom display face that never names the face (decision 0104)'],
   ['loud-title-case.html', /label may not be Title Case: "Mark As Paid"/, 'a small word capitalised in the middle of a label (writing.md, GitHub #38)'],
+  ['loud-app-has.html', /\.lh-banner → styling by the view that shows: write \.s4-app:is\(:not\(\[data-current="today"\]\), \[data-sub\]\)/, 'an app\'s :has() by the view, with the attribute to write (decision 0138)'],
+  ['loud-app-has.html', /\.lh-row → a :has\(\) on \.s4-content that styles what is inside it/, 'an app\'s :has() on the content that styles inside it (decision 0138)'],
+  ['loud-app-has.html', /\.s4-app-body:has\(\.s4-content[^\n]*say how deep it is/, 'an app\'s :has() that looks through the whole shell (decision 0138)'],
   ['loud-lean-packs.html', /orion\.inputs\.min\.\* is linked but nothing on the page uses it/, 'a linked pack nothing uses still warns (decision 0104)'],
   ['loud-title-tooltip.html', /2 Orion controls carry a title=""[^\n]*\(title tooltip\)/, 'Orion controls with the browser\'s title tooltip (decision 0127)'],
   ['loud-native-bubble.html', /form#nb-form is a plain form with input#nb-name[^\n]*\(native bubble\)/, 'a plain form that leaves its messages to the browser (decision 0127)'],
@@ -417,6 +422,10 @@ const thinBar = spawnSync(process.execPath, [join(root, 'scripts/check-motion.mj
 expect(thinBar.status === 1 && /loud-scrollbar-thin\.html:\d+  scrollbar-width: thin: turns Orion's scrollbar off/.test(thinBar.stderr), `check:motion fails a component's scrollbar-width: thin, which turns Orion's scrollbar off in Chromium (decision 0134)`);
 const hasRoot = spawnSync(process.execPath, [join(root, 'scripts/check-motion.mjs'), join(root, 'tests/fixtures/bad-has-root.html')], { encoding: 'utf8' });
 expect(hasRoot.status === 1 && (hasRoot.stderr.match(/bad-has-root\.html:\d+  .*on the root or body/g) || []).length === 2, `check:motion fails a :has() on the root or body over its descendants, both rules, and passes the child chain (decision 0127; exit ${hasRoot.status})`);
+const hasBig = spawnSync(process.execPath, [join(root, 'scripts/check-motion.mjs'), join(root, 'tests/fixtures/bad-has-container.html')], { encoding: 'utf8' });
+expect(hasBig.status === 1 && (hasBig.stderr.match(/bad-has-container\.html:\d+  .*on a large container/g) || []).length === 4, `check:motion fails a :has() on a large container that styles what is inside it, all four rules, and passes the container itself, a row and a field (decision 0138; exit ${hasBig.status})`);
+const hasPart = spawnSync(process.execPath, [join(root, 'scripts/check-motion.mjs'), join(root, 'tests/fixtures/bad-has-part.html')], { encoding: 'utf8' });
+expect(hasPart.status === 1 && (hasPart.stderr.match(/bad-has-part\.html:\d+  .*before the rule's last part/g) || []).length === 4, `check:motion fails a :has() before the rule's last part, and nothing else (exit ${hasPart.status})`);
 const clipGood = spawnSync(process.execPath, [join(root, 'scripts/check-clipboard.mjs'), join(root, 'tests/fixtures/ok-clipboard-library.html'), join(root, 'tests/fixtures/ok-clipboard-minified.html')], { encoding: 'utf8' });
 expect(clipGood.status === 0, `check:clipboard passes a library's own writeText and a minified marked helper (GitHub #13; exit ${clipGood.status})`);
 const clipOk = spawnSync(process.execPath, [join(root, 'scripts/check-clipboard.mjs')], { encoding: 'utf8' });

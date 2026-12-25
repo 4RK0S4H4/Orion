@@ -27,6 +27,9 @@ All notable changes to Orion are recorded here. The format follows [Keep a Chang
 - **Empty checkboxes and radios are a pale patch, and a chosen radio has a dot** (round 153, decision 0143). With high contrast (`data-contrast="high"` or the system setting) an empty one is firm, 3:1 or more, and forced colors draw an outline. In a table's check column the empty box is the same patch instead of a dot that grew under the pointer. A disabled chosen radio is dimmed, and a chosen radio in error takes the error color, as the checkbox did.
 - **A board's lane is a quiet trough** and its cards are white; skeletons, an open accordion section and a lane's count step from whatever they lie on, so they show on the page and on a card.
 - **Solid glass is a step firmer** (high contrast, reduced transparency): it has no line, and its old gray is an app's page now.
+- **The shell names the view that shows** (round 148, decision 0138): `.s4-app[data-current="bills"]`, for an app's own rules by view. An app's `.s4-app:has(.s4-view…) .thing` made every click style every icon, row and button again, Orion's included; the page checker warns about it and the upgrade lists each one with its replacement.
+- **Large apps feel quick** (round 148, decision 0138). In a made-up app of 8,300 elements, with `:has()` rules of its own as real apps have, a click on a row styled about 2,100 elements again; now about 590. Ticking a table row went from 6,900 to 1,200, an arrow key in a table from 2,500 to 190, and the palette's first opening from 14,000 to 2,400. The look has not changed. `npm run test:desktop` counts this for 15 everyday actions, and `check:motion` refuses the kind of rule that caused it.
+- **Table changes made together are drawn once** (round 148, decision 0138, GitHub #56): `setRows`, `filter`, `search`, `sort` and `group` draw at the end of the current task. `t.now()` draws at once, for code that reads the drawn rows straight after. The same grouping again draws nothing.
 - **In a question the safe answer is neutral, and a destructive answer is the filled one** (round 151, decision 0141, GitHub #47). With a red accent Cancel was pink and Delete pale. The markup is the same; a destructive answer stays pale beside a filled Save. The page checker fails a question colored the other way.
 - **In Mono a pressed toggle looks picked in every variant** (decision 0141, GitHub #39): the inverted neutral of a picked chip. With a seed nothing changes.
 - **One solid disc a month** (decision 0141): while another day is picked, today is a pale disc with a bold number.
@@ -38,6 +41,10 @@ All notable changes to Orion are recorded here. The format follows [Keep a Chang
 
 ### Fixed
 
+- **Back to the address without a `#` shows the app's first view** (round 148), also after a reload or a start on another view, which it used to show again.
+- **A data table no longer measures the rows it just wrote** (round 148, GitHub #55), so a scroll or a resize never makes the browser lay it out twice.
+- **The palette's first opening no longer styles the whole page on every frame** (round 148, GitHub #54): the scrollbar's fade sat on the same element as the text selection's color.
+- **Text an app writes while words cross-fade or numbers roll is kept** (round 148); the animation used to put its own back.
 - **One Back leaves a page, whichever items it showed** (decision 0141, GitHub #59). Opening a second or third item on a page that was already open added a step to the history each time, so Back, or a click on the current destination, did nothing or showed the earlier items first. A reload on a page left a dead step too. An item opened while the page had a detail open left a blank screen after Back.
 - **A copy box shows and copies "&", "<", ">" and quotes as written** (GitHub #58). A long value with one of them read "Halden &amp;amp; Son", and that is also what was copied unless the box had `data-copy-value`.
 - **A number is never split across two lines** (round 151, decision 0141): "+$11,5 / 20" on the Dashboard template at 1440. A column keeps as wide as its figures and the row wraps. `test:reach` looks at eleven widths.

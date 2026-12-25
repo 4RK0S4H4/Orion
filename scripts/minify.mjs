@@ -10,6 +10,7 @@
    (the same values; never after a dot or before a colon, dot, bracket or parenthesis), a double-quoted string with no '
    and no escape is single-quoted (gzip finds more repeats), and { name: name } is written { name }; the syntax tree then
    differs only in those literals and shorthand properties, and the build still compiles every output.
+   Round 148 (to make room, decision 0138): local variables get one or two letters (scripts/mangle.mjs); function names stay.
    Round 114 (to make room, decision 0114): back-to-back var statements in one block are one statement (var a = 1, b = 2);
    checked then with a full parser on every bundle: the syntax trees are the same once sibling var statements are joined.
    CSS (round 108): no spaces round * and / in a value, nor round + between selectors; an attribute value that is a plain
@@ -21,6 +22,7 @@
    with the same condition are one block; so are two rules in a row with the same selector, or with the same declarations; ::before and ::after
    take one colon (the same boxes), and a width or height condition loses its spaces. */
 import { Script } from 'node:vm';
+import { mangle } from './mangle.mjs';
 
 /* Orion's private properties (--_name) that only its own stylesheets mention are written --_0, --_1, ... in the .min files, one
    list for every bundle so the packs of a lean app agree (round 153). keep: text of everything else that may read or set one (the
@@ -221,9 +223,10 @@ export function squeezeJs(src, words = false) {
   return (parts.join('') + out).replace(/\n+/g, '\n').replace(/^\n/, '');
 }
 
-export function minJs(src) {
+export function minJs(src) { const out = mangle(squeeze(src)); new Script(out); return out; }   /* compiles, or the build stops here */
+function squeeze(src) {
   try { const out = squeezeJs(src, true).trimEnd() + '\n'; new Script(out); return out; } catch (e) { /* a line break that was a semicolon: squeezed again below, keeping it */ }
   const out = squeezeJs(src).trimEnd() + '\n';
-  new Script(out);   /* compiles, or the build stops here */
+  new Script(out);
   return out;
 }

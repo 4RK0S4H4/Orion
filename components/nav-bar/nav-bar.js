@@ -19,7 +19,7 @@ S4.register('nav-bar', function (scope) {
 S4.navPill = function (box) {
   if (!box || box.querySelector(':scope > .s4-nav-pill')) return;
   var pill = box.insertBefore(document.createElement('span'), box.firstChild);
-  pill.className = 's4-nav-pill'; pill.setAttribute('aria-hidden', 'true');
+  pill.className = 's4-nav-pill'; pill.setAttribute('aria-hidden', 'true'); box.setAttribute('data-s4-pill', '');   /* nav-bar.css: the box has its highlight */
   var items = function () { return [].slice.call(box.querySelectorAll('.s4-nav-item')); }, copies = S4.util.inkCopies([S4.util.win(pill)], items);
   /* the highlight's box inside an item: the whole item in a row (the rail, a bar from 600 wide); in a column (a bar under 600) the
      icon and label with 10px of the bar above and below it (2px past the icon's pill, 6px past the label: GitHub #38, it sat 6px
@@ -43,6 +43,7 @@ S4.navPill = function (box) {
     var b = box.getBoundingClientRect(), ox = b.left + box.clientLeft - box.scrollLeft, oy = b.top + box.clientTop - box.scrollTop, cur = box.querySelector('.s4-nav-item[aria-current]:not([aria-current="false"])'), g, all = items();
     var gs = all.map(function (it) { return it.getClientRects().length && geometry(it, ox, oy); }), sz = Math.max(box.scrollWidth, box.scrollHeight), rtl = getComputedStyle(box).direction == 'rtl';
     copies(ox, oy);
+    pill.toggleAttribute('data-s4-none', !cur);
     gs.forEach(function (e, i) {
       if (!e) return;
       if (all[i] == cur) g = e;

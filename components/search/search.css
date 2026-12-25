@@ -32,7 +32,7 @@
   .s4-search[data-filter] { max-inline-size: none; }
   /* a leading icon button (menu, back) sits closer to the edge, like trailing ones */
   .s4-search:has(> .s4-icon-button:first-child) { padding-inline-start: var(--s4-space-2); }
-  .s4-search > .s4-icon { color: var(--md-sys-color-on-surface); }
+  .s4-search > .s4-icon { color: var(--_ink, var(--md-sys-color-on-surface)); }
   .s4-search-input {
     flex: 1 1 auto;
     min-inline-size: 0;
@@ -41,7 +41,7 @@
     padding: 0 0 0 var(--s4-space-3);
     border: 0;
     background: none;
-    color: var(--md-sys-color-on-surface);
+    color: var(--_ink, var(--md-sys-color-on-surface));
     caret-color: var(--md-sys-color-primary);
     font-family: var(--md-sys-typescale-body-large-font);
     font-size: var(--md-sys-typescale-body-large-size);
@@ -66,11 +66,10 @@
   }
   .s4-search:has(> .s4-search-input:disabled) {
     --_bg: color-mix(in srgb, var(--md-sys-color-on-surface) calc(var(--md-sys-state-disabled-container-opacity) * 100%), transparent);
-    color: color-mix(in srgb, var(--md-sys-color-on-surface) calc(var(--md-sys-state-disabled-content-opacity) * 100%), transparent);
+    --_ink: color-mix(in srgb, var(--md-sys-color-on-surface) calc(var(--md-sys-state-disabled-content-opacity) * 100%), transparent);
+    color: var(--_ink);
     cursor: default;
   }
-  .s4-search:has(> .s4-search-input:disabled) > .s4-icon,
-  .s4-search:has(> .s4-search-input:disabled) > .s4-search-input,
   .s4-search-input:disabled::placeholder { color: inherit; }
 
   /* trailing avatar: a 32dp circle with initials (or an <img class="s4-search-avatar">) */

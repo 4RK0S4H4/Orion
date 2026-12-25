@@ -15,7 +15,6 @@
     gap: var(--s4-space-1) var(--s4-space-4);
     min-block-size: var(--s4-size-touch-target);
     padding-block: var(--s4-space-2);
-    box-sizing: border-box;
   }
   .s4-dl-row + .s4-dl-row { border-block-start: var(--s4-size-divider) solid var(--md-sys-color-outline-variant); }
   .s4-dl dt {

@@ -126,7 +126,9 @@
   .pl-screen { position: relative; }
   .pl-box-text[data-measure] { display: block; -webkit-line-clamp: unset; overflow: visible; }
   /* only the strings view has open files */
-  .s4-app:has(.s4-view[data-view="strings"][hidden]) :is(.pl-files, .s4-inspector) { display: none; }
+  .s4-app:has(> .s4-app-body > .s4-content > .s4-view[data-view="strings"][hidden]) { --pl-files: none; }   /* the app says it, its parts read it (a :has() on the app that styles its insides is slow) */
+  @container s4-app (width >= 600px) { .pl-files { display: var(--pl-files, flex); } }
+  @container s4-app (width >= 840px) { .s4-app > .s4-inspector { display: var(--pl-files, flex); } }
   /* the phone's way to the commands lives in the top app bar; from 600 the title bar, menu bar and sidebar hold them */
   @container s4-app (width >= 600px) { .pl-phone { display: none; } }
 </style>

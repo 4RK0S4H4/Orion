@@ -71,7 +71,6 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    box-sizing: border-box;
     min-inline-size: var(--s4-space-6);
     min-block-size: var(--s4-space-6);
     padding: 0 var(--s4-space-2);

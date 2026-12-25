@@ -116,4 +116,11 @@ on one machine). Interactions marked `info` are measured beside the rest and nev
 app stand-in (the release the app ships), and the desktop rail toggle with and without decision 0115's title padding. CI runs
 it as the `speed` job, which the `pages` and `browsers` aggregates wait on.
 
+**`npm run test:desktop`** (`tests/desktop-speed.mjs`, decision 0138, about ten minutes, Chromium only): a made-up app of 8,300
+elements (`tests/fixtures/bench-desktop.html`) at 1440 by 900. For 15 actions (open a row, another screen, the palette, typing,
+arrows through a table, a tick, a wheel, a resize, dark on…) it counts elements styled again, style passes and forced layouts,
+and fails one over its budget (`BUDGET`). The counts hold on any machine. The page with `?bad` must go over. `--time` adds times at
+full speed and 4x slower, never held to a budget; `--why=<text>` says which elements were styled and for what;
+`--only`, `--repeats`, `--report` and `SPEED_ROOT` as above. CI runs it in the `speed` job.
+
 When a component gains a new kind of interaction, teach `use()` in `suite.mjs` to exercise it.

@@ -14,7 +14,6 @@
     display: flex;
     align-items: center;
     gap: calc(var(--s4-space-1) / 2);
-    box-sizing: border-box;
     min-block-size: var(--s4-size-statusbar);
     padding-block: calc(var(--s4-space-1) / 2);
     padding-inline: max(var(--s4-space-2), env(safe-area-inset-left, 0px)) max(var(--s4-space-2), env(safe-area-inset-right, 0px));

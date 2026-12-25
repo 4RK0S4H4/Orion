@@ -292,6 +292,7 @@ The page frame: navigation, top app bar and content, adapting to the window size
 | `.s4-content` | Margins 16 (< 600) / 24 (≥ 600), width capped at `--s4-layout-content-max`, safe-area insets. |
 | `.s4-nav-bar` | Optional. Shown under 840, sticky at the bottom. |
 | `.s4-view[data-view][data-title]` | Optional sibling destinations. A nav item with the same `data-view` switches to it (shared axis) and sets the top app bar title to `data-title`. |
+| `data-current` on `.s4-app` | The `data-view` that shows, set by `app.js` at the start and at every change; it stays while a page is open over the view (`data-sub`). For the app's own rules by view: `.s4-app[data-current="bills"] .thing`, or `.s4-app[data-current="bills"]:not([data-sub]) .thing` when it must not hold while a page is open. Never `.s4-app:has(.s4-view[data-view="bills"]:not([hidden])) .thing`: it slows every click in the app (decision 0138). Write it in the markup too if a rule must hold before the script runs. |
 | `--s4-content-max` | Set on `.s4-app` to change the content cap (e.g. `none` for a full-width table). |
 | `--s4-app-inset-bottom` | Read-only: how much of the bottom is covered (nav bar + home indicator). Use it to float a FAB or toolbar above the bar. |
 | a line of text in a view (`p`, `h1`-`h6`, a direct child of `.s4-view` or `.s4-content`) | The next block under it starts 16 below (`--s4-space-4`), so text never touches a pane, card or list under it (decision 0106). Not in a `.s4-stack` (its own gap) and never over a margin the app writes. |
@@ -1794,6 +1795,7 @@ const t = S4.table(document.getElementById('records'), {
   detail: (row) => `<p>…</p>`                                            // what a row's details show
 });
 t.setRows(rows);                      // 10,000 rows: only what is on screen is drawn
+t.sort('date', 'descending');         // drawn once, together with setRows, at the end of the task
 ```
 
 | Header attribute | What |
@@ -1807,7 +1809,11 @@ t.setRows(rows);                      // 10,000 rows: only what is on screen is 
 | `th[data-row-actions]` + `data-row-menu="#menu"` | a row menu button; choosing an item fires `s4-row-action { action, row, id }` on the table |
 | `data-selection-bar="#bar"` on the table | the `.s4-selection-bar` that shows the count and bulk actions while rows are picked |
 
-Script: `setRows(rows)`, `filter(fn)`, `search(text, fields)`, `sort(field, 'ascending'|'descending'|null)`,
+**Changes made together are drawn once** (decision 0138): `setRows`, `filter`, `search`, `sort` and `group` draw at the end of the
+current task. `t.view`, `t.current` and `t.selection()` are right straight after a call. To read the drawn rows from the page itself
+in the same task, call `t.now()` first.
+
+Script: `now()` (draw what waits), `setRows(rows)`, `filter(fn)`, `search(text, fields)`, `sort(field, 'ascending'|'descending'|null)`,
 `group(field|null)`, `expand(id, open)`, `update(id, patch)`, `remove(ids)` (returns the removed rows, for Undo),
 `selection()` (the selected ids: the shown ones in the table's order, then any the filter hides), `select(ids, { add })`
 (`select('all')` is every row the filter shows), `selectedRows()`, `clear()`, `.rows`, `.view` (indices of the rows shown),
@@ -3740,7 +3746,7 @@ disable) or set `select.value` / `selectedIndex` from script and the button and 
 
 **Accessibility:** native controls with real `<label for>`; supporting text is `aria-describedby`; errors set
 `aria-invalid`; focus (issues 62, 64): from the keyboard the focus ring (3dp, focus ring color, outside the box); after
-a tap or click a quiet accent hairline inside the box (core.js sets `data-s4-focus="pointer|key"` on `<html>`), never
+a tap or click a quiet accent hairline inside the box (core.js sets `data-s4-focus="pointer|key"` on `<html>`; `data-s4-input="key"` or `data-s4-input="pointer"` there is what the person last used), never
 both; the whole container is a click target;
 forced-colors mode draws real borders.
 
@@ -4272,6 +4278,8 @@ system colors in forced colors. The accent handle is proven 3:1 on the off track
 **Do:** use for settings that apply at once; label what is on ("Pay Bills Automatically").
 **Don't:** use in a form that needs Save (use a [checkbox](#checkbox)); don't put "On/Off" in the label.
 
+**Order:** the input comes before `.s4-switch-track`; the track reads the input's state as its sibling (decision 0138).
+
 **Accessibility:** native checkbox with `role="switch"` under the label, so Space toggles and screen readers announce
 on/off; focus ring on the track; forced-colors mode uses system colors.
 
@@ -4309,6 +4317,8 @@ table's check column it looks the same (0143; it was a dot at rest).
 **Do:** use for multi-select lists, table row selection, and "I agree" confirmations; give bare checkboxes an `aria-label`.
 **Don't:** use a checkbox for an instant setting (use a [switch](#switch)) or for one-of-many (use a [radio](#radio)).
 
+**Order:** the input comes before `.s4-checkbox-box`; the box reads the input's state as its sibling (decision 0138).
+
 **Accessibility:** native checkbox (Space toggles, `mixed` announced for indeterminate). The invisible input covers the
 box's 40dp control and takes a click on the box itself (an app's end-to-end test can click the input); the label still
 takes a click on the words and widens the touch target to 48 (GitHub #18); the radio is built the same way. Focus ring around the box;
@@ -4345,6 +4355,8 @@ contrast (`data-contrast="high"`, the system setting) the empty disc is firm, 3:
 **Do:** group with `<fieldset>` + `<legend>` (or `role="radiogroup"` + `aria-label`); keep 2–7 options.
 A `<fieldset>` of radios or checkboxes is drawn by the component (issue 61): the legend is a label above, like a field's, and the options sit in one filled box with a comfortable row each, inset from every corner. Don't restyle the fieldset or the legend on the page (no padding or class overrides).
 **Don't:** use radios for a single on/off choice, or for long lists (use a select in a [text field](#text-field)).
+
+**Order:** the input comes before `.s4-radio-ring`; the ring reads the input's state as its sibling (decision 0138).
 
 **Accessibility:** native radios: Tab into the group, arrow keys move and select; focus ring around the ring;
 forced-colors mode uses system colors.

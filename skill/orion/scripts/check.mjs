@@ -164,6 +164,23 @@ function lintCss(css, where) {
   return out;
 }
 
+/* an app's own :has() on something that holds much (decision 0138): any change inside makes the browser look at all of it again. In a
+   real app of 8,600 elements two such rules made a click restyle 2,600 of them instead of 800. Says what to write instead */
+const BIG = /(^|[(,])(html|body|main|:root)(?![\w-])|\.s4-(app|app-body|content|view|split|split-pane|pane|list|table|table-wrap|nav-rail)(?![\w-])/;
+function slowHas(sel) {
+  if (!sel.includes(':has(')) return '';
+  const parts = []; let depth = 0, cur = '';
+  for (const ch of sel.trim().replace(/\s*([>+~])\s*/g, ' $1')) { if (ch === '(' || ch === '[') depth++; else if (ch === ')' || ch === ']') depth--; if (!depth && /\s/.test(ch)) { if (cur) parts.push(cur); cur = ''; } else cur += ch; }
+  parts.push(cur);
+  const at = parts.findIndex((p) => p.includes(':has(') && BIG.test(p.slice(0, p.indexOf(':has('))));
+  if (at < 0) return '';
+  const name = parts[at].slice(0, parts[at].indexOf(':has(')).replace(/^[>+~]/, '').replace(/:(not|is|where)\($/, ''), not = /:not\($/.test(parts[at].slice(0, parts[at].indexOf(':has(')));
+  const view = /\.s4-view\[data-view=["']?([\w-]+)/.exec(parts[at]);
+  if (view && /^\.s4-app(-body)?$|^\.s4-content$/.test(name)) return `styling by the view that shows: write .s4-app${not ? `:is(:not([data-current="${view[1]}"]), [data-sub])` : `[data-current="${view[1]}"]:not([data-sub])`}, which costs nothing (the shell names its view and keeps the name while a page is open over it; data-sub says that a page is). This :has() makes the browser restyle the app on every change in it`;
+  if (at < parts.length - 1) return `a :has() on ${name} that styles what is inside it: any change in it restyles all of it. Set a custom property in the :has() rule and read it inside, or set an attribute from the script that knows`;
+  const arg = parts[at].slice(parts[at].indexOf(':has(') + 5).trim();
+  return /^>/.test(arg) && !/^>[^,]*?[^\s>+~(,]\s+[^>+~\s)]/.test(arg.replace(/\([^()]*\)/g, '')) ? '' : `a :has() that looks through everything in ${name} on every change: say how deep it is, ${name}:has(> .part > .part)`;
+}
 /* warnings from the app's own CSS (decision 0104): a font shorthand written from the type tokens by hand, which cannot carry the
    role's tracking (a font value has no letter spacing): the class s4-<role> sets all of it; and a button the page draws itself
    (no s4- class) given its own hover, focus or pressed look, where Orion has the component */
@@ -174,6 +191,7 @@ function lintWarn(css, where) {
   for (const m of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
     const sel = m[1].trim().replace(/^@[^;]*;\s*/, ''), body = m[2];
     if (sel.startsWith('@')) continue;
+    for (const part of splitList(sel)) { const w = slowHas(part); if (w) out.push(`${where}: ${part.slice(0, 90)} → ${w} (decision 0138) (slow :has())`); }
     /* decision 0134: in Chromium any scrollbar-color, or a scrollbar-width other than none, turns Orion's pill off for that
        element (and scrollbar-color for everything inside it): the browser's own bar comes back */
     const bar = /(?:^|;)\s*(scrollbar-color\s*:(?!\s*auto\s*(?:;|$))[^;]+|scrollbar-width\s*:\s*thin)/.exec(body);
