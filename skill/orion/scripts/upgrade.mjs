@@ -249,6 +249,25 @@ for (const rel of textFiles) for (const r of renames) {
   const before = textOf(rel), after = applyAll(rel, before, (t, ctx) => renameIn(t, ctx, r));
   setText(rel, after, `${r.kind} ${r.from} → ${r.to} (${r.version}${r.decision ? ', decision ' + r.decision : ''})`);
 }
+/* rewrites (decision 0140): a tag of one component whose attributes change together. { class, has: { attr: value }, set: { attr:
+   value }, drop: [attr] } finds every tag that has the class (and each attribute of has), in markup and in the markup a script
+   writes, sets and drops. set.class replaces the class. Only that component's tags: an app's own attribute of the same name stays */
+const ATTR = (a) => new RegExp(`\\s${esc(a)}(?:\\s*=\\s*(\\\\?["'])([\\s\\S]*?)\\1|\\s*=\\s*[^\\s"'>]+)?(?=[\\s/>])`);
+function rewriteTags(text, r) {
+  return text.replace(/<[a-zA-Z](?:"[^"]*"|'[^']*'|[^"'>])*>/g, (tag) => {
+    const cls = tag.match(ATTR('class'));
+    if (!cls || !word(r.class).test(cls[2] || '')) return tag;
+    for (const [a, v] of Object.entries(r.has || {})) { const m = tag.match(ATTR(a)); if (!m || (m[2] == null ? m[0].split('=')[1] : m[2]) !== v) return tag; }
+    let out = tag;
+    for (const [a, v] of Object.entries(r.set || {})) out = a === 'class' ? out.replace(cls[0], cls[0].replace(word(r.class), v)) : ATTR(a).test(out) ? out.replace(ATTR(a), (m, q) => ` ${a}=${q || '"'}${v}${q || '"'}`) : out.replace(/^<[\w-]+/, `$& ${a}="${v}"`);
+    for (const a of r.drop || []) out = out.replace(ATTR(a), '');
+    return out;
+  });
+}
+for (const v of steps) for (const r of migrations[v].rewrites || []) for (const rel of textFiles) {
+  if (!['markup', 'js'].includes(ctxOf(rel))) continue;
+  setText(rel, rewriteTags(textOf(rel), r), `${r.note} (${v}${r.decision ? ', decision ' + r.decision : ''})`);
+}
 const fileRenames = renames.filter((r) => r.kind === 'file');
 const newName = (b) => fileRenames.reduce((n, r) => (n === r.from ? r.to : n), b);
 

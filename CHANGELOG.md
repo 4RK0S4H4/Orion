@@ -8,6 +8,19 @@ All notable changes to Orion are recorded here. The format follows [Keep a Chang
 
 ## [Unreleased]
 
+### Honest data (round 150, decision 0140)
+
+- **A chart says only what the data says.** A missing value (`null`, an empty place) is a gap and reads No Data; it used to be drawn as zero. Labels that are ISO dates stand at their true distance and are written in the page's language. No two labels touch, and the first and the last always show (GitHub #46). Past six series a stack or a donut folds the smallest into Other, and any other chart says how many it shows.
+- **New charts:** scatter, histogram and heat grid, and lines or bands to read any chart against (`data-refs`: a budget, a safe range, an event).
+- **One chart, one pack.** The charts pack draws every `.s4-chart` and needs no other pack; `data-chart` is no longer needed. A page with a chart and no table loads 18.5 KB for it instead of 42 to 49.
+- **`.s4-spark`**, a small line beside a number, is a component and a pack of its own (1.4 KB). It was a chart type.
+- **Fast with many points:** 5,000 points draw in about 10 ms (it was about 2 seconds) with 54 elements (15,059).
+- **A chart is drawn once for each call** (GitHub #53) **and measured in one style pass** (GitHub #52); one in a hidden screen is drawn when it is first shown.
+- **A table's columns fit what their cells show** (GitHub #43): fitting measures what `cell()` writes, not the value behind it.
+- **Code and diffs are in the code pack** (`orion.code.min.*`), out of the data pack. The selection bar's styles and script come with the data pack too, so a table no longer needs the direct pack for it.
+- **Removed:** a chart of `data-type="meter"` (use `.s4-meter`, with `.s4-meter-mark` for a target, or `.s4-ring`) and `S4.charts`.
+- **`upgrade.mjs` can rewrite a component's tag** (`rewrites` in a migration), and does so for `data-chart` and sparks. `check:api` counts the entries of a version not released yet.
+
 ### Added
 
 - **A review lab, Orion 3.0: The Look** (round 147): seven questions that decide how plain Orion looks from 3.0 on, on real screens in light and dark, with a full-size view that flips between the options. Nothing in Orion changes yet.

@@ -3,7 +3,7 @@
    (primary); with a seed the color kit (components/core/color-kit.js, series()) writes 2 to 6 from the accent at run time.
    With no seed, 2 to 6 come from this file: the same search run from monochrome primary at chroma 0.07, once per mode
    (light, dark and their high-contrast forms, against each mode's neutral surfaces from tokens/tokens.json), written to
-   components/charts/series.css as tokens, the way scripts/build-gray.mjs writes gray.css: --s4-series-quiet-2 … 6 on the
+   components/chart/series.css as tokens, the way scripts/build-gray.mjs writes gray.css: --s4-series-quiet-2 … 6 on the
    root in @layer s4.tokens (light-dark() pairs, so a light or dark region follows its own color-scheme; round 134, GitHub
    #40). The pack's stylesheet reads var(--s4-series-N, var(--s4-series-quiet-N)), so a seeded page's own colors win and
    nothing here can cover them. scripts/check-charts.mjs proves every palette.
@@ -52,9 +52,9 @@ export function seriesCss(pal) {
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const T = JSON.parse(readFileSync(join(root, 'tokens/tokens.json'), 'utf8')).tokens;
-  const css = seriesCss(quietPalettes(T, loadKit(T).kit)), out = join(root, 'components/charts/series.css');
+  const css = seriesCss(quietPalettes(T, loadKit(T).kit)), out = join(root, 'components/chart/series.css');
   if (process.argv.includes('--check')) {
-    if (!existsSync(out) || readFileSync(out, 'utf8') !== css) { console.error('components/charts/series.css is stale: run npm run build'); process.exit(1); }
-    console.log('Chart series: components/charts/series.css is up to date.');
-  } else { writeFileSync(out, css); console.log('Built components/charts/series.css (the quiet chart palette, decision 0118).'); }
+    if (!existsSync(out) || readFileSync(out, 'utf8') !== css) { console.error('components/chart/series.css is stale: run npm run build'); process.exit(1); }
+    console.log('Chart series: components/chart/series.css is up to date.');
+  } else { writeFileSync(out, css); console.log('Built components/chart/series.css (the quiet chart palette, decision 0118).'); }
 }

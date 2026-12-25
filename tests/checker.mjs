@@ -389,7 +389,7 @@ for (const [file, re, what] of WARN_CASES) {
 }
 {
   const r = warned['loud-lean-packs.html'];
-  expect(!/orion\.data\.min\.\* is linked but nothing/.test(r.stdout), 'loud-lean-packs.html: a pack whose markup a script renders is not called unused (decision 0104)');
+  expect(!/orion\.charts\.min\.\* is linked but nothing/.test(r.stdout), 'loud-lean-packs.html: a pack whose markup a script renders is not called unused (decision 0104)');
 }
 expect(warned['loud-beside.html'] && !/"Quiet (Tonal|Text)"/.test(warned['loud-beside.html'].stdout), 'loud-beside.html: neutral buttons are not warned about');
 /* round 138: what the lean check must not count, read written and rendered (the same pages pass tests/static.mjs with no browser) */

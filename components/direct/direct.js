@@ -379,11 +379,6 @@
     document.querySelectorAll('[data-selectable][data-selecting]').forEach(function (s) { any = true; clear(s); });
     if (any) e.preventDefault();
   });
-  /* the pinned FAB steps aside while the body's selection bar shows (direct.css reads data-s4-picking) */
-  S4.register('selection-bar', '.s4-app-body > .s4-selection-bar', function (b) {
-    var see = function () { if (b.parentElement) b.parentElement.toggleAttribute('data-s4-picking', !b.hidden); };
-    new MutationObserver(see).observe(b, { attributes: true, attributeFilter: ['hidden'] }); see();
-  });
   S4.register('direct', '[data-selectable]', function (el) { el.setAttribute('data-s4-multiselect', ''); var b = bar(el); if (b) b.hidden = true; });
   S4.register('direct', '.s4-drag-handle', function (h) { if (!h.hasAttribute('aria-pressed')) h.setAttribute('aria-pressed', 'false'); });
 })();

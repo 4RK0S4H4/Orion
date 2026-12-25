@@ -2,9 +2,16 @@
  "needs": {
   "desktop": [
    "commands"
+  ]
+ },
+ "shared": {
+  "s4-selection-bar": [
+   "data",
+   "direct"
   ],
-  "charts": [
-   "data"
+  "s4-selection-count": [
+   "data",
+   "direct"
   ]
  },
  "packs": {
@@ -17,37 +24,6 @@
     "s4-amount-mark",
     "s4-amount-unit",
     "s4-amount-whole",
-    "s4-chart",
-    "s4-chart-arc",
-    "s4-chart-area",
-    "s4-chart-axis",
-    "s4-chart-cross",
-    "s4-chart-dot",
-    "s4-chart-grid",
-    "s4-chart-key",
-    "s4-chart-legend",
-    "s4-chart-line",
-    "s4-chart-mark",
-    "s4-chart-plot",
-    "s4-chart-range",
-    "s4-chart-range-custom",
-    "s4-chart-series",
-    "s4-chart-subtitle",
-    "s4-chart-table",
-    "s4-chart-tip",
-    "s4-chart-title",
-    "s4-chart-toggle",
-    "s4-chart-total",
-    "s4-chart-track",
-    "s4-chart-value",
-    "s4-chart-value-in",
-    "s4-code",
-    "s4-code-actions",
-    "s4-code-file",
-    "s4-code-head",
-    "s4-code-inline",
-    "s4-code-line",
-    "s4-code-sign",
     "s4-filter",
     "s4-filter-active",
     "s4-filter-bar",
@@ -64,7 +40,6 @@
     "s4-filter-rename",
     "s4-filter-sort-label",
     "s4-filter-views",
-    "s4-keys",
     "s4-month",
     "s4-month-body",
     "s4-month-day",
@@ -75,14 +50,6 @@
     "s4-month-legend",
     "s4-month-title",
     "s4-month-weekday",
-    "s4-syntax-comment",
-    "s4-syntax-function",
-    "s4-syntax-keyword",
-    "s4-syntax-number",
-    "s4-syntax-property",
-    "s4-syntax-punctuation",
-    "s4-syntax-string",
-    "s4-syntax-type",
     "s4-table",
     "s4-table-col-menu",
     "s4-table-cue",
@@ -119,7 +86,6 @@
     "data-facet",
     "data-today",
     "data-marks",
-    "data-series",
     "data-table-columns"
    ],
    "scoped": {
@@ -155,15 +121,10 @@
     ],
     "data-marks": [
      "s4-month"
-    ],
-    "data-series": [
-     "s4-chart"
     ]
    },
    "names": [
     "amount",
-    "chart",
-    "code",
     "filter",
     "month",
     "table",
@@ -253,8 +214,7 @@
     "s4-lane-head",
     "s4-lane-items",
     "s4-lane-title",
-    "s4-reorder-gap",
-    "s4-selection-count"
+    "s4-reorder-gap"
    ],
    "attrs": [
     "data-reorder",
@@ -525,25 +485,90 @@
    ]
   },
   "charts": {
-   "classes": [],
+   "classes": [
+    "s4-chart",
+    "s4-chart-arc",
+    "s4-chart-area",
+    "s4-chart-axis",
+    "s4-chart-band",
+    "s4-chart-base",
+    "s4-chart-cell",
+    "s4-chart-cross",
+    "s4-chart-dot",
+    "s4-chart-grid",
+    "s4-chart-halo",
+    "s4-chart-key",
+    "s4-chart-legend",
+    "s4-chart-line",
+    "s4-chart-mark",
+    "s4-chart-marks",
+    "s4-chart-name",
+    "s4-chart-note",
+    "s4-chart-num",
+    "s4-chart-over",
+    "s4-chart-plot",
+    "s4-chart-point",
+    "s4-chart-range",
+    "s4-chart-range-custom",
+    "s4-chart-ref",
+    "s4-chart-refname",
+    "s4-chart-series",
+    "s4-chart-subtitle",
+    "s4-chart-table",
+    "s4-chart-tip",
+    "s4-chart-title",
+    "s4-chart-toggle",
+    "s4-chart-uncover",
+    "s4-chart-value"
+   ],
    "attrs": [
-    "data-chart",
-    "data-stack",
-    "data-target"
+    "data-series",
+    "data-stack"
    ],
    "scoped": {
-    "data-chart": [
+    "data-series": [
      "s4-chart"
     ],
     "data-stack": [
      "s4-chart"
-    ],
-    "data-target": [
-     "s4-chart"
     ]
    },
    "names": [
-    "charts"
+    "chart"
+   ]
+  },
+  "spark": {
+   "classes": [
+    "s4-spark",
+    "s4-spark-end"
+   ],
+   "attrs": [],
+   "names": [
+    "spark"
+   ]
+  },
+  "code": {
+   "classes": [
+    "s4-code",
+    "s4-code-actions",
+    "s4-code-file",
+    "s4-code-head",
+    "s4-code-inline",
+    "s4-code-line",
+    "s4-code-sign",
+    "s4-keys",
+    "s4-syntax-comment",
+    "s4-syntax-function",
+    "s4-syntax-keyword",
+    "s4-syntax-number",
+    "s4-syntax-property",
+    "s4-syntax-punctuation",
+    "s4-syntax-string",
+    "s4-syntax-type"
+   ],
+   "attrs": [],
+   "names": [
+    "code"
    ]
   },
   "extras": {

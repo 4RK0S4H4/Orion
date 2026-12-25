@@ -18,9 +18,9 @@
 <script>(function (k) { try { var t = JSON.parse(localStorage.getItem(k) || 'null'); if (t && t.mode && t.mode !== 'system') document.documentElement.dataset.theme = t.mode; } catch (e) {} })('orion-template-theme');</script>
 <link rel="preload" href="../components/assets/inter-app.woff2?v=2c7b6d7" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../components/orion.core.min.css?v=636e138">
-<link rel="stylesheet" href="../components/orion.data.min.css?v=7326930">
-<link rel="stylesheet" href="../components/orion.direct.min.css?v=673fe0d">
+<link rel="stylesheet" href="../components/orion.data.min.css?v=d6934a0">
 <link rel="stylesheet" href="../components/orion.inputs.min.css?v=c60cf21">
+<link rel="stylesheet" href="../components/orion.charts.min.css">
 <link rel="stylesheet" href="brand/data-table.css?v=00e24d4">
 <style>
   /* Linnea's own layout and elements: tokens only, nothing restyles an Orion component */
@@ -311,9 +311,9 @@
 
 <script src="../components/assets/icons-app.js?v=63f1913"></script>
 <script src="../components/orion.core.min.js?v=f062967"></script>
-<script src="../components/orion.data.min.js?v=8abe5f7"></script>
-<script src="../components/orion.direct.min.js?v=d6fd0dc"></script>
+<script src="../components/orion.data.min.js?v=ef60395"></script>
 <script src="../components/orion.inputs.min.js?v=5c71e69"></script>
+<script src="../components/orion.charts.min.js"></script>
 <script>
 S4.theme.restore('orion-template-theme', { mode: 'system', seed: '#24573f', variant: 'fidelity' }, { only: ['mode'] });   /* the brand is fixed; only the visitor's light or dark choice is kept (a key the templates share) */
 
@@ -467,7 +467,7 @@ function workData(days, endIso) {
   var end = new Date(endIso || '2026-11-20'), labels = [], a = [], b = [], c = [];
   for (var i = days - 1; i >= 0; i--) {
     var d = new Date(end.getTime() - i * 864e5), k = d.getUTCDay(), off = k === 0 || k === 6;
-    labels.push(d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }));
+    labels.push(d.toISOString().slice(0, 10));
     a.push(off ? 0 : Math.round(38 + 14 * Math.sin(i / 2.3))); b.push(off ? 0 : Math.round(22 + 9 * Math.cos(i / 3.1))); c.push(off ? 0 : Math.round(9 + 5 * Math.sin(i / 1.7)));
   }
   return { labels: labels, series: [{ name: 'Checked', values: a }, { name: 'Edited', values: b }, { name: 'Photographed', values: c }] };

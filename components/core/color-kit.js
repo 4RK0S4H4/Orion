@@ -134,7 +134,7 @@ function colorKit(M, glass) {
      25 degrees of a chosen hue, never a drab olive, and 3:1 or more (3.1 here, a margin for the gray dials) against every
      surface given (the surfaces a chart sits on: the page, panes and cards, never surface-dim). Two passes then trade each slot for a better one, and slots 2 to 6 take the order that keeps neighbours
      furthest apart (they touch in a stack). With no seed the same search starts from monochrome primary (black or white) at
-     chroma 0.07: the quiet palette scripts/build-series.mjs writes to components/charts/series.css. scripts/check-charts.mjs
+     chroma 0.07: the quiet palette scripts/build-series.mjs writes to components/chart/series.css. scripts/check-charts.mjs
      proves every palette. first: the accent; surfaces: the hex colors charts may sit on; chroma: the cap for slots 2 to 6. */
   var lin = function (h) { return hexRgb(h).map(function (x) { x /= 255; return x <= 0.04045 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); }); };
   var toHex = function (v) { return '#' + v.map(function (x) { x = Math.max(0, Math.min(1, x)); x = x <= 0.0031308 ? 12.92 * x : 1.055 * Math.pow(x, 1 / 2.4) - 0.055; return ('0' + Math.round(x * 255).toString(16)).slice(-2); }).join(''); };

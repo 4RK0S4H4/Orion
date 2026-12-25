@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Spark · Orion</title>
+<link rel="stylesheet" href="../index.css">
+<link rel="stylesheet" href="../_example/example.css">
+</head>
+<body>
+<header class="ex-bar"><h1><a href="../">Components</a> / Spark</h1></header>
+<main class="ex-main">
+  <p>A small line beside a number. No axes: the number says the value, the line says which way it is going, and its last point is the number. A missing value is a gap.</p>
+
+  <section class="ex-sec">
+    <h2>With a Stat</h2>
+    <section class="s4-pane" aria-label="Key Numbers">
+      <div class="s4-stat-row">
+        <div class="s4-stat"><span class="s4-stat-label">Balance</span><span class="s4-stat-value">$6,240</span><span class="s4-stat-meta"><span class="s4-spark" data-values="4200,4650,4380,5120,5560,6240" aria-label="Balance, last six months"></span></span></div>
+        <div class="s4-stat"><span class="s4-stat-label">Open Orders</span><span class="s4-stat-value">74</span><span class="s4-stat-meta"><span class="s4-spark" data-values="55,58,52,67,,,70,74" aria-label="Open orders, last eight weeks"></span></span></div>
+        <div class="s4-stat"><span class="s4-stat-label">Days to Pay</span><span class="s4-stat-value">24</span><span class="s4-stat-meta"><span class="s4-spark" data-values="35,33,34,28,27,24" aria-label="Days to pay, last six quarters"></span></span></div>
+      </div>
+    </section>
+  </section>
+
+  <section class="ex-sec">
+    <h2>In a Table Cell</h2>
+    <div class="s4-table-wrap">
+      <table class="s4-table">
+        <thead><tr><th>Vendor</th><th>Last Six Months</th><th class="s4-num">This Month</th></tr></thead>
+        <tbody>
+          <tr><td>Harbor Freight Lines</td><td><span class="s4-spark" data-values="820,910,780,1040,1120,1240" aria-label="Harbor Freight Lines"></span></td><td>$1,240.00</td></tr>
+          <tr><td>Bright Electric</td><td><span class="s4-spark" data-values="389,389,392,401,,389" aria-label="Bright Electric"></span></td><td>$389.00</td></tr>
+          <tr><td>Lakeside Catering</td><td><span class="s4-spark" data-values="640,520,410,380,260,218" aria-label="Lakeside Catering"></span></td><td>$218.00</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <p class="ex-foot">Source: <code>components/spark/</code></p>
+</main>
+<script src="../assets/icons.js"></script>
+<script src="../orion.js"></script>
+<script src="../_example/example.js"></script>
+</body>
+</html>

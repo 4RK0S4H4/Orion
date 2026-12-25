@@ -7,7 +7,7 @@ Every component has a live reference page at https://4rk0s4h4.github.io/Orion/co
 
 - **Actions:** [button](#button), [icon-button](#icon-button), [button-group](#button-group), [fab](#fab)
 - **Navigation and Shell:** [app](#app), [layout](#layout), [page](#page), [top-app-bar](#top-app-bar), [nav-bar](#nav-bar), [nav-rail](#nav-rail), [tabs](#tabs), [toolbar](#toolbar), [search](#search), [desktop](#desktop), [menubar](#menubar), [doc-tabs](#doc-tabs), [statusbar](#statusbar), [commands](#commands), [breadcrumbs](#breadcrumbs), [pagination](#pagination), [stepper](#stepper)
-- **Containment and Data:** [card](#card), [pane](#pane), [fit](#fit), [list](#list), [table](#table), [stat](#stat), [amount](#amount), [meter](#meter), [board](#board), [description-list](#description-list), [divider](#divider), [avatar](#avatar), [picture](#picture), [accordion](#accordion), [expand](#expand), [empty-state](#empty-state), [states](#states), [direct](#direct), [filter](#filter), [tree](#tree), [chart](#chart), [charts](#charts), [ring](#ring), [milestones](#milestones), [timeline](#timeline), [month](#month)
+- **Containment and Data:** [card](#card), [pane](#pane), [fit](#fit), [list](#list), [table](#table), [stat](#stat), [amount](#amount), [meter](#meter), [board](#board), [description-list](#description-list), [divider](#divider), [avatar](#avatar), [picture](#picture), [accordion](#accordion), [expand](#expand), [empty-state](#empty-state), [states](#states), [direct](#direct), [filter](#filter), [tree](#tree), [chart](#chart), [spark](#spark), [ring](#ring), [milestones](#milestones), [timeline](#timeline), [month](#month)
 - **Content:** [prose](#prose), [message](#message), [code](#code), [copy](#copy)
 - **Websites:** [site](#site)
 - **Inputs:** [form](#form), [text-field](#text-field), [combobox](#combobox), [tag-input](#tag-input), [number-field](#number-field), [code-field](#code-field), [upload](#upload), [time-field](#time-field), [rating](#rating), [date-picker](#date-picker), [chip](#chip), [switch](#switch), [checkbox](#checkbox), [radio](#radio), [slider](#slider), [swatches](#swatches), [image-color](#image-color), [color-field](#color-field), [password](#password), [inline-edit](#inline-edit)
@@ -1994,6 +1994,7 @@ optional change or note. The loudest thing on a dashboard should be the numbers,
 **Do**
 - Put several stats in one pane with an `.s4-stat-row`, not one pane per number.
 - Round to what people need ("$48.2K", "11 mo"); show the exact value in the detail.
+- Show which way it is going with a [spark](#spark) beside the number, when the way matters more than each value.
 - Show the change as a status with a word or a sign ("+12%"), never color alone.
 
 **Don't**
@@ -2579,7 +2580,7 @@ Script: `S4.reorder.move(item, toIndex, toList)`, `S4.swipe.open(row)` / `close(
 How selecting starts: hold a row on a touch screen, Ctrl/⌘-click or Shift-click with a mouse, **Shift+Space (or Ctrl+Space)
 on a focused row with the keyboard**, or tap a `data-select-toggle`. After that a tap, a click, Space or Enter adds or
 removes a row instead of opening it. Escape ends it (unless an open menu, dialog or panel takes the Escape first), and when
-the bar goes away focus lands on a row (never `<body>`). The `.s4-selection-bar` is a floating glass bar (decision 0097): a child
+the bar goes away focus lands on a row (never `<body>`). The `.s4-selection-bar` (its styles come with the data pack as well, for a table's) is a floating glass bar (decision 0097): a child
 of `.s4-app-body` after the content, never in the top app bar. It sticks near the bottom at its own fixed size, above the nav bar
 on a phone and centred over the content pane (at most `--s4-selection-bar-max`, 640) on a wide window, and emerges from the
 bottom edge. Under 840 its actions are icons; from 840 words beside them.
@@ -2784,90 +2785,38 @@ the focused row shows the ring; loading folders are `aria-busy`. Forced colors: 
 
 ## Charts
 
-A small set of chart styles drawn from the tokens, with the reading aids built in.
+Every chart in Orion (decisions 0118 and 0140): one component, one way to draw, in the charts pack. A chart never says something
+that is not true: what is missing is missing, time is drawn to scale, and nothing is left out without saying so.
 
 ```html
-<figure class="s4-chart" data-type="column" data-labels="Jun,Jul,Aug" data-values="820,640,910" data-format="currency:USD" data-name="Spending">
-  <figcaption class="s4-chart-title">Spending by Month</figcaption>
+<figure class="s4-chart" data-type="column" data-labels="2026-06,2026-07,2026-08" data-values="820,,910" data-format="currency:USD" data-name="Spending">
+  <figcaption class="s4-chart-title">Spending by Month <span class="s4-chart-subtitle">August was the highest since March.</span></figcaption>
 </figure>
 
-<figure class="s4-chart" data-type="line" data-labels="Jun,Jul,Aug"
-        data-series='[{"name":"Income","values":[5200,5200,5600]},{"name":"Spending","values":[3820,3640,3910]}]'>…</figure>
+<figure class="s4-chart" data-type="line" data-labels="Jun,Jul,Aug" data-refs='[{"y":5000,"name":"Budget"}]'
+        data-series='[{"name":"Income","values":[5200,5200,5600]},{"name":"Spending","values":[3820,null,3910]}]'>…</figure>
 ```
+
+Script: `S4.chart(el, { labels, series: [{ name, values }], refs })` draws or redraws, once for each call. New values for the same labels
+roll the chart's numbers; new labels (another range) redraw at once. A chart redraws when its width changes; one in a hidden
+screen is drawn when it is first shown.
 
 | Attribute | Values |
 |---|---|
-| `data-type` | `column` (default), `bar`, `line`, `area`, `donut`, `spark` |
-| `data-labels` | comma-separated category names |
-| `data-values` / `data-name` | one series and what it is called |
-| `data-series` | JSON: `[{ "name": "…", "values": […] }]`, six series at most |
-| `data-format` | `number` (default), `currency:USD`, `percent` (values are fractions, as `Intl.NumberFormat` takes them: `0.42` shows 42%, `42` shows 4,200%) |
-| `data-total-label` | the word under a donut's total |
-| `data-no-table` | drops the Table button (only when the numbers are shown elsewhere on the page) |
-
-Script: `S4.chart(el, { labels, series })` draws or redraws. Charts redraw when their box changes size.
-
-**Which chart**
-| The data's job | Use |
-|---|---|
-| Amounts over time, a few periods | `column` |
-| A trend over many points | `line`, or `area` for one series |
-| Ranking things with long names | `bar` |
-| Parts of one whole, five at most | `donut` |
-| Which way a stat is going | `spark` beside the number |
-| One number | not a chart: a [stat](#stat) |
-
-**What every chart gets:** round axis ticks, hairline gridlines, thin marks with rounded data ends (columns 16 wide at most; a wide pane spaces them, decision 0070), a legend when
-there are two or more series (none for one: the title names it), one value label on what matters, a tooltip on hover (`.s4-chart-tip`, glass while it reads a point, decision 0097),
-tap or arrow keys, and a **Table** button with the same numbers as rows.
-
-**Color:** one series wears the accent (`primary`), so the chart follows the app. Several wear `--s4-chart-1 … 6` in
-that fixed order: a set checked for color-blind separation on Orion's light and dark surfaces. Text never wears a
-series color.
-
-**Do** title the chart with what it shows, in Title Case; give money and percent a `data-format`.
-**Don't** use two different y-scales in one chart (make two charts); don't use more than six series (group the rest
-as "Other"); don't use a donut for more than five parts; don't use the status colors for series.
-
-**Accessibility:** the SVG is an image with a spoken summary; it takes focus and the arrow keys walk its points,
-announcing each; the Table button gives the full data.
-**Tokens:** `primary`, `--s4-chart-1…6`, `outline-variant`, `on-surface`, `on-surface-variant`, `inverse-surface`,
-label type scale. **Motion:** State (marks dim on hover).
-
----
-
-<a id="charts"></a>
-
-## Charts Pack
-
-Orion addition (decision 0118). An opt-in layer on the [chart](#chart): a chart that carries `data-chart` is drawn by
-this pack, with stacked and side-by-side series, bars lying down, a meter, series colors that follow the seed, Reveal on
-first sight and numbers that roll. A chart without `data-chart` is drawn by the chart in the data pack, exactly as before.
-
-```html
-<!-- a lean page links the data pack, then this one -->
-<link rel="stylesheet" href="orion.data.min.css"> <link rel="stylesheet" href="orion.charts.min.css">
-<script src="orion.data.min.js"></script> <script src="orion.charts.min.js"></script>
-
-<figure class="s4-chart" data-chart data-type="column" data-stack data-format="currency:USD" data-labels="Jul,Aug,Sep"
-        data-series='[{"name":"Rent","values":[1400,1400,1400]},{"name":"Food","values":[540,610,580]}]'>
-  <figcaption class="s4-chart-title">Spending by Month</figcaption>
-</figure>
-
-<figure class="s4-chart" data-chart data-type="meter" data-values="7.2" data-max="12" data-target="6" data-name="Months"
-        data-total-label="of 12 months"><figcaption class="s4-chart-title">Runway</figcaption></figure>
-```
-
-Script: `S4.chart(el, { labels, series })` draws or redraws, as for any chart. New values for the same labels roll the
-chart's numbers; new labels (another range) redraw at once.
-
-| Attribute | Values |
-|---|---|
-| `data-chart` | draw this chart with the charts pack (the opt-in) |
-| `data-type` | `line`, `area`, `column` (default), `bar` (lying down), `donut`, `meter`, `spark` |
+| `data-type` | `line`, `area`, `column` (default), `bar` (lying down), `donut`, `scatter`, `histogram`, `heat` |
+| `data-labels` | comma-separated names. All of them ISO dates (`2026-11`, `2026-11-02`, `2026-11-02T09:30`): a time axis, by itself |
+| `data-values`, `data-name` | one series and what it is called. An empty place is a missing value |
+| `data-series` | JSON: `[{ "name": "…", "values": […] }]`, with `null` for a missing value. A scatter's series hold `"points": [[x, y, "label"], …]` |
 | `data-stack` | columns, bars and areas: the series stack into one (otherwise they stand side by side) |
-| `data-max`, `data-target` | a meter: what the reading is out of (default 100), and a mark for a target or a limit |
-| `data-labels`, `data-values`, `data-name`, `data-series`, `data-format`, `data-total-label`, `data-legend="toggle"` | as for the [chart](#chart) |
+| `data-refs` | JSON: what the chart is read against. `[{ "y": 50000, "name": "Budget" }]` is a line, `{ "y": [2, 5], "name": "Safe" }` a band; `x` instead of `y` marks a date, a label or a number along the bottom |
+| `data-format` | `number` (default), `currency:USD`, `percent` (values are fractions, as `Intl.NumberFormat` takes them: `0.42` shows 42%, `42` shows 4,200%) |
+| `data-axis` | `time` reads any date a browser can (`Nov 2, 2026`) as time; `even` keeps ISO dates evenly spaced |
+| `data-base="fit"` | a line only: the axis starts near the lowest value, not at zero (a temperature, a rate) |
+| `data-legend="toggle"` | each name in the legend is a button that shows or hides its series (one always stays) |
+| `data-total-label` | the word under a donut's total |
+| `data-x-name`, `data-x-format`, `data-y-name` | a scatter's axes |
+| `data-bins` | a histogram: about how many steps (otherwise from how many values there are) |
+| `data-no-table` | drops the Table button (only when the numbers are shown elsewhere on the page) |
 
 **Which chart**
 | The data's job | Use |
@@ -2875,41 +2824,94 @@ chart's numbers; new labels (another range) redraw at once.
 | A trend over many points | `line`; `area` for one series, or `area` with `data-stack` for parts of a total over time |
 | Amounts over a few periods | `column`; several series side by side, or `data-stack` for the parts of each total |
 | Ranking things, long names | `bar` (a name too long to sit beside its bar goes above it) |
-| Parts of one whole, five at most | `donut` |
-| One reading against a whole, a limit or a target | `meter` (in a row of a list, the [meter](#meter) bar) |
-| Which way a stat is going | `spark` beside the number |
+| Parts of one whole, a few | `donut` |
+| Whether two numbers go together | `scatter` |
+| How a number is spread | `histogram` (give it the raw numbers) |
+| When, or where, there is more | `heat`: a row for each series, a column for each label |
+| Which way a stat is going | a [spark](#spark) beside the number |
+| One reading against a whole, a limit or a target | a [meter](#meter), or a [ring](#ring) for a share |
+| One number | not a chart: a [stat](#stat) |
 
-**Look.** Inter with tabular figures; quiet gridlines (the outline-variant hairline at half strength) and one firm zero
-line; columns 16 wide at most with fully round data ends and square feet (stacked parts have a 2px gap and the round end
-only on top); lines gently smoothed (a monotone curve at 60% of its full handles: it never passes a value); a donut's and
-a meter's parts have round ends and a 2px gap; one number on what matters (the tallest column, the end of a line, a ring's
-total), the rest in the readout and the table. Text never wears a series color.
+Not drawn by Orion: candles, networks and maps. Each needs a library of its own; give it Orion's tokens and put it in a figure with a
+title and a table.
 
-**Color.** Series wear `--s4-series-1 … 6` in a fixed order, and a series keeps its color when another is switched off.
-Series 1 is the accent (`primary`). With a seed, the color kit finds 2 to 6 from it: each 3:1 or more on every surface a
-chart sits on, in light and dark, and apart for readers with protan, deutan or tritan color vision
-(`npm run check:charts`). With no seed (monochrome) they are a quiet palette: black (white in dark mode), then muted clay,
-teal, indigo, tan and steel blue, found the same way and written as tokens, `--s4-series-quiet-2 … 6` (`series.css`,
-generated like `gray.css`). An app may set `--s4-series-2 … 6` itself.
+**What is missing.** `null`, `undefined`, `NaN`, an empty place and a word are missing values: a gap in a line, an empty place for a bar,
+nothing in a donut or a heat grid. The readout and the table say No Data, no total or scale counts them, and the chart's
+description says how many there are. A zero is a zero: a hairline on the base. In a stack a missing
+part leaves its place empty and the total is of the parts that are known.
 
-**Motion.** A chart first seen after the page's first drawing (scrolled into view, a view opened, data arrived) is
-revealed: columns grow from the baseline, bars along it, a line is uncovered from its start, a ring turns in (Reveal,
-transform and opacity only). New values roll the numbers (`S4.transition.roll`). Reduced motion, the page's first drawing
-and new labels are instant.
+**Time.** Dates stand at their true distance, so a week without readings is a week wide; labels are written by `Intl` in the nearest
+`lang`, on two lines (days over months, months over years). Months are drawn a month apart. Rows out of order are put in order.
+A date is the day it says wherever the reader is; a moment with a zone is shown in the reader's time.
 
-**Accessibility.** The chart is an image named by its title and described in words (its range and highest value, or its
-parts); it takes focus and the arrow keys move point to point (Home, End, Escape; mirrored in right-to-left); a tap or a
-click shows the same readout as hovering (the glass chart readout, decision 0102). Every chart has its numbers as a
-table: the Table button, or for a spark or a meter a table kept for screen readers. Right-to-left mirrors the whole
-chart. Text is never cut: axis labels thin out to fit, a bar's long name wraps above its bar.
+**Labels** thin out until no two touch; the first and the last always stay.
 
-**Do** link the data pack before this one; title a chart with what it shows; give money and percent a `data-format`.
-**Don't** draw a chart by hand in SVG with fixed colors (the page checker fails it); don't use two value scales in one
-chart; don't stack series that are not parts of one total.
+**Limits.** Six series can be told apart. Past that, stacked parts and a donut fold the smallest into one named Other; any other chart draws
+the first six and says "6 of 9 series shown" under it. The table always has everything. What cannot be drawn truthfully (a part
+below zero in a donut, a type that does not exist) shows its table instead. Each of these warns in the console.
 
-**Tokens:** `primary`, `--s4-series-2…6` (seeded), `--s4-series-quiet-2…6` (no seed), `outline-variant`, `on-surface`, `on-surface-variant`,
-`surface-container-highest` (a ring's track), label and title type scale. **Motion:** Reveal (`--s4-motion-reveal-content`),
-Switch for rolling numbers, State (marks dim on hover).
+**Many points.** A run with more points than the screen has room for keeps, in each pixel, its first, lowest, highest and last, so the
+picture is the same; the keys and the table still have every one.
+
+**Look.** Title, then the finding in a sentence, then the marks, then the axis, each quieter than the last. Inter with tabular figures;
+gridlines at half strength and one firm zero line; columns 16 wide at most with fully round data ends and square feet
+(stacked parts have a 2px gap and the round end only on top); lines gently smoothed, never past a value; one number on what
+matters (the tallest column, the end of a line, a donut's total), the rest in the readout and the table. Text never wears a
+series color. The readout stands above the marks where a chart is read along its axis, so it does not cover what it reads.
+
+**Color.** Series wear `--s4-series-1 … 6` in a fixed order, and a series keeps its color when another is switched off. Series 1 is the
+accent (`primary`). With a seed, the color kit finds 2 to 6 from it: each 3:1 or more on every surface a chart sits on, in
+light and dark, and apart for readers with protan, deutan or tritan color vision (`npm run check:charts`). With no seed they are
+the quiet palette, `--s4-series-quiet-2 … 6` (`series.css`, generated): muted clay, teal, indigo, tan and steel blue. An app may set
+`--s4-series-2 … 6` itself. A scatter's series differ in shape too; a heat grid has five steps of the accent.
+
+**Motion.** A chart first seen after the page's first drawing is revealed: columns grow from the baseline, bars along it, a line is
+uncovered from its start, a donut turns in (Reveal, transform and opacity only). Reduced motion, the page's first drawing and
+new labels are instant.
+
+**Accessibility.** The chart is an image named by its title and described in words. It takes focus and the arrow keys move point to
+point (Home, End, Page Up and Page Down, Escape; Up and Down between a heat grid's rows; mirrored in right-to-left); a tap, or a finger drawn across,
+shows the same readout as hovering. The Table button shows the numbers as rows, made when it is opened. Right-to-left mirrors the
+whole chart.
+
+**Pack:** `charts` (`orion.charts.min.css` and `.js`; it needs no other pack; the full bundle holds it).
+
+**Do** title a chart with what it shows, in Title Case, and put the finding in the subtitle; give money and percent a `data-format`;
+write dates as `2026-11-02`.
+**Don't** send 0 for a value you do not have; don't draw a chart by hand in SVG with fixed colors (the page checker fails it); don't use
+two value scales in one chart (make two); don't stack series that are not parts of one total.
+
+**Tokens:** `primary`, `--s4-series-2…6` (seeded), `--s4-series-quiet-2…6` (no seed), `outline-variant`, `on-surface`,
+`on-surface-variant`, label, title and body type scale. **Motion:** Reveal (`--s4-motion-reveal-content`), Switch for rolling numbers,
+State (marks step back while one is read).
+
+---
+
+<a id="spark"></a>
+
+## Spark
+
+A small line beside a number (decision 0140): which way a stat, or a row of a table, is going. No axes and no readout: the
+number beside it says the value. For anything a person reads values from, use a [chart](#chart).
+
+```html
+<span class="s4-spark" data-values="4200,4650,,5120,6240" aria-label="Balance, last five months"></span>
+```
+
+| Part / attribute | Values | Default |
+|---|---|---|
+| `data-values` | comma-separated numbers; an empty place is a missing value and leaves a gap | — |
+| `aria-label` | what the line is of; the script adds its first, last and highest value, and how many are missing | — |
+| `--s4-spark-width`, `--s4-spark-height` | the box; the line fills it and keeps its thickness | 96, 24 |
+
+Script: `S4.spark(el, values)` draws other values (`null` for a missing one). Nothing is measured, so a spark costs no layout:
+a column of them in a long table is cheap. A cell that draws one: `cell: { trend: (v) => '<span class="s4-spark" data-values="' + v + '" aria-label="Trend"></span>' }`.
+
+**Do** put it beside the number it ends at. **Don't** use it alone, or two in one place to compare them (that is a line chart).
+
+**Accessibility:** an image named by its label and described in words. It takes no focus. Right-to-left mirrors it.
+**Tokens:** `outline`, `primary`. **Pack:** `spark` (`orion.spark.min.css` and `.js`, under 1.5 KB; it needs no other pack; the full
+bundle holds it).
 
 ---
 
@@ -3278,6 +3280,8 @@ region. Forced colors: the block, inline code and marked lines get a system bord
 **Motion:** Copy's check pops in from small on Ink (the pop of Shrink and Pop, transform; decision 0099, 2026-12-16; the picture leaving fades; instant under reduced motion). **Tokens:** `--s4-syntax-*`, `surface-container`,
 `surface-container-high`, `surface-container-highest`, `primary` (the mark bar), `--s4-color-success-container`,
 `error-container`, `--md-ref-typeface-mono`, body-medium size, body-large line height, label-large.
+
+**Pack:** `code` (`orion.code.min.css` and `.js`, decision 0140; in Orion 2 it was part of `data`; the full bundle holds it).
 
 ---
 

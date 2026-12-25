@@ -1,0 +1,47 @@
+/* The selection bar on its own (decision 0140): a table's selection and a list's ([data-selectable]) show the same bar, so its
+   stylesheet ships in both packs that drive it, data and direct (PACK_SHARED in scripts/build.mjs): a page with a table does not
+   link the whole direct pack for it. */
+@layer s4.components {
+  /* The selection bar (0085, 0097): floating glass near the bottom, fixed size, after the content in .s4-app-body. See README. */
+  .s4-selection-bar {
+    display: flex;
+    align-items: center;
+    gap: var(--s4-space-1);
+    inline-size: min(calc(100% - 2 * var(--s4-space-4)), var(--s4-selection-bar-max, 640px));
+    min-block-size: var(--s4-size-toolbar);
+    margin-inline: auto;
+    padding-inline: var(--s4-space-2);
+    border-radius: var(--s4-shape-toolbar);
+    background: var(--md-sys-color-surface-container);
+    color: var(--md-sys-color-on-surface);
+    min-inline-size: 0;
+  }
+  .s4-app-body > .s4-selection-bar, .s4-selection-bar[data-float] {
+    position: sticky;
+    inset-block-end: calc(var(--s4-app-inset-bottom, env(safe-area-inset-bottom, 0px)) + var(--s4-space-4));
+    z-index: var(--s4-z-fab);
+    margin-block: var(--s4-space-4);
+  }
+  .s4-selection-bar[hidden] { display: none; }
+  .s4-app-body[data-s4-picking] .s4-fab[data-fixed] { visibility: hidden; }   /* selection-bar.js, while the body's bar shows (decision 0138) */
+  .s4-selection-count {
+    flex: 1;
+    min-inline-size: 0;
+    margin-inline: var(--s4-space-2);
+    font-family: var(--md-sys-typescale-title-medium-font);
+    font-size: var(--md-sys-typescale-title-medium-size);
+    line-height: var(--md-sys-typescale-title-medium-line-height);
+    font-weight: var(--md-sys-typescale-title-medium-weight);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  /* words beside icons from 840 (0085) */
+  .s4-selection-bar > .s4-button { --_fg: var(--md-sys-color-on-secondary-container); }
+  @container s4-app (width < 840px) {
+    .s4-selection-bar > .s4-button { --_pad: var(--s4-space-2); }
+    .s4-selection-bar > .s4-button > .s4-button-label { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  }
+  @media (forced-colors: active) { .s4-selection-bar { outline: 1px solid Highlight; } }
+}

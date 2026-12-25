@@ -14,8 +14,8 @@
 <script>(function (k) { try { var t = JSON.parse(localStorage.getItem(k) || 'null'); if (t && t.mode && t.mode !== 'system') document.documentElement.dataset.theme = t.mode; } catch (e) {} })('orion-template-theme');</script>
 <link rel="preload" href="../components/assets/inter-app.woff2?v=2c7b6d7" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../components/orion.core.min.css?v=636e138">
-<link rel="stylesheet" href="../components/orion.data.min.css?v=7326930">
-<link rel="stylesheet" href="../components/orion.charts.min.css?v=eac5f1d">
+<link rel="stylesheet" href="../components/orion.data.min.css?v=d6934a0">
+<link rel="stylesheet" href="../components/orion.charts.min.css?v=52a2443">
 <link rel="stylesheet" href="brand/dashboard.css?v=92613f8">
 <style>
   /* Tally's own layout and elements: tokens only, nothing restyles an Orion component */
@@ -147,11 +147,11 @@
           </section>
 
           <section class="s4-pane tl-flow" aria-labelledby="flow-h">
-            <figure class="s4-chart" data-chart data-type="column" id="tl-flow-chart" data-format="currency:USD">
-              <figcaption class="s4-chart-title" id="flow-h">Money In and Out <span class="s4-chart-subtitle">The last twelve months. In has beaten out for six months running.</span></figcaption>
+            <figure class="s4-chart" data-type="column" id="tl-flow-chart" data-format="currency:USD">
+              <figcaption class="s4-chart-title" id="flow-h">Money In and Out <span class="s4-chart-subtitle">The last twelve months. In has beaten out for nine months running.</span></figcaption>
             </figure>
             <div class="tl-flow-foot">
-              <span class="s4-body-small s4-on-surface-variant">Net this year: <span class="s4-num">+$61,300</span></span>
+              <span class="s4-body-small s4-on-surface-variant">Net this year: <span class="s4-num">+$45,000</span></span>
             </div>
           </section>
 
@@ -275,13 +275,13 @@
 </dialog>
 <script src="../components/assets/icons-app.js?v=63f1913"></script>
 <script src="../components/orion.core.min.js?v=f062967"></script>
-<script src="../components/orion.data.min.js?v=8abe5f7"></script>
-<script src="../components/orion.charts.min.js?v=9036090"></script>
+<script src="../components/orion.data.min.js?v=ef60395"></script>
+<script src="../components/orion.charts.min.js?v=cc9155c"></script>
 <script>
 /* the hub's light or dark choice carries over; Tally's accent is its own and is not saved over the hub's */
 S4.theme.restore('orion-template-theme', { mode: 'system', seed: '#1d6b52', variant: 'tonal' }, { only: ['mode'] });   /* the brand is fixed; only the visitor's light or dark choice is kept (a key the templates share) */
 /* the data (a real app loads this) */
-var MONTHS = ['Dec', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov'];
+var MONTHS = ['2025-12', '2026-01', '2026-02', '2026-03', '2026-04', '2026-05', '2026-06', '2026-07', '2026-08', '2026-09', '2026-10', '2026-11'];   /* dates as dates: the chart writes them in the page's language */
 var IN = [18, 22, 19, 26, 24, 31, 28, 27, 33, 29, 35, 38], OUT = [20, 19, 21, 22, 23, 24, 25, 24, 26, 27, 27, 29];
 /* money in and out, a month a pair (the charts pack; the chart's Table button has the same numbers as rows) */
 S4.chart(document.getElementById('tl-flow-chart'), { labels: MONTHS, series: [{ name: 'Money In', values: IN.map(function (v) { return v * 1000; }) }, { name: 'Money Out', values: OUT.map(function (v) { return v * 1000; }) }] });
