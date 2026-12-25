@@ -1934,10 +1934,8 @@ read on its own. Keep tables to the columns that matter; put the rest on the det
 - Don't rely on sideways scrolling on phones; the stacked layout is there so you don't need it.
 - Don't sort columns where order means nothing (descriptions).
 
-**Selecting rows (decision 0063, amends 0044 inside tables):** an empty box in a resting row is a quiet dot, half the
-size, in the same 3:1 control color; it grows into the full box when its row is hovered or holds the focus, and every
-box shows in full while anything is selected. The Select All box rests as the same dot and grows when the head row
-is hovered or holds the focus, or while anything is selected (decision 0065). Cells keep wrapping
+**Selecting rows:** an empty box is the same pale patch as everywhere (decision 0143; it was a dot that grew, 0063 and
+0065), the Select All box too. Cells keep wrapping
 (0058); they never truncate.
 
 **Accessibility:** a real `<table>` with `<caption>`, `scope`d headers and `aria-sort`, so screen readers announce the

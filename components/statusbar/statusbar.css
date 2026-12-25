@@ -20,7 +20,7 @@
     padding-inline: max(var(--s4-space-2), env(safe-area-inset-left, 0px)) max(var(--s4-space-2), env(safe-area-inset-right, 0px));
     overflow-x: auto;
     scrollbar-width: none;
-    background: var(--md-sys-color-surface-container-low);
+    background: var(--md-sys-color-surface-container);
     color: var(--md-sys-color-on-surface-variant);
     font-family: var(--md-sys-typescale-label-medium-font);
     font-size: var(--md-sys-typescale-label-medium-size);
@@ -66,8 +66,7 @@
   .s4-statusbar-spacer { flex: 1 1 auto; min-inline-size: var(--s4-space-2); }
 
   /* in a desktop window: the last row, under everything */
-  .s4-app[data-window] > .s4-statusbar { grid-column: 1 / -1; grid-row: 3; z-index: var(--s4-z-navigation); }
-  @container s4-app (width < 840px) { .s4-app > .s4-statusbar { display: none; } }
+  .s4-app[data-window] > .s4-statusbar { grid-column: 1 / -1; grid-row: 4; z-index: var(--s4-z-navigation); }
 
   @media (forced-colors: active) {
     .s4-statusbar { border-block-start: 1px solid CanvasText; }

@@ -30,7 +30,8 @@ export function minCss(css) {
     .replace(/([\s:(,/])0\.(\d)/g, '$1.$2')
     .replace(/([{;])([^{};]*)(?=[;}])/g, (m, a, d) => a + d.replace(/ ([*/]) /g, '$1'))
     .replace(/([^{};]*)(?=\{)/g, (sel) => (sel[0] === '@' ? sel : sel.replace(/ \+ /g, '+')))
-    .replace(/([{;])outline:none(?=[;}!])/g, '$1outline:0').replace(/([{;])background:transparent(?=[;}!])/g, '$1background:none');   /* the same values, shorter (round 125) */
+    .replace(/([{;])outline:none(?=[;}!])/g, '$1outline:0').replace(/([{;])background:transparent(?=[;}!])/g, '$1background:none')
+    .replace(/#([0-9a-f])\1([0-9a-f])\2([0-9a-f])\3(?![\w-])/gi, '#$1$2$3');   /* the same values, shorter (round 125) */
   return mergeSame(mergeLayers(css)).replace(/(=?)\u0000(\d+)\u0000(\]?)/g, (m, eq, i, end) => eq + (eq && end && /^["']-?[A-Za-z_][\w-]*["']$/.test(keep[+i]) ? keep[+i].slice(1, -1) : keep[+i]) + end);
 }
 /* linear(0, a 2.5%, b 5%, ..., 1) -> linear(0,a,b,...,1) when every stop sits exactly at i/n of the way (decision 0127) */

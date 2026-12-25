@@ -23,9 +23,9 @@
      game's dialogue box, which shows when a translation is too long for it), the length meter, placeholder pills,
      translation-memory matches with their percentage, language progress. -->
 <script>(function (k) { try { var t = JSON.parse(localStorage.getItem(k) || 'null'); if (t && t.mode && t.mode !== 'system') document.documentElement.dataset.theme = t.mode; } catch (e) {} })('orion-template-theme');</script>
-<link rel="stylesheet" href="../components/orion.core.min.css?v=ed5c6f0">
-<link rel="stylesheet" href="../components/orion.commands.min.css?v=5cbc877">
-<link rel="stylesheet" href="../components/orion.desktop.min.css?v=ad2ac18">
+<link rel="stylesheet" href="../components/orion.core.min.css?v=1ae5451">
+<link rel="stylesheet" href="../components/orion.commands.min.css?v=e8247d4">
+<link rel="stylesheet" href="../components/orion.desktop.min.css?v=6ef2c94">
 <link rel="stylesheet" href="../components/orion.direct.min.css?v=99964c4">
 <link rel="stylesheet" href="../components/orion.inputs.min.css?v=81d3c8d">
 <link rel="stylesheet" href="brand/desktop-app.css?v=9415c08">
@@ -172,12 +172,12 @@
     </div>
   </nav>
 
+  <!-- the open files: document tabs (they share one panel, the strings list, which shows the chosen file) -->
+  <div class="s4-doc-tabs pl-files" id="tabs">
+    <div class="s4-doc-tabs-list" aria-label="Open Files"></div>
+    <button class="s4-icon-button s4-doc-tabs-new" type="button" aria-label="Open File" data-tooltip="Open File" data-cmd="file.open"><span class="s4-icon" data-icon="add"></span></button>
+  </div>
   <div class="s4-app-body">
-    <!-- the open files: document tabs (they share one panel, the strings list, which shows the chosen file) -->
-    <div class="s4-doc-tabs pl-files" id="tabs">
-      <div class="s4-doc-tabs-list" aria-label="Open Files"></div>
-      <button class="s4-icon-button s4-doc-tabs-new" type="button" aria-label="Open File" data-tooltip="Open File" data-cmd="file.open"><span class="s4-icon" data-icon="add"></span></button>
-    </div>
     <header class="s4-top-app-bar">
       <div class="s4-app-bar-title-group"><h1 class="s4-app-bar-title">Strings</h1></div>
       <!-- on a phone the title bar, menu bar, sidebar and document tabs step out, so the bar keeps a way to every command

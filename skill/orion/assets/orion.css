@@ -3567,8 +3567,6 @@
     --_s4-sel: initial;
     background-color: var(--md-sys-color-surface);
   }
-  /* the rail and an inspector are white themselves, so a field in them steps away from them, as in a pane (list.css) */
-  .s4-nav-rail, .s4-inspector { --_card: initial; --_field: initial; --_field-on: initial; --_pick-share: 23.4%; }
 }
 @layer s4.components {
   /* the page keeps its scrollbar's room (decision 0127), so a view that grows past the window never shifts the shell 15px
@@ -3641,7 +3639,7 @@
   /* ---------- window size classes ---------- */
   /* compact and medium (< 840): nav bar at the bottom, rail hidden */
   @container s4-app (width < 840px) {
-    .s4-app > .s4-nav-rail { display: none; }
+    .s4-app > :is(.s4-nav-rail, .s4-inspector, .s4-statusbar) { display: none; }
     /* the nav bar already pads for the home indicator, so content only needs to clear the bar itself, which it does by
        being in flow; floating things (FAB, floating toolbar) read the inset to sit above the bar */
     /* no script and no :has() whose subject is every child (one ending in * made any :has() change restyle the whole app,
@@ -4386,7 +4384,7 @@
     overflow-y: auto;
     overscroll-behavior: contain;
     scrollbar-width: none;
-    background: var(--md-sys-color-surface-container-low);
+    background: var(--_frame, var(--md-sys-color-surface-container-low));
     color: var(--md-sys-color-on-surface-variant);
     transition: inline-size var(--s4-motion-morph-calm);
   }
@@ -4448,7 +4446,7 @@
   .s4-nav-rail .s4-fab {
     --_h: var(--_row);
     /* neutral: the accent in the rail is where you are, and the action beside it leaves it that (decision 0143) */
-    --_bg: color-mix(in srgb, var(--md-sys-color-on-surface) 16%, var(--md-sys-color-surface-container-low));
+    --_bg: color-mix(in srgb, var(--md-sys-color-on-surface) 16%, transparent);
     --_fg: var(--md-sys-color-on-surface);
     --_elevation: var(--md-sys-elevation-level0);
     justify-content: flex-start;
@@ -5002,19 +5000,34 @@
                                              the traffic lights by itself */
 @layer s4.components {
   .s4-app[data-window] {
-    grid-template-rows: auto minmax(0, 1fr) auto;
+    --_frame: var(--md-sys-color-surface-container);   /* title bar, rail, tabs, inspector and status bar are one frame around the sheet (decision 0143) */
+    grid-template: auto auto minmax(0, 1fr) auto / auto minmax(0, 1fr) auto;   /* title bar, document tabs, sheet, status bar; rail, sheet, inspector */
+    background: var(--_frame);
     block-size: 100dvh;
     min-block-size: 0;
     overflow: hidden;
     overscroll-behavior: none;
   }
   .s4-app[data-window] > .s4-titlebar { grid-column: 1 / -1; grid-row: 1; }
-  .s4-app[data-window] > .s4-nav-rail { grid-row: 2 / -1; position: relative; top: auto; align-self: stretch; block-size: auto; }
-  .s4-app[data-window] > .s4-app-body { grid-row: 2; min-block-size: 0; overflow-y: auto; overscroll-behavior: contain; }
-  .s4-app[data-window] > .s4-nav-bar { grid-row: 3; position: relative; bottom: auto; }
-  .s4-app[data-window]:has(> .s4-inspector) { grid-template-columns: auto minmax(0, 1fr) auto; }
-  /* a status bar takes the last row from end to end: the sidebar stops above it */
-  .s4-app[data-window]:has(> .s4-statusbar) > .s4-nav-rail { grid-row: 2; }
+  .s4-app[data-window] > .s4-nav-rail { grid-row: 2 / 4; position: relative; top: auto; align-self: stretch; block-size: auto; }
+  .s4-app[data-window] > .s4-doc-tabs { grid-column: 2; grid-row: 2; }
+  .s4-app[data-window] > .s4-app-body { grid-row: 3; min-block-size: 0; overflow-y: auto; overscroll-behavior: contain; background: var(--md-sys-color-surface); }
+  /* the content is a rounded sheet in the frame: the page's white or black, with gray cards on it, whatever the page dial says */
+  @container s4-app (width >= 840px) {
+    .s4-app[data-window] > .s4-app-body {
+      --md-sys-color-surface: light-dark(var(--md-sys-color-surface-container-lowest), var(--md-sys-color-surface-dim));
+      --md-sys-color-surface-container-low: color-mix(in srgb, var(--md-sys-color-surface-container) 62%, var(--md-sys-color-surface));
+      --_card: initial;
+      --_field: initial;
+      --_field-on: initial;
+      --s4-scrollbar-clear: var(--s4-space-2);
+      margin: 0 var(--s4-space-2) var(--s4-space-2);
+      border-radius: var(--s4-space-4);
+    }
+    .s4-app[data-window] > .s4-nav-rail ~ .s4-app-body { margin-inline-start: 0; }
+    .s4-app[data-window] > .s4-statusbar { margin-block-start: calc(-1 * var(--s4-space-2)); }   /* the sheet's own gap is above it */
+  }
+  .s4-app[data-window] > .s4-nav-bar { grid-row: 4; position: relative; bottom: auto; }
   /* chrome is not text to select; content is (desktop apps do the same). Controls keep the arrow: the pointing hand
      is for links in content */
   .s4-app[data-window] :is(.s4-titlebar, .s4-nav-rail, .s4-top-app-bar, .s4-toolbar, .s4-tabs, .s4-list-subheader, label,
@@ -5034,7 +5047,7 @@
     padding-inline:
       calc(env(titlebar-area-x, 0px) + var(--s4-space-3))
       calc(100% - env(titlebar-area-x, 0px) - env(titlebar-area-width, 100%) + var(--s4-space-3));
-    background: var(--md-sys-color-surface-container-low);
+    background: var(--md-sys-color-surface-container);
     color: var(--md-sys-color-on-surface-variant);
     font-family: var(--md-sys-typescale-label-large-font);
     font-size: var(--md-sys-typescale-label-large-size);
@@ -5256,11 +5269,10 @@
     inline-size: var(--_w);
     min-block-size: 0;
     overflow: hidden;
-    background: var(--md-sys-color-surface-container-low);
+    background: var(--md-sys-color-surface-container);
     color: var(--md-sys-color-on-surface);
   }
-  .s4-app[data-window] > .s4-inspector { grid-column: 3; grid-row: 2; }
-  @container s4-app (width < 840px) { .s4-app > .s4-inspector { display: none; } }
+  .s4-app[data-window] > .s4-inspector { grid-column: 3; grid-row: 2 / 4; }
   .s4-inspector-header {
     display: flex;
     flex: none;
@@ -5475,7 +5487,7 @@
     padding-inline: max(var(--s4-space-2), env(safe-area-inset-left, 0px)) max(var(--s4-space-2), env(safe-area-inset-right, 0px));
     overflow-x: auto;
     scrollbar-width: none;
-    background: var(--md-sys-color-surface-container-low);
+    background: var(--md-sys-color-surface-container);
     color: var(--md-sys-color-on-surface-variant);
     font-family: var(--md-sys-typescale-label-medium-font);
     font-size: var(--md-sys-typescale-label-medium-size);
@@ -5521,8 +5533,7 @@
   .s4-statusbar-spacer { flex: 1 1 auto; min-inline-size: var(--s4-space-2); }
 
   /* in a desktop window: the last row, under everything */
-  .s4-app[data-window] > .s4-statusbar { grid-column: 1 / -1; grid-row: 3; z-index: var(--s4-z-navigation); }
-  @container s4-app (width < 840px) { .s4-app > .s4-statusbar { display: none; } }
+  .s4-app[data-window] > .s4-statusbar { grid-column: 1 / -1; grid-row: 4; z-index: var(--s4-z-navigation); }
 
   @media (forced-colors: active) {
     .s4-statusbar { border-block-start: 1px solid CanvasText; }
@@ -5549,14 +5560,14 @@
   .s4-doc-tabs {
     --_h: var(--s4-size-doc-tab);
     --_r: min(calc(var(--_h) / 2), var(--s4-shape-control));
-    --_current: var(--md-sys-color-surface);
+    --_current: var(--md-sys-color-surface-container-lowest);   /* the sheet below it */
     display: flex;
     align-items: center;
     gap: var(--s4-space-1);
     min-inline-size: 0;
     padding-block: var(--s4-space-1);
     padding-inline: var(--s4-space-2);
-    background: var(--md-sys-color-surface-container-low);
+    background: var(--md-sys-color-surface-container);
     color: var(--md-sys-color-on-surface-variant);
     user-select: none;
     -webkit-user-select: none;
@@ -5672,7 +5683,6 @@
 
   /* in the title bar: the tabs are its content; the bar keeps dragging the window around them */
   .s4-titlebar > .s4-doc-tabs { flex: 1 1 auto; align-self: stretch; padding: 0; background: transparent; }
-  .s4-titlebar > .s4-doc-tabs { --_current: var(--md-sys-color-surface); }
 
   @container s4-app (width < 600px) { .s4-doc-tabs { display: none; } }
 
@@ -6116,7 +6126,7 @@
   .s4-list > li:not(.s4-list-subheader) { display: block; margin: 0; padding: 0; }
   :is(.s4-pane, .s4-card, .s4-dialog, .s4-sheet) { --s4-row-fill: color-mix(in srgb, var(--md-sys-color-on-surface) 8%, var(--s4-surface-here)); }   /* decision 0106 */
   /* and what is not straight on the page steps away from its container too: an app's page tone stops here (0143, brand.css) */
-  :is(.s4-pane, .s4-dialog, .s4-bottom-sheet, .s4-side-sheet, .s4-menu, .s4-accordion-item, .s4-table-wrap, .s4-card > *) { --_card: initial; --_field: initial; --_field-on: initial; --_pick-share: 23.4%; }   /* and in the dark a pick's gray is a little thinner on a lifted card, so its words keep 7:1 (check:accent) */
+  :is(.s4-pane, .s4-dialog, .s4-bottom-sheet, .s4-side-sheet, .s4-menu, .s4-nav-rail, .s4-inspector, .s4-accordion-item, .s4-table-wrap, .s4-card > *) { --_card: initial; --_field: initial; --_field-on: initial; --_pick-share: 23.4%; }   /* and in the dark a pick's gray is a little thinner on a lifted card, so its words keep 7:1 (check:accent) */
 
   /* ---------- item ---------- */
   .s4-list-item {

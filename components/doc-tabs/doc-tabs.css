@@ -15,14 +15,14 @@
   .s4-doc-tabs {
     --_h: var(--s4-size-doc-tab);
     --_r: min(calc(var(--_h) / 2), var(--s4-shape-control));
-    --_current: var(--md-sys-color-surface);
+    --_current: var(--md-sys-color-surface-container-lowest);   /* the sheet below it */
     display: flex;
     align-items: center;
     gap: var(--s4-space-1);
     min-inline-size: 0;
     padding-block: var(--s4-space-1);
     padding-inline: var(--s4-space-2);
-    background: var(--md-sys-color-surface-container-low);
+    background: var(--md-sys-color-surface-container);
     color: var(--md-sys-color-on-surface-variant);
     user-select: none;
     -webkit-user-select: none;
@@ -138,7 +138,6 @@
 
   /* in the title bar: the tabs are its content; the bar keeps dragging the window around them */
   .s4-titlebar > .s4-doc-tabs { flex: 1 1 auto; align-self: stretch; padding: 0; background: transparent; }
-  .s4-titlebar > .s4-doc-tabs { --_current: var(--md-sys-color-surface); }
 
   @container s4-app (width < 600px) { .s4-doc-tabs { display: none; } }
 

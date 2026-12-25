@@ -601,7 +601,7 @@ const appFontKb = binaries['components/assets/inter-app.woff2'].length / 1024;
 if (appFontKb > APP_BUDGET.font) problems.push(`app font over budget: ${appFontKb.toFixed(1)} KB > ${APP_BUDGET.font} KB`);
 const packSizes = {};
 for (const pk of Object.keys(PACKS)) { packSizes[pk] = gz(packFiles[pk].css) + gz(packFiles[pk].js); if (packSizes[pk] > APP_BUDGET.packs[pk]) problems.push(`${pk} pack over budget: ${packSizes[pk].toFixed(1)} KB > ${APP_BUDGET.packs[pk]} KB`); }
-if (appSize.full[0] > FULL_BUDGET.css || appSize.full[1] > FULL_BUDGET.js) problems.push(`full bundle over budget: ${appSize.full[0].toFixed(1)} KB css / ${appSize.full[1].toFixed(1)} KB js > ${FULL_BUDGET.css}/${FULL_BUDGET.js}`);
+if (appSize.full[0] > FULL_BUDGET.css || appSize.full[1] > FULL_BUDGET.js) problems.push(`full bundle over budget: ${appSize.full[0].toFixed(1)} KB css / ${appSize.full[1].toFixed(1)} KB js > ${FULL_BUDGET.css}/${FULL_BUDGET.js} (${Math.ceil(Math.max(0, appSize.full[0] - FULL_BUDGET.css) * 1024)} css and ${Math.ceil(Math.max(0, appSize.full[1] - FULL_BUDGET.js) * 1024)} js bytes over)`);
 for (const [pg, n] of Object.entries(leanSizes)) if (n > APP_BUDGET.leanTemplate) problems.push(`${pg}: lean page total ${n.toFixed(1)} KB > ${APP_BUDGET.leanTemplate} KB`);
 if (leanPages.filter((p) => p.startsWith('templates/')).length < 8) problems.push(`lean bundle: only ${leanPages.length} templates use it (expected the app templates)`);
 const tokensSize = { css: gz(outputs['components/orion.tokens.min.css']), input: gz(outputs['components/orion.input.min.js']) };
