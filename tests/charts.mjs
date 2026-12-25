@@ -87,8 +87,8 @@ const rgbOf = (h) => `rgb(${[1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)
 async function quietDrawn(p, r, dark, hc) {
   const mode = (dark ? 'dark' : 'light'), pal = QUIET[hc ? (dark ? 'dark-high-contrast' : 'high-contrast') : mode];
   const want = pal.slice(1).map(rgbOf), primary = await p.evaluate(() => { const d = document.createElement('i'); d.style.color = 'var(--md-sys-color-primary)'; document.body.append(d); const c = getComputedStyle(d).color; d.remove(); return c; });
-  /* every slot, also those the reference page draws no mark for: a probe inside a chart wears --_c2 … 6 */
-  const slots = await p.evaluate(() => { const f = document.querySelector('.s4-chart'); return [2, 3, 4, 5, 6].map((i) => { const d = document.createElement('i'); d.style.color = `var(--_c${i})`; f.append(d); const c = getComputedStyle(d).color; d.remove(); return c; }); });
+  /* every slot, also those the reference page draws no mark for: a probe inside a chart wears data-s 2 … 6, as a mark does */
+  const slots = await p.evaluate(() => { const f = document.querySelector('.s4-chart'); return [2, 3, 4, 5, 6].map((i) => { const d = document.createElement('i'); d.setAttribute('data-s', i); d.style.color = 'var(--_s)'; f.append(d); const c = getComputedStyle(d).color; d.remove(); return c; }); });
   const allowed = new Set([primary, ...want]), stray = r.colors.filter((c) => !allowed.has(c));
   expect(!stray.length && slots.every((c, i) => c === want[i]), `${mode}${hc ? ' high contrast' : ''}, no seed: series 2 to 6 are exactly the quiet palette (${pal.slice(1).join(' ')}) and every mark drawn is the accent or one of them`, { stray, slots, want, drawn: r.colors });
 }

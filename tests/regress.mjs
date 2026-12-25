@@ -903,6 +903,20 @@ if (!FROM) {
   }
 }
 
+/* ---- round 150: the pinned FAB steps aside for a table's selection bar, with either pack that ships the bar ---- */
+{
+  console.log('round 150: the selection bar and the pinned FAB with the data pack alone, the direct pack alone and both');
+  for (const packs of [['data'], ['direct'], ['data', 'direct']]) {
+    const page = await (await browser.newContext({ viewport: { width: 1280, height: 800 } })).newPage();
+    await page.goto(`${ORIGIN}/index.html`);
+    const tag = (p) => `<link rel="stylesheet" href="${ORIGIN}/components/orion.${p}.min.css">`, src = (p) => `<script src="${ORIGIN}/components/orion.${p}.min.js"></script>`;
+    await page.setContent(`<!doctype html><html lang="en"><head><title>Bar</title>${['core', ...packs].map(tag).join('')}</head><body><div class="s4-app"><div class="s4-app-body"><main class="s4-content"><p>Rows</p></main><button class="s4-fab" data-fixed type="button">New</button><div class="s4-selection-bar" id="bar" hidden><span class="s4-selection-count">1 Selected</span></div></div></div><script src="${ORIGIN}/components/assets/icons-app.js"></script>${['core', ...packs].map(src).join('')}</body></html>`, { waitUntil: 'load' });
+    const r = await page.evaluate(async () => { await S4.ready; const b = document.getElementById('bar'), f = document.querySelector('.s4-fab'), out = [], see = async () => { await new Promise((k) => setTimeout(k, 50)); out.push(getComputedStyle(f).visibility); }; await see(); b.hidden = false; await see(); b.hidden = true; await see(); return out; });
+    say(r.join() === 'visible,hidden,visible', `core and ${packs.join(' and ')}: the FAB is there, steps aside while the bar shows, and is back (${r.join(', ')})`);
+    await page.context().close();
+  }
+}
+
 /* ---- round 150: the suite's nested-corner audit sees what is drawn ---- */
 {
   console.log('round 150: a cell with no color of its own has no corner to compare');
