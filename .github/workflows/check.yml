@@ -222,6 +222,7 @@ jobs:
           browser: chromium
       - run: npm run test:back
       - run: npm run test:navigate  # the last call wins: random clicks, calls and Back (decision 0141)
+      - run: npm run test:lifecycle # what comes and goes: parents, 50 mounts, a real React app (decision 0138)
       - run: npm run test:regress
       - run: npm run test:upgrade
       - run: npm run test:network   # one fetch per file, transfers inside the budgets (issue 107)
@@ -240,6 +241,23 @@ jobs:
           name: output-site-misc
           path: tests/out
           if-no-files-found: ignore
+
+  # Orion under a framework, in the other two engines (decision 0138); Chromium runs it in site-misc.
+  lifecycle:
+    needs: plan
+    if: needs.plan.outputs.full == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [firefox, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/playwright
+        with:
+          browser: ${{ matrix.browser }}
+      - run: npm run test:lifecycle -- --browser=${{ matrix.browser }}
 
   # Interaction speed (round 117, issue 24): input to next paint, long tasks, layouts and forced layouts per interaction, at 390
   # wide with a 4x and a 6x slower CPU and at 1280; the tables are in the log. It fails an interaction over its budget

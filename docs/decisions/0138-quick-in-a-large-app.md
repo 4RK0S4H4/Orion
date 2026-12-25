@@ -85,7 +85,34 @@ The first opening styles 1,567 elements again, not 2,303; a later one 1,249, not
 What is left in that app is mostly its own rules: two that look through the whole shell for the view that shows, one that looks
 for a filling page, and one on every table cell.
 
+## Second part: it comes and goes cleanly
+
+Orion set a page up by looking through everything each time something was added, wrote a mark on each element it had seen, and never let
+go of one. A framework that owns the page's nodes met three faults: React threw when a table it drew had been wrapped, words and values
+it changed stayed old, and every screen left behind what it had held. The rules, each with a proof in `npm run test:lifecycle`:
+
+10. **What the page wrote stays where it is.** No parent is added around it. Orion used to add four: the scrolling wrap of a table, a
+    tab's label, the row of a slider's label and value, and a tag input's row. They are written in the markup now, `wraps.mjs` writes
+    them into a page, and the upgrade runs it. A bare table still draws; it doesn't scroll sideways and the console says why.
+11. **One pass per batch.** `S4.register(name, selector, init)`: what was added is searched once for every component together, each init
+    runs once for its element, then everything they asked to measure is read, then written.
+12. **What reaches outside an element ends with it.** `S4.util.live(el, fn(signal))`; `S4.destroy(el)` by hand.
+13. **What Orion remembers is beside the page, not in it**, so a copy, a cached page or a server's page is set up like any other. What
+    it draws carries `data-s4-own` and is drawn afresh in a copy.
+14. **The app's words and values win.** A cross-fade or a roll never writes over text set meanwhile; controls hear `.value`,
+    `.checked`, `form.reset()`, `data-icon` and a late `data-tooltip`.
+15. **A framework can start it**: `<html data-s4-start="manual">` and `S4.start()`, for a page a server wrote.
+
+| One screen of 447 elements, put in and taken out | Before | Now |
+|---|---|---|
+| Setting it up (median of 50, on a busy machine) | 207 to 215 ms | 46 to 49 ms |
+| Left behind each time | 651 nodes, 74 listeners, 18 KB | nothing |
+
+The older `S4.register(name, init(scope))` still works, for an app's own parts.
+
 ## What an app must know
+- Markup that a script or a component makes writes the four wrappers itself (rule 10). The upgrade writes them in HTML files and lists
+  the scripts.
 - Table rows read from the page itself (`table.rows`, `querySelector`) right after `setRows`, `filter`, `search`, `sort` or `group`
   are the old ones until the task ends: call `t.now()` first. The upgrade lists the places it finds.
 - `group()` with the grouping already set no longer opens the groups a person folded.

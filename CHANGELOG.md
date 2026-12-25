@@ -12,8 +12,12 @@ All notable changes to Orion are recorded here. The format follows [Keep a Chang
 
 - **A review lab, Orion 3.0: The Look** (round 147): seven questions that decide how plain Orion looks from 3.0 on, on real screens in light and dark, with a full-size view that flips between the options. Nothing in Orion changes yet.
 
+- **Orion works under React, Vue and other frameworks as it is** (round 148, decision 0138). A component that mounts is set up in the same frame, one that leaves lets go of everything, and controls follow the state. New: `S4.register(name, selector, init)`, `S4.util.live(el, fn(signal))`, `S4.destroy(el)`, and `<html data-s4-start="manual">` with `S4.start()` for a page a server wrote. `npm run test:lifecycle` proves it with a real React app.
+
 ### Changed
 
+- **Orion adds no parent around an app's markup** (round 148, decision 0138). Four wrappers it used to add are written in the markup: `.s4-table-wrap`, `.s4-tab-label`, `.s4-slider-head`, `.s4-tag-input-row`. The upgrade writes them into HTML files (`wraps.mjs`) and lists the scripts that make such markup.
+- **Setting up a screen costs a quarter of what it did** (round 148): 447 elements in 46 to 49 ms, not 207 to 215, and nothing is left when it goes; each time used to leave 651 nodes and 74 listeners.
 - **The shell names the view that shows** (round 148, decision 0138): `.s4-app[data-current="bills"]`, for an app's own rules by view. An app's `.s4-app:has(.s4-view…) .thing` made every click style every icon, row and button again, Orion's included; the page checker warns about it and the upgrade lists each one with its replacement.
 - **Large apps feel quick** (round 148, decision 0138). In a made-up app of 8,300 elements, with `:has()` rules of its own as real apps have, a click on a row styled about 2,100 elements again; now about 590. Ticking a table row went from 6,900 to 1,200, an arrow key in a table from 2,500 to 190, and the palette's first opening from 14,000 to 2,400. The look has not changed. `npm run test:desktop` counts this for 15 everyday actions, and `check:motion` refuses the kind of rule that caused it.
 - **Table changes made together are drawn once** (round 148, decision 0138, GitHub #56): `setRows`, `filter`, `search`, `sort` and `group` draw at the end of the current task. `t.now()` draws at once, for code that reads the drawn rows straight after. The same grouping again draws nothing.
@@ -28,6 +32,9 @@ All notable changes to Orion are recorded here. The format follows [Keep a Chang
 
 ### Fixed
 
+- **Controls show what a script sets** (round 148): a slider, a select, a date, a number, a table's checkboxes after `.value`, `.checked` or `form.reset()`; an icon after its `data-icon` changes; a tooltip added late.
+- **An open dialog or menu that is taken out of the page** no longer leaves the page unable to scroll and the focus nowhere (round 148).
+- **A filter made again hears its menus once** (round 148). Every filter that had been in the page before still answered, and could write the address and the saved views.
 - **Back to the address without a `#` shows the app's first view** (round 148), also after a reload or a start on another view, which it used to show again.
 - **A data table no longer measures the rows it just wrote** (round 148, GitHub #55), so a scroll or a resize never makes the browser lay it out twice.
 - **The palette's first opening no longer styles the whole page on every frame** (round 148, GitHub #54): the scrollbar's fade sat on the same element as the text selection's color.
