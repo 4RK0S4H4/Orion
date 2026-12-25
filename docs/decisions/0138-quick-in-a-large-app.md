@@ -1,0 +1,44 @@
+# 0138: Quick in a large app (2026-12-25)
+
+**Status:** the owner's focus for 3.0 ("desktop apps are very laggy and buggy, make this a focus", 2026-12-24). Built in round
+148. Extends [0126](0126-slides-that-never-lay-out.md) (a tap restyles what it changed) from light templates to a grown app.
+
+## Why
+In a real app of about 8,600 elements one click on a row styled about 1,700 elements again, in about 30 passes
+(`docs/history/round-0148/desktop-speed.md`). Glass and motion were tested and are not the cause. Three things were:
+
+1. **`:has()` rules on large containers.** `.s4-app:has(…) .s4-content` makes the browser look at everything inside the shell
+   whenever anything inside it changes. So did the rail, lists and table rows.
+2. **A color that animated on `<html>`** (the scrollbar's fade, round 142): the page's text selection color hangs on the same
+   element, so every frame of it styled the whole page (GitHub #54).
+3. **Tables that drew at once and read sizes back.** Four calls made together drew four times, and each draw measured the rows
+   it had just written (GitHub #55, #56).
+
+## Rules
+1. **On a large container a `:has()` is the last part of its rule.** The container says what it is in a property
+   (`.s4-app:has(> .s4-nav-rail) { --_side: 0px; }`) and the part inside reads it. What only one part needs is handed to that
+   part: the others say `initial`. Never as a registered property that does not inherit: Safari keeps the old value in the part
+   that asks for it with `inherit`. A state a script knows is an attribute the script sets.
+   `check:motion` refuses any other form (`tests/fixtures/bad-has-container.html`), and this holds with no script on the page.
+2. **Nothing animates a property on `<html>` or `<body>`.**
+3. **Table changes made together are drawn once.** `setRows`, `filter`, `search`, `sort` and `group` draw at the end of the
+   current task. `t.now()` draws at once; `t.view` and the table's other readings are right straight after a call, because they
+   draw first when something waits. The same grouping again draws nothing.
+4. **Read, then write, once a frame.** `S4.util.measure(look)`: `look` reads and returns the function that writes; every look of a
+   frame runs before any write. A table never measures the rows it has just written.
+5. **An app's own words win.** Text an app writes while `S4.transition.swap` or `roll` runs is kept.
+6. **Counted, not timed.** `npm run test:desktop` opens a made-up app of 8,300 elements and counts, for 15 everyday actions,
+   elements styled again, style passes and forced layouts. The counts are nearly the same on any machine and are the budgets, at
+   about 1.5 times what this round measured. The same page with the old kind of rule (`?bad`) must go over.
+
+## What an app must know
+- Table rows read from the page itself (`table.rows`, `querySelector`) right after `setRows`, `filter`, `search`, `sort` or `group`
+  are the old ones until the task ends: call `t.now()` first. The upgrade lists the places it finds.
+- `group()` with the grouping already set no longer opens the groups a person folded.
+- An app's own `.s4-app:has(…) .thing` costs the same as Orion's did. `app-rules.md` says it.
+
+## Considered and not done
+- An attribute set by script for each of these: it is wrong until the script runs, and an app with no script would look
+  different. A property set by the container is right from the first picture.
+- Fewer elements, or `content-visibility` on every row: apps decide what they draw, and it hides text from the browser's search
+  in some engines. `S4.table` already draws only what is on screen.

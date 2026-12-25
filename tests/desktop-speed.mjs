@@ -51,13 +51,31 @@ const ACTIONS = [
   { id: 'group a data table', ready: (p) => nav(p, 'stock'), act: (p, i) => p.evaluate((g) => { window.stock.group(g); }, i % 2 ? null : 'bay'), after: (p) => p.evaluate(() => { window.stock.sort('id', 'ascending'); }) },
   { id: 'find in a data table', ready: async (p) => { await nav(p, 'stock'); await p.locator('#stock-find').click(); }, act: (p, i) => p.keyboard.press('erts'[i % 4]), after: (p) => p.locator('#stock-find').fill('') },
   { id: 'refresh a data table', ready: (p) => nav(p, 'stock'), act: (p) => p.evaluate(() => { window.refresh(); }) },
-  { id: 'resize the window', ready: async (p) => { await p.setViewportSize({ width: 1440, height: 900 }); await nav(p, 'stock'); }, act: async (p) => { for (let k = 1; k < 6; k++) { await p.setViewportSize({ width: 1440 - k * 12, height: 900 }); await sleep(60); } }, after: (p) => p.setViewportSize({ width: 1440, height: 900 }) },
+  /* from a width where the table fills the window: above it the content has its full measure and nothing in the page changes */
+  { id: 'resize the window', ready: async (p) => { await nav(p, 'stock'); await p.setViewportSize({ width: 1240, height: 900 }); }, act: async (p) => { for (let k = 1; k < 6; k++) { await p.setViewportSize({ width: 1240 - k * 24, height: 900 }); await sleep(60); } }, after: (p) => p.setViewportSize({ width: 1440, height: 900 }) },
   { id: 'fold the sidebar', ready: (p) => nav(p, 'jobs'), act: (p) => p.locator('[data-rail-toggle]').click(), after: (p) => p.locator('[data-rail-toggle]').click() },
   { id: 'turn dark on', ready: (p) => nav(p, 'jobs'), act: (p) => p.evaluate(() => { S4.theme({ mode: 'dark' }); }), after: (p) => p.evaluate(() => { S4.theme({ mode: 'light' }); }) },
 ].filter((a) => a.id.includes(ONLY)), FIRST = 'open the palette first';
 
-/* ---------- budgets ---------- [elements restyled, passes, forced layouts]: 1.5 times what round 148 measured (its numbers are beside each) */
+/* ---------- budgets ---------- [elements restyled, passes, forced layouts], about 1.5 times what round 148 measured; beside each:
+   measured then, and before the round. A pass is a frame, so a slower machine makes fewer or more of them; restyled elements and
+   forced layouts hardly move */
 const BUDGET = {
+  'open a row':              [960, 32, 4],         /* 644 20 3; 2028 18 3 */
+  'go to another screen':    [1050, 60, 6],        /* 690 38 5; 1101 34 8 */
+  'open the palette':        [3200, 42, 4],        /* 2130 26 3; 3828 31 2 */
+  'type in the palette':     [200, 6, 0],          /* 134 3 0; the same */
+  'filter a list':           [420, 6, 0],          /* 216 3 0; 1144 3 0 */
+  'arrow through a table':   [300, 30, 2],         /* 173 19 1; 2506 18 1 */
+  'tick a table row':        [2500, 30, 0],        /* 1537 18 0; 6731 16 0 */
+  'scroll a data table':     [1500, 90, 0],        /* 806 55 0; 738 49 6 */
+  'group a data table':      [20, 3, 0],           /* 6 1 0; 319 2 1 */
+  'find in a data table':    [40, 6, 0],           /* 18 3 0; 611 4 1 */
+  'refresh a data table':    [20, 3, 0],           /* 6 1 0; 957 6 5 */
+  'resize the window':       [440, 32, 0],         /* 246 19 0; 692 20 5 */
+  'fold the sidebar':        [3200, 42, 4],        /* 1935 22 2; 2686 24 2 */
+  'turn dark on':            [9000, 10, 0],        /* 4405 4 0; 5300 5 0 */
+  'open the palette first':  [3700, 45, 5],        /* 2435 27 4; 12235 30 3 */
 };
 
 const med = (a) => { a = a.slice().sort((x, y) => x - y); return a[a.length >> 1]; }, span = (a) => `${Math.round(med(a))} (${Math.round(Math.min(...a))} to ${Math.round(Math.max(...a))})`;

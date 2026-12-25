@@ -14,12 +14,17 @@ All notable changes to Orion are recorded here. The format follows [Keep a Chang
 
 ### Changed
 
+- **Large apps feel quick** (round 148, decision 0138). In an app of 8,300 elements a click on a row styled about 2,000 elements again; now about 640. Ticking a table row went from 6,700 to 1,200, an arrow key in a table from 2,500 to 170, and the palette's first opening from 10,000 to 2,500. The look has not changed. `npm run test:desktop` counts this for 15 everyday actions, and `check:motion` refuses the kind of rule that caused it.
+- **Table changes made together are drawn once** (round 148, decision 0138, GitHub #56): `setRows`, `filter`, `search`, `sort` and `group` draw at the end of the current task. `t.now()` draws at once, for code that reads the drawn rows straight after. The same grouping again draws nothing.
 - **The project files are shorter, and say each thing once** (round 146). `docs/NEXT.md` is one page again (it had grown to 925 lines that every session was told to read), `docs/PLAN.md` is archived, the rules for components, labs and the skill are in `.claude/rules/` and load with the files they are about, and `.claude/agents/` has a builder and an independent reviewer. `npm run check:docs` holds the sizes and fails links, paths and scripts that don't exist.
 - **Two gates before every release** (the owner, 2026-12-24): a review by someone who didn't build the work, and the owner's phone check for anything people see. The steps are in `.claude/skills/release/SKILL.md`.
 - **The page checker no longer calls a real cross-fade instant on a slow machine** (round 146): it looks when the words change, not only two frames later.
 
 ### Fixed
 
+- **A data table no longer measures the rows it just wrote** (round 148, GitHub #55), so a scroll or a resize never makes the browser lay it out twice.
+- **The palette's first opening no longer styles the whole page on every frame** (round 148, GitHub #54): the scrollbar's fade sat on the same element as the text selection's color.
+- **Text an app writes while words cross-fade or numbers roll is kept** (round 148); the animation used to put its own back.
 - **A generated or replaced copy box value wraps between its parts** (round 145, decision 0137). Only a value that was in the page from the start got its break points, so a new ID could split mid-part at the end of a line (seen in Firefox).
 - **The page checker's mid-motion pictures show the moment they ask for** (round 145). A held animation could be drawn a little later than the page reported, and a correct motion was sometimes called a snap.
 

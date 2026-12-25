@@ -1,0 +1,39 @@
+{
+ "version": "3.0.0",
+ "from": "2.3.0",
+ "date": null,
+ "major": true,
+ "summary": "Orion 3.0.0: large apps stay quick (decision 0138): a click styles what it changed, and table changes made together are drawn once.",
+ "renames": [],
+ "removals": [],
+ "judgment": [
+  {
+   "id": "3.0.0-table-draws-once",
+   "decision": "0138",
+   "title": "Table changes made together are drawn once, at the end of the task",
+   "what": "setRows, filter, search, sort and group no longer draw at once. t.view, t.current and t.selection() are right straight after a call. Code that reads the drawn rows from the page itself in the same task (querySelector, table.rows, a focus on a new row) calls t.now() first. group() with the grouping already set draws nothing, so groups a person folded stay folded: call expand() where the app meant to open them.",
+   "find": {
+    "text": [
+     "\\.(setRows|filter|search|sort|group)\\([^\\n]*\\)[^\\n]*\\n?[^\\n]*(querySelector|\\.rows\\b|tBodies|\\.focus\\()"
+    ]
+   }
+  },
+  {
+   "id": "3.0.0-has-on-containers",
+   "decision": "0138",
+   "title": "An app's own :has() on a large container slows every click",
+   "what": ".s4-app:has(…) .thing makes the browser look at everything inside the shell whenever anything in it changes. Set a property on the container (.s4-app:has(…) { --side: 0px; }) and read it in the part inside, or set an attribute from the script that knows the state.",
+   "find": {
+    "text": [
+     "\\.(s4-(app|app-body|content|view|table|table-wrap|list|nav-rail|split|states))[\\w\\[\\]=\\\"'-]*:has\\([^{}]*\\)[^{},]*[\\s>+~][^{},]*\\{"
+    ]
+   }
+  }
+ ],
+ "fixed": [],
+ "fixed_github": [
+  54,
+  55,
+  56
+ ]
+}
