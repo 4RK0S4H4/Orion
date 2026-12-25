@@ -130,7 +130,8 @@
   .s4-month-key[data-mark="band"] { inline-size: var(--s4-space-5); background: var(--md-sys-color-surface-container-highest); }
   .s4-month-key[data-mark="flag"] { background: var(--md-sys-color-error-container); }
   @media (forced-colors: active) {
-    .s4-month-day:not([aria-disabled="true"]) { color: CanvasText; }
+    .s4-month-day { color: CanvasText; }
+    .s4-month-day[aria-disabled="true"] { color: GrayText; }
     .s4-month-day[data-run]::before, .s4-month-day:is([data-marks~="flag"], [data-today])::after { border: 1px solid CanvasText; background: none; }
     .s4-month-day[aria-pressed="true"] { color: HighlightText; forced-color-adjust: none; }   /* the pick, as in every other list of choices */
     .s4-month-day[aria-pressed="true"]::after { border: 0; background: Highlight; }

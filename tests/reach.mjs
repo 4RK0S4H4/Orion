@@ -374,14 +374,14 @@ function forcedAudit() {
 async function drawnAudit(page, add) {
   const list = await page.evaluate(() => {
     const h = window.__h, seen = new Set(), out = [];
-    const on = '[aria-selected="true"], [aria-current]:not([aria-current="false"]), [aria-pressed="true"], [aria-checked="true"], [data-state="current"], [data-state="done"], [data-picked], [data-today], :has(> input:checked)';
+    const on = '[aria-selected="true"], [aria-current]:not([aria-current="false"]), [aria-pressed="true"], [aria-checked="true"], [data-state="current"], [data-state="done"], [data-picked], [data-today]:not(.s4-month), :has(> input:checked)';
     const put = (el, key, more) => { if (seen.has(key)) return; seen.add(key); el.setAttribute('data-kd', out.length); out.push({ key, ...more }); };
     for (const el of document.querySelectorAll(on)) {
       if (!h.vis(el) || el.closest('[aria-hidden="true"], .s4-carousel')) continue;
       for (const w of [el, ...el.querySelectorAll('*')]) {
-        if (![...w.childNodes].some((n) => n.nodeType === 3 && n.nodeValue.trim()) || !h.vis(w) || w.closest('[aria-hidden="true"], .s4-visually-hidden')) continue;
+        if (![...w.childNodes].some((n) => n.nodeType === 3 && n.nodeValue.trim()) || !h.vis(w) || w.closest('[aria-hidden="true"], .s4-visually-hidden, :disabled, [aria-disabled="true"]')) continue;
         let faint = 1; for (let p = w; p; p = p.parentElement) faint *= +getComputedStyle(p).opacity; if (faint < 0.1) continue;   /* a step's name on a phone, its number under the tick: not shown */
-        put(w, `${h.tag(el).replace(/".*/, '').trim()} > ${w === el ? 'its words' : w.className || w.tagName}`, { words: true });
+        put(w, `${h.tag(el).replace(/".*/, '').trim()}${el.matches('[aria-pressed="true"]') ? ' (picked)' : el.matches('[data-today]') ? ' (today)' : ''} > ${w === el ? 'its words' : w.className || w.tagName}`, { words: true });
       }
     }
     for (const el of document.querySelectorAll('.s4-progress, .s4-meter, [role="progressbar"], [role="meter"], progress, meter')) {
