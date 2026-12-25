@@ -185,6 +185,7 @@
   :is(.s4-site-section, .s4-bento-cell, .s4-cta, .s4-media-box, .s4-site-stage)[data-tone="accent"],
   .s4-plan[data-featured] {
     --md-sys-color-on-surface: var(--md-sys-color-on-primary-container);
+    --s4-color-on-pick: var(--md-sys-color-on-primary-container);
     --md-sys-color-on-surface-variant: var(--md-sys-color-on-primary-container);
     --md-sys-color-primary: var(--md-sys-color-on-primary-container);
     --md-sys-color-on-primary: var(--md-sys-color-primary-container);

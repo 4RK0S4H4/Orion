@@ -190,7 +190,7 @@
     --md-sys-color-background: var(--md-sys-color-surface);
     --md-sys-color-surface-container-low: light-dark(var(--md-sys-color-surface-container-lowest), color-mix(in srgb, var(--md-sys-color-on-surface) 12%, var(--md-sys-color-surface-dim)));
     --_up: light-dark(var(--md-sys-color-surface-container), var(--md-sys-color-surface-container-low));
-    --md-sys-color-surface-container-high: color-mix(in srgb, var(--md-sys-color-on-surface) 5%, var(--_up));   /* the grays for chips, fields, bubbles, pills: a step from the page, as they were from white */
+    --md-sys-color-surface-container-high: color-mix(in srgb, var(--md-sys-color-on-surface) 6%, var(--_up));   /* the grays for chips, fields, bubbles, pills: a step from the page, as they were from white */
     --md-sys-color-surface-container-highest: light-dark(color-mix(in srgb, var(--md-sys-color-on-surface) 10%, var(--_up)), color-mix(in srgb, var(--md-sys-color-on-surface) 7%, var(--_up)));
     --_card: var(--md-sys-color-surface-container-low);
     --_field: light-dark(var(--md-sys-color-surface-container-lowest), var(--md-sys-color-surface-container-highest));

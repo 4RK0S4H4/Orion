@@ -30,7 +30,8 @@
     list-style: none;
   }
   .s4-list > li:not(.s4-list-subheader) { display: block; margin: 0; padding: 0; }
-  :is(.s4-pane, .s4-card, .s4-dialog, .s4-sheet) { --s4-row-fill: color-mix(in srgb, var(--md-sys-color-on-surface) 8%, var(--s4-surface-here)); }   /* decision 0106 */
+  :is(.s4-dialog, .s4-sheet) { --s4-row-fill: color-mix(in srgb, var(--md-sys-color-on-surface) 8%, var(--s4-surface-here)); }   /* decision 0106 */
+  :is(.s4-pane, .s4-card) { --s4-row-fill: color-mix(in srgb, var(--md-sys-color-on-surface) 8%, light-dark(var(--s4-surface-here), var(--md-sys-color-surface-dim))); }   /* in the dark a step under a lifted card, as in light mode, so an avatar or a tag on the row still shows (0143) */
   /* and what is not straight on the page steps away from its container too: an app's page tone stops here (0143, brand.css) */
   :is(.s4-pane, .s4-dialog, .s4-bottom-sheet, .s4-side-sheet, .s4-menu, .s4-nav-rail, .s4-inspector, .s4-accordion-item, .s4-table-wrap, .s4-card > *) { --_card: initial; --_field: initial; --_field-on: initial; }
 

@@ -43,7 +43,7 @@
     min-inline-size: 0;
     padding: var(--s4-space-3);
     border-radius: var(--md-sys-shape-corner-large);
-    background: light-dark(color-mix(in srgb, var(--md-sys-color-on-surface) 5%, transparent), color-mix(in srgb, var(--md-sys-color-on-surface) 3%, transparent));   /* a trough in the page: the cards in it are what stands out (decision 0143) */
+    background: color-mix(in srgb, var(--md-sys-color-on-surface) 4%, transparent);   /* a trough in the page: the cards in it are what stands out (decision 0143) */
     scroll-snap-align: start;
   }
   .s4-lane-head {

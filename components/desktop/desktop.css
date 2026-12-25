@@ -53,7 +53,8 @@
       border-radius: var(--s4-space-4);
     }
     .s4-app[data-window] > .s4-nav-rail ~ .s4-app-body { margin-inline-start: 0; }
-    .s4-app[data-window] > .s4-statusbar { margin-block-start: calc(-1 * var(--s4-space-2)); }   /* the sheet's own gap is above it */
+    /* markup from before 3.0 has the document tabs inside the body: the bar under them rounds the sheet's top corners */
+    :where(.s4-app-body > .s4-doc-tabs ~ .s4-top-app-bar) { border-radius: var(--s4-space-4) var(--s4-space-4) 0 0; box-shadow: 0 calc(-1 * var(--s4-space-4)) 0 var(--md-sys-color-surface-container); clip-path: inset(0); }
   }
   .s4-app[data-window] > .s4-nav-bar { grid-row: 4; position: relative; bottom: auto; }
   /* chrome is not text to select; content is (desktop apps do the same). Controls keep the arrow: the pointing hand

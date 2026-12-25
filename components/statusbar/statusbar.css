@@ -66,7 +66,7 @@
   .s4-statusbar-spacer { flex: 1 1 auto; min-inline-size: var(--s4-space-2); }
 
   /* in a desktop window: the last row, under everything */
-  .s4-app[data-window] > .s4-statusbar { grid-column: 1 / -1; grid-row: 4; z-index: var(--s4-z-navigation); }
+  .s4-app[data-window] > .s4-statusbar { grid-column: 1 / -1; grid-row: 4; margin-block-start: calc(-1 * var(--s4-space-2)); /* the sheet's own gap is above it */ z-index: var(--s4-z-navigation); }
 
   @media (forced-colors: active) {
     .s4-statusbar { border-block-start: 1px solid CanvasText; }
