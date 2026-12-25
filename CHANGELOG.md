@@ -15,7 +15,7 @@ All notable changes to Orion are recorded here. The format follows [Keep a Chang
 ### Changed
 
 - **The shell names the view that shows** (round 148, decision 0138): `.s4-app[data-current="bills"]`, for an app's own rules by view. An app's `.s4-app:has(.s4-view…) .thing` made every click style every icon, row and button again, Orion's included; the page checker warns about it and the upgrade lists each one with its replacement.
-- **Large apps feel quick** (round 148, decision 0138). In an app of 8,300 elements a click on a row styled about 2,000 elements again; now about 640. Ticking a table row went from 6,700 to 1,600, an arrow key in a table from 2,500 to 200, and the palette's first opening from 12,000 to 2,500. The look has not changed. `npm run test:desktop` counts this for 15 everyday actions, and `check:motion` refuses the kind of rule that caused it.
+- **Large apps feel quick** (round 148, decision 0138). In a made-up app of 8,300 elements, with `:has()` rules of its own as real apps have, a click on a row styled about 2,100 elements again; now about 590. Ticking a table row went from 6,900 to 1,200, an arrow key in a table from 2,500 to 190, and the palette's first opening from 14,000 to 2,400. The look has not changed. `npm run test:desktop` counts this for 15 everyday actions, and `check:motion` refuses the kind of rule that caused it.
 - **Table changes made together are drawn once** (round 148, decision 0138, GitHub #56): `setRows`, `filter`, `search`, `sort` and `group` draw at the end of the current task. `t.now()` draws at once, for code that reads the drawn rows straight after. The same grouping again draws nothing.
 - **In a question the safe answer is neutral, and a destructive answer is the filled one** (round 151, decision 0141, GitHub #47). With a red accent Cancel was pink and Delete pale. The markup is the same; a destructive answer stays pale beside a filled Save. The page checker fails a question colored the other way.
 - **In Mono a pressed toggle looks picked in every variant** (decision 0141, GitHub #39): the inverted neutral of a picked chip. With a seed nothing changes.
@@ -28,6 +28,7 @@ All notable changes to Orion are recorded here. The format follows [Keep a Chang
 
 ### Fixed
 
+- **Back to the address without a `#` shows the app's first view** (round 148), also after a reload or a start on another view, which it used to show again.
 - **A data table no longer measures the rows it just wrote** (round 148, GitHub #55), so a scroll or a resize never makes the browser lay it out twice.
 - **The palette's first opening no longer styles the whole page on every frame** (round 148, GitHub #54): the scrollbar's fade sat on the same element as the text selection's color.
 - **Text an app writes while words cross-fade or numbers roll is kept** (round 148); the animation used to put its own back.

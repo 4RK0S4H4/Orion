@@ -57,25 +57,27 @@ const ACTIONS = [
   { id: 'turn dark on', ready: (p) => nav(p, 'jobs'), act: (p) => p.evaluate(() => { S4.theme({ mode: 'dark' }); }), after: (p) => p.evaluate(() => { S4.theme({ mode: 'light' }); }) },
 ].filter((a) => a.id.includes(ONLY)), FIRST = 'open the palette first';
 
-/* ---------- budgets ---------- [elements restyled, passes, forced layouts], about 1.5 times what round 148 measured; beside each:
-   measured then, and before the round. A pass is a frame, so a busy machine drops some: what changes on every frame (the sidebar, the
-   dark theme) counts highest on a free one, and its budget comes from there. The rest hardly moves */
+/* ---------- budgets ---------- [elements restyled, passes, forced layouts], about 1.5 times what round 148 measured. Beside each:
+   measured now; the round's first build, which fixed Orion's own large containers only, so the app's three :has() rules on its shell
+   still woke the rest (that build was no faster in a real app, and this page shows why); before the round. A pass is a frame, so a
+   busy machine drops some: what changes on every frame (the sidebar, the dark theme) counts highest on a free one, and its budget
+   comes from there. The rest hardly moves */
 const BUDGET = {
-  'open a row':              [960, 32, 4],         /* 644 20 3; 2028 18 3 */
-  'go to another screen':    [1050, 60, 6],        /* 690 38 5; 1101 34 8 */
-  'open the palette':        [3200, 42, 4],        /* 2130 26 3; 3828 31 2 */
-  'type in the palette':     [200, 6, 0],          /* 134 3 0; the same */
-  'filter a list':           [420, 6, 0],          /* 216 3 0; 1144 3 0 */
-  'arrow through a table':   [300, 30, 2],         /* 173 19 1; 2506 18 1 */
-  'tick a table row':        [2500, 30, 0],        /* 1537 18 0; 6731 16 0 */
-  'scroll a data table':     [1500, 90, 0],        /* 806 55 0; 738 49 6 */
-  'group a data table':      [20, 3, 0],           /* 6 1 0; 319 2 1 */
-  'find in a data table':    [40, 6, 0],           /* 18 3 0; 611 4 1 */
-  'refresh a data table':    [20, 3, 0],           /* 6 1 0; 957 6 5 */
-  'resize the window':       [440, 32, 0],         /* 246 19 0; 692 20 5 */
-  'fold the sidebar':        [4500, 57, 7],        /* 3004 38 4 on CI; 2686 24 2 */
-  'turn dark on':            [14000, 20, 0],        /* 9379 13 0 on CI, where every frame of the change is drawn; 5300 5 0 */
-  'open the palette first':  [3700, 45, 5],        /* 2435 27 4; 12235 30 3 */
+  'open a row':             [900, 32, 4],        /* 585 20 3; 2413 20 3; 2069 19 3 */
+  'go to another screen':   [1050, 60, 6],       /* 704 39 5; 2161 38 5; 1070 42 7 */
+  'open the palette':       [3200, 38, 4],       /* 2095 23 2; 2158 30 3; 3830 31 2 */
+  'type in the palette':    [200, 6, 0],         /* 133 3 0; 134 3 0; 134 3 0 */
+  'filter a list':          [420, 6, 0],         /* 69 3 0; 1000 3 0; 1155 3 0 */
+  'arrow through a table':  [300, 30, 2],        /* 188 19 1; 424 18 1; 2528 19 1 */
+  'tick a table row':       [2500, 30, 0],       /* 1207 16 0; 5168 19 0; 6900 18 0 */
+  'scroll a data table':    [1500, 90, 0],       /* 846 56 0; 830 56 0; 762 49 6 */
+  'group a data table':     [20, 3, 0],          /* 6 1 0; 6 1 0; 321 2 1 */
+  'find in a data table':   [40, 6, 0],          /* 21 3 0; 107 3 0; 615 4 1 */
+  'refresh a data table':   [20, 3, 0],          /* 6 1 0; 6 1 0; 963 6 5 */
+  'resize the window':      [440, 32, 0],        /* 257 19 0; 276 20 0; 783 21 5 */
+  'fold the sidebar':       [4500, 57, 7],       /* 2987 38 4 (CI: 3004 38 4); 3851 39 4; 3357 36 2 */
+  'turn dark on':           [14000, 20, 0],      /* 7092 7 0 (CI, where every frame of the change is drawn: 9379 13 0); 7090 7 0; 7090 7 0 */
+  'open the palette first': [3700, 45, 5],       /* 2440 26 3; 2526 35 4; 14198 30 3 */
 };
 
 const med = (a) => { a = a.slice().sort((x, y) => x - y); return a[a.length >> 1]; }, span = (a) => `${Math.round(med(a))} (${Math.round(Math.min(...a))} to ${Math.round(Math.max(...a))})`;

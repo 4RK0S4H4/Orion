@@ -49,10 +49,21 @@ In a real app of about 8,600 elements one click on a row styled about 1,700 elem
 9. **A speed claim is timed inside a real app** before it counts, never on the made-up one alone.
 
 ## Inside a real app
-Orion 2.2.1 against this round, the app unchanged, one click on a row, processor slowed 4 times, runs taken in turns on a shared
-machine, 30 of each: median (middle half).
+One app of about 8,600 elements, processor slowed 4 times, builds taken in turns on a shared machine, 40 of each: median (middle
+half), in ms.
 
-@@AP@@
+| | | Orion 2.2.1 | Round 148's first build | Round 148 | The same, with the app's three rules written as rules 1 and 8 say |
+|---|---|---|---|---|---|
+| Open a row | to the first paint | 208 (200 to 232) | 240 (216 to 256) | 184 (160 to 208) | 152 (136 to 160) |
+| | style work | 434 (399 to 485) | 443 (410 to 494) | 316 (289 to 348) | 203 (187 to 223) |
+| Another screen | to the first paint | 128 (112 to 144) | 168 (144 to 184) | 120 (112 to 128) | 112 (104 to 128) |
+| | style work | 383 (314 to 442) | 388 (279 to 428) | 262 (231 to 301) | 178 (148 to 205) |
+| Open the palette | to the first paint | 192 (176 to 216) | 216 (200 to 240) | 200 (176 to 224) | 200 (168 to 240) |
+| | style work | 137 (122 to 159) | 170 (150 to 196) | 146 (133 to 171) | 148 (120 to 193) |
+
+Elements styled again: a row 2,622, now 1,033; another screen 2,191, now 1,083. Opening the palette is no quicker there: nearly all of its
+time goes to drawing the app's own long list of commands for the first time. A row click takes a few more style passes than before
+(37, not 33): the same 18 a script asks for, and 19 frames of motion, not 16, because the frames are cheap enough to be drawn.
 
 What is left in that app is mostly its own rules: two that look through the whole shell for the view that shows, one that looks
 for a filling page, and one on every table cell.
