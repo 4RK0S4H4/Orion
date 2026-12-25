@@ -60,6 +60,8 @@
     facet: function (f) { return this.facets.filter(function (x) { return x.field === f; })[0]; },
     rows: function () { return this.target && this.target.rows || this.opts.rows || []; },
 
+    /* a menu can outlive the filter it serves, or serve the next one: it is heard only while this one is in the page */
+    hear: function (menu, fn) { S4.util.live(this.el, function (signal) { menu.addEventListener('s4-select', fn, { signal: signal }); }); },
     /* ---------- the parts in the markup ---------- */
     parts: function () {
       var self = this, el = this.el;
@@ -78,13 +80,13 @@
       if (this.addMenu) {
         this.addMenu.innerHTML = '<div class="s4-menu-label">Filter By</div>' + this.facets.map(function (f) { return '<button class="s4-menu-item" type="button" value="' + esc(f.field) + '">' + (f.icon ? '<span class="s4-icon" data-icon="' + f.icon + '"></span>' : '') + esc(f.label) + '</button>'; }).join('');
         S4.init(this.addMenu);
-        this.addMenu.addEventListener('s4-select', function (e) { self.openPanel(e.detail.value); });
+        this.hear(this.addMenu, function (e) { self.openPanel(e.detail.value); });
       }
       this.panel = this.$('[data-filter-panel]') && document.getElementById(this.$('[data-filter-panel]').getAttribute('data-sheet'));
       /* Sort: one menu, a radio per sortable column and the direction */
       this.sortBtn = this.$('[data-filter-sort]');
       this.sortMenu = this.sortBtn && document.getElementById(this.sortBtn.getAttribute('data-menu'));
-      if (this.sortMenu) this.sortMenu.addEventListener('s4-select', function (e) {
+      if (this.sortMenu) this.hear(this.sortMenu, function (e) {
         var v = e.detail.value, cur = self.state.sort || {};
         if (v === 'ascending' || v === 'descending') self.state.sort = { field: cur.field || (self.sorts()[0] || {}).field, dir: v };
         else if (v === 'none') self.state.sort = null;
@@ -95,7 +97,7 @@
       this.viewBtn = this.$('[data-filter-views]');
       this.viewMenu = this.viewBtn && document.getElementById(this.viewBtn.getAttribute('data-menu'));
       if (this.viewMenu) {
-        this.viewMenu.addEventListener('s4-select', function (e) { self.viewAction(e.detail.value); });
+        this.hear(this.viewMenu, function (e) { self.viewAction(e.detail.value); });
         this.viewBtn.addEventListener('click', function () { self.fillViewMenu(); }, true);
       }
       if (this.viewsEl) {

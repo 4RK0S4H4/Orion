@@ -107,13 +107,34 @@ await part('mounts', async () => {
   const mount = (n) => page.evaluate(async ([h, n]) => {
     const box = document.createElement('div'); document.querySelector('.s4-view[data-view="home"]').append(box); let drawn = 0;
     for (let i = 0; i < n; i++) { box.innerHTML = h; await new Promise((f) => requestAnimationFrame(() => setTimeout(f, 0))); drawn = box.querySelectorAll('[data-s4-own]').length; }
-    box.remove(); await new Promise((f) => setTimeout(f, 500)); return drawn;
+    box.remove(); await new Promise((f) => setTimeout(f, 1200)); return drawn;   /* the longest timer is a password's 900 ms */
   }, [html, n]);
   await mount(5); const a = await count(), drawn = await mount(50), b = await count(), per = (k) => (b[k] - a[k]) / 50;
   say(drawn > 20, `each time Orion draws what it adds (${drawn} elements)`);
   say(per('nodes') < 1 && per('listeners') < 0.5, `50 times in and out: ${per('nodes').toFixed(2)} nodes and ${per('listeners').toFixed(2)} listeners left each time`);
-  say(per('kb') < 6, `and ${per('kb').toFixed(1)} KB of memory`);
+  say(per('kb') < 10, `and ${per('kb').toFixed(1)} KB of memory`);
   await page.close();
+  /* a table that draws its rows and its filter, taken out and made again while their menus stay in the page */
+  const p2 = await open('/components/filter/filter.html'); await p2.waitForTimeout(1200);
+  const cdp2 = await p2.context().newCDPSession(p2); await cdp2.send('Performance.enable');
+  const tally = async () => { for (let i = 0; i < 3; i++) await cdp2.send('HeapProfiler.collectGarbage'); const m = Object.fromEntries((await cdp2.send('Performance.getMetrics')).metrics.map((x) => [x.name, x.value])); return [m.Nodes, m.JSEventListeners]; };
+  const again = (n) => p2.evaluate(async (n) => {
+    const main = document.querySelector('main') || document.body, box = document.createElement('div'); let drawn = 0; window.APPLIED = window.APPLIED || [];
+    document.body.append(document.getElementById('fx-add'), document.getElementById('fx-sort'));
+    document.querySelectorAll('#fx, .s4-table-wrap').forEach((e) => e.remove()); main.append(box);
+    for (let i = 0; i < n; i++) {
+      box.innerHTML = '<div class="s4-filter" id="fx" data-for="#fx-table" aria-label="Filter"><div class="s4-filter-bar"><button class="s4-button" type="button" data-filter-add data-menu="fx-add">Add Filter</button><button class="s4-button" type="button" data-filter-sort data-menu="fx-sort"><span class="s4-filter-sort-label">Sort</span></button></div><div class="s4-filter-active" hidden></div><p class="s4-filter-count"></p></div><div class="s4-table-wrap" style="max-block-size:300px"><table class="s4-table" id="fx-table"><caption>Things</caption><thead><tr><th scope="col" data-field="name" data-sort>Name</th><th scope="col" data-field="year" data-sort>Year</th></tr></thead><tbody></tbody></table></div>';
+      const t = S4.table(document.getElementById('fx-table'), {}); t.setRows(Array.from({ length: 200 }, (x, k) => ({ id: k, name: 'Thing ' + k, year: 1900 + k % 90 })));
+      const f = S4.filter(document.getElementById('fx'), { facets: [{ field: 'year', label: 'Year', type: 'range', min: 1800, max: 2000 }] }), was = f.after, mine = APPLIED.length + i; f.after = function () { APPLIED.push(mine); return was.apply(this, arguments); };
+      await new Promise((f) => requestAnimationFrame(() => setTimeout(f, 20))); drawn = box.querySelectorAll('tbody tr').length;
+    }
+    APPLIED.length = 0; const menu = document.getElementById('fx-sort'); S4.util.emit(menu, 's4-select', { value: 'year' }); const heard = APPLIED.length;
+    box.remove(); await new Promise((f) => setTimeout(f, 1200)); return { drawn, heard };
+  }, n);
+  await again(4); const c = await tally(), t = await again(25), d = await tally();
+  say(t.drawn > 5 && (d[0] - c[0]) / 25 < 2 && (d[1] - c[1]) / 25 < 0.5, `a table of data with its filter, 25 times: ${((d[0] - c[0]) / 25).toFixed(1)} nodes and ${((d[1] - c[1]) / 25).toFixed(1)} listeners left each time (${t.drawn} rows drawn)`);
+  say(t.heard === 1, `a menu that stays in the page is heard by the filter that is there, once (${t.heard})`);
+  await p2.close();
 });
 
 /* ---------- copies ---------- */

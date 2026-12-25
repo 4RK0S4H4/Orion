@@ -153,7 +153,7 @@
     var wasOpen = false;
     btn.addEventListener('pointerdown', function () { wasOpen = lb.isOpen(); });
     btn.addEventListener('click', function (e) { var o = e.detail ? wasOpen : lb.isOpen(); if (o) lb.close(); else open(true); });
-    if (startField) startField.addEventListener('s4-change', function () { sync(); if (inForm || f.hasAttribute('data-error')) { if (input.value && !input.validity.valid) f.setAttribute('data-error', input.validationMessage); else f.removeAttribute('data-error'); } });
+    if (startField) S4.util.live(f, function (signal) { startField.addEventListener('s4-change', function () { sync(); if (inForm || f.hasAttribute('data-error')) { if (input.value && !input.validity.valid) f.setAttribute('data-error', input.validationMessage); else f.removeAttribute('data-error'); } }, { signal: signal }); });
     new MutationObserver(function () { btn.disabled = input.disabled || input.readOnly; }).observe(input, { attributes: true, attributeFilter: ['disabled', 'readonly'] });
     btn.disabled = input.disabled || input.readOnly;
     S4.util.follow(input, take);

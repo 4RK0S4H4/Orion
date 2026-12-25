@@ -69,14 +69,17 @@
     var pinned = false, t = null;
     function open() { if (rt.matches(':popover-open')) return; rt.showPopover(); S4.position(rt, anchor, { gap: 4 }); anchor.setAttribute('aria-expanded', 'true'); S4.transition.emerge(rt, { from: anchor }); }
     function close() { if (!rt.matches(':popover-open')) return; rt.hidePopover(); anchor.setAttribute('aria-expanded', 'false'); pinned = false; }
-    S4.util.live(anchor, function () { return close; });
+    S4.util.live(anchor, function (signal) {   /* the tooltip can outlive its button, or serve the next one */
+      var on = { signal: signal };
+      rt.addEventListener('pointerenter', function () { clearTimeout(t); }, on);
+      rt.addEventListener('pointerleave', function () { if (!pinned) t = setTimeout(close, 300); }, on);
+      rt.addEventListener('s4-anchor-out', close, on);   /* core keeps it on its anchor while anything scrolls */
+      rt.addEventListener('toggle', function (e) { if (e.newState === 'closed') { anchor.setAttribute('aria-expanded', 'false'); pinned = false; } }, on);
+      return function () { clearTimeout(t); close(); };
+    });
     anchor.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') { clearTimeout(t); t = setTimeout(open, delay()); } });
     anchor.addEventListener('pointerleave', function () { clearTimeout(t); if (!pinned) t = setTimeout(close, 300); });
-    rt.addEventListener('pointerenter', function () { clearTimeout(t); });
-    rt.addEventListener('pointerleave', function () { if (!pinned) t = setTimeout(close, 300); });
     anchor.addEventListener('focus', function () { if (anchor.matches(':focus-visible')) open(); });
     anchor.addEventListener('click', function (e) { e.preventDefault(); pinned = !pinned; pinned ? open() : close(); });
-    rt.addEventListener('s4-anchor-out', close);   /* core keeps it on its anchor while anything scrolls */
-    rt.addEventListener('toggle', function (e) { if (e.newState === 'closed') { anchor.setAttribute('aria-expanded', 'false'); pinned = false; } });
   });
 })();

@@ -1021,12 +1021,14 @@
       });
       t.addEventListener('input', function (e) { var input = e.target.closest && e.target.closest('.s4-table-input'); if (input) input.removeAttribute('aria-invalid'); });
       t.addEventListener('focusin', function (e) { var tr = e.target.closest && e.target.closest('tbody tr[data-n]'); if (tr && self.body.contains(tr) && !tr.classList.contains('s4-table-detail')) { self.current = +tr.dataset.n; self.roving(); } });
-      if (this.menu) this.menu.addEventListener('s4-select', function (e) {
+      if (this.menu) this.hear(this.menu, 's4-select', function (e) {
         if (!self.menuRow) return;
         S4.util.emit(t, 's4-row-action', { action: e.detail.value, row: self.menuRow, id: self.menuId });
       });
       if (this.bar) this.bar.addEventListener('click', function (e) { if (e.target.closest('[data-selection-clear]')) self.clear(); });
     },
+    /* something outside the table (a menu) is heard only while the table is in the page */
+    hear: function (el, type, fn, capture) { S4.util.live(this.table, function (signal) { el.addEventListener(type, fn, { signal: signal, capture: !!capture }); }); },
     clear: function () { this.sel.clear('api'); return this; },
     keys: function (e) {
       if (e.defaultPrevented) return;
@@ -1149,8 +1151,8 @@
           }).join('') + '<div class="s4-menu-label s4-table-menu-hint">Alt and the arrow keys move a column</div>';
         };
         fill();
-        colsMenu.addEventListener('click', function (e) { var it = e.target.closest('[role="menuitemcheckbox"]'); if (!it) return; setTimeout(function () { self.c.hide(it.value, it.getAttribute('aria-checked') !== 'true'); if (self.c.col(it.value).hidden !== (it.getAttribute('aria-checked') !== 'true')) it.setAttribute('aria-checked', 'true'); var sup = it.querySelector('.s4-menu-item-supporting'); if (sup) sup.remove(); }); });
-        colsMenu.addEventListener('keydown', function (e) {
+        this.hear(colsMenu, 'click', function (e) { var it = e.target.closest('[role="menuitemcheckbox"]'); if (!it) return; setTimeout(function () { self.c.hide(it.value, it.getAttribute('aria-checked') !== 'true'); if (self.c.col(it.value).hidden !== (it.getAttribute('aria-checked') !== 'true')) it.setAttribute('aria-checked', 'true'); var sup = it.querySelector('.s4-menu-item-supporting'); if (sup) sup.remove(); }); });
+        this.hear(colsMenu, 'keydown', function (e) {
           if (!e.altKey || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return;
           var it = e.target.closest('[role="menuitemcheckbox"]'); if (!it) return;
           e.preventDefault(); e.stopImmediatePropagation();
@@ -1160,7 +1162,7 @@
           self.say(self.c.col(f).label + ' moved to position ' + (self.fields().indexOf(self.c.col(f)) + 1) + ' of ' + self.fields().length);
         }, true);
         /* fill it before menu.js opens it (it focuses the first item), never after */
-        document.querySelectorAll('[data-menu="' + colsMenu.id + '"]').forEach(function (b) { b.addEventListener('click', fill, true); b.addEventListener('keydown', function (e) { if (e.key === 'ArrowDown' || e.key === 'ArrowUp') fill(); }, true); });
+        document.querySelectorAll('[data-menu="' + colsMenu.id + '"]').forEach(function (b) { self.hear(b, 'click', fill, true); self.hear(b, 'keydown', function (e) { if (e.key === 'ArrowDown' || e.key === 'ArrowUp') fill(); }, true); });
       }
       if (!t.hasAttribute('data-column-menu')) return;
       var m = document.getElementById(t.id + '-column-menu');

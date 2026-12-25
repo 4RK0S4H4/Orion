@@ -6076,12 +6076,14 @@ S4.register('accordion', '.s4-accordion', function (acc) {
       });
       t.addEventListener('input', function (e) { var input = e.target.closest && e.target.closest('.s4-table-input'); if (input) input.removeAttribute('aria-invalid'); });
       t.addEventListener('focusin', function (e) { var tr = e.target.closest && e.target.closest('tbody tr[data-n]'); if (tr && self.body.contains(tr) && !tr.classList.contains('s4-table-detail')) { self.current = +tr.dataset.n; self.roving(); } });
-      if (this.menu) this.menu.addEventListener('s4-select', function (e) {
+      if (this.menu) this.hear(this.menu, 's4-select', function (e) {
         if (!self.menuRow) return;
         S4.util.emit(t, 's4-row-action', { action: e.detail.value, row: self.menuRow, id: self.menuId });
       });
       if (this.bar) this.bar.addEventListener('click', function (e) { if (e.target.closest('[data-selection-clear]')) self.clear(); });
     },
+    /* something outside the table (a menu) is heard only while the table is in the page */
+    hear: function (el, type, fn, capture) { S4.util.live(this.table, function (signal) { el.addEventListener(type, fn, { signal: signal, capture: !!capture }); }); },
     clear: function () { this.sel.clear('api'); return this; },
     keys: function (e) {
       if (e.defaultPrevented) return;
@@ -6204,8 +6206,8 @@ S4.register('accordion', '.s4-accordion', function (acc) {
           }).join('') + '<div class="s4-menu-label s4-table-menu-hint">Alt and the arrow keys move a column</div>';
         };
         fill();
-        colsMenu.addEventListener('click', function (e) { var it = e.target.closest('[role="menuitemcheckbox"]'); if (!it) return; setTimeout(function () { self.c.hide(it.value, it.getAttribute('aria-checked') !== 'true'); if (self.c.col(it.value).hidden !== (it.getAttribute('aria-checked') !== 'true')) it.setAttribute('aria-checked', 'true'); var sup = it.querySelector('.s4-menu-item-supporting'); if (sup) sup.remove(); }); });
-        colsMenu.addEventListener('keydown', function (e) {
+        this.hear(colsMenu, 'click', function (e) { var it = e.target.closest('[role="menuitemcheckbox"]'); if (!it) return; setTimeout(function () { self.c.hide(it.value, it.getAttribute('aria-checked') !== 'true'); if (self.c.col(it.value).hidden !== (it.getAttribute('aria-checked') !== 'true')) it.setAttribute('aria-checked', 'true'); var sup = it.querySelector('.s4-menu-item-supporting'); if (sup) sup.remove(); }); });
+        this.hear(colsMenu, 'keydown', function (e) {
           if (!e.altKey || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return;
           var it = e.target.closest('[role="menuitemcheckbox"]'); if (!it) return;
           e.preventDefault(); e.stopImmediatePropagation();
@@ -6215,7 +6217,7 @@ S4.register('accordion', '.s4-accordion', function (acc) {
           self.say(self.c.col(f).label + ' moved to position ' + (self.fields().indexOf(self.c.col(f)) + 1) + ' of ' + self.fields().length);
         }, true);
         /* fill it before menu.js opens it (it focuses the first item), never after */
-        document.querySelectorAll('[data-menu="' + colsMenu.id + '"]').forEach(function (b) { b.addEventListener('click', fill, true); b.addEventListener('keydown', function (e) { if (e.key === 'ArrowDown' || e.key === 'ArrowUp') fill(); }, true); });
+        document.querySelectorAll('[data-menu="' + colsMenu.id + '"]').forEach(function (b) { self.hear(b, 'click', fill, true); self.hear(b, 'keydown', function (e) { if (e.key === 'ArrowDown' || e.key === 'ArrowUp') fill(); }, true); });
       }
       if (!t.hasAttribute('data-column-menu')) return;
       var m = document.getElementById(t.id + '-column-menu');
@@ -6539,6 +6541,8 @@ S4.register('table', 'table.s4-table', function (table) {
     facet: function (f) { return this.facets.filter(function (x) { return x.field === f; })[0]; },
     rows: function () { return this.target && this.target.rows || this.opts.rows || []; },
 
+    /* a menu can outlive the filter it serves, or serve the next one: it is heard only while this one is in the page */
+    hear: function (menu, fn) { S4.util.live(this.el, function (signal) { menu.addEventListener('s4-select', fn, { signal: signal }); }); },
     /* ---------- the parts in the markup ---------- */
     parts: function () {
       var self = this, el = this.el;
@@ -6557,13 +6561,13 @@ S4.register('table', 'table.s4-table', function (table) {
       if (this.addMenu) {
         this.addMenu.innerHTML = '<div class="s4-menu-label">Filter By</div>' + this.facets.map(function (f) { return '<button class="s4-menu-item" type="button" value="' + esc(f.field) + '">' + (f.icon ? '<span class="s4-icon" data-icon="' + f.icon + '"></span>' : '') + esc(f.label) + '</button>'; }).join('');
         S4.init(this.addMenu);
-        this.addMenu.addEventListener('s4-select', function (e) { self.openPanel(e.detail.value); });
+        this.hear(this.addMenu, function (e) { self.openPanel(e.detail.value); });
       }
       this.panel = this.$('[data-filter-panel]') && document.getElementById(this.$('[data-filter-panel]').getAttribute('data-sheet'));
       /* Sort: one menu, a radio per sortable column and the direction */
       this.sortBtn = this.$('[data-filter-sort]');
       this.sortMenu = this.sortBtn && document.getElementById(this.sortBtn.getAttribute('data-menu'));
-      if (this.sortMenu) this.sortMenu.addEventListener('s4-select', function (e) {
+      if (this.sortMenu) this.hear(this.sortMenu, function (e) {
         var v = e.detail.value, cur = self.state.sort || {};
         if (v === 'ascending' || v === 'descending') self.state.sort = { field: cur.field || (self.sorts()[0] || {}).field, dir: v };
         else if (v === 'none') self.state.sort = null;
@@ -6574,7 +6578,7 @@ S4.register('table', 'table.s4-table', function (table) {
       this.viewBtn = this.$('[data-filter-views]');
       this.viewMenu = this.viewBtn && document.getElementById(this.viewBtn.getAttribute('data-menu'));
       if (this.viewMenu) {
-        this.viewMenu.addEventListener('s4-select', function (e) { self.viewAction(e.detail.value); });
+        this.hear(this.viewMenu, function (e) { self.viewAction(e.detail.value); });
         this.viewBtn.addEventListener('click', function () { self.fillViewMenu(); }, true);
       }
       if (this.viewsEl) {
@@ -9419,7 +9423,7 @@ S4.register('table', 'table.s4-table', function (table) {
     var wasOpen = false;
     btn.addEventListener('pointerdown', function () { wasOpen = lb.isOpen(); });
     btn.addEventListener('click', function (e) { var o = e.detail ? wasOpen : lb.isOpen(); if (o) lb.close(); else open(true); });
-    if (startField) startField.addEventListener('s4-change', function () { sync(); if (inForm || f.hasAttribute('data-error')) { if (input.value && !input.validity.valid) f.setAttribute('data-error', input.validationMessage); else f.removeAttribute('data-error'); } });
+    if (startField) S4.util.live(f, function (signal) { startField.addEventListener('s4-change', function () { sync(); if (inForm || f.hasAttribute('data-error')) { if (input.value && !input.validity.valid) f.setAttribute('data-error', input.validationMessage); else f.removeAttribute('data-error'); } }, { signal: signal }); });
     new MutationObserver(function () { btn.disabled = input.disabled || input.readOnly; }).observe(input, { attributes: true, attributeFilter: ['disabled', 'readonly'] });
     btn.disabled = input.disabled || input.readOnly;
     S4.util.follow(input, take);
@@ -10056,7 +10060,7 @@ S4.register('table', 'table.s4-table', function (table) {
 
     /* the native input is still the source of truth: follow changes made by the app, a form reset, or new limits */
     input.addEventListener('change', sync);
-    if (range) endInput.addEventListener('change', sync);
+    if (range) S4.util.live(input, function (signal) { endInput.addEventListener('change', sync, { signal: signal }); });
     S4.util.follow(input, sync); if (range) S4.util.follow(endInput, sync);
     new MutationObserver(sync).observe(input, { attributes: true, attributeFilter: ['disabled', 'value', 'data-placeholder'] });
     limits(); sync();
@@ -11548,14 +11552,17 @@ S4.register('fast-index', '.s4-index', function (rail) {
     var pinned = false, t = null;
     function open() { if (rt.matches(':popover-open')) return; rt.showPopover(); S4.position(rt, anchor, { gap: 4 }); anchor.setAttribute('aria-expanded', 'true'); S4.transition.emerge(rt, { from: anchor }); }
     function close() { if (!rt.matches(':popover-open')) return; rt.hidePopover(); anchor.setAttribute('aria-expanded', 'false'); pinned = false; }
-    S4.util.live(anchor, function () { return close; });
+    S4.util.live(anchor, function (signal) {   /* the tooltip can outlive its button, or serve the next one */
+      var on = { signal: signal };
+      rt.addEventListener('pointerenter', function () { clearTimeout(t); }, on);
+      rt.addEventListener('pointerleave', function () { if (!pinned) t = setTimeout(close, 300); }, on);
+      rt.addEventListener('s4-anchor-out', close, on);   /* core keeps it on its anchor while anything scrolls */
+      rt.addEventListener('toggle', function (e) { if (e.newState === 'closed') { anchor.setAttribute('aria-expanded', 'false'); pinned = false; } }, on);
+      return function () { clearTimeout(t); close(); };
+    });
     anchor.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') { clearTimeout(t); t = setTimeout(open, delay()); } });
     anchor.addEventListener('pointerleave', function () { clearTimeout(t); if (!pinned) t = setTimeout(close, 300); });
-    rt.addEventListener('pointerenter', function () { clearTimeout(t); });
-    rt.addEventListener('pointerleave', function () { if (!pinned) t = setTimeout(close, 300); });
     anchor.addEventListener('focus', function () { if (anchor.matches(':focus-visible')) open(); });
     anchor.addEventListener('click', function (e) { e.preventDefault(); pinned = !pinned; pinned ? open() : close(); });
-    rt.addEventListener('s4-anchor-out', close);   /* core keeps it on its anchor while anything scrolls */
-    rt.addEventListener('toggle', function (e) { if (e.newState === 'closed') { anchor.setAttribute('aria-expanded', 'false'); pinned = false; } });
   });
 })();

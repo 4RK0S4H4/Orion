@@ -415,7 +415,7 @@
 
     /* the native input is still the source of truth: follow changes made by the app, a form reset, or new limits */
     input.addEventListener('change', sync);
-    if (range) endInput.addEventListener('change', sync);
+    if (range) S4.util.live(input, function (signal) { endInput.addEventListener('change', sync, { signal: signal }); });
     S4.util.follow(input, sync); if (range) S4.util.follow(endInput, sync);
     new MutationObserver(sync).observe(input, { attributes: true, attributeFilter: ['disabled', 'value', 'data-placeholder'] });
     limits(); sync();
