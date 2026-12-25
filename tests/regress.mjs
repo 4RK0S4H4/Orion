@@ -454,7 +454,7 @@ if (!FROM) {
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } }), page = await ctx.newPage();
     const errs = []; page.on('pageerror', (e) => errs.push(e.message));
     await page.setContent(head + `<main style="padding:24px">
-      <div class="s4-text-field s4-tag-input" id="tags" data-name="labels" data-values="Taxes, Urgent"><label for="labels">Labels</label><input id="labels"></div>
+      <div class="s4-text-field s4-tag-input" id="tags" data-name="labels" data-values="Taxes, Urgent"><label for="labels">Labels</label><div class="s4-tag-input-row"><input id="labels"></div></div>
       <div class="s4-text-field s4-time-field" id="time"><label for="start">Start</label><input id="start" value="09:30"></div>
       <div class="s4-button-group" id="bg" data-select="single" aria-label="View"><button class="s4-button" type="button" value="day">Day</button><button class="s4-button" type="button" value="week" aria-pressed="true">Week</button></div>
       </main>` + tail + `<script>

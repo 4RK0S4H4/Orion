@@ -55,13 +55,15 @@ spring, its thumb and both track parts together: the one place something moves u
 
 ```html
 <div class="s4-slider" data-value="heading" data-suffix="%">
-  <label for="hyd">Water</label>
+  <div class="s4-slider-head"><label for="hyd">Water</label></div>
   <input type="range" id="hyd" min="55" max="90" value="78">
 </div>
 <!-- with an exact-value field for big numbers -->
 <div class="s4-slider" data-value="heading">
-  <label for="jobs">Jobs a Month</label>
-  <input type="text" inputmode="numeric" aria-label="Jobs a Month, Exact">
+  <div class="s4-slider-head">
+    <label for="jobs">Jobs a Month</label>
+    <input type="text" inputmode="numeric" aria-label="Jobs a Month, Exact">
+  </div>
   <input type="range" id="jobs" min="100000" max="20000000" step="100000" value="2400000">
 </div>
 ```

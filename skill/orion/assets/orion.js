@@ -4578,8 +4578,8 @@ S4.register('accordion', '.s4-accordion', function (acc) {
       btn.addEventListener('click', function () { var on = wrap.hidden; wrap.hidden = !on; btn.setAttribute('aria-expanded', String(on)); S4.transition.swap(btn, on ? 'Chart' : 'Table'); el.toggleAttribute('data-table', on); });
     }
     var heads = d.series.length > 1 || d.series[0].name ? d.series.map(function (s) { return s.name || 'Value'; }) : ['Value'];
-    wrap.innerHTML = '<table class="s4-table"><caption class="s4-visually-hidden">' + esc(name) + '</caption><thead><tr><th scope="col"></th>' + heads.map(function (h) { return '<th scope="col" class="s4-num">' + esc(h) + '</th>'; }).join('') + '</tr></thead><tbody>' +
-      d.labels.map(function (l, i) { return '<tr><th scope="row">' + esc(l) + '</th>' + d.series.map(function (s) { return '<td class="s4-num">' + esc(fmt(s.values[i] || 0)) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table>';
+    wrap.innerHTML = '<div class="s4-table-wrap"><table class="s4-table"><caption class="s4-visually-hidden">' + esc(name) + '</caption><thead><tr><th scope="col"></th>' + heads.map(function (h) { return '<th scope="col" class="s4-num">' + esc(h) + '</th>'; }).join('') + '</tr></thead><tbody>' +
+      d.labels.map(function (l, i) { return '<tr><th scope="row">' + esc(l) + '</th>' + d.series.map(function (s) { return '<td class="s4-num">' + esc(fmt(s.values[i] || 0)) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div>';
   }
   S4.chart = function (el, data) { draw(el, data); };
   S4.chart._k = { read: read, fmt: formatter, ticks: ticks, svg: svgEl, legend: legend, table: table, show: show, hide: hide, summary: summary, esc: esc };   /* shared with the charts pack */
@@ -6610,7 +6610,7 @@ S4.register('table', 'table.s4-table', function (table) {
         }
         if (f.type === 'tags') {
           var opts = self.values(f).map(function (v) { return '<option>' + esc(v) + '</option>'; }).join('');
-          return '<section class="s4-filter-facet" data-facet="' + esc(f.field) + '" aria-labelledby="' + id + '-h">' + head + '<div class="s4-text-field s4-tag-input" data-noun="' + esc(f.noun || f.label.toLowerCase()) + '"><label for="' + id + '-t">' + esc(f.placeholder || 'Any ' + f.label) + '</label><input id="' + id + '-t"><template>' + opts + '</template></div></section>';
+          return '<section class="s4-filter-facet" data-facet="' + esc(f.field) + '" aria-labelledby="' + id + '-h">' + head + '<div class="s4-text-field s4-tag-input" data-noun="' + esc(f.noun || f.label.toLowerCase()) + '"><label for="' + id + '-t">' + esc(f.placeholder || 'Any ' + f.label) + '</label><div class="s4-tag-input-row"><input id="' + id + '-t"></div><template>' + opts + '</template></div></section>';
         }
         return '<section class="s4-filter-facet" data-facet="' + esc(f.field) + '" aria-labelledby="' + id + '-h">' + head + '<ul class="s4-list s4-filter-options" aria-labelledby="' + id + '-h"></ul></section>';
       }).join('');
@@ -8556,7 +8556,7 @@ S4.register('table', 'table.s4-table', function (table) {
 /* Tag input / multi-select: chosen values are input chips inside the field, the cursor after them.
      <div class="s4-text-field s4-tag-input" data-name="labels" data-values="Taxes, Urgent" data-max="5" data-create>
        <label for="labels">Labels</label>
-       <input id="labels">
+       <div class="s4-tag-input-row"><input id="labels"></div>
        <template><option>Taxes</option><option>Urgent</option>…</template>      suggestions (optional)
        <div class="s4-text-field-supporting">Up to five.</div>
      </div>
@@ -8601,7 +8601,8 @@ S4.register('table', 'table.s4-table', function (table) {
     /* the row that holds the chips and the input, in the field's box */
     var chips = S4.util.own(document.createElement('div')); chips.className = 's4-tag-input-chips'; chips.setAttribute('role', 'list');
     chips.setAttribute('aria-label', labelText ? 'Chosen ' + noun : 'Chosen');
-    input.before(chips);
+    if (input.parentNode !== f) input.before(chips);
+    else { chips.style.cssText = 'display:flex;flex-wrap:wrap;gap:var(--s4-space-2);grid-column:1/-1'; f.appendChild(chips); }   /* no row: they stand under the field */
     /* counter */
     var counter = null;
     if (max) { counter = S4.util.own(document.createElement('span')); counter.className = 's4-text-field-counter'; counter.setAttribute('aria-hidden', 'true'); f.appendChild(counter); }

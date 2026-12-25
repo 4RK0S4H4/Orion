@@ -134,7 +134,7 @@
         }
         if (f.type === 'tags') {
           var opts = self.values(f).map(function (v) { return '<option>' + esc(v) + '</option>'; }).join('');
-          return '<section class="s4-filter-facet" data-facet="' + esc(f.field) + '" aria-labelledby="' + id + '-h">' + head + '<div class="s4-text-field s4-tag-input" data-noun="' + esc(f.noun || f.label.toLowerCase()) + '"><label for="' + id + '-t">' + esc(f.placeholder || 'Any ' + f.label) + '</label><input id="' + id + '-t"><template>' + opts + '</template></div></section>';
+          return '<section class="s4-filter-facet" data-facet="' + esc(f.field) + '" aria-labelledby="' + id + '-h">' + head + '<div class="s4-text-field s4-tag-input" data-noun="' + esc(f.noun || f.label.toLowerCase()) + '"><label for="' + id + '-t">' + esc(f.placeholder || 'Any ' + f.label) + '</label><div class="s4-tag-input-row"><input id="' + id + '-t"></div><template>' + opts + '</template></div></section>';
         }
         return '<section class="s4-filter-facet" data-facet="' + esc(f.field) + '" aria-labelledby="' + id + '-h">' + head + '<ul class="s4-list s4-filter-options" aria-labelledby="' + id + '-h"></ul></section>';
       }).join('');

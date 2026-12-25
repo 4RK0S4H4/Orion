@@ -1,7 +1,7 @@
 /* Tag input / multi-select: chosen values are input chips inside the field, the cursor after them.
      <div class="s4-text-field s4-tag-input" data-name="labels" data-values="Taxes, Urgent" data-max="5" data-create>
        <label for="labels">Labels</label>
-       <input id="labels">
+       <div class="s4-tag-input-row"><input id="labels"></div>
        <template><option>Taxes</option><option>Urgent</option>…</template>      suggestions (optional)
        <div class="s4-text-field-supporting">Up to five.</div>
      </div>
@@ -46,7 +46,8 @@
     /* the row that holds the chips and the input, in the field's box */
     var chips = S4.util.own(document.createElement('div')); chips.className = 's4-tag-input-chips'; chips.setAttribute('role', 'list');
     chips.setAttribute('aria-label', labelText ? 'Chosen ' + noun : 'Chosen');
-    input.before(chips);
+    if (input.parentNode !== f) input.before(chips);
+    else { chips.style.cssText = 'display:flex;flex-wrap:wrap;gap:var(--s4-space-2);grid-column:1/-1'; f.appendChild(chips); }   /* no row: they stand under the field */
     /* counter */
     var counter = null;
     if (max) { counter = S4.util.own(document.createElement('span')); counter.className = 's4-text-field-counter'; counter.setAttribute('aria-hidden', 'true'); f.appendChild(counter); }

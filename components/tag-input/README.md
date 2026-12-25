@@ -1,13 +1,13 @@
 # Tag Input
 
 Several values in one field (a multi-select). Each chosen value is an input chip inside the Quiet Box and the cursor
-sits after them. The box grows a line at a time and keeps its corners; the label and supporting text never move.
+sits after them. The chips go in front of the `<input>`, in its `.s4-tag-input-row`. The box grows a line at a time and keeps its corners; the label and supporting text never move.
 Suggestions open in the same glass list as the [combobox](../combobox/).
 
 ```html
 <div class="s4-text-field s4-tag-input" data-name="labels" data-values="Taxes, Household" data-max="5" data-create>
   <label for="labels">Labels</label>
-  <input id="labels">
+  <div class="s4-tag-input-row"><input id="labels"></div>
   <template><option>Taxes</option><option>Household</option><option>Urgent</option></template>
   <div class="s4-text-field-supporting">Up to five.</div>
 </div>

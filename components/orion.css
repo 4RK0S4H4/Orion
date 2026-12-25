@@ -4652,7 +4652,7 @@
 /* Tabs (Orion: the navigation family, decision 0059; amends the Segmented Tray of 0009)
    <div class="s4-tabs" role="tablist" aria-label="Bill" data-variant="secondary" data-scrollable>
      <button class="s4-tab" role="tab" id="tab-due" aria-selected="true" aria-controls="panel-due">
-       <span class="s4-icon" data-icon="schedule"></span>Due</button>
+       <span class="s4-icon" data-icon="schedule"></span><span class="s4-tab-label">Due</span></button>
      …
    </div>
    <div class="s4-tab-panel" role="tabpanel" id="panel-due" aria-labelledby="tab-due">…</div>
@@ -10780,7 +10780,7 @@
 /* ---- tag-input/tag-input.css ---- */
 /* Tag input / multi-select: input chips inside the Quiet Box, the cursor after them. The box grows a line at a time and
    keeps its corner (--s4-shape-text-field); the chips are tonal so they stand off the field's fill in both color modes
-   and on glass. tag-input.js moves the input into .s4-tag-input-row, so the field's focus marks are repeated here
+   and on glass. the input is in .s4-tag-input-row, so the field's focus marks are repeated here
    behind the same selectors the text field uses (a quiet hairline after a tap, the ring from the keyboard; never both). */
 @layer s4.components {
   .s4-tag-input-row {

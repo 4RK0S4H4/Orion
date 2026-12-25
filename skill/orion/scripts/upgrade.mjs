@@ -17,6 +17,7 @@
       CSS and JS, by context: a class only inside class="" and selectors and as a whole word in JS strings, a token only
       as a whole --name, an attribute only as an attribute, a value only on its attribute, an S4.* name only whole. Text
       that merely looks similar (s4-chip-set for s4-chip, a word in a paragraph) is never touched.
+      Then writes the elements Orion used to add around the page's own markup into it (wraps.mjs; migrations with "wraps").
    4. Writes a removed token's old value where the app reads it (when its entry gives one), lists every removal it could
       not apply and every judgment item (a rule or behaviour to review) with its decision
       and the places in the app it concerns, links new packs a lean page now needs (read from its markup and the app's
@@ -31,6 +32,7 @@ import { join, dirname, relative, resolve, basename, extname, sep } from 'node:p
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
+import { wraps } from './wraps.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const argv = process.argv.slice(2);
@@ -275,6 +277,12 @@ for (const rel of vendored) {
   const same = existsSync(join(APP, to)) && readFileSync(from).equals(readFileSync(join(APP, rel)));
   if (!same || nb !== b) { writesBin.push([to, from]); report.replaced.push(nb !== b ? `${rel} → ${to} (Orion ${TO})` : `${rel} (Orion ${TO})`); }
   if (nb !== b) deletes.push(rel);
+}
+/* 3.0: the elements Orion added around a page's own markup are written in the markup (wraps.mjs) */
+const wrapStep = steps.find((v) => migrations[v].wraps);
+if (wrapStep) for (const rel of htmlFiles) {
+  const { text, added } = wraps(textOf(rel));
+  if (added.length) setText(rel, text, `written into the markup, where Orion used to add it: ${[...new Set(added.map((a) => a.what))].map((w) => `.${w} (${added.filter((a) => a.what === w).length})`).join(', ')}`);
 }
 /* brand files: written again from their seed by the new version's engine (decision 0063) */
 let brandCss = null;

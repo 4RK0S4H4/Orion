@@ -295,9 +295,9 @@
               <div class="s4-progress" aria-label="Loading"></div>
               <div class="s4-row"><div class="s4-progress" data-type="circular" data-value="0.4" aria-label="Sync Progress"></div><div class="s4-progress" data-type="circular" aria-label="Syncing"></div></div>
               <div class="s4-tabs" data-variant="secondary" role="tablist" aria-label="Sections">
-                <button class="s4-tab" type="button" role="tab" id="tab-a" aria-controls="panel-a" aria-selected="true">Overview</button>
-                <button class="s4-tab" type="button" role="tab" id="tab-b" aria-controls="panel-b" aria-selected="false">Activity</button>
-                <button class="s4-tab" type="button" role="tab" id="tab-c" aria-controls="panel-c" aria-selected="false">Files</button>
+                <button class="s4-tab" type="button" role="tab" id="tab-a" aria-controls="panel-a" aria-selected="true"><span class="s4-tab-label">Overview</span></button>
+                <button class="s4-tab" type="button" role="tab" id="tab-b" aria-controls="panel-b" aria-selected="false"><span class="s4-tab-label">Activity</span></button>
+                <button class="s4-tab" type="button" role="tab" id="tab-c" aria-controls="panel-c" aria-selected="false"><span class="s4-tab-label">Files</span></button>
               </div>
               <div class="s4-tab-panel" role="tabpanel" id="panel-a" aria-labelledby="tab-a"><p class="s4-body-medium">A short summary of everything in this space.</p></div>
               <div class="s4-tab-panel" role="tabpanel" id="panel-b" aria-labelledby="tab-b" hidden><p class="s4-body-medium">Recent edits and comments show up here.</p></div>
@@ -378,7 +378,7 @@
               </div>
               <div class="s4-text-field s4-tag-input" data-name="ri-labels" data-values="Travel, Family" data-max="5" data-create data-noun="labels">
                 <label for="ri-labels">Labels</label>
-                <input id="ri-labels">
+                <div class="s4-tag-input-row"><input id="ri-labels"></div>
                 <template><option>Travel</option><option>Family</option><option>Work</option><option>Health</option><option>Ideas</option></template>
                 <div class="s4-text-field-supporting">Up to five.</div>
               </div>
@@ -754,7 +754,7 @@
 
 <script src="icons.js"></script>
 <script>if (/[?&]scrub\b/.test(location.search)) document.write('<script src="../explore/lib/scrub.js"><\/script>');</script>
-<script src="orion.min.js?v=a46ef96"></script>
+<script src="orion.min.js?v=8b9f593"></script>
 <script>S4.theme.restore('orion-showcase-theme', { mode: 'system' }); S4.icon.restore('orion-showcase-icons');</script>
 <script src="demo.js"></script>
 </body>
