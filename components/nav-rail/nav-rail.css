@@ -47,7 +47,7 @@
     overflow-y: auto;
     overscroll-behavior: contain;
     scrollbar-width: none;
-    background: var(--_frame, var(--md-sys-color-surface-container-low));
+    background: var(--_frame, light-dark(var(--md-sys-color-surface-container-low), var(--md-sys-color-surface-container)));
     color: var(--md-sys-color-on-surface-variant);
     transition: inline-size var(--s4-motion-morph-calm);
   }

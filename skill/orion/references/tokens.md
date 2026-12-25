@@ -492,6 +492,7 @@ Light values are shown; a second value is dark mode. Color roles also change wit
 | `--s4-color-on-info-container` | #0a376f | #d5e4ff |  |
 | `--s4-color-badge` | #d93025 | #d93025 | Count badges and notification dots: one clear red in both modes (decision 0043). |
 | `--s4-color-on-badge` | #ffffff | #ffffff |  |
+| `--s4-color-on-pick` | #ffffff |  | The words on a picked row or tab in the dark (in light mode they are on-surface): white, so the pick stands 2:1 from a lifted card and its words keep 7:1 (decision 0143). |
 | `--s4-color-window-close` | #c42b1c | #c42b1c | Close in a frameless window's own controls, on hover and press: Windows' own Close red, the same in both modes with a white mark (decision 0086). Never at rest. |
 | `--s4-color-on-window-close` | #ffffff | #ffffff |  |
 | `--s4-color-control` | #858585 | #787878 | An empty control (unchecked checkbox, unselected radio): a neutral that keeps 3:1 against the surfaces controls sit on (decision 0044). |

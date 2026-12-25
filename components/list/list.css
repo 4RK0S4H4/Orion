@@ -32,7 +32,7 @@
   .s4-list > li:not(.s4-list-subheader) { display: block; margin: 0; padding: 0; }
   :is(.s4-pane, .s4-card, .s4-dialog, .s4-sheet) { --s4-row-fill: color-mix(in srgb, var(--md-sys-color-on-surface) 8%, var(--s4-surface-here)); }   /* decision 0106 */
   /* and what is not straight on the page steps away from its container too: an app's page tone stops here (0143, brand.css) */
-  :is(.s4-pane, .s4-dialog, .s4-bottom-sheet, .s4-side-sheet, .s4-menu, .s4-nav-rail, .s4-inspector, .s4-accordion-item, .s4-table-wrap, .s4-card > *) { --_card: initial; --_field: initial; --_field-on: initial; --_pick-share: 23.4%; }   /* and in the dark a pick's gray is a little thinner on a lifted card, so its words keep 7:1 (check:accent) */
+  :is(.s4-pane, .s4-dialog, .s4-bottom-sheet, .s4-side-sheet, .s4-menu, .s4-nav-rail, .s4-inspector, .s4-accordion-item, .s4-table-wrap, .s4-card > *) { --_card: initial; --_field: initial; --_field-on: initial; }
 
   /* ---------- item ---------- */
   .s4-list-item {
@@ -278,11 +278,11 @@
   /* ---------- selected / current (after the segmented colors, so they win); on glass solid, the inverted neutral (--_pick, --_pick-on from glass.css, decision 0125) ---------- */
   .s4-list-item:is([aria-selected="true"], [aria-current]:not([aria-current="false"])),
   .s4-list > li:is([aria-selected="true"], [aria-current]:not([aria-current="false"])) > .s4-list-item {
-    --_bg: var(--_pick, light-dark(color-mix(in srgb, var(--md-sys-color-on-surface) 34%, transparent), color-mix(in srgb, var(--md-sys-color-on-surface) var(--_pick-share, 25%), transparent)));
-    --_fg: var(--_pick-on, var(--md-sys-color-on-surface));
+    --_bg: var(--_pick, var(--_s4-pick));
+    --_fg: var(--_pick-on);
     --_fg-variant: var(--_fg);
     --s4-surface-here: transparent;   /* a raised button in the row steps from the row's fill, not twice */
-    --s4-focus-ring-color: var(--_pick-on, var(--md-sys-color-on-surface));   /* its ring is drawn on the fill, in the words' color (the accent ring was 2.8:1 there) */
+    --s4-focus-ring-color: var(--_pick-on);   /* its ring is drawn on the fill, in the words' color (the accent ring was 2.8:1 there) */
   }
   .s4-list-item:is([aria-selected="true"], [aria-current]:not([aria-current="false"])) .s4-list-headline,
   .s4-list > li:is([aria-selected="true"], [aria-current]:not([aria-current="false"])) > .s4-list-item .s4-list-headline { font-weight: var(--md-sys-typescale-emphasized-body-large-weight); }
@@ -307,7 +307,7 @@
      0127, GitHub #40; the dimmed on-surface words were dark on dark there); off glass --_pick-on is unset and nothing changes */
   .s4-list-item:is([aria-selected="true"], [aria-current]:not([aria-current="false"])):is(:disabled, [aria-disabled="true"], :has(input:disabled)),
   .s4-list > li:is([aria-selected="true"], [aria-current]:not([aria-current="false"])) > .s4-list-item:is(:disabled, [aria-disabled="true"], :has(input:disabled)) {
-    --_fg: color-mix(in srgb, var(--_pick-on, var(--md-sys-color-on-surface)) calc(var(--md-sys-state-disabled-content-opacity) * 100%), transparent);
+    --_fg: color-mix(in srgb, var(--_pick-on) calc(var(--md-sys-state-disabled-content-opacity) * 100%), transparent);
   }
   .s4-list-item:is(:disabled, [aria-disabled="true"], :has(input:disabled)) :is(.s4-avatar, .s4-list-leading > img) {
     opacity: var(--md-sys-state-disabled-content-opacity);

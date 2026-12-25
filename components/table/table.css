@@ -148,10 +148,10 @@
   /* a checked or picked row: the strong neutral of a selected tab or row, solid (on-surface over the table's own surface, so a
      pinned cell is the same color), words in on-surface (decision 0124) */
   .s4-table tbody tr:is(:has(> [data-check] input:checked), [data-picked]) {
-    --_row-bg: var(--_pick, light-dark(color-mix(in srgb, var(--md-sys-color-on-surface) 34%, var(--_table-bg, var(--s4-surface-here, var(--md-sys-color-surface)))), color-mix(in srgb, var(--md-sys-color-on-surface) var(--_pick-share, 25%), var(--_table-bg, var(--s4-surface-here, var(--md-sys-color-surface))))));
+    --_row-bg: var(--_pick, light-dark(color-mix(in srgb, var(--md-sys-color-on-surface) 34%, var(--_table-bg, var(--s4-surface-here, var(--md-sys-color-surface)))), color-mix(in srgb, var(--md-sys-color-on-surface) 24.5%, var(--_table-bg, var(--s4-surface-here, var(--md-sys-color-surface))))));
     background: var(--_row-bg);
-    color: var(--_pick-on, var(--md-sys-color-on-surface));
-    --s4-focus-ring-color: var(--_pick-on, var(--md-sys-color-on-surface));
+    color: var(--_pick-on);
+    --s4-focus-ring-color: var(--_pick-on);
   }
 
   /* ---------- clickable rows: tr[tabindex] ----------

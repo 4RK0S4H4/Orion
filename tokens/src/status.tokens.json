@@ -326,6 +326,18 @@
           }
         }
       },
+      "on-pick": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "hex": "#ffffff"
+        },
+        "$description": "The words on a picked row or tab in the dark (in light mode they are on-surface): white, so the pick stands 2:1 from a lifted card and its words keep 7:1 (decision 0143)."
+      },
       "window-close": {
         "$value": {
           "colorSpace": "srgb",

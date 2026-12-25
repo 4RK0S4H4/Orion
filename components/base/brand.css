@@ -188,9 +188,10 @@
   :where([data-page="soft"], :root:not([data-page="plain"]) > body:not(.s4-site)) :where([data-theme], [data-gray], [data-accent]) {
     --md-sys-color-surface: light-dark(var(--md-sys-color-surface-container), var(--md-sys-color-surface-dim));
     --md-sys-color-background: var(--md-sys-color-surface);
-    --md-sys-color-surface-container-low: light-dark(var(--md-sys-color-surface-container-lowest), color-mix(in srgb, var(--md-sys-color-on-surface) 7%, var(--md-sys-color-surface-dim)));
-    --md-sys-color-surface-container-high: color-mix(in srgb, var(--md-sys-color-on-surface) 5%, var(--md-sys-color-surface-container));   /* the grays for chips, fields, bubbles, pills: a step from the page, as they were from white */
-    --md-sys-color-surface-container-highest: color-mix(in srgb, var(--md-sys-color-on-surface) 10%, var(--md-sys-color-surface-container));
+    --md-sys-color-surface-container-low: light-dark(var(--md-sys-color-surface-container-lowest), color-mix(in srgb, var(--md-sys-color-on-surface) 12%, var(--md-sys-color-surface-dim)));
+    --_up: light-dark(var(--md-sys-color-surface-container), var(--md-sys-color-surface-container-low));
+    --md-sys-color-surface-container-high: color-mix(in srgb, var(--md-sys-color-on-surface) 5%, var(--_up));   /* the grays for chips, fields, bubbles, pills: a step from the page, as they were from white */
+    --md-sys-color-surface-container-highest: light-dark(color-mix(in srgb, var(--md-sys-color-on-surface) 10%, var(--_up)), color-mix(in srgb, var(--md-sys-color-on-surface) 7%, var(--_up)));
     --_card: var(--md-sys-color-surface-container-low);
     --_field: light-dark(var(--md-sys-color-surface-container-lowest), var(--md-sys-color-surface-container-highest));
     --_field-on: color-mix(in srgb, var(--_field), var(--md-sys-color-surface-container));   /* under the pointer, and while you type */

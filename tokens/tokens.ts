@@ -1470,6 +1470,11 @@ export const tokens = {
       "dark-high-contrast": "#ffffff"
     }
   },
+  "--s4-color-on-pick": {
+    "type": "color",
+    "value": "#ffffff",
+    "description": "The words on a picked row or tab in the dark (in light mode they are on-surface): white, so the pick stands 2:1 from a lifted card and its words keep 7:1 (decision 0143)."
+  },
   "--s4-color-window-close": {
     "type": "color",
     "value": "#c42b1c",
