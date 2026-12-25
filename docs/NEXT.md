@@ -18,7 +18,7 @@ The plan, its promises and the state of every round: [`plans/3.0.md`](plans/3.0.
 ## Open issues
 
 GitHub [#39](https://github.com/4RK0S4H4/Orion/issues/39) (only its question on standalone toggles is left) and
-[#41 to #50](https://github.com/4RK0S4H4/Orion/issues), all reported by a real desktop app. They are part of 3.0.
+[#41 to #57](https://github.com/4RK0S4H4/Orion/issues), all reported by a real desktop app. They are part of 3.0.
 
 ## Small questions left from 2.x
 
