@@ -409,6 +409,8 @@ const thinBar = spawnSync(process.execPath, [join(root, 'scripts/check-motion.mj
 expect(thinBar.status === 1 && /loud-scrollbar-thin\.html:\d+  scrollbar-width: thin: turns Orion's scrollbar off/.test(thinBar.stderr), `check:motion fails a component's scrollbar-width: thin, which turns Orion's scrollbar off in Chromium (decision 0134)`);
 const hasRoot = spawnSync(process.execPath, [join(root, 'scripts/check-motion.mjs'), join(root, 'tests/fixtures/bad-has-root.html')], { encoding: 'utf8' });
 expect(hasRoot.status === 1 && (hasRoot.stderr.match(/bad-has-root\.html:\d+  .*on the root or body/g) || []).length === 2, `check:motion fails a :has() on the root or body over its descendants, both rules, and passes the child chain (decision 0127; exit ${hasRoot.status})`);
+const hasBig = spawnSync(process.execPath, [join(root, 'scripts/check-motion.mjs'), join(root, 'tests/fixtures/bad-has-container.html')], { encoding: 'utf8' });
+expect(hasBig.status === 1 && (hasBig.stderr.match(/bad-has-container\.html:\d+  .*on a large container/g) || []).length === 4, `check:motion fails a :has() on a large container that styles what is inside it, all four rules, and passes the container itself, a row and a field (decision 0138; exit ${hasBig.status})`);
 const clipGood = spawnSync(process.execPath, [join(root, 'scripts/check-clipboard.mjs'), join(root, 'tests/fixtures/ok-clipboard-library.html'), join(root, 'tests/fixtures/ok-clipboard-minified.html')], { encoding: 'utf8' });
 expect(clipGood.status === 0, `check:clipboard passes a library's own writeText and a minified marked helper (GitHub #13; exit ${clipGood.status})`);
 const clipOk = spawnSync(process.execPath, [join(root, 'scripts/check-clipboard.mjs')], { encoding: 'utf8' });

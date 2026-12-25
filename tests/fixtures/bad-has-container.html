@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Known bad: :has() on a large container</title>
+<!-- Known bad (decision 0138): check:motion must fail the first four rules. A container that holds much and has a :has() may only
+     be the rule's last part: with ".s4-app:has(...) .row", any change in the app makes the browser look again at everything any
+     :has() rule names in it (a click in an app of 8,000 elements restyled 2,000 of them, a tick in a table 6,500). The last three
+     pass: the container is the rule's subject and hands a property down, and a row and a field are small. -->
+<style>
+  .s4-app:has(> .s4-nav-bar) .s4-content { padding: 8px; }
+  .s4-table:has(input:checked) tbody .s4-checkbox { opacity: 1; }
+  :where(body:has(.s4-app)) .panel { padding: 8px; }
+  .s4-app-body:not(:has(> .s4-top-app-bar)) > .s4-content { padding: 8px; }
+  .s4-app:has(> .s4-nav-bar) { --bar: 8px; }
+  .s4-table tbody tr:has(> .detail) > td { padding: 8px; }
+  .s4-text-field:has(> input:disabled) > label { opacity: 1; }
+</style>
+</head>
+<body>
+<div class="s4-app"><div class="s4-app-body"></div></div>
+</body>
+</html>

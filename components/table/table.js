@@ -88,6 +88,7 @@
   S4.tableCue = cueOf;
   /* data-s4-picking on the table, "true" while any row is checked (table.css: every box shows in full), "false" while none is */
   function picking(table, on) { if (table.getAttribute('data-s4-picking') !== String(on)) table.setAttribute('data-s4-picking', on); }
+  cueOf.picking = picking;   /* the static table below reads it */
   /* the keyboard's focus in the wrap, for what a :has() on it would make the browser restyle the whole table for: data-ring on
      the scroll-edge cue while a row holds it (the cue steps aside), data-on on the hint while anything does */
   function ringOf(wrap) {
@@ -1264,7 +1265,7 @@ S4.register('table', function (scope) {
     var boxes = function () { return slice(table.querySelectorAll('tbody [data-check] input[type="checkbox"]')).filter(function (b) { return !b.disabled; }); };
     function syncAll() {
       var a = all(), b = boxes(), n = b.filter(function (x) { return x.checked; }).length;
-      if (a || b.length) picking(table, slice(table.querySelectorAll('tbody [data-check] input')).some(function (x) { S4.util.follow(x, later, 'checked'); return x.checked; }));
+      if (a || b.length) S4.tableCue.picking(table, slice(table.querySelectorAll('tbody [data-check] input')).some(function (x) { S4.util.follow(x, later, 'checked'); return x.checked; }));
       if (!a) return;
       a.checked = n > 0 && n === b.length;
       a.indeterminate = n > 0 && n < b.length;

@@ -107,9 +107,12 @@
       :where(:root) { --_s4-bar-mix: 38%; }
       :where([data-contrast="high"]) { --_s4-bar-mix: 62%; }   /* high contrast: the firm paint whenever it shows */
       @media (prefers-contrast: more) { :where(:root:not([data-contrast])) { --_s4-bar-mix: 62%; } }
-      :where(*) { transition: --_s4-bar var(--s4-motion-state); }   /* a scroller with a transition of its own shows it at once */
+      :where(:not(html)) { transition: --_s4-bar var(--s4-motion-state); }   /* a scroller with a transition of its own shows it at once */
+      /* the page's own pill reads <body> (Chromium looks there first), never <html>: the selection's tone hangs from the root, so a
+         paint fading on <html> styled the whole page again on every frame, at each scroll and each opening of a dialog
+         (GitHub #54, decision 0138) */
       /* what never scrolls (words, controls, rows and cells) is left out, so a pointer moving over a list changes nothing there */
-      :where(:is(:hover, [data-s4-scrolling]):not(a, button, span, label, input, img, svg, svg *, p, li, tr, td, th, h1, h2, h3, h4, h5, h6, b, i, em, strong, small)) { --_s4-bar: color-mix(in srgb, var(--md-sys-color-on-surface) var(--_s4-bar-mix), transparent); }
+      :where(:is(:hover, [data-s4-scrolling], [data-s4-scrolling] > body):not(html, a, button, span, label, input, img, svg, svg *, p, li, tr, td, th, h1, h2, h3, h4, h5, h6, b, i, em, strong, small)) { --_s4-bar: color-mix(in srgb, var(--md-sys-color-on-surface) var(--_s4-bar-mix), transparent); }
     }
     @supports (-webkit-app-region: drag) {
       :where(:not([data-scrollbar="system"], [data-scrollbar="system"] *))::-webkit-scrollbar { width: var(--s4-size-scrollbar); height: var(--s4-size-scrollbar); background: transparent; }
@@ -129,7 +132,8 @@
     /* Firefox: no shape to give (its thin bar, no arrows), only the paint, which fades the same way; firm whenever it shows,
        since Firefox cannot tell the pill from the pane under the pointer (3:1 under the pointer) */
     @supports not selector(::-webkit-scrollbar) {
-      :where(:root) { --_s4-bar-mix: 62%; }
+      :where(:root) { --_s4-bar-mix: 62%; transition: --_s4-bar var(--s4-motion-state); }
+      :where(html:is(:hover, [data-s4-scrolling])) { --_s4-bar: color-mix(in srgb, var(--md-sys-color-on-surface) var(--_s4-bar-mix), transparent); }   /* Firefox reads the page's bar from <html> */
       :where(:not([data-scrollbar="system"], [data-scrollbar="system"] *)) { scrollbar-width: thin; scrollbar-color: var(--_s4-bar) transparent; }
     }
   }
@@ -149,7 +153,7 @@
   @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
     :where(:root:not([data-motion="reduced"]) [data-s4-ring="key"]:focus-visible) { animation: s4-focus-in var(--s4-motion-state); }
     :where(:root:not([data-motion="reduced"])) :where(.s4-nav-item, .s4-tree-item, .s4-window-control, tr)[data-s4-ring="key"],
-    :where(:root:not([data-motion="reduced"])) :where(.s4-checkbox, .s4-radio, .s4-switch, .s4-slider, .s4-rating-star, .s4-code-field, .s4-text-field, .s4-search, .s4-tag-input, .s4-composer, .s4-doc-tab, label.s4-list-item):has([data-s4-ring="key"]) { --_fi: var(--s4-motion-state); }
+    :where(:root:not([data-motion="reduced"])) :is(.s4-checkbox, .s4-radio, .s4-switch, .s4-slider, .s4-rating-star, .s4-code-field, .s4-text-field, .s4-search, .s4-tag-input, .s4-composer, .s4-doc-tab, label.s4-list-item):has([data-s4-ring="key"]) { --_fi: var(--s4-motion-state); }
     @keyframes s4-focus-in { from { outline-color: transparent; } }
   }
   /* A container that takes focus only to hold the place (main, a view, a page, a dialog's own box: tabindex="-1" on anything
