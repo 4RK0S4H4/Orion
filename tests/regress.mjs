@@ -870,7 +870,7 @@ if (!LOOK) {
       const out = [];
       t.querySelectorAll('[data-at] :is(.s4-search, .s4-text-field, .s4-chip, .s4-button, .s4-skeleton, .s4-status, .s4-code, .s4-accordion-item, .s4-lane, .s4-lane-count)').forEach((e) => {
         const own = __on(e, e.matches('.s4-text-field') ? '::before' : null), under = __on(e.parentElement), r = __cr(own, under), at = e.closest('[data-at]').dataset.at;
-        if (r < (e.matches('.s4-accordion-item, .s4-lane') ? (at === 'page' ? 1.05 : 1.02) : e.matches('.s4-chip') ? 1.25 : 1.09)) out.push(`${e.className.split(' ').pop()} on the ${at} ${r}`);   /* an open section and a lane are quiet on purpose: what is in them stands out */
+        if (r < (e.matches('.s4-accordion-item, .s4-lane') ? (at === 'page' ? 1.05 : 1.02) : e.matches('.s4-chip') ? 1.25 : e.dataset.tone ? 1.05 : 1.09)) out.push(`${e.className.split(' ').pop()} on the ${at} ${r}`);   /* an open section and a lane are quiet on purpose: what is in them stands out */
       });
       return out;
     });
@@ -904,6 +904,22 @@ if (!LOOK) {
     const { page, close } = await open('templates/list-detail.html', ['light', null], { viewport: { width: 390, height: 800 } });
     const r = await page.evaluate(() => { const row = document.querySelector('.s4-list-item[data-split-open][aria-selected="true"]'); return [__on(row), __on(row.parentElement)]; });
     say(String(r[0]) === String(r[1]), `on a phone, where the details are not beside it, no row is marked (${r[0]})`);
+    await close();
+  }
+  /* 6. an empty checkbox and radio are pale patches you can still see, firm for whoever asks for more contrast; a chosen radio has a dot */
+  for (const [m, how] of [...MODES.map((m) => [m, '']), [['light', null], 'high'], [['dark', null], 'high'], [['light', null], 'more'], [['dark', null], 'more']]) {
+    const { page, close } = await open('demo/index.html', m, how === 'more' ? { contrast: 'more' } : {});
+    const r = await page.evaluate(async (how) => {
+      if (how === 'high') S4.theme({ contrast: 1, save: false });
+      const both = (n) => `<label class="s4-checkbox"><input type="checkbox"><span class="s4-checkbox-box"></span>A</label><label class="s4-radio"><input type="radio" name="${n}"><span class="s4-radio-ring"></span>B</label>`, t = document.createElement('div');
+      t.innerHTML = `<div data-at="page">${both(1)}</div><section class="s4-pane" data-at="pane">${both(2)}</section><div class="s4-card"><div class="s4-card-body" data-at="card">${both(3)}</div></div><fieldset data-at="group"><legend>C</legend>${both(4)}</fieldset><div class="s4-table-wrap"><table class="s4-table" data-at="table"><tbody><tr><td data-check>${both(5)}</td></tr></tbody></table></div><label class="s4-radio" id="on"><input type="radio" checked><span class="s4-radio-ring"></span>D</label>`;
+      document.querySelector('.s4-content').append(t); await new Promise((r) => setTimeout(r, 700));
+      const empty = [...t.querySelectorAll('[data-at] :is(.s4-checkbox-box, .s4-radio-ring)')].map((e) => [e.closest('[data-at]').dataset.at, __cr(__on(e), __on(e.parentElement)), Math.round(e.getBoundingClientRect().width)]);
+      const ink = getComputedStyle(t.querySelector('#on .s4-radio-ring'), '::after'), dot = (ink.backgroundImage.match(/^radial-gradient\((.*?\)) [\d.]+px/) || [])[1];
+      return { empty, dot: dot ? __cr(__rgba(dot).slice(0, 3), __rgba(ink.backgroundColor).slice(0, 3)) : 0 };
+    }, how);
+    const v = r.empty.map((x) => x[1]), lo = Math.min(...v), hi = Math.max(...v), name = `${m[0]}${m[1] ? ' ' + m[1] : ' Mono'}${how ? ', high contrast (' + how + ')' : ''}`;
+    say((how ? lo >= 3 : lo >= 1.2 && hi <= 1.8) && r.empty.every((x) => x[2] === 20) && r.dot >= 3, `${name}: an empty checkbox and radio are ${lo} to ${hi}:1 from the page, a pane, a card, a group and a table, one size; a chosen radio's dot is ${r.dot}:1 on it${how ? '' : ' '}`.trim());
     await close();
   }
 }

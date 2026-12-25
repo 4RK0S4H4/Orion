@@ -129,7 +129,9 @@ stale: fix this page. Where this page and the code disagree, see [Discrepancies]
   `var(--s4-series-N, var(--s4-series-quiet-N))`, so a seed's `--s4-series-N` always wins. `check:series` fails a stale
   file; `check:charts` proves the colors. [0118, round 134]
 - Code is `.s4-code` with the fixed `--s4-syntax-*` colors, never colored by hand (proven on 282 tinted schemes). [0061]
-- An empty checkbox or radio uses `--s4-color-control` (3:1). Placeholders are `on-surface-variant` at 85%. [0044]
+- An empty checkbox or radio is a pale patch, `on-surface` at 14%, no ring; a chosen radio has a dot. Whoever asks for more contrast
+  (`data-contrast="high"`, the system setting) gets the firm patch, 62%, 3:1 or more on every surface; forced colors draw the outline.
+  Its label always says what it is. [0143, amending 0042, 0044 and 0063] An empty star and a seat use `--s4-color-control` (3:1). Placeholders are `on-surface-variant` at 85%. [0044]
 
 ### Selection and accent jobs
 - **One accent job per screen** [0070, refining 0066 and 0068]: at rest the window shows **one filled action** (the next
@@ -733,7 +735,7 @@ Do, then offer Undo, instead of "Are you sure?".
   or fail is a frame with `data-fallback` (inputs pack) holding the `img` and one quiet tile (`on-surface` 8%, an icon, a word
   where there is room); the photo fades in with State once loaded.
 - `.s4-meter` is a labelled track; `.s4-board` is lanes of cards (Alt+arrows, add in place, never drag-only). [0063]
-- In tables an empty resting checkbox is a quiet dot. [0063]
+- In tables an empty checkbox is the same pale patch as everywhere. [0143, replacing 0063's dot]
 - Charts: one series accent, several `--s4-chart-1…6`, a table view always, columns at most 16 wide. [0051, 0070]
 - **A bar's round end takes at most half its length** (both chart packs), and a bar shorter than its thickness takes a
   square end with corners a quarter of its length: a short bar is a stub, never a half disc. **A name above its bar is never crossed by a line:** the axis and gridlines break where they would run

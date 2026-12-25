@@ -85,6 +85,11 @@
     ::target-text { background: var(--_s4-sel, var(--md-sys-color-secondary-container)); color: var(--md-sys-color-on-secondary-container); }
   }
 
+  /* more contrast: what is quiet on purpose (the scrollbar's pill, an empty checkbox or radio, 0143) takes the firm share of the
+     text color, 3:1 or more on every surface */
+  :where([data-contrast="high"]) { --_s4-firm: 62%; }
+  @media (prefers-contrast: more) { :where(:root:not([data-contrast])) { --_s4-firm: 62%; } }
+
   /* ---------- the scrollbar (decision 0134, the owner's lab answer A: a thin pill where you point or scroll) ----------
      Nothing at rest. Where the pointer is (the scroller under it and every scroller it sits in, so the page's own pill is
      there while the pointer is in the window) and while a scroller scrolls (data-s4-scrolling, app.js: by wheel, keys or a
@@ -101,12 +106,9 @@
        its own scrollbars: WebKit draws a ::-webkit-scrollbar pill but cannot fade it, takes the Mac's overlay bars away for a
        room that is always there, and drops that room when a modal locks the page (round 142's CI) */
     @supports (-webkit-app-region: drag) or (not selector(::-webkit-scrollbar)) {
-      :where(:root) { --_s4-bar-mix: 38%; }
-      :where([data-contrast="high"]) { --_s4-bar-mix: 62%; }   /* high contrast: the firm paint whenever it shows */
-      @media (prefers-contrast: more) { :where(:root:not([data-contrast])) { --_s4-bar-mix: 62%; } }
       :where(*) { transition: --_s4-bar var(--s4-motion-state); }   /* a scroller with a transition of its own shows it at once */
       /* what never scrolls (words, controls, rows and cells) is left out, so a pointer moving over a list changes nothing there */
-      :where(:is(:hover, [data-s4-scrolling]):not(a, button, span, label, input, img, svg, svg *, p, li, tr, td, th, h1, h2, h3, h4, h5, h6, b, i, em, strong, small)) { --_s4-bar: color-mix(in srgb, var(--md-sys-color-on-surface) var(--_s4-bar-mix), transparent); }
+      :where(:is(:hover, [data-s4-scrolling]):not(a, button, span, label, input, img, svg, svg *, p, li, tr, td, th, h1, h2, h3, h4, h5, h6, b, i, em, strong, small)) { --_s4-bar: color-mix(in srgb, var(--md-sys-color-on-surface) var(--_s4-firm, 38%), transparent); }
     }
     @supports (-webkit-app-region: drag) {
       :where(:not([data-scrollbar="system"], [data-scrollbar="system"] *))::-webkit-scrollbar { width: var(--s4-size-scrollbar); height: var(--s4-size-scrollbar); background: transparent; }
@@ -126,7 +128,7 @@
     /* Firefox: no shape to give (its thin bar, no arrows), only the paint, which fades the same way; firm whenever it shows,
        since Firefox cannot tell the pill from the pane under the pointer (3:1 under the pointer) */
     @supports not selector(::-webkit-scrollbar) {
-      :where(:root) { --_s4-bar-mix: 62%; }
+      :where(:root) { --_s4-firm: 62%; }
       :where(:not([data-scrollbar="system"], [data-scrollbar="system"] *)) { scrollbar-width: thin; scrollbar-color: var(--_s4-bar) transparent; }
     }
   }

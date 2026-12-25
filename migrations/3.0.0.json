@@ -121,6 +121,17 @@
      "data-split-open"
     ]
    }
+  },
+  {
+   "id": "3.0.0-empty-controls",
+   "decision": "0143",
+   "title": "Empty checkboxes and radios are pale, a chosen radio has a dot",
+   "what": "An empty checkbox or radio is on-surface at 14% (firm for high contrast), so its label must say what it is: give a bare one in a list or table an aria-label and a visible column or row name. Delete app CSS that drew a dot in a radio, that scaled or colored a table's empty boxes, or that set --_fill on .s4-checkbox.",
+   "find": {
+    "text": [
+     "s4-(checkbox-box|radio-ring)"
+    ]
+   }
   }
  ],
  "fixed": [],
