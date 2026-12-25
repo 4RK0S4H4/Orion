@@ -105,7 +105,10 @@ const drawn = await p.evaluate(() => { const bg = (q) => getComputedStyle(docume
   return { clear, range: [4, 5].map((r) => bg('#orders tbody tr:nth-child(' + r + ') td:nth-child(3)')) }; });
 expect(drawn.range.every((c) => c === drawn.clear), 'a range paints no square fill on its cells (the shape is drawn over them)', drawn);
 /* the range is one rounded shape covering exactly the selected cells' rectangle (owner, 2026-12-14) */
-await p.keyboard.press('Shift+ArrowRight'); await Q.quiet(p);   /* 2 rows by 3 columns */
+await p.keyboard.press('Shift+ArrowRight');   /* 2 rows by 3 columns */
+await Q.until(p, () => !document.querySelector('[data-s4-copied]')); await Q.quiet(p);   /* while Copied shows, its fill stands for the range's own */
+/* a color with nothing in it, however the browser writes it; rgb(0, 0, 0) is black, not nothing (decision 0144) */
+const none = (c) => /^transparent$|^rgba\(.*, 0\)$|\/ 0\)$/.test(c);
 const shape = await p.evaluate(() => {
   const on = [...document.querySelectorAll('.s4-copy-shape:not(.s4-copy-flash)[data-s4-on]')], cells = [...document.querySelectorAll('#orders td[data-s4-in-range]')];
   const r = cells.map((td) => td.getBoundingClientRect()), b = on[0] && on[0].getBoundingClientRect(), a = on[0] && getComputedStyle(on[0], '::after');
