@@ -58,7 +58,7 @@
   .pn-day-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--s4-space-1) var(--s4-space-3); }
   .pn-day-head h3 { margin: 0; font-family: var(--md-sys-typescale-title-large-font); font-size: var(--md-sys-typescale-title-large-size); line-height: var(--md-sys-typescale-title-large-line-height); font-weight: var(--md-sys-typescale-emphasized-title-large-weight, 600); }
   .pn-day-head > span { color: var(--md-sys-color-on-surface-variant); font-size: var(--md-sys-typescale-body-small-size); line-height: var(--md-sys-typescale-body-small-line-height); }
-  .pn-phases { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--s4-space-2); margin: 0; padding: 0; list-style: none; }
+  .pn-phases { display: grid; grid-template-columns: repeat(auto-fit, minmax(var(--s4-space-12), 1fr)); gap: var(--s4-space-2); margin: 0; padding: 0; list-style: none; }
   .pn-phases li { display: grid; justify-items: center; gap: var(--s4-space-2); margin: 0; text-align: center; }
   .pn-phases li + li { margin: 0; }
   .pn-phases svg { inline-size: 100%; max-inline-size: var(--s4-space-16); block-size: auto; }

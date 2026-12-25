@@ -14,8 +14,8 @@
      (data-join="extra-large"); below that it opens in place from the ticket. -->
 <script>(function (k) { try { var t = JSON.parse(localStorage.getItem(k) || 'null'); if (t && t.mode && t.mode !== 'system') document.documentElement.dataset.theme = t.mode; } catch (e) {} })('orion-template-theme');</script>
 <link rel="preload" href="../components/assets/inter-app.woff2?v=2c7b6d7" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../components/orion.core.min.css?v=74717e4">
-<link rel="stylesheet" href="../components/orion.commands.min.css?v=f80afd4">
+<link rel="stylesheet" href="../components/orion.core.min.css?v=b7392e2">
+<link rel="stylesheet" href="../components/orion.commands.min.css?v=8815636">
 <link rel="stylesheet" href="brand/list-detail.css?v=e038b85">
 <style>
   /* Relay's own layout and elements: tokens only, nothing restyles an Orion component */
@@ -217,8 +217,8 @@
   <div class="s4-sheet-actions"><button class="s4-button" data-variant="text" data-close="cancel" type="button">Discard</button><button class="s4-button" data-variant="filled" data-close="send" type="button">Create Ticket</button></div>
 </dialog>
 <script src="../components/assets/icons-app.js?v=63f1913"></script>
-<script src="../components/orion.core.min.js?v=e382833"></script>
-<script src="../components/orion.commands.min.js?v=f73960f"></script>
+<script src="../components/orion.core.min.js?v=e126048"></script>
+<script src="../components/orion.commands.min.js?v=5e77dfa"></script>
 <script>
 /* the hub's light or dark choice carries over; Relay's accent and tinted surfaces are its own, never saved over the hub's */
 S4.theme.restore('orion-template-theme', { mode: 'system', seed: '#4f46e5', surfaces: 'tinted' }, { only: ['mode'] });   /* the brand is fixed; only the visitor's light or dark choice is kept (a key the templates share) */

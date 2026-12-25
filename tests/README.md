@@ -36,6 +36,10 @@ runs one check again and again (four at a time loads the runner like the suite's
 5. **`npm run test:back`** (`tests/back.mjs`): Back from a page (the browser's Back and the top bar's) restores the
    view's scroll and returns focus to the opener, in the editor, the calendar and the Showcase, at 390 and a short desktop window.
 
+5a. **`npm run test:navigate`** (`tests/navigate.mjs`, 40 s): the last call wins (decision 0141). Random sequences of real clicks on the
+   navigation, `S4.app.go`, `S4.pages.open` (also in the same tick), Back in the bar, in code and in the browser, 0 to 300 ms apart, with and without
+   reduced motion; once settled the screen, title, highlight, address and focus agree. `--seed=N` runs one again.
+
 5b. **`npm run test:regress`** (`tests/regress.mjs`, a few seconds): `S4.table(...).setRows` with a shorter list after a row was current must not throw and must keep or clamp the current row; Back asked for and then `S4.app.go` before the popstate must leave exactly one view showing.
 
 6. **`npm run test:upgrade`** (`tests/upgrade.mjs`, decision 0075, a few seconds): a fixture app written against Orion 1.0.0

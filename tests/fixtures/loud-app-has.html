@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Known loud: an app's own :has() on the shell</title>
+<!-- Known loud (decision 0138): three warnings, each with what to write instead. In a real app of 8,600 elements the first two
+     made a click on a row restyle 2,600 of them instead of 800. The last three rules are fine: the view's name, a child chain
+     that ends its rule at the container, and a small part. -->
+<link rel="stylesheet" href="../../components/orion.min.css">
+<style>
+  .s4-app:not(:has(.s4-view[data-view="today"]:not([hidden]))) .lh-banner { display: none; }
+  .s4-content:has(.lh-open) .lh-row { padding: var(--s4-space-2); }
+  .s4-app-body:has(.s4-content > .lh-fill:not([hidden])) { overflow: hidden; }
+  .s4-app[data-current="today"] .lh-mark { display: none; }
+  .s4-app-body:has(> .s4-content > .lh-fill:not([hidden])) { overflow: hidden; }
+  .lh-card:has(> .lh-end) > .lh-row { padding: var(--s4-space-2); }
+</style>
+</head>
+<body>
+<div class="s4-app"><div class="s4-app-body"><header class="s4-top-app-bar"><h1 class="s4-app-bar-title">Today</h1></header>
+<main class="s4-content"><p class="lh-banner">Nothing is due.</p><section class="s4-view" data-view="today" data-title="Today"><p>Two visits this morning.</p></section></main></div></div>
+<script src="../../components/assets/icons.js"></script>
+<script src="../../components/orion.min.js"></script>
+</body>
+</html>

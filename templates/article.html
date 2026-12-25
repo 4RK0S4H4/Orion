@@ -17,7 +17,7 @@
      the city: a value, decision 0059) with the phases drawn as discs, and the countdown. -->
 <script>(function (k) { try { var t = JSON.parse(localStorage.getItem(k) || 'null'); if (t && t.mode && t.mode !== 'system') document.documentElement.dataset.theme = t.mode; } catch (e) {} })('penumbra-theme');</script>
 <link rel="preload" href="../components/assets/inter-app.woff2?v=2c7b6d7" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../components/orion.core.min.css?v=74717e4">
+<link rel="stylesheet" href="../components/orion.core.min.css?v=b7392e2">
 <link rel="stylesheet" href="brand/article.css?v=b48da60">
 <style>
   /* Penumbra's own layout and elements: tokens only; nothing here restyles an Orion component */
@@ -58,7 +58,7 @@
   .pn-day-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--s4-space-1) var(--s4-space-3); }
   .pn-day-head h3 { margin: 0; font-family: var(--md-sys-typescale-title-large-font); font-size: var(--md-sys-typescale-title-large-size); line-height: var(--md-sys-typescale-title-large-line-height); font-weight: var(--md-sys-typescale-emphasized-title-large-weight, 600); }
   .pn-day-head > span { color: var(--md-sys-color-on-surface-variant); font-size: var(--md-sys-typescale-body-small-size); line-height: var(--md-sys-typescale-body-small-line-height); }
-  .pn-phases { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--s4-space-2); margin: 0; padding: 0; list-style: none; }
+  .pn-phases { display: grid; grid-template-columns: repeat(auto-fit, minmax(var(--s4-space-12), 1fr)); gap: var(--s4-space-2); margin: 0; padding: 0; list-style: none; }
   .pn-phases li { display: grid; justify-items: center; gap: var(--s4-space-2); margin: 0; text-align: center; }
   .pn-phases li + li { margin: 0; }
   .pn-phases svg { inline-size: 100%; max-inline-size: var(--s4-space-16); block-size: auto; }
@@ -199,7 +199,7 @@
   </div>
 </div>
 <script src="../components/assets/icons-app.js?v=63f1913"></script>
-<script src="../components/orion.core.min.js?v=e382833"></script>
+<script src="../components/orion.core.min.js?v=e126048"></script>
 <script>
 /* Penumbra's brand, under its own key: corona gold over the dials set on <html>. */
 var DIDONE = getComputedStyle(document.documentElement).getPropertyValue('--md-ref-typeface-brand').trim();

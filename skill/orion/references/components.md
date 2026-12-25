@@ -34,7 +34,7 @@ Starts an action. Five variants, five sizes, round or square, with a shape morph
 | `data-size` | `xs` (32), `s` (40), `m` (56), `l` (96), `xl` (136) | `s` |
 | `data-shape` | `round`, `square` (rests square-ish: 12, 16 at `m`, 28 at `l` and `xl`; never sharp) | `round` |
 | `data-color` | `error` (destructive), `neutral` (decision 0085: a secondary action that leaves the accent to the screen's one accent job: text in `on-surface-variant`, elevated and tonal in `on-surface`) | — |
-| `data-toggle` + `aria-pressed` | toggle button; `data-label-on/off`, `data-icon-on/off` swap label and icon. Pressed, an accent toggle takes the full color (tonal: `secondary`); a `data-color="neutral"` toggle stays neutral, filled or tonal: the inverted neutral pill a selected chip and a button group's option are (decisions 0085, 0105, 0111; GitHub #21). Selected, it keeps its shape (decision 0023: round stays round, `data-shape="square"` stays square-ish) and squares off only while held | — |
+| `data-toggle` + `aria-pressed` | toggle button; `data-label-on/off`, `data-icon-on/off` swap label and icon. Pressed, an accent toggle takes the full color (tonal: `secondary`); a `data-color="neutral"` toggle stays neutral, filled or tonal: the inverted neutral pill a selected chip and a button group's option are (decisions 0085, 0105, 0111; GitHub #21). In Mono every pressed toggle does, whatever its variant (0141). Selected, it keeps its shape (decision 0023: round stays round, `data-shape="square"` stays square-ish) and squares off only while held | — |
 
 **When to use what:** one **filled** button for the most important action in an area; **tonal** for a strong secondary
 action; **elevated** or **text** for the rest (decisions 0068, 0070); **elevated** when a button needs to read as raised: its fill is one step above whatever it sits on (the page, a card, a
@@ -45,8 +45,9 @@ pane, a menu), a tenth of the text color mixed into that surface, so it works in
 **Do**
 - Use Title Case labels that say what happens: "Save Changes", "Export to Excel".
 - Put the icon before the label.
-- Use `data-color="error"` only for a destructive answer: in a dialog and in a danger zone it is `data-variant="tonal"
-  data-color="error"` (decisions 0064, 0066). A filled red button is louder than the question it leads to.
+- Use `data-color="error"` only for a destructive answer, written `data-variant="tonal" data-color="error"` (decisions 0064,
+  0066). In a danger zone it stays pale: a filled red button is louder than the question it leads to. As a question's answer
+  Orion fills it (0141).
 
 **Don't**
 - Don't put two filled buttons side by side; make one tonal.
@@ -87,7 +88,7 @@ toggleable, with the same press morph as the [button](#button).
 | `data-shape` | `round`, `square` | `round` |
 | `data-toggle` + `aria-pressed` | toggle; `data-icon-on/off` swap the icon, `data-label-on/off` swap the `aria-label` | — |
 
-Toggle colors: standard selected = primary icon; filled unselected = surface-container with
+Toggle colors: in Mono every selected toggle is the inverted neutral, a pick like a chip's (decision 0141). With a seed: standard selected = primary icon; filled unselected = surface-container with
 on-surface-variant icon, selected = primary / on-primary; tonal unselected = secondary-container, selected = secondary /
 on-secondary; outlined selected = inverse-surface. A selected toggle keeps its shape (decision 0023: round stays round, square stays square) and, like every icon button, squares off only while held.
 `icon-button.js` flips `aria-pressed` and fires `s4-toggle { pressed }`; inside a selecting [button group](#button-group)
@@ -237,7 +238,7 @@ large 96, each also as an extended FAB with a label.
 
 | Attribute | Values | Default |
 |---|---|---|
-| `data-size` | (default) 56 · corner large · icon 24 · label title-medium; `m` 80 · large-increased · 28 · title-large; `l` 96 · extra-large · 36 · headline-small | 56 |
+| `data-size` | (default) 56 · icon 24 · label title-medium; `m` 80 · 28 · title-large; `l` 96 · 36 · headline-small; round at every size | 56 |
 | `data-color` | `primary-container`, `secondary-container`, `tertiary-container`, `primary`, `secondary`, `tertiary` | `primary-container` |
 | `.s4-fab-label` | makes it an extended FAB | — |
 | `data-collapsed` | folds an extended FAB back to its icon (width animation), e.g. while a list scrolls | — |
@@ -312,7 +313,7 @@ runs the shared axis transition (old view slides 30px toward where you came from
 side you're heading, spatial spring for movement, effects for fades), scrolls to the top and fires
 `s4-change { view, previous }` on `.s4-app`. Every other component's `s4-change` (a button group, a list, a tag input)
 bubbles up to the same `.s4-app`, so a listener there reads only events that carry a view:
-`app.addEventListener('s4-change', (e) => { if (e.target === app && e.detail.view) show(e.detail.view); })`. `S4.app.go(app, 'bills')` switches from code and moves focus to the new view (a region named by its `data-title`, never a field), so a shortcut such as mod+comma lands you there; a switch from the navigation keeps focus on the navigation item (decision 0065).
+`app.addEventListener('s4-change', (e) => { if (e.target === app && e.detail.view) show(e.detail.view); })`. `S4.app.go(app, 'bills')` switches from code and moves focus to the new view (a region named by its `data-title`, never a field); the last call wins (decision 0141), also with `S4.pages.open` right after it, so a shortcut such as mod+comma lands you there; a switch from the navigation keeps focus on the navigation item (decision 0065).
 
 **Do**
 - Use the same destinations, in the same order, in the nav bar and the rail.
@@ -475,6 +476,8 @@ the view's address (decision 0076; a deep link to a missing id otherwise shows a
 - **Your place is kept:** the view you left is scrolled back to where you were (once it shows again), and focus returns
   to the item that opened the page, or to the view itself if that item is gone. Focus never drops to `<body>` (decision 0065).
 - **Pages can stack:** a page can open another page.
+- **The last call wins** (decision 0141): `S4.app.go(app, 'bills')` followed at once by `S4.pages.open(app, 'bill', { id })` shows
+  the page with Bills under it, and a click overtakes a change still running. Nothing to wait for between the two.
 
 **When to use what (where things open)**
 1. In place, an expand, a menu, a pane, a floating panel, a dialog: the placement ladder (see [expand](#expand)) is
@@ -974,8 +977,8 @@ Electron's `titleBarOverlay` does the same. Draw `.s4-window-controls` only in a
   0077), so Close's layer is as far from the window's top edge as from its end edge. Close's outer corner is concentric
   with the window's: `--s4-window-corner` minus the inset where the window is rounded (8 in a restored Windows shell, as
   Windows 11 draws it; set it to a frame's radius when the page draws the window in a rounded frame), the firm 8 where
-  it is square (a browser tab, maximized, Linux); Orion's duotone
-  icons `window-minimize`, `window-maximize`, `window-restore`, `window-close` (Solar Line Duotone), each mark drawn
+  it is square (a browser tab, maximized, Linux); `window-minimize`,
+  `window-maximize` and `window-restore` are lines on whole pixels and `window-close` the icon, in one tone (0141), each drawn
   10px across like Windows 11's caption glyphs (`--s4-size-window-control-icon`) with a 1px stroke
   (`--s4-size-window-control-stroke`), written in by `desktop.js` (decisions 0074, 0086; any other icon inside is hidden); Close
   turns Windows' red (`--s4-color-window-close` with `--s4-color-on-window-close`, the same in both modes) on hover and a step
@@ -1147,7 +1150,7 @@ set of tabs is fixed by the app, use content tabs.
 | `.s4-doc-tab` + `.s4-doc-tab-label` | One tab: the label is the `role="tab"` button; `aria-controls` names its panel |
 | `data-modified` on a tab | Unsaved changes: the close button is a dot until you point at the tab |
 | `.s4-doc-tabs-new` | Your new-tab button (wire it to a command) |
-| Added by the script | Each tab's close button, the All Tabs menu button (shown only when the tabs don't fit), the right-click menu (Close, Close Others, Close To The Right, Move Left, Move Right) |
+| Added by the script | Each tab's close button, the All Tabs menu button (shown only when the tabs don't fit), the right-click menu (Close, Close Others, Close to the Right, Move Left, Move Right) |
 | `data-keys="off"` | This row ignores the window-wide keys |
 | Events on `.s4-doc-tabs` | `s4-change { tab, index, panel }`; `s4-close { tab, panel, modified }` before closing (`preventDefault()` keeps it); `s4-reorder { item, from, to }` |
 | Script | `S4.docTabs.add(bar, { label, icon, panel, modified, select, next })`, `.select(tab)`, `.close(tab)`, `.reopen(bar)`, `.move(tab, index)`, `.modified(tab, on)`, `.tabs(bar)`, `.current(bar)` |
@@ -1949,7 +1952,7 @@ open on Enter; the link inside stays the accessible way in. Forced-colors mode d
 checked rows.
 
 **Tokens:** `--s4-size-table-header` (and with the scale additions `--s4-shape-text-field` for cells that edit, `surface-container`, `surface-container-high`, `surface-container-highest`, `outline`, `primary` for the active grip, `--s4-motion-bend`, Reveal for details), `--s4-size-table-row`, `--s4-size-touch-target`, `--md-sys-shape-corner-large`,
-`--md-sys-color-surface-container-low`, `--md-sys-color-secondary-container`, `--md-sys-color-on-secondary-container`,
+`--md-sys-color-surface-container-low`, `--md-sys-color-on-surface` (selected rows),
 `--md-sys-color-outline-variant`, `--md-sys-typescale-title-small-*`, `-body-medium-*`, `-title-medium-*`,
 `-label-large-*`, `--md-sys-state-*`, `--md-sys-motion-spring-spatial` (rows slide into their sorted place),
 `--md-sys-motion-spring-fast-spatial` (sort arrow).
@@ -3066,8 +3069,8 @@ Tapping a day presses it and fires `s4-select` (`{ date, marks }`); show what is
 **Picking a day (decision 0133).** With `data-pick` the month is an inline date chooser: a booking's day beside its times,
 always on screen. The picked day is what you pick, so it wears the inverted neutral (`inverse-surface`) like a picked
 chip, never the accent (one accent job: today keeps the accent). Closed, full and past days are disabled with the
-attributes above. In Mono, where the accent and the pick are both black, a picking month's today takes the
-where-you-are gray (`--s4-color-current`, decision 0130), so today and the picked day never look alike. A field that
+attributes above. While another day is picked, today is a pale wash of the accent under a bold number, so the pick is the one
+solid disc (decision 0141); with nothing picked it is solid (in Mono the where-you-are gray, 0130). A field that
 takes a date is still the date picker.
 
 **One week (decision 0107).** `data-week` draws the week holding that day (or this week) as one joined tonal track:
@@ -3811,7 +3814,7 @@ their heading, each option has `aria-selected`. The number of results, Searching
 Inside `.s4-form` it is validated like any field (on blur, `aria-invalid`, the message in the supporting text).
 
 **Tokens:** `--s4-shape-menu`, `--s4-shape-menu-item` (follows the corner dial), `--s4-focus-ring-*`, glass tokens,
-`--md-sys-color-secondary-container`. **Motion:** Emerge for the list, Bend for the chevron.
+`--md-sys-color-on-surface` (the chosen option). **Motion:** Emerge for the list, Bend for the chevron.
 
 ---
 
@@ -4234,7 +4237,7 @@ assist chips for a related action ("Add to Calendar"); suggestion chips for like
 **Accessibility:** filter, assist and suggestion chips are `<button>`s (`aria-pressed` for filters); the remove control is
 its own button; 48dp touch targets; forced-colors mode draws borders.
 
-**Tokens:** `--s4-size-chip`, `--s4-shape-chip`, `--md-sys-color-secondary-container`,
+**Tokens:** `--s4-size-chip`, `--s4-shape-chip`, `--md-sys-color-inverse-surface` (selected),
 `surface-container-low`, `--md-sys-typescale-label-large-*`,
 `--md-sys-motion-spring-fast-spatial`, `--md-sys-state-*`.
 
@@ -4736,29 +4739,33 @@ in words; the tone and the optional dot only reinforce it, so status never relie
 
 ```html
 <span class="s4-status">Paid</span>
-<span class="s4-status" data-tone="tertiary">Due</span>
+<span class="s4-status" data-tone="primary">In Progress</span>
+<span class="s4-status" data-tone="success">Done</span>
 <span class="s4-status" data-tone="error" data-dot>Overdue</span>
 <span class="s4-status"><span class="s4-icon" data-icon="check"></span>Paid</span>
 ```
 
 | Attribute | Values | Default |
 |---|---|---|
-| `data-tone` | `success`, `warning`, `info`, `error`: the status color's pale container; `primary`, `secondary`, `tertiary`: a 16% wash of the accent with the surface's own text (never the accent's container fill) | neutral: surface-container-high / on-surface-variant |
+| `data-tone` | `success`, `warning`, `info`, `error`: the status color's pale container; `primary`, `secondary`, `tertiary`: a 16% wash of the accent with the surface's own text (never the accent's container fill). In Mono `primary` is the `info` tint (decision 0141) | neutral: surface-container-high / on-surface-variant |
 | `data-dot` | a 6dp leading dot in the text color | — |
 | leading `.s4-icon` | a 16dp icon instead of the dot | — |
 
 24 high, 8 side padding, small corners (8), label-medium, tabular figures; words stay whole (a column is sized to them).
 
 **A status is a tint (decision 0065).** Pick tones by meaning and keep them consistent across an app:
-- **Neutral** (no tone) for the usual states and for finished work: Paid, Approved, Returned, On Loan, Done. A finished
-  state is quiet; it never outshouts the state that needs someone.
+- **Neutral** (no tone) for the usual states: Draft, Returned, On Loan, and Paid in a list where nearly every row is paid.
+- **`primary` for the state in progress, `success` for done** (decision 0141), wherever a set of states is read side by side.
+  In Mono the accent washes are grays, so `primary` takes the fixed blue there: Draft, In Progress and Done are gray, blue
+  and green, not three grays. With an accent `primary` is the accent's wash, as before. Both stay pale: a finished state
+  never outshouts the state that needs someone.
 - **Warm** only for the one state that needs action now: `error` for late or broken (Overdue, Failed), `warning` for
   soon or waiting on someone (Needs Review, Due Tomorrow). One meaning per tone; don't escalate with more colors.
-- `info` and `success` for plain facts that help scanning (In Conservation, Synced); the accent tones (`primary`,
-  `secondary`, `tertiary`) are washes for a kind of thing, not a state that needs action.
+- `info` and `success` for plain facts that help scanning (In Conservation, Synced). `secondary` and `tertiary` are washes
+  for a kind of thing (a tag, a room), never two states someone has to tell apart: in Mono they are both gray.
 - Never a filled pill: the page checker and the suite fail a status more than 2:1 from the surface under it (a black,
   white or brand slab reads as a button and is louder than the row it describes).
-For bills: Paid and Scheduled are neutral, In Review is warning, Overdue and Failed are error.
+For bills: Paid is neutral or success, Scheduled neutral, In Review warning, Overdue and Failed error.
 
 **Do**
 - Use one or two words in Title Case ("Due", "Payment Failed"); add a date when it helps ("Due Nov 2").
@@ -5143,7 +5150,7 @@ A short list of choices opened from a button. **Emerges** out of the side of its
 | `.s4-menu-label`, `.s4-menu-divider` | Group label, separator |
 | `data-submenu="menu-id"` on an item | Opens that menu beside it (click, Enter, Space, the arrow toward it, or resting the pointer on it); the arrow back or Escape closes only the submenu, choosing in it closes them all. Add a trailing `<span class="s4-icon s4-menu-item-sub" data-icon="chevron-right"></span>` |
 | Built from commands | `S4.commands.menu('id', [...])` writes a whole menu (icons, check and radio items, shortcuts, submenus) from the app's [commands](#commands) |
-| Events | `s4-select { value, item }` on the menu when an item is chosen; `s4-open`, `s4-close` |
+| Events, on the menu | `s4-select { value, item }` when an item or a radio item (`menuitemradio`) is chosen, and the menu closes; `s4-change { value, checked, item }` when a checkbox item (`menuitemcheckbox`) is switched, and the menu stays open so several can be set (decision 0141, GitHub #49); `s4-open`, `s4-close`. `value` is the item's `value`, `data-value` or words |
 | JS | `S4.menu.open(menu, anchor)`, `S4.menu.close(menu)`, `S4.position(popup, anchor, { align, gap })` |
 
 **Scrolling:** an open menu stays on its opener while the page or any scroller scrolls and while the window resizes (core's
@@ -5200,9 +5207,9 @@ opened. It **emerges** out of its button, or up from the bottom edge (Emerge, de
 | JS | `S4.dialog.open(id, { anchor, from })` (anchor: the button it hangs from; from: where focus goes back, the anchor by default), `S4.dialog.close(id, value)`; events `s4-open`, `s4-close` |
 | `data-s4-anchored` | Set by `dialog.js` while a question hangs from its button (read only; never position a question by hand) |
 
-**The answers:** Cancel first, `data-variant="tonal"`; the answer last, named by what it does ("Delete", "Discard",
-"Allow", never "OK"). A destructive answer is `data-variant="tonal" data-color="error"` (clear, not shouting); any other
-is filled. On a phone two answers sit side by side; three or more stack with Cancel at the bottom, nearest the thumb.
+**The answers:** Cancel first, `data-variant="tonal"`, neutral whatever the accent; the answer last, named by what it does
+("Delete", "Discard", "Allow", never "OK"). A destructive answer is written `data-variant="tonal" data-color="error"` and Orion
+fills it with the error color here (decision 0141), unless another answer (Save) is the filled one; any other answer is filled. On a phone two answers sit side by side; three or more stack with Cancel at the bottom, nearest the thumb.
 A text-variant answer gets a quiet fill on a phone so it never floats as a bare word.
 
 **Swipe down (phones):** the card follows the finger; let go past a quarter of its height, or flick, and it leaves from
@@ -5315,8 +5322,8 @@ S4.palette.register([
 |---|---|
 | The app's own | its [commands](#commands) (`S4.commands.add`), the same list that feeds the menu bar, menus and shortcuts; `palette: false` keeps one out, disabled ones are left out. `S4.palette.register([{ label, group, icon, shortcut, keywords, run }])` adds to the same list |
 | Buttons and links on the page | `data-command="Label"` (optional `data-command-group`, `data-command-keywords`); running it clicks the element; its `data-shortcut` is shown |
-| The navigation | every destination appears as "Go To …" |
-| Appearance | "Switch To Dark Mode" / "Light Mode" (turn off with `S4.palette.theme = false`) |
+| The navigation | every destination appears as "Go to …" |
+| Appearance | "Switch to Dark Mode" / "Light Mode" (turn off with `S4.palette.theme = false`) |
 
 Script: `S4.palette.open()`, `S4.palette.close()`, `S4.palette.commands()`, `S4.palette.clear()`;
 `S4.palette.shortcut = false` frees mod+K. `document` gets `s4-command { command }` when one runs.
@@ -5326,7 +5333,7 @@ Put the app's ten or twenty real actions in it, named the way the buttons are. I
 navigation or buttons; everything in it must also be reachable on screen.
 
 **Do**
-- Name commands as verbs in Title Case: "Archive Message", "Go To Settings".
+- Name commands as verbs in Title Case: "Archive Message", "Go to Settings".
 - Group them (`group`) and add `keywords` for the words people actually type.
 - Show the same shortcut in the palette, the menu and the tooltip.
 

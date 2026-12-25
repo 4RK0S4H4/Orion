@@ -52,7 +52,7 @@ Orion is a language, not a kit of parts: design the app from what it does, then 
 - A **FAB** only when one action dominates a screen (Add Bill); never two FABs.
 - Icon-only actions are icon buttons with `aria-label` and usually a `data-tooltip`. The tooltip, slider value chip, letter bubble, jump pill and chart readout are one small-glass family (decision 0102): one pill in three token heights (28, 36, 44); never size or shape one by hand.
 - **Tabs, button group or chips** (decision 0059): if it swaps what is on the screen, it is **tabs** (`.s4-tabs`, every tab with a `tabpanel`); if it changes a value or how the same thing is shown (Week / Month / Year on a chart, list or grid, units), it is a **connected button group** (`data-connected data-select="single|multi"`, 2 to 5 short options, the Ink Track, its selection the inverted neutral pill, decision 0111); if it narrows a collection and there can be many, it is **filter chips**. Never a button group with `aria-controls` panels, never tabs without panels: the page checker fails both.
-- A destructive answer is `data-variant="tonal" data-color="error"` (the error container, never a red slab) and Cancel is `tonal` in a dialog (decision 0064: a question's answers stand side by side as equals). In a form, an expand or a floating panel, Cancel is `text` beside the filled main action, as every template writes it. Whatever opens a destructive question is tonal `error` too, never a filled red button. A per-row delete stays a plain icon button.
+- A destructive answer is `data-variant="tonal" data-color="error"` and Cancel is `tonal` in a dialog; Orion makes Cancel neutral and fills the destructive answer with the error color (decision 0141), so never color either by hand. In a form, an expand or a floating panel, Cancel is `text` beside the filled main action, as every template writes it. Whatever opens a destructive question is tonal `error` too, never a filled red button. A per-row delete stays a plain icon button.
 
 ## Showing data
 
@@ -63,7 +63,7 @@ Orion is a language, not a kit of parts: design the app from what it does, then 
   the sort, options and resize controls); keep both, and never add a second explanation.
 - The one number a screen exists for (a total, a balance): a **hero figure**, `.s4-amount` (decision 0102; data pack). Tight tabular display figures; the currency and a unit smaller and quieter; **decimals the same size and color as the whole part** (never shrink them); `S4.amount.set(el, value, { delta, change })` rolls it, shows a tinted up or down mark (shape and label, never color alone) and a "+$42" delta that fades after about two seconds.
 - A few rich, independent things: **cards** in an `.s4-grid`. Sections of settings or a dashboard: **panes**.
-- State of a thing: a **status** pill with a word ("Overdue"), never color alone. A status is a tint (decision 0065): no
+- State of a thing: a **status** pill with a word ("Overdue"), never color alone. In progress is `data-tone="primary"`, done `success` (0141). A status is a tint (decision 0065): no
   tone for usual and finished states (Approved, Paid), `error` or `warning` only for the one state that needs action
   now, `info`/`success` for plain facts; never paint a status as a filled pill (the checker fails it).
 - Toolbars: **one tonal tool** (the main one, e.g. Add Filter); the rest `text` or plain icon buttons.
@@ -160,7 +160,7 @@ Orion is a language, not a kit of parts: design the app from what it does, then 
 - `humanist`, `rounded` and `geometric` are system stacks: on Android and Linux they often fall back to plain sans. A brand whose face matters ships one file in a `custom` stack.
 - Use the type scale classes (`.s4-headline-small`, `.s4-title-medium`, `.s4-body-medium`, `.s4-label-large`…) or the
   `--md-sys-typescale-*` tokens; add `.s4-emphasized` for the emphasized weight on a key number or title.
-- Numbers people compare (amounts, counts, dates, IDs) get `.s4-num` (tabular figures); in a table cell or header it also
+- Numbers people compare (amounts, counts, dates, IDs) get `.s4-num` (tabular figures, never split across lines; bind a unit with `&nbsp;`, and let the row wrap: decision 0141); in a table cell or header it also
   right-aligns the column (a column of `.s4-num` cells right-aligns its header by itself; `.num` is the older name).
 - Editorial pages: `.s4-kicker` above a title or as a post's section (real small capitals where the face has them,
   never faked), `figure.s4-figure` for a picture with its caption, `.s4-post-byline` under a post.

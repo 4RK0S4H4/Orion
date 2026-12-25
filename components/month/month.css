@@ -95,6 +95,8 @@
   /* in Mono the accent's today and the black pick were one color: today is where you are, so it takes the mid gray (0130);
      with a seed --s4-color-current is unset and today keeps the accent */
   .s4-month[data-pick] .s4-month-day[data-today]:not([aria-pressed="true"]) { --_disc-bg: var(--s4-color-current, var(--md-sys-color-primary)); --_fg: var(--s4-color-on-current, var(--md-sys-color-on-primary)); }
+  /* one solid disc a month, the pick (decision 0141): while another day is picked, today is a wash of the accent under a bold number */
+  .s4-month:has([aria-pressed="true"]:not([data-today])) [data-today] { --_disc-bg: color-mix(in srgb, var(--md-sys-color-primary) calc(var(--md-sys-state-dragged-state-layer-opacity) * 100%), transparent); --_fg: inherit; }
   .s4-month-day[aria-disabled="true"] { --_fg: color-mix(in srgb, var(--md-sys-color-on-surface) calc(var(--md-sys-state-disabled-content-opacity) * 100%), transparent); cursor: default; }
   .s4-month-day[data-marks~="flag"] { --_disc-bg: var(--md-sys-color-error-container); --_fg: var(--md-sys-color-on-error-container); font-weight: var(--md-sys-typescale-emphasized-body-medium-weight); }
   .s4-month-day[data-today] { --_disc-bg: var(--md-sys-color-primary); --_fg: var(--md-sys-color-on-primary); font-weight: var(--md-sys-typescale-emphasized-body-medium-weight); }
@@ -128,9 +130,11 @@
   .s4-month-key[data-mark="band"] { inline-size: var(--s4-space-5); background: var(--md-sys-color-surface-container-highest); }
   .s4-month-key[data-mark="flag"] { background: var(--md-sys-color-error-container); }
   @media (forced-colors: active) {
-    .s4-month-day[data-today]::after { background: Highlight; }
-    .s4-month-day[data-today] { color: HighlightText; forced-color-adjust: none; }
-    .s4-month-day[data-run]::before, .s4-month-day[data-marks~="flag"]::after, .s4-month-day[aria-pressed="true"]::after { border: 1px solid CanvasText; background: none; }
+    .s4-month-day { color: CanvasText; }
+    .s4-month-day[aria-disabled="true"] { color: GrayText; }
+    .s4-month-day[data-run]::before, .s4-month-day:is([data-marks~="flag"], [data-today])::after { border: 1px solid CanvasText; background: none; }
+    .s4-month-day[aria-pressed="true"] { color: HighlightText; forced-color-adjust: none; }   /* the pick, as in every other list of choices */
+    .s4-month-day[aria-pressed="true"]::after { border: 0; background: Highlight; }
     .s4-month-dot { background: CanvasText; }
   }
 }

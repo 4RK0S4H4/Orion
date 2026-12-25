@@ -81,7 +81,6 @@
   /* ---------- sizes (56 / medium 80 / large 96) ---------- */
   .s4-fab[data-size="m"] {
     --_h: calc(var(--s4-size-fab) + var(--s4-space-6));
-    --_radius: var(--md-sys-shape-corner-large-increased);
     --_icon: calc(var(--s4-size-icon) + var(--s4-space-1));
     --_pad: calc(var(--s4-space-6) + var(--s4-space-1) / 2);
     --_gap: var(--s4-space-3);

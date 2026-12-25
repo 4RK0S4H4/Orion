@@ -9,7 +9,10 @@
      reflow    320 CSS px wide (400% zoom of a 1280 window): no sideways scroll
      longtext  very long words and sentences injected into labels, headlines, chips, buttons, cells, titles, values:
                nothing spills out of its container, nothing overlaps
-     forced    forced-colors: active: every interactive control keeps a visible boundary (border or outline)
+     figures   at eleven widths from 320 to 1920: no number is split across lines, nor a figure from its sign, currency or unit (decision 0141)
+     forced    forced-colors: active: every interactive control keeps a visible boundary (border or outline); the words of every
+               selected, current, pressed and checked part stand out from what is drawn behind them, and a bar with a value
+               shows it, both read from a picture (decision 0141)
      reflowz   320 CSS px wide with text at 200%, two ways (the browser's text size, html { font-size: 200% }; and every element's
                text doubled, as textZoom does): no sideways scroll; with the browser's text size also no word split across lines and
                no control whose content sticks out of its box, the truncation places of decisions 0058 and 0062 excepted (decision 0073)
@@ -39,7 +42,7 @@ import { edgeAudit } from '../skill/orion/scripts/silent.mjs';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const arg = (n, d) => { const a = process.argv.find((x) => x.startsWith('--' + n + '=')); return a ? a.split('=')[1] : d; };
 const ONLY = arg('only', ''), WORKERS = +arg('workers', 4), SHOTS = arg('shots', '');
-const PASSES = arg('pass', 'rtl,print,zoom,reflow,reflowz,dirflip,long320,longtext,forced,contrast,motion,keys').split(',');
+const PASSES = arg('pass', 'rtl,print,zoom,reflow,reflowz,dirflip,long320,longtext,figures,forced,contrast,motion,keys').split(',');
 const BROWSER = arg('browser', 'chromium');
 if (!['chromium', 'webkit', 'firefox'].includes(BROWSER)) { console.error(`--browser=${BROWSER}: use chromium, webkit or firefox`); process.exit(2); }
 const FILE = arg('file', '');   /* run the named page(s) only (tests/checker.mjs proves a rule on a known-bad fixture this way) */
@@ -365,6 +368,74 @@ function forcedAudit() {
   return out;
 }
 
+/* what is drawn, not what the styles say (decision 0141): in forced colors the browser paints a plate of its own behind words, so a
+   selected tab's HighlightText could stand on Canvas, white on white, with every style right. Each kind of selected or chosen part
+   on the page is pictured and its words compared with what is behind them; a bar with a value must show where the value ends. */
+async function drawnAudit(page, add) {
+  const list = await page.evaluate(() => {
+    const h = window.__h, seen = new Set(), out = [];
+    const on = '[aria-selected="true"], [aria-current]:not([aria-current="false"]), [aria-pressed="true"], [aria-checked="true"], [data-state="current"], [data-state="done"], [data-picked], [data-today]:not(.s4-month), :has(> input:checked)';
+    const put = (el, key, more) => { if (seen.has(key)) return; seen.add(key); el.setAttribute('data-kd', out.length); out.push({ key, ...more }); };
+    for (const el of document.querySelectorAll(on)) {
+      if (!h.vis(el) || el.closest('[aria-hidden="true"], .s4-carousel')) continue;
+      for (const w of [el, ...el.querySelectorAll('*')]) {
+        if (![...w.childNodes].some((n) => n.nodeType === 3 && n.nodeValue.trim()) || !h.vis(w) || w.closest('[aria-hidden="true"], .s4-visually-hidden, :disabled, [aria-disabled="true"]')) continue;
+        let faint = 1; for (let p = w; p; p = p.parentElement) faint *= +getComputedStyle(p).opacity; if (faint < 0.1) continue;   /* a step's name on a phone, its number under the tick: not shown */
+        put(w, `${h.tag(el).replace(/".*/, '').trim()}${el.matches('[aria-pressed="true"]') ? ' (picked)' : el.matches('[data-today]') ? ' (today)' : ''} > ${w === el ? 'its words' : w.className || w.tagName}`, { words: true });
+      }
+    }
+    for (const el of document.querySelectorAll('.s4-progress, .s4-meter, [role="progressbar"], [role="meter"], progress, meter')) {
+      const v = +(el.getAttribute('aria-valuenow') ?? el.value ?? NaN), lo = +(el.getAttribute('aria-valuemin') ?? 0), hi = +(el.getAttribute('aria-valuemax') ?? el.max ?? 100), r = el.getBoundingClientRect(), at = (v - lo) / (hi - lo);
+      if (h.vis(el) && r.width > 40 && r.height <= 24 && at > 0.1 && at < 0.9) put(el, h.tag(el).replace(/".*/, '').trim(), { at: getComputedStyle(el).direction === 'rtl' ? 1 - at : at });
+    }
+    return out;
+  });
+  /* words in the system's own Highlight pair can be no clearer than that pair (2.94:1 in Firefox on a runner): that is the person's
+     setting. The floor is 3:1, or the pair itself where it is under that; words behind the browser's plate are 1:1 either way */
+  const pair = await page.evaluate(() => { const c = new OffscreenCanvas(1, 1).getContext('2d'), i = document.body.appendChild(document.createElement('i')), rgb = (k) => { i.style.cssText = `forced-color-adjust: none; color: ${k}`; c.fillStyle = getComputedStyle(i).color; c.fillRect(0, 0, 1, 1); return [...c.getImageData(0, 0, 1, 1).data].slice(0, 3).concat(1); }, r = window.__h.contrast(rgb('Highlight'), rgb('HighlightText')); i.remove(); return r; });
+  const floor = Math.min(3, pair - 0.05);
+  for (let i = 0; i < list.length; i++) {
+    const it = list[i], box = await page.evaluate((i) => {
+      const el = document.querySelector(`[data-kd="${i}"]`); if (!el) return null;
+      el.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' });
+      const t = [...el.childNodes].find((n) => n.nodeType === 3 && n.nodeValue.trim()); let r = el.getBoundingClientRect();
+      if (t) { const g = document.createRange(); g.selectNodeContents(t); r = g.getClientRects()[0] || r; const top = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); if (!top || !(top === el || el.contains(top) || top.contains(el) || top.closest('label, li, td, [role]') === el.closest('label, li, td, [role]'))) return null; }
+      return r.width >= 2 && r.height >= 2 && r.x >= 0 && r.y >= 0 && r.right <= innerWidth && r.bottom <= innerHeight ? { x: r.x, y: r.y, width: r.width, height: r.height } : null;
+    }, i);
+    if (!box) continue;
+    const shot = (await page.screenshot({ clip: box })).toString('base64');
+    const got = await page.evaluate(async ([d, at]) => {
+      const img = await createImageBitmap(await (await fetch('data:image/png;base64,' + d)).blob()), c = new OffscreenCanvas(img.width, img.height).getContext('2d'); c.drawImage(img, 0, 0);
+      const px = c.getImageData(0, 0, img.width, img.height).data, W = img.width, H = img.height, n = {}, h = window.__h;
+      const get = (x, y) => { const o = (Math.round(y) * W + Math.round(x)) * 4; return [px[o], px[o + 1], px[o + 2], 1]; };
+      if (at != null) {   /* one side of the value against the other, row by row; past the rounded end and any gap */
+        let best = 0, seen = []; for (let y = 0; y < H; y++) { const a = get(W * at / 2, y), b = get(W * (at + 1) / 2, y); best = Math.max(best, h.contrast(a, b)); seen.push(`${a.slice(0, 3)} / ${b.slice(0, 3)}`); } window.__rows = seen.join('; '); return best;   /* every row: a bar is 4 tall with a border, and a browser rounds the clip its own way */
+      }
+      for (let o = 0; o < px.length; o += 4) { const k = px[o] + ',' + px[o + 1] + ',' + px[o + 2]; n[k] = (n[k] || 0) + 1; }
+      const all = Object.keys(n).sort((a, b) => n[b] - n[a]), bg = all[0].split(',').map(Number).concat(1);
+      return Math.max(...all.map((k) => h.contrast(k.split(',').map(Number).concat(1), bg)));
+    }, [shot, it.at]).catch(() => null);
+    if (got != null && it.words && got < floor) add(`forced colors: the words of ${it.key} are ${got.toFixed(2)}:1 on what is drawn behind them`);
+    if (got != null && !it.words && got < 1.5) add(`forced colors: ${it.key} shows no value (both sides of it look the same: ${await page.evaluate(() => window.__rows)})`);
+  }
+}
+
+/* ---------- figures ---------- */
+/* a number is never split (decision 0141): no line break inside its digits anywhere, nor between a figure and its sign, currency or
+   unit, or a month and its day, in a place that shows figures */
+function figuresAudit() {
+  const out = new Set(), w = document.createTreeWalker(document.body, 4); let n;
+  while ((n = w.nextNode())) {
+    const e = n.parentElement; if (!/\d/.test(n.data) || !e.getClientRects().length || e.closest('.s4-code, pre, code, .s4-copy, [data-s4-rolling], svg')) continue;
+    const fig = e.closest('.s4-num, .s4-amount, .s4-stat, dd, td, time, .s4-list-trailing, .s4-list-amount, [class*="amount"], [class*="num"]');
+    for (const m of n.data.matchAll(fig ? /[+\u2212-]?\s?[$€£¥]?\d(?:[\d.,:\u2009]*\d)?(?:\s?(?:%|°[CF]?|[AP]M|[kMG]?B|km|kg|g|mg|m|cm|mm|ml|L|h|min|mo|s|px|pt|x)\b)?|\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\s\d{1,2}\b/g : /[+\u2212-]?\s?[$€£¥]?\d(?:[\d.,:]*\d)?/g)) {
+      const r = document.createRange(); r.setStart(n, m.index + (m[0].match(/^\s/) ? 1 : 0)); r.setEnd(n, m.index + m[0].length);
+      const tops = [...r.getClientRects()].filter((x) => x.width > 0.5).map((x) => x.top); if (tops.length > 1 && Math.max(...tops) - Math.min(...tops) > 4) out.add(`"${m[0]}" in ${e.className || e.tagName}${fig && fig !== e ? ' of ' + (fig.className || fig.tagName) : ''}`);
+    }
+  }
+  return [...out];
+}
+
 /* ---------- motion ---------- */
 function motionAudit() {
   const out = [], seen = new Set();
@@ -389,6 +460,18 @@ function tabbables() {
     if (cs.visibility === 'hidden' || cs.display === 'none') return false;
     return r.width > 0 || r.height > 0 || e.matches('input');
   });
+}
+/* the bar the focused control is under (decision 0141, WCAG 2.4.11): it is on the screen, and something else is drawn over all of it */
+function over(el) {
+  const r = el.getBoundingClientRect(); let by = null;
+  if (!r.width || r.bottom <= 0 || r.top >= innerHeight) return null;
+  for (const [x, y] of [[0.5, 0.5], [0.1, 0.5], [0.9, 0.5], [0.5, 0.1], [0.5, 0.9]]) {
+    const px = r.left + r.width * x, py = r.top + r.height * y; if (px < 0 || py < 0 || px >= innerWidth || py >= innerHeight) continue;
+    const t = document.elementFromPoint(px, py);
+    if (!t || el.contains(t) || t.contains(el) || (el.labels && [...el.labels].some((l) => l.contains(t) || t.contains(l)))) return null;
+    by = t;
+  }
+  return by && window.__h.tag(by.closest('.s4-top-app-bar, .s4-nav-bar, .s4-fab, .s4-toolbar, .s4-selection-bar, .s4-site-header, .s4-statusbar') || by);
 }
 function ringInfo() {
   const h = window.__h, el = document.activeElement; if (!el || el === document.body) return null;
@@ -444,11 +527,12 @@ async function keysAudit(page, add, rtl) {
       const h = window.__h; let fixed = false; for (let p = el; p && p !== document.body; p = p.parentElement) { const cs = getComputedStyle(p); if (cs.position === 'fixed' || cs.position === 'sticky') fixed = true; }
       const r = el.getBoundingClientRect(); let off = 0; for (let p = el.parentElement; p; p = p.parentElement) { const cs = getComputedStyle(p); if (/auto|scroll/.test(cs.overflowY) && p.scrollHeight > p.clientHeight + 1) { off = p.scrollTop; break; } } let offX = 0; for (let p = el.parentElement; p; p = p.parentElement) { const cs = getComputedStyle(p); if (/auto|scroll/.test(cs.overflowX) && p.scrollWidth > p.clientWidth + 1) { offX = p.scrollLeft; break; } }   /* positions in the content of a sideways scroller (a board), like scrollTop for a tall one */ const sc = (() => { for (let p = el.parentElement; p; p = p.parentElement) { const cs = getComputedStyle(p); if (/auto|scroll/.test(cs.overflowY) && p.scrollHeight > p.clientHeight + 1) return h.tag(p); } return ''; })();
       const again = el.hasAttribute('data-kv'); el.setAttribute('data-kv', '');   /* the same element again is a loop; the same words on another control (Status in two tables) are not */
-      return { dir: getComputedStyle(el).direction, again, native: el.matches('.s4-date-picker-field, input[type="date"], input[type="time"], input[type="datetime-local"], input[type="month"], input[type="week"]'), scrub: !!el.closest('.rv-scrub'), tag: h.tag(el), kx: el.hasAttribute('data-kx'), info, fixed, sc, rect: { l: r.left + scrollX + offX, r: r.right + scrollX + offX, t: r.top + scrollY + off, b: r.bottom + scrollY + off }, inDialog: !!el.closest('dialog, [popover]') };
+      return { over: window.__over(el), dir: getComputedStyle(el).direction, again, native: el.matches('.s4-date-picker-field, input[type="date"], input[type="time"], input[type="datetime-local"], input[type="month"], input[type="week"]'), scrub: !!el.closest('.rv-scrub'), tag: h.tag(el), kx: el.hasAttribute('data-kx'), info, fixed, sc, rect: { l: r.left + scrollX + offX, r: r.right + scrollX + offX, t: r.top + scrollY + off, b: r.bottom + scrollY + off }, inDialog: !!el.closest('dialog, [popover]') };
     });
     if (st.done) break;
     if (st.again && i > expected.length && !st.native) break;   /* a native time or date field takes one Tab per part (hours, minutes, AM/PM): not a loop */
     reached.add(st.tag);
+    if (st.over && !st.scrub) add(`keys: the focused ${st.tag} is hidden under ${st.over}`);
     if (st.kx || true) {
       const i2 = st.info;
       if (st.native) { /* native multi-part date and time controls: the ring is checked by hand (see notes) */ }
@@ -466,6 +550,13 @@ async function keysAudit(page, add, rtl) {
     }
     prev = st;
     order.push(st.tag);
+  }
+  /* and back up: Shift+Tab brings controls in under the bar at the top */
+  for (let i = 0; i < Math.min(order.length, 60); i++) {
+    await page.keyboard.press('Shift+Tab'); await quiet(page);
+    const o = await page.evaluate(() => { const el = document.activeElement; return !el || el === document.body ? { done: true } : { tag: window.__h.tag(el), over: window.__over(el), scrub: !!el.closest(".rv-scrub") }; });
+    if (o.done) break;
+    if (o.over && !o.scrub) add(`keys: the focused ${o.tag} is hidden under ${o.over} (Shift+Tab)`);
   }
   const miss = expected.filter((t) => !reached.has(t));
   /* a roving group or a control inside a collapsed region is reached another way; only report plain controls */
@@ -493,7 +584,7 @@ async function runOneTimed(browser, pass, rel, mode) {
   const label = `${pass} ${mode.key}  ${rel}`;
   const opts = { viewport: mode.viewport, colorScheme: mode.colorScheme, hasTouch: mode.phone && BROWSER !== 'firefox', deviceScaleFactor: 1 };   /* Firefox takes no touch emulation */
   if (pass === 'rtl') opts.locale = 'ar';
-  if (pass === 'forced') opts.forcedColors = 'active';
+  if (pass === 'forced') { opts.forcedColors = 'active'; opts.deviceScaleFactor = 2; }
   if (pass === 'contrast') opts.contrast = 'more';
   if (pass === 'motion') opts.reducedMotion = 'reduce';
   if (pass === 'reflow' || pass === 'reflowz' || pass === 'long320') opts.viewport = { width: 320, height: 640 };
@@ -504,7 +595,7 @@ async function runOneTimed(browser, pass, rel, mode) {
   const found = new Set(), add = (m) => found.add(m);
   page.on('pageerror', (e) => add('script error: ' + String(e.message).split('\n')[0]));
   await page.addInitScript(installHelpers);
-  await page.addInitScript(`window.__tabbables = ${tabbables}; window.__ringInfo = ${ringInfo};`);
+  await page.addInitScript(`window.__tabbables = ${tabbables}; window.__ringInfo = ${ringInfo}; window.__over = ${over};`);
   if (pass === 'rtl') await page.addInitScript(() => { const set = () => { if (document.documentElement) document.documentElement.setAttribute('dir', 'rtl'); return !!document.documentElement; }; if (!set()) new MutationObserver((m, o) => { if (set()) o.disconnect(); }).observe(document, { childList: true }); });
   try {
     if (pass === 'print') await page.emulateMedia({ media: 'print' });
@@ -533,6 +624,16 @@ async function runOneTimed(browser, pass, rel, mode) {
     } else if (pass === 'reflow') {
       const ov = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
       if (ov > 1) add(`reflow: sideways scroll at 320px (${ov}px)`);
+      if (isApp(rel)) {   /* 400% zoom of a 1280 by 1024 window: what stays in place over the page leaves room to work (decision 0141) */
+        await page.setViewportSize({ width: 320, height: 256 }); await quiet(page);
+        const held = await page.evaluate(() => {
+          const sc = [document.scrollingElement, ...document.querySelectorAll('.s4-app-body')].find((e) => e && e.scrollHeight > e.clientHeight + 100 && (e === document.scrollingElement || /auto|scroll/.test(getComputedStyle(e).overflowY))); if (!sc) return null;
+          sc.scrollTop = 200; const rows = new Set(), names = [];
+          for (const e of document.querySelectorAll('.s4-app *')) { const cs = getComputedStyle(e), r = e.getBoundingClientRect(); if (!(cs.position === 'sticky' || cs.position === 'fixed' || (sc !== document.scrollingElement && e.parentElement.matches('.s4-app[data-window]') && !e.contains(sc))) || r.width < innerWidth * 0.8 || r.height < 1 || !window.__h.vis(e)) continue; const top = r.top; sc.scrollTop = 260; const stay = Math.abs(e.getBoundingClientRect().top - top) < 1; sc.scrollTop = 200; if (!stay) continue; names.push(window.__h.tag(e)); for (let y = Math.max(0, Math.round(r.top)); y < Math.min(innerHeight, r.bottom); y++) rows.add(y); }
+          return { px: rows.size, names };
+        });
+        if (held && held.px > 72) add(`reflow: at 320 by 256 (400% zoom) the bars hold ${held.px} of 256px: ${held.names.join(', ')}`);
+      }
     } else if (pass === 'reflowz') {
       if (mode.key === 'rem') await page.addStyleTag({ content: 'html { font-size: 200% !important; }' });
       else await page.evaluate(textZoom, 2);
@@ -565,15 +666,27 @@ async function runOneTimed(browser, pass, rel, mode) {
     } else if (pass === 'forced') {
       await shot();
       (await page.evaluate(forcedAudit)).forEach(add);
+      if (await page.evaluate(() => matchMedia('(forced-colors: active)').matches)) { if (isApp(rel)) await eachView(page, (v) => drawnAudit(page, (m) => add((v ? `[${v}] ` : '') + m))); else await drawnAudit(page, add); }
     } else if (pass === 'contrast') {
       if (!(await page.evaluate(() => matchMedia('(prefers-contrast: more)').matches))) add('contrast: the browser did not report prefers-contrast: more');
       (await page.evaluate(edgeAudit)).forEach((m) => add('contrast: ' + m));
       await overlays(page, () => {}, false, async (id) => { (await page.evaluate(edgeAudit)).forEach((m) => add(`contrast: with "${id}" open: ${m}`)); });
+    } else if (pass === 'figures') {
+      for (const w of [320, 390, 600, 768, 900, 1024, 1200, 1280, 1440, 1520, 1920]) {
+        await page.setViewportSize({ width: w, height: 900 }); await page.waitForTimeout(120); await quiet(page);   /* an amount that is still rolling stands on two lines */
+        const run = async (v) => { (await page.evaluate(figuresAudit)).slice(0, 5).forEach((m) => add(`figures: ${v ? `[${v}] ` : ''}split across lines at ${w}: ${m}`)); };
+        /* the views by hand, not by their navigation: this looks at widths, and eachView's switches would cost minutes */
+        const views = isApp(rel) ? await page.evaluate(() => [...document.querySelectorAll('.s4-view[data-view]')].filter((x) => !x.parentElement.closest('.s4-view')).map((x) => [x.dataset.view, x.hidden])) : [];
+        if (!views.length) await run(null);
+        const only = (n) => page.evaluate((n) => document.querySelectorAll('.s4-view[data-view]').forEach((x) => { x.hidden = x.dataset.view !== n; }), n);
+        for (const [n] of views) { await only(n); await run(n); }
+        if (views.length) await only(views.find((x) => !x[1])[0]);
+      }
     } else if (pass === 'motion') {
       await quiet(page);
       (await page.evaluate(motionAudit)).forEach(add);
     } else if (pass === 'keys') {
-      await page.addStyleTag({ content: '*, *::before, *::after { transition: none !important; animation-duration: 0s !important; }' });   /* read the ring where it settles */
+      await page.addStyleTag({ content: '*, *::before, *::after { transition: none !important; animation-duration: 0s !important; } html { scroll-behavior: auto !important; }' });   /* read the ring where it settles */
       await keysAudit(page, add, false);
     }
   } catch (e) { add('suite could not finish: ' + String(e.message).split('\n')[0].slice(0, 160)); }
@@ -584,7 +697,7 @@ async function runOneTimed(browser, pass, rel, mode) {
 
 const jobs = [];
 for (const pass of PASSES) for (const rel of targets) {
-  if (pass === 'print' || pass === 'reflow' || pass === 'dirflip' || pass === 'long320') { jobs.push([pass, rel, MODES[0]]); continue; }
+  if (pass === 'print' || pass === 'reflow' || pass === 'dirflip' || pass === 'long320' || pass === 'figures') { jobs.push([pass, rel, MODES[0]]); continue; }
   if (pass === 'reflowz') { jobs.push([pass, rel, { key: 'rem' }], [pass, rel, { key: 'x2' }]); continue; }
   if (pass === 'forced' || pass === 'motion' || pass === 'contrast') { jobs.push([pass, rel, MODES[isApp(rel) ? 0 : 1]]); continue; }
   for (const mode of MODES) { if (pass === 'keys' && !isApp(rel) && mode.phone) continue; jobs.push([pass, rel, mode]); }

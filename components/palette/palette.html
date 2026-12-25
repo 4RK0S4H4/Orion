@@ -42,7 +42,7 @@ document.querySelector('.s4-kbd[data-for="pl-open"]').textContent = S4.desktop.f
 S4.palette.register([
   { label: 'New Message', group: 'Mail', icon: 'edit', shortcut: 'mod+n', run: function () { out.textContent = 'New Message'; } },
   { label: 'Export As CSV', group: 'Data', icon: 'export', keywords: 'download spreadsheet', run: function () { out.textContent = 'Export As CSV'; } },
-  { label: 'Invite A Teammate', group: 'People', icon: 'people', keywords: 'add user share', run: function () { out.textContent = 'Invite A Teammate'; } }
+  { label: 'Invite a Teammate', group: 'People', icon: 'people', keywords: 'add user share', run: function () { out.textContent = 'Invite a Teammate'; } }
 ]);
 document.querySelectorAll('[data-command]').forEach(function (b) { b.addEventListener('click', function (e) { if (b.dataset.command === 'Print') e.preventDefault(); out.textContent = b.dataset.command; }); });
 </script>

@@ -1,6 +1,7 @@
 /* Menus: [data-menu="id"] opens <div class="s4-menu" id popover role="menu">. Emerge motion out of its button (decision 0091), positioning
    against the anchor (flips above when there's no room), keyboard (arrows, Home/End, Escape, typeahead), radio/checkbox
-   items, and light dismiss from the popover API. Choosing an item fires s4-select { value, item } on the menu and closes it.
+   items, and light dismiss from the popover API. Choosing an item fires s4-select { value, item } on the menu and closes it; switching a
+   checkbox item fires s4-change { value, checked, item } and the menu stays open.
    Submenus (issue 60): an item with data-submenu="id" opens that menu beside it (on click, Enter, Space, the arrow
    toward it, or resting the pointer on it); the arrow back, or Escape, closes only the submenu. A submenu keeps its
    parent menus open, and choosing in it closes the whole chain.
@@ -95,8 +96,12 @@
         if (item.dataset.submenu) { openSub(item, false); return; }
         var role = item.getAttribute('role');
         if (role === 'menuitemradio') menu.querySelectorAll('[role="menuitemradio"]').forEach(function (r) { r.setAttribute('aria-checked', r === item); });
-        if (role === 'menuitemcheckbox') { item.setAttribute('aria-checked', item.getAttribute('aria-checked') !== 'true'); return; }
-        S4.util.emit(menu, 's4-select', { value: item.value || item.dataset.value || item.textContent.trim(), item: item });
+        var value = item.value || item.dataset.value || item.textContent.trim();
+        if (role === 'menuitemcheckbox') {   /* the menu stays open: a person sets several (0141, GitHub #49) */
+          var on = item.getAttribute('aria-checked') !== 'true'; item.setAttribute('aria-checked', on);
+          S4.util.emit(menu, 's4-change', { value: value, checked: on, item: item }); return;
+        }
+        S4.util.emit(menu, 's4-select', { value: value, item: item });
         var top = ancestors(menu).pop();
         close(menu, !top);
         if (top) close(top);   /* chose in a submenu: the whole chain closes, focus goes back to where it all started */
@@ -108,10 +113,8 @@
         var cur = document.activeElement;
         if ((e.key === toward || e.key === 'Enter' || e.key === ' ') && cur && cur.dataset && cur.dataset.submenu && menu.contains(cur)) { e.preventDefault(); openSub(cur, true); return; }
         if (e.key === back && menu._s4parent) { e.preventDefault(); close(menu); return; }
-        if (e.key === 'ArrowDown') { e.preventDefault(); list[(i + 1) % list.length].focus(); }
-        else if (e.key === 'ArrowUp') { e.preventDefault(); list[(i - 1 + list.length) % list.length].focus(); }
-        else if (e.key === 'Home') { e.preventDefault(); list[0].focus(); }
-        else if (e.key === 'End') { e.preventDefault(); list[list.length - 1].focus(); }
+        var n = list.length, to = { ArrowDown: i + 1, ArrowUp: i - 1 + n, Home: 0, End: n - 1 }[e.key];
+        if (to != null) { e.preventDefault(); list[to % n].focus(); }
         else if (e.key === 'Escape') { e.preventDefault(); close(menu); }
         else if (e.key === 'Tab') { close(ancestors(menu).pop() || menu, false); }
         else if (e.key.length === 1 && /\S/.test(e.key)) {

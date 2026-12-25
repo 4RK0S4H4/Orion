@@ -221,6 +221,7 @@ jobs:
         with:
           browser: chromium
       - run: npm run test:back
+      - run: npm run test:navigate  # the last call wins: random clicks, calls and Back (decision 0141)
       - run: npm run test:regress
       - run: npm run test:upgrade
       - run: npm run test:network   # one fetch per file, transfers inside the budgets (issue 107)
@@ -309,6 +310,9 @@ jobs:
       - name: Website layouts on a phone (webkit)
         if: always() && matrix.shard == 2
         run: node tests/site-phone.mjs --browser=webkit
+      - name: Navigation, the last call wins (webkit)
+        if: always() && matrix.shard == 1
+        run: node tests/navigate.mjs --browser=webkit
       # Safari is the owner's browser: the dial presets at 390 dark in WebKit too (round 0068, E1), a quarter in each shard
       - name: Dial presets at 390 dark (webkit)
         if: always()
@@ -349,6 +353,9 @@ jobs:
       - name: Reach passes (firefox)
         if: always()
         run: node tests/reach.mjs --browser=firefox --shard=${{ matrix.shard }}/4
+      - name: Navigation, the last call wins (firefox)
+        if: always() && matrix.shard == 1
+        run: node tests/navigate.mjs --browser=firefox
       - uses: actions/upload-artifact@v4
         if: always()
         with:

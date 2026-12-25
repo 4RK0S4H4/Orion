@@ -261,7 +261,7 @@ open on Enter; the link inside stays the accessible way in. Forced-colors mode d
 checked rows.
 
 **Tokens:** `--s4-size-table-header` (and with the scale additions `--s4-shape-text-field` for cells that edit, `surface-container`, `surface-container-high`, `surface-container-highest`, `outline`, `primary` for the active grip, `--s4-motion-bend`, Reveal for details), `--s4-size-table-row`, `--s4-size-touch-target`, `--md-sys-shape-corner-large`,
-`--md-sys-color-surface-container-low`, `--md-sys-color-secondary-container`, `--md-sys-color-on-secondary-container`,
+`--md-sys-color-surface-container-low`, `--md-sys-color-on-surface` (selected rows),
 `--md-sys-color-outline-variant`, `--md-sys-typescale-title-small-*`, `-body-medium-*`, `-title-medium-*`,
 `-label-large-*`, `--md-sys-state-*`, `--md-sys-motion-spring-spatial` (rows slide into their sorted place),
 `--md-sys-motion-spring-fast-spatial` (sort arrow).

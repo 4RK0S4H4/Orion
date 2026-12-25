@@ -94,6 +94,7 @@
   :is(.s4-list[data-lines="3"] .s4-list-item, .s4-list-item[data-lines="3"]) {
     --_h: var(--s4-size-list-item-three-line);
     --_pad-block: var(--s4-space-3);
+    --_part: flex-start;   /* its leading and trailing content too */
     align-items: flex-start;
   }
   /* explicit two-line: one line of supporting text; explicit three-line: two lines */
@@ -125,6 +126,7 @@
   .s4-list-trailing {
     display: flex;
     flex: none;
+    align-self: var(--_part, auto);
     align-items: center;
     color: var(--_fg-variant);
     --s4-icon-size: var(--s4-size-icon);
@@ -197,11 +199,8 @@
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
   }
-  /* three-line items align their leading and trailing content to the top */
   /* a value with an icon after it (Checking •••• 4021 ›) sits on one line, not stacked */
   .s4-list-trailing:has(> .s4-icon) { flex-direction: row; align-items: center; gap: var(--s4-space-2); }
-  .s4-list-item:is(:has(.s4-list-supporting):has(.s4-list-overline), [data-lines="3"]) :is(.s4-list-leading, .s4-list-trailing),
-  .s4-list[data-lines="3"] .s4-list-item :is(.s4-list-leading, .s4-list-trailing) { align-self: flex-start; }
 
   /* ---------- dividers between items ---------- */
   /* Dividers (decision 0045): a hairline in the gap between two rows, inset to the rows' content so it never reaches the
@@ -266,10 +265,8 @@
     border-start-start-radius: var(--s4-shape-list-group);
     border-start-end-radius: var(--s4-shape-list-group);
   }
-  .s4-list:is([data-style="segmented"], :where([data-lists="segmented"] .s4-list:not([data-style]))) > li:is(:last-child, :has(+ .s4-list-subheader)) > .s4-list-item {
-    border-end-start-radius: var(--s4-shape-list-group);
-    border-end-end-radius: var(--s4-shape-list-group);
-  }
+  .s4-list:is([data-style="segmented"], :where([data-lists="segmented"] .s4-list:not([data-style]))) > li:is(:last-child, :has(+ .s4-list-subheader)) { --_end: var(--s4-shape-list-group); }
+  .s4-list:is([data-style="segmented"], :where([data-lists="segmented"] .s4-list:not([data-style]))) > li > .s4-list-item { border-end-start-radius: var(--_end, var(--_radius)); border-end-end-radius: var(--_end, var(--_radius)); }
   .s4-list:is([data-style="segmented"], :where([data-lists="segmented"] .s4-list:not([data-style]))) > .s4-list-subheader { padding-inline: var(--s4-space-4); }
   .s4-list:is([data-style="segmented"], :where([data-lists="segmented"] .s4-list:not([data-style]))) > .s4-list-subheader:not(:first-child) { margin-block-start: var(--s4-space-4); }
 
@@ -279,6 +276,7 @@
     --_bg: var(--_pick, light-dark(color-mix(in srgb, var(--md-sys-color-on-surface) 34%, transparent), color-mix(in srgb, var(--md-sys-color-on-surface) 25%, transparent)));
     --_fg: var(--_pick-on, var(--md-sys-color-on-surface));
     --_fg-variant: var(--_fg);
+    --s4-surface-here: transparent;   /* a raised button in the row steps from the row's fill, not twice */
     --s4-focus-ring-color: var(--_pick-on, var(--md-sys-color-on-surface));   /* its ring is drawn on the fill, in the words' color (the accent ring was 2.8:1 there) */
   }
   .s4-list-item:is([aria-selected="true"], [aria-current]:not([aria-current="false"])) .s4-list-headline,
@@ -299,6 +297,7 @@
   .s4-list-item:is(:disabled, [aria-disabled="true"], :has(input:disabled)) {
     --_fg: color-mix(in srgb, var(--md-sys-color-on-surface) calc(var(--md-sys-state-disabled-content-opacity) * 100%), transparent);
     --_fg-variant: var(--_fg);
+    --_dim: var(--md-sys-state-disabled-content-opacity);
     cursor: default;
   }
   /* a disabled pick keeps the pick's word color, dimmed: on glass's solid inverted pick that is inverse-on-surface (decision
@@ -307,9 +306,7 @@
   .s4-list > li:is([aria-selected="true"], [aria-current]:not([aria-current="false"])) > .s4-list-item:is(:disabled, [aria-disabled="true"], :has(input:disabled)) {
     --_fg: color-mix(in srgb, var(--_pick-on, var(--md-sys-color-on-surface)) calc(var(--md-sys-state-disabled-content-opacity) * 100%), transparent);
   }
-  .s4-list-item:is(:disabled, [aria-disabled="true"], :has(input:disabled)) :is(.s4-avatar, .s4-list-leading > img) {
-    opacity: var(--md-sys-state-disabled-content-opacity);
-  }
+  .s4-list-item :is(.s4-avatar, .s4-list-leading > img) { opacity: var(--_dim, 1); }
   label.s4-list-item:has(input:disabled) { pointer-events: none; }
   label.s4-list-item:has(input:disabled)::before { display: none; }
 

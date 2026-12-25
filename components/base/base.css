@@ -19,6 +19,7 @@
 @layer s4.base {
   :where(*, *::before, *::after) { box-sizing: border-box; }
   :where(html) { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  :where(figure) { margin: 0; }   /* the browser's 40px sides (decision 0141); an article's keeps its room above and below */
   :where(body) {
     margin: 0;
     background: var(--md-sys-color-surface);
