@@ -63,27 +63,33 @@
       cue = wrap._s4cue = document.createElement('div'); cue.className = 's4-table-cue'; cue.setAttribute('aria-hidden', 'true');
       cue.innerHTML = '<span data-side="start"></span><span data-side="end"></span>';
       wrap.insertBefore(cue, wrap.firstChild); ringOf(wrap);
-      var raf = 0, run = function () { raf = 0; edgesOf(wrap); };
-      var later = function () { if (!raf) raf = requestAnimationFrame(run); };
+      var later = function () { S4.util.measure(edgeLook(wrap)); };
       wrap.addEventListener('scroll', later, { passive: true });
       if (window.ResizeObserver) { var ro = new ResizeObserver(later); ro.observe(wrap); var t = wrap.querySelector('table'); if (t) ro.observe(t); }
       if (S4.util.onLayoutChange) S4.util.onLayoutChange(later);
     }
-    edgesOf(wrap);
+    edgeLook(wrap)()();
   }
-  function edgesOf(w) {
-    /* a reserved scrollbar gutter can stop the scroll that much short of scrollWidth - clientWidth (Chromium with
-       scrollbar-gutter: stable): the end counts as reached within the gutter */
-    var x = Math.abs(w.scrollLeft), max = w.scrollWidth - w.clientWidth, gutter = Math.max(0, w.offsetWidth - w.clientWidth - 2 * w.clientLeft);
-    var start = max > 1 && x > 1, end = max > 1 && x < max - 1 - gutter;
-    if (w.hasAttribute('data-scrolled-start') !== start) w.toggleAttribute('data-scrolled-start', start);
-    if (w.hasAttribute('data-scrolled-end') !== end) w.toggleAttribute('data-scrolled-end', end);
-    if (!w._s4cue || (!start && !end)) return;
-    /* the fades sit inside the pinned columns: their widths, and the height they cover */
-    var t = w.querySelector('table'), head = t && t.tHead && t.tHead.rows[t.tHead.rows.length - 1], ps = 0, pe = 0;
-    if (head) slice(head.cells).forEach(function (th) { if (th.hidden || !th.hasAttribute('data-pin')) return; var wd = th.getBoundingClientRect().width; if (th.getAttribute('data-pin') === 'end') pe += wd; else ps += wd; });
-    var h = Math.min(w.clientHeight, t ? t.getBoundingClientRect().height : w.clientHeight);
-    w.style.setProperty('--_cue-start', ps + 'px'); w.style.setProperty('--_cue-end', pe + 'px'); w.style.setProperty('--_cue-h', h + 'px');
+  /* one per wrap: reads which side has more, returns the writes (S4.util.measure) */
+  function edgeLook(w) {
+    return w._s4edges || (w._s4edges = function () {
+      /* a reserved scrollbar gutter can stop the scroll that much short of scrollWidth - clientWidth (Chromium with
+         scrollbar-gutter: stable): the end counts as reached within the gutter */
+      var x = Math.abs(w.scrollLeft), max = w.scrollWidth - w.clientWidth, gutter = Math.max(0, w.offsetWidth - w.clientWidth - 2 * w.clientLeft);
+      var start = max > 1 && x > 1, end = max > 1 && x < max - 1 - gutter, cue = w._s4cue, css;
+      if (cue && (start || end)) {
+        /* the fades sit inside the pinned columns: their widths, and the height they cover (on the cue, not the wrap: a
+           property the wrap hands down restyled every cell) */
+        var t = w.querySelector('table'), head = t && t.tHead && t.tHead.rows[t.tHead.rows.length - 1], ps = 0, pe = 0;
+        if (head) slice(head.cells).forEach(function (th) { if (th.hidden || !th.hasAttribute('data-pin')) return; var wd = th.getBoundingClientRect().width; if (th.getAttribute('data-pin') === 'end') pe += wd; else ps += wd; });
+        css = '--_cue-start:' + ps + 'px;--_cue-end:' + pe + 'px;--_cue-h:' + Math.min(w.clientHeight, t ? t.getBoundingClientRect().height : w.clientHeight) + 'px';
+      }
+      return function () {
+        if (w.hasAttribute('data-scrolled-start') !== start) w.toggleAttribute('data-scrolled-start', start);
+        if (w.hasAttribute('data-scrolled-end') !== end) w.toggleAttribute('data-scrolled-end', end);
+        if (css && cue._s4css !== css) cue.style.cssText = cue._s4css = css;
+      };
+    });
   }
   S4.tableCue = cueOf;
   /* data-s4-picking on the table, "true" while any row is checked (table.css: every box shows in full), "false" while none is */
@@ -153,19 +159,19 @@
       this.wrap.addEventListener('scroll', function () { self.edges(); }, { passive: true });
       /* laid out in the next frame, not inside the observer: a layout that changes the wrap's size from within its own
          notification looped WebKit's ResizeObserver on paper (issue 124) */
-      var raf = 0;
-      if (window.ResizeObserver) new ResizeObserver(function () { if (!raf) raf = requestAnimationFrame(function () { raf = 0; self.layout(); self.edges(); }); }).observe(this.wrap);   /* the cue reads the widths just laid out */
+      if (window.ResizeObserver) new ResizeObserver(function () { S4.util.measure(look); }).observe(this.wrap);
     }
-    requestAnimationFrame(function () { self.layout(); });
+    var look = function () { return self.look(); };
+    S4.util.measure(look);
   }
   Columns.prototype = {
     visible: function () { return this.cols.filter(function (c) { return !c.hidden && !c.folded; }); },
     /* column priority (decision 0083): with less room than the columns need, the lowest-priority columns fold away (the
        highest data-priority first) until the rest fit; a pinned column, one without a priority and one the person chose to
        keep never fold. Only a data table folds (its rows are drawn from the visible columns). Returns whether it changed. */
-    fold: function () {
+    fold: function (room) {
       if (!this.table._s4data || !this.wrap) return false;
-      var room = this.wrap.clientWidth, shown = this.cols.filter(function (c) { return !c.hidden; });
+      var shown = this.cols.filter(function (c) { return !c.hidden; });
       var total = shown.reduce(function (a, c) { return a + (c.width || 0); }, 0), out = new Set();
       shown.filter(function (c) { return c.prio && !c.pin && !c.keep && c.width; })
         .sort(function (a, b) { return b.prio - a.prio || b.index - a.index; })
@@ -204,42 +210,51 @@
       store(this.key, o);
     },
     min: function (c) { return c.kind === 'field' ? Math.max(64, textWidth([c.label], c.th) * 0.5 + 48) : 0; },
-    /* measure the widths the browser chose once, then hold them: table-layout fixed from here on */
-    layout: function () {
+    layout: function () { this.look()(); },
+    /* measure the widths the browser chose once, then hold them: table-layout fixed from here on. Reads first, returns the
+       writes (S4.util.measure) */
+    look: function () {
+      var self = this, table = !!this.wrap && getComputedStyle(this.table).display === 'table', room = table && this.wrap.clientWidth;
+      var chose = room && !this.measured && !this.table._s4data && this.visible().map(function (c) { return c.width || c.th.getBoundingClientRect().width; });
+      return function () { self.lay(table, room, chose); };
+    },
+    lay: function (table, room, chose) {
       var t = this.table, self = this, vis = this.visible();
-      if (!this.wrap || getComputedStyle(t).display !== 'table') {
+      if (!table) {
         /* stacked rows (a phone) show every field: nothing is folded */
         if (this.cols.some(function (c) { return c.folded; })) { this.cols.forEach(function (c) { c.folded = false; c.th.hidden = c.hidden; c.th.removeAttribute('data-s4-folded'); }); t.removeAttribute('data-s4-folding'); if (this.onChange) this.onChange('fold'); }
         t.removeAttribute('data-fixed'); return;
       }
-      if (!this.wrap.clientWidth) return;   /* not on screen (a view not shown yet): measure when it shows (the wrap's ResizeObserver) */
+      if (!room) return;   /* not on screen (a view not shown yet): measure when it shows (the wrap's ResizeObserver) */
       if (t._s4data && !t._s4data.sized) return;   /* a data table takes its first widths from its data */
       if (!this.measured) {
-        var w = vis.map(function (c) { return c.width || c.th.getBoundingClientRect().width; });
+        var w = chose || vis.map(function (c) { return c.width || c.th.getBoundingClientRect().width; });
         vis.forEach(function (c, i) { c.width = Math.max(self.min(c), Math.ceil(w[i]));   /* never round a column below its text: the last letter would wrap */ });
         this.measured = true;
       }
-      if (this.fold()) { vis = this.visible(); if (this.onChange) this.onChange('fold'); }
+      if (this.fold(room)) { vis = this.visible(); if (this.onChange) this.onChange('fold'); }
       /* the fill column takes what is left when the columns are narrower than the table */
       var fill = vis.filter(function (c) { return c.th.hasAttribute('data-fill'); })[0] || vis.filter(function (c) { return c.th.hasAttribute('data-primary'); })[0] || vis.filter(function (c) { return c.kind === 'field' && !c.pin; })[0];
-      var total = vis.reduce(function (a, c) { return a + c.width; }, 0), room = this.wrap.clientWidth;
+      var total = vis.reduce(function (a, c) { return a + c.width; }, 0);
       var extra = Math.max(0, room - total);
-      var html = vis.map(function (c) { return '<col style="width:' + (c.width + (c === fill ? extra : 0)) + 'px">'; }).join('');
-      if (this.colgroup.innerHTML !== html) this.colgroup.innerHTML = html;
-      t.style.setProperty('--_table-w', (total + extra) + 'px');
-      t.setAttribute('data-fixed', '');
+      var html = vis.map(function (c) { c.is = c.width + (c === fill ? extra : 0); return '<col style="width:' + c.is + 'px">'; }).join('') + '<!--' + (total + extra) + '-->';
+      if (this.html !== html || !t.hasAttribute('data-fixed')) {   /* the same widths: nothing to write, nothing to lay out */
+        this.colgroup.innerHTML = this.html = html;
+        t.style.setProperty('--_table-w', (total + extra) + 'px');
+        t.setAttribute('data-fixed', '');
+      }
       this.pins();
       if (this.onLayout) this.onLayout();
     },
-    /* pinned offsets from the real widths: one read of the pinned headers, one write of variables */
+    /* pinned offsets from the widths just given (a fixed table keeps them, so nothing is read back) */
     pins: function () {
       var t = this.table, vis = this.visible(), at = 0, i, starts = [], ends = [];
       for (i = 0; i < vis.length && vis[i].pin === 'start'; i++) starts.push(vis[i]);
       for (i = vis.length - 1; i >= 0 && vis[i].pin === 'end'; i--) ends.push(vis[i]);
-      var ws = starts.concat(ends).map(function (c) { return c.th.getBoundingClientRect().width; });
-      starts.forEach(function (c, k) { t.style.setProperty('--s4-pin-' + c.field, at + 'px'); c.th.style.setProperty('--_pin-at', at + 'px'); at += ws[k]; });
+      var set = function (c) { var v = at + 'px'; if (c.at !== v) { c.at = v; t.style.setProperty('--s4-pin-' + c.field, v); c.th.style.setProperty('--_pin-at', v); } at += c.is; };
+      starts.forEach(set);
       at = 0;
-      ends.forEach(function (c, k) { t.style.setProperty('--s4-pin-' + c.field, at + 'px'); c.th.style.setProperty('--_pin-at', at + 'px'); at += ws[starts.length + k]; });
+      ends.forEach(set);
       this.lastStart = starts.length ? starts[starts.length - 1].field : null;
       this.firstEnd = ends.length ? ends[ends.length - 1].field : null;
       this.cols.forEach(function (c) { c.th.toggleAttribute('data-pin-edge', c.field === this.lastStart || c.field === this.firstEnd); }, this);
@@ -248,7 +263,7 @@
       this.edges();
     },
     /* the tonal edge shows only while something is under it */
-    edges: function () { if (this.wrap) edgesOf(this.wrap); },
+    edges: function () { if (this.wrap) S4.util.measure(edgeLook(this.wrap)); },
     style: function (c) {
       return c.pin ? ' data-pin="' + c.pin + '" style="--_pin-at:var(--s4-pin-' + c.field + ',0px)"' + (c.field === this.lastStart || c.field === this.firstEnd ? ' data-pin-edge' : '') : '';
     },
@@ -385,6 +400,7 @@
     count: function (vs) { return vs.length; }
   };
 
+  function paper() { return !!window.matchMedia && matchMedia('print').matches; }
   function Data(table, opts) {
     var self = this;
     this.table = table; this.opts = opts || {};
@@ -394,14 +410,14 @@
     if (table._s4mo) table._s4mo.disconnect();
     this.c = S4.tableColumns(table);
     this.c.texts = function (field) { var col = self.c.col(field), f = formatter(col.th.getAttribute('data-format')); return self.view.map(function (i) { return f(self.rows[i][field]); }); };
-    this.c.onChange = function () { self.draw(true); };
-    this.c.onLayout = function () { if (self.edgeKey !== self.c.edgeKey) { self.edgeKey = self.c.edgeKey; if (self.loaded) self.draw(true); } else self.schedule(); };
+    this.c.onChange = function () { self.known = {}; self.ask(true); };
+    this.c.onLayout = function () { if (self.edgeKey !== self.c.edgeKey) { self.edgeKey = self.c.edgeKey; if (self.loaded) self.ask(true); } self.schedule(); };
     this.idKey = this.opts.id || 'id';
     this.rows = []; this.view = []; this.items = [];
     this.expanded = new Set(); this.collapsed = new Set();
     this.selectModel();
     this.sortBy = null; this.pred = null; this.query = ''; this.groupBy = this.opts.group || table.getAttribute('data-group') || null;
-    this.rendered = new Map(); this.current = 0; this.measuredAt = {};
+    this.rendered = new Map(); this.current = 0; this.known = {};   /* known: each drawn item's height, by its key */
     this.body = table.tBodies[0] || table.appendChild(document.createElement('tbody'));
     this.body.textContent = '';
     this.top = this.spacer(); this.bottom = this.spacer();
@@ -409,7 +425,13 @@
     if (this.wrap) {
       this.wrap.setAttribute('data-virtual', '');
       this.wrap.addEventListener('scroll', function () { self.schedule(); }, { passive: true });
-      if (window.ResizeObserver) new ResizeObserver(function () { self.viewport = 0; self.headH = null; self.measuredAt = {}; self.measuredRow = false; self.schedule(); if (self.headRoving) self.headRove(); }).observe(this.wrap);
+      var wide = 0;
+      if (window.ResizeObserver) new ResizeObserver(function (e) {
+        self.viewport = 0; self.headH = null; var w = e[0].contentRect.width;
+        if (w !== wide) { wide = w; self.known = {}; self.measuredRow = false; }   /* another width wraps the words otherwise */
+        self.schedule(); if (self.headRoving) self.headRove();
+      }).observe(this.wrap);
+      S4.util.onLayoutChange(function () { self.rowH = 0; self.known = {}; self.measuredRow = false; self.headH = null; self.schedule(); });   /* a density, a type size, a face */
     }
     var head = table.tHead && table.tHead.rows[table.tHead.rows.length - 1];
     if (head) head.setAttribute('aria-rowindex', '1');
@@ -423,6 +445,8 @@
     this.hint();
     this.skeletons();
   }
+  /* what a change left to draw is drawn before anything of it is read (ask(), below) */
+  function lazy(name) { Object.defineProperty(Data.prototype, name, { get: function () { this.now(); return this['_' + name]; }, set: function (v) { this['_' + name] = v; } }); }
   Data.prototype = {
     spacer: function () { var tr = document.createElement('tr'); tr.className = 's4-table-spacer'; tr.setAttribute('aria-hidden', 'true'); tr.innerHTML = '<td colspan="99"></td>'; return tr; },
     id: function (row, i) { return row[this.idKey] != null ? String(row[this.idKey]) : String(i); },
@@ -447,20 +471,32 @@
     setRows: function (rows) {
       /* the current row's key is read from the rows it was an index into, before they are replaced (a shorter list used to throw) */
       this.keepKey = this.keepKey !== undefined ? this.keepKey : this.curKey();
-      this.rows = (rows || []).slice(); this.loaded = true;
+      this.rows = (rows || []).slice(); this.loaded = true; this.known = {};
       this.index = {}; for (var i = 0; i < this.rows.length; i++) this.index[this.id(this.rows[i], i)] = i;
       var ids = this.index; this.selected.forEach(function (id) { if (!(id in ids)) this.selected.delete(id); }, this);
       if (this.rows.length && !this.sized) this.size();
-      this.draw(); return this;
+      return this.ask();
     },
-    filter: function (fn) { this.pred = fn || null; this.draw(); return this; },
-    search: function (q, fields) { this.query = String(q || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').trim(); this.searchFields = fields || null; this.draw(); return this; },
+    /* setRows, filter, search, sort and group draw once however many are called together (GitHub #56, decision 0138): after the
+       app's own script, or as soon as anything of the table is read (view, items, a row, the selection); now() draws at once,
+       for a script that reads the page's own rows right after */
+    ask: function (columns) {
+      var self = this; if (columns !== true) this.told = false;
+      if (!this.due) { this.due = true; Promise.resolve().then(function () { self.now(); }); }
+      return this;
+    },
+    now: function () { if (this.due) this.draw(this.told !== false); return this; },
+    filter: function (fn) { this.pred = fn || null; return this.ask(); },
+    search: function (q, fields) { this.query = String(q || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').trim(); this.searchFields = fields || null; return this.ask(); },
     sort: function (field, dir) {
       this.sortBy = field && dir && dir !== 'none' ? { field: field, dir: dir } : null;
       this.c.cols.forEach(function (c) { if (c.th.hasAttribute('aria-sort')) c.th.setAttribute('aria-sort', this.sortBy && c.field === field ? dir : 'none'); }, this);
-      this.draw(); return this;
+      return this.ask();
     },
-    group: function (field) { this.groupBy = field || null; this.collapsed.clear(); this.draw(); return this; },
+    group: function (field) {
+      if ((field || null) === this.groupBy) return this;   /* grouped that way already */
+      this.groupBy = field || null; this.collapsed.clear(); return this.ask();
+    },
     /* indices of the rows that pass the filter and search, in sort order */
     compute: function () {
       var rows = this.rows, pred = this.pred, q = this.query, self = this, view = [];
@@ -486,30 +522,34 @@
     },
     draw: function (columns) {
       if (!this.rows) return;
+      if (this.told === false) columns = false;   /* a change of what is shown is waiting: it is told, whoever draws */
+      this.due = false; this.told = true;
       var keep = this.keepKey !== undefined ? this.keepKey : this.curKey(); this.keepKey = undefined;
       this.compute();
       this.estimate();
       this.heights = new Float64Array(this.items.length);
-      for (var i = 0; i < this.items.length; i++) this.heights[i] = this.est[this.items[i].t];
+      for (var i = 0; i < this.items.length; i++) this.heights[i] = this.known[this.keyOf(this.items[i])] || this.est[this.items[i].t];
       this.dirty = true;
       if (keep) { var at = this.find(keep); this.current = at >= 0 ? at : Math.min(this.current, Math.max(0, this.items.length - 1)); }
       this.rendered.forEach(function (tr) { tr.remove(); }); this.rendered.clear();
       this.table.setAttribute('aria-rowcount', String(this.items.length + 1 + (this.hasTotals() ? 1 : 0)));
       this.totals();
       this.syncAll();
-      this.paint();
+      /* where it was scrolled to when last seen (nothing is read after all this is written), but no lower than the new end */
+      this.offsets();
+      if (this.headH == null) this.paint(); else if (this.wrap) this.put(Math.max(0, Math.min(this.y || 0, this.offs[this.items.length] + this.headH - this.viewport)), this.viewport || innerHeight, this.headH);
       this.announce();
       if (columns !== true) S4.util.emit(this.table, 's4-change', { type: 'view', count: this.view.length, total: this.rows.length });
     },
     /* the key of the current item, or null when there is none or its row is gone (items index the rows of the last draw) */
     curKey: function () {
-      var it = this.items[this.current];
+      var it = this._items[this._current];
       return it && (it.t === 'g' || this.rows[it.i]) ? this.keyOf(it) : null;   /* null, never undefined: undefined means no key is waiting */
     },
     keyOf: function (it) { return it.t === 'g' ? 'g' + it.key : it.t + this.id(this.rows[it.i], it.i); },
     find: function (key) { for (var i = 0; i < this.items.length; i++) if (this.keyOf(this.items[i]) === key) return i; return -1; },
     estimate: function () {
-      var row = parseFloat(S4.util.css('--s4-size-table-row', this.table)) || 52;
+      var row = this.rowH = this.rowH || parseFloat(S4.util.css('--s4-size-table-row', this.table)) || 52;
       this.est = this.est || { r: row, d: row * 3, g: row };
       if (!this.measuredRow) this.est.r = this.est.g = row;
     },
@@ -537,7 +577,7 @@
       });
     },
     /* ---------- painting what is on screen ---------- */
-    schedule: function () { var self = this; if (this.raf) return; this.raf = requestAnimationFrame(function () { self.raf = 0; self.paint(); }); },
+    schedule: function () { var self = this; S4.util.measure(this.looks = this.looks || function () { self.now(); return self.look(); }); },
     offsets: function () {
       if (!this.dirty) return;
       var n = this.items.length, o = this.offs = new Float64Array(n + 1);
@@ -545,18 +585,45 @@
       this.dirty = false;
     },
     at: function (y) { var o = this.offs, lo = 0, hi = this.items.length - 1; while (lo < hi) { var mid = (lo + hi + 1) >> 1; if (o[mid] <= y) lo = mid; else hi = mid - 1; } return Math.max(0, lo); },
-    paint: function () {
+    paint: function () { var put = this.look(); if (put) put(); },
+    /* the reads of one frame: how tall the rows drawn last are (each once a width), where the scroller is, how tall it is and
+       where the body starts in it. Returns the writes. GitHub #55: rows used to be measured in the frame that wrote them,
+       a layout of the page for every step of a scroll; they are now measured in the next one, already laid out */
+    look: function () {
       if (!this.wrap || !this.heights) return;
-      this.offsets();
-      var n = this.items.length, w = this.wrap;
       /* on paper the wrap is not a scroller and grows to hold every row: drawing for that height drew them all (the page a
          million pixels tall, and WebKit's ResizeObserver looping). Paper prints the rows that are drawn (README), so the drawn
          rows stay; a page opened straight into print draws one screenful (issue 124) */
-      var paper = window.matchMedia && matchMedia('print').matches;
-      if (paper && this.rendered.size) return;
-      /* the one read per frame: where the scroller is and how tall it is (and where the body starts in it) */
-      var top = w.scrollTop, h = this.viewport || (this.viewport = paper ? innerHeight : w.clientHeight), headH = this.headH != null ? this.headH : (this.headH = this.body.offsetTop);
-      var y0 = Math.max(0, top - headH), over = 6;
+      var on = paper(), self = this, w = this.wrap;
+      if (on && this.rendered.size) return;
+      var hs = this.heightsNow();
+      var top = this.y = w.scrollTop, h = this.viewport || (this.viewport = on ? innerHeight : w.clientHeight), headH = this.headH != null ? this.headH : (this.headH = this.body.offsetTop);
+      return function () { self.learn(hs); self.put(top, h, headH); };
+    },
+    /* the drawn rows not measured at this width: [index, height] */
+    heightsNow: function () {
+      var out = [], self = this;
+      this.rendered.forEach(function (tr, key) { if (!self.known[key]) out.push([+tr.dataset.n, tr.getBoundingClientRect().height]); });
+      return out;
+    },
+    learn: function (hs) {
+      var self = this, changed = false;
+      hs.forEach(function (r) {
+        var it = self.items[r[0]], hgt = r[1]; if (!hgt || !it) return;
+        self.known[self.keyOf(it)] = hgt;
+        if (it.t !== 'd' && !self.measuredRow) { self.est[it.t] = hgt; self.measuredRow = true; }
+        if (Math.abs(self.heights[r[0]] - hgt) > 0.5) { self.heights[r[0]] = hgt; changed = true; }
+      });
+      if (!changed) return;
+      /* every unmeasured row of the same kind takes the new estimate, so the scrollbar settles at once */
+      if (hs.length > 2) for (var i = 0; i < this.items.length; i++) if (!this.known[this.keyOf(this.items[i])]) this.heights[i] = this.est[this.items[i].t];
+      this.dirty = true;
+      return true;
+    },
+    /* the rows around top, h tall: writes only */
+    put: function (top, h, headH) {
+      var self = this; this.offsets();
+      var n = this.items.length, y0 = Math.max(0, top - headH), over = 6;
       var first = n ? Math.max(0, this.at(y0) - over) : 0, last = n ? Math.min(n - 1, this.at(y0 + h) + over) : -1;
       /* keep the focused row on the page while it is close, so the keyboard never loses its place */
       var a = document.activeElement, ftr = a && this.body.contains(a) && a.closest('tr[data-n]'), fi = ftr ? +ftr.dataset.n : -1;
@@ -574,23 +641,9 @@
       this.first = first; this.last = last;
       this.spacers(n ? this.offs[first] : 0, n && last >= 0 ? this.offs[n] - this.offs[last + 1] : 0);
       this.roving();
-      /* measure what was just drawn, all reads together; only items not measured at this width */
-      var changed = false, self = this, reads = [];
-      this.rendered.forEach(function (tr) { var k = +tr.dataset.n; if (!self.measuredAt[self.keyOf(self.items[k])]) reads.push([tr, k]); });
-      if (reads.length) {
-        var hs = reads.map(function (r) { return r[0].getBoundingClientRect().height; });
-        reads.forEach(function (r, j) {
-          var it = self.items[r[1]], hgt = hs[j]; if (!hgt) return;
-          self.measuredAt[self.keyOf(it)] = 1;
-          if (it.t !== 'd' && !self.measuredRow) { self.est[it.t] = hgt; self.measuredRow = true; }
-          if (Math.abs(self.heights[r[1]] - hgt) > 0.5) { self.heights[r[1]] = hgt; changed = true; }
-        });
-        /* every unmeasured row of the same kind takes the new estimate, so the scrollbar settles at once */
-        if (changed && reads.length > 2) {
-          for (i = 0; i < n; i++) if (!this.measuredAt[this.keyOf(this.items[i])]) this.heights[i] = this.est[this.items[i].t];
-        }
-        if (changed) { this.dirty = true; this.offsets(); this.spacers(this.offs[first], last >= 0 ? this.offs[n] - this.offs[last + 1] : 0); }
-      }
+      /* the first rows at a width tell how tall a row is: read at once, so the scrollbar is right from the first picture */
+      if (fresh.length && !this.measuredRow && this.learn(this.heightsNow())) { this.offsets(); this.spacers(this.offs[first], last >= 0 ? this.offs[n] - this.offs[last + 1] : 0); }
+      if (fresh.length && !this.soon) { this.soon = requestAnimationFrame(function () { self.soon = 0; self.schedule(); }); }   /* their heights are read once this picture is laid out, not before */
       if (fresh.length && this.onPaint) this.onPaint(fresh);
     },
     spacers: function (a, b) {
@@ -809,7 +862,7 @@
       if (open) {
         this.expanded.add(id); this.redraw();
         var d = this.rendered.get('d' + id), body = d && d.querySelector('.s4-table-detail-body');
-        if (body) S4.transition.reveal(body, { open: true }).then(function () { S4.transition.restore(body); body.style.overflow = ''; delete self.measuredAt['d' + id]; self.schedule(); });
+        if (body) S4.transition.reveal(body, { open: true }).then(function () { S4.transition.restore(body); body.style.overflow = ''; delete self.known['d' + id]; self.schedule(); });
       } else {
         var dd = this.rendered.get('d' + id), b2 = dd && dd.querySelector('.s4-table-detail-body');
         var done = function () { self.expanded.delete(id); self.redraw(); };
@@ -840,6 +893,7 @@
         /* the row is drawn again: whatever in it had focus (or is about to: a Tab that is leaving an edited cell) keeps it, on the same cell */
         var fa = document.activeElement, spot = this.focusSpot(fa === document.body || !fa ? this.nextFocus : fa, tr); this.nextFocus = null;
         var fresh = this.make({ t: 'r', i: i }, +tr.dataset.n); tr.replaceWith(fresh); this.rendered.set('r' + id, fresh); this.roving();
+        delete this.known['r' + id]; this.schedule();
         if (spot) this.focusBack(fresh, spot);
       }
       this.totals();
@@ -1159,6 +1213,7 @@
       live.textContent = ''; setTimeout(function () { live.textContent = text; }, 30);
     }
   };
+  ['view', 'items', 'rendered', 'current'].forEach(lazy);
 
   /* S4.table(el, options) -> the controller (created once per table). el is the table or its wrap. */
   S4.table = function (el, opts) {

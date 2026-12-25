@@ -1,10 +1,12 @@
 #!/usr/bin/env node
 /* A grown desktop app stays quick (round 148, decision 0138). tests/speed.mjs measures the light templates; this one uses
-   tests/fixtures/bench-desktop.html, a made-up app of about 9,000 elements at 1440 by 900, the way a person does: opens a row,
-   goes to another screen, opens the palette, types in it, filters a list, arrows through a table, ticks a row.
+   tests/fixtures/bench-desktop.html, a made-up app of about 8,300 elements at 1440 by 900, the way a person does: opens a row,
+   goes to another screen, opens the palette, types in it, filters a list, arrows through a table, ticks a row, and in a table
+   drawn from data scrolls, groups, finds and refreshes; resizes the window, folds the sidebar, turns the dark theme on.
    For each it counts what the browser did in the second after the input:
      restyled   elements whose style was worked out again, all passes added up
      passes     how many times it did so (passes that touched nothing are left out)
+     forced     how many times a script made it lay the page out in the middle of its work, by reading a size after a write
    from a trace, at full speed, so the numbers are the page's own and nearly the same on any machine: these are the budgets.
    With --time it also reports, with the processor slowed four times, the time from the input to the next paint, the style
    work and all the work that followed (medians and the lowest and highest run). Times are never held to a budget here.
@@ -44,9 +46,16 @@ const ACTIONS = [
   { id: 'filter a list', ready: async (p) => { await nav(p, 'jobs'); await p.locator('#find').click(); }, act: (p, i) => p.keyboard.press('erts'[i % 4]), after: (p) => p.locator('#find').fill('') },
   { id: 'arrow through a table', ready: async (p) => { await nav(p, 'orders'); await p.locator('#orders tbody tr').nth(2).focus(); }, act: (p) => p.keyboard.press('ArrowDown') },
   { id: 'tick a table row', ready: (p) => nav(p, 'hours'), act: (p, i) => p.locator('#hours tbody .s4-checkbox').nth(i % 5).click() },
+  { id: 'scroll a data table', ready: async (p) => { await nav(p, 'stock'); await p.locator('#stock').hover(); }, act: async (p, i) => { for (let k = 0; k < 6; k++) { await p.mouse.wheel(0, i % 2 ? -260 : 260); await sleep(60); } } },
+  { id: 'group a data table', ready: (p) => nav(p, 'stock'), act: (p, i) => p.evaluate((g) => { window.stock.group(g); }, i % 2 ? null : 'bay'), after: (p) => p.evaluate(() => { window.stock.sort('id', 'ascending'); }) },
+  { id: 'find in a data table', ready: async (p) => { await nav(p, 'stock'); await p.locator('#stock-find').click(); }, act: (p, i) => p.keyboard.press('erts'[i % 4]), after: (p) => p.locator('#stock-find').fill('') },
+  { id: 'refresh a data table', ready: (p) => nav(p, 'stock'), act: (p) => p.evaluate(() => { window.refresh(); }) },
+  { id: 'resize the window', ready: async (p) => { await p.setViewportSize({ width: 1440, height: 900 }); await nav(p, 'stock'); }, act: async (p) => { for (let k = 1; k < 6; k++) { await p.setViewportSize({ width: 1440 - k * 12, height: 900 }); await sleep(60); } }, after: (p) => p.setViewportSize({ width: 1440, height: 900 }) },
+  { id: 'fold the sidebar', ready: (p) => nav(p, 'jobs'), act: (p) => p.locator('[data-rail-toggle]').click(), after: (p) => p.locator('[data-rail-toggle]').click() },
+  { id: 'turn dark on', ready: (p) => nav(p, 'jobs'), act: (p) => p.evaluate(() => { S4.theme({ mode: 'dark' }); }), after: (p) => p.evaluate(() => { S4.theme({ mode: 'light' }); }) },
 ].filter((a) => a.id.includes(ONLY));
 
-/* ---------- budgets ---------- [elements restyled, passes]: 1.5 times what round 148 measured (its numbers are beside each) */
+/* ---------- budgets ---------- [elements restyled, passes, forced layouts]: 1.5 times what round 148 measured (its numbers are beside each) */
 const BUDGET = {
 };
 
@@ -59,7 +68,7 @@ async function open(query) {
   await p.goto(ORIGIN + PAGE + query); await p.evaluate(() => document.fonts.ready); await sleep(1200);
   return { c, p, cdp: await c.newCDPSession(p) };
 }
-const CATS = ['devtools.timeline', 'disabled-by-default-devtools.timeline', ...(WHY != null ? ['disabled-by-default-blink.debug', 'disabled-by-default-devtools.timeline.invalidationTracking'] : [])];
+const CATS = ['devtools.timeline', 'disabled-by-default-devtools.timeline', 'disabled-by-default-devtools.timeline.stack', ...(WHY != null ? ['disabled-by-default-blink.debug', 'disabled-by-default-devtools.timeline.invalidationTracking'] : [])];
 async function traced(p, cdp, act) {
   const ev = [], on = (d) => ev.push(...d.value); cdp.on('Tracing.dataCollected', on);
   await cdp.send('Tracing.start', { transferMode: 'ReportEvents', traceConfig: { includedCategories: CATS } });
@@ -67,6 +76,11 @@ async function traced(p, cdp, act) {
   await new Promise((r) => { cdp.once('Tracing.tracingComplete', r); cdp.send('Tracing.end'); });
   cdp.off('Tracing.dataCollected', on);
   return ev;
+}
+/* how many elements each style pass touched; the layouts a script forced go to `forced` */
+function passes(ev, forced) {
+  forced.push(ev.filter((e) => e.name === 'Layout' && (e.args.beginData?.stackTrace || []).some((f) => /orion|bench/.test(f.url))).length);
+  return ev.filter((e) => e.name === 'UpdateLayoutTree').map((e) => e.args.elementCount ?? 0).filter(Boolean);
 }
 function why(ev) {
   const inv = {}, sel = {};
@@ -82,19 +96,32 @@ async function count(query) {
   const { c, p, cdp } = await open(query), out = {};
   console.log(`\n${PAGE}${query}: ${await p.evaluate(() => document.querySelectorAll('*').length)} elements`);
   for (const a of ACTIONS) {
-    const R = [], P = [];
+    const R = [], P = [], L = [];
     for (let i = 0; i < REPEATS + 1; i++) {
       await a.ready(p, i); await sleep(900);
-      const ev = await traced(p, cdp, () => a.act(p, i)), each = ev.filter((e) => e.name === 'UpdateLayoutTree').map((e) => e.args.elementCount ?? 0).filter(Boolean);
+      const ev = await traced(p, cdp, () => a.act(p, i)), forced = [], each = passes(ev, forced);
       if (a.after) { await a.after(p); await sleep(500); }
       if (!i) continue;   /* the first run warms up */
-      R.push(each.reduce((x, y) => x + y, 0)); P.push(each.length);
+      R.push(each.reduce((x, y) => x + y, 0)); P.push(each.length); L.push(forced[0]);
       if (WHY != null && a.id.includes(WHY) && i === REPEATS) { console.log('    passes: ' + each.join(' ')); why(ev); }
     }
-    out[a.id] = [med(R), med(P)];
-    console.log(`  ${a.id.padEnd(24)} restyled ${span(R).padEnd(22)} passes ${span(P)}`);
+    out[a.id] = [med(R), med(P), med(L)];
+    console.log(`  ${a.id.padEnd(24)} restyled ${span(R).padEnd(22)} passes ${span(P).padEnd(14)} forced ${span(L)}`);
   }
   await c.close();
+  /* the first opening after the page loads, with the pointer over the page: the scrollbar's fade used to style the whole page on
+     every frame of it (GitHub #54) */
+  const first = 'open the palette first';
+  if (first.includes(ONLY)) {
+    const R = [], P = [], L = [];
+    for (let i = 0; i < Math.min(REPEATS, 3); i++) {
+      const { c, p, cdp } = await open(query); await p.mouse.move(700, 450); await sleep(500);
+      const each = passes(await traced(p, cdp, () => p.keyboard.press('Control+k')), L);
+      R.push(each.reduce((x, y) => x + y, 0)); P.push(each.length); await c.close();
+    }
+    out[first] = [med(R), med(P), med(L)];
+    console.log(`  ${first.padEnd(24)} restyled ${span(R).padEnd(22)} passes ${span(P).padEnd(14)} forced ${span(L)}`);
+  }
   return out;
 }
 async function time() {
@@ -116,7 +143,7 @@ async function time() {
   }
   await c.close();
 }
-const over = (got) => Object.entries(got).flatMap(([id, [r, n]]) => { const b = BUDGET[id]; return !b ? [] : [...(r > b[0] ? [`${id}: ${r} elements restyled, at most ${b[0]}`] : []), ...(n > b[1] ? [`${id}: ${n} style passes, at most ${b[1]}`] : [])]; });
+const over = (got) => Object.entries(got).flatMap(([id, [r, n, l]]) => { const b = BUDGET[id]; return !b ? [] : [...(r > b[0] ? [`${id}: ${r} elements restyled, at most ${b[0]}`] : []), ...(n > b[1] ? [`${id}: ${n} style passes, at most ${b[1]}`] : []), ...(l > b[2] ? [`${id}: ${l} forced layouts, at most ${b[2]}`] : [])]; });
 
 let fail = 0;
 const good = over(await count(''));

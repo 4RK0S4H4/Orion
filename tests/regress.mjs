@@ -76,6 +76,46 @@ const browser = await pw[browserName].launch();
   say(errs.length === 0, `no page errors ${errs.join('; ')}`);
 }
 
+/* ---- table: changes made together draw once (GitHub #56); a scroll never measures the rows it has just written (#55) ---- */
+{
+  console.log('table: one draw for changes made together, no measuring of rows just written');
+  const page = await (await browser.newContext({ viewport: { width: 1280, height: 800 } })).newPage();
+  await Q.arm(page); await page.goto(`${ORIGIN}/components/table/table.html`, { waitUntil: 'load' });
+  await Q.quiet(page);
+  const r = await page.evaluate(async () => {
+    const el = document.getElementById('specimens'), t = S4.table(el), out = {}, frame = () => new Promise((f) => requestAnimationFrame(() => setTimeout(f)));
+    const mk = (n) => Array.from({ length: n }, (_, i) => ({ id: i + 1, catalogue: 'NH-' + i, taxon: 'T' + i, family: 'F' + i % 3, collector: 'C '.repeat(1 + i % 40), year: 1900, status: 'In Store', count: 1, drawer: 'D' }));
+    let views = 0, shown = null; const hear = (e) => { if (e.detail.type === 'view') { views++; shown = e.detail.count; } }; el.addEventListener('s4-change', hear);
+    t.group(null); t.sort(null); await frame(); views = 0;
+    const rows = mk(400); t.setRows(rows); t.filter((x) => x.id <= 100); t.group(null); t.sort('year', 'ascending');
+    out.atOnce = views; await frame(); out.views = views; out.shown = shown;
+    views = 0; t.group(null); await frame(); out.again = views;
+    views = 0; t.group('family'); await frame(); t.group('family'); await frame(); out.same = views; t.group(null); await frame();
+    /* what an app reads right after a call is the new state: the view, the drawn rows, and the page itself after now() */
+    t.filter((x) => x.id > 398); out.read = t.view.length; t.filter((x) => x.id === 7); if (t.now) t.now(); out.dom = el.querySelectorAll('tbody tr[data-id]').length;
+    t.filter(null); await frame(); await frame(); await frame();
+    /* #55: a row read in the same frame that put it in the page makes the browser lay the page out for it */
+    let now = 0, bad = 0, on = true; (function tick() { now++; if (on) requestAnimationFrame(tick); })();
+    const put = Node.prototype.insertBefore, box = Element.prototype.getBoundingClientRect;
+    Node.prototype.insertBefore = function (n) { if (n.tagName === 'TR') n.__at = now; return put.apply(this, arguments); };
+    Element.prototype.getBoundingClientRect = function () { if (this.tagName === 'TR' && this.__at === now) bad++; return box.apply(this, arguments); };
+    const wrap = el.closest('.s4-table-wrap'), first = el.querySelector('tbody tr[data-id]').dataset.id;
+    for (let i = 0; i < 12; i++) { wrap.scrollTop += 200; await frame(); await frame(); }
+    out.moved = el.querySelector('tbody tr[data-id]').dataset.id !== first; out.bad = bad;
+    on = false; Node.prototype.insertBefore = put; Element.prototype.getBoundingClientRect = box;
+    /* and the heights are still learnt: the last row ends where the scroller does */
+    wrap.scrollTop = 1e7; for (let i = 0; i < 5; i++) await frame(); wrap.scrollTop = 1e7; for (let i = 0; i < 5; i++) await frame();
+    const last = [...el.querySelectorAll('tbody tr[data-id]')].pop(); out.last = +last.dataset.id;
+    el.removeEventListener('s4-change', hear); return out;
+  });
+  say(r.views === 1 && r.shown === 100, `setRows, filter, group and sort together draw once (${r.views} draws, ${r.shown} rows)`);
+  say(r.again === 0 && r.same === 1, `grouping by what it is grouped by already draws nothing (${r.again}, ${r.same})`);
+  say(r.read === 2 && r.dom === 1, `the view is right as soon as it is read (${r.read}), the page after now() (${r.dom})`);
+  say(r.moved && r.bad === 0, `scrolling never measures a row in the frame that wrote it (${r.bad} reads)`);
+  say(r.last === 400, `the scroller ends on the last row (${r.last})`);
+  await page.context().close();
+}
+
 /* ---- views: popstate after S4.app.go ---- */
 {
   console.log('views: Back asked for, then S4.app.go before the popstate');

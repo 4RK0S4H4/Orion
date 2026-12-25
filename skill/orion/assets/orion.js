@@ -50,23 +50,24 @@
   var NAV_KEY = /^(Tab|Escape|Enter| |Arrow\w+|Home|End|PageUp|PageDown|F6)$/, lastPointer = -1e9;
   /* an attribute on <html> or el: written only when it changes, removed for no value */
   function put(k, v, el) { el = el || root; if (!v) el.removeAttribute(k); else if (el.getAttribute(k) !== v) el.setAttribute(k, v); }
-  function ring(v) { put('data-s4-input', v); put('data-s4-ring', v, document.activeElement); }   /* data-s4-ring: the same word on the element that has the focus (base.css) */
+  function ring(v) { put('data-s4-input', v); put('data-s4-focused', v, document.activeElement); }   /* data-s4-focused: the same word on the element that has the focus (base.css) */
   if (!window.__s4input) {
     window.__s4input = 1;
     document.addEventListener('keydown', function (e) { if (NAV_KEY.test(e.key) || ((e.metaKey || e.ctrlKey) && e.key.length === 1)) ring('key'); }, true);
     document.addEventListener('pointerdown', function () { lastPointer = Date.now(); ring('pointer'); }, true);
-    document.addEventListener('focusin', function (e) { put('data-s4-focus', Date.now() - lastPointer < 800 ? 'pointer' : 'key'); put('data-s4-ring', root.getAttribute('data-s4-input'), e.target); }, true);
-    document.addEventListener('focusout', function (e) { put('data-s4-ring', 0, e.target); }, true);
+    document.addEventListener('focusin', function (e) { put('data-s4-focus', Date.now() - lastPointer < 800 ? 'pointer' : 'key'); put('data-s4-focused', root.getAttribute('data-s4-input'), e.target); }, true);
+    document.addEventListener('focusout', function (e) { put('data-s4-focused', 0, e.target); }, true);
   }
 
   /* a modal dialog or panel locks the page behind it (decision 0127, base.css): data-s4-modal on <html> while one is open,
      "page", or "window" in a desktop window (which keeps no scrollbar room). Watched by the open attribute, so a dialog an app
      opens with its own showModal() locks too; not html:has(dialog:modal), which put the whole page under every :has() change
      and restyled about a hundred elements a tap (0126) */
-  new MutationObserver(function () {
+  function modal() {
     var v = document.querySelector('dialog:modal') ? document.querySelector('body > .s4-app[data-window]') ? 'window' : 'page' : null;
     put('data-s4-modal', v);
-  }).observe(root, { attributes: true, subtree: true, attributeFilter: ['open'] });
+  }
+  new MutationObserver(modal).observe(root, { attributes: true, subtree: true, attributeFilter: ['open'] });
 
   var layoutFns = [], layoutQueued = false;
   function layoutChanged() {
@@ -77,6 +78,15 @@
   /* and when a face arrives (issue 200): Safari laid a FAB's label out in a narrower face first, measured it there, and
      kept the measure after Inter came */
   document.fonts.ready.then(layoutChanged); document.fonts.addEventListener('loadingdone', layoutChanged);
+
+  /* ---------- read everything, then write everything (decision 0138) ----------
+     S4.util.measure(look): look reads sizes and returns a function that writes. Every look asked for before the next frame runs
+     at its start, when the page is still laid out as last drawn, then every write; so many parts cost one layout, not one
+     each. The same look asked for twice runs once; one a write asks for runs in the frame after. */
+  var looks = [], looking = 0;
+  function measure(look) { if (looks.indexOf(look) < 0) looks.push(look); looking = looking || requestAnimationFrame(lookNow); }
+  function safe(f) { try { return f && f(); } catch (e) { console.error('S4', e); } }   /* one part's failure never stops the rest */
+  function lookNow() { var l = looks; looks = []; looking = 0; l.map(safe).forEach(safe); }
 
   /* ---------- small utilities ---------- */
   S4.util = {
@@ -144,7 +154,8 @@
       var a = s - w, l = rtl ? 0 : a, d = rtl ? -a : a, t = function (n, x, y) { return ';--_w' + n + ':' + x + 'px ' + y + 'px'; };
       return '--_ws:' + s + 'px;--_wh:' + h + 'px;--_wy:' + y + 'px' + t(0, x - l, y + h - s) + t(1, d, 0) + t(2, 0, s - h) + t(3, -d, 0) + t(4, l - x, -y);
     },
-    /* each component instance is wired once */
+    measure: measure,
+    modal: modal,   /* called by the dialog script with showModal(), so the lock is part of the same style pass */
     once: function (el, key) { var k = 's4' + key; if (el.dataset[k]) return false; el.dataset[k] = '1'; return true; },
     all: function (scope, sel) { var out = [].slice.call(scope.querySelectorAll ? scope.querySelectorAll(sel) : []); if (scope.matches && scope.matches(sel)) out.unshift(scope); return out; }
   };
@@ -194,13 +205,27 @@
   /* ---------- motion ---------- */
   var reduce = matchMedia('(prefers-reduced-motion: reduce)');
   /* Orion's springs are --s4-motion-spring-*, the --md-sys-motion-spring-* */
-  var SPRING_TOKEN = function (n) { return (S4.util.css('--s4-motion-spring-' + n + '-duration') ? '--s4-motion-spring-' : '--md-sys-motion-spring-') + n; };
+  var SPRING_TOKEN = function (n) { return (token('--s4-motion-spring-' + n + '-duration') ? '--s4-motion-spring-' : '--md-sys-motion-spring-') + n; };
+  /* a motion token's value, read once: reading a computed style makes the browser style the whole page first, and one click
+     did it for every spring (0138). Read again after a theme change, a class, a style or a dial on <html>, a stylesheet that
+     comes later, and per energy (motion.css: the one thing that changes a motion token in a region) */
+  var tokens = {}, watch = new MutationObserver(forget);
+  function forget() { tokens = {}; }
+  watch.observe(root, { attributes: true, attributeFilter: ['class', 'style', 'data-motion', 'data-energy'] }); watch.observe(document.head, { childList: true, subtree: true, characterData: true });
+  addEventListener('load', forget, true); reduce.addEventListener('change', forget);
+  function token(name, el) {
+    if (watch.takeRecords().length) forget();
+    var e = (el || root).closest('[data-energy]'), k = name + (e ? e.getAttribute('data-energy') : '') + reduce.matches, v = tokens[k];
+    if (v == null) { v = S4.util.css(name, el); if (document.readyState === 'complete') tokens[k] = v; }
+    return v;
+  }
   S4.motion = {
+    token: token,
     /* { duration (ms), easing } for a spring name: fast-spatial, spatial, slow-spatial, fast-effects, effects, slow-effects, *-calm */
     spring: function (name) {
-      var t = SPRING_TOKEN(name), d = parseFloat(S4.util.css(t + '-duration')) || 0;
+      var t = SPRING_TOKEN(name), d = parseFloat(token(t + '-duration')) || 0;
       if (!/effects/.test(name) && S4.motion.reduced()) d = 0;
-      return { duration: d, easing: S4.util.css(t) || 'ease' };
+      return { duration: d, easing: token(t) || 'ease' };
     },
     reduced: function () { return reduce.matches || root.dataset.motion === 'reduced'; },
     /* el.animate with a spring; resolves when done. opts may override fill, delay, direction. */
@@ -783,10 +808,8 @@
     return M.reduced() ? 0 : Math.round(px * (ENERGY[energy(el)] || 1) * 10) / 10;
   }
   /* a pattern token ("<duration> <easing>") as WAAPI timing, read where the element is (so its energy applies) */
-  var memo;   /* each token is read once a task: in an app every computed style read lays the page out first (issue 24) */
   function timing(el, name, opts) {
-    if (!memo) { memo = {}; Promise.resolve().then(function () { memo = 0; }); }
-    var k = name + energy(el), v = memo[k] || (memo[k] = S4.util.css('--s4-motion-' + name, el)), i = v.indexOf(' ');
+    var v = M.token('--s4-motion-' + name, el), i = v.indexOf(' ');
     var o = { duration: parseFloat(v) || 0, easing: v.slice(i + 1) || 'ease', fill: 'both' };   /* spatial springs are 0ms under reduced motion (tokens.css) */
     for (var k in opts) o[k] = opts[k];
     return o;
@@ -845,11 +868,14 @@
     cs = getComputedStyle(el);
     var bf = cs.backdropFilter || cs.webkitBackdropFilter || 'none';
     if (/^(transparent|rgba\(0, 0, 0, 0\))$/.test(cs.backgroundColor) && bf === 'none') return false;
+    /* everything it reads, before the first write (0138) */
+    var bg = cs.backgroundColor, line = cs.boxShadow, still = cs.position === 'static', fits = el.scrollHeight <= el.clientHeight + 1 && el.scrollWidth <= el.clientWidth + 1;
+    el._s4grab = getComputedStyle(el, '::before').content !== 'none';   /* a panel's grabber comes and goes with its glass */
     el._s4keep = {}; KEEP.forEach(function (p) { el._s4keep[p] = st.getPropertyValue(p); });
-    st.setProperty('--_emerge-bg', cs.backgroundColor); st.setProperty('--_emerge-line', cs.boxShadow); st.setProperty('--_emerge-filter', bf);
+    st.setProperty('--_emerge-bg', bg); st.setProperty('--_emerge-line', line); st.setProperty('--_emerge-filter', bf);
     /* the overshoot runs past the box: a box that clips (a menu that can scroll) lets it show while nothing in it overflows */
-    if (el.scrollHeight <= el.clientHeight + 1 && el.scrollWidth <= el.clientWidth + 1) st.overflow = 'visible';
-    if (cs.position === 'static') st.position = 'relative';
+    if (fits) st.overflow = 'visible';
+    if (still) st.position = 'relative';
     KEEP.slice(0, 4).forEach(function (p, i) { st.setProperty(p, i ? 'none' : 'transparent'); });
     el.setAttribute(ON, '');
     return true;
@@ -877,7 +903,7 @@
       list = el.children;
     }
     list = el._s4parts = [].slice.call(list);
-    var wait80 = parseFloat(S4.util.css('--s4-motion-emerge-delay', el)) || 80, glass, both = open || ls;
+    var wait80 = parseFloat(M.token('--s4-motion-emerge-delay', el)) || 80, glass, both = open || ls;
     /* opening, the layer grows at once and the content waits; leaving, the surface keeps its own glass, standing still,
        until its words have faded, then hands it to the layer (issue 202: in WebKit a moving backdrop-filter layer stopped
        drawing and left the words on the page) */
@@ -889,7 +915,7 @@
         el.style.setProperty('--_emerge-origin', c.origin);
         if (!M.reduced()) lay([{ transform: ls ? ls.transform : open ? c.small : 'none' }, { transform: open ? 'none' : c.small }], open ? 'emerge' : 'emerge-calm', 0);
         var f = [{ opacity: ls ? ls.opacity : +!open }, { opacity: +open }], d = both ? 0 : wait80; lay(f, 'state', d);
-        if (getComputedStyle(el, '::before').content !== 'none') lay(f, 'state', d, '::before');   /* a panel's grabber comes and goes with its glass */
+        if (el._s4grab) lay(f, 'state', d, '::before');
       }
       return anims;
     }
@@ -959,7 +985,7 @@
   /* ---------- enter: one view arriving on its own (the second half of a switch) ---------- */
   function enter(el, dir, opts) {
     var now = begin(el);
-    var dist = !dir ? 0 : travel(el, (opts && opts.distance) || parseFloat(S4.util.css('--s4-motion-pattern-shared-axis-distance')) || 30);
+    var dist = !dir ? 0 : travel(el, (opts && opts.distance) || parseFloat(M.token('--s4-motion-pattern-shared-axis-distance')) || 30);
     var d = dist * (dir < 0 ? -1 : 1) * (getComputedStyle(el).direction === 'rtl' ? -1 : 1);
     var t = track(el, el.animate([{ transform: now ? now.transform : 'translateX(' + d + 'px)' }, { transform: 'none' }], timing(el, 'switch')));   /* Switch rides the ink spring (0091) */
     var o = track(el, el.animate([{ opacity: now ? now.opacity : 0 }, { opacity: 1 }], timing(el, 'switch-fade')));
@@ -1001,7 +1027,7 @@
     along = (along || []).filter(Boolean);
     (state.anims || []).forEach(function (a) { a.cancel(); });
     state.anims = [];
-    var dist = travel(to || from, parseFloat(S4.util.css('--s4-motion-pattern-shared-axis-distance')) || 0);
+    var dist = travel(to || from, parseFloat(M.token('--s4-motion-pattern-shared-axis-distance')) || 0);
     var d = dist * (dir < 0 ? -1 : 1) * (to && getComputedStyle(to).direction === 'rtl' ? -1 : 1);
     return new Promise(function (resolve) {
       var enter = function () {
@@ -1051,9 +1077,12 @@
      not the same words around new numbers swaps instead. Both land as plain text; out of sight, or under reduced motion
      for roll, the text is simply written. roll(el, value, shown) and swap(el, text, from, shown): shown (optional) says whether el is on screen, read by a caller that changes
      many at once (the site's keymap rolls 47 keys), so it reads them all before the first write instead of one layout each (issue 24). */
-  function land(el, to, ms) {
-    el._s4to = to;
-    clearTimeout(el._s4land); el._s4land = setTimeout(function () { if (el._s4to === to) { el.textContent = to; el.removeAttribute('data-s4-rolling'); } }, ms + 40);
+  /* only Orion's own parts turn into plain text: what the app wrote in the meantime stays as it wrote it (0138) */
+  function land(el, ms) {
+    clearTimeout(el._s4land); el._s4land = setTimeout(function () {
+      el.querySelectorAll('[data-from][data-s4-skip]').forEach(function (p) { p.replaceWith(p.textContent); });
+      el.normalize(); el.removeAttribute('data-s4-rolling');
+    }, ms + 40);
   }
   function part(cls, from, to) { var s = document.createElement('span'); s.appendChild(document.createElement('span')).textContent = to; s.className = cls; s.setAttribute('data-s4-skip', ''); s.setAttribute('data-from', from); return s; }
   function swap(el, to, from, v) {
@@ -1069,16 +1098,16 @@
     }
     to = String(to); from = from == null ? el.textContent : from;
     if (from === to && el.textContent === to) return;   /* the same words: leave a running swap alone */
-    if (from === to || !from || off) { el._s4to = to; el.textContent = to; return; }   /* words appearing from none are not a swap */
+    if (from === to || !from || off) { el.textContent = to; return; }   /* words appearing from none are not a swap */
     el.removeAttribute('data-s4-rolling'); el.textContent = ''; el.appendChild(part('s4-swap', from, to));
-    land(el, to, t.duration);
+    land(el, t.duration);
   }
   var NUM = /(\d(?:[\d.,]*\d)?)/;
   function roll(el, value, v) {
-    var to = String(value), from = el._s4to != null ? el._s4to : el.textContent, a = from.split(NUM), b = to.split(NUM), n = function (x) { return parseFloat(x.replace(/[^\d.-]/g, '')); };
+    var to = String(value), from = el.textContent, a = from.split(NUM), b = to.split(NUM), n = function (x) { return parseFloat(x.replace(/[^\d.-]/g, '')); };
     if (from !== to && (a.length !== b.length || a.some(function (p, i) { return !(i % 2) && p !== b[i]; }))) return swap(el, to, from, v);
-    if (from === to && el._s4to === to) return;   /* already there, or rolling there */
-    if (from === to || M.reduced() || !(v == null ? el.getClientRects().length : v)) { el._s4to = to; el.textContent = to; return; }
+    if (from === to) return;   /* already there, or rolling there (its text is the new words from the first frame) */
+    if (M.reduced() || !(v == null ? el.getClientRects().length : v)) { el.textContent = to; return; }
     var dir = n(to) < n(from) ? 'down' : 'up', f = document.createDocumentFragment(), q = '';
     b.forEach(function (p, i) {
       var o = i % 2 ? a[i] : p, k = Math.max(o.length, p.length), x, y;
@@ -1090,7 +1119,7 @@
     });
     f.append(q);
     el.setAttribute('data-s4-rolling', ''); el.textContent = ''; el.appendChild(f);
-    land(el, to, timing(el, 'switch-fade').duration);
+    land(el, timing(el, 'switch-fade').duration);
   }
 
   /* how long a named spring runs, for things that are timed but are not a transition (a number counting up) */
@@ -4921,27 +4950,33 @@ S4.register('accordion', function (scope) {
       cue = wrap._s4cue = document.createElement('div'); cue.className = 's4-table-cue'; cue.setAttribute('aria-hidden', 'true');
       cue.innerHTML = '<span data-side="start"></span><span data-side="end"></span>';
       wrap.insertBefore(cue, wrap.firstChild); ringOf(wrap);
-      var raf = 0, run = function () { raf = 0; edgesOf(wrap); };
-      var later = function () { if (!raf) raf = requestAnimationFrame(run); };
+      var later = function () { S4.util.measure(edgeLook(wrap)); };
       wrap.addEventListener('scroll', later, { passive: true });
       if (window.ResizeObserver) { var ro = new ResizeObserver(later); ro.observe(wrap); var t = wrap.querySelector('table'); if (t) ro.observe(t); }
       if (S4.util.onLayoutChange) S4.util.onLayoutChange(later);
     }
-    edgesOf(wrap);
+    edgeLook(wrap)()();
   }
-  function edgesOf(w) {
-    /* a reserved scrollbar gutter can stop the scroll that much short of scrollWidth - clientWidth (Chromium with
-       scrollbar-gutter: stable): the end counts as reached within the gutter */
-    var x = Math.abs(w.scrollLeft), max = w.scrollWidth - w.clientWidth, gutter = Math.max(0, w.offsetWidth - w.clientWidth - 2 * w.clientLeft);
-    var start = max > 1 && x > 1, end = max > 1 && x < max - 1 - gutter;
-    if (w.hasAttribute('data-scrolled-start') !== start) w.toggleAttribute('data-scrolled-start', start);
-    if (w.hasAttribute('data-scrolled-end') !== end) w.toggleAttribute('data-scrolled-end', end);
-    if (!w._s4cue || (!start && !end)) return;
-    /* the fades sit inside the pinned columns: their widths, and the height they cover */
-    var t = w.querySelector('table'), head = t && t.tHead && t.tHead.rows[t.tHead.rows.length - 1], ps = 0, pe = 0;
-    if (head) slice(head.cells).forEach(function (th) { if (th.hidden || !th.hasAttribute('data-pin')) return; var wd = th.getBoundingClientRect().width; if (th.getAttribute('data-pin') === 'end') pe += wd; else ps += wd; });
-    var h = Math.min(w.clientHeight, t ? t.getBoundingClientRect().height : w.clientHeight);
-    w.style.setProperty('--_cue-start', ps + 'px'); w.style.setProperty('--_cue-end', pe + 'px'); w.style.setProperty('--_cue-h', h + 'px');
+  /* one per wrap: reads which side has more, returns the writes (S4.util.measure) */
+  function edgeLook(w) {
+    return w._s4edges || (w._s4edges = function () {
+      /* a reserved scrollbar gutter can stop the scroll that much short of scrollWidth - clientWidth (Chromium with
+         scrollbar-gutter: stable): the end counts as reached within the gutter */
+      var x = Math.abs(w.scrollLeft), max = w.scrollWidth - w.clientWidth, gutter = Math.max(0, w.offsetWidth - w.clientWidth - 2 * w.clientLeft);
+      var start = max > 1 && x > 1, end = max > 1 && x < max - 1 - gutter, cue = w._s4cue, css;
+      if (cue && (start || end)) {
+        /* the fades sit inside the pinned columns: their widths, and the height they cover (on the cue, not the wrap: a
+           property the wrap hands down restyled every cell) */
+        var t = w.querySelector('table'), head = t && t.tHead && t.tHead.rows[t.tHead.rows.length - 1], ps = 0, pe = 0;
+        if (head) slice(head.cells).forEach(function (th) { if (th.hidden || !th.hasAttribute('data-pin')) return; var wd = th.getBoundingClientRect().width; if (th.getAttribute('data-pin') === 'end') pe += wd; else ps += wd; });
+        css = '--_cue-start:' + ps + 'px;--_cue-end:' + pe + 'px;--_cue-h:' + Math.min(w.clientHeight, t ? t.getBoundingClientRect().height : w.clientHeight) + 'px';
+      }
+      return function () {
+        if (w.hasAttribute('data-scrolled-start') !== start) w.toggleAttribute('data-scrolled-start', start);
+        if (w.hasAttribute('data-scrolled-end') !== end) w.toggleAttribute('data-scrolled-end', end);
+        if (css && cue._s4css !== css) cue.style.cssText = cue._s4css = css;
+      };
+    });
   }
   S4.tableCue = cueOf;
   /* data-s4-picking on the table, "true" while any row is checked (table.css: every box shows in full), "false" while none is */
@@ -5011,19 +5046,19 @@ S4.register('accordion', function (scope) {
       this.wrap.addEventListener('scroll', function () { self.edges(); }, { passive: true });
       /* laid out in the next frame, not inside the observer: a layout that changes the wrap's size from within its own
          notification looped WebKit's ResizeObserver on paper (issue 124) */
-      var raf = 0;
-      if (window.ResizeObserver) new ResizeObserver(function () { if (!raf) raf = requestAnimationFrame(function () { raf = 0; self.layout(); self.edges(); }); }).observe(this.wrap);   /* the cue reads the widths just laid out */
+      if (window.ResizeObserver) new ResizeObserver(function () { S4.util.measure(look); }).observe(this.wrap);
     }
-    requestAnimationFrame(function () { self.layout(); });
+    var look = function () { return self.look(); };
+    S4.util.measure(look);
   }
   Columns.prototype = {
     visible: function () { return this.cols.filter(function (c) { return !c.hidden && !c.folded; }); },
     /* column priority (decision 0083): with less room than the columns need, the lowest-priority columns fold away (the
        highest data-priority first) until the rest fit; a pinned column, one without a priority and one the person chose to
        keep never fold. Only a data table folds (its rows are drawn from the visible columns). Returns whether it changed. */
-    fold: function () {
+    fold: function (room) {
       if (!this.table._s4data || !this.wrap) return false;
-      var room = this.wrap.clientWidth, shown = this.cols.filter(function (c) { return !c.hidden; });
+      var shown = this.cols.filter(function (c) { return !c.hidden; });
       var total = shown.reduce(function (a, c) { return a + (c.width || 0); }, 0), out = new Set();
       shown.filter(function (c) { return c.prio && !c.pin && !c.keep && c.width; })
         .sort(function (a, b) { return b.prio - a.prio || b.index - a.index; })
@@ -5062,42 +5097,51 @@ S4.register('accordion', function (scope) {
       store(this.key, o);
     },
     min: function (c) { return c.kind === 'field' ? Math.max(64, textWidth([c.label], c.th) * 0.5 + 48) : 0; },
-    /* measure the widths the browser chose once, then hold them: table-layout fixed from here on */
-    layout: function () {
+    layout: function () { this.look()(); },
+    /* measure the widths the browser chose once, then hold them: table-layout fixed from here on. Reads first, returns the
+       writes (S4.util.measure) */
+    look: function () {
+      var self = this, table = !!this.wrap && getComputedStyle(this.table).display === 'table', room = table && this.wrap.clientWidth;
+      var chose = room && !this.measured && !this.table._s4data && this.visible().map(function (c) { return c.width || c.th.getBoundingClientRect().width; });
+      return function () { self.lay(table, room, chose); };
+    },
+    lay: function (table, room, chose) {
       var t = this.table, self = this, vis = this.visible();
-      if (!this.wrap || getComputedStyle(t).display !== 'table') {
+      if (!table) {
         /* stacked rows (a phone) show every field: nothing is folded */
         if (this.cols.some(function (c) { return c.folded; })) { this.cols.forEach(function (c) { c.folded = false; c.th.hidden = c.hidden; c.th.removeAttribute('data-s4-folded'); }); t.removeAttribute('data-s4-folding'); if (this.onChange) this.onChange('fold'); }
         t.removeAttribute('data-fixed'); return;
       }
-      if (!this.wrap.clientWidth) return;   /* not on screen (a view not shown yet): measure when it shows (the wrap's ResizeObserver) */
+      if (!room) return;   /* not on screen (a view not shown yet): measure when it shows (the wrap's ResizeObserver) */
       if (t._s4data && !t._s4data.sized) return;   /* a data table takes its first widths from its data */
       if (!this.measured) {
-        var w = vis.map(function (c) { return c.width || c.th.getBoundingClientRect().width; });
+        var w = chose || vis.map(function (c) { return c.width || c.th.getBoundingClientRect().width; });
         vis.forEach(function (c, i) { c.width = Math.max(self.min(c), Math.ceil(w[i]));   /* never round a column below its text: the last letter would wrap */ });
         this.measured = true;
       }
-      if (this.fold()) { vis = this.visible(); if (this.onChange) this.onChange('fold'); }
+      if (this.fold(room)) { vis = this.visible(); if (this.onChange) this.onChange('fold'); }
       /* the fill column takes what is left when the columns are narrower than the table */
       var fill = vis.filter(function (c) { return c.th.hasAttribute('data-fill'); })[0] || vis.filter(function (c) { return c.th.hasAttribute('data-primary'); })[0] || vis.filter(function (c) { return c.kind === 'field' && !c.pin; })[0];
-      var total = vis.reduce(function (a, c) { return a + c.width; }, 0), room = this.wrap.clientWidth;
+      var total = vis.reduce(function (a, c) { return a + c.width; }, 0);
       var extra = Math.max(0, room - total);
-      var html = vis.map(function (c) { return '<col style="width:' + (c.width + (c === fill ? extra : 0)) + 'px">'; }).join('');
-      if (this.colgroup.innerHTML !== html) this.colgroup.innerHTML = html;
-      t.style.setProperty('--_table-w', (total + extra) + 'px');
-      t.setAttribute('data-fixed', '');
+      var html = vis.map(function (c) { c.is = c.width + (c === fill ? extra : 0); return '<col style="width:' + c.is + 'px">'; }).join('') + '<!--' + (total + extra) + '-->';
+      if (this.html !== html || !t.hasAttribute('data-fixed')) {   /* the same widths: nothing to write, nothing to lay out */
+        this.colgroup.innerHTML = this.html = html;
+        t.style.setProperty('--_table-w', (total + extra) + 'px');
+        t.setAttribute('data-fixed', '');
+      }
       this.pins();
       if (this.onLayout) this.onLayout();
     },
-    /* pinned offsets from the real widths: one read of the pinned headers, one write of variables */
+    /* pinned offsets from the widths just given (a fixed table keeps them, so nothing is read back) */
     pins: function () {
       var t = this.table, vis = this.visible(), at = 0, i, starts = [], ends = [];
       for (i = 0; i < vis.length && vis[i].pin === 'start'; i++) starts.push(vis[i]);
       for (i = vis.length - 1; i >= 0 && vis[i].pin === 'end'; i--) ends.push(vis[i]);
-      var ws = starts.concat(ends).map(function (c) { return c.th.getBoundingClientRect().width; });
-      starts.forEach(function (c, k) { t.style.setProperty('--s4-pin-' + c.field, at + 'px'); c.th.style.setProperty('--_pin-at', at + 'px'); at += ws[k]; });
+      var set = function (c) { var v = at + 'px'; if (c.at !== v) { c.at = v; t.style.setProperty('--s4-pin-' + c.field, v); c.th.style.setProperty('--_pin-at', v); } at += c.is; };
+      starts.forEach(set);
       at = 0;
-      ends.forEach(function (c, k) { t.style.setProperty('--s4-pin-' + c.field, at + 'px'); c.th.style.setProperty('--_pin-at', at + 'px'); at += ws[starts.length + k]; });
+      ends.forEach(set);
       this.lastStart = starts.length ? starts[starts.length - 1].field : null;
       this.firstEnd = ends.length ? ends[ends.length - 1].field : null;
       this.cols.forEach(function (c) { c.th.toggleAttribute('data-pin-edge', c.field === this.lastStart || c.field === this.firstEnd); }, this);
@@ -5106,7 +5150,7 @@ S4.register('accordion', function (scope) {
       this.edges();
     },
     /* the tonal edge shows only while something is under it */
-    edges: function () { if (this.wrap) edgesOf(this.wrap); },
+    edges: function () { if (this.wrap) S4.util.measure(edgeLook(this.wrap)); },
     style: function (c) {
       return c.pin ? ' data-pin="' + c.pin + '" style="--_pin-at:var(--s4-pin-' + c.field + ',0px)"' + (c.field === this.lastStart || c.field === this.firstEnd ? ' data-pin-edge' : '') : '';
     },
@@ -5243,6 +5287,7 @@ S4.register('accordion', function (scope) {
     count: function (vs) { return vs.length; }
   };
 
+  function paper() { return !!window.matchMedia && matchMedia('print').matches; }
   function Data(table, opts) {
     var self = this;
     this.table = table; this.opts = opts || {};
@@ -5252,14 +5297,14 @@ S4.register('accordion', function (scope) {
     if (table._s4mo) table._s4mo.disconnect();
     this.c = S4.tableColumns(table);
     this.c.texts = function (field) { var col = self.c.col(field), f = formatter(col.th.getAttribute('data-format')); return self.view.map(function (i) { return f(self.rows[i][field]); }); };
-    this.c.onChange = function () { self.draw(true); };
-    this.c.onLayout = function () { if (self.edgeKey !== self.c.edgeKey) { self.edgeKey = self.c.edgeKey; if (self.loaded) self.draw(true); } else self.schedule(); };
+    this.c.onChange = function () { self.known = {}; self.ask(true); };
+    this.c.onLayout = function () { if (self.edgeKey !== self.c.edgeKey) { self.edgeKey = self.c.edgeKey; if (self.loaded) self.ask(true); } self.schedule(); };
     this.idKey = this.opts.id || 'id';
     this.rows = []; this.view = []; this.items = [];
     this.expanded = new Set(); this.collapsed = new Set();
     this.selectModel();
     this.sortBy = null; this.pred = null; this.query = ''; this.groupBy = this.opts.group || table.getAttribute('data-group') || null;
-    this.rendered = new Map(); this.current = 0; this.measuredAt = {};
+    this.rendered = new Map(); this.current = 0; this.known = {};   /* known: each drawn item's height, by its key */
     this.body = table.tBodies[0] || table.appendChild(document.createElement('tbody'));
     this.body.textContent = '';
     this.top = this.spacer(); this.bottom = this.spacer();
@@ -5267,7 +5312,13 @@ S4.register('accordion', function (scope) {
     if (this.wrap) {
       this.wrap.setAttribute('data-virtual', '');
       this.wrap.addEventListener('scroll', function () { self.schedule(); }, { passive: true });
-      if (window.ResizeObserver) new ResizeObserver(function () { self.viewport = 0; self.headH = null; self.measuredAt = {}; self.measuredRow = false; self.schedule(); if (self.headRoving) self.headRove(); }).observe(this.wrap);
+      var wide = 0;
+      if (window.ResizeObserver) new ResizeObserver(function (e) {
+        self.viewport = 0; self.headH = null; var w = e[0].contentRect.width;
+        if (w !== wide) { wide = w; self.known = {}; self.measuredRow = false; }   /* another width wraps the words otherwise */
+        self.schedule(); if (self.headRoving) self.headRove();
+      }).observe(this.wrap);
+      S4.util.onLayoutChange(function () { self.rowH = 0; self.known = {}; self.measuredRow = false; self.headH = null; self.schedule(); });   /* a density, a type size, a face */
     }
     var head = table.tHead && table.tHead.rows[table.tHead.rows.length - 1];
     if (head) head.setAttribute('aria-rowindex', '1');
@@ -5281,6 +5332,8 @@ S4.register('accordion', function (scope) {
     this.hint();
     this.skeletons();
   }
+  /* what a change left to draw is drawn before anything of it is read (ask(), below) */
+  function lazy(name) { Object.defineProperty(Data.prototype, name, { get: function () { this.now(); return this['_' + name]; }, set: function (v) { this['_' + name] = v; } }); }
   Data.prototype = {
     spacer: function () { var tr = document.createElement('tr'); tr.className = 's4-table-spacer'; tr.setAttribute('aria-hidden', 'true'); tr.innerHTML = '<td colspan="99"></td>'; return tr; },
     id: function (row, i) { return row[this.idKey] != null ? String(row[this.idKey]) : String(i); },
@@ -5305,20 +5358,32 @@ S4.register('accordion', function (scope) {
     setRows: function (rows) {
       /* the current row's key is read from the rows it was an index into, before they are replaced (a shorter list used to throw) */
       this.keepKey = this.keepKey !== undefined ? this.keepKey : this.curKey();
-      this.rows = (rows || []).slice(); this.loaded = true;
+      this.rows = (rows || []).slice(); this.loaded = true; this.known = {};
       this.index = {}; for (var i = 0; i < this.rows.length; i++) this.index[this.id(this.rows[i], i)] = i;
       var ids = this.index; this.selected.forEach(function (id) { if (!(id in ids)) this.selected.delete(id); }, this);
       if (this.rows.length && !this.sized) this.size();
-      this.draw(); return this;
+      return this.ask();
     },
-    filter: function (fn) { this.pred = fn || null; this.draw(); return this; },
-    search: function (q, fields) { this.query = String(q || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').trim(); this.searchFields = fields || null; this.draw(); return this; },
+    /* setRows, filter, search, sort and group draw once however many are called together (GitHub #56, decision 0138): after the
+       app's own script, or as soon as anything of the table is read (view, items, a row, the selection); now() draws at once,
+       for a script that reads the page's own rows right after */
+    ask: function (columns) {
+      var self = this; if (columns !== true) this.told = false;
+      if (!this.due) { this.due = true; Promise.resolve().then(function () { self.now(); }); }
+      return this;
+    },
+    now: function () { if (this.due) this.draw(this.told !== false); return this; },
+    filter: function (fn) { this.pred = fn || null; return this.ask(); },
+    search: function (q, fields) { this.query = String(q || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').trim(); this.searchFields = fields || null; return this.ask(); },
     sort: function (field, dir) {
       this.sortBy = field && dir && dir !== 'none' ? { field: field, dir: dir } : null;
       this.c.cols.forEach(function (c) { if (c.th.hasAttribute('aria-sort')) c.th.setAttribute('aria-sort', this.sortBy && c.field === field ? dir : 'none'); }, this);
-      this.draw(); return this;
+      return this.ask();
     },
-    group: function (field) { this.groupBy = field || null; this.collapsed.clear(); this.draw(); return this; },
+    group: function (field) {
+      if ((field || null) === this.groupBy) return this;   /* grouped that way already */
+      this.groupBy = field || null; this.collapsed.clear(); return this.ask();
+    },
     /* indices of the rows that pass the filter and search, in sort order */
     compute: function () {
       var rows = this.rows, pred = this.pred, q = this.query, self = this, view = [];
@@ -5344,30 +5409,34 @@ S4.register('accordion', function (scope) {
     },
     draw: function (columns) {
       if (!this.rows) return;
+      if (this.told === false) columns = false;   /* a change of what is shown is waiting: it is told, whoever draws */
+      this.due = false; this.told = true;
       var keep = this.keepKey !== undefined ? this.keepKey : this.curKey(); this.keepKey = undefined;
       this.compute();
       this.estimate();
       this.heights = new Float64Array(this.items.length);
-      for (var i = 0; i < this.items.length; i++) this.heights[i] = this.est[this.items[i].t];
+      for (var i = 0; i < this.items.length; i++) this.heights[i] = this.known[this.keyOf(this.items[i])] || this.est[this.items[i].t];
       this.dirty = true;
       if (keep) { var at = this.find(keep); this.current = at >= 0 ? at : Math.min(this.current, Math.max(0, this.items.length - 1)); }
       this.rendered.forEach(function (tr) { tr.remove(); }); this.rendered.clear();
       this.table.setAttribute('aria-rowcount', String(this.items.length + 1 + (this.hasTotals() ? 1 : 0)));
       this.totals();
       this.syncAll();
-      this.paint();
+      /* where it was scrolled to when last seen (nothing is read after all this is written), but no lower than the new end */
+      this.offsets();
+      if (this.headH == null) this.paint(); else if (this.wrap) this.put(Math.max(0, Math.min(this.y || 0, this.offs[this.items.length] + this.headH - this.viewport)), this.viewport || innerHeight, this.headH);
       this.announce();
       if (columns !== true) S4.util.emit(this.table, 's4-change', { type: 'view', count: this.view.length, total: this.rows.length });
     },
     /* the key of the current item, or null when there is none or its row is gone (items index the rows of the last draw) */
     curKey: function () {
-      var it = this.items[this.current];
+      var it = this._items[this._current];
       return it && (it.t === 'g' || this.rows[it.i]) ? this.keyOf(it) : null;   /* null, never undefined: undefined means no key is waiting */
     },
     keyOf: function (it) { return it.t === 'g' ? 'g' + it.key : it.t + this.id(this.rows[it.i], it.i); },
     find: function (key) { for (var i = 0; i < this.items.length; i++) if (this.keyOf(this.items[i]) === key) return i; return -1; },
     estimate: function () {
-      var row = parseFloat(S4.util.css('--s4-size-table-row', this.table)) || 52;
+      var row = this.rowH = this.rowH || parseFloat(S4.util.css('--s4-size-table-row', this.table)) || 52;
       this.est = this.est || { r: row, d: row * 3, g: row };
       if (!this.measuredRow) this.est.r = this.est.g = row;
     },
@@ -5395,7 +5464,7 @@ S4.register('accordion', function (scope) {
       });
     },
     /* ---------- painting what is on screen ---------- */
-    schedule: function () { var self = this; if (this.raf) return; this.raf = requestAnimationFrame(function () { self.raf = 0; self.paint(); }); },
+    schedule: function () { var self = this; S4.util.measure(this.looks = this.looks || function () { self.now(); return self.look(); }); },
     offsets: function () {
       if (!this.dirty) return;
       var n = this.items.length, o = this.offs = new Float64Array(n + 1);
@@ -5403,18 +5472,45 @@ S4.register('accordion', function (scope) {
       this.dirty = false;
     },
     at: function (y) { var o = this.offs, lo = 0, hi = this.items.length - 1; while (lo < hi) { var mid = (lo + hi + 1) >> 1; if (o[mid] <= y) lo = mid; else hi = mid - 1; } return Math.max(0, lo); },
-    paint: function () {
+    paint: function () { var put = this.look(); if (put) put(); },
+    /* the reads of one frame: how tall the rows drawn last are (each once a width), where the scroller is, how tall it is and
+       where the body starts in it. Returns the writes. GitHub #55: rows used to be measured in the frame that wrote them,
+       a layout of the page for every step of a scroll; they are now measured in the next one, already laid out */
+    look: function () {
       if (!this.wrap || !this.heights) return;
-      this.offsets();
-      var n = this.items.length, w = this.wrap;
       /* on paper the wrap is not a scroller and grows to hold every row: drawing for that height drew them all (the page a
          million pixels tall, and WebKit's ResizeObserver looping). Paper prints the rows that are drawn (README), so the drawn
          rows stay; a page opened straight into print draws one screenful (issue 124) */
-      var paper = window.matchMedia && matchMedia('print').matches;
-      if (paper && this.rendered.size) return;
-      /* the one read per frame: where the scroller is and how tall it is (and where the body starts in it) */
-      var top = w.scrollTop, h = this.viewport || (this.viewport = paper ? innerHeight : w.clientHeight), headH = this.headH != null ? this.headH : (this.headH = this.body.offsetTop);
-      var y0 = Math.max(0, top - headH), over = 6;
+      var on = paper(), self = this, w = this.wrap;
+      if (on && this.rendered.size) return;
+      var hs = this.heightsNow();
+      var top = this.y = w.scrollTop, h = this.viewport || (this.viewport = on ? innerHeight : w.clientHeight), headH = this.headH != null ? this.headH : (this.headH = this.body.offsetTop);
+      return function () { self.learn(hs); self.put(top, h, headH); };
+    },
+    /* the drawn rows not measured at this width: [index, height] */
+    heightsNow: function () {
+      var out = [], self = this;
+      this.rendered.forEach(function (tr, key) { if (!self.known[key]) out.push([+tr.dataset.n, tr.getBoundingClientRect().height]); });
+      return out;
+    },
+    learn: function (hs) {
+      var self = this, changed = false;
+      hs.forEach(function (r) {
+        var it = self.items[r[0]], hgt = r[1]; if (!hgt || !it) return;
+        self.known[self.keyOf(it)] = hgt;
+        if (it.t !== 'd' && !self.measuredRow) { self.est[it.t] = hgt; self.measuredRow = true; }
+        if (Math.abs(self.heights[r[0]] - hgt) > 0.5) { self.heights[r[0]] = hgt; changed = true; }
+      });
+      if (!changed) return;
+      /* every unmeasured row of the same kind takes the new estimate, so the scrollbar settles at once */
+      if (hs.length > 2) for (var i = 0; i < this.items.length; i++) if (!this.known[this.keyOf(this.items[i])]) this.heights[i] = this.est[this.items[i].t];
+      this.dirty = true;
+      return true;
+    },
+    /* the rows around top, h tall: writes only */
+    put: function (top, h, headH) {
+      var self = this; this.offsets();
+      var n = this.items.length, y0 = Math.max(0, top - headH), over = 6;
       var first = n ? Math.max(0, this.at(y0) - over) : 0, last = n ? Math.min(n - 1, this.at(y0 + h) + over) : -1;
       /* keep the focused row on the page while it is close, so the keyboard never loses its place */
       var a = document.activeElement, ftr = a && this.body.contains(a) && a.closest('tr[data-n]'), fi = ftr ? +ftr.dataset.n : -1;
@@ -5432,23 +5528,9 @@ S4.register('accordion', function (scope) {
       this.first = first; this.last = last;
       this.spacers(n ? this.offs[first] : 0, n && last >= 0 ? this.offs[n] - this.offs[last + 1] : 0);
       this.roving();
-      /* measure what was just drawn, all reads together; only items not measured at this width */
-      var changed = false, self = this, reads = [];
-      this.rendered.forEach(function (tr) { var k = +tr.dataset.n; if (!self.measuredAt[self.keyOf(self.items[k])]) reads.push([tr, k]); });
-      if (reads.length) {
-        var hs = reads.map(function (r) { return r[0].getBoundingClientRect().height; });
-        reads.forEach(function (r, j) {
-          var it = self.items[r[1]], hgt = hs[j]; if (!hgt) return;
-          self.measuredAt[self.keyOf(it)] = 1;
-          if (it.t !== 'd' && !self.measuredRow) { self.est[it.t] = hgt; self.measuredRow = true; }
-          if (Math.abs(self.heights[r[1]] - hgt) > 0.5) { self.heights[r[1]] = hgt; changed = true; }
-        });
-        /* every unmeasured row of the same kind takes the new estimate, so the scrollbar settles at once */
-        if (changed && reads.length > 2) {
-          for (i = 0; i < n; i++) if (!this.measuredAt[this.keyOf(this.items[i])]) this.heights[i] = this.est[this.items[i].t];
-        }
-        if (changed) { this.dirty = true; this.offsets(); this.spacers(this.offs[first], last >= 0 ? this.offs[n] - this.offs[last + 1] : 0); }
-      }
+      /* the first rows at a width tell how tall a row is: read at once, so the scrollbar is right from the first picture */
+      if (fresh.length && !this.measuredRow && this.learn(this.heightsNow())) { this.offsets(); this.spacers(this.offs[first], last >= 0 ? this.offs[n] - this.offs[last + 1] : 0); }
+      if (fresh.length && !this.soon) { this.soon = requestAnimationFrame(function () { self.soon = 0; self.schedule(); }); }   /* their heights are read once this picture is laid out, not before */
       if (fresh.length && this.onPaint) this.onPaint(fresh);
     },
     spacers: function (a, b) {
@@ -5667,7 +5749,7 @@ S4.register('accordion', function (scope) {
       if (open) {
         this.expanded.add(id); this.redraw();
         var d = this.rendered.get('d' + id), body = d && d.querySelector('.s4-table-detail-body');
-        if (body) S4.transition.reveal(body, { open: true }).then(function () { S4.transition.restore(body); body.style.overflow = ''; delete self.measuredAt['d' + id]; self.schedule(); });
+        if (body) S4.transition.reveal(body, { open: true }).then(function () { S4.transition.restore(body); body.style.overflow = ''; delete self.known['d' + id]; self.schedule(); });
       } else {
         var dd = this.rendered.get('d' + id), b2 = dd && dd.querySelector('.s4-table-detail-body');
         var done = function () { self.expanded.delete(id); self.redraw(); };
@@ -5698,6 +5780,7 @@ S4.register('accordion', function (scope) {
         /* the row is drawn again: whatever in it had focus (or is about to: a Tab that is leaving an edited cell) keeps it, on the same cell */
         var fa = document.activeElement, spot = this.focusSpot(fa === document.body || !fa ? this.nextFocus : fa, tr); this.nextFocus = null;
         var fresh = this.make({ t: 'r', i: i }, +tr.dataset.n); tr.replaceWith(fresh); this.rendered.set('r' + id, fresh); this.roving();
+        delete this.known['r' + id]; this.schedule();
         if (spot) this.focusBack(fresh, spot);
       }
       this.totals();
@@ -6017,6 +6100,7 @@ S4.register('accordion', function (scope) {
       live.textContent = ''; setTimeout(function () { live.textContent = text; }, 30);
     }
   };
+  ['view', 'items', 'rendered', 'current'].forEach(lazy);
 
   /* S4.table(el, options) -> the controller (created once per table). el is the table or its wrap. */
   S4.table = function (el, opts) {
@@ -10003,7 +10087,7 @@ S4.register('slider', function (scope) {
       css('--_value', fv = max > min ? (v - min) / (max - min) : 0);
       css('--_steps', steps = Math.max(1, Math.round((max - min) / step)));
       /* the number follows a held thumb; it rolls (0093, calm) only for keys and the exact field; the first drawing is plain */
-      [label, out].forEach(function (e) { if (!e) return; if (e._s4to != null && !s.hasAttribute('data-dragging')) S4.transition.roll(e, fmt(v)); else { e.removeAttribute('data-s4-rolling'); e.textContent = e._s4to = fmt(v); } });
+      [label, out].forEach(function (e) { if (!e) return; if (e._s4said != null && !s.hasAttribute('data-dragging')) S4.transition.roll(e, fmt(v)); else { e.removeAttribute('data-s4-rolling'); e.textContent = e._s4said = fmt(v); } });
       if (exact && document.activeElement !== exact) exact.value = exact.type === 'number' ? input.value : Number(input.value).toLocaleString();
       if (s.dataset.prefix || s.dataset.suffix) input.setAttribute('aria-valuetext', fmt(v));
     };
@@ -10862,7 +10946,7 @@ S4.register('skeleton', function (scope) {
     d._s4prev = document.activeElement && document.activeElement !== document.body ? document.activeElement : null;   /* what had focus, for the way back */
     d._s4modeless = modeless(d);
     /* the attribute, not show(): show() would put the cursor in the panel's first field (decision 0049) */
-    if (d._s4modeless) { d.setAttribute('open', ''); d.setAttribute('aria-modal', 'false'); } else { d.removeAttribute('aria-modal'); d.showModal(); }
+    if (d._s4modeless) { d.setAttribute('open', ''); d.setAttribute('aria-modal', 'false'); } else { d.removeAttribute('aria-modal'); d.showModal(); S4.util.modal(); }
     mark(d);
     S4.transition.restore(d);
     var hung = place(d);

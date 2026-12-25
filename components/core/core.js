@@ -47,23 +47,24 @@
   var NAV_KEY = /^(Tab|Escape|Enter| |Arrow\w+|Home|End|PageUp|PageDown|F6)$/, lastPointer = -1e9;
   /* an attribute on <html> or el: written only when it changes, removed for no value */
   function put(k, v, el) { el = el || root; if (!v) el.removeAttribute(k); else if (el.getAttribute(k) !== v) el.setAttribute(k, v); }
-  function ring(v) { put('data-s4-input', v); put('data-s4-ring', v, document.activeElement); }   /* data-s4-ring: the same word on the element that has the focus (base.css) */
+  function ring(v) { put('data-s4-input', v); put('data-s4-focused', v, document.activeElement); }   /* data-s4-focused: the same word on the element that has the focus (base.css) */
   if (!window.__s4input) {
     window.__s4input = 1;
     document.addEventListener('keydown', function (e) { if (NAV_KEY.test(e.key) || ((e.metaKey || e.ctrlKey) && e.key.length === 1)) ring('key'); }, true);
     document.addEventListener('pointerdown', function () { lastPointer = Date.now(); ring('pointer'); }, true);
-    document.addEventListener('focusin', function (e) { put('data-s4-focus', Date.now() - lastPointer < 800 ? 'pointer' : 'key'); put('data-s4-ring', root.getAttribute('data-s4-input'), e.target); }, true);
-    document.addEventListener('focusout', function (e) { put('data-s4-ring', 0, e.target); }, true);
+    document.addEventListener('focusin', function (e) { put('data-s4-focus', Date.now() - lastPointer < 800 ? 'pointer' : 'key'); put('data-s4-focused', root.getAttribute('data-s4-input'), e.target); }, true);
+    document.addEventListener('focusout', function (e) { put('data-s4-focused', 0, e.target); }, true);
   }
 
   /* a modal dialog or panel locks the page behind it (decision 0127, base.css): data-s4-modal on <html> while one is open,
      "page", or "window" in a desktop window (which keeps no scrollbar room). Watched by the open attribute, so a dialog an app
      opens with its own showModal() locks too; not html:has(dialog:modal), which put the whole page under every :has() change
      and restyled about a hundred elements a tap (0126) */
-  new MutationObserver(function () {
+  function modal() {
     var v = document.querySelector('dialog:modal') ? document.querySelector('body > .s4-app[data-window]') ? 'window' : 'page' : null;
     put('data-s4-modal', v);
-  }).observe(root, { attributes: true, subtree: true, attributeFilter: ['open'] });
+  }
+  new MutationObserver(modal).observe(root, { attributes: true, subtree: true, attributeFilter: ['open'] });
 
   var layoutFns = [], layoutQueued = false;
   function layoutChanged() {
@@ -74,6 +75,15 @@
   /* and when a face arrives (issue 200): Safari laid a FAB's label out in a narrower face first, measured it there, and
      kept the measure after Inter came */
   document.fonts.ready.then(layoutChanged); document.fonts.addEventListener('loadingdone', layoutChanged);
+
+  /* ---------- read everything, then write everything (decision 0138) ----------
+     S4.util.measure(look): look reads sizes and returns a function that writes. Every look asked for before the next frame runs
+     at its start, when the page is still laid out as last drawn, then every write; so many parts cost one layout, not one
+     each. The same look asked for twice runs once; one a write asks for runs in the frame after. */
+  var looks = [], looking = 0;
+  function measure(look) { if (looks.indexOf(look) < 0) looks.push(look); looking = looking || requestAnimationFrame(lookNow); }
+  function safe(f) { try { return f && f(); } catch (e) { console.error('S4', e); } }   /* one part's failure never stops the rest */
+  function lookNow() { var l = looks; looks = []; looking = 0; l.map(safe).forEach(safe); }
 
   /* ---------- small utilities ---------- */
   S4.util = {
@@ -141,7 +151,8 @@
       var a = s - w, l = rtl ? 0 : a, d = rtl ? -a : a, t = function (n, x, y) { return ';--_w' + n + ':' + x + 'px ' + y + 'px'; };
       return '--_ws:' + s + 'px;--_wh:' + h + 'px;--_wy:' + y + 'px' + t(0, x - l, y + h - s) + t(1, d, 0) + t(2, 0, s - h) + t(3, -d, 0) + t(4, l - x, -y);
     },
-    /* each component instance is wired once */
+    measure: measure,
+    modal: modal,   /* called by the dialog script with showModal(), so the lock is part of the same style pass */
     once: function (el, key) { var k = 's4' + key; if (el.dataset[k]) return false; el.dataset[k] = '1'; return true; },
     all: function (scope, sel) { var out = [].slice.call(scope.querySelectorAll ? scope.querySelectorAll(sel) : []); if (scope.matches && scope.matches(sel)) out.unshift(scope); return out; }
   };
@@ -191,13 +202,27 @@
   /* ---------- motion ---------- */
   var reduce = matchMedia('(prefers-reduced-motion: reduce)');
   /* Orion's springs are --s4-motion-spring-*, the --md-sys-motion-spring-* */
-  var SPRING_TOKEN = function (n) { return (S4.util.css('--s4-motion-spring-' + n + '-duration') ? '--s4-motion-spring-' : '--md-sys-motion-spring-') + n; };
+  var SPRING_TOKEN = function (n) { return (token('--s4-motion-spring-' + n + '-duration') ? '--s4-motion-spring-' : '--md-sys-motion-spring-') + n; };
+  /* a motion token's value, read once: reading a computed style makes the browser style the whole page first, and one click
+     did it for every spring (0138). Read again after a theme change, a class, a style or a dial on <html>, a stylesheet that
+     comes later, and per energy (motion.css: the one thing that changes a motion token in a region) */
+  var tokens = {}, watch = new MutationObserver(forget);
+  function forget() { tokens = {}; }
+  watch.observe(root, { attributes: true, attributeFilter: ['class', 'style', 'data-motion', 'data-energy'] }); watch.observe(document.head, { childList: true, subtree: true, characterData: true });
+  addEventListener('load', forget, true); reduce.addEventListener('change', forget);
+  function token(name, el) {
+    if (watch.takeRecords().length) forget();
+    var e = (el || root).closest('[data-energy]'), k = name + (e ? e.getAttribute('data-energy') : '') + reduce.matches, v = tokens[k];
+    if (v == null) { v = S4.util.css(name, el); if (document.readyState === 'complete') tokens[k] = v; }
+    return v;
+  }
   S4.motion = {
+    token: token,
     /* { duration (ms), easing } for a spring name: fast-spatial, spatial, slow-spatial, fast-effects, effects, slow-effects, *-calm */
     spring: function (name) {
-      var t = SPRING_TOKEN(name), d = parseFloat(S4.util.css(t + '-duration')) || 0;
+      var t = SPRING_TOKEN(name), d = parseFloat(token(t + '-duration')) || 0;
       if (!/effects/.test(name) && S4.motion.reduced()) d = 0;
-      return { duration: d, easing: S4.util.css(t) || 'ease' };
+      return { duration: d, easing: token(t) || 'ease' };
     },
     reduced: function () { return reduce.matches || root.dataset.motion === 'reduced'; },
     /* el.animate with a spring; resolves when done. opts may override fill, delay, direction. */

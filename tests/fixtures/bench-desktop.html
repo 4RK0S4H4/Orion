@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Slipway (Speed Benchmark)</title>
 <!-- Not a template: the page tests/desktop-speed.mjs measures. A boatyard's job desk with everything a grown desktop app
-     keeps in the page at once: eight screens (seven hidden), a list with its detail, three tables of real rows, a form,
-     an inspector, a status bar with a clock, the palette: about 9,000 elements. Its script does what an app does when a row
+     keeps in the page at once: nine screens (eight hidden), a list with its detail, three tables of real rows, one of 600
+     rows drawn from data, a form, an inspector, a status bar with a clock, the palette: about 8,300 elements. Its script does what an app does when a row
      opens (writes the detail, the bar's title, the status bar and a count). All names and numbers are invented and made
      by a fixed sequence, so every run draws the same page. ?bad adds the two rules that make it slow again (:has() on the
      shell and on table rows) and must fail the budgets. -->
@@ -30,7 +30,7 @@
   </nav>
   <div class="s4-app-body">
     <header class="s4-top-app-bar"><div class="s4-app-bar-title-group"><h1 class="s4-app-bar-title">Jobs</h1></div>
-      <div class="s4-app-bar-actions"><button class="s4-icon-button" type="button" aria-label="Print" data-tooltip="Print"><span class="s4-icon" data-icon="print"></span></button></div></header>
+      <div class="s4-app-bar-actions"><button class="s4-icon-button" type="button" aria-label="Print" data-tooltip="Print"><span class="s4-icon" data-icon="document"></span></button></div></header>
     <main class="s4-content" data-width="full" id="views"></main>
   </div>
   <aside class="s4-inspector" aria-label="Inspector" id="inspector"><div class="s4-inspector-header"><h2 class="s4-inspector-title">Boat</h2></div><div class="s4-inspector-content"><dl class="s4-dl" id="facts"></dl></div></aside>
@@ -44,7 +44,7 @@
   var seed = 7, rnd = function (n) { seed = (seed * 16807) % 2147483647; return seed % n; }, of = function (a) { return a[rnd(a.length)]; }, $ = function (id) { return document.getElementById(id); }, rep = function (n, f) { var s = ''; for (var i = 0; i < n; i++) s += f(i); return s; };
   var BOAT = ['Heron', 'Mirabel', 'Kittiwake', 'Old Tom', 'Saltmarsh', 'Pipit', 'Tern', 'Curlew', 'Marguerite', 'Bluebell', 'Dab', 'Osprey'], OWNER = ['R. Aldous', 'M. Penhale', 'J. Osei', 'K. Lindqvist', 'T. Marsh', 'S. Whitlock', 'A. Ferreira'], WORK = ['Replank the port quarter', 'Rewire the wheelhouse', 'Slip and antifoul', 'New standing rigging', 'Rebuild the gearbox', 'Refit the galley', 'Caulk the deck', 'Survey before sale'], STATE = [['Waiting', ''], ['On the Slip', 'primary'], ['Needs Parts', 'error'], ['Done', 'success']];
   var icon = function (n) { return '<span class="s4-icon" data-icon="' + n + '"></span>'; }, status = function (s) { return '<span class="s4-status"' + (s[1] ? ' data-tone="' + s[1] + '"' : '') + '>' + s[0] + '</span>'; }, money = function () { return (rnd(900000) / 100).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }, day = function () { return (1 + rnd(28)) + ' ' + of(['Mar', 'Apr', 'May', 'Jun']); };
-  var VIEWS = [['jobs', 'Jobs', 'list'], ['orders', 'Orders', 'inbox'], ['hours', 'Hours', 'history'], ['parts', 'Parts', 'folder'], ['boats', 'Boats', 'globe'], ['notes', 'Notes', 'document'], ['yard', 'Yard', 'home'], ['settings', 'Settings', 'settings']];
+  var VIEWS = [['jobs', 'Jobs', 'list'], ['orders', 'Orders', 'inbox'], ['hours', 'Hours', 'history'], ['parts', 'Parts', 'folder'], ['boats', 'Boats', 'globe'], ['stock', 'Stock', 'archive'], ['notes', 'Notes', 'document'], ['yard', 'Yard', 'home'], ['settings', 'Settings', 'settings']];
   $('nav').innerHTML = VIEWS.map(function (v, i) { return '<a class="s4-nav-item" href="#' + v[0] + '" data-view="' + v[0] + '"' + (i ? '' : ' aria-current="page"') + '><span class="s4-nav-indicator"><span class="s4-badge-host">' + icon(v[2]) + (i && i < 4 ? '<span class="s4-badge">' + i * 3 + '</span>' : '') + '</span></span><span class="s4-nav-label">' + v[1] + '</span></a>'; }).join('');
   var row = function (i, icons) { return '<li role="none"><div class="s4-list-item" role="option" aria-selected="' + (i === 0) + '" data-value="' + i + '"' + (icons ? ' data-split-open' : '') + '><span class="s4-list-leading">' + icon(of(['document', 'folder', 'edit', 'home'])) + '</span><span class="s4-list-content"><span class="s4-list-headline">' + of(WORK) + '</span><span class="s4-list-supporting">' + of(BOAT) + ' for ' + of(OWNER) + '</span></span><span class="s4-list-trailing">' + status(of(STATE)) + '<span class="s4-num">' + money() + '</span></span></div></li>'; };
   var table = function (name, cols, n, opt) {
@@ -59,16 +59,24 @@
     view('hours', table('Hours', [['Day', 'day'], ['Shipwright', 'owner'], ['Boat', 'boat'], ['Work', 'work'], ['Hours', 'num'], ['Cost', 'num']], 140, { id: 'hours', check: true })) +
     view('parts', '<ul class="s4-list" id="parts" aria-label="Parts" data-dividers>' + rep(80, function (i) { return row(i); }).replace(/ role="(none|option)"| aria-selected="\w+"/g, '') + '</ul>') +
     view('boats', table('Boats', [['Boat', 'boat'], ['Owner', 'owner'], ['State', 'state'], ['Arrived', 'day'], ['Fees', 'num']], 120, { id: 'boats' })) +
+    view('stock', '<div class="s4-search" role="search">' + icon('search') + '<input class="s4-search-input" id="stock-find" type="search" placeholder="Find Stock" aria-label="Find Stock"></div><div class="s4-table-wrap" id="stock" data-sticky style="--s4-table-max-height: 40rem"><table class="s4-table" id="stock-table"><caption>Stock</caption><thead><tr>' + [['id', 'Item'], ['work', 'For'], ['note', 'Notes'], ['boat', 'Boat'], ['owner', 'Owner'], ['bay', 'Bay'], ['have', 'Have'], ['cost', 'Cost']].map(function (c, i) { return '<th scope="col" data-field="' + c[0] + '"' + (i ? '' : ' data-primary') + (c[0] === 'note' ? ' data-wrap' : '') + (i > 5 ? ' class="s4-num" data-format="number"' : '') + (i === 7 ? ' data-pin="end"' : '') + ' aria-sort="none"><button type="button" class="s4-table-sort">' + c[1] + icon('chevron-down') + '</button></th>'; }).join('') + '</tr></thead></table></div>') +
     view('notes', rep(30, function (i) { return '<article class="s4-card"><h2 class="s4-title-medium">' + of(BOAT) + '</h2><p class="s4-body-medium">' + of(WORK) + ' before ' + day() + '.</p><div class="s4-row"><button class="s4-button" type="button" data-variant="tonal">' + icon('edit') + 'Edit</button><button class="s4-icon-button" type="button" aria-label="More">' + icon('more-vert') + '</button></div></article>'; })) +
     view('yard', '<div class="bx-form">' + rep(24, field) + '</div>') +
     view('settings', '<ul class="s4-list" aria-label="Settings">' + rep(14, function (i) { return '<li><label class="s4-list-item"><span class="s4-list-content"><span class="s4-list-headline">' + of(WORK) + ' ' + i + '</span></span><span class="s4-list-trailing"><span class="s4-switch"><input type="checkbox" role="switch"><span class="s4-switch-track"><span class="s4-switch-handle"></span></span></span></span></label></li>'; }) + '</ul>');
+
+  /* the table drawn from data: 600 rows, notes of different lengths that wrap */
+  var stock = rep(600, function (i) { return JSON.stringify({ id: 'IT-' + (2000 + i), work: of(WORK), note: rep(1 + rnd(4), function () { return of(WORK) + '. '; }).trim(), boat: of(BOAT), owner: of(OWNER), bay: 'Bay ' + (1 + rnd(9)), have: rnd(90), cost: rnd(90000) / 100 }) + '\n'; }).trim().split('\n').map(JSON.parse);
+  window.stock = S4.table($('stock-table')).setRows(stock);
+  $('stock-find').addEventListener('input', function () { window.stock.search(this.value); });
+  /* what an app does on Refresh: new rows, the filter and the grouping again */
+  window.refresh = function () { window.stock.setRows(stock.slice()); window.stock.filter(function (r) { return r.have > 4; }); window.stock.group(null); };
 
   /* what an app does when a row opens */
   var seen = 0;
   function open(item) {
     var n = +item.dataset.value; seed = 1000 + n; seen++;
     var head = item.querySelector('.s4-list-headline').textContent;
-    $('detail').innerHTML = '<div class="bx-head"><h2 class="s4-title-large">' + head + '</h2>' + status(of(STATE)) + '</div><div class="s4-row"><button class="s4-button" type="button" data-variant="filled">Start Work</button><button class="s4-button" type="button" data-color="neutral">' + icon('print') + 'Print Card</button><button class="s4-icon-button" type="button" aria-label="More">' + icon('more-vert') + '</button></div><dl class="s4-dl">' + rep(6, function () { return '<div><dt>' + of(['Berth', 'Owner', 'Due', 'Quoted']) + '</dt><dd>' + of(OWNER) + '</dd></div>'; }) + '</dl><ul class="s4-list" aria-label="Steps">' + rep(8, function (i) { return row(i + 1).replace(/ role="(none|option)"| aria-selected="\w+"/g, ''); }) + '</ul>' + table('Parts Used', [['Part', 'work'], ['Day', 'day'], ['Cost', 'num']], 8, {});
+    $('detail').innerHTML = '<div class="bx-head"><h2 class="s4-title-large">' + head + '</h2>' + status(of(STATE)) + '</div><div class="s4-row"><button class="s4-button" type="button" data-variant="filled">Start Work</button><button class="s4-button" type="button" data-color="neutral">' + icon('document') + 'Print Card</button><button class="s4-icon-button" type="button" aria-label="More">' + icon('more-vert') + '</button></div><dl class="s4-dl">' + rep(6, function () { return '<div><dt>' + of(['Berth', 'Owner', 'Due', 'Quoted']) + '</dt><dd>' + of(OWNER) + '</dd></div>'; }) + '</dl><ul class="s4-list" aria-label="Steps">' + rep(8, function (i) { return row(i + 1).replace(/ role="(none|option)"| aria-selected="\w+"/g, ''); }) + '</ul>' + table('Parts Used', [['Part', 'work'], ['Day', 'day'], ['Cost', 'num']], 8, {});
     $('facts').innerHTML = rep(5, function () { return '<div><dt>' + of(['Built', 'Length', 'Hull']) + '</dt><dd>' + of(BOAT) + '</dd></div>'; });
     $('title').textContent = 'Slipway · ' + head; $('sb-open').textContent = head; $('sb-seen').textContent = seen + ' seen today';
     document.querySelector('#nav .s4-badge').textContent = 3 + seen % 7;
