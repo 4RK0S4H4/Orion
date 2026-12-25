@@ -424,7 +424,7 @@
     this.c = S4.tableColumns(table);
     this.c.texts = function (field) { var col = self.c.col(field), f = formatter(col.th.getAttribute('data-format')); return self.view.map(function (i) { return f(self.rows[i][field]); }); };
     this.c.shown = function (field) { var c = self.c.col(field), f = self.opts.cell && self.opts.cell[field]; return f && !c.th.hasAttribute('data-edit') ? self.view.map(function (i) { return f(self.rows[i][field], self.rows[i]); }) : null; };
-    this.c.onChange = function () { self.known = {}; self.ask(true); };
+    this.c.onChange = function () { self.known = {}; self.sure = false; self.ask(true); };
     this.c.onLayout = function () { if (self.edgeKey !== self.c.edgeKey) { self.edgeKey = self.c.edgeKey; if (self.loaded) self.ask(true); } self.schedule(); };
     this.idKey = this.opts.id || 'id';
     this.rows = []; this.view = []; this.items = [];
@@ -442,10 +442,10 @@
       var wide = 0;
       if (window.ResizeObserver) new ResizeObserver(function (e) {
         self.viewport = 0; self.headH = null; var w = e[0].contentRect.width;
-        if (w !== wide) { wide = w; self.known = {}; self.measuredRow = false; }   /* another width wraps the words otherwise */
+        if (w !== wide) { wide = w; self.known = {}; self.sure = self.measuredRow = false; }   /* another width wraps the words otherwise */
         self.schedule(); if (self.headRoving) self.headRove();
       }).observe(this.wrap);
-      S4.util.onLayoutChange(function () { self.rowH = 0; self.known = {}; self.measuredRow = false; self.headH = null; self.schedule(); }, table);   /* a density, a type size, a face */
+      S4.util.onLayoutChange(function () { self.rowH = 0; self.known = {}; self.sure = self.measuredRow = false; self.headH = null; self.schedule(); }, table);   /* a density, a type size, a face */
     }
     var head = table.tHead && table.tHead.rows[table.tHead.rows.length - 1];
     if (head) head.setAttribute('aria-rowindex', '1');
@@ -485,7 +485,7 @@
     setRows: function (rows) {
       /* the current row's key is read from the rows it was an index into, before they are replaced (a shorter list used to throw) */
       this.keepKey = this.keepKey !== undefined ? this.keepKey : this.curKey();
-      this.rows = (rows || []).slice(); this.loaded = true; this.known = {};
+      this.rows = (rows || []).slice(); this.loaded = true; this.known = {}; this.sure = false;
       this.index = {}; for (var i = 0; i < this.rows.length; i++) this.index[this.id(this.rows[i], i)] = i;
       var ids = this.index; this.selected.forEach(function (id) { if (!(id in ids)) this.selected.delete(id); }, this);
       if (this.rows.length && !this.sized) this.size();
@@ -625,7 +625,7 @@
       hs.forEach(function (r) {
         var it = self.items[r[0]], hgt = r[1]; if (!hgt || !it) return;
         self.known[self.keyOf(it)] = hgt;
-        if (it.t !== 'd' && !self.measuredRow) { self.est[it.t] = hgt; self.measuredRow = true; }
+        if (it.t !== 'd' && !self.sure) { self.est[it.t] = hgt; self.sure = self.measuredRow = true; }   /* taken again whenever the heights are read again: the first picture's may not be the last word */
         if (Math.abs(self.heights[r[0]] - hgt) > 0.5) { self.heights[r[0]] = hgt; changed = true; }
       });
       if (!changed) return;

@@ -150,6 +150,10 @@ if (!FROM) {
     /* and the heights are still learnt: the last row ends where the scroller does */
     wrap.scrollTop = 1e7; for (let i = 0; i < 5; i++) await frame(); wrap.scrollTop = 1e7; for (let i = 0; i < 5; i++) await frame();
     const last = [...el.querySelectorAll('tbody tr[data-id]')].pop(); out.last = +last.dataset.id;
+    /* rows that turn out another height after the first picture (words, icons and styles that come later) are learnt again */
+    const css = document.createElement('style'); css.textContent = '#specimens tbody tr[data-id] > * { block-size: 61px; white-space: nowrap; }'; document.head.append(css); wrap.scrollTop = 0; t.setRows(rows.slice(0, 200)); for (let i = 0; i < 4; i++) await frame();
+    css.textContent = '#specimens tbody tr[data-id] > * { block-size: 44px; white-space: nowrap; }'; t.setRows(rows.slice()); for (let i = 0; i < 5; i++) await frame();
+    const one = el.querySelector('tbody tr[data-id]').getBoundingClientRect().height; out.off = Math.round(Math.abs(el.tBodies[0].getBoundingClientRect().height - one * 400) / 4) / 100; css.remove();
     el.removeEventListener('s4-change', hear); return out;
   });
   say(r.views === 1 && r.shown === 100, `setRows, filter, group and sort together draw once (${r.views} draws, ${r.shown} rows)`);
@@ -157,6 +161,7 @@ if (!FROM) {
   say(r.read === 2 && r.dom === 1, `the view is right as soon as it is read (${r.read}), the page after now() (${r.dom})`);
   say(r.moved && r.bad === 0, `scrolling never measures a row in the frame that wrote it (${r.bad} reads)`);
   say(r.last === 400, `the scroller ends on the last row (${r.last})`);
+  say(r.off < 0.5, `rows drawn again at another height are learnt again: the scroller is as tall as its rows (${r.off}px off a row)`);
   await page.context().close();
 }
 
