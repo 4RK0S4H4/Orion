@@ -665,6 +665,20 @@ const browser = await pw[browserName].launch();
   }
 }
 
+/* ---- round 150: the suite's nested-corner audit sees what is drawn ---- */
+{
+  console.log('round 150: a cell with no color of its own has no corner to compare');
+  const src = readFileSync(new URL('./suite.mjs', import.meta.url), 'utf8'), nestAudit = src.slice(src.indexOf('function nestAudit('), src.indexOf('\n}\n', src.indexOf('function nestAudit(')) + 2);
+  const page = await (await browser.newContext({ viewport: { width: 1280, height: 800 } })).newPage();
+  await page.goto(`${ORIGIN}/index.html`);
+  const box = (bg) => `<div style="background:#eee;border-radius:16px;padding:11px;width:200px"><p style="margin:0;block-size:40px;background:${bg}"></p></div>`;
+  const found = async (html) => { await page.setContent(`<!doctype html><html lang="en"><title>Corners</title><body>${html}</body></html>`); return (await page.evaluate(`(${nestAudit})()`)).length; };
+  const solid = [await found(box('#ccc')), await found(box('color(srgb 0 0 0 / 0.5)'))], clear = [await found(box('transparent')), await found(box('color(srgb 0 0 0 / 0)')), await found(box('oklab(0 0 0 / 0)'))];
+  say(solid.join() === '1,1', `known bad: a square cell drawn 11px inside a 16px corner is found, faint or not (${solid})`);
+  say(clear.join() === '0,0,0', `one with no color is not, however the browser writes "transparent" (${clear}; color-mix gives "color(srgb 0 0 0 / 0)")`);
+  await page.close();
+}
+
 await browser.close(); server.close();
 if (fails.length) { console.error(`\n${fails.length} failed:\n- ${fails.join('\n- ')}`); process.exit(1); }
 console.log('\nregress: ok');
