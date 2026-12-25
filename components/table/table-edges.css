@@ -22,7 +22,7 @@
   @keyframes s4-focus-in-b { from { border-color: transparent; } }
   .s4-table tbody tr:focus-visible > :is(td, th):first-child::after { border-inline-start: var(--s4-focus-ring-width) solid var(--s4-focus-ring-color); }
   .s4-table tbody tr:focus-visible > :is(td, th):last-child::after { border-inline-end: var(--s4-focus-ring-width) solid var(--s4-focus-ring-color); }
-  .s4-table-cue[data-ring] > span[data-side] { opacity: 0; transition: none; }
+  .s4-table-wrap > .s4-table-cue[data-ring] > span[data-side] { opacity: 0; transition: none; }
   @container s4-table (width < 600px) {
     .s4-table tbody tr:focus-visible { outline: var(--s4-focus-ring-width) solid var(--s4-focus-ring-color); }
     .s4-table tbody tr:focus-visible > :is(td, th)::after { content: none; }

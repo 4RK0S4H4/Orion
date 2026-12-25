@@ -15,10 +15,6 @@
    its thumb reads it (nothing on a thumb animates in Chromium: round 135's proof). It does not inherit, so a scroller inside
    the one you point at stays clear. A registered property is global, so it sits outside the layers. */
 @property --_s4-bar { syntax: "<color>"; inherits: false; initial-value: transparent; }
-/* what a container says of itself for one part to read with "inherit" (decision 0138): the parts that don't ask are not styled
-   again when it changes */
-@property --_app-cap { syntax: "*"; inherits: false; }
-@property --_app-step { syntax: "*"; inherits: false; }
 
 @layer s4.base {
   :where(*, *::before, *::after) { box-sizing: border-box; }
