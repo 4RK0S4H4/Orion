@@ -133,9 +133,8 @@ stale: fix this page. Where this page and the code disagree, see [Discrepancies]
 
 ### Selection and accent jobs
 - **One accent job per screen** [0070, refining 0066 and 0068]: at rest the window shows **one filled action** (the next
-  act on the work in front of you) and **one accent selection**, the navigation's (a strong accent highlight with a 7:1 label, 0113).
-  - The rail's main action steps down to `elevated` (and neutral) by itself while the open view shows a filled button.
-    [0070, 0085]
+  act on the work in front of you) and **one accent selection**, the navigation's (the accent at full strength, 0143).
+  - The rail's main action is neutral on every view, so the accent beside it is where you are. [0143, amending 0070, 0085]
   - **One selection language** [0124, the owner's A, A, A]: accent for where you are, neutral for what you pick. The
     navigation is the one accent selection (0113, 0114). Chips and connected button groups invert (0105, 0111). Tabs wear the
     strong neutral (`on-surface` at 34% light, 25% dark, 0113), and so does every row you pick: a selected or current list
@@ -675,20 +674,20 @@ Do, then offer Undo, instead of "Are you sure?".
 - Tabs are the navigation family: no tray, labels on the surface, a neutral indicator (`on-surface` at 34% light, 25% dark
   over what the tabs sit on, 2:1 or more from it), an `on-surface` heavier selected label (7:1 on the indicator), every tab
   has a panel. [0113]
-- **Navigation you can see** [0113, 0114]: the nav bar's and rail's current destination is the accent's container made strong,
-  `--s4-color-nav-selected` (seeded: calm tone 30 light, 80 dark; in Mono `--s4-color-current`, the mid gray of 0130), 3:1 or more from the bar,
-  its label and icon `--s4-color-on-nav-selected` at 7:1 or more: with a seed the accent itself from its own palette, tone 90
-  in light and 20 in dark, never white, black or gray (Mono: `--s4-color-on-current`); unselected labels
+- **Navigation you can see** [0113, 0114]: the nav bar's and rail's current destination is the accent at full
+  strength [0143], `--s4-color-nav-selected` (with a seed `primary`; in Mono `--s4-color-current`, the mid gray of 0130), 3:1 or more from the bar,
+  its label and icon `--s4-color-on-nav-selected`, 4.5:1 or more in this one place (7:1 in Mono): with a seed the accent itself from its
+  own palette, tone 90 in light and 20 in dark, never white, black or gray (Mono: `--s4-color-on-current`); unselected labels
   `on-surface-variant`. **Labels change under the highlight** [0114, as 0112]: the highlight is drawn over the items and
   carries a copy of each (`S4.util.inkCopies`), held still by the opposite transform, so a label and icon change exactly
   where it covers them; the real ones never change color, no timed recolor; the current destination's ring is drawn over it,
-  inside the highlight in the highlight's label color (`--s4-color-on-nav-selected`, 7:1 or more; the accent ring there was
+  inside the highlight in the highlight's label color (`--s4-color-on-nav-selected`; the accent ring there was
   1:1 to 1.5:1). [0115] The items of a bar or rail with the highlight are not stacks of their own (`isolation: auto`), so
   that ring paints over the highlight (round 127: isolated, it sat under it and never showed). The icon on the highlight is
-  the label's color in both of its tones: its duotone part at 65% (3:1 or more on the highlight, 1.5:1 from its strong
+  the label's color in both of its tones: its duotone part at 68% (3:1 or more on the highlight, 1.5:1 from its strong
   part). [0124]
   `check:accent` proves it in every scheme (and the label's hue); the page checker fails a highlight under 3:1, a current
-  label or icon under 7:1 or with no hue on a seeded highlight, an icon whose duotone part is under 3:1 on it, a current destination's focus ring under 3:1 on it or inside a stack of its own (`bad-nav-ring-under.html`, `bad-nav-icon-gray.html`), a recolored or
+  label or icon under 4.5:1 or with no hue on a seeded highlight, an icon whose duotone part is under 3:1 on it, a current destination's focus ring under 3:1 on it or inside a stack of its own (`bad-nav-ring-under.html`, `bad-nav-icon-gray.html`), a recolored or
   late label, copies off their items, a tab indicator under 1.8:1. A nav tab's hover, focus and press layer is exactly the selected highlight's box.
   [0059, 0073]
 - A stepper moves on State (round 125, under 0093): its dots' fill and color, the track and the labels' color transition, the

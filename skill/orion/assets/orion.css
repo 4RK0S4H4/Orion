@@ -4137,7 +4137,7 @@
     outline: none;
     transition: color var(--s4-motion-state);
   }
-  /* decision 0113: the selected label and icon sit on the strong highlight in its own text tone, 7:1 or more; under 600
+  /* decision 0113: the selected label and icon sit on the highlight in its own text tone; under 600
      without the sliding highlight the label sits on the bar below the icon's pill, in on-surface */
   .s4-nav-item[aria-current]:not([aria-current="false"]) {
     --_fg: var(--s4-color-on-nav-selected, var(--s4-color-on-current));
@@ -4198,9 +4198,9 @@
   }
   /* a moving window (base.css): it slides and changes size by transform alone, its copies held still inside (issue #34) */
   .s4-nav-pill[data-animate] { transition: translate var(--s4-motion-ink); }
-  /* the icon on the highlight is the label's color in both of its tones: its quiet duotone part at 65% (not 38 to 42%) stands
-     3:1 or more from the highlight in every scheme (it was 1.9:1, a gray icon on the highlight), its strong part 7:1, and the
-     two stay apart (1.75:1) so the drawing keeps its detail. check:accent proves it (round 127). */
+  /* the icon on the highlight is the label's color in both of its tones: its quiet duotone part at 68% (not 38 to 42%) stands
+     3:1 or more from the highlight in every scheme (it was 1.9:1, a gray icon on the highlight), its strong part 4.5:1, and the
+     two stay apart (1.5:1) so the drawing keeps its detail. check:accent proves it (round 127). */
   :is(.s4-nav-pill, .s4-nav-item[aria-current]:not([aria-current="false"])) .s4-icon { --s4-icon-duo-opacity: 0.68; }
   /* under 600 the highlight takes the 32dp icon pill's corner, not a circle (round 0061); the corner dial only squares it */
   @container s4-nav-bar (width < 600px) {
@@ -4429,7 +4429,7 @@
   .s4-nav-rail .s4-fab {
     --_h: var(--_row);
     /* neutral: the accent in the rail is where you are, and the action beside it leaves it that (decision 0143) */
-    --_bg: color-mix(in srgb, var(--md-sys-color-on-surface) 10%, var(--md-sys-color-surface-container-low));
+    --_bg: color-mix(in srgb, var(--md-sys-color-on-surface) 16%, var(--md-sys-color-surface-container-low));
     --_fg: var(--md-sys-color-on-surface);
     --_elevation: var(--md-sys-elevation-level0);
     justify-content: flex-start;

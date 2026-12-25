@@ -15,6 +15,7 @@ All notable changes to Orion are recorded here. The format follows [Keep a Chang
 ### Changed
 
 - **An app has white cards on a soft gray page** (round 153, decision 0143, the owner's answers to the Look lab, GitHub #41): cards, panes, lists, tables and the fields on the page are white, and in the dark they lift a step. Websites keep the white page. Nothing to write; `S4.theme({ page: 'plain' })` gives an app the white page back, and a region of one. Tiles an app filled with `surface-container` straight on the page need `surface-container-low`.
+- **Where you are is the accent at full strength** (round 153, decision 0143): with a seed the nav bar's and rail's highlight is `primary`, its words the accent's own very light or very dark tone, 4.5:1 or more. The rail's action beside it is neutral on every view. In Mono the highlight stays the mid gray. Generate a fixed brand file again to get it.
 - **A board's lane is a quiet trough** and its cards are white; skeletons, an open accordion section and a lane's count step from whatever they lie on, so they show on the page and on a card.
 - **Solid glass is a step firmer** (high contrast, reduced transparency): it has no line, and its old gray is an app's page now.
 - **In a question the safe answer is neutral, and a destructive answer is the filled one** (round 151, decision 0141, GitHub #47). With a red accent Cancel was pink and Delete pale. The markup is the same; a destructive answer stays pale beside a filled Save. The page checker fails a question colored the other way.

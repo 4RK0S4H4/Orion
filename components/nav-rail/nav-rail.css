@@ -109,7 +109,7 @@
   .s4-nav-rail .s4-fab {
     --_h: var(--_row);
     /* neutral: the accent in the rail is where you are, and the action beside it leaves it that (decision 0143) */
-    --_bg: color-mix(in srgb, var(--md-sys-color-on-surface) 10%, var(--md-sys-color-surface-container-low));
+    --_bg: color-mix(in srgb, var(--md-sys-color-on-surface) 16%, var(--md-sys-color-surface-container-low));
     --_fg: var(--md-sys-color-on-surface);
     --_elevation: var(--md-sys-elevation-level0);
     justify-content: flex-start;

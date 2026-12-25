@@ -134,7 +134,7 @@ last destination. Keep one shell (`.s4-app`) per page. The shell writes its own 
   list); a supporting split stacks its supporting pane under the main pane. So on a phone a checkout's summary sits under
   the step: keep what the person must see while acting (the total) in the step itself, such as the Pay button's words.
   Don't hand-build split grids.
-- **The rail is side navigation:** rows with the label beside the icon; it shows labels by itself from 1200 and is one icon wide below that. Add a `[data-rail-toggle]` menu button (icon `menu`, a hamburger) when there are more than four destinations. Its `.s4-fab` is the app's main action as a solid button; while the open view shows a filled button of its own it steps down to elevated by itself (0070).
+- **The rail is side navigation:** rows with the label beside the icon; it shows labels by itself from 1200 and is one icon wide below that. Add a `[data-rail-toggle]` menu button (icon `menu`, a hamburger) when there are more than four destinations. Its `.s4-fab` is the app's main action as a solid neutral button: the accent beside it is where you are (0143). Never color it back.
 - **Desktop apps and desktop-first tools:** `data-window data-density="auto"` on `.s4-app` (the window never scrolls as a page, controls are pointer-sized with a mouse), a `.s4-titlebar`, `data-shortcut="mod+n"` on primary actions with `<kbd class="s4-kbd"></kbd>` in their menu items, and `data-context-menu="id"` on rows. Never restyle components to make them smaller: density does it.
 - Read `patterns.md` for screen patterns (dashboard, list and detail, settings, forms, empty states, theming).
 

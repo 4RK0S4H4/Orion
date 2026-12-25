@@ -4,7 +4,7 @@
 > (72) and each item's label becomes its glass tooltip (`data-tooltip`, on hover, keyboard focus and a long press; it was
 > the browser's `title` box before decision 0127), shown beside the rail and centred on its item (round 136; the page loads
 > `tooltip.js`, which the full and core bundles hold); expanded (240) the labels show; it expands by itself from 1200
-> (`data-expand="off"` to stop that). The menu button is a hamburger. The header's `.s4-fab` is a solid primary button
+> (`data-expand="off"` to stop that). The menu button is a hamburger. The header's `.s4-fab` is a solid neutral button
 > in the same row shape, never glass. Optional `.s4-nav-rail-title` group titles and a `.s4-nav-rail-footer` that stays
 > at the bottom. Where the text below still describes labels under icons or a 96dp rail, this note wins.
 
@@ -67,9 +67,8 @@ height from 840 and mirrors the nav bar.
 
 **Do**
 - Put the screen's main action in the FAB slot; give the FAB an `aria-label` (the label is hidden when collapsed).
-- One filled action per screen (decision 0070): while the open view or page shows a filled button of its own (Approve,
-  Reply, Order Refill), the rail's action steps down by itself to the elevated look (a neutral fill, the accent label
-  and icon) and is filled again on a view with none. `data-variant="elevated"` on the FAB keeps it elevated.
+- Leave the FAB's color alone: in the rail it is neutral on every view, so the accent there is where you are and the
+  open view's filled button is the screen's one filled action (decisions 0070, 0143).
 - Keep destinations identical to the nav bar.
 
 **Don't**
@@ -79,5 +78,5 @@ height from 840 and mirrors the nav bar.
 **Accessibility:** `nav` landmark with `aria-label`; `aria-current="page"`; the toggle exposes `aria-expanded`. Items keep
 ≥ 48dp targets. Forced colors: the rail gets an end border.
 
-**Tokens:** `--s4-color-nav-selected` / `--s4-color-on-nav-selected` (the current row's strong highlight and its 7:1 label in the accent's own very light or very dark tone, shared with the nav bar, its copies of the rows changing under it; decisions 0113, 0114), `--s4-size-nav-rail`, `--s4-size-nav-indicator-*`, `--s4-shape-nav-indicator`, `--s4-size-icon-button`,
+**Tokens:** `--s4-color-nav-selected` / `--s4-color-on-nav-selected` (the current row's highlight, the accent at full strength, and its label in the accent's own very light or very dark tone, 4.5:1 or more, shared with the nav bar, its copies of the rows changing under it; decisions 0113, 0114, 0143), `--s4-size-nav-rail`, `--s4-size-nav-indicator-*`, `--s4-shape-nav-indicator`, `--s4-size-icon-button`,
 `--md-sys-color-surface` / `-surface-container`, `--md-sys-typescale-label-large-*`, `--md-sys-motion-spring-spatial`.

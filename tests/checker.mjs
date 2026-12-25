@@ -78,6 +78,7 @@
      bad-nav-faint.html  tabs and a nav bar in the quiet pre-0113 tones: the indicator under 1.8:1 from the page, the highlight under 3:1 from the bar (decision 0113)
      bad-nav-label-color.html  a nav bar that recolors its current label and icon after an 80ms wait (decision 0114)
      bad-nav-neutral-label.html  a green-seeded nav bar whose current label and icon are pure white, no hue (decision 0114)
+     bad-nav-muted-seed.html  a green-seeded nav bar whose current words are mixed into the highlight, under 4.5:1 (decision 0143)
      bad-nav-ring.html  a green-seeded nav bar whose current destination's focus ring is the accent on the accent highlight (GitHub #33)
      bad-rail-title-jump.html  a collapsed rail whose section title opens at once when it starts to expand, so the rows under it jump (GitHub #20)
      bad-group-label-color.html  a button group that recolors its selected label after an 80ms wait (decision 0112)
@@ -225,9 +226,10 @@ const CASES = [
   ['bad-nav-label-color.html', /\(recolored\) the current destination "Bills" of "Main" has its own label color[^\n]*decision 0112/, 'a nav that recolors its current label (decision 0114)'],
   ['bad-nav-label-color.html', /\(recolored\) the labels of "Main" change color after a delay/, 'a nav whose labels change color on a timer (decision 0114)'],
   ['bad-nav-neutral-label.html', /the current destination "Bills" has a label with no hue \(.*?\) on its colored highlight[^\n]*decision 0114/, 'a seeded nav with a white label (decision 0114)'],
+  ['bad-nav-muted-seed.html', /the current destination "Bills" has its label only [\d.]+:1 on its highlight \(at least 4\.5:1[^\n]*decisions 0113, 0143/, 'a seeded nav whose current words are under 4.5:1 (decision 0143)'],
   ['bad-group-selected.html', /the selected option "Week" of a connected button group is only [\d.]+:1 from its track[^\n]*decision 0111/, 'a button group whose selected option looks like the others (decision 0111)'],
   ['bad-nav-ring.html', /the current destination "Bills" draws its keyboard focus ring only [\d.]+:1 on its highlight \(at least 3:1[^\n]*GitHub #33/, 'a nav whose focus ring is the accent on the accent highlight (GitHub #33)'],
-  ['bad-nav-muted.html', /the current destination "Bills" has its label only [\d.]+:1 on its highlight \(at least 7:1[^\n]*decision 0113/, 'a nav whose current label is muted on its highlight (decision 0113)'],
+  ['bad-nav-muted.html', /the current destination "Bills" has its label only [\d.]+:1 on its highlight \(at least 7:1[^\n]*decisions 0113, 0143/, 'a nav whose current label is muted on its highlight (decision 0113)'],
   ['bad-nav-faint.html', /the selected destination "Bills" is only [\d.]+:1 from its bar \(at least 3:1[^\n]*decision 0113/, 'a nav highlight that barely stands from its bar (decision 0113)'],
   ['bad-nav-faint.html', /the selected tab "Due" is only [\d.]+:1 from its page \(at least 1\.8:1[^\n]*decision 0113/, 'a tab indicator that barely stands from its page (decision 0113)'],
   ['bad-all-chip.html', /a pressed "Everything" chip in [^\n]*no chip for everything \(decision 0070\)/, 'a pressed chip for everything'],

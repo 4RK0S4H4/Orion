@@ -198,8 +198,7 @@ accent selection**.
 
 - **One filled action:** the action the person takes next on the work in front of them (Approve the open line, Reply
   to the open ticket, Mark Taken for the next dose). Every other action on the screen is `elevated`, `tonal` or `text`.
-  The rail's main action steps down to elevated by itself while the open view shows a filled button, and is filled
-  again on a view with none. A second place for the same action (a Book button in a day pane when the rail says Book a
+  The rail's main action is neutral by itself on every view (0143): the accent in the rail is where you are. A second place for the same action (a Book button in a day pane when the rail says Book a
   Boat) is `elevated`.
 - **One accent selection, and it belongs to the navigation** (the rail's or nav bar's current place). Everything else
   that is selected is neutral (`surface-container-highest`, the heavier label): the open row of a list beside its detail

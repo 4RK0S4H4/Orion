@@ -3,7 +3,7 @@
  "from": "2.3.0",
  "date": null,
  "major": true,
- "summary": "Orion 3.0.0: the last click, call or Back wins; in a question the safe answer is neutral and a destructive one is the filled error; a pressed toggle is a pick in Mono; a number is never split across lines (decision 0141); white cards on a soft page in every app (decision 0143).",
+ "summary": "Orion 3.0.0: the last click, call or Back wins; in a question the safe answer is neutral and a destructive one is the filled error; a pressed toggle is a pick in Mono; a number is never split across lines (decision 0141); white cards on a soft page in every app, and where you are in the accent at full strength (decision 0143).",
  "renames": [],
  "removals": [],
  "judgment": [
@@ -95,6 +95,19 @@
      "page: ?.(soft|plain)",
      "color-surface-container(-low)?\\)",
      "theme-color|theme_color|background_color"
+    ]
+   }
+  },
+  {
+   "id": "3.0.0-nav-accent",
+   "decision": "0143",
+   "title": "Where you are is the accent at full strength; the rail's action is neutral",
+   "what": "With a seed the current destination of a nav bar or rail is the scheme's primary with the accent's own very light or very dark words, and the .s4-fab in a rail is neutral on every view (it no longer changes between filled and elevated). Delete app CSS that toned the highlight down, that colored the rail's action, or that set --s4-color-nav-selected without --s4-color-on-nav-selected. A brand file must be generated again (scripts/brand.mjs) or it keeps the old highlight.",
+   "find": {
+    "text": [
+     "s4-color-(on-)?nav-selected",
+     "s4-nav-rail[^{]*s4-fab",
+     "s4-brand|brand/"
     ]
    }
   }

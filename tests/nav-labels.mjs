@@ -9,7 +9,7 @@
       page with the highlight hidden draws the same): a wipe that follows the highlight, nothing doubled;
    2. no timed recolor: the current destination's own label and icon are the color of the others, nothing waits to change
       color; the copy's label and icon are --s4-color-on-nav-selected on --s4-color-nav-selected, a colored tone of the accent
-      at 7:1 or more;
+      at 4.5:1 or more (decision 0143);
    3. the copies are decoration: the highlight is aria-hidden, holds no id, nothing focusable, cannot be selected or pointed
       at, and is written again when a destination's words or badge change; the rail's copies follow it expanding;
    4. one navigation, not two: clicks and s4-change, the keyboard (Tab, Enter), the focus ring drawn over the highlight on the
@@ -164,7 +164,7 @@ for (const [scheme, seed] of [['light', 'green'], ['dark', 'green'], ['light', n
   const spread = (s) => { const v = rgb(s); return Math.max(...v) - Math.min(...v); };
   expect(c.on === c.off && c.onIcon === c.offIcon && !c.late, `${scheme}: the current destination's own label and icon are the others' color, nothing waits to change color`, c);
   const mixC = (fg, bg, a) => `rgb(${rgb(fg).map((v, i) => Math.round(v * a + rgb(bg)[i] * (1 - a))).join(', ')})`;
-  if (seed) expect(c.copy === c.want[0] && c.copyIcon === c.want[0] && c.pill === c.want[1] && ratio(c.copy, c.pill) >= 7 && spread(c.copy) >= 12, `${scheme}: the copy's label and icon are --s4-color-on-nav-selected on --s4-color-nav-selected, ${ratio(c.copy, c.pill).toFixed(2)}:1, a colored tone (not white, black or gray)`, c);
+  if (seed) expect(c.copy === c.want[0] && c.copyIcon === c.want[0] && c.pill === c.want[1] && ratio(c.copy, c.pill) >= 4.5 && spread(c.copy) >= 12, `${scheme}: the copy's label and icon are --s4-color-on-nav-selected on --s4-color-nav-selected, ${ratio(c.copy, c.pill).toFixed(2)}:1, a colored tone (not white, black or gray)`, c);
   else expect(c.on === c.off && c.copy === c.copyIcon && ratio(c.copy, c.pill) >= 7, `${scheme}, no seed: the copy's icon is the label's color (${c.copyIcon}), ${ratio(c.copy, c.pill).toFixed(2)}:1 on the highlight`, c);
   /* round 127: the icon's quiet duotone part, as painted (the drawing's opacity), stands 3:1 on the highlight and 1.5:1 from its strong part */
   const back = c.duoPainted == null ? null : mixC(c.copyIcon, c.pill, c.duoPainted);

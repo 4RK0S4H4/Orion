@@ -585,7 +585,7 @@ Horizontal items from 600 wide.
 | Part / attribute | Purpose |
 |---|---|
 | `.s4-nav-item` | `a` (navigates) or `button` (same page). 3 to 5 per bar. |
-| `aria-current="page"` | The current destination: the strong accent highlight (`--s4-color-nav-selected`; in Mono, with no accent, the mid gray `--s4-color-current` with `--s4-color-on-current`, apart from the black of what you pick, decision 0130), its icon (solid) and emphasized label in `--s4-color-on-nav-selected` at 7:1 or more: with a seed the accent itself, very light on the deep highlight in light mode, very dark on the light one in dark (decisions 0113, 0114). The highlight is drawn over the items and carries a copy of each (`S4.util.inkCopies`, as the button group's ink does), so a label and icon change exactly where it covers them; the real ones never change color. The current destination's focus ring is drawn over the highlight, inside it, in the highlight's label color (7:1 or more; the accent ring there was 1:1 to 1.5:1, decision 0115, GitHub #33). Without JS under 600 the pill holds the icon and the label stays `on-surface`. |
+| `aria-current="page"` | The current destination: the accent at full strength (`--s4-color-nav-selected`, the scheme's `primary`, decision 0143; in Mono, with no accent, the mid gray `--s4-color-current` with `--s4-color-on-current`, apart from the black of what you pick, decision 0130), its icon (solid) and emphasized label in `--s4-color-on-nav-selected` at 4.5:1 or more: with a seed the accent's own very light tone in light mode, its very dark one in dark, never white, black or gray (decisions 0114, 0143; 7:1 in Mono). The highlight is drawn over the items and carries a copy of each (`S4.util.inkCopies`, as the button group's ink does), so a label and icon change exactly where it covers them; the real ones never change color. The current destination's focus ring is drawn over the highlight, inside it, in the highlight's label color (the accent ring there was 1:1 to 1.5:1, decision 0115, GitHub #33). Without JS under 600 the pill holds the icon and the label stays `on-surface`. |
 | `.s4-nav-indicator` | The 56×32 pill around the icon; carries the state layer and focus ring. |
 | `.s4-nav-pill` | Added by `nav-bar.js`: the highlight behind the current item, a moving window (`S4.util.win`, base.css): it slides and changes size by transform alone (decision 0126); its corner is `--_wr` and its fill `--_wf`. Under 600 it holds the icon and the label: a rounded rectangle with the corner of the 32dp icon pill (the corner dial can make it squarer, never rounder), at least 8dp around the label where the cell has room. Never give it its own corner: the page checker fails a round highlight or a label that pokes out of it. |
 | `.s4-nav-label` | label-medium; on-surface-variant when not current. |
@@ -628,7 +628,7 @@ Highlight and the bar gets a top border.
 > (72) and each item's label becomes its glass tooltip (`data-tooltip`, on hover, keyboard focus and a long press; it was
 > the browser's `title` box before decision 0127), shown beside the rail and centred on its item (round 136; the page loads
 > `tooltip.js`, which the full and core bundles hold); expanded (240) the labels show; it expands by itself from 1200
-> (`data-expand="off"` to stop that). The menu button is a hamburger. The header's `.s4-fab` is a solid primary button
+> (`data-expand="off"` to stop that). The menu button is a hamburger. The header's `.s4-fab` is a solid neutral button
 > in the same row shape, never glass. Optional `.s4-nav-rail-title` group titles and a `.s4-nav-rail-footer` that stays
 > at the bottom. Where the text below still describes labels under icons or a 96dp rail, this note wins.
 
@@ -691,9 +691,8 @@ height from 840 and mirrors the nav bar.
 
 **Do**
 - Put the screen's main action in the FAB slot; give the FAB an `aria-label` (the label is hidden when collapsed).
-- One filled action per screen (decision 0070): while the open view or page shows a filled button of its own (Approve,
-  Reply, Order Refill), the rail's action steps down by itself to the elevated look (a neutral fill, the accent label
-  and icon) and is filled again on a view with none. `data-variant="elevated"` on the FAB keeps it elevated.
+- Leave the FAB's color alone: in the rail it is neutral on every view, so the accent there is where you are and the
+  open view's filled button is the screen's one filled action (decisions 0070, 0143).
 - Keep destinations identical to the nav bar.
 
 **Don't**
@@ -703,7 +702,7 @@ height from 840 and mirrors the nav bar.
 **Accessibility:** `nav` landmark with `aria-label`; `aria-current="page"`; the toggle exposes `aria-expanded`. Items keep
 ≥ 48dp targets. Forced colors: the rail gets an end border.
 
-**Tokens:** `--s4-color-nav-selected` / `--s4-color-on-nav-selected` (the current row's strong highlight and its 7:1 label in the accent's own very light or very dark tone, shared with the nav bar, its copies of the rows changing under it; decisions 0113, 0114), `--s4-size-nav-rail`, `--s4-size-nav-indicator-*`, `--s4-shape-nav-indicator`, `--s4-size-icon-button`,
+**Tokens:** `--s4-color-nav-selected` / `--s4-color-on-nav-selected` (the current row's highlight, the accent at full strength, and its label in the accent's own very light or very dark tone, 4.5:1 or more, shared with the nav bar, its copies of the rows changing under it; decisions 0113, 0114, 0143), `--s4-size-nav-rail`, `--s4-size-nav-indicator-*`, `--s4-shape-nav-indicator`, `--s4-size-icon-button`,
 `--md-sys-color-surface` / `-surface-container`, `--md-sys-typescale-label-large-*`, `--md-sys-motion-spring-spatial`.
 
 ---
