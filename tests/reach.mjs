@@ -408,15 +408,15 @@ async function drawnAudit(page, add) {
       const img = await createImageBitmap(await (await fetch('data:image/png;base64,' + d)).blob()), c = new OffscreenCanvas(img.width, img.height).getContext('2d'); c.drawImage(img, 0, 0);
       const px = c.getImageData(0, 0, img.width, img.height).data, W = img.width, H = img.height, n = {}, h = window.__h;
       const get = (x, y) => { const o = (Math.round(y) * W + Math.round(x)) * 4; return [px[o], px[o + 1], px[o + 2], 1]; };
-      if (at != null) {   /* one side of the value against the other, along the middle; past the rounded end and any gap */
-        const y = (H - 1) / 2, a = get(W * at / 2, y), b = get(W * (at + 1) / 2, y); return h.contrast(a, b);
+      if (at != null) {   /* one side of the value against the other, row by row; past the rounded end and any gap */
+        let best = 0, seen = []; for (let y = 0; y < H; y++) { const a = get(W * at / 2, y), b = get(W * (at + 1) / 2, y); best = Math.max(best, h.contrast(a, b)); seen.push(`${a.slice(0, 3)} / ${b.slice(0, 3)}`); } window.__rows = seen.join('; '); return best;   /* every row: a bar is 4 tall with a border, and a browser rounds the clip its own way */
       }
       for (let o = 0; o < px.length; o += 4) { const k = px[o] + ',' + px[o + 1] + ',' + px[o + 2]; n[k] = (n[k] || 0) + 1; }
       const all = Object.keys(n).sort((a, b) => n[b] - n[a]), bg = all[0].split(',').map(Number).concat(1);
       return Math.max(...all.map((k) => h.contrast(k.split(',').map(Number).concat(1), bg)));
     }, [shot, it.at]).catch(() => null);
     if (got != null && it.words && got < floor) add(`forced colors: the words of ${it.key} are ${got.toFixed(2)}:1 on what is drawn behind them`);
-    if (got != null && !it.words && got < 1.5) add(`forced colors: ${it.key} shows no value (both sides of it look the same)`);
+    if (got != null && !it.words && got < 1.5) add(`forced colors: ${it.key} shows no value (both sides of it look the same: ${await page.evaluate(() => window.__rows)})`);
   }
 }
 
@@ -673,7 +673,7 @@ async function runOneTimed(browser, pass, rel, mode) {
       await overlays(page, () => {}, false, async (id) => { (await page.evaluate(edgeAudit)).forEach((m) => add(`contrast: with "${id}" open: ${m}`)); });
     } else if (pass === 'figures') {
       for (const w of [320, 390, 600, 768, 900, 1024, 1200, 1280, 1440, 1520, 1920]) {
-        await page.setViewportSize({ width: w, height: 900 }); await page.waitForTimeout(120);
+        await page.setViewportSize({ width: w, height: 900 }); await page.waitForTimeout(120); await quiet(page);   /* an amount that is still rolling stands on two lines */
         const run = async (v) => { (await page.evaluate(figuresAudit)).slice(0, 5).forEach((m) => add(`figures: ${v ? `[${v}] ` : ''}split across lines at ${w}: ${m}`)); };
         /* the views by hand, not by their navigation: this looks at widths, and eachView's switches would cost minutes */
         const views = isApp(rel) ? await page.evaluate(() => [...document.querySelectorAll('.s4-view[data-view]')].filter((x) => !x.parentElement.closest('.s4-view')).map((x) => [x.dataset.view, x.hidden])) : [];
