@@ -90,7 +90,7 @@ const go = { /* each step returns the screen it asks for, or null (Back: whereve
   async openGo(page, n) { await page.evaluate((n) => { const app = document.querySelector('.s4-app'); S4.pages.open(app, n[0], { id: n[1] }); S4.app.go(app, n[2]); }, n); return n[2]; },
   async back(page) { return await page.evaluate(() => { const app = document.querySelector('.s4-app'), on = S4.pages.depth(app); S4.pages.back(app); return on; }) ? null : undefined; },
   async barBack(page) { const p = await page.evaluate(() => { const r = document.querySelector('.s4-app-bar-back:not([hidden])')?.getBoundingClientRect(); return r && r.width ? [r.x + r.width / 2, r.y + r.height / 2] : null; }); if (!p) return undefined; await page.mouse.click(...p); return null; },
-  async browserBack(page) { const can = await page.evaluate(() => { const c = history.state !== null || location.hash.length > 1; if (c) history.back(); return c; }); return can ? null : undefined; },
+  async browserBack(page) { const can = await page.evaluate(() => { const c = history.state !== null || location.hash.length > 1 && location.hash !== window.__first; if (c) history.back(); return c; }); return can ? null : undefined; },
 };
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 /* out of the page it ended on, with no dead step (GitHub #59): one Back leaves one level, to the page's own view from the first;
@@ -115,6 +115,7 @@ async function run(label, shell, reduced, steps, jump) {
   page.on('pageerror', (e) => errs.push(e.message));
   /* with a reload among the steps the first screen has an address: an entry without one means another view after a reload (app.js, to be fixed there) */
   await page.goto('about:blank'); await page.goto(ORIGIN + shell.path + (steps.some((x) => x[0] === 'reload') ? '#one' : '')); await page.waitForFunction(() => window.S4 && document.querySelector('.s4-app-bar-title')); await wait(120);
+  if (page.url().endsWith('#one')) await page.addInitScript(() => { window.__first = '#one'; }).then(() => page.evaluate(() => { window.__first = '#one'; }));   /* Back from there would leave the app */
   let want = null, done = [];
   for (const [op, a, gap] of steps) {
     const w = await go[op](page, a);
