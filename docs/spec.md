@@ -1026,7 +1026,7 @@ purpose. Everything below lives in `base.css` (core, site and tokens bundles) un
     own words; 0143, since the plain tone sat too close to the soft page), under words in `on-surface` (with high contrast the tone's own words):
     a light gray in Mono, the strong neutral's gray in dark. It is written on the root and on theme regions, never on `<body>`, whose scrollbar
     fade would style the whole page again on every frame (0138). It bends 0124's "neutral for what you pick" for selected text only. `check:accent` proves the words
-    4.5:1 on it and the fill 1.15:1 from the page and a pane in every scheme (worst 6.04:1 and 1.16:1; on a soft page the fill steps 12% toward its words, words worst 4.88:1); the page checker fails
+    4.5:1 on it and the fill 1.15:1 from the page and a pane in every scheme (worst 5.98:1 and 1.30:1); the page checker fails
     an app's selection under those and warns on one that is not the theme's. [0134]
   - **The scrollbar (0134, the owner's A):** a thin round pill where you point or scroll, with no track and no arrows. Nothing
     at rest; where the pointer is (the scroller under it and every scroller it sits in) and while a scroller scrolls
