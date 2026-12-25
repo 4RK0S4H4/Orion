@@ -1622,6 +1622,7 @@
   "util.emit",
   "util.inkCopies",
   "util.land",
+  "util.measure",
   "util.multiselect",
   "util.onLayoutChange",
   "util.release",
