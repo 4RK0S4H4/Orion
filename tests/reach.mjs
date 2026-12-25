@@ -440,6 +440,18 @@ function tabbables() {
     return r.width > 0 || r.height > 0 || e.matches('input');
   });
 }
+/* the bar the focused control is under (decision 0141, WCAG 2.4.11): it is on the screen, and something else is drawn over all of it */
+function over(el) {
+  const r = el.getBoundingClientRect(); let by = null;
+  if (!r.width || r.bottom <= 0 || r.top >= innerHeight) return null;
+  for (const [x, y] of [[0.5, 0.5], [0.1, 0.5], [0.9, 0.5], [0.5, 0.1], [0.5, 0.9]]) {
+    const px = r.left + r.width * x, py = r.top + r.height * y; if (px < 0 || py < 0 || px >= innerWidth || py >= innerHeight) continue;
+    const t = document.elementFromPoint(px, py);
+    if (!t || el.contains(t) || t.contains(el) || (el.labels && [...el.labels].some((l) => l.contains(t) || t.contains(l)))) return null;
+    by = t;
+  }
+  return by && window.__h.tag(by.closest('.s4-top-app-bar, .s4-nav-bar, .s4-fab, .s4-toolbar, .s4-selection-bar, .s4-site-header, .s4-statusbar') || by);
+}
 function ringInfo() {
   const h = window.__h, el = document.activeElement; if (!el || el === document.body) return null;
   const boxes = [el, ...[el.parentElement, el.parentElement && el.parentElement.parentElement].filter(Boolean), ...(el.parentElement ? el.parentElement.querySelectorAll(':scope > *') : []), ...el.querySelectorAll('*'), ...[el.closest('.s4-text-field, .s4-search, .s4-date-picker-field, .s4-split-grip')].filter(Boolean)].slice(0, 40);
@@ -494,11 +506,12 @@ async function keysAudit(page, add, rtl) {
       const h = window.__h; let fixed = false; for (let p = el; p && p !== document.body; p = p.parentElement) { const cs = getComputedStyle(p); if (cs.position === 'fixed' || cs.position === 'sticky') fixed = true; }
       const r = el.getBoundingClientRect(); let off = 0; for (let p = el.parentElement; p; p = p.parentElement) { const cs = getComputedStyle(p); if (/auto|scroll/.test(cs.overflowY) && p.scrollHeight > p.clientHeight + 1) { off = p.scrollTop; break; } } let offX = 0; for (let p = el.parentElement; p; p = p.parentElement) { const cs = getComputedStyle(p); if (/auto|scroll/.test(cs.overflowX) && p.scrollWidth > p.clientWidth + 1) { offX = p.scrollLeft; break; } }   /* positions in the content of a sideways scroller (a board), like scrollTop for a tall one */ const sc = (() => { for (let p = el.parentElement; p; p = p.parentElement) { const cs = getComputedStyle(p); if (/auto|scroll/.test(cs.overflowY) && p.scrollHeight > p.clientHeight + 1) return h.tag(p); } return ''; })();
       const again = el.hasAttribute('data-kv'); el.setAttribute('data-kv', '');   /* the same element again is a loop; the same words on another control (Status in two tables) are not */
-      return { dir: getComputedStyle(el).direction, again, native: el.matches('.s4-date-picker-field, input[type="date"], input[type="time"], input[type="datetime-local"], input[type="month"], input[type="week"]'), scrub: !!el.closest('.rv-scrub'), tag: h.tag(el), kx: el.hasAttribute('data-kx'), info, fixed, sc, rect: { l: r.left + scrollX + offX, r: r.right + scrollX + offX, t: r.top + scrollY + off, b: r.bottom + scrollY + off }, inDialog: !!el.closest('dialog, [popover]') };
+      return { over: window.__over(el), dir: getComputedStyle(el).direction, again, native: el.matches('.s4-date-picker-field, input[type="date"], input[type="time"], input[type="datetime-local"], input[type="month"], input[type="week"]'), scrub: !!el.closest('.rv-scrub'), tag: h.tag(el), kx: el.hasAttribute('data-kx'), info, fixed, sc, rect: { l: r.left + scrollX + offX, r: r.right + scrollX + offX, t: r.top + scrollY + off, b: r.bottom + scrollY + off }, inDialog: !!el.closest('dialog, [popover]') };
     });
     if (st.done) break;
     if (st.again && i > expected.length && !st.native) break;   /* a native time or date field takes one Tab per part (hours, minutes, AM/PM): not a loop */
     reached.add(st.tag);
+    if (st.over && !st.scrub) add(`keys: the focused ${st.tag} is hidden under ${st.over}`);
     if (st.kx || true) {
       const i2 = st.info;
       if (st.native) { /* native multi-part date and time controls: the ring is checked by hand (see notes) */ }
@@ -516,6 +529,13 @@ async function keysAudit(page, add, rtl) {
     }
     prev = st;
     order.push(st.tag);
+  }
+  /* and back up: Shift+Tab brings controls in under the bar at the top */
+  for (let i = 0; i < Math.min(order.length, 60); i++) {
+    await page.keyboard.press('Shift+Tab'); await quiet(page);
+    const o = await page.evaluate(() => { const el = document.activeElement; return !el || el === document.body ? { done: true } : { tag: window.__h.tag(el), over: window.__over(el), scrub: !!el.closest(".rv-scrub") }; });
+    if (o.done) break;
+    if (o.over && !o.scrub) add(`keys: the focused ${o.tag} is hidden under ${o.over} (Shift+Tab)`);
   }
   const miss = expected.filter((t) => !reached.has(t));
   /* a roving group or a control inside a collapsed region is reached another way; only report plain controls */
@@ -554,7 +574,7 @@ async function runOneTimed(browser, pass, rel, mode) {
   const found = new Set(), add = (m) => found.add(m);
   page.on('pageerror', (e) => add('script error: ' + String(e.message).split('\n')[0]));
   await page.addInitScript(installHelpers);
-  await page.addInitScript(`window.__tabbables = ${tabbables}; window.__ringInfo = ${ringInfo};`);
+  await page.addInitScript(`window.__tabbables = ${tabbables}; window.__ringInfo = ${ringInfo}; window.__over = ${over};`);
   if (pass === 'rtl') await page.addInitScript(() => { const set = () => { if (document.documentElement) document.documentElement.setAttribute('dir', 'rtl'); return !!document.documentElement; }; if (!set()) new MutationObserver((m, o) => { if (set()) o.disconnect(); }).observe(document, { childList: true }); });
   try {
     if (pass === 'print') await page.emulateMedia({ media: 'print' });
@@ -583,6 +603,16 @@ async function runOneTimed(browser, pass, rel, mode) {
     } else if (pass === 'reflow') {
       const ov = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
       if (ov > 1) add(`reflow: sideways scroll at 320px (${ov}px)`);
+      if (isApp(rel)) {   /* 400% zoom of a 1280 by 1024 window: what stays in place over the page leaves room to work (decision 0141) */
+        await page.setViewportSize({ width: 320, height: 256 }); await quiet(page);
+        const held = await page.evaluate(() => {
+          const sc = [document.scrollingElement, ...document.querySelectorAll('.s4-app-body')].find((e) => e && e.scrollHeight > e.clientHeight + 100 && (e === document.scrollingElement || /auto|scroll/.test(getComputedStyle(e).overflowY))); if (!sc) return null;
+          sc.scrollTop = 200; const rows = new Set(), names = [];
+          for (const e of document.querySelectorAll('.s4-app *')) { const cs = getComputedStyle(e), r = e.getBoundingClientRect(); if (!(cs.position === 'sticky' || cs.position === 'fixed' || (sc !== document.scrollingElement && e.parentElement.matches('.s4-app[data-window]') && !e.contains(sc))) || r.width < innerWidth * 0.8 || r.height < 1 || !window.__h.vis(e)) continue; const top = r.top; sc.scrollTop = 260; const stay = Math.abs(e.getBoundingClientRect().top - top) < 1; sc.scrollTop = 200; if (!stay) continue; names.push(window.__h.tag(e)); for (let y = Math.max(0, Math.round(r.top)); y < Math.min(innerHeight, r.bottom); y++) rows.add(y); }
+          return { px: rows.size, names };
+        });
+        if (held && held.px > 72) add(`reflow: at 320 by 256 (400% zoom) the bars hold ${held.px} of 256px: ${held.names.join(', ')}`);
+      }
     } else if (pass === 'reflowz') {
       if (mode.key === 'rem') await page.addStyleTag({ content: 'html { font-size: 200% !important; }' });
       else await page.evaluate(textZoom, 2);
@@ -624,7 +654,7 @@ async function runOneTimed(browser, pass, rel, mode) {
       await quiet(page);
       (await page.evaluate(motionAudit)).forEach(add);
     } else if (pass === 'keys') {
-      await page.addStyleTag({ content: '*, *::before, *::after { transition: none !important; animation-duration: 0s !important; }' });   /* read the ring where it settles */
+      await page.addStyleTag({ content: '*, *::before, *::after { transition: none !important; animation-duration: 0s !important; } html { scroll-behavior: auto !important; }' });   /* read the ring where it settles */
       await keysAudit(page, add, false);
     }
   } catch (e) { add('suite could not finish: ' + String(e.message).split('\n')[0].slice(0, 160)); }

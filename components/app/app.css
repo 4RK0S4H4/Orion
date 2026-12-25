@@ -19,6 +19,10 @@
      window (it never scrolls as a whole, and Close stays in its corner), never on a website (its fluid type is sized by the
      window's width) */
   @media (hover: hover) { :where(html:has(> body > .s4-app:not([data-window]))) { scrollbar-gutter: stable; } }
+  /* what the keyboard, a link or a script brings into view comes to rest clear of the bars (decision 0141, WCAG 2.4.11); the
+     floating pieces at the bottom are app.js's */
+  :where(html:has(> body > .s4-app:not([data-window])), .s4-app[data-window] > .s4-app-body) { scroll-padding-block: calc(var(--s4-size-top-app-bar) + env(safe-area-inset-top, 0px) + var(--s4-space-2)) calc(env(safe-area-inset-bottom, 0px) + var(--s4-space-2)); }
+  @media (width < 840px) { :where(html:has(> body > .s4-app:not([data-window]) > .s4-nav-bar)) { scroll-padding-block-end: calc(var(--s4-size-nav-bar) + env(safe-area-inset-bottom, 0px) + var(--s4-space-2)); } }
   .s4-app {
     container: s4-app / inline-size;
     display: grid;
@@ -102,6 +106,16 @@
     .s4-app:has(> .s4-nav-rail) .s4-content { padding-inline-start: var(--_margin); }
     /* a FAB in the rail's slot replaces the views' pinned FABs, which would otherwise float over content */
     .s4-app:has(> .s4-nav-rail .s4-fab) .s4-view .s4-fab[data-fixed] { display: none; }
+  }
+
+  /* a window as short as a page at 400% zoom (320 by 256): the bars scroll away with the page, or they would take most of it
+     (decision 0141, WCAG 1.4.10). A phone on its side is taller than this and keeps them */
+  @media (height < 360px) {
+    .s4-app[class] > .s4-nav-bar, .s4-app .s4-top-app-bar { position: relative; inset-block: auto; }
+    .s4-app[class]:has(> .s4-nav-bar) { --_app-bar: 0px; }
+    .s4-app[data-window][class] { block-size: auto; min-block-size: 100dvh; overflow: visible; }
+    .s4-app[data-window][class] > .s4-app-body { overflow: visible; }
+    :root:has(> body > .s4-app[class]) { scroll-padding-block: var(--s4-space-2); }
   }
 
   /* ---------- views: sibling destinations switched by app.js with the shared axis pattern ---------- */

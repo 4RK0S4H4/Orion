@@ -1382,16 +1382,18 @@ S4.register('fab', function (scope) {
   function aim(app) { return stage(app).aim || screens(app).filter(function (v) { return !v.hidden; })[0] || null; }
   /* the view the app is on: under any open page */
   function base(app) { var p = app._s4pages, e = p && p.stack.filter(function (x) { return x.from; })[0]; return e ? e.from : aim(app); }
+  function scroller(app) { return app.hasAttribute('data-window') && app.querySelector(':scope > .s4-app-body') || document.scrollingElement; }
+  function scrollTo(app, y) { scroller(app).scrollTo({ top: y || 0, behavior: 'instant' }); }
   /* the one way a screen changes. dir 0: at once. o: swap() runs at the crossover, y the scroll position, along, title */
   function turn(app, to, dir, o) {
-    var s = stage(app), n = ++s.n, from = null, along = (o.along || []).concat(s.along), box = app.querySelector(':scope > .s4-app-body');
+    var s = stage(app), n = ++s.n, from = null, along = (o.along || []).concat(s.along);
     screens(app).forEach(function (v) { if (v !== to && !v.hidden) { if (from) from.hidden = true; from = v; } });
     if (from && !to.hidden) { from.hidden = true; from = null; }
     /* what is moving goes on from where it is, so quick clicks do not blink */
     var on = from || to, cs = s.aim && !on.hidden && getComputedStyle(on), was = cs && [cs.transform, cs.opacity];
     s.aim = to; s.due = true; s.title = o.title; s.y = o.y; s.along = along = along.filter(function (e, i) { return e && along.indexOf(e) === i; });
-    function rest() { if (s.n === n) { s.aim = null; s.along = []; } }
-    function swap() { s.due = false; to.hidden = false; o.swap(); if (app.hasAttribute('data-window') && box) box.scrollTop = o.y || 0; else window.scrollTo({ top: o.y || 0, behavior: 'instant' }); }
+    function rest() { if (s.n === n) { s.aim = 0; s.along = []; } }
+    function swap() { s.due = false; to.hidden = false; o.swap(); scrollTo(app, o.y); }
     if (!dir) {
       (s.anims || []).forEach(function (a) { a.cancel(); }); s.anims = [];
       if (from) from.hidden = true;
@@ -1410,7 +1412,7 @@ S4.register('fab', function (scope) {
     if (s.aim === to || (from === to && !left.length)) { s.move = s.move || move; return true; }   /* already there, or on the way */
     app._s4goFocus = false; s.move = move;
     /* the title and the scroll reset wait for the moment of the swap, so the old view doesn't jump while it fades out */
-    turn(app, to, dir || 1, { y: 0, title: title, along: bar && title && title !== bar.textContent ? [bar] : [], swap: function () {   /* a title that changes fades with the views (round 0067) */
+    turn(app, to, dir || 1, { title: title, along: bar && title && title !== bar.textContent ? [bar] : [], swap: function () {   /* a title that changes fades with the views (round 0067) */
       a = document.activeElement;
       if (s.move || !a || a === document.body || left.some(function (v) { return v.contains(a); })) focusView(to);
       if (title && bar) S4.transition.swap(bar, title);
@@ -1421,7 +1423,7 @@ S4.register('fab', function (scope) {
   /* go to a view: its navigation item is clicked for the app's own handlers (which may refuse with preventDefault), and the
      address is written here, at once, never by the link a moment later (it would cut off a page opened in between) */
   function visit(app, name, write) {
-    var nav = app.querySelector('.s4-nav-bar, .s4-nav-rail'), v = find(app, name), target = nav && nav.querySelector('.s4-nav-item[data-view="' + name + '"]');
+    var v = find(app, name), target = app.querySelector('.s4-nav-item[data-view="' + name + '"]');
     if (!v) { if (target) target.click(); return; }
     app._s4goFocus = true;
     if (target) {
@@ -1453,7 +1455,7 @@ S4.register('fab', function (scope) {
 
   S4.app = {
     go: function (app, name) { visit(app, name, true); },
-    _k: { stage: stage, aim: aim, base: base, turn: turn, follow: follow }   /* shared with page.js: views and pages are one stage */
+    _k: { stage: stage, aim: aim, base: base, turn: turn, follow: follow, scroller: scroller, scrollTo: scrollTo }   /* shared with page.js: views and pages are one stage */
   };
 
   /* ---------- getting past the chrome (decision 0084) ---------- */
@@ -1503,6 +1505,17 @@ S4.register('fab', function (scope) {
       still.set(t, setTimeout(function () { t.removeAttribute('data-s4-scrolling'); }, linger || (linger = parseFloat(S4.util.css('--s4-motion-linger')) || 700)));
     }, { capture: true, passive: true });
   }
+  /* the keyboard brought a control in under something that floats over the page (a FAB, a selection bar, a docked toolbar): it
+     moves clear of it (decision 0141); the bars themselves are the page's scroll padding (app.css) */
+  document.addEventListener('focusin', function (e) {
+    var el = e.target; if (document.documentElement.getAttribute('data-s4-focus') === 'pointer' || !el.closest('.s4-app')) return;
+    requestAnimationFrame(function () {
+      var r = el.getBoundingClientRect(), t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2), b = t && t.closest('.s4-fab, .s4-selection-bar, .s4-toolbar'), p = el;
+      if (!b || b.contains(el)) return;
+      while ((p = p.parentElement) && !(p.scrollHeight > p.clientHeight && /auto|scroll/.test(getComputedStyle(p).overflowY)));
+      (p || document.scrollingElement).scrollBy({ top: r.bottom - b.getBoundingClientRect().top + 8, behavior: 'instant' });
+    });
+  });
   S4.register('app', function (scope) {
     S4.util.all(scope, '.s4-app').forEach(function (app) {
       if (!S4.util.once(app, 'app')) return;
@@ -1534,16 +1547,10 @@ S4.register('fab', function (scope) {
       app.addEventListener('s4-change', function (e) {
         var nav = e.target;
         if (!nav.matches || !nav.matches('.s4-nav-bar, .s4-nav-rail') || !e.detail || !e.detail.item) return;
-        var items = [].slice.call(nav.querySelectorAll('.s4-nav-item'));
-        var prev = app._s4lastIndex;
-        if (prev == null) {
-          var visible = base(app);
-          items.forEach(function (x, i) { if (visible && x.dataset.view === visible.dataset.view) prev = i; });
-        }
-        mirror(app, nav, e.detail.index);
-        app._s4lastIndex = e.detail.index;
-        var view = e.detail.item.dataset.view;
-        if (view) show(app, view, prev == null || e.detail.index >= prev ? 1 : -1);
+        var view = e.detail.item.dataset.view, now = base(app), i = e.detail.index;
+        mirror(app, nav, i);
+        /* from the side you are heading: after or before the item of the view you are on */
+        if (view) show(app, view, [].findIndex.call(nav.querySelectorAll('.s4-nav-item'), function (x) { return now && x.dataset.view === now.dataset.view; }) > i ? -1 : 1);
       });
     });
   });
@@ -1698,9 +1705,6 @@ S4.register('fab', function (scope) {
 (function () {
   var S4 = window.S4, K = S4.app._k;   /* views and pages are one stage (app.js, decision 0141): a page opened while a view is still changing takes over from it */
   function st(app) { return app._s4pages || (app._s4pages = { stack: [], base: null }); }
-  function scroller(app) { return app.hasAttribute('data-window') ? app.querySelector(':scope > .s4-app-body') : null; }
-  function getScroll(app) { var b = scroller(app); return b ? b.scrollTop : window.scrollY; }
-  function setScroll(app, y) { var b = scroller(app); if (b) b.scrollTop = y; else window.scrollTo({ top: y, behavior: 'instant' }); }
   function bar(app) { return app.querySelector('.s4-top-app-bar'); }
   function backButton(app) {
     var b = bar(app); if (!b) return null;
@@ -1775,7 +1779,7 @@ S4.register('fab', function (scope) {
     var s = st(app), k = K.stage(app), from = shown(app), id = opts.id == null ? '' : String(opts.id);
     if (from === page && page.dataset.pageId === id) { if (s.asked) s.asked.n = 0; return true; }   /* asked for again after a Back still on its way: it stays */
     var prev = from === page ? s.stack[s.stack.length - 1] : null;
-    var entry = { el: page, from: prev ? prev.from : from, title: opts.title || page.dataset.title || '', id: id, scroll: prev ? prev.scroll : k.aim && k.due ? k.y || 0 : getScroll(app), name: page.dataset.page,
+    var entry = { el: page, from: prev ? prev.from : from, title: opts.title || page.dataset.title || '', id: id, scroll: prev ? prev.scroll : k.aim && k.due ? k.y : K.scroller(app).scrollTop, name: page.dataset.page,
       opener: prev ? prev.opener : opener(app, from, opts.from), openerId: prev ? prev.openerId : id };
     var oldId = page.dataset.pageId;
     if (from === page) s.stack.pop();
@@ -1805,7 +1809,7 @@ S4.register('fab', function (scope) {
   /* something that swaps its own content (the split on a phone) borrows the chrome and the Back gesture */
   function sub(app, opts) {
     var s = st(app), e; opts = opts || {};
-    s.stack.push(e = { el: null, title: opts.title || '', close: opts.close, scroll: getScroll(app), opener: opener(app, null, opts.from) });
+    s.stack.push(e = { el: null, title: opts.title || '', close: opts.close, scroll: K.scroller(app).scrollTop, opener: opener(app, null, opts.from) });
     history.pushState({ s4page: s.stack.length, up: ((history.state || {}).up || 0) + 1 }, '');
     chrome(app);
     /* renames it while it is open (the split's data-detail-title changed): the bar's title cross-fades (decision 0133) */
@@ -1817,14 +1821,14 @@ S4.register('fab', function (scope) {
   }
   function leave(app, entry, animate) {
     var s = st(app), to = entry.from;
-    if (!entry.el) { if (entry.close) entry.close(); if (!animate) return; chrome(app); setScroll(app, entry.scroll || 0); refocus(app, entry, null); return; }
+    if (!entry.el) { if (entry.close) entry.close(); if (!animate) return; chrome(app); K.scrollTo(app, entry.scroll); refocus(app, entry, null); return; }
     S4.util.emit(entry.el, 's4-close', { id: entry.id });
     if (!animate) return;
     /* the page under it was opened again with another id since: it is filled for its own again */
     var under = s.stack[s.stack.length - 1];
     if (under && under.el && under.el.dataset.pageId !== under.id) { under.el.dataset.pageId = under.id; under.el.dispatchEvent(new CustomEvent('s4-open', { bubbles: true, cancelable: true, detail: { id: under.id, from: null } })); }
     var swap = function () { chrome(app); refocus(app, entry, to); };
-    if (!to) { entry.el.hidden = true; swap(); setScroll(app, entry.scroll || 0); }
+    if (!to) { entry.el.hidden = true; swap(); K.scrollTo(app, entry.scroll); }
     else K.turn(app, to, -1, { swap: swap, y: entry.scroll, along: along(app, s.stack.length === 0) });
   }
   function popTo(app, depth) {
@@ -1849,7 +1853,7 @@ S4.register('fab', function (scope) {
     if (!all.length) { if (s.base != null) chrome(app); return; }   /* a page still leaving: its bar is put right now */
     s.stack = [];
     all.forEach(function (e) { if (e.el) { e.el.hidden = true; S4.util.emit(e.el, 's4-close', { id: e.id }); } else if (e.close) e.close(); });
-    if (root) K.turn(app, root, 0, { y: getScroll(app), swap: function () { chrome(app); } }); else chrome(app);
+    if (root) K.turn(app, root, 0, { y: K.scroller(app).scrollTop, swap: function () { chrome(app); } }); else chrome(app);
   }
   function current(app) { var s = st(app), e = s.stack[s.stack.length - 1]; return e && e.el ? { name: e.name, id: e.id } : null; }
   S4.pages = { open: open, back: back, home: home, sub: sub, reset: reset, current: current, depth: function (app) { return st(app).stack.length; } };
@@ -1982,22 +1986,15 @@ S4.register('nav-bar', function (scope) {
     if (!S4.util.once(bar, 'navbar')) return;
     S4.navPill(bar);
     bar.addEventListener('click', function (e) {
-      var item = e.target.closest('.s4-nav-item');
-      if (!item || !bar.contains(item) || e.defaultPrevented) return;
-      if (item.matches(':disabled, [aria-disabled="true"]')) return;
-      var items = [].slice.call(bar.querySelectorAll('.s4-nav-item'));
-      var current = item.getAttribute('aria-current');
-      if (current && current !== 'false') return;
-      items.forEach(function (x) { if (x !== item) x.removeAttribute('aria-current'); });
-      item.setAttribute('aria-current', 'page');
-      S4.util.emit(bar, 's4-change', { item: item, index: items.indexOf(item), value: item.dataset.view || item.getAttribute('href') });
+      S4.navPill.pick(bar, e);
     });
   });
 });
 
 /* S4.navPill(container): adds the sliding highlight to a nav bar or a rail's item list. It covers the current item's icon
    and label, follows layout changes (the rail expanding) without animating, and slides + resizes when aria-current moves.
-   It carries copies of the items, so a label changes where it is covered (0114, 0112). */
+   It carries copies of the items, so a label changes where it is covered (0114, 0112). pick(nav, event) is the click on an item of
+   a bar or a rail: it becomes the current one and the nav says so. */
 S4.navPill = function (box) {
   if (!box || box.querySelector(':scope > .s4-nav-pill')) return;
   var pill = box.insertBefore(document.createElement('span'), box.firstChild);
@@ -2041,6 +2038,13 @@ S4.navPill = function (box) {
   S4.util.onLayoutChange(function () { if (box.isConnected) place(false); });   /* dir flipped after load (issue 77), a face arrived */
   place(false);
 };
+S4.navPill.pick = function (nav, e) {
+  var item = e.target.closest('.s4-nav-item'), items = [].slice.call(nav.querySelectorAll('.s4-nav-item')), current = item && item.getAttribute('aria-current');
+  if (e.defaultPrevented || items.indexOf(item) < 0 || item.matches(':disabled, [aria-disabled="true"]') || (current && current !== 'false')) return;
+  items.forEach(function (x) { if (x !== item) x.removeAttribute('aria-current'); });
+  item.setAttribute('aria-current', 'page');
+  S4.util.emit(nav, 's4-change', { item: item, index: items.indexOf(item), value: item.dataset.view || item.getAttribute('href') });
+};
 
 /* ---- nav-rail/nav-rail.js ---- */
 /* Navigation rail behaviour.
@@ -2063,7 +2067,7 @@ S4.register('nav-rail', function (scope) {
     function sync() {
       if (!toggle) return;
       var open = rail.hasAttribute('data-expanded');
-      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      toggle.setAttribute('aria-expanded', open);
       var label = open ? toggle.dataset.labelCollapse : toggle.dataset.labelExpand;
       if (label) toggle.setAttribute('aria-label', label);
     }
@@ -2078,7 +2082,6 @@ S4.register('nav-rail', function (scope) {
         else { item.setAttribute('data-tooltip', l.textContent.trim()); if (S4.tooltip) Promise.resolve().then(function () { if (!item.dataset.s4tooltip) S4.init(item); }); }   /* bound by tooltip.js; one set later is bound here */
       });
     }
-    new MutationObserver(titles).observe(rail, { attributes: true, attributeFilter: ['data-expanded'] });
     titles();
     /* issue 70: while the edge moves (Morph), what is inside keeps the expanded layout and the rail's edge clips it, so
        no label wraps or reflows mid-motion; data-s4-moving holds it until the width has arrived */
@@ -2086,8 +2089,7 @@ S4.register('nav-rail', function (scope) {
     function settle() { clearTimeout(moving); moving = null; rail.removeAttribute('data-s4-moving'); }
     /* the fallback for a lost transitionend: wait while the width is still on its way (or held, as the scrubber does) */
     function check() {
-      var going = rail.getAnimations ? rail.getAnimations().some(function (a) { return /^(width|inline-size)$/.test(a.transitionProperty) && a.playState !== 'finished'; }) : false;
-      if (going) moving = setTimeout(check, 200); else settle();
+      if (rail.getAnimations().some(function (a) { return /^(width|inline-size)$/.test(a.transitionProperty) && a.playState !== 'finished'; })) moving = setTimeout(check, 200); else settle();
     }
     /* hold() goes on before data-expanded flips, so no style is worked out in neither state (round 0067); the observer
        covers an app that flips data-expanded itself. */
@@ -2106,6 +2108,7 @@ S4.register('nav-rail', function (scope) {
     }
     var flipping = false;
     new MutationObserver(function () {
+      titles();
       if (flipping) { flipping = false; return; }
       hold();
     }).observe(rail, { attributes: true, attributeFilter: ['data-expanded'] });
@@ -2118,13 +2121,13 @@ S4.register('nav-rail', function (scope) {
        (or a rail that starts with data-expanded and no data-expand) keeps the rail as the page wrote it. */
     /* an app may set its rail's default once (base/defaults.css): data-rail="expanded | collapsed | auto" on <html>,
        .s4-app or a container. A rail's own data-expand or data-expanded still wins. */
-    var host = rail.dataset.expand || rail.hasAttribute('data-expanded') ? null : rail.closest('[data-rail]');
-    var appRail = host ? host.getAttribute('data-rail') : null;
+    var own = rail.dataset.expand || rail.hasAttribute('data-expanded'), host = !own && rail.closest('[data-rail]');
+    var appRail = host && host.getAttribute('data-rail');
     /* decision 0063: a page whose app holds a board (.s4-board) starts with the rail collapsed, so the lanes get the width */
     var boardApp = rail.closest('.s4-app');
-    if (!appRail && !rail.dataset.expand && !rail.hasAttribute('data-expanded') && boardApp && boardApp.querySelector('.s4-board')) appRail = 'collapsed';
+    if (!appRail && !own && boardApp && boardApp.querySelector('.s4-board')) appRail = 'collapsed';
     if (appRail === 'expanded') { rail.setAttribute('data-expanded', ''); sync(); }
-    var auto = rail.dataset.expand === 'auto' || (!rail.dataset.expand && !rail.hasAttribute('data-expanded') && appRail !== 'collapsed');
+    var auto = rail.dataset.expand === 'auto' || (!own && !rail.hasAttribute('data-expanded') && appRail !== 'collapsed');
     if (auto && window.ResizeObserver) {
       var host = rail.closest('.s4-app') || document.documentElement;
       new ResizeObserver(function () {
@@ -2143,14 +2146,7 @@ S4.register('nav-rail', function (scope) {
         S4.util.emit(rail, 's4-toggle', { expanded: rail.hasAttribute('data-expanded') });
         return;
       }
-      var item = e.target.closest('.s4-nav-item');
-      if (!item || !rail.contains(item) || item.matches(':disabled, [aria-disabled="true"]')) return;
-      var current = item.getAttribute('aria-current');
-      if (current && current !== 'false') return;
-      var items = [].slice.call(rail.querySelectorAll('.s4-nav-item'));
-      items.forEach(function (x) { if (x !== item) x.removeAttribute('aria-current'); });
-      item.setAttribute('aria-current', 'page');
-      S4.util.emit(rail, 's4-change', { item: item, index: items.indexOf(item), value: item.dataset.view || item.getAttribute('href') });
+      S4.navPill.pick(rail, e);
     });
     sync();
 
@@ -2185,18 +2181,18 @@ S4.register('nav-rail', function (scope) {
     grip.type = 'button'; grip.className = 's4-nav-rail-grip';
     grip.setAttribute('role', 'separator'); grip.setAttribute('aria-orientation', 'vertical');
     grip.setAttribute('aria-label', 'Resize ' + (rail.getAttribute('aria-label') || 'Sidebar'));
-    grip.setAttribute('aria-valuemin', String(MIN)); grip.setAttribute('aria-valuemax', String(MAX));
+    grip.setAttribute('aria-valuemin', MIN); grip.setAttribute('aria-valuemax', MAX);
     rail.appendChild(grip);
     function now() { return Math.round(rail.getBoundingClientRect().width); }
     function setOpen(on) { chosen = true; flip(on); sync(); S4.util.emit(rail, 's4-toggle', { expanded: on }); }
     function size(px) {
       px = Math.round(Math.max(MIN, Math.min(MAX, px)));
       rail.style.setProperty('--s4-nav-rail-expanded-width', px + 'px');
-      grip.setAttribute('aria-valuenow', String(px));
-      if (key) write(key + '-width', String(px));
+      grip.setAttribute('aria-valuenow', px);
+      if (key) write(key + '-width', px);
       S4.util.emit(rail, 's4-resize', { size: px, collapsed: false });
     }
-    grip.setAttribute('aria-valuenow', String(now()));
+    grip.setAttribute('aria-valuenow', now());
     grip.addEventListener('keydown', function (e) {
       var rtl = getComputedStyle(rail).direction === 'rtl', grow = rtl ? 'ArrowLeft' : 'ArrowRight', shrink = rtl ? 'ArrowRight' : 'ArrowLeft';
       if (e.key === 'Enter') setOpen(!rail.hasAttribute('data-expanded'));

@@ -20,9 +20,6 @@
 (function () {
   var S4 = window.S4, K = S4.app._k;   /* views and pages are one stage (app.js, decision 0141): a page opened while a view is still changing takes over from it */
   function st(app) { return app._s4pages || (app._s4pages = { stack: [], base: null }); }
-  function scroller(app) { return app.hasAttribute('data-window') ? app.querySelector(':scope > .s4-app-body') : null; }
-  function getScroll(app) { var b = scroller(app); return b ? b.scrollTop : window.scrollY; }
-  function setScroll(app, y) { var b = scroller(app); if (b) b.scrollTop = y; else window.scrollTo({ top: y, behavior: 'instant' }); }
   function bar(app) { return app.querySelector('.s4-top-app-bar'); }
   function backButton(app) {
     var b = bar(app); if (!b) return null;
@@ -97,7 +94,7 @@
     var s = st(app), k = K.stage(app), from = shown(app), id = opts.id == null ? '' : String(opts.id);
     if (from === page && page.dataset.pageId === id) { if (s.asked) s.asked.n = 0; return true; }   /* asked for again after a Back still on its way: it stays */
     var prev = from === page ? s.stack[s.stack.length - 1] : null;
-    var entry = { el: page, from: prev ? prev.from : from, title: opts.title || page.dataset.title || '', id: id, scroll: prev ? prev.scroll : k.aim && k.due ? k.y || 0 : getScroll(app), name: page.dataset.page,
+    var entry = { el: page, from: prev ? prev.from : from, title: opts.title || page.dataset.title || '', id: id, scroll: prev ? prev.scroll : k.aim && k.due ? k.y : K.scroller(app).scrollTop, name: page.dataset.page,
       opener: prev ? prev.opener : opener(app, from, opts.from), openerId: prev ? prev.openerId : id };
     var oldId = page.dataset.pageId;
     if (from === page) s.stack.pop();
@@ -127,7 +124,7 @@
   /* something that swaps its own content (the split on a phone) borrows the chrome and the Back gesture */
   function sub(app, opts) {
     var s = st(app), e; opts = opts || {};
-    s.stack.push(e = { el: null, title: opts.title || '', close: opts.close, scroll: getScroll(app), opener: opener(app, null, opts.from) });
+    s.stack.push(e = { el: null, title: opts.title || '', close: opts.close, scroll: K.scroller(app).scrollTop, opener: opener(app, null, opts.from) });
     history.pushState({ s4page: s.stack.length, up: ((history.state || {}).up || 0) + 1 }, '');
     chrome(app);
     /* renames it while it is open (the split's data-detail-title changed): the bar's title cross-fades (decision 0133) */
@@ -139,14 +136,14 @@
   }
   function leave(app, entry, animate) {
     var s = st(app), to = entry.from;
-    if (!entry.el) { if (entry.close) entry.close(); if (!animate) return; chrome(app); setScroll(app, entry.scroll || 0); refocus(app, entry, null); return; }
+    if (!entry.el) { if (entry.close) entry.close(); if (!animate) return; chrome(app); K.scrollTo(app, entry.scroll); refocus(app, entry, null); return; }
     S4.util.emit(entry.el, 's4-close', { id: entry.id });
     if (!animate) return;
     /* the page under it was opened again with another id since: it is filled for its own again */
     var under = s.stack[s.stack.length - 1];
     if (under && under.el && under.el.dataset.pageId !== under.id) { under.el.dataset.pageId = under.id; under.el.dispatchEvent(new CustomEvent('s4-open', { bubbles: true, cancelable: true, detail: { id: under.id, from: null } })); }
     var swap = function () { chrome(app); refocus(app, entry, to); };
-    if (!to) { entry.el.hidden = true; swap(); setScroll(app, entry.scroll || 0); }
+    if (!to) { entry.el.hidden = true; swap(); K.scrollTo(app, entry.scroll); }
     else K.turn(app, to, -1, { swap: swap, y: entry.scroll, along: along(app, s.stack.length === 0) });
   }
   function popTo(app, depth) {
@@ -171,7 +168,7 @@
     if (!all.length) { if (s.base != null) chrome(app); return; }   /* a page still leaving: its bar is put right now */
     s.stack = [];
     all.forEach(function (e) { if (e.el) { e.el.hidden = true; S4.util.emit(e.el, 's4-close', { id: e.id }); } else if (e.close) e.close(); });
-    if (root) K.turn(app, root, 0, { y: getScroll(app), swap: function () { chrome(app); } }); else chrome(app);
+    if (root) K.turn(app, root, 0, { y: K.scroller(app).scrollTop, swap: function () { chrome(app); } }); else chrome(app);
   }
   function current(app) { var s = st(app), e = s.stack[s.stack.length - 1]; return e && e.el ? { name: e.name, id: e.id } : null; }
   S4.pages = { open: open, back: back, home: home, sub: sub, reset: reset, current: current, depth: function (app) { return st(app).stack.length; } };

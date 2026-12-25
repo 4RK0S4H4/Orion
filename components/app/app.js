@@ -41,16 +41,18 @@
   function aim(app) { return stage(app).aim || screens(app).filter(function (v) { return !v.hidden; })[0] || null; }
   /* the view the app is on: under any open page */
   function base(app) { var p = app._s4pages, e = p && p.stack.filter(function (x) { return x.from; })[0]; return e ? e.from : aim(app); }
+  function scroller(app) { return app.hasAttribute('data-window') && app.querySelector(':scope > .s4-app-body') || document.scrollingElement; }
+  function scrollTo(app, y) { scroller(app).scrollTo({ top: y || 0, behavior: 'instant' }); }
   /* the one way a screen changes. dir 0: at once. o: swap() runs at the crossover, y the scroll position, along, title */
   function turn(app, to, dir, o) {
-    var s = stage(app), n = ++s.n, from = null, along = (o.along || []).concat(s.along), box = app.querySelector(':scope > .s4-app-body');
+    var s = stage(app), n = ++s.n, from = null, along = (o.along || []).concat(s.along);
     screens(app).forEach(function (v) { if (v !== to && !v.hidden) { if (from) from.hidden = true; from = v; } });
     if (from && !to.hidden) { from.hidden = true; from = null; }
     /* what is moving goes on from where it is, so quick clicks do not blink */
     var on = from || to, cs = s.aim && !on.hidden && getComputedStyle(on), was = cs && [cs.transform, cs.opacity];
     s.aim = to; s.due = true; s.title = o.title; s.y = o.y; s.along = along = along.filter(function (e, i) { return e && along.indexOf(e) === i; });
-    function rest() { if (s.n === n) { s.aim = null; s.along = []; } }
-    function swap() { s.due = false; to.hidden = false; o.swap(); if (app.hasAttribute('data-window') && box) box.scrollTop = o.y || 0; else window.scrollTo({ top: o.y || 0, behavior: 'instant' }); }
+    function rest() { if (s.n === n) { s.aim = 0; s.along = []; } }
+    function swap() { s.due = false; to.hidden = false; o.swap(); scrollTo(app, o.y); }
     if (!dir) {
       (s.anims || []).forEach(function (a) { a.cancel(); }); s.anims = [];
       if (from) from.hidden = true;
@@ -69,7 +71,7 @@
     if (s.aim === to || (from === to && !left.length)) { s.move = s.move || move; return true; }   /* already there, or on the way */
     app._s4goFocus = false; s.move = move;
     /* the title and the scroll reset wait for the moment of the swap, so the old view doesn't jump while it fades out */
-    turn(app, to, dir || 1, { y: 0, title: title, along: bar && title && title !== bar.textContent ? [bar] : [], swap: function () {   /* a title that changes fades with the views (round 0067) */
+    turn(app, to, dir || 1, { title: title, along: bar && title && title !== bar.textContent ? [bar] : [], swap: function () {   /* a title that changes fades with the views (round 0067) */
       a = document.activeElement;
       if (s.move || !a || a === document.body || left.some(function (v) { return v.contains(a); })) focusView(to);
       if (title && bar) S4.transition.swap(bar, title);
@@ -80,7 +82,7 @@
   /* go to a view: its navigation item is clicked for the app's own handlers (which may refuse with preventDefault), and the
      address is written here, at once, never by the link a moment later (it would cut off a page opened in between) */
   function visit(app, name, write) {
-    var nav = app.querySelector('.s4-nav-bar, .s4-nav-rail'), v = find(app, name), target = nav && nav.querySelector('.s4-nav-item[data-view="' + name + '"]');
+    var v = find(app, name), target = app.querySelector('.s4-nav-item[data-view="' + name + '"]');
     if (!v) { if (target) target.click(); return; }
     app._s4goFocus = true;
     if (target) {
@@ -112,7 +114,7 @@
 
   S4.app = {
     go: function (app, name) { visit(app, name, true); },
-    _k: { stage: stage, aim: aim, base: base, turn: turn, follow: follow }   /* shared with page.js: views and pages are one stage */
+    _k: { stage: stage, aim: aim, base: base, turn: turn, follow: follow, scroller: scroller, scrollTo: scrollTo }   /* shared with page.js: views and pages are one stage */
   };
 
   /* ---------- getting past the chrome (decision 0084) ---------- */
@@ -162,6 +164,17 @@
       still.set(t, setTimeout(function () { t.removeAttribute('data-s4-scrolling'); }, linger || (linger = parseFloat(S4.util.css('--s4-motion-linger')) || 700)));
     }, { capture: true, passive: true });
   }
+  /* the keyboard brought a control in under something that floats over the page (a FAB, a selection bar, a docked toolbar): it
+     moves clear of it (decision 0141); the bars themselves are the page's scroll padding (app.css) */
+  document.addEventListener('focusin', function (e) {
+    var el = e.target; if (document.documentElement.getAttribute('data-s4-focus') === 'pointer' || !el.closest('.s4-app')) return;
+    requestAnimationFrame(function () {
+      var r = el.getBoundingClientRect(), t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2), b = t && t.closest('.s4-fab, .s4-selection-bar, .s4-toolbar'), p = el;
+      if (!b || b.contains(el)) return;
+      while ((p = p.parentElement) && !(p.scrollHeight > p.clientHeight && /auto|scroll/.test(getComputedStyle(p).overflowY)));
+      (p || document.scrollingElement).scrollBy({ top: r.bottom - b.getBoundingClientRect().top + 8, behavior: 'instant' });
+    });
+  });
   S4.register('app', function (scope) {
     S4.util.all(scope, '.s4-app').forEach(function (app) {
       if (!S4.util.once(app, 'app')) return;
@@ -193,16 +206,10 @@
       app.addEventListener('s4-change', function (e) {
         var nav = e.target;
         if (!nav.matches || !nav.matches('.s4-nav-bar, .s4-nav-rail') || !e.detail || !e.detail.item) return;
-        var items = [].slice.call(nav.querySelectorAll('.s4-nav-item'));
-        var prev = app._s4lastIndex;
-        if (prev == null) {
-          var visible = base(app);
-          items.forEach(function (x, i) { if (visible && x.dataset.view === visible.dataset.view) prev = i; });
-        }
-        mirror(app, nav, e.detail.index);
-        app._s4lastIndex = e.detail.index;
-        var view = e.detail.item.dataset.view;
-        if (view) show(app, view, prev == null || e.detail.index >= prev ? 1 : -1);
+        var view = e.detail.item.dataset.view, now = base(app), i = e.detail.index;
+        mirror(app, nav, i);
+        /* from the side you are heading: after or before the item of the view you are on */
+        if (view) show(app, view, [].findIndex.call(nav.querySelectorAll('.s4-nav-item'), function (x) { return now && x.dataset.view === now.dataset.view; }) > i ? -1 : 1);
       });
     });
   });
