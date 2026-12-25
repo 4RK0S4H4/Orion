@@ -1985,6 +1985,7 @@ optional change or note. The loudest thing on a dashboard should be the numbers,
 **Do**
 - Put several stats in one pane with an `.s4-stat-row`, not one pane per number.
 - Round to what people need ("$48.2K", "11 mo"); show the exact value in the detail.
+- Show which way it is going with a [spark](#spark) beside the number, when the way matters more than each value.
 - Show the change as a status with a word or a sign ("+12%"), never color alone.
 
 **Don't**
@@ -2570,7 +2571,7 @@ Script: `S4.reorder.move(item, toIndex, toList)`, `S4.swipe.open(row)` / `close(
 How selecting starts: hold a row on a touch screen, Ctrl/⌘-click or Shift-click with a mouse, **Shift+Space (or Ctrl+Space)
 on a focused row with the keyboard**, or tap a `data-select-toggle`. After that a tap, a click, Space or Enter adds or
 removes a row instead of opening it. Escape ends it (unless an open menu, dialog or panel takes the Escape first), and when
-the bar goes away focus lands on a row (never `<body>`). The `.s4-selection-bar` is a floating glass bar (decision 0097): a child
+the bar goes away focus lands on a row (never `<body>`). The `.s4-selection-bar` (its styles come with the data pack as well, for a table's) is a floating glass bar (decision 0097): a child
 of `.s4-app-body` after the content, never in the top app bar. It sticks near the bottom at its own fixed size, above the nav bar
 on a phone and centred over the content pane (at most `--s4-selection-bar-max`, 640) on a wide window, and emerges from the
 bottom edge. Under 840 its actions are icons; from 840 words beside them.
@@ -3270,6 +3271,8 @@ region. Forced colors: the block, inline code and marked lines get a system bord
 **Motion:** Copy's check pops in from small on Ink (the pop of Shrink and Pop, transform; decision 0099, 2026-12-16; the picture leaving fades; instant under reduced motion). **Tokens:** `--s4-syntax-*`, `surface-container`,
 `surface-container-high`, `surface-container-highest`, `primary` (the mark bar), `--s4-color-success-container`,
 `error-container`, `--md-ref-typeface-mono`, body-medium size, body-large line height, label-large.
+
+**Pack:** `code` (`orion.code.min.css` and `.js`, decision 0140; in Orion 2 it was part of `data`; the full bundle holds it).
 
 ---
 

@@ -68,3 +68,5 @@ region. Forced colors: the block, inline code and marked lines get a system bord
 **Motion:** Copy's check pops in from small on Ink (the pop of Shrink and Pop, transform; decision 0099, 2026-12-16; the picture leaving fades; instant under reduced motion). **Tokens:** `--s4-syntax-*`, `surface-container`,
 `surface-container-high`, `surface-container-highest`, `primary` (the mark bar), `--s4-color-success-container`,
 `error-container`, `--md-ref-typeface-mono`, body-medium size, body-large line height, label-large.
+
+**Pack:** `code` (`orion.code.min.css` and `.js`, decision 0140; in Orion 2 it was part of `data`; the full bundle holds it).
