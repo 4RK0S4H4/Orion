@@ -95,10 +95,10 @@ const go = { /* each step returns the screen it asks for, or null (Back: whereve
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 /* out of the page it ended on, with no dead step (GitHub #59): one Back leaves one level, to the page's own view from the first;
    Forward comes back to it; one click on the current destination (a phone has none on a page: S4.app.go) goes to the view */
-/* depth: the history's own (up), since a reload keeps the page under this one there, not in the stack */
-const where = (page) => page.evaluate(() => { const app = document.querySelector('.s4-app'), top = S4.pages.current(app); return { page: top && `page ${top.name}/${top.id}`, depth: history.state?.up, view: decodeURIComponent(location.hash.slice(1)).split('/')[0] }; });
-async function leave(page, bad) {
-  const on = await where(page); if (!on.page) return;
+/* depth: how many pages are open; after a reload the history's own count (up), which still holds a page under this one */
+const where = (page, reloaded) => page.evaluate((reloaded) => { const app = document.querySelector('.s4-app'), top = S4.pages.current(app); return { page: top && `page ${top.name}/${top.id}`, depth: reloaded ? history.state?.up : S4.pages.depth(app), view: decodeURIComponent(location.hash.slice(1)).split('/')[0] }; }, reloaded);
+async function leave(page, bad, reloaded) {
+  const on = await where(page, reloaded); if (!on.page) return;
   const see = async (what, want) => { await wait(700); (await look(page, want)).forEach((b) => bad.push(`${what}, ${b}`)); };
   if (on.depth === 1) {
     await page.evaluate(() => history.back()); await see('after one Back', on.view);
@@ -127,7 +127,7 @@ async function run(label, shell, reduced, steps, jump) {
   await wait(1000);
   const bad = page.url().startsWith(ORIGIN) ? await look(page, want) : ['left the app'];
   if (/^reload/.test(done[done.length - 1 - [...done].reverse().findIndex((d) => !/^(browserBack|forward)/.test(d))])) bad.splice(0, 9, ...bad.filter((b) => b !== 'the focus is on the body'));   /* a fresh load of a view has the browser's own focus */
-  if (!bad.length) await leave(page, bad);
+  if (!bad.length) await leave(page, bad, done.some((d) => /^reload/.test(d)));
   if (!bad.length) {   /* repair: the highlighted item, with a wrong screen put up by hand */
     await page.evaluate(() => { const app = document.querySelector('.s4-app'); S4.pages.reset(app); });
     const cur = await page.evaluate(() => document.querySelector('.s4-nav-item[aria-current="page"]')?.dataset.view);   /* none after a reload on a view with no item */
