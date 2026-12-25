@@ -24,6 +24,8 @@
     --_s4-sel: initial;
     background-color: var(--md-sys-color-surface);
   }
+  /* the rail and an inspector are white themselves, so a field in them steps away from them, as in a pane (list.css) */
+  .s4-nav-rail, .s4-inspector { --_card: initial; --_field: initial; --_field-on: initial; --_pick-share: 23.4%; }
 }
 @layer s4.components {
   /* the page keeps its scrollbar's room (decision 0127), so a view that grows past the window never shifts the shell 15px

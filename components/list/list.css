@@ -32,7 +32,7 @@
   .s4-list > li:not(.s4-list-subheader) { display: block; margin: 0; padding: 0; }
   :is(.s4-pane, .s4-card, .s4-dialog, .s4-sheet) { --s4-row-fill: color-mix(in srgb, var(--md-sys-color-on-surface) 8%, var(--s4-surface-here)); }   /* decision 0106 */
   /* and what is not straight on the page steps away from its container too: an app's page tone stops here (0143, brand.css) */
-  :is(.s4-pane, .s4-dialog, .s4-bottom-sheet, .s4-side-sheet, .s4-menu, .s4-nav-rail, .s4-inspector, .s4-accordion-item, .s4-table-wrap, .s4-card > *) { --_card: initial; --_field: initial; --_field-on: initial; --_pick-share: 23.4%; }   /* and in the dark a pick's gray is a little thinner on a lifted card, so its words keep 7:1 (check:accent) */
+  :is(.s4-pane, .s4-dialog, .s4-bottom-sheet, .s4-side-sheet, .s4-menu, .s4-accordion-item, .s4-table-wrap, .s4-card > *) { --_card: initial; --_field: initial; --_field-on: initial; --_pick-share: 23.4%; }   /* and in the dark a pick's gray is a little thinner on a lifted card, so its words keep 7:1 (check:accent) */
 
   /* ---------- item ---------- */
   .s4-list-item {
