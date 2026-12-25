@@ -40,10 +40,13 @@ In a real app of about 8,600 elements one click on a row styled about 1,700 elem
    elements styled again, style passes and forced layouts. The counts depend little on the machine and are the budgets, at
    about 1.5 times what this round measured. The app carries three `:has()` rules of its own on the shell, as real apps do;
    without them it hid the fourth cause. The same page with the old kind of rule (`?bad`) must go over.
-7. **The shell names the view that shows:** `.s4-app[data-current="today"]`, set by `app.js` when the app starts and at every change,
+7. **The focus is marked once, on the control, and no `:has()` reads the mark.** `data-s4-focused` (the ring's fade) is written when the
+   task is done, on the focused element and what it is in, up to three deep. Written at each focus move and read by a `:has()`, it cost
+   two more restyles on every mouse press and made a screen change and the palette slower in a real app, not faster.
+8. **The shell names the view that shows:** `.s4-app[data-current="today"]`, set by `app.js` when the app starts and at every change,
    for an app's own rules by view. It stays while a page is open over the view (the shell then also has `data-sub`). Written in the
    markup too, it holds before the script. The page checker warns about the slow form and names this one; the upgrade lists it.
-8. **A speed claim is timed inside a real app** before it counts, never on the made-up one alone.
+9. **A speed claim is timed inside a real app** before it counts, never on the made-up one alone.
 
 ## Inside a real app
 Orion 2.2.1 against this round, the app unchanged, one click on a row, processor slowed 4 times, runs taken in turns on a shared

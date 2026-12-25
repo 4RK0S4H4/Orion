@@ -842,6 +842,24 @@ if (!FROM) {
     await c.close();
   }
 
+  /* round 148 (decision 0138): the mark for the ring's fade is written once, when a task that moves the focus is done, on the control
+     and what it is in. Written at each move and read by a :has(), it restyled a whole app twice on every mouse press */
+  for (const own of [false, true]) {
+    const { page, close } = await make('<main id="m"><button class="s4-button" id="b">Go</button><label class="s4-checkbox"><input type="checkbox" id="c"><span class="s4-checkbox-box"></span>One</label></main>');
+    if (own) await page.goto('about:blank').then(() => page.setContent(`<style>${readFileSync(join(root, 'components/orion.min.css'), 'utf8')}</style><script>${readFileSync(join(root, 'components/orion.input.min.js'), 'utf8')}<\/script><button id="b">Go</button><label class="s4-checkbox"><input type="checkbox" id="c"><span class="s4-checkbox-box"></span>One</label>`));
+    const marks = () => page.evaluate(() => [...document.querySelectorAll('[data-s4-focused]')].map((e) => (e.id || e.className.split(' ')[0] || e.tagName) + '=' + e.dataset.s4Focused).join(' '));
+    await page.keyboard.press('Tab'); await page.keyboard.press('Tab'); if ((await page.evaluate(() => document.activeElement.id)) !== 'c') await page.keyboard.press('Tab');
+    const key = await marks(), fade = await page.evaluate(() => getComputedStyle(document.querySelector('.s4-checkbox-box')).animationName);
+    let writes = 0, end = '';
+    if (!own) {
+      await page.evaluate(() => { window.w = 0; new MutationObserver((l) => { w += l.length; }).observe(document, { subtree: true, attributes: true, attributeFilter: ['data-s4-focused'] }); });
+      await page.keyboard.press('Control+k'); if (!await page.evaluate(() => document.querySelector('.s4-palette')?.open)) await page.evaluate(() => S4.palette.open({ keyboard: true }));
+      await page.waitForTimeout(300); writes = await page.evaluate(() => w); end = await marks();
+    }
+    const read = await page.evaluate(() => [...document.styleSheets].some((x) => { const t = (r) => [...r].some((y) => y.cssRules && t(y.cssRules) || /:has\([^{]*data-s4-focused/.test(y.selectorText || '')); return t(x.cssRules); }));
+    say(/(^| )c=key/.test(key) && /s4-checkbox=key/.test(key) && fade === 's4-focus-in' && !read && (own || (writes <= 9 && /s4-search-input=key/.test(end) && /s4-search=key/.test(end) && !/c=key/.test(end))), `${own ? 'orion.input.min.js alone' : 'orion.js'}: the focus is marked on the control and what it is in, once a task, and no :has() reads it (${key}; ${fade}; ${own ? '' : `the palette: ${writes} writes, ${end}`})`);
+    await close();
+  }
 }
 
 await browser.close(); server.close();

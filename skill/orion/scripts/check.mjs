@@ -176,7 +176,7 @@ function slowHas(sel) {
   if (at < 0) return '';
   const name = parts[at].slice(0, parts[at].indexOf(':has(')).replace(/^[>+~]/, '').replace(/:(not|is|where)\($/, ''), not = /:not\($/.test(parts[at].slice(0, parts[at].indexOf(':has(')));
   const view = /\.s4-view\[data-view=["']?([\w-]+)/.exec(parts[at]);
-  if (view && /^\.s4-app(-body)?$|^\.s4-content$/.test(name)) return `styling by the view that shows: write .s4-app${not ? `:not([data-current="${view[1]}"])` : `[data-current="${view[1]}"]`} (the shell names its view; an open page adds data-sub), which costs nothing. This :has() makes the browser restyle the app on every change in it`;
+  if (view && /^\.s4-app(-body)?$|^\.s4-content$/.test(name)) return `styling by the view that shows: write .s4-app${not ? `:is(:not([data-current="${view[1]}"]), [data-sub])` : `[data-current="${view[1]}"]:not([data-sub])`}, which costs nothing (the shell names its view and keeps the name while a page is open over it; data-sub says that a page is). This :has() makes the browser restyle the app on every change in it`;
   if (at < parts.length - 1) return `a :has() on ${name} that styles what is inside it: any change in it restyles all of it. Set a custom property in the :has() rule and read it inside, or set an attribute from the script that knows`;
   const arg = parts[at].slice(parts[at].indexOf(':has(') + 5).trim();
   return /^>/.test(arg) && !/^>[^,]*?[^\s>+~(,]\s+[^>+~\s)]/.test(arg.replace(/\([^()]*\)/g, '')) ? '' : `a :has() that looks through everything in ${name} on every change: say how deep it is, ${name}:has(> .part > .part)`;

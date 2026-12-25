@@ -107,10 +107,9 @@
   function open(opts) {
     build(); if (dlg.open) return;
     render('');
-    S4.dialog.open(dlg, { from: opts && opts.from });
     /* you opened it by typing, or by pressing its search button: the cursor goes into the box. Still in the click's own
        turn, so a phone brings its keyboard up (it only does for a focus inside the person's gesture) */
-    if (opts && (opts.keyboard || opts.search)) input.focus({ preventScroll: true });
+    S4.dialog.open(dlg, { from: opts && opts.from, focus: opts && (opts.keyboard || opts.search) && input });
   }
   function close() { return dlg && dlg.open ? Promise.resolve(S4.dialog.close(dlg, '')) : Promise.resolve(); }
   S4.palette = {

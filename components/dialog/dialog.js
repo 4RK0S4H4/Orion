@@ -73,7 +73,7 @@
     mark(d);
     S4.transition.restore(d);
     var hung = place(d);
-    initialFocus(d).focus({ preventScroll: true });
+    (opts.focus || initialFocus(d)).focus({ preventScroll: true });   /* opts.focus: the palette's own box, when the person asked for it (palette.js): one move of the focus, not two */
     d._s4scrim = !d._s4modeless && !hung;
     if (d._s4scrim) S4.transition.scrim(d, true);
     var p = motion(d, true);

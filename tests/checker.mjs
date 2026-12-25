@@ -368,7 +368,7 @@ const WARN_CASES = [
   ['loud-app-craft.html', /a hand-rolled control: button has no Orion class/, 'a hand-rolled button found on the page (decision 0104)'],
   ['loud-app-craft.html', /data-type-display="custom" but --md-ref-typeface-brand still names Inter/, 'a custom display face that never names the face (decision 0104)'],
   ['loud-title-case.html', /label may not be Title Case: "Mark As Paid"/, 'a small word capitalised in the middle of a label (writing.md, GitHub #38)'],
-  ['loud-app-has.html', /\.lh-banner → styling by the view that shows: write \.s4-app:not\(\[data-current="today"\]\)/, 'an app\'s :has() by the view, with the attribute to write (decision 0138)'],
+  ['loud-app-has.html', /\.lh-banner → styling by the view that shows: write \.s4-app:is\(:not\(\[data-current="today"\]\), \[data-sub\]\)/, 'an app\'s :has() by the view, with the attribute to write (decision 0138)'],
   ['loud-app-has.html', /\.lh-row → a :has\(\) on \.s4-content that styles what is inside it/, 'an app\'s :has() on the content that styles inside it (decision 0138)'],
   ['loud-app-has.html', /\.s4-app-body:has\(\.s4-content[^\n]*say how deep it is/, 'an app\'s :has() that looks through the whole shell (decision 0138)'],
   ['loud-lean-packs.html', /orion\.inputs\.min\.\* is linked but nothing on the page uses it/, 'a linked pack nothing uses still warns (decision 0104)'],

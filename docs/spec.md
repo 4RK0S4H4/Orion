@@ -1179,6 +1179,8 @@ purpose. Everything below lives in `base.css` (core, site and tokens bundles) un
   `data-sub`), for an app's rules by view; the page checker warns about `.s4-app:has(.s4-view…) .thing`. [0138]
 - **Table changes made together are drawn once**, at the end of the task; `t.now()` draws at once. What measures goes through
   `S4.util.measure`, so every reading of a frame comes before every write. [0138]
+- **The focus is marked once a task** (`data-s4-focused`, the ring's fade), on the focused element and what it is in, up to three deep,
+  and no `:has()` reads the mark; the palette moves the focus once. [0138]
 - **A large app is held by `npm run test:desktop`** (CI job `speed`): elements styled again, style passes and forced layouts for 15
   everyday actions in a made-up app of 8,300 elements (`tests/fixtures/bench-desktop.html`), as counts, never times. The app has
   `:has()` rules of its own, as real ones do; with `?bad` it must go over. [0138]

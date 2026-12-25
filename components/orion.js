@@ -50,13 +50,23 @@
   var NAV_KEY = /^(Tab|Escape|Enter| |Arrow\w+|Home|End|PageUp|PageDown|F6)$/, lastPointer = -1e9;
   /* an attribute on <html> or el: written only when it changes, removed for no value */
   function put(k, v, el) { el = el || root; if (!v) el.removeAttribute(k); else if (el.getAttribute(k) !== v) el.setAttribute(k, v); }
-  function ring(v) { put('data-s4-input', v); put('data-s4-focused', v, document.activeElement); }   /* data-s4-focused: the same word on the element that has the focus (base.css) */
+  /* data-s4-focused: the same word on the element that has the focus and on what it is in, up to three deep (its checkbox, field,
+     row: base.css draws the ring's fade by it). Once, when the task is done: a dialog that opens moves the focus three times, and a
+     word written between two of them made the browser work out styles again (decision 0138) */
+  var focused = [], due;
+  function settle() {
+    var v = root.getAttribute('data-s4-input'), el = document.activeElement, was = focused, i = due = 0; focused = [];
+    if (v && el !== document.body) for (; el && i < 4; i++, el = el.parentElement) if (!i || /s4-/.test(el.className)) { focused.push(el); put('data-s4-focused', v, el); }
+    was.forEach(function (e) { if (focused.indexOf(e) < 0) put('data-s4-focused', 0, e); });
+  }
+  function mark() { due = due || Promise.resolve().then(settle); }
+  function ring(v) { put('data-s4-input', v); mark(); }
   if (!window.__s4input) {
     window.__s4input = 1;
     document.addEventListener('keydown', function (e) { if (NAV_KEY.test(e.key) || ((e.metaKey || e.ctrlKey) && e.key.length === 1)) ring('key'); }, true);
     document.addEventListener('pointerdown', function () { lastPointer = Date.now(); ring('pointer'); }, true);
-    document.addEventListener('focusin', function (e) { put('data-s4-focus', Date.now() - lastPointer < 800 ? 'pointer' : 'key'); put('data-s4-focused', root.getAttribute('data-s4-input'), e.target); }, true);
-    document.addEventListener('focusout', function (e) { put('data-s4-focused', 0, e.target); }, true);
+    document.addEventListener('focusin', function (e) { put('data-s4-focus', Date.now() - lastPointer < 800 ? 'pointer' : 'key'); mark(); }, true);
+    document.addEventListener('focusout', mark, true);
   }
 
   /* a modal dialog or panel locks the page behind it (decision 0127, base.css): data-s4-modal on <html> while one is open,
@@ -11023,7 +11033,7 @@ S4.register('skeleton', function (scope) {
     mark(d);
     S4.transition.restore(d);
     var hung = place(d);
-    initialFocus(d).focus({ preventScroll: true });
+    (opts.focus || initialFocus(d)).focus({ preventScroll: true });   /* opts.focus: the palette's own box, when the person asked for it (palette.js): one move of the focus, not two */
     d._s4scrim = !d._s4modeless && !hung;
     if (d._s4scrim) S4.transition.scrim(d, true);
     var p = motion(d, true);
@@ -11286,10 +11296,9 @@ S4.register('skeleton', function (scope) {
   function open(opts) {
     build(); if (dlg.open) return;
     render('');
-    S4.dialog.open(dlg, { from: opts && opts.from });
     /* you opened it by typing, or by pressing its search button: the cursor goes into the box. Still in the click's own
        turn, so a phone brings its keyboard up (it only does for a focus inside the person's gesture) */
-    if (opts && (opts.keyboard || opts.search)) input.focus({ preventScroll: true });
+    S4.dialog.open(dlg, { from: opts && opts.from, focus: opts && (opts.keyboard || opts.search) && input });
   }
   function close() { return dlg && dlg.open ? Promise.resolve(S4.dialog.close(dlg, '')) : Promise.resolve(); }
   S4.palette = {
