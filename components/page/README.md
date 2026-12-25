@@ -35,13 +35,15 @@ the view's address (decision 0076; a deep link to a missing id otherwise shows a
 **What it does for you**
 - **Back, three ways:** the bar's Back button, the phone's Back gesture or the browser's Back button, and
   `data-page-back`. Forward works too.
-- **A URL per page:** `#inbox/message/42`. Opening or reloading that link lands on the page; Back returns to its view.
+- **A URL per page:** `#inbox/message/42`. Opening or reloading that link lands on the page; Back returns to its view, also after several items were opened on it in a row (decision 0141).
 - **The bar follows:** Back appears, the title becomes the page's, and both return when you leave.
 - **On a phone the bottom navigation steps aside** while a page is open (a pushed page is not a destination). The
   side navigation stays on wide screens. Tapping the destination you are in takes you back to its start.
 - **Your place is kept:** the view you left is scrolled back to where you were (once it shows again), and focus returns
   to the item that opened the page, or to the view itself if that item is gone. Focus never drops to `<body>` (decision 0065).
 - **Pages can stack:** a page can open another page.
+- **The last call wins** (decision 0141): `S4.app.go(app, 'bills')` followed at once by `S4.pages.open(app, 'bill', { id })` shows
+  the page with Bills under it, and a click overtakes a change still running. Nothing to wait for between the two.
 
 **When to use what (where things open)**
 1. In place, an expand, a menu, a pane, a floating panel, a dialog: the placement ladder (see [expand](../expand/)) is

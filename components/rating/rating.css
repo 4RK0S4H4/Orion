@@ -56,7 +56,6 @@
     block-size: var(--s4-size-touch-target);
     border-radius: min(calc(var(--s4-size-touch-target) / 2), var(--s4-shape-control));
     cursor: pointer;
-    -webkit-tap-highlight-color: transparent;
   }
   .s4-rating-star:first-child { margin-inline-start: calc((var(--s4-size-touch-target) - var(--_size)) / -2); }   /* the first star lines up with the label */
   .s4-rating-star > input { position: absolute; inset: 0; z-index: 1; inline-size: 100%; block-size: 100%; margin: 0; opacity: 0; cursor: inherit; }

@@ -153,7 +153,8 @@
   function breaks(v) {
     v = v && (v.querySelector(':scope > .s4-swap > span') || v);
     if (!v || v.children.length || !/[\/.\-_?&=#@]\S{8}/.test(v.textContent)) return;
-    v.innerHTML = esc(v.textContent).replace(/([\/.\-_?&=#@]+)(?=\S)/g, '$1<wbr>');
+    /* the text is cut first and each piece escaped after, so a break never lands inside an escape's own & and ; (GitHub #58) */
+    v.innerHTML = esc(v.textContent.replace(/([\/.\-_?&=#@]+)(?=\S)/g, '$1\0')).replace(/\0/g, '<wbr>');
   }
   function wireBox(box) {
     if (!box.querySelector(':scope > .s4-icon')) box.insertAdjacentHTML('beforeend', icon('copy'));
@@ -199,7 +200,7 @@
      below where there is no room), with a check, one at a time; it leaves with the fill after 1.5s (the tooltip's own) */
   var INTERACTIVE = 'a, button, input, select, textarea, label, summary, [contenteditable], [data-check], [data-row-expand], [data-row-actions]';
   function wireTable(table) {
-    table.parentNode.setAttribute('data-s4copy-host', '');   /* where its shapes go: a stack of its own (copy.css; a mark, not :has(), so no restyle looks for it, GitHub #34) */
+    table.setAttribute('data-s4-copies', ''); table.parentNode.setAttribute('data-s4-copy-host', '');   /* where its shapes go: a stack of its own (copy.css; a mark, not :has(), so no restyle looks for it, GitHub #34) */
     var cells = table.hasAttribute('data-copy-cells') || table.hasAttribute('data-copy-range'), ranges = table.hasAttribute('data-copy-range');
     var data = function () { return table._s4data; };
     var bodyRows = function () { return [].filter.call(table.querySelectorAll('tbody tr'), function (tr) { return !tr.matches('.s4-table-spacer, .s4-table-detail, .s4-table-group') && tr.closest('table') === table; }); };

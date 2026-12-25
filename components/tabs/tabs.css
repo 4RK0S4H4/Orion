@@ -98,7 +98,7 @@
   .s4-tabs[data-variant="secondary"] > .s4-tab[aria-selected="true"] { font-weight: var(--md-sys-typescale-emphasized-label-large-weight); }
 
   /* the label keeps the width of its selected (heavier) weight, so selecting a tab never shifts its neighbours
-     (tabs.js wraps the label's text in .s4-tab-label with data-text) */
+     (the label's text is written in .s4-tab-label; tabs.js keeps data-text) */
   .s4-tab-label { display: inline-flex; flex-direction: column; align-items: center; }
   .s4-tab-label::after {
     content: attr(data-text);
@@ -117,7 +117,7 @@
 
   /* ---------- the indicator ---------- */
   /* without JS: the selected tab paints its own */
-  .s4-tabs:not([data-s4tabs]) > .s4-tab[aria-selected="true"] { background: var(--_pill); }
+  .s4-tabs:not([data-s4-live]) > .s4-tab[aria-selected="true"] { background: var(--_pill); }
   /* with JS (tabs.js marks the list): one pill that slides, behind the labels, measured to the selected tab's box */
   .s4-tabs-indicator {
     --_wr: min(calc(var(--_wh) / 2), var(--s4-shape-nav-indicator));   /* the nav indicator's corner: a pill at the default, the corner dial otherwise */
@@ -135,7 +135,7 @@
 
   @media (forced-colors: active) {
     .s4-tabs-indicator { --_wf: Highlight; forced-color-adjust: none; }
-    .s4-tabs:not([data-s4tabs]) > .s4-tab[aria-selected="true"] { background: Highlight; color: HighlightText; forced-color-adjust: none; }
-    .s4-tab[aria-selected="true"] { color: HighlightText; }
+    .s4-tabs:not([data-s4-live]) > .s4-tab[aria-selected="true"] { background: Highlight; color: HighlightText; forced-color-adjust: none; }
+    .s4-tab[aria-selected="true"] { color: HighlightText; forced-color-adjust: none; }   /* or the browser paints a plate behind the words, over the pill */
   }
 }

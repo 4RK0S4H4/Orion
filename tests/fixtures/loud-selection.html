@@ -5,10 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Known Loud: Three Accent Selections</title>
 <!-- Known-loud fixture (round 0066, decision 0082). tests/checker.mjs expects the page checker to WARN on this page:
-     the rail's current place, a pressed filled icon toggle (the accent; a list row was the second accent selection until
+     the rail's current place, a pressed filled icon toggle (painted back in the accent; a list row was the second accent selection until
      round 127 made rows neutral, decision 0124) and a connected button group whose ink the page has painted back in the accent: three accent selections on one screen at rest. Never "fix" it. -->
 <link rel="stylesheet" href="../../components/orion.css">
 <style>
+  .s4-icon-button.ls-on { background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); }   /* in Mono a pressed toggle is neutral since decision 0141 */
   .ls-period { --_ink: var(--md-sys-color-primary); --_on-ink: var(--md-sys-color-on-primary); }
 </style>
 </head>
@@ -26,7 +27,7 @@
       <button class="s4-button" type="button" value="week">Week</button>
       <button class="s4-button" type="button" value="month" aria-pressed="true">Month</button>
     </div>
-    <div><button class="s4-icon-button" data-variant="filled" data-toggle aria-pressed="true" aria-label="Shopping" type="button"><span class="s4-icon" data-icon="star"></span></button></div>
+    <div><button class="s4-icon-button ls-on" data-variant="filled" data-toggle aria-pressed="true" aria-label="Shopping" type="button"><span class="s4-icon" data-icon="star"></span></button></div>
   </main>
 </div>
 <script src="../../components/assets/icons.js"></script>

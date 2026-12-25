@@ -23,7 +23,6 @@
     place-content: center;
     justify-items: center;
     flex: none;
-    box-sizing: border-box;
     /* the ring is its size, or grows round its words when they need more (larger text, a long label): the value never
        spills past the ring into its neighbours */
     inline-size: max-content;

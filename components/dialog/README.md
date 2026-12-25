@@ -37,9 +37,9 @@ opened. It **emerges** out of its button, or up from the bottom edge (Emerge, de
 | JS | `S4.dialog.open(id, { anchor, from })` (anchor: the button it hangs from; from: where focus goes back, the anchor by default), `S4.dialog.close(id, value)`; events `s4-open`, `s4-close` |
 | `data-s4-anchored` | Set by `dialog.js` while a question hangs from its button (read only; never position a question by hand) |
 
-**The answers:** Cancel first, `data-variant="tonal"`; the answer last, named by what it does ("Delete", "Discard",
-"Allow", never "OK"). A destructive answer is `data-variant="tonal" data-color="error"` (clear, not shouting); any other
-is filled. On a phone two answers sit side by side; three or more stack with Cancel at the bottom, nearest the thumb.
+**The answers:** Cancel first, `data-variant="tonal"`, neutral whatever the accent; the answer last, named by what it does
+("Delete", "Discard", "Allow", never "OK"). A destructive answer is written `data-variant="tonal" data-color="error"` and Orion
+fills it with the error color here (decision 0141), unless another answer (Save) is the filled one; any other answer is filled. On a phone two answers sit side by side; three or more stack with Cancel at the bottom, nearest the thumb.
 A text-variant answer gets a quiet fill on a phone so it never floats as a bare word.
 
 **Swipe down (phones):** the card follows the finger; let go past a quarter of its height, or flick, and it leaves from

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Known Bad: A Shortcut That Disappears in the Picked Row</title>
+<!-- Known-bad fixture (decision 0141, GitHub #44). tests/checker.mjs expects the page checker to FAIL this page: the shortcut key and the quiet
+     status in the checked menu item keep the colors they have on a plain surface (on-surface-variant and on-surface of the page), so on the
+     solid inverted pick they are about 1.3:1 in light and 1.0:1 in dark, and so is the accent link in the picked list row. Never "fix" it. -->
+<link rel="stylesheet" href="../../components/orion.css">
+<style>
+  .gp-tile { block-size: 220px; border-radius: var(--md-sys-shape-corner-large); background: #ffffff; }
+  .gp-old { --page-quiet: var(--md-sys-color-on-surface-variant); --page-high: var(--md-sys-color-surface-container-high); }
+  .gp-old [aria-checked="true"] .s4-kbd { color: var(--page-quiet); }
+  .gp-old [aria-selected="true"] .s4-kbd { color: color-mix(in srgb, var(--md-sys-color-on-surface) 40%, var(--md-sys-color-surface)); }
+</style>
+</head>
+<body class="gp-old">
+<main style="padding: 16px; display: grid; gap: 16px">
+  <h1>Bills</h1>
+  <div class="gp-tile" aria-hidden="true"></div>
+  <div class="s4-menu" id="pc-sort" role="menu" aria-label="Sort by" data-open style="inset-block-start: 96px; inset-inline-start: 32px">
+    <div class="s4-menu-label">Sort By</div>
+    <button class="s4-menu-item" role="menuitemradio" aria-checked="true" type="button"><span class="s4-icon" data-icon="calendar"></span>Due Date<kbd class="s4-kbd">Ctrl D</kbd></button>
+    <button class="s4-menu-item" role="menuitemradio" aria-checked="false" type="button"><span class="s4-icon" data-icon="wallet"></span>Amount</button>
+    <button class="s4-menu-item" role="menuitemradio" aria-checked="false" type="button"><span class="s4-icon" data-icon="person"></span>Vendor</button>
+  </div>
+  <ul class="s4-list" role="listbox" aria-label="Bills"><li role="none"><div class="s4-list-item" role="option" aria-selected="true" tabindex="0"><span class="s4-list-content"><span class="s4-list-headline">Harbor Electric</span></span><span class="s4-list-trailing"><kbd class="s4-kbd">Ctrl H</kbd></span></div></li></ul>
+</main>
+<script src="../../components/assets/icons.js"></script>
+<script src="../../components/orion.js"></script>
+</body>
+</html>

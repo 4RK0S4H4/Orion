@@ -19,7 +19,7 @@ toggleable, with the same press morph as the [button](../button/).
 | `data-shape` | `round`, `square` | `round` |
 | `data-toggle` + `aria-pressed` | toggle; `data-icon-on/off` swap the icon, `data-label-on/off` swap the `aria-label` | — |
 
-Toggle colors: standard selected = primary icon; filled unselected = surface-container with
+Toggle colors: in Mono every selected toggle is the inverted neutral, a pick like a chip's (decision 0141). With a seed: standard selected = primary icon; filled unselected = surface-container with
 on-surface-variant icon, selected = primary / on-primary; tonal unselected = secondary-container, selected = secondary /
 on-secondary; outlined selected = inverse-surface. A selected toggle keeps its shape (decision 0023: round stays round, square stays square) and, like every icon button, squares off only while held.
 `icon-button.js` flips `aria-pressed` and fires `s4-toggle { pressed }`; inside a selecting [button group](../button-group/)

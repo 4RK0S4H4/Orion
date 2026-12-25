@@ -142,13 +142,23 @@
   var NAV_KEY = /^(Tab|Escape|Enter| |Arrow\w+|Home|End|PageUp|PageDown|F6)$/, lastPointer = -1e9;
   /* an attribute on <html> or el: written only when it changes, removed for no value */
   function put(k, v, el) { el = el || root; if (!v) el.removeAttribute(k); else if (el.getAttribute(k) !== v) el.setAttribute(k, v); }
-  function ring(v) { put('data-s4-input', v); put('data-s4-focused', v, document.activeElement); }   /* data-s4-focused: the same word on the element that has the focus (base.css) */
+  /* data-s4-focused: the same word on the element that has the focus and on what it is in, up to three deep (its checkbox, field,
+     row: base.css draws the ring's fade by it). Once, when the task is done: a dialog that opens moves the focus three times, and a
+     word written between two of them made the browser work out styles again (decision 0138) */
+  var focused = [], due;
+  function settle() {
+    var v = root.getAttribute('data-s4-input'), el = document.activeElement, was = focused, i = due = 0; focused = [];
+    if (v && el !== document.body) for (; el && i < 4; i++, el = el.parentElement) if (!i || /s4-/.test(el.className)) { focused.push(el); put('data-s4-focused', v, el); }
+    was.forEach(function (e) { if (focused.indexOf(e) < 0) put('data-s4-focused', 0, e); });
+  }
+  function mark() { due = due || Promise.resolve().then(settle); }
+  function ring(v) { put('data-s4-input', v); mark(); }
   if (!window.__s4input) {
     window.__s4input = 1;
     document.addEventListener('keydown', function (e) { if (NAV_KEY.test(e.key) || ((e.metaKey || e.ctrlKey) && e.key.length === 1)) ring('key'); }, true);
     document.addEventListener('pointerdown', function () { lastPointer = Date.now(); ring('pointer'); }, true);
-    document.addEventListener('focusin', function (e) { put('data-s4-focus', Date.now() - lastPointer < 800 ? 'pointer' : 'key'); put('data-s4-focused', root.getAttribute('data-s4-input'), e.target); }, true);
-    document.addEventListener('focusout', function (e) { put('data-s4-focused', 0, e.target); }, true);
+    document.addEventListener('focusin', function (e) { put('data-s4-focus', Date.now() - lastPointer < 800 ? 'pointer' : 'key'); mark(); }, true);
+    document.addEventListener('focusout', mark, true);
   }
 
   /* a modal dialog or panel locks the page behind it (decision 0127, base.css): data-s4-modal on <html> while one is open,
@@ -286,12 +296,12 @@
        body, or where put(node) puts it */
     stand: function (el, node, put) { S4.util.own(node); link(el, function () { if (put) put(node); else document.body.appendChild(node); return function () { node.remove(); }; }); },
     /* a control that draws more than the browser does (a slider's bubble, a date in words) follows its input however it changes:
-       fn runs after el.value = x in the app's code and after the form is reset. What Orion itself writes goes through
+       fn runs after el.value = x in the app's code (or el[prop] = x: a checkbox's checked) and after the form is reset. What Orion itself writes goes through
        put(el, x): fn does not run for it, and a framework that watches el.value sees a change, as when a person types */
-    follow: function (el, fn) {
-      if (follows.has(el)) { follows.get(el).push(fn); return; }
+    follow: function (el, fn, prop) {
+      if (follows.has(el)) { if (follows.get(el).indexOf(fn) < 0) follows.get(el).push(fn); return; }
       follows.set(el, [fn]);
-      ['value', 'valueAsNumber', 'valueAsDate', 'selectedIndex'].forEach(function (k) {
+      (prop ? [prop] : ['value', 'valueAsNumber', 'valueAsDate', 'selectedIndex']).forEach(function (k) {
         var d = Object.getOwnPropertyDescriptor(el, k) || native(el, k);
         if (d && d.set) Object.defineProperty(el, k, { configurable: true, enumerable: true, get: function () { return d.get.call(el); }, set: function (v) { d.set.call(el, v); followed(el); } });
       });

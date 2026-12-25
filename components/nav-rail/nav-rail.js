@@ -16,7 +16,7 @@ S4.register('nav-rail', '.s4-nav-rail', function (rail) {
   function sync() {
     if (!toggle) return;
     var open = rail.hasAttribute('data-expanded');
-    toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      toggle.setAttribute('aria-expanded', open);
     var label = open ? toggle.dataset.labelCollapse : toggle.dataset.labelExpand;
     if (label) toggle.setAttribute('aria-label', label);
   }
@@ -31,7 +31,6 @@ S4.register('nav-rail', '.s4-nav-rail', function (rail) {
       else item.setAttribute('data-tooltip', l.textContent.trim());
     });
   }
-  new MutationObserver(titles).observe(rail, { attributes: true, attributeFilter: ['data-expanded'] });
   titles();
   /* issue 70: while the edge moves (Morph), what is inside keeps the expanded layout and the rail's edge clips it, so
      no label wraps or reflows mid-motion; data-s4-moving holds it until the width has arrived */
@@ -39,8 +38,7 @@ S4.register('nav-rail', '.s4-nav-rail', function (rail) {
   function settle() { clearTimeout(moving); moving = null; rail.removeAttribute('data-s4-moving'); }
   /* the fallback for a lost transitionend: wait while the width is still on its way (or held, as the scrubber does) */
   function check() {
-    var going = rail.getAnimations ? rail.getAnimations().some(function (a) { return /^(width|inline-size)$/.test(a.transitionProperty) && a.playState !== 'finished'; }) : false;
-    if (going) moving = setTimeout(check, 200); else settle();
+      if (rail.getAnimations().some(function (a) { return /^(width|inline-size)$/.test(a.transitionProperty) && a.playState !== 'finished'; })) moving = setTimeout(check, 200); else settle();
   }
   /* hold() goes on before data-expanded flips, so no style is worked out in neither state (round 0067); the observer
      covers an app that flips data-expanded itself. */
@@ -59,6 +57,7 @@ S4.register('nav-rail', '.s4-nav-rail', function (rail) {
   }
   var flipping = false;
   new MutationObserver(function () {
+      titles();
     if (flipping) { flipping = false; return; }
     hold();
   }).observe(rail, { attributes: true, attributeFilter: ['data-expanded'] });
@@ -71,13 +70,13 @@ S4.register('nav-rail', '.s4-nav-rail', function (rail) {
      (or a rail that starts with data-expanded and no data-expand) keeps the rail as the page wrote it. */
   /* an app may set its rail's default once (base/defaults.css): data-rail="expanded | collapsed | auto" on <html>,
      .s4-app or a container. A rail's own data-expand or data-expanded still wins. */
-  var host = rail.dataset.expand || rail.hasAttribute('data-expanded') ? null : rail.closest('[data-rail]');
-  var appRail = host ? host.getAttribute('data-rail') : null;
+    var own = rail.dataset.expand || rail.hasAttribute('data-expanded'), host = !own && rail.closest('[data-rail]');
+    var appRail = host && host.getAttribute('data-rail');
   /* decision 0063: a page whose app holds a board (.s4-board) starts with the rail collapsed, so the lanes get the width */
   var boardApp = rail.closest('.s4-app');
-  if (!appRail && !rail.dataset.expand && !rail.hasAttribute('data-expanded') && boardApp && boardApp.querySelector('.s4-board')) appRail = 'collapsed';
+    if (!appRail && !own && boardApp && boardApp.querySelector('.s4-board')) appRail = 'collapsed';
   if (appRail === 'expanded') { rail.setAttribute('data-expanded', ''); sync(); }
-  var auto = rail.dataset.expand === 'auto' || (!rail.dataset.expand && !rail.hasAttribute('data-expanded') && appRail !== 'collapsed');
+    var auto = rail.dataset.expand === 'auto' || (!own && !rail.hasAttribute('data-expanded') && appRail !== 'collapsed');
   if (auto && window.ResizeObserver) {
     var host = rail.closest('.s4-app') || document.documentElement;
     S4.util.live(rail, function (signal) {
@@ -98,14 +97,7 @@ S4.register('nav-rail', '.s4-nav-rail', function (rail) {
       S4.util.emit(rail, 's4-toggle', { expanded: rail.hasAttribute('data-expanded') });
       return;
     }
-    var item = e.target.closest('.s4-nav-item');
-    if (!item || !rail.contains(item) || item.matches(':disabled, [aria-disabled="true"]')) return;
-    var current = item.getAttribute('aria-current');
-    if (current && current !== 'false') return;
-    var items = [].slice.call(rail.querySelectorAll('.s4-nav-item'));
-    items.forEach(function (x) { if (x !== item) x.removeAttribute('aria-current'); });
-    item.setAttribute('aria-current', 'page');
-    S4.util.emit(rail, 's4-change', { item: item, index: items.indexOf(item), value: item.dataset.view || item.getAttribute('href') });
+      S4.navPill.pick(rail, e);
   });
   sync();
 
@@ -140,18 +132,18 @@ S4.register('nav-rail', '.s4-nav-rail', function (rail) {
   grip.type = 'button'; grip.className = 's4-nav-rail-grip';
   grip.setAttribute('role', 'separator'); grip.setAttribute('aria-orientation', 'vertical');
   grip.setAttribute('aria-label', 'Resize ' + (rail.getAttribute('aria-label') || 'Sidebar'));
-  grip.setAttribute('aria-valuemin', String(MIN)); grip.setAttribute('aria-valuemax', String(MAX));
+  grip.setAttribute('aria-valuemin', MIN); grip.setAttribute('aria-valuemax', MAX);
   rail.appendChild(grip);
   function now() { return Math.round(rail.getBoundingClientRect().width); }
   function setOpen(on) { chosen = true; flip(on); sync(); S4.util.emit(rail, 's4-toggle', { expanded: on }); }
   function size(px) {
     px = Math.round(Math.max(MIN, Math.min(MAX, px)));
     rail.style.setProperty('--s4-nav-rail-expanded-width', px + 'px');
-    grip.setAttribute('aria-valuenow', String(px));
-    if (key) write(key + '-width', String(px));
+    grip.setAttribute('aria-valuenow', px);
+    if (key) write(key + '-width', px);
     S4.util.emit(rail, 's4-resize', { size: px, collapsed: false });
   }
-  S4.util.measure(function () { var w = now(); return function () { grip.setAttribute('aria-valuenow', String(w)); }; });
+  S4.util.measure(function () { var w = now(); return function () { grip.setAttribute('aria-valuenow', w); }; });
   grip.addEventListener('keydown', function (e) {
     var rtl = getComputedStyle(rail).direction === 'rtl', grow = rtl ? 'ArrowLeft' : 'ArrowRight', shrink = rtl ? 'ArrowRight' : 'ArrowLeft';
     if (e.key === 'Enter') setOpen(!rail.hasAttribute('data-expanded'));

@@ -145,13 +145,23 @@
   var NAV_KEY = /^(Tab|Escape|Enter| |Arrow\w+|Home|End|PageUp|PageDown|F6)$/, lastPointer = -1e9;
   /* an attribute on <html> or el: written only when it changes, removed for no value */
   function put(k, v, el) { el = el || root; if (!v) el.removeAttribute(k); else if (el.getAttribute(k) !== v) el.setAttribute(k, v); }
-  function ring(v) { put('data-s4-input', v); put('data-s4-focused', v, document.activeElement); }   /* data-s4-focused: the same word on the element that has the focus (base.css) */
+  /* data-s4-focused: the same word on the element that has the focus and on what it is in, up to three deep (its checkbox, field,
+     row: base.css draws the ring's fade by it). Once, when the task is done: a dialog that opens moves the focus three times, and a
+     word written between two of them made the browser work out styles again (decision 0138) */
+  var focused = [], due;
+  function settle() {
+    var v = root.getAttribute('data-s4-input'), el = document.activeElement, was = focused, i = due = 0; focused = [];
+    if (v && el !== document.body) for (; el && i < 4; i++, el = el.parentElement) if (!i || /s4-/.test(el.className)) { focused.push(el); put('data-s4-focused', v, el); }
+    was.forEach(function (e) { if (focused.indexOf(e) < 0) put('data-s4-focused', 0, e); });
+  }
+  function mark() { due = due || Promise.resolve().then(settle); }
+  function ring(v) { put('data-s4-input', v); mark(); }
   if (!window.__s4input) {
     window.__s4input = 1;
     document.addEventListener('keydown', function (e) { if (NAV_KEY.test(e.key) || ((e.metaKey || e.ctrlKey) && e.key.length === 1)) ring('key'); }, true);
     document.addEventListener('pointerdown', function () { lastPointer = Date.now(); ring('pointer'); }, true);
-    document.addEventListener('focusin', function (e) { put('data-s4-focus', Date.now() - lastPointer < 800 ? 'pointer' : 'key'); put('data-s4-focused', root.getAttribute('data-s4-input'), e.target); }, true);
-    document.addEventListener('focusout', function (e) { put('data-s4-focused', 0, e.target); }, true);
+    document.addEventListener('focusin', function (e) { put('data-s4-focus', Date.now() - lastPointer < 800 ? 'pointer' : 'key'); mark(); }, true);
+    document.addEventListener('focusout', mark, true);
   }
 
   /* a modal dialog or panel locks the page behind it (decision 0127, base.css): data-s4-modal on <html> while one is open,
@@ -289,12 +299,12 @@
        body, or where put(node) puts it */
     stand: function (el, node, put) { S4.util.own(node); link(el, function () { if (put) put(node); else document.body.appendChild(node); return function () { node.remove(); }; }); },
     /* a control that draws more than the browser does (a slider's bubble, a date in words) follows its input however it changes:
-       fn runs after el.value = x in the app's code and after the form is reset. What Orion itself writes goes through
+       fn runs after el.value = x in the app's code (or el[prop] = x: a checkbox's checked) and after the form is reset. What Orion itself writes goes through
        put(el, x): fn does not run for it, and a framework that watches el.value sees a change, as when a person types */
-    follow: function (el, fn) {
-      if (follows.has(el)) { follows.get(el).push(fn); return; }
+    follow: function (el, fn, prop) {
+      if (follows.has(el)) { if (follows.get(el).indexOf(fn) < 0) follows.get(el).push(fn); return; }
       follows.set(el, [fn]);
-      ['value', 'valueAsNumber', 'valueAsDate', 'selectedIndex'].forEach(function (k) {
+      (prop ? [prop] : ['value', 'valueAsNumber', 'valueAsDate', 'selectedIndex']).forEach(function (k) {
         var d = Object.getOwnPropertyDescriptor(el, k) || native(el, k);
         if (d && d.set) Object.defineProperty(el, k, { configurable: true, enumerable: true, get: function () { return d.get.call(el); }, set: function (v) { d.set.call(el, v); followed(el); } });
       });
@@ -773,19 +783,6 @@
     clearTimeout(liveT); live.textContent = ''; liveT = setTimeout(function () { live.textContent = text; }, 60);
   };
 
-  /* ---------- a value set by code ---------- */
-  /* it fires no event: fn runs (once, in a microtask) after el[prop] changes that way. The setter goes in front
-     of the one already there, so a framework that watches the same property keeps working */
-  S4.util.follow = function (el, fn, prop) {
-    var k = '_s4' + (prop = prop || 'value'), fns = el[k], q; if (fns) return fns.indexOf(fn) < 0 && fns.push(fn);
-    fns = el[k] = [fn];
-    var d = Object.getOwnPropertyDescriptor(el, prop) || Object.getOwnPropertyDescriptor(Object.getPrototypeOf(el), prop);
-    Object.defineProperty(el, prop, { configurable: true, enumerable: true, get: function () { return d.get.call(el); }, set: function (v) {
-      var was = d.get.call(el); d.set.call(el, v);
-      if (was !== d.get.call(el) && !q) q = Promise.resolve().then(function () { q = 0; fns.forEach(function (f) { f(); }); });
-    } });
-  };
-
   /* ---------- selecting several (decision 0078) ----------
      One selection model for every collection that selects several: data tables, static tables with a select column,
      multi-select listboxes and trees, and select-several lists. The collection keeps its own markup, focus and drawing;
@@ -1042,11 +1039,11 @@
       var y = 'translateY(' + opts.pulled + 'px)';
       return settle(el, [track(el, M.animate(el, [{ transform: y, opacity: 1 }, { transform: 'translateY(' + (opts.pulled + travel(el, 8)) + 'px)', opacity: 0 }], 'fast-effects'))], true);
     }
-    /* what fades in behind the glass: a menu's items in turn, else the surface's children (loose text wrapped once) */
+    /* what fades in behind the glass: a menu's items in turn, else the surface's children; a surface that holds loose text fades whole (nothing is wrapped: decision 0138) */
     list = el.querySelectorAll(':scope > :is(.s4-menu-item, .s4-menu-label, .s4-menu-divider, hr)');
     var step = list.length ? 25 : 0;
     if (!step) {
-      el.childNodes.forEach(function (n) { if (n.nodeType === 3 && n.nodeValue.trim()) { var w = document.createElement('span'); el.insertBefore(w, n); w.appendChild(n); } });
+      if ([].some.call(el.childNodes, function (n) { return n.nodeType === 3 && n.nodeValue.trim(); })) { el._s4parts = null; hand(el, false); return fade(el, open); }
       list = el.children;
     }
     list = el._s4parts = [].slice.call(list);
@@ -1521,6 +1518,9 @@ S4.register('fab', '.s4-fab-label', function (label) {
      view replaces the current one with the shared axis pattern (old slides 30px out and fades, new slides in from the
      side you're heading; movement on the spatial spring, fades on effects), the page scrolls to the top, and the top app
      bar title takes the view's data-title. Fires s4-change { view, previous } on the .s4-app after the switch starts.
+   - The last call wins (decision 0141): the app's views and pages are one stage with one change running at a time. A click, a
+     go(), a page opened or Back takes over from a change still running, and the screen, its title, the highlight, the address
+     and the focus agree once it settles. A click on the highlighted item puts its view back if another one shows.
    - S4.app.go(app, name) switches views from code (e.g. a "See All" link, a shortcut like mod+comma): focus moves to the
      new view (a region named by its data-title), so the next Tab starts there. A switch from the navigation keeps focus
      on the navigation item; focus left inside the view that went away also moves to the new view, never to <body>.
@@ -1539,6 +1539,7 @@ S4.register('fab', '.s4-fab-label', function (label) {
   /* shared axis lives in motion/motion.js (S4.transition.sharedAxis) */
 
   function views(app) { return [].slice.call(app.querySelectorAll('.s4-view[data-view]')); }
+  function find(app, name) { return views(app).filter(function (v) { return v.dataset.view === name; })[0]; }
 
   /* the view itself takes the focus (never a field in it, decision 0049): a region named by its title */
   function focusView(view) {
@@ -1546,25 +1547,79 @@ S4.register('fab', '.s4-fab-label', function (label) {
     if (!view.hasAttribute('aria-label') && !view.hasAttribute('aria-labelledby') && view.dataset.title) view.setAttribute('aria-label', view.dataset.title);
     view.focus({ preventScroll: true });
   }
+  /* ---------- the stage (decision 0141) ----------
+     aim: the screen the app is heading to, set at once (null at rest); due: its swap has not come yet, so the title and the
+     scroll position it will bring (title, y) are not on screen; along: what fades with it; n counts the changes. */
+  function stage(app) { return app._s4stage || (app._s4stage = { along: [], n: 0 }); }
+  function screens(app) { return [].filter.call(app.querySelectorAll('.s4-view, .s4-subpage'), function (v) { return !v.parentElement.closest('.s4-view, .s4-subpage'); }); }
+  function aim(app) { return stage(app).aim || screens(app).filter(function (v) { return !v.hidden; })[0] || null; }
+  /* the view the app is on: under any open page */
+  function base(app) { var p = app._s4pages, e = p && p.stack.filter(function (x) { return x.from; })[0]; return e ? e.from : aim(app); }
+  function scroller(app) { return app.hasAttribute('data-window') && app.querySelector(':scope > .s4-app-body') || document.scrollingElement; }
+  function scrollTo(app, y) { scroller(app).scrollTo({ top: y || 0, behavior: 'instant' }); }
+  /* data-current on the shell names the view it is on, from the moment that view shows (decision 0138): an app's CSS styles by it,
+     at no cost, where .s4-app:has(.s4-view…) makes every change in the app restyle all of it. An open page keeps it (data-sub) */
+  function current(app, name) { if (name) app.setAttribute('data-current', name); }
+  /* the one way a screen changes. dir 0: at once. o: swap() runs at the crossover, y the scroll position, along, title */
+  function turn(app, to, dir, o) {
+    var s = stage(app), n = ++s.n, from = null, along = (o.along || []).concat(s.along);
+    screens(app).forEach(function (v) { if (v !== to && !v.hidden) { if (from) from.hidden = true; from = v; } });
+    if (from && !to.hidden) { from.hidden = true; from = null; }
+    /* what is moving goes on from where it is, so quick clicks do not blink */
+    var on = from || to, cs = s.aim && !on.hidden && getComputedStyle(on), was = cs && [cs.transform, cs.opacity];
+    s.aim = to; s.due = true; s.title = o.title; s.y = o.y; s.along = along = along.filter(function (e, i) { return e && along.indexOf(e) === i; });
+    function rest() { if (s.n === n) { s.aim = 0; s.along = []; } }
+    function swap() { s.due = false; to.hidden = false; o.swap(); current(app, (base(app) || to).dataset.view); scrollTo(app, o.y); }
+    if (!dir) {
+      (s.anims || []).forEach(function (a) { a.cancel(); }); s.anims = [];
+      if (from) from.hidden = true;
+      if (to.parentElement) to.parentElement.removeAttribute('data-s4-switching');   /* a slide cut short leaves its box uncut */
+      swap(); along.forEach(function (e) { S4.transition.fade(e, true); }); return rest();
+    }
+    S4.transition.sharedAxis(from, to, dir, s, swap, along).then(rest);
+    if (was) s.anims.forEach(function (a, i, l) { var k = a.effect.getKeyframes(); if (i === l.length - 1) k[0].opacity = was[1]; else if (l.length === 2) k[0].transform = was[0]; a.effect.setKeyframes(k); });
+  }
   function show(app, name, dir) {
-    var list = views(app), to = null, from = null;
-    list.forEach(function (v) { if (v.dataset.view === name) to = v; else if (!v.hidden) from = v; });
+    var to = find(app, name);
     if (!to) return false;
-    var state = app._s4views || (app._s4views = {});
-    /* any other view still visible from an interrupted switch goes away now */
-    list.forEach(function (v) { if (v !== to && v !== from) v.hidden = true; });
-    if (to === from || (!from && !to.hidden)) return true;
+    if (S4.pages) S4.pages.reset(app);   /* a destination was chosen: any pushed page closes first */
+    var s = stage(app), from = aim(app), a = document.activeElement, title = to.dataset.title, bar = app.querySelector('.s4-top-app-bar .s4-app-bar-title'), move = app._s4goFocus;
+    var left = screens(app).filter(function (v) { return v !== to && !v.hidden; });
+    if (s.aim === to || (from === to && !left.length)) { s.move = s.move || move; return true; }   /* already there, or on the way */
+    app._s4goFocus = false; s.move = move;
     /* the title and the scroll reset wait for the moment of the swap, so the old view doesn't jump while it fades out */
-    var a = document.activeElement, move = app._s4goFocus || !a || a === document.body || (from && from.contains(a)), title = to.dataset.title, bar = app.querySelector('.s4-top-app-bar .s4-app-bar-title');
-    app._s4goFocus = false;
-    S4.transition.sharedAxis(from, to, dir || 1, state, function () {
-      if (move) { to.hidden = false; focusView(to); }   /* the swap runs just before the view unhides */
+    turn(app, to, dir || 1, { title: title, along: bar && title && title !== bar.textContent ? [bar] : [], swap: function () {   /* a title that changes fades with the views (round 0067) */
+      a = document.activeElement;
+      if (s.move || !a || a === document.body || left.some(function (v) { return v.contains(a); })) focusView(to);
       if (title && bar) S4.transition.swap(bar, title);
-      window.scrollTo({ top: 0, behavior: 'instant' });
-      var body = app.querySelector(':scope > .s4-app-body'); if (body) body.scrollTop = 0;   /* data-window: the body scrolls, not the page */
-    }, bar && title && title !== bar.textContent ? [bar] : []);   /* a title that changes fades with the views (round 0067) */
-    S4.util.emit(app, 's4-change', { view: name, previous: from ? from.dataset.view : null });
+    } });
+    S4.util.emit(app, 's4-change', { view: name, previous: from && from !== to ? from.dataset.view : null });
     return true;
+  }
+  /* go to a view: its navigation item is clicked for the app's own handlers (which may refuse with preventDefault), and the
+     address is written here, at once, never by the link a moment later (it would cut off a page opened in between) */
+  function visit(app, name, write) {
+    var v = find(app, name), target = app.querySelector('.s4-nav-item[data-view="' + name + '"]');
+    if (!v) { if (target) target.click(); return; }
+    app._s4goFocus = true;
+    if (target) {
+      var veto = function (e) { e.preventDefault(); };
+      window.addEventListener('click', veto, { once: true });
+      target.click();
+      window.removeEventListener('click', veto);
+    }
+    else if (base(app) === v && S4.pages) S4.pages.home(app);   /* the view under the open page, with no item to click: back to its start */
+    if (base(app) !== v && (!target || target.getAttribute('aria-current') === 'page')) show(app, name, 1);
+    if (aim(app) === v) {
+      if (app._s4goFocus && !v.hidden && !v.contains(document.activeElement)) focusView(v);   /* already there: the view still takes the focus */
+      if (write && app.querySelector('.s4-nav-item[data-view][href^="#"]') && (location.hash.slice(1) || app._s4home) !== name) location.hash = name;
+    }
+    app._s4goFocus = false;
+  }
+  /* the screen follows the address: Back, Forward, a script or a typed address */
+  function follow(app) {
+    var want = decodeURIComponent(location.hash.slice(1)).split('/')[0] || app._s4home, now = base(app);
+    if (app.isConnected && !(now && now.dataset.view === want) && find(app, want)) visit(app, want);
   }
 
   function mirror(app, source, index) {
@@ -1575,16 +1630,8 @@ S4.register('fab', '.s4-fab-label', function (label) {
   }
 
   S4.app = {
-    go: function (app, name) {
-      var nav = app.querySelector('.s4-nav-bar, .s4-nav-rail');
-      var items = nav ? [].slice.call(nav.querySelectorAll('.s4-nav-item')) : [];
-      var target = items.filter(function (x) { return x.dataset.view === name; })[0];
-      app._s4goFocus = true;
-      if (target) target.click(); else show(app, name, 1);
-      /* already there (no switch happened): the view still takes the focus */
-      if (app._s4goFocus) { var v = views(app).filter(function (x) { return x.dataset.view === name && !x.hidden; })[0]; if (v && !v.contains(document.activeElement)) focusView(v); }
-      app._s4goFocus = false;
-    }
+    go: function (app, name) { visit(app, name, true); },
+    _k: { stage: stage, aim: aim, base: base, turn: turn, follow: follow, scroller: scroller, scrollTo: scrollTo }   /* shared with page.js: views and pages are one stage */
   };
 
   /* ---------- getting past the chrome (decision 0084) ---------- */
@@ -1602,8 +1649,8 @@ S4.register('fab', '.s4-fab-label', function (label) {
   }
   /* the skip link: a real Orion pill (base.css), first in the document so it is the first Tab stop; a page that wrote its own keeps it */
   function skipLink(app) {
-    if (document.querySelector('.s4-skip-link') || !mainOf(app)) return;
     var m = mainOf(app);
+    if (!m || document.querySelector('.s4-skip-link')) return;
     if (!m.id) m.id = 's4-main';
     var a = S4.util.own(document.createElement('a'));
     a.className = 's4-skip-link'; a.href = '#' + m.id; a.textContent = 'Skip to Content';
@@ -1626,63 +1673,78 @@ S4.register('fab', '.s4-fab-label', function (label) {
      pill: a pointer (a touch screen's scrollbars are the system's), in Chromium or Firefox (Safari keeps its own); the page
      itself is marked on <html>. One passive listener for every scroller, an attribute written only when it changes. */
   if (window.matchMedia && matchMedia('(hover: hover)').matches && window.CSS && CSS.supports && (CSS.supports('-webkit-app-region', 'drag') || !CSS.supports('selector(::-webkit-scrollbar)'))) {
-    var still = new WeakMap(), linger = 0;
+    var still = new WeakMap(), linger = 0, over = null, page = document.documentElement;
+    /* what scrolls is marked once (data-s4-scroller, <body> for the page), and only that fades its pill (base.css): looked for under
+       the pointer when the browser is idle, so nothing is laid out for it */
+    var mark = function (x) { if (x && x.setAttribute && !x.hasAttribute('data-s4-scroller')) x.setAttribute('data-s4-scroller', ''); };
+    var look = function () {
+      for (var x = over; x && x !== page; x = x.parentElement) {
+        var s = x === document.body ? document.scrollingElement || page : x;
+        if ((s.scrollHeight > s.clientHeight || s.scrollWidth > s.clientWidth) && (s === page || /auto|scroll/.test(getComputedStyle(s).overflow))) mark(x);
+      }
+      over = null;
+    };
+    document.addEventListener('pointerover', function (e) { if (!over) requestIdleCallback(look); over = e.target; }, { capture: true, passive: true });
     document.addEventListener('scroll', function (e) {
-      var t = e.target.nodeType === 9 ? document.documentElement : e.target;
+      var t = e.target.nodeType === 9 ? page : e.target;
       if (!t.setAttribute) return;
+      mark(t === page ? document.body : t);
       if (!t.hasAttribute('data-s4-scrolling')) t.setAttribute('data-s4-scrolling', '');
       clearTimeout(still.get(t));
       still.set(t, setTimeout(function () { t.removeAttribute('data-s4-scrolling'); }, linger || (linger = parseFloat(S4.util.css('--s4-motion-linger')) || 700)));
     }, { capture: true, passive: true });
   }
+  /* the keyboard brought a control in under something that floats over the page (a FAB, a selection bar, a docked toolbar): it
+     moves clear of it (decision 0141); the bars themselves are the page's scroll padding (app.css) */
+  document.addEventListener('focusin', function (e) {
+    var el = e.target; if (!el.matches('.s4-app :focus-visible')) return;
+    requestAnimationFrame(function () {
+      var r = el.getBoundingClientRect(), t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2), b = t && t.closest('.s4-fab, .s4-selection-bar, .s4-toolbar'), p = el;
+      if (!b || b.contains(el)) return;
+      while ((p = p.parentElement) && !(p.scrollHeight > p.clientHeight && /auto|scroll/.test(getComputedStyle(p).overflowY)));
+      (p || document.scrollingElement).scrollBy({ top: r.bottom - b.getBoundingClientRect().top + 8, behavior: 'instant' });
+    });
+  });
   S4.register('app', '.s4-app', function (app) {
-    if (app === document.querySelector('.s4-app')) { S4.util.live(app, function () { return skipLink(app); }); keyboard(); }   /* one shell per page has the skip link */
+    if (app === document.querySelector('.s4-app')) {   /* one shell per page has the skip link; <html> says that the page itself scrolls under its bars (app.css) */
+      keyboard();
+      S4.util.live(app, function () {
+        var undo = skipLink(app), root = document.documentElement; root.toggleAttribute('data-s4-app', app.matches('body > :not([data-window])'));
+        return function () { root.removeAttribute('data-s4-app'); if (undo) undo(); };
+      });
+    }
     /* start with only the current destination's view visible */
     var cur = app.querySelector('.s4-nav-item[aria-current="page"][data-view]');
     var list = views(app);
+      /* the view an address without a # means: the current destination as written, else the first view, also when the app starts on a
+         deep link (Back past it goes there) */
+      var home = app._s4home = cur ? cur.dataset.view : list.length ? list[0].dataset.view : '';
     /* deep links: #name in the URL opens that view (reload, shared links); the nav follows */
-    var hash = decodeURIComponent(location.hash.slice(1)).split('/')[0], deep = null;   /* #view or #view/page/id (page.js) */
-    if (hash && list.some(function (v) { return v.dataset.view === hash; })) {
+      var hash = decodeURIComponent(location.hash.slice(1)).split('/')[0];   /* #view or #view/page/id (page.js) */
+      if (hash && find(app, hash)) {
       app.querySelectorAll('.s4-nav-item[data-view]').forEach(function (x) {
         if (x.dataset.view === hash) x.setAttribute('aria-current', 'page'); else x.removeAttribute('aria-current');
       });
-      cur = app.querySelector('.s4-nav-item[aria-current="page"][data-view]');
-      var t = list.filter(function (v) { return v.dataset.view === hash; })[0].dataset.title;
+        var t = find(app, hash).dataset.title;
       var bar = app.querySelector('.s4-top-app-bar .s4-app-bar-title');
       if (t && bar) S4.transition.swap(bar, t);
-      deep = hash;
+        home = hash;
     }
-    /* the view an app started on: the deep link, else the current destination, else the first view */
-    var home = deep || (cur ? cur.dataset.view : list.length ? list[0].dataset.view : '');
     list.forEach(function (v) { v.hidden = v.dataset.view !== home; });
-    S4.util.live(app, function (signal) { window.addEventListener('hashchange', follow, { signal: signal }); });
-    function follow() {
-      var want = decodeURIComponent(location.hash.slice(1)).split('/')[0] || home;
-      if (!list.some(function (v) { return v.dataset.view === want; })) return;
-      var now = app.querySelector('.s4-nav-bar .s4-nav-item[aria-current="page"][data-view], .s4-nav-rail .s4-nav-item[aria-current="page"][data-view]');
-      if (now && now.dataset.view === want) return;
-      if (!now && views(app).some(function (v) { return !v.hidden && v.dataset.view === want; })) return;
-      if (S4.pages) S4.pages.reset(app);
-      /* the navigation item is clicked for the app's own handlers, but its link must not navigate: the URL is already where the person put it (a new entry would cut off Forward) */
-      var veto = function (e) { e.preventDefault(); };
-      document.addEventListener('click', veto, { once: true });
-      S4.app.go(app, want);
-      document.removeEventListener('click', veto);
-    }
+    if (list.length) current(app, home);
+    S4.util.live(app, function (signal) { window.addEventListener('hashchange', function () { follow(app); }, { signal: signal }); });
+    /* the highlighted item was clicked and another view shows (a script put it there): its view comes back */
+    app.addEventListener('click', function (e) {
+      var x = !e.defaultPrevented && e.target.closest && e.target.closest('.s4-nav-item[aria-current="page"][data-view]'), v = x && base(app);
+      if (v && v.dataset.view !== x.dataset.view) show(app, x.dataset.view, 1);
+    });
     app.addEventListener('s4-change', function (e) {
       var nav = e.target;
       if (!nav.matches || !nav.matches('.s4-nav-bar, .s4-nav-rail') || !e.detail || !e.detail.item) return;
-      var items = [].slice.call(nav.querySelectorAll('.s4-nav-item'));
-      var prev = app._s4lastIndex;
-      if (prev == null) {
-        var visible = views(app).filter(function (v) { return !v.hidden; })[0];
-        items.forEach(function (x, i) { if (visible && x.dataset.view === visible.dataset.view) prev = i; });
-      }
-      mirror(app, nav, e.detail.index);
-      app._s4lastIndex = e.detail.index;
-      var view = e.detail.item.dataset.view;
-      if (view && S4.pages) S4.pages.reset(app);   /* a destination was chosen: any pushed page closes first */
-      if (view) show(app, view, prev == null || e.detail.index >= prev ? 1 : -1);
+        var view = e.detail.item.dataset.view, now = base(app), i = e.detail.index;
+        mirror(app, nav, i);
+        /* from the side you are heading: after or before the item of the view you are on */
+        if (view) show(app, view, [].findIndex.call(nav.querySelectorAll('.s4-nav-item'), function (x) { return now && x.dataset.view === now.dataset.view; }) > i ? -1 : 1);
     });
   });
 })();
@@ -1831,11 +1893,8 @@ S4.register('fab', '.s4-fab-label', function (label) {
      renames it while it is open (the bar's title cross-fades).
    Motion: Switch (forward going in, back coming out). Opening a page never focuses a field (decision 0049). */
 (function () {
-  var S4 = window.S4;
-  function st(app) { return app._s4pages || (app._s4pages = { stack: [], axis: {}, base: null }); }
-  function scroller(app) { return app.hasAttribute('data-window') ? app.querySelector(':scope > .s4-app-body') : null; }
-  function getScroll(app) { var b = scroller(app); return b ? b.scrollTop : window.scrollY; }
-  function setScroll(app, y) { var b = scroller(app); if (b) b.scrollTop = y; else window.scrollTo({ top: y, behavior: 'instant' }); }
+  var S4 = window.S4, K = S4.app._k;   /* views and pages are one stage (app.js, decision 0141): a page opened while a view is still changing takes over from it */
+  function st(app) { return app._s4pages || (app._s4pages = { stack: [], base: null }); }
   function bar(app) { return app.querySelector('.s4-top-app-bar'); }
   function backButton(app) {
     var b = bar(app); if (!b) return null;
@@ -1851,14 +1910,21 @@ S4.register('fab', '.s4-fab-label', function (label) {
   }
   /* the top app bar and the app follow the stack */
   function chrome(app) {
-    var s = st(app), top = s.stack[s.stack.length - 1], k = backButton(app);
-    var t = bar(app) && bar(app).querySelector('.s4-app-bar-title');
-    if (s.stack.length) app.dataset.sub = String(s.stack.length); else delete app.dataset.sub;
+    var s = st(app), top = s.stack[s.stack.length - 1], k = backButton(app), t = bar(app) && bar(app).querySelector('.s4-app-bar-title');
+    if (s.stack.length) app.dataset.sub = s.stack.length; else delete app.dataset.sub;
     if (k) k.hidden = !top;
     if (t) {
-      if (top) { if (s.base == null) s.base = t.textContent; t.textContent = top.title || s.base; }
-      else if (s.base != null) { t.textContent = s.base; s.base = null; }
+      if (top) keep(app);
+      if (s.base != null) say(t, top && top.title || s.base);
+      if (!top) s.base = null;
     }
+  }
+  /* written at once, over any words still cross-fading in the bar */
+  function say(t, text) { t._s4to = t.textContent = text; }
+  /* the view's own title, to come back to: the one on its way when the view is still changing */
+  function keep(app) {
+    var s = st(app), k = K.stage(app), t = bar(app) && bar(app).querySelector('.s4-app-bar-title');
+    if (t && s.base == null) s.base = (k.aim && k.due && k.title) || t.textContent;
   }
   /* what changes in the chrome with a page: the title and Back, and on a phone the nav bar when the first page opens or
      the last one closes; they fade with the views (round 0067) */
@@ -1871,9 +1937,9 @@ S4.register('fab', '.s4-fab-label', function (label) {
   function shown(app) {
     var s = st(app);
     for (var i = s.stack.length - 1; i >= 0; i--) if (s.stack[i].el) return s.stack[i].el;
-    return app.querySelector('.s4-view:not([hidden])');
+    return K.aim(app);
   }
-  function viewName(app) { var v = app.querySelector('.s4-view:not([hidden])') || (st(app).stack[0] && st(app).stack[0].from); return v && v.dataset ? v.dataset.view || '' : ''; }
+  function viewName(app) { var v = K.base(app); return v ? v.dataset.view || '' : ''; }
   var FOCUSABLE = 'a[href],button,input,select,textarea,summary,[tabindex]';
   /* the control that opened a page: passed in, focused, or last tapped inside the view being left */
   function opener(app, from, given) {
@@ -1888,9 +1954,7 @@ S4.register('fab', '.s4-fab-label', function (label) {
   /* back where you were: focus the opener if it is still there and visible, else the view, never <body> */
   function refocus(app, entry, to) {
     var el = entry.opener;
-    if (el && el.isConnected && !el.closest('[hidden]') && el.getClientRects().length) {
-      if (!el.matches(FOCUSABLE)) el = el.querySelector(FOCUSABLE) || null;
-    } else el = null;
+    el = el && el.getClientRects().length ? el.matches(FOCUSABLE) ? el : el.querySelector(FOCUSABLE) : null;
     if (!el && entry.openerId && to) el = to.querySelector('[data-page-id="' + entry.openerId.replace(/"/g, '') + '"]');
     if (!el) { el = to || shown(app); if (el && !el.hasAttribute('tabindex')) el.setAttribute('tabindex', '-1'); }
     if (el) el.focus({ preventScroll: true });
@@ -1900,37 +1964,42 @@ S4.register('fab', '.s4-fab-label', function (label) {
   function open(app, name, opts) {
     opts = opts || {};
     var page = find(app, name); if (!page) return false;
-    var s = st(app), from = shown(app), id = opts.id == null ? '' : String(opts.id);
-    if (from === page && page.dataset.pageId === id) return true;
-    var prev = from === page ? s.stack[s.stack.length - 1] : null;
-    var entry = { el: page, from: prev ? prev.from : from, title: opts.title || page.dataset.title || '', id: id, scroll: prev ? prev.scroll : getScroll(app), name: page.dataset.page,
+    var s = st(app), k = K.stage(app), from = shown(app), id = opts.id == null ? '' : String(opts.id);
+    if (from === page && page.dataset.pageId === id) { if (s.asked) s.asked.n = 0; return true; }   /* asked for again after a Back still on its way: it stays */
+    for (var prev = null; from === page && (prev = s.stack.pop()) && !prev.el;) leave(app, prev);   /* what the page had open inside it closes first */
+    var entry = { el: page, from: prev ? prev.from : from, id: id, scroll: prev ? prev.scroll : k.aim && k.due ? k.y : K.scroller(app).scrollTop, name: page.dataset.page,
       opener: prev ? prev.opener : opener(app, from, opts.from), openerId: prev ? prev.openerId : id };
     var oldId = page.dataset.pageId;
-    if (from === page) s.stack.pop();
     s.stack.push(entry);
     page.dataset.pageId = id;
     /* the page's own s4-open handler fills it from the id, and may refuse (preventDefault): an id that is not there opens nothing,
        and the URL stays where it was instead of naming a page that does not exist (decision 0076) */
     if (!page.dispatchEvent(new CustomEvent('s4-open', { bubbles: true, cancelable: true, detail: { id: id, from: opts.from || null } }))) {
-      s.stack.pop(); if (prev) s.stack.push(prev);
+      s.stack.pop(); if (prev) s.stack.push(prev); chrome(app);
       if (oldId == null) delete page.dataset.pageId; else page.dataset.pageId = oldId;
       return false;
     }
-    if (!opts.title && page.dataset.title) entry.title = page.dataset.title;   /* the s4-open handler may have set data-title */
-    if (!opts.silent) {
-      var base = viewName(app) || (s.stack[0].from && s.stack[0].from.dataset.view) || '';
-      history.pushState({ s4page: s.stack.length, name: entry.name, id: id, title: entry.title }, '', '#' + [base, entry.name].concat(id ? [encodeURIComponent(id)] : []).join('/'));
-    }
-    var swap = function () { chrome(app); setScroll(app, 0); if (!page.hasAttribute('tabindex')) page.setAttribute('tabindex', '-1'); Promise.resolve().then(function () { page.focus({ preventScroll: true }); }); };
-    if (opts.instant || from === page) { if (entry.from && entry.from !== page) entry.from.hidden = true; page.hidden = false; swap(); }
-    else S4.transition.sharedAxis(entry.from, page, 1, s.axis, swap, along(app, s.stack.length === 1));
+    entry.title = opts.title || page.dataset.title || '';   /* the s4-open handler may have set data-title */
+    keep(app);
+    if (!opts.silent || !history.state) address(app, !opts.silent);
+    var swap = function () { chrome(app); if (!page.hasAttribute('tabindex')) page.setAttribute('tabindex', '-1'); Promise.resolve().then(function () { page.focus({ preventScroll: true }); }); };
+    K.turn(app, page, opts.instant || from === page ? 0 : 1, { swap: swap, along: along(app, s.stack.length === 1) });
     return true;
+  }
+  /* the address of what is on screen. A page's entry knows how many entries (up) lie between it and its view. An entry already as
+     deep as the stack is this page's own: another item, or the page after a reload, takes its place, so no step is dead (GitHub #59) */
+  function address(app, push) {
+    var s = st(app), e = s.stack[s.stack.length - 1], now = history.state || {}, v = viewName(app), off = (location.hash.slice(1) || app._s4home || '') !== v;
+    push = push && !(now.s4page >= s.stack.length);
+    if (!e || !e.el) { if (off) history.replaceState(null, '', '#' + v); return; }
+    if (push && s.stack.length === 1 && !now.s4page && v && off) history.replaceState(null, '', '#' + v);   /* Back from the page comes to its own view */
+    history[push ? 'pushState' : 'replaceState']({ s4page: s.stack.length, up: push ? (s.stack.length > 1 || now.name ? now.up || now.s4page || 0 : 0) + 1 : now.up, name: e.name, id: e.id, title: e.title }, '', '#' + [v, e.name].concat(e.id ? [encodeURIComponent(e.id)] : []).join('/'));
   }
   /* something that swaps its own content (the split on a phone) borrows the chrome and the Back gesture */
   function sub(app, opts) {
     var s = st(app), e; opts = opts || {};
-    s.stack.push(e = { el: null, title: opts.title || '', close: opts.close, scroll: getScroll(app), opener: opener(app, null, opts.from) });
-    history.pushState({ s4page: s.stack.length }, '');
+    s.stack.push(e = { el: null, title: opts.title || '', close: opts.close, scroll: K.scroller(app).scrollTop, opener: opener(app, null, opts.from) });
+    history.pushState({ s4page: s.stack.length, up: ((history.state || {}).up || 0) + 1 }, '');
     chrome(app);
     /* renames it while it is open (the split's data-detail-title changed): the bar's title cross-fades (decision 0133) */
     return function (title) {
@@ -1940,43 +2009,70 @@ S4.register('fab', '.s4-fab-label', function (label) {
     };
   }
   function leave(app, entry, animate) {
-    var s = st(app);
-    if (!entry.el) { if (entry.close) entry.close(); chrome(app); setScroll(app, entry.scroll || 0); refocus(app, entry, null); return; }
+    var s = st(app), to = entry.from;
+    if (!entry.el) { if (entry.close) entry.close(); if (!animate) return; chrome(app); K.scrollTo(app, entry.scroll); refocus(app, entry, null); return; }
     S4.util.emit(entry.el, 's4-close', { id: entry.id });
-    /* the view must be showing (and tall again) before its scroll can come back: the swap runs before it unhides */
-    var to = entry.from;
-    /* a view was switched to (S4.app.go) after Back was asked for and before its popstate arrived: that view stays, the page just closes, so at most one view shows */
-    if (to) {
-      var other = [].slice.call(app.querySelectorAll('.s4-view[data-view]')).some(function (v) { return v !== to && !v.hidden; });
-      if (other) { entry.el.hidden = true; chrome(app); refocus(app, entry, null); return; }
+    if (!animate) return;
+    /* the page under it was opened again with another id since: it is filled for its own again */
+    var under = s.stack[s.stack.length - 1];
+    if (under && under.el && under.el.dataset.pageId !== under.id) { under.el.dataset.pageId = under.id; under.el.dispatchEvent(new CustomEvent('s4-open', { bubbles: true, cancelable: true, detail: { id: under.id, from: null } })); }
+    var swap = function () { chrome(app); refocus(app, entry, to); };
+    if (!to) { entry.el.hidden = true; swap(); K.scrollTo(app, entry.scroll); }
+    else K.turn(app, to, -1, { swap: swap, y: entry.scroll, along: along(app, s.stack.length === 0) });
     }
-    var swap = function () { if (to) to.hidden = false; chrome(app); setScroll(app, entry.scroll || 0); refocus(app, entry, to); };
-    if (!animate || !to) { entry.el.hidden = true; if (to) to.hidden = false; swap(); }
-    else S4.transition.sharedAxis(entry.el, to, -1, s.axis, swap, along(app, s.stack.length === 0));
-  }
-  function popTo(app, depth, animate) {
+  function popTo(app, depth) {
     var s = st(app);
-    while (s.stack.length > depth) { var e = s.stack.pop(); leave(app, e, animate && s.stack.length === depth); }
+    while (s.stack.length > depth) { var e = s.stack.pop(); leave(app, e, s.stack.length === depth); }   /* several levels at once: one change */
   }
-  function back(app) { if (st(app).stack.length) history.back(); }
-  function home(app) { var n = st(app).stack.length; if (n) history.go(-n); }
+  /* Back is the browser's: the screen follows when its popstate comes, a moment later. asked: how many entries are on their
+     way back (so two quick presses never leave the app), and which change was the last one when they were asked for */
+  function away(app, all) {
+    var s = st(app), q = s.asked, up; if (!s.stack.length) return;
+    if (!q || Date.now() - q.at > 1000) q = s.asked = { steps: 0, left: 0 };
+    up = ((history.state || {}).up || s.stack.length) - q.steps; if (up < 1) return;
+    if (!all) up = 1;
+    q.at = Date.now(); q.steps += up; q.left++; q.n = K.stage(app).n;
+    history.go(-up);
+  }
+  function back(app) { away(app); }
+  function home(app) { away(app, true); }
   /* a top-level destination was chosen while pages were open: they close at once, the view switch does the motion */
   function reset(app) {
-    var s = st(app); if (!s.stack.length) return;
-    var root = s.stack[0].from;
-    s.stack.forEach(function (e) { if (e.el) { e.el.hidden = true; S4.util.emit(e.el, 's4-close', { id: e.id }); } else if (e.close) e.close(); });
-    s.stack = []; if (root) root.hidden = false; chrome(app);
+    var s = st(app), all = s.stack, root = K.base(app);
+    if (!all.length) { if (s.base != null) chrome(app); return; }   /* a page still leaving: its bar is put right now */
+    s.stack = [];
+    all.forEach(function (e) { if (e.el) { e.el.hidden = true; S4.util.emit(e.el, 's4-close', { id: e.id }); } else if (e.close) e.close(); });
+    if (root) K.turn(app, root, 0, { y: K.scroller(app).scrollTop, swap: function () { chrome(app); } }); else chrome(app);
   }
   function current(app) { var s = st(app), e = s.stack[s.stack.length - 1]; return e && e.el ? { name: e.name, id: e.id } : null; }
   S4.pages = { open: open, back: back, home: home, sub: sub, reset: reset, current: current, depth: function (app) { return st(app).stack.length; } };
 
-  window.addEventListener('popstate', function (e) {
-    var depth = (e.state && e.state.s4page) || 0;
-    document.querySelectorAll('.s4-app').forEach(function (app) {
-      var s = app._s4pages; if (!s) return;
-      if (depth < s.stack.length) popTo(app, depth, true);
-      else if (depth === s.stack.length + 1 && e.state && e.state.name) open(app, e.state.name, { id: e.state.id, title: e.state.title, silent: true });   /* Forward */
-    });
+  /* the address moved (Back, Forward, a link, a typed address): the screen follows it, the page by its entry's own name and id */
+  function sync(app) {
+    var s = st(app), q = s.asked, e = history.state || {}, h = location.hash.slice(1).split('/'), top = s.stack[s.stack.length - 1];
+    if (!e.name && h[1] && find(app, h[1])) e = { s4page: 1, name: h[1], id: decodeURIComponent(h[2] || '') };   /* a plain link to a page */
+    var d = e.s4page || 0, same = function () { return d === s.stack.length && (!d || !e.name || (top.name === e.name && top.id === (e.id || ''))); };
+    if (same() && viewName(app) === (decodeURIComponent(h[0]) || app._s4home)) return;
+    if (q && q.left) {
+      if (!--q.left) q.steps = 0;
+      /* something was asked for after this Back: that stays on screen, and the address goes to it */
+      if (q.n !== K.stage(app).n && Date.now() - q.at < 1000) {
+        if (viewName(app)) history.replaceState(null, '', '#' + viewName(app));
+        if (top && top.el) { var n = s.stack.length; address(app, true); if (n > 1) history.replaceState(Object.assign({}, history.state, { up: 1 }), ''); }
+        return;
+      }
+    }
+    K.follow(app);
+    if (d < s.stack.length) popTo(app, d);
+    top = s.stack[s.stack.length - 1];
+    if (e.name && !same()) {
+      if (d === s.stack.length && !(top && top.el === find(app, e.name))) popTo(app, d - 1);
+      if (!open(app, e.name, { id: e.id, title: e.title, silent: true })) address(app);
+    }
+    if (q) q.n = K.stage(app).n;
+  }
+  window.addEventListener('popstate', function () {
+    document.querySelectorAll('.s4-app').forEach(function (app) { if (app._s4pages || app.querySelector('.s4-subpage')) sync(app); });
   });
 
   S4.register('page', '.s4-app', function (app) {
@@ -1996,8 +2092,8 @@ S4.register('fab', '.s4-fab-label', function (label) {
     /* a link straight to a page: #view/page/id */
     var parts = decodeURIComponent(location.hash.slice(1)).split('/');
     if (parts[1] && find(app, parts[1])) {
-      history.replaceState(null, '', '#' + parts[0]);
-      open(app, parts[1], { id: parts[2] || '', instant: true });
+        if (!(history.state || {}).s4page) history.replaceState(null, '', '#' + parts[0]);
+        if (!open(app, parts[1], { id: parts[2] || '', instant: true })) address(app);
     }
   });
 })();
@@ -2078,21 +2174,14 @@ S4.register('fab', '.s4-fab-label', function (label) {
 S4.register('nav-bar', '.s4-nav-bar', function (bar) {
   S4.navPill(bar);
   bar.addEventListener('click', function (e) {
-    var item = e.target.closest('.s4-nav-item');
-    if (!item || !bar.contains(item) || e.defaultPrevented) return;
-    if (item.matches(':disabled, [aria-disabled="true"]')) return;
-    var items = [].slice.call(bar.querySelectorAll('.s4-nav-item'));
-    var current = item.getAttribute('aria-current');
-    if (current && current !== 'false') return;
-    items.forEach(function (x) { if (x !== item) x.removeAttribute('aria-current'); });
-    item.setAttribute('aria-current', 'page');
-    S4.util.emit(bar, 's4-change', { item: item, index: items.indexOf(item), value: item.dataset.view || item.getAttribute('href') });
+      S4.navPill.pick(bar, e);
   });
 });
 
 /* S4.navPill(container): adds the sliding highlight to a nav bar or a rail's item list. It covers the current item's icon
    and label, follows layout changes (the rail expanding) without animating, and slides + resizes when aria-current moves.
-   It carries copies of the items, so a label changes where it is covered (0114, 0112). */
+   It carries copies of the items, so a label changes where it is covered (0114, 0112). pick(nav, event) is the click on an item of
+   a bar or a rail: it becomes the current one and the nav says so. */
 S4.navPill = function (box) {
   if (!box || box.querySelector(':scope > .s4-nav-pill')) return;
   var pill = box.insertBefore(S4.util.own(document.createElement('span')), box.firstChild);
@@ -2138,6 +2227,13 @@ S4.navPill = function (box) {
   new MutationObserver(function (r) { place(r.some(function (m) { return m.attributeName; }))(); }).observe(box, { attributes: true, attributeFilter: ['aria-current'], childList: true, characterData: true, subtree: true });
   S4.util.placed(box, function () { return place(false); }, items());
 };
+S4.navPill.pick = function (nav, e) {
+  var item = e.target.closest('.s4-nav-item'), items = [].slice.call(nav.querySelectorAll('.s4-nav-item')), current = item && item.getAttribute('aria-current');
+  if (e.defaultPrevented || items.indexOf(item) < 0 || item.matches(':disabled, [aria-disabled="true"]') || (current && current !== 'false')) return;
+  items.forEach(function (x) { if (x !== item) x.removeAttribute('aria-current'); });
+  item.setAttribute('aria-current', 'page');
+  S4.util.emit(nav, 's4-change', { item: item, index: items.indexOf(item), value: item.dataset.view || item.getAttribute('href') });
+};
 
 /* ---- nav-rail/nav-rail.js ---- */
 /* Navigation rail behaviour.
@@ -2158,7 +2254,7 @@ S4.register('nav-rail', '.s4-nav-rail', function (rail) {
   function sync() {
     if (!toggle) return;
     var open = rail.hasAttribute('data-expanded');
-    toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      toggle.setAttribute('aria-expanded', open);
     var label = open ? toggle.dataset.labelCollapse : toggle.dataset.labelExpand;
     if (label) toggle.setAttribute('aria-label', label);
   }
@@ -2173,7 +2269,6 @@ S4.register('nav-rail', '.s4-nav-rail', function (rail) {
       else item.setAttribute('data-tooltip', l.textContent.trim());
     });
   }
-  new MutationObserver(titles).observe(rail, { attributes: true, attributeFilter: ['data-expanded'] });
   titles();
   /* issue 70: while the edge moves (Morph), what is inside keeps the expanded layout and the rail's edge clips it, so
      no label wraps or reflows mid-motion; data-s4-moving holds it until the width has arrived */
@@ -2181,8 +2276,7 @@ S4.register('nav-rail', '.s4-nav-rail', function (rail) {
   function settle() { clearTimeout(moving); moving = null; rail.removeAttribute('data-s4-moving'); }
   /* the fallback for a lost transitionend: wait while the width is still on its way (or held, as the scrubber does) */
   function check() {
-    var going = rail.getAnimations ? rail.getAnimations().some(function (a) { return /^(width|inline-size)$/.test(a.transitionProperty) && a.playState !== 'finished'; }) : false;
-    if (going) moving = setTimeout(check, 200); else settle();
+      if (rail.getAnimations().some(function (a) { return /^(width|inline-size)$/.test(a.transitionProperty) && a.playState !== 'finished'; })) moving = setTimeout(check, 200); else settle();
   }
   /* hold() goes on before data-expanded flips, so no style is worked out in neither state (round 0067); the observer
      covers an app that flips data-expanded itself. */
@@ -2201,6 +2295,7 @@ S4.register('nav-rail', '.s4-nav-rail', function (rail) {
   }
   var flipping = false;
   new MutationObserver(function () {
+      titles();
     if (flipping) { flipping = false; return; }
     hold();
   }).observe(rail, { attributes: true, attributeFilter: ['data-expanded'] });
@@ -2213,13 +2308,13 @@ S4.register('nav-rail', '.s4-nav-rail', function (rail) {
      (or a rail that starts with data-expanded and no data-expand) keeps the rail as the page wrote it. */
   /* an app may set its rail's default once (base/defaults.css): data-rail="expanded | collapsed | auto" on <html>,
      .s4-app or a container. A rail's own data-expand or data-expanded still wins. */
-  var host = rail.dataset.expand || rail.hasAttribute('data-expanded') ? null : rail.closest('[data-rail]');
-  var appRail = host ? host.getAttribute('data-rail') : null;
+    var own = rail.dataset.expand || rail.hasAttribute('data-expanded'), host = !own && rail.closest('[data-rail]');
+    var appRail = host && host.getAttribute('data-rail');
   /* decision 0063: a page whose app holds a board (.s4-board) starts with the rail collapsed, so the lanes get the width */
   var boardApp = rail.closest('.s4-app');
-  if (!appRail && !rail.dataset.expand && !rail.hasAttribute('data-expanded') && boardApp && boardApp.querySelector('.s4-board')) appRail = 'collapsed';
+    if (!appRail && !own && boardApp && boardApp.querySelector('.s4-board')) appRail = 'collapsed';
   if (appRail === 'expanded') { rail.setAttribute('data-expanded', ''); sync(); }
-  var auto = rail.dataset.expand === 'auto' || (!rail.dataset.expand && !rail.hasAttribute('data-expanded') && appRail !== 'collapsed');
+    var auto = rail.dataset.expand === 'auto' || (!own && !rail.hasAttribute('data-expanded') && appRail !== 'collapsed');
   if (auto && window.ResizeObserver) {
     var host = rail.closest('.s4-app') || document.documentElement;
     S4.util.live(rail, function (signal) {
@@ -2240,14 +2335,7 @@ S4.register('nav-rail', '.s4-nav-rail', function (rail) {
       S4.util.emit(rail, 's4-toggle', { expanded: rail.hasAttribute('data-expanded') });
       return;
     }
-    var item = e.target.closest('.s4-nav-item');
-    if (!item || !rail.contains(item) || item.matches(':disabled, [aria-disabled="true"]')) return;
-    var current = item.getAttribute('aria-current');
-    if (current && current !== 'false') return;
-    var items = [].slice.call(rail.querySelectorAll('.s4-nav-item'));
-    items.forEach(function (x) { if (x !== item) x.removeAttribute('aria-current'); });
-    item.setAttribute('aria-current', 'page');
-    S4.util.emit(rail, 's4-change', { item: item, index: items.indexOf(item), value: item.dataset.view || item.getAttribute('href') });
+      S4.navPill.pick(rail, e);
   });
   sync();
 
@@ -2282,18 +2370,18 @@ S4.register('nav-rail', '.s4-nav-rail', function (rail) {
   grip.type = 'button'; grip.className = 's4-nav-rail-grip';
   grip.setAttribute('role', 'separator'); grip.setAttribute('aria-orientation', 'vertical');
   grip.setAttribute('aria-label', 'Resize ' + (rail.getAttribute('aria-label') || 'Sidebar'));
-  grip.setAttribute('aria-valuemin', String(MIN)); grip.setAttribute('aria-valuemax', String(MAX));
+  grip.setAttribute('aria-valuemin', MIN); grip.setAttribute('aria-valuemax', MAX);
   rail.appendChild(grip);
   function now() { return Math.round(rail.getBoundingClientRect().width); }
   function setOpen(on) { chosen = true; flip(on); sync(); S4.util.emit(rail, 's4-toggle', { expanded: on }); }
   function size(px) {
     px = Math.round(Math.max(MIN, Math.min(MAX, px)));
     rail.style.setProperty('--s4-nav-rail-expanded-width', px + 'px');
-    grip.setAttribute('aria-valuenow', String(px));
-    if (key) write(key + '-width', String(px));
+    grip.setAttribute('aria-valuenow', px);
+    if (key) write(key + '-width', px);
     S4.util.emit(rail, 's4-resize', { size: px, collapsed: false });
   }
-  S4.util.measure(function () { var w = now(); return function () { grip.setAttribute('aria-valuenow', String(w)); }; });
+  S4.util.measure(function () { var w = now(); return function () { grip.setAttribute('aria-valuenow', w); }; });
   grip.addEventListener('keydown', function (e) {
     var rtl = getComputedStyle(rail).direction === 'rtl', grow = rtl ? 'ArrowLeft' : 'ArrowRight', shrink = rtl ? 'ArrowRight' : 'ArrowLeft';
     if (e.key === 'Enter') setOpen(!rail.hasAttribute('data-expanded'));
@@ -2323,8 +2411,8 @@ S4.register('nav-rail', '.s4-nav-rail', function (rail) {
 /* ---- tabs/tabs.js ---- */
 /* Tabs behaviour (WAI-ARIA tabs, automatic activation). Tabs move between panels (decision 0059): every tab controls one.
    - One indicator per tab list slides to the selected tab on the Ink pattern (measured to the tab's box).
-   - Each label's text is wrapped in .s4-tab-label (data-text holds it) so the heavier selected weight never changes
-     the tab's width.
+   - Each label is written in a .s4-tab-label, which keeps the width of the heavier selected weight (data-text, set here), so
+     selecting never moves the other tabs. A bare label works, and moves them a little.
    - Panels (aria-controls) switch with the shared axis pattern: the old panel slides 30px away and fades out, the new
      one slides in from the side of the newly selected tab. Movement on the spatial spring, fades on effects.
    - Keys: Left / Right move and select (wrapping), Home / End go to the first / last tab. Roving tabindex.
@@ -2383,19 +2471,16 @@ S4.register('nav-rail', '.s4-nav-rail', function (rail) {
     }
 
     /* ---------- setup ---------- */
+    list.setAttribute('data-s4-live', '');   /* a mark for tabs.css, never read here */
     var all = tabs();
+    /* each label's own text, again when the app changes it */
+    function texts() {
+      list.querySelectorAll('.s4-tab-label').forEach(function (l) { var t = l.textContent.trim(); if (l.getAttribute('data-text') !== t) l.setAttribute('data-text', t); });
+    }
+    texts();
+    new MutationObserver(texts).observe(list, { childList: true, characterData: true, subtree: true });
     var selected = all.filter(function (t) { return t.getAttribute('aria-selected') === 'true'; })[0] || all[0];
     all.forEach(function (t) {
-      if (!t.querySelector('.s4-tab-label')) {
-        [].slice.call(t.childNodes).forEach(function (n) {
-          if (n.nodeType !== 3 || !n.nodeValue.trim()) return;
-          var label = document.createElement('span');
-          label.className = 's4-tab-label';
-          label.setAttribute('data-text', n.nodeValue.trim());
-          label.textContent = n.nodeValue.trim();
-          t.replaceChild(label, n);
-        });
-      }
       if (!t.id) t.id = 's4-tab-' + (++uid);
       if (!t.hasAttribute('role')) t.setAttribute('role', 'tab');
       if (t.tagName === 'BUTTON' && !t.hasAttribute('type')) t.type = 'button';
@@ -3131,7 +3216,7 @@ S4.register('nav-rail', '.s4-nav-rail', function (rail) {
        <button class="s4-icon-button s4-doc-tabs-new" type="button" aria-label="New File" data-cmd="file.new">…</button>
      </div>
    The script adds each tab's close button (a dot while it has unsaved changes), the All Tabs menu when the tabs no
-   longer fit, and a right-click menu (Close, Close Others, Close To The Right, Move Left, Move Right).
+   longer fit, and a right-click menu (Close, Close Others, Close to the Right, Move Left, Move Right).
    Pointer: click selects, middle-click closes, drag reorders (with a finger: hold, then drag). Keys on a tab: Left and
    Right move and select, Home and End, Delete closes, mod+Shift+PageUp / PageDown move it. Anywhere in the window:
    mod+W closes the current tab, mod+Shift+T opens the last closed one again, mod+1 to mod+8 pick a tab and mod+9 the
@@ -3282,7 +3367,7 @@ S4.register('nav-rail', '.s4-nav-rail', function (rail) {
     var k = function (s) { return S4.desktop ? '<kbd class="s4-kbd">' + S4.desktop.format(s) + '</kbd>' : ''; };
     menu.innerHTML = '<button class="s4-menu-item" type="button" data-value="close"><span class="s4-menu-item-text">Close</span>' + k('mod+w') + '</button>' +
       '<button class="s4-menu-item" type="button" data-value="others"><span class="s4-menu-item-text">Close Others</span></button>' +
-      '<button class="s4-menu-item" type="button" data-value="right"><span class="s4-menu-item-text">Close To The Right</span></button>' +
+        '<button class="s4-menu-item" type="button" data-value="right"><span class="s4-menu-item-text">Close to the Right</span></button>' +
       '<hr class="s4-menu-divider">' +
       '<button class="s4-menu-item" type="button" data-value="left"><span class="s4-menu-item-text">Move Left</span>' + k('mod+shift+pageup') + '</button>' +
       '<button class="s4-menu-item" type="button" data-value="later"><span class="s4-menu-item-text">Move Right</span>' + k('mod+shift+pagedown') + '</button>';
@@ -3781,6 +3866,7 @@ document.addEventListener('pointerover', function (e) {
    data-closing on the <details> while it closes keeps the chevron in step (it bends back at the start). Reduced motion:
    the height change is instant; the fade stays. Fires s4-toggle { open } on the item. */
 S4.register('accordion', '.s4-accordion', function (acc) {
+  acc.setAttribute('data-s4-live', '');   /* a mark for accordion.css, never read here */
   /* the browser's own name="…" exclusivity would snap the other item shut with no motion: the script takes it over */
   acc.querySelectorAll('.s4-accordion-item[name]').forEach(function (d) { d.dataset.name = d.getAttribute('name'); d.removeAttribute('name'); });
   function body(d) { return d.querySelector(':scope > .s4-accordion-body'); }
@@ -4329,8 +4415,8 @@ S4.register('accordion', '.s4-accordion', function (acc) {
     var fmt = formatter(el.getAttribute('data-format')), short = formatter(el.getAttribute('data-format'), true);
     var plot = el.querySelector(':scope > .s4-chart-plot');
     if (!plot) {
-      plot = document.createElement('div'); plot.className = 's4-chart-plot'; el.appendChild(plot);
-      var tip = document.createElement('div'); tip.className = 's4-chart-tip'; tip.hidden = true; tip.setAttribute('aria-hidden', 'true'); tip.setAttribute('role', 'status'); el.appendChild(tip);
+      plot = S4.util.own(document.createElement('div')); plot.className = 's4-chart-plot'; el.appendChild(plot);
+      var tip = S4.util.own(document.createElement('div')); tip.className = 's4-chart-tip'; tip.hidden = true; tip.setAttribute('aria-hidden', 'true'); tip.setAttribute('role', 'status'); el.appendChild(tip);
     }
     var tipEl = el.querySelector(':scope > .s4-chart-tip');
     var title = el.querySelector('.s4-chart-title'), name = el.getAttribute('aria-label') || (title ? title.textContent.trim() : 'Chart');
@@ -4448,7 +4534,7 @@ S4.register('accordion', '.s4-accordion', function (acc) {
   function legend(el, items) {
     var lg = el.querySelector(':scope > .s4-chart-legend');
     if (!items.length) { if (lg) lg.remove(); return; }
-    if (!lg) { lg = document.createElement('ul'); lg.className = 's4-chart-legend'; el.appendChild(lg); }
+    if (!lg) { lg = S4.util.own(document.createElement('ul')); lg.className = 's4-chart-legend'; el.appendChild(lg); }
     var toggle = el.getAttribute('data-legend') === 'toggle' && el.getAttribute('data-type') !== 'donut';
     lg.toggleAttribute('data-toggle', toggle);
     if (toggle) lg.setAttribute('aria-label', 'Series shown'); else lg.removeAttribute('aria-label');
@@ -4486,8 +4572,8 @@ S4.register('accordion', '.s4-accordion', function (acc) {
     var wrap = el.querySelector(':scope > .s4-chart-table'), btn = el.querySelector(':scope > .s4-chart-toggle');
     if (!wrap) {
       var id = 's4-chart-t' + (++uid);
-      btn = document.createElement('button'); btn.type = 'button'; btn.className = 's4-button s4-chart-toggle'; btn.dataset.variant = 'text'; btn.dataset.size = 'xs'; btn.setAttribute('aria-expanded', 'false'); btn.setAttribute('aria-controls', id); btn.textContent = 'Table';
-      wrap = document.createElement('div'); wrap.className = 's4-chart-table'; wrap.id = id; wrap.hidden = true;
+      btn = S4.util.own(document.createElement('button')); btn.type = 'button'; btn.className = 's4-button s4-chart-toggle'; btn.dataset.variant = 'text'; btn.dataset.size = 'xs'; btn.setAttribute('aria-expanded', 'false'); btn.setAttribute('aria-controls', id); btn.textContent = 'Table';
+      wrap = S4.util.own(document.createElement('div')); wrap.className = 's4-chart-table'; wrap.id = id; wrap.hidden = true;
       el.appendChild(btn); el.appendChild(wrap);
       btn.addEventListener('click', function () { var on = wrap.hidden; wrap.hidden = !on; btn.setAttribute('aria-expanded', String(on)); S4.transition.swap(btn, on ? 'Chart' : 'Table'); el.toggleAttribute('data-table', on); });
     }
@@ -6286,7 +6372,7 @@ S4.register('table', 'table.s4-table', function (table) {
     a.checked = n > 0 && n === b.length;
     a.indeterminate = n > 0 && n < b.length;
   }
-  var later = function () { if (!table._s4data) syncAll(); };   /* a box checked by code (a framework's state) */
+  var due = 0, later = function () { due = due || Promise.resolve().then(function () { due = 0; if (!table._s4data) syncAll(); }); };   /* a box checked by code (a framework's state), or the form reset */
   function selected() { return boxes().filter(function (b) { return b.checked; }).map(function (b) { return b.closest('tr'); }); }
   /* selecting several (decision 0078): the shared model, keyed by the row itself (rows keep their identity when sorted);
      the checkboxes are the data. One Tab stop for the rows (the grid pattern): arrows move, Right reaches the row's controls. */
@@ -6323,7 +6409,8 @@ S4.register('table', 'table.s4-table', function (table) {
       if (table._s4data || e.s4Handled) return;   /* s4Handled: a cell the copy pack copied (decision 0099) */
       var tr = e.target.closest('tbody tr'), i = rows().indexOf(tr); if (i < 0) return;
       var box = e.target.closest('[data-check] input[type="checkbox"]');
-      if (box) { box.focus({ preventScroll: true }); if (e.shiftKey) sel.extend(i, e.ctrlKey || e.metaKey, 'range'); else sel.toggle(i, box.checked, 'toggle'); rove(tr); return; }   /* focus: as the other model's (GitHub #18) */
+        if (box) { var on = box.checked; box.checked = !on;   /* as it was: the model reads the boxes, and a box already turned was no change (no event, no aria-selected, no mixed header) */
+          box.focus({ preventScroll: true }); if (e.shiftKey) sel.extend(i, e.ctrlKey || e.metaKey, 'range'); else sel.toggle(i, on, 'toggle'); rove(tr); return; }   /* focus: as the other model's (GitHub #18) */
       if (e.target.closest(INTERACTIVE)) return;
       e.s4Handled = true;
       if (pointer === 'touch' || pointer === 'pen') { if (selected().length || e.shiftKey || e.ctrlKey || e.metaKey) sel.click(e, i, 'toggle'); else { e.s4Handled = false; return; } }
@@ -7239,6 +7326,8 @@ S4.register('table', 'table.s4-table', function (table) {
   }
   function render(fig) {
     var code = fig.querySelector('pre > code'); if (!code) return;
+    /* a copy of a drawn block: back to the code it was drawn from */
+    if (!fig._s4src && code.querySelector('.s4-code-line')) code.innerHTML = fig.getAttribute('data-variant') === 'diff' ? esc(code.textContent) : [].map.call(code.children, function (l) { return l.firstChild.innerHTML; }).join('\n');
     /* new code written into it since the last render is read afresh */
     if (!fig._s4src || !code.querySelector('.s4-code-line')) fig._s4src = { text: code.textContent, html: code.innerHTML, tokens: !!code.querySelector('[class*="s4-syntax-"]') };
     var src = fig._s4src, lang = (fig.getAttribute('data-lang') || '').toLowerCase(), diff = fig.getAttribute('data-variant') === 'diff';
@@ -7375,12 +7464,20 @@ S4.register('table', 'table.s4-table', function (table) {
   /* a labelled button (Copy All) says it: its words cross-fade to "Copied" and back */
   function said(b) {
     check(b);
-    var l = b.querySelector('.s4-button-label') || [].filter.call(b.childNodes, function (n) { return n.nodeType === 3 && trim(n.nodeValue); })[0];
-    if (!l) return;
-    if (l.nodeType === 3) { var s = document.createElement('span'); s.className = 's4-button-label'; s.textContent = trim(l.nodeValue); l.replaceWith(s); l = s; }
+    var l = b.querySelector('.s4-button-label'), t = l ? null : [].filter.call(b.childNodes, function (n) { return n.nodeType === 3 && trim(n.nodeValue); })[0];
+    if (!l && !t) return;
+    /* loose text stays the page's own node, empty while a label of ours says the word beside it; it comes back after */
+    if (t) { l = S4.util.own(document.createElement('span')); l.className = 's4-button-label'; l.textContent = l._s4rest = trim(t.nodeValue); t.after(l); t.nodeValue = ''; }
+    if (!l._s4text) l._s4text = t;
     if (!l._s4rest) l._s4rest = l.textContent;
     S4.transition.swap(l, 'Copied'); clearTimeout(b._s4said);
-    b._s4said = setTimeout(function () { S4.transition.swap(l, l._s4rest); }, HOLD);
+    b._s4said = setTimeout(function () {
+      S4.transition.swap(l, l._s4rest).then(function (done) {
+        if (!done || !l._s4text) return;
+        if (!l._s4text.nodeValue) l._s4text.nodeValue = l._s4rest;   /* unless the app wrote to it meanwhile */
+        l.remove();
+      });
+    }, HOLD);
   }
   function say(t) { if (S4.util.say) S4.util.say(t); }
   /* copy(el, text, { kind, what, rows, html, fill }) -> Promise<ok>: write it, then answer on el (a table: fill) */
@@ -7450,7 +7547,8 @@ S4.register('table', 'table.s4-table', function (table) {
   function breaks(v) {
     v = v && (v.querySelector(':scope > .s4-swap > span') || v);
     if (!v || v.children.length || !/[\/.\-_?&=#@]\S{8}/.test(v.textContent)) return;
-    v.innerHTML = esc(v.textContent).replace(/([\/.\-_?&=#@]+)(?=\S)/g, '$1<wbr>');
+    /* the text is cut first and each piece escaped after, so a break never lands inside an escape's own & and ; (GitHub #58) */
+    v.innerHTML = esc(v.textContent.replace(/([\/.\-_?&=#@]+)(?=\S)/g, '$1\0')).replace(/\0/g, '<wbr>');
   }
   function wireBox(box) {
     if (!box.querySelector(':scope > .s4-icon')) box.insertAdjacentHTML('beforeend', icon('copy'));
@@ -7463,7 +7561,7 @@ S4.register('table', 'table.s4-table', function (table) {
   function wireField(f) {
     var c = f.querySelector('input, textarea'); if (!c) return;
     var lab = f.querySelector('label'), name = labelOf(f) || 'Value';
-    var b = document.createElement('button');
+    var b = S4.util.own(document.createElement('button'));
     b.type = 'button'; b.className = 's4-icon-button s4-copy-field'; b.setAttribute('aria-label', 'Copy ' + name); b.innerHTML = icon('copy');
     (lab && c.compareDocumentPosition(lab) & 4 ? lab : c).after(b);
     /* the button keeps its place while the field is empty (nothing shifts or re-wraps when it shows), out of reach and unseen */
@@ -7474,7 +7572,7 @@ S4.register('table', 'table.s4-table', function (table) {
     };
     sync();
     c.addEventListener('input', sync); c.addEventListener('change', sync);
-    var form = f.closest('form'); if (form) form.addEventListener('reset', function () { setTimeout(sync); });
+    S4.util.follow(c, sync);
     f._s4copySync = sync;
     b.addEventListener('click', function () { if (c.value) copy(b, c.value, { kind: 'field', what: name }); });
   }
@@ -7483,13 +7581,12 @@ S4.register('table', 'table.s4-table', function (table) {
     if (list == null) { b.addEventListener('click', function () { copyAll(b, b.getAttribute('data-copy-format')); }); return; }
     /* the rare opt-in: a menu of formats (data-copy-formats="lines labels row", or empty for all three) */
     var keys = (trim(list) ? list.split(/[\s,]+/) : Object.keys(FORMATS)).filter(function (k) { return FORMATS[k]; });
-    var m = document.createElement('div');
+    var m = S4.util.own(document.createElement('div'));
     m.className = 's4-menu'; m.id = 's4-copy-menu-' + (++uid); m.setAttribute('aria-label', 'Copy All As');
     m.innerHTML = keys.map(function (k) { return '<button class="s4-menu-item" type="button" data-value="' + k + '">' + FORMATS[k].label + '</button>'; }).join('');
     b.after(m); b.setAttribute('data-menu', m.id);
     if (!b.querySelector('[data-icon="chevron-down"]')) b.insertAdjacentHTML('beforeend', icon('chevron-down'));   /* one button that opens a menu */
     m.addEventListener('s4-select', function (e) { copyAll(b, e.detail.value); });
-    S4.init(b.parentNode);
   }
 
   /* ---------- tables (opt-in): a cell, a range of cells, the selected rows ---------- */
@@ -7497,7 +7594,7 @@ S4.register('table', 'table.s4-table', function (table) {
      below where there is no room), with a check, one at a time; it leaves with the fill after 1.5s (the tooltip's own) */
   var INTERACTIVE = 'a, button, input, select, textarea, label, summary, [contenteditable], [data-check], [data-row-expand], [data-row-actions]';
   function wireTable(table) {
-    table.parentNode.setAttribute('data-s4copy-host', '');   /* where its shapes go: a stack of its own (copy.css; a mark, not :has(), so no restyle looks for it, GitHub #34) */
+    table.setAttribute('data-s4-copies', ''); table.parentNode.setAttribute('data-s4-copy-host', '');   /* where its shapes go: a stack of its own (copy.css; a mark, not :has(), so no restyle looks for it, GitHub #34) */
     var cells = table.hasAttribute('data-copy-cells') || table.hasAttribute('data-copy-range'), ranges = table.hasAttribute('data-copy-range');
     var data = function () { return table._s4data; };
     var bodyRows = function () { return [].filter.call(table.querySelectorAll('tbody tr'), function (tr) { return !tr.matches('.s4-table-spacer, .s4-table-detail, .s4-table-group') && tr.closest('table') === table; }); };
@@ -7758,12 +7855,15 @@ S4.register('table', 'table.s4-table', function (table) {
   if (!S4.table) S4.register('site-table', 'table.s4-table', function (t) {
     var heads = S4.util.all(t, 'thead th').map(function (th) { return th.textContent.trim(); });
     S4.util.all(t, 'tbody tr, tfoot tr').forEach(function (tr) {
-      Array.prototype.forEach.call(tr.cells, function (td, i) { if (heads[i] && !td.hasAttribute('data-label')) td.setAttribute('data-label', heads[i]); });
+      [].forEach.call(tr.cells, function (td, i) { if (heads[i] && !td.hasAttribute('data-label')) td.setAttribute('data-label', heads[i]); });
     });
     var p = t.querySelector('thead th[data-primary]');
     if (p) S4.util.all(t, 'tbody tr').forEach(function (tr) { var c = tr.cells[p.cellIndex]; if (c) c.setAttribute('data-primary', ''); });
   });
 
+  /* the section a link on this page goes to */
+  function goal(a) { return a.hash.length > 1 && document.getElementById(decodeURIComponent(a.hash.slice(1))); }
+  function mark(links, on) { links.forEach(function (a) { if (a === on) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current'); }); }
   /* look (S4.util.measure) now, and as the page scrolls or changes size */
   function follow(look, signal) {
     var at = function () { S4.util.measure(look); }, o = { passive: true, signal: signal };
@@ -7780,13 +7880,14 @@ S4.register('table', 'table.s4-table', function (table) {
     function open() {
       if (isOpen()) return;
       /* under the header and under its button, whichever is lower (site.css reads --_below; issue #32) */
-      var h = document.querySelector('.s4-site-header');
-      el.style.setProperty('--_below', Math.max(button.getBoundingClientRect().bottom, h ? h.getBoundingClientRect().bottom : 0) + 'px');
+      var h = document.querySelector('.s4-site-header'), r = button.getBoundingClientRect(), low = r.bottom > innerHeight * 0.7;   /* a button low on the screen opens it above itself: under it there is no room (decision 0141) */
+      el.style.setProperty('--_below', (low ? innerHeight - r.top : Math.max(r.bottom, h ? h.getBoundingClientRect().bottom : 0)) + 'px');
+      el.style.insetBlock = low ? 'auto calc(var(--_below) + var(--s4-space-1))' : '';
       el.setAttribute('data-open', '');
       button.setAttribute('aria-expanded', 'true');
       S4.transition.emerge(el, { from: button });
       var first = el.querySelector('[aria-current]:not([aria-current="false"]), a[href], button:not([disabled])');
-      if (first && !S4.util.typable(first)) first.focus({ preventScroll: true });
+      if (first) first.focus({ preventScroll: true });
       document.addEventListener('pointerdown', outside, true);
       document.addEventListener('keydown', key);
     }
@@ -7843,8 +7944,8 @@ S4.register('table', 'table.s4-table', function (table) {
       if (actions && actions.children.length) {
         var row = document.createElement('div');
         row.className = 's4-site-menu-actions';
-        Array.prototype.forEach.call(actions.children, function (a) {
-          if (a === button || a.classList.contains('s4-site-menu-button') || a.hasAttribute('data-keep')) return;   /* a kept action stays in the header above the menu: never twice (GitHub #38) */
+        [].forEach.call(actions.children, function (a) {
+          if (a.matches('.s4-site-menu-button, [data-keep]')) return;   /* a kept action stays in the header above the menu: never twice (GitHub #38) */
           var c = a.cloneNode(true);
           c.removeAttribute('data-keep');
           c.removeAttribute('id');
@@ -7875,7 +7976,7 @@ S4.register('table', 'table.s4-table', function (table) {
       var els = root.querySelectorAll('[data-period-' + value + ']'), shown = [].map.call(els, function (el) { return el.getClientRects().length; });
       els.forEach(function (el, i) { S4.transition.roll(el, el.getAttribute('data-period-' + value), shown[i]); });
     }
-    group.addEventListener('s4-change', function (e) { if (e.detail && typeof e.detail.value === 'string') show(e.detail.value); });
+    group.addEventListener('s4-change', function (e) { if (e.detail && e.detail.value) show(e.detail.value); });
     var on = group.querySelector('[aria-pressed="true"][value]');
     if (on) show(on.value);
   });
@@ -7894,32 +7995,30 @@ S4.register('table', 'table.s4-table', function (table) {
      first section (the hero) fills the top: the home page never opens with a nav item already selected. A link to
      another page keeps the aria-current="page" the markup gives it. */
   S4.register('site-spy', '.s4-site-header', function (header) {
-    var links = Array.prototype.filter.call(header.querySelectorAll('.s4-site-nav a[href^="#"]'), function (a) { return a.hash.length > 1 && document.getElementById(decodeURIComponent(a.hash.slice(1))); });
+    var links = S4.util.all(header, '.s4-site-nav a[href^="#"]').filter(goal);
     if (!links.length) return;
-    links.forEach(function (a) { if (a.getAttribute('aria-current') === 'page') a.removeAttribute('aria-current'); });
     var first = document.querySelector('main .s4-site-section');
     function look() {
-      var line = window.innerHeight * 0.4, current = null;
+      var line = innerHeight * 0.4, current = null;
       links.forEach(function (a) {
-        var t = document.getElementById(decodeURIComponent(a.hash.slice(1)));
+        var t = goal(a);
         if (!t || t === first || t.contains(first) || (first && first.contains(t))) return;
         var r = t.getBoundingClientRect(); if (r.top <= line && r.bottom > line) current = a;
       });
-      return function () { links.forEach(function (a) { if (a === current) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current'); }); };
+      return function () { mark(links, current); };
     }
     S4.util.live(header, function (signal) { follow(look, signal); });
   });
 
   /* ---------- on this page ---------- */
   S4.register('site-toc', '.s4-toc', function (toc) {
-    var links = Array.prototype.filter.call(toc.querySelectorAll('a[href^="#"]'), function (a) { return a.hash.length > 1 && document.getElementById(decodeURIComponent(a.hash.slice(1))); });
+    var links = S4.util.all(toc, 'a[href^="#"]').filter(goal);
     if (!links.length) return;
-    var targets = links.map(function (a) { return document.getElementById(decodeURIComponent(a.hash.slice(1))); });
     function look() {
-      var line = (parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0) + 8, current = 0;
-      targets.forEach(function (t, i) { if (t.getBoundingClientRect().top <= line) current = i; });
-      if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) current = targets.length - 1;
-      return function () { links.forEach(function (a, i) { if (i === current) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current'); }); };
+      var line = (parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0) + 8, current = links[0];
+      links.forEach(function (a) { var t = goal(a); if (t && t.getBoundingClientRect().top <= line) current = a; });
+      if (innerHeight + scrollY >= document.documentElement.scrollHeight - 2) current = links[links.length - 1];
+      return function () { mark(links, current); };
     }
     S4.util.live(toc, function (signal) { follow(look, signal); });
   });
@@ -10057,21 +10156,20 @@ S4.register('slider', '.s4-slider', function (s) {
   var track = mk('s4-slider-track'), stops = mk('s4-slider-stops'), thumb = mk('s4-slider-thumb');
   var handle = mk('s4-slider-handle', thumb);
   var label = mk('s4-slider-value', mk('s4-slider-label', handle));
-  [track, stops, thumb].forEach(function (e) { s.insertBefore(e, input); });   /* the input stays last, on top */
+  [track, stops, thumb].forEach(function (e) { s.insertBefore(S4.util.own(e), input); });   /* the input stays last, on top */
   /* data-value="heading" (0063): label and value on one row above the track, and an optional paired number field */
   var out = null, exact = null;
   if (s.dataset.value === 'heading') {
     var head = s.querySelector(':scope > .s4-slider-head');
-    if (!head) { head = document.createElement('div'); head.className = 's4-slider-head'; s.insertBefore(head, s.firstChild); }
-    var lab = s.querySelector(':scope > label'); if (lab) head.appendChild(lab);
+    var lab = s.querySelector(':scope > label'), loose = lab || s.querySelector(':scope > output, :scope > input ~ input');
+    if (loose) S4.util.bare(s, '<div class="s4-slider-head"> around its <label>, <output> and number field');
+    if (!head) { head = S4.util.own(document.createElement('div')); head.className = 's4-slider-head'; s.insertBefore(head, lab ? lab.nextSibling : s.firstChild); }
     if (!lab && !head.querySelector('label') && input.getAttribute('aria-label')) { var t = document.createElement('label'); t.textContent = input.getAttribute('aria-label'); if (input.id) t.htmlFor = input.id; head.appendChild(t); }
     var EXACT = 'input[type="number"], input[inputmode="numeric"], input[inputmode="decimal"]';
     exact = s.querySelector(EXACT.split(', ').map(function (x) { return ':scope > ' + x + ', :scope > .s4-slider-head > ' + x; }).join(', '));
     out = s.querySelector(':scope > output, :scope > .s4-slider-head > output');
-    if (!out && !exact) { out = document.createElement('output'); if (input.id) out.htmlFor = input.id; }
-    if (out) head.appendChild(out);
+    if (!out && !exact) { out = S4.util.own(document.createElement('output')); if (input.id) out.htmlFor = input.id; head.appendChild(out); }
     if (exact) {
-      head.appendChild(exact);
       ['min', 'max', 'step'].forEach(function (a) { if (!exact.hasAttribute(a) && input.hasAttribute(a)) exact.setAttribute(a, input.getAttribute(a)); });
       if (!exact.getAttribute('aria-label') && !exact.labels.length) exact.setAttribute('aria-label', ((head.querySelector('label') || {}).textContent || 'Value').trim() + ', Exact');
       var grouped = exact.type !== 'number';
@@ -10734,7 +10832,8 @@ S4.register('banner', '.s4-banner [data-dismiss]', function (btn) {
 /* ---- menu/menu.js ---- */
 /* Menus: [data-menu="id"] opens <div class="s4-menu" id popover role="menu">. Emerge motion out of its button (decision 0091), positioning
    against the anchor (flips above when there's no room), keyboard (arrows, Home/End, Escape, typeahead), radio/checkbox
-   items, and light dismiss from the popover API. Choosing an item fires s4-select { value, item } on the menu and closes it.
+   items, and light dismiss from the popover API. Choosing an item fires s4-select { value, item } on the menu and closes it; switching a
+   checkbox item fires s4-change { value, checked, item } and the menu stays open.
    Submenus (issue 60): an item with data-submenu="id" opens that menu beside it (on click, Enter, Space, the arrow
    toward it, or resting the pointer on it); the arrow back, or Escape, closes only the submenu. A submenu keeps its
    parent menus open, and choosing in it closes the whole chain.
@@ -10839,8 +10938,12 @@ S4.register('banner', '.s4-banner [data-dismiss]', function (btn) {
       if (item.dataset.submenu) { openSub(item, false); return; }
       var role = item.getAttribute('role');
       if (role === 'menuitemradio') menu.querySelectorAll('[role="menuitemradio"]').forEach(function (r) { r.setAttribute('aria-checked', r === item); });
-      if (role === 'menuitemcheckbox') { item.setAttribute('aria-checked', item.getAttribute('aria-checked') !== 'true'); return; }
-      S4.util.emit(menu, 's4-select', { value: item.value || item.dataset.value || item.textContent.trim(), item: item });
+        var value = item.value || item.dataset.value || item.textContent.trim();
+        if (role === 'menuitemcheckbox') {   /* the menu stays open: a person sets several (0141, GitHub #49) */
+          var on = item.getAttribute('aria-checked') !== 'true'; item.setAttribute('aria-checked', on);
+          S4.util.emit(menu, 's4-change', { value: value, checked: on, item: item }); return;
+        }
+        S4.util.emit(menu, 's4-select', { value: value, item: item });
       var top = ancestors(menu).pop();
       close(menu, !top);
       if (top) close(top);   /* chose in a submenu: the whole chain closes, focus goes back to where it all started */
@@ -10852,10 +10955,8 @@ S4.register('banner', '.s4-banner [data-dismiss]', function (btn) {
       var cur = document.activeElement;
       if ((e.key === toward || e.key === 'Enter' || e.key === ' ') && cur && cur.dataset && cur.dataset.submenu && menu.contains(cur)) { e.preventDefault(); openSub(cur, true); return; }
       if (e.key === back && menu._s4parent) { e.preventDefault(); close(menu); return; }
-      if (e.key === 'ArrowDown') { e.preventDefault(); list[(i + 1) % list.length].focus(); }
-      else if (e.key === 'ArrowUp') { e.preventDefault(); list[(i - 1 + list.length) % list.length].focus(); }
-      else if (e.key === 'Home') { e.preventDefault(); list[0].focus(); }
-      else if (e.key === 'End') { e.preventDefault(); list[list.length - 1].focus(); }
+        var n = list.length, to = { ArrowDown: i + 1, ArrowUp: i - 1 + n, Home: 0, End: n - 1 }[e.key];
+        if (to != null) { e.preventDefault(); list[to % n].focus(); }
       else if (e.key === 'Escape') { e.preventDefault(); close(menu); }
       else if (e.key === 'Tab') { close(ancestors(menu).pop() || menu, false); }
       else if (e.key.length === 1 && /\S/.test(e.key)) {
@@ -10953,7 +11054,7 @@ S4.register('banner', '.s4-banner [data-dismiss]', function (btn) {
     mark(d);
     S4.transition.restore(d);
     var hung = place(d);
-    initialFocus(d).focus({ preventScroll: true });
+    (opts.focus || initialFocus(d)).focus({ preventScroll: true });   /* opts.focus: the palette's own box, when the person asked for it (palette.js): one move of the focus, not two */
     d._s4scrim = !d._s4modeless && !hung;
     if (d._s4scrim) S4.transition.scrim(d, true);
     var p = motion(d, true);
@@ -11119,9 +11220,9 @@ S4.register('banner', '.s4-banner [data-dismiss]', function (btn) {
        S4.commands (components/commands/): every command the app registered, unless palette: false; the same list
        feeds the menu bar, menus and shortcuts. S4.palette.register([...]) adds to it (the older name).
        [data-command="Label"] on any button or link                                        runs by clicking it (its data-shortcut is shown)
-       the app's navigation                                                                 "Go To Inbox", one per destination
+       the app's navigation                                                                 "Go to Inbox", one per destination
                                                                                             (left out when a command of that name opens it)
-     plus "Switch To Dark Mode" / "Light Mode" unless S4.palette.theme = false.
+     plus "Switch to Dark Mode" / "Light Mode" unless S4.palette.theme = false.
    - Type to filter (every word must match), Arrow keys move (Home, End, PageUp and PageDown too, when the box is empty or the
      focus is on the list), Enter runs, Escape closes; clearing the box (Escape, the cross) shows every command again.
    - S4.palette.open() / close(). Fires s4-open and s4-close on the dialog and s4-command { command } on document.
@@ -11138,7 +11239,7 @@ S4.register('banner', '.s4-banner [data-dismiss]', function (btn) {
     if (dlg) return;
     dlg = document.createElement('dialog'); dlg.className = 's4-dialog s4-palette'; dlg.setAttribute('aria-label', 'Command palette');
     dlg.innerHTML = '<div class="s4-search s4-palette-search" role="search"><span class="s4-icon" data-icon="search"></span>' +
-      '<input class="s4-search-input" type="search" placeholder="Search Or Run A Command" aria-label="Search or run a command" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="true" aria-controls="s4-palette-list"></div>' +
+      '<input class="s4-search-input" type="search" placeholder="Search or Run a Command" aria-label="Search or run a command" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="true" aria-controls="s4-palette-list"></div>' +
       '<ul class="s4-list s4-palette-list" id="s4-palette-list" role="listbox" aria-label="Commands"></ul>' +
       '<p class="s4-palette-empty" role="status" hidden>No matches. Try another word.</p>';
     document.body.appendChild(dlg);
@@ -11180,11 +11281,11 @@ S4.register('banner', '.s4-banner [data-dismiss]', function (btn) {
     if (nav) nav.querySelectorAll('.s4-nav-item').forEach(function (a) {
       var icon = a.querySelector('.s4-icon[data-icon]'), label = a.querySelector('.s4-nav-label'), name = label ? label.textContent.trim() : text(a);
       if (have[name.toLowerCase()] || have[('go to ' + name).toLowerCase()]) return;
-      out.push({ label: 'Go To ' + name, group: 'Go To', icon: icon ? icon.dataset.icon : '', el: a });
+      out.push({ label: 'Go to ' + name, group: 'Go To', icon: icon ? icon.dataset.icon : '', el: a });
     });
     if (S4.palette.theme !== false && S4.theme) {
       var dark = (S4.theme() || {}).mode === 'dark' || ((S4.theme() || {}).mode !== 'light' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
-      out.push({ label: dark ? 'Switch To Light Mode' : 'Switch To Dark Mode', group: 'Appearance', icon: dark ? 'light-mode' : 'dark-mode', keywords: 'theme appearance', run: function () { S4.theme({ mode: dark ? 'light' : 'dark' }); } });
+      out.push({ label: dark ? 'Switch to Light Mode' : 'Switch to Dark Mode', group: 'Appearance', icon: dark ? 'light-mode' : 'dark-mode', keywords: 'theme appearance', run: function () { S4.theme({ mode: dark ? 'light' : 'dark' }); } });
     }
     return out;
   }
@@ -11221,10 +11322,9 @@ S4.register('banner', '.s4-banner [data-dismiss]', function (btn) {
   function open(opts) {
     build(); if (dlg.open) return;
     render('');
-    S4.dialog.open(dlg, { from: opts && opts.from });
     /* you opened it by typing, or by pressing its search button: the cursor goes into the box. Still in the click's own
        turn, so a phone brings its keyboard up (it only does for a focus inside the person's gesture) */
-    if (opts && (opts.keyboard || opts.search)) input.focus({ preventScroll: true });
+    S4.dialog.open(dlg, { from: opts && opts.from, focus: opts && (opts.keyboard || opts.search) && input });
   }
   function close() { return dlg && dlg.open ? Promise.resolve(S4.dialog.close(dlg, '')) : Promise.resolve(); }
   S4.palette = {

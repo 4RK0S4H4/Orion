@@ -35,3 +35,20 @@ Taking out every `:has()` rule (201 loaded from Orion, 7 of the app's own) shows
 3. A budget for each action, in elements restyled and passes (steady on any machine), with a page over budget that fails. No new `:has()` on a large container.
 4. The benchmark is an app this size, made for the repo, not the light template (which paints in 25 to 55 ms and hid all this).
 5. The skill tells apps the same: an app's own `:has()` on the shell costs as much as Orion's.
+
+## The first build of round 148, timed inside the same app (2026-12-25)
+
+The benchmark app counted far less work (a row click restyled 644 elements, not 2,028). Inside the real app it was **not faster**.
+Row click, 4x slower processor, medians of short runs on a shared machine:
+
+| | First paint | Style work |
+|---|---|---|
+| Orion 2.2.1 | 232 to 304 ms | 477 to 572 ms |
+| Round 148 at `8fe8ab67` | 256 to 352 ms | 454 to 545 ms |
+| The same, without the app's own 7 `:has()` rules | 192 to 224 ms | 357 to 395 ms |
+| The same, without any `:has()` rule | 152 ms | 209 ms |
+
+- The app's own `.s4-app:has(.s4-view...)` rules hide the gain: apps need a cheap, supported way to style by the current view.
+- Orion's own remaining rules still restyle the list about eight times a click. The benchmark app lacks what triggers it.
+
+**So:** a speed claim counts once it is timed inside a real app, never on the benchmark alone.

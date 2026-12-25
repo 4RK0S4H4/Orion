@@ -139,7 +139,7 @@ search.addEventListener('input', function () {
   permission. A reversible action just happens and offers Undo in a snackbar. Expect one or two dialogs in a whole app.
 - A dialog asks: a headline that is the question in sentence case ("Delete this bill?"), one or two lines of what
   happens, and two answers that say what they do. Cancel first and `data-variant="tonal"`; the answer last
-  (`data-variant="tonal" data-color="error"` when it destroys, filled otherwise). Never a single OK (something to read is
+  (`data-variant="tonal" data-color="error"` when it destroys, which Orion fills in a question; filled otherwise). Never a single OK (something to read is
   a page, a notice is a snackbar) and never a form (the page checker fails both).
 - On a phone, dialogs and floating panels sit in the bottom of the screen within reach of the thumb, the answers fill
   its width (two side by side, three or more stacked with Cancel at the bottom), and a tap outside, a swipe down,

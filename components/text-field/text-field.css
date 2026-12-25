@@ -17,8 +17,8 @@
     --_bg: var(--md-sys-color-surface-container-highest);
     --_outline: transparent;
     --_ring-color: var(--s4-focus-ring-color);
-    --_mark: var(--md-sys-color-primary);
-    --_quiet: color-mix(in oklab, var(--_mark) 45%, var(--md-sys-color-surface-container-highest));
+    --_mark: var(--md-sys-color-on-surface);
+    --_quiet: color-mix(in oklab, var(--_mark) 45%, var(--md-sys-color-surface-container-highest));   /* the clicked field's line: neutral (a red accent's read as an error, 0141), the error color only in an error */
     --_label: var(--md-sys-color-on-surface-variant);
     --_caret: var(--md-sys-color-on-surface);
     --_icon-color: var(--md-sys-color-on-surface-variant);
@@ -38,7 +38,8 @@
   /* GitHub #22: with no script, a click on the box's padding or the label's row still reaches the control: the label (with
      its for=) spreads a layer under the field's parts, so a click that lands on no part is a click on the label, which
      focuses its control. text-field.js does the same and also opens a select's list; its select button opens on its own */
-  .s4-text-field:not(:has(> .s4-text-field-select)) > label::before { content: ""; position: absolute; inset: 0; z-index: -1; cursor: text; }
+  .s4-text-field:has(> .s4-text-field-select) { --_hit: none; }
+  .s4-text-field > label::before { content: var(--_hit, ""); position: absolute; inset: 0; z-index: -1; cursor: text; }
   /* the box */
   .s4-text-field::before {
     content: "";
@@ -130,7 +131,7 @@
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  .s4-text-field:has(> .s4-text-field-select[aria-expanded="true"]) .s4-text-field-chevron { --s4-bend: 1; }   /* Bend: the arms swing at their hinge (base.css, issue 191) */
+  .s4-text-field > .s4-text-field-select[aria-expanded="true"] ~ .s4-text-field-chevron { --s4-bend: 1; }   /* Bend: the arms swing at their hinge (base.css, issue 191) */
   .s4-text-field > select > option { background: var(--md-sys-color-surface-container); color: var(--md-sys-color-on-surface); }
   .s4-text-field > :is(input, textarea)::placeholder { color: var(--md-sys-color-on-surface-variant); opacity: 0.85; }   /* 0.85 keeps 4.5:1 on the field's fill (decision 0044) */
   /* text-field.js sets placeholder=" " on fields without one: a space draws nothing at any opacity (the rule that set its
@@ -147,7 +148,7 @@
 
   .s4-text-field-affix {
     grid-row: 2;
-    color: var(--md-sys-color-on-surface-variant);
+    color: var(--_icon-color);
     font-family: var(--md-sys-typescale-body-large-font);
     font-size: var(--md-sys-typescale-body-large-size);
     line-height: var(--md-sys-typescale-body-large-line-height);
@@ -174,7 +175,8 @@
     cursor: default;
   }
   .s4-text-field-counter { justify-self: end; color: var(--md-sys-color-on-surface-variant); font-variant-numeric: tabular-nums; }
-  .s4-text-field:has(> .s4-text-field-counter) > .s4-text-field-supporting { padding-inline-end: calc(var(--s4-space-4) + 7ch); }   /* room for the counter at any text size */
+  .s4-text-field:has(> .s4-text-field-counter) { --_room: calc(var(--s4-space-4) + 7ch); }
+  .s4-text-field > .s4-text-field-supporting { padding-inline-end: var(--_room, 0px); }   /* room for the counter at any text size */
 
   /* ---------- states ----------
      One change at a time (decision 0043): hover lifts the fill and keeps it while the field has focus. An error keeps the
@@ -208,12 +210,12 @@
     --_caret: var(--md-sys-color-error);
     --_supporting: var(--md-sys-color-error);
   }
-  .s4-text-field:is([data-error], :has(> [aria-invalid="true"])) > .s4-text-field-supporting {
+  .s4-text-field > :is([aria-invalid="true"], [data-error] > *) ~ .s4-text-field-supporting {
     display: flex;
     align-items: center;
     gap: var(--s4-space-1);
   }
-  .s4-text-field:is([data-error], :has(> [aria-invalid="true"])) > .s4-text-field-supporting::before {
+  .s4-text-field > :is([aria-invalid="true"], [data-error] > *) ~ .s4-text-field-supporting::before {
     content: "";
     flex: none;
     width: var(--s4-space-3);
@@ -230,10 +232,10 @@
     --_label: color-mix(in srgb, var(--md-sys-color-on-surface) calc(var(--md-sys-state-disabled-content-opacity) * 100%), transparent);
     --_icon-color: var(--_label);
     --_supporting: var(--_label);
+
     color: var(--_label);
     cursor: default;
   }
-  .s4-text-field:has(> :is(input, select, textarea):disabled) > .s4-text-field-affix { color: var(--_label); }
   .s4-text-field > :is(input, select, textarea):disabled { cursor: default; }
 
   @media (forced-colors: active) {

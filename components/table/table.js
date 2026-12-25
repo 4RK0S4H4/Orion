@@ -1317,7 +1317,7 @@ S4.register('table', 'table.s4-table', function (table) {
     a.checked = n > 0 && n === b.length;
     a.indeterminate = n > 0 && n < b.length;
   }
-  var later = function () { if (!table._s4data) syncAll(); };   /* a box checked by code (a framework's state) */
+  var due = 0, later = function () { due = due || Promise.resolve().then(function () { due = 0; if (!table._s4data) syncAll(); }); };   /* a box checked by code (a framework's state), or the form reset */
   function selected() { return boxes().filter(function (b) { return b.checked; }).map(function (b) { return b.closest('tr'); }); }
   /* selecting several (decision 0078): the shared model, keyed by the row itself (rows keep their identity when sorted);
      the checkboxes are the data. One Tab stop for the rows (the grid pattern): arrows move, Right reaches the row's controls. */
@@ -1354,7 +1354,8 @@ S4.register('table', 'table.s4-table', function (table) {
       if (table._s4data || e.s4Handled) return;   /* s4Handled: a cell the copy pack copied (decision 0099) */
       var tr = e.target.closest('tbody tr'), i = rows().indexOf(tr); if (i < 0) return;
       var box = e.target.closest('[data-check] input[type="checkbox"]');
-      if (box) { box.focus({ preventScroll: true }); if (e.shiftKey) sel.extend(i, e.ctrlKey || e.metaKey, 'range'); else sel.toggle(i, box.checked, 'toggle'); rove(tr); return; }   /* focus: as the other model's (GitHub #18) */
+        if (box) { var on = box.checked; box.checked = !on;   /* as it was: the model reads the boxes, and a box already turned was no change (no event, no aria-selected, no mixed header) */
+          box.focus({ preventScroll: true }); if (e.shiftKey) sel.extend(i, e.ctrlKey || e.metaKey, 'range'); else sel.toggle(i, on, 'toggle'); rove(tr); return; }   /* focus: as the other model's (GitHub #18) */
       if (e.target.closest(INTERACTIVE)) return;
       e.s4Handled = true;
       if (pointer === 'touch' || pointer === 'pen') { if (selected().length || e.shiftKey || e.ctrlKey || e.metaKey) sel.click(e, i, 'toggle'); else { e.s4Handled = false; return; } }

@@ -14,12 +14,12 @@
 
   <section class="ex-sec">
     <h2>Tones</h2>
-    <p>Neutral by default; <code>data-tone</code> picks the primary, secondary, tertiary or error container.</p>
+    <p>Neutral by default. <code>success</code>, <code>warning</code>, <code>info</code> and <code>error</code> are fixed tints that never change with the accent; <code>primary</code>, <code>secondary</code> and <code>tertiary</code> are washes of the accent. With no accent, <code>primary</code> (the state in progress) takes the fixed blue, so states stay apart.</p>
     <div class="ex-board">
-      <span class="s4-status">Paid</span>
-      <span class="s4-status" data-tone="primary">Scheduled</span>
-      <span class="s4-status" data-tone="secondary">In Review</span>
-      <span class="s4-status" data-tone="tertiary">Due</span>
+      <span class="s4-status">Draft</span>
+      <span class="s4-status" data-tone="primary">In Progress</span>
+      <span class="s4-status" data-tone="success">Done</span>
+      <span class="s4-status" data-tone="warning">Needs Review</span>
       <span class="s4-status" data-tone="error">Overdue</span>
     </div>
   </section>
@@ -30,7 +30,7 @@
     <div class="ex-board">
       <span class="s4-status" data-dot>Draft</span>
       <span class="s4-status" data-tone="primary" data-dot>Scheduled</span>
-      <span class="s4-status" data-tone="tertiary" data-dot>Due Nov 2</span>
+      <span class="s4-status" data-tone="warning" data-dot>Due Nov 2</span>
       <span class="s4-status" data-tone="error" data-dot>Overdue 22 Days</span>
       <span class="s4-status"><span class="s4-icon" data-icon="check"></span>Paid</span>
       <span class="s4-status" data-tone="error"><span class="s4-icon" data-icon="warning"></span>Payment Failed</span>

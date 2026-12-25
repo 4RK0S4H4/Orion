@@ -957,6 +957,7 @@
   "data-count-to",
   "data-counter",
   "data-create",
+  "data-current",
   "data-decimals",
   "data-density",
   "data-detail-title",
@@ -1167,6 +1168,7 @@
   "data-stops",
   "data-strength",
   "data-style",
+  "data-sub",
   "data-submenu",
   "data-success",
   "data-suffix",
@@ -1309,6 +1311,7 @@
   "data-icon=undo",
   "data-icon=window-close",
   "data-icon=window-minimize",
+  "data-icon=window-restore",
   "data-ink=current",
   "data-inset=middle",
   "data-inset=start",
@@ -1454,8 +1457,7 @@
   "data-width=narrow",
   "data-width=reading",
   "data-width=wide",
-  "data-window-action=close",
-  "data-window-action=maximize"
+  "data-window-action=close"
  ],
  "api": [
   "amount.format",
@@ -1622,6 +1624,7 @@
   "util.emit",
   "util.inkCopies",
   "util.land",
+  "util.measure",
   "util.multiselect",
   "util.onLayoutChange",
   "util.release",

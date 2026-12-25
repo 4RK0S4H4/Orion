@@ -1,0 +1,149 @@
+{
+ "version": "3.0.0",
+ "from": "2.3.0",
+ "date": null,
+ "major": true,
+ "summary": "Orion 3.0.0: large apps stay quick (decision 0138); the last click, call or Back wins; in a question the safe answer is neutral and a destructive one is the filled error; a pressed toggle is a pick in Mono; a number is never split across lines (decision 0141).",
+ "renames": [],
+ "removals": [],
+ "judgment": [
+  {
+   "id": "3.0.0-table-draws-once",
+   "decision": "0138",
+   "title": "Table changes made together are drawn once, at the end of the task",
+   "what": "setRows, filter, search, sort and group no longer draw at once. t.view, t.current and t.selection() are right straight after a call. Code that reads the drawn rows from the page itself in the same task (querySelector, table.rows, a focus on a new row) calls t.now() first. group() with the grouping already set draws nothing, so groups a person folded stay folded: call expand() where the app meant to open them.",
+   "find": {
+    "text": [
+     "\\.(setRows|filter|search|sort|group)\\([^\\n]*\\)[^\\n]*\\n?[^\\n]*(querySelector|\\.rows\\b|tBodies|\\.focus\\()"
+    ]
+   }
+  },
+  {
+   "id": "3.0.0-input-first",
+   "decision": "0138",
+   "title": "A checkbox's, radio's or switch's input comes before its box",
+   "what": "The box, ring or track reads the input's state as its sibling, so the input is written first, as every example shows: <label class=\"s4-checkbox\"><input type=\"checkbox\"><span class=\"s4-checkbox-box\"></span>Label</label>. With the box first it no longer draws its checked state.",
+   "find": {
+    "text": [
+     "class=[\"'](?:s4-checkbox-box|s4-radio-ring|s4-switch-track)[\"'][^>]*>(?:<span[^>]*>)?(?:</span>)*\\s*<input"
+    ]
+   }
+  },
+  {
+   "id": "3.0.0-has-on-containers",
+   "decision": "0138",
+   "title": "An app's own :has() on a large container slows every click",
+   "what": ".s4-app:has(…) .thing makes the browser look at everything inside the shell whenever anything in it changes, in every click. Styling by the view that shows: .s4-app:has(.s4-view[data-view=\"today\"]:not([hidden])) .thing becomes .s4-app[data-current=\"today\"]:not([data-sub]) .thing, and .s4-app:not(:has(…)) .thing becomes .s4-app:is(:not([data-current=\"today\"]), [data-sub]) .thing (app.js names the view on the shell and keeps the name while a page is open over it; data-sub says that a page is; write data-current in the markup too if the rule must hold before the script runs). Anything else: set a custom property in the :has() rule and read it in the part inside. A :has() that ends its rule at the shell says how deep it looks: .s4-app-body:has(> .s4-content > .thing).",
+   "find": {
+    "text": [
+     "\\.s4-(?:app|app-body|content|view|split|split-pane|pane|list|table|table-wrap|nav-rail)(?![\\w-])[^\\s{},]*:has\\((?:[^(){}]|\\((?:[^(){}]|\\((?:[^(){}]|\\([^(){}]*\\))*\\))*\\))*\\)+\\s*[>+~\\s]\\s*[^\\s,{)]",
+     "\\.s4-(?:app|app-body)(?![\\w-])[^\\s{},]*:has\\(\\s*[^>\\s]"
+    ]
+   }
+  },
+  {
+   "id": "3.0.0-question-answers",
+   "decision": "0141",
+   "title": "A question's answers: neutral, and one filled red",
+   "what": "Orion now makes a tonal or text answer with no color of its own neutral (questions, sheets, expands, inline confirms) and fills a destructive answer of a question with the error color, unless another answer is filled. Keep the markup (data-variant=\"tonal\" data-color=\"error\"); delete app CSS that colored either answer.",
+   "find": {
+    "text": [
+     "s4-dialog-actions|data-close=.cancel"
+    ]
+   }
+  },
+  {
+   "id": "3.0.0-last-call-wins",
+   "decision": "0141",
+   "title": "Navigation: the last call wins",
+   "what": "S4.app.go and S4.pages.open may follow each other at once: the later one wins, and the view, title, highlight, address and focus agree when it settles. S4.app.go now writes #view at once, also for a view with no navigation item. Delete waits, timers and repeated calls an app added around them. Another item opened on the page that is already open now replaces that page's history step (GitHub #59): one Back returns to the view, not to the item before. Delete an app's own history.pushState wrapper that turned such a push into a replace; S4.pages.open again for each item is all it takes.",
+   "find": {
+    "text": [
+     "S4\\.app\\.go|S4\\.pages\\.(open|back|home)",
+     "history\\.pushState"
+    ]
+   }
+  },
+  {
+   "id": "3.0.0-copy-escapes",
+   "decision": "0141",
+   "title": "Copy boxes: the value goes back in one element",
+   "what": "A long value with &, <, > or quotes is shown and copied as written (GitHub #58). Delete workarounds: a second span around such a value inside .s4-copy-value, or a data-copy-value added only to copy it right. Put the plain value in .s4-copy-value.",
+   "find": {
+    "text": [
+     "s4-copy-value[^>]*>\\s*<span"
+    ]
+   }
+  },
+  {
+   "id": "3.0.0-mono-toggles",
+   "decision": "0141",
+   "title": "In Mono a pressed toggle is a pick",
+   "what": "With no accent, a pressed .s4-button or .s4-icon-button is the inverted neutral in every variant, text and the bare icon included. With a seed nothing changes. Look at toggles that sit side by side; a set of choices is a button group.",
+   "find": {
+    "text": [
+     "(s4-button|s4-icon-button)[^>]*aria-pressed"
+    ]
+   }
+  },
+  {
+   "id": "3.0.0-status-in-progress",
+   "decision": "0141",
+   "title": "Status: in progress and done",
+   "what": "In Mono data-tone=\"primary\" is the fixed blue. Use primary for the state in progress and success for done; secondary and tertiary are for kinds of things, and both are gray in Mono.",
+   "find": {
+    "text": [
+     "s4-status[^>]*data-tone=.(primary|secondary|tertiary)"
+    ]
+   }
+  },
+  {
+   "id": "3.0.0-menu-checkbox-event",
+   "decision": "0141",
+   "title": "Menus: a checkbox item fires s4-change",
+   "what": "An item with role=\"menuitemcheckbox\" fires s4-change { value, checked, item } on the menu, which stays open. Replace click listeners that read aria-checked.",
+   "find": {
+    "text": [
+     "menuitemcheckbox"
+    ]
+   }
+  },
+  {
+   "id": "3.0.0-figures",
+   "decision": "0141",
+   "title": "Figures stay whole",
+   "what": "Give an app's own figure in a narrow column class s4-num, bind its unit with a no-break space, and let the row wrap.",
+   "find": {
+    "text": [
+     "tabular-nums"
+    ]
+   }
+  },
+  {
+   "id": "3.0.0-window-controls",
+   "decision": "0141",
+   "title": "Window controls have one tone",
+   "what": "--s4-window-control-tone is 1 now: the marks are plain lines. Delete app CSS that drew its own marks because Maximize was blurred.",
+   "find": {
+    "text": [
+     "s4-window-control"
+    ]
+   }
+  }
+ ],
+ "fixed": [],
+ "fixed_github": [
+  39,
+  44,
+  47,
+  48,
+  49,
+  50,
+  51,
+  54,
+  55,
+  56,
+  58,
+  59
+ ]
+}

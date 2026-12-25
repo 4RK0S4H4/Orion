@@ -1,6 +1,7 @@
 /* Theme controls for component reference pages: builds a bar of connected button groups for theme, contrast and seed. */
 (function () {
   var bar = document.querySelector('.ex-bar'); if (!bar) return;
+  new ResizeObserver(function () { document.documentElement.style.scrollPaddingBlockStart = bar.offsetHeight + 8 + 'px'; }).observe(bar);   /* what the keyboard reaches stops clear of this bar */
   function group(label, key, opts) {
     var w = document.createElement('div'); w.className = 'ex-ctl'; w.textContent = label;
     var g = document.createElement('div'); g.className = 's4-button-group'; g.setAttribute('data-connected', ''); g.setAttribute('aria-label', label);

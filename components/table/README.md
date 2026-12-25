@@ -98,6 +98,7 @@ const t = S4.table(document.getElementById('records'), {
   detail: (row) => `<p>…</p>`                                            // what a row's details show
 });
 t.setRows(rows);                      // 10,000 rows: only what is on screen is drawn
+t.sort('date', 'descending');         // drawn once, together with setRows, at the end of the task
 ```
 
 | Header attribute | What |
@@ -111,7 +112,11 @@ t.setRows(rows);                      // 10,000 rows: only what is on screen is 
 | `th[data-row-actions]` + `data-row-menu="#menu"` | a row menu button; choosing an item fires `s4-row-action { action, row, id }` on the table |
 | `data-selection-bar="#bar"` on the table | the `.s4-selection-bar` that shows the count and bulk actions while rows are picked |
 
-Script: `setRows(rows)`, `filter(fn)`, `search(text, fields)`, `sort(field, 'ascending'|'descending'|null)`,
+**Changes made together are drawn once** (decision 0138): `setRows`, `filter`, `search`, `sort` and `group` draw at the end of the
+current task. `t.view`, `t.current` and `t.selection()` are right straight after a call. To read the drawn rows from the page itself
+in the same task, call `t.now()` first.
+
+Script: `now()` (draw what waits), `setRows(rows)`, `filter(fn)`, `search(text, fields)`, `sort(field, 'ascending'|'descending'|null)`,
 `group(field|null)`, `expand(id, open)`, `update(id, patch)`, `remove(ids)` (returns the removed rows, for Undo),
 `selection()` (the selected ids: the shown ones in the table's order, then any the filter hides), `select(ids, { add })`
 (`select('all')` is every row the filter shows), `selectedRows()`, `clear()`, `.rows`, `.view` (indices of the rows shown),
@@ -256,7 +261,7 @@ open on Enter; the link inside stays the accessible way in. Forced-colors mode d
 checked rows.
 
 **Tokens:** `--s4-size-table-header` (and with the scale additions `--s4-shape-text-field` for cells that edit, `surface-container`, `surface-container-high`, `surface-container-highest`, `outline`, `primary` for the active grip, `--s4-motion-bend`, Reveal for details), `--s4-size-table-row`, `--s4-size-touch-target`, `--md-sys-shape-corner-large`,
-`--md-sys-color-surface-container-low`, `--md-sys-color-secondary-container`, `--md-sys-color-on-secondary-container`,
+`--md-sys-color-surface-container-low`, `--md-sys-color-on-surface` (selected rows),
 `--md-sys-color-outline-variant`, `--md-sys-typescale-title-small-*`, `-body-medium-*`, `-title-medium-*`,
 `-label-large-*`, `--md-sys-state-*`, `--md-sys-motion-spring-spatial` (rows slide into their sorted place),
 `--md-sys-motion-spring-fast-spatial` (sort arrow).

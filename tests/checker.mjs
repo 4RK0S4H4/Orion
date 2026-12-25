@@ -17,6 +17,7 @@
                         glass grows from the side away from its button, and that only fades (decision 0091)
      bad-question.html  a question a button opened that sits at the bottom of a wide window, not by its button (decision 0090)
      bad-question-centre.html  a question centred in the window (decision 0090)
+     bad-question-answers.html  a question whose Cancel wears a red accent and whose Delete is pale (decision 0141, GitHub #47)
      bad-confirm-words.html  a dialog that asks "Are you sure?" with No and Yes, an inline confirm that answers OK (decision 0120)
      bad-fab-fold.html  an extended FAB whose label wraps letter by letter as it unfolds (issue 190)
      bad-switch-clip.html  tabs whose panels slide outside their card during Switch (issue 192)
@@ -82,6 +83,7 @@
      bad-group-label-color.html  a button group that recolors its selected label after an 80ms wait (decision 0112)
      bad-ink-size.html  a highlight that slides by transform and grows by its size on Ink: check:motion fails it (decision 0126)
      bad-has-nameless.html  :has() selectors whose subject or last part names nothing: check:motion fails both (decision 0126)
+     bad-has-part.html      a :has() before the rule's last part, four times, and five forms that pass (decision 0138)
      bad-has-root.html      :has() on html or body over the page: check:motion fails both, not the child chain (decision 0127)
      bad-group-label-copy.html  a button group whose labels' copies in the ink drift off their options mid-slide (decision 0112)
      bad-chip-selected.html  a selected chip under 3:1 from an unselected one (decision 0105, 2026-12-16)
@@ -93,6 +95,7 @@
                         showing through: a link in its blue, a tap flash, the autofill square, a page scrolling behind its
                         question, a page shifting 15px between views with scrollbars on (decision 0127)
      bad-mono-place.html  in Mono, the nav highlight, the current step and the current page in the near-black of a pick (decision 0130)
+     bad-pick-child.html  a shortcut key in a picked menu item and in a picked row that keeps the page's quiet color (decision 0141, GitHub #44)
      bad-glass-pick-disabled.html  a disabled pick on glass with dimmed on-surface words, dark on dark (decision 0127, GitHub #40)
      bad-scrollbar-system / -hidden / -track / -grow / -faint / -corner.html  the browser's own scrollbar back (scrollbar-color),
                         every scrollbar hidden, a painted track, a room that grows under the pointer, a pill under 3:1 under
@@ -116,6 +119,7 @@
      bad-tight-text.html an intro line with margin: 0 touching the pane under it (decision 0106)
      loud-sections.html  a heading no stronger than its list and a plain list in a pane with nothing to mark it (warnings, 0106)
      loud-app-craft.html  a hand-made button with its own hover, font shorthands without tracking, a custom face still named Inter (warnings, 0104)
+     loud-app-has.html  an app's own :has() on the shell and the content, each with its replacement (warnings, 0138)
      loud-lean-packs.html a pack rendered by a script is used, a linked pack nothing uses warns (decision 0104)
      bad-pieces.html    a heading row with no heading, a week of 32 tall days, a data-fallback frame with no tile (decision 0107)
      bad-icon-split.html  small icons whose half tone splits their one shape, forced back on by the app (decision 0128)
@@ -189,6 +193,8 @@ const CASES = [
   ['bad-emerge-side.html', /mid-motion \(menu opening, (25|50|75)%\): wrong side: the glass of [^\n]*div#bm-sort grows from its bottom edge, away from what caused it \(top\)/, 'a menu whose glass grows from the side away from its button (decision 0091)'],
   ['bad-emerge-plain.html', /mid-motion \(menu opening, (25|50|75)%\): not Emerge: the glass [^\n]*div#bm-sort moves or fades by itself/, 'a menu that only fades in, not with Emerge (decision 0091)'],
   ['bad-question.html', /the question "Delete this note\?" that "Delete Note" opened sits \d+px from it[^\n]*decision 0090/, 'a question a button opened that does not hang from it (decision 0090)'],
+  ['bad-question-answers.html', /the safe answer "Keep Editing" of a question is colored[^\n]*decision 0141/, 'a Cancel in the accent (decision 0141, GitHub #47)'],
+  ['bad-question-answers.html', /the destructive answer "Leave" is not filled with the error color[^\n]*decision 0141/, 'a destructive answer that is not the filled one (decision 0141)'],
   ['bad-question-centre.html', /the question "Leave without saving\?" is centred in the window[^\n]*decision 0090/, 'a question centred in the window (decision 0090)'],
   ['bad-confirm-words.html', /the question "Are you sure\?" answers "No" and "Yes"[^\n]*decision 0120/, 'a dialog that asks "Are you sure?" with No and Yes (decision 0120)'],
   ['bad-confirm-words.html', /the question "Remove this tag\?" answers "OK"[^\n]*decision 0120/, 'an inline confirm that answers OK (decision 0120)'],
@@ -286,6 +292,8 @@ const CASES = [
   ['bad-scrollbar-faint.html', /section\.s4-pane\.sb-list's scrollbar pill under the pointer is [\d.]+:1[^\n]*\(scrollbar faint\)/, 'a scrollbar pill under 3:1 under the pointer (decision 0134)'],
   ['bad-scrollbar-corner.html', /section\.sb-box's scrollbar reaches into its rounded corner \(28px\)[^\n]*\(scrollbar corner\)/, 'a scrollbar in a rounded corner (decision 0134)'],
   ['bad-selection-faint.html', /selected words in p "[^"]*" are [\d.]+:1 on their fill[^\n]*\(selection faint\)/, 'selected words under 4.5:1 on their fill (decision 0134)'],
+  ['bad-pick-child.html', /"Ctrl D" \(\.s4-kbd\) in the selected menu item "Due Date[^"]*" is only 1\.\d+:1 on what it is drawn on[^\n]*decision 0141/, 'a shortcut key that disappears on the picked row of a glass menu (decision 0141, GitHub #44)'],
+  ['bad-pick-child.html', /"Ctrl H" \(\.s4-kbd\) in the selected list row "Harbor Electric" is only [\d.]+:1 on what it is drawn on[^\n]*decision 0141/, 'quiet words too faint on a picked row off glass (decision 0141)'],
   ['bad-glass-pick-disabled.html', /the disabled, selected row "Joint Checking" has its words only [\d.]+:1 on its solid pick on glass, dark on dark/, 'a disabled pick on glass with dark words on its dark fill (decision 0127, GitHub #40)'],
   ['bad-lean-date.html', /lean bundle: the page uses <input type="date"> in a text field \(the date picker\) but does not link orion\.inputs\.min\.css/, 'a date field on the lean core without the inputs pack (round 138)'],
   ['bad-site-gap.html', /unknown class \.s4-rating on [^\n]*nothing in Orion or the page defines it/, 'a site part the site bundle lacks (round 138)'],
@@ -360,6 +368,9 @@ const WARN_CASES = [
   ['loud-app-craft.html', /a hand-rolled control: button has no Orion class/, 'a hand-rolled button found on the page (decision 0104)'],
   ['loud-app-craft.html', /data-type-display="custom" but --md-ref-typeface-brand still names Inter/, 'a custom display face that never names the face (decision 0104)'],
   ['loud-title-case.html', /label may not be Title Case: "Mark As Paid"/, 'a small word capitalised in the middle of a label (writing.md, GitHub #38)'],
+  ['loud-app-has.html', /\.lh-banner → styling by the view that shows: write \.s4-app:is\(:not\(\[data-current="today"\]\), \[data-sub\]\)/, 'an app\'s :has() by the view, with the attribute to write (decision 0138)'],
+  ['loud-app-has.html', /\.lh-row → a :has\(\) on \.s4-content that styles what is inside it/, 'an app\'s :has() on the content that styles inside it (decision 0138)'],
+  ['loud-app-has.html', /\.s4-app-body:has\(\.s4-content[^\n]*say how deep it is/, 'an app\'s :has() that looks through the whole shell (decision 0138)'],
   ['loud-lean-packs.html', /orion\.inputs\.min\.\* is linked but nothing on the page uses it/, 'a linked pack nothing uses still warns (decision 0104)'],
   ['loud-title-tooltip.html', /2 Orion controls carry a title=""[^\n]*\(title tooltip\)/, 'Orion controls with the browser\'s title tooltip (decision 0127)'],
   ['loud-native-bubble.html', /form#nb-form is a plain form with input#nb-name[^\n]*\(native bubble\)/, 'a plain form that leaves its messages to the browser (decision 0127)'],
@@ -411,6 +422,8 @@ const hasRoot = spawnSync(process.execPath, [join(root, 'scripts/check-motion.mj
 expect(hasRoot.status === 1 && (hasRoot.stderr.match(/bad-has-root\.html:\d+  .*on the root or body/g) || []).length === 2, `check:motion fails a :has() on the root or body over its descendants, both rules, and passes the child chain (decision 0127; exit ${hasRoot.status})`);
 const hasBig = spawnSync(process.execPath, [join(root, 'scripts/check-motion.mjs'), join(root, 'tests/fixtures/bad-has-container.html')], { encoding: 'utf8' });
 expect(hasBig.status === 1 && (hasBig.stderr.match(/bad-has-container\.html:\d+  .*on a large container/g) || []).length === 4, `check:motion fails a :has() on a large container that styles what is inside it, all four rules, and passes the container itself, a row and a field (decision 0138; exit ${hasBig.status})`);
+const hasPart = spawnSync(process.execPath, [join(root, 'scripts/check-motion.mjs'), join(root, 'tests/fixtures/bad-has-part.html')], { encoding: 'utf8' });
+expect(hasPart.status === 1 && (hasPart.stderr.match(/bad-has-part\.html:\d+  .*before the rule's last part/g) || []).length === 4, `check:motion fails a :has() before the rule's last part, and nothing else (exit ${hasPart.status})`);
 const clipGood = spawnSync(process.execPath, [join(root, 'scripts/check-clipboard.mjs'), join(root, 'tests/fixtures/ok-clipboard-library.html'), join(root, 'tests/fixtures/ok-clipboard-minified.html')], { encoding: 'utf8' });
 expect(clipGood.status === 0, `check:clipboard passes a library's own writeText and a minified marked helper (GitHub #13; exit ${clipGood.status})`);
 const clipOk = spawnSync(process.execPath, [join(root, 'scripts/check-clipboard.mjs')], { encoding: 'utf8' });

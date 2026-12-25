@@ -18,7 +18,8 @@ what you pick" for selected text only. Extends [0127](0127-the-browsers-own-part
   `--s4-scrollbar-clear` (a new public knob: half the corner on panes, menus, dialogs, panels, the combobox list, tables and
   code blocks; a rounded scroller of an app's own sets it). On glass it is the glass's own text color, as everything is.
 - **How it fades.** Nothing on a scrollbar thumb animates in Chromium (round 135's proof), so the paint is a registered color,
-  `--_s4-bar` (`@property`, outside the layers): every element transitions it in State, the thumb reads it with
+  `--_s4-bar` (`@property`, outside the layers): every element transitions it in State (since round 148 only what scrolls, marked
+  `data-s4-scroller` by app.js: [0138](0138-quick-in-a-large-app.md)), the thumb reads it with
   `--_s4-bar: inherit`, and it does not inherit, so a scroller inside the one you point at stays clear. Round 142's probe proved
   in CI that this works written once for every element (universal rules, in a layer, inside the media queries, and with the
   dial's `:not()` in front, the thumb's own `:hover` included), and that a scroller with a transition of its own shows its pill

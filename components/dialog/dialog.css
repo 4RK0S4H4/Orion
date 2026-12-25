@@ -5,7 +5,7 @@
      <h2 class="s4-dialog-headline" id="cd-h">Delete this bill?</h2>
      <div class="s4-dialog-content">Staples, $72.40. This can’t be undone.</div>
      <div class="s4-dialog-actions">
-       <button class="s4-button" data-variant="tonal" data-close="cancel">Cancel</button>
+       <button class="s4-button" data-variant="tonal" data-color="neutral" data-close="cancel">Cancel</button>
        <button class="s4-button" data-color="error" data-close="delete">Delete</button>
      </div>
    </dialog>
@@ -73,6 +73,11 @@
     text-wrap: pretty;
   }
   .s4-dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--s4-space-2); padding-block-start: var(--s4-space-3); }
+  /* the answers (0141): the safe one is neutral whatever the accent, in a panel's row too; a destructive one is the one
+     filled answer, in the error color, unless another (Save) is filled: then it stays the quiet tonal its markup says */
+  :is(.s4-dialog-actions, .s4-sheet-actions, .s4-expand-actions, .s4-confirm) > .s4-button:not([data-color]):is([data-variant="tonal"], [data-variant="text"]) { --_fg: var(--md-sys-color-on-surface); }
+  :is(.s4-dialog-actions, .s4-sheet-actions, .s4-expand-actions) > .s4-button:not([data-color])[data-variant="tonal"] { --_bg: var(--md-sys-color-surface-container-highest); }
+  .s4-dialog-actions:not(:has(> .s4-button:not([data-variant], [data-color]))) > [data-color="error"] { --_bg: var(--md-sys-color-error); --_fg: var(--md-sys-color-on-error); }
 
   /* Phones: a calm card in the bottom of the screen (decision 0064). */
   @media (max-width: 599.98px) {

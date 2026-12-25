@@ -52,6 +52,6 @@ assist chips for a related action ("Add to Calendar"); suggestion chips for like
 **Accessibility:** filter, assist and suggestion chips are `<button>`s (`aria-pressed` for filters); the remove control is
 its own button; 48dp touch targets; forced-colors mode draws borders.
 
-**Tokens:** `--s4-size-chip`, `--s4-shape-chip`, `--md-sys-color-secondary-container`,
+**Tokens:** `--s4-size-chip`, `--s4-shape-chip`, `--md-sys-color-inverse-surface` (selected),
 `surface-container-low`, `--md-sys-typescale-label-large-*`,
 `--md-sys-motion-spring-fast-spatial`, `--md-sys-state-*`.

@@ -4,6 +4,7 @@
    data-closing on the <details> while it closes keeps the chevron in step (it bends back at the start). Reduced motion:
    the height change is instant; the fade stays. Fires s4-toggle { open } on the item. */
 S4.register('accordion', '.s4-accordion', function (acc) {
+  acc.setAttribute('data-s4-live', '');   /* a mark for accordion.css, never read here */
   /* the browser's own name="…" exclusivity would snap the other item shut with no motion: the script takes it over */
   acc.querySelectorAll('.s4-accordion-item[name]').forEach(function (d) { d.dataset.name = d.getAttribute('name'); d.removeAttribute('name'); });
   function body(d) { return d.querySelector(':scope > .s4-accordion-body'); }

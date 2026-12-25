@@ -50,7 +50,6 @@
     border-radius: min(calc(var(--_h) / 2), var(--s4-shape-control));
     color: var(--md-sys-color-on-surface);
     cursor: default;
-    -webkit-tap-highlight-color: transparent;
     --s4-icon-size: var(--s4-size-icon-small);
     transition: background-color var(--s4-motion-state), color var(--s4-motion-state);
   }

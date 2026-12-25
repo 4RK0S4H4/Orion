@@ -10,7 +10,6 @@
     position: fixed;
     inset: auto;
     margin: 0;
-    box-sizing: border-box;
     max-width: calc(100vw - 2 * var(--s4-space-2));
     overflow: auto;
     overscroll-behavior: contain;

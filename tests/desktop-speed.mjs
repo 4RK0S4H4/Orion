@@ -8,10 +8,11 @@
      passes     how many times it did so (passes that touched nothing are left out)
      forced     how many times a script made it lay the page out in the middle of its work, by reading a size after a write
    from a trace, at full speed, so the numbers are the page's own and nearly the same on any machine: these are the budgets.
-   With --time it also reports, with the processor slowed four times, the time from the input to the next paint, the style
-   work and all the work that followed (medians and the lowest and highest run). Times are never held to a budget here.
+   With --time it also reports, at full speed and with the processor slowed four times, the time from the input to the next
+   paint, the longest frame, the style work and all the work that followed (medians and the lowest and highest run). Times
+   are never held to a budget here.
    The page with ?bad (rules that look inside the shell and table rows with :has()) must go over, or the guard is blind.
-   Usage: node tests/desktop-speed.mjs [--time] [--report] [--repeats=5] [--only=text] [--why=text]
+   Usage: node tests/desktop-speed.mjs [--time | --timeonly] [--rate=4] [--report] [--repeats=5] [--only=text] [--why=text]
      --why=text   print which elements were restyled, and for what, in the actions whose name has text
    SPEED_ROOT=<dir> measures another checkout's components with this page. Chromium only (DevTools protocol). */
 import { readFileSync, existsSync, statSync } from 'node:fs';
@@ -50,13 +51,33 @@ const ACTIONS = [
   { id: 'group a data table', ready: (p) => nav(p, 'stock'), act: (p, i) => p.evaluate((g) => { window.stock.group(g); }, i % 2 ? null : 'bay'), after: (p) => p.evaluate(() => { window.stock.sort('id', 'ascending'); }) },
   { id: 'find in a data table', ready: async (p) => { await nav(p, 'stock'); await p.locator('#stock-find').click(); }, act: (p, i) => p.keyboard.press('erts'[i % 4]), after: (p) => p.locator('#stock-find').fill('') },
   { id: 'refresh a data table', ready: (p) => nav(p, 'stock'), act: (p) => p.evaluate(() => { window.refresh(); }) },
-  { id: 'resize the window', ready: async (p) => { await p.setViewportSize({ width: 1440, height: 900 }); await nav(p, 'stock'); }, act: async (p) => { for (let k = 1; k < 6; k++) { await p.setViewportSize({ width: 1440 - k * 12, height: 900 }); await sleep(60); } }, after: (p) => p.setViewportSize({ width: 1440, height: 900 }) },
+  /* from a width where the table fills the window: above it the content has its full measure and nothing in the page changes */
+  { id: 'resize the window', ready: async (p) => { await nav(p, 'stock'); await p.setViewportSize({ width: 1240, height: 900 }); }, act: async (p) => { for (let k = 1; k < 6; k++) { await p.setViewportSize({ width: 1240 - k * 24, height: 900 }); await sleep(60); } }, after: (p) => p.setViewportSize({ width: 1440, height: 900 }) },
   { id: 'fold the sidebar', ready: (p) => nav(p, 'jobs'), act: (p) => p.locator('[data-rail-toggle]').click(), after: (p) => p.locator('[data-rail-toggle]').click() },
   { id: 'turn dark on', ready: (p) => nav(p, 'jobs'), act: (p) => p.evaluate(() => { S4.theme({ mode: 'dark' }); }), after: (p) => p.evaluate(() => { S4.theme({ mode: 'light' }); }) },
-].filter((a) => a.id.includes(ONLY));
+].filter((a) => a.id.includes(ONLY)), FIRST = 'open the palette first';
 
-/* ---------- budgets ---------- [elements restyled, passes, forced layouts]: 1.5 times what round 148 measured (its numbers are beside each) */
+/* ---------- budgets ---------- [elements restyled, passes, forced layouts], about 1.5 times what round 148 measured. Beside each:
+   measured now; the round's first build, which fixed Orion's own large containers only, so the app's three :has() rules on its shell
+   still woke the rest (that build was no faster in a real app, and this page shows why); before the round. A pass is a frame, so a
+   busy machine drops some: what changes on every frame (the sidebar, the dark theme) counts highest on a free one, and its budget
+   comes from there. The rest hardly moves */
 const BUDGET = {
+  'open a row':             [680, 32, 4],        /* 441 20 3 (585 while everything faded the scrollbar's paint); 2413 20 3; 2069 19 3 */
+  'go to another screen':   [1050, 60, 6],       /* 704 39 5; 2161 38 5; 1070 42 7 */
+  'open the palette':       [3200, 38, 4],       /* 2095 23 2; 2158 30 3; 3830 31 2 */
+  'type in the palette':    [200, 6, 0],         /* 133 3 0; 134 3 0; 134 3 0 */
+  'filter a list':          [420, 6, 0],         /* 69 3 0; 1000 3 0; 1155 3 0 */
+  'arrow through a table':  [270, 30, 2],        /* 166 18 1; 424 18 1; 2528 19 1 */
+  'tick a table row':       [600, 30, 0],        /* 344 17 0 (1207, as above); 5168 19 0; 6900 18 0 */
+  'scroll a data table':    [1500, 90, 0],       /* 846 56 0; 830 56 0; 762 49 6 */
+  'group a data table':     [20, 3, 0],          /* 6 1 0; 6 1 0; 321 2 1 */
+  'find in a data table':   [40, 6, 0],          /* 21 3 0; 107 3 0; 615 4 1 */
+  'refresh a data table':   [20, 3, 0],          /* 6 1 0; 6 1 0; 963 6 5 */
+  'resize the window':      [440, 32, 0],        /* 257 19 0; 276 20 0; 783 21 5 */
+  'fold the sidebar':       [4500, 57, 7],       /* 2987 38 4 (CI: 3004 38 4); 3851 39 4; 3357 36 2 */
+  'turn dark on':           [14000, 20, 0],      /* 7092 7 0 (CI, where every frame of the change is drawn: 9379 13 0); 7090 7 0; 7090 7 0 */
+  'open the palette first': [3700, 45, 5],       /* 2440 26 3; 2526 35 4; 14198 30 3 */
 };
 
 const med = (a) => { a = a.slice().sort((x, y) => x - y); return a[a.length >> 1]; }, span = (a) => `${Math.round(med(a))} (${Math.round(Math.min(...a))} to ${Math.round(Math.max(...a))})`;
@@ -111,7 +132,7 @@ async function count(query) {
   await c.close();
   /* the first opening after the page loads, with the pointer over the page: the scrollbar's fade used to style the whole page on
      every frame of it (GitHub #54) */
-  const first = 'open the palette first';
+  const first = FIRST;
   if (first.includes(ONLY)) {
     const R = [], P = [], L = [];
     for (let i = 0; i < Math.min(REPEATS, 3); i++) {
@@ -124,31 +145,46 @@ async function count(query) {
   }
   return out;
 }
-async function time() {
+async function time(rate) {
   const { c, p, cdp } = await open(''); await cdp.send('Performance.enable');
   const M = async () => Object.fromEntries((await cdp.send('Performance.getMetrics')).metrics.map((m) => [m.name, m.value * 1000]));
-  console.log('\nprocessor slowed four times, ms: median (lowest to highest)');
+  console.log(`\nprocessor ${rate === 1 ? 'at full speed' : `slowed ${rate} times`}, ms: median (lowest to highest)`);
+  /* to paint: from the input to the next picture; what no input starts (a call, a wheel, a resize) is timed from its first
+     frame to the picture after it. Longest frame: the longest time between two pictures while it ran */
+  const measure = async (a, i) => {
+    await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 }); await a.ready(p, i); await sleep(900);
+    await cdp.send('Emulation.setCPUThrottlingRate', { rate }); await sleep(100);
+    await p.evaluate(() => { window.__ev.length = 0; window.__gaps = []; let last = performance.now(); window.__on = true; (function f() { const n = performance.now(); window.__gaps.push(n - last); last = n; if (window.__on) requestAnimationFrame(f); })(); });
+    const m0 = await M(); await a.act(p, i); await sleep(1400); const m1 = await M();
+    const [e, g] = await p.evaluate(() => { window.__on = false; return [Math.max(0, ...window.__ev.filter((e) => /click|pointerup|keydown/.test(e[0])).map((e) => e[1])), Math.max(...window.__gaps)]; });
+    if (a.after) { await a.after(p); await sleep(500); }
+    return [e, g, m1.TaskDuration - m0.TaskDuration, m1.RecalcStyleDuration - m0.RecalcStyleDuration, m1.LayoutDuration - m0.LayoutDuration, m1.ScriptDuration - m0.ScriptDuration];
+  };
   for (const a of ACTIONS) {
     const rows = [];
-    for (let i = 0; i < REPEATS + 1; i++) {
-      await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 }); await a.ready(p, i); await sleep(900);
-      await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 }); await sleep(100);
-      await p.evaluate(() => { window.__ev.length = 0; }); const m0 = await M(); await a.act(p, i); await sleep(1400); const m1 = await M();
-      const e = await p.evaluate(() => Math.max(0, ...window.__ev.filter((e) => /click|pointerup|keydown/.test(e[0])).map((e) => e[1])));
-      if (a.after) { await a.after(p); await sleep(500); }
-      if (i) rows.push([e, m1.TaskDuration - m0.TaskDuration, m1.RecalcStyleDuration - m0.RecalcStyleDuration, m1.LayoutDuration - m0.LayoutDuration, m1.ScriptDuration - m0.ScriptDuration]);
-    }
+    for (let i = 0; i < REPEATS + 1; i++) { const r = await measure(a, i); if (i) rows.push(r); }
     const col = (n) => span(rows.map((r) => r[n]));
-    console.log(`  ${a.id.padEnd(24)} to paint ${col(0).padEnd(18)} all work ${col(1).padEnd(20)} style ${col(2).padEnd(18)} layout ${col(3).padEnd(16)} script ${col(4)}`);
+    console.log(`  ${a.id.padEnd(24)} to paint ${(rows.some((r) => r[0]) ? col(0) : 'no input').padEnd(18)} longest frame ${col(1).padEnd(18)} all work ${col(2).padEnd(20)} style ${col(3).padEnd(18)} layout ${col(4).padEnd(16)} script ${col(5)}`);
   }
   await c.close();
+  if (FIRST.includes(ONLY)) {
+    const rows = [];
+    for (let i = 0; i < REPEATS; i++) {
+      const { c, p, cdp } = await open(''); await p.mouse.move(700, 450); await cdp.send('Performance.enable'); await cdp.send('Emulation.setCPUThrottlingRate', { rate }); await sleep(500);
+      const M = async () => Object.fromEntries((await cdp.send('Performance.getMetrics')).metrics.map((m) => [m.name, m.value * 1000]));
+      await p.evaluate(() => { window.__ev.length = 0; }); const m0 = await M(); await p.keyboard.press('Control+k'); await sleep(1400); const m1 = await M();
+      rows.push([await p.evaluate(() => Math.max(0, ...window.__ev.filter((e) => /keydown/.test(e[0])).map((e) => e[1]))), m1.TaskDuration - m0.TaskDuration, m1.RecalcStyleDuration - m0.RecalcStyleDuration]); await c.close();
+    }
+    const col = (n) => span(rows.map((r) => r[n]));
+    console.log(`  ${FIRST.padEnd(24)} to paint ${col(0).padEnd(18)} all work ${col(1).padEnd(20)} style ${col(2)}`);
+  }
 }
 const over = (got) => Object.entries(got).flatMap(([id, [r, n, l]]) => { const b = BUDGET[id]; return !b ? [] : [...(r > b[0] ? [`${id}: ${r} elements restyled, at most ${b[0]}`] : []), ...(n > b[1] ? [`${id}: ${n} style passes, at most ${b[1]}`] : []), ...(l > b[2] ? [`${id}: ${l} forced layouts, at most ${b[2]}`] : [])]; });
 
 let fail = 0;
-const good = over(await count(''));
+const good = args.timeonly ? [] : over(await count(''));
 for (const m of good) { fail = 1; console.log('FAIL ' + m); }
-if (args.time) await time();
+if (args.time || args.timeonly) for (const rate of args.rate ? [+args.rate] : [1, 4]) await time(rate);
 if (!ONLY && WHY == null && !args.report) {
   const bad = over(await count('?bad'));
   if (bad.length) console.log(`ok   the known-bad page goes over (${bad.length} times)`); else { fail = 1; console.log('FAIL the known-bad page passed: the budgets no longer catch :has() on a large container'); }

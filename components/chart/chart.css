@@ -106,8 +106,8 @@
   .s4-chart-tip[hidden] { display: flex; opacity: 0; transform: scale(var(--s4-travel-emerge-cross), var(--s4-travel-emerge)); }
   .s4-chart-tip b { font-weight: var(--md-sys-typescale-label-large-weight); color: var(--md-sys-color-on-surface-variant); }
   .s4-chart-tip span { display: inline-flex; align-items: center; gap: var(--s4-space-2); }
-  .s4-chart-tip i { display: none; inline-size: var(--s4-space-2); block-size: var(--s4-space-2); border-radius: var(--md-sys-shape-corner-full); flex: none; }
-  .s4-chart-tip:has(span + span) i { display: block; }   /* several series: the dot names which is which */
+  .s4-chart-tip i { display: var(--_dot, none); inline-size: var(--s4-space-2); block-size: var(--s4-space-2); border-radius: var(--md-sys-shape-corner-full); flex: none; }
+  .s4-chart-tip:has(span + span) { --_dot: block; }   /* several series: the dot names which is which */
   .s4-chart-tip em { font-style: normal; }
   @media (prefers-reduced-motion: reduce) { .s4-chart-tip { transition: none; } }
 
