@@ -18,7 +18,7 @@
    evenly spaced (the springs: 0, then 2.5%, 5%, ... 97.5%, 1) loses its percentages; CSS Easing places stops without an input
    evenly between their neighbours, the first at 0% and the last at 100%, so it is the same curve (tests/regress.mjs samples
    both). A linear() with any other spacing is left as written. Round 153: back-to-back @media, @container or @supports blocks
-   with the same condition are one block. */
+   with the same condition are one block; so are two rules in a row with the same selector, or with the same declarations. */
 import { Script } from 'node:vm';
 
 export function minCss(css) {
@@ -32,7 +32,7 @@ export function minCss(css) {
     .replace(/([^{};]*)(?=\{)/g, (sel) => (sel[0] === '@' ? sel : sel.replace(/ \+ /g, '+')))
     .replace(/([{;])outline:none(?=[;}!])/g, '$1outline:0').replace(/([{;])background:transparent(?=[;}!])/g, '$1background:none')
     .replace(/#([0-9a-f])\1([0-9a-f])\2([0-9a-f])\3(?![\w-])/gi, '#$1$2$3');   /* the same values, shorter (round 125) */
-  return mergeSame(mergeLayers(css)).replace(/(=?)\u0000(\d+)\u0000(\]?)/g, (m, eq, i, end) => eq + (eq && end && /^["']-?[A-Za-z_][\w-]*["']$/.test(keep[+i]) ? keep[+i].slice(1, -1) : keep[+i]) + end);
+  return mergeRules(mergeSame(mergeLayers(css))).replace(/(=?)\u0000(\d+)\u0000(\]?)/g, (m, eq, i, end) => eq + (eq && end && /^["']-?[A-Za-z_][\w-]*["']$/.test(keep[+i]) ? keep[+i].slice(1, -1) : keep[+i]) + end);
 }
 /* linear(0, a 2.5%, b 5%, ..., 1) -> linear(0,a,b,...,1) when every stop sits exactly at i/n of the way (decision 0127) */
 function evenLinear(m, inner) {
@@ -78,6 +78,19 @@ function mergeSame(css) {
   }
   if (depth !== 0) return css;
   return out.map(([h, b]) => (b === null ? h : `${h}{${b}}`)).join('') + css.slice(start);
+}
+
+/* two rules in a row: the same selector takes both bodies, in order; the same declarations take both selectors. A selector with a
+   vendor's or a new pseudo-element or class is left alone, since a browser that does not know one part drops the whole list */
+function mergeRules(css) {
+  const known = (s) => !/::(?!before|after)|:-|:(?:state|open|popover-open|user-)/.test(s), rule = /([{}])([^{}@;]+)\{([^{}]*)\}(?=([^{}@;]+)\{([^{}]*)\})/g;
+  for (let m; (m = rule.exec(css));) {
+    const [, open, a, one, b, two] = m, at = m.index, end = at + m[0].length + b.length + two.length + 2;
+    const joined = a === b ? `${a}{${one}${one && two ? ';' : ''}${two}}` : one === two && known(a) && known(b) ? `${a},${b}{${one}}` : '';
+    if (joined) css = css.slice(0, at) + open + joined + css.slice(end);
+    rule.lastIndex = joined ? at : end - b.length - two.length - 3;
+  }
+  return css;
 }
 
 const WORD = /[A-Za-z0-9_$\\\u0080-￿]/;
