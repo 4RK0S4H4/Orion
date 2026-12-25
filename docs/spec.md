@@ -1223,10 +1223,10 @@ purpose. Everything below lives in `base.css` (core, site and tokens bundles) un
   `S4.util.measure`, so every reading of a frame comes before every write. [0138]
 - **The focus is marked once a task** (`data-s4-focused`, the ring's fade), on the focused element and what it is in, up to three deep,
   and no `:has()` reads the mark; the palette moves the focus once. [0138]
-- **A large app is held by `npm run test:desktop`** (CI job `speed`): elements styled again, style passes and forced layouts for 15
+- **A large app is held by `npm run test:desktop`** (CI job `speed (grown app)`): elements styled again, style passes and forced layouts for 15
   everyday actions in a made-up app of 8,300 elements (`tests/fixtures/bench-desktop.html`), as counts, never times. The app has
   `:has()` rules of its own, as real ones do; with `?bad` it must go over. [0138]
-- **Held by `npm run test:speed`** (CI job `speed`, which `pages` and `browsers` wait on): per interaction, input to next paint
+- **Held by `npm run test:speed`** (CI jobs `speed (phone)` and `speed (desktop)`, which `pages` and `browsers` wait on): per interaction, input to next paint
   and long tasks at 390 with a 6x slower CPU, in yardsticks of the machine's own speed, and style recalculations, elements
   restyled, forced layouts and layouts at rest at 390 with 4x, each at 1.75 times what it measured in round 130 (`MEASURED` in
   `tests/speed.mjs`), so a twofold regression fails; the known-bad `tests/fixtures/bad-speed-thrash.html` must fail them, on
