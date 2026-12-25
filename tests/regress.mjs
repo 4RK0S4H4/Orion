@@ -724,6 +724,65 @@ if (!FROM) {
     say(end.ev === '["s4-select","due",null,true,"true"]' && !end.open, `a radio item fires s4-select and closes the menu (${end.ev})`);
     await close();
   }
+  /* 8. the FAB is one shape at every size */
+  /* 9. a pressed toggle is a pick: in Mono the inverted neutral in every variant, with a seed the variant's own colors */
+  /* 11, 12. a short wordmark is a whole target, a figure keeps its width, and Mono's three states are three colors */
+  for (const mode of ['light', 'dark']) {
+    const V = ['', 'filled', 'tonal', 'elevated', 'outlined', 'text'], I = ['', 'filled', 'tonal', 'outlined'], at = (v) => (v ? ` data-variant="${v}"` : '');
+    const { page, close } = await make(`<main id="r" style="display:grid;gap:8px;justify-items:start">
+      ${['', 'm', 'l'].map((s) => `<button class="s4-fab" type="button" aria-label="Add"${s ? ` data-size="${s}"` : ''}><span class="s4-icon" data-icon="add"></span></button>`).join('')}
+      <div class="t">${V.map((v) => `<button class="s4-button" type="button" aria-pressed="true"${at(v)}>Follow</button>`).join('')}${I.map((v) => `<button class="s4-icon-button" type="button" aria-label="Save" aria-pressed="true"${at(v)}><span class="s4-icon" data-icon="tick"></span></button>`).join('')}</div>
+      <button class="s4-button" type="button" aria-pressed="true" disabled id="off">Follow</button>
+      <div id="g"><button class="s4-chip" data-type="filter" type="button" aria-pressed="true">Paid</button></div>
+      <div id="st"><span class="s4-status" data-tone="primary">Active</span><span class="s4-status" data-tone="success">Paid</span><span class="s4-status" data-tone="tertiary">Draft</span></div>
+      <figure id="fig"><img alt="" width="40" height="40"></figure><figure class="s4-chart" id="own" style="margin:3px"></figure>
+      <span id="pick" style="background:var(--md-sys-color-inverse-surface);color:var(--md-sys-color-inverse-on-surface)"></span></main>`, { colorScheme: mode });
+    const read = () => page.evaluate(() => {
+      const rgb = (v) => { const x = document.createElement('canvas').getContext('2d', { willReadFrequently: true }); x.fillStyle = v; x.fillRect(0, 0, 1, 1); return [...x.getImageData(0, 0, 1, 1).data].join(','); };
+      const c = (e) => { const s = getComputedStyle(e); return rgb(s.backgroundColor) + ' ' + rgb(s.color); }, q = (s) => [...document.querySelectorAll(s)];
+      const hue = (e) => { const x = document.createElement('canvas').getContext('2d', { willReadFrequently: true }); x.fillStyle = getComputedStyle(e).backgroundColor; x.fillRect(0, 0, 1, 1); const d = x.getImageData(0, 0, 1, 1).data; return Math.max(d[0], d[1], d[2]) - Math.min(d[0], d[1], d[2]); };
+      return { fab: q('.s4-fab').map((e) => { const r = parseFloat(getComputedStyle(e).borderTopLeftRadius); return r >= e.offsetHeight / 2 - 0.5 ? 'round' : r + 'px'; }), tog: q('.t > *').map(c), off: c(document.getElementById('off')), g: c(document.querySelector('#g > [aria-pressed="true"]')), pick: c(document.getElementById('pick')), hue: q('#st > *').map(hue), fig: getComputedStyle(document.getElementById('fig')).margin, own: getComputedStyle(document.getElementById('own')).marginLeft };
+    });
+    await page.waitForTimeout(400);
+    const m = await read();
+    say(new Set(m.fab).size === 1, `${mode}: the FAB is the same shape at 56, 80 and 96 (${m.fab.join(', ')})`);
+    const bad = [...V.map((v) => 'button ' + (v || 'default')), ...I.map((v) => 'icon button ' + (v || 'standard'))].filter((_, i) => m.tog[i] !== m.pick);
+    say(!bad.length && m.g === m.pick, `${mode}: in Mono a pressed toggle is the inverted neutral in every variant, as a picked chip is (${bad.join(', ') || 'all ten'}; the chip ${m.g}, a pick ${m.pick})`);
+    say(m.off !== m.pick, `${mode}: a disabled pressed toggle still reads disabled`);
+    say(m.hue[0] >= 12 && m.hue[1] >= 12 && m.hue[2] < 6, `${mode}: in Mono, in progress and done wear the fixed tints and a draft is gray (chroma ${m.hue.join(', ')})`);
+    say(m.fig === '0px' && m.own === '3px', `${mode}: a figure starts with no margin, and one an app sets stays (${m.fig}; ${m.own})`);
+    await page.evaluate(() => S4.theme({ seed: '#3b5bdb' })); await page.waitForTimeout(500);
+    const s = await read(), P = await page.evaluate(() => { const o = {}, d = document.createElement('i'); document.body.append(d); for (const k of ['primary', 'on-primary', 'secondary', 'on-secondary', 'inverse-surface', 'inverse-on-surface']) { d.style.color = `var(--md-sys-color-${k})`; const x = document.createElement('canvas').getContext('2d', { willReadFrequently: true }); x.fillStyle = getComputedStyle(d).color; x.fillRect(0, 0, 1, 1); o[k] = [...x.getImageData(0, 0, 1, 1).data].join(','); } d.remove(); return o; });
+    const want = [[0, 'primary'], [1, 'primary'], [2, 'secondary'], [4, 'inverse'], [7, 'primary'], [8, 'secondary'], [9, 'inverse']].filter(([i, k]) => s.tog[i] !== (k === 'inverse' ? P['inverse-surface'] + ' ' + P['inverse-on-surface'] : P[k] + ' ' + P['on-' + k]));
+    say(!want.length && s.tog[6].startsWith('0,0,0,0 '), `${mode}: with a seed a pressed toggle keeps its variant's colors (${want.map((x) => x.join(' ')).join(', ') || 'all'})`);
+    await close();
+  }
+  {
+    const { page, close } = await make('<header class="s4-site-header"><div class="s4-site-bar"><a class="s4-site-logo" href="#x">Io</a></div></header><main></main>', {}, 'orion.site.min', 'class="s4-site"');
+    const w = await page.evaluate(() => { const r = document.querySelector('.s4-site-logo').getBoundingClientRect(); return [r.width, r.height]; });
+    say(w[0] >= 44 && w[1] >= 44, `a two-letter wordmark is a 44px target (${w.map(Math.round).join(' x ')})`);
+    await close();
+  }
+
+  /* 10. one solid disc a month: today is quiet while another day is picked, and solid again when nothing or today is */
+  for (const seed of [null, '#3b5bdb']) {
+    const { page, close } = await make('<main style="inline-size:350px"><div class="s4-month" data-pick data-month="2026-11" data-today="2026-11-18" id="mo"></div></main>'); if (seed) { await page.evaluate((s) => S4.theme({ seed: s }), seed); await page.waitForTimeout(500); }
+    const disc = () => page.evaluate(() => { const a = (e) => { if (!e) return null; const x = document.createElement('canvas').getContext('2d'); x.fillStyle = getComputedStyle(e, '::after').backgroundColor; x.fillRect(0, 0, 1, 1); return x.getImageData(0, 0, 1, 1).data[3] / 255; }; return { today: a(document.querySelector('.s4-month-day[data-today]')), pick: a(document.querySelector('.s4-month-day[aria-pressed="true"]')) }; });
+    const rest = await disc();
+    await page.click('[data-date="2026-11-12"]'); await page.mouse.move(0, 0); await page.waitForTimeout(500); const other = await disc();
+    say(rest.today === 1 && other.pick === 1 && other.today > 0.05 && other.today < 0.3, `${seed ? 'with a seed' : 'in Mono'}: today is a pale disc while another day is picked (today ${rest.today}, then ${other.today?.toFixed(2)}, the pick ${other.pick})`);
+    await close();
+  }
+
+  /* 10. a landing page's header repeats the hero's action: one of the two is filled at a time */
+  for (const [t, sel] of [['landing', '#order'], ['site', '#contact']]) {
+    const c = await browser.newContext({ viewport: { width: 1280, height: 800 } }), page = await c.newPage();
+    await page.goto(`${ORIGIN}/templates/${t}.html`, { waitUntil: 'load' }); await page.waitForTimeout(600);
+    const looks = () => page.evaluate((s) => { const h = document.querySelector('.s4-site-header [data-keep]'), own = document.querySelector(`main a.s4-button[href="${s}"]`), b = own.getBoundingClientRect(); const rgb = (e) => { const x = document.createElement('canvas').getContext('2d'); x.fillStyle = getComputedStyle(e).backgroundColor; x.fillRect(0, 0, 1, 1); return x.getImageData(0, 0, 1, 1).data.join(); }; return { header: rgb(h), own: rgb(own), seen: b.bottom > h.closest('header').getBoundingClientRect().bottom && b.top < innerHeight }; }, sel);
+    const top = await looks(); await page.mouse.wheel(0, 2200); await page.waitForTimeout(1200); const down = await looks(); await page.mouse.wheel(0, -4000); await page.waitForTimeout(1200); const back = await looks();
+    say(top.seen && top.header !== top.own && !down.seen && down.header === down.own && back.header === top.header, `${t}: the header's button is tonal while the hero's own is on screen, filled once it is gone, and tonal again on the way back`);
+    await c.close();
+  }
 /*R151-MORE*/
 }
 

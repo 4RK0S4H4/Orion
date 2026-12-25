@@ -16,9 +16,8 @@
     --_icon: var(--s4-size-icon-small);
     --_radius-round: min(calc(var(--_h) / 2), var(--s4-shape-button));   /* fully round = half the height. A literal 9999px makes the press/toggle morph sit unseen until its last few percent, then snap, and in a connected group squashes the other corners */
     --_radius-square: var(--md-sys-shape-corner-medium);
-    --_radius: var(--_radius-round);   /* never var(--_radius-selected) where that reads --_radius: a cycle makes both invalid, and the corner 0 */
+    --_radius: var(--_radius-round);
     --_radius-pressed: var(--s4-shape-button-pressed);
-    --_radius-selected: var(--_radius-round);
     --_font: var(--md-sys-typescale-label-large-font);
     --_size: var(--md-sys-typescale-label-large-size);
     --_line: var(--md-sys-typescale-label-large-line-height);
@@ -40,8 +39,8 @@
     padding: max(0px, calc((var(--_h) - var(--_line)) / 2)) var(--_pad);
     border: 0;
     border-radius: var(--_radius);
-    background: var(--_bg);
-    color: var(--_fg);
+    background: var(--_press, var(--_bg));
+    color: var(--_on-press, var(--_fg));
     box-shadow: inset 0 0 0 1px var(--_outline), var(--_elevation);
     font-family: var(--_font);
     font-size: var(--_size);
@@ -122,7 +121,13 @@
      neutral pill a selected chip and a group's option are (0105, 0111), as outlined; not the accent's secondary tones */
   .s4-button[aria-pressed="false"]:where([data-variant="outlined"], [data-color="neutral"][data-variant="tonal"]) { --_bg: var(--md-sys-color-surface-container-highest); --_fg: var(--md-sys-color-on-surface-variant); }
   .s4-button[aria-pressed="true"]:where([data-variant="outlined"], [data-color="neutral"][data-variant="tonal"]) { --_bg: var(--md-sys-color-inverse-surface); --_fg: var(--md-sys-color-inverse-on-surface); }
-  .s4-button[aria-pressed="true"]:not([data-shape="square"]) { --_radius: var(--_radius-selected); }
+  /* a pressed toggle is a pick (decision 0141, GitHub #39): in Mono every variant wears the inverted neutral of a picked chip.
+     Mono alone sets --s4-color-current, so with a seed these two are invalid and the variant's own colors above stay.
+     A connected group paints its pick itself */
+  :is(.s4-button, .s4-icon-button)[aria-pressed="true"]:not(:disabled, [aria-disabled="true"], [data-connected] > *) {
+    --_press: color-mix(in srgb, var(--s4-color-current) 0%, var(--md-sys-color-inverse-surface));
+    --_on-press: color-mix(in srgb, var(--s4-color-current) 0%, var(--md-sys-color-inverse-on-surface));
+  }
 
   /* ---------- disabled (on-surface at 12% container, 38% content) ---------- */
   .s4-button.s4-button:is(:disabled, [aria-disabled="true"]) {   /* doubled class: beats every variant and toggle rule */
@@ -130,7 +135,7 @@
     --_fg: color-mix(in srgb, var(--md-sys-color-on-surface) calc(var(--md-sys-state-disabled-content-opacity) * 100%), transparent);
     --_elevation: var(--md-sys-elevation-level0);
   }
-  .s4-button.s4-button:is(:disabled, [aria-disabled="true"]):is([data-variant="text"]) { --_bg: transparent; }
+  .s4-button.s4-button:is(:disabled, [aria-disabled="true"])[data-variant="text"] { --_bg: transparent; }
 
   /* forced colors: outlines and fills are dropped by the browser, so draw a real border */
   @media (forced-colors: active) {

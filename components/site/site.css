@@ -86,7 +86,7 @@
     align-items: center;
     gap: var(--s4-space-2);
     min-block-size: var(--s4-size-touch-target);
-    min-inline-size: 0;
+    min-inline-size: var(--s4-size-touch-target);   /* a short name is still a whole target (decision 0141) */
     max-inline-size: 100%;               /* the bar wraps before it squeezes: the name keeps its whole width until it is alone on its line (issue 78), and only then does a word wider than the screen break */
     margin-inline-end: auto;
     color: var(--md-sys-color-on-surface);

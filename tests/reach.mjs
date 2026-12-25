@@ -9,6 +9,7 @@
      reflow    320 CSS px wide (400% zoom of a 1280 window): no sideways scroll
      longtext  very long words and sentences injected into labels, headlines, chips, buttons, cells, titles, values:
                nothing spills out of its container, nothing overlaps
+     figures   at eleven widths from 320 to 1920: no number is split across lines, nor a figure from its sign, currency or unit (decision 0141)
      forced    forced-colors: active: every interactive control keeps a visible boundary (border or outline); the words of every
                selected, current, pressed and checked part stand out from what is drawn behind them, and a bar with a value
                shows it, both read from a picture (decision 0141)
@@ -41,7 +42,7 @@ import { edgeAudit } from '../skill/orion/scripts/silent.mjs';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const arg = (n, d) => { const a = process.argv.find((x) => x.startsWith('--' + n + '=')); return a ? a.split('=')[1] : d; };
 const ONLY = arg('only', ''), WORKERS = +arg('workers', 4), SHOTS = arg('shots', '');
-const PASSES = arg('pass', 'rtl,print,zoom,reflow,reflowz,dirflip,long320,longtext,forced,contrast,motion,keys').split(',');
+const PASSES = arg('pass', 'rtl,print,zoom,reflow,reflowz,dirflip,long320,longtext,figures,forced,contrast,motion,keys').split(',');
 const BROWSER = arg('browser', 'chromium');
 if (!['chromium', 'webkit', 'firefox'].includes(BROWSER)) { console.error(`--browser=${BROWSER}: use chromium, webkit or firefox`); process.exit(2); }
 const FILE = arg('file', '');   /* run the named page(s) only (tests/checker.mjs proves a rule on a known-bad fixture this way) */
@@ -415,6 +416,22 @@ async function drawnAudit(page, add) {
   }
 }
 
+/* ---------- figures ---------- */
+/* a number is never split (decision 0141): no line break inside its digits anywhere, nor between a figure and its sign, currency or
+   unit, or a month and its day, in a place that shows figures */
+function figuresAudit() {
+  const out = new Set(), w = document.createTreeWalker(document.body, 4); let n;
+  while ((n = w.nextNode())) {
+    const e = n.parentElement; if (!/\d/.test(n.data) || !e.getClientRects().length || e.closest('.s4-code, pre, code, .s4-copy, [data-s4-rolling], svg')) continue;
+    const fig = e.closest('.s4-num, .s4-amount, .s4-stat, dd, td, time, .s4-list-trailing, .s4-list-amount, [class*="amount"], [class*="num"]');
+    for (const m of n.data.matchAll(fig ? /[+\u2212-]?\s?[$€£¥]?\d(?:[\d.,:\u2009]*\d)?(?:\s?(?:%|°[CF]?|[AP]M|[kMG]?B|km|kg|g|mg|m|cm|mm|ml|L|h|min|s|px|pt|x)\b)?|\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\s\d{1,2}\b/g : /[+\u2212-]?\s?[$€£¥]?\d(?:[\d.,:]*\d)?/g)) {
+      const r = document.createRange(); r.setStart(n, m.index + (m[0].match(/^\s/) ? 1 : 0)); r.setEnd(n, m.index + m[0].length);
+      const tops = [...r.getClientRects()].filter((x) => x.width > 0.5).map((x) => x.top); if (tops.length > 1 && Math.max(...tops) - Math.min(...tops) > 4) out.add(`"${m[0]}" in ${e.className || e.tagName}${fig && fig !== e ? ' of ' + (fig.className || fig.tagName) : ''}`);
+    }
+  }
+  return [...out];
+}
+
 /* ---------- motion ---------- */
 function motionAudit() {
   const out = [], seen = new Set();
@@ -650,6 +667,17 @@ async function runOneTimed(browser, pass, rel, mode) {
       if (!(await page.evaluate(() => matchMedia('(prefers-contrast: more)').matches))) add('contrast: the browser did not report prefers-contrast: more');
       (await page.evaluate(edgeAudit)).forEach((m) => add('contrast: ' + m));
       await overlays(page, () => {}, false, async (id) => { (await page.evaluate(edgeAudit)).forEach((m) => add(`contrast: with "${id}" open: ${m}`)); });
+    } else if (pass === 'figures') {
+      for (const w of [320, 390, 600, 768, 900, 1024, 1200, 1280, 1440, 1520, 1920]) {
+        await page.setViewportSize({ width: w, height: 900 }); await page.waitForTimeout(120);
+        const run = async (v) => { (await page.evaluate(figuresAudit)).slice(0, 5).forEach((m) => add(`figures: ${v ? `[${v}] ` : ''}split across lines at ${w}: ${m}`)); };
+        /* the views by hand, not by their navigation: this looks at widths, and eachView's switches would cost minutes */
+        const views = isApp(rel) ? await page.evaluate(() => [...document.querySelectorAll('.s4-view[data-view]')].filter((x) => !x.parentElement.closest('.s4-view')).map((x) => [x.dataset.view, x.hidden])) : [];
+        if (!views.length) await run(null);
+        const only = (n) => page.evaluate((n) => document.querySelectorAll('.s4-view[data-view]').forEach((x) => { x.hidden = x.dataset.view !== n; }), n);
+        for (const [n] of views) { await only(n); await run(n); }
+        if (views.length) await only(views.find((x) => !x[1])[0]);
+      }
     } else if (pass === 'motion') {
       await quiet(page);
       (await page.evaluate(motionAudit)).forEach(add);
@@ -665,7 +693,7 @@ async function runOneTimed(browser, pass, rel, mode) {
 
 const jobs = [];
 for (const pass of PASSES) for (const rel of targets) {
-  if (pass === 'print' || pass === 'reflow' || pass === 'dirflip' || pass === 'long320') { jobs.push([pass, rel, MODES[0]]); continue; }
+  if (pass === 'print' || pass === 'reflow' || pass === 'dirflip' || pass === 'long320' || pass === 'figures') { jobs.push([pass, rel, MODES[0]]); continue; }
   if (pass === 'reflowz') { jobs.push([pass, rel, { key: 'rem' }], [pass, rel, { key: 'x2' }]); continue; }
   if (pass === 'forced' || pass === 'motion' || pass === 'contrast') { jobs.push([pass, rel, MODES[isApp(rel) ? 0 : 1]]); continue; }
   for (const mode of MODES) { if (pass === 'keys' && !isApp(rel) && mode.phone) continue; jobs.push([pass, rel, mode]); }

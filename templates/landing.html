@@ -25,7 +25,7 @@
 <link rel="canonical" href="https://example.com/">
 <script>(function (k) { try { var t = JSON.parse(localStorage.getItem(k) || 'null'); if (t && t.mode && t.mode !== 'system') document.documentElement.dataset.theme = t.mode; } catch (e) {} })('sprig-site-theme');</script>
 <link rel="preload" href="../components/assets/inter-site.woff2?v=0c4bcb2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../components/orion.site.min.css?v=18bffce">
+<link rel="stylesheet" href="../components/orion.site.min.css?v=c8afa59">
 <link rel="stylesheet" href="brand/landing.css?v=79b5802">
 <style>
   /* ---------- Sprig's own pieces: drawings, the anatomy, steps, the plant matcher, the pack picker ---------- */
@@ -176,7 +176,7 @@
     </nav>
     <div class="s4-site-actions">
       <a class="s4-button" data-variant="text" data-color="neutral" href="#account">Your Plants</a>
-      <a class="s4-button" href="#order" data-keep>Pre-Order</a>
+      <a class="s4-button" data-variant="tonal" href="#order" data-keep>Pre-Order</a>
       <button class="s4-icon-button s4-site-menu-button" type="button" aria-label="Menu"><span class="s4-icon" data-icon="menu"></span></button>
     </div>
   </div>
@@ -487,6 +487,11 @@
 addEventListener('DOMContentLoaded', function () {
   /* Sprig's brand: tinted from a leaf green, rounded display face, lively motion (decisions 0052, 0055, 0056) */
   S4.theme.restore('sprig-site-theme', { mode: 'system', seed: '#4c7a2a', surfaces: 'tinted', display: 'rounded', energy: 'lively' }, { only: ['mode'] });
+
+  /* one filled action on the screen: the header's copy of the hero's action is tonal while the hero's own can be seen, and
+     fills once it has scrolled under the header (decision 0141) */
+  var copy = document.querySelector('.s4-site-header [data-keep]'), own = document.querySelector('main a.s4-button[href="' + copy.getAttribute('href') + '"]');
+  new IntersectionObserver(function (seen) { copy.dataset.variant = seen[seen.length - 1].isIntersecting ? 'tonal' : 'filled'; }, { rootMargin: '-' + copy.closest('header').offsetHeight + 'px 0px 0px' }).observe(own);
 
   /* the plant matcher: the chosen plant's care card and phone screen change in place (no new page, no dialog) */
   var PLANTS = {

@@ -76,7 +76,7 @@
   .tl-up-amt[data-in] { color: var(--s4-color-success); }
   .tl-soon { display: flex; flex-direction: column; }
   .tl-soon > .tl-up-total { margin-block-start: auto; }   /* the thirty-day sum closes the pane, however tall the column */
-  .tl-up-total { display: grid; grid-template-columns: repeat(3, minmax(0, max-content)); gap: var(--s4-space-3) var(--s4-space-8); margin: 0; padding-block-start: var(--s4-space-4); }
+  .tl-up-total { display: flex; flex-wrap: wrap; gap: var(--s4-space-3) var(--s4-space-8); margin: 0; padding-block-start: var(--s4-space-4); }
   .tl-up-total > div { display: flex; flex-direction: column; gap: calc(var(--s4-space-1) / 2); }
   .tl-up-total dt { color: var(--md-sys-color-on-surface-variant); font-size: var(--md-sys-typescale-label-medium-size); line-height: var(--md-sys-typescale-label-medium-line-height); }
   .tl-up-total dd { margin: 0; font-variant-numeric: tabular-nums; font-size: var(--md-sys-typescale-title-medium-size); line-height: var(--md-sys-typescale-title-medium-line-height); font-weight: var(--md-sys-typescale-title-medium-weight); }
@@ -202,9 +202,9 @@
               <li><span class="tl-up-date">Fri, Dec 18</span><span class="tl-up-name">Payroll</span><span class="tl-up-amt">−$8,600</span></li>
             </ol>
             <dl class="tl-up-total">
-              <div><dt>In</dt><dd>+$11,520</dd></div>
-              <div><dt>Out</dt><dd>−$20,550</dd></div>
-              <div><dt>Net</dt><dd>−$9,030</dd></div>
+              <div><dt>In</dt><dd class="s4-num">+$11,520</dd></div>
+              <div><dt>Out</dt><dd class="s4-num">−$20,550</dd></div>
+              <div><dt>Net</dt><dd class="s4-num">−$9,030</dd></div>
             </dl>
           </section>
         </div>

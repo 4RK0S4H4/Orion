@@ -60,7 +60,6 @@
     --_r: min(calc(var(--_h) / 2), var(--s4-shape-control));
     --_radius: var(--_r);
     --_radius-pressed: var(--_r);                                           /* press-to-square never inside a rounded container (0043) */
-    --_radius-selected: var(--_r);
     --_radius-round: var(--_r);
     --_radius-square: var(--_r);
     --_bg: transparent;

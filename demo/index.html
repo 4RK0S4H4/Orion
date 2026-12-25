@@ -9,7 +9,7 @@
 (function (k) { try { var t = JSON.parse(localStorage.getItem(k) || 'null'); if (t && t.mode && t.mode !== 'system') document.documentElement.dataset.theme = t.mode; } catch (e) {} })('orion-showcase-theme');
 </script>
 <link rel="preload" href="inter-variable.woff2?v=2edaa7b" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="orion.min.css?v=739b29f">
+<link rel="stylesheet" href="orion.min.css?v=5e84516">
 <link rel="stylesheet" href="demo.css">
 </head>
 <body>
@@ -275,8 +275,8 @@
               </div>
               <div class="s4-row">
                 <span class="s4-status">Neutral</span>
-                <span class="s4-status" data-tone="primary">Active</span>
-                <span class="s4-status" data-tone="secondary">In Review</span>
+                <span class="s4-status" data-tone="success">Done</span>
+                <span class="s4-status" data-tone="primary">In Review</span>
                 <span class="s4-status" data-tone="tertiary">Draft</span>
                 <span class="s4-status" data-tone="error" data-dot>Failed</span>
               </div>
