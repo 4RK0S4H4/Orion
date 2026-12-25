@@ -1095,6 +1095,37 @@ if (!LOOK) {
     say(!lost.length && min.size < src.size && starts.length > 0, `private names are short in orion.min.css (${src.size} to ${min.size} written out), and none a script or a template uses is lost${lost.length ? ': ' + lost.join(', ') : ''}`); }
 }
 
+/* ---- round 152 (3.0), decision 0144: the rail stands where it will stay from the first paint ---- */
+{
+  console.log('round 152: a wide app\'s content does not slide sideways as the page loads');
+  /* seen in CI (2026-12-25, templates/gallery.html, main's left edge 234 then 240): the rail opened from 72 to 240 after the first
+     paint. The scripts are held back until the page has drawn itself without them, as on a first visit: no runner is too fast to see it */
+  for (const [file, want] of [['gallery', 240], ['dashboard', 240], ['data-table', 240], ['kanban', 72]]) {
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } }), page = await ctx.newPage();
+    let let_go; const held = new Promise((r) => { let_go = r; });
+    await page.route(/\.js(\?|$)/, async (r) => { await held; await r.continue().catch(() => {}); });
+    await page.addInitScript(() => { const seen = window.__edges = []; const look = () => { const m = document.querySelector('.s4-app-body'); if (m) { const x = m.getBoundingClientRect().left; if (seen[seen.length - 1] !== x) seen.push(x); } requestAnimationFrame(look); }; look(); });
+    page.goto(`${ORIGIN}/templates/${file}.html`).catch(() => {});
+    await Q.until(page, () => window.__edges && window.__edges.length && performance.getEntriesByName('first-contentful-paint').length > 0, null, 20000);
+    let_go(); await page.waitForLoadState('load'); await Q.ready(page);
+    const edges = await page.evaluate(() => window.__edges);
+    say(edges.join() === String(want), `${file}: beside the rail the content stands at ${want} from the first paint on (${edges.map((x) => Math.round(x)).join(' > ')})`);
+    if (file === 'gallery') {
+      /* an app that is not shown (a closed tab, a hidden frame; Playwright's full-page picture makes the window 1px wide for a moment)
+         has no width, which says nothing about room: the rail stays as it was, with nothing to spring back from */
+      await page.evaluate(() => { window.__edges.length = 0; window.__flips = 0; const rail = document.querySelector('.s4-nav-rail'); new MutationObserver((l) => { window.__flips += l.length; }).observe(rail, { attributes: true, attributeFilter: ['data-expanded'] }); document.body.style.display = 'none'; });
+      await Q.frame(page, 3); await page.evaluate(() => { document.body.style.display = ''; }); await Q.quiet(page);
+      const flips = await page.evaluate(() => window.__flips);
+      say(flips === 0, `hidden and shown again, the rail never folds (${flips} changes)`);
+      /* and its Morph is not gone with the rest: a person's click still moves the edge through the widths between */
+      await page.evaluate(() => { window.__edges.length = 0; }); await page.click('[data-rail-toggle]'); await Q.quiet(page);
+      const moved = await page.evaluate(() => window.__edges.length);
+      say(moved > 3, `the toggle still moves the edge with Morph (${moved} widths on the way)`);
+    }
+    await ctx.close();
+  }
+}
+
 await browser.close(); server.close();
 if (fails.length) { console.error(`\n${fails.length} failed:\n- ${fails.join('\n- ')}`); process.exit(1); }
 console.log('\nregress: ok');

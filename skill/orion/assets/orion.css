@@ -4430,8 +4430,13 @@
     color: var(--md-sys-color-on-surface-variant);
     transition: inline-size var(--s4-motion-morph-calm);
   }
-  .s4-nav-rail[data-expanded] { --_w: var(--s4-nav-rail-expanded-width, var(--s4-size-nav-rail-expanded)); }
   .s4-nav-rail[data-resizing] { transition: none; }
+  .s4-nav-rail[data-expanded] { --_w: var(--_xw); }
+  /* until the script has said where the rail starts, a wide app keeps the open rail's width free, so nothing slides sideways
+     as the page loads (nav-rail.js; an app whose rail starts collapsed says so: data-rail="collapsed" or data-expand="off") */
+  @container s4-app (width >= 1200px) {
+    .s4-nav-rail:not([data-s4-rail], [data-expand="off"], [data-rail="collapsed"] *) { --_w: var(--_xw); }
+  }
   /* issue 70: while the edge moves (data-s4-moving), the contents keep the expanded layout and the edge clips them:
      labels never reflow mid-motion, they fade */
   /* round 0067: the rows and the sliding highlight shrink with the edge, so their pills stay round; what a row holds
@@ -4608,7 +4613,6 @@
   .s4-nav-rail .s4-tree { --_pad: calc((var(--_row) - var(--s4-size-icon)) / 2 - var(--s4-size-icon-small) + var(--s4-space-1)); }
   /* it fades with the labels (State) as the rail collapses and expands, and steps out once a collapse has arrived */
   .s4-nav-rail .s4-tree { transition: opacity var(--s4-motion-state); }
-  .s4-nav-rail:not([data-expanded]) .s4-tree { opacity: 0; }
   .s4-nav-rail:not([data-expanded], [data-s4-moving]) .s4-tree { display: none; }
   @starting-style { .s4-nav-rail[data-s4-moving] .s4-tree { opacity: 0; } }
   /* one accent fill per region (0068): a tree's selection in the rail is the rows' strong neutral (tree.css, decision 0124) */
@@ -4637,7 +4641,7 @@
   .s4-nav-rail .s4-fab > :not(.s4-icon) {
     transition: opacity var(--s4-motion-state);
   }
-  .s4-nav-rail:not([data-expanded]) :is(.s4-nav-label, .s4-nav-rail-title, .s4-fab > :not(.s4-icon)) { opacity: 0; }
+  .s4-nav-rail:not([data-expanded]) :is(.s4-nav-label, .s4-nav-rail-title, .s4-fab > :not(.s4-icon), .s4-tree) { opacity: 0; }
   /* collapsed, a section title is a 16dp gap (its line, no padding). Its padding opens and closes with the edge (Morph, its
      transition is on .s4-nav-rail-title above), so
      the rows under it glide with the rail instead of jumping when it starts to expand or once a collapse has arrived

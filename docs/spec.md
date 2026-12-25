@@ -672,6 +672,8 @@ Do, then offer Undo, instead of "Are you sure?".
 - No hover halos: controls answer in place. [0043]
 
 ### Navigation and shell (app, layout, page, top-app-bar, nav-bar, nav-rail, tabs, toolbar, search, desktop, menubar, doc-tabs, statusbar, commands, breadcrumbs, pagination, stepper)
+- **A page stands where it will stay from its first paint:** from 1200 an app keeps the open rail's width free before its script runs, and the
+  rail's first answer is no move. An app whose rail starts collapsed there says so in its markup (`data-rail="collapsed"`). [0144]
 - The rail is rows with a hamburger and a solid main action; its items scroll between a fixed header and footer. [0043, 0086]
   Collapsed, a section title is a 16dp gap; its padding opens and closes with the edge (Morph), so the rows under it glide
   and never jump when the rail starts to expand or once a collapse has arrived; the mid-motion pass fails a `row jump`. [0115]
