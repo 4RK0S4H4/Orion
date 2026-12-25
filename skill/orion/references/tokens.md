@@ -22,7 +22,7 @@ Light values are shown; a second value is dark mode. Color roles also change wit
 | `--md-sys-color-on-tertiary-container` | #ffffff | #000000 |  |
 | `--md-sys-color-error` | #ba1a1a | #ff8983 | Errors and destructive actions. |
 | `--md-sys-color-on-error` | #ffffff | #410004 |  |
-| `--md-sys-color-error-container` | #ffdad6 | #4a1719 |  |
+| `--md-sys-color-error-container` | #ffdad6 | #5c1d1f |  |
 | `--md-sys-color-on-error-container` | #410002 | #ffdad7 |  |
 | `--md-sys-color-background` | #ffffff | #0e0e0e |  |
 | `--md-sys-color-on-background` | #171717 | #ededed |  |

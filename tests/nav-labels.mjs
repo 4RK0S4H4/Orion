@@ -159,7 +159,7 @@ for (const [scheme, seed] of [['light', 'green'], ['dark', 'green'], ['light', n
       duo: parseFloat(cs(copy.querySelector('.s4-icon')).getPropertyValue('--s4-icon-duo-opacity')), duoParts: copy.querySelectorAll('.s4-icon svg [opacity]').length,
       duoPainted: copy.querySelector('.s4-icon svg [opacity]') ? parseFloat(cs(copy.querySelector('.s4-icon svg [opacity]')).opacity) : null };
   }, { sel: BAR, PILL });
-  const rgb = (s) => s.match(/[\d.]+/g).slice(0, 3).map(Number), lum = (c) => { const v = c.map((x) => { x /= 255; return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
+  const rgb = (s) => s.match(/[\d.]+/g).slice(0, 3).map((v) => v * (/^color\(/.test(s) ? 255 : 1)), lum = (c) => { const v = c.map((x) => { x /= 255; return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
   const ratio = (a, b) => { const x = lum(rgb(a)), y = lum(rgb(b)); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
   const spread = (s) => { const v = rgb(s); return Math.max(...v) - Math.min(...v); };
   expect(c.on === c.off && c.onIcon === c.offIcon && !c.late, `${scheme}: the current destination's own label and icon are the others' color, nothing waits to change color`, c);

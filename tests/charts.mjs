@@ -51,7 +51,7 @@ async function open(opts = {}) {
 /* in the page: contrast and colors */
 const LIB = () => {
   window.__c = {
-    rgb(s) { const m = String(s).match(/[\d.]+/g); return m ? m.slice(0, 3).map(Number) : [0, 0, 0]; },
+    rgb(s) { const m = String(s).match(/[\d.]+/g); return m ? m.slice(0, 3).map((v) => v * (/^color\(/.test(s) ? 255 : 1)) : [0, 0, 0]; },
     lum(c) { const v = c.map((x) => { x /= 255; return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; },
     ratio(a, b) { const x = this.lum(this.rgb(a)), y = this.lum(this.rgb(b)); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); },
     ground(el) { while (el && el !== document.documentElement) { const b = getComputedStyle(el).backgroundColor; if (b && !/rgba\(0, 0, 0, 0\)|transparent/.test(b)) return b; el = el.parentElement; } return getComputedStyle(document.body).backgroundColor; },

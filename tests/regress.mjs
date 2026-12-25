@@ -191,7 +191,7 @@ if (!FROM) {
 
 if (!FROM) {
   console.log('round 127: site theme buttons, button corners, rows');
-  const lum = (c) => { const m = String(c).match(/[\d.]+/g).slice(0, 3).map(Number).map((x) => { x /= 255; return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }); return 0.2126 * m[0] + 0.7152 * m[1] + 0.0722 * m[2]; };
+  const lum = (c) => { const m = String(c).match(/[\d.]+/g).slice(0, 3).map((x) => x * (/^color\(/.test(c) ? 255 : 1)).map((x) => { x /= 255; return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }); return 0.2126 * m[0] + 0.7152 * m[1] + 0.0722 * m[2]; };
   for (const t of ['landing', 'blog', 'docs', 'pricing', 'site', 'settings']) {
     const ctx = await browser.newContext({ viewport: { width: 500, height: 900 }, colorScheme: 'light' }), page = await ctx.newPage();
     await Q.arm(page); await page.goto(`${ORIGIN}/templates/${t}.html`); await Q.ready(page);
@@ -260,7 +260,7 @@ if (!FROM) {
 if (!FROM) {
   /* round 132 (GitHub #38): the review's visual fixes, measured in the Showcase (demo) and the templates */
   console.log('round 132: stepper dot, presence dot, small icons, badge room, nav highlight room');
-  const ratioOf = (a, b) => { const L = (c) => { const m = String(c).match(/[\d.]+/g).slice(0, 3).map(Number).map((x) => { x /= 255; return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }); return 0.2126 * m[0] + 0.7152 * m[1] + 0.0722 * m[2]; }; const x = L(a), y = L(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+  const ratioOf = (a, b) => { const L = (c) => { const m = String(c).match(/[\d.]+/g).slice(0, 3).map((x) => x * (/^color\(/.test(c) ? 255 : 1)).map((x) => { x /= 255; return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }); return 0.2126 * m[0] + 0.7152 * m[1] + 0.0722 * m[2]; }; const x = L(a), y = L(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
   for (const [scheme, seed] of [['light', null], ['dark', null], ['light', 'blue'], ['dark', 'blue']]) {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, colorScheme: scheme }), page = await ctx.newPage();
     await Q.arm(page); await page.goto(`${ORIGIN}/demo/index.html`); await Q.ready(page);
@@ -384,7 +384,7 @@ if (!FROM) {
       cur: role('var(--s4-color-current)'), nav: role('var(--s4-color-nav-selected)'), inv: role('var(--md-sys-color-inverse-surface)'), primary: role('var(--md-sys-color-primary)'),
       set: getComputedStyle(document.documentElement).getPropertyValue('--s4-color-current').trim() };
   });
-  const rgb = (s) => s.match(/[\d.]+/g).slice(0, 3).map(Number), lum = (c) => { const v = c.map((x) => { x /= 255; return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
+  const rgb = (s) => s.match(/[\d.]+/g).slice(0, 3).map((v) => v * (/^color\(/.test(s) ? 255 : 1)), lum = (c) => { const v = c.map((x) => { x /= 255; return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
   const ratio = (a, b) => { const x = lum(rgb(a)), y = lum(rgb(b)); return ((Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05)).toFixed(2); };
   for (const scheme of ['light', 'dark']) {
     await page.emulateMedia({ colorScheme: scheme });
@@ -555,7 +555,7 @@ if (!FROM) {
     say(p.pressed === 'true' && JSON.stringify(p.sel) === '["2026-12-08"]' && p.xmas === 'false', `a tapped day is picked and stays picked; a disabled day does nothing (${JSON.stringify(p.sel)})`);
     say(p.disc === inv && p.fg === invOn, `the picked day is the inverted neutral (${p.disc} on ${p.fg}; inverse-surface ${inv})`);
     const cur = await role(page, 'var(--s4-color-current)');
-    const lum = (c) => { const v = c.match(/[\d.]+/g).slice(0, 3).map((x) => { x /= 255; return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
+    const lum = (c) => { const v = c.match(/[\d.]+/g).slice(0, 3).map((x) => { if (!/^color\(/.test(c)) x /= 255; return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
     const apart = ((Math.max(lum(today), lum(inv)) + 0.05) / (Math.min(lum(today), lum(inv)) + 0.05)).toFixed(2);
     say(today === cur && +apart >= 1.5, `in Mono a picking month's today is the where-you-are gray (${today}, --s4-color-current ${cur}), ${apart}:1 from the pick (1.5 needed, decision 0130)`);
     const quiet = +((await todayBg()).match(/([\d.]+)\)$/) || [])[1]; say(quiet > 0.05 && quiet < 0.3, `and once another day is picked it is a pale disc (opacity ${quiet}; decision 0141)`);
@@ -862,7 +862,7 @@ if (!LOOK) {
       const t = document.createElement('div'); t.className = 's4-stack';
       const bits = `<div class="s4-search"><input class="s4-search-input" aria-label="a"></div><div class="s4-text-field"><label for="z1">B</label><input id="z1"></div>
         <button class="s4-chip" type="button">C</button><button class="s4-button" data-variant="tonal" data-color="neutral" type="button">D</button><button class="s4-button" data-variant="elevated" type="button">E</button>
-        <div class="s4-skeleton" style="inline-size:9rem;block-size:2rem"></div><span class="s4-status">F</span><span class="s4-status" data-tone="primary">F</span><div class="s4-code"><pre><code>G</code></pre></div>
+        <div class="s4-skeleton" style="inline-size:9rem;block-size:2rem"></div><span class="s4-status">F</span>${['primary', 'error', 'success', 'warning', 'info'].map((c) => `<span class="s4-status" data-tone="${c}">F</span>`).join('')}<div class="s4-code"><pre><code>G</code></pre></div>
         <div class="s4-accordion"><details class="s4-accordion-item" open><summary>H</summary><div class="s4-accordion-body">I</div></details></div>
         <section class="s4-lane"><header class="s4-lane-head"><h3 class="s4-lane-title">J</h3><span class="s4-lane-count">2</span></header></section>`;
       const rows = `<ul class="s4-list" data-style="segmented"><li><div class="s4-list-item" data-at="row"><span class="s4-avatar">K</span><span class="s4-status">L</span><button class="s4-chip" type="button">M</button><button class="s4-button" data-variant="tonal" data-color="neutral" type="button">N</button></div></li></ul>`;

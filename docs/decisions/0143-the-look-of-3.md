@@ -28,6 +28,8 @@ rounding. To make room:
 - **The grays of chips, tags, fields and avatars step up from the card**, not from the page. A tag had the card's own tone (1.01:1).
 - **Rows inside a card are a step under it**, as in light mode. A lighter row had the tone of the avatar on it.
 - **The rail, the bars and a window's frame stay #1e1e1e**, between the page and the cards.
+- **The dark error container is a step lighter** (#5c1d1f, was #4a1719). It had exactly a card's lightness (1.00:1), so without its hue a red button or tag
+  had no shape; now 1.16:1, as the success and warning ones are.
 - With high contrast the cards lift 6.7% instead of 11.7%, since the text there is white already.
 
 ## Section headings
