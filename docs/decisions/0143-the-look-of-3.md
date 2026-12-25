@@ -10,7 +10,7 @@
 | The open row and picked rows | A | The row open beside its details is inverted: dark in light mode, light in the dark. Several picked at once stay a quieter tone. |
 | Icons | B | They stay filled and two-tone, as today. |
 | Empty checkboxes and radios | B, with a note | A pale patch, no ring. The owner: "I do agree circle maybe needs a dot, or something to stand out." |
-| Desktop windows | A | The content is a rounded sheet inside the window's frame. |
+| Desktop windows | A | The content is a rounded sheet inside the window's frame: a white sheet in a gray frame in light mode, with light gray cards on it. That is what the lab showed, and the owner confirmed on 2026-12-25 that this answers it for AP too, whose own version had white cards on a gray sheet. Don't ask again. |
 
 ## How the note on radios is read
 
