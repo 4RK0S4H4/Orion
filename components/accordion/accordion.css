@@ -6,7 +6,7 @@
      </details>
      …
    </div>
-   Items are filled rounded rows 2dp apart (surface-container-low); the open one rises to surface-container. Give every
+   Items are filled rounded rows 2dp apart (surface-container-low); the open one steps toward the text. Give every
    <details> the same name="…" for "only one open at a time". Decision 0042: the section opens and closes on the calm
    reveal spring (accordion.js animates the body's height; without JS it just opens), its text fades in just behind, and
    the chevron's two arms swing at their joint (Bend, issue 191: base.css .s4-arms), never a flip or a spin. */
@@ -19,7 +19,7 @@
     color: var(--md-sys-color-on-surface);
     overflow: clip;
   }
-  .s4-accordion-item[open] { --_bg: var(--md-sys-color-surface-container); }
+  .s4-accordion-item[open] { --_bg: color-mix(in srgb, var(--md-sys-color-on-surface) 3%, var(--md-sys-color-surface-container-low)); }
   .s4-accordion-item > summary {
     position: relative;
     isolation: isolate;

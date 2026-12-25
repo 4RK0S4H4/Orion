@@ -123,7 +123,7 @@
   }
   .s4-switch:has(> input:disabled:checked) {
     --_track: color-mix(in srgb, var(--md-sys-color-on-surface) calc(var(--md-sys-state-disabled-container-opacity) * 100%), transparent);
-    --_handle: var(--md-sys-color-surface);
+    --_handle: var(--md-sys-color-surface-container-lowest);
     --_icon-color: color-mix(in srgb, var(--md-sys-color-on-surface) calc(var(--md-sys-state-disabled-content-opacity) * 100%), transparent);
   }
 

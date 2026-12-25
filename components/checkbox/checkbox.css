@@ -109,7 +109,7 @@
   }
   .s4-checkbox:has(> input:disabled:is(:checked, :indeterminate)) {
     --_fill: color-mix(in srgb, var(--md-sys-color-on-surface) calc(var(--md-sys-state-disabled-content-opacity) * 100%), transparent);
-    --_mark: var(--md-sys-color-surface);
+    --_mark: var(--md-sys-color-surface-container-lowest);
   }
 
   @media (forced-colors: active) {

@@ -13,6 +13,18 @@
    .s4-app is a size container named s4-app: window classes are container queries, so the shell also works in a frame.
    Public knobs: --s4-content-max (content width cap), and --s4-app-inset-bottom (read it to float something above the
    nav bar, e.g. a FAB or a floating toolbar). */
+@layer s4.tokens {
+  /* a plain region inside a soft page: the page's white and its light gray again, worked out from the roles that never move */
+  :where([data-page="plain"]:not(:root), [data-page="plain"]:not(:root) :is([data-theme], [data-gray], [data-accent])) {
+    --md-sys-color-surface: light-dark(var(--md-sys-color-surface-container-lowest), var(--md-sys-color-surface-dim));
+    --md-sys-color-surface-container-low: color-mix(in srgb, var(--md-sys-color-surface-container) 62%, var(--md-sys-color-surface));
+    --_card: initial;
+    --_field: initial;
+    --_field-on: initial;
+    --_s4-sel: initial;
+    background-color: var(--md-sys-color-surface);
+  }
+}
 @layer s4.components {
   /* the page keeps its scrollbar's room (decision 0127), so a view that grows past the window never shifts the shell 15px
      sideways on Windows or Linux; only with a pointer (a touch screen's scrollbars overlay and take none), never in a desktop

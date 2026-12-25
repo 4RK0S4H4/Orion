@@ -19,6 +19,6 @@
      container keeps working) */
   :where([data-buttons="tonal"]) .s4-button:not([aria-pressed]) { --_app-button-bg: var(--md-sys-color-secondary-container); --_app-button-fg: var(--md-sys-color-on-secondary-container); }
   :where([data-buttons="filled"]) .s4-button { --_app-button-bg: var(--md-sys-color-primary); --_app-button-fg: var(--md-sys-color-on-primary); }
-  :where([data-cards="filled"]) .s4-card { --_app-card-bg: var(--md-sys-color-surface-container-highest); }
+  :where([data-cards="filled"]) .s4-card { --_app-card-bg: var(--_card, var(--md-sys-color-surface-container-highest)); }
   :where([data-cards="elevated"]) .s4-card { --_app-card-bg: var(--md-sys-color-surface-container-low); }
 }

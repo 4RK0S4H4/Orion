@@ -18,7 +18,7 @@
   .s4-tabs {
     /* decision 0113: about a third of the text color in light, a quarter in dark (where the same share stands further from the
        page): 2:1 or more from a page or pane, the on-surface label 7:1 or more on it */
-    --_pill: light-dark(color-mix(in srgb, var(--md-sys-color-on-surface) 34%, transparent), color-mix(in srgb, var(--md-sys-color-on-surface) 25%, transparent));
+    --_pill: light-dark(color-mix(in srgb, var(--md-sys-color-on-surface) 34%, transparent), color-mix(in srgb, var(--md-sys-color-on-surface) var(--_pick-share, 25%), transparent));
     --_pill-fg: var(--md-sys-color-on-surface);
     --_th: var(--s4-size-button);                              /* the tab (and indicator) height */
     position: relative;

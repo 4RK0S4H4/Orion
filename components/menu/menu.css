@@ -76,7 +76,7 @@
   /* selected (radio or checkbox items): the strong neutral of a selected tab or row, words a step heavier, filling in with
      State like every row (decision 0124; it changed at once before, against 0093); on glass (a menu always is) solid, the inverted neutral,
      --_pick and --_pick-on from glass.css (decision 0125) */
-  .s4-menu-item[aria-checked="true"] { background: var(--_pick, light-dark(color-mix(in srgb, var(--md-sys-color-on-surface) 34%, transparent), color-mix(in srgb, var(--md-sys-color-on-surface) 25%, transparent))); color: var(--_pick-on, var(--md-sys-color-on-surface)); font-weight: var(--md-sys-typescale-emphasized-label-large-weight); --s4-focus-ring-color: var(--_pick-on, var(--md-sys-color-on-surface)); }
+  .s4-menu-item[aria-checked="true"] { background: var(--_pick, light-dark(color-mix(in srgb, var(--md-sys-color-on-surface) 34%, transparent), color-mix(in srgb, var(--md-sys-color-on-surface) var(--_pick-share, 25%), transparent))); color: var(--_pick-on, var(--md-sys-color-on-surface)); font-weight: var(--md-sys-typescale-emphasized-label-large-weight); --s4-focus-ring-color: var(--_pick-on, var(--md-sys-color-on-surface)); }
   .s4-menu-item[aria-checked="true"] :is(.s4-icon, .s4-menu-item-supporting, .s4-menu-item-trailing) { color: inherit; }
   .s4-menu-item:is(:disabled, [aria-disabled="true"]) { color: color-mix(in srgb, var(--md-sys-color-on-surface) calc(var(--md-sys-state-disabled-content-opacity) * 100%), transparent); }
   .s4-menu-item[aria-checked="true"]:not([data-check]):is(:disabled, [aria-disabled="true"]) { color: color-mix(in srgb, var(--_pick-on, var(--md-sys-color-on-surface)) calc(var(--md-sys-state-disabled-content-opacity) * 100%), transparent); }

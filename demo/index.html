@@ -9,7 +9,7 @@
 (function (k) { try { var t = JSON.parse(localStorage.getItem(k) || 'null'); if (t && t.mode && t.mode !== 'system') document.documentElement.dataset.theme = t.mode; } catch (e) {} })('orion-showcase-theme');
 </script>
 <link rel="preload" href="inter-variable.woff2?v=2edaa7b" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="orion.min.css?v=7ed16f1">
+<link rel="stylesheet" href="orion.min.css?v=47a1f63">
 <link rel="stylesheet" href="demo.css">
 </head>
 <body>
@@ -528,8 +528,8 @@
               <div>
                 <p class="s4-label-large" id="dial-page-l">Page</p>
                 <div class="s4-button-group" data-connected data-select="single" aria-labelledby="dial-page-l" id="dial-page" data-brand-dial="page">
-                <button class="s4-button" type="button" value="plain" aria-pressed="true">Plain</button>
-                <button class="s4-button" type="button" value="soft" aria-pressed="false">Soft Tone</button>
+                <button class="s4-button" type="button" value="soft" aria-pressed="true">Soft Gray</button>
+                <button class="s4-button" type="button" value="plain" aria-pressed="false">White</button>
                 </div>
               </div>
               <div>
@@ -754,7 +754,7 @@
 
 <script src="icons.js"></script>
 <script>if (/[?&]scrub\b/.test(location.search)) document.write('<script src="../explore/lib/scrub.js"><\/script>');</script>
-<script src="orion.min.js?v=a94cb98"></script>
+<script src="orion.min.js?v=3c77581"></script>
 <script>S4.theme.restore('orion-showcase-theme', { mode: 'system' }); S4.icon.restore('orion-showcase-icons');</script>
 <script src="demo.js"></script>
 </body>

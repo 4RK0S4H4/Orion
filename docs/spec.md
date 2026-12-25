@@ -95,7 +95,18 @@ stale: fix this page. Where this page and the code disagree, see [Discrepancies]
 - The `gray` dial (`pure`, `warm`, `cool`) is a light-mode temperature only: dark mode keeps pure grays under any gray
   (`npm run check:gray` fails a dark role with a hue). The skill and templates never pick `warm` or `cool`; only the
   person does. `components/base/gray.css` is generated (`scripts/build-gray.mjs`). [0055, 0056]
-- `page`: `plain` or `soft` (a toned page). [0055]
+- **The page [0143, on 0055]:** an app's page is soft: in light mode the page takes `surface-container`, and cards, panes, lists, tables
+  and the fields straight on it are white; in the dark the page is the black and they lift a step off it (#1e1e1e). A website
+  (`body.s4-site`) keeps the white page with gray cards. Nothing has to be written: it is `components/base/brand.css`, on `<body>`. The
+  roles move, not the components: `surface`, `surface-container-low`, `-high` and `-highest` are worked out from the scheme's own, so a tint,
+  a gray and high contrast follow. The `page` dial still says otherwise: `plain` on `<html>` is the white page, on a container inside
+  an app a plain region; `soft` makes a website's page or a band soft.
+  - A filled card and a field are white straight on the page and a step of gray inside a pane, card, panel or dialog, as before (0106).
+  - What lies on the page or a card is 1.09:1 or more from it (`tests/regress.mjs`, light, dark, Mono, seeded); `check:accent` holds the accent, picked
+    rows, tabs and selected text on the soft page too. In the dark a pick on a pane or card is `on-surface` at 23.4% (25% on the page), so its words keep 7:1.
+  - A board's lane is a quiet trough in the page and its cards are white (`surface-container-low`). An open accordion section steps 3% toward the text.
+  - Solid glass (high contrast, reduced transparency, no backdrop filter) has no line, so it takes the firmest gray, not the page's.
+  - `core.js` gives `theme-color` the color the page really has.
 
 ### Status, categories, charts, code
 - Status colors are fixed tokens, not seed roles: `--s4-color-success`, `-warning`, `-info` (each with a `-container`)
@@ -325,7 +336,7 @@ dial value in markup (`S4.theme.audit()`). Never invent a value. [0055, 0067, 00
 | `variant` | `data-accent-variant` | `auto`, `tonal`, `vibrant`, `fidelity`, `expressive`, `content`, `neutral`, `monochrome`, `rainbow`, `fruit-salad` |
 | `surfaces` | `data-surfaces` | `neutral`, `tinted` |
 | `gray` | `data-gray` | `pure`, `warm`, `cool` |
-| `page` | `data-page` | `plain`, `soft` |
+| `page` | `data-page` | `soft` in an app, `plain` on a website |
 | `corners` | `data-corners` | `round`, `soft`, `firm` |
 | `display` / `text` | `data-type-display` / `-text` | `inter`, `serif`, `rounded`, `mono`, `system`, `geometric`, `humanist`, `custom` |
 | `displayWeight` | `data-type-display-weight` | `semibold`, `regular`, `medium` |
@@ -706,7 +717,7 @@ Do, then offer Undo, instead of "Are you sure?".
 - List rows hover with **Edges Lean** (own box per row, scale from `--_lean`), never a travelling highlight. [0044]
 - List dividers sit in the gap between rows, inset, and fade beside a hovered or selected row. [0045]
 - **Sections you can see [0106]:** a segmented list in a pane, card, dialog or sheet steps its rows 8% of on-surface from that
-  container (`--s4-row-fill`; on the bare page they stay `surface-container-low`), so rows never share the tone of what holds them.
+  container (`--s4-row-fill`; on the bare page they stay `surface-container-low`, white in an app), so rows never share the tone of what holds them.
   A group inside a pane, card or view has a heading: `.s4-list-subheader` inside a list, `.s4-group-title` above one (title-small,
   emphasized, `on-surface`; more room above than below: 24 and 8 in a pane); a heading is never body text. A line of text (`p`,
   `h1`-`h6`) directly in a `.s4-view` or `.s4-content` puts 16 before the block under it, so text never touches a pane, card or list.
@@ -1002,7 +1013,7 @@ purpose. Everything below lives in `base.css` (core, site and tokens bundles) un
   - **Selected text (`::selection`) and `::target-text`:** the accent's selection tone, `secondary-container` with
     `on-secondary-container` words (the owner's lab answer, 0134; decision 0063's pair): a light gray in Mono, the strong
     neutral's gray in dark. It bends 0124's "neutral for what you pick" for selected text only. `check:accent` proves the words
-    4.5:1 on it and the fill 1.15:1 from the page and a pane in every scheme (worst 6.04:1 and 1.16:1; on a soft page the fill steps 15% toward its words, words worst 4.88:1); the page checker fails
+    4.5:1 on it and the fill 1.15:1 from the page and a pane in every scheme (worst 6.04:1 and 1.16:1; on a soft page the fill steps 12% toward its words, words worst 4.88:1); the page checker fails
     an app's selection under those and warns on one that is not the theme's. [0134]
   - **The scrollbar (0134, the owner's A):** a thin round pill where you point or scroll, with no track and no arrows. Nothing
     at rest; where the pointer is (the scroller under it and every scroller it sits in) and while a scroller scrolls
@@ -1035,7 +1046,7 @@ purpose. Everything below lives in `base.css` (core, site and tokens bundles) un
   - **Installed apps:** an app shell adds `interactive-widget=resizes-content` to the viewport in Chromium (app.js; Safari
     reports the key as an error, so the meta doesn't carry it); an app added to an iPhone's Home Screen
     adds `mobile-web-app-capable`, `apple-mobile-web-app-capable` and `apple-mobile-web-app-status-bar-style: default`
-    (`references/setup.md`). `core.js` keeps `theme-color` in step with the surface.
+    (`references/setup.md`). `core.js` keeps `theme-color` in step with the page's color.
   - **Desktop:** the Electron example shows the system's edit menu (spelling, Cut, Copy, Paste) on a field or a selection;
     `data-context-menu` owns the menu on app objects.
   - Already owned before 0127: the select's list, the date picker, time, color and file triggers, checkboxes, radios,

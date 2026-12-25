@@ -39,8 +39,9 @@ Orion is a language, not a kit of parts: design the app from what it does, then 
   `data-color` to get contrast. Every FAB color and the vibrant toolbar follow one label rule; no exemptions (0063).
 - A color the visitor picks (swatches): keep a save key and add the one-line cache snippet after the stylesheets
   (`color.md`, "A fixed brand paints on the first frame"), so it is back before the first paint.
-- Use roles, never hex: page `surface`; cards and panes `surface-container-low`; menus and nav `surface-container`;
-  dialogs `surface-container-high`; fields `surface` (Quiet Box); text `on-surface`, secondary text
+- Use roles, never hex: page `surface`; cards, panes and your own tiles on the page `surface-container-low` (white in
+  an app, 0143; `surface-container` is an app page's own gray, so a tile in it vanishes there); menus and nav `surface-container`;
+  dialogs `surface-container-high`; a tile inside a card or pane `surface-container`; text `on-surface`, secondary text
   `on-surface-variant`; selection: the navigation's highlight is the one accent selection, what you pick is neutral (chips and
   button groups inverted, tabs and rows the strong neutral; decision 0124); the one main action `primary`; standout container (FAB)
   `primary-container`; errors `error`. If you're reaching for a hex value, there is a role for it.

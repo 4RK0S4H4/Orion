@@ -359,7 +359,7 @@
     requestAnimationFrame(function () {
       var m = document.querySelector('meta[name="theme-color"]:not([media])');
       if (!m) { m = document.createElement('meta'); m.name = 'theme-color'; document.head.appendChild(m); }
-      m.content = S4.util.css('--md-sys-color-surface');
+      m.content = S4.util.css('background-color', document.body);   /* the page's own tone (0143) */
     });
   }
   var FACES = ['serif', 'rounded', 'mono', 'system', 'geometric', 'humanist'];
@@ -367,7 +367,7 @@
   var BRAND = [
     { key: 'corners', attr: 'data-corners', base: 'round', v: ['round', 'soft', 'firm'] },
     { key: 'gray', attr: 'data-gray', base: 'pure', v: ['pure', 'warm', 'cool'] },
-    { key: 'page', attr: 'data-page', base: 'plain', v: ['plain', 'soft'] },
+    { key: 'page', attr: 'data-page', base: null, v: ['plain', 'soft'] },   /* no value: an app is soft, a website plain (brand.css, 0143) */
     { key: 'display', attr: 'data-type-display', base: 'inter', prop: '--md-ref-typeface-brand', v: TYPE },
     { key: 'text', attr: 'data-type-text', base: 'inter', prop: '--md-ref-typeface-plain', v: TYPE },
     { key: 'displayWeight', attr: 'data-type-display-weight', base: 'semibold', v: ['semibold', 'regular', 'medium'] },   /* regular, medium: for a display face lighter than Inter (decision 0060) */
@@ -475,7 +475,6 @@
         if (!(d.key in opts)) return;
         var v = opts[d.key];
         if (!brandOk(d, v, el)) return;
-        if (d.key === 'page' && v === 'plain') v = null;   /* page tone only adds: a plain region inside a soft page is not a dial */
         if (!d.prop || !v || v === d.base || FACES.indexOf(v) >= 0) { attr(d.attr, v); if (d.prop) el.style.removeProperty(d.prop); return; }
         attr(d.attr, 'custom'); el.style.setProperty(d.prop, v);
       });
@@ -489,7 +488,7 @@
   }
   S4.theme = function (opts, el) {
     if (el && el !== root) return themeElement(el, opts);
-    if (!opts) { var o = { seed: state.seed, variant: state.variantSet ? state.variant : 'auto', mode: state.mode, contrast: state.contrast, surfaces: state.surfaces }; BRAND.forEach(function (d) { o[d.key] = state[d.key] || d.base; }); return o; }
+    if (!opts) { var o = { seed: state.seed, variant: state.variantSet ? state.variant : 'auto', mode: state.mode, contrast: state.contrast, surfaces: state.surfaces }; BRAND.forEach(function (d) { o[d.key] = state[d.key] || d.base || (onSite() ? 'plain' : 'soft'); }); return o; }
     var colorChanged = false;
     opts = keysOk(Object.assign({}, opts));   /* a value off the dial's list, a seed that is no color and an unknown key are dropped, with a warning, never written (decisions 0067, 0076; issue 108) */
     /* the dial's own words (S4.theme.dials) are accepted too (decision 0076) */
@@ -510,7 +509,7 @@
     }
     /* Brand dials (decision 0055): corners, gray temperature, page tone and typefaces are attributes on <html>
        (base/brand.css, base/gray.css). A typeface is a preset name (serif, rounded, mono, system) or a font-family
-       value; null or 'inter' / 'round' / 'pure' / 'plain' goes back to the default. */
+       value; null or 'inter' / 'round' / 'pure' goes back to the default. */
     BRAND.forEach(function (d) {
       if (!(d.key in opts)) return;
       var v = opts[d.key]; if (v === d.base || !v) v = null;

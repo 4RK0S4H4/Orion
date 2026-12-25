@@ -36,6 +36,15 @@ const seeds = [...Array.from({ length: 24 }, (_, i) => [hue(i * 15), ['vibrant',
 const SURFACES = ['surface', 'surface-container-lowest', 'surface-container-low', 'surface-container', 'surface-container-high', 'surface-container-highest', 'surface-dim', 'surface-bright'];
 const neutral = (role, dark) => { const t = T['--md-sys-color-' + role]; return dark ? (t.modes?.dark ?? t.value) : t.value; };
 
+/* the soft page (decision 0143, components/base/brand.css): the roles an app's surfaces take, worked out from the scheme's own
+   (get(role) gives one). The two shares are read from the stylesheet, so this proves what ships */
+const SOFT = Object.fromEntries([...readFileSync(join(root, 'components/base/brand.css'), 'utf8').matchAll(/--md-sys-color-(surface-container-high(?:est)?): color-mix\(in srgb, var\(--md-sys-color-on-surface\) (\d+)%, var\(--md-sys-color-surface-container\)\)/g)].map((m) => [m[1], m[2] / 100]));
+const LIFT = +(readFileSync(join(root, 'components/base/brand.css'), 'utf8').match(/on-surface\) ([\d.]+)%, var\(--md-sys-color-surface-dim\)/) || [])[1] / 100;
+const blend = (fg, bg, a) => '#' + [1, 3, 5].map((i) => Math.round(parseInt(fg.slice(i, i + 2), 16) * a + parseInt(bg.slice(i, i + 2), 16) * (1 - a)).toString(16).padStart(2, '0')).join('');
+const soft = (get, dark) => (role) => role === 'surface' ? get(dark ? 'surface-dim' : 'surface-container') : role === 'surface-container-low' ? (dark ? blend(get('on-surface'), get('surface-dim'), LIFT) : get('surface-container-lowest'))
+  : SOFT[role] ? blend(get('on-surface'), get('surface-container'), SOFT[role]) : get(role);
+if (Object.keys(SOFT).length !== 2 || !(LIFT > 0)) { console.error('  x brand.css no longer writes the soft page\'s two grays the way this check reads them'); process.exit(1); }
+
 /* every scheme the sweeps below ask for (each seed in its variants and tonal, light and dark), worked out on worker threads
    first with the same engine; the sweeps then read them from memory, in their own order */
 await M3.prefill(ENGINE, [false, true].flatMap((dark) => seeds.flatMap(([seed, variants]) => [...new Set(['tonal', ...variants])].map((v) => [seed, v, dark, 0]))));
@@ -46,10 +55,8 @@ let failures = 0, n = 0; const worst = { text: Infinity, shape: Infinity };
    row above), and the fill stands off the page and a pane by SEL_FLOOR, so a selection is seen; in every seed and variant,
    tinted, and Mono in the four modes (below). The known-bad: a container tone as the fill (surface-container-high, a card's): it must fall under the floor somewhere. */
 const SEL_GROUNDS = ['surface', 'surface-container-low'], SEL_FLOOR = 1.15;
-/* a soft page (brand.css, light only) is surface-container with surface-container-lowest panes, close to the selection tone:
-   there the fill steps 15% toward its words (--_s4-sel), and is proven on those grounds */
-const SOFT_GROUNDS = ['surface-container', 'surface-container-lowest'];
-const selSoft = (fill, words) => '#' + [1, 3, 5].map((i) => Math.round(parseInt(fill.slice(i, i + 2), 16) * 0.85 + parseInt(words.slice(i, i + 2), 16) * 0.15).toString(16).padStart(2, '0')).join('');
+/* on a soft page (brand.css) the grounds sit close to the selection tone: there the fill steps 12% toward its words (--_s4-sel) */
+const selSoft = (fill, words) => '#' + [1, 3, 5].map((i) => Math.round(parseInt(fill.slice(i, i + 2), 16) * 0.88 + parseInt(words.slice(i, i + 2), 16) * 0.12).toString(16).padStart(2, '0')).join('');
 worst.sel = Infinity; worst.selText = Infinity; let selBad = Infinity;
 const selOld = (bad, grounds) => { for (const g of grounds) selBad = Math.min(selBad, ratio(bad, g)); };
 const selCheck = (label, fill, words, grounds) => {
@@ -64,8 +71,9 @@ for (const dark of [false, true]) for (const [seed, variants] of seeds) for (con
   const text = [['on-primary', s['on-primary'], s.primary], ['on-primary-container', s['on-primary-container'], s['primary-container']], ['selection text', sel(dark ? 90 : 10), dark ? sel(25, 'Secondary') : sel(90)]];
   for (const [name, fg, bg] of text) { const r = ratio(fg, bg); worst.text = Math.min(worst.text, r); if (r < 4.5) { failures++; console.error(`  x ${dark ? 'dark' : 'light'} ${seed} ${v}: ${name} is ${r.toFixed(2)}:1, needs 4.5:1`); } }
   selCheck(`${dark ? 'dark' : 'light'} ${seed} ${v}`, text[2][2], text[2][1], SEL_GROUNDS.map((g) => neutral(g, dark)));
-  if (!dark) selCheck(`light ${seed} ${v} soft page`, selSoft(text[2][2], text[2][1]), text[2][1], SOFT_GROUNDS.map((g) => neutral(g, dark)));
-  for (const surf of SURFACES) { const r = ratio(s.primary, neutral(surf, dark)); worst.shape = Math.min(worst.shape, r); if (r < 3) { failures++; console.error(`  x ${dark ? 'dark' : 'light'} ${seed} ${v}: primary on ${surf} is ${r.toFixed(2)}:1, needs 3:1`); } }
+  const app = soft((r) => neutral(r, dark), dark);
+  selCheck(`${dark ? 'dark' : 'light'} ${seed} ${v} soft page`, selSoft(text[2][2], text[2][1]), text[2][1], SEL_GROUNDS.map(app));
+  for (const surf of [...SURFACES, 'soft high', 'soft highest']) { const r = ratio(s.primary, surf.startsWith('soft ') ? app('surface-container-' + surf.slice(5)) : neutral(surf, dark)); worst.shape = Math.min(worst.shape, r); if (r < 3) { failures++; console.error(`  x ${dark ? 'dark' : 'light'} ${seed} ${v}: primary on ${surf} is ${r.toFixed(2)}:1, needs 3:1`); } }
 }
 /* syntax colors (code blocks) keep 4.5:1 on the tinted surfaces of every accent (S4.theme({ surfaces: 'tinted' }) uses
    M3's tonal scheme unless a variant is named), so a code block reads the same in both color modes */
@@ -75,7 +83,8 @@ let tinted = 0; worst.syntax = Infinity;
 for (const dark of [false, true]) for (const [seed, variants] of seeds) for (const v of ['tonal', ...variants]) {
   tinted++;
   const s = M3.scheme(seed, v, dark, 0);
-  for (const surf of SURFACES) for (const r of SYNTAX) { const x = ratio(syntax(r, dark), s[surf]); worst.syntax = Math.min(worst.syntax, x); if (x < 4.5) { failures++; console.error(`  x ${dark ? 'dark' : 'light'} ${seed} ${v} tinted: syntax ${r} on ${surf} is ${x.toFixed(2)}:1, needs 4.5:1`); } }
+  const app = soft((r) => s[r], dark);
+  for (const surf of [...SURFACES, 'soft high', 'soft highest']) for (const r of SYNTAX) { const x = ratio(syntax(r, dark), surf.startsWith('soft ') ? app('surface-container-' + surf.slice(5)) : s[surf]); worst.syntax = Math.min(worst.syntax, x); if (x < 4.5) { failures++; console.error(`  x ${dark ? 'dark' : 'light'} ${seed} ${v} tinted: syntax ${r} on ${surf} is ${x.toFixed(2)}:1, needs 4.5:1`); } }
 }
 /* decision 0111 (amending 0082): the Ink Track's selected option is the inverted neutral pill, inverse-surface with an
    inverse-on-surface label, on the track (surface-container-highest); on the neutral base and on every tinted scheme the
@@ -128,8 +137,9 @@ const navCheck = (label, hl, on, bars, oldHl, dark) => {
 };
 /* tinted surfaces carry a chromatic, lighter text tone: one share cannot reach both 2:1 and 7:1 there, so tinted tabs are held
    to the readable floors (1.8:1 and 4.5:1) and their worst is reported */
+const PICK_CARD = +(readFileSync(join(root, 'components/list/list.css'), 'utf8').match(/--_pick-share: ([\d.]+)%/) || [])[1] / 100, lifted = new Set();   /* in the dark a pick on a pane or a card is a little thinner (list.css, 0143) */
 const tabCheck = (label, onSurf, grounds, dark, tinted, kind = 'tab') => { const fb = tinted ? 1.8 : 2, fl = tinted ? 4.5 : 7, what = kind === 'tab' ? ['tab indicator', 'selected tab label'] : ['selected row', 'selected row\'s words'];
-  for (const g of grounds) { const pill = mix(onSurf, g, dark ? 0.25 : 0.34), b = ratio(pill, g), l = ratio(onSurf, pill);
+  for (const g of grounds) { const pill = mix(onSurf, g, dark ? (lifted.has(g) ? PICK_CARD : 0.25) : 0.34), b = ratio(pill, g), l = ratio(onSurf, pill);
     const k = kind + (tinted ? 'Tinted' : ''); worst[k + 'Bar'] = Math.min(worst[k + 'Bar'] ?? Infinity, b); worst[k + 'Label'] = Math.min(worst[k + 'Label'] ?? Infinity, l);
     if (b < fb) { failures++; console.error(`  x ${label}: the ${what[0]} is ${b.toFixed(2)}:1 from ${g}, needs ${fb}:1`); }
     if (l < fl) { failures++; console.error(`  x ${label}: the ${what[1]} is ${l.toFixed(2)}:1 on its fill, needs ${fl}:1`); } }
@@ -152,7 +162,7 @@ worst.place = Infinity; worst.placePane = Infinity; worst.placeGlass = Infinity;
 const placeCheck = (mode, nv, dark) => {
   const cur = nv('--s4-color-current'), refs = [['a pick (inverse-surface)', nv('inverse-surface')], ['the filled button (primary)', nv('primary')]];
   for (const [what, c] of refs) { const r = ratio(cur, c); worst.place = Math.min(worst.place, r); if (r < 1.5) { failures++; console.error(`  x ${mode} monochrome: where you are (--s4-color-current) is ${r.toFixed(2)}:1 from ${what}, needs 1.5:1 (decision 0130)`); } }
-  for (const g of ['surface', 'surface-container-low']) { const r = ratio(cur, nv(g)); worst.placePane = Math.min(worst.placePane, r); if (r < 3) { failures++; console.error(`  x ${mode} monochrome: where you are is ${r.toFixed(2)}:1 from ${g}, needs 3:1`); } }
+  for (const g of ['surface', 'surface-container-low', 'surface-container']) { const r = ratio(cur, nv(g)); worst.placePane = Math.min(worst.placePane, r); if (r < 3) { failures++; console.error(`  x ${mode} monochrome: where you are is ${r.toFixed(2)}:1 from ${g}, needs 3:1`); } }
   placeBad = Math.min(placeBad, ...refs.map(([, c]) => ratio(nv('primary-container'), c)));
   const tint = nv('surface-container'), a = T['--s4-glass-tint-opacity-float'] ? +T['--s4-glass-tint-opacity-float'].value : 0.75;
   const glass = [mix(tint, '#ffffff', a), mix(tint, '#000000', a)];
@@ -167,12 +177,16 @@ for (const [mode, dark, hc] of [['light', false, false], ['dark', true, false], 
   navCheck(`${mode} monochrome`, nv('--s4-color-current'), nv('--s4-color-on-current'), NAV_BARS.map(nv), nv('secondary-container'), dark);
   ringCheck(`${mode} monochrome`, nv('--s4-color-current'), nv('--s4-color-on-current'), nv('secondary'));
   placeCheck(mode, nv, dark);
-  tabCheck(`${mode} monochrome`, nv('on-surface'), TAB_GROUNDS.map(nv), dark);
-  tabCheck(`${mode} monochrome`, nv('on-surface'), ROW_GROUNDS.map(nv), dark, false, 'row');
-  tabCheck(`${mode} monochrome`, nv('on-surface'), ROW_UP.map(nv), dark, true, 'rowUp');
+  const app = soft(nv, dark);
+  lifted.clear(); lifted.add(app('surface-container-low')).add(nv('surface-container-low'));
+  for (const at of [nv, app]) {
+    tabCheck(`${mode} monochrome`, nv('on-surface'), TAB_GROUNDS.map(at), dark);
+    tabCheck(`${mode} monochrome`, nv('on-surface'), ROW_GROUNDS.map(at), dark, false, 'row');
+    tabCheck(`${mode} monochrome`, nv('on-surface'), ROW_UP.map(at), dark, true, 'rowUp');
+  }
   if (!hc) rowOld(nv('secondary-container'), [...ROW_GROUNDS, ...ROW_UP].map(nv));
   selCheck(`${mode} monochrome`, nv('secondary-container'), nv('on-secondary-container'), SEL_GROUNDS.map(nv));
-  if (!dark) selCheck(`${mode} monochrome soft page`, selSoft(nv('secondary-container'), nv('on-secondary-container')), nv('on-secondary-container'), SOFT_GROUNDS.map(nv));
+  selCheck(`${mode} monochrome soft page`, selSoft(nv('secondary-container'), nv('on-secondary-container')), nv('on-secondary-container'), SEL_GROUNDS.map(app));
   selOld(nv('surface-container-high'), SEL_GROUNDS.map(nv));
   if (!kit || hc) continue;   /* the nav tones do not depend on the contrast level; high contrast is proven above in monochrome */
   for (const [seed, variants] of seeds) for (const tinted of [false, true]) for (const v of tinted ? ['tonal'] : variants) {
@@ -184,8 +198,9 @@ for (const [mode, dark, hc] of [['light', false, false], ['dark', true, false], 
     const ch = M3.hct(s['--s4-color-on-nav-selected']).chroma, calm = M3.palettes(seed, 'tonal'), old = calm.rows.Primary[calm.tones.indexOf(dark ? 10 : 100)];
     worst.navHue[mode] = Math.min(worst.navHue[mode], ch); navHueBad[mode] = Math.min(navHueBad[mode], M3.hct(old).chroma);
     if (ch < HUE_FLOOR[mode]) { failures++; console.error(`  x ${name}: the selected label and icon carry chroma ${ch.toFixed(1)}, under ${HUE_FLOOR[mode]}: white, black or gray, not the accent (decision 0114)`); }
-    if (tinted) { selCheck(name, s['secondary-container'], s['on-secondary-container'], SEL_GROUNDS.map((r) => s[r])); if (!dark) selCheck(name + ' soft page', selSoft(s['secondary-container'], s['on-secondary-container']), s['on-secondary-container'], SOFT_GROUNDS.map((r) => s[r])); }
-    if (tinted) { tabCheck(name, s['on-surface'], TAB_GROUNDS.map((r) => s[r]), dark, true); tabCheck(name, s['on-surface'], [...ROW_GROUNDS, ...ROW_UP].map((r) => s[r]), dark, true, 'row'); }
+    if (tinted) { selCheck(name, s['secondary-container'], s['on-secondary-container'], SEL_GROUNDS.map((r) => s[r])); selCheck(name + ' soft page', selSoft(s['secondary-container'], s['on-secondary-container']), s['on-secondary-container'], SEL_GROUNDS.map(soft((r) => s[r], dark))); }
+    if (tinted) lifted.clear();
+    if (tinted) for (const at of [(r) => s[r], soft((r) => s[r], dark)]) { tabCheck(name, s['on-surface'], TAB_GROUNDS.map(at), dark, true); tabCheck(name, s['on-surface'], [...ROW_GROUNDS, ...ROW_UP].map(at), dark, true, 'row'); }
     else rowOld(kit.schemeFor(dark, 0, { seed, variant: v, variantSet: true, surfaces: 'neutral' })['secondary-container'] || s['secondary-container'], [...ROW_GROUNDS, ...ROW_UP].map(nv));
   }
 }

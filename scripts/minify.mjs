@@ -17,7 +17,8 @@
    transparent is none (both set the same values). Round 131 (to make room, decision 0127): a linear() easing whose stops are
    evenly spaced (the springs: 0, then 2.5%, 5%, ... 97.5%, 1) loses its percentages; CSS Easing places stops without an input
    evenly between their neighbours, the first at 0% and the last at 100%, so it is the same curve (tests/regress.mjs samples
-   both). A linear() with any other spacing is left as written. */
+   both). A linear() with any other spacing is left as written. Round 153: back-to-back @media, @container or @supports blocks
+   with the same condition are one block. */
 import { Script } from 'node:vm';
 
 export function minCss(css) {
@@ -30,7 +31,7 @@ export function minCss(css) {
     .replace(/([{;])([^{};]*)(?=[;}])/g, (m, a, d) => a + d.replace(/ ([*/]) /g, '$1'))
     .replace(/([^{};]*)(?=\{)/g, (sel) => (sel[0] === '@' ? sel : sel.replace(/ \+ /g, '+')))
     .replace(/([{;])outline:none(?=[;}!])/g, '$1outline:0').replace(/([{;])background:transparent(?=[;}!])/g, '$1background:none');   /* the same values, shorter (round 125) */
-  return mergeLayers(css).replace(/(=?)\u0000(\d+)\u0000(\]?)/g, (m, eq, i, end) => eq + (eq && end && /^["']-?[A-Za-z_][\w-]*["']$/.test(keep[+i]) ? keep[+i].slice(1, -1) : keep[+i]) + end);
+  return mergeSame(mergeLayers(css)).replace(/(=?)\u0000(\d+)\u0000(\]?)/g, (m, eq, i, end) => eq + (eq && end && /^["']-?[A-Za-z_][\w-]*["']$/.test(keep[+i]) ? keep[+i].slice(1, -1) : keep[+i]) + end);
 }
 /* linear(0, a 2.5%, b 5%, ..., 1) -> linear(0,a,b,...,1) when every stop sits exactly at i/n of the way (decision 0127) */
 function evenLinear(m, inner) {
@@ -57,6 +58,25 @@ function mergeLayers(css) {
     else out.push([b[0], b[1]]);
   }
   return out.map(([h, body]) => (body == null ? h : `${h}{${body}}`)).join('');
+}
+
+/* inside a layer (or a condition), back-to-back blocks of the same @media, @container or @supports become one: the same rules, in
+   the same order, under the same condition (round 153) */
+function mergeSame(css) {
+  const out = []; let depth = 0, start = 0, head = '';
+  for (let i = 0; i < css.length; i++) {
+    const c = css[i];
+    if (c === '{') { if (depth++ === 0) { head = css.slice(start, i); start = i + 1; } }
+    else if (c === '}') {
+      if (--depth !== 0) continue;
+      let body = css.slice(start, i); start = i + 1;
+      if (/^@(media|container|supports|layer)\b/.test(head)) body = mergeSame(body);
+      const prev = out[out.length - 1];
+      if (prev && prev[0] === head && /^@(media|container|supports)\b/.test(head)) prev[1] += body; else out.push([head, body]);
+    } else if (c === ';' && depth === 0) { out.push([css.slice(start, i + 1), null]); start = i + 1; }
+  }
+  if (depth !== 0) return css;
+  return out.map(([h, b]) => (b === null ? h : `${h}{${b}}`)).join('') + css.slice(start);
 }
 
 const WORD = /[A-Za-z0-9_$\\\u0080-￿]/;

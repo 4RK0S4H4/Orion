@@ -43,7 +43,7 @@
     min-inline-size: 0;
     padding: var(--s4-space-3);
     border-radius: var(--md-sys-shape-corner-large);
-    background: var(--md-sys-color-surface-container-low);
+    background: light-dark(color-mix(in srgb, var(--md-sys-color-on-surface) 5%, transparent), color-mix(in srgb, var(--md-sys-color-on-surface) 3%, transparent));   /* a trough in the page: the cards in it are what stands out (decision 0143) */
     scroll-snap-align: start;
   }
   .s4-lane-head {
@@ -76,7 +76,7 @@
     min-block-size: var(--s4-space-6);
     padding: 0 var(--s4-space-2);
     border-radius: var(--s4-shape-chip);
-    background: var(--md-sys-color-surface-container-highest);
+    background: color-mix(in srgb, var(--md-sys-color-on-surface) 10%, transparent);
     color: var(--md-sys-color-on-surface-variant);
     font-family: var(--md-sys-typescale-label-medium-font);
     font-size: var(--md-sys-typescale-label-medium-size);
@@ -108,7 +108,7 @@
     gap: var(--s4-space-2);
     padding: var(--s4-space-2);
     border-radius: var(--md-sys-shape-corner-medium);
-    background: var(--md-sys-color-surface);
+    background: var(--md-sys-color-surface-container-low);
   }
   .s4-lane-draft > .s4-row { justify-content: flex-end; }
 

@@ -560,7 +560,7 @@ const siteSize = { css: gz(siteMinCss), js: gz(outputs['components/orion.site.mi
 const iconsGz = gz(outputs['components/assets/icons-site.js'] || '');
 siteSize.icons = iconsGz;
 siteSize.total = siteSize.css + siteSize.js + siteSize.font + iconsGz;
-for (const k of ['css', 'js', 'font', 'icons', 'total']) if (siteSize[k] > SITE_BUDGET[k]) problems.push(`site bundle over budget: ${k} ${siteSize[k].toFixed(1)} KB > ${SITE_BUDGET[k]} KB`);
+for (const k of ['css', 'js', 'font', 'icons', 'total']) if (siteSize[k] > SITE_BUDGET[k]) problems.push(`site bundle over budget: ${k} ${siteSize[k].toFixed(1)} KB > ${SITE_BUDGET[k]} KB (${Math.ceil((siteSize[k] - SITE_BUDGET[k]) * 1024)} bytes over)`);
 /* the budget counts the site icon set, so every site page must load it (not icons.js or the whole set) */
 for (const page of sitePages) { const src = readFileSync(join(root, page), 'utf8'); if (!/assets\/icons-site\.js\?v=/.test(src) || /assets\/icons(-solar)?\.js/.test(src)) problems.push(`${page}: a site page loads components/assets/icons-site.js (the site icon set), and no other icon file`); }
 const siteReport = `site bundle ${siteSize.css.toFixed(1)} KB css + ${siteSize.js.toFixed(1)} KB js (gzip) + ${siteSize.font.toFixed(1)} KB font + ${iconsGz.toFixed(1)} KB icons = ${siteSize.total.toFixed(1)} KB (budgets ${SITE_BUDGET.css}/${SITE_BUDGET.js}/${SITE_BUDGET.font}/${SITE_BUDGET.icons}/${SITE_BUDGET.total})`;

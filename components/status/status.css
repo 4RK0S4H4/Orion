@@ -55,16 +55,16 @@
   .s4-status[data-tone="primary"] {
     --_mono: color-mix(in srgb, var(--s4-color-current) 0%, var(--s4-color-info-container));
     --_on-mono: color-mix(in srgb, var(--s4-color-current) 0%, var(--s4-color-on-info-container));
-    --_bg: var(--_mono, color-mix(in srgb, var(--md-sys-color-primary) var(--_wash), var(--md-sys-color-surface)));
+    --_bg: var(--_mono, color-mix(in srgb, var(--md-sys-color-primary) var(--_wash), var(--md-sys-color-surface-container-lowest)));
     --_fg: var(--_on-mono, var(--md-sys-color-on-surface));
   }
-  .s4-status[data-tone="secondary"] { --_bg: color-mix(in srgb, var(--md-sys-color-secondary) var(--_wash), var(--md-sys-color-surface)); --_fg: var(--md-sys-color-on-surface); }
-  .s4-status[data-tone="tertiary"] { --_bg: color-mix(in srgb, var(--md-sys-color-tertiary) var(--_wash), var(--md-sys-color-surface)); --_fg: var(--md-sys-color-on-surface); }
+  .s4-status[data-tone="secondary"] { --_bg: color-mix(in srgb, var(--md-sys-color-secondary) var(--_wash), var(--md-sys-color-surface-container-lowest)); --_fg: var(--md-sys-color-on-surface); }
+  .s4-status[data-tone="tertiary"] { --_bg: color-mix(in srgb, var(--md-sys-color-tertiary) var(--_wash), var(--md-sys-color-surface-container-lowest)); --_fg: var(--md-sys-color-on-surface); }
   /* plain status colors (decision 0043): fixed green, amber and blue that never change with the accent */
   .s4-status[data-tone="success"] { --_bg: var(--s4-color-success-container); --_fg: var(--s4-color-on-success-container); }
   .s4-status[data-tone="warning"] { --_bg: var(--s4-color-warning-container); --_fg: var(--s4-color-on-warning-container); }
   .s4-status[data-tone="info"] { --_bg: var(--s4-color-info-container); --_fg: var(--s4-color-on-info-container); }
-  .s4-status[data-tone="error"] { --_bg: color-mix(in srgb, var(--md-sys-color-error) var(--_wash), var(--md-sys-color-surface)); --_fg: var(--md-sys-color-on-surface); }
+  .s4-status[data-tone="error"] { --_bg: color-mix(in srgb, var(--md-sys-color-error) var(--_wash), var(--md-sys-color-surface-container-lowest)); --_fg: var(--md-sys-color-on-surface); }
   .s4-status[data-tone="error"][data-dot]::before { background: var(--md-sys-color-error); }
 
   @media (forced-colors: active) {

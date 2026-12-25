@@ -25,7 +25,9 @@
              a control's shortcut hint is not shown where the pointer is a finger.
      round 151 (decision 0141, GitHub #44, #47, #48, #49 and the 3.0 reviews) every word in a picked row; a clicked field's line and
              a question's answers with a red accent; window controls; a menu's checkbox item; and the rest of that round's faults.
-   Usage: node tests/regress.mjs [--browser=chromium|webkit] [--from=151 (skips the rounds before it)] [--root=dir (another copy of Orion)] */
+     round 153 (decision 0143, the look of 3.0) an app's white cards on a soft page and a website's white page, and every surface on
+             it a step from what it lies on, light, dark, Mono, seeded and with solid glass.
+   Usage: node tests/regress.mjs [--browser=chromium|webkit] [--from=151|153 (skips the rounds before it)] [--root=dir (another copy of Orion)] */
 import { readFileSync, existsSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
@@ -34,7 +36,7 @@ import { dirname, join, extname, resolve } from 'node:path';
 import * as Q from '../skill/orion/scripts/quiet.mjs';   /* waits on the page's own state, not fixed sleeps (issue #30) */
 
 const root = resolve((process.argv.find((a) => a.startsWith('--root=')) || '').slice(7) || join(dirname(fileURLToPath(import.meta.url)), '..'));
-const FROM = process.argv.includes('--from=151');
+const FROM = process.argv.some((a) => /^--from=15[13]$/.test(a)), LOOK = process.argv.includes('--from=153');
 const browserName = (process.argv.find((a) => a.startsWith('--browser=')) || '--browser=chromium').split('=')[1];
 let pw;
 try { pw = await import('playwright'); } catch { try { pw = createRequire(resolve('x.js'))('playwright'); } catch { pw = createRequire(import.meta.url)('playwright'); } }
@@ -631,7 +633,7 @@ if (!FROM) {
 }
 
 /* ---- round 151 (3.0), decision 0141: small faults a person meets ---- */
-{
+if (!LOOK) {
   console.log('round 151: small faults');
   const px = async (page, clip) => { const shot = (await page.screenshot({ clip })).toString('base64'); return page.evaluate(async (d) => { const i = new Image(); i.src = 'data:image/png;base64,' + d; await i.decode(); const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const x = c.getContext('2d'); x.drawImage(i, 0, 0); return { w: i.width, h: i.height, d: [...x.getImageData(0, 0, i.width, i.height).data] }; }, shot); };
   /* a page of Orion with this body; opts go to the browser context */
@@ -802,6 +804,87 @@ if (!FROM) {
     await c.close();
   }
 
+}
+
+/* ---- round 153 (3.0), decision 0143: the look ---- */
+{
+  console.log('round 153: the look');
+  const MODES = [['light', null], ['dark', null], ['light', '#0b57d0'], ['dark', '#ffd400']];
+  const open = async (path, [mode, seed], opts = {}) => {
+    const c = await browser.newContext({ viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce', ...opts }), page = await c.newPage();
+    page.on('pageerror', (e) => fails.push('round 153: ' + e.message));
+    await page.goto(`${ORIGIN}/${path}`, { waitUntil: 'load' }); await page.waitForTimeout(300);
+    await page.evaluate(([mode, seed]) => {
+      S4.theme({ mode, seed, save: false });
+      /* the color really painted at an element: its own fill over everything behind it */
+      window.__rgba = (v) => { const x = document.createElement('canvas').getContext('2d', { willReadFrequently: true }); x.fillStyle = v; x.fillRect(0, 0, 1, 1); const d = x.getImageData(0, 0, 1, 1).data; return [d[0], d[1], d[2], d[3] / 255]; };
+      window.__on = (e, pseudo) => { const stack = pseudo ? [getComputedStyle(e, pseudo).backgroundColor] : []; for (let n = e; n; n = n.parentElement) stack.push(getComputedStyle(n).backgroundColor); let o = [255, 255, 255]; stack.reverse().forEach((v) => { const c = __rgba(v); o = o.map((x, i) => c[i] * c[3] + x * (1 - c[3])); }); return o; };
+      window.__lum = (c) => { const [r, g, b] = c.map((v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+      window.__cr = (a, b) => { const x = __lum(a), y = __lum(b); return +((Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05)).toFixed(3); };
+    }, [mode, seed]);
+    await page.waitForTimeout(500);
+    return { page, close: () => c.close() };
+  };
+
+  /* 1. an app's page is soft and its cards white (in the dark a step up); a website's page is white */
+  for (const m of MODES) {
+    const { page, close } = await open('demo/index.html', m);
+    const r = await page.evaluate(() => { const card = document.querySelector('.s4-content .s4-card'), row = document.querySelector('.s4-content .s4-list-item'), find = document.querySelector('.s4-content .s4-search'); return { page: __on(document.body), card: __on(card), row: __on(row), search: __on(find), theme: __rgba(document.querySelector('meta[name=theme-color]').content).slice(0, 3), dial: S4.theme().page }; });
+    const cr = (a, b) => page.evaluate(([a, b]) => __cr(a, b), [a, b]), name = `${m[0]}${m[1] ? ' ' + m[1] : ' Mono'}`;
+    const got = [await cr(r.card, r.page), await cr(r.row, r.page), await cr(r.search, r.page)];
+    say(got.every((v) => v >= 1.1) && (m[0] === 'dark' || r.card.every((v) => v === 255)) && r.dial === 'soft', `${name}: an app's cards, rows and search stand off its page (${got.join(', ')})${m[0] === 'light' ? ', and are white' : ''}`);
+    say(r.theme.every((v, i) => Math.abs(v - r.page[i]) < 1.5), `${name}: the status bar takes the page's color (${r.theme} on ${r.page})`);
+    await close();
+  }
+  {
+    const { page, close } = await open('templates/docs.html', ['light', null]);
+    const r = await page.evaluate(() => { S4.theme({ surfaces: 'neutral', gray: 'pure', save: false }); return new Promise((ok) => setTimeout(() => ok({ page: __on(document.body), dial: S4.theme().page }), 400)); });
+    say(r.page.every((v) => v === 255) && r.dial === 'plain', `a website's page stays white (${r.page}, ${r.dial})`);
+    await close();
+  }
+  /* 2. the dial: plain on <html> is the page before 3.0; a plain region inside a soft page is white with gray cards again */
+  {
+    const { page, close } = await open('demo/index.html', ['light', null]);
+    const r = await page.evaluate(async () => {
+      const wait = () => new Promise((r) => setTimeout(r, 400)), look = (root) => ({ page: __on(root), pane: __on(root.querySelector('.s4-pane')) }), out = {};
+      const box = document.createElement('div'); box.setAttribute('data-page', 'plain'); box.innerHTML = '<section class="s4-pane">A</section>'; document.querySelector('.s4-content').append(box); await wait(); out.region = look(box);
+      box.remove(); S4.theme({ page: 'plain', save: false }); await wait(); out.plain = look(document.body); out.attr = document.documentElement.getAttribute('data-page');
+      S4.theme({ page: null, save: false }); await wait(); out.back = look(document.body); return out;
+    });
+    const near = (a, b) => a.every((v, i) => Math.abs(v - b[i]) <= 2);
+    say(near(r.region.page, [255, 255, 255]) && near(r.region.pane, r.plain.pane) && r.attr === 'plain' && near(r.plain.page, [255, 255, 255]) && r.back.pane[0] === 255, `page: 'plain' is written and gives the white page back, whole or for one region (${JSON.stringify(r)})`);
+    await close();
+  }
+  /* 3. everything that lies on the page or on a card is told apart from what is under it */
+  for (const m of MODES) {
+    const { page, close } = await open('demo/index.html', m);
+    const low = await page.evaluate(async () => {
+      const t = document.createElement('div'); t.className = 's4-stack';
+      const bits = `<div class="s4-search"><input class="s4-search-input" aria-label="a"></div><div class="s4-text-field"><label for="z1">B</label><input id="z1"></div>
+        <button class="s4-chip" type="button">C</button><button class="s4-button" data-variant="tonal" data-color="neutral" type="button">D</button><button class="s4-button" data-variant="elevated" type="button">E</button>
+        <div class="s4-skeleton" style="inline-size:9rem;block-size:2rem"></div><span class="s4-status">F</span><div class="s4-code"><pre><code>G</code></pre></div>
+        <div class="s4-accordion"><details class="s4-accordion-item" open><summary>H</summary><div class="s4-accordion-body">I</div></details></div>
+        <section class="s4-lane"><header class="s4-lane-head"><h3 class="s4-lane-title">J</h3><span class="s4-lane-count">2</span></header></section>`;
+      t.innerHTML = `<div data-at="page">${bits}</div><section class="s4-pane" data-at="pane">${bits}</section><div class="s4-card"><div class="s4-card-body" data-at="card">${bits}</div></div>`;
+      document.querySelector('main, .s4-content').append(t); S4.init && S4.init(t); await new Promise((r) => setTimeout(r, 500));
+      const out = [];
+      t.querySelectorAll('[data-at] :is(.s4-search, .s4-text-field, .s4-chip, .s4-button, .s4-skeleton, .s4-status, .s4-code, .s4-accordion-item, .s4-lane, .s4-lane-count)').forEach((e) => {
+        const own = __on(e, e.matches('.s4-text-field') ? '::before' : null), under = __on(e.parentElement), r = __cr(own, under), at = e.closest('[data-at]').dataset.at;
+        if (r < (e.matches('.s4-accordion-item, .s4-lane') ? (at === 'page' ? 1.05 : 1.02) : 1.09)) out.push(`${e.className.split(' ').pop()} on the ${at} ${r}`);   /* an open section and a lane are quiet on purpose: what is in them stands out */
+      });
+      return out;
+    });
+    say(!low.length, `${m[0]}${m[1] ? ' ' + m[1] : ' Mono'}: fields, chips, buttons, skeletons, statuses, code, sections and lanes stand off the page, a pane and a card${low.length ? ': ' + low.join('; ') : ''}`);
+    await close();
+  }
+  /* 4. solid glass has no line, so its gray is a step from the page */
+  for (const m of [['light', null], ['dark', null]]) {
+    const { page, close } = await open('demo/index.html', m, { viewport: { width: 390, height: 844 } });
+    await page.evaluate(() => S4.theme({ contrast: 1, save: false })); await page.waitForTimeout(500);
+    const r = await page.evaluate(() => __cr(__on(document.querySelector('.s4-nav-bar')), __on(document.body)));
+    say(r >= 1.1, `${m[0]}, high contrast: the solid navigation bar stands off the page (${r})`);
+    await close();
+  }
 }
 
 await browser.close(); server.close();

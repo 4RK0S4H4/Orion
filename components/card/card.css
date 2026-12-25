@@ -45,12 +45,12 @@
   /* ---------- variants ---------- */
   .s4-card[data-variant="elevated"] { --_bg: var(--md-sys-color-surface-container-low); }   /* elevated by name, whatever the app's default */
   .s4-card[data-variant="filled"] {
-    --_bg: var(--md-sys-color-surface-container-highest);
+    --_bg: var(--_card, var(--md-sys-color-surface-container-highest));
     --_elevation: var(--md-sys-elevation-level0);
     --_elevation-hover: var(--md-sys-elevation-level1);
   }
   .s4-card[data-variant="outlined"] {   /* decision 0023: filled, never outlined */
-    --_bg: var(--md-sys-color-surface-container-highest);
+    --_bg: var(--_card, var(--md-sys-color-surface-container-highest));
     --_elevation: var(--md-sys-elevation-level0);
     --_elevation-hover: var(--md-sys-elevation-level1);
   }

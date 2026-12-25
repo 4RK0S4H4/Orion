@@ -325,11 +325,11 @@ Orion-correct; none is the default for every app.
 
 ```css
 .ap-lead { display: grid; gap: var(--s4-space-3); padding: var(--s4-space-5); border-radius: var(--s4-shape-pane);
-  background: var(--md-sys-color-surface-container); color: var(--md-sys-color-on-surface); }
+  background: var(--md-sys-color-surface-container-low); color: var(--md-sys-color-on-surface); }
 ```
 
 **Number tiles**, one of:
-- *Three tiles:* a grid `repeat(auto-fit, minmax(min(100%, 96px), 1fr))`, each tile `surface-container` with corner
+- *Three tiles:* a grid `repeat(auto-fit, minmax(min(100%, 96px), 1fr))`, each tile `surface-container-low` with corner
   `--s4-shape-pane` and padding 12 to 16, the figure in `.s4-amount` (title-large size,
   tabular) with its label under it (`label-medium`, `on-surface-variant`). A fourth wraps; never shrink the figure.
 - *One pane, many numbers:* `.s4-pane` with an `.s4-stat-row` (what Orion has): quietest, two across on a phone.

@@ -14,8 +14,8 @@
                                               on Windows, Android and Linux, so it degrades to a near face, not Inter.
      data-type-display-weight="medium | regular"   the weight of the display face's roles (default semibold, 600): a
                                               Didone, a book serif or a geometric face is drawn lighter than Inter.
-     data-page="soft"                         page tone: white cards on a soft gray page (light mode; dark already
-                                              has cards lighter than the page)
+     data-page="soft | plain"                 page tone: soft is an app's (white cards on a soft gray page, lifted a step in
+                                              the dark), plain a website's (a white page)
      data-gray="warm | cool"                  gray temperature: see gray.css (generated)
      data-headings="tight | editorial"        how headings are drawn: weight, tracking, leading (decision 0066)
      data-scale="compact | large"             type and spacing together (scale.css, generated; decision 0066)
@@ -50,7 +50,7 @@
     --md-sys-shape-corner-extra-extra-large: calc(var(--md-sys-shape-corner-small) * 4);
   }
   /* a container that holds controls is the control's corner plus the gap around it (concentric, decision 0052) */
-  :where(:is([data-corners="soft"], [data-corners="firm"])) {
+  :where([data-corners="soft"], [data-corners="firm"]) {
     --s4-shape-toolbar: calc(var(--s4-shape-control) + var(--s4-space-2));
     --s4-shape-snackbar: calc(var(--s4-shape-control) + var(--s4-space-1));
   }
@@ -75,25 +75,16 @@
   :where([data-type-text="humanist"]) { --md-ref-typeface-plain: Seravek, "Gill Sans Nova", "Gill Sans", "Gill Sans MT", Calibri, Candara, Ubuntu, "Noto Sans", system-ui, sans-serif; }
   /* display weight: every role on the display face (display, headline, title-large) one or two steps lighter; its
      emphasized roles stay a step above it */
-  :where([data-type-display-weight="medium"]) {
-    --md-sys-typescale-display-large-weight: var(--md-ref-typeface-weight-medium);
-    --md-sys-typescale-display-medium-weight: var(--md-ref-typeface-weight-medium);
-    --md-sys-typescale-display-small-weight: var(--md-ref-typeface-weight-medium);
-    --md-sys-typescale-headline-large-weight: var(--md-ref-typeface-weight-medium);
-    --md-sys-typescale-headline-medium-weight: var(--md-ref-typeface-weight-medium);
-    --md-sys-typescale-headline-small-weight: var(--md-ref-typeface-weight-medium);
-    --md-sys-typescale-title-large-weight: var(--md-ref-typeface-weight-medium);
-  }
-  :where([data-type-display-weight="regular"]) {
-    --md-sys-typescale-display-large-weight: var(--md-ref-typeface-weight-regular);
-    --md-sys-typescale-display-medium-weight: var(--md-ref-typeface-weight-regular);
-    --md-sys-typescale-display-small-weight: var(--md-ref-typeface-weight-regular);
-    --md-sys-typescale-headline-large-weight: var(--md-ref-typeface-weight-regular);
-    --md-sys-typescale-headline-medium-weight: var(--md-ref-typeface-weight-regular);
-    --md-sys-typescale-headline-small-weight: var(--md-ref-typeface-weight-regular);
-    --md-sys-typescale-title-large-weight: var(--md-ref-typeface-weight-regular);
-  }
-  :where(:is([data-type-display-weight="medium"], [data-type-display-weight="regular"])) {
+  :where([data-type-display-weight="medium"]) { --_dw: var(--md-ref-typeface-weight-medium); }
+  :where([data-type-display-weight="regular"]) { --_dw: var(--md-ref-typeface-weight-regular); }
+  :where([data-type-display-weight="medium"], [data-type-display-weight="regular"]) {
+    --md-sys-typescale-display-large-weight: var(--_dw);
+    --md-sys-typescale-display-medium-weight: var(--_dw);
+    --md-sys-typescale-display-small-weight: var(--_dw);
+    --md-sys-typescale-headline-large-weight: var(--_dw);
+    --md-sys-typescale-headline-medium-weight: var(--_dw);
+    --md-sys-typescale-headline-small-weight: var(--_dw);
+    --md-sys-typescale-title-large-weight: var(--_dw);
     --md-sys-typescale-emphasized-display-large-weight: calc(var(--md-ref-typeface-weight-medium) + 100);
     --md-sys-typescale-emphasized-display-medium-weight: calc(var(--md-ref-typeface-weight-medium) + 100);
     --md-sys-typescale-emphasized-display-small-weight: calc(var(--md-ref-typeface-weight-medium) + 100);
@@ -103,7 +94,7 @@
     --md-sys-typescale-emphasized-title-large-weight: calc(var(--md-ref-typeface-weight-medium) + 100);
   }
   /* the letter spacing in the tokens is tuned for Inter (and suits the system face); any other face starts from its own */
-  :where(:is([data-type-display="serif"], [data-type-display="rounded"], [data-type-display="mono"], [data-type-display="geometric"], [data-type-display="humanist"], [data-type-display="custom"])) {
+  :where([data-type-display="serif"], [data-type-display="rounded"], [data-type-display="mono"], [data-type-display="geometric"], [data-type-display="humanist"], [data-type-display="custom"]) {
     --md-sys-typescale-display-large-tracking: 0px;
     --md-sys-typescale-display-medium-tracking: 0px;
     --md-sys-typescale-display-small-tracking: 0px;
@@ -112,7 +103,7 @@
     --md-sys-typescale-headline-small-tracking: 0px;
     --md-sys-typescale-title-large-tracking: 0px;
   }
-  :where(:is([data-type-text="serif"], [data-type-text="rounded"], [data-type-text="mono"], [data-type-text="geometric"], [data-type-text="humanist"], [data-type-text="custom"])) {
+  :where([data-type-text="serif"], [data-type-text="rounded"], [data-type-text="mono"], [data-type-text="geometric"], [data-type-text="humanist"], [data-type-text="custom"]) {
     --md-sys-typescale-title-medium-tracking: 0px;
     --md-sys-typescale-title-small-tracking: 0px;
     --md-sys-typescale-body-large-tracking: 0px;
@@ -132,100 +123,77 @@
      Body, label and title-medium/small never change, so controls and reading text stay as proven. Written after the
      faces, so it wins over a face's own tracking reset. */
   :where([data-headings="tight"]) {
-    --s4-site-hero-weight: var(--md-sys-typescale-display-large-weight);
-    --s4-site-hero-tracking: -0.03em;
-    --s4-site-hero-line-height: calc(var(--s4-site-hero-size) * 1.12);
-    --s4-site-title-weight: var(--md-sys-typescale-display-medium-weight);
-    --s4-site-title-tracking: -0.03em;
-    --s4-site-title-line-height: calc(var(--s4-site-title-size) * 1.12);
-    --md-sys-typescale-display-large-weight: var(--md-ref-typeface-weight-bold);
-    --md-sys-typescale-emphasized-display-large-weight: calc(var(--md-ref-typeface-weight-bold) + 100);
-    --md-sys-typescale-display-large-tracking: -0.03em;
-    --md-sys-typescale-display-large-line-height: calc(var(--md-sys-typescale-display-large-size) * 1.12);
-    --md-sys-typescale-display-medium-weight: var(--md-ref-typeface-weight-bold);
-    --md-sys-typescale-emphasized-display-medium-weight: calc(var(--md-ref-typeface-weight-bold) + 100);
-    --md-sys-typescale-display-medium-tracking: -0.03em;
-    --md-sys-typescale-display-medium-line-height: calc(var(--md-sys-typescale-display-medium-size) * 1.12);
-    --md-sys-typescale-display-small-weight: var(--md-ref-typeface-weight-bold);
-    --md-sys-typescale-emphasized-display-small-weight: calc(var(--md-ref-typeface-weight-bold) + 100);
-    --md-sys-typescale-display-small-tracking: -0.03em;
-    --md-sys-typescale-display-small-line-height: calc(var(--md-sys-typescale-display-small-size) * 1.12);
-    --md-sys-typescale-headline-large-weight: var(--md-ref-typeface-weight-bold);
-    --md-sys-typescale-emphasized-headline-large-weight: calc(var(--md-ref-typeface-weight-bold) + 100);
-    --md-sys-typescale-headline-large-tracking: -0.03em;
-    --md-sys-typescale-headline-large-line-height: calc(var(--md-sys-typescale-headline-large-size) * 1.12);
-    --md-sys-typescale-headline-medium-weight: var(--md-ref-typeface-weight-bold);
-    --md-sys-typescale-emphasized-headline-medium-weight: calc(var(--md-ref-typeface-weight-bold) + 100);
-    --md-sys-typescale-headline-medium-tracking: -0.03em;
-    --md-sys-typescale-headline-medium-line-height: calc(var(--md-sys-typescale-headline-medium-size) * 1.12);
-    --md-sys-typescale-headline-small-weight: var(--md-ref-typeface-weight-bold);
-    --md-sys-typescale-emphasized-headline-small-weight: calc(var(--md-ref-typeface-weight-bold) + 100);
-    --md-sys-typescale-headline-small-tracking: -0.03em;
-    --md-sys-typescale-headline-small-line-height: calc(var(--md-sys-typescale-headline-small-size) * 1.12);
-    --md-sys-typescale-title-large-weight: var(--md-ref-typeface-weight-bold);
-    --md-sys-typescale-emphasized-title-large-weight: calc(var(--md-ref-typeface-weight-bold) + 100);
-    --md-sys-typescale-title-large-tracking: -0.03em;
-    --md-sys-typescale-title-large-line-height: calc(var(--md-sys-typescale-title-large-size) * 1.12);
+    --_hw: var(--md-ref-typeface-weight-bold);
+    --_he: calc(var(--md-ref-typeface-weight-bold) + 100);
+    --_ht: -0.03em;
+    --_hl: 1.12;
   }
   :where([data-headings="editorial"]) {
-    --s4-site-hero-weight: var(--md-sys-typescale-display-large-weight);
-    --s4-site-hero-tracking: -0.015em;
-    --s4-site-hero-line-height: calc(var(--s4-site-hero-size) * 1.2);
-    --s4-site-title-weight: var(--md-sys-typescale-display-medium-weight);
-    --s4-site-title-tracking: -0.015em;
-    --s4-site-title-line-height: calc(var(--s4-site-title-size) * 1.2);
-    --md-sys-typescale-display-large-weight: var(--md-ref-typeface-weight-regular);
-    --md-sys-typescale-emphasized-display-large-weight: var(--md-ref-typeface-weight-medium);
-    --md-sys-typescale-display-large-tracking: -0.015em;
-    --md-sys-typescale-display-large-line-height: calc(var(--md-sys-typescale-display-large-size) * 1.2);
-    --md-sys-typescale-display-medium-weight: var(--md-ref-typeface-weight-regular);
-    --md-sys-typescale-emphasized-display-medium-weight: var(--md-ref-typeface-weight-medium);
-    --md-sys-typescale-display-medium-tracking: -0.015em;
-    --md-sys-typescale-display-medium-line-height: calc(var(--md-sys-typescale-display-medium-size) * 1.2);
-    --md-sys-typescale-display-small-weight: var(--md-ref-typeface-weight-regular);
-    --md-sys-typescale-emphasized-display-small-weight: var(--md-ref-typeface-weight-medium);
-    --md-sys-typescale-display-small-tracking: -0.015em;
-    --md-sys-typescale-display-small-line-height: calc(var(--md-sys-typescale-display-small-size) * 1.2);
-    --md-sys-typescale-headline-large-weight: var(--md-ref-typeface-weight-regular);
-    --md-sys-typescale-emphasized-headline-large-weight: var(--md-ref-typeface-weight-medium);
-    --md-sys-typescale-headline-large-tracking: -0.015em;
-    --md-sys-typescale-headline-large-line-height: calc(var(--md-sys-typescale-headline-large-size) * 1.2);
-    --md-sys-typescale-headline-medium-weight: var(--md-ref-typeface-weight-regular);
-    --md-sys-typescale-emphasized-headline-medium-weight: var(--md-ref-typeface-weight-medium);
-    --md-sys-typescale-headline-medium-tracking: -0.015em;
-    --md-sys-typescale-headline-medium-line-height: calc(var(--md-sys-typescale-headline-medium-size) * 1.2);
-    --md-sys-typescale-headline-small-weight: var(--md-ref-typeface-weight-regular);
-    --md-sys-typescale-emphasized-headline-small-weight: var(--md-ref-typeface-weight-medium);
-    --md-sys-typescale-headline-small-tracking: -0.015em;
-    --md-sys-typescale-headline-small-line-height: calc(var(--md-sys-typescale-headline-small-size) * 1.2);
-    --md-sys-typescale-title-large-weight: var(--md-ref-typeface-weight-medium);
-    --md-sys-typescale-emphasized-title-large-weight: calc(var(--md-ref-typeface-weight-medium) + 100);
-    --md-sys-typescale-title-large-tracking: -0.015em;
-    --md-sys-typescale-title-large-line-height: calc(var(--md-sys-typescale-title-large-size) * 1.2);
+    --_hw: var(--md-ref-typeface-weight-regular);
+    --_he: var(--md-ref-typeface-weight-medium);
+    --_ht: -0.015em;
+    --_hl: 1.2;
+  }
+  :where([data-headings="tight"], [data-headings="editorial"]) {
+    --s4-site-hero-weight: var(--_hw);
+    --s4-site-hero-tracking: var(--_ht);
+    --s4-site-hero-line-height: calc(var(--s4-site-hero-size) * var(--_hl));
+    --s4-site-title-weight: var(--_hw);
+    --s4-site-title-tracking: var(--_ht);
+    --s4-site-title-line-height: calc(var(--s4-site-title-size) * var(--_hl));
+    --md-sys-typescale-display-large-weight: var(--_hw);
+    --md-sys-typescale-emphasized-display-large-weight: var(--_he);
+    --md-sys-typescale-display-large-tracking: var(--_ht);
+    --md-sys-typescale-display-large-line-height: calc(var(--md-sys-typescale-display-large-size) * var(--_hl));
+    --md-sys-typescale-display-medium-weight: var(--_hw);
+    --md-sys-typescale-emphasized-display-medium-weight: var(--_he);
+    --md-sys-typescale-display-medium-tracking: var(--_ht);
+    --md-sys-typescale-display-medium-line-height: calc(var(--md-sys-typescale-display-medium-size) * var(--_hl));
+    --md-sys-typescale-display-small-weight: var(--_hw);
+    --md-sys-typescale-emphasized-display-small-weight: var(--_he);
+    --md-sys-typescale-display-small-tracking: var(--_ht);
+    --md-sys-typescale-display-small-line-height: calc(var(--md-sys-typescale-display-small-size) * var(--_hl));
+    --md-sys-typescale-headline-large-weight: var(--_hw);
+    --md-sys-typescale-emphasized-headline-large-weight: var(--_he);
+    --md-sys-typescale-headline-large-tracking: var(--_ht);
+    --md-sys-typescale-headline-large-line-height: calc(var(--md-sys-typescale-headline-large-size) * var(--_hl));
+    --md-sys-typescale-headline-medium-weight: var(--_hw);
+    --md-sys-typescale-emphasized-headline-medium-weight: var(--_he);
+    --md-sys-typescale-headline-medium-tracking: var(--_ht);
+    --md-sys-typescale-headline-medium-line-height: calc(var(--md-sys-typescale-headline-medium-size) * var(--_hl));
+    --md-sys-typescale-headline-small-weight: var(--_hw);
+    --md-sys-typescale-emphasized-headline-small-weight: var(--_he);
+    --md-sys-typescale-headline-small-tracking: var(--_ht);
+    --md-sys-typescale-headline-small-line-height: calc(var(--md-sys-typescale-headline-small-size) * var(--_hl));
+    --md-sys-typescale-title-large-weight: var(--_hw);
+    --md-sys-typescale-emphasized-title-large-weight: var(--_he);
+    --md-sys-typescale-title-large-tracking: var(--_ht);
+    --md-sys-typescale-title-large-line-height: calc(var(--md-sys-typescale-title-large-size) * var(--_hl));
+  }
+  :where([data-headings="editorial"]) {
+    --md-sys-typescale-title-large-weight: var(--_he);
+    --md-sys-typescale-emphasized-title-large-weight: calc(var(--_he) + 100);
   }
 
   /* ---------- page tone ----------
-     Light mode only. On a container it makes that container's own region a soft page; a light scope inside it keeps
-     the soft page (the scope's light reset would otherwise bring the white page back). @scope ... to ([data-theme="dark"])
-     is the light region: everything up to the nearest dark scope. */
-  @media (prefers-color-scheme: light) {
-    @scope (:root:not([data-theme]), [data-theme="light"]) to ([data-theme="dark"]) {
-      :where([data-page="soft"]:scope, :scope [data-page="soft"], :scope[data-theme="light"]:is([data-page="soft"] *), :scope [data-page="soft"] [data-theme="light"]) {
-        --md-sys-color-surface: var(--md-sys-color-surface-container);
-        --md-sys-color-background: var(--md-sys-color-surface-container);
-        --md-sys-color-surface-container-low: var(--md-sys-color-surface-container-lowest);
-        --_s4-sel: color-mix(in srgb, var(--md-sys-color-secondary-container) 85%, var(--md-sys-color-on-secondary-container));   /* selected text a step firmer: the selection tone sits close to a soft page (decision 0134) */
-      }
-    }
-  }
-  @media not (prefers-color-scheme: light) {
-    @scope ([data-theme="light"]) to ([data-theme="dark"]) {
-      :where([data-page="soft"]:scope, :scope [data-page="soft"], :scope:is([data-page="soft"] *), :scope [data-page="soft"] [data-theme="light"]) {
-        --md-sys-color-surface: var(--md-sys-color-surface-container);
-        --md-sys-color-background: var(--md-sys-color-surface-container);
-        --md-sys-color-surface-container-low: var(--md-sys-color-surface-container-lowest);
-        --_s4-sel: color-mix(in srgb, var(--md-sys-color-secondary-container) 85%, var(--md-sys-color-on-secondary-container));   /* selected text a step firmer: the selection tone sits close to a soft page (decision 0134) */
-      }
-    }
+     In an app cards, lists and fields are white on a soft gray page, and in the dark they lift a step off it (decision 0143).
+     An app is every page but a website (body.s4-site), so nothing has to be written; data-page="plain" on <html> is the
+     white page with gray cards, and on a container a plain region inside a soft page (app/app.css: apps only); data-page="soft" makes a website's
+     page or a container soft. It is written on <body>, so the root keeps the plain roles. A light, gray or accent
+     scope inside a soft page brings its own surfaces, so it is softened again.
+     --_card and --_field are what a filled card and a field take straight on the page; a pane, card, panel or dialog
+     unsets them for what it holds (list.css, 0106), where they step away from that container as they always did.
+     light-dark() follows the color-scheme of the element that reads it, so one rule serves both. */
+  :where([data-page="soft"], :root:not([data-page="plain"]) > body:not(.s4-site)),
+  :where([data-page="soft"], :root:not([data-page="plain"]) > body:not(.s4-site)) :where([data-theme], [data-gray], [data-accent]) {
+    --md-sys-color-surface: light-dark(var(--md-sys-color-surface-container), var(--md-sys-color-surface-dim));
+    --md-sys-color-background: var(--md-sys-color-surface);
+    --md-sys-color-surface-container-low: light-dark(var(--md-sys-color-surface-container-lowest), color-mix(in srgb, var(--md-sys-color-on-surface) 7%, var(--md-sys-color-surface-dim)));
+    --md-sys-color-surface-container-high: color-mix(in srgb, var(--md-sys-color-on-surface) 5%, var(--md-sys-color-surface-container));   /* the grays for chips, fields, bubbles, pills: a step from the page, as they were from white */
+    --md-sys-color-surface-container-highest: color-mix(in srgb, var(--md-sys-color-on-surface) 10%, var(--md-sys-color-surface-container));
+    --_card: var(--md-sys-color-surface-container-low);
+    --_field: light-dark(var(--md-sys-color-surface-container-lowest), var(--md-sys-color-surface-container-highest));
+    --_field-on: color-mix(in srgb, var(--_field), var(--md-sys-color-surface-container));   /* under the pointer, and while you type */
+    --_s4-sel: color-mix(in srgb, var(--md-sys-color-secondary-container) 88%, var(--md-sys-color-on-secondary-container));   /* selected text a step firmer: the selection tone sits close to a soft page (decision 0134) */
   }
 }

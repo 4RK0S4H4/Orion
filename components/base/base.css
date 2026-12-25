@@ -77,8 +77,8 @@
      per tap, round 142's speed probe); Firefox and Safari read it on each element. Separate rules: a browser that does not
      know ::target-text would drop a list that names it. */
   @supports (-webkit-app-region: drag) {
-    :where(:root, [data-theme], [data-accent], [data-surfaces], [data-contrast], [data-page])::selection { background: var(--_s4-sel, var(--md-sys-color-secondary-container)); color: var(--md-sys-color-on-secondary-container); }
-    :where(:root, [data-theme], [data-accent], [data-surfaces], [data-contrast], [data-page])::target-text { background: var(--_s4-sel, var(--md-sys-color-secondary-container)); color: var(--md-sys-color-on-secondary-container); }
+    :where(:root, [data-theme], [data-accent], [data-surfaces], [data-contrast], body)::selection { background: var(--_s4-sel, var(--md-sys-color-secondary-container)); color: var(--md-sys-color-on-secondary-container); }
+    :where(:root, [data-theme], [data-accent], [data-surfaces], [data-contrast], body)::target-text { background: var(--_s4-sel, var(--md-sys-color-secondary-container)); color: var(--md-sys-color-on-secondary-container); }
   }
   @supports not (-webkit-app-region: drag) {
     ::selection { background: var(--_s4-sel, var(--md-sys-color-secondary-container)); color: var(--md-sys-color-on-secondary-container); }
