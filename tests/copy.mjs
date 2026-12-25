@@ -115,7 +115,7 @@ const shape = await p.evaluate(() => {
     radius: a ? parseFloat(a.borderTopLeftRadius) : 0, fill, inside: a ? parseFloat(a.top) > 0 : false,
     seams: cells.filter((td) => td.parentNode.previousElementSibling && td.parentNode.previousElementSibling.querySelector('[data-s4-in-range]')).map((td) => getComputedStyle(td).borderTopColor) };
 });
-expect(shape.shapes === 1 && shape.cells === 6 && shape.near && shape.radius > 0 && shape.inside && !/, 0\)$|transparent/.test(shape.fill) && shape.seams.every((c) => /, 0\)$|transparent/.test(c)),
+expect(shape.shapes === 1 && shape.cells === 6 && shape.near && shape.radius > 0 && shape.inside && !none(shape.fill) && shape.seams.every(none),
   'a range is one rounded, filled shape over exactly its cells\' rectangle, inside the grid lines, with no row line across it', shape);
 const ring = await p.evaluate(() => { const a = document.activeElement, s = getComputedStyle(a); const f = getComputedStyle(a, '::after'); return { cell: a.tagName, outline: s.outlineStyle, ring: f.outlineStyle, w: parseFloat(f.outlineWidth), radius: parseFloat(f.borderTopLeftRadius) }; });
 expect(ring.cell === 'TD' && ring.outline === 'none' && ring.ring === 'solid' && ring.w > 0 && ring.radius > 0, 'the keyboard\'s ring on a cell is rounded (its layer\'s outline), never the cell\'s square outline', ring);
@@ -159,7 +159,6 @@ expect(!errs.length, 'no page errors on the copy reference page', errs);
 
 console.log('2c. clearer table feedback (owner, 2026-12-14): the cell hovers, not the row; nothing hovers mid-drag; a fill and a Copied pill');
 await Q.arm(p); await p.goto(ORIGIN + '/components/copy/copy.html'); await Q.ready(p);
-const none = (c) => /(\/ 0\)|, 0\))$|transparent/.test(c);
 const T = '#orders tbody tr', bgOf = (q) => p.evaluate((q) => getComputedStyle(document.querySelector(q)).backgroundColor, q);
 const layerOf = (q) => p.evaluate((q) => getComputedStyle(document.querySelector(q), '::after').backgroundColor, q);
 const clearBg = await bgOf(T + ':nth-child(5) td:nth-child(3)');
@@ -169,7 +168,7 @@ expect(hov.sibling === clearBg && hov.cell === clearBg && !none(hov.layer), 'hov
 const ca = await p.locator(T + ':nth-child(1) td:nth-child(2)').boundingBox(), cz = await p.locator(T + ':nth-child(3) td:nth-child(4)').boundingBox();
 await p.mouse.move(ca.x + 10, ca.y + 10); await p.mouse.down(); await p.mouse.move(ca.x + 40, ca.y + 20, { steps: 3 }); await p.mouse.move(cz.x + 10, cz.y + 10, { steps: 5 }); await p.waitForTimeout(150);
 const mid = await p.evaluate((T) => ({ ranging: document.querySelector('#orders').hasAttribute('data-s4-ranging'),
-  layers: [...document.querySelectorAll(T + ' td[tabindex]')].filter((td) => !/(\/ 0\)|, 0\))$|transparent/.test(getComputedStyle(td, '::after').backgroundColor)).length,
+  layers: [...document.querySelectorAll(T + ' td[tabindex]')].filter((td) => !/\/ 0\)$|^rgba\(.*, 0\)$|transparent/.test(getComputedStyle(td, '::after').backgroundColor)).length,
   rowBg: getComputedStyle(document.querySelector(T + ':nth-child(3) td:nth-child(5)')).backgroundColor }), T);
 expect(mid.ranging && mid.layers === 0 && mid.rowBg === clearBg, 'mid-drag: no cell layer and no row hover, only the range shape', mid);
 await p.mouse.up(); await Q.quiet(p);
