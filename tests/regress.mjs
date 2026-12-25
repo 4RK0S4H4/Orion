@@ -881,12 +881,17 @@ if (!FROM) {
     await page.evaluate(() => { window.L = []; document.getElementById('t').addEventListener('s4-change', (e) => { if (e.detail.type === 'select') L.push(e.detail.rows.length + ' ' + e.detail.why); }); });
     const now = () => page.evaluate(() => { const t = document.getElementById('t'), h = t.querySelector('thead input'); return [...t.tBodies[0].rows].map((r) => (r.getAttribute('aria-selected') === 'true' ? 1 : 0) + '' + (r.querySelector('input').checked ? 1 : 0)).join(' ') + (h.checked ? ' all' : h.indeterminate ? ' mixed' : ' none') + ' ' + t.dataset.s4Picking + ' (' + L.splice(0).join(', ') + ')'; });
     const box = page.locator('#t tbody input'), out = [];
+    /* a framework that watches el.checked (React) takes a write by a script for its own, and never tells the app of the click */
+    await page.evaluate(() => { const x = document.querySelectorAll('#t tbody input')[1], d = Object.getOwnPropertyDescriptor(x, 'checked') || Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'checked'); window.W = 0; Object.defineProperty(x, 'checked', { configurable: true, get() { return d.get.call(x); }, set(v) { W++; d.set.call(x, v); } }); });
     await box.nth(1).click({ force: true }); await page.waitForTimeout(60); out.push(await now());
+    say(await page.evaluate(() => W) === 0, 'and leaves the clicked box as the browser turned it, so a framework hears the click');
     await page.mouse.move(2, 700); await page.waitForTimeout(500);
     const big = await page.evaluate(() => [...document.querySelectorAll('#t .s4-checkbox-box')].map((b) => +new DOMMatrix(getComputedStyle(b).transform).a.toFixed(2)).join(' '));
     await box.nth(3).click({ force: true, modifiers: ['Shift'] }); await page.waitForTimeout(60); out.push(await now());
     await box.nth(2).click({ force: true }); await page.waitForTimeout(60); out.push(await now());
     await box.nth(1).click({ force: true }); await box.nth(3).click({ force: true }); await page.waitForTimeout(60); out.push(await now());
+    await box.nth(0).click({ force: true }); await box.nth(2).click({ force: true, modifiers: ['Shift'] }); await now(); await box.nth(1).click({ force: true, modifiers: ['Shift'] }); await page.waitForTimeout(60); const again = await now();
+    say(/^11 11 00 00 mixed true/.test(again), `Shift on a box already in the range keeps it picked, box and row alike (${again})`);
     say(out.join(' | ') === '00 11 00 00 mixed true (1 toggle) | 00 11 11 11 mixed true (3 range) | 00 11 00 11 mixed true (2 toggle) | 00 00 00 00 none false (1 toggle, 0 toggle)', `a static table's row checkbox selects its row (${out.join(' | ')})`);
     say(big === '1 1 1 1 1', `while a row is picked every box shows in full, not as a dot (${big})`);
     await close();
