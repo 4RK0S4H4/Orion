@@ -11,14 +11,17 @@ on the same shell and components (decision 0043), and the anatomy of a desktop w
     <span class="s4-titlebar-title">Ledger</span>
   </header>
   <nav class="s4-nav-rail" aria-label="Main" data-resizable>…</nav>   <!-- the sidebar / source list -->
-  <div class="s4-app-body">
-    <div class="s4-doc-tabs">…</div>                                  <!-- the open documents -->
-    …
-  </div>
+  <div class="s4-doc-tabs">…</div>                                    <!-- the open documents, on the frame above the content -->
+  <div class="s4-app-body">…</div>                                    <!-- the content: a rounded sheet in the frame -->
   <aside class="s4-inspector" aria-label="Inspector">…</aside>        <!-- properties of the selection -->
   <footer class="s4-statusbar" aria-label="Status">…</footer>
 </div>
 ```
+
+**The frame and the sheet** (decision 0143). From 840 wide the title bar, sidebar, document tabs, inspector and status bar are one
+gray frame (`surface-container`) with no lines between them, and `.s4-app-body` is a rounded sheet in it: white in light mode with
+gray cards on it, the darkest surface in the dark. On the sheet the page is `plain`, so a tile straight on it is
+`surface-container-low`. Narrower than that the body fills the window, as in any app.
 
 ## The anatomy
 

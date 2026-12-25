@@ -40,7 +40,7 @@ const sampler = () => {
     if (performance.now() - t0 < 2600) requestAnimationFrame(tick); else window.__swkDone = true; };
   window.__swkDone = false; requestAnimationFrame(tick);
 };
-const rgb = (c) => (c.match(/[\d.]+/g) || []).slice(0, 3).map(Number);
+const rgb = (c) => (c.match(/[\d.]+/g) || []).slice(0, 3).map((v) => v * (/^color\(/.test(c) ? 255 : 1));   /* a mixed color is written color(srgb 0.85 ...) */
 const same = (a, b) => { const x = rgb(a), y = rgb(b); return x.length === 3 && y.length === 3 && x.every((v, i) => Math.abs(v - y[i]) <= 2); };
 export async function switchAudit(page) {
   const n = await page.evaluate(mark), out = [];

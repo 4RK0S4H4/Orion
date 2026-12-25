@@ -37,7 +37,7 @@ function createWindow() {
            thin band inside the top edge that the page keeps free of drag regions while the window is not maximized) */
         ? { frame: false }
         : { titleBarStyle: 'hidden', titleBarOverlay: { color: '#00000000', symbolColor: nativeTheme.shouldUseDarkColors ? '#e6e6e6' : '#1f1f1f', height: 40 } }),
-    backgroundColor: nativeTheme.shouldUseDarkColors ? '#141414' : '#ffffff',
+    backgroundColor: nativeTheme.shouldUseDarkColors ? '#1e1e1e' : '#efefef',
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: true },
   });
   win.loadFile(PAGE);

@@ -42,6 +42,9 @@ tabs; in an installed app or a desktop shell they all work, and each has a click
 **Closing unsaved work:** do, then offer the way back (decision 0047): close it and show a snackbar with Reopen
 (`S4.docTabs.reopen`), rather than asking first. Keep the unsaved changes with the closed tab.
 
+**Place:** in a window the row is a child of `.s4-app`, right before `.s4-app-body`, so it lies on the frame above the content's
+sheet (decision 0143).
+
 **Look:** the current tab takes the content's surface (it is the document under it); the others are quiet labels with
 the state layer on hover. Corners follow the dial. Labels end in an ellipsis when long (the one place besides the title
 bar title where a desktop window cuts text); the full name is in the All Tabs menu. Under 600 wide the row hides: a phone
@@ -53,5 +56,5 @@ document tabs for a fixed set of views; don't nest them; don't close a tab with 
 **Accessibility:** tabs pattern with one tab stop; close buttons are out of the tab order (Delete closes); the close
 button's name says "unsaved changes" when the dot shows; forced colors give every tab a border.
 
-**Tokens:** `--s4-size-doc-tab`, `--s4-shape-control`, `--md-sys-color-surface` (current tab),
-`--md-sys-color-surface-container-low` (the row), label-large type.
+**Tokens:** `--s4-size-doc-tab`, `--s4-shape-control`, `--md-sys-color-surface-container-lowest` and in the dark `-surface-dim` (current tab, the sheet's color),
+`--md-sys-color-surface-container` (the row, the window's frame), label-large type.

@@ -603,6 +603,7 @@
   "--s4-color-on-badge",
   "--s4-color-on-current",
   "--s4-color-on-info-container",
+  "--s4-color-on-pick",
   "--s4-color-on-success-container",
   "--s4-color-on-warning-container",
   "--s4-color-on-window-close",

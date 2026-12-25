@@ -18,10 +18,23 @@
    transparent is none (both set the same values). Round 131 (to make room, decision 0127): a linear() easing whose stops are
    evenly spaced (the springs: 0, then 2.5%, 5%, ... 97.5%, 1) loses its percentages; CSS Easing places stops without an input
    evenly between their neighbours, the first at 0% and the last at 100%, so it is the same curve (tests/regress.mjs samples
-   both). A linear() with any other spacing is left as written. */
+   both). A linear() with any other spacing is left as written. Round 153: back-to-back @media, @container or @supports blocks
+   with the same condition are one block; so are two rules in a row with the same selector, or with the same declarations; ::before and ::after
+   take one colon (the same boxes), and a width or height condition loses its spaces. */
 import { Script } from 'node:vm';
 import { mangle } from './mangle.mjs';
 
+/* Orion's private properties (--_name) that only its own stylesheets mention are written --_0, --_1, ... --_0a in the .min files, one
+   list for every bundle so the packs of a lean app agree (round 153). keep: text of everything else that may read or set one (the
+   scripts, the checkers, the READMEs); a name found there stays. A digit after --_ is never written by hand, so an app's own
+   --_x cannot meet one */
+let short = new Map();
+export function shortNames(css, keep) {
+  const NAME = /--_[a-zA-Z][\w-]*/g, kept = new Set(keep.match(NAME) || []), n = new Map();
+  const parts = [...keep.matchAll(/(--_[\w-]*)['"`]\s*\+|(--_[\w-]*)\$\{/g)].map((m) => m[1] || m[2]);   /* a script that puts a name together ('--_w' + n) keeps every name that starts so */
+  for (const [m] of css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(NAME)) if (!kept.has(m) && !parts.some((p) => m.startsWith(p))) n.set(m, (n.get(m) || 0) + 1);
+  short = new Map([...n].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)).map(([k], i) => [k, '--_' + (i < 10 ? i : Math.floor((i - 10) / 36) + ((i - 10) % 36).toString(36))]));
+}
 export function minCss(css) {
   const keep = [];
   css = css.replace(/"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'/g, (s) => `\u0000${keep.push(s) - 1}\u0000`);
@@ -31,8 +44,11 @@ export function minCss(css) {
     .replace(/([\s:(,/])0\.(\d)/g, '$1.$2')
     .replace(/([{;])([^{};]*)(?=[;}])/g, (m, a, d) => a + d.replace(/ ([*/]) /g, '$1'))
     .replace(/([^{};]*)(?=\{)/g, (sel) => (sel[0] === '@' ? sel : sel.replace(/ \+ /g, '+')))
-    .replace(/([{;])outline:none(?=[;}!])/g, '$1outline:0').replace(/([{;])background:transparent(?=[;}!])/g, '$1background:none');   /* the same values, shorter (round 125) */
-  return mergeLayers(css).replace(/(=?)\u0000(\d+)\u0000(\]?)/g, (m, eq, i, end) => eq + (eq && end && /^["']-?[A-Za-z_][\w-]*["']$/.test(keep[+i]) ? keep[+i].slice(1, -1) : keep[+i]) + end);
+    .replace(/([{;])outline:none(?=[;}!])/g, '$1outline:0').replace(/([{;])background:transparent(?=[;}!])/g, '$1background:none')
+    .replace(/#([0-9a-f])\1([0-9a-f])\2([0-9a-f])\3(?![\w-])/gi, '#$1$2$3')
+    .replace(/::(before|after)\b/g, ':$1').replace(/\((width|height) ([<>]=?) /g, '($1$2').replace(/@media \(/g, '@media(');   /* the same values, shorter (round 125) */
+  css = css.replace(/--_[a-zA-Z][\w-]*/g, (m) => short.get(m) || m);
+  return mergeRules(mergeSame(mergeLayers(css))).replace(/(=?)\u0000(\d+)\u0000(\]?)/g, (m, eq, i, end) => eq + (eq && end && /^["']-?[A-Za-z_][\w-]*["']$/.test(keep[+i]) ? keep[+i].slice(1, -1) : keep[+i]) + end);
 }
 /* linear(0, a 2.5%, b 5%, ..., 1) -> linear(0,a,b,...,1) when every stop sits exactly at i/n of the way (decision 0127) */
 function evenLinear(m, inner) {
@@ -59,6 +75,38 @@ function mergeLayers(css) {
     else out.push([b[0], b[1]]);
   }
   return out.map(([h, body]) => (body == null ? h : `${h}{${body}}`)).join('');
+}
+
+/* inside a layer (or a condition), back-to-back blocks of the same @media, @container or @supports become one: the same rules, in
+   the same order, under the same condition (round 153) */
+function mergeSame(css) {
+  const out = []; let depth = 0, start = 0, head = '';
+  for (let i = 0; i < css.length; i++) {
+    const c = css[i];
+    if (c === '{') { if (depth++ === 0) { head = css.slice(start, i); start = i + 1; } }
+    else if (c === '}') {
+      if (--depth !== 0) continue;
+      let body = css.slice(start, i); start = i + 1;
+      if (/^@(media|container|supports|layer)\b/.test(head)) body = mergeSame(body);
+      const prev = out[out.length - 1];
+      if (prev && prev[0] === head && /^@(media|container|supports)\b/.test(head)) prev[1] += body; else out.push([head, body]);
+    } else if (c === ';' && depth === 0) { out.push([css.slice(start, i + 1), null]); start = i + 1; }
+  }
+  if (depth !== 0) return css;
+  return out.map(([h, b]) => (b === null ? h : `${h}{${b}}`)).join('') + css.slice(start);
+}
+
+/* two rules in a row: the same selector takes both bodies, in order; the same declarations take both selectors. A selector with a
+   vendor's or a new pseudo-element or class is left alone, since a browser that does not know one part drops the whole list */
+function mergeRules(css) {
+  const known = (s) => !/::|:-|:(?:state|open|popover-open|user-)/.test(s), rule = /([{}])([^{}@;]+)\{([^{}]*)\}(?=([^{}@;]+)\{([^{}]*)\})/g;
+  for (let m; (m = rule.exec(css));) {
+    const [, open, a, one, b, two] = m, at = m.index, end = at + m[0].length + b.length + two.length + 2;
+    const joined = a === b ? `${a}{${one}${one && two ? ';' : ''}${two}}` : one === two && known(a) && known(b) ? `${a},${b}{${one}}` : '';
+    if (joined) css = css.slice(0, at) + open + joined + css.slice(end);
+    rule.lastIndex = joined ? at : end - b.length - two.length - 3;
+  }
+  return css;
 }
 
 const WORD = /[A-Za-z0-9_$\\\u0080-￿]/;

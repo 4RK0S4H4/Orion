@@ -159,7 +159,7 @@ function selectionAudit() {
   }
   for (const e of picked) {
     const s = getComputedStyle(e, '::selection'), fill0 = rgba(s.backgroundColor);
-    const tone = (role, at) => { const probe = document.createElement('span'); probe.style.cssText = `position:absolute;background:var(--md-sys-color-${role})`; at.appendChild(probe); const c = rgba(getComputedStyle(probe).backgroundColor); probe.remove(); return c; };
+    const tone = (role, at) => { const probe = document.createElement('span'); probe.style.cssText = `position:absolute;background:${role === 'secondary-container' ? 'var(--_s4-sel, var(--md-sys-color-secondary-container))' : `var(--md-sys-color-${role})`}`; at.appendChild(probe); const c = rgba(getComputedStyle(probe).backgroundColor); probe.remove(); return c; };
     /* the theme's tone where the words are; the page and a pane as the page itself has them (a band or a raised surface
        is not the page) */
     const theme = tone('secondary-container', e), grounds = [tone('surface', document.body), tone('surface-container-low', document.body)];

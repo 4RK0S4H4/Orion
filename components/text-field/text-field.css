@@ -14,7 +14,7 @@
    without a label is just the box. Parts are placed on a grid, so their source order only matters for leading vs trailing icons. */
 @layer s4.components {
   .s4-text-field {
-    --_bg: var(--md-sys-color-surface-container-highest);
+    --_bg: var(--_field, var(--md-sys-color-surface-container-highest));
     --_outline: transparent;
     --_ring-color: var(--s4-focus-ring-color);
     --_mark: var(--md-sys-color-on-surface);
@@ -188,10 +188,10 @@
        - the keyboard (or no script): the ring every control has, in the focus ring color, outside the box.
      Nothing else outlines a field (decision 0023: the focus ring is the only line allowed). */
   @media (hover: hover) {
-    .s4-text-field:hover { --_bg: var(--md-sys-color-surface-container-high); }
+    .s4-text-field:hover { --_bg: var(--_field-on, var(--md-sys-color-surface-container-high)); }
   }
   .s4-text-field:has(> :is(input, select, textarea, .s4-text-field-select, .s4-date-picker-field):focus) {
-    --_bg: var(--md-sys-color-surface-container-high);
+    --_bg: var(--_field-on, var(--md-sys-color-surface-container-high));
     --_label: var(--md-sys-color-on-surface);
   }
   :where([data-s4-focus="pointer"]) .s4-text-field:has(> :is(input, select, textarea, .s4-text-field-select, .s4-date-picker-field):focus) {

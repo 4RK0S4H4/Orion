@@ -95,7 +95,7 @@ function measure(T) {
     if (off > T.alignPx) out.push(`align: the top app bar starts at ${Math.round(fr.left)}, the content at ${Math.round(start)}`);
   }
   /* steps */
-  const lum = (c) => { const m = c.match(/[\d.]+/g); if (!m) return null; const [r, g, b, a = 1] = m.map(Number); if (a < 0.5) return null; const f = (v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
+  const lum = (c) => { const m = c.match(/[\d.]+/g); if (!m) return null; const k = /^color\(/.test(c) ? 255 : 1, a = m[3] === undefined ? 1 : +m[3], [r, g, b] = m.map((v) => v * k); if (a < 0.5) return null; const f = (v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
   const behind = (e) => { for (let p = e.parentElement; p; p = p.parentElement) { const l = lum(getComputedStyle(p).backgroundColor); if (l !== null) return [l, p]; } return [lum(getComputedStyle(document.body).backgroundColor) ?? 1, document.body]; };
   for (const e of main.querySelectorAll('.s4-card, .s4-pane, .s4-search, .s4-text-field input, .s4-text-field textarea, .s4-chip, .s4-button[data-variant="tonal"]')) {
     if (!shown(e) || inOverlay(e)) continue;

@@ -95,7 +95,21 @@ stale: fix this page. Where this page and the code disagree, see [Discrepancies]
 - The `gray` dial (`pure`, `warm`, `cool`) is a light-mode temperature only: dark mode keeps pure grays under any gray
   (`npm run check:gray` fails a dark role with a hue). The skill and templates never pick `warm` or `cool`; only the
   person does. `components/base/gray.css` is generated (`scripts/build-gray.mjs`). [0055, 0056]
-- `page`: `plain` or `soft` (a toned page). [0055]
+- **The page [0143, on 0055]:** an app's page is soft: in light mode the page takes `surface-container`, and cards, panes, lists, tables
+  and the fields straight on it are white; in the dark the page is the black and they lift a clear step off it (#282828 on
+  #0e0e0e, 1.32:1: `--_s4-lift` in `brand.css`, the one place; the rail, the bars and a window's frame stay a step under them, #1e1e1e). A website
+  (`body.s4-site`) keeps the white page with gray cards. Nothing has to be written: it is `components/base/brand.css`, on `<body>`. The
+  roles move, not the components: `surface`, `surface-container-low`, `-high` and `-highest` are worked out from the scheme's own, so a tint,
+  a gray and high contrast follow. The `page` dial still says otherwise: `plain` on `<html>` is the white page, on a container inside
+  an app a plain region; `soft` makes a website's page or a band soft.
+  - A filled card and a field are white straight on the page and a step of gray inside a pane, card, panel or dialog, as before (0106).
+  - What lies on the page or a card is 1.09:1 or more from it (`tests/regress.mjs`, light, dark, Mono, seeded); `check:accent` holds the accent, picked
+    rows, tabs and selected text on the soft page too. In the dark a pick's words are
+    white (`--s4-color-on-pick`), so it can stand 2:1 from a lifted card and keep them at 7:1. The chips', tags' and fields' grays step up from
+    the card there, so they show on it; rows inside a card are a step under it, as in light mode, so an avatar or a tag on them shows too.
+  - A board's lane is a quiet trough in the page and its cards are white (`surface-container-low`). An open accordion section steps 3% toward the text.
+  - Solid glass (high contrast, reduced transparency, no backdrop filter) has no line, so it takes the firmest gray, not the page's.
+  - `core.js` gives `theme-color` the color the page really has.
 
 ### Status, categories, charts, code
 - Status colors are fixed tokens, not seed roles: `--s4-color-success`, `-warning`, `-info` (each with a `-container`)
@@ -117,16 +131,17 @@ stale: fix this page. Where this page and the code disagree, see [Discrepancies]
   `var(--s4-series-N, var(--s4-series-quiet-N))`, so a seed's `--s4-series-N` always wins. `check:series` fails a stale
   file; `check:charts` proves the colors. [0118, round 134]
 - Code is `.s4-code` with the fixed `--s4-syntax-*` colors, never colored by hand (proven on 282 tinted schemes). [0061]
-- An empty checkbox or radio uses `--s4-color-control` (3:1). Placeholders are `on-surface-variant` at 85%. [0044]
+- An empty checkbox or radio is a pale patch, `on-surface` at 14%, no ring; a chosen radio has a dot. Whoever asks for more contrast
+  (`data-contrast="high"`, the system setting) gets the firm patch, 62%, 3:1 or more on every surface; forced colors draw the outline.
+  Its label always says what it is. [0143, amending 0042, 0044 and 0063] An empty star and a seat use `--s4-color-control` (3:1). Placeholders are `on-surface-variant` at 85%. [0044]
 
 ### Selection and accent jobs
 - **One accent job per screen** [0070, refining 0066 and 0068]: at rest the window shows **one filled action** (the next
-  act on the work in front of you) and **one accent selection**, the navigation's (a strong accent highlight with a 7:1 label, 0113).
-  - The rail's main action steps down to `elevated` (and neutral) by itself while the open view shows a filled button.
-    [0070, 0085]
+  act on the work in front of you) and **one accent selection**, the navigation's (the accent at full strength, 0143).
+  - The rail's main action is neutral on every view, so the accent beside it is where you are. [0143, amending 0070, 0085]
   - **One selection language** [0124, the owner's A, A, A]: accent for where you are, neutral for what you pick. The
     navigation is the one accent selection (0113, 0114). Chips and connected button groups invert (0105, 0111). Tabs wear the
-    strong neutral (`on-surface` at 34% light, 25% dark, 0113), and so does every row you pick: a selected or current list
+    strong neutral (`on-surface` at 34% light, 24.5% dark with white words, 0113), and so does every row you pick: a selected or current list
     row, a picked row, a selected tree row, a checked menu item (radio or check, not a `data-check` item), a selected
     combobox option and a checked or picked table row, words `on-surface` and a step heavier (a table row keeps its weight;
     a table row and a swiped face are solid, the same color mixed into their surface; on glass, a menu's, a combobox's, a
@@ -154,8 +169,10 @@ stale: fix this page. Where this page and the code disagree, see [Discrepancies]
     variant's own colors stay. [0141]
   - **Everything on a picked row reads in the pick's words** [0141]: a shortcut key, a link, a status, a quiet line. The page
     checker reads every child with text (`bad-pick-child.html`).
-  - The open row beside its detail and the picked day beside its pane are neutral; `data-split-open` rows wear the rows'
-    strong neutral (0124). Under 840 a list beside a closed detail shows no resting selection. [0070, 0085, 0124]
+  - **The open row beside its detail is inverted** [0143]: dark in light mode, light in the dark (`inverse-surface`, words the page's
+    white or black, everything in it turned with it, an error still red). It is a picked `data-split-open` row in an `.s4-split`
+    from 840 wide. A place in the sidebar (the picked file or language of a tree) is not the open row: it keeps the strong neutral, a mid gray
+    with dark words in light mode, even beside an inverted row. Rows that are only picked, one or many, keep the strong neutral (0124), and so does the picked day beside its pane. Under 840 a list beside a closed detail shows no resting selection. [0070, 0085, 0124]
   - In any region (rail, pane, card, header) at most one accent selection fill and one filled main action; other
     selections neutral; other buttons `elevated` or `text`; a tree's selection in a rail is the rows' strong neutral.
     [0068, 0124]
@@ -324,7 +341,7 @@ dial value in markup (`S4.theme.audit()`). Never invent a value. [0055, 0067, 00
 | `variant` | `data-accent-variant` | `auto`, `tonal`, `vibrant`, `fidelity`, `expressive`, `content`, `neutral`, `monochrome`, `rainbow`, `fruit-salad` |
 | `surfaces` | `data-surfaces` | `neutral`, `tinted` |
 | `gray` | `data-gray` | `pure`, `warm`, `cool` |
-| `page` | `data-page` | `plain`, `soft` |
+| `page` | `data-page` | `soft` in an app, `plain` on a website |
 | `corners` | `data-corners` | `round`, `soft`, `firm` |
 | `display` / `text` | `data-type-display` / `-text` | `inter`, `serif`, `rounded`, `mono`, `system`, `geometric`, `humanist`, `custom` |
 | `displayWeight` | `data-type-display-weight` | `semibold`, `regular`, `medium` |
@@ -660,23 +677,23 @@ Do, then offer Undo, instead of "Are you sure?".
   and never jump when the rail starts to expand or once a collapse has arrived; the mid-motion pass fails a `row jump`. [0115]
 - The top app bar's leading slot is `on-surface` with no weight of its own: a component in the bar (a filled button, a chip)
   keeps its own colors. [GitHub #19]
-- Tabs are the navigation family: no tray, labels on the surface, a neutral indicator (`on-surface` at 34% light, 25% dark
+- Tabs are the navigation family: no tray, labels on the surface, a neutral indicator (`on-surface` at 34% light, 24.5% dark with white words
   over what the tabs sit on, 2:1 or more from it), an `on-surface` heavier selected label (7:1 on the indicator), every tab
   has a panel. [0113]
-- **Navigation you can see** [0113, 0114]: the nav bar's and rail's current destination is the accent's container made strong,
-  `--s4-color-nav-selected` (seeded: calm tone 30 light, 80 dark; in Mono `--s4-color-current`, the mid gray of 0130), 3:1 or more from the bar,
-  its label and icon `--s4-color-on-nav-selected` at 7:1 or more: with a seed the accent itself from its own palette, tone 90
-  in light and 20 in dark, never white, black or gray (Mono: `--s4-color-on-current`); unselected labels
+- **Navigation you can see** [0113, 0114]: the nav bar's and rail's current destination is the accent at full
+  strength [0143], `--s4-color-nav-selected` (with a seed `primary`; in Mono `--s4-color-current`, the mid gray of 0130), 3:1 or more from the bar,
+  its label and icon `--s4-color-on-nav-selected`, 4.5:1 or more in this one place (7:1 in Mono): with a seed the accent itself from its
+  own palette, tone 90 in light and 20 in dark, never white, black or gray (Mono: `--s4-color-on-current`); unselected labels
   `on-surface-variant`. **Labels change under the highlight** [0114, as 0112]: the highlight is drawn over the items and
   carries a copy of each (`S4.util.inkCopies`), held still by the opposite transform, so a label and icon change exactly
   where it covers them; the real ones never change color, no timed recolor; the current destination's ring is drawn over it,
-  inside the highlight in the highlight's label color (`--s4-color-on-nav-selected`, 7:1 or more; the accent ring there was
+  inside the highlight in the highlight's label color (`--s4-color-on-nav-selected`; the accent ring there was
   1:1 to 1.5:1). [0115] The items of a bar or rail with the highlight are not stacks of their own (`isolation: auto`), so
   that ring paints over the highlight (round 127: isolated, it sat under it and never showed). The icon on the highlight is
-  the label's color in both of its tones: its duotone part at 65% (3:1 or more on the highlight, 1.5:1 from its strong
+  the label's color in both of its tones: its duotone part at 68% (3:1 or more on the highlight, 1.5:1 from its strong
   part). [0124]
   `check:accent` proves it in every scheme (and the label's hue); the page checker fails a highlight under 3:1, a current
-  label or icon under 7:1 or with no hue on a seeded highlight, an icon whose duotone part is under 3:1 on it, a current destination's focus ring under 3:1 on it or inside a stack of its own (`bad-nav-ring-under.html`, `bad-nav-icon-gray.html`), a recolored or
+  label or icon under 4.5:1 or with no hue on a seeded highlight, an icon whose duotone part is under 3:1 on it, a current destination's focus ring under 3:1 on it or inside a stack of its own (`bad-nav-ring-under.html`, `bad-nav-icon-gray.html`), a recolored or
   late label, copies off their items, a tab indicator under 1.8:1. A nav tab's hover, focus and press layer is exactly the selected highlight's box.
   [0059, 0073]
 - A stepper moves on State (round 125, under 0093): its dots' fill and color, the track and the labels' color transition, the
@@ -705,11 +722,13 @@ Do, then offer Undo, instead of "Are you sure?".
 - List rows hover with **Edges Lean** (own box per row, scale from `--_lean`), never a travelling highlight. [0044]
 - List dividers sit in the gap between rows, inset, and fade beside a hovered or selected row. [0045]
 - **Sections you can see [0106]:** a segmented list in a pane, card, dialog or sheet steps its rows 8% of on-surface from that
-  container (`--s4-row-fill`; on the bare page they stay `surface-container-low`), so rows never share the tone of what holds them.
+  container (`--s4-row-fill`; on the bare page they stay `surface-container-low`, white in an app), so rows never share the tone of what holds them.
   A group inside a pane, card or view has a heading: `.s4-list-subheader` inside a list, `.s4-group-title` above one (title-small,
   emphasized, `on-surface`; more room above than below: 24 and 8 in a pane); a heading is never body text. A line of text (`p`,
   `h1`-`h6`) directly in a `.s4-view` or `.s4-content` puts 16 before the block under it, so text never touches a pane, card or list.
   A plain list in a pane or card takes `data-dividers` or `data-style="segmented"`.
+- **A section's heading outranks what is under it [0143]:** `.s4-section-title`, and an h2 or h3 in a `.s4-section-head`, is 18, bold, `on-surface`; a
+  pane's title is 16 at 600, the page's 22 or more. Never a muted or medium-weight heading over rows whose names are in the full text color.
 - **Pieces Orion supplies to apps [0107]:** a heading with an action is `.s4-section-head` (core): the heading, then one
   `data-variant="text" data-color="neutral"` button at its end (its focus ring stays inside the box); it wraps under on a narrow box. A
   week is `.s4-month[data-week]` (data pack): one joined tonal track, days 48 tall, `data-icons` for an icon under a day,
@@ -721,7 +740,7 @@ Do, then offer Undo, instead of "Are you sure?".
   or fail is a frame with `data-fallback` (inputs pack) holding the `img` and one quiet tile (`on-surface` 8%, an icon, a word
   where there is room); the photo fades in with State once loaded.
 - `.s4-meter` is a labelled track; `.s4-board` is lanes of cards (Alt+arrows, add in place, never drag-only). [0063]
-- In tables an empty resting checkbox is a quiet dot. [0063]
+- In tables an empty checkbox is the same pale patch as everywhere. [0143, replacing 0063's dot]
 - **A bar's round end takes at most half its length** , and a bar shorter than its thickness takes a
   square end with corners a quarter of its length: a short bar is a stub, never a half disc. **A name above its bar is never crossed by a line:** the axis and gridlines break where they would run
   through a bar's name (`npm run test:charts` measures both at 390 and 1280). [round 132, GitHub #38]
@@ -929,6 +948,10 @@ Do, then offer Undo, instead of "Are you sure?".
 ## 11. Desktop apps
 
 - Desktop apps use `data-window` and `.s4-titlebar` (`components/desktop/`); shells start from `examples/`. [0043, 0062]
+- From 840 wide the content is a rounded sheet in the window's frame: title bar, rail, document tabs, inspector and status bar are one
+  `surface-container` with no lines between them, `.s4-app-body` stands in it with 16 corners and 8 of frame at its end and bottom (at its
+  start too without a rail). The sheet is the white page with gray cards (the darkest surface in the dark), whatever the page dial says.
+  `.s4-doc-tabs` is a child of `.s4-app` before the body; inside the body (markup from before 3.0) it looks the same. [0143]
 - Add `.s4-menubar`, `.s4-doc-tabs` (only for things opened and closed; labels may truncate), `.s4-tree`, `.s4-inspector`
   (solid, in the layout) and `.s4-statusbar` only for the jobs the app has; the rail is the source list. [0062]
 - Settings is a view with search and instant changes plus Undo, never a dialog. [0062]
@@ -1015,10 +1038,11 @@ purpose. Everything below lives in `base.css` (core, site and tokens bundles) un
     box-shadow the shadow ban allows** (0104); app CSS may write one only on an `:autofill` selector.
   - **Text fields:** no number spinners (Up and Down still step) and no native search ×; a `type="search"` text field with no
     trailing button gets Orion's clear button from text-field.js.
-  - **Selected text (`::selection`) and `::target-text`:** the accent's selection tone, `secondary-container` with
-    `on-secondary-container` words (the owner's lab answer, 0134; decision 0063's pair): a light gray in Mono, the strong
-    neutral's gray in dark. It bends 0124's "neutral for what you pick" for selected text only. `check:accent` proves the words
-    4.5:1 on it and the fill 1.15:1 from the page and a pane in every scheme (worst 6.04:1 and 1.16:1; on a soft page the fill steps 15% toward its words, words worst 4.88:1); the page checker fails
+  - **Selected text (`::selection`) and `::target-text`:** the accent's selection tone, `secondary-container`, a step firmer (12% toward its
+    own words; 0143, since the plain tone sat too close to the soft page), under words in `on-surface` (with high contrast the tone's own words):
+    a light gray in Mono, the strong neutral's gray in dark. It is written on the root and on theme regions, never on `<body>`, whose scrollbar
+    fade would style the whole page again on every frame (0138). It bends 0124's "neutral for what you pick" for selected text only. `check:accent` proves the words
+    4.5:1 on it and the fill 1.15:1 from the page and a pane in every scheme (worst 5.98:1 and 1.30:1); the page checker fails
     an app's selection under those and warns on one that is not the theme's. [0134]
   - **The scrollbar (0134, the owner's A):** a thin round pill where you point or scroll, with no track and no arrows. Nothing
     at rest; where the pointer is (the scroller under it and every scroller it sits in) and while a scroller scrolls
@@ -1052,7 +1076,7 @@ purpose. Everything below lives in `base.css` (core, site and tokens bundles) un
   - **Installed apps:** an app shell adds `interactive-widget=resizes-content` to the viewport in Chromium (app.js; Safari
     reports the key as an error, so the meta doesn't carry it); an app added to an iPhone's Home Screen
     adds `mobile-web-app-capable`, `apple-mobile-web-app-capable` and `apple-mobile-web-app-status-bar-style: default`
-    (`references/setup.md`). `core.js` keeps `theme-color` in step with the surface.
+    (`references/setup.md`). `core.js` keeps `theme-color` in step with the page's color.
   - **Desktop:** the Electron example shows the system's edit menu (spelling, Cut, Copy, Paste) on a field or a selection;
     `data-context-menu` owns the menu on app objects.
   - Already owned before 0127: the select's list, the date picker, time, color and file triggers, checkboxes, radios,

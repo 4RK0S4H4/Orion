@@ -2028,10 +2028,10 @@ for (const bname of want) {
   } catch (e) { add('rail tooltip check could not finish: ' + String(e.message).split('\n')[0].slice(0, 140)); }
   await ctx.close(); await b8.close(); ran++;
 }
-/* round 148: what the shell says about itself reaches the part that reads it, in every engine. The rail's action steps down
-   while the view shows a filled action (0070, 0085) and comes back after, and the top bar's content follows the width of
-   the view. Both are said in a property the shell hands to one part; Safari kept the old value when the property was a
-   registered one that does not inherit. */
+/* round 148: what the shell says about itself reaches the part that reads it, in every engine. The top bar's
+   content follows the width of the view, said in a property the shell hands to one part; Safari kept the old value when the
+   property was a registered one that does not inherit. And the rail's action is neutral, whatever the view shows (0143; it
+   stepped down from the accent while the view had a filled action, 0070). */
 for (const bname of want) {
   if (arg('preset', '') || !targets.includes('templates/calendar.html') || !mine(`shell to part  ${bname}`)) continue;
   const label = `shell to part  ${bname}  templates/calendar.html`, add = (m) => failures.push({ label, list: [m] });
@@ -2043,7 +2043,9 @@ for (const bname of want) {
     const rest = await fill(); await page.click('#mr-book'); await quiet(page);
     const stepped = await fill(); await page.click('#new-booking [data-expand-close]'); await quiet(page);
     const back = await fill();
-    if (stepped === rest) add(`the rail's action stays filled (${rest}) while the view shows a filled action of its own (decision 0070)`);
+    if (stepped !== rest) add(`the rail's action turns ${stepped} from ${rest} while the view shows a filled action of its own: it is neutral on every view (decision 0143)`);
+    const accent = await page.evaluate(() => { const d = document.createElement('i'); d.style.background = 'var(--md-sys-color-primary)'; document.body.append(d); const c = getComputedStyle(d).backgroundColor; d.remove(); return c; });
+    if (rest === accent) add(`the rail's action is the accent (${rest}): the accent in the rail is where you are (decision 0143)`);
     if (back !== rest) add(`the rail's action is ${back} once the view's filled action is gone, not ${rest}`);
     const pad = (w) => page.evaluate((w) => { document.querySelector('.s4-content > .s4-view:not([hidden])').setAttribute('data-width', w); return parseFloat(getComputedStyle(document.querySelector('.s4-app-body > .s4-top-app-bar')).paddingLeft); }, w);
     const reading = await pad('reading'), wide = await pad('wide');

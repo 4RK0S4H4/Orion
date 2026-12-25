@@ -14,9 +14,10 @@
     overflow-wrap: break-word;
   }
   .s4-prose > * { margin-block: 0; }
-  .s4-prose > * + * { margin-block-start: var(--s4-space-4); }
+  /* no rule here ends in "+ *": with one anywhere on the page, a row drawn in a table styles the whole table again (test:speed) */
+  .s4-prose > :where(:not(:first-child)) { margin-block-start: var(--s4-space-4); }
   .s4-prose :where(h1, h2, h3, h4) { color: var(--md-sys-color-on-surface); text-wrap: balance; }
-  .s4-prose > :where(h1, h2, h3, h4) + * { margin-block-start: var(--s4-space-2); }
+  .s4-prose > :where(h1, h2, h3, h4) + :where(p, div, ul, ol, dl, table, pre, figure, blockquote, section, article, form, details, fieldset, label, input, select, textarea, button, a, span, img, svg, video, iframe, hr, nav, aside, header, footer, h1, h2, h3, h4, h5, h6) { margin-block-start: var(--s4-space-2); }
   .s4-prose h1 {
     font-family: var(--md-sys-typescale-headline-large-font);
     font-size: var(--md-sys-typescale-headline-large-size);
@@ -110,7 +111,7 @@
     font-variant-numeric: lining-nums;
     text-wrap: balance;
   }
-  .s4-prose > .s4-kicker + * { margin-block-start: var(--s4-space-2); }
+  .s4-prose > .s4-kicker + :where(h1, h2, h3, h4, h5, h6, p, div, header) { margin-block-start: var(--s4-space-2); }
   /* a text face other than Inter (a serif, a humanist face): small capitals read best a size up, a little apart, at the
      face's own text weight */
   :where([data-type-text]:not([data-type-text="inter"])) .s4-kicker {

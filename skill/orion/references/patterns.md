@@ -26,7 +26,7 @@ component are in `components.md`. Live demo app: https://4rk0s4h4.github.io/Orio
 | Class | What it does |
 |---|---|
 | `.s4-page-header` | Title on the left, actions on the right, wraps on phones. Put the screen's headline and its filled/tonal buttons here. |
-| `.s4-section` + `.s4-section-title` | A vertical group with its own heading (title-medium, emphasized). |
+| `.s4-section` + `.s4-section-title` | A vertical group with its own heading (18, bold, `on-surface`): never a muted or regular-weight heading over rows. A plain h2 or h3 in a `.s4-section-head` looks the same (with a text class like `s4-title-medium` it keeps that); inside a pane it is `.s4-pane-title`. |
 | `.s4-stack` | Column with the layout gap. `--s4-gap` changes it (a `--s4-space-*` token). |
 | `.s4-row` | Wrapping row, 8 apart, centered. For button rows and chip-like groups. |
 | `.s4-grid` | Responsive grid of equal columns, at least `--s4-min` (280px) wide. For cards and dashboard panes. |
@@ -200,12 +200,11 @@ accent selection**.
 
 - **One filled action:** the action the person takes next on the work in front of them (Approve the open line, Reply
   to the open ticket, Mark Taken for the next dose). Every other action on the screen is `elevated`, `tonal` or `text`.
-  The rail's main action steps down to elevated by itself while the open view shows a filled button, and is filled
-  again on a view with none. A second place for the same action (a Book button in a day pane when the rail says Book a
+  The rail's main action is neutral by itself on every view (0143): the accent in the rail is where you are. A second place for the same action (a Book button in a day pane when the rail says Book a
   Boat) is `elevated`.
 - **One accent selection, and it belongs to the navigation** (the rail's or nav bar's current place). Everything else
-  that is selected is neutral (`surface-container-highest`, the heavier label): the open row of a list beside its detail
-  (automatic for `data-split-open` rows), the picked day beside its day pane, a tree's open file in the rail (0068).
+  that is selected is neutral: the open row of a list beside its detail is inverted, dark in light mode and light in the dark
+  (automatic for `data-split-open` rows, 0143; never color it by hand), rows only picked the quieter neutral, the picked day beside its day pane, a tree's open file in the rail (0068).
 - **No pressed chip at rest:** a filter set that narrows a collection has no "All" chip. Use
   `.s4-chip-set[data-select="single"][data-clearable]` (none pressed is everything; pressing the pressed chip clears it).
 - **Not counted:** the accent as text, icons, meters, chart marks and a sent message; values in a field (tag chips);
@@ -327,11 +326,11 @@ Orion-correct; none is the default for every app.
 
 ```css
 .ap-lead { display: grid; gap: var(--s4-space-3); padding: var(--s4-space-5); border-radius: var(--s4-shape-pane);
-  background: var(--md-sys-color-surface-container); color: var(--md-sys-color-on-surface); }
+  background: var(--md-sys-color-surface-container-low); color: var(--md-sys-color-on-surface); }
 ```
 
 **Number tiles**, one of:
-- *Three tiles:* a grid `repeat(auto-fit, minmax(min(100%, 96px), 1fr))`, each tile `surface-container` with corner
+- *Three tiles:* a grid `repeat(auto-fit, minmax(min(100%, 96px), 1fr))`, each tile `surface-container-low` with corner
   `--s4-shape-pane` and padding 12 to 16, the figure in `.s4-amount` (title-large size,
   tabular) with its label under it (`label-medium`, `on-surface-variant`). A fourth wraps; never shrink the figure.
 - *One pane, many numbers:* `.s4-pane` with an `.s4-stat-row` (what Orion has): quietest, two across on a phone.

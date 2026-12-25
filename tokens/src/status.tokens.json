@@ -50,11 +50,11 @@
         "$value": {
           "colorSpace": "srgb",
           "components": [
-            0.8431,
-            0.949,
-            0.8824
+            0.7725,
+            0.9176,
+            0.8275
           ],
-          "hex": "#d7f2e1"
+          "hex": "#c5ead3"
         },
         "$extensions": {
           "com.s4.modes": {
@@ -142,11 +142,11 @@
         "$value": {
           "colorSpace": "srgb",
           "components": [
-            0.9843,
-            0.9059,
-            0.7098
+            0.9765,
+            0.8745,
+            0.6275
           ],
-          "hex": "#fbe7b5"
+          "hex": "#f9dfa0"
         },
         "$extensions": {
           "com.s4.modes": {
@@ -233,11 +233,11 @@
         "$value": {
           "colorSpace": "srgb",
           "components": [
-            0.8588,
-            0.9059,
-            0.9922
+            0.8235,
+            0.8824,
+            0.9882
           ],
-          "hex": "#dbe7fd"
+          "hex": "#d2e1fc"
         },
         "$extensions": {
           "com.s4.modes": {
@@ -325,6 +325,18 @@
             }
           }
         }
+      },
+      "on-pick": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "hex": "#ffffff"
+        },
+        "$description": "The words on a picked row or tab in the dark (in light mode they are on-surface): white, so the pick stands 2:1 from a lifted card and its words keep 7:1 (decision 0143)."
       },
       "window-close": {
         "$value": {

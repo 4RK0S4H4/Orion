@@ -25,12 +25,12 @@
       box-shadow var(--s4-motion-state);
   }
   .s4-button-group:not([data-connected]) > .s4-button:active:not(:disabled) { padding-inline: calc(var(--_pad) + var(--_give)); }
-  .s4-button-group:not([data-connected]) > .s4-button:is(:has(+ .s4-button:active:not(:disabled)), .s4-button:active:not(:disabled) + *) {
+  .s4-button-group:not([data-connected]) > .s4-button:is(:has(+ .s4-button:active:not(:disabled)), .s4-button:active:not(:disabled) + :where(.s4-button)) {
     padding-inline: calc(var(--_pad) - var(--_give) / 2);
   }
   .s4-button-group:not([data-connected]) > .s4-icon-button { --_give: calc(var(--_w) * 0.15); }
   .s4-button-group:not([data-connected]) > .s4-icon-button:active:not(:disabled) { width: calc(var(--_w) + 2 * var(--_give)); }
-  .s4-button-group:not([data-connected]) > .s4-icon-button:is(:has(+ .s4-icon-button:active:not(:disabled)), .s4-icon-button:active:not(:disabled) + *) {
+  .s4-button-group:not([data-connected]) > .s4-icon-button:is(:has(+ .s4-icon-button:active:not(:disabled)), .s4-icon-button:active:not(:disabled) + :where(.s4-icon-button)) {
     width: calc(var(--_w) - var(--_give));
   }
 

@@ -21,7 +21,7 @@ phone's file browser, in a pane.
 | `.s4-tree` | The tree (`role="tree"`); give it an `aria-label` |
 | `.s4-tree-item` + `.s4-tree-row` | An item and its row; a folder has `aria-expanded` and a `ul[role="group"]` |
 | `.s4-tree-label`, `.s4-tree-trailing`, `.s4-tree-count`, `.s4-badge` | Name, end slot, a quiet count, an attention badge |
-| `aria-selected="true"` | Selected (filled: the strong neutral of a selected tab (`on-surface` at 34% light, 25% dark), words `on-surface` (decision 0124), a step heavier; on glass solid, the inverted neutral, `inverse-surface` with `inverse-on-surface` words, decision 0125) |
+| `aria-selected="true"` | Selected (filled: the strong neutral of a selected tab (`on-surface` at 34% light, 24.5% dark with white words), words `on-surface` (decision 0124), a step heavier; on glass solid, the inverted neutral, `inverse-surface` with `inverse-on-surface` words, decision 0125) |
 | `aria-multiselectable="true"` | Several can be selected |
 | `data-lazy` on a folder | Its children load when it first opens (`S4.tree.load`) |
 | `data-item-menu="menu-id"` | Every item gets that right-click menu (`menu.contextTarget` is the item) |

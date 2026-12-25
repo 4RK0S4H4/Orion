@@ -138,7 +138,6 @@
   "commands": {
    "classes": [
     "s4-doc-tab-label",
-    "s4-inspector",
     "s4-inspector-body",
     "s4-inspector-fields",
     "s4-inspector-grip",

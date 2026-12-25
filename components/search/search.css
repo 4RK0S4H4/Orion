@@ -12,7 +12,7 @@
    don't contain the text (a live filter). Max width 720. */
 @layer s4.components {
   .s4-search {
-    --_bg: var(--md-sys-color-surface-container-high);
+    --_bg: var(--_field, var(--md-sys-color-surface-container-high));
     display: flex;
     align-items: center;
     gap: var(--s4-space-1);

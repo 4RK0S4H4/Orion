@@ -22,7 +22,7 @@ Light values are shown; a second value is dark mode. Color roles also change wit
 | `--md-sys-color-on-tertiary-container` | #ffffff | #000000 |  |
 | `--md-sys-color-error` | #ba1a1a | #ff8983 | Errors and destructive actions. |
 | `--md-sys-color-on-error` | #ffffff | #410004 |  |
-| `--md-sys-color-error-container` | #ffdad6 | #4a1719 |  |
+| `--md-sys-color-error-container` | #ffdad6 | #5c1d1f |  |
 | `--md-sys-color-on-error-container` | #410002 | #ffdad7 |  |
 | `--md-sys-color-background` | #ffffff | #0e0e0e |  |
 | `--md-sys-color-on-background` | #171717 | #ededed |  |
@@ -482,16 +482,17 @@ Light values are shown; a second value is dark mode. Color roles also change wit
 | Token | Value | Dark | Notes |
 |---|---|---|---|
 | `--s4-color-success` | #146c40 | #62d39b | Positive status text and icons on surfaces. |
-| `--s4-color-success-container` | #d7f2e1 | #173a2a | Positive status fill (status pill, banner). |
+| `--s4-color-success-container` | #c5ead3 | #173a2a | Positive status fill (status pill, banner). |
 | `--s4-color-on-success-container` | #0b4429 | #b9f0d2 |  |
 | `--s4-color-warning` | #7d5200 | #f0bb4a | Warning status text and icons on surfaces. |
-| `--s4-color-warning-container` | #fbe7b5 | #43320d |  |
+| `--s4-color-warning-container` | #f9dfa0 | #43320d |  |
 | `--s4-color-on-warning-container` | #4d3200 | #ffe3a6 |  |
 | `--s4-color-info` | #0b5cbc | #8ab6ff | Informational status text and icons on surfaces. |
-| `--s4-color-info-container` | #dbe7fd | #172f52 |  |
+| `--s4-color-info-container` | #d2e1fc | #172f52 |  |
 | `--s4-color-on-info-container` | #0a376f | #d5e4ff |  |
 | `--s4-color-badge` | #d93025 | #d93025 | Count badges and notification dots: one clear red in both modes (decision 0043). |
 | `--s4-color-on-badge` | #ffffff | #ffffff |  |
+| `--s4-color-on-pick` | #ffffff |  | The words on a picked row or tab in the dark (in light mode they are on-surface): white, so the pick stands 2:1 from a lifted card and its words keep 7:1 (decision 0143). |
 | `--s4-color-window-close` | #c42b1c | #c42b1c | Close in a frameless window's own controls, on hover and press: Windows' own Close red, the same in both modes with a white mark (decision 0086). Never at rest. |
 | `--s4-color-on-window-close` | #ffffff | #ffffff |  |
 | `--s4-color-control` | #858585 | #787878 | An empty control (unchecked checkbox, unselected radio): a neutral that keeps 3:1 against the surfaces controls sit on (decision 0044). |

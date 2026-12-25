@@ -3,7 +3,7 @@
 Move between different panels of content within one screen: a bill's Details, Payments and Notes; a workspace's
 Overview, Activity and Files. Tabs belong to the **navigation family** with the nav bar and the nav rail (decision
 0059, amending the Segmented Tray of 0009): no tray, the labels sit on the surface, and the selected tab gets the same
-neutral indicator (the nav indicator's corner, `on-surface` at 34% light and 25% dark over what the tabs sit on, 2:1 or more from it; decision 0113), sliding from tab to tab as a moving window (`S4.util.win`, base.css: by transform alone, decision 0126); its label turns `on-surface` and steps up in weight.
+neutral indicator (the nav indicator's corner, `on-surface` at 34% light and 24.5% dark over what the tabs sit on, 2:1 or more from it; decision 0113), sliding from tab to tab as a moving window (`S4.util.win`, base.css: by transform alone, decision 0126); its label turns `on-surface` and steps up in weight.
 
 **Tabs, button group or chips?** If it swaps what is on the screen, it is tabs. If it changes a value or how the same
 thing is shown (Week / Month / Year on a chart, list or grid), it is a [button group](../button-group/). If it narrows a

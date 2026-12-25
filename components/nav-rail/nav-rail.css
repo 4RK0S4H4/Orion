@@ -16,7 +16,7 @@
    Items are always rows: the icon keeps one place and the label sits beside it. Collapsed, the rail is one icon wide
    and the labels are hidden (the item's label becomes its tooltip, nav-rail.js); data-expanded shows them. Because
    nothing moves between the two states except the rail's own edge, expanding and collapsing can't glitch.
-   The header's .s4-fab is the rail's main action: a solid primary button here (never glass), round when collapsed.
+   The header's .s4-fab is the rail's main action: a solid neutral button here (never glass), round when collapsed.
    [data-rail-toggle] flips the rail (nav-rail.js); data-expand="auto" expands it on large windows.
    Shares .s4-nav-item with the nav bar (nav-bar.css).
    Public knob: --s4-nav-rail-expanded-width (default 240).
@@ -47,7 +47,7 @@
     overflow-y: auto;
     overscroll-behavior: contain;
     scrollbar-width: none;
-    background: var(--md-sys-color-surface-container-low);
+    background: var(--_frame, light-dark(var(--md-sys-color-surface-container-low), var(--md-sys-color-surface-container)));
     color: var(--md-sys-color-on-surface-variant);
     transition: inline-size var(--s4-motion-morph-calm);
   }
@@ -103,13 +103,14 @@
   /* the menu button's icon lines up with the item icons */
   .s4-nav-rail-header > [data-rail-toggle] { align-self: flex-start; margin-inline-start: calc((var(--_row) - var(--s4-size-icon-button)) / 2); }
 
-  /* ---------- the main action: a solid primary button, the same row as the items ----------
+  /* ---------- the main action: a solid neutral button, the same row as the items ----------
      It belongs in .s4-nav-rail-header; a .s4-fab anywhere else in the rail (straight in it, in the footer) is drawn the
      same way, never as the floating FAB squeezed into the rail (decision 0065). */
   .s4-nav-rail .s4-fab {
     --_h: var(--_row);
-    --_bg: var(--md-sys-color-primary);
-    --_fg: var(--md-sys-color-on-primary);
+    /* neutral: the accent in the rail is where you are, and the action beside it leaves it that (decision 0143) */
+    --_bg: color-mix(in srgb, var(--md-sys-color-on-surface) 16%, transparent);
+    --_fg: var(--md-sys-color-on-surface);
     --_elevation: var(--md-sys-elevation-level0);
     justify-content: flex-start;
     gap: var(--s4-space-3);
@@ -125,23 +126,6 @@
     line-height: var(--md-sys-typescale-label-large-line-height);
     letter-spacing: var(--md-sys-typescale-label-large-tracking);
     font-weight: var(--md-sys-typescale-emphasized-label-large-weight);
-  }
-  /* one filled action per screen (0070): while the view shows a filled action of its own, the rail's steps down to
-     elevated (neutral fill, on-surface; 0085); data-variant="elevated" keeps it there. The shell says so in --_app-step (a space:
-     then the colors after it hold; unset, they don't and the fallback does), handed to the rail alone (the shell's other parts are
-     told "initial"), so nothing else in the app is styled again when it changes (decision 0138) */
-  .s4-app:has(> .s4-nav-rail > .s4-fab:not([data-variant]), > .s4-nav-rail > * > .s4-fab:not([data-variant])):has(.s4-content .s4-button[data-variant="filled"]:not([hidden], [hidden] *, dialog *, .s4-menu *, .s4-button-group *)),
-  :root:not([data-buttons]) .s4-app:has(> .s4-nav-rail > .s4-fab:not([data-variant]), > .s4-nav-rail > * > .s4-fab:not([data-variant])):has(.s4-content .s4-button:not([data-variant]):not([hidden], [hidden] *, dialog *, .s4-menu *, .s4-button-group *)) { --_app-step: ; }
-  .s4-app > :not(.s4-nav-rail) { --_app-step: initial; }
-  .s4-nav-rail .s4-fab:not([data-variant]) {
-    --_step-bg: var(--_app-step) color-mix(in srgb, var(--md-sys-color-on-surface) 10%, var(--md-sys-color-surface-container-low));
-    --_step-fg: var(--_app-step) var(--md-sys-color-on-surface);
-    --_bg: var(--_step-bg, var(--md-sys-color-primary));
-    --_fg: var(--_step-fg, var(--md-sys-color-on-primary));
-  }
-  .s4-nav-rail .s4-fab[data-variant="elevated"] {
-    --_bg: color-mix(in srgb, var(--md-sys-color-on-surface) 10%, var(--md-sys-color-surface-container-low));
-    --_fg: var(--md-sys-color-on-surface);
   }
   /* the rail sizes its FAB, not data-collapsed: the label's column is free (fab.css fixes it to the measured width, issue 190) */
   .s4-nav-rail .s4-fab > :not(.s4-icon) { margin: 0; max-width: none; grid-template-columns: auto; white-space: normal; }

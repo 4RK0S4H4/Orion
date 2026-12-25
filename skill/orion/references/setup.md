@@ -134,7 +134,7 @@ last destination. Keep one shell (`.s4-app`) per page. The shell writes its own 
   list); a supporting split stacks its supporting pane under the main pane. So on a phone a checkout's summary sits under
   the step: keep what the person must see while acting (the total) in the step itself, such as the Pay button's words.
   Don't hand-build split grids.
-- **The rail is side navigation:** rows with the label beside the icon; it shows labels by itself from 1200 and is one icon wide below that. Add a `[data-rail-toggle]` menu button (icon `menu`, a hamburger) when there are more than four destinations. Its `.s4-fab` is the app's main action as a solid button; while the open view shows a filled button of its own it steps down to elevated by itself (0070).
+- **The rail is side navigation:** rows with the label beside the icon; it shows labels by itself from 1200 and is one icon wide below that. Add a `[data-rail-toggle]` menu button (icon `menu`, a hamburger) when there are more than four destinations. Its `.s4-fab` is the app's main action as a solid neutral button: the accent beside it is where you are (0143). Never color it back.
 - **Desktop apps and desktop-first tools:** `data-window data-density="auto"` on `.s4-app` (the window never scrolls as a page, controls are pointer-sized with a mouse), a `.s4-titlebar`, `data-shortcut="mod+n"` on primary actions with `<kbd class="s4-kbd"></kbd>` in their menu items, and `data-context-menu="id"` on rows. Never restyle components to make them smaller: density does it.
 - Read `patterns.md` for screen patterns (dashboard, list and detail, settings, forms, empty states, theming).
 
@@ -146,8 +146,8 @@ which is for apps that live in a desktop window all day.
 
 - **`manifest.webmanifest`**, linked with `<link rel="manifest">`: `name`, `short_name`, `start_url` (the first view's
   address, `./#today`), `scope: "./"`, `display: "standalone"`, icons (below), and `background_color` / `theme_color` as
-  the light theme's `surface` role (`#ffffff` on pure gray; with a brand file, its `--md-sys-color-surface`; the page
-  dial changes the page behind the panes, not this). These are the only hex values the app writes, because the system
+  the page's own color in light mode (`#efefef` on pure gray: an app's page is soft; with a brand file, its
+  `--md-sys-color-surface-container`; with `page: 'plain'`, `#ffffff`). These are the only hex values the app writes, because the system
   reads them before any CSS.
 - **Icons are PNG for an iPhone.** iOS ignores SVG icons, both in the manifest and in `apple-touch-icon`, and shows a
   picture of the page instead. Ship PNGs: `<link rel="apple-touch-icon" href="icon-180.png">` (180 x 180, no transparency),
@@ -155,8 +155,8 @@ which is for apps that live in a desktop window all day.
   `"purpose": "maskable"` 512 with the mark inside the middle 80%. An SVG (`"sizes": "any"`) may sit beside them for other
   systems. The skill draws no PNGs: draw the mark as an SVG on the brand's colors, then convert it with whatever the
   machine has (`rsvg-convert`, ImageMagick, Pillow), or ask the owner for the files.
-- **The status bar color:** write one `<meta name="theme-color" content="#ffffff">` with no `media` (the light surface):
-  Orion keeps that one in step with the surface role after every theme change, dark mode and a picked accent included.
+- **The status bar color:** write one `<meta name="theme-color" content="#efefef">` with no `media` (an app's light page;
+  `#ffffff` on a website): Orion keeps that one in step with the page after every theme change, dark mode and a picked accent included.
   Don't add one per scheme with `media` in an app: the first that matches wins, so a person who picks Dark on a light
   phone would keep a white status bar.
 - **Safe areas:** keep `viewport-fit=cover` in the viewport meta; the shell keeps the bars, FAB and panels clear of the

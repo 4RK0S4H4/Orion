@@ -15,7 +15,7 @@
    </ul>
    Heights 56 / 72 / 88 follow the content (overline or supporting text = two lines, both = three) or data-lines.
    Selected / current: aria-selected="true" or aria-current on the item → the strong neutral the selected tab wears (on-surface at
-   34% light, 25% dark), words in on-surface and the headline one step heavier (decision 0124: neutral for what you pick).
+   34% light, 24.5% dark with white words), words in on-surface and the headline one step heavier (decision 0124: neutral for what you pick).
    A list inside a pane, card, dialog or sheet steps its rows 8% of on-surface away from that container (--s4-row-fill, decision 0106), so a filled row
    never has the tone of the surface it sits on. A group heading above a list in a pane or view is .s4-group-title.
    Lists are content surfaces: solid, never glass. Every value comes from tokens. */
@@ -30,7 +30,10 @@
     list-style: none;
   }
   .s4-list > li:not(.s4-list-subheader) { display: block; margin: 0; padding: 0; }
-  :is(.s4-pane, .s4-card, .s4-dialog, .s4-sheet) { --s4-row-fill: color-mix(in srgb, var(--md-sys-color-on-surface) 8%, var(--s4-surface-here)); }   /* decision 0106 */
+  :is(.s4-dialog, .s4-sheet) { --s4-row-fill: color-mix(in srgb, var(--md-sys-color-on-surface) 8%, var(--s4-surface-here)); }   /* decision 0106 */
+  :is(.s4-pane, .s4-card) { --s4-row-fill: color-mix(in srgb, var(--md-sys-color-on-surface) 8%, light-dark(var(--s4-surface-here), var(--md-sys-color-surface-dim))); }   /* in the dark a step under a lifted card, as in light mode, so an avatar or a tag on the row still shows (0143) */
+  /* and what is not straight on the page steps away from its container too: an app's page tone stops here (0143, brand.css) */
+  :is(.s4-pane, .s4-dialog, .s4-bottom-sheet, .s4-side-sheet, .s4-menu, .s4-nav-rail, .s4-inspector, .s4-accordion-item, .s4-table-wrap, .s4-card > *) { --_card: initial; --_field: initial; --_field-on: initial; }
 
   /* ---------- item ---------- */
   .s4-list-item {
@@ -273,16 +276,15 @@
   /* ---------- selected / current (after the segmented colors, so they win); on glass solid, the inverted neutral (--_pick, --_pick-on from glass.css, decision 0125) ---------- */
   .s4-list-item:is([aria-selected="true"], [aria-current]:not([aria-current="false"])),
   .s4-list > li:is([aria-selected="true"], [aria-current]:not([aria-current="false"])) > .s4-list-item {
-    --_bg: var(--_pick, light-dark(color-mix(in srgb, var(--md-sys-color-on-surface) 34%, transparent), color-mix(in srgb, var(--md-sys-color-on-surface) 25%, transparent)));
-    --_fg: var(--_pick-on, var(--md-sys-color-on-surface));
+    --_bg: var(--_pick, var(--_s4-pick));
+    --_fg: var(--_pick-on);
     --_fg-variant: var(--_fg);
     --s4-surface-here: transparent;   /* a raised button in the row steps from the row's fill, not twice */
-    --s4-focus-ring-color: var(--_pick-on, var(--md-sys-color-on-surface));   /* its ring is drawn on the fill, in the words' color (the accent ring was 2.8:1 there) */
+    --s4-focus-ring-color: var(--_pick-on);   /* its ring is drawn on the fill, in the words' color (the accent ring was 2.8:1 there) */
   }
   .s4-list-item:is([aria-selected="true"], [aria-current]:not([aria-current="false"])) .s4-list-headline,
   .s4-list > li:is([aria-selected="true"], [aria-current]:not([aria-current="false"])) > .s4-list-item .s4-list-headline { font-weight: var(--md-sys-typescale-emphasized-body-large-weight); }
-  /* the open item of a list beside its detail (data-split-open) takes the same strong neutral (decision 0124; 0070 made it
-     neutral because the screen's one accent selection belongs to the navigation, and rows are now neutral everywhere) */
+  /* the open item of a list beside its detail (data-split-open) is inverted from 840 wide (decision 0143, layout.css) */
 
   /* with one pane at a time (under 840 the list or its detail, never both) the open item has no resting mark while the
      list is the pane shown: nothing beside it is open (decision 0085) */
@@ -304,7 +306,7 @@
      0127, GitHub #40; the dimmed on-surface words were dark on dark there); off glass --_pick-on is unset and nothing changes */
   .s4-list-item:is([aria-selected="true"], [aria-current]:not([aria-current="false"])):is(:disabled, [aria-disabled="true"], :has(input:disabled)),
   .s4-list > li:is([aria-selected="true"], [aria-current]:not([aria-current="false"])) > .s4-list-item:is(:disabled, [aria-disabled="true"], :has(input:disabled)) {
-    --_fg: color-mix(in srgb, var(--_pick-on, var(--md-sys-color-on-surface)) calc(var(--md-sys-state-disabled-content-opacity) * 100%), transparent);
+    --_fg: color-mix(in srgb, var(--_pick-on) calc(var(--md-sys-state-disabled-content-opacity) * 100%), transparent);
   }
   .s4-list-item :is(.s4-avatar, .s4-list-leading > img) { opacity: var(--_dim, 1); }
   label.s4-list-item:has(input:disabled) { pointer-events: none; }

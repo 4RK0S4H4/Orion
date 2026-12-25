@@ -28,7 +28,7 @@
 <link rel="stylesheet" href="orion.desktop.min.css">
 <link rel="stylesheet" href="orion.direct.min.css">
 <link rel="stylesheet" href="orion.inputs.min.css">
-<link rel="stylesheet" href="brand/desktop-app.css?v=b889f96">
+<link rel="stylesheet" href="brand/desktop-app.css?v=9415c08">
 <style>
   /* Parley's own elements and layout: tokens only; nothing here restyles an Orion component */
   .pl-mono { font-family: var(--md-ref-typeface-mono); font-size: var(--md-sys-typescale-label-medium-size); letter-spacing: 0; }
@@ -64,7 +64,7 @@
   .pl-head > :first-child { flex: 1 1 auto; min-inline-size: 0; margin: 0; overflow-wrap: anywhere; }
   .pl-block { display: flex; flex-direction: column; gap: var(--s4-space-2); }
   .pl-label { margin: 0; color: var(--md-sys-color-on-surface-variant); font-size: var(--md-sys-typescale-label-medium-size); line-height: var(--md-sys-typescale-label-medium-line-height); font-weight: var(--md-sys-typescale-emphasized-label-medium-weight); }
-  .pl-source { margin: 0; padding: var(--s4-space-3) var(--s4-space-4); border-radius: var(--md-sys-shape-corner-medium); background: var(--md-sys-color-surface-container); font-size: var(--md-sys-typescale-body-large-size); line-height: var(--md-sys-typescale-body-large-line-height); overflow-wrap: anywhere; }
+  .pl-source { margin: 0; padding: var(--s4-space-3) var(--s4-space-4); border-radius: var(--md-sys-shape-corner-medium); background: var(--md-sys-color-surface-container-low); font-size: var(--md-sys-typescale-body-large-size); line-height: var(--md-sys-typescale-body-large-line-height); overflow-wrap: anywhere; }
   /* a placeholder the game fills in: a small mono pill that must survive translation. Neutral: the detail's one accent
      fill is Approve (decision 0068); a missing one turns error, a status. */
   .pl-ph { display: inline-block; padding: 0 var(--s4-space-1); border-radius: var(--md-sys-shape-corner-extra-small); background: var(--md-sys-color-surface-container-highest); color: var(--md-sys-color-on-surface); font-family: var(--md-ref-typeface-mono); font-size: 0.86em; }
@@ -174,12 +174,12 @@
     </div>
   </nav>
 
+  <!-- the open files: document tabs (they share one panel, the strings list, which shows the chosen file) -->
+  <div class="s4-doc-tabs pl-files" id="tabs">
+    <div class="s4-doc-tabs-list" aria-label="Open Files"></div>
+    <button class="s4-icon-button s4-doc-tabs-new" type="button" aria-label="Open File" data-tooltip="Open File" data-cmd="file.open"><span class="s4-icon" data-icon="add"></span></button>
+  </div>
   <div class="s4-app-body">
-    <!-- the open files: document tabs (they share one panel, the strings list, which shows the chosen file) -->
-    <div class="s4-doc-tabs pl-files" id="tabs">
-      <div class="s4-doc-tabs-list" aria-label="Open Files"></div>
-      <button class="s4-icon-button s4-doc-tabs-new" type="button" aria-label="Open File" data-tooltip="Open File" data-cmd="file.open"><span class="s4-icon" data-icon="add"></span></button>
-    </div>
     <header class="s4-top-app-bar">
       <div class="s4-app-bar-title-group"><h1 class="s4-app-bar-title">Strings</h1></div>
       <!-- on a phone the title bar, menu bar, sidebar and document tabs step out, so the bar keeps a way to every command

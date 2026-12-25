@@ -39,8 +39,9 @@ Orion is a language, not a kit of parts: design the app from what it does, then 
   `data-color` to get contrast. Every FAB color and the vibrant toolbar follow one label rule; no exemptions (0063).
 - A color the visitor picks (swatches): keep a save key and add the one-line cache snippet after the stylesheets
   (`color.md`, "A fixed brand paints on the first frame"), so it is back before the first paint.
-- Use roles, never hex: page `surface`; cards and panes `surface-container-low`; menus and nav `surface-container`;
-  dialogs `surface-container-high`; fields `surface` (Quiet Box); text `on-surface`, secondary text
+- Use roles, never hex: page `surface`; cards, panes and your own tiles on the page `surface-container-low` (white in
+  an app, 0143; `surface-container` is an app page's own gray, so a tile in it vanishes there); menus and nav `surface-container`;
+  dialogs `surface-container-high`; a tile inside a card or pane `surface-container`; text `on-surface`, secondary text
   `on-surface-variant`; selection: the navigation's highlight is the one accent selection, what you pick is neutral (chips and
   button groups inverted, tabs and rows the strong neutral; decision 0124); the one main action `primary`; standout container (FAB)
   `primary-container`; errors `error`. If you're reaching for a hex value, there is a role for it.
@@ -95,6 +96,7 @@ Orion is a language, not a kit of parts: design the app from what it does, then 
 
 - Write every action once: `S4.commands.add([...])`; menus come from `S4.commands.menu(name, …)`, buttons take `data-cmd`; the menu bar, right-click menus, shortcuts, the palette and a shell's native menu read the same list. Never a menu's items, a key handler and a palette entry written separately.
 - Use only the parts the app's jobs need: title bar, sidebar (the rail as a source list, `.s4-tree` inside) and content for a small tool; add `.s4-menubar`, `.s4-doc-tabs` (only for things opened and closed; a fixed set of views is tabs), `.s4-inspector` (solid, in the layout, for properties used all day) and `.s4-statusbar` when there are files, properties and state.
+- The window is one gray frame and the content a rounded sheet in it (decision 0143): `.s4-doc-tabs` goes straight in `.s4-app`, before `.s4-app-body`; never paint the rail, bars or inspector another color, and use `surface-container-low` for a tile on the sheet.
 - Window buttons: on a Mac and in an installed web app the system draws them. Only a frameless Windows or Linux shell draws `.s4-window-controls` (Minimize, Maximize, Close as `.s4-window-control[data-window-action]`, empty buttons with an `aria-label`): full cells to the window's top and end edges so the corner hits Close (decision 0072); never restyle them smaller or pad them away from the edge.
 - Settings is a view with categories, search and instant changes with Undo (mod+comma), never a dialog. Standard keys: mod+N/O/S/W/Z, mod+Shift+Z, mod+F, mod+comma, F2 (Enter on a Mac) to rename, Shift+F10 for the context menu. Put `data-density` on `<html>` so menus and panels follow it.
 

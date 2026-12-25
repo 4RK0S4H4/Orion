@@ -14,14 +14,14 @@
      a finger (hold, then drag) or the keyboard; a story opens as a page; a new pitch is typed in place. -->
 <script>(function (k) { try { var t = JSON.parse(localStorage.getItem(k) || 'null'); if (t && t.mode && t.mode !== 'system') document.documentElement.dataset.theme = t.mode; } catch (e) {} })('orion-template-theme');</script>
 <link rel="preload" href="../components/assets/inter-app.woff2?v=2c7b6d7" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../components/orion.core.min.css?v=059c8ba">
-<link rel="stylesheet" href="../components/orion.commands.min.css?v=b25629f">
-<link rel="stylesheet" href="../components/orion.direct.min.css?v=c5f5599">
-<link rel="stylesheet" href="../components/orion.charts.min.css?v=52a2443">
-<link rel="stylesheet" href="brand/kanban.css?v=14dd6a3">
+<link rel="stylesheet" href="../components/orion.core.min.css?v=f9050c0">
+<link rel="stylesheet" href="../components/orion.commands.min.css?v=00eddb9">
+<link rel="stylesheet" href="../components/orion.direct.min.css?v=e52dedd">
+<link rel="stylesheet" href="../components/orion.charts.min.css?v=dd5863a">
+<link rel="stylesheet" href="brand/kanban.css?v=cd1195b">
 <style>
   /* the app's own elements: tokens only. The board and its lanes are Orion's (.s4-board, decision 0063); the cards are Pressroom's */
-  .kb-card { display: flex; flex-direction: column; gap: var(--s4-space-2); padding: var(--s4-space-3); border-radius: var(--md-sys-shape-corner-medium); background: var(--md-sys-color-surface); cursor: grab; touch-action: manipulation; }
+  .kb-card { display: flex; flex-direction: column; gap: var(--s4-space-2); padding: var(--s4-space-3); border-radius: var(--md-sys-shape-corner-medium); background: var(--md-sys-color-surface-container-low); cursor: grab; touch-action: manipulation; }
   .kb-card-title { border: 0; padding: 0; background: none; color: inherit; font: inherit; font-weight: var(--md-sys-typescale-label-large-weight); text-align: start; cursor: pointer; overflow-wrap: anywhere; border-radius: var(--md-sys-shape-corner-extra-small); }
   .kb-card-meta { display: flex; align-items: center; justify-content: space-between; gap: var(--s4-space-2); color: var(--md-sys-color-on-surface-variant); font-size: var(--md-sys-typescale-body-small-size); }
   /* the edition: a dark band at the top of the board (a scoped theme for one region, decision 0056) */
@@ -119,10 +119,10 @@
   </nav>
 </div>
 <script src="../components/assets/icons-app.js?v=63f1913"></script>
-<script src="../components/orion.core.min.js?v=937ed35"></script>
+<script src="../components/orion.core.min.js?v=994b1f7"></script>
 <script src="../components/orion.commands.min.js?v=9b9df2d"></script>
 <script src="../components/orion.direct.min.js?v=c3aabe4"></script>
-<script src="../components/orion.charts.min.js?v=89f7b7a"></script>
+<script src="../components/orion.charts.min.js?v=ba00a9e"></script>
 <script>
 /* the hub's light or dark choice carries over; Pressroom's accent is its own and is not saved over the hub's */
 S4.theme.restore('orion-template-theme', { mode: 'system', seed: '#d9480f' }, { only: ['mode'] });   /* the brand is fixed; only the visitor's light or dark choice is kept (a key the templates share) */

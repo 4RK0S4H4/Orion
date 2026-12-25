@@ -388,16 +388,21 @@ for (const cond of CONDITIONS) {
    pointer sweep across a list, once with Orion's pill and once with data-scrollbar="system" on <html> (the browser's own bar,
    the dial). Medians of three runs each. Held: long task time, style recalculation time and count at most 1.5 times the
    system's plus a floor (150 ms, 4 ms, 6 recalculations; a virtual table's long tasks move by one or two from run to run), so a scrollbar that makes scrolling restyle the
-   page fails. */
+   page fails. The style time has a second line, half the machine's yardstick: since only what scrolls fades its pill (round
+   148) both sides of a short list are so small (Orion 12 to 18 ms on a runner, 11 to 27 before; the system 6 to 8, 11 to 21
+   before) that their ratio is mostly the runner. What a timing cannot say is counted: a fourth, traced run holds the elements
+   restyled to the system's plus 10 a recalculation (the parts of one scrollbar, 8, and 2 to spare) and 50. The last pair is the
+   known bad: a page restyled by its own scroll mark, which must fail. */
 const SCROLL_PAIRS = [
   { id: 'showcase: wheel a list', page: 'demo/index.html', kind: 'wheel', setup: (p) => go(p, 'home'), target: (p) => find(p, '#note-list') },
   { id: 'showcase: wheel a virtual table', page: 'demo/index.html', kind: 'wheel', setup: async (p) => { const at = await find(p, '[data-page-open="library"]'); if (at) { await p.mouse.click(at.x, at.y); await sleep(1200); } }, target: (p) => find(p, '.s4-table-wrap[data-virtual]') },
   { id: 'data-table: wheel the table', page: 'templates/data-table.html', kind: 'wheel', target: (p) => find(p, '.s4-view:not([hidden]) .s4-table-wrap') },
   { id: 'list-detail: wheel the list', page: 'templates/list-detail.html', kind: 'wheel', target: (p) => find(p, '#rl-list') },
   { id: 'list-detail: pointer across the list', page: 'templates/list-detail.html', kind: 'sweep', target: (p) => find(p, '#rl-list') },
+  { id: 'known bad: the scroll mark restyles the page', page: 'demo/index.html', kind: 'wheel', bad: 'html[data-s4-scrolling] * { font-feature-settings: "ss99"; }', setup: (p) => go(p, 'home'), target: (p) => find(p, '#note-list') },
   { id: 'docs: keys down the page', page: 'templates/docs.html', kind: 'keys', target: () => ({ x: 640, y: 400 }) },
 ].filter((x) => !ONLY || x.id.includes(ONLY));
-const barPairs = {};
+const barPairs = {}; let barBad = null;
 if (SCROLL_PAIRS.length && (!args.conditions || CONDITIONS.some((c) => c.id === '1280'))) {
   const bars = await pw.chromium.launch({ ignoreDefaultArgs: ['--hide-scrollbars'] });
   console.log('\n=== the scrollbar\'s cost: 1280 wide, 4x slower CPU, classic scrollbars; Orion\'s pill against data-scrollbar="system" (3 runs each, medians) ===');
@@ -412,22 +417,26 @@ if (SCROLL_PAIRS.length && (!args.conditions || CONDITIONS.some((c) => c.id === 
         await p.goto(ORIGIN + '/' + x.page, { waitUntil: 'load' }); await p.evaluate(() => document.fonts.ready); await sleep(800);
         if (x.setup) await x.setup(p);
         if (mode === 'system') await p.evaluate(() => document.documentElement.setAttribute('data-scrollbar', 'system'));
+        else if (x.bad) await p.addStyleTag({ content: x.bad });
         await sleep(300);
         await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
         const runs = [];
-        for (let i = 0; i < 3; i++) {
+        let restyled = 0;
+        for (let i = 0; i < 4; i++) {   /* the last is traced, and not timed */
           const at = await x.target(p); if (!at) break;
           await p.mouse.move(at.x, at.y); await sleep(500);   /* the pill has faded in where the pointer is */
+          if (i === 3) await bars.startTracing(p, { categories: TRACE_CATS });
           const m0 = await metrics(cdp), lt0 = await p.evaluate(() => window.__sp.lt.length);
           if (x.kind === 'wheel') { const dir = i % 2 ? -1 : 1; for (let k = 0; k < 8; k++) { await p.mouse.wheel(0, 220 * dir); await sleep(60); } }
           else if (x.kind === 'keys') { for (let k = 0; k < 4; k++) { await p.keyboard.press(i % 2 ? 'PageUp' : 'PageDown'); await sleep(120); } }
           else { const box = await p.evaluate(() => { const r = document.querySelector('#rl-list').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + 8, h: Math.min(r.height, innerHeight - r.top) - 16 }; }); for (let k = 0; k <= 20; k++) { await p.mouse.move(box.x, box.y + (box.h * (i % 2 ? 20 - k : k)) / 20); await sleep(50); } }
           await sleep(SETTLE + 700);   /* and the pill has faded out after it (--s4-motion-linger) */
+          if (i === 3) { restyled = forcedFrom(await bars.stopTracing()).restyled; break; }
           const m1 = await metrics(cdp), lt = await p.evaluate((n) => window.__sp.lt.slice(n), lt0);
           runs.push({ styles: m1.RecalcStyleCount - m0.RecalcStyleCount, styleMs: (m1.RecalcStyleDuration - m0.RecalcStyleDuration) * 1000, layouts: m1.LayoutCount - m0.LayoutCount, longN: lt.length, longMs: lt.reduce((a, e) => a + e.d, 0) });
         }
         await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
-        if (runs.length) got[mode] = { styles: median(runs.map((r) => r.styles)), styleMs: median(runs.map((r) => r.styleMs)), layouts: median(runs.map((r) => r.layouts)), longN: median(runs.map((r) => r.longN)), longMs: median(runs.map((r) => r.longMs)) };
+        if (runs.length) got[mode] = { restyled, styles: median(runs.map((r) => r.styles)), styleMs: median(runs.map((r) => r.styleMs)), layouts: median(runs.map((r) => r.layouts)), longN: median(runs.map((r) => r.longN)), longMs: median(runs.map((r) => r.longMs)) };
       } catch (e) { console.log(`  ERROR ${x.id} (${mode}): ${String(e && e.message || e).split('\n')[0]}`); }
       await ctx.close();
     }
@@ -436,9 +445,12 @@ if (SCROLL_PAIRS.length && (!args.conditions || CONDITIONS.some((c) => c.id === 
     if (!o || !sy) { console.log(`  skip  ${x.id}: not measured`); continue; }
     const over = [];
     if (o.longMs > sy.longMs * 1.5 + 150) over.push(`long tasks ${Math.round(o.longMs)} ms > 1.5 x the system's ${Math.round(sy.longMs)} ms + 150`);
-    if (o.styleMs > sy.styleMs * 1.5 + 4) over.push(`style time ${o.styleMs.toFixed(1)} ms > 1.5 x the system's ${sy.styleMs.toFixed(1)} ms + 4`);
+    const most = Math.max(sy.styleMs * 1.5 + 4, (yard['390x4'] || 45) / 2);
+    if (o.styleMs > most) over.push(`style time ${o.styleMs.toFixed(1)} ms > ${most.toFixed(1)} (1.5 x the system's ${sy.styleMs.toFixed(1)} ms + 4, or half the yardstick)`);
+    if (o.restyled > sy.restyled + o.styles * 10 + 50) over.push(`${o.restyled} elements restyled > the system's ${sy.restyled} + 10 x ${o.styles} recalculations + 50`);
     if (o.styles > sy.styles * 1.5 + 6) over.push(`${o.styles} style recalculations > 1.5 x the system's ${sy.styles} + 6`);
-    const line = (m) => `${m.styles} recalcs, ${m.styleMs.toFixed(1)} ms style, ${m.layouts} layouts, ${m.longN} long tasks (${Math.round(m.longMs)} ms)`;
+    const line = (m) => `${m.styles} recalcs, ${m.restyled} elements, ${m.styleMs.toFixed(1)} ms style, ${m.layouts} layouts, ${m.longN} long tasks (${Math.round(m.longMs)} ms)`;
+    if (x.bad) { barBad = over.length > 0; console.log(`  ${barBad ? 'ok  ' : 'FAIL'}  ${x.id}: ${barBad ? 'caught' : 'not caught'}: Orion ${line(o)}; system ${line(sy)} -- ${over.join('; ')}`); continue; }
     console.log(`  ${over.length ? (REPORT ? 'OVER' : 'FAIL') : 'ok  '}  ${x.id}: Orion ${line(o)}; system ${line(sy)}${over.length ? ' -- ' + over.join('; ') : ''}`);
     if (over.length) problems.push(`the scrollbar's cost, ${x.id}: ${over.join('; ')}`);
   }
@@ -466,6 +478,7 @@ for (const x of INTERACTIONS) {
 }
 console.log('\nSPEED-JSON ' + JSON.stringify({ yard, results, barPairs }));
 await browser.close(); server.close();
+if (barBad === false) { console.log('\nFAIL: a scroll that restyles the page passed the scrollbar\'s check'); process.exit(1); }
 if (badCaught === false) { console.log('\nFAIL: the known-bad page passed the budgets'); process.exit(1); }
 if (problems.length && !REPORT) { console.log(`\nFAIL: ${problems.length} interaction(s) over budget`); process.exit(1); }
 console.log(problems.length ? `\n${problems.length} interaction(s) over budget (report only)` : '\nall interactions within budget');

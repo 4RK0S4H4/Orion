@@ -62,7 +62,7 @@
   .s4-list:is([data-style="segmented"], :where([data-lists="segmented"] .s4-list:not([data-style]))) > [data-swipe]:is(:first-child, .s4-list-subheader + li) { border-start-start-radius: var(--s4-shape-list-group); border-start-end-radius: var(--s4-shape-list-group); }
   .s4-list:is([data-style="segmented"], :where([data-lists="segmented"] .s4-list:not([data-style]))) > [data-swipe]:is(:last-child, :has(+ .s4-list-subheader)) { border-end-start-radius: var(--s4-shape-list-group); border-end-end-radius: var(--s4-shape-list-group); }
   .s4-list:is([data-style="segmented"], :where([data-lists="segmented"] .s4-list:not([data-style]))) > [data-swipe]:not([data-picked]) > .s4-list-item:not([aria-selected="true"]) { --_swipe-bg: var(--s4-list-segment-color, var(--s4-row-fill, var(--md-sys-color-surface-container-low))); }
-  [data-swipe] > .s4-list-item[aria-selected="true"], [data-swipe][data-picked] > .s4-list-item { --_swipe-bg: light-dark(color-mix(in srgb, var(--md-sys-color-on-surface) 34%, var(--s4-surface-here, var(--md-sys-color-surface))), color-mix(in srgb, var(--md-sys-color-on-surface) 25%, var(--s4-surface-here, var(--md-sys-color-surface)))); }   /* the rows' strong neutral, solid so the face still covers its actions (decision 0124) */
+  [data-swipe] > .s4-list-item[aria-selected="true"], [data-swipe][data-picked] > .s4-list-item { --_swipe-bg: light-dark(color-mix(in srgb, var(--md-sys-color-on-surface) 34%, var(--s4-surface-here, var(--md-sys-color-surface))), color-mix(in srgb, var(--md-sys-color-on-surface) 24.5%, var(--s4-surface-here, var(--md-sys-color-surface)))); }   /* the rows' strong neutral, solid so the face still covers its actions (decision 0124) */
   .s4-swipe-actions {
     position: absolute;
     inset-block: 0;
@@ -83,7 +83,7 @@
   /* ---------- select several ---------- */
   [data-selectable] > [data-picked] > .s4-list-item,
   [data-selectable] > [data-picked].s4-card,
-  [data-selectable] > tr[data-picked] { background: var(--_pick, light-dark(color-mix(in srgb, var(--md-sys-color-on-surface) 34%, transparent), color-mix(in srgb, var(--md-sys-color-on-surface) 25%, transparent))); --_fg: var(--_pick-on, var(--md-sys-color-on-surface)); color: var(--_fg); --_fg-variant: var(--_fg); }   /* the rows' strong neutral (decision 0124); on glass solid, the inverted neutral (0125) */
+  [data-selectable] > tr[data-picked] { background: var(--_pick, var(--_s4-pick)); --_fg: var(--_pick-on); color: var(--_fg); --_fg-variant: var(--_fg); }   /* the rows' strong neutral (decision 0124); on glass solid, the inverted neutral (0125) */
   /* a picked row's avatar turns into a check */
   [data-selectable] > [data-picked] .s4-list-leading > .s4-avatar { --_bg: var(--md-sys-color-primary); color: transparent; }
   [data-selectable] > [data-picked] .s4-list-leading > .s4-avatar::after {

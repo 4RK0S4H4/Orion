@@ -2,8 +2,8 @@
    <label class="s4-radio"><input type="radio" name="pay" value="card"><span class="s4-radio-ring"></span>Card</label>
    Group radios in a <fieldset> or role="radiogroup" with a label. The native input sits invisibly on top, so arrow keys,
    forms and screen readers work as usual.
-   20dp filled disc (surface-container-highest); selected = the disc fills with primary ink, no inner dot (decision 0042,
-   issue 19): the ink grows in from the middle on the ink spring (a subtle liquid overshoot) and drains out calmly.
+   20dp disc, a pale patch while it is empty; selected = the disc fills with primary ink with a dot in the middle (decision
+   0143, amending 0042): the ink grows in with its dot on the ink spring (a subtle liquid overshoot) and drains out calmly.
    No state-layer halo (decision 0043); 48dp touch target. */
 @layer s4.components {
   /* a labelled group of radios or checkboxes (issue 61): the legend reads like a field label (above, at the content edge,
@@ -32,7 +32,7 @@
     letter-spacing: var(--md-sys-typescale-label-medium-tracking);
     font-weight: var(--md-sys-typescale-label-large-weight);
   }
-  fieldset > legend + * { clear: inline-start; }   /* no :has() here: a part after a :has() that names no class or attribute makes every :has() change restyle whole subtrees (GitHub #34); with no floated legend, clear does nothing */
+  fieldset > legend + :where(label, div, p, span, input, select, textarea, button, a, ul, ol, table, section, fieldset) { clear: inline-start; }   /* no :has() here: a part after a :has() that names no class or attribute makes every :has() change restyle whole subtrees (GitHub #34); with no floated legend, clear does nothing */
   fieldset > :is(.s4-radio, .s4-checkbox) {
     display: flex;
     gap: var(--s4-space-3);
@@ -63,17 +63,17 @@
     width: var(--_size);
     height: var(--_size);
     margin: calc((var(--_layer) - var(--_size)) / 2);
-    background: var(--s4-color-control);   /* decision 0023: a filled disc, no outline; 0044: 3:1 against its surface */
+    background: var(--_empty);   /* checkbox.css */
     border-radius: var(--md-sys-shape-corner-full);
     transition: background-color var(--s4-motion-state), transform var(--s4-motion-ink);
   }
-  /* the ink: a full primary disc that grows in when checked */
+  /* the ink: a full primary disc with an 8px dot that grows in when checked */
   .s4-radio-ring::after {
     content: "";
     position: absolute;
     inset: 0;
     border-radius: var(--md-sys-shape-corner-full);
-    background: var(--_state);
+    background: radial-gradient(var(--_dot, var(--md-sys-color-on-primary)) 3.75px, transparent 4.25px) var(--_state);
     transform: scale(0);
     transition: transform var(--s4-motion-ink-calm), background-color var(--s4-motion-state);
   }
@@ -86,7 +86,7 @@
   /* hover and press: the disc itself answers (no halo, decision 0043) */
   @media (hover: hover) {
     .s4-radio:hover > input:not(:disabled) ~ .s4-radio-ring { transform: scale(1.1); }
-    .s4-radio:hover > input:not(:disabled, :checked) ~ .s4-radio-ring { background: color-mix(in srgb, var(--md-sys-color-on-surface) 22%, var(--s4-color-control)); }
+    .s4-radio:hover > input:not(:disabled, :checked) ~ .s4-radio-ring { background: color-mix(in srgb, var(--md-sys-color-on-surface) 10%, var(--_empty)); }
   }
   .s4-radio > input:focus-visible ~ .s4-radio-ring {
     animation: s4-focus-in var(--_fi);
@@ -96,13 +96,14 @@
   .s4-radio:active > input:not(:disabled) ~ .s4-radio-ring { transform: scale(0.9); }
 
   .s4-radio:has(> input:disabled) {
-    --_ring: color-mix(in srgb, var(--md-sys-color-on-surface) calc(var(--md-sys-state-disabled-content-opacity) * 100%), transparent);
-    color: var(--_ring);
+    --_state: color-mix(in srgb, var(--md-sys-color-on-surface) calc(var(--md-sys-state-disabled-content-opacity) * 100%), transparent);
+    --_dot: var(--md-sys-color-surface-container-lowest);
+    color: var(--_state);
     cursor: default;
   }
-  .s4-radio[data-error], .s4-radio:has(> input[aria-invalid="true"]) { --_ring: var(--md-sys-color-error); --_state: var(--md-sys-color-error); }
+  .s4-radio:is([data-error], :has(> input[aria-invalid="true"])):has(> input:checked) { --_state: var(--md-sys-color-error); --_dot: var(--md-sys-color-on-error); }
 
-  .s4-radio > input:disabled ~ .s4-radio-ring { background: color-mix(in srgb, var(--s4-color-control) calc(var(--md-sys-state-disabled-content-opacity) * 100%), transparent); }
+  .s4-radio > input:disabled ~ .s4-radio-ring { background: color-mix(in srgb, var(--_empty) 50%, transparent); }
 
   @media (forced-colors: active) {
     .s4-radio-ring { forced-color-adjust: none; border: 2px solid CanvasText; }
