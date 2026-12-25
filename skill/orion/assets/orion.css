@@ -10415,7 +10415,8 @@
   @media (width < 840px) {
     /* on a phone the menu and the docs sidebar are floating glass panels. site.js sets --_below as it opens one: the bottom
        of the header or of the button that opened it, whichever is lower, so a panel never covers the header, its own
-       button or an announcement above them; it stops short of the home indicator and the sides' safe areas (issue #32) */
+       button or an announcement above them (from a button low on the screen it opens upwards, and --_below counts from the
+       bottom); it stops short of the home indicator and the sides' safe areas (issue #32) */
     :is(.s4-site-menu, .s4-docs-nav) {
       position: fixed;
       inset-block-start: calc(var(--_below, var(--s4-size-top-app-bar)) + var(--s4-space-1));

@@ -786,7 +786,22 @@ if (!FROM) {
     say(top.seen && top.header !== top.own && !down.seen && down.header === down.own && back.header === top.header, `${t}: the header's button is tonal while the hero's own is on screen, filled once it is gone, and tonal again on the way back`);
     await c.close();
   }
-/*R151-MORE*/
+
+  /* 13. a site panel opened by a button low on a phone's screen opens above it (WebKit's suite, 2026-12-25: it lay under the screen's edge) */
+  {
+    const c = await browser.newContext({ viewport: { width: 390, height: 844 } }), page = await c.newPage();
+    await page.goto(`${ORIGIN}/components/site/site.html`, { waitUntil: 'load' }); await page.waitForTimeout(500);
+    const out = [];
+    for (const at of [300, 780]) {
+      await page.evaluate((at) => { const b = document.querySelector('.s4-site-menu-button'); scrollBy({ top: b.getBoundingClientRect().top - at, behavior: 'instant' }); }, at); await page.waitForTimeout(200);
+      await page.click('.s4-site-menu-button'); await page.waitForTimeout(700);
+      out.push(await page.evaluate(() => { const b = document.querySelector('.s4-site-menu-button'), r = document.getElementById(b.getAttribute('aria-controls')).getBoundingClientRect(), k = b.getBoundingClientRect(); return { top: Math.round(r.top), bottom: Math.round(r.bottom), fits: r.top >= 0 && r.bottom <= innerHeight && r.height > 100, clear: r.bottom <= k.top || r.top >= k.bottom }; }));
+      await page.keyboard.press('Escape'); await page.waitForTimeout(500);
+    }
+    say(out.every((o) => o.fits && o.clear), `a site panel fits the screen and leaves its button free, opened high or low (${JSON.stringify(out)})`);
+    await c.close();
+  }
+
 }
 
 await browser.close(); server.close();
