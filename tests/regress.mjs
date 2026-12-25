@@ -954,6 +954,13 @@ if (!LOOK) {
     say(!r.off.length && !r.over.length && r.step >= 1.1 && r.round >= 12 && r.end >= 8 && String(r.tab) === String(r.white) && (m[0] === 'dark' || r.white.every((v) => v === 255)), `${m[0]}${m[1] ? ' ' + m[1] : ' Mono'}: a window's bars are one frame${r.off.length ? ' (not ' + r.off + ')' : ''} and its content a rounded sheet in it (${r.step}:1, corners ${r.round}, ${r.end} of frame)${r.over.length ? ', under ' + r.over : ''}, the current tab the sheet's color`);
     await close();
   }
+  /* 9. a section's heading outranks the rows under it: larger and heavier than their names, no quieter, and still under the page's title */
+  for (const m of MODES.slice(0, 2)) {
+    const { page, close } = await open('demo/index.html', m, { viewport: { width: 390, height: 844 } });
+    const r = await page.evaluate(() => { const at = (e) => { const c = getComputedStyle(e); return { size: parseFloat(c.fontSize), weight: +c.fontWeight, color: c.color }; }, old = document.createElement('div'); old.className = 's4-section-head'; old.innerHTML = '<h2>Old</h2><button class="s4-button" type="button">A</button>'; document.querySelector('.s4-content').append(old); return { head: at(document.getElementById('week-h')), old: at(old.firstChild), row: at(document.querySelector('#note-list .s4-list-headline')), title: at(document.querySelector('.s4-app-bar-title')) }; });
+    say([r.head, r.old].every((h) => h.size > r.row.size && h.size < r.title.size && h.weight >= 600 && h.weight > r.row.weight && h.color === r.row.color), `${m[0]}: a section's heading is ${r.head.size} at ${r.head.weight} over rows ${r.row.size} at ${r.row.weight}, in the same color, a plain h2 in a section head too (${r.old.size} at ${r.old.weight})`);
+    await close();
+  }
 }
 
 await browser.close(); server.close();

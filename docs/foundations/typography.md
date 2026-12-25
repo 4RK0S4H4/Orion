@@ -110,7 +110,8 @@ panes), **the things in a part** (cards, rows, fields). Size carries the first s
 | Page title | top app bar title (`.s4-app-bar-title`) | title-large (22) | 600 | on-surface |
 | Page heading in content | `.s4-page-header` h2, `.s4-subpage-title` | headline-small (24) to headline-medium (28) | 600 to 700 | on-surface |
 | Hero number | `.s4-stat-value` | display-small (36); `data-size="small"` headline-small | 700 | on-surface |
-| Section / pane title | `.s4-pane-title`, `.s4-section-title` | title-medium (16) | 600 (pane), 700 (section) | on-surface |
+| Section title on the page | `.s4-section-title`, a heading in `.s4-section-head` | title-medium at 1.125 (18) | 700 | on-surface |
+| Pane title | `.s4-pane-title` | title-medium (16) | 600 | on-surface |
 | Card title, list headline | `.s4-card-title`, `.s4-list-headline` | title-medium / body-large (16) | 500 / 400 | on-surface |
 | Field and control labels | stat label, segmented labels, table header | label-large / title-small (14) | 500 | on-surface-variant |
 | Supporting text | `.s4-pane-supporting`, `.s4-card-supporting`, `.s4-list-supporting` | body-medium (14) | 400 | on-surface-variant |

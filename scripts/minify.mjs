@@ -29,7 +29,8 @@ import { Script } from 'node:vm';
 let short = new Map();
 export function shortNames(css, keep) {
   const NAME = /--_[a-zA-Z][\w-]*/g, kept = new Set(keep.match(NAME) || []), n = new Map();
-  for (const [m] of css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(NAME)) if (!kept.has(m)) n.set(m, (n.get(m) || 0) + 1);
+  const parts = [...keep.matchAll(/(--_[\w-]*)['"`]\s*\+|(--_[\w-]*)\$\{/g)].map((m) => m[1] || m[2]);   /* a script that puts a name together ('--_w' + n) keeps every name that starts so */
+  for (const [m] of css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(NAME)) if (!kept.has(m) && !parts.some((p) => m.startsWith(p))) n.set(m, (n.get(m) || 0) + 1);
   short = new Map([...n].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)).map(([k], i) => [k, '--_' + (i % 10) + (i < 10 ? '' : Math.floor(i / 10).toString(36))]));
 }
 export function minCss(css) {

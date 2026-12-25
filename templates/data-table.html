@@ -17,10 +17,10 @@
      state in the address, the filters tool panel (decision 0054), pages for a record (decision 0050), states, charts. -->
 <script>(function (k) { try { var t = JSON.parse(localStorage.getItem(k) || 'null'); if (t && t.mode && t.mode !== 'system') document.documentElement.dataset.theme = t.mode; } catch (e) {} })('orion-template-theme');</script>
 <link rel="preload" href="../components/assets/inter-app.woff2?v=2c7b6d7" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../components/orion.core.min.css?v=64a3f1f">
-<link rel="stylesheet" href="../components/orion.data.min.css?v=d0cdef0">
-<link rel="stylesheet" href="../components/orion.direct.min.css?v=d91f9b6">
-<link rel="stylesheet" href="../components/orion.inputs.min.css?v=3aa2ce7">
+<link rel="stylesheet" href="../components/orion.core.min.css?v=b3d63c6">
+<link rel="stylesheet" href="../components/orion.data.min.css?v=206a2bb">
+<link rel="stylesheet" href="../components/orion.direct.min.css?v=9312d11">
+<link rel="stylesheet" href="../components/orion.inputs.min.css?v=78d5fd0">
 <link rel="stylesheet" href="brand/data-table.css?v=3362c5f">
 <style>
   /* Linnea's own layout and elements: tokens only, nothing restyles an Orion component */
@@ -197,16 +197,16 @@
               </dl>
             </article>
             <section class="s4-pane" aria-labelledby="r-notes-h">
-              <h3 class="s4-title-medium" id="r-notes-h" style="margin:0 0 var(--s4-space-2)">Label Transcription</h3>
+              <h3 class="s4-section-title" id="r-notes-h" style="margin:0 0 var(--s4-space-2)">Label Transcription</h3>
               <p class="s4-body-large" id="r-notes" style="margin:0"></p>
             </section>
             <section class="s4-pane" aria-labelledby="r-same-h">
-              <h3 class="s4-title-medium" id="r-same-h" style="margin:0 0 var(--s4-space-2)">Same Species in the Register</h3>
+              <h3 class="s4-section-title" id="r-same-h" style="margin:0 0 var(--s4-space-2)">Same Species in the Register</h3>
               <ul class="s4-list" id="r-same" aria-labelledby="r-same-h"></ul>
             </section>
           </div>
           <section class="s4-pane" aria-labelledby="r-hist-h">
-            <h3 class="s4-title-medium" id="r-hist-h" style="margin:0 0 var(--s4-space-4)">History</h3>
+            <h3 class="s4-section-title" id="r-hist-h" style="margin:0 0 var(--s4-space-4)">History</h3>
             <ol class="ln-history" id="r-history"></ol>
             <div class="s4-row" style="flex-wrap: wrap"><button class="s4-button" type="button" id="r-conserve">Send to Conservation</button><button class="s4-button" data-variant="text" type="button" data-page-back>Back to Records</button></div>
           </section>

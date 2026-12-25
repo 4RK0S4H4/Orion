@@ -27,7 +27,7 @@ The page frame: navigation, top app bar and content, adapting to the window size
 | `--s4-content-max` | Set on `.s4-app` to change the content cap (e.g. `none` for a full-width table). |
 | `--s4-app-inset-bottom` | Read-only: how much of the bottom is covered (nav bar + home indicator). Use it to float a FAB or toolbar above the bar. |
 | a line of text in a view (`p`, `h1`-`h6`, a direct child of `.s4-view` or `.s4-content`) | The next block under it starts 16 below (`--s4-space-4`), so text never touches a pane, card or list under it (decision 0106). Not in a `.s4-stack` (its own gap) and never over a margin the app writes. |
-| `.s4-page-header`, `.s4-section`, `.s4-section-title` | Page helpers: a title + actions row, a section with vertical rhythm, a section heading (title-medium, emphasized). |
+| `.s4-page-header`, `.s4-section`, `.s4-section-title` | Page helpers: a title + actions row, a section with vertical rhythm, a section heading (18, bold, `on-surface`: over the rows and cards under it, decision 0143). |
 
 | Window | Width | Navigation | Margins |
 |---|---|---|---|
@@ -67,7 +67,7 @@ bubbles up to the same `.s4-app`, so a listener there reads only events that car
 `.s4-section-head`: the heading first, then one quiet text button at its end.
 
 ```html
-<div class="s4-section-head"><h2 class="s4-pane-title" id="n-h">Recent Notes</h2><button class="s4-button" data-variant="text" data-color="neutral" type="button">See All</button></div>
+<div class="s4-section-head"><h2 class="s4-section-title" id="n-h">Recent Notes</h2><button class="s4-button" data-variant="text" data-color="neutral" type="button">See All</button></div>
 ```
 
 The button is neutral so the screen's one accent stays free (decisions 0070, 0085); it stays inside the box (so its focus ring is never cut),

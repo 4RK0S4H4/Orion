@@ -20,7 +20,6 @@
   .demo-home-aside { position: sticky; inset-block-start: var(--s4-space-4); }
 }
 .demo-section-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s4-space-2); margin-block-end: calc(var(--s4-space-2) * -1); padding-inline-start: var(--s4-space-4); }
-.demo-section-head h2 { margin: 0; color: var(--md-sys-color-on-surface-variant); }
 .demo-lede { margin: 0 0 var(--s4-space-4); max-inline-size: var(--s4-layout-content-reading); }
 
 /* ---------- Board: a project card (its title opens the note as a page) ---------- */

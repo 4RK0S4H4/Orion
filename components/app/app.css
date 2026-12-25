@@ -154,10 +154,13 @@
   :is(.s4-page-header, .s4-section-head) > :first-child { margin-block: 0; margin-inline: 0 auto; }
   /* A vertical rhythm for page sections */
   .s4-section { display: flex; flex-direction: column; gap: var(--s4-space-3); padding-block: var(--s4-space-4); }
-  .s4-section-title {
-    margin: 0;
+  /* a section's heading outranks the rows and cards under it (decision 0143): 18, bold, in the text color, a step over a pane's
+     title (16) and under the page's (22). The h2 or h3 of a section head is one without the class, unless it is a pane's title */
+  .s4-section-title, .s4-section-head > :is(h2, h3):not(.s4-pane-title) {
+    margin-block: 0;
+    color: var(--md-sys-color-on-surface);
     font-family: var(--md-sys-typescale-title-medium-font);
-    font-size: var(--md-sys-typescale-title-medium-size);
+    font-size: calc(var(--md-sys-typescale-title-medium-size) * 1.125);
     line-height: var(--md-sys-typescale-title-medium-line-height);
     letter-spacing: var(--md-sys-typescale-title-medium-tracking);
     font-weight: var(--md-sys-typescale-emphasized-title-medium-weight);

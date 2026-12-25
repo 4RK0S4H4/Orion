@@ -158,6 +158,18 @@
      "s4-(checkbox-box|radio-ring)"
     ]
    }
+  },
+  {
+   "id": "3.0.0-section-title",
+   "decision": "0143",
+   "title": "Section headings are 18 and bold",
+   "what": ".s4-section-title, and an h2 or h3 in a .s4-section-head that is not a .s4-pane-title, went from 16 to 18, bold, in on-surface. Delete app CSS that muted or resized them. A section heading written as .s4-title-medium keeps its look, 16 and medium: use .s4-section-title.",
+   "find": {
+    "text": [
+     "s4-section-(title|head)",
+     "<h[23][^>]*s4-title-medium"
+    ]
+   }
   }
  ],
  "fixed": [],

@@ -728,6 +728,8 @@ Do, then offer Undo, instead of "Are you sure?".
   emphasized, `on-surface`; more room above than below: 24 and 8 in a pane); a heading is never body text. A line of text (`p`,
   `h1`-`h6`) directly in a `.s4-view` or `.s4-content` puts 16 before the block under it, so text never touches a pane, card or list.
   A plain list in a pane or card takes `data-dividers` or `data-style="segmented"`.
+- **A section's heading outranks what is under it [0143]:** `.s4-section-title`, and an h2 or h3 in a `.s4-section-head`, is 18, bold, `on-surface`; a
+  pane's title is 16 at 600, the page's 22 or more. Never a muted or medium-weight heading over rows whose names are in the full text color.
 - **Pieces Orion supplies to apps [0107]:** a heading with an action is `.s4-section-head` (core): the heading, then one
   `data-variant="text" data-color="neutral"` button at its end (its focus ring stays inside the box); it wraps under on a narrow box. A
   week is `.s4-month[data-week]` (data pack): one joined tonal track, days 48 tall, `data-icons` for an icon under a day,

@@ -30,6 +30,12 @@ rounding. To make room:
 - **The rail, the bars and a window's frame stay #1e1e1e**, between the page and the cards.
 - With high contrast the cards lift 6.7% instead of 11.7%, since the text there is white already.
 
+## Section headings
+
+Not in the lab; item 9 of the visual review (round 146). A section's heading is 18, bold, in the text color. It was 16, and in the demo medium and
+gray over rows in black, so it read weaker than what it headed. The review's two other points there are not built: a bar that stays empty
+while the page shows its own title, and 13px as the floor for a sentence.
+
 ## What this changes in earlier rules
 
 - **The selected destination's words** were held to 7:1 (0113, 0114). At full strength the accent gives 5.2:1 to 6:1 in light mode for the
