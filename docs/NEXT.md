@@ -3,8 +3,8 @@
 One page: what is true today. Replace what it says as things change; the story goes in the CHANGELOG, a decision record or
 `history/`. (`npm run check:docs` holds it to a page.)
 
-**Released:** 2.3.0 (2026-12-23). **On `main`, unreleased:** round 145 (steadier CI, copy box values keep their breaks) and
-round 146 (these project files, the review). **Being built:** 3.0.0.
+**Released:** 2.3.0 (2026-12-23). **On `main`, unreleased:** round 145 (steadier CI, copy box values keep their breaks),
+round 146 (these project files, the review) and round 151 (the last click wins, small faults). **Being built:** 3.0.0.
 
 ## 3.0.0
 
@@ -12,8 +12,8 @@ The owner asked for it on 2026-12-24: a full, unbiased review of the design lang
 fixed, and whatever would make Orion the best base for any app, any desktop app and any website, whether used as it comes
 or pushed into something unique. The session leading it decides; the owner gives opinions.
 
-The plan, its promises and the state of every round: [`plans/3.0.md`](plans/3.0.md). Next: rounds 148, 150, 151 and 152 side by side
-(faults, no owner decision needed), while the owner answers the look lab (147).
+The plan, its promises and the state of every round: [`plans/3.0.md`](plans/3.0.md). Now: 148 (speed, timed inside a real
+desktop app before it merges), then 150 (charts, built) on top of it; 153 (the look, decision 0143) beside them; then 152.
 
 ## Open issues
 
