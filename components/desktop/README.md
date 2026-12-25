@@ -97,8 +97,8 @@ Electron's `titleBarOverlay` does the same. Draw `.s4-window-controls` only in a
   0077), so Close's layer is as far from the window's top edge as from its end edge. Close's outer corner is concentric
   with the window's: `--s4-window-corner` minus the inset where the window is rounded (8 in a restored Windows shell, as
   Windows 11 draws it; set it to a frame's radius when the page draws the window in a rounded frame), the firm 8 where
-  it is square (a browser tab, maximized, Linux); Orion's duotone
-  icons `window-minimize`, `window-maximize`, `window-restore`, `window-close` (Solar Line Duotone), each mark drawn
+  it is square (a browser tab, maximized, Linux); `window-minimize`,
+  `window-maximize` and `window-restore` are lines on whole pixels and `window-close` the icon, in one tone (0141), each drawn
   10px across like Windows 11's caption glyphs (`--s4-size-window-control-icon`) with a 1px stroke
   (`--s4-size-window-control-stroke`), written in by `desktop.js` (decisions 0074, 0086; any other icon inside is hidden); Close
   turns Windows' red (`--s4-color-window-close` with `--s4-color-on-window-close`, the same in both modes) on hover and a step

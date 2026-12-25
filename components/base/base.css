@@ -313,7 +313,7 @@
   :where(h1, h2, h3, h4, h5, h6, p, li, dt, dd, th, td, caption, figcaption, legend, label, summary, blockquote):where([class^="s4-"], [class*=" s4-"]) { overflow-wrap: anywhere; }
   /* a table that does not stack keeps words whole: a column is at least as wide as its longest word and the wrap scrolls
      sideways, instead of "Exhibition" split over three lines (decision 0065); stacked, a cell has the whole width */
-  :where(.s4-table) :where(th, td), :where(.s4-app, .s4-site) dd { overflow-wrap: break-word; }   /* and a figure in a dl keeps its column as wide as itself: it was split inside the number (0141) */
+  :where(.s4-table) :where(th, td) { overflow-wrap: break-word; }
   @container s4-table (width < 600px) { :where(.s4-table) :where(th, td) { overflow-wrap: anywhere; } }
   .s4-num { font-variant-numeric: tabular-nums; white-space: nowrap; }   /* amounts, counts, dates, IDs */
   .s4-on-surface-variant { color: var(--md-sys-color-on-surface-variant); }

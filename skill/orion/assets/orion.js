@@ -1473,8 +1473,8 @@ S4.register('fab', function (scope) {
   }
   /* the skip link: a real Orion pill (base.css), first in the document so it is the first Tab stop; a page that wrote its own keeps it */
   function skipLink(app) {
-    if (document.querySelector('.s4-skip-link') || !mainOf(app)) return;
     var m = mainOf(app);
+    if (!m || document.querySelector('.s4-skip-link')) return;
     if (!m.id) m.id = 's4-main';
     var a = document.createElement('a');
     a.className = 's4-skip-link'; a.href = '#' + m.id; a.textContent = 'Skip to Content';
@@ -1508,7 +1508,7 @@ S4.register('fab', function (scope) {
   /* the keyboard brought a control in under something that floats over the page (a FAB, a selection bar, a docked toolbar): it
      moves clear of it (decision 0141); the bars themselves are the page's scroll padding (app.css) */
   document.addEventListener('focusin', function (e) {
-    var el = e.target; if (document.documentElement.getAttribute('data-s4-focus') === 'pointer' || !el.closest('.s4-app')) return;
+    var el = e.target; if (!el.matches('.s4-app :focus-visible')) return;
     requestAnimationFrame(function () {
       var r = el.getBoundingClientRect(), t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2), b = t && t.closest('.s4-fab, .s4-selection-bar, .s4-toolbar'), p = el;
       if (!b || b.contains(el)) return;
@@ -1519,7 +1519,7 @@ S4.register('fab', function (scope) {
   S4.register('app', function (scope) {
     S4.util.all(scope, '.s4-app').forEach(function (app) {
       if (!S4.util.once(app, 'app')) return;
-      if (app === document.querySelector('.s4-app')) { skipLink(app); keyboard(); }   /* one shell per page has the skip link */
+      if (app === document.querySelector('.s4-app')) { skipLink(app); keyboard(); document.documentElement.toggleAttribute('data-s4-app', app.matches('body > :not([data-window])')); }   /* one shell per page has the skip link; <html> says that the page itself scrolls under its bars (app.css) */
       /* start with only the current destination's view visible */
       var cur = app.querySelector('.s4-nav-item[aria-current="page"][data-view]');
       var list = views(app);

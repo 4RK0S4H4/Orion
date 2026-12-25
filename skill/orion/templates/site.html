@@ -80,7 +80,7 @@
   }
 
   /* on site now: a dark band inside a light page (a scoped theme, decision 0056) */
-  .hv-site { display: grid; gap: var(--s4-site-section-gap); }
+  .hv-site { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4-site-section-gap); }
   .hv-site-head { display: grid; gap: var(--s4-space-4); }
   .hv-site-head > * { margin: 0; }
   .hv-road { display: grid; gap: var(--s4-space-3); }
@@ -93,7 +93,7 @@
   .hv-diary p { margin: 0; }
   .hv-site-figures { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--s4-space-16) * 2.25)), 1fr)); gap: var(--s4-space-4); margin: 0; }
   .hv-site-figures > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: var(--s4-space-1); }
-  .hv-site-figures dd { margin: 0; white-space: nowrap; font-family: var(--s4-site-title-font); font-size: var(--md-sys-typescale-headline-large-size); line-height: var(--md-sys-typescale-headline-large-line-height); font-weight: 500; font-variant-numeric: tabular-nums; }
+  .hv-site-figures dd { margin: 0; overflow-wrap: break-word; font-family: var(--s4-site-title-font); font-size: var(--md-sys-typescale-headline-large-size); line-height: var(--md-sys-typescale-headline-large-line-height); font-weight: 500; font-variant-numeric: tabular-nums; }
   .hv-site-figures dt { color: var(--md-sys-color-on-surface-variant); font-size: var(--md-sys-typescale-body-small-size); line-height: var(--md-sys-typescale-body-small-line-height); }
   @container s4-site-section (width >= 840px) { .hv-site { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); align-items: start; } }
 
@@ -303,8 +303,8 @@
         <p class="s4-site-lead">Forty-two homes for the Partick Housing Co-operative, in timber from Scottish forests. The frame reached the third floor this week.</p>
         <dl class="hv-site-figures">
           <div><dt>homes, all for social rent</dt><dd>42</dd></div>
-          <div><dt>of timber, from 140 km away</dt><dd>1,900 m³</dd></div>
-          <div><dt>of carbon held in the frame</dt><dd>1,500 t</dd></div>
+          <div><dt>of timber, from 140 km away</dt><dd>1,900&nbsp;m³</dd></div>
+          <div><dt>of carbon held in the frame</dt><dd>1,500&nbsp;t</dd></div>
         </dl>
       </div>
       <div class="hv-road">

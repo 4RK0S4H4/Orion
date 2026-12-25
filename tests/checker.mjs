@@ -17,6 +17,7 @@
                         glass grows from the side away from its button, and that only fades (decision 0091)
      bad-question.html  a question a button opened that sits at the bottom of a wide window, not by its button (decision 0090)
      bad-question-centre.html  a question centred in the window (decision 0090)
+     bad-question-answers.html  a question whose Cancel wears a red accent and whose Delete is pale (decision 0141, GitHub #47)
      bad-confirm-words.html  a dialog that asks "Are you sure?" with No and Yes, an inline confirm that answers OK (decision 0120)
      bad-fab-fold.html  an extended FAB whose label wraps letter by letter as it unfolds (issue 190)
      bad-switch-clip.html  tabs whose panels slide outside their card during Switch (issue 192)
@@ -190,6 +191,8 @@ const CASES = [
   ['bad-emerge-side.html', /mid-motion \(menu opening, (25|50|75)%\): wrong side: the glass of [^\n]*div#bm-sort grows from its bottom edge, away from what caused it \(top\)/, 'a menu whose glass grows from the side away from its button (decision 0091)'],
   ['bad-emerge-plain.html', /mid-motion \(menu opening, (25|50|75)%\): not Emerge: the glass [^\n]*div#bm-sort moves or fades by itself/, 'a menu that only fades in, not with Emerge (decision 0091)'],
   ['bad-question.html', /the question "Delete this note\?" that "Delete Note" opened sits \d+px from it[^\n]*decision 0090/, 'a question a button opened that does not hang from it (decision 0090)'],
+  ['bad-question-answers.html', /the safe answer "Keep Editing" of a question is colored[^\n]*decision 0141/, 'a Cancel in the accent (decision 0141, GitHub #47)'],
+  ['bad-question-answers.html', /the destructive answer "Leave" is not filled with the error color[^\n]*decision 0141/, 'a destructive answer that is not the filled one (decision 0141)'],
   ['bad-question-centre.html', /the question "Leave without saving\?" is centred in the window[^\n]*decision 0090/, 'a question centred in the window (decision 0090)'],
   ['bad-confirm-words.html', /the question "Are you sure\?" answers "No" and "Yes"[^\n]*decision 0120/, 'a dialog that asks "Are you sure?" with No and Yes (decision 0120)'],
   ['bad-confirm-words.html', /the question "Remove this tag\?" answers "OK"[^\n]*decision 0120/, 'an inline confirm that answers OK (decision 0120)'],

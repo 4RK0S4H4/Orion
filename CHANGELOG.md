@@ -10,12 +10,22 @@ All notable changes to Orion are recorded here. The format follows [Keep a Chang
 
 ### Changed
 
+- **In a question the safe answer is neutral, and a destructive answer is the filled one** (round 151, decision 0141, GitHub #47). With a red accent Cancel was pink and Delete pale. The markup is the same; a destructive answer stays pale beside a filled Save. The page checker fails a question colored the other way.
+- **In Mono a pressed toggle looks picked in every variant** (decision 0141, GitHub #39): the inverted neutral of a picked chip. With a seed nothing changes.
+- **One solid disc a month** (decision 0141): while another day is picked, today is a pale disc with a bold number.
+- **A status in progress is blue in Mono** (decision 0141): `data-tone="primary"` takes the fixed blue there, so Draft, In Progress and Done are three colors, not three grays.
+- **A menu's checkbox item tells the app** (GitHub #49): `s4-change { value, checked, item }`, and the menu stays open.
 - **The project files are shorter, and say each thing once** (round 146). `docs/NEXT.md` is one page again (it had grown to 925 lines that every session was told to read), `docs/PLAN.md` is archived, the rules for components, labs and the skill are in `.claude/rules/` and load with the files they are about, and `.claude/agents/` has a builder and an independent reviewer. `npm run check:docs` holds the sizes and fails links, paths and scripts that don't exist.
 - **Two gates before every release** (the owner, 2026-12-24): a review by someone who didn't build the work, and the owner's phone check for anything people see. The steps are in `.claude/skills/release/SKILL.md`.
 - **The page checker no longer calls a real cross-fade instant on a slow machine** (round 146): it looks when the words change, not only two frames later.
 
 ### Fixed
 
+- **A number is never split across two lines** (round 151, decision 0141): "+$11,5 / 20" on the Dashboard template at 1440. A column keeps as wide as its figures and the row wraps. `test:reach` looks at eleven widths.
+- **Everything on a picked row can be read** (GitHub #44): the palette's shortcut keys were 1.00:1 in the dark. The page checker reads every child of a picked row.
+- **A clicked field no longer looks like an error with a red accent** (GitHub #47): its line is neutral.
+- **Window controls** (GitHub #48): the hover fill is wider than tall in the unified bar too, and Maximize is a crisp square at 100%.
+- **The 80px FAB is round**, as the 56 and 96 are; a site's short wordmark is a 44px target; a `figure` starts with no margin; a site's header button is tonal while the hero's own is on screen (the landing and studio templates).
 - **What has the keyboard focus is never under a bar** (round 151, decision 0141). An app's page keeps room for its top bar and navigation bar when the keyboard, a link or a script brings something into view, and a control that lands under a FAB, a selection bar or a docked toolbar moves clear of it. At 400% zoom (a window 320 by 256) the bars scroll away with the page instead of holding half of it or more. `test:reach` checks both, forwards and backwards.
 - **Windows high contrast shows what is selected** (round 151, decision 0141). The selected tab, filter chip, pressed button, current step and page number had their words hidden behind a plate the browser paints, and a linear progress bar showed no value; glass stayed see-through. `test:reach`'s forced pass now compares the words with what is drawn behind them, from a picture, on every selected part.
 - **Navigation: the last click or call wins** (round 151, decision 0141, GitHub #50, #51). Two quick clicks could leave the wrong screen up with the right item highlighted, and `S4.app.go` followed at once by `S4.pages.open` showed a view and a page together. A view or page asked for now takes over from a change still running, the screen, title, highlight, address and focus agree once it settles, and a click on the highlighted item puts its view back. Back also returns to the item a page showed before, and to a page on another view. A quick change of mind no longer blinks: the motion goes on from where it is.

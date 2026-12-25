@@ -148,7 +148,7 @@ undone."
 
 | Question | Answers, in order | |
 |---|---|---|
-| Delete this bill? | **Cancel** · **Delete** | Delete is `tonal` + `error`, the same verb as the button that asked |
+| Delete this bill? | **Cancel** · **Delete** | Delete is `tonal` + `error` (Orion fills it, 0141), the same verb as the button that asked |
 | Discard this draft? | **Keep Writing** · **Discard** | the answer that changes nothing may say what stays ("Keep …") |
 | Leave without saving? (a way to save exists) | **Cancel** · **Discard** · **Save** | three answers only here; Save is filled |
 | Allow Lanternfish to use your camera? | **Cancel** · **Allow** | Allow is filled |

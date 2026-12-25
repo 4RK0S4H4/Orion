@@ -230,6 +230,7 @@
     content: "";
     position: absolute;
     inset: 0;
+    box-sizing: border-box;
     border: 0 solid currentColor;
     border-width: var(--s4-size-window-control-stroke);
     border-radius: calc(var(--s4-size-window-control-stroke) * 2);

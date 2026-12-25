@@ -13,7 +13,7 @@ large 96, each also as an extended FAB with a label.
 
 | Attribute | Values | Default |
 |---|---|---|
-| `data-size` | (default) 56 · corner large · icon 24 · label title-medium; `m` 80 · large-increased · 28 · title-large; `l` 96 · extra-large · 36 · headline-small | 56 |
+| `data-size` | (default) 56 · icon 24 · label title-medium; `m` 80 · 28 · title-large; `l` 96 · 36 · headline-small; round at every size | 56 |
 | `data-color` | `primary-container`, `secondary-container`, `tertiary-container`, `primary`, `secondary`, `tertiary` | `primary-container` |
 | `.s4-fab-label` | makes it an extended FAB | — |
 | `data-collapsed` | folds an extended FAB back to its icon (width animation), e.g. while a list scrolls | — |

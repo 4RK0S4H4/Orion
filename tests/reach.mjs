@@ -390,6 +390,10 @@ async function drawnAudit(page, add) {
     }
     return out;
   });
+  /* words in the system's own Highlight pair can be no clearer than that pair (2.94:1 in Firefox on a runner): that is the person's
+     setting. The floor is 3:1, or the pair itself where it is under that; words behind the browser's plate are 1:1 either way */
+  const pair = await page.evaluate(() => { const c = new OffscreenCanvas(1, 1).getContext('2d'), i = document.body.appendChild(document.createElement('i')), rgb = (k) => { i.style.cssText = `forced-color-adjust: none; color: ${k}`; c.fillStyle = getComputedStyle(i).color; c.fillRect(0, 0, 1, 1); return [...c.getImageData(0, 0, 1, 1).data].slice(0, 3).concat(1); }, r = window.__h.contrast(rgb('Highlight'), rgb('HighlightText')); i.remove(); return r; });
+  const floor = Math.min(3, pair - 0.05);
   for (let i = 0; i < list.length; i++) {
     const it = list[i], box = await page.evaluate((i) => {
       const el = document.querySelector(`[data-kd="${i}"]`); if (!el) return null;
@@ -411,7 +415,7 @@ async function drawnAudit(page, add) {
       const all = Object.keys(n).sort((a, b) => n[b] - n[a]), bg = all[0].split(',').map(Number).concat(1);
       return Math.max(...all.map((k) => h.contrast(k.split(',').map(Number).concat(1), bg)));
     }, [shot, it.at]).catch(() => null);
-    if (got != null && it.words && got < 3) add(`forced colors: the words of ${it.key} are ${got.toFixed(2)}:1 on what is drawn behind them`);
+    if (got != null && it.words && got < floor) add(`forced colors: the words of ${it.key} are ${got.toFixed(2)}:1 on what is drawn behind them`);
     if (got != null && !it.words && got < 1.5) add(`forced colors: ${it.key} shows no value (both sides of it look the same)`);
   }
 }

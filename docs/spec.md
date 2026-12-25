@@ -101,7 +101,8 @@ stale: fix this page. Where this page and the code disagree, see [Discrepancies]
 - Status colors are fixed tokens, not seed roles: `--s4-color-success`, `-warning`, `-info` (each with a `-container`)
   and `--s4-color-badge`. [0043]
 - A status is a tint, never a loud fill: no more than 2:1 from its surface; accent tones are washes; only the state that
-  needs action now is warm. [0065]
+  needs action now is warm. [0065] In progress is `primary` (in Mono the fixed blue, where a wash is gray), done `success`;
+  `secondary` and `tertiary` are for kinds of things. [0141]
 - Kinds of things take `--s4-category-1…6`, always named in words too; drawings of real objects take the fixed roles;
   seams `--s4-space-hairline` (2px). [0060]
 - Charts: one series is the accent; several take `--s4-chart-1…6`; a table view always. [0051]
@@ -149,8 +150,11 @@ stale: fix this page. Where this page and the code disagree, see [Discrepancies]
     `primary` and the current page `inverse-surface`, as before. `check:accent` holds 1.5:1 from a pick and from the filled
     button and 3:1 from a page or pane in every mode (the old `primary-container` pill fails) and 3:1 from the nav bar's glass
     over white and black in light and dark (#a1a1a1 fails); the page checker fails, in
-    Mono, a current destination, step or page under 1.5:1 from either (`bad-mono-place.html`). Standalone pressed toggles
-    (the lab's question 2) are still open: unchanged.
+    Mono, a current destination, step or page under 1.5:1 from either (`bad-mono-place.html`). A pressed toggle is a pick: in
+    Mono every variant of a button or icon button takes the inverted neutral, `text` and the bare icon included; with a seed the
+    variant's own colors stay. [0141]
+  - **Everything on a picked row reads in the pick's words** [0141]: a shortcut key, a link, a status, a quiet line. The page
+    checker reads every child with text (`bad-pick-child.html`).
   - The open row beside its detail and the picked day beside its pane are neutral; `data-split-open` rows wear the rows'
     strong neutral (0124). Under 840 a list beside a closed detail shows no resting selection. [0070, 0085, 0124]
   - In any region (rail, pane, card, header) at most one accent selection fill and one filled main action; other
@@ -582,7 +586,9 @@ Do, then offer Undo, instead of "Are you sure?".
 
 ### Layers: dialogs, questions, panels
 - **A dialog only asks a question the app cannot go on without** (delete for good, leave unsaved work, a permission), with
-  two or three named answers: Cancel tonal, a destructive answer tonal `error`. Never one answer, never a form. [0064]
+  two or three named answers. Never one answer, never a form. [0064] **The safe answer is neutral whatever the accent; a
+  destructive answer is the one filled answer, in the error color** (write it `tonal` + `error`: Orion fills it, and leaves it
+  pale beside a filled Save). The page checker fails either (`bad-question-answers.html`). [0141]
   In a form, an expand or a floating panel, Cancel is `text` beside the filled main action (what every template writes);
   whatever opens a destructive question is tonal `error` too, never a filled red button (round 139). [0064, 0066]
 - **A question a button asked hangs from that button** from 600 wide: a small floating glass card aligned like a menu
@@ -711,7 +717,8 @@ Do, then offer Undo, instead of "Are you sure?".
   today the one filled day, a tapped day a neutral selection; a band does not show on a week. **Picking a day** is
   `.s4-month[data-pick]`: a tapped day stays picked, in the inverted neutral of a picked chip (`inverse-surface`), never the
   accent; `data-disabled` (dates), `data-disabled-days` (weekdays) and a full-date `data-min`/`data-max` dim the days that
-  can't be picked (`aria-disabled`, a tap does nothing); in Mono its today takes the where-you-are gray (0130). [0133] A picture that may be missing
+  can't be picked (`aria-disabled`, a tap does nothing). [0133] **One solid disc a month:** while another day is picked today is
+  a pale wash of the accent under a bold number (with nothing picked it is solid, in Mono the where-you-are gray). [0141] A picture that may be missing
   or fail is a frame with `data-fallback` (inputs pack) holding the `img` and one quiet tile (`on-surface` 8%, an icon, a word
   where there is room); the photo fades in with State once loaded.
 - `.s4-meter` is a labelled track; `.s4-board` is lanes of cards (Alt+arrows, add in place, never drag-only). [0063]
@@ -912,15 +919,15 @@ Do, then offer Undo, instead of "Are you sure?".
 - F6 / Shift+F6 (and Ctrl+F6) move between regions (menu bar, rail, main, inspector, status bar), each to what last had
   focus in it (`desktop.js`, `S4.desktop.regions()`). [0084]
 
-### Window controls [0072, 0074, 0077, 0079, 0086]
+### Window controls [0072, 0074, 0077, 0079, 0086, 0141]
 - Only in a frameless Windows or Linux shell, never beside the system's own buttons.
 - Full cells like Windows': 46 wide (`--s4-size-window-control`), the bar's height, no gap to the window's top and end
   edges, so the corner pixel hits Close; mirrored to the start in right-to-left.
-- Marks: Orion's Line Duotone icons `window-minimize`, `window-maximize`, `window-restore`, `window-close`, written in by
-  `desktop.js`, spanning 10px (`--s4-size-window-control-icon`) with a 1px stroke (`--s4-size-window-control-stroke`);
-  second tone `--s4-window-control-tone` (0.65). Restore while maximized. A script names an icon whole, never
+- Marks: `window-minimize`, `window-maximize`, `window-restore`, `window-close`, written in by
+  `desktop.js`, spanning 10px (`--s4-size-window-control-icon`) with a 1px stroke (`--s4-size-window-control-stroke`), in one
+  tone; the straight ones are drawn as lines on whole pixels, crisp at 100%. [0141] Restore while maximized. A script names an icon whole, never
   `'window-' + action`. [0081]
-- Hover and press: a firm 8 layer inset 4 on every side, so Close's is as far from the top edge as from the end edge;
+- Hover and press: a firm 8 layer inset 4, as tall as in the plain bar also in the unified one (wider than tall), so Close's is as far from the top edge as from the end edge;
   Close's outer corner is the window's corner (`--s4-window-corner`) minus 4. A state layer fades with opacity, never by
   animating its color.
 - Close hovers in Windows' red `--s4-color-window-close` (#c42b1c) with `--s4-color-on-window-close` in both modes, a step
@@ -964,9 +971,14 @@ Do, then offer Undo, instead of "Are you sure?".
 - **A word is never split to fit a box** outside those places: wrap between words, move under, scroll inside a wrap, or
   scale. Trailing, meta and status text wraps and is not a truncation place. No sideways page scroll at 320 wide with text
   at 200%. [0073]
+- **A number is never split while there is room for it** [0141]: `.s4-num`, `.s4-amount` and a stat's value keep their column as
+  wide as they are and the row wraps; a unit is bound with a no-break space. Proof: `test:reach`'s `figures` pass, 320 to 1920.
+- **What has the keyboard focus is never under a bar** (scroll padding, and `app.js` for what floats); **in a window under 360
+  tall, a page at 400% zoom, the bars scroll away with the page.** [0141]
 - A button, link, tab, chip or day whose content (not its `::after` hit area) sticks out of its box fails. [0073]
 - **Forced colors**: controls and fields get a system-color border; checkboxes and radios stay visible; glass gets a real
-  border. [0058]
+  border. [0058] A selected part is `Highlight` with `HighlightText` and `forced-color-adjust: none` (the browser's plate hid the
+  words without it); a bar shows its value. [0141]
 - Contrast: WCAG AA as rendered (text 4.5:1, controls and their boundaries 3:1); the glass guarantee (§6). [0004, 0044]
 - `data-dense` maps keep WCAG 2.5.8 spacing (§5). [0063]
 

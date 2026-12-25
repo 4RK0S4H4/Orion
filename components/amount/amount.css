@@ -14,8 +14,8 @@
     font-variant-numeric: tabular-nums;
     font-feature-settings: "tnum" 1;
     letter-spacing: -0.03em;
-    min-inline-size: 0;
-    overflow-wrap: normal;   /* a number is never split (decision 0141): the change after it goes to the next line, a hero scales with the screen */
+    max-inline-size: 100%;
+    overflow-wrap: break-word;   /* a figure is never split while its line has room for it: a column or a row keeps as wide as its figures (decision 0141), and only one wider than the whole box wraps rather than running off (0073) */
   }
   .s4-amount[data-size="hero"] {
     font-family: var(--md-sys-typescale-display-large-font);

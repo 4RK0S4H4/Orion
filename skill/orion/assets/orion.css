@@ -1927,7 +1927,7 @@
   :where(h1, h2, h3, h4, h5, h6, p, li, dt, dd, th, td, caption, figcaption, legend, label, summary, blockquote):where([class^="s4-"], [class*=" s4-"]) { overflow-wrap: anywhere; }
   /* a table that does not stack keeps words whole: a column is at least as wide as its longest word and the wrap scrolls
      sideways, instead of "Exhibition" split over three lines (decision 0065); stacked, a cell has the whole width */
-  :where(.s4-table) :where(th, td), :where(.s4-app, .s4-site) dd { overflow-wrap: break-word; }   /* and a figure in a dl keeps its column as wide as itself: it was split inside the number (0141) */
+  :where(.s4-table) :where(th, td) { overflow-wrap: break-word; }
   @container s4-table (width < 600px) { :where(.s4-table) :where(th, td) { overflow-wrap: anywhere; } }
   .s4-num { font-variant-numeric: tabular-nums; white-space: nowrap; }   /* amounts, counts, dates, IDs */
   .s4-on-surface-variant { color: var(--md-sys-color-on-surface-variant); }
@@ -3593,9 +3593,10 @@
      window's width) */
   @media (hover: hover) { :where(html:has(> body > .s4-app:not([data-window]))) { scrollbar-gutter: stable; } }
   /* what the keyboard, a link or a script brings into view comes to rest clear of the bars (decision 0141, WCAG 2.4.11); the
-     floating pieces at the bottom are app.js's */
-  :where(html:has(> body > .s4-app:not([data-window])), .s4-app[data-window] > .s4-app-body) { scroll-padding-block: calc(var(--s4-size-top-app-bar) + env(safe-area-inset-top, 0px) + var(--s4-space-2)) calc(env(safe-area-inset-bottom, 0px) + var(--s4-space-2)); }
-  @media (width < 840px) { :where(html:has(> body > .s4-app:not([data-window]) > .s4-nav-bar)) { scroll-padding-block-end: calc(var(--s4-size-nav-bar) + env(safe-area-inset-bottom, 0px) + var(--s4-space-2)); } }
+     floating pieces at the bottom are app.js's, and so is data-s4-app: html:has(> body > .s4-app) here had the browser restyle
+     the app's whole shell on every change inside it (81 elements a tap instead of 19) */
+  :where([data-s4-app], .s4-app[data-window] > .s4-app-body) { scroll-padding-block: calc(var(--s4-size-top-app-bar) + env(safe-area-inset-top, 0px) + var(--s4-space-2)) calc(env(safe-area-inset-bottom, 0px) + var(--s4-space-2)); }
+  @media (width < 840px) { :where([data-s4-app]) { scroll-padding-block-end: calc(var(--s4-size-nav-bar) + env(safe-area-inset-bottom, 0px) + var(--s4-space-2)); } }
   .s4-app {
     container: s4-app / inline-size;
     display: grid;
@@ -3688,7 +3689,7 @@
     .s4-app[class]:has(> .s4-nav-bar) { --_app-bar: 0px; }
     .s4-app[data-window][class] { block-size: auto; min-block-size: 100dvh; overflow: visible; }
     .s4-app[data-window][class] > .s4-app-body { overflow: visible; }
-    :root:has(> body > .s4-app[class]) { scroll-padding-block: var(--s4-space-2); }
+    [data-s4-app] { scroll-padding-block: var(--s4-space-2); }
   }
 
   /* ---------- views: sibling destinations switched by app.js with the shared axis pattern ---------- */
@@ -5209,6 +5210,7 @@
     content: "";
     position: absolute;
     inset: 0;
+    box-sizing: border-box;
     border: 0 solid currentColor;
     border-width: var(--s4-size-window-control-stroke);
     border-radius: calc(var(--s4-size-window-control-stroke) * 2);
@@ -7955,7 +7957,7 @@
     letter-spacing: var(--md-sys-typescale-display-small-tracking);
     font-weight: var(--md-sys-typescale-emphasized-display-small-weight);
     font-variant-numeric: tabular-nums;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
   }
   .s4-stat[data-size="small"] .s4-stat-value {
     font-family: var(--md-sys-typescale-headline-small-font);
@@ -8008,8 +8010,8 @@
     font-variant-numeric: tabular-nums;
     font-feature-settings: "tnum" 1;
     letter-spacing: -0.03em;
-    min-inline-size: 0;
-    overflow-wrap: normal;   /* a number is never split (decision 0141): the change after it goes to the next line, a hero scales with the screen */
+    max-inline-size: 100%;
+    overflow-wrap: break-word;   /* a figure is never split while its line has room for it: a column or a row keeps as wide as its figures (decision 0141), and only one wider than the whole box wraps rather than running off (0073) */
   }
   .s4-amount[data-size="hero"] {
     font-family: var(--md-sys-typescale-display-large-font);
@@ -8765,9 +8767,10 @@
   .s4-month-key[data-mark="band"] { inline-size: var(--s4-space-5); background: var(--md-sys-color-surface-container-highest); }
   .s4-month-key[data-mark="flag"] { background: var(--md-sys-color-error-container); }
   @media (forced-colors: active) {
-    .s4-month-day[data-today]::after { background: Highlight; }
-    .s4-month-day[data-today] { color: HighlightText; forced-color-adjust: none; }
-    .s4-month-day[data-run]::before, .s4-month-day[data-marks~="flag"]::after, .s4-month-day[aria-pressed="true"]::after { border: 1px solid CanvasText; background: none; }
+    .s4-month-day:not([aria-disabled="true"]) { color: CanvasText; }
+    .s4-month-day[data-run]::before, .s4-month-day:is([data-marks~="flag"], [data-today])::after { border: 1px solid CanvasText; background: none; }
+    .s4-month-day[aria-pressed="true"] { color: HighlightText; forced-color-adjust: none; }   /* the pick, as in every other list of choices */
+    .s4-month-day[aria-pressed="true"]::after { border: 0; background: Highlight; }
     .s4-month-dot { background: CanvasText; }
   }
 }
@@ -13093,7 +13096,8 @@
   :root[data-motion="reduced"] .s4-progress[data-type="circular"]:not([data-value]) .s4-progress-indicator { stroke-dasharray: 25 200; stroke-dashoffset: 0; }
 
   @media (forced-colors: active) {
-    .s4-progress:not([data-type="circular"]) { border: 1px solid CanvasText; }
+    .s4-progress:not([data-type="circular"]) { border: 1px solid CanvasText; background: Canvas; forced-color-adjust: none; }   /* Firefox drops even a system color as a background where colors are forced */
+    .s4-progress:not([data-type="circular"])[data-value]::after { background: none; }
     .s4-progress:not([data-type="circular"])[data-value]::before, .s4-progress:not([data-type="circular"], [data-value])::before, .s4-progress:not([data-type="circular"], [data-value])::after { background: Highlight; }
     .s4-progress-indicator { stroke: Highlight; }
     .s4-progress-track { stroke: GrayText; }
