@@ -98,7 +98,7 @@ S4.buttonGroup = {
         if (o === b) r = o.getBoundingClientRect();
         return at;
       });
-      var write = copies(x, y);
+      var write = copies(x, y, 1);
       return function () {
         attr(g, 'data-s4-ink', one);
         breaks.forEach(function (at, i) { attr(list[i], 'data-s4-break', at); });

@@ -259,18 +259,19 @@
     /* labels that change under a moving pill (0112, 0114): copies items' content (no ids) into layers; place(x, y) puts each on its item's box, laid out as the item is */
     inkCopies: function (layers, items) {
       var last, props = 'display flex-direction justify-content justify-items align-items text-align overflow-wrap row-gap column-gap padding-top padding-right padding-bottom padding-left font-family font-size font-weight line-height letter-spacing --s4-icon-size'.split(' ');
-      return function (x, y) {
-        /* read here; what it returns writes: one layout, not one per item (issue 24) */
+      return function (x, y, later) {
+        /* every read first, then every write: one layout, not one per item (issue 24). With later it returns the writes, for S4.util.measure */
         var list = items(), h = list.map(function (b) { return '<span>' + b.innerHTML.replace(/ id="[^"]*"/g, '') + '</span>'; }).join('');
         var ats = list.map(function (o) {
           var r = o.getBoundingClientRect(), s = getComputedStyle(o), at = 'position:absolute;left:' + (r.left - x) + 'px;top:' + (r.top - y) + 'px;width:' + r.width + 'px;height:' + r.height + 'px';
           props.forEach(function (p) { var v = s.getPropertyValue(p); if (v) at += ';' + p + ':' + v; });
           return r.width ? at : 'display:none';
         });
-        return function () {
+        var write = function () {
           if (h != last) layers.forEach(function (l) { l.innerHTML = last = h; });
           ats.forEach(function (at, i) { layers.forEach(function (l) { l.children[i].style.cssText = at; }); });
         };
+        return later ? write : write();
       };
     },
     /* a moving window (base.css, issue #34): el slides and changes size by transform alone; returns the span that holds what it shows */

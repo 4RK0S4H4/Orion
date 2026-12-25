@@ -39,7 +39,7 @@ S4.navPill = function (box) {
     /* every read (the items' boxes, then the copies') before any write: one layout per move, not one per item (issue 24) */
     var b = box.getBoundingClientRect(), ox = b.left + box.clientLeft - box.scrollLeft, oy = b.top + box.clientTop - box.scrollTop, cur = box.querySelector('.s4-nav-item[aria-current]:not([aria-current="false"])'), g, all = items();
     var gs = all.map(function (it) { return it.getClientRects().length && geometry(it, ox, oy); }), sz = Math.max(box.scrollWidth, box.scrollHeight), rtl = getComputedStyle(box).direction == 'rtl';
-    var write = copies(ox, oy);
+    var write = copies(ox, oy, 1);
     return function () {
     write();
     pill.toggleAttribute('data-s4-none', !cur);
