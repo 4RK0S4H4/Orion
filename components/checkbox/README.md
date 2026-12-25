@@ -24,6 +24,8 @@ table's check column an empty box at rest is a quiet dot until the row is hovere
 **Do:** use for multi-select lists, table row selection, and "I agree" confirmations; give bare checkboxes an `aria-label`.
 **Don't:** use a checkbox for an instant setting (use a [switch](../switch/)) or for one-of-many (use a [radio](../radio/)).
 
+**Order:** the input comes before `.s4-checkbox-box`; the box reads the input's state as its sibling (decision 0138).
+
 **Accessibility:** native checkbox (Space toggles, `mixed` announced for indeterminate). The invisible input covers the
 box's 40dp control and takes a click on the box itself (an app's end-to-end test can click the input); the label still
 takes a click on the words and widens the touch target to 48 (GitHub #18); the radio is built the same way. Focus ring around the box;

@@ -46,7 +46,7 @@ const LOOP_EASING = ['linear', 'ease-in-out', 'var(--s4-motion-loop)'];
 const problems = [];
 /* the containers that hold much: the page, the shell's parts, and the collections */
 /* parts a page holds few of: a :has() may stand before them */
-const FEW = /^(legend|\[aria-current\]|\[data-(today|s4-in-range|color="?error"?)\]|\.s4-(code-field-slot|site-nav|slider-(handle|label|value)|tag-input-chips))(?![\w-])/;
+const FEW = /^(legend|\[aria-current\]|\[data-(today|s4-in-range|color="?error"?)\]|\.s4-(code-field-slot|site-nav|slider-(handle|label|value)))(?![\w-])/;
 const LARGE = /(^|[\s(,>+~])(html|body|main|table|thead|tbody|ul|ol)(?![\w-])|:root(?![\w-])|\.s4-(app|app-body|content|view|subpage|split|split-pane|pane|list|table|table-wrap|nav-rail|nav-rail-items|nav-bar|tree|board|card|dialog|bottom-sheet|side-sheet|toolbar|inspector|site-section)(?![\w-])/;
 /* the focus ring's beat (decision 0110): --_fi is a pattern token while a person is on the keyboard, unset otherwise; it
    counts as the pattern base.css gives it, and nothing else */

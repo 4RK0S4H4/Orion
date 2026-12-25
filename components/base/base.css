@@ -17,7 +17,7 @@
 @property --_s4-bar { syntax: "<color>"; inherits: false; initial-value: transparent; }
 
 @layer s4.base {
-  :where(*, *::before, *::after) { box-sizing: border-box; }
+  :where(*) { box-sizing: border-box; }   /* not ::before and ::after: a :where() cannot hold one, so it never reached them */
   :where(html) { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   :where(figure) { margin: 0; }   /* the browser's 40px sides (decision 0141); an article's keeps its room above and below */
   :where(body) {

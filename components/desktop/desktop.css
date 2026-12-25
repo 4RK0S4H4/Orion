@@ -225,6 +225,7 @@
   .s4-window-control > [data-window-icon]:not([data-icon="window-close"]) { --s4-icon-size: var(--s4-size-window-control-icon); }
   .s4-window-control > [data-window-icon]:not([data-icon="window-close"]) > svg { display: none; }
   .s4-window-control > [data-window-icon]:not([data-icon="window-close"])::before {
+    box-sizing: border-box;   /* base.css says it for elements only */
     content: "";
     position: absolute;
     inset: 0;

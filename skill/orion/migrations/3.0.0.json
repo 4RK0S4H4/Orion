@@ -19,6 +19,17 @@
    }
   },
   {
+   "id": "3.0.0-input-first",
+   "decision": "0138",
+   "title": "A checkbox's, radio's or switch's input comes before its box",
+   "what": "The box, ring or track reads the input's state as its sibling, so the input is written first, as every example shows: <label class=\"s4-checkbox\"><input type=\"checkbox\"><span class=\"s4-checkbox-box\"></span>Label</label>. With the box first it no longer draws its checked state.",
+   "find": {
+    "text": [
+     "class=[\"'](?:s4-checkbox-box|s4-radio-ring|s4-switch-track)[\"'][^>]*>(?:<span[^>]*>)?(?:</span>)*\\s*<input"
+    ]
+   }
+  },
+  {
    "id": "3.0.0-has-on-containers",
    "decision": "0138",
    "title": "An app's own :has() on a large container slows every click",
