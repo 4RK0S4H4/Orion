@@ -180,7 +180,7 @@
      An app is every page but a website (body.s4-site), so nothing has to be written; data-page="plain" on <html> is the
      white page with gray cards, and on a container a plain region inside a soft page (app/app.css: apps only); data-page="soft" makes a website's
      page or a container soft. It is written on <body>, so the root keeps the plain roles. A light, gray or accent
-     scope inside a soft page brings its own surfaces, so it is softened again.
+     scope inside a soft page brings its own surfaces, so it is softened again (a tinted one S4.theme writes keeps its own, 0143).
      --_card and --_field are what a filled card and a field take straight on the page; a pane, card, panel or dialog
      unsets them for what it holds (list.css, 0106), where they step away from that container as they always did.
      light-dark() follows the color-scheme of the element that reads it, so one rule serves both. */

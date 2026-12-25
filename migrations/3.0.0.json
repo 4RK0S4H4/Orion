@@ -100,7 +100,7 @@
    "id": "3.0.0-page",
    "decision": "0143",
    "title": "An app's page is soft gray and its cards are white",
-   "what": "Every page but a website (body.s4-site) now has white cards, lists, tables and fields on a soft gray page, and in the dark they lift a step. Delete data-page=\"soft\" and page: 'soft' in an app: it is the default. S4.theme({ page: 'plain' }) keeps the white page. App CSS that fills a tile straight on the page with surface-container (or color-mix of it) vanishes there: use surface-container-low. A tile inside a white card that used surface-container-low vanishes too: use surface-container. S4.theme().page is 'soft' in an app and 'plain' on a website. Set the manifest's colors and the theme-color meta to the page's gray (#efefef on pure gray).",
+   "what": "Every page but a website (body.s4-site) now has white cards, lists, tables and fields on a soft gray page, and in the dark they lift a step. Delete data-page=\"soft\" and page: 'soft' in an app: it is the default. S4.theme({ page: 'plain' }) keeps the white page. App CSS that fills a tile straight on the page with surface-container (or color-mix of it) vanishes there: use surface-container-low. A tile inside a white card that used surface-container-low vanishes too: use surface-container. S4.theme().page is 'soft' in an app and 'plain' on a website. Set the manifest's colors and the theme-color meta to the page's gray (#efefef on pure gray). The light green, amber and blue containers (success, warning, info: tags, banners, callouts) are a step firmer so they show on that page; an app that copied their old values takes the tokens. A disabled card keeps its fill.",
    "find": {
     "text": [
      "data-page=.(soft|plain)",

@@ -1448,7 +1448,7 @@ actions. Cards are content surfaces: always solid, never glass.
 | `.s4-card-body` | 16 padding; `.s4-card-title` (title-medium), `.s4-card-subhead` and `.s4-card-supporting` (body-medium, on-surface-variant) | — |
 | `.s4-card-actions` | buttons, end-aligned, 8 apart; pushed to the bottom in a grid of cards | — |
 | `a.s4-card`, `button.s4-card` | interactive card: the state layer from base answers hover and press (no shadow rises; every elevation level is flat, decision 0017) | — |
-| `disabled` / `aria-disabled="true"` | container at 38%, content on-surface at 38% | — |
+| `disabled` / `aria-disabled="true"` | the card's own fill, content on-surface at 38% | — |
 
 **When to use what:** **elevated** to lift a card off a busy page; **filled** for quiet grouping, and
 when cards sit on a surface of the same color or in dense grids. For a section of settings or a form, use a [pane](#pane) instead. On a website the site bundle styles no pane:

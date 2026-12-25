@@ -482,13 +482,13 @@ Light values are shown; a second value is dark mode. Color roles also change wit
 | Token | Value | Dark | Notes |
 |---|---|---|---|
 | `--s4-color-success` | #146c40 | #62d39b | Positive status text and icons on surfaces. |
-| `--s4-color-success-container` | #d7f2e1 | #173a2a | Positive status fill (status pill, banner). |
+| `--s4-color-success-container` | #c5ead3 | #173a2a | Positive status fill (status pill, banner). |
 | `--s4-color-on-success-container` | #0b4429 | #b9f0d2 |  |
 | `--s4-color-warning` | #7d5200 | #f0bb4a | Warning status text and icons on surfaces. |
-| `--s4-color-warning-container` | #fbe7b5 | #43320d |  |
+| `--s4-color-warning-container` | #f9dfa0 | #43320d |  |
 | `--s4-color-on-warning-container` | #4d3200 | #ffe3a6 |  |
 | `--s4-color-info` | #0b5cbc | #8ab6ff | Informational status text and icons on surfaces. |
-| `--s4-color-info-container` | #dbe7fd | #172f52 |  |
+| `--s4-color-info-container` | #d2e1fc | #172f52 |  |
 | `--s4-color-on-info-container` | #0a376f | #d5e4ff |  |
 | `--s4-color-badge` | #d93025 | #d93025 | Count badges and notification dots: one clear red in both modes (decision 0043). |
 | `--s4-color-on-badge` | #ffffff | #ffffff |  |

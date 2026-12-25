@@ -32,6 +32,16 @@ rounding. To make room:
   had no shape; now 1.16:1, as the success and warning ones are.
 - With high contrast the cards lift 6.7% instead of 11.7%, since the text there is white already.
 
+## Tags and banners on the soft page
+
+The light green, amber and blue containers were drawn for a white page. A green tag or banner straight on the soft page was 1.03:1 from it, an amber
+one 1.06. They are a step firmer now (#c5ead3, #f9dfa0, #d2e1fc): 1.14:1 or more from the page, their words 8.6:1 or more. A disabled card keeps its
+fill and dims its words: at 38% the fill was the page's own tone.
+
+Open: a region with its own tinted surfaces (`data-accent` with `data-surfaces="tinted"`) keeps its own scheme's grays, so a tinted pane or card
+straight on a soft page is about 1.04:1 from it (its hue helps in light mode). White would lose the tint, so it is left as it is; an app can fill it itself, as the Tool
+template does.
+
 ## Section headings
 
 Not in the lab; item 9 of the visual review (round 146). A section's heading is 18, bold, in the text color. It was 16, and in the demo medium and

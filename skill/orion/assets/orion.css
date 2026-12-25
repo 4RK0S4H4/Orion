@@ -283,13 +283,13 @@
     --s4-scrim-opacity: 0.16;
     --s4-selection-neutral-opacity: 0.12;
     --s4-color-success: #146c40;
-    --s4-color-success-container: #d7f2e1;
+    --s4-color-success-container: #c5ead3;
     --s4-color-on-success-container: #0b4429;
     --s4-color-warning: #7d5200;
-    --s4-color-warning-container: #fbe7b5;
+    --s4-color-warning-container: #f9dfa0;
     --s4-color-on-warning-container: #4d3200;
     --s4-color-info: #0b5cbc;
-    --s4-color-info-container: #dbe7fd;
+    --s4-color-info-container: #d2e1fc;
     --s4-color-on-info-container: #0a376f;
     --s4-color-badge: #d93025;
     --s4-color-on-badge: #ffffff;
@@ -721,13 +721,13 @@
     --s4-icon-duo-opacity: 0.42;
     --s4-scrim-opacity: 0.16;
     --s4-color-success: #146c40;
-    --s4-color-success-container: #d7f2e1;
+    --s4-color-success-container: #c5ead3;
     --s4-color-on-success-container: #0b4429;
     --s4-color-warning: #7d5200;
-    --s4-color-warning-container: #fbe7b5;
+    --s4-color-warning-container: #f9dfa0;
     --s4-color-on-warning-container: #4d3200;
     --s4-color-info: #0b5cbc;
-    --s4-color-info-container: #dbe7fd;
+    --s4-color-info-container: #d2e1fc;
     --s4-color-on-info-container: #0a376f;
     --s4-color-badge: #d93025;
     --s4-color-on-badge: #ffffff;
@@ -2879,7 +2879,7 @@
      An app is every page but a website (body.s4-site), so nothing has to be written; data-page="plain" on <html> is the
      white page with gray cards, and on a container a plain region inside a soft page (app/app.css: apps only); data-page="soft" makes a website's
      page or a container soft. It is written on <body>, so the root keeps the plain roles. A light, gray or accent
-     scope inside a soft page brings its own surfaces, so it is softened again.
+     scope inside a soft page brings its own surfaces, so it is softened again (a tinted one S4.theme writes keeps its own, 0143).
      --_card and --_field are what a filled card and a field take straight on the page; a pane, card, panel or dialog
      unsets them for what it holds (list.css, 0106), where they step away from that container as they always did.
      light-dark() follows the color-scheme of the element that reads it, so one rule serves both. */
@@ -6020,14 +6020,10 @@
   }
   .s4-card-actions:first-child { padding-top: var(--_pad); }
 
-  /* ---------- disabled (container at 38%, content on-surface at 38%, outline on-surface at 12%) ---------- */
+  /* ---------- disabled: the words and media at 38% on the card's own fill (a fill at 38% was the page's own tone, so the card vanished, 0143) ---------- */
   .s4-card:is(:disabled, [aria-disabled="true"]) {
-    --_bg: color-mix(in srgb, var(--md-sys-color-surface) calc(var(--md-sys-state-disabled-content-opacity) * 100%), transparent);
     --_fg: color-mix(in srgb, var(--md-sys-color-on-surface) calc(var(--md-sys-state-disabled-content-opacity) * 100%), transparent);
     --_fg-variant: var(--_fg);
-  }
-  .s4-card[data-variant="filled"]:is(:disabled, [aria-disabled="true"]) {
-    --_bg: color-mix(in srgb, var(--md-sys-color-surface-variant) calc(var(--md-sys-state-disabled-content-opacity) * 100%), transparent);
   }
   .s4-card:is(:disabled, [aria-disabled="true"]) .s4-card-media { opacity: var(--md-sys-state-disabled-content-opacity); }
 
