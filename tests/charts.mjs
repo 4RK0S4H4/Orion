@@ -360,6 +360,9 @@ if (run(9)) {
     const z = chart('data-type="column"', { labels: ['a', 'b', 'c'], series: [{ name: 'A', values: [5, 0, null] }] }); out.zero = parts(z, '.s4-chart-mark'); out.zeroRows = rows(z).map((r) => r[1]);
     const d = chart('data-type="donut"', { labels: ['a', 'b', 'c'], series: [{ values: [3, null, 1] }] }); out.donut = [d.querySelectorAll('.s4-chart-marks .s4-chart-arc').length, d.querySelector('[data-big]').textContent];
     const h = chart('data-type="heat"', { labels: ['a', 'b'], series: [{ name: 'x', values: [1, null] }, { name: 'y', values: [null, 9] }] }); out.heat = parts(h, '.s4-chart-cell');
+    /* the place being read keeps its own step of the accent (round 153: it was painted solid black, in the dark too) */
+    const hg = chart('data-type="heat"', { labels: ['a', 'b', 'c', 'd', 'e'], series: [{ name: 'x', values: [0, 25, 45, 70, 100] }] }); out.lit = [];
+    for (let i = 0; i < 5; i++) { key(hg, i ? 'ArrowRight' : 'Home'); const on = [...hg.querySelectorAll('.s4-chart-cell')].filter((c) => !c.closest('.s4-chart-marks')), step = hg.querySelector(`.s4-chart-marks [data-s="l${i}"]`); out.lit.push(on.length === 2 && getComputedStyle(on[1]).fill === getComputedStyle(step).fill && getComputedStyle(on[0]).fill !== getComputedStyle(on[1]).fill); }
     const hi = chart('data-type="histogram"', { series: [{ values: [1, 2, 2, null, NaN, 3] }] }); out.hist = rows(hi);
     const fit = chart('data-type="line" data-base="fit"', { labels: ['a', 'b', 'c'], series: [{ name: 'A', values: [50, null, 52] }] }); out.low = Math.min(...[...fit.querySelectorAll('svg[role] text')].map((t) => +t.textContent).filter((x) => !isNaN(x)));
     const attr = make('<figure class="s4-chart" data-type="column" data-labels="a,b,c" data-values="3,,4"><figcaption class="s4-chart-title">T</figcaption></figure>'); S4.chart(attr); out.attr = rows(attr).map((r) => r[1]);
@@ -371,6 +374,7 @@ if (run(9)) {
   expect(/A No Data/.test(miss.stackTip) && /Total 5$/.test(miss.stackTip), `a stack's readout says which part is missing and adds up the rest ("${miss.stackTip}")`, miss);
   expect(miss.zero === 2 && miss.zeroRows.join() === '5,0,No Data', 'a zero is a zero, drawn and written, and a missing value is neither', miss);
   expect(miss.donut[0] === 2 && miss.donut[1] === '4' && miss.heat === 2 && miss.low >= 45, `no total and no scale counts them (donut ${miss.donut[1]}, ${miss.heat} of 4 cells, axis from ${miss.low})`, miss);
+  expect(miss.lit.length === 5 && miss.lit.every(Boolean), 'the place being read in a heat grid keeps its own color inside a frame, at every step', miss.lit);
   expect(miss.hist.at(-1).join() === 'No Data,2' && miss.hist.slice(0, -1).reduce((a, r) => a + +r[1], 0) === 4, 'a histogram counts what is there and says how many are not', miss.hist);
   expect(miss.attr.join() === '3,No Data,4' && miss.none === 'No Data', 'the same from data-values="3,,4"; a chart with nothing says No Data', [miss.attr, miss.none]);
 

@@ -115,7 +115,7 @@
    "what": "setRows, filter, search, sort and group no longer draw at once. t.view, t.current and t.selection() are right straight after a call. Code that reads the drawn rows from the page itself in the same task (querySelector, table.rows, a focus on a new row) calls t.now() first. group() with the grouping already set draws nothing, so groups a person folded stay folded: call expand() where the app meant to open them.",
    "find": {
     "text": [
-     "\\.(setRows|filter|search|sort|group)\\([^\\n]*\\)[^\\n]*\\n?[^\\n]*(querySelector|\\.rows\\b|tBodies|\\.focus\\()"
+     "\\.(setRows|filter|search|sort|group)\\([^)\\n]*\\)[^\\n]*(querySelector|\\.rows\\b|tBodies|\\.focus\\()"
     ]
    }
   },
@@ -315,6 +315,17 @@
     "text": [
      "s4-section-(title|head)",
      "<h[23][^>]*s4-title-medium"
+    ]
+   }
+  },
+  {
+   "id": "3.0.0-private-names",
+   "decision": "0143",
+   "title": "Orion's internal --_ names in your stylesheet",
+   "what": "A property that starts with --_ is Orion's own and was never public. In the .min.css files most of them have short names now, so an app rule that sets or reads one still works beside orion.css but does nothing beside orion.min.css. Many were workarounds for a fault 3.0 fixes: delete the rule and look. If the look is still needed, set the ordinary CSS property (background, opacity, inset) on the class instead. A --_ name your own stylesheet both sets and reads is yours and is fine.",
+   "find": {
+    "text": [
+     "--_[a-zA-Z][\\w-]*"
     ]
    }
   }

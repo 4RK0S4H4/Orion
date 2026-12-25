@@ -49,6 +49,11 @@ miscount: Chromium loses the number when a `:has()` splits the pass, and the sty
 (about 290). The work came from eight rules ending in `+ *`: with one anywhere on the page, a drawn row styles its whole table again. They end in
 named elements now, with the same reach on all 184 pages here, and no budget moved. (Left: `~ *` in the fit pack and the site bundle.)
 
+## Shorter internal names
+
+To fit the new look under the old size limit, the `.min.css` files write most of Orion's internal `--_` names short. They were never public, but
+one real app sets three of them as workarounds, and those rules stop working beside the `.min.css` files. The upgrade lists every place.
+
 ## Section headings
 
 Not in the lab; item 9 of the visual review (round 146). A section's heading is 18, bold, in the text color. It was 16, and in the demo medium and
