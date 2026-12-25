@@ -13,3 +13,5 @@ wrong: a slow machine shows people's slow computers too.
 
 Also for this round: the suite's corner audit takes opaque black, `rgb(0, 0, 0)`, for transparent, so it misses square black corners.
 `test:lean` and `test:layout` fail on `main` and do not run in CI: fix them and run them there.
+The page checker gives three false "selected text" warnings on `templates/data-table.html` and `templates/dashboard.html`. A chart's
+readout comes and goes without its Emerge, because base's `[hidden]` rule wins over it.
