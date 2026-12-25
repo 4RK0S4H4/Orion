@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Known bad: a :has() before the rule's last part</title>
+<!-- Known bad (decision 0138): check:motion must fail the first four rules, though each hangs on something small. Chromium keeps
+     one list of what any :has() rule ends in; once an app writes a single .s4-app:has(...) .x of its own, every change in the
+     app restyles that whole list (in a real app a click restyled every icon, row, chip and button: 2,650 elements, not 800).
+     The last five pass: the state before its part, a property read by the part, a rule that ends at its :has(), a sibling,
+     and a part a page holds few of. -->
+<style>
+  .s4-search:has(> input:disabled) > .s4-icon { opacity: 1; }
+  .s4-list-item:not(:has(> input)) .s4-list-trailing { padding: 8px; }
+  .s4-table tbody tr:has(> .detail) > td { padding: 8px; }
+  .s4-text-field:has(> input:disabled) > label { opacity: 1; }
+  .s4-checkbox > input:checked ~ .s4-checkbox-box { opacity: 1; }
+  .s4-search:has(> input:disabled) { --_ink: currentColor; }
+  .s4-list > li:has(> .s4-list-item:hover)::before { opacity: 0; }
+  .s4-list > li:has(> .s4-list-item:hover) + li::before { opacity: 0; }
+  .s4-month:has([aria-pressed="true"]) [data-today] { opacity: 1; }
+</style>
+</head>
+<body>
+<div class="s4-app"><div class="s4-app-body"></div></div>
+</body>
+</html>

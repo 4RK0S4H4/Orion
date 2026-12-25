@@ -83,6 +83,7 @@
      bad-group-label-color.html  a button group that recolors its selected label after an 80ms wait (decision 0112)
      bad-ink-size.html  a highlight that slides by transform and grows by its size on Ink: check:motion fails it (decision 0126)
      bad-has-nameless.html  :has() selectors whose subject or last part names nothing: check:motion fails both (decision 0126)
+     bad-has-part.html      a :has() before the rule's last part, four times, and five forms that pass (decision 0138)
      bad-has-root.html      :has() on html or body over the page: check:motion fails both, not the child chain (decision 0127)
      bad-group-label-copy.html  a button group whose labels' copies in the ink drift off their options mid-slide (decision 0112)
      bad-chip-selected.html  a selected chip under 3:1 from an unselected one (decision 0105, 2026-12-16)
@@ -421,6 +422,8 @@ const hasRoot = spawnSync(process.execPath, [join(root, 'scripts/check-motion.mj
 expect(hasRoot.status === 1 && (hasRoot.stderr.match(/bad-has-root\.html:\d+  .*on the root or body/g) || []).length === 2, `check:motion fails a :has() on the root or body over its descendants, both rules, and passes the child chain (decision 0127; exit ${hasRoot.status})`);
 const hasBig = spawnSync(process.execPath, [join(root, 'scripts/check-motion.mjs'), join(root, 'tests/fixtures/bad-has-container.html')], { encoding: 'utf8' });
 expect(hasBig.status === 1 && (hasBig.stderr.match(/bad-has-container\.html:\d+  .*on a large container/g) || []).length === 4, `check:motion fails a :has() on a large container that styles what is inside it, all four rules, and passes the container itself, a row and a field (decision 0138; exit ${hasBig.status})`);
+const hasPart = spawnSync(process.execPath, [join(root, 'scripts/check-motion.mjs'), join(root, 'tests/fixtures/bad-has-part.html')], { encoding: 'utf8' });
+expect(hasPart.status === 1 && (hasPart.stderr.match(/bad-has-part\.html:\d+  .*before the rule's last part/g) || []).length === 4, `check:motion fails a :has() before the rule's last part, and nothing else (exit ${hasPart.status})`);
 const clipGood = spawnSync(process.execPath, [join(root, 'scripts/check-clipboard.mjs'), join(root, 'tests/fixtures/ok-clipboard-library.html'), join(root, 'tests/fixtures/ok-clipboard-minified.html')], { encoding: 'utf8' });
 expect(clipGood.status === 0, `check:clipboard passes a library's own writeText and a minified marked helper (GitHub #13; exit ${clipGood.status})`);
 const clipOk = spawnSync(process.execPath, [join(root, 'scripts/check-clipboard.mjs')], { encoding: 'utf8' });

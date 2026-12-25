@@ -46,7 +46,7 @@ const LOOP_EASING = ['linear', 'ease-in-out', 'var(--s4-motion-loop)'];
 const problems = [];
 /* the containers that hold much: the page, the shell's parts, and the collections */
 /* parts a page holds few of: a :has() may stand before them */
-const FEW = /^(legend|\[data-(today|s4-in-range|color="?error"?)\]|\.s4-(code-field-slot|site-nav|slider-(handle|label|value)|tag-input-chips))(?![\w-])/;
+const FEW = /^(legend|\[aria-current\]|\[data-(today|s4-in-range|color="?error"?)\]|\.s4-(code-field-slot|site-nav|slider-(handle|label|value)|tag-input-chips))(?![\w-])/;
 const LARGE = /(^|[\s(,>+~])(html|body|main|table|thead|tbody|ul|ol)(?![\w-])|:root(?![\w-])|\.s4-(app|app-body|content|view|subpage|split|split-pane|pane|list|table|table-wrap|nav-rail|nav-rail-items|nav-bar|tree|board|card|dialog|bottom-sheet|side-sheet|toolbar|inspector|site-section)(?![\w-])/;
 /* the focus ring's beat (decision 0110): --_fi is a pattern token while a person is on the keyboard, unset otherwise; it
    counts as the pattern base.css gives it, and nothing else */
@@ -125,7 +125,7 @@ function checkCss(file, raw, offset = 0) {
          real app restyled every icon, row, chip and button, 2,600 elements instead of 800). A state of an input before its part
          is input:checked ~ .part; anything else is a custom property set by the :has() and read by the part. */
       const lastPart = parts[parts.length - 1], sibling = /[+~]\s*[^\s>+~]*$/.test(sel.trim());
-      if (/^components\/.*\.css$/.test(file) && !big && hasAt >= 0 && hasAt < parts.length - 1 && !(sibling && hasAt === parts.length - 2) && !FEW.test(lastPart)) bad(file, at(m.index + m[1].length), `${sel.trim().slice(0, 120)}: a :has() before the rule's last part (${lastPart}): an app with one :has() of its own on the shell then restyles every one of them at any change; write input:state ~ part, or set a custom property in the :has() rule and read it in the part (decision 0138)`);
+      if ((/^components\/.*\.css$/.test(file) || only.length) && !big && hasAt >= 0 && hasAt < parts.length - 1 && !(sibling && hasAt === parts.length - 2) && !FEW.test(lastPart)) bad(file, at(m.index + m[1].length), `${sel.trim().slice(0, 120)}: a :has() before the rule's last part (${lastPart}): an app with one :has() of its own on the shell then restyles every one of them at any change; write input:state ~ part, or set a custom property in the :has() rule and read it in the part (decision 0138)`);
       /* and never styling the root or body itself by a :has() over their descendants (decision 0127): the browser tries it on
          every recalculation and every element then sits under that subject, so any change under any :has() argument restyles
          there; a child chain (html:has(> body > .x)) stays at its depth, and body:has(.x) .y is tried only where .y is */
