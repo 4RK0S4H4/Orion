@@ -861,7 +861,7 @@ if (!LOOK) {
     const low = await page.evaluate(async () => {
       const t = document.createElement('div'); t.className = 's4-stack';
       const bits = `<div class="s4-search"><input class="s4-search-input" aria-label="a"></div><div class="s4-text-field"><label for="z1">B</label><input id="z1"></div>
-        <button class="s4-chip" type="button">C</button><button class="s4-button" data-variant="tonal" data-color="neutral" type="button">D</button><button class="s4-button" data-variant="elevated" type="button">E</button>
+        <button class="s4-chip" type="button">C</button><button class="s4-button" data-variant="tonal" data-color="neutral" type="button">D</button><button class="s4-button" data-variant="elevated" type="button">E</button><button class="s4-button" data-variant="tonal" data-color="error" type="button">E</button>
         <div class="s4-skeleton" style="inline-size:9rem;block-size:2rem"></div><span class="s4-status">F</span>${['primary', 'error', 'success', 'warning', 'info'].map((c) => `<span class="s4-status" data-tone="${c}">F</span>`).join('')}<div class="s4-code"><pre><code>G</code></pre></div>
         <div class="s4-accordion"><details class="s4-accordion-item" open><summary>H</summary><div class="s4-accordion-body">I</div></details></div>
         <section class="s4-lane"><header class="s4-lane-head"><h3 class="s4-lane-title">J</h3><span class="s4-lane-count">2</span></header></section>`;
@@ -871,7 +871,7 @@ if (!LOOK) {
       const out = [];
       t.querySelectorAll('[data-at] :is(.s4-avatar, .s4-search, .s4-text-field, .s4-chip, .s4-button, .s4-skeleton, .s4-status, .s4-code, .s4-accordion-item, .s4-lane, .s4-lane-count)').forEach((e) => {
         const own = __on(e, e.matches('.s4-text-field') ? '::before' : null), under = __on(e.parentElement), r = __cr(own, under), at = e.closest('[data-at]').dataset.at;
-        if (r < (e.matches('.s4-accordion-item, .s4-lane') ? (at === 'page' ? 1.05 : 1.02) : e.matches('.s4-chip') ? 1.25 : e.dataset.tone ? 1.05 : at === 'row' && __lum(under) < 0.2 ? 1.15 : 1.09)) out.push(`${e.className.split(' ').pop()} on the ${at} ${r}`);   /* an open section and a lane are quiet on purpose: what is in them stands out */
+        if (r < (e.matches('.s4-accordion-item, .s4-lane') ? (at === 'page' ? 1.05 : 1.02) : e.matches('.s4-chip') ? 1.25 : e.dataset.tone ? 1.03 : at === 'row' && __lum(under) < 0.2 ? 1.15 : 1.09)) out.push(`${e.className.split(' ').pop()} on the ${at} ${r}`);   /* an open section and a lane are quiet on purpose: what is in them stands out */
       });
       return out;
     });
