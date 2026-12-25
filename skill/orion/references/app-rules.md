@@ -80,7 +80,7 @@ Orion is a language, not a kit of parts: design the app from what it does, then 
   an `<input inputmode="numeric">` inside for an exact value).
 - Long text (articles, help, AI answers): **prose** (`.s4-prose`) on a reading-width page. Conversations: **messages**
   (`.s4-thread`, `.s4-message[data-from="me"]`) with a glass `.s4-composer`.
-- Charts: `.s4-chart` with `data-chart` and the charts pack (`orion.charts.min.*`, after `data`; decision 0118): series in the seed's colors, proven 3:1 and color-blind safe, a table, a description and the arrow keys for every chart; `data-stack` stacks. Never draw a chart by hand in fixed colors (the checker fails it); a shape it lacks only from role colors, with a table.
+- Charts: `.s4-chart` and the charts pack (`orion.charts.min.*`; decisions 0118, 0140): what is missing is `null`, never 0 (a gap, No Data); dates are ISO (`2026-11-02`), placed at their true distance and written in the page's language; past six series Orion folds or says so; series in the seed's colors, proven 3:1 and color-blind safe, a table, a description and the arrow keys for every chart; `data-stack` stacks. Never draw a chart by hand in fixed colors (the checker fails it); a shape it lacks only from role colors, with a table.
 
 ## Data at scale (decision 0061; markup in `components.md`)
 
@@ -90,7 +90,7 @@ Orion is a language, not a kit of parts: design the app from what it does, then 
 - The app's own CSS: never `.s4-app:has(…) .thing`, nor on a view, a list or a table: any change inside then styles all of it again, and Orion's own parts with it (a third of a click's style work in a real app). By the view that shows: `.s4-app[data-current="bills"] .thing` (`app.js` sets it; it stays while a page is open, so add `:not([data-sub])` when the rule must not hold there). Otherwise set a property on the container and read it in the part, or an attribute from the script. Say how deep a `:has()` looks: `:has(> .x)`, never `:has(.x)` on the shell. The page checker warns.
 - A checkbox's, radio's or switch's `<input>` comes before its box, ring or track.
 - Narrowing a collection: `.s4-filter` (`S4.filter`), not a hand-made bar: saved views (two to five, named after the questions people ask), search, Add Filter, an All Filters tool panel (choice facets for a few values, tags for long lists, ranges for numbers and years), filters in force as chips, a count; always a `no-results` state with Clear Filters. Never an Apply button; never drag-only column order.
-- Code: `.s4-code` with a file name (`S4.code` colors it with the fixed `--s4-syntax-*` tokens; never by hand); `.s4-code-inline` in sentences, `.s4-keys` / `.s4-kbd` for keys. Charts over time: `.s4-chart-range` above the chart; `data-legend="toggle"` with three or more series.
+- Code (the code pack): `.s4-code` with a file name (`S4.code` colors it with the fixed `--s4-syntax-*` tokens; never by hand); `.s4-code-inline` in sentences, `.s4-keys` / `.s4-kbd` for keys. Charts over time: `.s4-chart-range` above the chart; `data-legend="toggle"` with three or more series.
 
 ## Desktop windows (decision 0062; start from `desktop-app.html`; Electron and Tauri shells are in the Orion repo's [`examples/`](https://github.com/4RK0S4H4/Orion/tree/main/examples), not in this skill)
 
@@ -115,7 +115,7 @@ Orion is a language, not a kit of parts: design the app from what it does, then 
 - **Selecting several (decision 0078):** one model for tables, trees, listboxes and select-several lists: click, Shift+click and Ctrl/⌘+click; Shift and Ctrl with the arrows, Home, End and Page keys; Space, Shift+Space, Ctrl/⌘+A, Escape; touch unchanged. Use those components (never your own selection code; the checker fails it) and read a table's selection with `table.selection()` or `s4-change` `type: 'select'` (patterns.md, Selecting several).
 - **Command palette:** opens with mod+K or `data-palette` and lists the app's `S4.commands` (desktop apps: see Desktop windows above); `S4.palette.register([...])` adds to the same list.
 - **Resizable panes:** `data-resizable data-resize-key="name"` on a `.s4-split`.
-- **Charts:** `<figure class="s4-chart" data-chart data-type="line|area|column|bar|donut|meter|spark" data-labels data-values>` (or `data-series`, `data-stack`; a meter `data-max`, `data-target`); never two y-scales, never more than six series.
+- **Charts:** `<figure class="s4-chart" data-type="line|area|column|bar|donut|scatter|histogram|heat" data-labels data-values>` (or `data-series`, `data-stack`; `data-refs` for a budget, a limit or an event); a small line beside a number is `.s4-spark`, one reading against a whole `.s4-meter` or `.s4-ring`; never two value scales.
 - **Rewards:** `.s4-done-mark` when something is finished, `data-count-to` for a total that changed. Rare and small.
 
 ## Where new content goes: the placement ladder (decision 0047; use the first rung that fits)

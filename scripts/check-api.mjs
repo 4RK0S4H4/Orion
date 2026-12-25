@@ -42,6 +42,7 @@ for (const f of existsSync(migDir) ? readdirSync(migDir).filter((f) => f.endsWit
   if (typeof m.summary !== 'string' || !m.summary) problems.push(`${where}: a one-paragraph "summary" is required`);
   for (const r of m.renames || []) if (!MIG_KINDS.has(r.kind) || !r.from || !r.to) problems.push(`${where}: a rename needs kind (${[...MIG_KINDS].join(', ')}), from and to: ${JSON.stringify(r)}`);
   for (const r of m.removals || []) if (!MIG_KINDS.has(r.kind) || !r.name || !r.what) problems.push(`${where}: a removal needs kind, name and what to do instead ("what"): ${JSON.stringify(r)}`);
+  for (const r of m.rewrites || []) if (!r.class || !(r.drop || r.set) || !r.note) problems.push(`${where}: a rewrite needs class, drop or set, and note: ${JSON.stringify(r)}`);
   for (const j of m.judgment || []) if (!j.id || !j.decision || !j.title || !j.what) problems.push(`${where}: a judgment item needs id, decision, title and what: ${JSON.stringify(j)}`);
   migs[m.version] = m;
 }
@@ -49,7 +50,8 @@ for (const v of released.slice(1)) if (!migs[v]) problems.push(`release ${v} has
 const last = released.filter((v) => cmp(v, version) < 0).pop();
 if (last && cmp(version, last) > 0 && !migs[version]) problems.push(`package.json is ${version}, past release ${last}: write migrations/${version}.json (empty lists are fine when nothing public changed)`);
 
-/* 3. nothing public disappears without an entry */
+/* 3. nothing public disappears without an entry. The entries of a version not released yet count (a major's rounds land one by one
+   before package.json takes its number, and each brings its own) */
 const basePath = arg('--base') ? resolve(arg('--base')) : (released.filter((v) => cmp(v, version) <= 0).length ? join(root, 'releases', released.filter((v) => cmp(v, version) <= 0).pop(), 'api.json') : null);
 if (basePath) {
   const base = JSON.parse(readFileSync(basePath, 'utf8'));
@@ -58,13 +60,12 @@ if (basePath) {
   const covered = {};
   for (const [v, m] of Object.entries(migs)) {
     if (base.version && cmp(v, base.version) <= 0) continue;
-    if (cmp(v, version) > 0) continue;
     for (const r of m.renames || []) (covered[r.kind] ||= new Set()).add(norm(r.kind, r.from));
     for (const r of m.removals || []) (covered[r.kind] ||= new Set()).add(norm(r.kind, r.name));
     for (const r of m.renames || []) {
       const list = Object.keys(KIND_OF).find((k) => KIND_OF[k] === r.kind);
       /* the new name exists, or a later migration moves it on in turn (1.2.0 drop -> follow, 2.1.0 follow -> emerge) */
-      const later = Object.entries(migs).some(([w, n]) => cmp(w, v) > 0 && cmp(w, version) <= 0 && [].concat((n.renames || []).map((x) => [x.kind, x.from]), (n.removals || []).map((x) => [x.kind, x.name])).some(([k, f]) => k === r.kind && norm(k, f) === norm(r.kind, r.to)));
+      const later = Object.entries(migs).some(([w, n]) => cmp(w, v) > 0 && [].concat((n.renames || []).map((x) => [x.kind, x.from]), (n.removals || []).map((x) => [x.kind, x.name])).some(([k, f]) => k === r.kind && norm(k, f) === norm(r.kind, r.to)));
       if (list && now[list] && !now[list].includes(norm(r.kind, r.to)) && !later) problems.push(`migrations/${v}.json renames ${r.kind} ${r.from} to ${r.to}, which this build does not have`);
     }
   }

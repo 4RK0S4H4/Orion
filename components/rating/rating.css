@@ -46,7 +46,7 @@
     letter-spacing: var(--md-sys-typescale-label-medium-tracking);
     font-weight: var(--md-sys-typescale-label-large-weight);
   }
-  .s4-rating[data-input] > legend + :where(label, div, p, span, input, select, textarea, button, a, ul, ol, table, section, fieldset) { clear: inline-start; }
+  .s4-rating[data-input] > legend + :where(div, span, label, input) { clear: inline-start; }
   .s4-rating[data-input] .s4-rating-stars { gap: 0; }
   .s4-rating-star {
     position: relative;

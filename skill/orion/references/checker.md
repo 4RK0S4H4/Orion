@@ -24,7 +24,7 @@ not checked).
 
 It also warns on more than one filled action on the first screen (0070), on an app's own slow `:has()` on the shell, a view, a list or a table, with what to write instead (0138), and fails a control whose content is wider than its box and any direct `clipboard.writeText` or `clipboard.write` (decisions 0073, 0099): copy with `S4.util.copy(text, { done: 'Link copied' })`, which never rejects and says when the browser refused. A nav tab's hover is the selected highlight's box. A collection that selects several (aria-multiselectable, a select column, data-selectable) must be driven by Orion's selection model (decision 0078). An app's own grid names its column (`grid-template-columns: minmax(0, 1fr)`), and trailing or meta text wraps (it never truncates or widens the page). A dialog or inline confirm (`.s4-confirm`) that asks "Are you sure?" or answers OK, Okay, Yes, No, Sure or Confirm fails (decision 0120; the words are in `writing.md`).
 
-It fails a chart with no table of its numbers (a bare `data-no-table`; `data-no-table="#id"` must name a table on the page) and a chart drawn by hand in SVG whose marks have fixed colors: draw it with `.s4-chart` and `data-chart` (decision 0118).
+It fails a chart with no table of its numbers (a bare `data-no-table`; `data-no-table="#id"` must name a table on the page) and a chart drawn by hand in SVG whose marks have fixed colors: draw it with `.s4-chart` (decision 0118).
 
 It fails a selected row (list, tree, menu, combobox, a checked or picked table row) tinted with the accent, under 1.8:1 from
 what it sits on or with words under 7:1, and a row whose fill changes with no State (decision 0124: rows wear the tab's
@@ -69,7 +69,7 @@ desktop, and both themes.
 - It lints only the app's own CSS (never Orion's `@layer s4.*` blocks), a single-file build too.
 - A lean page: `node <skill>/scripts/packs.mjs page.html` lists the packs it needs, in the order to link them; the checker
   fails one that links too few, and warns on a pack nothing uses. Names in comments count for nothing, an attribute that
-  belongs to one component (`data-today` on `.s4-month`, `data-chart` on `.s4-chart`) counts only with that component, and
+  belongs to one component (`data-today` on `.s4-month`, `data-stack` on `.s4-chart`) counts only with that component, and
   a date field (`<input type="date">` in a text field) needs the inputs pack. On a website it says whether the site
   bundle holds what the page uses (`sites.md`).
 

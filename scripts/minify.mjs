@@ -24,7 +24,7 @@
 import { Script } from 'node:vm';
 import { mangle } from './mangle.mjs';
 
-/* Orion's private properties (--_name) that only its own stylesheets mention are written --_0, --_1, ... in the .min files, one
+/* Orion's private properties (--_name) that only its own stylesheets mention are written --_0, --_1, ... --_0a in the .min files, one
    list for every bundle so the packs of a lean app agree (round 153). keep: text of everything else that may read or set one (the
    scripts, the checkers, the READMEs); a name found there stays. A digit after --_ is never written by hand, so an app's own
    --_x cannot meet one */
@@ -33,7 +33,7 @@ export function shortNames(css, keep) {
   const NAME = /--_[a-zA-Z][\w-]*/g, kept = new Set(keep.match(NAME) || []), n = new Map();
   const parts = [...keep.matchAll(/(--_[\w-]*)['"`]\s*\+|(--_[\w-]*)\$\{/g)].map((m) => m[1] || m[2]);   /* a script that puts a name together ('--_w' + n) keeps every name that starts so */
   for (const [m] of css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(NAME)) if (!kept.has(m) && !parts.some((p) => m.startsWith(p))) n.set(m, (n.get(m) || 0) + 1);
-  short = new Map([...n].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)).map(([k], i) => [k, '--_' + (i % 10) + (i < 10 ? '' : Math.floor(i / 10).toString(36))]));
+  short = new Map([...n].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)).map(([k], i) => [k, '--_' + (i < 10 ? i : Math.floor((i - 10) / 36) + ((i - 10) % 36).toString(36))]));
 }
 export function minCss(css) {
   const keep = [];

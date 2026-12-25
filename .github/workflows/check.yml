@@ -232,7 +232,7 @@ jobs:
       - run: npm run test:follow    # floating layers stay on their anchor while anything scrolls, and close when it leaves the screen (issue 2026-12-15)
       - run: npm run test:face      # a custom heading face (decision 0104)
       - run: npm run test:fit       # pieces fit their box, and color from a picture (decisions 0108, 0109)
-      - run: npm run test:charts    # the charts pack: colors, look, keys, table, Reveal, roll, right-to-left, the data pack's charts unchanged (decision 0118)
+      - run: npm run test:charts    # charts: colors, look, keys, table, Reveal, roll, right-to-left, honest data, work counts (decisions 0118, 0140)
       - run: npm run test:sitephone # the website layouts as an iPhone at 390 and 430, safe areas simulated: header, menu, taps, text, tables, footer (issue #32)
       - uses: actions/upload-artifact@v4
         if: failure()

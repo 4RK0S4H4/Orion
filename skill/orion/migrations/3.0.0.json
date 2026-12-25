@@ -3,10 +3,111 @@
  "from": "2.3.0",
  "date": null,
  "major": true,
- "summary": "Orion 3.0.0: large apps stay quick (decision 0138); the last click, call or Back wins; in a question the safe answer is neutral and a destructive one is the filled error; a pressed toggle is a pick in Mono; a number is never split across lines (decision 0141); white cards on a soft page in every app, and where you are in the accent at full strength (decision 0143).",
+ "summary": "Orion 3.0.0: every chart is drawn by the charts pack and says only what the data says (decision 0140); large apps stay quick (decision 0138); the last click, call or Back wins; in a question the safe answer is neutral and a destructive one is the filled error; a pressed toggle is a pick in Mono; a number is never split across lines (decision 0141); white cards on a soft page in every app, and where you are in the accent at full strength (decision 0143).",
  "renames": [],
- "removals": [],
+ "rewrites": [
+  {
+   "class": "s4-chart",
+   "has": {
+    "data-type": "spark"
+   },
+   "set": {
+    "class": "s4-spark"
+   },
+   "drop": [
+    "data-type",
+    "data-chart",
+    "data-no-table"
+   ],
+   "decision": "0140",
+   "note": "chart data-type=\"spark\" → .s4-spark"
+  },
+  {
+   "class": "s4-chart",
+   "drop": [
+    "data-chart"
+   ],
+   "decision": "0140",
+   "note": "data-chart dropped from .s4-chart: the charts pack draws every chart"
+  }
+ ],
+ "removals": [
+  {
+   "kind": "attr",
+   "name": "data-chart",
+   "decision": "0140",
+   "what": "Every .s4-chart is drawn by the charts pack now, so the attribute says nothing. The upgrade takes it off every .s4-chart it can read; delete it where a script sets it."
+  },
+  {
+   "kind": "value",
+   "name": "data-type=spark",
+   "decision": "0140",
+   "what": "A small line beside a number is its own component: <span class=\"s4-spark\" data-values=\"4,5,,7\" aria-label=\"Orders\"></span>, drawn again by S4.spark(el, values). The upgrade rewrites the markup it can read."
+  },
+  {
+   "kind": "attr",
+   "name": "data-target",
+   "decision": "0140",
+   "what": "It marked a target on a chart of data-type=\"meter\", which is gone: use .s4-meter with a .s4-meter-mark at the target."
+  },
+  {
+   "kind": "value",
+   "name": "data-at=top-end",
+   "decision": "0140",
+   "what": "Orion's own script wrote it on the number at the end of a chart's line; an app never set it."
+  },
+  {
+   "kind": "value",
+   "name": "data-at=centre",
+   "decision": "0140",
+   "what": "Orion's own script wrote it on a ring's total; the script places the number itself now. An app never set it."
+  }
+ ],
  "judgment": [
+  {
+   "id": "3.0.0-one-chart-drawer",
+   "decision": "0140",
+   "title": "One chart, drawn by the charts pack",
+   "what": "The data pack no longer draws charts; the upgrade links the charts pack where a page uses .s4-chart, and the data pack is needed only for what is still in it (tables, filters, months, timelines, amounts). Look at each chart: its columns, lines and bars are the charts pack's, in --s4-series-1…6 instead of --s4-chart-1…6. App CSS that reached into the old drawing (.s4-chart-mark, .s4-chart-value-in, .s4-chart-hit, .s4-chart svg text) finds nothing now; set --s4-series-2…6 for colors. S4.charts is gone: call S4.chart(el, data).",
+   "find": {
+    "text": [
+     "\\bs4-chart(?![\\w-])|S4\\.charts?\\b|\\.s4-chart-(mark|value-in|hit|t|series)\\b"
+    ]
+   }
+  },
+  {
+   "id": "3.0.0-missing-is-missing",
+   "decision": "0140",
+   "title": "Charts: missing values, dates and more than six series",
+   "what": "null, an empty place in data-values and a word are now missing values, drawn as gaps and read as No Data; they used to be zero. Send null for what you do not have and 0 only for a real zero. Labels that are all ISO dates (2026-11-02) are placed at their true distance and written in the page's language; set data-axis=\"even\" to keep them evenly spaced, and remove code that shortened dates or skipped labels to make them fit. Past six series a stack or a donut folds the smallest into Other and any other chart shows the first six with a note; remove an Other row the app made itself if it is no longer wanted.",
+   "find": {
+    "text": [
+     "S4\\.chart\\(|data-(labels|values|series)\\s*="
+    ]
+   }
+  },
+  {
+   "id": "3.0.0-chart-meter",
+   "decision": "0140",
+   "title": "A chart of data-type=\"meter\" is a meter",
+   "what": "The charts pack no longer draws one reading against a whole: use .s4-meter (data-max for the whole, .s4-meter-mark for a target or a limit), or .s4-ring for a share. Until then the chart shows its table and warns in the console.",
+   "find": {
+    "text": [
+     "data-type\\s*=\\s*\\\\?[\"']?meter"
+    ]
+   }
+  },
+  {
+   "id": "3.0.0-code-pack",
+   "decision": "0140",
+   "title": "Code and diffs are in the code pack",
+   "what": ".s4-code and S4.code moved from the data pack to the code pack; the upgrade links it where a page uses them. Names and looks are unchanged. The selection bar's styles come with the data pack as well as the direct pack, so a page that linked direct only for a table's selection bar may drop it (the report names packs nothing uses).",
+   "find": {
+    "text": [
+     "\\bs4-code(?!-field)\\b|S4\\.code\\b"
+    ]
+   }
+  },
   {
    "id": "3.0.0-table-draws-once",
    "decision": "0138",
@@ -221,12 +322,17 @@
  "fixed": [],
  "fixed_github": [
   39,
+  43,
   44,
+  45,
+  46,
   47,
   48,
   49,
   50,
   51,
+  52,
+  53,
   54,
   55,
   56,

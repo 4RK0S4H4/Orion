@@ -30,6 +30,7 @@ optional change or note. The loudest thing on a dashboard should be the numbers,
 **Do**
 - Put several stats in one pane with an `.s4-stat-row`, not one pane per number.
 - Round to what people need ("$48.2K", "11 mo"); show the exact value in the detail.
+- Show which way it is going with a [spark](../spark/) beside the number, when the way matters more than each value.
 - Show the change as a status with a word or a sign ("+12%"), never color alone.
 
 **Don't**

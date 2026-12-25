@@ -40,7 +40,7 @@ Script: `S4.reorder.move(item, toIndex, toList)`, `S4.swipe.open(row)` / `close(
 How selecting starts: hold a row on a touch screen, Ctrl/⌘-click or Shift-click with a mouse, **Shift+Space (or Ctrl+Space)
 on a focused row with the keyboard**, or tap a `data-select-toggle`. After that a tap, a click, Space or Enter adds or
 removes a row instead of opening it. Escape ends it (unless an open menu, dialog or panel takes the Escape first), and when
-the bar goes away focus lands on a row (never `<body>`). The `.s4-selection-bar` is a floating glass bar (decision 0097): a child
+the bar goes away focus lands on a row (never `<body>`). The `.s4-selection-bar` (its styles come with the data pack as well, for a table's) is a floating glass bar (decision 0097): a child
 of `.s4-app-body` after the content, never in the top app bar. It sticks near the bottom at its own fixed size, above the nav bar
 on a phone and centred over the content pane (at most `--s4-selection-bar-max`, 640) on a wide window, and emerges from the
 bottom edge. Under 840 its actions are icons; from 840 words beside them.

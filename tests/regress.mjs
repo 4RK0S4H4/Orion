@@ -23,6 +23,7 @@
              the site bundle's pane.
      round 143 a new speaker keeps its room after an app element between bubbles; a signup that is also a .s4-form is one row;
              a control's shortcut hint is not shown where the pointer is a finger.
+     round 150 (GitHub #43, decision 0140) fitting a column, and its first width, measure what cell() draws, not the raw value.
      round 151 (decision 0141, GitHub #44, #47, #48, #49 and the 3.0 reviews) every word in a picked row; a clicked field's line and
              a question's answers with a red accent; window controls; a menu's checkbox item; and the rest of that round's faults.
      round 153 (decision 0143, the look of 3.0) an app's white cards on a soft page and a website's white page, and every surface on
@@ -51,6 +52,46 @@ const ORIGIN = 'http://127.0.0.1:' + server.address().port;
 const fails = [];
 const say = (ok, what) => { if (!ok) fails.push(what); console.log(`  ${ok ? '✓' : '✗'} ${what}`); };
 const browser = await pw[browserName].launch();
+
+/* ---- table: a column is as wide as what its cells show (GitHub #43) ---- */
+if (!FROM) {
+  console.log('table: fitting measures what cell() draws');
+  const page = await (await browser.newContext({ viewport: { width: 1280, height: 800 } })).newPage();
+  const errs = []; page.on('pageerror', (e) => errs.push(e.message));
+  await Q.arm(page); await page.goto(`${ORIGIN}/components/table/table.html`, { waitUntil: 'load' }); await Q.quiet(page);
+  const r = await page.evaluate(async () => {
+    await S4.ready;
+    const wrap = document.createElement('div'); wrap.className = 's4-table-wrap'; wrap.style.inlineSize = '900px';
+    wrap.innerHTML = '<table class="s4-table" id="t43" data-resizable aria-label="Invoices"><thead><tr><th data-field="name" data-primary>Name</th><th data-field="amount" class="s4-num">Amount</th><th data-field="state">State</th></tr></thead><tbody></tbody></table>';
+    document.querySelector('main, body').prepend(wrap);
+    const el = document.getElementById('t43');
+    const t = S4.table(el, { cell: { amount: (v) => '<strong>$' + (1234567 + v).toLocaleString('en') + '.00</strong> of $9,999,999.00', state: (v) => '<span class="s4-status" data-tone="success">' + (v === 'a' ? 'Waiting for Approval' : 'Paid') + '</span>' } });
+    t.setRows(Array.from({ length: 60 }, (_, i) => ({ id: i, name: 'Vendor ' + i, amount: i, state: i % 2 ? 'a' : 'b' })));
+    await new Promise((r) => setTimeout(r, 200));
+    const cut = () => ['amount', 'state'].map((f, k) => [...el.tBodies[0].rows].filter((x) => x.cells.length > 2).reduce((w, x) => { const c = x.cells[k + 1]; return Math.max(w, c.scrollWidth - c.clientWidth); }, 0));
+    const out = { first: cut() }, cols = S4.tableColumns(el);
+    cols.width('amount', 70); cols.width('state', 70); out.narrow = cut();
+    cols.fit('amount'); cols.fit('state'); await new Promise((r) => setTimeout(r, 100));
+    out.fitted = cut(); out.widths = [cols.col('amount').width, cols.col('state').width]; out.rows = el.querySelectorAll('td > div[style*="max-content"]').length;
+    return out;
+  });
+  say(r.first.every((x) => x <= 1), `the first widths show every cell whole (cut by ${r.first.join(' and ')}px)`);
+  say(r.narrow[0] > 20 && r.fitted.every((x) => x <= 1), `fitting two narrow columns shows them whole (cut by ${r.narrow.join(' and ')}px before, ${r.fitted.join(' and ')}px after, now ${r.widths.join(' and ')} wide)`);
+  /* a table filled while its view is hidden has no layout: its first widths are the same as on screen, not the header's */
+  const h = await page.evaluate(async () => {
+    const view = document.createElement('div'); view.hidden = true;
+    view.innerHTML = '<div class="s4-table-wrap" style="inline-size:900px"><table class="s4-table" id="t43h" data-resizable aria-label="Hidden Invoices"><thead><tr><th data-field="name" data-primary>Name</th><th data-field="state">State</th></tr></thead><tbody></tbody></table></div>';
+    document.querySelector('main, body').prepend(view);
+    const el = document.getElementById('t43h'), t = S4.table(el, { cell: { state: (v) => '<span class="s4-status" data-tone="success">' + (v === 'a' ? 'Waiting for Approval' : 'Paid') + '</span>' } });
+    t.setRows(Array.from({ length: 60 }, (_, i) => ({ id: i, name: 'Vendor ' + i, state: i % 2 ? 'a' : 'b' }))).now();
+    const left = document.querySelectorAll('body table[data-s4-skip]').length; view.hidden = false; await new Promise((r) => setTimeout(r, 200));
+    const w = S4.tableColumns(el).col('state').width; S4.tableColumns(el).fit('state');
+    return { w, fitted: S4.tableColumns(el).col('state').width, left };
+  });
+  say(Math.abs(h.w - h.fitted) <= 8 && h.left === 0, `a table filled in a hidden view gets the same first width as one on screen (${h.w} against ${h.fitted} fitted)`);
+  say(r.rows === 0 && !errs.length, 'the measuring row is gone and nothing threw' + (errs[0] ? ': ' + errs[0] : ''));
+  await page.context().close();
+}
 
 /* ---- table: setRows with a shorter list ---- */
 if (!FROM) {
@@ -862,6 +903,34 @@ if (!LOOK) {
     say(/(^| )c=key/.test(key) && /s4-checkbox=key/.test(key) && fade === 's4-focus-in' && !read && (own || (writes <= 9 && /s4-search-input=key/.test(end) && /s4-search=key/.test(end) && !/c=key/.test(end))), `${own ? 'orion.input.min.js alone' : 'orion.js'}: the focus is marked on the control and what it is in, once a task, and no :has() reads it (${key}; ${fade}; ${own ? '' : `the palette: ${writes} writes, ${end}`})`);
     await close();
   }
+}
+
+/* ---- round 150: the pinned FAB steps aside for a table's selection bar, with either pack that ships the bar ---- */
+{
+  console.log('round 150: the selection bar and the pinned FAB with the data pack alone, the direct pack alone and both');
+  for (const packs of [['data'], ['direct'], ['data', 'direct']]) {
+    const page = await (await browser.newContext({ viewport: { width: 1280, height: 800 } })).newPage();
+    await page.goto(`${ORIGIN}/index.html`);
+    const tag = (p) => `<link rel="stylesheet" href="${ORIGIN}/components/orion.${p}.min.css">`, src = (p) => `<script src="${ORIGIN}/components/orion.${p}.min.js"></script>`;
+    await page.setContent(`<!doctype html><html lang="en"><head><title>Bar</title>${['core', ...packs].map(tag).join('')}</head><body><div class="s4-app"><div class="s4-app-body"><main class="s4-content"><p>Rows</p></main><button class="s4-fab" data-fixed type="button">New</button><div class="s4-selection-bar" id="bar" hidden><span class="s4-selection-count">1 Selected</span></div></div></div><script src="${ORIGIN}/components/assets/icons-app.js"></script>${['core', ...packs].map(src).join('')}</body></html>`, { waitUntil: 'load' });
+    const r = await page.evaluate(async () => { await S4.ready; const b = document.getElementById('bar'), f = document.querySelector('.s4-fab'), out = [], see = async () => { await new Promise((k) => setTimeout(k, 50)); out.push(getComputedStyle(f).visibility); }; await see(); b.hidden = false; await see(); b.hidden = true; await see(); return out; });
+    say(r.join() === 'visible,hidden,visible', `core and ${packs.join(' and ')}: the FAB is there, steps aside while the bar shows, and is back (${r.join(', ')})`);
+    await page.context().close();
+  }
+}
+
+/* ---- round 150: the suite's nested-corner audit sees what is drawn ---- */
+{
+  console.log('round 150: a cell with no color of its own has no corner to compare');
+  const src = readFileSync(new URL('./suite.mjs', import.meta.url), 'utf8'), nestAudit = src.slice(src.indexOf('function nestAudit('), src.indexOf('\n}\n', src.indexOf('function nestAudit(')) + 2);
+  const page = await (await browser.newContext({ viewport: { width: 1280, height: 800 } })).newPage();
+  await page.goto(`${ORIGIN}/index.html`);
+  const box = (bg) => `<div style="background:#eee;border-radius:16px;padding:11px;width:200px"><p style="margin:0;block-size:40px;background:${bg}"></p></div>`;
+  const found = async (html) => { await page.setContent(`<!doctype html><html lang="en"><title>Corners</title><body>${html}</body></html>`); return (await page.evaluate(`(${nestAudit})()`)).length; };
+  const solid = [await found(box('#ccc')), await found(box('color(srgb 0 0 0 / 0.5)'))], clear = [await found(box('transparent')), await found(box('color(srgb 0 0 0 / 0)')), await found(box('oklab(0 0 0 / 0)'))];
+  say(solid.join() === '1,1', `known bad: a square cell drawn 11px inside a 16px corner is found, faint or not (${solid})`);
+  say(clear.join() === '0,0,0', `one with no color is not, however the browser writes "transparent" (${clear}; color-mix gives "color(srgb 0 0 0 / 0)")`);
+  await page.close();
 }
 
 /* ---- round 153 (3.0), decision 0143: the look ---- */

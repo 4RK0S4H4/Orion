@@ -50,8 +50,7 @@ const cssSkill = banner('stylesheet') + inlineCss(comp, '.').join('\n');
 const jsOrder = ['core/core.js', 'core/select.js', 'motion/motion.js'];   /* core/select.js: the selection model (decision 0078), core pack, not the site bundle */
 for (const rel of imports) {
   const dir = rel.split('/')[0];
-  const js = `${dir}/${dir}.js`;
-  if (existsSync(join(comp, js)) && !jsOrder.includes(js)) jsOrder.push(js);
+  for (const js of [`${dir}/${dir}.js`, rel.replace(/\.css$/, '.js')]) if (existsSync(join(comp, js)) && !jsOrder.includes(js)) jsOrder.push(js);
 }
 const js = banner('runtime') + jsOrder.map((f) => `/* ---- ${f} ---- */\n${compJs(f).trim()}\n`).join('\n');
 
@@ -109,14 +108,14 @@ outputs['skill/orion/assets/orion.site.min.js'] = outputs['components/orion.site
 /* ---------- the lean app bundle (decision 0069): a core every app needs, and packs for the heavier parts ----------
    orion.core.min.css/js hold tokens, base, dials, the app shell, navigation, actions, containers, lists, fields, menus,
    dialogs and sheets, feedback and the glass and motion layers. A pack adds one family: data (tables at scale, filters,
-   charts, calendars, timelines, code), desktop (menu bar, document tabs, tree, status bar, commands,
+   calendars, timelines), charts (every chart), spark (a small line beside a number), code (code and diffs), desktop (menu bar, document tabs, tree, status bar, commands,
    the palette), direct (reorder, swipe, select several, kanban lanes), inputs (date and time pickers, combobox, tags,
    upload, color, number, rating, password, inline edit), sitekit (the website kit inside an app) and extras (rings,
    milestones, sliders, accordions, toolbars, rewards: the parts few apps use, decision 0122).
    A page links core and the packs it uses, nothing else; orion.min.css/js (all of it) stay for everyone who loads them.
    scripts/packs.mjs says which packs a page needs; this build fails a lean page that links too few. */
 const PACKS = {
-  data: ['table', 'filter', 'chart', 'month', 'timeline', 'code', 'amount'],
+  data: ['table', 'filter', 'month', 'timeline', 'amount'],
   commands: ['commands', 'desktop', 'palette'],
   desktop: ['menubar', 'statusbar', 'doc-tabs', 'tree'],
   direct: ['direct', 'board'],
@@ -125,13 +124,18 @@ const PACKS = {
   copy: ['copy'],   /* decision 0099: copy boxes, a field's Copy, Copy All, batches, generated text, tables that copy */
   fit: ['fit'],   /* decision 0109: pieces laid out by their box (data-adapt cards and description lists, data-wide-only) */
   imagecolor: ['image-color'],   /* decision 0108: color from a picture (S4.theme.fromImage, .s4-image-color) */
-  charts: ['charts'],   /* decision 0118: the charts pack, a layer on the data pack's chart for charts that carry data-chart */
+  charts: ['chart'],   /* decisions 0118, 0140: every chart (.s4-chart); it needs no other pack */
+  spark: ['spark'],   /* decision 0140: a small line beside a number, on its own so a stat or a table cell stays cheap */
+  code: ['code'],   /* decision 0140: code and diffs, out of the data pack: a page with a table does not carry them */
   extras: ['ring', 'milestones', 'slider', 'accordion', 'toolbar', 'reward'],   /* decision 0122 (GitHub #29): the parts few apps use, out of core: rings, milestones, sliders, accordions, toolbars, rewards */
 };
-const PACK_NEEDS = { desktop: ['commands'], charts: ['data'] };   /* a pack whose script calls another pack's: a page that links it links that one too */
+/* a file two packs both need ships in each of them (decision 0140: the selection bar of a table and of a list): the same
+   rules in the same layer, so a page that links both reads them twice to no effect, and its script marks each bar it has; a class of it asks for a pack only when neither is there */
+const PACK_SHARED = { 'direct/selection-bar.css': ['data', 'direct'], 'direct/selection-bar.js': ['data', 'direct'] };
+const PACK_NEEDS = { desktop: ['commands'] };   /* a pack whose script calls another pack's: a page that links it links that one too */
 /* the attributes that switch a pack's behaviour on (a page that writes one needs the pack); the build fails if a pack no longer knows one */
 const PACK_ATTRS = {
-  data: ['data-column-menu', 'data-pin', 'data-virtual', 'data-filter-panel', 'data-filter-views', 'data-row-expand', 'data-row-actions', 'data-facet', 'data-today', 'data-marks', 'data-series', 'data-table-columns'],
+  data: ['data-column-menu', 'data-pin', 'data-virtual', 'data-filter-panel', 'data-filter-views', 'data-row-expand', 'data-row-actions', 'data-facet', 'data-today', 'data-marks', 'data-table-columns'],
   commands: ['data-cmd', 'data-command', 'data-context-menu', 'data-palette', 'data-shortcut', 'data-shell', 'data-window-action'],
   desktop: [],
   direct: ['data-reorder', 'data-selectable', 'data-swipe', 'data-select-item', 'data-lane-add'],
@@ -140,15 +144,17 @@ const PACK_ATTRS = {
   copy: ['data-copy', 'data-copy-all', 'data-copy-cells', 'data-copy-range', 'data-copy-rows', 'data-copy-selection', 'data-copy-new', 'data-generate'],
   fit: ['data-adapt', 'data-wide-only'],
   imagecolor: ['data-image-pick'],
-  charts: ['data-chart', 'data-stack', 'data-target'],
+  charts: ['data-series', 'data-stack'],
+  spark: [],
+  code: [],
   extras: ['data-count-to'],
 };
 /* round 138 (GitHub #40): an attribute that only means something on one component counts only on a page that uses that
    component (a class starting with one of these): an app's own data-today on its own calendar grid needs no data pack */
 const PACK_SCOPED = {
   data: { 'data-column-menu': ['s4-table'], 'data-pin': ['s4-table'], 'data-virtual': ['s4-table'], 'data-row-expand': ['s4-table'], 'data-row-actions': ['s4-table'], 'data-table-columns': ['s4-table'],
-    'data-filter-panel': ['s4-filter'], 'data-filter-views': ['s4-filter'], 'data-facet': ['s4-filter'], 'data-today': ['s4-month'], 'data-marks': ['s4-month'], 'data-series': ['s4-chart'] },
-  charts: { 'data-chart': ['s4-chart'], 'data-stack': ['s4-chart'], 'data-target': ['s4-chart'] },
+    'data-filter-panel': ['s4-filter'], 'data-filter-views': ['s4-filter'], 'data-facet': ['s4-filter'], 'data-today': ['s4-month'], 'data-marks': ['s4-month'] },
+  charts: { 'data-series': ['s4-chart'], 'data-stack': ['s4-chart'] },
 };
 for (const [pk, map] of Object.entries(PACK_SCOPED)) for (const a of Object.keys(map)) if (!PACK_ATTRS[pk].includes(a)) problems.push(`packs: PACK_SCOPED names ${a}, which is not in PACK_ATTRS.${pk}`);
 const packOf = {};
@@ -160,12 +166,12 @@ const packFiles = {};   /* name -> { css, js } as written */
   const cssRepoParts = inlineCss(comp), cssSkillParts = inlineCss(comp, '.');
   const split = (parts) => {
     const out = { core: [] }; for (const pk of Object.keys(PACKS)) out[pk] = [];
-    imports.forEach((f, i) => { if (parts[i] != null) out[packOf[dirOf(f)] || 'core'].push(parts[i]); });
+    imports.forEach((f, i) => { if (parts[i] != null) for (const pk of PACK_SHARED[f] || [packOf[dirOf(f)] || 'core']) out[pk].push(parts[i]); });
     return out;
   };
   const r = split(cssRepoParts), k = split(cssSkillParts);
   const jsSplit = { core: [] }; for (const pk of Object.keys(PACKS)) jsSplit[pk] = [];
-  for (const f of jsOrder) jsSplit[packOf[f.split('/')[0]] || 'core'].push(f);
+  for (const f of jsOrder) for (const pk of PACK_SHARED[f] || [packOf[f.split('/')[0]] || 'core']) jsSplit[pk].push(f);
   for (const pk of ['core', ...Object.keys(PACKS)]) {
     const label = pk === 'core' ? 'core' : `${pk} pack`;
     /* the lean core draws with the app's Inter subset (decision 0090); the full bundles keep inter-variable.woff2 */
@@ -185,12 +191,13 @@ const packFiles = {};   /* name -> { css, js } as written */
     nam[pk] = words(jsx, /\bS4\.[A-Za-z]+(?:\.[A-Za-z]+)?(?= *=[^=])/g).map((x) => x.slice(3));   /* S4.table, and one level down for a name a pack adds to core's (S4.theme.fromImage, decision 0108) */
   }
   for (const [pk, list] of Object.entries(PACK_ATTRS)) for (const a of list) if (!att[pk].includes(a)) problems.push(`packs: ${pk} no longer knows ${a} (update PACK_ATTRS in scripts/build.mjs)`);
-  const index = { needs: PACK_NEEDS, packs: {} };
+  const shared = Object.fromEntries(Object.entries(PACK_SHARED).flatMap(([f, pks]) => words(readFileSync(join(comp, f), 'utf8'), /(?<=\.)s4-selection-[a-z-]+/g).map((c) => [c, pks])));
+  const index = { needs: PACK_NEEDS, shared, packs: {} };
   /* a class belongs to the component whose name it starts with (longest match: s4-code-field is the code field's, not code's); a
      class that carries no component name belongs to a pack when only that pack styles it */
   const compDirs = readdirSync(comp).filter((d) => existsSync(join(comp, d, d + '.css'))), ownerDir = (c) => compDirs.filter((d) => c === 's4-' + d || c.startsWith('s4-' + d + '-')).sort((a, b) => b.length - a.length)[0];
   const ownedBy = (pk, c) => { const d = ownerDir(c); return d ? packOf[d] === pk : !cls.core.includes(c); };
-  for (const pk of Object.keys(PACKS)) index.packs[pk] = { classes: cls[pk].filter((c) => ownedBy(pk, c)), attrs: PACK_ATTRS[pk], ...(PACK_SCOPED[pk] ? { scoped: PACK_SCOPED[pk] } : {}), names: nam[pk].filter((n) => !nam.core.includes(n)) };
+  for (const pk of Object.keys(PACKS)) index.packs[pk] = { classes: cls[pk].filter((c) => ownedBy(pk, c) && !shared[c]), attrs: PACK_ATTRS[pk], ...(PACK_SCOPED[pk] ? { scoped: PACK_SCOPED[pk] } : {}), names: nam[pk].filter((n) => !nam.core.includes(n)) };
   outputs['components/packs.json'] = JSON.stringify(index, null, 1) + '\n';
   outputs['skill/orion/assets/packs.json'] = outputs['components/packs.json'];
   outputs['skill/orion/scripts/packs.mjs'] = readFileSync(join(root, 'scripts/packs.mjs'), 'utf8');
@@ -452,7 +459,7 @@ const refs = {};
 const GROUPS = [
   ['Actions', ['button', 'icon-button', 'button-group', 'fab']],
   ['Navigation and Shell', ['app', 'layout', 'page', 'top-app-bar', 'nav-bar', 'nav-rail', 'tabs', 'toolbar', 'search', 'desktop', 'menubar', 'doc-tabs', 'statusbar', 'commands', 'breadcrumbs', 'pagination', 'stepper']],
-  ['Containment and Data', ['card', 'pane', 'fit', 'list', 'table', 'stat', 'amount', 'meter', 'board', 'description-list', 'divider', 'avatar', 'picture', 'accordion', 'expand', 'empty-state', 'states', 'direct', 'filter', 'tree', 'chart', 'charts', 'ring', 'milestones', 'timeline', 'month']],
+  ['Containment and Data', ['card', 'pane', 'fit', 'list', 'table', 'stat', 'amount', 'meter', 'board', 'description-list', 'divider', 'avatar', 'picture', 'accordion', 'expand', 'empty-state', 'states', 'direct', 'filter', 'tree', 'chart', 'spark', 'ring', 'milestones', 'timeline', 'month']],
   ['Content', ['prose', 'message', 'code', 'copy']],
   ['Websites', ['site']],
   ['Inputs', ['form', 'text-field', 'combobox', 'tag-input', 'number-field', 'code-field', 'upload', 'time-field', 'rating', 'date-picker', 'chip', 'switch', 'checkbox', 'radio', 'slider', 'swatches', 'image-color', 'color-field', 'password', 'inline-edit']],

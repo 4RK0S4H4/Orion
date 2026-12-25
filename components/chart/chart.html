@@ -9,33 +9,71 @@
 <style>
   @layer s4.components {
     .ch-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: var(--s4-space-4); inline-size: 100%; }
-    .ch-stat { display: flex; align-items: center; justify-content: space-between; gap: var(--s4-space-4); }
-    .ch-stat b { display: block; font-size: var(--md-sys-typescale-headline-small-size); line-height: var(--md-sys-typescale-headline-small-line-height); font-weight: var(--md-sys-typescale-emphasized-headline-small-weight); font-variant-numeric: tabular-nums; }
-    .ch-stat small { color: var(--md-sys-color-on-surface-variant); font-size: var(--md-sys-typescale-body-medium-size); }
   }
 </style>
 </head>
 <body>
 <header class="ex-bar"><h1><a href="../">Components</a> / Charts</h1></header>
 <main class="ex-main">
-  <p>A small set of chart styles drawn from the tokens. Hover or tap a chart for its values, or focus it and use the arrow keys. Every chart has a Table button that shows the same numbers as rows. Try the Color control above: a chart with one series wears the accent.</p>
+  <p>Every chart in Orion is one component, drawn by the charts pack from the tokens. Hover or tap a chart for its values, or focus it and use the arrow keys. Every chart has a Table button that shows the same numbers as rows. A missing value is missing, not zero. Try the Color control above: the first series wears the accent and the others follow it.</p>
 
   <section class="ex-sec">
-    <h2>One Series</h2>
-    <p>Columns for amounts over time, a line or an area for a trend, bars for ranking things with long names.</p>
+    <h2>Lines and Areas</h2>
+    <p>A trend over many points. The line is gently smoothed and never passes a value; its last value is written at its end. A few series carry their names at their ends when there is room, otherwise a legend names them. Labels written as dates (<code>2026-11-02</code>) stand at their true distance in time and read in the page’s language.</p>
     <div class="ch-grid">
-      <section class="s4-pane"><figure class="s4-chart" data-type="column" data-labels="Jun,Jul,Aug,Sep,Oct,Nov" data-values="820,640,910,760,1180,1240" data-format="currency:USD" data-name="Spending"><figcaption class="s4-chart-title">Spending by Month</figcaption></figure></section>
-      <section class="s4-pane"><figure class="s4-chart" data-type="area" data-labels="Jun,Jul,Aug,Sep,Oct,Nov" data-values="4200,4650,4380,5120,5560,6240" data-format="currency:USD" data-name="Balance"><figcaption class="s4-chart-title">Balance</figcaption></figure></section>
-      <section class="s4-pane"><figure class="s4-chart" data-type="bar" data-labels="Iron Mountain,Comcast,Uline,Staples,Adobe" data-values="1240,389,218,72,60" data-format="currency:USD" data-name="Amount"><figcaption class="s4-chart-title">Largest Bills This Month</figcaption></figure></section>
+      <section class="s4-pane"><figure class="s4-chart" id="ch-missing" data-type="area" data-labels="2026-11-02,2026-11-03,2026-11-04,2026-11-05,2026-11-06,2026-11-07,2026-11-08,2026-11-09,2026-11-10,2026-11-11,2026-11-12,2026-11-13,2026-11-14,2026-11-15,2026-11-16,2026-11-17,2026-11-18,2026-11-19,2026-11-20,2026-11-21,2026-11-22,2026-11-23,2026-11-24,2026-11-25,2026-11-26,2026-11-27,2026-11-28,2026-11-29" data-values="420,455,448,470,512,330,301,462,471,490,505,540,352,340,,,515,522,561,380,366,528,540,552,561,604,401,388" data-name="Visits"><figcaption class="s4-chart-title">Visits by Day <span class="s4-chart-subtitle">Nothing was counted on November 16 and 17.</span></figcaption></figure></section>
+      <section class="s4-pane"><figure class="s4-chart" id="ch-time" data-type="line" data-labels="2026-04-03,2026-04-20,2026-09-08,2026-11-02" data-values="4200,4650,5120,6240" data-format="currency:USD" data-name="Balance"><figcaption class="s4-chart-title">Balance on the Days It Was Checked <span class="s4-chart-subtitle">Four readings, seven months apart in all.</span></figcaption></figure></section>
+      <section class="s4-pane"><figure class="s4-chart" data-type="line" data-legend="toggle" data-labels="Jun,Jul,Aug,Sep,Oct,Nov" data-format="currency:USD" data-series='[{"name":"Income","values":[5200,5200,5600,5600,6100,6100]},{"name":"Spending","values":[3820,3640,3910,3760,4180,4240]},{"name":"Saved","values":[1380,1560,1690,1840,1920,1860]}]'><figcaption class="s4-chart-title">Income, Spending and Savings</figcaption></figure></section>
+      <section class="s4-pane"><figure class="s4-chart" data-type="area" data-stack data-labels="2026-01,2026-02,2026-03,2026-04,2026-05,2026-06" data-series='[{"name":"Phone","values":[320,340,390,410,460,520]},{"name":"Desktop","values":[210,220,205,230,240,250]},{"name":"Tablet","values":[60,70,65,80,90,85]}]'><figcaption class="s4-chart-title">Visits by Device</figcaption></figure></section>
     </div>
   </section>
 
   <section class="ex-sec">
-    <h2>Several Series</h2>
-    <p>Up to six, in a fixed order of colors that stay apart for color-blind readers. A legend names them; the text itself is never colored.</p>
+    <h2>Columns</h2>
+    <p>Amounts over a few periods. Several series stand side by side; with <code>data-stack</code> they stack into one column, a two-pixel gap between the parts and the round end on top. A period with no value has no column.</p>
     <div class="ch-grid">
-      <section class="s4-pane"><figure class="s4-chart" data-type="line" data-labels="Jun,Jul,Aug,Sep,Oct,Nov" data-format="currency:USD" data-series='[{"name":"Income","values":[5200,5200,5600,5600,6100,6100]},{"name":"Spending","values":[3820,3640,3910,3760,4180,4240]},{"name":"Saved","values":[1380,1560,1690,1840,1920,1860]}]'><figcaption class="s4-chart-title">Income, Spending and Savings</figcaption></figure></section>
-      <section class="s4-pane"><figure class="s4-chart" data-type="column" data-labels="Q1,Q2,Q3,Q4" data-series='[{"name":"2025","values":[42,51,48,63]},{"name":"2026","values":[55,58,67,74]}]'><figcaption class="s4-chart-title">Orders per Quarter</figcaption></figure></section>
+      <section class="s4-pane"><figure class="s4-chart" id="ch-week" data-type="column" data-labels="Mon,Tue,Wed,Thu,Fri,Sat,Sun" data-values="18,24,21,30,26,12,9" data-name="Orders"><figcaption class="s4-chart-title">Orders This Week</figcaption></figure>
+        <div class="s4-row"><button class="s4-button" data-variant="tonal" data-size="s" type="button" id="ch-next">Next Week</button></div></section>
+      <section class="s4-pane"><figure class="s4-chart" data-type="column" data-labels="Q1,Q2,Q3,Q4" data-series='[{"name":"2025","values":[null,31,28,33]},{"name":"2026","values":[35,28,27,24]}]'><figcaption class="s4-chart-title">Days to Pay by Quarter <span class="s4-chart-subtitle">There were no payments in the first quarter of 2025.</span></figcaption></figure></section>
+      <section class="s4-pane"><figure class="s4-chart" data-type="column" data-stack data-format="currency:USD" data-labels="Jul,Aug,Sep,Oct,Nov" data-series='[{"name":"Rent","values":[1400,1400,1400,1400,1450]},{"name":"Food","values":[540,610,580,620,660]},{"name":"Travel","values":[120,310,90,60,240]}]'><figcaption class="s4-chart-title">Spending by Month</figcaption></figure></section>
+    </div>
+  </section>
+
+  <section class="ex-sec">
+    <h2>Reference Lines and Bands</h2>
+    <p><code>data-refs</code> draws what a chart is read against: a budget, a healthy range, the day something changed. A line has one value, a band has two; each has a name. They are in the table too.</p>
+    <div class="ch-grid">
+      <section class="s4-pane"><figure class="s4-chart" id="ch-refs" data-type="column" data-format="currency:USD" data-labels="2026-01,2026-02,2026-03,2026-04,2026-05,2026-06,2026-07,2026-08" data-values="41200,38900,44100,46800,52300,55100,53800,61200" data-name="Revenue" data-refs='[{"y":50000,"name":"Budget"}]'><figcaption class="s4-chart-title">Revenue Against Budget <span class="s4-chart-subtitle">Above budget since May.</span></figcaption></figure></section>
+      <section class="s4-pane"><figure class="s4-chart" data-type="line" data-base="fit" data-labels="2026-08-03,2026-08-04,2026-08-05,2026-08-06,2026-08-07,2026-08-08,2026-08-09,2026-08-10,2026-08-11,2026-08-12,2026-08-13,2026-08-14" data-values="3.4,3.1,3.8,4.2,3.6,3.3,3.9,6.8,4.1,3.5,3.2,3.7" data-name="Degrees" data-refs='[{"y":[2,5],"name":"Safe"},{"x":"2026-08-10","name":"Door Left Open"}]'><figcaption class="s4-chart-title">Cold Room Temperature <span class="s4-chart-subtitle">Out of range once, on August 10.</span></figcaption></figure></section>
+    </div>
+  </section>
+
+  <section class="ex-sec">
+    <h2>Bars</h2>
+    <p>Ranking things with long names. A name sits beside its bar when it fits in two fifths of the width, and above it when it does not; it is never cut. Every bar carries its value, so it needs no gridlines.</p>
+    <div class="ch-grid">
+      <section class="s4-pane"><figure class="s4-chart" data-type="bar" data-format="currency:USD" data-labels="Iron Mountain Records Management,Comcast Business,Uline,Staples,Adobe" data-values="1240,389,218,,60" data-name="Amount"><figcaption class="s4-chart-title">Largest Bills This Month</figcaption></figure></section>
+      <section class="s4-pane"><figure class="s4-chart" data-type="bar" data-labels="Design,Engineering,Support" data-series='[{"name":"Hired","values":[4,9,3]},{"name":"Open","values":[2,5,1]}]'><figcaption class="s4-chart-title">Roles by Team</figcaption></figure></section>
+      <section class="s4-pane"><figure class="s4-chart" data-type="bar" data-stack data-labels="North,South,East,West" data-series='[{"name":"On Time","values":[182,140,121,96]},{"name":"Late","values":[14,22,9,18]},{"name":"Lost","values":[2,4,1,3]}]'><figcaption class="s4-chart-title">Deliveries by Region</figcaption></figure></section>
+    </div>
+  </section>
+
+  <section class="ex-sec">
+    <h2>Parts of a Whole</h2>
+    <p>A donut, for a few parts of one total. The total sits in the middle; the parts are rows with their amounts and shares, beside the ring when there is room. Past six, the smallest are one part named Other, and the table still has each.</p>
+    <div class="ch-grid">
+      <section class="s4-pane"><figure class="s4-chart" data-type="donut" data-labels="Rent,Food,Travel,Software" data-values="1400,620,310,180" data-format="currency:USD" data-total-label="This Month"><figcaption class="s4-chart-title">Where the Money Went</figcaption></figure></section>
+      <section class="s4-pane"><figure class="s4-chart" id="ch-other" data-type="donut" data-labels="Alder,Bright,Cove,Dune,Elm,Fern,Grove,Harbor" data-values="42,31,26,18,12,6,4,3" data-total-label="Hours"><figcaption class="s4-chart-title">Hours by Client</figcaption></figure></section>
+    </div>
+  </section>
+
+  <section class="ex-sec">
+    <h2>How Things Go Together</h2>
+    <p>A scatter shows two numbers for each thing, each series with its own shape as well as its color. A histogram takes raw numbers and counts how many fall in each step. A heat grid shows when, or where, there is more, in five steps of the accent; an empty place is a missing value.</p>
+    <div class="ch-grid">
+      <section class="s4-pane"><figure class="s4-chart" id="ch-scatter" data-type="scatter" data-x-name="Order Value" data-x-format="currency:USD" data-y-name="Days"><figcaption class="s4-chart-title">Order Value and Delivery Time <span class="s4-chart-subtitle">Express orders arrive in three days or less.</span></figcaption></figure></section>
+      <section class="s4-pane"><figure class="s4-chart" id="ch-histogram" data-type="histogram" data-name="Days"><figcaption class="s4-chart-title">Days Until an Invoice Is Paid <span class="s4-chart-subtitle">Most are paid within the 30-day terms.</span></figcaption></figure></section>
+      <section class="s4-pane"><figure class="s4-chart" id="ch-heat" data-type="heat"><figcaption class="s4-chart-title">Calls by Hour <span class="s4-chart-subtitle">Tuesday at 10 is the busiest. The desk closed early on Friday.</span></figcaption></figure></section>
     </div>
   </section>
 
@@ -62,19 +100,29 @@
   </section>
 
   <section class="ex-sec">
-    <h2>Parts of a Whole</h2>
-    <p>A ring, for five parts at most. The total sits in the middle and the parts are named beside it.</p>
+    <h2>Many Points, Many Series</h2>
+    <p>Thousands of points are thinned to what the screen can show: every peak and dip stays, the arrow keys and the table still have each one. Past six series a chart draws the first six and says so under it.</p>
     <div class="ch-grid">
-      <section class="s4-pane"><figure class="s4-chart" data-type="donut" data-labels="Rent,Food,Travel,Software" data-values="1400,620,310,180" data-format="currency:USD" data-total-label="This Month"><figcaption class="s4-chart-title">Where the Money Went</figcaption></figure></section>
+      <section class="s4-pane"><figure class="s4-chart" id="ch-many" data-type="line"><figcaption class="s4-chart-title">Load, Every Hour for Seven Months</figcaption></figure></section>
+      <section class="s4-pane"><figure class="s4-chart" id="ch-nine" data-type="line"><figcaption class="s4-chart-title">Tickets by Team</figcaption></figure></section>
     </div>
   </section>
 
   <section class="ex-sec">
-    <h2>Spark</h2>
-    <p>A small line beside a number. No axes: the number says the value, the line says which way it is going.</p>
+    <h2>Nothing to Draw</h2>
+    <p>A chart with no values says so. One that would have to lie to draw what it was given (a part below zero in a donut, a type that does not exist) shows its numbers as a table instead, and says why in the console.</p>
     <div class="ch-grid">
-      <section class="s4-pane"><div class="ch-stat"><div><small>Balance</small><b>$6,240.00</b></div><figure class="s4-chart" data-type="spark" data-values="4200,4650,4380,5120,5560,6240" aria-label="Balance, last six months"></figure></div></section>
-      <section class="s4-pane"><div class="ch-stat"><div><small>Open Orders</small><b>74</b></div><figure class="s4-chart" data-type="spark" data-values="55,58,52,67,70,74" aria-label="Open orders, last six weeks"></figure></div></section>
+      <section class="s4-pane"><figure class="s4-chart" id="ch-none" data-type="column" data-labels="Mon,Tue,Wed" data-values=",," data-name="Refunds"><figcaption class="s4-chart-title">Refunds</figcaption></figure></section>
+      <section class="s4-pane"><figure class="s4-chart" id="ch-refused" data-type="donut" data-labels="North,South,West" data-values="420,-80,310" data-name="Result"><figcaption class="s4-chart-title">Result by Desk</figcaption></figure></section>
+    </div>
+  </section>
+
+  <section class="ex-sec" dir="rtl" lang="ar">
+    <h2>من اليمين إلى اليسار</h2>
+    <p>الرسم كله ينعكس: يبدأ الزمن من اليمين، ومحور القيم على اليمين، والأشرطة تمتد نحو اليسار.</p>
+    <div class="ch-grid">
+      <section class="s4-pane"><figure class="s4-chart" data-type="column" data-labels="يناير,فبراير,مارس,أبريل,مايو" data-series='[{"name":"الطلبات","values":[24,31,28,36,41]},{"name":"المرتجعات","values":[3,5,2,4,6]}]'><figcaption class="s4-chart-title">الطلبات حسب الشهر</figcaption></figure></section>
+      <section class="s4-pane"><figure class="s4-chart" data-type="bar" data-labels="القاهرة,دبي,الرياض" data-values="410,365,290" data-name="الزيارات"><figcaption class="s4-chart-title">الزيارات حسب المدينة</figcaption></figure></section>
     </div>
   </section>
 
@@ -90,7 +138,7 @@
       var end = new Date(endIso || '2026-11-16'), labels = [], a = [], b = [], c = [], step = days > 120 ? 7 : 1;
       for (var i = days - 1; i >= 0; i -= step) {
         var d = new Date(end.getTime() - i * 864e5), k = d.getUTCDay(), wk = k === 0 || k === 6, t = (days - i) / days;
-        labels.push(d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }));
+        labels.push(d.toISOString().slice(0, 10));
         a.push(Math.round((wk ? 1400 : 900) + 300 * Math.sin(i / 3) + 200 * t)); b.push(Math.round((wk ? 520 : 310) + 90 * Math.cos(i / 4))); c.push(Math.round((wk ? 260 : 120) + 40 * Math.sin(i / 2)));
       }
       return { labels: labels, series: [{ name: 'Main Galleries', values: a }, { name: 'Special Exhibition', values: b }, { name: 'Learning Centre', values: c }] };
@@ -100,6 +148,17 @@
       var r = e.detail; S4.chart(fig, data(r.days, r.to));
       sub.textContent = r.value === 'custom' ? r.from + ' to ' + r.to : 'Last ' + r.days + ' days';
     });
+    /* the same labels with new values: the numbers roll */
+    var turn = 0; document.getElementById('ch-next').addEventListener('click', function () {
+      S4.chart(document.getElementById('ch-week'), { labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], series: [{ name: 'Orders', values: [[22, 19, 27, 25, 34, 15, 11], [18, 24, 21, 30, 26, 12, 9]][turn++ % 2] }] });
+    });
+    /* made-up numbers that are the same on every visit */
+    var seed = 7, r = function () { return (seed = seed * 16807 % 2147483647) / 2147483647; }, many = function (n, f) { var o = []; for (var i = 0; i < n; i++) o.push(f(i)); return o; };
+    S4.chart(document.getElementById('ch-scatter'), { series: ['Standard', 'Express'].map(function (name, k) { return { name: name, points: many(48, function (i) { return [Math.round(40 + r() * 900), +(k ? 1 + r() * 2 : 3.4 + r() * 5).toFixed(1), 'Order ' + (2100 + i + k * 48)]; }) }; }) });
+    S4.chart(document.getElementById('ch-histogram'), { series: [{ name: 'Days', values: many(420, function (i) { return Math.round(3 + (r() + r() + r()) * 10 + (i % 11 ? 0 : 18)); }) }], refs: [{ x: 30, name: 'Terms' }] });
+    S4.chart(document.getElementById('ch-heat'), { labels: ['8 AM', '9 AM', '10 AM', '11 AM', '12 PM', '1 PM', '2 PM', '3 PM', '4 PM', '5 PM'], series: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'].map(function (name, k) { return { name: name, values: many(10, function (i) { return k === 4 && i > 6 ? null : Math.round((k === 1 ? 82 : 58) * Math.exp(-(i - 2) * (i - 2) / 10) + r() * 10 + 2); }) }; }) });
+    S4.chart(document.getElementById('ch-many'), { labels: many(5000, function (i) { return new Date(Date.UTC(2026, 3, 1) + i * 36e5).toISOString().slice(0, 16); }), series: [{ name: 'Load', values: many(5000, function (i) { return +(42 + 9 * Math.sin(i / 700) + 6 * Math.sin(i / 24 * Math.PI * 2) + r() * 5 + (i === 3111 ? 34 : 0)).toFixed(1); }) }] });
+    S4.chart(document.getElementById('ch-nine'), { labels: many(14, function (i) { return new Date(Date.UTC(2026, 7, 3 + i * 7)).toISOString().slice(0, 10); }), series: ['Billing', 'Setup', 'Mobile', 'Web', 'Returns', 'Shipping', 'Partners', 'Legal', 'Press'].map(function (name, k) { return { name: name, values: many(14, function () { return Math.round(96 - k * 11 + r() * 9); }) }; }) });
   })();
 </script>
 </body>

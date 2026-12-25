@@ -21,7 +21,6 @@
     --_card: initial;
     --_field: initial;
     --_field-on: initial;
-    --_s4-sel: initial;
     background-color: var(--md-sys-color-surface);
   }
 }

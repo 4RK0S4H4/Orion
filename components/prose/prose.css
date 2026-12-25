@@ -111,7 +111,7 @@
     font-variant-numeric: lining-nums;
     text-wrap: balance;
   }
-  .s4-prose > .s4-kicker + :where(p, div, ul, ol, dl, table, pre, figure, blockquote, section, article, form, details, fieldset, label, input, select, textarea, button, a, span, img, svg, video, iframe, hr, nav, aside, header, footer, h1, h2, h3, h4, h5, h6) { margin-block-start: var(--s4-space-2); }
+  .s4-prose > .s4-kicker + :where(h1, h2, h3, h4, h5, h6, p, div, header) { margin-block-start: var(--s4-space-2); }
   /* a text face other than Inter (a serif, a humanist face): small capitals read best a size up, a little apart, at the
      face's own text weight */
   :where([data-type-text]:not([data-type-text="inter"])) .s4-kicker {
