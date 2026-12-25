@@ -63,13 +63,13 @@ const ACTIONS = [
    busy machine drops some: what changes on every frame (the sidebar, the dark theme) counts highest on a free one, and its budget
    comes from there. The rest hardly moves */
 const BUDGET = {
-  'open a row':             [900, 32, 4],        /* 585 20 3; 2413 20 3; 2069 19 3 */
+  'open a row':             [680, 32, 4],        /* 441 20 3 (585 while everything faded the scrollbar's paint); 2413 20 3; 2069 19 3 */
   'go to another screen':   [1050, 60, 6],       /* 704 39 5; 2161 38 5; 1070 42 7 */
   'open the palette':       [3200, 38, 4],       /* 2095 23 2; 2158 30 3; 3830 31 2 */
   'type in the palette':    [200, 6, 0],         /* 133 3 0; 134 3 0; 134 3 0 */
   'filter a list':          [420, 6, 0],         /* 69 3 0; 1000 3 0; 1155 3 0 */
-  'arrow through a table':  [300, 30, 2],        /* 188 19 1; 424 18 1; 2528 19 1 */
-  'tick a table row':       [2500, 30, 0],       /* 1207 16 0; 5168 19 0; 6900 18 0 */
+  'arrow through a table':  [270, 30, 2],        /* 166 18 1; 424 18 1; 2528 19 1 */
+  'tick a table row':       [600, 30, 0],        /* 344 17 0 (1207, as above); 5168 19 0; 6900 18 0 */
   'scroll a data table':    [1500, 90, 0],       /* 846 56 0; 830 56 0; 762 49 6 */
   'group a data table':     [20, 3, 0],          /* 6 1 0; 6 1 0; 321 2 1 */
   'find in a data table':   [40, 6, 0],          /* 21 3 0; 107 3 0; 615 4 1 */

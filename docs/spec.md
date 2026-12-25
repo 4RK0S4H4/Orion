@@ -1022,7 +1022,8 @@ purpose. Everything below lives in `base.css` (core, site and tokens bundles) un
     an app's selection under those and warns on one that is not the theme's. [0134]
   - **The scrollbar (0134, the owner's A):** a thin round pill where you point or scroll, with no track and no arrows. Nothing
     at rest; where the pointer is (the scroller under it and every scroller it sits in) and while a scroller scrolls
-    (`data-s4-scrolling`, app.js, and `--s4-motion-linger` after) the pill fades in with State in `on-surface` at 38%, 6px in a
+    (`data-s4-scrolling`, app.js, and `--s4-motion-linger` after) the pill fades in with State (only on what
+    scrolls, which app.js marks once with `data-s4-scroller`; the first time the pointer comes it is there at once, 0138) in `on-surface` at 38%, 6px in a
     10px room (`--s4-size-scrollbar`); on the pill, or dragging it, it is 62% and 8px, at once (a thumb's own state cannot
     animate: 0093's one exception for scrollbars). The room never changes. The track stops short of a rounded scroller's
     corners by `--s4-scrollbar-clear` (a public knob; Orion's rounded scrollers set half their corner). Firm whenever it shows
