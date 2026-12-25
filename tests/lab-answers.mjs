@@ -2,7 +2,7 @@
 /* A review lab's answers (round 0079): every option card on the page can be picked by a tap at 390 wide (touch), shows as picked, is
    saved, and Copy Answers names the option by its current label. It fails when a card's pick has no entry in explore/lib/questions.js
    (the lab and questions.js out of step: the owner's tap on E came out as A) and when a questions.js option has no card.
-     node tests/lab-answers.mjs [explore/review-touch-glass.html ...]   (default: the Touch Glass, Glass Places, Glide Between Stops and Color Fit labs) */
+     node tests/lab-answers.mjs [explore/review-touch-glass.html ...]   (default: the Touch Glass, Glass Places, Glide Between Stops, Color Fit, The Look and later labs) */
 import { createServer } from 'node:http';
 import { readFileSync, existsSync, statSync } from 'node:fs';
 import { join, extname, resolve, dirname } from 'node:path';
@@ -12,7 +12,7 @@ import * as Q from '../skill/orion/scripts/quiet.mjs';   /* waits on the page's 
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 let pw; try { pw = await import('playwright'); } catch { pw = createRequire(join(root, 'x.js'))('playwright'); }
-const pages = process.argv.slice(2).filter((a) => !a.startsWith('--')); if (!pages.length) pages.push('explore/review-touch-glass.html', 'explore/review-glass-places.html', 'explore/review-stop-glide.html', 'explore/review-color-fit.html', 'explore/review-nav-selection.html', 'explore/review-feel.html', 'explore/review-glass-numbers.html', 'explore/review-focus-fill.html', 'explore/review-app-pieces.html', 'explore/review-selection.html', 'explore/review-mono-selection.html', 'explore/native-chrome.html');
+const pages = process.argv.slice(2).filter((a) => !a.startsWith('--')); if (!pages.length) pages.push('explore/review-touch-glass.html', 'explore/review-glass-places.html', 'explore/review-stop-glide.html', 'explore/review-color-fit.html', 'explore/review-nav-selection.html', 'explore/review-look.html', 'explore/review-feel.html', 'explore/review-glass-numbers.html', 'explore/review-focus-fill.html', 'explore/review-app-pieces.html', 'explore/review-selection.html', 'explore/review-mono-selection.html', 'explore/native-chrome.html');
 const MIME = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.woff2': 'font/woff2', '.json': 'application/json', '.svg': 'image/svg+xml' };
 const server = createServer((req, res) => { const f = join(root, decodeURIComponent(new URL(req.url, 'http://x').pathname)); if (!f.startsWith(root) || !existsSync(f) || statSync(f).isDirectory()) { res.writeHead(404); return res.end(); } res.writeHead(200, { 'content-type': MIME[extname(f)] || 'application/octet-stream' }); res.end(readFileSync(f)); });
 await new Promise((r) => server.listen(0, r));
@@ -50,6 +50,11 @@ for (const rel of pages) {
     const lines = (await pg.evaluate(() => navigator.clipboard.readText())).split('\n'), at = lines.findIndex((l) => l.startsWith('- ' + q.label + ':'));
     if (at < 0 || lines[at + 1] !== '  Notes: note for ' + q.id) fail(`${rel}: ${q.id} note not copied right under its answer (got "${lines[at + 1]}")`);
   }
+  // the button beside it copies every quiz answered so far (Orion's own Copy All once took it over and copied nothing)
+  await pg.evaluate(() => navigator.clipboard.writeText('-'));
+  const all = pg.locator('#answers [data-rv-copy-all]'); await all.scrollIntoViewIfNeeded(); await all.tap(); await Q.quiet(pg);
+  const every = await pg.evaluate(() => navigator.clipboard.readText());
+  if (!every.includes(demo.title + ':') || !every.includes('  Notes: note for ' + demo.questions[0].id)) fail(`${rel}: Copy All Quizzes copied "${every.slice(0, 60)}"`);
   // saved: reload and the last pick of each question is still selected
   await pg.reload(); await Q.ready(pg);
   for (const q of demo.questions) { const n = await pg.locator(`.rv-card[data-pick^="${q.id}:"][aria-checked="true"]`).count(); if (n !== 1) fail(`${rel}: after reload question ${q.id} has ${n} picked cards`); }
