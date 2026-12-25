@@ -25,6 +25,8 @@ All notable changes to Orion are recorded here. The format follows [Keep a Chang
 
 ### Fixed
 
+- **One Back leaves a page, whichever items it showed** (decision 0141, GitHub #59). Opening a second or third item on a page that was already open added a step to the history each time, so Back, or a click on the current destination, did nothing or showed the earlier items first. A reload on a page left a dead step too. An item opened while the page had a detail open left a blank screen after Back.
+- **A copy box shows and copies "&", "<", ">" and quotes as written** (GitHub #58). A long value with one of them read "Halden &amp;amp; Son", and that is also what was copied unless the box had `data-copy-value`.
 - **A number is never split across two lines** (round 151, decision 0141): "+$11,5 / 20" on the Dashboard template at 1440. A column keeps as wide as its figures and the row wraps. `test:reach` looks at eleven widths.
 - **Everything on a picked row can be read** (GitHub #44): the palette's shortcut keys were 1.00:1 in the dark. The page checker reads every child of a picked row.
 - **A clicked field no longer looks like an error with a red accent** (GitHub #47): its line is neutral.

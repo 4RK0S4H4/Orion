@@ -145,7 +145,8 @@
   function breaks(v) {
     v = v && (v.querySelector(':scope > .s4-swap > span') || v);
     if (!v || v.children.length || !/[\/.\-_?&=#@]\S{8}/.test(v.textContent)) return;
-    v.innerHTML = esc(v.textContent).replace(/([\/.\-_?&=#@]+)(?=\S)/g, '$1<wbr>');
+    /* the text is cut first and each piece escaped after, so a break never lands inside an escape's own & and ; (GitHub #58) */
+    v.innerHTML = esc(v.textContent.replace(/([\/.\-_?&=#@]+)(?=\S)/g, '$1\0')).replace(/\0/g, '<wbr>');
   }
   function wireBox(box) {
     if (!S4.util.once(box, 'copy')) return;
