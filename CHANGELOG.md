@@ -8,6 +8,12 @@ All notable changes to Orion are recorded here. The format follows [Keep a Chang
 
 ## [Unreleased]
 
+### Upgrading (round 153)
+
+- **The upgrade reads squeezed files in seconds.** One long line of someone else's code (a PDF reader, a mock's data) could keep it busy for minutes.
+- **It points at each place an app uses one of Orion's internal `--_` names**, which are short in the `.min.css` files now, so such a rule does nothing there.
+- **A heat grid's place being read keeps its own color** inside its frame. It was painted solid black.
+
 ### Honest data (round 150, decision 0140)
 
 - **A chart says only what the data says.** A missing value (`null`, an empty place) is a gap and reads No Data; it used to be drawn as zero. Labels that are ISO dates stand at their true distance and are written in the page's language. No two labels touch, and the first and the last always show (GitHub #46). Past six series a stack or a donut folds the smallest into Other, and any other chart says how many it shows.
