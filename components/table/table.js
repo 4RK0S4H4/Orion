@@ -104,19 +104,22 @@
     return Math.ceil(w);
   }
   /* the width a column needs for what its cells show (GitHub #43): a cell() or a cell with elements in it (a status, an icon, a
-     formatted amount) is drawn, not guessed from its value. The widest texts of each kind of content are drawn in one hidden row
-     of the table itself, so every style is the real one, and read once */
+     formatted amount) is drawn, not guessed from its value. The widest texts of each kind of content are drawn in one row of the
+     table itself, so every style is the real one, read once and removed before anything is painted. A table in a hidden view has no layout, so the row is drawn in an
+     empty copy of it, in the nearest box that is on screen */
   function drawnWidth(table, th, htmls) {
-    var kinds = {}, rows = htmls.map(function (h) { h = String(h == null ? '' : h); var t = h.replace(/<[^>]*>/g, ''); return { h: h, n: t.length, k: h.replace(/>[^<]*|"[^"]*"/g, '').slice(0, 200) }; });
-    rows.sort(function (a, b) { return b.n - a.n; });
-    var pick = rows.filter(function (r) { kinds[r.k] = (kinds[r.k] || 0) + 1; return kinds[r.k] < 7; }).slice(0, 60);
-    if (!pick.length) return 0;
-    var tr = document.createElement('tr'), num = isNum(th) ? ' class="s4-num"' : '';
-    tr.style.visibility = 'hidden';
-    tr.innerHTML = '<td' + num + '>' + pick.map(function (r) { return '<div style="inline-size:max-content;white-space:nowrap">' + r.h + '</div>'; }).join('') + '</td>';
-    var body = table.tBodies[0]; body.appendChild(tr);
+    var kinds = {}, rows = htmls.map(function (h) { h = String(h == null ? '' : h); return { h: h, n: h.replace(/<[^>]*>/g, '').length, k: h.replace(/>[^<]*|"[^"]*"/g, '') }; });
+    var pick = rows.sort(function (a, b) { return b.n - a.n; }).filter(function (r) { kinds[r.k] = (kinds[r.k] || 0) + 1; return kinds[r.k] < 7; }).slice(0, 60);
+    var tr = document.createElement('tr'), host = table, box = tr;
+    tr.innerHTML = '<td' + (isNum(th) ? ' class="s4-num"' : '') + '>' + pick.map(function (r) { return '<div style="inline-size:max-content;white-space:nowrap">' + r.h + '</div>'; }).join('');
+    while (host.parentElement && !host.getClientRects().length) host = host.parentElement;
+    if (host === table) table.tBodies[0].appendChild(tr);
+    else {
+      box = table.cloneNode(false); box.id = ''; box.setAttribute('data-s4-skip', ''); box.style.position = 'absolute';
+      box.appendChild(document.createElement('tbody')).appendChild(tr); host.appendChild(box);
+    }
     var cs = getComputedStyle(tr.cells[0]), w = slice(tr.cells[0].children).reduce(function (a, d) { return Math.max(a, d.getBoundingClientRect().width); }, 0) + parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
-    tr.remove();
+    box.remove();
     return Math.ceil(w) + 2;
   }
 
@@ -312,9 +315,7 @@
     /* fit: the widest value (from the data when there is data, otherwise the cells), plus the header and padding */
     fit: function (field) {
       var c = this.col(field); if (!c) return;
-      var cells = this.texts ? [] : slice(this.table.querySelectorAll('tbody tr')).map(function (tr) { return tr.cells[c.th.cellIndex]; }).filter(Boolean);
-      var html = this.shown ? this.shown(field) : cells.some(function (x) { return x.firstElementChild; }) ? cells.map(function (x) { return x.innerHTML; }) : null;
-      var texts = html ? [] : this.texts ? this.texts(field) : cells.map(function (x) { return x.textContent.trim(); });
+      var html = this.texts ? this.shown(field) : slice(this.table.querySelectorAll('tbody tr')).map(function (tr) { var x = tr.cells[c.th.cellIndex]; return x && x.innerHTML; }), texts = html ? [] : this.texts(field);
       var body = this.table.querySelector('tbody td') || c.th;
       var w = Math.max(textWidth(texts, body), textWidth([c.label], c.th) + (c.th.hasAttribute('aria-sort') ? 24 : 0)) + 32 + 16;
       this.width(field, html ? Math.max(w, drawnWidth(this.table, c.th, html)) : w);

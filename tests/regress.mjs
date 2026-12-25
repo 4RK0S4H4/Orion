@@ -67,11 +67,23 @@ const browser = await pw[browserName].launch();
     const out = { first: cut() }, cols = S4.tableColumns(el);
     cols.width('amount', 70); cols.width('state', 70); out.narrow = cut();
     cols.fit('amount'); cols.fit('state'); await new Promise((r) => setTimeout(r, 100));
-    out.fitted = cut(); out.widths = [cols.col('amount').width, cols.col('state').width]; out.rows = el.querySelectorAll('tr[style*="hidden"]').length;
+    out.fitted = cut(); out.widths = [cols.col('amount').width, cols.col('state').width]; out.rows = el.querySelectorAll('td > div[style*="max-content"]').length;
     return out;
   });
   say(r.first.every((x) => x <= 1), `the first widths show every cell whole (cut by ${r.first.join(' and ')}px)`);
   say(r.narrow[0] > 20 && r.fitted.every((x) => x <= 1), `fitting two narrow columns shows them whole (cut by ${r.narrow.join(' and ')}px before, ${r.fitted.join(' and ')}px after, now ${r.widths.join(' and ')} wide)`);
+  /* a table filled while its view is hidden has no layout: its first widths are the same as on screen, not the header's */
+  const h = await page.evaluate(async () => {
+    const view = document.createElement('div'); view.hidden = true;
+    view.innerHTML = '<div class="s4-table-wrap" style="inline-size:900px"><table class="s4-table" id="t43h" data-resizable aria-label="Hidden Invoices"><thead><tr><th data-field="name" data-primary>Name</th><th data-field="state">State</th></tr></thead><tbody></tbody></table></div>';
+    document.querySelector('main, body').prepend(view);
+    const el = document.getElementById('t43h'), t = S4.table(el, { cell: { state: (v) => '<span class="s4-status" data-tone="success">' + (v === 'a' ? 'Waiting for Approval' : 'Paid') + '</span>' } });
+    t.setRows(Array.from({ length: 60 }, (_, i) => ({ id: i, name: 'Vendor ' + i, state: i % 2 ? 'a' : 'b' })));
+    const left = document.querySelectorAll('body table[data-s4-skip]').length; view.hidden = false; await new Promise((r) => setTimeout(r, 200));
+    const w = S4.tableColumns(el).col('state').width; S4.tableColumns(el).fit('state');
+    return { w, fitted: S4.tableColumns(el).col('state').width, left };
+  });
+  say(Math.abs(h.w - h.fitted) <= 8 && h.left === 0, `a table filled in a hidden view gets the same first width as one on screen (${h.w} against ${h.fitted} fitted)`);
   say(r.rows === 0 && !errs.length, 'the measuring row is gone and nothing threw' + (errs[0] ? ': ' + errs[0] : ''));
   await page.context().close();
 }

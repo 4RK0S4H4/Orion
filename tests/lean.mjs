@@ -35,6 +35,7 @@ const VIEWS = [
 ];
 const fullCss = readFileSync(join(root, 'components/orion.min.css')), fullJs = readFileSync(join(root, 'components/orion.min.js')), allIcons = readFileSync(join(root, 'components/assets/icons.js'));
 const index = JSON.parse(readFileSync(join(root, 'components/packs.json'), 'utf8'));
+const cssOf = (k) => (cssOf[k] ||= existsSync(join(root, `components/orion.${k}.min.css`)) ? readFileSync(join(root, `components/orion.${k}.min.css`), 'utf8') : '');
 const SEED = () => { let a = 123456789; Math.random = () => { a = (a * 1664525 + 1013904223) % 4294967296; return a / 4294967296; }; };
 
 async function snapshot(page, url, full) {
@@ -82,6 +83,8 @@ async function compare(pg, opts) {
   const probs = [];
   const html = readFileSync(join(root, pg), 'utf8'), linked = new Set([...html.matchAll(/orion\.([a-z]+)\.min\.js/g)].map((m) => m[1]));
   const absent = new Set(Object.entries(index.packs).filter(([k]) => !linked.has(k)).flatMap(([, p]) => p.names));   /* names of packs the page does not link are meant to be missing */
+  /* the same for the tokens only an unlinked pack declares (the charts pack's --s4-series-quiet-2…6 on the root): nothing the page links reads them */
+  const linkedCss = [...linked].map((k) => cssOf(k)).join(''), unread = (k) => k.startsWith('--') && !linkedCss.includes(k) && Object.keys(index.packs).some((p) => !linked.has(p) && cssOf(p).includes(k));
   const missing = full.names.filter((n) => !lean.names.includes(n) && !absent.has(n)), extra = lean.names.filter((n) => !full.names.includes(n));
   if (missing.length || extra.length) probs.push(`S4 differs: missing ${missing.join(',') || '-'}, extra ${extra.join(',') || '-'}`);
   const le = lean.errs.filter((e) => !full.errs.includes(e));
@@ -94,7 +97,7 @@ async function compare(pg, opts) {
   else {
     let shown = 0, bad = 0;
     for (let i = 0; i < lean.rows.length; i++) {
-      const diff = Object.keys(full.rows[i].o).filter((k) => lean.rows[i].o[k] !== full.rows[i].o[k]);
+      const diff = Object.keys(full.rows[i].o).filter((k) => lean.rows[i].o[k] !== full.rows[i].o[k] && !unread(k));
       if (diff.length) { bad++; if (shown++ < 3) probs.push(`${full.rows[i].tag}: ${diff.slice(0, 4).map((k) => `${k} ${lean.rows[i].o[k]} vs ${full.rows[i].o[k]}`).join('; ')}`); }
     }
     if (bad) probs.push(`${bad} of ${lean.rows.length} elements differ in computed style`);
