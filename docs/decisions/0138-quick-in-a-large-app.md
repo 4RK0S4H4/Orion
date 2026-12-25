@@ -13,7 +13,6 @@ In a real app of about 8,600 elements one click on a row styled about 1,700 elem
    element, so every frame of it styled the whole page (GitHub #54).
 3. **Tables that drew at once and read sizes back.** Four calls made together drew four times, and each draw measured the rows
    it had just written (GitHub #55, #56).
-
 4. **One `:has()` rule woke all the others.** Chromium keeps a single list of what any `x:has(…) y` rule ends in. An app that
    writes one `.s4-app:has(…) .thing` of its own puts the whole shell under that list, and from then on every change in the
    app styles every element any of Orion's rules ended in: every icon, list row, chip, button and table cell. The first build of
@@ -61,8 +60,8 @@ half), in ms.
 | Open the palette | to the first paint | 192 (176 to 216) | 216 (200 to 240) | 200 (176 to 224) | 200 (168 to 240) |
 | | style work | 137 (122 to 159) | 170 (150 to 196) | 146 (133 to 171) | 148 (120 to 193) |
 
-Elements styled again: a row 2,622, now 1,033; another screen 2,191, now 1,083. Opening the palette is no quicker there: nearly all of its
-time goes to drawing the app's own long list of commands for the first time. A row click takes a few more style passes than before
+Elements styled again: a row 2,622, now 1,033; another screen 2,191, now 1,083. Opening the palette is no quicker there: about half of
+its time is one pass over the app's own long list of commands, about 900 elements drawn at each opening. A row click takes a few more style passes than before
 (37, not 33): the same 18 a script asks for, and 19 frames of motion, not 16, because the frames are cheap enough to be drawn.
 
 What is left in that app is mostly its own rules: two that look through the whole shell for the view that shows, one that looks
