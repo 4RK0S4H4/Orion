@@ -7,3 +7,4 @@ wrong: a slow machine shows people's slow computers too.
 |---|---|---|
 | 2026-12-24, `407908b1` | suite chromium 4/4 | `components/desktop/desktop.html`, phone, dark: menu closing at 0%, "something changes at once (snap)" at 273,383, 28x9, in the example board |
 | 2026-12-24, `74881315` | site-misc | dark: the selected tab's copy ("Due") sits 2.1px off its tab. If the ink's copy is placed before the font or the final width is in, a person sees it too |
+| 2026-12-24, `74881315` | speed | Showcase, wheel through a virtual table: 7 long tasks, 375 ms, against 102 ms for the plain table on the same machine, with the same 64 restyles and 8 layouts. Fits GitHub #55 (`paint()` reads sizes right after writing rows), so round 148 should make it go away; if it does not, look again |
