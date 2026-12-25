@@ -428,7 +428,7 @@ function figuresAudit() {
   while ((n = w.nextNode())) {
     const e = n.parentElement; if (!/\d/.test(n.data) || !e.getClientRects().length || e.closest('.s4-code, pre, code, .s4-copy, [data-s4-rolling], svg')) continue;
     const fig = e.closest('.s4-num, .s4-amount, .s4-stat, dd, td, time, .s4-list-trailing, .s4-list-amount, [class*="amount"], [class*="num"]');
-    for (const m of n.data.matchAll(fig ? /[+\u2212-]?\s?[$€£¥]?\d(?:[\d.,:\u2009]*\d)?(?:\s?(?:%|°[CF]?|[AP]M|[kMG]?B|km|kg|g|mg|m|cm|mm|ml|L|h|min|s|px|pt|x)\b)?|\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\s\d{1,2}\b/g : /[+\u2212-]?\s?[$€£¥]?\d(?:[\d.,:]*\d)?/g)) {
+    for (const m of n.data.matchAll(fig ? /[+\u2212-]?\s?[$€£¥]?\d(?:[\d.,:\u2009]*\d)?(?:\s?(?:%|°[CF]?|[AP]M|[kMG]?B|km|kg|g|mg|m|cm|mm|ml|L|h|min|mo|s|px|pt|x)\b)?|\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\s\d{1,2}\b/g : /[+\u2212-]?\s?[$€£¥]?\d(?:[\d.,:]*\d)?/g)) {
       const r = document.createRange(); r.setStart(n, m.index + (m[0].match(/^\s/) ? 1 : 0)); r.setEnd(n, m.index + m[0].length);
       const tops = [...r.getClientRects()].filter((x) => x.width > 0.5).map((x) => x.top); if (tops.length > 1 && Math.max(...tops) - Math.min(...tops) > 4) out.add(`"${m[0]}" in ${e.className || e.tagName}${fig && fig !== e ? ' of ' + (fig.className || fig.tagName) : ''}`);
     }
