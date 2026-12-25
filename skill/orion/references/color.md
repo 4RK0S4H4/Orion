@@ -71,7 +71,7 @@ accessible scheme and no component changes.
 | Main text / secondary text | `on-surface` / `on-surface-variant` |
 | The one primary action | `primary` + `on-primary` |
 | Selected state (decision 0124): where you are | the navigation's highlight, `--s4-color-nav-selected` + `--s4-color-on-nav-selected` (the one accent selection: the accent at full strength with its own very light or very dark words, 4.5:1 or more, decision 0143); in Mono, with no accent, the highlight, the current step and the current page take the mid gray `--s4-color-current` + `--s4-color-on-current`, so where you are never reads as black like a pick (decision 0130) |
-| Selected state: what you pick | chips and button groups `inverse-surface` + `inverse-on-surface`; tabs and rows (list, tree, menu, table) the strong neutral, `on-surface` at 34% light / 25% dark with `on-surface` words (on glass a picked row is solid, `inverse-surface` + `inverse-on-surface`, decision 0125, confirmed by the owner in 0130); switches, checkboxes, radios `primary` |
+| Selected state: what you pick | chips and button groups `inverse-surface` + `inverse-on-surface`; the row open beside its details the same (decision 0143); tabs and picked rows (list, tree, menu, table) the strong neutral, `on-surface` at 34% light / 25% dark with `on-surface` words (on glass a picked row is solid, `inverse-surface` + `inverse-on-surface`, decision 0125, confirmed by the owner in 0130); switches, checkboxes, radios `primary` |
 | Standout container (FAB) | `primary-container` + `on-primary-container` |
 | Errors, destructive confirm | `error` + `on-error`, `error-container` + `on-error-container` |
 | Dividers / control outlines | `outline-variant` / `outline` |

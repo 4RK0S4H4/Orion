@@ -286,8 +286,7 @@
   }
   .s4-list-item:is([aria-selected="true"], [aria-current]:not([aria-current="false"])) .s4-list-headline,
   .s4-list > li:is([aria-selected="true"], [aria-current]:not([aria-current="false"])) > .s4-list-item .s4-list-headline { font-weight: var(--md-sys-typescale-emphasized-body-large-weight); }
-  /* the open item of a list beside its detail (data-split-open) takes the same strong neutral (decision 0124; 0070 made it
-     neutral because the screen's one accent selection belongs to the navigation, and rows are now neutral everywhere) */
+  /* the open item of a list beside its detail (data-split-open) is inverted from 840 wide (decision 0143, layout.css) */
 
   /* with one pane at a time (under 840 the list or its detail, never both) the open item has no resting mark while the
      list is the pane shown: nothing beside it is open (decision 0085) */

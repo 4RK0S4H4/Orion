@@ -110,6 +110,17 @@
      "s4-brand|brand/"
     ]
    }
+  },
+  {
+   "id": "3.0.0-open-row",
+   "decision": "0143",
+   "title": "The row open beside its details is inverted",
+   "what": "From 840 wide a picked data-split-open row in an .s4-split is dark in light mode and light in the dark, and the roles its parts read (on-surface, primary, error, the containers) turn with it. Delete app CSS that colored the open row or its words. App parts in the row that use a fixed color, a category color or another role directly need a look on both fills. Rows that open a detail without data-split-open keep the quieter neutral: add the attribute.",
+   "find": {
+    "text": [
+     "data-split-open"
+    ]
+   }
   }
  ],
  "fixed": [],

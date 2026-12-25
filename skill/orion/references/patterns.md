@@ -201,8 +201,8 @@ accent selection**.
   The rail's main action is neutral by itself on every view (0143): the accent in the rail is where you are. A second place for the same action (a Book button in a day pane when the rail says Book a
   Boat) is `elevated`.
 - **One accent selection, and it belongs to the navigation** (the rail's or nav bar's current place). Everything else
-  that is selected is neutral (`surface-container-highest`, the heavier label): the open row of a list beside its detail
-  (automatic for `data-split-open` rows), the picked day beside its day pane, a tree's open file in the rail (0068).
+  that is selected is neutral: the open row of a list beside its detail is inverted, dark in light mode and light in the dark
+  (automatic for `data-split-open` rows, 0143; never color it by hand), rows only picked the quieter neutral, the picked day beside its day pane, a tree's open file in the rail (0068).
 - **No pressed chip at rest:** a filter set that narrows a collection has no "All" chip. Use
   `.s4-chip-set[data-select="single"][data-clearable]` (none pressed is everything; pressing the pressed chip clears it).
 - **Not counted:** the accent as text, icons, meters, chart marks and a sent message; values in a field (tag chips);

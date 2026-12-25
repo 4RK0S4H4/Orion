@@ -85,6 +85,23 @@
       overscroll-behavior: contain;
     }
     .s4-split > .s4-split-pane[data-sticky="fill"] { block-size: calc(100dvh - var(--s4-size-top-app-bar) - var(--s4-space-6) + 2 * var(--_ring)); }
+    /* the row open beside its details is inverted, dark in light mode and light in the dark (decision 0143), and what is in it
+       with it: the rows' solid pick (--_pick and --_pick-on, as on glass, 0125) and the roles its parts read. Rows that are only
+       picked keep the quieter neutral */
+    .s4-split [data-split-open]:is([aria-selected="true"], [aria-current]:not([aria-current="false"])) {
+      --_pick: var(--md-sys-color-inverse-surface);
+      --_pick-on: var(--md-sys-color-surface-container-lowest);   /* the page's white or black: a seed's inverse-on-surface is a mid gray */
+      --_step: color-mix(in srgb, var(--_pick-on) 16%, var(--_pick));
+      --md-sys-color-on-surface: var(--_pick-on);
+      --md-sys-color-on-surface-variant: var(--_pick-on);
+      --md-sys-color-primary: var(--_pick-on);
+      --md-sys-color-on-primary: var(--_pick);
+      --md-sys-color-error: var(--md-sys-color-error-container);   /* pale on the dark row, deep on the light one */
+      --md-sys-color-surface: var(--_pick);
+      --md-sys-color-surface-container-low: var(--_pick);
+      --md-sys-color-surface-container-high: var(--_step);
+      --md-sys-color-surface-container-highest: var(--_step);
+    }
     /* resizable (decision 0051): layout.js puts a grip between the panes; it takes the place of the gap */
     .s4-split[data-resizable] { gap: 0; }
     .s4-split[data-resizable]:not([data-layout="supporting"]) {

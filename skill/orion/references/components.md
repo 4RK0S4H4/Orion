@@ -381,7 +381,7 @@ context beside it). Works inside an [app shell](#app); window classes are contai
 | `.s4-split` | grid of two `.s4-split-pane`s, 24 apart | — |
 | `data-layout` | `list-detail`, `supporting` | `list-detail` |
 | `data-open` (split) | list-detail under 840: the detail replaces the list | absent (list shown) |
-| `[data-split-open]` / `[data-split-back]` | inside the split: set / clear `data-open`; back buttons hide from 840 | — |
+| `[data-split-open]` / `[data-split-back]` | inside the split: set / clear `data-open`; back buttons hide from 840. The picked `data-split-open` row is inverted beside its detail (decision 0143) | — |
 | `data-sticky` (pane) | from 840 the pane stays in view under the top app bar and scrolls inside itself | — |
 | `data-sticky="fill"` (pane) | the same, and the pane is as tall as the window under the bars, short or not, with its last part (a composer) at the bottom: a conversation of three messages keeps its composer at the foot of the screen, on a phone too (decision 0133) | — |
 | `data-detail-title` (split) | under 840 the top app bar names the open item with it; it is read again whenever it changes while the detail is open, so set it when you fill the detail (decision 0133) | — |
@@ -1651,7 +1651,7 @@ surfaces, never glass. Also home of `.s4-avatar`.
 | height | automatic: 56 one line; 72 with supporting text or overline; 88 with both (leading and trailing align to the top) | — |
 | `data-lines` (list or item) | `2` (72, supporting text clamped to 1 line), `3` (88, clamped to 2 lines) | automatic |
 | `aria-current` / `aria-selected="true"` | on the item (or its `li`): the strong neutral of a selected tab (`on-surface` at 34% light, 25% dark), words `on-surface` (decision 0124), the headline a step heavier; in a list on glass (a dialog, sheet, panel or modal rail) solid, the inverted neutral (`inverse-surface`, words `inverse-on-surface`, decision 0125) | — |
-| the same on an item with `data-split-open` | the open item of a list beside its detail wears the same strong neutral (decisions 0070, 0124); under 840 with the detail closed it has no resting mark (0085) | — |
+| the same on an item with `data-split-open` | the open item of a list beside its detail is inverted from 840: dark in light mode, light in the dark, its status, avatar and icons with it (decision 0143, `layout.css`); rows that are only picked keep the strong neutral; under 840 with the detail closed it has no resting mark (0085) | — |
 | `aria-disabled="true"`, `:disabled`, or a disabled input inside | content at 38% | — |
 | `data-dividers` (list) | 1px outline-variant line between items | — |
 | `data-style="segmented"` (list) | segmented: items 2 apart, extra-small inner corners, large outer corners per group. On the page the rows are surface-container-low; inside a pane, card, dialog or sheet they are 8% of on-surface away from that container (`--s4-row-fill`, decision 0106), so they read as rows in both modes, any gray dial and tinted surfaces. `--s4-list-segment-color` names a fill of your own | — |

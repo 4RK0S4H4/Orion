@@ -862,7 +862,7 @@ if (!LOOK) {
       const t = document.createElement('div'); t.className = 's4-stack';
       const bits = `<div class="s4-search"><input class="s4-search-input" aria-label="a"></div><div class="s4-text-field"><label for="z1">B</label><input id="z1"></div>
         <button class="s4-chip" type="button">C</button><button class="s4-button" data-variant="tonal" data-color="neutral" type="button">D</button><button class="s4-button" data-variant="elevated" type="button">E</button>
-        <div class="s4-skeleton" style="inline-size:9rem;block-size:2rem"></div><span class="s4-status">F</span><div class="s4-code"><pre><code>G</code></pre></div>
+        <div class="s4-skeleton" style="inline-size:9rem;block-size:2rem"></div><span class="s4-status">F</span><span class="s4-status" data-tone="primary">F</span><div class="s4-code"><pre><code>G</code></pre></div>
         <div class="s4-accordion"><details class="s4-accordion-item" open><summary>H</summary><div class="s4-accordion-body">I</div></details></div>
         <section class="s4-lane"><header class="s4-lane-head"><h3 class="s4-lane-title">J</h3><span class="s4-lane-count">2</span></header></section>`;
       t.innerHTML = `<div data-at="page">${bits}</div><section class="s4-pane" data-at="pane">${bits}</section><div class="s4-card"><div class="s4-card-body" data-at="card">${bits}</div></div>`;
@@ -870,7 +870,7 @@ if (!LOOK) {
       const out = [];
       t.querySelectorAll('[data-at] :is(.s4-search, .s4-text-field, .s4-chip, .s4-button, .s4-skeleton, .s4-status, .s4-code, .s4-accordion-item, .s4-lane, .s4-lane-count)').forEach((e) => {
         const own = __on(e, e.matches('.s4-text-field') ? '::before' : null), under = __on(e.parentElement), r = __cr(own, under), at = e.closest('[data-at]').dataset.at;
-        if (r < (e.matches('.s4-accordion-item, .s4-lane') ? (at === 'page' ? 1.05 : 1.02) : 1.09)) out.push(`${e.className.split(' ').pop()} on the ${at} ${r}`);   /* an open section and a lane are quiet on purpose: what is in them stands out */
+        if (r < (e.matches('.s4-accordion-item, .s4-lane') ? (at === 'page' ? 1.05 : 1.02) : e.matches('.s4-chip') ? 1.25 : 1.09)) out.push(`${e.className.split(' ').pop()} on the ${at} ${r}`);   /* an open section and a lane are quiet on purpose: what is in them stands out */
       });
       return out;
     });
@@ -883,6 +883,27 @@ if (!LOOK) {
     await page.evaluate(() => S4.theme({ contrast: 1, save: false })); await page.waitForTimeout(500);
     const r = await page.evaluate(() => __cr(__on(document.querySelector('.s4-nav-bar')), __on(document.body)));
     say(r >= 1.1, `${m[0]}, high contrast: the solid navigation bar stands off the page (${r})`);
+    await close();
+  }
+  /* 5. the row open beside its details is inverted, everything in it reads, and a row only picked stays quieter */
+  for (const m of [...MODES, ['light', '#ffd400'], ['dark', '#0b57d0']]) {
+    const { page, close } = await open('templates/list-detail.html', m, { viewport: { width: 1100, height: 800 } });
+    const r = await page.evaluate(async () => {
+      const row = document.querySelector('.s4-list-item[data-split-open][aria-selected="true"]'), other = document.querySelector('.s4-list-item[data-split-open][aria-selected="false"]'), out = {};
+      const text = getComputedStyle(row);
+      other.removeAttribute('data-split-open'); other.setAttribute('aria-selected', 'true'); await new Promise((r) => setTimeout(r, 400));
+      const under = __on(row.parentElement); out.open = __cr(__on(row), under); out.picked = __cr(__on(other), under);
+      const span = document.createElement('span'); span.textContent = 'Failed'; span.style.color = 'var(--md-sys-color-error)'; row.querySelector('.s4-list-content').append(span);
+      out.low = [...row.querySelectorAll('.s4-avatar, .s4-status, .s4-list-headline, .s4-list-supporting, .s4-list-overline')].concat(span).map((e) => [e.className || 'error words', __cr(__rgba(getComputedStyle(e).color).slice(0, 3), __on(e))]).filter((x) => x[1] < 4.5);
+      out.words = __cr(__rgba(text.color).slice(0, 3), __on(row)); out.high = __cr(__on(row.querySelector('.s4-avatar')), __on(row)); return out;
+    });
+    say(r.open >= 10 && r.words >= 10 && !r.low.length && r.high >= 1.2 && r.picked < 4 && r.picked >= 1.8, `${m[0]}${m[1] ? ' ' + m[1] : ' Mono'}: the open row is inverted (${r.open}:1 from the page, its words ${r.words}:1), its parts read${r.low.length ? ' not: ' + JSON.stringify(r.low) : ''}, a picked row is quieter (${r.picked}:1)`);
+    await close();
+  }
+  {
+    const { page, close } = await open('templates/list-detail.html', ['light', null], { viewport: { width: 390, height: 800 } });
+    const r = await page.evaluate(() => { const row = document.querySelector('.s4-list-item[data-split-open][aria-selected="true"]'); return [__on(row), __on(row.parentElement)]; });
+    say(String(r[0]) === String(r[1]), `on a phone, where the details are not beside it, no row is marked (${r[0]})`);
     await close();
   }
 }

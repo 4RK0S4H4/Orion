@@ -165,8 +165,9 @@ stale: fix this page. Where this page and the code disagree, see [Discrepancies]
     variant's own colors stay. [0141]
   - **Everything on a picked row reads in the pick's words** [0141]: a shortcut key, a link, a status, a quiet line. The page
     checker reads every child with text (`bad-pick-child.html`).
-  - The open row beside its detail and the picked day beside its pane are neutral; `data-split-open` rows wear the rows'
-    strong neutral (0124). Under 840 a list beside a closed detail shows no resting selection. [0070, 0085, 0124]
+  - **The open row beside its detail is inverted** [0143]: dark in light mode, light in the dark (`inverse-surface`, words the page's
+    white or black, everything in it turned with it, an error still red). It is a picked `data-split-open` row in an `.s4-split`
+    from 840 wide. Rows that are only picked, one or many, keep the strong neutral (0124), and so does the picked day beside its pane. Under 840 a list beside a closed detail shows no resting selection. [0070, 0085, 0124]
   - In any region (rail, pane, card, header) at most one accent selection fill and one filled main action; other
     selections neutral; other buttons `elevated` or `text`; a tree's selection in a rail is the rows' strong neutral.
     [0068, 0124]
