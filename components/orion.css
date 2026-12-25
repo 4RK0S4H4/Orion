@@ -3307,12 +3307,12 @@
       box-shadow var(--s4-motion-state);
   }
   .s4-button-group:not([data-connected]) > .s4-button:active:not(:disabled) { padding-inline: calc(var(--_pad) + var(--_give)); }
-  .s4-button-group:not([data-connected]) > .s4-button:is(:has(+ .s4-button:active:not(:disabled)), .s4-button:active:not(:disabled) + *) {
+  .s4-button-group:not([data-connected]) > .s4-button:is(:has(+ .s4-button:active:not(:disabled)), .s4-button:active:not(:disabled) + :where(.s4-button)) {
     padding-inline: calc(var(--_pad) - var(--_give) / 2);
   }
   .s4-button-group:not([data-connected]) > .s4-icon-button { --_give: calc(var(--_w) * 0.15); }
   .s4-button-group:not([data-connected]) > .s4-icon-button:active:not(:disabled) { width: calc(var(--_w) + 2 * var(--_give)); }
-  .s4-button-group:not([data-connected]) > .s4-icon-button:is(:has(+ .s4-icon-button:active:not(:disabled)), .s4-icon-button:active:not(:disabled) + *) {
+  .s4-button-group:not([data-connected]) > .s4-icon-button:is(:has(+ .s4-icon-button:active:not(:disabled)), .s4-icon-button:active:not(:disabled) + :where(.s4-icon-button)) {
     width: calc(var(--_w) - var(--_give));
   }
 
@@ -3708,7 +3708,7 @@
   .s4-content:has(> .s4-view) { overflow-x: clip; }
 
   /* ---------- rhythm (decision 0106): a line of text in a view never touches the block under it ---------- */
-  :is(.s4-view, .s4-content):not(.s4-stack) > :is(p, h1, h2, h3, h4, h5, h6) + * { margin-block-start: var(--s4-space-4); }
+  :is(.s4-view, .s4-content):not(.s4-stack) > :is(p, h1, h2, h3, h4, h5, h6) + :where(p, div, ul, ol, dl, table, pre, figure, blockquote, section, article, form, details, fieldset, label, input, select, textarea, button, a, span, img, svg, video, iframe, hr, nav, aside, header, footer, h1, h2, h3, h4, h5, h6) { margin-block-start: var(--s4-space-4); }
 
   /* ---------- page helpers ---------- */
   /* A page heading row inside .s4-content: title on the left, actions on the right. */
@@ -8981,9 +8981,10 @@
     overflow-wrap: break-word;
   }
   .s4-prose > * { margin-block: 0; }
-  .s4-prose > * + * { margin-block-start: var(--s4-space-4); }
+  /* no rule here ends in "+ *": with one anywhere on the page, a row drawn in a table styles the whole table again (test:speed) */
+  .s4-prose > :where(:not(:first-child)) { margin-block-start: var(--s4-space-4); }
   .s4-prose :where(h1, h2, h3, h4) { color: var(--md-sys-color-on-surface); text-wrap: balance; }
-  .s4-prose > :where(h1, h2, h3, h4) + * { margin-block-start: var(--s4-space-2); }
+  .s4-prose > :where(h1, h2, h3, h4) + :where(p, div, ul, ol, dl, table, pre, figure, blockquote, section, article, form, details, fieldset, label, input, select, textarea, button, a, span, img, svg, video, iframe, hr, nav, aside, header, footer, h1, h2, h3, h4, h5, h6) { margin-block-start: var(--s4-space-2); }
   .s4-prose h1 {
     font-family: var(--md-sys-typescale-headline-large-font);
     font-size: var(--md-sys-typescale-headline-large-size);
@@ -9077,7 +9078,7 @@
     font-variant-numeric: lining-nums;
     text-wrap: balance;
   }
-  .s4-prose > .s4-kicker + * { margin-block-start: var(--s4-space-2); }
+  .s4-prose > .s4-kicker + :where(p, div, ul, ol, dl, table, pre, figure, blockquote, section, article, form, details, fieldset, label, input, select, textarea, button, a, span, img, svg, video, iframe, hr, nav, aside, header, footer, h1, h2, h3, h4, h5, h6) { margin-block-start: var(--s4-space-2); }
   /* a text face other than Inter (a serif, a humanist face): small capitals read best a size up, a little apart, at the
      face's own text weight */
   :where([data-type-text]:not([data-type-text="inter"])) .s4-kicker {
@@ -11264,7 +11265,7 @@
     letter-spacing: var(--md-sys-typescale-label-medium-tracking);
     font-weight: var(--md-sys-typescale-label-large-weight);
   }
-  .s4-rating[data-input] > legend + * { clear: inline-start; }
+  .s4-rating[data-input] > legend + :where(label, div, p, span, input, select, textarea, button, a, ul, ol, table, section, fieldset) { clear: inline-start; }
   .s4-rating[data-input] .s4-rating-stars { gap: 0; }
   .s4-rating-star {
     position: relative;
@@ -11896,7 +11897,7 @@
     letter-spacing: var(--md-sys-typescale-label-medium-tracking);
     font-weight: var(--md-sys-typescale-label-large-weight);
   }
-  fieldset > legend + * { clear: inline-start; }   /* no :has() here: a part after a :has() that names no class or attribute makes every :has() change restyle whole subtrees (GitHub #34); with no floated legend, clear does nothing */
+  fieldset > legend + :where(label, div, p, span, input, select, textarea, button, a, ul, ol, table, section, fieldset) { clear: inline-start; }   /* no :has() here: a part after a :has() that names no class or attribute makes every :has() change restyle whole subtrees (GitHub #34); with no floated legend, clear does nothing */
   fieldset > :is(.s4-radio, .s4-checkbox) {
     display: flex;
     gap: var(--s4-space-3);

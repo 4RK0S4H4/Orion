@@ -144,7 +144,7 @@
   .s4-content:has(> .s4-view) { overflow-x: clip; }
 
   /* ---------- rhythm (decision 0106): a line of text in a view never touches the block under it ---------- */
-  :is(.s4-view, .s4-content):not(.s4-stack) > :is(p, h1, h2, h3, h4, h5, h6) + * { margin-block-start: var(--s4-space-4); }
+  :is(.s4-view, .s4-content):not(.s4-stack) > :is(p, h1, h2, h3, h4, h5, h6) + :where(p, div, ul, ol, dl, table, pre, figure, blockquote, section, article, form, details, fieldset, label, input, select, textarea, button, a, span, img, svg, video, iframe, hr, nav, aside, header, footer, h1, h2, h3, h4, h5, h6) { margin-block-start: var(--s4-space-4); }
 
   /* ---------- page helpers ---------- */
   /* A page heading row inside .s4-content: title on the left, actions on the right. */

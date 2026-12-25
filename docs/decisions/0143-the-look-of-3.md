@@ -42,6 +42,13 @@ Open: a region with its own tinted surfaces (`data-accent` with `data-surfaces="
 straight on a soft page is about 1.04:1 from it (its hue helps in light mode). White would lose the tint, so it is left as it is; an app can fill it itself, as the Tool
 template does.
 
+## What the merge with round 148 showed
+
+Scrolling a long table on a phone back up went from 1 element styled again to 3,369 (test:speed) once the rail's step-down rule was gone. The 1 was a
+miscount: Chromium loses the number when a `:has()` splits the pass, and the style work itself took as long before (303 ms on a slowed phone) as after
+(about 290). The work came from eight rules ending in `+ *`: with one anywhere on the page, a drawn row styles its whole table again. They end in
+named elements now, with the same reach on all 184 pages here, and no budget moved. (Left: `~ *` in the fit pack and the site bundle.)
+
 ## Section headings
 
 Not in the lab; item 9 of the visual review (round 146). A section's heading is 18, bold, in the text color. It was 16, and in the demo medium and
