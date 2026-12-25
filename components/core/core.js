@@ -26,7 +26,9 @@
      reads, then all writes); what the inits add themselves is taken up in the same pass. */
   var defs = [], live = new Map(), links = new WeakMap(), owned = new WeakSet(), byClass = {}, cache = {}, attrs = [], ready = false, busy = false, go;
   S4.register = function (name, sel, init) {
-    var d = init ? { name: name, init: init, seen: new WeakSet(), at: defs.length } : { name: name, init: sel };
+    /* the same part of the same component twice is one file loaded twice (the full bundle beside a pack): once is enough */
+    if (init && defs.some(function (d) { return d.name === name && d.sel === sel; })) return;
+    var d = init ? { name: name, sel: sel, init: init, seen: new WeakSet(), at: defs.length } : { name: name, init: sel };
     defs.push(d);
     if (init) sel.split(/,\s*(?![^(]*\))/).forEach(function (part) {
       var m = part.split(/[\s>+~]+(?![^([]*[)\]])/).pop().match(/^[\w-]*\.([\w-]+)/), hit = { d: d, sel: part, all: m && part === '.' + m[1] };

@@ -78,11 +78,11 @@
     if (!l._s4rest) l._s4rest = l.textContent;
     S4.transition.swap(l, 'Copied'); clearTimeout(b._s4said);
     b._s4said = setTimeout(function () {
-      S4.transition.swap(l, l._s4rest).then(function (done) {
-        if (!done || !l._s4text) return;
+      S4.transition.swap(l, l._s4rest);
+      if (l._s4text) b._s4said = setTimeout(function () {   /* once the words have crossed over */
         if (!l._s4text.nodeValue) l._s4text.nodeValue = l._s4rest;   /* unless the app wrote to it meanwhile */
         l.remove();
-      });
+      }, HOLD);
     }, HOLD);
   }
   function say(t) { if (S4.util.say) S4.util.say(t); }

@@ -90,10 +90,11 @@ await part('engine', async () => {
     m.insertAdjacentHTML('beforeend', '<div data-s4-skip><i class="x-thing" id="c"></i></div>'); await tick(); out.skipped = take();
     S4.register('old', (scope) => { S4.util.all(scope, '.x-old').forEach((el) => { if (S4.util.once(el, 'old')) log.push('old ' + el.id); }); });
     m.insertAdjacentHTML('beforeend', '<b class="x-old" id="d"></b>'); await tick(); S4.init(document); out.old = take();
+    S4.register('thing', '.x-thing', () => log.push('twice')); await tick(); out.twice = take();
     return out;
   });
-  const want = { start: 'init a in a', added: 'init b in b', moved: '', left: 'out b', back: 'in b', destroyed: 'out a out b', again: 'in a in b', attribute: 'later b', skipped: '', old: 'old d', pings: '1 3 3' };
-  for (const k of Object.keys(want)) say(r[k] === want[k], `${{ start: 'an element in the page is set up', added: 'so is one added later, once', moved: 'moving it in the page changes nothing', left: 'leaving ends what it held', back: 'coming back starts it again, without a second init', destroyed: 'S4.destroy ends everything inside', again: 'S4.init picks it up', attribute: 'an attribute the selector names counts too', skipped: 'data-s4-skip is left alone', old: 'S4.register(name, init(scope)) still works', pings: 'and its listeners go and come with it' }[k]} (${r[k] || 'nothing'})`);
+  const want = { start: 'init a in a', added: 'init b in b', moved: '', left: 'out b', back: 'in b', destroyed: 'out a out b', again: 'in a in b', attribute: 'later b', skipped: '', old: 'old d', twice: '', pings: '1 3 3' };
+  for (const k of Object.keys(want)) say(r[k] === want[k], `${{ start: 'an element in the page is set up', added: 'so is one added later, once', moved: 'moving it in the page changes nothing', left: 'leaving ends what it held', back: 'coming back starts it again, without a second init', destroyed: 'S4.destroy ends everything inside', again: 'S4.init picks it up', attribute: 'an attribute the selector names counts too', skipped: 'data-s4-skip is left alone', old: 'S4.register(name, init(scope)) still works', twice: 'a pack loaded beside the full bundle sets nothing up twice', pings: 'and its listeners go and come with it' }[k]} (${r[k] || 'nothing'})`);
   await page.close();
 });
 
@@ -167,7 +168,7 @@ await part('words', async () => {
   say(await page.evaluate(() => [...document.querySelectorAll('.s4-tooltip')].some((t) => t.textContent.includes('Save the bill') && getComputedStyle(t).visibility !== 'hidden' && t.getClientRects().length)), 'a tooltip added after the start shows');
   await page.close();
   /* a tag input whose row is in the markup is still a field: its error, its name for a screen reader, and one with no row too */
-  const f = (id, row) => `<div class="s4-text-field s4-tag-input" id="${id}" data-error="Add a topic."><label for="${id}-i">Topics</label>${row ? '<div class="s4-tag-input-row">' : ''}<input id="${id}-i">${row ? '</div>' : ''}<div class="s4-text-field-supporting">What it covers.</div></div>`;
+  const f = (id, row) => `<div class="s4-text-field s4-tag-input" id="${id}" data-error="Add a topic."><label for="${id}-i">Topics</label>${row ? '<div class="s4-tag-input-row">' : ''}<input id="${id}-i" required>${row ? '</div>' : ''}<div class="s4-text-field-supporting">What it covers.</div></div>`;
   const p2 = await make(`<main>${f('ta', 1)}${f('tb')}</main>`), t = await p2.evaluate(async () => { const see = () => ['ta', 'tb'].map((i) => { const x = document.getElementById(i), s = x.querySelector('.s4-text-field-supporting'), c = document.getElementById(i + '-i'); return `${s.textContent}${c.getAttribute('aria-invalid')}${(c.getAttribute('aria-describedby') || '').includes(s.id) && !!s.id}`; }).join(' '); const a = see(); document.querySelectorAll('[data-error]').forEach((x) => x.removeAttribute('data-error')); await new Promise((r) => setTimeout(r, 60)); return [a, see()]; });
   say(t[0] === 'Add a topic.truetrue Add a topic.truetrue' && t[1] === 'What it covers.nulltrue What it covers.nulltrue', `a tag input says its error and then its help again, with its row written or not (${t.join(' | ')})`);
   await p2.close();
