@@ -61,6 +61,14 @@ All notable changes to Orion are recorded here. The format follows [Keep a Chang
 
 ### Fixed
 
+- **A wide app no longer slides sideways as it loads** (round 152, decision 0144): from 1200 the rail opened from 72 to 240 after the first
+  paint and pushed everything 168px over. Its width is kept free from the start. A page with a board should also write
+  `data-rail="collapsed"` on `<html>` (the Kanban template does), or the lanes move once as its script starts.
+- **Escape out of a menu no longer flashes a tooltip** (round 152): the focus goes back to the menu's button without its tip. The next key that lands on
+  a button shows it as before.
+- **A chart's readout grows out of the point it reads** (round 152) and goes back into it, like all glass; it was there and gone at once.
+- **A hidden app keeps its rail as it was** (round 152): one with no width for a moment (a closed tab, a hidden frame) folded the rail and
+  sprang it open again when it was shown.
 - **Back to the address without a `#` shows the app's first view** (round 148), also after a reload or a start on another view, which it used to show again.
 - **A data table no longer measures the rows it just wrote** (round 148, GitHub #55), so a scroll or a resize never makes the browser lay it out twice.
 - **The palette's first opening no longer styles the whole page on every frame** (round 148, GitHub #54): the scrollbar's fade sat on the same element as the text selection's color.

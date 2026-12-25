@@ -78,15 +78,23 @@ S4.register('nav-rail', function (scope) {
     var boardApp = rail.closest('.s4-app');
     if (!appRail && !own && boardApp && boardApp.querySelector('.s4-board')) appRail = 'collapsed';
     if (appRail === 'expanded') { rail.setAttribute('data-expanded', ''); sync(); }
+    /* the first answer is where the rail is, not a move: no Morph, and the stylesheet already kept its width free (nav-rail.css) */
+    function start() {
+      if (rail.hasAttribute('data-s4-rail')) return;
+      rail.setAttribute('data-resizing', ''); rail.setAttribute('data-s4-rail', '');
+      requestAnimationFrame(function () { requestAnimationFrame(function () { rail.removeAttribute('data-resizing'); }); });
+    }
     var auto = rail.dataset.expand === 'auto' || (!own && !rail.hasAttribute('data-expanded') && appRail !== 'collapsed');
     if (auto && window.ResizeObserver) {
       var host = rail.closest('.s4-app') || document.documentElement;
       new ResizeObserver(function () {
-        if (chosen) return;
+        /* no width: the app is not shown (a closed tab, a hidden frame), which says nothing about room for labels */
+        if (chosen || !host.clientWidth) return;
         var wide = host.clientWidth >= (parseFloat(S4.util.css('--s4-breakpoint-large')) || 1200);
-        if (wide !== rail.hasAttribute('data-expanded')) { flip(wide); sync(); }
+        if (wide !== rail.hasAttribute('data-expanded')) { if (rail.hasAttribute('data-s4-rail')) flip(wide); else rail.toggleAttribute('data-expanded', wide); sync(); }
+        start();
       }).observe(host);
-    }
+    } else start();
 
     rail.addEventListener('click', function (e) {
       if (e.defaultPrevented) return;
