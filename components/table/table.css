@@ -152,10 +152,8 @@
      column of dots read as a stray button) and grows with the head row's hover or focus, or once anything is selected.
      Transform only (Ink). */
   .s4-table :is(tbody, thead) [data-check] .s4-checkbox > input:not(:checked, :indeterminate) ~ .s4-checkbox-box { transform: scale(0.5); }
-  .s4-table thead tr:focus-within [data-check] .s4-checkbox .s4-checkbox-box,
-  .s4-table[data-s4-picking="true"] thead [data-check] .s4-checkbox .s4-checkbox-box,
-  .s4-table tbody tr:focus-within [data-check] .s4-checkbox .s4-checkbox-box,
-  .s4-table[data-s4-picking="true"] tbody [data-check] .s4-checkbox .s4-checkbox-box { transform: none; }
+  .s4-table :is(tbody, thead) tr:focus-within [data-check] .s4-checkbox .s4-checkbox-box,
+  .s4-table[data-s4-picking="true"] :is(tbody, thead) [data-check] .s4-checkbox .s4-checkbox-box { transform: none; }
   @media (hover: hover) {
     .s4-table :is(tbody, thead) tr:hover [data-check] .s4-checkbox .s4-checkbox-box { transform: none; }
     .s4-table :is(tbody, thead) [data-check] .s4-checkbox:hover > input:not(:disabled) ~ .s4-checkbox-box { transform: scale(1.1); }
@@ -417,7 +415,6 @@
   .s4-table td[data-edit] { padding-inline: var(--s4-space-2); }
   .s4-table td[data-edit]:focus-visible { outline: var(--s4-focus-ring-width) solid var(--s4-focus-ring-color); outline-offset: calc(var(--s4-focus-ring-width) * -2); }
   .s4-table-input {
-    box-sizing: border-box;
     inline-size: 100%;
     min-inline-size: var(--s4-space-12);
     min-block-size: calc(var(--s4-space-8) + var(--s4-space-1));
@@ -495,7 +492,6 @@
   .s4-table-detail-body {
     position: sticky;
     inset-inline-start: 0;
-    box-sizing: border-box;
     max-inline-size: 100cqi;
     padding: var(--s4-space-2) var(--s4-space-4) var(--s4-space-4);
   }

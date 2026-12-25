@@ -31,8 +31,8 @@
 
     /* ---------- breaks ---------- */
     .s4-card, .s4-pane, .s4-list-item, .s4-stat, .s4-message, .s4-banner, .s4-description-list > *, .s4-step-dot, .s4-chart,
-    .s4-milestones > *, .s4-timeline > *, .s4-month, .s4-ring, figure, blockquote, pre, tr, img, svg { break-inside: avoid; page-break-inside: avoid; }
-    h1, h2, h3, h4, .s4-section-title, caption { break-after: avoid; page-break-after: avoid; }
+    .s4-milestones > *, .s4-timeline > *, .s4-month, .s4-ring, figure, blockquote, pre, tr, img, svg { break-inside: avoid; }
+    h1, h2, h3, h4, .s4-section-title, caption { break-after: avoid; }
     thead { display: table-header-group; }
     tfoot { display: table-footer-group; }
 

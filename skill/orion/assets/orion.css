@@ -1763,15 +1763,14 @@
      keys style the whole page again (decision 0138) */
   @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
     :where(:root:not([data-motion="reduced"]) [data-s4-focused="key"]:focus-visible) { animation: s4-focus-in var(--s4-motion-state); }
-    :where(:root:not([data-motion="reduced"])) :where(.s4-nav-item, .s4-tree-item, .s4-window-control, tr)[data-s4-focused="key"],
-    :where(:root:not([data-motion="reduced"])) :is(.s4-checkbox, .s4-radio, .s4-switch, .s4-slider, .s4-rating-star, .s4-code-field, .s4-text-field, .s4-search, .s4-tag-input, .s4-composer, .s4-doc-tab, label.s4-list-item):has([data-s4-focused="key"]) { --_fi: var(--s4-motion-state); }
+    :where(:root:not([data-motion="reduced"])) :is(:is(.s4-nav-item, .s4-tree-item, .s4-window-control, tr)[data-s4-focused="key"], :is(.s4-checkbox, .s4-radio, .s4-switch, .s4-slider, .s4-rating-star, .s4-code-field, .s4-text-field, .s4-search, .s4-tag-input, .s4-composer, .s4-doc-tab, label.s4-list-item):has([data-s4-focused="key"])) { --_fi: var(--s4-motion-state); }
     @keyframes s4-focus-in { from { outline-color: transparent; } }
   }
   /* A container that takes focus only to hold the place (main, a view, a page, a dialog's own box: tabindex="-1" on anything
      that is not a control) rings only while the person is on the keyboard (data-s4-focused, core.js). A script's focus after a
      tap counts as :focus-visible in WebKit, and a ring round the whole screen is noise to someone who tapped (round 0061).
      Controls keep their rings whatever the input: this never matches a link, button, field or a role you act on. */
-  [tabindex="-1"]:focus:where(:not([data-s4-focused="key"])):not(a[href], button, input, select, textarea, summary, [contenteditable], [role="button"], [role="link"], [role="tab"], [role="menuitem"], [role="menuitemradio"], [role="menuitemcheckbox"], [role="option"], [role="treeitem"], [role="gridcell"], [role="row"], [role="checkbox"], [role="radio"], [role="switch"], [role="slider"], tr, td, th) {
+  [tabindex="-1"]:focus:where(:not([data-s4-focused="key"])):not(a[href], button, input, select, textarea, summary, [contenteditable], [role="button"], [role="link"], [role="tab"], [role^="menuitem"], [role="option"], [role="treeitem"], [role="gridcell"], [role="row"], [role="checkbox"], [role="radio"], [role="switch"], [role="slider"], tr, td, th) {
     outline: none;
   }
 
@@ -2980,8 +2979,8 @@
 
     /* ---------- breaks ---------- */
     .s4-card, .s4-pane, .s4-list-item, .s4-stat, .s4-message, .s4-banner, .s4-description-list > *, .s4-step-dot, .s4-chart,
-    .s4-milestones > *, .s4-timeline > *, .s4-month, .s4-ring, figure, blockquote, pre, tr, img, svg { break-inside: avoid; page-break-inside: avoid; }
-    h1, h2, h3, h4, .s4-section-title, caption { break-after: avoid; page-break-after: avoid; }
+    .s4-milestones > *, .s4-timeline > *, .s4-month, .s4-ring, figure, blockquote, pre, tr, img, svg { break-inside: avoid; }
+    h1, h2, h3, h4, .s4-section-title, caption { break-after: avoid; }
     thead { display: table-header-group; }
     tfoot { display: table-footer-group; }
 
@@ -3853,7 +3852,6 @@
       background: none;
       cursor: col-resize;
       touch-action: none;
-      -webkit-tap-highlight-color: transparent;
     }
     /* a wider place to grab than the gap itself */
     .s4-split-grip::after { content: ""; position: absolute; inset-block: 0; inset-inline: calc(var(--s4-space-2) * -1); }
@@ -5058,7 +5056,6 @@
     display: flex;
     align-items: center;
     gap: var(--s4-space-2);
-    box-sizing: border-box;
     block-size: max(var(--s4-size-titlebar), env(titlebar-area-height, 0px));
     /* window controls overlay: keep clear of the system's buttons on either side */
     padding-inline:
@@ -5182,7 +5179,6 @@
     background: transparent;
     color: var(--md-sys-color-on-surface);
     cursor: default;
-    -webkit-tap-highlight-color: transparent;
     -webkit-app-region: no-drag;
     app-region: no-drag;
     transition: color var(--s4-motion-state);
@@ -5234,7 +5230,6 @@
     content: "";
     position: absolute;
     inset: 0;
-    box-sizing: border-box;
     border: 0 solid currentColor;
     border-width: var(--s4-size-window-control-stroke);
     border-radius: calc(var(--s4-size-window-control-stroke) * 2);
@@ -5499,7 +5494,6 @@
     display: flex;
     align-items: center;
     gap: calc(var(--s4-space-1) / 2);
-    box-sizing: border-box;
     min-block-size: var(--s4-size-statusbar);
     padding-block: calc(var(--s4-space-1) / 2);
     padding-inline: max(var(--s4-space-2), env(safe-area-inset-left, 0px)) max(var(--s4-space-2), env(safe-area-inset-right, 0px));
@@ -5766,7 +5760,6 @@
     border-radius: min(calc(var(--_h) / 2), var(--s4-shape-control));
     color: var(--md-sys-color-on-surface);
     cursor: default;
-    -webkit-tap-highlight-color: transparent;
     --s4-icon-size: var(--s4-size-icon-small);
     transition: background-color var(--s4-motion-state), color var(--s4-motion-state);
   }
@@ -6159,7 +6152,6 @@
     flex-wrap: wrap;
     align-items: center;
     gap: var(--s4-space-2) var(--s4-space-4);
-    box-sizing: border-box;
     width: 100%;
     min-width: 0;
     min-height: var(--_h);
@@ -6372,6 +6364,8 @@
   .s4-list:is([data-style="segmented"], :where([data-lists="segmented"] .s4-list:not([data-style]))) .s4-list-item {
     --_bg: var(--s4-list-segment-color, var(--s4-row-fill, var(--md-sys-color-surface-container-low)));
     --_radius: var(--s4-shape-list-segment);
+    border-end-start-radius: var(--_end, var(--_radius));
+    border-end-end-radius: var(--_end, var(--_radius));
     padding-inline: var(--s4-space-4);
   }
   /* each run of items between subheaders is one group with outer corners */
@@ -6380,7 +6374,6 @@
     border-start-end-radius: var(--s4-shape-list-group);
   }
   .s4-list:is([data-style="segmented"], :where([data-lists="segmented"] .s4-list:not([data-style]))) > li:is(:last-child, :has(+ .s4-list-subheader)) { --_end: var(--s4-shape-list-group); }
-  .s4-list:is([data-style="segmented"], :where([data-lists="segmented"] .s4-list:not([data-style]))) > li > .s4-list-item { border-end-start-radius: var(--_end, var(--_radius)); border-end-end-radius: var(--_end, var(--_radius)); }
   .s4-list:is([data-style="segmented"], :where([data-lists="segmented"] .s4-list:not([data-style]))) > .s4-list-subheader { padding-inline: var(--s4-space-4); }
   .s4-list:is([data-style="segmented"], :where([data-lists="segmented"] .s4-list:not([data-style]))) > .s4-list-subheader:not(:first-child) { margin-block-start: var(--s4-space-4); }
 
@@ -6588,7 +6581,6 @@
     font-size: var(--md-sys-typescale-title-medium-size);
     line-height: var(--md-sys-typescale-title-medium-line-height);
     font-weight: var(--md-sys-typescale-title-medium-weight);
-    -webkit-tap-highlight-color: transparent;
   }
   .s4-accordion-item > summary::-webkit-details-marker { display: none; }
   .s4-accordion-item > summary::before {
@@ -6622,7 +6614,7 @@
   }
   /* the body holds its children's margins (flow-root): Reveal grows it from nothing, and a paragraph's margins that passed
      through a box of no height pushed what is below at the first frame of an open and dropped at the end of a close (round 0067) */
-  .s4-accordion-body { box-sizing: border-box; display: flow-root; }
+  .s4-accordion-body { display: flow-root; }
   /* without the script, the body still fades in */
   .s4-accordion:not([data-s4accordion]) .s4-accordion-item[open] > .s4-accordion-body { animation: s4-accordion-in var(--s4-motion-reveal-content); }
   @keyframes s4-accordion-in { from { opacity: 0; } }
@@ -6670,7 +6662,6 @@
     color: var(--md-sys-color-on-surface-variant);
     cursor: grab;
     touch-action: none;                 /* a finger on the handle moves the item, never the page */
-    -webkit-tap-highlight-color: transparent;
     user-select: none;
     -webkit-user-select: none;
     transition: background-color var(--s4-motion-state), color var(--s4-motion-state);
@@ -6743,7 +6734,6 @@
     position: absolute;
     inset: 25%;
     background: var(--md-sys-color-on-primary);
-    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.4l3.2 3.2L13 4.6' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
     mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.4l3.2 3.2L13 4.6' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
   }
   [data-selectable] > * { -webkit-touch-callout: none; }
@@ -6754,7 +6744,6 @@
     display: flex;
     align-items: center;
     gap: var(--s4-space-1);
-    box-sizing: border-box;
     inline-size: min(calc(100% - 2 * var(--s4-space-4)), var(--s4-selection-bar-max, 640px));
     min-block-size: var(--s4-size-toolbar);
     margin-inline: auto;
@@ -7337,10 +7326,8 @@
      column of dots read as a stray button) and grows with the head row's hover or focus, or once anything is selected.
      Transform only (Ink). */
   .s4-table :is(tbody, thead) [data-check] .s4-checkbox > input:not(:checked, :indeterminate) ~ .s4-checkbox-box { transform: scale(0.5); }
-  .s4-table thead tr:focus-within [data-check] .s4-checkbox .s4-checkbox-box,
-  .s4-table[data-s4-picking="true"] thead [data-check] .s4-checkbox .s4-checkbox-box,
-  .s4-table tbody tr:focus-within [data-check] .s4-checkbox .s4-checkbox-box,
-  .s4-table[data-s4-picking="true"] tbody [data-check] .s4-checkbox .s4-checkbox-box { transform: none; }
+  .s4-table :is(tbody, thead) tr:focus-within [data-check] .s4-checkbox .s4-checkbox-box,
+  .s4-table[data-s4-picking="true"] :is(tbody, thead) [data-check] .s4-checkbox .s4-checkbox-box { transform: none; }
   @media (hover: hover) {
     .s4-table :is(tbody, thead) tr:hover [data-check] .s4-checkbox .s4-checkbox-box { transform: none; }
     .s4-table :is(tbody, thead) [data-check] .s4-checkbox:hover > input:not(:disabled) ~ .s4-checkbox-box { transform: scale(1.1); }
@@ -7602,7 +7589,6 @@
   .s4-table td[data-edit] { padding-inline: var(--s4-space-2); }
   .s4-table td[data-edit]:focus-visible { outline: var(--s4-focus-ring-width) solid var(--s4-focus-ring-color); outline-offset: calc(var(--s4-focus-ring-width) * -2); }
   .s4-table-input {
-    box-sizing: border-box;
     inline-size: 100%;
     min-inline-size: var(--s4-space-12);
     min-block-size: calc(var(--s4-space-8) + var(--s4-space-1));
@@ -7680,7 +7666,6 @@
   .s4-table-detail-body {
     position: sticky;
     inset-inline-start: 0;
-    box-sizing: border-box;
     max-inline-size: 100cqi;
     padding: var(--s4-space-2) var(--s4-space-4) var(--s4-space-4);
   }
@@ -8084,7 +8069,6 @@
     place-content: center;
     justify-items: center;
     flex: none;
-    box-sizing: border-box;
     /* the ring is its size, or grows round its words when they need more (larger text, a long label): the value never
        spills past the ring into its neighbours */
     inline-size: max-content;
@@ -8246,7 +8230,6 @@
   .s4-meter-track {
     position: relative;
     container-type: inline-size;   /* fills measure their steps against the track (cqi) */
-    box-sizing: border-box;
     block-size: var(--_h);
     border-radius: var(--_r);
   }
@@ -8266,7 +8249,6 @@
     inline-size: calc((100% - 2 * var(--_inset)) * var(--value) / 100);
     min-inline-size: calc(var(--_h) - 2 * var(--_inset));   /* a little is still a dot, never nothing */
     max-inline-size: calc(100% - 2 * var(--_inset));
-    box-sizing: border-box;
     border-radius: max(0px, calc(var(--_r) - var(--_inset)));   /* concentric with the track (decision 0052) */
     background: var(--_fill);
   }
@@ -8301,15 +8283,12 @@
   .s4-meter[data-steps] .s4-meter-track::before,
   .s4-meter[data-steps] .s4-meter-fill {
     --_period: calc((100cqi + var(--_seam)) / var(--_steps));
-    -webkit-mask-image: repeating-linear-gradient(90deg, var(--md-sys-color-on-surface) 0 calc(var(--_period) - var(--_seam)), transparent 0 var(--_period));
     mask-image: repeating-linear-gradient(90deg, var(--md-sys-color-on-surface) 0 calc(var(--_period) - var(--_seam)), transparent 0 var(--_period));
-    -webkit-mask-size: calc(100cqi + var(--_seam)) 100%;
     mask-size: calc(100cqi + var(--_seam)) 100%;
-    -webkit-mask-repeat: no-repeat;
     mask-repeat: no-repeat;
   }
-  .s4-meter[data-steps] .s4-meter-fill { -webkit-mask-position: calc(var(--from) * -1cqi) 0; mask-position: calc(var(--from) * -1cqi) 0; }
-  .s4-meter[data-steps] .s4-meter-fill:dir(rtl) { -webkit-mask-position: calc((100 - var(--from) - var(--value)) * -1cqi) 0; mask-position: calc((100 - var(--from) - var(--value)) * -1cqi) 0; }
+  .s4-meter[data-steps] .s4-meter-fill { mask-position: calc(var(--from) * -1cqi) 0; }
+  .s4-meter[data-steps] .s4-meter-fill:dir(rtl) { mask-position: calc((100 - var(--from) - var(--value)) * -1cqi) 0; }
 
   /* a target, a limit or "now": a short line across the track */
   .s4-meter-mark {
@@ -8444,7 +8423,6 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    box-sizing: border-box;
     min-inline-size: var(--s4-space-6);
     min-block-size: var(--s4-space-6);
     padding: 0 var(--s4-space-2);
@@ -8511,7 +8489,6 @@
     display: flex;
     align-items: center;
     gap: var(--s4-space-1);
-    box-sizing: border-box;
     inline-size: 100%;
     block-size: var(--s4-space-6);   /* room for the marker */
     margin: 0;
@@ -8694,7 +8671,6 @@
     isolation: isolate;
     display: grid;
     place-items: center;
-    box-sizing: border-box;
     inline-size: 100%;
     block-size: var(--_cell);
     margin: 0;
@@ -8707,7 +8683,6 @@
     line-height: var(--md-sys-typescale-body-medium-line-height);
     font-variant-numeric: tabular-nums;
     cursor: pointer;
-    -webkit-tap-highlight-color: transparent;
     touch-action: manipulation;
   }
   /* the band (data-run: banded days, every day of a week) */
@@ -8813,7 +8788,6 @@
     gap: var(--s4-space-1) var(--s4-space-4);
     min-block-size: var(--s4-size-touch-target);
     padding-block: var(--s4-space-2);
-    box-sizing: border-box;
   }
   .s4-dl-row + .s4-dl-row { border-block-start: var(--s4-size-divider) solid var(--md-sys-color-outline-variant); }
   .s4-dl dt {
@@ -9543,17 +9517,15 @@
   /* navigation links are text buttons in the content color; the current page is the selection fill */
   :is(.s4-site-nav, .s4-site-menu, .s4-docs-nav, .s4-toc) .s4-button[data-variant="text"] { --_fg: var(--md-sys-color-on-surface-variant); }
   :is(.s4-site-nav, .s4-site-menu, .s4-docs-nav, .s4-toc) .s4-button[data-variant="text"]:is([aria-current]:not([aria-current="false"])) {
-    --_bg: var(--_here, var(--md-sys-color-secondary-container));
-    --_fg: var(--_here-fg, var(--md-sys-color-on-secondary-container));
-    --_weight: var(--_here-w, var(--md-sys-typescale-label-large-weight));
+    --_bg: var(--md-sys-color-secondary-container);
+    --_fg: var(--md-sys-color-on-secondary-container);
   }
   /* one filled selection per screen (decision 0066): on a docs page the sidebar's page wears the fill; the header's
      section and "On This Page" say where you are more quietly: a neutral fill and the content color, heavier text */
-  .s4-toc,
-  :where(.s4-site-header:has(~ .s4-docs-nav, ~ * .s4-docs-nav)) .s4-site-nav {
-    --_here: var(--md-sys-color-surface-container-high);
-    --_here-fg: var(--md-sys-color-on-surface);
-    --_here-w: var(--md-sys-typescale-emphasized-label-large-weight);
+  :is(.s4-toc.s4-toc, :where(.s4-site-header:has(~ .s4-docs-nav, ~ * .s4-docs-nav)) .s4-site-nav) [aria-current][data-variant="text"]:not([aria-current="false"]) {   /* no class at its end: an app's :has() would look at every button again (0138) */
+    --_bg: var(--md-sys-color-surface-container-high);
+    --_fg: var(--md-sys-color-on-surface);
+    --_weight: var(--md-sys-typescale-emphasized-label-large-weight);
   }
   .s4-site-actions { display: flex; flex: 0 1 auto; max-inline-size: 100%; align-items: center; gap: var(--s4-space-2); min-inline-size: 0; }
   .s4-site-menu-button { display: none; }
@@ -10623,7 +10595,7 @@
 
   .s4-text-field-affix {
     grid-row: 2;
-    color: var(--_affix, var(--md-sys-color-on-surface-variant));
+    color: var(--_icon-color);
     font-family: var(--md-sys-typescale-body-large-font);
     font-size: var(--md-sys-typescale-body-large-size);
     line-height: var(--md-sys-typescale-body-large-line-height);
@@ -10707,7 +10679,7 @@
     --_label: color-mix(in srgb, var(--md-sys-color-on-surface) calc(var(--md-sys-state-disabled-content-opacity) * 100%), transparent);
     --_icon-color: var(--_label);
     --_supporting: var(--_label);
-    --_affix: var(--_label);
+
     color: var(--_label);
     cursor: default;
   }
@@ -10732,7 +10704,6 @@
     position: fixed;
     inset: auto;
     margin: 0;
-    box-sizing: border-box;
     max-width: calc(100vw - 2 * var(--s4-space-2));
     overflow: auto;
     overscroll-behavior: contain;
@@ -11051,7 +11022,6 @@
     font: inherit;
     text-align: center;
     cursor: pointer;
-    -webkit-tap-highlight-color: transparent;
     transition: background-color var(--s4-motion-state), color var(--s4-motion-state);
   }
   .s4-upload-zone::before {
@@ -11300,7 +11270,6 @@
     block-size: var(--s4-size-touch-target);
     border-radius: min(calc(var(--s4-size-touch-target) / 2), var(--s4-shape-control));
     cursor: pointer;
-    -webkit-tap-highlight-color: transparent;
   }
   .s4-rating-star:first-child { margin-inline-start: calc((var(--s4-size-touch-target) - var(--_size)) / -2); }   /* the first star lines up with the label */
   .s4-rating-star > input { position: absolute; inset: 0; z-index: 1; inline-size: 100%; block-size: 100%; margin: 0; opacity: 0; cursor: inherit; }
@@ -11357,7 +11326,6 @@
     margin-inline-start: var(--s4-space-1);
     vertical-align: -0.125em;
     background: var(--s4-color-success);
-    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.4l3 3 6-6.6' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
     mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.4l3 3 6-6.6' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
   }
 
@@ -11381,7 +11349,6 @@
     inline-size: 1em;
     block-size: 1em;
     background: var(--s4-color-success);
-    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.4l3 3 6-6.6' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
     mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.4l3 3 6-6.6' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
   }
 }
@@ -11440,7 +11407,6 @@
 
     position: fixed;
     inset: auto;
-    box-sizing: border-box;
     width: calc(var(--_cell) * 7 + var(--_pad) * 2);
     min-width: calc(var(--s4-space-10) * 7 + var(--s4-space-6));
     max-width: calc(100vw - 2 * var(--s4-space-4));
@@ -11462,7 +11428,6 @@
     flex-direction: column;
     gap: var(--s4-space-1);
     user-select: none;
-    -webkit-tap-highlight-color: transparent;
   }
   .s4-date-picker:popover-open, .s4-date-picker[data-open] { display: flex; }
 
@@ -11654,7 +11619,6 @@
     letter-spacing: var(--md-sys-typescale-body-large-tracking);
     cursor: pointer;
     user-select: none;
-    -webkit-tap-highlight-color: transparent;
     vertical-align: middle;
   }
   .s4-switch > input {
@@ -11800,7 +11764,6 @@
     letter-spacing: var(--md-sys-typescale-body-large-tracking);
     cursor: pointer;
     user-select: none;
-    -webkit-tap-highlight-color: transparent;
     vertical-align: middle;
   }
   /* 48dp touch target around the 40dp control */
@@ -12228,7 +12191,6 @@
     min-width: calc(var(--s4-space-16) * 2);
     height: var(--s4-size-touch-target);
     touch-action: pan-y;
-    -webkit-tap-highlight-color: transparent;
   }
   .s4-slider:dir(rtl) { --_dir: -1; --_to: left; }
   /* two bars in a clip, placed by transform (0093) */
@@ -12291,7 +12253,6 @@
       linear-gradient(to var(--_to), var(--_handle) calc(var(--_hx) - var(--_cut)), transparent 0, transparent calc(var(--_hx) + var(--_cut)), var(--_handle) 0),
       linear-gradient(to var(--_to), transparent calc(var(--_p) / 2), var(--_handle) 0, var(--_handle) calc(100% - var(--_p) / 2), transparent 0);
     mask-composite: intersect;
-    -webkit-mask-composite: source-in;
     background: linear-gradient(to var(--_to), var(--_stop-on-active) var(--_hx), var(--_stop-on-inactive) 0);
   }
   /* the thumb: slider-wide, placed by transform; the handle sits on its inline-end edge */
@@ -12358,7 +12319,6 @@
   }
   /* the exact-value field: medium corners (0024), filled */
   .s4-slider-head > :is(input[type="number"], input[inputmode]) {
-    box-sizing: border-box;
     inline-size: calc(var(--s4-space-16) * 2);
     min-block-size: var(--s4-space-10);
     padding: 0 var(--s4-space-3);
@@ -12385,7 +12345,6 @@
     left: 50%;
     bottom: calc(100% + var(--s4-space-2));
     isolation: isolate;
-    box-sizing: border-box;
     color: var(--md-sys-color-on-surface);
     font-variant-numeric: tabular-nums;
     text-align: center;
@@ -12635,7 +12594,6 @@
     position: fixed;
     inset: auto;
     margin: 0;
-    box-sizing: border-box;
     inline-size: min(calc(var(--s4-size-touch-target) * 4 + var(--s4-space-2) * 3 + var(--s4-space-4) * 2), calc(100vw - 2 * var(--s4-space-2)));
     padding: var(--s4-space-2) var(--s4-space-4) var(--s4-space-4);
     border: 0;
@@ -12655,7 +12613,6 @@
   }
   /* the hue slider: the spectrum as its track, a bar for its handle (like the slider's) */
   .s4-color-field-hue {
-    -webkit-appearance: none;
     appearance: none;
     inline-size: 100%;
     block-size: var(--s4-size-touch-target);
@@ -12820,7 +12777,6 @@
     flex: none;
     align-items: center;
     justify-content: center;
-    box-sizing: border-box;
     min-width: var(--_h);
     height: var(--_h);
     padding: 0 var(--s4-space-1);
@@ -12890,7 +12846,6 @@
     flex: none;
     align-items: center;
     gap: var(--s4-space-1);
-    box-sizing: border-box;
     block-size: max-content;
     min-block-size: var(--s4-space-6);
     max-width: 100%;
@@ -12980,7 +12935,6 @@
 
     position: relative;
     display: block;
-    box-sizing: border-box;
     width: 100%;
     height: var(--_thickness);
     border-radius: var(--md-sys-shape-corner-full);
@@ -13702,7 +13656,6 @@
     justify-content: center;
     gap: var(--s4-space-2);
     inline-size: fit-content;
-    box-sizing: border-box;
     border: 0;   /* a <button>: no browser outset border (decision 0023, nothing outlined) */
     background: var(--md-sys-color-surface-container);
     color: var(--md-sys-color-on-surface);
@@ -13732,7 +13685,6 @@
     display: inline-flex;
     align-items: center;
     gap: var(--s4-space-2);
-    box-sizing: border-box;
     max-inline-size: calc(100% - 2 * var(--s4-space-3));
     min-block-size: calc(var(--s4-space-8) + var(--s4-space-1));
     padding-inline: var(--s4-space-3);
@@ -13754,7 +13706,6 @@
     display: flex;
     align-items: center;
     gap: var(--s4-space-1);
-    box-sizing: border-box;
     min-block-size: var(--s4-size-touch-target);
     padding-inline: var(--s4-space-1) var(--s4-space-4);
     border-radius: var(--md-sys-shape-corner-full);
@@ -13821,7 +13772,6 @@
     inset-inline-end: calc(var(--_w) + var(--s4-space-2));
     inset-block-start: var(--_y, 50%);
     translate: 0 -50%;
-    box-sizing: border-box;
     background: var(--md-sys-color-surface-container);
     color: var(--md-sys-color-on-surface);
     text-align: center;
@@ -13947,11 +13897,8 @@
   /* IN A PICKED ROW (0141): what stands on a pick reads in the pick's words. Off glass the quiet words are the strong ones; on
      glass, where the pick is the inverted neutral, the roles below turn over with it, so a key, a status, a link or a button in
      the row is drawn for the fill it is really on (GitHub #44: the palette's shortcut was 1.00:1 in dark). */
-  :where(.s4-list-item:is([aria-selected="true"], [aria-current]:not([aria-current="false"])), .s4-list > li:is([aria-selected="true"], [aria-current]:not([aria-current="false"])) > .s4-list-item, [data-selectable] > [data-picked], .s4-tree-item[aria-selected="true"] > .s4-tree-row, .s4-menu-item[aria-checked="true"]:not([data-check]), .s4-combobox-option[aria-selected="true"], tr:is([data-picked], :has(> [data-check] input:checked))) { --md-sys-color-on-surface-variant: var(--md-sys-color-on-surface); }
-  :where(.s4-list-item:is([aria-selected="true"], [aria-current]:not([aria-current="false"])), .s4-list > li:is([aria-selected="true"], [aria-current]:not([aria-current="false"])) > .s4-list-item, [data-selectable] > [data-picked], .s4-tree-item[aria-selected="true"] > .s4-tree-row, .s4-menu-item[aria-checked="true"]:not([data-check]), .s4-combobox-option[aria-selected="true"], tr[data-picked]) :where(a[href]:not([class*="s4-"]), .s4-button:is([data-variant="text"], [data-variant="elevated"])) { --_fg: var(--md-sys-color-on-surface); color: var(--_fg); }
-  /* the same in a row checked with no script: the row says it and its links and buttons read it, or fall back to their own layer's color (0138) */
-  :where(tr:has(> [data-check] input:checked)) { --_link: var(--md-sys-color-on-surface); }
-  :where(.s4-table td) :where(a[href]:not([class*="s4-"]), .s4-button:is([data-variant="text"], [data-variant="elevated"])) { --_fg: var(--_link, revert-layer); color: var(--_link, revert-layer); }
+  :where(.s4-list-item:is([aria-selected="true"], [aria-current]:not([aria-current="false"])), .s4-list > li:is([aria-selected="true"], [aria-current]:not([aria-current="false"])) > .s4-list-item, [data-selectable] > [data-picked], .s4-tree-item[aria-selected="true"] > .s4-tree-row, .s4-menu-item[aria-checked="true"]:not([data-check]), .s4-combobox-option[aria-selected="true"], tr:is([data-picked], [aria-selected="true"])) { --md-sys-color-on-surface-variant: var(--md-sys-color-on-surface); }
+  :where(.s4-list-item:is([aria-selected="true"], [aria-current]:not([aria-current="false"])), .s4-list > li:is([aria-selected="true"], [aria-current]:not([aria-current="false"])) > .s4-list-item, [data-selectable] > [data-picked], .s4-tree-item[aria-selected="true"] > .s4-tree-row, .s4-menu-item[aria-checked="true"]:not([data-check]), .s4-combobox-option[aria-selected="true"], tr:is([data-picked], [aria-selected="true"])) :where(a[href]:not([class*="s4-"]), .s4-button:is([data-variant="text"], [data-variant="elevated"])) { --_fg: var(--md-sys-color-on-surface); color: var(--_fg); }
   /* ITEMS ON GLASS (0043, replaces 0015): a filled thing on glass is a tint, never an opaque patch; check-glass proves each. */
   :where(.s4-glass:not([data-glass-scope="self"]),
          .s4-top-app-bar[data-scrolled],
@@ -13967,7 +13914,7 @@
          .s4-rich-tooltip,
          .s4-tooltip,
          .s4-snackbar, .s4-selection-bar, .s4-jump-pill, .s4-media-chip, .s4-media-bar, .s4-index-bubble, .s4-chart-tip,
-         :where(.s4-glass:not([data-glass-scope="self"]), .s4-top-app-bar[data-scrolled], .s4-site-header[data-scrolled], .s4-site-panel[data-open], .s4-nav-bar, .s4-nav-rail:is([data-modal], [data-overlay]), .s4-toolbar, .s4-menu, .s4-dialog, .s4-bottom-sheet, .s4-side-sheet, .s4-rich-tooltip, .s4-tooltip, .s4-snackbar, .s4-selection-bar, .s4-jump-pill, .s4-media-chip, .s4-media-bar, .s4-index-bubble, .s4-chart-tip) :where(.s4-list-item:is([aria-selected="true"], [aria-current]:not([aria-current="false"])), .s4-list > li:is([aria-selected="true"], [aria-current]:not([aria-current="false"])) > .s4-list-item, [data-selectable] > [data-picked], .s4-tree-item[aria-selected="true"] > .s4-tree-row, .s4-menu-item[aria-checked="true"]:not([data-check]), .s4-combobox-option[aria-selected="true"], tr:is([data-picked], :has(> [data-check] input:checked)))) {
+         :where(.s4-glass:not([data-glass-scope="self"]), .s4-top-app-bar[data-scrolled], .s4-site-header[data-scrolled], .s4-site-panel[data-open], .s4-nav-bar, .s4-nav-rail:is([data-modal], [data-overlay]), .s4-toolbar, .s4-menu, .s4-dialog, .s4-bottom-sheet, .s4-side-sheet, .s4-rich-tooltip, .s4-tooltip, .s4-snackbar, .s4-selection-bar, .s4-jump-pill, .s4-media-chip, .s4-media-bar, .s4-index-bubble, .s4-chart-tip) :where(.s4-list-item:is([aria-selected="true"], [aria-current]:not([aria-current="false"])), .s4-list > li:is([aria-selected="true"], [aria-current]:not([aria-current="false"])) > .s4-list-item, [data-selectable] > [data-picked], .s4-tree-item[aria-selected="true"] > .s4-tree-row, .s4-menu-item[aria-checked="true"]:not([data-check]), .s4-combobox-option[aria-selected="true"], tr:is([data-picked], [aria-selected="true"]))) {
     --md-sys-color-on-surface-variant: var(--md-sys-color-on-surface);
     --_fill: color-mix(in srgb, var(--md-sys-color-on-surface) calc(var(--s4-glass-fill-opacity) * 100%), transparent);
     --md-sys-color-surface-container-lowest: var(--_fill);
@@ -13980,7 +13927,7 @@
     --_pick: var(--md-sys-color-inverse-surface);   /* a row you pick on glass is solid, the inverted neutral, its words --_pick-on (0125) */
     --_pick-on: var(--md-sys-color-inverse-on-surface);
   }
-  :where(.s4-glass:not([data-glass-scope="self"]), .s4-top-app-bar[data-scrolled], .s4-site-header[data-scrolled], .s4-site-panel[data-open], .s4-nav-bar, .s4-nav-rail:is([data-modal], [data-overlay]), .s4-toolbar, .s4-menu, .s4-dialog, .s4-bottom-sheet, .s4-side-sheet, .s4-rich-tooltip, .s4-tooltip, .s4-snackbar, .s4-selection-bar, .s4-jump-pill, .s4-media-chip, .s4-media-bar, .s4-index-bubble, .s4-chart-tip) :where(.s4-list-item:is([aria-selected="true"], [aria-current]:not([aria-current="false"])), .s4-list > li:is([aria-selected="true"], [aria-current]:not([aria-current="false"])) > .s4-list-item, [data-selectable] > [data-picked], .s4-tree-item[aria-selected="true"] > .s4-tree-row, .s4-menu-item[aria-checked="true"]:not([data-check]), .s4-combobox-option[aria-selected="true"], tr:is([data-picked], :has(> [data-check] input:checked))) {
+  :where(.s4-glass:not([data-glass-scope="self"]), .s4-top-app-bar[data-scrolled], .s4-site-header[data-scrolled], .s4-site-panel[data-open], .s4-nav-bar, .s4-nav-rail:is([data-modal], [data-overlay]), .s4-toolbar, .s4-menu, .s4-dialog, .s4-bottom-sheet, .s4-side-sheet, .s4-rich-tooltip, .s4-tooltip, .s4-snackbar, .s4-selection-bar, .s4-jump-pill, .s4-media-chip, .s4-media-bar, .s4-index-bubble, .s4-chart-tip) :where(.s4-list-item:is([aria-selected="true"], [aria-current]:not([aria-current="false"])), .s4-list > li:is([aria-selected="true"], [aria-current]:not([aria-current="false"])) > .s4-list-item, [data-selectable] > [data-picked], .s4-tree-item[aria-selected="true"] > .s4-tree-row, .s4-menu-item[aria-checked="true"]:not([data-check]), .s4-combobox-option[aria-selected="true"], tr:is([data-picked], [aria-selected="true"])) {
     --md-sys-color-on-surface: var(--_pick-on);
     --md-sys-color-primary: var(--_pick-on);
     --md-sys-color-on-primary: var(--_pick);
@@ -14067,7 +14014,7 @@
      Each is at least its height and grows with its words (never a fixed height). The way in is one Emerge out of the cause and the
      way back the same tokens; the words never scale (0091). */
   :where(.s4-tooltip, .s4-slider-label, .s4-index-bubble, .s4-jump-pill, .s4-chart-tip) {
-    box-sizing: border-box; border-radius: var(--md-sys-shape-corner-full); padding: 0 var(--s4-space-3);
+    border-radius: var(--md-sys-shape-corner-full); padding: 0 var(--s4-space-3);
     font-family: var(--md-sys-typescale-label-large-font); font-size: var(--md-sys-typescale-label-large-size);
     line-height: var(--md-sys-typescale-label-large-line-height); letter-spacing: var(--md-sys-typescale-label-large-tracking);
     font-weight: var(--md-sys-typescale-label-large-weight);

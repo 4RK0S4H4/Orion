@@ -113,7 +113,6 @@
       background: none;
       cursor: col-resize;
       touch-action: none;
-      -webkit-tap-highlight-color: transparent;
     }
     /* a wider place to grab than the gap itself */
     .s4-split-grip::after { content: ""; position: absolute; inset-block: 0; inset-inline: calc(var(--s4-space-2) * -1); }

@@ -126,17 +126,15 @@
   /* navigation links are text buttons in the content color; the current page is the selection fill */
   :is(.s4-site-nav, .s4-site-menu, .s4-docs-nav, .s4-toc) .s4-button[data-variant="text"] { --_fg: var(--md-sys-color-on-surface-variant); }
   :is(.s4-site-nav, .s4-site-menu, .s4-docs-nav, .s4-toc) .s4-button[data-variant="text"]:is([aria-current]:not([aria-current="false"])) {
-    --_bg: var(--_here, var(--md-sys-color-secondary-container));
-    --_fg: var(--_here-fg, var(--md-sys-color-on-secondary-container));
-    --_weight: var(--_here-w, var(--md-sys-typescale-label-large-weight));
+    --_bg: var(--md-sys-color-secondary-container);
+    --_fg: var(--md-sys-color-on-secondary-container);
   }
   /* one filled selection per screen (decision 0066): on a docs page the sidebar's page wears the fill; the header's
      section and "On This Page" say where you are more quietly: a neutral fill and the content color, heavier text */
-  .s4-toc,
-  :where(.s4-site-header:has(~ .s4-docs-nav, ~ * .s4-docs-nav)) .s4-site-nav {
-    --_here: var(--md-sys-color-surface-container-high);
-    --_here-fg: var(--md-sys-color-on-surface);
-    --_here-w: var(--md-sys-typescale-emphasized-label-large-weight);
+  :is(.s4-toc.s4-toc, :where(.s4-site-header:has(~ .s4-docs-nav, ~ * .s4-docs-nav)) .s4-site-nav) [aria-current][data-variant="text"]:not([aria-current="false"]) {   /* no class at its end: an app's :has() would look at every button again (0138) */
+    --_bg: var(--md-sys-color-surface-container-high);
+    --_fg: var(--md-sys-color-on-surface);
+    --_weight: var(--md-sys-typescale-emphasized-label-large-weight);
   }
   .s4-site-actions { display: flex; flex: 0 1 auto; max-inline-size: 100%; align-items: center; gap: var(--s4-space-2); min-inline-size: 0; }
   .s4-site-menu-button { display: none; }

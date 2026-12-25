@@ -148,7 +148,7 @@
 
   .s4-text-field-affix {
     grid-row: 2;
-    color: var(--_affix, var(--md-sys-color-on-surface-variant));
+    color: var(--_icon-color);
     font-family: var(--md-sys-typescale-body-large-font);
     font-size: var(--md-sys-typescale-body-large-size);
     line-height: var(--md-sys-typescale-body-large-line-height);
@@ -232,7 +232,7 @@
     --_label: color-mix(in srgb, var(--md-sys-color-on-surface) calc(var(--md-sys-state-disabled-content-opacity) * 100%), transparent);
     --_icon-color: var(--_label);
     --_supporting: var(--_label);
-    --_affix: var(--_label);
+
     color: var(--_label);
     cursor: default;
   }

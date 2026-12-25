@@ -38,7 +38,6 @@
     isolation: isolate;
     display: grid;
     place-items: center;
-    box-sizing: border-box;
     inline-size: 100%;
     block-size: var(--_cell);
     margin: 0;
@@ -51,7 +50,6 @@
     line-height: var(--md-sys-typescale-body-medium-line-height);
     font-variant-numeric: tabular-nums;
     cursor: pointer;
-    -webkit-tap-highlight-color: transparent;
     touch-action: manipulation;
   }
   /* the band (data-run: banded days, every day of a week) */

@@ -31,7 +31,6 @@
 
     position: relative;
     display: block;
-    box-sizing: border-box;
     width: 100%;
     height: var(--_thickness);
     border-radius: var(--md-sys-shape-corner-full);

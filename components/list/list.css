@@ -45,7 +45,6 @@
     flex-wrap: wrap;
     align-items: center;
     gap: var(--s4-space-2) var(--s4-space-4);
-    box-sizing: border-box;
     width: 100%;
     min-width: 0;
     min-height: var(--_h);
@@ -258,6 +257,8 @@
   .s4-list:is([data-style="segmented"], :where([data-lists="segmented"] .s4-list:not([data-style]))) .s4-list-item {
     --_bg: var(--s4-list-segment-color, var(--s4-row-fill, var(--md-sys-color-surface-container-low)));
     --_radius: var(--s4-shape-list-segment);
+    border-end-start-radius: var(--_end, var(--_radius));
+    border-end-end-radius: var(--_end, var(--_radius));
     padding-inline: var(--s4-space-4);
   }
   /* each run of items between subheaders is one group with outer corners */
@@ -266,7 +267,6 @@
     border-start-end-radius: var(--s4-shape-list-group);
   }
   .s4-list:is([data-style="segmented"], :where([data-lists="segmented"] .s4-list:not([data-style]))) > li:is(:last-child, :has(+ .s4-list-subheader)) { --_end: var(--s4-shape-list-group); }
-  .s4-list:is([data-style="segmented"], :where([data-lists="segmented"] .s4-list:not([data-style]))) > li > .s4-list-item { border-end-start-radius: var(--_end, var(--_radius)); border-end-end-radius: var(--_end, var(--_radius)); }
   .s4-list:is([data-style="segmented"], :where([data-lists="segmented"] .s4-list:not([data-style]))) > .s4-list-subheader { padding-inline: var(--s4-space-4); }
   .s4-list:is([data-style="segmented"], :where([data-lists="segmented"] .s4-list:not([data-style]))) > .s4-list-subheader:not(:first-child) { margin-block-start: var(--s4-space-4); }
 

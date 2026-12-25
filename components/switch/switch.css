@@ -23,7 +23,6 @@
     letter-spacing: var(--md-sys-typescale-body-large-tracking);
     cursor: pointer;
     user-select: none;
-    -webkit-tap-highlight-color: transparent;
     vertical-align: middle;
   }
   .s4-switch > input {

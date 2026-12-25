@@ -27,7 +27,6 @@
     position: fixed;
     inset: auto;
     margin: 0;
-    box-sizing: border-box;
     inline-size: min(calc(var(--s4-size-touch-target) * 4 + var(--s4-space-2) * 3 + var(--s4-space-4) * 2), calc(100vw - 2 * var(--s4-space-2)));
     padding: var(--s4-space-2) var(--s4-space-4) var(--s4-space-4);
     border: 0;
@@ -47,7 +46,6 @@
   }
   /* the hue slider: the spectrum as its track, a bar for its handle (like the slider's) */
   .s4-color-field-hue {
-    -webkit-appearance: none;
     appearance: none;
     inline-size: 100%;
     block-size: var(--s4-size-touch-target);
