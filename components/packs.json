@@ -152,8 +152,7 @@
     "s4-palette-noicon",
     "s4-palette-search",
     "s4-titlebar-spacer",
-    "s4-titlebar-title",
-    "s4-window-control"
+    "s4-titlebar-title"
    ],
    "attrs": [
     "data-cmd",
@@ -509,7 +508,6 @@
     "s4-chart-over",
     "s4-chart-plot",
     "s4-chart-point",
-    "s4-chart-probe",
     "s4-chart-range",
     "s4-chart-range-custom",
     "s4-chart-ref",
@@ -520,7 +518,6 @@
     "s4-chart-tip",
     "s4-chart-title",
     "s4-chart-toggle",
-    "s4-chart-track",
     "s4-chart-uncover",
     "s4-chart-value"
    ],

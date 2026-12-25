@@ -101,7 +101,8 @@ stale: fix this page. Where this page and the code disagree, see [Discrepancies]
 - Status colors are fixed tokens, not seed roles: `--s4-color-success`, `-warning`, `-info` (each with a `-container`)
   and `--s4-color-badge`. [0043]
 - A status is a tint, never a loud fill: no more than 2:1 from its surface; accent tones are washes; only the state that
-  needs action now is warm. [0065]
+  needs action now is warm. [0065] In progress is `primary` (in Mono the fixed blue, where a wash is gray), done `success`;
+  `secondary` and `tertiary` are for kinds of things. [0141]
 - Kinds of things take `--s4-category-1…6`, always named in words too; drawings of real objects take the fixed roles;
   seams `--s4-space-hairline` (2px). [0060]
 - Charts wear `--s4-series-1…6`: the accent, then five colors the color kit finds from the
@@ -148,8 +149,11 @@ stale: fix this page. Where this page and the code disagree, see [Discrepancies]
     `primary` and the current page `inverse-surface`, as before. `check:accent` holds 1.5:1 from a pick and from the filled
     button and 3:1 from a page or pane in every mode (the old `primary-container` pill fails) and 3:1 from the nav bar's glass
     over white and black in light and dark (#a1a1a1 fails); the page checker fails, in
-    Mono, a current destination, step or page under 1.5:1 from either (`bad-mono-place.html`). Standalone pressed toggles
-    (the lab's question 2) are still open: unchanged.
+    Mono, a current destination, step or page under 1.5:1 from either (`bad-mono-place.html`). A pressed toggle is a pick: in
+    Mono every variant of a button or icon button takes the inverted neutral, `text` and the bare icon included; with a seed the
+    variant's own colors stay. [0141]
+  - **Everything on a picked row reads in the pick's words** [0141]: a shortcut key, a link, a status, a quiet line. The page
+    checker reads every child with text (`bad-pick-child.html`).
   - The open row beside its detail and the picked day beside its pane are neutral; `data-split-open` rows wear the rows'
     strong neutral (0124). Under 840 a list beside a closed detail shows no resting selection. [0070, 0085, 0124]
   - In any region (rail, pane, card, header) at most one accent selection fill and one filled main action; other
@@ -581,7 +585,9 @@ Do, then offer Undo, instead of "Are you sure?".
 
 ### Layers: dialogs, questions, panels
 - **A dialog only asks a question the app cannot go on without** (delete for good, leave unsaved work, a permission), with
-  two or three named answers: Cancel tonal, a destructive answer tonal `error`. Never one answer, never a form. [0064]
+  two or three named answers. Never one answer, never a form. [0064] **The safe answer is neutral whatever the accent; a
+  destructive answer is the one filled answer, in the error color** (write it `tonal` + `error`: Orion fills it, and leaves it
+  pale beside a filled Save). The page checker fails either (`bad-question-answers.html`). [0141]
   In a form, an expand or a floating panel, Cancel is `text` beside the filled main action (what every template writes);
   whatever opens a destructive question is tonal `error` too, never a filled red button (round 139). [0064, 0066]
 - **A question a button asked hangs from that button** from 600 wide: a small floating glass card aligned like a menu
@@ -613,6 +619,11 @@ Do, then offer Undo, instead of "Are you sure?".
 
 ### Back
 - Back restores the view's scroll and focuses what opened the page. Back and Forward change the screen. [0065, 0076]
+- **The last call wins.** An app's views and pages are one stage with one change running at a time: a click on the
+  navigation, `S4.app.go`, `S4.pages.open` or Back takes over from a change still running, from where it stands. Once it
+  settles the screen, its title, the highlight, the address and the focus agree. A click on the highlighted item puts its
+  view back if another one shows. `S4.app.go` writes the address itself, also for a view with no navigation item. The
+  address of a page names its view, and going back to an entry brings back its own page and id. `test:navigate`. [0141]
 - **Back or Forward with a layer open** (dialog, palette, modal or tool panel) closes the topmost one as Cancel and nothing
   else; the address and the view stay. A layer never adds a history entry. Built once in `dialog.js` for every layer
   opened through `S4.dialog`, `S4.sheet`, `S4.palette`. [0089]
@@ -705,7 +716,8 @@ Do, then offer Undo, instead of "Are you sure?".
   today the one filled day, a tapped day a neutral selection; a band does not show on a week. **Picking a day** is
   `.s4-month[data-pick]`: a tapped day stays picked, in the inverted neutral of a picked chip (`inverse-surface`), never the
   accent; `data-disabled` (dates), `data-disabled-days` (weekdays) and a full-date `data-min`/`data-max` dim the days that
-  can't be picked (`aria-disabled`, a tap does nothing); in Mono its today takes the where-you-are gray (0130). [0133] A picture that may be missing
+  can't be picked (`aria-disabled`, a tap does nothing). [0133] **One solid disc a month:** while another day is picked today is
+  a pale wash of the accent under a bold number (with nothing picked it is solid, in Mono the where-you-are gray). [0141] A picture that may be missing
   or fail is a frame with `data-fallback` (inputs pack) holding the `img` and one quiet tile (`on-surface` 8%, an icon, a word
   where there is room); the photo fades in with State once loaded.
 - `.s4-meter` is a labelled track; `.s4-board` is lanes of cards (Alt+arrows, add in place, never drag-only). [0063]
@@ -923,15 +935,15 @@ Do, then offer Undo, instead of "Are you sure?".
 - F6 / Shift+F6 (and Ctrl+F6) move between regions (menu bar, rail, main, inspector, status bar), each to what last had
   focus in it (`desktop.js`, `S4.desktop.regions()`). [0084]
 
-### Window controls [0072, 0074, 0077, 0079, 0086]
+### Window controls [0072, 0074, 0077, 0079, 0086, 0141]
 - Only in a frameless Windows or Linux shell, never beside the system's own buttons.
 - Full cells like Windows': 46 wide (`--s4-size-window-control`), the bar's height, no gap to the window's top and end
   edges, so the corner pixel hits Close; mirrored to the start in right-to-left.
-- Marks: Orion's Line Duotone icons `window-minimize`, `window-maximize`, `window-restore`, `window-close`, written in by
-  `desktop.js`, spanning 10px (`--s4-size-window-control-icon`) with a 1px stroke (`--s4-size-window-control-stroke`);
-  second tone `--s4-window-control-tone` (0.65). Restore while maximized. A script names an icon whole, never
+- Marks: `window-minimize`, `window-maximize`, `window-restore`, `window-close`, written in by
+  `desktop.js`, spanning 10px (`--s4-size-window-control-icon`) with a 1px stroke (`--s4-size-window-control-stroke`), in one
+  tone; the straight ones are drawn as lines on whole pixels, crisp at 100%. [0141] Restore while maximized. A script names an icon whole, never
   `'window-' + action`. [0081]
-- Hover and press: a firm 8 layer inset 4 on every side, so Close's is as far from the top edge as from the end edge;
+- Hover and press: a firm 8 layer inset 4, as tall as in the plain bar also in the unified one (wider than tall), so Close's is as far from the top edge as from the end edge;
   Close's outer corner is the window's corner (`--s4-window-corner`) minus 4. A state layer fades with opacity, never by
   animating its color.
 - Close hovers in Windows' red `--s4-color-window-close` (#c42b1c) with `--s4-color-on-window-close` in both modes, a step
@@ -975,9 +987,14 @@ Do, then offer Undo, instead of "Are you sure?".
 - **A word is never split to fit a box** outside those places: wrap between words, move under, scroll inside a wrap, or
   scale. Trailing, meta and status text wraps and is not a truncation place. No sideways page scroll at 320 wide with text
   at 200%. [0073]
+- **A number is never split while there is room for it** [0141]: `.s4-num`, `.s4-amount` and a stat's value keep their column as
+  wide as they are and the row wraps; a unit is bound with a no-break space. Proof: `test:reach`'s `figures` pass, 320 to 1920.
+- **What has the keyboard focus is never under a bar** (scroll padding, and `app.js` for what floats); **in a window under 360
+  tall, a page at 400% zoom, the bars scroll away with the page.** [0141]
 - A button, link, tab, chip or day whose content (not its `::after` hit area) sticks out of its box fails. [0073]
 - **Forced colors**: controls and fields get a system-color border; checkboxes and radios stay visible; glass gets a real
-  border. [0058]
+  border. [0058] A selected part is `Highlight` with `HighlightText` and `forced-color-adjust: none` (the browser's plate hid the
+  words without it); a bar shows its value. [0141]
 - Contrast: WCAG AA as rendered (text 4.5:1, controls and their boundaries 3:1); the glass guarantee (§6). [0004, 0044]
 - `data-dense` maps keep WCAG 2.5.8 spacing (§5). [0063]
 
@@ -1135,15 +1152,15 @@ purpose. Everything below lives in `base.css` (core, site and tokens bundles) un
   |---|---|
   | Site | css 44, js 30, font 70, icons 12, total 150 |
   | App core | css 44, js 40 (in use 41.0 and 36.6 since the extras pack took six components out, 0122; was 44.0 and 39.9) |
-  | Packs | data 36 (35.2; 43.2 while it drew charts and code, 0140), commands 12, desktop 13, direct 10, inputs 35, sitekit 10, copy 8 [0099], fit 1 [0109], imagecolor 3.5 [0108], charts 21 (20.1: the one drawer, and the forms 0140 lists), spark 1.5, code 5 [0140], extras 9.4 [0122] |
+  | Packs | data 36 (34.1; 41.6 while it drew charts and code, 0140), commands 12, desktop 13, direct 10, inputs 35, sitekit 10, copy 8 [0099], fit 1 [0109], imagecolor 3.5 [0108], charts 19.5 (18.5: the one drawer, and the forms 0140 lists), spark 1.5, code 5 [0140], extras 9.4 [0122] |
   | Lean template | 170; app icons 28; app font 118 |
   | Tokens-only / input script | css 17 / 0.5 |
-  | Full bundle | css 69.3, js 143 (136.9 until the charts pack's new forms, 0140; 68/130 until the charts pack, 0118; 67/127 until the fit and imagecolor packs, 0108, 0109; 66/124 until the copy pack, 0099); a full page transfers at most 355 KB (345 until the charts pack, 340 until fit and imagecolor) |
+  | Full bundle | css 69.3, js 136.9 (68/130 until the charts pack, 0118; 67/127 until the fit and imagecolor packs, 0108, 0109; 66/124 until the copy pack, 0099); a full page transfers at most 355 KB (345 until the charts pack, 340 until fit and imagecolor) |
 
 - **One fetch per file**: the build stamps the `@font-face` URL with the font's `?v=`; `npm run test:network` fails a file
   fetched twice, a failed request, or a transfer over budget. [0081]
 
-### Speed [0116, 0126]
+### Speed [0116, 0126, 0138]
 
 - **A loop never lays out the page.** An animation that runs on its own (a loading bar, a spinner, a sheen) moves transform,
   opacity or a clip, never a position, size or edge: the indeterminate linear progress clips its bars (it laid the page out
@@ -1169,6 +1186,20 @@ purpose. Everything below lives in `base.css` (core, site and tokens bundles) un
   (`data-s4-input`, `data-s4-focus`), once when the person moves between keys and taps, never per tap, and `data-s4-modal`
   while a modal is open [0127]; no rule styles `<html>` or `<body>` itself by a `:has()` over the page (it puts every element
   under every `:has()` change; `check:motion` fails one, `tests/fixtures/bad-has-root.html`). [0126]
+- **A `:has()` is the last part of its rule**, on any container: once an app writes one `:has()` of its own on the shell,
+  Chromium styles again, at any change, every element any `x:has(…) y` rule ends in. The container sets a property and the part inside reads it; what one part needs alone is `initial` on the
+  others, never a registered property that does not inherit (Safari keeps the old value). A control's box reads its
+  input as a sibling (`input:checked ~ .s4-checkbox-box`), so the input comes first in the markup. Parts a page holds few of may
+  stay. `check:motion` refuses the rest (`tests/fixtures/bad-has-container.html`, `bad-has-part.html`). Nothing animates a property on `<html>` or `<body>`. [0138]
+- **The shell names the view that shows**, `.s4-app[data-current="…"]` (`app.js`; also while a page is open over it, with
+  `data-sub`), for an app's rules by view; the page checker warns about `.s4-app:has(.s4-view…) .thing`. [0138]
+- **Table changes made together are drawn once**, at the end of the task; `t.now()` draws at once. What measures goes through
+  `S4.util.measure`, so every reading of a frame comes before every write. [0138]
+- **The focus is marked once a task** (`data-s4-focused`, the ring's fade), on the focused element and what it is in, up to three deep,
+  and no `:has()` reads the mark; the palette moves the focus once. [0138]
+- **A large app is held by `npm run test:desktop`** (CI job `speed`): elements styled again, style passes and forced layouts for 15
+  everyday actions in a made-up app of 8,300 elements (`tests/fixtures/bench-desktop.html`), as counts, never times. The app has
+  `:has()` rules of its own, as real ones do; with `?bad` it must go over. [0138]
 - **Held by `npm run test:speed`** (CI job `speed`, which `pages` and `browsers` wait on): per interaction, input to next paint
   and long tasks at 390 with a 6x slower CPU, in yardsticks of the machine's own speed, and style recalculations, elements
   restyled, forced layouts and layouts at rest at 390 with 4x, each at 1.75 times what it measured in round 130 (`MEASURED` in

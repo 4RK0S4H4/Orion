@@ -17,8 +17,9 @@
 @property --_s4-bar { syntax: "<color>"; inherits: false; initial-value: transparent; }
 
 @layer s4.base {
-  :where(*, *::before, *::after) { box-sizing: border-box; }
+  :where(*) { box-sizing: border-box; }   /* not ::before and ::after: a :where() cannot hold one, so it never reached them */
   :where(html) { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  :where(figure) { margin: 0; }   /* the browser's 40px sides (decision 0141); an article's keeps its room above and below */
   :where(body) {
     margin: 0;
     background: var(--md-sys-color-surface);
@@ -103,9 +104,12 @@
       :where(:root) { --_s4-bar-mix: 38%; }
       :where([data-contrast="high"]) { --_s4-bar-mix: 62%; }   /* high contrast: the firm paint whenever it shows */
       @media (prefers-contrast: more) { :where(:root:not([data-contrast])) { --_s4-bar-mix: 62%; } }
-      :where(*) { transition: --_s4-bar var(--s4-motion-state); }   /* a scroller with a transition of its own shows it at once */
+      :where(:not(html)) { transition: --_s4-bar var(--s4-motion-state); }   /* a scroller with a transition of its own shows it at once */
+      /* the page's own pill reads <body> (Chromium looks there first), never <html>: the selection's tone hangs from the root, so a
+         paint fading on <html> styled the whole page again on every frame, at each scroll and each opening of a dialog
+         (GitHub #54, decision 0138) */
       /* what never scrolls (words, controls, rows and cells) is left out, so a pointer moving over a list changes nothing there */
-      :where(:is(:hover, [data-s4-scrolling]):not(a, button, span, label, input, img, svg, svg *, p, li, tr, td, th, h1, h2, h3, h4, h5, h6, b, i, em, strong, small)) { --_s4-bar: color-mix(in srgb, var(--md-sys-color-on-surface) var(--_s4-bar-mix), transparent); }
+      :where(:is(:hover, [data-s4-scrolling], [data-s4-scrolling] > body):not(html, a, button, span, label, input, img, svg, svg *, p, li, tr, td, th, h1, h2, h3, h4, h5, h6, b, i, em, strong, small)) { --_s4-bar: color-mix(in srgb, var(--md-sys-color-on-surface) var(--_s4-bar-mix), transparent); }
     }
     @supports (-webkit-app-region: drag) {
       :where(:not([data-scrollbar="system"], [data-scrollbar="system"] *))::-webkit-scrollbar { width: var(--s4-size-scrollbar); height: var(--s4-size-scrollbar); background: transparent; }
@@ -125,7 +129,8 @@
     /* Firefox: no shape to give (its thin bar, no arrows), only the paint, which fades the same way; firm whenever it shows,
        since Firefox cannot tell the pill from the pane under the pointer (3:1 under the pointer) */
     @supports not selector(::-webkit-scrollbar) {
-      :where(:root) { --_s4-bar-mix: 62%; }
+      :where(:root) { --_s4-bar-mix: 62%; transition: --_s4-bar var(--s4-motion-state); }
+      :where(html:is(:hover, [data-s4-scrolling])) { --_s4-bar: color-mix(in srgb, var(--md-sys-color-on-surface) var(--_s4-bar-mix), transparent); }   /* Firefox reads the page's bar from <html> */
       :where(:not([data-scrollbar="system"], [data-scrollbar="system"] *)) { scrollbar-width: thin; scrollbar-color: var(--_s4-bar) transparent; }
     }
   }
@@ -138,18 +143,20 @@
   /* Focus appears, nothing more (decision 0110, amending 0105): moving focus with the keyboard, the ring on the new control fades
      in from transparent to its full color in the State pattern (90ms), and the end state is the ring above (same color, width,
      offset and corners). Touch, a click, reduced motion, forced colors and apps without the input script (no data-s4-input) see
-     it at once. --_fi is the beat only while all that holds (unset, the animation is none); a ring a control draws on a part (a
-     checkbox's box, a field's box, a nav indicator, a table row's cells) takes the same `animation: s4-focus-in var(--_fi)`. */
+     it at once. A ring a control draws on a part (a checkbox's box, a field's box, a nav indicator, a table row's cells) takes the
+     same beat from --_fi, unset while it does not hold (the animation is then none). Both ask the focused element, or what
+     it is in (core.js marks three deep): data-s4-focused="key" or "pointer". Not <html>, where every switch between the mouse and the keys
+     styled the whole page again; and never through a :has(), which made every focus move wake an app's own (decision 0138) */
   @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
-    :root[data-s4-input="key"]:not([data-motion="reduced"]) { --_fi: var(--s4-motion-state); }
-    :where(:focus-visible) { animation: s4-focus-in var(--_fi); }
+    :where(:root:not([data-motion="reduced"]) [data-s4-focused="key"]:focus-visible) { animation: s4-focus-in var(--s4-motion-state); }
+    :where(:root:not([data-motion="reduced"])) :is(.s4-nav-item, .s4-tree-item, .s4-window-control, tr, .s4-checkbox, .s4-radio, .s4-switch, .s4-slider, .s4-rating-star, .s4-code-field, .s4-text-field, .s4-search, .s4-tag-input, .s4-composer, .s4-doc-tab, label.s4-list-item)[data-s4-focused="key"] { --_fi: var(--s4-motion-state); }
     @keyframes s4-focus-in { from { outline-color: transparent; } }
   }
   /* A container that takes focus only to hold the place (main, a view, a page, a dialog's own box: tabindex="-1" on anything
-     that is not a control) rings only while the person is on the keyboard (data-s4-input, core.js). A script's focus after a
+     that is not a control) rings only while the person is on the keyboard (data-s4-focused, core.js). A script's focus after a
      tap counts as :focus-visible in WebKit, and a ring round the whole screen is noise to someone who tapped (round 0061).
      Controls keep their rings whatever the input: this never matches a link, button, field or a role you act on. */
-  :where(:root:not([data-s4-input="key"])) [tabindex="-1"]:focus:not(a[href], button, input, select, textarea, summary, [contenteditable], [role="button"], [role="link"], [role="tab"], [role="menuitem"], [role="menuitemradio"], [role="menuitemcheckbox"], [role="option"], [role="treeitem"], [role="gridcell"], [role="row"], [role="checkbox"], [role="radio"], [role="switch"], [role="slider"], tr, td, th) {
+  [tabindex="-1"]:focus:where(:not([data-s4-focused="key"])):not(a[href], button, input, select, textarea, summary, [contenteditable], [role="button"], [role="link"], [role="tab"], [role^="menuitem"], [role="option"], [role="treeitem"], [role="gridcell"], [role="row"], [role="checkbox"], [role="radio"], [role="switch"], [role="slider"], tr, td, th) {
     outline: none;
   }
 
@@ -347,7 +354,7 @@
    the first navigation key brings it back. In s4.utilities so it beats a component's own ring. */
 @layer s4.utilities {
   @media (forced-colors: none) {
-    :where([data-s4-input="pointer"]) :where(.s4-menu, [role="menu"], [role="listbox"], [popover]) :focus-visible,
+    :where(.s4-menu, [role="menu"], [role="listbox"], [popover]) :where([data-s4-focused="pointer"]):focus-visible,
     :where([data-s4-input="pointer"]) .s4-combobox-option[data-active] { outline: none; }
   }
 }

@@ -51,7 +51,6 @@
 
     position: fixed;
     inset: auto;
-    box-sizing: border-box;
     width: calc(var(--_cell) * 7 + var(--_pad) * 2);
     min-width: calc(var(--s4-space-10) * 7 + var(--s4-space-6));
     max-width: calc(100vw - 2 * var(--s4-space-4));
@@ -73,7 +72,6 @@
     flex-direction: column;
     gap: var(--s4-space-1);
     user-select: none;
-    -webkit-tap-highlight-color: transparent;
   }
   .s4-date-picker:popover-open, .s4-date-picker[data-open] { display: flex; }
 

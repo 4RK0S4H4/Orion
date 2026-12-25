@@ -12,12 +12,12 @@ All notable changes to Orion are recorded here. The format follows [Keep a Chang
 
 - **A chart says only what the data says.** A missing value (`null`, an empty place) is a gap and reads No Data; it used to be drawn as zero. Labels that are ISO dates stand at their true distance and are written in the page's language. No two labels touch, and the first and the last always show (GitHub #46). Past six series a stack or a donut folds the smallest into Other, and any other chart says how many it shows.
 - **New charts:** scatter, histogram and heat grid, and lines or bands to read any chart against (`data-refs`: a budget, a safe range, an event).
-- **One chart, one pack.** The charts pack draws every `.s4-chart` and needs no other pack; `data-chart` is no longer needed. A page with a chart and no table loads 20 KB for it instead of 44 to 52.
+- **One chart, one pack.** The charts pack draws every `.s4-chart` and needs no other pack; `data-chart` is no longer needed. A page with a chart and no table loads 18.5 KB for it instead of 42 to 49.
 - **`.s4-spark`**, a small line beside a number, is a component and a pack of its own (1.4 KB). It was a chart type.
 - **Fast with many points:** 5,000 points draw in about 10 ms (it was about 2 seconds) with 54 elements (15,059).
 - **A chart is drawn once for each call** (GitHub #53) **and measured in one style pass** (GitHub #52); one in a hidden screen is drawn when it is first shown.
 - **A table's columns fit what their cells show** (GitHub #43): fitting measures what `cell()` writes, not the value behind it.
-- **Code and diffs are in the code pack** (`orion.code.min.*`), out of the data pack. The selection bar's styles come with the data pack too, so a table no longer needs the direct pack for it.
+- **Code and diffs are in the code pack** (`orion.code.min.*`), out of the data pack. The selection bar's styles and script come with the data pack too, so a table no longer needs the direct pack for it.
 - **Removed:** a chart of `data-type="meter"` (use `.s4-meter`, with `.s4-meter-mark` for a target, or `.s4-ring`) and `S4.charts`.
 - **`upgrade.mjs` can rewrite a component's tag** (`rewrites` in a migration), and does so for `data-chart` and sparks. `check:api` counts the entries of a version not released yet.
 
@@ -27,12 +27,35 @@ All notable changes to Orion are recorded here. The format follows [Keep a Chang
 
 ### Changed
 
+- **The shell names the view that shows** (round 148, decision 0138): `.s4-app[data-current="bills"]`, for an app's own rules by view. An app's `.s4-app:has(.s4-view…) .thing` made every click style every icon, row and button again, Orion's included; the page checker warns about it and the upgrade lists each one with its replacement.
+- **Large apps feel quick** (round 148, decision 0138). In a made-up app of 8,300 elements, with `:has()` rules of its own as real apps have, a click on a row styled about 2,100 elements again; now about 590. Ticking a table row went from 6,900 to 1,200, an arrow key in a table from 2,500 to 190, and the palette's first opening from 14,000 to 2,400. The look has not changed. `npm run test:desktop` counts this for 15 everyday actions, and `check:motion` refuses the kind of rule that caused it.
+- **Table changes made together are drawn once** (round 148, decision 0138, GitHub #56): `setRows`, `filter`, `search`, `sort` and `group` draw at the end of the current task. `t.now()` draws at once, for code that reads the drawn rows straight after. The same grouping again draws nothing.
+- **In a question the safe answer is neutral, and a destructive answer is the filled one** (round 151, decision 0141, GitHub #47). With a red accent Cancel was pink and Delete pale. The markup is the same; a destructive answer stays pale beside a filled Save. The page checker fails a question colored the other way.
+- **In Mono a pressed toggle looks picked in every variant** (decision 0141, GitHub #39): the inverted neutral of a picked chip. With a seed nothing changes.
+- **One solid disc a month** (decision 0141): while another day is picked, today is a pale disc with a bold number.
+- **A status in progress is blue in Mono** (decision 0141): `data-tone="primary"` takes the fixed blue there, so Draft, In Progress and Done are three colors, not three grays.
+- **A menu's checkbox item tells the app** (GitHub #49): `s4-change { value, checked, item }`, and the menu stays open.
 - **The project files are shorter, and say each thing once** (round 146). `docs/NEXT.md` is one page again (it had grown to 925 lines that every session was told to read), `docs/PLAN.md` is archived, the rules for components, labs and the skill are in `.claude/rules/` and load with the files they are about, and `.claude/agents/` has a builder and an independent reviewer. `npm run check:docs` holds the sizes and fails links, paths and scripts that don't exist.
 - **Two gates before every release** (the owner, 2026-12-24): a review by someone who didn't build the work, and the owner's phone check for anything people see. The steps are in `.claude/skills/release/SKILL.md`.
 - **The page checker no longer calls a real cross-fade instant on a slow machine** (round 146): it looks when the words change, not only two frames later.
 
 ### Fixed
 
+- **Back to the address without a `#` shows the app's first view** (round 148), also after a reload or a start on another view, which it used to show again.
+- **A data table no longer measures the rows it just wrote** (round 148, GitHub #55), so a scroll or a resize never makes the browser lay it out twice.
+- **The palette's first opening no longer styles the whole page on every frame** (round 148, GitHub #54): the scrollbar's fade sat on the same element as the text selection's color.
+- **Text an app writes while words cross-fade or numbers roll is kept** (round 148); the animation used to put its own back.
+- **One Back leaves a page, whichever items it showed** (decision 0141, GitHub #59). Opening a second or third item on a page that was already open added a step to the history each time, so Back, or a click on the current destination, did nothing or showed the earlier items first. A reload on a page left a dead step too. An item opened while the page had a detail open left a blank screen after Back.
+- **A copy box shows and copies "&", "<", ">" and quotes as written** (GitHub #58). A long value with one of them read "Halden &amp;amp; Son", and that is also what was copied unless the box had `data-copy-value`.
+- **A number is never split across two lines** (round 151, decision 0141): "+$11,5 / 20" on the Dashboard template at 1440. A column keeps as wide as its figures and the row wraps. `test:reach` looks at eleven widths.
+- **Everything on a picked row can be read** (GitHub #44): the palette's shortcut keys were 1.00:1 in the dark. The page checker reads every child of a picked row.
+- **A clicked field no longer looks like an error with a red accent** (GitHub #47): its line is neutral.
+- **Window controls** (GitHub #48): the hover fill is wider than tall in the unified bar too, and Maximize is a crisp square at 100%.
+- **A site's panel opened from a button low on a phone's screen opens above it** (round 151): it lay under the edge of the screen.
+- **The 80px FAB is round**, as the 56 and 96 are; a site's short wordmark is a 44px target; a `figure` starts with no margin; a site's header button is tonal while the hero's own is on screen (the landing and studio templates).
+- **What has the keyboard focus is never under a bar** (round 151, decision 0141). An app's page keeps room for its top bar and navigation bar when the keyboard, a link or a script brings something into view, and a control that lands under a FAB, a selection bar or a docked toolbar moves clear of it. At 400% zoom (a window 320 by 256) the bars scroll away with the page instead of holding half of it or more. `test:reach` checks both, forwards and backwards.
+- **Windows high contrast shows what is selected** (round 151, decision 0141). The selected tab, filter chip, pressed button, current step and page number had their words hidden behind a plate the browser paints, and a linear progress bar showed no value; glass stayed see-through. `test:reach`'s forced pass now compares the words with what is drawn behind them, from a picture, on every selected part.
+- **Navigation: the last click or call wins** (round 151, decision 0141, GitHub #50, #51). Two quick clicks could leave the wrong screen up with the right item highlighted, and `S4.app.go` followed at once by `S4.pages.open` showed a view and a page together. A view or page asked for now takes over from a change still running, the screen, title, highlight, address and focus agree once it settles, and a click on the highlighted item puts its view back. Back also returns to the item a page showed before, and to a page on another view. A quick change of mind no longer blinks: the motion goes on from where it is.
 - **A generated or replaced copy box value wraps between its parts** (round 145, decision 0137). Only a value that was in the page from the start got its break points, so a new ID could split mid-part at the end of a line (seen in Firefox).
 - **The page checker's mid-motion pictures show the moment they ask for** (round 145). A held animation could be drawn a little later than the page reported, and a correct motion was sometimes called a snap.
 

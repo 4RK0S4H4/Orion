@@ -16,7 +16,6 @@
     flex: none;
     align-items: center;
     gap: var(--s4-space-1);
-    box-sizing: border-box;
     block-size: max-content;
     min-block-size: var(--s4-space-6);
     max-width: 100%;
@@ -50,14 +49,21 @@
   /* Decision 0065: a status is a tint, never a fill of the accent. The accent tones are a wash of their color with the
      surface's own text (a container fill was a black, white or brand slab in some accents: monochrome's primary
      container is near black, so "Approved" shouted louder than the state that needed action) */
-  .s4-status[data-tone="primary"] { --_bg: color-mix(in srgb, var(--md-sys-color-primary) var(--_wash), transparent); --_fg: var(--md-sys-color-on-surface); }
-  .s4-status[data-tone="secondary"] { --_bg: color-mix(in srgb, var(--md-sys-color-secondary) var(--_wash), transparent); --_fg: var(--md-sys-color-on-surface); }
-  .s4-status[data-tone="tertiary"] { --_bg: color-mix(in srgb, var(--md-sys-color-tertiary) var(--_wash), transparent); --_fg: var(--md-sys-color-on-surface); }
+  /* in Mono the three accent washes were one gray (decision 0141): primary, the state in progress, takes the fixed blue there.
+     Mono alone sets --s4-color-current; with a seed the first two are invalid and the wash stays */
+  .s4-status[data-tone="primary"] {
+    --_mono: color-mix(in srgb, var(--s4-color-current) 0%, var(--s4-color-info-container));
+    --_on-mono: color-mix(in srgb, var(--s4-color-current) 0%, var(--s4-color-on-info-container));
+    --_bg: var(--_mono, color-mix(in srgb, var(--md-sys-color-primary) var(--_wash), var(--md-sys-color-surface)));
+    --_fg: var(--_on-mono, var(--md-sys-color-on-surface));
+  }
+  .s4-status[data-tone="secondary"] { --_bg: color-mix(in srgb, var(--md-sys-color-secondary) var(--_wash), var(--md-sys-color-surface)); --_fg: var(--md-sys-color-on-surface); }
+  .s4-status[data-tone="tertiary"] { --_bg: color-mix(in srgb, var(--md-sys-color-tertiary) var(--_wash), var(--md-sys-color-surface)); --_fg: var(--md-sys-color-on-surface); }
   /* plain status colors (decision 0043): fixed green, amber and blue that never change with the accent */
   .s4-status[data-tone="success"] { --_bg: var(--s4-color-success-container); --_fg: var(--s4-color-on-success-container); }
   .s4-status[data-tone="warning"] { --_bg: var(--s4-color-warning-container); --_fg: var(--s4-color-on-warning-container); }
   .s4-status[data-tone="info"] { --_bg: var(--s4-color-info-container); --_fg: var(--s4-color-on-info-container); }
-  .s4-status[data-tone="error"] { --_bg: color-mix(in srgb, var(--md-sys-color-error) var(--_wash), transparent); --_fg: var(--md-sys-color-on-surface); }
+  .s4-status[data-tone="error"] { --_bg: color-mix(in srgb, var(--md-sys-color-error) var(--_wash), var(--md-sys-color-surface)); --_fg: var(--md-sys-color-on-surface); }
   .s4-status[data-tone="error"][data-dot]::before { background: var(--md-sys-color-error); }
 
   @media (forced-colors: active) {

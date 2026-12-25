@@ -24,6 +24,7 @@ The page frame: navigation, top app bar and content, adapting to the window size
 | `.s4-content` | Margins 16 (< 600) / 24 (≥ 600), width capped at `--s4-layout-content-max`, safe-area insets. |
 | `.s4-nav-bar` | Optional. Shown under 840, sticky at the bottom. |
 | `.s4-view[data-view][data-title]` | Optional sibling destinations. A nav item with the same `data-view` switches to it (shared axis) and sets the top app bar title to `data-title`. |
+| `data-current` on `.s4-app` | The `data-view` that shows, set by `app.js` at the start and at every change; it stays while a page is open over the view (`data-sub`). For the app's own rules by view: `.s4-app[data-current="bills"] .thing`, or `.s4-app[data-current="bills"]:not([data-sub]) .thing` when it must not hold while a page is open. Never `.s4-app:has(.s4-view[data-view="bills"]:not([hidden])) .thing`: it slows every click in the app (decision 0138). Write it in the markup too if a rule must hold before the script runs. |
 | `--s4-content-max` | Set on `.s4-app` to change the content cap (e.g. `none` for a full-width table). |
 | `--s4-app-inset-bottom` | Read-only: how much of the bottom is covered (nav bar + home indicator). Use it to float a FAB or toolbar above the bar. |
 | a line of text in a view (`p`, `h1`-`h6`, a direct child of `.s4-view` or `.s4-content`) | The next block under it starts 16 below (`--s4-space-4`), so text never touches a pane, card or list under it (decision 0106). Not in a `.s4-stack` (its own gap) and never over a margin the app writes. |
@@ -45,7 +46,7 @@ runs the shared axis transition (old view slides 30px toward where you came from
 side you're heading, spatial spring for movement, effects for fades), scrolls to the top and fires
 `s4-change { view, previous }` on `.s4-app`. Every other component's `s4-change` (a button group, a list, a tag input)
 bubbles up to the same `.s4-app`, so a listener there reads only events that carry a view:
-`app.addEventListener('s4-change', (e) => { if (e.target === app && e.detail.view) show(e.detail.view); })`. `S4.app.go(app, 'bills')` switches from code and moves focus to the new view (a region named by its `data-title`, never a field), so a shortcut such as mod+comma lands you there; a switch from the navigation keeps focus on the navigation item (decision 0065).
+`app.addEventListener('s4-change', (e) => { if (e.target === app && e.detail.view) show(e.detail.view); })`. `S4.app.go(app, 'bills')` switches from code and moves focus to the new view (a region named by its `data-title`, never a field); the last call wins (decision 0141), also with `S4.pages.open` right after it, so a shortcut such as mod+comma lands you there; a switch from the navigation keeps focus on the navigation item (decision 0065).
 
 **Do**
 - Use the same destinations, in the same order, in the nav bar and the rail.

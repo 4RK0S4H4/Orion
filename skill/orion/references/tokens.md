@@ -568,5 +568,5 @@ Light values are shown; a second value is dark mode. Color roles also change wit
 | Token | Value | Dark | Notes |
 |---|---|---|---|
 | `--s4-type-caps-tracking` | 0.06em |  | Letter spacing for real small capitals (.s4-kicker, .s4-post-byline names) in a face other than Inter. Inter has no small capitals, so there the kicker stays a Title Case label with the label's own tracking. |
-| `--s4-window-control-tone` | 0.65 |  | Opacity of the second tone in a window control's Line Duotone icon, at rest, hover and press (decision 0079): the two tones sit close, so Minimize, Maximize, Restore and Close each read as one mark; the first tone carries the 3:1. |
+| `--s4-window-control-tone` | 1 |  | Opacity of the second tone in a window control's Close mark, at rest, hover and press (decision 0141: 1, one tone, as Minimize, Maximize and Restore are plain lines; it was 0.65, decision 0079). |
 | `--s4-selection-neutral-opacity` | 0.12 |  | A neutral selection drawn over a filled track (the Ink Track's selected option, decision 0082): md.sys.color.on-surface at this opacity over the track, so the pill reads in both modes and on tinted surfaces while the accent stays for the navigation and the main action. |

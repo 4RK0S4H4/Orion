@@ -19,7 +19,8 @@
     var f = function (x) { return x.toLocaleString((el.closest('[lang]') || {}).lang || undefined); };
     el.setAttribute('role', 'img');
     el.setAttribute('aria-label', (el._s4name ? el._s4name + ': ' : '') + (has.length ? 'from ' + f(has[0]) + ' to ' + f(has[has.length - 1]) + ', highest ' + f(hi) + (has.length < n ? ', no data for ' + (n - has.length) + ' of ' + n : '') : 'No Data'));
-    el.innerHTML = has.length ? '<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="' + d + '"/><path class="s4-spark-end" d="M' + at(last) + 'h0"/></svg>' : '';
+    var path = '<path vector-effect="non-scaling-stroke" ';
+    el.innerHTML = has.length ? '<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">' + path + 'd="' + d + '"/>' + path + 'class="s4-spark-end" d="M' + at(last) + 'h0"/></svg>' : '';
   }
   S4.spark = draw;
   S4.register('spark', function (scope) { S4.util.all(scope, '.s4-spark[data-values]').forEach(function (el) { if (!el.firstChild) draw(el); }); });

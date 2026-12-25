@@ -17,8 +17,8 @@
      day) and the wind marks on the month. -->
 <script>(function (k) { try { var t = JSON.parse(localStorage.getItem(k) || 'null'); if (t && t.mode && t.mode !== 'system') document.documentElement.dataset.theme = t.mode; } catch (e) {} })('orion-template-theme');</script>
 <link rel="preload" href="../components/assets/inter-app.woff2?v=2c7b6d7" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../components/orion.core.min.css?v=75fdade">
-<link rel="stylesheet" href="../components/orion.commands.min.css?v=99870b4">
+<link rel="stylesheet" href="../components/orion.core.min.css?v=e1b745c">
+<link rel="stylesheet" href="../components/orion.commands.min.css?v=b25629f">
 <link rel="stylesheet" href="brand/calendar.css?v=28b7b23">
 <style>
   /* Moorings' own layout and elements: tokens only; nothing here restyles an Orion component */
@@ -305,8 +305,8 @@
   </nav>
 </div>
 <script src="../components/assets/icons-app.js?v=63f1913"></script>
-<script src="../components/orion.core.min.js?v=6e5487f"></script>
-<script src="../components/orion.commands.min.js?v=a815607"></script>
+<script src="../components/orion.core.min.js?v=3bf5dcb"></script>
+<script src="../components/orion.commands.min.js?v=9b9df2d"></script>
 <script>
 /* Moorings' brand: tinted sea teal over the dials set on <html>. The light/dark choice follows the templates hub. */
 S4.theme.restore('orion-template-theme', { mode: 'system', seed: '#006a6a', surfaces: 'tinted' }, { only: ['mode'] });   /* the brand is fixed; only the visitor's light or dark choice is kept (a key the templates share) */
@@ -436,7 +436,7 @@ function board(date) {
 function row(b, withDate) {
   var boat = B[b.boat];
   return '<li><button class="s4-list-item" type="button" data-page-open="booking" data-page-id="' + b.id + '"><span class="mr-badge"' + (mine(b) ? ' data-mine' : '') + ' aria-hidden="true">' + boat.name.slice(0, 2) + '</span>' +
-    '<span class="s4-list-content">' + (withDate ? '<span class="s4-list-overline">' + short(b.date) + '</span>' : '') + '<span class="s4-list-headline">' + esc(b.title) + '</span><span class="s4-list-supporting">' + esc(boat.name) + ' · ' + (mine(b) ? 'You' : esc(b.who)) + (b.crew > 1 ? ' + ' + (b.crew - 1) : '') + '</span></span>' +
+    '<span class="s4-list-content">' + (withDate ? '<span class="s4-list-overline">' + short(b.date) + '</span>' : '') + '<span class="s4-list-headline">' + esc(b.title) + '</span><span class="s4-list-supporting">' + esc(boat.name) + ' · ' + (mine(b) ? 'You' : esc(b.who)) + (b.crew > 1 ? ' +\u00a0' + (b.crew - 1) : '') + '</span></span>' +
     '<span class="s4-list-trailing mr-num">' + hm(b.start) + '–' + hm(b.start + b.hours) + '</span></button></li>';
 }
 function day() {

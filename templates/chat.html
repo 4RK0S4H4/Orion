@@ -16,7 +16,7 @@
      drawn from shapes, the walk report, the typing dots (Loop), and the walker beside the thread on wide screens. -->
 <script>(function (k) { try { var t = JSON.parse(localStorage.getItem(k) || 'null'); if (t && t.mode && t.mode !== 'system') document.documentElement.dataset.theme = t.mode; } catch (e) {} })('fetch-theme');</script>
 <link rel="preload" href="../components/assets/inter-app.woff2?v=2c7b6d7" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../components/orion.core.min.css?v=75fdade">
+<link rel="stylesheet" href="../components/orion.core.min.css?v=e1b745c">
 <link rel="stylesheet" href="brand/chat.css?v=73a4f2f">
 <style>
   /* Fetch's own layout and elements: tokens only, nothing restyles an Orion component */
@@ -37,10 +37,10 @@
   .ft-dot { position: relative; inline-size: var(--s4-space-3); block-size: var(--s4-space-3); border-radius: var(--md-sys-shape-corner-full); background: currentColor; }
   .ft-dot::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: currentColor; animation: ft-ping var(--s4-loop-cycle) var(--s4-motion-loop) infinite; }
   @keyframes ft-ping { from { transform: scale(1); opacity: 0.5; } to { transform: scale(2.6); opacity: 0; } }
-  .ft-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s4-space-2); margin: 0; }
-  .ft-stats div { display: grid; }
+  .ft-stats { display: flex; flex-wrap: wrap; gap: var(--s4-space-2); margin: 0; }   /* three equal columns, each at least as wide as its figure */
+  .ft-stats div { display: grid; flex: 1 1 0; min-inline-size: min-content; }
   .ft-stats dt { order: 2; font-size: var(--md-sys-typescale-label-medium-size); line-height: var(--md-sys-typescale-label-medium-line-height); }
-  .ft-stats dd { order: 1; margin: 0; font-family: var(--md-sys-typescale-headline-small-font); font-size: var(--md-sys-typescale-headline-small-size); line-height: var(--md-sys-typescale-headline-small-line-height); font-weight: var(--md-sys-typescale-emphasized-headline-small-weight); font-variant-numeric: tabular-nums; }
+  .ft-stats dd { order: 1; margin: 0; overflow-wrap: break-word; font-family: var(--md-sys-typescale-headline-small-font); font-size: var(--md-sys-typescale-headline-small-size); line-height: var(--md-sys-typescale-headline-small-line-height); font-weight: var(--md-sys-typescale-emphasized-headline-small-weight); font-variant-numeric: tabular-nums; }
   .ft-map { display: block; inline-size: 100%; block-size: auto; border-radius: calc(var(--_r) - var(--_pad)); background: var(--md-sys-color-surface-container-lowest); color: var(--md-sys-color-on-surface); }
   .ft-map .wood { fill: var(--md-sys-color-primary-container); opacity: 0.7; }
   .ft-map .water { fill: var(--md-sys-color-surface-container-highest); }
@@ -125,7 +125,7 @@
               <li class="s4-message"><p>Perfect, see you at 12.</p><span class="s4-message-meta">Jess · 09:12</span></li>
               <li class="ft-card ft-report" aria-label="Walk report from Jess, Tuesday">
                 <div class="ft-report-head"><span class="ft-badge"><span class="s4-icon" data-icon="pet"></span></span><div><h3>Walk Report</h3><p class="ft-who">Tue 17 Nov · Leigh Woods loop · Jess · 13:05</p></div></div>
-                <dl class="ft-stats" data-hero><div><dt>Walked</dt><dd>52 min</dd></div><div><dt>Distance</dt><dd>3.1 km</dd></div><div><dt>Sniff stops</dt><dd>23</dd></div></dl>
+                <dl class="ft-stats" data-hero><div><dt>Walked</dt><dd>52&nbsp;min</dd></div><div><dt>Distance</dt><dd>3.1&nbsp;km</dd></div><div><dt>Sniff stops</dt><dd>23</dd></div></dl>
                 <ul class="ft-did" aria-label="On the Walk"><li><span class="s4-icon" data-icon="water"></span>Drank Water</li><li><span class="s4-icon" data-icon="check"></span>Poo Bagged</li><li><span class="s4-icon" data-icon="favorite"></span>Played Fetch</li></ul>
                 <p class="ft-note">Brilliant recall today: she waited at every road. Paws towelled, water bowl filled.</p>
               </li>
@@ -133,7 +133,7 @@
               <li class="s4-message"><p>Picked Biscuit up. Full happy spin at the door.</p><span class="s4-message-meta">Jess · 12:58</span></li>
               <li class="ft-card ft-live" aria-label="Today’s walk, live">
                 <div class="ft-live-head"><span class="ft-dot" aria-hidden="true"></span><span>Out Now</span><span>Leigh Woods loop</span></div>
-                <dl class="ft-stats" data-hero><div><dt>Out for</dt><dd id="ft-mins">38 min</dd></div><div><dt>Walked</dt><dd>2.4 km</dd></div><div><dt>Home by</dt><dd>14:15</dd></div></dl>
+                <dl class="ft-stats" data-hero><div><dt>Out for</dt><dd id="ft-mins">38&nbsp;min</dd></div><div><dt>Walked</dt><dd>2.4&nbsp;km</dd></div><div><dt>Home by</dt><dd>14:15</dd></div></dl>
                 <svg class="ft-map" viewBox="0 0 320 132" role="img" aria-label="Map of the Leigh Woods loop: walked from the car park along the river to the viewpoint; about a third of the loop is left, back through the woods">
                   <path class="water" d="M0 104 C60 96 90 120 150 110 S250 90 320 102 V132 H0Z"/>
                   <circle class="wood" cx="70" cy="40" r="30"/><circle class="wood" cx="112" cy="28" r="22"/><circle class="wood" cx="236" cy="44" r="34"/><circle class="wood" cx="282" cy="30" r="20"/><circle class="wood" cx="178" cy="62" r="18"/>
@@ -205,7 +205,7 @@
           </section>
           <section class="s4-pane" aria-labelledby="ft-past-h">
             <h2 class="s4-pane-title" id="ft-past-h">This Month</h2>
-            <dl class="ft-stats" data-hero><div><dt>Walks</dt><dd>9</dd></div><div><dt>Walked</dt><dd>27 km</dd></div><div><dt>Sticks found</dt><dd>Many</dd></div></dl>
+            <dl class="ft-stats" data-hero><div><dt>Walks</dt><dd>9</dd></div><div><dt>Walked</dt><dd>27&nbsp;km</dd></div><div><dt>Sticks found</dt><dd>Many</dd></div></dl>
           </section>
         </div>
       </section>
@@ -237,7 +237,7 @@
   </nav>
 </div>
 <script src="../components/assets/icons-phosphor-bold-duotone.js?v=71aded8"></script>
-<script src="../components/orion.core.min.js?v=6e5487f"></script>
+<script src="../components/orion.core.min.js?v=3bf5dcb"></script>
 <script>
 /* Fetch's brand: the tennis ball (fidelity keeps it chartreuse), pure grays, rounded display, lively motion (decisions 0055, 0056) */
 S4.theme.restore('fetch-theme', { mode: 'system', seed: '#c8e021', variant: 'fidelity', display: 'rounded', energy: 'lively' }, { only: ['mode'] });
@@ -273,7 +273,7 @@ S4.theme.restore('fetch-theme', { mode: 'system', seed: '#c8e021', variant: 'fid
 
   /* the live card counts the minutes while the walk is on */
   var start = Date.now(), mins = document.getElementById('ft-mins');
-  setInterval(function () { mins.textContent = (38 + Math.floor((Date.now() - start) / 60000)) + ' min'; }, 15000);
+  setInterval(function () { mins.textContent = (38 + Math.floor((Date.now() - start) / 60000)) + '\u00a0min'; }, 15000);
 
   /* each view names what it is about under the title; calling Jess belongs to the conversation */
   function sync(name) {

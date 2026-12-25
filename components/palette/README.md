@@ -24,8 +24,8 @@ S4.palette.register([
 |---|---|
 | The app's own | its [commands](../commands/) (`S4.commands.add`), the same list that feeds the menu bar, menus and shortcuts; `palette: false` keeps one out, disabled ones are left out. `S4.palette.register([{ label, group, icon, shortcut, keywords, run }])` adds to the same list |
 | Buttons and links on the page | `data-command="Label"` (optional `data-command-group`, `data-command-keywords`); running it clicks the element; its `data-shortcut` is shown |
-| The navigation | every destination appears as "Go To …" |
-| Appearance | "Switch To Dark Mode" / "Light Mode" (turn off with `S4.palette.theme = false`) |
+| The navigation | every destination appears as "Go to …" |
+| Appearance | "Switch to Dark Mode" / "Light Mode" (turn off with `S4.palette.theme = false`) |
 
 Script: `S4.palette.open()`, `S4.palette.close()`, `S4.palette.commands()`, `S4.palette.clear()`;
 `S4.palette.shortcut = false` frees mod+K. `document` gets `s4-command { command }` when one runs.
@@ -35,7 +35,7 @@ Put the app's ten or twenty real actions in it, named the way the buttons are. I
 navigation or buttons; everything in it must also be reachable on screen.
 
 **Do**
-- Name commands as verbs in Title Case: "Archive Message", "Go To Settings".
+- Name commands as verbs in Title Case: "Archive Message", "Go to Settings".
 - Group them (`group`) and add `keywords` for the words people actually type.
 - Show the same shortcut in the palette, the menu and the tooltip.
 

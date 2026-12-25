@@ -4,6 +4,9 @@
      view replaces the current one with the shared axis pattern (old slides 30px out and fades, new slides in from the
      side you're heading; movement on the spatial spring, fades on effects), the page scrolls to the top, and the top app
      bar title takes the view's data-title. Fires s4-change { view, previous } on the .s4-app after the switch starts.
+   - The last call wins (decision 0141): the app's views and pages are one stage with one change running at a time. A click, a
+     go(), a page opened or Back takes over from a change still running, and the screen, its title, the highlight, the address
+     and the focus agree once it settles. A click on the highlighted item puts its view back if another one shows.
    - S4.app.go(app, name) switches views from code (e.g. a "See All" link, a shortcut like mod+comma): focus moves to the
      new view (a region named by its data-title), so the next Tab starts there. A switch from the navigation keeps focus
      on the navigation item; focus left inside the view that went away also moves to the new view, never to <body>.
@@ -22,6 +25,7 @@
   /* shared axis lives in motion/motion.js (S4.transition.sharedAxis) */
 
   function views(app) { return [].slice.call(app.querySelectorAll('.s4-view[data-view]')); }
+  function find(app, name) { return views(app).filter(function (v) { return v.dataset.view === name; })[0]; }
 
   /* the view itself takes the focus (never a field in it, decision 0049): a region named by its title */
   function focusView(view) {
@@ -29,25 +33,79 @@
     if (!view.hasAttribute('aria-label') && !view.hasAttribute('aria-labelledby') && view.dataset.title) view.setAttribute('aria-label', view.dataset.title);
     view.focus({ preventScroll: true });
   }
+  /* ---------- the stage (decision 0141) ----------
+     aim: the screen the app is heading to, set at once (null at rest); due: its swap has not come yet, so the title and the
+     scroll position it will bring (title, y) are not on screen; along: what fades with it; n counts the changes. */
+  function stage(app) { return app._s4stage || (app._s4stage = { along: [], n: 0 }); }
+  function screens(app) { return [].filter.call(app.querySelectorAll('.s4-view, .s4-subpage'), function (v) { return !v.parentElement.closest('.s4-view, .s4-subpage'); }); }
+  function aim(app) { return stage(app).aim || screens(app).filter(function (v) { return !v.hidden; })[0] || null; }
+  /* the view the app is on: under any open page */
+  function base(app) { var p = app._s4pages, e = p && p.stack.filter(function (x) { return x.from; })[0]; return e ? e.from : aim(app); }
+  function scroller(app) { return app.hasAttribute('data-window') && app.querySelector(':scope > .s4-app-body') || document.scrollingElement; }
+  function scrollTo(app, y) { scroller(app).scrollTo({ top: y || 0, behavior: 'instant' }); }
+  /* data-current on the shell names the view it is on, from the moment that view shows (decision 0138): an app's CSS styles by it,
+     at no cost, where .s4-app:has(.s4-view…) makes every change in the app restyle all of it. An open page keeps it (data-sub) */
+  function current(app, name) { if (name) app.setAttribute('data-current', name); }
+  /* the one way a screen changes. dir 0: at once. o: swap() runs at the crossover, y the scroll position, along, title */
+  function turn(app, to, dir, o) {
+    var s = stage(app), n = ++s.n, from = null, along = (o.along || []).concat(s.along);
+    screens(app).forEach(function (v) { if (v !== to && !v.hidden) { if (from) from.hidden = true; from = v; } });
+    if (from && !to.hidden) { from.hidden = true; from = null; }
+    /* what is moving goes on from where it is, so quick clicks do not blink */
+    var on = from || to, cs = s.aim && !on.hidden && getComputedStyle(on), was = cs && [cs.transform, cs.opacity];
+    s.aim = to; s.due = true; s.title = o.title; s.y = o.y; s.along = along = along.filter(function (e, i) { return e && along.indexOf(e) === i; });
+    function rest() { if (s.n === n) { s.aim = 0; s.along = []; } }
+    function swap() { s.due = false; to.hidden = false; o.swap(); current(app, (base(app) || to).dataset.view); scrollTo(app, o.y); }
+    if (!dir) {
+      (s.anims || []).forEach(function (a) { a.cancel(); }); s.anims = [];
+      if (from) from.hidden = true;
+      if (to.parentElement) to.parentElement.removeAttribute('data-s4-switching');   /* a slide cut short leaves its box uncut */
+      swap(); along.forEach(function (e) { S4.transition.fade(e, true); }); return rest();
+    }
+    S4.transition.sharedAxis(from, to, dir, s, swap, along).then(rest);
+    if (was) s.anims.forEach(function (a, i, l) { var k = a.effect.getKeyframes(); if (i === l.length - 1) k[0].opacity = was[1]; else if (l.length === 2) k[0].transform = was[0]; a.effect.setKeyframes(k); });
+  }
   function show(app, name, dir) {
-    var list = views(app), to = null, from = null;
-    list.forEach(function (v) { if (v.dataset.view === name) to = v; else if (!v.hidden) from = v; });
+    var to = find(app, name);
     if (!to) return false;
-    var state = app._s4views || (app._s4views = {});
-    /* any other view still visible from an interrupted switch goes away now */
-    list.forEach(function (v) { if (v !== to && v !== from) v.hidden = true; });
-    if (to === from || (!from && !to.hidden)) return true;
+    if (S4.pages) S4.pages.reset(app);   /* a destination was chosen: any pushed page closes first */
+    var s = stage(app), from = aim(app), a = document.activeElement, title = to.dataset.title, bar = app.querySelector('.s4-top-app-bar .s4-app-bar-title'), move = app._s4goFocus;
+    var left = screens(app).filter(function (v) { return v !== to && !v.hidden; });
+    if (s.aim === to || (from === to && !left.length)) { s.move = s.move || move; return true; }   /* already there, or on the way */
+    app._s4goFocus = false; s.move = move;
     /* the title and the scroll reset wait for the moment of the swap, so the old view doesn't jump while it fades out */
-    var a = document.activeElement, move = app._s4goFocus || !a || a === document.body || (from && from.contains(a)), title = to.dataset.title, bar = app.querySelector('.s4-top-app-bar .s4-app-bar-title');
-    app._s4goFocus = false;
-    S4.transition.sharedAxis(from, to, dir || 1, state, function () {
-      if (move) { to.hidden = false; focusView(to); }   /* the swap runs just before the view unhides */
+    turn(app, to, dir || 1, { title: title, along: bar && title && title !== bar.textContent ? [bar] : [], swap: function () {   /* a title that changes fades with the views (round 0067) */
+      a = document.activeElement;
+      if (s.move || !a || a === document.body || left.some(function (v) { return v.contains(a); })) focusView(to);
       if (title && bar) S4.transition.swap(bar, title);
-      window.scrollTo({ top: 0, behavior: 'instant' });
-      var body = app.querySelector(':scope > .s4-app-body'); if (body) body.scrollTop = 0;   /* data-window: the body scrolls, not the page */
-    }, bar && title && title !== bar.textContent ? [bar] : []);   /* a title that changes fades with the views (round 0067) */
-    S4.util.emit(app, 's4-change', { view: name, previous: from ? from.dataset.view : null });
+    } });
+    S4.util.emit(app, 's4-change', { view: name, previous: from && from !== to ? from.dataset.view : null });
     return true;
+  }
+  /* go to a view: its navigation item is clicked for the app's own handlers (which may refuse with preventDefault), and the
+     address is written here, at once, never by the link a moment later (it would cut off a page opened in between) */
+  function visit(app, name, write) {
+    var v = find(app, name), target = app.querySelector('.s4-nav-item[data-view="' + name + '"]');
+    if (!v) { if (target) target.click(); return; }
+    app._s4goFocus = true;
+    if (target) {
+      var veto = function (e) { e.preventDefault(); };
+      window.addEventListener('click', veto, { once: true });
+      target.click();
+      window.removeEventListener('click', veto);
+    }
+    else if (base(app) === v && S4.pages) S4.pages.home(app);   /* the view under the open page, with no item to click: back to its start */
+    if (base(app) !== v && (!target || target.getAttribute('aria-current') === 'page')) show(app, name, 1);
+    if (aim(app) === v) {
+      if (app._s4goFocus && !v.hidden && !v.contains(document.activeElement)) focusView(v);   /* already there: the view still takes the focus */
+      if (write && app.querySelector('.s4-nav-item[data-view][href^="#"]') && (location.hash.slice(1) || app._s4home) !== name) location.hash = name;
+    }
+    app._s4goFocus = false;
+  }
+  /* the screen follows the address: Back, Forward, a script or a typed address */
+  function follow(app) {
+    var want = decodeURIComponent(location.hash.slice(1)).split('/')[0] || app._s4home, now = base(app);
+    if (app.isConnected && !(now && now.dataset.view === want) && find(app, want)) visit(app, want);
   }
 
   function mirror(app, source, index) {
@@ -58,16 +116,8 @@
   }
 
   S4.app = {
-    go: function (app, name) {
-      var nav = app.querySelector('.s4-nav-bar, .s4-nav-rail');
-      var items = nav ? [].slice.call(nav.querySelectorAll('.s4-nav-item')) : [];
-      var target = items.filter(function (x) { return x.dataset.view === name; })[0];
-      app._s4goFocus = true;
-      if (target) target.click(); else show(app, name, 1);
-      /* already there (no switch happened): the view still takes the focus */
-      if (app._s4goFocus) { var v = views(app).filter(function (x) { return x.dataset.view === name && !x.hidden; })[0]; if (v && !v.contains(document.activeElement)) focusView(v); }
-      app._s4goFocus = false;
-    }
+    go: function (app, name) { visit(app, name, true); },
+    _k: { stage: stage, aim: aim, base: base, turn: turn, follow: follow, scroller: scroller, scrollTo: scrollTo }   /* shared with page.js: views and pages are one stage */
   };
 
   /* ---------- getting past the chrome (decision 0084) ---------- */
@@ -85,8 +135,8 @@
   }
   /* the skip link: a real Orion pill (base.css), first in the document so it is the first Tab stop; a page that wrote its own keeps it */
   function skipLink(app) {
-    if (document.querySelector('.s4-skip-link') || !mainOf(app)) return;
     var m = mainOf(app);
+    if (!m || document.querySelector('.s4-skip-link')) return;
     if (!m.id) m.id = 's4-main';
     var a = document.createElement('a');
     a.className = 's4-skip-link'; a.href = '#' + m.id; a.textContent = 'Skip to Content';
@@ -117,56 +167,53 @@
       still.set(t, setTimeout(function () { t.removeAttribute('data-s4-scrolling'); }, linger || (linger = parseFloat(S4.util.css('--s4-motion-linger')) || 700)));
     }, { capture: true, passive: true });
   }
+  /* the keyboard brought a control in under something that floats over the page (a FAB, a selection bar, a docked toolbar): it
+     moves clear of it (decision 0141); the bars themselves are the page's scroll padding (app.css) */
+  document.addEventListener('focusin', function (e) {
+    var el = e.target; if (!el.matches('.s4-app :focus-visible')) return;
+    requestAnimationFrame(function () {
+      var r = el.getBoundingClientRect(), t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2), b = t && t.closest('.s4-fab, .s4-selection-bar, .s4-toolbar'), p = el;
+      if (!b || b.contains(el)) return;
+      while ((p = p.parentElement) && !(p.scrollHeight > p.clientHeight && /auto|scroll/.test(getComputedStyle(p).overflowY)));
+      (p || document.scrollingElement).scrollBy({ top: r.bottom - b.getBoundingClientRect().top + 8, behavior: 'instant' });
+    });
+  });
   S4.register('app', function (scope) {
     S4.util.all(scope, '.s4-app').forEach(function (app) {
       if (!S4.util.once(app, 'app')) return;
-      if (app === document.querySelector('.s4-app')) { skipLink(app); keyboard(); }   /* one shell per page has the skip link */
+      if (app === document.querySelector('.s4-app')) { skipLink(app); keyboard(); document.documentElement.toggleAttribute('data-s4-app', app.matches('body > :not([data-window])')); }   /* one shell per page has the skip link; <html> says that the page itself scrolls under its bars (app.css) */
       /* start with only the current destination's view visible */
       var cur = app.querySelector('.s4-nav-item[aria-current="page"][data-view]');
       var list = views(app);
+      /* the view an address without a # means: the current destination as written, else the first view, also when the app starts on a
+         deep link (Back past it goes there) */
+      var home = app._s4home = cur ? cur.dataset.view : list.length ? list[0].dataset.view : '';
       /* deep links: #name in the URL opens that view (reload, shared links); the nav follows */
-      var hash = decodeURIComponent(location.hash.slice(1)).split('/')[0], deep = null;   /* #view or #view/page/id (page.js) */
-      if (hash && list.some(function (v) { return v.dataset.view === hash; })) {
+      var hash = decodeURIComponent(location.hash.slice(1)).split('/')[0];   /* #view or #view/page/id (page.js) */
+      if (hash && find(app, hash)) {
         app.querySelectorAll('.s4-nav-item[data-view]').forEach(function (x) {
           if (x.dataset.view === hash) x.setAttribute('aria-current', 'page'); else x.removeAttribute('aria-current');
         });
-        cur = app.querySelector('.s4-nav-item[aria-current="page"][data-view]');
-        var t = list.filter(function (v) { return v.dataset.view === hash; })[0].dataset.title;
+        var t = find(app, hash).dataset.title;
         var bar = app.querySelector('.s4-top-app-bar .s4-app-bar-title');
         if (t && bar) S4.transition.swap(bar, t);
-        deep = hash;
+        home = hash;
       }
-      /* the view an app started on: the deep link, else the current destination, else the first view */
-      var home = deep || (cur ? cur.dataset.view : list.length ? list[0].dataset.view : '');
       list.forEach(function (v) { v.hidden = v.dataset.view !== home; });
-      window.addEventListener('hashchange', function () {
-        if (!app.isConnected) return;
-        var want = decodeURIComponent(location.hash.slice(1)).split('/')[0] || home;
-        if (!list.some(function (v) { return v.dataset.view === want; })) return;
-        var now = app.querySelector('.s4-nav-bar .s4-nav-item[aria-current="page"][data-view], .s4-nav-rail .s4-nav-item[aria-current="page"][data-view]');
-        if (now && now.dataset.view === want) return;
-        if (!now && views(app).some(function (v) { return !v.hidden && v.dataset.view === want; })) return;
-        if (S4.pages) S4.pages.reset(app);
-        /* the navigation item is clicked for the app's own handlers, but its link must not navigate: the URL is already where the person put it (a new entry would cut off Forward) */
-        var veto = function (e) { e.preventDefault(); };
-        document.addEventListener('click', veto, { once: true });
-        S4.app.go(app, want);
-        document.removeEventListener('click', veto);
+      if (list.length) current(app, home);
+      window.addEventListener('hashchange', function () { follow(app); });
+      /* the highlighted item was clicked and another view shows (a script put it there): its view comes back */
+      app.addEventListener('click', function (e) {
+        var x = !e.defaultPrevented && e.target.closest && e.target.closest('.s4-nav-item[aria-current="page"][data-view]'), v = x && base(app);
+        if (v && v.dataset.view !== x.dataset.view) show(app, x.dataset.view, 1);
       });
       app.addEventListener('s4-change', function (e) {
         var nav = e.target;
         if (!nav.matches || !nav.matches('.s4-nav-bar, .s4-nav-rail') || !e.detail || !e.detail.item) return;
-        var items = [].slice.call(nav.querySelectorAll('.s4-nav-item'));
-        var prev = app._s4lastIndex;
-        if (prev == null) {
-          var visible = views(app).filter(function (v) { return !v.hidden; })[0];
-          items.forEach(function (x, i) { if (visible && x.dataset.view === visible.dataset.view) prev = i; });
-        }
-        mirror(app, nav, e.detail.index);
-        app._s4lastIndex = e.detail.index;
-        var view = e.detail.item.dataset.view;
-        if (view && S4.pages) S4.pages.reset(app);   /* a destination was chosen: any pushed page closes first */
-        if (view) show(app, view, prev == null || e.detail.index >= prev ? 1 : -1);
+        var view = e.detail.item.dataset.view, now = base(app), i = e.detail.index;
+        mirror(app, nav, i);
+        /* from the side you are heading: after or before the item of the view you are on */
+        if (view) show(app, view, [].findIndex.call(nav.querySelectorAll('.s4-nav-item'), function (x) { return now && x.dataset.view === now.dataset.view; }) > i ? -1 : 1);
       });
     });
   });

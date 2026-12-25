@@ -34,10 +34,8 @@
     return M.reduced() ? 0 : Math.round(px * (ENERGY[energy(el)] || 1) * 10) / 10;
   }
   /* a pattern token ("<duration> <easing>") as WAAPI timing, read where the element is (so its energy applies) */
-  var memo;   /* each token is read once a task: in an app every computed style read lays the page out first (issue 24) */
   function timing(el, name, opts) {
-    if (!memo) { memo = {}; Promise.resolve().then(function () { memo = 0; }); }
-    var k = name + energy(el), v = memo[k] || (memo[k] = S4.util.css('--s4-motion-' + name, el)), i = v.indexOf(' ');
+    var v = M.token('--s4-motion-' + name, el), i = v.indexOf(' ');
     var o = { duration: parseFloat(v) || 0, easing: v.slice(i + 1) || 'ease', fill: 'both' };   /* spatial springs are 0ms under reduced motion (tokens.css) */
     for (var k in opts) o[k] = opts[k];
     return o;
@@ -96,11 +94,14 @@
     cs = getComputedStyle(el);
     var bf = cs.backdropFilter || cs.webkitBackdropFilter || 'none';
     if (/^(transparent|rgba\(0, 0, 0, 0\))$/.test(cs.backgroundColor) && bf === 'none') return false;
+    /* everything it reads, before the first write (0138) */
+    var bg = cs.backgroundColor, line = cs.boxShadow, still = cs.position === 'static', fits = el.scrollHeight <= el.clientHeight + 1 && el.scrollWidth <= el.clientWidth + 1;
+    el._s4grab = getComputedStyle(el, '::before').content !== 'none';   /* a panel's grabber comes and goes with its glass */
     el._s4keep = {}; KEEP.forEach(function (p) { el._s4keep[p] = st.getPropertyValue(p); });
-    st.setProperty('--_emerge-bg', cs.backgroundColor); st.setProperty('--_emerge-line', cs.boxShadow); st.setProperty('--_emerge-filter', bf);
+    st.setProperty('--_emerge-bg', bg); st.setProperty('--_emerge-line', line); st.setProperty('--_emerge-filter', bf);
     /* the overshoot runs past the box: a box that clips (a menu that can scroll) lets it show while nothing in it overflows */
-    if (el.scrollHeight <= el.clientHeight + 1 && el.scrollWidth <= el.clientWidth + 1) st.overflow = 'visible';
-    if (cs.position === 'static') st.position = 'relative';
+    if (fits) st.overflow = 'visible';
+    if (still) st.position = 'relative';
     KEEP.slice(0, 4).forEach(function (p, i) { st.setProperty(p, i ? 'none' : 'transparent'); });
     el.setAttribute(ON, '');
     return true;
@@ -128,7 +129,7 @@
       list = el.children;
     }
     list = el._s4parts = [].slice.call(list);
-    var wait80 = parseFloat(S4.util.css('--s4-motion-emerge-delay', el)) || 80, glass, both = open || ls;
+    var wait80 = parseFloat(M.token('--s4-motion-emerge-delay', el)) || 80, glass, both = open || ls;
     /* opening, the layer grows at once and the content waits; leaving, the surface keeps its own glass, standing still,
        until its words have faded, then hands it to the layer (issue 202: in WebKit a moving backdrop-filter layer stopped
        drawing and left the words on the page) */
@@ -140,7 +141,7 @@
         el.style.setProperty('--_emerge-origin', c.origin);
         if (!M.reduced()) lay([{ transform: ls ? ls.transform : open ? c.small : 'none' }, { transform: open ? 'none' : c.small }], open ? 'emerge' : 'emerge-calm', 0);
         var f = [{ opacity: ls ? ls.opacity : +!open }, { opacity: +open }], d = both ? 0 : wait80; lay(f, 'state', d);
-        if (getComputedStyle(el, '::before').content !== 'none') lay(f, 'state', d, '::before');   /* a panel's grabber comes and goes with its glass */
+        if (el._s4grab) lay(f, 'state', d, '::before');
       }
       return anims;
     }
@@ -210,7 +211,7 @@
   /* ---------- enter: one view arriving on its own (the second half of a switch) ---------- */
   function enter(el, dir, opts) {
     var now = begin(el);
-    var dist = !dir ? 0 : travel(el, (opts && opts.distance) || parseFloat(S4.util.css('--s4-motion-pattern-shared-axis-distance')) || 30);
+    var dist = !dir ? 0 : travel(el, (opts && opts.distance) || parseFloat(M.token('--s4-motion-pattern-shared-axis-distance')) || 30);
     var d = dist * (dir < 0 ? -1 : 1) * (getComputedStyle(el).direction === 'rtl' ? -1 : 1);
     var t = track(el, el.animate([{ transform: now ? now.transform : 'translateX(' + d + 'px)' }, { transform: 'none' }], timing(el, 'switch')));   /* Switch rides the ink spring (0091) */
     var o = track(el, el.animate([{ opacity: now ? now.opacity : 0 }, { opacity: 1 }], timing(el, 'switch-fade')));
@@ -252,7 +253,7 @@
     along = (along || []).filter(Boolean);
     (state.anims || []).forEach(function (a) { a.cancel(); });
     state.anims = [];
-    var dist = travel(to || from, parseFloat(S4.util.css('--s4-motion-pattern-shared-axis-distance')) || 0);
+    var dist = travel(to || from, parseFloat(M.token('--s4-motion-pattern-shared-axis-distance')) || 0);
     var d = dist * (dir < 0 ? -1 : 1) * (to && getComputedStyle(to).direction === 'rtl' ? -1 : 1);
     return new Promise(function (resolve) {
       var enter = function () {
@@ -302,9 +303,12 @@
      not the same words around new numbers swaps instead. Both land as plain text; out of sight, or under reduced motion
      for roll, the text is simply written. roll(el, value, shown) and swap(el, text, from, shown): shown (optional) says whether el is on screen, read by a caller that changes
      many at once (the site's keymap rolls 47 keys), so it reads them all before the first write instead of one layout each (issue 24). */
-  function land(el, to, ms) {
-    el._s4to = to;
-    clearTimeout(el._s4land); el._s4land = setTimeout(function () { if (el._s4to === to) { el.textContent = to; el.removeAttribute('data-s4-rolling'); } }, ms + 40);
+  /* only Orion's own parts turn into plain text: what the app wrote in the meantime stays as it wrote it (0138) */
+  function land(el, ms) {
+    clearTimeout(el._s4land); el._s4land = setTimeout(function () {
+      el.querySelectorAll('[data-from][data-s4-skip]').forEach(function (p) { p.replaceWith(p.textContent); });
+      el.normalize(); el.removeAttribute('data-s4-rolling');
+    }, ms + 40);
   }
   function part(cls, from, to) { var s = document.createElement('span'); s.appendChild(document.createElement('span')).textContent = to; s.className = cls; s.setAttribute('data-s4-skip', ''); s.setAttribute('data-from', from); return s; }
   function swap(el, to, from, v) {
@@ -320,16 +324,16 @@
     }
     to = String(to); from = from == null ? el.textContent : from;
     if (from === to && el.textContent === to) return;   /* the same words: leave a running swap alone */
-    if (from === to || !from || off) { el._s4to = to; el.textContent = to; return; }   /* words appearing from none are not a swap */
+    if (from === to || !from || off) { el.textContent = to; return; }   /* words appearing from none are not a swap */
     el.removeAttribute('data-s4-rolling'); el.textContent = ''; el.appendChild(part('s4-swap', from, to));
-    land(el, to, t.duration);
+    land(el, t.duration);
   }
   var NUM = /(\d(?:[\d.,]*\d)?)/;
   function roll(el, value, v) {
-    var to = String(value), from = el._s4to != null ? el._s4to : el.textContent, a = from.split(NUM), b = to.split(NUM), n = function (x) { return parseFloat(x.replace(/[^\d.-]/g, '')); };
+    var to = String(value), from = el.textContent, a = from.split(NUM), b = to.split(NUM), n = function (x) { return parseFloat(x.replace(/[^\d.-]/g, '')); };
     if (from !== to && (a.length !== b.length || a.some(function (p, i) { return !(i % 2) && p !== b[i]; }))) return swap(el, to, from, v);
-    if (from === to && el._s4to === to) return;   /* already there, or rolling there */
-    if (from === to || M.reduced() || !(v == null ? el.getClientRects().length : v)) { el._s4to = to; el.textContent = to; return; }
+    if (from === to) return;   /* already there, or rolling there (its text is the new words from the first frame) */
+    if (M.reduced() || !(v == null ? el.getClientRects().length : v)) { el.textContent = to; return; }
     var dir = n(to) < n(from) ? 'down' : 'up', f = document.createDocumentFragment(), q = '';
     b.forEach(function (p, i) {
       var o = i % 2 ? a[i] : p, k = Math.max(o.length, p.length), x, y;
@@ -341,7 +345,7 @@
     });
     f.append(q);
     el.setAttribute('data-s4-rolling', ''); el.textContent = ''; el.appendChild(f);
-    land(el, to, timing(el, 'switch-fade').duration);
+    land(el, timing(el, 'switch-fade').duration);
   }
 
   /* how long a named spring runs, for things that are timed but are not a transition (a number counting up) */

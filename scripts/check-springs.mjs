@@ -20,7 +20,7 @@ export function check(coreSource) {
   const src = /((?:var S4_SPRINGS = [^\n]*\n\s*)?)var SPRING_TOKEN = (function[\s\S]*?);\n/.exec(coreSource);
   if (!src) return ['core.js: no SPRING_TOKEN to run'];
   const S4 = { util: { css: (n) => (n.replace(/-duration$/, '') + '-duration' === n && n.replace(/-duration$/, '') in dur ? dur[n.replace(/-duration$/, '')] + 'ms' : '') } };
-  const pick = new Function('S4', `${src[1]} return ${src[2]};`)(S4);
+  const pick = new Function('S4', 'token', `${src[1]} return ${src[2]};`)(S4, S4.util.css);
   const names = Object.keys(dur).map((k) => k.replace(/^--(s4|md-sys)-motion-spring-/, ''));
   for (const name of names) {
     const token = pick(name);

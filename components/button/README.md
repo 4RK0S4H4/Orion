@@ -16,7 +16,7 @@ Starts an action. Five variants, five sizes, round or square, with a shape morph
 | `data-size` | `xs` (32), `s` (40), `m` (56), `l` (96), `xl` (136) | `s` |
 | `data-shape` | `round`, `square` (rests square-ish: 12, 16 at `m`, 28 at `l` and `xl`; never sharp) | `round` |
 | `data-color` | `error` (destructive), `neutral` (decision 0085: a secondary action that leaves the accent to the screen's one accent job: text in `on-surface-variant`, elevated and tonal in `on-surface`) | — |
-| `data-toggle` + `aria-pressed` | toggle button; `data-label-on/off`, `data-icon-on/off` swap label and icon. Pressed, an accent toggle takes the full color (tonal: `secondary`); a `data-color="neutral"` toggle stays neutral, filled or tonal: the inverted neutral pill a selected chip and a button group's option are (decisions 0085, 0105, 0111; GitHub #21). Selected, it keeps its shape (decision 0023: round stays round, `data-shape="square"` stays square-ish) and squares off only while held | — |
+| `data-toggle` + `aria-pressed` | toggle button; `data-label-on/off`, `data-icon-on/off` swap label and icon. Pressed, an accent toggle takes the full color (tonal: `secondary`); a `data-color="neutral"` toggle stays neutral, filled or tonal: the inverted neutral pill a selected chip and a button group's option are (decisions 0085, 0105, 0111; GitHub #21). In Mono every pressed toggle does, whatever its variant (0141). Selected, it keeps its shape (decision 0023: round stays round, `data-shape="square"` stays square-ish) and squares off only while held | — |
 
 **When to use what:** one **filled** button for the most important action in an area; **tonal** for a strong secondary
 action; **elevated** or **text** for the rest (decisions 0068, 0070); **elevated** when a button needs to read as raised: its fill is one step above whatever it sits on (the page, a card, a
@@ -27,8 +27,9 @@ pane, a menu), a tenth of the text color mixed into that surface, so it works in
 **Do**
 - Use Title Case labels that say what happens: "Save Changes", "Export to Excel".
 - Put the icon before the label.
-- Use `data-color="error"` only for a destructive answer: in a dialog and in a danger zone it is `data-variant="tonal"
-  data-color="error"` (decisions 0064, 0066). A filled red button is louder than the question it leads to.
+- Use `data-color="error"` only for a destructive answer, written `data-variant="tonal" data-color="error"` (decisions 0064,
+  0066). In a danger zone it stays pale: a filled red button is louder than the question it leads to. As a question's answer
+  Orion fills it (0141).
 
 **Don't**
 - Don't put two filled buttons side by side; make one tonal.

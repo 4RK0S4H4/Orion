@@ -59,4 +59,4 @@ their heading, each option has `aria-selected`. The number of results, Searching
 Inside `.s4-form` it is validated like any field (on blur, `aria-invalid`, the message in the supporting text).
 
 **Tokens:** `--s4-shape-menu`, `--s4-shape-menu-item` (follows the corner dial), `--s4-focus-ring-*`, glass tokens,
-`--md-sys-color-secondary-container`. **Motion:** Emerge for the list, Bend for the chevron.
+`--md-sys-color-on-surface` (the chosen option). **Motion:** Emerge for the list, Bend for the chevron.

@@ -2028,6 +2028,29 @@ for (const bname of want) {
   } catch (e) { add('rail tooltip check could not finish: ' + String(e.message).split('\n')[0].slice(0, 140)); }
   await ctx.close(); await b8.close(); ran++;
 }
+/* round 148: what the shell says about itself reaches the part that reads it, in every engine. The rail's action steps down
+   while the view shows a filled action (0070, 0085) and comes back after, and the top bar's content follows the width of
+   the view. Both are said in a property the shell hands to one part; Safari kept the old value when the property was a
+   registered one that does not inherit. */
+for (const bname of want) {
+  if (arg('preset', '') || !targets.includes('templates/calendar.html') || !mine(`shell to part  ${bname}`)) continue;
+  const label = `shell to part  ${bname}  templates/calendar.html`, add = (m) => failures.push({ label, list: [m] });
+  let b9 = null; try { b9 = await pw[bname].launch(launchOptions(bname)); } catch (e) { add('the browser would not start'); continue; }
+  const ctx = await b9.newContext({ viewport: { width: 1600, height: 900 }, colorScheme: 'light' }), page = await ctx.newPage();
+  try {
+    await arm(page); await page.goto(ORIGIN + '/templates/calendar.html', { waitUntil: 'load', timeout: 30000 }); await ready(page); await quiet(page);
+    const fill = () => page.evaluate(() => getComputedStyle(document.querySelector('.s4-nav-rail .s4-fab')).backgroundColor);
+    const rest = await fill(); await page.click('#mr-book'); await quiet(page);
+    const stepped = await fill(); await page.click('#new-booking [data-expand-close]'); await quiet(page);
+    const back = await fill();
+    if (stepped === rest) add(`the rail's action stays filled (${rest}) while the view shows a filled action of its own (decision 0070)`);
+    if (back !== rest) add(`the rail's action is ${back} once the view's filled action is gone, not ${rest}`);
+    const pad = (w) => page.evaluate((w) => { document.querySelector('.s4-content > .s4-view:not([hidden])').setAttribute('data-width', w); return parseFloat(getComputedStyle(document.querySelector('.s4-app-body > .s4-top-app-bar')).paddingLeft); }, w);
+    const reading = await pad('reading'), wide = await pad('wide');
+    if (!(reading > wide + 40)) add(`the top bar's content starts at ${reading}px over a reading view and ${wide}px over a wide one: it must follow the view's width`);
+  } catch (e) { add('shell to part check could not finish: ' + String(e.message).split('\n')[0].slice(0, 140)); }
+  await ctx.close(); await b9.close(); ran++;
+}
 /* decision 0084: getting past the chrome. In every app shell (a template or the Showcase with .s4-app), from load, one Tab
    reaches the skip link (a visible pill once focused) and Enter puts the focus on main without changing the address; in a
    desktop app (the desktop pack loaded) F6 visits every region on screen in order and comes back round, Shift+F6 goes back
@@ -2172,7 +2195,7 @@ if (want.includes('chromium') && !arg('preset', '') && targets.includes('templat
         if (Math.abs(inset.top - inset.end) > 1) add(`hovered, Close's layer is ${inset.top.toFixed(1)}px from the window's top edge and ${inset.end.toFixed(1)}px from its ${dir === 'rtl' ? 'left' : 'right'} edge: they must be equal (decision 0077)`);
         if (inset.window > 0 && Math.abs(inset.corner - (inset.window - inset.top)) > 0.5) add(`Close's outer corner is ${inset.corner}px inside a ${inset.window}px window corner ${inset.top}px away: concentric is ${inset.window - inset.top}px (decisions 0052, 0077)`);
         const maxSel = '.s4-titlebar [data-window-action="maximize"]', glyph = () => page.evaluate((q) => { const i = document.querySelector(q + ' > .s4-icon[data-window-icon]'); return i && i.querySelector('svg') && i.getBoundingClientRect().width >= 8 ? i.getAttribute('data-icon') : 'none'; }, maxSel);
-        const drawn = await page.evaluate(() => [...document.querySelectorAll('.s4-titlebar .s4-window-control')].map((b) => { const i = b.querySelector(':scope > .s4-icon[data-window-icon]'), svg = i && i.querySelector('svg'); if (!svg) return b.dataset.windowAction + ' (no icon)'; const g = svg.getBBox(), k = svg.getBoundingClientRect().width / 24, span = Math.max(g.width, g.height) * k; return span >= 9 && span <= 11 ? i.getAttribute('data-icon') : `${i.getAttribute('data-icon')} (${span.toFixed(1)}px)`; }).join(' '));
+        const drawn = await page.evaluate(() => [...document.querySelectorAll('.s4-titlebar .s4-window-control')].map((b) => { const i = b.querySelector(':scope > .s4-icon[data-window-icon]'), svg = i && i.querySelector('svg'); if (!svg) return b.dataset.windowAction + ' (no icon)'; const g = svg.getBBox(), k = svg.getBoundingClientRect().width / 24, line = getComputedStyle(i, '::before'), span = i.dataset.icon === 'window-close' ? Math.max(g.width, g.height) * k : line.content === 'none' ? 0 : parseFloat(line.width);   /* the straight marks are drawn as borders (0141) */ return span >= 9 && span <= 11 ? i.getAttribute('data-icon') : `${i.getAttribute('data-icon')} (${span.toFixed(1)}px)`; }).join(' '));
         if (drawn !== 'window-minimize window-maximize window-close') add(`the window controls draw ${drawn}, not the window-minimize, window-maximize and window-close marks at Windows' 10px (decisions 0074, 0086)`);
         const g1 = await glyph();
         await page.evaluate(() => window.__state({ focused: true, fullscreen: false, maximized: true, controls: 'own' })); await quiet(page);

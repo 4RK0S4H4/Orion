@@ -48,23 +48,36 @@
      "key" (base.css): WebKit counts a script's focus after a tap as :focus-visible. */
   /* one set of listeners for both (round 0072 won its bytes back here: they were two sets, each with its own pointerdown) */
   var NAV_KEY = /^(Tab|Escape|Enter| |Arrow\w+|Home|End|PageUp|PageDown|F6)$/, lastPointer = -1e9;
-  function input(k, v) { if (root.getAttribute(k) !== v) root.setAttribute(k, v); }
-  function put(k, v) { if (v) root.setAttribute(k, v); else root.removeAttribute(k); }   /* an attribute on <html>, or none */
+  /* an attribute on <html> or el: written only when it changes, removed for no value */
+  function put(k, v, el) { el = el || root; if (!v) el.removeAttribute(k); else if (el.getAttribute(k) !== v) el.setAttribute(k, v); }
+  /* data-s4-focused: the same word on the element that has the focus and on what it is in, up to three deep (its checkbox, field,
+     row: base.css draws the ring's fade by it). Once, when the task is done: a dialog that opens moves the focus three times, and a
+     word written between two of them made the browser work out styles again (decision 0138) */
+  var focused = [], due;
+  function settle() {
+    var v = root.getAttribute('data-s4-input'), el = document.activeElement, was = focused, i = due = 0; focused = [];
+    if (v && el !== document.body) for (; el && i < 4; i++, el = el.parentElement) if (!i || /s4-/.test(el.className)) { focused.push(el); put('data-s4-focused', v, el); }
+    was.forEach(function (e) { if (focused.indexOf(e) < 0) put('data-s4-focused', 0, e); });
+  }
+  function mark() { due = due || Promise.resolve().then(settle); }
+  function ring(v) { put('data-s4-input', v); mark(); }
   if (!window.__s4input) {
     window.__s4input = 1;
-    document.addEventListener('keydown', function (e) { if (NAV_KEY.test(e.key) || ((e.metaKey || e.ctrlKey) && e.key.length === 1)) input('data-s4-input', 'key'); }, true);
-    document.addEventListener('pointerdown', function () { lastPointer = Date.now(); input('data-s4-input', 'pointer'); }, true);
-    document.addEventListener('focusin', function () { input('data-s4-focus', Date.now() - lastPointer < 800 ? 'pointer' : 'key'); }, true);
+    document.addEventListener('keydown', function (e) { if (NAV_KEY.test(e.key) || ((e.metaKey || e.ctrlKey) && e.key.length === 1)) ring('key'); }, true);
+    document.addEventListener('pointerdown', function () { lastPointer = Date.now(); ring('pointer'); }, true);
+    document.addEventListener('focusin', function (e) { put('data-s4-focus', Date.now() - lastPointer < 800 ? 'pointer' : 'key'); mark(); }, true);
+    document.addEventListener('focusout', mark, true);
   }
 
   /* a modal dialog or panel locks the page behind it (decision 0127, base.css): data-s4-modal on <html> while one is open,
      "page", or "window" in a desktop window (which keeps no scrollbar room). Watched by the open attribute, so a dialog an app
      opens with its own showModal() locks too; not html:has(dialog:modal), which put the whole page under every :has() change
      and restyled about a hundred elements a tap (0126) */
-  new MutationObserver(function () {
+  function modal() {
     var v = document.querySelector('dialog:modal') ? document.querySelector('body > .s4-app[data-window]') ? 'window' : 'page' : null;
-    if (root.getAttribute('data-s4-modal') !== v) put('data-s4-modal', v);
-  }).observe(root, { attributes: true, subtree: true, attributeFilter: ['open'] });
+    put('data-s4-modal', v);
+  }
+  new MutationObserver(modal).observe(root, { attributes: true, subtree: true, attributeFilter: ['open'] });
 
   var layoutFns = [], layoutQueued = false;
   function layoutChanged() {
@@ -76,6 +89,15 @@
      kept the measure after Inter came */
   document.fonts.ready.then(layoutChanged); document.fonts.addEventListener('loadingdone', layoutChanged);
 
+  /* ---------- read everything, then write everything (decision 0138) ----------
+     S4.util.measure(look): look reads sizes and returns a function that writes. Every look asked for before the next frame runs
+     at its start, when the page is still laid out as last drawn, then every write; so many parts cost one layout, not one
+     each. The same look asked for twice runs once; one a write asks for runs in the frame after. */
+  var looks = [], looking = 0;
+  function measure(look) { if (looks.indexOf(look) < 0) looks.push(look); looking = looking || requestAnimationFrame(lookNow); }
+  function safe(f) { try { return f && f(); } catch (e) { console.error('S4', e); } }   /* one part's failure never stops the rest */
+  function lookNow() { var l = looks; looks = []; looking = 0; l.map(safe).forEach(safe); }
+
   /* ---------- small utilities ---------- */
   S4.util = {
     emit: function (el, name, detail) { el.dispatchEvent(new CustomEvent(name, { bubbles: true, detail: detail })); },
@@ -86,9 +108,7 @@
     /* Decision 0069: where focus lands when what held it goes away with nothing to give it back to: the main landmark on
        screen, made focusable, never <body> (a ring for the keyboard only, app.css). Returns it, or null with no main. */
     land: function () {
-      var c = document.querySelectorAll('main, [role="main"]'), m = null;
-      for (var i = 0; i < c.length && !m; i++) if (c[i].getClientRects().length && !c[i].closest('[hidden]')) m = c[i];
-      m = m || document.querySelector('.s4-view:not([hidden])');
+      var m = [].filter.call(document.querySelectorAll('main, [role="main"]'), function (x) { return x.getClientRects().length; })[0] || document.querySelector('.s4-view:not([hidden])');
       if (!m) return null;
       if (!m.hasAttribute('tabindex')) m.setAttribute('tabindex', '-1');
       m.focus({ preventScroll: true });
@@ -144,7 +164,8 @@
       var a = s - w, l = rtl ? 0 : a, d = rtl ? -a : a, t = function (n, x, y) { return ';--_w' + n + ':' + x + 'px ' + y + 'px'; };
       return '--_ws:' + s + 'px;--_wh:' + h + 'px;--_wy:' + y + 'px' + t(0, x - l, y + h - s) + t(1, d, 0) + t(2, 0, s - h) + t(3, -d, 0) + t(4, l - x, -y);
     },
-    /* each component instance is wired once */
+    measure: measure,
+    modal: modal,   /* called by the dialog script with showModal(), so the lock is part of the same style pass */
     once: function (el, key) { var k = 's4' + key; if (el.dataset[k]) return false; el.dataset[k] = '1'; return true; },
     all: function (scope, sel) { var out = [].slice.call(scope.querySelectorAll ? scope.querySelectorAll(sel) : []); if (scope.matches && scope.matches(sel)) out.unshift(scope); return out; }
   };
@@ -194,13 +215,27 @@
   /* ---------- motion ---------- */
   var reduce = matchMedia('(prefers-reduced-motion: reduce)');
   /* Orion's springs are --s4-motion-spring-*, the --md-sys-motion-spring-* */
-  var SPRING_TOKEN = function (n) { return (S4.util.css('--s4-motion-spring-' + n + '-duration') ? '--s4-motion-spring-' : '--md-sys-motion-spring-') + n; };
+  var SPRING_TOKEN = function (n) { return (token('--s4-motion-spring-' + n + '-duration') ? '--s4-motion-spring-' : '--md-sys-motion-spring-') + n; };
+  /* a motion token's value, read once: reading a computed style makes the browser style the whole page first, and one click
+     did it for every spring (0138). Read again after a theme change, a class, a style or a dial on <html>, a stylesheet that
+     comes later, and per energy (motion.css: the one thing that changes a motion token in a region) */
+  var tokens = {}, watch = new MutationObserver(forget);
+  function forget() { tokens = {}; }
+  watch.observe(root, { attributes: true, attributeFilter: ['class', 'style', 'data-motion', 'data-energy'] }); watch.observe(document.head, { childList: true, subtree: true, characterData: true });
+  addEventListener('load', forget, true); reduce.addEventListener('change', forget);
+  function token(name, el) {
+    if (watch.takeRecords().length) forget();
+    var e = (el || root).closest('[data-energy]'), k = name + (e ? e.getAttribute('data-energy') : '') + reduce.matches, v = tokens[k];
+    if (v == null) { v = S4.util.css(name, el); if (document.readyState === 'complete') tokens[k] = v; }
+    return v;
+  }
   S4.motion = {
+    token: token,
     /* { duration (ms), easing } for a spring name: fast-spatial, spatial, slow-spatial, fast-effects, effects, slow-effects, *-calm */
     spring: function (name) {
-      var t = SPRING_TOKEN(name), d = parseFloat(S4.util.css(t + '-duration')) || 0;
+      var t = SPRING_TOKEN(name), d = parseFloat(token(t + '-duration')) || 0;
       if (!/effects/.test(name) && S4.motion.reduced()) d = 0;
-      return { duration: d, easing: S4.util.css(t) || 'ease' };
+      return { duration: d, easing: token(t) || 'ease' };
     },
     reduced: function () { return reduce.matches || root.dataset.motion === 'reduced'; },
     /* el.animate with a spring; resolves when done. opts may override fill, delay, direction. */
@@ -400,7 +435,7 @@
   }
   var warned = {};
   function warnOnce(msg) { if (!warned[msg]) { warned[msg] = 1; console.warn(msg); } }
-  function ownPage(n) { return n.classList.contains('s4-subpage') || n.hasAttribute('data-title'); }   /* data-page on a page is its id, not the dial */
+  function ownPage(n) { return n.matches('.s4-subpage, [data-title]'); }   /* data-page on a page is its id, not the dial */
   /* false, with a warning, for a value that is not on the dial's list: the caller leaves the attribute alone */
   function dialOk(attr, key, v) {
     if (v == null || v === '' || v === false) return true;
@@ -413,7 +448,7 @@
      nothing can tell, so it is taken. */
   function onSite(el) {
     var b = document.body;
-    return !b || (!(el ? el.closest('.s4-app') : document.querySelector('.s4-app')) && b.classList.contains('s4-site'));
+    return !b || !(el ? el.closest('.s4-app') : document.querySelector('.s4-app')) && b.matches('.s4-site');
   }
   /* a typeface dial also takes a font-family value, so it is never checked as a preset */
   function brandOk(d, v, el) {
@@ -467,7 +502,7 @@
      A key set to null or '' removes the attribute (the container follows the page again); a default value ('round',
      'pure', 'inter', mode 'light') is written, so the container goes back to stock Orion inside a branded page. */
   function themeElement(el, opts) {
-    var attr = function (name, v) { if (v == null || v === '' || v === 'system') el.removeAttribute(name); else el.setAttribute(name, v); };
+    var attr = function (name, v) { put(name, v !== 'system' && v, el); };
     if (opts) {
       opts = keysOk(Object.assign({}, opts), el);
       ['mode', 'seed', 'variant', 'surfaces'].forEach(function (k) { if (k in opts) attr(S4.theme.keys[k], k === 'surfaces' && opts[k] !== 'tinted' ? null : opts[k]); });
@@ -564,7 +599,7 @@
   S4.theme.variantFor = function (seed) {
     return window.M3Color && seed ? K().variantFor(seed) : 'vibrant';
   };
-  if (window.matchMedia) matchMedia('(prefers-color-scheme: dark)').addEventListener('change', metaThemeColor);
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', metaThemeColor);
   /* 0100: data-s4-moving keeps a switch knob the on size and color until its travel ends */
   document.addEventListener('change', function (e) {
     var l = e.target.closest('.s4-switch');
@@ -599,6 +634,19 @@
   S4.util.say = function (text) {
     if (!live || !live.isConnected) { live = document.createElement('div'); live.className = 's4-visually-hidden'; live.setAttribute('role', 'status'); live.setAttribute('aria-live', 'polite'); document.body.appendChild(live); }
     clearTimeout(liveT); live.textContent = ''; liveT = setTimeout(function () { live.textContent = text; }, 60);
+  };
+
+  /* ---------- a value set by code ---------- */
+  /* it fires no event: fn runs (once, in a microtask) after el[prop] changes that way. The setter goes in front
+     of the one already there, so a framework that watches the same property keeps working */
+  S4.util.follow = function (el, fn, prop) {
+    var k = '_s4' + (prop = prop || 'value'), fns = el[k], q; if (fns) return fns.indexOf(fn) < 0 && fns.push(fn);
+    fns = el[k] = [fn];
+    var d = Object.getOwnPropertyDescriptor(el, prop) || Object.getOwnPropertyDescriptor(Object.getPrototypeOf(el), prop);
+    Object.defineProperty(el, prop, { configurable: true, enumerable: true, get: function () { return d.get.call(el); }, set: function (v) {
+      var was = d.get.call(el); d.set.call(el, v);
+      if (was !== d.get.call(el) && !q) q = Promise.resolve().then(function () { q = 0; fns.forEach(function (f) { f(); }); });
+    } });
   };
 
   /* ---------- selecting several (decision 0078) ----------
@@ -770,10 +818,8 @@
     return M.reduced() ? 0 : Math.round(px * (ENERGY[energy(el)] || 1) * 10) / 10;
   }
   /* a pattern token ("<duration> <easing>") as WAAPI timing, read where the element is (so its energy applies) */
-  var memo;   /* each token is read once a task: in an app every computed style read lays the page out first (issue 24) */
   function timing(el, name, opts) {
-    if (!memo) { memo = {}; Promise.resolve().then(function () { memo = 0; }); }
-    var k = name + energy(el), v = memo[k] || (memo[k] = S4.util.css('--s4-motion-' + name, el)), i = v.indexOf(' ');
+    var v = M.token('--s4-motion-' + name, el), i = v.indexOf(' ');
     var o = { duration: parseFloat(v) || 0, easing: v.slice(i + 1) || 'ease', fill: 'both' };   /* spatial springs are 0ms under reduced motion (tokens.css) */
     for (var k in opts) o[k] = opts[k];
     return o;
@@ -832,11 +878,14 @@
     cs = getComputedStyle(el);
     var bf = cs.backdropFilter || cs.webkitBackdropFilter || 'none';
     if (/^(transparent|rgba\(0, 0, 0, 0\))$/.test(cs.backgroundColor) && bf === 'none') return false;
+    /* everything it reads, before the first write (0138) */
+    var bg = cs.backgroundColor, line = cs.boxShadow, still = cs.position === 'static', fits = el.scrollHeight <= el.clientHeight + 1 && el.scrollWidth <= el.clientWidth + 1;
+    el._s4grab = getComputedStyle(el, '::before').content !== 'none';   /* a panel's grabber comes and goes with its glass */
     el._s4keep = {}; KEEP.forEach(function (p) { el._s4keep[p] = st.getPropertyValue(p); });
-    st.setProperty('--_emerge-bg', cs.backgroundColor); st.setProperty('--_emerge-line', cs.boxShadow); st.setProperty('--_emerge-filter', bf);
+    st.setProperty('--_emerge-bg', bg); st.setProperty('--_emerge-line', line); st.setProperty('--_emerge-filter', bf);
     /* the overshoot runs past the box: a box that clips (a menu that can scroll) lets it show while nothing in it overflows */
-    if (el.scrollHeight <= el.clientHeight + 1 && el.scrollWidth <= el.clientWidth + 1) st.overflow = 'visible';
-    if (cs.position === 'static') st.position = 'relative';
+    if (fits) st.overflow = 'visible';
+    if (still) st.position = 'relative';
     KEEP.slice(0, 4).forEach(function (p, i) { st.setProperty(p, i ? 'none' : 'transparent'); });
     el.setAttribute(ON, '');
     return true;
@@ -864,7 +913,7 @@
       list = el.children;
     }
     list = el._s4parts = [].slice.call(list);
-    var wait80 = parseFloat(S4.util.css('--s4-motion-emerge-delay', el)) || 80, glass, both = open || ls;
+    var wait80 = parseFloat(M.token('--s4-motion-emerge-delay', el)) || 80, glass, both = open || ls;
     /* opening, the layer grows at once and the content waits; leaving, the surface keeps its own glass, standing still,
        until its words have faded, then hands it to the layer (issue 202: in WebKit a moving backdrop-filter layer stopped
        drawing and left the words on the page) */
@@ -876,7 +925,7 @@
         el.style.setProperty('--_emerge-origin', c.origin);
         if (!M.reduced()) lay([{ transform: ls ? ls.transform : open ? c.small : 'none' }, { transform: open ? 'none' : c.small }], open ? 'emerge' : 'emerge-calm', 0);
         var f = [{ opacity: ls ? ls.opacity : +!open }, { opacity: +open }], d = both ? 0 : wait80; lay(f, 'state', d);
-        if (getComputedStyle(el, '::before').content !== 'none') lay(f, 'state', d, '::before');   /* a panel's grabber comes and goes with its glass */
+        if (el._s4grab) lay(f, 'state', d, '::before');
       }
       return anims;
     }
@@ -946,7 +995,7 @@
   /* ---------- enter: one view arriving on its own (the second half of a switch) ---------- */
   function enter(el, dir, opts) {
     var now = begin(el);
-    var dist = !dir ? 0 : travel(el, (opts && opts.distance) || parseFloat(S4.util.css('--s4-motion-pattern-shared-axis-distance')) || 30);
+    var dist = !dir ? 0 : travel(el, (opts && opts.distance) || parseFloat(M.token('--s4-motion-pattern-shared-axis-distance')) || 30);
     var d = dist * (dir < 0 ? -1 : 1) * (getComputedStyle(el).direction === 'rtl' ? -1 : 1);
     var t = track(el, el.animate([{ transform: now ? now.transform : 'translateX(' + d + 'px)' }, { transform: 'none' }], timing(el, 'switch')));   /* Switch rides the ink spring (0091) */
     var o = track(el, el.animate([{ opacity: now ? now.opacity : 0 }, { opacity: 1 }], timing(el, 'switch-fade')));
@@ -988,7 +1037,7 @@
     along = (along || []).filter(Boolean);
     (state.anims || []).forEach(function (a) { a.cancel(); });
     state.anims = [];
-    var dist = travel(to || from, parseFloat(S4.util.css('--s4-motion-pattern-shared-axis-distance')) || 0);
+    var dist = travel(to || from, parseFloat(M.token('--s4-motion-pattern-shared-axis-distance')) || 0);
     var d = dist * (dir < 0 ? -1 : 1) * (to && getComputedStyle(to).direction === 'rtl' ? -1 : 1);
     return new Promise(function (resolve) {
       var enter = function () {
@@ -1038,9 +1087,12 @@
      not the same words around new numbers swaps instead. Both land as plain text; out of sight, or under reduced motion
      for roll, the text is simply written. roll(el, value, shown) and swap(el, text, from, shown): shown (optional) says whether el is on screen, read by a caller that changes
      many at once (the site's keymap rolls 47 keys), so it reads them all before the first write instead of one layout each (issue 24). */
-  function land(el, to, ms) {
-    el._s4to = to;
-    clearTimeout(el._s4land); el._s4land = setTimeout(function () { if (el._s4to === to) { el.textContent = to; el.removeAttribute('data-s4-rolling'); } }, ms + 40);
+  /* only Orion's own parts turn into plain text: what the app wrote in the meantime stays as it wrote it (0138) */
+  function land(el, ms) {
+    clearTimeout(el._s4land); el._s4land = setTimeout(function () {
+      el.querySelectorAll('[data-from][data-s4-skip]').forEach(function (p) { p.replaceWith(p.textContent); });
+      el.normalize(); el.removeAttribute('data-s4-rolling');
+    }, ms + 40);
   }
   function part(cls, from, to) { var s = document.createElement('span'); s.appendChild(document.createElement('span')).textContent = to; s.className = cls; s.setAttribute('data-s4-skip', ''); s.setAttribute('data-from', from); return s; }
   function swap(el, to, from, v) {
@@ -1056,16 +1108,16 @@
     }
     to = String(to); from = from == null ? el.textContent : from;
     if (from === to && el.textContent === to) return;   /* the same words: leave a running swap alone */
-    if (from === to || !from || off) { el._s4to = to; el.textContent = to; return; }   /* words appearing from none are not a swap */
+    if (from === to || !from || off) { el.textContent = to; return; }   /* words appearing from none are not a swap */
     el.removeAttribute('data-s4-rolling'); el.textContent = ''; el.appendChild(part('s4-swap', from, to));
-    land(el, to, t.duration);
+    land(el, t.duration);
   }
   var NUM = /(\d(?:[\d.,]*\d)?)/;
   function roll(el, value, v) {
-    var to = String(value), from = el._s4to != null ? el._s4to : el.textContent, a = from.split(NUM), b = to.split(NUM), n = function (x) { return parseFloat(x.replace(/[^\d.-]/g, '')); };
+    var to = String(value), from = el.textContent, a = from.split(NUM), b = to.split(NUM), n = function (x) { return parseFloat(x.replace(/[^\d.-]/g, '')); };
     if (from !== to && (a.length !== b.length || a.some(function (p, i) { return !(i % 2) && p !== b[i]; }))) return swap(el, to, from, v);
-    if (from === to && el._s4to === to) return;   /* already there, or rolling there */
-    if (from === to || M.reduced() || !(v == null ? el.getClientRects().length : v)) { el._s4to = to; el.textContent = to; return; }
+    if (from === to) return;   /* already there, or rolling there (its text is the new words from the first frame) */
+    if (M.reduced() || !(v == null ? el.getClientRects().length : v)) { el.textContent = to; return; }
     var dir = n(to) < n(from) ? 'down' : 'up', f = document.createDocumentFragment(), q = '';
     b.forEach(function (p, i) {
       var o = i % 2 ? a[i] : p, k = Math.max(o.length, p.length), x, y;
@@ -1077,7 +1129,7 @@
     });
     f.append(q);
     el.setAttribute('data-s4-rolling', ''); el.textContent = ''; el.appendChild(f);
-    land(el, to, timing(el, 'switch-fade').duration);
+    land(el, timing(el, 'switch-fade').duration);
   }
 
   /* how long a named spring runs, for things that are timed but are not a transition (a number counting up) */
@@ -1101,6 +1153,782 @@
     chase: chase, duration: duration, shift: shift, energy: energy, swap: swap, roll: roll,
     reveal: reveal, emerge: emerge, scrim: scrim, sharedAxis: sharedAxis, enter: enter, move: move, fade: fade, restore: restore
   };
+})();
+
+/* ---- chart/chart.js ---- */
+/* Charts (decisions 0051, 0118, 0140): the charts pack, the one place Orion draws a chart.
+     <figure class="s4-chart" data-type="column" data-labels="Jun,Jul,Aug" data-values="820,640,910" data-format="currency:USD" data-name="Spending">
+       <figcaption class="s4-chart-title">Spending by Month <span class="s4-chart-subtitle">August was the highest since March.</span></figcaption>
+     </figure>
+   Types: line, area, column (default), bar (lying down), donut, scatter, histogram, heat. data-stack stacks columns, bars and
+   areas. S4.chart(el, { labels, series: [{ name, values }], refs }) draws or redraws; a chart redraws when its box changes size.
+   What it promises (0140): a missing value (null, "", NaN, a word) is missing: nothing is drawn, the table and the readout say
+   No Data, and it is in no total and no scale. Labels that are ISO dates sit at their true distance in time and are written in
+   the page's language. No two labels touch. Nothing is dropped without saying so on the chart. Thousands of points are thinned
+   to what a screen can show, drawn as one path a series, with one listener for the whole plot; the table is built when it is
+   opened. A type or data it cannot draw truthfully shows the numbers as a table instead, and says why in the console.
+   The drawing is built outside the page and put in once, left to right; right-to-left mirrors it as a whole. */
+(function () {
+  var S4 = window.S4, NS = 'http://www.w3.org/2000/svg', uid = 0, SMOOTH = 0.6, H1 = 36e5, D1 = 864e5, MAX = 6, THICK = 16, RING = 184;
+  var WORDS = { none: 'No Data', table: 'Table', chart: 'Chart', other: 'Other', total: 'Total', value: 'Value', count: 'Count', shown: 'Series shown' };
+  var booting = document.readyState !== 'complete';
+  window.addEventListener('load', function () { requestAnimationFrame(function () { booting = false; }); });
+  function warn(el, text) { if (el._s4said !== text) console.warn('S4 chart' + (el.id ? ' #' + el.id : '') + ': ' + text); el._s4said = text; }
+
+  /* ---------- small parts ---------- */
+  /* where a number stands on its point, in % of its own size */
+  var AT = { top: [-50, -100], end: [0, -50], before: [-100, -50], middle: [-50, -50], centre: [-50, -78], under: [-50, 30] };
+  function svgEl(tag, attrs, parent) { var e = document.createElementNS(NS, tag); for (var k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+  function h(tag, cls, text, parent) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; }
+  function own(el, cls) { return el.querySelector(':scope > .' + cls); }
+  function r1(v) { return Math.round(v * 10) / 10; }
+  function max(a) { return a.reduce(function (x, y) { return y > x ? y : x; }, -Infinity); }   /* never apply(): thousands of values */
+  function min(a) { return a.reduce(function (x, y) { return y < x ? y : x; }, Infinity); }
+  function known(v) { return v != null; }
+  function add(a, b) { return a + (b || 0); }
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+
+  /* ---------- reading: missing is missing ---------- */
+  function num(v) { if (typeof v === 'string') v = v.trim() === '' ? NaN : +v; return typeof v === 'number' && isFinite(v) ? v : null; }
+  function list(s) { return s == null || s === '' ? [] : s.split(',').map(function (x) { return x.trim(); }); }
+  var ISO = /^(\d{4})-(\d\d)(?:-(\d\d)(?:[T ](\d\d):(\d\d)(?::(\d\d)(?:\.\d+)?)?(Z|[+-]\d\d:?\d\d)?)?)?$/;
+  /* labels as moments, or null when one of them is no date. A date is the day it says wherever the reader is; a moment with a
+     zone (or a Date) is shown in the reader's own time, unless every one is midnight UTC, which is how dates arrive as numbers */
+  function times(labels, loose) {
+    var out = [], zoned = false, whole = true, month = true, i, m, l, t;
+    for (i = 0; i < labels.length; i++) {
+      l = labels[i]; m = typeof l === 'string' && ISO.exec(l);
+      if (m && !m[7]) { t = Date.UTC(m[1], m[2] - 1, m[3] || 1, m[4] || 0, m[5] || 0, m[6] || 0); if (m[3]) month = false; }
+      else if (m || l instanceof Date || loose) { t = +new Date(m ? l.replace(' ', 'T') : l); zoned = true; month = false; }
+      else return null;
+      if (isNaN(t)) return null;
+      if (t % D1) whole = false;
+      out.push(t);
+    }
+    if (zoned && !whole) out = out.map(function (t) { return t - new Date(t).getTimezoneOffset() * 6e4; });
+    out.by = month ? 2 : whole ? 1 : 0;   /* what one label names: a month, a day, a moment */
+    return out.length ? out : null;
+  }
+  function langOf(el) { var e = el.closest('[lang]'); return e && e.lang || undefined; }
+  function intl(kind, lang, o) { try { return new Intl[kind](lang, o); } catch (e) { return new Intl[kind](undefined, o); } }   /* a lang that is no language falls back to the reader's */
+  function dates(lang, o) { o.timeZone = 'UTC'; return intl('DateTimeFormat', lang, o).format; }
+  function numbers(lang, spec, compact) {
+    var p = String(spec || 'number').split(':'), o = p[0] === 'currency' ? { style: 'currency', currency: p[1] || 'USD', maximumFractionDigits: 2 } : p[0] === 'percent' ? { style: 'percent', maximumFractionDigits: 1 } : { maximumFractionDigits: 2 };
+    if (compact && p[0] !== 'percent') { o.notation = 'compact'; o.maximumFractionDigits = 1; }
+    var nf = intl('NumberFormat', lang, o);
+    return function (v) { return v == null ? WORDS.none : nf.format(v); };
+  }
+  function read(el) {
+    var raw = el._s4data || {}, get = function (a) { return el.getAttribute('data-' + a); };
+    var json = function (a) { try { return JSON.parse(get(a)); } catch (e) { warn(el, 'data-' + a + ' is not JSON'); return []; } };
+    var m = { type: get('type') || 'column', stack: el.hasAttribute('data-stack'), labels: (raw.labels || (raw.series ? [] : list(get('labels')))).slice(), t: null };
+    m.series = (raw.series || (get('series') ? json('series') : [{ name: get('name'), values: list(get('values')) }]) || []).map(function (s, i) {
+      return { name: s.name || '', ci: i, points: s.points || null, values: (s.values || []).map(num) };
+    });
+    m.refs = raw.refs || (get('refs') ? json('refs') : []);
+    m.count = Math.max(m.labels.length, max(m.series.map(function (s) { return s.values.length; }).concat(0)));
+    if (m.labels.length && m.labels.length < m.count && m.type !== 'histogram') warn(el, m.count + ' values, ' + m.labels.length + ' labels; the rest are numbered');
+    while (m.labels.length < m.count) m.labels.push(String(m.labels.length + 1));
+    m.series.forEach(function (s) { while (s.values.length < m.count) s.values.push(null); });
+    var axis = get('axis'), lang = langOf(el);
+    if (axis !== 'even' && m.type !== 'histogram' && m.type !== 'scatter') m.t = times(m.labels, axis === 'time');
+    if (axis === 'time' && !m.t && m.labels.length) warn(el, 'data-axis="time" needs dates as labels');
+    if (m.t && m.t.some(function (t, i) { return i && t < m.t[i - 1]; })) {   /* time runs one way */
+      var by = m.t.by, order = m.t.map(function (t, i) { return i; }).sort(function (a, b) { return m.t[a] - m.t[b]; }), turn = function (a) { return order.map(function (i) { return a[i]; }); };
+      m.t = turn(m.t); m.t.by = by; m.labels = turn(m.labels); m.series.forEach(function (s) { s.values = turn(s.values); });
+    }
+    var full = m.t && dates(lang, m.t.by === 2 ? { month: 'long', year: 'numeric' } : m.t.by ? { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' } : { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+    m.text = function (i) { return full ? full(m.t[i]) : String(m.labels[i]); };
+    m.lang = lang; m.fmt = numbers(lang, get('format')); m.short = numbers(lang, get('format'), true);
+    return m;
+  }
+  /* parts past the limit become one part named Other, the largest kept (only where a sum is true: parts of a total) */
+  function fold(m, parts, limit, size, sum) {
+    if (parts.length <= limit) return parts;
+    var keep = parts.slice().sort(function (a, b) { return size(b) - size(a); }).slice(0, limit - 1), rest = parts.filter(function (p) { return keep.indexOf(p) < 0; });
+    var out = parts.filter(function (p) { return keep.indexOf(p) >= 0; });
+    var o = sum(rest); o.name = WORDS.other + ' (' + rest.length + ')'; out.push(o);
+    return out.map(function (p, i) { p.ci = i; return p; });
+  }
+
+  /* ---------- the width of words, without asking the page for each (GitHub #52) ---------- */
+  /* One look at the chart's three text styles (in the svg they are drawn in, so any face, size, weight, spacing and tabular
+     figures are the real ones), then every label is measured on a canvas and remembered. A canvas has no tabular figures, so
+     digits take the width the page gave them. */
+  var FACES = ['s4-chart-axis', 's4-chart-name', 's4-chart-value'], pens = {}, ctx = null;
+  function ruler(el) {
+    var box = svgEl('svg', { class: 's4-chart-probe', 'aria-hidden': 'true', width: 0, height: 0 }, el), T = FACES.map(function (c) { var t = svgEl('text', { class: c }, box); t.textContent = '0000000000'; return t; });
+    box.style.cssText = 'position:absolute;visibility:hidden';
+    var elW = el.clientWidth, css = getComputedStyle(el); if (!elW && ro) { box.remove(); return null; }   /* in a hidden screen */
+    var P = T.map(function (t) {
+      var cs = getComputedStyle(t), font = cs.fontStyle + ' ' + cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily, gap = parseFloat(cs.letterSpacing) || 0, digit = t.getComputedTextLength() / 10 || parseFloat(cs.fontSize) * 0.64, k = font + gap + '/' + digit;
+      return pens[k] || (pens[k] = { k: k, font: font, gap: gap, digit: digit, seen: new Map() });
+    });
+    return {
+      w: elW - (parseFloat(css.paddingLeft) || 0) - (parseFloat(css.paddingRight) || 0), rtl: css.direction === 'rtl', id: P[0].k, done: function () { box.remove(); },
+      tw: function (s, cls) {
+        var p = P[Math.max(0, FACES.indexOf(cls))], w; s = String(s); w = p.seen.get(s);
+        if (w == null) {
+          ctx = ctx || document.createElement('canvas').getContext('2d'); if (ctx.font !== p.set) { ctx.font = p.font; p.set = ctx.font; }
+          var figures = 0, rest = s.replace(/[0-9]/g, function () { figures++; return ''; });
+          w = ctx.measureText(rest).width + figures * p.digit + rest.length * p.gap; if (p.seen.size > 4000) p.seen.clear(); p.seen.set(s, w);
+        }
+        return w;
+      }
+    };
+  }
+
+  /* ---------- drawing parts ---------- */
+  /* a gentle curve: monotone (it never passes a value), its handles at SMOOTH of their full length */
+  function curve(P, cont) {
+    var n = P.length, d = [], m = [], i, s = (cont ? 'L' : 'M') + r1(P[0][0]) + ' ' + r1(P[0][1]);
+    if (n < 3 || (P[n - 1][0] - P[0][0]) / n < 5) { for (i = 1; i < n; i++) s += 'L' + r1(P[i][0]) + ' ' + r1(P[i][1]); return s; }   /* packed points: straight between them */
+    for (i = 0; i < n - 1; i++) d[i] = (P[i + 1][1] - P[i][1]) / (P[i + 1][0] - P[i][0] || 1);
+    m[0] = d[0]; m[n - 1] = d[n - 2];
+    for (i = 1; i < n - 1; i++) m[i] = d[i - 1] * d[i] <= 0 ? 0 : (d[i - 1] + d[i]) / 2;
+    for (i = 0; i < n - 1; i++) {
+      if (!d[i]) { m[i] = m[i + 1] = 0; continue; }
+      var a = m[i] / d[i], b = m[i + 1] / d[i], q = a * a + b * b;
+      if (q > 9) { q = 3 / Math.sqrt(q); m[i] = q * a * d[i]; m[i + 1] = q * b * d[i]; }
+    }
+    for (i = 0; i < n - 1; i++) {
+      var w = (P[i + 1][0] - P[i][0]) / 3 * SMOOTH;
+      s += 'C' + r1(P[i][0] + w) + ' ' + r1(P[i][1] + m[i] * w) + ' ' + r1(P[i + 1][0] - w) + ' ' + r1(P[i + 1][1] - m[i + 1] * w) + ' ' + r1(P[i + 1][0]) + ' ' + r1(P[i + 1][1]);
+    }
+    return s;
+  }
+  /* the unbroken runs of a series ([x, y] or null): a missing point ends one. A run with more points than the screen has room
+     for keeps, in each pixel, its first, lowest, highest and last: the picture is the same, the path is short */
+  function runs(P) {
+    var out = [], cur = null;
+    P.forEach(function (p) { if (!p) cur = null; else if (cur) cur.push(p); else out.push(cur = [p]); });
+    return out.map(function (R) {
+      if (R.length < 600 || R.length < 3 * (R[R.length - 1][0] - R[0][0])) return R;
+      var keep = [], i = 0;
+      while (i < R.length) {
+        var x = Math.floor(R[i][0]), a = i, lo = i, hi = i;
+        for (; i < R.length && Math.floor(R[i][0]) === x; i++) { if (R[i][1] < R[lo][1]) lo = i; if (R[i][1] > R[hi][1]) hi = i; }
+        [a, Math.min(lo, hi), Math.max(lo, hi), i - 1].forEach(function (k) { if (keep[keep.length - 1] !== R[k]) keep.push(R[k]); });
+      }
+      return keep;
+    });
+  }
+  /* a bar with a round data end and a square foot, up (dir 1), down (-1) or along (0). The round end takes at most half its
+     length; a bar shorter than it is thick keeps small corners, so it reads as a stub, never a half disc (GitHub #38) */
+  function bar(x, y, w, hh, dir, round) {
+    var len = dir ? hh : w, th = dir ? w : hh, r = round ? Math.min(round, len < th ? len / 4 : th / 2) : 0;
+    x = r1(x); y = r1(y); w = r1(w); hh = r1(hh); r = r1(r);
+    if (!r) return 'M' + x + ' ' + y + 'h' + w + 'v' + hh + 'h' + -w + 'Z';
+    var arc = function (a, b, dx, dy) { return 'a' + r + ' ' + r + ' 0 0 ' + a + ' ' + r1(dx * r) + ' ' + r1(dy * r); };
+    if (dir > 0) return 'M' + x + ' ' + r1(y + hh) + 'V' + r1(y + r) + arc(1, 0, 1, -1) + 'h' + r1(w - 2 * r) + arc(1, 0, 1, 1) + 'V' + r1(y + hh) + 'Z';
+    if (dir < 0) return 'M' + x + ' ' + y + 'V' + r1(y + hh - r) + arc(0, 0, 1, 1) + 'h' + r1(w - 2 * r) + arc(0, 0, 1, -1) + 'V' + y + 'Z';
+    return 'M' + x + ' ' + y + 'H' + r1(x + w - r) + arc(1, 0, 1, 1) + 'v' + r1(hh - 2 * r) + arc(1, 0, -1, 1) + 'H' + x + 'Z';
+  }
+  /* points of a scatter: a shape for each series as well as its color */
+  function glyph(k, x, y, r) {
+    x = r1(x); y = r1(y);
+    if (k % 3 === 1) { r *= 1.25; return 'M' + x + ' ' + r1(y - r) + 'l' + r + ' ' + r + 'l' + -r + ' ' + r + 'l' + -r + ' ' + -r + 'Z'; }
+    if (k % 3 === 2) { r *= 1.15; return 'M' + x + ' ' + r1(y - r) + 'l' + r1(r) + ' ' + r1(r * 1.8) + 'h' + r1(-2 * r) + 'Z'; }
+    return 'M' + r1(x - r) + ' ' + y + 'a' + r + ' ' + r + ' 0 1 0 ' + 2 * r + ' 0a' + r + ' ' + r + ' 0 1 0 ' + -2 * r + ' 0Z';
+  }
+  function nice(raw, ints) {
+    var pow = Math.pow(10, Math.floor(Math.log10(raw))), n = raw / pow, s = (n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10) * pow;
+    return ints ? Math.max(1, s % 1 ? Math.ceil(s) : s) : s;   /* things that are counted have no half */
+  }
+  function ticks(lo, hi, want, ints) {
+    var step = nice((hi - lo || 1) / want, ints), out = [];
+    for (var v = Math.floor(lo / step + 1e-9) * step; v < hi + step * 0.999; v += step) out.push(+v.toPrecision(12));
+    return out;
+  }
+  function whole(m) { return m.series.every(function (s) { return s.values.every(function (v) { return v == null || v % 1 === 0; }); }); }
+  function lines(s, room, tw) {   /* words that do not fit go on more lines: never cut, never split */
+    var out = [], cur = '';
+    String(s).split(/\s+/).forEach(function (w) { var t = cur ? cur + ' ' + w : w; if (cur && tw(t) > room) { out.push(cur); cur = w; } else cur = t; });
+    out.push(cur); return out;
+  }
+
+  /* ---------- the axis along the bottom ---------- */
+  /* how far along a moment is: months are named as months, so they stand a month apart, not 28 or 31 days */
+  function along(ts) { return ts.by === 2 ? function (t) { var d = new Date(t); return (d.getUTCFullYear() * 12 + d.getUTCMonth() + (d.getUTCDate() - 1) / 31) * 30 * D1; } : function (t) { return t; }; }
+  /* where labels go: each under its point but inside the box. The first and the last (end) always stay and what would touch
+     them gives way (GitHub #46); null when two of the others would touch, so the caller tries fewer */
+  function settle(items, tw, W, gap) {
+    var out = [], hit = function (a, b) { return b.at - b.w / 2 < a.at + a.w / 2 + gap; };
+    for (var i = 0; i < items.length; i++) {
+      var it = items[i]; it.w = tw(it.s); it.at = clamp(it.x, it.w / 2, W - it.w / 2);
+      if (it.end) while (out.length > 1 && hit(out[out.length - 1], it)) out.pop();
+      if (!out.length || !hit(out[out.length - 1], it)) out.push(it);
+      else if (!it.end && !out[0].loose) return null;
+      else if (!it.end && out.length > 1) return null;
+    }
+    return out;
+  }
+  /* the finest even thinning whose labels do not touch */
+  function thinned(count, item, tw, W) {
+    for (var k = Math.max(1, Math.ceil(count / (W / 18))); count; k++) {
+      var items = []; for (var i = 0; i < count - 1; i += k) items.push(item(i));
+      var last = item(count - 1); last.end = true; items.push(last);
+      var got = settle(items, tw, W, 10); if (got) return got;
+    }
+    return [];
+  }
+  /* time: a mark every so many minutes, days (from the first point), months or years, the finest that fits; a second line names
+     the day, month or year where it begins. Level: 0 time, 1 day, 2 month, 3 year */
+  var UNITS = [1, 5, 15, 30, 60, 180, 360, 720].map(function (n) { return [0, n * 6e4, n * 6e4]; }).concat([1, 2, 7, 14].map(function (n) { return [1, n * D1, n * D1]; }),
+    [1, 2, 3, 6].map(function (n) { return [2, n, n * 28 * D1]; }), [1, 2, 5, 10, 20, 50, 100].map(function (n) { return [3, n * 12, n * 365 * D1]; }));
+  function when(level, u, lang) { return dates(lang, [u && u % H1 ? { hour: 'numeric', minute: '2-digit' } : { hour: 'numeric' }, { day: 'numeric' }, { month: 'short' }, { year: 'numeric' }][level]); }
+  /* the second line, once it is known which labels stand: the day, month or year, under the first label it is true for */
+  function subs(items, level, lang, tw, W) {
+    var g = [dates(lang, { day: 'numeric', month: 'short' }), dates(lang, { month: 'short' }), dates(lang, { year: 'numeric' })][level], gy = dates(lang, { month: 'short', year: 'numeric' }), k0 = null, y0 = null, end = -Infinity;
+    if (g) items.forEach(function (it) {
+      var d = new Date(it.t), y = d.getUTCFullYear(), k = level === 0 ? Math.floor(it.t / D1) : level === 1 ? y * 12 + d.getUTCMonth() : y;
+      if (k !== k0) { var t = level === 1 && y !== y0 ? gy(it.t) : g(it.t), w = tw(t), x = clamp(it.x, w / 2, W - w / 2), to = Math.max(x, end + 8 + w / 2); if (to - x < 24 && to + w / 2 <= W) { it.sub = t; it.subAt = to; end = to + w / 2; } }   /* two short months side by side step apart */
+      k0 = k; y0 = y;
+    });
+    return items;
+  }
+  function marksIn(u, t0, t1) {
+    var out = [], t;
+    if (u[0] < 2) { t = u[0] ? Math.ceil(t0 / D1) * D1 : Math.ceil(t0 / u[1]) * u[1]; for (; t <= t1 && out.length < 400; t += u[1]) out.push(t); return out; }
+    var d = new Date(t0), k = Math.floor((d.getUTCFullYear() * 12 + d.getUTCMonth()) / u[1]) * u[1];
+    for (; (t = Date.UTC(Math.floor(k / 12), k % 12)) <= t1; k += u[1]) if (t >= t0) out.push(t);
+    return out;
+  }
+  function timeAxis(ts, X, tw, W, lang, atPoints) {
+    var n = ts.length, t0 = ts[0], t1 = ts[n - 1], gap = min(ts.slice(1).map(function (t, i) { return t - ts[i] || Infinity; }).concat(n > 1 ? Infinity : D1)), native = gap >= 360 * D1 ? 3 : gap >= 27 * D1 ? 2 : gap >= D1 ? 1 : 0;
+    if (atPoints && (n < 40 || native > 1 || atPoints > 1)) { var name = when(native, gap, lang); return subs(thinned(n, function (i) { return { t: ts[i], x: X(ts[i]), s: name(ts[i]) }; }, tw, W), native, lang, tw, W); }   /* a few columns: a label belongs to its column */
+    for (var i = 0; i < UNITS.length; i++) {
+      var u = UNITS[i], lv = u[0]; if (u[2] < gap * 0.9 || (t1 - t0) / u[2] > W / 18) continue;
+      /* the ends say their own day, month or minute where the marks between them are coarser than that */
+      var f = when(lv, u[1], lang), own = lv > native && lv > 1 ? dates(lang, lv === 3 ? { month: 'short', year: 'numeric' } : { day: 'numeric', month: 'short' }) : lv ? f : when(0, t0 % H1 || t1 % H1 ? 1 : 0, lang), at = marksIn(u, t0, t1);
+      var items = at.filter(function (t) { return t > t0 && t < t1; }).map(function (t) { return { t: t, x: X(t), s: f(t) }; });
+      items.unshift({ t: t0, x: X(t0), s: (at[0] === t0 ? f : own)(t0), loose: true }); var e = (at[at.length - 1] === t1 ? f : own)(t1);
+      if (e !== items[items.length - 1].s) items.push({ t: t1, x: X(t1), s: e, end: true });   /* a day the marks have already named is not named again */
+      var got = settle(items, tw, W, 14); if (got) return subs(got, lv, lang, tw, W);
+    }
+    return subs(settle([{ t: t0, x: X(t0), s: when(1, 0, lang)(t0) }], tw, W, 10), 1, lang, tw, W);
+  }
+
+  /* ---------- the readout, the legend, the table ---------- */
+  function show(el, tip, head, rows, ev, same, top) {
+    if (!same) {
+      tip.textContent = '';
+      if (head) h('b', '', head, tip);
+      rows.forEach(function (r) { var s = h('span', '', null, tip); if (r.key != null) h('i', '', null, s).setAttribute('data-s', r.key); if (r.name) s.append(r.name + ' '); h('em', '', r.value, s); });
+      tip.removeAttribute('aria-hidden'); tip.hidden = false;
+      tip.style.left = 0;   /* measured with the chart's whole width to wrap in */
+      tip._s4box = [tip.offsetWidth, tip.offsetHeight];   /* its own size, not as scaled while it Emerges */
+    }
+    var box = el.getBoundingClientRect(), tw = tip._s4box[0], th = tip._s4box[1], x = ev.clientX - box.left + 12, y = ev.clientY - box.top - th - 12;
+    if (x + tw > box.width) x = ev.clientX - box.left - tw - 12;
+    if (y < 0) y = ev.clientY - box.top + 16;
+    if (top != null) { x = ev.clientX - box.left - tw / 2; y = Math.max(0, top - box.top - th); }   /* read along an axis: it stands over the point and above the marks, so it never covers what is being read */
+    tip.style.left = clamp(x, 0, Math.max(0, box.width - tw)) + 'px'; tip.style.top = y + 'px';   /* inside the chart, so never past the screen's edge */
+  }
+  function hide(tip) { tip.hidden = true; tip.setAttribute('aria-hidden', 'true'); }
+  function legend(el, items, kind) {
+    var lg = own(el, 's4-chart-legend');
+    if (!items.length) { if (lg) lg.remove(); return; }
+    if (!lg) { lg = h('ul', 's4-chart-legend'); el.insertBefore(lg, own(el, 's4-chart-plot')); }
+    var toggle = kind === 'toggle';
+    lg.setAttribute('data-kind', kind || ''); lg.toggleAttribute('data-toggle', toggle);
+    if (toggle) lg.setAttribute('aria-label', WORDS.shown); else lg.removeAttribute('aria-label');
+    var was = lg.contains(document.activeElement) && document.activeElement.getAttribute('data-series');
+    lg.textContent = '';
+    items.forEach(function (it) {
+      var li = h('li', '', null, lg), on = li;
+      if (toggle) { on = h('button', 's4-chart-series', null, li); on.type = 'button'; on.setAttribute('aria-pressed', String(!it.off)); on.setAttribute('data-series', it.name); }
+      if (it.glyph != null) svgEl('path', { d: glyph(it.glyph, 6, 6, 4), 'data-s': it.key }, svgEl('svg', { class: 's4-chart-key', viewBox: '0 0 12 12' }, on));
+      else if (it.key != null) h('span', 's4-chart-key', null, on).setAttribute('data-s', it.key);
+      (it.values ? h('span', 's4-chart-name', it.name, on) : on.append(it.name));
+      (it.values || []).forEach(function (v) { h('b', '', v, li); });
+      if (toggle && it.name === was) on.focus();
+    });
+    if (toggle && !lg._s4wired) {
+      lg._s4wired = true;
+      lg.addEventListener('click', function (e) {
+        var b = e.target.closest('.s4-chart-series'); if (!b) return;
+        var off = el._s4off = el._s4off || {}, name = b.getAttribute('data-series');
+        if (!off[name] && lg.querySelectorAll('[aria-pressed="true"]').length <= 1) return;   /* one series always stays */
+        off[name] = !off[name];
+        b.focus(); draw(el);
+        S4.util.emit(el, 's4-change', { type: 'series', name: name, shown: !off[name] });
+      });
+    }
+  }
+  /* the same numbers as rows, one tap away: made when it is opened, so a chart of thousands costs the page nothing until then */
+  function table(el, sheet, name) {
+    var btn = own(el, 's4-chart-toggle'), wrap = own(el, 's4-chart-table');
+    if (el.hasAttribute('data-no-table')) { if (btn) { btn.remove(); wrap.remove(); } return; }
+    if (!btn) {
+      btn = h('button', 's4-button s4-chart-toggle', WORDS.table); btn.type = 'button'; wrap = h('div', 's4-chart-table'); wrap.id = 's4-chart-t' + (++uid); wrap.hidden = true;
+      btn.setAttribute('data-variant', 'text'); btn.setAttribute('data-size', 'xs'); btn.setAttribute('data-color', 'neutral'); btn.setAttribute('aria-expanded', 'false'); btn.setAttribute('aria-controls', wrap.id);
+      el.insertBefore(btn, own(el, 's4-chart-plot')); el.appendChild(wrap);   /* it sits at the top end, and comes before the chart in focus order too */
+      btn.addEventListener('click', function () { var on = wrap.hidden; if (on) wrap._s4fill(); S4.transition.swap(btn, on ? WORDS.chart : WORDS.table); open(el, on); });
+    }
+    wrap._s4fill = function () {
+      var s = sheet(), t = h('table'), cell = function (tr, x, head) { var c = h(head ? 'th' : 'td', '', x == null ? WORDS.none : x, tr); if (head) c.scope = head; if (x == null) c.setAttribute('data-none', ''); };
+      h('caption', 's4-visually-hidden', name, t);
+      var tr = h('tr', '', null, h('thead', '', null, t)); s.heads.forEach(function (x) { cell(tr, x, 'col'); });
+      [['tbody', s.rows], ['tfoot', s.foot || []]].forEach(function (part) { if (!part[1].length) return; var b = h(part[0], '', null, t); part[1].forEach(function (r) { var tr = h('tr', '', null, b); r.forEach(function (x, i) { cell(tr, x, i ? '' : 'row'); }); }); });
+      wrap.replaceChildren(t); wrap.tabIndex = s.rows.length > 12 ? 0 : -1;   /* a long one scrolls in its own box: reachable by the keyboard */
+      if (s.rows.length > 12) { wrap.setAttribute('role', 'region'); wrap.setAttribute('aria-label', name); } else wrap.removeAttribute('role');
+    };
+    if (!wrap.hidden) wrap._s4fill();
+  }
+  function open(el, on) { own(el, 's4-chart-table').hidden = !on; own(el, 's4-chart-toggle').setAttribute('aria-expanded', String(on)); el.toggleAttribute('data-table', on); }
+
+  /* ---------- a chart ---------- */
+  var io = window.IntersectionObserver ? new IntersectionObserver(function (seen) {
+    seen.forEach(function (x) { if (!x.isIntersecting) return; io.unobserve(x.target); x.target._s4rv = 2; var svg = x.target.querySelector(':scope > .s4-chart-plot > svg'); if (svg) requestAnimationFrame(function () { requestAnimationFrame(function () { svg.removeAttribute('data-reveal'); }); }); });
+  }, { threshold: 0.25 }) : null;
+
+  /* one drawing for one reason: a chart nobody has given numbers yet is not drawn (it has no news, not No Data), and one in a
+     hidden screen is drawn when it is shown (the ResizeObserver says so), at the width it then has */
+  function draw(el, data) {
+    var before = el._s4key, fresh = !!data && before != null;
+    if (data) el._s4data = data;
+    if (!el._s4data && !['values', 'series', 'labels'].some(function (a) { return el.hasAttribute('data-' + a); })) return;
+    var REF = 's4-chart-axis s4-chart-refname';
+    /* everything the drawing needs to know about the page is read here, together, before anything else is written: one style pass */
+    var pen = ruler(el); if (!pen) { el._s4w = 0; return; }
+    var place0 = !el._s4rv && el.getBoundingClientRect(), tw = pen.tw, rtl = pen.rtl; pen.done();
+    var m = read(el), type = m.type, fmt = m.fmt, short = m.short, said = [];
+    var line = type === 'line' || type === 'area', upright = type === 'column', lying = type === 'bar', off = el._s4off || {};
+    var key = el._s4key = m.labels.join('\n'), roll = fresh && before === key;   /* the same categories with new values roll; new labels are a refresh: instant */
+    var title = own(el, 's4-chart-title') || el.querySelector('.s4-chart-title'), name = el.getAttribute('aria-label') || (title ? ((title.firstChild || title).textContent.trim() || title.textContent.trim()) : 'Chart');
+    var plot = own(el, 's4-chart-plot'), tip = own(el, 's4-chart-tip');
+    if (!plot) { plot = h('div', 's4-chart-plot', null, el); tip = h('div', 's4-chart-tip', null, el); tip.setAttribute('role', 'status'); hide(tip); }
+    var wide = function (a) { return max(a.map(function (x) { return tw(x, 's4-chart-value'); })); };
+    /* a donut's parts stand beside it when their names and numbers fit there whole */
+    var side = type === 'donut' && m.count > 0 && pen.w >= RING + 32 + 20 + wide(m.labels.map(function (l, i) { return m.text(i); })) + 16 + wide(m.series.length ? m.series[0].values.map(fmt) : []) + 16 + 40, W = Math.max(120, Math.round(side ? RING : pen.w || 320)), H;
+    el._s4w = pen.w; el._s4pen = pen.id; hide(tip);
+
+    /* the whole table of the chart as it was given: every series, every value, whatever is drawn */
+    var first = m.t || !m.labels.every(function (l, i) { return l === String(i + 1); });
+    var sheet = function () {
+      return { heads: [''].concat(m.series.map(function (s) { return s.name || WORDS.value; })), rows: m.labels.map(function (l, i) { return [m.text(i)].concat(m.series.map(function (s) { return s.values[i] == null ? null : fmt(s.values[i]); })); }), foot: refRows() };
+    };
+    function refText(r, f) { var v = r.y != null ? r.y : r.x; return [].concat(v).map(f || function (x) { return typeof x === 'number' ? fmt(x) : x; }).join(' – '); }
+    function refRows() { return m.refs.map(function (r) { return [r.name || 'Reference', refText(r)].concat(m.series.slice(1).map(function () { return ''; })); }); }
+
+    /* what cannot be drawn truthfully is not drawn: the numbers stand there instead */
+    var refuse = function (why) {
+      warn(el, why + '; its table is shown'); legend(el, []); plot.textContent = ''; table(el, sheet, name);
+      var b = own(el, 's4-chart-toggle'); if (b) { own(el, 's4-chart-table')._s4fill(); open(el, true); b.hidden = true; }
+      el.setAttribute('data-drawn', 'table');
+    };
+    var below = function (s) { return s.values.some(function (v) { return v < 0; }); };
+    if (!/^(line|area|column|bar|donut|scatter|histogram|heat)$/.test(type)) return refuse('no data-type="' + type + '"' + (type === 'spark' ? ' (use .s4-spark)' : type === 'meter' ? ' (use .s4-meter or .s4-ring)' : ''));
+    if (type === 'donut' && m.series[0] && below(m.series[0])) return refuse('a part below zero');
+    if (m.stack && type === 'area' && m.series.some(below)) { warn(el, 'areas below zero do not stack'); m.stack = false; }
+    var tog = own(el, 's4-chart-toggle'); if (tog && tog.hidden) { tog.hidden = false; open(el, false); }   /* it was refused before */
+
+    /* the series that are drawn: all up to six; past that the smallest of a stack are one Other, and any other chart says how many it shows */
+    var all = m.series, stack = m.stack && all.length > 1 && (line || upright || lying);
+    if (type !== 'heat' && all.length > MAX) {
+      if (stack) { all = fold(m, all.map(function (s) { return { name: s.name, values: s.values }; }), MAX, function (s) { return s.values.map(Math.abs).reduce(add, 0); }, function (rest) { return { values: m.labels.map(function (l, i) { var v = rest.map(function (s) { return s.values[i]; }).filter(known); return v.length ? v.reduce(add, 0) : null; }) }; }); warn(el, m.series.length + ' series, the smallest as Other'); }
+      else { all = all.slice(0, MAX); said.push(MAX + ' of ' + m.series.length + ' series shown. The table has them all.'); warn(el, 'only ' + MAX + ' of ' + m.series.length + ' series drawn'); }
+    }
+    if ((type === 'donut' || type === 'histogram') && all.length > 1) { all = all.slice(0, 1); said.push('Shows ' + (all[0].name || 'the first series') + ' only. The table has them all.'); warn(el, type + ' draws one series'); }
+    var S = all.filter(function (s) { return !off[s.name]; }); if (!S.length) S = all.slice(0, 1);
+    var n = S.length, many = all.length > 1, count = m.count, toggle = el.getAttribute('data-legend') === 'toggle' && many && type !== 'heat';
+
+    el.toggleAttribute('data-side', side);
+    var rolls = [], nums = el._s4nums || {}, news = el._s4nums = {};
+    var old = plot.querySelector(':scope > svg'), held = old && old === document.activeElement, box = document.createDocumentFragment();
+    var svg = svgEl('svg', { role: 'img', 'aria-label': name, tabindex: '0', width: W }), did = 's4-chart-d' + (++uid), desc = svgEl('desc', { id: did }, svg);
+    svg.setAttribute('aria-describedby', did);
+    plot.replaceChildren(svg);
+    var frame = svgEl('g', {}), grid = svgEl('g', {}, frame), marks = svgEl('g', { class: 's4-chart-marks' }, frame), lone = svgEl('g', {}, frame), over = svgEl('g', { class: 's4-chart-over' }, frame), hot = svgEl('g', {}, frame), hits = [];
+    var mirror = function (x) { return rtl ? W - x : x; };
+    var text = function (x, y, s, anchor, cls, to) { var e = svgEl('text', { x: r1(x), y: r1(y), 'text-anchor': anchor || 'middle', class: cls || 's4-chart-axis' }, to || grid); e.textContent = s; return e; };
+    var stroke = function (d, cls, to) { return svgEl('path', { d: d, class: 's4-chart-' + cls, fill: 'none' }, to || grid); };
+    var path = function (d, cls, ci, to) { if (d) svgEl('path', { d: d, class: cls, fill: 'none', 'data-s': ci + 1 }, to || marks); };
+    var axisText = function (items, y) { items.forEach(function (it) { text(it.at, y, it.s); if (it.sub) text(it.subAt, y + 14, it.sub); }); };
+    var figure = function (k, x, y, s, at, big) {   /* a number over the chart, in HTML so it can roll */
+      var e = h('span', 's4-chart-num', null, box); e.setAttribute('data-at', at); e.setAttribute('aria-hidden', 'true'); if (big) e.setAttribute('data-big', '');
+      var by = AT[at]; e.style.cssText = 'left:' + r1(mirror(x)) + 'px;top:' + r1(y) + 'px;translate:' + (rtl ? -100 - by[0] : by[0]) + '% ' + by[1] + '%'; news[k] = s;
+      if (roll && nums[k] != null && nums[k] !== s) { e.textContent = nums[k]; rolls.push([e, s]); } else e.textContent = s;
+    };
+    var words = [], values = S.map(function (s) { return s.values.filter(known); }), any = type === 'scatter' || values.some(function (v) { return v.length; });
+
+    if (!any) { H = 120; figure('none', W / 2, H / 2, WORDS.none, 'middle'); words.push(WORDS.none); legend(el, []); }
+    else if (type === 'donut') donut();
+    else if (type === 'heat') heat();
+    else if (type === 'scatter') scatter();
+    else if (type === 'histogram') histogram();
+    else if (lying) bars();
+    else upstanding();
+    finish();
+
+    /* ---- parts of one whole ---- */
+    function donut() {
+      var s = S[0], parts = fold(m, m.labels.map(function (l, i) { return { name: m.text(i), v: s.values[i], ci: i }; }), MAX, function (p) { return p.v || 0; }, function (rest) { return { v: rest.reduce(function (a, p) { return a + (p.v || 0); }, 0) }; });
+      if (parts.length < count) warn(el, count + ' parts, the smallest as Other');
+      var sum = parts.reduce(function (a, p) { return a + (p.v || 0); }, 0), sw = 14, live = parts.filter(function (p) { return p.v; }).length;
+      H = Math.min(W, RING);
+      var R = H / 2 - sw / 2 - 1, cx = W / 2, cy = H / 2, at = -90, trim = live > 1 ? (sw / 2 + 1) / R * 180 / Math.PI : 0;
+      var P = function (a) { var t = a * Math.PI / 180; return r1(cx + R * Math.cos(t)) + ' ' + r1(cy + R * Math.sin(t)); }, ring = 'M' + cx + ' ' + r1(cy - R) + 'a' + R + ' ' + R + ' 0 1 1 -0.01 0Z';
+      marks.style.transformOrigin = cx + 'px ' + cy + 'px';
+      var share = function (p) { return p.v == null ? '' : m.pct(p.v / (sum || 1)); }; m.pct = numbers(m.lang, 'percent'); var pct0 = m.pct; m.pct = function (v) { return pct0(Math.round(v * 100) / 100); };
+      parts.forEach(function (p) {
+        var a0 = at, a1 = at += (p.v || 0) / (sum || 1) * 360; if (!p.v) return;
+        /* round ends: each part gives up its cap and half a gap, so parts never touch; a sliver is a dot */
+        var c = Math.min(trim, (a1 - a0) / 2 - 0.05), d = live < 2 ? ring : 'M' + P(a0 + c) + 'A' + R + ' ' + R + ' 0 ' + (a1 - a0 - 2 * c > 180 ? 1 : 0) + ' 1 ' + P(a1 - c);
+        path(d, 's4-chart-arc', p.ci);
+        var mid = ((a0 + a1) / 2) * Math.PI / 180;
+        hits.push({ ax: cx + R * Math.cos(mid), ay: cy + R * Math.sin(mid), from: a0 + 90, to: a1 + 90, head: p.name, rows: function () { return [{ value: fmt(p.v) + ' · ' + share(p), key: p.ci + 1 }]; }, hot: function () { path(d, 's4-chart-arc', p.ci, hot); } });
+      });
+      figure('total', cx, cy, short(sum), 'centre', true); figure('under', cx, cy, el.getAttribute('data-total-label') || WORDS.total, 'under');
+      legend(el, parts.map(function (p) { return { name: p.name, key: p.ci + 1, values: p.v == null ? [WORDS.none, ''] : [fmt(p.v), share(p)] }; }), 'parts');
+      words = [parts.map(function (p) { return p.name + ' ' + fmt(p.v) + (p.v == null ? '' : ' (' + share(p) + ')'); }).join(', ')];
+      sheet = function () { return { heads: ['', s.name || WORDS.value].concat(m.series.slice(1).map(function (o) { return o.name; })), rows: m.labels.map(function (l, i) { return [m.text(i)].concat(m.series.map(function (o) { return o.values[i] == null ? null : fmt(o.values[i]); })); }) }; };
+      wire(function (x, y) { var a = (Math.atan2(y - cy, x - cx) * 180 / Math.PI + 450) % 360; return Math.abs(Math.hypot(x - cx, y - cy) - R) > 24 ? -1 : hits.findIndex(function (q) { return a >= q.from && a <= q.to; }); });
+    }
+
+    /* ---- one drawing of a value axis, its gridlines and what a reference line needs ---- */
+    function domain(lo, hi) { refs('y').forEach(function (r) { [].concat(r.y).forEach(function (v) { lo = Math.min(lo, v); hi = Math.max(hi, v); }); }); return [lo, hi]; }
+    function refs(k) { return m.refs.filter(function (r) { return r[k] != null; }); }
+    function limits() { return stack ? [min(sums(-1).concat(0)), max(sums(1).concat(0))] : [min([].concat.apply([], values)), max([].concat.apply([], values))]; }
+    function sums(sign) { return m.labels.map(function (l, i) { return S.reduce(function (a, s) { var v = s.values[i]; return v * sign > 0 ? a + v : a; }, 0); }); }
+    /* a part of a stack: what it stands on (parts below zero stand on their own), and whether it is the last */
+    function under(si, i) { return S.slice(0, stack ? si : 0).reduce(function (a, s) { return s.values[i] * S[si].values[i] > 0 ? a + s.values[i] : a; }, 0); }
+    function topmost(si, i) { return !stack || !S.slice(si + 1).some(function (s) { return s.values[i] * S[si].values[i] > 0; }); }
+    function total(i) { var v = S.map(function (s) { return s.values[i]; }).filter(known); return v.length ? v.reduce(add, 0) : null; }
+
+    /* the name of every series, unless they stand at their ends; and what the readout says of one place */
+    function named(on, shaped) { legend(el, many && on ? all.map(function (s) { return { name: s.name, key: s.ci + 1, off: !!off[s.name], glyph: shaped && s.ci }; }) : [], toggle ? 'toggle' : ''); }
+    function readout(i) { return S.map(function (s) { return { name: many ? s.name : '', value: fmt(s.values[i]), key: many ? s.ci + 1 : null }; }).concat(stack && n > 1 ? [{ name: WORDS.total, value: fmt(total(i)) }] : []); }
+
+    /* ---- lines, areas and columns ---- */
+    function upstanding() {
+      var lim = limits(), fit = type === 'line' && el.getAttribute('data-base') === 'fit', dom = domain(fit ? lim[0] : Math.min(0, lim[0]), fit ? lim[1] : Math.max(0, lim[1]));
+      var g = canvas(dom, whole(m)), Y = g.Y, ts = m.t, to = ts && along(ts), ps = ts && ts.map(to), t0 = ts && ps[0], t1 = ts && ps[count - 1], X, band;
+      /* how much room the end needs: the last value of one series, or the names of a few whose ends stand apart */
+      var last = S.map(function (s) { for (var i = count - 1; i >= 0; i--) if (s.values[i] != null) return i; return -1; }), endLabels = null, solo = line && n === 1;
+      if (solo && last[0] === count - 1) g.end(tw(short(S[0].values[count - 1]), 's4-chart-value') + 14);
+      if (line && many && n > 1 && !toggle && W >= 440) {
+        var foot = 0, wName = max(S.map(function (s) { return tw(s.name, 's4-chart-name'); }));
+        endLabels = S.map(function (s, i) { var v = s.values[count - 1], y = Y(stack ? foot + v / 2 : v); foot += v || 0; return { s: s.name, y: y, i: last[i] }; }).sort(function (a, b) { return a.y - b.y; });
+        if (wName > W * 0.24 || endLabels.some(function (e, i) { return e.i !== count - 1 || !e.s || i && e.y - endLabels[i - 1].y < 15; })) endLabels = null; else g.end(wName + 14);
+      }
+      named(!endLabels);
+      var pl = g.left, pw = W - pl - g.right, room = 0;
+      if (ts && t1 > t0) {
+        if (upright) { var step = min(ps.slice(1).map(function (t, i) { return t - ps[i] || Infinity; })); room = step / (t1 - t0 + step); band = room * pw; room = band / 2; } else band = pw / Math.max(1, count - 1);
+        X = function (t) { return pl + room + (to(t) - t0) / (t1 - t0) * (pw - 2 * room); };
+      } else { ts = null; band = pw / (line ? Math.max(1, count - 1) : count); }
+      var at = function (i) { return ts ? X(ts[i]) : line ? pl + (count > 1 ? i * band : pw / 2) : pl + i * band + band / 2; };
+      var labels = ts ? timeAxis(ts, X, tw, W, m.lang, upright) : thinned(count, function (i) { return { x: at(i), s: m.text(i) }; }, tw, W);
+      g.axis(labels);
+      if (m.refs.length) g.refs(function (v) {   /* a date, a label, or a number of the point */
+        var i = m.labels.indexOf(v); if (i >= 0) return at(i);
+        var t = ts && times([v], true); return t ? clamp(X(t[0]), pl, W - g.right) : typeof v === 'number' ? at(v) : null;
+      }, solo && last[0] === count - 1 ? Y(S[0].values[count - 1]) : null);
+      var up = sums(1), top;
+      if (upright) {
+        /* columns: 16 wide at most, side by side or stacked; wide panes space them, never fatten them (0070). Where there are
+           more than fit, each place on the screen shows its tallest */
+        var across = stack ? 1 : n, cw = clamp((band - Math.min(8, band * 0.3) - 2 * (across - 1)) / across, 2, THICK), gw = across * cw + 2 * (across - 1), shown = m.labels.map(function (l, i) { return i; });
+        if (band < gw + 1) { var slot = {}; shown.forEach(function (i) { var k = Math.floor(at(i) / (gw + 1)), v = stack ? up[i] : max(S.map(function (s) { return Math.abs(s.values[i] || 0); })); if (!slot[k] || v > slot[k][1]) slot[k] = [i, v]; }); shown = Object.keys(slot).map(function (k) { return slot[k][0]; }); }
+        var column = function (s, si, i) {
+          var v = s.values[i]; if (v == null || stack && !v) return '';
+          var x = at(i) - gw / 2 + (stack ? 0 : si * (cw + 2)), from = under(si, i);
+          var y0 = Y(from), y1 = Y(from + v), tip2 = topmost(si, i), gap = stack && !tip2 && Math.abs(y1 - y0) > 3 ? 2 : 0, len = Math.max(v ? 1 : 0, Math.abs(y1 - y0) - gap);
+          return len ? bar(x, v > 0 ? y0 - len : y0, cw, len, v > 0 ? 1 : -1, tip2 ? THICK : 0) : 'M' + r1(x) + ' ' + r1(y0 - 0.5) + 'h' + r1(cw) + 'v1h' + r1(-cw) + 'Z';   /* a zero is a zero: a hairline on the base, where a missing value has nothing */
+        };
+        S.forEach(function (s, si) { path(shown.map(function (i) { return column(s, si, i); }).join(''), 's4-chart-mark', s.ci); });
+        top = stack ? up : S[0].values.map(function (v) { return v == null ? -Infinity : v; });
+        if (n === 1 || stack) { var hi = top.indexOf(max(top)); if (top[hi] > 0) figure('top', clamp(at(hi), tw(short(top[hi]), 's4-chart-value') / 2, W - tw(short(top[hi]), 's4-chart-value') / 2), Y(top[hi]) - 4, short(top[hi]), 'top'); }
+        marks.style.transformOrigin = '0px ' + r1(Y(Math.max(0, g.lo))) + 'px';
+      } else {
+        var base = m.labels.map(function () { return 0; }), dots = '', cid = 's4-chart-c' + uid, clip = svgEl('clipPath', { id: cid }, svg);
+        svgEl('rect', { x: 0, y: -8, width: W, height: g.bottom + 16, class: 's4-chart-uncover' }, clip).style.transformOrigin = r1(pl) + 'px 0px';   /* a line is uncovered from its start (Reveal) */
+        marks.setAttribute('clip-path', 'url(#' + cid + ')'); marks.setAttribute('data-line', '');
+        S.map(function (s) {
+          var low = [], P = s.values.map(function (v, i) { if (v == null) return null; var b = base[i]; if (stack) base[i] = v += b; low[i] = [at(i), Y(stack ? b : clamp(0, g.lo, g.hi))]; return [at(i), Y(v)]; });
+          return { s: s, R: runs(P), L: runs(m.labels.map(function (l, i) { return low[i] || null; })) };
+        }).reverse().forEach(function (o, k) {   /* the first series is drawn last, on top */
+          if (type === 'area') path(o.R.map(function (R, i) { return R.length > 1 ? curve(R) + curve(o.L[i].slice().reverse(), true) + 'Z' : ''; }).join(''), 's4-chart-area', o.s.ci);
+          path(o.R.map(function (R) { return R.length > 1 ? curve(R) : ''; }).join(''), 's4-chart-line', o.s.ci);
+          /* a point with no neighbour is a point: a line cannot show it */
+          path(o.R.map(function (R) { return R.length < 2 ? glyph(0, R[0][0], R[0][1], 3) : ''; }).join(''), 's4-chart-mark', o.s.ci);
+          var j = last[n - 1 - k], e = j < 0 ? null : [at(j), Y(stack ? base[j] : o.s.values[j])];
+          if (e && !stack) path(glyph(0, e[0], e[1], 4), 's4-chart-dot', o.s.ci);
+        });
+        if (solo && last[0] >= 0) figure('end', at(last[0]) + (last[0] === count - 1 ? 10 : 0), Y(S[0].values[last[0]]) - (last[0] === count - 1 ? 0 : 10), short(S[0].values[last[0]]), last[0] === count - 1 ? 'end' : 'top');
+        if (endLabels) endLabels.forEach(function (e) { text(W - g.right + 12, e.y + 4, e.s, 'start', 's4-chart-name', lone); });
+      }
+      for (var i = 0; i < count; i++) hits.push({ i: i, ax: at(i) });
+      var cross = svgEl('path', { class: 's4-chart-cross' }, null);
+      words = S.map(summary);
+      wire(function (x, y) {
+        if (y < g.top - 24 || y > g.bottom + 40 || x < pl - 12 || x > W - g.right + 12) return -1;
+        var a = 0, b = count - 1; while (b - a > 1) { var c = (a + b) >> 1; if (at(c) < x) a = c; else b = c; }   /* the nearest point: found, not searched */
+        return x - at(a) < at(b) - x ? a : b;
+      }, function (q) {
+        q.ay = Y(stack ? up[q.i] : max(S.map(function (s) { return s.values[q.i]; }).filter(known).concat(g.lo)));
+        q.head = m.text(q.i);
+        q.rows = function () { return readout(q.i); };
+        q.hot = function () {
+          if (upright) return S.forEach(function (s, si) { path(column(s, si, q.i), 's4-chart-mark', s.ci, hot); });
+          cross.setAttribute('d', 'M' + r1(q.ax) + ' ' + g.top + 'V' + g.bottom); hot.appendChild(cross);
+          var b = 0; S.forEach(function (s) { var v = s.values[q.i]; if (v == null) return; if (stack) v = b += v; path(glyph(0, q.ax, Y(v), 4), 's4-chart-dot', s.ci, hot); });
+        };
+      }, null, null, null, g.top - 4);
+    }
+    function summary(s) {
+      var v = s.values, a = 0, b = v.length - 1, gone = v.filter(function (x) { return x == null; }).length; while (a < b && v[a] == null) a++; while (b > a && v[b] == null) b--;
+      var hi = max(v.filter(known)), at = function (i) { return fmt(v[i]) + (first ? ' (' + m.text(i) + ')' : ''); };
+      return (s.name ? s.name + ': ' : '') + (gone === v.length ? 'no data' : 'from ' + at(a) + ' to ' + at(b) + ', highest ' + at(v.indexOf(hi)) + (gone ? ', no data for ' + gone + ' of ' + v.length : ''));
+    }
+
+    function rule(d) { if (!line) stroke(d, 'halo', over); stroke(d, 'ref', line ? grid : over); }   /* a reference line: over bars it stands on a line of the surface, so it reads on any color */
+    /* the frame of a chart with a value axis up its side: gridlines, labels, reference lines and bands */
+    function canvas(dom, ints, wide) {
+      H = Math.round(clamp(W * 0.5, 176, 264));
+      var tk = ticks(dom[0], dom[1], H > 220 ? 4 : 3, ints), tall = 0;
+      if (el.getAttribute('data-base') === 'fit' && type === 'line') { tk = tk.filter(function (t) { return t > dom[0] - (tk[1] - tk[0]) && t < dom[1] + (tk[1] - tk[0]); }); }
+      var yr = refs('y'), side = yr.map(function (r) { return { s: r.name || '', v: refText(r, short), y: 0, r: r }; });
+      var g = { lo: tk[0], hi: tk[tk.length - 1], left: Math.ceil(max(tk.map(function (t) { return tw(short(t)); }))) + 10, right: line || wide ? 6 : 2, top: 20, bottom: H - 24 };
+      var xr = refs('x'); if (xr.length) g.top += 16;
+      if (m.t && !wide) { g.sub = true; g.bottom -= 14; }
+      if (wide) g.bottom -= 16;
+      g.Y = function (v) { return g.top + (g.hi - v) / (g.hi - g.lo || 1) * (g.bottom - g.top); };
+      g.end = function (w) { g.right = Math.max(g.right, Math.ceil(w)); };
+      /* a line's name and number stand at its end, outside the plot; one too long to stand there is written on it */
+      side.forEach(function (e) { e.y = g.Y([].concat(e.r.y).reduce(add, 0) / [].concat(e.r.y).length); e.w = Math.max(tw(e.s), tw(e.v)); e.out = e.w < W * 0.26; if (e.out) tall = Math.max(tall, e.w); });
+      if (tall) g.end(tall + 10);
+      g.axis = function (items) {
+        var end = W - g.right;
+        tk.forEach(function (t) { var y = Math.round(g.Y(t)) + 0.5; stroke('M' + g.left + ' ' + y + 'H' + end, t === 0 ? 'base' : 'grid'); text(g.left - 8, y + 4, short(t), 'end'); });
+        axisText(items, g.bottom + 18);
+      };
+      g.refs = function (Xof, mine) {
+        var end = W - g.right, taken = mine == null ? [] : [[mine - 8, mine + 8]];
+        /* the nearest place to y, h tall each way, that no label at the end of the plot has */
+        var clear = function (y, h) {
+          for (var d = 0; d < H; d++) for (var k = -1; k < 2; k += 2) { var c = y + d * k; if (c - h >= 0 && c + h <= H && taken.every(function (t) { return c + h <= t[0] || c - h >= t[1]; })) { taken.push([c - h, c + h]); return c; } }
+          return y;
+        };
+        side.forEach(function (e) {
+          var ys = [].concat(e.r.y).map(g.Y);
+          if (ys.length > 1) stroke('M' + g.left + ' ' + r1(ys[0]) + 'H' + end + 'V' + r1(ys[1]) + 'H' + g.left + 'Z', 'band');
+          else rule('M' + g.left + ' ' + r1(e.y) + 'H' + end);
+          if (e.out) { var ly = clear(e.y, e.s ? 14 : 8); if (e.s) text(end + 8, ly - 2, e.s, 'start', REF, over); text(end + 8, ly + (e.s ? 11 : 4), e.v, 'start', 's4-chart-axis', over); }
+          else text(end - 2, Math.min.apply(null, ys) - 5, e.s + ' ' + e.v, 'end', REF, over);
+        });
+        var used = -Infinity;
+        xr.map(function (r) { var v = [].concat(r.x).map(Xof); return { r: r, v: v, x: v[0] == null ? null : v.reduce(add, 0) / v.length }; }).filter(function (o) { if (o.x == null) warn(el, 'reference ' + (o.r.name || o.r.x) + ' is not on the axis'); return o.x != null; }).sort(function (a, b) { return a.x - b.x; }).forEach(function (o) {
+          if (o.v.length > 1) stroke('M' + r1(o.v[0]) + ' ' + g.top + 'H' + r1(o.v[1]) + 'V' + g.bottom + 'H' + r1(o.v[0]) + 'Z', 'band');
+          else rule('M' + r1(o.x) + ' 16V' + g.bottom);
+          var w = tw(o.r.name || ''), a = clamp(o.x, w / 2, W - w / 2); if (a - w / 2 < used) return; used = a + w / 2 + 10;   /* its name is in the table and the description whatever happens here */
+          text(a, 10, o.r.name || '', 'middle', REF, over);
+        });
+      };
+      return g;
+    }
+
+    /* ---- bars lying down: a row each, the name beside its bar when it fits in two fifths of the width, else above it ---- */
+    function bars() {
+      var lim = limits(), dom = domain(Math.min(0, lim[0]), Math.max(0, lim[1])), tall = stack || n === 1, names = m.labels.map(function (l, i) { return m.text(i); });
+      var vals = m.labels.map(function (l, i) { return stack ? total(i) : S[0].values[i]; }), valW = tall ? max(vals.map(function (v) { return tw(short(v), 's4-chart-value'); })) + 10 : 4, nameW = max(names.map(function (l) { return tw(l, 's4-chart-name'); }));
+      var beside = nameW + 12 <= W * 0.4, left = beside ? Math.ceil(nameW) + 12 : 1, thick = tall ? THICK : 12, rowBars = tall ? thick : n * thick + (n - 1) * 2;
+      named(1);
+      var tk = tall ? [dom[0], dom[1]] : ticks(dom[0], dom[1], 4, whole(m)), lo = tk[0], hi = tk[tk.length - 1] || (lo < 0 ? 0 : 1), neg = lo < 0 && tall ? valW : 0, right = W - valW - (tall ? 0 : 8);
+      var X = function (v) { return left + neg + (v - lo) / (hi - lo || 1) * (right - left - neg); }, yr = refs('y'), y = yr.length ? 22 : 2, y00 = y;
+      var rows = names.map(function (l) { var ll = beside ? [l] : lines(l, W - 4, function (s) { return tw(s, 's4-chart-name'); }), o = { ll: ll, y: y, h: beside ? Math.max(rowBars, 16) + 12 : ll.length * 16 + 4 + rowBars + 14 }; o.by = beside ? y + (o.h - rowBars) / 2 : y + ll.length * 16 + 4; y += o.h; return o; });
+      var foot = y; H = foot + (tall ? 0 : 22);
+      /* names above their bars start at the base: a line breaks where it would cross one. Where every bar carries its value the
+         gridlines and their numbers would say it twice, so only the base line is drawn */
+      (tall ? [0] : tk).forEach(function (t) { var x = X(t), d = 'M' + r1(x) + ' ' + (tall ? rows[0].by - 6 : y00); if (!beside) rows.forEach(function (o) { if (x < 8 + max(o.ll.map(function (s) { return tw(s, 's4-chart-name'); }))) d += 'V' + o.y + 'M' + r1(x) + ' ' + (o.by - 2); }); stroke(d + 'V' + (tall ? r1(rows[count - 1].by + rowBars + 6) : foot), t === 0 ? 'base' : 'grid'); if (!tall) text(clamp(x, tw(short(t)) / 2, W - tw(short(t)) / 2), H - 6, short(t)); });
+      var one = function (s, si, i) {
+        var v = s.values[i]; if (v == null || stack && !v) return '';
+        var from = under(si, i), x0 = X(from), x1 = X(from + v), end = topmost(si, i), w = Math.max(1, Math.abs(x1 - x0) - (end ? 0 : 2));
+        return bar(v < 0 ? x0 - w : x0, rows[i].by + (tall ? 0 : si * (thick + 2)), w, thick, 0, end && v > 0 ? THICK : 0);
+      };
+      S.forEach(function (s, si) { path(rows.map(function (o, i) { return one(s, si, i); }).join(''), 's4-chart-mark', s.ci); });
+      rows.forEach(function (o, i) {
+        var mid = o.by + rowBars / 2;
+        if (beside) text(left - 10, mid + 4, o.ll[0], 'end', 's4-chart-name'); else { var te = text(1, o.y + 12, '', 'start', 's4-chart-name'); o.ll.forEach(function (s, k) { svgEl('tspan', { x: 1, dy: k ? 16 : 0 }, te).textContent = s; }); }
+        if (tall) { var v = vals[i], at = stack ? sums(v < 0 ? -1 : 1)[i] : v || 0; figure('v' + i, X(at) + (v < 0 ? -6 : 6), mid, short(v), v < 0 ? 'before' : 'end'); if (v == null) box.lastChild.setAttribute('data-none', ''); }
+        hits.push({ i: i, ax: X(Math.max(0, stack ? sums(1)[i] : max(S.map(function (s) { return s.values[i] || 0; })))), ay: mid, y: o.y, head: m.text(i), rows: function () { return readout(i); }, hot: function () { S.forEach(function (s, si) { path(one(s, si, i), 's4-chart-mark', s.ci, hot); }); } });
+      });
+      yr.forEach(function (r) { var v = [].concat(r.y).map(X), l = (r.name ? r.name + ' ' : '') + refText(r, short), w = tw(l); v.length > 1 ? stroke('M' + r1(v[0]) + ' 18V' + foot + 'H' + r1(v[1]) + 'V18Z', 'band') : rule('M' + r1(v[0]) + ' 16V' + foot); text(clamp((v[0] + v[v.length - 1]) / 2, w / 2, W - w / 2), 10, l, 'middle', REF, over); });
+      marks.style.transformOrigin = r1(X(0)) + 'px 0px';
+      words = S.map(summary);
+      wire(function (x, yy) { for (var i = count - 1; i >= 0; i--) if (yy >= rows[i].y && yy < rows[i].y + rows[i].h) return i; return -1; }, null, 'ArrowDown', 'ArrowUp');
+    }
+
+    /* ---- how often: raw numbers sorted into even steps ---- */
+    function histogram() {
+      var v = values[0], gone = S[0].values.length - v.length, lo = min(v), hi = max(v), ints = v.every(function (x) { return x % 1 === 0; }), step = nice((hi - lo || 1) / (+el.getAttribute('data-bins') || clamp(Math.sqrt(v.length), 5, W < 400 ? 14 : 24)), ints);
+      var b0 = Math.floor(lo / step + 1e-9), k = Math.max(1, Math.floor(hi / step + 1e-9) - b0 + (hi / step % 1 || hi === lo || ints ? 1 : 0)), counts = []; for (var i = 0; i < k; i++) counts.push(0);
+      v.forEach(function (x) { counts[clamp(Math.floor(x / step + 1e-9) - b0, 0, k - 1)]++; });
+      var edge = function (i) { return +((b0 + i) * step).toPrecision(12); }, each = ints && step === 1, range = function (i) { return each ? fmt(edge(i)) : fmt(edge(i)) + ' – ' + fmt(edge(i + 1)); }, cf = numbers(m.lang), g;
+      short = numbers(m.lang, '', true); var dom = domain(0, max(counts)); g = canvas(dom, true); var sx = numbers(m.lang, el.getAttribute('data-format'), true);
+      var pw = W - g.left - g.right, w = pw / k, X = function (x) { return g.left + (x / step - b0) * w; };
+      g.axis(each ? thinned(k, function (i) { return { x: g.left + (i + 0.5) * w, s: sx(edge(i)) }; }, tw, W) : thinned(k + 1, function (i) { return { x: g.left + i * w, s: sx(edge(i)) }; }, tw, W));
+      short = sx; g.refs(function (x) { return typeof x === 'number' ? clamp(X(x) + (each ? w / 2 : 0), g.left, W - g.right) : null; });
+      var one = function (c, i) { var hh = g.bottom - g.Y(c); return c ? bar(g.left + i * w + 1, g.bottom - Math.max(1, hh), Math.max(1, w - 2), Math.max(1, hh), 1, 4) : ''; };
+      path(counts.map(one).join(''), 's4-chart-mark', S[0].ci);
+      marks.style.transformOrigin = '0px ' + g.bottom + 'px';
+      counts.forEach(function (c, i) { hits.push({ i: i, ax: g.left + (i + 0.5) * w, ay: g.Y(c), head: range(i), rows: function () { return [{ value: cf(c) }]; }, hot: function () { path(one(c, i), 's4-chart-mark', S[0].ci, hot); } }); });
+      legend(el, []);
+      var most = counts.indexOf(max(counts));
+      words = [cf(v.length) + ' values from ' + fmt(lo) + ' to ' + fmt(hi) + ', most (' + cf(counts[most]) + ') ' + (each ? 'at ' : 'in ') + range(most) + (gone ? ', no data for ' + gone : '')];
+      sheet = function () { return { heads: ['', WORDS.count], rows: counts.map(function (c, i) { return [range(i), cf(c)]; }).concat(gone ? [[WORDS.none, cf(gone)]] : []), foot: refRows().map(function (r) { return r.slice(0, 2); }) }; };
+      wire(function (x, y) { return y < g.top - 24 || y > g.bottom + 24 ? -1 : clamp(Math.floor((x - g.left) / w), 0, k - 1); }, null, null, null, null, g.top - 4);
+    }
+
+    /* ---- two numbers for each thing: how they go together ---- */
+    function scatter() {
+      var xn = el.getAttribute('data-x-name') || 'X', yn = el.getAttribute('data-name') || el.getAttribute('data-y-name') || 'Y', xf = el.getAttribute('data-x-format'), fx = numbers(m.lang, xf), sx = numbers(m.lang, xf, true), pts = [], gone = 0, rowsAll = [];
+      m.series.forEach(function (s) { (s.points || []).forEach(function (p) { var o = Array.isArray(p) ? { x: p[0], y: p[1], label: p[2] } : p, q = { s: s, x: num(o.x), y: num(o.y), label: o.label || '' }; rowsAll.push(q); if (q.x == null || q.y == null) gone++; else if (S.indexOf(s) >= 0) pts.push(q); }); });
+      sheet = function () { var titled = rowsAll.some(function (q) { return q.label; }); return { heads: [''].concat(many ? ['Series'] : [], [xn, yn]), rows: rowsAll.map(function (q, i) { return [titled ? q.label : String(i + 1)].concat(many ? [q.s.name] : [], [q.x == null ? null : fx(q.x), q.y == null ? null : fmt(q.y)]); }) }; };
+      named(1, 1);
+      if (!pts.length) { H = 120; figure('none', W / 2, H / 2, WORDS.none, 'middle'); words = [WORDS.none]; return; }
+      var xs = pts.map(function (p) { return p.x; }), ys = pts.map(function (p) { return p.y; }), near0 = function (a, b) { return a > 0 && a < (b - a) * 0.25 ? 0 : a; }, dom = domain(near0(min(ys), max(ys)), max(ys)), g = canvas(dom, false, true);
+      var xt = ticks(near0(min(xs), max(xs)), max(xs), W < 420 ? 4 : 6), x0 = xt[0], x1 = xt[xt.length - 1], X = function (x) { return g.left + 6 + (x - x0) / (x1 - x0 || 1) * (W - g.left - g.right - 12); };
+      g.axis(thinned(xt.length, function (i) { return { x: X(xt[i]), s: sx(xt[i]) }; }, tw, W));
+      xt.forEach(function (t) { stroke('M' + (Math.round(X(t)) + 0.5) + ' ' + g.top + 'V' + g.bottom, 'grid'); });
+      text(W - g.right, g.bottom + 34, xn, 'end', REF); text(0, 11, yn, 'start', REF);
+      g.refs(function (x) { return typeof x === 'number' ? X(x) : null; });
+      var r = pts.length > 1500 ? 2 : pts.length > 300 ? 3 : 4.5;
+      pts.forEach(function (p) { p.px = X(p.x); p.py = g.Y(p.y); });
+      S.forEach(function (s) { var seen = {}; path(pts.filter(function (p) { if (p.s !== s) return false; var k = Math.round(p.px) + ',' + Math.round(p.py); return seen[k] ? false : seen[k] = true; }).map(function (p) { return glyph(s.ci, p.px, p.py, r); }).join(''), 's4-chart-point', s.ci); });
+      if (pts.length > 300) marks.setAttribute('data-many', '');
+      marks.setAttribute('data-still', '');
+      hits = pts.sort(function (a, b) { return a.px - b.px || a.py - b.py; }).map(function (p) { return { ax: p.px, ay: p.py, head: p.label || p.s.name, rows: function () { return [{ name: xn, value: fx(p.x) }, { name: yn, value: fmt(p.y) }]; }, hot: function () { path(glyph(p.s.ci, p.px, p.py, Math.max(5.5, r + 1.5)), 's4-chart-dot', p.s.ci, hot); } }; });
+      words = [pts.length + ' points, ' + xn + ' ' + fx(min(xs)) + ' to ' + fx(max(xs)) + ', ' + yn + ' ' + fmt(min(ys)) + ' to ' + fmt(max(ys)) + (gone ? ', no data for ' + gone : '')];
+      var up = hits.map(function (q, i) { return i; }).sort(function (a, b) { return hits[b].ay - hits[a].ay; });
+      wire(function (x, y) { var best = -1, far = 28 * 28; hits.forEach(function (q, i) { var d = (q.ax - x) * (q.ax - x) + (q.ay - y) * (q.ay - y); if (d < far) { far = d; best = i; } }); return best; }, null, null, null, function (k, cur) { var d = k === 'ArrowUp' ? 1 : k === 'ArrowDown' ? -1 : 0; return d ? up[clamp(up.indexOf(cur) + d, 0, up.length - 1)] : -1; });
+    }
+
+    /* ---- a grid of cells: when, or where, there is more ---- */
+    function heat() {
+      var v = [].concat.apply([], values), lo = min(v), hi = max(v), rowW = max(S.map(function (s) { return tw(s.name); })), left = rowW ? Math.ceil(rowW) + 10 : 0, w = (W - left) / count, ch = Math.round(clamp(w, 16, 28)), gap = w > 9 ? 2 : 1, top = 0, bottom = n * ch;
+      H = bottom + (m.t ? 36 : 22);
+      var level = function (x) { return hi === lo ? 4 : Math.min(4, Math.floor((x - lo) / (hi - lo) * 5)); }, round = w > 9 ? 2 : 0, cell = function (si, i, grow) { var in0 = gap / 2 + round - grow; return 'M' + r1(left + i * w + in0) + ' ' + r1(si * ch + in0) + 'h' + r1(w - 2 * in0) + 'v' + r1(ch - 2 * in0) + 'h' + r1(2 * in0 - w) + 'Z'; };   /* a square box: its stroke, in its own color, rounds it */
+      var bins = ['', '', '', '', ''];
+      S.forEach(function (s, si) { if (s.name) text(left - 8, si * ch + ch / 2 + 4, s.name, 'end'); s.values.forEach(function (x, i) { if (x != null) bins[level(x)] += cell(si, i, 0); hits.push({ si: si, i: i, v: x, ax: left + (i + 0.5) * w, ay: (si + 0.5) * ch, head: (s.name ? s.name + ' · ' : '') + m.text(i), rows: function () { return [{ value: fmt(x) }]; }, hot: function () { if (x != null) { stroke(cell(si, i, 1.5), 'cell', hot).setAttribute('data-on', ''); stroke(cell(si, i, 0), 'cell', hot).setAttribute('data-l', level(x)); } } }); }); });
+      bins.forEach(function (d, l) { if (d) stroke(d, 'cell', marks).setAttribute('data-s', 'l' + l); });
+      marks.setAttribute('data-still', ''); if (round) svg.setAttribute('data-round', '');
+      var place = function (i) { return left + (i + 0.5) * w; }, items = m.t ? timeAxis(m.t, function (t) { return place(m.t.indexOf(t)); }, tw, W, m.lang, 2) : thinned(count, function (i) { return { x: place(i), s: m.text(i) }; }, tw, W);
+      axisText(items, bottom + 16);
+      /* the scale: five steps of the accent from the lowest value to the highest, named by both */
+      legend(el, [{ name: short(lo) }].concat(hi > lo ? [0, 1, 2, 3, 4].map(function (l) { return { name: '', key: 'l' + l }; }) : [{ name: '', key: 'l4' }], hi > lo ? [{ name: short(hi) }] : []), 'scale');
+      var best = hits.reduce(function (a, q) { return q.v != null && (!a || q.v > a.v) ? q : a; }, null), gone = hits.length - v.length;
+      words = [n + ' rows of ' + count + ', from ' + fmt(lo) + ' to ' + fmt(hi) + ', highest at ' + best.head + (gone ? ', no data for ' + gone + ' of ' + hits.length : '')];
+      wire(function (x, y) { return x < left || y > bottom ? -1 : clamp(Math.floor(y / ch), 0, n - 1) * count + clamp(Math.floor((x - left) / w), 0, count - 1); }, null, null, null, function (k, cur) { var d = k === 'ArrowUp' ? -count : k === 'ArrowDown' ? count : 0; return d ? (cur + d >= 0 && cur + d < hits.length ? cur + d : cur) : -1; });
+    }
+
+    /* ---------- the words, the table, right-to-left, Reveal ---------- */
+    function finish() {
+      if (m.refs.length && !/donut|heat/.test(type)) words.push(m.refs.map(function (r) { return (r.name || 'Reference') + ' at ' + refText(r); }).join(', '));
+      desc.textContent = words.join('; ') + (hits.length ? '. Use the arrow keys to move from point to point.' : '.');
+      svg.setAttribute('height', H); svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+      if (rtl) {   /* the whole drawing is flipped, and each text turned back around its own anchor */
+        frame.setAttribute('transform', 'matrix(-1 0 0 1 ' + W + ' 0)');
+        frame.querySelectorAll('text').forEach(function (t) { var a = t.getAttribute('text-anchor'); t.setAttribute('transform', 'matrix(-1 0 0 1 ' + r1(2 * t.getAttribute('x')) + ' 0)'); t.setAttribute('text-anchor', a === 'start' ? 'end' : a === 'end' ? 'start' : a); });
+      }
+      table(el, sheet, name);
+      var note = own(el, 's4-chart-note'); if (!said.length) { if (note) note.remove(); } else { if (!note) { note = h('p', 's4-chart-note'); plot.after(note); } note.textContent = said.join(' '); }
+      if (!el._s4rv) {   /* first drawing: on screen while the page first draws it is simply there; anywhere else it reveals when it is seen */
+        el._s4rv = booting && place0.bottom > 0 && place0.top < innerHeight || !io ? 2 : 1;
+        if (el._s4rv === 1) io.observe(el);
+      }
+      if (el._s4rv === 1) svg.setAttribute('data-reveal', '');
+      el.setAttribute('data-drawn', type);
+      svg.appendChild(frame); plot.appendChild(box);
+      rolls.forEach(function (x) { S4.transition.roll(x[0], x[1], 1); });
+      if (held) svg.focus({ preventScroll: true });
+    }
+    /* hover, tap, a finger drawn across and the keyboard share one current point; one listener for the whole plot */
+    function wire(find, fill, next, back, jump, over0) {
+      var cur = -1;
+      function point(i, ev) {
+        var q = hits[i], same = i === cur; if (!q) return leave();
+        if (!same) { cur = i; if (fill && !q.rows) fill(q); hot.textContent = ''; q.hot(); marks.setAttribute('data-dim', ''); }
+        var r = svg.getBoundingClientRect(); show(el, tip, q.head, same ? null : q.rows(), ev && over0 == null ? ev : { clientX: r.left + mirror(q.ax), clientY: r.top + q.ay }, same, over0 == null ? null : r.top + over0);
+      }
+      function leave() { if (cur < 0) return; cur = -1; hot.textContent = ''; marks.removeAttribute('data-dim'); hide(tip); }
+      var move = function (e) { var r = svg.getBoundingClientRect(); point(find(mirror(e.clientX - r.left), e.clientY - r.top), e); };
+      svg.addEventListener('pointermove', move);
+      svg.addEventListener('pointerdown', move);
+      svg.addEventListener('pointerleave', function (e) { if (e.pointerType !== 'touch') leave(); });
+      svg.addEventListener('blur', leave);
+      svg.addEventListener('keydown', function (e) {
+        var k = e.key, end = hits.length - 1, page = Math.max(1, Math.round(end / 10)), to = jump && cur >= 0 ? jump(k, cur) : -1;
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
+        if (to < 0) {
+          if (k === (rtl ? 'ArrowLeft' : 'ArrowRight') || k === (next || 'ArrowDown')) to = cur + 1; else if (k === (rtl ? 'ArrowRight' : 'ArrowLeft') || k === (back || 'ArrowUp')) to = cur - 1;
+          else if (k === 'PageDown') to = cur + page; else if (k === 'PageUp') to = cur - page; else if (k === 'Home') to = 0; else if (k === 'End') to = end;
+          else { if (k === 'Escape' && cur >= 0) { leave(); e.stopPropagation(); } return; }
+        }
+        e.preventDefault(); point(clamp(to, 0, end));
+      });
+    }
+  }
+  /* a chart is watched from its first drawing on, whoever asked for it: Orion's own start then finds nothing left to do
+     (GitHub #53: a figure added and drawn at once was drawn again when Orion started it) */
+  function watch(el, now) { if ((now || S4.util.once(el, 'chart')) && ro) ro.observe(el); }
+  S4.chart = function (el, data) { draw(el, data); watch(el); };
+
+  /* ---------- a time range control for a chart: a button group of ranges plus Custom (a date range) ----------
+     <div class="s4-chart-range" data-for="#visits">
+       <div class="s4-button-group" data-connected data-select="single" data-fit="content" aria-label="Range">…buttons with value="7"…, value="custom"</div>
+       <div class="s4-chart-range-custom" hidden>…a date field with data-range-end…</div>
+     </div>
+     Fires s4-range { from, to, days, value } on the control (and on the chart named in data-for); the app redraws the
+     chart with S4.chart(el, data). Custom opens its date range in place (Reveal). */
+  function day(d) { return d.toISOString().slice(0, 10); }
+  function rangeOf(ctl, value) {
+    if (value === 'custom') {
+      var a = ctl.querySelector('.s4-chart-range-custom input[type="date"][data-range-end]'), b = a && document.getElementById(a.getAttribute('data-range-end'));
+      if (!a || !a.value) return null;
+      var to = b && b.value || a.value;
+      return { from: a.value, to: to, days: Math.round((new Date(to) - new Date(a.value)) / D1) + 1, value: value };
+    }
+    var n = +value || 30, end = new Date(ctl.getAttribute('data-today') || Date.now());
+    return { from: day(new Date(end - (n - 1) * D1)), to: day(end), days: n, value: value };
+  }
+  S4.register('chart-range', function (scope) {
+    S4.util.all(scope, '.s4-chart-range').forEach(function (ctl) {
+      if (!S4.util.once(ctl, 'chartRange')) return;
+      var custom = ctl.querySelector('.s4-chart-range-custom'), target = ctl.getAttribute('data-for') && document.querySelector(ctl.getAttribute('data-for'));
+      var send = function (r) { if (!r) return; S4.util.emit(ctl, 's4-range', r); if (target) S4.util.emit(target, 's4-range', r); };
+      ctl.addEventListener('s4-change', function (e) {
+        if (!e.target.matches('.s4-button-group')) return;
+        var v = e.detail.value;
+        if (custom) {
+          var open = v === 'custom';
+          if (open === custom.hidden) {
+            custom.hidden = false;
+            S4.transition.reveal(custom, { open: open }).then(function (done) { if (!open && !done) return; custom.hidden = !open; S4.transition.restore(custom); custom.style.overflow = ''; });
+          }
+        }
+        send(rangeOf(ctl, v));
+      });
+      if (custom) custom.addEventListener('change', function () { send(rangeOf(ctl, 'custom')); });
+    });
+  });
+
+  var ro = window.ResizeObserver ? new ResizeObserver(function (seen) {
+    /* redraw on the next frame, never inside the observer (drawing changes the figure's height, which browsers report as a
+       loop), and only when its width is not the one it was drawn at: the first report, a change of height and a chart hidden
+       and shown again are no reason (round 119, GitHub #53) */
+    seen.forEach(function (x) {
+      var el = x.target, w = x.contentRect.width; if (!w || el._s4raf || Math.abs(w - el._s4w) < 1) return;
+      el._s4raf = requestAnimationFrame(function () { el._s4raf = 0; draw(el); });
+    });
+  }) : null;
+  S4.register('chart', function (scope) {
+    S4.util.all(scope, '.s4-chart').forEach(function (el) { if (S4.util.once(el, 'chart')) { draw(el); watch(el, 1); } });
+  });
+  /* drawn before the page's own type was in: its labels were measured in another face */
+  if (document.fonts && document.fonts.status === 'loading') document.fonts.ready.then(function () { document.querySelectorAll('.s4-chart[data-drawn]').forEach(function (el) { if (!el._s4w) return; var pen = ruler(el); pen.done(); if (pen.id !== el._s4pen) draw(el); }); });
 })();
 
 /* ---- button/button.js ---- */
@@ -1345,6 +2173,9 @@ S4.register('fab', function (scope) {
      view replaces the current one with the shared axis pattern (old slides 30px out and fades, new slides in from the
      side you're heading; movement on the spatial spring, fades on effects), the page scrolls to the top, and the top app
      bar title takes the view's data-title. Fires s4-change { view, previous } on the .s4-app after the switch starts.
+   - The last call wins (decision 0141): the app's views and pages are one stage with one change running at a time. A click, a
+     go(), a page opened or Back takes over from a change still running, and the screen, its title, the highlight, the address
+     and the focus agree once it settles. A click on the highlighted item puts its view back if another one shows.
    - S4.app.go(app, name) switches views from code (e.g. a "See All" link, a shortcut like mod+comma): focus moves to the
      new view (a region named by its data-title), so the next Tab starts there. A switch from the navigation keeps focus
      on the navigation item; focus left inside the view that went away also moves to the new view, never to <body>.
@@ -1363,6 +2194,7 @@ S4.register('fab', function (scope) {
   /* shared axis lives in motion/motion.js (S4.transition.sharedAxis) */
 
   function views(app) { return [].slice.call(app.querySelectorAll('.s4-view[data-view]')); }
+  function find(app, name) { return views(app).filter(function (v) { return v.dataset.view === name; })[0]; }
 
   /* the view itself takes the focus (never a field in it, decision 0049): a region named by its title */
   function focusView(view) {
@@ -1370,25 +2202,79 @@ S4.register('fab', function (scope) {
     if (!view.hasAttribute('aria-label') && !view.hasAttribute('aria-labelledby') && view.dataset.title) view.setAttribute('aria-label', view.dataset.title);
     view.focus({ preventScroll: true });
   }
+  /* ---------- the stage (decision 0141) ----------
+     aim: the screen the app is heading to, set at once (null at rest); due: its swap has not come yet, so the title and the
+     scroll position it will bring (title, y) are not on screen; along: what fades with it; n counts the changes. */
+  function stage(app) { return app._s4stage || (app._s4stage = { along: [], n: 0 }); }
+  function screens(app) { return [].filter.call(app.querySelectorAll('.s4-view, .s4-subpage'), function (v) { return !v.parentElement.closest('.s4-view, .s4-subpage'); }); }
+  function aim(app) { return stage(app).aim || screens(app).filter(function (v) { return !v.hidden; })[0] || null; }
+  /* the view the app is on: under any open page */
+  function base(app) { var p = app._s4pages, e = p && p.stack.filter(function (x) { return x.from; })[0]; return e ? e.from : aim(app); }
+  function scroller(app) { return app.hasAttribute('data-window') && app.querySelector(':scope > .s4-app-body') || document.scrollingElement; }
+  function scrollTo(app, y) { scroller(app).scrollTo({ top: y || 0, behavior: 'instant' }); }
+  /* data-current on the shell names the view it is on, from the moment that view shows (decision 0138): an app's CSS styles by it,
+     at no cost, where .s4-app:has(.s4-view…) makes every change in the app restyle all of it. An open page keeps it (data-sub) */
+  function current(app, name) { if (name) app.setAttribute('data-current', name); }
+  /* the one way a screen changes. dir 0: at once. o: swap() runs at the crossover, y the scroll position, along, title */
+  function turn(app, to, dir, o) {
+    var s = stage(app), n = ++s.n, from = null, along = (o.along || []).concat(s.along);
+    screens(app).forEach(function (v) { if (v !== to && !v.hidden) { if (from) from.hidden = true; from = v; } });
+    if (from && !to.hidden) { from.hidden = true; from = null; }
+    /* what is moving goes on from where it is, so quick clicks do not blink */
+    var on = from || to, cs = s.aim && !on.hidden && getComputedStyle(on), was = cs && [cs.transform, cs.opacity];
+    s.aim = to; s.due = true; s.title = o.title; s.y = o.y; s.along = along = along.filter(function (e, i) { return e && along.indexOf(e) === i; });
+    function rest() { if (s.n === n) { s.aim = 0; s.along = []; } }
+    function swap() { s.due = false; to.hidden = false; o.swap(); current(app, (base(app) || to).dataset.view); scrollTo(app, o.y); }
+    if (!dir) {
+      (s.anims || []).forEach(function (a) { a.cancel(); }); s.anims = [];
+      if (from) from.hidden = true;
+      if (to.parentElement) to.parentElement.removeAttribute('data-s4-switching');   /* a slide cut short leaves its box uncut */
+      swap(); along.forEach(function (e) { S4.transition.fade(e, true); }); return rest();
+    }
+    S4.transition.sharedAxis(from, to, dir, s, swap, along).then(rest);
+    if (was) s.anims.forEach(function (a, i, l) { var k = a.effect.getKeyframes(); if (i === l.length - 1) k[0].opacity = was[1]; else if (l.length === 2) k[0].transform = was[0]; a.effect.setKeyframes(k); });
+  }
   function show(app, name, dir) {
-    var list = views(app), to = null, from = null;
-    list.forEach(function (v) { if (v.dataset.view === name) to = v; else if (!v.hidden) from = v; });
+    var to = find(app, name);
     if (!to) return false;
-    var state = app._s4views || (app._s4views = {});
-    /* any other view still visible from an interrupted switch goes away now */
-    list.forEach(function (v) { if (v !== to && v !== from) v.hidden = true; });
-    if (to === from || (!from && !to.hidden)) return true;
+    if (S4.pages) S4.pages.reset(app);   /* a destination was chosen: any pushed page closes first */
+    var s = stage(app), from = aim(app), a = document.activeElement, title = to.dataset.title, bar = app.querySelector('.s4-top-app-bar .s4-app-bar-title'), move = app._s4goFocus;
+    var left = screens(app).filter(function (v) { return v !== to && !v.hidden; });
+    if (s.aim === to || (from === to && !left.length)) { s.move = s.move || move; return true; }   /* already there, or on the way */
+    app._s4goFocus = false; s.move = move;
     /* the title and the scroll reset wait for the moment of the swap, so the old view doesn't jump while it fades out */
-    var a = document.activeElement, move = app._s4goFocus || !a || a === document.body || (from && from.contains(a)), title = to.dataset.title, bar = app.querySelector('.s4-top-app-bar .s4-app-bar-title');
-    app._s4goFocus = false;
-    S4.transition.sharedAxis(from, to, dir || 1, state, function () {
-      if (move) { to.hidden = false; focusView(to); }   /* the swap runs just before the view unhides */
+    turn(app, to, dir || 1, { title: title, along: bar && title && title !== bar.textContent ? [bar] : [], swap: function () {   /* a title that changes fades with the views (round 0067) */
+      a = document.activeElement;
+      if (s.move || !a || a === document.body || left.some(function (v) { return v.contains(a); })) focusView(to);
       if (title && bar) S4.transition.swap(bar, title);
-      window.scrollTo({ top: 0, behavior: 'instant' });
-      var body = app.querySelector(':scope > .s4-app-body'); if (body) body.scrollTop = 0;   /* data-window: the body scrolls, not the page */
-    }, bar && title && title !== bar.textContent ? [bar] : []);   /* a title that changes fades with the views (round 0067) */
-    S4.util.emit(app, 's4-change', { view: name, previous: from ? from.dataset.view : null });
+    } });
+    S4.util.emit(app, 's4-change', { view: name, previous: from && from !== to ? from.dataset.view : null });
     return true;
+  }
+  /* go to a view: its navigation item is clicked for the app's own handlers (which may refuse with preventDefault), and the
+     address is written here, at once, never by the link a moment later (it would cut off a page opened in between) */
+  function visit(app, name, write) {
+    var v = find(app, name), target = app.querySelector('.s4-nav-item[data-view="' + name + '"]');
+    if (!v) { if (target) target.click(); return; }
+    app._s4goFocus = true;
+    if (target) {
+      var veto = function (e) { e.preventDefault(); };
+      window.addEventListener('click', veto, { once: true });
+      target.click();
+      window.removeEventListener('click', veto);
+    }
+    else if (base(app) === v && S4.pages) S4.pages.home(app);   /* the view under the open page, with no item to click: back to its start */
+    if (base(app) !== v && (!target || target.getAttribute('aria-current') === 'page')) show(app, name, 1);
+    if (aim(app) === v) {
+      if (app._s4goFocus && !v.hidden && !v.contains(document.activeElement)) focusView(v);   /* already there: the view still takes the focus */
+      if (write && app.querySelector('.s4-nav-item[data-view][href^="#"]') && (location.hash.slice(1) || app._s4home) !== name) location.hash = name;
+    }
+    app._s4goFocus = false;
+  }
+  /* the screen follows the address: Back, Forward, a script or a typed address */
+  function follow(app) {
+    var want = decodeURIComponent(location.hash.slice(1)).split('/')[0] || app._s4home, now = base(app);
+    if (app.isConnected && !(now && now.dataset.view === want) && find(app, want)) visit(app, want);
   }
 
   function mirror(app, source, index) {
@@ -1399,16 +2285,8 @@ S4.register('fab', function (scope) {
   }
 
   S4.app = {
-    go: function (app, name) {
-      var nav = app.querySelector('.s4-nav-bar, .s4-nav-rail');
-      var items = nav ? [].slice.call(nav.querySelectorAll('.s4-nav-item')) : [];
-      var target = items.filter(function (x) { return x.dataset.view === name; })[0];
-      app._s4goFocus = true;
-      if (target) target.click(); else show(app, name, 1);
-      /* already there (no switch happened): the view still takes the focus */
-      if (app._s4goFocus) { var v = views(app).filter(function (x) { return x.dataset.view === name && !x.hidden; })[0]; if (v && !v.contains(document.activeElement)) focusView(v); }
-      app._s4goFocus = false;
-    }
+    go: function (app, name) { visit(app, name, true); },
+    _k: { stage: stage, aim: aim, base: base, turn: turn, follow: follow, scroller: scroller, scrollTo: scrollTo }   /* shared with page.js: views and pages are one stage */
   };
 
   /* ---------- getting past the chrome (decision 0084) ---------- */
@@ -1426,8 +2304,8 @@ S4.register('fab', function (scope) {
   }
   /* the skip link: a real Orion pill (base.css), first in the document so it is the first Tab stop; a page that wrote its own keeps it */
   function skipLink(app) {
-    if (document.querySelector('.s4-skip-link') || !mainOf(app)) return;
     var m = mainOf(app);
+    if (!m || document.querySelector('.s4-skip-link')) return;
     if (!m.id) m.id = 's4-main';
     var a = document.createElement('a');
     a.className = 's4-skip-link'; a.href = '#' + m.id; a.textContent = 'Skip to Content';
@@ -1458,56 +2336,53 @@ S4.register('fab', function (scope) {
       still.set(t, setTimeout(function () { t.removeAttribute('data-s4-scrolling'); }, linger || (linger = parseFloat(S4.util.css('--s4-motion-linger')) || 700)));
     }, { capture: true, passive: true });
   }
+  /* the keyboard brought a control in under something that floats over the page (a FAB, a selection bar, a docked toolbar): it
+     moves clear of it (decision 0141); the bars themselves are the page's scroll padding (app.css) */
+  document.addEventListener('focusin', function (e) {
+    var el = e.target; if (!el.matches('.s4-app :focus-visible')) return;
+    requestAnimationFrame(function () {
+      var r = el.getBoundingClientRect(), t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2), b = t && t.closest('.s4-fab, .s4-selection-bar, .s4-toolbar'), p = el;
+      if (!b || b.contains(el)) return;
+      while ((p = p.parentElement) && !(p.scrollHeight > p.clientHeight && /auto|scroll/.test(getComputedStyle(p).overflowY)));
+      (p || document.scrollingElement).scrollBy({ top: r.bottom - b.getBoundingClientRect().top + 8, behavior: 'instant' });
+    });
+  });
   S4.register('app', function (scope) {
     S4.util.all(scope, '.s4-app').forEach(function (app) {
       if (!S4.util.once(app, 'app')) return;
-      if (app === document.querySelector('.s4-app')) { skipLink(app); keyboard(); }   /* one shell per page has the skip link */
+      if (app === document.querySelector('.s4-app')) { skipLink(app); keyboard(); document.documentElement.toggleAttribute('data-s4-app', app.matches('body > :not([data-window])')); }   /* one shell per page has the skip link; <html> says that the page itself scrolls under its bars (app.css) */
       /* start with only the current destination's view visible */
       var cur = app.querySelector('.s4-nav-item[aria-current="page"][data-view]');
       var list = views(app);
+      /* the view an address without a # means: the current destination as written, else the first view, also when the app starts on a
+         deep link (Back past it goes there) */
+      var home = app._s4home = cur ? cur.dataset.view : list.length ? list[0].dataset.view : '';
       /* deep links: #name in the URL opens that view (reload, shared links); the nav follows */
-      var hash = decodeURIComponent(location.hash.slice(1)).split('/')[0], deep = null;   /* #view or #view/page/id (page.js) */
-      if (hash && list.some(function (v) { return v.dataset.view === hash; })) {
+      var hash = decodeURIComponent(location.hash.slice(1)).split('/')[0];   /* #view or #view/page/id (page.js) */
+      if (hash && find(app, hash)) {
         app.querySelectorAll('.s4-nav-item[data-view]').forEach(function (x) {
           if (x.dataset.view === hash) x.setAttribute('aria-current', 'page'); else x.removeAttribute('aria-current');
         });
-        cur = app.querySelector('.s4-nav-item[aria-current="page"][data-view]');
-        var t = list.filter(function (v) { return v.dataset.view === hash; })[0].dataset.title;
+        var t = find(app, hash).dataset.title;
         var bar = app.querySelector('.s4-top-app-bar .s4-app-bar-title');
         if (t && bar) S4.transition.swap(bar, t);
-        deep = hash;
+        home = hash;
       }
-      /* the view an app started on: the deep link, else the current destination, else the first view */
-      var home = deep || (cur ? cur.dataset.view : list.length ? list[0].dataset.view : '');
       list.forEach(function (v) { v.hidden = v.dataset.view !== home; });
-      window.addEventListener('hashchange', function () {
-        if (!app.isConnected) return;
-        var want = decodeURIComponent(location.hash.slice(1)).split('/')[0] || home;
-        if (!list.some(function (v) { return v.dataset.view === want; })) return;
-        var now = app.querySelector('.s4-nav-bar .s4-nav-item[aria-current="page"][data-view], .s4-nav-rail .s4-nav-item[aria-current="page"][data-view]');
-        if (now && now.dataset.view === want) return;
-        if (!now && views(app).some(function (v) { return !v.hidden && v.dataset.view === want; })) return;
-        if (S4.pages) S4.pages.reset(app);
-        /* the navigation item is clicked for the app's own handlers, but its link must not navigate: the URL is already where the person put it (a new entry would cut off Forward) */
-        var veto = function (e) { e.preventDefault(); };
-        document.addEventListener('click', veto, { once: true });
-        S4.app.go(app, want);
-        document.removeEventListener('click', veto);
+      if (list.length) current(app, home);
+      window.addEventListener('hashchange', function () { follow(app); });
+      /* the highlighted item was clicked and another view shows (a script put it there): its view comes back */
+      app.addEventListener('click', function (e) {
+        var x = !e.defaultPrevented && e.target.closest && e.target.closest('.s4-nav-item[aria-current="page"][data-view]'), v = x && base(app);
+        if (v && v.dataset.view !== x.dataset.view) show(app, x.dataset.view, 1);
       });
       app.addEventListener('s4-change', function (e) {
         var nav = e.target;
         if (!nav.matches || !nav.matches('.s4-nav-bar, .s4-nav-rail') || !e.detail || !e.detail.item) return;
-        var items = [].slice.call(nav.querySelectorAll('.s4-nav-item'));
-        var prev = app._s4lastIndex;
-        if (prev == null) {
-          var visible = views(app).filter(function (v) { return !v.hidden; })[0];
-          items.forEach(function (x, i) { if (visible && x.dataset.view === visible.dataset.view) prev = i; });
-        }
-        mirror(app, nav, e.detail.index);
-        app._s4lastIndex = e.detail.index;
-        var view = e.detail.item.dataset.view;
-        if (view && S4.pages) S4.pages.reset(app);   /* a destination was chosen: any pushed page closes first */
-        if (view) show(app, view, prev == null || e.detail.index >= prev ? 1 : -1);
+        var view = e.detail.item.dataset.view, now = base(app), i = e.detail.index;
+        mirror(app, nav, i);
+        /* from the side you are heading: after or before the item of the view you are on */
+        if (view) show(app, view, [].findIndex.call(nav.querySelectorAll('.s4-nav-item'), function (x) { return now && x.dataset.view === now.dataset.view; }) > i ? -1 : 1);
       });
     });
   });
@@ -1660,11 +2535,8 @@ S4.register('fab', function (scope) {
      renames it while it is open (the bar's title cross-fades).
    Motion: Switch (forward going in, back coming out). Opening a page never focuses a field (decision 0049). */
 (function () {
-  var S4 = window.S4;
-  function st(app) { return app._s4pages || (app._s4pages = { stack: [], axis: {}, base: null }); }
-  function scroller(app) { return app.hasAttribute('data-window') ? app.querySelector(':scope > .s4-app-body') : null; }
-  function getScroll(app) { var b = scroller(app); return b ? b.scrollTop : window.scrollY; }
-  function setScroll(app, y) { var b = scroller(app); if (b) b.scrollTop = y; else window.scrollTo({ top: y, behavior: 'instant' }); }
+  var S4 = window.S4, K = S4.app._k;   /* views and pages are one stage (app.js, decision 0141): a page opened while a view is still changing takes over from it */
+  function st(app) { return app._s4pages || (app._s4pages = { stack: [], base: null }); }
   function bar(app) { return app.querySelector('.s4-top-app-bar'); }
   function backButton(app) {
     var b = bar(app); if (!b) return null;
@@ -1680,14 +2552,21 @@ S4.register('fab', function (scope) {
   }
   /* the top app bar and the app follow the stack */
   function chrome(app) {
-    var s = st(app), top = s.stack[s.stack.length - 1], k = backButton(app);
-    var t = bar(app) && bar(app).querySelector('.s4-app-bar-title');
-    if (s.stack.length) app.dataset.sub = String(s.stack.length); else delete app.dataset.sub;
+    var s = st(app), top = s.stack[s.stack.length - 1], k = backButton(app), t = bar(app) && bar(app).querySelector('.s4-app-bar-title');
+    if (s.stack.length) app.dataset.sub = s.stack.length; else delete app.dataset.sub;
     if (k) k.hidden = !top;
     if (t) {
-      if (top) { if (s.base == null) s.base = t.textContent; t.textContent = top.title || s.base; }
-      else if (s.base != null) { t.textContent = s.base; s.base = null; }
+      if (top) keep(app);
+      if (s.base != null) say(t, top && top.title || s.base);
+      if (!top) s.base = null;
     }
+  }
+  /* written at once, over any words still cross-fading in the bar */
+  function say(t, text) { t._s4to = t.textContent = text; }
+  /* the view's own title, to come back to: the one on its way when the view is still changing */
+  function keep(app) {
+    var s = st(app), k = K.stage(app), t = bar(app) && bar(app).querySelector('.s4-app-bar-title');
+    if (t && s.base == null) s.base = (k.aim && k.due && k.title) || t.textContent;
   }
   /* what changes in the chrome with a page: the title and Back, and on a phone the nav bar when the first page opens or
      the last one closes; they fade with the views (round 0067) */
@@ -1700,9 +2579,9 @@ S4.register('fab', function (scope) {
   function shown(app) {
     var s = st(app);
     for (var i = s.stack.length - 1; i >= 0; i--) if (s.stack[i].el) return s.stack[i].el;
-    return app.querySelector('.s4-view:not([hidden])');
+    return K.aim(app);
   }
-  function viewName(app) { var v = app.querySelector('.s4-view:not([hidden])') || (st(app).stack[0] && st(app).stack[0].from); return v && v.dataset ? v.dataset.view || '' : ''; }
+  function viewName(app) { var v = K.base(app); return v ? v.dataset.view || '' : ''; }
   var FOCUSABLE = 'a[href],button,input,select,textarea,summary,[tabindex]';
   /* the control that opened a page: passed in, focused, or last tapped inside the view being left */
   function opener(app, from, given) {
@@ -1717,9 +2596,7 @@ S4.register('fab', function (scope) {
   /* back where you were: focus the opener if it is still there and visible, else the view, never <body> */
   function refocus(app, entry, to) {
     var el = entry.opener;
-    if (el && el.isConnected && !el.closest('[hidden]') && el.getClientRects().length) {
-      if (!el.matches(FOCUSABLE)) el = el.querySelector(FOCUSABLE) || null;
-    } else el = null;
+    el = el && el.getClientRects().length ? el.matches(FOCUSABLE) ? el : el.querySelector(FOCUSABLE) : null;
     if (!el && entry.openerId && to) el = to.querySelector('[data-page-id="' + entry.openerId.replace(/"/g, '') + '"]');
     if (!el) { el = to || shown(app); if (el && !el.hasAttribute('tabindex')) el.setAttribute('tabindex', '-1'); }
     if (el) el.focus({ preventScroll: true });
@@ -1729,37 +2606,42 @@ S4.register('fab', function (scope) {
   function open(app, name, opts) {
     opts = opts || {};
     var page = find(app, name); if (!page) return false;
-    var s = st(app), from = shown(app), id = opts.id == null ? '' : String(opts.id);
-    if (from === page && page.dataset.pageId === id) return true;
-    var prev = from === page ? s.stack[s.stack.length - 1] : null;
-    var entry = { el: page, from: prev ? prev.from : from, title: opts.title || page.dataset.title || '', id: id, scroll: prev ? prev.scroll : getScroll(app), name: page.dataset.page,
+    var s = st(app), k = K.stage(app), from = shown(app), id = opts.id == null ? '' : String(opts.id);
+    if (from === page && page.dataset.pageId === id) { if (s.asked) s.asked.n = 0; return true; }   /* asked for again after a Back still on its way: it stays */
+    for (var prev = null; from === page && (prev = s.stack.pop()) && !prev.el;) leave(app, prev);   /* what the page had open inside it closes first */
+    var entry = { el: page, from: prev ? prev.from : from, id: id, scroll: prev ? prev.scroll : k.aim && k.due ? k.y : K.scroller(app).scrollTop, name: page.dataset.page,
       opener: prev ? prev.opener : opener(app, from, opts.from), openerId: prev ? prev.openerId : id };
     var oldId = page.dataset.pageId;
-    if (from === page) s.stack.pop();
     s.stack.push(entry);
     page.dataset.pageId = id;
     /* the page's own s4-open handler fills it from the id, and may refuse (preventDefault): an id that is not there opens nothing,
        and the URL stays where it was instead of naming a page that does not exist (decision 0076) */
     if (!page.dispatchEvent(new CustomEvent('s4-open', { bubbles: true, cancelable: true, detail: { id: id, from: opts.from || null } }))) {
-      s.stack.pop(); if (prev) s.stack.push(prev);
+      s.stack.pop(); if (prev) s.stack.push(prev); chrome(app);
       if (oldId == null) delete page.dataset.pageId; else page.dataset.pageId = oldId;
       return false;
     }
-    if (!opts.title && page.dataset.title) entry.title = page.dataset.title;   /* the s4-open handler may have set data-title */
-    if (!opts.silent) {
-      var base = viewName(app) || (s.stack[0].from && s.stack[0].from.dataset.view) || '';
-      history.pushState({ s4page: s.stack.length, name: entry.name, id: id, title: entry.title }, '', '#' + [base, entry.name].concat(id ? [encodeURIComponent(id)] : []).join('/'));
-    }
-    var swap = function () { chrome(app); setScroll(app, 0); if (!page.hasAttribute('tabindex')) page.setAttribute('tabindex', '-1'); Promise.resolve().then(function () { page.focus({ preventScroll: true }); }); };
-    if (opts.instant || from === page) { if (entry.from && entry.from !== page) entry.from.hidden = true; page.hidden = false; swap(); }
-    else S4.transition.sharedAxis(entry.from, page, 1, s.axis, swap, along(app, s.stack.length === 1));
+    entry.title = opts.title || page.dataset.title || '';   /* the s4-open handler may have set data-title */
+    keep(app);
+    if (!opts.silent || !history.state) address(app, !opts.silent);
+    var swap = function () { chrome(app); if (!page.hasAttribute('tabindex')) page.setAttribute('tabindex', '-1'); Promise.resolve().then(function () { page.focus({ preventScroll: true }); }); };
+    K.turn(app, page, opts.instant || from === page ? 0 : 1, { swap: swap, along: along(app, s.stack.length === 1) });
     return true;
+  }
+  /* the address of what is on screen. A page's entry knows how many entries (up) lie between it and its view. An entry already as
+     deep as the stack is this page's own: another item, or the page after a reload, takes its place, so no step is dead (GitHub #59) */
+  function address(app, push) {
+    var s = st(app), e = s.stack[s.stack.length - 1], now = history.state || {}, v = viewName(app), off = (location.hash.slice(1) || app._s4home || '') !== v;
+    push = push && !(now.s4page >= s.stack.length);
+    if (!e || !e.el) { if (off) history.replaceState(null, '', '#' + v); return; }
+    if (push && s.stack.length === 1 && !now.s4page && v && off) history.replaceState(null, '', '#' + v);   /* Back from the page comes to its own view */
+    history[push ? 'pushState' : 'replaceState']({ s4page: s.stack.length, up: push ? (s.stack.length > 1 || now.name ? now.up || now.s4page || 0 : 0) + 1 : now.up, name: e.name, id: e.id, title: e.title }, '', '#' + [v, e.name].concat(e.id ? [encodeURIComponent(e.id)] : []).join('/'));
   }
   /* something that swaps its own content (the split on a phone) borrows the chrome and the Back gesture */
   function sub(app, opts) {
     var s = st(app), e; opts = opts || {};
-    s.stack.push(e = { el: null, title: opts.title || '', close: opts.close, scroll: getScroll(app), opener: opener(app, null, opts.from) });
-    history.pushState({ s4page: s.stack.length }, '');
+    s.stack.push(e = { el: null, title: opts.title || '', close: opts.close, scroll: K.scroller(app).scrollTop, opener: opener(app, null, opts.from) });
+    history.pushState({ s4page: s.stack.length, up: ((history.state || {}).up || 0) + 1 }, '');
     chrome(app);
     /* renames it while it is open (the split's data-detail-title changed): the bar's title cross-fades (decision 0133) */
     return function (title) {
@@ -1769,43 +2651,70 @@ S4.register('fab', function (scope) {
     };
   }
   function leave(app, entry, animate) {
-    var s = st(app);
-    if (!entry.el) { if (entry.close) entry.close(); chrome(app); setScroll(app, entry.scroll || 0); refocus(app, entry, null); return; }
+    var s = st(app), to = entry.from;
+    if (!entry.el) { if (entry.close) entry.close(); if (!animate) return; chrome(app); K.scrollTo(app, entry.scroll); refocus(app, entry, null); return; }
     S4.util.emit(entry.el, 's4-close', { id: entry.id });
-    /* the view must be showing (and tall again) before its scroll can come back: the swap runs before it unhides */
-    var to = entry.from;
-    /* a view was switched to (S4.app.go) after Back was asked for and before its popstate arrived: that view stays, the page just closes, so at most one view shows */
-    if (to) {
-      var other = [].slice.call(app.querySelectorAll('.s4-view[data-view]')).some(function (v) { return v !== to && !v.hidden; });
-      if (other) { entry.el.hidden = true; chrome(app); refocus(app, entry, null); return; }
-    }
-    var swap = function () { if (to) to.hidden = false; chrome(app); setScroll(app, entry.scroll || 0); refocus(app, entry, to); };
-    if (!animate || !to) { entry.el.hidden = true; if (to) to.hidden = false; swap(); }
-    else S4.transition.sharedAxis(entry.el, to, -1, s.axis, swap, along(app, s.stack.length === 0));
+    if (!animate) return;
+    /* the page under it was opened again with another id since: it is filled for its own again */
+    var under = s.stack[s.stack.length - 1];
+    if (under && under.el && under.el.dataset.pageId !== under.id) { under.el.dataset.pageId = under.id; under.el.dispatchEvent(new CustomEvent('s4-open', { bubbles: true, cancelable: true, detail: { id: under.id, from: null } })); }
+    var swap = function () { chrome(app); refocus(app, entry, to); };
+    if (!to) { entry.el.hidden = true; swap(); K.scrollTo(app, entry.scroll); }
+    else K.turn(app, to, -1, { swap: swap, y: entry.scroll, along: along(app, s.stack.length === 0) });
   }
-  function popTo(app, depth, animate) {
+  function popTo(app, depth) {
     var s = st(app);
-    while (s.stack.length > depth) { var e = s.stack.pop(); leave(app, e, animate && s.stack.length === depth); }
+    while (s.stack.length > depth) { var e = s.stack.pop(); leave(app, e, s.stack.length === depth); }   /* several levels at once: one change */
   }
-  function back(app) { if (st(app).stack.length) history.back(); }
-  function home(app) { var n = st(app).stack.length; if (n) history.go(-n); }
+  /* Back is the browser's: the screen follows when its popstate comes, a moment later. asked: how many entries are on their
+     way back (so two quick presses never leave the app), and which change was the last one when they were asked for */
+  function away(app, all) {
+    var s = st(app), q = s.asked, up; if (!s.stack.length) return;
+    if (!q || Date.now() - q.at > 1000) q = s.asked = { steps: 0, left: 0 };
+    up = ((history.state || {}).up || s.stack.length) - q.steps; if (up < 1) return;
+    if (!all) up = 1;
+    q.at = Date.now(); q.steps += up; q.left++; q.n = K.stage(app).n;
+    history.go(-up);
+  }
+  function back(app) { away(app); }
+  function home(app) { away(app, true); }
   /* a top-level destination was chosen while pages were open: they close at once, the view switch does the motion */
   function reset(app) {
-    var s = st(app); if (!s.stack.length) return;
-    var root = s.stack[0].from;
-    s.stack.forEach(function (e) { if (e.el) { e.el.hidden = true; S4.util.emit(e.el, 's4-close', { id: e.id }); } else if (e.close) e.close(); });
-    s.stack = []; if (root) root.hidden = false; chrome(app);
+    var s = st(app), all = s.stack, root = K.base(app);
+    if (!all.length) { if (s.base != null) chrome(app); return; }   /* a page still leaving: its bar is put right now */
+    s.stack = [];
+    all.forEach(function (e) { if (e.el) { e.el.hidden = true; S4.util.emit(e.el, 's4-close', { id: e.id }); } else if (e.close) e.close(); });
+    if (root) K.turn(app, root, 0, { y: K.scroller(app).scrollTop, swap: function () { chrome(app); } }); else chrome(app);
   }
   function current(app) { var s = st(app), e = s.stack[s.stack.length - 1]; return e && e.el ? { name: e.name, id: e.id } : null; }
   S4.pages = { open: open, back: back, home: home, sub: sub, reset: reset, current: current, depth: function (app) { return st(app).stack.length; } };
 
-  window.addEventListener('popstate', function (e) {
-    var depth = (e.state && e.state.s4page) || 0;
-    document.querySelectorAll('.s4-app').forEach(function (app) {
-      var s = app._s4pages; if (!s) return;
-      if (depth < s.stack.length) popTo(app, depth, true);
-      else if (depth === s.stack.length + 1 && e.state && e.state.name) open(app, e.state.name, { id: e.state.id, title: e.state.title, silent: true });   /* Forward */
-    });
+  /* the address moved (Back, Forward, a link, a typed address): the screen follows it, the page by its entry's own name and id */
+  function sync(app) {
+    var s = st(app), q = s.asked, e = history.state || {}, h = location.hash.slice(1).split('/'), top = s.stack[s.stack.length - 1];
+    if (!e.name && h[1] && find(app, h[1])) e = { s4page: 1, name: h[1], id: decodeURIComponent(h[2] || '') };   /* a plain link to a page */
+    var d = e.s4page || 0, same = function () { return d === s.stack.length && (!d || !e.name || (top.name === e.name && top.id === (e.id || ''))); };
+    if (same() && viewName(app) === (decodeURIComponent(h[0]) || app._s4home)) return;
+    if (q && q.left) {
+      if (!--q.left) q.steps = 0;
+      /* something was asked for after this Back: that stays on screen, and the address goes to it */
+      if (q.n !== K.stage(app).n && Date.now() - q.at < 1000) {
+        if (viewName(app)) history.replaceState(null, '', '#' + viewName(app));
+        if (top && top.el) { var n = s.stack.length; address(app, true); if (n > 1) history.replaceState(Object.assign({}, history.state, { up: 1 }), ''); }
+        return;
+      }
+    }
+    K.follow(app);
+    if (d < s.stack.length) popTo(app, d);
+    top = s.stack[s.stack.length - 1];
+    if (e.name && !same()) {
+      if (d === s.stack.length && !(top && top.el === find(app, e.name))) popTo(app, d - 1);
+      if (!open(app, e.name, { id: e.id, title: e.title, silent: true })) address(app);
+    }
+    if (q) q.n = K.stage(app).n;
+  }
+  window.addEventListener('popstate', function () {
+    document.querySelectorAll('.s4-app').forEach(function (app) { if (app._s4pages || app.querySelector('.s4-subpage')) sync(app); });
   });
 
   S4.register('page', function (scope) {
@@ -1827,8 +2736,8 @@ S4.register('fab', function (scope) {
       /* a link straight to a page: #view/page/id */
       var parts = decodeURIComponent(location.hash.slice(1)).split('/');
       if (parts[1] && find(app, parts[1])) {
-        history.replaceState(null, '', '#' + parts[0]);
-        open(app, parts[1], { id: parts[2] || '', instant: true });
+        if (!(history.state || {}).s4page) history.replaceState(null, '', '#' + parts[0]);
+        if (!open(app, parts[1], { id: parts[2] || '', instant: true })) address(app);
       }
     });
   });
@@ -1908,26 +2817,19 @@ S4.register('nav-bar', function (scope) {
     if (!S4.util.once(bar, 'navbar')) return;
     S4.navPill(bar);
     bar.addEventListener('click', function (e) {
-      var item = e.target.closest('.s4-nav-item');
-      if (!item || !bar.contains(item) || e.defaultPrevented) return;
-      if (item.matches(':disabled, [aria-disabled="true"]')) return;
-      var items = [].slice.call(bar.querySelectorAll('.s4-nav-item'));
-      var current = item.getAttribute('aria-current');
-      if (current && current !== 'false') return;
-      items.forEach(function (x) { if (x !== item) x.removeAttribute('aria-current'); });
-      item.setAttribute('aria-current', 'page');
-      S4.util.emit(bar, 's4-change', { item: item, index: items.indexOf(item), value: item.dataset.view || item.getAttribute('href') });
+      S4.navPill.pick(bar, e);
     });
   });
 });
 
 /* S4.navPill(container): adds the sliding highlight to a nav bar or a rail's item list. It covers the current item's icon
    and label, follows layout changes (the rail expanding) without animating, and slides + resizes when aria-current moves.
-   It carries copies of the items, so a label changes where it is covered (0114, 0112). */
+   It carries copies of the items, so a label changes where it is covered (0114, 0112). pick(nav, event) is the click on an item of
+   a bar or a rail: it becomes the current one and the nav says so. */
 S4.navPill = function (box) {
   if (!box || box.querySelector(':scope > .s4-nav-pill')) return;
   var pill = box.insertBefore(document.createElement('span'), box.firstChild);
-  pill.className = 's4-nav-pill'; pill.setAttribute('aria-hidden', 'true');
+  pill.className = 's4-nav-pill'; pill.setAttribute('aria-hidden', 'true'); box.setAttribute('data-s4-pill', '');   /* nav-bar.css: the box has its highlight */
   var items = function () { return [].slice.call(box.querySelectorAll('.s4-nav-item')); }, copies = S4.util.inkCopies([S4.util.win(pill)], items);
   /* the highlight's box inside an item: the whole item in a row (the rail, a bar from 600 wide); in a column (a bar under 600) the
      icon and label with 10px of the bar above and below it (2px past the icon's pill, 6px past the label: GitHub #38, it sat 6px
@@ -1951,6 +2853,7 @@ S4.navPill = function (box) {
     var b = box.getBoundingClientRect(), ox = b.left + box.clientLeft - box.scrollLeft, oy = b.top + box.clientTop - box.scrollTop, cur = box.querySelector('.s4-nav-item[aria-current]:not([aria-current="false"])'), g, all = items();
     var gs = all.map(function (it) { return it.getClientRects().length && geometry(it, ox, oy); }), sz = Math.max(box.scrollWidth, box.scrollHeight), rtl = getComputedStyle(box).direction == 'rtl';
     copies(ox, oy);
+    pill.toggleAttribute('data-s4-none', !cur);
     gs.forEach(function (e, i) {
       if (!e) return;
       if (all[i] == cur) g = e;
@@ -1966,6 +2869,13 @@ S4.navPill = function (box) {
   var ro = new ResizeObserver(function () { place(false); }); ro.observe(box); items().forEach(function (i) { ro.observe(i); });
   S4.util.onLayoutChange(function () { if (box.isConnected) place(false); });   /* dir flipped after load (issue 77), a face arrived */
   place(false);
+};
+S4.navPill.pick = function (nav, e) {
+  var item = e.target.closest('.s4-nav-item'), items = [].slice.call(nav.querySelectorAll('.s4-nav-item')), current = item && item.getAttribute('aria-current');
+  if (e.defaultPrevented || items.indexOf(item) < 0 || item.matches(':disabled, [aria-disabled="true"]') || (current && current !== 'false')) return;
+  items.forEach(function (x) { if (x !== item) x.removeAttribute('aria-current'); });
+  item.setAttribute('aria-current', 'page');
+  S4.util.emit(nav, 's4-change', { item: item, index: items.indexOf(item), value: item.dataset.view || item.getAttribute('href') });
 };
 
 /* ---- nav-rail/nav-rail.js ---- */
@@ -1989,7 +2899,7 @@ S4.register('nav-rail', function (scope) {
     function sync() {
       if (!toggle) return;
       var open = rail.hasAttribute('data-expanded');
-      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      toggle.setAttribute('aria-expanded', open);
       var label = open ? toggle.dataset.labelCollapse : toggle.dataset.labelExpand;
       if (label) toggle.setAttribute('aria-label', label);
     }
@@ -2004,7 +2914,6 @@ S4.register('nav-rail', function (scope) {
         else { item.setAttribute('data-tooltip', l.textContent.trim()); if (S4.tooltip) Promise.resolve().then(function () { if (!item.dataset.s4tooltip) S4.init(item); }); }   /* bound by tooltip.js; one set later is bound here */
       });
     }
-    new MutationObserver(titles).observe(rail, { attributes: true, attributeFilter: ['data-expanded'] });
     titles();
     /* issue 70: while the edge moves (Morph), what is inside keeps the expanded layout and the rail's edge clips it, so
        no label wraps or reflows mid-motion; data-s4-moving holds it until the width has arrived */
@@ -2012,8 +2921,7 @@ S4.register('nav-rail', function (scope) {
     function settle() { clearTimeout(moving); moving = null; rail.removeAttribute('data-s4-moving'); }
     /* the fallback for a lost transitionend: wait while the width is still on its way (or held, as the scrubber does) */
     function check() {
-      var going = rail.getAnimations ? rail.getAnimations().some(function (a) { return /^(width|inline-size)$/.test(a.transitionProperty) && a.playState !== 'finished'; }) : false;
-      if (going) moving = setTimeout(check, 200); else settle();
+      if (rail.getAnimations().some(function (a) { return /^(width|inline-size)$/.test(a.transitionProperty) && a.playState !== 'finished'; })) moving = setTimeout(check, 200); else settle();
     }
     /* hold() goes on before data-expanded flips, so no style is worked out in neither state (round 0067); the observer
        covers an app that flips data-expanded itself. */
@@ -2032,6 +2940,7 @@ S4.register('nav-rail', function (scope) {
     }
     var flipping = false;
     new MutationObserver(function () {
+      titles();
       if (flipping) { flipping = false; return; }
       hold();
     }).observe(rail, { attributes: true, attributeFilter: ['data-expanded'] });
@@ -2044,13 +2953,13 @@ S4.register('nav-rail', function (scope) {
        (or a rail that starts with data-expanded and no data-expand) keeps the rail as the page wrote it. */
     /* an app may set its rail's default once (base/defaults.css): data-rail="expanded | collapsed | auto" on <html>,
        .s4-app or a container. A rail's own data-expand or data-expanded still wins. */
-    var host = rail.dataset.expand || rail.hasAttribute('data-expanded') ? null : rail.closest('[data-rail]');
-    var appRail = host ? host.getAttribute('data-rail') : null;
+    var own = rail.dataset.expand || rail.hasAttribute('data-expanded'), host = !own && rail.closest('[data-rail]');
+    var appRail = host && host.getAttribute('data-rail');
     /* decision 0063: a page whose app holds a board (.s4-board) starts with the rail collapsed, so the lanes get the width */
     var boardApp = rail.closest('.s4-app');
-    if (!appRail && !rail.dataset.expand && !rail.hasAttribute('data-expanded') && boardApp && boardApp.querySelector('.s4-board')) appRail = 'collapsed';
+    if (!appRail && !own && boardApp && boardApp.querySelector('.s4-board')) appRail = 'collapsed';
     if (appRail === 'expanded') { rail.setAttribute('data-expanded', ''); sync(); }
-    var auto = rail.dataset.expand === 'auto' || (!rail.dataset.expand && !rail.hasAttribute('data-expanded') && appRail !== 'collapsed');
+    var auto = rail.dataset.expand === 'auto' || (!own && !rail.hasAttribute('data-expanded') && appRail !== 'collapsed');
     if (auto && window.ResizeObserver) {
       var host = rail.closest('.s4-app') || document.documentElement;
       new ResizeObserver(function () {
@@ -2069,14 +2978,7 @@ S4.register('nav-rail', function (scope) {
         S4.util.emit(rail, 's4-toggle', { expanded: rail.hasAttribute('data-expanded') });
         return;
       }
-      var item = e.target.closest('.s4-nav-item');
-      if (!item || !rail.contains(item) || item.matches(':disabled, [aria-disabled="true"]')) return;
-      var current = item.getAttribute('aria-current');
-      if (current && current !== 'false') return;
-      var items = [].slice.call(rail.querySelectorAll('.s4-nav-item'));
-      items.forEach(function (x) { if (x !== item) x.removeAttribute('aria-current'); });
-      item.setAttribute('aria-current', 'page');
-      S4.util.emit(rail, 's4-change', { item: item, index: items.indexOf(item), value: item.dataset.view || item.getAttribute('href') });
+      S4.navPill.pick(rail, e);
     });
     sync();
 
@@ -2111,18 +3013,18 @@ S4.register('nav-rail', function (scope) {
     grip.type = 'button'; grip.className = 's4-nav-rail-grip';
     grip.setAttribute('role', 'separator'); grip.setAttribute('aria-orientation', 'vertical');
     grip.setAttribute('aria-label', 'Resize ' + (rail.getAttribute('aria-label') || 'Sidebar'));
-    grip.setAttribute('aria-valuemin', String(MIN)); grip.setAttribute('aria-valuemax', String(MAX));
+    grip.setAttribute('aria-valuemin', MIN); grip.setAttribute('aria-valuemax', MAX);
     rail.appendChild(grip);
     function now() { return Math.round(rail.getBoundingClientRect().width); }
     function setOpen(on) { chosen = true; flip(on); sync(); S4.util.emit(rail, 's4-toggle', { expanded: on }); }
     function size(px) {
       px = Math.round(Math.max(MIN, Math.min(MAX, px)));
       rail.style.setProperty('--s4-nav-rail-expanded-width', px + 'px');
-      grip.setAttribute('aria-valuenow', String(px));
-      if (key) write(key + '-width', String(px));
+      grip.setAttribute('aria-valuenow', px);
+      if (key) write(key + '-width', px);
       S4.util.emit(rail, 's4-resize', { size: px, collapsed: false });
     }
-    grip.setAttribute('aria-valuenow', String(now()));
+    grip.setAttribute('aria-valuenow', now());
     grip.addEventListener('keydown', function (e) {
       var rtl = getComputedStyle(rail).direction === 'rtl', grow = rtl ? 'ArrowLeft' : 'ArrowRight', shrink = rtl ? 'ArrowRight' : 'ArrowLeft';
       if (e.key === 'Enter') setOpen(!rail.hasAttribute('data-expanded'));
@@ -2976,7 +3878,7 @@ S4.register('search', function (scope) {
        <button class="s4-icon-button s4-doc-tabs-new" type="button" aria-label="New File" data-cmd="file.new">…</button>
      </div>
    The script adds each tab's close button (a dot while it has unsaved changes), the All Tabs menu when the tabs no
-   longer fit, and a right-click menu (Close, Close Others, Close To The Right, Move Left, Move Right).
+   longer fit, and a right-click menu (Close, Close Others, Close to the Right, Move Left, Move Right).
    Pointer: click selects, middle-click closes, drag reorders (with a finger: hold, then drag). Keys on a tab: Left and
    Right move and select, Home and End, Delete closes, mod+Shift+PageUp / PageDown move it. Anywhere in the window:
    mod+W closes the current tab, mod+Shift+T opens the last closed one again, mod+1 to mod+8 pick a tab and mod+9 the
@@ -3129,7 +4031,7 @@ S4.register('search', function (scope) {
       var k = function (s) { return S4.desktop ? '<kbd class="s4-kbd">' + S4.desktop.format(s) + '</kbd>' : ''; };
       menu.innerHTML = '<button class="s4-menu-item" type="button" data-value="close"><span class="s4-menu-item-text">Close</span>' + k('mod+w') + '</button>' +
         '<button class="s4-menu-item" type="button" data-value="others"><span class="s4-menu-item-text">Close Others</span></button>' +
-        '<button class="s4-menu-item" type="button" data-value="right"><span class="s4-menu-item-text">Close To The Right</span></button>' +
+        '<button class="s4-menu-item" type="button" data-value="right"><span class="s4-menu-item-text">Close to the Right</span></button>' +
         '<hr class="s4-menu-divider">' +
         '<button class="s4-menu-item" type="button" data-value="left"><span class="s4-menu-item-text">Move Left</span>' + k('mod+shift+pageup') + '</button>' +
         '<button class="s4-menu-item" type="button" data-value="later"><span class="s4-menu-item-text">Move Right</span>' + k('mod+shift+pagedown') + '</button>';
@@ -4128,806 +5030,19 @@ S4.register('accordion', function (scope) {
   });
 })();
 
-/* ---- chart/chart.js ---- */
-/* Charts (decisions 0051, 0118, 0140): the charts pack, the one place Orion draws a chart.
-     <figure class="s4-chart" data-type="column" data-labels="Jun,Jul,Aug" data-values="820,640,910" data-format="currency:USD" data-name="Spending">
-       <figcaption class="s4-chart-title">Spending by Month <span class="s4-chart-subtitle">August was the highest since March.</span></figcaption>
-     </figure>
-   Types: line, area, column (default), bar (lying down), donut, scatter, histogram, heat. data-stack stacks columns, bars and
-   areas. S4.chart(el, { labels, series: [{ name, values }], refs }) draws or redraws; a chart redraws when its box changes size.
-   What it promises (0140): a missing value (null, "", NaN, a word) is missing: nothing is drawn, the table and the readout say
-   No Data, and it is in no total and no scale. Labels that are ISO dates sit at their true distance in time and are written in
-   the page's language. No two labels touch. Nothing is dropped without saying so on the chart. Thousands of points are thinned
-   to what a screen can show, drawn as one path a series, with one listener for the whole plot; the table is built when it is
-   opened. A type or data it cannot draw truthfully shows the numbers as a table instead, and says why in the console.
-   The drawing is built outside the page and put in once, left to right; right-to-left mirrors it as a whole. */
+/* ---- direct/selection-bar.js ---- */
+/* The selection bar's script (decisions 0138, 0140): it ships with the bar's styles, in the data pack and the direct pack
+   (PACK_SHARED in scripts/build.mjs); a page that links both runs it once for each bar.
+   The pinned FAB steps aside while the body's bar shows: selection-bar.css reads data-s4-picking on the body of the app. */
 (function () {
-  var S4 = window.S4, NS = 'http://www.w3.org/2000/svg', uid = 0, SMOOTH = 0.6, H1 = 36e5, D1 = 864e5, MAX = 6, THICK = 16, RING = 184;
-  var WORDS = { none: 'No Data', table: 'Table', chart: 'Chart', other: 'Other', total: 'Total', value: 'Value', count: 'Count', shown: 'Series shown' };
-  var booting = document.readyState !== 'complete';
-  window.addEventListener('load', function () { requestAnimationFrame(function () { booting = false; }); });
-  function warn(el, text) { if (el._s4said !== text) console.warn('S4 chart' + (el.id ? ' #' + el.id : '') + ': ' + text); el._s4said = text; }
-
-  /* ---------- small parts ---------- */
-  function svgEl(tag, attrs, parent) { var e = document.createElementNS(NS, tag); for (var k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
-  function h(tag, cls, text, parent) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; }
-  function own(el, cls) { return el.querySelector(':scope > .' + cls); }
-  function r1(v) { return Math.round(v * 10) / 10; }
-  function max(a) { return a.reduce(function (x, y) { return y > x ? y : x; }, -Infinity); }   /* never apply(): thousands of values */
-  function min(a) { return a.reduce(function (x, y) { return y < x ? y : x; }, Infinity); }
-  function known(v) { return v != null; }
-  function add(a, b) { return a + (b || 0); }
-  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
-
-  /* ---------- reading: missing is missing ---------- */
-  function num(v) { if (typeof v === 'string') v = v.trim() === '' ? NaN : +v; return typeof v === 'number' && isFinite(v) ? v : null; }
-  function list(s) { return s == null || s === '' ? [] : s.split(',').map(function (x) { return x.trim(); }); }
-  var ISO = /^(\d{4})-(\d\d)(?:-(\d\d)(?:[T ](\d\d):(\d\d)(?::(\d\d)(?:\.\d+)?)?(Z|[+-]\d\d:?\d\d)?)?)?$/;
-  /* labels as moments, or null when one of them is no date. A date is the day it says wherever the reader is; a moment with a
-     zone (or a Date) is shown in the reader's own time, unless every one is midnight UTC, which is how dates arrive as numbers */
-  function times(labels, loose) {
-    var out = [], zoned = false, whole = true, month = true, i, m, l, t;
-    for (i = 0; i < labels.length; i++) {
-      l = labels[i]; m = typeof l === 'string' && ISO.exec(l);
-      if (m && !m[7]) { t = Date.UTC(m[1], m[2] - 1, m[3] || 1, m[4] || 0, m[5] || 0, m[6] || 0); if (m[3]) month = false; }
-      else if (m || l instanceof Date || loose) { t = +new Date(m ? l.replace(' ', 'T') : l); zoned = true; month = false; }
-      else return null;
-      if (isNaN(t)) return null;
-      if (t % D1) whole = false;
-      out.push(t);
-    }
-    if (zoned && !whole) out = out.map(function (t) { return t - new Date(t).getTimezoneOffset() * 6e4; });
-    out.by = month ? 2 : whole ? 1 : 0;   /* what one label names: a month, a day, a moment */
-    return out.length ? out : null;
-  }
-  function langOf(el) { var e = el.closest('[lang]'); return e && e.lang || undefined; }
-  function intl(kind, lang, o) { try { return new Intl[kind](lang, o); } catch (e) { return new Intl[kind](undefined, o); } }   /* a lang that is no language falls back to the reader's */
-  function dates(lang, o) { o.timeZone = 'UTC'; return intl('DateTimeFormat', lang, o).format; }
-  function numbers(lang, spec, compact) {
-    var p = String(spec || 'number').split(':'), o = p[0] === 'currency' ? { style: 'currency', currency: p[1] || 'USD', maximumFractionDigits: 2 } : p[0] === 'percent' ? { style: 'percent', maximumFractionDigits: 1 } : { maximumFractionDigits: 2 };
-    if (compact && p[0] !== 'percent') { o.notation = 'compact'; o.maximumFractionDigits = 1; }
-    var nf = intl('NumberFormat', lang, o);
-    return function (v) { return v == null ? WORDS.none : nf.format(v); };
-  }
-  function read(el) {
-    var raw = el._s4data || {}, get = function (a) { return el.getAttribute('data-' + a); };
-    var json = function (a) { try { return JSON.parse(get(a)); } catch (e) { warn(el, 'data-' + a + ' is not JSON'); return []; } };
-    var m = { type: get('type') || 'column', stack: el.hasAttribute('data-stack'), labels: (raw.labels || (raw.series ? [] : list(get('labels')))).slice(), t: null };
-    m.series = (raw.series || (get('series') ? json('series') : [{ name: get('name'), values: list(get('values')) }]) || []).map(function (s, i) {
-      return { name: s.name || '', ci: i, points: s.points || null, values: (s.values || []).map(num) };
-    });
-    m.refs = raw.refs || (get('refs') ? json('refs') : []);
-    m.count = Math.max(m.labels.length, max(m.series.map(function (s) { return s.values.length; }).concat(0)));
-    if (m.labels.length && m.labels.length < m.count && m.type !== 'histogram') warn(el, m.count + ' values, ' + m.labels.length + ' labels; the rest are numbered');
-    while (m.labels.length < m.count) m.labels.push(String(m.labels.length + 1));
-    m.series.forEach(function (s) { while (s.values.length < m.count) s.values.push(null); });
-    var axis = get('axis'), lang = langOf(el);
-    if (axis !== 'even' && m.type !== 'histogram' && m.type !== 'scatter') m.t = times(m.labels, axis === 'time');
-    if (axis === 'time' && !m.t && m.labels.length) warn(el, 'data-axis="time" needs dates as labels');
-    if (m.t && m.t.some(function (t, i) { return i && t < m.t[i - 1]; })) {   /* time runs one way */
-      var by = m.t.by, order = m.t.map(function (t, i) { return i; }).sort(function (a, b) { return m.t[a] - m.t[b]; }), turn = function (a) { return order.map(function (i) { return a[i]; }); };
-      m.t = turn(m.t); m.t.by = by; m.labels = turn(m.labels); m.series.forEach(function (s) { s.values = turn(s.values); });
-    }
-    var full = m.t && dates(lang, m.t.by === 2 ? { month: 'long', year: 'numeric' } : m.t.by ? { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' } : { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
-    m.text = function (i) { return full ? full(m.t[i]) : String(m.labels[i]); };
-    m.lang = lang; m.fmt = numbers(lang, get('format')); m.short = numbers(lang, get('format'), true);
-    return m;
-  }
-  /* parts past the limit become one part named Other, the largest kept (only where a sum is true: parts of a total) */
-  function fold(m, parts, limit, size, sum) {
-    if (parts.length <= limit) return parts;
-    var keep = parts.slice().sort(function (a, b) { return size(b) - size(a); }).slice(0, limit - 1), rest = parts.filter(function (p) { return keep.indexOf(p) < 0; });
-    var out = parts.filter(function (p) { return keep.indexOf(p) >= 0; });
-    var o = sum(rest); o.name = WORDS.other + ' (' + rest.length + ')'; out.push(o);
-    return out.map(function (p, i) { p.ci = i; return p; });
-  }
-
-  /* ---------- the width of words, without asking the page for each (GitHub #52) ---------- */
-  /* One look at the chart's three text styles (in the svg they are drawn in, so any face, size, weight, spacing and tabular
-     figures are the real ones), then every label is measured on a canvas and remembered. A canvas has no tabular figures, so
-     digits take the width the page gave them. */
-  var FACES = ['s4-chart-axis', 's4-chart-name', 's4-chart-value'], pens = {}, ctx = null;
-  function ruler(el) {
-    var box = svgEl('svg', { class: 's4-chart-probe', 'aria-hidden': 'true' }, el), T = FACES.map(function (c) { var t = svgEl('text', { class: c }, box); t.textContent = '0000000000'; return t; });
-    var elW = el.clientWidth, css = getComputedStyle(el); if (!elW && ro) { box.remove(); return null; }   /* in a hidden screen */
-    var P = T.map(function (t) {
-      var cs = getComputedStyle(t), font = cs.fontStyle + ' ' + cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily, gap = parseFloat(cs.letterSpacing) || 0, digit = t.getComputedTextLength() / 10 || parseFloat(cs.fontSize) * 0.64, k = font + gap + '/' + digit;
-      return pens[k] || (pens[k] = { k: k, font: font, gap: gap, digit: digit, seen: new Map() });
-    });
-    return {
-      w: elW - (parseFloat(css.paddingLeft) || 0) - (parseFloat(css.paddingRight) || 0), rtl: css.direction === 'rtl', id: P[0].k, done: function () { box.remove(); },
-      tw: function (s, cls) {
-        var p = P[Math.max(0, FACES.indexOf(cls))], w; s = String(s); w = p.seen.get(s);
-        if (w == null) {
-          ctx = ctx || document.createElement('canvas').getContext('2d'); if (ctx.font !== p.set) { ctx.font = p.font; p.set = ctx.font; }
-          var figures = 0, rest = s.replace(/[0-9]/g, function () { figures++; return ''; });
-          w = ctx.measureText(rest).width + figures * p.digit + rest.length * p.gap; if (p.seen.size > 4000) p.seen.clear(); p.seen.set(s, w);
-        }
-        return w;
-      }
-    };
-  }
-
-  /* ---------- drawing parts ---------- */
-  /* a gentle curve: monotone (it never passes a value), its handles at SMOOTH of their full length */
-  function curve(P, cont) {
-    var n = P.length, d = [], m = [], i, s = (cont ? 'L' : 'M') + r1(P[0][0]) + ' ' + r1(P[0][1]);
-    if (n < 3 || (P[n - 1][0] - P[0][0]) / n < 5) { for (i = 1; i < n; i++) s += 'L' + r1(P[i][0]) + ' ' + r1(P[i][1]); return s; }   /* packed points: straight between them */
-    for (i = 0; i < n - 1; i++) d[i] = (P[i + 1][1] - P[i][1]) / (P[i + 1][0] - P[i][0] || 1);
-    m[0] = d[0]; m[n - 1] = d[n - 2];
-    for (i = 1; i < n - 1; i++) m[i] = d[i - 1] * d[i] <= 0 ? 0 : (d[i - 1] + d[i]) / 2;
-    for (i = 0; i < n - 1; i++) {
-      if (!d[i]) { m[i] = m[i + 1] = 0; continue; }
-      var a = m[i] / d[i], b = m[i + 1] / d[i], q = a * a + b * b;
-      if (q > 9) { q = 3 / Math.sqrt(q); m[i] = q * a * d[i]; m[i + 1] = q * b * d[i]; }
-    }
-    for (i = 0; i < n - 1; i++) {
-      var w = (P[i + 1][0] - P[i][0]) / 3 * SMOOTH;
-      s += 'C' + r1(P[i][0] + w) + ' ' + r1(P[i][1] + m[i] * w) + ' ' + r1(P[i + 1][0] - w) + ' ' + r1(P[i + 1][1] - m[i + 1] * w) + ' ' + r1(P[i + 1][0]) + ' ' + r1(P[i + 1][1]);
-    }
-    return s;
-  }
-  /* the unbroken runs of a series ([x, y] or null): a missing point ends one. A run with more points than the screen has room
-     for keeps, in each pixel, its first, lowest, highest and last: the picture is the same, the path is short */
-  function runs(P) {
-    var out = [], cur = null;
-    P.forEach(function (p) { if (!p) cur = null; else if (cur) cur.push(p); else out.push(cur = [p]); });
-    return out.map(function (R) {
-      if (R.length < 600 || R.length < 3 * (R[R.length - 1][0] - R[0][0])) return R;
-      var keep = [], i = 0;
-      while (i < R.length) {
-        var x = Math.floor(R[i][0]), a = i, lo = i, hi = i;
-        for (; i < R.length && Math.floor(R[i][0]) === x; i++) { if (R[i][1] < R[lo][1]) lo = i; if (R[i][1] > R[hi][1]) hi = i; }
-        [a, Math.min(lo, hi), Math.max(lo, hi), i - 1].forEach(function (k) { if (keep[keep.length - 1] !== R[k]) keep.push(R[k]); });
-      }
-      return keep;
-    });
-  }
-  /* a bar with a round data end and a square foot, up (dir 1), down (-1) or along (0). The round end takes at most half its
-     length; a bar shorter than it is thick keeps small corners, so it reads as a stub, never a half disc (GitHub #38) */
-  function bar(x, y, w, hh, dir, round) {
-    var len = dir ? hh : w, th = dir ? w : hh, r = round ? Math.min(round, len < th ? len / 4 : th / 2) : 0;
-    x = r1(x); y = r1(y); w = r1(w); hh = r1(hh); r = r1(r);
-    if (!r) return 'M' + x + ' ' + y + 'h' + w + 'v' + hh + 'h' + -w + 'Z';
-    var arc = function (a, b, dx, dy) { return 'a' + r + ' ' + r + ' 0 0 ' + a + ' ' + r1(dx * r) + ' ' + r1(dy * r); };
-    if (dir > 0) return 'M' + x + ' ' + r1(y + hh) + 'V' + r1(y + r) + arc(1, 0, 1, -1) + 'h' + r1(w - 2 * r) + arc(1, 0, 1, 1) + 'V' + r1(y + hh) + 'Z';
-    if (dir < 0) return 'M' + x + ' ' + y + 'V' + r1(y + hh - r) + arc(0, 0, 1, 1) + 'h' + r1(w - 2 * r) + arc(0, 0, 1, -1) + 'V' + y + 'Z';
-    return 'M' + x + ' ' + y + 'H' + r1(x + w - r) + arc(1, 0, 1, 1) + 'v' + r1(hh - 2 * r) + arc(1, 0, -1, 1) + 'H' + x + 'Z';
-  }
-  /* points of a scatter: a shape for each series as well as its color */
-  function glyph(k, x, y, r) {
-    x = r1(x); y = r1(y);
-    if (k % 3 === 1) { r *= 1.25; return 'M' + x + ' ' + r1(y - r) + 'l' + r + ' ' + r + 'l' + -r + ' ' + r + 'l' + -r + ' ' + -r + 'Z'; }
-    if (k % 3 === 2) { r *= 1.15; return 'M' + x + ' ' + r1(y - r) + 'l' + r1(r) + ' ' + r1(r * 1.8) + 'h' + r1(-2 * r) + 'Z'; }
-    return 'M' + r1(x - r) + ' ' + y + 'a' + r + ' ' + r + ' 0 1 0 ' + 2 * r + ' 0a' + r + ' ' + r + ' 0 1 0 ' + -2 * r + ' 0Z';
-  }
-  function nice(raw, ints) {
-    var pow = Math.pow(10, Math.floor(Math.log10(raw))), n = raw / pow, s = (n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10) * pow;
-    return ints ? Math.max(1, s % 1 ? Math.ceil(s) : s) : s;   /* things that are counted have no half */
-  }
-  function ticks(lo, hi, want, ints) {
-    var step = nice((hi - lo || 1) / want, ints), out = [];
-    for (var v = Math.floor(lo / step + 1e-9) * step; v < hi + step * 0.999; v += step) out.push(+v.toPrecision(12));
-    return out;
-  }
-  function whole(m) { return m.series.every(function (s) { return s.values.every(function (v) { return v == null || v % 1 === 0; }); }); }
-  function lines(s, room, tw) {   /* words that do not fit go on more lines: never cut, never split */
-    var out = [], cur = '';
-    String(s).split(/\s+/).forEach(function (w) { var t = cur ? cur + ' ' + w : w; if (cur && tw(t) > room) { out.push(cur); cur = w; } else cur = t; });
-    out.push(cur); return out;
-  }
-
-  /* ---------- the axis along the bottom ---------- */
-  /* how far along a moment is: months are named as months, so they stand a month apart, not 28 or 31 days */
-  function along(ts) { return ts.by === 2 ? function (t) { var d = new Date(t); return (d.getUTCFullYear() * 12 + d.getUTCMonth() + (d.getUTCDate() - 1) / 31) * 30 * D1; } : function (t) { return t; }; }
-  /* where labels go: each under its point but inside the box. The first and the last (end) always stay and what would touch
-     them gives way (GitHub #46); null when two of the others would touch, so the caller tries fewer */
-  function settle(items, tw, W, gap) {
-    var out = [], hit = function (a, b) { return b.at - b.w / 2 < a.at + a.w / 2 + gap; };
-    for (var i = 0; i < items.length; i++) {
-      var it = items[i]; it.w = tw(it.s); it.at = clamp(it.x, it.w / 2, W - it.w / 2);
-      if (it.end) while (out.length > 1 && hit(out[out.length - 1], it)) out.pop();
-      if (!out.length || !hit(out[out.length - 1], it)) out.push(it);
-      else if (!it.end && !out[0].loose) return null;
-      else if (!it.end && out.length > 1) return null;
-    }
-    return out;
-  }
-  /* the finest even thinning whose labels do not touch */
-  function thinned(count, item, tw, W) {
-    for (var k = Math.max(1, Math.ceil(count / (W / 18))); count; k++) {
-      var items = []; for (var i = 0; i < count - 1; i += k) items.push(item(i));
-      var last = item(count - 1); last.end = true; items.push(last);
-      var got = settle(items, tw, W, 10); if (got) return got;
-    }
-    return [];
-  }
-  /* time: a mark every so many minutes, days (from the first point), months or years, the finest that fits; a second line names
-     the day, month or year where it begins. Level: 0 time, 1 day, 2 month, 3 year */
-  var UNITS = [1, 5, 15, 30, 60, 180, 360, 720].map(function (n) { return [0, n * 6e4, n * 6e4]; }).concat([1, 2, 7, 14].map(function (n) { return [1, n * D1, n * D1]; }),
-    [1, 2, 3, 6].map(function (n) { return [2, n, n * 28 * D1]; }), [1, 2, 5, 10, 20, 50, 100].map(function (n) { return [3, n * 12, n * 365 * D1]; }));
-  function when(level, u, lang) { return dates(lang, [u && u % H1 ? { hour: 'numeric', minute: '2-digit' } : { hour: 'numeric' }, { day: 'numeric' }, { month: 'short' }, { year: 'numeric' }][level]); }
-  /* the second line, once it is known which labels stand: the day, month or year, under the first label it is true for */
-  function subs(items, level, lang, tw, W) {
-    var g = [dates(lang, { day: 'numeric', month: 'short' }), dates(lang, { month: 'short' }), dates(lang, { year: 'numeric' })][level], gy = dates(lang, { month: 'short', year: 'numeric' }), k0 = null, y0 = null, end = -Infinity;
-    if (g) items.forEach(function (it) {
-      var d = new Date(it.t), y = d.getUTCFullYear(), k = level === 0 ? Math.floor(it.t / D1) : level === 1 ? y * 12 + d.getUTCMonth() : y;
-      if (k !== k0) { var t = level === 1 && y !== y0 ? gy(it.t) : g(it.t), w = tw(t), x = clamp(it.x, w / 2, W - w / 2), to = Math.max(x, end + 8 + w / 2); if (to - x < 24 && to + w / 2 <= W) { it.sub = t; it.subAt = to; end = to + w / 2; } }   /* two short months side by side step apart */
-      k0 = k; y0 = y;
-    });
-    return items;
-  }
-  function marksIn(u, t0, t1) {
-    var out = [], t;
-    if (u[0] < 2) { t = u[0] ? Math.ceil(t0 / D1) * D1 : Math.ceil(t0 / u[1]) * u[1]; for (; t <= t1 && out.length < 400; t += u[1]) out.push(t); return out; }
-    var d = new Date(t0), k = Math.floor((d.getUTCFullYear() * 12 + d.getUTCMonth()) / u[1]) * u[1];
-    for (; (t = Date.UTC(Math.floor(k / 12), k % 12)) <= t1; k += u[1]) if (t >= t0) out.push(t);
-    return out;
-  }
-  function timeAxis(ts, X, tw, W, lang, atPoints) {
-    var n = ts.length, t0 = ts[0], t1 = ts[n - 1], gap = min(ts.slice(1).map(function (t, i) { return t - ts[i] || Infinity; }).concat(n > 1 ? Infinity : D1)), native = gap >= 360 * D1 ? 3 : gap >= 27 * D1 ? 2 : gap >= D1 ? 1 : 0;
-    if (atPoints && (n < 40 || native > 1 || atPoints > 1)) { var name = when(native, gap, lang); return subs(thinned(n, function (i) { return { t: ts[i], x: X(ts[i]), s: name(ts[i]) }; }, tw, W), native, lang, tw, W); }   /* a few columns: a label belongs to its column */
-    for (var i = 0; i < UNITS.length; i++) {
-      var u = UNITS[i], lv = u[0]; if (u[2] < gap * 0.9 || (t1 - t0) / u[2] > W / 18) continue;
-      /* the ends say their own day, month or minute where the marks between them are coarser than that */
-      var f = when(lv, u[1], lang), own = lv > native && lv > 1 ? dates(lang, lv === 3 ? { month: 'short', year: 'numeric' } : { day: 'numeric', month: 'short' }) : lv ? f : when(0, t0 % H1 || t1 % H1 ? 1 : 0, lang), at = marksIn(u, t0, t1);
-      var items = at.filter(function (t) { return t > t0 && t < t1; }).map(function (t) { return { t: t, x: X(t), s: f(t) }; });
-      items.unshift({ t: t0, x: X(t0), s: (at[0] === t0 ? f : own)(t0), loose: true }); var e = (at[at.length - 1] === t1 ? f : own)(t1);
-      if (e !== items[items.length - 1].s) items.push({ t: t1, x: X(t1), s: e, end: true });   /* a day the marks have already named is not named again */
-      var got = settle(items, tw, W, 14); if (got) return subs(got, lv, lang, tw, W);
-    }
-    return subs(settle([{ t: t0, x: X(t0), s: when(1, 0, lang)(t0) }], tw, W, 10), 1, lang, tw, W);
-  }
-
-  /* ---------- the readout, the legend, the table ---------- */
-  function show(el, tip, head, rows, ev, same, top) {
-    if (!same) {
-      tip.textContent = '';
-      if (head) h('b', '', head, tip);
-      rows.forEach(function (r) { var s = h('span', '', null, tip); if (r.key != null) h('i', '', null, s).setAttribute('data-s', r.key); if (r.name) s.append(r.name + ' '); h('em', '', r.value, s); });
-      tip.removeAttribute('aria-hidden'); tip.hidden = false;
-      tip.style.left = 0;   /* measured with the chart's whole width to wrap in */
-      tip._s4box = [tip.offsetWidth, tip.offsetHeight];   /* its own size, not as scaled while it Emerges */
-    }
-    var box = el.getBoundingClientRect(), tw = tip._s4box[0], th = tip._s4box[1], x = ev.clientX - box.left + 12, y = ev.clientY - box.top - th - 12;
-    if (x + tw > box.width) x = ev.clientX - box.left - tw - 12;
-    if (y < 0) y = ev.clientY - box.top + 16;
-    if (top != null) { x = ev.clientX - box.left - tw / 2; y = Math.max(0, top - box.top - th); }   /* read along an axis: it stands over the point and above the marks, so it never covers what is being read */
-    tip.style.left = clamp(x, 0, Math.max(0, box.width - tw)) + 'px'; tip.style.top = y + 'px';   /* inside the chart, so never past the screen's edge */
-  }
-  function hide(tip) { tip.hidden = true; tip.setAttribute('aria-hidden', 'true'); }
-  function legend(el, items, kind) {
-    var lg = own(el, 's4-chart-legend');
-    if (!items.length) { if (lg) lg.remove(); return; }
-    if (!lg) { lg = h('ul', 's4-chart-legend'); el.insertBefore(lg, own(el, 's4-chart-plot')); }
-    var toggle = kind === 'toggle';
-    lg.setAttribute('data-kind', kind || ''); lg.toggleAttribute('data-toggle', toggle);
-    if (toggle) lg.setAttribute('aria-label', WORDS.shown); else lg.removeAttribute('aria-label');
-    var was = lg.contains(document.activeElement) && document.activeElement.getAttribute('data-series');
-    lg.textContent = '';
-    items.forEach(function (it) {
-      var li = h('li', '', null, lg), on = li;
-      if (toggle) { on = h('button', 's4-chart-series', null, li); on.type = 'button'; on.setAttribute('aria-pressed', String(!it.off)); on.setAttribute('data-series', it.name); }
-      if (it.glyph != null) svgEl('path', { d: glyph(it.glyph, 6, 6, 4), 'data-s': it.key }, svgEl('svg', { class: 's4-chart-key', viewBox: '0 0 12 12' }, on));
-      else if (it.key != null) h('span', 's4-chart-key', null, on).setAttribute('data-s', it.key);
-      (it.values ? h('span', 's4-chart-name', it.name, on) : on.append(it.name));
-      (it.values || []).forEach(function (v) { h('b', '', v, li); });
-      if (toggle && it.name === was) on.focus();
-    });
-    if (toggle && !lg._s4wired) {
-      lg._s4wired = true;
-      lg.addEventListener('click', function (e) {
-        var b = e.target.closest('.s4-chart-series'); if (!b) return;
-        var off = el._s4off = el._s4off || {}, name = b.getAttribute('data-series');
-        if (!off[name] && lg.querySelectorAll('[aria-pressed="true"]').length <= 1) return;   /* one series always stays */
-        off[name] = !off[name];
-        b.focus(); draw(el);
-        S4.util.emit(el, 's4-change', { type: 'series', name: name, shown: !off[name] });
-      });
-    }
-  }
-  /* the same numbers as rows, one tap away: made when it is opened, so a chart of thousands costs the page nothing until then */
-  function table(el, sheet, name) {
-    var btn = own(el, 's4-chart-toggle'), wrap = own(el, 's4-chart-table');
-    if (el.hasAttribute('data-no-table')) { if (btn) { btn.remove(); wrap.remove(); } return; }
-    if (!btn) {
-      btn = h('button', 's4-button s4-chart-toggle', WORDS.table); btn.type = 'button'; wrap = h('div', 's4-chart-table'); wrap.id = 's4-chart-t' + (++uid); wrap.hidden = true;
-      btn.setAttribute('data-variant', 'text'); btn.setAttribute('data-size', 'xs'); btn.setAttribute('data-color', 'neutral'); btn.setAttribute('aria-expanded', 'false'); btn.setAttribute('aria-controls', wrap.id);
-      el.insertBefore(btn, own(el, 's4-chart-plot')); el.appendChild(wrap);   /* it sits at the top end, and comes before the chart in focus order too */
-      btn.addEventListener('click', function () { var on = wrap.hidden; if (on) wrap._s4fill(); S4.transition.swap(btn, on ? WORDS.chart : WORDS.table); open(el, on); });
-    }
-    wrap._s4fill = function () {
-      var s = sheet(), t = h('table'), cell = function (tr, x, head) { var c = h(head ? 'th' : 'td', '', x == null ? WORDS.none : x, tr); if (head) c.scope = head; if (x == null) c.setAttribute('data-none', ''); };
-      h('caption', 's4-visually-hidden', name, t);
-      var tr = h('tr', '', null, h('thead', '', null, t)); s.heads.forEach(function (x) { cell(tr, x, 'col'); });
-      [['tbody', s.rows], ['tfoot', s.foot || []]].forEach(function (part) { if (!part[1].length) return; var b = h(part[0], '', null, t); part[1].forEach(function (r) { var tr = h('tr', '', null, b); r.forEach(function (x, i) { cell(tr, x, i ? '' : 'row'); }); }); });
-      wrap.replaceChildren(t); wrap.tabIndex = s.rows.length > 12 ? 0 : -1;   /* a long one scrolls in its own box: reachable by the keyboard */
-      if (s.rows.length > 12) { wrap.setAttribute('role', 'region'); wrap.setAttribute('aria-label', name); } else wrap.removeAttribute('role');
-    };
-    if (!wrap.hidden) wrap._s4fill();
-  }
-  function open(el, on) { own(el, 's4-chart-table').hidden = !on; own(el, 's4-chart-toggle').setAttribute('aria-expanded', String(on)); el.toggleAttribute('data-table', on); }
-
-  /* ---------- a chart ---------- */
-  var io = window.IntersectionObserver ? new IntersectionObserver(function (seen) {
-    seen.forEach(function (x) { if (!x.isIntersecting) return; io.unobserve(x.target); x.target._s4rv = 2; var svg = x.target.querySelector(':scope > .s4-chart-plot > svg'); if (svg) requestAnimationFrame(function () { requestAnimationFrame(function () { svg.removeAttribute('data-reveal'); }); }); });
-  }, { threshold: 0.25 }) : null;
-
-  /* one drawing for one reason: a chart nobody has given numbers yet is not drawn (it has no news, not No Data), and one in a
-     hidden screen is drawn when it is shown (the ResizeObserver says so), at the width it then has */
-  function draw(el, data) {
-    var before = el._s4key, fresh = !!data && before != null;
-    if (data) el._s4data = data;
-    if (!el._s4data && !['values', 'series', 'labels'].some(function (a) { return el.hasAttribute('data-' + a); })) return;
-    var REF = 's4-chart-axis s4-chart-refname';
-    /* everything the drawing needs to know about the page is read here, together, before anything else is written: one style pass */
-    var pen = ruler(el); if (!pen) { el._s4w = 0; return; }
-    var place0 = !el._s4rv && el.getBoundingClientRect(), tw = pen.tw, rtl = pen.rtl; pen.done();
-    var m = read(el), type = m.type, fmt = m.fmt, short = m.short, said = [];
-    var line = type === 'line' || type === 'area', upright = type === 'column', lying = type === 'bar', off = el._s4off || {};
-    var key = el._s4key = m.labels.join('\n'), roll = fresh && before === key;   /* the same categories with new values roll; new labels are a refresh: instant */
-    var title = own(el, 's4-chart-title') || el.querySelector('.s4-chart-title'), name = el.getAttribute('aria-label') || (title ? ((title.firstChild || title).textContent.trim() || title.textContent.trim()) : 'Chart');
-    var plot = own(el, 's4-chart-plot'), tip = own(el, 's4-chart-tip');
-    if (!plot) { plot = h('div', 's4-chart-plot', null, el); tip = h('div', 's4-chart-tip', null, el); tip.setAttribute('role', 'status'); hide(tip); }
-    var wide = function (a) { return max(a.map(function (x) { return tw(x, 's4-chart-value'); })); };
-    /* a donut's parts stand beside it when their names and numbers fit there whole */
-    var side = type === 'donut' && m.count > 0 && pen.w >= RING + 32 + 20 + wide(m.labels.map(function (l, i) { return m.text(i); })) + 16 + wide(m.series.length ? m.series[0].values.map(fmt) : []) + 16 + 40, W = Math.max(120, Math.round(side ? RING : pen.w || 320)), H;
-    el._s4w = pen.w; el._s4pen = pen.id; hide(tip);
-
-    /* the whole table of the chart as it was given: every series, every value, whatever is drawn */
-    var first = m.t || !m.labels.every(function (l, i) { return l === String(i + 1); });
-    var sheet = function () {
-      return { heads: [''].concat(m.series.map(function (s) { return s.name || WORDS.value; })), rows: m.labels.map(function (l, i) { return [m.text(i)].concat(m.series.map(function (s) { return s.values[i] == null ? null : fmt(s.values[i]); })); }), foot: refRows() };
-    };
-    function refText(r, f) { var v = r.y != null ? r.y : r.x; return [].concat(v).map(f || function (x) { return typeof x === 'number' ? fmt(x) : x; }).join(' – '); }
-    function refRows() { return m.refs.map(function (r) { return [r.name || 'Reference', refText(r)].concat(m.series.slice(1).map(function () { return ''; })); }); }
-
-    /* what cannot be drawn truthfully is not drawn: the numbers stand there instead */
-    var refuse = function (why) {
-      warn(el, why + '; its table is shown'); legend(el, []); plot.textContent = ''; table(el, sheet, name);
-      var b = own(el, 's4-chart-toggle'); if (b) { own(el, 's4-chart-table')._s4fill(); open(el, true); b.hidden = true; }
-      el.setAttribute('data-drawn', 'table');
-    };
-    var below = function (s) { return s.values.some(function (v) { return v < 0; }); };
-    if (!/^(line|area|column|bar|donut|scatter|histogram|heat)$/.test(type)) return refuse('no data-type="' + type + '"' + (type === 'spark' ? ' (use .s4-spark)' : type === 'meter' ? ' (use .s4-meter or .s4-ring)' : ''));
-    if (type === 'donut' && m.series[0] && below(m.series[0])) return refuse('a part below zero');
-    if (m.stack && type === 'area' && m.series.some(below)) { warn(el, 'areas below zero do not stack'); m.stack = false; }
-    var tog = own(el, 's4-chart-toggle'); if (tog && tog.hidden) { tog.hidden = false; open(el, false); }   /* it was refused before */
-
-    /* the series that are drawn: all up to six; past that the smallest of a stack are one Other, and any other chart says how many it shows */
-    var all = m.series, stack = m.stack && all.length > 1 && (line || upright || lying);
-    if (type !== 'heat' && all.length > MAX) {
-      if (stack) { all = fold(m, all.map(function (s) { return { name: s.name, values: s.values }; }), MAX, function (s) { return s.values.map(Math.abs).reduce(add, 0); }, function (rest) { return { values: m.labels.map(function (l, i) { var v = rest.map(function (s) { return s.values[i]; }).filter(known); return v.length ? v.reduce(add, 0) : null; }) }; }); warn(el, m.series.length + ' series, the smallest as Other'); }
-      else { all = all.slice(0, MAX); said.push(MAX + ' of ' + m.series.length + ' series shown. The table has them all.'); warn(el, 'only ' + MAX + ' of ' + m.series.length + ' series drawn'); }
-    }
-    if ((type === 'donut' || type === 'histogram') && all.length > 1) { all = all.slice(0, 1); said.push('Shows ' + (all[0].name || 'the first series') + ' only. The table has them all.'); warn(el, type + ' draws one series'); }
-    var S = all.filter(function (s) { return !off[s.name]; }); if (!S.length) S = all.slice(0, 1);
-    var n = S.length, many = all.length > 1, count = m.count, toggle = el.getAttribute('data-legend') === 'toggle' && many && type !== 'heat';
-
-    el.toggleAttribute('data-side', side);
-    var rolls = [], nums = el._s4nums || {}, news = el._s4nums = {};
-    var old = plot.querySelector(':scope > svg'), held = old && old === document.activeElement, box = document.createDocumentFragment();
-    var svg = svgEl('svg', { role: 'img', 'aria-label': name, tabindex: '0', width: W }), did = 's4-chart-d' + (++uid), desc = svgEl('desc', { id: did }, svg);
-    svg.setAttribute('aria-describedby', did);
-    plot.replaceChildren(svg);
-    var frame = svgEl('g', {}), grid = svgEl('g', {}, frame), marks = svgEl('g', { class: 's4-chart-marks' }, frame), lone = svgEl('g', {}, frame), over = svgEl('g', { class: 's4-chart-over' }, frame), hot = svgEl('g', {}, frame), hits = [];
-    var mirror = function (x) { return rtl ? W - x : x; };
-    var text = function (x, y, s, anchor, cls, to) { var e = svgEl('text', { x: r1(x), y: r1(y), 'text-anchor': anchor || 'middle', class: cls || 's4-chart-axis' }, to || grid); e.textContent = s; return e; };
-    var stroke = function (d, cls, to) { return svgEl('path', { d: d, class: 's4-chart-' + cls }, to || grid); };
-    var path = function (d, cls, ci, to) { if (d) svgEl('path', { d: d, class: cls, 'data-s': ci + 1 }, to || marks); };
-    var axisText = function (items, y) { items.forEach(function (it) { text(it.at, y, it.s); if (it.sub) text(it.subAt, y + 14, it.sub); }); };
-    var figure = function (k, x, y, s, at, big) {   /* a number over the chart, in HTML so it can roll */
-      var e = h('span', 's4-chart-num', null, box); e.setAttribute('data-at', at); e.setAttribute('aria-hidden', 'true'); if (big) e.setAttribute('data-big', '');
-      e.style.left = r1(mirror(x)) + 'px'; e.style.top = r1(y) + 'px'; news[k] = s;
-      if (roll && nums[k] != null && nums[k] !== s) { e.textContent = nums[k]; rolls.push([e, s]); } else e.textContent = s;
-    };
-    var words = [], values = S.map(function (s) { return s.values.filter(known); }), any = type === 'scatter' || values.some(function (v) { return v.length; });
-
-    if (!any) { H = 120; figure('none', W / 2, H / 2, WORDS.none, 'middle'); words.push(WORDS.none); legend(el, []); }
-    else if (type === 'donut') donut();
-    else if (type === 'heat') heat();
-    else if (type === 'scatter') scatter();
-    else if (type === 'histogram') histogram();
-    else if (lying) bars();
-    else upstanding();
-    finish();
-
-    /* ---- parts of one whole ---- */
-    function donut() {
-      var s = S[0], parts = fold(m, m.labels.map(function (l, i) { return { name: m.text(i), v: s.values[i], ci: i }; }), MAX, function (p) { return p.v || 0; }, function (rest) { return { v: rest.reduce(function (a, p) { return a + (p.v || 0); }, 0) }; });
-      if (parts.length < count) warn(el, count + ' parts, the smallest as Other');
-      var sum = parts.reduce(function (a, p) { return a + (p.v || 0); }, 0), sw = 14, live = parts.filter(function (p) { return p.v; }).length;
-      H = Math.min(W, RING);
-      var R = H / 2 - sw / 2 - 1, cx = W / 2, cy = H / 2, at = -90, trim = live > 1 ? (sw / 2 + 1) / R * 180 / Math.PI : 0;
-      var P = function (a) { var t = a * Math.PI / 180; return r1(cx + R * Math.cos(t)) + ' ' + r1(cy + R * Math.sin(t)); }, ring = 'M' + cx + ' ' + r1(cy - R) + 'a' + R + ' ' + R + ' 0 1 1 -0.01 0Z';
-      stroke(ring, 'track');
-      marks.style.transformOrigin = cx + 'px ' + cy + 'px';
-      var share = function (p) { return p.v == null ? '' : m.pct(p.v / (sum || 1)); }; m.pct = numbers(m.lang, 'percent'); var pct0 = m.pct; m.pct = function (v) { return pct0(Math.round(v * 100) / 100); };
-      parts.forEach(function (p) {
-        var a0 = at, a1 = at += (p.v || 0) / (sum || 1) * 360; if (!p.v) return;
-        /* round ends: each part gives up its cap and half a gap, so parts never touch; a sliver is a dot */
-        var c = Math.min(trim, (a1 - a0) / 2 - 0.05), d = live < 2 ? ring : 'M' + P(a0 + c) + 'A' + R + ' ' + R + ' 0 ' + (a1 - a0 - 2 * c > 180 ? 1 : 0) + ' 1 ' + P(a1 - c);
-        path(d, 's4-chart-arc', p.ci);
-        var mid = ((a0 + a1) / 2) * Math.PI / 180;
-        hits.push({ ax: cx + R * Math.cos(mid), ay: cy + R * Math.sin(mid), from: a0 + 90, to: a1 + 90, head: p.name, rows: function () { return [{ value: fmt(p.v) + ' · ' + share(p), key: p.ci + 1 }]; }, hot: function () { path(d, 's4-chart-arc', p.ci, hot); } });
-      });
-      figure('total', cx, cy, short(sum), 'centre', true); figure('under', cx, cy, el.getAttribute('data-total-label') || WORDS.total, 'under');
-      legend(el, parts.map(function (p) { return { name: p.name, key: p.ci + 1, values: p.v == null ? [WORDS.none, ''] : [fmt(p.v), share(p)] }; }), 'parts');
-      words = [parts.map(function (p) { return p.name + ' ' + fmt(p.v) + (p.v == null ? '' : ' (' + share(p) + ')'); }).join(', ')];
-      sheet = function () { return { heads: ['', s.name || WORDS.value].concat(m.series.slice(1).map(function (o) { return o.name; })), rows: m.labels.map(function (l, i) { return [m.text(i)].concat(m.series.map(function (o) { return o.values[i] == null ? null : fmt(o.values[i]); })); }) }; };
-      wire(function (x, y) { var a = (Math.atan2(y - cy, x - cx) * 180 / Math.PI + 450) % 360; return Math.abs(Math.hypot(x - cx, y - cy) - R) > 24 ? -1 : hits.findIndex(function (q) { return a >= q.from && a <= q.to; }); });
-    }
-
-    /* ---- one drawing of a value axis, its gridlines and what a reference line needs ---- */
-    function domain(lo, hi) { refs('y').forEach(function (r) { [].concat(r.y).forEach(function (v) { lo = Math.min(lo, v); hi = Math.max(hi, v); }); }); return [lo, hi]; }
-    function refs(k) { return m.refs.filter(function (r) { return r[k] != null; }); }
-    function limits() { return stack ? [min(sums(-1).concat(0)), max(sums(1).concat(0))] : [min([].concat.apply([], values)), max([].concat.apply([], values))]; }
-    function sums(sign) { return m.labels.map(function (l, i) { return S.reduce(function (a, s) { var v = s.values[i]; return v * sign > 0 ? a + v : a; }, 0); }); }
-    /* a part of a stack: what it stands on (parts below zero stand on their own), and whether it is the last */
-    function under(si, i) { return S.slice(0, stack ? si : 0).reduce(function (a, s) { return s.values[i] * S[si].values[i] > 0 ? a + s.values[i] : a; }, 0); }
-    function topmost(si, i) { return !stack || !S.slice(si + 1).some(function (s) { return s.values[i] * S[si].values[i] > 0; }); }
-    function total(i) { var v = S.map(function (s) { return s.values[i]; }).filter(known); return v.length ? v.reduce(add, 0) : null; }
-
-    /* the name of every series, unless they stand at their ends; and what the readout says of one place */
-    function named(on, shaped) { legend(el, many && on ? all.map(function (s) { return { name: s.name, key: s.ci + 1, off: !!off[s.name], glyph: shaped && s.ci }; }) : [], toggle ? 'toggle' : ''); }
-    function readout(i) { return S.map(function (s) { return { name: many ? s.name : '', value: fmt(s.values[i]), key: many ? s.ci + 1 : null }; }).concat(stack && n > 1 ? [{ name: WORDS.total, value: fmt(total(i)) }] : []); }
-
-    /* ---- lines, areas and columns ---- */
-    function upstanding() {
-      var lim = limits(), fit = type === 'line' && el.getAttribute('data-base') === 'fit', dom = domain(fit ? lim[0] : Math.min(0, lim[0]), fit ? lim[1] : Math.max(0, lim[1]));
-      var g = canvas(dom, whole(m)), Y = g.Y, ts = m.t, to = ts && along(ts), ps = ts && ts.map(to), t0 = ts && ps[0], t1 = ts && ps[count - 1], X, band;
-      /* how much room the end needs: the last value of one series, or the names of a few whose ends stand apart */
-      var last = S.map(function (s) { for (var i = count - 1; i >= 0; i--) if (s.values[i] != null) return i; return -1; }), endLabels = null, solo = line && n === 1;
-      if (solo && last[0] === count - 1) g.end(tw(short(S[0].values[count - 1]), 's4-chart-value') + 14);
-      if (line && many && n > 1 && !toggle && W >= 440) {
-        var foot = 0, wName = max(S.map(function (s) { return tw(s.name, 's4-chart-name'); }));
-        endLabels = S.map(function (s, i) { var v = s.values[count - 1], y = Y(stack ? foot + v / 2 : v); foot += v || 0; return { s: s.name, y: y, i: last[i] }; }).sort(function (a, b) { return a.y - b.y; });
-        if (wName > W * 0.24 || endLabels.some(function (e, i) { return e.i !== count - 1 || !e.s || i && e.y - endLabels[i - 1].y < 15; })) endLabels = null; else g.end(wName + 14);
-      }
-      named(!endLabels);
-      var pl = g.left, pw = W - pl - g.right, room = 0;
-      if (ts && t1 > t0) {
-        if (upright) { var step = min(ps.slice(1).map(function (t, i) { return t - ps[i] || Infinity; })); room = step / (t1 - t0 + step); band = room * pw; room = band / 2; } else band = pw / Math.max(1, count - 1);
-        X = function (t) { return pl + room + (to(t) - t0) / (t1 - t0) * (pw - 2 * room); };
-      } else { ts = null; band = pw / (line ? Math.max(1, count - 1) : count); }
-      var at = function (i) { return ts ? X(ts[i]) : line ? pl + (count > 1 ? i * band : pw / 2) : pl + i * band + band / 2; };
-      var labels = ts ? timeAxis(ts, X, tw, W, m.lang, upright) : thinned(count, function (i) { return { x: at(i), s: m.text(i) }; }, tw, W);
-      g.axis(labels);
-      if (m.refs.length) g.refs(function (v) {   /* a date, a label, or a number of the point */
-        var i = m.labels.indexOf(v); if (i >= 0) return at(i);
-        var t = ts && times([v], true); return t ? clamp(X(t[0]), pl, W - g.right) : typeof v === 'number' ? at(v) : null;
-      }, solo && last[0] === count - 1 ? Y(S[0].values[count - 1]) : null);
-      var up = sums(1), top;
-      if (upright) {
-        /* columns: 16 wide at most, side by side or stacked; wide panes space them, never fatten them (0070). Where there are
-           more than fit, each place on the screen shows its tallest */
-        var across = stack ? 1 : n, cw = clamp((band - Math.min(8, band * 0.3) - 2 * (across - 1)) / across, 2, THICK), gw = across * cw + 2 * (across - 1), shown = m.labels.map(function (l, i) { return i; });
-        if (band < gw + 1) { var slot = {}; shown.forEach(function (i) { var k = Math.floor(at(i) / (gw + 1)), v = stack ? up[i] : max(S.map(function (s) { return Math.abs(s.values[i] || 0); })); if (!slot[k] || v > slot[k][1]) slot[k] = [i, v]; }); shown = Object.keys(slot).map(function (k) { return slot[k][0]; }); }
-        var column = function (s, si, i) {
-          var v = s.values[i]; if (v == null || stack && !v) return '';
-          var x = at(i) - gw / 2 + (stack ? 0 : si * (cw + 2)), from = under(si, i);
-          var y0 = Y(from), y1 = Y(from + v), tip2 = topmost(si, i), gap = stack && !tip2 && Math.abs(y1 - y0) > 3 ? 2 : 0, len = Math.max(v ? 1 : 0, Math.abs(y1 - y0) - gap);
-          return len ? bar(x, v > 0 ? y0 - len : y0, cw, len, v > 0 ? 1 : -1, tip2 ? THICK : 0) : 'M' + r1(x) + ' ' + r1(y0 - 0.5) + 'h' + r1(cw) + 'v1h' + r1(-cw) + 'Z';   /* a zero is a zero: a hairline on the base, where a missing value has nothing */
-        };
-        S.forEach(function (s, si) { path(shown.map(function (i) { return column(s, si, i); }).join(''), 's4-chart-mark', s.ci); });
-        top = stack ? up : S[0].values.map(function (v) { return v == null ? -Infinity : v; });
-        if (n === 1 || stack) { var hi = top.indexOf(max(top)); if (top[hi] > 0) figure('top', clamp(at(hi), tw(short(top[hi]), 's4-chart-value') / 2, W - tw(short(top[hi]), 's4-chart-value') / 2), Y(top[hi]) - 4, short(top[hi]), 'top'); }
-        marks.style.transformOrigin = '0px ' + r1(Y(Math.max(0, g.lo))) + 'px';
-      } else {
-        var base = m.labels.map(function () { return 0; }), dots = '', cid = 's4-chart-c' + uid, clip = svgEl('clipPath', { id: cid }, svg);
-        svgEl('rect', { x: 0, y: -8, width: W, height: g.bottom + 16, class: 's4-chart-uncover' }, clip).style.transformOrigin = r1(pl) + 'px 0px';   /* a line is uncovered from its start (Reveal) */
-        marks.setAttribute('clip-path', 'url(#' + cid + ')'); marks.setAttribute('data-line', '');
-        S.map(function (s) {
-          var low = [], P = s.values.map(function (v, i) { if (v == null) return null; var b = base[i]; if (stack) base[i] = v += b; low[i] = [at(i), Y(stack ? b : clamp(0, g.lo, g.hi))]; return [at(i), Y(v)]; });
-          return { s: s, R: runs(P), L: runs(m.labels.map(function (l, i) { return low[i] || null; })) };
-        }).reverse().forEach(function (o, k) {   /* the first series is drawn last, on top */
-          if (type === 'area') path(o.R.map(function (R, i) { return R.length > 1 ? curve(R) + curve(o.L[i].slice().reverse(), true) + 'Z' : ''; }).join(''), 's4-chart-area', o.s.ci);
-          path(o.R.map(function (R) { return R.length > 1 ? curve(R) : ''; }).join(''), 's4-chart-line', o.s.ci);
-          /* a point with no neighbour is a point: a line cannot show it */
-          path(o.R.map(function (R) { return R.length < 2 ? glyph(0, R[0][0], R[0][1], 3) : ''; }).join(''), 's4-chart-mark', o.s.ci);
-          var j = last[n - 1 - k], e = j < 0 ? null : [at(j), Y(stack ? base[j] : o.s.values[j])];
-          if (e && !stack) path(glyph(0, e[0], e[1], 4), 's4-chart-dot', o.s.ci);
-        });
-        if (solo && last[0] >= 0) figure('end', at(last[0]) + (last[0] === count - 1 ? 10 : 0), Y(S[0].values[last[0]]) - (last[0] === count - 1 ? 0 : 10), short(S[0].values[last[0]]), last[0] === count - 1 ? 'end' : 'top');
-        if (endLabels) endLabels.forEach(function (e) { text(W - g.right + 12, e.y + 4, e.s, 'start', 's4-chart-name', lone); });
-      }
-      for (var i = 0; i < count; i++) hits.push({ i: i, ax: at(i) });
-      var cross = svgEl('path', { class: 's4-chart-cross' }, null);
-      words = S.map(summary);
-      wire(function (x, y) {
-        if (y < g.top - 24 || y > g.bottom + 40 || x < pl - 12 || x > W - g.right + 12) return -1;
-        var a = 0, b = count - 1; while (b - a > 1) { var c = (a + b) >> 1; if (at(c) < x) a = c; else b = c; }   /* the nearest point: found, not searched */
-        return x - at(a) < at(b) - x ? a : b;
-      }, function (q) {
-        q.ay = Y(stack ? up[q.i] : max(S.map(function (s) { return s.values[q.i]; }).filter(known).concat(g.lo)));
-        q.head = m.text(q.i);
-        q.rows = function () { return readout(q.i); };
-        q.hot = function () {
-          if (upright) return S.forEach(function (s, si) { path(column(s, si, q.i), 's4-chart-mark', s.ci, hot); });
-          cross.setAttribute('d', 'M' + r1(q.ax) + ' ' + g.top + 'V' + g.bottom); hot.appendChild(cross);
-          var b = 0; S.forEach(function (s) { var v = s.values[q.i]; if (v == null) return; if (stack) v = b += v; path(glyph(0, q.ax, Y(v), 4), 's4-chart-dot', s.ci, hot); });
-        };
-      }, null, null, null, g.top - 4);
-    }
-    function summary(s) {
-      var v = s.values, a = 0, b = v.length - 1, gone = v.filter(function (x) { return x == null; }).length; while (a < b && v[a] == null) a++; while (b > a && v[b] == null) b--;
-      var hi = max(v.filter(known)), at = function (i) { return fmt(v[i]) + (first ? ' (' + m.text(i) + ')' : ''); };
-      return (s.name ? s.name + ': ' : '') + (gone === v.length ? 'no data' : 'from ' + at(a) + ' to ' + at(b) + ', highest ' + at(v.indexOf(hi)) + (gone ? ', no data for ' + gone + ' of ' + v.length : ''));
-    }
-
-    function rule(d) { if (!line) stroke(d, 'halo', over); stroke(d, 'ref', line ? grid : over); }   /* a reference line: over bars it stands on a line of the surface, so it reads on any color */
-    /* the frame of a chart with a value axis up its side: gridlines, labels, reference lines and bands */
-    function canvas(dom, ints, wide) {
-      H = Math.round(clamp(W * 0.5, 176, 264));
-      var tk = ticks(dom[0], dom[1], H > 220 ? 4 : 3, ints), tall = 0;
-      if (el.getAttribute('data-base') === 'fit' && type === 'line') { tk = tk.filter(function (t) { return t > dom[0] - (tk[1] - tk[0]) && t < dom[1] + (tk[1] - tk[0]); }); }
-      var yr = refs('y'), side = yr.map(function (r) { return { s: r.name || '', v: refText(r, short), y: 0, r: r }; });
-      var g = { lo: tk[0], hi: tk[tk.length - 1], left: Math.ceil(max(tk.map(function (t) { return tw(short(t)); }))) + 10, right: line || wide ? 6 : 2, top: 20, bottom: H - 24 };
-      var xr = refs('x'); if (xr.length) g.top += 16;
-      if (m.t && !wide) { g.sub = true; g.bottom -= 14; }
-      if (wide) g.bottom -= 16;
-      g.Y = function (v) { return g.top + (g.hi - v) / (g.hi - g.lo || 1) * (g.bottom - g.top); };
-      g.end = function (w) { g.right = Math.max(g.right, Math.ceil(w)); };
-      /* a line's name and number stand at its end, outside the plot; one too long to stand there is written on it */
-      side.forEach(function (e) { e.y = g.Y([].concat(e.r.y).reduce(add, 0) / [].concat(e.r.y).length); e.w = Math.max(tw(e.s), tw(e.v)); e.out = e.w < W * 0.26; if (e.out) tall = Math.max(tall, e.w); });
-      if (tall) g.end(tall + 10);
-      g.axis = function (items) {
-        var end = W - g.right;
-        tk.forEach(function (t) { var y = Math.round(g.Y(t)) + 0.5; stroke('M' + g.left + ' ' + y + 'H' + end, t === 0 ? 'base' : 'grid'); text(g.left - 8, y + 4, short(t), 'end'); });
-        axisText(items, g.bottom + 18);
-      };
-      g.refs = function (Xof, mine) {
-        var end = W - g.right, taken = mine == null ? [] : [[mine - 8, mine + 8]];
-        /* the nearest place to y, h tall each way, that no label at the end of the plot has */
-        var clear = function (y, h) {
-          for (var d = 0; d < H; d++) for (var k = -1; k < 2; k += 2) { var c = y + d * k; if (c - h >= 0 && c + h <= H && taken.every(function (t) { return c + h <= t[0] || c - h >= t[1]; })) { taken.push([c - h, c + h]); return c; } }
-          return y;
-        };
-        side.forEach(function (e) {
-          var ys = [].concat(e.r.y).map(g.Y);
-          if (ys.length > 1) stroke('M' + g.left + ' ' + r1(ys[0]) + 'H' + end + 'V' + r1(ys[1]) + 'H' + g.left + 'Z', 'band');
-          else rule('M' + g.left + ' ' + r1(e.y) + 'H' + end);
-          if (e.out) { var ly = clear(e.y, e.s ? 14 : 8); if (e.s) text(end + 8, ly - 2, e.s, 'start', REF, over); text(end + 8, ly + (e.s ? 11 : 4), e.v, 'start', 's4-chart-axis', over); }
-          else text(end - 2, Math.min.apply(null, ys) - 5, e.s + ' ' + e.v, 'end', REF, over);
-        });
-        var used = -Infinity;
-        xr.map(function (r) { var v = [].concat(r.x).map(Xof); return { r: r, v: v, x: v[0] == null ? null : v.reduce(add, 0) / v.length }; }).filter(function (o) { if (o.x == null) warn(el, 'reference ' + (o.r.name || o.r.x) + ' is not on the axis'); return o.x != null; }).sort(function (a, b) { return a.x - b.x; }).forEach(function (o) {
-          if (o.v.length > 1) stroke('M' + r1(o.v[0]) + ' ' + g.top + 'H' + r1(o.v[1]) + 'V' + g.bottom + 'H' + r1(o.v[0]) + 'Z', 'band');
-          else rule('M' + r1(o.x) + ' 16V' + g.bottom);
-          var w = tw(o.r.name || ''), a = clamp(o.x, w / 2, W - w / 2); if (a - w / 2 < used) return; used = a + w / 2 + 10;   /* its name is in the table and the description whatever happens here */
-          text(a, 10, o.r.name || '', 'middle', REF, over);
-        });
-      };
-      return g;
-    }
-
-    /* ---- bars lying down: a row each, the name beside its bar when it fits in two fifths of the width, else above it ---- */
-    function bars() {
-      var lim = limits(), dom = domain(Math.min(0, lim[0]), Math.max(0, lim[1])), tall = stack || n === 1, names = m.labels.map(function (l, i) { return m.text(i); });
-      var vals = m.labels.map(function (l, i) { return stack ? total(i) : S[0].values[i]; }), valW = tall ? max(vals.map(function (v) { return tw(short(v), 's4-chart-value'); })) + 10 : 4, nameW = max(names.map(function (l) { return tw(l, 's4-chart-name'); }));
-      var beside = nameW + 12 <= W * 0.4, left = beside ? Math.ceil(nameW) + 12 : 1, thick = tall ? THICK : 12, rowBars = tall ? thick : n * thick + (n - 1) * 2;
-      named(1);
-      var tk = tall ? [dom[0], dom[1]] : ticks(dom[0], dom[1], 4, whole(m)), lo = tk[0], hi = tk[tk.length - 1] || (lo < 0 ? 0 : 1), neg = lo < 0 && tall ? valW : 0, right = W - valW - (tall ? 0 : 8);
-      var X = function (v) { return left + neg + (v - lo) / (hi - lo || 1) * (right - left - neg); }, yr = refs('y'), y = yr.length ? 22 : 2, y00 = y;
-      var rows = names.map(function (l) { var ll = beside ? [l] : lines(l, W - 4, function (s) { return tw(s, 's4-chart-name'); }), o = { ll: ll, y: y, h: beside ? Math.max(rowBars, 16) + 12 : ll.length * 16 + 4 + rowBars + 14 }; o.by = beside ? y + (o.h - rowBars) / 2 : y + ll.length * 16 + 4; y += o.h; return o; });
-      var foot = y; H = foot + (tall ? 0 : 22);
-      /* names above their bars start at the base: a line breaks where it would cross one. Where every bar carries its value the
-         gridlines and their numbers would say it twice, so only the base line is drawn */
-      (tall ? [0] : tk).forEach(function (t) { var x = X(t), d = 'M' + r1(x) + ' ' + (tall ? rows[0].by - 6 : y00); if (!beside) rows.forEach(function (o) { if (x < 8 + max(o.ll.map(function (s) { return tw(s, 's4-chart-name'); }))) d += 'V' + o.y + 'M' + r1(x) + ' ' + (o.by - 2); }); stroke(d + 'V' + (tall ? r1(rows[count - 1].by + rowBars + 6) : foot), t === 0 ? 'base' : 'grid'); if (!tall) text(clamp(x, tw(short(t)) / 2, W - tw(short(t)) / 2), H - 6, short(t)); });
-      var one = function (s, si, i) {
-        var v = s.values[i]; if (v == null || stack && !v) return '';
-        var from = under(si, i), x0 = X(from), x1 = X(from + v), end = topmost(si, i), w = Math.max(1, Math.abs(x1 - x0) - (end ? 0 : 2));
-        return bar(v < 0 ? x0 - w : x0, rows[i].by + (tall ? 0 : si * (thick + 2)), w, thick, 0, end && v > 0 ? THICK : 0);
-      };
-      S.forEach(function (s, si) { path(rows.map(function (o, i) { return one(s, si, i); }).join(''), 's4-chart-mark', s.ci); });
-      rows.forEach(function (o, i) {
-        var mid = o.by + rowBars / 2;
-        if (beside) text(left - 10, mid + 4, o.ll[0], 'end', 's4-chart-name'); else { var te = text(1, o.y + 12, '', 'start', 's4-chart-name'); o.ll.forEach(function (s, k) { svgEl('tspan', { x: 1, dy: k ? 16 : 0 }, te).textContent = s; }); }
-        if (tall) { var v = vals[i], at = stack ? sums(v < 0 ? -1 : 1)[i] : v || 0; figure('v' + i, X(at) + (v < 0 ? -6 : 6), mid, short(v), v < 0 ? 'before' : 'end'); if (v == null) box.lastChild.setAttribute('data-none', ''); }
-        hits.push({ i: i, ax: X(Math.max(0, stack ? sums(1)[i] : max(S.map(function (s) { return s.values[i] || 0; })))), ay: mid, y: o.y, head: m.text(i), rows: function () { return readout(i); }, hot: function () { S.forEach(function (s, si) { path(one(s, si, i), 's4-chart-mark', s.ci, hot); }); } });
-      });
-      yr.forEach(function (r) { var v = [].concat(r.y).map(X), l = (r.name ? r.name + ' ' : '') + refText(r, short), w = tw(l); v.length > 1 ? stroke('M' + r1(v[0]) + ' 18V' + foot + 'H' + r1(v[1]) + 'V18Z', 'band') : rule('M' + r1(v[0]) + ' 16V' + foot); text(clamp((v[0] + v[v.length - 1]) / 2, w / 2, W - w / 2), 10, l, 'middle', REF, over); });
-      marks.style.transformOrigin = r1(X(0)) + 'px 0px';
-      words = S.map(summary);
-      wire(function (x, yy) { for (var i = count - 1; i >= 0; i--) if (yy >= rows[i].y && yy < rows[i].y + rows[i].h) return i; return -1; }, null, 'ArrowDown', 'ArrowUp');
-    }
-
-    /* ---- how often: raw numbers sorted into even steps ---- */
-    function histogram() {
-      var v = values[0], gone = S[0].values.length - v.length, lo = min(v), hi = max(v), ints = v.every(function (x) { return x % 1 === 0; }), step = nice((hi - lo || 1) / (+el.getAttribute('data-bins') || clamp(Math.sqrt(v.length), 5, W < 400 ? 14 : 24)), ints);
-      var b0 = Math.floor(lo / step + 1e-9), k = Math.max(1, Math.floor(hi / step + 1e-9) - b0 + (hi / step % 1 || hi === lo || ints ? 1 : 0)), counts = []; for (var i = 0; i < k; i++) counts.push(0);
-      v.forEach(function (x) { counts[clamp(Math.floor(x / step + 1e-9) - b0, 0, k - 1)]++; });
-      var edge = function (i) { return +((b0 + i) * step).toPrecision(12); }, each = ints && step === 1, range = function (i) { return each ? fmt(edge(i)) : fmt(edge(i)) + ' – ' + fmt(edge(i + 1)); }, cf = numbers(m.lang), g;
-      short = numbers(m.lang, '', true); var dom = domain(0, max(counts)); g = canvas(dom, true); var sx = numbers(m.lang, el.getAttribute('data-format'), true);
-      var pw = W - g.left - g.right, w = pw / k, X = function (x) { return g.left + (x / step - b0) * w; };
-      g.axis(each ? thinned(k, function (i) { return { x: g.left + (i + 0.5) * w, s: sx(edge(i)) }; }, tw, W) : thinned(k + 1, function (i) { return { x: g.left + i * w, s: sx(edge(i)) }; }, tw, W));
-      short = sx; g.refs(function (x) { return typeof x === 'number' ? clamp(X(x) + (each ? w / 2 : 0), g.left, W - g.right) : null; });
-      var one = function (c, i) { var hh = g.bottom - g.Y(c); return c ? bar(g.left + i * w + 1, g.bottom - Math.max(1, hh), Math.max(1, w - 2), Math.max(1, hh), 1, 4) : ''; };
-      path(counts.map(one).join(''), 's4-chart-mark', S[0].ci);
-      marks.style.transformOrigin = '0px ' + g.bottom + 'px';
-      counts.forEach(function (c, i) { hits.push({ i: i, ax: g.left + (i + 0.5) * w, ay: g.Y(c), head: range(i), rows: function () { return [{ value: cf(c) }]; }, hot: function () { path(one(c, i), 's4-chart-mark', S[0].ci, hot); } }); });
-      legend(el, []);
-      var most = counts.indexOf(max(counts));
-      words = [cf(v.length) + ' values from ' + fmt(lo) + ' to ' + fmt(hi) + ', most (' + cf(counts[most]) + ') ' + (each ? 'at ' : 'in ') + range(most) + (gone ? ', no data for ' + gone : '')];
-      sheet = function () { return { heads: ['', WORDS.count], rows: counts.map(function (c, i) { return [range(i), cf(c)]; }).concat(gone ? [[WORDS.none, cf(gone)]] : []), foot: refRows().map(function (r) { return r.slice(0, 2); }) }; };
-      wire(function (x, y) { return y < g.top - 24 || y > g.bottom + 24 ? -1 : clamp(Math.floor((x - g.left) / w), 0, k - 1); }, null, null, null, null, g.top - 4);
-    }
-
-    /* ---- two numbers for each thing: how they go together ---- */
-    function scatter() {
-      var xn = el.getAttribute('data-x-name') || 'X', yn = el.getAttribute('data-name') || el.getAttribute('data-y-name') || 'Y', xf = el.getAttribute('data-x-format'), fx = numbers(m.lang, xf), sx = numbers(m.lang, xf, true), pts = [], gone = 0, rowsAll = [];
-      m.series.forEach(function (s) { (s.points || []).forEach(function (p) { var o = Array.isArray(p) ? { x: p[0], y: p[1], label: p[2] } : p, q = { s: s, x: num(o.x), y: num(o.y), label: o.label || '' }; rowsAll.push(q); if (q.x == null || q.y == null) gone++; else if (S.indexOf(s) >= 0) pts.push(q); }); });
-      sheet = function () { var titled = rowsAll.some(function (q) { return q.label; }); return { heads: [''].concat(many ? ['Series'] : [], [xn, yn]), rows: rowsAll.map(function (q, i) { return [titled ? q.label : String(i + 1)].concat(many ? [q.s.name] : [], [q.x == null ? null : fx(q.x), q.y == null ? null : fmt(q.y)]); }) }; };
-      named(1, 1);
-      if (!pts.length) { H = 120; figure('none', W / 2, H / 2, WORDS.none, 'middle'); words = [WORDS.none]; return; }
-      var xs = pts.map(function (p) { return p.x; }), ys = pts.map(function (p) { return p.y; }), near0 = function (a, b) { return a > 0 && a < (b - a) * 0.25 ? 0 : a; }, dom = domain(near0(min(ys), max(ys)), max(ys)), g = canvas(dom, false, true);
-      var xt = ticks(near0(min(xs), max(xs)), max(xs), W < 420 ? 4 : 6), x0 = xt[0], x1 = xt[xt.length - 1], X = function (x) { return g.left + 6 + (x - x0) / (x1 - x0 || 1) * (W - g.left - g.right - 12); };
-      g.axis(thinned(xt.length, function (i) { return { x: X(xt[i]), s: sx(xt[i]) }; }, tw, W));
-      xt.forEach(function (t) { stroke('M' + (Math.round(X(t)) + 0.5) + ' ' + g.top + 'V' + g.bottom, 'grid'); });
-      text(W - g.right, g.bottom + 34, xn, 'end', REF); text(0, 11, yn, 'start', REF);
-      g.refs(function (x) { return typeof x === 'number' ? X(x) : null; });
-      var r = pts.length > 1500 ? 2 : pts.length > 300 ? 3 : 4.5;
-      pts.forEach(function (p) { p.px = X(p.x); p.py = g.Y(p.y); });
-      S.forEach(function (s) { var seen = {}; path(pts.filter(function (p) { if (p.s !== s) return false; var k = Math.round(p.px) + ',' + Math.round(p.py); return seen[k] ? false : seen[k] = true; }).map(function (p) { return glyph(s.ci, p.px, p.py, r); }).join(''), 's4-chart-point', s.ci); });
-      if (pts.length > 300) marks.setAttribute('data-many', '');
-      marks.setAttribute('data-still', '');
-      hits = pts.sort(function (a, b) { return a.px - b.px || a.py - b.py; }).map(function (p) { return { ax: p.px, ay: p.py, head: p.label || p.s.name, rows: function () { return [{ name: xn, value: fx(p.x) }, { name: yn, value: fmt(p.y) }]; }, hot: function () { path(glyph(p.s.ci, p.px, p.py, Math.max(5.5, r + 1.5)), 's4-chart-dot', p.s.ci, hot); } }; });
-      words = [pts.length + ' points, ' + xn + ' ' + fx(min(xs)) + ' to ' + fx(max(xs)) + ', ' + yn + ' ' + fmt(min(ys)) + ' to ' + fmt(max(ys)) + (gone ? ', no data for ' + gone : '')];
-      var up = hits.map(function (q, i) { return i; }).sort(function (a, b) { return hits[b].ay - hits[a].ay; });
-      wire(function (x, y) { var best = -1, far = 28 * 28; hits.forEach(function (q, i) { var d = (q.ax - x) * (q.ax - x) + (q.ay - y) * (q.ay - y); if (d < far) { far = d; best = i; } }); return best; }, null, null, null, function (k, cur) { var d = k === 'ArrowUp' ? 1 : k === 'ArrowDown' ? -1 : 0; return d ? up[clamp(up.indexOf(cur) + d, 0, up.length - 1)] : -1; });
-    }
-
-    /* ---- a grid of cells: when, or where, there is more ---- */
-    function heat() {
-      var v = [].concat.apply([], values), lo = min(v), hi = max(v), rowW = max(S.map(function (s) { return tw(s.name); })), left = rowW ? Math.ceil(rowW) + 10 : 0, w = (W - left) / count, ch = Math.round(clamp(w, 16, 28)), gap = w > 9 ? 2 : 1, top = 0, bottom = n * ch;
-      H = bottom + (m.t ? 36 : 22);
-      var level = function (x) { return hi === lo ? 4 : Math.min(4, Math.floor((x - lo) / (hi - lo) * 5)); }, round = w > 9 ? 2 : 0, cell = function (si, i, grow) { var in0 = gap / 2 + round - grow; return 'M' + r1(left + i * w + in0) + ' ' + r1(si * ch + in0) + 'h' + r1(w - 2 * in0) + 'v' + r1(ch - 2 * in0) + 'h' + r1(2 * in0 - w) + 'Z'; };   /* a square box: its stroke, in its own color, rounds it */
-      var bins = ['', '', '', '', ''];
-      S.forEach(function (s, si) { if (s.name) text(left - 8, si * ch + ch / 2 + 4, s.name, 'end'); s.values.forEach(function (x, i) { if (x != null) bins[level(x)] += cell(si, i, 0); hits.push({ si: si, i: i, v: x, ax: left + (i + 0.5) * w, ay: (si + 0.5) * ch, head: (s.name ? s.name + ' · ' : '') + m.text(i), rows: function () { return [{ value: fmt(x) }]; }, hot: function () { if (x != null) { stroke(cell(si, i, 1.5), 'cell', hot).setAttribute('data-on', ''); stroke(cell(si, i, 0), 'cell', hot).setAttribute('data-l', level(x)); } } }); }); });
-      bins.forEach(function (d, l) { if (d) stroke(d, 'cell', marks).setAttribute('data-l', l); });
-      marks.setAttribute('data-still', ''); if (round) svg.setAttribute('data-round', '');
-      var place = function (i) { return left + (i + 0.5) * w; }, items = m.t ? timeAxis(m.t, function (t) { return place(m.t.indexOf(t)); }, tw, W, m.lang, 2) : thinned(count, function (i) { return { x: place(i), s: m.text(i) }; }, tw, W);
-      axisText(items, bottom + 16);
-      /* the scale: five steps of the accent from the lowest value to the highest, named by both */
-      legend(el, [{ name: short(lo) }].concat(hi > lo ? [0, 1, 2, 3, 4].map(function (l) { return { name: '', key: 'l' + l }; }) : [{ name: '', key: 'l4' }], hi > lo ? [{ name: short(hi) }] : []), 'scale');
-      var best = hits.reduce(function (a, q) { return q.v != null && (!a || q.v > a.v) ? q : a; }, null), gone = hits.length - v.length;
-      words = [n + ' rows of ' + count + ', from ' + fmt(lo) + ' to ' + fmt(hi) + ', highest at ' + best.head + (gone ? ', no data for ' + gone + ' of ' + hits.length : '')];
-      wire(function (x, y) { return x < left || y > bottom ? -1 : clamp(Math.floor(y / ch), 0, n - 1) * count + clamp(Math.floor((x - left) / w), 0, count - 1); }, null, null, null, function (k, cur) { var d = k === 'ArrowUp' ? -count : k === 'ArrowDown' ? count : 0; return d ? (cur + d >= 0 && cur + d < hits.length ? cur + d : cur) : -1; });
-    }
-
-    /* ---------- the words, the table, right-to-left, Reveal ---------- */
-    function finish() {
-      if (m.refs.length && !/donut|heat/.test(type)) words.push(m.refs.map(function (r) { return (r.name || 'Reference') + ' at ' + refText(r); }).join(', '));
-      desc.textContent = words.join('; ') + (hits.length ? '. Use the arrow keys to move from point to point.' : '.');
-      svg.setAttribute('height', H); svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
-      if (rtl) {   /* the whole drawing is flipped, and each text turned back around its own anchor */
-        frame.setAttribute('transform', 'matrix(-1 0 0 1 ' + W + ' 0)');
-        frame.querySelectorAll('text').forEach(function (t) { var a = t.getAttribute('text-anchor'); t.setAttribute('transform', 'matrix(-1 0 0 1 ' + r1(2 * t.getAttribute('x')) + ' 0)'); t.setAttribute('text-anchor', a === 'start' ? 'end' : a === 'end' ? 'start' : a); });
-      }
-      table(el, sheet, name);
-      var note = own(el, 's4-chart-note'); if (!said.length) { if (note) note.remove(); } else { if (!note) { note = h('p', 's4-chart-note'); plot.after(note); } note.textContent = said.join(' '); }
-      if (!el._s4rv) {   /* first drawing: on screen while the page first draws it is simply there; anywhere else it reveals when it is seen */
-        el._s4rv = booting && place0.bottom > 0 && place0.top < innerHeight || !io ? 2 : 1;
-        if (el._s4rv === 1) io.observe(el);
-      }
-      if (el._s4rv === 1) svg.setAttribute('data-reveal', '');
-      el.setAttribute('data-drawn', type);
-      svg.appendChild(frame); plot.appendChild(box);
-      rolls.forEach(function (x) { S4.transition.roll(x[0], x[1], 1); });
-      if (held) svg.focus({ preventScroll: true });
-    }
-    /* hover, tap, a finger drawn across and the keyboard share one current point; one listener for the whole plot */
-    function wire(find, fill, next, back, jump, over0) {
-      var cur = -1;
-      function point(i, ev) {
-        var q = hits[i], same = i === cur; if (!q) return leave();
-        if (!same) { cur = i; if (fill && !q.rows) fill(q); hot.textContent = ''; q.hot(); marks.setAttribute('data-dim', ''); }
-        var r = svg.getBoundingClientRect(); show(el, tip, q.head, same ? null : q.rows(), ev && over0 == null ? ev : { clientX: r.left + mirror(q.ax), clientY: r.top + q.ay }, same, over0 == null ? null : r.top + over0);
-      }
-      function leave() { if (cur < 0) return; cur = -1; hot.textContent = ''; marks.removeAttribute('data-dim'); hide(tip); }
-      var move = function (e) { var r = svg.getBoundingClientRect(); point(find(mirror(e.clientX - r.left), e.clientY - r.top), e); };
-      svg.addEventListener('pointermove', move);
-      svg.addEventListener('pointerdown', move);
-      svg.addEventListener('pointerleave', function (e) { if (e.pointerType !== 'touch') leave(); });
-      svg.addEventListener('blur', leave);
-      svg.addEventListener('keydown', function (e) {
-        var k = e.key, end = hits.length - 1, page = Math.max(1, Math.round(end / 10)), to = jump && cur >= 0 ? jump(k, cur) : -1;
-        if (e.ctrlKey || e.metaKey || e.altKey) return;
-        if (to < 0) {
-          if (k === (rtl ? 'ArrowLeft' : 'ArrowRight') || k === (next || 'ArrowDown')) to = cur + 1; else if (k === (rtl ? 'ArrowRight' : 'ArrowLeft') || k === (back || 'ArrowUp')) to = cur - 1;
-          else if (k === 'PageDown') to = cur + page; else if (k === 'PageUp') to = cur - page; else if (k === 'Home') to = 0; else if (k === 'End') to = end;
-          else { if (k === 'Escape' && cur >= 0) { leave(); e.stopPropagation(); } return; }
-        }
-        e.preventDefault(); point(clamp(to, 0, end));
-      });
-    }
-  }
-  /* a chart is watched from its first drawing on, whoever asked for it: Orion's own start then finds nothing left to do
-     (GitHub #53: a figure added and drawn at once was drawn again when Orion started it) */
-  function watch(el, now) { if ((now || S4.util.once(el, 'chart')) && ro) ro.observe(el); }
-  S4.chart = function (el, data) { draw(el, data); watch(el); };
-
-  /* ---------- a time range control for a chart: a button group of ranges plus Custom (a date range) ----------
-     <div class="s4-chart-range" data-for="#visits">
-       <div class="s4-button-group" data-connected data-select="single" data-fit="content" aria-label="Range">…buttons with value="7"…, value="custom"</div>
-       <div class="s4-chart-range-custom" hidden>…a date field with data-range-end…</div>
-     </div>
-     Fires s4-range { from, to, days, value } on the control (and on the chart named in data-for); the app redraws the
-     chart with S4.chart(el, data). Custom opens its date range in place (Reveal). */
-  function day(d) { return d.toISOString().slice(0, 10); }
-  function rangeOf(ctl, value) {
-    if (value === 'custom') {
-      var a = ctl.querySelector('.s4-chart-range-custom input[type="date"][data-range-end]'), b = a && document.getElementById(a.getAttribute('data-range-end'));
-      if (!a || !a.value) return null;
-      var to = b && b.value || a.value;
-      return { from: a.value, to: to, days: Math.round((new Date(to) - new Date(a.value)) / D1) + 1, value: value };
-    }
-    var n = +value || 30, end = new Date(ctl.getAttribute('data-today') || Date.now());
-    return { from: day(new Date(end - (n - 1) * D1)), to: day(end), days: n, value: value };
-  }
-  S4.register('chart-range', function (scope) {
-    S4.util.all(scope, '.s4-chart-range').forEach(function (ctl) {
-      if (!S4.util.once(ctl, 'chartRange')) return;
-      var custom = ctl.querySelector('.s4-chart-range-custom'), target = ctl.getAttribute('data-for') && document.querySelector(ctl.getAttribute('data-for'));
-      var send = function (r) { if (!r) return; S4.util.emit(ctl, 's4-range', r); if (target) S4.util.emit(target, 's4-range', r); };
-      ctl.addEventListener('s4-change', function (e) {
-        if (!e.target.matches('.s4-button-group')) return;
-        var v = e.detail.value;
-        if (custom) {
-          var open = v === 'custom';
-          if (open === custom.hidden) {
-            custom.hidden = false;
-            S4.transition.reveal(custom, { open: open }).then(function (done) { if (!open && !done) return; custom.hidden = !open; S4.transition.restore(custom); custom.style.overflow = ''; });
-          }
-        }
-        send(rangeOf(ctl, v));
-      });
-      if (custom) custom.addEventListener('change', function () { send(rangeOf(ctl, 'custom')); });
+  'use strict';
+  S4.register('selection-bar', function (scope) {
+    S4.util.all(scope, '.s4-app-body > .s4-selection-bar').forEach(function (b) {
+      if (!S4.util.once(b, 'bar')) return;
+      var see = function () { if (b.parentElement) b.parentElement.toggleAttribute('data-s4-picking', !b.hidden); };
+      new MutationObserver(see).observe(b, { attributes: true, attributeFilter: ['hidden'] }); see();
     });
   });
-
-  var ro = window.ResizeObserver ? new ResizeObserver(function (seen) {
-    /* redraw on the next frame, never inside the observer (drawing changes the figure's height, which browsers report as a
-       loop), and only when its width is not the one it was drawn at: the first report, a change of height and a chart hidden
-       and shown again are no reason (round 119, GitHub #53) */
-    seen.forEach(function (x) {
-      var el = x.target, w = x.contentRect.width; if (!w || el._s4raf || Math.abs(w - el._s4w) < 1) return;
-      el._s4raf = requestAnimationFrame(function () { el._s4raf = 0; draw(el); });
-    });
-  }) : null;
-  S4.register('chart', function (scope) {
-    S4.util.all(scope, '.s4-chart').forEach(function (el) { if (S4.util.once(el, 'chart')) { draw(el); watch(el, 1); } });
-  });
-  /* drawn before the page's own type was in: its labels were measured in another face */
-  if (document.fonts && document.fonts.status === 'loading') document.fonts.ready.then(function () { document.querySelectorAll('.s4-chart[data-drawn]').forEach(function (el) { if (!el._s4w) return; var pen = ruler(el); pen.done(); if (pen.id !== el._s4pen) draw(el); }); });
-})();
-
-/* ---- spark/spark.js ---- */
-/* Spark (decision 0140): a small line beside a number, for a stat or a table cell. No axes: the number says the value, the
-   line says which way it is going.
-     <span class="s4-spark" data-values="4200,4650,,5120,6240" aria-label="Balance, last five months"></span>
-   S4.spark(el, values) draws other values. Nothing is measured: the drawing stretches to the box CSS gives it, so a column of a
-   thousand costs no layout. A missing value is a gap, as in a chart, and the label says how many are missing. */
-(function () {
-  var S4 = window.S4;
-  function draw(el, values) {
-    var v = (values || (el.getAttribute('data-values') || '').split(',')).map(function (x) { x = typeof x === 'string' && x.trim() ? +x : typeof x === 'number' ? x : NaN; return isFinite(x) ? x : null; });
-    var has = v.filter(function (x) { return x != null; }), n = v.length, lo = Infinity, hi = -Infinity, step = Math.max(1, Math.floor(n / 200));
-    has.forEach(function (x) { if (x < lo) lo = x; if (x > hi) hi = x; });
-    var at = function (i) { return (n > 1 ? i / (n - 1) * 100 : 50).toFixed(1) + ' ' + (hi > lo ? 100 - (v[i] - lo) / (hi - lo) * 100 : 50).toFixed(1); }, d = '', on = false, last = -1;
-    for (var i = 0; i < n; i++) {
-      if (v[i] == null) { on = false; continue; }
-      last = i; if (i % step && i < n - 1 && v[i] !== lo && v[i] !== hi) continue;   /* past 200 points a few pixels hold them all: the ends, the lowest and the highest stay */
-      d += (on ? 'L' : 'M') + at(i) + (on || v[i + 1] != null ? '' : 'h0'); on = true;
-    }
-    if (el._s4name == null) el._s4name = el.getAttribute('aria-label') || '';
-    var f = function (x) { return x.toLocaleString((el.closest('[lang]') || {}).lang || undefined); };
-    el.setAttribute('role', 'img');
-    el.setAttribute('aria-label', (el._s4name ? el._s4name + ': ' : '') + (has.length ? 'from ' + f(has[0]) + ' to ' + f(has[has.length - 1]) + ', highest ' + f(hi) + (has.length < n ? ', no data for ' + (n - has.length) + ' of ' + n : '') : 'No Data'));
-    el.innerHTML = has.length ? '<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="' + d + '"/><path class="s4-spark-end" d="M' + at(last) + 'h0"/></svg>' : '';
-  }
-  S4.spark = draw;
-  S4.register('spark', function (scope) { S4.util.all(scope, '.s4-spark[data-values]').forEach(function (el) { if (!el.firstChild) draw(el); }); });
 })();
 
 /* ---- expand/expand.js ---- */
@@ -5093,30 +5208,50 @@ S4.register('accordion', function (scope) {
     if (!cue) {
       cue = wrap._s4cue = document.createElement('div'); cue.className = 's4-table-cue'; cue.setAttribute('aria-hidden', 'true');
       cue.innerHTML = '<span data-side="start"></span><span data-side="end"></span>';
-      wrap.insertBefore(cue, wrap.firstChild);
-      var raf = 0, run = function () { raf = 0; edgesOf(wrap); };
-      var later = function () { if (!raf) raf = requestAnimationFrame(run); };
+      wrap.insertBefore(cue, wrap.firstChild); ringOf(wrap);
+      var later = function () { S4.util.measure(edgeLook(wrap)); };
       wrap.addEventListener('scroll', later, { passive: true });
       if (window.ResizeObserver) { var ro = new ResizeObserver(later); ro.observe(wrap); var t = wrap.querySelector('table'); if (t) ro.observe(t); }
       if (S4.util.onLayoutChange) S4.util.onLayoutChange(later);
     }
-    edgesOf(wrap);
+    edgeLook(wrap)()();
   }
-  function edgesOf(w) {
-    /* a reserved scrollbar gutter can stop the scroll that much short of scrollWidth - clientWidth (Chromium with
-       scrollbar-gutter: stable): the end counts as reached within the gutter */
-    var x = Math.abs(w.scrollLeft), max = w.scrollWidth - w.clientWidth, gutter = Math.max(0, w.offsetWidth - w.clientWidth - 2 * w.clientLeft);
-    var start = max > 1 && x > 1, end = max > 1 && x < max - 1 - gutter;
-    if (w.hasAttribute('data-scrolled-start') !== start) w.toggleAttribute('data-scrolled-start', start);
-    if (w.hasAttribute('data-scrolled-end') !== end) w.toggleAttribute('data-scrolled-end', end);
-    if (!w._s4cue || (!start && !end)) return;
-    /* the fades sit inside the pinned columns: their widths, and the height they cover */
-    var t = w.querySelector('table'), head = t && t.tHead && t.tHead.rows[t.tHead.rows.length - 1], ps = 0, pe = 0;
-    if (head) slice(head.cells).forEach(function (th) { if (th.hidden || !th.hasAttribute('data-pin')) return; var wd = th.getBoundingClientRect().width; if (th.getAttribute('data-pin') === 'end') pe += wd; else ps += wd; });
-    var h = Math.min(w.clientHeight, t ? t.getBoundingClientRect().height : w.clientHeight);
-    w.style.setProperty('--_cue-start', ps + 'px'); w.style.setProperty('--_cue-end', pe + 'px'); w.style.setProperty('--_cue-h', h + 'px');
+  /* one per wrap: reads which side has more, returns the writes (S4.util.measure) */
+  function edgeLook(w) {
+    return w._s4edges || (w._s4edges = function () {
+      /* a reserved scrollbar gutter can stop the scroll that much short of scrollWidth - clientWidth (Chromium with
+         scrollbar-gutter: stable): the end counts as reached within the gutter */
+      var x = Math.abs(w.scrollLeft), max = w.scrollWidth - w.clientWidth, gutter = Math.max(0, w.offsetWidth - w.clientWidth - 2 * w.clientLeft);
+      var start = max > 1 && x > 1, end = max > 1 && x < max - 1 - gutter, cue = w._s4cue, css;
+      if (cue && (start || end)) {
+        /* the fades sit inside the pinned columns: their widths, and the height they cover (on the cue, not the wrap: a
+           property the wrap hands down restyled every cell) */
+        var t = w.querySelector('table'), head = t && t.tHead && t.tHead.rows[t.tHead.rows.length - 1], ps = 0, pe = 0;
+        if (head) slice(head.cells).forEach(function (th) { if (th.hidden || !th.hasAttribute('data-pin')) return; var wd = th.getBoundingClientRect().width; if (th.getAttribute('data-pin') === 'end') pe += wd; else ps += wd; });
+        css = '--_cue-start:' + ps + 'px;--_cue-end:' + pe + 'px;--_cue-h:' + Math.min(w.clientHeight, t ? t.getBoundingClientRect().height : w.clientHeight) + 'px';
+      }
+      return function () {
+        if (w.hasAttribute('data-scrolled-start') !== start) w.toggleAttribute('data-scrolled-start', start);
+        if (w.hasAttribute('data-scrolled-end') !== end) w.toggleAttribute('data-scrolled-end', end);
+        if (css && cue._s4css !== css) cue.style.cssText = cue._s4css = css;
+      };
+    });
   }
   S4.tableCue = cueOf;
+  /* data-s4-picking on the table, "true" while any row is checked (table.css: every box shows in full), "false" while none is */
+  function picking(table, on) { if (table.getAttribute('data-s4-picking') !== String(on)) table.setAttribute('data-s4-picking', on); }
+  cueOf.picking = picking;   /* the static table below reads it */
+  /* the keyboard's focus in the wrap, for what a :has() on it would make the browser restyle the whole table for: data-ring on
+     the scroll-edge cue while a row holds it (the cue steps aside), data-on on the hint while anything does */
+  function ringOf(wrap) {
+    if (wrap._s4ring) return; wrap._s4ring = 1;
+    var see = function (e) {
+      var a = e.type === 'focusout' ? null : document.activeElement, on = !!a && wrap.contains(a) && a.matches(':focus-visible'), h = wrap.nextElementSibling;
+      if (wrap._s4cue) wrap._s4cue.toggleAttribute('data-ring', on && a.matches('tbody tr'));
+      if (h && h.matches('.s4-table-hint')) h.toggleAttribute('data-on', on);
+    };
+    ['focusin', 'focusout', 'keydown', 'keyup', 'pointerup'].forEach(function (n) { wrap.addEventListener(n, see); });
+  }
   /* right-aligned figures: .s4-num (the documented class) or .num (the older name, still read) */
   function isNum(el) { return el.classList.contains('s4-num') || el.classList.contains('num'); }
   S4.tableIsNum = isNum;
@@ -5134,10 +5269,10 @@ S4.register('accordion', function (scope) {
     for (var i = 0; i < texts.length; i++) w = Math.max(w, ctx.measureText(texts[i]).width);
     return Math.ceil(w);
   }
-  /* the width a column needs for what its cells show (GitHub #43): a cell() or a cell with elements in it (a status, an icon, a
-     formatted amount) is drawn, not guessed from its value. The widest texts of each kind of content are drawn in one row of the
-     table itself, so every style is the real one, read once and removed before anything is painted. A table in a hidden view has no layout, so the row is drawn in an
-     empty copy of it, in the nearest box that is on screen */
+  /* the width a column needs for what its cells show (GitHub #43): a cell() or a cell with elements in it (a status, an
+     icon, a formatted amount) is drawn, not guessed from its value. The widest texts of each kind of content are drawn in
+     one row of the table itself, so every style is the real one, read once and removed before anything is painted. A table
+     in a hidden view has no layout, so the row is drawn in an empty copy of it, in the nearest box that is on screen */
   function drawnWidth(table, th, htmls) {
     var kinds = {}, rows = htmls.map(function (h) { h = String(h == null ? '' : h); return { h: h, n: h.replace(/<[^>]*>/g, '').length, k: h.replace(/>[^<]*|"[^"]*"/g, '') }; });
     var pick = rows.sort(function (a, b) { return b.n - a.n; }).filter(function (r) { kinds[r.k] = (kinds[r.k] || 0) + 1; return kinds[r.k] < 7; }).slice(0, 60);
@@ -5189,19 +5324,19 @@ S4.register('accordion', function (scope) {
       this.wrap.addEventListener('scroll', function () { self.edges(); }, { passive: true });
       /* laid out in the next frame, not inside the observer: a layout that changes the wrap's size from within its own
          notification looped WebKit's ResizeObserver on paper (issue 124) */
-      var raf = 0;
-      if (window.ResizeObserver) new ResizeObserver(function () { if (!raf) raf = requestAnimationFrame(function () { raf = 0; self.layout(); self.edges(); }); }).observe(this.wrap);   /* the cue reads the widths just laid out */
+      if (window.ResizeObserver) new ResizeObserver(function () { S4.util.measure(look); }).observe(this.wrap);
     }
-    requestAnimationFrame(function () { self.layout(); });
+    var look = function () { return self.look(); };
+    S4.util.measure(look);
   }
   Columns.prototype = {
     visible: function () { return this.cols.filter(function (c) { return !c.hidden && !c.folded; }); },
     /* column priority (decision 0083): with less room than the columns need, the lowest-priority columns fold away (the
        highest data-priority first) until the rest fit; a pinned column, one without a priority and one the person chose to
        keep never fold. Only a data table folds (its rows are drawn from the visible columns). Returns whether it changed. */
-    fold: function () {
+    fold: function (room) {
       if (!this.table._s4data || !this.wrap) return false;
-      var room = this.wrap.clientWidth, shown = this.cols.filter(function (c) { return !c.hidden; });
+      var shown = this.cols.filter(function (c) { return !c.hidden; });
       var total = shown.reduce(function (a, c) { return a + (c.width || 0); }, 0), out = new Set();
       shown.filter(function (c) { return c.prio && !c.pin && !c.keep && c.width; })
         .sort(function (a, b) { return b.prio - a.prio || b.index - a.index; })
@@ -5240,42 +5375,51 @@ S4.register('accordion', function (scope) {
       store(this.key, o);
     },
     min: function (c) { return c.kind === 'field' ? Math.max(64, textWidth([c.label], c.th) * 0.5 + 48) : 0; },
-    /* measure the widths the browser chose once, then hold them: table-layout fixed from here on */
-    layout: function () {
+    layout: function () { this.look()(); },
+    /* measure the widths the browser chose once, then hold them: table-layout fixed from here on. Reads first, returns the
+       writes (S4.util.measure) */
+    look: function () {
+      var self = this, table = !!this.wrap && getComputedStyle(this.table).display === 'table', room = table && this.wrap.clientWidth;
+      var chose = room && !this.measured && !this.table._s4data && this.visible().map(function (c) { return c.width || c.th.getBoundingClientRect().width; });
+      return function () { self.lay(table, room, chose); };
+    },
+    lay: function (table, room, chose) {
       var t = this.table, self = this, vis = this.visible();
-      if (!this.wrap || getComputedStyle(t).display !== 'table') {
+      if (!table) {
         /* stacked rows (a phone) show every field: nothing is folded */
         if (this.cols.some(function (c) { return c.folded; })) { this.cols.forEach(function (c) { c.folded = false; c.th.hidden = c.hidden; c.th.removeAttribute('data-s4-folded'); }); t.removeAttribute('data-s4-folding'); if (this.onChange) this.onChange('fold'); }
         t.removeAttribute('data-fixed'); return;
       }
-      if (!this.wrap.clientWidth) return;   /* not on screen (a view not shown yet): measure when it shows (the wrap's ResizeObserver) */
+      if (!room) return;   /* not on screen (a view not shown yet): measure when it shows (the wrap's ResizeObserver) */
       if (t._s4data && !t._s4data.sized) return;   /* a data table takes its first widths from its data */
       if (!this.measured) {
-        var w = vis.map(function (c) { return c.width || c.th.getBoundingClientRect().width; });
+        var w = chose || vis.map(function (c) { return c.width || c.th.getBoundingClientRect().width; });
         vis.forEach(function (c, i) { c.width = Math.max(self.min(c), Math.ceil(w[i]));   /* never round a column below its text: the last letter would wrap */ });
         this.measured = true;
       }
-      if (this.fold()) { vis = this.visible(); if (this.onChange) this.onChange('fold'); }
+      if (this.fold(room)) { vis = this.visible(); if (this.onChange) this.onChange('fold'); }
       /* the fill column takes what is left when the columns are narrower than the table */
       var fill = vis.filter(function (c) { return c.th.hasAttribute('data-fill'); })[0] || vis.filter(function (c) { return c.th.hasAttribute('data-primary'); })[0] || vis.filter(function (c) { return c.kind === 'field' && !c.pin; })[0];
-      var total = vis.reduce(function (a, c) { return a + c.width; }, 0), room = this.wrap.clientWidth;
+      var total = vis.reduce(function (a, c) { return a + c.width; }, 0);
       var extra = Math.max(0, room - total);
-      var html = vis.map(function (c) { return '<col style="width:' + (c.width + (c === fill ? extra : 0)) + 'px">'; }).join('');
-      if (this.colgroup.innerHTML !== html) this.colgroup.innerHTML = html;
-      t.style.setProperty('--_table-w', (total + extra) + 'px');
-      t.setAttribute('data-fixed', '');
+      var html = vis.map(function (c) { c.is = c.width + (c === fill ? extra : 0); return '<col style="width:' + c.is + 'px">'; }).join('') + '<!--' + (total + extra) + '-->';
+      if (this.html !== html || !t.hasAttribute('data-fixed')) {   /* the same widths: nothing to write, nothing to lay out */
+        this.colgroup.innerHTML = this.html = html;
+        t.style.setProperty('--_table-w', (total + extra) + 'px');
+        t.setAttribute('data-fixed', '');
+      }
       this.pins();
       if (this.onLayout) this.onLayout();
     },
-    /* pinned offsets from the real widths: one read of the pinned headers, one write of variables */
+    /* pinned offsets from the widths just given (a fixed table keeps them, so nothing is read back) */
     pins: function () {
       var t = this.table, vis = this.visible(), at = 0, i, starts = [], ends = [];
       for (i = 0; i < vis.length && vis[i].pin === 'start'; i++) starts.push(vis[i]);
       for (i = vis.length - 1; i >= 0 && vis[i].pin === 'end'; i--) ends.push(vis[i]);
-      var ws = starts.concat(ends).map(function (c) { return c.th.getBoundingClientRect().width; });
-      starts.forEach(function (c, k) { t.style.setProperty('--s4-pin-' + c.field, at + 'px'); c.th.style.setProperty('--_pin-at', at + 'px'); at += ws[k]; });
+      var set = function (c) { var v = at + 'px'; if (c.at !== v) { c.at = v; t.style.setProperty('--s4-pin-' + c.field, v); c.th.style.setProperty('--_pin-at', v); } at += c.is; };
+      starts.forEach(set);
       at = 0;
-      ends.forEach(function (c, k) { t.style.setProperty('--s4-pin-' + c.field, at + 'px'); c.th.style.setProperty('--_pin-at', at + 'px'); at += ws[starts.length + k]; });
+      ends.forEach(set);
       this.lastStart = starts.length ? starts[starts.length - 1].field : null;
       this.firstEnd = ends.length ? ends[ends.length - 1].field : null;
       this.cols.forEach(function (c) { c.th.toggleAttribute('data-pin-edge', c.field === this.lastStart || c.field === this.firstEnd); }, this);
@@ -5284,7 +5428,7 @@ S4.register('accordion', function (scope) {
       this.edges();
     },
     /* the tonal edge shows only while something is under it */
-    edges: function () { if (this.wrap) edgesOf(this.wrap); },
+    edges: function () { if (this.wrap) S4.util.measure(edgeLook(this.wrap)); },
     style: function (c) {
       return c.pin ? ' data-pin="' + c.pin + '" style="--_pin-at:var(--s4-pin-' + c.field + ',0px)"' + (c.field === this.lastStart || c.field === this.firstEnd ? ' data-pin-edge' : '') : '';
     },
@@ -5421,6 +5565,7 @@ S4.register('accordion', function (scope) {
     count: function (vs) { return vs.length; }
   };
 
+  function paper() { return !!window.matchMedia && matchMedia('print').matches; }
   function Data(table, opts) {
     var self = this;
     this.table = table; this.opts = opts || {};
@@ -5431,14 +5576,14 @@ S4.register('accordion', function (scope) {
     this.c = S4.tableColumns(table);
     this.c.texts = function (field) { var col = self.c.col(field), f = formatter(col.th.getAttribute('data-format')); return self.view.map(function (i) { return f(self.rows[i][field]); }); };
     this.c.shown = function (field) { var c = self.c.col(field), f = self.opts.cell && self.opts.cell[field]; return f && !c.th.hasAttribute('data-edit') ? self.view.map(function (i) { return f(self.rows[i][field], self.rows[i]); }) : null; };
-    this.c.onChange = function () { self.draw(true); };
-    this.c.onLayout = function () { if (self.edgeKey !== self.c.edgeKey) { self.edgeKey = self.c.edgeKey; if (self.loaded) self.draw(true); } else self.schedule(); };
+    this.c.onChange = function () { self.known = {}; self.ask(true); };
+    this.c.onLayout = function () { if (self.edgeKey !== self.c.edgeKey) { self.edgeKey = self.c.edgeKey; if (self.loaded) self.ask(true); } self.schedule(); };
     this.idKey = this.opts.id || 'id';
     this.rows = []; this.view = []; this.items = [];
     this.expanded = new Set(); this.collapsed = new Set();
     this.selectModel();
     this.sortBy = null; this.pred = null; this.query = ''; this.groupBy = this.opts.group || table.getAttribute('data-group') || null;
-    this.rendered = new Map(); this.current = 0; this.measuredAt = {};
+    this.rendered = new Map(); this.current = 0; this.known = {};   /* known: each drawn item's height, by its key */
     this.body = table.tBodies[0] || table.appendChild(document.createElement('tbody'));
     this.body.textContent = '';
     this.top = this.spacer(); this.bottom = this.spacer();
@@ -5446,7 +5591,13 @@ S4.register('accordion', function (scope) {
     if (this.wrap) {
       this.wrap.setAttribute('data-virtual', '');
       this.wrap.addEventListener('scroll', function () { self.schedule(); }, { passive: true });
-      if (window.ResizeObserver) new ResizeObserver(function () { self.viewport = 0; self.headH = null; self.measuredAt = {}; self.measuredRow = false; self.schedule(); if (self.headRoving) self.headRove(); }).observe(this.wrap);
+      var wide = 0;
+      if (window.ResizeObserver) new ResizeObserver(function (e) {
+        self.viewport = 0; self.headH = null; var w = e[0].contentRect.width;
+        if (w !== wide) { wide = w; self.known = {}; self.measuredRow = false; }   /* another width wraps the words otherwise */
+        self.schedule(); if (self.headRoving) self.headRove();
+      }).observe(this.wrap);
+      S4.util.onLayoutChange(function () { self.rowH = 0; self.known = {}; self.measuredRow = false; self.headH = null; self.schedule(); });   /* a density, a type size, a face */
     }
     var head = table.tHead && table.tHead.rows[table.tHead.rows.length - 1];
     if (head) head.setAttribute('aria-rowindex', '1');
@@ -5460,6 +5611,8 @@ S4.register('accordion', function (scope) {
     this.hint();
     this.skeletons();
   }
+  /* what a change left to draw is drawn before anything of it is read (ask(), below) */
+  function lazy(name) { Object.defineProperty(Data.prototype, name, { get: function () { this.now(); return this['_' + name]; }, set: function (v) { this['_' + name] = v; } }); }
   Data.prototype = {
     spacer: function () { var tr = document.createElement('tr'); tr.className = 's4-table-spacer'; tr.setAttribute('aria-hidden', 'true'); tr.innerHTML = '<td colspan="99"></td>'; return tr; },
     id: function (row, i) { return row[this.idKey] != null ? String(row[this.idKey]) : String(i); },
@@ -5484,20 +5637,32 @@ S4.register('accordion', function (scope) {
     setRows: function (rows) {
       /* the current row's key is read from the rows it was an index into, before they are replaced (a shorter list used to throw) */
       this.keepKey = this.keepKey !== undefined ? this.keepKey : this.curKey();
-      this.rows = (rows || []).slice(); this.loaded = true;
+      this.rows = (rows || []).slice(); this.loaded = true; this.known = {};
       this.index = {}; for (var i = 0; i < this.rows.length; i++) this.index[this.id(this.rows[i], i)] = i;
       var ids = this.index; this.selected.forEach(function (id) { if (!(id in ids)) this.selected.delete(id); }, this);
       if (this.rows.length && !this.sized) this.size();
-      this.draw(); return this;
+      return this.ask();
     },
-    filter: function (fn) { this.pred = fn || null; this.draw(); return this; },
-    search: function (q, fields) { this.query = String(q || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').trim(); this.searchFields = fields || null; this.draw(); return this; },
+    /* setRows, filter, search, sort and group draw once however many are called together (GitHub #56, decision 0138): after the
+       app's own script, or as soon as anything of the table is read (view, items, a row, the selection); now() draws at once,
+       for a script that reads the page's own rows right after */
+    ask: function (columns) {
+      var self = this; if (columns !== true) this.told = false;
+      if (!this.due) { this.due = true; Promise.resolve().then(function () { self.now(); }); }
+      return this;
+    },
+    now: function () { if (this.due) this.draw(this.told !== false); return this; },
+    filter: function (fn) { this.pred = fn || null; return this.ask(); },
+    search: function (q, fields) { this.query = String(q || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').trim(); this.searchFields = fields || null; return this.ask(); },
     sort: function (field, dir) {
       this.sortBy = field && dir && dir !== 'none' ? { field: field, dir: dir } : null;
       this.c.cols.forEach(function (c) { if (c.th.hasAttribute('aria-sort')) c.th.setAttribute('aria-sort', this.sortBy && c.field === field ? dir : 'none'); }, this);
-      this.draw(); return this;
+      return this.ask();
     },
-    group: function (field) { this.groupBy = field || null; this.collapsed.clear(); this.draw(); return this; },
+    group: function (field) {
+      if ((field || null) === this.groupBy) return this;   /* grouped that way already */
+      this.groupBy = field || null; this.collapsed.clear(); return this.ask();
+    },
     /* indices of the rows that pass the filter and search, in sort order */
     compute: function () {
       var rows = this.rows, pred = this.pred, q = this.query, self = this, view = [];
@@ -5523,30 +5688,34 @@ S4.register('accordion', function (scope) {
     },
     draw: function (columns) {
       if (!this.rows) return;
+      if (this.told === false) columns = false;   /* a change of what is shown is waiting: it is told, whoever draws */
+      this.due = false; this.told = true;
       var keep = this.keepKey !== undefined ? this.keepKey : this.curKey(); this.keepKey = undefined;
       this.compute();
       this.estimate();
       this.heights = new Float64Array(this.items.length);
-      for (var i = 0; i < this.items.length; i++) this.heights[i] = this.est[this.items[i].t];
+      for (var i = 0; i < this.items.length; i++) this.heights[i] = this.known[this.keyOf(this.items[i])] || this.est[this.items[i].t];
       this.dirty = true;
       if (keep) { var at = this.find(keep); this.current = at >= 0 ? at : Math.min(this.current, Math.max(0, this.items.length - 1)); }
       this.rendered.forEach(function (tr) { tr.remove(); }); this.rendered.clear();
       this.table.setAttribute('aria-rowcount', String(this.items.length + 1 + (this.hasTotals() ? 1 : 0)));
       this.totals();
       this.syncAll();
-      this.paint();
+      /* where it was scrolled to when last seen (nothing is read after all this is written), but no lower than the new end */
+      this.offsets();
+      if (this.headH == null) this.paint(); else if (this.wrap) this.put(Math.max(0, Math.min(this.y || 0, this.offs[this.items.length] + this.headH - this.viewport)), this.viewport || innerHeight, this.headH);
       this.announce();
       if (columns !== true) S4.util.emit(this.table, 's4-change', { type: 'view', count: this.view.length, total: this.rows.length });
     },
     /* the key of the current item, or null when there is none or its row is gone (items index the rows of the last draw) */
     curKey: function () {
-      var it = this.items[this.current];
+      var it = this._items[this._current];
       return it && (it.t === 'g' || this.rows[it.i]) ? this.keyOf(it) : null;   /* null, never undefined: undefined means no key is waiting */
     },
     keyOf: function (it) { return it.t === 'g' ? 'g' + it.key : it.t + this.id(this.rows[it.i], it.i); },
     find: function (key) { for (var i = 0; i < this.items.length; i++) if (this.keyOf(this.items[i]) === key) return i; return -1; },
     estimate: function () {
-      var row = parseFloat(S4.util.css('--s4-size-table-row', this.table)) || 52;
+      var row = this.rowH = this.rowH || parseFloat(S4.util.css('--s4-size-table-row', this.table)) || 52;
       this.est = this.est || { r: row, d: row * 3, g: row };
       if (!this.measuredRow) this.est.r = this.est.g = row;
     },
@@ -5574,7 +5743,7 @@ S4.register('accordion', function (scope) {
       });
     },
     /* ---------- painting what is on screen ---------- */
-    schedule: function () { var self = this; if (this.raf) return; this.raf = requestAnimationFrame(function () { self.raf = 0; self.paint(); }); },
+    schedule: function () { var self = this; S4.util.measure(this.looks = this.looks || function () { self.now(); return self.look(); }); },
     offsets: function () {
       if (!this.dirty) return;
       var n = this.items.length, o = this.offs = new Float64Array(n + 1);
@@ -5582,18 +5751,45 @@ S4.register('accordion', function (scope) {
       this.dirty = false;
     },
     at: function (y) { var o = this.offs, lo = 0, hi = this.items.length - 1; while (lo < hi) { var mid = (lo + hi + 1) >> 1; if (o[mid] <= y) lo = mid; else hi = mid - 1; } return Math.max(0, lo); },
-    paint: function () {
+    paint: function () { var put = this.look(); if (put) put(); },
+    /* the reads of one frame: how tall the rows drawn last are (each once a width), where the scroller is, how tall it is and
+       where the body starts in it. Returns the writes. GitHub #55: rows used to be measured in the frame that wrote them,
+       a layout of the page for every step of a scroll; they are now measured in the next one, already laid out */
+    look: function () {
       if (!this.wrap || !this.heights) return;
-      this.offsets();
-      var n = this.items.length, w = this.wrap;
       /* on paper the wrap is not a scroller and grows to hold every row: drawing for that height drew them all (the page a
          million pixels tall, and WebKit's ResizeObserver looping). Paper prints the rows that are drawn (README), so the drawn
          rows stay; a page opened straight into print draws one screenful (issue 124) */
-      var paper = window.matchMedia && matchMedia('print').matches;
-      if (paper && this.rendered.size) return;
-      /* the one read per frame: where the scroller is and how tall it is (and where the body starts in it) */
-      var top = w.scrollTop, h = this.viewport || (this.viewport = paper ? innerHeight : w.clientHeight), headH = this.headH != null ? this.headH : (this.headH = this.body.offsetTop);
-      var y0 = Math.max(0, top - headH), over = 6;
+      var on = paper(), self = this, w = this.wrap;
+      if (on && this.rendered.size) return;
+      var hs = this.heightsNow();
+      var top = this.y = w.scrollTop, h = this.viewport || (this.viewport = on ? innerHeight : w.clientHeight), headH = this.headH != null ? this.headH : (this.headH = this.body.offsetTop);
+      return function () { self.learn(hs); self.put(top, h, headH); };
+    },
+    /* the drawn rows not measured at this width: [index, height] */
+    heightsNow: function () {
+      var out = [], self = this;
+      this.rendered.forEach(function (tr, key) { if (!self.known[key]) out.push([+tr.dataset.n, tr.getBoundingClientRect().height]); });
+      return out;
+    },
+    learn: function (hs) {
+      var self = this, changed = false;
+      hs.forEach(function (r) {
+        var it = self.items[r[0]], hgt = r[1]; if (!hgt || !it) return;
+        self.known[self.keyOf(it)] = hgt;
+        if (it.t !== 'd' && !self.measuredRow) { self.est[it.t] = hgt; self.measuredRow = true; }
+        if (Math.abs(self.heights[r[0]] - hgt) > 0.5) { self.heights[r[0]] = hgt; changed = true; }
+      });
+      if (!changed) return;
+      /* every unmeasured row of the same kind takes the new estimate, so the scrollbar settles at once */
+      if (hs.length > 2) for (var i = 0; i < this.items.length; i++) if (!this.known[this.keyOf(this.items[i])]) this.heights[i] = this.est[this.items[i].t];
+      this.dirty = true;
+      return true;
+    },
+    /* the rows around top, h tall: writes only */
+    put: function (top, h, headH) {
+      var self = this; this.offsets();
+      var n = this.items.length, y0 = Math.max(0, top - headH), over = 6;
       var first = n ? Math.max(0, this.at(y0) - over) : 0, last = n ? Math.min(n - 1, this.at(y0 + h) + over) : -1;
       /* keep the focused row on the page while it is close, so the keyboard never loses its place */
       var a = document.activeElement, ftr = a && this.body.contains(a) && a.closest('tr[data-n]'), fi = ftr ? +ftr.dataset.n : -1;
@@ -5611,23 +5807,9 @@ S4.register('accordion', function (scope) {
       this.first = first; this.last = last;
       this.spacers(n ? this.offs[first] : 0, n && last >= 0 ? this.offs[n] - this.offs[last + 1] : 0);
       this.roving();
-      /* measure what was just drawn, all reads together; only items not measured at this width */
-      var changed = false, self = this, reads = [];
-      this.rendered.forEach(function (tr) { var k = +tr.dataset.n; if (!self.measuredAt[self.keyOf(self.items[k])]) reads.push([tr, k]); });
-      if (reads.length) {
-        var hs = reads.map(function (r) { return r[0].getBoundingClientRect().height; });
-        reads.forEach(function (r, j) {
-          var it = self.items[r[1]], hgt = hs[j]; if (!hgt) return;
-          self.measuredAt[self.keyOf(it)] = 1;
-          if (it.t !== 'd' && !self.measuredRow) { self.est[it.t] = hgt; self.measuredRow = true; }
-          if (Math.abs(self.heights[r[1]] - hgt) > 0.5) { self.heights[r[1]] = hgt; changed = true; }
-        });
-        /* every unmeasured row of the same kind takes the new estimate, so the scrollbar settles at once */
-        if (changed && reads.length > 2) {
-          for (i = 0; i < n; i++) if (!this.measuredAt[this.keyOf(this.items[i])]) this.heights[i] = this.est[this.items[i].t];
-        }
-        if (changed) { this.dirty = true; this.offsets(); this.spacers(this.offs[first], last >= 0 ? this.offs[n] - this.offs[last + 1] : 0); }
-      }
+      /* the first rows at a width tell how tall a row is: read at once, so the scrollbar is right from the first picture */
+      if (fresh.length && !this.measuredRow && this.learn(this.heightsNow())) { this.offsets(); this.spacers(this.offs[first], last >= 0 ? this.offs[n] - this.offs[last + 1] : 0); }
+      if (fresh.length && !this.soon) { this.soon = requestAnimationFrame(function () { self.soon = 0; self.schedule(); }); }   /* their heights are read once this picture is laid out, not before */
       if (fresh.length && this.onPaint) this.onPaint(fresh);
     },
     spacers: function (a, b) {
@@ -5807,6 +5989,7 @@ S4.register('accordion', function (scope) {
       var n = this.view.reduce(function (k, i) { return k + (self.selected.has(self.id(self.rows[i], i)) ? 1 : 0); }, 0);
       if (a) { a.checked = n > 0 && n === this.view.length; a.indeterminate = n > 0 && n < this.view.length; }
       var count = this.selected.size, hidden = count - n;
+      if (a) picking(this.table, n > 0);
       if (this.bar) {
         var c = this.bar.querySelector('[data-selection-count]'); if (c) S4.transition.roll(c, count.toLocaleString() + ' Selected' + (hidden ? ', ' + hidden.toLocaleString() + ' Not Shown' : ''));
         var was = !this.bar.hidden;
@@ -5845,7 +6028,7 @@ S4.register('accordion', function (scope) {
       if (open) {
         this.expanded.add(id); this.redraw();
         var d = this.rendered.get('d' + id), body = d && d.querySelector('.s4-table-detail-body');
-        if (body) S4.transition.reveal(body, { open: true }).then(function () { S4.transition.restore(body); body.style.overflow = ''; delete self.measuredAt['d' + id]; self.schedule(); });
+        if (body) S4.transition.reveal(body, { open: true }).then(function () { S4.transition.restore(body); body.style.overflow = ''; delete self.known['d' + id]; self.schedule(); });
       } else {
         var dd = this.rendered.get('d' + id), b2 = dd && dd.querySelector('.s4-table-detail-body');
         var done = function () { self.expanded.delete(id); self.redraw(); };
@@ -5876,6 +6059,7 @@ S4.register('accordion', function (scope) {
         /* the row is drawn again: whatever in it had focus (or is about to: a Tab that is leaving an edited cell) keeps it, on the same cell */
         var fa = document.activeElement, spot = this.focusSpot(fa === document.body || !fa ? this.nextFocus : fa, tr); this.nextFocus = null;
         var fresh = this.make({ t: 'r', i: i }, +tr.dataset.n); tr.replaceWith(fresh); this.rendered.set('r' + id, fresh); this.roving();
+        delete this.known['r' + id]; this.schedule();
         if (spot) this.focusBack(fresh, spot);
       }
       this.totals();
@@ -6083,7 +6267,7 @@ S4.register('accordion', function (scope) {
       if (t.getAttribute('data-hint') === 'off' || !this.wrap || (this.wrap.nextElementSibling && this.wrap.nextElementSibling.classList.contains('s4-table-hint'))) return;
       var h = document.createElement('p'); h.className = 's4-table-hint'; h.setAttribute('aria-hidden', 'true');
       h.textContent = (many ? 'Shift with the arrows or a click selects a range, Ctrl adds one, Ctrl+A selects all. ' : '') + 'Up from the first row reaches the column headers: Left and Right choose sort, options or resize, Down comes back.';
-      this.wrap.parentNode.insertBefore(h, this.wrap.nextSibling);
+      this.wrap.parentNode.insertBefore(h, this.wrap.nextSibling); ringOf(this.wrap);
       /* a touch screen with a keyboard (decision 0069): the line stays out of the way until a navigation key is pressed inside
          the table, whatever the pointer, then it shows like anywhere else (data-keys, table.css) */
       var wrap = this.wrap;
@@ -6195,6 +6379,7 @@ S4.register('accordion', function (scope) {
       live.textContent = ''; setTimeout(function () { live.textContent = text; }, 30);
     }
   };
+  ['view', 'items', 'rendered', 'current'].forEach(lazy);
 
   /* S4.table(el, options) -> the controller (created once per table). el is the table or its wrap. */
   S4.table = function (el, opts) {
@@ -6300,11 +6485,13 @@ S4.register('table', function (scope) {
     var all = function () { return table.querySelector('thead [data-check] input[type="checkbox"]'); };
     var boxes = function () { return slice(table.querySelectorAll('tbody [data-check] input[type="checkbox"]')).filter(function (b) { return !b.disabled; }); };
     function syncAll() {
-      var a = all(); if (!a) return;
-      var b = boxes(), n = b.filter(function (x) { return x.checked; }).length;
+      var a = all(), b = boxes(), n = b.filter(function (x) { return x.checked; }).length;
+      if (a || b.length) S4.tableCue.picking(table, slice(table.querySelectorAll('tbody [data-check] input')).some(function (x) { S4.util.follow(x, later, 'checked'); return x.checked; }));
+      if (!a) return;
       a.checked = n > 0 && n === b.length;
       a.indeterminate = n > 0 && n < b.length;
     }
+    var later = function () { if (!table._s4data) syncAll(); };   /* a box checked by code (a framework's state) */
     function selected() { return boxes().filter(function (b) { return b.checked; }).map(function (b) { return b.closest('tr'); }); }
     /* selecting several (decision 0078): the shared model, keyed by the row itself (rows keep their identity when sorted);
        the checkboxes are the data. One Tab stop for the rows (the grid pattern): arrows move, Right reaches the row's controls. */
@@ -7078,6 +7265,35 @@ S4.register('timeline', function (scope) {
   });
 });
 
+/* ---- spark/spark.js ---- */
+/* Spark (decision 0140): a small line beside a number, for a stat or a table cell. No axes: the number says the value, the
+   line says which way it is going.
+     <span class="s4-spark" data-values="4200,4650,,5120,6240" aria-label="Balance, last five months"></span>
+   S4.spark(el, values) draws other values. Nothing is measured: the drawing stretches to the box CSS gives it, so a column of a
+   thousand costs no layout. A missing value is a gap, as in a chart, and the label says how many are missing. */
+(function () {
+  var S4 = window.S4;
+  function draw(el, values) {
+    var v = (values || (el.getAttribute('data-values') || '').split(',')).map(function (x) { x = typeof x === 'string' && x.trim() ? +x : typeof x === 'number' ? x : NaN; return isFinite(x) ? x : null; });
+    var has = v.filter(function (x) { return x != null; }), n = v.length, lo = Infinity, hi = -Infinity, step = Math.max(1, Math.floor(n / 200));
+    has.forEach(function (x) { if (x < lo) lo = x; if (x > hi) hi = x; });
+    var at = function (i) { return (n > 1 ? i / (n - 1) * 100 : 50).toFixed(1) + ' ' + (hi > lo ? 100 - (v[i] - lo) / (hi - lo) * 100 : 50).toFixed(1); }, d = '', on = false, last = -1;
+    for (var i = 0; i < n; i++) {
+      if (v[i] == null) { on = false; continue; }
+      last = i; if (i % step && i < n - 1 && v[i] !== lo && v[i] !== hi) continue;   /* past 200 points a few pixels hold them all: the ends, the lowest and the highest stay */
+      d += (on ? 'L' : 'M') + at(i) + (on || v[i + 1] != null ? '' : 'h0'); on = true;
+    }
+    if (el._s4name == null) el._s4name = el.getAttribute('aria-label') || '';
+    var f = function (x) { return x.toLocaleString((el.closest('[lang]') || {}).lang || undefined); };
+    el.setAttribute('role', 'img');
+    el.setAttribute('aria-label', (el._s4name ? el._s4name + ': ' : '') + (has.length ? 'from ' + f(has[0]) + ' to ' + f(has[has.length - 1]) + ', highest ' + f(hi) + (has.length < n ? ', no data for ' + (n - has.length) + ' of ' + n : '') : 'No Data'));
+    var path = '<path vector-effect="non-scaling-stroke" ';
+    el.innerHTML = has.length ? '<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">' + path + 'd="' + d + '"/>' + path + 'class="s4-spark-end" d="M' + at(last) + 'h0"/></svg>' : '';
+  }
+  S4.spark = draw;
+  S4.register('spark', function (scope) { S4.util.all(scope, '.s4-spark[data-values]').forEach(function (el) { if (!el.firstChild) draw(el); }); });
+})();
+
 /* ---- month/month.js ---- */
 /* Month behaviour (decisions 0053, 0107): draws the month or week, the key, paging and arrow keys. Attributes, events and
    S4.month.set / select: README.md. */
@@ -7482,7 +7698,8 @@ S4.register('month', function (scope) {
   function breaks(v) {
     v = v && (v.querySelector(':scope > .s4-swap > span') || v);
     if (!v || v.children.length || !/[\/.\-_?&=#@]\S{8}/.test(v.textContent)) return;
-    v.innerHTML = esc(v.textContent).replace(/([\/.\-_?&=#@]+)(?=\S)/g, '$1<wbr>');
+    /* the text is cut first and each piece escaped after, so a break never lands inside an escape's own & and ; (GitHub #58) */
+    v.innerHTML = esc(v.textContent.replace(/([\/.\-_?&=#@]+)(?=\S)/g, '$1\0')).replace(/\0/g, '<wbr>');
   }
   function wireBox(box) {
     if (!S4.util.once(box, 'copy')) return;
@@ -7794,11 +8011,21 @@ S4.register('site', function (scope) {
   if (!S4.table) S4.util.all(scope, 'table.s4-table').forEach(function (t) {
     var heads = S4.util.all(t, 'thead th').map(function (th) { return th.textContent.trim(); });
     S4.util.all(t, 'tbody tr, tfoot tr').forEach(function (tr) {
-      Array.prototype.forEach.call(tr.cells, function (td, i) { if (heads[i] && !td.hasAttribute('data-label')) td.setAttribute('data-label', heads[i]); });
+      [].forEach.call(tr.cells, function (td, i) { if (heads[i] && !td.hasAttribute('data-label')) td.setAttribute('data-label', heads[i]); });
     });
     var p = t.querySelector('thead th[data-primary]');
     if (p) S4.util.all(t, 'tbody tr').forEach(function (tr) { var c = tr.cells[p.cellIndex]; if (c) c.setAttribute('data-primary', ''); });
   });
+
+  /* the section a link on this page goes to; once a frame while the page scrolls */
+  function goal(a) { return a.hash.length > 1 && document.getElementById(decodeURIComponent(a.hash.slice(1))); }
+  function mark(links, on) { links.forEach(function (a) { if (a === on) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current'); }); }
+  function onScroll(update) {
+    var queued = false;
+    window.addEventListener('scroll', function () { if (!queued) { queued = true; requestAnimationFrame(function () { queued = false; update(); }); } }, { passive: true });
+    window.addEventListener('resize', update, { passive: true });
+    update();
+  }
 
   /* ---------- a floating panel opened by a button ---------- */
   function panel(button, el) {
@@ -7810,13 +8037,14 @@ S4.register('site', function (scope) {
     function open() {
       if (isOpen()) return;
       /* under the header and under its button, whichever is lower (site.css reads --_below; issue #32) */
-      var h = document.querySelector('.s4-site-header');
-      el.style.setProperty('--_below', Math.max(button.getBoundingClientRect().bottom, h ? h.getBoundingClientRect().bottom : 0) + 'px');
+      var h = document.querySelector('.s4-site-header'), r = button.getBoundingClientRect(), low = r.bottom > innerHeight * 0.7;   /* a button low on the screen opens it above itself: under it there is no room (decision 0141) */
+      el.style.setProperty('--_below', (low ? innerHeight - r.top : Math.max(r.bottom, h ? h.getBoundingClientRect().bottom : 0)) + 'px');
+      el.style.insetBlock = low ? 'auto calc(var(--_below) + var(--s4-space-1))' : '';
       el.setAttribute('data-open', '');
       button.setAttribute('aria-expanded', 'true');
       S4.transition.emerge(el, { from: button });
       var first = el.querySelector('[aria-current]:not([aria-current="false"]), a[href], button:not([disabled])');
-      if (first && !S4.util.typable(first)) first.focus({ preventScroll: true });
+      if (first) first.focus({ preventScroll: true });
       document.addEventListener('pointerdown', outside, true);
       document.addEventListener('keydown', key);
     }
@@ -7847,10 +8075,7 @@ S4.register('site', function (scope) {
     sentinel.setAttribute('aria-hidden', 'true');
     sentinel.style.cssText = 'display:block;height:0;margin:0;padding:0;border:0;flex:none';
     header.parentNode.insertBefore(sentinel, header);
-    var queued = false;
-    function update() { queued = false; header.toggleAttribute('data-scrolled', sentinel.getBoundingClientRect().top < -0.5); }
-    window.addEventListener('scroll', function () { if (!queued) { queued = true; requestAnimationFrame(update); } }, { passive: true });
-    update();
+    onScroll(function () { header.toggleAttribute('data-scrolled', sentinel.getBoundingClientRect().top < -0.5); });
 
     var button = header.querySelector('.s4-site-menu-button');
     if (!button) return;
@@ -7872,8 +8097,8 @@ S4.register('site', function (scope) {
       if (actions && actions.children.length) {
         var row = document.createElement('div');
         row.className = 's4-site-menu-actions';
-        Array.prototype.forEach.call(actions.children, function (a) {
-          if (a === button || a.classList.contains('s4-site-menu-button') || a.hasAttribute('data-keep')) return;   /* a kept action stays in the header above the menu: never twice (GitHub #38) */
+        [].forEach.call(actions.children, function (a) {
+          if (a.matches('.s4-site-menu-button, [data-keep]')) return;   /* a kept action stays in the header above the menu: never twice (GitHub #38) */
           var c = a.cloneNode(true);
           c.removeAttribute('data-keep');
           c.removeAttribute('id');
@@ -7905,7 +8130,7 @@ S4.register('site', function (scope) {
       var els = root.querySelectorAll('[data-period-' + value + ']'), shown = [].map.call(els, function (el) { return el.getClientRects().length; });
       els.forEach(function (el, i) { S4.transition.roll(el, el.getAttribute('data-period-' + value), shown[i]); });
     }
-    group.addEventListener('s4-change', function (e) { if (e.detail && typeof e.detail.value === 'string') show(e.detail.value); });
+    group.addEventListener('s4-change', function (e) { if (e.detail && e.detail.value) show(e.detail.value); });
     var on = group.querySelector('[aria-pressed="true"][value]');
     if (on) show(on.value);
   });
@@ -7926,43 +8151,31 @@ S4.register('site', function (scope) {
      another page keeps the aria-current="page" the markup gives it. */
   S4.util.all(scope, '.s4-site-header').forEach(function (header) {
     if (!S4.util.once(header, 'sitespy')) return;
-    var links = Array.prototype.filter.call(header.querySelectorAll('.s4-site-nav a[href^="#"]'), function (a) { return a.hash.length > 1 && document.getElementById(decodeURIComponent(a.hash.slice(1))); });
+    var links = S4.util.all(header, '.s4-site-nav a[href^="#"]').filter(goal);
     if (!links.length) return;
-    links.forEach(function (a) { if (a.getAttribute('aria-current') === 'page') a.removeAttribute('aria-current'); });
     var first = document.querySelector('main .s4-site-section');
-    var queued = false;
-    function update() {
-      queued = false;
-      var line = window.innerHeight * 0.4, current = null;
+    onScroll(function () {
+      var line = innerHeight * 0.4, current = null;
       links.forEach(function (a) {
-        var t = document.getElementById(decodeURIComponent(a.hash.slice(1)));
+        var t = goal(a);
         if (!t || t === first || t.contains(first) || (first && first.contains(t))) return;
         var r = t.getBoundingClientRect(); if (r.top <= line && r.bottom > line) current = a;
       });
-      links.forEach(function (a) { if (a === current) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current'); });
-    }
-    window.addEventListener('scroll', function () { if (!queued) { queued = true; requestAnimationFrame(update); } }, { passive: true });
-    window.addEventListener('resize', update, { passive: true });
-    update();
+      mark(links, current);
+    });
   });
 
   /* ---------- on this page ---------- */
   S4.util.all(scope, '.s4-toc').forEach(function (toc) {
     if (!S4.util.once(toc, 'toc')) return;
-    var links = Array.prototype.filter.call(toc.querySelectorAll('a[href^="#"]'), function (a) { return a.hash.length > 1 && document.getElementById(decodeURIComponent(a.hash.slice(1))); });
+    var links = S4.util.all(toc, 'a[href^="#"]').filter(goal);
     if (!links.length) return;
-    var targets = links.map(function (a) { return document.getElementById(decodeURIComponent(a.hash.slice(1))); });
-    var queued = false;
-    function update() {
-      queued = false;
-      var line = (parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0) + 8, current = 0;
-      targets.forEach(function (t, i) { if (t.getBoundingClientRect().top <= line) current = i; });
-      if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) current = targets.length - 1;
-      links.forEach(function (a, i) { if (i === current) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current'); });
-    }
-    window.addEventListener('scroll', function () { if (!queued) { queued = true; requestAnimationFrame(update); } }, { passive: true });
-    window.addEventListener('resize', update, { passive: true });
-    update();
+    onScroll(function () {
+      var line = (parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0) + 8, current = links[0];
+      links.forEach(function (a) { var t = goal(a); if (t && t.getBoundingClientRect().top <= line) current = a; });
+      if (innerHeight + scrollY >= document.documentElement.scrollHeight - 2) current = links[links.length - 1];
+      mark(links, current);
+    });
   });
 });
 
@@ -10179,7 +10392,7 @@ S4.register('slider', function (scope) {
       css('--_value', fv = max > min ? (v - min) / (max - min) : 0);
       css('--_steps', steps = Math.max(1, Math.round((max - min) / step)));
       /* the number follows a held thumb; it rolls (0093, calm) only for keys and the exact field; the first drawing is plain */
-      [label, out].forEach(function (e) { if (!e) return; if (e._s4to != null && !s.hasAttribute('data-dragging')) S4.transition.roll(e, fmt(v)); else { e.removeAttribute('data-s4-rolling'); e.textContent = e._s4to = fmt(v); } });
+      [label, out].forEach(function (e) { if (!e) return; if (e._s4said != null && !s.hasAttribute('data-dragging')) S4.transition.roll(e, fmt(v)); else { e.removeAttribute('data-s4-rolling'); e.textContent = e._s4said = fmt(v); } });
       if (exact && document.activeElement !== exact) exact.value = exact.type === 'number' ? input.value : Number(input.value).toLocaleString();
       if (s.dataset.prefix || s.dataset.suffix) input.setAttribute('aria-valuetext', fmt(v));
     };
@@ -10832,7 +11045,8 @@ S4.register('skeleton', function (scope) {
 /* ---- menu/menu.js ---- */
 /* Menus: [data-menu="id"] opens <div class="s4-menu" id popover role="menu">. Emerge motion out of its button (decision 0091), positioning
    against the anchor (flips above when there's no room), keyboard (arrows, Home/End, Escape, typeahead), radio/checkbox
-   items, and light dismiss from the popover API. Choosing an item fires s4-select { value, item } on the menu and closes it.
+   items, and light dismiss from the popover API. Choosing an item fires s4-select { value, item } on the menu and closes it; switching a
+   checkbox item fires s4-change { value, checked, item } and the menu stays open.
    Submenus (issue 60): an item with data-submenu="id" opens that menu beside it (on click, Enter, Space, the arrow
    toward it, or resting the pointer on it); the arrow back, or Escape, closes only the submenu. A submenu keeps its
    parent menus open, and choosing in it closes the whole chain.
@@ -10927,8 +11141,12 @@ S4.register('skeleton', function (scope) {
         if (item.dataset.submenu) { openSub(item, false); return; }
         var role = item.getAttribute('role');
         if (role === 'menuitemradio') menu.querySelectorAll('[role="menuitemradio"]').forEach(function (r) { r.setAttribute('aria-checked', r === item); });
-        if (role === 'menuitemcheckbox') { item.setAttribute('aria-checked', item.getAttribute('aria-checked') !== 'true'); return; }
-        S4.util.emit(menu, 's4-select', { value: item.value || item.dataset.value || item.textContent.trim(), item: item });
+        var value = item.value || item.dataset.value || item.textContent.trim();
+        if (role === 'menuitemcheckbox') {   /* the menu stays open: a person sets several (0141, GitHub #49) */
+          var on = item.getAttribute('aria-checked') !== 'true'; item.setAttribute('aria-checked', on);
+          S4.util.emit(menu, 's4-change', { value: value, checked: on, item: item }); return;
+        }
+        S4.util.emit(menu, 's4-select', { value: value, item: item });
         var top = ancestors(menu).pop();
         close(menu, !top);
         if (top) close(top);   /* chose in a submenu: the whole chain closes, focus goes back to where it all started */
@@ -10940,10 +11158,8 @@ S4.register('skeleton', function (scope) {
         var cur = document.activeElement;
         if ((e.key === toward || e.key === 'Enter' || e.key === ' ') && cur && cur.dataset && cur.dataset.submenu && menu.contains(cur)) { e.preventDefault(); openSub(cur, true); return; }
         if (e.key === back && menu._s4parent) { e.preventDefault(); close(menu); return; }
-        if (e.key === 'ArrowDown') { e.preventDefault(); list[(i + 1) % list.length].focus(); }
-        else if (e.key === 'ArrowUp') { e.preventDefault(); list[(i - 1 + list.length) % list.length].focus(); }
-        else if (e.key === 'Home') { e.preventDefault(); list[0].focus(); }
-        else if (e.key === 'End') { e.preventDefault(); list[list.length - 1].focus(); }
+        var n = list.length, to = { ArrowDown: i + 1, ArrowUp: i - 1 + n, Home: 0, End: n - 1 }[e.key];
+        if (to != null) { e.preventDefault(); list[to % n].focus(); }
         else if (e.key === 'Escape') { e.preventDefault(); close(menu); }
         else if (e.key === 'Tab') { close(ancestors(menu).pop() || menu, false); }
         else if (e.key.length === 1 && /\S/.test(e.key)) {
@@ -11038,11 +11254,11 @@ S4.register('skeleton', function (scope) {
     d._s4prev = document.activeElement && document.activeElement !== document.body ? document.activeElement : null;   /* what had focus, for the way back */
     d._s4modeless = modeless(d);
     /* the attribute, not show(): show() would put the cursor in the panel's first field (decision 0049) */
-    if (d._s4modeless) { d.setAttribute('open', ''); d.setAttribute('aria-modal', 'false'); } else { d.removeAttribute('aria-modal'); d.showModal(); }
+    if (d._s4modeless) { d.setAttribute('open', ''); d.setAttribute('aria-modal', 'false'); } else { d.removeAttribute('aria-modal'); d.showModal(); S4.util.modal(); }
     mark(d);
     S4.transition.restore(d);
     var hung = place(d);
-    initialFocus(d).focus({ preventScroll: true });
+    (opts.focus || initialFocus(d)).focus({ preventScroll: true });   /* opts.focus: the palette's own box, when the person asked for it (palette.js): one move of the focus, not two */
     d._s4scrim = !d._s4modeless && !hung;
     if (d._s4scrim) S4.transition.scrim(d, true);
     var p = motion(d, true);
@@ -11203,9 +11419,9 @@ S4.register('skeleton', function (scope) {
        S4.commands (components/commands/): every command the app registered, unless palette: false; the same list
        feeds the menu bar, menus and shortcuts. S4.palette.register([...]) adds to it (the older name).
        [data-command="Label"] on any button or link                                        runs by clicking it (its data-shortcut is shown)
-       the app's navigation                                                                 "Go To Inbox", one per destination
+       the app's navigation                                                                 "Go to Inbox", one per destination
                                                                                             (left out when a command of that name opens it)
-     plus "Switch To Dark Mode" / "Light Mode" unless S4.palette.theme = false.
+     plus "Switch to Dark Mode" / "Light Mode" unless S4.palette.theme = false.
    - Type to filter (every word must match), Arrow keys move (Home, End, PageUp and PageDown too, when the box is empty or the
      focus is on the list), Enter runs, Escape closes; clearing the box (Escape, the cross) shows every command again.
    - S4.palette.open() / close(). Fires s4-open and s4-close on the dialog and s4-command { command } on document.
@@ -11222,7 +11438,7 @@ S4.register('skeleton', function (scope) {
     if (dlg) return;
     dlg = document.createElement('dialog'); dlg.className = 's4-dialog s4-palette'; dlg.setAttribute('aria-label', 'Command palette');
     dlg.innerHTML = '<div class="s4-search s4-palette-search" role="search"><span class="s4-icon" data-icon="search"></span>' +
-      '<input class="s4-search-input" type="search" placeholder="Search Or Run A Command" aria-label="Search or run a command" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="true" aria-controls="s4-palette-list"></div>' +
+      '<input class="s4-search-input" type="search" placeholder="Search or Run a Command" aria-label="Search or run a command" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="true" aria-controls="s4-palette-list"></div>' +
       '<ul class="s4-list s4-palette-list" id="s4-palette-list" role="listbox" aria-label="Commands"></ul>' +
       '<p class="s4-palette-empty" role="status" hidden>No matches. Try another word.</p>';
     document.body.appendChild(dlg);
@@ -11264,11 +11480,11 @@ S4.register('skeleton', function (scope) {
     if (nav) nav.querySelectorAll('.s4-nav-item').forEach(function (a) {
       var icon = a.querySelector('.s4-icon[data-icon]'), label = a.querySelector('.s4-nav-label'), name = label ? label.textContent.trim() : text(a);
       if (have[name.toLowerCase()] || have[('go to ' + name).toLowerCase()]) return;
-      out.push({ label: 'Go To ' + name, group: 'Go To', icon: icon ? icon.dataset.icon : '', el: a });
+      out.push({ label: 'Go to ' + name, group: 'Go To', icon: icon ? icon.dataset.icon : '', el: a });
     });
     if (S4.palette.theme !== false && S4.theme) {
       var dark = (S4.theme() || {}).mode === 'dark' || ((S4.theme() || {}).mode !== 'light' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
-      out.push({ label: dark ? 'Switch To Light Mode' : 'Switch To Dark Mode', group: 'Appearance', icon: dark ? 'light-mode' : 'dark-mode', keywords: 'theme appearance', run: function () { S4.theme({ mode: dark ? 'light' : 'dark' }); } });
+      out.push({ label: dark ? 'Switch to Light Mode' : 'Switch to Dark Mode', group: 'Appearance', icon: dark ? 'light-mode' : 'dark-mode', keywords: 'theme appearance', run: function () { S4.theme({ mode: dark ? 'light' : 'dark' }); } });
     }
     return out;
   }
@@ -11305,10 +11521,9 @@ S4.register('skeleton', function (scope) {
   function open(opts) {
     build(); if (dlg.open) return;
     render('');
-    S4.dialog.open(dlg, { from: opts && opts.from });
     /* you opened it by typing, or by pressing its search button: the cursor goes into the box. Still in the click's own
        turn, so a phone brings its keyboard up (it only does for a focus inside the person's gesture) */
-    if (opts && (opts.keyboard || opts.search)) input.focus({ preventScroll: true });
+    S4.dialog.open(dlg, { from: opts && opts.from, focus: opts && (opts.keyboard || opts.search) && input });
   }
   function close() { return dlg && dlg.open ? Promise.resolve(S4.dialog.close(dlg, '')) : Promise.resolve(); }
   S4.palette = {

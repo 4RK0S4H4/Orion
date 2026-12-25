@@ -54,11 +54,13 @@ networks and maps. Each is a library of its own; an app that needs one brings it
 - One drawing for each call, none while hidden, one when first shown. One style pass to measure a chart, whatever the number of labels.
 - A run with more points than the screen has pixels keeps the first, lowest, highest and last of each: 5,000 points are 54 elements and 7 to
   18 ms.
-- **Packs.** charts 8.2 -> 20.1 KB: it took over the forms the data pack drew, and grew by the four new ones, the time axis and the rules above. data 43.7 -> 35.2 KB.
-  A page with a chart and no table loads 20.1 KB for it instead of 51.9 (43.7 without the charts pack); a page with both, 55.3 instead of 51.9. Core and the site
-  bundle did not grow. The full bundle grew by 0.8 KB css and 7.2 KB js.
-- **Room for the data-table template** (170 KB, not raised): code and diffs left the data pack for `code` (4.8 KB), since a page with a table
-  rarely shows code; and the selection bar's stylesheet is in both packs that show one (`PACK_SHARED` in `scripts/build.mjs`: `data` and
+- **Packs.** (With round 148's shorter local names on both sides.) charts 7.6 -> 18.5 KB: it took over the forms the data pack drew, and grew by the four new ones, the time axis and the rules above. data 41.6 -> 34.1 KB.
+  A page with a chart and no table loads 18.5 KB for it instead of 49.3 (41.6 without the charts pack); a page with both, 52.6 instead of 49.3. Core and the site
+  bundle did not grow.
+- **The full bundle's limits did not move** (css 69.3, js 136.9). They grow only by a brand-new pack's own size (0099), and charts is a pack the full
+  bundle already held. It is 0.2 KB css and 6 KB js larger, in the room it had: the chart's css was trimmed, and shorter local names (0138) made room in the js.
+- **Room for the data-table template** (170 KB, not raised): code and diffs left the data pack for `code` (4.6 KB), since a page with a table
+  rarely shows code; and the selection bar's stylesheet and script are in both packs that show one (`PACK_SHARED` in `scripts/build.mjs`: `data` and
   `direct`), so a table no longer needs the direct pack for it.
 
 ## 6. Moving an app

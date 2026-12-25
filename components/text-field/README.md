@@ -59,7 +59,7 @@ disable) or set `select.value` / `selectedIndex` from script and the button and 
 
 **Accessibility:** native controls with real `<label for>`; supporting text is `aria-describedby`; errors set
 `aria-invalid`; focus (issues 62, 64): from the keyboard the focus ring (3dp, focus ring color, outside the box); after
-a tap or click a quiet accent hairline inside the box (core.js sets `data-s4-focus="pointer|key"` on `<html>`), never
+a tap or click a quiet accent hairline inside the box (core.js sets `data-s4-focus="pointer|key"` on `<html>`; `data-s4-input="key"` or `data-s4-input="pointer"` there is what the person last used), never
 both; the whole container is a click target;
 forced-colors mode draws real borders.
 

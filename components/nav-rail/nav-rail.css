@@ -127,9 +127,18 @@
     font-weight: var(--md-sys-typescale-emphasized-label-large-weight);
   }
   /* one filled action per screen (0070): while the view shows a filled action of its own, the rail's steps down to
-     elevated (neutral fill, on-surface; 0085); data-variant="elevated" keeps it there. */
-  .s4-app:has(.s4-content .s4-button[data-variant="filled"]:not([hidden], [hidden] *, dialog *, .s4-menu *, .s4-button-group *)) .s4-nav-rail .s4-fab:not([data-variant]),
-  :root:not([data-buttons]) .s4-app:has(.s4-content .s4-button:not([data-variant]):not([hidden], [hidden] *, dialog *, .s4-menu *, .s4-button-group *)) .s4-nav-rail .s4-fab:not([data-variant]),
+     elevated (neutral fill, on-surface; 0085); data-variant="elevated" keeps it there. The shell says so in --_app-step (a space:
+     then the colors after it hold; unset, they don't and the fallback does), handed to the rail alone (the shell's other parts are
+     told "initial"), so nothing else in the app is styled again when it changes (decision 0138) */
+  .s4-app:has(> .s4-nav-rail > .s4-fab:not([data-variant]), > .s4-nav-rail > * > .s4-fab:not([data-variant])):has(.s4-content .s4-button[data-variant="filled"]:not([hidden], [hidden] *, dialog *, .s4-menu *, .s4-button-group *)),
+  :root:not([data-buttons]) .s4-app:has(> .s4-nav-rail > .s4-fab:not([data-variant]), > .s4-nav-rail > * > .s4-fab:not([data-variant])):has(.s4-content .s4-button:not([data-variant]):not([hidden], [hidden] *, dialog *, .s4-menu *, .s4-button-group *)) { --_app-step: ; }
+  .s4-app > :not(.s4-nav-rail) { --_app-step: initial; }
+  .s4-nav-rail .s4-fab:not([data-variant]) {
+    --_step-bg: var(--_app-step) color-mix(in srgb, var(--md-sys-color-on-surface) 10%, var(--md-sys-color-surface-container-low));
+    --_step-fg: var(--_app-step) var(--md-sys-color-on-surface);
+    --_bg: var(--_step-bg, var(--md-sys-color-primary));
+    --_fg: var(--_step-fg, var(--md-sys-color-on-primary));
+  }
   .s4-nav-rail .s4-fab[data-variant="elevated"] {
     --_bg: color-mix(in srgb, var(--md-sys-color-on-surface) 10%, var(--md-sys-color-surface-container-low));
     --_fg: var(--md-sys-color-on-surface);
@@ -180,7 +189,7 @@
   .s4-nav-rail-items > .s4-nav-pill :is(s4-w1, s4-w2, s4-w3) { width: 100%; translate: none; }   /* as wide as the row */
   .s4-nav-rail-items > .s4-nav-pill s4-w1 { translate: var(--_w2); }
   /* the current destination is elsewhere (the footer's Settings): no highlight left behind in the list */
-  .s4-nav-rail-items:not(:has(.s4-nav-item[aria-current]:not([aria-current="false"]))) > .s4-nav-pill { opacity: 0; }
+  .s4-nav-rail-items > .s4-nav-pill[data-s4-none][data-s4-none] { opacity: 0; }   /* data-s4-none: nav-bar.js, with the pill it draws */
   /* its copies (0114) */
   .s4-nav-rail-items > .s4-nav-pill s4-w4 { left: calc(-1 * var(--_pad)); translate: 0 calc(-1 * var(--_wy)); }
   .s4-nav-rail-items > .s4-nav-pill s4-w4 > * { overflow: hidden; }

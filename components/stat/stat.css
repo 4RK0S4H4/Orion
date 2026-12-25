@@ -26,7 +26,7 @@
     letter-spacing: var(--md-sys-typescale-display-small-tracking);
     font-weight: var(--md-sys-typescale-emphasized-display-small-weight);
     font-variant-numeric: tabular-nums;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
   }
   .s4-stat[data-size="small"] .s4-stat-value {
     font-family: var(--md-sys-typescale-headline-small-font);

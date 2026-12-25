@@ -514,6 +514,20 @@ export function silentAudit() {
       const wg = fg ? ratio(over(fg, fill), fill) : 21;
       if (fill[3] >= 0.999 && wg < 7) out.rows.push(`the selected ${kind} "${name}" has its words only ${wg.toFixed(2)}:1 on its solid fill on glass (at least 7:1; decision 0125) in ${path(row)}`);
     }
+    /* everything with words in a picked row, not only its headline (decision 0141, GitHub #44: the palette's shortcut key was
+       1.29:1 on the picked row in light and 1.00:1 in dark): each piece of text 4.5:1 on what it is drawn on, its own fill over the row's */
+    if (!glassy || fill[3] >= 0.999) {
+      const told = new Set();
+      for (const el of row.querySelectorAll('*')) {
+        if (![...el.childNodes].some((n) => n.nodeType === 3 && n.nodeValue.trim()) || !shown(el) || el.closest('[aria-hidden="true"], .s4-visually-hidden, :disabled, [aria-disabled="true"], .s4-button-group, .s4-tabs, [data-s4-skip]')) continue;
+        const color = rgba(getComputedStyle(el).color), fills = []; if (!color || color[3] < 0.05) continue;
+        let known = true;
+        for (let n = el; n && n !== row; n = n.parentElement) { const c = getComputedStyle(n), f = rgba(c.backgroundColor); if (c.backgroundImage !== 'none' || +c.opacity < 0.99) known = false; if (f && f[3] > 0) { fills.push(f); if (f[3] >= 0.999) break; } }
+        if (!known) continue;
+        const on = fills.reverse().reduce((base, f) => over(f, base), glassy ? fill : seen), r = ratio(over(color, on), on), cls = '.' + (el.className || el.tagName.toLowerCase()).toString().split(' ')[0];
+        if (r < 4.5 && !told.has(cls)) { told.add(cls); out.rows.push(`"${el.textContent.trim().replace(/\s+/g, ' ').slice(0, 24)}" (${cls}) in the selected ${kind} "${name}" is only ${r.toFixed(2)}:1 on what it is drawn on (at least 4.5:1): what stands in a picked row reads in the pick's words, --md-sys-color-on-surface and --md-sys-color-on-surface-variant there (decision 0141) in ${path(row)}`); }
+      }
+    }
     const text = rgba(getComputedStyle(row.parentElement).color);   /* the text color around the row (on a tinted surface or a warm or cool gray, on-surface carries a little hue) */
     const hued = okChroma(under) > 0.003 || (text && okChroma(text) > 0.003);
     const b = glassy ? 21 : ratio(seen, under), w = !fg || glassy ? 21 : ratio(over(fg, seen), seen), wf = hued || row.closest('.s4-card, .s4-dialog, .s4-sheet, .s4-bottom-sheet, .s4-side-sheet, .s4-nav-rail') ? 4.5 : 7;

@@ -19,6 +19,11 @@
      window (it never scrolls as a whole, and Close stays in its corner), never on a website (its fluid type is sized by the
      window's width) */
   @media (hover: hover) { :where(html:has(> body > .s4-app:not([data-window]))) { scrollbar-gutter: stable; } }
+  /* what the keyboard, a link or a script brings into view comes to rest clear of the bars (decision 0141, WCAG 2.4.11); the
+     floating pieces at the bottom are app.js's, and so is data-s4-app: html:has(> body > .s4-app) here had the browser restyle
+     the app's whole shell on every change inside it (81 elements a tap instead of 19) */
+  :where([data-s4-app], .s4-app[data-window] > .s4-app-body) { scroll-padding-block: calc(var(--s4-size-top-app-bar) + env(safe-area-inset-top, 0px) + var(--s4-space-2)) calc(env(safe-area-inset-bottom, 0px) + var(--s4-space-2)); }
+  @media (width < 840px) { :where([data-s4-app]) { scroll-padding-block-end: calc(var(--s4-size-nav-bar) + env(safe-area-inset-bottom, 0px) + var(--s4-space-2)); } }
   .s4-app {
     container: s4-app / inline-size;
     display: grid;
@@ -32,7 +37,13 @@
   .s4-app > * { --s4-app-inset-bottom: env(safe-area-inset-bottom, 0px); }
   /* the shell knows it has a nav bar with no script (round 136): the :has() names its subject, the shell; the window class
      below adds the bar's height where the bar shows (a container query styles what the shell holds, never the shell) */
-  .s4-app:has(> .s4-nav-bar) { --_app-bar: var(--s4-size-nav-bar); }
+  .s4-app:has(> .s4-nav-bar) { --_app-bar: var(--s4-size-nav-bar); --_bar-end: var(--s4-space-6); }
+  /* the same for the rail, its action and a body with no top app bar (decision 0138): the shell and its body say it in a
+     property and what is inside reads it. ".s4-app:has(…) .s4-content" made any change anywhere in the app restyle every icon,
+     row and cell in it: a :has() on a container belongs in the rule's last part, so only the container is looked at again */
+  .s4-app:has(> .s4-nav-rail) { --_side: 0px; }
+  .s4-app:has(> .s4-nav-rail > .s4-fab, > .s4-nav-rail > * > .s4-fab) { --_pinned: none; }   /* as deep as it goes: a :has() that says how deep never walks the whole app */
+  .s4-app-body:has(> .s4-top-app-bar) { --_top: 0px; }
 
   .s4-app > .s4-nav-rail {
     grid-column: 1;
@@ -66,15 +77,13 @@
     max-inline-size: var(--s4-content-max, var(--s4-layout-content-max));
     margin-inline: auto;
     padding-block: 0 calc(var(--s4-space-6) + var(--s4-app-inset-bottom, env(safe-area-inset-bottom, 0px)));
-    padding-left: max(var(--_margin), env(safe-area-inset-left, 0px));
-    padding-right: max(var(--_margin), env(safe-area-inset-right, 0px));   /* the notch is physical: left and right, not start and end */
+    padding-left: max(var(--_margin), var(--_sl, env(safe-area-inset-left, 0px)));
+    padding-right: max(var(--_margin), var(--_sr, env(safe-area-inset-right, 0px)));   /* the notch is physical: left and right, not start and end */
   }
   /* in the flex column, auto margins would shrink the content to fit: give it the full width minus its margins */
   .s4-app-body > .s4-content { inline-size: calc(100% - 2 * var(--_margin)); }
   /* no top app bar: keep content below the status bar / notch */
-  .s4-app-body:not(:has(> .s4-top-app-bar)) > .s4-content {
-    padding-block-start: max(var(--s4-space-6), env(safe-area-inset-top, 0px));
-  }
+  .s4-app-body > .s4-content { padding-block-start: var(--_top, max(var(--s4-space-6), env(safe-area-inset-top, 0px))); }
 
   /* ---------- window size classes ---------- */
   /* compact and medium (< 840): nav bar at the bottom, rail hidden */
@@ -85,7 +94,7 @@
     /* no script and no :has() whose subject is every child (one ending in * made any :has() change restyle the whole app,
        GitHub #34): every part reads the shell's --_app-bar, 0 without a bar */
     .s4-app > * { --s4-app-inset-bottom: calc(var(--_app-bar, 0px) + env(safe-area-inset-bottom, 0px)); }
-    .s4-app:has(> .s4-nav-bar) .s4-content { padding-block-end: var(--s4-space-6); }
+    .s4-content { padding-block-end: var(--_bar-end, calc(var(--s4-space-6) + var(--s4-app-inset-bottom, env(safe-area-inset-bottom, 0px)))); }
   }
   /* medium and up: 24 margins */
   @container s4-app (width >= 600px) {
@@ -99,9 +108,20 @@
   /* expanded (>= 840): rail at the left, nav bar hidden; the rail takes the left safe area */
   @container s4-app (width >= 840px) {
     .s4-app > .s4-nav-bar { display: none; }
-    .s4-app:has(> .s4-nav-rail) .s4-content { padding-inline-start: var(--_margin); }
+    .s4-content { --_sl: var(--_side); }   /* unset without a rail: the content clears the notch itself */
+    .s4-content:dir(rtl) { --_sl: initial; --_sr: var(--_side); }
     /* a FAB in the rail's slot replaces the views' pinned FABs, which would otherwise float over content */
-    .s4-app:has(> .s4-nav-rail .s4-fab) .s4-view .s4-fab[data-fixed] { display: none; }
+    .s4-app .s4-view .s4-fab[data-fixed] { display: var(--_pinned, inline-flex); }
+  }
+
+  /* a window as short as a page at 400% zoom (320 by 256): the bars scroll away with the page, or they would take most of it
+     (decision 0141, WCAG 1.4.10). A phone on its side is taller than this and keeps them */
+  @media (height < 360px) {
+    .s4-app[class] > .s4-nav-bar, .s4-app .s4-top-app-bar { position: relative; inset-block: auto; }
+    .s4-app[class]:has(> .s4-nav-bar) { --_app-bar: 0px; }
+    .s4-app[data-window][class] { block-size: auto; min-block-size: 100dvh; overflow: visible; }
+    .s4-app[data-window][class] > .s4-app-body { overflow: visible; }
+    [data-s4-app] { scroll-padding-block: var(--s4-space-2); }
   }
 
   /* ---------- views: sibling destinations switched by app.js with the shared axis pattern ---------- */

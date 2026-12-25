@@ -36,6 +36,10 @@ runs one check again and again (four at a time loads the runner like the suite's
 5. **`npm run test:back`** (`tests/back.mjs`): Back from a page (the browser's Back and the top bar's) restores the
    view's scroll and returns focus to the opener, in the editor, the calendar and the Showcase, at 390 and a short desktop window.
 
+5a. **`npm run test:navigate`** (`tests/navigate.mjs`, 40 s): the last call wins (decision 0141). Random sequences of real clicks on the
+   navigation, `S4.app.go`, `S4.pages.open` (also in the same tick), Back in the bar, in code and in the browser, 0 to 300 ms apart, with and without
+   reduced motion; once settled the screen, title, highlight, address and focus agree. `--seed=N` runs one again.
+
 5b. **`npm run test:regress`** (`tests/regress.mjs`, a few seconds): `S4.table(...).setRows` with a shorter list after a row was current must not throw and must keep or clamp the current row; Back asked for and then `S4.app.go` before the popstate must leave exactly one view showing.
 
 6. **`npm run test:upgrade`** (`tests/upgrade.mjs`, decision 0075, a few seconds): a fixture app written against Orion 1.0.0
@@ -111,5 +115,12 @@ time and why elements were restyled); `SPEED_ROOT=<another checkout>` measures t
 on one machine). Interactions marked `info` are measured beside the rest and never held to a budget: Orion 1.3.0 under the
 app stand-in (the release the app ships), and the desktop rail toggle with and without decision 0115's title padding. CI runs
 it as the `speed` job, which the `pages` and `browsers` aggregates wait on.
+
+**`npm run test:desktop`** (`tests/desktop-speed.mjs`, decision 0138, about ten minutes, Chromium only): a made-up app of 8,300
+elements (`tests/fixtures/bench-desktop.html`) at 1440 by 900. For 15 actions (open a row, another screen, the palette, typing,
+arrows through a table, a tick, a wheel, a resize, dark on…) it counts elements styled again, style passes and forced layouts,
+and fails one over its budget (`BUDGET`). The counts hold on any machine. The page with `?bad` must go over. `--time` adds times at
+full speed and 4x slower, never held to a budget; `--why=<text>` says which elements were styled and for what;
+`--only`, `--repeats`, `--report` and `SPEED_ROOT` as above. CI runs it in the `speed` job.
 
 When a component gains a new kind of interaction, teach `use()` in `suite.mjs` to exercise it.

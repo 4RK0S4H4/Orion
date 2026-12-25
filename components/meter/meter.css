@@ -80,7 +80,6 @@
   .s4-meter-track {
     position: relative;
     container-type: inline-size;   /* fills measure their steps against the track (cqi) */
-    box-sizing: border-box;
     block-size: var(--_h);
     border-radius: var(--_r);
   }
@@ -100,7 +99,6 @@
     inline-size: calc((100% - 2 * var(--_inset)) * var(--value) / 100);
     min-inline-size: calc(var(--_h) - 2 * var(--_inset));   /* a little is still a dot, never nothing */
     max-inline-size: calc(100% - 2 * var(--_inset));
-    box-sizing: border-box;
     border-radius: max(0px, calc(var(--_r) - var(--_inset)));   /* concentric with the track (decision 0052) */
     background: var(--_fill);
   }
@@ -135,15 +133,12 @@
   .s4-meter[data-steps] .s4-meter-track::before,
   .s4-meter[data-steps] .s4-meter-fill {
     --_period: calc((100cqi + var(--_seam)) / var(--_steps));
-    -webkit-mask-image: repeating-linear-gradient(90deg, var(--md-sys-color-on-surface) 0 calc(var(--_period) - var(--_seam)), transparent 0 var(--_period));
     mask-image: repeating-linear-gradient(90deg, var(--md-sys-color-on-surface) 0 calc(var(--_period) - var(--_seam)), transparent 0 var(--_period));
-    -webkit-mask-size: calc(100cqi + var(--_seam)) 100%;
     mask-size: calc(100cqi + var(--_seam)) 100%;
-    -webkit-mask-repeat: no-repeat;
     mask-repeat: no-repeat;
   }
-  .s4-meter[data-steps] .s4-meter-fill { -webkit-mask-position: calc(var(--from) * -1cqi) 0; mask-position: calc(var(--from) * -1cqi) 0; }
-  .s4-meter[data-steps] .s4-meter-fill:dir(rtl) { -webkit-mask-position: calc((100 - var(--from) - var(--value)) * -1cqi) 0; mask-position: calc((100 - var(--from) - var(--value)) * -1cqi) 0; }
+  .s4-meter[data-steps] .s4-meter-fill { mask-position: calc(var(--from) * -1cqi) 0; }
+  .s4-meter[data-steps] .s4-meter-fill:dir(rtl) { mask-position: calc((100 - var(--from) - var(--value)) * -1cqi) 0; }
 
   /* a target, a limit or "now": a short line across the track */
   .s4-meter-mark {

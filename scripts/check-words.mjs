@@ -7,6 +7,7 @@ import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { join, relative, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SMALL, caseProblems as titleCase } from '../skill/orion/scripts/titlecase.mjs';
+import { stripComments } from './packs.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* phrase -> what is true now */
@@ -143,8 +144,24 @@ const CASE_BAD = [['Done so far', true], ['Add To a List', true], ['Parts Of A W
 const CASE_OK = [['Catch Up on Mail', true], ['Title, A to Z', true], ['Sort Z to A', true], ['Sign In and Sign Up', true], ['Continue to Payment', true], ['What It Runs On', true], ['Set Up Your Bar', false], ['No Letters Yet', true], ['Where should we send the tickets?', true], ['I approve this payment', false]];
 for (const [t, h] of CASE_BAD) if (!caseProblems(t, h).length) { console.log(`check-words self-test: Title Case misses "${t}"`); process.exit(1); }
 for (const [t, h] of CASE_OK) if (caseProblems(t, h).length) { console.log(`check-words self-test: Title Case flags "${t}"`); process.exit(1); }
-const casePages = walk(join(root, 'components'), (p) => /components\/([^/]+)\/\1\.html$/.test(p) || /components\/index\.html$/.test(p));
-for (const f of casePages) for (const [text, heading] of labelsIn(readFileSync(f, 'utf8'))) for (const why of caseProblems(text, heading)) { hits++; console.log(`${relative(root, f)}: "${text}": ${why} (writing.md, decision 0120)`); }
+/* the words Orion's own scripts write (a placeholder, a menu label, a tooltip: GitHub #44's palette said "Search Or Run A
+   Command"): every string in a component's script, its text and its attributes, small words only (a string can be a sentence) */
+function labelsInScript(js) {
+  const out = [];
+  for (const m of stripComments(js).matchAll(/'((?:[^'\\\n]|\\.)*)'|"((?:[^"\\\n]|\\.)*)"/g)) for (const t of (m[1] ?? m[2]).split(/<[^<>]*?(?:placeholder|aria-label|data-tooltip|title)="|<[^<>]*>|["<>]/)) out.push([t.trim(), false]);
+  return out;
+}
+{ const said = labelsInScript(`/* 'Not A Label' */ x = '<input type="search" placeholder="Search Or Run A Command" aria-label="Search or run a command">';`).filter(([t]) => caseProblems(t, false).length).map((x) => x[0]);
+  if (said.join() !== 'Search Or Run A Command') { console.log(`check-words self-test: the words a script writes: found ${JSON.stringify(said)}`); process.exit(1); } }
+const casePages = walk(join(root, 'components'), (p) => /components\/([^/]+)\/\1\.html$/.test(p) || /components\/(index|base\/themes)\.html$/.test(p));
+const appPages = ['templates', 'demo', 'examples'].flatMap((d) => walk(join(root, d), (p) => p.endsWith('.html')));   /* pages with names of their own: small words only */
+const caseScripts = [...walk(join(root, 'components'), (p) => /components\/[^/]+\/[a-z0-9-]+\.js$/.test(p) && !/components\/assets\//.test(p)), ...walk(join(root, 'demo'), (p) => /demo\/(?!orion|icons|m3color)[a-z0-9-]+\.js$/.test(p))];
+const labels = [...casePages.map((f) => [f, labelsIn]), ...appPages.map((f) => [f, (x) => [...labelsIn(x), ...[...x.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)].flatMap((m) => labelsInScript(m[1]))].map(([t]) => [t, false])]), ...caseScripts.map((f) => [f, labelsInScript])];
+const NAMES = ['Paper Moon Over Leith', 'Day Out to Gull Rock'];   /* a photo and an outing in the templates; "The" is in names there too (Quests / The Lighthouse) */
+for (const [f, read] of labels) for (const [text, heading] of read(readFileSync(f, 'utf8'))) for (const why of caseProblems(text, heading)) {
+  if (appPages.includes(f) && (/^"The"/.test(why) || NAMES.includes(text))) continue;
+  hits++; console.log(`${relative(root, f)}: "${text}": ${why} (writing.md, decision 0120)`);
+}
 
 if (hits) { console.log(`\n${hits} banned phrase(s) or labels not in Title Case: fix the text (decisions and history are exempt).`); process.exit(1); }
 console.log(`Words: ${identityFiles.length} files, no banned phrases.`);

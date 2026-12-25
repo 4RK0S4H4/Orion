@@ -86,7 +86,7 @@
     align-items: center;
     gap: var(--s4-space-2);
     min-block-size: var(--s4-size-touch-target);
-    min-inline-size: 0;
+    min-inline-size: var(--s4-size-touch-target);   /* a short name is still a whole target (decision 0141) */
     max-inline-size: 100%;               /* the bar wraps before it squeezes: the name keeps its whole width until it is alone on its line (issue 78), and only then does a word wider than the screen break */
     margin-inline-end: auto;
     color: var(--md-sys-color-on-surface);
@@ -131,8 +131,7 @@
   }
   /* one filled selection per screen (decision 0066): on a docs page the sidebar's page wears the fill; the header's
      section and "On This Page" say where you are more quietly: a neutral fill and the content color, heavier text */
-  .s4-toc .s4-button[data-variant="text"]:is([aria-current]:not([aria-current="false"])),
-  :where(body:has(.s4-docs-nav)) .s4-site-nav .s4-button[data-variant="text"]:is([aria-current]:not([aria-current="false"])) {
+  :is(.s4-toc.s4-toc, :where(.s4-site-header:has(~ .s4-docs-nav, ~ * .s4-docs-nav)) .s4-site-nav) [aria-current][data-variant="text"]:not([aria-current="false"]) {   /* no class at its end: an app's :has() would look at every button again (0138) */
     --_bg: var(--md-sys-color-surface-container-high);
     --_fg: var(--md-sys-color-on-surface);
     --_weight: var(--md-sys-typescale-emphasized-label-large-weight);
@@ -1018,7 +1017,8 @@
   @media (width < 840px) {
     /* on a phone the menu and the docs sidebar are floating glass panels. site.js sets --_below as it opens one: the bottom
        of the header or of the button that opened it, whichever is lower, so a panel never covers the header, its own
-       button or an announcement above them; it stops short of the home indicator and the sides' safe areas (issue #32) */
+       button or an announcement above them (from a button low on the screen it opens upwards, and --_below counts from the
+       bottom); it stops short of the home indicator and the sides' safe areas (issue #32) */
     :is(.s4-site-menu, .s4-docs-nav) {
       position: fixed;
       inset-block-start: calc(var(--_below, var(--s4-size-top-app-bar)) + var(--s4-space-1));

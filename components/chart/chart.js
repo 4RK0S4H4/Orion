@@ -18,6 +18,8 @@
   function warn(el, text) { if (el._s4said !== text) console.warn('S4 chart' + (el.id ? ' #' + el.id : '') + ': ' + text); el._s4said = text; }
 
   /* ---------- small parts ---------- */
+  /* where a number stands on its point, in % of its own size */
+  var AT = { top: [-50, -100], end: [0, -50], before: [-100, -50], middle: [-50, -50], centre: [-50, -78], under: [-50, 30] };
   function svgEl(tag, attrs, parent) { var e = document.createElementNS(NS, tag); for (var k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
   function h(tag, cls, text, parent) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; }
   function own(el, cls) { return el.querySelector(':scope > .' + cls); }
@@ -97,7 +99,8 @@
      digits take the width the page gave them. */
   var FACES = ['s4-chart-axis', 's4-chart-name', 's4-chart-value'], pens = {}, ctx = null;
   function ruler(el) {
-    var box = svgEl('svg', { class: 's4-chart-probe', 'aria-hidden': 'true' }, el), T = FACES.map(function (c) { var t = svgEl('text', { class: c }, box); t.textContent = '0000000000'; return t; });
+    var box = svgEl('svg', { class: 's4-chart-probe', 'aria-hidden': 'true', width: 0, height: 0 }, el), T = FACES.map(function (c) { var t = svgEl('text', { class: c }, box); t.textContent = '0000000000'; return t; });
+    box.style.cssText = 'position:absolute;visibility:hidden';
     var elW = el.clientWidth, css = getComputedStyle(el); if (!elW && ro) { box.remove(); return null; }   /* in a hidden screen */
     var P = T.map(function (t) {
       var cs = getComputedStyle(t), font = cs.fontStyle + ' ' + cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily, gap = parseFloat(cs.letterSpacing) || 0, digit = t.getComputedTextLength() / 10 || parseFloat(cs.fontSize) * 0.64, k = font + gap + '/' + digit;
@@ -382,12 +385,12 @@
     var frame = svgEl('g', {}), grid = svgEl('g', {}, frame), marks = svgEl('g', { class: 's4-chart-marks' }, frame), lone = svgEl('g', {}, frame), over = svgEl('g', { class: 's4-chart-over' }, frame), hot = svgEl('g', {}, frame), hits = [];
     var mirror = function (x) { return rtl ? W - x : x; };
     var text = function (x, y, s, anchor, cls, to) { var e = svgEl('text', { x: r1(x), y: r1(y), 'text-anchor': anchor || 'middle', class: cls || 's4-chart-axis' }, to || grid); e.textContent = s; return e; };
-    var stroke = function (d, cls, to) { return svgEl('path', { d: d, class: 's4-chart-' + cls }, to || grid); };
-    var path = function (d, cls, ci, to) { if (d) svgEl('path', { d: d, class: cls, 'data-s': ci + 1 }, to || marks); };
+    var stroke = function (d, cls, to) { return svgEl('path', { d: d, class: 's4-chart-' + cls, fill: 'none' }, to || grid); };
+    var path = function (d, cls, ci, to) { if (d) svgEl('path', { d: d, class: cls, fill: 'none', 'data-s': ci + 1 }, to || marks); };
     var axisText = function (items, y) { items.forEach(function (it) { text(it.at, y, it.s); if (it.sub) text(it.subAt, y + 14, it.sub); }); };
     var figure = function (k, x, y, s, at, big) {   /* a number over the chart, in HTML so it can roll */
       var e = h('span', 's4-chart-num', null, box); e.setAttribute('data-at', at); e.setAttribute('aria-hidden', 'true'); if (big) e.setAttribute('data-big', '');
-      e.style.left = r1(mirror(x)) + 'px'; e.style.top = r1(y) + 'px'; news[k] = s;
+      var by = AT[at]; e.style.cssText = 'left:' + r1(mirror(x)) + 'px;top:' + r1(y) + 'px;translate:' + (rtl ? -100 - by[0] : by[0]) + '% ' + by[1] + '%'; news[k] = s;
       if (roll && nums[k] != null && nums[k] !== s) { e.textContent = nums[k]; rolls.push([e, s]); } else e.textContent = s;
     };
     var words = [], values = S.map(function (s) { return s.values.filter(known); }), any = type === 'scatter' || values.some(function (v) { return v.length; });
@@ -409,7 +412,6 @@
       H = Math.min(W, RING);
       var R = H / 2 - sw / 2 - 1, cx = W / 2, cy = H / 2, at = -90, trim = live > 1 ? (sw / 2 + 1) / R * 180 / Math.PI : 0;
       var P = function (a) { var t = a * Math.PI / 180; return r1(cx + R * Math.cos(t)) + ' ' + r1(cy + R * Math.sin(t)); }, ring = 'M' + cx + ' ' + r1(cy - R) + 'a' + R + ' ' + R + ' 0 1 1 -0.01 0Z';
-      stroke(ring, 'track');
       marks.style.transformOrigin = cx + 'px ' + cy + 'px';
       var share = function (p) { return p.v == null ? '' : m.pct(p.v / (sum || 1)); }; m.pct = numbers(m.lang, 'percent'); var pct0 = m.pct; m.pct = function (v) { return pct0(Math.round(v * 100) / 100); };
       parts.forEach(function (p) {
@@ -653,7 +655,7 @@
       var level = function (x) { return hi === lo ? 4 : Math.min(4, Math.floor((x - lo) / (hi - lo) * 5)); }, round = w > 9 ? 2 : 0, cell = function (si, i, grow) { var in0 = gap / 2 + round - grow; return 'M' + r1(left + i * w + in0) + ' ' + r1(si * ch + in0) + 'h' + r1(w - 2 * in0) + 'v' + r1(ch - 2 * in0) + 'h' + r1(2 * in0 - w) + 'Z'; };   /* a square box: its stroke, in its own color, rounds it */
       var bins = ['', '', '', '', ''];
       S.forEach(function (s, si) { if (s.name) text(left - 8, si * ch + ch / 2 + 4, s.name, 'end'); s.values.forEach(function (x, i) { if (x != null) bins[level(x)] += cell(si, i, 0); hits.push({ si: si, i: i, v: x, ax: left + (i + 0.5) * w, ay: (si + 0.5) * ch, head: (s.name ? s.name + ' · ' : '') + m.text(i), rows: function () { return [{ value: fmt(x) }]; }, hot: function () { if (x != null) { stroke(cell(si, i, 1.5), 'cell', hot).setAttribute('data-on', ''); stroke(cell(si, i, 0), 'cell', hot).setAttribute('data-l', level(x)); } } }); }); });
-      bins.forEach(function (d, l) { if (d) stroke(d, 'cell', marks).setAttribute('data-l', l); });
+      bins.forEach(function (d, l) { if (d) stroke(d, 'cell', marks).setAttribute('data-s', 'l' + l); });
       marks.setAttribute('data-still', ''); if (round) svg.setAttribute('data-round', '');
       var place = function (i) { return left + (i + 0.5) * w; }, items = m.t ? timeAxis(m.t, function (t) { return place(m.t.indexOf(t)); }, tw, W, m.lang, 2) : thinned(count, function (i) { return { x: place(i), s: m.text(i) }; }, tw, W);
       axisText(items, bottom + 16);

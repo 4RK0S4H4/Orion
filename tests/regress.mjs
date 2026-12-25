@@ -24,7 +24,9 @@
      round 143 a new speaker keeps its room after an app element between bubbles; a signup that is also a .s4-form is one row;
              a control's shortcut hint is not shown where the pointer is a finger.
      round 150 (GitHub #43, decision 0140) fitting a column, and its first width, measure what cell() draws, not the raw value.
-   Usage: node tests/regress.mjs [--browser=chromium|webkit] */
+     round 151 (decision 0141, GitHub #44, #47, #48, #49 and the 3.0 reviews) every word in a picked row; a clicked field's line and
+             a question's answers with a red accent; window controls; a menu's checkbox item; and the rest of that round's faults.
+   Usage: node tests/regress.mjs [--browser=chromium|webkit] [--from=151 (skips the rounds before it)] [--root=dir (another copy of Orion)] */
 import { readFileSync, existsSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
@@ -32,7 +34,8 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join, extname, resolve } from 'node:path';
 import * as Q from '../skill/orion/scripts/quiet.mjs';   /* waits on the page's own state, not fixed sleeps (issue #30) */
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+const root = resolve((process.argv.find((a) => a.startsWith('--root=')) || '').slice(7) || join(dirname(fileURLToPath(import.meta.url)), '..'));
+const FROM = process.argv.includes('--from=151');
 const browserName = (process.argv.find((a) => a.startsWith('--browser=')) || '--browser=chromium').split('=')[1];
 let pw;
 try { pw = await import('playwright'); } catch { try { pw = createRequire(resolve('x.js'))('playwright'); } catch { pw = createRequire(import.meta.url)('playwright'); } }
@@ -49,7 +52,7 @@ const say = (ok, what) => { if (!ok) fails.push(what); console.log(`  ${ok ? 'âœ
 const browser = await pw[browserName].launch();
 
 /* ---- table: a column is as wide as what its cells show (GitHub #43) ---- */
-{
+if (!FROM) {
   console.log('table: fitting measures what cell() draws');
   const page = await (await browser.newContext({ viewport: { width: 1280, height: 800 } })).newPage();
   const errs = []; page.on('pageerror', (e) => errs.push(e.message));
@@ -78,7 +81,7 @@ const browser = await pw[browserName].launch();
     view.innerHTML = '<div class="s4-table-wrap" style="inline-size:900px"><table class="s4-table" id="t43h" data-resizable aria-label="Hidden Invoices"><thead><tr><th data-field="name" data-primary>Name</th><th data-field="state">State</th></tr></thead><tbody></tbody></table></div>';
     document.querySelector('main, body').prepend(view);
     const el = document.getElementById('t43h'), t = S4.table(el, { cell: { state: (v) => '<span class="s4-status" data-tone="success">' + (v === 'a' ? 'Waiting for Approval' : 'Paid') + '</span>' } });
-    t.setRows(Array.from({ length: 60 }, (_, i) => ({ id: i, name: 'Vendor ' + i, state: i % 2 ? 'a' : 'b' })));
+    t.setRows(Array.from({ length: 60 }, (_, i) => ({ id: i, name: 'Vendor ' + i, state: i % 2 ? 'a' : 'b' }))).now();
     const left = document.querySelectorAll('body table[data-s4-skip]').length; view.hidden = false; await new Promise((r) => setTimeout(r, 200));
     const w = S4.tableColumns(el).col('state').width; S4.tableColumns(el).fit('state');
     return { w, fitted: S4.tableColumns(el).col('state').width, left };
@@ -89,7 +92,7 @@ const browser = await pw[browserName].launch();
 }
 
 /* ---- table: setRows with a shorter list ---- */
-{
+if (!FROM) {
   console.log('table: setRows with a shorter list after a row was current');
   const page = await (await browser.newContext({ viewport: { width: 1280, height: 800 } })).newPage();
   const errs = []; page.on('pageerror', (e) => errs.push(e.message));
@@ -117,8 +120,48 @@ const browser = await pw[browserName].launch();
   say(errs.length === 0, `no page errors ${errs.join('; ')}`);
 }
 
-/* ---- views: popstate after S4.app.go ---- */
+/* ---- table: changes made together draw once (GitHub #56); a scroll never measures the rows it has just written (#55) ---- */
 {
+  console.log('table: one draw for changes made together, no measuring of rows just written');
+  const page = await (await browser.newContext({ viewport: { width: 1280, height: 800 } })).newPage();
+  await Q.arm(page); await page.goto(`${ORIGIN}/components/table/table.html`, { waitUntil: 'load' });
+  await Q.quiet(page);
+  const r = await page.evaluate(async () => {
+    const el = document.getElementById('specimens'), t = S4.table(el), out = {}, frame = () => new Promise((f) => requestAnimationFrame(() => setTimeout(f)));
+    const mk = (n) => Array.from({ length: n }, (_, i) => ({ id: i + 1, catalogue: 'NH-' + i, taxon: 'T' + i, family: 'F' + i % 3, collector: 'C '.repeat(1 + i % 40), year: 1900, status: 'In Store', count: 1, drawer: 'D' }));
+    let views = 0, shown = null; const hear = (e) => { if (e.detail.type === 'view') { views++; shown = e.detail.count; } }; el.addEventListener('s4-change', hear);
+    t.group(null); t.sort(null); await frame(); views = 0;
+    const rows = mk(400); t.setRows(rows); t.filter((x) => x.id <= 100); t.group(null); t.sort('year', 'ascending');
+    out.atOnce = views; await frame(); out.views = views; out.shown = shown;
+    views = 0; t.group(null); await frame(); out.again = views;
+    views = 0; t.group('family'); await frame(); t.group('family'); await frame(); out.same = views; t.group(null); await frame();
+    /* what an app reads right after a call is the new state: the view, the drawn rows, and the page itself after now() */
+    t.filter((x) => x.id > 398); out.read = t.view.length; t.filter((x) => x.id === 7); if (t.now) t.now(); out.dom = el.querySelectorAll('tbody tr[data-id]').length;
+    t.filter(null); await frame(); await frame(); await frame();
+    /* #55: a row read in the same frame that put it in the page makes the browser lay the page out for it */
+    let now = 0, bad = 0, on = true; (function tick() { now++; if (on) requestAnimationFrame(tick); })();
+    const put = Node.prototype.insertBefore, box = Element.prototype.getBoundingClientRect;
+    Node.prototype.insertBefore = function (n) { if (n.tagName === 'TR') n.__at = now; return put.apply(this, arguments); };
+    Element.prototype.getBoundingClientRect = function () { if (this.tagName === 'TR' && this.__at === now) bad++; return box.apply(this, arguments); };
+    const wrap = el.closest('.s4-table-wrap'), first = el.querySelector('tbody tr[data-id]').dataset.id;
+    for (let i = 0; i < 12; i++) { wrap.scrollTop += 200; await frame(); await frame(); }
+    out.moved = el.querySelector('tbody tr[data-id]').dataset.id !== first; out.bad = bad;
+    on = false; Node.prototype.insertBefore = put; Element.prototype.getBoundingClientRect = box;
+    /* and the heights are still learnt: the last row ends where the scroller does */
+    wrap.scrollTop = 1e7; for (let i = 0; i < 5; i++) await frame(); wrap.scrollTop = 1e7; for (let i = 0; i < 5; i++) await frame();
+    const last = [...el.querySelectorAll('tbody tr[data-id]')].pop(); out.last = +last.dataset.id;
+    el.removeEventListener('s4-change', hear); return out;
+  });
+  say(r.views === 1 && r.shown === 100, `setRows, filter, group and sort together draw once (${r.views} draws, ${r.shown} rows)`);
+  say(r.again === 0 && r.same === 1, `grouping by what it is grouped by already draws nothing (${r.again}, ${r.same})`);
+  say(r.read === 2 && r.dom === 1, `the view is right as soon as it is read (${r.read}), the page after now() (${r.dom})`);
+  say(r.moved && r.bad === 0, `scrolling never measures a row in the frame that wrote it (${r.bad} reads)`);
+  say(r.last === 400, `the scroller ends on the last row (${r.last})`);
+  await page.context().close();
+}
+
+/* ---- views: popstate after S4.app.go ---- */
+if (!FROM) {
   console.log('views: Back asked for, then S4.app.go before the popstate');
   const page = await (await browser.newContext({ viewport: { width: 1280, height: 800 } })).newPage();
   const errs = []; page.on('pageerror', (e) => errs.push(e.message));
@@ -152,7 +195,7 @@ const browser = await pw[browserName].launch();
 }
 
 /* ---- from-app reports (GitHub #18 to #23, round 116) ---- */
-{
+if (!FROM) {
   console.log('from-app: checkbox and radio inputs, the top app bar, neutral toggles, fields without orion.js, a card holding a row');
   const page = await (await browser.newContext({ viewport: { width: 1280, height: 800 } })).newPage();
   const errs = []; page.on('pageerror', (e) => errs.push(e.message));
@@ -184,15 +227,16 @@ const browser = await pw[browserName].launch();
   say(bar.barfill === bar.fill, `a filled button in the bar keeps its on-color (${bar.barfill}, elsewhere ${bar.fill})`);
   say(bar.back === bar.icon && bar.title === await color('var(--md-sys-color-on-surface)'), `the bar's icon button and title are as before (${bar.back}, ${bar.title})`);
 
-  /* #21: a neutral tonal toggle stays neutral; the neutral filled one is the inverted pill (0105, 0111); an accent toggle is unchanged */
+  /* #21: a neutral tonal toggle stays neutral; the neutral filled one is the inverted pill (0105, 0111); in Mono an
+     accent toggle is too since decision 0141 (with a seed it keeps its own colors: round 151's block below) */
   await load(doc(`<button class="s4-button" data-variant="tonal" data-color="neutral" aria-pressed="true" type="button" id="np">JE</button>
     <button class="s4-button" data-variant="tonal" data-color="neutral" aria-pressed="false" type="button" id="nu">Pay</button>
     <button class="s4-button" data-color="neutral" aria-pressed="true" type="button" id="fp">JE</button>
     <button class="s4-button" data-variant="tonal" aria-pressed="true" type="button" id="ap">JE</button>`));
-  const bg = await page.evaluate(() => Object.fromEntries(['np', 'nu', 'fp', 'ap'].map((id) => [id, getComputedStyle(document.getElementById(id)).backgroundColor])));
-  const inv = await color('var(--md-sys-color-inverse-surface)'), hi = await color('var(--md-sys-color-surface-container-highest)'), sec = await color('var(--md-sys-color-secondary)');
+  const bg = await page.evaluate(() => Object.fromEntries(['np', 'nu', 'fp', 'ap'].map((id) => { const x = document.createElement('canvas').getContext('2d'); x.fillStyle = getComputedStyle(document.getElementById(id)).backgroundColor; x.fillRect(0, 0, 1, 1); return [id, `rgb(${[...x.getImageData(0, 0, 1, 1).data].slice(0, 3).join(', ')})`]; })));   /* as painted: a mixed color is written color(srgb â€¦) */
+  const inv = await color('var(--md-sys-color-inverse-surface)'), hi = await color('var(--md-sys-color-surface-container-highest)');
   say(bg.np === inv && bg.nu === hi, `a neutral tonal toggle: pressed the inverted neutral pill, unpressed the neutral fill (${bg.np}, ${bg.nu})`);
-  say(bg.fp === inv && bg.ap === sec, `the neutral filled toggle (inverted pill) and the accent tonal toggle (secondary) are as before (${bg.fp}, ${bg.ap})`);
+  say(bg.fp === inv && bg.ap === inv, `in Mono the neutral filled toggle and the tonal toggle are the inverted pill too (${bg.fp}, ${bg.ap}; decision 0141)`);
 
   /* #22: no orion.js; a click on the box's padding or the label's row focuses the control, one on the helper text does not */
   await load(doc(`<div class="s4-text-field" id="tf" style="inline-size: 320px"><label for="amt">Amount</label><input id="amt"><div class="s4-text-field-supporting" id="help">Up to 12 digits.</div></div>
@@ -224,7 +268,7 @@ const browser = await pw[browserName].launch();
   say(errs.length === 0, `no page errors ${errs.join('; ')}`);
 }
 
-{
+if (!FROM) {
   console.log('round 127: site theme buttons, button corners, rows');
   const lum = (c) => { const m = String(c).match(/[\d.]+/g).slice(0, 3).map(Number).map((x) => { x /= 255; return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }); return 0.2126 * m[0] + 0.7152 * m[1] + 0.0722 * m[2]; };
   for (const t of ['landing', 'blog', 'docs', 'pricing', 'site', 'settings']) {
@@ -264,7 +308,7 @@ const browser = await pw[browserName].launch();
 /* ---- round 131 (decision 0127): the minifier writes a spring's linear() easing without its evenly spaced stops; it is the
    same curve. Every spring token in tokens.css (as written) and in the site and core bundles (minified) is sampled at 161
    points of the same animation; the two must agree (to 1e-6, the precision of a computed opacity). ---- */
-{
+if (!FROM) {
   console.log('round 131: minified springs are the same curves');
   const read = (f) => Object.fromEntries([...readFileSync(join(root, f), 'utf8').matchAll(/(--[a-z0-9-]+):\s*(linear\([^)]*\))/g)].map((m) => [m[1], m[2]]));
   const src = read('tokens/tokens.css');
@@ -292,7 +336,7 @@ const browser = await pw[browserName].launch();
   }
   await ctx.close();
 }
-{
+if (!FROM) {
   /* round 132 (GitHub #38): the review's visual fixes, measured in the Showcase (demo) and the templates */
   console.log('round 132: stepper dot, presence dot, small icons, badge room, nav highlight room');
   const ratioOf = (a, b) => { const L = (c) => { const m = String(c).match(/[\d.]+/g).slice(0, 3).map(Number).map((x) => { x /= 255; return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }); return 0.2126 * m[0] + 0.7152 * m[1] + 0.0722 * m[2]; }; const x = L(a), y = L(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
@@ -351,7 +395,7 @@ const browser = await pw[browserName].launch();
   }
 }
 
-{
+if (!FROM) {
   /* round 136: the round-123 One Selection Language lab is a record of what the owner saw. Its question 1, option B, draws the
      tab indicator inverse with the tab labels' copies inside it; since round 130 the indicator is a moving window, and the
      copies sat at the window's corner, nowhere near the tabs. Each copy must sit on its tab, inside the window's holder, the
@@ -377,7 +421,7 @@ const browser = await pw[browserName].launch();
   }
 }
 
-{
+if (!FROM) {
   /* round 136: the app shell's bottom inset (what a FAB or a floating toolbar reads to clear the nav bar) is the bar's height
      with no script too: it was set only once nav-bar.js marked the shell (round 130). With and without JavaScript, at 390 the
      inset inside the app body is the bar's own height; at 1280 (the rail, no bar) it is 0. */
@@ -398,7 +442,7 @@ const browser = await pw[browserName].launch();
 }
 
 /* ---- Selection in Mono (decision 0130, GitHub #39) ---- */
-{
+if (!FROM) {
   console.log('Selection in Mono: where you are takes the mid gray, what you pick stays black; with a seed each part keeps its role');
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } }), page = await ctx.newPage();
   const errs = []; page.on('pageerror', (e) => errs.push(e.message));
@@ -440,7 +484,7 @@ const browser = await pw[browserName].launch();
 }
 
 /* ---- round 140 (decision 0133, GitHub #40 item 4): gaps five app builds hit in the runtime ---- */
-{
+if (!FROM) {
   console.log('round 140: S4.ready, the split\'s title and fill, states.load, one choice across chip sets, picking a day, the site pane');
   const head = `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Gaps</title><link rel="stylesheet" href="${ORIGIN}/components/orion.css"></head><body>`;
   const tail = `<script src="${ORIGIN}/components/assets/icons.js"></script><script src="${ORIGIN}/components/orion.js"></script>`;
@@ -582,16 +626,18 @@ const browser = await pw[browserName].launch();
     const st = await page.evaluate(() => { const d = (id, x) => document.querySelector('#' + id + ' [data-date="' + x + '"]'); return { before: d('pick', '2026-12-04').getAttribute('aria-disabled'), xmas: d('pick', '2026-12-25').getAttribute('aria-disabled'), sunday: d('pick', '2026-12-06').getAttribute('aria-disabled'), open: d('pick', '2026-12-08').getAttribute('aria-disabled'), prev: document.querySelector('#pick [data-month-step="-1"]').disabled, next: document.querySelector('#pick [data-month-step="1"]').disabled, plain: [...document.querySelectorAll('#read [aria-disabled]')].length }; });
     say(st.before === 'true' && st.xmas === 'true' && st.sunday === 'true' && st.open === null, `days before data-min, a listed date and Sundays are disabled, others not (${JSON.stringify(st)})`);
     say(st.prev && !st.next && st.plain === 0, 'paging stops at data-min\'s month; a month without these attributes disables nothing');
+    const todayBg = () => page.evaluate(() => { document.getAnimations().forEach((a) => a.finish()); return getComputedStyle(document.querySelector('#pick [data-today]'), '::after').backgroundColor; }), today = await todayBg();   /* with nothing picked yet */
     const events = await page.evaluate(() => { window.__sel = []; document.getElementById('pick').addEventListener('s4-select', (e) => window.__sel.push(e.detail.date)); return true; });
     await page.click('#pick [data-date="2026-12-08"]'); await page.click('#pick [data-date="2026-12-08"]'); await page.click('#pick [data-date="2026-12-25"]', { force: true });   /* Playwright waits on aria-disabled; a person can still tap it */
     const p = await page.evaluate(() => { document.getAnimations().forEach((a) => a.finish()); const b = document.querySelector('#pick [data-date="2026-12-08"]'); return { pressed: b.getAttribute('aria-pressed'), sel: window.__sel, xmas: document.querySelector('#pick [data-date="2026-12-25"]').getAttribute('aria-pressed'), disc: getComputedStyle(b, '::after').backgroundColor, fg: getComputedStyle(b).color }; });
     const inv = await role(page, 'var(--md-sys-color-inverse-surface)'), invOn = await role(page, 'var(--md-sys-color-inverse-on-surface)');
     say(p.pressed === 'true' && JSON.stringify(p.sel) === '["2026-12-08"]' && p.xmas === 'false', `a tapped day is picked and stays picked; a disabled day does nothing (${JSON.stringify(p.sel)})`);
     say(p.disc === inv && p.fg === invOn, `the picked day is the inverted neutral (${p.disc} on ${p.fg}; inverse-surface ${inv})`);
-    const today = await page.evaluate(() => getComputedStyle(document.querySelector('#pick [data-today]'), '::after').backgroundColor), cur = await role(page, 'var(--s4-color-current)');
+    const cur = await role(page, 'var(--s4-color-current)');
     const lum = (c) => { const v = c.match(/[\d.]+/g).slice(0, 3).map((x) => { x /= 255; return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
     const apart = ((Math.max(lum(today), lum(inv)) + 0.05) / (Math.min(lum(today), lum(inv)) + 0.05)).toFixed(2);
     say(today === cur && +apart >= 1.5, `in Mono a picking month's today is the where-you-are gray (${today}, --s4-color-current ${cur}), ${apart}:1 from the pick (1.5 needed, decision 0130)`);
+    const quiet = +((await todayBg()).match(/([\d.]+)\)$/) || [])[1]; say(quiet > 0.05 && quiet < 0.3, `and once another day is picked it is a pale disc (opacity ${quiet}; decision 0141)`);
     await page.click('#read [data-date="2026-12-08"]'); await page.click('#read [data-date="2026-12-08"]');
     const q = await page.evaluate(() => { document.getAnimations().forEach((a) => a.finish()); return document.querySelector('#read [data-date="2026-12-08"]').getAttribute('aria-pressed'); });
     say(q === 'false', 'a month without data-pick still clears on a second tap, as before');
@@ -614,7 +660,7 @@ const browser = await pw[browserName].launch();
 }
 
 /* ---- round 143: cleanups from the fresh builds ---- */
-{
+if (!FROM) {
   console.log('round 143: the speaker-change room past an app element, a signup that is also a form, shortcut hints on a phone');
   /* 1. Messages: a new speaker gets its room after one app element of its own (a reaction row), not after a day */
   {
@@ -662,6 +708,198 @@ const browser = await pw[browserName].launch();
     else if (r.coarse) say(r.hint === 'none' && r.inline !== 'none', `on a phone (no hover, a coarse pointer) the button's hint is not shown (${r.hint}); keys in text still show (${r.inline})`);
     else console.log(`  - ${browserName} does not report a coarse pointer here; the phone case is proved in chromium`);
     await ctx.close();
+  }
+}
+
+/* ---- round 151 (3.0), decision 0141: small faults a person meets ---- */
+{
+  console.log('round 151: small faults');
+  const px = async (page, clip) => { const shot = (await page.screenshot({ clip })).toString('base64'); return page.evaluate(async (d) => { const i = new Image(); i.src = 'data:image/png;base64,' + d; await i.decode(); const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const x = c.getContext('2d'); x.drawImage(i, 0, 0); return { w: i.width, h: i.height, d: [...x.getImageData(0, 0, i.width, i.height).data] }; }, shot); };
+  /* a page of Orion with this body; opts go to the browser context */
+  const make = async (body, opts = {}, bundle = 'orion', bodyAttr = '') => {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, ...opts }), page = await ctx.newPage();
+    page.on('pageerror', (e) => fails.push('round 151 page error: ' + e.message));
+    const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Faults</title><link rel="stylesheet" href="${ORIGIN}/components/${bundle}.css"></head><body ${bodyAttr}>${body}<script src="${ORIGIN}/components/assets/${bundle === 'orion' ? 'icons' : 'icons-site'}.js"></script><script src="${ORIGIN}/components/${bundle}.js"></script></body></html>`;
+    await page.route('**/faults.html', (r) => r.fulfill({ contentType: 'text/html; charset=utf-8', body: html }));   /* a page of its own: setContent keeps the old window, and Orion's focus listeners with it */
+    await page.goto(`${ORIGIN}/faults.html`, { waitUntil: 'load' });
+    await page.evaluate(() => S4.ready); await page.waitForTimeout(120);
+    return { page, close: () => ctx.close() };
+  };
+  /* helpers inside the page: a color as the browser paints it, contrast, and how colorful it is */
+  const IN = () => {
+    const cv = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+    const F = window.__f = {};
+    F.c = (v) => { cv.clearRect(0, 0, 1, 1); cv.fillStyle = '#000'; cv.fillStyle = v; cv.fillRect(0, 0, 1, 1); const d = cv.getImageData(0, 0, 1, 1).data; return [d[0], d[1], d[2], d[3] / 255]; };
+    F.over = (t, b) => [0, 1, 2].map((i) => t[i] * t[3] + b[i] * (1 - t[3])).concat(1);
+    F.lum = (c) => { const v = c.slice(0, 3).map((x) => { x /= 255; return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
+    F.ratio = (a, b) => { const x = F.lum(a), y = F.lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+    F.hue = (v) => { const c = F.c(v); return Math.max(c[0], c[1], c[2]) - Math.min(c[0], c[1], c[2]); };   /* 0 is a gray */
+    F.on = (e) => { const ls = []; for (let n = e; n; n = n.parentElement) { const b = F.c(getComputedStyle(n).backgroundColor); if (b[3] > 0) ls.push(b); if (b[3] >= 0.999) break; } return ls.reverse().reduce((base, l) => F.over(l, base), [255, 255, 255, 1]); };
+    F.words = (e) => { const on = F.on(e); return F.ratio(F.over(F.c(getComputedStyle(e).color), on), on); };
+  };
+
+  /* 1. everything in a picked row can be read, in the palette and in every kind of row, on glass and off (GitHub #44) */
+  for (const colorScheme of ['light', 'dark']) {
+    const kids = '<kbd class="s4-kbd">Ctrl K</kbd><span class="s4-status">Draft</span>' + ['primary', 'success', 'error'].map((t) => `<span class="s4-status" data-tone="${t}" data-dot>Late</span>`).join('') + '<a href="#x">Link</a><button class="s4-button" data-variant="text" type="button">Text</button><button class="s4-button" data-variant="elevated" type="button">Raised</button><span class="s4-badge">3</span>';
+    const rows = `<ul class="s4-list" role="listbox" aria-label="L"><li role="none"><div class="s4-list-item" role="option" aria-selected="true"><span class="s4-list-content"><span class="s4-list-headline">Row</span><span class="s4-list-supporting">Under</span></span><span class="s4-list-trailing">${kids}</span></div></li></ul><div class="s4-menu-item" role="menuitemradio" aria-checked="true">Item${kids}</div><ul class="s4-tree" role="tree" aria-label="T"><li class="s4-tree-item" role="treeitem" aria-selected="true"><div class="s4-tree-row"><span class="s4-tree-label">Leaf</span>${kids}</div></li></ul><table class="s4-table"><tbody><tr data-picked><td>Cell ${kids}</td></tr></tbody></table>`;
+    const { page, close } = await make(`<main>${rows}</main><div class="s4-menu" data-open role="menu" aria-label="M" style="position:static;max-inline-size:none;max-block-size:none">${rows}</div><button data-command="Archive Message" data-shortcut="mod+e" type="button">Archive</button>`, { colorScheme, viewport: { width: 900, height: 900 } });
+    await page.evaluate(IN);
+    for (const seed of [null, '#e11d2e', '#ffd400']) {
+      if (seed) await page.evaluate((s) => S4.theme({ seed: s }), seed);
+      await page.waitForTimeout(400);
+      const low = await page.evaluate(() => { const out = {}; for (const row of document.querySelectorAll('[aria-selected="true"], [aria-checked="true"], tr[data-picked]')) for (const e of row.querySelectorAll('*')) if ([...e.childNodes].some((n) => n.nodeType === 3 && n.nodeValue.trim())) { const r = __f.words(e); if (r < 4.5) out[`${e.closest('.s4-menu') ? 'glass' : 'page'} ${row.className || 'tr'} ${e.className || e.tagName}`] = +r.toFixed(2); } return out; });
+      say(Object.keys(low).length === 0, `${colorScheme}, ${seed || 'Mono'}: every word in a picked row is 4.5:1 or more (${JSON.stringify(low).slice(0, 300)})`);
+    }
+    await page.evaluate(() => S4.palette.open()); await Q.quiet(page);
+    const pal = await page.evaluate(() => { const k = [...document.querySelectorAll('.s4-palette [data-i]')].find((o) => o.querySelector('.s4-kbd')); k.dispatchEvent(new PointerEvent('pointermove', { bubbles: true })); return new Promise((r) => setTimeout(() => r({ picked: k.getAttribute('aria-selected'), key: __f.words(k.querySelector('.s4-kbd')), hint: document.querySelector('.s4-palette input').placeholder }), 400)); });
+    say(pal.picked === 'true' && pal.key >= 4.5, `${colorScheme}: the palette's shortcut key on the picked row is ${pal.key.toFixed(2)}:1`);
+    say(pal.hint === 'Search or Run a Command', `the palette's hint is Title Case ("${pal.hint}")`);
+    await close();
+  }
+
+  /* 2. a clicked field's line is neutral, an invalid one's is not; a question's safe answer is neutral, its destructive one filled (GitHub #47) */
+  for (const colorScheme of ['light', 'dark']) {
+    const { page, close } = await make(`<main style="padding:16px"><div class="s4-text-field"><label for="a">Name</label><input id="a"></div><div class="s4-text-field" id="bad"><label for="b">Name</label><input id="b" aria-invalid="true"></div><div class="s4-search" role="search"><input class="s4-search-input" id="c" type="search" aria-label="Search"></div></main>
+      <dialog class="s4-dialog" id="q" aria-labelledby="qh"><h2 class="s4-dialog-headline" id="qh">Delete all notes?</h2><div class="s4-dialog-actions"><button class="s4-button" data-variant="tonal" data-close="cancel" id="no" type="button">Cancel</button><button class="s4-button" data-variant="tonal" data-color="error" data-close="delete" id="yes" type="button">Delete</button></div></dialog>
+      <dialog class="s4-dialog" id="q3" aria-labelledby="q3h"><h2 class="s4-dialog-headline" id="q3h">Save your changes?</h2><div class="s4-dialog-actions"><button class="s4-button" data-variant="text" data-close="cancel" id="keep" type="button">Keep Editing</button><button class="s4-button" data-variant="tonal" data-color="error" data-close="discard" id="drop" type="button">Discard</button><button class="s4-button" data-close="save" id="save" type="button">Save</button></div></dialog>`, { colorScheme });
+    await page.evaluate(IN); await page.evaluate(() => S4.theme({ seed: '#e11d2e' }));
+    const line = async (sel, box) => { await page.click(sel); await page.waitForTimeout(300); return page.evaluate((b) => { const e = document.querySelector(b); const s = [getComputedStyle(e).boxShadow, getComputedStyle(e, '::before').boxShadow, getComputedStyle(e).getPropertyValue('--_outline')].find((x) => x && x !== 'none'); return __f.hue((/(?:rgba?|color|oklab|lab|oklch)\([^()]*\)/.exec(s) || [s])[0]); }, box); };
+    const a = await line('#a', '.s4-text-field'), b = await line('#b', '#bad'), c = await line('#c', '.s4-search');
+    say(a < 14 && c < 14, `${colorScheme}, a red accent: the clicked field's line is a gray (spread ${a}; the search field's ${c})`);
+    say(b > 40, `${colorScheme}: an invalid field's line is still the error color when clicked (spread ${b})`);
+    const read = (ids) => page.evaluate((l) => l.map((i) => { const s = getComputedStyle(document.getElementById(i)); return { bg: __f.c(s.backgroundColor), hue: __f.c(s.backgroundColor)[3] < 0.02 ? 0 : __f.hue(s.backgroundColor), ink: __f.hue(s.color) }; }), ids);
+    await page.evaluate(() => S4.dialog.open(document.getElementById('q'))); await Q.quiet(page);
+    const [no, yes] = await read(['no', 'yes']);
+    say(no.hue < 14 && no.ink < 14, `${colorScheme}, a red accent: Cancel is neutral (fill spread ${no.hue}, words ${no.ink})`);
+    say(yes.hue > 100 && yes.bg[3] === 1, `${colorScheme}: Delete is the filled error color (spread ${yes.hue})`);
+    await page.keyboard.press('Escape'); await Q.quiet(page);
+    await page.evaluate(() => S4.dialog.open(document.getElementById('q3'))); await Q.quiet(page);
+    const [keep, drop, save] = await read(['keep', 'drop', 'save']);
+    say(keep.ink < 14 && save.bg.join() !== drop.bg.join() && drop.hue < save.hue, `${colorScheme}: beside a filled Save, Discard stays the quiet tonal and Keep Editing neutral (${keep.ink}, ${drop.hue}, ${save.hue})`);
+    await close();
+  }
+
+  /* 3. window controls: wider than tall in both bars, the cell the bar's whole height, marks on whole pixels at 100% (GitHub #48) */
+  {
+    const ctl = ['minimize', 'maximize', 'close'].map((x) => `<button class="s4-window-control" type="button" data-window-action="${x}" aria-label="${x}"></button>`).join('');
+    const { page, close } = await make(`<header class="s4-titlebar"><span class="s4-titlebar-title">A</span><div class="s4-window-controls">${ctl}</div></header><header class="s4-titlebar" data-variant="unified"><span class="s4-titlebar-title">A</span><div class="s4-window-controls">${ctl}</div></header>`, { viewport: { width: 800, height: 300 }, colorScheme: 'light' });
+    const r = await page.evaluate(() => [...document.querySelectorAll('.s4-titlebar')].map((b) => { const c = b.querySelector('[data-window-action="maximize"]'), l = getComputedStyle(c, '::before'); return { bar: b.getBoundingClientRect().height, cell: c.getBoundingClientRect().height, w: parseFloat(l.width), h: parseFloat(l.height) }; }));
+    say(r.every((x) => x.cell === x.bar && x.w > x.h), `the hover fill is wider than tall and the cell the bar's whole height, in the plain and the unified bar (${JSON.stringify(r)})`);
+    if (browserName === 'chromium') for (const [state, inks] of [['', 36], ['maximized', 30]]) {
+      await page.evaluate((s) => { document.documentElement.dataset.windowState = s; }, state); await page.waitForTimeout(300);
+      const box = await page.evaluate(() => { const i = document.querySelector('[data-window-action="maximize"] > [data-window-icon]').getBoundingClientRect(); return { x: Math.round(i.x), y: Math.round(i.y), width: 10, height: 10 }; });
+      const g = await px(page, box), lum = Array.from({ length: g.w * g.h }, (_, i) => g.d[i * 4]), bg = 240, dark = lum.filter((v) => v < 60).length, mid = lum.filter((v) => v >= 60 && v < bg - 12).length;
+      say(dark >= inks - 12 && mid <= 14, `the ${state || 'maximize'} mark is drawn on whole pixels at 100% (${dark} dark, ${mid} blurred)`);
+    }
+    await close();
+  }
+
+  /* 4. a checkbox item tells the app and the menu stays open; a radio item chooses and closes (GitHub #49) */
+  {
+    const { page, close } = await make(`<main><button class="s4-button" type="button" data-menu="m" id="o">View</button><div class="s4-menu" id="m" aria-label="View"><button class="s4-menu-item" role="menuitemcheckbox" aria-checked="false" value="paid" type="button">Show Paid</button><button class="s4-menu-item" role="menuitemradio" aria-checked="false" data-value="due" type="button">By Date</button></div></main>`);
+    await page.evaluate(() => { window.__ev = []; for (const n of ['s4-change', 's4-select']) document.getElementById('m').addEventListener(n, (e) => __ev.push([n, e.detail.value, e.detail.checked, !!e.detail.item, e.detail.item.getAttribute('aria-checked')])); });
+    await page.click('#o'); await Q.quiet(page);
+    await page.click('[value="paid"]'); await page.focus('[value="paid"]'); await page.keyboard.press('Enter'); await Q.quiet(page);
+    const mid = await page.evaluate(() => ({ ev: JSON.stringify(__ev), open: document.getElementById('m').matches(':popover-open') }));
+    say(mid.ev === '[["s4-change","paid",true,true,"true"],["s4-change","paid",false,true,"false"]]', `a checkbox item fires s4-change { value, checked, item }, by mouse and by keyboard (${mid.ev})`);
+    say(mid.open, 'the menu stays open after a checkbox item');
+    await page.click('[data-value="due"]'); await Q.quiet(page);
+    const end = await page.evaluate(() => ({ ev: JSON.stringify(__ev.at(-1)), open: document.getElementById('m').matches(':popover-open') }));
+    say(end.ev === '["s4-select","due",null,true,"true"]' && !end.open, `a radio item fires s4-select and closes the menu (${end.ev})`);
+    await close();
+  }
+  /* 8. the FAB is one shape at every size */
+  /* 9. a pressed toggle is a pick: in Mono the inverted neutral in every variant, with a seed the variant's own colors */
+  /* 11, 12. a short wordmark is a whole target, a figure keeps its width, and Mono's three states are three colors */
+  for (const mode of ['light', 'dark']) {
+    const V = ['', 'filled', 'tonal', 'elevated', 'outlined', 'text'], I = ['', 'filled', 'tonal', 'outlined'], at = (v) => (v ? ` data-variant="${v}"` : '');
+    const { page, close } = await make(`<main id="r" style="display:grid;gap:8px;justify-items:start">
+      ${['', 'm', 'l'].map((s) => `<button class="s4-fab" type="button" aria-label="Add"${s ? ` data-size="${s}"` : ''}><span class="s4-icon" data-icon="add"></span></button>`).join('')}
+      <div class="t">${V.map((v) => `<button class="s4-button" type="button" aria-pressed="true"${at(v)}>Follow</button>`).join('')}${I.map((v) => `<button class="s4-icon-button" type="button" aria-label="Save" aria-pressed="true"${at(v)}><span class="s4-icon" data-icon="tick"></span></button>`).join('')}</div>
+      <button class="s4-button" type="button" aria-pressed="true" disabled id="off">Follow</button>
+      <div id="g"><button class="s4-chip" data-type="filter" type="button" aria-pressed="true">Paid</button></div>
+      <div id="st"><span class="s4-status" data-tone="primary">Active</span><span class="s4-status" data-tone="success">Paid</span><span class="s4-status" data-tone="tertiary">Draft</span></div>
+      <figure id="fig"><img alt="" width="40" height="40"></figure><figure class="s4-chart" id="own" style="margin:3px"></figure>
+      <span id="pick" style="background:var(--md-sys-color-inverse-surface);color:var(--md-sys-color-inverse-on-surface)"></span></main>`, { colorScheme: mode });
+    const read = () => page.evaluate(() => {
+      const rgb = (v) => { const x = document.createElement('canvas').getContext('2d', { willReadFrequently: true }); x.fillStyle = v; x.fillRect(0, 0, 1, 1); return [...x.getImageData(0, 0, 1, 1).data].join(','); };
+      const c = (e) => { const s = getComputedStyle(e); return rgb(s.backgroundColor) + ' ' + rgb(s.color); }, q = (s) => [...document.querySelectorAll(s)];
+      const hue = (e) => { const x = document.createElement('canvas').getContext('2d', { willReadFrequently: true }); x.fillStyle = getComputedStyle(e).backgroundColor; x.fillRect(0, 0, 1, 1); const d = x.getImageData(0, 0, 1, 1).data; return Math.max(d[0], d[1], d[2]) - Math.min(d[0], d[1], d[2]); };
+      return { fab: q('.s4-fab').map((e) => { const r = parseFloat(getComputedStyle(e).borderTopLeftRadius); return r >= e.offsetHeight / 2 - 0.5 ? 'round' : r + 'px'; }), tog: q('.t > *').map(c), off: c(document.getElementById('off')), g: c(document.querySelector('#g > [aria-pressed="true"]')), pick: c(document.getElementById('pick')), hue: q('#st > *').map(hue), fig: getComputedStyle(document.getElementById('fig')).margin, own: getComputedStyle(document.getElementById('own')).marginLeft };
+    });
+    await page.waitForTimeout(400);
+    const m = await read();
+    say(new Set(m.fab).size === 1, `${mode}: the FAB is the same shape at 56, 80 and 96 (${m.fab.join(', ')})`);
+    const bad = [...V.map((v) => 'button ' + (v || 'default')), ...I.map((v) => 'icon button ' + (v || 'standard'))].filter((_, i) => m.tog[i] !== m.pick);
+    say(!bad.length && m.g === m.pick, `${mode}: in Mono a pressed toggle is the inverted neutral in every variant, as a picked chip is (${bad.join(', ') || 'all ten'}; the chip ${m.g}, a pick ${m.pick})`);
+    say(m.off !== m.pick, `${mode}: a disabled pressed toggle still reads disabled`);
+    say(m.hue[0] >= 12 && m.hue[1] >= 12 && m.hue[2] < 6, `${mode}: in Mono, in progress and done wear the fixed tints and a draft is gray (chroma ${m.hue.join(', ')})`);
+    say(m.fig === '0px' && m.own === '3px', `${mode}: a figure starts with no margin, and one an app sets stays (${m.fig}; ${m.own})`);
+    await page.evaluate(() => S4.theme({ seed: '#3b5bdb' })); await page.waitForTimeout(500);
+    const s = await read(), P = await page.evaluate(() => { const o = {}, d = document.createElement('i'); document.body.append(d); for (const k of ['primary', 'on-primary', 'secondary', 'on-secondary', 'inverse-surface', 'inverse-on-surface']) { d.style.color = `var(--md-sys-color-${k})`; const x = document.createElement('canvas').getContext('2d', { willReadFrequently: true }); x.fillStyle = getComputedStyle(d).color; x.fillRect(0, 0, 1, 1); o[k] = [...x.getImageData(0, 0, 1, 1).data].join(','); } d.remove(); return o; });
+    const want = [[0, 'primary'], [1, 'primary'], [2, 'secondary'], [4, 'inverse'], [7, 'primary'], [8, 'secondary'], [9, 'inverse']].filter(([i, k]) => s.tog[i] !== (k === 'inverse' ? P['inverse-surface'] + ' ' + P['inverse-on-surface'] : P[k] + ' ' + P['on-' + k]));
+    say(!want.length && s.tog[6].startsWith('0,0,0,0 '), `${mode}: with a seed a pressed toggle keeps its variant's colors (${want.map((x) => x.join(' ')).join(', ') || 'all'})`);
+    await close();
+  }
+  {
+    const { page, close } = await make('<header class="s4-site-header"><div class="s4-site-bar"><a class="s4-site-logo" href="#x">Io</a></div></header><main></main>', {}, 'orion.site.min', 'class="s4-site"');
+    const w = await page.evaluate(() => { const r = document.querySelector('.s4-site-logo').getBoundingClientRect(); return [r.width, r.height]; });
+    say(w[0] >= 44 && w[1] >= 44, `a two-letter wordmark is a 44px target (${w.map(Math.round).join(' x ')})`);
+    await close();
+  }
+
+  /* 10. one solid disc a month: today is quiet while another day is picked, and solid again when nothing or today is */
+  for (const seed of [null, '#3b5bdb']) {
+    const { page, close } = await make('<main style="inline-size:350px"><div class="s4-month" data-pick data-month="2026-11" data-today="2026-11-18" id="mo"></div></main>'); if (seed) { await page.evaluate((s) => S4.theme({ seed: s }), seed); await page.waitForTimeout(500); }
+    const disc = () => page.evaluate(() => { const a = (e) => { if (!e) return null; const x = document.createElement('canvas').getContext('2d'); x.fillStyle = getComputedStyle(e, '::after').backgroundColor; x.fillRect(0, 0, 1, 1); return x.getImageData(0, 0, 1, 1).data[3] / 255; }; return { today: a(document.querySelector('.s4-month-day[data-today]')), pick: a(document.querySelector('.s4-month-day[aria-pressed="true"]')) }; });
+    const rest = await disc();
+    await page.click('[data-date="2026-11-12"]'); await page.mouse.move(0, 0); await page.waitForTimeout(500); const other = await disc();
+    say(rest.today === 1 && other.pick === 1 && other.today > 0.05 && other.today < 0.3, `${seed ? 'with a seed' : 'in Mono'}: today is a pale disc while another day is picked (today ${rest.today}, then ${other.today?.toFixed(2)}, the pick ${other.pick})`);
+    await close();
+  }
+
+  /* 10. a landing page's header repeats the hero's action: one of the two is filled at a time */
+  for (const [t, sel] of [['landing', '#order'], ['site', '#contact']]) {
+    const c = await browser.newContext({ viewport: { width: 1280, height: 800 } }), page = await c.newPage();
+    await page.goto(`${ORIGIN}/templates/${t}.html`, { waitUntil: 'load' }); await page.waitForTimeout(600);
+    const looks = () => page.evaluate((s) => { const h = document.querySelector('.s4-site-header [data-keep]'), own = document.querySelector(`main a.s4-button[href="${s}"]`), b = own.getBoundingClientRect(); const rgb = (e) => { const x = document.createElement('canvas').getContext('2d'); x.fillStyle = getComputedStyle(e).backgroundColor; x.fillRect(0, 0, 1, 1); return x.getImageData(0, 0, 1, 1).data.join(); }; return { header: rgb(h), own: rgb(own), seen: b.bottom > h.closest('header').getBoundingClientRect().bottom && b.top < innerHeight }; }, sel);
+    const top = await looks(); await page.mouse.wheel(0, 2200); await page.waitForTimeout(1200); const down = await looks(); await page.mouse.wheel(0, -4000); await page.waitForTimeout(1200); const back = await looks();
+    say(top.seen && top.header !== top.own && !down.seen && down.header === down.own && back.header === top.header, `${t}: the header's button is tonal while the hero's own is on screen, filled once it is gone, and tonal again on the way back`);
+    await c.close();
+  }
+
+  /* 13. a site panel opened by a button low on a phone's screen opens above it (WebKit's suite, 2026-12-25: it lay under the screen's edge) */
+  {
+    const c = await browser.newContext({ viewport: { width: 390, height: 844 } }), page = await c.newPage();
+    await page.goto(`${ORIGIN}/components/site/site.html`, { waitUntil: 'load' }); await page.waitForTimeout(500);
+    const out = [];
+    for (const at of [300, 780]) {
+      await page.evaluate((at) => { const b = document.querySelector('.s4-site-menu-button'); scrollBy({ top: b.getBoundingClientRect().top - at, behavior: 'instant' }); }, at); await page.waitForTimeout(200);
+      await page.click('.s4-site-menu-button'); await page.waitForTimeout(700);
+      out.push(await page.evaluate(() => { const b = document.querySelector('.s4-site-menu-button'), r = document.getElementById(b.getAttribute('aria-controls')).getBoundingClientRect(), k = b.getBoundingClientRect(); return { top: Math.round(r.top), bottom: Math.round(r.bottom), fits: r.top >= 0 && r.bottom <= innerHeight && r.height > 100, clear: r.bottom <= k.top || r.top >= k.bottom }; }));
+      await page.keyboard.press('Escape'); await page.waitForTimeout(500);
+    }
+    say(out.every((o) => o.fits && o.clear), `a site panel fits the screen and leaves its button free, opened high or low (${JSON.stringify(out)})`);
+    await c.close();
+  }
+
+  /* round 148 (decision 0138): the mark for the ring's fade is written once, when a task that moves the focus is done, on the control
+     and what it is in. Written at each move and read by a :has(), it restyled a whole app twice on every mouse press */
+  for (const own of [false, true]) {
+    const { page, close } = await make('<main id="m"><button class="s4-button" id="b">Go</button><label class="s4-checkbox"><input type="checkbox" id="c"><span class="s4-checkbox-box"></span>One</label></main>');
+    if (own) await page.goto('about:blank').then(() => page.setContent(`<style>${readFileSync(join(root, 'components/orion.min.css'), 'utf8')}</style><script>${readFileSync(join(root, 'components/orion.input.min.js'), 'utf8')}<\/script><button id="b">Go</button><label class="s4-checkbox"><input type="checkbox" id="c"><span class="s4-checkbox-box"></span>One</label>`));
+    const marks = () => page.evaluate(() => [...document.querySelectorAll('[data-s4-focused]')].map((e) => (e.id || e.className.split(' ')[0] || e.tagName) + '=' + e.dataset.s4Focused).join(' '));
+    await page.keyboard.press('Tab'); await page.keyboard.press('Tab'); if ((await page.evaluate(() => document.activeElement.id)) !== 'c') await page.keyboard.press('Tab');
+    const key = await marks(), fade = await page.evaluate(() => getComputedStyle(document.querySelector('.s4-checkbox-box')).animationName);
+    let writes = 0, end = '';
+    if (!own) {
+      await page.evaluate(() => { window.w = 0; new MutationObserver((l) => { w += l.length; }).observe(document, { subtree: true, attributes: true, attributeFilter: ['data-s4-focused'] }); });
+      await page.keyboard.press('Control+k'); if (!await page.evaluate(() => document.querySelector('.s4-palette')?.open)) await page.evaluate(() => S4.palette.open({ keyboard: true }));
+      await page.waitForTimeout(300); writes = await page.evaluate(() => w); end = await marks();
+    }
+    const read = await page.evaluate(() => [...document.styleSheets].some((x) => { const t = (r) => [...r].some((y) => y.cssRules && t(y.cssRules) || /:has\([^{]*data-s4-focused/.test(y.selectorText || '')); return t(x.cssRules); }));
+    say(/(^| )c=key/.test(key) && /s4-checkbox=key/.test(key) && fade === 's4-focus-in' && !read && (own || (writes <= 9 && /s4-search-input=key/.test(end) && /s4-search=key/.test(end) && !/c=key/.test(end))), `${own ? 'orion.input.min.js alone' : 'orion.js'}: the focus is marked on the control and what it is in, once a task, and no :has() reads it (${key}; ${fade}; ${own ? '' : `the palette: ${writes} writes, ${end}`})`);
+    await close();
   }
 }
 

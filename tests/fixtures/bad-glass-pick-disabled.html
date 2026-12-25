@@ -10,7 +10,9 @@
      (inverse-on-surface). Never "fix" it. -->
 <link rel="stylesheet" href="../../components/orion.css">
 <style>
-  .gd-old .s4-list-item[aria-selected="true"][aria-disabled="true"] { --_fg: color-mix(in srgb, var(--md-sys-color-on-surface) 38%, transparent); }
+  /* the page's own word color, taken outside the row: a picked row on glass gives its words the pick's colors since decision 0141 */
+  .gd-old { --gd-page-words: var(--md-sys-color-on-surface); }
+  .gd-old .s4-list-item[aria-selected="true"][aria-disabled="true"] { --_fg: color-mix(in srgb, var(--gd-page-words) 38%, transparent); }
 </style>
 </head>
 <body class="gd-old">

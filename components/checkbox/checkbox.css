@@ -28,7 +28,6 @@
     letter-spacing: var(--md-sys-typescale-body-large-tracking);
     cursor: pointer;
     user-select: none;
-    -webkit-tap-highlight-color: transparent;
     vertical-align: middle;
   }
   /* 48dp touch target around the 40dp control */
@@ -82,19 +81,19 @@
   }
   .s4-checkbox:has(> input:is(:checked, :indeterminate)) { --_fill: var(--md-sys-color-primary); }
   .s4-checkbox:has(> input:indeterminate) { --_mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M4 7h6' fill='none' stroke='%23000' stroke-width='1.7' stroke-linecap='round'/%3E%3C/svg%3E"); }
-  .s4-checkbox:has(> input:is(:checked, :indeterminate)) .s4-checkbox-box::after { opacity: 1; transform: none; }
+  .s4-checkbox > input:is(:checked, :indeterminate) ~ .s4-checkbox-box::after { opacity: 1; transform: none; }
 
   /* ---------- hover, focus, pressed: the box itself answers (no halo around it, decision 0043) ---------- */
   @media (hover: hover) {
-    .s4-checkbox:hover:not(:has(> input:disabled)) .s4-checkbox-box { transform: scale(1.1); }
+    .s4-checkbox:hover > input:not(:disabled) ~ .s4-checkbox-box { transform: scale(1.1); }
     .s4-checkbox:hover:not(:has(> input:disabled)):not(:has(> input:is(:checked, :indeterminate))) { --_fill: color-mix(in srgb, var(--md-sys-color-on-surface) 22%, var(--s4-color-control)); }
   }
-  .s4-checkbox:has(> input:focus-visible) .s4-checkbox-box {
+  .s4-checkbox > input:focus-visible ~ .s4-checkbox-box {
     animation: s4-focus-in var(--_fi);
     outline: var(--s4-focus-ring-width) solid var(--s4-focus-ring-color);
     outline-offset: var(--s4-focus-ring-offset);
   }
-  .s4-checkbox:active:not(:has(> input:disabled)) .s4-checkbox-box { transform: scale(0.9); }
+  .s4-checkbox:active > input:not(:disabled) ~ .s4-checkbox-box { transform: scale(0.9); }
 
   /* ---------- error ---------- */
   .s4-checkbox:is([data-error], :has(> input[aria-invalid="true"])):has(> input:is(:checked, :indeterminate)) {
@@ -114,8 +113,8 @@
 
   @media (forced-colors: active) {
     .s4-checkbox-box { forced-color-adjust: none; border: 2px solid CanvasText; border-radius: var(--md-sys-shape-corner-extra-small); background: Canvas; }
-    .s4-checkbox:has(> input:is(:checked, :indeterminate)) .s4-checkbox-box { background: Highlight; border-color: Highlight; }
-    .s4-checkbox:has(> input:is(:checked, :indeterminate)) .s4-checkbox-box::after { background: HighlightText; }
-    .s4-checkbox:has(> input:disabled) .s4-checkbox-box { border-color: GrayText; }
+    .s4-checkbox > input:is(:checked, :indeterminate) ~ .s4-checkbox-box { background: Highlight; border-color: Highlight; }
+    .s4-checkbox > input:is(:checked, :indeterminate) ~ .s4-checkbox-box::after { background: HighlightText; }
+    .s4-checkbox > input:disabled ~ .s4-checkbox-box { border-color: GrayText; }
   }
 }

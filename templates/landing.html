@@ -25,7 +25,7 @@
 <link rel="canonical" href="https://example.com/">
 <script>(function (k) { try { var t = JSON.parse(localStorage.getItem(k) || 'null'); if (t && t.mode && t.mode !== 'system') document.documentElement.dataset.theme = t.mode; } catch (e) {} })('sprig-site-theme');</script>
 <link rel="preload" href="../components/assets/inter-site.woff2?v=0c4bcb2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../components/orion.site.min.css?v=e90db35">
+<link rel="stylesheet" href="../components/orion.site.min.css?v=e0fd11d">
 <link rel="stylesheet" href="brand/landing.css?v=79b5802">
 <style>
   /* ---------- Sprig's own pieces: drawings, the anatomy, steps, the plant matcher, the pack picker ---------- */
@@ -82,10 +82,10 @@
   .sp-parts h3 { margin: 0; align-self: center; font-family: var(--md-sys-typescale-title-large-font); font-size: var(--md-sys-typescale-title-large-size); line-height: var(--md-sys-typescale-title-large-line-height); font-weight: var(--md-sys-typescale-title-large-weight); }
   .sp-parts p { margin: 0; grid-column: 2; color: var(--md-sys-color-on-surface-variant); }
   .sp-specs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s4-space-3); margin: var(--s4-space-8) 0 0; }
-  .sp-specs > div { display: grid; gap: var(--s4-space-1); padding: var(--s4-space-4) var(--s4-space-5); border-radius: var(--md-sys-shape-corner-large); background: var(--md-sys-color-surface-container); }
+  .sp-specs > div { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4-space-1); padding: var(--s4-space-4) var(--s4-space-5); border-radius: var(--md-sys-shape-corner-large); background: var(--md-sys-color-surface-container); }
   .sp-specs dt { color: var(--md-sys-color-on-surface-variant); font-size: var(--md-sys-typescale-label-medium-size); line-height: var(--md-sys-typescale-label-medium-line-height); }
-  .sp-specs dd { margin: 0; font-family: var(--md-sys-typescale-headline-small-font); font-size: var(--md-sys-typescale-headline-small-size); line-height: var(--md-sys-typescale-headline-small-line-height); font-weight: var(--md-sys-typescale-headline-small-weight); font-variant-numeric: tabular-nums; }
-  @container s4-site-section (width >= 600px) { .sp-specs { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  .sp-specs dd { margin: 0; overflow-wrap: break-word; font-family: var(--md-sys-typescale-headline-small-font); font-size: var(--md-sys-typescale-headline-small-size); line-height: var(--md-sys-typescale-headline-small-line-height); font-weight: var(--md-sys-typescale-headline-small-weight); font-variant-numeric: tabular-nums; }
+  @container s4-site-section (width >= 600px) { .sp-specs { grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); } }   /* four across, or two by two beside the picture: a figure keeps its unit */
   @container s4-site-section (width >= 840px) { .sp-anatomy { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); } }
 
   /* how it works: three steps, each with its own little picture on a tinted card */
@@ -176,7 +176,7 @@
     </nav>
     <div class="s4-site-actions">
       <a class="s4-button" data-variant="text" data-color="neutral" href="#account">Your Plants</a>
-      <a class="s4-button" href="#order" data-keep>Pre-Order</a>
+      <a class="s4-button" data-variant="tonal" href="#order" data-keep>Pre-Order</a>
       <button class="s4-icon-button s4-site-menu-button" type="button" aria-label="Menu"><span class="s4-icon" data-icon="menu"></span></button>
     </div>
   </div>
@@ -279,9 +279,9 @@
           <li><h3>Root Thermometer</h3><p>At the tip, where the roots are. Warns you before a cold windowsill does damage.</p></li>
         </ol>
         <dl class="sp-specs">
-          <div><dt>Length</dt><dd>9 cm</dd></div>
-          <div><dt>Weight</dt><dd>11 g</dd></div>
-          <div><dt>Battery</dt><dd>14 mo</dd></div>
+          <div><dt>Length</dt><dd>9&nbsp;cm</dd></div>
+          <div><dt>Weight</dt><dd>11&nbsp;g</dd></div>
+          <div><dt>Battery</dt><dd>14&nbsp;mo</dd></div>
           <div><dt>Rated</dt><dd>IPX5</dd></div>
         </dl>
       </div>
@@ -482,11 +482,16 @@
   </div>
 </footer>
 <script src="../components/assets/icons-site.js?v=07c15cd" defer></script>
-<script src="../components/orion.site.min.js?v=7957a58" defer></script>
+<script src="../components/orion.site.min.js?v=1cf9c81" defer></script>
 <script>
 addEventListener('DOMContentLoaded', function () {
   /* Sprig's brand: tinted from a leaf green, rounded display face, lively motion (decisions 0052, 0055, 0056) */
   S4.theme.restore('sprig-site-theme', { mode: 'system', seed: '#4c7a2a', surfaces: 'tinted', display: 'rounded', energy: 'lively' }, { only: ['mode'] });
+
+  /* one filled action on the screen: the header's copy of the hero's action is tonal while the hero's own can be seen, and
+     fills once it has scrolled under the header (decision 0141) */
+  var copy = document.querySelector('.s4-site-header [data-keep]'), own = document.querySelector('main a.s4-button[href="#order"]');
+  new IntersectionObserver(function (seen) { copy.dataset.variant = seen[seen.length - 1].isIntersecting ? 'tonal' : 'filled'; }, { rootMargin: '-' + copy.closest('header').offsetHeight + 'px 0px 0px' }).observe(own);
 
   /* the plant matcher: the chosen plant's care card and phone screen change in place (no new page, no dialog) */
   var PLANTS = {
