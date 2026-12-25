@@ -45,7 +45,12 @@ In a real app of about 8,600 elements one click on a row styled about 1,700 elem
 8. **The shell names the view that shows:** `.s4-app[data-current="today"]`, set by `app.js` when the app starts and at every change,
    for an app's own rules by view. It stays while a page is open over the view (the shell then also has `data-sub`). Written in the
    markup too, it holds before the script. The page checker warns about the slow form and names this one; the upgrade lists it.
-9. **A speed claim is timed inside a real app** before it counts, never on the made-up one alone.
+9. **Only what scrolls fades the scrollbar's paint.** Every element carried that transition (0134), so when a palette opened under the
+   pointer a dozen layers nobody sees through each restyled on every frame, and every element cost more in the pass a modal makes
+   over the page. `app.js` marks what scrolls once (`data-s4-scroller`, `<body>` for the page), found under the pointer when the browser
+   is idle, and the transition hangs from that. The first time the pointer comes to a scroller, and without the script, the pill is
+   there at once; after that it fades as before.
+10. **A speed claim is timed inside a real app** before it counts, never on the made-up one alone.
 
 ## Inside a real app
 One app of about 8,600 elements, processor slowed 4 times, builds taken in turns on a shared machine, 40 of each: median (middle
@@ -60,9 +65,22 @@ half), in ms.
 | Open the palette | to the first paint | 192 (176 to 216) | 216 (200 to 240) | 200 (176 to 224) | 200 (168 to 240) |
 | | style work | 137 (122 to 159) | 170 (150 to 196) | 146 (133 to 171) | 148 (120 to 193) |
 
-Elements styled again: a row 2,622, now 1,033; another screen 2,191, now 1,083. Opening the palette is no quicker there: about half of
-its time is one pass over the app's own long list of commands, about 900 elements drawn at each opening. A row click takes a few more style passes than before
+Elements styled again: a row 2,622, now 1,033; another screen 2,191, now 1,083. A row click takes a few more style passes than before
 (37, not 33): the same 18 a script asks for, and 19 frames of motion, not 16, because the frames are cheap enough to be drawn.
+
+**The palette, corrected.** This record first said that the palette opened no slower and that half of its time was the app's own list of
+commands. Both were wrong. The list is about 250 elements; the big pass is the browser's own, over the whole page each time a modal
+opens (1,239 elements in 2.2.1, 1,065 now). And with the pointer over the page the opening did cost more: rule 9's fades. Timed again
+with that fixed, the pointer over the page, 10 first and 30 later openings of each, on a busy machine, median (middle half) in ms:
+
+| Open the palette | | Orion 2.2.1 | Before rule 9 | Now |
+|---|---|---|---|---|
+| The first time | to the first paint | 368 (328 to 432) | 400 (328 to 448) | 320 (296 to 376) |
+| | style work | 265 (219 to 306) | 318 (276 to 355) | 216 (195 to 252) |
+| Later | to the first paint | 224 (208 to 248) | 264 (208 to 312) | 232 (192 to 256) |
+| | style work | 146 (126 to 165) | 215 (185 to 258) | 162 (126 to 177) |
+
+The first opening styles 1,567 elements again, not 2,303; a later one 1,249, not 1,373.
 
 What is left in that app is mostly its own rules: two that look through the whole shell for the view that shows, one that looks
 for a filling page, and one on every table cell.

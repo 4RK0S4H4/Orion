@@ -1551,10 +1551,22 @@ S4.register('fab', function (scope) {
      pill: a pointer (a touch screen's scrollbars are the system's), in Chromium or Firefox (Safari keeps its own); the page
      itself is marked on <html>. One passive listener for every scroller, an attribute written only when it changes. */
   if (window.matchMedia && matchMedia('(hover: hover)').matches && window.CSS && CSS.supports && (CSS.supports('-webkit-app-region', 'drag') || !CSS.supports('selector(::-webkit-scrollbar)'))) {
-    var still = new WeakMap(), linger = 0;
+    var still = new WeakMap(), linger = 0, over = null, page = document.documentElement;
+    /* what scrolls is marked once (data-s4-scroller, <body> for the page), and only that fades its pill (base.css): looked for under
+       the pointer when the browser is idle, so nothing is laid out for it */
+    var mark = function (x) { if (x && x.setAttribute && !x.hasAttribute('data-s4-scroller')) x.setAttribute('data-s4-scroller', ''); };
+    var look = function () {
+      for (var x = over; x && x !== page; x = x.parentElement) {
+        var s = x === document.body ? document.scrollingElement || page : x;
+        if ((s.scrollHeight > s.clientHeight || s.scrollWidth > s.clientWidth) && (s === page || /auto|scroll/.test(getComputedStyle(s).overflow))) mark(x);
+      }
+      over = null;
+    };
+    document.addEventListener('pointerover', function (e) { if (!over) requestIdleCallback(look); over = e.target; }, { capture: true, passive: true });
     document.addEventListener('scroll', function (e) {
-      var t = e.target.nodeType === 9 ? document.documentElement : e.target;
+      var t = e.target.nodeType === 9 ? page : e.target;
       if (!t.setAttribute) return;
+      mark(t === page ? document.body : t);
       if (!t.hasAttribute('data-s4-scrolling')) t.setAttribute('data-s4-scrolling', '');
       clearTimeout(still.get(t));
       still.set(t, setTimeout(function () { t.removeAttribute('data-s4-scrolling'); }, linger || (linger = parseFloat(S4.util.css('--s4-motion-linger')) || 700)));

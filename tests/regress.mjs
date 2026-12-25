@@ -860,6 +860,18 @@ if (!FROM) {
     say(/(^| )c=key/.test(key) && /s4-checkbox=key/.test(key) && fade === 's4-focus-in' && !read && (own || (writes <= 9 && /s4-search-input=key/.test(end) && /s4-search=key/.test(end) && !/c=key/.test(end))), `${own ? 'orion.input.min.js alone' : 'orion.js'}: the focus is marked on the control and what it is in, once a task, and no :has() reads it (${key}; ${fade}; ${own ? '' : `the palette: ${writes} writes, ${end}`})`);
     await close();
   }
+  /* round 148: only what scrolls fades the scrollbar's paint. Every element used to carry the transition, so a palette's opening (the
+     pointer leaves every layer under it at once) faded a dozen paints nobody sees, each a restyle on every frame */
+  {
+    const { page, close } = await make(`<main id="main"><div id="a"><section id="b"><div id="box" class="s4-pane" style="block-size:160px;overflow:auto"><div id="in"><div style="block-size:900px">Words</div></div></div></section></div></main>`);
+    await page.evaluate(() => { document.documentElement.setAttribute('data-motion', 'standard'); window.F = new Set(); document.addEventListener('transitionrun', (e) => { if (e.propertyName === '--_s4-bar') F.add(e.target.id || e.target.tagName); }, true); });
+    const b = await page.locator('#box').boundingBox(), clear = () => page.evaluate(() => getComputedStyle(document.getElementById('box')).getPropertyValue('--_s4-bar'));
+    const inside = async () => { await page.mouse.move(b.x + 40, b.y + 40); await page.waitForTimeout(500); }, out = async () => { await page.mouse.move(b.x + 40, b.y + b.height + 200); await page.waitForTimeout(500); };
+    await out(); await inside(); const on = await clear(); await out(); const off = await clear(); await inside();
+    const r = await page.evaluate(() => ({ fades: [...F].sort().join(' '), marked: [...document.querySelectorAll('[data-s4-scroller]')].map((e) => e.id || e.tagName).join(' ') }));
+    say(r.fades === 'box' && r.marked === 'box' && on !== off, `the scrollbar's pill fades on what scrolls, and on nothing around it (fades: ${r.fades}; marked: ${r.marked}; ${on} / ${off})`);
+    await close();
+  }
 }
 
 await browser.close(); server.close();
