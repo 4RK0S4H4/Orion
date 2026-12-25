@@ -52,11 +52,13 @@ grid of panes: KPI panes (label, emphasized number, delta status) · a chart pan
   label, a display-small emphasized number, the change as a `.s4-status`. Template: `templates/dashboard.html`.
 - Period or scope switch: a **connected button group** with `data-select="single"` in the page header, not tabs.
   Tabs are for sibling content inside one screen.
-- Charts: `<figure class="s4-chart" data-chart data-type="line|area|column|bar|donut|meter|spark" data-labels data-values>`
-  with the charts pack (decision 0118; link `orion.charts.min.*` after `orion.data.min.*`): paired bars are a `column` with
-  two series, parts of each total `data-stack`, a reading against a limit a `meter` (`data-max`, `data-target`). Series
-  wear `--s4-series-1…6` (the accent, then colors found from the seed, 3:1 on every surface and color-blind safe), and every
-  chart has its table, a description and the arrow keys. Draw a chart by hand only for a shape the pack does not have: role
+- Charts: `<figure class="s4-chart" data-type="line|area|column|bar|donut|scatter|histogram|heat" data-labels data-values>` with the
+  charts pack (`orion.charts.min.*`; decisions 0118, 0140): paired bars are a `column` with two series, parts of each total
+  `data-stack`, a budget or a limit `data-refs`. Write dates as `2026-11-02` (they stand at their true distance and are written in
+  the page's language) and a value you don't have as `null`, never 0. Series wear `--s4-series-1…6` (the accent, then colors found
+  from the seed, 3:1 on every surface and color-blind safe), and every chart has its table, a description and the arrow keys. A
+  small line beside a stat is `.s4-spark` (spark pack); one reading against a limit is `.s4-meter`. Draw a chart by hand only for a
+  shape Orion does not have (candles, networks, maps): role
   colors read at run time (`S4.util.css('--md-sys-color-primary')`), redrawn on the `s4-theme` event, gridlines
   `outline-variant`, with a table of its numbers (the page checker fails a hand-drawn chart in fixed colors or with no table).
 - A dashboard has no FAB unless one action clearly dominates the app.

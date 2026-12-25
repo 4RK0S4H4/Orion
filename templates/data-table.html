@@ -467,7 +467,7 @@ function workData(days, endIso) {
   var end = new Date(endIso || '2026-11-20'), labels = [], a = [], b = [], c = [];
   for (var i = days - 1; i >= 0; i--) {
     var d = new Date(end.getTime() - i * 864e5), k = d.getUTCDay(), off = k === 0 || k === 6;
-    labels.push(d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }));
+    labels.push(d.toISOString().slice(0, 10));
     a.push(off ? 0 : Math.round(38 + 14 * Math.sin(i / 2.3))); b.push(off ? 0 : Math.round(22 + 9 * Math.cos(i / 3.1))); c.push(off ? 0 : Math.round(9 + 5 * Math.sin(i / 1.7)));
   }
   return { labels: labels, series: [{ name: 'Checked', values: a }, { name: 'Edited', values: b }, { name: 'Photographed', values: c }] };

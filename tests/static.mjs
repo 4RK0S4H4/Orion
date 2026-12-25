@@ -10,7 +10,7 @@
       1 on errors or 3 when the static half is clean. With a browser here it runs the browser pass instead (exit 0 or 1, the
       screenshots line). S4_EXPECT_NO_BROWSER=1 (CI's no-browser job) fails the test if a Chromium can be started.
    3. packs.mjs: data-icons (a week's icons, a switch's check) is not an icon set switch; an app's own data-today or
-      data-chart needs no pack; names in HTML, CSS and JavaScript comments count for nothing (a regular expression with
+      data-stack or data-chart needs no pack; names in HTML, CSS and JavaScript comments count for nothing (a regular expression with
       quotes and slashes in it does not hide the code after it); <input type="date"> in a text field needs the inputs pack;
       packs come in the documented order (data before charts, commands before desktop); a website on the site bundle that
       uses a part the bundle lacks is told sites.md's answer (the full bundle) and the command exits 1.
@@ -99,7 +99,10 @@ console.log('packs.mjs reads what a page uses');
   expect(need('<button class="ol-day" data-today>24</button>') === '', 'an app\'s own data-today needs no pack');
   expect(need('<div class="s4-month" data-today="2026-12-23"></div>') === 'data', 'data-today on .s4-month needs the data pack');
   expect(need('<p class="ol-tile" data-chart="mine"></p>') === '', 'an app\'s own data-chart needs no pack');
-  expect(need('<div class="s4-chart" data-chart="column"></div>') === 'data,charts', 'a .s4-chart with data-chart needs data, then charts (the documented order)');
+  expect(need('<div class="s4-chart" data-type="column"></div>') === 'charts', 'a chart needs the charts pack alone (decision 0140)');
+  expect(need('<span class="s4-spark" data-values="1,2"></span>') === 'spark', 'a spark needs its own small pack, not the charts pack (decision 0140)');
+  expect(need('<table class="s4-table"></table><div class="s4-selection-bar"></div>') === 'data', 'a table with a selection bar needs data alone: the bar is in both packs that show one (decision 0140)');
+  expect(need('<div class="s4-code" data-lang="js"></div>') === 'code', 'code needs the code pack, not data (decision 0140)');
   expect(need('<style>/* .s4-rating */ .x{}</style>') === '', 'a class in a CSS comment counts for nothing');
   expect(need('<!-- <div class="s4-rating"></div> -->') === '', 'a class in an HTML comment counts for nothing');
   expect(need('<script>// s4-rating data-copy S4.table\n/* s4-board */ var a = 1;</script>') === '', 'names in JavaScript line and block comments count for nothing');

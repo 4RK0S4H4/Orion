@@ -1805,6 +1805,8 @@
   "m3color.js",
   "orion.charts.min.css",
   "orion.charts.min.js",
+  "orion.code.min.css",
+  "orion.code.min.js",
   "orion.commands.min.css",
   "orion.commands.min.js",
   "orion.copy.min.css",

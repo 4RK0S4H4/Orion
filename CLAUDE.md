@@ -91,7 +91,7 @@ Node 20 or newer, no dependencies; the tests and the page checker use Playwright
 and Firefox on each push, and a red `main` is fixed before anything else is published.
 
 Generated files are committed because Pages serves them, and are never edited by hand: `tokens/tokens.*`,
-`components/orion.*`, `components/base/gray.css`, `components/charts/series.css`, `components/api.json`, everything the
+`components/orion.*`, `components/base/gray.css`, `components/chart/series.css`, `components/api.json`, everything the
 build writes to `components/assets/` (icons, `m3color.js`, the Inter subsets), `demo/m3color.js`, `skill/orion/assets/`,
 and the references in `skill/orion/references/` whose first line doesn't say they are hand-written. The build also stamps
 every `?v=` inside pages.

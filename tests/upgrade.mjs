@@ -24,6 +24,8 @@
       script draws a ring and a slider, is upgraded: the pack is linked after core and copied beside it, nothing else
       changes, the report names the service worker's cache list, the review lists the lines, the page checker is clean,
       and the ring and slider are drawn; the same app on today's core without the pack draws neither.
+   6b. 3.0.0's one chart drawer (decision 0140): a 2.3.0 app's data-chart goes, its sparks become .s4-spark in markup and in
+      a script, the charts, code and spark packs are linked, and an app's own data-chart is left alone.
    Usage: node tests/upgrade.mjs (the checker part needs Playwright; without it that one assertion is skipped). */
 import { spawnSync } from 'node:child_process';
 import { readFileSync, writeFileSync, existsSync, mkdirSync, rmSync, cpSync, readdirSync, statSync } from 'node:fs';
@@ -294,6 +296,37 @@ if (cmp(version, '2.2.0') >= 0) {
   }
   const again6 = JSON.parse(run([app6, '--no-check', '--json']).stdout || '{}');
   expect(again6.from === version && Object.keys(again6.files).length === 0 && !(again6.packs || []).some((x) => /linked/.test(x)), 'a second run finds nothing to do');
+}
+
+/* ---------- 6b. 3.0.0: one chart drawer, sparks of their own, code in its own pack (decision 0140) ---------- */
+{
+  console.log('a lean 2.3.0 app with charts, a spark and code, upgraded to 3.0.0');
+  /* today's skill under the number 3.0.0, until the release gives it that number */
+  const src3 = join(out, 'orion-3.0'), app3 = join(out, 'app-2.3-charts');
+  cpSync(join(root, 'skill/orion'), src3, { recursive: true });
+  for (const f of readdirSync(join(src3, 'assets')).filter((f) => /\.(css|js)$/.test(f))) { const p = join(src3, 'assets', f), t = text(p); if (t.slice(0, 200).includes(version)) writeFileSync(p, t.slice(0, 200).replace(version, '3.0.0') + t.slice(200)); }
+  const page = (links, v, body) => `<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="orion" content="${v}">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>Books</title>\n${links.map((p) => `<link rel="stylesheet" href="vendor/orion.${p}.min.css">`).join('\n')}\n</head>\n<body>\n<main class="s4-content" id="m">\n${body}\n</main>\n${links.map((p) => `<script src="vendor/orion.${p}.min.js"></script>`).join('\n')}\n<script src="app.js"></script>\n</body>\n</html>\n`;
+  const old = `<h1>Books</h1>
+<p class="tile" data-chart="mine">Spending is lower.</p>
+<figure class="s4-chart" data-chart data-type="column" data-labels="Jul,Aug" data-values="820,640"><figcaption class="s4-chart-title">Spending</figcaption></figure>
+<figure class="s4-chart" data-chart data-type="spark" data-values="1,2,4" aria-label="Orders"></figure>
+<div class="s4-code" data-lang="js" data-name="a.js"><pre><code>let a = 1;</code></pre></div>`;
+  const js = `document.getElementById('m').insertAdjacentHTML('beforeend', '<figure class="s4-chart bk" data-type="spark" data-chart data-values="' + [3, 5].join() + '"></figure>');\n`;
+  mkdirSync(join(app3, 'vendor'), { recursive: true });
+  for (const f of ['orion.core', 'orion.data', 'orion.charts'].flatMap((n) => [`${n}.min.css`, `${n}.min.js`])) cpSync(join(root, 'releases/2.3.0', f), join(app3, 'vendor', f));
+  writeFileSync(join(app3, 'index.html'), page(['core', 'data', 'charts'], '2.3.0', old)); writeFileSync(join(app3, 'app.js'), js);
+  const W = JSON.parse(run([app3, '--source', src3, '--write', '--no-check', '--json']).stdout || '{}');
+  expect(W.from === '2.3.0' && W.to === '3.0.0', `upgrades 2.3.0 to 3.0.0 (${W.from} to ${W.to})`);
+  const body = old.replace(/ data-chart data-type="column"/, ' data-type="column"').replace('class="s4-chart" data-chart data-type="spark"', 'class="s4-spark"'), got = text(join(app3, 'index.html'));
+  expect(got.includes(body), 'data-chart leaves each chart (an app\'s own data-chart stays), and a spark becomes .s4-spark with its values and its name');
+  expect(text(join(app3, 'app.js')) === js.replace('class="s4-chart bk" data-type="spark" data-chart', 'class="s4-spark bk"'), `so does the spark a script writes (${text(join(app3, 'app.js')).slice(50, 150)})`);
+  const linked = [...got.matchAll(/orion\.([a-z]+)\.min\.js/g)].map((m) => m[1]);
+  expect(['core', 'charts', 'code', 'spark'].every((p) => linked.includes(p) && existsSync(join(app3, `vendor/orion.${p}.min.css`))), `the code and spark packs are linked and copied beside the rest (${linked.join(', ')})`);
+  expect((W.packs || []).some((x) => /links the data pack but uses nothing from it now/.test(x)), 'the report says the data pack has nothing left to do here');
+  const md = existsSync(join(app3, 'orion-upgrade.md')) ? text(join(app3, 'orion-upgrade.md')) : '';
+  expect(/Charts: missing values, dates and more than six series/.test(md) && /One chart, drawn by the charts pack/.test(md), 'the review says what to look at');
+  const again = JSON.parse(run([app3, '--source', src3, '--no-check', '--json']).stdout || '{}');
+  expect(again.from === '3.0.0' && Object.keys(again.files).length === 0, 'a second run finds nothing to do');
 }
 
 /* ---------- 7. --init on a new app made from the skill (round 125, GitHub #26: it threw before writing anything) ---------- */

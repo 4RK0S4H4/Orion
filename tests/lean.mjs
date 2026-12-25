@@ -45,8 +45,8 @@ async function snapshot(page, url, full) {
   if (full) {
     await page.route(/\/orion\.core\.min\.css/, (r) => r.fulfill({ body: fullCss, contentType: 'text/css' }));
     await page.route(/\/orion\.core\.min\.js/, (r) => r.fulfill({ body: fullJs, contentType: 'text/javascript' }));
-    await page.route(/\/orion\.(data|commands|desktop|direct|inputs|sitekit|fit|imagecolor)\.min\.css/, (r) => r.fulfill({ body: '', contentType: 'text/css' }));
-    await page.route(/\/orion\.(data|commands|desktop|direct|inputs|sitekit|fit|imagecolor)\.min\.js/, (r) => r.fulfill({ body: '', contentType: 'text/javascript' }));
+    await page.route(/\/orion\.(?!core|tokens)[a-z]+\.min\.css/, (r) => r.fulfill({ body: '', contentType: 'text/css' }));
+    await page.route(/\/orion\.(?!core|input)[a-z]+\.min\.js/, (r) => r.fulfill({ body: '', contentType: 'text/javascript' }));
     await page.route(/\/assets\/icons-app\.js/, (r) => r.fulfill({ body: allIcons, contentType: 'text/javascript' }));   /* the app icon pack (issue 109) against every set */
   }
   const fetched = []; page.on('request', (r) => fetched.push(new URL(r.url()).pathname));
