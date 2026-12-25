@@ -7331,7 +7331,7 @@
      Transform only (Ink). */
   .s4-table :is(tbody, thead) [data-check] .s4-checkbox > input:not(:checked, :indeterminate) ~ .s4-checkbox-box { transform: scale(0.5); }
   .s4-table :is(tbody, thead) tr:focus-within [data-check] .s4-checkbox .s4-checkbox-box,
-  .s4-table[data-s4-picking="true"] :is(tbody, thead) [data-check] .s4-checkbox .s4-checkbox-box { transform: none; }
+  .s4-table[data-s4-picking="true"] :is(tbody, thead) [data-check] .s4-checkbox > input ~ .s4-checkbox-box { transform: none; }   /* as strong as the dot's rule above */
   @media (hover: hover) {
     .s4-table :is(tbody, thead) tr:hover [data-check] .s4-checkbox .s4-checkbox-box { transform: none; }
     .s4-table :is(tbody, thead) [data-check] .s4-checkbox:hover > input:not(:disabled) ~ .s4-checkbox-box { transform: scale(1.1); }

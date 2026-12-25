@@ -872,6 +872,25 @@ if (!FROM) {
     say(r.fades === 'box' && r.marked === 'box' && on !== off, `the scrollbar's pill fades on what scrolls, and on nothing around it (fades: ${r.fades}; marked: ${r.marked}; ${on} / ${off})`);
     await close();
   }
+
+  /* round 148: a click on a row's own checkbox in a static table is a selection like any other (it sent no event, left aria-selected
+     behind and never showed the header as mixed: the model read a box the browser had already turned) */
+  {
+    const row = (n) => `<tr><td data-check><label class="s4-checkbox"><input type="checkbox" aria-label="Select ${n}"><span class="s4-checkbox-box"></span></label></td><td>${n}</td></tr>`;
+    const { page, close } = await make(`<main><table class="s4-table" id="t"><thead><tr><th data-check><label class="s4-checkbox"><input type="checkbox" aria-label="Select All"><span class="s4-checkbox-box"></span></label></th><th>Name</th></tr></thead><tbody>${['One', 'Two', 'Three', 'Four'].map(row).join('')}</tbody></table></main>`);
+    await page.evaluate(() => { window.L = []; document.getElementById('t').addEventListener('s4-change', (e) => { if (e.detail.type === 'select') L.push(e.detail.rows.length + ' ' + e.detail.why); }); });
+    const now = () => page.evaluate(() => { const t = document.getElementById('t'), h = t.querySelector('thead input'); return [...t.tBodies[0].rows].map((r) => (r.getAttribute('aria-selected') === 'true' ? 1 : 0) + '' + (r.querySelector('input').checked ? 1 : 0)).join(' ') + (h.checked ? ' all' : h.indeterminate ? ' mixed' : ' none') + ' ' + t.dataset.s4Picking + ' (' + L.splice(0).join(', ') + ')'; });
+    const box = page.locator('#t tbody input'), out = [];
+    await box.nth(1).click({ force: true }); await page.waitForTimeout(60); out.push(await now());
+    await page.mouse.move(2, 700); await page.waitForTimeout(500);
+    const big = await page.evaluate(() => [...document.querySelectorAll('#t .s4-checkbox-box')].map((b) => +new DOMMatrix(getComputedStyle(b).transform).a.toFixed(2)).join(' '));
+    await box.nth(3).click({ force: true, modifiers: ['Shift'] }); await page.waitForTimeout(60); out.push(await now());
+    await box.nth(2).click({ force: true }); await page.waitForTimeout(60); out.push(await now());
+    await box.nth(1).click({ force: true }); await box.nth(3).click({ force: true }); await page.waitForTimeout(60); out.push(await now());
+    say(out.join(' | ') === '00 11 00 00 mixed true (1 toggle) | 00 11 11 11 mixed true (3 range) | 00 11 00 11 mixed true (2 toggle) | 00 00 00 00 none false (1 toggle, 0 toggle)', `a static table's row checkbox selects its row (${out.join(' | ')})`);
+    say(big === '1 1 1 1 1', `while a row is picked every box shows in full, not as a dot (${big})`);
+    await close();
+  }
 }
 
 await browser.close(); server.close();

@@ -1362,7 +1362,8 @@ S4.register('table', function (scope) {
         if (table._s4data || e.s4Handled) return;   /* s4Handled: a cell the copy pack copied (decision 0099) */
         var tr = e.target.closest('tbody tr'), i = rows().indexOf(tr); if (i < 0) return;
         var box = e.target.closest('[data-check] input[type="checkbox"]');
-        if (box) { box.focus({ preventScroll: true }); if (e.shiftKey) sel.extend(i, e.ctrlKey || e.metaKey, 'range'); else sel.toggle(i, box.checked, 'toggle'); rove(tr); return; }   /* focus: as the other model's (GitHub #18) */
+        if (box) { var on = box.checked; box.checked = !on;   /* as it was: the model reads the boxes, and a box already turned was no change (no event, no aria-selected, no mixed header) */
+          box.focus({ preventScroll: true }); if (e.shiftKey) sel.extend(i, e.ctrlKey || e.metaKey, 'range'); else sel.toggle(i, on, 'toggle'); rove(tr); return; }   /* focus: as the other model's (GitHub #18) */
         if (e.target.closest(INTERACTIVE)) return;
         e.s4Handled = true;
         if (pointer === 'touch' || pointer === 'pen') { if (selected().length || e.shiftKey || e.ctrlKey || e.metaKey) sel.click(e, i, 'toggle'); else { e.s4Handled = false; return; } }
