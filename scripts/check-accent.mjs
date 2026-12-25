@@ -38,12 +38,15 @@ const neutral = (role, dark) => { const t = T['--md-sys-color-' + role]; return 
 
 /* the soft page (decision 0143, components/base/brand.css): the roles an app's surfaces take, worked out from the scheme's own
    (get(role) gives one). The two shares are read from the stylesheet, so this proves what ships */
-const SOFT = Object.fromEntries([...readFileSync(join(root, 'components/base/brand.css'), 'utf8').matchAll(/--md-sys-color-(surface-container-high(?:est)?): color-mix\(in srgb, var\(--md-sys-color-on-surface\) (\d+)%, var\(--md-sys-color-surface-container\)\)/g)].map((m) => [m[1], m[2] / 100]));
-const LIFT = +(readFileSync(join(root, 'components/base/brand.css'), 'utf8').match(/on-surface\) ([\d.]+)%, var\(--md-sys-color-surface-dim\)/) || [])[1] / 100;
+const BRAND = readFileSync(join(root, 'components/base/brand.css'), 'utf8'), ON = String.raw`var\(--md-sys-color-on-surface\)`;
+const lift = (BRAND.match(new RegExp(`--_s4-lift: color-mix\\(in srgb, ${ON} calc\\(([\\d.]+)% - var\\(--_s4-firm, ([\\d.]+)%\\) / ([\\d.]+)\\), var\\(--md-sys-color-surface-dim\\)`)) || []).slice(1).map(Number), LIFT = (lift[0] - lift[1] / lift[2]) / 100, LIFT_HC = (lift[0] - 62 / lift[2]) / 100;   /* the card in the dark, and with high contrast (--_s4-firm: 62%, base.css) */
+const HIGH = +(BRAND.match(new RegExp(`surface-container-high: color-mix\\(in srgb, ${ON} ([\\d.]+)%, var\\(--_up\\)`)) || [])[1] / 100;
+const TOP = (BRAND.match(new RegExp(`surface-container-highest: light-dark\\(color-mix\\(in srgb, ${ON} ([\\d.]+)%, var\\(--_up\\)\\), color-mix\\(in srgb, ${ON} ([\\d.]+)%, var\\(--_up\\)`)) || []).slice(1).map((v) => v / 100);
+const UP = /--_up: light-dark\(var\(--md-sys-color-surface-container\), var\(--md-sys-color-surface-container-low\)\)/.test(BRAND);   /* the grays step up from the page's gray in light, from the card in the dark */
 const blend = (fg, bg, a) => '#' + [1, 3, 5].map((i) => Math.round(parseInt(fg.slice(i, i + 2), 16) * a + parseInt(bg.slice(i, i + 2), 16) * (1 - a)).toString(16).padStart(2, '0')).join('');
-const soft = (get, dark) => (role) => role === 'surface' ? get(dark ? 'surface-dim' : 'surface-container') : role === 'surface-container-low' ? (dark ? blend(get('on-surface'), get('surface-dim'), LIFT) : get('surface-container-lowest'))
-  : SOFT[role] ? blend(get('on-surface'), get('surface-container'), SOFT[role]) : get(role);
-if (Object.keys(SOFT).length !== 2 || !(LIFT > 0)) { console.error('  x brand.css no longer writes the soft page\'s two grays the way this check reads them'); process.exit(1); }
+const soft = (get, dark, hc) => { const low = dark ? blend(get('on-surface'), get('surface-dim'), hc ? LIFT_HC : LIFT) : get('surface-container-lowest'), up = dark ? low : get('surface-container');
+  return (role) => role === 'surface' ? get(dark ? 'surface-dim' : 'surface-container') : role === 'surface-container-low' ? low : role === 'surface-container-high' ? blend(get('on-surface'), up, HIGH) : role === 'surface-container-highest' ? blend(get('on-surface'), up, TOP[+dark]) : get(role); };
+if (!(LIFT > 0 && HIGH > 0 && TOP.length === 2 && UP)) { console.error('  x brand.css no longer writes the soft page\'s grays the way this check reads them'); process.exit(1); }
 
 /* every scheme the sweeps below ask for (each seed in its variants and tonal, light and dark), worked out on worker threads
    first with the same engine; the sweeps then read them from memory, in their own order */
@@ -139,15 +142,18 @@ const navCheck = (label, hl, on, bars, oldHl, dark, floor = 7) => {
 };
 /* tinted surfaces carry a chromatic, lighter text tone: one share cannot reach both 2:1 and 7:1 there, so tinted tabs are held
    to the readable floors (1.8:1 and 4.5:1) and their worst is reported */
-const PICK_CARD = +(readFileSync(join(root, 'components/list/list.css'), 'utf8').match(/--_pick-share: ([\d.]+)%/) || [])[1] / 100, lifted = new Set();   /* in the dark a pick on a pane or a card is a little thinner (list.css, 0143) */
+/* the pick's two shares and its words in the dark are read from base.css, and every place that writes the pick out again must agree */
+const PICK_RE = /light-dark\(color-mix\(in srgb, var\(--md-sys-color-on-surface\) ([\d.]+)%, .{0,140}?color-mix\(in srgb, var\(--md-sys-color-on-surface\) ([\d.]+)%/g, pickIn = (f) => [...readFileSync(join(root, 'components', f), 'utf8').matchAll(PICK_RE)].map((m) => m[1] + '/' + m[2]);
+const PICK = (pickIn('base/base.css')[0] || '').split('/').map((v) => v / 100), WHITE = T['--s4-color-on-pick'].value;
+for (const f of ['tabs/tabs.css', 'table/table.css', 'direct/direct.css']) { const all = pickIn(f); if (PICK.length !== 2 || !all.length || all.some((v) => v !== pickIn('base/base.css')[0])) { failures++; console.error(`  x ${f} writes the pick as ${all}, base.css as ${PICK}`); } }
 const tabCheck = (label, onSurf, grounds, dark, tinted, kind = 'tab') => { const fb = tinted ? 1.8 : 2, fl = tinted ? 4.5 : 7, what = kind === 'tab' ? ['tab indicator', 'selected tab label'] : ['selected row', 'selected row\'s words'];
-  for (const g of grounds) { const pill = mix(onSurf, g, dark ? (lifted.has(g) ? PICK_CARD : 0.25) : 0.34), b = ratio(pill, g), l = ratio(onSurf, pill);
+  for (const g of grounds) { const pill = mix(onSurf, g, PICK[+dark]), b = ratio(pill, g), l = ratio(dark ? WHITE : onSurf, pill);
     const k = kind + (tinted ? 'Tinted' : ''); worst[k + 'Bar'] = Math.min(worst[k + 'Bar'] ?? Infinity, b); worst[k + 'Label'] = Math.min(worst[k + 'Label'] ?? Infinity, l);
     if (b < fb) { failures++; console.error(`  x ${label}: the ${what[0]} is ${b.toFixed(2)}:1 from ${g}, needs ${fb}:1`); }
     if (l < fl) { failures++; console.error(`  x ${label}: the ${what[1]} is ${l.toFixed(2)}:1 on its fill, needs ${fl}:1`); } }
 };
 /* decision 0124 (one selection language, rows A): a selected list, tree, menu or combobox row and a checked or picked table row
-   wear the tab's strong neutral (on-surface at 34% light, 25% dark) on what they sit on (the page, a pane or a table wrap, a
+   wear the tab's strong neutral (on-surface at 34% light, 24.5% dark, there with white words, 0143) on what they sit on (the page, a pane or a table wrap, a
    menu's surface), words in on-surface: 2:1 from the page or a pane and 7:1 on it, as the tab (tinted 1.8 and 4.5); on the
    higher containers (a card, a menu's surface, a rail) 1.8 and 4.5, the readable floors (rowUp). The soft accent tint it
    replaced (secondary-container, as color-kit writes it for each seed) is the known-bad: it must miss the 2:1 floor. */
@@ -179,8 +185,7 @@ for (const [mode, dark, hc] of [['light', false, false], ['dark', true, false], 
   navCheck(`${mode} monochrome`, nv('--s4-color-current'), nv('--s4-color-on-current'), NAV_BARS.map(nv), nv('secondary-container'), dark);
   ringCheck(`${mode} monochrome`, nv('--s4-color-current'), nv('--s4-color-on-current'), nv('secondary'));
   placeCheck(mode, nv, dark);
-  const app = soft(nv, dark);
-  lifted.clear(); lifted.add(app('surface-container-low')).add(nv('surface-container-low'));
+  const app = soft(nv, dark, hc);
   for (const at of [nv, app]) {
     tabCheck(`${mode} monochrome`, nv('on-surface'), TAB_GROUNDS.map(at), dark);
     tabCheck(`${mode} monochrome`, nv('on-surface'), ROW_GROUNDS.map(at), dark, false, 'row');
@@ -202,7 +207,6 @@ for (const [mode, dark, hc] of [['light', false, false], ['dark', true, false], 
     worst.navHue[mode] = Math.min(worst.navHue[mode], ch); navHueBad[mode] = Math.min(navHueBad[mode], M3.hct(old).chroma);
     if (ch < HUE_FLOOR[mode]) { failures++; console.error(`  x ${name}: the selected label and icon carry chroma ${ch.toFixed(1)}, under ${HUE_FLOOR[mode]}: white, black or gray, not the accent (decision 0114)`); }
     if (tinted) { selCheck(name, s['secondary-container'], s['on-secondary-container'], SEL_GROUNDS.map((r) => s[r])); selCheck(name + ' soft page', selSoft(s['secondary-container'], s['on-secondary-container']), s['on-secondary-container'], SEL_GROUNDS.map(soft((r) => s[r], dark))); }
-    if (tinted) lifted.clear();
     if (tinted) for (const at of [(r) => s[r], soft((r) => s[r], dark)]) { tabCheck(name, s['on-surface'], TAB_GROUNDS.map(at), dark, true); tabCheck(name, s['on-surface'], [...ROW_GROUNDS, ...ROW_UP].map(at), dark, true, 'row'); }
     else rowOld(kit.schemeFor(dark, 0, { seed, variant: v, variantSet: true, surfaces: 'neutral' })['secondary-container'] || s['secondary-container'], [...ROW_GROUNDS, ...ROW_UP].map(nv));
   }

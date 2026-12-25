@@ -832,7 +832,7 @@ if (!LOOK) {
     const r = await page.evaluate(() => { const card = document.querySelector('.s4-content .s4-card'), row = document.querySelector('.s4-content .s4-list-item'), find = document.querySelector('.s4-content .s4-search'); return { page: __on(document.body), card: __on(card), row: __on(row), search: __on(find), theme: __rgba(document.querySelector('meta[name=theme-color]').content).slice(0, 3), dial: S4.theme().page }; });
     const cr = (a, b) => page.evaluate(([a, b]) => __cr(a, b), [a, b]), name = `${m[0]}${m[1] ? ' ' + m[1] : ' Mono'}`;
     const got = [await cr(r.card, r.page), await cr(r.row, r.page), await cr(r.search, r.page)];
-    say(got.every((v) => v >= 1.1) && (m[0] === 'dark' || r.card.every((v) => v === 255)) && r.dial === 'soft', `${name}: an app's cards, rows and search stand off its page (${got.join(', ')})${m[0] === 'light' ? ', and are white' : ''}`);
+    say(got.every((v) => v >= 1.1) && (m[0] === 'light' || (got[0] >= 1.3 && got[1] >= 1.3)) && (m[0] === 'dark' || r.card.every((v) => v === 255)) && r.dial === 'soft', `${name}: an app's cards, rows and search stand off its page (${got.join(', ')})${m[0] === 'light' ? ', and are white' : ''}`);
     say(r.theme.every((v, i) => Math.abs(v - r.page[i]) < 1.5), `${name}: the status bar takes the page's color (${r.theme} on ${r.page})`);
     await close();
   }
@@ -865,12 +865,13 @@ if (!LOOK) {
         <div class="s4-skeleton" style="inline-size:9rem;block-size:2rem"></div><span class="s4-status">F</span><span class="s4-status" data-tone="primary">F</span><div class="s4-code"><pre><code>G</code></pre></div>
         <div class="s4-accordion"><details class="s4-accordion-item" open><summary>H</summary><div class="s4-accordion-body">I</div></details></div>
         <section class="s4-lane"><header class="s4-lane-head"><h3 class="s4-lane-title">J</h3><span class="s4-lane-count">2</span></header></section>`;
-      t.innerHTML = `<div data-at="page">${bits}</div><section class="s4-pane" data-at="pane">${bits}</section><div class="s4-card"><div class="s4-card-body" data-at="card">${bits}</div></div>`;
+      const rows = `<ul class="s4-list" data-style="segmented"><li><div class="s4-list-item" data-at="row"><span class="s4-avatar">K</span><span class="s4-status">L</span><button class="s4-chip" type="button">M</button><button class="s4-button" data-variant="tonal" data-color="neutral" type="button">N</button></div></li></ul>`;
+      t.innerHTML = `${rows}<section class="s4-pane">${rows}</section><div class="s4-card"><div class="s4-card-body">${rows}<section class="s4-pane" data-at="nested pane">${bits}</section></div></div><div data-at="page">${bits}</div><section class="s4-pane" data-at="pane">${bits}</section><div class="s4-card"><div class="s4-card-body" data-at="card">${bits}</div></div>`;
       document.querySelector('main, .s4-content').append(t); S4.init && S4.init(t); await new Promise((r) => setTimeout(r, 500));
       const out = [];
-      t.querySelectorAll('[data-at] :is(.s4-search, .s4-text-field, .s4-chip, .s4-button, .s4-skeleton, .s4-status, .s4-code, .s4-accordion-item, .s4-lane, .s4-lane-count)').forEach((e) => {
+      t.querySelectorAll('[data-at] :is(.s4-avatar, .s4-search, .s4-text-field, .s4-chip, .s4-button, .s4-skeleton, .s4-status, .s4-code, .s4-accordion-item, .s4-lane, .s4-lane-count)').forEach((e) => {
         const own = __on(e, e.matches('.s4-text-field') ? '::before' : null), under = __on(e.parentElement), r = __cr(own, under), at = e.closest('[data-at]').dataset.at;
-        if (r < (e.matches('.s4-accordion-item, .s4-lane') ? (at === 'page' ? 1.05 : 1.02) : e.matches('.s4-chip') ? 1.25 : e.dataset.tone ? 1.05 : 1.09)) out.push(`${e.className.split(' ').pop()} on the ${at} ${r}`);   /* an open section and a lane are quiet on purpose: what is in them stands out */
+        if (r < (e.matches('.s4-accordion-item, .s4-lane') ? (at === 'page' ? 1.05 : 1.02) : e.matches('.s4-chip') ? 1.25 : e.dataset.tone ? 1.05 : at === 'row' && __lum(under) < 0.2 ? 1.15 : 1.09)) out.push(`${e.className.split(' ').pop()} on the ${at} ${r}`);   /* an open section and a lane are quiet on purpose: what is in them stands out */
       });
       return out;
     });
@@ -893,11 +894,12 @@ if (!LOOK) {
       const text = getComputedStyle(row);
       other.removeAttribute('data-split-open'); other.setAttribute('aria-selected', 'true'); await new Promise((r) => setTimeout(r, 400));
       const under = __on(row.parentElement); out.open = __cr(__on(row), under); out.picked = __cr(__on(other), under);
+      const tag = document.createElement('span'); tag.className = 's4-status'; tag.dataset.tone = 'secondary'; tag.textContent = 'Draft'; row.querySelector('.s4-list-content').append(tag); out.tag = __cr(__on(tag), __on(row));
       const span = document.createElement('span'); span.textContent = 'Failed'; span.style.color = 'var(--md-sys-color-error)'; row.querySelector('.s4-list-content').append(span);
       out.low = [...row.querySelectorAll('.s4-avatar, .s4-status, .s4-list-headline, .s4-list-supporting, .s4-list-overline')].concat(span).map((e) => [e.className || 'error words', __cr(__rgba(getComputedStyle(e).color).slice(0, 3), __on(e))]).filter((x) => x[1] < 4.5);
       out.words = __cr(__rgba(text.color).slice(0, 3), __on(row)); out.high = __cr(__on(row.querySelector('.s4-avatar')), __on(row)); return out;
     });
-    say(r.open >= 10 && r.words >= 10 && !r.low.length && r.high >= 1.2 && r.picked < 4 && r.picked >= 1.8, `${m[0]}${m[1] ? ' ' + m[1] : ' Mono'}: the open row is inverted (${r.open}:1 from the page, its words ${r.words}:1), its parts read${r.low.length ? ' not: ' + JSON.stringify(r.low) : ''}, a picked row is quieter (${r.picked}:1)`);
+    say(r.open >= 10 && r.words >= 10 && !r.low.length && r.high >= 1.2 && r.tag >= 1.2 && r.picked < 4 && r.picked >= 1.8, `${m[0]}${m[1] ? ' ' + m[1] : ' Mono'}: the open row is inverted (${r.open}:1 from the page, its words ${r.words}:1), its parts read${r.low.length ? ' not: ' + JSON.stringify(r.low) : ''}, its tag shows (${r.tag}:1), a picked row is quieter (${r.picked}:1)`);
     await close();
   }
   {
@@ -922,18 +924,33 @@ if (!LOOK) {
     say((how ? lo >= 3 : lo >= 1.2 && hi <= 1.8) && r.empty.every((x) => x[2] === 20) && r.dot >= 3, `${name}: an empty checkbox and radio are ${lo} to ${hi}:1 from the page, a pane, a card, a group and a table, one size; a chosen radio's dot is ${r.dot}:1 on it${how ? '' : ' '}`.trim());
     await close();
   }
-  /* 7. a desktop window: one frame around a rounded sheet; the document tabs lie on the frame and nothing overlaps */
-  for (const m of MODES) {
+  /* 7. in the dark a picked row on a card has white words, 7:1, and stands 2:1 from the card; with high contrast too */
+  for (const [m, hc] of [[['dark', null], 0], [['dark', '#ffd400'], 0], [['dark', null], 1]]) {
+    const { page, close } = await open('demo/index.html', m);
+    const r = await page.evaluate(async (hc) => {
+      if (hc) S4.theme({ contrast: 1, save: false });
+      const t = document.createElement('div'); t.innerHTML = '<section class="s4-pane"><ul class="s4-list" role="listbox" aria-label="a"><li class="s4-list-item" role="option" aria-selected="true"><span class="s4-list-content"><span class="s4-list-headline">A</span><span class="s4-list-supporting">B</span></span></li></ul></section>';
+      document.querySelector('.s4-content').append(t); await new Promise((r) => setTimeout(r, 600)); const row = t.querySelector('.s4-list-item'), fill = __on(row);
+      return [__cr(fill, __on(row.parentElement)), ...[...row.querySelectorAll('.s4-list-headline, .s4-list-supporting')].map((e) => __cr(__rgba(getComputedStyle(e).color).slice(0, 3), fill))];
+    }, hc);
+    say(r[0] >= 2 && r[1] >= 7 && r[2] >= 7, `dark${m[1] ? ' ' + m[1] : ' Mono'}${hc ? ', high contrast' : ''}: a picked row in a pane is ${r[0]}:1 from it and its words ${r.slice(1).join(' and ')}:1`);
+    await close();
+  }
+  /* 8. a desktop window: one frame around a rounded sheet; the document tabs lie on the frame and nothing overlaps */
+  for (const [m, old] of [...MODES.map((m) => [m, false]), [['light', null], true], [['dark', null], true]]) {
     const { page, close } = await open('templates/desktop-app.html', m, { viewport: { width: 1440, height: 900 } });
-    const r = await page.evaluate(() => {
+    const r = await page.evaluate((old) => {
       const q = (s) => document.querySelector('.s4-app[data-window] > ' + s), body = q('.s4-app-body'), b = body.getBoundingClientRect(), frame = __on(q('.s4-nav-rail'));
+      /* markup from before 3.0: the document tabs inside the body, its first child */
+      if (old) { body.prepend(q('.s4-doc-tabs')); const row = body.querySelector('.s4-doc-tabs'), bar = body.querySelector('.s4-top-app-bar'), a = row.getBoundingClientRect(), c = getComputedStyle(bar); return { old: true, on: String(__on(row)) === String(frame), round: parseFloat(c.borderStartStartRadius), corner: c.boxShadow.includes(getComputedStyle(row).backgroundColor), gap: Math.round(bar.getBoundingClientRect().top - a.bottom), step: __cr(__on(bar), frame) }; }
       const parts = ['.s4-titlebar', '.s4-nav-rail', '.s4-doc-tabs', '.s4-inspector', '.s4-statusbar'].map((s) => [s, q(s)]);
       return {
         off: parts.filter(([, e]) => !e || !e.getClientRects().length || String(__on(e)) !== String(frame)).map(([s]) => s),
         over: parts.filter(([, e]) => { if (!e) return false; const a = e.getBoundingClientRect(); return a.left < b.right - 1 && a.right > b.left + 1 && a.top < b.bottom - 1 && a.bottom > b.top + 1; }).map(([s]) => s),
         step: __cr(__on(body), frame), round: parseFloat(getComputedStyle(body).borderStartStartRadius), end: Math.round(q('.s4-inspector').getBoundingClientRect().left - b.right), white: __on(body), tab: __on(document.querySelector('.s4-doc-tab:has([aria-selected="true"])')),
       };
-    });
+    }, old);
+    if (old) { say(r.on && r.round >= 12 && r.corner && r.gap === 0 && r.step >= 1.1, `${m[0]}: tabs still inside the body (markup from before 3.0) lie on the frame, and the bar under them rounds the sheet's top corners (${JSON.stringify(r)})`); await close(); continue; }
     say(!r.off.length && !r.over.length && r.step >= 1.1 && r.round >= 12 && r.end >= 8 && String(r.tab) === String(r.white) && (m[0] === 'dark' || r.white.every((v) => v === 255)), `${m[0]}${m[1] ? ' ' + m[1] : ' Mono'}: a window's bars are one frame${r.off.length ? ' (not ' + r.off + ')' : ''} and its content a rounded sheet in it (${r.step}:1, corners ${r.round}, ${r.end} of frame)${r.over.length ? ', under ' + r.over : ''}, the current tab the sheet's color`);
     await close();
   }

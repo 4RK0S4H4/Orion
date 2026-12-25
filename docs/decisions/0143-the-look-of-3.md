@@ -17,6 +17,19 @@
 With a pale patch, a chosen radio is a plain filled circle, and nothing but its color says it is chosen. So a **chosen radio gets a dot**,
 as option A drew it. An empty one has none: a dot there would look chosen.
 
+## Dark cards are one step lighter (the owner, 2026-12-25)
+
+After the first real screens the owner chose one step lighter than the lab's #1e1e1e (1.16:1 from the page) for cards and list rows in the
+dark. They are **#282828 on #0e0e0e, 1.32:1**; the mock-up was #292929, and #282828 is the highest tone that keeps every rule below with room for
+rounding. To make room:
+
+- **A pick's words are white in the dark** (they were #ededed), on one gray, 24.5% of the text color, everywhere. With the old words a pick could
+  be 7:1 to its words or 2:1 from the card, not both: on #292929 it was 1.75:1. Now it is 2.08:1 from a card and its words are 7:1 or more.
+- **The grays of chips, tags, fields and avatars step up from the card**, not from the page. A tag had the card's own tone (1.01:1).
+- **Rows inside a card are a step under it**, as in light mode. A lighter row had the tone of the avatar on it.
+- **The rail, the bars and a window's frame stay #1e1e1e**, between the page and the cards.
+- With high contrast the cards lift 6.7% instead of 11.7%, since the text there is white already.
+
 ## What this changes in earlier rules
 
 - **The selected destination's words** were held to 7:1 (0113, 0114). At full strength the accent gives 5.2:1 to 6:1 in light mode for the

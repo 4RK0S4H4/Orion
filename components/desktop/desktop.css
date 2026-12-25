@@ -44,7 +44,7 @@
   @container s4-app (width >= 840px) {
     .s4-app[data-window] > .s4-app-body {
       --md-sys-color-surface: light-dark(var(--md-sys-color-surface-container-lowest), var(--md-sys-color-surface-dim));
-      --md-sys-color-surface-container-low: light-dark(color-mix(in srgb, var(--md-sys-color-surface-container) 62%, var(--md-sys-color-surface)), color-mix(in srgb, var(--md-sys-color-on-surface) 12%, var(--md-sys-color-surface-dim)));
+      --md-sys-color-surface-container-low: light-dark(color-mix(in srgb, var(--md-sys-color-surface-container) 62%, var(--md-sys-color-surface)), var(--_s4-lift));
       --_card: initial;
       --_field: initial;
       --_field-on: initial;

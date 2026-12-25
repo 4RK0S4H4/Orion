@@ -22,6 +22,16 @@
    take one colon (the same boxes), and a width or height condition loses its spaces. */
 import { Script } from 'node:vm';
 
+/* Orion's private properties (--_name) that only its own stylesheets mention are written --_0, --_1, ... in the .min files, one
+   list for every bundle so the packs of a lean app agree (round 153). keep: text of everything else that may read or set one (the
+   scripts, the checkers, the READMEs); a name found there stays. A digit after --_ is never written by hand, so an app's own
+   --_x cannot meet one */
+let short = new Map();
+export function shortNames(css, keep) {
+  const NAME = /--_[a-zA-Z][\w-]*/g, kept = new Set(keep.match(NAME) || []), n = new Map();
+  for (const [m] of css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(NAME)) if (!kept.has(m)) n.set(m, (n.get(m) || 0) + 1);
+  short = new Map([...n].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)).map(([k], i) => [k, '--_' + (i % 10) + (i < 10 ? '' : Math.floor(i / 10).toString(36))]));
+}
 export function minCss(css) {
   const keep = [];
   css = css.replace(/"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'/g, (s) => `\u0000${keep.push(s) - 1}\u0000`);
@@ -34,6 +44,7 @@ export function minCss(css) {
     .replace(/([{;])outline:none(?=[;}!])/g, '$1outline:0').replace(/([{;])background:transparent(?=[;}!])/g, '$1background:none')
     .replace(/#([0-9a-f])\1([0-9a-f])\2([0-9a-f])\3(?![\w-])/gi, '#$1$2$3')
     .replace(/::(before|after)\b/g, ':$1').replace(/\((width|height) ([<>]=?) /g, '($1$2').replace(/@media \(/g, '@media(');   /* the same values, shorter (round 125) */
+  css = css.replace(/--_[a-zA-Z][\w-]*/g, (m) => short.get(m) || m);
   return mergeRules(mergeSame(mergeLayers(css))).replace(/(=?)\u0000(\d+)\u0000(\]?)/g, (m, eq, i, end) => eq + (eq && end && /^["']-?[A-Za-z_][\w-]*["']$/.test(keep[+i]) ? keep[+i].slice(1, -1) : keep[+i]) + end);
 }
 /* linear(0, a 2.5%, b 5%, ..., 1) -> linear(0,a,b,...,1) when every stop sits exactly at i/n of the way (decision 0127) */

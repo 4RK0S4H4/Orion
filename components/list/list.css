@@ -15,7 +15,7 @@
    </ul>
    Heights 56 / 72 / 88 follow the content (overline or supporting text = two lines, both = three) or data-lines.
    Selected / current: aria-selected="true" or aria-current on the item → the strong neutral the selected tab wears (on-surface at
-   34% light, 25% dark), words in on-surface and the headline one step heavier (decision 0124: neutral for what you pick).
+   34% light, 24.5% dark with white words), words in on-surface and the headline one step heavier (decision 0124: neutral for what you pick).
    A list inside a pane, card, dialog or sheet steps its rows 8% of on-surface away from that container (--s4-row-fill, decision 0106), so a filled row
    never has the tone of the surface it sits on. A group heading above a list in a pane or view is .s4-group-title.
    Lists are content surfaces: solid, never glass. Every value comes from tokens. */

@@ -99,6 +99,18 @@
    }
   },
   {
+   "id": "3.0.0-dark-cards",
+   "decision": "0143",
+   "title": "In the dark cards are one tone, a clear step off the page",
+   "what": "An app's cards, panes, tables and rows are #282828 on #0e0e0e in the dark (surface-container-low), and surface-container-high and -highest step up from there. A tile inside a card that used surface-container is now a step darker than the card, and rows inside a card are too; a tile that should look raised takes surface-container-highest. A picked row's and tab's words are white there (--s4-color-on-pick): app CSS that colors a pick's words with on-surface should inherit instead. App CSS that set or read one of Orion's own --_ properties stops working with the .min files, where those have short names: use the documented tokens and dials.",
+   "find": {
+    "text": [
+     "color-surface-container(-high(est)?)?\\)",
+     "--_(bg|fg|card|field|pick|row-bg|track|state-color)\\b"
+    ]
+   }
+  },
+  {
    "id": "3.0.0-nav-accent",
    "decision": "0143",
    "title": "Where you are is the accent at full strength; the rail's action is neutral",
@@ -126,7 +138,7 @@
    "id": "3.0.0-window",
    "decision": "0143",
    "title": "A desktop window's content is a rounded sheet in its frame",
-   "what": "From 840 wide every part around .s4-app-body in a data-window app is one gray (surface-container) and the body a rounded sheet with a white page. Move .s4-doc-tabs out of .s4-app-body to right before it, as a child of .s4-app (left inside, the sheet's top corners are square). Delete app CSS that colors the title bar, rail, inspector or status bar, that draws lines between them, or that sets the window's grid rows (document tabs have a row of their own now: title bar, tabs, body, status bar). In an Electron or Tauri shell set the window's background to the frame's gray, #efefef and #1e1e1e on pure gray.",
+   "what": "From 840 wide every part around .s4-app-body in a data-window app is one gray (surface-container) and the body a rounded sheet with a white page. Nothing has to move: .s4-doc-tabs inside .s4-app-body looks the same as before it; new markup puts it right before the body, as a child of .s4-app, so it stays while the body scrolls. Delete app CSS that colors the title bar, rail, inspector or status bar, that draws lines between them, or that sets the window's grid rows (document tabs have a row of their own now: title bar, tabs, body, status bar). In an Electron or Tauri shell set the window's background to the frame's gray, #efefef and #1e1e1e on pure gray.",
    "find": {
     "text": [
      "s4-doc-tabs",

@@ -1731,7 +1731,7 @@
     @supports (-webkit-app-region: drag) or (not selector(::-webkit-scrollbar)) {
       :where(*) { transition: --_s4-bar var(--s4-motion-state); }   /* a scroller with a transition of its own shows it at once */
       /* what never scrolls (words, controls, rows and cells) is left out, so a pointer moving over a list changes nothing there */
-      :where(:is(:hover, [data-s4-scrolling]):not(a, button, span, label, input, img, svg, svg *, p, li, tr, td, th, h1, h2, h3, h4, h5, h6, b, i, em, strong, small)) { --_s4-bar: color-mix(in srgb, var(--md-sys-color-on-surface) var(--_s4-firm, 38%), transparent); }
+      :where(:is(:hover, [data-s4-scrolling]):not(a, button, span, label, input, img, svg, svg *, p, li, tr, td, th, h1, h2, h3, h4, h5, h6, b, i, em, strong, small)) { --_s4-bar: color-mix(in srgb, var(--md-sys-color-on-surface) var(--_s4-bar-mix, var(--_s4-firm, 38%)), transparent); }
     }
     @supports (-webkit-app-region: drag) {
       :where(:not([data-scrollbar="system"], [data-scrollbar="system"] *))::-webkit-scrollbar { width: var(--s4-size-scrollbar); height: var(--s4-size-scrollbar); background: transparent; }
@@ -1751,7 +1751,7 @@
     /* Firefox: no shape to give (its thin bar, no arrows), only the paint, which fades the same way; firm whenever it shows,
        since Firefox cannot tell the pill from the pane under the pointer (3:1 under the pointer) */
     @supports not selector(::-webkit-scrollbar) {
-      :where(:root) { --_s4-firm: 62%; }
+      :where(:root) { --_s4-bar-mix: 62%; }
       :where(:not([data-scrollbar="system"], [data-scrollbar="system"] *)) { scrollbar-width: thin; scrollbar-color: var(--_s4-bar) transparent; }
     }
   }
@@ -2882,7 +2882,8 @@
   :where([data-page="soft"], :root:not([data-page="plain"]) > body:not(.s4-site)) :where([data-theme], [data-gray], [data-accent]) {
     --md-sys-color-surface: light-dark(var(--md-sys-color-surface-container), var(--md-sys-color-surface-dim));
     --md-sys-color-background: var(--md-sys-color-surface);
-    --md-sys-color-surface-container-low: light-dark(var(--md-sys-color-surface-container-lowest), color-mix(in srgb, var(--md-sys-color-on-surface) 12%, var(--md-sys-color-surface-dim)));
+    --_s4-lift: color-mix(in srgb, var(--md-sys-color-on-surface) calc(13.2% - var(--_s4-firm, 14%) / 9.5), var(--md-sys-color-surface-dim));   /* a card in the dark: 11.7%, #282828 on #0e0e0e, 1.32:1 (the owner, 2026-12-25), the most that keeps a picked row's words 7:1 and its fill 2:1 (check:accent). With high contrast 6.7%: the text is white there */
+    --md-sys-color-surface-container-low: light-dark(var(--md-sys-color-surface-container-lowest), var(--_s4-lift));
     --_up: light-dark(var(--md-sys-color-surface-container), var(--md-sys-color-surface-container-low));
     --md-sys-color-surface-container-high: color-mix(in srgb, var(--md-sys-color-on-surface) 6%, var(--_up));   /* the grays for chips, fields, bubbles, pills: a step from the page, as they were from white */
     --md-sys-color-surface-container-highest: light-dark(color-mix(in srgb, var(--md-sys-color-on-surface) 10%, var(--_up)), color-mix(in srgb, var(--md-sys-color-on-surface) 7%, var(--_up)));
@@ -3570,7 +3571,7 @@
   /* a plain region inside a soft page: the page's white and its light gray again, worked out from the roles that never move */
   :where([data-page="plain"]:not(:root), [data-page="plain"]:not(:root) :is([data-theme], [data-gray], [data-accent])) {
     --md-sys-color-surface: light-dark(var(--md-sys-color-surface-container-lowest), var(--md-sys-color-surface-dim));
-    --md-sys-color-surface-container-low: light-dark(color-mix(in srgb, var(--md-sys-color-surface-container) 62%, var(--md-sys-color-surface)), color-mix(in srgb, var(--md-sys-color-on-surface) 12%, var(--md-sys-color-surface-dim)));
+    --md-sys-color-surface-container-low: light-dark(color-mix(in srgb, var(--md-sys-color-surface-container) 62%, var(--md-sys-color-surface)), var(--_s4-lift));
     --_card: initial;
     --_field: initial;
     --_field-on: initial;
@@ -5028,7 +5029,7 @@
   @container s4-app (width >= 840px) {
     .s4-app[data-window] > .s4-app-body {
       --md-sys-color-surface: light-dark(var(--md-sys-color-surface-container-lowest), var(--md-sys-color-surface-dim));
-      --md-sys-color-surface-container-low: light-dark(color-mix(in srgb, var(--md-sys-color-surface-container) 62%, var(--md-sys-color-surface)), color-mix(in srgb, var(--md-sys-color-on-surface) 12%, var(--md-sys-color-surface-dim)));
+      --md-sys-color-surface-container-low: light-dark(color-mix(in srgb, var(--md-sys-color-surface-container) 62%, var(--md-sys-color-surface)), var(--_s4-lift));
       --_card: initial;
       --_field: initial;
       --_field-on: initial;
@@ -6122,7 +6123,7 @@
    </ul>
    Heights 56 / 72 / 88 follow the content (overline or supporting text = two lines, both = three) or data-lines.
    Selected / current: aria-selected="true" or aria-current on the item → the strong neutral the selected tab wears (on-surface at
-   34% light, 25% dark), words in on-surface and the headline one step heavier (decision 0124: neutral for what you pick).
+   34% light, 24.5% dark with white words), words in on-surface and the headline one step heavier (decision 0124: neutral for what you pick).
    A list inside a pane, card, dialog or sheet steps its rows 8% of on-surface away from that container (--s4-row-fill, decision 0106), so a filled row
    never has the tone of the surface it sits on. A group heading above a list in a pane or view is .s4-group-title.
    Lists are content surfaces: solid, never glass. Every value comes from tokens. */

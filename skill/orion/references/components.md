@@ -714,7 +714,7 @@ height from 840 and mirrors the nav bar.
 Move between different panels of content within one screen: a bill's Details, Payments and Notes; a workspace's
 Overview, Activity and Files. Tabs belong to the **navigation family** with the nav bar and the nav rail (decision
 0059, amending the Segmented Tray of 0009): no tray, the labels sit on the surface, and the selected tab gets the same
-neutral indicator (the nav indicator's corner, `on-surface` at 34% light and 25% dark over what the tabs sit on, 2:1 or more from it; decision 0113), sliding from tab to tab as a moving window (`S4.util.win`, base.css: by transform alone, decision 0126); its label turns `on-surface` and steps up in weight.
+neutral indicator (the nav indicator's corner, `on-surface` at 34% light and 24.5% dark over what the tabs sit on, 2:1 or more from it; decision 0113), sliding from tab to tab as a moving window (`S4.util.win`, base.css: by transform alone, decision 0126); its label turns `on-surface` and steps up in weight.
 
 **Tabs, button group or chips?** If it swaps what is on the screen, it is tabs. If it changes a value or how the same
 thing is shown (Week / Month / Year on a chart, list or grid), it is a [button group](#button-group). If it narrows a
@@ -1656,7 +1656,7 @@ surfaces, never glass. Also home of `.s4-avatar`.
 | `.s4-list-trailing` | supporting text (label-small, tabular), icon, switch, `.s4-list-amount` (body-large, tabular) with a note or status under it; two `.s4-status` stack, end-aligned (a desk's time left over its priority: the one that changes first on top, at most one in a tone) | — |
 | height | automatic: 56 one line; 72 with supporting text or overline; 88 with both (leading and trailing align to the top) | — |
 | `data-lines` (list or item) | `2` (72, supporting text clamped to 1 line), `3` (88, clamped to 2 lines) | automatic |
-| `aria-current` / `aria-selected="true"` | on the item (or its `li`): the strong neutral of a selected tab (`on-surface` at 34% light, 25% dark), words `on-surface` (decision 0124), the headline a step heavier; in a list on glass (a dialog, sheet, panel or modal rail) solid, the inverted neutral (`inverse-surface`, words `inverse-on-surface`, decision 0125) | — |
+| `aria-current` / `aria-selected="true"` | on the item (or its `li`): the strong neutral of a selected tab (`on-surface` at 34% light, 24.5% dark with white words), words `on-surface` (decision 0124), the headline a step heavier; in a list on glass (a dialog, sheet, panel or modal rail) solid, the inverted neutral (`inverse-surface`, words `inverse-on-surface`, decision 0125) | — |
 | the same on an item with `data-split-open` | the open item of a list beside its detail is inverted from 840: dark in light mode, light in the dark, its status, avatar and icons with it (decision 0143, `layout.css`); rows that are only picked keep the strong neutral; under 840 with the detail closed it has no resting mark (0085) | — |
 | `aria-disabled="true"`, `:disabled`, or a disabled input inside | content at 38% | — |
 | `data-dividers` (list) | 1px outline-variant line between items | — |
@@ -1732,7 +1732,7 @@ solid content surfaces, never glass.
 | `data-wrap` on `th` / `td` | let a long column wrap (min 192) | no wrap |
 | `th[aria-sort]` + `button.s4-table-sort` | click cycles `ascending` → `descending` → `none` (original order); sorts each tbody by `data-value` or text; `s4-change { type: 'sort', column, label, direction }` | — |
 | `data-value` on `td` | the sort key: a number for amounts, an ISO date for dates | the text |
-| `th[data-check]`, `td[data-check]` | checkbox column; header box selects all (indeterminate for some); checked rows get the strong neutral of a selected tab (`on-surface` at 34% light, 25% dark), words `on-surface` (decision 0124), solid so a pinned cell matches (inside glass the inverted neutral, decision 0125); `s4-change { type: 'select', rows }` | — |
+| `th[data-check]`, `td[data-check]` | checkbox column; header box selects all (indeterminate for some); checked rows get the strong neutral of a selected tab (`on-surface` at 34% light, 24.5% dark with white words), words `on-surface` (decision 0124), solid so a pinned cell matches (inside glass the inverted neutral, decision 0125); `s4-change { type: 'select', rows }` | — |
 | `tr[tabindex="0"]` | clickable row: state layer, click or Enter fires `s4-select { row }` and follows the row's first link | — |
 | `th[data-primary]` | in the stacked layout, that column's cell is the block's headline | — |
 | `data-label` on `td` | column name shown in the stacked layout; table.js copies it from the header; `data-label=""` hides it | header text |
@@ -2723,7 +2723,7 @@ phone's file browser, in a pane.
 | `.s4-tree` | The tree (`role="tree"`); give it an `aria-label` |
 | `.s4-tree-item` + `.s4-tree-row` | An item and its row; a folder has `aria-expanded` and a `ul[role="group"]` |
 | `.s4-tree-label`, `.s4-tree-trailing`, `.s4-tree-count`, `.s4-badge` | Name, end slot, a quiet count, an attention badge |
-| `aria-selected="true"` | Selected (filled: the strong neutral of a selected tab (`on-surface` at 34% light, 25% dark), words `on-surface` (decision 0124), a step heavier; on glass solid, the inverted neutral, `inverse-surface` with `inverse-on-surface` words, decision 0125) |
+| `aria-selected="true"` | Selected (filled: the strong neutral of a selected tab (`on-surface` at 34% light, 24.5% dark with white words), words `on-surface` (decision 0124), a step heavier; on glass solid, the inverted neutral, `inverse-surface` with `inverse-on-surface` words, decision 0125) |
 | `aria-multiselectable="true"` | Several can be selected |
 | `data-lazy` on a folder | Its children load when it first opens (`S4.tree.load`) |
 | `data-item-menu="menu-id"` | Every item gets that right-click menu (`menu.contextTarget` is the item) |
@@ -5146,7 +5146,7 @@ A short list of choices opened from a button. **Emerges** out of the side of its
 | `.s4-menu[data-color="vibrant"]` | Tertiary-container menu |
 | `.s4-menu-item` + `.s4-menu-item-text`, `.s4-menu-item-supporting`, `.s4-menu-item-trailing` | Item, with optional second line and a shortcut or value at the end |
 | `data-glass="dense"` on the menu | dense glass (90%, 96% on a phone), opt-in only: for a menu or popup whose items are sentences, over busy text. Two-line items alone do not make a menu dense; every other menu keeps the 75% float tint (GitHub #10) |
-| `role="menuitemradio|menuitemcheckbox"` + `aria-checked` | Choice items; checked items wear the strong neutral of a selected tab (`on-surface` at 34% light, 25% dark), words `on-surface` (decision 0124), a step heavier, filling in with State; on glass (a menu is always glass) solid, the inverted neutral (`inverse-surface`, words `inverse-on-surface`, decision 0125), 5:1 or more from the glass over any backdrop, so the pick shows in Mono and dark over a white page. A `data-check` item keeps its check mark and no fill |
+| `role="menuitemradio|menuitemcheckbox"` + `aria-checked` | Choice items; checked items wear the strong neutral of a selected tab (`on-surface` at 34% light, 24.5% dark with white words), words `on-surface` (decision 0124), a step heavier, filling in with State; on glass (a menu is always glass) solid, the inverted neutral (`inverse-surface`, words `inverse-on-surface`, decision 0125), 5:1 or more from the glass over any backdrop, so the pick shows in Mono and dark over a white page. A `data-check` item keeps its check mark and no fill |
 | `.s4-menu-label`, `.s4-menu-divider` | Group label, separator |
 | `data-submenu="menu-id"` on an item | Opens that menu beside it (click, Enter, Space, the arrow toward it, or resting the pointer on it); the arrow back or Escape closes only the submenu, choosing in it closes them all. Add a trailing `<span class="s4-icon s4-menu-item-sub" data-icon="chevron-right"></span>` |
 | Built from commands | `S4.commands.menu('id', [...])` writes a whole menu (icons, check and radio items, shortcuts, submenus) from the app's [commands](#commands) |

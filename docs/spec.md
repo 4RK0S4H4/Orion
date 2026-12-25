@@ -96,14 +96,17 @@ stale: fix this page. Where this page and the code disagree, see [Discrepancies]
   (`npm run check:gray` fails a dark role with a hue). The skill and templates never pick `warm` or `cool`; only the
   person does. `components/base/gray.css` is generated (`scripts/build-gray.mjs`). [0055, 0056]
 - **The page [0143, on 0055]:** an app's page is soft: in light mode the page takes `surface-container`, and cards, panes, lists, tables
-  and the fields straight on it are white; in the dark the page is the black and they lift a step off it (#1e1e1e). A website
+  and the fields straight on it are white; in the dark the page is the black and they lift a clear step off it (#282828 on
+  #0e0e0e, 1.32:1: `--_s4-lift` in `brand.css`, the one place; the rail, the bars and a window's frame stay a step under them, #1e1e1e). A website
   (`body.s4-site`) keeps the white page with gray cards. Nothing has to be written: it is `components/base/brand.css`, on `<body>`. The
   roles move, not the components: `surface`, `surface-container-low`, `-high` and `-highest` are worked out from the scheme's own, so a tint,
   a gray and high contrast follow. The `page` dial still says otherwise: `plain` on `<html>` is the white page, on a container inside
   an app a plain region; `soft` makes a website's page or a band soft.
   - A filled card and a field are white straight on the page and a step of gray inside a pane, card, panel or dialog, as before (0106).
   - What lies on the page or a card is 1.09:1 or more from it (`tests/regress.mjs`, light, dark, Mono, seeded); `check:accent` holds the accent, picked
-    rows, tabs and selected text on the soft page too. In the dark a pick on a pane or card is `on-surface` at 23.4% (25% on the page), so its words keep 7:1.
+    rows, tabs and selected text on the soft page too. In the dark a pick's words are
+    white (`--s4-color-on-pick`), so it can stand 2:1 from a lifted card and keep them at 7:1. The chips', tags' and fields' grays step up from
+    the card there, so they show on it; rows inside a card are a step under it, as in light mode, so an avatar or a tag on them shows too.
   - A board's lane is a quiet trough in the page and its cards are white (`surface-container-low`). An open accordion section steps 3% toward the text.
   - Solid glass (high contrast, reduced transparency, no backdrop filter) has no line, so it takes the firmest gray, not the page's.
   - `core.js` gives `theme-color` the color the page really has.
@@ -139,7 +142,7 @@ stale: fix this page. Where this page and the code disagree, see [Discrepancies]
   - The rail's main action is neutral on every view, so the accent beside it is where you are. [0143, amending 0070, 0085]
   - **One selection language** [0124, the owner's A, A, A]: accent for where you are, neutral for what you pick. The
     navigation is the one accent selection (0113, 0114). Chips and connected button groups invert (0105, 0111). Tabs wear the
-    strong neutral (`on-surface` at 34% light, 25% dark, 0113), and so does every row you pick: a selected or current list
+    strong neutral (`on-surface` at 34% light, 24.5% dark with white words, 0113), and so does every row you pick: a selected or current list
     row, a picked row, a selected tree row, a checked menu item (radio or check, not a `data-check` item), a selected
     combobox option and a checked or picked table row, words `on-surface` and a step heavier (a table row keeps its weight;
     a table row and a swiped face are solid, the same color mixed into their surface; on glass, a menu's, a combobox's, a
@@ -169,7 +172,8 @@ stale: fix this page. Where this page and the code disagree, see [Discrepancies]
     checker reads every child with text (`bad-pick-child.html`).
   - **The open row beside its detail is inverted** [0143]: dark in light mode, light in the dark (`inverse-surface`, words the page's
     white or black, everything in it turned with it, an error still red). It is a picked `data-split-open` row in an `.s4-split`
-    from 840 wide. Rows that are only picked, one or many, keep the strong neutral (0124), and so does the picked day beside its pane. Under 840 a list beside a closed detail shows no resting selection. [0070, 0085, 0124]
+    from 840 wide. A place in the sidebar (the picked file or language of a tree) is not the open row: it keeps the strong neutral, a mid gray
+    with dark words in light mode, even beside an inverted row. Rows that are only picked, one or many, keep the strong neutral (0124), and so does the picked day beside its pane. Under 840 a list beside a closed detail shows no resting selection. [0070, 0085, 0124]
   - In any region (rail, pane, card, header) at most one accent selection fill and one filled main action; other
     selections neutral; other buttons `elevated` or `text`; a tree's selection in a rail is the rows' strong neutral.
     [0068, 0124]
@@ -674,7 +678,7 @@ Do, then offer Undo, instead of "Are you sure?".
   and never jump when the rail starts to expand or once a collapse has arrived; the mid-motion pass fails a `row jump`. [0115]
 - The top app bar's leading slot is `on-surface` with no weight of its own: a component in the bar (a filled button, a chip)
   keeps its own colors. [GitHub #19]
-- Tabs are the navigation family: no tray, labels on the surface, a neutral indicator (`on-surface` at 34% light, 25% dark
+- Tabs are the navigation family: no tray, labels on the surface, a neutral indicator (`on-surface` at 34% light, 24.5% dark with white words
   over what the tabs sit on, 2:1 or more from it), an `on-surface` heavier selected label (7:1 on the indicator), every tab
   has a panel. [0113]
 - **Navigation you can see** [0113, 0114]: the nav bar's and rail's current destination is the accent at full
@@ -929,7 +933,7 @@ Do, then offer Undo, instead of "Are you sure?".
 - From 840 wide the content is a rounded sheet in the window's frame: title bar, rail, document tabs, inspector and status bar are one
   `surface-container` with no lines between them, `.s4-app-body` stands in it with 16 corners and 8 of frame at its end and bottom (at its
   start too without a rail). The sheet is the white page with gray cards (the darkest surface in the dark), whatever the page dial says.
-  `.s4-doc-tabs` is a child of `.s4-app` before the body. [0143]
+  `.s4-doc-tabs` is a child of `.s4-app` before the body; inside the body (markup from before 3.0) it looks the same. [0143]
 - Add `.s4-menubar`, `.s4-doc-tabs` (only for things opened and closed; labels may truncate), `.s4-tree`, `.s4-inspector`
   (solid, in the layout) and `.s4-statusbar` only for the jobs the app has; the rail is the source list. [0062]
 - Settings is a view with search and instant changes plus Undo, never a dialog. [0062]

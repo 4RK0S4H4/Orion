@@ -188,7 +188,8 @@
   :where([data-page="soft"], :root:not([data-page="plain"]) > body:not(.s4-site)) :where([data-theme], [data-gray], [data-accent]) {
     --md-sys-color-surface: light-dark(var(--md-sys-color-surface-container), var(--md-sys-color-surface-dim));
     --md-sys-color-background: var(--md-sys-color-surface);
-    --md-sys-color-surface-container-low: light-dark(var(--md-sys-color-surface-container-lowest), color-mix(in srgb, var(--md-sys-color-on-surface) 12%, var(--md-sys-color-surface-dim)));
+    --_s4-lift: color-mix(in srgb, var(--md-sys-color-on-surface) calc(13.2% - var(--_s4-firm, 14%) / 9.5), var(--md-sys-color-surface-dim));   /* a card in the dark: 11.7%, #282828 on #0e0e0e, 1.32:1 (the owner, 2026-12-25), the most that keeps a picked row's words 7:1 and its fill 2:1 (check:accent). With high contrast 6.7%: the text is white there */
+    --md-sys-color-surface-container-low: light-dark(var(--md-sys-color-surface-container-lowest), var(--_s4-lift));
     --_up: light-dark(var(--md-sys-color-surface-container), var(--md-sys-color-surface-container-low));
     --md-sys-color-surface-container-high: color-mix(in srgb, var(--md-sys-color-on-surface) 6%, var(--_up));   /* the grays for chips, fields, bubbles, pills: a step from the page, as they were from white */
     --md-sys-color-surface-container-highest: light-dark(color-mix(in srgb, var(--md-sys-color-on-surface) 10%, var(--_up)), color-mix(in srgb, var(--md-sys-color-on-surface) 7%, var(--_up)));
