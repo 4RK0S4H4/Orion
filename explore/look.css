@@ -1,0 +1,74 @@
+/* The Look lab (round 147): what each option changes, on the live Orion bundle, inside the lab's previews only.
+   Each question is one attribute on the frame's <html>: data-look-page, -nav, -fab, -rows, -icons, -checks, -window, with the
+   option's letter; no attribute is Orion as it is today. lib/look.js sets them and works out the accent's own tones
+   (--look-*) with Orion's color engine. Drafts: nothing here is in Orion. */
+
+/* ---------- 1. the page ----------
+   A is the page dial's soft page (data-page="soft", light) with two changes: a filled card takes the panes' white, and in
+   dark the cards and rows are lifted one step off the page. */
+[data-look-page="A"] .s4-card[data-variant="filled"] { --_bg: var(--md-sys-color-surface-container-low); }
+[data-look-page="A"] [data-theme="dark"] .s4-card[data-variant="filled"] { --_bg: var(--md-sys-color-surface-container); }
+[data-look-page="A"] [data-theme="dark"] { --s4-list-segment-color: var(--md-sys-color-surface-container); }
+
+[data-look-page="A"] [data-theme="light"] .s4-content .s4-search { --_bg: var(--md-sys-color-surface-container-low); }   /* what you type into on the page is white too; in a card it stays gray */
+
+/* ---------- 2. the accent in the navigation (only where there is an accent; Mono keeps its mid gray) ---------- */
+[data-look-nav="A"] [data-look-seed], [data-look-nav="A"][data-look-seed] { --s4-color-nav-selected: var(--look-a); --s4-color-on-nav-selected: var(--look-on-a); }
+[data-look-nav="C"] [data-look-seed], [data-look-nav="C"][data-look-seed] { --s4-color-nav-selected: var(--look-c); --s4-color-on-nav-selected: var(--look-on-c); }
+:is([data-look-nav="A"], [data-look-nav="C"]) [data-look-seed] .s4-nav-rail .s4-fab,
+:is([data-look-nav="A"], [data-look-nav="C"])[data-look-seed] .s4-nav-rail .s4-fab {
+  --_bg: color-mix(in srgb, var(--md-sys-color-on-surface) 10%, var(--md-sys-color-surface-container-low));
+  --_fg: var(--md-sys-color-on-surface);
+}
+
+/* ---------- 3. the phone's main button: solid, black in light and white in dark ---------- */
+[data-look-fab="A"] .s4-fab:not(.s4-nav-rail *) {
+  background: var(--md-sys-color-on-surface);
+  color: var(--md-sys-color-surface-container-lowest);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
+}
+
+/* ---------- 4. the open row, and picked rows ----------
+   A: lib/look.js gives the open row the other mode's scope, so everything in it (a status, an avatar) wears that mode's
+   colors. B: the accent's own soft tone, or a light neutral with no accent. */
+[data-look-rows="A"] .s4-list-item[data-look-flip] {
+  --_bg: light-dark(var(--md-sys-color-surface-container), var(--md-sys-color-surface-container-high));
+  --_fg: var(--md-sys-color-on-surface);
+  --_fg-variant: var(--md-sys-color-on-surface-variant);
+}
+[data-look-rows="A"] .s4-list-item[aria-selected="true"]:not([data-look-flip]) {
+  --_bg: color-mix(in srgb, var(--md-sys-color-on-surface) 7%, transparent);
+  --_fg-variant: var(--md-sys-color-on-surface-variant);
+}
+[data-look-rows="B"] .s4-list-item[aria-selected="true"] {
+  --_bg: var(--md-sys-color-secondary-container);
+  --_fg: var(--md-sys-color-on-secondary-container);
+  --_fg-variant: color-mix(in srgb, var(--md-sys-color-on-secondary-container) 82%, var(--md-sys-color-secondary-container));
+}
+
+/* ---------- 6. empty checkboxes and radios ---------- */
+[data-look-checks="A"] .s4-checkbox:not(:has(> input:is(:checked, :indeterminate))) .s4-checkbox-box,
+[data-look-checks="A"] .s4-radio:not(:has(> input:checked)) .s4-radio-ring {
+  background: var(--md-sys-color-surface-container-lowest);
+  box-shadow: inset 0 0 0 1.5px var(--s4-color-control);
+}
+[data-look-checks="A"] .s4-radio:has(> input:checked) .s4-radio-ring::before {
+  content: "";
+  position: absolute;
+  inset: calc(var(--s4-space-1) * 1.5);
+  z-index: 1;
+  border-radius: var(--md-sys-shape-corner-full);
+  background: var(--md-sys-color-on-primary);
+}
+[data-look-checks="B"] .s4-checkbox:not(:has(> input:is(:checked, :indeterminate))) .s4-checkbox-box,
+[data-look-checks="B"] .s4-radio:not(:has(> input:checked)) .s4-radio-ring { background: color-mix(in srgb, var(--md-sys-color-on-surface) 14%, transparent); }
+
+/* ---------- 7. a desktop window: one chrome surface, the content a rounded sheet on it ---------- */
+[data-look-window="A"] .s4-app[data-window] { --look-chrome: light-dark(var(--md-sys-color-surface-container-high), var(--md-sys-color-surface-container)); --look-corner: var(--s4-space-4); background: var(--look-chrome); }
+[data-look-window="A"] .s4-app[data-window] > :is(.s4-titlebar, .s4-nav-rail, .s4-statusbar),
+[data-look-window="A"] .s4-app[data-window] .s4-doc-tabs { background: var(--look-chrome); }
+[data-look-window="A"] .s4-app[data-window] > .s4-app-body { background: var(--look-chrome); margin-inline-end: var(--s4-space-2); border-end-start-radius: var(--look-corner); border-end-end-radius: var(--look-corner); }
+[data-look-window="A"] .s4-app[data-window] > .s4-app-body > .s4-top-app-bar { border-start-start-radius: var(--look-corner); border-start-end-radius: var(--look-corner); }
+[data-look-window="A"] .s4-app[data-window] > .s4-app-body > .s4-content { background: var(--md-sys-color-surface); }

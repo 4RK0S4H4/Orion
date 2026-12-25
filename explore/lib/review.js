@@ -91,7 +91,7 @@
     var sec = document.createElement('section'); sec.className = 'rv rv-sec'; sec.id = 'answers'; sec.setAttribute('aria-labelledby', 'rv-h');
     sec.innerHTML = '<div class="s4-pane rv-box"><h2 id="rv-h">Your Answers</h2><p>' + esc(demo.answersIntro || 'Pick one option per question. Answers save in this browser as you go, together with your answers from the other demos. Copy them here or from the hub, then paste them to Claude.') + '</p><div class="rv-qs"></div>' +
       '<div class="s4-text-field"><textarea class="rv-note" id="rv-note" rows="3"></textarea><label for="rv-note">Notes</label><div class="s4-text-field-supporting">Anything else: what you liked, what to change, a combination of options.</div></div>' +
-      '<div class="rv-acts"><button class="s4-button rv-btn" type="button" data-copy-page>Copy Answers</button><button class="s4-button rv-btn" data-variant="tonal" data-color="neutral" type="button" data-copy-all>Copy All Quizzes</button><a class="s4-button rv-btn" data-variant="text" data-color="neutral" href="./../">Back To Hub</a><button class="s4-button rv-btn" data-variant="text" data-color="neutral" type="button" data-clear>Clear This Page</button><span class="rv-status" aria-live="polite"></span></div></div>';
+      '<div class="rv-acts"><button class="s4-button rv-btn" type="button" data-copy-page>Copy Answers</button><button class="s4-button rv-btn" data-variant="tonal" data-color="neutral" type="button" data-rv-copy-all>Copy All Quizzes</button><a class="s4-button rv-btn" data-variant="text" data-color="neutral" href="./../">Back To Hub</a><button class="s4-button rv-btn" data-variant="text" data-color="neutral" type="button" data-clear>Clear This Page</button><span class="rv-status" aria-live="polite"></span></div></div>';
     var qsBox = sec.querySelector('.rv-qs');
     function choose(q, o, keep) {
       var st = load(), pg = st.pages[cfg.id], cur = pg.answers[q.id];
@@ -146,7 +146,7 @@
     var note = sec.querySelector('.rv-note'), status = sec.querySelector('.rv-status');
     note.addEventListener('input', function () { var st = load(); st.pages[cfg.id].note = note.value; st.pages[cfg.id].updated = new Date().toISOString(); save(st); renderFab(); });
     sec.querySelector('[data-copy-page]').onclick = function (e) { var st = load(); var t = 'Orion review answers (' + new Date().toISOString().slice(0, 10) + ')\n\n' + pageText(cfg.id, st.pages[cfg.id]); copy(t, e.currentTarget, function () { remember(st, t); }); };
-    sec.querySelector('[data-copy-all]').onclick = function (e) { var st = load(), t = allText(st); if (!t) { status.textContent = 'Nothing answered yet.'; return; } copy(t, e.currentTarget, function () { remember(st, t); }); };
+    sec.querySelector('[data-rv-copy-all]').onclick = function (e) { var st = load(), t = allText(st); if (!t) { status.textContent = 'Nothing answered yet.'; return; } copy(t, e.currentTarget, function () { remember(st, t); }); };
     sec.querySelector('[data-clear]').onclick = function () { var st = load(); st.pages[cfg.id].answers = {}; st.pages[cfg.id].qnotes = {}; st.pages[cfg.id].note = ''; save(st); note.value = ''; render(); };
     var fab = document.createElement('button'); fab.type = 'button'; fab.className = 's4-fab rv-fab'; fab.onclick = function () { sec.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); sec.querySelector('.rv-opt').focus({ preventScroll: true }); };
     document.body.appendChild(fab);
@@ -190,7 +190,7 @@
     var demos = window.S4_REVIEW_DEMOS || [];
     demos.forEach(function (d) { REGISTRY[d.id] = REGISTRY[d.id] || { questions: d.questions }; });
     el.classList.add('rv');
-    el.innerHTML = '<div class="s4-pane rv-box"><h2>Your Answers</h2><p>Everything you pick in the demos is saved in this browser. Work through them in any order, in several tabs if you like, then copy everything at once and paste it to Claude.</p><div class="rv-list"></div><div class="rv-acts"><button class="s4-button rv-btn" type="button" data-copy-all>Copy All Answers</button><button class="s4-button rv-btn" data-variant="text" type="button" data-clear-all>Clear All</button><span class="rv-status" aria-live="polite"></span></div><pre class="rv-pre" hidden></pre><details class="rv-hist"><summary>Previous Copies</summary><div class="rv-list"></div></details></div>';
+    el.innerHTML = '<div class="s4-pane rv-box"><h2>Your Answers</h2><p>Everything you pick in the demos is saved in this browser. Work through them in any order, in several tabs if you like, then copy everything at once and paste it to Claude.</p><div class="rv-list"></div><div class="rv-acts"><button class="s4-button rv-btn" type="button" data-rv-copy-all>Copy All Answers</button><button class="s4-button rv-btn" data-variant="text" type="button" data-clear-all>Clear All</button><span class="rv-status" aria-live="polite"></span></div><pre class="rv-pre" hidden></pre><details class="rv-hist"><summary>Previous Copies</summary><div class="rv-list"></div></details></div>';
     var list = el.querySelector('.rv-list'), pre = el.querySelector('.rv-pre'), hist = el.querySelector('.rv-hist .rv-list'), status = el.querySelector('.rv-status');
     function render() {
       var s = load();
@@ -202,7 +202,7 @@
       hist.innerHTML = s.history.length ? s.history.map(function (h, i) { return '<div class="rv-item"><span class="rv-status" style="margin:0">' + new Date(h.at).toLocaleString() + '</span><pre class="rv-pre">' + esc(h.text) + '</pre><div class="rv-acts"><button class="s4-button rv-btn" data-variant="tonal" data-size="s" type="button" data-h="' + i + '">Copy Again</button></div></div>'; }).join('') : '<p class="rv-status">Nothing copied yet.</p>';
       hist.querySelectorAll('[data-h]').forEach(function (b) { b.onclick = function () { copy(load().history[+b.dataset.h].text, b); }; });
     }
-    el.querySelector('[data-copy-all]').onclick = function (e) { var s = load(), t = allText(s); if (!t) { status.textContent = 'Nothing answered yet.'; return; } copy(t, e.currentTarget, function () { remember(s, t); render(); }); };
+    el.querySelector('[data-rv-copy-all]').onclick = function (e) { var s = load(), t = allText(s); if (!t) { status.textContent = 'Nothing answered yet.'; return; } copy(t, e.currentTarget, function () { remember(s, t); render(); }); };
     el.querySelector('[data-clear-all]').onclick = function () { if (!confirm('Clear every answer? Previous copies stay in the history.')) return; var s = load(); Object.keys(s.pages).forEach(function (k) { s.pages[k].answers = {}; s.pages[k].qnotes = {}; s.pages[k].note = ''; }); save(s); render(); };
     window.addEventListener('storage', function (e) { if (e.key === KEY) render(); });
     window.addEventListener('pageshow', render);
