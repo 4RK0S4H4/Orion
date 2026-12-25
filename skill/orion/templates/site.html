@@ -81,7 +81,7 @@
 
   /* on site now: a dark band inside a light page (a scoped theme, decision 0056) */
   .hv-site { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4-site-section-gap); }
-  .hv-site-head { display: grid; gap: var(--s4-space-4); }
+  .hv-site-head { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4-space-4); }
   .hv-site-head > * { margin: 0; }
   .hv-road { display: grid; gap: var(--s4-space-3); }
   .hv-road-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--s4-space-2) var(--s4-space-4); font-size: var(--md-sys-typescale-label-large-size); line-height: var(--md-sys-typescale-label-large-line-height); }
@@ -432,7 +432,7 @@ addEventListener('DOMContentLoaded', function () {
     display: "Futura, 'Futura PT', 'Century Gothic', 'Avenir Next', Avenir, system-ui, sans-serif" }, { only: ['mode'] });
   /* one filled action on the screen: the header's copy of the hero's action is tonal while the hero's own can be seen, and
      fills once it has scrolled under the header (decision 0141) */
-  var copy = document.querySelector('.s4-site-header [data-keep]'), own = document.querySelector('main a.s4-button[href="' + copy.getAttribute('href') + '"]');
+  var copy = document.querySelector('.s4-site-header [data-keep]'), own = document.querySelector('main a.s4-button[href="#contact"]');
   new IntersectionObserver(function (seen) { copy.dataset.variant = seen[seen.length - 1].isIntersecting ? 'tonal' : 'filled'; }, { rootMargin: '-' + copy.closest('header').offsetHeight + 'px 0px 0px' }).observe(own);
 });
 </script>

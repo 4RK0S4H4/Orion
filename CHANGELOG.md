@@ -8,6 +8,10 @@ All notable changes to Orion are recorded here. The format follows [Keep a Chang
 
 ## [Unreleased]
 
+### Added
+
+- **A review lab, Orion 3.0: The Look** (round 147): seven questions that decide how plain Orion looks from 3.0 on, on real screens in light and dark, with a full-size view that flips between the options. Nothing in Orion changes yet.
+
 ### Changed
 
 - **In a question the safe answer is neutral, and a destructive answer is the filled one** (round 151, decision 0141, GitHub #47). With a red accent Cancel was pink and Delete pale. The markup is the same; a destructive answer stays pale beside a filled Save. The page checker fails a question colored the other way.

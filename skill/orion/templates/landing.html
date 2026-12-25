@@ -490,7 +490,7 @@ addEventListener('DOMContentLoaded', function () {
 
   /* one filled action on the screen: the header's copy of the hero's action is tonal while the hero's own can be seen, and
      fills once it has scrolled under the header (decision 0141) */
-  var copy = document.querySelector('.s4-site-header [data-keep]'), own = document.querySelector('main a.s4-button[href="' + copy.getAttribute('href') + '"]');
+  var copy = document.querySelector('.s4-site-header [data-keep]'), own = document.querySelector('main a.s4-button[href="#order"]');
   new IntersectionObserver(function (seen) { copy.dataset.variant = seen[seen.length - 1].isIntersecting ? 'tonal' : 'filled'; }, { rootMargin: '-' + copy.closest('header').offsetHeight + 'px 0px 0px' }).observe(own);
 
   /* the plant matcher: the chosen plant's care card and phone screen change in place (no new page, no dialog) */
