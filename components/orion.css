@@ -12015,7 +12015,7 @@
     --_pad-start: var(--s4-space-4);
     --_pad-end: var(--s4-space-4);
     --_gap: var(--s4-space-2);
-    --_bg: var(--md-sys-color-surface-container-highest);   /* decision 0023: filled, never outlined */
+    --_bg: color-mix(in srgb, var(--md-sys-color-on-surface) 3%, var(--md-sys-color-surface-container-highest));   /* decision 0023: filled, never outlined; a hair past the step so it reads on a soft page as it did on white (1.3:1, decision 0143) */
     --_fg: var(--md-sys-color-on-surface);
     --_icon-color: var(--md-sys-color-primary);
     --_elevation: var(--md-sys-elevation-level0);
@@ -12885,16 +12885,16 @@
   .s4-status[data-tone="primary"] {
     --_mono: color-mix(in srgb, var(--s4-color-current) 0%, var(--s4-color-info-container));
     --_on-mono: color-mix(in srgb, var(--s4-color-current) 0%, var(--s4-color-on-info-container));
-    --_bg: var(--_mono, color-mix(in srgb, var(--md-sys-color-primary) var(--_wash), var(--md-sys-color-surface-container-lowest)));
+    --_bg: var(--_mono, color-mix(in srgb, var(--md-sys-color-primary) var(--_wash), var(--md-sys-color-surface-container-low)));
     --_fg: var(--_on-mono, var(--md-sys-color-on-surface));
   }
-  .s4-status[data-tone="secondary"] { --_bg: color-mix(in srgb, var(--md-sys-color-secondary) var(--_wash), var(--md-sys-color-surface-container-lowest)); --_fg: var(--md-sys-color-on-surface); }
-  .s4-status[data-tone="tertiary"] { --_bg: color-mix(in srgb, var(--md-sys-color-tertiary) var(--_wash), var(--md-sys-color-surface-container-lowest)); --_fg: var(--md-sys-color-on-surface); }
+  .s4-status[data-tone="secondary"] { --_bg: color-mix(in srgb, var(--md-sys-color-secondary) var(--_wash), var(--md-sys-color-surface-container-low)); --_fg: var(--md-sys-color-on-surface); }
+  .s4-status[data-tone="tertiary"] { --_bg: color-mix(in srgb, var(--md-sys-color-tertiary) var(--_wash), var(--md-sys-color-surface-container-low)); --_fg: var(--md-sys-color-on-surface); }
   /* plain status colors (decision 0043): fixed green, amber and blue that never change with the accent */
   .s4-status[data-tone="success"] { --_bg: var(--s4-color-success-container); --_fg: var(--s4-color-on-success-container); }
   .s4-status[data-tone="warning"] { --_bg: var(--s4-color-warning-container); --_fg: var(--s4-color-on-warning-container); }
   .s4-status[data-tone="info"] { --_bg: var(--s4-color-info-container); --_fg: var(--s4-color-on-info-container); }
-  .s4-status[data-tone="error"] { --_bg: color-mix(in srgb, var(--md-sys-color-error) var(--_wash), var(--md-sys-color-surface-container-lowest)); --_fg: var(--md-sys-color-on-surface); }
+  .s4-status[data-tone="error"] { --_bg: color-mix(in srgb, var(--md-sys-color-error) var(--_wash), var(--md-sys-color-surface-container-low)); --_fg: var(--md-sys-color-on-surface); }
   .s4-status[data-tone="error"][data-dot]::before { background: var(--md-sys-color-error); }
 
   @media (forced-colors: active) {
