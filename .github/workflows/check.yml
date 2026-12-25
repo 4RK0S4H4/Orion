@@ -16,5 +16,4 @@ jobs:
           browser: webkit
       - name: probe
         run: |
-          git worktree add ../base 407908b1
-          node tests/probe148.mjs webkit $PWD/../base $PWD
+          node tests/probe148.mjs webkit

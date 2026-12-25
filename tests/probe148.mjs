@@ -1,26 +1,27 @@
-import { createRequire } from 'node:module'; import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import { execSync } from 'node:child_process';
+import { createRequire } from 'node:module'; import { execSync } from 'node:child_process';
 let pw; try { pw = createRequire(import.meta.url)('playwright'); } catch { try { pw = createRequire(execSync('npm root -g') + '/x.js')('playwright'); } catch { pw = createRequire('/opt/node22/lib/node_modules/x.js')('playwright'); } }
 const which = process.argv[2] || 'webkit', b = await pw[which].launch();
-for (const root of process.argv.slice(3)) {
-  const T = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.woff2': 'font/woff2' };
-  const s = http.createServer((q, r) => { const f = path.join(root, decodeURI(q.url.split('?')[0])); if (!fs.existsSync(f)) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': T[path.extname(f)] || 'application/octet-stream' }); r.end(fs.readFileSync(f)); }).listen(0);
-  await new Promise((r) => s.on('listening', r));
-  for (const [pg, open] of [['templates/calendar.html', '#mr-book'], ['demo/index.html', '[data-expand="new-note"]']]) {
-    const p = await b.newPage({ viewport: { width: 1280, height: 860 } }); await p.goto(`http://127.0.0.1:${s.address().port}/${pg}`); await p.waitForTimeout(1500);
-    for (const step of ['open', 'close']) {
-      const out = await p.evaluate(async (sel) => {
-        const fab = document.querySelector('.s4-nav-rail .s4-fab'), app = document.querySelector('.s4-app'), lines = [], t0 = performance.now();
-        const look = () => { const g = getComputedStyle(fab), l = getComputedStyle(fab.querySelector('.s4-fab-label')); return [g.backgroundColor, g.color, l.color, 'step=' + JSON.stringify(getComputedStyle(app).getPropertyValue('--_app-step')) + JSON.stringify(g.getPropertyValue('--_stepped')), fab.getAnimations({ subtree: true }).map((a) => (a.transitionProperty || a.animationName || 'anim') + '@' + Math.round(a.currentTime)).join()].join(' | '); };
-        lines.push('rest ' + look());
-        const seen = []; fab.addEventListener('transitionrun', (e) => seen.push('run ' + e.propertyName + ' ' + Math.round(performance.now() - t0)));
-        document.querySelector(sel).click();
-        let last = ''; for (let i = 0; i < 60; i++) { const x = look(); if (x !== last) lines.push(Math.round(performance.now() - t0) + ' ' + x); last = x; await new Promise((r) => requestAnimationFrame(r)); }
-        await new Promise((r) => setTimeout(r, 600)); lines.push('end ' + look() + ' ' + seen.join('; ')); return lines;
-      }, open);
-      console.log(`== ${which} ${root} ${pg} ${step}\n` + out.slice(0, 14).concat('...', out.slice(-2)).join('\n'));
-    }
-    await p.close();
-  }
-  s.close();
+const N = ':not([hidden], [hidden] *)', IN = '{ --s: ; } .rail { --s: inherit; --t: var(--s); } .fab { --x: var(--t) red; background: var(--x, blue); }';
+const V = {
+  'A chained has, as built': `.app:has(> .rail > .fab, > .rail > * > .fab):has(.c .btn${N}) ${IN}`,
+  'B one has': `.app:has(.c .btn${N}) ${IN}`,
+  'C one has, no hidden *': `.app:has(.c .btn:not([hidden])) ${IN}`,
+  'D has -> plain color var': `.app:has(.c .btn${N}) { --s: red; } .rail { --t: var(--s); } .fab { background: var(--t, blue); }`,
+  'E no re-declare at the rail': `.app:has(.c .btn${N}) { --s: ; } .fab { --x: var(--s) red; background: var(--x, blue); }`,
+  'F old: subject is the fab': `.app:has(.c .btn${N}) .rail .fab { background: red; } .fab { background: blue; }`,
+  'G subject itself': `.app:has(.c .btn${N}) { background: red; } .fab { background: blue; }`,
+  'H rail as a sibling': `.rail:has(~ .c .btn${N}) { background: red; }`,
+  'I has -> var, app has inherited color': `.app:has(.c .btn${N}) { color: red; } .fab { background: currentColor; }`,
+  'J D with ~ under initial at the children': `.app:has(.c .btn${N}) { --s: red; } .app > * { --s: initial; } .app > .rail { --s: inherit; } .fab { background: var(--s, blue); }`,
+  'K A plus a rule on the app for hidden': `.app:has(> .rail > .fab, > .rail > * > .fab):has(.c .btn${N}) ${IN} .app:has(.c [hidden]) { --z: 1; }`,
+};
+for (const [k, css] of Object.entries(V)) for (const how of ['hidden on an ancestor', 'hidden on the button', 'button added']) {
+  const p = await b.newPage(); await p.setContent(`<style>${css}</style><div class="app"><nav class="rail"><div><button class="fab">F</button></div></nav><main class="c"><div id="box" ${how[7] === 'o' && how.includes('anc') ? 'hidden' : ''}>${how === 'button added' ? '' : `<button class="btn" id="bt" ${how.includes('the button') ? 'hidden' : ''}>B</button>`}</div></main></div>`);
+  const r = await p.evaluate(async (how) => {
+    const f = () => ['.app', '.rail', '.fab'].map((s) => getComputedStyle(document.querySelector(s))).map((g) => g.backgroundColor.replace('rgba(0, 0, 0, 0)', '-').replace('rgb(255, 0, 0)', 'RED').replace('rgb(0, 0, 255)', 'blue')).join('/'), w = () => new Promise((r) => setTimeout(r, 60)), out = [f()];
+    const on = (v) => { if (how === 'button added') { box.innerHTML = v ? '<button class="btn">B</button>' : ''; } else (how.includes('anc') ? box : bt).hidden = !v; };
+    on(true); await w(); out.push(f()); on(false); await w(); out.push(f()); return out;
+  }, how);
+  console.log(`P| ${which} ${k} | ${how} | ${r.join(' -> ')}`); await p.close();
 }
 await b.close();
