@@ -146,15 +146,16 @@ if (!FROM) {
   say(bar.barfill === bar.fill, `a filled button in the bar keeps its on-color (${bar.barfill}, elsewhere ${bar.fill})`);
   say(bar.back === bar.icon && bar.title === await color('var(--md-sys-color-on-surface)'), `the bar's icon button and title are as before (${bar.back}, ${bar.title})`);
 
-  /* #21: a neutral tonal toggle stays neutral; the neutral filled one is the inverted pill (0105, 0111); an accent toggle is unchanged */
+  /* #21: a neutral tonal toggle stays neutral; the neutral filled one is the inverted pill (0105, 0111); in Mono an
+     accent toggle is too since decision 0141 (with a seed it keeps its own colors: round 151's block below) */
   await load(doc(`<button class="s4-button" data-variant="tonal" data-color="neutral" aria-pressed="true" type="button" id="np">JE</button>
     <button class="s4-button" data-variant="tonal" data-color="neutral" aria-pressed="false" type="button" id="nu">Pay</button>
     <button class="s4-button" data-color="neutral" aria-pressed="true" type="button" id="fp">JE</button>
     <button class="s4-button" data-variant="tonal" aria-pressed="true" type="button" id="ap">JE</button>`));
-  const bg = await page.evaluate(() => Object.fromEntries(['np', 'nu', 'fp', 'ap'].map((id) => [id, getComputedStyle(document.getElementById(id)).backgroundColor])));
-  const inv = await color('var(--md-sys-color-inverse-surface)'), hi = await color('var(--md-sys-color-surface-container-highest)'), sec = await color('var(--md-sys-color-secondary)');
+  const bg = await page.evaluate(() => Object.fromEntries(['np', 'nu', 'fp', 'ap'].map((id) => { const x = document.createElement('canvas').getContext('2d'); x.fillStyle = getComputedStyle(document.getElementById(id)).backgroundColor; x.fillRect(0, 0, 1, 1); return [id, `rgb(${[...x.getImageData(0, 0, 1, 1).data].slice(0, 3).join(', ')})`]; })));   /* as painted: a mixed color is written color(srgb …) */
+  const inv = await color('var(--md-sys-color-inverse-surface)'), hi = await color('var(--md-sys-color-surface-container-highest)');
   say(bg.np === inv && bg.nu === hi, `a neutral tonal toggle: pressed the inverted neutral pill, unpressed the neutral fill (${bg.np}, ${bg.nu})`);
-  say(bg.fp === inv && bg.ap === sec, `the neutral filled toggle (inverted pill) and the accent tonal toggle (secondary) are as before (${bg.fp}, ${bg.ap})`);
+  say(bg.fp === inv && bg.ap === inv, `in Mono the neutral filled toggle and the tonal toggle are the inverted pill too (${bg.fp}, ${bg.ap}; decision 0141)`);
 
   /* #22: no orion.js; a click on the box's padding or the label's row focuses the control, one on the helper text does not */
   await load(doc(`<div class="s4-text-field" id="tf" style="inline-size: 320px"><label for="amt">Amount</label><input id="amt"><div class="s4-text-field-supporting" id="help">Up to 12 digits.</div></div>
@@ -544,16 +545,18 @@ if (!FROM) {
     const st = await page.evaluate(() => { const d = (id, x) => document.querySelector('#' + id + ' [data-date="' + x + '"]'); return { before: d('pick', '2026-12-04').getAttribute('aria-disabled'), xmas: d('pick', '2026-12-25').getAttribute('aria-disabled'), sunday: d('pick', '2026-12-06').getAttribute('aria-disabled'), open: d('pick', '2026-12-08').getAttribute('aria-disabled'), prev: document.querySelector('#pick [data-month-step="-1"]').disabled, next: document.querySelector('#pick [data-month-step="1"]').disabled, plain: [...document.querySelectorAll('#read [aria-disabled]')].length }; });
     say(st.before === 'true' && st.xmas === 'true' && st.sunday === 'true' && st.open === null, `days before data-min, a listed date and Sundays are disabled, others not (${JSON.stringify(st)})`);
     say(st.prev && !st.next && st.plain === 0, 'paging stops at data-min\'s month; a month without these attributes disables nothing');
+    const todayBg = () => page.evaluate(() => { document.getAnimations().forEach((a) => a.finish()); return getComputedStyle(document.querySelector('#pick [data-today]'), '::after').backgroundColor; }), today = await todayBg();   /* with nothing picked yet */
     const events = await page.evaluate(() => { window.__sel = []; document.getElementById('pick').addEventListener('s4-select', (e) => window.__sel.push(e.detail.date)); return true; });
     await page.click('#pick [data-date="2026-12-08"]'); await page.click('#pick [data-date="2026-12-08"]'); await page.click('#pick [data-date="2026-12-25"]', { force: true });   /* Playwright waits on aria-disabled; a person can still tap it */
     const p = await page.evaluate(() => { document.getAnimations().forEach((a) => a.finish()); const b = document.querySelector('#pick [data-date="2026-12-08"]'); return { pressed: b.getAttribute('aria-pressed'), sel: window.__sel, xmas: document.querySelector('#pick [data-date="2026-12-25"]').getAttribute('aria-pressed'), disc: getComputedStyle(b, '::after').backgroundColor, fg: getComputedStyle(b).color }; });
     const inv = await role(page, 'var(--md-sys-color-inverse-surface)'), invOn = await role(page, 'var(--md-sys-color-inverse-on-surface)');
     say(p.pressed === 'true' && JSON.stringify(p.sel) === '["2026-12-08"]' && p.xmas === 'false', `a tapped day is picked and stays picked; a disabled day does nothing (${JSON.stringify(p.sel)})`);
     say(p.disc === inv && p.fg === invOn, `the picked day is the inverted neutral (${p.disc} on ${p.fg}; inverse-surface ${inv})`);
-    const today = await page.evaluate(() => getComputedStyle(document.querySelector('#pick [data-today]'), '::after').backgroundColor), cur = await role(page, 'var(--s4-color-current)');
+    const cur = await role(page, 'var(--s4-color-current)');
     const lum = (c) => { const v = c.match(/[\d.]+/g).slice(0, 3).map((x) => { x /= 255; return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
     const apart = ((Math.max(lum(today), lum(inv)) + 0.05) / (Math.min(lum(today), lum(inv)) + 0.05)).toFixed(2);
     say(today === cur && +apart >= 1.5, `in Mono a picking month's today is the where-you-are gray (${today}, --s4-color-current ${cur}), ${apart}:1 from the pick (1.5 needed, decision 0130)`);
+    const quiet = +((await todayBg()).match(/([\d.]+)\)$/) || [])[1]; say(quiet > 0.05 && quiet < 0.3, `and once another day is picked it is a pale disc (opacity ${quiet}; decision 0141)`);
     await page.click('#read [data-date="2026-12-08"]'); await page.click('#read [data-date="2026-12-08"]');
     const q = await page.evaluate(() => { document.getAnimations().forEach((a) => a.finish()); return document.querySelector('#read [data-date="2026-12-08"]').getAttribute('aria-pressed'); });
     say(q === 'false', 'a month without data-pick still clears on a second tap, as before');
