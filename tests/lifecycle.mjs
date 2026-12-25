@@ -95,6 +95,11 @@ await part('engine', async () => {
   });
   const want = { start: 'init a in a', added: 'init b in b', moved: '', left: 'out b', back: 'in b', destroyed: 'out a out b', again: 'in a in b', attribute: 'later b', skipped: '', old: 'old d', twice: '', pings: '1 3 3' };
   for (const k of Object.keys(want)) say(r[k] === want[k], `${{ start: 'an element in the page is set up', added: 'so is one added later, once', moved: 'moving it in the page changes nothing', left: 'leaving ends what it held', back: 'coming back starts it again, without a second init', destroyed: 'S4.destroy ends everything inside', again: 'S4.init picks it up', attribute: 'an attribute the selector names counts too', skipped: 'data-s4-skip is left alone', old: 'S4.register(name, init(scope)) still works', twice: 'a pack loaded beside the full bundle sets nothing up twice', pings: 'and its listeners go and come with it' }[k]} (${r[k] || 'nothing'})`);
+  /* a body put in place of the old one (pages fetched and swapped), and a document written again with its scripts */
+  const swapped = await page.evaluate(async () => { const b = document.createElement('body'); b.innerHTML = '<label class="s4-checkbox"><input type="checkbox"><span class="s4-checkbox-box"></span>A</label><span class="s4-icon" data-icon="search"></span>'; document.body.replaceWith(b); await new Promise((f) => setTimeout(f, 60)); return !!b.querySelector('svg'); });
+  say(swapped, 'a new <body> in place of the old one is set up');
+  await page.setContent(shell('<div class="s4-text-field" id="sf"><label for="k">Kind</label><select id="k"><option>Card</option></select></div>'), { waitUntil: 'load' }); await page.waitForTimeout(150);
+  say(await page.evaluate(() => document.querySelectorAll('#sf .s4-text-field-select').length) === 1, 'a document written again, with its scripts, is set up once');
   await page.close();
 });
 

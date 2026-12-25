@@ -26,7 +26,8 @@
     var t = ensureTip(), d = document.documentElement; clearTimeout(hideTimer); clearTimeout(flagTimer);
     if (owner && owner !== el) describe(owner, false);
     if (!met.has(el)) { met.add(el); S4.util.live(el, function () { return function () { if (owner === el) hide(true); }; }); }   /* taken out of the page while its tip shows */
-    owner = el; t.textContent = words || el.getAttribute('data-tooltip'); t.hidden = false; flag = o;
+    owner = el; t.textContent = ''; t.appendChild(document.createElement('span')).textContent = words || el.getAttribute('data-tooltip');   /* in an element: the glass emerges and its words fade (0091) */
+    t.hidden = false; flag = o;
     if (o) { if (o.icon) { var i = document.createElement('span'); i.className = 's4-icon'; t.prepend(i); S4.icon.set(i, o.icon); } flagTimer = setTimeout(hide, o.ms || LONG_PRESS, 1); }
     else describe(el, true);
     var a = el.getBoundingClientRect(), r = t.getBoundingClientRect(), m = 8, gap = 4, rail = el.closest('.s4-nav-rail'), b, top, left;

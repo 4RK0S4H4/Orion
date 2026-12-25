@@ -26,9 +26,11 @@
      reads, then all writes); what the inits add themselves is taken up in the same pass. */
   var defs = [], live = new Map(), links = new WeakMap(), owned = new WeakSet(), byClass = {}, cache = {}, attrs = [], ready = false, busy = false, go;
   S4.register = function (name, sel, init) {
-    /* the same part of the same component twice is one file loaded twice (the full bundle beside a pack): once is enough */
-    if (init && defs.some(function (d) { return d.name === name && d.sel === sel; })) return;
-    var d = init ? { name: name, sel: sel, init: init, seen: new WeakSet(), at: defs.length } : { name: name, init: sel };
+    /* the same part of the same component twice is one file loaded twice (the full bundle beside a pack, or a page written again
+       with its scripts): it is set up once, on whatever the page holds now */
+    var d = init && defs.find(function (d) { return d.name === name && d.sel === sel; });
+    if (d) { if (ready) { observe(); run([document], d); } return; }
+    d = init ? { name: name, sel: sel, init: init, seen: new WeakSet(), at: defs.length } : { name: name, init: sel };
     defs.push(d);
     if (init) sel.split(/,\s*(?![^(]*\))/).forEach(function (part) {
       var m = part.split(/[\s>+~]+(?![^([]*[)\]])/).pop().match(/^[\w-]*\.([\w-]+)/), hit = { d: d, sel: part, all: m && part === '.' + m[1] };
@@ -39,7 +41,7 @@
   };
   var WATCH = ['data-icon'], SVG = 'http://www.w3.org/2000/svg';
   var mo = new MutationObserver(function (list) { run(changed(list)); });
-  function observe() { mo.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: WATCH }); }
+  function observe() { mo.observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: WATCH }); }
   /* what a batch of changes leaves to do: the outermost elements that were added, and the ones whose attribute changed ([el]) */
   function changed(list) {
     var added = new Set(), one = new Set(), gone, known = new Map(), out = [];

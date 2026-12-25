@@ -262,10 +262,10 @@ console.log('5. the first move after the page opens, or after a resize, slides (
    measured between: logged) and round 123's finding (written, measured, then marked: the browser applies the place before
    any transition exists, so the check must fail it) */
 const bgSrc = readFileSync(join(root, 'components/button-group/button-group.js'), 'utf8');
-const region = bgSrc.match(/( *)copies\(x, y\);[\s\S]*?placed = b;/), write = (bgSrc.match(/if \(r\) ink\.style\.cssText = [^\n]*;/) || [''])[0];
+const region = bgSrc.match(/( *)write\(\);[\s\S]*?placed = b;/), write = (bgSrc.match(/if \(r\) ink\.style\.cssText = [^\n]*;/) || [''])[0];
 const ORDERS = {
   shipped: null,
-  'round 117 (written, then marked)': `copies(x, y); ${write} b = !!(r && r.width); attr(ink, 'hidden', !b); attr(ink, 'data-animate', !!animate && placed && b); placed = b;`,
+  'round 117 (written, then marked)': `write(); ${write} b = !!(r && r.width); attr(ink, 'hidden', !b); attr(ink, 'data-animate', !!animate && placed && b); placed = b;`,
   'round 123 finding (written, measured, then marked)': `${write} copies(x, y); b = !!(r && r.width); attr(ink, 'hidden', !b); attr(ink, 'data-animate', !!animate && placed && b); placed = b;`,
 };
 expect(!!region && !!write, 'place() is found in button-group.js (so the older orders can be served in its place)', { region: !!region, write: !!write });

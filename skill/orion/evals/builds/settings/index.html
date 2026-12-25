@@ -137,7 +137,7 @@
           <p class="s4-pane-supporting">Files and folders that match a pattern are skipped in every folder above.</p>
           <div class="s4-text-field s4-tag-input" id="ex-patterns" data-key="exclusions" data-values="*.tmp, ~$*, node_modules/, .DS_Store, Thumbs.db" data-create data-noun="patterns">
             <label for="ex-input">Skip Files Matching</label>
-            <input id="ex-input" spellcheck="false">
+            <div class="s4-tag-input-row"><input id="ex-input" spellcheck="false"></div>
             <template><option data-supporting="Temporary files">*.tmp</option><option data-supporting="Office lock files">~$*</option><option data-supporting="JavaScript packages">node_modules/</option><option data-supporting="Version history of code">.git/</option><option data-supporting="Video files">*.mp4</option><option data-supporting="Disk images">*.iso</option><option data-supporting="Cache folders">cache/</option></template>
             <div class="s4-text-field-supporting">* matches any characters, ? matches one, and a pattern ending in / matches a folder.</div>
           </div>
@@ -253,8 +253,8 @@
           <ul class="s4-list" aria-label="Bandwidth">
             <li><label class="s4-list-item"><span class="s4-list-content"><span class="s4-list-headline">Limit Upload Speed</span><span class="s4-list-supporting">Leave room for calls and streaming while a backup runs</span></span><span class="s4-list-trailing"><span class="s4-switch"><input type="checkbox" role="switch" checked id="bw-on" data-key="bwOn" data-setting="Upload limit"><span class="s4-switch-track"><span class="s4-switch-handle"></span></span></span></span></label></li>
           </ul>
-          <div class="s4-slider" data-value="heading" data-suffix=" Mbps" id="bw-slider">
-            <label for="bw">Upload Limit</label>
+          <div class="s4-slider" data-value="heading" data-suffix=" Mbps" id="bw-slider"><div class="s4-slider-head"><label for="bw">Upload Limit</label></div>
+            
             <input type="range" id="bw" min="1" max="100" step="1" value="20" data-key="bw" data-setting="Upload limit">
           </div>
           <p class="cf-muted cf-small" id="bw-note">At 20 Mbps, 6.4 GB takes about 43 minutes.</p>
