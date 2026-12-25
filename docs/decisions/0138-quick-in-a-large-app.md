@@ -28,7 +28,7 @@ In a real app of about 8,600 elements one click on a row styled about 1,700 elem
    frame runs before any write. A table never measures the rows it has just written.
 5. **An app's own words win.** Text an app writes while `S4.transition.swap` or `roll` runs is kept.
 6. **Counted, not timed.** `npm run test:desktop` opens a made-up app of 8,300 elements and counts, for 15 everyday actions,
-   elements styled again, style passes and forced layouts. The counts are nearly the same on any machine and are the budgets, at
+   elements styled again, style passes and forced layouts. The counts depend little on the machine and are the budgets, at
    about 1.5 times what this round measured. The same page with the old kind of rule (`?bad`) must go over.
 
 ## What an app must know

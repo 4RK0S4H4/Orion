@@ -12,7 +12,7 @@
    paint, the longest frame, the style work and all the work that followed (medians and the lowest and highest run). Times
    are never held to a budget here.
    The page with ?bad (rules that look inside the shell and table rows with :has()) must go over, or the guard is blind.
-   Usage: node tests/desktop-speed.mjs [--time] [--report] [--repeats=5] [--only=text] [--why=text]
+   Usage: node tests/desktop-speed.mjs [--time | --timeonly] [--rate=4] [--report] [--repeats=5] [--only=text] [--why=text]
      --why=text   print which elements were restyled, and for what, in the actions whose name has text
    SPEED_ROOT=<dir> measures another checkout's components with this page. Chromium only (DevTools protocol). */
 import { readFileSync, existsSync, statSync } from 'node:fs';
@@ -58,8 +58,8 @@ const ACTIONS = [
 ].filter((a) => a.id.includes(ONLY)), FIRST = 'open the palette first';
 
 /* ---------- budgets ---------- [elements restyled, passes, forced layouts], about 1.5 times what round 148 measured; beside each:
-   measured then, and before the round. A pass is a frame, so a slower machine makes fewer or more of them; restyled elements and
-   forced layouts hardly move */
+   measured then, and before the round. A pass is a frame, so a busy machine drops some: what changes on every frame (the sidebar, the
+   dark theme) counts highest on a free one, and its budget comes from there. The rest hardly moves */
 const BUDGET = {
   'open a row':              [960, 32, 4],         /* 644 20 3; 2028 18 3 */
   'go to another screen':    [1050, 60, 6],        /* 690 38 5; 1101 34 8 */
@@ -73,8 +73,8 @@ const BUDGET = {
   'find in a data table':    [40, 6, 0],           /* 18 3 0; 611 4 1 */
   'refresh a data table':    [20, 3, 0],           /* 6 1 0; 957 6 5 */
   'resize the window':       [440, 32, 0],         /* 246 19 0; 692 20 5 */
-  'fold the sidebar':        [3200, 42, 4],        /* 1935 22 2; 2686 24 2 */
-  'turn dark on':            [9000, 10, 0],        /* 4405 4 0; 5300 5 0 */
+  'fold the sidebar':        [4500, 57, 7],        /* 3004 38 4 on CI; 2686 24 2 */
+  'turn dark on':            [14000, 20, 0],        /* 9379 13 0 on CI, where every frame of the change is drawn; 5300 5 0 */
   'open the palette first':  [3700, 45, 5],        /* 2435 27 4; 12235 30 3 */
 };
 
@@ -180,9 +180,9 @@ async function time(rate) {
 const over = (got) => Object.entries(got).flatMap(([id, [r, n, l]]) => { const b = BUDGET[id]; return !b ? [] : [...(r > b[0] ? [`${id}: ${r} elements restyled, at most ${b[0]}`] : []), ...(n > b[1] ? [`${id}: ${n} style passes, at most ${b[1]}`] : []), ...(l > b[2] ? [`${id}: ${l} forced layouts, at most ${b[2]}`] : [])]; });
 
 let fail = 0;
-const good = over(await count(''));
+const good = args.timeonly ? [] : over(await count(''));
 for (const m of good) { fail = 1; console.log('FAIL ' + m); }
-if (args.time) for (const rate of [1, 4]) await time(rate);
+if (args.time || args.timeonly) for (const rate of args.rate ? [+args.rate] : [1, 4]) await time(rate);
 if (!ONLY && WHY == null && !args.report) {
   const bad = over(await count('?bad'));
   if (bad.length) console.log(`ok   the known-bad page goes over (${bad.length} times)`); else { fail = 1; console.log('FAIL the known-bad page passed: the budgets no longer catch :has() on a large container'); }
