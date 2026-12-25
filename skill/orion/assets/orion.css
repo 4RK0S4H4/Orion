@@ -1629,10 +1629,6 @@
    its thumb reads it (nothing on a thumb animates in Chromium: round 135's proof). It does not inherit, so a scroller inside
    the one you point at stays clear. A registered property is global, so it sits outside the layers. */
 @property --_s4-bar { syntax: "<color>"; inherits: false; initial-value: transparent; }
-/* what a container says of itself for one part to read with "inherit" (decision 0138): the parts that don't ask are not styled
-   again when it changes */
-@property --_app-cap { syntax: "*"; inherits: false; }
-@property --_app-step { syntax: "*"; inherits: false; }
 
 @layer s4.base {
   :where(*, *::before, *::after) { box-sizing: border-box; }
@@ -3754,9 +3750,11 @@
      Capped content is centred in the space beside the rail, at every width. The top app bar's title and actions line
      up with the same column, so a title never sits 100px left of the content it names. The column the bar follows is
      the page width of what is shown: the content's data-width, or the visible view's. */
-  /* handed to the bar alone (--_app-cap does not inherit), so a view of another width restyles the bar, not the whole screen */
+  /* handed to the bar alone, so a view of another width restyles the bar, not the whole screen. Every other part is told
+     "initial"; a registered property that does not inherit did the same, but Safari then kept the old value in the part that asks
+     for it (decision 0138) */
   .s4-app-body { --_app-cap: var(--s4-content-max, var(--s4-layout-content-max)); }
-  .s4-app-body > .s4-top-app-bar { --_app-cap: inherit; }
+  .s4-app-body > :not(.s4-top-app-bar) { --_app-cap: initial; }
   .s4-app-body:has(> .s4-content[data-width="reading"]),
   .s4-app-body:has(> .s4-content > :is(.s4-view, .s4-subpage)[data-width="reading"]:not([hidden])) { --_app-cap: var(--s4-layout-content-reading); }
   .s4-app-body:has(> .s4-content[data-width="wide"]),
@@ -4465,14 +4463,14 @@
   }
   /* one filled action per screen (0070): while the view shows a filled action of its own, the rail's steps down to
      elevated (neutral fill, on-surface; 0085); data-variant="elevated" keeps it there. The shell says so in --_app-step (a space:
-     then the colors after it hold; unset, they don't and the fallback does), handed to the rail alone, so nothing else in the
-     app is styled again when it changes (decision 0138) */
+     then the colors after it hold; unset, they don't and the fallback does), handed to the rail alone (the shell's other parts are
+     told "initial"), so nothing else in the app is styled again when it changes (decision 0138) */
   .s4-app:has(> .s4-nav-rail > .s4-fab:not([data-variant]), > .s4-nav-rail > * > .s4-fab:not([data-variant])):has(.s4-content .s4-button[data-variant="filled"]:not([hidden], [hidden] *, dialog *, .s4-menu *, .s4-button-group *)),
   :root:not([data-buttons]) .s4-app:has(> .s4-nav-rail > .s4-fab:not([data-variant]), > .s4-nav-rail > * > .s4-fab:not([data-variant])):has(.s4-content .s4-button:not([data-variant]):not([hidden], [hidden] *, dialog *, .s4-menu *, .s4-button-group *)) { --_app-step: ; }
-  .s4-app > .s4-nav-rail { --_app-step: inherit; --_stepped: var(--_app-step); }
+  .s4-app > :not(.s4-nav-rail) { --_app-step: initial; }
   .s4-nav-rail .s4-fab:not([data-variant]) {
-    --_step-bg: var(--_stepped) color-mix(in srgb, var(--md-sys-color-on-surface) 10%, var(--md-sys-color-surface-container-low));
-    --_step-fg: var(--_stepped) var(--md-sys-color-on-surface);
+    --_step-bg: var(--_app-step) color-mix(in srgb, var(--md-sys-color-on-surface) 10%, var(--md-sys-color-surface-container-low));
+    --_step-fg: var(--_app-step) var(--md-sys-color-on-surface);
     --_bg: var(--_step-bg, var(--md-sys-color-primary));
     --_fg: var(--_step-fg, var(--md-sys-color-on-primary));
   }
@@ -7764,7 +7762,7 @@
   @keyframes s4-focus-in-b { from { border-color: transparent; } }
   .s4-table tbody tr:focus-visible > :is(td, th):first-child::after { border-inline-start: var(--s4-focus-ring-width) solid var(--s4-focus-ring-color); }
   .s4-table tbody tr:focus-visible > :is(td, th):last-child::after { border-inline-end: var(--s4-focus-ring-width) solid var(--s4-focus-ring-color); }
-  .s4-table-cue[data-ring] > span[data-side] { opacity: 0; transition: none; }
+  .s4-table-wrap > .s4-table-cue[data-ring] > span[data-side] { opacity: 0; transition: none; }
   @container s4-table (width < 600px) {
     .s4-table tbody tr:focus-visible { outline: var(--s4-focus-ring-width) solid var(--s4-focus-ring-color); }
     .s4-table tbody tr:focus-visible > :is(td, th)::after { content: none; }
