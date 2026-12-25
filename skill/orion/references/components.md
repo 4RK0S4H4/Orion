@@ -470,7 +470,7 @@ the view's address (decision 0076; a deep link to a missing id otherwise shows a
 **What it does for you**
 - **Back, three ways:** the bar's Back button, the phone's Back gesture or the browser's Back button, and
   `data-page-back`. Forward works too.
-- **A URL per page:** `#inbox/message/42`. Opening or reloading that link lands on the page; Back returns to its view.
+- **A URL per page:** `#inbox/message/42`. Opening or reloading that link lands on the page; Back returns to its view, also after several items were opened on it in a row (decision 0141).
 - **The bar follows:** Back appears, the title becomes the page's, and both return when you leave.
 - **On a phone the bottom navigation steps aside** while a page is open (a pushed page is not a destination). The
   side navigation stays on wide screens. Tapping the destination you are in takes you back to its start.
