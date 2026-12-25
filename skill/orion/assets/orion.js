@@ -4372,7 +4372,8 @@ S4.register('accordion', function (scope) {
       /* the ends say their own day, month or minute where the marks between them are coarser than that */
       var f = when(lv, u[1], lang), own = lv > native && lv > 1 ? dates(lang, lv === 3 ? { month: 'short', year: 'numeric' } : { day: 'numeric', month: 'short' }) : lv ? f : when(0, t0 % H1 || t1 % H1 ? 1 : 0, lang), at = marksIn(u, t0, t1);
       var items = at.filter(function (t) { return t > t0 && t < t1; }).map(function (t) { return { t: t, x: X(t), s: f(t) }; });
-      items.unshift({ t: t0, x: X(t0), s: (at[0] === t0 ? f : own)(t0), loose: true }); if (t1 > t0) items.push({ t: t1, x: X(t1), s: (at[at.length - 1] === t1 ? f : own)(t1), end: true });
+      items.unshift({ t: t0, x: X(t0), s: (at[0] === t0 ? f : own)(t0), loose: true }); var e = (at[at.length - 1] === t1 ? f : own)(t1);
+      if (e !== items[items.length - 1].s) items.push({ t: t1, x: X(t1), s: e, end: true });   /* a day the marks have already named is not named again */
       var got = settle(items, tw, W, 14); if (got) return subs(got, lv, lang, tw, W);
     }
     return subs(settle([{ t: t0, x: X(t0), s: when(1, 0, lang)(t0) }], tw, W, 10), 1, lang, tw, W);

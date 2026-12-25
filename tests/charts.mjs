@@ -387,6 +387,11 @@ if (run(9)) {
       let touch = 0; for (let i = 1; i < a.length; i++) if (a[i].y === a[i - 1].y && a[i].l < a[i - 1].r + 4) touch++;
       const c = (t) => (t.l + t.r) / 2; out.sets.push({ k, type, w, touch, n: line1.length, first: line1[0].s, last: line1.at(-1).s, atEnd: c(line1.at(-1)) > ends[0].right - (type === 'column' ? Math.max(60, ends[0].width / sets[k].length) : 40) });
     }
+    out.twice = []; for (const w of [260, 390, 640, 800, 1240]) for (const n of [2000, 3500, 5000, 9000]) {
+      document.getElementById('box').style.inlineSize = w + 'px';
+      const f = chart('data-type="line"', { labels: [...Array(n)].map((_, i) => new Date(Date.UTC(2026, 7, 3) + i * 6e4).toISOString().slice(0, 16)), series: [{ name: 'A', values: V(n) }] }), a = axis(f), l = a.filter((t) => t.y === a[0].y).map((t) => t.s);
+      if (l.length < 2 || l.some((t, i) => i && t === l[i - 1])) out.twice.push([w, n, l.join(' ')]);
+    }
     document.getElementById('box').style.inlineSize = '800px';
     const lang = (l) => { const f = make(`<figure class="s4-chart" lang="${l}" data-type="line"></figure>`); S4.chart(f, { labels: ['2026-03-01', '2026-05-01', '2026-10-01'], series: [{ name: 'A', values: [1, 2, 3] }] }); return axis(f).map((t) => t.s).join(' ') + ' | ' + rows(f)[0][0]; };
     out.de = lang('de'); out.fr = lang('fr');
@@ -395,6 +400,7 @@ if (run(9)) {
   expect(Math.abs(time.uneven - time.true) < 0.004 && Math.abs(time.even - 0.5) < 0.01, `January 1, January 2 and November 30: the first gap is ${(time.uneven * 100).toFixed(1)}% of the axis (true: ${(time.true * 100).toFixed(1)}%); data-axis="even" keeps half`, time);
   expect(time.sorted === '1,2,3', 'dates out of order are drawn in order', time.sorted);
   const bad = time.sets.filter((s) => s.touch || !s.atEnd || !/1|Mar 9|9 AM|30|Jan|Aug/.test(s.first));
+  expect(!time.twice.length, 'readings that stop in the middle of a day: the last day is written once, not at its start and again at the end', time.twice);
   expect(!bad.length, `${time.sets.length} axes (names, days, hours, months, years; 260 to 1240 wide): no two labels touch, the first and the last are there`, bad.slice(0, 6));
   expect(/Mär|Mai|Okt/.test(time.de) && /mars|mai|oct/.test(time.fr), `dates are written in the page's language (${time.de} · ${time.fr})`, time);
 
