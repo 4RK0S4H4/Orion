@@ -119,7 +119,7 @@
   /* the icon on the highlight is the label's color in both of its tones: its quiet duotone part at 65% (not 38 to 42%) stands
      3:1 or more from the highlight in every scheme (it was 1.9:1, a gray icon on the highlight), its strong part 7:1, and the
      two stay apart (1.75:1) so the drawing keeps its detail. check:accent proves it (round 127). */
-  :is(.s4-nav-pill, .s4-nav-item[aria-current]:not([aria-current="false"])) .s4-icon { --s4-icon-duo-opacity: 0.65; }
+  :is(.s4-nav-pill, .s4-nav-item[aria-current]:not([aria-current="false"])) .s4-icon { --s4-icon-duo-opacity: 0.68; }
   /* under 600 the highlight takes the 32dp icon pill's corner, not a circle (round 0061); the corner dial only squares it */
   @container s4-nav-bar (width < 600px) {
     .s4-nav-bar > * { --_hl-cap: calc(var(--s4-size-nav-indicator-height) / 2); }
