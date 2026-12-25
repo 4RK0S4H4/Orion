@@ -166,28 +166,25 @@
     });
   });
 
-  S4.register('page', function (scope) {
-    S4.util.all(scope, '.s4-app').forEach(function (app) {
-      if (!S4.util.once(app, 'pages')) return;
-      app.querySelectorAll('.s4-subpage').forEach(function (p) { p.hidden = true; });
-      /* remember the last control tapped, for openers that call S4.pages.open from code */
-      app.addEventListener('pointerdown', function (e) { var t = e.target.closest && e.target.closest(FOCUSABLE); app._s4tapped = t || e.target; }, true);
-      app.addEventListener('click', function (e) {
-        var t = e.target.closest ? e.target : e.target.parentElement; if (!t) return;
-        var b = t.closest('[data-page-back]');
-        if (b && app.contains(b)) { e.preventDefault(); back(app); return; }
-        var o = t.closest('[data-page-open]');
-        if (o && app.contains(o)) { e.preventDefault(); open(app, o.dataset.pageOpen, { id: o.dataset.pageId, title: o.dataset.pageTitle, from: o }); return; }
-        /* tapping the destination you are already in goes back to its start */
-        var nav = t.closest('.s4-nav-item[aria-current="page"]');
-        if (nav && st(app).stack.length) { e.preventDefault(); home(app); }
-      });
-      /* a link straight to a page: #view/page/id */
-      var parts = decodeURIComponent(location.hash.slice(1)).split('/');
-      if (parts[1] && find(app, parts[1])) {
-        history.replaceState(null, '', '#' + parts[0]);
-        open(app, parts[1], { id: parts[2] || '', instant: true });
-      }
+  S4.register('page', '.s4-app', function (app) {
+    app.querySelectorAll('.s4-subpage').forEach(function (p) { p.hidden = true; });
+    /* remember the last control tapped, for openers that call S4.pages.open from code */
+    app.addEventListener('pointerdown', function (e) { var t = e.target.closest && e.target.closest(FOCUSABLE); app._s4tapped = t || e.target; }, true);
+    app.addEventListener('click', function (e) {
+      var t = e.target.closest ? e.target : e.target.parentElement; if (!t) return;
+      var b = t.closest('[data-page-back]');
+      if (b && app.contains(b)) { e.preventDefault(); back(app); return; }
+      var o = t.closest('[data-page-open]');
+      if (o && app.contains(o)) { e.preventDefault(); open(app, o.dataset.pageOpen, { id: o.dataset.pageId, title: o.dataset.pageTitle, from: o }); return; }
+      /* tapping the destination you are already in goes back to its start */
+      var nav = t.closest('.s4-nav-item[aria-current="page"]');
+      if (nav && st(app).stack.length) { e.preventDefault(); home(app); }
     });
+    /* a link straight to a page: #view/page/id */
+    var parts = decodeURIComponent(location.hash.slice(1)).split('/');
+    if (parts[1] && find(app, parts[1])) {
+      history.replaceState(null, '', '#' + parts[0]);
+      open(app, parts[1], { id: parts[2] || '', instant: true });
+    }
   });
 })();

@@ -76,43 +76,40 @@
 
   S4.menubar = { render: render, focus: function (bar) { return focusBar(bar || activeBar()); } };
 
-  S4.register('menubar', function (scope) {
-    S4.util.all(scope, '.s4-menubar').forEach(function (bar) {
-      if (!S4.util.once(bar, 'menubar')) return;
-      if (!bar.getAttribute('role')) bar.setAttribute('role', 'menubar');
-      if (bar.dataset.menus && S4.commands && S4.commands.menu(bar.dataset.menus) && !bar.querySelector('.s4-menubar-item')) render(bar, S4.commands.menu(bar.dataset.menus));
-      else setup(bar);
-      var typed = '', typedAt = 0;
-      bar.addEventListener('keydown', function (e) {
-        var item = e.target.closest('.s4-menubar-item'); if (!item) return;
-        var list = barItems(bar), i = list.indexOf(item), rtl = getComputedStyle(bar).direction === 'rtl';
-        var next = rtl ? 'ArrowLeft' : 'ArrowRight', prev = rtl ? 'ArrowRight' : 'ArrowLeft', to = null;
-        if (e.key === next) to = list[(i + 1) % list.length];
-        else if (e.key === prev) to = list[(i - 1 + list.length) % list.length];
-        else if (e.key === 'Home') to = list[0];
-        else if (e.key === 'End') to = list[list.length - 1];
-        else if (e.key === 'ArrowUp') { e.preventDefault(); e.stopImmediatePropagation(); openAt(bar, item, true); return; }
-        else if (e.key === 'ArrowDown') { e.preventDefault(); e.stopImmediatePropagation(); openAt(bar, item, false); return; }
-        else if (e.key === 'Escape') { e.preventDefault(); leave(bar); return; }
-        else if (e.key.length === 1 && /\S/.test(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey) {
-          typed = (Date.now() - typedAt > 600 ? '' : typed) + e.key.toLowerCase(); typedAt = Date.now();
-          to = list.filter(function (x) { return x.textContent.trim().toLowerCase().indexOf(typed) === 0; })[0] || null;
-          if (!to) return;
-        }
+  S4.register('menubar', '.s4-menubar', function (bar) {
+    if (!bar.getAttribute('role')) bar.setAttribute('role', 'menubar');
+    if (bar.dataset.menus && S4.commands && S4.commands.menu(bar.dataset.menus) && !bar.querySelector('.s4-menubar-item')) render(bar, S4.commands.menu(bar.dataset.menus));
+    else setup(bar);
+    var typed = '', typedAt = 0;
+    bar.addEventListener('keydown', function (e) {
+      var item = e.target.closest('.s4-menubar-item'); if (!item) return;
+      var list = barItems(bar), i = list.indexOf(item), rtl = getComputedStyle(bar).direction === 'rtl';
+      var next = rtl ? 'ArrowLeft' : 'ArrowRight', prev = rtl ? 'ArrowRight' : 'ArrowLeft', to = null;
+      if (e.key === next) to = list[(i + 1) % list.length];
+      else if (e.key === prev) to = list[(i - 1 + list.length) % list.length];
+      else if (e.key === 'Home') to = list[0];
+      else if (e.key === 'End') to = list[list.length - 1];
+      else if (e.key === 'ArrowUp') { e.preventDefault(); e.stopImmediatePropagation(); openAt(bar, item, true); return; }
+      else if (e.key === 'ArrowDown') { e.preventDefault(); e.stopImmediatePropagation(); openAt(bar, item, false); return; }
+      else if (e.key === 'Escape') { e.preventDefault(); leave(bar); return; }
+      else if (e.key.length === 1 && /\S/.test(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        typed = (Date.now() - typedAt > 600 ? '' : typed) + e.key.toLowerCase(); typedAt = Date.now();
+        to = list.filter(function (x) { return x.textContent.trim().toLowerCase().indexOf(typed) === 0; })[0] || null;
         if (!to) return;
-        e.preventDefault();
-        rove(bar, to); to.focus();
-      }, true);
-      /* with one menu open, pointing at another item of the bar switches to its menu */
-      bar.addEventListener('pointerover', function (e) {
-        var item = e.target.closest('.s4-menubar-item'); if (!item || e.pointerType === 'touch') return;
-        var cur = openOf(bar); if (!cur || cur === item) return;
-        rove(bar, item); S4.menu.open(menuOf(item), item);
-      });
-      /* a click on the bar: remember where focus was, so Escape can give it back */
-      bar.addEventListener('pointerdown', function () { if (!bar.contains(document.activeElement) && document.activeElement !== document.body) before = document.activeElement; }, true);
-      bar.addEventListener('focusin', function (e) { var item = e.target.closest('.s4-menubar-item'); if (item) rove(bar, item); });
+      }
+      if (!to) return;
+      e.preventDefault();
+      rove(bar, to); to.focus();
+    }, true);
+    /* with one menu open, pointing at another item of the bar switches to its menu */
+    bar.addEventListener('pointerover', function (e) {
+      var item = e.target.closest('.s4-menubar-item'); if (!item || e.pointerType === 'touch') return;
+      var cur = openOf(bar); if (!cur || cur === item) return;
+      rove(bar, item); S4.menu.open(menuOf(item), item);
     });
+    /* a click on the bar: remember where focus was, so Escape can give it back */
+    bar.addEventListener('pointerdown', function () { if (!bar.contains(document.activeElement) && document.activeElement !== document.body) before = document.activeElement; }, true);
+    bar.addEventListener('focusin', function (e) { var item = e.target.closest('.s4-menubar-item'); if (item) rove(bar, item); });
   });
 
   /* inside a menu of the bar: the arrows that point away from it move along the bar */

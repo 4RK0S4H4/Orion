@@ -56,8 +56,8 @@
     var fmt = formatter(el.getAttribute('data-format')), short = formatter(el.getAttribute('data-format'), true);
     var plot = el.querySelector(':scope > .s4-chart-plot');
     if (!plot) {
-      plot = document.createElement('div'); plot.className = 's4-chart-plot'; el.appendChild(plot);
-      var tip = document.createElement('div'); tip.className = 's4-chart-tip'; tip.hidden = true; tip.setAttribute('aria-hidden', 'true'); tip.setAttribute('role', 'status'); el.appendChild(tip);
+      plot = S4.util.own(document.createElement('div')); plot.className = 's4-chart-plot'; el.appendChild(plot);
+      var tip = S4.util.own(document.createElement('div')); tip.className = 's4-chart-tip'; tip.hidden = true; tip.setAttribute('aria-hidden', 'true'); tip.setAttribute('role', 'status'); el.appendChild(tip);
     }
     var tipEl = el.querySelector(':scope > .s4-chart-tip');
     var title = el.querySelector('.s4-chart-title'), name = el.getAttribute('aria-label') || (title ? title.textContent.trim() : 'Chart');
@@ -175,7 +175,7 @@
   function legend(el, items) {
     var lg = el.querySelector(':scope > .s4-chart-legend');
     if (!items.length) { if (lg) lg.remove(); return; }
-    if (!lg) { lg = document.createElement('ul'); lg.className = 's4-chart-legend'; el.appendChild(lg); }
+    if (!lg) { lg = S4.util.own(document.createElement('ul')); lg.className = 's4-chart-legend'; el.appendChild(lg); }
     var toggle = el.getAttribute('data-legend') === 'toggle' && el.getAttribute('data-type') !== 'donut';
     lg.toggleAttribute('data-toggle', toggle);
     if (toggle) lg.setAttribute('aria-label', 'Series shown'); else lg.removeAttribute('aria-label');
@@ -213,8 +213,8 @@
     var wrap = el.querySelector(':scope > .s4-chart-table'), btn = el.querySelector(':scope > .s4-chart-toggle');
     if (!wrap) {
       var id = 's4-chart-t' + (++uid);
-      btn = document.createElement('button'); btn.type = 'button'; btn.className = 's4-button s4-chart-toggle'; btn.dataset.variant = 'text'; btn.dataset.size = 'xs'; btn.setAttribute('aria-expanded', 'false'); btn.setAttribute('aria-controls', id); btn.textContent = 'Table';
-      wrap = document.createElement('div'); wrap.className = 's4-chart-table'; wrap.id = id; wrap.hidden = true;
+      btn = S4.util.own(document.createElement('button')); btn.type = 'button'; btn.className = 's4-button s4-chart-toggle'; btn.dataset.variant = 'text'; btn.dataset.size = 'xs'; btn.setAttribute('aria-expanded', 'false'); btn.setAttribute('aria-controls', id); btn.textContent = 'Table';
+      wrap = S4.util.own(document.createElement('div')); wrap.className = 's4-chart-table'; wrap.id = id; wrap.hidden = true;
       el.appendChild(btn); el.appendChild(wrap);
       btn.addEventListener('click', function () { var on = wrap.hidden; wrap.hidden = !on; btn.setAttribute('aria-expanded', String(on)); S4.transition.swap(btn, on ? 'Chart' : 'Table'); el.toggleAttribute('data-table', on); });
     }
@@ -243,23 +243,20 @@
     var n = +value || 30, end = ctl.getAttribute('data-today') ? new Date(ctl.getAttribute('data-today')) : new Date(), start = new Date(end.getTime() - (n - 1) * 864e5);
     return { from: day(start), to: day(end), days: n, value: value };
   }
-  S4.register('chart-range', function (scope) {
-    S4.util.all(scope, '.s4-chart-range').forEach(function (ctl) {
-      if (!S4.util.once(ctl, 'chartRange')) return;
-      var custom = ctl.querySelector('.s4-chart-range-custom'), target = ctl.getAttribute('data-for') && document.querySelector(ctl.getAttribute('data-for'));
-      var send = function (r) { if (!r) return; S4.util.emit(ctl, 's4-range', r); if (target) S4.util.emit(target, 's4-range', r); };
-      ctl.addEventListener('s4-change', function (e) {
-        if (!e.target.matches('.s4-button-group')) return;
-        var v = e.detail.value;
-        if (custom) {
-          var open = v === 'custom';
-          if (open && custom.hidden) { custom.hidden = false; S4.transition.reveal(custom, { open: true }).then(function () { S4.transition.restore(custom); custom.style.overflow = ''; }); }
-          else if (!open && !custom.hidden) S4.transition.reveal(custom, { open: false }).then(function (done) { if (done) { custom.hidden = true; S4.transition.restore(custom); } });
-        }
-        send(rangeOf(ctl, v));
-      });
-      if (custom) custom.addEventListener('change', function () { send(rangeOf(ctl, 'custom')); });
+  S4.register('chart-range', '.s4-chart-range', function (ctl) {
+    var custom = ctl.querySelector('.s4-chart-range-custom'), target = ctl.getAttribute('data-for') && document.querySelector(ctl.getAttribute('data-for'));
+    var send = function (r) { if (!r) return; S4.util.emit(ctl, 's4-range', r); if (target) S4.util.emit(target, 's4-range', r); };
+    ctl.addEventListener('s4-change', function (e) {
+      if (!e.target.matches('.s4-button-group')) return;
+      var v = e.detail.value;
+      if (custom) {
+        var open = v === 'custom';
+        if (open && custom.hidden) { custom.hidden = false; S4.transition.reveal(custom, { open: true }).then(function () { S4.transition.restore(custom); custom.style.overflow = ''; }); }
+        else if (!open && !custom.hidden) S4.transition.reveal(custom, { open: false }).then(function (done) { if (done) { custom.hidden = true; S4.transition.restore(custom); } });
+      }
+      send(rangeOf(ctl, v));
     });
+    if (custom) custom.addEventListener('change', function () { send(rangeOf(ctl, 'custom')); });
   });
 
   var ro = window.ResizeObserver ? new ResizeObserver(function (list) {
@@ -268,11 +265,8 @@
        width it was drawn at needs no redraw (a view switch measured no text again, round 119) */
     list.forEach(function (x) { var el = x.target, w = Math.round(x.contentRect.width); if (!w || el._s4w === w) return; el._s4w = w; cancelAnimationFrame(el._s4raf || 0); el._s4raf = requestAnimationFrame(function () { draw(el); }); });
   }) : null;
-  S4.register('chart', function (scope) {
-    S4.util.all(scope, '.s4-chart').forEach(function (el) {
-      if (!S4.util.once(el, 'chart')) return;
-      draw(el); el._s4w = Math.round(el.clientWidth);
-      if (ro) ro.observe(el);
-    });
+  S4.register('chart', '.s4-chart', function (el) {
+    draw(el); el._s4w = Math.round(el.clientWidth);
+    if (ro) ro.observe(el);
   });
 })();

@@ -14,23 +14,118 @@
   var S4 = window.S4 = { version: '2.3.0' };   /* written by scripts/build.mjs from package.json; never edit by hand */
   var scriptSrc = (document.currentScript && document.currentScript.src) || '';
 
-  /* ---------- registry and auto-init ---------- */
-  var inits = [];
-  S4.register = function (name, init) { inits.push({ name: name, init: init }); if (ready) init(document); };
-  S4.init = function (scope) { inits.forEach(function (c) { try { c.init(scope || document); } catch (e) { console.error('S4 ' + c.name, e); } }); drawIcons(scope || document); };
-  var ready = false, go;
+  /* ---------- the engine: one pass over new markup, and an end for what leaves (decision 0138) ----------
+     S4.register(name, selector, init): init(el) runs once for every element that matches, in the page at the start or added
+     later (or given a data- attribute the selector names). An element that moves, or leaves and comes back, keeps what it has.
+     What reaches outside el (a listener on document or window, an observer of something else, a node put elsewhere) belongs in
+     S4.util.live(el, fn): fn(signal) runs now and each time el is back in the page, and signal is aborted when el leaves it
+     (or at S4.destroy(el)); a function fn returns is called then too. An init that takes a signal itself, init(el, signal), is run
+     that way as a whole: it is set up again on each return, so it gives the signal to its own listeners too.
+     S4.register(name, init) is the older form: init(scope) runs for every element added, with S4.util.once.
+     A batch of changes costs one pass: two queries of what was added, every init, then what they asked to measure (all
+     reads, then all writes); what the inits add themselves is taken up in the same pass. */
+  var defs = [], live = new Map(), links = new WeakMap(), owned = new WeakSet(), byClass = {}, cache = {}, attrs = [], ready = false, busy = false, go;
+  S4.register = function (name, sel, init) {
+    var d = init ? { name: name, init: init, seen: new WeakSet(), at: defs.length } : { name: name, init: sel };
+    defs.push(d);
+    if (init) sel.split(/,\s*(?![^(]*\))/).forEach(function (part) {
+      var m = part.split(/[\s>+~]+(?![^([]*[)\]])/).pop().match(/^[\w-]*\.([\w-]+)/), hit = { d: d, sel: part, all: m && part === '.' + m[1] };
+      if (m) (byClass[m[1]] = byClass[m[1]] || []).push(hit); else attrs.push(hit);
+      (part.match(/\[data-[\w-]+/g) || []).forEach(function (a) { if (WATCH.indexOf(a = a.slice(1)) < 0) WATCH.push(a); });
+    });
+    cache = {}; if (ready) { observe(); run([document], d); }
+  };
+  var WATCH = ['data-icon'], SVG = 'http://www.w3.org/2000/svg';
+  var mo = new MutationObserver(function (list) { run(changed(list)); });
+  function observe() { mo.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: WATCH }); }
+  /* what a batch of changes leaves to do: the outermost elements that were added, and the ones whose attribute changed ([el]) */
+  function changed(list) {
+    var added = new Set(), one = new Set(), gone, known = new Map(), out = [];
+    list.forEach(function (m) {
+      if (m.type === 'attributes') { if (m.attributeName === 'data-icon') drawIcon(m.target); else one.add(m.target); return; }
+      gone = gone || m.removedNodes.length;
+      m.addedNodes.forEach(function (n) { if (n.nodeType === 1 && n.namespaceURI !== SVG) added.add(n); });
+    });
+    /* what left the page and is not back at the end of the batch ends here */
+    if (gone) { live.forEach(function (c, el) { if (!el.isConnected) end(el); }); S4.util.modal(); }
+    var inside = function (p) {
+      if (!known.has(p)) known.set(p, p ? added.has(p) || p.nodeType === 1 && p.hasAttribute('data-s4-skip') || inside(p.parentNode) : 0);
+      return known.get(p);
+    };
+    added.forEach(function (n) { if (n.isConnected && !n.hasAttribute('data-s4-skip') && !inside(n.parentNode)) out.push(n); });
+    one.forEach(function (n) { if (n.isConnected && !n.closest('[data-s4-skip]')) out.push([n]); });
+    return out;
+  }
+  /* set up everything under roots (only d, when it is given), then whatever that added, until nothing is left */
+  function run(roots, d) {
+    if (busy) return pass(roots, d);
+    busy = true;
+    for (var n = 0; n < 50 && roots.length; n++) {
+      pass(roots, d); d = 0;
+      roots = changed(mo.takeRecords());
+      if (!roots.length) { lookNow(); roots = changed(mo.takeRecords()); }
+    }
+    busy = false;
+  }
+  function pass(roots, only) {
+    var jobs = [], icons = [], put = function (hit, el) { if (!only || hit.d === only) (jobs[hit.d.at] = jobs[hit.d.at] || []).push(el); };
+    var classes = function (el) {
+      var c = el.getAttribute('class'), hits = c && cache[c];
+      if (!c) return;
+      if (!hits) { hits = cache[c] = []; c.split(/\s+/).forEach(function (x) { if (x === 's4-icon') hits.icon = 1; if (byClass.hasOwnProperty(x)) hits.push.apply(hits, byClass[x]); }); }
+      if (hits.icon) icons.push(el);
+      hits.forEach(function (h) { if (h.all || el.matches(h.sel)) put(h, el); });
+    };
+    var named = function (el) { attrs.forEach(function (h) { if (el.matches(h.sel)) put(h, el); }); };
+    var sel = attrs.map(function (h) { return h.sel; }).join();
+    roots.forEach(function (el) {
+      var one = Array.isArray(el); if (one) el = el[0];
+      if (el.nodeType === 1) { classes(el); named(el); }
+      if (one || !el.firstElementChild) return;
+      /* what Orion drew into markup that was copied after it ran, or came from a server that had run it: drawn again below */
+      el.querySelectorAll('[data-s4-own]').forEach(function (n) { if (!owned.has(n)) n.remove(); });
+      var skip = el.querySelector('[data-s4-skip]'), each = function (f) { return function (n) { if (!skip || !n.closest('[data-s4-skip]')) f(n); }; };
+      el.querySelectorAll('[class*="s4-"]').forEach(each(classes));
+      if (sel) el.querySelectorAll(sel).forEach(each(named));
+    });
+    (only ? [only] : defs).forEach(function (d) {
+      if (d.seen) (jobs[d.at] || []).forEach(function (el) { start(d, el); });
+      else roots.forEach(function (el) { if (el.nodeType) try { d.init(el); } catch (e) { console.error('S4 ' + d.name, e); } });
+    });
+    icons.forEach(drawIcon);
+  }
+  function start(d, el) {
+    if (d.seen.has(el)) { resume(el); return; }
+    d.seen.add(el);
+    try { if (d.init.length > 1) link(el, function (signal) { return d.init(el, signal); }); else d.init(el); } catch (e) { console.error('S4 ' + d.name, e); }
+  }
+  /* S4.util.live: live holds the elements that reach outside themselves and are in the page; the links stay with the element */
+  function link(el, fn) {
+    if (!links.has(el)) links.set(el, []);
+    links.get(el).push(fn);
+    if (!live.has(el)) live.set(el, new AbortController());
+    join(el, fn);
+  }
+  function join(el, fn) { var s = live.get(el).signal, undo = fn(s); if (typeof undo === 'function') s.addEventListener('abort', undo); }
+  function resume(el) { if (links.has(el) && !live.has(el)) { live.set(el, new AbortController()); links.get(el).forEach(function (fn) { join(el, fn); }); } }
+  function end(el) { var c = live.get(el); live.delete(el); c.abort(); }
+  S4.init = function (scope) { run([scope || document]); };
+  /* let go now of everything el and what is in it hold outside themselves, as when they leave the page (the observer does it by
+     itself): for an app that keeps an element it took out, or empties one inside a shadow root. S4.init(el) picks it up again */
+  S4.destroy = function (el) { live.forEach(function (c, x) { if (el.contains(x)) end(x); }); };
   S4.ready = new Promise(function (r) { go = r; });
-  function boot() {
-    ready = true; S4.init(document);
+  /* Orion starts by itself when the page is parsed. A framework that takes over markup a server wrote (hydration) must see it
+     as it was written: <html data-s4-start="manual">, then S4.start() once it is done */
+  S4.start = function () {
+    if (ready) return S4.ready;
+    ready = true; observe(); S4.init(document);
     /* the app's stamp (decision 0075): <meta name="orion" content="1.2.0"> says which Orion the markup was written for;
        loading another version's files is a half-done upgrade, so say so (the page checker fails S4: warnings) */
     var stamp = document.querySelector('meta[name="orion"]'), said = stamp && (stamp.getAttribute('content') || '').trim();
     if (said && said !== S4.version) console.warn('S4: this page is stamped Orion ' + said + ' (meta name="orion") but loads Orion ' + S4.version);
-    new MutationObserver(function (list) {
-      list.forEach(function (m) { m.addedNodes.forEach(function (n) { if (n.nodeType === 1 && !n.closest('[data-s4-skip]')) S4.init(n); }); });
-    }).observe(document.body, { childList: true, subtree: true });
-    go(S4);
-  }
+    go(S4); return S4.ready;
+  };
+  function boot() { if (root.getAttribute('data-s4-start') !== 'manual') S4.start(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else setTimeout(boot);
 
   /* ---------- how focus arrived (issues 62, 64) ----------
@@ -79,13 +174,27 @@
   /* ---------- read everything, then write everything (decision 0138) ----------
      S4.util.measure(look): look reads sizes and returns a function that writes. Every look asked for before the next frame runs
      at its start, when the page is still laid out as last drawn, then every write; so many parts cost one layout, not one
-     each. The same look asked for twice runs once; one a write asks for runs in the frame after. */
+     each. Asked for while components are being set up, they run at the end of that pass. The same look asked for twice runs once; one a write asks for runs in the frame after. */
   var looks = [], looking = 0;
-  function measure(look) { if (looks.indexOf(look) < 0) looks.push(look); looking = looking || requestAnimationFrame(lookNow); }
+  function measure(look) { if (looks.indexOf(look) < 0) looks.push(look); if (!busy) looking = looking || requestAnimationFrame(lookNow); }
   function safe(f) { try { return f && f(); } catch (e) { console.error('S4', e); } }   /* one part's failure never stops the rest */
-  function lookNow() { var l = looks; looks = []; looking = 0; l.map(safe).forEach(safe); }
+  function lookNow() { cancelAnimationFrame(looking); looking = 0; var l = looks; looks = []; l.map(safe).forEach(safe); if (looks.length) looking = looking || requestAnimationFrame(lookNow); }
+  /* S4.util.placed(el, look, more): what a part draws from el's size (and from the sizes of the elements in more) is worked out
+     after the layout that first shows it, whenever a size changes and when something no size shows changes (onLayoutChange).
+     One observer for every part of the page: they all look, then they all write, before the frame is painted. */
+  var sized = new WeakMap(), sizes = new ResizeObserver(function (list) {
+    var l = new Set(); list.forEach(function (e) { sized.get(e.target).forEach(function (f) { l.add(f); }); }); Array.from(l).map(safe).forEach(safe);
+  });
+  function placed(el, look, more) {
+    [el].concat(more || []).forEach(function (e) { if (!sized.has(e)) sized.set(e, new Set()); sized.get(e).add(look); sizes.observe(e); });
+    S4.util.onLayoutChange(function () { measure(look); }, el);
+  }
 
   /* ---------- small utilities ---------- */
+  var met = new WeakMap(), follows = new WeakMap();
+  function native(el, k) { return Object.getOwnPropertyDescriptor(el.constructor.prototype, k); }
+  function followed(el) { (follows.get(el) || []).forEach(function (f) { f(); }); }
+  document.addEventListener('reset', function (e) { setTimeout(function () { [].forEach.call(e.target.elements || [], followed); }); });
   S4.util = {
     emit: function (el, name, detail) { el.dispatchEvent(new CustomEvent(name, { bubbles: true, detail: detail })); },
     css: function (name, el) { return getComputedStyle(el || root).getPropertyValue(name).trim(); },
@@ -103,6 +212,13 @@
     },
     /* Decision 0076: call BEFORE hiding or removing something that may hold focus: moves focus to `to`, else to main
        (land), so it never drops to <body>. Returns true when focus moved. */
+    /* what held the focus was taken out of the page: back to the first of list that is on screen, else to main; never when the
+       focus is somewhere already */
+    back: function (list) {
+      var a = document.activeElement; if (a && a !== document.body) return;
+      var to = list.filter(function (x) { return x && x.isConnected && x.getClientRects().length && !x.closest('[hidden]'); })[0];
+      if (to) to.focus({ preventScroll: true }); else S4.util.land();
+    },
     release: function (box, to) {
       var a = document.activeElement;
       if (!box.contains(a)) return;
@@ -126,19 +242,25 @@
     },
     /* Decision 0073 (issue 77): measure again when something no ResizeObserver sees changes (dir, language, a type or
        density dial, the theme, a loaded font); fn runs at most once a frame, after layout. */
-    onLayoutChange: function (fn) { layoutFns.push(fn); },
+    onLayoutChange: function (fn, el) {
+      var on = function () { layoutFns.push(fn); return function () { layoutFns.splice(layoutFns.indexOf(fn), 1); }; };
+      if (el) link(el, on); else on();
+    },
     /* labels that change under a moving pill (0112, 0114): copies items' content (no ids) into layers; place(x, y) puts each on its item's box, laid out as the item is */
     inkCopies: function (layers, items) {
       var last, props = 'display flex-direction justify-content justify-items align-items text-align overflow-wrap row-gap column-gap padding-top padding-right padding-bottom padding-left font-family font-size font-weight line-height letter-spacing --s4-icon-size'.split(' ');
       return function (x, y) {
+        /* read here; what it returns writes: one layout, not one per item (issue 24) */
         var list = items(), h = list.map(function (b) { return '<span>' + b.innerHTML.replace(/ id="[^"]*"/g, '') + '</span>'; }).join('');
-        if (h != last) layers.forEach(function (l) { l.innerHTML = last = h; });
-        /* every read first, then every write: one layout, not one per item (issue 24) */
-        list.map(function (o) {
+        var ats = list.map(function (o) {
           var r = o.getBoundingClientRect(), s = getComputedStyle(o), at = 'position:absolute;left:' + (r.left - x) + 'px;top:' + (r.top - y) + 'px;width:' + r.width + 'px;height:' + r.height + 'px';
           props.forEach(function (p) { var v = s.getPropertyValue(p); if (v) at += ';' + p + ':' + v; });
           return r.width ? at : 'display:none';
-        }).forEach(function (at, i) { layers.forEach(function (l) { l.children[i].style.cssText = at; }); });
+        });
+        return function () {
+          if (h != last) layers.forEach(function (l) { l.innerHTML = last = h; });
+          ats.forEach(function (at, i) { layers.forEach(function (l) { l.children[i].style.cssText = at; }); });
+        };
       };
     },
     /* a moving window (base.css, issue #34): el slides and changes size by transform alone; returns the span that holds what it shows */
@@ -152,8 +274,33 @@
       return '--_ws:' + s + 'px;--_wh:' + h + 'px;--_wy:' + y + 'px' + t(0, x - l, y + h - s) + t(1, d, 0) + t(2, 0, s - h) + t(3, -d, 0) + t(4, l - x, -y);
     },
     measure: measure,
+    placed: placed,
     modal: modal,   /* called by the dialog script with showModal(), so the lock is part of the same style pass */
-    once: function (el, key) { var k = 's4' + key; if (el.dataset[k]) return false; el.dataset[k] = '1'; return true; },
+    live: link,
+    /* observer for as long as signal lasts (one that watches only its own element needs none: it goes with the element) */
+    hold: function (observer, signal) { signal.addEventListener('abort', function () { observer.disconnect(); }); return observer; },
+    /* a node the component made: a copy of the page's markup, or a server's, holds it too, without what made it work, and the
+       pass that finds it there takes it out before the component makes its own */
+    own: function (node) { node.setAttribute('data-s4-own', ''); owned.add(node); return node; },
+    /* a node the component puts elsewhere on the page (its menu, its panel) is there for as long as el is: at the end of the
+       body, or where put(node) puts it */
+    stand: function (el, node, put) { S4.util.own(node); link(el, function () { if (put) put(node); else document.body.appendChild(node); return function () { node.remove(); }; }); },
+    /* a control that draws more than the browser does (a slider's bubble, a date in words) follows its input however it changes:
+       fn runs after el.value = x in the app's code and after the form is reset. What Orion itself writes goes through
+       put(el, x): fn does not run for it, and a framework that watches el.value sees a change, as when a person types */
+    follow: function (el, fn) {
+      if (follows.has(el)) { follows.get(el).push(fn); return; }
+      follows.set(el, [fn]);
+      ['value', 'valueAsNumber', 'valueAsDate', 'selectedIndex'].forEach(function (k) {
+        var d = Object.getOwnPropertyDescriptor(el, k) || native(el, k);
+        if (d && d.set) Object.defineProperty(el, k, { configurable: true, enumerable: true, get: function () { return d.get.call(el); }, set: function (v) { d.set.call(el, v); followed(el); } });
+      });
+    },
+    put: function (el, v) { native(el, 'value').set.call(el, v); },
+    /* 3.0: Orion adds no parent around what the page wrote; the page writes it. Without it a part works and looks plainer */
+    bare: function (el, needs) { console.warn('S4: ' + (el.id ? '#' + el.id : '.' + el.classList[0]) + ' needs ' + needs + ' (Orion 3.0; upgrade.mjs writes it)'); },
+    /* for the older S4.register(name, init(scope)): true the first time an element is met */
+    once: function (el, key) { var k = met.get(el); if (!k) met.set(el, k = {}); return !k[key] && (k[key] = true); },
     all: function (scope, sel) { var out = [].slice.call(scope.querySelectorAll ? scope.querySelectorAll(sel) : []); if (scope.matches && scope.matches(sel)) out.unshift(scope); return out; }
   };
 
@@ -242,34 +389,38 @@
     var pack = window.S4_ICONS;
     fullIcons.onload = function () {   /* icons the app added with S4.icon.add stay (issue 109) */
       var r = window.S4_ICONS; if (r && pack && r !== pack) for (var k in pack.icons) if (!(k in r.icons)) r.icons[k] = pack.icons[k];
+      pictures = {};
       drawIcons(document);
     };
     fullIcons.onerror = function () { console.warn('S4: no full icon set at ' + url); };
     document.head.appendChild(fullIcons);
   }
-  function drawIcons(scope) {
-    var reg = window.S4_ICONS; if (!reg) return;
-    S4.util.all(scope, '.s4-icon[data-icon]').forEach(function (el) {
-      var name = el.getAttribute('data-icon');
-      if (el.dataset.s4Drawn === name) return;
-      var body = reg.icons[name];
+  /* each picture is parsed once and copied; el._s4icon is the name it shows */
+  var pictures = {};
+  function drawIcons(scope) { S4.util.all(scope, '.s4-icon[data-icon]').forEach(drawIcon); }
+  function drawIcon(el) {
+    var reg = window.S4_ICONS, name = el.getAttribute('data-icon'), p = pictures[name], body;
+    if (!reg || name == null || el._s4icon === name || !el.classList.contains('s4-icon')) return;
+    if (el.getAttribute('data-s4-drawn') === name && el.firstElementChild) { el._s4icon = name; return; }   /* drawn in the markup a script wrote (table.js) */
+    if (!p) {
+      body = reg.icons[name];
       if (!body && reg.full) { loadFullIcons(reg.full); return; }   /* the site icon set lacks it: fetch the whole set once, then draw */
       if (!body) { console.warn('S4: unknown icon "' + name + '"'); return; }
-      el.innerHTML = '<svg viewBox="' + reg.viewBox + '" aria-hidden="true" focusable="false">' + body + '</svg>';
-      el.dataset.s4Drawn = name;
-      if (!el.hasAttribute('aria-label')) el.setAttribute('aria-hidden', 'true');
-    });
+      p = document.createElement('template'); p.innerHTML = '<svg viewBox="' + reg.viewBox + '" aria-hidden="true" focusable="false">' + body + '</svg>'; p = pictures[name] = p.content.firstChild;
+    }
+    el.replaceChildren(p.cloneNode(true)); el._s4icon = name;
+    if (!el.hasAttribute('aria-label') && !el.hasAttribute('aria-hidden')) el.setAttribute('aria-hidden', 'true');
   }
   S4.icon = {
     /* a drawn icon that changes cross-fades to the new one (decision 0093, S4.transition.swap); a chevron bends instead (--s4-bend) */
-    set: function (el, name) { var r = window.S4_ICONS; if (S4.transition && r && r.icons[name] && el.dataset.s4Drawn && el.dataset.s4Drawn !== name) return S4.transition.swap(el, name); el.setAttribute('data-icon', name); drawIcons(el); },
+    set: function (el, name) { var r = window.S4_ICONS; if (S4.transition && r && r.icons[name] && el._s4icon && el._s4icon !== name) return S4.transition.swap(el, name); el.setAttribute('data-icon', name); drawIcons(el); },
     /* switch the whole page to another built-in set: S4.icon.use('phosphor-duotone', { save: 'app-key' }); S4.icon.use() returns the active set */
     use: function (id, opts) {
       var reg = window.S4_ICONS; if (!reg) return;
       if (!id) return reg.set;
       var s = reg.sets && reg.sets[id]; if (!s) { console.warn('S4: unknown icon set "' + id + '"'); return reg.set; }
       reg.set = id; reg.viewBox = s.viewBox; reg.icons = s.icons; reg.credit = s.credit;
-      S4.util.all(document, '.s4-icon[data-s4-drawn]').forEach(function (el) { delete el.dataset.s4Drawn; });
+      pictures = {}; S4.util.all(document, '.s4-icon').forEach(function (el) { delete el._s4icon; });
       drawIcons(document);
       if (opts && opts.save) { try { localStorage.setItem(opts.save, id); } catch (e) {} }
       document.dispatchEvent(new CustomEvent('s4-icon-set', { detail: { set: id } }));
@@ -277,7 +428,7 @@
     },
     restore: function (key) { try { S4.icon.use(localStorage.getItem(key)); } catch (e) {} },
     sets: function () { var r = window.S4_ICONS || {}; return Object.keys(r.sets || {}).map(function (k) { return { id: k, label: r.sets[k].label }; }); },
-    add: function (map) { window.S4_ICONS = window.S4_ICONS || { viewBox: '0 0 24 24', icons: {} }; for (var k in map) window.S4_ICONS.icons[k] = map[k]; drawIcons(document); },
+    add: function (map) { window.S4_ICONS = window.S4_ICONS || { viewBox: '0 0 24 24', icons: {} }; for (var k in map) window.S4_ICONS.icons[k] = map[k]; pictures = {}; drawIcons(document); },
     names: function () { return Object.keys((window.S4_ICONS || {}).icons || {}); }
   };
 
@@ -474,16 +625,11 @@
     [['mode', 'data-theme'], ['variant', 'data-accent-variant'], ['surfaces', 'data-surfaces']].forEach(function (p) { if (p[0] in opts && !dialOk(p[1], p[0], opts[p[0]])) delete opts[p[0]]; });
     return opts;
   }
+  var DIAL = Object.keys(DIALS), ANY = '[' + DIAL.join('],[') + ']';
+  function auditOne(n) { return DIAL.map(function (a) { return n.hasAttribute(a) && !(a === 'data-page' && ownPage(n)) && dialMsg(a, n.getAttribute(a)); }).filter(Boolean); }
   function auditDials(scope) {
-    var out = [], seen = {}, attrs = Object.keys(DIALS);
-    [].slice.call((scope || document).querySelectorAll(attrs.map(function (a) { return '[' + a + ']'; }).join(','))).forEach(function (n) {
-      attrs.forEach(function (a) {
-        if (!n.hasAttribute(a) || (a === 'data-page' && ownPage(n))) return;
-        var m = dialMsg(a, n.getAttribute(a));
-        if (m && !seen[m]) { seen[m] = 1; out.push(m); }
-      });
-    });
-    return out;
+    var out = new Set(); (scope || document).querySelectorAll(ANY).forEach(function (n) { auditOne(n).forEach(function (m) { out.add(m); }); });
+    return Array.from(out);
   }
   /* S4.theme(opts, element): the same dials on one container (issue 52). Nothing is saved; the attributes are the state.
      A key set to null or '' removes the attribute (the container follows the page again); a default value ('round',
@@ -558,7 +704,7 @@
   S4.theme.keys = { mode: 'data-theme', contrast: 'data-contrast', surfaces: 'data-surfaces', variant: 'data-accent-variant', seed: 'data-accent' };
   BRAND.forEach(function (d) { S4.theme.keys[d.key] = d.attr; });
   S4.theme.audit = auditDials;   /* the dial attributes in the page whose value is not on the list, as messages (the page checker fails them) */
-  S4.register('dial-values', function (scope) { auditDials(scope).forEach(warnOnce); });
+  S4.register('dial-values', ANY, function (el) { auditOne(el).forEach(warnOnce); });
   new MutationObserver(function (list) {
     list.forEach(function (m) { if (m.attributeName === 'data-page' && ownPage(m.target)) return; var msg = dialMsg(m.attributeName, m.target.getAttribute(m.attributeName)); if (msg) warnOnce(msg); });
   }).observe(root, { attributes: true, subtree: true, attributeFilter: Object.keys(DIALS) });
@@ -595,8 +741,9 @@
   });
   /* declarative scoped accents: data-accent on any element added to the page, and (decision 0060) a data-accent,
      data-accent-variant or data-surfaces changed later with setAttribute, so a region's color follows its markup */
-  S4.register('scoped-accent', function (scope) { if (S4.util.all(scope, '[data-accent]:not(html)').length) writeScoped(); });
+  S4.register('scoped-accent', '[data-accent]:not(html)', function () { scopedLater(); });
   var scopedQueued = false;
+  function scopedLater() { if (!scopedQueued) { scopedQueued = true; Promise.resolve().then(function () { scopedQueued = false; writeScoped(); }); } }
   new MutationObserver(function (list) {
     var hit = false;
     list.forEach(function (m) {
@@ -604,6 +751,6 @@
       hit = true;
       if (!m.target.hasAttribute('data-accent')) m.target.removeAttribute('data-s4-accent-id');
     });
-    if (hit && !scopedQueued) { scopedQueued = true; Promise.resolve().then(function () { scopedQueued = false; writeScoped(); }); }
+    if (hit) scopedLater();
   }).observe(root, { attributes: true, subtree: true, attributeFilter: ['data-accent', 'data-accent-variant', 'data-surfaces'] });
 })();

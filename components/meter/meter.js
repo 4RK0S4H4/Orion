@@ -3,7 +3,7 @@
    on the track), and gives the meter role="meter" with aria-valuemin, -max, -now and -valuetext (the written value).
    A plain meter with one fill and no data-value on it takes the meter's own value. Segments (data-segmented) follow one
    another unless a fill names data-from. Change any of these attributes later and the meter redraws. */
-S4.register('meter', function (scope) {
+(function () {
   var num = function (v, d) { var n = parseFloat(v); return isNaN(n) ? d : n; };
   function draw(m) {
     var min = num(m.dataset.min, 0), max = num(m.dataset.max, 100), span = max - min || 1;
@@ -35,8 +35,7 @@ S4.register('meter', function (scope) {
       if (label) { if (!label.id) label.id = 's4-meter-' + Math.random().toString(36).slice(2, 8); m.setAttribute('aria-labelledby', label.id); }
     }
   }
-  S4.util.all(scope, '.s4-meter').forEach(function (m) {
-    if (!S4.util.once(m, 'meter')) return;
+  S4.register('meter', '.s4-meter', function (m) {
     draw(m);
     var queued = false;
     new MutationObserver(function () {
@@ -44,4 +43,4 @@ S4.register('meter', function (scope) {
       Promise.resolve().then(function () { queued = false; draw(m); });
     }).observe(m, { attributes: true, subtree: true, characterData: true, childList: true, attributeFilter: ['data-value', 'data-min', 'data-max', 'data-from', 'data-at', 'data-steps'] });
   });
-});
+})();

@@ -4,10 +4,9 @@
    - data-filter="<selector>": hides the target's child elements whose text doesn't contain the query (case and accent
      insensitive); matches is how many stay visible. data-filter-empty="<selector>" shows an element when none match.
    - Clicking the bar's empty space focuses the input. */
-S4.register('search', function (scope) {
+(function () {
   function norm(s) { return (s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').trim(); }
-  S4.util.all(scope, '.s4-search').forEach(function (box) {
-    if (!S4.util.once(box, 'search')) return;
+  S4.register('search', '.s4-search', function (box) {
     var input = box.querySelector('.s4-search-input, input');
     if (!input) return;
     var clear = box.querySelector('.s4-search-clear');
@@ -49,4 +48,4 @@ S4.register('search', function (scope) {
     if (clear) clear.hidden = !input.value;
     if (input.value) filter(norm(input.value));
   });
-});
+})();

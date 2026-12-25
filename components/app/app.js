@@ -88,12 +88,13 @@
     if (document.querySelector('.s4-skip-link') || !mainOf(app)) return;
     var m = mainOf(app);
     if (!m.id) m.id = 's4-main';
-    var a = document.createElement('a');
+    var a = S4.util.own(document.createElement('a'));
     a.className = 's4-skip-link'; a.href = '#' + m.id; a.textContent = 'Skip to Content';
     a.setAttribute('data-s4-skip-link', '');
     /* the link never changes the address (an app's views and pages live in the hash): it moves the focus */
     a.addEventListener('click', function (e) { if (toMain(app)) e.preventDefault(); });
     document.body.insertBefore(a, document.body.firstChild);
+    return function () { a.remove(); };   /* it goes with its app */
   }
 
   /* the on-screen keyboard shortens the window (decision 0127): an app's bottom panel, nav bar and FAB stay above it on Android
@@ -117,57 +118,54 @@
       still.set(t, setTimeout(function () { t.removeAttribute('data-s4-scrolling'); }, linger || (linger = parseFloat(S4.util.css('--s4-motion-linger')) || 700)));
     }, { capture: true, passive: true });
   }
-  S4.register('app', function (scope) {
-    S4.util.all(scope, '.s4-app').forEach(function (app) {
-      if (!S4.util.once(app, 'app')) return;
-      if (app === document.querySelector('.s4-app')) { skipLink(app); keyboard(); }   /* one shell per page has the skip link */
-      /* start with only the current destination's view visible */
-      var cur = app.querySelector('.s4-nav-item[aria-current="page"][data-view]');
-      var list = views(app);
-      /* deep links: #name in the URL opens that view (reload, shared links); the nav follows */
-      var hash = decodeURIComponent(location.hash.slice(1)).split('/')[0], deep = null;   /* #view or #view/page/id (page.js) */
-      if (hash && list.some(function (v) { return v.dataset.view === hash; })) {
-        app.querySelectorAll('.s4-nav-item[data-view]').forEach(function (x) {
-          if (x.dataset.view === hash) x.setAttribute('aria-current', 'page'); else x.removeAttribute('aria-current');
-        });
-        cur = app.querySelector('.s4-nav-item[aria-current="page"][data-view]');
-        var t = list.filter(function (v) { return v.dataset.view === hash; })[0].dataset.title;
-        var bar = app.querySelector('.s4-top-app-bar .s4-app-bar-title');
-        if (t && bar) S4.transition.swap(bar, t);
-        deep = hash;
+  S4.register('app', '.s4-app', function (app) {
+    if (app === document.querySelector('.s4-app')) { S4.util.live(app, function () { return skipLink(app); }); keyboard(); }   /* one shell per page has the skip link */
+    /* start with only the current destination's view visible */
+    var cur = app.querySelector('.s4-nav-item[aria-current="page"][data-view]');
+    var list = views(app);
+    /* deep links: #name in the URL opens that view (reload, shared links); the nav follows */
+    var hash = decodeURIComponent(location.hash.slice(1)).split('/')[0], deep = null;   /* #view or #view/page/id (page.js) */
+    if (hash && list.some(function (v) { return v.dataset.view === hash; })) {
+      app.querySelectorAll('.s4-nav-item[data-view]').forEach(function (x) {
+        if (x.dataset.view === hash) x.setAttribute('aria-current', 'page'); else x.removeAttribute('aria-current');
+      });
+      cur = app.querySelector('.s4-nav-item[aria-current="page"][data-view]');
+      var t = list.filter(function (v) { return v.dataset.view === hash; })[0].dataset.title;
+      var bar = app.querySelector('.s4-top-app-bar .s4-app-bar-title');
+      if (t && bar) S4.transition.swap(bar, t);
+      deep = hash;
+    }
+    /* the view an app started on: the deep link, else the current destination, else the first view */
+    var home = deep || (cur ? cur.dataset.view : list.length ? list[0].dataset.view : '');
+    list.forEach(function (v) { v.hidden = v.dataset.view !== home; });
+    S4.util.live(app, function (signal) { window.addEventListener('hashchange', follow, { signal: signal }); });
+    function follow() {
+      var want = decodeURIComponent(location.hash.slice(1)).split('/')[0] || home;
+      if (!list.some(function (v) { return v.dataset.view === want; })) return;
+      var now = app.querySelector('.s4-nav-bar .s4-nav-item[aria-current="page"][data-view], .s4-nav-rail .s4-nav-item[aria-current="page"][data-view]');
+      if (now && now.dataset.view === want) return;
+      if (!now && views(app).some(function (v) { return !v.hidden && v.dataset.view === want; })) return;
+      if (S4.pages) S4.pages.reset(app);
+      /* the navigation item is clicked for the app's own handlers, but its link must not navigate: the URL is already where the person put it (a new entry would cut off Forward) */
+      var veto = function (e) { e.preventDefault(); };
+      document.addEventListener('click', veto, { once: true });
+      S4.app.go(app, want);
+      document.removeEventListener('click', veto);
+    }
+    app.addEventListener('s4-change', function (e) {
+      var nav = e.target;
+      if (!nav.matches || !nav.matches('.s4-nav-bar, .s4-nav-rail') || !e.detail || !e.detail.item) return;
+      var items = [].slice.call(nav.querySelectorAll('.s4-nav-item'));
+      var prev = app._s4lastIndex;
+      if (prev == null) {
+        var visible = views(app).filter(function (v) { return !v.hidden; })[0];
+        items.forEach(function (x, i) { if (visible && x.dataset.view === visible.dataset.view) prev = i; });
       }
-      /* the view an app started on: the deep link, else the current destination, else the first view */
-      var home = deep || (cur ? cur.dataset.view : list.length ? list[0].dataset.view : '');
-      list.forEach(function (v) { v.hidden = v.dataset.view !== home; });
-      window.addEventListener('hashchange', function () {
-        if (!app.isConnected) return;
-        var want = decodeURIComponent(location.hash.slice(1)).split('/')[0] || home;
-        if (!list.some(function (v) { return v.dataset.view === want; })) return;
-        var now = app.querySelector('.s4-nav-bar .s4-nav-item[aria-current="page"][data-view], .s4-nav-rail .s4-nav-item[aria-current="page"][data-view]');
-        if (now && now.dataset.view === want) return;
-        if (!now && views(app).some(function (v) { return !v.hidden && v.dataset.view === want; })) return;
-        if (S4.pages) S4.pages.reset(app);
-        /* the navigation item is clicked for the app's own handlers, but its link must not navigate: the URL is already where the person put it (a new entry would cut off Forward) */
-        var veto = function (e) { e.preventDefault(); };
-        document.addEventListener('click', veto, { once: true });
-        S4.app.go(app, want);
-        document.removeEventListener('click', veto);
-      });
-      app.addEventListener('s4-change', function (e) {
-        var nav = e.target;
-        if (!nav.matches || !nav.matches('.s4-nav-bar, .s4-nav-rail') || !e.detail || !e.detail.item) return;
-        var items = [].slice.call(nav.querySelectorAll('.s4-nav-item'));
-        var prev = app._s4lastIndex;
-        if (prev == null) {
-          var visible = views(app).filter(function (v) { return !v.hidden; })[0];
-          items.forEach(function (x, i) { if (visible && x.dataset.view === visible.dataset.view) prev = i; });
-        }
-        mirror(app, nav, e.detail.index);
-        app._s4lastIndex = e.detail.index;
-        var view = e.detail.item.dataset.view;
-        if (view && S4.pages) S4.pages.reset(app);   /* a destination was chosen: any pushed page closes first */
-        if (view) show(app, view, prev == null || e.detail.index >= prev ? 1 : -1);
-      });
+      mirror(app, nav, e.detail.index);
+      app._s4lastIndex = e.detail.index;
+      var view = e.detail.item.dataset.view;
+      if (view && S4.pages) S4.pages.reset(app);   /* a destination was chosen: any pushed page closes first */
+      if (view) show(app, view, prev == null || e.detail.index >= prev ? 1 : -1);
     });
   });
 })();

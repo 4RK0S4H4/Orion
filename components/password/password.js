@@ -34,59 +34,56 @@
     return 'a few more words make it stronger';
   }
   S4.password = { score: score };
-  S4.register('password', function (scope) {
-    S4.util.all(scope, '.s4-password').forEach(function (f) {
-      if (!S4.util.once(f, 'password')) return;
-      var input = f.querySelector(':scope > input'); if (!input) return;
-      var labelText = ((f.querySelector(':scope > label') || {}).textContent || 'Password').trim();
-      input.setAttribute('autocapitalize', 'off'); input.setAttribute('spellcheck', 'false'); input.setAttribute('autocorrect', 'off');
-      /* show / hide */
-      var btn = document.createElement('button'); btn.type = 'button'; btn.className = 's4-icon-button s4-password-toggle';
-      btn.setAttribute('aria-label', 'Show ' + (/password/i.test(labelText) ? 'Password' : labelText));
-      btn.setAttribute('aria-pressed', 'false');
-      if (input.id) btn.setAttribute('aria-controls', input.id);
-      btn.innerHTML = '<span class="s4-icon" aria-hidden="true"></span>'; S4.icon.set(btn.firstChild, 'visible');
-      input.after(btn);
-      btn.addEventListener('pointerdown', function (e) { if (document.activeElement === input) e.preventDefault(); });   /* keep the cursor where it is, never put it there */
-      btn.addEventListener('click', function () {
-        var show = input.type === 'password';
-        input.type = show ? 'text' : 'password';
-        btn.setAttribute('aria-pressed', String(show));
-        S4.icon.set(btn.firstChild, show ? 'hidden' : 'visible');
-      });
-      /* hide again before the form is sent, so the browser offers to save it as a password */
-      var form = input.form; if (form) form.addEventListener('submit', function () { if (input.type === 'text') btn.click(); });
-      new MutationObserver(function () { btn.disabled = input.disabled; }).observe(input, { attributes: true, attributeFilter: ['disabled'] });
-      btn.disabled = input.disabled;
-
-      /* strength */
-      if (f.hasAttribute('data-strength')) {
-        var meter = document.createElement('div'); meter.className = 's4-password-strength';
-        var bars = document.createElement('span'); bars.className = 's4-password-bars'; bars.setAttribute('aria-hidden', 'true');
-        for (var i = 0; i < 4; i++) bars.appendChild(document.createElement('span'));
-        var word = document.createElement('span'); word.className = 's4-password-word';
-        var live = document.createElement('span'); live.className = 's4-visually-hidden'; live.setAttribute('aria-live', 'polite');
-        meter.appendChild(bars); meter.appendChild(word); meter.appendChild(live);
-        f.appendChild(meter);
-        var t = null;
-        var update = function () {
-          var v = input.value, s = score(v);
-          meter.dataset.score = String(s);
-          meter.hidden = !v;
-          var tipText = v ? tip(v, s) : '';
-          word.textContent = v ? 'Strength: ' + WORDS[Math.max(0, s)] + (tipText ? ', ' + tipText : '') : '';
-          clearTimeout(t); t = setTimeout(function () { live.textContent = word.textContent; }, 900);
-        };
-        input.addEventListener('input', update); update();
-      }
-      /* Caps Lock */
-      var caps = document.createElement('div'); caps.className = 's4-password-caps'; caps.hidden = true; caps.setAttribute('role', 'status');
-      var ci = document.createElement('span'); ci.className = 's4-icon'; ci.setAttribute('aria-hidden', 'true'); caps.appendChild(ci); S4.icon.set(ci, 'warning');
-      caps.appendChild(document.createTextNode('Caps Lock is on'));
-      f.appendChild(caps);
-      var check = function (e) { if (e.getModifierState) caps.hidden = !e.getModifierState('CapsLock'); };
-      input.addEventListener('keydown', check); input.addEventListener('keyup', check);
-      input.addEventListener('blur', function () { caps.hidden = true; });
+  S4.register('password', '.s4-password', function (f) {
+    var input = f.querySelector(':scope > input'); if (!input) return;
+    var labelText = ((f.querySelector(':scope > label') || {}).textContent || 'Password').trim();
+    input.setAttribute('autocapitalize', 'off'); input.setAttribute('spellcheck', 'false'); input.setAttribute('autocorrect', 'off');
+    /* show / hide */
+    var btn = S4.util.own(document.createElement('button')); btn.type = 'button'; btn.className = 's4-icon-button s4-password-toggle';
+    btn.setAttribute('aria-label', 'Show ' + (/password/i.test(labelText) ? 'Password' : labelText));
+    btn.setAttribute('aria-pressed', 'false');
+    if (input.id) btn.setAttribute('aria-controls', input.id);
+    btn.innerHTML = '<span class="s4-icon" aria-hidden="true"></span>'; S4.icon.set(btn.firstChild, 'visible');
+    input.after(btn);
+    btn.addEventListener('pointerdown', function (e) { if (document.activeElement === input) e.preventDefault(); });   /* keep the cursor where it is, never put it there */
+    btn.addEventListener('click', function () {
+      var show = input.type === 'password';
+      input.type = show ? 'text' : 'password';
+      btn.setAttribute('aria-pressed', String(show));
+      S4.icon.set(btn.firstChild, show ? 'hidden' : 'visible');
     });
+    /* hide again before the form is sent, so the browser offers to save it as a password */
+    S4.util.live(f, function (signal) { if (input.form) input.form.addEventListener('submit', function () { if (input.type === 'text') btn.click(); }, { signal: signal }); });
+    new MutationObserver(function () { btn.disabled = input.disabled; }).observe(input, { attributes: true, attributeFilter: ['disabled'] });
+    btn.disabled = input.disabled;
+
+    /* strength */
+    if (f.hasAttribute('data-strength')) {
+      var meter = S4.util.own(document.createElement('div')); meter.className = 's4-password-strength';
+      var bars = document.createElement('span'); bars.className = 's4-password-bars'; bars.setAttribute('aria-hidden', 'true');
+      for (var i = 0; i < 4; i++) bars.appendChild(document.createElement('span'));
+      var word = document.createElement('span'); word.className = 's4-password-word';
+      var live = document.createElement('span'); live.className = 's4-visually-hidden'; live.setAttribute('aria-live', 'polite');
+      meter.appendChild(bars); meter.appendChild(word); meter.appendChild(live);
+      f.appendChild(meter);
+      var t = null;
+      var update = function () {
+        var v = input.value, s = score(v);
+        meter.dataset.score = String(s);
+        meter.hidden = !v;
+        var tipText = v ? tip(v, s) : '';
+        word.textContent = v ? 'Strength: ' + WORDS[Math.max(0, s)] + (tipText ? ', ' + tipText : '') : '';
+        clearTimeout(t); t = setTimeout(function () { live.textContent = word.textContent; }, 900);
+      };
+      input.addEventListener('input', update); S4.util.follow(input, update); update();
+    }
+    /* Caps Lock */
+    var caps = S4.util.own(document.createElement('div')); caps.className = 's4-password-caps'; caps.hidden = true; caps.setAttribute('role', 'status');
+    var ci = document.createElement('span'); ci.className = 's4-icon'; ci.setAttribute('aria-hidden', 'true'); caps.appendChild(ci); S4.icon.set(ci, 'warning');
+    caps.appendChild(document.createTextNode('Caps Lock is on'));
+    f.appendChild(caps);
+    var check = function (e) { if (e.getModifierState) caps.hidden = !e.getModifierState('CapsLock'); };
+    input.addEventListener('keydown', check); input.addEventListener('keyup', check);
+    input.addEventListener('blur', function () { caps.hidden = true; });
   });
 })();

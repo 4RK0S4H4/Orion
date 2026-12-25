@@ -164,7 +164,7 @@
     var key = el.dataset.resizeKey, min = 220, max = 520;
     var w = key && parseFloat(stored(key + '-width'));
     if (w) el.style.setProperty('--s4-inspector-width', w + 'px');
-    var grip = document.createElement('button');
+    var grip = S4.util.own(document.createElement('button'));
     grip.type = 'button'; grip.className = 's4-inspector-grip';
     grip.setAttribute('role', 'separator'); grip.setAttribute('aria-orientation', 'vertical');
     grip.setAttribute('aria-label', 'Resize ' + (el.getAttribute('aria-label') || 'Inspector'));
@@ -175,7 +175,7 @@
       el.style.setProperty('--s4-inspector-width', px + 'px'); grip.setAttribute('aria-valuenow', px);
       if (key) store(key + '-width', px);
     }
-    grip.setAttribute('aria-valuenow', Math.round(el.getBoundingClientRect().width) || 288);
+    S4.util.measure(function () { var w = Math.round(el.getBoundingClientRect().width) || 288; return function () { grip.setAttribute('aria-valuenow', w); }; });
     grip.addEventListener('keydown', function (e) {
       var rtl = getComputedStyle(el).direction === 'rtl', cur = el.getBoundingClientRect().width, grow = rtl ? 'ArrowRight' : 'ArrowLeft', shrink = rtl ? 'ArrowLeft' : 'ArrowRight';
       if (e.key === grow) size(cur + 16); else if (e.key === shrink) size(cur - 16);
@@ -258,13 +258,11 @@
       if (cycle(app, e.shiftKey)) e.preventDefault();
     });
   }
-  S4.register('desktop', function (scope) {
-    if (document.querySelector('.s4-app')) regionKeys();
-    S4.util.all(scope, '.s4-inspector').forEach(function (el) { if (S4.util.once(el, 'inspector')) wireInspector(el); });
-    S4.util.all(scope, '.s4-kbd').forEach(function (k) {
-      if (k.textContent.trim()) return;
-      var host = k.dataset.for ? document.getElementById(k.dataset.for) : k.closest('[data-shortcut]');
-      if (host && host.dataset.shortcut) k.textContent = format(host.dataset.shortcut);
-    });
+  S4.register('desktop', '.s4-app', regionKeys);
+  S4.register('desktop', '.s4-inspector', wireInspector);
+  S4.register('desktop', '.s4-kbd', function (k) {
+    if (k.textContent.trim()) return;
+    var host = k.dataset.for ? document.getElementById(k.dataset.for) : k.closest('[data-shortcut]');
+    if (host && host.dataset.shortcut) k.textContent = format(host.dataset.shortcut);
   });
 })();

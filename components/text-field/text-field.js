@@ -5,10 +5,9 @@
    - data-counter shows "length / maxlength" under the field
    - links the supporting text with aria-describedby; data-error="Message" sets aria-invalid on the control and shows
      the message in place of the helper text (removing data-error restores it). */
-S4.register('text-field', function (scope) {
+(function () {
   var uid = 0;
-  S4.util.all(scope, '.s4-text-field').forEach(function (f) {
-    if (!S4.util.once(f, 'textField')) return;
+  S4.register('text-field', '.s4-text-field', function (f) {
     var c = f.querySelector(':scope > input, :scope > select, :scope > textarea');
     if (!c) return;
     var label = f.querySelector(':scope > label');
@@ -24,10 +23,11 @@ S4.register('text-field', function (scope) {
     /* a search field: the browser's own × is gone (text-field.css), so Orion's clear button takes its place while there is
        text; it empties the field, says so with an input event and puts the cursor back, as the search bar's does (decision 0127) */
     if (c.type === 'search' && !f.querySelector(':scope > input ~ .s4-icon-button')) {
-      var x = document.createElement('button'); x.type = 'button'; x.className = 's4-icon-button'; x.setAttribute('aria-label', 'Clear'); x.setAttribute('data-s4-clear', ''); x.hidden = !c.value;
+      var x = S4.util.own(document.createElement('button')); x.type = 'button'; x.className = 's4-icon-button'; x.setAttribute('aria-label', 'Clear'); x.setAttribute('data-s4-clear', ''); x.hidden = !c.value;
       var xi = document.createElement('span'); xi.className = 's4-icon'; x.appendChild(xi); S4.icon.set(xi, 'close'); c.after(x);
-      c.addEventListener('input', function () { x.hidden = !c.value; });
-      x.addEventListener('click', function () { c.value = ''; x.hidden = true; c.dispatchEvent(new Event('input', { bubbles: true })); c.focus(); });
+      var clears = function () { x.hidden = !c.value; };
+      c.addEventListener('input', clears); S4.util.follow(c, clears);
+      x.addEventListener('click', function () { S4.util.put(c, ''); x.hidden = true; c.dispatchEvent(new Event('input', { bubbles: true })); c.focus(); });
     }
 
     /* a select opens the glass menu instead of the browser's list */
@@ -35,7 +35,7 @@ S4.register('text-field', function (scope) {
     if (isSelect && S4.menu) {
       var menu = document.createElement('div'); menu.className = 's4-menu'; menu.setAttribute('role', 'listbox'); menu.dataset.fieldMenu = '';
       menu.id = 's4-select-' + Math.random().toString(36).slice(2, 8);
-      trigger = document.createElement('button'); trigger.type = 'button'; trigger._s4field = f; trigger.className = 's4-text-field-select';
+      trigger = S4.util.own(document.createElement('button')); trigger.type = 'button'; trigger._s4field = f; trigger.className = 's4-text-field-select';
       trigger.setAttribute('aria-haspopup', 'listbox'); trigger.setAttribute('aria-expanded', 'false');
       trigger.id = (c.id || menu.id) + '-button';
       if (label) { label.htmlFor = trigger.id; }
@@ -53,8 +53,7 @@ S4.register('text-field', function (scope) {
         trigger.setAttribute('aria-label', (label ? label.textContent + ': ' : '') + trigger.textContent);
       };
       build();
-      document.body.appendChild(menu);
-      S4.init && S4.init(menu);
+      S4.util.stand(f, menu);
       trigger.addEventListener('click', function () {
         if (c.disabled) return;
         build();   /* the picker always shows the select as it is now */
@@ -71,7 +70,7 @@ S4.register('text-field', function (scope) {
         if (k[1] !== 'r' && document.activeElement !== trigger) document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true }));
       });
       menu.addEventListener('s4-select', function (e) {
-        c.value = e.detail.item.dataset.value; build();
+        S4.util.put(c, e.detail.item.dataset.value); build();
         c.dispatchEvent(new Event('input', { bubbles: true })); c.dispatchEvent(new Event('change', { bubbles: true }));
         trigger.focus();
       });
@@ -80,10 +79,7 @@ S4.register('text-field', function (scope) {
       /* a select changed from script redraws its picker and its button (decision 0060): options added, removed or
          disabled, and value or selectedIndex set as properties (which fire no event) */
       new MutationObserver(build).observe(c, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['disabled', 'selected', 'label'] });
-      ['value', 'selectedIndex'].forEach(function (k) {
-        var d = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, k);
-        if (d && d.set) Object.defineProperty(c, k, { configurable: true, get: function () { return d.get.call(c); }, set: function (v) { d.set.call(c, v); build(); } });
-      });
+      S4.util.follow(c, build);
     }
 
     /* the whole container is the hit area */
@@ -97,7 +93,7 @@ S4.register('text-field', function (scope) {
     /* textarea auto height */
     if (isArea) {
       var grow = function () { c.style.height = 'auto'; c.style.height = c.scrollHeight + 'px'; };
-      c.addEventListener('input', grow);
+      c.addEventListener('input', grow); S4.util.follow(c, grow);
       requestAnimationFrame(grow);
     }
 
@@ -112,10 +108,10 @@ S4.register('text-field', function (scope) {
 
     /* counter */
     if (f.hasAttribute('data-counter')) {
-      var ct = document.createElement('span'); ct.className = 's4-text-field-counter'; ct.setAttribute('aria-hidden', 'true');
+      var ct = S4.util.own(document.createElement('span')); ct.className = 's4-text-field-counter'; ct.setAttribute('aria-hidden', 'true');
       f.appendChild(ct);
       var count = function () { var max = c.getAttribute('maxlength'); ct.textContent = c.value.length + (max ? ' / ' + max : ''); };
-      c.addEventListener('input', count); count();
+      c.addEventListener('input', count); S4.util.follow(c, count); count();
     }
 
     /* error message */
@@ -129,7 +125,7 @@ S4.register('text-field', function (scope) {
       }
       if (c.getAttribute('aria-invalid') !== 'true') { c.setAttribute('aria-invalid', 'true'); f.dataset.s4ErrorSet = '1'; }
       if (msg) {
-        if (!sup) { sup = document.createElement('div'); sup.className = 's4-text-field-supporting'; f.appendChild(sup); describe(sup); }
+        if (!sup) { sup = S4.util.own(document.createElement('div')); sup.className = 's4-text-field-supporting'; f.appendChild(sup); describe(sup); }
         sup.textContent = msg;
       }
     };
@@ -137,4 +133,4 @@ S4.register('text-field', function (scope) {
     new MutationObserver(syncError).observe(f, { attributes: true, attributeFilter: ['data-error'] });
     syncError();
   });
-});
+})();

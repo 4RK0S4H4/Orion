@@ -9,13 +9,13 @@
    - .s4-compare: its button group (values 1..4) picks the plan column shown under 600.
    - .s4-toc: the link of the section being read gets aria-current="location".
    - .s4-site-nav links to sections of this page: the same, never while the hero is in view (decision 0066). */
-S4.register('site', function (scope) {
+(function () {
   var wide = window.matchMedia('(width >= 840px)');
 
   /* ---------- tables on the site bundle (decision 0066) ----------
      The site runtime leaves table.js out; a site table still needs its column names on each cell to stack on a
      phone. Only when table.js is absent, and a cell's own data-label always wins. */
-  if (!S4.table) S4.util.all(scope, 'table.s4-table').forEach(function (t) {
+  if (!S4.table) S4.register('site-table', 'table.s4-table', function (t) {
     var heads = S4.util.all(t, 'thead th').map(function (th) { return th.textContent.trim(); });
     S4.util.all(t, 'tbody tr, tfoot tr').forEach(function (tr) {
       Array.prototype.forEach.call(tr.cells, function (td, i) { if (heads[i] && !td.hasAttribute('data-label')) td.setAttribute('data-label', heads[i]); });
@@ -24,9 +24,15 @@ S4.register('site', function (scope) {
     if (p) S4.util.all(t, 'tbody tr').forEach(function (tr) { var c = tr.cells[p.cellIndex]; if (c) c.setAttribute('data-primary', ''); });
   });
 
+  /* look (S4.util.measure) now, and as the page scrolls or changes size */
+  function follow(look, signal) {
+    var at = function () { S4.util.measure(look); }, o = { passive: true, signal: signal };
+    window.addEventListener('scroll', at, o); window.addEventListener('resize', at, o); at();
+  }
+
   /* ---------- a floating panel opened by a button ---------- */
   function panel(button, el) {
-    if (!S4.util.once(button, 'sitepanel')) return;
+    if (button._s4panel) return; button._s4panel = el;
     if (!el.id) el.id = 's4-panel-' + Math.random().toString(36).slice(2, 8);
     button.setAttribute('aria-controls', el.id);
     button.setAttribute('aria-expanded', 'false');
@@ -61,20 +67,21 @@ S4.register('site', function (scope) {
     el.addEventListener('focusout', function (e) {
       if (e.relatedTarget && !el.contains(e.relatedTarget) && e.relatedTarget !== button) close(false);
     });
-    wide.addEventListener('change', function () { if (wide.matches && isOpen()) { el.removeAttribute('data-open'); button.setAttribute('aria-expanded', 'false'); } });
+    /* the button is gone (or the window grew past it): the panel closes at once */
+    function shut() { if (!isOpen()) return; el.removeAttribute('data-open'); button.setAttribute('aria-expanded', 'false'); document.removeEventListener('pointerdown', outside, true); document.removeEventListener('keydown', key); }
+    S4.util.live(button, function (signal) { wide.addEventListener('change', function () { if (wide.matches) shut(); }, { signal: signal }); return shut; });
   }
 
   /* ---------- header ---------- */
-  S4.util.all(scope, '.s4-site-header').forEach(function (header) {
-    if (!S4.util.once(header, 'siteheader')) return;
-    var sentinel = document.createElement('div');
+  S4.register('site-header', '.s4-site-header', function (header) {
+    var sentinel = S4.util.own(document.createElement('div'));
     sentinel.setAttribute('aria-hidden', 'true');
     sentinel.style.cssText = 'display:block;height:0;margin:0;padding:0;border:0;flex:none';
-    header.parentNode.insertBefore(sentinel, header);
-    var queued = false;
-    function update() { queued = false; header.toggleAttribute('data-scrolled', sentinel.getBoundingClientRect().top < -0.5); }
-    window.addEventListener('scroll', function () { if (!queued) { queued = true; requestAnimationFrame(update); } }, { passive: true });
-    update();
+    S4.util.live(header, function (signal) {
+      header.parentNode.insertBefore(sentinel, header);
+      follow(function () { var under = sentinel.getBoundingClientRect().top < -0.5; return function () { header.toggleAttribute('data-scrolled', under); }; }, signal);
+      return function () { sentinel.remove(); };
+    });
 
     var button = header.querySelector('.s4-site-menu-button');
     if (!button) return;
@@ -82,7 +89,7 @@ S4.register('site', function (scope) {
     if (!menu) {
       /* made from the header's own links and actions. It sits after the header, not inside it: a glass panel inside the
          glass header would only blur the header */
-      menu = document.createElement('nav');
+      menu = S4.util.own(document.createElement('nav'));
       menu.className = 's4-site-menu';
       menu.setAttribute('aria-label', button.getAttribute('aria-label') || 'Menu');
       var links = header.querySelector('.s4-site-nav ul');
@@ -106,14 +113,14 @@ S4.register('site', function (scope) {
         });
         if (row.children.length) menu.appendChild(row);
       }
-      header.parentNode.insertBefore(menu, header.nextSibling);
+      S4.util.live(header, function () { header.parentNode.insertBefore(menu, header.nextSibling); return function () { menu.remove(); }; });
     }
     menu.classList.add('s4-glass');
     panel(button, menu);
   });
 
   /* ---------- other panels (the docs sidebar on a phone) ---------- */
-  S4.util.all(scope, '[data-site-panel]').forEach(function (button) {
+  S4.register('site-panel', '[data-site-panel]', function (button) {
     var el = document.getElementById(button.getAttribute('data-site-panel'));
     if (!el) return;
     el.classList.add('s4-site-panel');
@@ -121,8 +128,7 @@ S4.register('site', function (scope) {
   });
 
   /* ---------- pricing period ---------- */
-  S4.util.all(scope, '[data-period]').forEach(function (group) {
-    if (!S4.util.once(group, 'period')) return;
+  S4.register('site-period', '[data-period]', function (group) {
     function show(value) {
       var root = group.closest('[data-period-scope], .s4-site-section, main') || document;
       /* prices roll (decision 0093). Every key's place is read before the first one changes: one layout, not one per key (issue 24) */
@@ -135,8 +141,7 @@ S4.register('site', function (scope) {
   });
 
   /* ---------- comparison table on a phone ---------- */
-  S4.util.all(scope, '.s4-compare').forEach(function (c) {
-    if (!S4.util.once(c, 'compare')) return;
+  S4.register('site-compare', '.s4-compare', function (c) {
     var group = c.querySelector(':scope > .s4-button-group');
     if (!group) return;
     var on = group.querySelector('[aria-pressed="true"][value]');
@@ -148,44 +153,34 @@ S4.register('site', function (scope) {
      Links to sections of this page mark the section being read (aria-current="location"), and nothing while the
      first section (the hero) fills the top: the home page never opens with a nav item already selected. A link to
      another page keeps the aria-current="page" the markup gives it. */
-  S4.util.all(scope, '.s4-site-header').forEach(function (header) {
-    if (!S4.util.once(header, 'sitespy')) return;
+  S4.register('site-spy', '.s4-site-header', function (header) {
     var links = Array.prototype.filter.call(header.querySelectorAll('.s4-site-nav a[href^="#"]'), function (a) { return a.hash.length > 1 && document.getElementById(decodeURIComponent(a.hash.slice(1))); });
     if (!links.length) return;
     links.forEach(function (a) { if (a.getAttribute('aria-current') === 'page') a.removeAttribute('aria-current'); });
     var first = document.querySelector('main .s4-site-section');
-    var queued = false;
-    function update() {
-      queued = false;
+    function look() {
       var line = window.innerHeight * 0.4, current = null;
       links.forEach(function (a) {
         var t = document.getElementById(decodeURIComponent(a.hash.slice(1)));
         if (!t || t === first || t.contains(first) || (first && first.contains(t))) return;
         var r = t.getBoundingClientRect(); if (r.top <= line && r.bottom > line) current = a;
       });
-      links.forEach(function (a) { if (a === current) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current'); });
+      return function () { links.forEach(function (a) { if (a === current) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current'); }); };
     }
-    window.addEventListener('scroll', function () { if (!queued) { queued = true; requestAnimationFrame(update); } }, { passive: true });
-    window.addEventListener('resize', update, { passive: true });
-    update();
+    S4.util.live(header, function (signal) { follow(look, signal); });
   });
 
   /* ---------- on this page ---------- */
-  S4.util.all(scope, '.s4-toc').forEach(function (toc) {
-    if (!S4.util.once(toc, 'toc')) return;
+  S4.register('site-toc', '.s4-toc', function (toc) {
     var links = Array.prototype.filter.call(toc.querySelectorAll('a[href^="#"]'), function (a) { return a.hash.length > 1 && document.getElementById(decodeURIComponent(a.hash.slice(1))); });
     if (!links.length) return;
     var targets = links.map(function (a) { return document.getElementById(decodeURIComponent(a.hash.slice(1))); });
-    var queued = false;
-    function update() {
-      queued = false;
+    function look() {
       var line = (parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0) + 8, current = 0;
       targets.forEach(function (t, i) { if (t.getBoundingClientRect().top <= line) current = i; });
       if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) current = targets.length - 1;
-      links.forEach(function (a, i) { if (i === current) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current'); });
+      return function () { links.forEach(function (a, i) { if (i === current) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current'); }); };
     }
-    window.addEventListener('scroll', function () { if (!queued) { queued = true; requestAnimationFrame(update); } }, { passive: true });
-    window.addEventListener('resize', update, { passive: true });
-    update();
+    S4.util.live(toc, function (signal) { follow(look, signal); });
   });
-});
+})();

@@ -68,7 +68,7 @@
     input._s4datePicker = p;
 
     /* ---------- the field button ---------- */
-    var btn = document.createElement('button'); btn.type = 'button'; btn.className = 's4-text-field-select s4-date-picker-field';
+    var btn = S4.util.own(document.createElement('button')); btn.type = 'button'; btn.className = 's4-text-field-select s4-date-picker-field';
     btn.id = (input.id || 's4-date-' + (++uid)) + '-button';
     btn.setAttribute('aria-haspopup', 'dialog'); btn.setAttribute('aria-expanded', 'false');
     var text = document.createElement('span'); text.className = 's4-date-picker-value'; btn.appendChild(text);
@@ -78,13 +78,12 @@
     input.focus = function (o) { btn.focus(o); };
     input.before(btn);
     if (!field.querySelector(':scope > input ~ .s4-icon, :scope > input ~ .s4-icon-button')) {
-      var cal = document.createElement('span'); cal.className = 's4-icon s4-date-picker-icon';
+      var cal = S4.util.own(document.createElement('span')); cal.className = 's4-icon s4-date-picker-icon';
       var inputs = field.querySelectorAll(':scope > input');   /* after the last input, so the field places it as a trailing icon */
       inputs[inputs.length - 1].after(cal); S4.icon.set(cal, 'calendar');
     }
     if (range) {
       endInput.setAttribute('data-s4-native', ''); endInput.tabIndex = -1; endInput.setAttribute('aria-hidden', 'true');
-      S4.util.once(endInput, 'datePicker');
       /* an end input with a field of its own (the no-JS fallback) is folded into this one */
       if (endInput.parentElement !== field && endInput.parentElement.classList.contains('s4-text-field')) endInput.parentElement.hidden = true;
     }
@@ -118,7 +117,7 @@
     }
     function write(el, v) {
       if (el.value === v) return false;
-      el.value = v;
+      S4.util.put(el, v);
       el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true }));
       return true;
     }
@@ -191,7 +190,8 @@
       footer.appendChild(clear); footer.appendChild(todayBtn);
 
       popup.appendChild(header); popup.appendChild(body); popup.appendChild(footer);
-      document.body.appendChild(popup);
+      S4.util.stand(input, popup);
+      S4.util.live(input, function () { return function () { close(false); p.closing = false; }; });
 
       /* ----- pointer ----- */
       title.addEventListener('click', function () { setMode(mode === 'days' ? 'months' : 'days', true); });
@@ -416,7 +416,7 @@
     /* the native input is still the source of truth: follow changes made by the app, a form reset, or new limits */
     input.addEventListener('change', sync);
     if (range) endInput.addEventListener('change', sync);
-    if (input.form) input.form.addEventListener('reset', function () { setTimeout(sync); });
+    S4.util.follow(input, sync); if (range) S4.util.follow(endInput, sync);
     new MutationObserver(sync).observe(input, { attributes: true, attributeFilter: ['disabled', 'value', 'data-placeholder'] });
     limits(); sync();
   }
@@ -424,21 +424,14 @@
   S4.datePicker = {
     open: function (input) { if (input && input._s4datePicker) input._s4datePicker.open(); },
     close: function (input) { if (input && input._s4datePicker) input._s4datePicker.close(); },
-    /* after setting input.value from code (which fires no event) */
+    /* a value set from code is followed by itself (3.0); this stays for code that has it */
     refresh: function (input) { if (input && input._s4datePicker) input._s4datePicker.sync(); }
   };
 
-  S4.register('date-picker', function (scope) {
-    var list = S4.util.all(scope, '.s4-text-field > input[type="date"]');
-    /* range ends first, so an end input with a field of its own is never upgraded as a picker */
-    list.forEach(function (input) {
-      var end = input.dataset.rangeEnd && document.getElementById(input.dataset.rangeEnd);
-      if (end && end !== input && !end._s4datePicker) end.dataset.s4datePickerEnd = '1';
-    });
-    list.forEach(function (input) {
-      if (input.dataset.s4datePickerEnd || !S4.util.once(input, 'datePicker')) return;
-      setup(input);
-    });
+  S4.register('date-picker', '.s4-text-field > input[type="date"]', function (input) {
+    /* a range's end, with a field of its own, belongs to its start's picker */
+    if (input.id && document.querySelector('input[data-range-end="' + CSS.escape(input.id) + '"]:not(#' + CSS.escape(input.id) + ')')) return;
+    setup(input);
   });
 
   /* a press outside closes it (no scrim); a press on its own field toggles through the field's click */

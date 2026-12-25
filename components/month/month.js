@@ -1,6 +1,6 @@
 /* Month behaviour (decisions 0053, 0107): draws the month or week, the key, paging and arrow keys. Attributes, events and
    S4.month.set / select: README.md. */
-S4.register('month', function (scope) {
+(function () {
   function pad(n) { return (n < 10 ? '0' : '') + n; }
   function iso(t) { return t.getFullYear() + '-' + pad(t.getMonth() + 1) + '-' + pad(t.getDate()); }
   function parse(v) { var m = /^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(v || ''); return m ? new Date(+m[1], m[2] - 1, +m[3]) : null; }
@@ -92,9 +92,7 @@ S4.register('month', function (scope) {
     select: select,
     step: step
   };
-
-  S4.util.all(scope, '.s4-month').forEach(function (el) {
-    if (!S4.util.once(el, 'month')) return;
+  S4.register('month', '.s4-month', function (el) {
     draw(el);
     el.addEventListener('click', function (e) {
       var nav = e.target.closest('[data-month-step]'), day = e.target.closest('.s4-month-day');
@@ -115,4 +113,4 @@ S4.register('month', function (scope) {
     new MutationObserver(function () { var dir = el._s4dir || 0; el._s4dir = 0; draw(el, dir); })
       .observe(el, { attributes: true, attributeFilter: ['data-month', 'data-marks', 'data-mark-labels', 'data-today', 'data-week-start', 'data-legend', 'data-week', 'data-icons', 'data-min', 'data-max', 'data-disabled', 'data-disabled-days'] });
   });
-});
+})();

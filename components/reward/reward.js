@@ -40,17 +40,13 @@
     list.forEach(function (x) { if (x.isIntersecting) { io.unobserve(x.target); count(x.target, x.target.getAttribute('data-count-to')); } });
   }, { threshold: 0.4 }) : null;
 
-  S4.register('reward', function (scope) {
-    S4.util.all(scope, '.s4-done-mark').forEach(function (m) {
-      if (!S4.util.once(m, 'done')) return;
-      if (!m.querySelector('svg')) m.insertAdjacentHTML('beforeend', CHECK);
-      if (!m.hasAttribute('aria-label')) m.setAttribute('aria-hidden', 'true');
-    });
-    S4.util.all(scope, '[data-count-to]').forEach(function (el) {
-      if (!S4.util.once(el, 'count')) return;
-      var f = fmt(el, {}), to = +el.getAttribute('data-count-to');
-      el.setAttribute('aria-label', f(to));
-      if (io && !S4.motion.reduced()) { el.textContent = f(0); io.observe(el); } else el.textContent = f(to);
-    });
+  S4.register('reward', '.s4-done-mark', function (m) {
+    if (!m.querySelector('svg')) m.insertAdjacentHTML('beforeend', CHECK);
+    if (!m.hasAttribute('aria-label')) m.setAttribute('aria-hidden', 'true');
+  });
+  S4.register('reward', '[data-count-to]', function (el) {
+    var f = fmt(el, {}), to = +el.getAttribute('data-count-to');
+    el.setAttribute('aria-label', f(to));
+    if (io && !S4.motion.reduced()) { el.textContent = f(0); io.observe(el); } else el.textContent = f(to);
   });
 })();

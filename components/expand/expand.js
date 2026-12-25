@@ -65,32 +65,29 @@
     S4.util.emit(c, 's4-close', { value: value || '' });
   }
 
-  S4.register('expand', function (scope) {
-    S4.util.all(scope, OPENER).forEach(function (b) {
-      var x = el(b.dataset.expand);
-      if (x && !b.hasAttribute('aria-expanded')) b.setAttribute('aria-expanded', String(!x.hidden));
-      if (x && !b.hasAttribute('aria-controls')) b.setAttribute('aria-controls', x.id);
-    });
-    if (!S4.util.once(document.documentElement, 'expand')) return;
-    document.addEventListener('click', function (e) {
-      var t = e.target.closest ? e.target : e.target.parentElement; if (!t) return;
-      var b = t.closest(OPENER);
-      if (b) { toggle(b.dataset.expand, { from: b }); return; }
-      var c = t.closest('[data-expand-close]');
-      if (c) { var x = c.closest('.s4-expand'); if (x) close(x, c.dataset.expandClose); return; }
-      var q = t.closest('[data-confirm]');
-      if (q) { ask(q); return; }
-      var a = t.closest('[data-confirm-close]');
-      if (a) { var box = a.closest('.s4-confirm'); if (box) answer(box, a.dataset.confirmClose); }
-    });
-    document.addEventListener('keydown', function (e) {
-      if (e.key !== 'Escape' || e.defaultPrevented) return;
-      var t = e.target.closest ? e.target : null; if (!t) return;
-      var box = t.closest('.s4-confirm');
-      if (box) { e.preventDefault(); answer(box, ''); return; }
-      var x = t.closest('.s4-expand');
-      if (!x) { var o = t.closest(OPENER); x = o && el(o.dataset.expand); }   /* Escape on the opener closes what it opened */
-      if (x && isOpen(x)) { e.preventDefault(); close(x, ''); }
-    });
+  S4.register('expand', OPENER, function (b) {
+    var x = el(b.dataset.expand);
+    if (x && !b.hasAttribute('aria-expanded')) b.setAttribute('aria-expanded', String(!x.hidden));
+    if (x && !b.hasAttribute('aria-controls')) b.setAttribute('aria-controls', x.id);
+  });
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest ? e.target : e.target.parentElement; if (!t) return;
+    var b = t.closest(OPENER);
+    if (b) { toggle(b.dataset.expand, { from: b }); return; }
+    var c = t.closest('[data-expand-close]');
+    if (c) { var x = c.closest('.s4-expand'); if (x) close(x, c.dataset.expandClose); return; }
+    var q = t.closest('[data-confirm]');
+    if (q) { ask(q); return; }
+    var a = t.closest('[data-confirm-close]');
+    if (a) { var box = a.closest('.s4-confirm'); if (box) answer(box, a.dataset.confirmClose); }
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape' || e.defaultPrevented) return;
+    var t = e.target.closest ? e.target : null; if (!t) return;
+    var box = t.closest('.s4-confirm');
+    if (box) { e.preventDefault(); answer(box, ''); return; }
+    var x = t.closest('.s4-expand');
+    if (!x) { var o = t.closest(OPENER); x = o && el(o.dataset.expand); }   /* Escape on the opener closes what it opened */
+    if (x && isOpen(x)) { e.preventDefault(); close(x, ''); }
   });
 })();

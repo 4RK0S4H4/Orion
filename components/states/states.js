@@ -55,14 +55,11 @@
   }
   window.addEventListener('offline', connection); window.addEventListener('online', connection);
 
-  S4.register('states', function (scope) {
-    S4.util.all(scope, '.s4-states').forEach(function (el) {
-      if (!S4.util.once(el, 'states')) return;
-      if (!el.hasAttribute('aria-live')) el.setAttribute('aria-live', 'polite');
-      el._s4base = el.getAttribute('data-state') || 'ready';
-      apply(el, el._s4base, false);
-      el.addEventListener('click', function (e) { var r = e.target.closest('[data-retry]'); if (r && el.contains(r)) S4.util.emit(el, 's4-retry', {}); });
-      if (el.getAttribute('data-offline') === 'auto' && navigator.onLine === false) apply(el, 'offline', false);
-    });
+  S4.register('states', '.s4-states', function (el) {
+    if (!el.hasAttribute('aria-live')) el.setAttribute('aria-live', 'polite');
+    el._s4base = el.getAttribute('data-state') || 'ready';
+    apply(el, el._s4base, false);
+    el.addEventListener('click', function (e) { var r = e.target.closest('[data-retry]'); if (r && el.contains(r)) S4.util.emit(el, 's4-retry', {}); });
+    if (el.getAttribute('data-offline') === 'auto' && navigator.onLine === false) apply(el, 'offline', false);
   });
 })();

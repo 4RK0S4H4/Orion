@@ -67,7 +67,7 @@
   }
   function resizable(split) {
     var panes = split.querySelectorAll(':scope > .s4-split-pane'); if (panes.length < 2) return;
-    var g = document.createElement('div'); g.className = 's4-split-grip'; g.tabIndex = 0;
+    var g = S4.util.own(document.createElement('div')); g.className = 's4-split-grip'; g.tabIndex = 0;
     g.setAttribute('role', 'separator'); g.setAttribute('aria-orientation', 'vertical'); g.setAttribute('aria-label', split.getAttribute('data-resize-label') || 'Resize panes');
     split.insertBefore(g, panes[1]);
     var saved = store(split);
@@ -107,18 +107,15 @@
     document.querySelectorAll('.s4-split[data-open]').forEach(function (s) { if (narrow(s) && !(s.closest('.s4-app') && S4.pages)) set(s, false, true); });
   });
 
-  S4.register('layout', function (scope) {
-    S4.util.all(scope, '.s4-split').forEach(function (split) {
-      if (!S4.util.once(split, 'split')) return;
-      if (split.hasAttribute('data-resizable')) resizable(split);
-      /* the bar names the open item by data-detail-title, read again whenever it changes while open (decision 0133: an app
-         that names it after the click that opened the split, or opens another item in place) */
-      new MutationObserver(function () { if (split._s4title) split._s4title(split.getAttribute('data-detail-title')); }).observe(split, { attributes: true, attributeFilter: ['data-detail-title'] });
-      split.addEventListener('click', function (e) {
-        var t = e.target.closest('[data-split-open], [data-split-back]');
-        if (!t || t.closest('.s4-split') !== split) return;
-        set(split, t.hasAttribute('data-split-open'));
-      });
+  S4.register('layout', '.s4-split', function (split) {
+    if (split.hasAttribute('data-resizable')) resizable(split);
+    /* the bar names the open item by data-detail-title, read again whenever it changes while open (decision 0133: an app
+       that names it after the click that opened the split, or opens another item in place) */
+    new MutationObserver(function () { if (split._s4title) split._s4title(split.getAttribute('data-detail-title')); }).observe(split, { attributes: true, attributeFilter: ['data-detail-title'] });
+    split.addEventListener('click', function (e) {
+      var t = e.target.closest('[data-split-open], [data-split-back]');
+      if (!t || t.closest('.s4-split') !== split) return;
+      set(split, t.hasAttribute('data-split-open'));
     });
   });
 })();

@@ -2,21 +2,18 @@
    indicator) and fires s4-change { item, index, value } on the bar. value is the item's data-view, else its href.
    Links that load another page simply navigate; buttons and in-page links stay on the page. Call preventDefault() on the
    click to veto the change. Inside .s4-app, app.js mirrors the change to the nav rail and switches .s4-view sections. */
-S4.register('nav-bar', function (scope) {
-  S4.util.all(scope, '.s4-nav-bar').forEach(function (bar) {
-    if (!S4.util.once(bar, 'navbar')) return;
-    S4.navPill(bar);
-    bar.addEventListener('click', function (e) {
-      var item = e.target.closest('.s4-nav-item');
-      if (!item || !bar.contains(item) || e.defaultPrevented) return;
-      if (item.matches(':disabled, [aria-disabled="true"]')) return;
-      var items = [].slice.call(bar.querySelectorAll('.s4-nav-item'));
-      var current = item.getAttribute('aria-current');
-      if (current && current !== 'false') return;
-      items.forEach(function (x) { if (x !== item) x.removeAttribute('aria-current'); });
-      item.setAttribute('aria-current', 'page');
-      S4.util.emit(bar, 's4-change', { item: item, index: items.indexOf(item), value: item.dataset.view || item.getAttribute('href') });
-    });
+S4.register('nav-bar', '.s4-nav-bar', function (bar) {
+  S4.navPill(bar);
+  bar.addEventListener('click', function (e) {
+    var item = e.target.closest('.s4-nav-item');
+    if (!item || !bar.contains(item) || e.defaultPrevented) return;
+    if (item.matches(':disabled, [aria-disabled="true"]')) return;
+    var items = [].slice.call(bar.querySelectorAll('.s4-nav-item'));
+    var current = item.getAttribute('aria-current');
+    if (current && current !== 'false') return;
+    items.forEach(function (x) { if (x !== item) x.removeAttribute('aria-current'); });
+    item.setAttribute('aria-current', 'page');
+    S4.util.emit(bar, 's4-change', { item: item, index: items.indexOf(item), value: item.dataset.view || item.getAttribute('href') });
   });
 });
 
@@ -25,7 +22,7 @@ S4.register('nav-bar', function (scope) {
    It carries copies of the items, so a label changes where it is covered (0114, 0112). */
 S4.navPill = function (box) {
   if (!box || box.querySelector(':scope > .s4-nav-pill')) return;
-  var pill = box.insertBefore(document.createElement('span'), box.firstChild);
+  var pill = box.insertBefore(S4.util.own(document.createElement('span')), box.firstChild);
   pill.className = 's4-nav-pill'; pill.setAttribute('aria-hidden', 'true'); box.setAttribute('data-s4-pill', '');   /* nav-bar.css: the box has its highlight */
   var items = function () { return [].slice.call(box.querySelectorAll('.s4-nav-item')); }, copies = S4.util.inkCopies([S4.util.win(pill)], items);
   /* the highlight's box inside an item: the whole item in a row (the rail, a bar from 600 wide); in a column (a bar under 600) the
@@ -49,7 +46,9 @@ S4.navPill = function (box) {
     /* every read (the items' boxes, then the copies') before any write: one layout per move, not one per item (issue 24) */
     var b = box.getBoundingClientRect(), ox = b.left + box.clientLeft - box.scrollLeft, oy = b.top + box.clientTop - box.scrollTop, cur = box.querySelector('.s4-nav-item[aria-current]:not([aria-current="false"])'), g, all = items();
     var gs = all.map(function (it) { return it.getClientRects().length && geometry(it, ox, oy); }), sz = Math.max(box.scrollWidth, box.scrollHeight), rtl = getComputedStyle(box).direction == 'rtl';
-    copies(ox, oy);
+    var write = copies(ox, oy);
+    return function () {
+    write();
     pill.toggleAttribute('data-s4-none', !cur);
     gs.forEach(function (e, i) {
       if (!e) return;
@@ -60,10 +59,9 @@ S4.navPill = function (box) {
     was = g;
     pill.toggleAttribute('data-animate', !!animate && !S4.motion.reduced());
     pill.style.cssText = S4.util.winAt(g.x, g.y, g.w, g.h, sz, rtl);
+    };
   }
   /* aria-current moved: slide; content changed: copy again */
-  new MutationObserver(function (r) { place(r.some(function (m) { return m.attributeName; })); }).observe(box, { attributes: true, attributeFilter: ['aria-current'], childList: true, characterData: true, subtree: true });
-  var ro = new ResizeObserver(function () { place(false); }); ro.observe(box); items().forEach(function (i) { ro.observe(i); });
-  S4.util.onLayoutChange(function () { if (box.isConnected) place(false); });   /* dir flipped after load (issue 77), a face arrived */
-  place(false);
+  new MutationObserver(function (r) { place(r.some(function (m) { return m.attributeName; }))(); }).observe(box, { attributes: true, attributeFilter: ['aria-current'], childList: true, characterData: true, subtree: true });
+  S4.util.placed(box, function () { return place(false); }, items());
 };

@@ -1,10 +1,9 @@
 /* Toolbar behaviour (WAI-ARIA toolbar): only for .s4-toolbar[role="toolbar"].
    One tab stop for the whole toolbar (roving tabindex). Left / Right (Up / Down when data-orientation="vertical") move
    focus between enabled controls, wrapping; Home / End go to the first / last. Text inputs inside keep their own arrows. */
-S4.register('toolbar', function (scope) {
+(function () {
   var SEL = 'button, a[href], input, select, [tabindex]:not(.s4-toolbar)';
-  S4.util.all(scope, '.s4-toolbar[role="toolbar"]').forEach(function (bar) {
-    if (!S4.util.once(bar, 'toolbar')) return;
+  S4.register('toolbar', '.s4-toolbar[role="toolbar"]', function (bar) {
     var vertical = function () { return bar.dataset.orientation === 'vertical'; };
     if (vertical()) bar.setAttribute('aria-orientation', 'vertical');
     var items = function () {
@@ -35,4 +34,4 @@ S4.register('toolbar', function (scope) {
       to.focus();
     });
   });
-});
+})();

@@ -402,11 +402,8 @@
   function cap(s) { return s.replace(/(^|\s)\S/g, function (c) { return c.toUpperCase(); }); }
 
   S4.filter = function (el, opts) { if (!el) return null; return el._s4filter || new Filter(el, opts); };
-  S4.register('filter', function (scope) {
     /* the panel's Done button closes it (on a phone the panel covers the list); nothing to apply: filters act at once */
-    S4.util.all(scope, '[data-filter-done]').forEach(function (b) {
-      if (!S4.util.once(b, 'filterDone')) return;
-      b.addEventListener('click', function () { var d = b.closest('dialog'); if (d) S4.sheet.close(d); });
-    });
+  S4.register('filter', '[data-filter-done]', function (b) {
+    b.addEventListener('click', function () { var d = b.closest('dialog'); if (d) S4.sheet.close(d); });
   });
 })();

@@ -92,8 +92,8 @@
   }
 
   /* ---------- keep every [data-cmd] element in step with its command ---------- */
-  function sync(scope) {
-    S4.util.all(scope || document, '[data-cmd]').forEach(function (el) {
+  function sync(scope) { S4.util.all(scope, '[data-cmd]').forEach(show); }
+  function show(el) {
       var c = byId[el.dataset.cmd]; if (!c) return;
       var on = enabled(c), chk = c.type ? checked(c) : null;
       if (el.matches('.s4-menu-item, [role^="menuitem"]')) { if (on) el.removeAttribute('aria-disabled'); else el.setAttribute('aria-disabled', 'true'); }
@@ -106,7 +106,6 @@
       var k = el.querySelector(':scope > .s4-kbd');
       if (k && c.shortcut && S4.desktop) k.textContent = S4.desktop.format(c.shortcut);
       if (!el.textContent.trim() && !el.getAttribute('aria-label') && c.label) el.setAttribute('aria-label', c.label);
-    });
   }
   function refresh() { sync(document); S4.util.emit(document, 's4-commands', {}); }
   function schedule() { if (queued) return; queued = true; Promise.resolve().then(function () { queued = false; Object.keys(menus).forEach(render); refresh(); }); }
@@ -155,5 +154,5 @@
   });
   /* menus show the state of the moment they open */
   document.addEventListener('s4-open', function (e) { if (e.target.classList && e.target.classList.contains('s4-menu')) sync(e.target); });
-  S4.register('commands', function (scope) { if (list.length) sync(scope); });
+  S4.register('commands', '[data-cmd]', show);
 })();

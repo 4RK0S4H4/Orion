@@ -6,10 +6,9 @@ S4.buttonGroup = {
   set: function (g, value) { if (g && g._s4set) g._s4set(value); },
   value: function (g) { return g && g._s4value ? g._s4value() : null; }
 };
-S4.register('button-group', function (scope) {
+(function () {
   var ITEM = '.s4-button, .s4-icon-button';
-  S4.util.all(scope, '.s4-button-group').forEach(function (g) {
-    if (!S4.util.once(g, 'buttonGroup')) return;
+  S4.register('button-group', '.s4-button-group', function (g) {
     if (!g.hasAttribute('role')) g.setAttribute('role', 'group');
     var mode = g.dataset.select;
     var roving = !!mode || g.hasAttribute('data-connected');
@@ -81,11 +80,10 @@ S4.register('button-group', function (scope) {
       to.focus();
     });
   });
-
   /* the Ink Track: the ink (two copies of the pill, see the stylesheet) over the pressed option, each carrying a copy of every
      label on its option (0112); the real labels stay the ones people and screen readers use */
   function inkTrack(g, mode, items, pressed) {
-    var ink = g.insertBefore(document.createElement('span'), g.firstChild), placed = false;
+    var ink = g.insertBefore(S4.util.own(document.createElement('span')), g.firstChild), placed = false;
     ink.className = 's4-button-group-ink';
     ink.setAttribute('aria-hidden', 'true');
     ink.innerHTML = '<span></span><span></span>';
@@ -93,44 +91,43 @@ S4.register('button-group', function (scope) {
     function attr(el, name, on) { if (el.hasAttribute(name) !== on) el.toggleAttribute(name, on); }
     function place(animate) {
       var list = items(), on = pressed(), one = mode !== 'multi' && on.length <= 1, b = one && on[0], top = null, r;
-      attr(g, 'data-s4-ink', one);
       var gr = g.getBoundingClientRect(), x = gr.left + g.clientLeft, y = gr.top + g.clientTop, rtl = getComputedStyle(g).direction == 'rtl';
-      list.forEach(function (o, i) {
-        var t = o.offsetTop;
-        /* where a wrapped row starts (written only when it changes) */
-        attr(o, 'data-s4-break', i > 0 && t > top + 1); top = t;
+      /* where a wrapped row starts */
+      var breaks = list.map(function (o, i) {
+        var t = o.offsetTop, at = i > 0 && t > top + 1; top = t;
         if (o === b) r = o.getBoundingClientRect();
+        return at;
       });
-      /* the copies read before the pill is written: one layout, not one per option (issue 24) */
-      copies(x, y);
-      /* marked to slide before the pill is written, so its first move after the page opens or a resize slides too (round 123) */
-      b = !!(r && r.width);
-      attr(ink, 'data-animate', !!animate && placed && b);
-      if (r) ink.style.cssText = S4.util.winAt(r.left - x, r.top - y, r.width, r.height, Math.max(gr.width, gr.height), rtl);
-      attr(ink, 'hidden', !b);
-      placed = b;
+      var write = copies(x, y);
+      return function () {
+        attr(g, 'data-s4-ink', one);
+        breaks.forEach(function (at, i) { attr(list[i], 'data-s4-break', at); });
+        write();
+        /* marked to slide before the pill is written, so its first move after the page opens or a resize slides too (round 123) */
+        b = !!(r && r.width);
+        attr(ink, 'data-animate', !!animate && placed && b);
+        if (r) ink.style.cssText = S4.util.winAt(r.left - x, r.top - y, r.width, r.height, Math.max(gr.width, gr.height), rtl);
+        attr(ink, 'hidden', !b);
+        placed = b;
+      };
     }
-    place(false);
+    var still = function () { return place(false); };
     new MutationObserver(function (records) {
-      place(records.some(function (r) { return r.type === 'attributes'; }));
+      place(records.some(function (r) { return r.type === 'attributes'; }))();
     }).observe(g, { attributes: true, subtree: true, childList: true, characterData: true, attributeFilter: ['aria-pressed', 'disabled'] });
-    var ro = new ResizeObserver(function () { place(false); });
-    ro.observe(g);
-    items().forEach(function (b) { ro.observe(b); });
-    document.addEventListener('s4-theme', function () { requestAnimationFrame(function () { place(false); }); });
-    S4.util.onLayoutChange(function () { if (g.isConnected) place(false); });   /* dir, a dial or a face changed (issue 77) */
+    S4.util.placed(g, still, items());
+    S4.util.live(g, function (signal) { document.addEventListener('s4-theme', function () { S4.util.measure(still); }, { signal: signal }); });
   }
-});
+})();
 
 /* Theme controls without app code: a connected button group with data-theme-mode (values system|light|dark),
    data-theme-contrast (values 0|0.5|1) or data-brand-dial="surfaces|gray|page|corners|display|text|energy|displayWeight|scale|headings" (values as
    S4.theme takes them, e.g. tinted|neutral, serif|inter) calls S4.theme when picked and follows S4.theme() (restored
    or changed elsewhere). So an app's own Appearance section needs no script. Here with the button group, not with the
    swatches, so a website's footer theme buttons work on the site bundle too (round 127: they were pressed and did nothing). */
-S4.register('theme-controls', function (scope) {
+(function () {
   var DIALS = ['surfaces', 'gray', 'page', 'corners', 'display', 'text', 'energy', 'displayWeight', 'scale', 'headings'];
-  S4.util.all(scope, '[data-theme-mode], [data-theme-contrast], [data-brand-dial]').forEach(function (g) {
-    if (!S4.util.once(g, 'themectl')) return;
+  S4.register('theme-controls', '[data-theme-mode], [data-theme-contrast], [data-brand-dial]', function (g) {
     var key = g.hasAttribute('data-theme-mode') ? 'mode' : g.hasAttribute('data-theme-contrast') ? 'contrast' : g.getAttribute('data-brand-dial');
     if (key !== 'mode' && key !== 'contrast' && DIALS.indexOf(key) < 0) return;
     function reflect() {
@@ -141,7 +138,6 @@ S4.register('theme-controls', function (scope) {
       if (e.target !== g || !e.detail || e.detail.value == null) return;
       var o = {}; o[key] = key === 'contrast' ? +e.detail.value : e.detail.value; S4.theme(o);
     });
-    document.addEventListener('s4-theme', reflect);
-    reflect();
+    S4.util.live(g, function (signal) { document.addEventListener('s4-theme', reflect, { signal: signal }); reflect(); });
   });
-});
+})();
