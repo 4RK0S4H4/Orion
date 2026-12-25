@@ -106,14 +106,14 @@ outputs['skill/orion/assets/orion.site.min.js'] = outputs['components/orion.site
 /* ---------- the lean app bundle (decision 0069): a core every app needs, and packs for the heavier parts ----------
    orion.core.min.css/js hold tokens, base, dials, the app shell, navigation, actions, containers, lists, fields, menus,
    dialogs and sheets, feedback and the glass and motion layers. A pack adds one family: data (tables at scale, filters,
-   calendars, timelines, code), charts (every chart), spark (a small line beside a number), desktop (menu bar, document tabs, tree, status bar, commands,
+   calendars, timelines), charts (every chart), spark (a small line beside a number), code (code and diffs), desktop (menu bar, document tabs, tree, status bar, commands,
    the palette), direct (reorder, swipe, select several, kanban lanes), inputs (date and time pickers, combobox, tags,
    upload, color, number, rating, password, inline edit), sitekit (the website kit inside an app) and extras (rings,
    milestones, sliders, accordions, toolbars, rewards: the parts few apps use, decision 0122).
    A page links core and the packs it uses, nothing else; orion.min.css/js (all of it) stay for everyone who loads them.
    scripts/packs.mjs says which packs a page needs; this build fails a lean page that links too few. */
 const PACKS = {
-  data: ['table', 'filter', 'month', 'timeline', 'code', 'amount'],
+  data: ['table', 'filter', 'month', 'timeline', 'amount'],
   commands: ['commands', 'desktop', 'palette'],
   desktop: ['menubar', 'statusbar', 'doc-tabs', 'tree'],
   direct: ['direct', 'board'],
@@ -124,6 +124,7 @@ const PACKS = {
   imagecolor: ['image-color'],   /* decision 0108: color from a picture (S4.theme.fromImage, .s4-image-color) */
   charts: ['chart'],   /* decisions 0118, 0140: every chart (.s4-chart); it needs no other pack */
   spark: ['spark'],   /* decision 0140: a small line beside a number, on its own so a stat or a table cell stays cheap */
+  code: ['code'],   /* decision 0140: code and diffs, out of the data pack: a page with a table does not carry them */
   extras: ['ring', 'milestones', 'slider', 'accordion', 'toolbar', 'reward'],   /* decision 0122 (GitHub #29): the parts few apps use, out of core: rings, milestones, sliders, accordions, toolbars, rewards */
 };
 /* a stylesheet two packs both need ships in each of them (decision 0140: the selection bar of a table and of a list): the same
@@ -143,6 +144,7 @@ const PACK_ATTRS = {
   imagecolor: ['data-image-pick'],
   charts: ['data-series', 'data-stack'],
   spark: [],
+  code: [],
   extras: ['data-count-to'],
 };
 /* round 138 (GitHub #40): an attribute that only means something on one component counts only on a page that uses that

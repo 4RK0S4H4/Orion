@@ -50,11 +50,12 @@
     return out.length ? out : null;
   }
   function langOf(el) { var e = el.closest('[lang]'); return e && e.lang || undefined; }
-  function dates(lang, o) { o.timeZone = 'UTC'; var f; try { f = new Intl.DateTimeFormat(lang, o); } catch (e) { f = new Intl.DateTimeFormat(undefined, o); } return function (t) { return f.format(t); }; }
+  function intl(kind, lang, o) { try { return new Intl[kind](lang, o); } catch (e) { return new Intl[kind](undefined, o); } }   /* a lang that is no language falls back to the reader's */
+  function dates(lang, o) { o.timeZone = 'UTC'; return intl('DateTimeFormat', lang, o).format; }
   function numbers(lang, spec, compact) {
     var p = String(spec || 'number').split(':'), o = p[0] === 'currency' ? { style: 'currency', currency: p[1] || 'USD', maximumFractionDigits: 2 } : p[0] === 'percent' ? { style: 'percent', maximumFractionDigits: 1 } : { maximumFractionDigits: 2 };
     if (compact && p[0] !== 'percent') { o.notation = 'compact'; o.maximumFractionDigits = 1; }
-    var nf; try { nf = new Intl.NumberFormat(lang, o); } catch (e) { nf = new Intl.NumberFormat(); }
+    var nf = intl('NumberFormat', lang, o);
     return function (v) { return v == null ? WORDS.none : nf.format(v); };
   }
   function read(el) {
@@ -66,12 +67,12 @@
     });
     m.refs = raw.refs || (get('refs') ? json('refs') : []);
     m.count = Math.max(m.labels.length, max(m.series.map(function (s) { return s.values.length; }).concat(0)));
-    if (m.labels.length && m.labels.length < m.count && m.type !== 'histogram') warn(el, 'more values than labels (' + m.count + ' and ' + m.labels.length + '); the rest are numbered');
+    if (m.labels.length && m.labels.length < m.count && m.type !== 'histogram') warn(el, m.count + ' values, ' + m.labels.length + ' labels; the rest are numbered');
     while (m.labels.length < m.count) m.labels.push(String(m.labels.length + 1));
     m.series.forEach(function (s) { while (s.values.length < m.count) s.values.push(null); });
     var axis = get('axis'), lang = langOf(el);
     if (axis !== 'even' && m.type !== 'histogram' && m.type !== 'scatter') m.t = times(m.labels, axis === 'time');
-    if (axis === 'time' && !m.t && m.labels.length) warn(el, 'data-axis="time" needs a date for every label (2026-11-05)');
+    if (axis === 'time' && !m.t && m.labels.length) warn(el, 'data-axis="time" needs dates as labels');
     if (m.t && m.t.some(function (t, i) { return i && t < m.t[i - 1]; })) {   /* time runs one way */
       var by = m.t.by, order = m.t.map(function (t, i) { return i; }).sort(function (a, b) { return m.t[a] - m.t[b]; }), turn = function (a) { return order.map(function (i) { return a[i]; }); };
       m.t = turn(m.t); m.t.by = by; m.labels = turn(m.labels); m.series.forEach(function (s) { s.values = turn(s.values); });
@@ -234,7 +235,7 @@
   }
   function timeAxis(ts, X, tw, W, lang, atPoints) {
     var n = ts.length, t0 = ts[0], t1 = ts[n - 1], gap = min(ts.slice(1).map(function (t, i) { return t - ts[i] || Infinity; }).concat(n > 1 ? Infinity : D1)), native = gap >= 360 * D1 ? 3 : gap >= 27 * D1 ? 2 : gap >= D1 ? 1 : 0;
-    if (atPoints) { var name = when(native, gap, lang); return subs(thinned(n, function (i) { return { t: ts[i], x: X(ts[i]), s: name(ts[i]) }; }, tw, W), native, lang, tw, W); }   /* columns: a label belongs to its column */
+    if (atPoints && (n < 40 || native > 1 || atPoints > 1)) { var name = when(native, gap, lang); return subs(thinned(n, function (i) { return { t: ts[i], x: X(ts[i]), s: name(ts[i]) }; }, tw, W), native, lang, tw, W); }   /* a few columns: a label belongs to its column */
     for (var i = 0; i < UNITS.length; i++) {
       var u = UNITS[i], lv = u[0]; if (u[2] < gap * 0.9 || (t1 - t0) / u[2] > W / 18) continue;
       /* the ends say their own day, month or minute where the marks between them are coarser than that */
@@ -350,28 +351,28 @@
 
     /* what cannot be drawn truthfully is not drawn: the numbers stand there instead */
     var refuse = function (why) {
-      warn(el, why + '; it shows its table instead'); legend(el, []); plot.textContent = ''; table(el, sheet, name);
+      warn(el, why + '; its table is shown'); legend(el, []); plot.textContent = ''; table(el, sheet, name);
       var b = own(el, 's4-chart-toggle'); if (b) { own(el, 's4-chart-table')._s4fill(); open(el, true); b.hidden = true; }
       el.setAttribute('data-drawn', 'table');
     };
     var FORMS = { line: 1, area: 1, column: 1, bar: 1, donut: 1, scatter: 1, histogram: 1, heat: 1 };
-    if (!FORMS[type]) return refuse('there is no data-type="' + type + '"' + (type === 'spark' ? ' (a line beside a number is .s4-spark)' : type === 'meter' ? ' (one reading against a whole is .s4-ring or .s4-meter)' : ''));
-    if (type === 'donut' && m.series[0] && m.series[0].values.some(function (v) { return v < 0; })) return refuse('a value below zero is no part of a whole');
-    if (m.stack && type === 'area' && m.series.some(function (s) { return s.values.some(function (v) { return v < 0; }); })) { warn(el, 'an area with a value below zero cannot stack; its series are drawn one over the other'); m.stack = false; }
+    if (!FORMS[type]) return refuse('there is no data-type="' + type + '"' + (type === 'spark' ? ' (use .s4-spark)' : type === 'meter' ? ' (use .s4-meter or .s4-ring)' : ''));
+    if (type === 'donut' && m.series[0] && m.series[0].values.some(function (v) { return v < 0; })) return refuse('a part below zero');
+    if (m.stack && type === 'area' && m.series.some(function (s) { return s.values.some(function (v) { return v < 0; }); })) { warn(el, 'areas below zero do not stack'); m.stack = false; }
     var tog = own(el, 's4-chart-toggle'); if (tog && tog.hidden) { tog.hidden = false; open(el, false); }   /* it was refused before */
 
     /* the series that are drawn: all up to six; past that the smallest of a stack are one Other, and any other chart says how many it shows */
     var all = m.series, stack = m.stack && all.length > 1 && (line || upright || lying);
     if (type !== 'heat' && all.length > MAX) {
-      if (stack) { all = fold(m, all.map(function (s) { return { name: s.name, values: s.values }; }), MAX, function (s) { return s.values.map(Math.abs).reduce(add, 0); }, function (rest) { return { values: m.labels.map(function (l, i) { var v = rest.map(function (s) { return s.values[i]; }).filter(known); return v.length ? v.reduce(add, 0) : null; }) }; }); warn(el, m.series.length + ' series: the smallest are drawn as one, Other'); }
-      else { all = all.slice(0, MAX); said.push(MAX + ' of ' + m.series.length + ' series shown. The table has them all.'); warn(el, m.series.length + ' series, and only ' + MAX + ' can be told apart: the first ' + MAX + ' are drawn'); }
+      if (stack) { all = fold(m, all.map(function (s) { return { name: s.name, values: s.values }; }), MAX, function (s) { return s.values.map(Math.abs).reduce(add, 0); }, function (rest) { return { values: m.labels.map(function (l, i) { var v = rest.map(function (s) { return s.values[i]; }).filter(known); return v.length ? v.reduce(add, 0) : null; }) }; }); warn(el, m.series.length + ' series, the smallest as Other'); }
+      else { all = all.slice(0, MAX); said.push(MAX + ' of ' + m.series.length + ' series shown. The table has them all.'); warn(el, 'only ' + MAX + ' of ' + m.series.length + ' series drawn'); }
     }
-    if ((type === 'donut' || type === 'histogram') && all.length > 1) { all = all.slice(0, 1); said.push('Shows ' + (all[0].name || 'the first series') + ' only. The table has them all.'); warn(el, 'a ' + type + ' draws one series'); }
+    if ((type === 'donut' || type === 'histogram') && all.length > 1) { all = all.slice(0, 1); said.push('Shows ' + (all[0].name || 'the first series') + ' only. The table has them all.'); warn(el, type + ' draws one series'); }
     var S = all.filter(function (s) { return !off[s.name]; }); if (!S.length) S = all.slice(0, 1);
     var n = S.length, many = all.length > 1, count = m.count, toggle = el.getAttribute('data-legend') === 'toggle' && many && type !== 'heat';
 
     el.toggleAttribute('data-side', side);
-    var nums = el._s4nums || {}, news = el._s4nums = {};
+    var rolls = [], nums = el._s4nums || {}, news = el._s4nums = {};
     var old = plot.querySelector(':scope > svg'), held = old && old === document.activeElement, box = document.createDocumentFragment();
     var svg = svgEl('svg', { role: 'img', 'aria-label': name, tabindex: '0', width: W }), did = 's4-chart-d' + (++uid), desc = svgEl('desc', { id: did }, svg);
     svg.setAttribute('aria-describedby', did);
@@ -379,12 +380,13 @@
     var frame = svgEl('g', {}), grid = svgEl('g', {}, frame), marks = svgEl('g', { class: 's4-chart-marks' }, frame), lone = svgEl('g', {}, frame), over = svgEl('g', { class: 's4-chart-over' }, frame), hot = svgEl('g', {}, frame), hits = [];
     var mirror = function (x) { return rtl ? W - x : x; };
     var text = function (x, y, s, anchor, cls, to) { var e = svgEl('text', { x: r1(x), y: r1(y), 'text-anchor': anchor || 'middle', class: cls || 's4-chart-axis' }, to || grid); e.textContent = s; return e; };
+    var stroke = function (d, cls, to) { return svgEl('path', { d: d, class: 's4-chart-' + cls }, to || grid); };
     var path = function (d, cls, ci, to) { if (d) svgEl('path', { d: d, class: cls, 'data-s': ci + 1 }, to || marks); };
     var axisText = function (items, y) { items.forEach(function (it) { text(it.at, y, it.s); if (it.sub) text(it.subAt, y + 14, it.sub); }); };
     var figure = function (k, x, y, s, at, big) {   /* a number over the chart, in HTML so it can roll */
       var e = h('span', 's4-chart-num', null, box); e.setAttribute('data-at', at); e.setAttribute('aria-hidden', 'true'); if (big) e.setAttribute('data-big', '');
       e.style.left = r1(mirror(x)) + 'px'; e.style.top = r1(y) + 'px'; news[k] = s;
-      if (roll && nums[k] != null && nums[k] !== s) { e.textContent = nums[k]; S4.transition.roll(e, s); } else e.textContent = s;
+      if (roll && nums[k] != null && nums[k] !== s) { e.textContent = nums[k]; rolls.push([e, s]); } else e.textContent = s;
     };
     var words = [], values = S.map(function (s) { return s.values.filter(known); }), any = type === 'scatter' || values.some(function (v) { return v.length; });
 
@@ -400,12 +402,12 @@
     /* ---- parts of one whole ---- */
     function donut() {
       var s = S[0], parts = fold(m, m.labels.map(function (l, i) { return { name: m.text(i), v: s.values[i], ci: i }; }), MAX, function (p) { return p.v || 0; }, function (rest) { return { v: rest.reduce(function (a, p) { return a + (p.v || 0); }, 0) }; });
-      if (parts.length < count) warn(el, count + ' parts: the smallest are drawn as one, Other');
+      if (parts.length < count) warn(el, count + ' parts, the smallest as Other');
       var sum = parts.reduce(function (a, p) { return a + (p.v || 0); }, 0), sw = 14, live = parts.filter(function (p) { return p.v; }).length;
       H = Math.min(W, RING);
       var R = H / 2 - sw / 2 - 1, cx = W / 2, cy = H / 2, at = -90, trim = live > 1 ? (sw / 2 + 1) / R * 180 / Math.PI : 0;
       var P = function (a) { var t = a * Math.PI / 180; return r1(cx + R * Math.cos(t)) + ' ' + r1(cy + R * Math.sin(t)); }, ring = 'M' + cx + ' ' + r1(cy - R) + 'a' + R + ' ' + R + ' 0 1 1 -0.01 0Z';
-      svgEl('path', { d: ring, class: 's4-chart-track' }, grid);
+      stroke(ring, 'track');
       marks.style.transformOrigin = cx + 'px ' + cy + 'px';
       var share = function (p) { return p.v == null ? '' : m.pct(p.v / (sum || 1)); }; m.pct = numbers(m.lang, 'percent'); var pct0 = m.pct; m.pct = function (v) { return pct0(Math.round(v * 100) / 100); };
       parts.forEach(function (p) {
@@ -428,7 +430,14 @@
     function refs(k) { return m.refs.filter(function (r) { return r[k] != null; }); }
     function limits() { return stack ? [min(sums(-1).concat(0)), max(sums(1).concat(0))] : [min([].concat.apply([], values)), max([].concat.apply([], values))]; }
     function sums(sign) { return m.labels.map(function (l, i) { return S.reduce(function (a, s) { var v = s.values[i]; return v * sign > 0 ? a + v : a; }, 0); }); }
+    /* a part of a stack: what it stands on (parts below zero stand on their own), and whether it is the last */
+    function under(si, i) { return S.slice(0, stack ? si : 0).reduce(function (a, s) { return s.values[i] * S[si].values[i] > 0 ? a + s.values[i] : a; }, 0); }
+    function topmost(si, i) { return !stack || !S.slice(si + 1).some(function (s) { return s.values[i] * S[si].values[i] > 0; }); }
     function total(i) { var v = S.map(function (s) { return s.values[i]; }).filter(known); return v.length ? v.reduce(add, 0) : null; }
+
+    /* the name of every series, unless they stand at their ends; and what the readout says of one place */
+    function named(on, shaped) { legend(el, many && on ? all.map(function (s) { return { name: s.name, key: s.ci + 1, off: !!off[s.name], glyph: shaped && s.ci }; }) : [], toggle ? 'toggle' : ''); }
+    function readout(i) { return S.map(function (s) { return { name: many ? s.name : '', value: fmt(s.values[i]), key: many ? s.ci + 1 : null }; }).concat(stack && n > 1 ? [{ name: WORDS.total, value: fmt(total(i)) }] : []); }
 
     /* ---- lines, areas and columns ---- */
     function upstanding() {
@@ -438,11 +447,11 @@
       var last = S.map(function (s) { for (var i = count - 1; i >= 0; i--) if (s.values[i] != null) return i; return -1; }), endLabels = null, solo = line && n === 1;
       if (solo && last[0] === count - 1) g.end(tw(short(S[0].values[count - 1]), 's4-chart-value') + 14);
       if (line && many && n > 1 && !toggle && W >= 440) {
-        var under = 0, wName = max(S.map(function (s) { return tw(s.name, 's4-chart-name'); }));
-        endLabels = S.map(function (s, i) { var v = s.values[count - 1], y = stack ? Y(under + v / 2) : Y(v); if (stack) under += v || 0; return { s: s.name, y: y, i: last[i] }; }).sort(function (a, b) { return a.y - b.y; });
+        var foot = 0, wName = max(S.map(function (s) { return tw(s.name, 's4-chart-name'); }));
+        endLabels = S.map(function (s, i) { var v = s.values[count - 1], y = Y(stack ? foot + v / 2 : v); foot += v || 0; return { s: s.name, y: y, i: last[i] }; }).sort(function (a, b) { return a.y - b.y; });
         if (wName > W * 0.24 || endLabels.some(function (e, i) { return e.i !== count - 1 || !e.s || i && e.y - endLabels[i - 1].y < 15; })) endLabels = null; else g.end(wName + 14);
       }
-      legend(el, many && !endLabels ? all.map(function (s) { return { name: s.name, key: s.ci + 1, off: !!off[s.name] }; }) : [], toggle ? 'toggle' : line ? 'line' : '');
+      named(!endLabels);
       var pl = g.left, pw = W - pl - g.right, room = 0;
       if (ts && t1 > t0) {
         if (upright) { var step = min(ps.slice(1).map(function (t, i) { return t - ps[i] || Infinity; })); room = step / (t1 - t0 + step); band = room * pw; room = band / 2; } else band = pw / Math.max(1, count - 1);
@@ -463,9 +472,8 @@
         if (band < gw + 1) { var slot = {}; shown.forEach(function (i) { var k = Math.floor(at(i) / (gw + 1)), v = stack ? up[i] : max(S.map(function (s) { return Math.abs(s.values[i] || 0); })); if (!slot[k] || v > slot[k][1]) slot[k] = [i, v]; }); shown = Object.keys(slot).map(function (k) { return slot[k][0]; }); }
         var column = function (s, si, i) {
           var v = s.values[i]; if (v == null || stack && !v) return '';
-          var x = at(i) - gw / 2 + (stack ? 0 : si * (cw + 2)), from = 0;
-          if (stack) for (var k = 0; k < si; k++) if (S[k].values[i] * v > 0) from += S[k].values[i];
-          var y0 = Y(from), y1 = Y(from + v), tip2 = !stack || !S.slice(si + 1).some(function (o) { return o.values[i] * v > 0; }), gap = stack && !tip2 && Math.abs(y1 - y0) > 3 ? 2 : 0, len = Math.max(v ? 1 : 0, Math.abs(y1 - y0) - gap);
+          var x = at(i) - gw / 2 + (stack ? 0 : si * (cw + 2)), from = under(si, i);
+          var y0 = Y(from), y1 = Y(from + v), tip2 = topmost(si, i), gap = stack && !tip2 && Math.abs(y1 - y0) > 3 ? 2 : 0, len = Math.max(v ? 1 : 0, Math.abs(y1 - y0) - gap);
           return len ? bar(x, v > 0 ? y0 - len : y0, cw, len, v > 0 ? 1 : -1, tip2 ? THICK : 0) : 'M' + r1(x) + ' ' + r1(y0 - 0.5) + 'h' + r1(cw) + 'v1h' + r1(-cw) + 'Z';   /* a zero is a zero: a hairline on the base, where a missing value has nothing */
         };
         S.forEach(function (s, si) { path(shown.map(function (i) { return column(s, si, i); }).join(''), 's4-chart-mark', s.ci); });
@@ -500,7 +508,7 @@
       }, function (q) {
         q.ay = Y(stack ? up[q.i] : max(S.map(function (s) { return s.values[q.i]; }).filter(known).concat(g.lo)));
         q.head = m.text(q.i);
-        q.rows = function () { return S.map(function (s) { return { name: many ? s.name : '', value: fmt(s.values[q.i]), key: many ? s.ci + 1 : null }; }).concat(stack && n > 1 ? [{ name: WORDS.total, value: fmt(total(q.i)) }] : []); };
+        q.rows = function () { return readout(q.i); };
         q.hot = function () {
           if (upright) return S.forEach(function (s, si) { path(column(s, si, q.i), 's4-chart-mark', s.ci, hot); });
           cross.setAttribute('d', 'M' + r1(q.ax) + ' ' + g.top + 'V' + g.bottom); hot.appendChild(cross);
@@ -514,6 +522,7 @@
       return (s.name ? s.name + ': ' : '') + (gone === v.length ? 'no data' : 'from ' + at(a) + ' to ' + at(b) + ', highest ' + at(v.indexOf(hi)) + (gone ? ', no data for ' + gone + ' of ' + v.length : ''));
     }
 
+    function rule(d) { if (!line) stroke(d, 'halo', over); stroke(d, 'ref', line ? grid : over); }   /* a reference line: over bars it stands on a line of the surface, so it reads on any color */
     /* the frame of a chart with a value axis up its side: gridlines, labels, reference lines and bands */
     function canvas(dom, ints, wide) {
       H = Math.round(clamp(W * 0.5, 176, 264));
@@ -531,7 +540,7 @@
       if (tall) g.end(tall + 10);
       g.axis = function (items) {
         var end = W - g.right;
-        tk.forEach(function (t) { var y = Math.round(g.Y(t)) + 0.5; svgEl('path', { d: 'M' + g.left + ' ' + y + 'H' + end, class: t === 0 ? 's4-chart-base' : 's4-chart-grid' }, grid); text(g.left - 8, y + 4, short(t), 'end'); });
+        tk.forEach(function (t) { var y = Math.round(g.Y(t)) + 0.5; stroke('M' + g.left + ' ' + y + 'H' + end, t === 0 ? 'base' : 'grid'); text(g.left - 8, y + 4, short(t), 'end'); });
         axisText(items, g.bottom + 18);
       };
       g.refs = function (Xof, mine) {
@@ -541,17 +550,16 @@
           for (var d = 0; d < H; d++) for (var k = -1; k < 2; k += 2) { var c = y + d * k; if (c - h >= 0 && c + h <= H && taken.every(function (t) { return c + h <= t[0] || c - h >= t[1]; })) { taken.push([c - h, c + h]); return c; } }
           return y;
         };
-        var rule = function (d) { if (!line) svgEl('path', { d: d, class: 's4-chart-halo' }, over); svgEl('path', { d: d, class: 's4-chart-ref' }, line ? grid : over); };   /* over bars it stands on a line of the surface, so it reads on any color */
         side.forEach(function (e) {
           var ys = [].concat(e.r.y).map(g.Y);
-          if (ys.length > 1) svgEl('path', { d: 'M' + g.left + ' ' + r1(Math.min(ys[0], ys[1])) + 'H' + end + 'V' + r1(Math.max(ys[0], ys[1])) + 'H' + g.left + 'Z', class: 's4-chart-band' }, grid);
+          if (ys.length > 1) stroke('M' + g.left + ' ' + r1(Math.min(ys[0], ys[1])) + 'H' + end + 'V' + r1(Math.max(ys[0], ys[1])) + 'H' + g.left + 'Z', 'band');
           else rule('M' + g.left + ' ' + r1(e.y) + 'H' + end);
           if (e.out) { var ly = clear(e.y, e.s ? 14 : 8); if (e.s) text(end + 8, ly - 2, e.s, 'start', 's4-chart-axis s4-chart-refname', over); text(end + 8, ly + (e.s ? 11 : 4), e.v, 'start', 's4-chart-axis', over); }
           else text(end - 2, Math.min.apply(null, ys) - 5, e.s + ' ' + e.v, 'end', 's4-chart-axis s4-chart-refname', over);
         });
         var used = -Infinity;
-        xr.map(function (r) { var v = [].concat(r.x).map(Xof); return { r: r, v: v, x: v[0] == null ? null : v.reduce(add, 0) / v.length }; }).filter(function (o) { if (o.x == null) warn(el, 'the reference "' + (o.r.name || o.r.x) + '" is not on the axis'); return o.x != null; }).sort(function (a, b) { return a.x - b.x; }).forEach(function (o) {
-          if (o.v.length > 1) svgEl('path', { d: 'M' + r1(o.v[0]) + ' ' + g.top + 'H' + r1(o.v[1]) + 'V' + g.bottom + 'H' + r1(o.v[0]) + 'Z', class: 's4-chart-band' }, grid);
+        xr.map(function (r) { var v = [].concat(r.x).map(Xof); return { r: r, v: v, x: v[0] == null ? null : v.reduce(add, 0) / v.length }; }).filter(function (o) { if (o.x == null) warn(el, 'reference ' + (o.r.name || o.r.x) + ' is not on the axis'); return o.x != null; }).sort(function (a, b) { return a.x - b.x; }).forEach(function (o) {
+          if (o.v.length > 1) stroke('M' + r1(o.v[0]) + ' ' + g.top + 'H' + r1(o.v[1]) + 'V' + g.bottom + 'H' + r1(o.v[0]) + 'Z', 'band');
           else rule('M' + r1(o.x) + ' 16V' + g.bottom);
           var w = tw(o.r.name || ''), a = clamp(o.x, w / 2, W - w / 2); if (a - w / 2 < used) return; used = a + w / 2 + 10;   /* its name is in the table and the description whatever happens here */
           text(a, 10, o.r.name || '', 'middle', 's4-chart-axis s4-chart-refname', over);
@@ -565,18 +573,17 @@
       var lim = limits(), dom = domain(Math.min(0, lim[0]), Math.max(0, lim[1])), tall = stack || n === 1, names = m.labels.map(function (l, i) { return m.text(i); });
       var vals = m.labels.map(function (l, i) { return stack ? total(i) : S[0].values[i]; }), valW = tall ? max(vals.map(function (v) { return tw(short(v), 's4-chart-value'); })) + 10 : 4, nameW = max(names.map(function (l) { return tw(l, 's4-chart-name'); }));
       var beside = nameW + 12 <= W * 0.4, left = beside ? Math.ceil(nameW) + 12 : 1, thick = tall ? THICK : 12, rowBars = tall ? thick : n * thick + (n - 1) * 2;
-      legend(el, many ? all.map(function (s) { return { name: s.name, key: s.ci + 1, off: !!off[s.name] }; }) : [], toggle ? 'toggle' : '');
+      named(1);
       var tk = tall ? [dom[0], dom[1]] : ticks(dom[0], dom[1], 4, whole(m)), lo = tk[0], hi = tk[tk.length - 1] || (lo < 0 ? 0 : 1), neg = lo < 0 && tall ? valW : 0, right = W - valW - (tall ? 0 : 8);
       var X = function (v) { return left + neg + (v - lo) / (hi - lo || 1) * (right - left - neg); }, yr = refs('y'), y = yr.length ? 22 : 2, y00 = y;
       var rows = names.map(function (l) { var ll = beside ? [l] : lines(l, W - 4, function (s) { return tw(s, 's4-chart-name'); }), o = { ll: ll, y: y, h: beside ? Math.max(rowBars, 16) + 12 : ll.length * 16 + 4 + rowBars + 14 }; o.by = beside ? y + (o.h - rowBars) / 2 : y + ll.length * 16 + 4; y += o.h; return o; });
       var foot = y; H = foot + (tall ? 0 : 22);
       /* names above their bars start at the base: a line breaks where it would cross one. Where every bar carries its value the
          gridlines and their numbers would say it twice, so only the base line is drawn */
-      (tall ? [0] : tk).forEach(function (t) { var x = X(t), d = 'M' + r1(x) + ' ' + (tall ? rows[0].by - 6 : y00); if (!beside) rows.forEach(function (o) { if (x < 8 + max(o.ll.map(function (s) { return tw(s, 's4-chart-name'); }))) d += 'V' + o.y + 'M' + r1(x) + ' ' + (o.by - 2); }); svgEl('path', { d: d + 'V' + (tall ? r1(rows[count - 1].by + rowBars + 6) : foot), class: t === 0 ? 's4-chart-base' : 's4-chart-grid' }, grid); if (!tall) text(clamp(x, tw(short(t)) / 2, W - tw(short(t)) / 2), H - 6, short(t)); });
+      (tall ? [0] : tk).forEach(function (t) { var x = X(t), d = 'M' + r1(x) + ' ' + (tall ? rows[0].by - 6 : y00); if (!beside) rows.forEach(function (o) { if (x < 8 + max(o.ll.map(function (s) { return tw(s, 's4-chart-name'); }))) d += 'V' + o.y + 'M' + r1(x) + ' ' + (o.by - 2); }); stroke(d + 'V' + (tall ? r1(rows[count - 1].by + rowBars + 6) : foot), t === 0 ? 'base' : 'grid'); if (!tall) text(clamp(x, tw(short(t)) / 2, W - tw(short(t)) / 2), H - 6, short(t)); });
       var one = function (s, si, i) {
         var v = s.values[i]; if (v == null || stack && !v) return '';
-        var from = 0; if (stack) for (var k = 0; k < si; k++) if (S[k].values[i] * v > 0) from += S[k].values[i];
-        var x0 = X(from), x1 = X(from + v), end = !stack || !S.slice(si + 1).some(function (o) { return o.values[i] * v > 0; }), w = Math.max(1, Math.abs(x1 - x0) - (end ? 0 : 2));
+        var from = under(si, i), x0 = X(from), x1 = X(from + v), end = topmost(si, i), w = Math.max(1, Math.abs(x1 - x0) - (end ? 0 : 2));
         return bar(v < 0 ? x0 - w : x0, rows[i].by + (tall ? 0 : si * (thick + 2)), w, thick, 0, end && v > 0 ? THICK : 0);
       };
       S.forEach(function (s, si) { path(rows.map(function (o, i) { return one(s, si, i); }).join(''), 's4-chart-mark', s.ci); });
@@ -584,9 +591,9 @@
         var mid = o.by + rowBars / 2;
         if (beside) text(left - 10, mid + 4, o.ll[0], 'end', 's4-chart-name'); else { var te = text(1, o.y + 12, '', 'start', 's4-chart-name'); o.ll.forEach(function (s, k) { svgEl('tspan', { x: 1, dy: k ? 16 : 0 }, te).textContent = s; }); }
         if (tall) { var v = vals[i], at = stack ? sums(v < 0 ? -1 : 1)[i] : v || 0; figure('v' + i, X(at) + (v < 0 ? -6 : 6), mid, short(v), v < 0 ? 'before' : 'end'); if (v == null) box.lastChild.setAttribute('data-none', ''); }
-        hits.push({ i: i, ax: X(Math.max(0, stack ? sums(1)[i] : max(S.map(function (s) { return s.values[i] || 0; })))), ay: mid, y: o.y, head: m.text(i), rows: function () { return S.map(function (s) { return { name: many ? s.name : '', value: fmt(s.values[i]), key: many ? s.ci + 1 : null }; }).concat(stack && n > 1 ? [{ name: WORDS.total, value: fmt(total(i)) }] : []); }, hot: function () { S.forEach(function (s, si) { path(one(s, si, i), 's4-chart-mark', s.ci, hot); }); } });
+        hits.push({ i: i, ax: X(Math.max(0, stack ? sums(1)[i] : max(S.map(function (s) { return s.values[i] || 0; })))), ay: mid, y: o.y, head: m.text(i), rows: function () { return readout(i); }, hot: function () { S.forEach(function (s, si) { path(one(s, si, i), 's4-chart-mark', s.ci, hot); }); } });
       });
-      yr.forEach(function (r) { var v = [].concat(r.y).map(X), l = (r.name ? r.name + ' ' : '') + refText(r, short), w = tw(l); svgEl('path', { d: v.length > 1 ? 'M' + r1(v[0]) + ' 18V' + foot + 'H' + r1(v[1]) + 'V18Z' : 'M' + r1(v[0]) + ' 16V' + foot, class: v.length > 1 ? 's4-chart-band' : 's4-chart-ref' }, v.length > 1 ? grid : over); text(clamp((v[0] + v[v.length - 1]) / 2, w / 2, W - w / 2), 10, l, 'middle', 's4-chart-axis s4-chart-refname', over); });
+      yr.forEach(function (r) { var v = [].concat(r.y).map(X), l = (r.name ? r.name + ' ' : '') + refText(r, short), w = tw(l); v.length > 1 ? stroke('M' + r1(v[0]) + ' 18V' + foot + 'H' + r1(v[1]) + 'V18Z', 'band') : rule('M' + r1(v[0]) + ' 16V' + foot); text(clamp((v[0] + v[v.length - 1]) / 2, w / 2, W - w / 2), 10, l, 'middle', 's4-chart-axis s4-chart-refname', over); });
       marks.style.transformOrigin = r1(X(0)) + 'px 0px';
       words = S.map(summary);
       wire(function (x, yy) { for (var i = count - 1; i >= 0; i--) if (yy >= rows[i].y && yy < rows[i].y + rows[i].h) return i; return -1; }, null, 'ArrowDown', 'ArrowUp');
@@ -617,14 +624,14 @@
     function scatter() {
       var xn = el.getAttribute('data-x-name') || 'X', yn = el.getAttribute('data-name') || el.getAttribute('data-y-name') || 'Y', fx = numbers(m.lang, el.getAttribute('data-x-format')), sx = numbers(m.lang, el.getAttribute('data-x-format'), true), pts = [], gone = 0, rowsAll = [];
       m.series.forEach(function (s) { (s.points || []).forEach(function (p) { var o = Array.isArray(p) ? { x: p[0], y: p[1], label: p[2] } : p, q = { s: s, x: num(o.x), y: num(o.y), label: o.label || '' }; rowsAll.push(q); if (q.x == null || q.y == null) gone++; else if (S.indexOf(s) >= 0) pts.push(q); }); });
-      sheet = function () { var named = rowsAll.some(function (q) { return q.label; }); return { heads: [''].concat(many ? ['Series'] : [], [xn, yn]), rows: rowsAll.map(function (q, i) { return [named ? q.label : String(i + 1)].concat(many ? [q.s.name] : [], [q.x == null ? null : fx(q.x), q.y == null ? null : fmt(q.y)]); }) }; };
-      legend(el, many ? all.map(function (s) { return { name: s.name, key: s.ci + 1, off: !!off[s.name], glyph: s.ci }; }) : [], toggle ? 'toggle' : '');
+      sheet = function () { var titled = rowsAll.some(function (q) { return q.label; }); return { heads: [''].concat(many ? ['Series'] : [], [xn, yn]), rows: rowsAll.map(function (q, i) { return [titled ? q.label : String(i + 1)].concat(many ? [q.s.name] : [], [q.x == null ? null : fx(q.x), q.y == null ? null : fmt(q.y)]); }) }; };
+      named(1, 1);
       if (!pts.length) { H = 120; figure('none', W / 2, H / 2, WORDS.none, 'middle'); words = [WORDS.none]; return; }
       var xs = pts.map(function (p) { return p.x; }), ys = pts.map(function (p) { return p.y; }), near0 = function (a, b) { return a > 0 && a < (b - a) * 0.25 ? 0 : a; }, dom = domain(near0(min(ys), max(ys)), max(ys)), g = canvas(dom, false, true);
       var xt = ticks(near0(min(xs), max(xs)), max(xs), W < 420 ? 4 : 6), x0 = xt[0], x1 = xt[xt.length - 1], X = function (x) { return g.left + 6 + (x - x0) / (x1 - x0 || 1) * (W - g.left - g.right - 12); };
       g.axis(thinned(xt.length, function (i) { return { x: X(xt[i]), s: sx(xt[i]) }; }, tw, W));
-      xt.forEach(function (t) { svgEl('path', { d: 'M' + (Math.round(X(t)) + 0.5) + ' ' + g.top + 'V' + g.bottom, class: 's4-chart-grid' }, grid); });
-      text(W - g.right, g.bottom + 34, xn, 'end', 's4-chart-axis s4-chart-refname'); text(0, 8, yn, 'start', 's4-chart-axis s4-chart-refname');
+      xt.forEach(function (t) { stroke('M' + (Math.round(X(t)) + 0.5) + ' ' + g.top + 'V' + g.bottom, 'grid'); });
+      text(W - g.right, g.bottom + 34, xn, 'end', 's4-chart-axis s4-chart-refname'); text(0, 11, yn, 'start', 's4-chart-axis s4-chart-refname');
       g.refs(function (x) { return typeof x === 'number' ? X(x) : null; });
       var r = pts.length > 1500 ? 2 : pts.length > 300 ? 3 : 4.5;
       pts.forEach(function (p) { p.px = X(p.x); p.py = g.Y(p.y); });
@@ -632,7 +639,7 @@
       if (pts.length > 300) marks.setAttribute('data-many', '');
       marks.setAttribute('data-still', '');
       hits = pts.sort(function (a, b) { return a.px - b.px || a.py - b.py; }).map(function (p) { return { ax: p.px, ay: p.py, head: p.label || p.s.name, rows: function () { return [{ name: xn, value: fx(p.x) }, { name: yn, value: fmt(p.y) }]; }, hot: function () { path(glyph(p.s.ci, p.px, p.py, Math.max(5.5, r + 1.5)), 's4-chart-dot', p.s.ci, hot); } }; });
-      words = [pts.length + ' points, ' + xn + ' from ' + fx(min(xs)) + ' to ' + fx(max(xs)) + ', ' + yn + ' from ' + fmt(min(ys)) + ' to ' + fmt(max(ys)) + (gone ? ', no data for ' + gone : '')];
+      words = [pts.length + ' points, ' + xn + ' ' + fx(min(xs)) + ' to ' + fx(max(xs)) + ', ' + yn + ' ' + fmt(min(ys)) + ' to ' + fmt(max(ys)) + (gone ? ', no data for ' + gone : '')];
       var up = hits.map(function (q, i) { return i; }).sort(function (a, b) { return hits[b].ay - hits[a].ay; });
       wire(function (x, y) { var best = -1, far = 28 * 28; hits.forEach(function (q, i) { var d = (q.ax - x) * (q.ax - x) + (q.ay - y) * (q.ay - y); if (d < far) { far = d; best = i; } }); return best; }, null, null, null, function (k, cur) { var d = k === 'ArrowUp' ? 1 : k === 'ArrowDown' ? -1 : 0; return d ? up[clamp(up.indexOf(cur) + d, 0, up.length - 1)] : -1; });
     }
@@ -641,13 +648,12 @@
     function heat() {
       var v = [].concat.apply([], values), lo = min(v), hi = max(v), rowW = max(S.map(function (s) { return tw(s.name); })), left = rowW ? Math.ceil(rowW) + 10 : 0, w = (W - left) / count, ch = Math.round(clamp(w, 16, 28)), gap = w > 9 ? 2 : 1, top = 0, bottom = n * ch;
       H = bottom + (m.t ? 36 : 22);
-      var level = function (x) { return hi === lo ? 4 : Math.min(4, Math.floor((x - lo) / (hi - lo) * 5)); }, cell = function (si, i, grow) { return svgRect(left + i * w + gap / 2 - grow, si * ch + gap / 2 - grow, w - gap + 2 * grow, ch - gap + 2 * grow); };
-      function svgRect(x, y, a, b) { var r = Math.min(4, a / 3); return 'M' + r1(x + r) + ' ' + r1(y) + 'h' + r1(a - 2 * r) + 'q' + r1(r) + ' 0 ' + r1(r) + ' ' + r1(r) + 'v' + r1(b - 2 * r) + 'q0 ' + r1(r) + ' ' + r1(-r) + ' ' + r1(r) + 'h' + r1(2 * r - a) + 'q' + r1(-r) + ' 0 ' + r1(-r) + ' ' + r1(-r) + 'v' + r1(2 * r - b) + 'q0 ' + r1(-r) + ' ' + r1(r) + ' ' + r1(-r) + 'Z'; }
+      var level = function (x) { return hi === lo ? 4 : Math.min(4, Math.floor((x - lo) / (hi - lo) * 5)); }, round = w > 9 ? 2 : 0, cell = function (si, i, grow) { var in0 = gap / 2 + round - grow; return 'M' + r1(left + i * w + in0) + ' ' + r1(si * ch + in0) + 'h' + r1(w - 2 * in0) + 'v' + r1(ch - 2 * in0) + 'h' + r1(2 * in0 - w) + 'Z'; };   /* a square box: its stroke, in its own color, rounds it */
       var bins = ['', '', '', '', ''];
-      S.forEach(function (s, si) { if (s.name) text(left - 8, si * ch + ch / 2 + 4, s.name, 'end'); s.values.forEach(function (x, i) { if (x != null) bins[level(x)] += cell(si, i, 0); hits.push({ si: si, i: i, v: x, ax: left + (i + 0.5) * w, ay: (si + 0.5) * ch, head: (s.name ? s.name + ' · ' : '') + m.text(i), rows: function () { return [{ value: fmt(x) }]; }, hot: function () { if (x != null) svgEl('path', { d: cell(si, i, 1), class: 's4-chart-cell', 'data-l': level(x), 'data-on': '' }, hot); } }); }); });
-      bins.forEach(function (d, l) { if (d) svgEl('path', { d: d, class: 's4-chart-cell', 'data-l': l }, marks); });
-      marks.setAttribute('data-still', '');
-      var place = function (i) { return left + (i + 0.5) * w; }, items = m.t ? timeAxis(m.t, function (t) { return place(m.t.indexOf(t)); }, tw, W, m.lang, true) : thinned(count, function (i) { return { x: place(i), s: m.text(i) }; }, tw, W);
+      S.forEach(function (s, si) { if (s.name) text(left - 8, si * ch + ch / 2 + 4, s.name, 'end'); s.values.forEach(function (x, i) { if (x != null) bins[level(x)] += cell(si, i, 0); hits.push({ si: si, i: i, v: x, ax: left + (i + 0.5) * w, ay: (si + 0.5) * ch, head: (s.name ? s.name + ' · ' : '') + m.text(i), rows: function () { return [{ value: fmt(x) }]; }, hot: function () { if (x != null) { stroke(cell(si, i, 1.5), 'cell', hot).setAttribute('data-on', ''); stroke(cell(si, i, 0), 'cell', hot).setAttribute('data-l', level(x)); } } }); }); });
+      bins.forEach(function (d, l) { if (d) stroke(d, 'cell', marks).setAttribute('data-l', l); });
+      marks.setAttribute('data-still', ''); if (round) svg.setAttribute('data-round', '');
+      var place = function (i) { return left + (i + 0.5) * w; }, items = m.t ? timeAxis(m.t, function (t) { return place(m.t.indexOf(t)); }, tw, W, m.lang, 2) : thinned(count, function (i) { return { x: place(i), s: m.text(i) }; }, tw, W);
       axisText(items, bottom + 16);
       /* the scale: five steps of the accent from the lowest value to the highest, named by both */
       legend(el, [{ name: short(lo) }].concat(hi > lo ? [0, 1, 2, 3, 4].map(function (l) { return { name: '', key: 'l' + l }; }) : [{ name: '', key: 'l4' }], hi > lo ? [{ name: short(hi) }] : []), 'scale');
@@ -659,7 +665,7 @@
     /* ---------- the words, the table, right-to-left, Reveal ---------- */
     function finish() {
       if (m.refs.length && !/donut|heat/.test(type)) words.push(m.refs.map(function (r) { return (r.name || 'Reference') + ' at ' + refText(r); }).join(', '));
-      desc.textContent = words.join('; ') + '. Use the arrow keys to move from point to point.';
+      desc.textContent = words.join('; ') + (hits.length ? '. Use the arrow keys to move from point to point.' : '.');
       svg.setAttribute('height', H); svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
       if (rtl) {   /* the whole drawing is flipped, and each text turned back around its own anchor */
         frame.setAttribute('transform', 'matrix(-1 0 0 1 ' + W + ' 0)');
@@ -674,6 +680,7 @@
       if (el._s4rv === 1) svg.setAttribute('data-reveal', '');
       el.setAttribute('data-drawn', type);
       svg.appendChild(frame); plot.appendChild(box);
+      rolls.forEach(function (x) { S4.transition.roll(x[0], x[1], 1); });
       if (held) svg.focus({ preventScroll: true });
     }
     /* hover, tap, a finger drawn across and the keyboard share one current point; one listener for the whole plot */

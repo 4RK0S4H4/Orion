@@ -24,13 +24,6 @@
     "s4-amount-mark",
     "s4-amount-unit",
     "s4-amount-whole",
-    "s4-code",
-    "s4-code-actions",
-    "s4-code-file",
-    "s4-code-head",
-    "s4-code-inline",
-    "s4-code-line",
-    "s4-code-sign",
     "s4-filter",
     "s4-filter-active",
     "s4-filter-bar",
@@ -47,7 +40,6 @@
     "s4-filter-rename",
     "s4-filter-sort-label",
     "s4-filter-views",
-    "s4-keys",
     "s4-month",
     "s4-month-body",
     "s4-month-day",
@@ -58,14 +50,6 @@
     "s4-month-legend",
     "s4-month-title",
     "s4-month-weekday",
-    "s4-syntax-comment",
-    "s4-syntax-function",
-    "s4-syntax-keyword",
-    "s4-syntax-number",
-    "s4-syntax-property",
-    "s4-syntax-punctuation",
-    "s4-syntax-string",
-    "s4-syntax-type",
     "s4-table",
     "s4-table-col-menu",
     "s4-table-cue",
@@ -141,7 +125,6 @@
    },
    "names": [
     "amount",
-    "code",
     "filter",
     "month",
     "table",
@@ -565,6 +548,30 @@
    "attrs": [],
    "names": [
     "spark"
+   ]
+  },
+  "code": {
+   "classes": [
+    "s4-code",
+    "s4-code-actions",
+    "s4-code-file",
+    "s4-code-head",
+    "s4-code-inline",
+    "s4-code-line",
+    "s4-code-sign",
+    "s4-keys",
+    "s4-syntax-comment",
+    "s4-syntax-function",
+    "s4-syntax-keyword",
+    "s4-syntax-number",
+    "s4-syntax-property",
+    "s4-syntax-punctuation",
+    "s4-syntax-string",
+    "s4-syntax-type"
+   ],
+   "attrs": [],
+   "names": [
+    "code"
    ]
   },
   "extras": {

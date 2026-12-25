@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* The lean app bundle (decision 0069): which packs a page needs, from what the page itself writes.
    `node packs.mjs page.html [--assets dir]` prints the packs the page needs and the link tags to use, in the order the
-   packs are documented (setup.md: data, commands, desktop, direct, inputs, sitekit, copy, fit, imagecolor, charts, spark, extras).
+   packs are documented (setup.md: data, commands, desktop, direct, inputs, sitekit, copy, fit, imagecolor, charts, spark, code, extras).
    On a website (body.s4-site) that does not link the lean core it says what references/sites.md says instead: the site
    bundle, or the full bundle when the page uses an app part the site bundle lacks (round 138).
    Library: needsOf(source, index) -> { packs: [...], why: { pack: [reasons] } }, used by scripts/build.mjs (the proof that every

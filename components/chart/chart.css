@@ -125,7 +125,8 @@
   .s4-chart [data-l="3"], .s4-chart [data-s="l3"] { --_s: color-mix(in oklab, var(--_c1) 76%, var(--_on)); }
   .s4-chart [data-l="4"], .s4-chart [data-s="l4"] { --_s: var(--_c1); }
   .s4-chart-cell { fill: var(--_s); }
-  .s4-chart-cell[data-on] { stroke: var(--md-sys-color-on-surface); stroke-width: 1.5; }
+  .s4-chart-plot > svg[data-round] .s4-chart-cell { stroke: var(--_s); stroke-width: 4; stroke-linejoin: round; }
+  .s4-chart-cell[data-on] { --_s: var(--md-sys-color-on-surface); }   /* the one being read has a frame */
 
   /* ---------- the legend: keys first, words in a text color ---------- */
   .s4-chart-legend { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s4-space-1) var(--s4-space-4); margin: 0; padding: 0; list-style: none; color: var(--md-sys-color-on-surface-variant); font-family: var(--md-sys-typescale-label-medium-font); font-size: var(--md-sys-typescale-label-medium-size); line-height: var(--md-sys-typescale-label-medium-line-height); font-weight: var(--md-sys-typescale-body-small-weight); }
