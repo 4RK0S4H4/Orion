@@ -8271,7 +8271,7 @@ S4.register('table', 'table.s4-table', function (table) {
 (function () {
   var uid = 0;
   S4.register('text-field', '.s4-text-field', function (f) {
-    var c = f.querySelector(':scope > input, :scope > select, :scope > textarea');
+    var c = f.querySelector(':scope > input, :scope > select, :scope > textarea, :scope > .s4-tag-input-row > input');
     if (!c) return;
     var label = f.querySelector(':scope > label');
     var isSelect = c.tagName === 'SELECT', isArea = c.tagName === 'TEXTAREA';

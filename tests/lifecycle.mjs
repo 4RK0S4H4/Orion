@@ -166,6 +166,11 @@ await part('words', async () => {
   await page.locator('#b').hover(); await page.waitForTimeout(1200);
   say(await page.evaluate(() => [...document.querySelectorAll('.s4-tooltip')].some((t) => t.textContent.includes('Save the bill') && getComputedStyle(t).visibility !== 'hidden' && t.getClientRects().length)), 'a tooltip added after the start shows');
   await page.close();
+  /* a tag input whose row is in the markup is still a field: its error, its name for a screen reader, and one with no row too */
+  const f = (id, row) => `<div class="s4-text-field s4-tag-input" id="${id}" data-error="Add a topic."><label for="${id}-i">Topics</label>${row ? '<div class="s4-tag-input-row">' : ''}<input id="${id}-i">${row ? '</div>' : ''}<div class="s4-text-field-supporting">What it covers.</div></div>`;
+  const p2 = await make(`<main>${f('ta', 1)}${f('tb')}</main>`), t = await p2.evaluate(async () => { const see = () => ['ta', 'tb'].map((i) => { const x = document.getElementById(i), s = x.querySelector('.s4-text-field-supporting'), c = document.getElementById(i + '-i'); return `${s.textContent}${c.getAttribute('aria-invalid')}${(c.getAttribute('aria-describedby') || '').includes(s.id) && !!s.id}`; }).join(' '); const a = see(); document.querySelectorAll('[data-error]').forEach((x) => x.removeAttribute('data-error')); await new Promise((r) => setTimeout(r, 60)); return [a, see()]; });
+  say(t[0] === 'Add a topic.truetrue Add a topic.truetrue' && t[1] === 'What it covers.nulltrue What it covers.nulltrue', `a tag input says its error and then its help again, with its row written or not (${t.join(' | ')})`);
+  await p2.close();
 });
 
 /* ---------- values ---------- */
