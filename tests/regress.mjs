@@ -922,6 +922,21 @@ if (!LOOK) {
     say((how ? lo >= 3 : lo >= 1.2 && hi <= 1.8) && r.empty.every((x) => x[2] === 20) && r.dot >= 3, `${name}: an empty checkbox and radio are ${lo} to ${hi}:1 from the page, a pane, a card, a group and a table, one size; a chosen radio's dot is ${r.dot}:1 on it${how ? '' : ' '}`.trim());
     await close();
   }
+  /* 7. a desktop window: one frame around a rounded sheet; the document tabs lie on the frame and nothing overlaps */
+  for (const m of MODES) {
+    const { page, close } = await open('templates/desktop-app.html', m, { viewport: { width: 1440, height: 900 } });
+    const r = await page.evaluate(() => {
+      const q = (s) => document.querySelector('.s4-app[data-window] > ' + s), body = q('.s4-app-body'), b = body.getBoundingClientRect(), frame = __on(q('.s4-nav-rail'));
+      const parts = ['.s4-titlebar', '.s4-nav-rail', '.s4-doc-tabs', '.s4-inspector', '.s4-statusbar'].map((s) => [s, q(s)]);
+      return {
+        off: parts.filter(([, e]) => !e || !e.getClientRects().length || String(__on(e)) !== String(frame)).map(([s]) => s),
+        over: parts.filter(([, e]) => { if (!e) return false; const a = e.getBoundingClientRect(); return a.left < b.right - 1 && a.right > b.left + 1 && a.top < b.bottom - 1 && a.bottom > b.top + 1; }).map(([s]) => s),
+        step: __cr(__on(body), frame), round: parseFloat(getComputedStyle(body).borderStartStartRadius), end: Math.round(q('.s4-inspector').getBoundingClientRect().left - b.right), white: __on(body), tab: __on(document.querySelector('.s4-doc-tab:has([aria-selected="true"])')),
+      };
+    });
+    say(!r.off.length && !r.over.length && r.step >= 1.1 && r.round >= 12 && r.end >= 8 && String(r.tab) === String(r.white) && (m[0] === 'dark' || r.white.every((v) => v === 255)), `${m[0]}${m[1] ? ' ' + m[1] : ' Mono'}: a window's bars are one frame${r.off.length ? ' (not ' + r.off + ')' : ''} and its content a rounded sheet in it (${r.step}:1, corners ${r.round}, ${r.end} of frame)${r.over.length ? ', under ' + r.over : ''}, the current tab the sheet's color`);
+    await close();
+  }
 }
 
 await browser.close(); server.close();

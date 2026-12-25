@@ -926,6 +926,10 @@ Do, then offer Undo, instead of "Are you sure?".
 ## 11. Desktop apps
 
 - Desktop apps use `data-window` and `.s4-titlebar` (`components/desktop/`); shells start from `examples/`. [0043, 0062]
+- From 840 wide the content is a rounded sheet in the window's frame: title bar, rail, document tabs, inspector and status bar are one
+  `surface-container` with no lines between them, `.s4-app-body` stands in it with 16 corners and 8 of frame at its end and bottom (at its
+  start too without a rail). The sheet is the white page with gray cards (the darkest surface in the dark), whatever the page dial says.
+  `.s4-doc-tabs` is a child of `.s4-app` before the body. [0143]
 - Add `.s4-menubar`, `.s4-doc-tabs` (only for things opened and closed; labels may truncate), `.s4-tree`, `.s4-inspector`
   (solid, in the layout) and `.s4-statusbar` only for the jobs the app has; the rail is the source list. [0062]
 - Settings is a view with search and instant changes plus Undo, never a dialog. [0062]

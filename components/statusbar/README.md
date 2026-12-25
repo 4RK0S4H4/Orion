@@ -30,5 +30,5 @@ segment the only way to reach what it opens; don't use color alone; don't fill i
 **Accessibility:** a `footer` with a name. A segment that changes as people work gets `role="status"` and
 `aria-live="polite"` so it is announced without moving focus. Clickable segments are real buttons in the tab order.
 
-**Tokens:** `--s4-size-statusbar`, `--md-sys-color-surface-container-low`, label-medium type, `--s4-color-success`,
+**Tokens:** `--s4-size-statusbar`, `--md-sys-color-surface-container` (the window's frame), label-medium type, `--s4-color-success`,
 `--s4-color-warning`, `--s4-color-info`.

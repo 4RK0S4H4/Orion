@@ -15,7 +15,7 @@
   .s4-doc-tabs {
     --_h: var(--s4-size-doc-tab);
     --_r: min(calc(var(--_h) / 2), var(--s4-shape-control));
-    --_current: var(--md-sys-color-surface-container-lowest);   /* the sheet below it */
+    --_current: light-dark(var(--md-sys-color-surface-container-lowest), var(--md-sys-color-surface-dim));   /* the sheet below it */
     display: flex;
     align-items: center;
     gap: var(--s4-space-1);

@@ -123,6 +123,20 @@
    }
   },
   {
+   "id": "3.0.0-window",
+   "decision": "0143",
+   "title": "A desktop window's content is a rounded sheet in its frame",
+   "what": "From 840 wide every part around .s4-app-body in a data-window app is one gray (surface-container) and the body a rounded sheet with a white page. Move .s4-doc-tabs out of .s4-app-body to right before it, as a child of .s4-app (left inside, the sheet's top corners are square). Delete app CSS that colors the title bar, rail, inspector or status bar, that draws lines between them, or that sets the window's grid rows (document tabs have a row of their own now: title bar, tabs, body, status bar). In an Electron or Tauri shell set the window's background to the frame's gray, #efefef and #1e1e1e on pure gray.",
+   "find": {
+    "text": [
+     "s4-doc-tabs",
+     "data-window",
+     "grid-(template-)?rows?",
+     "backgroundColor|theme_color"
+    ]
+   }
+  },
+  {
    "id": "3.0.0-empty-controls",
    "decision": "0143",
    "title": "Empty checkboxes and radios are pale, a chosen radio has a dot",
