@@ -961,6 +961,11 @@ if (!LOOK) {
     say([r.head, r.old].every((h) => h.size > r.row.size && h.size < r.title.size && h.weight >= 600 && h.weight > r.row.weight && h.color === r.row.color), `${m[0]}: a section's heading is ${r.head.size} at ${r.head.weight} over rows ${r.row.size} at ${r.row.weight}, in the same color, a plain h2 in a section head too (${r.old.size} at ${r.old.weight})`);
     await close();
   }
+  /* 10. the .min.css files shorten private names; one a script or a template uses, whole or put together ('--_w' + n), must stay */
+  { const read = (p) => readFileSync(join(root, p), 'utf8'), names = (s) => new Set(s.match(/--_[a-zA-Z][\w-]*/g) || []), src = names(read('components/orion.css')), min = names(read('components/orion.min.css'));
+    const js = read('components/orion.js'), used = names(js + readdirSync(join(root, 'templates')).filter((f) => /\.html$/.test(f)).map((f) => read(join('templates', f))).join('\n'));
+    const starts = [...js.matchAll(/(--_[\w-]*)['"`]\s*\+/g)].map((m) => m[1]), lost = [...src].filter((n) => !min.has(n) && (used.has(n) || starts.some((s) => n.startsWith(s))));
+    say(!lost.length && min.size < src.size && starts.length > 0, `private names are short in orion.min.css (${src.size} to ${min.size} written out), and none a script or a template uses is lost${lost.length ? ': ' + lost.join(', ') : ''}`); }
 }
 
 await browser.close(); server.close();
