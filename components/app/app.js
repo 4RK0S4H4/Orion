@@ -187,8 +187,8 @@
     requestAnimationFrame(function () {
       var r = el.getBoundingClientRect(), t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2), b = t && t.closest('.s4-fab, .s4-selection-bar, .s4-toolbar'), p = el;
       if (!b || b.contains(el)) return;
-      while ((p = p.parentElement) && !(p.scrollHeight > p.clientHeight && /auto|scroll/.test(getComputedStyle(p).overflowY)));
-      (p || document.scrollingElement).scrollBy({ top: r.bottom - b.getBoundingClientRect().top + 8, behavior: 'instant' });
+    while ((p = p.parentElement) && !(p.scrollHeight > p.clientHeight && /auto|scroll/.test(getComputedStyle(p).overflowY)));
+    (p || document.scrollingElement).scrollBy({ top: r.bottom - b.getBoundingClientRect().top + 8, behavior: 'instant' });
     });
   });
   S4.register('app', '.s4-app', function (app) {
@@ -202,19 +202,19 @@
     /* start with only the current destination's view visible */
     var cur = app.querySelector('.s4-nav-item[aria-current="page"][data-view]');
     var list = views(app);
-      /* the view an address without a # means: the current destination as written, else the first view, also when the app starts on a
-         deep link (Back past it goes there) */
-      var home = app._s4home = cur ? cur.dataset.view : list.length ? list[0].dataset.view : '';
+    /* the view an address without a # means: the current destination as written, else the first view, also when the app starts on a
+       deep link (Back past it goes there) */
+    var home = app._s4home = cur ? cur.dataset.view : list.length ? list[0].dataset.view : '';
     /* deep links: #name in the URL opens that view (reload, shared links); the nav follows */
-      var hash = decodeURIComponent(location.hash.slice(1)).split('/')[0];   /* #view or #view/page/id (page.js) */
-      if (hash && find(app, hash)) {
+    var hash = decodeURIComponent(location.hash.slice(1)).split('/')[0];   /* #view or #view/page/id (page.js) */
+    if (hash && find(app, hash)) {
       app.querySelectorAll('.s4-nav-item[data-view]').forEach(function (x) {
         if (x.dataset.view === hash) x.setAttribute('aria-current', 'page'); else x.removeAttribute('aria-current');
       });
-        var t = find(app, hash).dataset.title;
+      var t = find(app, hash).dataset.title;
       var bar = app.querySelector('.s4-top-app-bar .s4-app-bar-title');
       if (t && bar) S4.transition.swap(bar, t);
-        home = hash;
+      home = hash;
     }
     list.forEach(function (v) { v.hidden = v.dataset.view !== home; });
     if (list.length) current(app, home);
@@ -227,10 +227,10 @@
     app.addEventListener('s4-change', function (e) {
       var nav = e.target;
       if (!nav.matches || !nav.matches('.s4-nav-bar, .s4-nav-rail') || !e.detail || !e.detail.item) return;
-        var view = e.detail.item.dataset.view, now = base(app), i = e.detail.index;
-        mirror(app, nav, i);
-        /* from the side you are heading: after or before the item of the view you are on */
-        if (view) show(app, view, [].findIndex.call(nav.querySelectorAll('.s4-nav-item'), function (x) { return now && x.dataset.view === now.dataset.view; }) > i ? -1 : 1);
+      var view = e.detail.item.dataset.view, now = base(app), i = e.detail.index;
+      mirror(app, nav, i);
+      /* from the side you are heading: after or before the item of the view you are on */
+      if (view) show(app, view, [].findIndex.call(nav.querySelectorAll('.s4-nav-item'), function (x) { return now && x.dataset.view === now.dataset.view; }) > i ? -1 : 1);
     });
   });
 })();

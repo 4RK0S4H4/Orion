@@ -30,7 +30,7 @@
     defs.push(d);
     if (init) sel.split(/,\s*(?![^(]*\))/).forEach(function (part) {
       var m = part.split(/[\s>+~]+(?![^([]*[)\]])/).pop().match(/^[\w-]*\.([\w-]+)/), hit = { d: d, sel: part, all: m && part === '.' + m[1] };
-      if (m) (byClass[m[1]] = byClass[m[1]] || []).push(hit); else attrs.push(hit);
+      if (m && /^s4-/.test(m[1])) (byClass[m[1]] = byClass[m[1]] || []).push(hit); else attrs.push(hit);   /* an app's own class is asked for by its selector */
       (part.match(/\[data-[\w-]+/g) || []).forEach(function (a) { if (WATCH.indexOf(a = a.slice(1)) < 0) WATCH.push(a); });
     });
     cache = {}; if (ready) { observe(); run([document], d); }

@@ -162,7 +162,7 @@
     var k = function (s) { return S4.desktop ? '<kbd class="s4-kbd">' + S4.desktop.format(s) + '</kbd>' : ''; };
     menu.innerHTML = '<button class="s4-menu-item" type="button" data-value="close"><span class="s4-menu-item-text">Close</span>' + k('mod+w') + '</button>' +
       '<button class="s4-menu-item" type="button" data-value="others"><span class="s4-menu-item-text">Close Others</span></button>' +
-        '<button class="s4-menu-item" type="button" data-value="right"><span class="s4-menu-item-text">Close to the Right</span></button>' +
+      '<button class="s4-menu-item" type="button" data-value="right"><span class="s4-menu-item-text">Close to the Right</span></button>' +
       '<hr class="s4-menu-divider">' +
       '<button class="s4-menu-item" type="button" data-value="left"><span class="s4-menu-item-text">Move Left</span>' + k('mod+shift+pageup') + '</button>' +
       '<button class="s4-menu-item" type="button" data-value="later"><span class="s4-menu-item-text">Move Right</span>' + k('mod+shift+pagedown') + '</button>';

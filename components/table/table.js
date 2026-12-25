@@ -1322,15 +1322,15 @@ S4.register('table', 'table.s4-table', function (table) {
   /* selecting several (decision 0078): the shared model, keyed by the row itself (rows keep their identity when sorted);
      the checkboxes are the data. One Tab stop for the rows (the grid pattern): arrows move, Right reaches the row's controls. */
   var rows = function () { return boxes().map(function (b) { return b.closest('tr'); }); };
-  var multi = !!all();
+  var multi = !!all(), turned = null;
   var sel = multi && S4.util.multiselect({
     count: function () { return rows().length; },
     key: function (i) { return rows()[i]; },
     index: function (tr) { return rows().indexOf(tr); },
-    read: selected,
+    read: function () { return boxes().filter(function (b) { return b.checked !== (b === turned); }).map(function (b) { return b.closest('tr'); }); },
     focus: function (i) { var tr = rows()[i]; if (tr) rove(tr, true); return i; },
     page: function () { var w = table.closest('.s4-table-wrap'), r = table.tBodies[0] && table.tBodies[0].rows[0]; return w && r ? Math.max(1, Math.floor(w.clientHeight / (r.offsetHeight || 52)) - 1) : 10; },
-    apply: function (added, removed) { var set = function (on) { return function (tr) { var x = tr.querySelector('[data-check] input[type="checkbox"]'); if (x) x.checked = on; paint(tr); }; }; added.forEach(set(true)); removed.forEach(set(false)); syncAll(); },
+    apply: function (added, removed) { var set = function (on) { return function (tr) { var x = tr.querySelector('[data-check] input[type="checkbox"]'); if (x && x.checked !== on) x.checked = on; paint(tr); }; }; added.forEach(set(true)); removed.forEach(set(false)); syncAll(); },
     changed: function (d) { S4.util.emit(table, 's4-change', { type: 'select', rows: selected(), count: selected().length, added: d.added, removed: d.removed, why: d.why }); }
   });
   function paint(tr) { var b = tr.querySelector('[data-check] input[type="checkbox"]'); tr.setAttribute('aria-selected', String(!!(b && b.checked))); }
@@ -1354,8 +1354,11 @@ S4.register('table', 'table.s4-table', function (table) {
       if (table._s4data || e.s4Handled) return;   /* s4Handled: a cell the copy pack copied (decision 0099) */
       var tr = e.target.closest('tbody tr'), i = rows().indexOf(tr); if (i < 0) return;
       var box = e.target.closest('[data-check] input[type="checkbox"]');
-        if (box) { var on = box.checked; box.checked = !on;   /* as it was: the model reads the boxes, and a box already turned was no change (no event, no aria-selected, no mixed header) */
-          box.focus({ preventScroll: true }); if (e.shiftKey) sel.extend(i, e.ctrlKey || e.metaKey, 'range'); else sel.toggle(i, on, 'toggle'); rove(tr); return; }   /* focus: as the other model's (GitHub #18) */
+      if (box) {
+        turned = box;   /* the browser turned it before the click came: the model reads it as it was, or nothing has changed (no event, no aria-selected, no mixed header) */
+        box.focus({ preventScroll: true }); if (e.shiftKey) sel.extend(i, e.ctrlKey || e.metaKey, 'range'); else sel.toggle(i, box.checked, 'toggle'); turned = null;
+        if (box.checked !== sel.selected.has(tr)) { box.checked = !box.checked; syncAll(); }   /* Shift on a box already in the range: it stays picked */
+        rove(tr); return; }   /* focus: as the other model's (GitHub #18) */
       if (e.target.closest(INTERACTIVE)) return;
       e.s4Handled = true;
       if (pointer === 'touch' || pointer === 'pen') { if (selected().length || e.shiftKey || e.ctrlKey || e.metaKey) sel.click(e, i, 'toggle'); else { e.s4Handled = false; return; } }

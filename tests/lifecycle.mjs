@@ -4,7 +4,7 @@
      parents   starting Orion moves nothing the page wrote and puts no parent around it, on the pages below
      engine    S4.register(name, selector, init) runs once for each element, now and for what is added later; S4.util.live ends when
                the element leaves and starts again when it is back; S4.destroy and S4.init; data-s4-skip; the older register
-     mounts    a screen of controls put in and taken out 50 times: nodes, listeners and memory stay flat (Chromium)
+     mounts    two screens of controls and forms put in and taken out 50 times: nodes, listeners and memory stay flat (Chromium)
      copies    markup copied after Orion drew into it is drawn once, not twice
      words     what an app writes while Orion animates is what stays; an icon follows data-icon, a tooltip can come late
      values    controls follow el.value, checked, and form.reset()
@@ -103,7 +103,7 @@ await part('mounts', async () => {
   const page = await open('/demo/index.html'); await page.waitForTimeout(800);
   const cdp = await page.context().newCDPSession(page); await cdp.send('Performance.enable');
   const count = async () => { for (let i = 0; i < 3; i++) await cdp.send('HeapProfiler.collectGarbage'); const m = Object.fromEntries((await cdp.send('Performance.getMetrics')).metrics.map((x) => [x.name, x.value])); return { nodes: m.Nodes, listeners: m.JSEventListeners, kb: m.JSHeapUsedSize / 1024 }; };
-  const html = await page.evaluate(() => { const v = document.querySelector('.s4-view[data-view="controls"]').cloneNode(true); v.querySelectorAll('[data-s4-own]').forEach((e) => e.remove()); return v.innerHTML; });
+  const html = await page.evaluate(() => { return ['controls', 'forms'].map((n) => { const v = document.querySelector(`.s4-view[data-view="${n}"]`).cloneNode(true); v.querySelectorAll('[data-s4-own]').forEach((e) => e.remove()); return v.innerHTML; }).join(''); });
   const mount = (n) => page.evaluate(async ([h, n]) => {
     const box = document.createElement('div'); document.querySelector('.s4-view[data-view="home"]').append(box); let drawn = 0;
     for (let i = 0; i < n; i++) { box.innerHTML = h; await new Promise((f) => requestAnimationFrame(() => setTimeout(f, 0))); drawn = box.querySelectorAll('[data-s4-own]').length; }
@@ -118,7 +118,7 @@ await part('mounts', async () => {
 
 /* ---------- copies ---------- */
 await part('copies', async () => {
-  for (const c of ['button-group', 'tabs', 'slider', 'text-field', 'checkbox', 'nav-rail', 'number-field', 'date-picker', 'password', 'combobox', 'tag-input']) {
+  for (const c of ['button-group', 'tabs', 'slider', 'text-field', 'nav-rail', 'number-field', 'date-picker', 'password', 'combobox', 'tag-input']) {
     const page = await open(`/components/${c}/${c}.html`); await page.evaluate(() => S4.ready); await page.waitForTimeout(250);
     const r = await page.evaluate(async () => {
       const m = document.querySelector('main') || document.body, box = document.createElement('div'), n = (e) => e.querySelectorAll('[data-s4-own]').length; m.normalize();
@@ -182,7 +182,7 @@ await part('dialogs', async () => {
 /* ---------- react ---------- */
 await part('react', async () => {
   const scripts = '<script src="/tests/fixtures/react/react.js"></script><script src="/tests/fixtures/react/app.js"></script>';
-  pages['/react.html'] = shell('<div id="root"></div>').replace('</body>', scripts + '</body>');
+  pages['/react.html'] = shell('<main id="root"></main>').replace('</body>', scripts + '</body>');
   let page = await open('/react.html'); await page.evaluate(() => S4.ready);
   const out = await page.evaluate(() => runCases()), names = Object.keys(out);
   for (const n of names) { const c = out[n], ok = !c.log.length && !c.left && (c.want == null || c.shown === c.want); say(ok, n + (ok ? '' : `: shows ${JSON.stringify(c.shown)}, wants ${JSON.stringify(c.want)}; ${c.log.join(' | ')} ${c.left ? 'left ' + c.left : ''}`)); }

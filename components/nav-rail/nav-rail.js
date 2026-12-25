@@ -16,7 +16,7 @@ S4.register('nav-rail', '.s4-nav-rail', function (rail) {
   function sync() {
     if (!toggle) return;
     var open = rail.hasAttribute('data-expanded');
-      toggle.setAttribute('aria-expanded', open);
+    toggle.setAttribute('aria-expanded', open);
     var label = open ? toggle.dataset.labelCollapse : toggle.dataset.labelExpand;
     if (label) toggle.setAttribute('aria-label', label);
   }
@@ -38,7 +38,7 @@ S4.register('nav-rail', '.s4-nav-rail', function (rail) {
   function settle() { clearTimeout(moving); moving = null; rail.removeAttribute('data-s4-moving'); }
   /* the fallback for a lost transitionend: wait while the width is still on its way (or held, as the scrubber does) */
   function check() {
-      if (rail.getAnimations().some(function (a) { return /^(width|inline-size)$/.test(a.transitionProperty) && a.playState !== 'finished'; })) moving = setTimeout(check, 200); else settle();
+    if (rail.getAnimations().some(function (a) { return /^(width|inline-size)$/.test(a.transitionProperty) && a.playState !== 'finished'; })) moving = setTimeout(check, 200); else settle();
   }
   /* hold() goes on before data-expanded flips, so no style is worked out in neither state (round 0067); the observer
      covers an app that flips data-expanded itself. */
@@ -57,7 +57,7 @@ S4.register('nav-rail', '.s4-nav-rail', function (rail) {
   }
   var flipping = false;
   new MutationObserver(function () {
-      titles();
+    titles();
     if (flipping) { flipping = false; return; }
     hold();
   }).observe(rail, { attributes: true, attributeFilter: ['data-expanded'] });
@@ -70,13 +70,13 @@ S4.register('nav-rail', '.s4-nav-rail', function (rail) {
      (or a rail that starts with data-expanded and no data-expand) keeps the rail as the page wrote it. */
   /* an app may set its rail's default once (base/defaults.css): data-rail="expanded | collapsed | auto" on <html>,
      .s4-app or a container. A rail's own data-expand or data-expanded still wins. */
-    var own = rail.dataset.expand || rail.hasAttribute('data-expanded'), host = !own && rail.closest('[data-rail]');
-    var appRail = host && host.getAttribute('data-rail');
+  var own = rail.dataset.expand || rail.hasAttribute('data-expanded'), host = !own && rail.closest('[data-rail]');
+  var appRail = host && host.getAttribute('data-rail');
   /* decision 0063: a page whose app holds a board (.s4-board) starts with the rail collapsed, so the lanes get the width */
   var boardApp = rail.closest('.s4-app');
-    if (!appRail && !own && boardApp && boardApp.querySelector('.s4-board')) appRail = 'collapsed';
+  if (!appRail && !own && boardApp && boardApp.querySelector('.s4-board')) appRail = 'collapsed';
   if (appRail === 'expanded') { rail.setAttribute('data-expanded', ''); sync(); }
-    var auto = rail.dataset.expand === 'auto' || (!own && !rail.hasAttribute('data-expanded') && appRail !== 'collapsed');
+  var auto = rail.dataset.expand === 'auto' || (!own && !rail.hasAttribute('data-expanded') && appRail !== 'collapsed');
   if (auto && window.ResizeObserver) {
     var host = rail.closest('.s4-app') || document.documentElement;
     S4.util.live(rail, function (signal) {
@@ -97,7 +97,7 @@ S4.register('nav-rail', '.s4-nav-rail', function (rail) {
       S4.util.emit(rail, 's4-toggle', { expanded: rail.hasAttribute('data-expanded') });
       return;
     }
-      S4.navPill.pick(rail, e);
+    S4.navPill.pick(rail, e);
   });
   sync();
 

@@ -5,14 +5,14 @@
 S4.register('nav-bar', '.s4-nav-bar', function (bar) {
   S4.navPill(bar);
   bar.addEventListener('click', function (e) {
-      S4.navPill.pick(bar, e);
+    S4.navPill.pick(bar, e);
   });
 });
 
 /* S4.navPill(container): adds the sliding highlight to a nav bar or a rail's item list. It covers the current item's icon
    and label, follows layout changes (the rail expanding) without animating, and slides + resizes when aria-current moves.
-   It carries copies of the items, so a label changes where it is covered (0114, 0112). pick(nav, event) is the click on an item of
-   a bar or a rail: it becomes the current one and the nav says so. */
+ It carries copies of the items, so a label changes where it is covered (0114, 0112). pick(nav, event) is the click on an item of
+ a bar or a rail: it becomes the current one and the nav says so. */
 S4.navPill = function (box) {
   if (!box || box.querySelector(':scope > .s4-nav-pill')) return;
   var pill = box.insertBefore(S4.util.own(document.createElement('span')), box.firstChild);

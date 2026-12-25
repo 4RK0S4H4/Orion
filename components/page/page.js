@@ -189,15 +189,15 @@
     }
     K.follow(app);
     if (d < s.stack.length) popTo(app, d);
-    top = s.stack[s.stack.length - 1];
-    if (e.name && !same()) {
-      if (d === s.stack.length && !(top && top.el === find(app, e.name))) popTo(app, d - 1);
-      if (!open(app, e.name, { id: e.id, title: e.title, silent: true })) address(app);
+  top = s.stack[s.stack.length - 1];
+  if (e.name && !same()) {
+    if (d === s.stack.length && !(top && top.el === find(app, e.name))) popTo(app, d - 1);
+    if (!open(app, e.name, { id: e.id, title: e.title, silent: true })) address(app);
     }
-    if (q) q.n = K.stage(app).n;
+  if (q) q.n = K.stage(app).n;
   }
-  window.addEventListener('popstate', function () {
-    document.querySelectorAll('.s4-app').forEach(function (app) { if (app._s4pages || app.querySelector('.s4-subpage')) sync(app); });
+window.addEventListener('popstate', function () {
+  document.querySelectorAll('.s4-app').forEach(function (app) { if (app._s4pages || app.querySelector('.s4-subpage')) sync(app); });
   });
 
   S4.register('page', '.s4-app', function (app) {
@@ -217,8 +217,8 @@
     /* a link straight to a page: #view/page/id */
     var parts = decodeURIComponent(location.hash.slice(1)).split('/');
     if (parts[1] && find(app, parts[1])) {
-        if (!(history.state || {}).s4page) history.replaceState(null, '', '#' + parts[0]);
-        if (!open(app, parts[1], { id: parts[2] || '', instant: true })) address(app);
+      if (!(history.state || {}).s4page) history.replaceState(null, '', '#' + parts[0]);
+      if (!open(app, parts[1], { id: parts[2] || '', instant: true })) address(app);
     }
   });
 })();

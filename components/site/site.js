@@ -175,12 +175,12 @@
 
   /* ---------- on this page ---------- */
   S4.register('site-toc', '.s4-toc', function (toc) {
-    var links = S4.util.all(toc, 'a[href^="#"]').filter(goal);
+  var links = S4.util.all(toc, 'a[href^="#"]').filter(goal);
     if (!links.length) return;
     function look() {
-      var line = (parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0) + 8, current = links[0];
-      links.forEach(function (a) { var t = goal(a); if (t && t.getBoundingClientRect().top <= line) current = a; });
-      if (innerHeight + scrollY >= document.documentElement.scrollHeight - 2) current = links[links.length - 1];
+    var line = (parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0) + 8, current = links[0];
+    links.forEach(function (a) { var t = goal(a); if (t && t.getBoundingClientRect().top <= line) current = a; });
+    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 2) current = links[links.length - 1];
       return function () { mark(links, current); };
     }
     S4.util.live(toc, function (signal) { follow(look, signal); });
