@@ -28,7 +28,7 @@
      round 153 (decision 0143, the look of 3.0) an app's white cards on a soft page and a website's white page, and every surface on
              it a step from what it lies on, light, dark, Mono, seeded and with solid glass.
    Usage: node tests/regress.mjs [--browser=chromium|webkit] [--from=151|153 (skips the rounds before it)] [--root=dir (another copy of Orion)] */
-import { readFileSync, existsSync, statSync } from 'node:fs';
+import { readdirSync, readFileSync, existsSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';

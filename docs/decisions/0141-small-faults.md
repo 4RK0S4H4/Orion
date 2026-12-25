@@ -21,9 +21,14 @@ highlight, the address and the focus agree.
 - `S4.app.go` writes the address at once, not through the link's own click a moment later, and also for a view with no
   navigation item (in an app whose navigation has links to `#view`).
 - A click on the highlighted item shows its view when a script had put another one up.
+- **No dead step in the history** (GitHub #59). Another item opened on the page that is already open takes that page's place in the
+  history, as it does on screen, and so does a page opened by a reload on it: one Back, or one click on the current destination,
+  returns to the view. The items passed through are not steps of Back. If the page has a detail of its own open (`S4.pages.sub`), the
+  detail closes first and Back comes to the page's earlier item.
 
 **Proof.** `tests/navigate.mjs`: the steps of both issues and random sequences of clicks, calls and Back, 0 to 300 ms
-apart, with and without reduced motion, on a rail, in a desktop window and on a phone.
+apart, with items opened in a row, reloads and Forward, with and without reduced motion, on a rail, in a desktop window and on a
+phone. A run that ends on a page then leaves it by one Back, Forward and one click on the destination.
 
 ## 2. Questions and fields: red means danger, nothing else
 

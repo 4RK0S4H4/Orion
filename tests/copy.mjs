@@ -54,6 +54,21 @@ const esc = await p.evaluate(() => ({
 expect(esc.tsv === 'a\t"b\tc"\t"say ""hi"""\n"line\nbreak"\t\t\n=1+1\t x \t42', 'TSV quotes a cell with a tab, a line break or a quote, doubles quotes, keeps the rest as is', esc.tsv);
 expect(esc.html === '<table><tbody><tr><td>&lt;b&gt;&amp;&lt;/b&gt;</td><td>two<br>lines</td><td>&quot;q&quot;</td></tr></tbody></table>', 'HTML escapes &, <, >, " and turns a line break into <br>', esc.html);
 
+console.log('1b. a long value breaks between its parts, never inside a sign that HTML escapes (GitHub #58)');
+{
+  const vals = ['Halden & Son Inv. HF-12345678', 'a<b>c-12345678&copy=1234567890', "\"Q&A\"-1234567890#it's-12345678901", 'tag#1234567890&&next=<1234567890>', '\u{1F9FE}-1234567890\u{1F469}\u200D\u{1F4BB}/1234567890', 'https://x.example/a_b?c=d&e=f#1234567890'];
+  const got = await p.evaluate(async (vals) => {
+    const host = document.body.appendChild(document.createElement('div')); host.id = 'esc58';
+    host.innerHTML = vals.map(() => '<button class="s4-copy" type="button"><span class="s4-copy-label">Value</span><span class="s4-copy-value"></span></button>').join('');
+    const vs = [...host.querySelectorAll('.s4-copy-value')]; vals.forEach((v, i) => { vs[i].textContent = v; }); S4.init(host);
+    const read = () => vs.map((v) => ({ text: v.textContent, breaks: v.querySelectorAll('wbr').length, other: v.querySelectorAll(':not(wbr)').length }));
+    const wired = read(); vals.forEach((v, i) => { vs[i].textContent = 'x'; vs[i].textContent = v; }); await new Promise((r) => setTimeout(r, 50));   /* and when the app writes it later */
+    return { wired, later: read() };
+  }, vals);
+  for (const k of ['wired', 'later']) vals.forEach((v, i) => expect(got[k][i].text === v && got[k][i].breaks > 0 && !got[k][i].other, `${k}: ${v} is shown as written, with places to break`, got[k][i]));
+  for (let i = 0; i < vals.length; i++) { await p.click(`#esc58 .s4-copy >> nth=${i}`); await settle(); expect((await clip())['text/plain'] === vals[i], `and copied as written: ${vals[i]}`, await clip()); }
+  await p.evaluate(() => document.getElementById('esc58').remove());
+}
 console.log('2. what reaches the clipboard');
 await p.click('#shipment .s4-copy >> nth=0'); await settle();
 expect((await clip())['text/plain'] === 'A-20418-77', 'a copy box copies its value');

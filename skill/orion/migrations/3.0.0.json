@@ -22,10 +22,22 @@
    "id": "3.0.0-last-call-wins",
    "decision": "0141",
    "title": "Navigation: the last call wins",
-   "what": "S4.app.go and S4.pages.open may follow each other at once: the later one wins, and the view, title, highlight, address and focus agree when it settles. S4.app.go now writes #view at once, also for a view with no navigation item. Delete waits, timers and repeated calls an app added around them.",
+   "what": "S4.app.go and S4.pages.open may follow each other at once: the later one wins, and the view, title, highlight, address and focus agree when it settles. S4.app.go now writes #view at once, also for a view with no navigation item. Delete waits, timers and repeated calls an app added around them. Another item opened on the page that is already open now replaces that page's history step (GitHub #59): one Back returns to the view, not to the item before. Delete an app's own history.pushState wrapper that turned such a push into a replace; S4.pages.open again for each item is all it takes.",
    "find": {
     "text": [
-     "S4\\.app\\.go|S4\\.pages\\.(open|back|home)"
+     "S4\\.app\\.go|S4\\.pages\\.(open|back|home)",
+     "history\\.pushState"
+    ]
+   }
+  },
+  {
+   "id": "3.0.0-copy-escapes",
+   "decision": "0141",
+   "title": "Copy boxes: the value goes back in one element",
+   "what": "A long value with &, <, > or quotes is shown and copied as written (GitHub #58). Delete workarounds: a second span around such a value inside .s4-copy-value, or a data-copy-value added only to copy it right. Put the plain value in .s4-copy-value.",
+   "find": {
+    "text": [
+     "s4-copy-value[^>]*>\\s*<span"
     ]
    }
   },
@@ -180,6 +192,8 @@
   48,
   49,
   50,
-  51
+  51,
+  58,
+  59
  ]
 }

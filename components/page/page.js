@@ -35,13 +35,13 @@
   }
   /* the top app bar and the app follow the stack */
   function chrome(app) {
-    var s = st(app), top = s.stack[s.stack.length - 1], k = backButton(app);
-    var t = bar(app) && bar(app).querySelector('.s4-app-bar-title');
-    if (s.stack.length) app.dataset.sub = String(s.stack.length); else delete app.dataset.sub;
+    var s = st(app), top = s.stack[s.stack.length - 1], k = backButton(app), t = bar(app) && bar(app).querySelector('.s4-app-bar-title');
+    if (s.stack.length) app.dataset.sub = s.stack.length; else delete app.dataset.sub;
     if (k) k.hidden = !top;
     if (t) {
-      if (top) { keep(app); say(t, top.title || s.base); }
-      else if (s.base != null) { say(t, s.base); s.base = null; }
+      if (top) keep(app);
+      if (s.base != null) say(t, top && top.title || s.base);
+      if (!top) s.base = null;
     }
   }
   /* written at once, over any words still cross-fading in the bar */
@@ -79,9 +79,7 @@
   /* back where you were: focus the opener if it is still there and visible, else the view, never <body> */
   function refocus(app, entry, to) {
     var el = entry.opener;
-    if (el && el.isConnected && !el.closest('[hidden]') && el.getClientRects().length) {
-      if (!el.matches(FOCUSABLE)) el = el.querySelector(FOCUSABLE) || null;
-    } else el = null;
+    el = el && el.getClientRects().length ? el.matches(FOCUSABLE) ? el : el.querySelector(FOCUSABLE) : null;
     if (!el && entry.openerId && to) el = to.querySelector('[data-page-id="' + entry.openerId.replace(/"/g, '') + '"]');
     if (!el) { el = to || shown(app); if (el && !el.hasAttribute('tabindex')) el.setAttribute('tabindex', '-1'); }
     if (el) el.focus({ preventScroll: true });
@@ -93,32 +91,33 @@
     var page = find(app, name); if (!page) return false;
     var s = st(app), k = K.stage(app), from = shown(app), id = opts.id == null ? '' : String(opts.id);
     if (from === page && page.dataset.pageId === id) { if (s.asked) s.asked.n = 0; return true; }   /* asked for again after a Back still on its way: it stays */
-    var prev = from === page ? s.stack[s.stack.length - 1] : null;
-    var entry = { el: page, from: prev ? prev.from : from, title: opts.title || page.dataset.title || '', id: id, scroll: prev ? prev.scroll : k.aim && k.due ? k.y : K.scroller(app).scrollTop, name: page.dataset.page,
+    for (var prev = null; from === page && (prev = s.stack.pop()) && !prev.el;) leave(app, prev);   /* what the page had open inside it closes first */
+    var entry = { el: page, from: prev ? prev.from : from, id: id, scroll: prev ? prev.scroll : k.aim && k.due ? k.y : K.scroller(app).scrollTop, name: page.dataset.page,
       opener: prev ? prev.opener : opener(app, from, opts.from), openerId: prev ? prev.openerId : id };
     var oldId = page.dataset.pageId;
-    if (from === page) s.stack.pop();
     s.stack.push(entry);
     page.dataset.pageId = id;
     /* the page's own s4-open handler fills it from the id, and may refuse (preventDefault): an id that is not there opens nothing,
        and the URL stays where it was instead of naming a page that does not exist (decision 0076) */
     if (!page.dispatchEvent(new CustomEvent('s4-open', { bubbles: true, cancelable: true, detail: { id: id, from: opts.from || null } }))) {
-      s.stack.pop(); if (prev) s.stack.push(prev);
+      s.stack.pop(); if (prev) s.stack.push(prev); chrome(app);
       if (oldId == null) delete page.dataset.pageId; else page.dataset.pageId = oldId;
       return false;
     }
-    if (!opts.title && page.dataset.title) entry.title = page.dataset.title;   /* the s4-open handler may have set data-title */
+    entry.title = opts.title || page.dataset.title || '';   /* the s4-open handler may have set data-title */
     keep(app);
     if (!opts.silent || !history.state) address(app, !opts.silent);
     var swap = function () { chrome(app); if (!page.hasAttribute('tabindex')) page.setAttribute('tabindex', '-1'); Promise.resolve().then(function () { page.focus({ preventScroll: true }); }); };
     K.turn(app, page, opts.instant || from === page ? 0 : 1, { swap: swap, along: along(app, s.stack.length === 1) });
     return true;
   }
-  /* the address of what is on screen. A page's entry knows how many entries (up) lie between it and its view */
+  /* the address of what is on screen. A page's entry knows how many entries (up) lie between it and its view. An entry already as
+     deep as the stack is this page's own: another item, or the page after a reload, takes its place, so no step is dead (GitHub #59) */
   function address(app, push) {
-    var s = st(app), e = s.stack[s.stack.length - 1], now = history.state || {}, v = viewName(app);
-    if (!e || !e.el) { if (location.hash.slice(1) !== v && (location.hash || v !== app._s4home)) history.replaceState(null, '', '#' + v); return; }
-    if (push && s.stack.length === 1 && !now.s4page && v && (location.hash.slice(1) || app._s4home) !== v) history.replaceState(null, '', '#' + v);   /* Back from the page comes to its own view */
+    var s = st(app), e = s.stack[s.stack.length - 1], now = history.state || {}, v = viewName(app), off = (location.hash.slice(1) || app._s4home || '') !== v;
+    push = push && !(now.s4page >= s.stack.length);
+    if (!e || !e.el) { if (off) history.replaceState(null, '', '#' + v); return; }
+    if (push && s.stack.length === 1 && !now.s4page && v && off) history.replaceState(null, '', '#' + v);   /* Back from the page comes to its own view */
     history[push ? 'pushState' : 'replaceState']({ s4page: s.stack.length, up: push ? (s.stack.length > 1 || now.name ? now.up || now.s4page || 0 : 0) + 1 : now.up, name: e.name, id: e.id, title: e.title }, '', '#' + [v, e.name].concat(e.id ? [encodeURIComponent(e.id)] : []).join('/'));
   }
   /* something that swaps its own content (the split on a phone) borrows the chrome and the Back gesture */
@@ -220,8 +219,8 @@
       /* a link straight to a page: #view/page/id */
       var parts = decodeURIComponent(location.hash.slice(1)).split('/');
       if (parts[1] && find(app, parts[1])) {
-        history.replaceState(null, '', '#' + parts[0]);
-        open(app, parts[1], { id: parts[2] || '', instant: true });
+        if (!(history.state || {}).s4page) history.replaceState(null, '', '#' + parts[0]);
+        if (!open(app, parts[1], { id: parts[2] || '', instant: true })) address(app);
       }
     });
   });
