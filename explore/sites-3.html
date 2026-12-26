@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sites That Can Be Anything</title>
+<link rel="stylesheet" href="../components/orion.css">
+<link id="rv-css" rel="stylesheet" href="lib/review.css">
+<style>
+/* The quiz around the previews: layout only (decision 0048). Looks come from Orion; the drafts live in sites/sites.css, inside the frames. */
+body { margin: 0; background: var(--md-sys-color-surface); color: var(--md-sys-color-on-surface); }
+.lab { max-inline-size: var(--s4-layout-content-wide, 1200px); margin: 0 auto; padding: var(--s4-space-10) var(--s4-space-3) var(--s4-space-10); display: flex; flex-direction: column; gap: var(--s4-space-16); }
+.lab h1, .lab h2, .lab p, .lab figure { margin: 0; }
+.lab-intro { display: flex; flex-direction: column; gap: var(--s4-space-3); max-inline-size: 60ch; padding-inline: var(--s4-space-1); }
+.lab-intro p, .lab-sec > p { color: var(--md-sys-color-on-surface-variant); }
+.lab-sec { display: flex; flex-direction: column; gap: var(--s4-space-1); min-inline-size: 0; }
+.lab-sec > :is(p, h2) { max-inline-size: 60ch; padding-inline: var(--s4-space-1); }
+.lab-sec > h2 { margin-block-end: var(--s4-space-1); }
+.lab-sec > .rv-group { --rv-min: 300px; margin-block-start: var(--s4-space-4); }
+.rv-card { min-inline-size: 0; }
+.rv-card > .rv-head { position: relative; grid-template-columns: auto minmax(0, 1fr); align-items: start; }
+.rv-card .rv-badge { display: none; }   /* the radio and the card's tone say it; the words get the room */
+.rv-card .rv-titles > :is(.rv-tags, b) { padding-inline-end: var(--s4-space-10); }
+.rv-card .rv-head > .s4-radio { margin: calc(-1 * var(--s4-space-2)) calc(-1 * var(--s4-space-2)) 0; }
+.sl-big { position: absolute; inset-block-start: calc(-1 * var(--s4-space-2)); inset-inline-end: calc(-1 * var(--s4-space-2)); }
+.sl-cost { margin-block-start: var(--s4-space-1); }
+.sl-cost b { font-size: inherit; line-height: inherit; }
+/* a phone: a frame 390 wide, scaled to the room it has */
+.rv-preview.sl-preview { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; gap: var(--s4-space-3); margin: 0 calc(-1 * var(--s4-space-2)) calc(-1 * var(--s4-space-2)); background: none; }
+.rv-preview.sl-preview::before { content: none; }
+.sl-phone { position: relative; inline-size: 100%; max-inline-size: 390px; margin-inline: auto; aspect-ratio: 390 / var(--sl-h, 780); overflow: hidden; border-radius: var(--sl-r, var(--md-sys-shape-corner-extra-large)); background: var(--md-sys-color-surface-container-high); isolation: isolate; }
+.sl-frame { position: absolute; inset-block-start: 0; left: 0; inline-size: 390px; block-size: calc(var(--sl-h, 780) * 1px); border: 0; transform: scale(var(--sl-k, 0.4)); transform-origin: 0 0; opacity: 0; transition: opacity var(--s4-motion-state); }
+.sl-frame[data-ready] { opacity: 1; }
+.sl-open { position: absolute; inset: 0; display: block; inline-size: 100%; padding: 0; border: 0; border-radius: inherit; background: none; cursor: zoom-in; -webkit-tap-highlight-color: transparent; }
+.sl-open:focus-visible { outline: var(--s4-focus-ring-width) solid var(--s4-focus-ring-color); outline-offset: calc(-1 * var(--s4-focus-ring-width)); }
+/* six small phones on one tone */
+.sl-six { display: grid; gap: var(--s4-space-2); padding: var(--s4-space-2); }
+.sl-three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s4-space-2); --sl-r: var(--md-sys-shape-corner-medium); }
+.sl-four { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s4-space-5) var(--s4-space-3); margin-block-start: var(--s4-space-5); }
+.sl-fig { display: flex; flex-direction: column; gap: var(--s4-space-2); min-inline-size: 0; }
+.sl-fig > figcaption { padding-inline: var(--s4-space-1); }
+/* a phone you scroll or tap in place sits in a slim case, so a white site shows where it ends */
+.sl-case { inline-size: 100%; max-inline-size: calc(390px + 2 * var(--s4-space-1)); margin-inline: auto; padding: var(--s4-space-1); border-radius: var(--md-sys-shape-corner-extra-large); background: var(--md-sys-color-surface-container-highest); --sl-r: calc(var(--md-sys-shape-corner-extra-large) - var(--s4-space-1)); }
+.sl-drag { padding-inline: var(--s4-space-2); }
+@media (min-width: 840px) { .sl-four { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+/* Your Answers and the scrubber step aside where they would cover a phone */
+.rv-fab.s4-fab, .rv.rv-scrub { transition: opacity var(--s4-motion-state), visibility var(--s4-motion-state); }
+.rv-fab.s4-fab[data-away], .rv.rv-scrub[data-away] { opacity: 0; visibility: hidden; }
+/* the viewer: the site above, its controls under the thumb */
+.sl-viewer.s4-dialog { inset: 0; inline-size: 100vw; max-inline-size: none; block-size: 100dvh; max-block-size: none; margin: 0; padding: 0; border-radius: 0; background: var(--md-sys-color-surface); backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: none; overflow: hidden; }
+.sl-viewer.s4-dialog[open] { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 0; }
+.sl-stage { position: relative; inline-size: min(100%, 430px); margin-inline: auto; overflow: hidden; }
+.sl-stage .sl-frame { inset: 0; inline-size: 100%; block-size: 100%; transform: none; }
+.sl-bar { display: flex; flex-direction: column; gap: var(--s4-space-2); padding: var(--s4-space-2) var(--s4-space-4) calc(var(--s4-space-3) + env(safe-area-inset-bottom, 0px)); background: var(--md-sys-color-surface); }
+.sl-bar-row { display: flex; align-items: center; gap: var(--s4-space-2); inline-size: 100%; max-inline-size: 430px; margin-inline: auto; }
+.sl-vt { flex: 1; min-inline-size: 0; margin: 0; font-size: var(--md-sys-typescale-title-medium-size); line-height: var(--md-sys-typescale-title-medium-line-height); font-weight: var(--md-sys-typescale-emphasized-title-medium-weight, 600); }
+.sl-groupbox { flex: 1; min-inline-size: 0; }
+@media (min-width: 600px) { .lab { padding-inline: var(--s4-space-6); } }
+</style>
+</head>
+<body>
+<script src="lib/scrub.js"></script>
+<main class="lab">
+  <header class="lab-intro">
+    <h1 class="s4-headline-large">Sites That Can Be Anything</h1>
+    <p class="s4-body-large">Today every Orion website looks like a sibling of the last one. Five choices decide how far they may go from 3.0 on.</p>
+    <p class="s4-body-large">Tap a card to pick it. Tap a phone to open the site full size and scroll it. Copy your answers at the end.</p>
+  </header>
+
+  <section class="lab-sec" aria-labelledby="q-four">
+    <h2 class="s4-headline-small" id="q-four">Four Sites, All Orion</h2>
+    <p class="s4-body-large">What the recommended answers allow. Same buttons, same glass bar, same proven contrast underneath. The names are invented and the pictures were made for this page.</p>
+    <div class="sl-four" id="sl-four"></div>
+  </section>
+
+  <section class="lab-sec" aria-labelledby="q-open">
+    <h2 class="s4-headline-small" id="q-open">1. How a Site Opens</h2>
+    <p class="s4-body-large">The first screen a new site starts from. A site can still choose one of the others.</p>
+    <div class="rv-group" id="g-open"></div>
+  </section>
+  <section class="lab-sec" aria-labelledby="q-edge">
+    <h2 class="s4-headline-small" id="q-edge">2. What May Touch the Edge of the Screen</h2>
+    <p class="s4-body-large">Big pictures and blocks of color, further down the page.</p>
+    <div class="rv-group" id="g-edge"></div>
+  </section>
+  <section class="lab-sec" aria-labelledby="q-follow">
+    <h2 class="s4-headline-small" id="q-follow">3. What Moves as You Scroll</h2>
+    <p class="s4-body-large">Scroll inside each phone, or drag the slider under it to go slowly and stop anywhere. You always scroll at your own speed, and with Reduce Motion on nothing moves.</p>
+    <div class="rv-group" id="g-follow"></div>
+  </section>
+  <section class="lab-sec" aria-labelledby="q-change">
+    <h2 class="s4-headline-small" id="q-change">4. From Page to Page</h2>
+    <p class="s4-body-large">Tap a stool, then All Colors to go back. The Freeze bar below lets you stop the change halfway.</p>
+    <div class="rv-group" id="g-change"></div>
+  </section>
+  <section class="lab-sec" aria-labelledby="q-reach">
+    <h2 class="s4-headline-small" id="q-reach">5. How Far a Brand May Go</h2>
+    <p class="s4-body-large">The same three businesses, each time: how they open, and further down the page.</p>
+    <div class="rv-group" id="g-reach"></div>
+  </section>
+</main>
+<footer></footer>
+<script src="../components/assets/icons.js"></script>
+<script src="../components/orion.js"></script>
+<script src="lib/questions.js"></script>
+<script src="lib/review.js"></script>
+<script src="lib/sites-lab.js"></script>
+</body>
+</html>
