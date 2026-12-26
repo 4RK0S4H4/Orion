@@ -28,6 +28,8 @@
   S4.snackbar = function (o) {
     o = typeof o === 'string' ? { text: o } : (o || {});
     var ae = document.activeElement, opener = ae !== document.body && !ae.closest('.s4-snackbar-host') ? ae : null;
+    /* an Undo is a step of the page's history too, when it keeps one (S4.undo, decision 0146): the key and the button take the same one back */
+    if (o.action === 'Undo' && o.onAction && !o.step && S4.undo) o.step = S4.undo.note({ label: o.text, undo: o.onAction, redo: o.redo, el: opener });
     if (current) { if (current.o.action) waiting.push(current.o); current.dismiss(true); }
     offset();
     var el = document.createElement('div'); el.className = 's4-snackbar';
@@ -37,7 +39,7 @@
     if (o.action) {
       var a = document.createElement('button'); a.type = 'button'; a.className = 's4-button s4-snackbar-action'; a.dataset.variant = 'text'; a.textContent = o.action;
       a.addEventListener('click', function () {
-        if (o.onAction) o.onAction();
+        if (o.step) S4.undo(o.step); else if (o.onAction) o.onAction();
         api.dismiss(true);
         /* the one under it is undoable now */
         var next = waiting.pop(); if (next) S4.snackbar(next);
@@ -71,4 +73,11 @@
     return api;
   };
   window.addEventListener('resize', function () { if (current) offset(); });
+  /* taken back by the key: its snackbar has nothing left to offer */
+  document.addEventListener('s4-undo', function (e) {
+    var gone = function (o) { return o.step && !S4.undo.holds(o.step); };
+    if (e.detail.type === 'add') return;
+    waiting = waiting.filter(function (o) { return !gone(o); });
+    if (current && gone(current.o)) current.dismiss();
+  });
 })();

@@ -52,6 +52,8 @@
     var typing = e.target && e.target.matches && e.target.matches('input, textarea, select, [contenteditable=""], [contenteditable="true"]');
     var mod = apple ? e.metaKey : e.ctrlKey, key = (e.key || '').toLowerCase();
     if (key === ',') key = 'comma'; if (key === ' ') key = 'space';
+    /* a text field someone is typing in keeps its own undo (decision 0146); one whose undo is the app's says data-undo="app" */
+    if (typing && mod && (key === 'z' || key === 'y') && !e.target.closest('[data-undo="app"]')) return;
     var els = document.querySelectorAll('[data-shortcut]');
     for (var i = 0; i < els.length; i++) {
       var el = els[i], c = parse(el.dataset.shortcut);
