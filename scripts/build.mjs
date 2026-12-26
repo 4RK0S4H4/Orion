@@ -47,7 +47,7 @@ const cssRepo = banner('stylesheet') + inlineCss(comp).join('\n');
 const cssSkill = banner('stylesheet') + inlineCss(comp, '.').join('\n');
 
 /* ---------- JS ---------- */
-const jsOrder = ['core/core.js', 'core/select.js', 'motion/motion.js'];   /* core/select.js: the selection model (decision 0078), core pack, not the site bundle */
+const jsOrder = ['core/core.js', 'core/select.js', 'core/undo.js', 'motion/motion.js'];   /* core/select.js: the selection model (decision 0078), core pack, not the site bundle */
 for (const rel of imports) {
   const dir = rel.split('/')[0];
   for (const js of [`${dir}/${dir}.js`, rel.replace(/\.css$/, '.js')]) if (existsSync(join(comp, js)) && !jsOrder.includes(js)) jsOrder.push(js);
@@ -121,6 +121,7 @@ const PACKS = {
   direct: ['direct', 'board'],
   inputs: ['date-picker', 'combobox', 'tag-input', 'upload', 'color-field', 'number-field', 'code-field', 'time-field', 'rating', 'password', 'inline-edit', 'jump-pill', 'media-overlay', 'fast-index', 'picture'],
   sitekit: ['site'],
+  cells: ['cells'],   /* decision 0146: a data table worked in cell by cell (data-cells): the keyboard, values parsed or refused, paste, fill */
   copy: ['copy'],   /* decision 0099: copy boxes, a field's Copy, Copy All, batches, generated text, tables that copy */
   fit: ['fit'],   /* decision 0109: pieces laid out by their box (data-adapt cards and description lists, data-wide-only) */
   imagecolor: ['image-color'],   /* decision 0108: color from a picture (S4.theme.fromImage, .s4-image-color) */
@@ -132,7 +133,7 @@ const PACKS = {
 /* a file two packs both need ships in each of them (decision 0140: the selection bar of a table and of a list): the same
    rules in the same layer, so a page that links both reads them twice to no effect, and its script marks each bar it has; a class of it asks for a pack only when neither is there */
 const PACK_SHARED = { 'direct/selection-bar.css': ['data', 'direct'], 'direct/selection-bar.js': ['data', 'direct'] };
-const PACK_NEEDS = { desktop: ['commands'] };   /* a pack whose script calls another pack's: a page that links it links that one too */
+const PACK_NEEDS = { desktop: ['commands'], cells: ['data'] };   /* a pack whose script calls another pack's: a page that links it links that one too */
 /* the attributes that switch a pack's behaviour on (a page that writes one needs the pack); the build fails if a pack no longer knows one */
 const PACK_ATTRS = {
   data: ['data-column-menu', 'data-pin', 'data-virtual', 'data-filter-panel', 'data-filter-views', 'data-row-expand', 'data-row-actions', 'data-facet', 'data-today', 'data-marks', 'data-table-columns'],
@@ -141,6 +142,7 @@ const PACK_ATTRS = {
   direct: ['data-reorder', 'data-selectable', 'data-swipe', 'data-select-item', 'data-lane-add'],
   inputs: ['data-fallback'],
   sitekit: ['data-site-panel'],
+  cells: ['data-cells'],
   copy: ['data-copy', 'data-copy-all', 'data-copy-cells', 'data-copy-range', 'data-copy-rows', 'data-copy-selection', 'data-copy-new', 'data-generate'],
   fit: ['data-adapt', 'data-wide-only'],
   imagecolor: ['data-image-pick'],

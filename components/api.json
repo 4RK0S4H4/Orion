@@ -1816,6 +1816,8 @@
   "inter-site.woff2",
   "inter-variable.woff2",
   "m3color.js",
+  "orion.cells.min.css",
+  "orion.cells.min.js",
   "orion.charts.min.css",
   "orion.charts.min.js",
   "orion.code.min.css",
@@ -1855,6 +1857,7 @@
   "packs.json"
  ],
  "packs": [
+  "cells",
   "charts",
   "code",
   "commands",

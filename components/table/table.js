@@ -420,7 +420,7 @@
     if (table._s4mo) table._s4mo.disconnect();
     this.c = S4.tableColumns(table);
     this.c.texts = function (field) { var col = self.c.col(field), f = formatter(col.th.getAttribute('data-format')); return self.view.map(function (i) { return f(self.rows[i][field]); }); };
-    this.c.shown = function (field) { var c = self.c.col(field), f = self.opts.cell && self.opts.cell[field]; return f && !c.th.hasAttribute('data-edit') ? self.view.map(function (i) { return f(self.rows[i][field], self.rows[i]); }) : null; };
+    this.c.shown = function (field) { var c = self.c.col(field), f = self.opts.cell && self.opts.cell[field]; return f && !self.input(c) ? self.view.map(function (i) { return f(self.rows[i][field], self.rows[i]); }) : null; };
     this.c.onChange = function () { self.known = {}; self.sure = false; self.ask(true); };
     this.c.onLayout = function () { if (self.edgeKey !== self.c.edgeKey) { self.edgeKey = self.c.edgeKey; if (self.loaded) self.ask(true); } self.schedule(); };
     this.idKey = this.opts.id || 'id';
@@ -450,6 +450,7 @@
     this.bar = table.getAttribute('data-selection-bar') && document.querySelector(table.getAttribute('data-selection-bar'));
     if (!table.hasAttribute('role')) table.setAttribute('role', 'grid');   /* the grid pattern (decision 0065): one Tab stop, arrows move */
     if (this.multi()) { table.setAttribute('aria-multiselectable', 'true'); table.setAttribute('data-s4-multiselect', ''); }
+    if (table.hasAttribute('data-cells')) { if (S4.cells) S4.cells(this); else console.warn('Orion: data-cells needs the cells pack (orion.cells.min.js) before the table is made'); }   /* decision 0146 */
     this.wire();
     this.columnMenus();
     this.headKeys();
@@ -461,6 +462,7 @@
   Data.prototype = {
     spacer: function () { var tr = document.createElement('tr'); tr.className = 's4-table-spacer'; tr.setAttribute('aria-hidden', 'true'); tr.innerHTML = '<td colspan="99"></td>'; return tr; },
     id: function (row, i) { return row[this.idKey] != null ? String(row[this.idKey]) : String(i); },
+    input: function (c) { return c.th.hasAttribute('data-edit') && !this.cellAttrs; },   /* its cells are real inputs, not what cell() draws */
     fields: function () { return this.c.cols.filter(function (c) { return c.kind === 'field'; }); },
     /* first widths from the data itself (a sample of it), never from whichever rows happen to be drawn */
     size: function () {
@@ -469,10 +471,11 @@
       this.c.cols.forEach(function (c) {
         if (c.width) return;
         if (c.kind !== 'field') { c.width = 52; return; }
-        var f = formatter(c.th.getAttribute('data-format')), edit = c.th.hasAttribute('data-edit'), custom = !edit && self.opts.cell && self.opts.cell[c.field];
+        var f = formatter(c.th.getAttribute('data-format')), edit = self.input(c), custom = !edit && self.opts.cell && self.opts.cell[c.field];
         var data = custom ? drawnWidth(self.table, c.th, sample.map(function (r) { return custom(r[c.field], r); })) - pad : textWidth(sample.map(function (r) { return f(r[c.field]); }), self.table) + (edit ? 16 : 0);
         var touch = window.matchMedia && matchMedia('(hover: none)').matches;
         var head = textWidth([c.label], c.th) + (c.th.hasAttribute('aria-sort') ? 24 : 0) + (touch && self.table.hasAttribute('data-column-menu') ? 36 : 0);
+        var agg = c.th.getAttribute('data-total'); if (agg && AGG[agg]) head = Math.max(head, textWidth([formatter(agg === 'count' ? 'integer' : c.th.getAttribute('data-format'))(AGG[agg](self.rows.map(function (r) { return r[c.field]; }))).replace(/\d/g, '0')], c.th));   /* the total (tabular figures, all as wide as a 0) is the widest figure of its column (it was cut: “$672,4…”) */
         c.width = Math.round(Math.min(320, Math.max(self.c.min(c), data, head) + pad));
       });
       this.c.measured = true; this.sized = true;
@@ -702,7 +705,7 @@
       if (this.multi()) tr.setAttribute('aria-selected', String(this.selected.has(id)));
       var name = this.name(row), cells = [];
       for (var k = 0; k < vis.length; k++) cells.push(this.cell(vis[k], row, id, name));
-      tr.innerHTML = cells.join('');
+      tr.innerHTML = cells.join(''); tr._s4c = cells;
       if (this.opts.row) this.opts.row(tr, row);
       /* one Tab stop for the whole table (the current row): what is inside a row is reached with the arrow keys */
       tr.querySelectorAll('a[href], button, input, select, textarea, [tabindex]:not([tabindex="-1"])').forEach(function (x) { x.tabIndex = -1; });
@@ -731,9 +734,9 @@
       if (c.kind === 'expand') { var open = this.expanded.has(id); return '<td data-row-expand data-label=""' + pin + '><button type="button" class="s4-icon-button s4-table-expand" data-size="xs" tabindex="-1" aria-expanded="' + open + '" aria-controls="' + this.detailId(id) + '" aria-label="Details for ' + esc(name) + '">' + icon('chevron-down') + '</button></td>'; }
       if (c.kind === 'actions') return '<td data-row-actions data-label=""' + pin + '><button type="button" class="s4-icon-button s4-table-row-menu" data-size="xs" tabindex="-1" aria-haspopup="menu" aria-expanded="false"' + (this.menu ? ' aria-controls="' + this.menu.id + '"' : '') + ' aria-label="Actions for ' + esc(name) + '">' + icon('more-vert') + '</button></td>';
       var v = row[c.field], th = c.th, cls = isNum(th) ? ' class="s4-num"' : '';
-      var attrs = cls + pin + ' data-label="' + esc(c.label) + '"' + (th.hasAttribute('data-primary') ? ' data-primary' : '') + (th.hasAttribute('data-wrap') ? ' data-wrap' : '');
+      var attrs = cls + pin + ' data-label="' + esc(c.label) + '"' + (th.hasAttribute('data-primary') ? ' data-primary' : '') + (th.hasAttribute('data-wrap') ? ' data-wrap' : '') + (this.cellAttrs ? this.cellAttrs(c) : '');
       var edit = th.getAttribute('data-edit');
-      if (edit != null) {
+      if (edit != null && !this.cellAttrs) {
         var shown = edit === 'number' ? (v == null ? '' : String(v)) : (v == null ? '' : String(v));
         return '<td' + attrs + ' data-edit tabindex="-1"><input class="s4-table-input" tabindex="-1" autocomplete="off"' + (edit === 'number' ? ' inputmode="decimal"' : '') + ' aria-label="' + esc(c.label + ', ' + name) + '" value="' + esc(shown) + '"></td>';
       }
@@ -950,28 +953,37 @@
       var tr = this.items.length ? (this.reveal(n), this.row(n)) : null;
       if (tr) { this.current = n; this.roving(); tr.focus({ preventScroll: true }); } else if (this.wrap && !this.wrap.contains(document.activeElement)) { S4.util.land(); }
     },
+    /* what was typed or pasted, as a value: { value }, or { refuse: 'the words that say why' }. The app's own reader for a column
+       (options.parse[field](text, row) -> a value, or { refuse: 'Needs a time, like 07:42' }) comes first */
+    read: function (c, raw, row) {
+      var own = this.opts.parse && this.opts.parse[c.field], th = c.th, no = function (why) { return { refuse: c.label + ' ' + why }; };
+      if (raw === '' && th.hasAttribute('data-required')) return no('can’t be empty');
+      if (own) { var v = own(raw, row); return v && v.refuse ? v : { value: v }; }
+      if (th.getAttribute('data-edit') !== 'number') return { value: raw };
+      if (raw === '') return { value: null };
+      var n = parseNumber(raw), min = th.getAttribute('data-min'), max = th.getAttribute('data-max');
+      if (isNaN(n)) return no('needs a number');
+      if (th.getAttribute('data-format') === 'integer' && n % 1) return no('needs a whole number');
+      if (min !== null && n < +min) return no('can’t be less than ' + min);
+      if (max !== null && n > +max) return no('can’t be more than ' + max);
+      return { value: n };
+    },
     commit: function (input) {
       var td = input.closest('td'), tr = td.closest('tr'), it = this.items[+tr.dataset.n]; if (!it) return;
       var c = this.c.visible()[td.cellIndex], row = this.rows[it.i], id = this.id(row, it.i), before = row[c.field];
-      var raw = input.value.trim(), num = c.th.getAttribute('data-edit') === 'number', val = raw;
-      if (num) {
-        var n = parseNumber(raw), min = c.th.getAttribute('data-min'), max = c.th.getAttribute('data-max'), why =
-          isNaN(n) ? (raw ? 'needs a number' : 'can’t be empty') : c.th.getAttribute('data-format') === 'integer' && n % 1 ? 'needs a whole number' :
-          min !== null && n < +min ? 'can’t be less than ' + min : max !== null && n > +max ? 'can’t be more than ' + max : '';
-        if (raw === '' && !c.th.hasAttribute('data-required')) val = null;
-        else if (why) {
-          /* a refusal is shown (decision 0076): the field says so to a screen reader, the old value comes back, a message says why */
-          input.value = before == null ? '' : String(before); input.setAttribute('aria-invalid', 'true');
-          S4.snackbar(c.label + ' ' + why + (raw ? '. “' + raw + '” was not saved.' : '.'));
-          return;
-        } else val = n;
+      var raw = input.value.trim(); if (raw === String(before == null ? '' : before).trim()) return;
+      var got = this.read(c, raw, row), val = got.value;
+      if (got.refuse) {
+        /* a refusal is shown (decision 0076): the field says so to a screen reader, the old value comes back, a message says why */
+        input.value = before == null ? '' : String(before); input.setAttribute('aria-invalid', 'true');
+        S4.snackbar(got.refuse + (raw ? '. “' + raw + '” was not saved.' : /[.!?]$/.test(got.refuse) ? '' : '.'));
+        return;
       }
       if (String(val == null ? '' : val) === String(before == null ? '' : before)) return;
-      if (!num && !raw && c.th.hasAttribute('data-required')) { input.value = before; S4.snackbar(c.label + ' can’t be empty'); return; }
       var self = this, patch = {}; patch[c.field] = val;
-      this.update(id, patch);
-      S4.util.emit(this.table, 's4-change', { type: 'edit', id: id, field: c.field, value: val, previous: before, row: row });
-      S4.snackbar({ text: c.label + ' changed', action: 'Undo', onAction: function () { var p = {}; p[c.field] = before; self.update(id, p); S4.util.emit(self.table, 's4-change', { type: 'edit', id: id, field: c.field, value: before, previous: val, row: row, undo: true }); } });
+      var put = function (to, was, undo) { return function () { patch[c.field] = to; self.update(id, patch); S4.util.emit(self.table, 's4-change', { type: 'edit', id: id, field: c.field, value: to, previous: was, row: row, undo: undo }); }; };
+      put(val, before)();
+      S4.snackbar({ text: c.label + ' changed', action: 'Undo', onAction: put(before, val, true), redo: put(val, before) });
     },
     /* ---------- events ---------- */
     wire: function () {
@@ -1361,6 +1373,7 @@ S4.register('table', 'table.s4-table', function (table) {
     table.setAttribute('role', 'grid'); table.setAttribute('aria-multiselectable', 'true'); table.setAttribute('data-s4-multiselect', '');
     if (!table.hasAttribute('aria-description')) table.setAttribute('aria-description', 'Up and Down move between rows, Right reaches a row\'s controls. Space selects a row; Shift with Up, Down, Home, End or a click selects a range; Ctrl with a click adds or removes one; Ctrl+A selects every row; Escape clears.');
     var setup = function () {
+      if (table._s4data) return;   /* a data table made before this ran keeps its own Tab stop */
       var list = rows(), cur = list.filter(function (r) { return r.tabIndex === 0 && r.hasAttribute('data-s4-rove'); })[0] || list[0];
       list.forEach(function (r) { r.setAttribute('data-s4-rove', ''); paint(r); controls(r).forEach(function (x) { x.tabIndex = -1; }); });
       if (cur) rove(cur);
@@ -1386,7 +1399,7 @@ S4.register('table', 'table.s4-table', function (table) {
       var tr = e.target.closest('tbody tr[tabindex]'); if (table._s4data || !tr || rows().indexOf(tr) < 0 || e.target.closest(INTERACTIVE)) return;
       activate(tr, e);
     });
-    table.addEventListener('focusin', function (e) { var tr = e.target.closest && e.target.closest('tbody tr'); if (tr && rows().indexOf(tr) >= 0) rove(tr); });
+    table.addEventListener('focusin', function (e) { var tr = e.target.closest && e.target.closest('tbody tr'); if (tr && !table._s4data && rows().indexOf(tr) >= 0) rove(tr); });
     table.addEventListener('keydown', function (e) {
       if (table._s4data) return;
       var a = document.activeElement, tr = a && a.closest && a.closest('tbody tr'), i = rows().indexOf(tr); if (i < 0) return;

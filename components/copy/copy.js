@@ -200,6 +200,7 @@
      below where there is no room), with a check, one at a time; it leaves with the fill after 1.5s (the tooltip's own) */
   var INTERACTIVE = 'a, button, input, select, textarea, label, summary, [contenteditable], [data-check], [data-row-expand], [data-row-actions]';
   function wireTable(table) {
+    if (table.hasAttribute('data-cells')) return;   /* the cells pack copies cells, blocks and selected rows itself (decision 0146) */
     table.setAttribute('data-s4-copies', ''); table.parentNode.setAttribute('data-s4-copy-host', '');   /* where its shapes go: a stack of its own (copy.css; a mark, not :has(), so no restyle looks for it, GitHub #34) */
     var cells = table.hasAttribute('data-copy-cells') || table.hasAttribute('data-copy-range'), ranges = table.hasAttribute('data-copy-range');
     var data = function () { return table._s4data; };

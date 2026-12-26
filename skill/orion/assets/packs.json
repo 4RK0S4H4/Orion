@@ -2,6 +2,9 @@
  "needs": {
   "desktop": [
    "commands"
+  ],
+  "cells": [
+   "data"
   ]
  },
  "shared": {
@@ -436,6 +439,22 @@
     "data-site-panel"
    ],
    "names": []
+  },
+  "cells": {
+   "classes": [
+    "s4-cell-handle",
+    "s4-cell-input",
+    "s4-cell-note",
+    "s4-cell-paste"
+   ],
+   "attrs": [
+    "data-cells"
+   ],
+   "names": [
+    "cells",
+    "cells.parse",
+    "undo.on"
+   ]
   },
   "copy": {
    "classes": [

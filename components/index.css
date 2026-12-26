@@ -46,6 +46,7 @@
 @import url("stepper/stepper.css");
 @import url("table/table.css");
 @import url("table/table-edges.css");
+@import url("cells/cells.css");
 @import url("filter/filter.css");
 @import url("stat/stat.css");
 @import url("chart/chart.css");

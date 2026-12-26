@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cells · Orion</title>
+<link rel="stylesheet" href="../index.css">
+<link rel="stylesheet" href="../_example/example.css">
+</head>
+<body>
+<header class="ex-bar"><h1><a href="../">Components</a> / Cells</h1></header>
+<main class="ex-main">
+  <p>A data table that is worked in from the keyboard. Click a cell and use the arrow keys. In Glaze, Kiln, Weight, Fired and Price, type to change a value: Enter saves and moves down, Tab moves to the next cell, Escape puts it back. Shift with the arrows selects a block; copy it, paste one from a spreadsheet, or fill it down with Ctrl+D or the dot at its corner. Ctrl+Z undoes any of it.</p>
+
+  <section class="ex-sec">
+    <h2>5,000 Pieces</h2>
+    <p>Fired takes a time: try 25:00, and the words that say why stay on the cell. Weight takes 1 to 40.</p>
+    <div class="s4-table-wrap" style="max-block-size: 560px">
+      <table class="s4-table" id="pieces" data-cells data-multiselect data-resizable data-key="ref-pieces">
+        <caption>Kiln Log</caption>
+        <thead><tr>
+          <th scope="col" data-check><label class="s4-checkbox"><input type="checkbox" aria-label="Select All Pieces"><span class="s4-checkbox-box"></span></label></th>
+          <th scope="col" data-field="piece" data-primary data-pin aria-sort="none"><button class="s4-table-sort" type="button">Piece<span class="s4-icon" data-icon="chevron-down"></span></button></th>
+          <th scope="col" data-field="glaze" data-edit aria-sort="none"><button class="s4-table-sort" type="button">Glaze<span class="s4-icon" data-icon="chevron-down"></span></button></th>
+          <th scope="col" data-field="kiln" data-edit data-required aria-sort="none"><button class="s4-table-sort" type="button">Kiln<span class="s4-icon" data-icon="chevron-down"></span></button></th>
+          <th scope="col" data-field="weight" data-edit="number" data-min="1" data-max="40" aria-sort="none" class="num"><button class="s4-table-sort" type="button">Weight<span class="s4-icon" data-icon="chevron-down"></span></button></th>
+          <th scope="col" data-field="fired" data-edit aria-sort="none" class="num"><button class="s4-table-sort" type="button">Fired<span class="s4-icon" data-icon="chevron-down"></span></button></th>
+          <th scope="col" data-field="price" data-edit="number" data-format="currency:USD" aria-sort="none" class="num" data-total="sum"><button class="s4-table-sort" type="button">Price<span class="s4-icon" data-icon="chevron-down"></span></button></th>
+          <th scope="col" data-field="state">State</th>
+        </tr></thead>
+      </table>
+    </div>
+    <div class="ex-row">
+      <button class="s4-button" data-variant="tonal" data-color="neutral" id="undo" type="button">Undo</button>
+      <button class="s4-button" data-variant="tonal" data-color="neutral" id="redo" type="button">Redo</button>
+      <button class="s4-button" data-variant="tonal" data-color="neutral" id="fill" type="button">Fill Down</button>
+      <button class="s4-button" data-variant="tonal" data-color="neutral" id="paste" type="button">Paste a Block</button>
+    </div>
+    <p class="ex-note" id="cells-out" role="status">Nothing changed yet.</p>
+  </section>
+  <p class="ex-foot">Source: <code>components/cells/</code> · Solar icons by 480 Design (CC BY 4.0)</p>
+</main>
+<script src="../assets/icons.js"></script>
+<script src="../orion.js"></script>
+<script src="../_example/example.js"></script>
+<script>
+  (function () {
+    var seed = 20261224, rnd = function () { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; }, pick = function (a) { return a[Math.floor(rnd() * a.length)]; };
+    var FORM = ['Tall Vase', 'Soup Bowl', 'Salt Jar', 'Tea Bowl', 'Pitcher', 'Serving Plate', 'Bud Vase', 'Covered Jar'], GLAZE = ['Tenmoku', 'Celadon', 'Ash White', 'Chun Blue', 'Iron Red', 'Shino', 'Matte Slate'];
+    var rows = [], two = function (n) { return String(n).padStart(2, '0'); };
+    for (var i = 1; i <= 5000; i++) { var m = 360 + Math.floor(rnd() * 720); rows.push({ id: 'p' + i, piece: pick(FORM) + ' ' + String(i).padStart(4, '0'), glaze: pick(GLAZE), kiln: 'Kiln ' + (1 + Math.floor(rnd() * 6)), weight: 1 + Math.floor(rnd() * 300) / 10, fired: m, price: 18 + Math.floor(rnd() * 24000) / 100, state: pick(['Ready', 'Cooling', 'Sold']) }); }
+    var clock = function (m) { return m == null ? '' : two(Math.floor(m / 60)) + ':' + two(m % 60); };
+    var t = window.pieces = S4.table(document.getElementById('pieces'), {
+      noun: 'piece', nouns: 'pieces',
+      cell: { fired: function (v) { return '<span class="s4-num">' + clock(v) + '</span>'; }, state: function (v) { return '<span class="s4-status"' + (v === 'Ready' ? ' data-tone="tertiary"' : '') + '>' + v + '</span>'; } },
+      /* what a time column takes: 07:42, 7:42, 742 */
+      parse: { fired: function (text) { var m = /^(\d{1,2}):?(\d{2})$/.exec(text); return !text ? null : !m || +m[1] > 23 || +m[2] > 59 ? { refuse: 'Needs a time, like 07:42' } : +m[1] * 60 + +m[2]; } },
+      text: { fired: function (v) { return clock(v); } }
+    }).setRows(rows);
+    var out = document.getElementById('cells-out');
+    document.getElementById('pieces').addEventListener('s4-change', function (e) {
+      var d = e.detail; if (d.type !== 'edit') return;
+      out.textContent = { type: 'Typed', clear: 'Emptied', paste: 'Pasted', fill: 'Filled', set: 'Set', undo: 'Undone', redo: 'Done again' }[d.why] + ': ' + d.changes.length + (d.changes.length === 1 ? ' cell' : ' cells');
+    });
+    document.getElementById('undo').addEventListener('click', function () { S4.undo(); });
+    document.getElementById('redo').addEventListener('click', function () { S4.undo.redo(); });
+    document.getElementById('fill').addEventListener('click', function () { t.fill(); });
+    /* three rows from a spreadsheet, with a time that is no time and a weight past the limit */
+    document.getElementById('paste').addEventListener('click', function () { t.paste('Celadon\tKiln 2\t12.5\t09:15\t$42.00\nShino\tKiln 9\t88\t10:20\t$35.50\nChun Blue\tKiln 4\t7\t26:10\t$61.00'); });
+  })();
+</script>
+</body>
+</html>
