@@ -121,11 +121,11 @@
       var y = 'translateY(' + opts.pulled + 'px)';
       return settle(el, [track(el, M.animate(el, [{ transform: y, opacity: 1 }, { transform: 'translateY(' + (opts.pulled + travel(el, 8)) + 'px)', opacity: 0 }], 'fast-effects'))], true);
     }
-    /* what fades in behind the glass: a menu's items in turn, else the surface's children (loose text wrapped once) */
+    /* what fades in behind the glass: a menu's items in turn, else the surface's children; a surface that holds loose text fades whole (nothing is wrapped: decision 0138) */
     list = el.querySelectorAll(':scope > :is(.s4-menu-item, .s4-menu-label, .s4-menu-divider, hr)');
     var step = list.length ? 25 : 0;
     if (!step) {
-      el.childNodes.forEach(function (n) { if (n.nodeType === 3 && n.nodeValue.trim()) { var w = document.createElement('span'); el.insertBefore(w, n); w.appendChild(n); } });
+      if ([].some.call(el.childNodes, function (n) { return n.nodeType === 3 && n.nodeValue.trim(); })) { el._s4parts = null; hand(el, false); return fade(el, open); }
       list = el.children;
     }
     list = el._s4parts = [].slice.call(list);
@@ -315,7 +315,7 @@
     var t = timing(el, 'state'), off = !(v == null ? el.getClientRects().length : v) || !t.duration;
     if (el.classList.contains('s4-icon')) {
       var reg = window.S4_ICONS, old = el.querySelector('svg:not([data-s4-out])');
-      el.setAttribute('data-icon', to); el.dataset.s4Drawn = to;
+      el._s4icon = to; el.setAttribute('data-icon', to);
       el.querySelectorAll('[data-s4-out]').forEach(function (o) { o.remove(); });
       el.insertAdjacentHTML('beforeend', '<svg viewBox="' + reg.viewBox + '" aria-hidden="true" focusable="false">' + reg.icons[to] + '</svg>');
       if (old && off) old.remove();

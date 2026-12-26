@@ -12,19 +12,6 @@
     clearTimeout(liveT); live.textContent = ''; liveT = setTimeout(function () { live.textContent = text; }, 60);
   };
 
-  /* ---------- a value set by code ---------- */
-  /* it fires no event: fn runs (once, in a microtask) after el[prop] changes that way. The setter goes in front
-     of the one already there, so a framework that watches the same property keeps working */
-  S4.util.follow = function (el, fn, prop) {
-    var k = '_s4' + (prop = prop || 'value'), fns = el[k], q; if (fns) return fns.indexOf(fn) < 0 && fns.push(fn);
-    fns = el[k] = [fn];
-    var d = Object.getOwnPropertyDescriptor(el, prop) || Object.getOwnPropertyDescriptor(Object.getPrototypeOf(el), prop);
-    Object.defineProperty(el, prop, { configurable: true, enumerable: true, get: function () { return d.get.call(el); }, set: function (v) {
-      var was = d.get.call(el); d.set.call(el, v);
-      if (was !== d.get.call(el) && !q) q = Promise.resolve().then(function () { q = 0; fns.forEach(function (f) { f(); }); });
-    } });
-  };
-
   /* ---------- selecting several (decision 0078) ----------
      One selection model for every collection that selects several: data tables, static tables with a select column,
      multi-select listboxes and trees, and select-several lists. The collection keeps its own markup, focus and drawing;

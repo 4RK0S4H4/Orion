@@ -41,8 +41,12 @@ All notable changes to Orion are recorded here. The format follows [Keep a Chang
 
 - **A review lab, Orion 3.0: The Look** (round 147): seven questions that decide how plain Orion looks from 3.0 on, on real screens in light and dark, with a full-size view that flips between the options. Nothing in Orion changes yet.
 
+- **Orion works under React, Vue and other frameworks as it is** (round 148, decision 0138). A component that mounts is set up in the same frame, one that leaves lets go of everything, and controls follow the state. New: `S4.register(name, selector, init)`, `S4.util.live(el, fn(signal))`, `S4.destroy(el)`, and `<html data-s4-start="manual">` with `S4.start()` for a page a server wrote. `npm run test:lifecycle` proves it with a real React app.
+
 ### Changed
 
+- **Orion adds no parent around an app's markup** (round 148, decision 0138). Four wrappers it used to add are written in the markup: `.s4-table-wrap`, `.s4-tab-label`, `.s4-slider-head`, `.s4-tag-input-row`. The upgrade writes them into HTML files (`wraps.mjs`) and lists the scripts that make such markup.
+- **Setting up a screen costs a quarter of what it did** (round 148): 447 elements in 46 to 49 ms, not 207 to 215, and nothing is left when it goes; each time used to leave 651 nodes and 74 listeners.
 - **An app has white cards on a soft gray page** (round 153, decision 0143, the owner's answers to the Look lab, GitHub #41): cards, panes, lists, tables and the fields on the page are white, and in the dark they are one clear step off the black (#282828, 1.32:1; a filled card was 1.53:1 and a row 1.09:1). Websites keep the white page. Nothing to write; `S4.theme({ page: 'plain' })` gives an app the white page back, and a region of one. Tiles an app filled with `surface-container` straight on the page need `surface-container-low`.
 - **Where you are is the accent at full strength** (round 153, decision 0143): with a seed the nav bar's and rail's highlight is `primary`, its words the accent's own very light or very dark tone, 4.5:1 or more. The rail's action beside it is neutral on every view. In Mono the highlight stays the mid gray. Generate a fixed brand file again to get it.
 - **The row open beside its details is inverted** (round 153, decision 0143): dark in light mode, light in the dark, with its status, avatar and icons turned too. It is the picked `data-split-open` row of a list-detail split from 840 wide; rows that are only picked keep the quieter neutral.
@@ -71,6 +75,9 @@ All notable changes to Orion are recorded here. The format follows [Keep a Chang
 
 ### Fixed
 
+- **Controls show what a script sets** (round 148): a slider, a select, a date, a number, a table's checkboxes after `.value`, `.checked` or `form.reset()`; an icon after its `data-icon` changes; a tooltip added late.
+- **An open dialog or menu that is taken out of the page** no longer leaves the page unable to scroll and the focus nowhere (round 148).
+- **A filter made again hears its menus once** (round 148). Every filter that had been in the page before still answered, and could write the address and the saved views.
 - **A wide app no longer slides sideways as it loads** (round 152, decision 0144): from 1200 the rail opened from 72 to 240 after the first
   paint and pushed everything 168px over. Its width is kept free from the start. A page with a board should also write
   `data-rail="collapsed"` on `<html>` (the Kanban template does), or the lanes move once as its script starts.
@@ -86,6 +93,7 @@ All notable changes to Orion are recorded here. The format follows [Keep a Chang
 - **A data table no longer measures the rows it just wrote** (round 148, GitHub #55), so a scroll or a resize never makes the browser lay it out twice.
 - **The palette's first opening no longer styles the whole page on every frame** (round 148, GitHub #54): the scrollbar's fade sat on the same element as the text selection's color.
 - **Opening the palette, a menu or a dialog no longer fades scrollbars that aren't there** (round 148). Every layer under the pointer faded the scrollbar's paint, a restyle each on every frame. Now only what scrolls does; the first time the pointer comes to it, the bar is there at once. Ticking a table row styles 344 elements again, not 1,207.
+- **Clicking a row's own checkbox in a table written in the markup tells the app** (round 148): `s4-change` fires, the row is marked selected, and the header's checkbox shows the mixed state. The keys and a click on the row already did.
 - **Text an app writes while words cross-fade or numbers roll is kept** (round 148); the animation used to put its own back.
 - **One Back leaves a page, whichever items it showed** (decision 0141, GitHub #59). Opening a second or third item on a page that was already open added a step to the history each time, so Back, or a click on the current destination, did nothing or showed the earlier items first. A reload on a page left a dead step too. An item opened while the page had a detail open left a blank screen after Back.
 - **A copy box shows and copies "&", "<", ">" and quotes as written** (GitHub #58). A long value with one of them read "Halden &amp;amp; Son", and that is also what was copied unless the box had `data-copy-value`.

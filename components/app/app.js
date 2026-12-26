@@ -138,12 +138,13 @@
     var m = mainOf(app);
     if (!m || document.querySelector('.s4-skip-link')) return;
     if (!m.id) m.id = 's4-main';
-    var a = document.createElement('a');
+    var a = S4.util.own(document.createElement('a'));
     a.className = 's4-skip-link'; a.href = '#' + m.id; a.textContent = 'Skip to Content';
     a.setAttribute('data-s4-skip-link', '');
     /* the link never changes the address (an app's views and pages live in the hash): it moves the focus */
     a.addEventListener('click', function (e) { if (toMain(app)) e.preventDefault(); });
     document.body.insertBefore(a, document.body.firstChild);
+    return function () { a.remove(); };   /* it goes with its app */
   }
 
   /* the on-screen keyboard shortens the window (decision 0127): an app's bottom panel, nav bar and FAB stay above it on Android
@@ -188,47 +189,50 @@
     requestAnimationFrame(function () {
       var r = el.getBoundingClientRect(), t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2), b = t && t.closest('.s4-fab, .s4-selection-bar, .s4-toolbar'), p = el;
       if (!b || b.contains(el)) return;
-      while ((p = p.parentElement) && !(p.scrollHeight > p.clientHeight && /auto|scroll/.test(getComputedStyle(p).overflowY)));
-      (p || document.scrollingElement).scrollBy({ top: r.bottom - b.getBoundingClientRect().top + 8, behavior: 'instant' });
+    while ((p = p.parentElement) && !(p.scrollHeight > p.clientHeight && /auto|scroll/.test(getComputedStyle(p).overflowY)));
+    (p || document.scrollingElement).scrollBy({ top: r.bottom - b.getBoundingClientRect().top + 8, behavior: 'instant' });
     });
   });
-  S4.register('app', function (scope) {
-    S4.util.all(scope, '.s4-app').forEach(function (app) {
-      if (!S4.util.once(app, 'app')) return;
-      if (app === document.querySelector('.s4-app')) { skipLink(app); keyboard(); document.documentElement.toggleAttribute('data-s4-app', app.matches('body > :not([data-window])')); }   /* one shell per page has the skip link; <html> says that the page itself scrolls under its bars (app.css) */
-      /* start with only the current destination's view visible */
-      var cur = app.querySelector('.s4-nav-item[aria-current="page"][data-view]');
-      var list = views(app);
-      /* the view an address without a # means: the current destination as written, else the first view, also when the app starts on a
-         deep link (Back past it goes there) */
-      var home = app._s4home = cur ? cur.dataset.view : list.length ? list[0].dataset.view : '';
-      /* deep links: #name in the URL opens that view (reload, shared links); the nav follows */
-      var hash = decodeURIComponent(location.hash.slice(1)).split('/')[0];   /* #view or #view/page/id (page.js) */
-      if (hash && find(app, hash)) {
-        app.querySelectorAll('.s4-nav-item[data-view]').forEach(function (x) {
-          if (x.dataset.view === hash) x.setAttribute('aria-current', 'page'); else x.removeAttribute('aria-current');
-        });
-        var t = find(app, hash).dataset.title;
-        var bar = app.querySelector('.s4-top-app-bar .s4-app-bar-title');
-        if (t && bar) S4.transition.swap(bar, t);
-        home = hash;
-      }
-      list.forEach(function (v) { v.hidden = v.dataset.view !== home; });
-      if (list.length) current(app, home);
-      window.addEventListener('hashchange', function () { follow(app); });
-      /* the highlighted item was clicked and another view shows (a script put it there): its view comes back */
-      app.addEventListener('click', function (e) {
-        var x = !e.defaultPrevented && e.target.closest && e.target.closest('.s4-nav-item[aria-current="page"][data-view]'), v = x && base(app);
-        if (v && v.dataset.view !== x.dataset.view) show(app, x.dataset.view, 1);
+  S4.register('app', '.s4-app', function (app) {
+    if (app === document.querySelector('.s4-app')) {   /* one shell per page has the skip link; <html> says that the page itself scrolls under its bars (app.css) */
+      keyboard();
+      S4.util.live(app, function () {
+        var undo = skipLink(app), root = document.documentElement; root.toggleAttribute('data-s4-app', app.matches('body > :not([data-window])'));
+        return function () { root.removeAttribute('data-s4-app'); if (undo) undo(); };
       });
-      app.addEventListener('s4-change', function (e) {
-        var nav = e.target;
-        if (!nav.matches || !nav.matches('.s4-nav-bar, .s4-nav-rail') || !e.detail || !e.detail.item) return;
-        var view = e.detail.item.dataset.view, now = base(app), i = e.detail.index;
-        mirror(app, nav, i);
-        /* from the side you are heading: after or before the item of the view you are on */
-        if (view) show(app, view, [].findIndex.call(nav.querySelectorAll('.s4-nav-item'), function (x) { return now && x.dataset.view === now.dataset.view; }) > i ? -1 : 1);
+    }
+    /* start with only the current destination's view visible */
+    var cur = app.querySelector('.s4-nav-item[aria-current="page"][data-view]');
+    var list = views(app);
+    /* the view an address without a # means: the current destination as written, else the first view, also when the app starts on a
+       deep link (Back past it goes there) */
+    var home = app._s4home = cur ? cur.dataset.view : list.length ? list[0].dataset.view : '';
+    /* deep links: #name in the URL opens that view (reload, shared links); the nav follows */
+    var hash = decodeURIComponent(location.hash.slice(1)).split('/')[0];   /* #view or #view/page/id (page.js) */
+    if (hash && find(app, hash)) {
+      app.querySelectorAll('.s4-nav-item[data-view]').forEach(function (x) {
+        if (x.dataset.view === hash) x.setAttribute('aria-current', 'page'); else x.removeAttribute('aria-current');
       });
+      var t = find(app, hash).dataset.title;
+      var bar = app.querySelector('.s4-top-app-bar .s4-app-bar-title');
+      if (t && bar) S4.transition.swap(bar, t);
+      home = hash;
+    }
+    list.forEach(function (v) { v.hidden = v.dataset.view !== home; });
+    if (list.length) current(app, home);
+    S4.util.live(app, function (signal) { window.addEventListener('hashchange', function () { follow(app); }, { signal: signal }); });
+    /* the highlighted item was clicked and another view shows (a script put it there): its view comes back */
+    app.addEventListener('click', function (e) {
+      var x = !e.defaultPrevented && e.target.closest && e.target.closest('.s4-nav-item[aria-current="page"][data-view]'), v = x && base(app);
+      if (v && v.dataset.view !== x.dataset.view) show(app, x.dataset.view, 1);
+    });
+    app.addEventListener('s4-change', function (e) {
+      var nav = e.target;
+      if (!nav.matches || !nav.matches('.s4-nav-bar, .s4-nav-rail') || !e.detail || !e.detail.item) return;
+      var view = e.detail.item.dataset.view, now = base(app), i = e.detail.index;
+      mirror(app, nav, i);
+      /* from the side you are heading: after or before the item of the view you are on */
+      if (view) show(app, view, [].findIndex.call(nav.querySelectorAll('.s4-nav-item'), function (x) { return now && x.dataset.view === now.dataset.view; }) > i ? -1 : 1);
     });
   });
 })();

@@ -16,8 +16,8 @@ unsaved-changes dot, no sliding indicator.
 
 ```html
 <div class="s4-tabs" role="tablist" aria-label="Bill">
-  <button class="s4-tab" type="button" role="tab" id="tab-details" aria-controls="panel-details" aria-selected="true">Details</button>
-  <button class="s4-tab" type="button" role="tab" id="tab-payments" aria-controls="panel-payments" aria-selected="false">Payments</button>
+  <button class="s4-tab" type="button" role="tab" id="tab-details" aria-controls="panel-details" aria-selected="true"><span class="s4-tab-label">Details</span></button>
+  <button class="s4-tab" type="button" role="tab" id="tab-payments" aria-controls="panel-payments" aria-selected="false"><span class="s4-tab-label">Payments</span></button>
 </div>
 <div class="s4-tab-panel" role="tabpanel" id="panel-details" aria-labelledby="tab-details">…</div>
 <div class="s4-tab-panel" role="tabpanel" id="panel-payments" aria-labelledby="tab-payments" hidden>…</div>

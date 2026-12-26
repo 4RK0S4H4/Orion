@@ -60,51 +60,48 @@
     saved: function (form, text) { status(form, text || 'Saved', true); }
   };
 
-  S4.register('form', function (scope) {
-    S4.util.all(scope, 'form.s4-form').forEach(function (form) {
-      if (!S4.util.once(form, 'form')) return;
-      form.setAttribute('novalidate', '');
-      var timer = null, auto = form.hasAttribute('data-autosave');
-      var later = function (ms) { clearTimeout(timer); timer = setTimeout(function () { save(form); }, ms); };
-      /* leaving a field is when it is checked */
-      form.addEventListener('focusout', function (e) {
-        var c = e.target; if (!c.matches || !c.matches(CONTROL)) return;
-        if (c.dataset.s4Touched || c.value) { c.dataset.s4Touched = '1'; check(c, true); }
-      });
-      /* typing never shows an error; it only removes one */
-      form.addEventListener('input', function (e) {
-        var c = e.target; if (!c.matches || !c.matches(CONTROL)) return;
-        c.dataset.s4Touched = '1';
-        var w = wrap(c);
-        if (w.hasAttribute('data-error') && c.validity.valid) { w.removeAttribute('data-error'); if (!w.matches('.s4-text-field')) c.removeAttribute('aria-invalid'); w.setAttribute('data-valid', ''); }
-        else if (!w.hasAttribute('data-error')) w.removeAttribute('data-valid');
-        if (auto) { status(form, '', false); later(900); }
-      });
-      form.addEventListener('change', function (e) {
-        var c = e.target; if (!c.matches || !c.matches(CONTROL)) return;
-        if (/^(checkbox|radio|range|date|color|file)$/.test(c.type) || c.tagName === 'SELECT') check(c, true);
-        if (auto) later(250);
-      });
-      /* Reset puts the form back to the state it loaded in (decision 0076): values, and the errors, valid marks and "touched" that came
-         with them, and the autosave status; the reset event fires before the values change, so this waits one tick */
-      form.addEventListener('reset', function () {
-        setTimeout(function () {
-          controls(form).forEach(function (c) { var w = wrap(c); delete c.dataset.s4Touched; c.removeAttribute('aria-invalid'); w.removeAttribute('data-error'); w.removeAttribute('data-valid'); });
-          status(form, '', false);
-        }, 0);
-      });
-      form.addEventListener('submit', function (e) {
-        var bad = validate(form, true);
-        if (bad.length) {
-          e.preventDefault();
-          var first = wrap(bad[0]);
-          if (first.scrollIntoView) first.scrollIntoView({ block: 'center', behavior: S4.motion.reduced() ? 'auto' : 'smooth' });
-          S4.util.emit(form, 's4-invalid', { fields: bad });
-          return;
-        }
-        var ev = new CustomEvent('s4-submit', { bubbles: true, cancelable: true, detail: { values: values(form) } });
-        if (!form.dispatchEvent(ev)) e.preventDefault();
-      });
+  S4.register('form', 'form.s4-form', function (form) {
+    form.setAttribute('novalidate', '');
+    var timer = null, auto = form.hasAttribute('data-autosave');
+    var later = function (ms) { clearTimeout(timer); timer = setTimeout(function () { save(form); }, ms); };
+    /* leaving a field is when it is checked */
+    form.addEventListener('focusout', function (e) {
+      var c = e.target; if (!c.matches || !c.matches(CONTROL)) return;
+      if (c.dataset.s4Touched || c.value) { c.dataset.s4Touched = '1'; check(c, true); }
+    });
+    /* typing never shows an error; it only removes one */
+    form.addEventListener('input', function (e) {
+      var c = e.target; if (!c.matches || !c.matches(CONTROL)) return;
+      c.dataset.s4Touched = '1';
+      var w = wrap(c);
+      if (w.hasAttribute('data-error') && c.validity.valid) { w.removeAttribute('data-error'); if (!w.matches('.s4-text-field')) c.removeAttribute('aria-invalid'); w.setAttribute('data-valid', ''); }
+      else if (!w.hasAttribute('data-error')) w.removeAttribute('data-valid');
+      if (auto) { status(form, '', false); later(900); }
+    });
+    form.addEventListener('change', function (e) {
+      var c = e.target; if (!c.matches || !c.matches(CONTROL)) return;
+      if (/^(checkbox|radio|range|date|color|file)$/.test(c.type) || c.tagName === 'SELECT') check(c, true);
+      if (auto) later(250);
+    });
+    /* Reset puts the form back to the state it loaded in (decision 0076): values, and the errors, valid marks and "touched" that came
+       with them, and the autosave status; the reset event fires before the values change, so this waits one tick */
+    form.addEventListener('reset', function () {
+      setTimeout(function () {
+        controls(form).forEach(function (c) { var w = wrap(c); delete c.dataset.s4Touched; c.removeAttribute('aria-invalid'); w.removeAttribute('data-error'); w.removeAttribute('data-valid'); });
+        status(form, '', false);
+      }, 0);
+    });
+    form.addEventListener('submit', function (e) {
+      var bad = validate(form, true);
+      if (bad.length) {
+        e.preventDefault();
+        var first = wrap(bad[0]);
+        if (first.scrollIntoView) first.scrollIntoView({ block: 'center', behavior: S4.motion.reduced() ? 'auto' : 'smooth' });
+        S4.util.emit(form, 's4-invalid', { fields: bad });
+        return;
+      }
+      var ev = new CustomEvent('s4-submit', { bubbles: true, cancelable: true, detail: { values: values(form) } });
+      if (!form.dispatchEvent(ev)) e.preventDefault();
     });
   });
 })();

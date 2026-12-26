@@ -9,7 +9,7 @@
    - keyboard: with focus on anything in a card, Alt+Up and Alt+Down move the card in its lane, Alt+Left and Alt+Right
      to the lane before or after (S4.reorder.move, so the app hears s4-reorder as for a drag). Dragging is
      components/direct (data-reorder, data-reorder-group). Each move is announced. */
-S4.register('board', function (scope) {
+(function () {
   var live;
   function say(text) {
     if (!live) { live = document.createElement('div'); live.className = 's4-visually-hidden'; live.setAttribute('aria-live', 'polite'); document.body.appendChild(live); }
@@ -25,8 +25,7 @@ S4.register('board', function (scope) {
     if (out.textContent !== text) S4.transition.roll(out, text);
     out.setAttribute('aria-label', n + (n === 1 ? ' card' : ' cards') + (has ? ', limit ' + limit + (n > limit ? ', over the limit' : '') : ''));
   }
-  S4.util.all(scope, '.s4-board').forEach(function (board) {
-    if (!S4.util.once(board, 'board')) return;
+  S4.register('board', '.s4-board', function (board) {
     var lanes = function () { return [].slice.call(board.querySelectorAll('.s4-lane')); };
     lanes().forEach(count);
     var queued = false;
@@ -89,4 +88,4 @@ S4.register('board', function (scope) {
       say(head.textContent.replace(/\s+/g, ' ').trim().slice(0, 60) + ', ' + (toList !== list && name ? name + ', ' : '') + 'position ' + (at + 1) + ' of ' + cards(toList).length);
     });
   });
-});
+})();

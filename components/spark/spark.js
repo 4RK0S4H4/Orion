@@ -23,5 +23,5 @@
     el.innerHTML = has.length ? '<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">' + path + 'd="' + d + '"/>' + path + 'class="s4-spark-end" d="M' + at(last) + 'h0"/></svg>' : '';
   }
   S4.spark = draw;
-  S4.register('spark', function (scope) { S4.util.all(scope, '.s4-spark[data-values]').forEach(function (el) { if (!el.firstChild) draw(el); }); });
+  S4.register('spark', '.s4-spark[data-values]', function (el) { if (!el.firstChild) draw(el); });
 })();

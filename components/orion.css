@@ -4562,7 +4562,7 @@
 /* Tabs (Orion: the navigation family, decision 0059; amends the Segmented Tray of 0009)
    <div class="s4-tabs" role="tablist" aria-label="Bill" data-variant="secondary" data-scrollable>
      <button class="s4-tab" role="tab" id="tab-due" aria-selected="true" aria-controls="panel-due">
-       <span class="s4-icon" data-icon="schedule"></span>Due</button>
+       <span class="s4-icon" data-icon="schedule"></span><span class="s4-tab-label">Due</span></button>
      …
    </div>
    <div class="s4-tab-panel" role="tabpanel" id="panel-due" aria-labelledby="tab-due">…</div>
@@ -4660,7 +4660,7 @@
   .s4-tabs[data-variant="secondary"] > .s4-tab[aria-selected="true"] { font-weight: var(--md-sys-typescale-emphasized-label-large-weight); }
 
   /* the label keeps the width of its selected (heavier) weight, so selecting a tab never shifts its neighbours
-     (tabs.js wraps the label's text in .s4-tab-label with data-text) */
+     (the label's text is written in .s4-tab-label; tabs.js keeps data-text) */
   .s4-tab-label { display: inline-flex; flex-direction: column; align-items: center; }
   .s4-tab-label::after {
     content: attr(data-text);
@@ -4679,7 +4679,7 @@
 
   /* ---------- the indicator ---------- */
   /* without JS: the selected tab paints its own */
-  .s4-tabs:not([data-s4tabs]) > .s4-tab[aria-selected="true"] { background: var(--_pill); }
+  .s4-tabs:not([data-s4-live]) > .s4-tab[aria-selected="true"] { background: var(--_pill); }
   /* with JS (tabs.js marks the list): one pill that slides, behind the labels, measured to the selected tab's box */
   .s4-tabs-indicator {
     --_wr: min(calc(var(--_wh) / 2), var(--s4-shape-nav-indicator));   /* the nav indicator's corner: a pill at the default, the corner dial otherwise */
@@ -4697,7 +4697,7 @@
 
   @media (forced-colors: active) {
     .s4-tabs-indicator { --_wf: Highlight; forced-color-adjust: none; }
-    .s4-tabs:not([data-s4tabs]) > .s4-tab[aria-selected="true"] { background: Highlight; color: HighlightText; forced-color-adjust: none; }
+    .s4-tabs:not([data-s4-live]) > .s4-tab[aria-selected="true"] { background: Highlight; color: HighlightText; forced-color-adjust: none; }
     .s4-tab[aria-selected="true"] { color: HighlightText; forced-color-adjust: none; }   /* or the browser paints a plate behind the words, over the pill */
   }
 }
@@ -6542,7 +6542,7 @@
      through a box of no height pushed what is below at the first frame of an open and dropped at the end of a close (round 0067) */
   .s4-accordion-body { display: flow-root; }
   /* without the script, the body still fades in */
-  .s4-accordion:not([data-s4accordion]) .s4-accordion-item[open] > .s4-accordion-body { animation: s4-accordion-in var(--s4-motion-reveal-content); }
+  .s4-accordion:not([data-s4-live]) .s4-accordion-item[open] > .s4-accordion-body { animation: s4-accordion-in var(--s4-motion-reveal-content); }
   @keyframes s4-accordion-in { from { opacity: 0; } }
   @media (forced-colors: active) { .s4-accordion-item { border: 1px solid CanvasText; } .s4-accordion-item > summary::before { display: none; } }
 }
@@ -9247,15 +9247,15 @@
      the text never moves. The cell is what you act on, so its row draws no hover or press there, and nothing hovers while a
      drag selects or over what was just copied: one state at a time. A copy fills what went, under its text, in the fixed
      stronger neutral (on-surface at 1.5 times the selection's opacity, no hue: owner, 2026-12-14), with the Copied pill (copy.js). The shapes live in the table's .s4-table-wrap
-     (positioned, the scroller). [data-s4copy] is the mark copy.js leaves on a table it wired. */
+     (positioned, the scroller). [data-s4-copies] is the mark copy.js leaves on a table it wired. */
   .s4-copy-shape { position: absolute; inset: 0; pointer-events: none; }   /* at the start corner (its size is set) */
   .s4-copy-flash { z-index: -1; --_n: calc(var(--s4-selection-neutral-opacity) * 1.5); }
-  [data-s4copy-host] { isolation: isolate; }   /* the table's parent, where the shapes go (copy.js) */
+  [data-s4-copy-host] { isolation: isolate; }   /* the table's parent, where the shapes go (copy.js) */
   .s4-table:is([data-copy-cells], [data-copy-range]) tr[tabindex]:not(:focus-visible) { --_state: 0; }
   .s4-table[data-s4-copied="rows"] tbody tr:is([aria-selected], :has(> [data-check] :checked)) { background: none; color: inherit; }
-  .s4-table[data-s4copy] td[tabindex]:not([data-pin]) { position: relative; }
-  .s4-table[data-s4copy] td[tabindex]:not([data-edit]) { cursor: pointer; outline: none; }   /* its ring is its layer's (below) */
-  :is(.s4-copy-shape, .s4-table[data-s4copy] tr:not(:focus-visible) > td[tabindex]:not([data-edit]))::after {
+  .s4-table[data-s4-copies] td[tabindex]:not([data-pin]) { position: relative; }
+  .s4-table[data-s4-copies] td[tabindex]:not([data-edit]) { cursor: pointer; outline: none; }   /* its ring is its layer's (below) */
+  :is(.s4-copy-shape, .s4-table[data-s4-copies] tr:not(:focus-visible) > td[tabindex]:not([data-edit]))::after {
     content: ""; position: absolute; inset: var(--s4-space-1); border-radius: var(--s4-shape-list-segment);
     background-color: color-mix(in srgb, var(--_c, var(--md-sys-color-on-surface)) calc(var(--_o, 0) * 100%), transparent);
     transition: background-color var(--s4-motion-state);
@@ -9263,16 +9263,16 @@
   }
   .s4-copy-shape[data-s4-on]::after { --_o: var(--_n, var(--s4-selection-neutral-opacity)); }
   [data-s4-copied] ~ .s4-copy-shape:not(.s4-copy-flash)::after { --_o: 0; }   /* the fill alone while it shows, not the range over it */
-  @media (hover: hover) { .s4-table[data-s4copy]:not([data-s4-ranging], [data-s4-copied]) tr:not(:focus-visible) > td[tabindex]:not([data-edit], [data-s4-in-range]):hover::after { --_o: var(--md-sys-state-hover-state-layer-opacity); } }
+  @media (hover: hover) { .s4-table[data-s4-copies]:not([data-s4-ranging], [data-s4-copied]) tr:not(:focus-visible) > td[tabindex]:not([data-edit], [data-s4-in-range]):hover::after { --_o: var(--md-sys-state-hover-state-layer-opacity); } }
   /* the keyboard's ring on a cell: the focus ring's line inside the same shape, concentric with a range's */
-  .s4-table[data-s4copy] tr:not(:focus-visible) > td[tabindex]:not([data-edit]):focus-visible::after { outline: var(--s4-focus-ring-width) solid var(--s4-focus-ring-color); }
+  .s4-table[data-s4-copies] tr:not(:focus-visible) > td[tabindex]:not([data-edit]):focus-visible::after { outline: var(--s4-focus-ring-width) solid var(--s4-focus-ring-color); }
   /* no seam inside a range: the row line between two of its rows steps aside under the shape */
   tr:has([data-s4-in-range]) + tr > [data-s4-in-range] { border-block-start-color: transparent; }
   .s4-table[data-s4-ranging] { user-select: none; }
   /* a value (an ID, a SKU) stays on one line in a table that copies; the table scrolls sideways (data-wrap lets a column wrap) */
   .s4-table:is([data-copy-cells], [data-copy-range]) td:not([data-wrap]) { white-space: nowrap; }
   /* reduced motion: the fill is instant (0099); the same selector as the layer's, so it wins */
-  @media (prefers-reduced-motion: reduce) { :is(.s4-copy-shape, .s4-table[data-s4copy] tr:not(:focus-visible) > td[tabindex]:not([data-edit]))::after { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { :is(.s4-copy-shape, .s4-table[data-s4-copies] tr:not(:focus-visible) > td[tabindex]:not([data-edit]))::after { transition: none; } }
 
   @media (forced-colors: active) {
     .s4-copy { border: 1px solid ButtonText; }
@@ -10706,7 +10706,7 @@
 /* ---- tag-input/tag-input.css ---- */
 /* Tag input / multi-select: input chips inside the Quiet Box, the cursor after them. The box grows a line at a time and
    keeps its corner (--s4-shape-text-field); the chips are tonal so they stand off the field's fill in both color modes
-   and on glass. tag-input.js moves the input into .s4-tag-input-row, so the field's focus marks are repeated here
+   and on glass. the input is in .s4-tag-input-row, so the field's focus marks are repeated here
    behind the same selectors the text field uses (a quiet hairline after a tap, the ring from the keyboard; never both). */
 @layer s4.components {
   .s4-tag-input-row {

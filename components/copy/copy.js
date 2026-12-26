@@ -70,12 +70,20 @@
   /* a labelled button (Copy All) says it: its words cross-fade to "Copied" and back */
   function said(b) {
     check(b);
-    var l = b.querySelector('.s4-button-label') || [].filter.call(b.childNodes, function (n) { return n.nodeType === 3 && trim(n.nodeValue); })[0];
-    if (!l) return;
-    if (l.nodeType === 3) { var s = document.createElement('span'); s.className = 's4-button-label'; s.textContent = trim(l.nodeValue); l.replaceWith(s); l = s; }
+    var l = b.querySelector('.s4-button-label'), t = l ? null : [].filter.call(b.childNodes, function (n) { return n.nodeType === 3 && trim(n.nodeValue); })[0];
+    if (!l && !t) return;
+    /* loose text stays the page's own node, empty while a label of ours says the word beside it; it comes back after */
+    if (t) { l = S4.util.own(document.createElement('span')); l.className = 's4-button-label'; l.textContent = l._s4rest = trim(t.nodeValue); t.after(l); t.nodeValue = ''; }
+    if (!l._s4text) l._s4text = t;
     if (!l._s4rest) l._s4rest = l.textContent;
     S4.transition.swap(l, 'Copied'); clearTimeout(b._s4said);
-    b._s4said = setTimeout(function () { S4.transition.swap(l, l._s4rest); }, HOLD);
+    b._s4said = setTimeout(function () {
+      S4.transition.swap(l, l._s4rest);
+      if (l._s4text) b._s4said = setTimeout(function () {   /* once the words have crossed over */
+        if (!l._s4text.nodeValue) l._s4text.nodeValue = l._s4rest;   /* unless the app wrote to it meanwhile */
+        l.remove();
+      }, HOLD);
+    }, HOLD);
   }
   function say(t) { if (S4.util.say) S4.util.say(t); }
   /* copy(el, text, { kind, what, rows, html, fill }) -> Promise<ok>: write it, then answer on el (a table: fill) */
@@ -149,7 +157,6 @@
     v.innerHTML = esc(v.textContent.replace(/([\/.\-_?&=#@]+)(?=\S)/g, '$1\0')).replace(/\0/g, '<wbr>');
   }
   function wireBox(box) {
-    if (!S4.util.once(box, 'copy')) return;
     if (!box.querySelector(':scope > .s4-icon')) box.insertAdjacentHTML('beforeend', icon('copy'));
     /* its name says what it does: "Copy Order Number, A-20418-77" (the words a person sees, with the verb) */
     if (!box.querySelector(':scope > .s4-visually-hidden')) box.insertAdjacentHTML('afterbegin', '<span class="s4-visually-hidden">Copy </span>');
@@ -158,10 +165,9 @@
     var g = box.getAttribute('data-generate'); if (g && GEN[g] && !trim(text(box))) renew(box);
   }
   function wireField(f) {
-    if (!S4.util.once(f, 'copy')) return;
     var c = f.querySelector('input, textarea'); if (!c) return;
     var lab = f.querySelector('label'), name = labelOf(f) || 'Value';
-    var b = document.createElement('button');
+    var b = S4.util.own(document.createElement('button'));
     b.type = 'button'; b.className = 's4-icon-button s4-copy-field'; b.setAttribute('aria-label', 'Copy ' + name); b.innerHTML = icon('copy');
     (lab && c.compareDocumentPosition(lab) & 4 ? lab : c).after(b);
     /* the button keeps its place while the field is empty (nothing shifts or re-wraps when it shows), out of reach and unseen */
@@ -172,23 +178,21 @@
     };
     sync();
     c.addEventListener('input', sync); c.addEventListener('change', sync);
-    var form = f.closest('form'); if (form) form.addEventListener('reset', function () { setTimeout(sync); });
+    S4.util.follow(c, sync);
     f._s4copySync = sync;
     b.addEventListener('click', function () { if (c.value) copy(b, c.value, { kind: 'field', what: name }); });
   }
   function wireAll(b) {
-    if (!S4.util.once(b, 'copyAll')) return;
     var list = b.getAttribute('data-copy-formats');
     if (list == null) { b.addEventListener('click', function () { copyAll(b, b.getAttribute('data-copy-format')); }); return; }
     /* the rare opt-in: a menu of formats (data-copy-formats="lines labels row", or empty for all three) */
     var keys = (trim(list) ? list.split(/[\s,]+/) : Object.keys(FORMATS)).filter(function (k) { return FORMATS[k]; });
-    var m = document.createElement('div');
+    var m = S4.util.own(document.createElement('div'));
     m.className = 's4-menu'; m.id = 's4-copy-menu-' + (++uid); m.setAttribute('aria-label', 'Copy All As');
     m.innerHTML = keys.map(function (k) { return '<button class="s4-menu-item" type="button" data-value="' + k + '">' + FORMATS[k].label + '</button>'; }).join('');
     b.after(m); b.setAttribute('data-menu', m.id);
     if (!b.querySelector('[data-icon="chevron-down"]')) b.insertAdjacentHTML('beforeend', icon('chevron-down'));   /* one button that opens a menu */
     m.addEventListener('s4-select', function (e) { copyAll(b, e.detail.value); });
-    S4.init(b.parentNode);
   }
 
   /* ---------- tables (opt-in): a cell, a range of cells, the selected rows ---------- */
@@ -196,8 +200,7 @@
      below where there is no room), with a check, one at a time; it leaves with the fill after 1.5s (the tooltip's own) */
   var INTERACTIVE = 'a, button, input, select, textarea, label, summary, [contenteditable], [data-check], [data-row-expand], [data-row-actions]';
   function wireTable(table) {
-    if (!S4.util.once(table, 'copy')) return;
-    table.parentNode.setAttribute('data-s4copy-host', '');   /* where its shapes go: a stack of its own (copy.css; a mark, not :has(), so no restyle looks for it, GitHub #34) */
+    table.setAttribute('data-s4-copies', ''); table.parentNode.setAttribute('data-s4-copy-host', '');   /* where its shapes go: a stack of its own (copy.css; a mark, not :has(), so no restyle looks for it, GitHub #34) */
     var cells = table.hasAttribute('data-copy-cells') || table.hasAttribute('data-copy-range'), ranges = table.hasAttribute('data-copy-range');
     var data = function () { return table._s4data; };
     var bodyRows = function () { return [].filter.call(table.querySelectorAll('tbody tr'), function (tr) { return !tr.matches('.s4-table-spacer, .s4-table-detail, .s4-table-group') && tr.closest('table') === table; }); };
@@ -255,7 +258,7 @@
       draw('range', 'td[data-s4-in-range]');
     }
     new ResizeObserver(paint).observe(table);
-    S4.util.onLayoutChange(paint);
+    S4.util.onLayoutChange(paint, table);
     function rangeRows() {
       var b = box(), out = [];
       for (var n = b[0]; n <= b[1]; n++) { var row = rowText(n, b[2], b[3]); if (row) out.push(row); }
@@ -330,9 +333,6 @@
       if (!dragged) { dragged = true; anchor = at(down.td); table.setAttribute('data-s4-ranging', ''); var s = getSelection(); if (s) s.removeAllRanges(); }
       setRange(at(td), true);
     });
-    document.addEventListener('pointerup', function () {
-      if (table.hasAttribute('data-s4-ranging')) { table.removeAttribute('data-s4-ranging'); if (range) setRange(range.f); }
-    });
     table.addEventListener('click', function (e) {   /* capture: before table.js's own click */
       var td = e.target.closest('td');
       if (!isData(td) || e.target.closest(INTERACTIVE) || e.ctrlKey || e.metaKey || e.altKey) return;
@@ -393,7 +393,12 @@
       else { clearRange(); anchor = to; }
     }, true);
     /* focus that leaves the table, or a click outside it, ends the range */
-    document.addEventListener('pointerdown', function (e) { if (range && !table.contains(e.target)) clearRange(); });
+    S4.util.live(table, function (signal) {
+      document.addEventListener('pointerdown', function (e) { if (range && !table.contains(e.target)) clearRange(); }, { signal: signal });
+      document.addEventListener('pointerup', function () {
+        if (table.hasAttribute('data-s4-ranging')) { table.removeAttribute('data-s4-ranging'); if (range) setRange(range.f); }
+      }, { signal: signal });
+    });
   }
 
   /* Ctrl/Cmd+C on a focused copy box or in a table that copies: never while text is selected, never in a field */
@@ -429,10 +434,8 @@
     rows: function (table) { return table && table._s4copy ? table._s4copy.rows(table) : Promise.resolve(false); }
   };
 
-  S4.register('copy', function (scope) {
-    S4.util.all(scope, '.s4-copy').forEach(wireBox);
-    S4.util.all(scope, '.s4-text-field[data-copy]').forEach(wireField);
-    S4.util.all(scope, '[data-copy-all]').forEach(wireAll);
-    S4.util.all(scope, 'table.s4-table[data-copy-cells], table.s4-table[data-copy-range], table.s4-table[data-copy-rows]').forEach(wireTable);
-  });
+  S4.register('copy', '.s4-copy', wireBox);
+  S4.register('copy', '.s4-text-field[data-copy]', wireField);
+  S4.register('copy', '[data-copy-all]', wireAll);
+  S4.register('copy', 'table.s4-table[data-copy-cells], table.s4-table[data-copy-range], table.s4-table[data-copy-rows]', wireTable);
 })();

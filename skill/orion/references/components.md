@@ -729,8 +729,8 @@ unsaved-changes dot, no sliding indicator.
 
 ```html
 <div class="s4-tabs" role="tablist" aria-label="Bill">
-  <button class="s4-tab" type="button" role="tab" id="tab-details" aria-controls="panel-details" aria-selected="true">Details</button>
-  <button class="s4-tab" type="button" role="tab" id="tab-payments" aria-controls="panel-payments" aria-selected="false">Payments</button>
+  <button class="s4-tab" type="button" role="tab" id="tab-details" aria-controls="panel-details" aria-selected="true"><span class="s4-tab-label">Details</span></button>
+  <button class="s4-tab" type="button" role="tab" id="tab-payments" aria-controls="panel-payments" aria-selected="false"><span class="s4-tab-label">Payments</span></button>
 </div>
 <div class="s4-tab-panel" role="tabpanel" id="panel-details" aria-labelledby="tab-details">…</div>
 <div class="s4-tab-panel" role="tabpanel" id="panel-payments" aria-labelledby="tab-payments" hidden>…</div>
@@ -3835,13 +3835,13 @@ Inside `.s4-form` it is validated like any field (on blur, `aria-invalid`, the m
 ## Tag Input
 
 Several values in one field (a multi-select). Each chosen value is an input chip inside the Quiet Box and the cursor
-sits after them. The box grows a line at a time and keeps its corners; the label and supporting text never move.
+sits after them. The chips go in front of the `<input>`, in its `.s4-tag-input-row`. The box grows a line at a time and keeps its corners; the label and supporting text never move.
 Suggestions open in the same glass list as the [combobox](#combobox).
 
 ```html
 <div class="s4-text-field s4-tag-input" data-name="labels" data-values="Taxes, Household" data-max="5" data-create>
   <label for="labels">Labels</label>
-  <input id="labels">
+  <div class="s4-tag-input-row"><input id="labels"></div>
   <template><option>Taxes</option><option>Household</option><option>Urgent</option></template>
   <div class="s4-text-field-supporting">Up to five.</div>
 </div>
@@ -4433,13 +4433,15 @@ spring, its thumb and both track parts together: the one place something moves u
 
 ```html
 <div class="s4-slider" data-value="heading" data-suffix="%">
-  <label for="hyd">Water</label>
+  <div class="s4-slider-head"><label for="hyd">Water</label></div>
   <input type="range" id="hyd" min="55" max="90" value="78">
 </div>
 <!-- with an exact-value field for big numbers -->
 <div class="s4-slider" data-value="heading">
-  <label for="jobs">Jobs a Month</label>
-  <input type="text" inputmode="numeric" aria-label="Jobs a Month, Exact">
+  <div class="s4-slider-head">
+    <label for="jobs">Jobs a Month</label>
+    <input type="text" inputmode="numeric" aria-label="Jobs a Month, Exact">
+  </div>
   <input type="range" id="jobs" min="100000" max="20000000" step="100000" value="2400000">
 </div>
 ```

@@ -2,7 +2,7 @@
    Adds the marker to the current step (at its data-value, 0–1), names each step for screen readers and tooltips from
    data-label ("Algebra, you are here"), and keeps up when the list is redrawn or a step's state changes.
    data-here on the list sets the words for the marker (default "you are here"), data-done those for a finished step. */
-S4.register('milestones', function (scope) {
+(function () {
   function sync(list) {
     var here = list.getAttribute('data-here') || 'you are here', done = list.getAttribute('data-done') || 'done';
     if (!list.hasAttribute('role')) list.setAttribute('role', 'list');
@@ -20,13 +20,12 @@ S4.register('milestones', function (scope) {
       }
       if (label) {
         var text = label + (state === 'current' ? ', ' + here : state === 'done' ? ', ' + done : '');
-        if (li.getAttribute('aria-label') !== text) { li.setAttribute('aria-label', text); li.setAttribute('data-tooltip', text); if (S4.tooltip) Promise.resolve().then(function () { if (!li.dataset.s4tooltip) S4.init(li); }); }   /* the glass tooltip, not the browser's title box (decision 0127) */
+        if (li.getAttribute('aria-label') !== text) { li.setAttribute('aria-label', text); li.setAttribute('data-tooltip', text); }   /* the glass tooltip, not the browser's title box (decision 0127) */
       }
     });
   }
-  S4.util.all(scope, '.s4-milestones').forEach(function (list) {
-    if (!S4.util.once(list, 'milestones')) return;
+  S4.register('milestones', '.s4-milestones', function (list) {
     sync(list);
     new MutationObserver(function () { sync(list); }).observe(list, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-state', 'data-value', 'data-label'] });
   });
-});
+})();

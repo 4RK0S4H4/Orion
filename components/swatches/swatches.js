@@ -4,10 +4,9 @@
    data-theme-seed: the click also calls S4.theme({ seed, variant }), and the group follows S4.theme() via the
    s4-theme event, so it stays right when the theme changes elsewhere. variant is the group's data-variant, or else the
    page's own (an app that set 'fidelity' keeps it; with none, 'auto' picks per seed, decision 0060). */
-S4.register('swatches', function (scope) {
+(function () {
   var norm = function (s) { return !s || String(s).toLowerCase() === '#000000' ? null : String(s).toLowerCase(); };
-  S4.util.all(scope, '.s4-swatches').forEach(function (g) {
-    if (!S4.util.once(g, 'swatches')) return;
+  S4.register('swatches', '.s4-swatches', function (g) {
     if (!g.hasAttribute('role')) g.setAttribute('role', 'group');
     var items = function () { return [].slice.call(g.querySelectorAll('.s4-swatch')); };
     var enabled = function () { return items().filter(function (b) { return !b.disabled; }); };
@@ -37,14 +36,14 @@ S4.register('swatches', function (scope) {
       var id = g.getAttribute('data-show-name');
       if (!nameEl) {
         nameEl = id && document.getElementById(id);
-        if (!nameEl) { nameEl = document.createElement('span'); nameEl.className = 's4-swatches-name'; nameEl.setAttribute('aria-hidden', 'true'); g.appendChild(nameEl); }
+        if (!nameEl) { nameEl = S4.util.own(document.createElement('span')); nameEl.className = 's4-swatches-name'; nameEl.setAttribute('aria-hidden', 'true'); g.appendChild(nameEl); }
       }
       S4.transition.swap(nameEl, hit ? (hit.getAttribute('aria-label') || hit.title || '').trim() : '');
     }
     var theme = g.hasAttribute('data-theme-seed');
     if (theme) {
       select(S4.theme().seed);
-      document.addEventListener('s4-theme', function (e) { select((e.detail || S4.theme()).seed); });
+      S4.util.live(g, function (signal) { document.addEventListener('s4-theme', function (e) { select((e.detail || S4.theme()).seed); }, { signal: signal }); });
     } else { stop(); showName(items().filter(function (b) { return b.getAttribute('aria-pressed') === 'true'; })[0] || null); }
 
     g.addEventListener('click', function (e) {
@@ -68,4 +67,4 @@ S4.register('swatches', function (scope) {
       e.preventDefault(); stop(to); to.focus();
     });
   });
-});
+})();

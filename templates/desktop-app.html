@@ -23,12 +23,12 @@
      game's dialogue box, which shows when a translation is too long for it), the length meter, placeholder pills,
      translation-memory matches with their percentage, language progress. -->
 <script>(function (k) { try { var t = JSON.parse(localStorage.getItem(k) || 'null'); if (t && t.mode && t.mode !== 'system') document.documentElement.dataset.theme = t.mode; } catch (e) {} })('orion-template-theme');</script>
-<link rel="stylesheet" href="../components/orion.core.min.css?v=d43b838">
-<link rel="stylesheet" href="../components/orion.commands.min.css?v=4a2cc50">
-<link rel="stylesheet" href="../components/orion.desktop.min.css?v=f8eb1c3">
-<link rel="stylesheet" href="../components/orion.direct.min.css?v=c9b3b94">
-<link rel="stylesheet" href="../components/orion.inputs.min.css?v=cf2543b">
-<link rel="stylesheet" href="brand/desktop-app.css?v=9415c08">
+<link rel="stylesheet" href="../components/orion.core.min.css">
+<link rel="stylesheet" href="../components/orion.commands.min.css">
+<link rel="stylesheet" href="../components/orion.desktop.min.css">
+<link rel="stylesheet" href="../components/orion.direct.min.css">
+<link rel="stylesheet" href="../components/orion.inputs.min.css">
+<link rel="stylesheet" href="brand/desktop-app.css">
 <style>
   /* Parley's own elements and layout: tokens only; nothing here restyles an Orion component */
   .pl-mono { font-family: var(--md-ref-typeface-mono); font-size: var(--md-sys-typescale-label-medium-size); letter-spacing: 0; }
@@ -176,11 +176,11 @@
     </div>
   </nav>
 
-  <!-- the open files: document tabs (they share one panel, the strings list, which shows the chosen file) -->
-  <div class="s4-doc-tabs pl-files" id="tabs">
-    <div class="s4-doc-tabs-list" aria-label="Open Files"></div>
-    <button class="s4-icon-button s4-doc-tabs-new" type="button" aria-label="Open File" data-tooltip="Open File" data-cmd="file.open"><span class="s4-icon" data-icon="add"></span></button>
-  </div>
+    <!-- the open files: document tabs (they share one panel, the strings list, which shows the chosen file) -->
+    <div class="s4-doc-tabs pl-files" id="tabs">
+      <div class="s4-doc-tabs-list" aria-label="Open Files"></div>
+      <button class="s4-icon-button s4-doc-tabs-new" type="button" aria-label="Open File" data-tooltip="Open File" data-cmd="file.open"><span class="s4-icon" data-icon="add"></span></button>
+    </div>
   <div class="s4-app-body">
     <header class="s4-top-app-bar">
       <div class="s4-app-bar-title-group"><h1 class="s4-app-bar-title">Strings</h1></div>
@@ -320,7 +320,7 @@
               <div class="pl-set-row" data-words="interface language app"><div><b>Parley In</b><p>The language of Parley itself, not of the game.</p></div>
                 <div class="s4-text-field s4-combobox"><label for="set-ui">Parley In</label><input id="set-ui" value="Français" data-setting="Parley's language"><template><option value="en">English</option><option value="fr">Français</option><option value="de">Deutsch</option><option value="ja">日本語</option><option value="pt">Português</option></template></div></div>
               <div class="pl-set-row" data-words="never translate glossary terms names"><div><b>Never Translate</b><p>Names and terms that stay as they are in every language.</p></div>
-                <div class="s4-text-field s4-tag-input" data-values="Saltreach, Tidewright, Lanternfish" data-create><label for="set-keep">Never Translate</label><input id="set-keep"></div></div>
+                <div class="s4-text-field s4-tag-input" data-values="Saltreach, Tidewright, Lanternfish" data-create><label for="set-keep">Never Translate</label><div class="s4-tag-input-row"><input id="set-keep"></div></div></div>
             </div>
             <div class="pl-set-sec" data-cat="quality" hidden>
               <h2 class="s4-title-large">Quality Checks</h2>
@@ -363,7 +363,7 @@
       <details class="s4-inspector-group" open><summary>Limits and Tags</summary>
         <div class="s4-inspector-fields">
           <div class="s4-text-field s4-number-field"><label for="i-max">Character Limit</label><input id="i-max" value="120" data-min="20" data-max="400" data-step="10"></div>
-          <div class="s4-text-field s4-tag-input" data-values="dialogue, act 2" data-create><label for="i-tags">Tags</label><input id="i-tags"></div>
+          <div class="s4-text-field s4-tag-input" data-values="dialogue, act 2" data-create><label for="i-tags">Tags</label><div class="s4-tag-input-row"><input id="i-tags"></div></div>
         </div></details>
     </div>
   </aside>
@@ -387,12 +387,12 @@
   </nav>
 </div>
 
-<script src="../components/assets/icons-app.js?v=63f1913"></script>
-<script src="../components/orion.core.min.js?v=fd554e9"></script>
-<script src="../components/orion.commands.min.js?v=9b9df2d"></script>
-<script src="../components/orion.desktop.min.js?v=0a7be6e"></script>
-<script src="../components/orion.direct.min.js?v=c3aabe4"></script>
-<script src="../components/orion.inputs.min.js?v=4971f2a"></script>
+<script src="../components/assets/icons-app.js"></script>
+<script src="../components/orion.core.min.js"></script>
+<script src="../components/orion.commands.min.js"></script>
+<script src="../components/orion.desktop.min.js"></script>
+<script src="../components/orion.direct.min.js"></script>
+<script src="../components/orion.inputs.min.js"></script>
 <script>
 /* Parley's look: vermilion (fidelity: the signal color itself, not a muted cousin) on pure grays, firm corners, the system typeface, calm motion (the dials are on <html>) */
 S4.theme.restore('orion-template-theme', { mode: 'system', seed: '#e4572e', variant: 'fidelity' }, { only: ['mode'] });   /* the brand is fixed; only the visitor's light or dark choice is kept (a key the templates share) */

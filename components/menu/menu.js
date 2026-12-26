@@ -16,8 +16,16 @@
   /* a submenu's chain: the menus it was opened from */
   function ancestors(menu) { var out = []; for (var p = menu._s4parent; p && out.indexOf(p) < 0; p = p._s4parent) out.push(p); return out; }
   function openChildren(menu) { return [].filter.call(document.querySelectorAll('.s4-menu'), function (o) { return o !== menu && isOpen(o) && !o._s4closing && ancestors(o).indexOf(menu) >= 0; }); }
+  /* every item says what it is and is reached by the arrows; read again at each opening, for items the app wrote since */
+  function ready(menu) {
+    items(menu).forEach(function (i) {
+      if (!i.getAttribute('role')) i.setAttribute('role', 'menuitem'); i.tabIndex = -1;
+      if (i.dataset.submenu) { i.setAttribute('aria-haspopup', 'menu'); i.setAttribute('aria-expanded', 'false'); i.setAttribute('aria-controls', i.dataset.submenu); }
+    });
+  }
   function open(menu, anchor) {
     if (isOpen(menu) && !menu._s4closing) return;
+    ready(menu);
     menu._s4closing = false;
     menu._s4anchor = anchor;
     var parent = anchor && anchor.closest ? anchor.closest('.s4-menu') : null;
@@ -69,59 +77,60 @@
     }, 160);
   });
 
-  S4.register('menu', function (scope) {
-    S4.util.all(scope, '[data-menu]').forEach(function (anchor) {
-      if (!S4.util.once(anchor, 'menuAnchor')) return;
-      var menu = document.getElementById(anchor.dataset.menu); if (!menu) return;
-      anchor.setAttribute('aria-haspopup', 'menu'); anchor.setAttribute('aria-expanded', 'false'); anchor.setAttribute('aria-controls', menu.id);
-      anchor.addEventListener('click', function (e) {
-        e.preventDefault();
-        isOpen(menu) && !menu._s4closing ? close(menu) : open(menu, anchor);
-      });
-      anchor.addEventListener('keydown', function (e) { if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); open(menu, anchor); } });
+  S4.register('menu', '[data-menu]', function (anchor) {
+    /* found when it is asked for: an app may write its menu after the button, or write it again */
+    var find = function () { return document.getElementById(anchor.dataset.menu); };
+    anchor.setAttribute('aria-haspopup', 'menu'); anchor.setAttribute('aria-expanded', 'false'); anchor.setAttribute('aria-controls', anchor.dataset.menu);
+    anchor.addEventListener('click', function (e) {
+      var menu = find(); if (!menu) return;
+      e.preventDefault();
+      isOpen(menu) && !menu._s4closing ? close(menu) : open(menu, anchor);
     });
-    S4.util.all(scope, '.s4-menu').forEach(function (menu) {
-      if (!S4.util.once(menu, 'menu')) return;
-      /* manual: we close it ourselves (animated), so a click on the open menu's own button toggles instead of reopening */
-      menu.setAttribute('popover', 'manual');
-      if (!menu.getAttribute('role')) menu.setAttribute('role', 'menu');
-      items(menu).forEach(function (i) {
-        if (!i.getAttribute('role')) i.setAttribute('role', 'menuitem'); i.tabIndex = -1;
-        if (i.dataset.submenu) { i.setAttribute('aria-haspopup', 'menu'); i.setAttribute('aria-expanded', 'false'); i.setAttribute('aria-controls', i.dataset.submenu); }
-      });
-      /* light dismiss (click outside) closes through the popover API: keep aria-expanded in sync */
-      menu.addEventListener('toggle', function (e) { if (e.newState === 'closed' && menu._s4anchor) menu._s4anchor.setAttribute('aria-expanded', 'false'); });
-      menu.addEventListener('click', function (e) {
-        var item = e.target.closest('.s4-menu-item'); if (!item || !menu.contains(item)) return;
-        if (item.dataset.submenu) { openSub(item, false); return; }
-        var role = item.getAttribute('role');
-        if (role === 'menuitemradio') menu.querySelectorAll('[role="menuitemradio"]').forEach(function (r) { r.setAttribute('aria-checked', r === item); });
-        var value = item.value || item.dataset.value || item.textContent.trim();
-        if (role === 'menuitemcheckbox') {   /* the menu stays open: a person sets several (0141, GitHub #49) */
-          var on = item.getAttribute('aria-checked') !== 'true'; item.setAttribute('aria-checked', on);
-          S4.util.emit(menu, 's4-change', { value: value, checked: on, item: item }); return;
-        }
-        S4.util.emit(menu, 's4-select', { value: value, item: item });
-        var top = ancestors(menu).pop();
-        close(menu, !top);
-        if (top) close(top);   /* chose in a submenu: the whole chain closes, focus goes back to where it all started */
-      });
-      var typed = '', typedAt = 0;
-      menu.addEventListener('keydown', function (e) {
-        var list = items(menu), i = list.indexOf(document.activeElement);
-        var rtl = getComputedStyle(menu).direction === 'rtl', toward = rtl ? 'ArrowLeft' : 'ArrowRight', back = rtl ? 'ArrowRight' : 'ArrowLeft';
-        var cur = document.activeElement;
-        if ((e.key === toward || e.key === 'Enter' || e.key === ' ') && cur && cur.dataset && cur.dataset.submenu && menu.contains(cur)) { e.preventDefault(); openSub(cur, true); return; }
-        if (e.key === back && menu._s4parent) { e.preventDefault(); close(menu); return; }
-        var n = list.length, to = { ArrowDown: i + 1, ArrowUp: i - 1 + n, Home: 0, End: n - 1 }[e.key];
-        if (to != null) { e.preventDefault(); list[to % n].focus(); }
-        else if (e.key === 'Escape') { e.preventDefault(); close(menu); }
-        else if (e.key === 'Tab') { close(ancestors(menu).pop() || menu, false); }
-        else if (e.key.length === 1 && /\S/.test(e.key)) {
-          typed = (Date.now() - typedAt > 600 ? '' : typed) + e.key.toLowerCase(); typedAt = Date.now();
-          var hit = list.find(function (x) { return x.textContent.trim().toLowerCase().indexOf(typed) === 0; }); if (hit) hit.focus();
-        }
-      });
+    anchor.addEventListener('keydown', function (e) { var menu = find(); if (menu && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); open(menu, anchor); } });
+  });
+  S4.register('menu', '.s4-menu', function (menu) {
+    /* manual: we close it ourselves (animated), so a click on the open menu's own button toggles instead of reopening */
+    menu.setAttribute('popover', 'manual');
+    if (!menu.getAttribute('role')) menu.setAttribute('role', 'menu');
+    ready(menu);
+    /* an open menu taken out of the page: its button says so, and what had the focus gives it back */
+    S4.util.live(menu, function () { return function () {
+      var a = menu._s4anchor, was = isOpen(menu); menu._s4closing = false; menu.removeAttribute('data-open');
+      if (a) a.setAttribute('aria-expanded', 'false');
+      if (was) S4.util.back([a]);
+    }; });
+    /* light dismiss (click outside) closes through the popover API: keep aria-expanded in sync */
+    menu.addEventListener('toggle', function (e) { if (e.newState === 'closed' && menu._s4anchor) menu._s4anchor.setAttribute('aria-expanded', 'false'); });
+    menu.addEventListener('click', function (e) {
+      var item = e.target.closest('.s4-menu-item'); if (!item || !menu.contains(item)) return;
+      if (item.dataset.submenu) { openSub(item, false); return; }
+      var role = item.getAttribute('role');
+      if (role === 'menuitemradio') menu.querySelectorAll('[role="menuitemradio"]').forEach(function (r) { r.setAttribute('aria-checked', r === item); });
+      var value = item.value || item.dataset.value || item.textContent.trim();
+      if (role === 'menuitemcheckbox') {   /* the menu stays open: a person sets several (0141, GitHub #49) */
+        var on = item.getAttribute('aria-checked') !== 'true'; item.setAttribute('aria-checked', on);
+        S4.util.emit(menu, 's4-change', { value: value, checked: on, item: item }); return;
+      }
+      S4.util.emit(menu, 's4-select', { value: value, item: item });
+      var top = ancestors(menu).pop();
+      close(menu, !top);
+      if (top) close(top);   /* chose in a submenu: the whole chain closes, focus goes back to where it all started */
+    });
+    var typed = '', typedAt = 0;
+    menu.addEventListener('keydown', function (e) {
+      var list = items(menu), i = list.indexOf(document.activeElement);
+      var rtl = getComputedStyle(menu).direction === 'rtl', toward = rtl ? 'ArrowLeft' : 'ArrowRight', back = rtl ? 'ArrowRight' : 'ArrowLeft';
+      var cur = document.activeElement;
+      if ((e.key === toward || e.key === 'Enter' || e.key === ' ') && cur && cur.dataset && cur.dataset.submenu && menu.contains(cur)) { e.preventDefault(); openSub(cur, true); return; }
+      if (e.key === back && menu._s4parent) { e.preventDefault(); close(menu); return; }
+      var n = list.length, to = { ArrowDown: i + 1, ArrowUp: i - 1 + n, Home: 0, End: n - 1 }[e.key];
+      if (to != null) { e.preventDefault(); list[to % n].focus(); }
+      else if (e.key === 'Escape') { e.preventDefault(); close(menu); }
+      else if (e.key === 'Tab') { close(ancestors(menu).pop() || menu, false); }
+      else if (e.key.length === 1 && /\S/.test(e.key)) {
+        typed = (Date.now() - typedAt > 600 ? '' : typed) + e.key.toLowerCase(); typedAt = Date.now();
+        var hit = list.find(function (x) { return x.textContent.trim().toLowerCase().indexOf(typed) === 0; }); if (hit) hit.focus();
+      }
     });
   });
   document.addEventListener('pointerdown', function (e) {

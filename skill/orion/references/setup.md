@@ -127,7 +127,16 @@ last destination. Keep one shell (`.s4-app`) per page. The shell writes its own 
   once). Pages written before it start in `addEventListener('DOMContentLoaded', start)` after the `orion.js` tag, which
   still works (listeners run in the order they were added). `S4.theme.restore` and `S4.*.set` calls that only write may
   run at once.
-- **Page width:** `data-width="reading"` (720) on `.s4-content` or a view for text, forms, settings and sign-in;
+- **React, Vue, Svelte and the like:** write Orion's markup in your components and nothing else. A component that mounts is
+  set up in the same frame, one that leaves lets go of everything, and controls follow the state you set (`value`, `checked`,
+  `form.reset()`, `data-icon`, `data-tooltip`), decision 0138. No `S4.init()` after a render, no `ref` that wires a component.
+  Two rules: write the wrappers (`.s4-table-wrap`, `.s4-tab-label`, `.s4-slider-head`, `.s4-tag-input-row`: Orion adds no
+  parent), and if a server wrote the page and the browser takes it over, `<html data-s4-start="manual">` with `S4.start()` in
+  the first effect. A part the app draws alone gets `data-s4-skip`.
+- **Behaviour of the app's own:** `S4.register('my-thing', '.my-thing', function (el) { … })` runs once for each element,
+  whenever it comes; what reaches outside `el` goes in `S4.util.live(el, function (signal) { … })` and ends when it leaves.
+  An app that keeps an element it took out calls `S4.destroy(el)`, and `S4.init(el)` to have it back.
+- **Page width:** `data-width="reading" (720) on `.s4-content` or a view for text, forms, settings and sign-in;
   `data-width="wide"` (1600) for tables, boards and editors; the default (1200) for dashboards.
 - **Two panes:** `.s4-split` (list-detail, the default) or `.s4-split[data-layout="supporting"]`, side by side from 840.
   Under 840 a list-detail split shows one pane at a time (opening an item adds a history entry, so Back returns to the

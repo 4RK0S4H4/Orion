@@ -22,6 +22,7 @@
   var AT = { top: [-50, -100], end: [0, -50], before: [-100, -50], middle: [-50, -50], centre: [-50, -78], under: [-50, 30] };
   function svgEl(tag, attrs, parent) { var e = document.createElementNS(NS, tag); for (var k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
   function h(tag, cls, text, parent) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; }
+  function mine(e) { return S4.util.own(e); }   /* what Orion drew: a copy of the figure is drawn afresh (0138) */
   function own(el, cls) { return el.querySelector(':scope > .' + cls); }
   function r1(v) { return Math.round(v * 10) / 10; }
   function max(a) { return a.reduce(function (x, y) { return y > x ? y : x; }, -Infinity); }   /* never apply(): thousands of values */
@@ -274,7 +275,7 @@
   function legend(el, items, kind) {
     var lg = own(el, 's4-chart-legend');
     if (!items.length) { if (lg) lg.remove(); return; }
-    if (!lg) { lg = h('ul', 's4-chart-legend'); el.insertBefore(lg, own(el, 's4-chart-plot')); }
+    if (!lg) { lg = mine(h('ul', 's4-chart-legend')); el.insertBefore(lg, own(el, 's4-chart-plot')); }
     var toggle = kind === 'toggle';
     lg.setAttribute('data-kind', kind || ''); lg.toggleAttribute('data-toggle', toggle);
     if (toggle) lg.setAttribute('aria-label', WORDS.shown); else lg.removeAttribute('aria-label');
@@ -306,7 +307,7 @@
     var btn = own(el, 's4-chart-toggle'), wrap = own(el, 's4-chart-table');
     if (el.hasAttribute('data-no-table')) { if (btn) { btn.remove(); wrap.remove(); } return; }
     if (!btn) {
-      btn = h('button', 's4-button s4-chart-toggle', WORDS.table); btn.type = 'button'; wrap = h('div', 's4-chart-table'); wrap.id = 's4-chart-t' + (++uid); wrap.hidden = true;
+      btn = mine(h('button', 's4-button s4-chart-toggle', WORDS.table)); btn.type = 'button'; wrap = mine(h('div', 's4-chart-table')); wrap.id = 's4-chart-t' + (++uid); wrap.hidden = true;
       btn.setAttribute('data-variant', 'text'); btn.setAttribute('data-size', 'xs'); btn.setAttribute('data-color', 'neutral'); btn.setAttribute('aria-expanded', 'false'); btn.setAttribute('aria-controls', wrap.id);
       el.insertBefore(btn, own(el, 's4-chart-plot')); el.appendChild(wrap);   /* it sits at the top end, and comes before the chart in focus order too */
       btn.addEventListener('click', function () { var on = wrap.hidden; if (on) wrap._s4fill(); S4.transition.swap(btn, on ? WORDS.chart : WORDS.table); open(el, on); });
@@ -343,7 +344,7 @@
     var key = el._s4key = m.labels.join('\n'), roll = fresh && before === key;   /* the same categories with new values roll; new labels are a refresh: instant */
     var title = own(el, 's4-chart-title') || el.querySelector('.s4-chart-title'), name = el.getAttribute('aria-label') || (title ? ((title.firstChild || title).textContent.trim() || title.textContent.trim()) : 'Chart');
     var plot = own(el, 's4-chart-plot'), tip = own(el, 's4-chart-tip');
-    if (!plot) { plot = h('div', 's4-chart-plot', null, el); tip = h('div', 's4-chart-tip', null, el); tip.setAttribute('role', 'status'); hide(tip); }
+    if (!plot) { plot = mine(h('div', 's4-chart-plot', null, el)); tip = mine(h('div', 's4-chart-tip', null, el)); tip.setAttribute('role', 'status'); hide(tip); }
     var wide = function (a) { return max(a.map(function (x) { return tw(x, 's4-chart-value'); })); };
     /* a donut's parts stand beside it when their names and numbers fit there whole */
     var side = type === 'donut' && m.count > 0 && pen.w >= RING + 32 + 20 + wide(m.labels.map(function (l, i) { return m.text(i); })) + 16 + wide(m.series.length ? m.series[0].values.map(fmt) : []) + 16 + 40, W = Math.max(120, Math.round(side ? RING : pen.w || 320)), H;
@@ -739,25 +740,22 @@
     var n = +value || 30, end = new Date(ctl.getAttribute('data-today') || Date.now());
     return { from: day(new Date(end - (n - 1) * D1)), to: day(end), days: n, value: value };
   }
-  S4.register('chart-range', function (scope) {
-    S4.util.all(scope, '.s4-chart-range').forEach(function (ctl) {
-      if (!S4.util.once(ctl, 'chartRange')) return;
-      var custom = ctl.querySelector('.s4-chart-range-custom'), target = ctl.getAttribute('data-for') && document.querySelector(ctl.getAttribute('data-for'));
-      var send = function (r) { if (!r) return; S4.util.emit(ctl, 's4-range', r); if (target) S4.util.emit(target, 's4-range', r); };
-      ctl.addEventListener('s4-change', function (e) {
-        if (!e.target.matches('.s4-button-group')) return;
-        var v = e.detail.value;
-        if (custom) {
-          var open = v === 'custom';
-          if (open === custom.hidden) {
-            custom.hidden = false;
-            S4.transition.reveal(custom, { open: open }).then(function (done) { if (!open && !done) return; custom.hidden = !open; S4.transition.restore(custom); custom.style.overflow = ''; });
-          }
+  S4.register('chart-range', '.s4-chart-range', function (ctl) {
+    var custom = ctl.querySelector('.s4-chart-range-custom'), target = ctl.getAttribute('data-for') && document.querySelector(ctl.getAttribute('data-for'));
+    var send = function (r) { if (!r) return; S4.util.emit(ctl, 's4-range', r); if (target) S4.util.emit(target, 's4-range', r); };
+    ctl.addEventListener('s4-change', function (e) {
+      if (!e.target.matches('.s4-button-group')) return;
+      var v = e.detail.value;
+      if (custom) {
+        var open = v === 'custom';
+        if (open === custom.hidden) {
+          custom.hidden = false;
+          S4.transition.reveal(custom, { open: open }).then(function (done) { if (!open && !done) return; custom.hidden = !open; S4.transition.restore(custom); custom.style.overflow = ''; });
         }
-        send(rangeOf(ctl, v));
-      });
-      if (custom) custom.addEventListener('change', function () { send(rangeOf(ctl, 'custom')); });
+      }
+      send(rangeOf(ctl, v));
     });
+    if (custom) custom.addEventListener('change', function () { send(rangeOf(ctl, 'custom')); });
   });
 
   var ro = window.ResizeObserver ? new ResizeObserver(function (seen) {
@@ -769,9 +767,7 @@
       el._s4raf = requestAnimationFrame(function () { el._s4raf = 0; draw(el); });
     });
   }) : null;
-  S4.register('chart', function (scope) {
-    S4.util.all(scope, '.s4-chart').forEach(function (el) { if (S4.util.once(el, 'chart')) { draw(el); watch(el, 1); } });
-  });
+  S4.register('chart', '.s4-chart', function (el) { if (S4.util.once(el, 'chart')) { draw(el); watch(el, 1); } });
   /* drawn before the page's own type was in: its labels were measured in another face */
   if (document.fonts && document.fonts.status === 'loading') document.fonts.ready.then(function () { document.querySelectorAll('.s4-chart[data-drawn]').forEach(function (el) { if (!el._s4w) return; var pen = ruler(el); pen.done(); if (pen.id !== el._s4pen) draw(el); }); });
 })();

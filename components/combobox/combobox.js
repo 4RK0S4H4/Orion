@@ -52,8 +52,9 @@
     else if (input.getAttribute('aria-label')) list.setAttribute('aria-label', input.getAttribute('aria-label'));
     var note = document.createElement('div'); note.className = 's4-combobox-note'; note.hidden = true;
     pop.appendChild(list); pop.appendChild(note);
-    (field.closest('dialog, [popover]') || document.body).appendChild(pop);
-    var live = document.createElement('div'); live.className = 's4-visually-hidden'; live.setAttribute('role', 'status');
+    S4.util.stand(field, pop, function () { (field.closest('dialog, [popover]') || document.body).appendChild(pop); });
+    S4.util.live(field, function () { return function () { api.close(); closing = false; }; });
+    var live = S4.util.own(document.createElement('div')); live.className = 's4-visually-hidden'; live.setAttribute('role', 'status');
     field.appendChild(live);
     input.setAttribute('role', 'combobox');
     input.setAttribute('aria-autocomplete', opts.autocomplete || 'list');
@@ -256,133 +257,132 @@
     filter: filter, mark: mark, norm: norm, parse: parse
   };
 
-  S4.register('combobox', function (scope) {
-    S4.util.all(scope, '.s4-combobox').forEach(function (f) {
-      if (!S4.util.once(f, 'combobox')) return;
-      var input = f.querySelector(':scope > input:not([type="hidden"])'); if (!input) return;
-      var hidden = f.querySelector(':scope > input[type="hidden"]');
-      var tpl = f.querySelector(':scope > template');
-      var all = tpl ? parse(tpl) : [];
-      var free = f.hasAttribute('data-free');
-      var minChars = f.hasAttribute('data-min-chars') ? +f.dataset.minChars : 1;
-      var inForm = !!f.closest('form.s4-form');
-      var current = null, results = [], seq = 0, timer = null, ctrl = null;
-      input.setAttribute('autocomplete', input.getAttribute('autocomplete') || 'off');
-      input.setAttribute('spellcheck', 'false');
-      if (hidden && hidden.value && !input.value) { var pre = all.find(function (x) { return x.value === hidden.value; }); if (pre) { input.value = pre.label; current = pre; } }
-      else if (input.value) current = all.find(function (x) { return norm(x.label) === norm(input.value); }) || null;
+  S4.register('combobox', '.s4-combobox', function (f) {
+    var input = f.querySelector(':scope > input:not([type="hidden"])'); if (!input) return;
+    var hidden = f.querySelector(':scope > input[type="hidden"]');
+    var tpl = f.querySelector(':scope > template');
+    var all = tpl ? parse(tpl) : [];
+    var free = f.hasAttribute('data-free');
+    var minChars = f.hasAttribute('data-min-chars') ? +f.dataset.minChars : 1;
+    var inForm = !!f.closest('form.s4-form');
+    var current = null, results = [], seq = 0, timer = null, ctrl = null;
+    input.setAttribute('autocomplete', input.getAttribute('autocomplete') || 'off');
+    input.setAttribute('spellcheck', 'false');
+    if (hidden && hidden.value && !input.value) { var pre = all.find(function (x) { return x.value === hidden.value; }); if (pre) { S4.util.put(input, pre.label); current = pre; } }
+    else if (input.value) current = matchText();
 
-      var lb = S4.listbox(f, input, { onChoose: function (it) { choose(it); } });
-      /* one trailing button: Show Options while empty, Clear once there is text */
-      var btn = document.createElement('button'); btn.type = 'button'; btn.className = 's4-icon-button s4-combobox-toggle';
-      btn.innerHTML = '<span class="s4-icon" aria-hidden="true"></span>';
-      input.after(btn);
-      var labelText = (f.querySelector(':scope > label') || {}).textContent || input.getAttribute('aria-label') || '';
-      function syncBtn() {
-        var has = !!input.value;
-        btn.disabled = input.disabled || input.readOnly;
-        if (has) { btn.setAttribute('aria-label', 'Clear ' + labelText.trim()); btn.removeAttribute('aria-expanded'); btn.removeAttribute('aria-controls'); btn.dataset.mode = 'clear'; S4.icon.set(btn.firstChild, 'close'); }
-        else { btn.setAttribute('aria-label', 'Show Options'); btn.setAttribute('aria-expanded', String(lb.isOpen())); btn.setAttribute('aria-controls', lb.list.id); btn.dataset.mode = 'show'; S4.icon.set(btn.firstChild, 'chevron-down'); }
-        btn.tabIndex = has ? 0 : -1;   /* the chevron is for pointers; the keyboard opens the list with Down */
-      }
-      f.addEventListener('s4-open', function (e) { if (e.target === f && btn.dataset.mode === 'show') btn.setAttribute('aria-expanded', 'true'); });
-      f.addEventListener('s4-close', function (e) { if (e.target === f && btn.dataset.mode === 'show') btn.setAttribute('aria-expanded', 'false'); });
+    var lb = S4.listbox(f, input, { onChoose: function (it) { choose(it); } });
+    /* one trailing button: Show Options while empty, Clear once there is text */
+    var btn = S4.util.own(document.createElement('button')); btn.type = 'button'; btn.className = 's4-icon-button s4-combobox-toggle';
+    btn.innerHTML = '<span class="s4-icon" aria-hidden="true"></span>';
+    input.after(btn);
+    var labelText = (f.querySelector(':scope > label') || {}).textContent || input.getAttribute('aria-label') || '';
+    function syncBtn() {
+      var has = !!input.value;
+      btn.disabled = input.disabled || input.readOnly;
+      if (has) { btn.setAttribute('aria-label', 'Clear ' + labelText.trim()); btn.removeAttribute('aria-expanded'); btn.removeAttribute('aria-controls'); btn.dataset.mode = 'clear'; S4.icon.set(btn.firstChild, 'close'); }
+      else { btn.setAttribute('aria-label', 'Show Options'); btn.setAttribute('aria-expanded', String(lb.isOpen())); btn.setAttribute('aria-controls', lb.list.id); btn.dataset.mode = 'show'; S4.icon.set(btn.firstChild, 'chevron-down'); }
+      btn.tabIndex = has ? 0 : -1;   /* the chevron is for pointers; the keyboard opens the list with Down */
+    }
+    f.addEventListener('s4-open', function (e) { if (e.target === f && btn.dataset.mode === 'show') btn.setAttribute('aria-expanded', 'true'); });
+    f.addEventListener('s4-close', function (e) { if (e.target === f && btn.dataset.mode === 'show') btn.setAttribute('aria-expanded', 'false'); });
 
-      function matchText() { var q = norm(input.value).trim(); if (!q) return null; return all.concat(results).find(function (x) { return norm(x.label) === q; }) || null; }
-      function validity() {
-        if (free) { input.setCustomValidity(''); return; }
-        var ok = !input.value.trim() || (current && norm(current.label) === norm(input.value)) || !!matchText();
-        input.setCustomValidity(ok ? '' : (input.dataset.msgOption || f.dataset.msgOption || 'Choose one of the options in the list.'));
-      }
-      function isSel(it) { return !!current && it.value === current.value && it.label === current.label; }
-      function show(res, q) {
-        results = res;
-        lb.render(res, q, isSel);
-        if (!res.length) lb.state('empty', (f.dataset.emptyText || 'No matches for “{q}”.').replace('{q}', q));
-        else { lb.state(null); lb.say(res.length === 1 ? '1 result' : res.length + ' results'); }
-        lb.open();
-      }
-      function update(all2, then) {
-        var q = all2 ? '' : input.value.trim();
-        var src = sources.get(f);
-        if (!src) { if (!q && !all2) { lb.close(); return; } show(filter(all, q), q); if (then) then(); return; }
-        if (q.length < minChars) { if (all2 && minChars === 0) {} else { lb.close(); return; } }
-        lb.render([], q); lb.state('loading', f.dataset.loadingText || 'Searching…'); lb.open();
-        clearTimeout(timer);
-        var my = ++seq;
-        timer = setTimeout(function () {
-          if (ctrl) try { ctrl.abort(); } catch (e) {}
-          ctrl = window.AbortController ? new AbortController() : null;
-          Promise.resolve().then(function () { return src(q, ctrl && ctrl.signal); }).then(function (res) {
-            if (my !== seq || document.activeElement !== input && !lb.isOpen()) return;
-            show((res || []).map(function (r) { return typeof r === 'string' ? { value: r, label: r } : Object.assign({ value: r.label, label: r.value }, r); }), q);
-            if (then) then();
-          }, function (err) {
-            if (my !== seq || (err && err.name === 'AbortError')) return;
-            results = []; lb.render([], q);
-            lb.state('error', f.dataset.errorText || 'Couldn’t load results.', function () { update(all2); });
-          });
-        }, 220);
-      }
-      function choose(it) {
-        if (!it || it.disabled) return;
-        current = it;
-        input.value = it.label;
-        if (hidden) hidden.value = it.value;
-        lb.close(); syncBtn(); validity();
-        if (!inForm) f.removeAttribute('data-error');
-        fire(input);
-        S4.util.emit(f, 's4-change', { value: it.value, label: it.label, item: it });
-      }
-      function clear() {
-        current = null; input.value = ''; if (hidden) hidden.value = '';
-        lb.close(); syncBtn(); validity(); fire(input);
-        S4.util.emit(f, 's4-change', { value: '', label: '', item: null });
-      }
-      f._s4combo = { set: function (v) { var it = all.concat(results).find(function (x) { return x.value === v || x.label === v; }); if (it) { current = it; input.value = it.label; if (hidden) hidden.value = it.value; } else if (free) { input.value = v; } syncBtn(); validity(); } };
+    function matchText() { var q = norm(input.value).trim(); if (!q) return null; return all.concat(results).find(function (x) { return norm(x.label) === q; }) || null; }
+    function validity() {
+      if (free) { input.setCustomValidity(''); return; }
+      var ok = !input.value.trim() || (current && norm(current.label) === norm(input.value)) || !!matchText();
+      input.setCustomValidity(ok ? '' : (input.dataset.msgOption || f.dataset.msgOption || 'Choose one of the options in the list.'));
+    }
+    function isSel(it) { return !!current && it.value === current.value && it.label === current.label; }
+    function show(res, q) {
+      results = res;
+      lb.render(res, q, isSel);
+      if (!res.length) lb.state('empty', (f.dataset.emptyText || 'No matches for “{q}”.').replace('{q}', q));
+      else { lb.state(null); lb.say(res.length === 1 ? '1 result' : res.length + ' results'); }
+      lb.open();
+    }
+    function update(all2, then) {
+      var q = all2 ? '' : input.value.trim();
+      var src = sources.get(f);
+      if (!src) { if (!q && !all2) { lb.close(); return; } show(filter(all, q), q); if (then) then(); return; }
+      if (q.length < minChars) { if (all2 && minChars === 0) {} else { lb.close(); return; } }
+      lb.render([], q); lb.state('loading', f.dataset.loadingText || 'Searching…'); lb.open();
+      clearTimeout(timer);
+      var my = ++seq;
+      timer = setTimeout(function () {
+        if (ctrl) try { ctrl.abort(); } catch (e) {}
+        ctrl = window.AbortController ? new AbortController() : null;
+        Promise.resolve().then(function () { return src(q, ctrl && ctrl.signal); }).then(function (res) {
+          if (my !== seq || document.activeElement !== input && !lb.isOpen()) return;
+          show((res || []).map(function (r) { return typeof r === 'string' ? { value: r, label: r } : Object.assign({ value: r.label, label: r.value }, r); }), q);
+          if (then) then();
+        }, function (err) {
+          if (my !== seq || (err && err.name === 'AbortError')) return;
+          results = []; lb.render([], q);
+          lb.state('error', f.dataset.errorText || 'Couldn’t load results.', function () { update(all2); });
+        });
+      }, 220);
+    }
+    function choose(it) {
+      if (!it || it.disabled) return;
+      current = it;
+      S4.util.put(input, it.label);
+      if (hidden) hidden.value = it.value;
+      lb.close(); syncBtn(); validity();
+      if (!inForm) f.removeAttribute('data-error');
+      fire(input);
+      S4.util.emit(f, 's4-change', { value: it.value, label: it.label, item: it });
+    }
+    function clear() {
+      current = null; S4.util.put(input, ''); if (hidden) hidden.value = '';
+      lb.close(); syncBtn(); validity(); fire(input);
+      S4.util.emit(f, 's4-change', { value: '', label: '', item: null });
+    }
+    f._s4combo = { set: function (v) { var it = all.concat(results).find(function (x) { return x.value === v || x.label === v; }); if (it) { current = it; S4.util.put(input, it.label); if (hidden) hidden.value = it.value; } else if (free) { S4.util.put(input, v); } syncBtn(); validity(); } };
+    /* the words written by the app, or a reset form */
+    S4.util.follow(input, function () { current = matchText(); if (hidden) hidden.value = current ? current.value : free ? input.value : ''; syncBtn(); validity(); });
 
-      input.addEventListener('input', function (e) {
-        if (!e.isTrusted && e.target === input && input.value === (current && current.label)) return;   /* our own echo */
-        if (current && norm(current.label) !== norm(input.value)) { current = null; if (hidden) hidden.value = free ? input.value : ''; }
-        if (free && hidden) hidden.value = current ? current.value : input.value;
-        syncBtn(); validity(); update(false);
-        if (!inForm && f.hasAttribute('data-error') && input.validity.valid) f.removeAttribute('data-error');
-      });
-      input.addEventListener('keydown', function (e) {
-        var open = lb.isOpen();
-        if (e.key === 'ArrowDown') {
-          e.preventDefault();
-          if (lb.kind() === 'error') { update(!input.value); return; }
-          if (!open) update(!input.value.trim(), function () { if (!e.altKey) lb.move(1); });
-          else lb.move(1);
-        } else if (e.key === 'ArrowUp') {
-          e.preventDefault();
-          if (e.altKey) { if (open && lb.current()) choose(lb.current()); else lb.close(); return; }
-          if (!open) update(!input.value.trim(), function () { lb.move(-1); }); else lb.move(-1);
-        } else if (e.key === 'Enter') {
-          if (open && lb.current()) { e.preventDefault(); choose(lb.current()); }
-          else if (open) { lb.close(); }
-        } else if (e.key === 'Escape') {
-          if (open) { e.preventDefault(); e.stopPropagation(); lb.close(); }
-          else if (input.value) { e.preventDefault(); e.stopPropagation(); clear(); }
-        } else if (e.key === 'Tab') { if (open) lb.close(); }
-      });
-      /* the person's own tap on the field opens the list of a fixed set of options */
-      input.addEventListener('click', function () { if (!sources.get(f) && !lb.isOpen() && !input.readOnly && all.length) update(!input.value.trim() || !!current); });
-      input.addEventListener('blur', function () {
-        setTimeout(function () { if (document.activeElement !== input && !f.contains(document.activeElement) && !lb.pop.contains(document.activeElement)) lb.close(); }, 0);
-        if (!free && !current) { var m = matchText(); if (m) { current = m; input.value = m.label; if (hidden) hidden.value = m.value; syncBtn(); } }
-        validity();
-        if (!inForm && input.value && !input.validity.valid) f.setAttribute('data-error', input.validationMessage);
-      });
-      var wasOpen = false;
-      btn.addEventListener('pointerdown', function () { wasOpen = lb.isOpen(); });
-      btn.addEventListener('click', function (e) {
-        if (btn.dataset.mode === 'clear') { clear(); return; }
-        var o = e.detail ? wasOpen : lb.isOpen(); wasOpen = false;
-        if (o) lb.close(); else update(true);
-      });
-      syncBtn(); validity();
+    input.addEventListener('input', function (e) {
+      if (!e.isTrusted && e.target === input && input.value === (current && current.label)) return;   /* our own echo */
+      if (current && norm(current.label) !== norm(input.value)) { current = null; if (hidden) hidden.value = free ? input.value : ''; }
+      if (free && hidden) hidden.value = current ? current.value : input.value;
+      syncBtn(); validity(); update(false);
+      if (!inForm && f.hasAttribute('data-error') && input.validity.valid) f.removeAttribute('data-error');
     });
+    input.addEventListener('keydown', function (e) {
+      var open = lb.isOpen();
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        if (lb.kind() === 'error') { update(!input.value); return; }
+        if (!open) update(!input.value.trim(), function () { if (!e.altKey) lb.move(1); });
+        else lb.move(1);
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        if (e.altKey) { if (open && lb.current()) choose(lb.current()); else lb.close(); return; }
+        if (!open) update(!input.value.trim(), function () { lb.move(-1); }); else lb.move(-1);
+      } else if (e.key === 'Enter') {
+        if (open && lb.current()) { e.preventDefault(); choose(lb.current()); }
+        else if (open) { lb.close(); }
+      } else if (e.key === 'Escape') {
+        if (open) { e.preventDefault(); e.stopPropagation(); lb.close(); }
+        else if (input.value) { e.preventDefault(); e.stopPropagation(); clear(); }
+      } else if (e.key === 'Tab') { if (open) lb.close(); }
+    });
+    /* the person's own tap on the field opens the list of a fixed set of options */
+    input.addEventListener('click', function () { if (!sources.get(f) && !lb.isOpen() && !input.readOnly && all.length) update(!input.value.trim() || !!current); });
+    input.addEventListener('blur', function () {
+      setTimeout(function () { if (document.activeElement !== input && !f.contains(document.activeElement) && !lb.pop.contains(document.activeElement)) lb.close(); }, 0);
+      if (!free && !current) { var m = matchText(); if (m) { current = m; S4.util.put(input, m.label); if (hidden) hidden.value = m.value; syncBtn(); } }
+      validity();
+      if (!inForm && input.value && !input.validity.valid) f.setAttribute('data-error', input.validationMessage);
+    });
+    var wasOpen = false;
+    btn.addEventListener('pointerdown', function () { wasOpen = lb.isOpen(); });
+    btn.addEventListener('click', function (e) {
+      if (btn.dataset.mode === 'clear') { clear(); return; }
+      var o = e.detail ? wasOpen : lb.isOpen(); wasOpen = false;
+      if (o) lb.close(); else update(true);
+    });
+    syncBtn(); validity();
   });
 })();

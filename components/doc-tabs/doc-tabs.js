@@ -151,80 +151,76 @@
   S4.docTabs = { add: add, select: function (t) { select(t, false); }, close: close, reopen: reopen, move: move, modified: modified,
     tabs: tabs, current: current };
 
-  S4.register('doc-tabs', function (scope) {
-    S4.util.all(scope, '.s4-doc-tabs').forEach(function (bar) {
-      if (!S4.util.once(bar, 'doctabs')) return;
-      if (!bar.id) bar.id = 's4-doc-tabs-' + (++uid);
-      var list = listOf(bar); if (!list) return;
-      list.setAttribute('role', 'tablist');
-      list.setAttribute('data-reorder', 'horizontal');
-      /* the right-click menu, one per bar */
-      var menu = document.createElement('div');
-      menu.className = 's4-menu'; menu.id = bar.id + '-tab-menu'; menu.setAttribute('aria-label', 'Tab Actions');
-      var k = function (s) { return S4.desktop ? '<kbd class="s4-kbd">' + S4.desktop.format(s) + '</kbd>' : ''; };
-      menu.innerHTML = '<button class="s4-menu-item" type="button" data-value="close"><span class="s4-menu-item-text">Close</span>' + k('mod+w') + '</button>' +
-        '<button class="s4-menu-item" type="button" data-value="others"><span class="s4-menu-item-text">Close Others</span></button>' +
-        '<button class="s4-menu-item" type="button" data-value="right"><span class="s4-menu-item-text">Close to the Right</span></button>' +
-        '<hr class="s4-menu-divider">' +
-        '<button class="s4-menu-item" type="button" data-value="left"><span class="s4-menu-item-text">Move Left</span>' + k('mod+shift+pageup') + '</button>' +
-        '<button class="s4-menu-item" type="button" data-value="later"><span class="s4-menu-item-text">Move Right</span>' + k('mod+shift+pagedown') + '</button>';
-      document.body.appendChild(menu);
-      menu.addEventListener('s4-context', function () {
-        var t = menu.contextTarget, all = tabs(bar), i = all.indexOf(t), set = function (v, off) { var b = menu.querySelector('[data-value="' + v + '"]'); if (off) b.setAttribute('aria-disabled', 'true'); else b.removeAttribute('aria-disabled'); };
-        set('others', all.length < 2); set('right', i === all.length - 1); set('left', i === 0); set('later', i === all.length - 1);
-      });
-      menu.addEventListener('s4-select', function (e) {
-        var t = menu.contextTarget; if (!t || !t.isConnected) return;
-        var v = e.detail.item.dataset.value, all = tabs(bar), i = all.indexOf(t);
-        if (v === 'close') close(t);
-        else if (v === 'others') { select(t); all.forEach(function (x) { if (x !== t) close(x); }); }
-        else if (v === 'right') all.slice(i + 1).forEach(close);
-        else if (v === 'left') move(t, i - 1);
-        else if (v === 'later') move(t, i + 1);
-        setTimeout(function () { var c = current(bar); if (c) labelOf(c).focus({ preventScroll: true }); });
-      });
-      /* the All Tabs menu button */
-      var all = document.createElement('div');
-      all.className = 's4-menu'; all.id = bar.id + '-all'; all.setAttribute('aria-label', 'All Tabs'); all.dataset.align = 'end';
-      document.body.appendChild(all);
-      var more = document.createElement('button');
-      more.className = 's4-icon-button s4-doc-tabs-all'; more.type = 'button'; more.hidden = true;
-      more.setAttribute('aria-label', 'All Tabs'); more.dataset.tooltip = 'All Tabs'; more.dataset.menu = all.id;
-      more.innerHTML = '<span class="s4-icon" data-icon="chevron-down"></span>';
-      list.insertAdjacentElement('afterend', more);
-      more.addEventListener('click', function () { fillAll(bar); }, true);
-      all.addEventListener('s4-select', function (e) { var t = tabs(bar)[+e.detail.item.dataset.index]; if (t) select(t, true); });
-
-      tabs(bar).forEach(function (t) { prepare(bar, t); });
-      select(current(bar) || tabs(bar)[0] || null, false);
-      if (!tabs(bar).length) bar.setAttribute('data-empty', '');
-      if (S4.init) { S4.init(menu); S4.init(all); S4.init(more); }   /* the button may be added after menu.js ran */
-
-      list.addEventListener('click', function (e) {
-        var c = e.target.closest('.s4-doc-tab-close'); if (c) { e.preventDefault(); close(c.closest('.s4-doc-tab')); return; }
-        var l = e.target.closest('.s4-doc-tab-label'); if (l) select(l.closest('.s4-doc-tab'));
-      });
-      list.addEventListener('mousedown', function (e) { if (e.button === 1 && e.target.closest('.s4-doc-tab')) e.preventDefault(); });   /* no autoscroll */
-      list.addEventListener('auxclick', function (e) { var t = e.target.closest('.s4-doc-tab'); if (t && e.button === 1) { e.preventDefault(); close(t); } });
-      list.addEventListener('keydown', function (e) {
-        var t = e.target.closest('.s4-doc-tab'); if (!t || !e.target.matches('.s4-doc-tab-label')) return;
-        var all = tabs(bar), i = all.indexOf(t), rtl = getComputedStyle(bar).direction === 'rtl';
-        var next = rtl ? 'ArrowLeft' : 'ArrowRight', prev = rtl ? 'ArrowRight' : 'ArrowLeft', mod = S4.desktop && /mac|ios/.test(S4.desktop.platform) ? e.metaKey : e.ctrlKey, to = null;
-        if (mod && e.shiftKey && (e.key === 'PageUp' || e.key === 'PageDown')) { e.preventDefault(); move(t, i + (e.key === 'PageUp' ? -1 : 1)); labelOf(t).focus({ preventScroll: true }); return; }
-        if (e.key === next) to = all[(i + 1) % all.length];
-        else if (e.key === prev) to = all[(i - 1 + all.length) % all.length];
-        else if (e.key === 'Home') to = all[0];
-        else if (e.key === 'End') to = all[all.length - 1];
-        else if (e.key === 'Delete' || (e.key === 'Backspace' && e.metaKey)) { e.preventDefault(); close(t); return; }
-        if (!to) return;
-        e.preventDefault(); select(to, true);
-      });
-      list.addEventListener('s4-reorder', function (e) { reveal(e.detail.item); fit(bar); });
-      list.addEventListener('scroll', function () { fit(bar); }, { passive: true });
-      bar.addEventListener('focusin', function () { lastBar = bar; });
-      if ('ResizeObserver' in window) new ResizeObserver(function () { fit(bar); }).observe(list);
-      fit(bar);
+  S4.register('doc-tabs', '.s4-doc-tabs', function (bar) {
+    if (!bar.id) bar.id = 's4-doc-tabs-' + (++uid);
+    var list = listOf(bar); if (!list) return;
+    list.setAttribute('role', 'tablist');
+    list.setAttribute('data-reorder', 'horizontal');
+    /* the right-click menu, one per bar */
+    var menu = document.createElement('div');
+    menu.className = 's4-menu'; menu.id = bar.id + '-tab-menu'; menu.setAttribute('aria-label', 'Tab Actions');
+    var k = function (s) { return S4.desktop ? '<kbd class="s4-kbd">' + S4.desktop.format(s) + '</kbd>' : ''; };
+    menu.innerHTML = '<button class="s4-menu-item" type="button" data-value="close"><span class="s4-menu-item-text">Close</span>' + k('mod+w') + '</button>' +
+      '<button class="s4-menu-item" type="button" data-value="others"><span class="s4-menu-item-text">Close Others</span></button>' +
+      '<button class="s4-menu-item" type="button" data-value="right"><span class="s4-menu-item-text">Close to the Right</span></button>' +
+      '<hr class="s4-menu-divider">' +
+      '<button class="s4-menu-item" type="button" data-value="left"><span class="s4-menu-item-text">Move Left</span>' + k('mod+shift+pageup') + '</button>' +
+      '<button class="s4-menu-item" type="button" data-value="later"><span class="s4-menu-item-text">Move Right</span>' + k('mod+shift+pagedown') + '</button>';
+    S4.util.stand(bar, menu);
+    menu.addEventListener('s4-context', function () {
+      var t = menu.contextTarget, all = tabs(bar), i = all.indexOf(t), set = function (v, off) { var b = menu.querySelector('[data-value="' + v + '"]'); if (off) b.setAttribute('aria-disabled', 'true'); else b.removeAttribute('aria-disabled'); };
+      set('others', all.length < 2); set('right', i === all.length - 1); set('left', i === 0); set('later', i === all.length - 1);
     });
+    menu.addEventListener('s4-select', function (e) {
+      var t = menu.contextTarget; if (!t || !t.isConnected) return;
+      var v = e.detail.item.dataset.value, all = tabs(bar), i = all.indexOf(t);
+      if (v === 'close') close(t);
+      else if (v === 'others') { select(t); all.forEach(function (x) { if (x !== t) close(x); }); }
+      else if (v === 'right') all.slice(i + 1).forEach(close);
+      else if (v === 'left') move(t, i - 1);
+      else if (v === 'later') move(t, i + 1);
+      setTimeout(function () { var c = current(bar); if (c) labelOf(c).focus({ preventScroll: true }); });
+    });
+    /* the All Tabs menu button */
+    var all = document.createElement('div');
+    all.className = 's4-menu'; all.id = bar.id + '-all'; all.setAttribute('aria-label', 'All Tabs'); all.dataset.align = 'end';
+    S4.util.stand(bar, all);
+    var more = S4.util.own(document.createElement('button'));
+    more.className = 's4-icon-button s4-doc-tabs-all'; more.type = 'button'; more.hidden = true;
+    more.setAttribute('aria-label', 'All Tabs'); more.dataset.tooltip = 'All Tabs'; more.dataset.menu = all.id;
+    more.innerHTML = '<span class="s4-icon" data-icon="chevron-down"></span>';
+    list.insertAdjacentElement('afterend', more);
+    more.addEventListener('click', function () { fillAll(bar); }, true);
+    all.addEventListener('s4-select', function (e) { var t = tabs(bar)[+e.detail.item.dataset.index]; if (t) select(t, true); });
+
+    tabs(bar).forEach(function (t) { prepare(bar, t); });
+    select(current(bar) || tabs(bar)[0] || null, false);
+    if (!tabs(bar).length) bar.setAttribute('data-empty', '');
+
+    list.addEventListener('click', function (e) {
+      var c = e.target.closest('.s4-doc-tab-close'); if (c) { e.preventDefault(); close(c.closest('.s4-doc-tab')); return; }
+      var l = e.target.closest('.s4-doc-tab-label'); if (l) select(l.closest('.s4-doc-tab'));
+    });
+    list.addEventListener('mousedown', function (e) { if (e.button === 1 && e.target.closest('.s4-doc-tab')) e.preventDefault(); });   /* no autoscroll */
+    list.addEventListener('auxclick', function (e) { var t = e.target.closest('.s4-doc-tab'); if (t && e.button === 1) { e.preventDefault(); close(t); } });
+    list.addEventListener('keydown', function (e) {
+      var t = e.target.closest('.s4-doc-tab'); if (!t || !e.target.matches('.s4-doc-tab-label')) return;
+      var all = tabs(bar), i = all.indexOf(t), rtl = getComputedStyle(bar).direction === 'rtl';
+      var next = rtl ? 'ArrowLeft' : 'ArrowRight', prev = rtl ? 'ArrowRight' : 'ArrowLeft', mod = S4.desktop && /mac|ios/.test(S4.desktop.platform) ? e.metaKey : e.ctrlKey, to = null;
+      if (mod && e.shiftKey && (e.key === 'PageUp' || e.key === 'PageDown')) { e.preventDefault(); move(t, i + (e.key === 'PageUp' ? -1 : 1)); labelOf(t).focus({ preventScroll: true }); return; }
+      if (e.key === next) to = all[(i + 1) % all.length];
+      else if (e.key === prev) to = all[(i - 1 + all.length) % all.length];
+      else if (e.key === 'Home') to = all[0];
+      else if (e.key === 'End') to = all[all.length - 1];
+      else if (e.key === 'Delete' || (e.key === 'Backspace' && e.metaKey)) { e.preventDefault(); close(t); return; }
+      if (!to) return;
+      e.preventDefault(); select(to, true);
+    });
+    list.addEventListener('s4-reorder', function (e) { reveal(e.detail.item); fit(bar); });
+    list.addEventListener('scroll', function () { fit(bar); }, { passive: true });
+    bar.addEventListener('focusin', function () { lastBar = bar; });
+    if ('ResizeObserver' in window) new ResizeObserver(function () { fit(bar); }).observe(list);
+    fit(bar);
   });
 
   /* window-wide keys act on the tabs you last used (or the first ones on screen) */

@@ -228,106 +228,103 @@
   S4.tree = { render: render, load: function (tree, fn) { loaders.set(tree, fn); }, select: select, open: open, rename: rename,
     selected: selected, cut: cut, paste: paste, reveal: reveal, focus: focus, refresh: prepare };
 
-  S4.register('tree', function (scope) {
-    S4.util.all(scope, '.s4-tree').forEach(function (tree) {
-      if (!S4.util.once(tree, 'tree')) { return; }
-      prepare(tree);
-      if (multi(tree)) tree.setAttribute('data-s4-multiselect', '');
-      var typed = '', typedAt = 0, apple = S4.desktop && /mac|ios/.test(S4.desktop.platform);
+  S4.register('tree', '.s4-tree', function (tree) {
+    prepare(tree);
+    if (multi(tree)) tree.setAttribute('data-s4-multiselect', '');
+    var typed = '', typedAt = 0, apple = S4.desktop && /mac|ios/.test(S4.desktop.platform);
 
-      tree.addEventListener('click', function (e) {
-        if (e.target.closest('.s4-tree-rename')) return;
-        var retry = e.target.closest('[data-tree-retry]');
-        if (retry) { var it = retry.closest('[role="group"]').closest('.s4-tree-item'); focus(it, false); load(it); return; }
-        var row = e.target.closest('.s4-tree-row'), item = row && row.parentElement; if (!item || item.hasAttribute('data-loading')) return;
-        var mod = apple ? e.metaKey : e.ctrlKey;
-        if (e.target.closest('.s4-tree-toggle') && groupOf(item)) { open(item); focus(item, false); return; }
-        lastItem = item;
-        if (!model(tree).click(e, visible(tree).indexOf(item), 'select')) select(item);
-        focus(item, false);
-        /* a folder in a single-select tree opens and closes with a click on its row, as in a sidebar */
-        if (!multi(tree) && !mod && !e.shiftKey && groupOf(item) && tree.hasAttribute('data-open-on-click')) open(item);
-      });
-      tree.addEventListener('dblclick', function (e) {
-        var row = e.target.closest('.s4-tree-row'), item = row && row.parentElement; if (!item || e.target.closest('.s4-tree-rename, .s4-tree-toggle')) return;
-        if (groupOf(item)) open(item); else S4.util.emit(tree, 's4-select', { item: item });
-      });
-      /* right-click acts on what is under the pointer: it joins the selection unless it is already in it */
-      tree.addEventListener('contextmenu', function (e) {
-        var row = e.target.closest('.s4-tree-row'), item = row && row.parentElement; if (!item || item.hasAttribute('data-loading')) return;
-        if (item.getAttribute('aria-selected') !== 'true') select(item);
-        focus(item, false);
-      }, true);
-      /* the row the pointer comes from leans in first (decision 0044) */
-      tree.addEventListener('pointerover', function (e) {
-        var row = e.target.closest('.s4-tree-row'); if (!row || row.contains(e.relatedTarget)) return;
-        var r = row.getBoundingClientRect(); row.style.setProperty('--_lean', e.clientY < r.top + r.height / 2 ? '0%' : '100%');
-      });
+    tree.addEventListener('click', function (e) {
+      if (e.target.closest('.s4-tree-rename')) return;
+      var retry = e.target.closest('[data-tree-retry]');
+      if (retry) { var it = retry.closest('[role="group"]').closest('.s4-tree-item'); focus(it, false); load(it); return; }
+      var row = e.target.closest('.s4-tree-row'), item = row && row.parentElement; if (!item || item.hasAttribute('data-loading')) return;
+      var mod = apple ? e.metaKey : e.ctrlKey;
+      if (e.target.closest('.s4-tree-toggle') && groupOf(item)) { open(item); focus(item, false); return; }
+      lastItem = item;
+      if (!model(tree).click(e, visible(tree).indexOf(item), 'select')) select(item);
+      focus(item, false);
+      /* a folder in a single-select tree opens and closes with a click on its row, as in a sidebar */
+      if (!multi(tree) && !mod && !e.shiftKey && groupOf(item) && tree.hasAttribute('data-open-on-click')) open(item);
+    });
+    tree.addEventListener('dblclick', function (e) {
+      var row = e.target.closest('.s4-tree-row'), item = row && row.parentElement; if (!item || e.target.closest('.s4-tree-rename, .s4-tree-toggle')) return;
+      if (groupOf(item)) open(item); else S4.util.emit(tree, 's4-select', { item: item });
+    });
+    /* right-click acts on what is under the pointer: it joins the selection unless it is already in it */
+    tree.addEventListener('contextmenu', function (e) {
+      var row = e.target.closest('.s4-tree-row'), item = row && row.parentElement; if (!item || item.hasAttribute('data-loading')) return;
+      if (item.getAttribute('aria-selected') !== 'true') select(item);
+      focus(item, false);
+    }, true);
+    /* the row the pointer comes from leans in first (decision 0044) */
+    tree.addEventListener('pointerover', function (e) {
+      var row = e.target.closest('.s4-tree-row'); if (!row || row.contains(e.relatedTarget)) return;
+      var r = row.getBoundingClientRect(); row.style.setProperty('--_lean', e.clientY < r.top + r.height / 2 ? '0%' : '100%');
+    });
 
-      tree.addEventListener('keydown', function (e) {
-        var item = e.target.closest('.s4-tree-item'); if (!item || e.target.closest('.s4-tree-rename') || e.target !== item) return;
-        var all = visible(tree), i = all.indexOf(item), rtl = getComputedStyle(tree).direction === 'rtl';
-        var mod = apple ? e.metaKey : e.ctrlKey, many = multi(tree), to = null;
-        if (e.key === 'Escape' && clip) { e.preventDefault(); cut([]); clip = null; return; }
-        /* Shift with the arrows, Home, End, PageUp and PageDown extends; Ctrl or ⌘ with them moves without selecting;
-           Space and Shift+Space; mod+A; Escape clears (decision 0078) */
-        lastItem = item;
-        if (many && !(mod && /^[xv]$/i.test(e.key)) && model(tree).keydown(e, i)) return;
-        var inward = rtl ? 'ArrowLeft' : 'ArrowRight', outward = rtl ? 'ArrowRight' : 'ArrowLeft';
-        if (e.key === 'ArrowDown') to = all[i + 1];
-        else if (e.key === 'ArrowUp') to = all[i - 1];
-        else if (e.key === 'Home') to = all[0];
-        else if (e.key === 'End') to = all[all.length - 1];
-        else if (e.key === inward) { e.preventDefault(); if (groupOf(item)) { if (!isOpen(item)) open(item, true); else { var c = visible(tree)[i + 1]; if (c && parentItem(c) === item) to = c; } } if (!to) return; }
-        else if (e.key === outward) { e.preventDefault(); if (groupOf(item) && isOpen(item)) { open(item, false); return; } to = parentItem(item); if (!to) return; }
-        else if (e.key === 'Enter' && !mod) { e.preventDefault(); if (apple && !e.shiftKey) rename(item); else if (groupOf(item)) open(item); else S4.util.emit(tree, 's4-select', { item: item }); return; }
-        else if (e.key === 'F2') { e.preventDefault(); rename(item); return; }
-        else if (e.key === '*') { e.preventDefault(); var p = item.parentElement; Array.prototype.forEach.call(p.children, function (s) { if (s.classList.contains('s4-tree-item') && groupOf(s)) open(s, true); }); return; }
-        else if (mod && !e.shiftKey && e.key.toLowerCase() === 'x') { e.preventDefault(); cut(selected(tree).length ? selected(tree) : [item]); return; }
-        else if (mod && !e.shiftKey && e.key.toLowerCase() === 'v' && clip) { e.preventDefault(); paste(item); return; }
-        else if (e.key.length === 1 && /\S/.test(e.key) && !mod && !e.altKey) {
-          typed = (Date.now() - typedAt > 600 ? '' : typed) + e.key.toLowerCase(); typedAt = Date.now();
-          var order = all.slice(i + (typed.length === 1 ? 1 : 0)).concat(all.slice(0, i + (typed.length === 1 ? 1 : 0)));
-          to = order.filter(function (x) { return labelText(x).toLowerCase().indexOf(typed) === 0; })[0];
-          if (!to) return;
-          e.preventDefault(); focus(to); if (!many) select(to); return;
-        } else return;
-        if (!to) { e.preventDefault(); return; }
-        e.preventDefault();
-        focus(to);
-        if (many && mod) return;                       /* move without selecting */
-        select(to);
-      });
-      tree.addEventListener('focusin', function (e) { var item = e.target.closest('.s4-tree-item'); if (item && e.target === item) { tree.querySelectorAll('.s4-tree-item[tabindex="0"]').forEach(function (x) { if (x !== item) x.tabIndex = -1; }); item.tabIndex = 0; } });
+    tree.addEventListener('keydown', function (e) {
+      var item = e.target.closest('.s4-tree-item'); if (!item || e.target.closest('.s4-tree-rename') || e.target !== item) return;
+      var all = visible(tree), i = all.indexOf(item), rtl = getComputedStyle(tree).direction === 'rtl';
+      var mod = apple ? e.metaKey : e.ctrlKey, many = multi(tree), to = null;
+      if (e.key === 'Escape' && clip) { e.preventDefault(); cut([]); clip = null; return; }
+      /* Shift with the arrows, Home, End, PageUp and PageDown extends; Ctrl or ⌘ with them moves without selecting;
+         Space and Shift+Space; mod+A; Escape clears (decision 0078) */
+      lastItem = item;
+      if (many && !(mod && /^[xv]$/i.test(e.key)) && model(tree).keydown(e, i)) return;
+      var inward = rtl ? 'ArrowLeft' : 'ArrowRight', outward = rtl ? 'ArrowRight' : 'ArrowLeft';
+      if (e.key === 'ArrowDown') to = all[i + 1];
+      else if (e.key === 'ArrowUp') to = all[i - 1];
+      else if (e.key === 'Home') to = all[0];
+      else if (e.key === 'End') to = all[all.length - 1];
+      else if (e.key === inward) { e.preventDefault(); if (groupOf(item)) { if (!isOpen(item)) open(item, true); else { var c = visible(tree)[i + 1]; if (c && parentItem(c) === item) to = c; } } if (!to) return; }
+      else if (e.key === outward) { e.preventDefault(); if (groupOf(item) && isOpen(item)) { open(item, false); return; } to = parentItem(item); if (!to) return; }
+      else if (e.key === 'Enter' && !mod) { e.preventDefault(); if (apple && !e.shiftKey) rename(item); else if (groupOf(item)) open(item); else S4.util.emit(tree, 's4-select', { item: item }); return; }
+      else if (e.key === 'F2') { e.preventDefault(); rename(item); return; }
+      else if (e.key === '*') { e.preventDefault(); var p = item.parentElement; Array.prototype.forEach.call(p.children, function (s) { if (s.classList.contains('s4-tree-item') && groupOf(s)) open(s, true); }); return; }
+      else if (mod && !e.shiftKey && e.key.toLowerCase() === 'x') { e.preventDefault(); cut(selected(tree).length ? selected(tree) : [item]); return; }
+      else if (mod && !e.shiftKey && e.key.toLowerCase() === 'v' && clip) { e.preventDefault(); paste(item); return; }
+      else if (e.key.length === 1 && /\S/.test(e.key) && !mod && !e.altKey) {
+        typed = (Date.now() - typedAt > 600 ? '' : typed) + e.key.toLowerCase(); typedAt = Date.now();
+        var order = all.slice(i + (typed.length === 1 ? 1 : 0)).concat(all.slice(0, i + (typed.length === 1 ? 1 : 0)));
+        to = order.filter(function (x) { return labelText(x).toLowerCase().indexOf(typed) === 0; })[0];
+        if (!to) return;
+        e.preventDefault(); focus(to); if (!many) select(to); return;
+      } else return;
+      if (!to) { e.preventDefault(); return; }
+      e.preventDefault();
+      focus(to);
+      if (many && mod) return;                       /* move without selecting */
+      select(to);
+    });
+    tree.addEventListener('focusin', function (e) { var item = e.target.closest('.s4-tree-item'); if (item && e.target === item) { tree.querySelectorAll('.s4-tree-item[tabindex="0"]').forEach(function (x) { if (x !== item) x.tabIndex = -1; }); item.tabIndex = 0; } });
 
-      /* drag rows onto a folder (mouse and pen; a finger scrolls, and uses the menu or cut and paste instead) */
-      tree.addEventListener('pointerdown', function (e) {
-        if (e.button || e.pointerType === 'touch' || tree.hasAttribute('data-no-drag')) return;
-        var row = e.target.closest('.s4-tree-row'), item = row && row.parentElement; if (!item || item.hasAttribute('data-loading') || e.target.closest('.s4-tree-rename, .s4-tree-toggle, button')) return;
-        var sx = e.clientX, sy = e.clientY, drag = null, over = null;
-        function moveH(ev) {
-          if (!drag) {
-            if (Math.abs(ev.clientX - sx) + Math.abs(ev.clientY - sy) < 6) return;
-            var items = item.getAttribute('aria-selected') === 'true' ? selected(tree) : [item];
-            drag = { items: items };
-            items.forEach(function (x) { x.setAttribute('data-dragging', ''); });
-            document.documentElement.setAttribute('data-s4-dragging', '');
-          }
-          ev.preventDefault();
-          var hit = document.elementFromPoint(ev.clientX, ev.clientY), r = hit && hit.closest && hit.closest('.s4-tree-row'), t = r && r.parentElement;
-          var f = t && treeOf(t) === tree ? folderOf(t) : null;
-          if (f && drag.items.some(function (x) { return x === f || x.contains(f); })) f = null;
-          if (f !== over) { if (over) rowOf(over).removeAttribute('data-drop'); over = f; if (over) rowOf(over).setAttribute('data-drop', ''); }
+    /* drag rows onto a folder (mouse and pen; a finger scrolls, and uses the menu or cut and paste instead) */
+    tree.addEventListener('pointerdown', function (e) {
+      if (e.button || e.pointerType === 'touch' || tree.hasAttribute('data-no-drag')) return;
+      var row = e.target.closest('.s4-tree-row'), item = row && row.parentElement; if (!item || item.hasAttribute('data-loading') || e.target.closest('.s4-tree-rename, .s4-tree-toggle, button')) return;
+      var sx = e.clientX, sy = e.clientY, drag = null, over = null;
+      function moveH(ev) {
+        if (!drag) {
+          if (Math.abs(ev.clientX - sx) + Math.abs(ev.clientY - sy) < 6) return;
+          var items = item.getAttribute('aria-selected') === 'true' ? selected(tree) : [item];
+          drag = { items: items };
+          items.forEach(function (x) { x.setAttribute('data-dragging', ''); });
+          document.documentElement.setAttribute('data-s4-dragging', '');
         }
-        function upH() {
-          window.removeEventListener('pointermove', moveH, true); window.removeEventListener('pointerup', upH, true); window.removeEventListener('pointercancel', upH, true);
-          if (!drag) return;
-          drag.items.forEach(function (x) { x.removeAttribute('data-dragging'); });
-          if (over) { rowOf(over).removeAttribute('data-drop'); moveInto(drag.items, over); }
-          setTimeout(function () { document.documentElement.removeAttribute('data-s4-dragging'); });
-        }
-        window.addEventListener('pointermove', moveH, true); window.addEventListener('pointerup', upH, true); window.addEventListener('pointercancel', upH, true);
-      });
+        ev.preventDefault();
+        var hit = document.elementFromPoint(ev.clientX, ev.clientY), r = hit && hit.closest && hit.closest('.s4-tree-row'), t = r && r.parentElement;
+        var f = t && treeOf(t) === tree ? folderOf(t) : null;
+        if (f && drag.items.some(function (x) { return x === f || x.contains(f); })) f = null;
+        if (f !== over) { if (over) rowOf(over).removeAttribute('data-drop'); over = f; if (over) rowOf(over).setAttribute('data-drop', ''); }
+      }
+      function upH() {
+        window.removeEventListener('pointermove', moveH, true); window.removeEventListener('pointerup', upH, true); window.removeEventListener('pointercancel', upH, true);
+        if (!drag) return;
+        drag.items.forEach(function (x) { x.removeAttribute('data-dragging'); });
+        if (over) { rowOf(over).removeAttribute('data-drop'); moveInto(drag.items, over); }
+        setTimeout(function () { document.documentElement.removeAttribute('data-s4-dragging'); });
+      }
+      window.addEventListener('pointermove', moveH, true); window.addEventListener('pointerup', upH, true); window.addEventListener('pointercancel', upH, true);
     });
   });
 })();

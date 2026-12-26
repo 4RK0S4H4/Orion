@@ -23,7 +23,7 @@
       <div class="ri-grid">
         <div class="s4-text-field s4-tag-input" data-name="labels" data-values="Taxes, Household" data-max="5" data-create data-noun="labels">
           <label for="labels">Labels</label>
-          <input id="labels">
+          <div class="s4-tag-input-row"><input id="labels"></div>
           <template>
             <option>Taxes</option><option>Household</option><option>Urgent</option><option>Work Expenses</option>
             <option>Subscriptions</option><option>Travel</option><option>Car</option><option>Health</option><option>Gifts</option>
@@ -32,7 +32,7 @@
         </div>
         <div class="s4-text-field s4-tag-input" data-name="recipients" data-noun="people">
           <label for="share">Share With</label>
-          <input id="share" placeholder="Name or team">
+          <div class="s4-tag-input-row"><input id="share" placeholder="Name or team"></div>
           <template>
             <option value="ana" data-supporting="Finance">Ana Ribeiro</option>
             <option value="andre" data-supporting="Design">André Costa</option>
@@ -54,12 +54,12 @@
       <div class="ri-grid">
         <div class="s4-text-field s4-tag-input" data-name="skills" data-create data-values="Accessibility, Design Systems, Prototyping, Research, Motion, Typography, Front End">
           <label for="skills">Skills</label>
-          <input id="skills">
+          <div class="s4-tag-input-row"><input id="skills"></div>
           <div class="s4-text-field-supporting">Anything you would like to be asked about.</div>
         </div>
         <div class="s4-text-field s4-tag-input" data-name="cc" data-values="Ana Ribeiro, Carlos Mendes">
           <label for="cc-off">Copied</label>
-          <input id="cc-off" disabled>
+          <div class="s4-tag-input-row"><input id="cc-off" disabled></div>
           <div class="s4-text-field-supporting">Set by your team’s rules.</div>
         </div>
       </div>
@@ -74,13 +74,13 @@
         <div class="ri-grid">
           <div class="s4-text-field s4-tag-input" data-name="topics" data-error="Add at least one topic." data-noun="topics">
             <label for="topics">Topics</label>
-            <input id="topics" required data-msg-required="Add at least one topic.">
+            <div class="s4-tag-input-row"><input id="topics" required data-msg-required="Add at least one topic."></div>
             <template><option>Budgets</option><option>Bills</option><option>Savings</option><option>Investing</option><option>Taxes</option></template>
             <div class="s4-text-field-supporting">What this newsletter covers.</div>
           </div>
           <div class="s4-text-field s4-tag-input" data-name="emails" data-create data-noun="addresses" data-density="compact">
             <label for="emails">Invite by Email (Compact)</label>
-            <input id="emails" inputmode="email">
+            <div class="s4-tag-input-row"><input id="emails" inputmode="email"></div>
             <div class="s4-text-field-supporting">Paste a list; commas or new lines.</div>
           </div>
         </div>

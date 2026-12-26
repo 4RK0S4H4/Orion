@@ -23,7 +23,7 @@
 <link rel="canonical" href="https://example.com/pricing">
 <script>(function (k) { try { var t = JSON.parse(localStorage.getItem(k) || 'null'); if (t && t.mode && t.mode !== 'system') document.documentElement.dataset.theme = t.mode; } catch (e) {} })('spool-site-theme');</script>
 <link rel="preload" href="../components/assets/inter-site.woff2?v=0c4bcb2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../components/orion.site.min.css?v=d9d6142">
+<link rel="stylesheet" href="../components/orion.site.min.css?v=7a7f059">
 <link rel="stylesheet" href="brand/pricing.css?v=2927c15">
 <style>
   /* ---------- Spool: the mark, the hero line, the calculator, the month of bars, the units ---------- */
@@ -178,11 +178,11 @@
     <div class="sl-calc">
       <div class="sl-inputs">
         <div>
-          <div class="s4-slider" data-value="heading"><label for="calc-jobs">Jobs a Month</label><input type="text" id="calc-jobs-exact" inputmode="numeric" autocomplete="off" aria-label="Jobs a Month, Exact"><input type="range" id="calc-jobs" min="100000" max="20000000" step="100000" value="2400000" aria-describedby="hint-jobs"></div>
+          <div class="s4-slider" data-value="heading"><div class="s4-slider-head"><label for="calc-jobs">Jobs a Month</label><input type="text" id="calc-jobs-exact" inputmode="numeric" autocomplete="off" aria-label="Jobs a Month, Exact"></div><input type="range" id="calc-jobs" min="100000" max="20000000" step="100000" value="2400000" aria-describedby="hint-jobs"></div>
           <p class="sl-input-hint" id="hint-jobs">A job is one run of one function, however many steps it has. Retries are free.</p>
         </div>
         <div>
-          <div class="s4-slider" data-value="heading" data-suffix=" s"><label for="calc-secs">Average Run Time</label><output class="sl-mono" for="calc-secs" id="out-secs">4 s</output><input type="range" id="calc-secs" min="1" max="120" step="1" value="4" aria-describedby="hint-secs"></div>
+          <div class="s4-slider" data-value="heading" data-suffix=" s"><div class="s4-slider-head"><label for="calc-secs">Average Run Time</label><output class="sl-mono" for="calc-secs" id="out-secs">4 s</output></div><input type="range" id="calc-secs" min="1" max="120" step="1" value="4" aria-describedby="hint-secs"></div>
           <p class="sl-input-hint" id="hint-secs">Sending an email takes about 1 s; resizing a photo, 3 to 6 s; a nightly report, a minute or more.</p>
         </div>
       </div>
@@ -319,7 +319,7 @@
   </div>
 </footer>
 <script src="../components/assets/icons-site.js?v=07c15cd" defer></script>
-<script src="../components/orion.site.min.js?v=92c3a0a" defer></script>
+<script src="../components/orion.site.min.js?v=b1adea2" defer></script>
 <script>
 addEventListener('DOMContentLoaded', function () {
   /* Spool's brand: violet, the soft page, system faces, pill corners, tonal buttons by default (0055, 0056) */

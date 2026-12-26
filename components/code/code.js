@@ -67,6 +67,8 @@
   }
   function render(fig) {
     var code = fig.querySelector('pre > code'); if (!code) return;
+    /* a copy of a drawn block: back to the code it was drawn from */
+    if (!fig._s4src && code.querySelector('.s4-code-line')) code.innerHTML = fig.getAttribute('data-variant') === 'diff' ? esc(code.textContent) : [].map.call(code.children, function (l) { return l.firstChild.innerHTML; }).join('\n');
     /* new code written into it since the last render is read afresh */
     if (!fig._s4src || !code.querySelector('.s4-code-line')) fig._s4src = { text: code.textContent, html: code.innerHTML, tokens: !!code.querySelector('[class*="s4-syntax-"]') };
     var src = fig._s4src, lang = (fig.getAttribute('data-lang') || '').toLowerCase(), diff = fig.getAttribute('data-variant') === 'diff';
@@ -102,7 +104,7 @@
     if (head && lang && NAMES[lang] && !head.querySelector('.s4-code-lang')) { var l = document.createElement('span'); l.className = 's4-code-lang'; l.textContent = NAMES[lang]; head.appendChild(l); }
     var bar = fig.querySelector('.s4-code-actions');
     if (!bar && !fig.hasAttribute('data-no-actions')) {
-      bar = document.createElement('div'); bar.className = 's4-code-actions';
+      bar = S4.util.own(document.createElement('div')); bar.className = 's4-code-actions';
       var wrap = button('Wrap', null, 's4-button'); wrap.setAttribute('aria-pressed', String(fig.hasAttribute('data-wrap')));
       var copy = button('Copy Code', 'copy', 's4-icon-button');
       var said = document.createElement('span'); said.className = 's4-visually-hidden'; said.setAttribute('role', 'status');
@@ -119,7 +121,6 @@
         };
         S4.util.copy(t, { silent: true }).then(done);   /* the button and the live region say it (decision 0073) */
       });
-      S4.init(bar);
     }
     render(fig);
   }
@@ -128,7 +129,5 @@
     text: textOf,
     tokenize: tokenize
   };
-  S4.register('code', function (scope) {
-    S4.util.all(scope, '.s4-code').forEach(function (fig) { if (S4.util.once(fig, 'code')) wire(fig); });
-  });
+  S4.register('code', '.s4-code', wire);
 })();

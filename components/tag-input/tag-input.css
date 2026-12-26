@@ -1,6 +1,6 @@
 /* Tag input / multi-select: input chips inside the Quiet Box, the cursor after them. The box grows a line at a time and
    keeps its corner (--s4-shape-text-field); the chips are tonal so they stand off the field's fill in both color modes
-   and on glass. tag-input.js moves the input into .s4-tag-input-row, so the field's focus marks are repeated here
+   and on glass. the input is in .s4-tag-input-row, so the field's focus marks are repeated here
    behind the same selectors the text field uses (a quiet hairline after a tap, the ring from the keyboard; never both). */
 @layer s4.components {
   .s4-tag-input-row {

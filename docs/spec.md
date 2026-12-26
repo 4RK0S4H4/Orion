@@ -513,7 +513,8 @@ dial value in markup (`S4.theme.audit()`). Never invent a value. [0055, 0067, 00
   ink spring with ink's small overshoot, the near edge holds. Growth scales with size (14% of it, 4 to 44px, times
   energy), so every surface lands in the same time.
 - **Text never stretches**: the content fades in behind once the glass is most of the way there (after
-  `--s4-motion-emerge-delay`), rising 4px (`--s4-travel-emerge-content`), a menu's items one after another.
+  `--s4-motion-emerge-delay`), rising 4px (`--s4-travel-emerge-content`), a menu's items one after another. Words straight in the glass, with no
+  element of their own, fade with it as one (nothing is wrapped around them, 0138): give them a `<p>` or a `<span>`.
 - Leaving is the reverse on the calm spring, with no overshoot, **content first**: the words fade on the surface's own
   glass, standing still, and only then does the layer take the glass and shrink and fade (in WebKit a moving layer with a
   backdrop filter stopped drawing at once and left the words on the page). The mid-motion checker fails a word that shows
@@ -1207,7 +1208,7 @@ purpose. Everything below lives in `base.css` (core, site and tokens bundles) un
   shares one set of what to restyle, so one part that names nothing makes any change under any `:has()` subject restyle whole
   subtrees (three recalculations of about 600 elements a tap in the Showcase before round 130). `check:motion` fails it
   (`tests/fixtures/bad-has-nameless.html`). Where a script already knows the state, it sets an attribute and the rule uses that
-  (`data-loaded` on a picture, `data-s4copy-host`). Layout a page needs with no script never waits on one: the app shell's
+  (`data-loaded` on a picture, `data-s4-copy-host`). Layout a page needs with no script never waits on one: the app shell's
   bottom inset (`--s4-app-inset-bottom`, the nav bar's height for what floats) comes from `.s4-app:has(> .s4-nav-bar)` (its subject
   names the shell) setting the bar's height on the shell, which every part of the shell adds while the bar shows (the window
   class's container query), not from a mark nav-bar.js set (round 130 to 135); `tests/regress.mjs` measures it with JavaScript off (round 136). A script never writes a custom
@@ -1231,6 +1232,17 @@ purpose. Everything below lives in `base.css` (core, site and tokens bundles) un
 - **A large app is held by `npm run test:desktop`** (CI job `speed (grown app)`): elements styled again, style passes and forced layouts for 15
   everyday actions in a made-up app of 8,300 elements (`tests/fixtures/bench-desktop.html`), as counts, never times. The app has
   `:has()` rules of its own, as real ones do; with `?bad` it must go over. [0138]
+- **What a page wrote stays its own.** Orion never moves, wraps, replaces or empties an element or a text the page or its framework
+  wrote, and never writes over words an app set meanwhile. What it needs around something is in the markup (`.s4-table-wrap`,
+  `.s4-tab-label`, `.s4-slider-head`, `.s4-tag-input-row`; `skill/orion/scripts/wraps.mjs` writes them); what it adds is marked
+  `data-s4-own` and drawn afresh in a copy; no "already set up" mark stands in the page. [0138]
+- **What leaves the page is let go**: listeners elsewhere, observers, layers, the scroll lock and the focus of an open dialog.
+  `S4.register(name, selector, init)` runs once for each element, `S4.util.live(el, fn(signal))` holds what reaches outside it,
+  `S4.destroy(el)` lets go by hand. A screen put in and out 50 times leaves nothing. [0138]
+- **Controls follow the value a script sets** (`.value`, `.checked`, a select's options, `form.reset()`, `data-icon`,
+  `data-tooltip`), with no event needed. [0138]
+- **A framework that takes over a server's page starts Orion itself**: `<html data-s4-start="manual">`, then `S4.start()`. All of
+  this is held by `npm run test:lifecycle`, with a real React app, in three engines. [0138]
 - **Held by `npm run test:speed`** (CI jobs `speed (phone)` and `speed (desktop)`, which `pages` and `browsers` wait on): per interaction, input to next paint
   and long tasks at 390 with a 6x slower CPU, in yardsticks of the machine's own speed, and style recalculations, elements
   restyled, forced layouts and layouts at rest at 390 with 4x, each at 1.75 times what it measured in round 130 (`MEASURED` in

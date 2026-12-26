@@ -3,7 +3,8 @@
  "from": "2.3.0",
  "date": null,
  "major": true,
- "summary": "Orion 3.0.0: every chart is drawn by the charts pack and says only what the data says (decision 0140); large apps stay quick (decision 0138); the last click, call or Back wins; in a question the safe answer is neutral and a destructive one is the filled error; a pressed toggle is a pick in Mono; a number is never split across lines (decision 0141); white cards on a soft page in every app, and where you are in the accent at full strength (decision 0143).",
+ "summary": "Orion 3.0.0: every chart is drawn by the charts pack and says only what the data says (decision 0140); large apps stay quick, and Orion adds nothing around an app's markup and lets go of what leaves the page (decision 0138); the last click, call or Back wins; in a question the safe answer is neutral and a destructive one is the filled error; a pressed toggle is a pick in Mono; a number is never split across lines (decision 0141); white cards on a soft page in every app, and where you are in the accent at full strength (decision 0143).",
+ "wraps": true,
  "renames": [],
  "rewrites": [
   {
@@ -343,6 +344,55 @@
    "find": {
     "text": [
      "--_[a-zA-Z][\\w-]*"
+    ]
+   }
+  },
+  {
+   "id": "3.0.0-wrappers-in-markup",
+   "decision": "0138",
+   "title": "Four wrappers are written in the markup, not added by the script",
+   "what": "Orion no longer puts a parent around what an app wrote. upgrade.mjs writes them into HTML files; do the same where a script or a component makes the markup: <div class=\"s4-table-wrap\"> around a .s4-table, <span class=\"s4-tab-label\"> around a tab's words (when it also has an icon or a badge), <div class=\"s4-slider-head\"> around a slider's label and value, <div class=\"s4-tag-input-row\"> around a tag input's field. A table with no wrap does not scroll sideways, and the console says so. Words straight in something that emerges (a .s4-menu, .s4-tooltip-rich or panel of your own with no element around its words) fade with the glass as one: put them in an element (<p>, <span>) and the glass grows while they fade.",
+   "find": {
+    "text": [
+     "className=[^>\\n]*\\bs4-(?:table|tab|tag-input)[\"'\\s]",
+     "className=[^>\\n]*\\bs4-slider\\b[^>\\n]*data-value=.heading",
+     "[\"'`(]\\s*<table[^>]*\\bs4-table\\b",
+     "['`]\\s*<[^\\n]*class=\\\\?\"(?:[^\"\\n]*\\s)?s4-(?:tab|tag-input)[\"\\s\\\\]"
+    ]
+   }
+  },
+  {
+   "id": "3.0.0-no-setup-marks",
+   "decision": "0138",
+   "title": "The page no longer carries Orion's \"set up\" marks",
+   "what": "data-s4drawn, data-s4tabs and the other data-s4<name> attributes are gone (they are kept beside the page now), so copied, cached and server-written markup is set up like any other. Delete code that strips them before a copy or writes them, and CSS that reads them.",
+   "find": {
+    "text": [
+     "data-s4(?!-)[a-z]+",
+     "dataset\\.s4[A-Z]"
+    ]
+   }
+  },
+  {
+   "id": "3.0.0-framework-start",
+   "decision": "0138",
+   "title": "React, Vue and other frameworks",
+   "what": "Components mount, change and leave without help: delete S4.init() after a render, keys that force a remount, and wrappers that stopped React from throwing. Only a page the server wrote and the browser takes over (hydration) needs one thing: <html data-s4-start=\"manual\"> and S4.start() once the framework has taken over (in the first effect).",
+   "find": {
+    "text": [
+     "hydrateRoot|hydrate\\(|createSSRApp",
+     "S4\\.init\\("
+    ]
+   }
+  },
+  {
+   "id": "3.0.0-values-followed",
+   "decision": "0138",
+   "title": "Controls follow the value a script sets",
+   "what": "input.value, .checked, a select's options, form.reset(), data-icon and data-tooltip written by a script show at once. Delete events sent only to make Orion draw again (they still work, and still reach the app's own listeners).",
+   "find": {
+    "text": [
+     "dispatchEvent\\(new (?:Event|InputEvent|CustomEvent)\\([\"'](?:input|change)"
     ]
    }
   }

@@ -101,22 +101,19 @@
   S4.theme.fromImage.seeds = seeds;   /* for the checks (scripts/check-accent.mjs runs it on test pictures) */
 
   /* the declarative pattern: pick a picture, get its colors as swatches */
-  S4.register('image-color', function (scope) {
-    S4.util.all(scope, '.s4-image-color').forEach(function (box) {
-      if (!S4.util.once(box, 'imagecolor')) return;
-      var input = box.querySelector('input[type="file"]'), out = box.querySelector('output');
-      box.addEventListener('click', function (e) { if (e.target.closest('[data-image-pick]') && input) input.click(); });
-      if (input) input.addEventListener('change', function () {
-        var f = input.files && input.files[0]; if (!f) return;
-        var note = function (t) { if (out) S4.transition.swap(out, t); else S4.util.say(t); };
-        S4.theme.fromImage(f, { swatches: box.querySelector('.s4-swatches'), fail: function (r, t) { note(t); } }).then(function (list) {
-          var thumb = box.querySelector('.s4-image-color-picture'); if (!list.length) return;
-          if (thumb) { var u = URL.createObjectURL(f); thumb.onload = function () { URL.revokeObjectURL(u); }; thumb.src = u; thumb.hidden = false; }
-          note(list.length === 1 ? 'One color from the picture: ' + list[0].name + '.' : list.length + ' colors from the picture: ' + list.map(function (o) { return o.name; }).join(', ') + '.');
-          S4.util.emit(box, 's4-change', { suggestions: list });
-        });
-        input.value = '';
+  S4.register('image-color', '.s4-image-color', function (box) {
+    var input = box.querySelector('input[type="file"]'), out = box.querySelector('output');
+    box.addEventListener('click', function (e) { if (e.target.closest('[data-image-pick]') && input) input.click(); });
+    if (input) input.addEventListener('change', function () {
+      var f = input.files && input.files[0]; if (!f) return;
+      var note = function (t) { if (out) S4.transition.swap(out, t); else S4.util.say(t); };
+      S4.theme.fromImage(f, { swatches: box.querySelector('.s4-swatches'), fail: function (r, t) { note(t); } }).then(function (list) {
+        var thumb = box.querySelector('.s4-image-color-picture'); if (!list.length) return;
+        if (thumb) { var u = URL.createObjectURL(f); thumb.onload = function () { URL.revokeObjectURL(u); }; thumb.src = u; thumb.hidden = false; }
+        note(list.length === 1 ? 'One color from the picture: ' + list[0].name + '.' : list.length + ' colors from the picture: ' + list.map(function (o) { return o.name; }).join(', ') + '.');
+        S4.util.emit(box, 's4-change', { suggestions: list });
       });
+      input.value = '';
     });
   });
 })();

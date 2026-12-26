@@ -26,6 +26,7 @@
       and the ring and slider are drawn; the same app on today's core without the pack draws neither.
    6b. 3.0.0's one chart drawer (decision 0140): a 2.3.0 app's data-chart goes, its sparks become .s4-spark in markup and in
       a script, the charts, code and spark packs are linked, and an app's own data-chart is left alone.
+   8. 3.0's four wrappers (decision 0138): written into a 2.3.0 app's page byte for byte, its scripts left alone and named.
    Usage: node tests/upgrade.mjs (the checker part needs Playwright; without it that one assertion is skipped). */
 import { spawnSync } from 'node:child_process';
 import { readFileSync, writeFileSync, existsSync, mkdirSync, rmSync, cpSync, readdirSync, statSync } from 'node:fs';
@@ -351,6 +352,26 @@ if (cmp(version, '2.2.0') >= 0) {
   const j6 = existsSync(join(app6, 'orion.json')) ? JSON.parse(text(join(app6, 'orion.json'))) : null;
   expect(r6.status === 0 && j6 && j6.orion === version, `it writes orion.json (exit ${r6.status}${r6.stderr ? ': ' + r6.stderr.trim().split('\n').slice(-1)[0] : ''})`);
   expect(j6 && ['orion.core.min.css', 'inter-app.woff2'].every((f) => j6.load.files.includes(f)), `it lists the vendored files, inter-app.woff2 too (${j6 ? j6.load.files.length : 0} files)`);
+}
+
+/* ---------- 8. 3.0's wrappers written into the markup (round 148, decision 0138) ---------- */
+{
+  console.log('a 2.3.0 app upgraded to 3.0.0: what Orion used to put around its markup is in the markup');
+  const app8 = join(out, 'app-wraps'); mkdirSync(app8);
+  const page = (t, tab, sl, tg) => `<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="orion" content="VERSION">\n<title>Wraps</title>\n<link rel="stylesheet" href="orion.css">\n</head>\n<body>\n<main>\n${t}\n<div class="s4-tabs" role="tablist"><button class="s4-tab" role="tab" aria-selected="true">${tab}</button></div>\n<div class="s4-slider" data-value="heading">${sl}<input type="range" id="v"></div>\n<div class="s4-tag-input">${tg}</div>\n</main>\n<script src="orion.js"></script>\n<script src="app.js"></script>\n</body>\n</html>\n`;
+  const table = '<table class="s4-table"><tr><td>One</td></tr></table>', lab = '<label for="v">Volume</label><output>4</output>', inp = '<input type="text" aria-label="Tags">';
+  writeFileSync(join(app8, 'index.html'), page(table, 'Bills', lab, inp).replace('VERSION', '2.3.0'));
+  const app = `el.innerHTML = '<table class="s4-table">' + rows + '</table>';\nif (el.dataset.s4Drawn) strip(el, 'data-s4drawn');\ninput.value = 4; input.dispatchEvent(new Event('input'));\n`;
+  writeFileSync(join(app8, 'app.js'), app);
+  const args = [app8, '--source', join(fx, 'orion-3'), '--migrations', join(root, 'migrations'), '--no-check', '--json'];
+  const r8 = run([...args, '--write']), R8 = JSON.parse(r8.stdout || '{}'), got = text(join(app8, 'index.html'));
+  const want8 = page(`<div class="s4-table-wrap">${table}</div>`, '<span class="s4-tab-label">Bills</span>', `<div class="s4-slider-head">${lab}</div>`, `<div class="s4-tag-input-row">${inp}</div>`).replace('VERSION', '3.0.0');
+  expect(r8.status === 0 && got === want8, `the four wrappers are written and nothing else changes (exit ${r8.status}${got === want8 ? '' : `\n${got}`})`);
+  expect(text(join(app8, 'app.js')) === app, 'a script that makes markup is left as it is');
+  const at = (id) => ((R8.judgment || []).find((j) => j.id === `3.0.0-${id}`) || { where: [] }).where.map(String).join();
+  expect(at('wrappers-in-markup') === 'app.js:1' && /app\.js:2/.test(at('no-setup-marks')) && /app\.js:3/.test(at('values-followed')), `and the report names its lines (${at('wrappers-in-markup')}; ${at('no-setup-marks')}; ${at('values-followed')})`);
+  const again8 = JSON.parse(run(args).stdout || '{}');
+  expect(Object.keys(again8.files || { x: 1 }).length === 0, 'a second run finds nothing to write');
 }
 
 console.log(fails.length ? `\n${fails.length} upgrade proof(s) failed.` : '\nAll upgrade proofs hold.');

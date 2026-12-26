@@ -1,33 +1,29 @@
 /* Tabs behaviour (WAI-ARIA tabs, automatic activation). Tabs move between panels (decision 0059): every tab controls one.
    - One indicator per tab list slides to the selected tab on the Ink pattern (measured to the tab's box).
-   - Each label's text is wrapped in .s4-tab-label (data-text holds it) so the heavier selected weight never changes
-     the tab's width.
+   - Each label is written in a .s4-tab-label, which keeps the width of the heavier selected weight (data-text, set here), so
+     selecting never moves the other tabs. A bare label works, and moves them a little.
    - Panels (aria-controls) switch with the shared axis pattern: the old panel slides 30px away and fades out, the new
      one slides in from the side of the newly selected tab. Movement on the spatial spring, fades on effects.
    - Keys: Left / Right move and select (wrapping), Home / End go to the first / last tab. Roving tabindex.
    - Fires s4-change { tab, index, panel } on the tab list. Select from code with tab.click(). */
-S4.register('tabs', function (scope) {
+(function () {
   function panelOf(tab) { var id = tab.getAttribute('aria-controls'); return id ? document.getElementById(id) : null; }
   var uid = 0;
-
-  S4.util.all(scope, '.s4-tabs').forEach(function (list) {
-    if (!S4.util.once(list, 'tabs')) return;
+  S4.register('tabs', '.s4-tabs', function (list) {
     var tabs = function () { return [].slice.call(list.querySelectorAll('.s4-tab')); };
-    var indicator = document.createElement('span');
+    var indicator = S4.util.own(document.createElement('span'));
     indicator.className = 's4-tabs-indicator';
     S4.util.win(indicator);
     indicator.setAttribute('aria-hidden', 'true');
     list.appendChild(indicator);
-    var anims = [];
 
     /* ---------- indicator ---------- */
     function place(animate) {
       var tab = list.querySelector('.s4-tab[aria-selected="true"]');
-      if (!tab) { indicator.style.cssText = S4.util.winAt(0, 0, 0, 0, 0); return; }   /* no selected tab: an empty box */
+      if (!tab) return function () { indicator.style.cssText = S4.util.winAt(0, 0, 0, 0, 0); };   /* no selected tab: an empty box */
       var lr = list.getBoundingClientRect(), tr = tab.getBoundingClientRect();
       var x = tr.left - (lr.left + list.clientLeft - list.scrollLeft), y = tr.top - (lr.top + list.clientTop - list.scrollTop), at = S4.util.winAt(x, y, tr.width, tr.height, Math.max(list.scrollWidth, list.scrollHeight), getComputedStyle(list).direction == 'rtl');
-      indicator.toggleAttribute('data-animate', !!animate);
-      indicator.style.cssText = at;
+      return function () { indicator.toggleAttribute('data-animate', !!animate); indicator.style.cssText = at; };
     }
 
     /* ---------- panels: shared axis ---------- */
@@ -58,25 +54,22 @@ S4.register('tabs', function (scope) {
       all.forEach(function (t) { var p = panelOf(t); if (p && t !== tab && t !== old) p.hidden = true; });
       var from = old && panelOf(old), to = panelOf(tab);   /* shared axis from motion/motion.js */
       if (to) S4.transition.sharedAxis(from, to, dir, axisState); else if (from) from.hidden = true;
-      place(true);
+      place(true)();
       reveal(tab, true);
       S4.util.emit(list, 's4-change', { tab: tab, index: all.indexOf(tab), panel: panelOf(tab) });
     }
 
     /* ---------- setup ---------- */
+    list.setAttribute('data-s4-live', '');   /* a mark for tabs.css, never read here */
     var all = tabs();
+    /* each label's own text, again when the app changes it */
+    function texts() {
+      list.querySelectorAll('.s4-tab-label').forEach(function (l) { var t = l.textContent.trim(); if (l.getAttribute('data-text') !== t) l.setAttribute('data-text', t); });
+    }
+    texts();
+    new MutationObserver(texts).observe(list, { childList: true, characterData: true, subtree: true });
     var selected = all.filter(function (t) { return t.getAttribute('aria-selected') === 'true'; })[0] || all[0];
     all.forEach(function (t) {
-      if (!t.querySelector('.s4-tab-label')) {
-        [].slice.call(t.childNodes).forEach(function (n) {
-          if (n.nodeType !== 3 || !n.nodeValue.trim()) return;
-          var label = document.createElement('span');
-          label.className = 's4-tab-label';
-          label.setAttribute('data-text', n.nodeValue.trim());
-          label.textContent = n.nodeValue.trim();
-          t.replaceChild(label, n);
-        });
-      }
       if (!t.id) t.id = 's4-tab-' + (++uid);
       if (!t.hasAttribute('role')) t.setAttribute('role', 'tab');
       if (t.tagName === 'BUTTON' && !t.hasAttribute('type')) t.type = 'button';
@@ -110,10 +103,7 @@ S4.register('tabs', function (scope) {
       select(next, true);
     });
 
-    reveal(selected, false);
-    place(false);
-    if ('ResizeObserver' in window) new ResizeObserver(function () { place(false); }).observe(list);
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { place(false); });
-    S4.util.onLayoutChange(function () { if (list.isConnected) place(false); });   /* dir flipped after load (issue 77) */
+    if (selected) S4.util.measure(function () { reveal(selected, false); });
+    S4.util.placed(list, function () { return place(false); }, all);
   });
-});
+})();

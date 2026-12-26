@@ -379,8 +379,6 @@
     document.querySelectorAll('[data-selectable][data-selecting]').forEach(function (s) { any = true; clear(s); });
     if (any) e.preventDefault();
   });
-  S4.register('direct', function (scope) {
-    S4.util.all(scope, '[data-selectable]').forEach(function (el) { if (S4.util.once(el, 'selectable')) { el.setAttribute('data-s4-multiselect', ''); var b = bar(el); if (b) b.hidden = true; } });
-    S4.util.all(scope, '.s4-drag-handle').forEach(function (h) { if (!h.hasAttribute('aria-pressed')) h.setAttribute('aria-pressed', 'false'); });
-  });
+  S4.register('direct', '[data-selectable]', function (el) { el.setAttribute('data-s4-multiselect', ''); var b = bar(el); if (b) b.hidden = true; });
+  S4.register('direct', '.s4-drag-handle', function (h) { if (!h.hasAttribute('aria-pressed')) h.setAttribute('aria-pressed', 'false'); });
 })();

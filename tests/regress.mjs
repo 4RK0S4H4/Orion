@@ -154,6 +154,10 @@ if (!FROM) {
     /* and the heights are still learnt: the last row ends where the scroller does */
     wrap.scrollTop = 1e7; for (let i = 0; i < 5; i++) await frame(); wrap.scrollTop = 1e7; for (let i = 0; i < 5; i++) await frame();
     const last = [...el.querySelectorAll('tbody tr[data-id]')].pop(); out.last = +last.dataset.id;
+    /* rows that turn out another height after the first picture (words, icons and styles that come later) are learnt again */
+    const css = document.createElement('style'); css.textContent = '#specimens tbody tr[data-id] > * { block-size: 61px; white-space: nowrap; }'; document.head.append(css); wrap.scrollTop = 0; t.setRows(rows.slice(0, 200)); for (let i = 0; i < 4; i++) await frame();
+    css.textContent = '#specimens tbody tr[data-id] > * { block-size: 44px; white-space: nowrap; }'; t.setRows(rows.slice()); for (let i = 0; i < 5; i++) await frame();
+    const one = el.querySelector('tbody tr[data-id]').getBoundingClientRect().height; out.off = Math.round(Math.abs(el.tBodies[0].getBoundingClientRect().height - one * 400) / 4) / 100; css.remove();
     el.removeEventListener('s4-change', hear); return out;
   });
   say(r.views === 1 && r.shown === 100, `setRows, filter, group and sort together draw once (${r.views} draws, ${r.shown} rows)`);
@@ -161,6 +165,7 @@ if (!FROM) {
   say(r.read === 2 && r.dom === 1, `the view is right as soon as it is read (${r.read}), the page after now() (${r.dom})`);
   say(r.moved && r.bad === 0, `scrolling never measures a row in the frame that wrote it (${r.bad} reads)`);
   say(r.last === 400, `the scroller ends on the last row (${r.last})`);
+  say(r.off < 0.5, `rows drawn again at another height are learnt again: the scroller is as tall as its rows (${r.off}px off a row)`);
   await page.context().close();
 }
 
@@ -499,7 +504,7 @@ if (!FROM) {
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } }), page = await ctx.newPage();
     const errs = []; page.on('pageerror', (e) => errs.push(e.message));
     await page.setContent(head + `<main style="padding:24px">
-      <div class="s4-text-field s4-tag-input" id="tags" data-name="labels" data-values="Taxes, Urgent"><label for="labels">Labels</label><input id="labels"></div>
+      <div class="s4-text-field s4-tag-input" id="tags" data-name="labels" data-values="Taxes, Urgent"><label for="labels">Labels</label><div class="s4-tag-input-row"><input id="labels"></div></div>
       <div class="s4-text-field s4-time-field" id="time"><label for="start">Start</label><input id="start" value="09:30"></div>
       <div class="s4-button-group" id="bg" data-select="single" aria-label="View"><button class="s4-button" type="button" value="day">Day</button><button class="s4-button" type="button" value="week" aria-pressed="true">Week</button></div>
       </main>` + tail + `<script>
@@ -915,6 +920,30 @@ if (!LOOK) {
     await out(); await inside(); const on = await clear(); await out(); const off = await clear(); await inside();
     const r = await page.evaluate(() => ({ fades: [...F].sort().join(' '), marked: [...document.querySelectorAll('[data-s4-scroller]')].map((e) => e.id || e.tagName).join(' ') }));
     say(r.fades === 'box' && r.marked === 'box' && on !== off, `the scrollbar's pill fades on what scrolls, and on nothing around it (fades: ${r.fades}; marked: ${r.marked}; ${on} / ${off})`);
+    await close();
+  }
+
+  /* round 148: a click on a row's own checkbox in a static table is a selection like any other (it sent no event, left aria-selected
+     behind and never showed the header as mixed: the model read a box the browser had already turned) */
+  {
+    const row = (n) => `<tr><td data-check><label class="s4-checkbox"><input type="checkbox" aria-label="Select ${n}"><span class="s4-checkbox-box"></span></label></td><td>${n}</td></tr>`;
+    const { page, close } = await make(`<main><table class="s4-table" id="t"><thead><tr><th data-check><label class="s4-checkbox"><input type="checkbox" aria-label="Select All"><span class="s4-checkbox-box"></span></label></th><th>Name</th></tr></thead><tbody>${['One', 'Two', 'Three', 'Four'].map(row).join('')}</tbody></table></main>`);
+    await page.evaluate(() => { window.L = []; document.getElementById('t').addEventListener('s4-change', (e) => { if (e.detail.type === 'select') L.push(e.detail.rows.length + ' ' + e.detail.why); }); });
+    const now = () => page.evaluate(() => { const t = document.getElementById('t'), h = t.querySelector('thead input'); return [...t.tBodies[0].rows].map((r) => (r.getAttribute('aria-selected') === 'true' ? 1 : 0) + '' + (r.querySelector('input').checked ? 1 : 0)).join(' ') + (h.checked ? ' all' : h.indeterminate ? ' mixed' : ' none') + ' (' + L.splice(0).join(', ') + ')'; });
+    const box = page.locator('#t tbody input'), out = [];
+    /* a framework that watches el.checked (React) takes a write by a script for its own, and never tells the app of the click */
+    await page.evaluate(() => { const x = document.querySelectorAll('#t tbody input')[1], d = Object.getOwnPropertyDescriptor(x, 'checked') || Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'checked'); window.W = 0; Object.defineProperty(x, 'checked', { configurable: true, get() { return d.get.call(x); }, set(v) { W++; d.set.call(x, v); } }); });
+    await box.nth(1).click({ force: true }); await page.waitForTimeout(60); out.push(await now());
+    say(await page.evaluate(() => W) === 0, 'and leaves the clicked box as the browser turned it, so a framework hears the click');
+    await page.mouse.move(2, 700); await page.waitForTimeout(500);
+    const big = await page.evaluate(() => [...document.querySelectorAll('#t .s4-checkbox-box')].map((b) => +new DOMMatrix(getComputedStyle(b).transform).a.toFixed(2)).join(' '));
+    await box.nth(3).click({ force: true, modifiers: ['Shift'] }); await page.waitForTimeout(60); out.push(await now());
+    await box.nth(2).click({ force: true }); await page.waitForTimeout(60); out.push(await now());
+    await box.nth(1).click({ force: true }); await box.nth(3).click({ force: true }); await page.waitForTimeout(60); out.push(await now());
+    await box.nth(0).click({ force: true }); await box.nth(2).click({ force: true, modifiers: ['Shift'] }); await now(); await box.nth(1).click({ force: true, modifiers: ['Shift'] }); await page.waitForTimeout(60); const again = await now();
+    say(/^11 11 00 00 mixed /.test(again), `Shift on a box already in the range keeps it picked, box and row alike (${again})`);
+    say(out.join(' | ') === '00 11 00 00 mixed (1 toggle) | 00 11 11 11 mixed (3 range) | 00 11 00 11 mixed (2 toggle) | 00 00 00 00 none (1 toggle, 0 toggle)', `a static table's row checkbox selects its row (${out.join(' | ')})`);
+    say(big === '1 1 1 1 1', `while a row is picked every box shows in full, not as a dot (${big})`);
     await close();
   }
 }

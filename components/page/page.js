@@ -144,7 +144,7 @@
     var swap = function () { chrome(app); refocus(app, entry, to); };
     if (!to) { entry.el.hidden = true; swap(); K.scrollTo(app, entry.scroll); }
     else K.turn(app, to, -1, { swap: swap, y: entry.scroll, along: along(app, s.stack.length === 0) });
-  }
+    }
   function popTo(app, depth) {
     var s = st(app);
     while (s.stack.length > depth) { var e = s.stack.pop(); leave(app, e, s.stack.length === depth); }   /* several levels at once: one change */
@@ -189,39 +189,36 @@
     }
     K.follow(app);
     if (d < s.stack.length) popTo(app, d);
-    top = s.stack[s.stack.length - 1];
-    if (e.name && !same()) {
-      if (d === s.stack.length && !(top && top.el === find(app, e.name))) popTo(app, d - 1);
-      if (!open(app, e.name, { id: e.id, title: e.title, silent: true })) address(app);
+  top = s.stack[s.stack.length - 1];
+  if (e.name && !same()) {
+    if (d === s.stack.length && !(top && top.el === find(app, e.name))) popTo(app, d - 1);
+    if (!open(app, e.name, { id: e.id, title: e.title, silent: true })) address(app);
     }
-    if (q) q.n = K.stage(app).n;
+  if (q) q.n = K.stage(app).n;
   }
-  window.addEventListener('popstate', function () {
-    document.querySelectorAll('.s4-app').forEach(function (app) { if (app._s4pages || app.querySelector('.s4-subpage')) sync(app); });
+window.addEventListener('popstate', function () {
+  document.querySelectorAll('.s4-app').forEach(function (app) { if (app._s4pages || app.querySelector('.s4-subpage')) sync(app); });
   });
 
-  S4.register('page', function (scope) {
-    S4.util.all(scope, '.s4-app').forEach(function (app) {
-      if (!S4.util.once(app, 'pages')) return;
-      app.querySelectorAll('.s4-subpage').forEach(function (p) { p.hidden = true; });
-      /* remember the last control tapped, for openers that call S4.pages.open from code */
-      app.addEventListener('pointerdown', function (e) { var t = e.target.closest && e.target.closest(FOCUSABLE); app._s4tapped = t || e.target; }, true);
-      app.addEventListener('click', function (e) {
-        var t = e.target.closest ? e.target : e.target.parentElement; if (!t) return;
-        var b = t.closest('[data-page-back]');
-        if (b && app.contains(b)) { e.preventDefault(); back(app); return; }
-        var o = t.closest('[data-page-open]');
-        if (o && app.contains(o)) { e.preventDefault(); open(app, o.dataset.pageOpen, { id: o.dataset.pageId, title: o.dataset.pageTitle, from: o }); return; }
-        /* tapping the destination you are already in goes back to its start */
-        var nav = t.closest('.s4-nav-item[aria-current="page"]');
-        if (nav && st(app).stack.length) { e.preventDefault(); home(app); }
-      });
-      /* a link straight to a page: #view/page/id */
-      var parts = decodeURIComponent(location.hash.slice(1)).split('/');
-      if (parts[1] && find(app, parts[1])) {
-        if (!(history.state || {}).s4page) history.replaceState(null, '', '#' + parts[0]);
-        if (!open(app, parts[1], { id: parts[2] || '', instant: true })) address(app);
-      }
+  S4.register('page', '.s4-app', function (app) {
+    app.querySelectorAll('.s4-subpage').forEach(function (p) { p.hidden = true; });
+    /* remember the last control tapped, for openers that call S4.pages.open from code */
+    app.addEventListener('pointerdown', function (e) { var t = e.target.closest && e.target.closest(FOCUSABLE); app._s4tapped = t || e.target; }, true);
+    app.addEventListener('click', function (e) {
+      var t = e.target.closest ? e.target : e.target.parentElement; if (!t) return;
+      var b = t.closest('[data-page-back]');
+      if (b && app.contains(b)) { e.preventDefault(); back(app); return; }
+      var o = t.closest('[data-page-open]');
+      if (o && app.contains(o)) { e.preventDefault(); open(app, o.dataset.pageOpen, { id: o.dataset.pageId, title: o.dataset.pageTitle, from: o }); return; }
+      /* tapping the destination you are already in goes back to its start */
+      var nav = t.closest('.s4-nav-item[aria-current="page"]');
+      if (nav && st(app).stack.length) { e.preventDefault(); home(app); }
     });
+    /* a link straight to a page: #view/page/id */
+    var parts = decodeURIComponent(location.hash.slice(1)).split('/');
+    if (parts[1] && find(app, parts[1])) {
+      if (!(history.state || {}).s4page) history.replaceState(null, '', '#' + parts[0]);
+      if (!open(app, parts[1], { id: parts[2] || '', instant: true })) address(app);
+    }
   });
 })();

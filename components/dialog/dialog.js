@@ -148,6 +148,7 @@
       d._s4closing = false;
       /* focus goes back to the opener; with none (opened by a shortcut with nothing focused) to what had focus; with neither
          to the main landmark, never <body> (decisions 0065 and 0069) */
+      if (!d.isConnected) return;   /* taken out meanwhile (below) */
       var back = [from, d._s4prev].filter(function (x) { return x && x.isConnected && x.getClientRects().length && !x.closest('[hidden]'); })[0];
       d._s4prev = null;
       if (back) back.focus({ preventScroll: true }); else { var a = document.activeElement; if (!a || a === document.body || d.contains(a)) S4.util.land(); }   /* a closed dialog can still hold focus for a moment */
@@ -198,30 +199,34 @@
   S4.dialog = { open: open, close: close };
   S4.sheet = { open: open, close: close };
 
-  S4.register('dialog', function (scope) {
-    S4.util.all(scope, '[data-dialog], [data-sheet]').forEach(function (opener) {
-      if (!S4.util.once(opener, 'opener')) return;
-      opener.setAttribute('aria-haspopup', 'dialog');
-      opener.addEventListener('click', function (e) {
-        e.preventDefault();
-        var d = el(opener.dataset.dialog || opener.dataset.sheet);
-        if (d && d.open && d._s4modeless) close(d, ''); else open(d, { from: opener });   /* a tool panel's button also puts it away */
-      });
+  S4.register('dialog', '[data-dialog], [data-sheet]', function (opener) {
+    opener.setAttribute('aria-haspopup', 'dialog');
+    opener.addEventListener('click', function (e) {
+      e.preventDefault();
+      var d = el(opener.dataset.dialog || opener.dataset.sheet);
+      if (d && d.open && d._s4modeless) close(d, ''); else open(d, { from: opener });   /* a tool panel's button also puts it away */
     });
-    S4.util.all(scope, 'dialog.s4-dialog, dialog.s4-bottom-sheet, dialog.s4-side-sheet').forEach(function (d) {
-      if (!S4.util.once(d, 'dialog')) return;
-      if (!d.classList.contains('s4-palette')) swipe(d);
-      d.addEventListener('cancel', function (e) { e.preventDefault(); close(d, ''); });   /* Escape: animate out */
-      d.addEventListener('keydown', function (e) { if (e.key === 'Escape' && d._s4modeless && d.open && !e.defaultPrevented) { e.preventDefault(); close(d, ''); } });
-      d.addEventListener('click', function (e) {
-        var c = e.target.closest('[data-close]');
-        if (c && d.contains(c)) { e.preventDefault(); close(d, c.getAttribute('data-close')); return; }
-        if (e.target === d) {   /* a click on the scrim (outside the box) dismisses, unless the dialog asks not to */
-          var r = d.getBoundingClientRect();
-          var outside = e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
-          if (outside && !d.hasAttribute('data-persistent')) close(d, '');
-        }
-      });
+  });
+  S4.register('dialog', 'dialog.s4-dialog, dialog.s4-bottom-sheet, dialog.s4-side-sheet', function (d) {
+    if (!d.classList.contains('s4-palette')) swipe(d);
+    /* taken out of the page while it is open (a framework moved on): the page behind scrolls again, and the focus goes where
+       closing it would have sent it */
+    S4.util.live(d, function () { return function () {
+      if (!d.open) return;
+      d.close(); d._s4closing = false; S4.transition.restore(d); d.removeAttribute('data-s4-anchored'); d.style.cssText = '';
+      S4.util.modal(); S4.util.back([d._s4from, d._s4prev]); d._s4prev = null;
+      S4.util.emit(d, 's4-close', { value: '' });
+    }; });
+    d.addEventListener('cancel', function (e) { e.preventDefault(); close(d, ''); });   /* Escape: animate out */
+    d.addEventListener('keydown', function (e) { if (e.key === 'Escape' && d._s4modeless && d.open && !e.defaultPrevented) { e.preventDefault(); close(d, ''); } });
+    d.addEventListener('click', function (e) {
+      var c = e.target.closest('[data-close]');
+      if (c && d.contains(c)) { e.preventDefault(); close(d, c.getAttribute('data-close')); return; }
+      if (e.target === d) {   /* a click on the scrim (outside the box) dismisses, unless the dialog asks not to */
+        var r = d.getBoundingClientRect();
+        var outside = e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+        if (outside && !d.hasAttribute('data-persistent')) close(d, '');
+      }
     });
   });
 })();
