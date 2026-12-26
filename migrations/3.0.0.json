@@ -116,6 +116,12 @@
    "find": {
     "text": [
      "\\.(setRows|filter|search|sort|group)\\([^)\\n]*\\)[^\\n]*(querySelector|\\.rows\\b|tBodies|\\.focus\\()"
+    ],
+    "after": [
+     {
+      "call": "\\.(?:setRows|filter|search|sort|group)\\(",
+      "read": "querySelector(?:All)?\\([^)\\n]{0,80}(?:\\btr\\b|tbody|\\btd\\b|row)|\\.rows\\b|tBodies"
+     }
     ]
    }
   },
@@ -315,6 +321,17 @@
     "text": [
      "s4-section-(title|head)",
      "<h[23][^>]*s4-title-medium"
+    ]
+   }
+  },
+  {
+   "id": "3.0.0-board-rail",
+   "decision": "0144",
+   "title": "A page with a board says that its rail starts collapsed",
+   "what": "A rail now has its open width from the first paint on a wide window (1200 and up), so an app's content no longer slides sideways as it loads. A page with a board still starts with its rail collapsed, but only the script knows that there is a board: without a word in the markup the rail is drawn open and folds once the script runs, and the content moves once the other way. Write data-rail=\"collapsed\" on <html> (every rail in the app), or data-expand=\"off\" on the rail itself. Nothing to do when either is there, when the rail has data-expand or data-expanded of its own, or when the page has no rail.",
+   "find": {
+    "classes": [
+     "s4-board"
     ]
    }
   },

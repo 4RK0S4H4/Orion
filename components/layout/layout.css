@@ -109,6 +109,7 @@
     }
     /* resizable (decision 0051): layout.js puts a grip between the panes; it takes the place of the gap */
     .s4-split[data-resizable] { gap: 0; }
+    .s4-split[data-resizable] > :first-child + .s4-split-pane { grid-column: 3; }   /* until the grip stands between them: else the pane is squeezed into its column (0144) */
     .s4-split[data-resizable]:not([data-layout="supporting"]) {
       grid-template-columns: minmax(0, var(--s4-split-list, var(--s4-layout-list-width))) var(--s4-layout-pane-gap) minmax(0, 1fr);
     }

@@ -113,18 +113,23 @@ export function silentAudit() {
     }
   }
 
-  /* words split across lines, boxes one glyph wide */
+  /* words and figures split across lines ("+$11,5" over "20", decision 0144), boxes one glyph wide */
   const range = document.createRange(), flagged = new Set();
-  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, { acceptNode: (n) => /[A-Za-z]{4}/.test(n.nodeValue) ? 1 : 2 });
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, { acceptNode: (n) => /[A-Za-z]{4}|\d[\d.,]*\d/.test(n.nodeValue) ? 1 : 2 });
   let words = 0;
+  const dropCap = (el, t) => { for (let n = el; n && n !== document.body; n = n.parentElement) {   /* ::first-letter of the block whose first words these are */
+    if (getComputedStyle(n).display !== 'inline') { if (!n.textContent.trimStart().startsWith(t.nodeValue.trimStart())) return false; const f = getComputedStyle(n, '::first-letter'); return f.float !== 'none' || (f.initialLetter && f.initialLetter !== 'normal') || parseFloat(f.fontSize) > parseFloat(getComputedStyle(n).fontSize) * 1.5; }
+  } return false; };
   for (let t; (t = walker.nextNode()) && words < 6000;) {
     const el = t.parentElement;
     if (!el || flagged.has(el) || skip(el) || !shown(el) || el.closest(TRUNCATES)) continue;
     const cs = getComputedStyle(el);
     if (cs.hyphens === 'auto' || /^(SCRIPT|STYLE|TEXTAREA|OPTION)$/.test(el.tagName)) continue;
-    for (const m of t.nodeValue.matchAll(/[A-Za-z]{4,14}/g)) {
+    for (const m of t.nodeValue.matchAll(/(?<![\w.,])[+−-]?[$£€¥]?\d[\d.,]{1,12}\d%?(?![\w])|[A-Za-z]{4,14}/g)) {
       words++;
-      range.setStart(t, m.index); range.setEnd(t, m.index + m[0].length);
+      /* a drop cap is a box of its own beside its word, not a word split: the rest of the word is judged */
+      const drop = !t.nodeValue.slice(0, m.index).trim() && dropCap(el, t) ? 1 : 0;
+      range.setStart(t, m.index + drop); range.setEnd(t, m.index + m[0].length);
       const tops = new Set([...range.getClientRects()].filter((r) => r.width > 0).map((r) => Math.round(r.top / 3)));
       if (tops.size > 1) { flagged.add(el); out.broken.push(`"${m[0]}" breaks across lines in ${path(el)} (${Math.round(el.getBoundingClientRect().width)}px wide)`); break; }
     }

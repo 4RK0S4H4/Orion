@@ -22,6 +22,22 @@ is. It downloads nothing. `--static` runs only the static half. Exit codes: 0 cl
 clean but the browser checks did not run (say so when you hand over: contrast, overflow, motion and the screenshots were
 not checked).
 
+**What a person sees** (decision 0144). It fails:
+
+- words over a picture (an image, a video, a canvas, a background picture or gradient) under 4.5:1, or 3:1 when large, measured on the picture's own
+  pixels where they are worst for the words. Put a scrim between, give the words their own surface, or keep them on a part of the picture
+  that stays plain at every width;
+- sideways scroll, a split word or figure, a cut word or a control too full at 320, 768, 1024, 1440 and 1920, in every view;
+- a page that moves while it loads: a layout shift over 0.05 with its scripts held back until the page has drawn itself. Keep the place
+  of what a script fills: its first rows in the markup, a `min-block-size` while it is `:empty`, a skeleton of the same size, `width` and `height`
+  on images. What a script hides at once is written `hidden`. On a page with a board write `data-rail="collapsed"` on `<html>`, or `data-expand="off"` on the rail;
+- a line of the app's own script that makes the browser lay the page out more than 12 times when the page's content is put in: it reads a size
+  right after something was written, once for each copy. The message names the line. Read every size first, then write (`S4.util.measure`).
+
+It warns when the page's words wait for its scripts, when the first words take over a second, and on an app rule that uses one of Orion's
+internal `--_` names (they are short in the `.min.css` files, so the rule does nothing there; a `--_` name the app both sets and reads is fine). The line under each page
+says when its first words could be read, how much it moved and what its content costs.
+
 It also warns on more than one filled action on the first screen (0070), on an app's own slow `:has()` on the shell, a view, a list or a table, with what to write instead (0138), and fails a control whose content is wider than its box and any direct `clipboard.writeText` or `clipboard.write` (decisions 0073, 0099): copy with `S4.util.copy(text, { done: 'Link copied' })`, which never rejects and says when the browser refused. A nav tab's hover is the selected highlight's box. A collection that selects several (aria-multiselectable, a select column, data-selectable) must be driven by Orion's selection model (decision 0078). An app's own grid names its column (`grid-template-columns: minmax(0, 1fr)`), and trailing or meta text wraps (it never truncates or widens the page). A dialog or inline confirm (`.s4-confirm`) that asks "Are you sure?" or answers OK, Okay, Yes, No, Sure or Confirm fails (decision 0120; the words are in `writing.md`).
 
 It fails a chart with no table of its numbers (a bare `data-no-table`; `data-no-table="#id"` must name a table on the page) and a chart drawn by hand in SVG whose marks have fixed colors: draw it with `.s4-chart` (decision 0118).
@@ -65,6 +81,7 @@ desktop, and both themes.
 ## Options
 
 - `--out dir` saves the screenshots somewhere else (default `./s4-check`).
+- `S4_CHECK_JOBS=1` looks at one size at a time (it looks at up to three side by side, on a machine with cores to spare).
 - `--chromium=<path>` uses any installed Chromium.
 - It lints only the app's own CSS (never Orion's `@layer s4.*` blocks), a single-file build too.
 - A lean page: `node <skill>/scripts/packs.mjs page.html` lists the packs it needs, in the order to link them; the checker

@@ -673,7 +673,9 @@ Do, then offer Undo, instead of "Are you sure?".
 
 ### Navigation and shell (app, layout, page, top-app-bar, nav-bar, nav-rail, tabs, toolbar, search, desktop, menubar, doc-tabs, statusbar, commands, breadcrumbs, pagination, stepper)
 - **A page stands where it will stay from its first paint:** from 1200 an app keeps the open rail's width free before its script runs, and the
-  rail's first answer is no move. An app whose rail starts collapsed there says so in its markup (`data-rail="collapsed"`). [0144]
+  rail's first answer is no move. An app whose rail starts collapsed there says so in its markup (`data-rail="collapsed"`). A resizable split's panes stand in their columns before
+  the grip does, and a chart keeps its room until it is drawn. What an app's own script fills keeps its place too (rows in the markup, a
+  `min-block-size`): the page checker fails a layout shift over 0.05 while the page loads (`bad-load-shift.html`, `bad-board-rail.html`). [0144]
 - The rail is rows with a hamburger and a solid main action; its items scroll between a fixed header and footer. [0043, 0086]
   Collapsed, a section title is a 16dp gap; its padding opens and closes with the edge (Morph), so the rows under it glide
   and never jump when the rail starts to expand or once a collapse has arrived; the mid-motion pass fails a `row jump`. [0115]
@@ -1220,6 +1222,8 @@ purpose. Everything below lives in `base.css` (core, site and tokens bundles) un
   stay. `check:motion` refuses the rest (`tests/fixtures/bad-has-container.html`, `bad-has-part.html`). Nothing animates a property on `<html>` or `<body>`. [0138]
 - **The shell names the view that shows**, `.s4-app[data-current="…"]` (`app.js`; also while a page is open over it, with
   `data-sub`), for an app's rules by view; the page checker warns about `.s4-app:has(.s4-view…) .thing`. [0138]
+- **Putting a view in does not lay it out once for each part:** read every size first, then write. The page checker puts a page's content in again and
+  fails more than 12 forced layouts from one line of the page's own script (`bad-mount-cost.html`). [0144]
 - **Table changes made together are drawn once**, at the end of the task; `t.now()` draws at once. What measures goes through
   `S4.util.measure`, so every reading of a frame comes before every write. [0138]
 - **The focus is marked once a task** (`data-s4-focused`, the ring's fade), on the focused element and what it is in, up to three deep,
@@ -1315,6 +1319,8 @@ reference holds each rule [0117].
 - `test:suite`: every page in Chromium (and WebKit and Firefox in CI's blocking `browsers` job): openers and Escape,
   focus never on `<body>`, `qa2Audit`, `selectAudit`, `dialAudit` and the dial presets, concentric corners (`nestAudit`),
   skip link and F6, the clipboard refusing.
+- The page checker looks closely at 390 and 1280, and at 320, 768, 1024, 1440 and 1920 for words, figures and sideways scroll; words over a
+  picture are measured on its pixels (`bad-picture-words.html`, `ok-picture-words.html`, `bad-wide-figure.html`). [0144]
 - `test:reach`: `rtl`, `print`, `zoom`, `reflow`, `reflowz`, `longtext`, `long320`, `dirflip`, `forced`, `motion`, `keys`,
   `contrast` (`prefers-contrast: more`).
 - `test:pages` (the page checker over templates, the Showcase, the hub, the gallery and the two examples, brand trial and installed web app), `test:layout`, `test:checker`

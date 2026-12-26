@@ -63,6 +63,9 @@ async function snapshot(page, url, full, spoil) {
     const bar = document.querySelector('[data-s4-scrolling]') || document.getAnimations().some((a) => a.transitionProperty === '--_s4-bar');
     return !bar && !(window.__s4quiet && window.__s4quiet.busy()) && w.same >= 10;
   }, undefined, 10000);
+  /* one more whole layout first: after its first, Chromium may call a centred box's auto margins 0px though the box stands where it
+     should (settings.html at 1280: 0px, then 11px once anything is laid out again), so two equal pages read as different (round 152) */
+  await page.evaluate(() => { const b = document.body, had = b.hasAttribute('style'), w = b.style.inlineSize; b.style.inlineSize = 'calc(100% - 40px)'; void b.offsetWidth; b.style.inlineSize = w; if (!had) b.removeAttribute('style'); void b.offsetWidth; });
   const data = await page.evaluate(() => {
     const names = Object.keys(window.S4 || {}).sort();
     const els = [...document.querySelectorAll('body, body *')].filter((e) => !/^(SCRIPT|STYLE|LINK|META)$/.test(e.tagName));

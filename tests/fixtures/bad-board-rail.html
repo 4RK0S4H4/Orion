@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Known Bad: A Board Whose Rail Folds After the Page Is Drawn</title>
+<!-- Known-bad fixture (decision 0144). tests/checker.mjs expects the page checker to FAIL on this page and to name the fix: a board starts with the rail
+     beside it collapsed, but nothing in the markup says so, so the rail is drawn open and folds when the script runs, and the content slides. Never "fix" it. -->
+<link rel="stylesheet" href="../../components/orion.css">
+</head>
+<body>
+<div class="s4-app">
+  <nav class="s4-nav-rail" aria-label="Main"><div class="s4-nav-rail-items">
+    <a class="s4-nav-item" href="#board" aria-current="page"><span class="s4-nav-indicator"><span class="s4-icon" data-icon="dashboard"></span></span><span class="s4-nav-label">Board</span></a>
+    <a class="s4-nav-item" href="#inbox"><span class="s4-nav-indicator"><span class="s4-icon" data-icon="inbox"></span></span><span class="s4-nav-label">Inbox</span></a>
+  </div></nav>
+  <div class="s4-app-body">
+    <main class="s4-content" id="main">
+      <h1 class="s4-headline-small">Stories</h1>
+      <p>Everything the desk is working on this week, from the first pitch to the page.</p>
+      <div class="s4-board" aria-label="Stories">
+        <section aria-label="Pitched"><h2 class="s4-title-medium">Pitched</h2><p>A walk along the new sea wall, with the people who built it and the ones who did not want it.</p></section>
+        <section aria-label="Editing"><h2 class="s4-title-medium">Editing</h2><p>Why the last ferry leaves at ten, and what happens to the people who miss it.</p></section>
+      </div>
+    </main>
+  </div>
+</div>
+<script src="../../components/assets/icons.js"></script>
+<script src="../../components/orion.js"></script>
+</body>
+</html>

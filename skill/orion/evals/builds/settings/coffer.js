@@ -79,7 +79,7 @@ var srcList = $('source-list'), srcStates = $('sources');
 function renderFolders() {
   srcList.innerHTML = folders.map(function (f, i) {
     return '<li><div class="s4-list-item" data-index="' + i + '" data-context-menu="folder-menu"><span class="s4-list-leading"><span class="s4-icon" data-icon="folder"></span></span>' +
-      '<span class="s4-list-content"><span class="s4-list-headline cf-path">' + esc(f.path) + '</span><span class="s4-list-supporting">' + nf.format(f.files) + ' files · ' + gb(f.gb) + '</span></span>' +
+      '<span class="s4-list-content"><span class="s4-list-headline cf-path">' + esc(f.path).replace(/\\/g, '\\<wbr>') + '</span><span class="s4-list-supporting">' + nf.format(f.files) + ' files · ' + gb(f.gb) + '</span></span>' +
       '<span class="s4-list-trailing"><button class="s4-icon-button" type="button" aria-label="Remove ' + esc(f.path) + '" data-tooltip="Remove Folder" data-remove="' + i + '"><span class="s4-icon" data-icon="delete"></span></button></span></div></li>';
   }).join('');
   S4.states.set(srcStates, folders.length ? 'ready' : 'empty');

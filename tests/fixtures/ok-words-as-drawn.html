@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Known Good: Units, a Drop Cap and Words on Glass</title>
+<!-- Known-good fixture (decision 0144). tests/checker.mjs expects the page checker NOT to warn or fail here, as it did on the first site built
+     with Orion: a unit after a number keeps its case (250 g), a drop cap is not a word split across lines, and words on glass are
+     selected in the theme's tone, which is not the container the glass gives to what stands on it. -->
+<link rel="stylesheet" href="../../components/orion.css">
+<style>
+  .wd-drop { max-inline-size: 40ch; margin: 0; }
+  .wd-drop::first-letter { float: inline-start; font-size: 4em; line-height: 0.8; padding-inline-end: var(--s4-space-2); }
+</style>
+</head>
+<body>
+<main style="padding: 16px; display: grid; gap: 24px; justify-items: start">
+  <h1 class="s4-headline-small">Glazes</h1>
+  <div class="s4-button-group" role="group" aria-label="Weight">
+    <button class="s4-button" type="button" aria-pressed="true">250 g</button>
+    <button class="s4-button" type="button" aria-pressed="false">1 kg</button>
+    <button class="s4-button" type="button" aria-pressed="false">2.5 kg</button>
+  </div>
+  <div class="s4-glass" style="padding: 16px; border-radius: 16px"><ul style="margin: 0; padding: 0; list-style: none"><li>Winter Glazes</li><li>Summer Glazes</li></ul></div>
+  <p class="wd-drop">Twice a year the kiln is lit for four days and nights, and somebody sits beside it the whole time to feed the fire and read the cones.</p>
+</main>
+<script src="../../components/assets/icons.js"></script>
+<script src="../../components/orion.js"></script>
+</body>
+</html>

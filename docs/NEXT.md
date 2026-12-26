@@ -5,7 +5,8 @@ One page: what is true today. Replace what it says as things change; the story g
 
 **Released:** 2.3.0 (2026-12-23). **On `main`, unreleased:** round 145 (steadier CI, copy box values keep their breaks),
 round 146 (these project files, the review) and round 151 (the last click wins, small faults) and
-round 148's speed work (0138), round 150 (charts, 0140) and round 153 (the look, 0143). **Being built:** 3.0.0.
+round 148's speed work (0138), round 150 (charts, 0140) round 153 (the look, 0143) and
+round 152 (the checker, 0144). **Being built:** 3.0.0.
 
 ## 3.0.0
 
@@ -14,7 +15,7 @@ fixed, and whatever would make Orion the best base for any app, any desktop app 
 or pushed into something unique. The session leading it decides; the owner gives opinions.
 
 The plan, its promises and the state of every round: [`plans/3.0.md`](plans/3.0.md). Now: 148's
-teardown, and 152 (the checker's new sight; its first part is on `main`) beside it; then 149 and 157.
+teardown and 149 (content first) beside it; then 157.
 
 ## Open issues
 

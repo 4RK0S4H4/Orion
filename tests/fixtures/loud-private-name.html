@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Known Bad: A Rule on One of Orion's Internal Names</title>
+<!-- Known-bad fixture (decision 0144). tests/checker.mjs expects the page checker to WARN on this page: an app rule sets a property that is Orion's own (it starts with two dashes and an
+     underscore), which the .min.css files write short, so it does nothing there. The app's own --_pn-gap, which it sets and reads, is fine. Never "fix" it. -->
+<link rel="stylesheet" href="../../components/orion.css">
+<style>
+  .s4-nav-rail { --_xw: 300px; }
+  .pn-list { --_pn-gap: var(--s4-space-4); display: grid; gap: var(--_pn-gap); }
+</style>
+</head>
+<body>
+<main style="padding: 16px">
+  <h1 class="s4-headline-small">Names</h1>
+  <div class="pn-list"><p style="margin: 0">One</p><p style="margin: 0">Two</p></div>
+</main>
+<script src="../../components/assets/icons.js"></script>
+<script src="../../components/orion.js"></script>
+</body>
+</html>
