@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Known Bad: A Page That Moves While It Loads</title>
+<!-- Known-bad fixture (decision 0144). tests/checker.mjs expects the page checker to FAIL on this page: its script puts a banner above what is already being read, so every word
+     jumps down when it arrives. Never "fix" it. -->
+<link rel="stylesheet" href="../../components/orion.css">
+<style>
+  .ls-banner { padding: var(--s4-space-8); min-block-size: 200px; border-radius: var(--md-sys-shape-corner-extra-large); background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }
+</style>
+</head>
+<body>
+<main id="main" style="padding: 16px; display: grid; gap: 24px">
+  <h1 class="s4-headline-small">The Tide Table</h1>
+  <p id="ls-first">High water is at six this evening, and the ferry leaves an hour before it. Bring a coat, since the wind turns after dark and the deck is open on both sides.</p>
+  <p>The last boat back is at ten. If you miss it, the inn by the slip keeps two rooms for people who did, and the first boat of the morning takes the same ticket.</p>
+  <p>Dogs travel free. Bicycles go on the lower deck, by the ramp, and are tied there by the crew before the boat leaves.</p>
+</main>
+<script src="../../components/assets/icons.js"></script>
+<script src="../../components/orion.js"></script>
+<script>
+  var b = document.createElement('div'); b.className = 'ls-banner'; b.textContent = 'The evening boat is running late.';
+  document.getElementById('main').prepend(b);
+</script>
+</body>
+</html>

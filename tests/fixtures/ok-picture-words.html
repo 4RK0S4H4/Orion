@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Known Good: Words Over a Picture That Read</title>
+<!-- Known-good fixture (decision 0144). tests/checker.mjs expects the page checker NOT to report these: white words on a dark picture, dark words on a picture with a scrim between,
+     words on their own surface over a picture, and a caption beside one. -->
+<link rel="stylesheet" href="../../components/orion.css">
+<style>
+  .pc { position: relative; block-size: 320px; overflow: hidden; border-radius: var(--md-sys-shape-corner-extra-large); }
+  .pc img { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: cover; }
+  .pc h2, .pc p { position: relative; margin: 0; padding: var(--s4-space-4); }
+  .pc-white { color: var(--md-sys-color-on-surface); }
+  .pc-scrim::after { content: ""; position: absolute; inset: 0; background: var(--md-sys-color-surface); opacity: 0.92; }
+  .pc-scrim h2 { z-index: 1; }
+  .pc-chip { position: absolute; inset-block-end: var(--s4-space-4); inset-inline-start: var(--s4-space-4); padding: var(--s4-space-2) var(--s4-space-3); border-radius: var(--s4-shape-chip); background: var(--md-sys-color-surface); color: var(--md-sys-color-on-surface); }
+</style>
+</head>
+<body>
+<main style="padding: 16px; display: grid; gap: 24px">
+  <h1 class="s4-headline-small">Pictures</h1>
+  <section class="pc pc-white" data-theme="dark"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='800' height='500'%3E%3Crect width='800' height='500' fill='%2314181c'/%3E%3C/svg%3E" width="800" height="500" alt="Night"><h2>White Words on a Dark Picture</h2></section>
+  <section class="pc pc-scrim"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='800' height='500'%3E%3Crect width='800' height='500' fill='%23808080'/%3E%3C/svg%3E" width="800" height="500" alt="Fog"><h2>Words on a Scrim</h2></section>
+  <figure style="margin: 0"><div class="pc"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='800' height='500'%3E%3Crect width='800' height='500' fill='%2314181c'/%3E%3C/svg%3E" width="800" height="500" alt="Night"><span class="pc-chip">On Its Own Surface</span></div><figcaption>A caption beside its picture.</figcaption></figure>
+</main>
+<script src="../../components/assets/icons.js"></script>
+<script src="../../components/orion.js"></script>
+</body>
+</html>

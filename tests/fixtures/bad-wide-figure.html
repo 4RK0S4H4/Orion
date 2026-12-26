@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Known Bad: A Figure Split at a Width Between</title>
+<!-- Known-bad fixture (decision 0144). tests/checker.mjs expects the page checker to FAIL on this page: at 1440 (and at no other width it looks at) a column is too narrow
+     for its money, which breaks as "$11,5" over "20", and at 768 a strip is wider than the window. 390 and 1280 are clean. Never "fix" it. -->
+<link rel="stylesheet" href="../../components/orion.css">
+<style>
+  .wf { inline-size: 200px; margin: 0; overflow-wrap: anywhere; font-size: var(--md-sys-typescale-headline-small-size); }
+  @media (min-width: 1400px) and (max-width: 1500px) { .wf { inline-size: 60px; } }
+  .ws { block-size: 24px; border-radius: 12px; background: var(--md-sys-color-surface-container-high); }
+  @media (min-width: 700px) and (max-width: 800px) { .ws { inline-size: 900px; } }
+</style>
+</head>
+<body>
+<main style="padding: 16px; display: grid; gap: 24px">
+  <h1 class="s4-headline-small">Money</h1>
+  <p class="wf">+$11,520</p>
+  <div class="ws"></div>
+</main>
+<script src="../../components/assets/icons.js"></script>
+<script src="../../components/orion.js"></script>
+</body>
+</html>

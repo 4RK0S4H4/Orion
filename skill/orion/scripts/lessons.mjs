@@ -5,6 +5,7 @@
      tokenProblems(sheets, orion)  a var(--s4-*), var(--md-sys-*) or var(--md-ref-*) Orion does not define (with or without a
                                    fallback: a fallback only hides it), and a declaration of such a name that Orion does not define
                                    (an invented token: the app's own take the app's prefix, --mp-gap)
+     privateProblems(sheets, scripts, internal)  an app rule on one of Orion's internal --_ names, short in the .min.css files
      fontProblems(sheets, html)    a font loaded from another origin (a fonts link, an @import, an @font-face url): the app self-hosts it
    In the page, with a Playwright page:
      handAudit(page)               a button the page draws itself (no s4- class) whose own CSS sets its hover, focus or pressed look
@@ -68,6 +69,25 @@ export function tokenProblems(sheets, known) {
       out.push(`${where}: declares ${name}, a name in Orion's namespace that Orion does not define: an app's own tokens take the app's prefix (--mp-…), so Orion can add its own later without meeting yours (decision 0104)`);
     }
   }
+  return out;
+}
+
+/* Orion's own names, not the app's (decision 0144): a property that starts with --_ was never public, and the .min.css files write most of
+   them short, so an app rule on one works beside orion.css and silently does nothing beside orion.min.css or a pack. internal: the names that are
+   short there. A name the app both sets and reads is its own, whatever it is called. sheets: [[where, css]]; scripts: [[where, code]] */
+export function privateProblems(sheets, scripts, internal) {
+  const sets = new Map(), reads = new Map(), add = (m, n, w) => { if (!m.has(n)) m.set(n, w); };
+  for (const [where, css] of sheets) {
+    const { own } = splitCss(css);
+    for (const m of own.matchAll(/(?:^|[;{\s])(--_[A-Za-z0-9_-]+)\s*:/g)) add(sets, m[1], where);
+    for (const m of own.matchAll(/var\(\s*(--_[A-Za-z0-9_-]+)/g)) add(reads, m[1], where);
+  }
+  for (const [where, code] of scripts) {
+    for (const m of code.matchAll(/setProperty\(\s*['"`](--_[A-Za-z0-9_-]+)/g)) add(sets, m[1], where);
+    for (const m of code.matchAll(/getPropertyValue\(\s*['"`](--_[A-Za-z0-9_-]+)/g)) add(reads, m[1], where);
+  }
+  const out = [], say = (names, does) => { for (const [n, where] of names) if (internal.has(n)) out.push(`${where}: ${does} ${n}, one of Orion's internal names: it was never public, and the .min.css files call it something else, so the rule does nothing there and nothing says so. Use a token, a dial or the component's own attribute (its README), or set the property itself; if nothing fits, log it as an issue (decision 0144) (private name)`); };
+  say([...sets].filter(([n]) => !reads.has(n)), 'sets'); say([...reads].filter(([n]) => !sets.has(n)), 'reads');
   return out;
 }
 

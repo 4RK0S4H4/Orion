@@ -21,6 +21,8 @@ export function run(cmd, args, { timeout = 120000, cwd } = {}) {
   });
 }
 
+if (JOBS > 1 && !process.env.S4_CHECK_JOBS) process.env.S4_CHECK_JOBS = '1';   /* a page checker started here looks at one size at a time: its neighbours have the other cores (round 152) */
+
 export async function pool(tasks, jobs = JOBS) {
   const out = new Array(tasks.length);
   let next = 0;

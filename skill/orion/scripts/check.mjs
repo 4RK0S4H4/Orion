@@ -33,7 +33,11 @@
                 behind a modal, a page that shifts sideways when a view changes with scrollbars on; decision 0134: a scrollbar
                 that is the browser's own, hidden, faint under the pointer, or in a rounded corner, selected words under
                 4.5:1 or a selection you cannot see)
-     warnings – a button the page draws itself with its own hover and focus look, a font shorthand built by hand without its
+                what a person sees and styles do not say (sight.mjs, decision 0144): words over a picture under 4.5:1 on its pixels, sideways
+                scroll and split words or figures at 320, 768, 1024, 1440 and 1920, a page that moves while it loads, content that
+                lays the page out once for each copy of a part
+     warnings – words that wait for the scripts, an app rule on one of Orion's internal --_ names (decision 0144),
+                a button the page draws itself with its own hover and focus look, a font shorthand built by hand without its
                 tracking, a font from another origin, display set to "custom" with no face behind it, a pack linked that nothing
                 the page writes or renders uses (decision 0104), more than one filled button in one area, more than one filled accent action or more than one accent
                 selection fill on the first screen (decisions 0070, 0082), an accent tonal, elevated or text button in
@@ -45,6 +49,7 @@ import { readFileSync, mkdirSync, existsSync } from 'node:fs';
 import { resolve, dirname, basename, join, parse, sep } from 'node:path';
 import { createServer } from 'node:http';
 import { fileURLToPath } from 'node:url';
+import { availableParallelism, cpus } from 'node:os';
 import { knownClasses, silentAudit, windowAudit, edgeAudit, ringAudit } from './silent.mjs';
 import { midMotion, launchOptions, tapRing, fabRest } from './midmotion.mjs';
 import { cursorAudit } from './cursor.mjs';
@@ -64,8 +69,9 @@ import { focusRingAudit } from './focusring.mjs';
 import { inkLabelAudit } from './inklabels.mjs';
 import { pieceAudit } from './pieces.mjs';
 import { nativeAudit } from './native.mjs';
-import { tokenProblems, fontProblems, declared, splitCss, handAudit, faceAudit } from './lessons.mjs';
+import { tokenProblems, privateProblems, fontProblems, declared, splitCss, handAudit, faceAudit } from './lessons.mjs';
 import { quiet, arm } from './quiet.mjs';
+import { pictureAudit, widthsAudit, loadAudit, mountAudit } from './sight.mjs';
 import { needsOf, linkedPacks, iconsOf, script } from './packs.mjs';
 import { markupAudit } from './markup.mjs';
 
@@ -100,6 +106,14 @@ function appCss(css) {
     out += css[i++];
   }
   return out.replace(/@font-face\s*\{[^}]*font-family:\s*["']?Inter["']?;[^}]*inter-(?:variable|site)\.woff2[^}]*\}/g, '');
+}
+/* the names Orion's readable stylesheet uses for itself (--_…) that its .min.css files write short (decision 0144) */
+let internals = null;
+function internalNames() {
+  if (internals) return internals;
+  const at = (f) => { const u = resolve(dirname(fileURLToPath(import.meta.url)), '../assets', f); return existsSync(u) ? new Set(readFileSync(u, 'utf8').match(/--_[A-Za-z0-9_-]+/g)) : new Set(); };
+  const long = at('orion.css'), short = at('orion.min.css'); for (const f of ['orion.site.min.css', 'orion.core.min.css']) at(f).forEach((n) => short.add(n));
+  return (internals = new Set([...long].filter((n) => !short.has(n))));
 }
 const SAFE_SELECTOR = /^(html|body|:root|\*|::?[a-z-]+|from|to|\d+(\.\d+)?%)$/;
 
@@ -281,7 +295,7 @@ function audit() {
         const ind = !pill && n.querySelector(':scope > .s4-nav-indicator'), ia = ind && getComputedStyle(ind).display === 'contents' && getComputedStyle(ind, '::after'), ib = ia && ia.display !== 'none' && +ia.opacity >= 1 && parse(ia.backgroundColor); if (ib && ib[3] > 0) layers.push(ib); }
       if (n.matches('.s4-month-day')) { const d = parse(getComputedStyle(n, '::after').backgroundColor); if (d && d[3] > 0) { layers.push(d); if (d[3] >= 1) break; } }   /* a day sits on its disc, drawn by its ::after (today, a flag, the picked day; decision 0107) */
     }
-    if (unknown || opacity < 0.99) continue;                                  /* images and fading content: skip */
+    if (unknown || opacity < 0.99 || (window.__s4over && window.__s4over.has(el))) continue;   /* on a picture: measured on its pixels (sight.mjs); fading: skipped */
     const size = parseFloat(cs.fontSize), bold = +cs.fontWeight >= 700, large = size >= 24 || (bold && size >= 18.66);
     const need = large ? 3 : 4.5;
     const bases = glass ? [0, 255].map((v) => { const x = glass.f(v); return over(glass.tint, [x, x, x, 1]); }) : [[255, 255, 255, 1]];
@@ -503,6 +517,7 @@ function staticPass(page) {
       if (/^(https?:)?\/\//.test(href) || /(^|\/)(orion|icons)[\w.-]*\.js$/.test(href)) continue;
       const f = resolve(dirname(resolve(page)), href); if (existsSync(f)) scripts.push([href, readFileSync(f, 'utf8')]);
     }
+    privateProblems([...sheets, ...inline], scripts, internalNames()).forEach((e) => warnings.add(e.replace(/: \.x → /, ' → ')));   /* decision 0144 */
     for (const [where, rawCode] of scripts) {
       /* only a call on the clipboard counts (navigator.clipboard.writeText, clipboard?.writeText, clipboard['writeText']): a
          library's own .writeText( is something else (GitHub #13). The helper's own call carries a marker and is exempt,
@@ -522,132 +537,184 @@ function staticPass(page) {
   return { page, label, errors, warnings, lean, html };
 }
 
+/* what is said of words that do not fit, at the two close sizes and at every other width */
+const WORDS = {
+  broken: (x) => `${x}: the box is too narrow for its words (a fixed width, a column that cannot stack, or a part outside its component)`,
+  clipped: (x) => `words cut by a box that clips: ${x}: let the box grow with its words, set them to fit the box (a small cover sets its title smaller), or truncate on purpose with an ellipsis or a line clamp where truncation is allowed (decision 0058)`,
+  overfull: (x) => `control content outside its box: ${x}: size the control to what it holds (min-inline-size, padding or a shorter label); a ring or outline at the edge would clip it (decision 0073)`,
+};
+
+/* one of the two sizes a page is looked at closely, as a person would use it; what it finds, kept apart so both can run at once */
+async function lookClosely(v, url, label, lean, browser, barsBrowser) {
+  const errors = new Set(), warnings = new Set();
+  const { scrollbars, ...opts } = v;
+  const ctx = await (scrollbars ? barsBrowser : browser).newContext(opts);
+  const p = await ctx.newPage();
+  await arm(p);   /* the page's short timers counted from its first script, so quiet() can wait on them */
+  p.on('console', (m) => {
+    const t = m.text();
+    if (m.type() === 'error') errors.add(`[${v.name}] console error: ${t}`);
+    else if (m.type() === 'warning' && /^S4:/.test(t)) errors.add(`[${v.name}] ${t}`);
+  });
+  p.on('pageerror', (e) => errors.add(`[${v.name}] script error: ${e.message}`));
+  p.on('requestfailed', (r) => errors.add(`[${v.name}] failed to load ${r.url()}`));
+  p.on('response', (r) => { if (r.status() >= 400) errors.add(`[${v.name}] ${r.status()} ${r.url()}`); });
+  await p.goto(url, { waitUntil: 'load' });
+  await p.evaluate(() => document.fonts && document.fonts.ready);
+  await quiet(p);                                                         /* springs and dynamic color settle: until they have (issue #30) */
+  const report = (r, where) => {
+    const at = where ? `[${v.name}, ${where}]` : `[${v.name}]`;
+    r.overflow.forEach((x) => errors.add(`${at} sideways scroll: ${x}`));
+    r.contrast.forEach((x) => errors.add(`${at} low contrast ${x}`));
+    r.names.forEach((x) => errors.add(`${at} control with no accessible name (add aria-label): ${x}`));
+    r.glassContent.forEach((x) => errors.add(`${at} glass on content: ${x}`));
+    r.roles.forEach((x) => errors.add(`${at} ${x}`));
+    (r.dials || []).forEach((x) => errors.add(`${at} ${x}`));
+    (r.hand || []).forEach((x) => warnings.add(x));   /* a control drawn by hand where Orion has one (decision 0104) */
+    (r.face || []).forEach((x) => warnings.add(`${at} ${x}`));   /* display "custom" with no face of its own (decision 0104) */
+    (r.chip || []).forEach((x) => errors.add(`${at} ${x}`));   /* a chip that does not stand off its surface (round 0104) */
+    (r.icons || []).forEach((x) => errors.add(`${at} ${x}`));   /* small icons drawn whole, a badge that lands beside it (decision 0128, GitHub #38) */
+    (r.windows || []).forEach((x) => errors.add(`${at} ${x}`));
+    (r.edge || []).forEach((x) => errors.add(`${at} ${x}`));   /* flat glass: one even line (decision 0088) */   /* window controls are full cells to the window's edges (decision 0072) */   /* a dial attribute with a value Orion has no rule for (decision 0067) */
+    (r.unknown || []).forEach((x) => errors.add(`${at} unknown class ${x}: nothing in Orion or the page defines it (check the name in the component's README)`));
+    (r.broken || []).forEach((x) => errors.add(`${at} ${WORDS.broken(x)}`));
+    (r.container || []).forEach((x) => errors.add(`${at} ${x}: put it inside its component (see its README)`));
+    (r.clipped || []).forEach((x) => errors.add(`${at} ${WORDS.clipped(x)}`));
+    (r.overfull || []).forEach((x) => errors.add(`${at} ${WORDS.overfull(x)}`));
+    (r.reach || []).forEach((x) => errors.add(`${at} ${x} (decision 0076: nothing is gesture-only, a handle is hit where it is drawn)`));
+    (r.select || []).forEach((x) => errors.add(`${at} ${x} (decision 0078)`));
+    (r.copy || []).forEach((x) => errors.add(`${at} ${x} (decision 0099)`));
+    (r.shape || []).forEach((x) => errors.add(`${at} ${x} (GitHub #8; checkbox.css follows the corner dial and stops short of a circle)`));
+    (r.sharp || []).forEach((x) => errors.add(`${at} ${x}: no sharp corner where a hover or press layer shows (decision 0025); a joined fill keeps the option's own round corner on its layer (button-group.css)`));
+    (r.nav || []).forEach((x) => errors.add(`${at} ${x}: the highlight is a rounded rectangle that holds the icon and the label (nav-bar.css; never give .s4-nav-pill its own corner)`));
+    (r.loud || []).forEach((x) => errors.add(`${at} ${x}: a status is a tint (no data-tone, or success, warning, info, error; the accent tones draw as a wash); only the state that needs action now is warm`));
+    (r.rows || []).forEach((x) => errors.add(`${at} ${x}`));   /* one selection language: rows in the strong neutral, filling in with State (decision 0124) */
+    (r.allChip || []).forEach((x) => errors.add(`${at} ${x}: no chip for everything (decision 0070); give the set data-select="single" data-clearable, where none pressed is everything and pressing the pressed chip clears it`));
+    r.filled.forEach((x) => warnings.add(`more than one filled button in an area: ${x}`));
+    (r.screenSelected || []).forEach((x) => warnings.add(`${at} more than one accent selection on one screen at rest (decisions 0070, 0082: the navigation's selection is the one accent selection; others are neutral, as the Ink Track is): ${x}`));
+    (r.screenFilled || []).forEach((x) => warnings.add(`${at} more than one filled action on one screen at rest (decision 0070: one filled main action; step the others down to elevated, no "All" chip pressed): ${x}`));
+    (r.beside || []).forEach((x) => warnings.add(`${at} ${x} (decision 0085: the other actions in the main action's row or bar take data-color="neutral")`));
+    ((r.sections || {}).errors || []).forEach((x) => errors.add(`${at} ${x} (decision 0106)`));   /* sections you can see: rows the tone of their surface, text touching what follows */
+    ((r.sections || {}).warnings || []).forEach((x) => warnings.add(`${at} ${x} (decision 0106)`));
+    for (const [text, at2] of r.caseLabels || []) if (caseProblems(text, { lower: true, max: 8 }).length) warnings.add(`label may not be Title Case: "${text}" (${at2})`);
+  };
+  await p.evaluate(knownClasses);
+  const audited = async () => Object.assign(await p.evaluate(audit), await p.evaluate(silentAudit), { sections: await sectionAudit(p) }, { dials: await p.evaluate(() => (window.S4 && S4.theme && S4.theme.audit ? S4.theme.audit() : [])), windows: await p.evaluate(windowAudit), edge: await p.evaluate(edgeAudit), hand: await handAudit(p), face: await faceAudit(p) });
+  const pictures = async (where) => { (await pictureAudit(p)).forEach((x) => errors.add(`[${v.name}${where ? ', ' + where : ''}] low contrast ${x}`)); };
+  await pictures();
+  report(await audited());
+  /* a focused table row's ring shows on all four sides, over pinned cells and the scroll-edge cue (issue 113) */
+  if (!v.isMobile) { await p.keyboard.press('Shift'); (await p.evaluate(ringAudit)).forEach((x) => errors.add(`[${v.name}] ${x}`)); }
+  /* every focus ring fades in with State, on the focused control or on the part it draws its ring on (decision 0110) */
+  const rings = async (where) => { if (!v.isMobile) (await focusRingAudit(p)).forEach((x) => errors.add(`[${v.name}${where ? ', ' + where : ''}] ${x}`)); };
+  await rings();
+  const shot = join(OUT, `${label}-${v.name}.png`);
+  await p.screenshot({ path: shot, fullPage: true });
+  /* round 141: Chromium leaves the root's classic scrollbar off after a full-page picture until something lays the root
+     out again, so the first motion after it showed the scrollbar coming back as a 15px shift of the whole page (a site page
+     keeps no gutter): the root's overflow is laid out once more, as it was, before anything else is looked at */
+  /* and every scroller inside it (round 152): their bars stayed away until something else laid them out, and were then said to be hidden */
+  if (scrollbars) await p.evaluate(() => { const all = [document.documentElement, ...[...document.body.querySelectorAll('*')].filter((e) => (e.scrollHeight > e.clientHeight || e.scrollWidth > e.clientWidth) && /auto|scroll/.test(getComputedStyle(e).overflow))].map((e) => [e, e.hasAttribute('style'), e.style.overflow]); all.forEach(([e]) => { e.style.overflow = 'hidden'; }); void document.documentElement.offsetWidth; all.forEach(([e, had, o]) => { e.style.overflow = o; if (!had) e.removeAttribute('style'); }); void document.documentElement.offsetWidth; });
+  await quiet(p);   /* the picture resizes the window under the page (1px wide for a moment): what that moved is back before main's edge is read (decision 0144) */
+  /* app shell views that were hidden on load get the same audit (screenshots show the first view only) */
+  const views = await p.evaluate(() => window.S4 && S4.app && document.querySelector('.s4-app') ? [...document.querySelectorAll('.s4-app .s4-view[data-view][hidden]')].map((x) => x.dataset.view) : []);
+  if (process.env.S4_CHECK_DEBUG) console.log(`  (${v.name}: also checked views ${views.join(", ")})`);
+  /* with scrollbars showing, a view switch that changes the page's height never shifts it sideways (decision 0127: the root
+     keeps its gutter) */
+  const edge = () => p.evaluate(() => { const m = document.querySelector('main, .s4-app-body') || document.body, r = m.getBoundingClientRect(); return [Math.round(r.right * 10) / 10, Math.round(r.left * 10) / 10]; });
+  const edge0 = v.scrollbars && views.length ? await edge() : null;
+  for (const name of views) {
+    await p.evaluate((n) => S4.app.go(document.querySelector('.s4-app'), n), name);
+    await quiet(p);
+    await pictures(`view "${name}"`);
+    report(await audited(), `view "${name}"`);
+    await rings(`view "${name}"`);
+    if (edge0) { const e = await edge(); if (e[0] !== edge0[0] || e[1] !== edge0[1]) errors.add(`[${v.name}, view "${name}"] the page shifts sideways when the view changes (main's right edge ${edge0[0]} -> ${e[0]}px, left edge ${edge0[1]} -> ${e[1]}px): a scrollbar came or went. The root keeps its gutter (scrollbar-gutter: stable, base.css); don't set it to auto (decision 0127) (scroll shift)`); }
+  }
+  /* mid-motion (issue 70): the rail, dialogs, panels, menus, expands, accordions and pages frozen at 25, 50 and 75% */
+  (await midMotion(p)).forEach((x) => errors.add(`[${v.name}] ${x}${/\((snap|late|shape|affordance)\)/.test(x) ? ' (round 0067: what moves, moves with its motion)' : /\((text scales|size animated|not Emerge|wrong side)\)/.test(x) ? ' (decision 0091: glass comes out of its cause with Emerge; only its glass layer grows)' : /\(place\)/.test(x) ? ' (issue 193: a select\'s list hangs from its field)' : /\(re-wrap\)/.test(x) ? ' (decision 0072, issue 190: what changes size keeps its words where they are)' : /\(row jump\)/.test(x) ? ' (GitHub #20, decision 0072: a rail\'s rows glide with its edge, never jump)' : /\(switch clip\)/.test(x) ? ' (issue 192: Switch clips its views to the box they switch in)' : /\(leave order\)/.test(x) ? ' (issue 202, decision 0091: leaving, the words go first, then the glass)' : ': nothing may wrap or reflow while it moves (lay it out at its end size and clip or fade it)'}`));
+  /* a button group's labels change under the pill, never recolored, their copies on their options mid-slide (decision 0112) */
+  (await inkLabelAudit(p)).forEach((x) => errors.add(`[${v.name}] ${x} (decision 0112, and 0114 for the navigation: a label changes where the pill covers it)`));
+  /* a popup a finger opens draws no ring on what it focuses (issue 201) */
+  (await tapRing(p)).forEach((x) => errors.add(`[${v.name}] ${x} (issue 201, round 0061)`));
+  (await p.evaluate(fabRest)).forEach((x) => errors.add(`[${v.name}] ${x} (issue 200)`));   /* after the FAB folded and unfolded */
+  /* where a question appears: by its button, else the bottom card, never centred (decision 0090) */
+  (await questionAudit(p)).forEach((x) => errors.add(`[${v.name}] ${x}`));
+  /* where the cursor goes when something opens (decisions 0049, 0087) */
+  (await cursorAudit(p)).forEach((x) => errors.add(`[${v.name}] ${x}`));
+  /* nothing just changes: a toggle that swaps its words or icon moves with a pattern (decision 0093) */
+  (await swapAudit(p)).forEach((x) => errors.add(`[${v.name}] ${x}`));
+  /* the held slider thumb: a glass bar, solid where glass is solid, its number never rolling while held (decision 0093) */
+  (await sliderAudit(p)).forEach((x) => errors.add(`[${v.name}] ${x}`));
+  /* the held switch knob: on-size glass from press to arrival, solid at rest (decision 0097) */
+  (await switchAudit(p)).forEach((x) => errors.add(`[${v.name}] ${x}`));
+  /* what lies over content is glass: the selection bar floats, never docked (decision 0097) */
+  (await floatAudit(p)).forEach((x) => errors.add(`[${v.name}] ${x}`));
+  /* small glass in one family and hero figures with whole decimals (decision 0102) */
+  (await figureAudit(p)).forEach((x) => errors.add(`[${v.name}] ${x}`));
+  /* charts: every chart has its numbers as a table, and none is drawn by hand in fixed colors (decision 0118) */
+  (await chartAudit(p)).forEach((x) => errors.add(`[${v.name}] ${x}`));
+  /* pieces an app takes from Orion: a heading with an action, a week, a picture with a quiet tile (decision 0107) */
+  { const r = await pieceAudit(p); r.errors.forEach((x) => errors.add(`[${v.name}] ${x}`)); r.warnings.forEach((x) => warnings.add(`[${v.name}] ${x}`)); }
+  /* a phone has all the information: data-wide-only holds no control, heading or status (decision 0109) */
+  (await fitAudit(p)).forEach((x) => errors.add(`[${v.name}] ${x}`));
+  /* a website on a phone: 44px targets, fields of 16px or more (decision 0121) */
+  if (v.isMobile) (await phoneAudit(p)).forEach((x) => errors.add(`[${v.name}] ${x}`));
+  /* the browser's own parts (decision 0127): links in its blue, the tap flash, the autofill square, a page that scrolls behind a modal; titles, bubbles and native controls warn;
+     the scrollbar's room, pill, contrast and corner with scrollbars showing, and the selection's colors (decision 0134) */
+  { const r = await nativeAudit(p, { phone: !!v.isMobile, bars: !!v.scrollbars }); r.errors.forEach((x) => errors.add(`[${v.name}] ${x}`)); r.warnings.forEach((x) => warnings.add(x)); }
+  /* what the page's scripts rendered counts as written (decision 0104): a pack whose parts a script draws once the page has loaded is used */
+  if (lean) {
+    const live = lean.needsOf(await p.evaluate(() => document.documentElement.outerHTML), lean.index);
+    for (const pk of live.packs) { if (!lean.need.has(pk)) lean.need.add(pk); if (!lean.written.has(pk) && !lean.have.has(pk)) lean.rendered = Object.assign(lean.rendered || {}, { [pk]: live.why[pk] }); }
+  }
+  await ctx.close();
+  return { errors, warnings };
+}
+
+/* the rest of what a person sees (sight.mjs): more widths, the page as it loads, and what its content costs to put in */
+const SIDE = Math.max(1, Math.min(3, +process.env.S4_CHECK_JOBS || (availableParallelism ? availableParallelism() : cpus().length) - 1));   /* the two close looks and this one side by side; the tests, which run several checkers at once, set 1 */
+const LOAD = [{ width: 390, height: 844 }, { width: 1280, height: 800 }], SHIFT = 0.05, READ = 1000, LAYOUTS = 12;
+async function lookAround(url, browser) {
+  const errors = new Set(), warnings = new Set(), notes = [];
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, colorScheme: 'light', reducedMotion: 'reduce' });   /* no motion: only where things land is judged */
+  const p = await ctx.newPage(); await arm(p); const res = await p.goto(url, { waitUntil: 'load' }); await quiet(p);
+  const written = ((/<body[\s\S]*/i.exec(res ? await res.text().catch(() => '') : '') || [''])[0].replace(/<(script|style|template|svg)\b[\s\S]*?<\/\1>/gi, '').replace(/<[^>]*>/g, ' ').match(/[A-Za-z]{3,}/g) || []).length;   /* the words in the page's own markup */
+  await p.evaluate(knownClasses);
+  const read = await p.evaluate(() => { const e = performance.getEntriesByName('first-contentful-paint')[0]; return e ? Math.round(e.startTime) : 0; });
+  const views = await p.evaluate(() => window.S4 && S4.app && document.querySelector('.s4-app') ? [...document.querySelectorAll('.s4-app .s4-view[data-view][hidden]')].map((x) => x.dataset.view) : []);
+  const found = new Map();
+  for (const [w, view, x] of await widthsAudit(p, async (q) => { const r = Object.assign(await q.evaluate(audit), await q.evaluate(silentAudit)); return [...r.overflow.map((t) => 'sideways scroll: ' + t), ...['broken', 'clipped', 'overfull'].flatMap((k) => (r[k] || []).map((t) => WORDS[k](t)))]; }, views)) {
+    const key = (view || '') + '|' + x.replace(/\d+(\.\d+)?px/g, '');
+    if (found.has(key)) found.get(key).widths.push(w); else found.set(key, { widths: [w], view, x });
+  }
+  for (const f of found.values()) errors.add(`[${f.widths.join(', ')} wide${f.view ? `, view "${f.view}"` : ''}] ${f.x}`);
+  const m = await mountAudit(p, browser).catch(() => null);
+  await ctx.close();
+  /* the page as a first visit has it, on a phone and on a desktop */
+  let shift = 0, waits = false;
+  for (const viewport of LOAD) {
+    const c = await browser.newContext({ viewport }), r = await loadAudit(c, url); await c.close();
+    shift = Math.max(shift, r.shift); if (!r.words) waits = true;
+    if (r.shift > SHIFT) errors.add(`[${viewport.width} wide] the page moves while it loads: a layout shift of ${r.shift.toFixed(2)} (${SHIFT} at most), mostly when its scripts arrive: ${r.moved}. Keep the place of what a script fills or shows (its rows written in the markup, a min-block-size, a skeleton of the same size), so nothing a person has begun to read jumps${r.board && viewport.width >= 1200 ? '. This page has a board, which folds the navigation rail once its script runs: write data-rail="collapsed" on <html>, or data-expand="off" on the rail, and the rail is drawn folded from the first paint' : ''} (load shift)`);
+  }
+  if (waits && written > 5) warnings.add('the page has words in its markup but shows none of them until its scripts have come: a script in the head without defer, or styles that hide the page, hold back the first words; put scripts at the end of the body or give them defer (late words)');
+  if (read > READ) warnings.add(`the first words can be read after ${read} ms, with every file already on this machine (${READ} at most): all of it is work the page does before it draws itself; draw first, then do the rest (late words)`);
+  if (m && m.worst && m.worst.count > LAYOUTS) errors.add(`putting the page's content in again, ${m.worst.at}${m.worst.name ? ` (${m.worst.name})` : ''} makes the browser lay the page out ${m.worst.count} times before the script is done (${LAYOUTS} at most): it reads a size right after something was written, once for each copy, so a view with many of them is slow to open. Read every size first, then write (S4.util.measure does both in order) (decision 0144) (mount cost)`);
+  notes.push(`first words after ${waits ? `${read} ms, and only once the scripts have come` : `${read} ms`}; load shift ${shift.toFixed(2)}${m ? `; its content put in again: ${m.layouts} forced layout${m.layouts === 1 ? '' : 's'}${m.orion ? `, ${m.orion} by Orion's own parts` : ''}` : ''}`);
+  return { errors, warnings, notes };
+}
+
 /* 2. the browser checks: the page as a 390px dark phone and a 1280px light desktop */
 async function browserPass(r, browser, barsBrowser) {
   const { page, label, errors, warnings, lean } = r;
   /* serve from the filesystem root so ../ links resolve as they do on disk (localhost only, for this run) */
   const abs = resolve(page), fsRoot = parse(abs).root;
   const url = /^https?:/.test(page) ? page : `${(await serve(fsRoot)).base}/${abs.slice(fsRoot.length).split(sep).map(encodeURIComponent).join('/')}`;
-  for (const v of VIEWS) {
-    const { scrollbars, ...opts } = v;
-    const ctx = await (scrollbars ? barsBrowser : browser).newContext(opts);
-    const p = await ctx.newPage();
-    await arm(p);   /* the page's short timers counted from its first script, so quiet() can wait on them */
-    p.on('console', (m) => {
-      const t = m.text();
-      if (m.type() === 'error') errors.add(`[${v.name}] console error: ${t}`);
-      else if (m.type() === 'warning' && /^S4:/.test(t)) errors.add(`[${v.name}] ${t}`);
-    });
-    p.on('pageerror', (e) => errors.add(`[${v.name}] script error: ${e.message}`));
-    p.on('requestfailed', (r) => errors.add(`[${v.name}] failed to load ${r.url()}`));
-    p.on('response', (r) => { if (r.status() >= 400) errors.add(`[${v.name}] ${r.status()} ${r.url()}`); });
-    await p.goto(url, { waitUntil: 'load' });
-    await p.evaluate(() => document.fonts && document.fonts.ready);
-    await quiet(p);                                                         /* springs and dynamic color settle: until they have (issue #30) */
-    const report = (r, where) => {
-      const at = where ? `[${v.name}, ${where}]` : `[${v.name}]`;
-      r.overflow.forEach((x) => errors.add(`${at} sideways scroll: ${x}`));
-      r.contrast.forEach((x) => errors.add(`${at} low contrast ${x}`));
-      r.names.forEach((x) => errors.add(`${at} control with no accessible name (add aria-label): ${x}`));
-      r.glassContent.forEach((x) => errors.add(`${at} glass on content: ${x}`));
-      r.roles.forEach((x) => errors.add(`${at} ${x}`));
-      (r.dials || []).forEach((x) => errors.add(`${at} ${x}`));
-      (r.hand || []).forEach((x) => warnings.add(x));   /* a control drawn by hand where Orion has one (decision 0104) */
-      (r.face || []).forEach((x) => warnings.add(`${at} ${x}`));   /* display "custom" with no face of its own (decision 0104) */
-      (r.chip || []).forEach((x) => errors.add(`${at} ${x}`));   /* a chip that does not stand off its surface (round 0104) */
-      (r.icons || []).forEach((x) => errors.add(`${at} ${x}`));   /* small icons drawn whole, a badge that lands beside it (decision 0128, GitHub #38) */
-      (r.windows || []).forEach((x) => errors.add(`${at} ${x}`));
-      (r.edge || []).forEach((x) => errors.add(`${at} ${x}`));   /* flat glass: one even line (decision 0088) */   /* window controls are full cells to the window's edges (decision 0072) */   /* a dial attribute with a value Orion has no rule for (decision 0067) */
-      (r.unknown || []).forEach((x) => errors.add(`${at} unknown class ${x}: nothing in Orion or the page defines it (check the name in the component's README)`));
-      (r.broken || []).forEach((x) => errors.add(`${at} ${x}: the box is too narrow for its words (a fixed width, a column that cannot stack, or a part outside its component)`));
-      (r.container || []).forEach((x) => errors.add(`${at} ${x}: put it inside its component (see its README)`));
-      (r.clipped || []).forEach((x) => errors.add(`${at} words cut by a box that clips: ${x}: let the box grow with its words, set them to fit the box (a small cover sets its title smaller), or truncate on purpose with an ellipsis or a line clamp where truncation is allowed (decision 0058)`));
-      (r.overfull || []).forEach((x) => errors.add(`${at} control content outside its box: ${x}: size the control to what it holds (min-inline-size, padding or a shorter label); a ring or outline at the edge would clip it (decision 0073)`));
-      (r.reach || []).forEach((x) => errors.add(`${at} ${x} (decision 0076: nothing is gesture-only, a handle is hit where it is drawn)`));
-      (r.select || []).forEach((x) => errors.add(`${at} ${x} (decision 0078)`));
-      (r.copy || []).forEach((x) => errors.add(`${at} ${x} (decision 0099)`));
-      (r.shape || []).forEach((x) => errors.add(`${at} ${x} (GitHub #8; checkbox.css follows the corner dial and stops short of a circle)`));
-      (r.sharp || []).forEach((x) => errors.add(`${at} ${x}: no sharp corner where a hover or press layer shows (decision 0025); a joined fill keeps the option's own round corner on its layer (button-group.css)`));
-      (r.nav || []).forEach((x) => errors.add(`${at} ${x}: the highlight is a rounded rectangle that holds the icon and the label (nav-bar.css; never give .s4-nav-pill its own corner)`));
-      (r.loud || []).forEach((x) => errors.add(`${at} ${x}: a status is a tint (no data-tone, or success, warning, info, error; the accent tones draw as a wash); only the state that needs action now is warm`));
-      (r.rows || []).forEach((x) => errors.add(`${at} ${x}`));   /* one selection language: rows in the strong neutral, filling in with State (decision 0124) */
-      (r.allChip || []).forEach((x) => errors.add(`${at} ${x}: no chip for everything (decision 0070); give the set data-select="single" data-clearable, where none pressed is everything and pressing the pressed chip clears it`));
-      r.filled.forEach((x) => warnings.add(`more than one filled button in an area: ${x}`));
-      (r.screenSelected || []).forEach((x) => warnings.add(`${at} more than one accent selection on one screen at rest (decisions 0070, 0082: the navigation's selection is the one accent selection; others are neutral, as the Ink Track is): ${x}`));
-      (r.screenFilled || []).forEach((x) => warnings.add(`${at} more than one filled action on one screen at rest (decision 0070: one filled main action; step the others down to elevated, no "All" chip pressed): ${x}`));
-      (r.beside || []).forEach((x) => warnings.add(`${at} ${x} (decision 0085: the other actions in the main action's row or bar take data-color="neutral")`));
-      ((r.sections || {}).errors || []).forEach((x) => errors.add(`${at} ${x} (decision 0106)`));   /* sections you can see: rows the tone of their surface, text touching what follows */
-      ((r.sections || {}).warnings || []).forEach((x) => warnings.add(`${at} ${x} (decision 0106)`));
-      for (const [text, at2] of r.caseLabels || []) if (caseProblems(text, { lower: true, max: 8 }).length) warnings.add(`label may not be Title Case: "${text}" (${at2})`);
-    };
-    await p.evaluate(knownClasses);
-    const audited = async () => Object.assign(await p.evaluate(audit), await p.evaluate(silentAudit), { sections: await sectionAudit(p) }, { dials: await p.evaluate(() => (window.S4 && S4.theme && S4.theme.audit ? S4.theme.audit() : [])), windows: await p.evaluate(windowAudit), edge: await p.evaluate(edgeAudit), hand: await handAudit(p), face: await faceAudit(p) });
-    report(await audited());
-    /* a focused table row's ring shows on all four sides, over pinned cells and the scroll-edge cue (issue 113) */
-    if (!v.isMobile) { await p.keyboard.press('Shift'); (await p.evaluate(ringAudit)).forEach((x) => errors.add(`[${v.name}] ${x}`)); }
-    /* every focus ring fades in with State, on the focused control or on the part it draws its ring on (decision 0110) */
-    const rings = async (where) => { if (!v.isMobile) (await focusRingAudit(p)).forEach((x) => errors.add(`[${v.name}${where ? ', ' + where : ''}] ${x}`)); };
-    await rings();
-    const shot = join(OUT, `${label}-${v.name}.png`);
-    await p.screenshot({ path: shot, fullPage: true });
-    /* round 141: Chromium leaves the root's classic scrollbar off after a full-page picture until something lays the root
-       out again, so the first motion after it showed the scrollbar coming back as a 15px shift of the whole page (a site page
-       keeps no gutter): the root's overflow is laid out once more, as it was, before anything else is looked at */
-    if (scrollbars) await p.evaluate(() => { const d = document.documentElement, had = d.hasAttribute('style'), o = d.style.overflow; d.style.overflow = 'hidden'; void d.offsetWidth; d.style.overflow = o; if (!had) d.removeAttribute('style'); void d.offsetWidth; });
-    await quiet(p);   /* the picture resizes the window under the page (1px wide for a moment): what that moved is back before main's edge is read (decision 0144) */
-    /* app shell views that were hidden on load get the same audit (screenshots show the first view only) */
-    const views = await p.evaluate(() => window.S4 && S4.app && document.querySelector('.s4-app') ? [...document.querySelectorAll('.s4-app .s4-view[data-view][hidden]')].map((x) => x.dataset.view) : []);
-    if (process.env.S4_CHECK_DEBUG) console.log(`  (${v.name}: also checked views ${views.join(", ")})`);
-    /* with scrollbars showing, a view switch that changes the page's height never shifts it sideways (decision 0127: the root
-       keeps its gutter) */
-    const edge = () => p.evaluate(() => { const m = document.querySelector('main, .s4-app-body') || document.body, r = m.getBoundingClientRect(); return [Math.round(r.right * 10) / 10, Math.round(r.left * 10) / 10]; });
-    const edge0 = v.scrollbars && views.length ? await edge() : null;
-    for (const name of views) {
-      await p.evaluate((n) => S4.app.go(document.querySelector('.s4-app'), n), name);
-      await quiet(p);
-      report(await audited(), `view "${name}"`);
-      await rings(`view "${name}"`);
-      if (edge0) { const e = await edge(); if (e[0] !== edge0[0] || e[1] !== edge0[1]) errors.add(`[${v.name}, view "${name}"] the page shifts sideways when the view changes (main's right edge ${edge0[0]} -> ${e[0]}px, left edge ${edge0[1]} -> ${e[1]}px): a scrollbar came or went. The root keeps its gutter (scrollbar-gutter: stable, base.css); don't set it to auto (decision 0127) (scroll shift)`); }
-    }
-    /* mid-motion (issue 70): the rail, dialogs, panels, menus, expands, accordions and pages frozen at 25, 50 and 75% */
-    (await midMotion(p)).forEach((x) => errors.add(`[${v.name}] ${x}${/\((snap|late|shape|affordance)\)/.test(x) ? ' (round 0067: what moves, moves with its motion)' : /\((text scales|size animated|not Emerge|wrong side)\)/.test(x) ? ' (decision 0091: glass comes out of its cause with Emerge; only its glass layer grows)' : /\(place\)/.test(x) ? ' (issue 193: a select\'s list hangs from its field)' : /\(re-wrap\)/.test(x) ? ' (decision 0072, issue 190: what changes size keeps its words where they are)' : /\(row jump\)/.test(x) ? ' (GitHub #20, decision 0072: a rail\'s rows glide with its edge, never jump)' : /\(switch clip\)/.test(x) ? ' (issue 192: Switch clips its views to the box they switch in)' : /\(leave order\)/.test(x) ? ' (issue 202, decision 0091: leaving, the words go first, then the glass)' : ': nothing may wrap or reflow while it moves (lay it out at its end size and clip or fade it)'}`));
-    /* a button group's labels change under the pill, never recolored, their copies on their options mid-slide (decision 0112) */
-    (await inkLabelAudit(p)).forEach((x) => errors.add(`[${v.name}] ${x} (decision 0112, and 0114 for the navigation: a label changes where the pill covers it)`));
-    /* a popup a finger opens draws no ring on what it focuses (issue 201) */
-    (await tapRing(p)).forEach((x) => errors.add(`[${v.name}] ${x} (issue 201, round 0061)`));
-    (await p.evaluate(fabRest)).forEach((x) => errors.add(`[${v.name}] ${x} (issue 200)`));   /* after the FAB folded and unfolded */
-    /* where a question appears: by its button, else the bottom card, never centred (decision 0090) */
-    (await questionAudit(p)).forEach((x) => errors.add(`[${v.name}] ${x}`));
-    /* where the cursor goes when something opens (decisions 0049, 0087) */
-    (await cursorAudit(p)).forEach((x) => errors.add(`[${v.name}] ${x}`));
-    /* nothing just changes: a toggle that swaps its words or icon moves with a pattern (decision 0093) */
-    (await swapAudit(p)).forEach((x) => errors.add(`[${v.name}] ${x}`));
-    /* the held slider thumb: a glass bar, solid where glass is solid, its number never rolling while held (decision 0093) */
-    (await sliderAudit(p)).forEach((x) => errors.add(`[${v.name}] ${x}`));
-    /* the held switch knob: on-size glass from press to arrival, solid at rest (decision 0097) */
-    (await switchAudit(p)).forEach((x) => errors.add(`[${v.name}] ${x}`));
-    /* what lies over content is glass: the selection bar floats, never docked (decision 0097) */
-    (await floatAudit(p)).forEach((x) => errors.add(`[${v.name}] ${x}`));
-    /* small glass in one family and hero figures with whole decimals (decision 0102) */
-    (await figureAudit(p)).forEach((x) => errors.add(`[${v.name}] ${x}`));
-    /* charts: every chart has its numbers as a table, and none is drawn by hand in fixed colors (decision 0118) */
-    (await chartAudit(p)).forEach((x) => errors.add(`[${v.name}] ${x}`));
-    /* pieces an app takes from Orion: a heading with an action, a week, a picture with a quiet tile (decision 0107) */
-    { const r = await pieceAudit(p); r.errors.forEach((x) => errors.add(`[${v.name}] ${x}`)); r.warnings.forEach((x) => warnings.add(`[${v.name}] ${x}`)); }
-    /* a phone has all the information: data-wide-only holds no control, heading or status (decision 0109) */
-    (await fitAudit(p)).forEach((x) => errors.add(`[${v.name}] ${x}`));
-    /* a website on a phone: 44px targets, fields of 16px or more (decision 0121) */
-    if (v.isMobile) (await phoneAudit(p)).forEach((x) => errors.add(`[${v.name}] ${x}`));
-    /* the browser's own parts (decision 0127): links in its blue, the tap flash, the autofill square, a page that scrolls behind a modal; titles, bubbles and native controls warn;
-       the scrollbar's room, pill, contrast and corner with scrollbars showing, and the selection's colors (decision 0134) */
-    { const r = await nativeAudit(p, { phone: !!v.isMobile, bars: !!v.scrollbars }); r.errors.forEach((x) => errors.add(`[${v.name}] ${x}`)); r.warnings.forEach((x) => warnings.add(x)); }
-    /* what the page's scripts rendered counts as written (decision 0104): a pack whose parts a script draws once the page has loaded is used */
-    if (lean) {
-      const live = lean.needsOf(await p.evaluate(() => document.documentElement.outerHTML), lean.index);
-      for (const pk of live.packs) { if (!lean.need.has(pk)) lean.need.add(pk); if (!lean.written.has(pk) && !lean.have.has(pk)) lean.rendered = Object.assign(lean.rendered || {}, { [pk]: live.why[pk] }); }
-    }
-    await ctx.close();
-  }
+  const parts = [...VIEWS.map((v) => () => lookClosely(v, url, label, lean, browser, barsBrowser)), () => lookAround(url, browser)];
+  const found = new Array(parts.length); let next = 0;
+  await Promise.all(Array.from({ length: SIDE }, async () => { while (next < parts.length) { const i = next++; found[i] = await parts[i](); } }));
+  for (const f of found) { f.errors.forEach((x) => errors.add(x)); f.warnings.forEach((x) => warnings.add(x)); r.notes = [...(r.notes || []), ...(f.notes || [])]; }
   if (lean) {
     for (const [pk, why] of Object.entries(lean.rendered || {})) errors.add(`lean bundle: the page renders ${why.slice(0, 3).join(', ')} once it has loaded but does not link orion.${pk}.min.css and orion.${pk}.min.js (decision 0104)`);
     for (const pk of lean.have) if (pk !== 'core' && !lean.need.has(pk)) warnings.add(`lean bundle: orion.${pk}.min.* is linked but nothing on the page uses it, written or rendered by a script (decision 0104)`);
@@ -687,6 +754,7 @@ for (const r of runs) {
   if (!errors.size && !warnings.size) console.log('  ✓ no problems found');
   for (const e of errors) console.log('  ✗ ' + e);
   for (const w of warnings) console.log('  ! ' + w);
+  for (const n of r.notes || []) console.log('  ' + n);
   if (browser) console.log(`  screenshots: ${join(OUT, label)}-390-dark.png, ${label}-1280-light.png`);
   else if (r.html == null) console.log('  not read: a page at an address is only checked in the browser');
   errorCount += errors.size; warnCount += warnings.size;

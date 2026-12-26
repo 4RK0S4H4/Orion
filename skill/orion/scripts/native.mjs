@@ -81,6 +81,7 @@ function autofillAudit() {
     for (const r of list) {
       if (r instanceof CSSStyleRule) { if (/autofill/.test(r.selectorText)) texts.push(wrap(`${r.selectorText.replace(/:-webkit-autofill|:autofill/g, '[data-s4-probe-autofill]')}{${r.style.cssText}}`)); if (r.cssRules && r.cssRules.length) walk(r.cssRules, wrap); }
       else if (typeof CSSLayerBlockRule !== 'undefined' && r instanceof CSSLayerBlockRule) walk(r.cssRules, (t) => wrap(`@layer ${r.name}{${t}}`));
+      else if (r instanceof CSSImportRule) { try { walk(r.styleSheet.cssRules, (t) => wrap(r.layerName ? `@layer ${r.layerName}{${t}}` : t)); } catch (e) { /* another origin, or not loaded */ } }   /* a page that imports Orion's stylesheet (round 152) */
       else if (r instanceof CSSMediaRule) walk(r.cssRules, (t) => wrap(`@media ${r.conditionText}{${t}}`));
       else if (r instanceof CSSSupportsRule) walk(r.cssRules, (t) => wrap(`@supports ${r.conditionText}{${t}}`));
     }
@@ -162,7 +163,10 @@ function selectionAudit() {
     const tone = (role, at) => { const probe = document.createElement('span'); probe.style.cssText = `position:absolute;background:${role === 'secondary-container' ? 'var(--_s4-sel, var(--md-sys-color-secondary-container))' : `var(--md-sys-color-${role})`}`; at.appendChild(probe); const c = rgba(getComputedStyle(probe).backgroundColor); probe.remove(); return c; };
     /* the theme's tone where the words are; the page and a pane as the page itself has them (a band or a raised surface
        is not the page) */
-    const theme = tone('secondary-container', e), grounds = [tone('surface', document.body), tone('surface-container-low', document.body)];
+    /* where a selection takes its tone: the nearest part that sets a theme, as ::selection does (base.css). Not the element itself: glass gives its
+       own containers to what stands on it, and a selection there keeps the theme's tone (round 152: every open glass panel was warned about) */
+    const scope = e.closest('[data-theme], [data-accent], [data-surfaces], [data-contrast]');
+    const theme = tone('secondary-container', !scope || scope === document.documentElement ? document.body : scope), grounds = [tone('surface', document.body), tone('surface-container-low', document.body)];
     if (fill0[3] === 0) { warnings.push(`selected words in ${name(e)} take the browser's own highlight (system blue, differing per device): Orion paints ::selection in the theme's selection tone (secondary-container with its words); a page that resets it gives the browser's back (decision 0134) (selection color)`); continue; }
     const g = ground(e), fill = over(fill0, g), words = over(rgba(s.color), fill), w = ratio(words, fill), f = ratio(fill, g);
     if (w < 4.5) errors.push(`selected words in ${name(e)} are ${w.toFixed(2)}:1 on their fill (${s.color} on ${s.backgroundColor}), under 4.5:1: a selection must stay readable; Orion's is secondary-container with its own words (decision 0134) (selection faint)`);

@@ -127,6 +127,12 @@
      bad-badge-spill.html a badge host put back to its icon's box, so "12" lands on the icon beside it (GitHub #38)
      bad-site-menu-fills.html  a site menu that repeats the header's kept filled action (decision 0070, GitHub #38)
      loud-title-case.html "Mark As Paid": a small word capitalised in the middle of a label (a warning, writing.md)
+     bad-picture-words.html / ok-picture-words.html  words on a photo they vanish into; words over a picture that read (0144)
+     bad-wide-figure.html  money split at 1440 and sideways scroll at 768, with 390 and 1280 clean (0144)
+     bad-load-shift.html / bad-board-rail.html  content that moves when the scripts arrive; a board's rail that folds then (0144)
+     bad-mount-cost.html  a part that lays the page out once for each copy (0144)
+     loud-late-words.html / loud-private-name.html  words that wait for the scripts; an app rule on an internal --_ name (warnings, 0144)
+     ok-words-as-drawn.html  units, a drop cap and a selection on glass, which were wrongly warned about (0144)
      loud-pieces.html   a heading row with two actions, one tonal, and a broken picture outside a fallback frame (warnings, 0107)
      bad-chart-hand.html  a column chart drawn by hand in SVG with its series in fixed hex colors (decision 0118)
      bad-chart-no-table.html  a chart that drops its table and names none elsewhere (decision 0118)
@@ -151,6 +157,13 @@ const expect = (ok, what) => { if (!ok) fails.push(what); console.log(`  ${ok ? 
 
 /* 1. known-bad pages must fail the checker with the right message */
 const CASES = [
+  ['bad-picture-words.html', /low contrast "Dark Words on a Dark Picture"[^\n]*is 1\.0\d:1[^\n]*\(picture contrast\)/, 'dark words on a dark photo, measured on its pixels (decision 0144)'],
+  ['bad-picture-words.html', /low contrast "Pale words on a pale wall\."[^\n]*\(picture contrast\)/, 'pale words on a pale background picture (decision 0144)'],
+  ['bad-wide-figure.html', /\[1440 wide\] "\+\$11,520" breaks across lines/, 'a figure split across two lines at 1440 only (decision 0144)'],
+  ['bad-wide-figure.html', /\[768 wide\] sideways scroll/, 'sideways scroll at a tablet\'s width only (decision 0144)'],
+  ['bad-load-shift.html', /\[390 wide\] the page moves while it loads: a layout shift of 0\.\d+[^\n]*moves \d+px down[^\n]*\(load shift\)/, 'words that jump when the script arrives (decision 0144)'],
+  ['bad-board-rail.html', /\[1280 wide\] the page moves while it loads[^\n]*moves \d+px sideways[^\n]*write data-rail="collapsed" on <html>, or data-expand="off" on the rail/, 'a board\'s rail that folds after the first paint, with the fix (decision 0144)'],
+  ['bad-mount-cost.html', /bad-mount-cost\.html:\d+ \(connectedCallback\) makes the browser lay the page out 20 times[^\n]*\(mount cost\)/, 'a part that measures itself once for each copy (decision 0144)'],
   ['bad-words.html', /breaks across lines/, 'a word split across lines'],
   ['bad-fab-rail.html', /breaks across lines in div\.s4-nav-rail-items/, 'a rail label squeezed by a FAB straight in the rail'],
   ['bad-fab-rail.html', /"Add Bill" is squeezed into a box \d+px wide, one glyph/, 'a box one glyph wide'],
@@ -346,6 +359,11 @@ console.log('a single-file build reports only the app\'s own error');
   expect(slowOk.status === 0, `ok-swap-slow.html: a real cross-fade on a stalled page is not called instant (exit ${slowOk.status}): ${(slowOk.stdout.match(/.*nothing moving.*/) || [''])[0].slice(0, 160)}`);
   const clipOk = spawnSync(process.execPath, [join(root, 'skill/orion/scripts/check.mjs'), join(root, 'tests/fixtures/ok-clipped-words.html'), '--out', out], { encoding: 'utf8', timeout: 120000 });
   expect(!/words cut by a box that clips/.test(clipOk.stdout) && clipOk.status !== 3, `ok-clipped-words.html: truncation on purpose is not called cut (exit ${clipOk.status}): ${(clipOk.stdout.match(/.*words cut by a box.*/) || [''])[0].slice(0, 160)}`);
+  /* round 152: words over a picture that read, a unit after a number, a drop cap, words on glass */
+  for (const ok of ['ok-picture-words.html', 'ok-words-as-drawn.html']) {
+    const g = spawnSync(process.execPath, [join(root, 'skill/orion/scripts/check.mjs'), join(root, 'tests/fixtures', ok), '--out', out], { encoding: 'utf8', timeout: 120000 });
+    expect(g.status === 0 && /0 error\(s\), 0 warning\(s\)/.test(g.stdout), `${ok}: nothing is reported (decision 0144) (exit ${g.status})`);
+  }
   for (const ok of ['ok-clipboard-library.html', 'ok-clipboard-minified.html']) {
     const g = spawnSync(process.execPath, [join(root, 'skill/orion/scripts/check.mjs'), join(root, 'tests/fixtures', ok), '--out', out], { encoding: 'utf8', timeout: 120000 });
     expect(!/clipboard\.writeText/.test(g.stdout), `${ok}: no clipboard error from the page checker (exit ${g.status})`);
@@ -354,6 +372,8 @@ console.log('a single-file build reports only the app\'s own error');
 
 /* 1b. known-loud pages pass but warn with the right message */
 const WARN_CASES = [
+  ['loud-late-words.html', /shows none of them until its scripts have come[^\n]*\(late words\)/, 'words that wait for the scripts (decision 0144)'],
+  ['loud-private-name.html', /sets --_xw, one of Orion's internal names[^\n]*\(private name\)/, 'an app rule on an internal --_ name (decision 0144)'],
   ['loud-pieces.html', /div#lp-head\.s4-section-head holds 2 actions[^\n]*decision 0107/, 'a heading row with two actions (decision 0107)'],
   ['loud-pieces.html', /the action in div#lp-head\.s4-section-head is not a neutral text button[^\n]*0107/, 'a loud action in a heading row (decision 0107)'],
   ['loud-pieces.html', /the picture missing-photo\.jpg failed and shows a broken image[^\n]*decision 0107/, 'a broken picture outside a fallback frame (decision 0107)'],
@@ -393,6 +413,7 @@ for (const [file, re, what] of WARN_CASES) {
   const r = warned['loud-lean-packs.html'];
   expect(!/orion\.charts\.min\.\* is linked but nothing/.test(r.stdout), 'loud-lean-packs.html: a pack whose markup a script renders is not called unused (decision 0104)');
 }
+expect(warned['loud-private-name.html'] && !/--_pn-gap/.test(warned['loud-private-name.html'].stdout), 'loud-private-name.html: an app\'s own --_ name that it sets and reads is not warned about');
 expect(warned['loud-beside.html'] && !/"Quiet (Tonal|Text)"/.test(warned['loud-beside.html'].stdout), 'loud-beside.html: neutral buttons are not warned about');
 /* round 138: what the lean check must not count, read written and rendered (the same pages pass tests/static.mjs with no browser) */
 for (const ok of ['ok-lean-reading.html', 'ok-lean-packs.html']) {
