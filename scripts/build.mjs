@@ -405,6 +405,13 @@ for (const ex of existsSync(join(root, 'examples')) ? readdirSync(join(root, 'ex
   else outputs['skill/orion/references/upgrading.md'] = '<!-- GENERATED copy of docs/upgrading.md (scripts/build.mjs). Edit the original. -->\n' + readFileSync(join(root, 'docs/upgrading.md'), 'utf8');
 }
 const fileText = (rel) => (rel in outputs ? outputs[rel] : rel in binaries ? binaries[rel] : existsSync(join(root, rel)) ? readFileSync(join(root, rel)) : null);
+/* ---------- characters (decision 0148): one complete look per file, proven before it is written (scripts/characters.mjs) ---------- */
+const characters = readCharacters(join(comp, 'characters')), characterFiles = [];
+for (const c of characters) {
+  try { const css = outputs[`skill/orion/assets/characters/${c.name}.css`] = characterCss(c); outputs[`components/characters/${c.name}.css`] = css.replace(/url\(("?)([\w-]+\.woff2)\1\)/g, (m, q, f) => `url(${q}${f}?v=${hash(readFileSync(join(comp, 'characters', f)))}${q})`); } catch (e) { problems.push(e.message); }
+  characterFiles.push(c.name + '.json', ...(c.typeface ? [c.typeface.file, c.typeface.license] : []));
+  for (const f of c.typeface ? [c.typeface.file, c.typeface.license] : []) if (!existsSync(join(comp, 'characters', f))) problems.push(`components/characters/${c.name}.json: ${f} is not beside it`);
+}
 /* the hub links pages (templates) whose own stamps change in this pass, so it is stamped last: one build is enough */
 for (const page of pages.filter((p) => p !== 'index.html').concat(pages.includes('index.html') ? ['index.html'] : [])) {
   const dir = page.includes('/') ? page.slice(0, page.lastIndexOf('/')) : '';
@@ -414,13 +421,6 @@ for (const page of pages.filter((p) => p !== 'index.html').concat(pages.includes
     return t == null ? m : a + path + '?v=' + hash(t) + c;
   });
   if (out !== src) outputs[page] = out;
-}
-/* ---------- characters (decision 0148): one complete look per file, proven before it is written (scripts/characters.mjs) ---------- */
-const characters = readCharacters(join(comp, 'characters')), characterFiles = [];
-for (const c of characters) {
-  try { const css = outputs[`skill/orion/assets/characters/${c.name}.css`] = characterCss(c); outputs[`components/characters/${c.name}.css`] = css.replace(/url\(("?)([\w-]+\.woff2)\1\)/g, (m, q, f) => `url(${q}${f}?v=${hash(readFileSync(join(comp, 'characters', f)))}${q})`); } catch (e) { problems.push(e.message); }
-  characterFiles.push(c.name + '.json', ...(c.typeface ? [c.typeface.file, c.typeface.license] : []));
-  for (const f of c.typeface ? [c.typeface.file, c.typeface.license] : []) if (!existsSync(join(comp, 'characters', f))) problems.push(`components/characters/${c.name}.json: ${f} is not beside it`);
 }
 const copies = {
   ...Object.fromEntries(characterFiles.map((f) => ['skill/orion/assets/characters/' + f, 'components/characters/' + f])),
