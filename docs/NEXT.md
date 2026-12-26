@@ -15,7 +15,7 @@ fixed, and whatever would make Orion the best base for any app, any desktop app 
 or pushed into something unique. The session leading it decides; the owner gives opinions.
 
 The plan, its promises and the state of every round: [`plans/3.0.md`](plans/3.0.md). Now: 149
-(content first) and 157 (the working table) beside it.
+(content first), and 157's second part (the workspace; the working table, 0146, is on `main`).
 
 ## Open issues
 
