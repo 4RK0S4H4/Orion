@@ -2,7 +2,7 @@
 /* Orion scrollbar mark test (round 148, decision 0138): app.js marks what scrolls (data-s4-scroller) when the browser is idle,
    and only that fades its pill. requestIdleCallback is not in every browser (Safari ships it turned off), so the page is
    opened as it is and once more with the call taken away before Orion loads: no page error either way, and the pill fades on
-   the scroller alone. Safari draws its own scrollbars (base.css), so WebKit is held to the first half.
+   the scroller alone (in Firefox on <html> as well, where it reads the page's own bar). Safari draws its own scrollbars (base.css), so WebKit is held to the first half.
    Usage: node tests/scroller.mjs [--browser=chromium|webkit|firefox] [--root=dir (another copy of Orion)] */
 import { readFileSync, existsSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
@@ -36,7 +36,7 @@ for (const without of [false, true]) {
   await page.evaluate(() => { window.F = new Set(); document.addEventListener('transitionrun', (e) => { if (e.propertyName === '--_s4-bar') F.add(e.target.id || e.target.tagName); }, true); });
   const b = await page.locator('#box').boundingBox();
   for (let i = 0; i < 3; i++) for (const y of [b.y + 40, b.y + b.height + 200]) { await page.mouse.move(b.x + 40, y); await page.waitForTimeout(500); }
-  const r = await page.evaluate(() => ({ typed: typeof window.requestIdleCallback, fades: [...F].join(' '), marked: [...document.querySelectorAll('[data-s4-scroller]')].map((e) => e.id || e.tagName).join(' '), ours: CSS.supports('-webkit-app-region', 'drag') || !CSS.supports('selector(::-webkit-scrollbar)') }));
+  const r = await page.evaluate(() => ({ typed: typeof window.requestIdleCallback, fades: [...F].filter((x) => x !== 'HTML' || !/Firefox/.test(navigator.userAgent)).join(' '), marked: [...document.querySelectorAll('[data-s4-scroller]')].map((e) => e.id || e.tagName).join(' '), ours: CSS.supports('-webkit-app-region', 'drag') || !CSS.supports('selector(::-webkit-scrollbar)') }));
   say(!errors.length && !(without && r.typed === 'function'), `${how} (${r.typed}): no page error${errors.length ? ': ' + [...new Set(errors)].join('; ') : ''}`);
   if (r.ours) say(r.fades === 'box' && r.marked === 'box', `${how}: the pill fades on what scrolls, and on nothing around it (fades: ${r.fades || 'none'}; marked: ${r.marked || 'none'})`);
   else say(!r.marked, `${how}: ${name} draws its own scrollbars, and nothing is marked`);

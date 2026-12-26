@@ -2452,15 +2452,16 @@ S4.register('fab', '.s4-fab-label', function (label) {
      pill: a pointer (a touch screen's scrollbars are the system's), in Chromium or Firefox (Safari keeps its own); the page
      itself is marked on <html>. One passive listener for every scroller, an attribute written only when it changes. */
   if (window.matchMedia && matchMedia('(hover: hover)').matches && window.CSS && CSS.supports && (CSS.supports('-webkit-app-region', 'drag') || !CSS.supports('selector(::-webkit-scrollbar)'))) {
-    var still = new WeakMap(), linger = 0, over = null, page = document.documentElement;
+    var still = new WeakMap(), met = new WeakSet(), linger = 0, over = null, page = document.documentElement;
     /* what scrolls is marked once (data-s4-scroller, <body> for the page), and only that fades its pill (base.css): looked for under
        the pointer when the browser is idle, so nothing is laid out for it */
     var idle = window.requestIdleCallback || function (f) { setTimeout(f, 50); };   /* Safari has none unless it is turned on, nor may a web view */
     var mark = function (x) { if (x && x.setAttribute && !x.hasAttribute('data-s4-scroller')) x.setAttribute('data-s4-scroller', ''); };
     var look = function () {
-      for (var x = over; x && x !== page; x = x.parentElement) {
+      for (var x = over; x && x !== page && !met.has(x); x = x.parentElement) {   /* each element once: one that scrolls only later is marked as it does */
         var s = x === document.body ? document.scrollingElement || page : x;
-        if ((s.scrollHeight > s.clientHeight || s.scrollWidth > s.clientWidth) && (s === page || /auto|scroll/.test(getComputedStyle(s).overflow))) mark(x);
+        met.add(x);
+        if ((s === page || /auto|scroll/.test(getComputedStyle(s).overflow)) && (s.scrollHeight > s.clientHeight || s.scrollWidth > s.clientWidth)) mark(x);
       }
       over = null;
     };
