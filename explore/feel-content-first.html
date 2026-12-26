@@ -9,11 +9,13 @@
 <style>
 /* The quiz around the previews: layout only (decision 0048). Looks come from Orion. */
 body { margin: 0; background: var(--md-sys-color-surface); color: var(--md-sys-color-on-surface); }
-.lab { max-inline-size: var(--s4-layout-content-wide, 1200px); margin: 0 auto; padding: var(--s4-space-6) var(--s4-space-4) 200px; display: flex; flex-direction: column; gap: var(--s4-space-6); }
+.lab { max-inline-size: var(--s4-layout-content-wide, 1200px); margin: 0 auto; padding: var(--s4-space-6) var(--s4-space-4) var(--s4-space-10); display: flex; flex-direction: column; gap: var(--s4-space-6); }
 .lab h1, .lab p { margin: 0; }
 .lab-intro { display: flex; flex-direction: column; gap: var(--s4-space-3); max-inline-size: 72ch; }
 .lab-intro p { color: var(--md-sys-color-on-surface-variant); }
 .lab .rv-group { --rv-min: 420px; }
+/* on a phone the answers button stands over the scrubber, not under it */
+@media (width < 600px) { body { --rv-fab-bottom: calc(var(--s4-space-16) + var(--s4-space-4)); } }
 
 /* ================= what is being judged: the same small app twice ================= */
 .fc-app { block-size: 600px; overflow: hidden; border-radius: var(--md-sys-shape-corner-extra-large); background: var(--md-sys-color-surface); }
