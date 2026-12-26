@@ -12,6 +12,8 @@
     clearTimeout(liveT); live.textContent = ''; liveT = setTimeout(function () { live.textContent = text; }, 60);
   };
 
+  /* a number as a person writes it, in the figures computers read: 0 to 9 for the Arabic, Persian, Hindi, Bengali and full-width ones, no marks of direction */
+  S4.util.digits = function (t) { return String(t).replace(/[\u200e\u200f\u061c]/g, '').replace(/[\u0660-\u0669\u06f0-\u06f9\u0966-\u096f\u09e6-\u09ef\uff10-\uff19]/g, function (c) { c = c.charCodeAt(); return (c & 15) - (c >> 8 === 9 ? 6 : 0); }); };
   /* the day a week starts on where el's language is spoken: 0 is Sunday, 1 Monday, 6 Saturday (decision 0150) */
   S4.util.weekStart = function (el) {
     var l = S4.util.intl(el, 'DateTimeFormat').resolvedOptions().locale, i;

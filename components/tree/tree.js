@@ -126,16 +126,17 @@
     if (!fn) return;
     item.removeAttribute('data-lazy');
     item.setAttribute('aria-busy', 'true');
-    g.innerHTML = '<li class="s4-tree-item s4-tree-loading" data-loading role="none"><div class="s4-tree-row" style="--_depth:' + (+item.getAttribute('aria-level')) + '"><span class="s4-tree-toggle" aria-hidden="true"></span><span class="s4-tree-spinner" aria-hidden="true"></span><span class="s4-tree-label">Loading…</span></div></li>';
+    var say = function (spin, t, more) { g.innerHTML = '<li class="s4-tree-item s4-tree-loading" data-loading role="none"><div class="s4-tree-row" style="--_depth:' + (+item.getAttribute('aria-level')) + '"><span class="s4-tree-toggle" aria-hidden="true"></span>' + spin + '<span class="s4-tree-label">' + esc(t) + '</span>' + (more || '') + '</div></li>'; }, W = S4.util.words(tree);
+    say('<span class="s4-tree-spinner" aria-hidden="true"></span>', W('Loading…'));
     Promise.resolve().then(function () { return fn(item); }).then(function (nodes) {
       item.removeAttribute('aria-busy');
       render(tree, nodes || [], g);
-      if (!(nodes || []).length) g.innerHTML = '<li class="s4-tree-item s4-tree-loading" data-loading role="none"><div class="s4-tree-row" style="--_depth:' + (+item.getAttribute('aria-level')) + '"><span class="s4-tree-toggle" aria-hidden="true"></span><span class="s4-tree-label">Empty</span></div></li>';
+      if (!(nodes || []).length) say('', W('Empty'));
       if (S4.transition && isOpen(item)) S4.transition.reveal(g, { open: true });
     }, function () {
       item.removeAttribute('aria-busy');
       item.setAttribute('data-lazy', '');
-      g.innerHTML = '<li class="s4-tree-item s4-tree-loading" data-loading role="none"><div class="s4-tree-row" style="--_depth:' + (+item.getAttribute('aria-level')) + '"><span class="s4-tree-toggle" aria-hidden="true"></span><span class="s4-tree-label">Could not load.</span><button class="s4-button" data-variant="text" data-size="xs" type="button" data-tree-retry>Retry</button></div></li>';
+      say('', W('Could not load.'), '<button class="s4-button" data-variant="text" data-size="xs" type="button" data-tree-retry>' + esc(W('Retry')) + '</button>');
       if (S4.init) S4.init(g);
     });
   }
@@ -175,7 +176,7 @@
     var tree = treeOf(item), l = item.querySelector(':scope > .s4-tree-row .s4-tree-label'); if (!l || item.querySelector(':scope > .s4-tree-row .s4-tree-rename')) return;
     var old = l.textContent.trim(), input = document.createElement('input');
     input.className = 's4-tree-rename'; input.type = 'text'; input.value = old; input.spellcheck = false;
-    input.setAttribute('aria-label', 'Rename ' + old);
+    input.setAttribute('aria-label', S4.util.words(tree)('Rename {name}', { name: old }));
     l.hidden = true; l.insertAdjacentElement('afterend', input);
     input.focus();   /* you asked to type a name: the one time the tree puts the cursor in a field (see the header) */
     var dot = old.lastIndexOf('.'); input.setSelectionRange(0, dot > 0 && !groupOf(item) ? dot : old.length);

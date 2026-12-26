@@ -25,14 +25,18 @@
   };
   S4.register('number-field', '.s4-number-field', function (f) {
     var input = f.querySelector(':scope > input'); if (!input) return;
-    var lang = input.closest('[lang]') ? input.closest('[lang]').getAttribute('lang') : undefined;
+    var W = S4.util.words(f), fmt, group, dec, widest;
     var num = function (k) { var v = input.getAttribute('data-' + k) || input.getAttribute(k); return v === null || v === '' ? null : parseFloat(v); };
     var min = num('min'), max = num('max'), step = num('step') || 1, page = num('page-step') || step * 10;
     var places = Math.max(decimals(step), input.hasAttribute('data-decimals') ? +input.dataset.decimals : 0);
-    var fmt = new Intl.NumberFormat(lang, { minimumFractionDigits: places, maximumFractionDigits: Math.max(places, 6), useGrouping: !input.hasAttribute('data-no-grouping') });
-    var parts = new Intl.NumberFormat(lang).formatToParts(12345.6);
-    var group = (parts.find(function (p) { return p.type === 'group'; }) || {}).value || ',';
-    var dec = (parts.find(function (p) { return p.type === 'decimal'; }) || {}).value || '.';
+    function region() {
+      fmt = S4.util.intl(f, 'NumberFormat', { minimumFractionDigits: places, maximumFractionDigits: Math.max(places, 6), useGrouping: !input.hasAttribute('data-no-grouping') });
+      var part = function (k, or) { return (S4.util.intl(f, 'NumberFormat').formatToParts(12345.6).find(function (p) { return p.type === k; }) || {}).value || or; };
+      group = part('group', ','); dec = part('decimal', '.');
+      /* the value's box is as wide as its longest value, so minus, value, unit and plus sit together in the middle */
+      widest = Math.max(1, max !== null ? fmt.format(max).length : 0, min !== null ? fmt.format(min).length : 0);
+    }
+    region();
     input.type = 'text';
     input.removeAttribute('min'); input.removeAttribute('max'); input.removeAttribute('step');
     /* a phone's number pad has no minus sign: a field that takes negatives gets the full keyboard */
@@ -42,16 +46,15 @@
     if (min !== null) input.setAttribute('aria-valuemin', min);
     if (max !== null) input.setAttribute('aria-valuemax', max);
     var suffix = f.querySelector(':scope > .s4-text-field-affix[data-suffix]'), prefix = f.querySelector(':scope > .s4-text-field-affix[data-prefix]');
-    var labelText = ((f.querySelector(':scope > label') || {}).textContent || input.getAttribute('aria-label') || '').trim();
     var inForm = !!f.closest('form.s4-form');
 
     function parse(text) {
-      var t = String(text).trim().replace(/\s| | /g, '');
+      var t = S4.util.digits(text).trim().replace(/\s| | /g, '');
       if (!t) return null;
       /* a group mark only counts between groups of three ("1,234", never "1,5"): otherwise "1,5" would be read as 15 (decision 0076) */
       var esc = function (x) { return x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); };
-      if (t.indexOf(group) >= 0 && !new RegExp('^[-−]?\\d{1,3}(' + esc(group) + '\\d{3})+(' + esc(dec) + '\\d*)?$').test(t)) return NaN;
-      t = t.split(group).join('');
+      if (group.trim() && t.indexOf(group) >= 0 && !new RegExp('^[-−]?\\d{1,3}(' + esc(group) + '\\d{3})+(' + esc(dec) + '\\d*)?$').test(t)) return NaN;
+      t = t.split(group.trim() || group).join('');
       if (dec !== '.') t = t.replace(dec, '.');
       t = t.replace(/^−/, '-');
       if (!/^-?(\d+\.?\d*|\.\d+)$/.test(t)) return NaN;
@@ -59,18 +62,18 @@
     }
     function clamp(n) { if (min !== null && n < min) n = min; if (max !== null && n > max) n = max; return n; }
     function round(n) { var base = min !== null ? min : 0; var k = Math.round((n - base) / step); return +(base + k * step).toFixed(places + 2); }
-    function format() { var n = parse(input.value); if (n !== null && !isNaN(n)) S4.util.put(input, fmt.format(n)); }
+    /* what the page or the app wrote is a number as code writes it (1234.5), whatever the language; what a person typed is not */
+    function format() { var v = input.value.trim(), n = /^-?\d+(\.\d+)?$/.test(v) ? +v : parse(v); if (n !== null && !isNaN(n)) S4.util.put(input, fmt.format(n)); }
     format();
 
     /* the buttons: minus before the value, plus after it */
-    var mk = function (icon, label) {
+    var mk = function (icon) {
       var b = document.createElement('button'); b.type = 'button'; b.className = 's4-icon-button s4-number-field-step'; b.tabIndex = -1;
       if (f.hasAttribute('data-inline')) b.dataset.size = 'xs';
-      b.setAttribute('aria-label', label + (labelText ? ' ' + labelText : ''));
       var i = document.createElement('span'); i.className = 's4-icon'; b.appendChild(i); S4.icon.set(i, icon);
       return b;
     };
-    var minus = mk('minus', 'Decrease'), plus = mk('plus', 'Increase');
+    var minus = mk('minus'), plus = mk('plus');
     [minus, plus].forEach(S4.util.own);
     minus.dataset.dir = '-1'; plus.dataset.dir = '1';
     (prefix || input).before(minus);
@@ -81,14 +84,12 @@
 
     function message(n) {
       if (n === null) return '';
-      if (isNaN(n)) return input.dataset.msgNumber || 'Enter a number.';
-      var range = min !== null && max !== null ? 'Enter ' + fmt.format(min) + ' to ' + fmt.format(max) + '.' : '';
-      if (min !== null && n < min) return input.dataset.msgMin || range || 'Enter ' + fmt.format(min) + ' or more.';
-      if (max !== null && n > max) return input.dataset.msgMax || range || 'Enter ' + fmt.format(max) + ' or less.';
+      if (isNaN(n)) return input.dataset.msgNumber || W('Enter a number.');
+      var range = min !== null && max !== null ? W('Enter {min} to {max}.', { min: fmt.format(min), max: fmt.format(max) }) : '';
+      if (min !== null && n < min) return input.dataset.msgMin || range || W('Enter {min} or more.', { min: fmt.format(min) });
+      if (max !== null && n > max) return input.dataset.msgMax || range || W('Enter {max} or less.', { max: fmt.format(max) });
       return '';
     }
-    /* the value's box is as wide as its longest value, so minus, value, unit and plus sit together in the middle */
-    var widest = Math.max(1, max !== null ? fmt.format(max).length : 0, min !== null ? fmt.format(min).length : 0);
     function size() { input.style.inlineSize = 'calc(' + Math.max(widest, input.value.length, 1) + 'ch + 2px)'; }
     function sync() {
       size();
@@ -158,6 +159,11 @@
     });
     new MutationObserver(sync).observe(input, { attributes: true, attributeFilter: ['disabled', 'readonly'] });
     S4.util.follow(input, function () { format(); sync(); });
-    sync();
+    S4.util.words(f, function () {
+      var n = parse(input.value), label = ((f.querySelector(':scope > label') || {}).textContent || input.getAttribute('aria-label') || '').trim();
+      region(); if (n !== null && !isNaN(n)) S4.util.put(input, fmt.format(n));   /* the same number in this language's figures; half a word stays */
+      minus.setAttribute('aria-label', W(label ? 'Decrease {name}' : 'Decrease', { name: label })); plus.setAttribute('aria-label', W(label ? 'Increase {name}' : 'Increase', { name: label }));
+      sync();
+    });
   });
 })();

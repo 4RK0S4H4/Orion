@@ -23,7 +23,7 @@
     /* a search field: the browser's own × is gone (text-field.css), so Orion's clear button takes its place while there is
        text; it empties the field, says so with an input event and puts the cursor back, as the search bar's does (decision 0127) */
     if (c.type === 'search' && !f.querySelector(':scope > input ~ .s4-icon-button')) {
-      var x = S4.util.own(document.createElement('button')); x.type = 'button'; x.className = 's4-icon-button'; x.setAttribute('aria-label', 'Clear'); x.setAttribute('data-s4-clear', ''); x.hidden = !c.value;
+      var x = S4.util.own(document.createElement('button')); x.type = 'button'; x.className = 's4-icon-button'; S4.util.words(f).to(x, 'aria-label', 'Clear'); x.setAttribute('data-s4-clear', ''); x.hidden = !c.value;
       var xi = document.createElement('span'); xi.className = 's4-icon'; x.appendChild(xi); S4.icon.set(xi, 'close'); c.after(x);
       var clears = function () { x.hidden = !c.value; };
       c.addEventListener('input', clears); S4.util.follow(c, clears);
@@ -52,7 +52,7 @@
         var sel = c.options[c.selectedIndex]; S4.transition.swap(trigger, sel ? sel.textContent : '');   /* the chosen option cross-fades in (decision 0093) */
         trigger.setAttribute('aria-label', (label ? label.textContent + ': ' : '') + trigger.textContent);
       };
-      build();
+      S4.util.words(f, build);
       S4.util.stand(f, menu);
       trigger.addEventListener('click', function () {
         if (c.disabled) return;

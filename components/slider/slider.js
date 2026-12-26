@@ -8,6 +8,7 @@ S4.register('slider', '.s4-slider', function (s) {
   var handle = mk('s4-slider-handle', thumb);
   var label = mk('s4-slider-value', mk('s4-slider-label', handle));
   [track, stops, thumb].forEach(function (e) { s.insertBefore(S4.util.own(e), input); });   /* the input stays last, on top */
+  var W = S4.util.words(s), nice = function () { return S4.util.intl(s, 'NumberFormat').format(input.value); };
   /* data-value="heading" (0063): label and value on one row above the track, and an optional paired number field */
   var out = null, exact = null;
   if (s.dataset.value === 'heading') {
@@ -22,13 +23,13 @@ S4.register('slider', '.s4-slider', function (s) {
     if (!out && !exact) { out = S4.util.own(document.createElement('output')); if (input.id) out.htmlFor = input.id; head.appendChild(out); }
     if (exact) {
       ['min', 'max', 'step'].forEach(function (a) { if (!exact.hasAttribute(a) && input.hasAttribute(a)) exact.setAttribute(a, input.getAttribute(a)); });
-      if (!exact.getAttribute('aria-label') && !exact.labels.length) exact.setAttribute('aria-label', ((head.querySelector('label') || {}).textContent || 'Value').trim() + ', Exact');
+      if (!exact.getAttribute('aria-label') && !exact.labels.length) exact.setAttribute('aria-label', W('{name}, Exact', { name: ((head.querySelector('label') || {}).textContent || W('Value')).trim() }));
       var grouped = exact.type !== 'number';
       exact.addEventListener('focus', function () { if (grouped) exact.value = input.value; });
-      exact.addEventListener('blur', function () { if (grouped) exact.value = Number(input.value).toLocaleString(); });
+      exact.addEventListener('blur', function () { if (grouped) exact.value = nice(); });
       exact.addEventListener('change', function () {
-        var v = parseFloat(String(exact.value).replace(/[^\d.\-]/g, '')); if (isNaN(v)) { exact.value = grouped ? Number(input.value).toLocaleString() : input.value; return; }
-        S4.util.put(input, v); sync(); exact.value = document.activeElement === exact || !grouped ? input.value : Number(input.value).toLocaleString();
+        var v = parseFloat(exact.value.replace(S4.util.intl(s, 'NumberFormat').format(.5)[1], '.').replace(/[^\d.\-]/g, '')); if (isNaN(v)) { exact.value = grouped ? nice() : input.value; return; }
+        S4.util.put(input, v); sync(); exact.value = document.activeElement === exact || !grouped ? input.value : nice();
         input.dispatchEvent(new Event('input', { bubbles: true })); input.dispatchEvent(new Event('change', { bubbles: true }));
       });
     }
@@ -36,7 +37,7 @@ S4.register('slider', '.s4-slider', function (s) {
   var css = function (k, v) { s.style.setProperty(k, v); };
   var fmt = function (v) {
     var n = Number(v), dec = (String(input.step).split('.')[1] || '').length;
-    var txt = n.toLocaleString(undefined, { minimumFractionDigits: dec, maximumFractionDigits: dec });
+    var txt = S4.util.intl(s, 'NumberFormat', { minimumFractionDigits: dec, maximumFractionDigits: dec }).format(n);
     return (s.dataset.prefix || '') + txt + (s.dataset.suffix || '');
   };
   /* the bubble stays on screen: measured on hold and layout changes (--_sh) */
@@ -55,7 +56,7 @@ S4.register('slider', '.s4-slider', function (s) {
     css('--_steps', steps = Math.max(1, Math.round((max - min) / step)));
     /* the number follows a held thumb; it rolls (0093, calm) only for keys and the exact field; the first drawing is plain */
     [label, out].forEach(function (e) { if (!e) return; if (e._s4said != null && !s.hasAttribute('data-dragging')) S4.transition.roll(e, fmt(v)); else { e.removeAttribute('data-s4-rolling'); e.textContent = e._s4said = fmt(v); } });
-    if (exact && document.activeElement !== exact) exact.value = exact.type === 'number' ? input.value : Number(input.value).toLocaleString();
+    if (exact && document.activeElement !== exact) exact.value = exact.type === 'number' ? input.value : nice();
     if (s.dataset.prefix || s.dataset.suffix) input.setAttribute('aria-valuetext', fmt(v));
   };
   input.addEventListener('input', function () { sync(); if (chase) chase.to(fv); S4.util.emit(s, 's4-change', { value: input.valueAsNumber }); });
@@ -75,5 +76,5 @@ S4.register('slider', '.s4-slider', function (s) {
   });
   input.addEventListener('focus', function () { if (input.matches(':focus-visible')) { rows('held'); fit(); sync(); } });
   ['pointerup', 'pointercancel', 'blur'].forEach(function (t) { input.addEventListener(t, function () { s.removeAttribute('data-dragging'); if (chase) chase.land(); rows(''); }); });
-  sync(); S4.util.follow(input, sync); S4.util.onLayoutChange(fit, s);
+  S4.util.words(s, sync); S4.util.follow(input, sync); S4.util.onLayoutChange(fit, s);
 });

@@ -43,7 +43,7 @@
       var previous = saved; saved = v; S4.util.put(input, v); size(); say('');
       S4.util.emit(el, 's4-change', { value: v, previous: previous });
       var put = function (to) { return function () { var now = saved; saved = to; S4.util.put(input, to); size(); S4.util.emit(el, 's4-change', { value: to, previous: now, undo: true }); }; };
-      if (S4.snackbar && !el.hasAttribute('data-no-undo')) S4.snackbar({ text: el.dataset.undoText || W('{name} changed', { name: name().charAt(0) + W.low(name().slice(1)) }), action: W('Undo'), onAction: put(previous), redo: put(v) });
+      if (S4.snackbar && !el.hasAttribute('data-no-undo')) S4.snackbar({ text: el.dataset.undoText || W('{name} changed', { name: name().charAt(0) + W.low(name().slice(1)) }), el: el, undo: put(previous), redo: put(v) });
     }
     input.addEventListener('keydown', function (e) {
       if (e.key === 'Enter' && input.tagName === 'INPUT') { e.preventDefault(); commit(); done(); }

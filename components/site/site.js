@@ -95,7 +95,9 @@
          glass header would only blur the header */
       menu = S4.util.own(document.createElement('nav'));
       menu.className = 's4-site-menu';
-      menu.setAttribute('aria-label', button.getAttribute('aria-label') || 'Menu');
+      S4.util.words(header, function (W) {   /* again in another language: the header's own words have changed */
+      menu.replaceChildren();
+      menu.setAttribute('aria-label', button.getAttribute('aria-label') || W('Menu'));
       var links = header.querySelector('.s4-site-nav ul');
       if (links) {
         var ul = links.cloneNode(true);
@@ -117,6 +119,7 @@
         });
         if (row.children.length) menu.appendChild(row);
       }
+      });
       S4.util.live(header, function () { header.parentNode.insertBefore(menu, header.nextSibling); return function () { menu.remove(); }; });
     }
     menu.classList.add('s4-glass');

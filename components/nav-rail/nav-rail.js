@@ -139,7 +139,7 @@ S4.register('nav-rail', '.s4-nav-rail', function (rail) {
   var grip = S4.util.own(document.createElement('button'));
   grip.type = 'button'; grip.className = 's4-nav-rail-grip';
   grip.setAttribute('role', 'separator'); grip.setAttribute('aria-orientation', 'vertical');
-  grip.setAttribute('aria-label', 'Resize ' + (rail.getAttribute('aria-label') || 'Sidebar'));
+  S4.util.words(rail, function (W) { grip.setAttribute('aria-label', W('Resize {name}', { name: rail.getAttribute('aria-label') || W('Sidebar') })); });
   grip.setAttribute('aria-valuemin', MIN); grip.setAttribute('aria-valuemax', MAX);
   rail.appendChild(grip);
   function now() { return Math.round(rail.getBoundingClientRect().width); }

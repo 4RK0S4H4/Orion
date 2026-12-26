@@ -28,7 +28,7 @@
     var k = b.querySelector('.s4-app-bar-back');
     if (!k) {
       k = document.createElement('button'); k.type = 'button'; k.className = 's4-icon-button s4-app-bar-back'; k.hidden = true;
-      k.setAttribute('aria-label', 'Back'); k.setAttribute('data-page-back', '');
+      S4.util.words(app).to(k, 'aria-label', 'Back'); k.setAttribute('data-page-back', '');
       k.innerHTML = '<span class="s4-icon" data-icon="back"></span>';
       b.insertBefore(k, b.firstChild);
       if (S4.init) S4.init(k);

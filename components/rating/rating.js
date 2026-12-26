@@ -18,25 +18,24 @@
   }
   S4.rating = { set: function (el, n) { if (el._s4rating) el._s4rating(n); } };
   S4.register('rating', '.s4-rating', function (r) {
-    var lang = (r.closest('[lang]') || document.documentElement).getAttribute('lang') || undefined;
+    var W = S4.util.words(r);
     var max = Math.max(1, +r.dataset.max || 5);
-    var nf = new Intl.NumberFormat(lang, { minimumFractionDigits: 0, maximumFractionDigits: 1 });
     if (!r.hasAttribute('data-input')) {
       /* ---------- display ---------- */
       var draw = function (raw) {
         raw = Math.max(0, Math.min(max, +raw || 0));
-        var v = Math.round(raw * 2) / 2;   /* the stars show halves; the number says the real value */
+        var said = S4.util.intl(r, 'NumberFormat', { maximumFractionDigits: 1 }).format(raw), v = Math.round(raw * 2) / 2;   /* the stars show halves; the number says the real value */
         r.innerHTML = '';
         var stars = span('s4-rating-stars');
         for (var i = 0; i < max; i++) stars.appendChild(star(Math.max(0, Math.min(1, v - i))));
         r.appendChild(stars);
-        r.appendChild(span('s4-rating-value', nf.format(raw)));
+        r.appendChild(span('s4-rating-value', said));
         var count = r.dataset.count;
-        if (count) r.appendChild(span('s4-rating-count', '(' + new Intl.NumberFormat(lang).format(+count) + ')'));
+        if (count) r.appendChild(span('s4-rating-count', W('({n})', { n: +count })));
         r.setAttribute('role', 'img');
-        r.setAttribute('aria-label', 'Rated ' + nf.format(raw) + ' out of ' + max + (count ? ', ' + new Intl.NumberFormat(lang).format(+count) + ' ' + (+count === 1 ? 'review' : 'reviews') : ''));
+        r.setAttribute('aria-label', W(count ? ['Rated {value} out of {max}, {n} review', 'Rated {value} out of {max}, {n} reviews'] : 'Rated {value} out of {max}', { value: said, max: max, n: +count }));
       };
-      draw(r.dataset.value);
+      S4.util.words(r, function () { draw(r.dataset.value); });
       r._s4rating = function (n) { r.dataset.value = n; draw(n); };
       return;
     }
@@ -50,7 +49,6 @@
       var lab = document.createElement('label'); lab.className = 's4-rating-star';
       var inp = document.createElement('input'); inp.type = 'radio'; inp.name = name; inp.value = String(i);
       if (required && i === 1) inp.required = true;
-      inp.setAttribute('aria-label', (labels[i - 1] ? labels[i - 1] + ', ' : '') + i + (i === 1 ? ' star' : ' stars'));
       lab.appendChild(inp); lab.appendChild(star(null));
       row.appendChild(lab); radios.push(inp);
     }
@@ -60,7 +58,7 @@
     row.after(words);
     var current = function () { var c = radios.find(function (x) { return x.checked; }); return c ? +c.value : 0; };
     var paint = function (n) { radios.forEach(function (x, k) { x.parentElement.toggleAttribute('data-on', k < n); }); };
-    var say = function (n) { S4.transition.swap(words, n ? (labels[n - 1] || n + ' of ' + max) : (r.dataset.emptyText || 'Not rated')); words.toggleAttribute('data-empty', !n); };
+    var say = function (n) { S4.transition.swap(words, n ? (labels[n - 1] || W('{n} of {max}', { n: n, max: max })) : (r.dataset.emptyText || W('Not rated'))); words.toggleAttribute('data-empty', !n); };
     var set = function (n, events) {
       radios.forEach(function (x) { x.checked = +x.value === n; });
       paint(n); say(n);
@@ -68,6 +66,11 @@
     };
     var start = Math.round(+r.dataset.value || 0);
     set(start, false);
+    S4.util.words(r, function () {
+      labels = (r.dataset.labels || '').split(',').map(function (s) { return s.trim(); });
+      radios.forEach(function (x, k) { x.setAttribute('aria-label', W(labels[k] ? ['{label}, {n} star', '{label}, {n} stars'] : ['{n} star', '{n} stars'], { label: labels[k], n: k + 1 })); });
+      if (r._s4rating) say(current());
+    });
     radios[start ? start - 1 : 0].defaultChecked = !!start;
     S4.util.follow(radios[0], function () { paint(current()); say(current()); });   /* the form is reset */
     r._s4rating = function (n) { set(Math.round(n), false); };
@@ -88,7 +91,7 @@
     r.addEventListener('pointerleave', function () { paint(current()); });
     /* .s4-form puts its message on the first radio (a rating has no field around it): show it under the stars */
     if (required) {
-      if (!radios[0].dataset.msgRequired) radios[0].dataset.msgRequired = r.dataset.msgRequired || 'Choose a rating.';
+      if (!radios[0].dataset.msgRequired) { if (r.dataset.msgRequired) radios[0].dataset.msgRequired = r.dataset.msgRequired; else W.to(radios[0], 'data-msg-required', 'Choose a rating.'); }
       var err = S4.util.own(document.createElement('div')); err.className = 's4-rating-error'; err.hidden = true; err.id = name + '-error'; r.appendChild(err);
       radios.forEach(function (x) { x.setAttribute('aria-describedby', err.id); });
       var showErr = function () { var m = radios[0].getAttribute('data-error'); err.hidden = !m; err.textContent = m || ''; r.toggleAttribute('data-error', !!m); };

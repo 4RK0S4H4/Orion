@@ -16,12 +16,12 @@
       d += (on ? 'L' : 'M') + at(i) + (on || v[i + 1] != null ? '' : 'h0'); on = true;
     }
     if (el._s4name == null) el._s4name = el.getAttribute('aria-label') || '';
-    var f = function (x) { return x.toLocaleString((el.closest('[lang]') || {}).lang || undefined); };
+    var W = S4.util.words(el), f = S4.util.intl(el, 'NumberFormat').format; el._s4v = values;
     el.setAttribute('role', 'img');
-    el.setAttribute('aria-label', (el._s4name ? el._s4name + ': ' : '') + (has.length ? 'from ' + f(has[0]) + ' to ' + f(has[has.length - 1]) + ', highest ' + f(hi) + (has.length < n ? ', no data for ' + (n - has.length) + ' of ' + n : '') : 'No Data'));
+    el.setAttribute('aria-label', (el._s4name ? el._s4name + ': ' : '') + W(!has.length ? 'No Data' : has.length < n ? 'from {first} to {last}, highest {max}, no data for {n} of {total}' : 'from {first} to {last}, highest {max}', { first: f(has[0]), last: f(has[has.length - 1]), max: f(hi), n: n - has.length, total: n }));
     var path = '<path vector-effect="non-scaling-stroke" ';
     el.innerHTML = has.length ? '<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">' + path + 'd="' + d + '"/>' + path + 'class="s4-spark-end" d="M' + at(last) + 'h0"/></svg>' : '';
   }
   S4.spark = draw;
-  S4.register('spark', '.s4-spark[data-values]', function (el) { if (!el.firstChild) draw(el); });
+  S4.register('spark', '.s4-spark[data-values]', function (el) { S4.util.words(el, function () { if (!el.firstChild || '_s4v' in el) draw(el, el._s4v); }); });
 })();

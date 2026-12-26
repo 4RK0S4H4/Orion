@@ -25,18 +25,19 @@
    pressed goes into the box anyway.
    Motion: Pop. */
 (function () {
-  var S4 = window.S4, esc = S4.commands._esc, dlg, input, list, empty, shown = [], active = -1, sources = [], rowOf = new Map(), n = 0, NONE = 'No matches. Try another word.', LOOK = 'Looking…';
+  var S4 = window.S4, esc = S4.commands._esc, dlg, input, list, empty, shown = [], active = -1, sources = [], rowOf = new Map(), n = 0, W = S4.util.words();
   function text(el) { return (el.getAttribute('aria-label') || el.textContent || '').replace(/\s+/g, ' ').trim(); }
   function iconOf(el) { var i = el.querySelector('.s4-icon[data-icon]'); return i ? i.dataset.icon : ''; }
   function build() {
     if (dlg) return;
-    dlg = document.createElement('dialog'); dlg.className = 's4-dialog s4-palette'; dlg.setAttribute('aria-label', 'Command palette');
+    dlg = document.createElement('dialog'); dlg.className = 's4-dialog s4-palette'; W.to(dlg, 'aria-label', 'Command palette');
     dlg.innerHTML = '<div class="s4-search s4-palette-search" role="search"><span class="s4-icon" data-icon="search"></span>' +
-      '<input class="s4-search-input" type="search" placeholder="Search or Run a Command" aria-label="Search or run a command" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="true" aria-controls="s4-palette-list"></div>' +
-      '<ul class="s4-list s4-palette-list" id="s4-palette-list" role="listbox" aria-label="Commands"></ul>' +
+      '<input class="s4-search-input" type="search" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="true" aria-controls="s4-palette-list"></div>' +
+      '<ul class="s4-list s4-palette-list" id="s4-palette-list" role="listbox"></ul>' +
       '<p class="s4-palette-empty s4-body-medium" role="status" hidden></p>';
     document.body.appendChild(dlg);
     input = dlg.querySelector('input'); list = dlg.querySelector('ul'); empty = dlg.querySelector('.s4-palette-empty');
+    W.to(input, 'placeholder', 'Search or Run a Command'); W.to(input, 'aria-label', 'Search or run a command'); W.to(list, 'aria-label', 'Commands');
     input.addEventListener('input', ask);
     input.addEventListener('search', ask);   /* the field's own clear (Escape, the cross) fires no input event: the list follows the box (decision 0076) */
     dlg.addEventListener('keydown', function (e) {
@@ -61,23 +62,24 @@
   function commands() {
     var out = S4.commands.list().filter(function (c) { return c.palette !== false && c.label && S4.commands.enabled(c.id); }).map(function (c) {
       var label = c.type && c.paletteLabel ? (typeof c.paletteLabel === 'function' ? c.paletteLabel() : c.paletteLabel) : c.label;
-      return { id: c.id, label: label, group: c.group || 'Commands', icon: c.icon || '', shortcut: c.shortcut || '', keywords: c.keywords || '', registered: true };
+      return { id: c.id, label: label, group: c.group || W('Commands'), icon: c.icon || '', shortcut: c.shortcut || '', keywords: c.keywords || '', registered: true };
     });
     document.querySelectorAll('[data-command]').forEach(function (el) {
       if (el.disabled || el.closest('.s4-palette')) return;
-      out.push({ label: el.dataset.command || text(el), group: el.dataset.commandGroup || 'Actions', icon: iconOf(el), shortcut: el.dataset.shortcut || '', keywords: el.dataset.commandKeywords || '', el: el });
+      out.push({ label: el.dataset.command || text(el), group: el.dataset.commandGroup || W('Actions'), icon: iconOf(el), shortcut: el.dataset.shortcut || '', keywords: el.dataset.commandKeywords || '', el: el });
     });
     var nav = document.querySelector('.s4-app .s4-nav-rail, .s4-app .s4-nav-bar');
     /* one row per thing: a destination that a command already opens ("Settings", mod+comma) is not listed twice */
     var have = {}; out.forEach(function (c) { have[c.label.toLowerCase()] = true; });
     if (nav) nav.querySelectorAll('.s4-nav-item').forEach(function (a) {
       var name = text(a.querySelector('.s4-nav-label') || a);
-      if (have[name.toLowerCase()] || have[('go to ' + name).toLowerCase()]) return;
-      out.push({ label: 'Go to ' + name, group: 'Go To', icon: iconOf(a), el: a });
+      var go = W('Go to {name}', { name: name });
+      if (have[name.toLowerCase()] || have[go.toLowerCase()]) return;
+      out.push({ label: go, group: W('Go To'), icon: iconOf(a), el: a });
     });
     if (S4.palette.theme !== false) {
       var now = (S4.theme() || {}).mode, dark = now === 'dark' || (now !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
-      out.push({ label: dark ? 'Switch to Light Mode' : 'Switch to Dark Mode', group: 'Appearance', icon: dark ? 'light-mode' : 'dark-mode', keywords: 'theme appearance', run: function () { S4.theme({ mode: dark ? 'light' : 'dark' }); } });
+      out.push({ label: W(dark ? 'Switch to Light Mode' : 'Switch to Dark Mode'), group: W('Appearance'), icon: dark ? 'light-mode' : 'dark-mode', keywords: W('theme appearance^keywords'), run: function () { S4.theme({ mode: dark ? 'light' : 'dark' }); } });
     }
     return out;
   }
@@ -96,7 +98,7 @@
       var done = function (items, e) {
         if (no.aborted) return;   /* an answer to older words */
         stop(s); s.items = (items || []).slice(0, s.limit); if (e) { s.failed = true; console.error(e); }
-        render(true); if (shown[0] && !busy()) S4.util.say(shown.length + (shown[1] ? ' results' : ' result'));
+        render(true); if (shown[0] && !busy()) S4.util.say(W(['{n} result', '{n} results'], { n: shown.length }));
       };
       new Promise(function (ok) { if (q && s.wait) setTimeout(ok, s.wait); else ok(); }).then(function () { if (!no.aborted) return s.find(q, no); }).then(done, function (e) { done(0, e || 1); });
     });
@@ -109,7 +111,7 @@
     shown.forEach(function (c) { c.key = 'c' + (c.id || c.group + c.label); c.group = words.length ? '' : c.group; });
     sources.forEach(function (s) {
       s.items.forEach(function (c) { shown.push(Object.assign({}, c, { key: s.id + '\n' + (c.id || c.label), group: s.group, run: function () { (c.run || s.run)(c); } })); });
-      if (s.failed) shown.push({ key: s.id + '\nfailed', group: s.group, label: 'Try Again', detail: 'Couldn’t look in ' + s.group, icon: 'refresh', stay: true });
+      if (s.failed) shown.push({ key: s.id + '\nfailed', group: s.group, label: W('Try Again'), detail: W('Couldn’t look in {name}', { name: s.group }), icon: 'refresh', stay: true });
       slow = slow || s.late;
     });
     var next = new Map(), at = list.firstChild, group, drop = function () { var x = at; at = x.nextSibling; x.remove(); }, put = function (key, html, head) {
@@ -129,9 +131,9 @@
         (c.shortcut ? '<span class="s4-list-trailing"><kbd class="s4-kbd">' + esc(S4.desktop.format(c.shortcut)) + '</kbd></span>' : '') + '</div>').firstChild;
       o.dataset.i = i; if (!o.id) o.id = 's4-palette-o' + n++;
     });
-    if (slow) put(LOOK, LOOK, true);
+    if (slow) put('looking', esc(W('Looking…')), true);
     while (at) drop(); rowOf = next;
-    empty.hidden = !(list.hidden = !next.size); empty.textContent = busy() ? LOOK : NONE; input.removeAttribute('aria-invalid');
+    empty.hidden = !(list.hidden = !next.size); empty.textContent = W(busy() ? 'Looking…' : 'No matches. Try another word.'); input.removeAttribute('aria-invalid');
     S4.init(list);
     mark(Math.max(0, shown.findIndex(function (c) { return c.key === was; })), false, true);
   }

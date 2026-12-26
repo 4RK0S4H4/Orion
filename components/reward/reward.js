@@ -15,11 +15,12 @@
     var dec = opts.decimals != null ? opts.decimals : (el.hasAttribute('data-count-decimals') ? +el.getAttribute('data-count-decimals') : null);
     var o = kind === 'currency' ? { style: 'currency', currency: spec[1] || 'USD' } : kind === 'percent' ? { style: 'percent' } : kind === 'compact' ? { notation: 'compact' } : {};
     if (dec != null) { o.minimumFractionDigits = dec; o.maximumFractionDigits = dec; }
-    var nf; try { nf = new Intl.NumberFormat(opts.locale || document.documentElement.lang || undefined, o); } catch (e) { nf = new Intl.NumberFormat(); }
-    return function (v) { return nf.format(v); };
+    return S4.util.intl(opts.locale || el, 'NumberFormat', o).format;
   }
   function count(el, to, opts) {
     opts = opts || {}; to = +to;
+    if (!el._s4said) S4.util.words(el, function () { if (el._s4said && !el._s4count) { el.textContent = el._s4said(); el.setAttribute('aria-label', el.textContent); } });   /* another language: the same number in its own figures */
+    el._s4said = function () { return fmt(el, opts)(to); };
     var f = fmt(el, opts), from = opts.from != null ? +opts.from : 0;
     el.setAttribute('aria-label', f(to));
     if (el._s4count) cancelAnimationFrame(el._s4count);

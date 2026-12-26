@@ -28,8 +28,11 @@
   S4.snackbar = function (o) {
     o = typeof o === 'string' ? { text: o } : (o || {});
     var ae = document.activeElement, opener = ae !== document.body && !ae.closest('.s4-snackbar-host') ? ae : null;
+    /* undo: fn is an Undo in the language of el (Orion's own; an app may use it), the same as { action: 'Undo', onAction: fn } */
+    var W = S4.util.words(o.el);
+    if (o.undo) { o.action = o.action || W('Undo'); o.onAction = o.undo; }
     /* an Undo is a step of the page's history too, when it keeps one (S4.undo, decision 0146): the key and the button take the same one back */
-    if (o.action === 'Undo' && o.onAction && !o.step && S4.undo) o.step = S4.undo.note({ label: o.text, undo: o.onAction, redo: o.redo, el: opener });
+    if ((o.undo || o.action === 'Undo' || o.action === W('Undo')) && o.onAction && !o.step && S4.undo) o.step = S4.undo.note({ label: o.text, undo: o.onAction, redo: o.redo, el: opener });
     if (current) { if (current.o.action) waiting.push(current.o); current.dismiss(true); }
     offset();
     var el = document.createElement('div'); el.className = 's4-snackbar';
@@ -47,7 +50,7 @@
       el.appendChild(a);
     }
     if (o.closable) {
-      var c = document.createElement('button'); c.type = 'button'; c.className = 's4-icon-button'; c.setAttribute('aria-label', 'Dismiss');
+      var c = document.createElement('button'); c.type = 'button'; c.className = 's4-icon-button'; W.to(c, 'aria-label', 'Dismiss');
       c.innerHTML = '<span class="s4-icon" data-icon="close"></span>'; c.addEventListener('click', function () { api.dismiss(false, true); });
       el.appendChild(c); S4.init(c);
     }

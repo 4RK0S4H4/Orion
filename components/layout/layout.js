@@ -47,7 +47,7 @@
     var l = limits(split), collapsed = split.hasAttribute('data-collapsed');
     g.setAttribute('aria-valuemin', Math.round(l.min)); g.setAttribute('aria-valuemax', Math.round(l.max));
     g.setAttribute('aria-valuenow', collapsed ? 0 : Math.round(current(split)));
-    g.setAttribute('aria-valuetext', collapsed ? 'Collapsed' : Math.round(current(split)) + ' pixels');
+    g.setAttribute('aria-valuetext', S4.util.words(split)(collapsed ? 'Collapsed' : '{n} pixels', { n: Math.round(current(split)) }));
   }
   function resize(split, px, quiet) {
     var l = limits(split), v = Math.round(Math.max(l.min, Math.min(l.max, px)));
@@ -68,7 +68,7 @@
   function resizable(split) {
     var panes = split.querySelectorAll(':scope > .s4-split-pane'); if (panes.length < 2) return;
     var g = S4.util.own(document.createElement('div')); g.className = 's4-split-grip'; g.tabIndex = 0;
-    g.setAttribute('role', 'separator'); g.setAttribute('aria-orientation', 'vertical'); g.setAttribute('aria-label', split.getAttribute('data-resize-label') || 'Resize panes');
+    g.setAttribute('role', 'separator'); g.setAttribute('aria-orientation', 'vertical'); if (split.getAttribute('data-resize-label')) g.setAttribute('aria-label', split.getAttribute('data-resize-label')); else S4.util.words(split).to(g, 'aria-label', 'Resize panes');
     split.insertBefore(g, panes[1]);
     var saved = store(split);
     if (saved && saved.size) { split.style.setProperty(side(split), saved.size + 'px'); split._s4size = saved.size; if (saved.collapsed) split.setAttribute('data-collapsed', ''); }

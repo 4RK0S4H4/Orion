@@ -38,14 +38,19 @@
     var required = input.required || f.hasAttribute('data-required');
     input.required = false;
     var labelEl = f.querySelector(':scope > label');
-    var labelText = (labelEl ? labelEl.textContent : input.getAttribute('aria-label') || '').trim();
-    var noun = (f.dataset.noun || labelText || 'items').toLowerCase();
+    var W = S4.util.words(f), noun;
     var inForm = !!f.closest('form.s4-form');
     input.setAttribute('autocomplete', 'off');
 
     /* the row that holds the chips and the input, in the field's box */
     var chips = S4.util.own(document.createElement('div')); chips.className = 's4-tag-input-chips'; chips.setAttribute('role', 'list');
-    chips.setAttribute('aria-label', labelText ? 'Chosen ' + noun : 'Chosen');
+    S4.util.words(f, function () {
+      var label = (labelEl ? labelEl.textContent : input.getAttribute('aria-label') || '').trim();
+      noun = W.low(f.dataset.noun || label || W('items'));
+      chips.setAttribute('aria-label', W(label ? 'Chosen {noun}' : 'Chosen', { noun: noun }));
+      chips.querySelectorAll('.s4-chip').forEach(function (c) { c.querySelector('.s4-chip-remove').setAttribute('aria-label', W('Remove {name}', { name: c.dataset.label })); });
+      if (f._s4tags) sync();
+    });
     if (input.parentNode !== f) input.before(chips);
     else { chips.style.cssText = 'display:flex;flex-wrap:wrap;gap:var(--s4-space-2);grid-column:1/-1'; f.appendChild(chips); }   /* no row: they stand under the field */
     /* counter */
@@ -58,10 +63,10 @@
     function has(v) { var n = norm(v).trim(); return chipEls().some(function (c) { return norm(c.dataset.label).trim() === n || norm(c.dataset.value).trim() === n; }); }
     function sync(fireEvents) {
       var n = chipEls().length;
-      if (counter) S4.transition.roll(counter, n + ' / ' + max);
+      if (counter) S4.transition.roll(counter, W('{n} / {limit}', { n: n, limit: max }));
       f.toggleAttribute('data-full', !!max && n >= max);
       f.toggleAttribute('data-filled', n > 0);
-      input.setCustomValidity(required && !n ? (input.dataset.msgRequired || f.dataset.msgRequired || 'Add at least one.') : '');
+      input.setCustomValidity(required && !n ? (input.dataset.msgRequired || f.dataset.msgRequired || W('Add at least one.')) : '');
       if (!inForm && f.hasAttribute('data-error') && input.validity.valid) f.removeAttribute('data-error');
       if (inForm && n && f.hasAttribute('data-error')) { f.removeAttribute('data-error'); f.setAttribute('data-valid', ''); }
       if (fireEvents) {
@@ -75,7 +80,7 @@
       var c = document.createElement('span'); c.className = 's4-chip'; c.dataset.type = 'input'; c.setAttribute('role', 'listitem');
       c.dataset.value = value; c.dataset.label = label;
       var t = document.createElement('span'); t.className = 's4-tag-input-label'; t.textContent = label; c.appendChild(t);
-      var b = document.createElement('button'); b.type = 'button'; b.className = 's4-chip-remove'; b.setAttribute('aria-label', 'Remove ' + label);
+      var b = document.createElement('button'); b.type = 'button'; b.className = 's4-chip-remove'; b.setAttribute('aria-label', W('Remove {name}', { name: label }));
       var i = document.createElement('span'); i.className = 's4-icon'; b.appendChild(i); S4.icon.set(i, 'close'); c.appendChild(b);
       if (name) { var h = document.createElement('input'); h.type = 'hidden'; h.name = name; h.value = value; c.appendChild(h); }
       b.disabled = input.disabled;
@@ -86,16 +91,16 @@
     function add(text, typed, value) {
       var label = String(text).trim().replace(/\s+/g, ' ');
       if (!label) return false;
-      if (has(label)) { lb && lb.say(label + ' is already added.'); return false; }
-      if (max && chipEls().length >= max) { lb && lb.say('You can add up to ' + max + ' ' + noun + '.'); f.setAttribute('data-max-hit', ''); setTimeout(function () { f.removeAttribute('data-max-hit'); }, 1600); return false; }
+      if (has(label)) { lb && lb.say(W('{name} is already added.', { name: label })); return false; }
+      if (max && chipEls().length >= max) { lb && lb.say(W('You can add up to {n} {noun}.', { n: max, noun: noun })); f.setAttribute('data-max-hit', ''); setTimeout(function () { f.removeAttribute('data-max-hit'); }, 1600); return false; }
       if (!value) {
         var hit = all.find(function (x) { return norm(x.label) === norm(label); });
         if (hit) { label = hit.label; value = hit.value; }
-        else if (!create) { lb && lb.say('Choose ' + noun + ' from the list.'); return false; }
+        else if (!create) { lb && lb.say(W('Choose {noun} from the list.', { noun: noun })); return false; }
         else value = label;
       }
       chips.appendChild(chip(label, value));
-      lb && lb.say('Added ' + label + '.');
+      lb && lb.say(W('Added {name}.', { name: label }));
       return true;
     }
     function remove(c, fromButton) {
@@ -107,7 +112,7 @@
       var h = c.querySelector('input[type="hidden"]'); if (h) h.remove();
       var label = c.dataset.label;
       sync(true);
-      if (lb) lb.say('Removed ' + label + '.');
+      if (lb) lb.say(W('Removed {name}.', { name: label }));
       /* the gap of the box that lays the chips out (the chips' own box is display: contents), so the next chip does not
          jump by it when this one goes (issue 190) */
       var box = chips; while (box.parentElement && getComputedStyle(box).display === 'contents') box = box.parentElement;
@@ -127,9 +132,9 @@
     }
     function show(res, q) {
       var t = q.trim();
-      if (t && create && !has(t) && !res.some(function (x) { return norm(x.label) === norm(t); })) res = [{ value: t, label: t, create: true, html: 'Add “<b>' + t.replace(/[&<>"]/g, '') + '</b>”', icon: 'add' }].concat(res);
+      if (t && create && !has(t) && !res.some(function (x) { return norm(x.label) === norm(t); })) res = [{ value: t, label: t, create: true, html: S4.util.esc(W('Add “{name}”', { name: '\0' })).replace('\0', '<b>' + t.replace(/[&<>"]/g, '') + '</b>'), icon: 'add' }].concat(res);
       lb.render(res, t);
-      if (!res.length) lb.state('empty', t ? (f.dataset.emptyText || 'No matches for “{q}”.').replace('{q}', t) : (f.dataset.doneText || 'Nothing more to add.'));
+      if (!res.length) lb.state('empty', t ? (f.dataset.emptyText ? f.dataset.emptyText.replace('{q}', t) : W('No matches for “{q}”.', { q: t })) : (f.dataset.doneText || W('Nothing more to add.')));
       else lb.state(null);
       lb.open();
     }
@@ -139,7 +144,7 @@
       var src = sources.get(f);
       if (!src) { if (!q.trim() && !showAll) { lb.close(); return; } show(suggestions(q), q); return; }
       if (!q.trim()) { lb.close(); return; }
-      lb.render([], q); lb.state('loading', f.dataset.loadingText || 'Searching…'); lb.open();
+      lb.render([], q); lb.state('loading', f.dataset.loadingText || W('Searching…')); lb.open();
       clearTimeout(timer); var my = ++seq;
       timer = setTimeout(function () {
         Promise.resolve().then(function () { return src(q.trim()); }).then(function (res) {
@@ -147,7 +152,7 @@
           res = (res || []).map(function (r) { return typeof r === 'string' ? { value: r, label: r } : r; }).filter(function (x) { return !has(x.label); });
           res.forEach(function (x) { if (!all.some(function (a) { return a.value === x.value; })) all.push(x); });
           show(res, q);
-        }, function () { if (my === seq) { lb.render([], q); lb.state('error', f.dataset.errorText || 'Couldn’t load suggestions.', function () { refresh(); }); } });
+        }, function () { if (my === seq) { lb.render([], q); lb.state('error', f.dataset.errorText || W('Couldn’t load suggestions.'), function () { refresh(); }); } });
       }, 220);
     }
     function commitTyped() {
@@ -162,7 +167,7 @@
       if (!/[,;\n\t]/.test(text)) return;
       e.preventDefault();
       var n = 0; text.split(/[,;\n\t]+/).forEach(function (p) { if (add(p, true)) n++; });
-      if (lb) lb.say(n === 1 ? 'Added 1.' : 'Added ' + n + '.');
+      if (lb) lb.say(W('Added {n}.', { n: n }));
       after();
     });
     input.addEventListener('keydown', function (e) {

@@ -222,10 +222,10 @@
 
   /* ---------- words and region (decision 0150) ----------
      Every word Orion writes is asked for by its English: var t = S4.util.words(el); t('Sort Ascending'); t('Remove {name}', { name: x });
-     t(['{n} Row', '{n} Rows'], { n: 3 }). What comes back is, in this order: the app's words for the nearest region, the app's for the
+     t(['{n} Row', '{n} Rows'], { n: 3 }): n is what is counted, unless by says another number chooses the form. What comes back is, in this order: the app's words for the nearest region, the app's for the
      page, the language file's, English. Two meanings of one English word are told apart after a ^ ('Open^verb'), which is never shown.
      t.to(node, attribute or '' for its text, English, values) writes one, and writes it again when the language or the words change.
-     t.low(name) is a name as it stands inside a sentence. S4.util.words(el, fn) runs fn(t) now and at each such change, for as long as el is in the page: for a part that draws itself.
+     t.low(name) is a name as it stands inside a sentence, t.form({ one: …, other: … }, n) a noun of the app's own beside a number. S4.util.words(el, fn) runs fn(t) now and at each such change, for as long as el is in the page: for a part that draws itself.
      S4.words([element,] [language,] { English: 'word' or { one: …, other: … } }) replaces words; a language file calls it too. */
   var said = new Map(), files = {}, voices = new Set(), worn = new WeakMap(), spoken, made = {}, tag = {};
   S4.words = function () {
@@ -245,13 +245,14 @@
   }
   /* new Intl[kind] in the language of el (or a language itself), made once for each set of options */
   function intl(el, kind, opts) { var l = locale(el), k = l + kind + JSON.stringify(opts); return made[k] = made[k] || new Intl[kind](l, opts); }
+  function form(x, n, l) { return x[intl(l, 'PluralRules').select(n)] || x.other; }
   function words(el, fn) {
     var t = function (en, v) {
       var l = locale(el), tags = [l, l && l.split('-')[0], '*'], k = en.trim ? en : en[1], w, p, by = 'en';
       var look = function (map) { return map && tags.some(function (x) { if (map[x] && map[x][k] != null) { w = map[x][k]; by = x === '*' ? l : x; return 1; } }); };
       for (p = said.size && el; p && !look(said.get(p));) p = out(p);
       if (w == null && !look(said.get(root)) && !look(files)) w = en.trim ? en.split('^')[0] : { one: en[0], other: en[1] };
-      if (!w.trim) w = w[intl(by, 'PluralRules').select(v.n)] || w.other;
+      if (!w.trim) w = form(w, v.by == null ? v.n : v.by, by);
       return v ? w.replace(/\{(\w+)\}/g, function (m, k) {
         var x = v[k]; if (x == null) return m;
         if (x.toFixed) x = intl(el, 'NumberFormat').format(x);
@@ -262,6 +263,7 @@
       var o = worn.get(node) || {}, w = t(en, v); worn.set(node, o); o[a] = [w, function () { t.to(node, a, en, v); }];
       if (a) node.setAttribute(a, w); else node.textContent = w;
     };
+    t.form = function (x, n) { return form(x, n, locale(el)); };   /* the app's own noun: { one: 'row', other: 'rows' } and what else its language has */
     t.low = function (x) { return /^en\b/.test(locale(el) || 'en') ? x.toLowerCase() : x; };   /* a name inside a sentence: small letters are an English habit (German nouns keep theirs) */
     if (fn) link(el, function () { say(); voices.add(say); return function () { voices.delete(say); }; });
     return t;

@@ -4,7 +4,7 @@
    data-here on the list sets the words for the marker (default "you are here"), data-done those for a finished step. */
 (function () {
   function sync(list) {
-    var here = list.getAttribute('data-here') || 'you are here', done = list.getAttribute('data-done') || 'done';
+    var here = list.getAttribute('data-here'), done = list.getAttribute('data-done'), W = S4.util.words(list);
     if (!list.hasAttribute('role')) list.setAttribute('role', 'list');
     [].forEach.call(list.children, function (li) {
       var state = li.getAttribute('data-state'), mark = li.querySelector(':scope > .s4-milestones-here'), label = li.getAttribute('data-label');
@@ -19,13 +19,13 @@
         li.removeAttribute('data-at'); li.removeAttribute('aria-current'); li.style.removeProperty('--_value');
       }
       if (label) {
-        var text = label + (state === 'current' ? ', ' + here : state === 'done' ? ', ' + done : '');
+        var text = state === 'current' ? here ? label + ', ' + here : W('{name}, you are here', { name: label }) : state === 'done' ? done ? label + ', ' + done : W('{name}, done', { name: label }) : label;
         if (li.getAttribute('aria-label') !== text) { li.setAttribute('aria-label', text); li.setAttribute('data-tooltip', text); }   /* the glass tooltip, not the browser's title box (decision 0127) */
       }
     });
   }
   S4.register('milestones', '.s4-milestones', function (list) {
-    sync(list);
+    S4.util.words(list, function () { sync(list); });
     new MutationObserver(function () { sync(list); }).observe(list, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-state', 'data-value', 'data-label'] });
   });
 })();

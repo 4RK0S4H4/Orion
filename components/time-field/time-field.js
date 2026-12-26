@@ -17,8 +17,12 @@
   var S4 = window.S4;
   function hm(v) { var m = /^(\d{1,2}):(\d{2})/.exec(v || ''); return m ? +m[1] * 60 + +m[2] : null; }
   function iso(min) { return String(Math.floor(min / 60)).padStart(2, '0') + ':' + String(min % 60).padStart(2, '0'); }
-  function parse(t) {
-    t = String(t || '').trim().toLowerCase().replace(/\s+/g, '');
+  function parse(t, f) {
+    t = S4.util.digits(t || '');
+    if (f) [21, 9].forEach(function (h, i) {   /* the language's own words for before and after noon */
+      S4.util.intl(f, 'DateTimeFormat', { hour: 'numeric', hour12: true }).formatToParts(new Date(2000, 0, 1, h)).forEach(function (p) { if (p.type === 'dayPeriod' && t.indexOf(p.value) >= 0) t = t.replace(p.value, '') + (i ? 'am' : 'pm'); });
+    });
+    t = t.trim().toLowerCase().replace(/\s+/g, '');
     if (!t) return null;
     var ap = null, m = /([ap])\.?m?\.?$/.exec(t);
     if (m) { ap = m[1]; t = t.slice(0, m.index); }
@@ -35,7 +39,6 @@
     else if (h > 23) return NaN;
     return h * 60 + mi;
   }
-  function span(d) { var h = Math.floor(d / 60), m = d % 60; return (h ? h + ' h' : '') + (h && m ? ' ' : '') + (m || !h ? m + ' min' : ''); }
   S4.timeField = {
     parse: parse,
     value: function (f) { return f._s4time ? f._s4time.get() : null; },
@@ -45,11 +48,9 @@
   S4.register('time-field', '.s4-time-field', function (f) {
     var input = f.querySelector(':scope > input:not([type="hidden"])'); if (!input) return;
     var hidden = f.querySelector(':scope > input[type="hidden"]');
-    var lang = (f.closest('[lang]') || document.documentElement).getAttribute('lang') || undefined;
-    var cycle = f.dataset.hourCycle;
-    var h12 = cycle ? cycle === '12' : /h1[12]/.test(new Intl.DateTimeFormat(lang, { hour: 'numeric' }).resolvedOptions().hourCycle || '');
-    var fmt = new Intl.DateTimeFormat(lang, { hour: 'numeric', minute: '2-digit', hour12: h12 });
-    var show = function (min) { return fmt.format(new Date(2000, 0, 1, Math.floor(min / 60), min % 60)); };
+    var cycle = f.dataset.hourCycle, W = S4.util.words(f), read = function () { return parse(input.value, f); };
+    var span = function (d) { var h = Math.floor(d / 60), m = d % 60; return W(!h ? '{m} min^time' : m ? '{h} h {m} min^time' : '{h} h^time', { h: h, m: m }); };
+    var show = function (min) { return S4.util.intl(f, 'DateTimeFormat', { hour: 'numeric', minute: '2-digit', hour12: cycle ? cycle === '12' : undefined }).format(new Date(2000, 0, 1, Math.floor(min / 60), min % 60)); };
     var step = Math.max(5, +f.dataset.step || 30);
     var min = hm(f.dataset.min), max = hm(f.dataset.max);
     var startField = f.dataset.rangeStart ? document.getElementById(f.dataset.rangeStart) : null;
@@ -61,7 +62,7 @@
     input.setAttribute('spellcheck', 'false');
     /* what the page or the app wrote: a time as people say it, or 14:30 */
     function take() {
-      var v = parse(input.value);
+      var v = read();
       if (typeof v !== 'number' || isNaN(v)) v = hm(input.value);
       if (v != null) S4.util.put(input, show(v));
       if (hidden) hidden.value = v == null ? '' : iso(v);
@@ -71,7 +72,7 @@
 
     var lb = S4.listbox(f, input, { autocomplete: 'list', minWidth: 200, onChoose: function (it) { set(it.minutes, true); lb.close(); } });
     var btn = S4.util.own(document.createElement('button')); btn.type = 'button'; btn.className = 's4-icon-button s4-time-field-toggle'; btn.tabIndex = -1;
-    btn.setAttribute('aria-label', 'Show Times'); btn.setAttribute('aria-controls', lb.list.id); btn.setAttribute('aria-expanded', 'false');
+    W.to(btn, 'aria-label', 'Show Times'); btn.setAttribute('aria-controls', lb.list.id); btn.setAttribute('aria-expanded', 'false');
     btn.innerHTML = '<span class="s4-icon" aria-hidden="true"></span>'; S4.icon.set(btn.firstChild, 'schedule');
     input.after(btn);
     f.addEventListener('s4-open', function (e) { if (e.target === f) btn.setAttribute('aria-expanded', 'true'); });
@@ -81,14 +82,14 @@
     function bounds() { var lo = min != null ? min : 0, hi = max != null ? max : 24 * 60 - 1, s = start(); if (s != null) lo = Math.max(lo, s + step); return [lo, hi]; }
     function message(v) {
       if (v === null) return '';
-      if (isNaN(v)) return input.dataset.msgTime || 'Enter a time like ' + show(9 * 60 + 30) + '.';
+      if (isNaN(v)) return input.dataset.msgTime || W('Enter a time like {time}.', { time: show(9 * 60 + 30) });
       var s = start();
-      if (s != null && v <= s) return input.dataset.msgRange || 'End after the start, ' + show(s) + '.';
-      if ((min != null && v < min) || (max != null && v > max)) return input.dataset.msgRange || 'Choose a time from ' + show(min != null ? min : 0) + ' to ' + show(max != null ? max : 1439) + '.';
+      if (s != null && v <= s) return input.dataset.msgRange || W('End after the start, {time}.', { time: show(s) });
+      if ((min != null && v < min) || (max != null && v > max)) return input.dataset.msgRange || W('Choose a time from {from} to {to}.', { from: show(min != null ? min : 0), to: show(max != null ? max : 1439) });
       return '';
     }
     function sync() {
-      var v = parse(input.value);
+      var v = read();
       input.setCustomValidity(message(v));
       if (!inForm && f.hasAttribute('data-error') && input.validity.valid) f.removeAttribute('data-error');
     }
@@ -105,15 +106,15 @@
         S4.util.emit(f, 's4-change', { value: v == null ? '' : iso(v), minutes: v });
       }
     }
-    f._s4time = { get: function () { var v = parse(input.value); return typeof v === 'number' && !isNaN(v) ? v : null; }, set: set };
+    f._s4time = { get: function () { var v = read(); return typeof v === 'number' && !isNaN(v) ? v : null; }, set: set };
 
     function options(q) {
       var b = bounds(), s = start(), out = [];
       for (var t = Math.ceil(b[0] / step) * step; t <= b[1]; t += step) out.push(t);
-      var digits = String(q || '').toLowerCase().replace(/[^0-9apm]/g, '');
-      var typed = parse(q);
+      var digits = S4.util.digits(q || '').toLowerCase().replace(/[^0-9apm]/g, '');
+      var typed = parse(q, f);
       if (digits) {
-        out = out.filter(function (t) { var l = show(t).toLowerCase().replace(/[^0-9apm]/g, ''); var l24 = iso(t).replace(':', ''); return l.indexOf(digits) === 0 || l24.indexOf(digits) === 0 || l24.replace(/^0/, '').indexOf(digits) === 0; });
+        out = out.filter(function (t) { var l = S4.util.digits(show(t)).toLowerCase().replace(/[^0-9apm]/g, ''); var l24 = iso(t).replace(':', ''); return l.indexOf(digits) === 0 || l24.indexOf(digits) === 0 || l24.replace(/^0/, '').indexOf(digits) === 0; });
         if (typeof typed === 'number' && !isNaN(typed) && out.indexOf(typed) < 0 && !message(typed)) out.unshift(typed);
       }
       return out.map(function (t) { return { value: iso(t), label: show(t), minutes: t, supporting: s != null ? span(t - s) : '' }; });
@@ -121,7 +122,7 @@
     function open(all) {
       var res = options(all ? '' : input.value);
       lb.render(res, '', function (it) { return it.minutes === f._s4time.get(); });
-      if (!res.length) lb.state('empty', 'No times match. Type a time like ' + show(9 * 60 + 30) + '.'); else lb.state(null);
+      if (!res.length) lb.state('empty', W('No times match. Type a time like {time}.', { time: show(9 * 60 + 30) })); else lb.state(null);
       lb.open();
       /* start at the chosen time (or the nearest), not at midnight */
       var cur = f._s4time.get(), idx = -1;
@@ -138,14 +139,14 @@
         else lb.move(e.key === 'ArrowDown' ? 1 : -1);
       } else if (e.key === 'Enter') {
         if (isOpen && lb.current()) { e.preventDefault(); set(lb.current().minutes, true); lb.close(); }
-        else { var v = parse(input.value); if (typeof v === 'number' && !isNaN(v) && !message(v)) { e.preventDefault(); set(v, 'force'); lb.close(); } }
+        else { var v = read(); if (typeof v === 'number' && !isNaN(v) && !message(v)) { e.preventDefault(); set(v, 'force'); lb.close(); } }
       } else if (e.key === 'Escape') { if (isOpen) { e.preventDefault(); e.stopPropagation(); lb.close(); } }
       else if (e.key === 'Tab') { if (isOpen) lb.close(); }
     });
     input.addEventListener('click', function () { if (!lb.isOpen() && !input.readOnly) open(true); });
     input.addEventListener('blur', function () {
       setTimeout(function () { var a = document.activeElement; if (a !== input && !f.contains(a) && !lb.pop.contains(a)) lb.close(); }, 0);   /* focus on Show Times keeps the list it opened */
-      var v = parse(input.value);
+      var v = read();
       if (typeof v === 'number' && !isNaN(v) && !message(v)) set(v, true);
       sync();
       if (!inForm && input.value && !input.validity.valid) f.setAttribute('data-error', input.validationMessage);
@@ -157,6 +158,8 @@
     new MutationObserver(function () { btn.disabled = input.disabled || input.readOnly; }).observe(input, { attributes: true, attributeFilter: ['disabled', 'readonly'] });
     btn.disabled = input.disabled || input.readOnly;
     S4.util.follow(input, take);
-    sync();
+    /* another language: the same time as it writes it; half a time a person typed stays */
+    var at = f._s4time.get(); S4.util.words(f, function () { if (at != null) S4.util.put(input, show(at)); sync(); });
+    f.addEventListener('s4-change', function (e) { at = e.detail.minutes; }); input.addEventListener('input', function () { at = f._s4time.get(); });
   });
 })();

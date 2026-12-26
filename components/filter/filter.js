@@ -14,7 +14,6 @@
   var S4 = window.S4;
   var esc = S4.util.esc;
   function norm(s) { return String(s == null ? '' : s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').trim(); }
-  var nf = function (n) { return Number(n).toLocaleString(document.documentElement.lang || undefined); };
   var uid = 0;
   function copy(o) { return JSON.parse(JSON.stringify(o || {})); }
   function blank() { return { q: '', f: {}, sort: null }; }
@@ -27,15 +26,17 @@
 
   function Filter(el, opts) {
     var self = this;
+    var W = this.W = S4.util.words(el);
     this.el = el; this.opts = opts || {}; el._s4filter = this;
     this.id = el.id || (el.id = 's4-filter-' + (++uid));
     this.target = this.opts.table || (el.getAttribute('data-for') && S4.table(document.querySelector(el.getAttribute('data-for'))));
     this.facets = this.opts.facets || [];
     this.key = el.getAttribute('data-key');
-    this.noun = this.opts.noun || 'record'; this.nouns = this.opts.nouns || 'records';
+    /* what a row is called: noun and nouns, or nouns with every form the language has ({ one, few, many, other }) */
+    this.nouns = this.opts.nouns && !this.opts.nouns.trim ? this.opts.nouns : this.opts.noun || this.opts.nouns ? { one: this.opts.noun || W('record'), other: this.opts.nouns || W('records') } : null;
     this.state = blank();
     this.builtin = (this.opts.views || []).map(function (v) { return { id: v.id, name: v.name, hidden: !!v.hidden, state: clean(Object.assign(blank(), v.state || {})), builtin: true }; });
-    if (!this.builtin.length) this.builtin = [{ id: 'all', name: 'All', state: clean(blank()), builtin: true }];
+    if (!this.builtin.length) this.builtin = [this.all = { id: 'all', name: W('All'), state: clean(blank()), builtin: true }];
     var saved = this.load();
     this.views = this.builtin.concat(saved.views || []);
     this.view = saved.view || this.views[0].id;
@@ -51,6 +52,7 @@
       if (e.detail.type === 'view' && !self.applying) { self.counts(); self.announce(); }
     });
     this.apply(false);
+    S4.util.words(el, function () { if (self.worded) self.reword(); self.worded = true; });
   }
   Filter.prototype = {
     $: function (sel) { return this.el.querySelector(sel); },
@@ -78,8 +80,7 @@
       /* Add Filter: a menu of the facets; choosing one opens the panel at that facet */
       this.addMenu = el.querySelector('[data-filter-add]') && document.getElementById(el.querySelector('[data-filter-add]').getAttribute('data-menu'));
       if (this.addMenu) {
-        this.addMenu.innerHTML = '<div class="s4-menu-label">Filter By</div>' + this.facets.map(function (f) { return '<button class="s4-menu-item" type="button" value="' + esc(f.field) + '">' + (f.icon ? '<span class="s4-icon" data-icon="' + f.icon + '"></span>' : '') + esc(f.label) + '</button>'; }).join('');
-        S4.init(this.addMenu);
+        this.drawAdd();
         this.hear(this.addMenu, function (e) { self.openPanel(e.detail.value); });
       }
       this.panel = this.$('[data-filter-panel]') && document.getElementById(this.$('[data-filter-panel]').getAttribute('data-sheet'));
@@ -117,6 +118,27 @@
       }
       el.addEventListener('click', function (e) { if (e.target.closest('[data-filter-clear]')) self.clear(); });
     },
+    drawAdd: function () {
+      if (!this.addMenu) return;
+      this.addMenu.innerHTML = '<div class="s4-menu-label">' + esc(this.W('Filter By')) + '</div>' + this.facets.map(function (f) { return '<button class="s4-menu-item" type="button" value="' + esc(f.field) + '">' + (f.icon ? '<span class="s4-icon" data-icon="' + f.icon + '"></span>' : '') + esc(f.label) + '</button>'; }).join('');
+      S4.init(this.addMenu);
+    },
+    /* the language, or a word, changed: what is written here is written again, what a person typed stays */
+    reword: function () {
+      var self = this;
+      if (this.all) this.all.name = this.W('All');
+      this.drawAdd(); this.nameFacets(); this.chips(); this.drawViews(); this.drawSort(); this.counts(); this.syncPanel(); this.announce();
+    },
+    nameFacets: function () {
+      var self = this, W = this.W;
+      if (this.facetsEl) this.facets.forEach(function (f) {
+        var sec = self.facetsEl.querySelector('[data-facet="' + f.field + '"]'), l = sec && sec.querySelectorAll('label');
+        if (!sec) return;
+        sec.querySelector('.s4-filter-facet-title').textContent = f.label;
+        if (f.type === 'range') { l[0].textContent = W('From'); l[1].textContent = W('To'); }
+        else if (f.type === 'tags') { l[0].textContent = f.placeholder || W('Any {name}', { name: f.label }); sec.querySelector('.s4-tag-input').dataset.noun = f.noun || W.low(f.label); }
+      });
+    },
     sorts: function () {
       if (this.opts.sorts) return this.opts.sorts;
       var t = this.target && this.target.c; if (!t) return [];
@@ -131,15 +153,16 @@
         var head = '<h3 class="s4-filter-facet-title" id="' + id + '-h">' + esc(f.label) + '</h3>';
         if (f.type === 'range') {
           return '<section class="s4-filter-facet" data-facet="' + esc(f.field) + '" aria-labelledby="' + id + '-h">' + head + '<div class="s4-filter-range">' +
-            '<div class="s4-text-field s4-number-field"><label for="' + id + '-min">From</label><input id="' + id + '-min" data-bound="min"' + (f.min != null ? ' data-min="' + f.min + '"' : '') + (f.max != null ? ' data-max="' + f.max + '"' : '') + (f.step ? ' data-step="' + f.step + '"' : '') + (f.grouping === false ? ' data-no-grouping' : '') + '></div>' +
-            '<div class="s4-text-field s4-number-field"><label for="' + id + '-max">To</label><input id="' + id + '-max" data-bound="max"' + (f.min != null ? ' data-min="' + f.min + '"' : '') + (f.max != null ? ' data-max="' + f.max + '"' : '') + (f.step ? ' data-step="' + f.step + '"' : '') + (f.grouping === false ? ' data-no-grouping' : '') + '></div></div></section>';
+            '<div class="s4-text-field s4-number-field"><label for="' + id + '-min"></label><input id="' + id + '-min" data-bound="min"' + (f.min != null ? ' data-min="' + f.min + '"' : '') + (f.max != null ? ' data-max="' + f.max + '"' : '') + (f.step ? ' data-step="' + f.step + '"' : '') + (f.grouping === false ? ' data-no-grouping' : '') + '></div>' +
+            '<div class="s4-text-field s4-number-field"><label for="' + id + '-max"></label><input id="' + id + '-max" data-bound="max"' + (f.min != null ? ' data-min="' + f.min + '"' : '') + (f.max != null ? ' data-max="' + f.max + '"' : '') + (f.step ? ' data-step="' + f.step + '"' : '') + (f.grouping === false ? ' data-no-grouping' : '') + '></div></div></section>';
         }
         if (f.type === 'tags') {
           var opts = self.values(f).map(function (v) { return '<option>' + esc(v) + '</option>'; }).join('');
-          return '<section class="s4-filter-facet" data-facet="' + esc(f.field) + '" aria-labelledby="' + id + '-h">' + head + '<div class="s4-text-field s4-tag-input" data-noun="' + esc(f.noun || f.label.toLowerCase()) + '"><label for="' + id + '-t">' + esc(f.placeholder || 'Any ' + f.label) + '</label><div class="s4-tag-input-row"><input id="' + id + '-t"></div><template>' + opts + '</template></div></section>';
+          return '<section class="s4-filter-facet" data-facet="' + esc(f.field) + '" aria-labelledby="' + id + '-h">' + head + '<div class="s4-text-field s4-tag-input" data-noun="' + esc(f.noun || self.W.low(f.label)) + '"><label for="' + id + '-t"></label><div class="s4-tag-input-row"><input id="' + id + '-t"></div><template>' + opts + '</template></div></section>';
         }
         return '<section class="s4-filter-facet" data-facet="' + esc(f.field) + '" aria-labelledby="' + id + '-h">' + head + '<ul class="s4-list s4-filter-options" aria-labelledby="' + id + '-h"></ul></section>';
       }).join('');
+      this.nameFacets();
       S4.init(host);
       host.addEventListener('change', function (e) {
         var box = e.target, sec = box.closest('[data-facet]'); if (!sec) return;
@@ -166,7 +189,7 @@
       if (f.values) return f.values;
       var seen = {}, out = [];
       this.rows().forEach(function (r) { var v = r[f.field]; if (v != null && v !== '' && !seen[v]) { seen[v] = 1; out.push(String(v)); } });
-      return out.sort(new Intl.Collator(undefined, { numeric: true }).compare);
+      return out.sort(S4.util.intl(this.el, 'Collator', { numeric: true }).compare);
     },
     openPanel: function (field) {
       if (!this.panel) return;
@@ -217,7 +240,7 @@
       var before = copy(this.state), self = this;
       this.state.f = {}; this.state.q = '';
       this.after();
-      if (Object.keys(clean(before).f).length) S4.snackbar({ text: 'Filters cleared', action: 'Undo', onAction: function () { self.state = before; self.after(); } });
+      if (Object.keys(clean(before).f).length) S4.snackbar({ text: this.W('Filters cleared'), el: this.el, undo: function () { self.state = before; self.after(); } });
     },
     drop: function (field, value, btn) {
       var v = this.state.f[field];
@@ -235,46 +258,46 @@
     label: function (f, v) { return f.format ? f.format(v) : v; },
     chips: function () {
       if (!this.activeEl) return;
-      var self = this, html = '';
-      if (this.state.q) html += '<span class="s4-chip" data-type="input"><span class="s4-icon" data-icon="search"></span>“' + esc(this.state.q) + '”<button class="s4-chip-remove" type="button" data-field="__q" aria-label="Remove search ' + esc(this.state.q) + '"><span class="s4-icon" data-icon="close"></span></button></span>';
+      var self = this, html = '', W = this.W;
+      if (this.state.q) html += '<span class="s4-chip" data-type="input"><span class="s4-icon" data-icon="search"></span>“' + esc(this.state.q) + '”<button class="s4-chip-remove" type="button" data-field="__q" aria-label="' + esc(W('Remove search {name}', { name: this.state.q })) + '"><span class="s4-icon" data-icon="close"></span></button></span>';
       this.facets.forEach(function (f) {
         var v = self.state.f[f.field];
-        if (Array.isArray(v)) v.forEach(function (x) { html += '<span class="s4-chip" data-type="input"><span class="s4-filter-chip-key">' + esc(f.label) + '</span>' + esc(self.label(f, x)) + '<button class="s4-chip-remove" type="button" data-field="' + esc(f.field) + '" data-value="' + esc(x) + '" aria-label="Remove ' + esc(f.label + ' ' + x) + '"><span class="s4-icon" data-icon="close"></span></button></span>'; });
+        if (Array.isArray(v)) v.forEach(function (x) { html += '<span class="s4-chip" data-type="input"><span class="s4-filter-chip-key">' + esc(f.label) + '</span>' + esc(self.label(f, x)) + '<button class="s4-chip-remove" type="button" data-field="' + esc(f.field) + '" data-value="' + esc(x) + '" aria-label="' + esc(W('Remove {name}', { name: f.label + ' ' + x })) + '"><span class="s4-icon" data-icon="close"></span></button></span>'; });
         else if (v && (v.min != null || v.max != null)) {
-          var text = v.min != null && v.max != null ? self.label(f, v.min) + '–' + self.label(f, v.max) : v.min != null ? 'From ' + self.label(f, v.min) : 'Up to ' + self.label(f, v.max);
-          html += '<span class="s4-chip" data-type="input"><span class="s4-filter-chip-key">' + esc(f.label) + '</span>' + esc(text) + '<button class="s4-chip-remove" type="button" data-field="' + esc(f.field) + '" aria-label="Remove ' + esc(f.label) + ' range"><span class="s4-icon" data-icon="close"></span></button></span>';
+          var text = v.min != null && v.max != null ? self.label(f, v.min) + '–' + self.label(f, v.max) : v.min != null ? W('From {value}', { value: String(self.label(f, v.min)) }) : W('Up to {value}', { value: String(self.label(f, v.max)) });
+          html += '<span class="s4-chip" data-type="input"><span class="s4-filter-chip-key">' + esc(f.label) + '</span>' + esc(text) + '<button class="s4-chip-remove" type="button" data-field="' + esc(f.field) + '" aria-label="' + esc(W('Remove {name} range', { name: f.label })) + '"><span class="s4-icon" data-icon="close"></span></button></span>';
         }
       });
-      if (html) html += '<button class="s4-button" data-variant="text" data-size="xs" type="button" data-filter-clear>Clear All</button>';
+      if (html) html += '<button class="s4-button" data-variant="text" data-size="xs" type="button" data-filter-clear>' + esc(W('Clear All')) + '</button>';
       this.activeEl.innerHTML = html;
       this.activeEl.hidden = !html;
       S4.init(this.activeEl);
       var badge = this.$('[data-filter-panel] .s4-badge'), n = Object.keys(clean(this.state).f).length;
-      if (badge) { badge.hidden = !n; S4.transition.roll(badge, n ? String(n) : ''); }
-      var pb = this.$('[data-filter-panel]'); if (pb) pb.setAttribute('aria-label', n ? 'All Filters, ' + n + ' active' : 'All Filters');
+      if (badge) { badge.hidden = !n; S4.transition.roll(badge, n ? W('{n}', { n: n }) : ''); }
+      var pb = this.$('[data-filter-panel]'); if (pb) pb.setAttribute('aria-label', n ? W('All Filters, {n} active', { n: n }) : W('All Filters'));
     },
     drawViews: function () {
       if (!this.viewsEl) return;
       var self = this;
       this.viewsEl.innerHTML = this.views.filter(function (v) { return !v.hidden; }).map(function (v) {
         var on = v.id === self.view;
-        return '<button class="s4-chip" data-type="filter" type="button" data-view="' + esc(v.id) + '" aria-pressed="' + on + '">' + esc(v.name) + (on && self.modified ? '<span class="s4-filter-modified" aria-label="changed"></span>' : '') + '</button>';
+        return '<button class="s4-chip" data-type="filter" type="button" data-view="' + esc(v.id) + '" aria-pressed="' + on + '">' + esc(v.name) + (on && self.modified ? '<span class="s4-filter-modified" aria-label="' + esc(self.W('changed')) + '"></span>' : '') + '</button>';
       }).join('');
       S4.init(this.viewsEl);
     },
     drawSort: function () {
-      var s = this.state.sort, self = this, list = this.sorts();
+      var s = this.state.sort, W = this.W, list = this.sorts();
       if (this.sortBtn) {
         var lab = s ? (list.filter(function (x) { return x.field === s.field; })[0] || { label: s.field }).label : null;
         var txt = this.sortBtn.querySelector('.s4-filter-sort-label') || this.sortBtn;
-        txt.textContent = lab ? lab : 'Sort';
-        this.sortBtn.setAttribute('aria-label', lab ? 'Sort: ' + lab + ', ' + s.dir : 'Sort');
+        txt.textContent = lab ? lab : W('Sort');
+        this.sortBtn.setAttribute('aria-label', lab ? W(s.dir === 'descending' ? 'Sort: {name}, descending' : 'Sort: {name}, ascending', { name: lab }) : W('Sort'));
         var ic = this.sortBtn.querySelector('.s4-icon'); if (ic) ic.toggleAttribute('data-descending', !!(s && s.dir === 'descending'));
       }
       if (this.sortMenu) {
-        this.sortMenu.innerHTML = '<div class="s4-menu-label">Sort By</div>' + list.map(function (x) { return '<button class="s4-menu-item" type="button" role="menuitemradio" value="' + esc(x.field) + '" aria-checked="' + !!(s && s.field === x.field) + '">' + esc(x.label) + '</button>'; }).join('') +
-          '<hr class="s4-menu-divider"><button class="s4-menu-item" type="button" role="menuitemradio" value="ascending" aria-checked="' + !!(s && s.dir === 'ascending') + '"' + (s ? '' : ' disabled') + '>Ascending</button><button class="s4-menu-item" type="button" role="menuitemradio" value="descending" aria-checked="' + !!(s && s.dir === 'descending') + '"' + (s ? '' : ' disabled') + '>Descending</button>' +
-          (s ? '<button class="s4-menu-item" type="button" value="none">Original Order</button>' : '');
+        this.sortMenu.innerHTML = '<div class="s4-menu-label">' + esc(W('Sort By')) + '</div>' + list.map(function (x) { return '<button class="s4-menu-item" type="button" role="menuitemradio" value="' + esc(x.field) + '" aria-checked="' + !!(s && s.field === x.field) + '">' + esc(x.label) + '</button>'; }).join('') +
+          '<hr class="s4-menu-divider"><button class="s4-menu-item" type="button" role="menuitemradio" value="ascending" aria-checked="' + !!(s && s.dir === 'ascending') + '"' + (s ? '' : ' disabled') + '>' + esc(W('Ascending')) + '</button><button class="s4-menu-item" type="button" role="menuitemradio" value="descending" aria-checked="' + !!(s && s.dir === 'descending') + '"' + (s ? '' : ' disabled') + '>' + esc(W('Descending')) + '</button>' +
+          (s ? '<button class="s4-menu-item" type="button" value="none">' + esc(W('Original Order')) + '</button>' : '');
         this.sortMenu.querySelectorAll('.s4-menu-item').forEach(function (i) { i.tabIndex = -1; });
       }
     },
@@ -289,7 +312,7 @@
         rows.forEach(function (r, i) { if (q[i] && self.test(r, f.field)) { var k = String(r[f.field]); n[k] = (n[k] || 0) + 1; } });
         ul.innerHTML = vals.map(function (v) {
           var on = chosen.indexOf(v) >= 0, c = n[v] || 0;
-          return '<li><label class="s4-list-item"' + (c || on ? '' : ' data-zero') + '><span class="s4-list-leading"><span class="s4-checkbox"><input type="checkbox" value="' + esc(v) + '"' + (on ? ' checked' : '') + '><span class="s4-checkbox-box"></span></span></span><span class="s4-list-content"><span class="s4-list-headline">' + esc(self.label(f, v)) + '</span></span><span class="s4-list-trailing"><span class="s4-filter-option-count">' + nf(c) + '</span></span></label></li>';
+          return '<li><label class="s4-list-item"' + (c || on ? '' : ' data-zero') + '><span class="s4-list-leading"><span class="s4-checkbox"><input type="checkbox" value="' + esc(v) + '"' + (on ? ' checked' : '') + '><span class="s4-checkbox-box"></span></span></span><span class="s4-list-content"><span class="s4-list-headline">' + esc(self.label(f, v)) + '</span></span><span class="s4-list-trailing"><span class="s4-filter-option-count">' + self.W('{n}', { n: c }) + '</span></span></label></li>';
         }).join('');
       });
     },
@@ -302,7 +325,7 @@
         if (f.type === 'range') {
           ['min', 'max'].forEach(function (b) {
             var inp = sec.querySelector('[data-bound="' + b + '"]'), val = v && v[b] != null ? String(v[b]) : '';
-            if (document.activeElement !== inp && inp.value.replace(/[^\d.\-]/g, '') !== val) inp.value = val;
+            if (document.activeElement !== inp && String(S4.numberField ? S4.numberField.value(inp.parentNode) ?? '' : inp.value) !== val) inp.value = val;
           });
         } else if (f.type === 'tags') {
           var tf = sec.querySelector('.s4-tag-input'), cur = S4.tagInput ? S4.tagInput.values(tf) : [];
@@ -310,13 +333,13 @@
         }
       });
       var done = this.panel && this.panel.querySelector('[data-filter-done]');
-      if (done && this.target) done.textContent = 'Show ' + nf(this.target.view.length) + ' ' + (this.target.view.length === 1 ? cap(this.noun) : cap(this.nouns));
+      if (done && this.target) { var W = this.W, n = this.target.view.length; done.textContent = this.nouns ? W('Show {n} {noun}', { n: n, noun: W.low('A') === 'a' ? cap(W.form(this.nouns, n)) : W.form(this.nouns, n) }) : W(['Show {n} Record', 'Show {n} Records'], { n: n }); }
     },
     announce: function () {
       if (!this.countEl || !this.target) return;
-      var self = this, n = this.target.view.length, total = this.target.rows.length;
+      var self = this, W = this.W, n = this.target.view.length, total = this.target.rows.length, o = { n: n, total: total, noun: this.nouns && W.form(this.nouns, total), by: total };
       clearTimeout(this.sayT);
-      var text = n === total ? nf(total) + ' ' + (total === 1 ? this.noun : this.nouns) : nf(n) + ' of ' + nf(total) + ' ' + this.nouns;
+      var text = n === total ? W(this.nouns ? '{n} {noun}' : ['{n} record', '{n} records'], o) : W(this.nouns ? '{n} of {total} {noun}' : '{n} of {total} records', o);
       /* the number on screen changes at once; screen readers hear it when typing pauses */
       this.countEl.setAttribute('aria-live', 'off'); S4.transition.roll(this.countEl, text);   /* it rolls (decision 0093) */
       this.sayT = setTimeout(function () { self.countEl.setAttribute('aria-live', 'polite'); self.countEl.textContent = ''; self.countEl.textContent = text; }, 450);
@@ -330,32 +353,32 @@
     summary: function () {
       var self = this, parts = [];
       if (this.state.q) parts.push('“' + this.state.q + '”');
-      this.facets.forEach(function (f) { var v = self.state.f[f.field]; if (Array.isArray(v) && v.length) parts.push(v.length > 2 ? v.length + ' ' + f.label : v.join(', ')); else if (v && !Array.isArray(v) && (v.min != null || v.max != null)) parts.push(f.label + ' ' + (v.min != null ? v.min : '') + '–' + (v.max != null ? v.max : '')); });
-      return parts.join(' · ').slice(0, 40) || 'My View';
+      this.facets.forEach(function (f) { var v = self.state.f[f.field]; if (Array.isArray(v) && v.length) parts.push(v.length > 2 ? self.W('{n} {name}', { n: v.length, name: f.label }) : v.join(', ')); else if (v && !Array.isArray(v) && (v.min != null || v.max != null)) parts.push(f.label + ' ' + (v.min != null ? v.min : '') + '–' + (v.max != null ? v.max : '')); });
+      return parts.join(' · ').slice(0, 40) || this.W('My View');
     },
     fillViewMenu: function () {
-      var v = this.viewOf(this.view), own = v && !v.builtin;
-      var item = function (val, label, icon, dis, color) { return '<button class="s4-menu-item" type="button" value="' + val + '"' + (dis ? ' disabled' : '') + (color ? ' data-color="' + color + '"' : '') + '><span class="s4-icon" data-icon="' + icon + '"></span>' + label + '</button>'; };
-      this.viewMenu.innerHTML = '<div class="s4-menu-label">Views</div>' + item('save', 'Save as New View', 'bookmark') + (own ? item('update', 'Update “' + esc(v.name) + '”', 'save', !this.modified) + item('rename', 'Rename View', 'edit') + '<hr class="s4-menu-divider">' + item('delete', 'Delete View', 'delete', false, 'error') : '');
+      var v = this.viewOf(this.view), W = this.W, own = v && !v.builtin;
+      var item = function (val, label, icon, dis, color) { return '<button class="s4-menu-item" type="button" value="' + val + '"' + (dis ? ' disabled' : '') + (color ? ' data-color="' + color + '"' : '') + '><span class="s4-icon" data-icon="' + icon + '"></span>' + esc(label) + '</button>'; };
+      this.viewMenu.innerHTML = '<div class="s4-menu-label">' + esc(W('Views')) + '</div>' + item('save', W('Save as New View'), 'bookmark') + (own ? item('update', W('Update “{name}”', { name: v.name }), 'save', !this.modified) + item('rename', W('Rename View'), 'edit') + '<hr class="s4-menu-divider">' + item('delete', W('Delete View'), 'delete', false, 'error') : '');
       S4.init(this.viewMenu);
       this.viewMenu.querySelectorAll('.s4-menu-item').forEach(function (i) { i.tabIndex = -1; });
     },
     viewAction: function (a) {
-      var self = this, v = this.viewOf(this.view);
+      var self = this, W = this.W, v = this.viewOf(this.view);
       if (a === 'save') {
         var nv = { id: 'v' + Date.now().toString(36), name: this.summary(), state: clean(this.state) };
         var prev = this.view;
         this.views.push(nv); this.view = nv.id; this.modified = false; this.save(); this.apply();
-        S4.snackbar({ text: 'View “' + nv.name + '” saved', action: 'Undo', onAction: function () { self.views = self.views.filter(function (x) { return x !== nv; }); self.view = prev; self.after(); self.save(); } });
+        S4.snackbar({ text: W('View “{name}” saved', { name: nv.name }), el: this.el, undo: function () { self.views = self.views.filter(function (x) { return x !== nv; }); self.view = prev; self.after(); self.save(); } });
         this.rename(nv.id);
       } else if (a === 'update' && v && !v.builtin) {
         var old = v.state; v.state = clean(this.state); this.modified = false; this.save(); this.apply();
-        S4.snackbar({ text: 'View “' + v.name + '” updated', action: 'Undo', onAction: function () { v.state = old; self.after(); self.save(); } });
+        S4.snackbar({ text: W('View “{name}” updated', { name: v.name }), el: this.el, undo: function () { v.state = old; self.after(); self.save(); } });
       } else if (a === 'rename' && v && !v.builtin) this.rename(v.id);
       else if (a === 'delete' && v && !v.builtin) {
         var at = this.views.indexOf(v);
         this.views.splice(at, 1); this.view = this.views[0].id; this.modified = !same(this.views[0].state, this.state); this.save(); this.apply();
-        S4.snackbar({ text: 'View “' + v.name + '” deleted', action: 'Undo', onAction: function () { self.views.splice(at, 0, v); self.view = v.id; self.modified = !same(v.state, self.state); self.save(); self.apply(); } });
+        S4.snackbar({ text: W('View “{name}” deleted', { name: v.name }), el: this.el, undo: function () { self.views.splice(at, 0, v); self.view = v.id; self.modified = !same(v.state, self.state); self.save(); self.apply(); } });
       }
     },
     /* rename in place: the name becomes a field where the chips are (never focused for you: tap it to type) */
@@ -364,7 +387,8 @@
       var box = this.el.querySelector('.s4-filter-rename');
       if (!box) {
         box = document.createElement('div'); box.className = 's4-filter-rename';
-        box.innerHTML = '<div class="s4-text-field"><label for="' + this.id + '-name">View Name</label><input id="' + this.id + '-name" maxlength="40" autocomplete="off"></div><button class="s4-button" type="button" data-variant="tonal" data-rename-done>Done</button>';
+        box.innerHTML = '<div class="s4-text-field"><label for="' + this.id + '-name"></label><input id="' + this.id + '-name" maxlength="40" autocomplete="off"></div><button class="s4-button" type="button" data-variant="tonal" data-rename-done></button>';
+        this.W.to(box.querySelector('label'), '', 'View Name'); this.W.to(box.querySelector('button'), '', 'Done');
         this.viewsEl.after(box); S4.init(box);
         var input = box.querySelector('input');
         var done = function () { var name = input.value.trim(); var w = self.viewOf(box.dataset.view); if (w && name) { w.name = name; self.save(); self.drawViews(); } box.hidden = true; var c = self.viewsEl.querySelector('[data-view="' + box.dataset.view + '"]'); if (c) c.focus(); };
