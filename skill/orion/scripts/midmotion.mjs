@@ -372,6 +372,13 @@ function before() {
        frame that takes longer than the fade (the heavy pages, on a slow runner) found it over, a title that seemed to change at once */
     new MutationObserver((l) => { if (window.__s4arm) for (const r of l) for (const n of r.addedNodes) if (n.nodeType === 1 && n.matches('.s4-swap, .s4-roll')) n.getAnimations({ subtree: true }).forEach((x) => { try { x.pause(); } catch (e) { /* gone */ } }); })
       .observe(document.documentElement, { childList: true, subtree: true });
+    /* and every transition as soon as the page has asked for it, before any frame (issue 227): a fade the grab above waits
+       for has run out when that first frame takes longer than the fade, in an engine that counts it from the press (the rail's
+       tree, 90ms, drawn whole in the "0%" picture) */
+    new MutationObserver(() => {
+      if (!window.__s4arm) return;
+      for (const a of document.getAnimations()) if (!window.__s4before.has(a) && a.transitionProperty && a.transitionProperty !== '--_s4-bar' && a.playState === 'running') { try { a.pause(); } catch (e) { /* gone */ } }
+    }).observe(document.documentElement, { attributes: true, childList: true, subtree: true });   /* hold at the press */
   }
   window.__s4arm = true;
 }
