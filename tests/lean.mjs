@@ -58,6 +58,8 @@ async function snapshot(page, url, full) {
     const now = await page.evaluate(() => `${document.documentElement.scrollHeight}x${document.documentElement.clientWidth}x${document.querySelector('main') ? document.querySelector('main').getBoundingClientRect().width : 0}`);
     same = now === last ? same + 1 : 0; last = now; await Q.quiet(page);
   }
+  /* a page that scrolled itself shows its scrollbar a moment, and the pill fades after it: read once it has */
+  await page.waitForFunction(() => !document.querySelector('[data-s4-scrolling]') && !document.getAnimations().some((a) => a.transitionProperty && a.playState === 'running'), null, { timeout: 5000 }).catch(() => {});
   const data = await page.evaluate(() => {
     const names = Object.keys(window.S4 || {}).sort();
     const els = [...document.querySelectorAll('body, body *')].filter((e) => !/^(SCRIPT|STYLE|LINK|META)$/.test(e.tagName));
