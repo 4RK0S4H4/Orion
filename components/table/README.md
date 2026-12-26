@@ -176,7 +176,7 @@ still works. They need `orion.cells.min.css` and `.js` (the full bundle has them
 | Attribute | What |
 |---|---|
 | `data-cells` | move from cell to cell, type to edit, refusals that stay on the cell, copy, paste and fill a block, one undo: the [cells README](../cells/) |
-| `data-dense` | rows 28 high, the header 32, 8 to each side of a cell, for a mouse. Every control still takes 24 pixels. On a touch screen the rows stay 52 |
+| `data-dense-rows` | rows 28 high, the header 32, 8 to each side of a cell, for a mouse. Every control still takes 24 pixels. On a touch screen the rows stay 52 |
 | `data-fit-columns` | columns of words are squeezed as far as their longest word, so the text goes on to a second line and no word is split; numbers, dates and drawn cells keep their width. What still does not fit folds by `data-priority`; then the table scrolls with the `data-primary` column held in place. While a column is out of sight "2 Columns Hidden" stands under the table and opens its Columns menu (the app's own, or one made for it) |
 
 A copied row has the columns folded to fit too, in every table; a copied block or range says how many hidden columns it leaves out.

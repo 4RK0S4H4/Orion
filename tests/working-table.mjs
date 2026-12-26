@@ -14,7 +14,9 @@
   10. S4.palette.source: results that come late, in any order, never flicker, never show what no longer matches, never move the pick;
   11. a view that fills the window (data-fill-view): the page does not scroll, its parts do; on a phone and in a low window it does;
   12. dense rows for a mouse, tall ones for a finger; columns that fit a narrow window with every word whole and the naming column in view.
+  14. copy and paste by the keys alone, as in Firefox and Safari;
   13. the README's list of methods, options and events is what the code has.
+   --browser=firefox|webkit runs the parts that need no DevTools protocol or touch: --only=1,2,3,4,9,10,14 (CI does).
    Usage: node tests/working-table.mjs [--only=<numbers>] [--shots=dir] */
 import { readFileSync, existsSync, statSync, mkdirSync } from 'node:fs';
 import { createServer } from 'node:http';
@@ -44,11 +46,11 @@ let fails = 0;
 const expect = (ok, what, got) => { console.log(`  ${ok ? 'ok' : 'FAIL'}  ${what}${ok ? '' : '  got: ' + String(JSON.stringify(got)).slice(0, 400)}`); if (!ok) fails++; };
 const same = (a, b, what) => expect(JSON.stringify(a) === JSON.stringify(b), what, a);
 
-const browser = await pw.chromium.launch();
+const engine = typeof args.browser === 'string' ? args.browser : 'chromium', browser = await pw[engine].launch();
 const errs = [];
 async function open(o = {}) {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce', ...o.ctx });
-  await ctx.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: ORIGIN });
+  if (engine === 'chromium') await ctx.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: ORIGIN });
   const p = await ctx.newPage(); p.setDefaultTimeout(8000); p.on('pageerror', (e) => { errs.push(e.message); console.log('  page error: ' + e.stack.split('\n').slice(0, 4).join(' | ')); }); p.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });
   await Q.arm(p); await p.goto(o.url || REF); await Q.ready(p);
   await p.evaluate(() => { window.log = []; document.addEventListener('s4-change', (e) => { const d = e.detail; if (d.type === 'edit') log.push({ why: d.why, n: d.changes.length, id: d.id, field: d.field, value: d.value, previous: d.previous, undo: !!d.undo }); }); });
@@ -392,11 +394,11 @@ if (want(12)) {
   const look = (p) => p.evaluate(() => { const tr = document.querySelector('#t tbody tr[data-n="1"]'), w = document.querySelector('.s4-table-wrap'), h = (e) => e.getBoundingClientRect().height, box = tr.querySelector('.s4-checkbox').getBoundingClientRect(); return { row: h(tr), head: h(document.querySelector('#t thead tr')), box: [box.width, box.height], over: w.scrollWidth - w.clientWidth, shown: t.c.visible().map((c) => c.field).join(), is: Object.fromEntries(t.c.visible().map((c) => [c.field, c.is])), pin: t.c.col('name').pin }; });
   /* a word split over two lines, or cut: each word of every cell drawn is on one line and inside its cell */
   const split = (p) => p.evaluate(() => { const out = []; document.querySelectorAll('#t :is(tbody tr[data-n], thead tr) > :is(td, th)').forEach((td) => { const w = document.createTreeWalker(td, 4), c = td.getBoundingClientRect(); for (let n; (n = w.nextNode());) for (const m of n.nodeValue.matchAll(/\S+/g)) { const g = document.createRange(); g.setStart(n, m.index); g.setEnd(n, m.index + m[0].length); const q = [...g.getClientRects()]; if (q.length > 1 && q[0].top !== q[q.length - 1].top || q.length && q[0].right > c.right + 1) out.push(m[0]); } }); return [...new Set(out)]; });
-  let p = await page('data-dense data-cells', 1280), r = await look(p); expect(Math.abs(r.row - 28) <= 1 && r.head <= 34, 'dense: a row is 28 tall and the header 32', r); expect(r.box[0] >= 24 && r.box[1] >= 24, 'and its checkbox still takes 24 pixels', r.box); if (args.shots) await p.screenshot({ path: join(args.shots, 'dense.png') });
+  let p = await page('data-dense-rows data-cells', 1280), r = await look(p); expect(Math.abs(r.row - 28) <= 1 && r.head <= 34, 'dense: a row is 28 tall and the header 32', r); expect(r.box[0] >= 24 && r.box[1] >= 24, 'and its checkbox still takes 24 pixels', r.box); if (args.shots) await p.screenshot({ path: join(args.shots, 'dense.png') });
   await p.locator('#t tbody tr[data-n="2"] td').nth(2).click(); await p.keyboard.type('Dry'); await Q.quiet(p); expect(Math.abs((await p.evaluate(() => document.querySelector('#t tbody tr[data-n="2"]').getBoundingClientRect().height)) - 28) <= 1, 'typing in one does not make it taller'); await p.context().close();
-  p = await page('data-dense', 1280, { hasTouch: true, isMobile: true }); r = await look(p); expect(r.row >= 48, 'for a finger the rows stay tall', r); await p.context().close();
-  p = await page('', 1280); r = await look(p); same([r.row, r.head], [52, 56], 'without data-dense: 52 and 56'); const plain = r.is; await p.context().close();
-  for (const dense of ['', ' data-dense']) for (const width of [1280, 900, 760, 640]) {
+  p = await page('data-dense-rows', 1280, { hasTouch: true, isMobile: true }); r = await look(p); expect(r.row >= 48, 'for a finger the rows stay tall', r); await p.context().close();
+  p = await page('', 1280); r = await look(p); same([r.row, r.head], [52, 56], 'without data-dense-rows: 52 and 56'); const plain = r.is; await p.context().close();
+  for (const dense of ['', ' data-dense-rows']) for (const width of [1280, 900, 760, 640]) {
     p = await page('data-fit-columns data-cells' + dense, width); r = await look(p); const s = await split(p);
     expect(!s.length && r.shown.includes('name') && r.shown.includes('note') && (r.over <= 1 || r.pin === 'start'), `fit${dense}, ${width} wide: ${r.shown.split(',').length} columns, no word split or cut, the naming column in view${r.over > 1 ? ' and pinned' : ''}`, { s, r });
     if (args.shots) await p.screenshot({ path: join(args.shots, `fit${dense.trim()}-${width}.png`) });
@@ -422,6 +424,14 @@ if (want(12)) {
   p = await page('data-fit-columns', 640); await p.setViewportSize({ width: 1600, height: 800 }); await p.waitForFunction(() => t.c.visible().length === 7).catch(() => {}); await Q.quiet(p); r = await look(p); same([r.shown.split(',').length, r.pin, r.is.note === plain.note], [7, '', true], 'with room again every column is back at its own width, and nothing is pinned'); await p.context().close();
 }
 
+if (want(14)) {
+  console.log('14. a block through the system clipboard, by the keys alone (no clipboard permission, as in Firefox and Safari)');
+  const p = await open(); await p.evaluate(() => document.querySelector('main').insertAdjacentHTML('beforeend', '<textarea id="ta" aria-label="Notes"></textarea>'));
+  await p.fill('#ta', 'Ash\tKiln 2\nIron\tKiln 3'); await p.focus('#ta'); await keys(p, 'Control+a', 'Control+c'); await at(p, 0, 'glaze').click(); await keys(p, 'Control+v');
+  same(await p.evaluate(() => [0, 1].map((i) => [pieces.rows[i].glaze, pieces.rows[i].kiln])), [['Ash', 'Kiln 2'], ['Iron', 'Kiln 3']], 'Ctrl+V on a cell pastes the block');
+  await at(p, 0, 'glaze').click(); await keys(p, 'Shift+ArrowRight', 'Shift+ArrowDown', 'Control+c'); await p.fill('#ta', ''); await p.focus('#ta'); await keys(p, 'Control+v');
+  same((await p.inputValue('#ta')).trim(), 'Ash\tKiln 2\nIron\tKiln 3', 'and Ctrl+C on a block copies it'); await p.context().close();
+}
 if (want(13)) {
   console.log('13. the table’s one list of methods, options and events');
   const { tableProblems, tableDocs, treeReader } = await import('../scripts/api.mjs'), r = treeReader(), README = r.read('components/table/README.md');

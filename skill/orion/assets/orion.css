@@ -7623,14 +7623,14 @@
   /* columns that fit (data-fit-columns): words on two or three lines keep clear of the rows above and below */
   .s4-table[data-fit-columns] tbody td { padding-block: var(--s4-space-1); }
 
-  /* ---------- dense rows for a mouse (data-dense): 28 high, 8 to each side. A finger keeps the tall ones ---------- */
+  /* ---------- dense rows for a mouse (data-dense-rows): 28 high, 8 to each side. A finger keeps the tall ones ---------- */
   @media (pointer: fine) {
-    .s4-table[data-dense] { --s4-size-table-row: calc(var(--s4-space-6) + var(--s4-space-1)); --s4-size-table-header: var(--s4-space-8); --s4-size-icon-button: var(--s4-space-6); --s4-size-touch-target: var(--s4-space-6); --s4-size-button-small: var(--s4-space-6); }
-    .s4-table:where([data-dense]) :is(th, td) { padding-inline: var(--s4-space-2); }
-    .s4-table[data-dense] .s4-table-input { min-block-size: var(--s4-space-6); border-radius: var(--md-sys-shape-corner-small); }
-    .s4-table[data-dense] .s4-cell-input { padding-inline: var(--s4-space-2); }
-    .s4-table[data-dense] .s4-table-grip { inline-size: var(--s4-space-2); }
-    .s4-table[data-dense] .s4-table-grip::before { inset-block: var(--s4-space-2); }
+    .s4-table[data-dense-rows] { --s4-size-table-row: calc(var(--s4-space-6) + var(--s4-space-1)); --s4-size-table-header: var(--s4-space-8); --s4-size-icon-button: var(--s4-space-6); --s4-size-touch-target: var(--s4-space-6); --s4-size-button-small: var(--s4-space-6); }
+    .s4-table:where([data-dense-rows]) :is(th, td) { padding-inline: var(--s4-space-2); }
+    .s4-table[data-dense-rows] .s4-table-input { min-block-size: var(--s4-space-6); border-radius: var(--md-sys-shape-corner-small); }
+    .s4-table[data-dense-rows] .s4-cell-input { padding-inline: var(--s4-space-2); }
+    .s4-table[data-dense-rows] .s4-table-grip { inline-size: var(--s4-space-2); }
+    .s4-table[data-dense-rows] .s4-table-grip::before { inset-block: var(--s4-space-2); }
   }
 
   @media (forced-colors: active) {
@@ -13472,6 +13472,7 @@
   .s4-palette { --_nest: calc(var(--s4-shape-dialog) - var(--s4-space-2)); }
   .s4-palette-search { flex: none; border-radius: var(--_nest); }
   .s4-palette-list .s4-list-item { --_radius: var(--_nest); border-radius: var(--_nest); cursor: pointer; }
+  .s4-palette-list[data-s4-still] .s4-list-item { transition: none; }
   .s4-palette-list { flex: 1 1 auto; min-block-size: 0; overflow-y: auto; overscroll-behavior: contain; margin: 0; }
   .s4-palette-noicon { inline-size: var(--s4-size-icon); flex: none; }
   .s4-palette-empty { margin: 0; padding: var(--s4-space-6) var(--s4-space-4); text-align: center; color: var(--md-sys-color-on-surface-variant); }

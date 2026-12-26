@@ -938,7 +938,7 @@ Do, then offer Undo, instead of "Are you sure?".
 - A block of cells wears the strong neutral of a picked row, 1.8:1 or more from the row in every scheme, words 7:1 (4.5:1 on a picked row). [0124, 0146]
 - A paste that will not all fit, or has values that are refused, asks before it writes; the question stands beside the block, never over it. Paste
   and fill are one undo step each, and fill has a key and a button as well as the handle (8 to look at, 24 to take). [0146]
-- `data-dense`: rows 28 high for a mouse only; every control still takes 24. It is not a density dial. [0146]
+- `data-dense-rows`: rows 28 high for a mouse only; every control still takes 24. It is not a density dial. [0146]
 - `data-fit-columns`: text columns squeeze to their longest word, then fold by priority, then the table scrolls with the `data-primary` column in place.
   **A column out of sight always says so** ("2 Columns Hidden", which opens the Columns menu); a copied row has its folded columns, and a copied block or range says how many hidden ones
   it leaves out. [0146]

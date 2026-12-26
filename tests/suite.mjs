@@ -952,7 +952,9 @@ async function use(page, add, phone) {
         if (await page.evaluate(() => document.activeElement.hasAttribute('data-kt-head') || !document.activeElement.closest('thead'))) add('data table: Right did not move along the header');
         if (await t.evaluate((x) => [...x.tHead.querySelectorAll('button, input, .s4-table-grip')].filter((b) => b.tabIndex === 0).length !== 1)) add('data table: moving along the header left more than one Tab stop');
         await page.keyboard.press('ArrowDown');
-        if (await page.evaluate(() => !document.activeElement.matches('tbody tr[data-n]'))) add('data table: Down from the header did not go to the current row');
+        /* the current row, or in a table worked in cell by cell (data-cells, decision 0146) the current cell of it */
+        const onRow = (n = '') => page.evaluate((n) => { const a = document.activeElement, tr = a.closest('tbody tr[data-n]'); return !!tr && (!n || tr.dataset.n === n) && (a === tr || !!a.closest('table[data-cells]')); }, n);
+        if (!(await onRow())) add('data table: Down from the header did not go to the current row');
         else {
           await t.evaluate((x) => x._s4data.go(0));
           await page.keyboard.press('End');
@@ -960,7 +962,7 @@ async function use(page, add, phone) {
           if (end.body || !end.inRow) add('data table: End in a row left the row' + (end.body ? ' (focus on <body>)' : ''));
           else if (end.row && await t.evaluate((x) => x.querySelectorAll('tbody tr[data-n="0"] button, tbody tr[data-n="0"] input').length)) add('data table: End did not move to the end of the row');
           await page.keyboard.press('Home');
-          if (await page.evaluate(() => !document.activeElement.matches('tbody tr[data-n="0"]'))) add('data table: Home did not return to the start of the row');
+          if (!(await onRow('0'))) add('data table: Home did not return to the start of the row');
           await page.keyboard.press('ArrowUp');
           if (await page.evaluate(() => !document.activeElement.closest('thead'))) add('data table: Up from the first row did not go to the header');
           /* Tab leaves the table for the next control, never <body>; Shift+Tab from the body reaches the header in one step */
@@ -1561,7 +1563,8 @@ const SEL_KIT = `window.__qs = (() => {
   const vis = (e) => e.getClientRects().length && !e.closest('[hidden], dialog:not([open])');
   const kind = (c) => c.matches('table.s4-table') ? 'table' : c.matches('.s4-tree') ? 'tree' : c.matches('[role="listbox"]') ? 'listbox' : 'direct';
   const find = () => [...document.querySelectorAll('table.s4-table, .s4-tree[aria-multiselectable="true"], [role="listbox"][aria-multiselectable="true"], [data-selectable]')]
-    .filter((c) => (!c.matches('table.s4-table') || c.querySelector('thead [data-check]')) && !c.closest('.s4-combobox-menu'));   /* a combobox's popup: typing and Enter pick */
+    .filter((c) => (!c.matches('table.s4-table') || (c.querySelector('thead [data-check]') && !c.matches('[data-cells]')))   /* data-cells: a click and Shift pick cells there, rows by their checkbox (decision 0146; tests/working-table.mjs parts 1, 5 and 6) */
+      && !c.closest('.s4-combobox-menu'));   /* a combobox's popup: typing and Enter pick */
   const items = (c) => { const k = kind(c);
     if (k === 'table') return [...c.tBodies[0].rows].filter((r) => r.querySelector(':scope > [data-check] input[type="checkbox"]') && vis(r));
     if (k === 'tree') return [...c.querySelectorAll('.s4-tree-item')].filter((x) => vis(x));

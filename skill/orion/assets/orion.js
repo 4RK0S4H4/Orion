@@ -5559,8 +5559,8 @@ S4.register('accordion', '.s4-accordion', function (acc) {
       this.cols.forEach(function (c) { if (c.width) o.widths[c.field] = Math.round(c.width); if (c.hidden) o.hidden.push(c.field); if (c.keep) o.keep.push(c.field); if (c.kind === 'field') o.pins[c.field] = c.held ? '' : c.pin; });
       store(this.key, o);
     },
-    /* dense rows for a mouse (data-dense, decision 0146): 8 to each side of a cell instead of 16 */
-    slim: function () { return this.table.hasAttribute('data-dense') && window.matchMedia && matchMedia('(pointer: fine)').matches ? 16 : 0; },
+    /* dense rows for a mouse (data-dense-rows, decision 0146): 8 to each side of a cell instead of 16 */
+    slim: function () { return this.table.hasAttribute('data-dense-rows') && window.matchMedia && matchMedia('(pointer: fine)').matches ? 16 : 0; },
     min: function (c) { return c.kind === 'field' ? Math.max(64, textWidth([c.label], c.th) * 0.5 + 48) - this.slim() : 0; },
     layout: function () { this.look()(); },
     /* measure the widths the browser chose once, then hold them: table-layout fixed from here on. Reads first, returns the
@@ -12229,7 +12229,7 @@ S4.register('banner', '.s4-banner [data-dismiss]', function (btn) {
    pressed goes into the box anyway.
    Motion: Pop. */
 (function () {
-  var S4 = window.S4, esc = S4.commands._esc, dlg, input, list, empty, shown = [], active = -1, sources = [], turn = 0, rowOf = new Map(), n = 0, NONE = 'No matches. Try another word.', LOOK = 'Looking…';
+  var S4 = window.S4, esc = S4.commands._esc, dlg, input, list, empty, shown = [], active = -1, sources = [], rowOf = new Map(), n = 0, NONE = 'No matches. Try another word.', LOOK = 'Looking…';
   function text(el) { return (el.getAttribute('aria-label') || el.textContent || '').replace(/\s+/g, ' ').trim(); }
   function iconOf(el) { var i = el.querySelector('.s4-icon[data-icon]'); return i ? i.dataset.icon : ''; }
   function build() {
@@ -12238,16 +12238,16 @@ S4.register('banner', '.s4-banner [data-dismiss]', function (btn) {
     dlg.innerHTML = '<div class="s4-search s4-palette-search" role="search"><span class="s4-icon" data-icon="search"></span>' +
       '<input class="s4-search-input" type="search" placeholder="Search or Run a Command" aria-label="Search or run a command" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="true" aria-controls="s4-palette-list"></div>' +
       '<ul class="s4-list s4-palette-list" id="s4-palette-list" role="listbox" aria-label="Commands"></ul>' +
-      '<p class="s4-palette-empty s4-body-medium" role="status" hidden>' + NONE + '</p>';
+      '<p class="s4-palette-empty s4-body-medium" role="status" hidden></p>';
     document.body.appendChild(dlg);
     input = dlg.querySelector('input'); list = dlg.querySelector('ul'); empty = dlg.querySelector('.s4-palette-empty');
-    input.addEventListener('input', function () { ask(input.value); });
-    input.addEventListener('search', function () { ask(input.value); });   /* the field's own clear (Escape, the cross) fires no input event: the list follows the box (decision 0076) */
+    input.addEventListener('input', ask);
+    input.addEventListener('search', ask);   /* the field's own clear (Escape, the cross) fires no input event: the list follows the box (decision 0076) */
     dlg.addEventListener('keydown', function (e) {
       if (e.key === 'ArrowDown') { e.preventDefault(); move(1); }
       else if (e.key === 'ArrowUp') { e.preventDefault(); move(-1); }
       /* the first Escape clears the box and the list with it (the search field may have cleared the box already and said so by consuming the key); the next one closes */
-      else if (e.key === 'Escape' && (input.value || e.defaultPrevented)) { e.preventDefault(); input.value = ''; ask(''); }
+      else if (e.key === 'Escape' && (input.value || e.defaultPrevented)) { e.preventDefault(); input.value = ''; ask(); }
       else if (e.key === 'PageDown' || e.key === 'PageUp') { e.preventDefault(); if (shown[0]) mark(Math.max(0, Math.min(shown.length - 1, active + (e.key === 'PageDown' ? 8 : -8)))); }
       else if ((e.key === 'Home' || e.key === 'End') && (document.activeElement !== input || !input.value)) { e.preventDefault(); if (shown[0]) mark(e.key === 'Home' ? 0 : shown.length - 1); }   /* in a typed query they move the caret */
       else if (e.key === 'Enter') {
@@ -12259,7 +12259,7 @@ S4.register('banner', '.s4-banner [data-dismiss]', function (btn) {
     });
     var on = function (type, fn) { list.addEventListener(type, function (e) { var li = e.target.closest('[data-i]'); if (li) fn(+li.dataset.i); }); };
     on('click', function (i) { run(shown[i]); }); on('pointermove', function (i) { if (i !== active) mark(i, false); });
-    dlg.addEventListener('s4-close', function () { input.value = ''; turn++; sources.forEach(stop); });
+    dlg.addEventListener('s4-close', function () { input.value = ''; sources.forEach(stop); });
   }
   /* everything that can be run right now */
   function commands() {
@@ -12275,7 +12275,7 @@ S4.register('banner', '.s4-banner [data-dismiss]', function (btn) {
     /* one row per thing: a destination that a command already opens ("Settings", mod+comma) is not listed twice */
     var have = {}; out.forEach(function (c) { have[c.label.toLowerCase()] = true; });
     if (nav) nav.querySelectorAll('.s4-nav-item').forEach(function (a) {
-      var label = a.querySelector('.s4-nav-label'), name = label ? label.textContent.trim() : text(a);
+      var name = text(a.querySelector('.s4-nav-label') || a);
       if (have[name.toLowerCase()] || have[('go to ' + name).toLowerCase()]) return;
       out.push({ label: 'Go to ' + name, group: 'Go To', icon: iconOf(a), el: a });
     });
@@ -12285,41 +12285,41 @@ S4.register('banner', '.s4-banner [data-dismiss]', function (btn) {
     }
     return out;
   }
-  function wordsOf(q) { return String(q || '').toLowerCase().split(/\s+/).filter(Boolean); }
+  function wordsOf(q) { return q.toLowerCase().split(/\s+/).filter(Boolean); }
   function matches(c, words) { var hay = [c.label, c.group, c.keywords, c.detail].join(' ').toLowerCase(); return words.every(function (w) { return hay.indexOf(w) >= 0; }); }
   /* ---------- the app's own results ---------- */
   function busy() { return sources.some(function (s) { return s.busy; }); }
   function stop(s) { clearTimeout(s.timer); if (s.ctl) s.ctl.abort(); s.busy = s.late = s.failed = false; s.items = []; }
-  function ask(q) {
-    var t = ++turn, words = wordsOf(q); q = String(q || '').trim();
+  function ask() {
+    var q = input.value.trim(), words = wordsOf(q);
     sources.forEach(function (s) {
       var kept = s.items.filter(function (c) { return words.length && matches(c, words); });
       stop(s); if (q.length < s.min) return;
-      s.items = kept; s.busy = true;
-      s.timer = setTimeout(function () { s.late = true; render(q, true); }, s.wait + 400);
-      var go = function () { if (t === turn) return s.find(q, (s.ctl = new AbortController()).signal); }, take = function (items) { if (t !== turn) return; stop(s); s.items = (items || []).slice(0, s.limit); };
-      new Promise(function (ok) { if (q && s.wait) setTimeout(ok, s.wait); else ok(); }).then(go).then(take, function (e) { take(); if (t === turn) { s.failed = true; console.error(e); } }).then(function () {
-        if (t !== turn) return; render(q, true);
-        if (shown[0] && !busy()) S4.util.say(shown.length + (shown[1] ? ' results' : ' result'));
-      });
+      s.items = kept; s.busy = true; var no = (s.ctl = new AbortController()).signal;
+      s.timer = setTimeout(function () { s.late = true; render(true); }, s.wait + 400);
+      var done = function (items, e) {
+        if (no.aborted) return;   /* an answer to older words */
+        stop(s); s.items = (items || []).slice(0, s.limit); if (e) { s.failed = true; console.error(e); }
+        render(true); if (shown[0] && !busy()) S4.util.say(shown.length + (shown[1] ? ' results' : ' result'));
+      };
+      new Promise(function (ok) { if (q && s.wait) setTimeout(ok, s.wait); else ok(); }).then(function () { if (!no.aborted) return s.find(q, no); }).then(done, function (e) { done(0, e || 1); });
     });
-    render(q);
+    render();
   }
-  function render(q, late) {
-    var words = wordsOf(q), first = function (c) { return c.label.toLowerCase().startsWith(words[0]); }, was = late && shown[active] && shown[active].key;
+  function render(late) {
+    var words = wordsOf(input.value), first = function (c) { return c.label.toLowerCase().startsWith(words[0]); }, was = late && shown[active] && shown[active].key, slow;
     shown = commands().filter(function (c) { return matches(c, words); });
     if (words.length) shown.sort(function (a, b) { return first(b) - first(a); });
     shown.forEach(function (c) { c.key = 'c' + (c.id || c.group + c.label); c.group = words.length ? '' : c.group; });
-    var slow;
     sources.forEach(function (s) {
       s.items.forEach(function (c) { shown.push(Object.assign({}, c, { key: s.id + '\n' + (c.id || c.label), group: s.group, run: function () { (c.run || s.run)(c); } })); });
       if (s.failed) shown.push({ key: s.id + '\nfailed', group: s.group, label: 'Try Again', detail: 'Couldn’t look in ' + s.group, icon: 'refresh', stay: true });
-      if (s.late) slow = true;
+      slow = slow || s.late;
     });
-    var next = new Map(), at = list.firstChild, group = '', drop = function () { var x = at; at = x.nextSibling; x.remove(); }, put = function (key, html, head) {
+    var next = new Map(), at = list.firstChild, group, drop = function () { var x = at; at = x.nextSibling; x.remove(); }, put = function (key, html, head) {
       while (next.has(key)) key += ' ';
       var li = rowOf.get(key);   /* the same thing reading the same keeps its element: nothing flickers and a click lands on what was under it */
-      if (!li || li._s4html !== html) { li = document.createElement('li'); li.className = head ? 's4-list-subheader' : ''; li.setAttribute('role', 'none'); li.innerHTML = li._s4html = html; }
+      if (!li || li._s4html !== html) { li = document.createElement('li'); if (head) li.className = 's4-list-subheader'; li.setAttribute('role', 'none'); li.innerHTML = li._s4html = html; }
       if (li.parentNode) while (at !== li) drop();
       next.set(key, li); if (li === at) at = at.nextSibling; else list.insertBefore(li, at);
       return li;
@@ -12335,18 +12335,18 @@ S4.register('banner', '.s4-banner [data-dismiss]', function (btn) {
     });
     if (slow) put(LOOK, LOOK, true);
     while (at) drop(); rowOf = next;
-    list.hidden = !next.size; empty.hidden = !!next.size; empty.textContent = busy() ? LOOK : NONE; input.removeAttribute('aria-invalid');
+    empty.hidden = !(list.hidden = !next.size); empty.textContent = busy() ? LOOK : NONE; input.removeAttribute('aria-invalid');
     S4.init(list);
-    mark(Math.max(0, shown.findIndex(function (c) { return c.key === was; })), false);
+    mark(Math.max(0, shown.findIndex(function (c) { return c.key === was; })), false, true);
   }
-  function mark(i, scroll) {
-    active = i; var cur;
-    list.querySelectorAll('[data-i]').forEach(function (o) { var on = +o.dataset.i === i; if (on) cur = o; if ((o.getAttribute('aria-selected') === 'true') !== on) o.setAttribute('aria-selected', on); });
+  function mark(i, scroll, still) {
+    active = i; var cur; list.toggleAttribute('data-s4-still', !!still);   /* typing is instant: the pick fades only when it is moved */
+    list.querySelectorAll('[data-i]').forEach(function (o) { var on = +o.dataset.i === i; o.setAttribute('aria-selected', on); if (on) cur = o; });
     input.setAttribute('aria-activedescendant', cur ? cur.id : ''); if (cur && scroll !== false) cur.scrollIntoView({ block: 'nearest' });
   }
   function move(d) { if (shown[0]) mark((active + d + shown.length) % shown.length); }
   function run(c) {
-    if (c.stay) return ask(input.value);
+    if (c.stay) return ask();
     close().then(function () {
       if (!c.registered) S4.util.emit(document, 's4-command', { command: c });   /* registered commands announce themselves */
       if (c.registered) S4.commands.run(c.id, { source: 'palette' }); else if (c.run) c.run(); else if (c.el) c.el.click();
@@ -12354,7 +12354,7 @@ S4.register('banner', '.s4-banner [data-dismiss]', function (btn) {
   }
   function open(opts) {
     build(); if (dlg.open) return;
-    ask('');
+    ask();
     /* you opened it by typing, or by pressing its search button: the cursor goes into the box. Still in the click's own
        turn, so a phone brings its keyboard up (it only does for a focus inside the person's gesture) */
     S4.dialog.open(dlg, { from: opts && opts.from, focus: opts && (opts.keyboard || opts.search) && input });
@@ -12363,7 +12363,7 @@ S4.register('banner', '.s4-banner [data-dismiss]', function (btn) {
   S4.palette = {
     open: open, close: close, commands: commands,
     register: function (cmds) { return S4.commands.add(cmds || []); },
-    source: function (s) { sources = sources.filter(function (x) { return x.id !== s.id || stop(x); }); if (s.find) sources.push(Object.assign({ min: 1, wait: 120, limit: 8, items: [] }, s)); if (dlg && dlg.open) ask(input.value); },
+    source: function (s) { sources = sources.filter(function (x) { return x.id !== s.id || stop(x); }); if (s.find) sources.push(Object.assign({ min: 1, wait: 120, limit: 8, items: [] }, s)); if (dlg && dlg.open) ask(); },
     clear: function () { S4.commands.list().forEach(function (c) { S4.commands.remove(c.id); }); }
   };
 

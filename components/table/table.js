@@ -219,8 +219,8 @@
       this.cols.forEach(function (c) { if (c.width) o.widths[c.field] = Math.round(c.width); if (c.hidden) o.hidden.push(c.field); if (c.keep) o.keep.push(c.field); if (c.kind === 'field') o.pins[c.field] = c.held ? '' : c.pin; });
       store(this.key, o);
     },
-    /* dense rows for a mouse (data-dense, decision 0146): 8 to each side of a cell instead of 16 */
-    slim: function () { return this.table.hasAttribute('data-dense') && window.matchMedia && matchMedia('(pointer: fine)').matches ? 16 : 0; },
+    /* dense rows for a mouse (data-dense-rows, decision 0146): 8 to each side of a cell instead of 16 */
+    slim: function () { return this.table.hasAttribute('data-dense-rows') && window.matchMedia && matchMedia('(pointer: fine)').matches ? 16 : 0; },
     min: function (c) { return c.kind === 'field' ? Math.max(64, textWidth([c.label], c.th) * 0.5 + 48) - this.slim() : 0; },
     layout: function () { this.look()(); },
     /* measure the widths the browser chose once, then hold them: table-layout fixed from here on. Reads first, returns the

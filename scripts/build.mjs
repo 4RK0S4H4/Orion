@@ -142,7 +142,7 @@ const PACK_ATTRS = {
   direct: ['data-reorder', 'data-selectable', 'data-swipe', 'data-select-item', 'data-lane-add'],
   inputs: ['data-fallback'],
   sitekit: ['data-site-panel'],
-  cells: ['data-cells'],
+  cells: ['data-cells', 'data-dense-rows', 'data-fit-columns'],
   copy: ['data-copy', 'data-copy-all', 'data-copy-cells', 'data-copy-range', 'data-copy-rows', 'data-copy-selection', 'data-copy-new', 'data-generate'],
   fit: ['data-adapt', 'data-wide-only'],
   imagecolor: ['data-image-pick'],
@@ -612,7 +612,7 @@ if (appSize.core[1] > APP_BUDGET.core.js) problems.push(`app core over budget: j
 const appFontKb = binaries['components/assets/inter-app.woff2'].length / 1024;
 if (appFontKb > APP_BUDGET.font) problems.push(`app font over budget: ${appFontKb.toFixed(1)} KB > ${APP_BUDGET.font} KB`);
 const packSizes = {};
-for (const pk of Object.keys(PACKS)) { packSizes[pk] = gz(packFiles[pk].css) + gz(packFiles[pk].js); if (packSizes[pk] > APP_BUDGET.packs[pk]) problems.push(`${pk} pack over budget: ${packSizes[pk].toFixed(3)} KB > ${APP_BUDGET.packs[pk]} KB`); }
+for (const pk of Object.keys(PACKS)) { packSizes[pk] = gz(packFiles[pk].css) + gz(packFiles[pk].js); if (packSizes[pk] > APP_BUDGET.packs[pk]) problems.push(`${pk} pack over budget: ${packSizes[pk].toFixed(1)} KB > ${APP_BUDGET.packs[pk]} KB`); }
 if (appSize.full[0] > FULL_BUDGET.css || appSize.full[1] > FULL_BUDGET.js) problems.push(`full bundle over budget: ${appSize.full[0].toFixed(1)} KB css / ${appSize.full[1].toFixed(1)} KB js > ${FULL_BUDGET.css}/${FULL_BUDGET.js} (${Math.ceil(Math.max(0, appSize.full[0] - FULL_BUDGET.css) * 1024)} css and ${Math.ceil(Math.max(0, appSize.full[1] - FULL_BUDGET.js) * 1024)} js bytes over)`);
 for (const [pg, n] of Object.entries(leanSizes)) if (n > APP_BUDGET.leanTemplate) problems.push(`${pg}: lean page total ${n.toFixed(1)} KB > ${APP_BUDGET.leanTemplate} KB`);
 if (leanPages.filter((p) => p.startsWith('templates/')).length < 8) problems.push(`lean bundle: only ${leanPages.length} templates use it (expected the app templates)`);

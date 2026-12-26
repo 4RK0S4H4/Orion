@@ -28,7 +28,7 @@ document.getElementById('kiln').addEventListener('s4-change', (e) => {
 | Attribute (on the table) | What |
 |---|---|
 | `data-cells` | one cell is current; everything below |
-| `data-dense` | rows 28 high for a mouse; a finger keeps 52. Works without `data-cells` too |
+| `data-dense-rows` | rows 28 high for a mouse; a finger keeps 52. Works without `data-cells` too |
 | `data-fit-columns` | columns squeeze to their longest word, then fold by `th[data-priority]`, then scroll with the `data-primary` column in place; "2 Columns Hidden" under the table opens the Columns menu. Works without `data-cells` too |
 | `th[data-edit]`, `th[data-edit="number"]` | the column can be edited; `data-required`, `data-min`, `data-max` refuse by themselves |
 
@@ -69,7 +69,7 @@ table; one value on a page is an [inline edit](../inline-edit/); a whole record 
 - Keep the state of saving out of the cells: save quietly and call `t.refuse()` when it fails.
 
 **Don't**
-- Don't put `data-dense` on a table people mostly read in full sentences.
+- Don't put `data-dense-rows` on a table people mostly read in full sentences.
 - Don't confirm an edit. It can be undone.
 
 **Accessibility:** the table is a grid: `role="grid"`, one Tab stop for the header and one for the body, `aria-readonly` on cells that do not edit, `aria-invalid`

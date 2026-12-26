@@ -263,6 +263,7 @@ jobs:
         with:
           browser: ${{ matrix.browser }}
       - run: npm run test:lifecycle -- --browser=${{ matrix.browser }}
+      - run: npm run test:table -- --browser=${{ matrix.browser }} --only=1,2,3,4,9,10,14   # cells, refusals, undo, the palette and the clipboard's keys (decision 0146)
 
   # Interaction speed (round 117, issue 24): input to next paint, long tasks, layouts and forced layouts per interaction, at 390
   # wide with a 4x and a 6x slower CPU and at 1280; the tables are in the log. It fails an interaction over its budget

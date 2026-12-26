@@ -34,8 +34,8 @@ again. An edit, a paste, a fill or a move is one step each.
 
 ## Dense rows and columns that fit
 
-- `data-dense`: rows 28 high and 8 to each side, for a mouse (`pointer: fine`) only. Every control still takes 24 pixels (WCAG 2.5.8). It is not a
-  density dial: the dial has three steps for a whole app, and a finger must never get this one.
+- `data-dense-rows`: rows 28 high and 8 to each side, for a mouse (`pointer: fine`) only. Every control still takes 24 pixels (WCAG 2.5.8). It is not a
+  density dial (and not `data-dense`, which is 0063's mark for a map of seats and lets the target check ease): the dial has three steps for a whole app, and a finger must never get this one.
 - `data-fit-columns`: columns of words give up width, each the same part of what it can spare, down to their longest word. Then columns fold by
   `data-priority` (0083). Then the table scrolls with its `data-primary` column held in place. No word is split and the column that names the row stays.
 - **A column out of sight says so.** "2 Columns Hidden" stands under the table and opens its Columns menu. A copied row has its folded columns, in the copy pack's
