@@ -346,6 +346,10 @@ jobs:
       - name: Website layouts on a phone (webkit)
         if: always() && matrix.shard == 2
         run: node tests/site-phone.mjs --browser=webkit
+      # The open lab of round 154 as an iPhone opens it: goes when the lab is answered and built
+      - name: The sites lab on a phone (webkit)
+        if: always() && matrix.shard == 2
+        run: node tests/sites-lab.mjs --browser=webkit --shots=tests/out/sites-lab
       - name: Navigation, the last call wins (webkit)
         if: always() && matrix.shard == 1
         run: node tests/navigate.mjs --browser=webkit

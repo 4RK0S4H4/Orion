@@ -6,7 +6,7 @@
 (function () {
   'use strict';
   var SRC = (document.currentScript && document.currentScript.src) || '', BASE = SRC.replace(/scrub\.js.*$/, ''), VER = (SRC.match(/\?v=[\w.-]+/) || [''])[0];
-  var on = false, list = [], native = Element.prototype.animate, lastTap = -1e9, batchAt = -1e9, frac = 0, dragging = false;
+  var on = false, list = [], lastTap = -1e9, batchAt = -1e9, frac = 0, dragging = false;
   var bar, toggle, track, fill, label;
   var now = function () { return performance.now(); };
   var alive = function () { return list.filter(function (a) { return a.playState !== 'idle'; }); };
@@ -21,26 +21,32 @@
     var t = frac * end(); list.forEach(function (a) { try { a.pause(); a.currentTime = t; } catch (e) {} });
     show();
   }
-  Element.prototype.animate = function () {
-    var a = native.apply(this, arguments);
-    if (on && now() - lastTap < 500 && !(bar && bar.contains(this))) {
-      if (now() - batchAt > 120) { list = []; frac = 0; }
-      batchAt = now(); list.push(a); a.pause(); a.currentTime = 0; show();
-    }
-    return a;
-  };
-  /* CSS transitions (state, ink, morph, bend): caught as they start, the same way */
-  function grab() {
-    if (!on || now() - lastTap > 500 || !document.getAnimations) return;
-    document.getAnimations().forEach(function (a) {
-      if (!(window.CSSTransition && a instanceof CSSTransition) || list.indexOf(a) >= 0) return;
-      var t = a.effect && a.effect.target; if (t && bar && bar.contains(t)) return;
-      if (now() - batchAt > 120) { list = []; frac = 0; }
-      batchAt = now(); list.push(a); try { a.pause(); a.currentTime = 0; } catch (e) {}
-    });
-    show();
+  /* one window's animations: the page's own, and any frame of the same site a lab shows its options in (S4Scrub.watch(frame.contentWindow)) */
+  function watch(win) {
+    var native = win.Element.prototype.animate, doc = win.document;
+    win.Element.prototype.animate = function () {
+      var a = native.apply(this, arguments);
+      if (on && now() - lastTap < 500 && !(bar && bar.contains(this))) {
+        if (now() - batchAt > 120) { list = []; frac = 0; }
+        batchAt = now(); list.push(a); a.pause(); a.currentTime = 0; show();
+      }
+      return a;
+    };
+    /* CSS transitions (state, ink, morph, bend): caught as they start, the same way */
+    doc.addEventListener('transitionrun', function () {
+      if (!on || now() - lastTap > 500 || !doc.getAnimations) return;
+      doc.getAnimations().forEach(function (a) {
+        if (!(win.CSSTransition && a instanceof win.CSSTransition) || list.indexOf(a) >= 0) return;
+        var t = a.effect && a.effect.target; if (t && bar && bar.contains(t)) return;
+        if (now() - batchAt > 120) { list = []; frac = 0; }
+        batchAt = now(); list.push(a); try { a.pause(); a.currentTime = 0; } catch (e) {}
+      });
+      show();
+    }, true);
+    if (win !== window) ['pointerdown', 'pointerup', 'click', 'keydown'].forEach(function (t) { win.addEventListener(t, function () { lastTap = now(); }, { capture: true, passive: true }); });
   }
-  document.addEventListener('transitionrun', grab, true);
+  watch(window);
+  window.S4Scrub = { watch: watch };
   function build() {
     bar = document.createElement('div'); bar.className = 'rv rv-scrub';
     /* styled by review.css (an Orion bar on Orion tokens, decision 0048); pages without the review kit get the stylesheet here */

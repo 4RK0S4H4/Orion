@@ -8,6 +8,7 @@ All notable changes to Orion are recorded here. The format follows [Keep a Chang
 
 ## [Unreleased]
 
+<<<<<<< /tmp/tmpsk9wc39_
 ### A room of panes (round 157, decision 0147)
 
 - **`.s4-workspace`, a new component and pack**: several panes in one window, in rows and columns, that people split, move, resize and close. What no longer fits becomes a tab of its neighbour, never a sliver, and comes back when there is room.
@@ -18,6 +19,12 @@ All notable changes to Orion are recorded here. The format follows [Keep a Chang
 - **A new template, `workspace.html`**: the night desk of an observatory.
 - **The page checker fails a split's pane under 200 px**, which is what a split inside a split comes to.
 - **Fixed:** document tabs that stopped fitting raised "ResizeObserver loop" in the browser's error log, and a bar taken off the page was still watched. Tabs read their sizes with every other part's now, so adding several costs one layout.
+=======
+### Review lab: sites that can be anything (round 154, open)
+
+- **`explore/sites-3.html`** asks how far sites may go in 3.0: five questions on four invented one-page sites. Nothing in Orion changes until it is answered.
+- The motion scrubber (`explore/lib/scrub.js`) can freeze motion inside a lab's frames: `S4Scrub.watch(frame.contentWindow)`.
+>>>>>>> /tmp/tmpciyhj18g
 
 ### The working table (round 157, decision 0146)
 

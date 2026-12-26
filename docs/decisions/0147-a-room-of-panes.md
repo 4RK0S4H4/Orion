@@ -41,6 +41,13 @@ the saved arrangements and Reopen Closed Pane are the way back. Deleting a saved
 The tab of the pane with the focus is inverted, as an open row is (0143; asked for by the coordinator of this round). A bolder name alone could not be seen at a glance. When F6 lands on
 the sheet itself it has the focus ring too. The other groups' tabs keep their quiet white pill.
 
+A pane keeps its mark while its own menu is open, and pressing its ⋯ with a mouse gives it none: the tab would turn dark and back in one press.
+
+## What it costs
+
+A drag of a divider is one layout a frame, of the two panes beside it: 20 in 20 moves, 11 parts of the 6,000 on the page (`tests/workspace.mjs`; touching the third pane fails it with 8,014). Putting a
+workspace of five panes in a page costs 3 layouts (`test:mount`). Document tabs read their sizes with every other part's for that, where they each asked for their own.
+
 ## Where it bends a rule
 
 - Two inverted things can stand in a window: the open row and the current pane's tab. Both are neutral, and the second is there only while the keyboard is in a pane.
@@ -49,7 +56,7 @@ the sheet itself it has the focus ring too. The other groups' tabs keep their qu
 
 ## Size
 
-The workspace pack is new: 12.3 KB (1.6 css, 10.7 js), budget 13.6 (plus 10%, as every pack). The full bundle's limits grew by what the pack adds to it (0099): css 70.6 to 71.4,
+The workspace pack is new: 12.5 KB (1.6 css, 10.9 js), budget 13.6 (plus 10%, as every pack). The full bundle's limits grew by what the pack adds to it (0099): css 70.6 to 71.4,
 js 147.5 to 157.6. The other packs and core kept their budgets; the F6 change fits in the commands pack.
 The review guessed 5 KB. The tree and folding are about that; dragging, dividers, saving, naming and the commands are the rest.
 
