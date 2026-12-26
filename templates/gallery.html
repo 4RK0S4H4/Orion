@@ -170,7 +170,7 @@
         </div>
         <div class="s4-states" id="cr-states" data-state="ready">
           <ul class="cr-grid" data-when="ready" data-selectable data-selection-bar="#cr-bar" id="cr-grid" aria-label="Records"></ul>
-          <div data-when="empty" class="s4-empty"><span class="s4-empty-icon"><span class="s4-icon" data-icon="archive"></span></span><h2 class="s4-empty-title" id="cr-empty-t">Nothing in This Section</h2><p class="s4-empty-text" id="cr-empty-p">Every record here has sold. The Tuesday buy-in usually refills it.</p><button class="s4-button" data-variant="tonal" type="button" id="cr-all">Show All Records</button></div>
+          <div data-when="empty" class="s4-empty" hidden><span class="s4-empty-icon"><span class="s4-icon" data-icon="archive"></span></span><h2 class="s4-empty-title" id="cr-empty-t">Nothing in This Section</h2><p class="s4-empty-text" id="cr-empty-p">Every record here has sold. The Tuesday buy-in usually refills it.</p><button class="s4-button" data-variant="tonal" type="button" id="cr-all">Show All Records</button></div>
         </div>
       </section>
 
@@ -182,8 +182,8 @@
           <section class="s4-pane" aria-labelledby="cr-web-h">
             <h2 class="s4-pane-title" id="cr-web-h">Web Shop</h2>
             <div class="s4-states" id="cr-web" data-state="error">
-              <div data-when="loading" data-rows="3"></div>
-              <ul class="s4-list" data-when="ready" data-dividers aria-label="Listed online">
+              <div data-when="loading" data-rows="3" hidden></div>
+              <ul class="s4-list" data-when="ready" data-dividers aria-label="Listed online" hidden>
                 <li><div class="s4-list-item"><span class="s4-list-content"><span class="s4-list-headline">9 Records Listed</span><span class="s4-list-supporting">Synced just now</span></span></div></li>
                 <li><div class="s4-list-item"><span class="s4-list-content"><span class="s4-list-headline">2 Sold Online Today</span><span class="s4-list-supporting">Pull them from the bins before noon</span></span></div></li>
               </ul>
@@ -234,7 +234,7 @@
   </nav>
 </div>
 <script src="../components/assets/icons-app.js?v=63f1913"></script>
-<script src="../components/orion.core.min.js?v=7a4ac7a"></script>
+<script src="../components/orion.core.min.js?v=1a72846"></script>
 <script src="../components/orion.direct.min.js?v=addfe03"></script>
 <script>
 /* Crate's brand: a sticker-gold accent over the dials set on <html>. The light/dark choice follows the templates hub. */

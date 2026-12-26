@@ -258,8 +258,26 @@
     if (touch && touch.matches && !document.hidden) requestAnimationFrame(function () { setTimeout(fn); });
     else Promise.resolve().then(fn);
   }
+  /* what changes with a view outside its box (the bar's title and Back, a nav bar) never just changes: called before the change, it
+     gives what to do after it. What comes fades in, what goes fades out where it stood, over what takes its room, and what has a new place
+     glides there, its words cross-fading (swap). Both places are read while the page is laid out */
+  function beside(els) {
+    var was = els.map(function (e) { return e._s4out ? 0 : e.getBoundingClientRect(); });
+    return function () {
+      els.map(function (e) { if (e._s4out) e._s4out(); return e.getBoundingClientRect(); }).forEach(function (r, i) {
+        var e = els[i], w = was[i], x, css = e.style;
+        if (r.width) return w && w.width ? (w.left - r.left || w.top - r.top) && move(e, w.left - r.left, 0) : fade(e, true);
+        if (!w || !w.width) return;
+        css.setProperty('display', 'flex', 'important');
+        x = getComputedStyle(e).position === 'sticky'; css[x ? 'marginBlockStart' : 'position'] = x ? -w.height + 'px' : 'absolute';
+        e.inert = true;
+        e._s4out = function () { e._s4out = 0; e.inert = false; css.display = css.marginBlockStart = css.position = ''; };
+        fade(e, false).then(function (done) { if (done && e._s4out) { e._s4out(); restore(e); } });
+      });
+    };
+  }
   /* The old view makes way at once and the new one slides in from the side you are heading, fading in: nothing waits for a view to
-     leave. along: what changes with the view outside it (the bar's title and Back, a nav bar that comes back): it fades in with it.
+     leave. along: what changes with the view outside it (beside, above).
      Resolves true when the views have settled, false when a newer switch took over */
   function sharedAxis(from, to, dir, state, onSwap, along) {
     state = state || {};
@@ -269,9 +287,10 @@
     return new Promise(function (resolve) {
       function enter() {
         if (state.turn !== turn) return resolve(false);
+        var after = beside((along || []).filter(Boolean));
         if (from && from !== to) { from.hidden = true; clip(from, false); }
         if (onSwap) onSwap();
-        (along || []).forEach(function (e) { if (e) fade(e, true); });
+        after();
         if (!to) return resolve(true);
         to.hidden = false;
         var l = lead(to), d = travel(to, parseFloat(M.token('--s4-motion-pattern-shared-axis-distance')) || 0) * (dir < 0 ? -1 : 1) * (getComputedStyle(to).direction === 'rtl' ? -1 : 1);
@@ -311,7 +330,8 @@
      many at once (the site's keymap rolls 47 keys), so it reads them all before the first write instead of one layout each (issue 24). */
   /* only Orion's own parts turn into plain text: what the app wrote in the meantime stays as it wrote it (0138) */
   function land(el, ms) {
-    clearTimeout(el._s4land); el._s4land = setTimeout(function () {
+    clearTimeout(el._s4land); el._s4land = setTimeout(function end() {
+      if (el.getAnimations({ subtree: true }).some(function (a) { return /^s4-(swap|roll)/.test(a.animationName) && a.playState !== 'finished'; })) return el._s4land = setTimeout(end, 40);   /* a page too busy to draw it on time, or one that holds it still */
       el.querySelectorAll('[data-from][data-s4-skip]').forEach(function (p) { p.replaceWith(p.textContent); });
       el.normalize(); el.removeAttribute('data-s4-rolling');
     }, ms + 40);

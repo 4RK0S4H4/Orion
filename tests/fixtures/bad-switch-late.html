@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Known Bad: Switch Late</title>
+<!-- Known-bad fixture (decision 0145). tests/checker.mjs expects the page checker to FAIL this page with the message named in
+     tests/checker.mjs. Never "fix" it: it exists to prove the rule fires. -->
+<link rel="stylesheet" href="../../components/orion.css">
+<style>
+  /* tabs that switch the old way: the old panel fades out first, and only then does the new one come */
+  .bw-card { margin: 24px; padding: 16px; border-radius: var(--md-sys-shape-corner-large); background: var(--md-sys-color-surface-container-low); }
+</style>
+</head>
+<body>
+<main class="s4-content">
+  <div class="bw-card">
+    <div class="s4-tabs" role="tablist" aria-label="Steps">
+      <button class="s4-tab" role="tab" type="button" id="bw-t0" aria-selected="true" aria-controls="bw-p0"><span class="s4-tab-label">Details</span></button>
+      <button class="s4-tab" role="tab" type="button" id="bw-t1" aria-selected="false" aria-controls="bw-p1"><span class="s4-tab-label">Payment</span></button>
+    </div>
+    <div class="bw-panels">
+      <div class="s4-tab-panel" role="tabpanel" id="bw-p0" aria-labelledby="bw-t0"><p class="s4-title-medium" style="margin:0">Step 1: Your Details</p></div>
+      <div class="s4-tab-panel" role="tabpanel" id="bw-p1" aria-labelledby="bw-t1" hidden><p class="s4-title-medium" style="margin:0">Step 2: Payment</p></div>
+    </div>
+  </div>
+</main>
+<script src="../../components/assets/icons.js"></script>
+<script src="../../components/orion.js"></script>
+<script>
+S4.transition.sharedAxis = function (from, to) {
+  return from.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180 }).finished.then(function () {
+    from.hidden = true; to.hidden = false;
+    return to.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 180 }).finished;
+  });
+};
+</script>
+</body>
+</html>

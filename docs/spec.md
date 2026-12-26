@@ -482,6 +482,8 @@ dial value in markup (`S4.theme.audit()`). Never invent a value. [0055, 0067, 00
   around it. Nothing waits for something else to leave, no content waits for its glass, and a row of things that arrive together is
   25 ms from first to last. What brings words starts two frames in (`--s4-motion-lead`, -32ms), so the first frame drawn has them. On a
   touch screen the pressed control is drawn first and the view comes in the frame after. `test:words` counts the frames.
+- **What changes around a view goes with it:** the bar's title cross-fades, gliding over when Back comes or goes; Back and a phone's navigation bar fade out where they
+  stood. What stands under tabs of different heights moves at once, with the panel. [0093, 0145]
 - One transition per element at a time; a new one starts from where the old one was. Nothing longer than 300ms outside
   Loop. [0022, 0046]
 - **Nothing re-wraps mid-motion**: whatever changes size keeps its contents laid out at their end size and is clipped or
@@ -682,8 +684,8 @@ Do, then offer Undo, instead of "Are you sure?".
 ### Navigation and shell (app, layout, page, top-app-bar, nav-bar, nav-rail, tabs, toolbar, search, desktop, menubar, doc-tabs, statusbar, commands, breadcrumbs, pagination, stepper)
 - **A page stands where it will stay from its first paint:** from 1200 an app keeps the open rail's width free before its script runs, and the
   rail's first answer is no move. An app whose rail starts collapsed there says so in its markup (`data-rail="collapsed"`). A resizable split's panes stand in their columns before
-  the grip does, and a chart keeps its room until it is drawn. What an app's own script fills keeps its place too (rows in the markup, a
-  `min-block-size`): the page checker fails a layout shift over 0.05 while the page loads (`bad-load-shift.html`, `bad-board-rail.html`). [0144]
+  the grip does, a chart keeps its room until it is drawn, and so does an upload's zone. What an app's own script fills keeps its place too (rows in the markup, a
+  `min-block-size`, a state that does not show first written `hidden`): the page checker fails a layout shift over 0.05 while the page loads (`bad-load-shift.html`, `bad-board-rail.html`). [0144]
 - The rail is rows with a hamburger and a solid main action; its items scroll between a fixed header and footer. [0043, 0086]
   Collapsed, a section title is a 16dp gap; its padding opens and closes with the edge (Morph), so the rows under it glide
   and never jump when the rail starts to expand or once a collapse has arrived; the mid-motion pass fails a `row jump`. [0115]
@@ -1257,8 +1259,10 @@ purpose. Everything below lives in `base.css` (core, site and tokens bundles) un
   input to next paint too. [0116, 0126]
 - **What is measured is words, not a frame:** `npm run test:words` (CI job `speed (words)`) counts the frames from a release until the
   new words can be read, with and without motion; a page with the old waits must fail it. [0145]
-- **A switch changes its box in its first frame,** so the page checker reads that box, what is below it and what fades in with it as the
-  switch, not as a snap. Anything else that changes at once still is one. [0145]
+- **A switch changes its box in its first frame, and only its box.** The page checker leaves that box out of its snap check while the switch runs, and
+  what stands under it where that moved by exactly the box's change of height. A bar, a title, the rail or the rest of the page that changes at once is a
+  snap, and so is anything in a menu, panel or question. In the box it checks that the old words are gone and the new ones are half visible 100 ms in, start
+  within Switch's travel, only come closer and never re-wrap (`bad-switch-bar`, `-late`, `-wrap`, `-far.html`). [0145]
 - **A part put in a page asks for no layout of its own.** It looks with every other part, once a frame: `S4.util.measure`, `placed`, and
   `tracks(box, place, attrs, more)` for a highlight that follows what is picked. `npm run test:mount` counts them. [0138, 0145]
 
@@ -1348,7 +1352,7 @@ reference holds each rule [0117].
   picture are measured on its pixels (`bad-picture-words.html`, `ok-picture-words.html`, `bad-wide-figure.html`). [0144]
 - `test:reach`: `rtl`, `print`, `zoom`, `reflow`, `reflowz`, `longtext`, `long320`, `dirflip`, `forced`, `motion`, `keys`,
   `contrast` (`prefers-contrast: more`).
-- `test:pages` (the page checker over templates, the Showcase, the hub, the gallery and the two examples, brand trial and installed web app), `test:layout`, `test:checker`
+- `test:pages` (the page checker over templates, the Showcase, the hub, the gallery and the two examples, brand trial and installed web app, and every component's reference page), `test:layout`, `test:checker`
   (every rule fails its known-bad page in `tests/fixtures`), `test:back` (Back restores scroll and focus; Back with a layer
   open), `test:regress`, `test:lean` (a lean page equals the full bundle), `test:upgrade`, `test:network`, `test:follow`
   (open layers stay on their anchor while the page and a scroller scroll, and close when it leaves the screen), `test:fit` (pieces fit a 280, 480 and 800 box, everything shown at 390, the shell keeps its window; color from a picture: suggestions, a tap themes, `cors` and `load` failures; 0108, 0109).

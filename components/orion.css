@@ -10919,6 +10919,7 @@
     min-inline-size: 0;
     color: var(--md-sys-color-on-surface);
   }
+  .s4-upload:not([data-variant]) > input { min-block-size: calc(var(--s4-size-touch-target) * 3); }   /* the zone's place, until the script has drawn it (decision 0144) */
   .s4-upload-input { display: none; }   /* the zone is the control; a hidden file input still opens the chooser and still validates */
   .s4-upload-label {
     padding-block-end: var(--s4-space-1);

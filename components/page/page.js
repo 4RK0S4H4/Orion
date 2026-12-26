@@ -42,19 +42,17 @@
     if (k) k.hidden = !top;
     if (t) {
       if (top) keep(app);
-      if (s.base != null) say(t, top && top.title || s.base);
+      if (s.base != null) S4.transition.swap(t, top && top.title || s.base, null, true);
       if (!top) s.base = null;
     }
   }
-  /* written at once, over any words still cross-fading in the bar */
-  function say(t, text) { t._s4to = t.textContent = text; }
   /* the view's own title, to come back to: the one on its way when the view is still changing */
   function keep(app) {
     var s = st(app), k = K.stage(app), t = bar(app) && bar(app).querySelector('.s4-app-bar-title');
     if (t && s.base == null) s.base = (k.aim && k.due && k.title) || t.textContent;
   }
   /* what changes in the chrome with a page: the title and Back, and on a phone the nav bar when the first page opens or
-     the last one closes; they fade with the views (round 0067) */
+     the last one closes; they change with the views (round 0067, decision 0145) */
   function along(app, edge) {
     var b = bar(app), list = b ? [b.querySelector('.s4-app-bar-title-group') || b.querySelector('.s4-app-bar-title'), backButton(app)] : [];   /* Back is made on the first page */
     var nav = edge && app.querySelector(':scope > .s4-nav-bar');

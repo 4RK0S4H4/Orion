@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Commands · Orion</title>
+<link rel="preload" href="../assets/inter-variable.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../index.css">
 <link rel="stylesheet" href="../_example/example.css">
 <style>
@@ -14,11 +15,11 @@
 <body>
 <header class="ex-bar"><h1><a href="../">Components</a> / Commands</h1></header>
 <main class="ex-main">
-  <p>One list of what an app can do, written once with <code>S4.commands.add</code>, and every way of doing it drawn from that list: the menu bar, menus, right-click menus, keyboard shortcuts, the command palette (<kbd class="s4-kbd" id="cm-k"></kbd>), buttons with <code>data-cmd</code>, and a desktop shell's native menu. A command knows its label, icon, shortcut, whether it can run now and whether it is on, so every place shows the same thing.</p>
+  <p>One list of what an app can do, written once with <code>S4.commands.add</code>, and every way of doing it drawn from that list: the menu bar, menus, right-click menus, keyboard shortcuts, the command palette (<kbd class="s4-kbd" id="cm-k">Ctrl+K</kbd>), buttons with <code>data-cmd</code>, and a desktop shell's native menu. A command knows its label, icon, shortcut, whether it can run now and whether it is on, so every place shows the same thing.</p>
 
   <section class="ex-sec">
     <h2>Four Places, One Command</h2>
-    <p>Pin is a check command, Archive is off until a row is picked. Try the buttons, a row's right-click menu, the palette or <kbd class="s4-kbd" id="cm-k2"></kbd>: they all run the same thing and stay in step.</p>
+    <p>Pin is a check command, Archive is off until a row is picked. Try the buttons, a row's right-click menu, the palette or <kbd class="s4-kbd" id="cm-k2">Ctrl+Shift+P</kbd>: they all run the same thing and stay in step.</p>
     <div class="ex-board col">
       <div class="s4-row">
         <button class="s4-button" data-variant="tonal" type="button" data-cmd="cm.pin"><span class="s4-icon" data-icon="star"></span>Pin<kbd class="s4-kbd"></kbd></button>

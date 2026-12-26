@@ -5,11 +5,11 @@
 .ex-bar h1 a{color:inherit;text-decoration:none;opacity:.7}
 @media (max-width:1599px){.ex-bar h1{flex-basis:100%}}   /* a line of its own, so a long name does not move the controls */
 /* and the bar's room before its controls come (example.js): as many lines as they take */
-.ex-bar:not(:has(.ex-ctl)){min-height:260px;align-content:flex-start}
-@media (min-width:480px){.ex-bar:not(:has(.ex-ctl)){min-height:208px}}
-@media (min-width:560px){.ex-bar:not(:has(.ex-ctl)){min-height:156px}}
-@media (min-width:1010px){.ex-bar:not(:has(.ex-ctl)){min-height:104px}}
-@media (min-width:1600px){.ex-bar:not(:has(.ex-ctl)){min-height:64px;align-content:center}}
+.ex-bar:not(:has(.s4-button-group)){min-height:260px;align-content:flex-start}
+@media (min-width:480px){.ex-bar:not(:has(.s4-button-group)){min-height:208px}}
+@media (min-width:560px){.ex-bar:not(:has(.s4-button-group)){min-height:156px}}
+@media (min-width:1010px){.ex-bar:not(:has(.s4-button-group)){min-height:104px}}
+@media (min-width:1600px){.ex-bar:not(:has(.s4-button-group)){min-height:64px;align-content:center}}
 .ex-ctl{display:flex;align-items:center;gap:var(--s4-space-2);font-size:var(--md-sys-typescale-label-medium-size);color:var(--md-sys-color-on-surface-variant)}
 .ex-main{max-width:var(--s4-layout-content-max);margin:0 auto;padding:var(--s4-space-8) var(--s4-layout-margin) var(--s4-space-16);display:flex;flex-direction:column;gap:var(--s4-space-12)}
 .ex-main{overflow-wrap:anywhere}

@@ -55,12 +55,30 @@ seven, in ms from the release:
 **The price.** The view is drawn in the frame that answers the tap, not in one 100 ms later, so that frame is heavier: 40 to 56 ms from input to paint
 at full speed, 96 to 152 with a CPU four times slower (200 is where the web calls it slow). A touch screen does not pay it.
 
-### What the page checker sees now
+### What changes around the view
 
-A picture taken as a motion begins must look like the page before it; what changes at once is a snap. A switch now changes its box in that first
-frame, by this decision, so the box it works in, what sits below it and what fades in along with it are the switch and no snap, as they already were between
-its two halves. Everything else that changes in that frame still is one: `bad-switch-bar.html`, a line over the tabs that is gone at once, must fail.
-Zero percent is where each animation begins, a lead included.
+- **The bar's title cross-fades** ([0093](0093-nothing-just-changes.md)). Its old words used to fade out with the old view, and with that gone they would have
+  vanished in one frame. When Back comes or goes, the title glides to its new place meanwhile.
+- **Back and a phone's navigation bar fade out where they stood** as they leave, over what takes their room, and fade in as they come.
+- **What stands under tabs moves at once,** in the same frame, when the new panel is taller or shorter. Looked at frame by frame in the Docs template: it
+  never glided. It jumped before too, a fifth of a second after the tap, once the old panel had faded, a second change after the one the person made. Now
+  it is one change, the one they asked for. A glide would carry the paragraph someone reads past their eye, by a screen's height when the panels differ by that, and
+  Switch moves no size (issue 192).
+
+### What the page checker held, and what it holds now
+
+It compared the picture before a motion with the motion's first frame, and everything that differed was a snap: the old view had to stand there untouched until the
+motion moved. Between Switch's two halves it left out all that lay below the box's top edge. Now, for a view, a page, tabs and an app's own switch only, and only while
+that switch runs (the box is marked `data-s4-switching`):
+
+- **The box the views switch in may look another way in the first frame,** less the bars that lie over it. What stands under the box may stand elsewhere only by
+  exactly what the box grew or shrank by, at its own width and height.
+- **Everything else may not:** a bar, a title, the rail, the pressed row, the rest of the page. A menu, a panel or a question that opens or closes gets no exception.
+- **Inside the box the new rule is checked, not skipped:** the old words are gone; 100 ms in, the new ones are half visible or more; they start no further from their place
+  than Switch travels (30px at standard energy), only come closer, stand on their own line, and break into lines as they do at rest.
+
+The known-bad pages: `bad-switch-bar.html` (a line over the tabs that is gone at once), `bad-switch-late.html` (the old fade out first), `bad-switch-wrap.html` (words that
+re-wrap as they come) and `bad-switch-far.html` (from too far, and dropping into place). Zero percent is where each animation begins, a lead included.
 
 ## Navigation answers
 

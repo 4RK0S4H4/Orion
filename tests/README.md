@@ -10,8 +10,8 @@
    **uses the page**: opens and closes every dialog, panel, menu, expand, inline confirm, accordion, tab and date
    picker, visits every view. Overlays must fit the screen, close with Escape and give focus back; nothing may be left
    open or stuck mid-animation.
-2. **`npm run test:pages`**: the skill's page checker (`skill/orion/scripts/check.mjs`) over the templates and the
-   showcase: text contrast as rendered (on glass too), and lint of each page's own CSS. `tests/pages.mjs` runs it on two
+2. **`npm run test:pages`**: the skill's page checker (`skill/orion/scripts/check.mjs`) over the templates, the
+   showcase and every component's reference page (since round 149): text contrast as rendered (on glass too), and lint of each page's own CSS. `tests/pages.mjs` runs it on two
    pages at a time (`S4_JOBS`), each exactly as `check.mjs page.html` would, the reports in order (round 120).
 
 **Waiting (decision 0119, round 120).** No test sleeps for a fixed time after an action: it waits until the page holds still

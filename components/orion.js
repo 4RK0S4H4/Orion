@@ -1192,8 +1192,26 @@
     if (touch && touch.matches && !document.hidden) requestAnimationFrame(function () { setTimeout(fn); });
     else Promise.resolve().then(fn);
   }
+  /* what changes with a view outside its box (the bar's title and Back, a nav bar) never just changes: called before the change, it
+     gives what to do after it. What comes fades in, what goes fades out where it stood, over what takes its room, and what has a new place
+     glides there, its words cross-fading (swap). Both places are read while the page is laid out */
+  function beside(els) {
+    var was = els.map(function (e) { return e._s4out ? 0 : e.getBoundingClientRect(); });
+    return function () {
+      els.map(function (e) { if (e._s4out) e._s4out(); return e.getBoundingClientRect(); }).forEach(function (r, i) {
+        var e = els[i], w = was[i], x, css = e.style;
+        if (r.width) return w && w.width ? (w.left - r.left || w.top - r.top) && move(e, w.left - r.left, 0) : fade(e, true);
+        if (!w || !w.width) return;
+        css.setProperty('display', 'flex', 'important');
+        x = getComputedStyle(e).position === 'sticky'; css[x ? 'marginBlockStart' : 'position'] = x ? -w.height + 'px' : 'absolute';
+        e.inert = true;
+        e._s4out = function () { e._s4out = 0; e.inert = false; css.display = css.marginBlockStart = css.position = ''; };
+        fade(e, false).then(function (done) { if (done && e._s4out) { e._s4out(); restore(e); } });
+      });
+    };
+  }
   /* The old view makes way at once and the new one slides in from the side you are heading, fading in: nothing waits for a view to
-     leave. along: what changes with the view outside it (the bar's title and Back, a nav bar that comes back): it fades in with it.
+     leave. along: what changes with the view outside it (beside, above).
      Resolves true when the views have settled, false when a newer switch took over */
   function sharedAxis(from, to, dir, state, onSwap, along) {
     state = state || {};
@@ -1203,9 +1221,10 @@
     return new Promise(function (resolve) {
       function enter() {
         if (state.turn !== turn) return resolve(false);
+        var after = beside((along || []).filter(Boolean));
         if (from && from !== to) { from.hidden = true; clip(from, false); }
         if (onSwap) onSwap();
-        (along || []).forEach(function (e) { if (e) fade(e, true); });
+        after();
         if (!to) return resolve(true);
         to.hidden = false;
         var l = lead(to), d = travel(to, parseFloat(M.token('--s4-motion-pattern-shared-axis-distance')) || 0) * (dir < 0 ? -1 : 1) * (getComputedStyle(to).direction === 'rtl' ? -1 : 1);
@@ -1245,7 +1264,8 @@
      many at once (the site's keymap rolls 47 keys), so it reads them all before the first write instead of one layout each (issue 24). */
   /* only Orion's own parts turn into plain text: what the app wrote in the meantime stays as it wrote it (0138) */
   function land(el, ms) {
-    clearTimeout(el._s4land); el._s4land = setTimeout(function () {
+    clearTimeout(el._s4land); el._s4land = setTimeout(function end() {
+      if (el.getAnimations({ subtree: true }).some(function (a) { return /^s4-(swap|roll)/.test(a.animationName) && a.playState !== 'finished'; })) return el._s4land = setTimeout(end, 40);   /* a page too busy to draw it on time, or one that holds it still */
       el.querySelectorAll('[data-from][data-s4-skip]').forEach(function (p) { p.replaceWith(p.textContent); });
       el.normalize(); el.removeAttribute('data-s4-rolling');
     }, ms + 40);
@@ -2345,7 +2365,7 @@ S4.register('fab', '.s4-fab-label', function (label) {
   }
   /* ---------- the stage (decision 0141) ----------
      aim: the screen the app is heading to, set at once (null at rest); due: its swap has not come yet, so the title and the
-     scroll position it will bring (title, y) are not on screen; along: what fades with it; n counts the changes. */
+     scroll position it will bring (title, y) are not on screen; along: what changes with it outside the screen; n counts the changes. */
   function stage(app) { return app._s4stage || (app._s4stage = { along: [], n: 0 }); }
   function screens(app) { return [].filter.call(app.querySelectorAll('.s4-view, .s4-subpage'), function (v) { return !v.parentElement.closest('.s4-view, .s4-subpage'); }); }
   function aim(app) { return stage(app).aim || screens(app).filter(function (v) { return !v.hidden; })[0] || null; }
@@ -2371,7 +2391,7 @@ S4.register('fab', '.s4-fab-label', function (label) {
       (s.anims || []).forEach(function (a) { a.cancel(); }); s.anims = []; s.turn = 0;
       if (from) from.hidden = true;
       if (to.parentElement) to.parentElement.removeAttribute('data-s4-switching');   /* a slide cut short leaves its box uncut */
-      swap(); along.forEach(function (e) { S4.transition.fade(e, true); }); rest();
+      swap(); rest();
     } else S4.transition.sharedAxis(from, to, dir, s, swap, along).then(rest);
     return s.used;
   }
@@ -2384,7 +2404,7 @@ S4.register('fab', '.s4-fab-label', function (label) {
     if (s.aim === to || (from === to && !left.length)) { s.move = s.move || move; return true; }   /* already there, or on the way */
     app._s4goFocus = false; s.move = move;
     /* the title and the scroll reset wait for the moment of the swap, so the old view doesn't jump while it fades out */
-    turn(app, to, dir || 1, { title: title, along: bar && title && title !== bar.textContent ? [bar] : [], swap: function () {   /* a title that changes fades with the views (round 0067) */
+    turn(app, to, dir || 1, { title: title, swap: function () {   /* a title that changes cross-fades with the views (round 0067, decision 0145) */
       a = document.activeElement;
       if (s.move || !a || a === document.body || left.some(function (v) { return v.contains(a); })) focusView(to);
       if (title && bar) S4.transition.swap(bar, title);
@@ -2716,19 +2736,17 @@ S4.register('fab', '.s4-fab-label', function (label) {
     if (k) k.hidden = !top;
     if (t) {
       if (top) keep(app);
-      if (s.base != null) say(t, top && top.title || s.base);
+      if (s.base != null) S4.transition.swap(t, top && top.title || s.base, null, true);
       if (!top) s.base = null;
     }
   }
-  /* written at once, over any words still cross-fading in the bar */
-  function say(t, text) { t._s4to = t.textContent = text; }
   /* the view's own title, to come back to: the one on its way when the view is still changing */
   function keep(app) {
     var s = st(app), k = K.stage(app), t = bar(app) && bar(app).querySelector('.s4-app-bar-title');
     if (t && s.base == null) s.base = (k.aim && k.due && k.title) || t.textContent;
   }
   /* what changes in the chrome with a page: the title and Back, and on a phone the nav bar when the first page opens or
-     the last one closes; they fade with the views (round 0067) */
+     the last one closes; they change with the views (round 0067, decision 0145) */
   function along(app, edge) {
     var b = bar(app), list = b ? [b.querySelector('.s4-app-bar-title-group') || b.querySelector('.s4-app-bar-title'), backButton(app)] : [];   /* Back is made on the first page */
     var nav = edge && app.querySelector(':scope > .s4-nav-bar');

@@ -38,7 +38,7 @@
   }
   /* ---------- the stage (decision 0141) ----------
      aim: the screen the app is heading to, set at once (null at rest); due: its swap has not come yet, so the title and the
-     scroll position it will bring (title, y) are not on screen; along: what fades with it; n counts the changes. */
+     scroll position it will bring (title, y) are not on screen; along: what changes with it outside the screen; n counts the changes. */
   function stage(app) { return app._s4stage || (app._s4stage = { along: [], n: 0 }); }
   function screens(app) { return [].filter.call(app.querySelectorAll('.s4-view, .s4-subpage'), function (v) { return !v.parentElement.closest('.s4-view, .s4-subpage'); }); }
   function aim(app) { return stage(app).aim || screens(app).filter(function (v) { return !v.hidden; })[0] || null; }
@@ -64,7 +64,7 @@
       (s.anims || []).forEach(function (a) { a.cancel(); }); s.anims = []; s.turn = 0;
       if (from) from.hidden = true;
       if (to.parentElement) to.parentElement.removeAttribute('data-s4-switching');   /* a slide cut short leaves its box uncut */
-      swap(); along.forEach(function (e) { S4.transition.fade(e, true); }); rest();
+      swap(); rest();
     } else S4.transition.sharedAxis(from, to, dir, s, swap, along).then(rest);
     return s.used;
   }
@@ -77,7 +77,7 @@
     if (s.aim === to || (from === to && !left.length)) { s.move = s.move || move; return true; }   /* already there, or on the way */
     app._s4goFocus = false; s.move = move;
     /* the title and the scroll reset wait for the moment of the swap, so the old view doesn't jump while it fades out */
-    turn(app, to, dir || 1, { title: title, along: bar && title && title !== bar.textContent ? [bar] : [], swap: function () {   /* a title that changes fades with the views (round 0067) */
+    turn(app, to, dir || 1, { title: title, swap: function () {   /* a title that changes cross-fades with the views (round 0067, decision 0145) */
       a = document.activeElement;
       if (s.move || !a || a === document.body || left.some(function (v) { return v.contains(a); })) focusView(to);
       if (title && bar) S4.transition.swap(bar, title);

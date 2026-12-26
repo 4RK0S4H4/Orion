@@ -4,14 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Top App Bar · Orion</title>
+<link rel="preload" href="../assets/inter-variable.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../index.css">
 <link rel="stylesheet" href="../_example/example.css">
 <style>
   /* page-only: phone-sized scroll frames so each bar can be scrolled on its own */
   .demo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: var(--s4-space-6); }
-  .demo-frame { margin: 0; display: flex; flex-direction: column; gap: var(--s4-space-2); }
-  .demo-frame figcaption { font-size: var(--md-sys-typescale-label-medium-size); color: var(--md-sys-color-on-surface-variant); }
-  .demo-scroll { height: calc(var(--s4-size-list-item-two-line) * 5); overflow-y: auto; border-radius: var(--md-sys-shape-corner-large); --s4-scrollbar-clear: calc(var(--md-sys-shape-corner-large) / 2); background: var(--md-sys-color-surface); box-shadow: inset 0 0 0 1px var(--md-sys-color-outline-variant); }
+  .demo-frame { margin: 0; display: flex; flex-direction: column; gap: var(--s4-space-2); padding: var(--s4-space-2); border-radius: calc(var(--md-sys-shape-corner-large) + var(--s4-space-2)); background: var(--md-sys-color-surface-container-highest); }
+  .demo-frame figcaption { padding-inline: var(--s4-space-2); font-size: var(--md-sys-typescale-label-medium-size); color: var(--md-sys-color-on-surface-variant); }
+  .demo-scroll { height: calc(var(--s4-size-list-item-two-line) * 5); overflow-y: auto; border-radius: var(--md-sys-shape-corner-large); --s4-scrollbar-clear: calc(var(--md-sys-shape-corner-large) / 2); background: var(--md-sys-color-surface); }
   .demo-body { padding-inline: var(--s4-space-2); }
 </style>
 </head>

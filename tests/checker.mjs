@@ -22,6 +22,7 @@
      bad-fab-fold.html  an extended FAB whose label wraps letter by letter as it unfolds (issue 190)
      bad-switch-clip.html  tabs whose panels slide outside their card during Switch (issue 192)
      bad-switch-bar.html   a line over the tabs that goes at once as they switch (decision 0145)
+     bad-switch-late / -wrap / -far.html  tabs whose new words wait for the old panel, re-wrap as they come, or come from too far and drop (decision 0145)
      bad-select-place.html  a select whose list starts 12px in from its field (issue 193)
      bad-fab-rest.html  an extended FAB whose label wraps at rest, "New / Note" beside its icon (issue 200)
      bad-leave-glass.html  a menu whose glass shrinks and fades while its words still show (issue 202)
@@ -270,6 +271,10 @@ const CASES = [
   ['bad-fab-fold.html', /mid-motion \(FAB (folding or unfolding|moving back), (25|50|75)%\): ("Note" breaks across lines in [^\n]*span\.s4-fab-label|words re-wrap: [^\n]*New Note)/, 'an extended FAB whose label re-wraps as it unfolds (issue 190)'],
   ['bad-switch-clip.html', /mid-motion \(tab switching( back)?, (25|50|75)%\): switch outside its box: "Step 1: Your Details" paints \d+px outside [^\n]*div\.bw-panels/, 'a Switch whose views paint outside the box they switch in (issue 192)'],
   ['bad-switch-bar.html', /mid-motion \(tab switching, 0%\): something changes at once, before the motion moves \(snap\) at [^\n]*Two minutes left/, 'a line outside the box Switch works in that is gone at once, with no part in its fade (decision 0145)'],
+  ['bad-switch-late.html', /mid-motion \(tab switching\): the new words cannot be read 100 ms into the switch: "Step 2: Payment"/, 'tabs whose old panel fades out before the new one comes (late words, decision 0145)'],
+  ['bad-switch-wrap.html', /mid-motion \(tab switching\): the new words break into lines another way once the switch is under way: "Step 2/, 'a panel whose words re-wrap as it comes in (decision 0145)'],
+  ['bad-switch-far.html', /mid-motion \(tab switching\): the new view starts further from its place than Switch goes \(30px\): "Step 2/, 'a panel that comes from further off than Switch goes (decision 0145)'],
+  ['bad-switch-far.html', /mid-motion \(tab switching\): the new words jump up or down after the switch: "Step 2/, 'a panel whose words drop into place (decision 0145)'],
   ['bad-fab-rest.html', /the extended FAB "New Note" lays its label on 2 lines at rest though it fits on one[^\n]*\(fab rest\)/, 'an extended FAB whose label wraps at rest (issue 200)'],
   ['bad-leave-glass.html', /mid-motion \(menu closing, (25|50|75)%\): words outlive their glass: "Newest First" in div#bl-sort still shows [^\n]*\(leave order\)/, 'a menu whose glass leaves before its words (issue 202)'],
   ['bad-tap-ring.html', /ring after a tap: "Newest First" \(div#bt-sort > button\.s4-menu-item\) draws a focus ring when a tap on "Sort Notes" opened its popup[^\n]*\(tap ring\)/, 'a menu item that rings after a tap opened its menu (issue 201)'],
