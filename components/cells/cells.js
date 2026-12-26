@@ -19,7 +19,8 @@
   var S4 = window.S4;
   if (!S4 || S4.cells) return;
   var slice = function (l) { return Array.prototype.slice.call(l); };
-  var many = function (n, w) { return n.toLocaleString() + ' ' + w + (n === 1 ? '' : 's'); };
+  /* n of something: the forms its sentence has in English */
+  var CELLS = /* words */ ['{n} cell', '{n} cells'], ROWS = /* words */ ['{n} row', '{n} rows'], COLS = /* words */ ['{n} column', '{n} columns'];
   var str = function (v) { return v == null ? '' : String(v); };
   var CONTROL = 'a[href], button, input, select, textarea, label, summary, [contenteditable]';
 
@@ -38,15 +39,9 @@
     end(); return rows;
   }
   function toTSV(rows) { return rows.map(function (r) { return r.map(function (v) { v = str(v); return /[\t\r\n"]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }).join('\t'); }).join('\n'); }
-  /* how the page's language writes a number: [between thousands, before decimals] */
-  var marks;
-  function signs() {
-    if (!marks) { marks = [',', '.']; try { new Intl.NumberFormat(document.documentElement.lang || undefined).formatToParts(12345678.5).forEach(function (p) { if (p.type === 'group') marks[0] = p.value; if (p.type === 'decimal') marks[1] = p.value; }); } catch (e) { /* as in English */ } }
-    return marks;
-  }
 
   S4.cells = function (d) {
-    var t = d.table, wrap = d.wrap, c = d.c, P = Object.getPrototypeOf(d);
+    var t = d.table, wrap = d.wrap, c = d.c, P = Object.getPrototypeOf(d), W = S4.util.words(t), many = function (n, w) { return W(w, { n: n }); };
     var cc = null;        /* the current column; the current row is d.current */
     var from = null;      /* where a block of cells began: { n, c }, or null when only one cell is current */
     var ed = null;        /* the cell being edited: { id, c, input, run } */
@@ -97,7 +92,7 @@
       d.roving(); el.focus({ preventScroll: true });
       if (!t.hasAttribute('data-fixed')) el.scrollIntoView({ block: 'nearest' });
       mark(); tell();
-      if (keep && !quiet) { var b = box(), h = rowsIn(b[0], b[1]).length, w = b[3] - b[2] + 1; S4.util.say(h * w > 1 ? many(h * w, 'cell') + ' selected, ' + many(h, 'row') + ' by ' + many(w, 'column') : '1 cell selected'); }
+      if (keep && !quiet) { var b = box(), h = rowsIn(b[0], b[1]).length, w = b[3] - b[2] + 1; S4.util.say(h * w > 1 ? W('{cells} selected, {rows} by {columns}', { cells: many(h * w, CELLS), rows: many(h, ROWS), columns: many(w, COLS) }) : W('1 cell selected')); }
     }
     d.go = function (n) {   /* from the header, the selection, or keepPlace: the same column, or the one whose header had the focus */
       var a = document.activeElement, th = a && a.closest('thead th'); if (th) cc = c.cols.filter(function (x) { return x.th === th; })[0] || cc;
@@ -206,13 +201,13 @@
       var step = { label: label, undo: again('undo'), redo: again('redo'), el: t };
       if (!S4.undo.on) S4.undo.on = true;   /* a table worked in from the keyboard always has a way back */
       step = S4.undo.note(step, function () { send(out, why); });
-      if (snack) S4.snackbar({ text: label, action: 'Undo', step: step, onAction: step && step.undo });
+      if (snack) S4.snackbar({ el: t, text: label, step: step, undo: step && step.undo });
       return out;
     }
     /* the cells a step touched, in view and selected; the focus follows only if it is in the table already, or nowhere */
     function show(list) {
       var x = vis(), first = list[0], a = document.activeElement, n = d.find('r' + first.id), v = x.findIndex(function (k) { return k.field === first.field; });
-      if (n < 0 || v < 0) { S4.util.say('The change is in a ' + (n < 0 ? 'row the filter hides' : 'column that is not shown')); return; }
+      if (n < 0 || v < 0) { S4.util.say(W(n < 0 ? 'The change is in a row the filter hides' : 'The change is in a column that is not shown')); return; }
       var end = list[list.length - 1], n2 = d.find('r' + end.id), v2 = Math.max.apply(null, list.map(function (o) { return x.findIndex(function (k) { return k.field === o.field; }); }));
       if (a === document.body || a === wrap || t.contains(a)) { go(n, v); if (list.length > 1 && n2 >= 0) { from = { n: n2, c: x[v2] }; mark(); } }
       else { d.current = n; cc = x[v]; from = null; d.reveal(n); d.roving(); mark(); }
@@ -222,17 +217,15 @@
     function words(x, row) {   /* the text an edit starts from */
       var own = d.opts.text && d.opts.text[x.field], v = row[x.field];
       if (own) return str(own(v, row));
-      return x.th.getAttribute('data-edit') === 'number' && typeof v === 'number' ? String(v).replace('.', signs()[1]) : str(v);
+      return x.th.getAttribute('data-edit') === 'number' ? d.typed(v) : str(v);
     }
     function read(x, text, row) {
       text = String(text).trim();
       if (x.th.getAttribute('data-edit') === 'number' && !(d.opts.parse && d.opts.parse[x.field]) && text) {
         /* as the page's language and the column's own format write it: 1.234,5 in German, $1,240.00, 25%, a true minus */
-        var s = signs(), f = x.th.getAttribute('data-format') || '', raw = text.replace(/\u2212/g, '-');
+        var f = x.th.getAttribute('data-format') || '', raw = text.replace(/\u2212/g, '-');
         if (/^currency/.test(f)) raw = raw.replace(/[A-Z]{0,3}\s?\p{Sc}|\b[A-Z]{3}\b/u, '');
-        var pc = f === 'percent' && /%\s*$/.test(raw); if (pc) raw = raw.replace('%', '');
-        if (s[1] !== '.') raw = raw.split(s[0]).join('').replace(s[1], '.');
-        else if (/^['’\s]$/.test(s[0])) raw = raw.replace(/['’]/g, '');
+        var pc = f === 'percent' && /[%٪]\s*$/.test(raw); if (pc) raw = raw.replace(/[%٪]/, '');
         var got = d.read(x, raw.trim(), row); if (pc && got.value != null) got.value = +(got.value / 100).toPrecision(12);
         return got;
       }
@@ -256,7 +249,7 @@
       var row = d.rows[item(n).i], b = typed(id, cc), start = b ? b.text : words(cc, row), input = document.createElement('input');
       input.className = 's4-cell-input'; input.autocomplete = 'off'; input.spellcheck = false; input.tabIndex = -1;
       if (cc.th.getAttribute('data-edit') === 'number') input.inputMode = 'decimal';
-      input.setAttribute('aria-label', cc.label + ', ' + d.name(row)); input.setAttribute('enterkeyhint', 'done');
+      input.setAttribute('aria-label', W('{a}, {b}', { a: cc.label, b: d.name(row) })); input.setAttribute('enterkeyhint', 'done');
       input.value = text != null ? text : start;
       ed = { id: id, c: cc, input: input, start: start }; from = null;
       input.addEventListener('keydown', typing); input.addEventListener('blur', left);
@@ -276,7 +269,7 @@
        elsewhere) it closes, and the cell keeps what was typed and the words */
     function save(away) {
       var e = ed, text = e.input.value, id = e.id, row = d.rows[d.index[id]], b = row && typed(id, e.c);
-      if (!row) { close(); if (text !== e.start) S4.snackbar({ text: 'The row is gone. “' + text + '” was not saved.', duration: 0, closable: true }); return true; }
+      if (!row) { close(); if (text !== e.start) S4.snackbar({ text: W('The row is gone. “{text}” was not saved.', { text: text }), duration: 0, closable: true }); return true; }
       if (text === e.start && !b) { close(); redo(id); return true; }
       var got = read(e.c, text, row);
       if (got.refuse) {
@@ -285,7 +278,7 @@
         bad.set(key(id, e.c), { id: id, field: e.c.field, text: text, why: got.refuse }); close(); redo(id); return false;
       }
       close();
-      var done = change([{ id: id, field: e.c.field, value: got.value }], 'type', e.c.label + ' changed', touch);
+      var done = change([{ id: id, field: e.c.field, value: got.value }], 'type', W('{name} changed', { name: e.c.label }), touch);
       if (!done.length) redo(id);
       return true;
     }
@@ -322,37 +315,38 @@
     function clear() {
       var s = cellsOf(box()), list = [], no = '';
       s.cols.forEach(function (x) { s.rows.forEach(function (n) {
-        if (!edits(x)) { no = no || x.label + ' can’t be edited here'; return; }
+        if (!edits(x)) { no = no || W('{name} can’t be edited here', { name: x.label }); return; }
         var got = read(x, '', d.rows[item(n).i]); if (got.refuse) no = got.refuse; else list.push({ id: idOf(n), field: x.field, value: got.value });
       }); });
-      if (no && !list.length) { S4.snackbar(no + (/[.!?]$/.test(no) ? '' : '.')); return []; }
-      return change(list, 'clear', many(list.length, 'cell') + ' emptied', list.length > 1);
+      if (no && !list.length) { S4.snackbar(no + (/[.!?。؟।]$/.test(no) ? '' : W('.^ends a sentence'))); return []; }
+      return change(list, 'clear', many(list.length, /* words */ ['{n} cell emptied', '{n} cells emptied']), list.length > 1);
     }
+    var FILLED = /* words */ ['{n} cell filled', '{n} cells filled'], PASTED = /* words */ ['{n} cell pasted', '{n} cells pasted'];
     function fill(b, src) {   /* the rows src, again and again, over the block's rows */
       var s = cellsOf(b), list = [], cols = s.cols.filter(edits);
-      if (!cols.length) { S4.util.say(s.cols.length ? s.cols[0].label + ' can’t be edited here' : 'Nothing to fill'); return []; }
+      if (!cols.length) { S4.util.say(s.cols.length ? W('{name} can’t be edited here', { name: s.cols[0].label }) : W('Nothing to fill')); return []; }
       s.rows.forEach(function (n, i) { var r = d.rows[item(src[i % src.length]).i]; cols.forEach(function (x) { list.push({ id: idOf(n), field: x.field, value: r[x.field] }); }); });
-      var out = change(list, 'fill', many(list.length, 'cell') + ' filled', list.length > 1);
-      if (out.length) S4.util.say(many(out.length, 'cell') + ' filled');
+      var out = change(list, 'fill', many(list.length, FILLED), list.length > 1);
+      if (out.length) S4.util.say(many(out.length, FILLED));
       return out;
     }
     d.fill = function () {
       var b = box(), rows = rowsIn(b[0], b[1]); if (!rows.length) return [];
       if (rows.length > 1) return fill([rows[1], b[1], b[2], b[3]], [rows[0]]);
       var n = rows[0] - 1; while (item(n) && item(n).t !== 'r') n--;
-      if (!item(n)) { S4.util.say('Nothing above to fill from'); return []; }
+      if (!item(n)) { S4.util.say(W('Nothing above to fill from')); return []; }
       return fill(b, [n]);
     };
     d.copy = function (asRows) {   /* true: the rows picked, whatever the block (the selection bar's Copy) */
       var b = box(), pick = (asRows === true || !from) && d.selected.size, x = vis(), n, rows, what;
-      if (pick) { rows = d.selection().map(function (id) { return d.plain(d.rows[d.index[id]], true).filter(function (v) { return v !== null; }); }); what = many(rows.length, 'row'); }
-      else { rows = rowsIn(b[0], b[1]).map(function (m) { return d.plain(d.rows[item(m).i]).slice(b[2], b[3] + 1).filter(function (v, i) { return x[b[2] + i].kind === 'field'; }); }); n = rows.length * (rows[0] || []).length; what = many(n, 'cell'); }
-      var lost = pick ? d.missed() : d.missed(b[2], b[3]), up = function (q) { return q.toUpperCase(); };   /* a copied row has its folded columns; what is left out is said */
+      if (pick) { rows = d.selection().map(function (id) { return d.plain(d.rows[d.index[id]], true).filter(function (v) { return v !== null; }); }); what = many(n = rows.length, ROWS); }
+      else { rows = rowsIn(b[0], b[1]).map(function (m) { return d.plain(d.rows[item(m).i]).slice(b[2], b[3] + 1).filter(function (v, i) { return x[b[2] + i].kind === 'field'; }); }); n = rows.length * (rows[0] || []).length; what = many(n, CELLS); }
+      var lost = function (said) { return pick ? d.missed(said) : d.missed(said, b[2], b[3]); };   /* a copied row has its folded columns; what is left out is said */
       if (!rows.length || n === 0) return Promise.resolve(false);
       var text = toTSV(rows), td = cellAt(d.current, at());
       return Promise.resolve(S4.copy && S4.copy.write ? S4.copy.write(text, { rows: rows }) : S4.util.copy(text, { silent: true })).then(function (ok) {
-        S4.util.say(ok === false ? 'Couldn’t copy' : what + ' copied' + lost);
-        if (ok !== false) { if (td && S4.tooltip.show) S4.tooltip.show(td, 'Copied ' + what.replace(/ ./, up) + lost.replace(/ ./g, up), { icon: 'check' }); t.setAttribute('data-s4-copied', ''); setTimeout(function () { t.removeAttribute('data-s4-copied'); }, 1500); }
+        S4.util.say(ok === false ? W('Couldn’t copy') : lost(W('{name} copied', { name: what })));
+        if (ok !== false) { if (td && S4.tooltip.show) S4.tooltip.show(td, W.title(lost(W('Copied {name}', { name: what }))), { icon: 'check' }); t.setAttribute('data-s4-copied', ''); setTimeout(function () { t.removeAttribute('data-s4-copied'); }, 1500); }
         S4.util.emit(t, 's4-copy', { text: text, ok: ok !== false, kind: pick ? 'rows' : n > 1 ? 'range' : 'cell' });
         return ok !== false;
       });
@@ -380,23 +374,23 @@
       return p;
     }
     d.paste = function (text) {
-      if (text == null) return navigator.clipboard.readText().then(d.paste, function () { S4.snackbar('Couldn’t read the clipboard. Press ' + (/Mac|iP/.test(navigator.platform) ? '⌘V' : 'Ctrl+V') + ' in the table.'); return []; });
-      if (text === '') { S4.util.say('Nothing to paste'); return []; }
+      if (text == null) return navigator.clipboard.readText().then(d.paste, function () { S4.snackbar(W('Couldn’t read the clipboard. Press {key} in the table.', { key: /Mac|iP/.test(navigator.platform) ? '⌘V' : W('Ctrl^key') + '+V' })); return []; });
+      if (text === '') { S4.util.say(W('Nothing to paste')); return []; }
       var p = plan(fromTSV(text)), b = p.to, n = p.ok.length, fixed = 0, lines = [], over = [];
       p.fixed.forEach(function (k) { fixed += k; });
       from = null; d.current = b[0]; cc = vis()[b[2]];
       var done = function () {
-        var out = change(p.ok, 'paste', many(n, 'cell') + ' pasted', true);
+        var out = change(p.ok, 'paste', many(n, PASTED), true);
         go(b[0], b[2]); if (b[1] > b[0] || b[3] > b[2]) { from = { n: b[1], c: vis()[b[3]] }; mark(); }
-        S4.util.say(many(n, 'cell') + ' pasted'); return out;
+        S4.util.say(many(n, PASTED)); return out;
       };
       if (!p.no.length && !p.rows && !p.cols && !fixed) return done();
-      p.no.slice(0, 4).forEach(function (o) { lines.push([o.name + ', ' + o.c.label, '“' + o.text + '”: ' + o.why]); });
-      if (p.no.length > 4) lines.push(['And ' + many(p.no.length - 4, 'more cell').replace(/more cells?/, 'more'), '']);
-      if (p.rows) over.push(many(p.rows, 'row')); if (p.cols) over.push(many(p.cols, 'column'));
-      if (over.length) lines.push([over.join(' and '), 'past the end of the table']);
-      if (fixed) lines.push([Array.from(p.fixed.keys()).join(', '), 'can’t be edited here']);
-      if (!n) { S4.snackbar({ text: 'Nothing was pasted. ' + lines[0].filter(Boolean).join(': '), multiline: true }); go(b[0], b[2]); return []; }
+      p.no.slice(0, 4).forEach(function (o) { lines.push([W('{a}, {b}', { a: o.name, b: o.c.label }), W('“{text}”: {why}', { text: o.text, why: o.why })]); });
+      if (p.no.length > 4) lines.push([W('And {n} more', { n: p.no.length - 4 }), '']);
+      if (p.rows) over.push(many(p.rows, ROWS)); if (p.cols) over.push(many(p.cols, COLS));
+      if (over.length) lines.push([S4.util.intl(t, 'ListFormat').format(over), W('past the end of the table')]);
+      if (fixed) lines.push([Array.from(p.fixed.keys()).join(', '), W('can’t be edited here')]);
+      if (!n) { S4.snackbar({ text: W('Nothing was pasted. {why}', { why: lines[0].filter(Boolean).join(': ') }), multiline: true }); go(b[0], b[2]); return []; }
       return ask(p, lines, done);
     };
     function ask(p, lines, done) {
@@ -404,9 +398,9 @@
       go(b[0], b[2]); from = { n: b[1], c: vis()[b[3]] }; mark();
       p.no.forEach(function (o) { var tr = d.rendered.get('r' + o.id), td = tr && tr.cells[vis().indexOf(o.c)]; if (td) td.setAttribute('data-s4-refused', ''); });
       dlg.className = 's4-dialog s4-cell-paste'; dlg.setAttribute('aria-labelledby', id);
-      dlg.innerHTML = '<h2 class="s4-dialog-headline" id="' + id + '"></h2><div class="s4-dialog-content"><dl></dl></div><div class="s4-dialog-actions"><button class="s4-button" data-variant="tonal" data-close="cancel" type="button">Cancel</button><button class="s4-button" data-variant="filled" data-close="paste" type="button"></button></div>';
-      h = dlg.querySelector('h2'); h.textContent = many(p.cells - n, 'cell') + ' of ' + p.cells.toLocaleString() + ' can’t be pasted';
-      dlg.querySelector('[data-close="paste"]').textContent = 'Paste ' + (n === 1 ? 'the Other Cell' : 'the Other ' + n.toLocaleString());
+      dlg.innerHTML = '<h2 class="s4-dialog-headline" id="' + id + '"></h2><div class="s4-dialog-content"><dl></dl></div><div class="s4-dialog-actions"><button class="s4-button" data-variant="tonal" data-close="cancel" type="button">' + S4.util.esc(W('Cancel')) + '</button><button class="s4-button" data-variant="filled" data-close="paste" type="button"></button></div>';
+      h = dlg.querySelector('h2'); h.textContent = W(['{n} cell of {total} can’t be pasted', '{n} cells of {total} can’t be pasted'], { n: p.cells - n, total: p.cells });
+      dlg.querySelector('[data-close="paste"]').textContent = W(['Paste the Other Cell', 'Paste the Other {n}'], { n: n });
       lines.forEach(function (l) { var dt = document.createElement('dt'), dd = document.createElement('dd'); dt.textContent = l[0]; dd.textContent = l[1]; dlg.querySelector('dl').append(dt, dd); });
       document.body.appendChild(dlg); S4.init(dlg);
       return new Promise(function (yes) {
@@ -428,13 +422,13 @@
       mark();
     };
     /* set([{ id, field, value }], label): the app's own change to many cells, one step of the history */
-    d.set = function (list, label) { return change(list, 'set', label || many(list.length, 'cell') + ' changed'); };
+    d.set = function (list, label) { return change(list, 'set', label || many(list.length, /* words */ ['{n} cell changed', '{n} cells changed'])); };
     /* refuse(change, words): a value already taken comes back (a server said no): the value before it, what was typed and why */
     d.refuse = function (x, why) {
       var k = c.col(x.field), id = String(x.id), row = d.rows[d.index[id]]; if (!row || !k) return;
       var b = { id: id, field: x.field, text: x.text != null ? x.text : words(k, row), why: why };
       if ('previous' in x) row[x.field] = x.previous;
-      bad.set(id + '\n' + x.field, b); var f = {}; f[x.field] = 1; refresh([id], f); S4.util.say(k.label + ', ' + d.name(row) + ': ' + why);
+      bad.set(id + '\n' + x.field, b); var f = {}; f[x.field] = 1; refresh([id], f); S4.util.say(W('{name}: {why}', { name: W('{a}, {b}', { a: k.label, b: d.name(row) }), why: why }));
       if (idOf(d.current) === id && cc === k && !ed) tell();
     };
     d.cellNow = function () { var id = idOf(d.current); at(); return id == null ? null : { id: id, field: cc.field, row: d.rows[item(d.current).i], value: d.rows[item(d.current).i][cc.field] }; };
@@ -560,9 +554,9 @@
     /* ---------- the keys, said (decision 0067) ---------- */
     d.hint = function () {
       var many = d.multi();
-      if (!t.hasAttribute('aria-description')) t.setAttribute('aria-description', 'Arrow keys move between cells. In a cell that edits, type, or press Enter or F2: Enter saves and moves down, Tab moves on, Escape puts it back. Shift with the arrows selects cells; Ctrl+C copies, Ctrl+V pastes, Ctrl+D fills down, Delete empties, Ctrl+Z undoes. ' + (many ? 'Shift+Space selects the row, Ctrl+A every row shown. ' : '') + 'Up from the first row reaches the column headers, Down returns.');
+      if (!t.hasAttribute('aria-description')) W.to(t, 'aria-description', many ? 'Arrow keys move between cells. In a cell that edits, type, or press Enter or F2: Enter saves and moves down, Tab moves on, Escape puts it back. Shift with the arrows selects cells; Ctrl+C copies, Ctrl+V pastes, Ctrl+D fills down, Delete empties, Ctrl+Z undoes. Shift+Space selects the row, Ctrl+A every row shown. Up from the first row reaches the column headers, Down returns.' : 'Arrow keys move between cells. In a cell that edits, type, or press Enter or F2: Enter saves and moves down, Tab moves on, Escape puts it back. Shift with the arrows selects cells; Ctrl+C copies, Ctrl+V pastes, Ctrl+D fills down, Delete empties, Ctrl+Z undoes. Up from the first row reaches the column headers, Down returns.');
       var had = d.under('.s4-table-hint'); P.hint.call(d);
-      var h = d.under('.s4-table-hint'); if (h && h !== had) h.textContent = 'Type to edit, Enter saves and moves down. Shift with the arrows selects cells, Ctrl+D fills down, Ctrl+Z undoes. ' + (many ? 'Shift+Space selects the row. ' : '') + 'Up from the first row reaches the column headers.';
+      var h = d.under('.s4-table-hint'); if (h && h !== had) W.to(h, '', many ? 'Type to edit, Enter saves and moves down. Shift with the arrows selects cells, Ctrl+D fills down, Ctrl+Z undoes. Shift+Space selects the row. Up from the first row reaches the column headers.' : 'Type to edit, Enter saves and moves down. Shift with the arrows selects cells, Ctrl+D fills down, Ctrl+Z undoes. Up from the first row reaches the column headers.');
     };
   };
   S4.cells.parse = fromTSV;
@@ -593,14 +587,14 @@
     var t = d.table; if (!d.wrap || d.under('.s4-table-more')) return;
     if (!t.id) t.id = 's4t' + Math.random().toString(36).slice(2, 8);
     var menu = document.querySelector('.s4-menu[data-table-columns="#' + t.id + '"]'), b = document.createElement('button');
-    if (!menu) { menu = document.createElement('div'); menu.className = 's4-menu'; menu.setAttribute('data-table-columns', '#' + t.id); menu.setAttribute('aria-label', 'Columns'); S4.util.stand(t, menu); }
+    if (!menu) { menu = document.createElement('div'); menu.className = 's4-menu'; menu.setAttribute('data-table-columns', '#' + t.id); d.W.to(menu, 'aria-label', 'Columns'); S4.util.stand(t, menu); }
     if (!menu.id) menu.id = t.id + '-columns';
     b.type = 'button'; b.className = 's4-button s4-table-more'; b.dataset.variant = 'text'; b.dataset.size = 'xs'; b.dataset.color = 'neutral'; b.setAttribute('data-menu', menu.id); b.hidden = true;
     if (d.wrap.dataset.when) b.dataset.when = d.wrap.dataset.when;
     b.innerHTML = '<span class="s4-button-label"></span><span class="s4-icon" data-icon="chevron-down"></span>';
     S4.util.stand(d.wrap, b, function () { d.wrap.after(b); S4.init(b.parentNode); });
     d.c.more = function () {
-      var n = d.fields().filter(function (c) { return c.hidden || c.folded; }).length, words = n + (n === 1 ? ' Column Hidden' : ' Columns Hidden');
+      var n = d.fields().filter(function (c) { return c.hidden || c.folded; }).length, words = d.W(['{n} Column Hidden', '{n} Columns Hidden'], { n: n });
       if (b.hidden !== !n) { if (!n) S4.util.release(b, t); b.hidden = !n; }
       if (n && b.firstChild.textContent !== words) b.firstChild.textContent = words;
     };

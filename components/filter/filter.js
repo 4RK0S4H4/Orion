@@ -333,7 +333,7 @@
         }
       });
       var done = this.panel && this.panel.querySelector('[data-filter-done]');
-      if (done && this.target) { var W = this.W, n = this.target.view.length; done.textContent = this.nouns ? W('Show {n} {noun}', { n: n, noun: W.low('A') === 'a' ? cap(W.form(this.nouns, n)) : W.form(this.nouns, n) }) : W(['Show {n} Record', 'Show {n} Records'], { n: n }); }
+      if (done && this.target) { var W = this.W, n = this.target.view.length; done.textContent = this.nouns ? W('Show {n} {noun}', { n: n, noun: W.title(W.form(this.nouns, n)) }) : W(['Show {n} Record', 'Show {n} Records'], { n: n }); }
     },
     announce: function () {
       if (!this.countEl || !this.target) return;
@@ -425,7 +425,6 @@
       return any ? { state: st, view: p.get('view') } : null;
     }
   };
-  function cap(s) { return s.replace(/(^|\s)\S/g, function (c) { return c.toUpperCase(); }); }
 
   S4.filter = function (el, opts) { if (!el) return null; return el._s4filter || new Filter(el, opts); };
     /* the panel's Done button closes it (on a phone the panel covers the list); nothing to apply: filters act at once */

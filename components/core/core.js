@@ -244,7 +244,7 @@
     return tag[l];
   }
   /* new Intl[kind] in the language of el (or a language itself), made once for each set of options */
-  function intl(el, kind, opts) { var l = locale(el), k = l + kind + JSON.stringify(opts); return made[k] = made[k] || new Intl[kind](l, opts); }
+  function intl(el, kind, opts) { var l = locale(el); if (kind === 'ListFormat' && /^en\b/.test(l || 'en')) l = 'en-GB'; /* a, b and c: no comma before the and, as Orion writes */ var k = l + kind + JSON.stringify(opts); return made[k] = made[k] || new Intl[kind](l, opts); }
   function form(x, n, l) { return x[intl(l, 'PluralRules').select(n)] || x.other; }
   function words(el, fn) {
     var t = function (en, v) {
@@ -265,6 +265,7 @@
     };
     t.form = function (x, n) { return form(x, n, locale(el)); };   /* the app's own noun: { one: 'row', other: 'rows' } and what else its language has */
     t.low = function (x) { return /^en\b/.test(locale(el) || 'en') ? x.toLowerCase() : x; };   /* a name inside a sentence: small letters are an English habit (German nouns keep theirs) */
+    t.title = function (x) { return /^en\b/.test(locale(el) || 'en') ? x.replace(/(^|\s)\S/g, function (c) { return c.toUpperCase(); }) : x; };   /* Title Case is an English habit too */
     if (fn) link(el, function () { say(); voices.add(say); return function () { voices.delete(say); }; });
     return t;
   }

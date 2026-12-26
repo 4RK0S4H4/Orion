@@ -24,7 +24,6 @@
   var icon = function (n) { return '<span class="s4-icon" data-icon="' + n + '" aria-hidden="true"></span>'; };
   var trim = function (t) { return String(t == null ? '' : t).trim(); };
   var real = function (v) { return v != null; };
-  var many = function (n, w) { return n + ' ' + w + (n === 1 ? '' : 's'); };
 
   /* ---------- the clipboard formats ---------- */
   /* one cell as Excel writes it: quoted (quotes doubled) when it holds a tab, a line break or a quote */
@@ -76,7 +75,7 @@
     if (t) { l = S4.util.own(document.createElement('span')); l.className = 's4-button-label'; l.textContent = l._s4rest = trim(t.nodeValue); t.after(l); t.nodeValue = ''; }
     if (!l._s4text) l._s4text = t;
     if (!l._s4rest) l._s4rest = l.textContent;
-    S4.transition.swap(l, 'Copied'); clearTimeout(b._s4said);
+    S4.transition.swap(l, S4.util.words(b)('Copied')); clearTimeout(b._s4said);
     b._s4said = setTimeout(function () {
       S4.transition.swap(l, l._s4rest);
       if (l._s4text) b._s4said = setTimeout(function () {   /* once the words have crossed over */
@@ -88,10 +87,10 @@
   function say(t) { if (S4.util.say) S4.util.say(t); }
   /* copy(el, text, { kind, what, rows, html, fill }) -> Promise<ok>: write it, then answer on el (a table: fill) */
   function copy(el, t, o) {
-    o = o || {};
+    o = o || {}; var W = S4.util.words(el);
     return write(t, { rows: o.rows, html: o.html }).then(function (ok) {
       if (ok) { if (o.fill) o.fill(el); if (o.check !== false) (o.said ? said : check)(el); }
-      say(ok ? (o.what ? o.what + ' copied' : 'Copied') : 'Couldn’t copy. Select the text and copy it yourself.');
+      say(o.what && ok ? W('{name} copied', { name: o.what }) : W(ok ? 'Copied' : 'Couldn’t copy. Select the text and copy it yourself.'));
       S4.util.emit(el, 's4-copy', { text: o.rows ? toTSV(o.rows) : t, ok: ok, kind: o.kind || 'box' });
       return ok;
     });
@@ -100,9 +99,9 @@
   /* ---------- Copy All: one format by default, another by attribute, a menu of formats only as a rare opt-in ---------- */
   var vals = function (f) { return f.map(function (x) { return x[1]; }); };
   var FORMATS = {
-    lines: { label: 'Values, One per Line', make: function (f) { return vals(f).join('\n'); } },
-    labels: { label: 'Label: Value Lines', make: function (f) { return f.map(function (x) { return (x[0] ? x[0] + ': ' : '') + x[1]; }).join('\n'); } },
-    row: { label: 'One Spreadsheet Row', make: function (f) { return toTSV([vals(f)]); }, rows: true }
+    lines: { label: /* words */ 'Values, One per Line', make: function (f) { return vals(f).join('\n'); } },
+    labels: { label: /* words */ 'Label: Value Lines', make: function (f) { return f.map(function (x) { return (x[0] ? x[0] + ': ' : '') + x[1]; }).join('\n'); } },
+    row: { label: /* words */ 'One Spreadsheet Row', make: function (f) { return toTSV([vals(f)]); }, rows: true }
   };
   /* the [label, value] pairs of a form, a list or any container, in order: copy boxes and text fields (never a password) */
   function fields(root) {
@@ -121,7 +120,7 @@
   }
   function copyAll(b, format) {
     var a = all(targetOf(b), format);
-    return copy(b, a.text, { rows: a.rows, kind: 'all', what: 'All', said: true });
+    return copy(b, a.text, { rows: a.rows, kind: 'all', what: S4.util.words(b)('All^copied'), said: true });
   }
 
   /* ---------- generated text ---------- */
@@ -159,16 +158,17 @@
   function wireBox(box) {
     if (!box.querySelector(':scope > .s4-icon')) box.insertAdjacentHTML('beforeend', icon('copy'));
     /* its name says what it does: "Copy Order Number, A-20418-77" (the words a person sees, with the verb) */
-    if (!box.querySelector(':scope > .s4-visually-hidden')) box.insertAdjacentHTML('afterbegin', '<span class="s4-visually-hidden">Copy </span>');
+    if (!box.querySelector(':scope > .s4-visually-hidden')) box.insertAdjacentHTML('afterbegin', '<span class="s4-visually-hidden"></span>');
+    if (!box.querySelector(':scope > .s4-visually-hidden').textContent) S4.util.words(box).to(box.querySelector(':scope > .s4-visually-hidden'), '', 'Copy ^before its name');
     var v = box.querySelector('.s4-copy-value');
     breaks(v); if (v) new MutationObserver(function () { breaks(v); }).observe(v, { childList: true, subtree: true });
     var g = box.getAttribute('data-generate'); if (g && GEN[g] && !trim(text(box))) renew(box);
   }
   function wireField(f) {
     var c = f.querySelector('input, textarea'); if (!c) return;
-    var lab = f.querySelector('label'), name = labelOf(f) || 'Value';
+    var lab = f.querySelector('label'), name = labelOf(f), W = S4.util.words(f);
     var b = S4.util.own(document.createElement('button'));
-    b.type = 'button'; b.className = 's4-icon-button s4-copy-field'; b.setAttribute('aria-label', 'Copy ' + name); b.innerHTML = icon('copy');
+    b.type = 'button'; b.className = 's4-icon-button s4-copy-field'; S4.util.words(f, function () { name = labelOf(f) || W('Value'); b.setAttribute('aria-label', W('Copy {name}', { name: name })); }); b.innerHTML = icon('copy');
     (lab && c.compareDocumentPosition(lab) & 4 ? lab : c).after(b);
     /* the button keeps its place while the field is empty (nothing shifts or re-wraps when it shows), out of reach and unseen */
     var sync = function () {
@@ -188,8 +188,8 @@
     /* the rare opt-in: a menu of formats (data-copy-formats="lines labels row", or empty for all three) */
     var keys = (trim(list) ? list.split(/[\s,]+/) : Object.keys(FORMATS)).filter(function (k) { return FORMATS[k]; });
     var m = S4.util.own(document.createElement('div'));
-    m.className = 's4-menu'; m.id = 's4-copy-menu-' + (++uid); m.setAttribute('aria-label', 'Copy All As');
-    m.innerHTML = keys.map(function (k) { return '<button class="s4-menu-item" type="button" data-value="' + k + '">' + FORMATS[k].label + '</button>'; }).join('');
+    m.className = 's4-menu'; m.id = 's4-copy-menu-' + (++uid); S4.util.words(b).to(m, 'aria-label', 'Copy All As');
+    S4.util.words(b, function (W) { m.innerHTML = keys.map(function (k) { return '<button class="s4-menu-item" type="button" data-value="' + k + '">' + esc(W(FORMATS[k].label)) + '</button>'; }).join(''); });
     b.after(m); b.setAttribute('data-menu', m.id);
     if (!b.querySelector('[data-icon="chevron-down"]')) b.insertAdjacentHTML('beforeend', icon('chevron-down'));   /* one button that opens a menu */
     m.addEventListener('s4-select', function (e) { copyAll(b, e.detail.value); });
@@ -203,7 +203,9 @@
     if (table.hasAttribute('data-cells')) return;   /* the cells pack copies cells, blocks and selected rows itself (decision 0146) */
     table.setAttribute('data-s4-copies', ''); table.parentNode.setAttribute('data-s4-copy-host', '');   /* where its shapes go: a stack of its own (copy.css; a mark, not :has(), so no restyle looks for it, GitHub #34) */
     var cells = table.hasAttribute('data-copy-cells') || table.hasAttribute('data-copy-range'), ranges = table.hasAttribute('data-copy-range');
-    var data = function () { return table._s4data; };
+    var data = function () { return table._s4data; }, W = S4.util.words(table);
+    var CELLS = /* words */ ['{n} cell', '{n} cells'], ROWS = /* words */ ['{n} row', '{n} rows'];
+    var lost = function (what, a, b) { return data() ? data().missed(what, a, b) : what; };   /* a copied row has the columns folded to fit; what the person hid is said */
     var bodyRows = function () { return [].filter.call(table.querySelectorAll('tbody tr'), function (tr) { return !tr.matches('.s4-table-spacer, .s4-table-detail, .s4-table-group') && tr.closest('table') === table; }); };
     /* a row's place: its view index in a data table (data-n), its order in the body otherwise */
     var rowIndex = function (tr) { return data() ? +tr.dataset.n : bodyRows().indexOf(tr); };
@@ -269,7 +271,7 @@
       if (!anchor) anchor = f;
       range = { a: anchor, f: f };
       paint();
-      if (!quiet) { var b = box(), n = b[1] - b[0] + 1, m = b[3] - b[2] + 1; say(n * m === 1 ? '1 cell selected' : many(n * m, 'cell') + ' selected, ' + many(n, 'row') + ' by ' + many(m, 'column')); }
+      if (!quiet) { var b = box(), n = b[1] - b[0] + 1, m = b[3] - b[2] + 1; say(n * m === 1 ? W('1 cell selected') : W('{cells} selected, {rows} by {columns}', { cells: W(CELLS, { n: n * m }), rows: W(ROWS, { n: n }), columns: W(['{n} column', '{n} columns'], { n: m }) })); }
     }
     function clearRange() { if (!range) return false; range = null; paint(); return true; }
     /* a data table draws rows as they scroll: their cells take focus and the range stays painted */
@@ -284,18 +286,17 @@
     function done(el, rows, q, kind, what, words, chk) {
       return copy(el, rows ? null : text(el), { rows: rows, kind: kind, what: what, check: !!chk, fill: function () { table.setAttribute('data-s4-copied', kind); draw('flash', q, words); } });
     }
-    function copyCell(td) { return done(td, null, td, 'cell', headerOf(td), 'Copied'); }
+    function copyCell(td) { return done(td, null, td, 'cell', headerOf(td), W('Copied')); }
     function headerOf(td) { var h = table.tHead; h = h && h.rows[h.rows.length - 1]; h = h && h.cells[td.cellIndex]; return h ? trim(h.textContent) : ''; }
     function copyRange() {
       var rows = rangeRows(), n = rows.length * (rows[0] ? rows[0].length : 0);
-      var q = box(), lost = data() ? data().missed(q[2], q[3]) : '';
-      return done(table, rows, 'td[data-s4-in-range]', 'range', many(n, 'cell') + lost, 'Copied ' + many(n, 'Cell') + lost);   /* more than one cell (key, below) */
+      var q = box();
+      return done(table, rows, 'td[data-s4-in-range]', 'range', lost(W(CELLS, { n: n }), q[2], q[3]), lost(W.title(W('Copied {name}', { name: W(CELLS, { n: n }) })), q[2], q[3]));   /* more than one cell (key, below) */
     }
     function copyRows(el) {
-      var rows = selectedRows(), n = rows.length; if (!n) { say('No rows selected'); return Promise.resolve(false); }
-      var lost = data() ? data().missed() : '';   /* a copied row has the columns folded to fit; what the person hid is said */
+      var rows = selectedRows(), n = rows.length; if (!n) { say(W('No rows selected')); return Promise.resolve(false); }
       /* the picked rows that are drawn fill, as one shape where they touch */
-      return done(el || table, rows, '[aria-selected="true"] > td, :has(> [data-check] :checked) > td', 'rows', many(n, 'row') + lost, 'Copied ' + many(n, 'Row') + lost, el && el !== table);
+      return done(el || table, rows, '[aria-selected="true"] > td, :has(> [data-check] :checked) > td', 'rows', lost(W(ROWS, { n: n })), lost(W.title(W('Copied {name}', { name: W(ROWS, { n: n }) }))), el && el !== table);
     }
     /* a Copy action outside a selection bar shows only while rows are picked (a bar shows and hides itself) */
     var actions = [].filter.call(document.querySelectorAll('[data-copy-selection]'), function (b) { var v = b.getAttribute('data-copy-selection'); return v && !b.closest('.s4-selection-bar') && document.querySelector(v) === table; });
@@ -316,8 +317,11 @@
     /* the cells take focus with the arrow keys (one Tab stop stays the row's; a cell is -1) */
     function mark() { [].forEach.call(table.querySelectorAll('tbody td'), function (td) { if (isData(td) && !td.hasAttribute('tabindex')) td.tabIndex = -1; }); }
     mark();
-    var desc = table.getAttribute('aria-description');
-    table.setAttribute('aria-description', (desc ? desc + ' ' : '') + 'Right enters the cells; a click or Enter copies a cell' + (ranges ? '; Shift with the arrows, Shift+click or a drag selects cells' : '') + '; Ctrl+C copies.');
+    var desc, tail; S4.util.words(table, function () {   /* after what the table says of itself, in whichever language that now is */
+      desc = table.getAttribute('aria-description') || ''; if (tail) desc = desc.replace(tail, '').trim();
+      tail = W(ranges ? 'Right enters the cells; a click or Enter copies a cell; Shift with the arrows, Shift+click or a drag selects cells; Ctrl+C copies.' : 'Right enters the cells; a click or Enter copies a cell; Ctrl+C copies.');
+      table.setAttribute('aria-description', (desc ? desc + ' ' : '') + tail);
+    });
 
     /* mouse and touch. A plain click or tap on a value cell copies it; a click that ends a text selection, a drag across
        cells (a range), a modifier (Ctrl/Cmd: rows; Shift: the range, or rows without data-copy-range) or a control in the

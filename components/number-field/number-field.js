@@ -25,14 +25,12 @@
   };
   S4.register('number-field', '.s4-number-field', function (f) {
     var input = f.querySelector(':scope > input'); if (!input) return;
-    var W = S4.util.words(f), fmt, group, dec, widest;
+    var W = S4.util.words(f), fmt, widest;
     var num = function (k) { var v = input.getAttribute('data-' + k) || input.getAttribute(k); return v === null || v === '' ? null : parseFloat(v); };
     var min = num('min'), max = num('max'), step = num('step') || 1, page = num('page-step') || step * 10;
     var places = Math.max(decimals(step), input.hasAttribute('data-decimals') ? +input.dataset.decimals : 0);
     function region() {
       fmt = S4.util.intl(f, 'NumberFormat', { minimumFractionDigits: places, maximumFractionDigits: Math.max(places, 6), useGrouping: !input.hasAttribute('data-no-grouping') });
-      var part = function (k, or) { return (S4.util.intl(f, 'NumberFormat').formatToParts(12345.6).find(function (p) { return p.type === k; }) || {}).value || or; };
-      group = part('group', ','); dec = part('decimal', '.');
       /* the value's box is as wide as its longest value, so minus, value, unit and plus sit together in the middle */
       widest = Math.max(1, max !== null ? fmt.format(max).length : 0, min !== null ? fmt.format(min).length : 0);
     }
@@ -48,18 +46,7 @@
     var suffix = f.querySelector(':scope > .s4-text-field-affix[data-suffix]'), prefix = f.querySelector(':scope > .s4-text-field-affix[data-prefix]');
     var inForm = !!f.closest('form.s4-form');
 
-    function parse(text) {
-      var t = S4.util.digits(text).trim().replace(/\s| | /g, '');
-      if (!t) return null;
-      /* a group mark only counts between groups of three ("1,234", never "1,5"): otherwise "1,5" would be read as 15 (decision 0076) */
-      var esc = function (x) { return x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); };
-      if (group.trim() && t.indexOf(group) >= 0 && !new RegExp('^[-−]?\\d{1,3}(' + esc(group) + '\\d{3})+(' + esc(dec) + '\\d*)?$').test(t)) return NaN;
-      t = t.split(group.trim() || group).join('');
-      if (dec !== '.') t = t.replace(dec, '.');
-      t = t.replace(/^−/, '-');
-      if (!/^-?(\d+\.?\d*|\.\d+)$/.test(t)) return NaN;
-      return parseFloat(t);
-    }
+    function parse(text) { return String(text).trim() ? S4.util.number(f, text) : null; }
     function clamp(n) { if (min !== null && n < min) n = min; if (max !== null && n > max) n = max; return n; }
     function round(n) { var base = min !== null ? min : 0; var k = Math.round((n - base) / step); return +(base + k * step).toFixed(places + 2); }
     /* what the page or the app wrote is a number as code writes it (1234.5), whatever the language; what a person typed is not */
