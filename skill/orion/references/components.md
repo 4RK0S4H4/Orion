@@ -1290,6 +1290,33 @@ S4.commands.menu('row-menu', ['edit.copy', 'edit.rename', '-', 'edit.delete']); 
 | `[data-cmd][data-cmd-plain]` | Runs a check or radio command without showing its state. A button with `data-cmd` naming a check or radio command becomes a pressed toggle (`aria-pressed` follows `checked()`), which is right for a toolbar's Bold and wrong for a button that only goes somewhere: a panel's own Close button (it runs `view.inspector`), or a status bar button that runs a radio command such as `go.inbox`. Give those `data-cmd-plain` |
 | Events on `document` | `s4-command { command, context }` after one runs; `s4-commands` when the list or a state changed |
 
+### Undo for the whole app (decision 0146)
+
+One history, `S4.undo`, in the core pack: the app and Orion's own parts write to it, and mod+Z, mod+Shift+Z and Ctrl+Y work.
+
+```html
+<html lang="en" data-undo>
+```
+```js
+S4.undo.add({ label: 'Order archived', undo: () => restore(order), redo: () => archive(order) });
+```
+
+| API | What |
+|---|---|
+| `<html data-undo>` | Turns it on. A table with `data-cells` and the first `S4.undo.add()` do so too; a page with none of these is as it was |
+| `S4.undo.add({ label, undo, redo, el })` | One step. `label` says what was done. `undo` and `redo` may return a promise. `el` is where: a step made in a dialog is taken back only while that dialog is in front |
+| `S4.undo()`, `S4.undo.redo()` | Take the last step back, do it again. `S4.undo(step)` takes that one back |
+| `S4.undo.can`, `S4.undo.canRedo` | The words of the step each would act on, or `''` |
+| `S4.undo.clear()` | Forgets everything: another file was opened |
+| Event on `document` | `s4-undo { type, step }`: `add`, `undo`, `redo` or `clear` |
+
+These write to it by themselves: a table's edits, pastes and fills, boards, lists put in another order, inline edits, and every snackbar whose action is Undo.
+
+- **In a menu:** `{ id: 'edit.undo', label: 'Undo', shortcut: 'mod+z', enabled: () => !!S4.undo.can, run: () => S4.undo() }`.
+- **In a text field mod+Z is the field's own**, also when it is a command's shortcut. A field whose undo is the app's (an editor with its own history) says
+  `data-undo="app"`, on itself or around it.
+- A step whose `undo` fails stays, and a snackbar says so.
+
 **When to use:** every app with more than a handful of actions, and every desktop app. Write the app's actions once
 here, then decide where each appears. `S4.palette.register` still works and adds to this list.
 
