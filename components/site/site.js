@@ -27,11 +27,13 @@ S4.register('site', function (scope) {
   /* the section a link on this page goes to; once a frame while the page scrolls */
   function goal(a) { return a.hash.length > 1 && document.getElementById(decodeURIComponent(a.hash.slice(1))); }
   function mark(links, on) { links.forEach(function (a) { if (a === on) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current'); }); }
-  function onScroll(update) {
-    var queued = false;
-    window.addEventListener('scroll', function () { if (!queued) { queued = true; requestAnimationFrame(function () { queued = false; update(); }); } }, { passive: true });
-    window.addEventListener('resize', update, { passive: true });
-    update();
+  /* look (S4.util.measure) now, and as the page scrolls or changes size: the header, the links and the contents list all read,
+     then all write, so one's mark never costs the next a layout */
+  function onScroll(look) {
+    var at = function () { S4.util.measure(look); };
+    window.addEventListener('scroll', at, { passive: true });
+    window.addEventListener('resize', at, { passive: true });
+    at();
   }
 
   /* ---------- a floating panel opened by a button ---------- */
@@ -82,7 +84,7 @@ S4.register('site', function (scope) {
     sentinel.setAttribute('aria-hidden', 'true');
     sentinel.style.cssText = 'display:block;height:0;margin:0;padding:0;border:0;flex:none';
     header.parentNode.insertBefore(sentinel, header);
-    onScroll(function () { header.toggleAttribute('data-scrolled', sentinel.getBoundingClientRect().top < -0.5); });
+    onScroll(function () { var on = sentinel.getBoundingClientRect().top < -0.5; return function () { header.toggleAttribute('data-scrolled', on); }; });
 
     var button = header.querySelector('.s4-site-menu-button');
     if (!button) return;
@@ -168,7 +170,7 @@ S4.register('site', function (scope) {
         if (!t || t === first || t.contains(first) || (first && first.contains(t))) return;
         var r = t.getBoundingClientRect(); if (r.top <= line && r.bottom > line) current = a;
       });
-      mark(links, current);
+      return function () { mark(links, current); };
     });
   });
 
@@ -181,7 +183,7 @@ S4.register('site', function (scope) {
       var line = (parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0) + 8, current = links[0];
       links.forEach(function (a) { var t = goal(a); if (t && t.getBoundingClientRect().top <= line) current = a; });
       if (innerHeight + scrollY >= document.documentElement.scrollHeight - 2) current = links[links.length - 1];
-      mark(links, current);
+      return function () { mark(links, current); };
     });
   });
 });
