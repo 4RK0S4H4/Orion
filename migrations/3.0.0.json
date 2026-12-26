@@ -419,6 +419,17 @@
    }
   },
   {
+   "id": "3.0.0-assistant",
+   "decision": "0149",
+   "title": "A chat that answers as it writes",
+   "what": "Only for a chat where a machine answers. The assistant pack writes the answer as it arrives, formats it safely, has Stop, steps, sources and a question before anything final: put s4-assistant round the thread and its composer and hand the text to S4.assistant. Remove the app's own code that turns an answer into HTML. Other chats stay as they are. In compact, delete a rule that moved a composer's Send button up: it sits in its line now.",
+   "find": {
+    "text": [
+     "s4-message[\\s\\S]{0,400}innerHTML"
+    ]
+   }
+  },
+  {
    "id": "3.0.0-navigation-answers",
    "decision": "0145",
    "title": "Going somewhere returns a promise",
