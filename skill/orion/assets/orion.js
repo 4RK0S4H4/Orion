@@ -181,7 +181,7 @@
   var layoutFns = [], layoutQueued = false;
   function layoutChanged() {
     if (layoutQueued) return; layoutQueued = true;
-    requestAnimationFrame(function () { layoutQueued = false; layoutFns.slice().forEach(function (f) { try { f(); } catch (e) { /* one script's failure never stops the rest */ } }); });
+    requestAnimationFrame(function () { layoutQueued = false; layoutFns.slice().forEach(function (f) { try { f(); } catch (e) { /* one script's failure never stops the rest */ } }); lookNow(); });
   }
   new MutationObserver(layoutChanged).observe(root, { attributes: true, subtree: true, attributeFilter: ['dir', 'lang', 'data-scale', 'data-density', 'data-headings', 'data-corners', 'data-type-display', 'data-type-text', 'data-type-display-weight'] });
   /* and when a face arrives (issue 200): Safari laid a FAB's label out in a narrower face first, measured it there, and
@@ -550,7 +550,7 @@
     requestAnimationFrame(function () {
       var m = document.querySelector('meta[name="theme-color"]:not([media])');
       if (!m) { m = document.createElement('meta'); m.name = 'theme-color'; document.head.appendChild(m); }
-      m.content = S4.util.css('--md-sys-color-surface');
+      m.content = S4.util.css('background-color', document.body);   /* the page's own tone (0143) */
     });
   }
   var FACES = ['serif', 'rounded', 'mono', 'system', 'geometric', 'humanist'];
@@ -558,7 +558,7 @@
   var BRAND = [
     { key: 'corners', attr: 'data-corners', base: 'round', v: ['round', 'soft', 'firm'] },
     { key: 'gray', attr: 'data-gray', base: 'pure', v: ['pure', 'warm', 'cool'] },
-    { key: 'page', attr: 'data-page', base: 'plain', v: ['plain', 'soft'] },
+    { key: 'page', attr: 'data-page', base: null, v: ['plain', 'soft'] },   /* no value: an app is soft, a website plain (brand.css, 0143) */
     { key: 'display', attr: 'data-type-display', base: 'inter', prop: '--md-ref-typeface-brand', v: TYPE },
     { key: 'text', attr: 'data-type-text', base: 'inter', prop: '--md-ref-typeface-plain', v: TYPE },
     { key: 'displayWeight', attr: 'data-type-display-weight', base: 'semibold', v: ['semibold', 'regular', 'medium'] },   /* regular, medium: for a display face lighter than Inter (decision 0060) */
@@ -661,7 +661,6 @@
         if (!(d.key in opts)) return;
         var v = opts[d.key];
         if (!brandOk(d, v, el)) return;
-        if (d.key === 'page' && v === 'plain') v = null;   /* page tone only adds: a plain region inside a soft page is not a dial */
         if (!d.prop || !v || v === d.base || FACES.indexOf(v) >= 0) { attr(d.attr, v); if (d.prop) el.style.removeProperty(d.prop); return; }
         attr(d.attr, 'custom'); el.style.setProperty(d.prop, v);
       });
@@ -675,7 +674,7 @@
   }
   S4.theme = function (opts, el) {
     if (el && el !== root) return themeElement(el, opts);
-    if (!opts) { var o = { seed: state.seed, variant: state.variantSet ? state.variant : 'auto', mode: state.mode, contrast: state.contrast, surfaces: state.surfaces }; BRAND.forEach(function (d) { o[d.key] = state[d.key] || d.base; }); return o; }
+    if (!opts) { var o = { seed: state.seed, variant: state.variantSet ? state.variant : 'auto', mode: state.mode, contrast: state.contrast, surfaces: state.surfaces }; BRAND.forEach(function (d) { o[d.key] = state[d.key] || d.base || (onSite() ? 'plain' : 'soft'); }); return o; }
     var colorChanged = false;
     opts = keysOk(Object.assign({}, opts));   /* a value off the dial's list, a seed that is no color and an unknown key are dropped, with a warning, never written (decisions 0067, 0076; issue 108) */
     /* the dial's own words (S4.theme.dials) are accepted too (decision 0076) */
@@ -696,7 +695,7 @@
     }
     /* Brand dials (decision 0055): corners, gray temperature, page tone and typefaces are attributes on <html>
        (base/brand.css, base/gray.css). A typeface is a preset name (serif, rounded, mono, system) or a font-family
-       value; null or 'inter' / 'round' / 'pure' / 'plain' goes back to the default. */
+       value; null or 'inter' / 'round' / 'pure' goes back to the default. */
     BRAND.forEach(function (d) {
       if (!(d.key in opts)) return;
       var v = opts[d.key]; if (v === d.base || !v) v = null;
@@ -1952,7 +1951,7 @@
       H = bottom + (m.t ? 36 : 22);
       var level = function (x) { return hi === lo ? 4 : Math.min(4, Math.floor((x - lo) / (hi - lo) * 5)); }, round = w > 9 ? 2 : 0, cell = function (si, i, grow) { var in0 = gap / 2 + round - grow; return 'M' + r1(left + i * w + in0) + ' ' + r1(si * ch + in0) + 'h' + r1(w - 2 * in0) + 'v' + r1(ch - 2 * in0) + 'h' + r1(2 * in0 - w) + 'Z'; };   /* a square box: its stroke, in its own color, rounds it */
       var bins = ['', '', '', '', ''];
-      S.forEach(function (s, si) { if (s.name) text(left - 8, si * ch + ch / 2 + 4, s.name, 'end'); s.values.forEach(function (x, i) { if (x != null) bins[level(x)] += cell(si, i, 0); hits.push({ si: si, i: i, v: x, ax: left + (i + 0.5) * w, ay: (si + 0.5) * ch, head: (s.name ? s.name + ' · ' : '') + m.text(i), rows: function () { return [{ value: fmt(x) }]; }, hot: function () { if (x != null) { stroke(cell(si, i, 1.5), 'cell', hot).setAttribute('data-on', ''); stroke(cell(si, i, 0), 'cell', hot).setAttribute('data-l', level(x)); } } }); }); });
+      S.forEach(function (s, si) { if (s.name) text(left - 8, si * ch + ch / 2 + 4, s.name, 'end'); s.values.forEach(function (x, i) { if (x != null) bins[level(x)] += cell(si, i, 0); hits.push({ si: si, i: i, v: x, ax: left + (i + 0.5) * w, ay: (si + 0.5) * ch, head: (s.name ? s.name + ' · ' : '') + m.text(i), rows: function () { return [{ value: fmt(x) }]; }, hot: function () { if (x != null) { stroke(cell(si, i, 1.5), 'cell', hot).setAttribute('data-on', ''); stroke(cell(si, i, 0), 'cell', hot).setAttribute('data-s', 'l' + level(x)); } } }); }); });
       bins.forEach(function (d, l) { if (d) stroke(d, 'cell', marks).setAttribute('data-s', 'l' + l); });
       marks.setAttribute('data-still', ''); if (round) svg.setAttribute('data-round', '');
       var place = function (i) { return left + (i + 0.5) * w; }, items = m.t ? timeAxis(m.t, function (t) { return place(m.t.indexOf(t)); }, tw, W, m.lang, 2) : thinned(count, function (i) { return { x: place(i), s: m.text(i) }; }, tw, W);
@@ -5325,9 +5324,6 @@ S4.register('accordion', '.s4-accordion', function (acc) {
     });
   }
   S4.tableCue = cueOf;
-  /* data-s4-picking on the table, "true" while any row is checked (table.css: every box shows in full), "false" while none is */
-  function picking(table, on) { if (table.getAttribute('data-s4-picking') !== String(on)) table.setAttribute('data-s4-picking', on); }
-  cueOf.picking = picking;   /* the static table below reads it */
   /* the keyboard's focus in the wrap, for what a :has() on it would make the browser restyle the whole table for: data-ring on
      the scroll-edge cue while a row holds it (the cue steps aside), data-on on the hint while anything does */
   function ringOf(wrap) {
@@ -5678,11 +5674,11 @@ S4.register('accordion', '.s4-accordion', function (acc) {
     if (this.wrap) {
       this.wrap.setAttribute('data-virtual', '');
       this.wrap.addEventListener('scroll', function () { self.schedule(); }, { passive: true });
-      var wide = 0;
+      var wide = 0, rove = function () { self.headRove(); };   /* which header controls show is asked in the next frame: another part may have written in this one */
       if (window.ResizeObserver) new ResizeObserver(function (e) {
         self.viewport = 0; self.headH = null; var w = e[0].contentRect.width;
         if (w !== wide) { wide = w; self.known = {}; self.sure = self.measuredRow = false; }   /* another width wraps the words otherwise */
-        self.schedule(); if (self.headRoving) self.headRove();
+        self.schedule(); if (self.headRoving) S4.util.measure(rove);
       }).observe(this.wrap);
       S4.util.onLayoutChange(function () { self.rowH = 0; self.known = {}; self.sure = self.measuredRow = false; self.headH = null; self.schedule(); }, table);   /* a density, a type size, a face */
     }
@@ -6076,7 +6072,6 @@ S4.register('accordion', '.s4-accordion', function (acc) {
       var n = this.view.reduce(function (k, i) { return k + (self.selected.has(self.id(self.rows[i], i)) ? 1 : 0); }, 0);
       if (a) { a.checked = n > 0 && n === this.view.length; a.indeterminate = n > 0 && n < this.view.length; }
       var count = this.selected.size, hidden = count - n;
-      if (a) picking(this.table, n > 0);
       if (this.bar) {
         var c = this.bar.querySelector('[data-selection-count]'); if (c) S4.transition.roll(c, count.toLocaleString() + ' Selected' + (hidden ? ', ' + hidden.toLocaleString() + ' Not Shown' : ''));
         var was = !this.bar.hidden;
@@ -6573,7 +6568,7 @@ S4.register('table', 'table.s4-table', function (table) {
   var boxes = function () { return slice(table.querySelectorAll('tbody [data-check] input[type="checkbox"]')).filter(function (b) { return !b.disabled; }); };
   function syncAll() {
     var a = all(), b = boxes(), n = b.filter(function (x) { return x.checked; }).length;
-    if (a || b.length) S4.tableCue.picking(table, slice(table.querySelectorAll('tbody [data-check] input')).some(function (x) { S4.util.follow(x, later, 'checked'); return x.checked; }));
+    table.querySelectorAll('tbody [data-check] input').forEach(function (x) { S4.util.follow(x, later, 'checked'); });
     if (!a) return;
     a.checked = n > 0 && n === b.length;
     a.indeterminate = n > 0 && n < b.length;

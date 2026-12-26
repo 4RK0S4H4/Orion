@@ -315,8 +315,12 @@ if (cmp(version, '2.2.0') >= 0) {
   const js = `document.getElementById('m').insertAdjacentHTML('beforeend', '<figure class="s4-chart bk" data-type="spark" data-chart data-values="' + [3, 5].join() + '"></figure>');\n`;
   mkdirSync(join(app3, 'vendor'), { recursive: true });
   for (const f of ['orion.core', 'orion.data', 'orion.charts'].flatMap((n) => [`${n}.min.css`, `${n}.min.js`])) cpSync(join(root, 'releases/2.3.0', f), join(app3, 'vendor', f));
-  writeFileSync(join(app3, 'index.html'), page(['core', 'data', 'charts'], '2.3.0', old)); writeFileSync(join(app3, 'app.js'), js);
+  writeFileSync(join(app3, 'index.html'), page(['core', 'data', 'charts'], '2.3.0', old)); writeFileSync(join(app3, 'app.js'), js); writeFileSync(join(app3, 'app.css'), '.bk { color: red; }\n.s4-window-controls { --_inset: 2px; }\n');
+  /* squeezed code on one long line, as a PDF reader or a mock's data comes: it took minutes (round 153) */
+  writeFileSync(join(app3, 'long.js'), 'a.filter(b(c)).d(e),'.repeat(20000) + 't.setRows(r);t.el.querySelector("tr")'); const t0 = Date.now();
   const W = JSON.parse(run([app3, '--source', src3, '--write', '--no-check', '--json']).stdout || '{}');
+  const long = (W.judgment || []).find((j) => j.id === '3.0.0-table-draws-once');
+  expect(Date.now() - t0 < 20000 && !!long && long.where.join() === 'long.js:1', `a line of 400,000 characters is searched to its end, in seconds (${Date.now() - t0} ms, ${long && long.where})`);
   expect(W.from === '2.3.0' && W.to === '3.0.0', `upgrades 2.3.0 to 3.0.0 (${W.from} to ${W.to})`);
   const body = old.replace(/ data-chart data-type="column"/, ' data-type="column"').replace('class="s4-chart" data-chart data-type="spark"', 'class="s4-spark"'), got = text(join(app3, 'index.html'));
   expect(got.includes(body), 'data-chart leaves each chart (an app\'s own data-chart stays), and a spark becomes .s4-spark with its values and its name');
@@ -326,6 +330,8 @@ if (cmp(version, '2.2.0') >= 0) {
   expect((W.packs || []).some((x) => /links the data pack but uses nothing from it now/.test(x)), 'the report says the data pack has nothing left to do here');
   const md = existsSync(join(app3, 'orion-upgrade.md')) ? text(join(app3, 'orion-upgrade.md')) : '';
   expect(/Charts: missing values, dates and more than six series/.test(md) && /One chart, drawn by the charts pack/.test(md), 'the review says what to look at');
+  const priv = (W.judgment || []).find((j) => j.id === '3.0.0-private-names');
+  expect(!!priv && priv.where.join() === 'app.css:2', `an app rule on one of Orion's internal names, shortened in the .min.css files, is pointed at (${priv && priv.where})`, priv);
   const again = JSON.parse(run([app3, '--source', src3, '--no-check', '--json']).stdout || '{}');
   expect(again.from === '3.0.0' && Object.keys(again.files).length === 0, 'a second run finds nothing to do');
 }

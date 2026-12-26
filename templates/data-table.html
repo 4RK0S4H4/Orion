@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-page="soft" data-corners="firm" data-type-display="serif" data-energy="calm" data-density="auto" data-buttons="tonal">
+<html lang="en" data-corners="firm" data-type-display="serif" data-energy="calm" data-density="auto" data-buttons="tonal">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -17,11 +17,11 @@
      state in the address, the filters tool panel (decision 0054), pages for a record (decision 0050), states, charts. -->
 <script>(function (k) { try { var t = JSON.parse(localStorage.getItem(k) || 'null'); if (t && t.mode && t.mode !== 'system') document.documentElement.dataset.theme = t.mode; } catch (e) {} })('orion-template-theme');</script>
 <link rel="preload" href="../components/assets/inter-app.woff2?v=2c7b6d7" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../components/orion.core.min.css?v=636e138">
-<link rel="stylesheet" href="../components/orion.data.min.css?v=d6934a0">
-<link rel="stylesheet" href="../components/orion.inputs.min.css?v=c60cf21">
+<link rel="stylesheet" href="../components/orion.core.min.css?v=50d8ce7">
+<link rel="stylesheet" href="../components/orion.data.min.css?v=411fdc0">
+<link rel="stylesheet" href="../components/orion.inputs.min.css?v=add8f61">
 <link rel="stylesheet" href="../components/orion.charts.min.css">
-<link rel="stylesheet" href="brand/data-table.css?v=00e24d4">
+<link rel="stylesheet" href="brand/data-table.css?v=3362c5f">
 <style>
   /* Linnea's own layout and elements: tokens only, nothing restyles an Orion component */
   .ln-head { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4-space-4); align-items: end; }
@@ -35,7 +35,7 @@
   .ln-facts dd { margin: 0; font-family: var(--md-sys-typescale-headline-small-font); font-size: var(--md-sys-typescale-headline-small-size); line-height: var(--md-sys-typescale-headline-small-line-height); font-weight: var(--md-sys-typescale-headline-small-weight); font-variant-numeric: tabular-nums; }
 
   /* the decade strip: how many specimens were gathered in each decade, oldest at the start. Text beside the picture. */
-  .ln-decades { display: flex; flex-direction: column; gap: var(--s4-space-2); padding: var(--s4-space-4); border-radius: var(--md-sys-shape-corner-large); background: var(--md-sys-color-surface-container-lowest); }
+  .ln-decades { display: flex; flex-direction: column; gap: var(--s4-space-2); padding: var(--s4-space-4); border-radius: var(--md-sys-shape-corner-large); background: var(--md-sys-color-surface-container-low); }
   .ln-decades-head { display: flex; justify-content: space-between; gap: var(--s4-space-2); color: var(--md-sys-color-on-surface-variant); font-size: var(--md-sys-typescale-label-medium-size); line-height: var(--md-sys-typescale-label-medium-line-height); }
   .ln-decades-bars { display: flex; align-items: end; gap: 2px; block-size: var(--s4-space-12); margin: 0; padding: 0; list-style: none; }
   .ln-decades-bars > li { flex: 1; min-inline-size: 0; block-size: var(--h); min-block-size: 2px; border-radius: var(--md-sys-shape-corner-extra-small) var(--md-sys-shape-corner-extra-small) 0 0; background: var(--md-sys-color-primary); opacity: 0.85; }
@@ -197,16 +197,16 @@
               </dl>
             </article>
             <section class="s4-pane" aria-labelledby="r-notes-h">
-              <h3 class="s4-title-medium" id="r-notes-h" style="margin:0 0 var(--s4-space-2)">Label Transcription</h3>
+              <h3 class="s4-section-title" id="r-notes-h" style="margin:0 0 var(--s4-space-2)">Label Transcription</h3>
               <p class="s4-body-large" id="r-notes" style="margin:0"></p>
             </section>
             <section class="s4-pane" aria-labelledby="r-same-h">
-              <h3 class="s4-title-medium" id="r-same-h" style="margin:0 0 var(--s4-space-2)">Same Species in the Register</h3>
+              <h3 class="s4-section-title" id="r-same-h" style="margin:0 0 var(--s4-space-2)">Same Species in the Register</h3>
               <ul class="s4-list" id="r-same" aria-labelledby="r-same-h"></ul>
             </section>
           </div>
           <section class="s4-pane" aria-labelledby="r-hist-h">
-            <h3 class="s4-title-medium" id="r-hist-h" style="margin:0 0 var(--s4-space-4)">History</h3>
+            <h3 class="s4-section-title" id="r-hist-h" style="margin:0 0 var(--s4-space-4)">History</h3>
             <ol class="ln-history" id="r-history"></ol>
             <div class="s4-row" style="flex-wrap: wrap"><button class="s4-button" type="button" id="r-conserve">Send to Conservation</button><button class="s4-button" data-variant="text" type="button" data-page-back>Back to Records</button></div>
           </section>
@@ -310,8 +310,8 @@
 </dialog>
 
 <script src="../components/assets/icons-app.js?v=63f1913"></script>
-<script src="../components/orion.core.min.js?v=535cac1"></script>
-<script src="../components/orion.data.min.js?v=85d7b03"></script>
+<script src="../components/orion.core.min.js?v=cd95d3e"></script>
+<script src="../components/orion.data.min.js?v=a11d572"></script>
 <script src="../components/orion.inputs.min.js?v=5c71e69"></script>
 <script src="../components/orion.charts.min.js"></script>
 <script>

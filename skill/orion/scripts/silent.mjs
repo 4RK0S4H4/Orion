@@ -424,7 +424,7 @@ export function silentAudit() {
     if (r < 3) out.chip.push(`the selected option "${(sel.getAttribute('aria-label') || sel.textContent).trim().replace(/\s+/g, ' ').slice(0, 30)}" of a connected button group is only ${r.toFixed(2)}:1 from its track, where the unselected options sit (at least 3:1, so what is selected reads at a glance; decision 0111) in ${path(g)}`);
   }
   /* navigation you can see (decision 0113): the nav bar's or rail's sliding highlight at least 3:1 from the bar, the current
-     destination's label and icon at least 7:1 on it; a tab list's sliding indicator at least 1.8:1 from what the tabs sit on
+     destination's label and icon at least 7:1 on it (4.5:1 on an accent highlight, decision 0143); a tab list's sliding indicator at least 1.8:1 from what the tabs sit on
      (2:1 on the neutral base; tinted surfaces reach 1.9). Measured from what the browser paints, the bar's layers over white. */
   const ground = (el) => { const layers = []; for (let n = el; n; n = n.parentElement) { const bg = rgba(getComputedStyle(n).backgroundColor); if (bg) { layers.push(bg); if (bg[3] >= 1) break; } } let c = [255, 255, 255, 1]; for (let i = layers.length - 1; i >= 0; i--) c = over(layers[i], c); return c; };
   for (const hl of document.querySelectorAll(':is(.s4-nav-bar, .s4-nav-rail-items) > .s4-nav-pill, .s4-tabs > .s4-tabs-indicator')) {
@@ -439,8 +439,8 @@ export function silentAudit() {
     const copy = !tabs && winCopies(hl) && winCopies(hl).children[[...box.querySelectorAll('.s4-nav-item')].indexOf(cur)], seen = copy || cur;
     if (!tabs) for (const [what, el] of [['label', seen.querySelector('.s4-nav-label')], ['icon', seen.querySelector('.s4-icon')]]) {
       const fg = el && rgba(getComputedStyle(el).color); if (!fg) continue;
-      const l = ratio(over(fg, pill), pill);
-      if (l < 7) out.chip.push(`the current destination "${name}" has its ${what} only ${l.toFixed(2)}:1 on its highlight (at least 7:1, crisp, not muted; decision 0113) in ${path(box)}`);
+      const l = ratio(over(fg, pill), pill), least = okChroma(pill) >= 0.04 ? 4.5 : 7;
+      if (l < least) out.chip.push(`the current destination "${name}" has its ${what} only ${l.toFixed(2)}:1 on its highlight (at least ${least}:1, crisp, not muted; decisions 0113, 0143) in ${path(box)}`);
       /* round 127: a duotone icon's quiet part is the same color at --s4-icon-duo-opacity; on the highlight it stands 3:1 too */
       const duo = what === 'icon' && el.querySelector('svg [opacity]') ? parseFloat(getComputedStyle(el).getPropertyValue('--s4-icon-duo-opacity')) : NaN;
       if (duo >= 0) { const q = ratio(over([fg[0], fg[1], fg[2], fg[3] * duo], pill), pill); if (q < 3) out.chip.push(`the current destination "${name}" has an icon whose quiet duotone part is only ${q.toFixed(2)}:1 on its highlight (at least 3:1: a gray icon on the highlight; the icon follows the label's color in both tones, nav-bar.css) in ${path(box)}`); }

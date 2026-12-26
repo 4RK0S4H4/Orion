@@ -9,7 +9,7 @@
 (function (k) { try { var t = JSON.parse(localStorage.getItem(k) || 'null'); if (t && t.mode && t.mode !== 'system') document.documentElement.dataset.theme = t.mode; } catch (e) {} })('orion-showcase-theme');
 </script>
 <link rel="preload" href="inter-variable.woff2?v=2edaa7b" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="orion.min.css?v=5788c0a">
+<link rel="stylesheet" href="orion.min.css?v=38c85c7">
 <link rel="stylesheet" href="demo.css">
 </head>
 <body>
@@ -80,7 +80,7 @@
             </article>
           </div>
           <div class="s4-section-head demo-section-head">
-            <h2 class="s4-title-medium" id="week-h">This Week</h2>
+            <h2 class="s4-section-title" id="week-h">This Week</h2>
             <button class="s4-button" data-variant="text" data-color="neutral" type="button" data-page-open="library" data-page-title="All Notes">See All 480 Notes</button>
           </div>
           <!-- every list has its states (decision 0051): loading first, then the notes; swipe a row to archive it, hold one (or tap its picture) to pick several -->
@@ -119,7 +119,7 @@
           </div>
           <!-- a wide window gets more to read, not more air (decision 0068): notes other people shared, and the folders beside -->
           <div class="s4-section-head demo-section-head">
-            <h2 class="s4-title-medium" id="shared-h">Shared with You</h2>
+            <h2 class="s4-section-title" id="shared-h">Shared with You</h2>
           </div>
           <div class="s4-grid demo-cards demo-shared" role="list" aria-labelledby="shared-h">
             <article class="s4-card" data-variant="filled" role="listitem">
@@ -528,8 +528,8 @@
               <div>
                 <p class="s4-label-large" id="dial-page-l">Page</p>
                 <div class="s4-button-group" data-connected data-select="single" aria-labelledby="dial-page-l" id="dial-page" data-brand-dial="page">
-                <button class="s4-button" type="button" value="plain" aria-pressed="true">Plain</button>
-                <button class="s4-button" type="button" value="soft" aria-pressed="false">Soft Tone</button>
+                <button class="s4-button" type="button" value="soft" aria-pressed="true">Soft Gray</button>
+                <button class="s4-button" type="button" value="plain" aria-pressed="false">White</button>
                 </div>
               </div>
               <div>
@@ -754,7 +754,7 @@
 
 <script src="icons.js"></script>
 <script>if (/[?&]scrub\b/.test(location.search)) document.write('<script src="../explore/lib/scrub.js"><\/script>');</script>
-<script src="orion.min.js?v=52e9879"></script>
+<script src="orion.min.js?v=b26ecba"></script>
 <script>S4.theme.restore('orion-showcase-theme', { mode: 'system' }); S4.icon.restore('orion-showcase-icons');</script>
 <script src="demo.js"></script>
 </body>

@@ -6,6 +6,6 @@
   "scope": "./",
   "display": "standalone",
   "display_override": ["window-controls-overlay"],
-  "theme_color": "#f4f5f7",
-  "background_color": "#ffffff"
+  "theme_color": "#efefef",
+  "background_color": "#efefef"
 }

@@ -260,7 +260,7 @@
     --_active: color-mix(in srgb, var(--md-sys-color-on-surface) calc(var(--md-sys-state-disabled-content-opacity) * 100%), transparent);
     --_inactive: color-mix(in srgb, var(--md-sys-color-on-surface) calc(var(--md-sys-state-disabled-container-opacity) * 100%), transparent);
     --_handle: var(--_active);
-    --_stop-on-active: var(--md-sys-color-surface);
+    --_stop-on-active: var(--md-sys-color-surface-container-lowest);
     --_stop-on-inactive: var(--md-sys-color-on-surface);
   }
   .s4-slider > input:disabled { cursor: default; }

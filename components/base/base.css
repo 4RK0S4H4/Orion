@@ -69,21 +69,39 @@
   :where(a[href]:not([class^="s4-"], [class*=" s4-"])) { color: var(--md-sys-color-primary); text-decoration-thickness: 1px; text-underline-offset: 0.2em; transition: color var(--s4-motion-state); }
   @media (hover: hover) { :where(a[href]:not([class^="s4-"], [class*=" s4-"])):hover { text-decoration-thickness: 2px; } }
   :where(a[href]:not([class^="s4-"], [class*=" s4-"])):active { color: color-mix(in srgb, var(--md-sys-color-primary) 70%, var(--md-sys-color-on-surface)); }
-  /* the words you select, and the words a #:~:text= link points at: the accent's selection tone, secondary-container with its
-     own words (decision 0134, the owner's lab answer; decision 0063's pair). In Mono a light gray, in dark the strong neutral's
-     gray; on a soft page (brand.css) a step toward its words, since the tone sits close to that page. It bends 0124's "neutral for what you pick" for selected text only: a passing mark, like the caret. Chromium hands
-     a highlight down from parent to child, so it is written on the root and on the regions that bring their own theme (a
+  /* what you pick, everywhere (decision 0124: rows, tabs, options): about a third of the text color in light, a quarter in the dark,
+     so it stands 2:1 from a page, a pane or a card and its words keep 7:1 (check:accent). On a card in the dark that takes white
+     words (decision 0143). On glass and in the open row the fill is solid and brings its own words (--_pick, --_pick-on). Written
+     where a region brings its own text color */
+  :where(:root, [data-theme], [data-accent], [data-gray], [data-surfaces], [data-contrast]) {
+    --_s4-pick: light-dark(color-mix(in srgb, var(--md-sys-color-on-surface) 34%, transparent), color-mix(in srgb, var(--md-sys-color-on-surface) 24.5%, transparent));
+    --_pick-on: light-dark(var(--md-sys-color-on-surface), var(--s4-color-on-pick));
+    /* the words you select: the accent's selection tone, a step firmer (it sits close to a soft page), under the text's own color; with
+       high contrast, where the pair is inverted, its own words */
+    --_s4-sel: color-mix(in srgb, var(--md-sys-color-secondary-container) 88%, var(--md-sys-color-on-secondary-container));
+    --_s4-sel-on: color-mix(in srgb, var(--md-sys-color-on-surface) calc((62% - var(--_s4-firm, 14%)) / 0.48), var(--md-sys-color-on-secondary-container));
+  }
+  /* the words you select, and the words a #:~:text= link points at: the accent's selection tone, secondary-container a
+     step firmer, its words the text's color (decision 0134, the owner's lab answer; firmer since 0143's soft page). In Mono a light gray, in
+     dark the strong neutral's gray. It bends 0124's "neutral for what you pick" for selected text only: a passing mark, like the caret. Chromium hands
+     a highlight down from parent to child, so it is written on the root and on the regions that bring their own theme, never on <body>, whose
+     scrollbar fades (each frame of it would style the whole page again; test:desktop) (a
      universal ::selection that reads a token made every restyle there redo the children too: about 1.5 times the elements
      per tap, round 142's speed probe); Firefox and Safari read it on each element. Separate rules: a browser that does not
      know ::target-text would drop a list that names it. */
   @supports (-webkit-app-region: drag) {
-    :where(:root, [data-theme], [data-accent], [data-surfaces], [data-contrast], [data-page])::selection { background: var(--_s4-sel, var(--md-sys-color-secondary-container)); color: var(--md-sys-color-on-secondary-container); }
-    :where(:root, [data-theme], [data-accent], [data-surfaces], [data-contrast], [data-page])::target-text { background: var(--_s4-sel, var(--md-sys-color-secondary-container)); color: var(--md-sys-color-on-secondary-container); }
+    :where(:root, [data-theme], [data-accent], [data-surfaces], [data-contrast])::selection { background: var(--_s4-sel); color: var(--_s4-sel-on); }
+    :where(:root, [data-theme], [data-accent], [data-surfaces], [data-contrast])::target-text { background: var(--_s4-sel); color: var(--_s4-sel-on); }
   }
   @supports not (-webkit-app-region: drag) {
-    ::selection { background: var(--_s4-sel, var(--md-sys-color-secondary-container)); color: var(--md-sys-color-on-secondary-container); }
-    ::target-text { background: var(--_s4-sel, var(--md-sys-color-secondary-container)); color: var(--md-sys-color-on-secondary-container); }
+    ::selection { background: var(--_s4-sel); color: var(--_s4-sel-on); }
+    ::target-text { background: var(--_s4-sel); color: var(--_s4-sel-on); }
   }
+
+  /* more contrast: what is quiet on purpose (the scrollbar's pill, an empty checkbox or radio, 0143) takes the firm share of the
+     text color, 3:1 or more on every surface */
+  :where([data-contrast="high"]) { --_s4-firm: 62%; }
+  @media (prefers-contrast: more) { :where(:root:not([data-contrast])) { --_s4-firm: 62%; } }
 
   /* ---------- the scrollbar (decision 0134, the owner's lab answer A: a thin pill where you point or scroll) ----------
      Nothing at rest. Where the pointer is (the scroller under it and every scroller it sits in, so the page's own pill is
@@ -101,9 +119,6 @@
        its own scrollbars: WebKit draws a ::-webkit-scrollbar pill but cannot fade it, takes the Mac's overlay bars away for a
        room that is always there, and drops that room when a modal locks the page (round 142's CI) */
     @supports (-webkit-app-region: drag) or (not selector(::-webkit-scrollbar)) {
-      :where(:root) { --_s4-bar-mix: 38%; }
-      :where([data-contrast="high"]) { --_s4-bar-mix: 62%; }   /* high contrast: the firm paint whenever it shows */
-      @media (prefers-contrast: more) { :where(:root:not([data-contrast])) { --_s4-bar-mix: 62%; } }
       :where([data-s4-scroller]) { transition: --_s4-bar var(--s4-motion-state); }   /* only what does scroll (app.js marks it, and <body> for
          the page): written for every element, a palette's opening faded a dozen paints nobody sees, a restyle each on every frame, and a
          modal's pass over the page cost more. Without a script, or the first time the pointer comes, the pill is there at once, and so
@@ -112,7 +127,7 @@
          paint fading on <html> styled the whole page again on every frame, at each scroll and each opening of a dialog
          (GitHub #54, decision 0138) */
       /* what never scrolls (words, controls, rows and cells) is left out, so a pointer moving over a list changes nothing there */
-      :where(:is(:hover, [data-s4-scrolling], [data-s4-scrolling] > body):not(html, a, button, span, label, input, img, svg, svg *, p, li, tr, td, th, h1, h2, h3, h4, h5, h6, b, i, em, strong, small)) { --_s4-bar: color-mix(in srgb, var(--md-sys-color-on-surface) var(--_s4-bar-mix), transparent); }
+      :where(:is(:hover, [data-s4-scrolling], [data-s4-scrolling] > body):not(html, a, button, span, label, input, img, svg, svg *, p, li, tr, td, th, h1, h2, h3, h4, h5, h6, b, i, em, strong, small)) { --_s4-bar: color-mix(in srgb, var(--md-sys-color-on-surface) var(--_s4-bar-mix, var(--_s4-firm, 38%)), transparent); }
     }
     @supports (-webkit-app-region: drag) {
       :where(:not([data-scrollbar="system"], [data-scrollbar="system"] *))::-webkit-scrollbar { width: var(--s4-size-scrollbar); height: var(--s4-size-scrollbar); background: transparent; }

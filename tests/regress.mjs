@@ -26,8 +26,10 @@
      round 150 (GitHub #43, decision 0140) fitting a column, and its first width, measure what cell() draws, not the raw value.
      round 151 (decision 0141, GitHub #44, #47, #48, #49 and the 3.0 reviews) every word in a picked row; a clicked field's line and
              a question's answers with a red accent; window controls; a menu's checkbox item; and the rest of that round's faults.
-   Usage: node tests/regress.mjs [--browser=chromium|webkit] [--from=151 (skips the rounds before it)] [--root=dir (another copy of Orion)] */
-import { readFileSync, existsSync, statSync } from 'node:fs';
+     round 153 (decision 0143, the look of 3.0) an app's white cards on a soft page and a website's white page, and every surface on
+             it a step from what it lies on, light, dark, Mono, seeded and with solid glass.
+   Usage: node tests/regress.mjs [--browser=chromium|webkit] [--from=151|153 (skips the rounds before it)] [--root=dir (another copy of Orion)] */
+import { readdirSync, readFileSync, existsSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
@@ -35,7 +37,7 @@ import { dirname, join, extname, resolve } from 'node:path';
 import * as Q from '../skill/orion/scripts/quiet.mjs';   /* waits on the page's own state, not fixed sleeps (issue #30) */
 
 const root = resolve((process.argv.find((a) => a.startsWith('--root=')) || '').slice(7) || join(dirname(fileURLToPath(import.meta.url)), '..'));
-const FROM = process.argv.includes('--from=151');
+const FROM = process.argv.some((a) => /^--from=15[13]$/.test(a)), LOOK = process.argv.includes('--from=153');
 const browserName = (process.argv.find((a) => a.startsWith('--browser=')) || '--browser=chromium').split('=')[1];
 let pw;
 try { pw = await import('playwright'); } catch { try { pw = createRequire(resolve('x.js'))('playwright'); } catch { pw = createRequire(import.meta.url)('playwright'); } }
@@ -208,7 +210,7 @@ if (!FROM) {
   /* in the page: a color the browser computes for a CSS color (a token), to compare with what an element paints */
   /* the page draws once before its stylesheet arrives, so every transition starts from the browser's own look: end them */
   const load = async (html) => { await Q.arm(page); await page.setContent(html, { waitUntil: 'load' }); await Q.quiet(page); await page.evaluate(() => document.getAnimations().forEach((a) => a.finish())); };
-  const color = (v) => page.evaluate((v) => { const t = document.createElement('i'); t.style.color = v; document.body.appendChild(t); const c = getComputedStyle(t).color; t.remove(); return c; }, v);
+  const color = (v, painted) => page.evaluate(([v, painted]) => { const t = document.createElement('i'); t.style.color = v; document.body.appendChild(t); const c = getComputedStyle(t).color; t.remove(); if (!painted) return c; const x = document.createElement('canvas').getContext('2d'); x.fillStyle = c; x.fillRect(0, 0, 1, 1); return `rgb(${[...x.getImageData(0, 0, 1, 1).data].slice(0, 3).join(', ')})`; }, [v, painted]);
 
   /* #18: the input is on the box, so a click on the box reaches it (no label in between), and the words still toggle it */
   await load(doc(`<label class="s4-checkbox" id="cb"><input type="checkbox"><span class="s4-checkbox-box"></span>Remind Me</label>
@@ -239,8 +241,8 @@ if (!FROM) {
     <button class="s4-button" data-color="neutral" aria-pressed="true" type="button" id="fp">JE</button>
     <button class="s4-button" data-variant="tonal" aria-pressed="true" type="button" id="ap">JE</button>`));
   const bg = await page.evaluate(() => Object.fromEntries(['np', 'nu', 'fp', 'ap'].map((id) => { const x = document.createElement('canvas').getContext('2d'); x.fillStyle = getComputedStyle(document.getElementById(id)).backgroundColor; x.fillRect(0, 0, 1, 1); return [id, `rgb(${[...x.getImageData(0, 0, 1, 1).data].slice(0, 3).join(', ')})`]; })));   /* as painted: a mixed color is written color(srgb …) */
-  const inv = await color('var(--md-sys-color-inverse-surface)'), hi = await color('var(--md-sys-color-surface-container-highest)');
-  say(bg.np === inv && bg.nu === hi, `a neutral tonal toggle: pressed the inverted neutral pill, unpressed the neutral fill (${bg.np}, ${bg.nu})`);
+  const inv = await color('var(--md-sys-color-inverse-surface)'), hi = await color('var(--md-sys-color-surface-container-highest)', true);
+  say(bg.np === inv && bg.nu === hi, `a neutral tonal toggle: pressed the inverted neutral pill, unpressed the neutral fill (${bg.np}, ${bg.nu}; ${hi})`);
   say(bg.fp === inv && bg.ap === inv, `in Mono the neutral filled toggle and the tonal toggle are the inverted pill too (${bg.fp}, ${bg.ap}; decision 0141)`);
 
   /* #22: no orion.js; a click on the box's padding or the label's row focuses the control, one on the helper text does not */
@@ -275,7 +277,7 @@ if (!FROM) {
 
 if (!FROM) {
   console.log('round 127: site theme buttons, button corners, rows');
-  const lum = (c) => { const m = String(c).match(/[\d.]+/g).slice(0, 3).map(Number).map((x) => { x /= 255; return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }); return 0.2126 * m[0] + 0.7152 * m[1] + 0.0722 * m[2]; };
+  const lum = (c) => { const m = String(c).match(/[\d.]+/g).slice(0, 3).map((x) => x * (/^color\(/.test(c) ? 255 : 1)).map((x) => { x /= 255; return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }); return 0.2126 * m[0] + 0.7152 * m[1] + 0.0722 * m[2]; };
   for (const t of ['landing', 'blog', 'docs', 'pricing', 'site', 'settings']) {
     const ctx = await browser.newContext({ viewport: { width: 500, height: 900 }, colorScheme: 'light' }), page = await ctx.newPage();
     await Q.arm(page); await page.goto(`${ORIGIN}/templates/${t}.html`); await Q.ready(page);
@@ -344,7 +346,7 @@ if (!FROM) {
 if (!FROM) {
   /* round 132 (GitHub #38): the review's visual fixes, measured in the Showcase (demo) and the templates */
   console.log('round 132: stepper dot, presence dot, small icons, badge room, nav highlight room');
-  const ratioOf = (a, b) => { const L = (c) => { const m = String(c).match(/[\d.]+/g).slice(0, 3).map(Number).map((x) => { x /= 255; return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }); return 0.2126 * m[0] + 0.7152 * m[1] + 0.0722 * m[2]; }; const x = L(a), y = L(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+  const ratioOf = (a, b) => { const L = (c) => { const m = String(c).match(/[\d.]+/g).slice(0, 3).map((x) => x * (/^color\(/.test(c) ? 255 : 1)).map((x) => { x /= 255; return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }); return 0.2126 * m[0] + 0.7152 * m[1] + 0.0722 * m[2]; }; const x = L(a), y = L(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
   for (const [scheme, seed] of [['light', null], ['dark', null], ['light', 'blue'], ['dark', 'blue']]) {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, colorScheme: scheme }), page = await ctx.newPage();
     await Q.arm(page); await page.goto(`${ORIGIN}/demo/index.html`); await Q.ready(page);
@@ -468,7 +470,7 @@ if (!FROM) {
       cur: role('var(--s4-color-current)'), nav: role('var(--s4-color-nav-selected)'), inv: role('var(--md-sys-color-inverse-surface)'), primary: role('var(--md-sys-color-primary)'),
       set: getComputedStyle(document.documentElement).getPropertyValue('--s4-color-current').trim() };
   });
-  const rgb = (s) => s.match(/[\d.]+/g).slice(0, 3).map(Number), lum = (c) => { const v = c.map((x) => { x /= 255; return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
+  const rgb = (s) => s.match(/[\d.]+/g).slice(0, 3).map((v) => v * (/^color\(/.test(s) ? 255 : 1)), lum = (c) => { const v = c.map((x) => { x /= 255; return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
   const ratio = (a, b) => { const x = lum(rgb(a)), y = lum(rgb(b)); return ((Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05)).toFixed(2); };
   for (const scheme of ['light', 'dark']) {
     await page.emulateMedia({ colorScheme: scheme });
@@ -639,7 +641,7 @@ if (!FROM) {
     say(p.pressed === 'true' && JSON.stringify(p.sel) === '["2026-12-08"]' && p.xmas === 'false', `a tapped day is picked and stays picked; a disabled day does nothing (${JSON.stringify(p.sel)})`);
     say(p.disc === inv && p.fg === invOn, `the picked day is the inverted neutral (${p.disc} on ${p.fg}; inverse-surface ${inv})`);
     const cur = await role(page, 'var(--s4-color-current)');
-    const lum = (c) => { const v = c.match(/[\d.]+/g).slice(0, 3).map((x) => { x /= 255; return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
+    const lum = (c) => { const v = c.match(/[\d.]+/g).slice(0, 3).map((x) => { if (!/^color\(/.test(c)) x /= 255; return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
     const apart = ((Math.max(lum(today), lum(inv)) + 0.05) / (Math.min(lum(today), lum(inv)) + 0.05)).toFixed(2);
     say(today === cur && +apart >= 1.5, `in Mono a picking month's today is the where-you-are gray (${today}, --s4-color-current ${cur}), ${apart}:1 from the pick (1.5 needed, decision 0130)`);
     const quiet = +((await todayBg()).match(/([\d.]+)\)$/) || [])[1]; say(quiet > 0.05 && quiet < 0.3, `and once another day is picked it is a pale disc (opacity ${quiet}; decision 0141)`);
@@ -717,7 +719,7 @@ if (!FROM) {
 }
 
 /* ---- round 151 (3.0), decision 0141: small faults a person meets ---- */
-{
+if (!LOOK) {
   console.log('round 151: small faults');
   const px = async (page, clip) => { const shot = (await page.screenshot({ clip })).toString('base64'); return page.evaluate(async (d) => { const i = new Image(); i.src = 'data:image/png;base64,' + d; await i.decode(); const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const x = c.getContext('2d'); x.drawImage(i, 0, 0); return { w: i.width, h: i.height, d: [...x.getImageData(0, 0, i.width, i.height).data] }; }, shot); };
   /* a page of Orion with this body; opts go to the browser context */
@@ -970,6 +972,168 @@ if (!FROM) {
   say(solid.join() === '1,1', `known bad: a square cell drawn 11px inside a 16px corner is found, faint or not (${solid})`);
   say(clear.join() === '0,0,0', `one with no color is not, however the browser writes "transparent" (${clear}; color-mix gives "color(srgb 0 0 0 / 0)")`);
   await page.close();
+}
+
+/* ---- round 153 (3.0), decision 0143: the look ---- */
+{
+  console.log('round 153: the look');
+  const MODES = [['light', null], ['dark', null], ['light', '#0b57d0'], ['dark', '#ffd400']];
+  const open = async (path, [mode, seed], opts = {}) => {
+    const c = await browser.newContext({ viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce', ...opts }), page = await c.newPage();
+    page.on('pageerror', (e) => fails.push('round 153: ' + e.message));
+    await page.goto(`${ORIGIN}/${path}`, { waitUntil: 'load' }); await page.waitForTimeout(300);
+    await page.evaluate(([mode, seed]) => {
+      S4.theme({ mode, seed, save: false });
+      /* the color really painted at an element: its own fill over everything behind it */
+      window.__rgba = (v) => { const x = document.createElement('canvas').getContext('2d', { willReadFrequently: true }); x.fillStyle = v; x.fillRect(0, 0, 1, 1); const d = x.getImageData(0, 0, 1, 1).data; return [d[0], d[1], d[2], d[3] / 255]; };
+      window.__on = (e, pseudo) => { const stack = pseudo ? [getComputedStyle(e, pseudo).backgroundColor] : []; for (let n = e; n; n = n.parentElement) stack.push(getComputedStyle(n).backgroundColor); let o = [255, 255, 255]; stack.reverse().forEach((v) => { const c = __rgba(v); o = o.map((x, i) => c[i] * c[3] + x * (1 - c[3])); }); return o; };
+      window.__lum = (c) => { const [r, g, b] = c.map((v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+      window.__cr = (a, b) => { const x = __lum(a), y = __lum(b); return +((Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05)).toFixed(3); };
+    }, [mode, seed]);
+    await page.waitForTimeout(500);
+    return { page, close: () => c.close() };
+  };
+
+  /* 1. an app's page is soft and its cards white (in the dark a step up); a website's page is white */
+  for (const m of MODES) {
+    const { page, close } = await open('demo/index.html', m);
+    const r = await page.evaluate(() => { const card = document.querySelector('.s4-content .s4-card'), row = document.querySelector('.s4-content .s4-list-item'), find = document.querySelector('.s4-content .s4-search'); return { page: __on(document.body), card: __on(card), row: __on(row), search: __on(find), theme: __rgba(document.querySelector('meta[name=theme-color]').content).slice(0, 3), dial: S4.theme().page }; });
+    const cr = (a, b) => page.evaluate(([a, b]) => __cr(a, b), [a, b]), name = `${m[0]}${m[1] ? ' ' + m[1] : ' Mono'}`;
+    const got = [await cr(r.card, r.page), await cr(r.row, r.page), await cr(r.search, r.page)];
+    say(got.every((v) => v >= 1.1) && (m[0] === 'light' || (got[0] >= 1.3 && got[1] >= 1.3)) && (m[0] === 'dark' || r.card.every((v) => v === 255)) && r.dial === 'soft', `${name}: an app's cards, rows and search stand off its page (${got.join(', ')})${m[0] === 'light' ? ', and are white' : ''}`);
+    say(r.theme.every((v, i) => Math.abs(v - r.page[i]) < 1.5), `${name}: the status bar takes the page's color (${r.theme} on ${r.page})`);
+    await close();
+  }
+  {
+    const { page, close } = await open('templates/docs.html', ['light', null]);
+    const r = await page.evaluate(() => { S4.theme({ surfaces: 'neutral', gray: 'pure', save: false }); return new Promise((ok) => setTimeout(() => ok({ page: __on(document.body), dial: S4.theme().page }), 400)); });
+    say(r.page.every((v) => v === 255) && r.dial === 'plain', `a website's page stays white (${r.page}, ${r.dial})`);
+    await close();
+  }
+  /* 2. the dial: plain on <html> is the page before 3.0; a plain region inside a soft page is white with gray cards again */
+  {
+    const { page, close } = await open('demo/index.html', ['light', null]);
+    const r = await page.evaluate(async () => {
+      const wait = () => new Promise((r) => setTimeout(r, 400)), look = (root) => ({ page: __on(root), pane: __on(root.querySelector('.s4-pane')) }), out = {};
+      const box = document.createElement('div'); box.setAttribute('data-page', 'plain'); box.innerHTML = '<section class="s4-pane">A</section>'; document.querySelector('.s4-content').append(box); await wait(); out.region = look(box);
+      box.remove(); S4.theme({ page: 'plain', save: false }); await wait(); out.plain = look(document.body); out.attr = document.documentElement.getAttribute('data-page');
+      S4.theme({ page: null, save: false }); await wait(); out.back = look(document.body); return out;
+    });
+    const near = (a, b) => a.every((v, i) => Math.abs(v - b[i]) <= 2);
+    say(near(r.region.page, [255, 255, 255]) && near(r.region.pane, r.plain.pane) && r.attr === 'plain' && near(r.plain.page, [255, 255, 255]) && r.back.pane[0] === 255, `page: 'plain' is written and gives the white page back, whole or for one region (${JSON.stringify(r)})`);
+    await close();
+  }
+  /* 3. everything that lies on the page or on a card is told apart from what is under it */
+  for (const m of MODES) {
+    const { page, close } = await open('demo/index.html', m);
+    const low = await page.evaluate(async () => {
+      const t = document.createElement('div'); t.className = 's4-stack';
+      const bits = `<div class="s4-search"><input class="s4-search-input" aria-label="a"></div><div class="s4-text-field"><label for="z1">B</label><input id="z1"></div>
+        <button class="s4-chip" type="button">C</button><button class="s4-button" data-variant="tonal" data-color="neutral" type="button">D</button><button class="s4-button" data-variant="elevated" type="button">E</button><button class="s4-button" data-variant="tonal" data-color="error" type="button">E</button>
+        <div class="s4-skeleton" style="inline-size:9rem;block-size:2rem"></div><span class="s4-status">F</span>${['primary', 'error', 'success', 'warning', 'info'].map((c) => `<span class="s4-status" data-tone="${c}">F</span>`).join('')}${['success', 'warning', 'info', 'error'].map((c) => `<div class="s4-banner" data-tone="${c}"><span class="s4-banner-text">F</span></div>`).join('')}<p class="s4-callout">F</p><div class="s4-code"><pre><code>G</code></pre></div>
+        <div class="s4-accordion"><details class="s4-accordion-item" open><summary>H</summary><div class="s4-accordion-body">I</div></details></div>
+        <section class="s4-lane"><header class="s4-lane-head"><h3 class="s4-lane-title">J</h3><span class="s4-lane-count">2</span></header></section>`;
+      const rows = `<ul class="s4-list" data-style="segmented"><li><div class="s4-list-item" data-at="row"><span class="s4-avatar">K</span><span class="s4-status">L</span><button class="s4-chip" type="button">M</button><button class="s4-button" data-variant="tonal" data-color="neutral" type="button">N</button></div></li></ul>`;
+      t.innerHTML = `${rows}<section class="s4-pane">${rows}</section><div class="s4-card"><div class="s4-card-body">${rows}<section class="s4-pane" data-at="nested pane">${bits}</section></div></div><div data-at="page">${bits}<button class="s4-card" type="button" disabled><span class="s4-card-body">F</span></button></div><section class="s4-pane" data-at="pane">${bits}</section><div class="s4-card"><div class="s4-card-body" data-at="card">${bits}</div></div>`;
+      document.querySelector('main, .s4-content').append(t); S4.init && S4.init(t); await new Promise((r) => setTimeout(r, 500));
+      const out = [];
+      t.querySelectorAll('[data-at] :is(.s4-avatar, .s4-search, .s4-text-field, .s4-chip, .s4-button, .s4-skeleton, .s4-status, .s4-banner, .s4-callout, .s4-card:disabled, .s4-code, .s4-accordion-item, .s4-lane, .s4-lane-count)').forEach((e) => {
+        const own = __on(e, e.matches('.s4-text-field') ? '::before' : null), under = __on(e.parentElement), r = __cr(own, under), at = e.closest('[data-at]').dataset.at;
+        if (r < (e.matches('.s4-accordion-item, .s4-lane') ? (at === 'page' ? 1.05 : 1.02) : e.matches('.s4-chip') ? 1.25 : at === 'row' && __lum(under) < 0.2 ? 1.15 : 1.09)) out.push(`${e.className.split(' ').pop()} on the ${at} ${r}`);   /* an open section and a lane are quiet on purpose: what is in them stands out */
+      });
+      return out;
+    });
+    say(!low.length, `${m[0]}${m[1] ? ' ' + m[1] : ' Mono'}: fields, chips, buttons, skeletons, statuses, code, sections and lanes stand off the page, a pane and a card${low.length ? ': ' + low.join('; ') : ''}`);
+    await close();
+  }
+  /* 4. solid glass has no line, so its gray is a step from the page */
+  for (const m of [['light', null], ['dark', null]]) {
+    const { page, close } = await open('demo/index.html', m, { viewport: { width: 390, height: 844 } });
+    await page.evaluate(() => S4.theme({ contrast: 1, save: false })); await page.waitForTimeout(500);
+    const r = await page.evaluate(() => __cr(__on(document.querySelector('.s4-nav-bar')), __on(document.body)));
+    say(r >= 1.1, `${m[0]}, high contrast: the solid navigation bar stands off the page (${r})`);
+    await close();
+  }
+  /* 5. the row open beside its details is inverted, everything in it reads, and a row only picked stays quieter */
+  for (const m of [...MODES, ['light', '#ffd400'], ['dark', '#0b57d0']]) {
+    const { page, close } = await open('templates/list-detail.html', m, { viewport: { width: 1100, height: 800 } });
+    const r = await page.evaluate(async () => {
+      const row = document.querySelector('.s4-list-item[data-split-open][aria-selected="true"]'), other = document.querySelector('.s4-list-item[data-split-open][aria-selected="false"]'), out = {};
+      const text = getComputedStyle(row);
+      other.removeAttribute('data-split-open'); other.setAttribute('aria-selected', 'true'); await new Promise((r) => setTimeout(r, 400));
+      const under = __on(row.parentElement); out.open = __cr(__on(row), under); out.picked = __cr(__on(other), under);
+      const tag = document.createElement('span'); tag.className = 's4-status'; tag.dataset.tone = 'secondary'; tag.textContent = 'Draft'; row.querySelector('.s4-list-content').append(tag); out.tag = __cr(__on(tag), __on(row));
+      const span = document.createElement('span'); span.textContent = 'Failed'; span.style.color = 'var(--md-sys-color-error)'; row.querySelector('.s4-list-content').append(span);
+      out.low = [...row.querySelectorAll('.s4-avatar, .s4-status, .s4-list-headline, .s4-list-supporting, .s4-list-overline')].concat(span).map((e) => [e.className || 'error words', __cr(__rgba(getComputedStyle(e).color).slice(0, 3), __on(e))]).filter((x) => x[1] < 4.5);
+      out.words = __cr(__rgba(text.color).slice(0, 3), __on(row)); out.high = __cr(__on(row.querySelector('.s4-avatar')), __on(row)); return out;
+    });
+    say(r.open >= 10 && r.words >= 10 && !r.low.length && r.high >= 1.2 && r.tag >= 1.2 && r.picked < 4 && r.picked >= 1.8, `${m[0]}${m[1] ? ' ' + m[1] : ' Mono'}: the open row is inverted (${r.open}:1 from the page, its words ${r.words}:1), its parts read${r.low.length ? ' not: ' + JSON.stringify(r.low) : ''}, its tag shows (${r.tag}:1), a picked row is quieter (${r.picked}:1)`);
+    await close();
+  }
+  {
+    const { page, close } = await open('templates/list-detail.html', ['light', null], { viewport: { width: 390, height: 800 } });
+    const r = await page.evaluate(() => { const row = document.querySelector('.s4-list-item[data-split-open][aria-selected="true"]'); return [__on(row), __on(row.parentElement)]; });
+    say(String(r[0]) === String(r[1]), `on a phone, where the details are not beside it, no row is marked (${r[0]})`);
+    await close();
+  }
+  /* 6. an empty checkbox and radio are pale patches you can still see, firm for whoever asks for more contrast; a chosen radio has a dot */
+  for (const [m, how] of [...MODES.map((m) => [m, '']), [['light', null], 'high'], [['dark', null], 'high'], [['light', null], 'more'], [['dark', null], 'more']]) {
+    const { page, close } = await open('demo/index.html', m, how === 'more' ? { contrast: 'more' } : {});
+    const r = await page.evaluate(async (how) => {
+      if (how === 'high') S4.theme({ contrast: 1, save: false });
+      const both = (n) => `<label class="s4-checkbox"><input type="checkbox"><span class="s4-checkbox-box"></span>A</label><label class="s4-radio"><input type="radio" name="${n}"><span class="s4-radio-ring"></span>B</label>`, t = document.createElement('div');
+      t.innerHTML = `<div data-at="page">${both(1)}</div><section class="s4-pane" data-at="pane">${both(2)}</section><div class="s4-card"><div class="s4-card-body" data-at="card">${both(3)}</div></div><fieldset data-at="group"><legend>C</legend>${both(4)}</fieldset><div class="s4-table-wrap"><table class="s4-table" data-at="table"><tbody><tr><td data-check>${both(5)}</td></tr></tbody></table></div><label class="s4-radio" id="on"><input type="radio" checked><span class="s4-radio-ring"></span>D</label>`;
+      document.querySelector('.s4-content').append(t); await new Promise((r) => setTimeout(r, 700));
+      const empty = [...t.querySelectorAll('[data-at] :is(.s4-checkbox-box, .s4-radio-ring)')].map((e) => [e.closest('[data-at]').dataset.at, __cr(__on(e), __on(e.parentElement)), Math.round(e.getBoundingClientRect().width)]);
+      const ink = getComputedStyle(t.querySelector('#on .s4-radio-ring'), '::after'), dot = (ink.backgroundImage.match(/^radial-gradient\((.*?\)) [\d.]+px/) || [])[1];
+      return { empty, dot: dot ? __cr(__rgba(dot).slice(0, 3), __rgba(ink.backgroundColor).slice(0, 3)) : 0 };
+    }, how);
+    const v = r.empty.map((x) => x[1]), lo = Math.min(...v), hi = Math.max(...v), name = `${m[0]}${m[1] ? ' ' + m[1] : ' Mono'}${how ? ', high contrast (' + how + ')' : ''}`;
+    say((how ? lo >= 3 : lo >= 1.2 && hi <= 1.8) && r.empty.every((x) => x[2] === 20) && r.dot >= 3, `${name}: an empty checkbox and radio are ${lo} to ${hi}:1 from the page, a pane, a card, a group and a table, one size; a chosen radio's dot is ${r.dot}:1 on it${how ? '' : ' '}`.trim());
+    await close();
+  }
+  /* 7. in the dark a picked row on a card has white words, 7:1, and stands 2:1 from the card; with high contrast too */
+  for (const [m, hc] of [[['dark', null], 0], [['dark', '#ffd400'], 0], [['dark', null], 1]]) {
+    const { page, close } = await open('demo/index.html', m);
+    const r = await page.evaluate(async (hc) => {
+      if (hc) S4.theme({ contrast: 1, save: false });
+      const t = document.createElement('div'); t.innerHTML = '<section class="s4-pane"><ul class="s4-list" role="listbox" aria-label="a"><li class="s4-list-item" role="option" aria-selected="true"><span class="s4-list-content"><span class="s4-list-headline">A</span><span class="s4-list-supporting">B</span></span></li></ul></section>';
+      document.querySelector('.s4-content').append(t); await new Promise((r) => setTimeout(r, 600)); const row = t.querySelector('.s4-list-item'), fill = __on(row);
+      return [__cr(fill, __on(row.parentElement)), ...[...row.querySelectorAll('.s4-list-headline, .s4-list-supporting')].map((e) => __cr(__rgba(getComputedStyle(e).color).slice(0, 3), fill))];
+    }, hc);
+    say(r[0] >= 2 && r[1] >= 7 && r[2] >= 7, `dark${m[1] ? ' ' + m[1] : ' Mono'}${hc ? ', high contrast' : ''}: a picked row in a pane is ${r[0]}:1 from it and its words ${r.slice(1).join(' and ')}:1`);
+    await close();
+  }
+  /* 8. a desktop window: one frame around a rounded sheet; the document tabs lie on the frame and nothing overlaps */
+  for (const [m, old] of [...MODES.map((m) => [m, false]), [['light', null], true], [['dark', null], true]]) {
+    const { page, close } = await open('templates/desktop-app.html', m, { viewport: { width: 1440, height: 900 } });
+    const r = await page.evaluate((old) => {
+      const q = (s) => document.querySelector('.s4-app[data-window] > ' + s), body = q('.s4-app-body'), b = body.getBoundingClientRect(), frame = __on(q('.s4-nav-rail'));
+      /* markup from before 3.0: the document tabs inside the body, its first child */
+      if (old) { body.prepend(q('.s4-doc-tabs')); const row = body.querySelector('.s4-doc-tabs'), bar = body.querySelector('.s4-top-app-bar'), a = row.getBoundingClientRect(), c = getComputedStyle(bar); return { old: true, on: String(__on(row)) === String(frame), round: parseFloat(c.borderStartStartRadius), corner: c.boxShadow.includes(getComputedStyle(row).backgroundColor), gap: Math.round(bar.getBoundingClientRect().top - a.bottom), step: __cr(__on(bar), frame) }; }
+      const parts = ['.s4-titlebar', '.s4-nav-rail', '.s4-doc-tabs', '.s4-inspector', '.s4-statusbar'].map((s) => [s, q(s)]);
+      return {
+        off: parts.filter(([, e]) => !e || !e.getClientRects().length || String(__on(e)) !== String(frame)).map(([s]) => s),
+        over: parts.filter(([, e]) => { if (!e) return false; const a = e.getBoundingClientRect(); return a.left < b.right - 1 && a.right > b.left + 1 && a.top < b.bottom - 1 && a.bottom > b.top + 1; }).map(([s]) => s),
+        step: __cr(__on(body), frame), round: parseFloat(getComputedStyle(body).borderStartStartRadius), end: Math.round(q('.s4-inspector').getBoundingClientRect().left - b.right), white: __on(body), tab: __on(document.querySelector('.s4-doc-tab:has([aria-selected="true"])')),
+      };
+    }, old);
+    if (old) { say(r.on && r.round >= 12 && r.corner && r.gap === 0 && r.step >= 1.1, `${m[0]}: tabs still inside the body (markup from before 3.0) lie on the frame, and the bar under them rounds the sheet's top corners (${JSON.stringify(r)})`); await close(); continue; }
+    say(!r.off.length && !r.over.length && r.step >= 1.1 && r.round >= 12 && r.end >= 8 && String(r.tab) === String(r.white) && (m[0] === 'dark' || r.white.every((v) => v === 255)), `${m[0]}${m[1] ? ' ' + m[1] : ' Mono'}: a window's bars are one frame${r.off.length ? ' (not ' + r.off + ')' : ''} and its content a rounded sheet in it (${r.step}:1, corners ${r.round}, ${r.end} of frame)${r.over.length ? ', under ' + r.over : ''}, the current tab the sheet's color`);
+    await close();
+  }
+  /* 9. a section's heading outranks the rows under it: larger and heavier than their names, no quieter, and still under the page's title */
+  for (const m of MODES.slice(0, 2)) {
+    const { page, close } = await open('demo/index.html', m, { viewport: { width: 390, height: 844 } });
+    const r = await page.evaluate(() => { const at = (e) => { const c = getComputedStyle(e); return { size: parseFloat(c.fontSize), weight: +c.fontWeight, color: c.color }; }, old = document.createElement('div'); old.className = 's4-section-head'; old.innerHTML = '<h2>Old</h2><button class="s4-button" type="button">A</button>'; document.querySelector('.s4-content').append(old); return { head: at(document.getElementById('week-h')), old: at(old.firstChild), row: at(document.querySelector('#note-list .s4-list-headline')), title: at(document.querySelector('.s4-app-bar-title')) }; });
+    say([r.head, r.old].every((h) => h.size > r.row.size && h.size < r.title.size && h.weight >= 600 && h.weight > r.row.weight && h.color === r.row.color), `${m[0]}: a section's heading is ${r.head.size} at ${r.head.weight} over rows ${r.row.size} at ${r.row.weight}, in the same color, a plain h2 in a section head too (${r.old.size} at ${r.old.weight})`);
+    await close();
+  }
+  /* 10. the .min.css files shorten private names; one a script or a template uses, whole or put together ('--_w' + n), must stay */
+  { const read = (p) => readFileSync(join(root, p), 'utf8'), names = (s) => new Set(s.match(/--_[a-zA-Z][\w-]*/g) || []), src = names(read('components/orion.css')), min = names(read('components/orion.min.css'));
+    const js = read('components/orion.js'), used = names(js + readdirSync(join(root, 'templates')).filter((f) => /\.html$/.test(f)).map((f) => read(join('templates', f))).join('\n'));
+    const starts = [...js.matchAll(/(--_[\w-]*)['"`]\s*\+/g)].map((m) => m[1]), lost = [...src].filter((n) => !min.has(n) && (used.has(n) || starts.some((s) => n.startsWith(s))));
+    say(!lost.length && min.size < src.size && starts.length > 0, `private names are short in orion.min.css (${src.size} to ${min.size} written out), and none a script or a template uses is lost${lost.length ? ': ' + lost.join(', ') : ''}`); }
 }
 
 await browser.close(); server.close();

@@ -237,7 +237,9 @@ function applyAll(rel, text, fn) {
   if (ctx !== 'markup') return fn(text, ctx);
   return markupSpans(text).map((p) => fn(p.s, p.ctx)).join('');
 }
-const linesWith = (text, re) => { const out = []; text.split('\n').forEach((l, i) => { re.lastIndex = 0; if (re.test(l)) out.push(i + 1); }); return out; };
+/* a line of thousands of characters is squeezed code or data: it is read in overlapping pieces, or one pattern can take minutes on it */
+const pieces = (l) => { if (l.length < 4000) return [l]; const p = []; for (let i = 0; i < l.length; i += 1500) p.push(l.slice(i, i + 2000)); return p; };
+const linesWith = (text, re) => { const out = []; text.split('\n').forEach((l, i) => { if (pieces(l).some((p) => { re.lastIndex = 0; return re.test(p); })) out.push(i + 1); }); return out; };
 
 /* ---------- 2..4. plan every change in memory ---------- */
 const setText = (rel, t, why) => { if (t !== textOf(rel)) { edits[rel] = t; (report.files[rel] ||= new Set()).add(why); } };
@@ -331,7 +333,7 @@ for (const v of steps) for (const r of migrations[v].removals || []) {
    name still finds the calls the renames above just moved (a rename keeps its line) */
 for (const v of steps) for (const j of migrations[v].judgment || []) {
   const res = [].concat((j.find && j.find.classes || []).map((c) => new RegExp(`(?<![\\w-])${esc(c)}(?![\\w-])`)), (j.find && j.find.attrs || []).map((a) => new RegExp(`(?<![\\w-])${esc(a)}(?=[\\s=\\]"'>])`)), (j.find && j.find.text || []).map((t) => new RegExp(t)));
-  const where = res.length ? textFiles.filter((rel) => ctxOf(rel) !== 'md').flatMap((rel) => { const ls = [...new Set([textOf(rel), read(rel)].flatMap((t) => res.flatMap((re) => linesWith(t, re))))].sort((a, b) => a - b); return ls.length ? [`${rel}:${ls.slice(0, 6).join(',')}${ls.length > 6 ? ` (+${ls.length - 6})` : ''}`] : []; }) : [];
+  const where = res.length ? textFiles.filter((rel) => ctxOf(rel) !== 'md' && !/\.min\.\w+$/.test(rel)).flatMap((rel) => { const ls = [...new Set([textOf(rel), read(rel)].flatMap((t) => res.flatMap((re) => linesWith(t, re))))].sort((a, b) => a - b); return ls.length ? [`${rel}:${ls.slice(0, 6).join(',')}${ls.length > 6 ? ` (+${ls.length - 6})` : ''}`] : []; }) : [];
   report.judgment.push({ ...j, version: v, major: !!migrations[v].major, where });
 }
 

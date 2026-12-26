@@ -3,7 +3,7 @@
  "from": "2.3.0",
  "date": null,
  "major": true,
- "summary": "Orion 3.0.0: every chart is drawn by the charts pack and says only what the data says (decision 0140); large apps stay quick, and Orion adds nothing around an app's markup and lets go of what leaves the page (decision 0138); the last click, call or Back wins; in a question the safe answer is neutral and a destructive one is the filled error; a pressed toggle is a pick in Mono; a number is never split across lines (decision 0141).",
+ "summary": "Orion 3.0.0: every chart is drawn by the charts pack and says only what the data says (decision 0140); large apps stay quick, and Orion adds nothing around an app's markup and lets go of what leaves the page (decision 0138); the last click, call or Back wins; in a question the safe answer is neutral and a destructive one is the filled error; a pressed toggle is a pick in Mono; a number is never split across lines (decision 0141); white cards on a soft page in every app, and where you are in the accent at full strength (decision 0143).",
  "wraps": true,
  "renames": [],
  "rewrites": [
@@ -116,7 +116,7 @@
    "what": "setRows, filter, search, sort and group no longer draw at once. t.view, t.current and t.selection() are right straight after a call. Code that reads the drawn rows from the page itself in the same task (querySelector, table.rows, a focus on a new row) calls t.now() first. group() with the grouping already set draws nothing, so groups a person folded stay folded: call expand() where the app meant to open them.",
    "find": {
     "text": [
-     "\\.(setRows|filter|search|sort|group)\\([^\\n]*\\)[^\\n]*\\n?[^\\n]*(querySelector|\\.rows\\b|tBodies|\\.focus\\()"
+     "\\.(setRows|filter|search|sort|group)\\([^)\\n]*\\)[^\\n]*(querySelector|\\.rows\\b|tBodies|\\.focus\\()"
     ]
    }
   },
@@ -233,10 +233,108 @@
    }
   },
   {
+   "id": "3.0.0-page",
+   "decision": "0143",
+   "title": "An app's page is soft gray and its cards are white",
+   "what": "Every page but a website (body.s4-site) now has white cards, lists, tables and fields on a soft gray page, and in the dark they lift a step. Delete data-page=\"soft\" and page: 'soft' in an app: it is the default. S4.theme({ page: 'plain' }) keeps the white page. App CSS that fills a tile straight on the page with surface-container (or color-mix of it) vanishes there: use surface-container-low. A tile inside a white card that used surface-container-low vanishes too: use surface-container. S4.theme().page is 'soft' in an app and 'plain' on a website. Set the manifest's colors and the theme-color meta to the page's gray (#efefef on pure gray). The light green, amber and blue containers (success, warning, info: tags, banners, callouts) are a step firmer so they show on that page; an app that copied their old values takes the tokens. A disabled card keeps its fill.",
+   "find": {
+    "text": [
+     "data-page=.(soft|plain)",
+     "page: ?.(soft|plain)",
+     "color-surface-container(-low)?\\)",
+     "theme-color|theme_color|background_color"
+    ]
+   }
+  },
+  {
+   "id": "3.0.0-dark-cards",
+   "decision": "0143",
+   "title": "In the dark cards are one tone, a clear step off the page",
+   "what": "An app's cards, panes, tables and rows are #282828 on #0e0e0e in the dark (surface-container-low), and surface-container-high and -highest step up from there. A tile inside a card that used surface-container is now a step darker than the card, and rows inside a card are too; a tile that should look raised takes surface-container-highest. A picked row's and tab's words are white there (--s4-color-on-pick): app CSS that colors a pick's words with on-surface should inherit instead. App CSS that set or read one of Orion's own --_ properties stops working with the .min files, where those have short names: use the documented tokens and dials.",
+   "find": {
+    "text": [
+     "color-surface-container(-high(est)?)?\\)",
+     "--_(bg|fg|card|field|pick|row-bg|track|state-color)\\b"
+    ]
+   }
+  },
+  {
+   "id": "3.0.0-nav-accent",
+   "decision": "0143",
+   "title": "Where you are is the accent at full strength; the rail's action is neutral",
+   "what": "With a seed the current destination of a nav bar or rail is the scheme's primary with the accent's own very light or very dark words, and the .s4-fab in a rail is neutral on every view (it no longer changes between filled and elevated). Delete app CSS that toned the highlight down, that colored the rail's action, or that set --s4-color-nav-selected without --s4-color-on-nav-selected. A brand file must be generated again (scripts/brand.mjs) or it keeps the old highlight.",
+   "find": {
+    "text": [
+     "s4-color-(on-)?nav-selected",
+     "s4-nav-rail[^{]*s4-fab",
+     "s4-brand|brand/"
+    ]
+   }
+  },
+  {
+   "id": "3.0.0-open-row",
+   "decision": "0143",
+   "title": "The row open beside its details is inverted",
+   "what": "From 840 wide a picked data-split-open row in an .s4-split is dark in light mode and light in the dark, and the roles its parts read (on-surface, primary, error, the containers) turn with it. Delete app CSS that colored the open row or its words. App parts in the row that use a fixed color, a category color or another role directly need a look on both fills. Rows that open a detail without data-split-open keep the quieter neutral: add the attribute.",
+   "find": {
+    "text": [
+     "data-split-open"
+    ]
+   }
+  },
+  {
+   "id": "3.0.0-window",
+   "decision": "0143",
+   "title": "A desktop window's content is a rounded sheet in its frame",
+   "what": "From 840 wide every part around .s4-app-body in a data-window app is one gray (surface-container) and the body a rounded sheet with a white page. Nothing has to move: .s4-doc-tabs inside .s4-app-body looks the same as before it; new markup puts it right before the body, as a child of .s4-app, so it stays while the body scrolls. Delete app CSS that colors the title bar, rail, inspector or status bar, that draws lines between them, or that sets the window's grid rows (document tabs have a row of their own now: title bar, tabs, body, status bar). In an Electron or Tauri shell set the window's background to the frame's gray, #efefef and #1e1e1e on pure gray.",
+   "find": {
+    "text": [
+     "s4-doc-tabs",
+     "data-window",
+     "grid-(template-)?rows?",
+     "backgroundColor|theme_color"
+    ]
+   }
+  },
+  {
+   "id": "3.0.0-empty-controls",
+   "decision": "0143",
+   "title": "Empty checkboxes and radios are pale, a chosen radio has a dot",
+   "what": "An empty checkbox or radio is on-surface at 14% (firm for high contrast), so its label must say what it is: give a bare one in a list or table an aria-label and a visible column or row name. Delete app CSS that drew a dot in a radio, that scaled or colored a table's empty boxes, or that set --_fill on .s4-checkbox.",
+   "find": {
+    "text": [
+     "s4-(checkbox-box|radio-ring)"
+    ]
+   }
+  },
+  {
+   "id": "3.0.0-section-title",
+   "decision": "0143",
+   "title": "Section headings are 18 and bold",
+   "what": ".s4-section-title, and an h2 or h3 in a .s4-section-head that is not a .s4-pane-title, went from 16 to 18, bold, in on-surface. Delete app CSS that muted or resized them. A section heading written as .s4-title-medium keeps its look, 16 and medium: use .s4-section-title. The space Orion gives what follows a heading, a paragraph of a view or a legend reaches HTML's own elements; give a custom element there its own margin-block-start.",
+   "find": {
+    "text": [
+     "s4-section-(title|head)",
+     "<h[23][^>]*s4-title-medium"
+    ]
+   }
+  },
+  {
+   "id": "3.0.0-private-names",
+   "decision": "0143",
+   "title": "Orion's internal --_ names in your stylesheet",
+   "what": "A property that starts with --_ is Orion's own and was never public. In the .min.css files most of them have short names now, so an app rule that sets or reads one still works beside orion.css but does nothing beside orion.min.css. Many were workarounds for a fault 3.0 fixes: delete the rule and look. If the look is still needed, set the ordinary CSS property (background, opacity, inset) on the class instead. A --_ name your own stylesheet both sets and reads is yours and is fine.",
+   "find": {
+    "text": [
+     "--_[a-zA-Z][\\w-]*"
+    ]
+   }
+  },
+  {
    "id": "3.0.0-wrappers-in-markup",
    "decision": "0138",
    "title": "Four wrappers are written in the markup, not added by the script",
-   "what": "Orion no longer puts a parent around what an app wrote. upgrade.mjs writes them into HTML files; do the same where a script or a component makes the markup: <div class=\"s4-table-wrap\"> around a .s4-table, <span class=\"s4-tab-label\"> around a tab's words (when it also has an icon or a badge), <div class=\"s4-slider-head\"> around a slider's label and value, <div class=\"s4-tag-input-row\"> around a tag input's field. A table with no wrap does not scroll sideways, and the console says so.",
+   "what": "Orion no longer puts a parent around what an app wrote. upgrade.mjs writes them into HTML files; do the same where a script or a component makes the markup: <div class=\"s4-table-wrap\"> around a .s4-table, <span class=\"s4-tab-label\"> around a tab's words (when it also has an icon or a badge), <div class=\"s4-slider-head\"> around a slider's label and value, <div class=\"s4-tag-input-row\"> around a tag input's field. A table with no wrap does not scroll sideways, and the console says so. Words straight in something that emerges (a .s4-menu, .s4-tooltip-rich or panel of your own with no element around its words) fade with the glass as one: put them in an element (<p>, <span>) and the glass grows while they fade.",
    "find": {
     "text": [
      "className=[^>\\n]*\\bs4-(?:table|tab|tag-input)[\"'\\s]",

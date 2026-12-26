@@ -45,12 +45,12 @@
   /* ---------- variants ---------- */
   .s4-card[data-variant="elevated"] { --_bg: var(--md-sys-color-surface-container-low); }   /* elevated by name, whatever the app's default */
   .s4-card[data-variant="filled"] {
-    --_bg: var(--md-sys-color-surface-container-highest);
+    --_bg: var(--_card, var(--md-sys-color-surface-container-highest));
     --_elevation: var(--md-sys-elevation-level0);
     --_elevation-hover: var(--md-sys-elevation-level1);
   }
   .s4-card[data-variant="outlined"] {   /* decision 0023: filled, never outlined */
-    --_bg: var(--md-sys-color-surface-container-highest);
+    --_bg: var(--_card, var(--md-sys-color-surface-container-highest));
     --_elevation: var(--md-sys-elevation-level0);
     --_elevation-hover: var(--md-sys-elevation-level1);
   }
@@ -129,14 +129,10 @@
   }
   .s4-card-actions:first-child { padding-top: var(--_pad); }
 
-  /* ---------- disabled (container at 38%, content on-surface at 38%, outline on-surface at 12%) ---------- */
+  /* ---------- disabled: the words and media at 38% on the card's own fill (a fill at 38% was the page's own tone, so the card vanished, 0143) ---------- */
   .s4-card:is(:disabled, [aria-disabled="true"]) {
-    --_bg: color-mix(in srgb, var(--md-sys-color-surface) calc(var(--md-sys-state-disabled-content-opacity) * 100%), transparent);
     --_fg: color-mix(in srgb, var(--md-sys-color-on-surface) calc(var(--md-sys-state-disabled-content-opacity) * 100%), transparent);
     --_fg-variant: var(--_fg);
-  }
-  .s4-card[data-variant="filled"]:is(:disabled, [aria-disabled="true"]) {
-    --_bg: color-mix(in srgb, var(--md-sys-color-surface-variant) calc(var(--md-sys-state-disabled-content-opacity) * 100%), transparent);
   }
   .s4-card:is(:disabled, [aria-disabled="true"]) .s4-card-media { opacity: var(--md-sys-state-disabled-content-opacity); }
 

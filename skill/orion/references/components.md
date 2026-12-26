@@ -296,7 +296,7 @@ The page frame: navigation, top app bar and content, adapting to the window size
 | `--s4-content-max` | Set on `.s4-app` to change the content cap (e.g. `none` for a full-width table). |
 | `--s4-app-inset-bottom` | Read-only: how much of the bottom is covered (nav bar + home indicator). Use it to float a FAB or toolbar above the bar. |
 | a line of text in a view (`p`, `h1`-`h6`, a direct child of `.s4-view` or `.s4-content`) | The next block under it starts 16 below (`--s4-space-4`), so text never touches a pane, card or list under it (decision 0106). Not in a `.s4-stack` (its own gap) and never over a margin the app writes. |
-| `.s4-page-header`, `.s4-section`, `.s4-section-title` | Page helpers: a title + actions row, a section with vertical rhythm, a section heading (title-medium, emphasized). |
+| `.s4-page-header`, `.s4-section`, `.s4-section-title` | Page helpers: a title + actions row, a section with vertical rhythm, a section heading (18, bold, `on-surface`: over the rows and cards under it, decision 0143). |
 
 | Window | Width | Navigation | Margins |
 |---|---|---|---|
@@ -336,7 +336,7 @@ bubbles up to the same `.s4-app`, so a listener there reads only events that car
 `.s4-section-head`: the heading first, then one quiet text button at its end.
 
 ```html
-<div class="s4-section-head"><h2 class="s4-pane-title" id="n-h">Recent Notes</h2><button class="s4-button" data-variant="text" data-color="neutral" type="button">See All</button></div>
+<div class="s4-section-head"><h2 class="s4-section-title" id="n-h">Recent Notes</h2><button class="s4-button" data-variant="text" data-color="neutral" type="button">See All</button></div>
 ```
 
 The button is neutral so the screen's one accent stays free (decisions 0070, 0085); it stays inside the box (so its focus ring is never cut),
@@ -382,7 +382,7 @@ context beside it). Works inside an [app shell](#app); window classes are contai
 | `.s4-split` | grid of two `.s4-split-pane`s, 24 apart | — |
 | `data-layout` | `list-detail`, `supporting` | `list-detail` |
 | `data-open` (split) | list-detail under 840: the detail replaces the list | absent (list shown) |
-| `[data-split-open]` / `[data-split-back]` | inside the split: set / clear `data-open`; back buttons hide from 840 | — |
+| `[data-split-open]` / `[data-split-back]` | inside the split: set / clear `data-open`; back buttons hide from 840. The picked `data-split-open` row is inverted beside its detail (decision 0143) | — |
 | `data-sticky` (pane) | from 840 the pane stays in view under the top app bar and scrolls inside itself | — |
 | `data-sticky="fill"` (pane) | the same, and the pane is as tall as the window under the bars, short or not, with its last part (a composer) at the bottom: a conversation of three messages keeps its composer at the foot of the screen, on a phone too (decision 0133) | — |
 | `data-detail-title` (split) | under 840 the top app bar names the open item with it; it is read again whenever it changes while the detail is open, so set it when you fill the detail (decision 0133) | — |
@@ -586,7 +586,7 @@ Horizontal items from 600 wide.
 | Part / attribute | Purpose |
 |---|---|
 | `.s4-nav-item` | `a` (navigates) or `button` (same page). 3 to 5 per bar. |
-| `aria-current="page"` | The current destination: the strong accent highlight (`--s4-color-nav-selected`; in Mono, with no accent, the mid gray `--s4-color-current` with `--s4-color-on-current`, apart from the black of what you pick, decision 0130), its icon (solid) and emphasized label in `--s4-color-on-nav-selected` at 7:1 or more: with a seed the accent itself, very light on the deep highlight in light mode, very dark on the light one in dark (decisions 0113, 0114). The highlight is drawn over the items and carries a copy of each (`S4.util.inkCopies`, as the button group's ink does), so a label and icon change exactly where it covers them; the real ones never change color. The current destination's focus ring is drawn over the highlight, inside it, in the highlight's label color (7:1 or more; the accent ring there was 1:1 to 1.5:1, decision 0115, GitHub #33). Without JS under 600 the pill holds the icon and the label stays `on-surface`. |
+| `aria-current="page"` | The current destination: the accent at full strength (`--s4-color-nav-selected`, the scheme's `primary`, decision 0143; in Mono, with no accent, the mid gray `--s4-color-current` with `--s4-color-on-current`, apart from the black of what you pick, decision 0130), its icon (solid) and emphasized label in `--s4-color-on-nav-selected` at 4.5:1 or more: with a seed the accent's own very light tone in light mode, its very dark one in dark, never white, black or gray (decisions 0114, 0143; 7:1 in Mono). The highlight is drawn over the items and carries a copy of each (`S4.util.inkCopies`, as the button group's ink does), so a label and icon change exactly where it covers them; the real ones never change color. The current destination's focus ring is drawn over the highlight, inside it, in the highlight's label color (the accent ring there was 1:1 to 1.5:1, decision 0115, GitHub #33). Without JS under 600 the pill holds the icon and the label stays `on-surface`. |
 | `.s4-nav-indicator` | The 56×32 pill around the icon; carries the state layer and focus ring. |
 | `.s4-nav-pill` | Added by `nav-bar.js`: the highlight behind the current item, a moving window (`S4.util.win`, base.css): it slides and changes size by transform alone (decision 0126); its corner is `--_wr` and its fill `--_wf`. Under 600 it holds the icon and the label: a rounded rectangle with the corner of the 32dp icon pill (the corner dial can make it squarer, never rounder), at least 8dp around the label where the cell has room. Never give it its own corner: the page checker fails a round highlight or a label that pokes out of it. |
 | `.s4-nav-label` | label-medium; on-surface-variant when not current. |
@@ -629,7 +629,7 @@ Highlight and the bar gets a top border.
 > (72) and each item's label becomes its glass tooltip (`data-tooltip`, on hover, keyboard focus and a long press; it was
 > the browser's `title` box before decision 0127), shown beside the rail and centred on its item (round 136; the page loads
 > `tooltip.js`, which the full and core bundles hold); expanded (240) the labels show; it expands by itself from 1200
-> (`data-expand="off"` to stop that). The menu button is a hamburger. The header's `.s4-fab` is a solid primary button
+> (`data-expand="off"` to stop that). The menu button is a hamburger. The header's `.s4-fab` is a solid neutral button
 > in the same row shape, never glass. Optional `.s4-nav-rail-title` group titles and a `.s4-nav-rail-footer` that stays
 > at the bottom. Where the text below still describes labels under icons or a 96dp rail, this note wins.
 
@@ -692,9 +692,8 @@ height from 840 and mirrors the nav bar.
 
 **Do**
 - Put the screen's main action in the FAB slot; give the FAB an `aria-label` (the label is hidden when collapsed).
-- One filled action per screen (decision 0070): while the open view or page shows a filled button of its own (Approve,
-  Reply, Order Refill), the rail's action steps down by itself to the elevated look (a neutral fill, the accent label
-  and icon) and is filled again on a view with none. `data-variant="elevated"` on the FAB keeps it elevated.
+- Leave the FAB's color alone: in the rail it is neutral on every view, so the accent there is where you are and the
+  open view's filled button is the screen's one filled action (decisions 0070, 0143).
 - Keep destinations identical to the nav bar.
 
 **Don't**
@@ -704,7 +703,7 @@ height from 840 and mirrors the nav bar.
 **Accessibility:** `nav` landmark with `aria-label`; `aria-current="page"`; the toggle exposes `aria-expanded`. Items keep
 ≥ 48dp targets. Forced colors: the rail gets an end border.
 
-**Tokens:** `--s4-color-nav-selected` / `--s4-color-on-nav-selected` (the current row's strong highlight and its 7:1 label in the accent's own very light or very dark tone, shared with the nav bar, its copies of the rows changing under it; decisions 0113, 0114), `--s4-size-nav-rail`, `--s4-size-nav-indicator-*`, `--s4-shape-nav-indicator`, `--s4-size-icon-button`,
+**Tokens:** `--s4-color-nav-selected` / `--s4-color-on-nav-selected` (the current row's highlight, the accent at full strength, and its label in the accent's own very light or very dark tone, 4.5:1 or more, shared with the nav bar, its copies of the rows changing under it; decisions 0113, 0114, 0143), `--s4-size-nav-rail`, `--s4-size-nav-indicator-*`, `--s4-shape-nav-indicator`, `--s4-size-icon-button`,
 `--md-sys-color-surface` / `-surface-container`, `--md-sys-typescale-label-large-*`, `--md-sys-motion-spring-spatial`.
 
 ---
@@ -716,7 +715,7 @@ height from 840 and mirrors the nav bar.
 Move between different panels of content within one screen: a bill's Details, Payments and Notes; a workspace's
 Overview, Activity and Files. Tabs belong to the **navigation family** with the nav bar and the nav rail (decision
 0059, amending the Segmented Tray of 0009): no tray, the labels sit on the surface, and the selected tab gets the same
-neutral indicator (the nav indicator's corner, `on-surface` at 34% light and 25% dark over what the tabs sit on, 2:1 or more from it; decision 0113), sliding from tab to tab as a moving window (`S4.util.win`, base.css: by transform alone, decision 0126); its label turns `on-surface` and steps up in weight.
+neutral indicator (the nav indicator's corner, `on-surface` at 34% light and 24.5% dark over what the tabs sit on, 2:1 or more from it; decision 0113), sliding from tab to tab as a moving window (`S4.util.win`, base.css: by transform alone, decision 0126); its label turns `on-surface` and steps up in weight.
 
 **Tabs, button group or chips?** If it swaps what is on the screen, it is tabs. If it changes a value or how the same
 thing is shown (Week / Month / Year on a chart, list or grid), it is a [button group](#button-group). If it narrows a
@@ -892,14 +891,17 @@ on the same shell and components (decision 0043), and the anatomy of a desktop w
     <span class="s4-titlebar-title">Ledger</span>
   </header>
   <nav class="s4-nav-rail" aria-label="Main" data-resizable>…</nav>   <!-- the sidebar / source list -->
-  <div class="s4-app-body">
-    <div class="s4-doc-tabs">…</div>                                  <!-- the open documents -->
-    …
-  </div>
+  <div class="s4-doc-tabs">…</div>                                    <!-- the open documents, on the frame above the content -->
+  <div class="s4-app-body">…</div>                                    <!-- the content: a rounded sheet in the frame -->
   <aside class="s4-inspector" aria-label="Inspector">…</aside>        <!-- properties of the selection -->
   <footer class="s4-statusbar" aria-label="Status">…</footer>
 </div>
 ```
+
+**The frame and the sheet** (decision 0143). From 840 wide the title bar, sidebar, document tabs, inspector and status bar are one
+gray frame (`surface-container`) with no lines between them, and `.s4-app-body` is a rounded sheet in it: white in light mode with
+gray cards on it, the darkest surface in the dark. On the sheet the page is `plain`, so a tile straight on it is
+`surface-container-low`. Narrower than that the body fills the window, as in any app.
 
 ### The anatomy
 
@@ -1165,6 +1167,9 @@ tabs; in an installed app or a desktop shell they all work, and each has a click
 **Closing unsaved work:** do, then offer the way back (decision 0047): close it and show a snackbar with Reopen
 (`S4.docTabs.reopen`), rather than asking first. Keep the unsaved changes with the closed tab.
 
+**Place:** in a window the row is a child of `.s4-app`, right before `.s4-app-body`, so it lies on the frame above the content's
+sheet (decision 0143).
+
 **Look:** the current tab takes the content's surface (it is the document under it); the others are quiet labels with
 the state layer on hover. Corners follow the dial. Labels end in an ellipsis when long (the one place besides the title
 bar title where a desktop window cuts text); the full name is in the All Tabs menu. Under 600 wide the row hides: a phone
@@ -1176,8 +1181,8 @@ document tabs for a fixed set of views; don't nest them; don't close a tab with 
 **Accessibility:** tabs pattern with one tab stop; close buttons are out of the tab order (Delete closes); the close
 button's name says "unsaved changes" when the dot shows; forced colors give every tab a border.
 
-**Tokens:** `--s4-size-doc-tab`, `--s4-shape-control`, `--md-sys-color-surface` (current tab),
-`--md-sys-color-surface-container-low` (the row), label-large type.
+**Tokens:** `--s4-size-doc-tab`, `--s4-shape-control`, `--md-sys-color-surface-container-lowest` and in the dark `-surface-dim` (current tab, the sheet's color),
+`--md-sys-color-surface-container` (the row, the window's frame), label-large type.
 
 ---
 
@@ -1215,7 +1220,7 @@ segment the only way to reach what it opens; don't use color alone; don't fill i
 **Accessibility:** a `footer` with a name. A segment that changes as people work gets `role="status"` and
 `aria-live="polite"` so it is announced without moving focus. Clickable segments are real buttons in the tab order.
 
-**Tokens:** `--s4-size-statusbar`, `--md-sys-color-surface-container-low`, label-medium type, `--s4-color-success`,
+**Tokens:** `--s4-size-statusbar`, `--md-sys-color-surface-container` (the window's frame), label-medium type, `--s4-color-success`,
 `--s4-color-warning`, `--s4-color-info`.
 
 ---
@@ -1444,7 +1449,7 @@ actions. Cards are content surfaces: always solid, never glass.
 | `.s4-card-body` | 16 padding; `.s4-card-title` (title-medium), `.s4-card-subhead` and `.s4-card-supporting` (body-medium, on-surface-variant) | — |
 | `.s4-card-actions` | buttons, end-aligned, 8 apart; pushed to the bottom in a grid of cards | — |
 | `a.s4-card`, `button.s4-card` | interactive card: the state layer from base answers hover and press (no shadow rises; every elevation level is flat, decision 0017) | — |
-| `disabled` / `aria-disabled="true"` | container at 38%, content on-surface at 38% | — |
+| `disabled` / `aria-disabled="true"` | the card's own fill, content on-surface at 38% | — |
 
 **When to use what:** **elevated** to lift a card off a busy page; **filled** for quiet grouping, and
 when cards sit on a surface of the same color or in dense grids. For a section of settings or a form, use a [pane](#pane) instead. On a website the site bundle styles no pane:
@@ -1652,8 +1657,8 @@ surfaces, never glass. Also home of `.s4-avatar`.
 | `.s4-list-trailing` | supporting text (label-small, tabular), icon, switch, `.s4-list-amount` (body-large, tabular) with a note or status under it; two `.s4-status` stack, end-aligned (a desk's time left over its priority: the one that changes first on top, at most one in a tone) | — |
 | height | automatic: 56 one line; 72 with supporting text or overline; 88 with both (leading and trailing align to the top) | — |
 | `data-lines` (list or item) | `2` (72, supporting text clamped to 1 line), `3` (88, clamped to 2 lines) | automatic |
-| `aria-current` / `aria-selected="true"` | on the item (or its `li`): the strong neutral of a selected tab (`on-surface` at 34% light, 25% dark), words `on-surface` (decision 0124), the headline a step heavier; in a list on glass (a dialog, sheet, panel or modal rail) solid, the inverted neutral (`inverse-surface`, words `inverse-on-surface`, decision 0125) | — |
-| the same on an item with `data-split-open` | the open item of a list beside its detail wears the same strong neutral (decisions 0070, 0124); under 840 with the detail closed it has no resting mark (0085) | — |
+| `aria-current` / `aria-selected="true"` | on the item (or its `li`): the strong neutral of a selected tab (`on-surface` at 34% light, 24.5% dark with white words), words `on-surface` (decision 0124), the headline a step heavier; in a list on glass (a dialog, sheet, panel or modal rail) solid, the inverted neutral (`inverse-surface`, words `inverse-on-surface`, decision 0125) | — |
+| the same on an item with `data-split-open` | the open item of a list beside its detail is inverted from 840: dark in light mode, light in the dark, its status, avatar and icons with it (decision 0143, `layout.css`); rows that are only picked keep the strong neutral; under 840 with the detail closed it has no resting mark (0085) | — |
 | `aria-disabled="true"`, `:disabled`, or a disabled input inside | content at 38% | — |
 | `data-dividers` (list) | 1px outline-variant line between items | — |
 | `data-style="segmented"` (list) | segmented: items 2 apart, extra-small inner corners, large outer corners per group. On the page the rows are surface-container-low; inside a pane, card, dialog or sheet they are 8% of on-surface away from that container (`--s4-row-fill`, decision 0106), so they read as rows in both modes, any gray dial and tinted surfaces. `--s4-list-segment-color` names a fill of your own | — |
@@ -1728,7 +1733,7 @@ solid content surfaces, never glass.
 | `data-wrap` on `th` / `td` | let a long column wrap (min 192) | no wrap |
 | `th[aria-sort]` + `button.s4-table-sort` | click cycles `ascending` → `descending` → `none` (original order); sorts each tbody by `data-value` or text; `s4-change { type: 'sort', column, label, direction }` | — |
 | `data-value` on `td` | the sort key: a number for amounts, an ISO date for dates | the text |
-| `th[data-check]`, `td[data-check]` | checkbox column; header box selects all (indeterminate for some); checked rows get the strong neutral of a selected tab (`on-surface` at 34% light, 25% dark), words `on-surface` (decision 0124), solid so a pinned cell matches (inside glass the inverted neutral, decision 0125); `s4-change { type: 'select', rows }` | — |
+| `th[data-check]`, `td[data-check]` | checkbox column; header box selects all (indeterminate for some); checked rows get the strong neutral of a selected tab (`on-surface` at 34% light, 24.5% dark with white words), words `on-surface` (decision 0124), solid so a pinned cell matches (inside glass the inverted neutral, decision 0125); `s4-change { type: 'select', rows }` | — |
 | `tr[tabindex="0"]` | clickable row: state layer, click or Enter fires `s4-select { row }` and follows the row's first link | — |
 | `th[data-primary]` | in the stacked layout, that column's cell is the block's headline | — |
 | `data-label` on `td` | column name shown in the stacked layout; table.js copies it from the header; `data-label=""` hides it | header text |
@@ -1941,10 +1946,8 @@ read on its own. Keep tables to the columns that matter; put the rest on the det
 - Don't rely on sideways scrolling on phones; the stacked layout is there so you don't need it.
 - Don't sort columns where order means nothing (descriptions).
 
-**Selecting rows (decision 0063, amends 0044 inside tables):** an empty box in a resting row is a quiet dot, half the
-size, in the same 3:1 control color; it grows into the full box when its row is hovered or holds the focus, and every
-box shows in full while anything is selected. The Select All box rests as the same dot and grows when the head row
-is hovered or holds the focus, or while anything is selected (decision 0065). Cells keep wrapping
+**Selecting rows:** an empty box is the same pale patch as everywhere (decision 0143; it was a dot that grew, 0063 and
+0065), the Select All box too. Cells keep wrapping
 (0058); they never truncate.
 
 **Accessibility:** a real `<table>` with `<caption>`, `scope`d headers and `aria-sort`, so screen readers announce the
@@ -2727,7 +2730,7 @@ phone's file browser, in a pane.
 | `.s4-tree` | The tree (`role="tree"`); give it an `aria-label` |
 | `.s4-tree-item` + `.s4-tree-row` | An item and its row; a folder has `aria-expanded` and a `ul[role="group"]` |
 | `.s4-tree-label`, `.s4-tree-trailing`, `.s4-tree-count`, `.s4-badge` | Name, end slot, a quiet count, an attention badge |
-| `aria-selected="true"` | Selected (filled: the strong neutral of a selected tab (`on-surface` at 34% light, 25% dark), words `on-surface` (decision 0124), a step heavier; on glass solid, the inverted neutral, `inverse-surface` with `inverse-on-surface` words, decision 0125) |
+| `aria-selected="true"` | Selected (filled: the strong neutral of a selected tab (`on-surface` at 34% light, 24.5% dark with white words), words `on-surface` (decision 0124), a step heavier; on glass solid, the inverted neutral, `inverse-surface` with `inverse-on-surface` words, decision 0125) |
 | `aria-multiselectable="true"` | Several can be selected |
 | `data-lazy` on a folder | Its children load when it first opens (`S4.tree.load`) |
 | `data-item-menu="menu-id"` | Every item gets that right-click menu (`menu.contextTarget` is the item) |
@@ -4309,10 +4312,11 @@ Picks any number of options, or confirms one thing before submitting. Built on a
 | `input.indeterminate = true`, or `data-indeterminate` on the label | dash mark (checkbox.js sets the property; the first click clears it) |
 | `data-error` on the label, or `aria-invalid="true"` on the input | error color |
 
-A 20dp filled rounded square, no outline (decisions 0023, 0025; GitHub #8): only a radio is round, so a set of independent ticks never reads as a one-of choice. Its corner follows the corner dial (`--s4-shape-control`) and stops well short of a circle: 28% of the box on round, a third of the control's corner on soft and firm, never sharp (the page checker and the dial pass fail a round or sharp box). Empty it is `--s4-color-control` (3:1 against its surface,
-decision 0044), checked or indeterminate it is the primary fill with a thin on-primary mark that settles in on the ink
+A 20dp filled rounded square, no outline (decisions 0023, 0025; GitHub #8): only a radio is round, so a set of independent ticks never reads as a one-of choice. Its corner follows the corner dial (`--s4-shape-control`) and stops well short of a circle: 28% of the box on round, a third of the control's corner on soft and firm, never sharp (the page checker and the dial pass fail a round or sharp box). Empty it is a pale patch (`on-surface` at 14%,
+decision 0143; firm, 3:1 or more, for high contrast: `data-contrast="high"`, the system setting, forced colors), so its words must say
+what it is; checked or indeterminate it is the primary fill with a thin on-primary mark that settles in on the ink
 spring. No state-layer halo: on hover the box grows a touch, on press it dips (decision 0043); 48dp touch target. In a
-table's check column an empty box at rest is a quiet dot until the row is hovered or focused (decision 0063).
+table's check column it looks the same (0143; it was a dot at rest).
 
 **Do:** use for multi-select lists, table row selection, and "I agree" confirmations; give bare checkboxes an `aria-label`.
 **Don't:** use a checkbox for an instant setting (use a [switch](#switch)) or for one-of-many (use a [radio](#radio)).
@@ -4348,8 +4352,9 @@ Picks exactly one option from a short visible list. radio button on a native inp
 | `name`, `value`, `checked`, `disabled` on the input | native radio group |
 | `data-error` on the label, or `aria-invalid="true"` | error color for an unanswered required group |
 
-20dp filled disc (surface-container-highest); selected = the disc fills with primary ink, no inner dot (decision 0042):
-the ink grows in from the middle on the ink spring and drains out calmly. 40dp circular state layer; 48dp hit area. No JS.
+20dp disc, no outline: empty it is a pale patch (`on-surface` at 14%), chosen it fills with primary ink with a dot in the
+middle (decision 0143, amending 0042): the ink grows in with its dot on the ink spring and drains out calmly. For high
+contrast (`data-contrast="high"`, the system setting) the empty disc is firm, 3:1 or more; forced colors draw a ring. 40dp circular state layer; 48dp hit area. No JS.
 
 **Do:** group with `<fieldset>` + `<legend>` (or `role="radiogroup"` + `aria-label`); keep 2–7 options.
 A `<fieldset>` of radios or checkboxes is drawn by the component (issue 61): the legend is a label above, like a field's, and the options sit in one filled box with a comfortable row each, inset from every corner. Don't restyle the fieldset or the legend on the page (no padding or class overrides).
@@ -5159,7 +5164,7 @@ A short list of choices opened from a button. **Emerges** out of the side of its
 | `.s4-menu[data-color="vibrant"]` | Tertiary-container menu |
 | `.s4-menu-item` + `.s4-menu-item-text`, `.s4-menu-item-supporting`, `.s4-menu-item-trailing` | Item, with optional second line and a shortcut or value at the end |
 | `data-glass="dense"` on the menu | dense glass (90%, 96% on a phone), opt-in only: for a menu or popup whose items are sentences, over busy text. Two-line items alone do not make a menu dense; every other menu keeps the 75% float tint (GitHub #10) |
-| `role="menuitemradio|menuitemcheckbox"` + `aria-checked` | Choice items; checked items wear the strong neutral of a selected tab (`on-surface` at 34% light, 25% dark), words `on-surface` (decision 0124), a step heavier, filling in with State; on glass (a menu is always glass) solid, the inverted neutral (`inverse-surface`, words `inverse-on-surface`, decision 0125), 5:1 or more from the glass over any backdrop, so the pick shows in Mono and dark over a white page. A `data-check` item keeps its check mark and no fill |
+| `role="menuitemradio|menuitemcheckbox"` + `aria-checked` | Choice items; checked items wear the strong neutral of a selected tab (`on-surface` at 34% light, 24.5% dark with white words), words `on-surface` (decision 0124), a step heavier, filling in with State; on glass (a menu is always glass) solid, the inverted neutral (`inverse-surface`, words `inverse-on-surface`, decision 0125), 5:1 or more from the glass over any backdrop, so the pick shows in Mono and dark over a white page. A `data-check` item keeps its check mark and no fill |
 | `.s4-menu-label`, `.s4-menu-divider` | Group label, separator |
 | `data-submenu="menu-id"` on an item | Opens that menu beside it (click, Enter, Space, the arrow toward it, or resting the pointer on it); the arrow back or Escape closes only the submenu, choosing in it closes them all. Add a trailing `<span class="s4-icon s4-menu-item-sub" data-icon="chevron-right"></span>` |
 | Built from commands | `S4.commands.menu('id', [...])` writes a whole menu (icons, check and radio items, shortcuts, submenus) from the app's [commands](#commands) |

@@ -86,9 +86,6 @@
     });
   }
   S4.tableCue = cueOf;
-  /* data-s4-picking on the table, "true" while any row is checked (table.css: every box shows in full), "false" while none is */
-  function picking(table, on) { if (table.getAttribute('data-s4-picking') !== String(on)) table.setAttribute('data-s4-picking', on); }
-  cueOf.picking = picking;   /* the static table below reads it */
   /* the keyboard's focus in the wrap, for what a :has() on it would make the browser restyle the whole table for: data-ring on
      the scroll-edge cue while a row holds it (the cue steps aside), data-on on the hint while anything does */
   function ringOf(wrap) {
@@ -439,11 +436,11 @@
     if (this.wrap) {
       this.wrap.setAttribute('data-virtual', '');
       this.wrap.addEventListener('scroll', function () { self.schedule(); }, { passive: true });
-      var wide = 0;
+      var wide = 0, rove = function () { self.headRove(); };   /* which header controls show is asked in the next frame: another part may have written in this one */
       if (window.ResizeObserver) new ResizeObserver(function (e) {
         self.viewport = 0; self.headH = null; var w = e[0].contentRect.width;
         if (w !== wide) { wide = w; self.known = {}; self.sure = self.measuredRow = false; }   /* another width wraps the words otherwise */
-        self.schedule(); if (self.headRoving) self.headRove();
+        self.schedule(); if (self.headRoving) S4.util.measure(rove);
       }).observe(this.wrap);
       S4.util.onLayoutChange(function () { self.rowH = 0; self.known = {}; self.sure = self.measuredRow = false; self.headH = null; self.schedule(); }, table);   /* a density, a type size, a face */
     }
@@ -837,7 +834,6 @@
       var n = this.view.reduce(function (k, i) { return k + (self.selected.has(self.id(self.rows[i], i)) ? 1 : 0); }, 0);
       if (a) { a.checked = n > 0 && n === this.view.length; a.indeterminate = n > 0 && n < this.view.length; }
       var count = this.selected.size, hidden = count - n;
-      if (a) picking(this.table, n > 0);
       if (this.bar) {
         var c = this.bar.querySelector('[data-selection-count]'); if (c) S4.transition.roll(c, count.toLocaleString() + ' Selected' + (hidden ? ', ' + hidden.toLocaleString() + ' Not Shown' : ''));
         var was = !this.bar.hidden;
@@ -1334,7 +1330,7 @@ S4.register('table', 'table.s4-table', function (table) {
   var boxes = function () { return slice(table.querySelectorAll('tbody [data-check] input[type="checkbox"]')).filter(function (b) { return !b.disabled; }); };
   function syncAll() {
     var a = all(), b = boxes(), n = b.filter(function (x) { return x.checked; }).length;
-    if (a || b.length) S4.tableCue.picking(table, slice(table.querySelectorAll('tbody [data-check] input')).some(function (x) { S4.util.follow(x, later, 'checked'); return x.checked; }));
+    table.querySelectorAll('tbody [data-check] input').forEach(function (x) { S4.util.follow(x, later, 'checked'); });
     if (!a) return;
     a.checked = n > 0 && n === b.length;
     a.indeterminate = n > 0 && n < b.length;

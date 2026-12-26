@@ -17,9 +17,9 @@
      day) and the wind marks on the month. -->
 <script>(function (k) { try { var t = JSON.parse(localStorage.getItem(k) || 'null'); if (t && t.mode && t.mode !== 'system') document.documentElement.dataset.theme = t.mode; } catch (e) {} })('orion-template-theme');</script>
 <link rel="preload" href="../components/assets/inter-app.woff2?v=2c7b6d7" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../components/orion.core.min.css?v=636e138">
-<link rel="stylesheet" href="../components/orion.commands.min.css?v=b25629f">
-<link rel="stylesheet" href="brand/calendar.css?v=28b7b23">
+<link rel="stylesheet" href="../components/orion.core.min.css?v=50d8ce7">
+<link rel="stylesheet" href="../components/orion.commands.min.css?v=00eddb9">
+<link rel="stylesheet" href="brand/calendar.css?v=425cb27">
 <style>
   /* Moorings' own layout and elements: tokens only; nothing here restyles an Orion component */
   .mr-kicker { margin: 0; color: var(--md-sys-color-primary); font-size: var(--md-sys-typescale-label-large-size); line-height: var(--md-sys-typescale-label-large-line-height); font-weight: var(--md-sys-typescale-emphasized-label-large-weight, 600); }
@@ -215,7 +215,7 @@
               <div class="mr-hours" aria-hidden="true"><span></span><span><span>08</span><span>11</span><span>14</span><span>17</span><span>20</span></span></div>
             </section>
 
-            <h3 class="s4-title-medium" id="mr-list-h" style="margin:0">Bookings</h3>
+            <h3 class="s4-section-title" id="mr-list-h">Bookings</h3>
             <div class="s4-states" id="mr-day-states" data-state="ready">
               <ul class="s4-list" data-when="ready" id="mr-day-list" aria-labelledby="mr-list-h"></ul>
               <div data-when="empty" class="s4-empty"><span class="s4-empty-icon"><span class="s4-icon" data-icon="calendar"></span></span><h3 class="s4-empty-title">Every Boat Is Free</h3><p class="s4-empty-text">No one has booked this day yet. Book in the morning before the breeze fills in.</p></div>
@@ -305,7 +305,7 @@
   </nav>
 </div>
 <script src="../components/assets/icons-app.js?v=63f1913"></script>
-<script src="../components/orion.core.min.js?v=535cac1"></script>
+<script src="../components/orion.core.min.js?v=cd95d3e"></script>
 <script src="../components/orion.commands.min.js?v=2168992"></script>
 <script>
 /* Moorings' brand: tinted sea teal over the dials set on <html>. The light/dark choice follows the templates hub. */

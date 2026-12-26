@@ -81,7 +81,8 @@ dashboards; `wide` for tables and editors.
 ## Public API (what apps may rely on)
 
 These are stable within a major version. Anything not listed (internal `--_` properties, undocumented classes, the
-inside of `orion.js`) can change at any time.
+inside of `orion.js`) can change at any time. Most `--_` names are shortened in the `.min.css` files since 3.0, so one an app
+sets by its long name does nothing there; the upgrade points at each place (`3.0.0-private-names`).
 
 - **Classes** prefixed `s4-` that are documented in a component README.
 - **Attributes** documented in READMEs: `data-variant`, `data-size`, `data-color`, `data-tone`, `data-width`,

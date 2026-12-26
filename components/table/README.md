@@ -36,7 +36,7 @@ solid content surfaces, never glass.
 | `data-wrap` on `th` / `td` | let a long column wrap (min 192) | no wrap |
 | `th[aria-sort]` + `button.s4-table-sort` | click cycles `ascending` → `descending` → `none` (original order); sorts each tbody by `data-value` or text; `s4-change { type: 'sort', column, label, direction }` | — |
 | `data-value` on `td` | the sort key: a number for amounts, an ISO date for dates | the text |
-| `th[data-check]`, `td[data-check]` | checkbox column; header box selects all (indeterminate for some); checked rows get the strong neutral of a selected tab (`on-surface` at 34% light, 25% dark), words `on-surface` (decision 0124), solid so a pinned cell matches (inside glass the inverted neutral, decision 0125); `s4-change { type: 'select', rows }` | — |
+| `th[data-check]`, `td[data-check]` | checkbox column; header box selects all (indeterminate for some); checked rows get the strong neutral of a selected tab (`on-surface` at 34% light, 24.5% dark with white words), words `on-surface` (decision 0124), solid so a pinned cell matches (inside glass the inverted neutral, decision 0125); `s4-change { type: 'select', rows }` | — |
 | `tr[tabindex="0"]` | clickable row: state layer, click or Enter fires `s4-select { row }` and follows the row's first link | — |
 | `th[data-primary]` | in the stacked layout, that column's cell is the block's headline | — |
 | `data-label` on `td` | column name shown in the stacked layout; table.js copies it from the header; `data-label=""` hides it | header text |
@@ -249,10 +249,8 @@ read on its own. Keep tables to the columns that matter; put the rest on the det
 - Don't rely on sideways scrolling on phones; the stacked layout is there so you don't need it.
 - Don't sort columns where order means nothing (descriptions).
 
-**Selecting rows (decision 0063, amends 0044 inside tables):** an empty box in a resting row is a quiet dot, half the
-size, in the same 3:1 control color; it grows into the full box when its row is hovered or holds the focus, and every
-box shows in full while anything is selected. The Select All box rests as the same dot and grows when the head row
-is hovered or holds the focus, or while anything is selected (decision 0065). Cells keep wrapping
+**Selecting rows:** an empty box is the same pale patch as everywhere (decision 0143; it was a dot that grew, 0063 and
+0065), the Select All box too. Cells keep wrapping
 (0058); they never truncate.
 
 **Accessibility:** a real `<table>` with `<caption>`, `scope`d headers and `aria-sort`, so screen readers announce the

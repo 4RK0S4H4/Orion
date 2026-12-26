@@ -666,11 +666,11 @@
               "dark": {
                 "colorSpace": "srgb",
                 "components": [
-                  0.2902,
-                  0.0902,
-                  0.098
+                  0.3608,
+                  0.1137,
+                  0.1216
                 ],
-                "hex": "#4a1719"
+                "hex": "#5c1d1f"
               },
               "high-contrast": {
                 "colorSpace": "srgb",

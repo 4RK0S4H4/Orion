@@ -15,7 +15,7 @@
     display: block;
     min-height: var(--s4-space-3);
     border-radius: var(--md-sys-shape-corner-medium);
-    background-color: var(--md-sys-color-surface-container-high);
+    background-color: color-mix(in srgb, var(--md-sys-color-on-surface) 10%, transparent);   /* a step from whatever it lies on: the page, a card, a pane */
     background-image: linear-gradient(90deg, transparent 0 38%, color-mix(in oklab, var(--md-sys-color-on-surface) 7%, transparent) 50%, transparent 62% 100%);
     background-size: calc(var(--_sk-w) * 2) 100%;
     background-repeat: no-repeat;

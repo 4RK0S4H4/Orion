@@ -28,19 +28,35 @@
                                              the traffic lights by itself */
 @layer s4.components {
   .s4-app[data-window] {
-    grid-template-rows: auto minmax(0, 1fr) auto;
+    --_frame: var(--md-sys-color-surface-container);   /* title bar, rail, tabs, inspector and status bar are one frame around the sheet (decision 0143) */
+    grid-template: auto auto minmax(0, 1fr) auto / auto minmax(0, 1fr) auto;   /* title bar, document tabs, sheet, status bar; rail, sheet, inspector */
+    background: var(--_frame);
     block-size: 100dvh;
     min-block-size: 0;
     overflow: hidden;
     overscroll-behavior: none;
   }
   .s4-app[data-window] > .s4-titlebar { grid-column: 1 / -1; grid-row: 1; }
-  .s4-app[data-window] > .s4-nav-rail { grid-row: var(--_rail-row, 2 / -1); position: relative; top: auto; align-self: stretch; block-size: auto; }
-  .s4-app[data-window] > .s4-app-body { grid-row: 2; min-block-size: 0; overflow-y: auto; overscroll-behavior: contain; }
-  .s4-app[data-window] > .s4-nav-bar { grid-row: 3; position: relative; bottom: auto; }
-  .s4-app[data-window]:has(> .s4-inspector) { grid-template-columns: auto minmax(0, 1fr) auto; }
-  /* a status bar takes the last row from end to end: the sidebar stops above it */
-  .s4-app[data-window]:has(> .s4-statusbar) { --_rail-row: 2; }
+  .s4-app[data-window] > .s4-nav-rail { grid-row: 2 / 4; position: relative; top: auto; align-self: stretch; block-size: auto; }
+  .s4-app[data-window] > .s4-doc-tabs { grid-column: 2; grid-row: 2; }
+  .s4-app[data-window] > .s4-app-body { grid-row: 3; min-block-size: 0; overflow-y: auto; overscroll-behavior: contain; background: var(--md-sys-color-surface); }
+  /* the content is a rounded sheet in the frame: the page's white or black, with gray cards on it, whatever the page dial says */
+  @container s4-app (width >= 840px) {
+    .s4-app[data-window] > .s4-app-body {
+      --md-sys-color-surface: light-dark(var(--md-sys-color-surface-container-lowest), var(--md-sys-color-surface-dim));
+      --md-sys-color-surface-container-low: light-dark(color-mix(in srgb, var(--md-sys-color-surface-container) 62%, var(--md-sys-color-surface)), var(--_s4-lift));
+      --_card: initial;
+      --_field: initial;
+      --_field-on: initial;
+      --s4-scrollbar-clear: var(--s4-space-2);
+      margin: 0 var(--s4-space-2) var(--s4-space-2);
+      border-radius: var(--s4-space-4);
+    }
+    .s4-app[data-window] > .s4-nav-rail ~ .s4-app-body { margin-inline-start: 0; }
+    /* markup from before 3.0 has the document tabs inside the body: the bar under them rounds the sheet's top corners */
+    :where(.s4-app-body > .s4-doc-tabs ~ .s4-top-app-bar) { border-radius: var(--s4-space-4) var(--s4-space-4) 0 0; box-shadow: 0 calc(-1 * var(--s4-space-4)) 0 var(--md-sys-color-surface-container); clip-path: inset(0); }
+  }
+  .s4-app[data-window] > .s4-nav-bar { grid-row: 4; position: relative; bottom: auto; }
   /* chrome is not text to select; content is (desktop apps do the same). Controls keep the arrow: the pointing hand
      is for links in content */
   .s4-app[data-window] :is(.s4-titlebar, .s4-nav-rail, .s4-top-app-bar, .s4-toolbar, .s4-tabs, .s4-list-subheader, label,
@@ -59,7 +75,7 @@
     padding-inline:
       calc(env(titlebar-area-x, 0px) + var(--s4-space-3))
       calc(100% - env(titlebar-area-x, 0px) - env(titlebar-area-width, 100%) + var(--s4-space-3));
-    background: var(--md-sys-color-surface-container-low);
+    background: var(--md-sys-color-surface-container);
     color: var(--md-sys-color-on-surface-variant);
     font-family: var(--md-sys-typescale-label-large-font);
     font-size: var(--md-sys-typescale-label-large-size);
@@ -280,11 +296,10 @@
     inline-size: var(--_w);
     min-block-size: 0;
     overflow: hidden;
-    background: var(--md-sys-color-surface-container-low);
+    background: var(--md-sys-color-surface-container);
     color: var(--md-sys-color-on-surface);
   }
-  .s4-app[data-window] > .s4-inspector { grid-column: 3; grid-row: 2; }
-  @container s4-app (width < 840px) { .s4-app > .s4-inspector { display: none; } }
+  .s4-app[data-window] > .s4-inspector { grid-column: 3; grid-row: 2 / 4; }
   .s4-inspector-header {
     display: flex;
     flex: none;

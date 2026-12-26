@@ -9,7 +9,8 @@
    code.js adds the language label, the Wrap and Copy buttons, numbers the lines, marks them and colors the code. */
 @layer s4.components {
   .s4-code {
-    --_bg: var(--md-sys-color-surface-container);
+    --_bg: var(--_card, var(--md-sys-color-surface-container));
+    --s4-surface-here: var(--_bg);
     --_gutter: 0px;
     display: flex;
     flex-direction: column;

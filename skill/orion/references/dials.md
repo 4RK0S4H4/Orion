@@ -18,7 +18,7 @@ S4.theme.restore('my-app-theme', { seed: '#a33a12', corners: 'soft', display: 's
 | `seed` (+ `variant`) | any color, or a named accent; variant `auto` (default) keeps a muted or deep seed's own color | the app has a brand color |
 | `surfaces` | `neutral` (default), `tinted` | the app should be colored all over |
 | `gray` | `pure` (default), `warm`, `cool` | only when the person asks for a warmer or cooler gray: never pick it yourself, whatever the kind of app. Light and dark are neutral by default apart from the accent; warm and cool tint light mode only (dark stays neutral) |
-| `page` | `plain` (default), `soft` | dashboards and card-heavy screens: white cards on a soft gray page |
+| `page` | `soft` (an app's default), `plain` (a website's) | never write the default. `plain` in an app: one long text or a form with no cards; `soft` on a website: many cards |
 | `corners` | `round` (default), `soft`, `firm` | soft: friendly but less playful. firm: dense professional tools. Never sharper |
 | `display` | `inter` (default), `serif`, `rounded`, `mono`, `system`, `geometric`, `humanist`, or a font-family | headings and big numbers carry the brand |
 | `displayWeight` | `semibold` (default), `medium`, `regular` | a display face drawn lighter than Inter (Didone, book serif, geometric) |

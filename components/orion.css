@@ -283,16 +283,17 @@
     --s4-scrim-opacity: 0.16;
     --s4-selection-neutral-opacity: 0.12;
     --s4-color-success: #146c40;
-    --s4-color-success-container: #d7f2e1;
+    --s4-color-success-container: #c5ead3;
     --s4-color-on-success-container: #0b4429;
     --s4-color-warning: #7d5200;
-    --s4-color-warning-container: #fbe7b5;
+    --s4-color-warning-container: #f9dfa0;
     --s4-color-on-warning-container: #4d3200;
     --s4-color-info: #0b5cbc;
-    --s4-color-info-container: #dbe7fd;
+    --s4-color-info-container: #d2e1fc;
     --s4-color-on-info-container: #0a376f;
     --s4-color-badge: #d93025;
     --s4-color-on-badge: #ffffff;
+    --s4-color-on-pick: #ffffff;
     --s4-color-window-close: #c42b1c;
     --s4-color-on-window-close: #ffffff;
     --s4-color-control: #858585;
@@ -572,7 +573,7 @@
       --md-sys-color-on-tertiary-container: #000000;
       --md-sys-color-error: #ff8983;
       --md-sys-color-on-error: #410004;
-      --md-sys-color-error-container: #4a1719;
+      --md-sys-color-error-container: #5c1d1f;
       --md-sys-color-on-error-container: #ffdad7;
       --md-sys-color-background: #0e0e0e;
       --md-sys-color-on-background: #ededed;
@@ -665,7 +666,7 @@
       --md-sys-color-on-tertiary-container: #000000;
       --md-sys-color-error: #ff8983;
       --md-sys-color-on-error: #410004;
-      --md-sys-color-error-container: #4a1719;
+      --md-sys-color-error-container: #5c1d1f;
       --md-sys-color-on-error-container: #ffdad7;
       --md-sys-color-background: #0e0e0e;
       --md-sys-color-on-background: #ededed;
@@ -720,13 +721,13 @@
     --s4-icon-duo-opacity: 0.42;
     --s4-scrim-opacity: 0.16;
     --s4-color-success: #146c40;
-    --s4-color-success-container: #d7f2e1;
+    --s4-color-success-container: #c5ead3;
     --s4-color-on-success-container: #0b4429;
     --s4-color-warning: #7d5200;
-    --s4-color-warning-container: #fbe7b5;
+    --s4-color-warning-container: #f9dfa0;
     --s4-color-on-warning-container: #4d3200;
     --s4-color-info: #0b5cbc;
-    --s4-color-info-container: #dbe7fd;
+    --s4-color-info-container: #d2e1fc;
     --s4-color-on-info-container: #0a376f;
     --s4-color-badge: #d93025;
     --s4-color-on-badge: #ffffff;
@@ -1683,21 +1684,39 @@
   :where(a[href]:not([class^="s4-"], [class*=" s4-"])) { color: var(--md-sys-color-primary); text-decoration-thickness: 1px; text-underline-offset: 0.2em; transition: color var(--s4-motion-state); }
   @media (hover: hover) { :where(a[href]:not([class^="s4-"], [class*=" s4-"])):hover { text-decoration-thickness: 2px; } }
   :where(a[href]:not([class^="s4-"], [class*=" s4-"])):active { color: color-mix(in srgb, var(--md-sys-color-primary) 70%, var(--md-sys-color-on-surface)); }
-  /* the words you select, and the words a #:~:text= link points at: the accent's selection tone, secondary-container with its
-     own words (decision 0134, the owner's lab answer; decision 0063's pair). In Mono a light gray, in dark the strong neutral's
-     gray; on a soft page (brand.css) a step toward its words, since the tone sits close to that page. It bends 0124's "neutral for what you pick" for selected text only: a passing mark, like the caret. Chromium hands
-     a highlight down from parent to child, so it is written on the root and on the regions that bring their own theme (a
+  /* what you pick, everywhere (decision 0124: rows, tabs, options): about a third of the text color in light, a quarter in the dark,
+     so it stands 2:1 from a page, a pane or a card and its words keep 7:1 (check:accent). On a card in the dark that takes white
+     words (decision 0143). On glass and in the open row the fill is solid and brings its own words (--_pick, --_pick-on). Written
+     where a region brings its own text color */
+  :where(:root, [data-theme], [data-accent], [data-gray], [data-surfaces], [data-contrast]) {
+    --_s4-pick: light-dark(color-mix(in srgb, var(--md-sys-color-on-surface) 34%, transparent), color-mix(in srgb, var(--md-sys-color-on-surface) 24.5%, transparent));
+    --_pick-on: light-dark(var(--md-sys-color-on-surface), var(--s4-color-on-pick));
+    /* the words you select: the accent's selection tone, a step firmer (it sits close to a soft page), under the text's own color; with
+       high contrast, where the pair is inverted, its own words */
+    --_s4-sel: color-mix(in srgb, var(--md-sys-color-secondary-container) 88%, var(--md-sys-color-on-secondary-container));
+    --_s4-sel-on: color-mix(in srgb, var(--md-sys-color-on-surface) calc((62% - var(--_s4-firm, 14%)) / 0.48), var(--md-sys-color-on-secondary-container));
+  }
+  /* the words you select, and the words a #:~:text= link points at: the accent's selection tone, secondary-container a
+     step firmer, its words the text's color (decision 0134, the owner's lab answer; firmer since 0143's soft page). In Mono a light gray, in
+     dark the strong neutral's gray. It bends 0124's "neutral for what you pick" for selected text only: a passing mark, like the caret. Chromium hands
+     a highlight down from parent to child, so it is written on the root and on the regions that bring their own theme, never on <body>, whose
+     scrollbar fades (each frame of it would style the whole page again; test:desktop) (a
      universal ::selection that reads a token made every restyle there redo the children too: about 1.5 times the elements
      per tap, round 142's speed probe); Firefox and Safari read it on each element. Separate rules: a browser that does not
      know ::target-text would drop a list that names it. */
   @supports (-webkit-app-region: drag) {
-    :where(:root, [data-theme], [data-accent], [data-surfaces], [data-contrast], [data-page])::selection { background: var(--_s4-sel, var(--md-sys-color-secondary-container)); color: var(--md-sys-color-on-secondary-container); }
-    :where(:root, [data-theme], [data-accent], [data-surfaces], [data-contrast], [data-page])::target-text { background: var(--_s4-sel, var(--md-sys-color-secondary-container)); color: var(--md-sys-color-on-secondary-container); }
+    :where(:root, [data-theme], [data-accent], [data-surfaces], [data-contrast])::selection { background: var(--_s4-sel); color: var(--_s4-sel-on); }
+    :where(:root, [data-theme], [data-accent], [data-surfaces], [data-contrast])::target-text { background: var(--_s4-sel); color: var(--_s4-sel-on); }
   }
   @supports not (-webkit-app-region: drag) {
-    ::selection { background: var(--_s4-sel, var(--md-sys-color-secondary-container)); color: var(--md-sys-color-on-secondary-container); }
-    ::target-text { background: var(--_s4-sel, var(--md-sys-color-secondary-container)); color: var(--md-sys-color-on-secondary-container); }
+    ::selection { background: var(--_s4-sel); color: var(--_s4-sel-on); }
+    ::target-text { background: var(--_s4-sel); color: var(--_s4-sel-on); }
   }
+
+  /* more contrast: what is quiet on purpose (the scrollbar's pill, an empty checkbox or radio, 0143) takes the firm share of the
+     text color, 3:1 or more on every surface */
+  :where([data-contrast="high"]) { --_s4-firm: 62%; }
+  @media (prefers-contrast: more) { :where(:root:not([data-contrast])) { --_s4-firm: 62%; } }
 
   /* ---------- the scrollbar (decision 0134, the owner's lab answer A: a thin pill where you point or scroll) ----------
      Nothing at rest. Where the pointer is (the scroller under it and every scroller it sits in, so the page's own pill is
@@ -1715,9 +1734,6 @@
        its own scrollbars: WebKit draws a ::-webkit-scrollbar pill but cannot fade it, takes the Mac's overlay bars away for a
        room that is always there, and drops that room when a modal locks the page (round 142's CI) */
     @supports (-webkit-app-region: drag) or (not selector(::-webkit-scrollbar)) {
-      :where(:root) { --_s4-bar-mix: 38%; }
-      :where([data-contrast="high"]) { --_s4-bar-mix: 62%; }   /* high contrast: the firm paint whenever it shows */
-      @media (prefers-contrast: more) { :where(:root:not([data-contrast])) { --_s4-bar-mix: 62%; } }
       :where([data-s4-scroller]) { transition: --_s4-bar var(--s4-motion-state); }   /* only what does scroll (app.js marks it, and <body> for
          the page): written for every element, a palette's opening faded a dozen paints nobody sees, a restyle each on every frame, and a
          modal's pass over the page cost more. Without a script, or the first time the pointer comes, the pill is there at once, and so
@@ -1726,7 +1742,7 @@
          paint fading on <html> styled the whole page again on every frame, at each scroll and each opening of a dialog
          (GitHub #54, decision 0138) */
       /* what never scrolls (words, controls, rows and cells) is left out, so a pointer moving over a list changes nothing there */
-      :where(:is(:hover, [data-s4-scrolling], [data-s4-scrolling] > body):not(html, a, button, span, label, input, img, svg, svg *, p, li, tr, td, th, h1, h2, h3, h4, h5, h6, b, i, em, strong, small)) { --_s4-bar: color-mix(in srgb, var(--md-sys-color-on-surface) var(--_s4-bar-mix), transparent); }
+      :where(:is(:hover, [data-s4-scrolling], [data-s4-scrolling] > body):not(html, a, button, span, label, input, img, svg, svg *, p, li, tr, td, th, h1, h2, h3, h4, h5, h6, b, i, em, strong, small)) { --_s4-bar: color-mix(in srgb, var(--md-sys-color-on-surface) var(--_s4-bar-mix, var(--_s4-firm, 38%)), transparent); }
     }
     @supports (-webkit-app-region: drag) {
       :where(:not([data-scrollbar="system"], [data-scrollbar="system"] *))::-webkit-scrollbar { width: var(--s4-size-scrollbar); height: var(--s4-size-scrollbar); background: transparent; }
@@ -2706,8 +2722,8 @@
                                               on Windows, Android and Linux, so it degrades to a near face, not Inter.
      data-type-display-weight="medium | regular"   the weight of the display face's roles (default semibold, 600): a
                                               Didone, a book serif or a geometric face is drawn lighter than Inter.
-     data-page="soft"                         page tone: white cards on a soft gray page (light mode; dark already
-                                              has cards lighter than the page)
+     data-page="soft | plain"                 page tone: soft is an app's (white cards on a soft gray page, lifted a step in
+                                              the dark), plain a website's (a white page)
      data-gray="warm | cool"                  gray temperature: see gray.css (generated)
      data-headings="tight | editorial"        how headings are drawn: weight, tracking, leading (decision 0066)
      data-scale="compact | large"             type and spacing together (scale.css, generated; decision 0066)
@@ -2742,7 +2758,7 @@
     --md-sys-shape-corner-extra-extra-large: calc(var(--md-sys-shape-corner-small) * 4);
   }
   /* a container that holds controls is the control's corner plus the gap around it (concentric, decision 0052) */
-  :where(:is([data-corners="soft"], [data-corners="firm"])) {
+  :where([data-corners="soft"], [data-corners="firm"]) {
     --s4-shape-toolbar: calc(var(--s4-shape-control) + var(--s4-space-2));
     --s4-shape-snackbar: calc(var(--s4-shape-control) + var(--s4-space-1));
   }
@@ -2767,25 +2783,16 @@
   :where([data-type-text="humanist"]) { --md-ref-typeface-plain: Seravek, "Gill Sans Nova", "Gill Sans", "Gill Sans MT", Calibri, Candara, Ubuntu, "Noto Sans", system-ui, sans-serif; }
   /* display weight: every role on the display face (display, headline, title-large) one or two steps lighter; its
      emphasized roles stay a step above it */
-  :where([data-type-display-weight="medium"]) {
-    --md-sys-typescale-display-large-weight: var(--md-ref-typeface-weight-medium);
-    --md-sys-typescale-display-medium-weight: var(--md-ref-typeface-weight-medium);
-    --md-sys-typescale-display-small-weight: var(--md-ref-typeface-weight-medium);
-    --md-sys-typescale-headline-large-weight: var(--md-ref-typeface-weight-medium);
-    --md-sys-typescale-headline-medium-weight: var(--md-ref-typeface-weight-medium);
-    --md-sys-typescale-headline-small-weight: var(--md-ref-typeface-weight-medium);
-    --md-sys-typescale-title-large-weight: var(--md-ref-typeface-weight-medium);
-  }
-  :where([data-type-display-weight="regular"]) {
-    --md-sys-typescale-display-large-weight: var(--md-ref-typeface-weight-regular);
-    --md-sys-typescale-display-medium-weight: var(--md-ref-typeface-weight-regular);
-    --md-sys-typescale-display-small-weight: var(--md-ref-typeface-weight-regular);
-    --md-sys-typescale-headline-large-weight: var(--md-ref-typeface-weight-regular);
-    --md-sys-typescale-headline-medium-weight: var(--md-ref-typeface-weight-regular);
-    --md-sys-typescale-headline-small-weight: var(--md-ref-typeface-weight-regular);
-    --md-sys-typescale-title-large-weight: var(--md-ref-typeface-weight-regular);
-  }
-  :where(:is([data-type-display-weight="medium"], [data-type-display-weight="regular"])) {
+  :where([data-type-display-weight="medium"]) { --_dw: var(--md-ref-typeface-weight-medium); }
+  :where([data-type-display-weight="regular"]) { --_dw: var(--md-ref-typeface-weight-regular); }
+  :where([data-type-display-weight="medium"], [data-type-display-weight="regular"]) {
+    --md-sys-typescale-display-large-weight: var(--_dw);
+    --md-sys-typescale-display-medium-weight: var(--_dw);
+    --md-sys-typescale-display-small-weight: var(--_dw);
+    --md-sys-typescale-headline-large-weight: var(--_dw);
+    --md-sys-typescale-headline-medium-weight: var(--_dw);
+    --md-sys-typescale-headline-small-weight: var(--_dw);
+    --md-sys-typescale-title-large-weight: var(--_dw);
     --md-sys-typescale-emphasized-display-large-weight: calc(var(--md-ref-typeface-weight-medium) + 100);
     --md-sys-typescale-emphasized-display-medium-weight: calc(var(--md-ref-typeface-weight-medium) + 100);
     --md-sys-typescale-emphasized-display-small-weight: calc(var(--md-ref-typeface-weight-medium) + 100);
@@ -2795,7 +2802,7 @@
     --md-sys-typescale-emphasized-title-large-weight: calc(var(--md-ref-typeface-weight-medium) + 100);
   }
   /* the letter spacing in the tokens is tuned for Inter (and suits the system face); any other face starts from its own */
-  :where(:is([data-type-display="serif"], [data-type-display="rounded"], [data-type-display="mono"], [data-type-display="geometric"], [data-type-display="humanist"], [data-type-display="custom"])) {
+  :where([data-type-display="serif"], [data-type-display="rounded"], [data-type-display="mono"], [data-type-display="geometric"], [data-type-display="humanist"], [data-type-display="custom"]) {
     --md-sys-typescale-display-large-tracking: 0px;
     --md-sys-typescale-display-medium-tracking: 0px;
     --md-sys-typescale-display-small-tracking: 0px;
@@ -2804,7 +2811,7 @@
     --md-sys-typescale-headline-small-tracking: 0px;
     --md-sys-typescale-title-large-tracking: 0px;
   }
-  :where(:is([data-type-text="serif"], [data-type-text="rounded"], [data-type-text="mono"], [data-type-text="geometric"], [data-type-text="humanist"], [data-type-text="custom"])) {
+  :where([data-type-text="serif"], [data-type-text="rounded"], [data-type-text="mono"], [data-type-text="geometric"], [data-type-text="humanist"], [data-type-text="custom"]) {
     --md-sys-typescale-title-medium-tracking: 0px;
     --md-sys-typescale-title-small-tracking: 0px;
     --md-sys-typescale-body-large-tracking: 0px;
@@ -2824,101 +2831,79 @@
      Body, label and title-medium/small never change, so controls and reading text stay as proven. Written after the
      faces, so it wins over a face's own tracking reset. */
   :where([data-headings="tight"]) {
-    --s4-site-hero-weight: var(--md-sys-typescale-display-large-weight);
-    --s4-site-hero-tracking: -0.03em;
-    --s4-site-hero-line-height: calc(var(--s4-site-hero-size) * 1.12);
-    --s4-site-title-weight: var(--md-sys-typescale-display-medium-weight);
-    --s4-site-title-tracking: -0.03em;
-    --s4-site-title-line-height: calc(var(--s4-site-title-size) * 1.12);
-    --md-sys-typescale-display-large-weight: var(--md-ref-typeface-weight-bold);
-    --md-sys-typescale-emphasized-display-large-weight: calc(var(--md-ref-typeface-weight-bold) + 100);
-    --md-sys-typescale-display-large-tracking: -0.03em;
-    --md-sys-typescale-display-large-line-height: calc(var(--md-sys-typescale-display-large-size) * 1.12);
-    --md-sys-typescale-display-medium-weight: var(--md-ref-typeface-weight-bold);
-    --md-sys-typescale-emphasized-display-medium-weight: calc(var(--md-ref-typeface-weight-bold) + 100);
-    --md-sys-typescale-display-medium-tracking: -0.03em;
-    --md-sys-typescale-display-medium-line-height: calc(var(--md-sys-typescale-display-medium-size) * 1.12);
-    --md-sys-typescale-display-small-weight: var(--md-ref-typeface-weight-bold);
-    --md-sys-typescale-emphasized-display-small-weight: calc(var(--md-ref-typeface-weight-bold) + 100);
-    --md-sys-typescale-display-small-tracking: -0.03em;
-    --md-sys-typescale-display-small-line-height: calc(var(--md-sys-typescale-display-small-size) * 1.12);
-    --md-sys-typescale-headline-large-weight: var(--md-ref-typeface-weight-bold);
-    --md-sys-typescale-emphasized-headline-large-weight: calc(var(--md-ref-typeface-weight-bold) + 100);
-    --md-sys-typescale-headline-large-tracking: -0.03em;
-    --md-sys-typescale-headline-large-line-height: calc(var(--md-sys-typescale-headline-large-size) * 1.12);
-    --md-sys-typescale-headline-medium-weight: var(--md-ref-typeface-weight-bold);
-    --md-sys-typescale-emphasized-headline-medium-weight: calc(var(--md-ref-typeface-weight-bold) + 100);
-    --md-sys-typescale-headline-medium-tracking: -0.03em;
-    --md-sys-typescale-headline-medium-line-height: calc(var(--md-sys-typescale-headline-medium-size) * 1.12);
-    --md-sys-typescale-headline-small-weight: var(--md-ref-typeface-weight-bold);
-    --md-sys-typescale-emphasized-headline-small-weight: calc(var(--md-ref-typeface-weight-bold) + 100);
-    --md-sys-typescale-headline-small-tracking: -0.03em;
-    --md-sys-typescale-headline-small-line-height: calc(var(--md-sys-typescale-headline-small-size) * 1.12);
-    --md-sys-typescale-title-large-weight: var(--md-ref-typeface-weight-bold);
-    --md-sys-typescale-emphasized-title-large-weight: calc(var(--md-ref-typeface-weight-bold) + 100);
-    --md-sys-typescale-title-large-tracking: -0.03em;
-    --md-sys-typescale-title-large-line-height: calc(var(--md-sys-typescale-title-large-size) * 1.12);
+    --_hw: var(--md-ref-typeface-weight-bold);
+    --_he: calc(var(--md-ref-typeface-weight-bold) + 100);
+    --_ht: -0.03em;
+    --_hl: 1.12;
   }
   :where([data-headings="editorial"]) {
-    --s4-site-hero-weight: var(--md-sys-typescale-display-large-weight);
-    --s4-site-hero-tracking: -0.015em;
-    --s4-site-hero-line-height: calc(var(--s4-site-hero-size) * 1.2);
-    --s4-site-title-weight: var(--md-sys-typescale-display-medium-weight);
-    --s4-site-title-tracking: -0.015em;
-    --s4-site-title-line-height: calc(var(--s4-site-title-size) * 1.2);
-    --md-sys-typescale-display-large-weight: var(--md-ref-typeface-weight-regular);
-    --md-sys-typescale-emphasized-display-large-weight: var(--md-ref-typeface-weight-medium);
-    --md-sys-typescale-display-large-tracking: -0.015em;
-    --md-sys-typescale-display-large-line-height: calc(var(--md-sys-typescale-display-large-size) * 1.2);
-    --md-sys-typescale-display-medium-weight: var(--md-ref-typeface-weight-regular);
-    --md-sys-typescale-emphasized-display-medium-weight: var(--md-ref-typeface-weight-medium);
-    --md-sys-typescale-display-medium-tracking: -0.015em;
-    --md-sys-typescale-display-medium-line-height: calc(var(--md-sys-typescale-display-medium-size) * 1.2);
-    --md-sys-typescale-display-small-weight: var(--md-ref-typeface-weight-regular);
-    --md-sys-typescale-emphasized-display-small-weight: var(--md-ref-typeface-weight-medium);
-    --md-sys-typescale-display-small-tracking: -0.015em;
-    --md-sys-typescale-display-small-line-height: calc(var(--md-sys-typescale-display-small-size) * 1.2);
-    --md-sys-typescale-headline-large-weight: var(--md-ref-typeface-weight-regular);
-    --md-sys-typescale-emphasized-headline-large-weight: var(--md-ref-typeface-weight-medium);
-    --md-sys-typescale-headline-large-tracking: -0.015em;
-    --md-sys-typescale-headline-large-line-height: calc(var(--md-sys-typescale-headline-large-size) * 1.2);
-    --md-sys-typescale-headline-medium-weight: var(--md-ref-typeface-weight-regular);
-    --md-sys-typescale-emphasized-headline-medium-weight: var(--md-ref-typeface-weight-medium);
-    --md-sys-typescale-headline-medium-tracking: -0.015em;
-    --md-sys-typescale-headline-medium-line-height: calc(var(--md-sys-typescale-headline-medium-size) * 1.2);
-    --md-sys-typescale-headline-small-weight: var(--md-ref-typeface-weight-regular);
-    --md-sys-typescale-emphasized-headline-small-weight: var(--md-ref-typeface-weight-medium);
-    --md-sys-typescale-headline-small-tracking: -0.015em;
-    --md-sys-typescale-headline-small-line-height: calc(var(--md-sys-typescale-headline-small-size) * 1.2);
-    --md-sys-typescale-title-large-weight: var(--md-ref-typeface-weight-medium);
-    --md-sys-typescale-emphasized-title-large-weight: calc(var(--md-ref-typeface-weight-medium) + 100);
-    --md-sys-typescale-title-large-tracking: -0.015em;
-    --md-sys-typescale-title-large-line-height: calc(var(--md-sys-typescale-title-large-size) * 1.2);
+    --_hw: var(--md-ref-typeface-weight-regular);
+    --_he: var(--md-ref-typeface-weight-medium);
+    --_ht: -0.015em;
+    --_hl: 1.2;
+  }
+  :where([data-headings="tight"], [data-headings="editorial"]) {
+    --s4-site-hero-weight: var(--_hw);
+    --s4-site-hero-tracking: var(--_ht);
+    --s4-site-hero-line-height: calc(var(--s4-site-hero-size) * var(--_hl));
+    --s4-site-title-weight: var(--_hw);
+    --s4-site-title-tracking: var(--_ht);
+    --s4-site-title-line-height: calc(var(--s4-site-title-size) * var(--_hl));
+    --md-sys-typescale-display-large-weight: var(--_hw);
+    --md-sys-typescale-emphasized-display-large-weight: var(--_he);
+    --md-sys-typescale-display-large-tracking: var(--_ht);
+    --md-sys-typescale-display-large-line-height: calc(var(--md-sys-typescale-display-large-size) * var(--_hl));
+    --md-sys-typescale-display-medium-weight: var(--_hw);
+    --md-sys-typescale-emphasized-display-medium-weight: var(--_he);
+    --md-sys-typescale-display-medium-tracking: var(--_ht);
+    --md-sys-typescale-display-medium-line-height: calc(var(--md-sys-typescale-display-medium-size) * var(--_hl));
+    --md-sys-typescale-display-small-weight: var(--_hw);
+    --md-sys-typescale-emphasized-display-small-weight: var(--_he);
+    --md-sys-typescale-display-small-tracking: var(--_ht);
+    --md-sys-typescale-display-small-line-height: calc(var(--md-sys-typescale-display-small-size) * var(--_hl));
+    --md-sys-typescale-headline-large-weight: var(--_hw);
+    --md-sys-typescale-emphasized-headline-large-weight: var(--_he);
+    --md-sys-typescale-headline-large-tracking: var(--_ht);
+    --md-sys-typescale-headline-large-line-height: calc(var(--md-sys-typescale-headline-large-size) * var(--_hl));
+    --md-sys-typescale-headline-medium-weight: var(--_hw);
+    --md-sys-typescale-emphasized-headline-medium-weight: var(--_he);
+    --md-sys-typescale-headline-medium-tracking: var(--_ht);
+    --md-sys-typescale-headline-medium-line-height: calc(var(--md-sys-typescale-headline-medium-size) * var(--_hl));
+    --md-sys-typescale-headline-small-weight: var(--_hw);
+    --md-sys-typescale-emphasized-headline-small-weight: var(--_he);
+    --md-sys-typescale-headline-small-tracking: var(--_ht);
+    --md-sys-typescale-headline-small-line-height: calc(var(--md-sys-typescale-headline-small-size) * var(--_hl));
+    --md-sys-typescale-title-large-weight: var(--_hw);
+    --md-sys-typescale-emphasized-title-large-weight: var(--_he);
+    --md-sys-typescale-title-large-tracking: var(--_ht);
+    --md-sys-typescale-title-large-line-height: calc(var(--md-sys-typescale-title-large-size) * var(--_hl));
+  }
+  :where([data-headings="editorial"]) {
+    --md-sys-typescale-title-large-weight: var(--_he);
+    --md-sys-typescale-emphasized-title-large-weight: calc(var(--_he) + 100);
   }
 
   /* ---------- page tone ----------
-     Light mode only. On a container it makes that container's own region a soft page; a light scope inside it keeps
-     the soft page (the scope's light reset would otherwise bring the white page back). @scope ... to ([data-theme="dark"])
-     is the light region: everything up to the nearest dark scope. */
-  @media (prefers-color-scheme: light) {
-    @scope (:root:not([data-theme]), [data-theme="light"]) to ([data-theme="dark"]) {
-      :where([data-page="soft"]:scope, :scope [data-page="soft"], :scope[data-theme="light"]:is([data-page="soft"] *), :scope [data-page="soft"] [data-theme="light"]) {
-        --md-sys-color-surface: var(--md-sys-color-surface-container);
-        --md-sys-color-background: var(--md-sys-color-surface-container);
-        --md-sys-color-surface-container-low: var(--md-sys-color-surface-container-lowest);
-        --_s4-sel: color-mix(in srgb, var(--md-sys-color-secondary-container) 85%, var(--md-sys-color-on-secondary-container));   /* selected text a step firmer: the selection tone sits close to a soft page (decision 0134) */
-      }
-    }
-  }
-  @media not (prefers-color-scheme: light) {
-    @scope ([data-theme="light"]) to ([data-theme="dark"]) {
-      :where([data-page="soft"]:scope, :scope [data-page="soft"], :scope:is([data-page="soft"] *), :scope [data-page="soft"] [data-theme="light"]) {
-        --md-sys-color-surface: var(--md-sys-color-surface-container);
-        --md-sys-color-background: var(--md-sys-color-surface-container);
-        --md-sys-color-surface-container-low: var(--md-sys-color-surface-container-lowest);
-        --_s4-sel: color-mix(in srgb, var(--md-sys-color-secondary-container) 85%, var(--md-sys-color-on-secondary-container));   /* selected text a step firmer: the selection tone sits close to a soft page (decision 0134) */
-      }
-    }
+     In an app cards, lists and fields are white on a soft gray page, and in the dark they lift a step off it (decision 0143).
+     An app is every page but a website (body.s4-site), so nothing has to be written; data-page="plain" on <html> is the
+     white page with gray cards, and on a container a plain region inside a soft page (app/app.css: apps only); data-page="soft" makes a website's
+     page or a container soft. It is written on <body>, so the root keeps the plain roles. A light, gray or accent
+     scope inside a soft page brings its own surfaces, so it is softened again (a tinted one S4.theme writes keeps its own, 0143).
+     --_card and --_field are what a filled card and a field take straight on the page; a pane, card, panel or dialog
+     unsets them for what it holds (list.css, 0106), where they step away from that container as they always did.
+     light-dark() follows the color-scheme of the element that reads it, so one rule serves both. */
+  :where([data-page="soft"], :root:not([data-page="plain"]) > body:not(.s4-site)),
+  :where([data-page="soft"], :root:not([data-page="plain"]) > body:not(.s4-site)) :where([data-theme], [data-gray], [data-accent]) {
+    --md-sys-color-surface: light-dark(var(--md-sys-color-surface-container), var(--md-sys-color-surface-dim));
+    --md-sys-color-background: var(--md-sys-color-surface);
+    --_s4-lift: color-mix(in srgb, var(--md-sys-color-on-surface) calc(13.2% - var(--_s4-firm, 14%) / 9.5), var(--md-sys-color-surface-dim));   /* a card in the dark: 11.7%, #282828 on #0e0e0e, 1.32:1 (the owner, 2026-12-25), the most that keeps a picked row's words 7:1 and its fill 2:1 (check:accent). With high contrast 6.7%: the text is white there */
+    --md-sys-color-surface-container-low: light-dark(var(--md-sys-color-surface-container-lowest), var(--_s4-lift));
+    --_up: light-dark(var(--md-sys-color-surface-container), var(--md-sys-color-surface-container-low));
+    --md-sys-color-surface-container-high: color-mix(in srgb, var(--md-sys-color-on-surface) 6%, var(--_up));   /* the grays for chips, fields, bubbles, pills: a step from the page, as they were from white */
+    --md-sys-color-surface-container-highest: light-dark(color-mix(in srgb, var(--md-sys-color-on-surface) calc(var(--_s4-top, 0.1) * 100%), var(--_up)), color-mix(in srgb, var(--md-sys-color-on-surface) 7%, var(--_up)));
+    --_card: var(--md-sys-color-surface-container-low);
+    --_field: light-dark(var(--md-sys-color-surface-container-lowest), var(--md-sys-color-surface-container-highest));
+    --_field-on: color-mix(in srgb, var(--_field), var(--md-sys-color-surface-container));   /* under the pointer, and while you type */
   }
 }
 
@@ -2944,7 +2929,7 @@
      container keeps working) */
   :where([data-buttons="tonal"]) .s4-button:not([aria-pressed]) { --_app-button-bg: var(--md-sys-color-secondary-container); --_app-button-fg: var(--md-sys-color-on-secondary-container); }
   :where([data-buttons="filled"]) .s4-button { --_app-button-bg: var(--md-sys-color-primary); --_app-button-fg: var(--md-sys-color-on-primary); }
-  :where([data-cards="filled"]) .s4-card { --_app-card-bg: var(--md-sys-color-surface-container-highest); }
+  :where([data-cards="filled"]) .s4-card { --_app-card-bg: var(--_card, var(--md-sys-color-surface-container-highest)); }
   :where([data-cards="elevated"]) .s4-card { --_app-card-bg: var(--md-sys-color-surface-container-low); }
 }
 
@@ -3335,12 +3320,12 @@
       box-shadow var(--s4-motion-state);
   }
   .s4-button-group:not([data-connected]) > .s4-button:active:not(:disabled) { padding-inline: calc(var(--_pad) + var(--_give)); }
-  .s4-button-group:not([data-connected]) > .s4-button:is(:has(+ .s4-button:active:not(:disabled)), .s4-button:active:not(:disabled) + *) {
+  .s4-button-group:not([data-connected]) > .s4-button:is(:has(+ .s4-button:active:not(:disabled)), .s4-button:active:not(:disabled) + :where(.s4-button)) {
     padding-inline: calc(var(--_pad) - var(--_give) / 2);
   }
   .s4-button-group:not([data-connected]) > .s4-icon-button { --_give: calc(var(--_w) * 0.15); }
   .s4-button-group:not([data-connected]) > .s4-icon-button:active:not(:disabled) { width: calc(var(--_w) + 2 * var(--_give)); }
-  .s4-button-group:not([data-connected]) > .s4-icon-button:is(:has(+ .s4-icon-button:active:not(:disabled)), .s4-icon-button:active:not(:disabled) + *) {
+  .s4-button-group:not([data-connected]) > .s4-icon-button:is(:has(+ .s4-icon-button:active:not(:disabled)), .s4-icon-button:active:not(:disabled) + :where(.s4-icon-button)) {
     width: calc(var(--_w) - var(--_give));
   }
 
@@ -3605,6 +3590,17 @@
    .s4-app is a size container named s4-app: window classes are container queries, so the shell also works in a frame.
    Public knobs: --s4-content-max (content width cap), and --s4-app-inset-bottom (read it to float something above the
    nav bar, e.g. a FAB or a floating toolbar). */
+@layer s4.tokens {
+  /* a plain region inside a soft page: the page's white and its light gray again, worked out from the roles that never move */
+  :where([data-page="plain"]:not(:root), [data-page="plain"]:not(:root) :is([data-theme], [data-gray], [data-accent])) {
+    --md-sys-color-surface: light-dark(var(--md-sys-color-surface-container-lowest), var(--md-sys-color-surface-dim));
+    --md-sys-color-surface-container-low: light-dark(color-mix(in srgb, var(--md-sys-color-surface-container) 62%, var(--md-sys-color-surface)), var(--_s4-lift));
+    --_card: initial;
+    --_field: initial;
+    --_field-on: initial;
+    background-color: var(--md-sys-color-surface);
+  }
+}
 @layer s4.components {
   /* the page keeps its scrollbar's room (decision 0127), so a view that grows past the window never shifts the shell 15px
      sideways on Windows or Linux; only with a pointer (a touch screen's scrollbars overlay and take none), never in a desktop
@@ -3680,7 +3676,7 @@
   /* ---------- window size classes ---------- */
   /* compact and medium (< 840): nav bar at the bottom, rail hidden */
   @container s4-app (width < 840px) {
-    .s4-app > .s4-nav-rail { display: none; }
+    .s4-app > :is(.s4-nav-rail, .s4-inspector, .s4-statusbar) { display: none; }
     /* the nav bar already pads for the home indicator, so content only needs to clear the bar itself, which it does by
        being in flow; floating things (FAB, floating toolbar) read the inset to sit above the bar */
     /* no script and no :has() whose subject is every child (one ending in * made any :has() change restyle the whole app,
@@ -3724,7 +3720,7 @@
   .s4-content:has(> .s4-view) { overflow-x: clip; }
 
   /* ---------- rhythm (decision 0106): a line of text in a view never touches the block under it ---------- */
-  :is(.s4-view, .s4-content):not(.s4-stack) > :is(p, h1, h2, h3, h4, h5, h6) + * { margin-block-start: var(--s4-space-4); }
+  :is(.s4-view, .s4-content):not(.s4-stack) > :is(p, h1, h2, h3, h4, h5, h6) + :where(p, div, ul, ol, dl, table, pre, figure, blockquote, section, article, form, details, fieldset, label, input, select, textarea, button, a, span, img, svg, video, iframe, hr, nav, aside, header, footer, h1, h2, h3, h4, h5, h6) { margin-block-start: var(--s4-space-4); }
 
   /* ---------- page helpers ---------- */
   /* A page heading row inside .s4-content: title on the left, actions on the right. */
@@ -3739,10 +3735,13 @@
   :is(.s4-page-header, .s4-section-head) > :first-child { margin-block: 0; margin-inline: 0 auto; }
   /* A vertical rhythm for page sections */
   .s4-section { display: flex; flex-direction: column; gap: var(--s4-space-3); padding-block: var(--s4-space-4); }
-  .s4-section-title {
-    margin: 0;
+  /* a section's heading outranks the rows and cards under it (decision 0143): 18, bold, in the text color, a step over a pane's
+     title (16) and under the page's (22). The h2 or h3 of a section head is one without the class, unless it is a pane's title */
+  .s4-section-title, .s4-section-head > :is(h2, h3):not(.s4-pane-title) {
+    margin-block: 0;
+    color: var(--md-sys-color-on-surface);
     font-family: var(--md-sys-typescale-title-medium-font);
-    font-size: var(--md-sys-typescale-title-medium-size);
+    font-size: calc(var(--md-sys-typescale-title-medium-size) * 1.125);
     line-height: var(--md-sys-typescale-title-medium-line-height);
     letter-spacing: var(--md-sys-typescale-title-medium-tracking);
     font-weight: var(--md-sys-typescale-emphasized-title-medium-weight);
@@ -3841,6 +3840,24 @@
       overscroll-behavior: contain;
     }
     .s4-split > .s4-split-pane[data-sticky="fill"] { block-size: calc(100dvh - var(--s4-size-top-app-bar) - var(--s4-space-6) + 2 * var(--_ring)); }
+    /* the row open beside its details is inverted, dark in light mode and light in the dark (decision 0143), and what is in it
+       with it: the rows' solid pick (--_pick and --_pick-on, as on glass, 0125) and the roles its parts read. Rows that are only
+       picked keep the quieter neutral */
+    .s4-split [data-split-open]:is([aria-selected="true"], [aria-current]:not([aria-current="false"])) {
+      --_pick: var(--md-sys-color-inverse-surface);
+      --_pick-on: var(--md-sys-color-surface-container-lowest);   /* the page's white or black: a seed's inverse-on-surface is a mid gray */
+      --_step: color-mix(in srgb, var(--_pick-on) 16%, var(--_pick));
+      --md-sys-color-on-surface: var(--_pick-on);
+      --md-sys-color-on-surface-variant: var(--_pick-on);
+      --md-sys-color-primary: var(--_pick-on);
+      --md-sys-color-secondary: var(--_pick-on);
+      --md-sys-color-on-primary: var(--_pick);
+      --md-sys-color-error: var(--md-sys-color-error-container);   /* pale on the dark row, deep on the light one */
+      --md-sys-color-surface: var(--_pick);
+      --md-sys-color-surface-container-low: var(--_pick);
+      --md-sys-color-surface-container-high: var(--_step);
+      --md-sys-color-surface-container-highest: var(--_step);
+    }
     /* resizable (decision 0051): layout.js puts a grip between the panes; it takes the place of the gap */
     .s4-split[data-resizable] { gap: 0; }
     .s4-split[data-resizable]:not([data-layout="supporting"]) {
@@ -4182,7 +4199,7 @@
     outline: none;
     transition: color var(--s4-motion-state);
   }
-  /* decision 0113: the selected label and icon sit on the strong highlight in its own text tone, 7:1 or more; under 600
+  /* decision 0113: the selected label and icon sit on the highlight in its own text tone; under 600
      without the sliding highlight the label sits on the bar below the icon's pill, in on-surface */
   .s4-nav-item[aria-current]:not([aria-current="false"]) {
     --_fg: var(--s4-color-on-nav-selected, var(--s4-color-on-current));
@@ -4243,10 +4260,10 @@
   }
   /* a moving window (base.css): it slides and changes size by transform alone, its copies held still inside (issue #34) */
   .s4-nav-pill[data-animate] { transition: translate var(--s4-motion-ink); }
-  /* the icon on the highlight is the label's color in both of its tones: its quiet duotone part at 65% (not 38 to 42%) stands
-     3:1 or more from the highlight in every scheme (it was 1.9:1, a gray icon on the highlight), its strong part 7:1, and the
-     two stay apart (1.75:1) so the drawing keeps its detail. check:accent proves it (round 127). */
-  :is(.s4-nav-pill, .s4-nav-item[aria-current]:not([aria-current="false"])) .s4-icon { --s4-icon-duo-opacity: 0.65; }
+  /* the icon on the highlight is the label's color in both of its tones: its quiet duotone part at 68% (not 38 to 42%) stands
+     3:1 or more from the highlight in every scheme (it was 1.9:1, a gray icon on the highlight), its strong part 4.5:1, and the
+     two stay apart (1.5:1) so the drawing keeps its detail. check:accent proves it (round 127). */
+  :is(.s4-nav-pill, .s4-nav-item[aria-current]:not([aria-current="false"])) .s4-icon { --s4-icon-duo-opacity: 0.68; }
   /* under 600 the highlight takes the 32dp icon pill's corner, not a circle (round 0061); the corner dial only squares it */
   @container s4-nav-bar (width < 600px) {
     .s4-nav-bar > * { --_hl-cap: calc(var(--s4-size-nav-indicator-height) / 2); }
@@ -4381,7 +4398,7 @@
    Items are always rows: the icon keeps one place and the label sits beside it. Collapsed, the rail is one icon wide
    and the labels are hidden (the item's label becomes its tooltip, nav-rail.js); data-expanded shows them. Because
    nothing moves between the two states except the rail's own edge, expanding and collapsing can't glitch.
-   The header's .s4-fab is the rail's main action: a solid primary button here (never glass), round when collapsed.
+   The header's .s4-fab is the rail's main action: a solid neutral button here (never glass), round when collapsed.
    [data-rail-toggle] flips the rail (nav-rail.js); data-expand="auto" expands it on large windows.
    Shares .s4-nav-item with the nav bar (nav-bar.css).
    Public knob: --s4-nav-rail-expanded-width (default 240).
@@ -4412,7 +4429,7 @@
     overflow-y: auto;
     overscroll-behavior: contain;
     scrollbar-width: none;
-    background: var(--md-sys-color-surface-container-low);
+    background: var(--_frame, light-dark(var(--md-sys-color-surface-container-low), var(--md-sys-color-surface-container)));
     color: var(--md-sys-color-on-surface-variant);
     transition: inline-size var(--s4-motion-morph-calm);
   }
@@ -4468,13 +4485,14 @@
   /* the menu button's icon lines up with the item icons */
   .s4-nav-rail-header > [data-rail-toggle] { align-self: flex-start; margin-inline-start: calc((var(--_row) - var(--s4-size-icon-button)) / 2); }
 
-  /* ---------- the main action: a solid primary button, the same row as the items ----------
+  /* ---------- the main action: a solid neutral button, the same row as the items ----------
      It belongs in .s4-nav-rail-header; a .s4-fab anywhere else in the rail (straight in it, in the footer) is drawn the
      same way, never as the floating FAB squeezed into the rail (decision 0065). */
   .s4-nav-rail .s4-fab {
     --_h: var(--_row);
-    --_bg: var(--md-sys-color-primary);
-    --_fg: var(--md-sys-color-on-primary);
+    /* neutral: the accent in the rail is where you are, and the action beside it leaves it that (decision 0143) */
+    --_bg: color-mix(in srgb, var(--md-sys-color-on-surface) 16%, transparent);
+    --_fg: var(--md-sys-color-on-surface);
     --_elevation: var(--md-sys-elevation-level0);
     justify-content: flex-start;
     gap: var(--s4-space-3);
@@ -4490,23 +4508,6 @@
     line-height: var(--md-sys-typescale-label-large-line-height);
     letter-spacing: var(--md-sys-typescale-label-large-tracking);
     font-weight: var(--md-sys-typescale-emphasized-label-large-weight);
-  }
-  /* one filled action per screen (0070): while the view shows a filled action of its own, the rail's steps down to
-     elevated (neutral fill, on-surface; 0085); data-variant="elevated" keeps it there. The shell says so in --_app-step (a space:
-     then the colors after it hold; unset, they don't and the fallback does), handed to the rail alone (the shell's other parts are
-     told "initial"), so nothing else in the app is styled again when it changes (decision 0138) */
-  .s4-app:has(> .s4-nav-rail > .s4-fab:not([data-variant]), > .s4-nav-rail > * > .s4-fab:not([data-variant])):has(.s4-content .s4-button[data-variant="filled"]:not([hidden], [hidden] *, dialog *, .s4-menu *, .s4-button-group *)),
-  :root:not([data-buttons]) .s4-app:has(> .s4-nav-rail > .s4-fab:not([data-variant]), > .s4-nav-rail > * > .s4-fab:not([data-variant])):has(.s4-content .s4-button:not([data-variant]):not([hidden], [hidden] *, dialog *, .s4-menu *, .s4-button-group *)) { --_app-step: ; }
-  .s4-app > :not(.s4-nav-rail) { --_app-step: initial; }
-  .s4-nav-rail .s4-fab:not([data-variant]) {
-    --_step-bg: var(--_app-step) color-mix(in srgb, var(--md-sys-color-on-surface) 10%, var(--md-sys-color-surface-container-low));
-    --_step-fg: var(--_app-step) var(--md-sys-color-on-surface);
-    --_bg: var(--_step-bg, var(--md-sys-color-primary));
-    --_fg: var(--_step-fg, var(--md-sys-color-on-primary));
-  }
-  .s4-nav-rail .s4-fab[data-variant="elevated"] {
-    --_bg: color-mix(in srgb, var(--md-sys-color-on-surface) 10%, var(--md-sys-color-surface-container-low));
-    --_fg: var(--md-sys-color-on-surface);
   }
   /* the rail sizes its FAB, not data-collapsed: the label's column is free (fab.css fixes it to the measured width, issue 190) */
   .s4-nav-rail .s4-fab > :not(.s4-icon) { margin: 0; max-width: none; grid-template-columns: auto; white-space: normal; }
@@ -4678,9 +4679,10 @@
 @layer s4.components {
   .s4-tabs {
     /* decision 0113: about a third of the text color in light, a quarter in dark (where the same share stands further from the
-       page): 2:1 or more from a page or pane, the on-surface label 7:1 or more on it */
-    --_pill: light-dark(color-mix(in srgb, var(--md-sys-color-on-surface) 34%, transparent), color-mix(in srgb, var(--md-sys-color-on-surface) 25%, transparent));
-    --_pill-fg: var(--md-sys-color-on-surface);
+       page): 2:1 or more from a page or pane, the label 7:1 or more on it (white in the dark, 0143). The rows' pick (base.css), worked out
+       here so tabs in an accent section follow its words */
+    --_pill: light-dark(color-mix(in srgb, var(--md-sys-color-on-surface) 34%, transparent), color-mix(in srgb, var(--md-sys-color-on-surface) 24.5%, transparent));
+    --_pill-fg: light-dark(var(--md-sys-color-on-surface), var(--s4-color-on-pick));
     --_th: var(--s4-size-button);                              /* the tab (and indicator) height */
     position: relative;
     display: flex;
@@ -4920,7 +4922,7 @@
    don't contain the text (a live filter). Max width 720. */
 @layer s4.components {
   .s4-search {
-    --_bg: var(--md-sys-color-surface-container-high);
+    --_bg: var(--_field, var(--md-sys-color-surface-container-high));
     display: flex;
     align-items: center;
     gap: var(--s4-space-1);
@@ -5043,19 +5045,35 @@
                                              the traffic lights by itself */
 @layer s4.components {
   .s4-app[data-window] {
-    grid-template-rows: auto minmax(0, 1fr) auto;
+    --_frame: var(--md-sys-color-surface-container);   /* title bar, rail, tabs, inspector and status bar are one frame around the sheet (decision 0143) */
+    grid-template: auto auto minmax(0, 1fr) auto / auto minmax(0, 1fr) auto;   /* title bar, document tabs, sheet, status bar; rail, sheet, inspector */
+    background: var(--_frame);
     block-size: 100dvh;
     min-block-size: 0;
     overflow: hidden;
     overscroll-behavior: none;
   }
   .s4-app[data-window] > .s4-titlebar { grid-column: 1 / -1; grid-row: 1; }
-  .s4-app[data-window] > .s4-nav-rail { grid-row: var(--_rail-row, 2 / -1); position: relative; top: auto; align-self: stretch; block-size: auto; }
-  .s4-app[data-window] > .s4-app-body { grid-row: 2; min-block-size: 0; overflow-y: auto; overscroll-behavior: contain; }
-  .s4-app[data-window] > .s4-nav-bar { grid-row: 3; position: relative; bottom: auto; }
-  .s4-app[data-window]:has(> .s4-inspector) { grid-template-columns: auto minmax(0, 1fr) auto; }
-  /* a status bar takes the last row from end to end: the sidebar stops above it */
-  .s4-app[data-window]:has(> .s4-statusbar) { --_rail-row: 2; }
+  .s4-app[data-window] > .s4-nav-rail { grid-row: 2 / 4; position: relative; top: auto; align-self: stretch; block-size: auto; }
+  .s4-app[data-window] > .s4-doc-tabs { grid-column: 2; grid-row: 2; }
+  .s4-app[data-window] > .s4-app-body { grid-row: 3; min-block-size: 0; overflow-y: auto; overscroll-behavior: contain; background: var(--md-sys-color-surface); }
+  /* the content is a rounded sheet in the frame: the page's white or black, with gray cards on it, whatever the page dial says */
+  @container s4-app (width >= 840px) {
+    .s4-app[data-window] > .s4-app-body {
+      --md-sys-color-surface: light-dark(var(--md-sys-color-surface-container-lowest), var(--md-sys-color-surface-dim));
+      --md-sys-color-surface-container-low: light-dark(color-mix(in srgb, var(--md-sys-color-surface-container) 62%, var(--md-sys-color-surface)), var(--_s4-lift));
+      --_card: initial;
+      --_field: initial;
+      --_field-on: initial;
+      --s4-scrollbar-clear: var(--s4-space-2);
+      margin: 0 var(--s4-space-2) var(--s4-space-2);
+      border-radius: var(--s4-space-4);
+    }
+    .s4-app[data-window] > .s4-nav-rail ~ .s4-app-body { margin-inline-start: 0; }
+    /* markup from before 3.0 has the document tabs inside the body: the bar under them rounds the sheet's top corners */
+    :where(.s4-app-body > .s4-doc-tabs ~ .s4-top-app-bar) { border-radius: var(--s4-space-4) var(--s4-space-4) 0 0; box-shadow: 0 calc(-1 * var(--s4-space-4)) 0 var(--md-sys-color-surface-container); clip-path: inset(0); }
+  }
+  .s4-app[data-window] > .s4-nav-bar { grid-row: 4; position: relative; bottom: auto; }
   /* chrome is not text to select; content is (desktop apps do the same). Controls keep the arrow: the pointing hand
      is for links in content */
   .s4-app[data-window] :is(.s4-titlebar, .s4-nav-rail, .s4-top-app-bar, .s4-toolbar, .s4-tabs, .s4-list-subheader, label,
@@ -5074,7 +5092,7 @@
     padding-inline:
       calc(env(titlebar-area-x, 0px) + var(--s4-space-3))
       calc(100% - env(titlebar-area-x, 0px) - env(titlebar-area-width, 100%) + var(--s4-space-3));
-    background: var(--md-sys-color-surface-container-low);
+    background: var(--md-sys-color-surface-container);
     color: var(--md-sys-color-on-surface-variant);
     font-family: var(--md-sys-typescale-label-large-font);
     font-size: var(--md-sys-typescale-label-large-size);
@@ -5295,11 +5313,10 @@
     inline-size: var(--_w);
     min-block-size: 0;
     overflow: hidden;
-    background: var(--md-sys-color-surface-container-low);
+    background: var(--md-sys-color-surface-container);
     color: var(--md-sys-color-on-surface);
   }
-  .s4-app[data-window] > .s4-inspector { grid-column: 3; grid-row: 2; }
-  @container s4-app (width < 840px) { .s4-app > .s4-inspector { display: none; } }
+  .s4-app[data-window] > .s4-inspector { grid-column: 3; grid-row: 2 / 4; }
   .s4-inspector-header {
     display: flex;
     flex: none;
@@ -5513,7 +5530,7 @@
     padding-inline: max(var(--s4-space-2), env(safe-area-inset-left, 0px)) max(var(--s4-space-2), env(safe-area-inset-right, 0px));
     overflow-x: auto;
     scrollbar-width: none;
-    background: var(--md-sys-color-surface-container-low);
+    background: var(--md-sys-color-surface-container);
     color: var(--md-sys-color-on-surface-variant);
     font-family: var(--md-sys-typescale-label-medium-font);
     font-size: var(--md-sys-typescale-label-medium-size);
@@ -5559,8 +5576,7 @@
   .s4-statusbar-spacer { flex: 1 1 auto; min-inline-size: var(--s4-space-2); }
 
   /* in a desktop window: the last row, under everything */
-  .s4-app[data-window] > .s4-statusbar { grid-column: 1 / -1; grid-row: 3; z-index: var(--s4-z-navigation); }
-  @container s4-app (width < 840px) { .s4-app > .s4-statusbar { display: none; } }
+  .s4-app[data-window] > .s4-statusbar { grid-column: 1 / -1; grid-row: 4; margin-block-start: calc(-1 * var(--s4-space-2)); /* the sheet's own gap is above it */ z-index: var(--s4-z-navigation); }
 
   @media (forced-colors: active) {
     .s4-statusbar { border-block-start: 1px solid CanvasText; }
@@ -5587,14 +5603,14 @@
   .s4-doc-tabs {
     --_h: var(--s4-size-doc-tab);
     --_r: min(calc(var(--_h) / 2), var(--s4-shape-control));
-    --_current: var(--md-sys-color-surface);
+    --_current: light-dark(var(--md-sys-color-surface-container-lowest), var(--md-sys-color-surface-dim));   /* the sheet below it */
     display: flex;
     align-items: center;
     gap: var(--s4-space-1);
     min-inline-size: 0;
     padding-block: var(--s4-space-1);
     padding-inline: var(--s4-space-2);
-    background: var(--md-sys-color-surface-container-low);
+    background: var(--md-sys-color-surface-container);
     color: var(--md-sys-color-on-surface-variant);
     user-select: none;
     -webkit-user-select: none;
@@ -5710,7 +5726,6 @@
 
   /* in the title bar: the tabs are its content; the bar keeps dragging the window around them */
   .s4-titlebar > .s4-doc-tabs { flex: 1 1 auto; align-self: stretch; padding: 0; background: transparent; }
-  .s4-titlebar > .s4-doc-tabs { --_current: var(--md-sys-color-surface); }
 
   @container s4-app (width < 600px) { .s4-doc-tabs { display: none; } }
 
@@ -5825,10 +5840,10 @@
 
   /* selected: the strong neutral of a selected tab or row, words a step heavier (decision 0124); in a window that is not in front it turns quieter (desktop.css) */
   .s4-tree-item[aria-selected="true"] > .s4-tree-row {
-    background: var(--_pick, light-dark(color-mix(in srgb, var(--md-sys-color-on-surface) 34%, transparent), color-mix(in srgb, var(--md-sys-color-on-surface) 25%, transparent)));
-    color: var(--_pick-on, var(--md-sys-color-on-surface));
+    background: var(--_pick, var(--_s4-pick));
+    color: var(--_pick-on);
     font-weight: var(--md-sys-typescale-emphasized-label-large-weight);
-    --s4-focus-ring-color: var(--_pick-on, var(--md-sys-color-on-surface));   /* on the row, so the items inside keep their own ring */
+    --s4-focus-ring-color: var(--_pick-on);   /* on the row, so the items inside keep their own ring */
   }
   .s4-tree-item[aria-selected="true"] > .s4-tree-row :is(.s4-icon, .s4-tree-toggle, .s4-tree-count) { color: inherit; }
   .s4-tree-item:focus-visible > .s4-tree-row { outline: var(--s4-focus-ring-width) solid var(--s4-focus-ring-color); outline-offset: calc(var(--s4-focus-ring-width) * -1); animation: s4-focus-in var(--_fi); }
@@ -5942,12 +5957,12 @@
   /* ---------- variants ---------- */
   .s4-card[data-variant="elevated"] { --_bg: var(--md-sys-color-surface-container-low); }   /* elevated by name, whatever the app's default */
   .s4-card[data-variant="filled"] {
-    --_bg: var(--md-sys-color-surface-container-highest);
+    --_bg: var(--_card, var(--md-sys-color-surface-container-highest));
     --_elevation: var(--md-sys-elevation-level0);
     --_elevation-hover: var(--md-sys-elevation-level1);
   }
   .s4-card[data-variant="outlined"] {   /* decision 0023: filled, never outlined */
-    --_bg: var(--md-sys-color-surface-container-highest);
+    --_bg: var(--_card, var(--md-sys-color-surface-container-highest));
     --_elevation: var(--md-sys-elevation-level0);
     --_elevation-hover: var(--md-sys-elevation-level1);
   }
@@ -6026,14 +6041,10 @@
   }
   .s4-card-actions:first-child { padding-top: var(--_pad); }
 
-  /* ---------- disabled (container at 38%, content on-surface at 38%, outline on-surface at 12%) ---------- */
+  /* ---------- disabled: the words and media at 38% on the card's own fill (a fill at 38% was the page's own tone, so the card vanished, 0143) ---------- */
   .s4-card:is(:disabled, [aria-disabled="true"]) {
-    --_bg: color-mix(in srgb, var(--md-sys-color-surface) calc(var(--md-sys-state-disabled-content-opacity) * 100%), transparent);
     --_fg: color-mix(in srgb, var(--md-sys-color-on-surface) calc(var(--md-sys-state-disabled-content-opacity) * 100%), transparent);
     --_fg-variant: var(--_fg);
-  }
-  .s4-card[data-variant="filled"]:is(:disabled, [aria-disabled="true"]) {
-    --_bg: color-mix(in srgb, var(--md-sys-color-surface-variant) calc(var(--md-sys-state-disabled-content-opacity) * 100%), transparent);
   }
   .s4-card:is(:disabled, [aria-disabled="true"]) .s4-card-media { opacity: var(--md-sys-state-disabled-content-opacity); }
 
@@ -6136,7 +6147,7 @@
    </ul>
    Heights 56 / 72 / 88 follow the content (overline or supporting text = two lines, both = three) or data-lines.
    Selected / current: aria-selected="true" or aria-current on the item → the strong neutral the selected tab wears (on-surface at
-   34% light, 25% dark), words in on-surface and the headline one step heavier (decision 0124: neutral for what you pick).
+   34% light, 24.5% dark with white words), words in on-surface and the headline one step heavier (decision 0124: neutral for what you pick).
    A list inside a pane, card, dialog or sheet steps its rows 8% of on-surface away from that container (--s4-row-fill, decision 0106), so a filled row
    never has the tone of the surface it sits on. A group heading above a list in a pane or view is .s4-group-title.
    Lists are content surfaces: solid, never glass. Every value comes from tokens. */
@@ -6151,7 +6162,10 @@
     list-style: none;
   }
   .s4-list > li:not(.s4-list-subheader) { display: block; margin: 0; padding: 0; }
-  :is(.s4-pane, .s4-card, .s4-dialog, .s4-sheet) { --s4-row-fill: color-mix(in srgb, var(--md-sys-color-on-surface) 8%, var(--s4-surface-here)); }   /* decision 0106 */
+  :is(.s4-dialog, .s4-sheet) { --s4-row-fill: color-mix(in srgb, var(--md-sys-color-on-surface) 8%, var(--s4-surface-here)); }   /* decision 0106 */
+  :is(.s4-pane, .s4-card) { --s4-row-fill: color-mix(in srgb, var(--md-sys-color-on-surface) 8%, light-dark(var(--s4-surface-here), var(--md-sys-color-surface-dim))); }   /* in the dark a step under a lifted card, as in light mode, so an avatar or a tag on the row still shows (0143) */
+  /* and what is not straight on the page steps away from its container too: an app's page tone stops here (0143, brand.css) */
+  :is(.s4-pane, .s4-dialog, .s4-bottom-sheet, .s4-side-sheet, .s4-menu, .s4-nav-rail, .s4-inspector, .s4-accordion-item, .s4-table-wrap, .s4-card > *) { --_card: initial; --_field: initial; --_field-on: initial; }
 
   /* ---------- item ---------- */
   .s4-list-item {
@@ -6394,16 +6408,15 @@
   /* ---------- selected / current (after the segmented colors, so they win); on glass solid, the inverted neutral (--_pick, --_pick-on from glass.css, decision 0125) ---------- */
   .s4-list-item:is([aria-selected="true"], [aria-current]:not([aria-current="false"])),
   .s4-list > li:is([aria-selected="true"], [aria-current]:not([aria-current="false"])) > .s4-list-item {
-    --_bg: var(--_pick, light-dark(color-mix(in srgb, var(--md-sys-color-on-surface) 34%, transparent), color-mix(in srgb, var(--md-sys-color-on-surface) 25%, transparent)));
-    --_fg: var(--_pick-on, var(--md-sys-color-on-surface));
+    --_bg: var(--_pick, var(--_s4-pick));
+    --_fg: var(--_pick-on);
     --_fg-variant: var(--_fg);
     --s4-surface-here: transparent;   /* a raised button in the row steps from the row's fill, not twice */
-    --s4-focus-ring-color: var(--_pick-on, var(--md-sys-color-on-surface));   /* its ring is drawn on the fill, in the words' color (the accent ring was 2.8:1 there) */
+    --s4-focus-ring-color: var(--_pick-on);   /* its ring is drawn on the fill, in the words' color (the accent ring was 2.8:1 there) */
   }
   .s4-list-item:is([aria-selected="true"], [aria-current]:not([aria-current="false"])) .s4-list-headline,
   .s4-list > li:is([aria-selected="true"], [aria-current]:not([aria-current="false"])) > .s4-list-item .s4-list-headline { font-weight: var(--md-sys-typescale-emphasized-body-large-weight); }
-  /* the open item of a list beside its detail (data-split-open) takes the same strong neutral (decision 0124; 0070 made it
-     neutral because the screen's one accent selection belongs to the navigation, and rows are now neutral everywhere) */
+  /* the open item of a list beside its detail (data-split-open) is inverted from 840 wide (decision 0143, layout.css) */
 
   /* with one pane at a time (under 840 the list or its detail, never both) the open item has no resting mark while the
      list is the pane shown: nothing beside it is open (decision 0085) */
@@ -6425,7 +6438,7 @@
      0127, GitHub #40; the dimmed on-surface words were dark on dark there); off glass --_pick-on is unset and nothing changes */
   .s4-list-item:is([aria-selected="true"], [aria-current]:not([aria-current="false"])):is(:disabled, [aria-disabled="true"], :has(input:disabled)),
   .s4-list > li:is([aria-selected="true"], [aria-current]:not([aria-current="false"])) > .s4-list-item:is(:disabled, [aria-disabled="true"], :has(input:disabled)) {
-    --_fg: color-mix(in srgb, var(--_pick-on, var(--md-sys-color-on-surface)) calc(var(--md-sys-state-disabled-content-opacity) * 100%), transparent);
+    --_fg: color-mix(in srgb, var(--_pick-on) calc(var(--md-sys-state-disabled-content-opacity) * 100%), transparent);
   }
   .s4-list-item :is(.s4-avatar, .s4-list-leading > img) { opacity: var(--_dim, 1); }
   label.s4-list-item:has(input:disabled) { pointer-events: none; }
@@ -6566,7 +6579,7 @@
      </details>
      …
    </div>
-   Items are filled rounded rows 2dp apart (surface-container-low); the open one rises to surface-container. Give every
+   Items are filled rounded rows 2dp apart (surface-container-low); the open one steps toward the text. Give every
    <details> the same name="…" for "only one open at a time". Decision 0042: the section opens and closes on the calm
    reveal spring (accordion.js animates the body's height; without JS it just opens), its text fades in just behind, and
    the chevron's two arms swing at their joint (Bend, issue 191: base.css .s4-arms), never a flip or a spin. */
@@ -6579,7 +6592,7 @@
     color: var(--md-sys-color-on-surface);
     overflow: clip;
   }
-  .s4-accordion-item[open] { --_bg: var(--md-sys-color-surface-container); }
+  .s4-accordion-item[open] { --_bg: color-mix(in srgb, var(--md-sys-color-on-surface) 3%, var(--md-sys-color-surface-container-low)); }
   .s4-accordion-item > summary {
     position: relative;
     isolation: isolate;
@@ -6719,7 +6732,7 @@
   .s4-list:is([data-style="segmented"], :where([data-lists="segmented"] .s4-list:not([data-style]))) > [data-swipe]:is(:first-child, .s4-list-subheader + li) { border-start-start-radius: var(--s4-shape-list-group); border-start-end-radius: var(--s4-shape-list-group); }
   .s4-list:is([data-style="segmented"], :where([data-lists="segmented"] .s4-list:not([data-style]))) > [data-swipe]:is(:last-child, :has(+ .s4-list-subheader)) { border-end-start-radius: var(--s4-shape-list-group); border-end-end-radius: var(--s4-shape-list-group); }
   .s4-list:is([data-style="segmented"], :where([data-lists="segmented"] .s4-list:not([data-style]))) > [data-swipe]:not([data-picked]) > .s4-list-item:not([aria-selected="true"]) { --_swipe-bg: var(--s4-list-segment-color, var(--s4-row-fill, var(--md-sys-color-surface-container-low))); }
-  [data-swipe] > .s4-list-item[aria-selected="true"], [data-swipe][data-picked] > .s4-list-item { --_swipe-bg: light-dark(color-mix(in srgb, var(--md-sys-color-on-surface) 34%, var(--s4-surface-here, var(--md-sys-color-surface))), color-mix(in srgb, var(--md-sys-color-on-surface) 25%, var(--s4-surface-here, var(--md-sys-color-surface)))); }   /* the rows' strong neutral, solid so the face still covers its actions (decision 0124) */
+  [data-swipe] > .s4-list-item[aria-selected="true"], [data-swipe][data-picked] > .s4-list-item { --_swipe-bg: light-dark(color-mix(in srgb, var(--md-sys-color-on-surface) 34%, var(--s4-surface-here, var(--md-sys-color-surface))), color-mix(in srgb, var(--md-sys-color-on-surface) 24.5%, var(--s4-surface-here, var(--md-sys-color-surface)))); }   /* the rows' strong neutral, solid so the face still covers its actions (decision 0124) */
   .s4-swipe-actions {
     position: absolute;
     inset-block: 0;
@@ -6740,7 +6753,7 @@
   /* ---------- select several ---------- */
   [data-selectable] > [data-picked] > .s4-list-item,
   [data-selectable] > [data-picked].s4-card,
-  [data-selectable] > tr[data-picked] { background: var(--_pick, light-dark(color-mix(in srgb, var(--md-sys-color-on-surface) 34%, transparent), color-mix(in srgb, var(--md-sys-color-on-surface) 25%, transparent))); --_fg: var(--_pick-on, var(--md-sys-color-on-surface)); color: var(--_fg); --_fg-variant: var(--_fg); }   /* the rows' strong neutral (decision 0124); on glass solid, the inverted neutral (0125) */
+  [data-selectable] > tr[data-picked] { background: var(--_pick, var(--_s4-pick)); --_fg: var(--_pick-on); color: var(--_fg); --_fg-variant: var(--_fg); }   /* the rows' strong neutral (decision 0124); on glass solid, the inverted neutral (0125) */
   /* a picked row's avatar turns into a check */
   [data-selectable] > [data-picked] .s4-list-leading > .s4-avatar { --_bg: var(--md-sys-color-primary); color: transparent; }
   [data-selectable] > [data-picked] .s4-list-leading > .s4-avatar::after {
@@ -7132,27 +7145,13 @@
     padding-inline-end: 0;
   }
   .s4-table :is(th, td)[data-check] input { margin: 0; }
-  /* Decision 0063 (amends 0044 inside tables): a column of empty boxes was louder than the data. A resting row's empty
-     box is a quiet dot, half the size, in the same 3:1 control color (so it still reads as a control and keeps 1.4.11);
-     it grows into the full box when its row is hovered or holds the focus, and every box shows in full while anything
-     is selected (selection mode). Decision 0065: the Select All box rests as the same quiet dot (a full disc above a
-     column of dots read as a stray button) and grows with the head row's hover or focus, or once anything is selected.
-     Transform only (Ink). */
-  .s4-table :is(tbody, thead) [data-check] .s4-checkbox > input:not(:checked, :indeterminate) ~ .s4-checkbox-box { transform: scale(0.5); }
-  .s4-table :is(tbody, thead) tr:focus-within [data-check] .s4-checkbox .s4-checkbox-box,
-  .s4-table[data-s4-picking="true"] :is(tbody, thead) [data-check] .s4-checkbox > input ~ .s4-checkbox-box { transform: none; }   /* as strong as the dot's rule above */
-  @media (hover: hover) {
-    .s4-table :is(tbody, thead) tr:hover [data-check] .s4-checkbox .s4-checkbox-box { transform: none; }
-    .s4-table :is(tbody, thead) [data-check] .s4-checkbox:hover > input:not(:disabled) ~ .s4-checkbox-box { transform: scale(1.1); }
-  }
-  .s4-table :is(tbody, thead) [data-check] .s4-checkbox:active > input:not(:disabled) ~ .s4-checkbox-box { transform: scale(0.9); }
   /* a checked or picked row: the strong neutral of a selected tab or row, solid (on-surface over the table's own surface, so a
      pinned cell is the same color), words in on-surface (decision 0124) */
   .s4-table tbody tr:is(:has(> [data-check] input:checked), [data-picked]) {
-    --_row-bg: var(--_pick, light-dark(color-mix(in srgb, var(--md-sys-color-on-surface) 34%, var(--_table-bg, var(--s4-surface-here, var(--md-sys-color-surface)))), color-mix(in srgb, var(--md-sys-color-on-surface) 25%, var(--_table-bg, var(--s4-surface-here, var(--md-sys-color-surface))))));
+    --_row-bg: var(--_pick, light-dark(color-mix(in srgb, var(--md-sys-color-on-surface) 34%, var(--_table-bg, var(--s4-surface-here, var(--md-sys-color-surface)))), color-mix(in srgb, var(--md-sys-color-on-surface) 24.5%, var(--_table-bg, var(--s4-surface-here, var(--md-sys-color-surface))))));
     background: var(--_row-bg);
-    color: var(--_pick-on, var(--md-sys-color-on-surface));
-    --s4-focus-ring-color: var(--_pick-on, var(--md-sys-color-on-surface));
+    color: var(--_pick-on);
+    --s4-focus-ring-color: var(--_pick-on);
   }
 
   /* ---------- clickable rows: tr[tabindex] ----------
@@ -8408,7 +8407,7 @@
     min-inline-size: 0;
     padding: var(--s4-space-3);
     border-radius: var(--md-sys-shape-corner-large);
-    background: var(--md-sys-color-surface-container-low);
+    background: color-mix(in srgb, var(--md-sys-color-on-surface) 4%, transparent);   /* a trough in the page: the cards in it are what stands out (decision 0143) */
     scroll-snap-align: start;
   }
   .s4-lane-head {
@@ -8440,8 +8439,8 @@
     min-block-size: var(--s4-space-6);
     padding: 0 var(--s4-space-2);
     border-radius: var(--s4-shape-chip);
-    background: var(--md-sys-color-surface-container-highest);
-    color: var(--md-sys-color-on-surface-variant);
+    background: color-mix(in srgb, var(--md-sys-color-on-surface) 10%, transparent);
+    color: var(--md-sys-color-on-surface);
     font-family: var(--md-sys-typescale-label-medium-font);
     font-size: var(--md-sys-typescale-label-medium-size);
     line-height: var(--md-sys-typescale-label-medium-line-height);
@@ -8472,7 +8471,7 @@
     gap: var(--s4-space-2);
     padding: var(--s4-space-2);
     border-radius: var(--md-sys-shape-corner-medium);
-    background: var(--md-sys-color-surface);
+    background: var(--md-sys-color-surface-container-low);
   }
   .s4-lane-draft > .s4-row { justify-content: flex-end; }
 
@@ -9005,9 +9004,10 @@
     overflow-wrap: break-word;
   }
   .s4-prose > * { margin-block: 0; }
-  .s4-prose > * + * { margin-block-start: var(--s4-space-4); }
+  /* no rule here ends in "+ *": with one anywhere on the page, a row drawn in a table styles the whole table again (test:speed) */
+  .s4-prose > :where(:not(:first-child)) { margin-block-start: var(--s4-space-4); }
   .s4-prose :where(h1, h2, h3, h4) { color: var(--md-sys-color-on-surface); text-wrap: balance; }
-  .s4-prose > :where(h1, h2, h3, h4) + * { margin-block-start: var(--s4-space-2); }
+  .s4-prose > :where(h1, h2, h3, h4) + :where(p, div, ul, ol, dl, table, pre, figure, blockquote, section, article, form, details, fieldset, label, input, select, textarea, button, a, span, img, svg, video, iframe, hr, nav, aside, header, footer, h1, h2, h3, h4, h5, h6) { margin-block-start: var(--s4-space-2); }
   .s4-prose h1 {
     font-family: var(--md-sys-typescale-headline-large-font);
     font-size: var(--md-sys-typescale-headline-large-size);
@@ -9101,7 +9101,7 @@
     font-variant-numeric: lining-nums;
     text-wrap: balance;
   }
-  .s4-prose > .s4-kicker + * { margin-block-start: var(--s4-space-2); }
+  .s4-prose > .s4-kicker + :where(h1, h2, h3, h4, h5, h6, p, div, header) { margin-block-start: var(--s4-space-2); }
   /* a text face other than Inter (a serif, a humanist face): small capitals read best a size up, a little apart, at the
      face's own text weight */
   :where([data-type-text]:not([data-type-text="inter"])) .s4-kicker {
@@ -9134,7 +9134,8 @@
    code.js adds the language label, the Wrap and Copy buttons, numbers the lines, marks them and colors the code. */
 @layer s4.components {
   .s4-code {
-    --_bg: var(--md-sys-color-surface-container);
+    --_bg: var(--_card, var(--md-sys-color-surface-container));
+    --s4-surface-here: var(--_bg);
     --_gutter: 0px;
     display: flex;
     flex-direction: column;
@@ -9600,6 +9601,7 @@
   :is(.s4-site-section, .s4-bento-cell, .s4-cta, .s4-media-box, .s4-site-stage)[data-tone="accent"],
   .s4-plan[data-featured] {
     --md-sys-color-on-surface: var(--md-sys-color-on-primary-container);
+    --s4-color-on-pick: var(--md-sys-color-on-primary-container);
     --md-sys-color-on-surface-variant: var(--md-sys-color-on-primary-container);
     --md-sys-color-primary: var(--md-sys-color-on-primary-container);
     --md-sys-color-on-primary: var(--md-sys-color-primary-container);
@@ -10486,7 +10488,7 @@
    without a label is just the box. Parts are placed on a grid, so their source order only matters for leading vs trailing icons. */
 @layer s4.components {
   .s4-text-field {
-    --_bg: var(--md-sys-color-surface-container-highest);
+    --_bg: var(--_field, var(--md-sys-color-surface-container-highest));
     --_outline: transparent;
     --_ring-color: var(--s4-focus-ring-color);
     --_mark: var(--md-sys-color-on-surface);
@@ -10660,10 +10662,10 @@
        - the keyboard (or no script): the ring every control has, in the focus ring color, outside the box.
      Nothing else outlines a field (decision 0023: the focus ring is the only line allowed). */
   @media (hover: hover) {
-    .s4-text-field:hover { --_bg: var(--md-sys-color-surface-container-high); }
+    .s4-text-field:hover { --_bg: var(--_field-on, var(--md-sys-color-surface-container-high)); }
   }
   .s4-text-field:has(> :is(input, select, textarea, .s4-text-field-select, .s4-date-picker-field):focus) {
-    --_bg: var(--md-sys-color-surface-container-high);
+    --_bg: var(--_field-on, var(--md-sys-color-surface-container-high));
     --_label: var(--md-sys-color-on-surface);
   }
   :where([data-s4-focus="pointer"]) .s4-text-field:has(> :is(input, select, textarea, .s4-text-field-select, .s4-date-picker-field):focus) {
@@ -10756,12 +10758,12 @@
     outline-offset: calc(var(--s4-focus-ring-width) * -1);
   }
   .s4-combobox-option[data-active]::before { opacity: var(--md-sys-state-hover-state-layer-opacity); }
-  .s4-combobox-option[aria-selected="true"] { background: var(--_pick, light-dark(color-mix(in srgb, var(--md-sys-color-on-surface) 34%, transparent), color-mix(in srgb, var(--md-sys-color-on-surface) 25%, transparent))); color: var(--_pick-on, var(--md-sys-color-on-surface)); font-weight: var(--md-sys-typescale-emphasized-label-large-weight); --s4-focus-ring-color: var(--_pick-on, var(--md-sys-color-on-surface)); }   /* the rows' strong neutral (decision 0124); on glass solid, the inverted neutral (0125) */
+  .s4-combobox-option[aria-selected="true"] { background: var(--_pick, var(--_s4-pick)); color: var(--_pick-on); font-weight: var(--md-sys-typescale-emphasized-label-large-weight); --s4-focus-ring-color: var(--_pick-on); }   /* the rows' strong neutral (decision 0124); on glass solid, the inverted neutral (0125) */
   .s4-combobox-option[aria-selected="true"] .s4-menu-item-supporting { color: inherit; }
   .s4-combobox-check { flex: none; margin-inline-start: auto; visibility: hidden; color: inherit; }
   .s4-combobox-option[aria-selected="true"] > .s4-combobox-check { visibility: visible; }
   .s4-combobox-option[aria-disabled="true"] { cursor: default; color: color-mix(in srgb, var(--md-sys-color-on-surface) calc(var(--md-sys-state-disabled-content-opacity) * 100%), transparent); }
-  .s4-combobox-option[aria-selected="true"][aria-disabled="true"] { color: color-mix(in srgb, var(--_pick-on, var(--md-sys-color-on-surface)) calc(var(--md-sys-state-disabled-content-opacity) * 100%), transparent); }
+  .s4-combobox-option[aria-selected="true"][aria-disabled="true"] { color: color-mix(in srgb, var(--_pick-on) calc(var(--md-sys-state-disabled-content-opacity) * 100%), transparent); }
   .s4-combobox-option[aria-disabled="true"]::before { display: none; }
   /* the part of each option that matches what was typed */
   .s4-combobox-match { background: none; color: inherit; font-weight: var(--md-sys-typescale-emphasized-label-large-weight); }
@@ -11286,7 +11288,7 @@
     letter-spacing: var(--md-sys-typescale-label-medium-tracking);
     font-weight: var(--md-sys-typescale-label-large-weight);
   }
-  .s4-rating[data-input] > legend + * { clear: inline-start; }
+  .s4-rating[data-input] > legend + :where(div, span, label, input) { clear: inline-start; }
   .s4-rating[data-input] .s4-rating-stars { gap: 0; }
   .s4-rating-star {
     position: relative;
@@ -11744,7 +11746,7 @@
   }
   .s4-switch:has(> input:disabled:checked) {
     --_track: color-mix(in srgb, var(--md-sys-color-on-surface) calc(var(--md-sys-state-disabled-container-opacity) * 100%), transparent);
-    --_handle: var(--md-sys-color-surface);
+    --_handle: var(--md-sys-color-surface-container-lowest);
     --_icon-color: color-mix(in srgb, var(--md-sys-color-on-surface) calc(var(--md-sys-state-disabled-content-opacity) * 100%), transparent);
   }
 
@@ -11770,12 +11772,14 @@
    No state-layer halo: on hover the box grows a touch, on press it dips (decision 0043). 48dp touch target. */
 @layer s4.components {
   .s4-checkbox {
-    --_fill: var(--s4-color-control);   /* decision 0044: an empty box keeps 3:1 against its surface */
+    --_fill: var(--_empty);
     --_mark: var(--md-sys-color-on-primary);
     --_box: calc(var(--s4-space-4) + var(--s4-space-1));   /* 20dp */
   }
   /* the label, shared with the radio (radio.css) */
   :is(.s4-checkbox, .s4-radio) {
+    /* empty, a pale patch (decision 0143); whoever asks for more contrast gets the firm one, 3:1 or more (base.css) */
+    --_empty: color-mix(in srgb, var(--md-sys-color-on-surface) var(--_s4-firm, 14%), transparent);
     --_layer: var(--s4-size-icon-button);
     position: relative;
     isolation: isolate;
@@ -11848,7 +11852,7 @@
   /* ---------- hover, focus, pressed: the box itself answers (no halo around it, decision 0043) ---------- */
   @media (hover: hover) {
     .s4-checkbox:hover > input:not(:disabled) ~ .s4-checkbox-box { transform: scale(1.1); }
-    .s4-checkbox:hover:not(:has(> input:disabled)):not(:has(> input:is(:checked, :indeterminate))) { --_fill: color-mix(in srgb, var(--md-sys-color-on-surface) 22%, var(--s4-color-control)); }
+    .s4-checkbox:hover:not(:has(> input:disabled)):not(:has(> input:is(:checked, :indeterminate))) { --_fill: color-mix(in srgb, var(--md-sys-color-on-surface) 10%, var(--_empty)); }
   }
   .s4-checkbox > input:focus-visible ~ .s4-checkbox-box {
     animation: s4-focus-in var(--_fi);
@@ -11864,13 +11868,13 @@
 
   /* ---------- disabled ---------- */
   .s4-checkbox:has(> input:disabled) {
-    --_fill: color-mix(in srgb, var(--s4-color-control) calc(var(--md-sys-state-disabled-content-opacity) * 100%), transparent);
+    --_fill: color-mix(in srgb, var(--_empty) 50%, transparent);
     color: color-mix(in srgb, var(--md-sys-color-on-surface) calc(var(--md-sys-state-disabled-content-opacity) * 100%), transparent);
     cursor: default;
   }
   .s4-checkbox:has(> input:disabled:is(:checked, :indeterminate)) {
     --_fill: color-mix(in srgb, var(--md-sys-color-on-surface) calc(var(--md-sys-state-disabled-content-opacity) * 100%), transparent);
-    --_mark: var(--md-sys-color-surface);
+    --_mark: var(--md-sys-color-surface-container-lowest);
   }
 
   @media (forced-colors: active) {
@@ -11886,8 +11890,8 @@
    <label class="s4-radio"><input type="radio" name="pay" value="card"><span class="s4-radio-ring"></span>Card</label>
    Group radios in a <fieldset> or role="radiogroup" with a label. The native input sits invisibly on top, so arrow keys,
    forms and screen readers work as usual.
-   20dp filled disc (surface-container-highest); selected = the disc fills with primary ink, no inner dot (decision 0042,
-   issue 19): the ink grows in from the middle on the ink spring (a subtle liquid overshoot) and drains out calmly.
+   20dp disc, a pale patch while it is empty; selected = the disc fills with primary ink with a dot in the middle (decision
+   0143, amending 0042): the ink grows in with its dot on the ink spring (a subtle liquid overshoot) and drains out calmly.
    No state-layer halo (decision 0043); 48dp touch target. */
 @layer s4.components {
   /* a labelled group of radios or checkboxes (issue 61): the legend reads like a field label (above, at the content edge,
@@ -11916,7 +11920,7 @@
     letter-spacing: var(--md-sys-typescale-label-medium-tracking);
     font-weight: var(--md-sys-typescale-label-large-weight);
   }
-  fieldset > legend + * { clear: inline-start; }   /* no :has() here: a part after a :has() that names no class or attribute makes every :has() change restyle whole subtrees (GitHub #34); with no floated legend, clear does nothing */
+  fieldset > legend + :where(label, div, p, span, input, select, textarea, button, a, ul, ol, table, section, fieldset) { clear: inline-start; }   /* no :has() here: a part after a :has() that names no class or attribute makes every :has() change restyle whole subtrees (GitHub #34); with no floated legend, clear does nothing */
   fieldset > :is(.s4-radio, .s4-checkbox) {
     display: flex;
     gap: var(--s4-space-3);
@@ -11947,17 +11951,17 @@
     width: var(--_size);
     height: var(--_size);
     margin: calc((var(--_layer) - var(--_size)) / 2);
-    background: var(--s4-color-control);   /* decision 0023: a filled disc, no outline; 0044: 3:1 against its surface */
+    background: var(--_empty);   /* checkbox.css */
     border-radius: var(--md-sys-shape-corner-full);
     transition: background-color var(--s4-motion-state), transform var(--s4-motion-ink);
   }
-  /* the ink: a full primary disc that grows in when checked */
+  /* the ink: a full primary disc with an 8px dot that grows in when checked */
   .s4-radio-ring::after {
     content: "";
     position: absolute;
     inset: 0;
     border-radius: var(--md-sys-shape-corner-full);
-    background: var(--_state);
+    background: radial-gradient(var(--_dot, var(--md-sys-color-on-primary)) 3.75px, transparent 4.25px) var(--_state);
     transform: scale(0);
     transition: transform var(--s4-motion-ink-calm), background-color var(--s4-motion-state);
   }
@@ -11970,7 +11974,7 @@
   /* hover and press: the disc itself answers (no halo, decision 0043) */
   @media (hover: hover) {
     .s4-radio:hover > input:not(:disabled) ~ .s4-radio-ring { transform: scale(1.1); }
-    .s4-radio:hover > input:not(:disabled, :checked) ~ .s4-radio-ring { background: color-mix(in srgb, var(--md-sys-color-on-surface) 22%, var(--s4-color-control)); }
+    .s4-radio:hover > input:not(:disabled, :checked) ~ .s4-radio-ring { background: color-mix(in srgb, var(--md-sys-color-on-surface) 10%, var(--_empty)); }
   }
   .s4-radio > input:focus-visible ~ .s4-radio-ring {
     animation: s4-focus-in var(--_fi);
@@ -11980,13 +11984,14 @@
   .s4-radio:active > input:not(:disabled) ~ .s4-radio-ring { transform: scale(0.9); }
 
   .s4-radio:has(> input:disabled) {
-    --_ring: color-mix(in srgb, var(--md-sys-color-on-surface) calc(var(--md-sys-state-disabled-content-opacity) * 100%), transparent);
-    color: var(--_ring);
+    --_state: color-mix(in srgb, var(--md-sys-color-on-surface) calc(var(--md-sys-state-disabled-content-opacity) * 100%), transparent);
+    --_dot: var(--md-sys-color-surface-container-lowest);
+    color: var(--_state);
     cursor: default;
   }
-  .s4-radio[data-error], .s4-radio:has(> input[aria-invalid="true"]) { --_ring: var(--md-sys-color-error); --_state: var(--md-sys-color-error); }
+  .s4-radio:is([data-error], :has(> input[aria-invalid="true"])):has(> input:checked) { --_state: var(--md-sys-color-error); --_dot: var(--md-sys-color-on-error); }
 
-  .s4-radio > input:disabled ~ .s4-radio-ring { background: color-mix(in srgb, var(--s4-color-control) calc(var(--md-sys-state-disabled-content-opacity) * 100%), transparent); }
+  .s4-radio > input:disabled ~ .s4-radio-ring { background: color-mix(in srgb, var(--_empty) 50%, transparent); }
 
   @media (forced-colors: active) {
     .s4-radio-ring { forced-color-adjust: none; border: 2px solid CanvasText; }
@@ -12048,7 +12053,7 @@
     --_pad-start: var(--s4-space-4);
     --_pad-end: var(--s4-space-4);
     --_gap: var(--s4-space-2);
-    --_bg: var(--md-sys-color-surface-container-highest);   /* decision 0023: filled, never outlined */
+    --_bg: color-mix(in srgb, var(--md-sys-color-on-surface) 3%, var(--md-sys-color-surface-container-highest));   /* decision 0023: filled, never outlined; a hair past the step so it reads on a soft page as it did on white (1.3:1, decision 0143) */
     --_fg: var(--md-sys-color-on-surface);
     --_icon-color: var(--md-sys-color-primary);
     --_elevation: var(--md-sys-elevation-level0);
@@ -12446,7 +12451,7 @@
     --_active: color-mix(in srgb, var(--md-sys-color-on-surface) calc(var(--md-sys-state-disabled-content-opacity) * 100%), transparent);
     --_inactive: color-mix(in srgb, var(--md-sys-color-on-surface) calc(var(--md-sys-state-disabled-container-opacity) * 100%), transparent);
     --_handle: var(--_active);
-    --_stop-on-active: var(--md-sys-color-surface);
+    --_stop-on-active: var(--md-sys-color-surface-container-lowest);
     --_stop-on-inactive: var(--md-sys-color-on-surface);
   }
   .s4-slider > input:disabled { cursor: default; }
@@ -12910,16 +12915,16 @@
   .s4-status[data-tone="primary"] {
     --_mono: color-mix(in srgb, var(--s4-color-current) 0%, var(--s4-color-info-container));
     --_on-mono: color-mix(in srgb, var(--s4-color-current) 0%, var(--s4-color-on-info-container));
-    --_bg: var(--_mono, color-mix(in srgb, var(--md-sys-color-primary) var(--_wash), var(--md-sys-color-surface)));
+    --_bg: var(--_mono, color-mix(in srgb, var(--md-sys-color-primary) var(--_wash), var(--md-sys-color-surface-container-low)));
     --_fg: var(--_on-mono, var(--md-sys-color-on-surface));
   }
-  .s4-status[data-tone="secondary"] { --_bg: color-mix(in srgb, var(--md-sys-color-secondary) var(--_wash), var(--md-sys-color-surface)); --_fg: var(--md-sys-color-on-surface); }
-  .s4-status[data-tone="tertiary"] { --_bg: color-mix(in srgb, var(--md-sys-color-tertiary) var(--_wash), var(--md-sys-color-surface)); --_fg: var(--md-sys-color-on-surface); }
+  .s4-status[data-tone="secondary"] { --_bg: color-mix(in srgb, var(--md-sys-color-secondary) var(--_wash), var(--md-sys-color-surface-container-low)); --_fg: var(--md-sys-color-on-surface); }
+  .s4-status[data-tone="tertiary"] { --_bg: color-mix(in srgb, var(--md-sys-color-tertiary) var(--_wash), var(--md-sys-color-surface-container-low)); --_fg: var(--md-sys-color-on-surface); }
   /* plain status colors (decision 0043): fixed green, amber and blue that never change with the accent */
   .s4-status[data-tone="success"] { --_bg: var(--s4-color-success-container); --_fg: var(--s4-color-on-success-container); }
   .s4-status[data-tone="warning"] { --_bg: var(--s4-color-warning-container); --_fg: var(--s4-color-on-warning-container); }
   .s4-status[data-tone="info"] { --_bg: var(--s4-color-info-container); --_fg: var(--s4-color-on-info-container); }
-  .s4-status[data-tone="error"] { --_bg: color-mix(in srgb, var(--md-sys-color-error) var(--_wash), var(--md-sys-color-surface)); --_fg: var(--md-sys-color-on-surface); }
+  .s4-status[data-tone="error"] { --_bg: color-mix(in srgb, var(--md-sys-color-error) var(--_wash), var(--md-sys-color-surface-container-low)); --_fg: var(--md-sys-color-on-surface); }
   .s4-status[data-tone="error"][data-dot]::before { background: var(--md-sys-color-error); }
 
   @media (forced-colors: active) {
@@ -13172,7 +13177,7 @@
     display: block;
     min-height: var(--s4-space-3);
     border-radius: var(--md-sys-shape-corner-medium);
-    background-color: var(--md-sys-color-surface-container-high);
+    background-color: color-mix(in srgb, var(--md-sys-color-on-surface) 10%, transparent);   /* a step from whatever it lies on: the page, a card, a pane */
     background-image: linear-gradient(90deg, transparent 0 38%, color-mix(in oklab, var(--md-sys-color-on-surface) 7%, transparent) 50%, transparent 62% 100%);
     background-size: calc(var(--_sk-w) * 2) 100%;
     background-repeat: no-repeat;
@@ -13323,10 +13328,10 @@
   /* selected (radio or checkbox items): the strong neutral of a selected tab or row, words a step heavier, filling in with
      State like every row (decision 0124; it changed at once before, against 0093); on glass (a menu always is) solid, the inverted neutral,
      --_pick and --_pick-on from glass.css (decision 0125) */
-  .s4-menu-item[aria-checked="true"] { background: var(--_pick, light-dark(color-mix(in srgb, var(--md-sys-color-on-surface) 34%, transparent), color-mix(in srgb, var(--md-sys-color-on-surface) 25%, transparent))); color: var(--_pick-on, var(--md-sys-color-on-surface)); font-weight: var(--md-sys-typescale-emphasized-label-large-weight); --s4-focus-ring-color: var(--_pick-on, var(--md-sys-color-on-surface)); }
+  .s4-menu-item[aria-checked="true"] { background: var(--_pick, var(--_s4-pick)); color: var(--_pick-on); font-weight: var(--md-sys-typescale-emphasized-label-large-weight); --s4-focus-ring-color: var(--_pick-on); }
   .s4-menu-item[aria-checked="true"] :is(.s4-icon, .s4-menu-item-supporting, .s4-menu-item-trailing) { color: inherit; }
   .s4-menu-item:is(:disabled, [aria-disabled="true"]) { color: color-mix(in srgb, var(--md-sys-color-on-surface) calc(var(--md-sys-state-disabled-content-opacity) * 100%), transparent); }
-  .s4-menu-item[aria-checked="true"]:not([data-check]):is(:disabled, [aria-disabled="true"]) { color: color-mix(in srgb, var(--_pick-on, var(--md-sys-color-on-surface)) calc(var(--md-sys-state-disabled-content-opacity) * 100%), transparent); }
+  .s4-menu-item[aria-checked="true"]:not([data-check]):is(:disabled, [aria-disabled="true"]) { color: color-mix(in srgb, var(--_pick-on) calc(var(--md-sys-state-disabled-content-opacity) * 100%), transparent); }
   .s4-menu-item[data-color="error"] { color: var(--md-sys-color-error); }
   .s4-menu-item[data-color="error"] > .s4-icon { color: inherit; }
 
@@ -14026,13 +14031,14 @@
   /* opt out per element: solid again */
   :where([data-glass="off"]) { --_glass-tint: 1; box-shadow: revert-layer; -webkit-backdrop-filter: none; backdrop-filter: none; }
 
-  /* solid fallbacks (high contrast, reduced transparency, no backdrop-filter): back to the component's own box-shadow (flat since 0017) */
-  :where(:root[data-contrast="high"]) :where(.s4-glass, .s4-top-app-bar[data-scrolled], .s4-site-header[data-scrolled], .s4-site-panel[data-open], .s4-nav-bar, .s4-nav-rail:is([data-modal], [data-overlay]), .s4-toolbar, .s4-menu, .s4-dialog, .s4-bottom-sheet, .s4-side-sheet, .s4-rich-tooltip, .s4-tooltip, .s4-snackbar, .s4-selection-bar, .s4-jump-pill, .s4-media-chip, .s4-media-bar, .s4-index-bubble, .s4-chart-tip) { box-shadow: revert-layer; }
+  /* solid fallbacks (high contrast, reduced transparency, no backdrop-filter): back to the component's own box-shadow (flat since 0017),
+     on the firmest gray: with no edge line, the gray the glass is tinted with is an app's own page (decision 0143) */
+  :where(:root[data-contrast="high"]) :where(.s4-glass, .s4-top-app-bar[data-scrolled], .s4-site-header[data-scrolled], .s4-site-panel[data-open], .s4-nav-bar, .s4-nav-rail:is([data-modal], [data-overlay]), .s4-toolbar, .s4-menu, .s4-dialog, .s4-bottom-sheet, .s4-side-sheet, .s4-rich-tooltip, .s4-tooltip, .s4-snackbar, .s4-selection-bar, .s4-jump-pill, .s4-media-chip, .s4-media-bar, .s4-index-bubble, .s4-chart-tip) { box-shadow: revert-layer; --s4-glass-tint-float: var(--s4-glass-tint-fill); }
   @media (prefers-reduced-transparency: reduce) {
-    :where(.s4-glass, .s4-top-app-bar[data-scrolled], .s4-site-header[data-scrolled], .s4-site-panel[data-open], .s4-nav-bar, .s4-nav-rail:is([data-modal], [data-overlay]), .s4-toolbar, .s4-menu, .s4-dialog, .s4-bottom-sheet, .s4-side-sheet, .s4-rich-tooltip, .s4-tooltip, .s4-snackbar, .s4-selection-bar, .s4-jump-pill, .s4-media-chip, .s4-media-bar, .s4-index-bubble, .s4-chart-tip) { box-shadow: revert-layer; }
+    :where(.s4-glass, .s4-top-app-bar[data-scrolled], .s4-site-header[data-scrolled], .s4-site-panel[data-open], .s4-nav-bar, .s4-nav-rail:is([data-modal], [data-overlay]), .s4-toolbar, .s4-menu, .s4-dialog, .s4-bottom-sheet, .s4-side-sheet, .s4-rich-tooltip, .s4-tooltip, .s4-snackbar, .s4-selection-bar, .s4-jump-pill, .s4-media-chip, .s4-media-bar, .s4-index-bubble, .s4-chart-tip) { box-shadow: revert-layer; --s4-glass-tint-float: var(--s4-glass-tint-fill); }
   }
   @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-    :where(.s4-glass, .s4-top-app-bar[data-scrolled], .s4-site-header[data-scrolled], .s4-site-panel[data-open], .s4-nav-bar, .s4-nav-rail:is([data-modal], [data-overlay]), .s4-toolbar, .s4-menu, .s4-dialog, .s4-bottom-sheet, .s4-side-sheet, .s4-rich-tooltip, .s4-tooltip, .s4-snackbar, .s4-selection-bar, .s4-jump-pill, .s4-media-chip, .s4-media-bar, .s4-index-bubble, .s4-chart-tip) { box-shadow: revert-layer; }
+    :where(.s4-glass, .s4-top-app-bar[data-scrolled], .s4-site-header[data-scrolled], .s4-site-panel[data-open], .s4-nav-bar, .s4-nav-rail:is([data-modal], [data-overlay]), .s4-toolbar, .s4-menu, .s4-dialog, .s4-bottom-sheet, .s4-side-sheet, .s4-rich-tooltip, .s4-tooltip, .s4-snackbar, .s4-selection-bar, .s4-jump-pill, .s4-media-chip, .s4-media-bar, .s4-index-bubble, .s4-chart-tip) { box-shadow: revert-layer; --s4-glass-tint-float: var(--s4-glass-tint-fill); }
   }
 
   /* THE SMALL GLASS FAMILY (0102): one pill and the one hairline, in three heights from tokens, one type style a size. Small 28: the
