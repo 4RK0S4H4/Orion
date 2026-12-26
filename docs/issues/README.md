@@ -24,6 +24,14 @@ labelled `from-app` (form `.github/ISSUE_TEMPLATE/from-app.yml`) or as entries i
 `issues/<app>-<date>`. A session working on Orion triages them (`CLAUDE.md`, "Working with the owner") and moves inbox entries
 here, numbered, with their image in `img/`; a GitHub issue stays on GitHub until it is fixed.
 
+## Motion polish, after the feel page (owner, 2026-12-26)
+
+- **226.** Open. "I want to improve some animations later on such as the menu animation and how it collapses kind of strange with the
+  words disappearing and taking a bit for the panel to disappear." Closing runs in two steps: the words fade for 90 ms, then the empty glass
+  shrinks and fades (`emerge` in `components/motion/motion.js`; `img/2026-12-26-menu-closing.png`, frames to 90 ms). The order is there because
+  of issue 202: in WebKit a moving glass layer stopped drawing and left the words on the page, so a fix must be looked at in WebKit. Everything
+  that closes with Emerge does the same: panels, questions, pickers, tooltips, the palette. A motion lab with the scrubber first (plan, round 161).
+
 ## From the Bank Reconciliation app, and two small items (2026-12-19, round 116, GitHub `from-app` issues #18 to #23 and #33)
 
 The owner's React app (no orion.js, Orion 1.2.0 when filed) logged #18 to #23; #33 is the owner's own small item. Triaged for

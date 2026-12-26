@@ -15,8 +15,8 @@ fixed, and whatever would make Orion the best base for any app, any desktop app 
 or pushed into something unique. The session leading it decides; the owner gives opinions.
 
 The plan, its promises and the state of every round: [`plans/3.0.md`](plans/3.0.md). Now: 157's second
-part (the workspace). 149 (content first, 0145) and the working table (0146) are on `main`; the owner's answer on
-[`explore/feel-content-first.html`](../explore/feel-content-first.html) is open.
+part (the workspace). 149 (content first, 0145) and the working table (0146) are on `main`;
+the owner chose "words at once". How menus close is issue 226, a motion lab before the release (round 161).
 
 ## Open issues
 
