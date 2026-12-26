@@ -19,7 +19,8 @@ the divider, the sheet in the frame (0143) is the pane, `S4.commands` is every a
   What is wanted and what fits are two things: a narrow window changes only the second, so everything returns to the pixel.
 - **The panes never move in the page while they fold or are sized.** They are placed over the workspace, and one behind another is out of sight with its box kept. So scroll, selection
   and typed text stay, and a divider lays out the two panes beside it and nothing else. When a person moves a pane, the page's order follows, so that a screen reader and Tab
-  read what the eye sees; the browser's own `moveBefore` keeps the pane's state, and where it is missing the script does.
+  read what the eye sees; the browser's own `moveBefore` keeps the pane's state, and the script does what is missing: the scroll in Firefox, all of it where there is no `moveBefore`.
+  `tests/workspace.mjs` runs what a pane holds all three ways in one browser.
 - **Commands first.** Every move is one, in the palette and in one menu for the menu bar. A drag does the same and no more.
 - **A phone has one pane and its tabs.** Below 600 there is no room to arrange, so the moves are off and the menu lists the panes. The tabs are the navigation: no nav bar.
 - **Arrangements are plain data**, kept by the browser or the app, safe to load when a pane is gone. Save gives a name by itself and offers it in a field in place, the

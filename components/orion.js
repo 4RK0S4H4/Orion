@@ -4213,8 +4213,9 @@ S4.register('nav-rail', '.s4-nav-rail', function (rail) {
   /* ---------- the All Tabs menu, shown when the tabs no longer fit ---------- */
   function fit(bar) {
     var list = listOf(bar), more = bar.querySelector('.s4-doc-tabs-all'); if (!more) return;
-    more.hidden = list.scrollWidth <= list.clientWidth + 1;
+    more.hidden = !over(list);
   }
+  function over(list) { return list.scrollWidth > list.clientWidth + 1; }
   function fillAll(bar) {
     var m = document.getElementById(bar.id + '-all'); if (!m) return;
     var cur = current(bar);
@@ -4295,7 +4296,7 @@ S4.register('nav-rail', '.s4-nav-rail', function (rail) {
     list.addEventListener('s4-reorder', function (e) { reveal(e.detail.item); fit(bar); });
     list.addEventListener('scroll', function () { fit(bar); }, { passive: true });
     bar.addEventListener('focusin', function () { lastBar = bar; });
-    if ('ResizeObserver' in window) new ResizeObserver(function () { fit(bar); }).observe(list);
+    S4.util.live(bar, function (signal) { S4.util.hold(new ResizeObserver(function () { var more = bar.querySelector('.s4-doc-tabs-all'); if (more && more.hidden === over(list)) requestAnimationFrame(function () { fit(bar); }); }), signal).observe(list); });   /* in the next frame: the button takes room from the list being watched */
     fit(bar);
   });
 
@@ -4532,7 +4533,7 @@ S4.register('nav-rail', '.s4-nav-rail', function (rail) {
         var bar = l.bar = w.bar(l), list = bar.firstChild, at = list.firstChild; keep.add(l.k); bar.removeAttribute('data-empty');
         l.t.forEach(function (id) { var t = w.tab(id, bar); if (t === at) at = at.nextSibling; else list.insertBefore(t, at); });
       });
-      w.bars.forEach(function (bar, k) { if (!keep.has(k)) { w.bars.delete(k); bar.remove(); } });
+      w.bars.forEach(function (bar, k) { if (!keep.has(k)) { w.bars.delete(k); S4.destroy(bar); bar.remove(); } });
       ls.forEach(function (l) { var t = w.pane.get(l.a)._s4tab; if (S4.docTabs.current(l.bar) !== t) S4.docTabs.select(t); });
       (function go(n) { if (!n.c) return; n.g = n.c.slice(1).map(function (c, i) { var g = w.grips[count] || (w.grips[count] = w.grip()); count++; g._s4at = [n, i]; g.setAttribute('aria-orientation', n.d === 'row' ? 'vertical' : 'horizontal'); g.setAttribute('aria-label', 'Resize ' + w.title(leaves(n.c[i])[0].a) + ' and ' + w.title(leaves(c)[0].a)); return g; }); n.c.forEach(go); })(view);
       w.grips.splice(count).forEach(function (g) { S4.util.release(g); g.remove(); });
@@ -4676,13 +4677,13 @@ S4.register('nav-rail', '.s4-nav-rail', function (rail) {
     if (!n || n.x) return null; if (n.t) return { t: n.t.slice(), a: n.a, k: n, o: n };
     var c = n.c.map(shown).filter(Boolean); return c.length > 1 ? { d: n.d, c: c, o: n } : c.length ? Object.assign(c[0], { o: n }) : null;
   }
-  /* put an element elsewhere without losing what is in it: moveBefore where the browser has it, else its scroll, focus and selection by hand */
+  /* put an element elsewhere without losing what is in it: moveBefore where the browser has it (Firefox's forgets the scroll), else its focus and selection by hand too */
   function shift(box, el, before) {
-    if (box.moveBefore) { box.moveBefore(el, before); return; }
     var a = document.activeElement, mine = el.contains(a) && a, from = mine && 'selectionStart' in a ? [a.selectionStart, a.selectionEnd] : 0, was = [];
     [el].concat([].slice.call(el.querySelectorAll('*'))).forEach(function (x) { if (x.scrollTop || x.scrollLeft) was.push([x, x.scrollTop, x.scrollLeft]); });
-    box.insertBefore(el, before); was.forEach(function (x) { x[0].scrollTop = x[1]; x[0].scrollLeft = x[2]; });
-    if (mine) { mine.focus({ preventScroll: true }); if (from) try { mine.setSelectionRange(from[0], from[1]); } catch (e) {} }
+    if (box.moveBefore) box.moveBefore(el, before); else box.insertBefore(el, before);
+    was.forEach(function (x) { if (x[0].scrollTop !== x[1]) x[0].scrollTop = x[1]; if (x[0].scrollLeft !== x[2]) x[0].scrollLeft = x[2]; });
+    if (mine && document.activeElement !== mine) { mine.focus({ preventScroll: true }); if (from) try { mine.setSelectionRange(from[0], from[1]); } catch (e) {} }
   }
 
   /* ---------- commands: one set, for the workspace last used ---------- */
@@ -4776,7 +4777,7 @@ S4.register('nav-rail', '.s4-nav-rail', function (rail) {
     }, on);
     return function () {   /* S4.destroy: the panes stand side by side as they were written, and what was arranged waits for S4.init */
       all.delete(el); if (last === w) last = null; el._s4plan = w.arrangement(); el.removeAttribute('data-s4-placed');
-      w.bars.forEach(function (b) { b.remove(); }); w.grips.forEach(function (g) { g.remove(); }); w.drop.remove();
+      w.bars.forEach(function (b) { S4.destroy(b); b.remove(); }); w.grips.forEach(function (g) { g.remove(); }); w.drop.remove();
       w.pane.forEach(function (p) { delete p._s4tab; delete p._s4box; p.removeAttribute('data-s4-away'); p.style.cssText = ''; });
     };
   });

@@ -53,6 +53,8 @@ const errs = [];
 async function open(o = {}) {
   const ctx = o.of || await browser.newContext({ viewport: { width: 1280, height: 860 }, reducedMotion: 'reduce', ...o.ctx });
   const p = await ctx.newPage(); p.setDefaultTimeout(8000);
+  await p.addInitScript(() => addEventListener('error', (e) => { if (/ResizeObserver/.test(e.message)) console.error('at ' + innerWidth + ': ' + e.message); }));   /* Chromium says it here only, WebKit as a page error */
+  if (o.init) await p.addInitScript(o.init);
   p.on('pageerror', (e) => { errs.push(e.message); console.log('  page error: ' + (e.stack || e.message).split('\n').slice(0, 4).join(' | ')); }); p.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });
   if (o.main !== undefined) made = shell(o.main, o);
   await Q.arm(p); await p.goto(o.url || (o.main !== undefined ? ORIGIN + '/made' : REF)); await Q.ready(p); await p.evaluate(() => { window.W = S4.workspace(document.querySelector('.s4-workspace')); window.arranged = []; document.addEventListener('s4-arrange', (e) => arranged.push(e.detail.why)); });
@@ -129,11 +131,15 @@ if (want(3)) {
 
 if (want(4)) {
   console.log('4. what a pane holds stays');
-  const p = await open({ main: four }), hold = () => p.evaluate(() => { const l = document.querySelector('[data-pane="left"]'), t = document.getElementById('ta'); return [Math.round(l.scrollTop), t.value, t.selectionStart, t.selectionEnd, document.activeElement === t, document.querySelector('[data-pane="runs"]').scrollTop, window.same === l]; });
+  /* three browsers in one: moveBefore as this one has it, one whose moveBefore forgets the scroll (Firefox), and one with none (Safari) */
+  for (const [how, init] of [['', null], [', moveBefore that forgets the scroll', () => { Element.prototype.moveBefore = function (el, before) { const a = document.activeElement, mine = el.contains(a) && a, at = mine && 'selectionStart' in a ? [a.selectionStart, a.selectionEnd] : 0; this.insertBefore(el, before); if (mine) mine.focus({ preventScroll: true }); if (at) mine.setSelectionRange(...at); }; }], [', without moveBefore', () => { delete Element.prototype.moveBefore; }]]) {
+  if (how) console.log('  ' + how.slice(2));
+  const p = await open({ main: four, init }), hold = () => p.evaluate(() => { const l = document.querySelector('[data-pane="left"]'), t = document.getElementById('ta'); return [Math.round(l.scrollTop), t.value, t.selectionStart, t.selectionEnd, document.activeElement === t, document.querySelector('[data-pane="runs"]').scrollTop, window.same === l]; });
   await p.click('#ta'); await p.keyboard.type('half a thought'); await p.evaluate(() => { const l = document.querySelector('[data-pane="left"]'), t = document.getElementById('ta'); window.same = l; l.scrollTop = 44; t.setSelectionRange(2, 6); document.querySelector('[data-pane="runs"]').scrollTop = 333; }); const was = await hold();
   for (const [what, fn] of [['a move left', () => W.move('left', 'left')], ['a move to the end', () => { W.move('left', 'right'); W.move('left', 'right'); }], ['a tab of another', () => W.move('left', 'in', 'runs')], ['out again', () => W.move('left', 'right')], ['a reset', () => W.reset()]]) { await p.evaluate(fn); await Q.quiet(p); same(await hold(), was, what); }
   await size(p, 640); await size(p, 360); same(await hold(), was, 'folded into tabs at 360'); await p.evaluate(() => W.open('runs')); await Q.quiet(p); expect((await seen(p)).startsWith('runs+'), '  another tab over it'); await size(p, 1280); const now = await hold(); same([now[1], now[2], now[3], now[5], now[6]], [was[1], 2, 6, 333, true], '  and back: the text, the selection, the scroll of both'); same(now[0], was[0], '  its own scroll');
   await p.evaluate(() => { W.close('left'); W.close('runs'); W.open('left'); W.open('runs'); }); await Q.quiet(p); const c = await hold(); same([c[0], c[1], c[5]], [was[0], was[1], 333], 'closed and opened again'); await p.context().close();
+  }
 }
 
 if (want(5) && cdp) {

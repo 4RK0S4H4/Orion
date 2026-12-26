@@ -138,8 +138,9 @@
   /* ---------- the All Tabs menu, shown when the tabs no longer fit ---------- */
   function fit(bar) {
     var list = listOf(bar), more = bar.querySelector('.s4-doc-tabs-all'); if (!more) return;
-    more.hidden = list.scrollWidth <= list.clientWidth + 1;
+    more.hidden = !over(list);
   }
+  function over(list) { return list.scrollWidth > list.clientWidth + 1; }
   function fillAll(bar) {
     var m = document.getElementById(bar.id + '-all'); if (!m) return;
     var cur = current(bar);
@@ -220,7 +221,7 @@
     list.addEventListener('s4-reorder', function (e) { reveal(e.detail.item); fit(bar); });
     list.addEventListener('scroll', function () { fit(bar); }, { passive: true });
     bar.addEventListener('focusin', function () { lastBar = bar; });
-    if ('ResizeObserver' in window) new ResizeObserver(function () { fit(bar); }).observe(list);
+    S4.util.live(bar, function (signal) { S4.util.hold(new ResizeObserver(function () { var more = bar.querySelector('.s4-doc-tabs-all'); if (more && more.hidden === over(list)) requestAnimationFrame(function () { fit(bar); }); }), signal).observe(list); });   /* in the next frame: the button takes room from the list being watched */
     fit(bar);
   });
 

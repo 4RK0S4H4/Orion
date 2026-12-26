@@ -648,7 +648,7 @@ Do, then offer Undo, instead of "Are you sure?".
 
 ## 9. Components by family
 
-83 components in eight families (the hub's count, from `GROUPS` in `scripts/build.mjs`), plus `core`, `base`, `glass`,
+90 components in eight families (the hub's count, from `GROUPS` in `scripts/build.mjs`), plus `core`, `base`, `glass`,
 `motion` and `icons`. Each folder has `.css`, `.js` where needed, a reference page and a README (rules in
 `components/CONVENTIONS.md`). Key rules per family:
 
