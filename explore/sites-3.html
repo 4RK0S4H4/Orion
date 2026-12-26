@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Sites That Can Be Anything</title>
-<link rel="stylesheet" href="../components/orion.css">
-<link id="rv-css" rel="stylesheet" href="lib/review.css">
+<link rel="stylesheet" href="../components/orion.css?v=705cf3d">
+<link id="rv-css" rel="stylesheet" href="lib/review.css?v=ee3a793">
 <style>
 /* The quiz around the previews: layout only (decision 0048). Looks come from Orion; the drafts live in sites/sites.css, inside the frames. */
 body { margin: 0; background: var(--md-sys-color-surface); color: var(--md-sys-color-on-surface); }
@@ -35,6 +35,9 @@ body { margin: 0; background: var(--md-sys-color-surface); color: var(--md-sys-c
 .sl-open:focus-visible { outline: var(--s4-focus-ring-width) solid var(--s4-focus-ring-color); outline-offset: calc(-1 * var(--s4-focus-ring-width)); }
 /* six small phones on one tone */
 .sl-six { display: grid; gap: var(--s4-space-2); padding: var(--s4-space-2); }
+.sl-start { position: absolute; inset: 0; inline-size: 100%; display: grid; align-items: end; justify-items: center; padding: 0 0 var(--s4-space-4); border: 0; border-radius: inherit; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.sl-start[hidden] { display: none; }
+.sl-start:focus-visible { outline: var(--s4-focus-ring-width) solid var(--s4-focus-ring-color); outline-offset: calc(-1 * var(--s4-focus-ring-width)); }
 .sl-three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s4-space-2); --sl-r: var(--md-sys-shape-corner-medium); }
 .sl-four { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s4-space-5) var(--s4-space-3); margin-block-start: var(--s4-space-5); }
 .sl-fig { display: flex; flex-direction: column; gap: var(--s4-space-2); min-inline-size: 0; }
@@ -59,18 +62,22 @@ body { margin: 0; background: var(--md-sys-color-surface); color: var(--md-sys-c
 </style>
 </head>
 <body>
-<script src="lib/scrub.js"></script>
 <main class="lab">
   <header class="lab-intro">
     <h1 class="s4-headline-large">Sites That Can Be Anything</h1>
-    <p class="s4-body-large">Today every Orion website looks like a sibling of the last one. Five choices decide how far they may go from 3.0 on.</p>
+    <p class="s4-body-large">Today every Orion website looks like a sibling of the last one. Five choices decide how far they may go from 3.0 on. Sites you already have stay as they are unless they ask for it.</p>
     <p class="s4-body-large">Tap a card to pick it. Tap a phone to open the site full size and scroll it. Copy your answers at the end.</p>
   </header>
 
   <section class="lab-sec" aria-labelledby="q-four">
     <h2 class="s4-headline-small" id="q-four">Four Sites, All Orion</h2>
     <p class="s4-body-large">What the recommended answers allow. Same buttons, same glass bar, same proven contrast underneath. The names are invented and the pictures were made for this page.</p>
-    <div class="sl-four" id="sl-four"></div>
+    <div class="sl-four" id="sl-four">
+      <figure class="sl-fig"><div class="sl-phone"></div><figcaption class="s4-body-medium">A Restaurant</figcaption></figure>
+      <figure class="sl-fig"><div class="sl-phone"></div><figcaption class="s4-body-medium">A Festival</figcaption></figure>
+      <figure class="sl-fig"><div class="sl-phone"></div><figcaption class="s4-body-medium">A Small Maker</figcaption></figure>
+      <figure class="sl-fig"><div class="sl-phone"></div><figcaption class="s4-body-medium">A Research Group, in Plain Orion</figcaption></figure>
+    </div>
   </section>
 
   <section class="lab-sec" aria-labelledby="q-open">
@@ -85,7 +92,7 @@ body { margin: 0; background: var(--md-sys-color-surface); color: var(--md-sys-c
   </section>
   <section class="lab-sec" aria-labelledby="q-follow">
     <h2 class="s4-headline-small" id="q-follow">3. What Moves as You Scroll</h2>
-    <p class="s4-body-large">Scroll inside each phone, or drag the slider under it to go slowly and stop anywhere. You always scroll at your own speed, and with Reduce Motion on nothing moves.</p>
+    <p class="s4-body-large">Tap a phone to scroll inside it, or drag the slider under it to go slowly and stop anywhere. You always scroll at your own speed, and with Reduce Motion on nothing moves.</p>
     <div class="rv-group" id="g-follow"></div>
   </section>
   <section class="lab-sec" aria-labelledby="q-change">
@@ -100,10 +107,11 @@ body { margin: 0; background: var(--md-sys-color-surface); color: var(--md-sys-c
   </section>
 </main>
 <footer></footer>
-<script src="../components/assets/icons.js"></script>
-<script src="../components/orion.js"></script>
-<script src="lib/questions.js"></script>
-<script src="lib/review.js"></script>
-<script src="lib/sites-lab.js"></script>
+<script src="lib/scrub.js?v=4044ce6"></script>
+<script src="../components/assets/icons.js?v=a884423"></script>
+<script src="../components/orion.js?v=681b355"></script>
+<script src="lib/questions.js?v=4f7a7ec"></script>
+<script src="lib/review.js?v=7f46e78"></script>
+<script src="lib/sites-lab.js?v=0ed8292"></script>
 </body>
 </html>

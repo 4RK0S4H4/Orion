@@ -9,6 +9,7 @@
 body.s4-site { opacity: 0; overflow-x: clip; }
 [data-ready] body.s4-site { opacity: 1; }
 [data-still-frame] body { overflow: hidden; }
+main { overflow-x: clip; }
 .s4-site img { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; }
 .s4-site figure { margin: 0; }
 .s4-site :is(h1, h2, h3, p) { margin: 0; }
@@ -16,6 +17,8 @@ body.s4-site { opacity: 0; overflow-x: clip; }
 /* ---------- the header lies on the opening picture, then is Orion's glass once the page moves ---------- */
 .sx-over > .s4-site-header { margin-block-end: calc(-1 * var(--s4-size-top-app-bar)); }
 .sx-over > .s4-site-header:not([data-scrolled]) { background: transparent; }
+/* small words on a picture take the full text color, not the quieter one */
+.sx-over > .s4-site-header:not([data-scrolled]) .s4-button { color: var(--md-sys-color-on-surface); }
 /* the opening says the name itself, so the bar's own waits until it is needed */
 .sx-over:not(.sx-named) > .s4-site-header:not([data-scrolled]) .s4-site-logo { visibility: hidden; }
 .s4-site-logo { font-size: calc(var(--md-sys-typescale-title-large-size) * 1.1); }
