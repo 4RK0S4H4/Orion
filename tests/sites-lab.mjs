@@ -92,10 +92,14 @@ await r.context().close();
 if (name === 'chromium') {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 780 }, isMobile: true, hasTouch: true, reducedMotion: 'reduce' }), w = await ctx.newPage();
   const sites = ['site=ash', 'site=ash&reach=voice', 'site=blow', 'site=blow&reach=voice', 'site=firn', ...['tomato', 'butter', 'sky', 'moss'].flatMap((c) => [`site=stool&#${c}`, `site=stool&reach=voice&#${c}`])];
-  for (const q of sites) {
-    const [query, color] = q.split('#'); await w.goto('about:blank'); await w.goto(URL_.replace('sites-3', 'sites-frame') + '?' + query); await w.waitForSelector('html[data-ready]', { timeout: TIME });
-    if (color) { await w.locator(`.st-cover [value="${color}"]`).tap(); await w.waitForTimeout(700); }
-    for (const x of await pictureAudit(w)) ok(false, `${q}: ${x}`);
+  for (const [width, height] of [[390, 780], [430, 830], [320, 560]]) {   /* the phones in the lab, and the full-size view on a large and on a small phone */
+    await w.setViewportSize({ width, height });
+    for (const q of sites) {
+      const [query, color] = q.split('#'); await w.goto('about:blank'); await w.goto(URL_.replace('sites-3', 'sites-frame') + '?' + query); await w.waitForSelector('html[data-ready]', { timeout: TIME });
+      if (color) { await w.locator(`.st-cover [value="${color}"]`).tap(); await w.waitForTimeout(700); }
+      ok(await w.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${width} wide, ${q}: the page scrolls sideways`);
+      for (const x of await pictureAudit(w)) ok(false, `${width} wide, ${q}: ${x}`);
+    }
   }
 }
 await browser.close(); server.close();

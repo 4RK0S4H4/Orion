@@ -35,6 +35,8 @@ main { overflow-x: clip; }
 
 /* ---------- the opening ---------- */
 .sx-cover { position: relative; display: grid; min-block-size: 100svh; color: var(--md-sys-color-on-surface); background: var(--md-sys-color-surface); overflow: clip; }
+/* a short phone keeps the picture's shape, so the words stay on its calm part instead of sliding onto the busy one */
+@media (max-width: 599px) { .sx-cover { min-block-size: max(100svh, 192vw); } }
 .sx-cover > picture, .sx-cover > .sx-pic { position: absolute; inset: 0; }
 .sx-cover > .sx-words { position: relative; align-self: end; display: grid; gap: var(--s4-space-4); justify-items: start; padding: var(--s4-space-16) var(--s4-site-margin) var(--s4-space-8); }
 .sx-cover > .sx-words[data-place="top"] { align-self: start; padding-block: calc(var(--s4-size-top-app-bar) + var(--s4-space-4)) 0; }
@@ -71,9 +73,10 @@ main { overflow-x: clip; }
 [data-reach="own"] body.bl-ground, [data-reach="own"] .bl-1 { --bl: var(--bl-a); }
 [data-reach="own"] .bl-2 { --bl: var(--bl-b); }
 [data-reach="own"] .bl-3 { --bl: var(--bl-c); }
+.bl-when > .s4-button { flex: none; }
 [data-site="blow"] .sx-poster { font-size: 34vw; line-height: .74; }
 [data-reach="own"] .sx-fit, [data-reach="voice"] .sx-fit { display: block; inline-size: max-content; white-space: nowrap; }
-.bl-open { position: relative; display: grid; grid-template-rows: auto 1fr auto; min-block-size: 100svh; padding: calc(var(--s4-size-top-app-bar) + var(--s4-space-6)) var(--s4-space-3) var(--s4-space-6); }
+.bl-open { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr auto; min-block-size: 100svh; padding: calc(var(--s4-size-top-app-bar) + var(--s4-space-6)) var(--s4-space-3) var(--s4-space-6); }
 .bl-open > .bl-horns { position: relative; margin: -12vw -6vw -8vw; z-index: 1; min-block-size: 72vw; }
 .bl-open > .bl-horns img { position: absolute; inset: 0; object-fit: contain; }
 .bl-open > .bl-when { position: relative; z-index: 2; display: flex; justify-content: space-between; align-items: end; gap: var(--s4-space-4); font-weight: 600; font-size: 17px; line-height: 23px; }
