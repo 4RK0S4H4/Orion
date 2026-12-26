@@ -44,6 +44,13 @@
   /* the pane last used says its name in the full color, the others in the quiet one */
   .s4-workspace > .s4-doc-tabs:not([data-s4-current]) > .s4-doc-tabs-list > .s4-doc-tab { color: var(--md-sys-color-on-surface-variant); --_weight: var(--md-sys-typescale-label-large-weight); }
 
+  /* the pane with the keyboard, seen at a glance: its tab is inverted, as an open row is (0143) */
+  .s4-workspace > .s4-doc-tabs[data-s4-current][data-s4-in] > .s4-doc-tabs-list > .s4-doc-tab:has(> .s4-doc-tab-label[aria-selected="true"]) { background: var(--md-sys-color-inverse-surface); color: var(--md-sys-color-inverse-on-surface); }
+  /* a name for the arrangement just saved, typed at the end of the pane's tabs */
+  .s4-workspace-name { position: relative; flex: 0 1 calc(var(--s4-space-16) * 3.5); min-inline-size: calc(var(--s4-space-16) * 2); order: 1; --s4-icon-size: var(--s4-space-4); }
+  .s4-workspace-name > .s4-icon { position: absolute; inset-inline-start: var(--s4-space-3); inset-block: 0; margin-block: auto; pointer-events: none; }
+  .s4-workspace-input { box-sizing: border-box; inline-size: 100%; min-block-size: var(--_h); margin: 0; padding: 0 var(--s4-space-3) 0 var(--s4-space-10); padding-inline: var(--s4-space-10) var(--s4-space-3); border: 0; border-radius: var(--md-sys-shape-corner-medium); background: var(--md-sys-color-surface-container-highest); color: var(--md-sys-color-on-surface); font: inherit; font-size: var(--md-sys-typescale-body-large-size); user-select: text; -webkit-user-select: text; }
+
   .s4-workspace > .s4-split-grip { display: flex; align-items: center; min-block-size: 0; }
   .s4-workspace > .s4-split-grip::before { position: static; margin: 0; }
   .s4-workspace > .s4-split-grip[aria-orientation="horizontal"] { cursor: row-resize; }

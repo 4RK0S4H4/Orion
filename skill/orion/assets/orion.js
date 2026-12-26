@@ -3874,7 +3874,7 @@ S4.register('nav-rail', '.s4-nav-rail', function (rail) {
       if (items) { items.focus(); if (document.activeElement === items) return; }
     }
     if (!region.matches(MAIN)) {
-      items = S4.util.all(region, 'a[href], button:not(:disabled), input:not(:disabled):not([type="hidden"]), select:not(:disabled), textarea:not(:disabled), summary, [tabindex="0"]').filter(function (x) { return x.getClientRects().length && !x.closest('[hidden], [inert]') && !S4.util.typable(x); });   /* never a field (decision 0049) */
+      items = S4.util.all(region, 'a[href], button:not(:disabled), input:not(:disabled):not([type="hidden"]), select:not(:disabled), textarea:not(:disabled), summary, [tabindex="0"]').filter(function (x) { return x !== region && x.getClientRects().length && !x.closest('[hidden], [inert]') && !S4.util.typable(x); });   /* never a field (decision 0049) */
       if (items[0]) { items[0].focus(); if (document.activeElement === items[0]) return; }
     }
     if (!region.hasAttribute('tabindex')) region.setAttribute('tabindex', '-1');
@@ -4331,8 +4331,9 @@ S4.register('nav-rail', '.s4-nav-rail', function (rail) {
    touched by a narrow window. Under 600 wide all of them are tabs of one pane.
    The panes never leave the page or get rebuilt: they are placed over the workspace, so scroll, selection and typed text stay.
    Dividers are the split's (.s4-split-grip), tabs the document tabs (.s4-doc-tabs).
+   With data-can-split a pane can be there twice: Split makes another with options.split.
    Everything is a command first (S4.commands: pane.split-right, pane.split-down, pane.next, pane.previous, pane.move-left …, pane.join,
-   pane.bigger, pane.smaller, pane.only, pane.bottom, pane.close, pane.reopen, pane.show.<name>, arrange.save, arrange.reset,
+   pane.bigger, pane.smaller, pane.only, pane.bottom, pane.close, pane.reopen, pane.show.<name>, arrange.save, arrange.rename, arrange.forget, arrange.reset,
    arrange.load.<name>), on the pane last used. S4.workspace.menu is their list for a menu bar's menu; it stays up to date. Dragging a tab does
    the same. F6 walks the panes in reading order.
    var w = S4.workspace(el, { arrangements: { Night: {…} }, split: function (name) { return a new pane element } });
@@ -4355,7 +4356,7 @@ S4.register('nav-rail', '.s4-nav-rail', function (rail) {
     w.start = first;
     w.kept = {}; try { w.kept = w.key && JSON.parse(localStorage.getItem('s4-workspace:' + w.key)) || {}; } catch (e) {}
     w.sets = Object.assign({}, w.kept.sets);
-    w.read(w.kept.last || first);
+    w.read(el._s4plan || w.kept.last || first); delete el._s4plan;
     if (w.root) { var top = leaves(w.root).sort(function (a, b) { return w.rank(a.a) - w.rank(b.a); })[0]; w.used[top.a] = 1; clock = clock || 1; }   /* until someone works in one, the most important is the current one */
     w.drop = S4.util.own(document.createElement('div')); w.drop.className = 's4-workspace-drop'; w.drop.hidden = true; el.append(w.drop);
   }
@@ -4410,15 +4411,18 @@ S4.register('nav-rail', '.s4-nav-rail', function (rail) {
       }
       if (side === 'in') { n.t.splice(index == null ? n.t.length : index, 0, id); n.a = id; return; }
       leaf = w.leaf([id]); if (!w.root) { w.root = leaf; return; }
-      n = n || w.root; if (n !== w.root) leaf.b = false;
-      var d = side === 'up' || side === 'down' ? 'column' : 'row', before = side === 'up' || (d === 'row' && (side === 'left') !== w.rtl()), up = parent(w.root, n);
-      if (!leaf.s) { if (n.s) leaf.s = n.s = n.s / 2; else leaf.w = n.w = (n.w || 1) / 2; }
-      if (n.d === d) { if (n.s === leaf.s) n.s *= 2; n.c.splice(before ? 0 : n.c.length, 0, leaf); return; }
-      if (!up || up.d !== d) {
-        var box = { d: d, c: [n], s: up ? n.s && !leaf.w ? n.s : n.s : 0, w: n.w, b: up && n.b }; if (leaf.w) { box.w = n.w * 2; } if (up) { n.b = false; up.c[up.c.indexOf(n)] = box; } else w.root = box;
-        n.s = n.w = leaf.w = 0; if (d === 'row' || !leaf.b) leaf.s = +p.dataset.size || 0; up = box;
+      var d = side === 'up' || side === 'down' ? 'column' : 'row', before = side === 'up' || (d === 'row' && (side === 'left') !== w.rtl()), all = !n, low = w.low(), i;
+      if (all) {   /* along the whole edge; the bottom stays under everything */
+        n = w.root; if (low && !leaf.b) { if (d === 'row') { if (n.c.length > 2) n.c = [{ d: 'column', c: n.c.filter(function (c) { return c !== low; }) }, low]; n = n.c[0]; } else if (!before) { n.c.splice(n.c.indexOf(low), 0, leaf); return; } }
+        if (n.d === d) { n.c.splice(before ? 0 : n.c.length, 0, leaf); return; }
+      } else leaf.b = false, leaf.s = 0;
+      var up = parent(w.root, n);
+      if (!all && up && up.d === d) {   /* beside a pane: it gives half of what it has */
+        if (n.s) leaf.s = n.s = n.s / 2; else leaf.w = n.w = (n.w || 1) / 2;
+        i = up.c.indexOf(n); up.c.splice(before ? i : i + 1, 0, leaf); return;
       }
-      up.c.splice(up.c.indexOf(n) + (before ? 0 : 1), 0, leaf);
+      var box = { d: d, c: before ? [leaf, n] : [n, leaf], s: n.s, w: n.w, b: !all && n.b }; if (up) up.c[up.c.indexOf(n)] = box; else w.root = box;
+      n.s = n.w = 0; n.b = false;
     },
     rtl: function () { return getComputedStyle(this.el).direction === 'rtl'; },
     /* ---------- what fits: a copy of the tree, in which the least important become tabs of their neighbour ---------- */
@@ -4430,7 +4434,7 @@ S4.register('nav-rail', '.s4-nav-rail', function (rail) {
     },
     imp: function (n) { var w = this; return Math.min.apply(0, leaves(n).map(function (l) { return Math.min.apply(0, l.t.map(function (id) { return w.rank(id); })); })); },
     fold: function (n, i) {   /* child i of a split becomes tabs of the more important of its neighbours */
-      var w = this, c = n.c[i], a = n.c[i - 1], b = n.c[i + 1], to = !a || (b && !b.k0 && w.imp(b) < w.imp(a)) ? b : a;
+      var w = this, c = n.c[i], a = n.c[i - 1], b = n.c[i + 1], to = !a || (b && w.imp(b) < w.imp(a)) ? b : a;
       var host = leaves(to).sort(function (x, y) { return w.imp(x) - w.imp(y); })[0], t = [].concat.apply([], leaves(c).map(function (l) { return l.t; }));
       host.a = [host.a].concat(leaves(c).map(function (l) { return l.a; })).reduce(function (x, y) { return (w.used[y] || 0) > (w.used[x] || 0) ? y : x; });
       host.t = to === a ? host.t.concat(t) : t.concat(host.t);
@@ -4439,7 +4443,7 @@ S4.register('nav-rail', '.s4-nav-rail', function (rail) {
     fit: function (W, H) {
       var w = this, n = shown(w.root), room = [W, H];
       if (w.one && w.at(w.one)) { var h = w.at(w.one).n; n = { t: h.t, a: h.a, k: h, o: h }; }
-      var phone = W < 600 * Math.max(1, w.em), m, x, list, go = function (n, axis) {
+      var phone = w.phone = W < 600 * Math.max(1, w.em), m, x, list, go = function (n, axis) {
         if (!n.c) return; var m = n.c.map(function (c) { return w.min(c)[axis]; }), top = Math.max.apply(0, m), along = (n.d === 'row') === !axis;
         n.c.forEach(function (c, i) { if (along) list.push({ n: n, i: i, c: c }); if (along || m[i] === top) go(c, axis); });
       };
@@ -4525,7 +4529,7 @@ S4.register('nav-rail', '.s4-nav-rail', function (rail) {
         l.t.forEach(function (id) { var t = w.tab(id, bar); if (t === at) at = at.nextSibling; else list.insertBefore(t, at); });
       });
       w.bars.forEach(function (bar, k) { if (!keep.has(k)) { w.bars.delete(k); bar.remove(); } });
-      ls.forEach(function (l) { S4.docTabs.select(w.pane.get(l.a)._s4tab); });
+      ls.forEach(function (l) { var t = w.pane.get(l.a)._s4tab; if (S4.docTabs.current(l.bar) !== t) S4.docTabs.select(t); });
       (function go(n) { if (!n.c) return; n.g = n.c.slice(1).map(function (c, i) { var g = w.grips[count] || (w.grips[count] = w.grip()); count++; g._s4at = [n, i]; g.setAttribute('aria-orientation', n.d === 'row' ? 'vertical' : 'horizontal'); g.setAttribute('aria-label', 'Resize ' + w.title(leaves(n.c[i])[0].a) + ' and ' + w.title(leaves(c)[0].a)); return g; }); n.c.forEach(go); })(view);
       w.grips.splice(count).forEach(function (g) { S4.util.release(g); g.remove(); });
       if (one = ls[0].bar.offsetHeight) w.barH = one;
@@ -4538,13 +4542,13 @@ S4.register('nav-rail', '.s4-nav-rail', function (rail) {
     values: function () { this.grips.forEach(function (g) { var n = g._s4at[0], i = g._s4at[1], a = n.z[i], v = Math.round(100 * a / (a + n.z[i + 1])); g.setAttribute('aria-valuenow', v); g.setAttribute('aria-valuetext', v + '%'); }); },
     mark: function () {
       var w = this, id = w.current(), a = document.activeElement;   /* what has the focus beside the panes is in one, for F6: its tabs, a divider */
-      leaves(w.view).forEach(function (l) { l.bar.toggleAttribute('data-s4-current', l.a === id); if (l.bar.contains(a)) a._s4in = w.pane.get(l.a); });
+      leaves(w.view).forEach(function (l) { l.bar.toggleAttribute('data-s4-current', l.a === id); l.bar.toggleAttribute('data-s4-in', l.bar.contains(a) || w.pane.get(l.a).contains(a)); if (l.bar.contains(a)) a._s4in = w.pane.get(l.a); });
       if (a._s4at) a._s4in = w.pane.get(leaves(a._s4at[0].c[a._s4at[1]])[0].a);
     },
     current: function () { return this.best(leaves(this.view).map(function (l) { return l.a; })); },
     touch: function (id) { this.used[id] = ++clock; var h = this.at(id); if (h) h.n.a = id; last = this; },
     tell: function (why, quiet) {
-      var w = this, a = w.arrangement(); if (w.key) try { localStorage.setItem('s4-workspace:' + w.key, JSON.stringify({ last: a, sets: w.sets })); } catch (e) {}
+      var w = this, a = w.arrangement(); if (!/^(save|load|rename|forget|show)$/.test(why)) w.name = ''; if (w.key) try { localStorage.setItem('s4-workspace:' + w.key, JSON.stringify({ last: a, sets: w.sets })); } catch (e) {}
       if (!quiet) S4.util.emit(w.el, 's4-arrange', { why: why, arrangement: a }); commands();
     },
     /* ---------- dividers ---------- */
@@ -4588,6 +4592,7 @@ S4.register('nav-rail', '.s4-nav-rail', function (rail) {
         if (from.t.length > 1) to = from; else { var g = w.group(id).k === from && w.beside(id, side); to = g ? g.k : null; if (!g && !parent(w.root, from)) return false; }
       }
       if (to === from && from.t.length === 1) return false;
+      if (side === 'in' && to !== from && w.group(id) && w.group(id).k === to) return false;   /* only folded into it for now: its own place stays */
       if (side === 'in' && to === from && index > from.t.indexOf(id)) index--;
       w.out(id); w.put(id, side, to, index); w.root = tidy(w.root); w.touch(id);
       w.change('move', id, w.title(id) + ' moved'); return true;
@@ -4629,16 +4634,25 @@ S4.register('nav-rail', '.s4-nav-rail', function (rail) {
     },
     add: function (el, at) { var w = this; el.classList.add('s4-workspace-pane'); if (el.parentNode !== w.el) w.el.append(el); S4.init(el); var id = w.know(el); if (w.at(id)) return id; w.gone.push({ id: id }); w.open(id, at); return id; },
     remove: function (id) { var w = this, p = w.pane.get(id); if (!p) return; if (w.at(id) && !w.close(id)) { p.dataset.closable = ''; if (!w.close(id)) return; } w.gone = w.gone.filter(function (g) { return g.id !== id; }); w.pane.delete(id); p.remove(); w.tell('remove'); },
-    split: function (id, side) { var w = this, made = w.make && w.make(id); if (made) return w.show(w.add(made, { beside: id, side: side })); return w.at(id).n.t.length > 1 && w.move(id, side); },
+    split: function (id, side) { var w = this, made = w.make && w.pane.get(id).hasAttribute('data-can-split') && w.make(id); if (made) return w.show(w.add(made, { beside: id, side: side })); return w.at(id).n.t.length > 1 && w.move(id, side); },
     panes: function () { var w = this, out = []; w.pane.forEach(function (p, id) { out.push({ id: id, title: w.title(id), element: p, open: !!w.at(id), shown: !p.hasAttribute('data-s4-away') }); }); return out; },
     /* ---------- arrangements by name ---------- */
     names: function () { return Object.keys(Object.assign({}, this.given, this.sets)); },
-    save: function (name) { var n = 1; if (!name) { while (this.names().indexOf(name = 'Arrangement ' + n) >= 0) n++; } this.sets[name] = this.arrangement(); this.name = name; this.tell('save'); return name; },
-    load: function (name) { var a = this.sets[name] || (this.given || {})[name]; if (!a) return false; this.arrange(a, 'load'); this.name = name; commands(); return true; },
-    rename: function (a, b) { if (!this.sets[a] || !b || this.names().indexOf(b) >= 0) return false; this.sets[b] = this.sets[a]; delete this.sets[a]; if (this.name === a) this.name = b; this.tell('rename'); return true; },
+    save: function (name) { var n = 1; if (!name) { while (this.names().indexOf(name = 'Arrangement ' + n) >= 0) n++; } this.sets[name] = this.arrangement(); this.name = name; known = known && ' '; this.tell('save'); return name; },
+    load: function (name) { var a = this.sets[name] || (this.given || {})[name]; if (!a) return false; this.name = name; this.arrange(a, 'load'); return true; },
+    rename: function (a, b) { if (!this.sets[a] || !b) return false; if (a !== b) { this.sets[b] = this.sets[a]; delete this.sets[a]; } if (this.name === a) this.name = b; this.tell('rename'); return true; },
     forget: function (name) { delete this.sets[name]; if (this.name === name) this.name = ''; this.tell('forget'); },
+    /* the name just given is a field above the current pane until Enter, Escape or a click elsewhere: the person asked for it with a key or a click, so the cursor is in it (0049) */
+    ask: function (name) {
+      var w = this, bar = w.group(w.current()).bar, a = document.activeElement, box = S4.util.own(document.createElement('div')), done; box.className = 's4-workspace-name';
+      box.innerHTML = '<input class="s4-workspace-input" aria-label="Arrangement Name" maxlength="40" autocomplete="off" enterkeyhint="done"><span class="s4-icon" data-icon="save"></span>'; bar.append(box); S4.init(box);
+      var i = box.firstChild; i.value = name; i.focus({ preventScroll: true }); i.select();
+      var end = function (keep) { if (done) return; done = true; var had = box.contains(document.activeElement), to = i.value.trim(); if (keep && to) w.rename(name, to); box.remove(); if (had) { if (a && a !== document.body && a.isConnected && a.getClientRects().length) a.focus({ preventScroll: true }); else w.land(); } if (keep) S4.util.say((keep && to || name) + ' saved'); };
+      i.addEventListener('keydown', function (e) { if (e.isComposing) return; e.stopPropagation(); if (e.key === 'Enter') { e.preventDefault(); end(true); } else if (e.key === 'Escape') { e.preventDefault(); end(false); } });
+      i.addEventListener('blur', function () { end(true); });
+    },
     arrange: function (data, why) {
-      var w = this, a = document.activeElement, in0 = w.el.contains(a); w.one = null; w.name = ''; w.read(data); w.pane.forEach(function (p, id) { if (!w.at(id)) { if (in0 && p.contains(a)) held(p); if (p._s4tab) p._s4tab.remove(); } });
+      var w = this, a = document.activeElement, in0 = w.el.contains(a); w.one = null; w.read(data); w.pane.forEach(function (p, id) { if (!w.at(id)) { if (in0 && p.contains(a)) held(p); if (p._s4tab) p._s4tab.remove(); } });
       w.draw(); if (in0 && (!a.isConnected || a.closest('[data-s4-away]') || document.activeElement === document.body)) w.land(); w.tell(why || 'arrange');
     },
     reset: function () { this.arrange(this.start, 'reset'); }
@@ -4672,14 +4686,16 @@ S4.register('nav-rail', '.s4-nav-rail', function (rail) {
   function on(fn) { return function () { var w = use(); return !!w && !!w.view && fn(w, w.current()); }; }
   function cmd(id, label, run, can, more) { return Object.assign({ id: id, label: label, group: 'Panes', run: function (ctx) { var w = use(); if (w) run(w, w.current(), ctx); }, enabled: on(can || function () { return true; }) }, more); }
   function many(w) { return leaves(w.view).length > 1; }
+  function stacked(w, id) { return !w.phone && w.at(id).n.t.length > 1; }
+  function mine(w) { return !!w.sets[w.name]; }
   function step(d) { return function (w, id) { var l = leaves(w.view), i = l.indexOf(w.group(id)); later(function () { w.show(l[(i + d + l.length) % l.length].a); }); }; }
   function later(fn) { setTimeout(fn); }   /* a menu gives the focus back first */
   var known = '';
   function commands() {
     var w = use(); if (!w) return; var list = [], shows = [], loads = [], moves = [];
-    ['Right', 'Down'].forEach(function (s) { list.push(cmd('pane.split-' + s.toLowerCase(), 'Split ' + s, function (w, id) { w.split(id, s.toLowerCase()); }, function (w, id) { return !!w.make || w.at(id).n.t.length > 1; }, { shortcut: s === 'Down' ? 'mod+shift+\\' : 'mod+\\', keywords: 'pane editor' })); });
+    ['Right', 'Down'].forEach(function (s) { list.push(cmd('pane.split-' + s.toLowerCase(), 'Split ' + s, function (w, id) { w.split(id, s.toLowerCase()); }, function (w, id) { return stacked(w, id) || !w.phone && !!w.make && w.pane.get(id).hasAttribute('data-can-split'); }, { shortcut: s === 'Down' ? 'mod+shift+\\' : 'mod+\\', keywords: 'pane editor' })); });
     list.push(cmd('pane.next', 'Go to Next Pane', step(1), many), cmd('pane.previous', 'Go to Previous Pane', step(-1), many));
-    ['Left', 'Right', 'Up', 'Down'].forEach(function (s) { moves.push('pane.move-' + s.toLowerCase()); list.push(cmd('pane.move-' + s.toLowerCase(), 'Move Pane ' + s, function (w, id) { w.move(id, s.toLowerCase()); }, function (w, id) { return many(w) || w.at(id).n.t.length > 1; })); });
+    ['Left', 'Right', 'Up', 'Down'].forEach(function (s) { moves.push('pane.move-' + s.toLowerCase()); list.push(cmd('pane.move-' + s.toLowerCase(), 'Move Pane ' + s, function (w, id) { w.move(id, s.toLowerCase()); }, function (w, id) { return many(w) || stacked(w, id); })); });
     list.push(cmd('pane.join', 'Move Into Next Pane', function (w, id) { var l = leaves(w.view), g = l[(l.indexOf(w.group(id)) + 1) % l.length]; w.move(id, 'in', g.a); }, many, { keywords: 'tab stack join' }),
       cmd('pane.bigger', 'Make Pane Bigger', function (w, id) { w.resize(id, 64); }, many), cmd('pane.smaller', 'Make Pane Smaller', function (w, id) { w.resize(id, -64); }, many),
       cmd('pane.only', 'Show Only This Pane', function (w, id) { w.only(id); }, function (w) { return !!w.one || many(w); }, { type: 'check', checked: on(function (w) { return !!w.one; }) }),
@@ -4690,12 +4706,14 @@ S4.register('nav-rail', '.s4-nav-rail', function (rail) {
       shows.push('pane.show.' + id); list.push(cmd('pane.show.' + id, w.title(id), function (w, now, ctx) { if (w.at(id) && ctx && ctx.source && ctx.source.closest && ctx.source.closest('.s4-menu')) w.close(id); else later(function () { w.show(id); }); }, function (w) { return w.pane.has(id); }, { type: 'check', icon: p.dataset.tabIcon, checked: on(function (w) { return !!w.at(id); }), paletteLabel: function () { return (w.at(id) ? 'Go to ' : 'Open ') + w.title(id); } }));
     });
     w.names().forEach(function (n) { loads.push('arrange.load.' + n); list.push(cmd('arrange.load.' + n, n, function (w) { w.load(n); }, null, { type: 'radio', group: 'Arrangements', checked: on(function (w) { return w.name === n; }), paletteLabel: 'Arrange: ' + n, keywords: 'layout workspace' })); });
-    list.push(cmd('arrange.save', 'Save Arrangement', function (w) { var n = w.save(); S4.snackbar(n + ' saved'); }, null, { group: 'Arrangements', keywords: 'layout workspace' }), cmd('arrange.reset', 'Reset Arrangement', function (w) { w.reset(); }, null, { group: 'Arrangements', keywords: 'layout workspace' }));
+    list.push(cmd('arrange.save', 'Save Arrangement', function (w) { var n = w.save(); later(function () { w.ask(n); }); }, null, { group: 'Arrangements', keywords: 'layout workspace' }),
+      cmd('arrange.rename', 'Rename Arrangement', function (w) { var n = w.name; later(function () { w.ask(n); }); }, mine, { group: 'Arrangements' }),
+      cmd('arrange.forget', 'Delete Arrangement', function (w) { var n = w.name, was = w.sets[n]; w.forget(n); S4.snackbar({ text: n + ' deleted', action: 'Undo', onAction: function () { w.sets[n] = was; w.name = n; w.tell('save'); } }); }, mine, { group: 'Arrangements' }), cmd('arrange.reset', 'Reset Arrangement', function (w) { w.reset(); }, null, { group: 'Arrangements', keywords: 'layout workspace' }));
     var now = list.map(function (c) { return c.id + c.label; }).join(); if (now === known) { S4.commands.refresh(); return; }
     if (known) S4.commands.list().forEach(function (c) { if (/^(pane\.show|arrange\.load)\./.test(c.id) && now.indexOf(c.id) < 0) S4.commands.remove(c.id); }); known = now;
     var acts = ['pane.split-right', 'pane.split-down', '-', { label: 'Move Pane', items: moves.concat('pane.join') }, 'pane.bigger', 'pane.smaller', 'pane.only', '-', 'pane.close'];
     menu.splice(0, menu.length, { label: 'Panes', items: shows }, 'pane.bottom', '-');
-    menu.push.apply(menu, acts.concat('pane.reopen', '-', 'pane.next', 'pane.previous', '-', { label: 'Arrangements', items: loads.concat(loads.length ? '-' : [], 'arrange.save', 'arrange.reset') }));
+    menu.push.apply(menu, acts.concat('pane.reopen', '-', 'pane.next', 'pane.previous', '-', { label: 'Arrangements', items: loads.concat(loads.length ? '-' : [], 'arrange.save', 'arrange.rename', 'arrange.forget', '-', 'arrange.reset') }));
     S4.commands.add(list); S4.commands.menu('s4-pane-menu', acts);
   }
 
@@ -4741,6 +4759,7 @@ S4.register('nav-rail', '.s4-nav-rail', function (rail) {
     w.draw(); commands();
     S4.util.hold(new ResizeObserver(function () { if (el.clientWidth + ',' + el.clientHeight !== w.was) { w.was = el.clientWidth + ',' + el.clientHeight; w.draw(); S4.commands.refresh(); } }), signal).observe(el); w.was = el.clientWidth + ',' + el.clientHeight;
     var here = function (e) { var p = e.target.closest && e.target.closest(PANE + ', .s4-doc-tabs'), id; if (w.busy) return; if (!p || p.parentNode !== el) { w.mark(); return; } id = p.dataset.pane || (leaves(w.view).filter(function (l) { return l.bar === p; })[0] || {}).a; if (id && w.at(id) && (last !== w || w.current() !== id)) { w.touch(id); S4.commands.refresh(); } w.mark(); };
+    el.addEventListener('focusout', function (e) { if (!el.contains(e.relatedTarget)) w.bars.forEach(function (b) { b.removeAttribute('data-s4-in'); }); }, on);
     el.addEventListener('focusin', here, on); el.addEventListener('pointerdown', here, on);
     el.addEventListener('contextmenu', function (e) { var t = e.target.closest('.s4-doc-tab'); if (t && t.closest('.s4-doc-tabs').parentNode === el) S4.docTabs.select(t); }, { signal: signal, capture: true });
     el.addEventListener('pointerdown', function (e) {
@@ -4751,7 +4770,11 @@ S4.register('nav-rail', '.s4-nav-rail', function (rail) {
       var pre = function (ev) { if (Math.abs(ev.clientX - sx) + Math.abs(ev.clientY - sy) < 7) return; off(); if (armed) drag(w, id, ev); };
       window.addEventListener('pointermove', pre, true); window.addEventListener('pointerup', off, true); window.addEventListener('pointercancel', off, true); window.addEventListener('touchmove', stop, { capture: true, passive: false }); document.addEventListener('s4-context', off);
     }, on);
-    return function () { all.delete(el); el._s4workspace = w; };
+    return function () {   /* S4.destroy: the panes stand side by side as they were written, and what was arranged waits for S4.init */
+      all.delete(el); if (last === w) last = null; el._s4plan = w.arrangement(); el.removeAttribute('data-s4-placed');
+      w.bars.forEach(function (b) { b.remove(); }); w.grips.forEach(function (g) { g.remove(); }); w.drop.remove();
+      w.pane.forEach(function (p) { delete p._s4tab; delete p._s4box; p.removeAttribute('data-s4-away'); p.style.cssText = ''; });
+    };
   });
 })();
 

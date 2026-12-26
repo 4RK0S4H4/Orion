@@ -472,7 +472,9 @@
     "s4-doc-tab-label",
     "s4-workspace",
     "s4-workspace-drop",
+    "s4-workspace-input",
     "s4-workspace-more",
+    "s4-workspace-name",
     "s4-workspace-pane"
    ],
    "attrs": [

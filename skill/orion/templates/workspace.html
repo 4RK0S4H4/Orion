@@ -64,7 +64,7 @@
         <section class="s4-workspace-pane" data-pane="plan" aria-label="Plan" data-tab-icon="list-numbered" data-priority="2" data-min="240 200" data-size="300">
           <ul class="s4-list pg-plan" id="plan" role="listbox" aria-label="Tonight’s Targets"></ul>
         </section>
-        <section class="s4-workspace-pane" data-pane="frame" aria-label="Last Frame" data-tab-icon="image" data-priority="1" data-min="360 280" data-closable="false"><div class="pg-frame" data-frame></div></section>
+        <section class="s4-workspace-pane" data-pane="frame" aria-label="Last Frame" data-tab-icon="image" data-priority="1" data-min="360 280" data-closable="false" data-can-split><div class="pg-frame" data-frame></div></section>
         <section class="s4-workspace-pane" data-pane="sky" aria-label="Sky" data-tab-icon="cloud" data-priority="4" data-min="220 160">
           <div class="pg-sheet">
             <div class="s4-stat"><span class="s4-stat-label">Seeing</span><span class="s4-stat-value"><span id="seeing">1.4</span>″</span><span class="s4-stat-meta"><span class="s4-spark" id="seeing-line" data-values="2.1,1.9,1.9,1.7,1.6,1.7,1.5,1.4" aria-label="Seeing, last eight frames"></span></span></div>
@@ -126,11 +126,11 @@ function frame(box, t) {
 }
 function show(t) {
   now = t; document.querySelectorAll('[data-frame]').forEach(function (b) { if (!b.dataset.frame) frame(b, t); });
-  $('plan').querySelectorAll('.s4-list-item').forEach(function (r) { r.setAttribute('aria-selected', String(r.dataset.value === t.id)); });
+  $('plan').querySelectorAll('.s4-list-item').forEach(function (r) { var on = r.dataset.value === t.id; r.setAttribute('aria-selected', String(on)); r.tabIndex = on ? 0 : -1; });
   $('notes-label').textContent = 'Notes on ' + t.name; $('notes').value = t.note; $('sb-target').textContent = t.name + ', ' + t.done + ' of ' + t.of; S4.commands.refresh();
 }
 function count(t) { return t.done === t.of ? 'Done' : t.done ? t.done + ' of ' + t.of : t.of + ' frames'; }
-$('plan').innerHTML = PLAN.map(function (t) { return '<li role="presentation"><div class="s4-list-item" role="option" tabindex="-1" data-value="' + t.id + '"><span class="s4-list-content"><span class="s4-list-headline">' + esc(t.name) + '</span><span class="s4-list-supporting"><span class="pg-time">' + t.at + '</span> · <span data-count>' + count(t) + '</span></span></span></div></li>'; }).join('');
+$('plan').innerHTML = PLAN.map(function (t) { return '<li role="presentation"><div class="s4-list-item" role="option" data-split-open aria-selected="' + (t === now) + '" data-value="' + t.id + '"><span class="s4-list-content"><span class="s4-list-headline">' + esc(t.name) + '</span><span class="s4-list-supporting"><span class="pg-time">' + t.at + '</span> · <span data-count>' + count(t) + '</span></span></span></div></li>'; }).join('');
 $('plan').addEventListener('s4-change', function () { var r = $('plan').querySelector('[aria-selected="true"]'); if (r) show(PLAN.filter(function (t) { return t.id === r.dataset.value; })[0]); });
 $('notes').addEventListener('input', function () { now.note = this.value; });
 function log(at, text) { var d = document.createElement('div'), end = $('log').closest('.s4-workspace-pane'), low = end.scrollHeight - end.scrollTop - end.clientHeight < 32; d.innerHTML = '<time>' + at + '</time><span>' + esc(text) + '</span>'; $('log').append(d); if (low) end.scrollTop = end.scrollHeight; }
@@ -149,7 +149,6 @@ S4.commands.menu('perigee', [{ label: 'Telescope', items: ['scope.expose', 'scop
 var pinned = 0;
 S4.workspace($('desk'), {
   split: function (name) {
-    if (!/^frame/.test(name)) return null;
     var p = document.createElement('section'), t = now; p.dataset.pane = 'frame-' + (++pinned); p.dataset.priority = 2; p.dataset.min = '320 240'; p.dataset.tabIcon = 'pin'; p.setAttribute('aria-label', t.name); p.innerHTML = '<div class="pg-frame" data-frame="kept"></div>'; frame(p.firstChild, t); return p;
   },
   arrangements: {

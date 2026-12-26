@@ -140,7 +140,7 @@
     /* the row open beside its details is inverted, dark in light mode and light in the dark (decision 0143), and what is in it
        with it: the rows' solid pick (--_pick and --_pick-on, as on glass, 0125) and the roles its parts read. Rows that are only
        picked keep the quieter neutral */
-    .s4-split [data-split-open]:is([aria-selected="true"], [aria-current]:not([aria-current="false"])) {
+    :is(.s4-split, .s4-workspace) [data-split-open]:is([aria-selected="true"], [aria-current]:not([aria-current="false"])) {
       --_pick: var(--md-sys-color-inverse-surface);
       --_pick-on: var(--md-sys-color-surface-container-lowest);   /* the page's white or black: a seed's inverse-on-surface is a mid gray */
       --_step: color-mix(in srgb, var(--_pick-on) 16%, var(--_pick));

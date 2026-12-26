@@ -231,7 +231,7 @@
       if (items) { items.focus(); if (document.activeElement === items) return; }
     }
     if (!region.matches(MAIN)) {
-      items = S4.util.all(region, 'a[href], button:not(:disabled), input:not(:disabled):not([type="hidden"]), select:not(:disabled), textarea:not(:disabled), summary, [tabindex="0"]').filter(function (x) { return x.getClientRects().length && !x.closest('[hidden], [inert]') && !S4.util.typable(x); });   /* never a field (decision 0049) */
+      items = S4.util.all(region, 'a[href], button:not(:disabled), input:not(:disabled):not([type="hidden"]), select:not(:disabled), textarea:not(:disabled), summary, [tabindex="0"]').filter(function (x) { return x !== region && x.getClientRects().length && !x.closest('[hidden], [inert]') && !S4.util.typable(x); });   /* never a field (decision 0049) */
       if (items[0]) { items[0].focus(); if (document.activeElement === items[0]) return; }
     }
     if (!region.hasAttribute('tabindex')) region.setAttribute('tabindex', '-1');
