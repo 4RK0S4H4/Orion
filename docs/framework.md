@@ -59,6 +59,7 @@ touch laptop keeps touch sizes in a wide layout, a narrow desktop window keeps p
 | A website (marketing, studio, portfolio, docs) | `landing.html` or `site.html` | sections from `components/site/`; posts open `article.html` |
 | Settings for any of the above | `settings.html` | — |
 | A desktop app | `desktop-app.html` | the views of whichever template fits its content |
+| A room of panes kept in view all day (control, dispatch, monitoring, an editor) | `workspace.html` | a rail only if the app has other views |
 
 **An existing app with its own framework** (React, Vue, Svelte: the framework owns the DOM and no orion.js loads) moves
 to Orion in steps, and each step is first class:
@@ -96,7 +97,7 @@ sets by its long name does nothing there; the upgrade points at each place (`3.0
 - **ARIA state** as the styling hook: `aria-pressed`, `aria-selected`, `aria-current`, `aria-expanded`, `aria-checked`.
 - **Tokens**: every `--md-sys-*` and `--s4-*` custom property in `tokens/tokens.css` (not `--_*`). `--md-sys-*` is a historical token namespace: Orion's own roles and scales keep those names so apps never break; renaming it would be a breaking change under decision 0075.
 - **Public knobs**: `--s4-content-max`, `--s4-gap`, `--s4-min`, `--s4-split-list`, `--s4-split-support`, `--s4-stat-min`,
-  `--s4-pane-padding`, `--s4-app-inset-bottom` (read only), `--s4-scrollbar-clear` (how far a scrollbar's track stays from a rounded scroller's ends, decision 0134), `--s4-nav-rail-expanded-width`, `--s4-inspector-width`, `--s4-tree-guides`,
+  `--s4-pane-padding`, `--s4-workspace-pad`, `--s4-app-inset-bottom` (read only), `--s4-scrollbar-clear` (how far a scrollbar's track stays from a rounded scroller's ends, decision 0134), `--s4-nav-rail-expanded-width`, `--s4-inspector-width`, `--s4-tree-guides`,
   `--s4-series-2` … `--s4-series-6` (a chart's series colors in the charts pack; the color kit writes them for a seed, decision 0118),
   `--s4-series-quiet-2` … `--s4-series-quiet-6` (the charts pack's palette with no seed, generated tokens; read them, set `--s4-series-N` to change a chart's colors).
 - **JavaScript**: `S4.theme(…)`, `S4.theme(options, element)` (a scoped theme), `S4.theme.restore(key, defaults)`, `S4.theme.audit()`, `S4.theme.dials/keys`, `S4.theme.fromImage(source, opts)` (imagecolor pack, decision 0108), `S4.transition.energy(el)`, `S4.snackbar(…)`, `S4.app.go(app, view)`,
@@ -104,9 +105,9 @@ sets by its long name does nothing there; the upgrade points at each place (`3.0
   `S4.init(scope)`, `S4.destroy(el)`, `S4.start()` (with `<html data-s4-start="manual">`), `S4.register(name, selector, init)` (and the older `S4.register(name, init(scope))`), `S4.ready` (a promise: every component is set up, decision 0133), `S4.util.css/emit/copy/release/land/onLayoutChange/measure/live/once/follow/own/inkCopies/say/multiselect`, `S4.desktop.platform/format/matches/inspector/regions`,
   `S4.commands.add/remove/run/get/list/enabled/checked/menu/refresh/native/accelerator`, `S4.menubar.render/focus`,
   `S4.docTabs.add/select/close/reopen/move/modified/tabs/current`, `S4.tree.render/load/select/open/rename/selected/cut/paste/reveal/focus`,
-  `S4.menu.open/close` (with submenus: `data-submenu`), `S4.palette.*`, `S4.undo`, `S4.undo.add/redo/clear/holds/on/can/canRedo`, `S4.cells.parse` (decision 0146).
+  `S4.menu.open/close` (with submenus: `data-submenu`), `S4.palette.*`, `S4.undo`, `S4.undo.add/redo/clear/holds/on/can/canRedo`, `S4.cells.parse` (decision 0146), `S4.workspace(el, options)`, `S4.workspace.menu` (decision 0147), `S4.desktop.enter`.
   A table's own methods, options and events are in one list, [`components/table/README.md`](../components/table/README.md#every-method-option-and-event), held against the code.
-- **Events** (bubbling `CustomEvent`s): `s4-change`, `s4-select`, `s4-toggle`, `s4-open`, `s4-close`, `s4-theme`, `s4-context`, `s4-window`, `s4-command`, `s4-commands`, `s4-reorder`, `s4-resize`, `s4-rename`, `s4-move`, `s4-copy` (the code block's Copy and the copy pack, decision 0099), `s4-undo` (`type`: `add`, `undo`, `redo`, `clear`; decision 0146).
+- **Events** (bubbling `CustomEvent`s): `s4-change`, `s4-select`, `s4-toggle`, `s4-open`, `s4-close`, `s4-theme`, `s4-context`, `s4-window`, `s4-command`, `s4-commands`, `s4-reorder`, `s4-resize`, `s4-rename`, `s4-move`, `s4-copy` (the code block's Copy and the copy pack, decision 0099), `s4-undo` (`type`: `add`, `undo`, `redo`, `clear`; decision 0146), `s4-arrange` (a workspace changed; decision 0147).
 - **Icon names** in `components/icons/names.json`.
 - **The version** (decision 0075): `S4.version`, the bundle banners and the app's `<meta name="orion" content="…">` stamp,
   all from `package.json`; the shipped file names and pack names. `components/api.json` is this list as built

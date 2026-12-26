@@ -4495,6 +4495,10 @@ S4.register('nav-rail', '.s4-nav-rail', function (rail) {
       w.el.append(bar); S4.init(bar); bar.firstChild.removeAttribute('data-reorder');   /* a tab is dragged to other panes too: the workspace's own drag */
       bar.addEventListener('s4-change', function (e) { var id = e.detail.panel && e.detail.panel.dataset.pane; if (e.target === bar && id && !w.busy) { w.touch(id); w.draw(); w.tell('show'); } });
       bar.addEventListener('s4-close', function (e) { if (e.target !== bar) return; e.preventDefault(); w.close(e.detail.panel.dataset.pane); });
+      bar.addEventListener('keydown', function (e) {   /* the document tabs' own keys for moving a tab, on the arrangement */
+        if (!(e.key === 'PageUp' || e.key === 'PageDown') || !e.shiftKey || !(e.ctrlKey || e.metaKey)) return; e.preventDefault(); e.stopPropagation();
+        var id = w.current(), h = w.at(id), i = h.n.t.indexOf(id), to = i + (e.key === 'PageUp' ? -1 : 1); if (to >= 0 && to < h.n.t.length) { h.n.t.splice(to, 0, h.n.t.splice(i, 1)[0]); w.draw(); w.tell('move'); }
+      }, true);
       w.bars.set(n.k, bar);
       return bar;
     },
@@ -4696,7 +4700,7 @@ S4.register('nav-rail', '.s4-nav-rail', function (rail) {
     ['Right', 'Down'].forEach(function (s) { list.push(cmd('pane.split-' + s.toLowerCase(), 'Split ' + s, function (w, id) { w.split(id, s.toLowerCase()); }, function (w, id) { return stacked(w, id) || !w.phone && !!w.make && w.pane.get(id).hasAttribute('data-can-split'); }, { shortcut: s === 'Down' ? 'mod+shift+\\' : 'mod+\\', keywords: 'pane editor' })); });
     list.push(cmd('pane.next', 'Go to Next Pane', step(1), many), cmd('pane.previous', 'Go to Previous Pane', step(-1), many));
     ['Left', 'Right', 'Up', 'Down'].forEach(function (s) { moves.push('pane.move-' + s.toLowerCase()); list.push(cmd('pane.move-' + s.toLowerCase(), 'Move Pane ' + s, function (w, id) { w.move(id, s.toLowerCase()); }, function (w, id) { return many(w) || stacked(w, id); })); });
-    list.push(cmd('pane.join', 'Move Into Next Pane', function (w, id) { var l = leaves(w.view), g = l[(l.indexOf(w.group(id)) + 1) % l.length]; w.move(id, 'in', g.a); }, many, { keywords: 'tab stack join' }),
+    list.push(cmd('pane.join', 'Move into Next Pane', function (w, id) { var l = leaves(w.view), g = l[(l.indexOf(w.group(id)) + 1) % l.length]; w.move(id, 'in', g.a); }, many, { keywords: 'tab stack join' }),
       cmd('pane.bigger', 'Make Pane Bigger', function (w, id) { w.resize(id, 64); }, many), cmd('pane.smaller', 'Make Pane Smaller', function (w, id) { w.resize(id, -64); }, many),
       cmd('pane.only', 'Show Only This Pane', function (w, id) { w.only(id); }, function (w) { return !!w.one || many(w); }, { type: 'check', checked: on(function (w) { return !!w.one; }) }),
       cmd('pane.bottom', 'Bottom Pane', function (w) { w.bottom(); }, function (w) { var some = !!w.low(); w.pane.forEach(function (p) { some = some || p.dataset.place === 'bottom'; }); return some; }, { type: 'check', shortcut: 'mod+j', checked: on(function (w) { return !!w.low() && !w.low().x; }), paletteLabel: function () { var b = use() && use().low(); return b && !b.x ? 'Hide Bottom Pane' : 'Show Bottom Pane'; } }),
@@ -4709,12 +4713,12 @@ S4.register('nav-rail', '.s4-nav-rail', function (rail) {
     list.push(cmd('arrange.save', 'Save Arrangement', function (w) { var n = w.save(); later(function () { w.ask(n); }); }, null, { group: 'Arrangements', keywords: 'layout workspace' }),
       cmd('arrange.rename', 'Rename Arrangement', function (w) { var n = w.name; later(function () { w.ask(n); }); }, mine, { group: 'Arrangements' }),
       cmd('arrange.forget', 'Delete Arrangement', function (w) { var n = w.name, was = w.sets[n]; w.forget(n); S4.snackbar({ text: n + ' deleted', action: 'Undo', onAction: function () { w.sets[n] = was; w.name = n; w.tell('save'); } }); }, mine, { group: 'Arrangements' }), cmd('arrange.reset', 'Reset Arrangement', function (w) { w.reset(); }, null, { group: 'Arrangements', keywords: 'layout workspace' }));
-    var now = list.map(function (c) { return c.id + c.label; }).join(); if (now === known) { S4.commands.refresh(); return; }
+    var now = w.phone + list.map(function (c) { return c.id + c.label; }).join(); if (now === known) { S4.commands.refresh(); return; }
     if (known) S4.commands.list().forEach(function (c) { if (/^(pane\.show|arrange\.load)\./.test(c.id) && now.indexOf(c.id) < 0) S4.commands.remove(c.id); }); known = now;
     var acts = ['pane.split-right', 'pane.split-down', '-', { label: 'Move Pane', items: moves.concat('pane.join') }, 'pane.bigger', 'pane.smaller', 'pane.only', '-', 'pane.close'];
     menu.splice(0, menu.length, { label: 'Panes', items: shows }, 'pane.bottom', '-');
     menu.push.apply(menu, acts.concat('pane.reopen', '-', 'pane.next', 'pane.previous', '-', { label: 'Arrangements', items: loads.concat(loads.length ? '-' : [], 'arrange.save', 'arrange.rename', 'arrange.forget', '-', 'arrange.reset') }));
-    S4.commands.add(list); S4.commands.menu('s4-pane-menu', acts);
+    S4.commands.add(list); S4.commands.menu('s4-pane-menu', w.phone ? shows.concat('-', 'pane.close') : acts);   /* one pane at a time: which, and no more */
   }
 
   /* ---------- a tab dragged: onto a pane's edge (beside it), its middle or its tabs (one of them), the workspace's own edge (along all of it) ---------- */
@@ -4723,8 +4727,8 @@ S4.register('nav-rail', '.s4-nav-rail', function (rail) {
     function at(ev) {
       var x = ev.clientX - box.left, y = ev.clientY - box.top; if (rtl) x = box.width - x; now = null;
       if (x < 0 || y < 0 || x > box.width || y > box.height) return show();
-      var edge = x < 12 ? 'left' : x > box.width - 12 ? 'right' : y > box.height - 12 ? 'down' : '', W = box.width, H = box.height;
-      if (edge && many(w) && !leaves(w.view).some(function (l) { var r = l.r; return x >= r[0] && x <= r[0] + r[2] && y >= r[1] && y < r[1] + w.barH; })) { now = { side: phys(edge), to: null, r: edge === 'down' ? [0, H * 0.7, W, H * 0.3] : [edge === 'left' ? 0 : W * 0.7, 0, W * 0.3, H] }; return show(); }
+      var low = w.low(), edge = x < 12 ? 'left' : x > box.width - 12 ? 'right' : y > box.height - 12 ? 'down' : '', W = box.width, under = low && leaves(w.view).filter(function (l) { return leaves(low).indexOf(l.k) >= 0; })[0], floor = under ? under.r[1] - GAP : box.height;   /* the bottom pane stays under it */
+      if (edge && many(w) && !leaves(w.view).some(function (l) { var r = l.r; return x >= r[0] && x <= r[0] + r[2] && y >= r[1] && y < r[1] + w.barH; })) { now = { side: phys(edge), to: null, r: edge === 'down' ? [0, floor * 0.7, W, floor * 0.3] : [edge === 'left' ? 0 : W * 0.7, 0, W * 0.3, floor] }; return show(); }
       leaves(w.view).forEach(function (l) {
         var r = l.r, a = (x - r[0]) / r[2], b = (y - r[1]) / r[3]; if (a < 0 || b < 0 || a > 1 || b > 1) return;
         if (y - r[1] < w.barH) { var i = 0; l.t.forEach(function (t) { var q = w.pane.get(t)._s4tab.getBoundingClientRect(); if (rtl ? ev.clientX < q.left + q.width / 2 : ev.clientX > q.left + q.width / 2) i++; }); now = { side: 'in', to: l, i: i, r: [r[0], r[1], r[2], w.barH] }; return; }
@@ -4757,7 +4761,7 @@ S4.register('nav-rail', '.s4-nav-rail', function (rail) {
   S4.register('workspace', '.s4-workspace', function (el, signal) {
     var w = all.get(el) || new Workspace(el), on = { signal: signal }; all.set(el, w); if (!w.pane.size) return;
     w.draw(); commands();
-    S4.util.hold(new ResizeObserver(function () { if (el.clientWidth + ',' + el.clientHeight !== w.was) { w.was = el.clientWidth + ',' + el.clientHeight; w.draw(); S4.commands.refresh(); } }), signal).observe(el); w.was = el.clientWidth + ',' + el.clientHeight;
+    S4.util.hold(new ResizeObserver(function () { if (el.clientWidth + ',' + el.clientHeight !== w.was) { w.was = el.clientWidth + ',' + el.clientHeight; w.draw(); commands(); } }), signal).observe(el); w.was = el.clientWidth + ',' + el.clientHeight;
     var here = function (e) { var p = e.target.closest && e.target.closest(PANE + ', .s4-doc-tabs'), id; if (w.busy) return; if (!p || p.parentNode !== el) { w.mark(); return; } id = p.dataset.pane || (leaves(w.view).filter(function (l) { return l.bar === p; })[0] || {}).a; if (id && w.at(id) && (last !== w || w.current() !== id)) { w.touch(id); S4.commands.refresh(); } w.mark(); };
     el.addEventListener('focusout', function (e) { if (!el.contains(e.relatedTarget)) w.bars.forEach(function (b) { b.removeAttribute('data-s4-in'); }); }, on);
     el.addEventListener('focusin', here, on); el.addEventListener('pointerdown', here, on);

@@ -8,6 +8,8 @@ Activity, Settings) and belong to the navigation family (decision 0059): they ne
 does not change. Document tabs are made and closed by the person, as many as they like, and can be reordered. If the
 set of tabs is fixed by the app, use content tabs.
 
+Parts of one job that people look at together and arrange side by side are a [workspace](../workspace/), which uses these tabs.
+
 ```html
 <div class="s4-doc-tabs">
   <div class="s4-doc-tabs-list" aria-label="Open Files">

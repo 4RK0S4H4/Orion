@@ -232,6 +232,7 @@ jobs:
       - run: npm run test:network   # one fetch per file, transfers inside the budgets (issue 107)
       - run: npm run test:copy      # copy boxes, TSV and HTML, tables that copy and that do not (decision 0099)
       - run: npm run test:table     # the working table: cells, undo, paste, fill, dense and fitting columns, 5,000 rows by a count (decision 0146)
+      - run: npm run test:workspace # several panes in one window: folding, commands, drags, arrangements, a phone (decision 0147)
       - run: npm run test:chip      # the scrolling chip row: fade, keyboard, right-to-left, every chip behaviour (decision 0104)
       - run: npm run test:group     # a button group's labels change under the pill, frame by frame, and every group behaviour (decision 0112)
       - run: npm run test:navlabels # the nav highlight: labels change under it, its focus ring painted over it, its icon in the label's color (decisions 0114, 0124)
@@ -264,6 +265,7 @@ jobs:
           browser: ${{ matrix.browser }}
       - run: npm run test:lifecycle -- --browser=${{ matrix.browser }}
       - run: npm run test:table -- --browser=${{ matrix.browser }} --only=1,2,3,4,9,10,14   # cells, refusals, undo, the palette and the clipboard's keys (decision 0146)
+      - run: npm run test:workspace -- --browser=${{ matrix.browser }} --only=1,2,3,4,7,8,9,12   # folding, commands, focus, what a pane holds, arrangements (decision 0147)
 
   # Interaction speed (round 117, issue 24): input to next paint, long tasks, layouts and forced layouts per interaction, at 390
   # wide with a 4x and a 6x slower CPU and at 1280; the tables are in the log. It fails an interaction over its budget

@@ -8,6 +8,16 @@ All notable changes to Orion are recorded here. The format follows [Keep a Chang
 
 ## [Unreleased]
 
+### A room of panes (round 157, decision 0147)
+
+- **`.s4-workspace`, a new component and pack**: several panes in one window, in rows and columns, that people split, move, resize and close. What no longer fits becomes a tab of its neighbour, never a sliver, and comes back when there is room.
+- **Every move is a command**, in the palette and in one ready menu for the menu bar. Dragging a tab does the same.
+- **A bottom pane** for a log or a console, **arrangements saved by name**, and one pane with tabs on a phone.
+- **A pane keeps its scroll, its selection and half-typed text** wherever it goes.
+- **F6 walks the panes**, and the one with the keyboard has its tab inverted.
+- **A new template, `workspace.html`**: the night desk of an observatory.
+- **The page checker fails a split's pane under 200 px**, which is what a split inside a split comes to.
+
 ### The working table (round 157, decision 0146)
 
 - **Work in a table cell by cell** (`data-cells`, the new cells pack): arrows move, typing edits, Enter and Tab save and go on, Escape puts back. A value the app refuses keeps its words and what was typed on the cell.
