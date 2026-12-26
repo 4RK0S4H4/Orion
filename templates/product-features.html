@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="orion" content="2.3.0">
 <title>Features · Tally</title>
-<!-- Product template: features. Real screens edge to edge beside the words (s4-edge-pair), sides alternating. -->
+<!-- Product template: features. Real screens edge to edge beside the words (s4-edge-pair), sides alternating; on a phone the words come first in every pair, each with a phone-size piece of its screen. -->
 <meta name="description" content="Every part of Tally: cash, invoices, accounts and tax.">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0e0e0e" media="(prefers-color-scheme: dark)">
@@ -15,8 +15,8 @@
 <meta property="og:description" content="Every part of Tally: cash, invoices, accounts and tax.">
 <link rel="preload" href="../components/assets/inter-site.woff2?v=0c4bcb2" as="font" type="font/woff2" crossorigin>
 <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>   <!-- the soft change from page to page: said here too, so it is known before the first frame -->
-<link rel="stylesheet" href="../components/orion.site.min.css?v=7258f96">
-<link rel="stylesheet" href="../components/orion.scene.min.css?v=5646fe3">
+<link rel="stylesheet" href="../components/orion.site.min.css?v=8909da7">
+<link rel="stylesheet" href="../components/orion.scene.min.css?v=562cc6a">
 <link rel="stylesheet" href="brand/product.css?v=b862add">   <!-- Tally's color, written by scripts/brand.mjs: { seed: '#1d6b52', variant: 'tonal' } -->
 <style>
   .ty-steps { display: grid; gap: var(--s4-space-8) var(--s4-space-12); margin: 0; }
@@ -50,15 +50,15 @@
   </section>
   <div class="s4-edge-pair">
     <section class="s4-site-section" data-tone="low" data-edge="full" aria-labelledby="f1"><div class="ty-stack"><h2 class="s4-site-title" id="f1">Overview</h2><p class="s4-site-lead">What you have, how long it lasts and what is owed. It is the first thing you see, and most days the only one.</p></div></section>
-    <figure class="s4-bleed"><picture><source media="(prefers-color-scheme: dark)" srcset="pictures/screen-overview-dark.webp"><img src="pictures/screen-overview.webp" width="1120" height="1120" alt="The overview: cash on hand and the four numbers of the month" loading="lazy"></picture></figure>
+    <figure class="s4-bleed" style="--s4-bleed-ratio: 760 / 532"><picture><source media="(width >= 600px) and (prefers-color-scheme: dark)" srcset="pictures/screen-overview-dark.webp" width="1120" height="1120"><source media="(width >= 600px)" srcset="pictures/screen-overview.webp" width="1120" height="1120"><source media="(prefers-color-scheme: dark)" srcset="pictures/screen-step1-dark.webp"><img src="pictures/screen-step1.webp" width="760" height="532" alt="The overview: $84,320 on hand, which lasts 7.2 months" loading="lazy"></picture></figure>
   </div>
   <div class="s4-edge-pair">
-    <figure class="s4-bleed"><picture><source media="(prefers-color-scheme: dark)" srcset="pictures/screen-invoices-dark.webp"><img src="pictures/screen-invoices.webp" width="1120" height="1120" alt="Six invoices with their status, from 34 days late to paid" loading="lazy"></picture></figure>
+    <figure class="s4-bleed" style="--s4-bleed-ratio: 760 / 1054"><picture><source media="(width >= 600px) and (prefers-color-scheme: dark)" srcset="pictures/screen-invoices-dark.webp" width="1120" height="1120"><source media="(width >= 600px)" srcset="pictures/screen-invoices.webp" width="1120" height="1120"><source media="(prefers-color-scheme: dark)" srcset="pictures/screen-invoices-phone-dark.webp"><img src="pictures/screen-invoices-phone.webp" width="760" height="1054" alt="Invoices with their status, the one 34 days late first" loading="lazy"></picture></figure>
     <section class="s4-site-section" data-tone="low" data-edge="full" aria-labelledby="f2"><div class="ty-stack"><h2 class="s4-site-title" id="f2">Invoices</h2><p class="s4-site-lead">Every invoice with one word for where it stands. Late ones come first and say by how many days.</p></div></section>
   </div>
   <div class="s4-edge-pair">
-    <section class="s4-site-section" data-tone="low" data-edge="full" aria-labelledby="f3"><div class="ty-stack"><h2 class="s4-site-title" id="f3">Accounts</h2><p class="s4-site-lead">Your bank, your savings and the tax you have set aside, each with its last movements. Tally reads them and never moves money.</p></div></section>
-    <figure class="s4-bleed"><picture><source media="(prefers-color-scheme: dark)" srcset="pictures/screen-accounts-dark.webp"><img src="pictures/screen-accounts.webp" width="1120" height="1120" alt="The accounts: balances and the last movements" loading="lazy"></picture></figure>
+    <section class="s4-site-section" data-tone="low" data-edge="full" aria-labelledby="f3"><div class="ty-stack"><h2 class="s4-site-title" id="f3">Accounts</h2><p class="s4-site-lead">Your bank and your savings, each with when it was last read. When one stops answering, Tally says so.</p></div></section>
+    <figure class="s4-bleed" style="--s4-bleed-ratio: 760 / 664"><picture><source media="(width >= 600px) and (prefers-color-scheme: dark)" srcset="pictures/screen-accounts-dark.webp" width="1120" height="1120"><source media="(width >= 600px)" srcset="pictures/screen-accounts.webp" width="1120" height="1120"><source media="(prefers-color-scheme: dark)" srcset="pictures/screen-accounts-phone-dark.webp"><img src="pictures/screen-accounts-phone.webp" width="760" height="664" alt="Two accounts: $62,140 in the bank and $22,180 in savings" loading="lazy"></picture></figure>
   </div>
   <section class="s4-site-section" aria-labelledby="also">
     <div class="s4-site-section-head"><h2 class="s4-site-title" id="also" data-arrive>And Under the Floor</h2></div>

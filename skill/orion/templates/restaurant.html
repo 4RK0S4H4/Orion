@@ -35,10 +35,11 @@
   .ash-menu dd { margin: 0; }
   .ash-menu dd:last-child { grid-column: 1 / -1; color: var(--md-sys-color-on-surface-variant); }
   .ash-price { color: var(--md-sys-color-primary); font-size: var(--md-sys-typescale-title-large-size); font-variant-numeric: tabular-nums; }
-  .ash-hours { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--s4-space-2) var(--s4-space-8); margin: 0; font-size: var(--s4-site-lead-size); line-height: 1.5; }
+  .ash-hours { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5em), 1fr)); inline-size: 100%; max-inline-size: 27em; gap: var(--s4-space-2) var(--s4-space-8); margin: 0; font-size: var(--s4-site-lead-size); line-height: 1.5; }
+  .ash-menu + .s4-site-actions-row { margin-block-start: var(--s4-space-8); }
   .ash-hours dt { color: var(--md-sys-color-on-surface-variant); }
   .ash-hours dd { margin: 0; }
-  .ash-stack { display: grid; gap: var(--s4-space-6); justify-items: start; }
+  .ash-stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4-space-6); justify-items: start; }
   .ash-stack > * { margin: 0; }
   @media (width >= 840px) { .ash-menu { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 </style>
@@ -100,7 +101,7 @@
       <div data-arrive><dt>Hogget, Eleven Hours</dt><dd class="ash-price">29</dd><dd>The shoulder, from the pot on the hook.</dd></div>
       <div data-arrive><dt>Burnt Cream</dt><dd class="ash-price">9</dd><dd>Burnt with a coal, not a torch.</dd></div>
     </dl>
-    <p><a class="s4-button" data-variant="tonal" data-color="neutral" data-size="m" href="restaurant-menu.html">See the Whole Menu</a></p>
+    <div class="s4-site-actions-row"><a class="s4-button" data-variant="tonal" data-color="neutral" data-size="m" href="restaurant-menu.html">See the Whole Menu</a></div>
   </section>
 
   <div class="s4-edge-pair">

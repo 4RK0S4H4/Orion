@@ -9655,7 +9655,7 @@
 
   @media (width < 840px) {
     .s4-site-nav, .s4-site-actions > :not([data-keep], .s4-site-menu-button) { display: none; }
-    .s4-site-menu-button { display: inline-flex; }
+    .s4-site-menu-button { display: inline-grid; }
   }
   @media (width >= 840px) {
     .s4-site-menu { display: none; }

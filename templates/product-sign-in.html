@@ -15,8 +15,8 @@
 <meta property="og:description" content="Sign in to Tally.">
 <link rel="preload" href="../components/assets/inter-site.woff2?v=0c4bcb2" as="font" type="font/woff2" crossorigin>
 <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>   <!-- the soft change from page to page: said here too, so it is known before the first frame -->
-<link rel="stylesheet" href="../components/orion.site.min.css?v=7258f96">
-<link rel="stylesheet" href="../components/orion.scene.min.css?v=5646fe3">
+<link rel="stylesheet" href="../components/orion.site.min.css?v=8909da7">
+<link rel="stylesheet" href="../components/orion.scene.min.css?v=562cc6a">
 <link rel="stylesheet" href="brand/product.css?v=b862add">   <!-- Tally's color, written by scripts/brand.mjs: { seed: '#1d6b52', variant: 'tonal' } -->
 <style>
   .ty-in { display: grid; gap: var(--s4-space-6); max-inline-size: calc(var(--s4-space-16) * 6); }
@@ -51,7 +51,7 @@
       </form>
       <p>New here? <a href="product-pricing.html">Start free</a>.</p>
     </div></section>
-    <figure class="s4-bleed ty-behind"><picture><source media="(prefers-color-scheme: dark)" srcset="pictures/screen-overview-dark.webp"><img src="pictures/screen-overview.webp" width="1120" height="1120" alt="The overview: cash on hand and the four numbers of the month" loading="lazy"></picture></figure>
+    <figure class="s4-bleed ty-behind" style="--s4-bleed-ratio: 760 / 532"><picture><source media="(width >= 600px) and (prefers-color-scheme: dark)" srcset="pictures/screen-overview-dark.webp" width="1120" height="1120"><source media="(width >= 600px)" srcset="pictures/screen-overview.webp" width="1120" height="1120"><source media="(prefers-color-scheme: dark)" srcset="pictures/screen-step1-dark.webp"><img src="pictures/screen-step1.webp" width="760" height="532" alt="The overview: $84,320 on hand, which lasts 7.2 months" loading="lazy"></picture></figure>
   </div>
 </main>
 

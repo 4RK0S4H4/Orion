@@ -79,18 +79,18 @@
   .s4-cover-head > * { margin: 0; }
   .s4-cover-words .s4-site-lead { color: inherit; }
   .s4-cover-foot { display: grid; justify-items: start; gap: var(--s4-space-4); }
-  /* the title fills its column: --s4-fit is the width of its longest line in em (scripts/fit.mjs measures it), so the size is
-     right at every width without a script and nothing moves when the page loads */
+  /* the title fills its column: --s4-fit is the width of its longest line in em (the page checker says it), so the size is
+     right at every width without a script and nothing moves when the page loads. 97, not 100: engines measure the same letters a
+     little differently, and a word must never break for a pixel. A second line is a <br>, never two boxes */
   .s4-cover-title {
     font-family: var(--s4-site-hero-font);
-    font-size: min(calc(100cqi / var(--s4-fit, 6)), var(--s4-cover-title-max, 24rem));
+    font-size: min(calc(97cqi / var(--s4-fit, 6)), var(--s4-cover-title-max, 24rem));
     line-height: var(--s4-cover-title-line, 0.92);
     letter-spacing: var(--s4-site-hero-tracking);
     font-weight: var(--s4-site-hero-weight);
     font-stretch: var(--s4-cover-title-stretch, normal);
     padding-block-end: var(--s4-cover-title-tail, 0.1em);   /* room for the tails of g, p and y, which such tight lines let out of the box: each character carries its face's own */
   }
-  .s4-cover-title > span { display: block; white-space: nowrap; }
   /* from 840 the picture is a wide one with its subject on the end side, and the words are a column on the other */
   @media (width >= 840px) {
     .s4-cover-words { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-content: center; gap: var(--s4-space-8); }
@@ -155,6 +155,9 @@
   :is(.s4-cover, .s4-bleed, .s4-edge-pair, .s4-story, [data-edge="full"]) + .s4-site-section:not([data-edge]) { padding-block-start: var(--s4-site-section-space); }
   [data-ground] { background: var(--md-sys-color-surface); color: var(--md-sys-color-on-surface); }   /* a character's other flat colors (data-ground="second") */
   .s4-edge-pair { display: grid; }
+  /* side by side the sides may alternate; one above the other every pair is the same way round, the words and then their picture,
+     so a picture is never read as part of the pair before it. Order alone: a picture holds nothing to tap */
+  @media (width < 840px) { .s4-edge-pair > .s4-bleed { order: 1; } }
   .s4-edge-pair > .s4-site-section { display: grid; align-content: center; }
   @media (width >= 840px) {
     .s4-edge-pair { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }

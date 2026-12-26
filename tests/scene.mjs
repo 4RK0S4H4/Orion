@@ -1,6 +1,8 @@
 #!/usr/bin/env node
 /* Sites with a scene (decision 0148), in a real browser: npm run test:scene [-- --browser=webkit|firefox]
      characters   a set that does not read is refused, with the reason; every proven set gives room for its face's tails
+     titles       a title that fills its column never breaks a word or goes sideways, at any width and with text at 200%
+     pairs        words and their picture are one above the other in the same order on a phone; the menu button's icon is in its middle
      cover        words and icons on the picture read at every width, at rest and while the header turns to glass over it, light and dark
      header       the cover's own button is the action while it can be seen; the bar's copy comes after it, and can always be reached by key
      story        the picture holds while the steps pass, the wheel moves the page as far as anywhere else, nothing is left half there
@@ -53,8 +55,27 @@ if (!T.view) said.push('no scroll timelines here: the still page is what was loo
       const x = document.createElement('canvas').getContext('2d'); x.font = `${t.weight} 1000px T`; const e = document.createElement('div'); e.style.cssText = `font:${t.weight} 1000px/${t.line} T;position:absolute`; e.innerHTML = 'p<span style="display:inline-block"></span>'; document.body.append(e);
       const under = e.getBoundingClientRect().bottom - e.lastChild.getBoundingClientRect().bottom, d = x.measureText('gjpqy').actualBoundingBoxDescent; e.remove(); return (d - under) / 1000;
     }, { url, t: c.titles, stretch: c.typeface && c.typeface.stretch });
+    if (process.argv.includes('--tails')) console.log(`${c.name}: ${need.toFixed(3)}em`);
     ok(c.titles.tail >= need, `${c.name}: the tails of g, p and y stand ${need.toFixed(3)}em below a title, titles.tail gives ${c.titles.tail}`);
   }
+  await p.context().close(); }
+
+/* a title that fills its column does so in every engine: no word breaks, nothing goes sideways, also with the browser's text at 200% */
+lap('titles');
+for (const path of PAGES) { const p = await open(path);
+  for (const big of [false, true]) { if (big) await p.addStyleTag({ content: 'html { font-size: 200% !important; }' });
+    for (const width of [320, 390, 600, 839, 840, 1024, 1280, 1920]) { await p.setViewportSize({ width, height: 900 }); await p.waitForTimeout(80);
+      const tag = `${path} at ${width}${big ? ', text at 200%' : ''}`, r = await p.evaluate(() => ({ over: document.documentElement.scrollWidth - innerWidth, split: [...document.querySelectorAll('h1, h2, .bl-bands li')].flatMap((e) => { const w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT), g = document.createRange(), out = []; while (w.nextNode()) for (const m of w.currentNode.nodeValue.matchAll(/\S+/g)) { g.setStart(w.currentNode, m.index); g.setEnd(w.currentNode, m.index + m[0].length); if (new Set([...g.getClientRects()].map((x) => Math.round(x.top))).size > 1) out.push(m[0]); } return out; }) }));
+      ok(r.over <= 1, `${tag}: the page scrolls sideways by ${r.over}px`); ok(!r.split.length, `${tag}: a title breaks inside a word (${r.split.join(', ')})`); } }
+  await p.context().close(); }
+
+/* a picture and its words: the sides alternate on a wide screen, and on a phone every pair is the words and then their picture */
+{ const p = await open('templates/product-features.html'), pairs = () => p.evaluate(() => [...document.querySelectorAll('.s4-edge-pair')].map((e) => { const w = e.querySelector('.s4-site-section').getBoundingClientRect(), i = e.querySelector('.s4-bleed').getBoundingClientRect(); return { below: i.top - w.bottom, first: w.left < i.left }; }));
+  ok(new Set((await pairs()).map((x) => x.first)).size === 2, 'the sides of the feature pairs do not alternate at 1280');
+  for (const width of [390, 839]) { await p.setViewportSize({ width, height: 844 }); await p.waitForTimeout(80); (await pairs()).forEach((x, i) => ok(Math.abs(x.below) < 1, `at ${width} pair ${i + 1}: the picture does not follow its words (${x.below}px)`)); }
+  /* the menu button's icon stands in its middle, closed and open */
+  await p.setViewportSize({ width: 390, height: 844 }); const off = () => p.evaluate(() => { const b = document.querySelector('.s4-site-menu-button'), i = b.querySelector('.s4-icon').getBoundingClientRect(), r = b.getBoundingClientRect(); return Math.max(Math.abs(i.left + i.width / 2 - r.left - r.width / 2), Math.abs(i.top + i.height / 2 - r.top - r.height / 2)); });
+  ok(await off() < 1, `the menu button's icon is ${await off()}px off its middle`); await p.click('.s4-site-menu-button'); await p.waitForTimeout(500); ok(await off() < 1, `the open menu button's icon is ${await off()}px off its middle`);
   await p.context().close(); }
 
 /* the cover, at every width the checker looks at, light and dark; and the bar while the page moves under it */

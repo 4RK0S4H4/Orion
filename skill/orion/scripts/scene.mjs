@@ -38,7 +38,11 @@ function look() {
     const r = document.createRange(), size = parseFloat(getComputedStyle(t).fontSize); r.selectNodeContents(t);
     const lines = [...r.getClientRects()], wide = Math.max(...lines.map((x) => x.right)) - Math.min(...lines.map((x) => x.left)), room = t.parentElement.clientWidth, em = wide / size;
     const cap = parseFloat(getComputedStyle(t).getPropertyValue('--s4-cover-title-max')) * 16 || 384, say = (Math.ceil(em * 1.015 * 100) / 100).toFixed(2);
-    if (wide > room + 1) bad(`the cover's title "${t.textContent.trim().slice(0, 30)}" is ${Math.round(wide - room)}px wider than its column and is cut: --s4-fit: ${say} (its longest line in em)`);
+    /* never inside a word: a --s4-fit that is too small sets the word larger than its column, and it breaks */
+    let split = ''; for (const w = document.createTreeWalker(t, NodeFilter.SHOW_TEXT); w.nextNode();) for (const m of w.currentNode.nodeValue.matchAll(/\S+/g)) { r.setStart(w.currentNode, m.index); r.setEnd(w.currentNode, m.index + m[0].length); if (new Set([...r.getClientRects()].map((x) => Math.round(x.top))).size > 1) split = split || m[0]; }
+    if (split) { const c = t.cloneNode(true); c.style.cssText += ';position:absolute;visibility:hidden;inline-size:max-content;white-space:nowrap'; c.removeAttribute('id'); t.parentElement.append(c); const own = c.getBoundingClientRect().width / size; c.remove();
+      bad(`the cover's title "${t.textContent.trim().slice(0, 30)}" is too large for its column, so "${split}" breaks inside the word: --s4-fit: ${(Math.ceil(own * 1.015 * 100) / 100).toFixed(2)} (its longest line in em)`); }
+    else if (wide > room + 1) bad(`the cover's title "${t.textContent.trim().slice(0, 30)}" is ${Math.round(wide - room)}px wider than its column and is cut: --s4-fit: ${say} (its longest line in em)`);
     else if (wide < room * 0.88 && size < cap - 1 && lines.length === new Set(lines.map((x) => Math.round(x.top))).size) hint(`the cover's title "${t.textContent.trim().slice(0, 30)}" fills ${Math.round((wide / room) * 100)}% of its column: --s4-fit: ${say} fills it`);
   }
   return out;

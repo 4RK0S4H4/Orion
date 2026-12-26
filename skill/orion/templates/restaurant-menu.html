@@ -28,10 +28,11 @@
   .ash-menu dd { margin: 0; }
   .ash-menu dd:last-child { grid-column: 1 / -1; color: var(--md-sys-color-on-surface-variant); }
   .ash-price { color: var(--md-sys-color-primary); font-size: var(--md-sys-typescale-title-large-size); font-variant-numeric: tabular-nums; }
-  .ash-hours { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--s4-space-2) var(--s4-space-8); margin: 0; font-size: var(--s4-site-lead-size); line-height: 1.5; }
+  .ash-hours { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5em), 1fr)); inline-size: 100%; max-inline-size: 27em; gap: var(--s4-space-2) var(--s4-space-8); margin: 0; font-size: var(--s4-site-lead-size); line-height: 1.5; }
+  .ash-menu + .s4-site-actions-row { margin-block-start: var(--s4-space-8); }
   .ash-hours dt { color: var(--md-sys-color-on-surface-variant); }
   .ash-hours dd { margin: 0; }
-  .ash-stack { display: grid; gap: var(--s4-space-6); justify-items: start; }
+  .ash-stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4-space-6); justify-items: start; }
   .ash-stack > * { margin: 0; }
   @media (width >= 840px) { .ash-menu { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 </style>
@@ -84,7 +85,7 @@
   </section>
   <section class="s4-site-section" data-tone="low" data-edge="full" id="drinks" aria-labelledby="drinks-h">
     <div class="s4-site-section-head"><h2 class="s4-site-title" id="drinks-h">Drinks</h2><p class="s4-site-lead">Twelve wines, two beers and a very good cider. All of them by the glass.</p></div>
-    <p><a class="s4-button" data-size="m" href="restaurant-visit.html">Book a Table</a></p>
+    <div class="s4-site-actions-row"><a class="s4-button" data-size="m" href="restaurant-visit.html">Book a Table</a></div>
   </section>
 </main>
 

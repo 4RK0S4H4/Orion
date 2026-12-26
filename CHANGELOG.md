@@ -30,6 +30,7 @@ All notable changes to Orion are recorded here. The format follows [Keep a Chang
 - **The page checker** measures icons on pictures, names the least shade that passes on a cover, and fails a title that is cut, a gradient as a shade, a character that is not loaded, a page that takes the scroll, and words that never
   come with less motion.
 - The review lab is `explore/sites-3.html`. The motion scrubber can freeze motion inside a lab's frames: `S4Scrub.watch(frame.contentWindow)`.
+- **Fixed:** on a phone the icon of a site's menu button stood 8 px left of the button's middle, which showed while the button was filled (every site).
 
 ### Checks
 

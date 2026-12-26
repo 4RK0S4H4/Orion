@@ -331,6 +331,7 @@ const CASES = [
   ['bad-cover-icon.html', /low contrast "the Menu icon"[^\n]*needs 3\)/, 'a menu icon on a picture that hides it (0148)'],
   ['bad-cover-gradient.html', /a gradient lies on the cover[^\n]*one even tone/, 'a gradient as a cover\'s shade (0148)'],
   ['bad-cover-fit.html', /the cover's title "Quiet Hill" is \d+px wider than its column and is cut: --s4-fit: [\d.]+/, 'a cover title wider than its column (0148)'],
+  ['bad-cover-word.html', /the cover's title "Quiethill" is too large for its column, so "Quiethill" breaks inside the word: --s4-fit: [\d.]+/, 'a cover title that breaks inside a word (0148)'],
   ['bad-character.html', /data-character="nobody"[^\n]*no character of that name is loaded/, 'a character named but not loaded (0148)'],
   ['bad-scroll-taken.html', /takes the scroll away from the person \(something cancels the wheel/, 'a site that steers the scroll (0148)'],
   ['bad-scroll-snap.html', /snaps to its sections \(scroll-snap-type: mandatory\)/, 'a site that snaps to its sections (0148)'],

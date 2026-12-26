@@ -31,7 +31,7 @@ face of its own), and `ember`, `poster`, `workshop` and `field` are all wrong fo
 
 | Key | What it takes |
 |---|---|
-| `titles.line`, `tail` | the line height of a title, and the room under it for g, p and y, in em. Too little and a tail touches the line below |
+| `titles.line`, `tail` | the line height of a title, and the room under it for g, p and y, in em. Too little and a tail touches the line below. Set the file's own ascent and descent to its letters first (about 0.8 and 0.24em, the same in `hhea`, `OS/2` typo and win; fontTools does it): browsers disagree on taller ones |
 | `corners` | `round`, `soft` or `firm`. Never sharp |
 | `light`, `dark` | either a flat page (`ground`, `ink`, and an `accent`), or Orion's own surfaces from a seed (`seed`, `accent`, `page`). The dark side always names its own color; it is never the light one turned down |
 | `grounds` | up to two more flat colors, `second` and `third`, each in light and dark, for `data-ground` on a section |

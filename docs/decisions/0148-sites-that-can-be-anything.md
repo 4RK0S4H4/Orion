@@ -27,6 +27,10 @@ branding. Although we definitely want this to be able to be used for any type of
    It is one whole piece of the app at real size, never cut, and it goes with its words instead of holding: a picture that held above them left screens with no words on them.
 7. **Four characters** (`ember`, `poster`, `workshop`, `field`), each one file and one attribute, proven when they are written: every pair a page can put
    together, in light and dark, at standard and high contrast. A fifth is made by the written way in the skill's `characters.md`, with the same proof.
+8. **A title that fills its column never breaks a word.** Its size comes from the column with 3% to spare, because engines measure the same letters a little
+   differently. A typeface file states a line only as tall as its letters (ascent and descent together about 1em): browsers disagree on the taller ones,
+   and a title's line would lie over the words below it.
+9. **A picture and its words, one above the other, are always the words and then the picture** (`.s4-edge-pair` under 840), whichever side the picture has on a wide screen.
 
 ## What it amends
 

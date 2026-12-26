@@ -11,7 +11,8 @@ person asks for a brand look or the site plainly calls for one, such as a restau
 <link rel="stylesheet" href="characters/ember.css">
 ```
 
-The typeface is loaded by the character's file, so only the site that picks it pays for it.
+The typeface is loaded by the character's file, so only the site that picks it pays for it. The files here are cut to the letters a site needs, and
+their ascent and descent are set to their letters, so every browser puts a title's line in the same place.
 
 | Name | What it is | Suits |
 |---|---|---|

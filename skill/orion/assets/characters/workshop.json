@@ -2,7 +2,7 @@
   "name": "workshop",
   "says": "Warm, made by hand and sure of itself: a maker, a bakery, a bookshop, a studio. A sturdy serif on a page that carries a little of the product's color.",
   "typeface": { "family": "Young Serif", "file": "workshop.woff2", "license": "workshop-OFL.txt", "weights": "400", "fallback": "serif" },
-  "titles": { "weight": 400, "tracking": "-0.02em", "line": 0.95, "tail": 0.08 },
+  "titles": { "weight": 400, "tracking": "-0.02em", "line": 0.95, "tail": 0.07 },
   "corners": "round",
   "light": { "seed": "#e23a1e", "accent": "vibrant", "page": "tinted" },
   "dark": { "seed": "#f2a48f", "accent": "tonal", "page": "tinted" }

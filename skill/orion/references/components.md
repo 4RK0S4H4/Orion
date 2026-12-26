@@ -4009,10 +4009,10 @@ without a shadow or a line.
 |---|---|---|
 | `.s4-site-header` | lies on the cover, then is glass once the page has moved | `data-over` (the bar's name waits for the scroll, because the cover says it), `data-over="name"` (shown from the start); a `data-keep` button waits until the cover's own button has gone |
 | `.s4-cover` | the first screen | `data-layout="screen"` (a screen of an app beside or under the words), `data-layout="beside"` (any picture, the words on the page), or neither (the words on the picture); `data-place="end | start | spread"` (where the words are); `data-shade="low | medium | high"` (one even tone over the picture) |
-| `.s4-cover-title` | a title that fills its column | `--s4-fit`: the width of its longest line in em; the page checker names it when it is wrong. A line you want kept whole is a `<span>` |
+| `.s4-cover-title` | a title that fills its column | `--s4-fit`: the width of its longest line in em; the page checker names it when it is wrong. A word is never broken; a second line is a `<br>` |
 | `.s4-story` | a picture that holds while the steps pass | `data-long` on the picture: a tall one that travels with the steps; `data-shots` with a `.s4-story-shot` in each step: a closer picture for each on a phone, for anything with small words in it |
 | `.s4-bleed` | a picture from edge to edge | `data-drift` (it settles from slightly larger as it passes); `--s4-bleed-ratio`, `--s4-bleed-ratio-wide`, `--s4-bleed-at` |
-| `.s4-edge-pair` | a picture and a color, side by side from 840 | |
+| `.s4-edge-pair` | a picture and a color, side by side from 840; under it the words come first and then their picture, whichever comes first in the markup | |
 | `.s4-site-section[data-tone]` | a band of color | `data-edge="full"` (to both edges); `data-tone="strong"` (the accent itself, once a page) |
 | `[data-arrive]` | words that fade in and rise a little as they come onto the screen | |
 | `<html>` | a soft change between two pages that both link this pack; the header stays still. Put `<style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>` before the stylesheets too: a browser that has not kept the stylesheet reads it too late | `data-page-change="plain"` turns it off |
@@ -4050,7 +4050,8 @@ person asks for a brand look or the site plainly calls for one, such as a restau
 <link rel="stylesheet" href="characters/ember.css">
 ```
 
-The typeface is loaded by the character's file, so only the site that picks it pays for it.
+The typeface is loaded by the character's file, so only the site that picks it pays for it. The files here are cut to the letters a site needs, and
+their ascent and descent are set to their letters, so every browser puts a title's line in the same place.
 
 | Name | What it is | Suits |
 |---|---|---|
