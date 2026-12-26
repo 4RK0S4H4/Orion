@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Orion: Words First</title>
+<link rel="stylesheet" href="../components/orion.css">
+<link id="rv-css" rel="stylesheet" href="lib/review.css">
+<style>
+/* The quiz around the previews: layout only (decision 0048). Looks come from Orion. */
+body { margin: 0; background: var(--md-sys-color-surface); color: var(--md-sys-color-on-surface); }
+.lab { max-inline-size: var(--s4-layout-content-wide, 1200px); margin: 0 auto; padding: var(--s4-space-6) var(--s4-space-4) 200px; display: flex; flex-direction: column; gap: var(--s4-space-6); }
+.lab h1, .lab p { margin: 0; }
+.lab-intro { display: flex; flex-direction: column; gap: var(--s4-space-3); max-inline-size: 72ch; }
+.lab-intro p { color: var(--md-sys-color-on-surface-variant); }
+.lab .rv-group { --rv-min: 420px; }
+
+/* ================= what is being judged: the same small app twice ================= */
+.fc-app { block-size: 600px; overflow: hidden; border-radius: var(--md-sys-shape-corner-extra-large); background: var(--md-sys-color-surface); }
+.fc-app .s4-app { block-size: 100%; min-block-size: 0; }
+.fc-app .s4-app-body { min-block-size: 0; overflow: hidden auto; }
+.fc-app .s4-section { gap: var(--s4-space-4); }
+</style>
+</head>
+<body>
+<script src="lib/scrub.js"></script>
+<main class="lab">
+  <header class="lab-intro">
+    <h1 class="s4-headline-small">Words First</h1>
+    <p class="s4-body-large">The same small app twice. Tap between Trips, Money and Settings, quickly and slowly. Open the menu, Filters and Delete. In After the words are there at once and the motion happens around them. Before is how Orion was until now.</p>
+  </header>
+  <div class="rv-group" id="g-feel"></div>
+</main>
+<footer></footer>
+<script src="../components/assets/icons.js"></script>
+<script src="../components/orion.js"></script>
+<script src="lib/questions.js"></script>
+<script src="lib/review.js"></script>
+<script>
+(function () {
+  var OPTS = [
+    { v: 'A', title: 'After', desc: 'Words at once, the motion around them.', recommended: true },
+    { v: 'B', title: 'Before', desc: 'The old view fades out first, and words wait for their glass.' }
+  ];
+  var nav = function (v, icon, label, on) { return '<button type="button" class="s4-nav-item" data-view="' + v + '"' + (on ? ' aria-current="page"' : '') + '><span class="s4-nav-indicator"><span class="s4-icon" data-icon="' + icon + '"></span></span><span class="s4-nav-label">' + label + '</span></button>'; };
+  var rows = function (list) { return '<ul class="s4-list" data-style="segmented">' + list.map(function (r) { return '<li><div class="s4-list-item"><span class="s4-list-content"><span class="s4-list-headline">' + r[0] + '</span><span class="s4-list-supporting">' + r[1] + '</span></span><span class="s4-list-trailing s4-num">' + r[2] + '</span></div></li>'; }).join('') + '</ul>'; };
+  var tabs = function (k, names, parts) { return '<div class="s4-tabs" role="tablist" aria-label="Trips by time">' + names.map(function (n, i) { return '<button class="s4-tab" type="button" role="tab" aria-controls="' + k + '-p' + i + '" aria-selected="' + !i + '"><span class="s4-tab-label">' + n + '</span></button>'; }).join('') + '</div>' + parts.map(function (p, i) { return '<div class="s4-tab-panel" id="' + k + '-p' + i + '" role="tabpanel"' + (i ? ' hidden' : '') + '>' + p + '</div>'; }).join(''); };
+  function preview(o) {
+    var k = 'fc-' + o.v.toLowerCase(), el = document.createElement('div'); el.className = 'fc-' + o.title.toLowerCase();
+    var items = nav('trips', 'home', 'Trips', true) + nav('money', 'wallet', 'Money') + nav('settings', 'settings', 'Settings');
+    el.innerHTML = '<div class="fc-app"><div class="s4-app"><div class="s4-app-body">' +
+      '<header class="s4-top-app-bar"><div class="s4-app-bar-title-group"><h2 class="s4-app-bar-title">Trips</h2></div><div class="s4-app-bar-actions">' +
+        '<button class="s4-icon-button" type="button" data-sheet="' + k + '-filters" aria-label="Filters"><span class="s4-icon" data-icon="filter"></span></button>' +
+        '<button class="s4-icon-button" type="button" data-menu="' + k + '-more" data-align="end" aria-label="More"><span class="s4-icon" data-icon="more-vert"></span></button></div></header>' +
+      '<div class="s4-content">' +
+        '<section class="s4-view" data-view="trips" data-title="Trips" aria-label="Trips"><div class="s4-section">' +
+          tabs(k, ['Next', 'Past'], [rows([['Lisbon', 'May 4 to 9, two people', '$1,240'], ['Kyoto', 'October 12 to 24', '$3,980'], ['Oslo', 'December 1 to 4', '$860'], ['Turin', 'January 18 to 21', '$540']]), rows([['Porto', 'March 2025', '$910'], ['Vienna', 'December 2024', '$1,130'], ['Tallinn', 'August 2024', '$720']])]) + '</div></section>' +
+        '<section class="s4-view" data-view="money" data-title="Money" aria-label="Money" hidden><div class="s4-section"><p class="s4-headline-medium s4-num">$6,620</p>' +
+          rows([['Flights', '4 bookings', '$2,910'], ['Hotels', '11 nights', '$2,480'], ['Food', 'About $48 a day', '$790'], ['Trains', '6 rides', '$440']]) + '</div></section>' +
+        '<section class="s4-view" data-view="settings" data-title="Settings" aria-label="Settings" hidden><div class="s4-section">' +
+          rows([['Currency', 'US dollars', ''], ['Reminders', 'The day before', ''], ['Shared With', 'Two people', '']]) +
+          '<div class="s4-row"><button class="s4-button" data-variant="tonal" data-color="error" type="button" data-dialog="' + k + '-ask">Delete All Trips</button></div></div></section>' +
+      '</div>' +
+      '<nav class="s4-nav-bar" aria-label="Main">' + items + '</nav></div></div>' +
+      '<div class="s4-menu" id="' + k + '-more" aria-label="More">' + ['Share|share', 'Copy Link|copy', 'Download|download', 'Add to Calendar|calendar'].map(function (m) { m = m.split('|'); return '<button class="s4-menu-item" type="button"><span class="s4-icon" data-icon="' + m[1] + '"></span>' + m[0] + '</button>'; }).join('') + '</div>' +
+      '<dialog class="s4-side-sheet" id="' + k + '-filters" aria-labelledby="' + k + '-fh"><div class="s4-sheet-header"><h2 class="s4-sheet-title" id="' + k + '-fh">Filters</h2><button class="s4-icon-button" data-close aria-label="Close" type="button"><span class="s4-icon" data-icon="close"></span></button></div><div class="s4-sheet-content"><p class="s4-body-large">Show only the trips you want to see.</p>' +
+        ['With Other People', 'Not Paid Yet', 'This Year'].map(function (t) { return '<label class="s4-checkbox"><input type="checkbox"><span class="s4-checkbox-box"></span>' + t + '</label>'; }).join('') + '</div><div class="s4-sheet-actions"><button class="s4-button" data-close="show" type="button">Show Trips</button></div></dialog>' +
+      '<dialog class="s4-dialog" id="' + k + '-ask" aria-labelledby="' + k + '-ah"><h2 class="s4-dialog-headline" id="' + k + '-ah">Delete all trips?</h2><div class="s4-dialog-content">Four trips go from every device. Nothing is deleted in this example.</div><div class="s4-dialog-actions"><button class="s4-button" data-variant="tonal" data-color="neutral" data-close="cancel" type="button">Cancel</button><button class="s4-button" data-color="error" data-close="delete" type="button">Delete</button></div></dialog></div>';
+    return el;
+  }
+
+  /* ---------- Before: the timings until round 149, only here and only for the app in .fc-before: the old view fades out first, the
+     words of a menu, a panel and a question wait 80ms for their glass, and a menu's items follow 25ms apart ---------- */
+  var late = function (el, ms) { el.getAnimations().forEach(function (a) { if (!a.transitionProperty) a.effect.updateTiming({ delay: ms }); }); };
+  var T = S4.transition, axis = T.sharedAxis, emerge = T.emerge, old = function (el) { return el && el.closest && el.closest('.fc-before'); };
+  T.sharedAxis = function (from, to, dir, state, onSwap, along) {
+    if (!old(to || from) || !from || from.hidden || from === to) return axis(from, to, dir, state, onSwap, along);
+    var s = state || {}, d = S4.motion.reduced() ? 0 : dir < 0 ? 30 : -30, me = this, turn = s.before = {}, all = [from].concat(along || []).filter(Boolean);
+    (s.anims || []).forEach(function (a) { a.cancel(); });
+    s.anims = all.map(function (e, i) { return S4.motion.animate(e, [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: i ? 'none' : 'translateX(' + d + 'px)' }], 'fast-effects', { fill: 'forwards' }); });
+    var outs = s.anims;
+    return outs[0].finished.then(function () {
+      if (s.before !== turn) return false;
+      from.hidden = true; outs.forEach(function (a) { a.cancel(); });
+      var done = axis.call(me, null, to, dir, s, onSwap, along);
+      late(to, 0); return done;
+    }, function () { return false; });
+  };
+  T.emerge = function (el, o) {
+    var done = emerge.apply(this, arguments);
+    if ((!o || o.open !== false) && old(el)) { var menu = el.matches('.s4-menu'); [].forEach.call(el.children, function (p, i) { late(p, 80 + (menu ? i * 25 : 0)); }); }
+    return done;
+  };
+
+  var g = document.getElementById('g-feel');
+  OPTS.forEach(function (o) { g.appendChild(S4Review.card({ pick: 'feel:' + o.v, letter: o.v, title: o.title, desc: o.desc, recommended: o.recommended, preview: preview(o) })); });
+  S4Review.page('content-first');
+  addEventListener('load', function () { var bar = document.querySelector('.rv-scrub'); if (bar) bar.style.removeProperty('--rv-scrub-bottom'); });   /* the bars here are the previews', not the page's */
+})();
+</script>
+</body>
+</html>
