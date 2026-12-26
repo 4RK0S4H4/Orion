@@ -70,7 +70,8 @@ Pick the page width by content: reading for text and forms, default for dashboar
 - Give each pane a name (`aria-label` or a heading).
 
 **Don't**
-- Don't nest splits.
+- Don't nest splits: each divides what it is given and none keeps a smallest size, so the inner panes end up a sliver. Three or more panes people arrange are a
+  [workspace](../workspace/) (decision 0147).
 - Don't add your own `position: fixed` panes; `data-sticky` already keeps a pane in view.
 
 **Accessibility:** panes are landmarks or labelled sections; the hidden pane under 840 is `display: none`, so it leaves

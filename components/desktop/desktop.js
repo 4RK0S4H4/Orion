@@ -212,13 +212,11 @@
      inspector and the status bar, each to what last had the focus in it (the rail to its current place, a region with
      nothing to focus to the region itself; never into a field, 0049). Ctrl+F6 / Ctrl+Shift+F6 do the same, for browsers
      that keep F6 for their address bar. A dialog, palette or open menu keeps the focus. S4.desktop.regions() lists them. */
-  var REGIONS = '.s4-menubar, .s4-nav-rail, main, [role="main"], .s4-inspector, .s4-statusbar';
+  var MAIN = 'main, [role="main"]', REGIONS = '.s4-menubar, .s4-nav-rail, .s4-workspace-pane, .s4-inspector, .s4-statusbar, ' + MAIN;
   function regions(app) {
-    return Array.prototype.slice.call(app.querySelectorAll(REGIONS)).filter(function (r) {
-      if (!r.getClientRects().length || r.closest('[hidden], [inert], dialog, [popover]')) return false;
-      var cs = getComputedStyle(r); if (cs.visibility === 'hidden' || cs.display === 'none') return false;
-      var box = r.getBoundingClientRect(); if (box.width < 8 || box.height < 8) return false;
-      return !(r.matches('main, [role="main"]') && r.parentElement.closest('main, [role="main"]'));
+    return S4.util.all(app, REGIONS).filter(function (r) {
+      var box = r.getBoundingClientRect(); if (box.width < 8 || box.height < 8 || r.closest('[hidden], [inert], dialog, [popover]') || getComputedStyle(r).visibility === 'hidden') return false;
+      return !(r.matches(MAIN) && (r.parentElement.closest(MAIN) || r.querySelector('.s4-workspace-pane')));   /* a workspace: its panes are the regions (decision 0147) */
     });
   }
   function enter(region) {
@@ -232,8 +230,8 @@
       items = region.querySelector('[role="menuitem"][tabindex="0"], [role="menuitem"]');
       if (items) { items.focus(); if (document.activeElement === items) return; }
     }
-    if (!region.matches('main, [role="main"]')) {
-      items = Array.prototype.slice.call(region.querySelectorAll('a[href], button:not(:disabled), input:not(:disabled):not([type="hidden"]), select:not(:disabled), textarea:not(:disabled), summary, [tabindex="0"]')).filter(function (x) { return x.getClientRects().length && !x.closest('[hidden], [inert]') && !S4.util.typable(x); });   /* never a field (decision 0049) */
+    if (!region.matches(MAIN)) {
+      items = S4.util.all(region, 'a[href], button:not(:disabled), input:not(:disabled):not([type="hidden"]), select:not(:disabled), textarea:not(:disabled), summary, [tabindex="0"]').filter(function (x) { return x !== region && x.getClientRects().length && !x.closest('[hidden], [inert]') && !S4.util.typable(x); });   /* never a field (decision 0049) */
       if (items[0]) { items[0].focus(); if (document.activeElement === items[0]) return; }
     }
     if (!region.hasAttribute('tabindex')) region.setAttribute('tabindex', '-1');
@@ -241,13 +239,14 @@
   }
   function cycle(app, back) {
     var list = regions(app); if (!list.length) return false;
-    var a = document.activeElement, at = -1;
+    var a = document.activeElement, at = -1; a = a._s4in || a;   /* a pane's tabs belong to the pane */
     list.forEach(function (r, i) { if (r.contains(a)) at = i; });
     if (at < 0 && back) at = 0;
     var next = list[(at + (back ? -1 : 1) + list.length) % list.length];
     enter(next);
     return true;
   }
+  S4.desktop.enter = enter;
   S4.desktop.regions = function () { var app = document.querySelector('.s4-app'); return app ? regions(app) : []; };
   function regionKeys() {
     if (regionKeys.done) return; regionKeys.done = true;

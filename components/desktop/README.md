@@ -33,6 +33,7 @@ gray cards on it, the darkest surface in the dark. On the sheet the page is `pla
 | Sidebar | [`nav-rail/`](../nav-rail/) | The rail, expanded: destinations, folding sections, a [tree](../tree/), account and Settings at the foot; resizable, collapses to icons |
 | Document tabs | [`doc-tabs/`](../doc-tabs/) | The open files or records: close, reorder, reopen, unsaved dot |
 | Content | [`layout/`](../layout/) | List and detail (`.s4-split[data-resizable]`), each pane scrolling on its own |
+| Workspace | [`workspace/`](../workspace/) | Instead of one content: several panes in rows and columns that people arrange, with a bottom pane for a log; what does not fit becomes a tab (decision 0147) |
 | Inspector | here, `.s4-inspector` | A resizable pane at the window's end for the properties of the selection |
 | Status bar | [`statusbar/`](../statusbar/) | Sync, selection, position, zoom, connection |
 | Palette | [`palette/`](../palette/) | mod+K: every command and destination by name |
