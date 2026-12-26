@@ -368,6 +368,10 @@ function before() {
     };
     window.addEventListener('transitionrun', grab, true);
     window.addEventListener('animationstart', grab, true);
+    /* words that cross-fade or roll are held as they are put in, like a scripted animation: WebKit's clock runs from the tap, and a first
+       frame that takes longer than the fade (the heavy pages, on a slow runner) found it over, a title that seemed to change at once */
+    new MutationObserver((l) => { if (window.__s4arm) for (const r of l) for (const n of r.addedNodes) if (n.nodeType === 1 && n.matches('.s4-swap, .s4-roll')) n.getAnimations({ subtree: true }).forEach((x) => { try { x.pause(); } catch (e) { /* gone */ } }); })
+      .observe(document.documentElement, { childList: true, subtree: true });
   }
   window.__s4arm = true;
 }
