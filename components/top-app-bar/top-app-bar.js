@@ -32,14 +32,16 @@
       if (small.textContent !== title.textContent) small.textContent = title.textContent;
     }
 
-    var root;
+    var root, live;
     function look() {
+      var first = !root; if (first) root = scroller(bar);   /* read with every other part's (decision 0145): a computed style costs a layout */
       var top = sentinel.getBoundingClientRect().top;
       var viewTop = root === window ? 0 : root.getBoundingClientRect().top + root.clientTop;
       var past = Math.max(0, viewTop - top);                       /* how far the bar's natural spot has scrolled up */
       var range = Math.max(0, -parseFloat(getComputedStyle(bar).top) || 0);   /* headline height that collapses */
       var collapsing = bar.dataset.size === 'medium' || bar.dataset.size === 'large';
       return function () {
+      if (first) root.addEventListener('scroll', queue, { passive: true, signal: live });
       if (collapsing) {
         ensureSmall();
         var off = Math.min(past, range);
@@ -55,8 +57,7 @@
     function queue() { S4.util.measure(look); }
     S4.util.live(bar, function (signal) {
       bar.parentNode.insertBefore(sentinel, bar);
-      root = scroller(bar);
-      root.addEventListener('scroll', queue, { passive: true, signal: signal });
+      root = null; live = signal;
       window.addEventListener('resize', queue, { passive: true, signal: signal });
       queue();
       return function () { sentinel.remove(); };

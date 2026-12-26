@@ -55,8 +55,7 @@ S4.navPill = function (box) {
     };
   }
   /* aria-current moved: slide; content changed: copy again */
-  new MutationObserver(function (r) { place(r.some(function (m) { return m.attributeName; }))(); }).observe(box, { attributes: true, attributeFilter: ['aria-current'], childList: true, characterData: true, subtree: true });
-  S4.util.placed(box, function () { return place(false); }, items());
+  S4.util.tracks(box, place, ['aria-current'], items());
 };
 S4.navPill.pick = function (nav, e) {
   var item = e.target.closest('.s4-nav-item'), items = [].slice.call(nav.querySelectorAll('.s4-nav-item')), current = item && item.getAttribute('aria-current');

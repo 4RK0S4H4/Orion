@@ -204,6 +204,17 @@
     S4.util.onLayoutChange(function () { measure(look); }, el);
   }
 
+  /* S4.util.tracks(box, place, attrs, more): a highlight over what is picked in box (a pill, an ink). place(slide) reads and returns the
+     writes. It slides when one of attrs changed and just follows a new size or other content; however much changed, once a frame,
+     with every other part of the page (decision 0145: it used to lay the page out for each box). */
+  function tracks(box, place, attrs, more) {
+    var slide, seen, look = function () { var s = slide; slide = false; seen = true; return place(s); };
+    /* before it has ever been placed there is nothing to slide from, and its first size places it (below) */
+    new MutationObserver(function (r) { if (seen) { slide = slide || r.some(function (m) { return m.attributeName; }); measure(look); } }).observe(box, { attributes: true, attributeFilter: attrs, childList: true, characterData: true, subtree: true });
+    placed(box, look, more);
+    return look;
+  }
+
   /* ---------- small utilities ---------- */
   var met = new WeakMap(), follows = new WeakMap();
   function native(el, k) { return Object.getOwnPropertyDescriptor(el.constructor.prototype, k); }
@@ -290,6 +301,7 @@
     },
     measure: measure,
     placed: placed,
+    tracks: tracks,
     modal: modal,   /* called by the dialog script with showModal(), so the lock is part of the same style pass */
     live: link,
     /* observer for as long as signal lasts (one that watches only its own element needs none: it goes with the element) */
