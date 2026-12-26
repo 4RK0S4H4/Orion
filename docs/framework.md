@@ -136,7 +136,8 @@ files disagree. The policy:
   version's migration as a rename with `"alias": true`, so `upgrade.mjs` moves apps off it at once. A removal that
   `upgrade.mjs` migrates by itself may ship in a minor; one it cannot migrate waits for a major (decision 0136, above).
 - **Every removal or rename of a public name needs a migration entry** in `migrations/<version>.json` (renames, removals,
-  and judgment items for rules and behaviour that changed, each with its decision; `fixed` lists the issues fixed).
+  and judgment items for rules and behaviour that changed, each with its decision; `fixed` lists the issues fixed). A judgment item's `find` says where to look: `classes`, `attrs`, `text`
+  (patterns read a line at a time) and `after` (a `call` and the `read` that must not follow it, over lines; decision 0144).
   `npm run check` (`scripts/check-api.mjs`) compares the public API with the last release's snapshot and fails a name
   that is gone without an entry, a rename to a name that does not exist, and any change to a released file.
 - **Releases** are cut by `node scripts/release.mjs` once the CHANGELOG entry is dated: `releases/<version>/` holds the
