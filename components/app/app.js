@@ -1,15 +1,18 @@
 /* App shell behaviour.
    - The nav bar and nav rail of one .s4-app show the same destinations: when one changes, the other follows (same index).
    - Views: if the chosen item has data-view="bills" and the app has <section class="s4-view" data-view="bills">, that
-     view replaces the current one with the shared axis pattern (old slides 30px out and fades, new slides in from the
-     side you're heading; movement on the spatial spring, fades on effects), the page scrolls to the top, and the top app
-     bar title takes the view's data-title. Fires s4-change { view, previous } on the .s4-app after the switch starts.
+     view takes the current one's place at once and slides in from the side you're heading (Switch; on a touch screen the pressed item
+     is drawn first and the view comes in the frame after), the page scrolls to the top, and the top app bar title takes the
+     view's data-title. Fires s4-change { view, previous } on the .s4-app just before the view shows, so what a handler fills in is
+     drawn with it.
    - The last call wins (decision 0141): the app's views and pages are one stage with one change running at a time. A click, a
      go(), a page opened or Back takes over from a change still running, and the screen, its title, the highlight, the address
      and the focus agree once it settles. A click on the highlighted item puts its view back if another one shows.
    - S4.app.go(app, name) switches views from code (e.g. a "See All" link, a shortcut like mod+comma): focus moves to the
      new view (a region named by its data-title), so the next Tab starts there. A switch from the navigation keeps focus
      on the navigation item; focus left inside the view that went away also moves to the new view, never to <body>.
+     It returns a promise: true once the view is on screen and can be used (its slide may still be landing), false when it will not be
+     (a later call took over, a handler refused, no such view). S4.pages.open and back answer the same way (decision 0145).
    - Deep links: nav items are <a href="#name">, so the URL follows the view; on load, #name opens that view.
    - Getting past the chrome (decision 0084): every app shell gets a skip link as the first Tab stop ("Skip to Content",
      hidden until it has the focus; Enter puts the focus on main). Nothing to write in markup. F6 region cycling for
@@ -46,24 +49,24 @@
   /* data-current on the shell names the view it is on, from the moment that view shows (decision 0138): an app's CSS styles by it,
      at no cost, where .s4-app:has(.s4-view…) makes every change in the app restyle all of it. An open page keeps it (data-sub) */
   function current(app, name) { if (name) app.setAttribute('data-current', name); }
-  /* the one way a screen changes. dir 0: at once. o: swap() runs at the crossover, y the scroll position, along, title */
+  /* the one way a screen changes. dir 0: at once. o: swap() runs as the new screen comes in (at the end of the tap; on a touch screen the
+     frame after it), y the scroll position, along, title. It answers true once the screen can be used, false when a later call took over */
   function turn(app, to, dir, o) {
     var s = stage(app), n = ++s.n, from = null, along = (o.along || []).concat(s.along);
     screens(app).forEach(function (v) { if (v !== to && !v.hidden) { if (from) from.hidden = true; from = v; } });
     if (from && !to.hidden) { from.hidden = true; from = null; }
-    /* what is moving goes on from where it is, so quick clicks do not blink */
-    var on = from || to, cs = s.aim && !on.hidden && getComputedStyle(on), was = cs && [cs.transform, cs.opacity];
+    if (s.wait) s.wait(false);
+    s.back = 0; s.used = new Promise(function (done) { s.wait = done; });
     s.aim = to; s.due = true; s.title = o.title; s.y = o.y; s.along = along = along.filter(function (e, i) { return e && along.indexOf(e) === i; });
     function rest() { if (s.n === n) { s.aim = 0; s.along = []; } }
-    function swap() { s.due = false; to.hidden = false; o.swap(); current(app, (base(app) || to).dataset.view); scrollTo(app, o.y); }
+    function swap() { s.due = false; to.hidden = false; o.swap(); current(app, (base(app) || to).dataset.view); scrollTo(app, o.y); s.wait(true); }
     if (!dir) {
-      (s.anims || []).forEach(function (a) { a.cancel(); }); s.anims = [];
+      (s.anims || []).forEach(function (a) { a.cancel(); }); s.anims = []; s.turn = 0;
       if (from) from.hidden = true;
       if (to.parentElement) to.parentElement.removeAttribute('data-s4-switching');   /* a slide cut short leaves its box uncut */
-      swap(); along.forEach(function (e) { S4.transition.fade(e, true); }); return rest();
-    }
-    S4.transition.sharedAxis(from, to, dir, s, swap, along).then(rest);
-    if (was) s.anims.forEach(function (a, i, l) { var k = a.effect.getKeyframes(); if (i === l.length - 1) k[0].opacity = was[1]; else if (l.length === 2) k[0].transform = was[0]; a.effect.setKeyframes(k); });
+      swap(); along.forEach(function (e) { S4.transition.fade(e, true); }); rest();
+    } else S4.transition.sharedAxis(from, to, dir, s, swap, along).then(rest);
+    return s.used;
   }
   function show(app, name, dir) {
     var to = find(app, name);
@@ -86,7 +89,7 @@
      address is written here, at once, never by the link a moment later (it would cut off a page opened in between) */
   function visit(app, name, write) {
     var v = find(app, name), target = app.querySelector('.s4-nav-item[data-view="' + name + '"]');
-    if (!v) { if (target) target.click(); return; }
+    if (!v) { if (target) target.click(); return false; }
     app._s4goFocus = true;
     if (target) {
       var veto = function (e) { e.preventDefault(); };
@@ -101,6 +104,7 @@
       if (write && app.querySelector('.s4-nav-item[data-view][href^="#"]') && (location.hash.slice(1) || app._s4home) !== name) location.hash = name;
     }
     app._s4goFocus = false;
+    return base(app) === v && (stage(app).back || stage(app).used || true);
   }
   /* the screen follows the address: Back, Forward, a script or a typed address */
   function follow(app) {
@@ -116,7 +120,7 @@
   }
 
   S4.app = {
-    go: function (app, name) { visit(app, name, true); },
+    go: function (app, name) { return Promise.resolve(visit(app, name, true)); },
     _k: { stage: stage, aim: aim, base: base, turn: turn, follow: follow, scroller: scroller, scrollTo: scrollTo }   /* shared with page.js: views and pages are one stage */
   };
 

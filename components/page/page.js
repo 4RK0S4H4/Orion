@@ -5,6 +5,8 @@
      <button data-page-open="message" data-page-id="42" data-page-title="Invoice for October">   opens it
      <button data-page-back>                                                                    goes back (so does the bar's Back)
    - S4.pages.open(app, name, { id, title }) / S4.pages.back(app) / S4.pages.home(app) / S4.pages.current(app) -> { name, id } | null
+     The first three return a promise: true once the screen they lead to can be used, false when it will not come (a later call
+     took over, the page's s4-open handler refused it, nothing to go back to).
    - The page fires s4-open { id, from } just before it shows (fill it from your data there; set its data-title to
      name it in the bar) and s4-close when left.
    - The URL becomes #view/page/id; opening that link (or reloading) lands on the page, and Back returns to its view.
@@ -90,7 +92,7 @@
     opts = opts || {};
     var page = find(app, name); if (!page) return false;
     var s = st(app), k = K.stage(app), from = shown(app), id = opts.id == null ? '' : String(opts.id);
-    if (from === page && page.dataset.pageId === id) { if (s.asked) s.asked.n = 0; return true; }   /* asked for again after a Back still on its way: it stays */
+    if (from === page && page.dataset.pageId === id) { if (s.asked) s.asked.n = 0; return k.used || true; }   /* asked for again after a Back still on its way: it stays */
     for (var prev = null; from === page && (prev = s.stack.pop()) && !prev.el;) leave(app, prev);   /* what the page had open inside it closes first */
     var entry = { el: page, from: prev ? prev.from : from, id: id, scroll: prev ? prev.scroll : k.aim && k.due ? k.y : K.scroller(app).scrollTop, name: page.dataset.page,
       opener: prev ? prev.opener : opener(app, from, opts.from), openerId: prev ? prev.openerId : id };
@@ -108,8 +110,7 @@
     keep(app);
     if (!opts.silent || !history.state) address(app, !opts.silent);
     var swap = function () { chrome(app); if (!page.hasAttribute('tabindex')) page.setAttribute('tabindex', '-1'); Promise.resolve().then(function () { page.focus({ preventScroll: true }); }); };
-    K.turn(app, page, opts.instant || from === page ? 0 : 1, { swap: swap, along: along(app, s.stack.length === 1) });
-    return true;
+    return K.turn(app, page, opts.instant || from === page ? 0 : 1, { swap: swap, along: along(app, s.stack.length === 1) });
   }
   /* the address of what is on screen. A page's entry knows how many entries (up) lie between it and its view. An entry already as
      deep as the stack is this page's own: another item, or the page after a reload, takes its place, so no step is dead (GitHub #59) */
@@ -152,15 +153,16 @@
   /* Back is the browser's: the screen follows when its popstate comes, a moment later. asked: how many entries are on their
      way back (so two quick presses never leave the app), and which change was the last one when they were asked for */
   function away(app, all) {
-    var s = st(app), q = s.asked, up; if (!s.stack.length) return;
-    if (!q || Date.now() - q.at > 1000) q = s.asked = { steps: 0, left: 0 };
-    up = ((history.state || {}).up || s.stack.length) - q.steps; if (up < 1) return;
+    var s = st(app), k = K.stage(app), q = s.asked, up; if (!s.stack.length) return false;
+    if (!q || Date.now() - q.at > 1000) q = s.asked = { steps: 0, left: 0, done: [] };
+    up = ((history.state || {}).up || s.stack.length) - q.steps; if (up < 1) return k.back || false;
     if (!all) up = 1;
-    q.at = Date.now(); q.steps += up; q.left++; q.n = K.stage(app).n;
+    q.at = Date.now(); q.steps += up; q.left++; q.n = k.n;
     history.go(-up);
+    return k.back = new Promise(function (done) { q.done.push(done); setTimeout(done, 2000, false); });   /* a step that finds nothing to go to says nothing */
   }
-  function back(app) { away(app); }
-  function home(app) { away(app, true); }
+  function back(app) { return Promise.resolve(away(app)); }
+  function home(app) { return Promise.resolve(away(app, true)); }
   /* a top-level destination was chosen while pages were open: they close at once, the view switch does the motion */
   function reset(app) {
     var s = st(app), all = s.stack, root = K.base(app);
@@ -170,10 +172,16 @@
     if (root) K.turn(app, root, 0, { y: K.scroller(app).scrollTop, swap: function () { chrome(app); } }); else chrome(app);
   }
   function current(app) { var s = st(app), e = s.stack[s.stack.length - 1]; return e && e.el ? { name: e.name, id: e.id } : null; }
-  S4.pages = { open: open, back: back, home: home, sub: sub, reset: reset, current: current, depth: function (app) { return st(app).stack.length; } };
+  S4.pages = { open: function (app, name, opts) { return Promise.resolve(open(app, name, opts)); }, back: back, home: home, sub: sub, reset: reset, current: current, depth: function (app) { return st(app).stack.length; } };
 
-  /* the address moved (Back, Forward, a link, a typed address): the screen follows it, the page by its entry's own name and id */
+  /* the address moved (Back, Forward, a link, a typed address): the screen follows it, and the Back that asked for it is told */
   function sync(app) {
+    var k = K.stage(app), q = st(app).asked, done = q && q.left && q.done.shift(), was = k.back, stays = arrive(app);
+    k.back = q && q.left ? was : 0;
+    if (done) done(!!was && !stays && (k.used || true));   /* no was: a change since (turn) took over */
+  }
+  /* the page by its entry's own name and id. True: something asked for since stays on screen instead */
+  function arrive(app) {
     var s = st(app), q = s.asked, e = history.state || {}, h = location.hash.slice(1).split('/'), top = s.stack[s.stack.length - 1];
     if (!e.name && h[1] && find(app, h[1])) e = { s4page: 1, name: h[1], id: decodeURIComponent(h[2] || '') };   /* a plain link to a page */
     var d = e.s4page || 0, same = function () { return d === s.stack.length && (!d || !e.name || (top.name === e.name && top.id === (e.id || ''))); };
@@ -184,7 +192,7 @@
       if (q.n !== K.stage(app).n && Date.now() - q.at < 1000) {
         if (viewName(app)) history.replaceState(null, '', '#' + viewName(app));
         if (top && top.el) { var n = s.stack.length; address(app, true); if (n > 1) history.replaceState(Object.assign({}, history.state, { up: 1 }), ''); }
-        return;
+        return true;
       }
     }
     K.follow(app);

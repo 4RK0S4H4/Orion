@@ -28,7 +28,8 @@ an order, a profile, a document, a step-by-step task.
 | `data-detail-title` | `.s4-split` | the bar title when the split shows its detail on a phone (it goes one level in the same way). It is read once, as the split opens: set it before (a listbox's own `s4-change` runs before the split's click opens it, so set it there, or set it and then call `S4.split.open(split, true)`). Changing it while the detail shows does not change the bar |
 
 Script: `S4.pages.open(app, name, { id, title })`, `S4.pages.back(app)`, `S4.pages.home(app)` (all the way out),
-`S4.pages.current(app)` gives `{ name, id }` or `null`. The page fires `s4-open { id, from }` just before it shows:
+`S4.pages.current(app)` gives `{ name, id }` or `null`. The first three return a promise: `true` once the screen they lead to can be used, `false` when it will not come
+(a later call took over, the page refused, nothing to go back to; decision 0145), so never write `if (S4.pages.open(…))` without `await`. The page fires `s4-open { id, from }` just before it shows:
 fill it from your data there. If the id is not there, call `event.preventDefault()`: the page does not open and the URL keeps
 the view's address (decision 0076; a deep link to a missing id otherwise shows another item under the wrong URL). It fires `s4-close` when left.
 
