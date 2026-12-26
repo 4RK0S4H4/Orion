@@ -659,7 +659,7 @@ Do, then offer Undo, instead of "Are you sure?".
 
 ## 9. Components by family
 
-83 components in eight families (the hub's count, from `GROUPS` in `scripts/build.mjs`), plus `core`, `base`, `glass`,
+90 components in eight families (the hub's count, from `GROUPS` in `scripts/build.mjs`), plus `core`, `base`, `glass`,
 `motion` and `icons`. Each folder has `.css`, `.js` where needed, a reference page and a README (rules in
 `components/CONVENTIONS.md`). Key rules per family:
 
@@ -729,6 +729,7 @@ Do, then offer Undo, instead of "Are you sure?".
   detail is open (the title cross-fades). `data-sticky="fill"` makes a sticky pane as tall as the window under the bars, with
   its last part (a composer) at the bottom; a plain `data-sticky` pane is as tall as what it holds. A third pane
   (`data-join="extra-large"`) joins from 1600 only. [0133, issue 56]
+- **Never a split in a split** [0147]: a split keeps no smallest size. Three or more panes people arrange are a `.s4-workspace` (§11). The page checker fails a split's pane under 200 px.
 - **A view that fills the window** [0146]: `data-fill-view` on the `.s4-view` and on each part in it that takes the rest and scrolls (a table's wrap, a list, a
   `.s4-split`, whose panes scroll each on their own). The page does not scroll. Under 600 wide or 480 high it scrolls as ever. Never `:has()` rules on the shell for it. More in it
   than fits with no part that scrolls fails the page checker.
@@ -994,7 +995,12 @@ Do, then offer Undo, instead of "Are you sure?".
 - Add `.s4-menubar`, `.s4-doc-tabs` (only for things opened and closed; labels may truncate), `.s4-tree`, `.s4-inspector`
   (solid, in the layout) and `.s4-statusbar` only for the jobs the app has; the rail is the source list. [0062]
 - Settings is a view with search and instant changes plus Undo, never a dialog. [0062]
-- F6 / Shift+F6 (and Ctrl+F6) move between regions (menu bar, rail, main, inspector, status bar), each to what last had
+- **A room of panes** [0147]: `.s4-workspace` in `.s4-content`, its panes `.s4-workspace-pane[data-pane][aria-label]` with `data-min` (the smallest size they are useful at) and
+  `data-priority` (5 gives way first). What does not fit becomes a tab of its neighbour and comes back; under 600 it is one pane and its tabs, and no nav bar. Each group is document
+  tabs on the frame and a sheet under them; dividers are the split's grip. Every move is a command (`S4.workspace.menu` in the menu bar), a drag does the same.
+  A pane keeps its scroll, selection and typed text wherever it goes. `data-place="bottom"` is the log or console under everything (mod+J).
+- The pane with the keyboard has its tab inverted. Moving panes is not a step in `S4.undo`. An arrangement is plain data, safe to load when a pane is gone. [0147]
+- F6 / Shift+F6 (and Ctrl+F6) move between regions (menu bar, rail, main or a workspace's panes, inspector, status bar), each to what last had
   focus in it (`desktop.js`, `S4.desktop.regions()`). [0084]
 
 ### Window controls [0072, 0074, 0077, 0079, 0086, 0141]
@@ -1170,10 +1176,10 @@ purpose. Everything below lives in `base.css` (core, site and tokens bundles) un
   month, timeline, amount), `commands` (commands, desktop, palette), `desktop` (menubar, statusbar, doc-tabs, tree; needs
   `commands`), `direct` (direct, board), `inputs` (date-picker, combobox, tag-input, upload, color-field, number-field,
   code-field, time-field, rating, password, inline-edit, jump-pill, media-overlay, fast-index, picture), `cells` (cell by cell work, dense rows and columns that fit;
-  needs `data`; 0146), `sitekit` (site), `copy`
+  needs `data`; 0146), `workspace` (several panes in one window; needs `desktop` and `commands`; 0147), `sitekit` (site), `copy`
   (copy boxes, a field's Copy, Copy All, batches, generated text, tables that copy; 0099), `fit` (`data-wide-only`, `data-adapt`;
   0109), `imagecolor` (`S4.theme.fromImage`, `.s4-image-color`; 0108), `charts` (every chart;
-  0118, 0140), `spark` (`.s4-spark`; 0140), `code` (`.s4-code`; 0140), `extras` (ring, milestones, slider, accordion, toolbar, reward: the parts few apps use, out of core; 0122). A pack never relies on another except through core, apart from `desktop` (needs `commands`) and `cells` (needs `data`); a stylesheet two packs need is shipped in both (`PACK_SHARED`: the selection bar, in `data` and `direct`; 0140). `node scripts/packs.mjs page.html` lists them; the page checker and `npm run check` fail too few or too many. [0069]
+  0118, 0140), `spark` (`.s4-spark`; 0140), `code` (`.s4-code`; 0140), `extras` (ring, milestones, slider, accordion, toolbar, reward: the parts few apps use, out of core; 0122). A pack never relies on another except through core, apart from `desktop` (needs `commands`), `workspace` (needs `desktop`) and `cells` (needs `data`); a stylesheet two packs need is shipped in both (`PACK_SHARED`: the selection bar, in `data` and `direct`; 0140). `node scripts/packs.mjs page.html` lists them; the page checker and `npm run check` fail too few or too many. [0069]
 - `node scripts/packs.mjs page.html` reads the page's own local scripts with it (classes and calls the app's script writes)
   and, on a `body.s4-site` page, names the site bundle. An app made from the skill records its version with
   `upgrade.mjs --init` (which lists `inter-app.woff2` among the vendored files). [round 125]
@@ -1386,6 +1392,8 @@ reference holds each rule [0117].
   picture are measured on its pixels (`bad-picture-words.html`, `ok-picture-words.html`, `bad-wide-figure.html`). [0144]
 - `test:table` (`tests/working-table.mjs`): cells, refusals, undo, paste, fill, the opt-ins with everything the table already did, 5,000 rows by a count of nodes and layouts, the palette's
   sources, the filling view, dense and fitting columns. [0146]
+- `test:workspace` (`tests/workspace.mjs`): folding at 38 widths, every command and where the focus is after it, what a pane holds, drags, dividers by a count of layouts, arrangements that are
+  not what they should be, F6, a phone, right-to-left, forced colors, zoom, paper. [0147]
 - `test:reach`: `rtl`, `print`, `zoom`, `reflow`, `reflowz`, `longtext`, `long320`, `dirflip`, `forced`, `motion`, `keys`,
   `contrast` (`prefers-contrast: more`).
 - `test:pages` (the page checker over templates, the Showcase, the hub, the gallery and the two examples, brand trial and installed web app, and every component's reference page), `test:layout`, `test:checker`

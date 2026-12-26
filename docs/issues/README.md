@@ -36,6 +36,8 @@ here, numbered, with their image in `img/`; a GitHub issue stays on GitHub until
   tree's open arrows at once, before the edge moves (suite, "rail moving back, 0%", 1 of 65 page runs). The branch it failed on changed no
   component or template. Find the race; a green re-run is not an answer.
 
+- **228.** Open (found 2026-12-26, round 157). One seed of `test:navigate` (1516) failed once in Firefox in CI and passed in later runs. No cause found.
+
 ## From the Bank Reconciliation app, and two small items (2026-12-19, round 116, GitHub `from-app` issues #18 to #23 and #33)
 
 The owner's React app (no orion.js, Orion 1.2.0 when filed) logged #18 to #23; #33 is the owner's own small item. Triaged for

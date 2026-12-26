@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Known Bad: Splits Inside a Split</title>
+<!-- Known-bad fixture (decision 0147). tests/checker.mjs expects the page checker to FAIL this page: three panes made of a split inside
+     a split, beside an inspector. Each split divides what it is given and none keeps a smallest size, so at 1280 the first draft has
+     no width at all. Several panes in a window are a workspace. Never "fix" it. -->
+<link rel="stylesheet" href="../../components/orion.css">
+</head>
+<body>
+<div class="s4-app" data-window>
+  <header class="s4-titlebar"><span class="s4-titlebar-title">Drafts</span></header>
+  <div class="s4-app-body">
+    <main class="s4-content" data-width="full">
+      <h1 class="s4-visually-hidden">Drafts</h1>
+      <div class="s4-split" data-resizable>
+        <section class="s4-split-pane" aria-label="Letters"><div class="s4-pane">Letters</div></section>
+        <section class="s4-split-pane" aria-label="Letter">
+          <div class="s4-split" data-resizable data-layout="supporting">
+            <section class="s4-split-pane" aria-label="Draft A"><div class="s4-pane">First draft</div></section>
+            <section class="s4-split-pane" aria-label="Draft B"><div class="s4-pane">Second draft</div></section>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+  <aside class="s4-inspector" aria-label="Facts"><div class="s4-inspector-header"><h2 class="s4-inspector-title">Facts</h2></div><div class="s4-inspector-body">Written on Tuesday</div></aside>
+</div>
+<script src="../../components/assets/icons.js"></script>
+<script src="../../components/orion.js"></script>
+</body>
+</html>

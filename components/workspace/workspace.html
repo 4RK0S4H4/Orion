@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Workspace · Orion</title>
+<link rel="stylesheet" href="../index.css">
+<link rel="stylesheet" href="../_example/example.css">
+<style>
+  .ws-frame > .s4-workspace { background: none; }
+  .ws-frame { block-size: calc(var(--s4-space-16) * 10); padding: 0 var(--s4-space-2) var(--s4-space-2); border-radius: var(--md-sys-shape-corner-large); background: var(--md-sys-color-surface-container); }
+  .ws-log { margin: 0; font-family: var(--md-ref-typeface-mono); font-size: var(--md-sys-typescale-body-small-size); line-height: var(--md-sys-typescale-body-medium-line-height); white-space: pre-wrap; }
+  #ws .s4-list { margin: calc(var(--s4-space-2) * -1); }
+</style>
+</head>
+<body>
+<header class="ex-bar"><h1><a href="../">Components</a> / Workspace</h1></header>
+<main class="ex-main">
+  <p>Several panes in one window, for work that keeps all of them in view. Drag a tab to another pane: onto its edge to stand beside it, onto its middle to be a tab of it. Drag the divider between two panes. Every one of these is a command too: open the menu at the end of a pane's tabs, or right-click a tab.</p>
+
+  <section class="ex-sec">
+    <h2>Four Panes and a Log</h2>
+    <p>Make the window narrower: what no longer fits becomes a tab of its neighbour, the least important first, and comes back when there is room. Under 600 wide there is one pane and its tabs.</p>
+    <div class="ws-frame">
+      <div class="s4-workspace" id="ws" data-workspace-key="reference" data-arrange='{ "column": [{ "row": ["orders", "recipe", { "column": ["oven", "notes"], "size": 300 }] }, "log"] }'>
+        <section class="s4-workspace-pane" data-pane="orders" aria-label="Orders" data-tab-icon="list-bulleted" data-priority="2" data-min="220 160" data-size="280">
+          <ul class="s4-list" aria-label="Orders"></ul>
+        </section>
+        <section class="s4-workspace-pane" data-pane="recipe" aria-label="Recipe" data-tab-icon="book" data-priority="1" data-min="320 200" data-closable="false">
+          <h3 class="s4-title-large">Seeded Rye</h3>
+          <p>A slow, wet dough. Mix the starter, water and salt first, then the flour, then the seeds that have soaked overnight. Rest it for forty minutes before the first fold.</p>
+          <p>Fold four times, thirty minutes apart. The dough is ready when it holds an edge for a few seconds and the surface shows small bubbles.</p>
+          <p>Shape on a wet board, with wet hands. Prove in lined tins until the seeds on top just begin to part.</p>
+        </section>
+        <section class="s4-workspace-pane" data-pane="oven" aria-label="Oven" data-tab-icon="temperature" data-priority="3" data-min="200 160">
+          <div class="s4-stat"><span class="s4-stat-label">Deck 2</span><span class="s4-stat-value">238°</span></div>
+        </section>
+        <section class="s4-workspace-pane" data-pane="notes" aria-label="Notes" data-tab-icon="edit" data-priority="4" data-min="200 160">
+          <div class="s4-text-field"><textarea id="ws-notes" rows="2"></textarea><label for="ws-notes">For the Morning Shift</label></div>
+        </section>
+        <section class="s4-workspace-pane" data-pane="log" aria-label="Log" data-tab-icon="history" data-priority="5" data-min="240 96" data-place="bottom" data-size="150"><p class="ws-log"></p></section>
+      </div>
+    </div>
+    <div class="ex-row">
+      <button class="s4-button" data-variant="tonal" data-color="neutral" type="button" data-cmd="pane.bottom" data-cmd-plain>Bottom Pane</button>
+      <button class="s4-button" data-variant="tonal" data-color="neutral" type="button" data-cmd="arrange.save">Save Arrangement</button>
+      <button class="s4-button" data-variant="tonal" data-color="neutral" type="button" data-cmd="arrange.reset">Reset Arrangement</button>
+    </div>
+    <p class="ex-note" id="ws-out" role="status">Nothing moved yet.</p>
+  </section>
+  <p class="ex-foot">Source: <code>components/workspace/</code> · Solar icons by 480 Design (CC BY 4.0)</p>
+</main>
+<script src="../assets/icons.js"></script>
+<script src="../orion.js"></script>
+<script src="../_example/example.js"></script>
+<script>
+  var made = [['Harbour Café', '24 loaves, by 6:30'], ['Finch & Daughters', '12 loaves, by 7:00'], ['The Reading Room', '8 loaves, by 7:15'], ['Old Mill School', '40 rolls, by 7:30'], ['Marlow’s', '16 loaves, by 8:00'], ['Station Kiosk', '30 rolls, by 8:15'], ['Alder Court', '6 loaves, by 9:00'], ['Quay Hotel', '22 loaves, by 9:30']];
+  document.querySelector('#ws .s4-list').innerHTML = made.map(function (o) { return '<li><div class="s4-list-item"><span class="s4-list-content"><span class="s4-list-headline">' + o[0] + '</span><span class="s4-list-supporting">' + o[1] + '</span></span></div></li>'; }).join('');
+  document.querySelector('.ws-log').textContent = ['04:02  Deck 1 lit', '04:05  Deck 2 lit', '04:31  Deck 2 at 238', '04:33  Rye, tray 1 in', '04:35  Rye, tray 2 in', '05:14  Tray 1 out', '05:16  Tray 2 out', '05:20  Rolls, tray 3 in', '05:38  Tray 3 out'].join('\n');
+  document.getElementById('ws').addEventListener('s4-arrange', function (e) { document.getElementById('ws-out').textContent = e.detail.why + ': ' + JSON.stringify(e.detail.arrangement); });
+</script>
+</body>
+</html>

@@ -580,6 +580,7 @@ async function lookClosely(v, url, label, lean, browser, barsBrowser) {
     (r.unknown || []).forEach((x) => errors.add(`${at} unknown class ${x}: nothing in Orion or the page defines it (check the name in the component's README)`));
     (r.broken || []).forEach((x) => errors.add(`${at} ${WORDS.broken(x)}`));
     (r.container || []).forEach((x) => errors.add(`${at} ${x}: put it inside its component (see its README)`));
+    (r.squeezed || []).forEach((x) => errors.add(`${at} ${x}: a split keeps no smallest size, and one inside another has only what is left. Several panes in a window are a workspace (.s4-workspace): what does not fit becomes a tab of its neighbour (decision 0147)`));
     (r.unreached || []).forEach((x) => errors.add(`${at} a view that fills the window hides its end: ${x}. Give the part that should scroll data-fill-view (one long part: a table's wrap, a list, a split), or take it off the view (decision 0146)`));
     (r.clipped || []).forEach((x) => errors.add(`${at} ${WORDS.clipped(x)}`));
     (r.overfull || []).forEach((x) => errors.add(`${at} ${WORDS.overfull(x)}`));

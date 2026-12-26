@@ -28,7 +28,7 @@ the project's static folder), all in one folder, and link them as in "Page shape
 What each way is for:
 
 - **Lean app (decision 0069, prefer it for a finished app):** instead of `orion.css` and `orion.js`, link
-  `orion.core.min.css` / `orion.core.min.js` and one pair per pack the page uses (`data`, `cells`, `commands`, `desktop`, `direct`,
+  `orion.core.min.css` / `orion.core.min.js` and one pair per pack the page uses (`data`, `cells`, `commands`, `desktop`, `workspace`, `direct`,
   `inputs`, `sitekit`, `copy`, `fit`, `imagecolor`, `charts`, `spark`, `code`, `extras`), core first, packs after it. `node <skill>/scripts/packs.mjs page.html` lists exactly which and
   prints the tags; the page checker fails a lean page that links too few. Core is about 80 KB gzip, everything 180 KB.
   Icons: a lean page loads `icons-app.js` (25 KB, the icons the templates draw; copy `icons-solar.js` beside it, fetched
@@ -118,7 +118,7 @@ last destination. Keep one shell (`.s4-app`) per page. The shell writes its own 
 - The window scrolls; the top app bar, rail and nav bar are sticky. The top app bar turns to glass by itself when content
   scrolls under it. Don't add your own fixed bars or an inner full-height scroller.
 - Window classes are container queries on `.s4-app`: compact < 600 (nav bar), medium 600–839 (nav bar), expanded ≥ 840
-  (rail). A one-screen tool drops both navs and keeps the top app bar.
+  (rail). A one-screen tool drops both navs and keeps the top app bar. One screen of several panes is a workspace (`app-rules.md`, "A room of panes"): on a phone its tabs are the way between them.
 - Markup works without app code: `orion.js` wires every component on load and anything added later.
 - **When components are ready:** `orion.js` wires the page on `DOMContentLoaded` (or on the next task, if it loads after
   the page has finished parsing), then each element added later as it arrives. A script at the end of `<body>` runs

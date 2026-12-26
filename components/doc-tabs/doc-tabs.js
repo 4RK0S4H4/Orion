@@ -54,6 +54,7 @@
     if (p) { p.classList.add('s4-doc-tab-panel'); if (!p.getAttribute('role')) p.setAttribute('role', 'tabpanel'); p.setAttribute('aria-labelledby', label.id); if (!p.hasAttribute('tabindex')) p.tabIndex = 0; }
   }
 
+  function hide(p, off) { if (!p.hasAttribute('data-pane')) p.hidden = off; }   /* a workspace shows and keeps its own panes (decision 0147) */
   function select(tab, focus) {
     var bar = barOf(tab); if (!bar) return;
     var old = current(bar);
@@ -61,18 +62,21 @@
     tabs(bar).forEach(function (t) {
       var on = t === tab, l = labelOf(t), p = panelOf(t);
       l.setAttribute('aria-selected', String(on)); l.tabIndex = on ? 0 : -1;
-      if (p && p !== mine) p.hidden = true;
+      if (p && p !== mine) hide(p, true);
     });
-    if (mine) mine.hidden = false;   /* tabs may share one panel (a list that shows the chosen file) */
+    if (mine) hide(mine, false);   /* tabs may share one panel (a list that shows the chosen file) */
     if (focus) labelOf(tab).focus({ preventScroll: true });
     reveal(tab);
     lastBar = bar;
     if (old !== tab) S4.util.emit(bar, 's4-change', { tab: tab, index: tabs(bar).indexOf(tab), panel: panelOf(tab) });
   }
+  /* where a tab stands and what fits is read before the next frame, with every other part's (S4.util.measure, decision 0145) */
   function reveal(tab) {
-    var list = tab.parentElement, lr = list.getBoundingClientRect(), tr = tab.getBoundingClientRect();
-    if (tr.left < lr.left) list.scrollLeft -= lr.left - tr.left + 8;
-    else if (tr.right > lr.right) list.scrollLeft += tr.right - lr.right + 8;
+    S4.util.measure(function () {
+      var list = tab.parentElement; if (!list) return;
+      var lr = list.getBoundingClientRect(), tr = tab.getBoundingClientRect(), by = tr.left < lr.left ? tr.left - lr.left - 8 : tr.right > lr.right ? tr.right - lr.right + 8 : 0;
+      return by && function () { list.scrollLeft += by; };
+    });
   }
 
   var closed = new WeakMap();   /* per bar: the tabs closed, newest last, so mod+Shift+T and Undo bring them back */
@@ -136,8 +140,10 @@
 
   /* ---------- the All Tabs menu, shown when the tabs no longer fit ---------- */
   function fit(bar) {
-    var list = listOf(bar), more = bar.querySelector('.s4-doc-tabs-all'); if (!more) return;
-    more.hidden = list.scrollWidth <= list.clientWidth + 1;
+    S4.util.measure(bar._s4fit = bar._s4fit || function () {
+      var list = listOf(bar), more = bar.querySelector('.s4-doc-tabs-all'), all = !!more && list.scrollWidth > list.clientWidth + 1;
+      return more && function () { more.hidden = !all; };
+    });
   }
   function fillAll(bar) {
     var m = document.getElementById(bar.id + '-all'); if (!m) return;
@@ -219,7 +225,7 @@
     list.addEventListener('s4-reorder', function (e) { reveal(e.detail.item); fit(bar); });
     list.addEventListener('scroll', function () { fit(bar); }, { passive: true });
     bar.addEventListener('focusin', function () { lastBar = bar; });
-    if ('ResizeObserver' in window) new ResizeObserver(function () { fit(bar); }).observe(list);
+    S4.util.live(bar, function (signal) { S4.util.hold(new ResizeObserver(function () { fit(bar); }), signal).observe(list); });
     fit(bar);
   });
 

@@ -7,7 +7,7 @@
 
 <script>(function (k) { try { var t = JSON.parse(localStorage.getItem(k) || 'null'); if (t && t.mode && t.mode !== 'system') document.documentElement.dataset.theme = t.mode; } catch (e) {} })('orion-template-theme');</script>
 <link rel="preload" href="../components/assets/inter-variable.woff2?v=2edaa7b" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../components/orion.css?v=705cf3d">
+<link rel="stylesheet" href="../components/orion.css?v=3f67c38">
 <style>
   .tg-frame { position: relative; aspect-ratio: 390 / 720; overflow: hidden; border-radius: var(--md-sys-shape-corner-large); background: var(--md-sys-color-surface); }
   .tg-frame iframe { position: absolute; inset: 0 auto auto 0; inline-size: 390px; block-size: 720px; border: 0; transform-origin: 0 0; transform: scale(var(--k, 0.5)); pointer-events: none; }
@@ -60,6 +60,15 @@
             <p class="s4-card-supporting">The whole desktop window: menu bar, a sidebar with trees, open files as tabs, list and detail, an inspector, a status bar and settings as a view, all driven by one list of commands.</p>
           </div>
           <div class="s4-card-actions"><a class="s4-button" data-variant="tonal" href="desktop-app.html">Open</a><a class="s4-button" data-variant="text" href="https://github.com/4RK0S4H4/Orion/blob/main/templates/desktop-app.html">Source</a></div>
+        </article>
+        <article class="s4-card tg-card">
+          <div class="tg-frame"><iframe src="workspace.html" title="Workspace preview" loading="lazy" tabindex="-1" aria-hidden="true"></iframe></div>
+          <div class="s4-card-body">
+            <h2 class="s4-card-title"><span class="s4-icon" data-icon="columns"></span> Workspace: Perigee</h2>
+            <p class="s4-card-subhead">A night desk for a small observatory; control rooms, dispatch, monitoring</p>
+            <p class="s4-card-supporting">Several panes in one window that people split, move and save by name. What does not fit becomes a tab, a console sits under everything, and a phone shows one pane at a time.</p>
+          </div>
+          <div class="s4-card-actions"><a class="s4-button" data-variant="tonal" href="workspace.html">Open</a><a class="s4-button" data-variant="text" href="https://github.com/4RK0S4H4/Orion/blob/main/templates/workspace.html">Source</a></div>
         </article>
         <article class="s4-card tg-card">
           <div class="tg-frame"><iframe src="settings.html" title="Settings preview" loading="lazy" tabindex="-1" aria-hidden="true"></iframe></div>
@@ -229,7 +238,7 @@
   </div>
 </div>
 <script src="../components/assets/icons.js?v=a884423"></script>
-<script src="../components/orion.js?v=681b355"></script>
+<script src="../components/orion.js?v=d326937"></script>
 <script>S4.theme.restore('orion-template-theme', { mode: 'system' });
 /* scale each live preview to its frame */
 var ro = new ResizeObserver(function (es) { es.forEach(function (e) { e.target.style.setProperty('--k', e.contentRect.width / 390); }); });

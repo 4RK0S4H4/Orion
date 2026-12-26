@@ -77,7 +77,8 @@ export function needsOf(src, index) {
   for (const [c, any] of Object.entries(index.shared || {})) if (tokens.has(c) && !any.some((p) => packs.has(p))) add(any[0], '.' + c);
   for (const m of MARKUP) if (index.packs[m.pack] && m.test.test(text) && (!m.scope || hasScope(tokens, [m.scope]))) add(m.pack, m.why);
   for (const p of [...packs]) for (const n of (index.needs || {})[p] || []) add(n, `${p} calls it`);
-  for (const [c, to] of Object.entries(SOFT)) if (tokens.has('s4-' + c)) add(to, 'doc tabs reorder with it');
+  const free = text.replace(/<[^>]*\bdata-s4-own\b[^>]*>/g, '');   /* a workspace's own tabs are moved by the workspace (decision 0147) */
+  for (const [c, to] of Object.entries(SOFT)) if (new RegExp('\\bs4-' + c + '(?![\\w-])').test(free)) add(to, 'doc tabs reorder with it');
   const order = Object.keys(index.packs);   /* the documented order (packs.json keeps it): commands before desktop */
   return { packs: [...packs].sort((a, b) => order.indexOf(a) - order.indexOf(b)), why: Object.fromEntries(Object.entries(why).map(([k, v]) => [k, [...v].slice(0, 6)])) };
 }

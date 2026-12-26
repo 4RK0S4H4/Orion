@@ -141,3 +141,7 @@ When a component gains a new kind of interaction, teach `use()` in `suite.mjs` t
 filled, a block's contrast in every scheme and where its question stands, everything the plain table does with every opt-in on, 5,000 rows held by a count of nodes and
 layouts, a table that does not ask, the shared undo, the palette's sources, the view that fills the window, dense and fitting columns, and the table's one list of methods
 against the code. The parts that need neither the DevTools protocol nor touch run in Firefox and WebKit too (`--browser=`). `--only=5,12` runs parts, `--shots=dir` keeps pictures.
+
+**`npm run test:workspace`** (`tests/workspace.mjs`, decision 0147): the workspace in thirteen parts: the squeezed pane it answers, folding at 38 widths and back, every command and where the focus is
+after it, what a pane holds through every move, drags with a mouse and a finger, dividers (a drag is held to the layouts of the two panes beside it), the bottom pane, arrangements good and
+broken, F6 and the window's tones, a phone, right-to-left, forced colors, motion, zoom and paper, panes that come and go, and what does not ask. `--browser=`, `--only=` and `--shots=` as above.
