@@ -50,9 +50,16 @@ async function run(check, slow) {
     });
   }, { emulate: name === 'chromium', slow });
   await p.mouse.move(1, 1); const out = await check.midMotion(p, { moves: check.MOVES.filter((m) => m.kind === 'rail') });
-  await ctx.close(); return out.map((x) => x.slice(0, 330));
+  await ctx.close(); return out.map((x) => x.slice(0, 700));
 }
 const list = (x) => x.map((l) => '\n   ' + l).join('') || ' nothing';
+/* --hunt=N: the rail N times as it is and N times without the hold, on a machine kept busy, to see where a real engine loses the fade */
+const hunt = +((process.argv.find((a) => a.startsWith('--hunt=')) || '').split('=')[1] || 0);
+if (hunt) {
+  const { spawn } = await import('node:child_process'), busy = Array.from({ length: 6 }, () => spawn(process.execPath, ['-e', 'for(;;){}']));
+  for (const [how, check] of [['as it is', now], ['without the hold', without]]) { let n = 0; for (let i = 0; i < hunt; i++) for (const x of await run(check, 9)) { n++; console.log(`hunt ${how} ${i}: ${x}`); } console.log(`hunt ${how}: ${n} of ${hunt} runs said something`); }
+  busy.forEach((b) => b.kill()); await browser.close(); server.close(); process.exit(0);
+}
 const held = [], bareSays = [];
 for (let i = 0; i < SLOW.length; i++) { held.push(...(await run(now, i)).map((x) => `${SLOW[i]}: ${x}`)); bareSays.push(...(await run(without, i)).map((x) => `${SLOW[i]}: ${x}`)); }
 await browser.close(); server.close();

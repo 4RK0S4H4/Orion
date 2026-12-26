@@ -264,6 +264,7 @@ jobs:
         with:
           browser: ${{ matrix.browser }}
       - run: npm run test:lifecycle -- --browser=${{ matrix.browser }}
+      - run: timeout 660 node tests/held.mjs --browser=${{ matrix.browser }} --hunt=30 || true   # issue 227, being looked for
       - run: npm run test:held -- --browser=${{ matrix.browser }}   # the mid-motion check holds a motion at the press, on a slow first frame (issue 227)
       - run: npm run test:table -- --browser=${{ matrix.browser }} --only=1,2,3,4,9,10,14   # cells, refusals, undo, the palette and the clipboard's keys (decision 0146)
 
